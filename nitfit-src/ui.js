@@ -313,7 +313,7 @@ function dashLayout() {
   const L = S.settings.dash;
   if (L && L.secs) return clone(L);
   const hide = S.settings.dashHide || [];
-  return { pages: ["rings", "records"], secs: [["insights", ["workouts", "wtrend"]], ["habits", ["weighin", "wohabit"]], ["body", ["scale", "waist"]], ["muscles", ["m:Side Delts", "m:Lats"]], ["exercises", topExercises().map(x => "e:" + x)]]
+  return { pages: ["rings", "records"], secs: [["insights", ["workouts", "weighin"]], ["body", ["bigscale"]], ["muscles", ["m:Side Delts", "m:Lats"]], ["exercises", topExercises().map(x => "e:" + x)]]
     .map(([k, t]) => ({ k, tiles: hide.includes(k) ? [] : t })) };
 }
 const TILE_NAME = id => ({ workouts: "Workouts", wtrend: "Weight Trend", weighin: "Weigh-In", wohabit: "Workouts", scale: "Scale Weight", waist: "Waist", bf: "Body Fat" })[id] || (id.startsWith("m:") ? id.slice(2) : (getEx(id.slice(2)) || {}).n || id);
@@ -366,8 +366,23 @@ function tickRing(size, n, lit, big) {
 // The plain English line under the dial. Says where he stands, never guesses.
 // smooth line through points (Catmull-Rom turned into curves)
 function d2path(P) {
-  if (P.length < 2) return "";
-  return P.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const n = P.length; if (n < 2) return "";
+  if (n === 2) return "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1) + " L" + P[1][0].toFixed(1) + " " + P[1][1].toFixed(1);
+  const dx = [], dy = [], m = [];
+  for (let i = 0; i < n - 1; i++) { dx.push(P[i + 1][0] - P[i][0] || 1e-6); dy.push((P[i + 1][1] - P[i][1]) / dx[i]); }
+  m[0] = dy[0]; m[n - 1] = dy[n - 2];
+  for (let i = 1; i < n - 1; i++) m[i] = dy[i - 1] * dy[i] <= 0 ? 0 : (dy[i - 1] + dy[i]) / 2;
+  for (let i = 0; i < n - 1; i++) {
+    if (dy[i] === 0) { m[i] = 0; m[i + 1] = 0; continue; }
+    const a = m[i] / dy[i], b = m[i + 1] / dy[i], h = Math.hypot(a, b);
+    if (h > 3) { m[i] = 3 / h * a * dy[i]; m[i + 1] = 3 / h * b * dy[i]; }
+  }
+  let d = "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
+  for (let i = 0; i < n - 1; i++) {
+    const t = dx[i] / 3;
+    d += " C" + (P[i][0] + t).toFixed(1) + " " + (P[i][1] + m[i] * t).toFixed(1) + " " + (P[i + 1][0] - t).toFixed(1) + " " + (P[i + 1][1] - m[i + 1] * t).toFixed(1) + " " + P[i + 1][0].toFixed(1) + " " + P[i + 1][1].toFixed(1);
+  }
+  return d;
 }
 let D2G = 0;
 function d2chart(vals, W, H, o) {
@@ -379,6 +394,7 @@ function d2chart(vals, W, H, o) {
   let s = '<svg class="d2v" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
   if (o.fill && P.length > 1) s += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".28"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs><path d="' + line + " L" + P[P.length - 1][0].toFixed(1) + " " + H + " L" + P[0][0].toFixed(1) + " " + H + ' Z" fill="url(#' + id + ')"/>';
   if (P.length > 1) s += '<path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="' + (o.w || 2) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+  if (o.avg) { const a = vals.reduce((x, y) => x + y, 0) / vals.length, ay = hi === lo ? H / 2 : pad + (1 - (a - lo) / sp) * (H - pad * 2 - (o.fill ? 6 : 0)); s += '<line x1="0" y1="' + ay.toFixed(1) + '" x2="' + W + '" y2="' + ay.toFixed(1) + '" stroke="var(--ds)" stroke-width="1.5" stroke-opacity=".55"/>'; }
   if (o.dots) s += P.map((p, i) => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (i === P.length - 1 ? 3.6 : 2.2) + '" fill="' + col + '"' + (i === P.length - 1 ? "" : ' fill-opacity=".55"') + "/>").join("");
   else { const L = P[P.length - 1]; s += '<circle cx="' + L[0].toFixed(1) + '" cy="' + L[1].toFixed(1) + '" r="3" fill="' + col + '"/>'; }
   return s + "</svg>";
@@ -400,6 +416,15 @@ function d2tile(id) {
   if (id === "workouts") {
     return '<button class="d2c press" data-a="openPage" data-k="workouts"><div class="d2h"><b>Workouts</b>' + I.chev + '</div><span class="d2s">This week</span>'
       + '<div class="d2b"><div class="d2n bl">' + st.ddays + "<small>of " + st.pdays + "</small></div>" + weekBars(st.days.map(x => x.sets), wk0) + "</div></button>";
+  }
+  if (id === "bigscale") {
+    const list = weightList().map(x => ({ d: x.d, v: x.kg })), from = addDays(d, -29);
+    const inR = list.filter(x => x.d >= from), last = inR[inR.length - 1], avg = inR.length ? inR.reduce((a, x) => a + x.v, 0) / inR.length : null;
+    let h = '<button class="d2c bigc press" data-a="openPage" data-k="scale"><div class="d2h"><b>Scale weight</b>' + I.chev + '</div><span class="d2s">Last 30 days</span>';
+    h += '<div class="bgrow"><div><span><i class="dot"></i>Now</span><b>' + (last ? last.v.toFixed(1) : "--") + '<small>kg</small></b></div><div><span><i class="dot g"></i>Average</span><b>' + (avg ? avg.toFixed(1) : "--") + '<small>kg</small></b></div></div>';
+    h += '<div class="bgch">' + (inR.length > 1 ? d2chart(inR.map(x => x.v), 330, 150, { fill: 1, w: 2.6, color: "var(--dacc)", avg: 1 }) : nodata()) + "</div>";
+    h += '<div class="bgx"><span>' + dShort(from) + "</span><span>" + dShort(d) + "</span></div></button>";
+    return h;
   }
   if (id === "wtrend") {
     const tr = trendSeries(weightList()), l = tr.slice(-14), last = tr[tr.length - 1], ch = d2delta(tr.map(x => ({ d: x.d, v: x.trend })), "v", d);
@@ -446,7 +471,7 @@ function vDash() {
   if (activeSession()) h += '<button class="d2p press" data-a="resume"><div class="m"><b>' + esc(activeSession().name) + "</b><span>Workout in progress</span></div><em>Resume</em></button>";
   if (!S.weights[d]) h += '<button class="d2p press" data-a="weightSheet"><div class="m"><b>Morning weigh-in</b><span>After you pee, before food</span></div><span class="wbox">0.0<i>kg</i></span></button>';
   const see = { muscles: '<button class="d2see" data-a="openPage" data-k="mlist">See all</button>', exercises: '<button class="d2see" data-a="openPage" data-k="expick">See all</button>' };
-  L.secs.forEach(sec => { if (!sec.tiles.length) return; h += '<div class="d2sec"><h2>' + esc(D2N[sec.k] || DPOOL[sec.k].n) + "</h2>" + (see[sec.k] || "") + '</div><div class="d2grid">' + sec.tiles.map(d2tile).join("") + "</div>"; });
+  L.secs.forEach(sec => { if (!sec.tiles.length) return; h += '<div class="d2sec"><h2>' + esc(D2N[sec.k] || DPOOL[sec.k].n) + "</h2>" + (see[sec.k] || "") + '</div><div class="d2grid' + (sec.tiles.length === 1 ? " one" : "") + '">' + sec.tiles.map(d2tile).join("") + "</div>"; });
   return h + "</div>";
 }
 // ===== Training score page =====
@@ -493,7 +518,6 @@ function dialSvg(size, w, frac, col, trk, arrow) {
 }
 function weekMini(title, page, val, tgt, perDay, d0) {
   return '<button class="d2c press" data-a="openPage" data-k="' + page + '"><div class="d2h"><b>' + title + "</b>" + I.chev + "</div>"
-    + '<span class="d2s">' + (WKOFF ? "Week of " + dShort(d0) : "This week") + '</span>'
     + '<div class="d2b"><div class="d2n bl">' + val + (tgt ? "<small>of " + tgt + "</small>" : "") + "</div>" + weekBars(perDay, d0) + "</div></button>";
 }
 function heroHtml() {
@@ -624,7 +648,7 @@ function npLine(pts, labels, unit) {
   const x = i => PR / 2 + i / Math.max(1, pts.length - 1) * (W - PR - PR / 2), y = v => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB);
   let s = '<svg class="nlv" viewBox="0 0 ' + W + " " + H + '">';
   for (let i = 0; i <= 4; i++) { const v = lo + step * i, yy = y(v); s += '<line x1="0" y1="' + yy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + yy.toFixed(1) + '" stroke="var(--dsep)" stroke-width="1"/><text x="' + (W - PR + 8) + '" y="' + (yy + 4).toFixed(1) + '" class="nax">' + fmtAxis(v) + "</text>"; }
-  const P = pts.map((p, i) => [x(i), y(p.v)]), line = P.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const P = pts.map((p, i) => [x(i), y(p.v)]), line = d2path(P);
   s += '<defs><linearGradient id="nlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dacc)" stop-opacity=".30"/><stop offset="1" stop-color="var(--dacc)" stop-opacity="0"/></linearGradient></defs>';
   s += '<path d="' + line + " L" + P[P.length - 1][0].toFixed(1) + " " + (H - PB) + " L" + P[0][0].toFixed(1) + " " + (H - PB) + ' Z" fill="url(#nlg)"/>';
   s += '<path d="' + line + '" fill="none" stroke="var(--dacc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
@@ -1447,20 +1471,25 @@ function saveWaist(v) { const inch = numIn(v); if (inch == null) return; if (inc
 const ddmmyyyy = d => d.slice(8) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
 function entrySheet(d, kind) {
   kind = kind || "scale"; ENTRY_D = d; ENTRY_K = kind; const w = S.weights[d], wa = S.waists[d], fut = d > today();
-  GV.eW = w ? String(w.kg) : ""; GV.eBf = w && w.bf != null ? String(w.bf) : ""; GV.eWa = wa ? String(wa.inch) : "";
+  GV.eW = w ? String(WUNIT === "lb" ? Math.round(w.kg * 2.2046226 * 10) / 10 : w.kg) : ""; GV.eBf = w && w.bf != null ? String(w.bf) : ""; GV.eWa = wa ? String(wa.inch) : "";
   const title = '<label class="dpick">' + ddmmyyyy(d) + " " + I.down + '<input type="date" id="entryDate" value="' + d + '"></label>';
   const has = kind === "waist" ? wa : w;
   const right = has ? '<button class="ib plain" data-a="entryDel" aria-label="Delete">' + I.trash + "</button>" : "";
   const body = fut ? '<p class="hint" style="margin-top:6px">This day has not happened yet. Pick today or an earlier day.</p>'
     : kind === "waist" ? '<div class="ef one"><div><label>Waist</label>' + gField("eWa", GV.eWa, "in", "Waist", "0.25") + '</div></div><button class="big" style="margin-top:14px" data-a="entrySave">Save</button>'
-    : '<div class="ef wbf"><div><label>Weight</label>' + gField("eW", GV.eW, "kg", "Weight", "0.1") + '</div><div><label>Body Fat</label>' + gField("eBf", GV.eBf, "%", "Body fat", "0.5") + '</div></div><button class="big" style="margin-top:14px" data-a="entrySave">Save</button>';
+    : '<div class="wunit"><button class="' + (WUNIT === "kg" ? "on" : "") + '" data-a="wUnit" data-v="kg">kg</button><button class="' + (WUNIT === "lb" ? "on" : "") + '" data-a="wUnit" data-v="lb">lb</button></div>'
+      + '<div class="ef one"><div><label>Weight</label>' + gField("eW", GV.eW, WUNIT, "Weight", "0.1") + '</div></div><button class="big" style="margin-top:14px" data-a="entrySave">Save</button>';
   openSheet("", kind === "waist" ? "Waist" : "Scale Weight", body, { titleHtml: title, right, name: "entry" });
   if (!fut && !has) setTimeout(() => { const f = $('[data-k="' + (kind === "waist" ? "eWa" : "eW") + '"]'); if (f) ACT.gpOpen(f); }, 380);
 }
 let ENTRY_K = "scale";
+let WUNIT = (() => { try { return localStorage.getItem("nitfit:wunit") || "kg"; } catch (_) { return "kg"; } })();
+ACT.wUnit = el => { const v = el.dataset.v; if (v === WUNIT) return; const cur = numIn(GV.eW); WUNIT = v; try { localStorage.setItem("nitfit:wunit", v); } catch (_) {}
+  if (cur != null) GV.eW = String(Math.round((v === "lb" ? cur * 2.2046226 : cur / 2.2046226) * 10) / 10);
+  haptic(); entrySheet(ENTRY_D, ENTRY_K); };
 ACT.weightSheet = el => entrySheet((el && el.dataset && el.dataset.d) || today(), "scale");
 ACT.entrySave = () => {
-  gpClose(); const d = ENTRY_D, kg = numIn(GV.eW), bf = numIn(GV.eBf), inch = numIn(GV.eWa);
+  gpClose(); const d = ENTRY_D, raw = numIn(GV.eW), kg = raw == null ? null : (WUNIT === "lb" ? raw / 2.2046226 : raw), bf = null, inch = numIn(GV.eWa);
   if (ENTRY_K === "waist") {
     if (inch == null) return toast("Type your waist");
     if (inch < 20 || inch > 50) return toast("Waist should be in inches");

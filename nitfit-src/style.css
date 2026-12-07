@@ -1657,3 +1657,27 @@ html[data-theme="light"] .rsg .rth{background:#fff;box-shadow:0 2px 6px rgba(0,0
 /* v10.4b the body picture stays inside the card */
 .mpic{overflow:hidden}
 .mpic .ti{height:94px;bottom:-4px}
+
+/* v10.5 one big body card, kg or lb, smoother everything */
+.d2grid.one{grid-template-columns:1fr}
+.d2grid .d2c.bigc{height:auto;min-height:0;padding:16px 16px 14px}
+.bgrow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.bgrow span{display:flex;align-items:center;gap:6px;font:400 15px var(--sf);color:var(--ds)}
+.bgrow .dot{width:9px;height:9px;border-radius:50%;background:var(--dacc)}
+.bgrow .dot.g{background:var(--ds)}
+.bgrow b{display:block;margin-top:2px;font:700 30px/1.1 var(--sf);color:var(--dt);letter-spacing:-.02em}
+.bgrow b small{margin-left:4px;font:600 16px var(--sf);color:var(--ds)}
+.bgch{margin-top:14px}
+.bgch .d2v{width:100%;height:auto}
+.bgx{display:flex;justify-content:space-between;margin-top:8px;font:400 13px var(--sf);color:var(--ds)}
+/* kg or lb */
+.wunit{display:flex;gap:3px;padding:3px;margin:4px 0 12px;border-radius:999px;background:var(--dfill);width:max-content}
+.wunit button{min-width:64px;height:32px;border-radius:999px;font:600 15px var(--sf);color:var(--ds2)}
+.wunit button.on{background:var(--dt);color:var(--dbg)}
+.ef.one{grid-template-columns:1fr}
+/* lats mannequin no longer collides with the title */
+.mpic .ti{height:88px;bottom:-2px}
+/* exercise card: bigger chart */
+.d2c .d2b > .d2v{margin:0 0 6px}
+
+.wunit button{display:grid;place-items:center;text-align:center}
