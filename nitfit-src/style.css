@@ -1910,3 +1910,36 @@ h1,.d2h1,.apph1,.nph1{letter-spacing:-.37px}
 .spcd b{font:500 13px var(--sf);color:var(--dt)}
 .spcd.off{opacity:.3}
 .spcd.now b{width:20px;height:20px;line-height:20px;border-radius:50%;background:#FF9500;color:#000;font-weight:700}
+
+/* ===== v12.1 ===== */
+/* the top fade only exists while you are scrolling */
+.topfade{display:none!important}
+#main::before,#page::before{content:"";position:sticky;display:block;top:0;height:0;z-index:14}
+#main.scrolled > .head,#page.scrolled .spnav,#page.scrolled .nph{
+  -webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%)}
+.d2 .head,.spnav,.nph{position:sticky;top:0;z-index:14;background:var(--dbg);transition:background .2s}
+#main.scrolled > .d2 .head,#page.scrolled .spnav{background:rgba(0,0,0,.72)}
+/* the date sits dead centre and never touches the buttons */
+.spnav{justify-content:space-between}
+.spnav .tt{position:absolute;left:50%;right:auto;transform:translateX(-50%);max-width:calc(100% - 210px);white-space:nowrap;overflow:hidden}
+.spnav .tt.one b{font:600 17px/1.2 var(--sf);letter-spacing:-.37px}
+/* Apple's buttons are big without shouting */
+.spnav .bk{width:40px;height:40px}
+.spnav .bk svg{width:19px;height:19px}
+.spact{padding:4px;gap:2px}
+.spact button{width:46px;height:38px}
+.spact svg,.spact button svg{width:23px;height:23px}
+/* an exercise you added yourself is green */
+.spxr.xtra{--dacc:#30D158}
+.spxr.xtra .spxb i,.spxr.xtra .spxm{color:#30D158}
+.spxr.xtra .spxb i{background:#30D158}
+.xtag{display:inline-block;margin-left:7px;padding:1px 7px;border-radius:7px;font:600 11px var(--sf);font-style:normal;
+  letter-spacing:.2px;color:#30D158;background:rgba(48,209,88,.16);vertical-align:2px}
+/* the inside page wears the colour of the card you tapped */
+#page[data-c="sc"]{--dacc:#FF9500}
+#page[data-c="sets"]{--dacc:#BF5AF2}
+#page[data-c="ex"]{--dacc:#5AC8FA}
+#page[data-c="wo"]{--dacc:#FF9500}
+#page[data-c="bd"]{--dacc:#FF6482}
+#page[data-c="hb"]{--dacc:#5ED3C6}
+#page[data-c="str"]{--dacc:#30D158}
