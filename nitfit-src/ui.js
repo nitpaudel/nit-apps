@@ -621,7 +621,7 @@ function dialSvg(size, w, frac, col, trk, arrow) {
     + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + (trk || "var(--dring)") + '" stroke-width="' + w + '"/>';
   if (f > 0) out += '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + C + '" stroke-width="' + w
     + '" stroke-linecap="round" stroke-dasharray="0 ' + c.toFixed(3) + '" transform="rotate(' + (-90 + half).toFixed(4) + " " + m + " " + m + ')"/>';
-  if (arrow && f > 0.004) out += '<g class="dbg" data-t="translate(' + m + " " + m + ')" transform="translate(' + m + " " + m + ')">'
+  if (arrow && f > 0.004) out += '<g class="dbg" transform="translate(' + m + " " + m + ')">'
     + '<g transform="translate(0 ' + (-r).toFixed(2) + ') scale(' + (w / 18).toFixed(3) + ')">'
     + '<ellipse rx="10.5" ry="9" fill="' + C + '"/>'
     + '<path d="M-5 0h10M3 -4l4 4-4 4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
@@ -647,7 +647,7 @@ function ringAnim(root) {
     const step = now => {
       const p = Math.min(1, (now - t0) / RING_MS), v = f * (1 - Math.pow(1 - p, 3));
       if (arc) arc.setAttribute("stroke-dasharray", Math.max(0, c * v - w).toFixed(3) + " " + c.toFixed(3));
-      if (bg) bg.setAttribute("transform", bg.dataset.t + " rotate(" + Math.max(0, v * 360 - half).toFixed(3) + ")");
+      // the badge stays parked at the top; only the ring travels
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -704,10 +704,10 @@ function vScore() {
   if (!r.rows.length) h += '<div class="spxr empty">Nothing logged yet</div>';
   r.rows.forEach(row => {
     const e = getEx(row.ex) || {}, fr = row.plan ? Math.min(1, row.done / row.plan) : 1;
-    h += '<div class="spxr' + (row.extra ? " xtra" : "") + '"><div class="spxt"><b>' + esc(e.n || row.ex)
+    h += '<button class="spxr press' + (row.extra ? " xtra" : "") + '" data-a="openPage" data-k="exercise" data-ex="' + esc(row.ex) + '"><div class="spxt"><b>' + esc(e.n || row.ex)
       + (row.extra ? '<em class="xtag">Added</em>' : "") + "</b><span>" + row.done + (row.plan ? " of " + row.plan : "") + " sets</span></div>"
       + '<div class="spxb"><i style="width:' + Math.round(fr * 100) + '%"></i></div>'
-      + '<span class="spxm' + (row.mark == null ? " zero" : "") + '">' + (row.mark == null ? "--" : row.mark) + "</span></div>";
+      + '<span class="spxm' + (row.mark == null ? " zero" : "") + '">' + (row.mark == null ? "--" : row.mark) + "</span></button>";
   });
   h += "</div>";
   h += '<div class="spg2">' + spMini("Sets", r.onPlan + r.extraSets, r.planSets, "sets") + spMini("Exercises", r.doneEx, r.planEx, "ex") + "</div>";
@@ -1023,7 +1023,10 @@ function vExercise(id) {
   const e = getEx(id) || { n: id }, k = "p:e:" + id, r = rngFrom(k, "6M"), { from } = rangeDates(r);
   const hist = histFor(id).filter(x => x.d >= from).map(x => ({ d: x.d, v: Math.round(Math.max(...x.sets.map(s => e1rm(s.kg || 0, s.reps))) * 2) / 2 }));
   const best = hist.length ? Math.max(...hist.map(x => x.v)) : null, first = hist[0], last = hist[hist.length - 1];
+  const tg = tagsOf(id) || [];
   let h = npHead(e.n, "Estimated 1-rep max") + rsg(k, ["M", "6M", "Y"], r);
+  if (tg.length) h += npH2("Muscles worked") + '<div class="npc nmp">' + muscleThumb(tg[0])
+    + '<div class="mtags">' + tg.map((m, i) => '<span class="nptg' + (i ? " sec" : "") + '">' + esc(m) + "</span>").join("") + "</div></div>";
   h += npTotal("Best", best == null ? "No Data" : fmtKg(best), best == null ? "" : "kg", hist.length ? dShort(hist[0].d) + " – " + dShort(last.d) + " " + last.d.slice(0, 4) : dShort(from) + " – " + dShort(today()), best != null);
   h += npLine(hist, npMonthLabels(from), "kg");
   if (first && last && hist.length > 1) {
@@ -1184,7 +1187,7 @@ document.addEventListener("pointerdown", e => {
 });
 ACT.dashTog = () => {};
 ACT.metricsAll = () => openSheet("Body Metrics", "", optRow(I.scale, "Scale Weight", "", "openPage", ' data-k="scale"', "chev") + optRow(I.tape, "Waist", "", "openPage", ' data-c="bd" data-k="waist"', "chev") + optRow(I.ruler, "Measurements", "Arms, calf, neck, thigh, chest", "measureSheet", "", "chev") + optRow(I.fire, "Weight Trend", "", "openPage", ' data-c="bd" data-k="wtrend"', "chev"));
-ACT.openPage = el => openPage({ kind: el.dataset.k });
+ACT.openPage = el => openPage({ kind: el.dataset.k, ex: el.dataset.ex, m: el.dataset.m, id: el.dataset.id });
 ACT.openEx = el => openPage({ kind: "exercise", ex: el.dataset.ex });
 ACT.muscle = el => openPage({ kind: "muscle", m: el.dataset.m });
 const dShort = d => +d.slice(8) + " " + MONTHS_LONG[+d.slice(5, 7) - 1].slice(0, 3);

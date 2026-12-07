@@ -1971,3 +1971,25 @@ body.pageon .topfade{display:block!important}
 .spwd.on b{background:rgba(142,142,147,.5);color:#fff}
 .spwd.now b{background:#FF9500;color:#000;font-weight:700}
 .spwd.now.on b{background:#FF9500;color:#000}
+
+/* ===== v12.3 ===== */
+/* Standing still there is NO overlay at all. It only exists while scrolling. */
+body:not(.anyscroll) .topfade{display:none!important}
+body.anyscroll .topfade{display:block!important;opacity:1}
+/* Apple's header buttons: bigger, brighter icons, real glass */
+.spnav .bk,.spact{background:var(--gl)!important;-webkit-backdrop-filter:var(--glblur);backdrop-filter:var(--glblur);
+  box-shadow:var(--glrim),var(--glshadow)!important}
+.spnav .bk{width:44px;height:44px;color:#fff}
+.spnav .bk svg{width:22px;height:22px;stroke-width:2.6}
+.spact{padding:4px;gap:4px}
+.spact button{width:52px;height:40px;color:#fff;background:transparent}
+.spact svg,.spact button svg{width:25px;height:25px;stroke-width:2.1;color:#fff}
+.d2 .head .ib,.pf .head .ib,.nph .bk{color:#fff}
+.d2 .head .ib svg,.pf .head .ib svg,.nph .bk svg{stroke-width:2.4}
+/* Apple's secondary text reads lighter than ours did */
+#main[data-tab="dashboard"],#main[data-tab="profile"],#page{--ds:#9E9EA4;--ds2:#C2C2C7}
+/* the exercise rows are buttons now */
+.spxr{width:100%;background:none;border:0;text-align:left}
+.spxr.press:active{transform:scale(.985)}
+.mtags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.nptg.sec{background:var(--dfill);color:var(--ds2)}
