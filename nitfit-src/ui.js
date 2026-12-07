@@ -333,14 +333,14 @@ function tileIcon(id) {
 function tileHtml(id) {
   const d = today();
   if (id === "workouts") { const sv = sessionsSorted().filter(s2 => s2.endTs).slice(-7).map(s2 => sessionSets(s2.id).length); return card2("openPage", ' data-k="workouts"', "Workouts", "Last 7 Workouts", barsSvg(sv, "var(--acc)"), sv.length ? sv[sv.length - 1] : "--", "sets"); }
-  if (id === "wtrend") { const tr = trendSeries(weightList()), l7 = tr.filter(x => x.d >= addDays(d, -6)); return card2("openPage", ' data-k="wtrend"', "Weight Trend", "Last 7 Days", dotLine(l7.map(x => x.trend), "var(--purple)"), tr.length ? tr[tr.length - 1].trend.toFixed(1) : "--", "kg"); }
+  if (id === "wtrend") { const tr = trendSeries(weightList()), l7 = tr.filter(x => x.d >= addDays(d, -6)); return card2("openPage", ' data-c="bd" data-k="wtrend"', "Weight Trend", "Last 7 Days", dotLine(l7.map(x => x.trend), "var(--purple)"), tr.length ? tr[tr.length - 1].trend.toFixed(1) : "--", "kg"); }
   if (id === "weighin" || id === "wohabit") {
     const w = id === "weighin", days30 = Array.from({ length: 30 }, (_, i) => addDays(d, i - 29)), wk0 = weekSun(d);
     const n = w ? Object.keys(S.weights).filter(x => x >= wk0).length : sessionsSorted().filter(s2 => s2.d >= wk0 && s2.endTs && sessionSets(s2.id).length).length;
     return card2("openPage", ' data-k="' + id + '"', w ? "Weigh-In" : "Workouts", "Last 30 Days", '<div class="dots">' + days30.map(x => "<i" + ((w ? S.weights[x] : doneOn(x)) ? (w ? ' class="g"' : ' class="o"') : "") + "></i>").join("") + "</div>", w ? n + "/7" : n, "this week");
   }
   if (id === "scale" || id === "bf") { const wl = weightList().filter(x => id === "scale" || x.bf != null).slice(-7), v = x => id === "scale" ? x.kg : x.bf; return card2("openPage", ' data-k="scale"', TILE_NAME(id), "Last 7 Entries", dotLine(wl.map(v), "var(--green)"), wl.length ? v(wl[wl.length - 1]).toFixed(1) : "--", id === "scale" ? "kg" : "%"); }
-  if (id === "waist") { const ws = Object.values(S.waists).sort((a, b) => a.d < b.d ? -1 : 1).slice(-7); return card2("openPage", ' data-k="waist"', "Waist", "Last 7 Entries", dotLine(ws.map(x => x.inch), "var(--green)"), ws.length ? ws[ws.length - 1].inch : "--", "in"); }
+  if (id === "waist") { const ws = Object.values(S.waists).sort((a, b) => a.d < b.d ? -1 : 1).slice(-7); return card2("openPage", ' data-c="bd" data-k="waist"', "Waist", "Last 7 Entries", dotLine(ws.map(x => x.inch), "var(--green)"), ws.length ? ws[ws.length - 1].inch : "--", "in"); }
   if (id.startsWith("m:")) { const m = id.slice(2), v = muscleSets(7, d)[m]; return card2("muscle", ' data-m="' + esc(m) + '"', m, "Last 7 Days", '<div class="thumb mthumb">' + muscleThumb(m) + "</div>", v ? fmtKg(v) : "--", v === 1 ? "set" : "sets"); }
   const ex = id.slice(2), hs = histFor(ex).slice(-7), v = hs.map(x => Math.max(...x.sets.map(s2 => e1rm(s2.kg || 0, s2.reps))));
   return card2("openEx", ' data-ex="' + ex + '"', TILE_NAME(id), "Last 7 Workouts", barsSvg(v.map(Math.round), "var(--blue)"), v.length ? fmtKg(Math.round(v[v.length - 1] * 2) / 2) : "--", "kg 1-RM");
@@ -419,14 +419,14 @@ const d2card = (act, extra, title, sub, body, foot) => { const musc = /class-mus
 function d2tile(id) {
   const d = today(), st = weekStats("program", 0), wk0 = st.d0;
   if (id === "workouts") {
-    return '<button class="d2c press" data-a="openPage" data-k="workouts"><div class="d2h"><b>Workouts</b>' + CHEV2 + '</div><span class="d2s">This week</span>'
+    return '<button class="d2c press" data-a="openPage" data-c="wo" data-k="workouts"><div class="d2h"><b>Workouts</b>' + CHEV2 + '</div><span class="d2s">This week</span>'
       + '<div class="d2b"><div class="d2n bl">' + st.ddays + "<small>of " + st.pdays + "</small></div>" + weekBars(st.days.map(x => x.sets), wk0) + "</div></button>";
   }
   if (id === "bigscale") {
     const list = weightList().map(x => ({ d: x.d, v: x.kg })), from = addDays(d, -29);
     const inR = list.filter(x => x.d >= from), last = inR[inR.length - 1];
     const avg = inR.length ? inR.reduce((a, x) => a + x.v, 0) / inR.length : null;
-    let h = '<button class="d2c appc press" data-a="openPage" data-k="scale"><div class="apph"><div class="appt"><b>Scale weight</b><span>Last 30 days</span></div>' + CHEV2 + "</div>";
+    let h = '<button class="d2c appc press" data-a="openPage" data-c="bd" data-k="scale"><div class="apph"><div class="appt"><b>Scale weight</b><span>Last 30 days</span></div>' + CHEV2 + "</div>";
     h += '<div class="appg"><div><span><i class="dot"></i>Now</span><b>' + (last ? last.v.toFixed(1) : "--") + '<small>kg</small></b></div><div><span><i class="dot g"></i>Average</span><b>' + (avg ? avg.toFixed(1) : "--") + '<small>kg</small></b></div></div>';
     h += appleChart(inR, avg, from, d) + "</button>";
     return h;
@@ -434,12 +434,13 @@ function d2tile(id) {
 
   if (id === "wtrend") {
     const tr = trendSeries(weightList()), l = tr.slice(-14), last = tr[tr.length - 1], ch = d2delta(tr.map(x => ({ d: x.d, v: x.trend })), "v", d);
-    return d2card("openPage", ' data-k="wtrend"', "Weight", "Last 14 days", last ? d2chart(l.map(x => x.trend), 140, 46, { fill: 1, w: 2.2, color: "var(--dacc)" }) + d2num(last.trend.toFixed(1), "kg") : nodata(), last ? (ch == null ? "No change yet" : d2sign(ch) + " kg this week") : "");
+    return d2card("openPage", ' data-c="bd" data-k="wtrend"', "Weight", "Last 14 days", last ? d2chart(l.map(x => x.trend), 140, 46, { fill: 1, w: 2.2, color: "var(--dacc)" }) + d2num(last.trend.toFixed(1), "kg") : nodata(), last ? (ch == null ? "No change yet" : d2sign(ch) + " kg this week") : "");
   }
   if (id === "weighin") {
     const days = Array.from({ length: 60 }, (_, i) => addDays(d, i - 59));
-    const g = '<div class="dotg">' + days.map(x => '<i class="' + (S.weights[x] ? "on" : "") + '"></i>').join("") + "</div>";
-    return d2card("openPage", ' data-k="weighin"', "Weigh-in", "Last 60 days", g, "");
+    const dOp = x => { let z = 7; for (let i = 0; i < x.length; i++) z = (z * 31 + x.charCodeAt(i)) >>> 0; return (0.35 + (z % 7) * 0.11).toFixed(2); };
+    const g = '<div class="dotg">' + days.map(x => S.weights[x] ? '<i class="on" style="opacity:' + dOp(x) + '"></i>' : "<i></i>").join("") + "</div>";
+    return d2card("openPage", ' data-c="hb" data-k="weighin"', "Weigh-in", "Last 60 days", g, "");
   }
   if (id === "wohabit") {
     const start = addDays(wk0, -21);
@@ -455,7 +456,7 @@ function d2tile(id) {
   }
   if (id.startsWith("m:")) {
     const m = id.slice(2), v = muscleSets(7, d)[m];
-    return d2card("muscle", ' data-m="' + esc(m) + '" class-musc', m, "Last 7 days",
+    return d2card("muscle", ' data-m="' + esc(m) + '" class-musc data-c=\"bd\"', m, "Last 7 days",
       '<div class="mpic">' + muscleThumb(m) + '</div><div class="d2n">' + (v ? fmtKg(v) : 0) + "<small>" + (v === 1 ? "set" : "sets") + "</small></div>", "");
   }
   const ex = id.slice(2), hs = histFor(ex).slice(-7), v = hs.map(x => Math.max(...x.sets.map(s2 => e1rm(s2.kg || 0, s2.reps)))), last = v[v.length - 1];
@@ -498,9 +499,8 @@ function vDash() {
     + "</div>"
     + "";
   if (storageBroken) h += '<div class="d2bk"><i></i>' + esc(storageBroken) + "</div>";
-  else if (!KV.token) h += '<button class="d2bk press" data-a="backup"><i></i>Not backed up yet<span>Set up</span></button>';
   if (activeSession()) h += '<button class="d2p press" data-a="resume"><div class="m"><b>' + esc(activeSession().name) + "</b><span>Workout in progress</span></div><em>Resume</em></button>";
-  if (!S.weights[d]) h += '<button class="d2p press" data-a="weightSheet"><div class="m"><b>Morning weigh-in</b><span>After you pee, before food</span></div><span class="wbox">0.0<i>kg</i></span></button>';
+  if (!S.weights[d]) h += '<button class="d2p press" data-a="weightSheet"><div class="m"><b>Morning weigh-in</b><span>After waking, before eating</span></div><span class="wbox">0.0<i>kg</i></span></button>';
   const see = {};
   L.secs.forEach(sec => { if (!sec.tiles.length) return; h += '<div class="d2sec"><h2>' + esc(D2N[sec.k] || DPOOL[sec.k].n) + "</h2>" + (see[sec.k] || "") + '</div><div class="d2grid' + (sec.tiles.length === 1 ? " one" : "") + '">' + sec.tiles.map(d2tile).join("") + "</div>"; });
   return h + "</div>";
@@ -542,13 +542,15 @@ function dialSvg(size, w, frac, col, trk, arrow) {
     + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + (trk || "var(--dring)") + '" stroke-width="' + w + '"/>'
     + (f > 0 ? '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + (col || "var(--dacc)") + '" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + " " + c.toFixed(1) + '" transform="rotate(-90 ' + m + " " + m + ')"/>' : "");
   if (arrow && f > 0.004) {
-    const deg = f * 360, a = (deg - 90) * Math.PI / 180, ax = m + r * Math.cos(a), ay = m + r * Math.sin(a), k = w / 19;
-    s += '<g transform="translate(' + ax.toFixed(1) + " " + ay.toFixed(1) + ') rotate(' + deg.toFixed(1) + ') scale(' + k.toFixed(2) + ')">' + NARROW + "</g>";
+    const deg = f * 360, a = (deg - 90) * Math.PI / 180, ax = m + r * Math.cos(a), ay = m + r * Math.sin(a), k = w / 18;
+    s += '<g transform="translate(' + ax.toFixed(1) + " " + ay.toFixed(1) + ') rotate(' + deg.toFixed(1) + ') scale(' + k.toFixed(2) + ')">'
+      + '<ellipse rx="14" ry="9" fill="' + (col || "var(--dacc)") + '"/>'
+      + '<path d="M-5 0h10M3 -4l4 4-4 4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>';
   }
   return s + "</svg>";
 }
 function weekMini(title, page, val, tgt, perDay, d0) {
-  return '<button class="d2c press" data-a="openPage" data-k="' + page + '"><div class="d2h"><b>' + title + "</b>" + CHEV2 + "</div>"
+  return '<button class="d2c press" data-a="openPage" data-c="' + (page === "sets" ? "sets" : page === "exlist" ? "ex" : "wo") + '" data-k="' + page + '"><div class="d2h"><b>' + title + "</b>" + CHEV2 + "</div>"
     + '<span class="d2s">' + (WKOFF ? "Week of " + dShort(d0) : "This week") + '</span>'
     + '<div class="d2b"><div class="d2n bl">' + val + (tgt ? "<small>of " + tgt + "</small>" : "") + "</div>" + weekBars(perDay, d0) + "</div></button>";
 }
@@ -556,7 +558,7 @@ function heroHtml() {
   const st = weekStats(RINGMODE, WKOFF), sc = scoreParts(st).total;
   return '<button class="tsc press" data-a="scorePage">'
     + '<div class="tschd"><b>Training score</b>' + CHEV2 + "</div>"
-    + '<div class="tscr"><div class="tsdial">' + dialSvg(132, 24, sc / 100, null, null, 1) + "</div>"
+    + '<div class="tscr"><div class="tsdial">' + dialSvg(132, 24, sc / 100, "#FF9500", "rgba(255,149,0,.22)", 1) + "</div>"
     + '<div class="tscm"><span>' + (WKOFF ? dShort(st.d0) : "This week") + '</span><div class="tscn"><b>' + sc + "</b><i>/100</i></div></div></div></button>";
 }
 function vScore() {
@@ -568,10 +570,10 @@ function vScore() {
   h += '<div class="spwk">';
   for (let i = 0; i < 7; i++) {
     const x = addDays(st.d0, i), id = byId[x];
-    h += '<button class="spwd' + (x === d ? " now" : "") + '" data-a="spDay"' + (id ? ' data-id="' + id + '"' : "") + '><b>' + DAY2[dow(x)][0] + '</b><span class="dr">' + dialSvg(34, 5, ds[i] / 100) + "</span></button>";
+    h += '<button class="spwd' + (x === d ? " now" : "") + '" data-a="spDay"' + (id ? ' data-id="' + id + '"' : "") + '><b>' + DAY2[dow(x)][0] + '</b><span class="dr">' + dialSvg(34, 5, ds[i] / 100, "#FF9500", "rgba(255,149,0,.22)") + "</span></button>";
   }
   h += "</div>";
-  h += '<div class="spdial">' + dialSvg(238, 40, sc / 100, null, null, 1) + "</div>";
+  h += '<div class="spdial">' + dialSvg(238, 40, sc / 100, "#FF9500", "rgba(255,149,0,.22)", 1) + "</div>";
   h += '<div class="spsc"><div class="m"><b>Training score</b><div class="n"><b>' + sc + '</b><i>/100</i></div></div><span class="spband">' + band + "</span></div>";
   const mx = Math.max(100, ...ds), avg = Math.round(ds.reduce((a, b) => a + b, 0) / 7), TOP = 86, hp = v => Math.max(6, Math.round(v / mx * TOP));
   let bars = "";
@@ -996,7 +998,7 @@ document.addEventListener("pointerdown", e => {
   hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", up); hd.addEventListener("pointercancel", up);
 });
 ACT.dashTog = () => {};
-ACT.metricsAll = () => openSheet("Body Metrics", "", optRow(I.scale, "Scale Weight", "", "openPage", ' data-k="scale"', "chev") + optRow(I.tape, "Waist", "", "openPage", ' data-k="waist"', "chev") + optRow(I.ruler, "Measurements", "Arms, calf, neck, thigh, chest", "measureSheet", "", "chev") + optRow(I.fire, "Weight Trend", "", "openPage", ' data-k="wtrend"', "chev"));
+ACT.metricsAll = () => openSheet("Body Metrics", "", optRow(I.scale, "Scale Weight", "", "openPage", ' data-k="scale"', "chev") + optRow(I.tape, "Waist", "", "openPage", ' data-c="bd" data-k="waist"', "chev") + optRow(I.ruler, "Measurements", "Arms, calf, neck, thigh, chest", "measureSheet", "", "chev") + optRow(I.fire, "Weight Trend", "", "openPage", ' data-c="bd" data-k="wtrend"', "chev"));
 ACT.openPage = el => openPage({ kind: el.dataset.k });
 ACT.openEx = el => openPage({ kind: "exercise", ex: el.dataset.ex });
 ACT.muscle = el => openPage({ kind: "muscle", m: el.dataset.m });
@@ -1711,7 +1713,7 @@ function vProfile() {
   const kg = wl.length ? wl[wl.length - 1].kg : null, kg0 = wl.length ? wl[0].kg : null, wa = ws.length ? +ws[ws.length - 1].inch : null;
   h += '<div class="d2sec"><h2>Body</h2></div><div class="d2grid">'
     + d2card("openPage", ' data-k="scale"', "Weight", wl.length ? "Since " + dShort(wl[0].d) : "No entries yet", d2num(kg == null ? "--" : kg.toFixed(1), kg == null ? "" : "kg"), kg == null ? "Log your morning weight" : (kg - kg0 === 0 ? "No change yet" : d2sign(kg - kg0) + " kg in total"))
-    + d2card("openPage", ' data-k="waist"', "Waist", ws.length ? "Latest entry" : "No entries yet", d2num(wa == null ? "--" : wa.toFixed(1), wa == null ? "" : "in"), ws.length ? dShort(ws[ws.length - 1].d) : "Measure each week") + "</div>";
+    + d2card("openPage", ' data-c="bd" data-k="waist"', "Waist", ws.length ? "Latest entry" : "No entries yet", d2num(wa == null ? "--" : wa.toFixed(1), wa == null ? "" : "in"), ws.length ? dShort(ws[ws.length - 1].d) : "Measure each week") + "</div>";
   h += '<div class="d2sec"><h2>Personal records</h2></div>' + recordsHtml();
   h += '<div class="d2sec"><h2>Recent workouts</h2>' + (fin.length ? '<button class="d2see" data-a="history">See all</button>' : "") + "</div>";
   h += fin.length ? '<div class="pfl">' + fin.slice(-5).reverse().map(x => '<div class="pfr"><div class="m"><b>' + esc(x.name || "Workout") + "</b><span>" + dShort(x.d) + "</span></div><em>" + sessionSets(x.id).length + " sets</em></div>").join("") + "</div>"
@@ -1730,7 +1732,7 @@ function vSettings() {
   const st = syncStatus(), t = S.settings.theme || "dark";
   let h = nav("Settings") + "<div class='body-pad'>";
   h += "<h2>General</h2><div class='card'>" + optRow(I.scale, "Weight", weightList().length ? weightList().slice(-1)[0].kg.toFixed(1) + " kg" : "", "openPage", ' data-k="scale"', "chev")
-    + optRow(I.tape, "Waist", "", "openPage", ' data-k="waist"', "chev") + optRow(I.ruler, "Measurements", "", "measureSheet", "", "chev")
+    + optRow(I.tape, "Waist", "", "openPage", ' data-c="bd" data-k="waist"', "chev") + optRow(I.ruler, "Measurements", "", "measureSheet", "", "chev")
     + optRow(I.clock, "Daily Routine", "", "routine", "", "chev") + optRow(I.book, "Units", "Kilograms and inches", "units", "", "chev") + optRow(I.wand, "Demo data", DEMO ? "On. Fake weeks so you can see the screens" : "Off. Your real data only", "demoTog", "", DEMO ? "tick" : "") + "</div>";
   h += "<h2>Feature Settings</h2><div class='card'>" + optRow(I.dash, "Dashboard", "", "dashCustom", "", "chev") + optRow(I.dumb, "Workout", "", "wsettings", "", "chev")
     + optRow(I.rocket, "Program Weeks", "Week " + programWeek(today()), "weeksInfo", "", "chev") + optRow(I.hist, "Exercises", "", "openPage", ' data-k="exlist"', "chev") + "</div>";

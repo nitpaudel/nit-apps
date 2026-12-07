@@ -1830,3 +1830,36 @@ html[data-theme="light"] .cchev{background:rgba(118,118,128,.16);color:rgba(60,6
 .sp .nppad{height:calc(var(--barb) + 72px)}
 .sp{padding-bottom:0}
 #page .body-pad{padding-bottom:calc(var(--barb) + 72px)}
+
+/* ===== v11.2 Apple semantic colour. One colour per data type, blue only for navigation. ===== */
+:root{--sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
+      --sfr:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif}
+#main[data-tab="dashboard"],.rfm[data-tab="dashboard"],#main[data-tab="profile"],.rfm[data-tab="profile"]{
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
+  --sfr:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif}
+h1,.d2h1,.apph1,.nph1{letter-spacing:-.37px}
+.d2n,.tscn b,.spsc .n b,.nptv,.appn{font-weight:900;letter-spacing:-.5px}
+
+/* one colour per data type */
+[data-c="sets"]{--dacc:#BF5AF2}
+[data-c="ex"]{--dacc:#5AC8FA}
+[data-c="wo"]{--dacc:#FF9500}
+[data-c="bd"]{--dacc:#FF6482}
+[data-c="hb"]{--dacc:#5ED3C6}
+[data-c="str"]{--dacc:#30D158}
+.sp{--dacc:#FF9500}
+.d2cal i.on,.sp .spband{background:#FF9500}
+.sp .spband{color:#000}
+
+/* day charts: 4px round bars, a dotted rail behind every day */
+.wkb i{width:2px;border-radius:0;background:none;
+  background-image:linear-gradient(to bottom,rgba(255,255,255,.10) 50%,transparent 50%);background-size:2px 4px}
+.wkb i em{width:4px;border-radius:2px}
+.spcol i{border-radius:2px}
+
+/* weigh-in dots carry their own opacity from the data */
+.dotg i.on{background:var(--dacc)}
+.tsc{--dacc:#FF9500}
+.musc .d2n{color:var(--dacc)}
+.appg > div:first-child > b{color:var(--dacc)}
+.appg > div:first-child > b small{color:var(--ds)}
