@@ -184,7 +184,7 @@ function tabXfade() {
   };
 }
 function render() {
-  clearWeekCache(); blurAll(); if (GP && !SHEET) gpClose();
+  clearWeekCache(); clearDayCache(); blurAll(); if (GP && !SHEET) gpClose();
   if (!isStandalone() && !/dev/.test(location.search)) { $("#main").innerHTML = vInstall(); $("#tabs").hidden = true; return; }
   const m = $("#main");
   const keep = m.dataset.tab === TAB ? m.scrollTop : (SCROLL[TAB] || 0);
@@ -195,7 +195,7 @@ function render() {
   renderPage();
 }
 function renderPage(keepScroll) {
-  clearWeekCache();
+  clearWeekCache(); clearDayCache();
   const pg = $("#page"), y = pg.scrollTop; blurAll();
   if (KP && (!PAGE || PAGE.kind !== "log" || !activeSession())) { KP = null; document.body.classList.remove("kpon"); $("#kp").classList.remove("on"); }
   document.body.classList.toggle("pageon", !!PAGE);
@@ -261,6 +261,71 @@ function weekRecords(d0, d6) {
   });
   return Object.keys(cur).filter(k => !prev[k] || cur[k] > prev[k] + 0.01).length;
 }
+// ===== Daily training score. Built from Nit's own rules, Dec 2026. =====
+// 85 points for doing the plan properly, 15 more for records and extra work. Hard cap 100.
+// A rest day gets no score at all, so it never drags the week down.
+const RIRQ = r => r == null ? 0.85 : r <= 1 ? 1 : r === 2 ? 0.92 : r === 3 ? 0.78 : r === 4 ? 0.58 : 0.38;
+const DRC = {};
+function clearDayCache() { for (const k in DRC) delete DRC[k]; }
+function dayRating(d) {
+  if (DRC[d] !== undefined) return DRC[d];
+  return (DRC[d] = dayRatingCalc(d));
+}
+function dayRatingCalc(d) {
+  const dk = dayKeyFor(d), items = dk && planFor(dk).length ? itemsForDay(dk, d) : [];
+  const planSets = items.reduce((a, it) => a + it.n, 0);
+  const planEx = {}; items.forEach(it => { planEx[it.ex] = (planEx[it.ex] || 0) + it.n; });
+  const logged = [];
+  finSessions().forEach(s => { if (s.d === d) sessionSets(s.id).forEach(x => { if (!x.w) logged.push(x); }); });
+  if (!planSets && !logged.length) return null;                 // rest day: no score, blank ring
+  const byEx = {}; logged.forEach(x => { (byEx[x.exId] = byEx[x.exId] || []).push(x); });
+  const doneEx = Object.keys(byEx);
+  const pSets = planSets || logged.length;
+  const pExN = Object.keys(planEx).length || doneEx.length;
+  const fSets = Math.min(1, logged.length / pSets);
+  const fEx = Math.min(1, doneEx.length / pExN);
+  const eff = logged.length ? logged.reduce((a, x) => a + RIRQ(x.rir), 0) / logged.length : 0;
+  // a record is today's best estimated 1-rep max beating anything you did before today
+  let beat = 0;
+  doneEx.forEach(ex => {
+    let now = 0, before = 0;
+    (S.byEx[ex] || []).forEach(id => { const x = S.sets[id]; if (!x || x.w || !x.kg) return; const v = e1rm(x.kg, x.reps);
+      if (x.d === d) now = Math.max(now, v); else if (x.d < d) before = Math.max(before, v); });
+    if (now && before && now > before + 0.01) beat++;
+  });
+  const fPro = doneEx.length ? beat / doneEx.length : 0;
+  const extra = Math.max(0, logged.length - pSets);
+  const fXtr = pSets ? Math.min(1, extra / Math.max(2, pSets * 0.25)) : 0;
+  const parts = [
+    { k: "sets", n: "Sets", a: logged.length, b: pSets, u: "sets", fr: fSets, pts: fSets * 45, max: 45 },
+    { k: "ex", n: "Exercises", a: doneEx.length, b: pExN, u: "exercises", fr: fEx, pts: fEx * 25, max: 25 },
+    { k: "eff", n: "Effort", a: Math.round(eff * 100), b: 100, u: "%", fr: eff, pts: eff * 15, max: 15 },
+    { k: "pro", n: "Progress", a: beat, b: doneEx.length, u: "records", fr: fPro, pts: fPro * 10, max: 10 },
+    { k: "xtr", n: "Extra work", a: extra, b: 0, u: "sets", fr: fXtr, pts: fXtr * 5, max: 5 }
+  ];
+  const total = Math.min(100, Math.round(parts.reduce((a, p) => a + p.pts, 0)));
+  // one mark per exercise: sets you did out of what was written, plus how hard you pushed
+  const rows = [];
+  const seen = {};
+  items.forEach(it => { if (seen[it.ex]) return; seen[it.ex] = 1;
+    const got = byEx[it.ex] || [], q = got.length ? got.reduce((a, x) => a + RIRQ(x.rir), 0) / got.length : 0;
+    rows.push({ ex: it.ex, done: got.length, plan: planEx[it.ex], eff: q,
+      mark: Math.min(100, Math.round(Math.min(1, got.length / planEx[it.ex]) * 70 + q * 30)) });
+  });
+  doneEx.forEach(ex => { if (seen[ex]) return; seen[ex] = 1;
+    const got = byEx[ex], q = got.reduce((a, x) => a + RIRQ(x.rir), 0) / got.length;
+    rows.push({ ex, done: got.length, plan: 0, eff: q, mark: Math.min(100, Math.round(70 + q * 30)) });
+  });
+  return { total, parts, rows, planSets: pSets, doneSets: logged.length, planEx: pExN, doneEx: doneEx.length, rest: !planSets };
+}
+// The week is just the average of the days that had a plan. Rest days sit it out.
+function weekAvgScore(d0) {
+  let sum = 0, n = 0;
+  const t = today();
+  for (let i = 0; i < 7; i++) { const x = addDays(d0, i); if (x > t) break;   // days still to come do not count yet
+    const r = dayRating(x); if (r) { sum += r.total; n++; } }
+  return n ? Math.round(sum / n) : 0;
+}
 // Four parts, 100 points. Volume 40, Consistency 30, Coverage 20, Progress 10.
 const PRO_TARGET = 5;
 function scoreParts(st) {
@@ -272,14 +337,11 @@ function scoreParts(st) {
     { k: "pro", n: "Progress", a: st.recs, b: PRO_TARGET, u: "records", max: 10 }
   ];
   parts.forEach(p => { p.fr = f(p.a, p.b); p.pts = p.fr * p.max; });
-  let total = Math.round(parts.reduce((s, p) => s + p.pts, 0));
-  if (DEMO && !WKOFF) total = 76;                  // demo only, real data wins
-  return { parts, total };
+  return { parts, total: Math.round(parts.reduce((s, p) => s + p.pts, 0)) };
 }
 function weekScore(done, plan) { return scoreParts({ done, plan, ddays: 0, pdays: 0, recs: 0 }).total; }
 const BAND = s => s >= 75 ? "Peak" : s >= 40 ? "Building" : "Light";
 const dayScore = st => { const r = st.days.map((x, i) => st.dplan[i] > 0 ? Math.round(100 * Math.min(1, x.sets / st.dplan[i])) : x.sets > 0 ? 100 : 0);
-  if (DEMO && !WKOFF) { const sc = scoreParts(st).total; for (let i = 0; i < 7; i++) if (r[i] > 0) r[i] = sc; }
   return r; };
 // Open ring. size is the box, w the stroke.
 function solidRing(v, frac, sub, color, track, size) {
@@ -519,7 +581,7 @@ const SP_ICON = {
   cov: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.5 2.5 4.9-5"/></svg>',
   pro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l5-5 3.5 3.5L20 6"/><path d="M15 6h5v5"/></svg>'
 };
-ACT.scorePage = () => openPage({ kind: "score" });
+ACT.scorePage = () => { SPD = today(); openPage({ kind: "score" }); };
 ACT.spWeek = el => { const v = +el.dataset.v; if (WKOFF + v > 0) return; WKOFF += v; haptic(); closeSheet(); renderPage(); };
 ACT.spDay = el => { const id = el.dataset.id; if (id) ACT.viewSession({ dataset: { id } }); };
 ACT.spCal = () => {
@@ -572,38 +634,104 @@ function weekMini(title, page, val, tgt, perDay, d0) {
     + '<div class="d2b"><div class="d2n bl">' + val + (tgt ? "<small>of " + tgt + "</small>" : "") + "</div>" + weekBars(perDay, d0) + "</div></button>";
 }
 function heroHtml() {
-  const st = weekStats(RINGMODE, WKOFF), sc = scoreParts(st).total;
+  const st = weekStats(RINGMODE, WKOFF), sc = weekAvgScore(st.d0);
   return '<button class="tsc press" data-a="scorePage">'
     + '<div class="tschd"><b>Training score</b>' + CHEV2 + "</div>"
     + '<div class="tscr"><div class="tsdial">' + dialSvg(132, 24, sc / 100, "#FF9500", "rgba(255,149,0,.22)", 1) + "</div>"
     + '<div class="tscm"><span>' + (WKOFF ? dShort(st.d0) : "This week") + '</span><div class="tscn"><b>' + sc + "</b><i>/100</i></div></div></div></button>";
 }
+let SPD = null;                                   // which day the score page is showing
+const spDate = () => SPD || today();
+function spGo(n) {
+  const d = addDays(spDate(), n);
+  if (d > today()) return;                        // never walk into a day that has not happened
+  SPD = d; renderPage();
+}
+ACT.spPrev = () => spGo(-1);
+ACT.spNext = () => spGo(1);
+ACT.spPick = el => { SPD = el.dataset.d; renderPage(); };
+ACT.spOpen = el => { SPD = el.dataset.d; closeSheet(); renderPage(); };
+function spTitle(d) {
+  const t = today();
+  if (d === t) return "Today " + fullDate(d);
+  if (d === addDays(t, -1)) return "Yesterday " + fullDate(d);
+  return DAYL[dow(d)] + " " + fullDate(d);
+}
+const fullDate = d => +d.slice(8) + " " + MONTHS[+d.slice(5, 7) - 1] + " " + d.slice(0, 4);
+const DAYL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 function vScore() {
-  const d = today(), st = weekStats(RINGMODE, WKOFF), sp = scoreParts(st), sc = sp.total, ds = dayScore(st), band = BAND(sc);
-  const byId = {}; finSessions().forEach(s => { byId[s.d] = s.id; });
-  let h = '<div class="sp"><div class="spnav"><button class="bk press" data-a="pageBack" aria-label="Back">' + I.back + "</button>"
-    + '<div class="tt"><b>' + (WKOFF ? "Week of " + dShort(st.d0) : "This week") + "</b><span>" + dShort(st.d0) + " to " + dShort(st.d6) + "</span></div>"
-    + '<div class="spact"><button class="press" data-a="spCal" aria-label="Pick a week">' + I.cal + '</button><button class="press" data-a="spShare" aria-label="Share">' + I_SHARE + "</button></div></div>";
+  const d = spDate(), t = today(), w0 = weekStart(d), r = dayRating(d), sc = r ? r.total : 0;
+  let h = '<div class="sp" id="spwrap"><div class="spnav"><button class="bk press" data-a="pageBack" aria-label="Back">' + I.back + "</button>"
+    + '<div class="tt one"><b>' + spTitle(d) + "</b></div>"
+    + '<div class="spact"><button class="press" data-a="spCal" aria-label="Calendar">' + I.cal + '</button><button class="press" data-a="spShare" aria-label="Share">' + I_SHARE + "</button></div></div>";
+  // the week strip, letters over rings, same as Apple
   h += '<div class="spwk">';
   for (let i = 0; i < 7; i++) {
-    const x = addDays(st.d0, i), id = byId[x];
-    h += '<button class="spwd' + (x === d ? " now" : "") + '" data-a="spDay"' + (id ? ' data-id="' + id + '"' : "") + '><b>' + DAY2[dow(x)][0] + '</b><span class="dr">' + dialSvg(40, 7, ds[i] / 100, "#FF9500", "rgba(255,149,0,.22)") + "</span></button>";
+    const x = addDays(w0, i), rr = dayRating(x), ahead = x > t;
+    h += '<button class="spwd' + (x === d ? " on" : "") + (ahead ? " ahead" : "") + '" data-a="spPick" data-d="' + x + '"><b>' + DAY2[dow(x)][0]
+      + '</b><span class="dr">' + dialSvg(40, 7, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.22)") + "</span></button>";
   }
   h += "</div>";
   h += '<div class="spdial">' + dialSvg(252, 54, sc / 100, "#FF9500", "rgba(255,149,0,.22)", 1) + "</div>";
-  h += '<div class="spsc"><div class="m"><b>Training score</b><div class="n"><b>' + sc + '</b><i>/100</i></div></div><span class="spband">' + band + "</span></div>";
-  const mx = Math.max(100, ...ds), avg = Math.round(ds.reduce((a, b) => a + b, 0) / 7), TOP = 86, hp = v => Math.max(6, Math.round(v / mx * TOP));
-  let bars = "";
-  for (let i = 0; i < 7; i++) bars += ds[i] ? '<i style="height:' + hp(ds[i]) + '%"></i>' : '<i class="z"></i>';
-  let lets = '<div class="wkl">';
-  for (let i = 0; i < 7; i++) { const x = addDays(st.d0, i); lets += '<span class="' + (x === d ? "on" : "") + '">' + DAY2[dow(x)][0] + "</span>"; }
-  h += '<div class="spcard"><div class="spch"><b>Score by day</b><span>WEEK AVG ' + avg + "</span></div>"
-    + '<div class="spbars"><div class="spgl" style="bottom:' + hp(100) + '%"></div><div class="spgl av" style="bottom:' + hp(avg) + '%"></div><div class="spcol">' + bars + "</div></div>" + lets + "</div></div>";
-  h += '<div class="d2grid spg">'
-    + weekMini("Sets", "sets", st.done.sets, st.plan.sets, st.days.map(x => x.sets), st.d0)
-    + weekMini("Exercises", "exlist", st.done.ex.size, st.plan.ex.size, st.days.map(x => x.ex), st.d0) + "</div>";
+  if (!r) {
+    h += '<div class="spsc"><div class="m"><b>Rest day</b><div class="n rest">No score</div></div></div>';
+    h += '<p class="spnote">Nothing was planned and nothing was logged, so this day does not count against your week.</p>';
+    return h + '<div class="nppad"></div></div>';
+  }
+  h += '<div class="spsc"><div class="m"><b>Training score</b><div class="n"><b>' + sc + '</b><i>/100</i></div></div><span class="spband">' + BAND(sc) + "</span></div>";
+  // every exercise of that day, what you did against what was written, and its own mark
+  h += '<h2 class="sph2">What you did</h2><div class="spcard spx">';
+  if (!r.rows.length) h += '<div class="spxr empty">Nothing logged yet</div>';
+  r.rows.forEach(row => {
+    const e = getEx(row.ex) || {}, fr = row.plan ? Math.min(1, row.done / row.plan) : 1;
+    h += '<div class="spxr"><div class="spxt"><b>' + esc(e.n || row.ex) + "</b><span>" + row.done + (row.plan ? " of " + row.plan : "") + " sets</span></div>"
+      + '<div class="spxb"><i style="width:' + Math.round(fr * 100) + '%"></i></div>'
+      + '<span class="spxm' + (row.done ? "" : " zero") + '">' + (row.done ? row.mark : "--") + "</span></div>";
+  });
+  h += "</div>";
+  h += '<div class="spg2">' + spMini("Sets", r.doneSets, r.planSets, "sets") + spMini("Exercises", r.doneEx, r.planEx, "ex") + "</div>";
   return h + '<div class="nppad"></div></div>';
 }
+function spMini(title, a, b, c) {
+  return '<div class="d2c" data-c="' + c + '"><div class="d2h"><b>' + title + '</b></div><span class="d2s">This day</span>'
+    + '<div class="d2b"><div class="d2n bl">' + a + "<small>of " + b + "</small></div>"
+    + '<div class="spmb"><i style="width:' + Math.round(Math.min(1, b ? a / b : 0) * 100) + '%"></i></div></div></div>';
+}
+// Apple's month calendar: one ring per day, tap a day to open it
+ACT.spCal = () => {
+  const t = today();
+  let h = '<div class="spcal">';
+  for (let m = 5; m >= 0; m--) {
+    const first = monthStart(addMonths(t, -m));
+    h += '<div class="spcm"><h3>' + MONTHS_LONG[+first.slice(5, 7) - 1] + " " + first.slice(0, 4) + "</h3><div class=\"spcg\">";
+    for (let i = 0; i < 7; i++) h += '<span class="spch">' + DAY2[(i + 1) % 7][0] + "</span>";
+    const lead = (dow(first) + 6) % 7;
+    for (let i = 0; i < lead; i++) h += "<span></span>";
+    for (let day = 1; day <= daysInMonth(first); day++) {
+      const x = first.slice(0, 8) + String(day).padStart(2, "0");
+      if (x > t) { h += '<span class="spcd off"><b>' + day + "</b>" + dialSvg(30, 5, 0, "#FF9500", "rgba(255,149,0,.18)") + "</span>"; continue; }
+      const rr = dayRating(x);
+      h += '<button class="spcd press' + (x === t ? " now" : "") + '" data-a="spOpen" data-d="' + x + '"><b>' + day + "</b>"
+        + dialSvg(30, 5, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.22)") + "</button>";
+    }
+    h += "</div></div>";
+  }
+  openSheet("Calendar", "Every day you have trained", h + "</div>");
+};
+const monthStart = d => d.slice(0, 8) + "01";
+function addMonths(d, n) { const y = +d.slice(0, 4), m = +d.slice(5, 7) - 1 + n; const yy = y + Math.floor(m / 12), mm = ((m % 12) + 12) % 12; return yy + "-" + String(mm + 1).padStart(2, "0") + "-" + d.slice(8); }
+const daysInMonth = d => new Date(+d.slice(0, 4), +d.slice(5, 7), 0).getDate();
+// swipe: left goes back a day, right goes forward
+let SPX = 0, SPY = 0;
+document.addEventListener("touchstart", e => { if (!PAGE || PAGE.kind !== "score" || !e.touches[0]) return; SPX = e.touches[0].clientX; SPY = e.touches[0].clientY; }, { passive: true });
+document.addEventListener("touchend", e => {
+  if (!PAGE || PAGE.kind !== "score" || !SPX || !e.changedTouches[0]) return;
+  const dx = e.changedTouches[0].clientX - SPX, dy = e.changedTouches[0].clientY - SPY;
+  SPX = 0;
+  if (Math.abs(dx) < 56 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
+  spGo(dx < 0 ? 1 : -1);
+}, { passive: true });
+
 // ===== Detail pages, built from Nit's designs =====
 const NRG = {};                                   // which range each page is on
 const NRGD = { W: 7, M: 30, "6M": 182, Y: 365 };
@@ -947,11 +1075,15 @@ function demoFill() {
       if (dhash(x + it.ex) < 0.1) return;                          // the odd exercise skipped
       const e = getEx(it.ex) || {}, lo = (it.r || e.r || [8, 12])[0], hi = (it.r || e.r || [8, 12])[1];
       const kg = demoStart(it.ex) + Math.floor(week / 3) * 2.5;
-      for (let s = 0; s < it.n; s++) {
+      const lazy = dhash(x + "lz");                                // how hard that day felt
+      const drop = dhash(x + it.ex + "d") < 0.24 ? 1 + Math.round(dhash(x + it.ex + "d2")) : 0;
+      const bonus = dhash(x + it.ex + "b") > 0.91 ? 1 : 0;
+      const nSets = Math.max(1, it.n - drop + bonus);
+      for (let s = 0; s < nSets; s++) {
         const id = sid + "-" + (n++);
         S.sets[id] = { id, d: x, ts: x + "T06:30:00.000Z", sessionId: sid, exId: it.ex, idx: s,
           kg: kg ? Math.round((kg + s * 2.5) * 2) / 2 : 0,
-          reps: Math.max(4, Math.round(hi - s - dhash(id) * 2)), p: 0, note: "", rir: 1 + Math.round(dhash(id + "r") * 2), w: false, q: "clean" };
+          reps: Math.max(4, Math.round(hi - s - dhash(id) * 2)), p: 0, note: "", rir: Math.min(5, Math.round(dhash(id + "r") * 1.8 + lazy * 3.6)), w: false, q: "clean" };
         S.bySession[sid].push(id); (S.byEx[it.ex] = S.byEx[it.ex] || []).push(id);
       }
     });

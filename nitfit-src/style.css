@@ -1875,3 +1875,38 @@ h1,.d2h1,.apph1,.nph1{letter-spacing:-.37px}
 .spnav .bk svg{width:26px;height:26px}
 .spwd .dr svg{width:40px;height:40px}
 .spdial{margin:4px 0 2px}
+
+/* ===== v12.0 the inside page is a day, not a week ===== */
+.spnav .tt.one b{display:block;font:700 18px/1.2 var(--sf);letter-spacing:-.4px;text-align:center}
+.spwd.ahead{opacity:.32}
+.spwd.on b{color:#FF9500}
+.spsc .n.rest{font:700 26px var(--sf);color:var(--ds);letter-spacing:-.4px}
+.spnote{margin:14px 20px 0;font:400 15px/1.45 var(--sf);color:var(--ds)}
+/* what you did */
+.spx{padding:4px 16px}
+.spxr{display:grid;grid-template-columns:1fr 64px 42px;align-items:center;gap:12px;padding:13px 0;border-bottom:.5px solid var(--dline)}
+.spxr:last-child{border-bottom:0}
+.spxr.empty{display:block;color:var(--ds);font:400 15px var(--sf);padding:18px 0;text-align:center}
+.spxt b{display:block;font:600 16px/1.25 var(--sf);letter-spacing:-.01em}
+.spxt span{display:block;margin-top:2px;font:400 13px var(--sf);color:var(--ds)}
+.spxb{height:6px;border-radius:3px;background:var(--dfill);overflow:hidden}
+.spxb i{display:block;height:100%;border-radius:3px;background:#FF9500}
+.spxm{text-align:right;font:900 19px var(--sf);letter-spacing:-.4px;color:#FF9500}
+.spxm.zero{color:var(--ds2)}
+/* the two small cards at the bottom of the day */
+.spg2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 20px 0}
+.spg2 .d2c{height:150px;padding:16px 12px 16px 16px}
+.spg2 [data-c="sets"]{--dacc:#BF5AF2}
+.spg2 [data-c="ex"]{--dacc:#5AC8FA}
+.spmb{height:6px;border-radius:3px;background:var(--dfill);overflow:hidden;margin-top:auto}
+.spmb i{display:block;height:100%;border-radius:3px;background:var(--dacc)}
+/* the month calendar */
+.spcal{padding:0 4px 24px}
+.spcm{margin-bottom:26px}
+.spcm h3{margin:0 0 10px 6px;font:700 22px var(--sf);letter-spacing:-.4px}
+.spcg{display:grid;grid-template-columns:repeat(7,1fr);gap:10px 0;justify-items:center}
+.spch{font:600 12px var(--sf);color:var(--ds);padding-bottom:2px}
+.spcd{display:grid;justify-items:center;gap:2px;background:none;border:0;padding:0}
+.spcd b{font:500 13px var(--sf);color:var(--dt)}
+.spcd.off{opacity:.3}
+.spcd.now b{width:20px;height:20px;line-height:20px;border-radius:50%;background:#FF9500;color:#000;font-weight:700}
