@@ -3189,7 +3189,7 @@ ACT.session = el => openPage({ kind: "session", id: el.dataset.id });
 // ===== Demo data =====
 // Lives in memory only. Nothing is ever written to the event log, so your real
 // backup is untouched and switching it off puts the app straight back to empty.
-let DEMO = (() => { try { return localStorage.getItem("nitfit:demo") === "1"; } catch (_) { return false; } })();
+let DEMO = (() => { try { return localStorage.getItem("nitfit:demo") !== "0"; } catch (_) { return true; } })();
 ACT.demoTog = () => {
   DEMO = !DEMO; try { localStorage.setItem("nitfit:demo", DEMO ? "1" : "0"); } catch (_) {}
   rebuild(); haptic(); toast(DEMO ? "Demo data on" : "Demo data off"); render(); if (PAGE) renderPage();
