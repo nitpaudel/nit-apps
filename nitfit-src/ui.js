@@ -121,6 +121,9 @@ const doneOn = d => sessionsSorted().some(s => s.d === d && s.endTs && sessionSe
 
 // thumbnails: the body map, cropped, with the exercise's muscles lit up
 function thumbFor(exId) { return '<img class="ti" loading="lazy" decoding="async" alt="" src="thumbs-v3/e-' + exId + '.webp">'; }
+const MZOOM = { Neck: 9, Traps: 15, "Front Delts": 20, "Side Delts": 20, "Rear Delts": 21, Chest: 26, "Upper Back": 25, Lats: 29,
+  Biceps: 32, Triceps: 31, Forearms: 40, Abs: 38, Obliques: 39, "Lower Back": 37, Glutes: 52, Adductors: 58, Quads: 63, Hamstrings: 64, Calves: 84 };
+const zoomBody = (inner, m) => '<div class="mzoom" style="--zy:' + (MZOOM[m] || 45) + '%">' + inner + "</div>";
 function muscleThumb(m) { return '<img class="ti" loading="lazy" decoding="async" alt="" src="thumbs-v3/m-' + encodeURIComponent(m) + '.webp">'; }
 
 const shortName = id => { let n = ((getEx(id) || {}).n || "").split(",")[0].trim(); const t = n.replace(/^(Dumbbell|Barbell|Cable|Machine|Smith|Standing|Seated|One-arm|Chest-supported|Weighted|Single-arm)\s+/i, ""); if (t.split(" ").length >= 2) n = t; n = n.charAt(0).toUpperCase() + n.slice(1); return n.length > 13 ? n.slice(0, 12) + "…" : n; };
@@ -845,8 +848,10 @@ function npLine(pts, labels, unit) {
   for (let i = 0; i <= 4; i++) { const v = lo + step * i, yy = y(v); s += '<line x1="0" y1="' + yy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + yy.toFixed(1) + '" stroke="var(--dsep)" stroke-width="1"/><text x="' + (W - PR + 8) + '" y="' + (yy + 4).toFixed(1) + '" class="nax">' + fmtAxis(v) + "</text>"; }
   const P = pts.map((p, i) => [x(i), y(p.v)]), line = d2path(P);
   s += '<defs><linearGradient id="nlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dacc)" stop-opacity=".30"/><stop offset="1" stop-color="var(--dacc)" stop-opacity="0"/></linearGradient></defs>';
-  s += '<path d="' + line + " L" + P[P.length - 1][0].toFixed(1) + " " + (H - PB) + " L" + P[0][0].toFixed(1) + " " + (H - PB) + ' Z" fill="url(#nlg)"/>';
-  s += '<path d="' + line + '" fill="none" stroke="var(--dacc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  if (P.length > 1 && line) {
+    s += '<path d="' + line + " L" + P[P.length - 1][0].toFixed(1) + " " + (H - PB) + " L" + P[0][0].toFixed(1) + " " + (H - PB) + ' Z" fill="url(#nlg)"/>';
+    s += '<path d="' + line + '" fill="none" stroke="var(--dacc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
   s += P.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="var(--dacc)"/>').join("");
   (labels || []).forEach(l => { s += '<text x="' + (PR / 2 + l.f * (W - PR - PR / 2)).toFixed(1) + '" y="' + (H - 4) + '" class="nax" text-anchor="middle">' + l.t + "</text>"; });
   return '<div class="npc cch">' + s + "</svg></div>";
@@ -1025,7 +1030,7 @@ function vExercise(id) {
   const best = hist.length ? Math.max(...hist.map(x => x.v)) : null, first = hist[0], last = hist[hist.length - 1];
   const tg = tagsOf(id) || [];
   let h = npHead(e.n, "Estimated 1-rep max") + rsg(k, ["M", "6M", "Y"], r);
-  if (tg.length) h += npH2("Muscles worked") + '<div class="npc nmp">' + muscleThumb(tg[0])
+  if (tg.length) h += npH2("Muscles worked") + '<div class="npc nmp">' + zoomBody(thumbFor(id), tg[0])
     + '<div class="mtags">' + tg.map((m, i) => '<span class="nptg' + (i ? " sec" : "") + '">' + esc(m) + "</span>").join("") + "</div></div>";
   h += npTotal("Best", best == null ? "No Data" : fmtKg(best), best == null ? "" : "kg", hist.length ? dShort(hist[0].d) + " – " + dShort(last.d) + " " + last.d.slice(0, 4) : dShort(from) + " – " + dShort(today()), best != null);
   h += npLine(hist, npMonthLabels(from), "kg");
@@ -1034,8 +1039,19 @@ function vExercise(id) {
     h += npH2("Highlights") + npHigh(e.n, "Your best is <b>" + (up >= 0 ? "up" : "down") + " " + fmtKg(Math.abs(up)) + " kg</b> over this stretch.",
       [{ v: fmtKg(last.v), u: "kg", l: "Now", w: last.v / mx, on: 1 }, { v: fmtKg(first.v), u: "kg", l: dShort(first.d), w: first.v / mx }]);
   }
-  const hs = histFor(id).slice().reverse().slice(0, 12);
-  if (hs.length) h += npH2("Sessions") + npCard(hs.map(x => { const b = x.sets.reduce((a, s) => e1rm(s.kg || 0, s.reps) > e1rm(a.kg || 0, a.reps) ? s : a, x.sets[0]);
+  // how many sets of this one movement, week by week
+  const all = histFor(id);
+  if (all.length) {
+    const nW = r === "M" ? 5 : r === "6M" ? 26 : 52, w0 = weekStart(today()), vals = [], labs = [];
+    for (let i = nW - 1; i >= 0; i--) {
+      const a = addDays(w0, -7 * i), b = addDays(a, 6);
+      vals.push(all.filter(x => x.d >= a && x.d <= b).reduce((t, x) => t + x.sets.length, 0));
+      labs.push(i % Math.ceil(nW / 5) === 0 ? +a.slice(8) + " " + MONTHS[+a.slice(5, 7) - 1] : "");
+    }
+    h += npH2("Sets per week") + npBars(vals, labs);
+  }
+  const hs = histFor(id).slice().reverse();
+  if (hs.length) h += npH2("Every session") + npCard(hs.map(x => { const b = x.sets.reduce((a, s) => e1rm(s.kg || 0, s.reps) > e1rm(a.kg || 0, a.reps) ? s : a, x.sets[0]);
     return npRow("session", ' data-id="' + (b.sessionId || "") + '"', (b.kg ? fmtKg(b.kg) + " kg × " : "") + b.reps, WEEKDAYS[dow(x.d)].slice(0, 3) + " " + dShort(x.d), fmtKg(Math.round(e1rm(b.kg || 0, b.reps) * 2) / 2) + " kg"); }).join(""));
   return h + npPad();
 }

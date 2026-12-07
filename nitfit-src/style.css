@@ -1993,3 +1993,16 @@ body.anyscroll .topfade{display:block!important;opacity:1}
 .spxr.press:active{transform:scale(.985)}
 .mtags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .nptg.sec{background:var(--dfill);color:var(--ds2)}
+
+/* v12.4 the body, zoomed to the muscle the exercise actually works */
+.mzoom{position:relative;height:250px;overflow:hidden;border-radius:16px;display:grid;place-items:center;background:var(--dfill)}
+.mzoom .ti{height:100%;width:auto;max-width:none;transform:scale(2.3);transform-origin:50% var(--zy,45%);
+  image-rendering:-webkit-optimize-contrast}
+.nmp{padding:12px}
+.mzoom{height:230px}
+.mzoom .ti{transform:scale(1.55);transform-origin:50% var(--zy,45%)}
+.nmp .mtags{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;margin-top:12px}
+.nmp .nptg{margin:0}
+.nmp .nptg{padding:4px 11px;border-radius:9px;font:600 13px var(--sf);background:color-mix(in srgb,var(--dacc) 18%,transparent);color:var(--dacc)}
+.nmp .nptg.sec{background:var(--dfill);color:var(--ds2)}
+.mzoom{background:#1a1a1c}
