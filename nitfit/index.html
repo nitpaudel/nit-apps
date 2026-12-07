@@ -1620,6 +1620,40 @@ html[data-theme="light"] .rsg .rth{background:#fff;box-shadow:0 2px 6px rgba(0,0
 .spnav{padding-left:20px;padding-right:20px}
 .spwk{padding:6px 20px 18px}
 
+/* v10.2 Nit's corrections */
+/* ring sits further in from the left, with real air before the number */
+.tscr{display:flex;align-items:center;gap:20px;margin-top:8px;padding:0 2px 0 8px}
+.tsdial{flex:none;width:130px;height:130px}
+.tscm{flex:1;min-width:0}
+.tsc{padding:16px 18px 20px}
+/* every card in a row is the same height */
+.d2grid .d2c{min-height:162px}
+.d2c .d2b{justify-content:flex-end;gap:0}
+.d2c .d2b > .d2v{width:100%;height:auto;margin:0 0 10px}
+.d2b .d2n{margin-left:-2px}
+/* weigh-in: 60 days filling the card */
+.dotg{display:grid;grid-template-columns:repeat(10,1fr);gap:9px 0;justify-items:center;align-content:space-between;margin-top:12px;flex:1}
+.dotg i{width:7px;height:7px;border-radius:50%;background:var(--dfill)}
+.dotg i.on{background:var(--dacc)}
+/* muscle card: count out at the corner, body picture bigger */
+.mrow{display:flex;align-items:flex-end;justify-content:space-between;gap:2px;margin:0 -4px -2px -2px}
+.mrow .d2n{margin:0 0 2px 0;white-space:nowrap}
+.mrow .d2pic{height:90px;margin:0;max-width:56%;display:grid;place-items:end center}
+.mrow .d2pic .ti{height:100px;width:auto;object-fit:contain}
+/* See all lists */
+.npth{flex:none;width:46px;height:46px;border-radius:12px;background:var(--dfill);display:grid;place-items:center;overflow:hidden}
+.npth .ti{height:54px;width:auto;object-fit:contain}
+.nppick{padding:4px 20px 0}
+.nppick .sl{margin:18px 0 6px;font:700 20px var(--sf);color:var(--dt)}
+.nppick .opt{border-radius:14px}
+.nppick .field{background:var(--dcard);border:0;border-radius:12px;color:var(--dt)}
+.nppick > div:first-child{background:var(--dbg)!important;padding-top:4px!important}
+
+/* v10.3 ring sits further in, more air before the number */
+.tscr{gap:22px;padding:0 2px 0 14px}
+.mrow .d2pic{height:96px;max-width:58%}
+.mrow .d2pic .ti{height:108px}
+
 </style>
 </head>
 <body>
@@ -2132,7 +2166,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "10.1";
+const APP_VERSION = "10.3";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -2552,7 +2586,7 @@ function renderPage(keepScroll) {
   pg.innerHTML = K === "preview" ? vPreview(PAGE.dayKey) : K === "log" ? vLog() : K === "history" ? vHistory() : K === "wset" ? vWset()
     : K === "workouts" ? vWorkouts() : K === "muscle" ? vMuscle(PAGE.m) : K === "exercise" ? vExercise(PAGE.ex) : K === "wtrend" ? vWTrend()
     : K === "scale" ? vScale("weights") : K === "waist" ? vScale("waists") : K === "weighin" ? vHabit("weights") : K === "wohabit" ? vHabit("workouts")
-    : K === "exlist" ? vExList() : K === "score" ? vScore() : K === "sets" ? vSets() : K === "session" ? vSession(PAGE.id) : K === "allwo" ? vAllWo() : K === "dashcust" ? vDashCust() : K === "settings" ? vSettings() : "";
+    : K === "exlist" ? vExList() : K === "score" ? vScore() : K === "sets" ? vSets() : K === "session" ? vSession(PAGE.id) : K === "allwo" ? vAllWo() : K === "mlist" ? vMList() : K === "expick" ? vExPick() : K === "dashcust" ? vDashCust() : K === "settings" ? vSettings() : "";
   pg.classList.add("on"); $("#tabs").hidden = true; paintMini(); rsgBind(pg);
   if (keepScroll) pg.scrollTop = y;
   const on = $("#strip .st.on"); if (on) { const st = $("#strip"); st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2); }
@@ -2758,10 +2792,10 @@ function d2tile(id) {
     return d2card("openPage", ' data-k="wtrend"', "Weight", "Last 14 days", last ? d2chart(l.map(x => x.trend), 140, 46, { fill: 1, w: 2.2, color: "var(--dacc)" }) + d2num(last.trend.toFixed(1), "kg") : nodata(), last ? (ch == null ? "No change yet" : d2sign(ch) + " kg this week") : "");
   }
   if (id === "weighin") {
-    const days = Array.from({ length: 30 }, (_, i) => addDays(d, i - 29));
+    const days = Array.from({ length: 60 }, (_, i) => addDays(d, i - 59));
     const g = '<div class="dotg">' + days.map(x => '<i class="' + (S.weights[x] ? "on" : "") + '"></i>').join("") + "</div>";
     const n = Object.keys(S.weights).filter(x => x >= wk0 && x <= d).length;
-    return d2card("openPage", ' data-k="weighin"', "Weigh-in", "Last 30 days", g, "<em>" + n + "</em> of 7 this week");
+    return d2card("openPage", ' data-k="weighin"', "Weigh-in", "Last 60 days", g, "<em>" + n + "</em> of 7 this week");
   }
   if (id === "wohabit") {
     const start = addDays(wk0, -21);
@@ -2773,8 +2807,7 @@ function d2tile(id) {
     const isW = id === "waist", list = isW ? Object.values(S.waists).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: +x.inch })) : weightList().filter(x => id === "scale" || x.bf != null).map(x => ({ d: x.d, v: id === "scale" ? x.kg : x.bf }));
     const unit = isW ? "in" : id === "bf" ? "%" : "kg", last = list[list.length - 1], ch = d2delta(list, "v", d);
     return d2card("openPage", ' data-k="' + (isW ? "waist" : "scale") + '"', D2T(id), "Last 7 entries",
-      last ? '<div class="d2row">' + d2num((+last.v).toFixed(1), unit) + d2chart(list.slice(-7).map(x => x.v), 56, 30, { w: 1.8 }) + "</div>" : nodata(),
-      last ? (ch == null ? "No change yet" : d2sign(ch) + " this week") : "");
+      last ? d2chart(list.slice(-7).map(x => x.v), 150, 54, { fill: 1, w: 2.4, color: "var(--dacc)", dots: 1 }) + '<div class="d2n">' + (+last.v).toFixed(1) + "<small>" + unit + "</small></div>" : nodata(), "");
   }
   if (id.startsWith("m:")) {
     const m = id.slice(2), v = muscleSets(7, d)[m];
@@ -2783,7 +2816,7 @@ function d2tile(id) {
   }
   const ex = id.slice(2), hs = histFor(ex).slice(-7), v = hs.map(x => Math.max(...x.sets.map(s2 => e1rm(s2.kg || 0, s2.reps)))), last = v[v.length - 1];
   return d2card("openEx", ' data-ex="' + ex + '"', D2T(id), "Last 7 workouts",
-    last ? d2chart(v, 140, 40, { w: 2.4, color: "var(--dacc)" }) + '<div class="d2n">' + fmtKg(Math.round(last * 2) / 2) + "<small>kg</small></div>" : nodata(), "");
+    last ? d2chart(v, 150, 54, { fill: 1, w: 2.4, color: "var(--dacc)", dots: 1 }) + '<div class="d2n">' + fmtKg(Math.round(last * 2) / 2) + "<small>kg</small></div>" : nodata(), "");
 }
 const nodata = () => '<div class="d2nd">No Data</div>';
 function vDash() {
@@ -2794,12 +2827,12 @@ function vDash() {
     + weekMini("Sets", "sets", st.done.sets, st.plan.sets, st.days.map(x => x.sets), st.d0)
     + weekMini("Exercises", "exlist", st.done.ex.size, st.plan.ex.size, st.days.map(x => x.ex), st.d0)
     + "</div>"
-    + '<div class="seg slide d2seg' + (RINGMODE === "all" ? " right" : "") + '"><i class="thumbx"></i><button class="' + (RINGMODE === "program" ? "on" : "") + '" data-a="ringMode" data-v="program">Active program</button><button class="' + (RINGMODE === "all" ? "on" : "") + '" data-a="ringMode" data-v="all">All workouts</button></div>';
+    + "";
   if (storageBroken) h += '<div class="d2bk"><i></i>' + esc(storageBroken) + "</div>";
   else if (!KV.token) h += '<button class="d2bk press" data-a="backup"><i></i>Not backed up yet<span>Set up</span></button>';
   if (activeSession()) h += '<button class="d2p press" data-a="resume"><div class="m"><b>' + esc(activeSession().name) + "</b><span>Workout in progress</span></div><em>Resume</em></button>";
   if (!S.weights[d]) h += '<button class="d2p press" data-a="weightSheet"><div class="m"><b>Morning weigh-in</b><span>After you pee, before food</span></div><span class="wbox">0.0<i>kg</i></span></button>';
-  const see = { body: '<button class="d2see" data-a="openPage" data-k="scale">See all</button>', muscles: '<button class="d2see" data-a="tabTo" data-tab="levels">See all</button>', exercises: '<button class="d2see" data-a="openPage" data-k="exlist">See all</button>' };
+  const see = { muscles: '<button class="d2see" data-a="openPage" data-k="mlist">See all</button>', exercises: '<button class="d2see" data-a="openPage" data-k="expick">See all</button>' };
   L.secs.forEach(sec => { if (!sec.tiles.length) return; h += '<div class="d2sec"><h2>' + esc(D2N[sec.k] || DPOOL[sec.k].n) + "</h2>" + (see[sec.k] || "") + '</div><div class="d2grid">' + sec.tiles.map(d2tile).join("") + "</div>"; });
   return h + "</div>";
 }
@@ -2833,15 +2866,16 @@ ACT.spShare = () => {
   else toast("Sharing is not available here");
 };
 // Ring with the pointer sitting on the end of the arc, the way Nit drew it.
-const NARROW = '<path d="M0 -11 L7.6 7.2 L1.1 4.6 L-2.6 10.4 Z" fill="#000" stroke="#000" stroke-width="2.4" stroke-linejoin="round"/>';
+const NARROW = '<path d="M-5.4 0 H3.2 M-0.2 -3.8 L4.1 0 L-0.2 3.8" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>';
 function dialSvg(size, w, frac, col, trk, arrow) {
   const m = size / 2, r = (size - w) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
   let s = '<svg class="dsv" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">'
     + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + (trk || "var(--dring)") + '" stroke-width="' + w + '"/>'
     + (f > 0 ? '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + (col || "var(--dacc)") + '" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + " " + c.toFixed(1) + '" transform="rotate(-90 ' + m + " " + m + ')"/>' : "");
-  if (arrow && f > 0.02) {
-    const a = (f * 360 - 90) * Math.PI / 180, ax = m + r * Math.cos(a), ay = m + r * Math.sin(a), k = Math.max(.62, w / 26);
-    s += '<g transform="translate(' + ax.toFixed(1) + " " + ay.toFixed(1) + ') rotate(-28) scale(' + k.toFixed(2) + ')">' + NARROW + "</g>";
+  if (arrow && f > 0.004) {
+    const deg = f * 360, a = (deg - 90) * Math.PI / 180, ax = m + r * Math.cos(a), ay = m + r * Math.sin(a), k = w / 13;
+    s += '<circle cx="' + ax.toFixed(1) + '" cy="' + ay.toFixed(1) + '" r="' + (w * .66).toFixed(1) + '" fill="' + (col || "var(--dacc)") + '"/>';
+    s += '<g transform="translate(' + ax.toFixed(1) + " " + ay.toFixed(1) + ') rotate(' + deg.toFixed(1) + ') scale(' + k.toFixed(2) + ')">' + NARROW + "</g>";
   }
   return s + "</svg>";
 }
@@ -3183,6 +3217,16 @@ function fixGap() {
   const a = document.activeElement, typing = a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA");
   if (!gap && (typing || g >= 80) && fixGap.last) gap = fixGap.last; if (gap) fixGap.last = gap;
   document.documentElement.style.setProperty("--vgap", gap + "px"); document.documentElement.classList.toggle("gapfix", gap > 0);
+}
+function vMList() {
+  const d = today(), mv = muscleSets(7, d);
+  let h = npHead("Muscle groups", "Last 7 days");
+  h += npCard(MUSCLE_ORDER.concat(ALL_MUSCLES.filter(m => !MUSCLE_ORDER.includes(m))).filter((m, i, a) => a.indexOf(m) === i && ALL_MUSCLES.includes(m))
+    .map(m => '<button class="nprw press" data-a="muscle" data-m="' + esc(m) + '"><span class="npth">' + muscleThumb(m) + '</span><div class="m"><b>' + esc(m) + "</b><span>" + (mv[m] ? fmtKg(mv[m]) + " sets this week" : "Nothing logged") + "</span></div>" + I.chev + "</button>").join(""));
+  return h + npPad();
+}
+function vExPick() {
+  return npHead("Exercises", EXERCISES.length + " in your library") + '<div class="nppick">' + pickerHtml("openEx") + "</div>" + npPad();
 }
 const npPad = () => '<div class="nppad"></div>';
 ACT.session = el => openPage({ kind: "session", id: el.dataset.id });
