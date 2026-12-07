@@ -313,7 +313,7 @@ function dashLayout() {
   const L = S.settings.dash;
   if (L && L.secs) return clone(L);
   const hide = S.settings.dashHide || [];
-  return { pages: ["rings", "records"], secs: [["insights", ["workouts", "weighin"]], ["body", ["bigscale"]], ["muscles", ["m:Side Delts", "m:Lats"]], ["exercises", topExercises().map(x => "e:" + x)]]
+  return { pages: ["rings", "records"], secs: [["insights", ["workouts", "weighin", "m:Side Delts", "m:Lats"]], ["body", ["bigscale"]]]
     .map(([k, t]) => ({ k, tiles: hide.includes(k) ? [] : t })) };
 }
 const TILE_NAME = id => ({ workouts: "Workouts", wtrend: "Weight Trend", weighin: "Weigh-In", wohabit: "Workouts", scale: "Scale Weight", waist: "Waist", bf: "Body Fat" })[id] || (id.startsWith("m:") ? id.slice(2) : (getEx(id.slice(2)) || {}).n || id);
@@ -470,7 +470,7 @@ function vDash() {
   else if (!KV.token) h += '<button class="d2bk press" data-a="backup"><i></i>Not backed up yet<span>Set up</span></button>';
   if (activeSession()) h += '<button class="d2p press" data-a="resume"><div class="m"><b>' + esc(activeSession().name) + "</b><span>Workout in progress</span></div><em>Resume</em></button>";
   if (!S.weights[d]) h += '<button class="d2p press" data-a="weightSheet"><div class="m"><b>Morning weigh-in</b><span>After you pee, before food</span></div><span class="wbox">0.0<i>kg</i></span></button>';
-  const see = { muscles: '<button class="d2see" data-a="openPage" data-k="mlist">See all</button>', exercises: '<button class="d2see" data-a="openPage" data-k="expick">See all</button>' };
+  const see = {};
   L.secs.forEach(sec => { if (!sec.tiles.length) return; h += '<div class="d2sec"><h2>' + esc(D2N[sec.k] || DPOOL[sec.k].n) + "</h2>" + (see[sec.k] || "") + '</div><div class="d2grid' + (sec.tiles.length === 1 ? " one" : "") + '">' + sec.tiles.map(d2tile).join("") + "</div>"; });
   return h + "</div>";
 }
