@@ -367,12 +367,7 @@ function tickRing(size, n, lit, big) {
 // smooth line through points (Catmull-Rom turned into curves)
 function d2path(P) {
   if (P.length < 2) return "";
-  let d = "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
-  for (let i = 0; i < P.length - 1; i++) {
-    const p0 = P[i - 1] || P[i], p1 = P[i], p2 = P[i + 1], p3 = P[i + 2] || p2, k = 1 / 6;
-    d += " C" + (p1[0] + (p2[0] - p0[0]) * k).toFixed(1) + " " + (p1[1] + (p2[1] - p0[1]) * k).toFixed(1) + " " + (p2[0] - (p3[0] - p1[0]) * k).toFixed(1) + " " + (p2[1] - (p3[1] - p1[1]) * k).toFixed(1) + " " + p2[0].toFixed(1) + " " + p2[1].toFixed(1);
-  }
-  return d;
+  return P.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
 }
 let D2G = 0;
 function d2chart(vals, W, H, o) {
@@ -411,16 +406,15 @@ function d2tile(id) {
     return d2card("openPage", ' data-k="wtrend"', "Weight", "Last 14 days", last ? d2chart(l.map(x => x.trend), 140, 46, { fill: 1, w: 2.2, color: "var(--dacc)" }) + d2num(last.trend.toFixed(1), "kg") : nodata(), last ? (ch == null ? "No change yet" : d2sign(ch) + " kg this week") : "");
   }
   if (id === "weighin") {
-    const days = Array.from({ length: 60 }, (_, i) => addDays(d, i - 59));
+    const days = Array.from({ length: 50 }, (_, i) => addDays(d, i - 49));
     const g = '<div class="dotg">' + days.map(x => '<i class="' + (S.weights[x] ? "on" : "") + '"></i>').join("") + "</div>";
-    const n = Object.keys(S.weights).filter(x => x >= wk0 && x <= d).length;
-    return d2card("openPage", ' data-k="weighin"', "Weigh-in", "Last 60 days", g, "<em>" + n + "</em> of 7 this week");
+    return d2card("openPage", ' data-k="weighin"', "Weigh-in", "Last 50 days", g, "");
   }
   if (id === "wohabit") {
     const start = addDays(wk0, -21);
     let g = '<div class="d2cal">' + ["M", "T", "W", "T", "F", "S", "S"].map(x => "<span>" + x + "</span>").join("");
     for (let i = 0; i < 28; i++) { const x = addDays(start, i); g += '<i class="' + (x > d ? "fut" : doneOn(x) ? "on" : "") + (x === d ? " today" : "") + '"></i>'; }
-    return d2card("openPage", ' data-k="wohabit"', "Workouts", "Last 4 weeks", g + "</div>", "<em>" + st.ddays + "</em> this week");
+    return d2card("openPage", ' data-k="wohabit"', "Workouts", "Last 4 weeks", g + "</div>", "");
   }
   if (id === "scale" || id === "bf" || id === "waist") {
     const isW = id === "waist", list = isW ? Object.values(S.waists).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: +x.inch })) : weightList().filter(x => id === "scale" || x.bf != null).map(x => ({ d: x.d, v: id === "scale" ? x.kg : x.bf }));
@@ -431,7 +425,7 @@ function d2tile(id) {
   if (id.startsWith("m:")) {
     const m = id.slice(2), v = muscleSets(7, d)[m];
     return d2card("muscle", ' data-m="' + esc(m) + '"', m, "Last 7 days",
-      '<div class="mrow"><div class="d2n">' + (v ? fmtKg(v) : 0) + "<small>" + (v === 1 ? "set" : "sets") + '</small></div><div class="d2pic">' + muscleThumb(m) + "</div></div>", "");
+      '<div class="mpic">' + muscleThumb(m) + '</div><div class="d2n">' + (v ? fmtKg(v) : 0) + "<small>" + (v === 1 ? "set" : "sets") + "</small></div>", "");
   }
   const ex = id.slice(2), hs = histFor(ex).slice(-7), v = hs.map(x => Math.max(...x.sets.map(s2 => e1rm(s2.kg || 0, s2.reps)))), last = v[v.length - 1];
   return d2card("openEx", ' data-ex="' + ex + '"', D2T(id), "Last 7 workouts",
@@ -485,15 +479,14 @@ ACT.spShare = () => {
   else toast("Sharing is not available here");
 };
 // Ring with the pointer sitting on the end of the arc, the way Nit drew it.
-const NARROW = '<path d="M-5.4 0 H3.2 M-0.2 -3.8 L4.1 0 L-0.2 3.8" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>';
+const NARROW = '<path d="M-5.4 0 H3.2 M-0.2 -3.8 L4.1 0 L-0.2 3.8" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
 function dialSvg(size, w, frac, col, trk, arrow) {
   const m = size / 2, r = (size - w) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
   let s = '<svg class="dsv" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">'
     + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + (trk || "var(--dring)") + '" stroke-width="' + w + '"/>'
     + (f > 0 ? '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + (col || "var(--dacc)") + '" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + " " + c.toFixed(1) + '" transform="rotate(-90 ' + m + " " + m + ')"/>' : "");
   if (arrow && f > 0.004) {
-    const deg = f * 360, a = (deg - 90) * Math.PI / 180, ax = m + r * Math.cos(a), ay = m + r * Math.sin(a), k = w / 13;
-    s += '<circle cx="' + ax.toFixed(1) + '" cy="' + ay.toFixed(1) + '" r="' + (w * .66).toFixed(1) + '" fill="' + (col || "var(--dacc)") + '"/>';
+    const deg = f * 360, a = (deg - 90) * Math.PI / 180, ax = m + r * Math.cos(a), ay = m + r * Math.sin(a), k = w / 19;
     s += '<g transform="translate(' + ax.toFixed(1) + " " + ay.toFixed(1) + ') rotate(' + deg.toFixed(1) + ') scale(' + k.toFixed(2) + ')">' + NARROW + "</g>";
   }
   return s + "</svg>";

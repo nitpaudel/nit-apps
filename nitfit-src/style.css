@@ -1636,3 +1636,24 @@ html[data-theme="light"] .rsg .rth{background:#fff;box-shadow:0 2px 6px rgba(0,0
 .tscr{gap:22px;padding:0 2px 0 14px}
 .mrow .d2pic{height:96px;max-width:58%}
 .mrow .d2pic .ti{height:108px}
+
+/* v10.4 every card the same box, weigh-in box centred, muscle count at the corner */
+.d2grid .d2c{height:166px;min-height:0;overflow:hidden;padding:14px 16px 14px}
+.d2c .d2b{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;gap:0}
+.d2c .d2b > .d2v{width:100%;height:auto;margin:0 0 8px}
+.d2f:empty{display:none}
+/* weigh-in: 50 dots filling the card */
+.dotg{display:grid;grid-template-columns:repeat(10,1fr);justify-items:center;align-content:space-between;flex:1;margin-top:10px;gap:0}
+.dotg i{width:7px;height:7px;border-radius:50%;background:var(--dfill)}
+.dotg i.on{background:var(--dacc)}
+/* workouts habit grid fills the same box */
+.d2c .d2cal{flex:1;align-content:space-between;margin-top:10px;gap:0 5px}
+/* muscle: picture on top right, count bottom left in line with every other number */
+.mpic{flex:1;min-height:0;position:relative;margin:0 -8px 0 0}
+.mpic .ti{position:absolute;right:0;bottom:-6px;height:104px;width:auto;object-fit:contain}
+/* weigh-in box: the number sits dead centre */
+.d2p .wbox{display:grid;grid-auto-flow:column;gap:4px;align-items:baseline;align-content:center;justify-content:center}
+
+/* v10.4b the body picture stays inside the card */
+.mpic{overflow:hidden}
+.mpic .ti{height:94px;bottom:-4px}
