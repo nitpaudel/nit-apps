@@ -1,5 +1,5 @@
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "10.0";
+const APP_VERSION = "10.1";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -50,6 +50,7 @@ function rebuild() {
   EV.sort(evSort); S = freshState();
   const dead = new Set(); for (const e of EV) if (e.type === "entity.deleted" && e.p) dead.add(e.p.ref);
   for (const e of EV) if (!dead.has(e.id)) applyEvent(e);
+  if (typeof demoFill === "function") demoFill();
 }
 function removeRef(id) {
   const st = S.sets[id];
