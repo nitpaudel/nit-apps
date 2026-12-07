@@ -1787,3 +1787,20 @@ html[data-theme="light"] .d2c,html[data-theme="light"] .tsc,html[data-theme="lig
 .musc .mpic .ti{height:74px;bottom:0}
 /* nothing over the title */
 .topfade{display:none}
+
+/* v10.9 Apple's arrow colour, taller cards so nothing overlaps, no gap at the end */
+.cchev{background:rgba(118,118,128,.38);color:rgba(255,255,255,.82)}
+.cchev svg{stroke-width:3.2}
+html[data-theme="light"] .cchev{background:rgba(118,118,128,.16);color:rgba(60,60,67,.65)}
+/* room for the number, the bars and the letters without a collision */
+.d2grid .d2c{height:186px}
+.d2c .d2b{margin-top:10px}
+.wkb{height:48px;margin-top:12px}
+/* 60 dots, six rows, inside the same card */
+.dotg{grid-template-columns:repeat(10,1fr);margin-top:12px}
+.dotg i{width:6px;height:6px}
+.musc .mpic{height:84px;width:48%;bottom:2px}
+.musc .mpic .ti{height:84px}
+/* one bottom pad, not two */
+.d2 .body-pad{padding:0 20px 0}
+#main,.rfm{padding-bottom:calc(var(--barb) + 96px)}

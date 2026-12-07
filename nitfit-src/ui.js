@@ -415,7 +415,7 @@ const d2card = (act, extra, title, sub, body, foot) => { const musc = /class-mus
 function d2tile(id) {
   const d = today(), st = weekStats("program", 0), wk0 = st.d0;
   if (id === "workouts") {
-    return '<button class="d2c press" data-a="openPage" data-k="workouts"><div class="d2h"><b>Workouts</b>' + I.chev + '</div><span class="d2s">This week</span>'
+    return '<button class="d2c press" data-a="openPage" data-k="workouts"><div class="d2h"><b>Workouts</b>' + CHEV2 + '</div><span class="d2s">This week</span>'
       + '<div class="d2b"><div class="d2n bl">' + st.ddays + "<small>of " + st.pdays + "</small></div>" + weekBars(st.days.map(x => x.sets), wk0) + "</div></button>";
   }
   if (id === "bigscale") {
@@ -433,9 +433,9 @@ function d2tile(id) {
     return d2card("openPage", ' data-k="wtrend"', "Weight", "Last 14 days", last ? d2chart(l.map(x => x.trend), 140, 46, { fill: 1, w: 2.2, color: "var(--dacc)" }) + d2num(last.trend.toFixed(1), "kg") : nodata(), last ? (ch == null ? "No change yet" : d2sign(ch) + " kg this week") : "");
   }
   if (id === "weighin") {
-    const days = Array.from({ length: 50 }, (_, i) => addDays(d, i - 49));
+    const days = Array.from({ length: 60 }, (_, i) => addDays(d, i - 59));
     const g = '<div class="dotg">' + days.map(x => '<i class="' + (S.weights[x] ? "on" : "") + '"></i>').join("") + "</div>";
-    return d2card("openPage", ' data-k="weighin"', "Weigh-in", "Last 50 days", g, "");
+    return d2card("openPage", ' data-k="weighin"', "Weigh-in", "Last 60 days", g, "");
   }
   if (id === "wohabit") {
     const start = addDays(wk0, -21);
@@ -544,7 +544,7 @@ function dialSvg(size, w, frac, col, trk, arrow) {
   return s + "</svg>";
 }
 function weekMini(title, page, val, tgt, perDay, d0) {
-  return '<button class="d2c press" data-a="openPage" data-k="' + page + '"><div class="d2h"><b>' + title + "</b>" + I.chev + "</div>"
+  return '<button class="d2c press" data-a="openPage" data-k="' + page + '"><div class="d2h"><b>' + title + "</b>" + CHEV2 + "</div>"
     + '<span class="d2s">' + (WKOFF ? "Week of " + dShort(d0) : "This week") + '</span>'
     + '<div class="d2b"><div class="d2n bl">' + val + (tgt ? "<small>of " + tgt + "</small>" : "") + "</div>" + weekBars(perDay, d0) + "</div></button>";
 }
