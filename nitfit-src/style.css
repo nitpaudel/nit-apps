@@ -1868,3 +1868,10 @@ h1,.d2h1,.apph1,.nph1{letter-spacing:-.37px}
 .musc .mpic{width:42%;height:78px;right:2px}
 .musc .mpic .ti{height:78px}
 .musc .d2n{position:relative;z-index:2;max-width:56%}
+
+/* v11.4 Apple's proportions on the score page */
+.spact{gap:2px}
+.spact button svg{width:25px;height:25px}
+.spnav .bk svg{width:26px;height:26px}
+.spwd .dr svg{width:40px;height:40px}
+.spdial{margin:4px 0 2px}
