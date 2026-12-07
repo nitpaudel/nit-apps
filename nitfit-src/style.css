@@ -1943,3 +1943,31 @@ h1,.d2h1,.apph1,.nph1{letter-spacing:-.37px}
 #page[data-c="bd"]{--dacc:#FF6482}
 #page[data-c="hb"]{--dacc:#5ED3C6}
 #page[data-c="str"]{--dacc:#30D158}
+
+/* ===== v12.2 ===== */
+/* Still screen: nothing over the top at all. Scrolling: a soft feathered blur that
+   fades out downward, never a hard bar. Applies on every screen in the app. */
+#main.scrolled > .head,#page.scrolled .spnav,#page.scrolled .nph{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#main.scrolled > .d2 .head,#page.scrolled .spnav{background:var(--dbg)}
+.d2 .head,.spnav,.nph{position:relative;background:var(--dbg)}
+.topfade{display:block!important;position:fixed;left:0;right:0;top:0;z-index:40;pointer-events:none;
+  height:calc(var(--sat) + 46px);opacity:0;transition:opacity .22s ease;
+  background:linear-gradient(to bottom,var(--dbg) 0%,rgba(0,0,0,.55) 55%,transparent 100%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 42%,rgba(0,0,0,.55) 72%,transparent 100%);
+  mask-image:linear-gradient(to bottom,#000 0%,#000 42%,rgba(0,0,0,.55) 72%,transparent 100%)}
+body.anyscroll .topfade{opacity:1}
+body.pageon .topfade{display:block!important}
+/* the date sits right next to the back button, Apple style */
+.spnav{justify-content:flex-start;gap:12px}
+.spnav .tt{position:static;transform:none;left:auto;right:auto;max-width:none;flex:1;min-width:0;text-align:left}
+.spnav .tt.one b{text-align:left;font:600 17px/1.2 var(--sf);letter-spacing:-.37px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spact{margin-left:auto}
+/* today's letter is a filled colour circle; the day you are looking at is grey */
+.spwd b{display:grid;place-items:center;width:24px;height:24px;margin:0 auto;border-radius:50%;
+  font:600 13px var(--sf);color:var(--ds);line-height:1}
+.spwd.on b{background:rgba(142,142,147,.5);color:#fff}
+.spwd.now b{background:#FF9500;color:#000;font-weight:700}
+.spwd.now.on b{background:#FF9500;color:#000}

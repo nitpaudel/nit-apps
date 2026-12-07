@@ -615,19 +615,18 @@ ACT.spShare = () => {
 const NARROW = '<path d="M-5.4 0 H3.2 M-0.2 -3.8 L4.1 0 L-0.2 3.8" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
 function dialSvg(size, w, frac, col, trk, arrow) {
   const m = size / 2, r = (size - w) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
-  const C = col || "var(--dacc)";
-  let out = '<svg class="dsv" data-f="' + f.toFixed(5) + '" data-c="' + c.toFixed(3) + '" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">'
+  const C = col || "var(--dacc)", half = (w / 2) / r * 180 / Math.PI;   // the round cap, in degrees
+  let out = '<svg class="dsv" data-f="' + f.toFixed(5) + '" data-c="' + c.toFixed(3) + '" data-w="' + w
+    + '" data-h="' + half.toFixed(4) + '" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">'
     + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + (trk || "var(--dring)") + '" stroke-width="' + w + '"/>';
   if (f > 0) out += '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + C + '" stroke-width="' + w
-    + '" stroke-linecap="round" stroke-dasharray="0 ' + c.toFixed(3) + '" transform="rotate(-90 ' + m + " " + m + ')"/>';
+    + '" stroke-linecap="round" stroke-dasharray="0 ' + c.toFixed(3) + '" transform="rotate(' + (-90 + half).toFixed(4) + " " + m + " " + m + ')"/>';
   if (arrow && f > 0.004) out += '<g class="dbg" data-t="translate(' + m + " " + m + ')" transform="translate(' + m + " " + m + ')">'
     + '<g transform="translate(0 ' + (-r).toFixed(2) + ') scale(' + (w / 18).toFixed(3) + ')">'
     + '<ellipse rx="10.5" ry="9" fill="' + C + '"/>'
     + '<path d="M-5 0h10M3 -4l4 4-4 4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
   return out + "</svg>";
 }
-// Both the arc length and the badge angle come off the SAME number in the SAME frame.
-// That is why the ring can never split in two: there is only one animation, not two.
 const RING_MS = 380;
 const PGC = { score: "sc", sets: "sets", exlist: "ex", workouts: "wo", allwo: "wo", wohabit: "wo", session: "wo",
   scale: "bd", waist: "bd", wtrend: "bd", muscle: "bd", weighin: "hb", exercise: "str" };
@@ -637,17 +636,18 @@ function edgeBind(el) {
   el.addEventListener("scroll", () => edgeTick(el), { passive: true });
   edgeTick(el);
 }
-function edgeTick(el) { el.classList.toggle("scrolled", el.scrollTop > 6); }
+function edgeTick(el) { const on = el.scrollTop > 6; el.classList.toggle("scrolled", on); document.body.classList.toggle("anyscroll", on); }
 function ringAnim(root) {
   (root || document).querySelectorAll("svg.dsv[data-f]").forEach(sv => {
     if (sv.__ran) return; sv.__ran = 1;
-    const f = +sv.dataset.f, c = +sv.dataset.c, arc = sv.querySelector(".arc"), bg = sv.querySelector(".dbg");
+    const f = +sv.dataset.f, c = +sv.dataset.c, w = +sv.dataset.w, half = +sv.dataset.h;
+    const arc = sv.querySelector(".arc"), bg = sv.querySelector(".dbg");
     if (!arc && !bg) return;
     const t0 = performance.now();
     const step = now => {
       const p = Math.min(1, (now - t0) / RING_MS), v = f * (1 - Math.pow(1 - p, 3));
-      if (arc) arc.setAttribute("stroke-dasharray", (c * v).toFixed(3) + " " + c.toFixed(3));
-      if (bg) bg.setAttribute("transform", bg.dataset.t + " rotate(" + (v * 360).toFixed(3) + ")");
+      if (arc) arc.setAttribute("stroke-dasharray", Math.max(0, c * v - w).toFixed(3) + " " + c.toFixed(3));
+      if (bg) bg.setAttribute("transform", bg.dataset.t + " rotate(" + Math.max(0, v * 360 - half).toFixed(3) + ")");
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -679,11 +679,10 @@ ACT.spOpen = el => { SPD = el.dataset.d; closeSheet(); renderPage(); };
 function spTitle(d) {
   const t = today();
   if (d === t) return "Today " + fullDate(d);
-  if (d === addDays(t, -1)) return "Yesterday " + fullDate(d);
-  return DAY3[dow(d)] + " " + fullDate(d);
+  return DAYL[dow(d)] + " " + fullDate(d);
 }
 const fullDate = d => +d.slice(8) + " " + MONTHS[+d.slice(5, 7) - 1] + " " + d.slice(0, 4);
-const DAY3 = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DAYL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 function vScore() {
   const d = spDate(), t = today(), w0 = weekStart(d), r = dayRating(d), sc = r ? r.total : 0;
   let h = '<div class="sp" id="spwrap"><div class="spnav"><button class="bk press" data-a="pageBack" aria-label="Back">' + I.back + "</button>"
@@ -693,16 +692,12 @@ function vScore() {
   h += '<div class="spwk">';
   for (let i = 0; i < 7; i++) {
     const x = addDays(w0, i), rr = dayRating(x), ahead = x > t;
-    h += '<button class="spwd' + (x === d ? " on" : "") + (ahead ? " ahead" : "") + '" data-a="spPick" data-d="' + x + '"><b>' + DAY2[dow(x)][0]
+    h += '<button class="spwd' + (x === d ? " on" : "") + (x === t ? " now" : "") + (ahead ? " ahead" : "") + '" data-a="spPick" data-d="' + x + '"><b>' + DAY2[dow(x)][0]
       + '</b><span class="dr">' + dialSvg(40, 7, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.22)") + "</span></button>";
   }
   h += "</div>";
   h += '<div class="spdial">' + dialSvg(252, 54, sc / 100, "#FF9500", "rgba(255,149,0,.22)", 1) + "</div>";
-  if (!r) {
-    h += '<div class="spsc"><div class="m"><b>Rest day</b><div class="n rest">No score</div></div></div>';
-    h += '<p class="spnote">Nothing was planned and nothing was logged, so this day does not count against your week.</p>';
-    return h + '<div class="nppad"></div></div>';
-  }
+  if (!r) return h + '<div class="nppad"></div></div>';
   h += '<div class="spsc"><div class="m"><b>Training score</b><div class="n"><b>' + sc + '</b><i>/100</i></div></div><span class="spband">' + BAND(sc) + "</span></div>";
   // every exercise of that day, what you did against what was written, and its own mark
   h += '<h2 class="sph2">What you did</h2><div class="spcard spx">';
@@ -1114,6 +1109,21 @@ function demoFill() {
       }
     });
     if (!S.bySession[sid].length) { delete S.sessions[sid]; delete S.bySession[sid]; }
+  }
+  // today Nit felt good and threw in two extra exercises of his own
+  const tsid = "demo-" + d;
+  if (S.sessions[tsid]) {
+    const planned = {}; (S.sessions[tsid].items || []).forEach(i => { planned[i.ex] = 1; });
+    const spare = Object.keys(EXMAP).filter(k => !planned[k]).slice(0, 2);
+    spare.forEach(ex => {
+      const kg = demoStart(ex) || 0;
+      for (let s = 0; s < 3; s++) {
+        const id = tsid + "-x" + ex + s;
+        S.sets[id] = { id, d, ts: d + "T07:20:00.000Z", sessionId: tsid, exId: ex, idx: s,
+          kg: kg ? Math.round(kg * 2) / 2 : 0, reps: 10 - s, p: 0, note: "", rir: s === 2 ? 0 : 1, w: false, q: "clean" };
+        S.bySession[tsid].push(id); (S.byEx[ex] = S.byEx[ex] || []).push(id);
+      }
+    });
   }
   // weigh-ins most mornings, waist once a week
   for (let back = WEEKS * 7; back >= 0; back--) {
