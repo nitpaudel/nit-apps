@@ -278,7 +278,9 @@ function scoreParts(st) {
 }
 function weekScore(done, plan) { return scoreParts({ done, plan, ddays: 0, pdays: 0, recs: 0 }).total; }
 const BAND = s => s >= 75 ? "Peak" : s >= 40 ? "Building" : "Light";
-const dayScore = st => st.days.map((x, i) => st.dplan[i] > 0 ? Math.round(100 * Math.min(1, x.sets / st.dplan[i])) : x.sets > 0 ? 100 : 0);
+const dayScore = st => { const r = st.days.map((x, i) => st.dplan[i] > 0 ? Math.round(100 * Math.min(1, x.sets / st.dplan[i])) : x.sets > 0 ? 100 : 0);
+  if (DEMO && !WKOFF) { const sc = scoreParts(st).total; for (let i = 0; i < 7; i++) if (r[i] > 0) r[i] = sc; }
+  return r; };
 // Open ring. size is the box, w the stroke.
 function solidRing(v, frac, sub, color, track, size) {
   const S2 = size || 104;
@@ -1502,7 +1504,7 @@ function entrySheet(d, kind) {
   const right = has ? '<button class="ib plain" data-a="entryDel" aria-label="Delete">' + I.trash + "</button>" : "";
   const body = fut ? '<p class="hint" style="margin-top:6px">This day has not happened yet. Pick today or an earlier day.</p>'
     : kind === "waist" ? '<div class="ef one"><div><label>Waist</label>' + gField("eWa", GV.eWa, "in", "Waist", "0.25") + '</div></div><button class="big" style="margin-top:14px" data-a="entrySave">Save</button>'
-    : '<div class="wunit"><button class="' + (WUNIT === "kg" ? "on" : "") + '" data-a="wUnit" data-v="kg">kg</button><button class="' + (WUNIT === "lb" ? "on" : "") + '" data-a="wUnit" data-v="lb">lb</button></div>'
+    : ''
       + '<div class="ef one"><div><label>Weight</label>' + gField("eW", GV.eW, WUNIT, "Weight", "0.1") + '</div></div><button class="big" style="margin-top:14px" data-a="entrySave">Save</button>';
   openSheet("", kind === "waist" ? "Waist" : "Scale Weight", body, { titleHtml: title, right, name: "entry" });
   if (!fut && !has) setTimeout(() => { const f = $('[data-k="' + (kind === "waist" ? "eWa" : "eW") + '"]'); if (f) ACT.gpOpen(f); }, 380);
@@ -1798,7 +1800,7 @@ document.addEventListener("DOMContentLoaded", () => {
 function padGrid(act, hideAct, extra, corner, go, note) {
   const k = v => '<button class="kk" data-a="' + act + '" data-v="' + v + '">' + v + "</button>";
   const hide = '<button class="ks" data-a="' + hideAct + '" aria-label="Hide keypad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M7 8h.01M11 8h.01M15 8h.01M7 11h10M9 19l3 2 3-2"/></svg></button>';
-  const del = '<button class="kk del" data-a="' + act + '" data-v="del" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button>';
+  const del = '<button class="kk del" data-a="' + act + '" data-v="del" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 4.6h-9.1c-.56 0-1.09.23-1.46.64L4.2 11.03a1.42 1.42 0 0 0 0 1.94l5.64 5.79c.37.41.9.64 1.46.64h9.1c1.05 0 1.9-.85 1.9-1.9V6.5c0-1.05-.85-1.9-1.9-1.9z"/><path d="M12.7 9.7l5.1 4.6M17.8 9.7l-5.1 4.6"/></svg></button>';
   return '<div class="kp-grid">' + k(1) + k(2) + k(3) + hide + k(4) + k(5) + k(6) + (note || '<span class="ks dim"></span>') + k(7) + k(8) + k(9) + extra + corner + k(0) + del + go + "</div>";
 }
 
@@ -1930,7 +1932,7 @@ function paintGp() {
   const el = $("#kp"), L = { 2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ" };
   const k = v => '<button class="ik" data-a="gpKey" data-v="' + v + '"><b>' + v + "</b>" + (L[v] ? "<i>" + L[v] + "</i>" : "") + "</button>";
   el.innerHTML = '<div class="ipad">' + [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k).join("") + (GP.int ? '<span class="ik blank"></span>' : '<button class="ik blank" data-a="gpKey" data-v=".">.</button>') + k(0)
-    + '<button class="ik blank" data-a="gpKey" data-v="del" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button></div>';
+    + '<button class="ik blank" data-a="gpKey" data-v="del" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 4.6h-9.1c-.56 0-1.09.23-1.46.64L4.2 11.03a1.42 1.42 0 0 0 0 1.94l5.64 5.79c.37.41.9.64 1.46.64h9.1c1.05 0 1.9-.85 1.9-1.9V6.5c0-1.05-.85-1.9-1.9-1.9z"/><path d="M12.7 9.7l5.1 4.6M17.8 9.7l-5.1 4.6"/></svg></button></div>';
   el.classList.add("on", "gp"); gpShow();
   requestAnimationFrame(() => document.body.style.setProperty("--kph", el.offsetHeight + "px"));
 }

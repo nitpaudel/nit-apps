@@ -1813,3 +1813,20 @@ html[data-theme="light"] .cchev{background:rgba(118,118,128,.16);color:rgba(60,6
 .d2grid .d2c{height:182px}
 .wkb{height:46px;margin-top:0}
 .dotg{margin-top:2px}
+
+/* v11.1 kg only, Apple delete key, nothing overlaps, no black gap, arrow nearer the corner */
+.wunit{display:none}
+.d2grid .d2c{height:184px;padding:16px 12px 16px 16px}
+.d2c .d2h,.d2c .d2s,.d2c .d2b{padding-right:0}
+.d2c .d2n{display:flex;align-items:baseline;height:auto;line-height:1.08;margin:0 0 10px}
+.d2n{font:700 28px/1.08 var(--sfr)}
+.d2n small{line-height:1.08;font-size:16px}
+.wkb{height:36px;margin-top:0}
+.wkl{margin-top:5px}
+.dotg{margin-top:4px}
+/* one bar's worth of clearance at the end, not a screen's worth */
+#main,.rfm{padding-bottom:calc(var(--barb) + 72px)}
+.nppad{height:calc(var(--barb) + 72px)}
+.sp .nppad{height:calc(var(--barb) + 72px)}
+.sp{padding-bottom:0}
+#page .body-pad{padding-bottom:calc(var(--barb) + 72px)}
