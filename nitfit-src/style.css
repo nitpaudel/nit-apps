@@ -1765,3 +1765,25 @@ html[data-theme="light"] .d2c,html[data-theme="light"] .tsc,html[data-theme="lig
 .musc .mpic{height:96px;width:50%;right:2px}
 .musc .mpic .ti{height:96px;bottom:-4px}
 .appt svg{display:none}
+
+/* v10.8 Apple's circled chevron, longer bars, smaller numbers, nothing blurry */
+.cchev{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--dfill);color:var(--ds2)}
+.cchev svg{width:11px;height:11px;margin-left:1px}
+.tschd .cchev{width:28px;height:28px}
+.tschd .cchev svg{width:13px;height:13px}
+.d2h .chev,.apph .chev{display:none}
+/* bars longer, the number a size down */
+.d2n{font:700 30px/1 var(--sfr);letter-spacing:-.02em}
+.d2n small{font:600 16px var(--sfr);margin-left:5px}
+.wkb{height:46px;margin-top:10px}
+.wkl{margin-top:9px}
+/* body card header back to normal */
+.appt b{display:block;font:600 17px/1.24 var(--sf);letter-spacing:-.009em;color:var(--dt)}
+.appt span{display:block;margin-top:3px;font:400 15px/1.3 var(--sf);color:var(--ds)}
+.appt{display:block;color:inherit}
+.appg{margin-top:14px}
+/* mannequin small enough to clear the subtitle */
+.musc .mpic{height:74px;width:46%;right:4px;bottom:2px}
+.musc .mpic .ti{height:74px;bottom:0}
+/* nothing over the title */
+.topfade{display:none}
