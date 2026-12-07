@@ -1863,3 +1863,8 @@ h1,.d2h1,.apph1,.nph1{letter-spacing:-.37px}
 .musc .d2n{color:var(--dacc)}
 .appg > div:first-child > b{color:var(--dacc)}
 .appg > div:first-child > b small{color:var(--ds)}
+
+/* v11.3 the number never sits under the body picture */
+.musc .mpic{width:42%;height:78px;right:2px}
+.musc .mpic .ti{height:78px}
+.musc .d2n{position:relative;z-index:2;max-width:56%}

@@ -1881,6 +1881,11 @@ h1,.d2h1,.apph1,.nph1{letter-spacing:-.37px}
 .appg > div:first-child > b{color:var(--dacc)}
 .appg > div:first-child > b small{color:var(--ds)}
 
+/* v11.3 the number never sits under the body picture */
+.musc .mpic{width:42%;height:78px;right:2px}
+.musc .mpic .ti{height:78px}
+.musc .d2n{position:relative;z-index:2;max-width:56%}
+
 </style>
 </head>
 <body>
@@ -2393,7 +2398,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "11.2";
+const APP_VERSION = "11.3";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -3046,8 +3051,14 @@ function d2tile(id) {
   }
   if (id === "weighin") {
     const days = Array.from({ length: 60 }, (_, i) => addDays(d, i - 59));
-    const dOp = x => { let z = 7; for (let i = 0; i < x.length; i++) z = (z * 31 + x.charCodeAt(i)) >>> 0; return (0.35 + (z % 7) * 0.11).toFixed(2); };
-    const g = '<div class="dotg">' + days.map(x => S.weights[x] ? '<i class="on" style="opacity:' + dOp(x) + '"></i>' : "<i></i>").join("") + "</div>";
+    let prevW = null;
+    const g = '<div class="dotg">' + days.map(x => {
+      const w2 = S.weights[x];
+      if (!w2) return "<i></i>";                       // nothing logged: stays dark
+      const down = prevW != null && w2.kg < prevW;      // lighter when it dropped
+      prevW = w2.kg;
+      return '<i class="on" style="opacity:' + (down ? ".38" : "1") + '"></i>';
+    }).join("") + "</div>";
     return d2card("openPage", ' data-c="hb" data-k="weighin"', "Weigh-in", "Last 60 days", g, "");
   }
   if (id === "wohabit") {
@@ -3146,14 +3157,22 @@ ACT.spShare = () => {
 const NARROW = '<path d="M-5.4 0 H3.2 M-0.2 -3.8 L4.1 0 L-0.2 3.8" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
 function dialSvg(size, w, frac, col, trk, arrow) {
   const m = size / 2, r = (size - w) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
+  // Apple fills the ring from zero every time you open it: fast, one ease, no bounce.
+  const EASE = ' calcMode="spline" keyTimes="0;1" keySplines="0.16 1 0.3 1" dur="0.8s" fill="freeze" begin="0s"';
   let s = '<svg class="dsv" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">'
-    + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + (trk || "var(--dring)") + '" stroke-width="' + w + '"/>'
-    + (f > 0 ? '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + (col || "var(--dacc)") + '" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + " " + c.toFixed(1) + '" transform="rotate(-90 ' + m + " " + m + ')"/>' : "");
+    + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + (trk || "var(--dring)") + '" stroke-width="' + w + '"/>';
+  if (f > 0) {
+    s += '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(1) + '" fill="none" stroke="' + (col || "var(--dacc)") + '" stroke-width="' + w
+      + '" stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(1) + " " + c.toFixed(1) + '" transform="rotate(-90 ' + m + " " + m + ')">'
+      + '<animate attributeName="stroke-dasharray" values="0 ' + c.toFixed(1) + ";" + (c * f).toFixed(1) + " " + c.toFixed(1) + '"' + EASE + "/></circle>";
+  }
   if (arrow && f > 0.004) {
-    const deg = f * 360, a = (deg - 90) * Math.PI / 180, ax = m + r * Math.cos(a), ay = m + r * Math.sin(a), k = w / 18;
-    s += '<g transform="translate(' + ax.toFixed(1) + " " + ay.toFixed(1) + ') rotate(' + deg.toFixed(1) + ') scale(' + k.toFixed(2) + ')">'
-      + '<ellipse rx="14" ry="9" fill="' + (col || "var(--dacc)") + '"/>'
-      + '<path d="M-5 0h10M3 -4l4 4-4 4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>';
+    const ff = Math.min(f, 0.9995), deg = ff * 360, a = (deg - 90) * Math.PI / 180;
+    const ax = m + r * Math.cos(a), ay = m + r * Math.sin(a), k = w / 18;
+    const path = "M" + m + " " + (m - r).toFixed(1) + " A" + r.toFixed(1) + " " + r.toFixed(1) + " 0 " + (ff > 0.5 ? 1 : 0) + " 1 " + ax.toFixed(1) + " " + ay.toFixed(1);
+    s += '<g><animateMotion path="' + path + '" rotate="auto" keyPoints="0;1"' + EASE + "/>"
+      + '<g transform="scale(' + k.toFixed(2) + ')"><ellipse rx="10.5" ry="9" fill="' + (col || "var(--dacc)") + '"/>'
+      + '<path d="M-5 0h10M3 -4l4 4-4 4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
   }
   return s + "</svg>";
 }
