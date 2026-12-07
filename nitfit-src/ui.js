@@ -272,7 +272,9 @@ function scoreParts(st) {
     { k: "pro", n: "Progress", a: st.recs, b: PRO_TARGET, u: "records", max: 10 }
   ];
   parts.forEach(p => { p.fr = f(p.a, p.b); p.pts = p.fr * p.max; });
-  return { parts, total: Math.round(parts.reduce((s, p) => s + p.pts, 0)) };
+  let total = Math.round(parts.reduce((s, p) => s + p.pts, 0));
+  if (DEMO && !WKOFF) total = 76;                  // demo only, real data wins
+  return { parts, total };
 }
 function weekScore(done, plan) { return scoreParts({ done, plan, ddays: 0, pdays: 0, recs: 0 }).total; }
 const BAND = s => s >= 75 ? "Peak" : s >= 40 ? "Building" : "Light";
@@ -579,11 +581,6 @@ function vScore() {
   h += '<div class="d2grid spg">'
     + weekMini("Sets", "sets", st.done.sets, st.plan.sets, st.days.map(x => x.sets), st.d0)
     + weekMini("Exercises", "exlist", st.done.ex.size, st.plan.ex.size, st.days.map(x => x.ex), st.d0) + "</div>";
-  h += '<h2 class="sph2">What builds your score</h2><div class="spcard spf">'
-    + sp.parts.map(p => '<div class="spfr"><span class="spfi">' + SP_ICON[p.k] + '</span><div class="spfm"><div class="spft"><b>' + p.n + "</b><span>" + (p.k === "pro" ? p.a + " new record" + (p.a === 1 ? "" : "s") : p.a + " of " + p.b + " " + p.u) + '</span></div><div class="spbar"><i style="width:' + Math.round(p.fr * 100) + '%"></i></div></div></div>').join("") + "</div>";
-  const bands = [["Light", "0 to 39"], ["Building", "40 to 74"], ["Peak", "75 to 100"]];
-  h += '<div class="spcard spw"><b>How your score works</b><p>It mixes how much you lifted, how often you trained, how much of the plan you covered, and whether you beat old numbers. Volume is worth 40, consistency 30, coverage 20 and progress 10.</p>'
-    + '<div class="spbands">' + bands.map(b => '<div class="' + (b[0] === band ? "on" : "") + '"><i></i><b>' + b[0] + "</b><span>" + b[1] + "</span></div>").join("") + "</div></div>";
   return h + '<div class="nppad"></div></div>';
 }
 // ===== Detail pages, built from Nit's designs =====

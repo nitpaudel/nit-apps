@@ -1804,3 +1804,12 @@ html[data-theme="light"] .cchev{background:rgba(118,118,128,.16);color:rgba(60,6
 /* one bottom pad, not two */
 .d2 .body-pad{padding:0 20px 0}
 #main,.rfm{padding-bottom:calc(var(--barb) + 96px)}
+
+/* v11.0 even spacing inside the small cards, whatever the font metrics do */
+.d2c .d2b{margin-top:8px}
+.d2c .d2n{display:flex;align-items:baseline;height:30px;line-height:30px;margin:0 0 12px}
+.d2c .d2n small{line-height:1;align-self:baseline}
+.d2c .d2b > .d2v{margin:0}
+.d2grid .d2c{height:182px}
+.wkb{height:46px;margin-top:0}
+.dotg{margin-top:2px}
