@@ -313,7 +313,7 @@ function dashLayout() {
   const L = S.settings.dash;
   if (L && L.secs) return clone(L);
   const hide = S.settings.dashHide || [];
-  return { pages: ["rings", "records"], secs: [["insights", ["workouts", "weighin", "m:Side Delts", "m:Lats"]], ["body", ["bigscale"]]]
+  return { pages: ["rings", "records"], secs: [["insights", ["workouts", "weighin", "m:Side Delts", "m:Lats"]], ["body", ["bigscale"]], ["exercises", []]]
     .map(([k, t]) => ({ k, tiles: hide.includes(k) ? [] : t })) };
 }
 const TILE_NAME = id => ({ workouts: "Workouts", wtrend: "Weight Trend", weighin: "Weigh-In", wohabit: "Workouts", scale: "Scale Weight", waist: "Waist", bf: "Body Fat" })[id] || (id.startsWith("m:") ? id.slice(2) : (getEx(id.slice(2)) || {}).n || id);
@@ -409,7 +409,7 @@ function d2delta(list, key, d) {
   if (!list.length) return null; const last = list[list.length - 1], cut = addDays(d, -7), old = list.filter(x => x.d <= cut).pop();
   return old ? last[key] - old[key] : null;
 }
-const d2card = (act, extra, title, sub, body, foot) => '<button class="d2c press" data-a="' + act + '"' + (extra || "") + '><div class="d2h"><b>' + esc(title) + "</b>" + I.chev + '</div><span class="d2s">' + sub + '</span><div class="d2b">' + body + '</div><div class="d2f">' + foot + "</div></button>";
+const d2card = (act, extra, title, sub, body, foot) => { const musc = /class-musc/.test(extra || ""), ex = (extra || "").replace(" class-musc", ""); return '<button class="d2c press' + (musc ? " musc" : "") + '" data-a="' + act + '"' + ex + '><div class="d2h"><b>' + esc(title) + "</b>" + I.chev + '</div><span class="d2s">' + sub + '</span><div class="d2b">' + body + '</div><div class="d2f">' + foot + "</div></button>"; };
 // ===== Home screen =====
 function d2tile(id) {
   const d = today(), st = weekStats("program", 0), wk0 = st.d0;
@@ -419,13 +419,20 @@ function d2tile(id) {
   }
   if (id === "bigscale") {
     const list = weightList().map(x => ({ d: x.d, v: x.kg })), from = addDays(d, -29);
-    const inR = list.filter(x => x.d >= from), last = inR[inR.length - 1], avg = inR.length ? inR.reduce((a, x) => a + x.v, 0) / inR.length : null;
-    let h = '<button class="d2c bigc press" data-a="openPage" data-k="scale"><div class="d2h"><b>Scale weight</b>' + I.chev + '</div><span class="d2s">Last 30 days</span>';
-    h += '<div class="bgrow"><div><span><i class="dot"></i>Now</span><b>' + (last ? last.v.toFixed(1) : "--") + '<small>kg</small></b></div><div><span><i class="dot g"></i>Average</span><b>' + (avg ? avg.toFixed(1) : "--") + '<small>kg</small></b></div></div>';
-    h += '<div class="bgch">' + (inR.length > 1 ? d2chart(inR.map(x => x.v), 330, 150, { fill: 1, w: 2.6, color: "var(--dacc)", avg: 1 }) : nodata()) + "</div>";
-    h += '<div class="bgx"><span>' + dShort(from) + "</span><span>" + dShort(d) + "</span></div></button>";
+    const inR = list.filter(x => x.d >= from), last = inR[inR.length - 1];
+    const avg = inR.length ? inR.reduce((a, x) => a + x.v, 0) / inR.length : null;
+    const dif = last && avg ? last.v - avg : null;
+    const head = !last ? "Log a weigh-in and your trend shows up here."
+      : dif == null ? "Your weight for the last 30 days."
+      : Math.abs(dif) < 0.15 ? "You are sitting right on your 30 day average."
+      : "You are <b>" + Math.abs(dif).toFixed(1) + " kg " + (dif > 0 ? "above" : "below") + "</b> your 30 day average.";
+    let h = '<button class="d2c appc press" data-a="openPage" data-k="scale"><div class="apph"><span class="appt">' + I.scale + "Scale weight</span>" + I.chev + "</div>";
+    h += '<p class="appl">' + head + '</p><div class="apphr"></div>';
+    h += '<div class="appg"><div><span><i class="dot"></i>Now</span><b>' + (last ? last.v.toFixed(1) : "--") + '<small>kg</small></b></div><div><span><i class="dot g"></i>Average</span><b>' + (avg ? avg.toFixed(1) : "--") + '<small>kg</small></b></div></div>';
+    h += appleChart(inR, avg, from, d) + "</button>";
     return h;
   }
+
   if (id === "wtrend") {
     const tr = trendSeries(weightList()), l = tr.slice(-14), last = tr[tr.length - 1], ch = d2delta(tr.map(x => ({ d: x.d, v: x.trend })), "v", d);
     return d2card("openPage", ' data-k="wtrend"', "Weight", "Last 14 days", last ? d2chart(l.map(x => x.trend), 140, 46, { fill: 1, w: 2.2, color: "var(--dacc)" }) + d2num(last.trend.toFixed(1), "kg") : nodata(), last ? (ch == null ? "No change yet" : d2sign(ch) + " kg this week") : "");
@@ -449,12 +456,37 @@ function d2tile(id) {
   }
   if (id.startsWith("m:")) {
     const m = id.slice(2), v = muscleSets(7, d)[m];
-    return d2card("muscle", ' data-m="' + esc(m) + '"', m, "Last 7 days",
+    return d2card("muscle", ' data-m="' + esc(m) + '" class-musc', m, "Last 7 days",
       '<div class="mpic">' + muscleThumb(m) + '</div><div class="d2n">' + (v ? fmtKg(v) : 0) + "<small>" + (v === 1 ? "set" : "sets") + "</small></div>", "");
   }
   const ex = id.slice(2), hs = histFor(ex).slice(-7), v = hs.map(x => Math.max(...x.sets.map(s2 => e1rm(s2.kg || 0, s2.reps)))), last = v[v.length - 1];
   return d2card("openEx", ' data-ex="' + ex + '"', D2T(id), "Last 7 workouts",
     last ? d2chart(v, 150, 54, { fill: 1, w: 2.4, color: "var(--dacc)", dots: 1 }) + '<div class="d2n">' + fmtKg(Math.round(last * 2) / 2) + "<small>kg</small></div>" : nodata(), "");
+}
+function appleChart(pts, avg, from, to) {
+  const W = 330, H = 170, PB = 26, PT = 12, L = 2, R = 4;
+  if (pts.length < 2) return '<div class="appc-e">No Data</div>';
+  const vs = pts.map(p => p.v), lo0 = Math.min(...vs, avg), hi0 = Math.max(...vs, avg), pad = (hi0 - lo0) * .45 || 1;
+  const lo = lo0 - pad, hi = hi0 + pad;
+  const x = i => L + i / (pts.length - 1) * (W - L - R), y = v => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB);
+  const P = pts.map((p, i) => [x(i), y(p.v)]);
+  // the average line as a soft running mean, the way Apple draws the grey comparison
+  const win = 7, A = pts.map((_, i) => { const a = Math.max(0, i - win + 1), sl = vs.slice(a, i + 1); return [x(i), y(sl.reduce((m, v) => m + v, 0) / sl.length)]; });
+  const lineP = d2path(P), lineA = d2path(A), lastP = P[P.length - 1], lastA = A[A.length - 1];
+  let s = '<svg class="appsv" viewBox="0 0 ' + W + " " + H + '">';
+  s += '<defs><linearGradient id="apg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dacc)" stop-opacity=".22"/><stop offset="1" stop-color="var(--dacc)" stop-opacity="0"/></linearGradient></defs>';
+  s += '<path d="' + lineP + " L" + lastP[0].toFixed(1) + " " + (H - PB) + " L" + P[0][0].toFixed(1) + " " + (H - PB) + ' Z" fill="url(#apg)"/>';
+  s += '<line x1="' + lastP[0].toFixed(1) + '" y1="' + PT + '" x2="' + lastP[0].toFixed(1) + '" y2="' + (H - PB) + '" stroke="var(--dmute)" stroke-width="1.5"/>';
+  s += '<path d="' + lineA + '" fill="none" stroke="var(--ds)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".75"/>';
+  s += '<path d="' + lineP + '" fill="none" stroke="var(--dacc)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
+  s += '<circle cx="' + lastA[0].toFixed(1) + '" cy="' + lastA[1].toFixed(1) + '" r="4" fill="var(--ds)"/>';
+  s += '<circle cx="' + lastP[0].toFixed(1) + '" cy="' + lastP[1].toFixed(1) + '" r="4.6" fill="var(--dacc)"/>';
+  // tick dots and the three dates, like Apple's axis
+  const base = H - PB + 6;
+  for (let i = 0; i <= 14; i++) { const tx = L + i / 14 * (W - L - R), big = i === 0 || i === 14; s += '<rect x="' + (tx - 1).toFixed(1) + '" y="' + (base - (big ? 5 : 1)).toFixed(1) + '" width="2" height="' + (big ? 10 : 2) + '" rx="1" fill="var(--dmute)"/>'; }
+  s += '<text x="' + L + '" y="' + (H + 10) + '" class="appax">' + dShort(from) + "</text>";
+  s += '<text x="' + (W - R) + '" y="' + (H + 10) + '" class="appax" text-anchor="end">' + dShort(to) + "</text>";
+  return '<div class="appch">' + s + "</svg></div>";
 }
 const nodata = () => '<div class="d2nd">No Data</div>';
 function vDash() {
@@ -518,6 +550,7 @@ function dialSvg(size, w, frac, col, trk, arrow) {
 }
 function weekMini(title, page, val, tgt, perDay, d0) {
   return '<button class="d2c press" data-a="openPage" data-k="' + page + '"><div class="d2h"><b>' + title + "</b>" + I.chev + "</div>"
+    + '<span class="d2s">' + (WKOFF ? "Week of " + dShort(d0) : "This week") + '</span>'
     + '<div class="d2b"><div class="d2n bl">' + val + (tgt ? "<small>of " + tgt + "</small>" : "") + "</div>" + weekBars(perDay, d0) + "</div></button>";
 }
 function heroHtml() {
