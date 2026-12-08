@@ -1954,7 +1954,7 @@ h1,.d2h1,.apph1,.nph1{letter-spacing:-.37px}
 .topfade{display:block!important;position:fixed;left:0;right:0;top:0;z-index:40;pointer-events:none;
   height:calc(var(--sat) + 46px);opacity:0;transition:opacity .22s ease;
   background:linear-gradient(to bottom,var(--dbg) 0%,rgba(0,0,0,.55) 55%,transparent 100%);
-  -webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);
   -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 42%,rgba(0,0,0,.55) 72%,transparent 100%);
   mask-image:linear-gradient(to bottom,#000 0%,#000 42%,rgba(0,0,0,.55) 72%,transparent 100%)}
 body.anyscroll .topfade{opacity:1}
@@ -2025,7 +2025,8 @@ body.anyscroll .topfade{display:block!important;opacity:1}
 svg.dsv .arc{transition:stroke-dashoffset .9s cubic-bezier(.25,.46,.2,1)!important}
 /* same duration, same curve, no delay: the arrow is welded to the ring's tip */
 svg.dsv .dbg{transform-box:view-box;transform-origin:50% 50%;transform:rotate(0deg);
-  transition:transform .9s cubic-bezier(.25,.46,.2,1);will-change:transform}
+  transition:transform .9s cubic-bezier(.25,.46,.2,1)}
+body.ringing svg.dsv .dbg{will-change:transform}
 @media (prefers-reduced-motion:reduce){
   svg.dsv .arc,svg.dsv .dbg{transition:none!important}
 }

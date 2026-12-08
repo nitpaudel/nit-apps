@@ -670,9 +670,10 @@ function edgeBind(el) {
 }
 function edgeTick(el) {
   const on = el.scrollTop > 6;
+  if (el.__sc === on) return;                      // nothing changed, so touch nothing
+  el.__sc = on;
   el.classList.toggle("scrolled", on);
-  const pg = $("#page"), top = pg && pg.classList.contains("on") ? pg : $("#main");
-  document.body.classList.toggle("anyscroll", top.scrollTop > 6);
+  document.body.classList.toggle("anyscroll", on);
 }
 function weekMini(title, page, val, tgt, perDay, d0) {
   return '<button class="d2c press" data-a="openPage" data-c="' + (page === "sets" ? "sets" : page === "exlist" ? "ex" : "wo") + '" data-k="' + page + '"><div class="d2h"><b>' + title + "</b>" + CHEV2 + "</div>"
