@@ -2545,7 +2545,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "12.5";
+const APP_VERSION = "12.6";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -3391,10 +3391,10 @@ function dialSvg(size, w, frac, col, trk, arrow) {
     + '" stroke-linecap="round" stroke-dasharray="0 ' + c.toFixed(3) + '" transform="rotate(' + (-90 + half).toFixed(4) + " " + m + " " + m + ')"/>';
   if (arrow && f > 0.004) out += '<g class="dbg" data-t="translate(' + m + " " + m + ')" transform="translate(' + m + " " + m + ')">'
     + '<g transform="translate(0 ' + (-r).toFixed(2) + ') scale(' + (w / 19).toFixed(3) + ')">'
-    + '<path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
+    + '<path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
   return out + "</svg>";
 }
-const RING_MS = 380;
+const RING_MS = 420, RING_LAG = 120;
 const PGC = { score: "sc", sets: "sets", exlist: "ex", workouts: "wo", allwo: "wo", wohabit: "wo", session: "wo",
   scale: "bd", waist: "bd", wtrend: "bd", muscle: "bd", weighin: "hb", exercise: "str" };
 // the soft fade at the top belongs to scrolling, not to sitting still
@@ -3412,9 +3412,11 @@ function ringAnim(root) {
     if (!arc && !bg) return;
     const t0 = performance.now();
     const step = now => {
-      const p = Math.min(1, (now - t0) / RING_MS), v = f * (1 - Math.pow(1 - p, 3));
+      const el = now - t0, p = Math.min(1, el / RING_MS), v = f * (1 - Math.pow(1 - p, 3));
+      // the arrow starts a beat later, so the ring leads and the arrow chases it home
+      const pa = Math.min(1, Math.max(0, el - RING_LAG) / (RING_MS - RING_LAG)), va = f * (1 - Math.pow(1 - pa, 3));
       if (arc) arc.setAttribute("stroke-dasharray", Math.max(0, c * v - w).toFixed(3) + " " + c.toFixed(3));
-      if (bg) bg.setAttribute("transform", bg.dataset.t + " rotate(" + Math.max(0, v * 360 - half).toFixed(3) + ")");
+      if (bg) bg.setAttribute("transform", bg.dataset.t + " rotate(" + Math.max(0, va * 360 - half).toFixed(3) + ")");
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
