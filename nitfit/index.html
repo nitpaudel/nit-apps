@@ -2033,6 +2033,19 @@ body.anyscroll .topfade{display:block!important;opacity:1}
 .cx.abs span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;
   font:400 12px var(--sf);color:var(--ds);letter-spacing:.1px}
 
+/* ===== v12.8 the ring, on real CSS transitions =====
+   Safari runs stroke-dashoffset and transform on the compositor, so these glide
+   instead of stuttering the way per-frame JS attribute writes did.
+   Ring: 0 to score in 0.28s. Arrow: holds at the top for 0.28s, then travels. */
+svg.dsv .arc{transition:stroke-dashoffset .28s cubic-bezier(.25,.6,.3,1)!important}
+svg.dsv .dbg{transform-box:view-box;transform-origin:50% 50%;transform:rotate(0deg);
+  transition:transform .24s cubic-bezier(.3,.55,.25,1) .28s;will-change:transform}
+@media (prefers-reduced-motion:reduce){
+  svg.dsv .arc,svg.dsv .dbg{transition:none!important}
+}
+/* the calendar sheet is a tall one and lands on the month you are in */
+#sheet.tall .sbody{max-height:82vh}
+
 </style>
 </head>
 <body>
@@ -2545,7 +2558,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "12.7";
+const APP_VERSION = "12.9";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -2857,6 +2870,9 @@ function openSheet(title, sub, html, opts) {
   $(".shd .shr", sh).innerHTML = opts.right || "";
   $(".sbody", sh).innerHTML = html; if (!opts.keep) $(".sbody", sh).scrollTop = 0;
   sh.style.transform = ""; $("#scrim").classList.add("on"); sh.classList.add("on");
+  const sb = $(".sbody", sh);
+  if (opts.bottom) sb.scrollTop = sb.scrollHeight;     // calendars open on the month you are in
+  ringAnim(sb);
 }
 function closeSheet() { if (GP) gpClose(); SHEET = null; $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); $("#sheet").style.transform = ""; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
 ACT.closeSheet = closeSheet;
@@ -3384,17 +3400,36 @@ const NARROW = '<path d="M-5.4 0 H3.2 M-0.2 -3.8 L4.1 0 L-0.2 3.8" fill="none" s
 function dialSvg(size, w, frac, col, trk, arrow) {
   const m = size / 2, r = (size - w) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
   const C = col || "var(--dacc)", half = (w / 2) / r * 180 / Math.PI;   // the round cap, in degrees
-  let out = '<svg class="dsv" data-f="' + f.toFixed(5) + '" data-c="' + c.toFixed(3) + '" data-w="' + w
-    + '" data-h="' + half.toFixed(4) + '" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">'
+  const L = Math.max(0, c * f - w);                                      // dash pulled in by one cap each end
+  let out = '<svg class="dsv" data-f="' + f.toFixed(5) + '" data-off="' + (c - L).toFixed(3)
+    + '" data-rot="' + Math.max(0, f * 360 - half * 0.9).toFixed(3) + '" width="' + size + '" height="' + size
+    + '" viewBox="0 0 ' + size + " " + size + '">'
     + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + (trk || "var(--dring)") + '" stroke-width="' + w + '"/>';
   if (f > 0) out += '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + C + '" stroke-width="' + w
-    + '" stroke-linecap="round" stroke-dasharray="0 ' + c.toFixed(3) + '" transform="rotate(' + (-90 + half).toFixed(4) + " " + m + " " + m + ')"/>';
-  if (arrow && f > 0.004) out += '<g class="dbg" data-t="translate(' + m + " " + m + ')" transform="translate(' + m + " " + m + ')">'
-    + '<g transform="translate(0 ' + (-r).toFixed(2) + ') scale(' + (w / 19).toFixed(3) + ')">'
-    + '<path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
+    + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(3) + '" stroke-dashoffset="' + c.toFixed(3)
+    + '" transform="rotate(' + (-90 + half).toFixed(4) + " " + m + " " + m + ')"/>';
+  if (arrow && f > 0.004) out += '<g class="dbg"><g transform="translate(' + m + " " + (m - r).toFixed(2) + ') scale(' + (w / 19).toFixed(3) + ')">'
+    + '<path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
   return out + "</svg>";
 }
-const RING_MS = 560, RING_LAG = 280;
+// Paint the empty ring first, then hand both the arc and the arrow their final value.
+// The two rAFs guarantee the browser has drawn frame zero, so the transition always
+// runs instead of snapping straight to the end.
+function ringAnim(root) {
+  const list = (root || document).querySelectorAll("svg.dsv[data-f]");
+  if (!list.length) return;
+  let any = false;
+  list.forEach(sv => { if (sv.__ran) return; sv.__ran = 1; any = true; });
+  if (!any) return;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    list.forEach(sv => {
+      if (sv.__set) return; sv.__set = 1;
+      const arc = sv.querySelector(".arc"), bg = sv.querySelector(".dbg");
+      if (arc) arc.style.strokeDashoffset = sv.dataset.off;
+      if (bg) bg.style.transform = "rotate(" + sv.dataset.rot + "deg)";
+    });
+  }));
+}
 const PGC = { score: "sc", sets: "sets", exlist: "ex", workouts: "wo", allwo: "wo", wohabit: "wo", session: "wo",
   scale: "bd", waist: "bd", wtrend: "bd", muscle: "bd", weighin: "hb", exercise: "str" };
 // the soft fade at the top belongs to scrolling, not to sitting still
@@ -3404,24 +3439,6 @@ function edgeBind(el) {
   edgeTick(el);
 }
 function edgeTick(el) { const on = el.scrollTop > 6; el.classList.toggle("scrolled", on); document.body.classList.toggle("anyscroll", on); }
-function ringAnim(root) {
-  (root || document).querySelectorAll("svg.dsv[data-f]").forEach(sv => {
-    if (sv.__ran) return; sv.__ran = 1;
-    const f = +sv.dataset.f, c = +sv.dataset.c, w = +sv.dataset.w, half = +sv.dataset.h;
-    const arc = sv.querySelector(".arc"), bg = sv.querySelector(".dbg");
-    if (!arc && !bg) return;
-    const t0 = performance.now();
-    const step = now => {
-      const el = now - t0, p = Math.min(1, el / RING_MS), v = f * (1 - Math.pow(1 - p, 3));
-      // the arrow starts a beat later, so the ring leads and the arrow chases it home
-      const pa = Math.min(1, Math.max(0, el - RING_LAG) / (RING_MS - RING_LAG)), va = f * (1 - Math.pow(1 - pa, 3));
-      if (arc) arc.setAttribute("stroke-dasharray", Math.max(0, c * v - w).toFixed(3) + " " + c.toFixed(3));
-      if (bg) bg.setAttribute("transform", bg.dataset.t + " rotate(" + Math.max(0, va * 360 - half * 1.7).toFixed(3) + ")");
-      if (p < 1) requestAnimationFrame(step);
-    };
-    requestAnimationFrame(step);
-  });
-}
 function weekMini(title, page, val, tgt, perDay, d0) {
   return '<button class="d2c press" data-a="openPage" data-c="' + (page === "sets" ? "sets" : page === "exlist" ? "ex" : "wo") + '" data-k="' + page + '"><div class="d2h"><b>' + title + "</b>" + CHEV2 + "</div>"
     + '<span class="d2s">' + (WKOFF ? "Week of " + dShort(d0) : "This week") + '</span>'
@@ -3506,7 +3523,7 @@ ACT.spCal = () => {
     }
     h += "</div></div>";
   }
-  openSheet("Calendar", "Every day you have trained", h + "</div>");
+  openSheet("Calendar", "Every day you have trained", h + "</div>", { tall: 1, bottom: 1 });
 };
 const monthStart = d => d.slice(0, 8) + "01";
 function addMonths(d, n) { const y = +d.slice(0, 4), m = +d.slice(5, 7) - 1 + n; const yy = y + Math.floor(m / 12), mm = ((m % 12) + 12) % 12; return yy + "-" + String(mm + 1).padStart(2, "0") + "-" + d.slice(8); }
