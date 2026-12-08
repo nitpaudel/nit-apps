@@ -2046,6 +2046,9 @@ svg.dsv .dbg{transform-box:view-box;transform-origin:50% 50%;transform:rotate(0d
 }
 /* the calendar sheet is a tall one and lands on the month you are in */
 #sheet.tall .sbody{max-height:82vh}
+/* v13.1 the date sits dead centre in its circle, one digit or two */
+.spcd.now b{display:grid;place-items:center;width:auto;min-width:22px;height:22px;
+  padding:0 3px;line-height:1;text-align:center;box-sizing:border-box}
 
 </style>
 </head>
@@ -2559,7 +2562,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "13.0";
+const APP_VERSION = "13.1";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());

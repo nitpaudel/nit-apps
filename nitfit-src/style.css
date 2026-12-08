@@ -2029,3 +2029,6 @@ svg.dsv .dbg{transform-box:view-box;transform-origin:50% 50%;transform:rotate(0d
 }
 /* the calendar sheet is a tall one and lands on the month you are in */
 #sheet.tall .sbody{max-height:82vh}
+/* v13.1 the date sits dead centre in its circle, one digit or two */
+.spcd.now b{display:grid;place-items:center;width:auto;min-width:22px;height:22px;
+  padding:0 3px;line-height:1;text-align:center;box-sizing:border-box}
