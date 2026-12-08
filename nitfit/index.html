@@ -2038,8 +2038,9 @@ body.anyscroll .topfade{display:block!important;opacity:1}
    instead of stuttering the way per-frame JS attribute writes did.
    Ring: 0 to score in 0.28s. Arrow: holds at the top for 0.28s, then travels. */
 svg.dsv .arc{transition:stroke-dashoffset .28s cubic-bezier(.25,.6,.3,1)!important}
+/* same duration, same curve, no delay: the arrow is welded to the ring's tip */
 svg.dsv .dbg{transform-box:view-box;transform-origin:50% 50%;transform:rotate(0deg);
-  transition:transform .24s cubic-bezier(.3,.55,.25,1) .28s;will-change:transform}
+  transition:transform .28s cubic-bezier(.25,.6,.3,1);will-change:transform}
 @media (prefers-reduced-motion:reduce){
   svg.dsv .arc,svg.dsv .dbg{transition:none!important}
 }
@@ -2558,7 +2559,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "12.9";
+const APP_VERSION = "13.0";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
