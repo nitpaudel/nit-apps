@@ -2050,6 +2050,21 @@ svg.dsv .dbg{transform-box:view-box;transform-origin:50% 50%;transform:rotate(0d
 .spcd.now b{display:grid;place-items:center;width:auto;min-width:22px;height:22px;
   padding:0 3px;line-height:1;text-align:center;box-sizing:border-box}
 
+/* ===== v13.2 Apple Fitness typography and a darker, rounder ring ===== */
+/* the ring keeps its exact square, whatever the layout does around it */
+svg.dsv{display:block;flex:none;max-width:none}
+.spdial{padding:10px 0 0}
+/* Apple writes the label large and light, then the number big in the data colour.
+   Not black weight: SF Pro Display Bold is 700, and 900 was reading as shouty. */
+.spsc{align-items:center;padding:14px 20px 0}
+.spsc .m > b{font:400 30px/1.15 var(--sf);letter-spacing:-.4px;color:#fff}
+.spsc .n{margin-top:4px}
+.spsc .n b{font:700 46px/1.05 var(--sf);letter-spacing:-.03em;color:var(--dacc)}
+.spsc .n i{font:700 27px/1 var(--sf);letter-spacing:-.02em;color:rgba(255,255,255,.34)}
+.d2n,.tscn b,.spsc .n b,.nptv,.appn{font-weight:700;letter-spacing:-.03em}
+/* section headings match Apple's weight, not a heavier one */
+.sph2,.nph2{font:700 24px var(--sf);letter-spacing:-.5px}
+
 </style>
 </head>
 <body>
@@ -2562,7 +2577,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "13.1";
+const APP_VERSION = "13.2";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -3452,7 +3467,7 @@ function heroHtml() {
   const st = weekStats(RINGMODE, WKOFF), sc = weekAvgScore(st.d0);
   return '<button class="tsc press" data-a="scorePage">'
     + '<div class="tschd"><b>Training score</b>' + CHEV2 + "</div>"
-    + '<div class="tscr"><div class="tsdial">' + dialSvg(132, 24, sc / 100, "#FF9500", "rgba(255,149,0,.22)", 1) + "</div>"
+    + '<div class="tscr"><div class="tsdial">' + dialSvg(134, 25, sc / 100, "#FF9500", "rgba(255,149,0,.15)", 1) + "</div>"
     + '<div class="tscm"><span>' + (WKOFF ? dShort(st.d0) : "This week") + '</span><div class="tscn"><b>' + sc + "</b><i>/100</i></div></div></div></button>";
 }
 let SPD = null;                                   // which day the score page is showing
@@ -3483,10 +3498,10 @@ function vScore() {
   for (let i = 0; i < 7; i++) {
     const x = addDays(w0, i), rr0 = dayRating(x), rr = rr0 && !rr0.live ? rr0 : null, ahead = x > t;
     h += '<button class="spwd' + (x === d ? " on" : "") + (x === t ? " now" : "") + (ahead ? " ahead" : "") + '" data-a="spPick" data-d="' + x + '"><b>' + DAY2[dow(x)][0]
-      + '</b><span class="dr">' + dialSvg(40, 7, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.22)") + "</span></button>";
+      + '</b><span class="dr">' + dialSvg(40, 6, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.15)") + "</span></button>";
   }
   h += "</div>";
-  h += '<div class="spdial">' + dialSvg(252, 54, sc / 100, "#FF9500", "rgba(255,149,0,.22)", 1) + "</div>";
+  h += '<div class="spdial">' + dialSvg(256, 48, sc / 100, "#FF9500", "rgba(255,149,0,.15)", 1) + "</div>";
   if (!r) return h + (r0 && r0.live ? '<p class="spnote">Workout in progress. Your score lands when you finish it.</p>' : "") + '<div class="nppad"></div></div>';
   h += '<div class="spsc"><div class="m"><b>Training score</b><div class="n"><b>' + sc + '</b><i>/100</i></div></div><span class="spband">' + BAND(sc) + "</span></div>";
   // every exercise of that day, what you did against what was written, and its own mark
@@ -3520,10 +3535,10 @@ ACT.spCal = () => {
     for (let i = 0; i < lead; i++) h += "<span></span>";
     for (let day = 1; day <= daysInMonth(first); day++) {
       const x = first.slice(0, 8) + String(day).padStart(2, "0");
-      if (x > t) { h += '<span class="spcd off"><b>' + day + "</b>" + dialSvg(30, 5, 0, "#FF9500", "rgba(255,149,0,.18)") + "</span>"; continue; }
+      if (x > t) { h += '<span class="spcd off"><b>' + day + "</b>" + dialSvg(30, 4.5, 0, "#FF9500", "rgba(255,149,0,.13)") + "</span>"; continue; }
       const rr0b = dayRating(x), rr = rr0b && !rr0b.live ? rr0b : null;
       h += '<button class="spcd press' + (x === t ? " now" : "") + '" data-a="spOpen" data-d="' + x + '"><b>' + day + "</b>"
-        + dialSvg(30, 5, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.22)") + "</button>";
+        + dialSvg(30, 4.5, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.15)") + "</button>";
     }
     h += "</div></div>";
   }

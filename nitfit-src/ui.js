@@ -675,7 +675,7 @@ function heroHtml() {
   const st = weekStats(RINGMODE, WKOFF), sc = weekAvgScore(st.d0);
   return '<button class="tsc press" data-a="scorePage">'
     + '<div class="tschd"><b>Training score</b>' + CHEV2 + "</div>"
-    + '<div class="tscr"><div class="tsdial">' + dialSvg(132, 24, sc / 100, "#FF9500", "rgba(255,149,0,.22)", 1) + "</div>"
+    + '<div class="tscr"><div class="tsdial">' + dialSvg(134, 25, sc / 100, "#FF9500", "rgba(255,149,0,.15)", 1) + "</div>"
     + '<div class="tscm"><span>' + (WKOFF ? dShort(st.d0) : "This week") + '</span><div class="tscn"><b>' + sc + "</b><i>/100</i></div></div></div></button>";
 }
 let SPD = null;                                   // which day the score page is showing
@@ -706,10 +706,10 @@ function vScore() {
   for (let i = 0; i < 7; i++) {
     const x = addDays(w0, i), rr0 = dayRating(x), rr = rr0 && !rr0.live ? rr0 : null, ahead = x > t;
     h += '<button class="spwd' + (x === d ? " on" : "") + (x === t ? " now" : "") + (ahead ? " ahead" : "") + '" data-a="spPick" data-d="' + x + '"><b>' + DAY2[dow(x)][0]
-      + '</b><span class="dr">' + dialSvg(40, 7, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.22)") + "</span></button>";
+      + '</b><span class="dr">' + dialSvg(40, 6, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.15)") + "</span></button>";
   }
   h += "</div>";
-  h += '<div class="spdial">' + dialSvg(252, 54, sc / 100, "#FF9500", "rgba(255,149,0,.22)", 1) + "</div>";
+  h += '<div class="spdial">' + dialSvg(256, 48, sc / 100, "#FF9500", "rgba(255,149,0,.15)", 1) + "</div>";
   if (!r) return h + (r0 && r0.live ? '<p class="spnote">Workout in progress. Your score lands when you finish it.</p>' : "") + '<div class="nppad"></div></div>';
   h += '<div class="spsc"><div class="m"><b>Training score</b><div class="n"><b>' + sc + '</b><i>/100</i></div></div><span class="spband">' + BAND(sc) + "</span></div>";
   // every exercise of that day, what you did against what was written, and its own mark
@@ -743,10 +743,10 @@ ACT.spCal = () => {
     for (let i = 0; i < lead; i++) h += "<span></span>";
     for (let day = 1; day <= daysInMonth(first); day++) {
       const x = first.slice(0, 8) + String(day).padStart(2, "0");
-      if (x > t) { h += '<span class="spcd off"><b>' + day + "</b>" + dialSvg(30, 5, 0, "#FF9500", "rgba(255,149,0,.18)") + "</span>"; continue; }
+      if (x > t) { h += '<span class="spcd off"><b>' + day + "</b>" + dialSvg(30, 4.5, 0, "#FF9500", "rgba(255,149,0,.13)") + "</span>"; continue; }
       const rr0b = dayRating(x), rr = rr0b && !rr0b.live ? rr0b : null;
       h += '<button class="spcd press' + (x === t ? " now" : "") + '" data-a="spOpen" data-d="' + x + '"><b>' + day + "</b>"
-        + dialSvg(30, 5, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.22)") + "</button>";
+        + dialSvg(30, 4.5, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.15)") + "</button>";
     }
     h += "</div></div>";
   }

@@ -2032,3 +2032,18 @@ svg.dsv .dbg{transform-box:view-box;transform-origin:50% 50%;transform:rotate(0d
 /* v13.1 the date sits dead centre in its circle, one digit or two */
 .spcd.now b{display:grid;place-items:center;width:auto;min-width:22px;height:22px;
   padding:0 3px;line-height:1;text-align:center;box-sizing:border-box}
+
+/* ===== v13.2 Apple Fitness typography and a darker, rounder ring ===== */
+/* the ring keeps its exact square, whatever the layout does around it */
+svg.dsv{display:block;flex:none;max-width:none}
+.spdial{padding:10px 0 0}
+/* Apple writes the label large and light, then the number big in the data colour.
+   Not black weight: SF Pro Display Bold is 700, and 900 was reading as shouty. */
+.spsc{align-items:center;padding:14px 20px 0}
+.spsc .m > b{font:400 30px/1.15 var(--sf);letter-spacing:-.4px;color:#fff}
+.spsc .n{margin-top:4px}
+.spsc .n b{font:700 46px/1.05 var(--sf);letter-spacing:-.03em;color:var(--dacc)}
+.spsc .n i{font:700 27px/1 var(--sf);letter-spacing:-.02em;color:rgba(255,255,255,.34)}
+.d2n,.tscn b,.spsc .n b,.nptv,.appn{font-weight:700;letter-spacing:-.03em}
+/* section headings match Apple's weight, not a heavier one */
+.sph2,.nph2{font:700 24px var(--sf);letter-spacing:-.5px}
