@@ -771,7 +771,7 @@ document.addEventListener("touchend", e => {
 
 // ===== Detail pages, built from Nit's designs =====
 const NRG = {};                                   // which range each page is on
-const NRGD = { W: 7, M: 30, "6M": 182, Y: 365 };
+const NRGD = { D: 1, W: 7, M: 30, Y: 365 };
 const rngFrom = (k, def) => NRG[k] || def || "W";
 const rangeDates = r => { const d = today(); return { from: addDays(d, -(NRGD[r] - 1)), to: d }; };
 ACT.rngSet = el => {
@@ -832,20 +832,17 @@ const npH2 = t => '<h2 class="nph2">' + esc(t) + "</h2>";
 const npRow = (act, extra, name, sub, right) => '<button class="nprw press" data-a="' + act + '"' + (extra || "") + '><div class="m"><b>' + esc(name) + "</b>" + (sub ? "<span>" + esc(sub) + "</span>" : "") + "</div><em>" + right + "</em>" + I.chev + "</button>";
 const npCard = inner => '<div class="npc">' + inner + "</div>";
 const npAbout = (t, p) => npH2("About " + t) + '<div class="npc npab"><p>' + p + "</p></div>";
-function npHigh(tag, text, bars) {
-  return '<div class="npc nphl"><span class="nptg">' + esc(tag) + "</span><p>" + text + "</p>"
-    + (bars && bars.length ? '<div class="hsep"></div>' + bars.map(b => '<div class="cmp"><div class="n">' + b.v + (b.u ? "<small>" + b.u + "</small>" : "") + '</div><div class="bar' + (b.on ? " on" : "") + '" style="width:' + Math.max(16, Math.round(b.w * 100)) + '%"><b>' + esc(b.l) + "</b></div></div>").join("") : "") + "</div>";
-}
 // ---- charts ----
-// vertical bars with a right hand scale and spaced time buckets
-function npBars(vals, labels, maxHint) {
+// vertical bars with a right hand scale, dashed dividers every vstep buckets, and spaced time buckets
+function npBars(vals, labels, maxHint, vstep) {
   const data = (vals || []).map(v => Number.isFinite(+v) ? Math.max(0, +v) : 0);
   const sc = npScale(Math.max(1, +maxHint || 0, ...data)), mx = sc.max, n = data.length;
   let g = "";
   for (let i = 0; i <= sc.n; i++) g += '<span class="cgl" style="bottom:' + (i / sc.n * 100) + '%"><b>' + fmtAxis(sc.s * i) + "</b></span>";
+  const dv = vstep ? data.map((_, i) => i).filter(i => i > 0 && i % vstep === 0).map(i => '<span class="cvl" style="left:' + (i / n * 100).toFixed(3) + '%"></span>').join("") : "";
   const bars = data.map(v => '<i style="height:' + (v > 0 ? Math.max(2, Math.min(100, v / mx * 100)) : 0).toFixed(2) + '%"></i>').join("");
   const xs = (labels || []).map((l, i) => l === "" || l == null ? "" : '<span style="left:' + ((i + .5) / Math.max(1, n) * 100).toFixed(3) + '%">' + esc(l) + "</span>").join("");
-  return '<div class="npc cch"><div class="cplot">' + g + '<div class="cbars" style="grid-template-columns:repeat(' + Math.max(1, n) + ',minmax(0,1fr))">' + bars + '</div></div><div class="cx abs">' + xs + "</div></div>";
+  return '<div class="npc cch"><div class="cplot">' + g + '<div class="cbars" style="grid-template-columns:repeat(' + Math.max(1, n) + ',minmax(0,1fr))">' + dv + bars + '</div></div><div class="cx abs">' + xs + "</div></div>";
 }
 function npScale(v) {
   const max = Math.max(1, Number.isFinite(+v) ? +v : 1), raw = Math.max(1, Math.ceil(max / 4));
@@ -905,40 +902,42 @@ function npCal(ym, hit) {
 function setsIn(from, to, filter) { return Object.values(S.sets).filter(x => !x.w && x.d >= from && x.d <= to && (!filter || filter(x))); }
 function finSessions() { return sessionsSorted().filter(s => s.endTs && sessionSets(s.id).length); }
 function sessDur(s) { return s.endTs ? Math.round((Date.parse(s.endTs) - Date.parse(s.startTs)) / 60000) : 0; }
-// buckets for a range: W gives 7 days, M gives 30 days, 6M and Y give months
+// buckets for a range: D gives 24 hours, W gives 7 days, M gives 30 days, Y gives 12 months
 function npBuckets(r) {
   const d = today(), out = [];
+  if (r === "D") { for (let h = 0; h < 24; h++) out.push({ s: d, e: d, h, l: h === 0 ? "12 am" : h === 6 ? "6 am" : h === 12 ? "12 pm" : h === 18 ? "6 pm" : "" }); return out; }
   if (r === "W") { const w0 = weekStart(d); for (let i = 0; i < 7; i++) { const x = addDays(w0, i); out.push({ s: x, e: x, l: DAY2[dow(x)][0] }); } return out; }
   if (r === "M") { for (let i = 29; i >= 0; i--) { const x = addDays(d, -i); out.push({ s: x, e: x, l: (29 - i) % 7 === 0 ? +x.slice(8) : "" }); } return out; }
-  const n = r === "6M" ? 6 : 12;
-  for (let i = n - 1; i >= 0; i--) { const dt = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1 - i, 1), s = dstr(dt), e = dstr(new Date(dt.getFullYear(), dt.getMonth() + 1, 0)), idx = n - 1 - i;
-    out.push({ s, e, l: r === "6M" || idx % 3 === 0 ? MONTHS_LONG[dt.getMonth()].slice(0, 3) : "" }); }
+  for (let i = 11; i >= 0; i--) { const dt = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1 - i, 1), s = dstr(dt), e = dstr(new Date(dt.getFullYear(), dt.getMonth() + 1, 0)), idx = 11 - i;
+    out.push({ s, e, l: idx % 3 === 0 ? MONTHS_LONG[dt.getMonth()].slice(0, 3) : "" }); }
   return out;
 }
-const npSpan = r => { const b = npBuckets(r); return b.length ? dShort(b[0].s) + " – " + dShort(today()) + " " + today().slice(0, 4) : ""; };
+// a day bucket only takes what was logged in that hour
+const inB = (b, ts) => b.h == null || new Date(ts).getHours() === b.h;
+const NSUB = { D: "Today", W: "This week", M: "Last 30 days", Y: "" };
+// dashed dividers between bars: every 6 hours on D, every day on W, every 7 days on M, every 3 months on Y
+const NVSTEP = { D: 6, W: 1, M: 7, Y: 3 };
+const npSpan = r => { const b = npBuckets(r); return r === "D" ? dShort(today()) + " " + today().slice(0, 4) : b.length ? dShort(b[0].s) + " – " + dShort(today()) + " " + today().slice(0, 4) : ""; };
 const weekPlanSets = () => { const st = weekStats("program", 0); return st.plan.sets; };
 
 // ---- Sets ----
 function vSets() {
-  const k = "p:sets", r = rngFrom(k), b = npBuckets(r), d = today(), st = weekStats("program", 0);
-  const vals = b.map(x => setsIn(x.s, x.e).length), tot = vals.reduce((a, v) => a + v, 0);
-  const wkTot = st.done.sets, avg4 = Math.round([1, 2, 3, 4].reduce((a, i) => a + weekStats("program", -i).done.sets, 0) / 4);
-  const dif = wkTot - avg4, mx = Math.max(wkTot, avg4, 1);
-  let h = npHead("Sets", r === "W" ? "This week" : r === "M" ? "Last 30 days" : r === "6M" ? "Last 6 months" : "Last year") + rsg(k, ["W", "M", "6M", "Y"], r);
+  const k = "p:sets", r = rngFrom(k), b = npBuckets(r), st = weekStats("program", 0);
+  const vals = b.map(x => setsIn(x.s, x.e, s => inB(x, s.ts)).length), tot = vals.reduce((a, v) => a + v, 0);
+  const wkTot = st.done.sets;
+  let h = npHead("Sets", NSUB[r]) + rsg(k, ["D", "W", "M", "Y"], r);
   h += npTotal("Total", r === "W" ? wkTot : tot, r === "W" ? "of " + st.plan.sets : "sets", r === "W" ? dShort(st.d0) + " – " + dShort(st.d6) + " " + st.d6.slice(0, 4) : npSpan(r));
-  h += npBars(vals, b.map(x => x.l));
-  h += npH2("Highlights") + npHigh("Sets", "You did <b>" + wkTot + " sets</b> this week. That is <b>" + Math.abs(dif) + "</b> " + (dif >= 0 ? "more" : "fewer") + " than your 4 week average.",
-    [{ v: wkTot, u: "sets", l: "This week", w: wkTot / mx, on: 1 }, { v: avg4, u: "sets", l: "Average", w: avg4 / mx }]);
+  h += npBars(vals, b.map(x => x.l), undefined, NVSTEP[r]);
   return h + npPad();
 }
 // ---- Exercises ----
 function vExList() {
   const k = "p:ex", r = rngFrom(k), b = npBuckets(r), st = weekStats("program", 0);
-  const vals = b.map(x => new Set(setsIn(x.s, x.e).map(s => s.exId)).size);
-  let h = npHead("Exercises", r === "W" ? "This week" : "Last " + (r === "M" ? "30 days" : r === "6M" ? "6 months" : "year")) + rsg(k, ["W", "M", "6M", "Y"], r);
+  const vals = b.map(x => new Set(setsIn(x.s, x.e, s => inB(x, s.ts)).map(s => s.exId)).size);
+  let h = npHead("Exercises", NSUB[r]) + rsg(k, ["D", "W", "M", "Y"], r);
   h += npTotal("Total", r === "W" ? st.done.ex.size : new Set(setsIn(b[0].s, today()).map(s => s.exId)).size, "of " + st.plan.ex.size,
     r === "W" ? dShort(st.d0) + " – " + dShort(st.d6) + " " + st.d6.slice(0, 4) : npSpan(r));
-  h += npBars(vals, b.map(x => x.l));
+  h += npBars(vals, b.map(x => x.l), undefined, NVSTEP[r]);
   const by = {}; finSessions().filter(s => s.d >= st.d0 && s.d <= st.d6).forEach(s => sessionSets(s.id).forEach(x => { const q = by[x.exId] = by[x.exId] || { n: 0, w: s.name }; q.n++; }));
   const ks = Object.keys(by);
   h += npH2("Done this week") + (ks.length ? npCard(ks.map(id => npRow("openEx", ' data-ex="' + id + '"', (getEx(id) || {}).n || id, by[id].w, by[id].n + " sets")).join("")) : npCard('<p class="npem">Nothing logged yet this week.</p>'));
@@ -947,22 +946,20 @@ function vExList() {
 // ---- Workouts ----
 function vWorkouts() {
   const k = "p:wo", r = rngFrom(k), st = weekStats("program", 0), d = today();
-  const done = st.ddays, plan = st.pdays, mx = Math.max(done, plan, 1);
-  let h = npHead("Workouts", r === "W" ? "This week" : "Last " + (r === "M" ? "30 days" : r === "6M" ? "6 months" : "year")) + rsg(k, ["W", "M", "6M", "Y"], r);
+  const done = st.ddays, plan = st.pdays;
+  let h = npHead("Workouts", NSUB[r]) + rsg(k, ["D", "W", "M", "Y"], r);
   if (r === "W") {
     h += npTotal("Total", done, "of " + plan, dShort(st.d0) + " – " + dShort(st.d6) + " " + st.d6.slice(0, 4));
     let row = '<div class="npc nwk"><div class="nwh">' + [0, 1, 2, 3, 4, 5, 6].map(i => "<span>" + DAY2[dow(addDays(st.d0, i))][0] + "</span>").join("") + '</div><div class="nwr">';
     for (let i = 0; i < 7; i++) { const x = addDays(st.d0, i), dk = dayKeyFor(x), has = st.days[i].sets > 0; row += '<i class="' + (has ? "on" : dk && planFor(dk).length ? "pl" : "") + '">' + (has ? I.tick : "") + "</i>"; }
     h += row + "</div></div>";
   } else {
-    const b = npBuckets(r), vals = b.map(x => finSessions().filter(s => s.d >= x.s && s.d <= x.e).length);
+    const b = npBuckets(r), vals = b.map(x => finSessions().filter(s => s.d >= x.s && s.d <= x.e && inB(x, s.startTs)).length);
     h += npTotal("Total", vals.reduce((a, v) => a + v, 0), "workouts", npSpan(r));
-    h += npBars(vals, b.map(x => x.l));
+    h += npBars(vals, b.map(x => x.l), undefined, NVSTEP[r]);
   }
   const ws = finSessions().filter(s => s.d >= st.d0 && s.d <= st.d6).reverse();
   if (ws.length) h += npH2("Sessions") + npCard(ws.map(s => npRow("session", ' data-id="' + s.id + '"', s.name, niceDate(s.d) + " · " + sessDur(s) + " min", sessionSets(s.id).length + " sets")).join(""));
-  h += npH2("Highlights") + npHigh("Workouts", "You trained <b>" + done + " times</b> this week. Your goal is <b>" + plan + "</b>.",
-    [{ v: done, u: "workouts", l: "This week", w: done / mx, on: 1 }, { v: plan, u: "workouts", l: "Goal", w: 1 }]);
   h += '<button class="npall press" data-a="openPage" data-k="allwo">All workouts' + I.chev + "</button>";
   return h + npPad();
 }
@@ -1008,7 +1005,7 @@ function vScale(store) {
   const list = Object.values(S[store]).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: w ? x.kg : +x.inch }));
   const { from } = rangeDates(r), inR = list.filter(x => x.d >= from), unit = w ? "kg" : "in", T = w ? "Scale weight" : "Waist";
   const avg = inR.length ? (inR.reduce((a, x) => a + x.v, 0) / inR.length).toFixed(1) : null;
-  let h = npHead(T, "Last " + Math.min(7, list.length || 7) + " entries", '<button class="nbk press" data-a="' + (w ? "weightSheet" : "waistSheet") + '" aria-label="Add">' + I.plus + "</button>") + rsg(k, ["W", "M", "6M", "Y"], r);
+  let h = npHead(T, "Last " + Math.min(7, list.length || 7) + " entries", '<button class="nbk press" data-a="' + (w ? "weightSheet" : "waistSheet") + '" aria-label="Add">' + I.plus + "</button>") + rsg(k, ["D", "W", "M", "Y"], r);
   h += npTotal("Average", avg == null ? "No Data" : avg, avg == null ? "" : unit, dShort(from) + " – " + dShort(today()) + " " + today().slice(0, 4), avg != null);
   h += npLine(inR, npMonthLabels(from), unit);
   h += '<button class="npbtn press" data-a="' + (w ? "weightSheet" : "waistSheet") + '">Add ' + (w ? "weight" : "waist") + "</button>";
@@ -1024,25 +1021,20 @@ function npMonthLabels(from) {
 function vWTrend() {
   const k = "p:wtrend", r = rngFrom(k, "M"), tr = trendSeries(weightList()), { from } = rangeDates(r);
   const inR = tr.filter(x => x.d >= from).map(x => ({ d: x.d, v: Math.round(x.trend * 10) / 10 }));
-  const last = inR[inR.length - 1], dif = inR.length > 1 ? last.v - inR[0].v : null;
-  let h = npHead("Weight", "Trend weight") + rsg(k, ["W", "M", "6M", "Y"], r);
+  const last = inR[inR.length - 1];
+  let h = npHead("Weight", "Trend weight") + rsg(k, ["D", "W", "M", "Y"], r);
   h += npTotal("Now", last ? last.v.toFixed(1) : "No Data", last ? "kg" : "", dShort(from) + " – " + dShort(today()) + " " + today().slice(0, 4), !!last);
   h += npLine(inR, npMonthLabels(from), "kg");
-  if (dif != null) h += npH2("Highlights") + npHigh("Weight", "Your trend weight is <b>" + (dif > 0 ? "up" : dif < 0 ? "down" : "level at") + " " + Math.abs(dif).toFixed(1) + " kg</b> over this stretch.",
-    [{ v: last.v.toFixed(1), u: "kg", l: "Now", w: 1, on: 1 }, { v: inR[0].v.toFixed(1), u: "kg", l: "Start", w: Math.min(1, inR[0].v / last.v), }]);
   return h + npAbout("Weight", "Trend weight smooths out the daily ups and downs from water and food, so you can see the real direction.") + npPad();
 }
 // ---- muscle ----
-const MGOAL = [10, 20];
+const MUSCLE_SUB = { D: "Today", W: "Last 7 days", M: "Last 30 days", Y: "" };
 function vMuscle(m) {
   const k = "p:m:" + m, r = rngFrom(k), { from } = rangeDates(r), d = today();
-  const wk = muscleSets(NRGD[r], d)[m] || 0, w1 = muscleSets(7, d)[m] || 0;
-  const low = MGOAL[0], high = MGOAL[1], max = 25;
-  const msg = w1 < low ? "You are <b>" + fmtKg(low - w1) + " sets</b> under your weekly goal." : w1 > high ? "You are <b>" + fmtKg(w1 - high) + " sets</b> over your weekly goal." : "You are inside your weekly goal. Nice work.";
-  let h = npHead(m, "Last " + (r === "W" ? "7 days" : r === "M" ? "30 days" : r === "6M" ? "6 months" : "year")) + rsg(k, ["W", "M", "6M", "Y"], r);
+  const wk = muscleSets(NRGD[r], d)[m] || 0;
+  let h = npHead(m, MUSCLE_SUB[r]) + rsg(k, ["D", "W", "M", "Y"], r);
   h += npTotal("Total", fmtKg(wk), "sets", dShort(from) + " – " + dShort(d) + " " + d.slice(0, 4));
   h += '<div class="npc nmp">' + muscleThumb(m) + "</div>";
-  h += npH2("Highlights") + '<div class="npc nphl"><span class="nptg">' + esc(m) + "</span><p>" + msg + '</p><div class="mgs"><div class="mtk"><i style="left:' + (low / max * 100) + "%;right:" + (100 - high / max * 100) + '%"></i><em style="left:' + Math.min(100, w1 / max * 100) + '%"></em></div><div class="mgl"><span>0</span><span>Goal ' + low + " to " + high + "</span><span>" + max + "</span></div></div></div>";
   const sets = setsIn(from, d, x => tagsOf(x.exId).includes(m)), by = {};
   sets.forEach(x => { const q = by[x.exId] = by[x.exId] || { n: 0, d: x.d, half: tagsOf(x.exId)[0] !== m }; q.n += q.half ? .5 : 1; if (x.d > q.d) q.d = x.d; });
   const ks = Object.keys(by).sort((a, b) => by[b].n - by[a].n);
@@ -1051,25 +1043,20 @@ function vMuscle(m) {
 }
 // ---- one exercise ----
 function vExercise(id) {
-  const e = getEx(id) || { n: id }, k = "p:e:" + id, r = rngFrom(k, "6M");
+  const e = getEx(id) || { n: id }, k = "p:e:" + id, r = rngFrom(k, "Y");
   const from = rangeDates(r).from;
   const hist = histFor(id).filter(x => x.d >= from).map(x => ({ d: x.d, v: Math.round(Math.max(...x.sets.map(s => e1rm(s.kg || 0, s.reps))) * 2) / 2 }));
-  const best = hist.length ? Math.max(...hist.map(x => x.v)) : null, first = hist[0], last = hist[hist.length - 1];
+  const best = hist.length ? Math.max(...hist.map(x => x.v)) : null, last = hist[hist.length - 1];
   const tg = tagsOf(id) || [];
-  let h = npHead(e.n, "Estimated 1-rep max") + rsg(k, ["W", "M", "6M", "Y"], r);
+  let h = npHead(e.n, "Estimated 1-rep max") + rsg(k, ["D", "W", "M", "Y"], r);
   if (tg.length) h += npH2("Muscles worked") + '<div class="npc nmp">' + zoomBody(thumbFor(id), tg[0])
     + '<div class="mtags">' + tg.map((m, i) => '<span class="nptg' + (i ? " sec" : "") + '">' + esc(m) + "</span>").join("") + "</div></div>";
   h += npTotal("Best", best == null ? "No Data" : fmtKg(best), best == null ? "" : "kg", hist.length ? dShort(hist[0].d) + " – " + dShort(last.d) + " " + last.d.slice(0, 4) : dShort(from) + " – " + dShort(today()), best != null);
   h += npLine(hist, npMonthLabels(from), "kg");
-  if (first && last && hist.length > 1) {
-    const up = last.v - first.v, mx = Math.max(last.v, first.v, 1);
-    h += npH2("Highlights") + npHigh(e.n, "Your best is <b>" + (up >= 0 ? "up" : "down") + " " + fmtKg(Math.abs(up)) + " kg</b> over this stretch.",
-      [{ v: fmtKg(last.v), u: "kg", l: "Now", w: last.v / mx, on: 1 }, { v: fmtKg(first.v), u: "kg", l: dShort(first.d), w: first.v / mx }]);
-  }
   // how many sets of this one movement, week by week
   const all = histFor(id);
   if (all.length) {
-    const nW = r === "W" ? 1 : r === "M" ? 5 : r === "6M" ? 26 : 52, w0 = weekStart(today()), vals = [], labs = [];
+    const nW = r === "D" || r === "W" ? 1 : r === "M" ? 5 : 52, w0 = weekStart(today()), vals = [], labs = [];
     for (let i = nW - 1; i >= 0; i--) {
       const a = addDays(w0, -7 * i), b = addDays(a, 6);
       vals.push(all.filter(x => x.d >= a && x.d <= b).reduce((t, x) => t + x.sets.length, 0));

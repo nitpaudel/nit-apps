@@ -2069,3 +2069,13 @@ body.ringing .tsdial svg.dsv,body.ringing .spdial svg.dsv{will-change:contents}
 body.ringing .topfade{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body.ringing .d2 .head,body.ringing .spnav,body.ringing .nph{
   -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+
+/* ===== v13.8 Apple-style bar charts and range bar ===== */
+/* dashed dividers between the bars, bars sit on top of them */
+.cvl{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed var(--dmute);opacity:.6;pointer-events:none}
+.cbars i{position:relative;width:44%;max-width:9px;min-width:3px}
+/* thinner range bar, like Apple's */
+.rsg{padding:2px}
+.rsg .rth{top:2px;bottom:2px}
+.rsg button{height:28px}
