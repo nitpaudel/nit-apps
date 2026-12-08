@@ -2024,6 +2024,15 @@ body.anyscroll .topfade{display:block!important;opacity:1}
 .nmp .nptg.sec{background:var(--dfill);color:var(--ds2)}
 .mzoom{background:#1a1a1c}
 
+/* ===== v12.5 ===== */
+/* nothing scrolls sideways, ever */
+#main,#page,.sp,.np,.d2{overflow-x:hidden;max-width:100vw}
+.npc,.cch,.spcard{max-width:100%;box-sizing:border-box}
+/* axis labels are placed, not packed into a column each */
+.cx.abs{position:relative;height:17px;margin-top:6px;display:block}
+.cx.abs span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;
+  font:400 12px var(--sf);color:var(--ds);letter-spacing:.1px}
+
 </style>
 </head>
 <body>
@@ -2536,7 +2545,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "12.4";
+const APP_VERSION = "12.5";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -3031,8 +3040,13 @@ function dayRatingCalc(d) {
   const planEx = {}; items.forEach(it => { planEx[it.ex] = (planEx[it.ex] || 0) + it.n; });
   const planSets = items.reduce((a, it) => a + it.n, 0);
   const logged = [];
-  finSessions().forEach(s2 => { if (s2.d === d) sessionSets(s2.id).forEach(x => { if (!x.w) logged.push(x); }); });
+  let done = 0;
+  finSessions().forEach(s2 => { if (s2.d === d) { done++; sessionSets(s2.id).forEach(x => { if (!x.w) logged.push(x); }); } });
+  // nothing is marked until you press Finish. A workout still running has no score yet.
+  const live = Object.values(S.sessions).some(s2 => s2 && s2.d === d && !s2.done && !s2.deleted);
+  if (!done && live) return { live: true };
   if (!planSets && !logged.length) return null;                   // rest day: no score at all
+  if (!done) return null;                                         // planned but never started
   const byEx = {}; logged.forEach(x => { (byEx[x.exId] = byEx[x.exId] || []).push(x); });
   const planKeys = Object.keys(planEx), pExN = planKeys.length || Object.keys(byEx).length;
   const pSets = planSets || logged.length;
@@ -3086,7 +3100,7 @@ function weekAvgScore(d0) {
   let sum = 0, n = 0;
   const t = today();
   for (let i = 0; i < 7; i++) { const x = addDays(d0, i); if (x > t) break;   // days still to come do not count yet
-    const r = dayRating(x); if (r) { sum += r.total; n++; } }
+    const r = dayRating(x); if (r && !r.live) { sum += r.total; n++; } }
   return n ? Math.round(sum / n) : 0;
 }
 // Four parts, 100 points. Volume 40, Consistency 30, Coverage 20, Progress 10.
@@ -3288,7 +3302,7 @@ function d2tile(id) {
   if (id.startsWith("m:")) {
     const m = id.slice(2), v = muscleSets(7, d)[m];
     return d2card("muscle", ' data-m="' + esc(m) + '" class-musc data-c=\"bd\"', m, "Last 7 days",
-      '<div class="mpic">' + muscleThumb(m) + '</div><div class="d2n">' + (v ? fmtKg(v) : 0) + "<small>" + (v === 1 ? "set" : "sets") + "</small></div>", "");
+      '<div class="mpic">' + muscleThumb(m) + '</div><div class="d2n">' + Math.round(v || 0) + "<small>" + (Math.round(v) === 1 ? "set" : "sets") + "</small></div>", "");
   }
   const ex = id.slice(2), hs = histFor(ex).slice(-7), v = hs.map(x => Math.max(...x.sets.map(s2 => e1rm(s2.kg || 0, s2.reps)))), last = v[v.length - 1];
   return d2card("openEx", ' data-ex="' + ex + '"', D2T(id), "Last 7 workouts",
@@ -3375,10 +3389,9 @@ function dialSvg(size, w, frac, col, trk, arrow) {
     + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + (trk || "var(--dring)") + '" stroke-width="' + w + '"/>';
   if (f > 0) out += '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="' + C + '" stroke-width="' + w
     + '" stroke-linecap="round" stroke-dasharray="0 ' + c.toFixed(3) + '" transform="rotate(' + (-90 + half).toFixed(4) + " " + m + " " + m + ')"/>';
-  if (arrow && f > 0.004) out += '<g class="dbg" transform="translate(' + m + " " + m + ')">'
-    + '<g transform="translate(0 ' + (-r).toFixed(2) + ') scale(' + (w / 18).toFixed(3) + ')">'
-    + '<ellipse rx="10.5" ry="9" fill="' + C + '"/>'
-    + '<path d="M-5 0h10M3 -4l4 4-4 4" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
+  if (arrow && f > 0.004) out += '<g class="dbg" data-t="translate(' + m + " " + m + ')" transform="translate(' + m + " " + m + ')">'
+    + '<g transform="translate(0 ' + (-r).toFixed(2) + ') scale(' + (w / 19).toFixed(3) + ')">'
+    + '<path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
   return out + "</svg>";
 }
 const RING_MS = 380;
@@ -3401,7 +3414,7 @@ function ringAnim(root) {
     const step = now => {
       const p = Math.min(1, (now - t0) / RING_MS), v = f * (1 - Math.pow(1 - p, 3));
       if (arc) arc.setAttribute("stroke-dasharray", Math.max(0, c * v - w).toFixed(3) + " " + c.toFixed(3));
-      // the badge stays parked at the top; only the ring travels
+      if (bg) bg.setAttribute("transform", bg.dataset.t + " rotate(" + Math.max(0, v * 360 - half).toFixed(3) + ")");
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
@@ -3438,20 +3451,20 @@ function spTitle(d) {
 const fullDate = d => +d.slice(8) + " " + MONTHS[+d.slice(5, 7) - 1] + " " + d.slice(0, 4);
 const DAYL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 function vScore() {
-  const d = spDate(), t = today(), w0 = weekStart(d), r = dayRating(d), sc = r ? r.total : 0;
+  const d = spDate(), t = today(), w0 = weekStart(d), r0 = dayRating(d), r = r0 && !r0.live ? r0 : null, sc = r ? r.total : 0;
   let h = '<div class="sp" id="spwrap"><div class="spnav"><button class="bk press" data-a="pageBack" aria-label="Back">' + I.back + "</button>"
     + '<div class="tt one"><b>' + spTitle(d) + "</b></div>"
     + '<div class="spact"><button class="press" data-a="spCal" aria-label="Calendar">' + I.cal + '</button><button class="press" data-a="spShare" aria-label="Share">' + I_SHARE + "</button></div></div>";
   // the week strip, letters over rings, same as Apple
   h += '<div class="spwk">';
   for (let i = 0; i < 7; i++) {
-    const x = addDays(w0, i), rr = dayRating(x), ahead = x > t;
+    const x = addDays(w0, i), rr0 = dayRating(x), rr = rr0 && !rr0.live ? rr0 : null, ahead = x > t;
     h += '<button class="spwd' + (x === d ? " on" : "") + (x === t ? " now" : "") + (ahead ? " ahead" : "") + '" data-a="spPick" data-d="' + x + '"><b>' + DAY2[dow(x)][0]
       + '</b><span class="dr">' + dialSvg(40, 7, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.22)") + "</span></button>";
   }
   h += "</div>";
   h += '<div class="spdial">' + dialSvg(252, 54, sc / 100, "#FF9500", "rgba(255,149,0,.22)", 1) + "</div>";
-  if (!r) return h + '<div class="nppad"></div></div>';
+  if (!r) return h + (r0 && r0.live ? '<p class="spnote">Workout in progress. Your score lands when you finish it.</p>' : "") + '<div class="nppad"></div></div>';
   h += '<div class="spsc"><div class="m"><b>Training score</b><div class="n"><b>' + sc + '</b><i>/100</i></div></div><span class="spband">' + BAND(sc) + "</span></div>";
   // every exercise of that day, what you did against what was written, and its own mark
   h += '<h2 class="sph2">What you did</h2><div class="spcard spx">';
@@ -3485,7 +3498,7 @@ ACT.spCal = () => {
     for (let day = 1; day <= daysInMonth(first); day++) {
       const x = first.slice(0, 8) + String(day).padStart(2, "0");
       if (x > t) { h += '<span class="spcd off"><b>' + day + "</b>" + dialSvg(30, 5, 0, "#FF9500", "rgba(255,149,0,.18)") + "</span>"; continue; }
-      const rr = dayRating(x);
+      const rr0b = dayRating(x), rr = rr0b && !rr0b.live ? rr0b : null;
       h += '<button class="spcd press' + (x === t ? " now" : "") + '" data-a="spOpen" data-d="' + x + '"><b>' + day + "</b>"
         + dialSvg(30, 5, rr ? rr.total / 100 : 0, "#FF9500", "rgba(255,149,0,.22)") + "</button>";
     }
@@ -3582,7 +3595,8 @@ function npBars(vals, labels, maxHint) {
   for (let i = 0; i <= sc.n; i++) g += '<span class="cgl" style="bottom:' + (i / sc.n * 100) + '%"><b>' + fmtAxis(sc.s * i) + "</b></span>";
   let vg = ""; for (let i = 1; i < n; i++) vg += '<span class="cvg" style="left:' + (i / n * 100) + '%"></span>';
   const bars = vals.map(v => '<i style="height:' + (v > 0 ? Math.max(2, v / mx * 100) : 0) + '%"></i>').join("");
-  return '<div class="npc cch"><div class="cplot">' + g + vg + '<div class="cbars" style="grid-template-columns:repeat(' + n + ',1fr)">' + bars + '</div></div><div class="cx" style="grid-template-columns:repeat(' + n + ',1fr)">' + labels.map(l => "<span>" + l + "</span>").join("") + "</div></div>";
+  const xs = (labels || []).map((l, i) => l === "" || l == null ? "" : '<span style="left:' + ((i + .5) / n * 100).toFixed(3) + '%">' + l + "</span>").join("");
+  return '<div class="npc cch"><div class="cplot">' + g + vg + '<div class="cbars" style="grid-template-columns:repeat(' + n + ',1fr)">' + bars + '</div></div><div class="cx abs">' + xs + "</div></div>";
 }
 const NSTEP = [1, 2, 4, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
 function npScale(v) { for (const s of NSTEP) { const n = Math.ceil(v / s); if (n >= 2 && n <= 4) return { s, n, max: s * n }; } return { s: 5000, n: 4, max: 20000 }; }
@@ -3652,9 +3666,7 @@ function vSets() {
   h += npBars(vals, b.map(x => x.l));
   h += npH2("Highlights") + npHigh("Sets", "You did <b>" + wkTot + " sets</b> this week. That is <b>" + Math.abs(dif) + "</b> " + (dif >= 0 ? "more" : "fewer") + " than your 4 week average.",
     [{ v: wkTot, u: "sets", l: "This week", w: wkTot / mx, on: 1 }, { v: avg4, u: "sets", l: "Average", w: avg4 / mx }]);
-  const ws = finSessions().filter(s => s.d >= st.d0 && s.d <= st.d6);
-  if (ws.length) h += npH2("By workout") + npCard(ws.map(s => npRow("session", ' data-id="' + s.id + '"', s.name, niceDate(s.d), sessionSets(s.id).length + " sets")).join(""));
-  return h + npAbout("Sets", "A set counts when you log at least one rep. Your weekly goal of " + st.plan.sets + " comes from your active program.") + npPad();
+  return h + npPad();
 }
 // ---- Exercises ----
 function vExList() {
@@ -3776,11 +3788,12 @@ function vMuscle(m) {
 }
 // ---- one exercise ----
 function vExercise(id) {
-  const e = getEx(id) || { n: id }, k = "p:e:" + id, r = rngFrom(k, "6M"), { from } = rangeDates(r);
+  const e = getEx(id) || { n: id }, k = "p:e:" + id, r = rngFrom(k, "6M");
+  const from = r === "Y" ? addDays(today(), -730) : rangeDates(r).from;
   const hist = histFor(id).filter(x => x.d >= from).map(x => ({ d: x.d, v: Math.round(Math.max(...x.sets.map(s => e1rm(s.kg || 0, s.reps))) * 2) / 2 }));
   const best = hist.length ? Math.max(...hist.map(x => x.v)) : null, first = hist[0], last = hist[hist.length - 1];
   const tg = tagsOf(id) || [];
-  let h = npHead(e.n, "Estimated 1-rep max") + rsg(k, ["M", "6M", "Y"], r);
+  let h = npHead(e.n, "Estimated 1-rep max") + rsg(k, ["W", "M", "6M", "Y"], r);
   if (tg.length) h += npH2("Muscles worked") + '<div class="npc nmp">' + zoomBody(thumbFor(id), tg[0])
     + '<div class="mtags">' + tg.map((m, i) => '<span class="nptg' + (i ? " sec" : "") + '">' + esc(m) + "</span>").join("") + "</div></div>";
   h += npTotal("Best", best == null ? "No Data" : fmtKg(best), best == null ? "" : "kg", hist.length ? dShort(hist[0].d) + " – " + dShort(last.d) + " " + last.d.slice(0, 4) : dShort(from) + " – " + dShort(today()), best != null);
@@ -3793,11 +3806,11 @@ function vExercise(id) {
   // how many sets of this one movement, week by week
   const all = histFor(id);
   if (all.length) {
-    const nW = r === "M" ? 5 : r === "6M" ? 26 : 52, w0 = weekStart(today()), vals = [], labs = [];
+    const nW = r === "W" ? 1 : r === "M" ? 5 : r === "6M" ? 26 : 104, w0 = weekStart(today()), vals = [], labs = [];
     for (let i = nW - 1; i >= 0; i--) {
       const a = addDays(w0, -7 * i), b = addDays(a, 6);
       vals.push(all.filter(x => x.d >= a && x.d <= b).reduce((t, x) => t + x.sets.length, 0));
-      labs.push(i % Math.ceil(nW / 5) === 0 ? +a.slice(8) + " " + MONTHS[+a.slice(5, 7) - 1] : "");
+      labs.push(i % Math.max(1, Math.round(nW / 5)) === 0 ? MONTHS[+a.slice(5, 7) - 1] : "");
     }
     h += npH2("Sets per week") + npBars(vals, labs);
   }
