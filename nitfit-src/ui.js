@@ -634,7 +634,7 @@ function dialSvg(size, w, frac, col, trk, arrow) {
     + '<path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
   return out + "</svg>";
 }
-const RING_MS = 420, RING_LAG = 120;
+const RING_MS = 560, RING_LAG = 280;
 const PGC = { score: "sc", sets: "sets", exlist: "ex", workouts: "wo", allwo: "wo", wohabit: "wo", session: "wo",
   scale: "bd", waist: "bd", wtrend: "bd", muscle: "bd", weighin: "hb", exercise: "str" };
 // the soft fade at the top belongs to scrolling, not to sitting still
@@ -656,7 +656,7 @@ function ringAnim(root) {
       // the arrow starts a beat later, so the ring leads and the arrow chases it home
       const pa = Math.min(1, Math.max(0, el - RING_LAG) / (RING_MS - RING_LAG)), va = f * (1 - Math.pow(1 - pa, 3));
       if (arc) arc.setAttribute("stroke-dasharray", Math.max(0, c * v - w).toFixed(3) + " " + c.toFixed(3));
-      if (bg) bg.setAttribute("transform", bg.dataset.t + " rotate(" + Math.max(0, va * 360 - half).toFixed(3) + ")");
+      if (bg) bg.setAttribute("transform", bg.dataset.t + " rotate(" + Math.max(0, va * 360 - half * 1.7).toFixed(3) + ")");
       if (p < 1) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
