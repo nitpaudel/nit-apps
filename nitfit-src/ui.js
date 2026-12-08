@@ -713,16 +713,6 @@ function vScore() {
   if (!r) return h + (r0 && r0.live ? '<p class="spnote">Workout in progress. Your score lands when you finish it.</p>' : "") + '<div class="nppad"></div></div>';
   h += '<div class="spsc"><div class="m"><b>Training score</b><div class="n"><b>' + sc + '</b><i>/100</i></div></div><span class="spband">' + BAND(sc) + "</span></div>";
   // every exercise of that day, what you did against what was written, and its own mark
-  h += '<h2 class="sph2">What you did</h2><div class="spcard spx">';
-  if (!r.rows.length) h += '<div class="spxr empty">Nothing logged yet</div>';
-  r.rows.forEach(row => {
-    const e = getEx(row.ex) || {}, fr = row.plan ? Math.min(1, row.done / row.plan) : 1;
-    h += '<button class="spxr press' + (row.extra ? " xtra" : "") + '" data-a="openPage" data-k="exercise" data-ex="' + esc(row.ex) + '"><div class="spxt"><b>' + esc(e.n || row.ex)
-      + (row.extra ? '<em class="xtag">Added</em>' : "") + "</b><span>" + row.done + (row.plan ? " of " + row.plan : "") + " sets</span></div>"
-      + '<div class="spxb"><i style="width:' + Math.round(fr * 100) + '%"></i></div>'
-      + '<span class="spxm' + (row.mark == null ? " zero" : "") + '">' + (row.mark == null ? "--" : row.mark) + "</span></button>";
-  });
-  h += "</div>";
   h += '<div class="spg2">' + spMini("Sets", r.onPlan + r.extraSets, r.planSets, "sets") + spMini("Exercises", r.doneEx, r.planEx, "ex") + "</div>";
   return h + '<div class="nppad"></div></div>';
 }
@@ -734,8 +724,12 @@ function spMini(title, a, b, c) {
 // Apple's month calendar: one ring per day, tap a day to open it
 ACT.spCal = () => {
   const t = today();
+  let first = t;
+  finSessions().forEach(x => { if (x.d < first) first = x.d; });
+  Object.keys(S.weights || {}).forEach(k => { if (k < first) first = k; });
+  const months = Math.min(120, Math.max(6, (+t.slice(0, 4) - +first.slice(0, 4)) * 12 + (+t.slice(5, 7) - +first.slice(5, 7)) + 1));
   let h = '<div class="spcal">';
-  for (let m = 5; m >= 0; m--) {
+  for (let m = months - 1; m >= 0; m--) {
     const first = monthStart(addMonths(t, -m));
     h += '<div class="spcm"><h3>' + MONTHS_LONG[+first.slice(5, 7) - 1] + " " + first.slice(0, 4) + "</h3><div class=\"spcg\">";
     for (let i = 0; i < 7; i++) h += '<span class="spch">' + DAY2[(i + 1) % 7][0] + "</span>";

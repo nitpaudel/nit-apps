@@ -2020,10 +2020,12 @@ body.anyscroll .topfade{display:block!important;opacity:1}
    Safari runs stroke-dashoffset and transform on the compositor, so these glide
    instead of stuttering the way per-frame JS attribute writes did.
    Ring: 0 to score in 0.28s. Arrow: holds at the top for 0.28s, then travels. */
-svg.dsv .arc{transition:stroke-dashoffset .28s cubic-bezier(.25,.6,.3,1)!important}
+/* Measured off Nit's Apple Fitness recording: one fixed duration whatever the value,
+   medium at the start then a long slow settle. Smooth beats fast. */
+svg.dsv .arc{transition:stroke-dashoffset .9s cubic-bezier(.25,.46,.2,1)!important}
 /* same duration, same curve, no delay: the arrow is welded to the ring's tip */
 svg.dsv .dbg{transform-box:view-box;transform-origin:50% 50%;transform:rotate(0deg);
-  transition:transform .28s cubic-bezier(.25,.6,.3,1);will-change:transform}
+  transition:transform .9s cubic-bezier(.25,.46,.2,1);will-change:transform}
 @media (prefers-reduced-motion:reduce){
   svg.dsv .arc,svg.dsv .dbg{transition:none!important}
 }
