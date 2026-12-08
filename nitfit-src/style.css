@@ -45,6 +45,13 @@ h2{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:26px 4px 12px}
 .card+.card{margin-top:12px}
 .sub{font-size:14px;color:var(--text2)}
 .small{font-size:13px;color:var(--text2);line-height:1.4}
+.handover-doc{padding:18px 18px calc(var(--sab) + 32px);user-select:text;-webkit-user-select:text}
+.handover-doc h2{font-size:20px;margin:0 0 12px}
+.handover-doc h3{font-size:16px;font-weight:600;margin:20px 0 8px}
+.handover-doc p,.handover-doc ul,.handover-doc ol{font-size:14px;color:var(--text2);line-height:1.55;margin:0 0 12px}
+.handover-doc ul,.handover-doc ol{padding-left:22px}
+.handover-doc li+li{margin-top:6px}
+.handover-doc code{font:13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--text);overflow-wrap:anywhere}
 
 /* chips (muscle tags) */
 .tags{display:flex;flex-wrap:nowrap;gap:6px;overflow:hidden;margin-top:9px;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent)}
@@ -1546,12 +1553,11 @@ html[data-theme="light"] .rsg .rth{background:#fff;box-shadow:0 2px 6px rgba(0,0
 .cmp .bar.on b{color:#fff}
 /* bar chart */
 .cch{padding:16px 14px 12px}
-.cplot{position:relative;height:150px;padding-right:36px}
+.cplot{position:relative;height:164px;padding-right:36px}
 .cgl{position:absolute;left:0;right:36px;height:0;border-top:1px solid var(--dsep)}
 .cgl b{position:absolute;right:-36px;top:-9px;width:32px;text-align:right;font:400 13px var(--sf);font-weight:400;color:var(--ds)}
-.cvg{position:absolute;top:0;bottom:0;width:0;border-left:1px dotted var(--dmute)}
 .cbars{position:absolute;left:0;right:36px;top:0;bottom:0;display:grid;align-items:end}
-.cbars i{justify-self:center;width:11px;border-radius:6px;background:var(--dacc);display:block}
+.cbars i{justify-self:center;width:56%;min-width:3px;max-width:12px;border-radius:4px;background:var(--dacc);display:block}
 .cx{display:grid;margin-top:9px;padding-right:36px}
 .cx span{justify-self:center;font:400 13px var(--sf);color:var(--ds)}
 .nlv{display:block;width:100%;height:auto}
@@ -2012,7 +2018,7 @@ body.anyscroll .topfade{display:block!important;opacity:1}
 #main,#page,.sp,.np,.d2{overflow-x:hidden;max-width:100vw}
 .npc,.cch,.spcard{max-width:100%;box-sizing:border-box}
 /* axis labels are placed, not packed into a column each */
-.cx.abs{position:relative;height:17px;margin-top:6px;display:block}
+.cx.abs{position:relative;width:calc(100% - 36px);padding-right:0;box-sizing:border-box;height:17px;margin-top:6px;display:block;overflow:hidden}
 .cx.abs span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap;
   font:400 12px var(--sf);color:var(--ds);letter-spacing:.1px}
 

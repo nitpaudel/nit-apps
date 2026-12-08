@@ -211,7 +211,7 @@ function renderPage(keepScroll) {
   pg.innerHTML = K === "preview" ? vPreview(PAGE.dayKey) : K === "log" ? vLog() : K === "history" ? vHistory() : K === "wset" ? vWset()
     : K === "workouts" ? vWorkouts() : K === "muscle" ? vMuscle(PAGE.m) : K === "exercise" ? vExercise(PAGE.ex) : K === "wtrend" ? vWTrend()
     : K === "scale" ? vScale("weights") : K === "waist" ? vScale("waists") : K === "weighin" ? vHabit("weights") : K === "wohabit" ? vHabit("workouts")
-    : K === "exlist" ? vExList() : K === "score" ? vScore() : K === "sets" ? vSets() : K === "session" ? vSession(PAGE.id) : K === "allwo" ? vAllWo() : K === "mlist" ? vMList() : K === "expick" ? vExPick() : K === "dashcust" ? vDashCust() : K === "settings" ? vSettings() : "";
+    : K === "exlist" ? vExList() : K === "score" ? vScore() : K === "sets" ? vSets() : K === "session" ? vSession(PAGE.id) : K === "allwo" ? vAllWo() : K === "mlist" ? vMList() : K === "expick" ? vExPick() : K === "dashcust" ? vDashCust() : K === "settings" ? vSettings() : K === "handover" ? vHandover() : "";
   pg.dataset.c = PGC[K] || "";
   pg.classList.add("on"); $("#tabs").hidden = true; paintMini(); rsgBind(pg); ringAnim(pg); edgeBind(pg);
   if (keepScroll) pg.scrollTop = y;
@@ -837,29 +837,42 @@ function npHigh(tag, text, bars) {
     + (bars && bars.length ? '<div class="hsep"></div>' + bars.map(b => '<div class="cmp"><div class="n">' + b.v + (b.u ? "<small>" + b.u + "</small>" : "") + '</div><div class="bar' + (b.on ? " on" : "") + '" style="width:' + Math.max(16, Math.round(b.w * 100)) + '%"><b>' + esc(b.l) + "</b></div></div>").join("") : "") + "</div>";
 }
 // ---- charts ----
-// vertical bars with a right hand scale and dotted day lines
+// vertical bars with a right hand scale and spaced time buckets
 function npBars(vals, labels, maxHint) {
-  const sc = npScale(Math.max(1, maxHint || 0, ...vals)), mx = sc.max, n = vals.length;
+  const data = (vals || []).map(v => Number.isFinite(+v) ? Math.max(0, +v) : 0);
+  const sc = npScale(Math.max(1, +maxHint || 0, ...data)), mx = sc.max, n = data.length;
   let g = "";
   for (let i = 0; i <= sc.n; i++) g += '<span class="cgl" style="bottom:' + (i / sc.n * 100) + '%"><b>' + fmtAxis(sc.s * i) + "</b></span>";
-  let vg = ""; for (let i = 1; i < n; i++) vg += '<span class="cvg" style="left:' + (i / n * 100) + '%"></span>';
-  const bars = vals.map(v => '<i style="height:' + (v > 0 ? Math.max(2, v / mx * 100) : 0) + '%"></i>').join("");
-  const xs = (labels || []).map((l, i) => l === "" || l == null ? "" : '<span style="left:' + ((i + .5) / n * 100).toFixed(3) + '%">' + l + "</span>").join("");
-  return '<div class="npc cch"><div class="cplot">' + g + vg + '<div class="cbars" style="grid-template-columns:repeat(' + n + ',1fr)">' + bars + '</div></div><div class="cx abs">' + xs + "</div></div>";
+  const bars = data.map(v => '<i style="height:' + (v > 0 ? Math.max(2, Math.min(100, v / mx * 100)) : 0).toFixed(2) + '%"></i>').join("");
+  const xs = (labels || []).map((l, i) => l === "" || l == null ? "" : '<span style="left:' + ((i + .5) / Math.max(1, n) * 100).toFixed(3) + '%">' + esc(l) + "</span>").join("");
+  return '<div class="npc cch"><div class="cplot">' + g + '<div class="cbars" style="grid-template-columns:repeat(' + Math.max(1, n) + ',minmax(0,1fr))">' + bars + '</div></div><div class="cx abs">' + xs + "</div></div>";
 }
-const NSTEP = [1, 2, 4, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
-function npScale(v) { for (const s of NSTEP) { const n = Math.ceil(v / s); if (n >= 2 && n <= 4) return { s, n, max: s * n }; } return { s: 5000, n: 4, max: 20000 }; }
-const npNiceMax = v => npScale(Math.max(1, v)).max;
-const fmtAxis = v => v >= 1000 ? Math.round(v / 1000) + "k" : (Math.round(v * 10) / 10).toString().replace(/\.0$/, "");
+function npScale(v) {
+  const max = Math.max(1, Number.isFinite(+v) ? +v : 1), raw = Math.max(1, Math.ceil(max / 4));
+  const p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p, s = (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+  const n = Math.max(2, Math.min(4, Math.ceil(max / s)));
+  return { s, n, max: s * n };
+}
+const npNiceStep = v => {
+  if (!Number.isFinite(v) || v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p;
+};
+const fmtAxis = v => v >= 1000 ? Number((v / 1000).toPrecision(3)) + "k" : Number(v.toPrecision(4)).toString();
 // line with a soft fill, a right hand scale and month labels
 function npLine(pts, labels, unit) {
   const W = 330, H = 158, PR = 36, PB = 22, PT = 10;
   if (!pts.length) return '<div class="npc cch"><svg class="nlv" viewBox="0 0 ' + W + " " + H + '">' + npGridOnly(W, H, PR, PB, PT) + "</svg></div>";
-  const vs = pts.map(p => p.v), lo0 = Math.min(...vs), hi0 = Math.max(...vs), pad = (hi0 - lo0) * .35 || Math.max(1, hi0 * .08);
-  const step = npNiceMax((hi0 - lo0 + pad * 2) / 4), lo = Math.floor((lo0 - pad) / step) * step, hi = lo + step * 4;
+  const vs = pts.map(p => p.v), lo0 = Math.min(...vs), hi0 = Math.max(...vs), span = hi0 - lo0;
+  const pad = (span || Math.max(1, Math.abs(hi0) * .02)) * .14, rawLo = lo0 - pad, rawHi = hi0 + pad;
+  const step = npNiceStep((rawHi - rawLo) / 4);
+  let lo = Math.floor(rawLo / step) * step, hi = Math.ceil(rawHi / step) * step;
+  if (lo0 >= 0) lo = Math.max(0, lo);
+  if (hi <= lo) hi = lo + step * 2;
   const x = i => PR / 2 + i / Math.max(1, pts.length - 1) * (W - PR - PR / 2), y = v => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB);
   let s = '<svg class="nlv" viewBox="0 0 ' + W + " " + H + '">';
-  for (let i = 0; i <= 4; i++) { const v = lo + step * i, yy = y(v); s += '<line x1="0" y1="' + yy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + yy.toFixed(1) + '" stroke="var(--dsep)" stroke-width="1"/><text x="' + (W - PR + 8) + '" y="' + (yy + 4).toFixed(1) + '" class="nax">' + fmtAxis(v) + "</text>"; }
+  const ticks = Math.round((hi - lo) / step);
+  for (let i = 0; i <= ticks; i++) { const v = lo + step * i, yy = y(v); s += '<line x1="0" y1="' + yy.toFixed(1) + '" x2="' + (W - PR) + '" y2="' + yy.toFixed(1) + '" stroke="var(--dsep)" stroke-width="1"/><text x="' + (W - PR + 8) + '" y="' + (yy + 4).toFixed(1) + '" class="nax">' + fmtAxis(v) + "</text>"; }
   const P = pts.map((p, i) => [x(i), y(p.v)]), line = d2path(P);
   s += '<defs><linearGradient id="nlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dacc)" stop-opacity=".30"/><stop offset="1" stop-color="var(--dacc)" stop-opacity="0"/></linearGradient></defs>';
   if (P.length > 1 && line) {
@@ -867,7 +880,7 @@ function npLine(pts, labels, unit) {
     s += '<path d="' + line + '" fill="none" stroke="var(--dacc)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
   }
   s += P.map(p => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.4" fill="var(--dacc)"/>').join("");
-  (labels || []).forEach(l => { s += '<text x="' + (PR / 2 + l.f * (W - PR - PR / 2)).toFixed(1) + '" y="' + (H - 4) + '" class="nax" text-anchor="middle">' + l.t + "</text>"; });
+  (labels || []).forEach(l => { s += '<text x="' + (PR / 2 + l.f * (W - PR - PR / 2)).toFixed(1) + '" y="' + (H - 4) + '" class="nax" text-anchor="middle">' + esc(l.t) + "</text>"; });
   return '<div class="npc cch">' + s + "</svg></div>";
 }
 function npGridOnly(W, H, PR, PB, PT) {
@@ -898,7 +911,8 @@ function npBuckets(r) {
   if (r === "W") { const w0 = weekStart(d); for (let i = 0; i < 7; i++) { const x = addDays(w0, i); out.push({ s: x, e: x, l: DAY2[dow(x)][0] }); } return out; }
   if (r === "M") { for (let i = 29; i >= 0; i--) { const x = addDays(d, -i); out.push({ s: x, e: x, l: (29 - i) % 7 === 0 ? +x.slice(8) : "" }); } return out; }
   const n = r === "6M" ? 6 : 12;
-  for (let i = n - 1; i >= 0; i--) { const dt = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1 - i, 1), s = dstr(dt), e = dstr(new Date(dt.getFullYear(), dt.getMonth() + 1, 0)); out.push({ s, e, l: MONTHS_LONG[dt.getMonth()].slice(0, 1) }); }
+  for (let i = n - 1; i >= 0; i--) { const dt = new Date(+d.slice(0, 4), +d.slice(5, 7) - 1 - i, 1), s = dstr(dt), e = dstr(new Date(dt.getFullYear(), dt.getMonth() + 1, 0)), idx = n - 1 - i;
+    out.push({ s, e, l: r === "6M" || idx % 3 === 0 ? MONTHS_LONG[dt.getMonth()].slice(0, 3) : "" }); }
   return out;
 }
 const npSpan = r => { const b = npBuckets(r); return b.length ? dShort(b[0].s) + " – " + dShort(today()) + " " + today().slice(0, 4) : ""; };
@@ -1038,7 +1052,7 @@ function vMuscle(m) {
 // ---- one exercise ----
 function vExercise(id) {
   const e = getEx(id) || { n: id }, k = "p:e:" + id, r = rngFrom(k, "6M");
-  const from = r === "Y" ? addDays(today(), -730) : rangeDates(r).from;
+  const from = rangeDates(r).from;
   const hist = histFor(id).filter(x => x.d >= from).map(x => ({ d: x.d, v: Math.round(Math.max(...x.sets.map(s => e1rm(s.kg || 0, s.reps))) * 2) / 2 }));
   const best = hist.length ? Math.max(...hist.map(x => x.v)) : null, first = hist[0], last = hist[hist.length - 1];
   const tg = tagsOf(id) || [];
@@ -1055,7 +1069,7 @@ function vExercise(id) {
   // how many sets of this one movement, week by week
   const all = histFor(id);
   if (all.length) {
-    const nW = r === "W" ? 1 : r === "M" ? 5 : r === "6M" ? 26 : 104, w0 = weekStart(today()), vals = [], labs = [];
+    const nW = r === "W" ? 1 : r === "M" ? 5 : r === "6M" ? 26 : 52, w0 = weekStart(today()), vals = [], labs = [];
     for (let i = nW - 1; i >= 0; i--) {
       const a = addDays(w0, -7 * i), b = addDays(a, 6);
       vals.push(all.filter(x => x.d >= a && x.d <= b).reduce((t, x) => t + x.sets.length, 0));
@@ -1111,7 +1125,7 @@ function demoStart(exId) {
 }
 function demoFill() {
   if (!DEMO || Object.keys(S.sessions).length) return;
-  const d = today(), WEEKS = 9;
+  const d = today(), WEEKS = 52;
   let n = 0;
   for (let back = WEEKS * 7; back >= 0; back--) {
     const x = addDays(d, -back), dk = dayKeyFor(x);
@@ -1127,7 +1141,7 @@ function demoFill() {
     items.forEach((it, ii) => {
       if (dhash(x + it.ex) < 0.1) return;                          // the odd exercise skipped
       const e = getEx(it.ex) || {}, lo = (it.r || e.r || [8, 12])[0], hi = (it.r || e.r || [8, 12])[1];
-      const kg = demoStart(it.ex) + Math.floor(week / 3) * 2.5;
+      const kg = demoStart(it.ex) + Math.floor(week / 8) * 2.5;
       const lazy = dhash(x + "lz");                                // how hard that day felt
       const drop = dhash(x + it.ex + "d") < 0.24 ? 1 + Math.round(dhash(x + it.ex + "d2")) : 0;
       const bonus = dhash(x + it.ex + "b") > 0.91 ? 1 : 0;
@@ -1957,9 +1971,23 @@ function vSettings() {
   h += "<h2>Data Management</h2><div class='card'>"
     + '<button class="opt" data-a="backup"><span class="oi">' + I.cloud + '</span><div class="m"><b>Backup</b><span>' + esc(st.t) + '</span></div><span class="dotc" style="background:var(--' + (st.c === "green" ? "green" : st.c === "amber" ? "gold" : "red") + ')"></span></button>'
     + optRow(I.file, "Save a backup file", "", "exportFile") + optRow(I.file, "Load a backup file", "", "importFile") + "</div>";
+  h += '<h2>Project Notes</h2><div class="card">' + optRow(I.book, "Audit handover", "Project status and follow-up checks", "handover", "", "chev") + "</div>";
   h += '<p class="hint" style="text-align:center;margin-top:24px">Version ' + APP_VERSION + " · " + EV.length + " entries saved</p>";
   return h + "</div>";
 }
+function handoverInline(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>"); }
+function handoverMarkup() {
+  return HANDOVER_TEXT.trim().split(/\n\s*\n/).map(block => {
+    const m = block.match(/^(#{1,3})\s+(.+)$/);
+    if (m) { const tag = "h" + (m[1].length + 1); return "<" + tag + ">" + handoverInline(m[2]) + "</" + tag + ">"; }
+    const lines = block.split(/\r?\n/);
+    if (lines.every(x => /^- /.test(x))) return "<ul>" + lines.map(x => "<li>" + handoverInline(x.slice(2)) + "</li>").join("") + "</ul>";
+    if (lines.every(x => /^\d+\. /.test(x))) return "<ol>" + lines.map(x => "<li>" + handoverInline(x.replace(/^\d+\. /, "")) + "</li>").join("") + "</ol>";
+    return "<p>" + lines.map(handoverInline).join("<br>") + "</p>";
+  }).join("");
+}
+function vHandover() { return nav("Audit Handover") + '<div class="body-pad"><article class="card handover-doc">' + handoverMarkup() + "</article></div>"; }
+ACT.handover = () => openPage({ kind: "handover" });
 ACT.units = () => openSheet("Units", "", '<div class="kv"><span>Weight</span><b>Kilograms</b></div><div class="kv"><span>Waist and measurements</span><b>Inches</b></div><div class="kv"><span>Height</span><b>Centimetres</b></div><p class="hint" style="margin-top:12px">Weights move in 2.5 kg steps.</p>');
 ACT.theme = el => { addEvent("settings.upserted", { theme: el.dataset.v }); applyTheme(); haptic(); render(); };
 ACT.toggleRest = () => { addEvent("settings.upserted", { restOn: S.settings.restOn === false }); render(); };
