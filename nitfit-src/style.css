@@ -2049,3 +2049,14 @@ svg.dsv{display:block;flex:none;max-width:none}
 .d2n,.tscn b,.spsc .n b,.nptv,.appn{font-weight:700;letter-spacing:-.03em}
 /* section headings match Apple's weight, not a heavier one */
 .sph2,.nph2{font:700 24px var(--sf);letter-spacing:-.5px}
+
+/* ===== v13.4 take everything expensive out of the ring's way ===== */
+/* Each ring gets its own layer, so repainting the arc never drags the page with it. */
+svg.dsv{transform:translateZ(0);backface-visibility:hidden}
+svg.dsv .arc{will-change:stroke-dashoffset}
+.spdial,.tsdial,.spwk,.spcg{contain:paint}
+/* A full screen backdrop blur recomposites on every single frame. While a ring is
+   filling it is switched off, which is where the stutter after a third of the way was. */
+body.ringing .topfade{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body.ringing .d2 .head,body.ringing .spnav,body.ringing .nph{
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}

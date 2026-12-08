@@ -642,12 +642,15 @@ function dialSvg(size, w, frac, col, trk, arrow) {
 // Paint the empty ring first, then hand both the arc and the arrow their final value.
 // The two rAFs guarantee the browser has drawn frame zero, so the transition always
 // runs instead of snapping straight to the end.
+let RINGT = 0;
 function ringAnim(root) {
   const list = (root || document).querySelectorAll("svg.dsv[data-f]");
   if (!list.length) return;
   let any = false;
   list.forEach(sv => { if (sv.__ran) return; sv.__ran = 1; any = true; });
   if (!any) return;
+  document.body.classList.add("ringing");
+  clearTimeout(RINGT); RINGT = setTimeout(() => document.body.classList.remove("ringing"), 1050);
   requestAnimationFrame(() => requestAnimationFrame(() => {
     list.forEach(sv => {
       if (sv.__set) return; sv.__set = 1;
@@ -665,7 +668,12 @@ function edgeBind(el) {
   el.addEventListener("scroll", () => edgeTick(el), { passive: true });
   edgeTick(el);
 }
-function edgeTick(el) { const on = el.scrollTop > 6; el.classList.toggle("scrolled", on); document.body.classList.toggle("anyscroll", on); }
+function edgeTick(el) {
+  const on = el.scrollTop > 6;
+  el.classList.toggle("scrolled", on);
+  const pg = $("#page"), top = pg && pg.classList.contains("on") ? pg : $("#main");
+  document.body.classList.toggle("anyscroll", top.scrollTop > 6);
+}
 function weekMini(title, page, val, tgt, perDay, d0) {
   return '<button class="d2c press" data-a="openPage" data-c="' + (page === "sets" ? "sets" : page === "exlist" ? "ex" : "wo") + '" data-k="' + page + '"><div class="d2h"><b>' + title + "</b>" + CHEV2 + "</div>"
     + '<span class="d2s">' + (WKOFF ? "Week of " + dShort(d0) : "This week") + '</span>'
