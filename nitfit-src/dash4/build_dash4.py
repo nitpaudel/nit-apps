@@ -192,7 +192,7 @@ dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href=
   '<a class="card mini ins k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>'
   '<a class="card mini ins k-body" href="a-lats.html"><b class="ct">Lats</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-lats.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(lat7) +
   '<a class="card mini ins k-body" href="a-sdelts.html"><b class="ct">Side Delts</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-sidedelts.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(sd7) +
-  '</div><h2 class="sech nolink">Body metrics</h2>' + scale_card() + '<div style="height:120px"></div></div>'
+  '</div><h2 class="sech nolink">Body metrics</h2>' + scale_card() + '<!--end--></div>'
   '<nav class="tabs"><a class="on" href="a-dash.html">' + ICON_HOME + 'Home</a><a href="#">' + ICON_RUN + 'Workout</a><a href="#">' + ICON_BARS + 'Progress</a></nav>')
 doc('a-dash', dash)
 
@@ -356,7 +356,7 @@ doc('a-account', acc, 'shbody')
 
 # --- Insights & analytics page (simple)
 ins = ('<div class="pg">' + nav('Insights') + '<div class="dpad" style="padding-top:12px">'
-       + dash.split('<a class="sech"')[1].split('</a>', 1)[1].split('<div style="height:120px">')[0] +
+       + dash.split('<a class="sech"')[1].split('</a>', 1)[1].split('<!--end-->')[0] +
        '<div style="height:40px"></div></div></div>')
 doc('a-insights', ins)
 exec(open(os.path.join(HERE, 'emit.py')).read())
