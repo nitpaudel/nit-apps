@@ -3,7 +3,7 @@ import sys, os, re, json
 src, out = sys.argv[1], sys.argv[2]
 rd = lambda f: open(os.path.join(src, f), encoding="utf-8").read()
 
-js = "const HANDOVER_TEXT = " + json.dumps(rd("handover.md"), ensure_ascii=False) + ";\n" + "\n".join(rd(f) for f in ["data.js", "bodymap.js", "coach.js", "core.js", "ui.js"])
+js = "const HANDOVER_TEXT = " + json.dumps(rd("handover.md"), ensure_ascii=False) + ";\n" + "\n".join(rd(f) for f in ["data.js", "bodymap.js", "coach.js", "core.js", "ui.js", "dash4data.js", "dash4.js"])
 js = re.sub(r'^if \(typeof module !== "undefined"\).*$', "", js, flags=re.M)
 
 import base64
@@ -18,7 +18,7 @@ def fpath(name, alt):
 fonts = ff("NF Title", fpath("unbounded-800.woff2", FD + "unbounded/files/unbounded-latin-800-normal.woff2"), 800)
 for w in (400, 500, 600, 700):
     fonts += ff("NF Sans", fpath("dmsans-%d.woff2" % w, FD + "dm-sans/files/dm-sans-latin-%d-normal.woff2" % w), w)
-css = rd("style.css").replace("/*FONTS*/", fonts)
+css = (rd("style.css") + "\n" + rd("dash4.css")).replace("/*FONTS*/", fonts)
 html = rd("index.tpl.html").replace("/*CSS*/", css).replace("/*JS*/", js)
 
 # Guards. Em dashes are out by Nit's rule, and no other app's name ships inside his app.

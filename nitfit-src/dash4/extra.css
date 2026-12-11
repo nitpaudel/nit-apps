@@ -1,0 +1,6 @@
+/* app-side fixes for the new dashboard section */
+.n4.n4-shbody{padding-top:max(0px,calc(var(--sat) - 7px))}
+.n4 .n4-sheet{min-height:calc(100vh - max(0px,calc(var(--sat) - 7px)))}
+.n4 .n4-live{margin-top:10px}
+.n4 .n4-live .d2p{margin:0 0 10px}
+.n4{line-height:normal}

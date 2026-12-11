@@ -1,0 +1,241 @@
+/* NitFit After, round 4 (11 Dec 2026). Apple Fitness sizes measured from Nit's screenshots.
+   COLOURS LIVE IN ONE PLACE: the --c-* lines just below. Swap them when Nit approves the new palette. */
+@font-face{font-family:NFText;src:url(fonts/nf-text.woff2) format('woff2');font-weight:400 700;font-display:swap}
+@font-face{font-family:NFRound;src:url(fonts/nf-round.woff2) format('woff2');font-weight:400 700;font-display:swap}
+:root{
+  /* data colours (one colour, one meaning) */
+  --c-score:#F4875C;   /* Training score: Ember */
+  --c-work:#F4875C;    /* Workouts: Ember (same family as the score) */
+  --c-sets:#C588D8;    /* Sets: Orchid */
+  --c-ex:#5BC3F3;      /* Exercises: Glacier */
+  --c-steps:#A5CE6F;   /* Steps: Pistachio */
+  --c-dist:#89A6F5;    /* Distance: Periwinkle */
+  --c-elev:#DAB970;    /* Elevation gain: Sand */
+  --c-weigh:#61CDA8;   /* Weigh-in and scale weight: Jade */
+  --c-body:#E680A1;    /* Muscles and strength: Rose */
+  --c-move:#EF6F7E;    /* Calories through the day (not in the template; same softness) */
+  --c-quiet:#AEB3BE;
+  --c-tab:#0A84FF;     /* tab bar only */
+  --c-accent:#F4875C;  /* text buttons on the Account sheet */
+  /* ring tracks (from the colour template) */
+  --t-score:#41261B;--t-sets:#37263C;--t-ex:#133240;--t-steps:#273219;--t-dist:#242D45;--t-elev:#382C11;--t-weigh:#133529;--t-body:#40242D;--t-move:#3E1E23;
+  /* greys */
+  --bg:#000;--card:#1C1C1E;--card2:#2C2C2E;--fill:#3A3A3C;
+  --l1:#fff;--title:rgba(255,255,255,.88);--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);
+  --sep:rgba(84,84,88,.6);--grid:rgba(235,235,245,.2);--gridv:rgba(235,235,245,.24);
+  /* type: Apple's own font on iPhone and Mac; the closest free match elsewhere */
+  --t:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",NFText,system-ui,sans-serif;
+  --r:ui-rounded,"SF Pro Rounded",NFRound,-apple-system,BlinkMacSystemFont,NFText,sans-serif;
+  --sat:47px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000}
+body{width:390px;min-height:844px;position:relative;font-family:var(--t);color:var(--l1);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.008em;overflow-x:hidden}
+@supports (font:-apple-system-body){body{letter-spacing:normal}}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.n{font-family:var(--r);font-variant-numeric:tabular-nums;font-weight:600}
+.k-score{--c:var(--c-score);--trk:var(--t-score)}.k-work{--c:var(--c-work);--trk:var(--t-score)}.k-sets{--c:var(--c-sets);--trk:var(--t-sets)}.k-ex{--c:var(--c-ex);--trk:var(--t-ex)}
+.k-body{--c:var(--c-body);--trk:var(--t-body)}.k-weigh{--c:var(--c-weigh);--trk:var(--t-weigh)}.k-move{--c:var(--c-move);--trk:var(--t-move)}.k-quiet{--c:var(--c-quiet)}
+.k-steps{--c:var(--c-steps)}.k-dist{--c:var(--c-dist)}.k-elev{--c:var(--c-elev)}
+.cc{color:var(--c)}
+/* status bar */
+.sbar{position:absolute;top:0;left:0;width:390px;height:47px;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:2px 26px 0 52px;font:600 17px/1 var(--t);pointer-events:none}
+.sbar .sbi{display:flex;gap:6px;align-items:center}.sbar svg{display:block}
+/* cards */
+.card{display:block;width:100%;text-align:left;background:var(--card);border-radius:17px;position:relative;transition:transform .15s ease-out}
+@supports (corner-shape:squircle){.card{border-radius:24px;corner-shape:squircle}}
+.card:active{transform:scale(.97)}
+.chev{position:absolute;top:12px;right:12px;width:17px;height:17px;border-radius:50%;background:#5E5E62;display:grid;place-items:center}
+.chev svg{width:9px;height:9px;color:#1C1C1E;margin-left:1px}
+.ct{display:block;font:600 17px/22px var(--t);color:#fff;padding-right:22px}
+.cs{display:block;font:400 13px/18px var(--t);color:#fff}
+/* ---------- dashboard ---------- */
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 1px) 16px 0 20px;height:111px}
+.lt{font:700 34px/41px var(--t);color:var(--title);letter-spacing:.011em}
+@supports not (font:-apple-system-body){.lt{letter-spacing:-.018em}}
+.avatar{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,#8297A0 0%,#56707B 100%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.28);font:600 19px/1 var(--r);color:#F4FAFB;letter-spacing:.02em}
+.dpad{padding:0 20px 0}
+.ring{height:168px;padding:10px 16px 0}
+.ring .rw{display:flex;align-items:center;margin-top:8px}
+.ring .rd{width:108px;height:108px;margin-left:22px;flex:none}
+.ring .rm{margin-left:46px}
+.ring .rm span{display:block;font:400 13px/18px var(--t);color:#fff}
+.ring .rm b{display:block;font:600 22px/26px var(--r);font-variant-numeric:tabular-nums}
+.ring .rm b i{font-style:normal}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.mini{height:168px;padding:10px 16px 0}
+.mini .cs{margin-top:2px}
+.mini .big{display:block;font:600 28px/32px var(--r);font-variant-numeric:tabular-nums;margin-top:1px}
+.mini .big small{font:500 13px/1 var(--t);color:var(--l2);margin-left:3px;letter-spacing:0}
+/* week mini chart: hairline columns + thin bars, like Apple's Steps card */
+.wk{margin-top:9px}
+.wk .wp{position:relative;height:44px;display:grid;grid-template-columns:repeat(7,1fr)}
+.wk .wp i{position:relative}
+.wk .wp i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;background:#2C2C2E}
+.wk .wp em{position:absolute;bottom:0;left:50%;width:4px;margin-left:-2px;border-radius:1px 1px 0 0;background:var(--c)}
+.wk .wx{display:grid;grid-template-columns:repeat(7,1fr);margin-top:4px;font:400 10px/12px var(--t);color:var(--l2);text-align:center}
+.wk .wx .on{color:#fff;font-weight:600}
+/* dashboard rows */
+.row{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 14px 0 16px;margin-top:10px}
+.row .ct{padding:0}
+.row .rv{display:flex;align-items:center;gap:8px}
+.row .rv b{font:600 17px/22px var(--r);font-variant-numeric:tabular-nums}
+.row .rv b small{font:400 13px/1 var(--t);color:var(--l2);margin-left:2px}
+.rch{width:8px;height:13px;color:#5A5A5E;flex:none}
+.sech{display:flex;align-items:center;gap:6px;margin:26px 0 0;font:700 22px/28px var(--t);color:#fff}
+.sech svg{width:9px;height:15px;color:var(--l2);margin-top:2px}
+/* dashboard: day dots and calendar dots */
+.dots7{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;text-align:center}
+.dots7 span{font:400 10px/12px var(--t);color:var(--l2)}
+.dots7 span.on{color:#fff;font-weight:600}
+.dots7 i{display:block;width:14px;height:14px;margin:4px auto 0;border-radius:50%;background:var(--fill)}
+.dots7 i.y{background:var(--c)}
+.cal35{display:grid;grid-template-columns:repeat(7,1fr);gap:5px 0;margin-top:10px;justify-items:center}
+.cal35 i{width:9px;height:9px;border-radius:50%;background:var(--fill)}
+.cal35 i.y{background:var(--c)}.cal35 i.t{background:transparent;box-shadow:inset 0 0 0 1.5px var(--l2)}
+.bodyc{position:absolute;right:8px;bottom:0;height:108px}
+.mini .big.lo{position:absolute;left:16px;bottom:12px}
+/* tab bar: 3 tabs, centred (Nit adds liquid glass in code) */
+.tabs{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:276px;height:62px;border-radius:31px;padding:4px;display:grid;grid-template-columns:repeat(3,1fr);z-index:40;
+  background:rgba(37,37,40,.72);-webkit-backdrop-filter:blur(24px) saturate(1.6);backdrop-filter:blur(24px) saturate(1.6);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),0 10px 30px rgba(0,0,0,.45)}
+.tabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:27px;color:#fff;font:600 10px/12px var(--t)}
+.tabs a svg{width:26px;height:26px}
+.tabs a.on{background:rgba(255,255,255,.1);color:var(--c-tab)}
+/* ---------- inside pages ---------- */
+.pg{padding-bottom:40px}
+.glow::before{content:"";position:absolute;left:0;right:0;top:0;height:900px;z-index:0;pointer-events:none;background:radial-gradient(120% 50% at 50% 46%,color-mix(in srgb,var(--c) 13%,#000) 0%,#000 74%)}
+.pg > *{position:relative;z-index:1}
+.nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:calc(var(--sat) + 1px) 16px 0}
+.nav h1{text-align:center;font:600 17px/22px var(--t);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav .sp{width:44px;height:44px}
+.circ{width:44px;height:44px;border-radius:50%;background:#1F1F21;display:grid;place-items:center;box-shadow:inset 0 .5px 0 rgba(255,255,255,.12)}
+.circ svg{width:20px;height:20px}
+.pg .lt{display:block;padding:14px 16px 0}
+.seg{position:relative;display:grid;grid-template-columns:repeat(5,1fr);height:32px;margin:14px 16px 0;border-radius:16px;background:#1F1F21;padding:2px}
+.seg button{position:relative;z-index:1;font:500 14px/1 var(--t);color:#fff}
+.seg .th{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/5);border-radius:14px;background:#5C5C61;transition:transform .32s cubic-bezier(.25,1,.5,1)}
+.hd{padding:12px 16px 0;min-height:68px}
+.hd span{display:block;font:600 12px/16px var(--t);color:var(--l2);text-transform:uppercase;letter-spacing:.03em}
+.hd b{display:block;margin-top:1px;font:600 30px/36px var(--r);font-variant-numeric:tabular-nums;color:#fff}
+.hd b small{font:400 17px/1 var(--t);color:var(--l2);margin-left:4px;letter-spacing:0}
+.hd.pick span{color:var(--c)}
+/* the big chart */
+.ch{position:relative;height:265px;margin:12px 16px 0}
+.ch .pl{position:absolute;left:0;right:34px;top:0;bottom:20px}
+.ch .hl{position:absolute;left:0;right:-34px;border-top:.5px solid var(--grid)}
+.ch .hl b{position:absolute;right:0;top:-8px;width:31px;font:400 12px/14px var(--t);color:var(--l2);text-align:left}
+.ch .vl{position:absolute;top:0;bottom:-20px;border-left:.5px dashed var(--gridv)}
+.ch .bars{position:absolute;inset:0}
+.ch .bars em{position:absolute;bottom:0;border-radius:2px 2px 0 0;background:var(--c);transition:background .3s,opacity .3s,height .35s cubic-bezier(.25,1,.5,1)}
+.ch.avg .bars em{background:#3A3A3C}
+.ch .bars em.sel{background:#fff}
+.ch .av{position:absolute;left:-2px;right:-2px;height:0;border-top:3px solid var(--c);border-radius:2px;opacity:0;transition:opacity .3s}
+.ch.avg .av{opacity:1}
+.ch .av b{position:absolute;right:0;bottom:5px;background:#000;padding:0 5px;border-radius:5px;font:600 13px/16px var(--r);color:var(--c);white-space:nowrap}
+.ch .xl{position:absolute;left:0;right:34px;bottom:0;height:16px}
+.ch .xl span{position:absolute;top:0;font:400 12px/16px var(--t);color:var(--l2);white-space:nowrap;padding-left:3px}
+.ch .xl span.c{transform:translateX(-50%);padding-left:0}
+.ch .xl span.on{color:#fff;font-weight:600}
+.empty{position:absolute;left:0;right:34px;top:42%;text-align:center;font:400 15px/20px var(--t);color:var(--l2)}
+/* week circles (workouts W) */
+.circ7{display:grid;grid-template-columns:repeat(7,1fr);margin:18px 16px 0;text-align:center}
+.circ7 span{font:400 13px/18px var(--t);color:var(--l2)}.circ7 span.on{color:#fff;font-weight:600}
+.circ7 i{display:grid;place-items:center;width:36px;height:36px;margin:6px auto 0;border-radius:50%;box-shadow:inset 0 0 0 2px var(--fill)}
+.circ7 i.y{background:var(--c);box-shadow:none}
+.circ7 i svg{width:16px;height:16px;color:#000}
+/* month calendar (workouts M, weigh-in) */
+.mcal{margin:14px 16px 0}
+.mcal .mh{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font:400 12px/16px var(--t);color:var(--l2);margin-bottom:6px}
+.mcal .mg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;justify-items:center}
+.mcal .mg i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:500 15px/1 var(--r);font-style:normal;color:#fff;font-variant-numeric:tabular-nums}
+.mcal .mg i.y{background:var(--c);color:#000;font-weight:600}
+.mcal .mg i.f{color:var(--l3)}
+.mcal .mg i.t{box-shadow:inset 0 0 0 1.5px var(--c)}
+/* pill under the chart: like Apple's "View All Steps Metrics" */
+.pill{display:flex;align-items:center;justify-content:space-between;width:calc(100% - 32px);height:50px;margin:18px 16px 0;padding:0 20px;border-radius:25px;background:var(--card);font:400 17px/22px var(--t);color:rgba(235,235,245,.85);transition:background .25s,color .25s}
+.pill em{font-style:normal;font-weight:400;color:#fff}
+.pill.on{background:var(--c);color:#fff}.pill.on em{color:#fff;font-weight:600}
+.pill.c{color:var(--c);font-weight:600}
+.pill.c{justify-content:center}
+/* lists */
+.sh{margin:28px 16px 0;font:700 22px/28px var(--t);color:#fff}
+.list{margin:10px 16px 0;background:var(--card);border-radius:12px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px 8px 16px;position:relative}
+.li + .li::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--sep)}
+.li.th + .li.th::before{left:68px}
+.li .tm{width:40px;height:48px;flex:none;border-radius:8px;background:#0B0B0C;overflow:hidden;display:grid;place-items:center}
+.li .tm img{width:40px;height:auto;display:block}
+.li .m{flex:1;min-width:0}
+.li .m b{display:block;font:400 17px/22px var(--t);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .m span{display:block;font:400 13px/18px var(--t);color:var(--l2)}
+.li em{font-style:normal;font:400 15px/20px var(--t);color:var(--l2);white-space:nowrap}
+.li em.n{font-family:var(--r);font-weight:500;color:#fff}
+/* muscle picture on a muscle page */
+.mpic{margin:14px 16px 0;height:250px;border-radius:17px;background:radial-gradient(70% 60% at 50% 45%,#151516,#000 90%);display:grid;place-items:center;overflow:hidden}
+.mpic img{height:240px;width:auto;display:block}
+/* weigh-in tiles */
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 16px 0}
+.tile{background:var(--card);border-radius:17px;padding:12px 16px 14px}
+.tile span{display:block;font:400 13px/18px var(--t);color:var(--l2)}
+.tile b{display:block;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums;color:var(--c)}
+.tile b small{font:400 15px/1 var(--t);color:var(--l2);margin-left:3px}
+.calc{margin:10px 16px 0;background:var(--card);border-radius:17px;padding:14px 12px 14px}
+.calc h3{font:600 17px/22px var(--t);color:#fff;padding:0 4px 10px}
+.calc .mcal{margin:0}
+/* ---------- Training score day page (like Apple's Move page) ---------- */
+.snav{display:flex;align-items:center;gap:12px;padding:calc(var(--sat) + 1px) 16px 8px}
+.snav .tt{flex:1;font:600 17px/22px var(--t);color:#fff;white-space:nowrap}
+.caps{display:flex;align-items:center;height:44px;border-radius:22px;background:#1F1F21;padding:0 4px;box-shadow:inset 0 .5px 0 rgba(255,255,255,.12)}
+.caps i{width:40px;height:44px;display:grid;place-items:center}
+.caps svg{width:21px;height:21px}
+.swk{display:grid;grid-template-columns:repeat(7,1fr);padding:4px 8px 8px;border-bottom:.5px solid #1E1E20}
+.swd{display:flex;flex-direction:column;align-items:center;gap:6px}
+.swd b{height:20px;min-width:20px;padding:0 6px;border-radius:10px;display:grid;place-items:center;font:600 11px/1 var(--t);color:var(--l2)}
+.swd.on b{background:var(--c-score);color:#000}
+.sbig{display:flex;justify-content:center;padding:18px 0 0}
+.blk{padding:26px 16px 0}
+.blk .bl{display:block;font:400 17px/22px var(--t);color:#fff}
+.blk .bn{display:block;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums}
+.blk .bn i{font-style:normal;font-size:20px;letter-spacing:.02em}
+.sg{padding:18px 16px 0}.sg .g2{margin-top:0}
+.ava{position:absolute;left:16px;right:12px;bottom:14px;display:flex;align-items:center}
+.ava i{width:34px;height:34px;border-radius:50%;background:#0B0B0C;box-shadow:0 0 0 2.5px var(--card);overflow:hidden;margin-right:-9px;display:grid;place-items:center;flex:none}
+.ava i img{width:46px;margin-top:10px}
+.ava i.more{background:var(--card2);font:600 13px/1 var(--r);color:#fff}
+.bodyday{position:absolute;right:6px;bottom:0;display:flex;align-items:flex-end;gap:0}
+.bodyday img{height:90px;width:auto;display:block}
+/* Move-style graph: thin bars, dots for empty slots, dotted lines */
+.mvg{position:relative;height:68px;margin-top:12px}
+.mvg .dl{position:absolute;left:0;right:0;height:0;border-top:1px dotted rgba(235,235,245,.3)}
+.mvg .sc{position:absolute;left:0;top:3px;font:500 11px/13px var(--t);color:var(--l2);letter-spacing:.02em}
+.mvg .gb{position:absolute;left:0;right:0;bottom:0;top:0;display:grid}
+.mvg .gb i{position:relative}
+.mvg .gb em{position:absolute;bottom:0;left:50%;width:2px;margin-left:-1px;border-radius:1px 1px 0 0;background:var(--c)}
+.mvg .gb s{position:absolute;bottom:-1px;left:50%;width:2.5px;height:2.5px;margin-left:-1.25px;border-radius:50%;background:var(--c)}
+.mgx{display:grid;grid-template-columns:repeat(4,1fr);margin-top:6px;font:400 12px/16px var(--t);color:var(--l2)}
+.mgt{margin-top:1px;font:500 12px/16px var(--t);color:var(--c);letter-spacing:.02em}
+.two{display:grid;grid-template-columns:1fr 1fr;margin:26px 0 0 16px;padding:0 16px 16px 0;border-bottom:.5px solid var(--sep)}
+.two .bl{display:block;font:400 17px/22px var(--t)}
+.two .bn{display:block;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums}
+.two .bn i{font-style:normal;font-size:20px;letter-spacing:.02em}
+.blk .bn.q{color:var(--c-quiet)}
+
+/* ---------- Account sheet (from the round picture top right) ---------- */
+body.shbody{background:#000;padding-top:40px}
+.sheet{position:relative;min-height:804px;background:#1C1C1E;border-radius:38px 38px 0 0;padding:12px 0 40px;box-shadow:0 -1px 0 rgba(255,255,255,.06)}
+.shn{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:4px 16px 0}
+.shn h1{text-align:center;font:600 17px/22px var(--t);color:#fff}
+.shn .circ{background:#2C2C2E}
+.agrp{margin:20px 16px 0;background:#2C2C2E;border-radius:26px;overflow:hidden}
+.agrp + .agrp{margin-top:16px}
+.shn + .agrp{margin-top:34px}
+.arw{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 18px 0 22px;position:relative}
+.arw + .arw::before{content:"";position:absolute;left:22px;right:18px;top:0;height:.5px;background:rgba(84,84,88,.65)}
+.arw .at{flex:1;min-width:0;font:400 17px/22px var(--t);color:#fff}
+.arw .at small{display:block;font:400 15px/20px var(--t);color:rgba(235,235,245,.7)}
+.arw em{font-style:normal;font:400 17px/22px var(--t);color:var(--l2);white-space:nowrap}
+.arw.acc .at{color:var(--c-accent)}
+.arw.prof{min-height:76px;padding-left:16px}
+.avatar.big{width:56px;height:56px;font-size:24px;flex:none}
+.afoot{margin:22px 0 0;text-align:center;font:400 13px/18px var(--t);color:var(--l3)}
