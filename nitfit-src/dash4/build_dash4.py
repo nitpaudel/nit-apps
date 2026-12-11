@@ -31,8 +31,8 @@ lats = {}; sd = {}
 for d in sets:
     n = sess[d][0]
     if n.startswith('Back'):
-        lats[d] = round(sets[d] * .42 * 2) / 2; sd[d] = round(sets[d] * .22)
-lats[D(2026,12,8)] = 9.5; lats[D(2026,12,11)] = 10; sd[D(2026,12,8)] = 4; sd[D(2026,12,11)] = 6
+        lats[d] = round(sets[d] * .42); sd[d] = round(sets[d] * .22)
+lats[D(2026,12,8)] = 9; lats[D(2026,12,11)] = 10; sd[D(2026,12,8)] = 4; sd[D(2026,12,11)] = 6
 # scale weight entries (Nit's real log: Nov 10-21, 25-27, 30, Dec 1-9)
 wdays = [D(2026,11,x) for x in list(range(10,22)) + [25,26,27,30]] + [D(2026,12,x) for x in range(1,10)]
 random.seed(4)
@@ -41,6 +41,12 @@ for k, d in enumerate(wdays):
     wt[d] = round(64.35 + k * (1.0 / (len(wdays) - 1)) + random.choice([-.15,-.1,0,.05,.1]), 1)
 wt[D(2026,12,9)] = 65.3; wt[D(2026,12,8)] = 65.4; wt[D(2026,12,7)] = 65.2
 
+def wstate(d):
+    if d not in wt: return ''
+    prev = [x for x in wt if x < d]
+    if not prev: return 'y'
+    p = wt[max(prev)]
+    return 'dn' if wt[d] < p else 'y'
 def tot(m, a, b): return sum(v for d, v in m.items() if a <= d <= b)
 WK0 = TODAY - dt.timedelta(TODAY.weekday())
 M0 = TODAY - dt.timedelta(29)
@@ -126,6 +132,42 @@ def weekmini(vals, today_i):
     return '<div class="wk"><div class="wp">' + cols + '</div><div class="wx">' + lab + '</div></div>'
 
 # =================== DASHBOARD ===================
+def smooth(P):
+    # Catmull-Rom through the points, as cubic curves
+    if len(P) < 2: return ''
+    d = 'M%.1f %.1f' % P[0]
+    for i in range(len(P) - 1):
+        p0 = P[max(0, i - 1)]; p1 = P[i]; p2 = P[i + 1]; p3 = P[min(len(P) - 1, i + 2)]
+        c1 = (p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6); c2 = (p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6)
+        d += ' C%.1f %.1f %.1f %.1f %.1f %.1f' % (c1 + c2 + p2)
+    return d
+def scale_card():
+    days = [TODAY - dt.timedelta(29 - i) for i in range(30)]
+    pts = [(i, wt[d]) for i, d in enumerate(days) if d in wt]
+    vals = [v for _, v in pts]; avg = sum(vals) / len(vals); last = pts[-1][1]
+    run = []
+    for k in range(len(pts)):
+        sl = vals[max(0, k - 6):k + 1]; run.append(sum(sl) / len(sl))
+    W, H, top, bot = 318, 118, 10, 10
+    lo = min(vals + run) - .35; hi = max(vals + run) + .35
+    X = lambda i: i / 29 * (W - 8) + 4; Y = lambda v: top + (1 - (v - lo) / (hi - lo)) * (H - top - bot)
+    P = [(X(i), Y(v)) for i, v in pts]; A = [(X(pts[k][0]), Y(run[k])) for k in range(len(pts))]
+    line = smooth(P); aline = smooth(A)
+    svg = '<svg class="scg" viewBox="0 0 %d %d" preserveAspectRatio="none" width="100%%" height="%d">' % (W, H + 22, H + 22)
+    svg += '<defs><linearGradient id="n4scf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".26"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>'
+    for f in (0, .5, 1):
+        y = top + f * (H - top - bot); svg += '<line x1="0" x2="%d" y1="%.1f" y2="%.1f" stroke="rgba(235,235,245,.12)" stroke-width="1" stroke-dasharray="1 3"/>' % (W, y, y)
+    svg += '<path d="%s L%.1f %d L%.1f %d Z" fill="url(#n4scf)"/>' % (line, P[-1][0], H, P[0][0], H)
+    svg += '<path d="%s" fill="none" stroke="rgba(235,235,245,.42)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' % aline
+    svg += '<path d="%s" fill="none" stroke="var(--c)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' % line
+    svg += '<circle cx="%.1f" cy="%.1f" r="3.6" fill="#8E8E93" stroke="#1C1C1E" stroke-width="2"/>' % A[-1]
+    svg += '<circle cx="%.1f" cy="%.1f" r="4.6" fill="var(--c)" stroke="#1C1C1E" stroke-width="2"/>' % P[-1]
+    svg += '<text x="0" y="%d" class="sct">%d %s</text><text x="%d" y="%d" class="sct" text-anchor="end">%d %s</text>' % (H + 18, days[0].day, MON[days[0].month - 1], W, H + 18, days[-1].day, MON[days[-1].month - 1])
+    svg += '</svg>'
+    return ('<a class="card scw k-weigh" href="a-scale.html"><b class="ct">Scale weight</b>' + CHEV + '<span class="cs">Last 30 days</span>'
+            '<div class="scs"><div><span><i class="dot"></i>Today</span><b class="cc">%.1f<small>kg</small></b></div>'
+            '<div><span><i class="dot g"></i>Average</span><b>%.1f<small>kg</small></b></div></div>' % (last, avg) + svg + '</a>')
+
 wv_sets = [sets.get(WK0 + dt.timedelta(i), 0) for i in range(7)]
 wv_ex = [ex.get(WK0 + dt.timedelta(i), 0) for i in range(7)]
 ti = TODAY.weekday()
@@ -133,7 +175,7 @@ dots = ''.join('<div><span%s>%s</span><i%s></i></div>' % (' class="on"' if i == 
 c35 = ''
 start = TODAY - dt.timedelta(34 + 0)
 for d in drange(TODAY - dt.timedelta(34), TODAY):
-    c35 += '<i class="%s"></i>' % ('y' if d in wt else ('t' if d == TODAY else ''))
+    c35 += '<i class="%s"></i>' % (wstate(d) or ('t' if d == TODAY else ''))
 nwk = sum(1 for d in sets if d >= WK0)
 lat7 = tot(lats, TODAY - dt.timedelta(6), TODAY); sd7 = tot(sd, TODAY - dt.timedelta(6), TODAY)
 dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href="a-account.html" aria-label="Account">NI</a></div><div class="dpad">'
@@ -143,17 +185,19 @@ dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href=
   '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_sets)) + '</b>' + weekmini(wv_sets, ti) + '</a>'
   '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_ex)) + '</b>' + weekmini(wv_ex, ti) + '</a>'
   '</div>'
-  '<a class="card row k-weigh" href="a-scale.html"><b class="ct">Morning weigh-in</b><span class="rv"><b class="cc">' + '%.1f' % wt[max(wt)] + '<small>kg</small></b>' + RCH + '</span></a>'
+  '<a class="card row k-weigh" data-a="weightSheet"><b class="ct">Morning weigh-in</b><span class="rv"><b class="cc @WCLS@">@WKG@<small>kg</small></b>' + RCH + '</span></a>'
   '<a class="sech" href="a-insights.html">Insights &amp; analytics' + SCH + '</a>'
   '<div class="g2">'
-  '<a class="card mini k-work" href="a-workouts.html"><b class="ct">Workouts</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(nwk) + '</b><div class="dots7">' + dots + '</div></a>'
-  '<a class="card mini k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>'
-  '<a class="card mini k-body" href="a-lats.html"><b class="ct">Lats</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/m-lats.webp" alt=""><b class="big cc lo">%g<small>sets</small></b></a>' % lat7 +
-  '<a class="card mini k-body" href="a-sdelts.html"><b class="ct">Side Delts</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/m-sidedelts.webp" alt=""><b class="big cc lo">%g<small>sets</small></b></a>' % sd7 +
-  '</div><div style="height:120px"></div></div>'
+  '<a class="card mini ins k-work" href="a-workouts.html"><b class="ct">Workouts</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(nwk) + '</b><div class="dots7">' + dots + '</div></a>'
+  '<a class="card mini ins k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>'
+  '<a class="card mini ins k-body" href="a-lats.html"><b class="ct">Lats</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-lats.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(lat7) +
+  '<a class="card mini ins k-body" href="a-sdelts.html"><b class="ct">Side Delts</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-sidedelts.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(sd7) +
+  '</div><h2 class="sech nolink">Body metrics</h2>' + scale_card() + '<div style="height:120px"></div></div>'
   '<nav class="tabs"><a class="on" href="a-dash.html">' + ICON_HOME + 'Home</a><a href="#">' + ICON_RUN + 'Workout</a><a href="#">' + ICON_BARS + 'Progress</a></nav>')
 doc('a-dash', dash)
 
+EXD = [('Pull-ups','Back + Shoulders B',4,'lats'),('Lat pulldown','Back + Shoulders B',5,'lats'),('Rope pullover','Back + Shoulders B',5,'lats'),('Cable lateral raise (cuff)','Back + Shoulders B',5,'sidedelts'),
+       ('Chest-supported row','Back + Shoulders B',4,'upperback'),('Face pull','Back + Shoulders B',3,'reardelts'),('One-arm cable shoulder press','Back + Shoulders B',3,'frontdelts'),('Dumbbell shrug','Back + Shoulders B',2,'upperback'),('Reverse pec deck','Back + Shoulders B',2,'reardelts')]
 # =================== TRAINING SCORE DAY PAGE ===================
 fr = [.66, .85, .66, .88, .88, 0, 0]
 wk = ''.join('<div class="swd%s"><b>%s</b>%s</div>' % (' on' if i == ti else '', l, dial(40, 8, fr[i], 'k-score')) for i, l in enumerate('MTWTFSS'))
@@ -187,11 +231,11 @@ score = ('<div class="snav"><a class="circ" href="a-dash.html" data-back="a-dash
   '<div class="sg"><div class="g2">'
   '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">Today</span>'
     '<div class="bodyday"><img src="img/day-front.webp" alt=""><img src="img/day-back.webp" alt=""></div><b class="big cc lo">' + str(sets[TODAY]) + '</b></a>'
-  '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">Today</span><b class="big cc" style="margin-top:8px">' + str(ex[TODAY]) + '</b><div class="ava">' + ava + '</div></a>'
+  '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">Today</span><div class="exl">' + ''.join('<span><i></i>%s</span>' % n for n, _, _, _ in EXD[:3]) + '</div><b class="big cc lo">' + str(ex[TODAY]) + '</b></a>'
   '</div></div>'
   '<div class="blk k-move"><span class="bl">Calories</span><b class="bn cc">486<i>KCAL</i></b>' + movegraph(cal, 60, '60KCAL', 'TOTAL 1,312 KCAL', 'k-move') + '</div>'
   '<div class="two"><div class="k-steps"><span class="bl">Steps</span><b class="bn cc">4,218</b></div><div class="k-dist"><span class="bl">Distance</span><b class="bn cc">3.1<i>KM</i></b></div></div>'
-  '<div class="blk k-elev"><span class="bl">Elevation gain</span><b class="bn cc">24<i>M</i></b>' + movegraph(elev, 6, '6 M', 'TOTAL 24 M', 'k-elev') + '</div>'
+  '<div class="two one k-elev"><div><span class="bl">Elevation gain</span><b class="bn cc">24<i>M</i></b></div></div>'
   '<div style="height:40px"></div>')
 doc('a-score', score)
 
@@ -216,8 +260,6 @@ EXW = [('Incline Smith press','Chest + Arms A',1,'upchest'),('Flat dumbbell pres
        ('Preacher curl','Chest + Arms A',1,'biceps'),('Overhead cable triceps extension','Chest + Arms A',4,'triceps'),('Incline dumbbell curl','Chest + Arms A',3,'biceps'),
        ('Face pull','Chest + Arms A',3,'reardelts'),('Pull-ups','Back + Shoulders A',3,'lats'),('Lat pulldown','Back + Shoulders A',7,'lats'),('Rope pullover','Back + Shoulders A',7,'lats'),
        ('One-arm cable shoulder press','Back + Shoulders A',3,'frontdelts'),('Chest-supported row','Back + Shoulders A',1,'upperback'),('Cable lateral raise (cuff)','Back + Shoulders A',4,'sidedelts')]
-EXD = [('Pull-ups','Back + Shoulders B',4,'lats'),('Lat pulldown','Back + Shoulders B',5,'lats'),('Rope pullover','Back + Shoulders B',5,'lats'),('Cable lateral raise (cuff)','Back + Shoulders B',5,'sidedelts'),
-       ('Chest-supported row','Back + Shoulders B',4,'upperback'),('Face pull','Back + Shoulders B',3,'reardelts'),('One-arm cable shoulder press','Back + Shoulders B',3,'frontdelts'),('Dumbbell shrug','Back + Shoulders B',2,'upperback'),('Reverse pec deck','Back + Shoulders B',2,'reardelts')]
 ER = ranges_for(ex, 'exercises', hours({7: 9}))
 exrows = lambda rows: ''.join(li(n, s, plural(k, 'set'), th) for n, s, k, th in rows)
 doc('a-ex', '<div class="pg k-ex">' + nav('Exercises') + '<div id="app"></div></div>', '',
@@ -237,7 +279,7 @@ def month_cal(y, mo, marks, today=None, upto=None):
     h = '<div class="mcal"><div class="mh">' + ''.join('<span>%s</span>' % l for l in 'MTWTFSS') + '</div><div class="mg">'
     h += '<i></i>' * first.weekday()
     for k in range(1, n+1):
-        d = D(y, mo, k); c = 'y' if d in marks else ('f' if d > TODAY else '')
+        d = D(y, mo, k); c = ((wstate(d) if marks is wt else 'y') if d in marks else ('f' if d > TODAY else ''))
         if d == today and d not in marks: c = 't'
         h += '<i class="%s">%d</i>' % (c, k)
     return h + '</div></div>'
@@ -315,7 +357,6 @@ doc('a-account', acc, 'shbody')
 # --- Insights & analytics page (simple)
 ins = ('<div class="pg">' + nav('Insights') + '<div class="dpad" style="padding-top:12px">'
        + dash.split('<a class="sech"')[1].split('</a>', 1)[1].split('<div style="height:120px">')[0] +
-       '<a class="card row k-weigh" href="a-scale.html"><b class="ct">Scale weight</b><span class="rv"><b class="cc">%s<small>kg</small></b>' % SC['W']['value'] + RCH + '</span></a>'
        '<div style="height:40px"></div></div></div>')
 doc('a-insights', ins)
 exec(open(os.path.join(HERE, 'emit.py')).read())

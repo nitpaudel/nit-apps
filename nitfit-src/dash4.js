@@ -51,6 +51,8 @@ function n4wrap(k, body) { return '<div class="n4 ' + (N4P[k].c || "") + '" data
 // Home tab
 function vDash4() {
   let h = N4P.n4dash.h;
+  const w = S.weights[today()];
+  h = h.replace("@WKG@", w ? (+w.kg).toFixed(1) : "0.0").replace(" n4-@WCLS@", w ? "" : " n4-nowt");
   // real things that still have to work: a workout in progress, and a storage warning
   let live = "";
   if (storageBroken) live += '<div class="d2bk"><i></i>' + esc(storageBroken) + "</div>";

@@ -59,3 +59,30 @@ head = ('.n4{font-family:var(--t);color:var(--l1);-webkit-font-smoothing:antiali
 css = '/* ===== 14.0: new dashboard section (built by dash4/build_dash4.py from dash4/dash4.src.css) ===== */\n' + head + re.sub(r'\n\s*\n+', '\n', css) + '\n' + open(os.path.join(HERE, 'extra.css')).read()
 open(os.path.join(HERE, '..', 'dash4.css'), 'w').write(css)
 print('dash4: %d pages, js %.0f KB, css %.0f KB' % (len(out), len(js) / 1024, len(css) / 1024))
+
+# ---------- Apple's continuous (squircle) corners ----------
+# iPhone Safari has no corner-shape yet, so each box is masked with a 9-slice squircle (same maths as Figma's
+# corner smoothing 60%, which matches iOS). Corners keep their size whatever the box size.
+import math as _m
+def squircle_svg(R, s=.6):
+    p = (1 + s) * R; arcm = 90 * (1 - s); arc = _m.sin(_m.radians(arcm / 2)) * R * _m.sqrt(2)
+    al = (90 - arcm) / 2; p34 = R * _m.tan(_m.radians(al / 2)); be = 45 * s
+    c = p34 * _m.cos(_m.radians(be)); d = c * _m.tan(_m.radians(be)); b = (p - arc - c - d) / 3; a = 2 * b
+    S = _m.ceil(p) + 1; W = 2 * S + 2   # corners plus a 2px middle that stretches
+    f = lambda v: ('%.3f' % v).rstrip('0').rstrip('.')
+    path = ('M%s 0H%s' % (f(p), f(W - p)) +
+            'c%s 0 %s 0 %s %s' % (f(a), f(a + b), f(a + b + c), f(d)) + 'a%s %s 0 0 1 %s %s' % (f(R), f(R), f(arc), f(arc)) + 'c%s %s %s %s %s %s' % (f(d), f(c), f(d), f(b + c), f(d), f(a + b + c)) +
+            'V%s' % f(W - p) +
+            'c0 %s 0 %s %s %s' % (f(a), f(a + b), f(-d), f(a + b + c)) + 'a%s %s 0 0 1 %s %s' % (f(R), f(R), f(-arc), f(arc)) + 'c%s %s %s %s %s %s' % (f(-c), f(d), f(-(b + c)), f(d), f(-(a + b + c)), f(d)) +
+            'H%s' % f(p) +
+            'c%s 0 %s 0 %s %s' % (f(-a), f(-(a + b)), f(-(a + b + c)), f(-d)) + 'a%s %s 0 0 1 %s %s' % (f(R), f(R), f(-arc), f(-arc)) + 'c%s %s %s %s %s %s' % (f(-d), f(-c), f(-d), f(-(b + c)), f(-d), f(-(a + b + c))) +
+            'V%s' % f(p) +
+            'c0 %s 0 %s %s %s' % (f(-a), f(-(a + b)), f(d), f(-(a + b + c))) + 'a%s %s 0 0 1 %s %s' % (f(R), f(R), f(arc), f(-arc)) + 'c%s %s %s %s %s %s' % (f(c), f(-d), f(b + c), f(-d), f(a + b + c), f(-d)) + 'Z')
+    svg = "<svg xmlns='http://www.w3.org/2000/svg' width='%d' height='%d' viewBox='0 0 %d %d'><path d='%s'/></svg>" % (W, W, W, W, path)
+    return 'url("data:image/svg+xml,' + svg.replace('<', '%3C').replace('>', '%3E').replace('#', '%23') + '")', S
+sq = '\n/* continuous corners */\n'
+for R, sels in [(17, '.n4 .n4-card,.n4 .n4-calc,.n4 .n4-tile,.n4 .n4-mpic'), (12, '.n4 .n4-list'), (26, '.n4 .n4-agrp')]:
+    url, S = squircle_svg(R)
+    sq += '@supports (-webkit-mask-box-image:none){%s{border-radius:0;-webkit-mask-box-image:%s %d / %dpx stretch}}\n' % (sels, url, S, S)
+open(os.path.join(HERE, '..', 'dash4.css'), 'a').write(sq)
+print('squircle corners added')

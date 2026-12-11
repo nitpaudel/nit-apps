@@ -3,22 +3,25 @@
 @font-face{font-family:NFText;src:url(fonts/nf-text.woff2) format('woff2');font-weight:400 700;font-display:swap}
 @font-face{font-family:NFRound;src:url(fonts/nf-round.woff2) format('woff2');font-weight:400 700;font-display:swap}
 :root{
-  /* data colours (one colour, one meaning) */
-  --c-score:#F4875C;   /* Training score: Ember */
-  --c-work:#F4875C;    /* Workouts: Ember (same family as the score) */
-  --c-sets:#C588D8;    /* Sets: Orchid */
-  --c-ex:#5BC3F3;      /* Exercises: Glacier */
-  --c-steps:#A5CE6F;   /* Steps: Pistachio */
-  --c-dist:#89A6F5;    /* Distance: Periwinkle */
-  --c-elev:#DAB970;    /* Elevation gain: Sand */
-  --c-weigh:#61CDA8;   /* Weigh-in and scale weight: Jade */
-  --c-body:#E680A1;    /* Muscles and strength: Rose */
-  --c-move:#EF6F7E;    /* Calories through the day (not in the template; same softness) */
+  /* data colours, 14.1: measured against Apple Fitness (numbers sit at OKLCH lightness .66 to .77, softness .11 to .14;
+     the hero ring is deeper and richer). Hues are NitFit's own, one colour one meaning. */
+  --c-score:#ED6322;   /* Training score: deep orange (the hero, like Apple's ring) */
+  --c-work:#ED6322;    /* Workouts: same family as the score */
+  --c-sets:#B776CB;    /* Sets: orchid */
+  --c-ex:#1FBDCB;      /* Exercises: teal */
+  --c-steps:#9092E1;   /* Steps: soft indigo */
+  --c-dist:#67AAED;    /* Distance: soft sky */
+  --c-elev:#D4AF5D;    /* Elevation gain: soft sand */
+  --c-weigh:#54C398;   /* Weigh-in and scale weight: jade */
+  --c-weigh-up:#3D9C78;   /* weigh-in dot, weight went up: a darker jade */
+  --c-weigh-dn:#5C6E68;   /* weigh-in dot, weight went down: faded, greyish jade */
+  --c-body:#DA6F96;    /* Muscles: rose */
+  --c-move:#E3496A;    /* Calories through the day */
   --c-quiet:#AEB3BE;
   --c-tab:#0A84FF;     /* tab bar only */
-  --c-accent:#F4875C;  /* text buttons on the Account sheet */
-  /* ring tracks (from the colour template) */
-  --t-score:#41261B;--t-sets:#37263C;--t-ex:#133240;--t-steps:#273219;--t-dist:#242D45;--t-elev:#382C11;--t-weigh:#133529;--t-body:#40242D;--t-move:#3E1E23;
+  --c-accent:#ED6322;  /* text buttons on the Account sheet */
+  /* ring tracks: 17% of the colour over the card grey, like Apple's */
+  --t-score:#40281F;--t-sets:#362B3B;--t-ex:#1D373B;--t-steps:#30303F;--t-dist:#293441;--t-elev:#3B3529;--t-weigh:#263833;--t-body:#3C2A32;--t-move:#3E242B;
   /* greys */
   --bg:#000;--card:#1C1C1E;--card2:#2C2C2E;--fill:#3A3A3C;
   --l1:#fff;--title:rgba(255,255,255,.88);--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);
@@ -67,7 +70,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .mini{height:168px;padding:10px 16px 0}
 .mini .cs{margin-top:2px}
 .mini .big{display:block;font:600 28px/32px var(--r);font-variant-numeric:tabular-nums;margin-top:1px}
-.mini .big small{font:500 13px/1 var(--t);color:var(--l2);margin-left:3px;letter-spacing:0}
+.mini .big small{font:500 13px/1 var(--r);color:var(--l2);margin-left:3px;letter-spacing:0}
 /* week mini chart: hairline columns + thin bars, like Apple's Steps card */
 .wk{margin-top:9px}
 .wk .wp{position:relative;height:44px;display:grid;grid-template-columns:repeat(7,1fr)}
@@ -81,7 +84,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .row .ct{padding:0}
 .row .rv{display:flex;align-items:center;gap:8px}
 .row .rv b{font:600 17px/22px var(--r);font-variant-numeric:tabular-nums}
-.row .rv b small{font:400 13px/1 var(--t);color:var(--l2);margin-left:2px}
+.row .rv b small{font:500 13px/1 var(--r);color:var(--l2);margin-left:2px}
 .rch{width:8px;height:13px;color:#5A5A5E;flex:none}
 .sech{display:flex;align-items:center;gap:6px;margin:26px 0 0;font:700 22px/28px var(--t);color:#fff}
 .sech svg{width:9px;height:15px;color:var(--l2);margin-top:2px}
@@ -118,7 +121,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .hd{padding:12px 16px 0;min-height:68px}
 .hd span{display:block;font:600 12px/16px var(--t);color:var(--l2);text-transform:uppercase;letter-spacing:.03em}
 .hd b{display:block;margin-top:1px;font:600 30px/36px var(--r);font-variant-numeric:tabular-nums;color:#fff}
-.hd b small{font:400 17px/1 var(--t);color:var(--l2);margin-left:4px;letter-spacing:0}
+.hd b small{font:500 17px/1 var(--r);color:var(--l2);margin-left:4px;letter-spacing:0}
 .hd.pick span{color:var(--c)}
 /* the big chart */
 .ch{position:relative;height:265px;margin:12px 16px 0}
@@ -179,7 +182,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .tile{background:var(--card);border-radius:17px;padding:12px 16px 14px}
 .tile span{display:block;font:400 13px/18px var(--t);color:var(--l2)}
 .tile b{display:block;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums;color:var(--c)}
-.tile b small{font:400 15px/1 var(--t);color:var(--l2);margin-left:3px}
+.tile b small{font:500 15px/1 var(--r);color:var(--l2);margin-left:3px}
 .calc{margin:10px 16px 0;background:var(--card);border-radius:17px;padding:14px 12px 14px}
 .calc h3{font:600 17px/22px var(--t);color:#fff;padding:0 4px 10px}
 .calc .mcal{margin:0}
@@ -239,3 +242,31 @@ body.shbody{background:#000;padding-top:40px}
 .arw.prof{min-height:76px;padding-left:16px}
 .avatar.big{width:56px;height:56px;font-size:24px;flex:none}
 .afoot{margin:22px 0 0;text-align:center;font:400 13px/18px var(--t);color:var(--l3)}
+
+/* ---------- 14.1 ---------- */
+.ins{height:146px}
+.ins .bodyc{right:10px;height:104px}
+.ins .big.lo{bottom:11px}
+.cal35 i.y{background:var(--c-weigh-up)}
+.cal35 i.dn{background:var(--c-weigh-dn)}
+.k-weigh .mcal .mg i.y{background:var(--c-weigh-up);color:#fff}
+.mcal .mg i.dn{background:var(--c-weigh-dn);color:#fff;font-weight:600}
+.rv .cc.nowt{color:var(--l2)}
+.sech.nolink{margin-top:26px}
+/* scale weight card */
+.scw{padding:10px 16px 12px;margin-top:10px}
+.scs{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}
+.scs span{display:flex;align-items:center;gap:6px;font:400 15px/20px var(--t);color:var(--l2)}
+.scs .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.scs .dot.g{background:#8E8E93}
+.scs b{display:block;margin-top:1px;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums;color:#fff}
+.scs b.cc{color:var(--c)}
+.scs b small{font:500 15px/1 var(--r);color:var(--l2);margin-left:3px}
+.scg{display:block;margin-top:14px;overflow:visible}
+.sct{font:400 12px var(--t);fill:var(--l2)}
+/* exercises card on the score page: the first exercises as a clean list */
+.exl{margin-top:9px}
+.exl span{display:flex;align-items:center;gap:7px;font:400 13px/20px var(--t);color:rgba(235,235,245,.72);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exl i{width:6px;height:6px;border-radius:50%;background:var(--c);flex:none}
+/* elevation: a number only, under steps and distance */
+.two.one{grid-template-columns:1fr;margin-top:20px;border-bottom:0}
