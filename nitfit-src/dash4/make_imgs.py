@@ -20,3 +20,7 @@ def make(view, muscles, crop, w, out):
 CROP = (250, 40, 1250, 1560)
 make('back', ['Lats'], CROP, 200, 'c-lats.webp')
 make('front', ['Side Delts'], CROP, 200, 'c-sidedelts.webp')
+# session rows: one picture per workout type, same box as the exercise rows (132 wide)
+make('back', ['Lats', 'Upper Back', 'Rear Delts', 'Side Delts', 'Traps'], (300, 170, 1200, 1170), 132, 't-sback.webp')
+make('front', ['Upper Chest', 'Mid Chest', 'Lower Chest', 'Biceps', 'Front Delts'], (330, 170, 1170, 1170), 132, 't-schest.webp')
+make('front', ['Quads', 'Adductors', 'Inner Calf'], (330, 1300, 1170, 2310), 132, 't-slegs.webp')

@@ -72,7 +72,13 @@ function n4redraw() {
   const k = PAGE && PAGE.kind, box = $("#n4in"); if (!k || !box || !N4P[k] || !N4P[k].i) return;
   const st = n4st(k), seg = $("#page .n4-seg");
   if (seg) { $(".n4-th", seg).style.transform = "translateX(" + (N4RK.indexOf(st.r) * 100) + "%)"; $$("button", seg).forEach(b => { b.style.fontWeight = b.dataset.r === st.r ? "600" : "500"; }); }
-  box.innerHTML = n4inner(k);
+  // Speed: the lists under the chart often stay the same when only the range or a bar changes.
+  // Keep them and redraw only the chart part above them.
+  const h = n4inner(k), j = h.indexOf('<div id="n4below">'), nb = $("#n4below", box);
+  if (j > 0 && nb && box._n4b === h.slice(j)) {
+    while (box.firstChild && box.firstChild !== nb) box.removeChild(box.firstChild);
+    nb.insertAdjacentHTML("beforebegin", h.slice(0, j));
+  } else { box.innerHTML = h; box._n4b = j > 0 ? h.slice(j) : null; }
 }
 ACT.n4go = el => openPage({ kind: el.dataset.k });
 ACT.n4acct = () => openPage({ kind: "n4account" });
