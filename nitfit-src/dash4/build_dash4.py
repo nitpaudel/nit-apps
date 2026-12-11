@@ -148,7 +148,7 @@ def scale_card():
     run = []
     for k in range(len(pts)):
         sl = vals[max(0, k - 6):k + 1]; run.append(sum(sl) / len(sl))
-    W, H, top, bot = 318, 118, 10, 10
+    W, H, top, bot = 318, 160, 10, 10
     lo = min(vals + run) - .35; hi = max(vals + run) + .35
     X = lambda i: i / 29 * (W - 8) + 4; Y = lambda v: top + (1 - (v - lo) / (hi - lo)) * (H - top - bot)
     P = [(X(i), Y(v)) for i, v in pts]; A = [(X(pts[k][0]), Y(run[k])) for k in range(len(pts))]
@@ -229,9 +229,9 @@ score = ('<div class="snav"><a class="circ" href="a-dash.html" data-back="a-dash
   '<div class="sbig">' + dial(256, 50, .88, 'k-score', True) + '</div>'
   '<div class="blk k-score"><span class="bl">Training score</span><b class="bn cc">88/100</b></div>'
   '<div class="sg"><div class="g2">'
-  '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">Today</span>'
-    '<div class="bodyday"><img src="img/day-front.webp" alt=""><img src="img/day-back.webp" alt=""></div><b class="big cc lo">' + str(sets[TODAY]) + '</b></a>'
-  '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">Today</span><div class="exl">' + ''.join('<span><i></i>%s</span>' % n for n, _, _, _ in EXD[:3]) + '</div><b class="big cc lo">' + str(ex[TODAY]) + '</b></a>'
+  '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">Today</span><b class="big cc">' + str(sets[TODAY]) + '</b>'
+    '<div class="bodyday"><img src="img/day-front.webp" alt=""><img src="img/day-back.webp" alt=""></div></a>'
+  '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">Today</span><b class="big cc">' + str(ex[TODAY]) + '</b><div class="exl">' + ''.join('<span><i></i>%s</span>' % n for n, _, _, _ in EXD[:3]) + '</div></a>'
   '</div></div>'
   '<div class="blk k-move"><span class="bl">Calories</span><b class="bn cc">486<i>KCAL</i></b>' + movegraph(cal, 60, '60KCAL', 'TOTAL 1,312 KCAL', 'k-move') + '</div>'
   '<div class="two"><div class="k-steps"><span class="bl">Steps</span><b class="bn cc">4,218</b></div><div class="k-dist"><span class="bl">Distance</span><b class="bn cc">3.1<i>KM</i></b></div></div>'

@@ -270,3 +270,7 @@ body.shbody{background:#000;padding-top:40px}
 .exl i{width:6px;height:6px;border-radius:50%;background:var(--c);flex:none}
 /* elevation: a number only, under steps and distance */
 .two.one{grid-template-columns:1fr;margin-top:20px;border-bottom:0}
+/* 14.1.2: score page Sets card, number under Today and the bodies below it, centred */
+.sg .bodyday{left:0;right:0;bottom:0;justify-content:center;gap:4px}
+.sg .bodyday img{height:78px}
+.exl{margin-top:6px}
