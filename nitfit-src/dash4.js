@@ -201,7 +201,7 @@ function n4scorePage(iso) {
   const body = rec.t ? '<div class="n4-bodyday' + (rec.t === "l" ? " n4-legs" : "") + '"><img decoding="async" src="r4/day-' + rec.t + '-front.webp" alt=""><img decoding="async" src="r4/day-' + rec.t + '-back.webp" alt=""></div>' : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   const mx = Math.max(5, ...rec.x);
   const exd = rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")
-    + '</div><div class="n4-ebt" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map((v, i) => '<i' + (i === 0 || i === rec.x.length - 1 ? ' class="n4-tk"' : "") + "></i>").join("") + '</div><div class="n4-ebx"><span>1st</span><span>' + n4ord(rec.x.length) + "</span></div>" : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
+    + '</div><div class="n4-ebt" style="padding:0 calc(50% / ' + rec.x.length + ')"><i></i><span></span><i></i></div><div class="n4-ebx"><span>1st</span><span>' + n4ord(rec.x.length) + "</span></div>" : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   return N4P.n4score.h.replace("@TITLE@", n4title(iso)).replace("@WEEK@", n4week(iso)).replace("@DIAL@", n4dial(256, 50, rec.f, "n4-k-score", true))
     .replace("@SCORE@", Math.round(rec.f * 100)).replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
     .replace("@EXN@", rec.x.length).replace("@EXD@", exd).replace("@KCAL@", rec.k).replace("@MOVE@", n4move(rec, iso))

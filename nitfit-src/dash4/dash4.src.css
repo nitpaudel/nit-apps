@@ -423,3 +423,20 @@ body.shbody{background:#000;padding-top:40px}
 .ebt i::before{content:"";position:absolute;left:50%;top:3px;width:2px;height:2px;margin-left:-1px;border-radius:50%;background:rgba(235,235,245,.32)}
 .ebt i.tk::before{top:0;width:1.6px;height:8px;margin-left:-.8px;border-radius:1px;background:rgba(235,235,245,.45)}
 .ebx{margin-top:3px;font:600 10px/12px var(--t);color:rgba(235,235,245,.6)}
+/* ===== 14.4.1 ===== */
+/* Exercises card axis: exactly like the Scale weight card: a tall tick under the 1st and the last bar,
+   a row of small evenly spaced dots between them, however many exercises */
+.ebt{display:flex;align-items:center;height:9px;margin-top:3px}
+.ebt i{flex:none;width:1.6px;height:8px;border-radius:1px;background:rgba(235,235,245,.45)}
+.ebt i::before{display:none}
+.ebt span{flex:1;height:2px;margin:0 3px;background:radial-gradient(circle,rgba(235,235,245,.32) .9px,transparent 1.1px) center/5px 2px repeat-x}
+/* upper-body days: the whole figure with arms down to the wrists */
+.sg .bodyday:not(.legs){gap:4px}
+.sg .bodyday:not(.legs) img{height:78px}
+/* Workouts page: the Average line sits in front of the bars again */
+.ch .av{z-index:2}
+/* dashboard Workouts card: small line graph of minutes each day */
+.wogw{margin-top:8px}
+.wog{display:block;overflow:visible}
+.wogw .wx{display:grid;grid-template-columns:repeat(7,1fr);margin-top:4px;font:400 10px/12px var(--t);color:var(--l2);text-align:center}
+.wogw .wx .on{color:#fff;font-weight:600}
