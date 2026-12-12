@@ -48,7 +48,7 @@ function n4line(r, n, b0, top, pick) {
   const P = [], A = []; r.bars.forEach((v, i) => { if (v) { P.push([X(i), Y(v)]); A.push([X(i), Y(r.av[i])]); } });
   let h = '<svg class="n4-lg" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(P) + '" vector-effect="non-scaling-stroke"/></svg>';
   if (A.length > 1) h += '<div class="n4-lgav"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(A) + '" vector-effect="non-scaling-stroke"/></svg></div>';
-  r.bars.forEach((v, i) => { if (v) h += '<i class="n4-lgd' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:" + ((v - b0) / top * 100) + '%"></i>'; });
+  if (!r.nodots) r.bars.forEach((v, i) => { if (v) h += '<i class="n4-lgd' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:" + ((v - b0) / top * 100) + '%"></i>'; });
   return h;
 }
 // the part of an inside page under the D W M 6M Y switch
@@ -154,14 +154,14 @@ const N4TODAY = window.N4REAL;
 // a ring, the same maths as dial() in build_dash4.py. still: drawn finished, with no animation
 function n4dial(size, w, f, kcls, arrow, still) {
   const m = size / 2, r = (size - w) / 2, c = 2 * Math.PI * r; f = Math.max(0, Math.min(1, f || 0));
-  const half = (w / 2) / r * 180 / Math.PI, L = Math.max(.01, c * f - w), off = c - L, rot = f < 1 ? half : Math.max(0, f * 360 - half * .9);
+  const half = (w / 2) / r * 180 / Math.PI, L = Math.max(.01, c * f - w), off = c - L, rot = Math.max(half, f * 360 - half);
   let s = '<svg class="dsv ' + kcls + '"' + (still ? "" : ' data-f="' + f.toFixed(5) + '" data-off="' + off.toFixed(3) + '" data-rot="' + rot.toFixed(3) + '"')
     + ' width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">'
     + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="var(--trk)" stroke-width="' + w + '"/>';
   if (f > 0) s += '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="var(--c)" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(3)
     + '" stroke-dashoffset="' + (still ? off : c).toFixed(3) + '" transform="rotate(' + (-90 + half).toFixed(4) + " " + m + " " + m + ')"' + (still ? "" : ' style="transition:stroke-dashoffset .9s cubic-bezier(.25,.46,.2,1)"') + "/>";
   if (arrow && f > .004) s += '<g class="dbg" style="transform-origin:' + m + "px " + m + "px;" + (still ? "transform:rotate(" + rot + "deg)" : "transition:transform .9s cubic-bezier(.25,.46,.2,1)") + '"><g transform="translate(' + m + " " + (m - r).toFixed(2) + ") scale(" + (w / 19).toFixed(3)
-    + ')"><path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g>';
+    + ')"><g' + (still ? "" : ' class="n4-pop"') + '><path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>';
   return s + "</svg>";
 }
 function n4rnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -198,10 +198,10 @@ function n4dayword(iso) { return iso === N4TODAY ? "Today" : iso === n4add(N4TOD
 function n4title(iso) { const d = n4dt(iso); return (iso === N4TODAY ? "Today " : N4WD[d.getDay()] + " ") + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + " " + d.getFullYear(); }
 function n4scorePage(iso) {
   const rec = N4DAY[iso] || N4DAY[N4TODAY];
-  const body = rec.t ? '<div class="n4-bodyday"><img decoding="async" src="r4/day-' + rec.t + '-front.webp" alt=""><img decoding="async" src="r4/day-' + rec.t + '-back.webp" alt=""></div>' : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
+  const body = rec.t ? '<div class="n4-bodyday' + (rec.t === "l" ? " n4-legs" : "") + '"><img decoding="async" src="r4/day-' + rec.t + '-front.webp" alt=""><img decoding="async" src="r4/day-' + rec.t + '-back.webp" alt=""></div>' : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   const mx = Math.max(5, ...rec.x);
   const exd = rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")
-    + '</div><div class="n4-ebx"><span>1st</span><span>' + n4ord(rec.x.length) + "</span></div>" : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
+    + '</div><div class="n4-ebt" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map((v, i) => '<i' + (i === 0 || i === rec.x.length - 1 ? ' class="n4-tk"' : "") + "></i>").join("") + '</div><div class="n4-ebx"><span>1st</span><span>' + n4ord(rec.x.length) + "</span></div>" : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   return N4P.n4score.h.replace("@TITLE@", n4title(iso)).replace("@WEEK@", n4week(iso)).replace("@DIAL@", n4dial(256, 50, rec.f, "n4-k-score", true))
     .replace("@SCORE@", Math.round(rec.f * 100)).replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
     .replace("@EXN@", rec.x.length).replace("@EXD@", exd).replace("@KCAL@", rec.k).replace("@MOVE@", n4move(rec, iso))
@@ -297,26 +297,33 @@ ACT.n4share = async () => {
   } catch (e) { /* closed the share sheet */ }
 };
 
-// 14.3: back swipe on the inside pages, like iOS: put a finger on the left edge and drag right.
-// It starts only at the very edge, so it never fights a graph. Not on the Training score page,
-// where a swipe changes the day.
-let N4EX = null, N4EY = 0, N4EDX = 0;
+// 14.4: back swipe on the inside pages, like iOS: a finger moving left to right from anywhere on the
+// page (the middle too, either thumb) drags the page and lets go back. Up-and-down scrolling still wins
+// when the finger moves more up or down. Not on the Training score page, where a swipe changes the day.
+let N4EX = null, N4EY = 0, N4EDX = 0, N4ET = 0, N4EON = false;
 document.addEventListener("touchstart", e => {
-  N4EX = null; const t = e.touches[0];
-  if (!t || !PAGE || !PAGE.kind || !PAGE.kind.startsWith("n4") || PAGE.kind === "n4score" || $("#n4cal") || t.clientX > 22) return;
-  N4EX = t.clientX; N4EY = t.clientY; N4EDX = 0; $("#page").style.transition = "none";
+  N4EX = null; N4EON = false; const t = e.touches[0];
+  if (!t || e.touches.length > 1 || !PAGE || !PAGE.kind || !PAGE.kind.startsWith("n4") || PAGE.kind === "n4score" || $("#n4cal")) return;
+  N4EX = t.clientX; N4EY = t.clientY; N4EDX = 0; N4ET = Date.now();
 }, { passive: true });
 document.addEventListener("touchmove", e => {
   if (N4EX == null || !e.touches[0]) return;
-  const dx = e.touches[0].clientX - N4EX, dy = e.touches[0].clientY - N4EY;
-  if (N4EDX === 0 && Math.abs(dy) > Math.abs(dx) + 4) { N4EX = null; $("#page").style.transform = ""; return; }
-  N4EDX = Math.max(0, dx); $("#page").style.transform = "translateX(" + N4EDX + "px)";
-}, { passive: true });
+  const dx = e.touches[0].clientX - N4EX, dy = e.touches[0].clientY - N4EY, pg = $("#page");
+  if (!N4EON) {
+    if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { N4EX = null; return; }   // scrolling
+    if (dx > 10 && dx > Math.abs(dy) * 1.2) { N4EON = true; pg.style.transition = "none"; }
+    else return;
+  }
+  e.preventDefault();
+  N4EDX = Math.max(0, dx); pg.style.transform = "translateX(" + N4EDX + "px)";
+}, { passive: false });
 document.addEventListener("touchend", () => {
-  if (N4EX == null) return; N4EX = null;
-  const pg = $("#page"), w = pg.clientWidth || 390; pg.style.transition = "transform .28s cubic-bezier(.25,1,.5,1)";
-  if (N4EDX > Math.min(110, w * .3)) {
+  if (N4EX == null) return; N4EX = null; if (!N4EON) return; N4EON = false;
+  const pg = $("#page"), w = pg.clientWidth || 390, fast = N4EDX > 50 && Date.now() - N4ET < 260;
+  pg.style.transition = "transform .28s cubic-bezier(.25,1,.5,1)";
+  if (N4EDX > w * .3 || fast) {
     pg.style.transform = "translateX(" + w + "px)";
-    setTimeout(() => { pg.style.transition = "none"; pg.style.transform = ""; ACT.pageBack(); }, 240);
+    setTimeout(() => { pg.style.transition = "none"; pg.style.transform = ""; ACT.pageBack(); setTimeout(() => { pg.style.transition = ""; }, 30); }, 240);
   } else { pg.style.transform = ""; setTimeout(() => { pg.style.transition = ""; }, 300); }
 });
+document.addEventListener("touchcancel", () => { if (N4EON) { const pg = $("#page"); pg.style.transition = ""; pg.style.transform = ""; } N4EX = null; N4EON = false; });

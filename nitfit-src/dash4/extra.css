@@ -19,3 +19,6 @@
 @keyframes n4inr{from{transform:translateX(36px);opacity:.25}to{transform:none;opacity:1}}
 .n4 .n4-dayb.n4-inl{animation:n4inl .34s cubic-bezier(.25,1,.5,1)}
 .n4 .n4-dayb.n4-inr{animation:n4inr .34s cubic-bezier(.25,1,.5,1)}
+/* 14.4: the ring arrow rides the tip all the way, then pops once when the ring has filled */
+@keyframes n4pop{0%{transform:scale(1)}45%{transform:scale(1.4)}100%{transform:scale(1)}}
+.n4 .n4-pop{animation:n4pop .42s cubic-bezier(.3,1.4,.5,1) .9s 1 both}

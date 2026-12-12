@@ -2083,3 +2083,13 @@ body.ringing .d2 .head,body.ringing .spnav,body.ringing .nph{
    The profile is reached from the NI picture at the top right of the Dashboard. */
 #tabs .tyou{display:none!important}
 #tabs{left:calc(50% - 118px);width:236px;gap:0}
+/* 14.4 (Nit, 12 Dec 2026): a bigger, roomier tab bar like Apple Fitness's, still centred, three tabs */
+#tabs{left:calc(50% - 140px);width:280px;height:62px}
+#tabs .tcap{border-radius:31px;padding:0 4px}
+#tabs .tcap > button{height:54px;border-radius:27px;gap:3px}
+#tabs .tcap .pill{top:4px;height:54px;border-radius:27px}
+#tabs .tic{width:27px;height:27px}
+#tabs .tic svg{width:26px;height:26px}
+#tabs [data-tab="dashboard"] .tic svg{width:27px;height:27px}
+#tabs [data-tab="levels"] .tic svg{width:27px;height:27px}
+#tabs .tlb{font-size:11.5px}

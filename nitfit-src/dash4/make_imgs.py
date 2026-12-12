@@ -4,7 +4,7 @@ from PIL import Image
 import numpy as np, os
 A = 'assets/body-v4/'; O = 'assets/r4/'
 G = ["Chest","Upper Back","Lats","Traps","Front Delts","Side Delts","Rear Delts","Biceps","Triceps","Forearms","Neck","Abs","Obliques","Lower Back","Glutes","Quads","Hamstrings","Adductors","Calves","Upper Chest","Mid Chest","Lower Chest","Abductors","Outer Calf","Inner Calf"]
-def make(view, muscles, crop, w, out):
+def make(view, muscles, crop, w, out, body_only=False):
     b = np.asarray(Image.open(A + view + '.webp').convert('RGBA')).astype(float); mk = np.zeros(b.shape[:2])
     for mu in muscles:
         m = Image.open(A + 'm/%s-%d.png' % (view, G.index(mu) + 1)).convert('LA').resize((b.shape[1], b.shape[0]), Image.LANCZOS)
@@ -17,7 +17,23 @@ def make(view, muscles, crop, w, out):
     rgb = dark * (1 - mk[..., None]) + b[..., :3] * mk[..., None]
     im = Image.fromarray(np.dstack([np.clip(rgb, 0, 255), b[..., 3]]).astype(np.uint8), 'RGBA')
     sx = b.shape[1] / 1500; crop = tuple(round(v * sx) for v in crop)
-    im = im.crop(crop); im = im.resize((w, round(w * im.size[1] / im.size[0])), Image.LANCZOS); im.save(O + out, 'WEBP', quality=88)
+    im = im.crop(crop)
+    if body_only:
+        # 14.4: leg days show no arms or hands (Nit, 12 Dec): keep only the body that joins the middle
+        from PIL import ImageDraw, ImageFilter
+        fm = 0
+        for arm in ('Forearms', 'Biceps', 'Triceps'):
+            f = A + 'm/%s-%d.png' % (view, G.index(arm) + 1)
+            if not os.path.exists(f): continue
+            fa = np.asarray(Image.open(f).convert('LA').resize((b.shape[1], b.shape[0])).crop(crop)).astype(float)
+            fm = np.maximum(fm, (fa[..., 1] / 255.0) * (fa[..., 0] / 255.0))
+        fm = np.asarray(Image.fromarray((np.asarray(fm) * 255).astype(np.uint8)).filter(ImageFilter.MaxFilter(9))).astype(float) / 255
+        al = Image.fromarray((np.asarray(im.getchannel('A')).astype(float) * (fm < .2)).astype(np.uint8))
+        bw = al.point(lambda v: 255 if v > 24 else 0)
+        ImageDraw.floodfill(bw, (bw.width // 2, 12), 128)
+        keep = bw.point(lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(5))
+        im.putalpha(Image.fromarray((np.asarray(al).astype(float) * np.asarray(keep) / 255).astype(np.uint8)))
+    im = im.resize((w, round(w * im.size[1] / im.size[0])), Image.LANCZOS); im.save(O + out, 'WEBP', quality=88)
     print(out, im.size)
 # same framing for every muscle card: head to hips, 1000 x 1520 of the 1500 x 3072 picture
 CROP = (250, 40, 1250, 1560)
@@ -44,5 +60,21 @@ make('front', ['Front Delts', 'Side Delts'], CROP, 180, 'day-b-front.webp')
 make('back', ['Lats', 'Upper Back', 'Rear Delts', 'Traps', 'Side Delts'], CROP, 180, 'day-b-back.webp')
 make('front', ['Upper Chest', 'Mid Chest', 'Lower Chest', 'Biceps'], CROP, 180, 'day-c-front.webp')
 make('back', ['Triceps', 'Rear Delts'], CROP, 180, 'day-c-back.webp')
-make('front', ['Quads', 'Adductors'], (250, 1100, 1250, 2620), 180, 'day-l-front.webp')
-make('back', ['Hamstrings', 'Glutes'], (250, 1100, 1250, 2620), 180, 'day-l-back.webp')
+# 14.4 leg day: core to feet, no arms; quads, hamstrings, glutes and calves
+LOW = (420, 880, 1080, 3060)
+make('front', ['Quads', 'Adductors', 'Inner Calf'], LOW, 180, 'day-l-front.webp', True)
+make('back', ['Glutes', 'Hamstrings', 'Outer Calf', 'Inner Calf'], LOW, 180, 'day-l-back.webp', True)
+# push day: chest, front and side delts, triceps. pull day: lats, upper back, rear delts, traps, biceps
+make('front', ['Upper Chest', 'Mid Chest', 'Lower Chest', 'Front Delts', 'Side Delts'], CROP, 180, 'day-p-front.webp')
+make('back', ['Triceps', 'Side Delts'], CROP, 180, 'day-p-back.webp')
+make('front', ['Biceps'], CROP, 180, 'day-u-front.webp')
+make('back', ['Lats', 'Upper Back', 'Rear Delts', 'Traps'], CROP, 180, 'day-u-back.webp')
+# exercise rows for leg exercises
+LR = (330, 1250, 1170, 2250)
+make('front', ['Quads'], LR, 132, 't-quads.webp')
+make('back', ['Hamstrings'], LR, 132, 't-hams.webp')
+make('back', ['Outer Calf', 'Inner Calf'], (330, 1900, 1170, 2900), 132, 't-calves.webp')
+make('back', ['Glutes', 'Hamstrings', 'Outer Calf', 'Inner Calf'], (330, 1250, 1170, 2900), 132, 't-slegs-b.webp')
+# 14.4 session rows for the push and pull days
+make('front', ['Upper Chest', 'Mid Chest', 'Lower Chest', 'Front Delts', 'Side Delts'], FR, 132, 't-spush.webp')
+make('back', ['Lats', 'Upper Back', 'Rear Delts', 'Traps'], BK, 132, 't-spull.webp')

@@ -397,3 +397,29 @@ body.shbody{background:#000;padding-top:40px}
 .wst div{display:flex;flex-direction:column-reverse;justify-content:flex-end;align-items:flex-start;padding:0;border:0}
 .wst b{font:600 17px/20px var(--r)}
 .wst span{font:400 12px/15px var(--t)}
+/* ===== 14.4 (Nit's review of 14.3, 12 Dec 2026) ===== */
+/* glow: smooth, and kept INSIDE the graph box (Nit: it looked rough and spilled out) */
+.glow::before{display:none}
+.blk.k-move::before{display:none}
+.ch .pl::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:2px;
+  background:radial-gradient(120% 95% at 50% 100%,color-mix(in oklab,var(--c) 16%,transparent) 0%,color-mix(in oklab,var(--c) 9%,transparent) 38%,color-mix(in oklab,var(--c) 3%,transparent) 70%,transparent 100%)}
+.ch .pl > *{position:absolute}
+.ch .bars{z-index:1}
+.mvg::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(100% 120% at 50% 100%,color-mix(in oklab,var(--c) 14%,transparent) 0%,color-mix(in oklab,var(--c) 5%,transparent) 55%,transparent 100%)}
+/* scale weight page: room to breathe, the graph fills the screen and Average sits at the bottom */
+.scalepg{min-height:100vh;display:flex;flex-direction:column}
+.scalepg #n4in{flex:1;display:flex;flex-direction:column}
+.scalepg .ch{height:clamp(300px,calc(100vh - 360px),470px)}
+.scalepg #n4pill{margin-top:auto;padding:24px 0 max(24px,env(safe-area-inset-bottom))}
+.scalepg #n4below{display:none}
+/* "No weigh-in yet today": dead centre of the graph */
+.empty{left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center}
+/* leg days: the full lower body, a bit taller, moved right so it never touches the number */
+.sg .bodyday.legs{justify-content:flex-end;padding-right:12px;gap:10px}
+.sg .bodyday.legs img{height:96px}
+/* Exercises card on the Training score page: axis like the Scale weight card (tall ticks at the labels, dots between) */
+.ebt{position:relative;height:9px;margin-top:3px;display:grid}
+.ebt i{position:relative}
+.ebt i::before{content:"";position:absolute;left:50%;top:3px;width:2px;height:2px;margin-left:-1px;border-radius:50%;background:rgba(235,235,245,.32)}
+.ebt i.tk::before{top:0;width:1.6px;height:8px;margin-left:-.8px;border-radius:1px;background:rgba(235,235,245,.45)}
+.ebx{margin-top:3px;font:600 10px/12px var(--t);color:rgba(235,235,245,.6)}
