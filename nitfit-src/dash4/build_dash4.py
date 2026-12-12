@@ -200,6 +200,21 @@ wv_sets = [sets.get(WK0 + dt.timedelta(i), 0) for i in range(7)]
 wv_ex = [ex.get(WK0 + dt.timedelta(i), 0) for i in range(7)]
 ti = TODAY.weekday()
 wkm = [sess[d][1] for d in sets if d >= WK0]; tmin = sum(wkm)
+# 14.4.1 dashboard Workouts card: a small line graph of minutes trained each day this week (Nit: a graph, not bars)
+def wo_graph():
+    W_, H_ = 138, 40; xs = lambda i: (i + .5) / 7 * W_
+    mins = [sess[WK0 + dt.timedelta(i)][1] if (WK0 + dt.timedelta(i)) in sess else 0 for i in range(7) if WK0 + dt.timedelta(i) <= TODAY]
+    lo = max(0, min(mins) - 8); hi = max(mins) + 3; ys = lambda m: 4 + (1 - (m - lo) / (hi - lo)) * (H_ - 8)
+    P = [(xs(i), ys(m)) for i, m in enumerate(mins)]
+    line = smooth(P)
+    g = '<svg class="wog" viewBox="0 0 %d %d" width="100%%" height="%d"><defs><linearGradient id="n4wog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".35"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>' % (W_, H_, H_)
+    g += '<path d="%s L%.1f %d L%.1f %d Z" fill="url(#n4wog)"/>' % (line, P[-1][0], H_, P[0][0], H_)
+    g += '<path d="%s" fill="none" stroke="var(--c)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' % line
+    g += ''.join('<circle cx="%.1f" cy="%.1f" r="2.2" fill="var(--c)"/>' % p for p in P[:-1])
+    g += '<circle cx="%.1f" cy="%.1f" r="3.4" fill="var(--c)" stroke="#1C1C1E" stroke-width="1.5"/></svg>' % P[-1]
+    lab = ''.join('<span%s>%s</span>' % (' class="on"' if i == TODAY.weekday() else '', l) for i, l in enumerate('MTWTFSS'))
+    return '<div class="wogw">' + g + '<div class="wx">' + lab + '</div></div>'
+
 wstats = '<div><span>Total time</span><b>%dh %dm</b></div><div><span>Average</span><b>%d min</b></div>' % (tmin // 60, tmin % 60, round(tmin / len(wkm)))
 dots = ''.join('<div><span%s>%s</span><i%s></i></div>' % (' class="on"' if i == ti else '', l, ' class="y"' if (WK0 + dt.timedelta(i)) in sets else '') for i, l in enumerate('MTWTFSS'))
 c35 = ''
@@ -207,6 +222,7 @@ start = TODAY - dt.timedelta(34 + 0)
 for d in drange(TODAY - dt.timedelta(34), TODAY):
     c35 += '<i class="%s"></i>' % (wstate(d) or ('t' if d == TODAY else ''))
 nwk = sum(1 for d in sets if d >= WK0)
+wograph = wo_graph()
 lat7 = tot(lats, TODAY - dt.timedelta(6), TODAY); sd7 = tot(sd, TODAY - dt.timedelta(6), TODAY)
 dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href="a-account.html" aria-label="Account">NI</a></div><div class="dpad">'
   '<a class="card ring k-score" href="a-score.html"><b class="ct">Training score</b>' + CHEV +
@@ -218,7 +234,7 @@ dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href=
   '<a class="card row k-weigh" data-a="weightSheet"><b class="ct">Morning weigh-in</b><span class="rv"><b class="cc @WCLS@">@WKG@<small>kg</small></b>' + RCH + '</span></a>'
   '<a class="sech" href="a-insights.html">Insights &amp; analytics' + SCH + '</a>'
   '<div class="g2">'
-  '<a class="card mini ins k-work" href="a-workouts.html"><b class="ct">Workouts</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(nwk) + '</b><div class="wst">' + wstats + '</div></a>'
+  '<a class="card mini ins k-work" href="a-workouts.html"><b class="ct">Workouts</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(nwk) + '</b>' + wograph + '</a>'
   '<a class="card mini ins k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>'
   '<a class="card mini ins k-body" href="a-lats.html"><b class="ct">Lats</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-lats.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(lat7) +
   '<a class="card mini ins k-body" href="a-sdelts.html"><b class="ct">Side Delts</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-sidedelts.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(sd7) +

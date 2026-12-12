@@ -78,3 +78,11 @@ make('back', ['Glutes', 'Hamstrings', 'Outer Calf', 'Inner Calf'], (330, 1250, 1
 # 14.4 session rows for the push and pull days
 make('front', ['Upper Chest', 'Mid Chest', 'Lower Chest', 'Front Delts', 'Side Delts'], FR, 132, 't-spush.webp')
 make('back', ['Lats', 'Upper Back', 'Rear Delts', 'Traps'], BK, 132, 't-spull.webp')
+# 14.4.1 upper-body days: the full arms down to the wrist, not cut off (Nit, 12 Dec)
+ARMS = (170, 40, 1330, 1385)
+for t, fm, bm in [('p', ['Upper Chest', 'Mid Chest', 'Lower Chest', 'Front Delts', 'Side Delts'], ['Triceps', 'Side Delts']),
+                  ('u', ['Biceps'], ['Lats', 'Upper Back', 'Rear Delts', 'Traps']),
+                  ('b', ['Front Delts', 'Side Delts'], ['Lats', 'Upper Back', 'Rear Delts', 'Traps', 'Side Delts']),
+                  ('c', ['Upper Chest', 'Mid Chest', 'Lower Chest', 'Biceps'], ['Triceps', 'Rear Delts'])]:
+    make('front', fm, ARMS, 200, 'day-%s-front.webp' % t)
+    make('back', bm, ARMS, 200, 'day-%s-back.webp' % t)
