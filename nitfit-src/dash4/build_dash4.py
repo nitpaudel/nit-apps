@@ -202,8 +202,10 @@ ti = TODAY.weekday()
 wkm = [sess[d][1] for d in sets if d >= WK0]; tmin = sum(wkm)
 # 14.4.1 dashboard Workouts card: a small line graph of minutes trained each day this week (Nit: a graph, not bars)
 def wo_graph():
-    W_, H_ = 138, 40; xs = lambda i: (i + .5) / 7 * W_; ys = lambda m: 4 + (1 - m / 80) * (H_ - 8)
-    P = [(xs(i), ys(sess[WK0 + dt.timedelta(i)][1] if (WK0 + dt.timedelta(i)) in sess else 0)) for i in range(7) if WK0 + dt.timedelta(i) <= TODAY]
+    W_, H_ = 138, 40; xs = lambda i: (i + .5) / 7 * W_
+    mins = [sess[WK0 + dt.timedelta(i)][1] if (WK0 + dt.timedelta(i)) in sess else 0 for i in range(7) if WK0 + dt.timedelta(i) <= TODAY]
+    lo = max(0, min(mins) - 8); hi = max(mins) + 3; ys = lambda m: 4 + (1 - (m - lo) / (hi - lo)) * (H_ - 8)
+    P = [(xs(i), ys(m)) for i, m in enumerate(mins)]
     line = smooth(P)
     g = '<svg class="wog" viewBox="0 0 %d %d" width="100%%" height="%d"><defs><linearGradient id="n4wog" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".35"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>' % (W_, H_, H_)
     g += '<path d="%s L%.1f %d L%.1f %d Z" fill="url(#n4wog)"/>' % (line, P[-1][0], H_, P[0][0], H_)
