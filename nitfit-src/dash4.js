@@ -18,18 +18,38 @@ function n4bars(r, avgOn, pick) {
   r.ticks.forEach(t => { h += '<span class="n4-hl" style="bottom:' + ((t - b0) / top * 100) + '%"><b>' + n4axis(t) + "</b></span>"; });
   (r.vl || []).forEach(x => { h += '<span class="n4-vl" style="left:' + (x * 100) + '%"></span>'; });
   h += '<div class="n4-bars">';
-  if (r.dots) r.bars.forEach((v, i) => { if (!v) return; const lo = r.lo[i], hi = r.hi[i];
+  if (r.line) h += n4line(r, n, b0, top, pick);
+  else if (r.dots) r.bars.forEach((v, i) => { if (!v) return; const lo = r.lo[i], hi = r.hi[i];
     // weight, like Apple Health: a dot for one weigh-in, a soft capsule from lowest to highest for many
     h += '<em data-i="' + i + '" class="n4-dot' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:calc(" + ((lo - b0) / top * 100) + "% - 4px);height:calc(" + ((hi - lo) / top * 100) + '% + 8px)"></em>'; });
   else r.bars.forEach((v, i) => { if (!v) return; const w = bw / n * 100, l = (i + (1 - bw) / 2) / n * 100;
     h += '<em data-i="' + i + '"' + (i === pick ? ' class="n4-sel"' : "") + ' style="left:' + l + "%;width:" + w + "%;height:" + Math.max(.6, (v - b0) / top * 100) + '%"></em>'; });
   h += "</div>";
-  if (r.avg) { const f = r.avg.from || 0, l = (f + (1 - bw) / 2) / n * 100;
+  if (r.avg && !r.line) { const f = r.avg.from || 0, l = (f + (1 - bw) / 2) / n * 100;
     h += '<span class="n4-av" style="bottom:' + ((r.avg.v - b0) / top * 100) + "%;left:" + l + '%"><b>' + r.avg.text + "</b></span>"; }
   if (r.empty) h += '<div class="n4-empty">' + r.empty + "</div>";
   h += '</div><div class="n4-xl">';
   (r.xl || []).forEach(s => { h += '<span class="' + (s.c ? "n4-c" : "") + (s.on ? " n4-on" : "") + '" style="left:' + (s.x * 100) + '%">' + s.t + "</span>"; });
   return h + "</div></div>";
+}
+// smooth curve through points (Catmull-Rom as cubic curves), like the dashboard Scale weight card
+function n4smooth(P) {
+  if (P.length < 2) return P.length ? "M" + P[0][0] + " " + P[0][1] : "";
+  let d = "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
+  for (let i = 0; i < P.length - 1; i++) {
+    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
+    d += " C" + [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]].map(v => v.toFixed(1)).join(" ");
+  }
+  return d;
+}
+// 14.3: scale weight as a real line graph with very tiny dots; the Average curve draws in from the left
+function n4line(r, n, b0, top, pick) {
+  const X = i => (i + .5) / n * 1000, Y = v => (1 - (v - b0) / top) * 1000;
+  const P = [], A = []; r.bars.forEach((v, i) => { if (v) { P.push([X(i), Y(v)]); A.push([X(i), Y(r.av[i])]); } });
+  let h = '<svg class="n4-lg" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(P) + '" vector-effect="non-scaling-stroke"/></svg>';
+  if (A.length > 1) h += '<div class="n4-lgav"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(A) + '" vector-effect="non-scaling-stroke"/></svg></div>';
+  r.bars.forEach((v, i) => { if (v) h += '<i class="n4-lgd' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:" + ((v - b0) / top * 100) + '%"></i>'; });
+  return h;
 }
 // the part of an inside page under the D W M 6M Y switch
 function n4inner(k) {
@@ -116,10 +136,25 @@ const n4dt = s => { const p = s.split("-").map(Number); return new Date(p[0], p[
 const n4iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const n4add = (s, n) => { const d = n4dt(s); d.setDate(d.getDate() + n); return n4iso(d); };
 const n4mon0 = s => { const d = n4dt(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return n4iso(d); };   // Monday of that week
+// 14.3: the Training score page uses the real today. Dummy days run to 11 Dec; any later day up to
+// today gets a quiet dummy day (today itself: the day has only just begun, like Apple's morning ring)
+(function n4fill() {
+  const t = new Date(), real = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  let d = Object.keys(N4DAY).sort().pop();
+  while (d < real) {
+    const p = d.split("-").map(Number), x = new Date(p[0], p[1] - 1, p[2] + 1);
+    d = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+    let a = (+d.replace(/-/g, "")) >>> 0; const R = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
+    const st = d === real ? 245 : 1500 + Math.round(R() * 5000), k = d === real ? 21 : 110 + Math.round(R() * 170);
+    N4DAY[d] = { f: d === real ? .04 : +(.12 + R() * .2).toFixed(3), s: 0, x: [], t: "", k, kt: k + (d === real ? 380 : 800), st, di: +(st * .00073).toFixed(2), el: d === real ? 1 : 3 + Math.round(R() * 30), h: 0 };
+  }
+  window.N4REAL = real;
+})();
+const N4TODAY = window.N4REAL;
 // a ring, the same maths as dial() in build_dash4.py. still: drawn finished, with no animation
 function n4dial(size, w, f, kcls, arrow, still) {
   const m = size / 2, r = (size - w) / 2, c = 2 * Math.PI * r; f = Math.max(0, Math.min(1, f || 0));
-  const half = (w / 2) / r * 180 / Math.PI, L = Math.max(0, c * f - w), off = c - L, rot = Math.max(0, f * 360 - half * .9);
+  const half = (w / 2) / r * 180 / Math.PI, L = Math.max(.01, c * f - w), off = c - L, rot = f < 1 ? half : Math.max(0, f * 360 - half * .9);
   let s = '<svg class="dsv ' + kcls + '"' + (still ? "" : ' data-f="' + f.toFixed(5) + '" data-off="' + off.toFixed(3) + '" data-rot="' + rot.toFixed(3) + '"')
     + ' width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">'
     + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="var(--trk)" stroke-width="' + w + '"/>';
@@ -160,17 +195,17 @@ function n4week(iso) {
 }
 function n4ord(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 function n4dayword(iso) { return iso === N4TODAY ? "Today" : iso === n4add(N4TODAY, -1) ? "Yesterday" : n4dt(iso).getDate() + " " + N4MON[n4dt(iso).getMonth()].slice(0, 3); }
-function n4title(iso) { const d = n4dt(iso); return (iso === N4TODAY ? "Today, " : N4WD[d.getDay()] + " ") + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + " " + d.getFullYear(); }
+function n4title(iso) { const d = n4dt(iso); return (iso === N4TODAY ? "Today " : N4WD[d.getDay()] + " ") + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + " " + d.getFullYear(); }
 function n4scorePage(iso) {
   const rec = N4DAY[iso] || N4DAY[N4TODAY];
-  const body = rec.t ? '<div class="n4-bodyday"><img decoding="async" src="r4/day-' + rec.t + '-front.webp" alt=""><img decoding="async" src="r4/day-' + rec.t + '-back.webp" alt=""></div>' : '<div class="n4-rest">Rest day</div>';
+  const body = rec.t ? '<div class="n4-bodyday"><img decoding="async" src="r4/day-' + rec.t + '-front.webp" alt=""><img decoding="async" src="r4/day-' + rec.t + '-back.webp" alt=""></div>' : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   const mx = Math.max(5, ...rec.x);
   const exd = rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")
-    + '</div><div class="n4-ebx"><span>1st</span><span>' + n4ord(rec.x.length) + "</span></div>" : '<div class="n4-rest">Rest day</div>';
+    + '</div><div class="n4-ebx"><span>1st</span><span>' + n4ord(rec.x.length) + "</span></div>" : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   return N4P.n4score.h.replace("@TITLE@", n4title(iso)).replace("@WEEK@", n4week(iso)).replace("@DIAL@", n4dial(256, 50, rec.f, "n4-k-score", true))
     .replace("@SCORE@", Math.round(rec.f * 100)).replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
     .replace("@EXN@", rec.x.length).replace("@EXD@", exd).replace("@KCAL@", rec.k).replace("@MOVE@", n4move(rec, iso))
-    .replace("@STEPS@", n4fmt(rec.st)).replace("@DIST@", rec.di).replace("@ELEV@", rec.el);
+    .replace("@STEPS@", n4fmt(rec.st)).replace("@DIST@", (+rec.di).toFixed(2)).replace("@ELEV@", rec.el);
 }
 // go to another day. dir: -1 = an earlier day (slides in from the left), 1 = a later day
 function n4goDay(iso, dir) {
@@ -180,14 +215,14 @@ function n4goDay(iso, dir) {
   const b = $("#n4day"); if (b) b.classList.add(dir == null ? (iso < cur ? "n4-inl" : "n4-inr") : dir < 0 ? "n4-inl" : "n4-inr");
 }
 ACT.n4day = el => n4goDay(el.dataset.d);
-// swipe like NitFit's old day page (and Nit's words): swipe left = yesterday, swipe right = the next day
+// swipe like Apple's day page: finger left to right = yesterday, right to left = the next day
 let N4SX = 0, N4SY = 0;
-document.addEventListener("touchstart", e => { if (!PAGE || PAGE.kind !== "n4score" || !e.touches[0] || $("#n4cal")) return; N4SX = e.touches[0].clientX; N4SY = e.touches[0].clientY; }, { passive: true });
+document.addEventListener("touchstart", e => { if (!PAGE || PAGE.kind !== "n4score" || !e.touches[0] || $("#n4cal") || e.touches[0].clientX < 22) return; N4SX = e.touches[0].clientX; N4SY = e.touches[0].clientY; }, { passive: true });
 document.addEventListener("touchend", e => {
   if (!PAGE || PAGE.kind !== "n4score" || !N4SX || !e.changedTouches[0]) return;
   const dx = e.changedTouches[0].clientX - N4SX, dy = e.changedTouches[0].clientY - N4SY; N4SX = 0;
   if (Math.abs(dx) < 56 || Math.abs(dy) > Math.abs(dx) * .7) return;
-  const cur = PAGE.day || N4TODAY; n4goDay(n4add(cur, dx < 0 ? -1 : 1), dx < 0 ? -1 : 1);
+  const cur = PAGE.day || N4TODAY; n4goDay(n4add(cur, dx > 0 ? -1 : 1), dx > 0 ? -1 : 1);
 }, { passive: true });
 
 // ----- the ring calendar sheet (Apple Fitness's calendar), opened from the calendar button -----
@@ -203,7 +238,7 @@ function n4calHTML() {
     for (let k = 1; k <= n; k++) {
       const iso = n4iso(new Date(y, mo, k)), rec = N4DAY[iso], fu = iso > N4TODAY;
       h += '<button class="n4-cd' + (fu ? " n4-fu" : "") + (iso === N4TODAY ? " n4-td" : "") + (iso === cur ? " n4-cur" : "") + '"' + (rec && !fu ? ' data-a="n4calday" data-d="' + iso + '"' : "")
-        + "><b>" + k + "</b>" + n4dial(38, 7, rec && !fu ? rec.f : 0, "n4-k-score", false, true) + "</button>";
+        + "><b>" + k + "</b>" + n4dial(36, 9, rec && !fu ? rec.f : 0, "n4-k-score", false, true) + "</button>";
     }
     h += "</div></section>"; d = new Date(y, mo + 1, 1);
   }
@@ -238,7 +273,7 @@ ACT.n4share = async () => {
   const text = "Check out my training score from " + short;
   let file = null;
   try {
-    const S = 1080, cv = document.createElement("canvas"); cv.width = S; cv.height = S;
+    const S = 720, cv = document.createElement("canvas"); cv.width = S; cv.height = S;
     let g; try { g = cv.getContext("2d", { colorSpace: "display-p3" }); } catch (e) { g = null; } if (!g) g = cv.getContext("2d");
     const p3 = CSS.supports && CSS.supports("color", "color(display-p3 1 1 1)");
     const col = p3 ? "color(display-p3 .924 .400 .130)" : "#FA5F00", trk = p3 ? "color(display-p3 .27 .12 .05)" : "#43200C";
@@ -247,17 +282,41 @@ ACT.n4share = async () => {
     g.lineWidth = w; g.lineCap = "round"; g.strokeStyle = trk; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
     const a0 = -Math.PI / 2, a1 = a0 + Math.PI * 2 * f;
     if (f > 0) { g.strokeStyle = col; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke();
-      // the arrow at the head of the ring, like the app's ring
-      g.save(); g.translate(cx + r * Math.cos(a1), cy + r * Math.sin(a1)); g.rotate(a1 + Math.PI / 2); g.scale(w / 19, w / 19);
+      // the arrow on the start of the ring, like Apple's ring
+      g.save(); g.translate(cx + r * Math.cos(a0), cy + r * Math.sin(a0)); g.rotate(a0 + Math.PI / 2); g.scale(w / 19, w / 19);
       g.strokeStyle = "#000"; g.lineWidth = 1.65; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); g.moveTo(-4.4, 0); g.lineTo(3.2, 0); g.moveTo(.2, -3.4); g.lineTo(3.6, 0); g.lineTo(.2, 3.4); g.stroke(); g.restore(); }
     g.textAlign = "center"; g.fillStyle = col; g.font = "600 92px -apple-system, system-ui, sans-serif"; g.fillText(Math.round(f * 100) + "/100", cx, S * .86);
     g.fillStyle = "rgba(235,235,245,.6)"; g.font = "400 44px -apple-system, system-ui, sans-serif"; g.fillText(long, cx, S * .935);
     const blob = await new Promise(res => cv.toBlob(res, "image/png"));
-    if (blob) file = new File([blob], "NitFit training score " + iso + ".png", { type: "image/png" });
+    if (blob) file = new File([blob], "Training score.png", { type: "image/png" });
   } catch (e) { file = null; }
   try {
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], text });
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: text, text });
     else if (navigator.share) await navigator.share({ text });
     else if (file) { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
   } catch (e) { /* closed the share sheet */ }
 };
+
+// 14.3: back swipe on the inside pages, like iOS: put a finger on the left edge and drag right.
+// It starts only at the very edge, so it never fights a graph. Not on the Training score page,
+// where a swipe changes the day.
+let N4EX = null, N4EY = 0, N4EDX = 0;
+document.addEventListener("touchstart", e => {
+  N4EX = null; const t = e.touches[0];
+  if (!t || !PAGE || !PAGE.kind || !PAGE.kind.startsWith("n4") || PAGE.kind === "n4score" || $("#n4cal") || t.clientX > 22) return;
+  N4EX = t.clientX; N4EY = t.clientY; N4EDX = 0; $("#page").style.transition = "none";
+}, { passive: true });
+document.addEventListener("touchmove", e => {
+  if (N4EX == null || !e.touches[0]) return;
+  const dx = e.touches[0].clientX - N4EX, dy = e.touches[0].clientY - N4EY;
+  if (N4EDX === 0 && Math.abs(dy) > Math.abs(dx) + 4) { N4EX = null; $("#page").style.transform = ""; return; }
+  N4EDX = Math.max(0, dx); $("#page").style.transform = "translateX(" + N4EDX + "px)";
+}, { passive: true });
+document.addEventListener("touchend", () => {
+  if (N4EX == null) return; N4EX = null;
+  const pg = $("#page"), w = pg.clientWidth || 390; pg.style.transition = "transform .28s cubic-bezier(.25,1,.5,1)";
+  if (N4EDX > Math.min(110, w * .3)) {
+    pg.style.transform = "translateX(" + w + "px)";
+    setTimeout(() => { pg.style.transition = "none"; pg.style.transform = ""; ACT.pageBack(); }, 240);
+  } else { pg.style.transform = ""; setTimeout(() => { pg.style.transition = ""; }, 300); }
+});

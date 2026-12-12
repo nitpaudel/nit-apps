@@ -116,7 +116,7 @@ ICON_BARS = '<svg viewBox="0 0 24 24"><g fill="currentColor"><rect x="3.5" y="13
 
 def dial(size, w, f, kcls, arrow=False):
     m = size/2; r = (size-w)/2; c = 2*math.pi*r; f = max(0, min(1, f)); half = (w/2)/r*180/math.pi
-    L = max(0, c*f - w); off = c - L; rot = max(0, f*360 - half*.9)
+    L = max(.01, c*f - w); off = c - L; rot = half if f < 1 else max(0, f*360 - half*.9)
     n = lambda x: ('%.3f' % x).rstrip('0').rstrip('.')
     s = '<svg class="dsv %s" data-f="%.5f" data-off="%.3f" data-rot="%.3f" width="%d" height="%d" viewBox="0 0 %d %d">' % (kcls, f, off, rot, size, size, size, size)
     s += '<circle cx="%s" cy="%s" r="%.2f" fill="none" stroke="var(--trk)" stroke-width="%s"/>' % (n(m), n(m), r, n(w))
@@ -157,16 +157,22 @@ def scale_card():
     X = lambda i: i / 29 * (W - 8) + 4; Y = lambda v: top + (1 - (v - lo) / (hi - lo)) * (H - top - bot)
     P = [(X(i), Y(v)) for i, v in pts]; A = [(X(pts[k][0]), Y(run[k])) for k in range(len(pts))]
     line = smooth(P); aline = smooth(A)
-    svg = '<svg class="scg" viewBox="0 0 %d %d" preserveAspectRatio="none" width="100%%" height="%d">' % (W, H + 22, H + 22)
+    svg = '<svg class="scg" viewBox="0 0 %d %d" preserveAspectRatio="none" width="100%%" height="%d">' % (W, H + 28, H + 28)
     svg += '<defs><linearGradient id="n4scf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".26"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>'
-    for f in (0, .5, 1):
-        y = top + f * (H - top - bot); svg += '<line x1="0" x2="%d" y1="%.1f" y2="%.1f" stroke="rgba(235,235,245,.12)" stroke-width="1" stroke-dasharray="1 3"/>' % (W, y, y)
     svg += '<path d="%s L%.1f %d L%.1f %d Z" fill="url(#n4scf)"/>' % (line, P[-1][0], H, P[0][0], H)
     svg += '<path d="%s" fill="none" stroke="rgba(235,235,245,.42)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' % aline
     svg += '<path d="%s" fill="none" stroke="var(--c)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' % line
     svg += '<circle cx="%.1f" cy="%.1f" r="3.6" fill="#8E8E93" stroke="#1C1C1E" stroke-width="2"/>' % A[-1]
     svg += '<circle cx="%.1f" cy="%.1f" r="4.6" fill="var(--c)" stroke="#1C1C1E" stroke-width="2"/>' % P[-1]
-    svg += '<text x="0" y="%d" class="sct">%d %s</text><text x="%d" y="%d" class="sct" text-anchor="end">%d %s</text>' % (H + 18, days[0].day, MON[days[0].month - 1], W, H + 18, days[-1].day, MON[days[-1].month - 1])
+    # 14.3: the date axis like Apple's time axis: a tall tick at each label, small dots between, bold grey labels
+    ay = H + 5; mid = days[15]
+    for i in range(30):
+        x = X(i)
+        if i in (0, 15, 29): svg += '<line x1="%.1f" x2="%.1f" y1="%.1f" y2="%.1f" stroke="rgba(235,235,245,.45)" stroke-width="1.6" stroke-linecap="round"/>' % (x, x, ay - 4, ay + 4)
+        else: svg += '<circle cx="%.1f" cy="%.1f" r=".9" fill="rgba(235,235,245,.32)"/>' % (x, ay)
+    svg += '<text x="%.1f" y="%d" class="sct">%d %s</text>' % (X(0) - 1, H + 23, days[0].day, MON[days[0].month - 1])
+    svg += '<text x="%.1f" y="%d" class="sct" text-anchor="middle">%d %s</text>' % (X(15), H + 23, mid.day, MON[mid.month - 1])
+    svg += '<text x="%.1f" y="%d" class="sct" text-anchor="end">%d %s</text>' % (X(29) + 1, H + 23, days[-1].day, MON[days[-1].month - 1])
     svg += '</svg>'
     return ('<a class="card scw k-scale" href="a-scale.html"><b class="ct">Scale weight</b>' + CHEV + '<span class="cs">Last 30 days</span>'
             '<div class="scs"><div><span><i class="dot"></i>Today</span><b class="cc">%.1f<small>kg</small></b></div>'
@@ -175,6 +181,8 @@ def scale_card():
 wv_sets = [sets.get(WK0 + dt.timedelta(i), 0) for i in range(7)]
 wv_ex = [ex.get(WK0 + dt.timedelta(i), 0) for i in range(7)]
 ti = TODAY.weekday()
+wkm = [sess[d][1] for d in sets if d >= WK0]; tmin = sum(wkm)
+wstats = '<div><span>Total time</span><b>%dh %dm</b></div><div><span>Average</span><b>%d min</b></div>' % (tmin // 60, tmin % 60, round(tmin / len(wkm)))
 dots = ''.join('<div><span%s>%s</span><i%s></i></div>' % (' class="on"' if i == ti else '', l, ' class="y"' if (WK0 + dt.timedelta(i)) in sets else '') for i, l in enumerate('MTWTFSS'))
 c35 = ''
 start = TODAY - dt.timedelta(34 + 0)
@@ -192,7 +200,7 @@ dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href=
   '<a class="card row k-weigh" data-a="weightSheet"><b class="ct">Morning weigh-in</b><span class="rv"><b class="cc @WCLS@">@WKG@<small>kg</small></b>' + RCH + '</span></a>'
   '<a class="sech" href="a-insights.html">Insights &amp; analytics' + SCH + '</a>'
   '<div class="g2">'
-  '<a class="card mini ins k-work" href="a-workouts.html"><b class="ct">Workouts</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(nwk) + '</b><div class="dots7">' + dots + '</div></a>'
+  '<a class="card mini ins k-work" href="a-workouts.html"><b class="ct">Workouts</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(nwk) + '</b><div class="wst">' + wstats + '</div></a>'
   '<a class="card mini ins k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>'
   '<a class="card mini ins k-body" href="a-lats.html"><b class="ct">Lats</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-lats.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(lat7) +
   '<a class="card mini ins k-body" href="a-sdelts.html"><b class="ct">Side Delts</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-sidedelts.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(sd7) +
@@ -245,10 +253,10 @@ for d in drange(D(2026, 10, 1), TODAY):
     kcal = random.randint(390, 560) if tr else random.randint(110, 280)
     rec = dict(f=round(f, 3), s=sets.get(d, 0), x=(split_sets(sets[d], ex[d], d.toordinal()) if tr else []),
                t=(sess[d][0][0].lower() if tr else ''), k=kcal, kt=kcal + random.randint(780, 900), st=steps,
-               di=round(steps * .00073, 1), el=random.randint(3, 38), h=(7 if tr else 0))
+               di=round(steps * .00073, 2), el=random.randint(3, 38), h=(7 if tr else 0))
     N4DAY[d.isoformat()] = rec
-N4DAY[TODAY.isoformat()].update(f=.88, s=sets[TODAY], x=[r[2] for r in EXD], t='b', k=486, kt=1312, st=4218, di=3.1, el=24)
-EXTRA_JS = 'const N4DAY = ' + json.dumps(N4DAY, separators=(',', ':')) + ';\nconst N4TODAY = "' + TODAY.isoformat() + '";\n'
+N4DAY[TODAY.isoformat()].update(f=.88, s=sets[TODAY], x=[r[2] for r in EXD], t='b', k=486, kt=1312, st=4218, di=3.13, el=24)
+EXTRA_JS = 'const N4DAY = ' + json.dumps(N4DAY, separators=(',', ':')) + ';\n'
 score = ('<div class="snav"><a class="circ" href="a-dash.html" data-back="a-dash.html" aria-label="Back">' + BACK + '</a><div class="tt">@TITLE@</div>'
   '<div class="caps"><i data-a="n4cal" aria-label="Calendar">' + CAL + '</i><i data-a="n4share" aria-label="Share">' + SHARE + '</i></div></div>'
   '<div class="swk k-score">@WEEK@</div>'
@@ -270,9 +278,9 @@ def nav(title, extra='<span class="sp"></span>'):
     return '<div class="nav"><a class="circ" href="a-dash.html" data-back="a-dash.html" aria-label="Back">' + BACK + '</a><h1>' + title + '</h1>' + extra + '</div>'
 def sth(name):
     return 'sback' if name.startswith('Back') else 'schest' if name.startswith('Chest') else 'slegs'
-def li(name, sub, right, th=None, rn=False):
+def li(name, sub, right, th=None, rn=False, arrow=True):
     t = '<span class="tm"><img decoding="async" src="img/t-%s.webp" alt=""></span>' % th if th else ''
-    return '<div class="li%s">%s<div class="m"><b>%s</b><span>%s</span></div><em%s>%s</em>%s</div>' % (' th' if th else '', t, name, sub, ' class="n"' if rn else '', right, RCH)
+    return '<div class="li%s">%s<div class="m"><b>%s</b><span>%s</span></div><em%s>%s</em>%s</div>' % (' th' if th else '', t, name, sub, ' class="n"' if rn else '', right, RCH if arrow else '')
 def plural(n, w): return '%g %s' % (n, w if n == 1 else w + 's')
 
 # --- Sets
@@ -297,11 +305,7 @@ doc('a-ex', '<div class="pg glow k-ex">' + nav('Exercises') + '<div id="app"></d
 # --- Workouts
 wo = {d: 1 for d in sets}
 WR = ranges_for(wo, 'workouts', hours({7: 1}))
-WR['D'] = dict(kind='bars', label='Total', value='1', bars=[0]*7 + [1] + [0]*16, max=1, ticks=[0, 1], bw=.7, vl=[0, .25, .5, .75, 1],
-               xl=[dict(x=i/4, t=t) for i, t in enumerate(['12 am','6 am','12 pm','6 pm'])], tips=['%d:00' % h for h in range(24)])
-WR['D']['bars'] = [0]*24; WR['D']['bars'][7] = 1
-circ = ''.join('<div><span%s>%s</span><i%s>%s</i></div>' % (' class="on"' if i == ti else '', l, ' class="y"' if (WK0 + dt.timedelta(i)) in sets else '', TICK if (WK0 + dt.timedelta(i)) in sets else '') for i, l in enumerate('MTWTFSS'))
-WR['W'] = dict(kind='html', label='Total', value=str(nwk), html='<div class="circ7">' + circ + '</div>')
+for k in ('D', 'W', 'M'): WR[k].update(max=2, ticks=[0, 1, 2])
 def month_cal(y, mo, marks, today=None, upto=None):
     first = D(y, mo, 1); n = ((D(y, mo+1, 1) if mo < 12 else D(y+1, 1, 1)) - first).days
     h = '<div class="mcal"><div class="mh">' + ''.join('<span>%s</span>' % l for l in 'MTWTFSS') + '</div><div class="mg">'
@@ -311,11 +315,9 @@ def month_cal(y, mo, marks, today=None, upto=None):
         if d == today and d not in marks: c = 't'
         h += '<i class="%s">%d</i>' % (c, k)
     return h + '</div></div>'
-mcnt = sum(1 for d in sets if d >= M0)
-WR['M'] = dict(kind='html', label='Total', value=str(mcnt), html='<div class="calc" style="background:transparent;padding:0;margin:10px 4px 0"><h3 style="padding:4px 16px 8px">November</h3>' + month_cal(2026, 11, sets) + '<h3 style="padding:16px 16px 8px">December</h3>' + month_cal(2026, 12, sets, TODAY) + '</div>')
 below_w = '<h2 class="sh">Sessions</h2><div class="list">' + ''.join(li(sess[d][0], '%d %s, %d min' % (d.day, MON[d.month-1], sess[d][1]), plural(sets[d], 'set'), sth(sess[d][0])) for d in sorted((x for x in sets if x >= WK0), reverse=True)) + '</div>'
 doc('a-workouts', '<div class="pg glow k-work">' + nav('Workouts') + '<div id="app"></div></div>', '',
-    dict(unit='workouts', ranges=WR, avgRanges=['6M', 'Y'], below={'all': below_w}) | {'def': 'W'})
+    dict(unit='workouts', ranges=WR, avgRanges=['M', '6M', 'Y'], below={'all': below_w}) | {'def': 'W'})
 
 # --- Muscle pages
 def muscle_page(name, fn, m, img, rows, hourly):
@@ -327,33 +329,40 @@ muscle_page('Lats', 'a-lats', lats, 'm-lats.webp', [r for r in EXW if r[3] == 'l
 muscle_page('Side Delts', 'a-sdelts', sd, 'm-sidedelts.webp', [r for r in EXW if r[3] == 'sidedelts'] + [('Cable lateral raise (cuff)','Back + Shoulders B',5,'sidedelts')], hours({7: 4, 8: 2}))
 
 # --- Scale weight (line + dots, tight kg range)
-def wbars(slots_days, tips, xl, vl, bw, label='Average'):
+def wbars(slots_days, tips, xl, vl, bw, label='Today', win=7):
+    # 14.3: scale weight is a real line graph with very tiny dots (Nit, 12 Dec). One point per slot
+    # (a day, or a week on 6M and Y). The Average button draws the same running-average curve as the
+    # dashboard card: the average of the last `win` points at each point.
     vals = []
     for grp in slots_days:
         v = [wt[d] for d in grp if d in wt]
-        vals.append(round(sum(v) / len(v), 1) if v else 0)
+        vals.append(round(sum(v) / len(v), 2) if v else 0)
     got = [v for v in vals if v]
-    allv = [wt[d] for grp in slots_days for d in grp if d in wt]
-    lo = math.floor(min(got) - .6) if got else 63; hi = math.ceil(max(got) + .2) if got else 66
+    av = []; seen = []
+    for v in vals:
+        if v: seen.append(v); sl = seen[-win:]; av.append(round(sum(sl) / len(sl), 3))
+        else: av.append(0)
+    lo = math.floor(min(got + [x for x in av if x]) - .6) if got else 63; hi = math.ceil(max(got) + .4) if got else 66
     if hi - lo < 2: hi = lo + 2
     if (hi - lo) % 2: hi += 1
-    avg = sum(allv) / len(allv) if allv else None
-    los = [min([wt[d] for d in g if d in wt] or [0]) for g in slots_days]; his = [max([wt[d] for d in g if d in wt] or [0]) for g in slots_days]
-    return dict(kind='bars', label=label, value=('%.1f' % avg) if avg else '--', bars=vals, min=lo, max=hi, ticks=[lo, (lo + hi) / 2, hi],
-                bw=bw, xl=xl, vl=vl, tips=tips, dots=True, lo=los, hi=his)
+    last = wt[max(wt)]
+    return dict(kind='bars', line=True, label=label, value='%.1f' % last, bars=vals, av=av, min=lo, max=hi, ticks=[lo, (lo + hi) / 2, hi],
+                bw=bw, xl=xl, vl=vl, tips=tips, avg=(dict(v=0, text='', label='Average') if len(got) > 1 else None))
 SC = {}
-SC['D'] = dict(wbars([[TODAY] if h == 7 else [] for h in range(24)], ['%d:00' % h for h in range(24)], [dict(x=i/4, t=t) for i, t in enumerate(['12 am','6 am','12 pm','6 pm'])], [0, .25, .5, .75, 1], .7, 'Today'), empty='No weigh-in yet today', min=63, max=67, ticks=[63, 65, 67])
+SC['D'] = dict(wbars([[TODAY] if h == 7 else [] for h in range(24)], ['%d:00' % h for h in range(24)], [dict(x=i/4, t=t) for i, t in enumerate(['12 am','6 am','12 pm','6 pm'])], [0, .25, .5, .75, 1], .7), empty='No weigh-in yet today', min=63, max=67, ticks=[63, 65, 67])
 wdd = [WK0 + dt.timedelta(i) for i in range(7)]
 SC['W'] = wbars([[d] for d in wdd], [dname(d) for d in wdd], [dict(x=i/7, t=t, on=(wdd[i] == TODAY)) for i, t in enumerate(DAYS)], [i/7 for i in range(8)], .62)
 mdd = list(drange(M0, TODAY))
 SC['M'] = wbars([[d] for d in mdd], [dname(d) for d in mdd], [dict(x=i/30, t=str(mdd[i].day)) for i in range(30) if mdd[i].weekday() == 0], [i/30 for i in range(30) if mdd[i].weekday() == 0] + [1], .66)
 s6 = WK0 - dt.timedelta(7*25); w6 = [s6 + dt.timedelta(7*i) for i in range(26)]
 f6 = [i for i in range(26) if i == 0 or w6[i].month != w6[i-1].month]
-SC['6M'] = wbars([[w + dt.timedelta(k) for k in range(7)] for w in w6], ['Week of %d %s' % (w.day, MON[w.month-1]) for w in w6], [dict(x=i/26, t=MON[(w6[i] + dt.timedelta(6)).month-1][0] if i else MON[w6[i].month-1][0]) for i in f6], [i/26 for i in f6] + [1], .66)
-SC['Y'] = wbars([[x for x in drange(D(2026, k, 1), (D(2026, k+1, 1) if k < 12 else D(2027, 1, 1)) - dt.timedelta(1))] for k in range(1, 13)], ['%s 2026' % MON[i] for i in range(12)], [dict(x=i/12, t=MON[i][0]) for i in range(12)], [i/12 for i in range(13)], .62)
-ent = ''.join(li('%.1f kg' % wt[d], dname(d), '') for d in sorted(wt, reverse=True)[:6])
+SC['6M'] = wbars([[w + dt.timedelta(k) for k in range(7)] for w in w6], ['Week of %d %s' % (w.day, MON[w.month-1]) for w in w6], [dict(x=i/26, t=MON[(w6[i] + dt.timedelta(6)).month-1][0] if i else MON[w6[i].month-1][0]) for i in f6], [i/26 for i in f6] + [1], .66, win=4)
+y0 = D(2025, 12, 29); wy = [y0 + dt.timedelta(7*i) for i in range(53)]
+fy = [i for i in range(53) if (wy[i] + dt.timedelta(6)).month != ((wy[i-1] + dt.timedelta(6)).month if i else 0)]
+SC['Y'] = wbars([[w + dt.timedelta(k) for k in range(7)] for w in wy], ['Week of %d %s' % (w.day, MON[w.month-1]) for w in wy], [dict(x=i/53, t=MON[(wy[i] + dt.timedelta(6)).month-1][0]) for i in fy], [i/53 for i in fy] + [1], .66, win=4)
+ent = ''.join(li('%.1f kg' % wt[d], dname(d), '', arrow=False) for d in sorted(wt, reverse=True)[:6])
 doc('a-scale', '<div class="pg glow k-scale">' + nav('Scale weight', '<a class="circ" href="#" aria-label="Add weight">' + PLUS + '</a>') + '<div id="app"></div></div>', '',
-    dict(unit='kg', ranges=SC, avgRanges=[], below={'all': '<a class="pill c" href="#">Add weight</a><h2 class="sh">Entries</h2><div class="list">' + ent + '</div>'}) | {'def': 'W'})
+    dict(unit='kg', ranges=SC, avgRanges=['M', '6M', 'Y'], below={'all': '<h2 class="sh">Entries</h2><div class="list">' + ent + '</div>'}) | {'def': 'W'})
 
 # --- Weigh-in habit (no range switch: it is a calendar)
 streak = 0

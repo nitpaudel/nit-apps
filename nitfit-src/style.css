@@ -2079,3 +2079,7 @@ body.ringing .d2 .head,body.ringing .spnav,body.ringing .nph{
 .rsg{padding:2px}
 .rsg .rth{top:2px;bottom:2px}
 .rsg button{height:28px}
+/* 14.3 (Nit, 12 Dec 2026): the tab bar sits dead centre with only Home, Workout and Progress.
+   The profile is reached from the NI picture at the top right of the Dashboard. */
+#tabs .tyou{display:none!important}
+#tabs{left:calc(50% - 118px);width:236px;gap:0}
