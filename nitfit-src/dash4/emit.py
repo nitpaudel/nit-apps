@@ -29,7 +29,7 @@ def postcfg(o):
 out = {}
 for k, v in PAGES.items():
     out['n4' + k[2:]] = dict(h=post(v['html']), c=' '.join('n4-' + c for c in v['cls'].split()), i=postcfg(v['inside']) if v['inside'] else None)
-js = '// Built by dash4/build_dash4.py. Do not edit by hand; change the builder and run it again.\nconst N4P = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n'
+js = '// Built by dash4/build_dash4.py. Do not edit by hand; change the builder and run it again.\nconst N4P = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n' + globals().get('EXTRA_JS', '')
 open(os.path.join(HERE, '..', 'dash4data.js'), 'w').write(js)
 
 # ---------- CSS: every class gets the n4- prefix and every rule sits under .n4 ----------
