@@ -34,18 +34,24 @@ function n4bars(r, avgOn, pick) {
 }
 // smooth curve through points (Catmull-Rom as cubic curves), like the dashboard Scale weight card
 function n4smooth(P) {
+  // 14.6: a monotone curve (Fritsch-Carlson): smooth, but it never dips below or rises above the
+  // points it joins, so a flat run that then climbs looks flat and then climbs, with no fake dip
   if (P.length < 2) return P.length ? "M" + P[0][0] + " " + P[0][1] : "";
+  const n = P.length, dx = [], m = [], t = [];
+  for (let i = 0; i < n - 1; i++) { dx[i] = P[i + 1][0] - P[i][0]; m[i] = dx[i] ? (P[i + 1][1] - P[i][1]) / dx[i] : 0; }
+  t[0] = m[0]; t[n - 1] = m[n - 2];
+  for (let i = 1; i < n - 1; i++) t[i] = m[i - 1] * m[i] <= 0 ? 0 : 3 * (dx[i - 1] + dx[i]) / ((2 * dx[i] + dx[i - 1]) / m[i - 1] + (dx[i] + 2 * dx[i - 1]) / m[i]);
   let d = "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
-  for (let i = 0; i < P.length - 1; i++) {
-    const p0 = P[Math.max(0, i - 1)], p1 = P[i], p2 = P[i + 1], p3 = P[Math.min(P.length - 1, i + 2)];
-    d += " C" + [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6, p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6, p2[0], p2[1]].map(v => v.toFixed(1)).join(" ");
+  for (let i = 0; i < n - 1; i++) {
+    const h = dx[i] / 3;
+    d += " C" + [P[i][0] + h, P[i][1] + t[i] * h, P[i + 1][0] - h, P[i + 1][1] - t[i + 1] * h, P[i + 1][0], P[i + 1][1]].map(v => v.toFixed(1)).join(" ");
   }
   return d;
 }
 // 14.3: scale weight as a real line graph with very tiny dots; the Average curve draws in from the left
 function n4line(r, n, b0, top, pick) {
   const X = i => (i + .5) / n * 1000, Y = v => (1 - (v - b0) / top) * 1000;
-  const P = [], A = []; r.bars.forEach((v, i) => { if (v) { P.push([X(i), Y(v)]); A.push([X(i), Y(r.av[i])]); } });
+  const P = [], A = []; r.bars.forEach((v, i) => { if (v) { P.push([X(i), Y(v)]); if (r.av) A.push([X(i), Y(r.av[i])]); } });
   let h = '<svg class="n4-lg" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(P) + '" vector-effect="non-scaling-stroke"/></svg>';
   if (A.length > 1) h += '<div class="n4-lgav"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(A) + '" vector-effect="non-scaling-stroke"/></svg></div>';
   if (!r.nodots) r.bars.forEach((v, i) => { if (v) h += '<i class="n4-lgd' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:" + ((v - b0) / top * 100) + '%"></i>'; });
@@ -96,6 +102,7 @@ function vDash4() {
 }
 // pages opened from the Home tab
 function vPage4(k) {
+  if (k.startsWith("n4x") && !N4P[k]) n4xBuild(k);
   const P = N4P[k]; if (!P) return "";
   if (k === "n4score") return n4wrap(k, n4scorePage((PAGE && PAGE.day) || N4TODAY));
   if (k === "n4weighin") return n4wrap(k, P.h.replace('<div id="n4wi"></div>', '<div id="n4wi">' + n4wiBody() + "</div>"));
@@ -176,20 +183,38 @@ function n4dial(size, w, f, kcls, arrow, still) {
 }
 function n4rnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 const n4pickOf = (R, a) => a[Math.floor(R() * a.length)];
-// calories through the day: Apple's thin Move graph
-function n4move(rec, iso) {
-  const R = n4rnd(+iso.replace(/-/g, "")), v = [];
+// calories through the day: Apple's thin Move graph. 14.6 (Nit, 13 Dec): real-looking days, about 2,000
+// to 3,000 kcal in all, the workout as the big block in the morning, walks at lunch and after work.
+// Today only counts up to now. The day's numbers (rec.k active, rec.kt total) are made here, once.
+function n4kcal(rec, iso) {
+  if (rec._kb && iso !== N4TODAY) return rec._kb;
+  const R = n4rnd(+iso.replace(/-/g, "") * 7 + 3), work = !!(rec.s || rec.h), w = [];
+  const walkL = R() < .75, walkE = R() < .8, busy = .6 + R() * .9;
   for (let q = 0; q < 96; q++) {
     const h = q / 4; let x = 0;
-    if (h >= 21) x = 0;
-    else if (rec.h && h >= 7 && h < 7.85) x = n4pickOf(R, [38, 44, 52, 47, 41, 55, 49]);
-    else if (rec.h && (h >= 6.5 && h < 7 || h >= 7.85 && h < 8.5)) x = n4pickOf(R, [14, 18, 11, 0]);
-    else if (h >= 12.5 && h < 13.25 || h >= 17.5 && h < 18.25) x = n4pickOf(R, [9, 12, 16, 7]);
-    else if (h >= 8.5 && h < 21) x = n4pickOf(R, [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 5, 2, 6]);
-    v.push(x);
+    if (h < 6 || h >= 22.5) x = R() < .08 ? .15 : 0;
+    else if (work && h >= 7 && h < 8.1) x = 7 + R() * 6;
+    else if (work && (h >= 6.6 && h < 7 || h >= 8.1 && h < 8.5)) x = 2 + R() * 2.5;
+    else if (walkL && h >= 12.5 && h < 13.25) x = 3 + R() * 3;
+    else if (walkE && h >= 17.5 && h < 18.5) x = 3.5 + R() * 3.5;
+    else x = R() < .55 ? R() * 1.6 * busy : .2;
+    w.push(x);
   }
-  const bars = v.map(x => "<i>" + (x ? '<em style="height:' + (x / 60 * 100).toFixed(1) + '%"></em>' : "<s></s>") + "</i>").join("");
-  return '<div class="n4-mvg"><span class="n4-dl" style="top:0"></span><span class="n4-sc">60KCAL</span><span class="n4-dl" style="top:33%"></span><span class="n4-dl" style="top:66%"></span>'
+  const sum = w.reduce((a, b) => a + b, 0), act = (work ? 560 : 300) + Math.round(R() * (work ? 520 : 380)) + (R() < .12 ? 320 : 0);
+  const bars = w.map(x => x / sum * act), bmr = 1640 + Math.round(R() * 170);
+  let k = act, kt = bmr + act;
+  if (iso === N4TODAY) {   // only the part of today that has happened
+    const t = new Date(), q = Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15));
+    for (let i = q; i < 96; i++) bars[i] = 0;
+    k = Math.round(bars.reduce((a, b) => a + b, 0)); kt = Math.round(bmr * q / 96) + k;
+  }
+  rec.k = Math.round(k); rec.kt = Math.round(kt);
+  return (rec._kb = bars);
+}
+function n4move(rec, iso) {
+  const v = n4kcal(rec, iso), mx = Math.max(...v), top = Math.max(20, Math.ceil(mx / 20) * 20);
+  const bars = v.map(x => "<i>" + (x >= .5 ? '<em style="height:' + Math.min(100, x / top * 100).toFixed(1) + '%"></em>' : "<s></s>") + "</i>").join("");
+  return '<div class="n4-mvg"><span class="n4-dl" style="top:0"></span><span class="n4-sc">' + top + 'KCAL</span><span class="n4-dl" style="top:33%"></span><span class="n4-dl" style="top:66%"></span>'
     + '<div class="n4-gb" style="grid-template-columns:repeat(96,1fr)">' + bars + '</div></div><div class="n4-mgx"><span>12:00</span><span>6:00</span><span>12:00</span><span>6:00</span></div>'
     + '<div class="n4-mgt">TOTAL ' + n4fmt(rec.kt) + " KCAL</div>";
 }
@@ -208,13 +233,14 @@ function n4dayword(iso) { return iso === N4TODAY ? "Today" : iso === n4add(N4TOD
 function n4title(iso) { const d = n4dt(iso); return (iso === N4TODAY ? "Today " : N4WD[d.getDay()] + " ") + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + " " + d.getFullYear(); }
 function n4scorePage(iso) {
   const rec = N4DAY[iso] || N4DAY[N4TODAY];
+  n4kcal(rec, iso);   // 14.6: sets rec.k and rec.kt for this day before they are shown
   const body = rec.t ? '<div class="n4-bodyday' + (rec.t === "l" ? " n4-legs" : "") + '"><img decoding="async" src="r4/day-' + rec.t + '-front.webp" alt=""><img decoding="async" src="r4/day-' + rec.t + '-back.webp" alt=""></div>' : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   const mx = Math.max(5, ...rec.x);
   const exd = rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")
     + '</div>' + n4exAxis(rec.x.length) : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   return N4P.n4score.h.replace("@TITLE@", n4title(iso)).replace("@WEEK@", n4week(iso)).replace("@DIAL@", n4dial(256, 50, rec.f, "n4-k-score", true))
     .replace("@SCORE@", Math.round(rec.f * 100)).replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
-    .replace("@EXN@", rec.x.length).replace("@EXD@", exd).replace("@KCAL@", rec.k).replace("@MOVE@", n4move(rec, iso))
+    .replace("@EXN@", rec.x.length).replace("@EXD@", exd).replace("@KCAL@", n4fmt(rec.k)).replace("@MOVE@", n4move(rec, iso))
     .replace("@STEPS@", n4fmt(rec.st)).replace("@DIST@", (+rec.di).toFixed(2)).replace("@ELEV@", rec.el);
 }
 // go to another day. dir: -1 = an earlier day (slides in from the left), 1 = a later day
@@ -361,7 +387,12 @@ function n4wmap() {
   try { Object.keys(S.weights || {}).forEach(k => { const w = S.weights[k]; if (w && +w.kg && !w.demo) m[k] = Math.round(+w.kg * 10) / 10; }); } catch (e) {}
   return m;
 }
-function n4wprev(m, iso) { let b = null; for (const k in m) if (k < iso && (b === null || k > b)) b = k; return b; }
+function n4wprev(m, iso) {   // the weigh-in before iso (sorted keys, binary search: fast for a year of days)
+  if (!m.__k) Object.defineProperty(m, "__k", { value: Object.keys(m).sort() });
+  const k = m.__k; let lo = 0, hi = k.length - 1, b = null;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (k[mid] < iso) { b = k[mid]; lo = mid + 1; } else hi = mid - 1; }
+  return b;
+}
 // up = weighed more or the same as last time (full teal), dn = less (faded teal), miss = no weigh-in,
 // td = today with nothing yet, fu = still to come
 function n4wstate(m, iso) {
@@ -433,3 +464,124 @@ ACT.n4wmon = el => {
   const sw = saveWeight; saveWeight = function (v) { const r = sw.apply(this, arguments); if (PAGE && PAGE.kind === "n4weighin") n4wiRedraw(); return r; };
   const sv = ACT.saveW; if (sv) ACT.saveW = function () { const r = sv.apply(this, arguments); if (PAGE && PAGE.kind === "n4weighin") n4wiRedraw(); return r; };
 })();
+
+// ---------------------------------------------------------------------------
+// 14.6 Exercise detail page (Nit, 13 Dec: progressive overload). Tap an exercise row on the Sets or
+// Exercises page: a graph of the heaviest weight each session (reps for body-weight moves), with
+// D W M 6M Y, and every session below with each set's weight and reps. Sample data: N4XH.
+// ---------------------------------------------------------------------------
+const N4XN = Object.keys(N4XH);
+const n4xSets = str => str.split(",").map(x => { const p = x.split("x"); return { kg: +p[0], r: +p[1] }; });
+function n4xNice(lo, hi, step) {
+  const span = hi - lo, pad = Math.max(step, span * .2); let a = Math.floor((lo - pad) / step) * step, b = Math.ceil((hi + pad) / step) * step;
+  if (a < 0) a = 0; if (((b - a) / step) % 2) b += step; return [a, b];
+}
+function n4xBuild(k) {
+  const name = N4XN[+k.slice(3)]; if (!name) return;
+  const hist = N4XH[name].map(([d, s]) => ({ d, sets: n4xSets(s) })).filter(x => x.d <= N4TODAY);
+  const bw = hist.every(x => x.sets.every(z => !z.kg)), unit = bw ? "reps" : "kg";
+  const top = x => bw ? Math.max(...x.sets.map(z => z.r)) : Math.max(...x.sets.map(z => z.kg));
+  const best = x => { let b = x.sets[0]; x.sets.forEach(z => { if (bw ? z.r > b.r : z.kg > b.kg || z.kg === b.kg && z.r > b.r) b = z; }); return b; };
+  const step = bw ? 1 : Math.min(...hist.map(top).map((v, i, a) => i ? Math.abs(v - a[i - 1]) : 99).filter(v => v > 0).concat([2.5]));
+  const by = {}; hist.forEach(x => { by[x.d] = x; });
+  const fmtD = d => { const t = n4dt(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3); };
+  const setTxt = z => (bw ? "Body weight" : n4fmt(z.kg) + " kg") + " × " + z.r;
+  // every session; "New best" when it beat every session before it
+  let run = -1; const isPB = {}; hist.forEach(x => { const t = top(x); if (t > run && run >= 0) isPB[x.d] = true; run = Math.max(run, t); });
+  const sessRows = list => list.slice().reverse().slice(0, 12).map(x => {
+    const vol = x.sets.reduce((a, z) => a + z.kg * z.r, 0);
+    return '<div class="n4-xs"><div class="n4-xsh"><b>' + fmtD(x.d) + "</b>" + (isPB[x.d] ? '<em>New best</em>' : "") + "<span>" + x.sets.length + " sets" + (bw ? "" : " · " + n4fmt(vol) + " kg") + "</span></div>"
+      + x.sets.map((z, i) => '<div class="n4-xsr"><i>' + (i + 1) + "</i><b>" + (bw ? "Body weight" : n4fmt(z.kg) + "<small>kg</small>") + "</b><span>" + z.r + " reps</span></div>").join("") + "</div>";
+  }).join("");
+  const tiles = (a, b) => '<div class="n4-xtl"><div><span>' + a[0] + "</span><b>" + a[1] + "</b></div><div><span>" + b[0] + "</span><b>" + b[1] + "</b></div></div>";
+  const below = (list, shown) => {
+    if (!list.length) return '<h2 class="n4-sh">Sessions</h2><p class="n4-xno">No sessions in this time.</p>';
+    const f = list[0], l = list[list.length - 1], ch = top(l) - top(f), bs = list.map(best).reduce((a, z) => (bw ? z.r > a.r : z.kg > a.kg || z.kg === a.kg && z.r > a.r) ? z : a);
+    const chTxt = list.length < 2 ? "First session" : ch > 0 ? "+" + n4fmt(ch) + " " + unit : ch < 0 ? "−" + n4fmt(-ch) + " " + unit : "Same";
+    return tiles(["Best set", setTxt(bs)], [list.length < 2 ? "Progress" : "Since " + fmtD(f.d).slice(4), chTxt]) + '<h2 class="n4-sh">Sessions</h2>' + sessRows(shown || list);
+  };
+  // the graph for each range
+  const slot = (days, tips, xl, vl, bwid) => {
+    const bars = days.map(g => { let m = 0; g.forEach(d => { if (by[d]) m = Math.max(m, top(by[d])); }); return m; });
+    const got = bars.filter(v => v), [lo, hi] = got.length ? n4xNice(Math.min(...got), Math.max(...got), step) : [0, 10];
+    const list = hist.filter(x => x.d >= days[0][0] && x.d <= days[days.length - 1][days[days.length - 1].length - 1]);
+    return { kind: "bars", line: true, label: "Heaviest", value: got.length ? n4fmt(Math.max(...got)) : "0", bars, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi],
+      bw: bwid, xl, vl, tips, empty: got.length ? undefined : "No sessions in this time", _list: list };
+  };
+  const day = d => [d], wk0 = n4mon0(N4TODAY), R = {};
+  // D: the last session, one bar per set (its reps), the weight on the tip
+  const last = hist[hist.length - 1], ls = last.sets, mr = Math.max(...ls.map(z => z.r)), mx = mr <= 8 ? 8 : mr <= 12 ? 12 : 16;
+  R.D = { kind: "bars", label: last.d === N4TODAY ? "Today" : "Last session, " + fmtD(last.d), value: bw ? String(mr) : n4fmt(top(last)), bars: ls.map(z => z.r), max: mx, ticks: [0, mx / 2, mx], bw: .5, pu: "reps",
+    tips: ls.map((z, i) => "Set " + (i + 1) + (bw ? "" : ", " + n4fmt(z.kg) + " kg")), xl: ls.map((z, i) => ({ x: i / ls.length, t: "Set " + (i + 1) })), vl: ls.map((z, i) => i / ls.length).concat([1]), _list: [last] };
+  const wd = [...Array(7)].map((_, i) => n4add(wk0, i));
+  R.W = slot(wd.map(day), wd.map(fmtD), wd.map((d, i) => ({ x: i / 7, t: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i], on: d === N4TODAY })), [...Array(8)].map((_, i) => i / 7), .62);
+  const md = [...Array(30)].map((_, i) => n4add(N4TODAY, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === 1 ? i : -1).filter(i => i >= 0);
+  R.M = slot(md.map(day), md.map(fmtD), mon.map(i => ({ x: i / 30, t: String(n4dt(md[i]).getDate()) })), mon.map(i => i / 30).concat([1]), .66);
+  const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));
+  const w6 = weeks(26, wk0), f6 = w6.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w6[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0);
+  R["6M"] = slot(w6, w6.map(w => "Week of " + fmtD(w[0]).slice(4)), f6.map(i => ({ x: i / 26, t: N4MON[n4dt(w6[i][6]).getMonth()][0] })), f6.map(i => i / 26).concat([1]), .66);
+  const wy = weeks(53, wk0), fy = wy.map((w, i) => i === 0 || n4dt(w[6]).getMonth() !== n4dt(wy[i - 1][6]).getMonth() ? i : -1).filter(i => i > 0);
+  R.Y = slot(wy, wy.map(w => "Week of " + fmtD(w[0]).slice(4)), fy.map(i => ({ x: i / 53, t: N4MON[n4dt(wy[i][6]).getMonth()][0] })), fy.map(i => i / 53).concat([1]), .66);
+  R["6M"].nodots = R.Y.nodots = true;
+  const bl = {}; N4RK.forEach(r => { bl[r] = below(R[r]._list); delete R[r]._list; });
+  // D: the last session against the one before it
+  if (hist.length > 1) bl.D = below([hist[hist.length - 2], last], [last]);
+  const h = N4P.n4ex.h.replace("n4-k-ex", "n4-k-ex n4-xpg").replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(name) + "</h1>");
+  N4P[k] = { h, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: [], below: bl, def: "M" } };
+}
+ACT.n4exd = el => { const i = N4XN.indexOf(el.dataset.x); if (i < 0) return toast("No history for this one yet"); haptic(); openPage({ kind: "n4x" + i }); };
+
+// ---------------------------------------------------------------------------
+// 14.6 Weigh-in page: the calendar and share buttons, like the Training score page.
+// Calendar: every month as one scrolling sheet, each day coloured like the page (up, down, missed);
+// tap a day to open it. Share: a picture of the day's weight and date for the iPhone share sheet.
+// ---------------------------------------------------------------------------
+function n4wcalHTML() {
+  const m = n4wmap(), first = Object.keys(N4WT).sort()[0], cur = (PAGE && PAGE.wsel) || N4TODAY;
+  let d = n4dt(first.slice(0, 8) + "01"); const end = n4dt(N4TODAY); let h = "";
+  while (d.getFullYear() < end.getFullYear() || d.getFullYear() === end.getFullYear() && d.getMonth() <= end.getMonth()) {
+    const y = d.getFullYear(), mo = d.getMonth(), n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 6) % 7;
+    h += '<section class="n4-cm" data-t="' + N4MON[mo] + " " + y + '"><div class="n4-cmh"><span style="grid-column:' + (lead + 1) + '">' + N4MON[mo].slice(0, 3) + '</span></div><div class="n4-cg">';
+    for (let i = 0; i < lead; i++) h += "<i></i>";
+    for (let k = 1; k <= n; k++) {
+      const iso = n4iso(new Date(y, mo, k)), st = n4wstate(m, iso);
+      h += '<button class="n4-wcd n4-w-' + st + (iso === cur ? " n4-on" : "") + '"' + (st === "fu" ? "" : ' data-a="n4wcalday" data-d="' + iso + '"') + "><b>" + k + "</b></button>";
+    }
+    h += "</div></section>"; d = new Date(y, mo + 1, 1);
+  }
+  return '<div class="n4 n4-calov n4-k-weigh" id="n4cal"><div class="n4-calsh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
+    + '<div class="n4-calwk">' + "MTWTFSS".split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>";
+}
+ACT.n4wcal = () => {
+  if ($("#n4cal")) return; haptic();
+  document.body.insertAdjacentHTML("beforeend", n4wcalHTML());
+  const ov = $("#n4cal"), sc = $("#n4calsc"), el = sc.querySelector(".n4-on") || sc.lastElementChild;
+  if (el) sc.scrollTop = Math.max(0, el.offsetTop - sc.clientHeight * .45);
+  n4calTitle(); sc.addEventListener("scroll", n4calTitle, { passive: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("n4-open")));
+};
+ACT.n4wcalday = el => { const d = el.dataset.d; ACT.n4calx(); if (PAGE && PAGE.kind === "n4weighin") ACT.n4wsel({ dataset: { d } }); };
+ACT.n4wshare = async () => {
+  const m = n4wmap(), iso = (PAGE && PAGE.wsel) || N4TODAY, kg = m[iso], d = n4dt(iso);
+  const long = d.getDate() + " " + N4MON[d.getMonth()] + " " + d.getFullYear(), short = d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3);
+  if (kg == null) return toast("No weigh-in on " + short);
+  const text = "My weigh-in on " + short + ": " + kg.toFixed(1) + " kg";
+  let file = null;
+  try {
+    const S = 720, cv = document.createElement("canvas"); cv.width = S; cv.height = S;
+    let g; try { g = cv.getContext("2d", { colorSpace: "display-p3" }); } catch (e) { g = null; } if (!g) g = cv.getContext("2d");
+    const p3 = CSS.supports && CSS.supports("color", "color(display-p3 1 1 1)"), col = p3 ? "color(display-p3 .386 .838 .787)" : "#00D9C9";
+    g.fillStyle = "#000"; g.fillRect(0, 0, S, S); g.textAlign = "center";
+    g.fillStyle = "rgba(235,235,245,.6)"; g.font = "600 34px -apple-system, system-ui, sans-serif"; g.fillText("WEIGH-IN", S / 2, S * .33);
+    g.fillStyle = col; g.font = "600 150px ui-rounded, -apple-system, system-ui, sans-serif"; g.fillText(kg.toFixed(1), S / 2, S * .56);
+    g.fillStyle = "rgba(235,235,245,.6)"; g.font = "500 48px -apple-system, system-ui, sans-serif"; g.fillText("kg", S / 2, S * .66);
+    g.font = "400 40px -apple-system, system-ui, sans-serif"; g.fillText(long, S / 2, S * .8);
+    const blob = await new Promise(res => cv.toBlob(res, "image/png")); if (blob) file = new File([blob], "Weigh-in.png", { type: "image/png" });
+  } catch (e) { file = null; }
+  try {
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: text, text });
+    else if (navigator.share) await navigator.share({ text });
+    else toast(text);
+  } catch (e) { /* closed the share sheet */ }
+};

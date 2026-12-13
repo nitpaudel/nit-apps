@@ -330,7 +330,10 @@ def plural(n, w): return '%g %s' % (n, w if n == 1 else w + 's')
 # --- Sets
 SR = ranges_for(sets, 'sets', hours({7: 11, 8: 6}))
 sess_rows = lambda a: ''.join(li(sess[d][0], '%d %s, %d min' % (d.day, MON[d.month-1], sess[d][1]), plural(sets[d], 'set'), sth(sess[d][0])) for d in sorted((x for x in sets if x >= a), reverse=True)[:8])
-exrows = lambda rows: ''.join(li(n, s, plural(k, 'set'), th) for n, s, k, th in rows)
+def lix(n, s, k, th):
+    h = li(n, s, plural(k, 'set'), th)
+    return '<a data-a="n4exd" data-x="%s" class="li' % n + h[len('<div class="li'):-len('</div>')] + '</a>'
+exrows = lambda rows: ''.join(lix(n, s, k, th) for n, s, k, th in rows)
 below_sets = {'D': '<h2 class="sh">Today</h2><div class="list">' + sess_rows(TODAY) + '</div><h2 class="sh">Exercises</h2><div class="list">' + exrows(EXD) + '</div>',
               'all': '<h2 class="sh">Sessions</h2><div class="list">' + sess_rows(WK0) + '</div>'}
 doc('a-sets', '<div class="pg glow k-sets">' + nav('Sets') + '<div id="app"></div></div>', '',
@@ -383,7 +386,7 @@ muscle_page('Lats', 'a-lats', lats, 'm-lats.webp', [r for r in EXW if r[3] == 'l
 muscle_page('Side Delts', 'a-sdelts', sd, 'm-sidedelts.webp', [r for r in EXW if r[3] == 'sidedelts'], hours({}))
 
 # --- Scale weight (line + dots, tight kg range)
-def wbars(slots_days, tips, xl, vl, bw, label='Today', win=7, dots=True):
+def wbars(slots_days, tips, xl, vl, bw, label='Today', win=7, dots=True, dwin=7, fine=False):
     # 14.3: scale weight is a real line graph with very tiny dots (Nit, 12 Dec). One point per slot
     # (a day, or a week on 6M and Y). The Average button draws the same running-average curve as the
     # dashboard card: the average of the last `win` points at each point.
@@ -406,11 +409,14 @@ def wbars(slots_days, tips, xl, vl, bw, label='Today', win=7, dots=True):
     for grp, v in zip(slots_days, vals):
         if not v: av.append(0); continue
         end = max(grp)
-        if win == 7: last = [wt[x] for x in allw if x <= end][-7:]; av.append(round(sum(last) / len(last), 3))
+        if win == 7: last = [wt[x] for x in allw if x <= end][-dwin:]; av.append(round(sum(last) / len(last), 3))
         else: av.append(round(wk_avg(end), 3))
     lo = math.floor(min(got + [x for x in av if x]) - .6) if got else 63; hi = math.ceil(max(got) + .4) if got else 66
     if hi - lo < 2: hi = lo + 2
     if (hi - lo) % 2: hi += 1
+    if fine and got:   # 14.6 W: half-kilo steps so a week's small changes fill the graph instead of lying flat
+        lo = math.floor((min(got + [x for x in av if x]) - .1) * 2) / 2; hi = math.ceil((max(got) + .1) * 2) / 2
+        if ((hi - lo) * 2) % 2: hi += .5
     last = wt[max(wt)]
     return dict(kind='bars', line=True, nodots=not dots, label=label, value='%.1f' % last, bars=vals, av=av, min=lo, max=hi, ticks=[lo, (lo + hi) / 2, hi],
                 bw=bw, xl=xl, vl=vl, tips=tips, avg=(dict(v=0, text='', label='Average') if len(got) > 1 else None))
@@ -418,7 +424,7 @@ SC = {}
 SC['D'] = wbars([[TODAY] if h == 7 else [] for h in range(24)], ['%d:00' % h for h in range(24)], [dict(x=i/4, t=t) for i, t in enumerate(['12 am','6 am','12 pm','6 pm'])], [0, .25, .5, .75, 1], .7)
 if TODAY not in wt: SC['D'].update(empty='No weigh-in yet today')
 wdd = [WK0 + dt.timedelta(i) for i in range(7)]
-SC['W'] = wbars([[d] for d in wdd], [dname(d) for d in wdd], [dict(x=i/7, t=t, on=(wdd[i] == TODAY)) for i, t in enumerate(DAYS)], [i/7 for i in range(8)], .62, dots=False)
+SC['W'] = wbars([[d] for d in wdd], [dname(d) for d in wdd], [dict(x=i/7, t=t, on=(wdd[i] == TODAY)) for i, t in enumerate(DAYS)], [i/7 for i in range(8)], .62, dots=False, dwin=3, fine=True)   # 14.6: W average over the last 3 weigh-ins, so it follows the week instead of lying flat
 mdd = list(drange(M0, TODAY))
 SC['M'] = wbars([[d] for d in mdd], [dname(d) for d in mdd], [dict(x=i/30, t=str(mdd[i].day)) for i in range(30) if mdd[i].weekday() == 0], [i/30 for i in range(30) if mdd[i].weekday() == 0] + [1], .66, dots=False)
 s6 = WK0 - dt.timedelta(7*25); w6 = [s6 + dt.timedelta(7*i) for i in range(26)]
@@ -432,7 +438,10 @@ doc('a-scale', '<div class="pg glow k-scale scalepg">' + nav('Scale weight', '<a
     dict(unit='kg', ranges=SC, avgRanges=['W', 'M', '6M', 'Y'], below={'all': ''}) | {'def': 'W'})
 
 # --- Weigh-in (14.5: rebuilt in Apple's style, drawn live by dash4.js from N4WT so a tap on a day works)
-doc('a-weighin', '<div class="pg k-weigh wipg">' + nav('Weigh-in') + '<div id="n4wi"></div><a class="card row k-weigh wscl" href="a-scale.html"><b class="ct">Scale weight</b><span class="rv">' + RCH + '</span></a><div style="height:30px"></div></div>')
+# 14.6: calendar and share buttons like the Training score page (Nit, 13 Dec: on the Weigh-in page only)
+wnav = ('<div class="snav"><a class="circ" href="a-dash.html" data-back="a-dash.html" aria-label="Back">' + BACK + '</a><div class="tt">Weigh-in</div>'
+        '<div class="caps"><i data-a="n4wcal" aria-label="Calendar">' + CAL + '</i><i data-a="n4wshare" aria-label="Share">' + SHARE + '</i></div></div>')
+doc('a-weighin', '<div class="pg k-weigh wipg">' + wnav + '<div id="n4wi"></div><a class="card row k-weigh wscl" href="a-scale.html"><b class="ct">Scale weight</b><span class="rv">' + RCH + '</span></a><div style="height:30px"></div></div>')
 EXTRA_JS = globals().get('EXTRA_JS', '') + 'const N4WT = ' + json.dumps({d.isoformat(): v for d, v in sorted(wt.items())}, separators=(',', ':')) + ';\n'
 
 
@@ -442,6 +451,7 @@ def arow(t, sub=None, accent=False, val=None):
     return '<a class="arw%s" href="#"><span class="at">%s%s</span>%s%s</a>' % (' acc' if accent else '', t, ('<small>' + sub + '</small>') if sub else '', ('<em>' + val + '</em>') if val else '', '' if accent else RCH)
 acc = ('<div class="sheet"><div class="shn"><a class="circ" href="a-dash.html" data-back="a-dash.html" aria-label="Close">' + XC + '</a><h1>Account</h1><span class="sp"></span></div>'
   '<div class="agrp"><a class="arw prof" href="#"><span class="avatar big">NI</span><span class="at">Nit<small>you@example.com</small></span>' + RCH + '</a></div>'
+  '<div class="agrp"><a class="arw acc" href="a-wkopts.html"><span class="at">Workouts card ideas<small>Three designs to pick from</small></span>' + RCH + '</a></div>'
   '<div class="agrp">' + arow('Notifications') + arow('Customise dashboard') + '</div>'
   '<div class="agrp">' + arow('Body details', val='176 cm') + arow('Weekly sets goal', val='120 sets') + arow('Training split', val='6 days') + arow('Rest timer', val='2 min') + arow('Units of measurement', val='kg, km') + '</div>'
   '<div class="agrp">' + arow('Fitbit', val='Not connected') + arow('Apple Health', val='Not connected') + arow('Privacy') + '</div>'
@@ -450,9 +460,75 @@ acc = ('<div class="sheet"><div class="shn"><a class="circ" href="a-dash.html" d
   '<p class="afoot">NitFit @VER@</p></div>')
 doc('a-account', acc, 'shbody')
 
+# --- 14.6: three designs for the dashboard Workouts card, for Nit to pick from (the live card stays as it is)
+wmins = [sess[WK0 + dt.timedelta(i)][1] if (WK0 + dt.timedelta(i)) in sess else 0 for i in range(7)]
+def wk_card(sub, body, cls=''):
+    return '<a class="card mini ins k-work wko %s"><b class="ct">Workouts</b>%s<span class="cs">%s</span>%s</a>' % (cls, CHEV, sub, body)
+lastd = max(d for d in sess if d <= TODAY)
+w8 = [WK0 - dt.timedelta(7 * (7 - i)) for i in range(8)]
+c8 = [sum(1 for d in sess if w <= d <= w + dt.timedelta(6) and d <= TODAY) for w in w8]
+cols8 = ''.join('<i>' + ('<em style="height:%d%%"></em>' % round(v / 7 * 100) if v else '') + '</i>' for v in c8)
+WKA = wk_card('Last 8 weeks', '<b class="big cc">%d<small>this week</small></b>' % nwk + '<div class="wk wka"><div class="wp wp8">' + cols8 + '</div><div class="wka8"><span>%d %s</span><span class="on">This week</span></div></div>' % (w8[0].day, MON[w8[0].month - 1]))
+WKB = wk_card('Last workout', '<b class="wkbn">%s</b><span class="wkbs">%s</span><span class="wkbs">%d min, %d sets</span><img class="bodyc wkbi" src="img/%s" alt="">'
+              % (sess[lastd][0], dname(lastd), sess[lastd][1], sets[lastd], 't-slegs.webp' if sess[lastd][0].startswith('Legs') else ('t-spush.webp' if sess[lastd][0].startswith('Push') else 't-spull.webp')), 'wkb')
+segs = ''.join('<i class="%s"></i>' % ('y' if (WK0 + dt.timedelta(i)) in sess else ('t' if WK0 + dt.timedelta(i) > TODAY else '')) for i in range(7))
+WKC = wk_card('This week', '<b class="big cc">%d<small>of 7 days</small></b><div class="wkc">%s</div><div class="wkcx">%s</div>' % (nwk, segs, ''.join('<span%s>%s</span>' % (' class="on"' if i == ti else '', l) for i, l in enumerate('MTWTFSS'))))
+weighc = dash.split('<a class="card mini ins k-weigh"')[1].split('</a>')[0]
+weighc = '<a class="card mini ins k-weigh"' + weighc + '</a>'
+def opt(letter, title, text, card):
+    return '<h2 class="sh">%s. %s</h2><p class="wkot">%s</p><div class="g2 wkog">%s%s</div>' % (letter, title, text, card, weighc)
+doc('a-wkopts', '<div class="pg">' + nav('Workouts card ideas') + '<p class="wkoi">Three ways the Workouts card could look, next to the Weigh-in card like on your dashboard. Tell me A, B or C.</p>'
+    + opt('A', 'Workouts each week', 'Thin bars like the Sets card: how many workouts you did in each of the last 8 weeks.', WKA)
+    + opt('B', 'Last workout', 'Your latest session: its name, day, time and sets, with the muscles it trained.', WKB)
+    + opt('C', 'Days trained', 'One bar split into the 7 days: filled for every day you trained this week.', WKC)
+    + '<div style="height:120px"></div></div>')
+
 # --- Insights & analytics page (simple)
 ins = ('<div class="pg">' + nav('Insights') + '<div class="dpad" style="padding-top:12px">'
        + dash.split('<a class="sech"')[1].split('</a>', 1)[1].split('<!--end-->')[0] +
        '<div style="height:40px"></div></div></div>')
 doc('a-insights', ins)
+# ---------------- 14.6: every exercise's history, for its detail page (progressive overload) ----------------
+# Sample data that climbs the way real training does: the weight goes up a step once the reps reach the
+# top of the range, then the reps drop back and build again. Each session keeps every set: kg x reps.
+XPLAN = {  # name: (kg in January, kg now, step, fewest reps, most reps)
+    'Back squat': (80, 100, 2.5, 5, 8), 'Leg press': (140, 180, 5, 8, 12), 'Romanian deadlift': (70, 90, 2.5, 6, 10),
+    'Lying leg curl': (35, 45, 2.5, 8, 12), 'Standing calf raise': (60, 80, 5, 10, 15),
+    'Incline dumbbell press': (22, 30, 2, 6, 10), 'Flat bench press': (65, 80, 2.5, 5, 8), 'Seated dumbbell shoulder press': (16, 22, 2, 6, 10),
+    'Cable lateral raise': (5, 8, 1, 10, 15), 'Overhead cable triceps extension': (15, 22.5, 2.5, 8, 12),
+    'Pull-ups': (0, 0, 0, 6, 11), 'Lat pulldown': (50, 65, 2.5, 8, 12), 'Chest-supported row': (50, 62.5, 2.5, 8, 12),
+    'Face pull': (15, 22.5, 2.5, 12, 15), 'Incline dumbbell curl': (10, 14, 2, 8, 12), 'Preacher curl': (20, 27.5, 2.5, 8, 12)}
+GROUP = {'Legs': LEGS, 'Push': PUSH, 'Chest': PUSH, 'Pull': PULL, 'Back': PULL}
+xdays = {}   # exercise -> {date: sets}
+for d in sorted(sess):
+    if d.month < 10 and d.year == 2026: continue
+    g = GROUP.get(sess[d][0].split()[0])
+    if not g: continue
+    rows = [(r[0], r[2]) for r in DAYEX[d]] if d in DAYEX else [(n, k) for n, k, th in g]
+    for n, k in rows: xdays.setdefault(n, {})[d] = k
+rx = random.Random(77)
+for d in drange(D(2026, 1, 5), D(2026, 9, 30)):   # Jan to Sep: legs Mon and Thu, push Tue and Fri, pull Wed and Sat
+    if rx.random() < .1: continue
+    g = {0: LEGS, 3: LEGS, 1: PUSH, 4: PUSH, 2: PULL, 5: PULL}.get(d.weekday())
+    if g:
+        for n, k, th in g: xdays.setdefault(n, {})[d] = k
+T0 = D(2026, 1, 5); TN = (TODAY - T0).days
+XH = {}
+for n, days in xdays.items():
+    a0, a1, step, rlo, rhi = XPLAN[n]; out = []
+    for d in sorted(days):
+        t = (d - T0).days / TN; t = max(0, min(1, t)) ** .85
+        if step:
+            w = a0 + (a1 - a0) * t; kg = math.floor(w / step + 1e-9) * step; f = (w - kg) / step
+            top = rlo + round(f * (rhi - rlo))
+        else:
+            kg = 0; top = round(rlo + (rhi - rlo) * t)
+        if d != TODAY and rx.random() < .12: top -= 1          # an off day now and then
+        sets_ = []
+        for i in range(days[d]):
+            r = max(1, top - (i * 2) // max(2, days[d]))          # the last sets lose a rep
+            sets_.append('%gx%d' % (kg, r))
+        out.append([d.isoformat(), ','.join(sets_)])
+    XH[n] = out
+EXTRA_JS = globals().get('EXTRA_JS', '') + 'const N4XH = ' + json.dumps(XH, separators=(',', ':')) + ';\n'
 exec(open(os.path.join(HERE, 'emit.py')).read())

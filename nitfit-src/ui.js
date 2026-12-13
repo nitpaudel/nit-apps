@@ -2024,7 +2024,8 @@ ACT.tab = el => { const t = el.dataset.tab; SCROLL[TAB] = $("#main").scrollTop; 
   if (to >= 0 && lgOk()) { LG.run = true; LG.rid = (LG.rid || 0) + 1; lgMsg({ t: "fly", from: from >= 0 ? from : to, to, id: LG.rid }); fade(); return; }
   tabsPill(); requestAnimationFrame(() => setTimeout(fade, 0)); };
 document.addEventListener("click", e => { const el = e.target.closest("[data-a]"); if (!el) return; const f = ACT[el.dataset.a]; if (f) { e.preventDefault(); f(el, e); } });
-document.addEventListener("DOMContentLoaded", () => {
+// 14.6: the app code now loads after the page itself, so this may run after DOMContentLoaded
+(fn => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", fn) : fn())(() => {
   $("#importIn").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; try { const n = await importExport(JSON.parse(await f.text())); toast(n + " entries loaded"); render(); } catch (er) { toast(er.message || "Could not read that file"); } e.target.value = ""; });
 });
 
@@ -2721,7 +2722,14 @@ ACT.expandTabs = () => setFold(false);
 // ----- boot -----
 // 14.5: Apple's grey spinner on black while NitFit opens (Nit, 13 Dec), gone once the first screen is drawn
 function bootDone() { const b = document.getElementById("nfboot"); if (!b) return; b.classList.add("go"); setTimeout(() => b.remove(), 300); }
-setTimeout(bootDone, 6000);   // never leave the spinner up, whatever happens
+setTimeout(bootDone, 6000);
+// 14.6: a newer NitFit was saved in the background. If the app opened only a moment ago, reload once now
+// (the spinner covers it); otherwise the new version shows the next time NitFit opens.
+const BOOT_AT = Date.now();
+if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
+  if (!e.data || e.data.t !== "nitfit-updated") return;
+  if (Date.now() - BOOT_AT < 8000 && !activeSession() && !sessionStorage.getItem("nitfit:reloaded")) { sessionStorage.setItem("nitfit:reloaded", "1"); location.reload(); }
+});   // never leave the spinner up, whatever happens
 async function boot() {
   try { await coreBoot(); } catch (e) { bootDone(); $("#main").innerHTML = '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>'; return; }
   applyTheme(); paintAvatar(); render(); bindCompact(); tabsGlass();

@@ -10,7 +10,7 @@
   --c-score:color(display-p3 .924 .400 .130);--c-work:color(display-p3 .924 .400 .130);
   --c-sets:color(display-p3 .708 .433 .831);--c-ex:color(display-p3 .216 .751 .824);
   --c-steps:color(display-p3 .558 .560 .912);--c-dist:color(display-p3 .419 .659 .961);--c-elev:color(display-p3 .835 .684 .306);
-  --c-weigh:color(display-p3 .386 .838 .787);--c-body:color(display-p3 .853 .405 .583);--c-move:color(display-p3 .897 .212 .325)}}
+  --c-weigh:color(display-p3 .386 .838 .787);--c-body:color(display-p3 .853 .405 .583);--c-move:color(display-p3 .99 .56 .17)}}
 /* 14.2: calendar sheet and day-change slide */
 .n4.n4-calov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0);transition:background .38s ease}
 .n4.n4-calov.n4-open{background:rgba(0,0,0,.45)}

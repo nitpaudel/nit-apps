@@ -16,7 +16,7 @@
   --c-weigh-up:var(--c-weigh);   /* weigh-in dot, weight went up or same: full teal (13.x logic) */
   --c-weigh-dn:color-mix(in oklab,var(--c-weigh) 40%,#1C1C1E);   /* weigh-in dot, weight went down: faded teal (about .4 over the card) */
   --c-body:#EA5E96;    /* Muscles: rose */
-  --c-move:#F9114E;    /* Calories through the day */
+  --c-move:#FF8A2B;    /* Calories through the day: orange (Nit, 13 Dec) */
   --c-scale:#FF6482;  /* Scale weight: the old NitFit pink (Nit, 12 Dec) */
   --c-quiet:#AEB3BE;
   --c-tab:#0A84FF;     /* tab bar only */
@@ -517,3 +517,61 @@ body.shbody{background:#000;padding-top:40px}
 .eb{height:40px}
 .eb{height:34px}
 .ebx{margin-top:4px}
+/* ===== 14.6 (Nit's review of 14.5, 13 Dec 2026) ===== */
+/* exercise detail page: two tiles, then every session with each set */
+.xtl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 16px 0}
+.xtl div{background:var(--card);border-radius:17px;padding:12px 16px 14px;min-width:0}
+.xtl span{display:block;font:400 13px/18px var(--t);color:var(--l2);white-space:nowrap}
+.xtl b{display:block;margin-top:2px;font:600 20px/26px var(--r);font-variant-numeric:tabular-nums;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xs{margin:10px 16px 0;background:var(--card);border-radius:17px;padding:2px 0 6px}
+.xsh{display:flex;align-items:center;gap:8px;padding:10px 16px 8px}
+.xsh b{font:600 17px/22px var(--t);color:#fff;white-space:nowrap}
+.xsh em{font-style:normal;font:600 12px/16px var(--t);color:#000;background:var(--c);border-radius:8px;padding:2px 7px;white-space:nowrap}
+.xsh span{margin-left:auto;font:400 13px/18px var(--t);color:var(--l2);white-space:nowrap}
+.xsr{display:flex;align-items:center;gap:12px;height:40px;padding:0 16px;position:relative}
+.xsr::before{content:"";position:absolute;left:52px;right:0;top:0;height:.5px;background:var(--sep)}
+.xsr i{width:24px;height:24px;flex:none;border-radius:50%;background:#2C2C2E;display:grid;place-items:center;font:600 13px/1 var(--r);font-style:normal;color:var(--l2)}
+.xsr b{flex:1;font:600 17px/22px var(--r);font-variant-numeric:tabular-nums;color:#fff}
+.xsr b small{font:500 13px/1 var(--r);color:var(--l2);margin-left:3px}
+.xsr span{font:400 17px/22px var(--r);font-variant-numeric:tabular-nums;color:var(--l2)}
+.xno{margin:10px 16px 0;font:400 15px/20px var(--t);color:var(--l2)}
+.xpg{padding-bottom:110px}
+/* scale weight Average: the curve wipes in with a soft edge and fades up, instead of a hard edge sliding across */
+.ch .lgav{inset:-6px;clip-path:none;opacity:0;-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%);
+  -webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:100% 0;mask-position:100% 0;
+  transition:-webkit-mask-position 1.1s cubic-bezier(.33,0,.2,1),mask-position 1.1s cubic-bezier(.33,0,.2,1),opacity .35s ease}
+.ch.avg .lgav{opacity:1;-webkit-mask-position:0 0;mask-position:0 0}
+.ch .lgav svg{position:absolute;left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px)}
+.ch .lg path{transition:opacity .4s}
+/* Workouts card ideas page */
+.wkoi{margin:14px 20px 0;font:400 15px/20px var(--t);color:var(--l2)}
+.wkot{margin:2px 20px 0;font:400 13px/18px var(--t);color:var(--l2)}
+.wkog{margin:12px 20px 0}
+.wko .big small{font:500 13px/1 var(--r);color:var(--l2);margin-left:4px}
+.wka{margin-top:6px}
+.wka .wp{height:30px}
+.wkb .wkbn{display:block;margin-top:8px;font:600 17px/22px var(--t);color:var(--c)}
+.wkb .wkbs{display:block;font:400 13px/17px var(--t);color:var(--l2);position:relative;z-index:1}
+.wkb .wkbi{height:62px;right:10px;bottom:10px;opacity:.95}
+.wkc{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-top:12px;height:10px}
+.wkc i{border-radius:2px;background:#2C2C2E}
+.wkc i:first-child{border-radius:5px 2px 2px 5px}.wkc i:last-child{border-radius:2px 5px 5px 2px}
+.wkc i.y{background:var(--c)}
+.wkc i.t{background:#232325}
+.wkcx{display:grid;grid-template-columns:repeat(7,1fr);margin-top:5px;font:400 10px/12px var(--t);color:var(--l2);text-align:center}
+.wkcx .on{color:#fff;font-weight:600}
+/* Weigh-in page: calendar sheet days coloured like the page */
+.wcd{display:flex;justify-content:center;background:none;border:0;padding:0;color:#fff}
+.wcd b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:500 15px/1 var(--r);font-variant-numeric:tabular-nums}
+.wcd.w-up b{background:var(--c-weigh-up);color:#000;font-weight:600}
+.wcd.w-dn b{background:var(--c-weigh-dn);color:#fff}
+.wcd.w-miss b{background:#3A3A3C;color:rgba(235,235,245,.6)}
+.wcd.w-td b{box-shadow:inset 0 0 0 1.5px var(--c)}
+.wcd.w-fu b{color:rgba(235,235,245,.3)}
+.wcd.on b{box-shadow:0 0 0 2px #1C1C1E,0 0 0 3.5px rgba(255,255,255,.9)}
+.wipg .snav{padding-bottom:4px}
+/* speed: long lists are only drawn when they come into view */
+.xs,.list{content-visibility:auto;contain-intrinsic-size:auto 240px}
+.wka .wp8{grid-template-columns:repeat(8,1fr)}
+.wka8{display:flex;justify-content:space-between;margin-top:4px;font:400 10px/12px var(--t);color:var(--l2)}
+.wka8 .on{color:#fff;font-weight:600}

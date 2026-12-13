@@ -2093,3 +2093,5 @@ body.ringing .d2 .head,body.ringing .spnav,body.ringing .nph{
 #tabs [data-tab="dashboard"] .tic svg{width:27px;height:27px}
 #tabs [data-tab="levels"] .tic svg{width:27px;height:27px}
 #tabs .tlb{font-size:11.5px}
+/* 14.6 speed: the inside page slides on its own layer, and its contents don't make the rest of the app re-lay out */
+#page{will-change:transform}

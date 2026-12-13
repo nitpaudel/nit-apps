@@ -19,14 +19,27 @@ fonts = ff("NF Title", fpath("unbounded-800.woff2", FD + "unbounded/files/unboun
 for w in (400, 500, 600, 700):
     fonts += ff("NF Sans", fpath("dmsans-%d.woff2" % w, FD + "dm-sans/files/dm-sans-latin-%d-normal.woff2" % w), w)
 css = (rd("style.css") + "\n" + rd("dash4.css")).replace("/*FONTS*/", fonts)
-html = rd("index.tpl.html").replace("/*CSS*/", css).replace("/*JS*/", js)
+# 14.6: the page is tiny and paints the grey spinner at once; the app's style and code load right
+# after it from their own files (names carry a hash, so a new version is always a new file)
+import hashlib
+hj = hashlib.sha1(js.encode()).hexdigest()[:10]; hc = hashlib.sha1(css.encode()).hexdigest()[:10]
+loader = ('(function(){var d=document,l=d.createElement("link");l.rel="stylesheet";l.href="app.%s.css";'
+          'var go=function(){var s=d.createElement("script");s.src="app.%s.js";d.body.appendChild(s)};'
+          'l.onload=function(){requestAnimationFrame(function(){setTimeout(go,0)})};l.onerror=go;d.head.appendChild(l)})();') % (hc, hj)
+tpl = rd("index.tpl.html")
+assert "<style>\n/*CSS*/\n</style>" in tpl and "/*JS*/" in tpl
+html = tpl.replace("<style>\n/*CSS*/\n</style>\n", "").replace("/*JS*/", loader)
 
 # Guards. Em dashes are out by Nit's rule, and no other app's name ships inside his app.
-bad = [n for n in ["—", "Hevy", "MacroFactor", "Strong app", "Fitbod", "Caliber", "Cal AI"] if n in html]
+bad = [n for n in ["—", "Hevy", "MacroFactor", "Strong app", "Fitbod", "Caliber", "Cal AI"] if n in html + js + css]
 if bad:
     sys.exit("banned text found: " + repr(bad))
 
 os.makedirs(os.path.join(out, "icons"), exist_ok=True)
+for f in os.listdir(out):
+    if re.match(r"app\.[0-9a-f]{10}\.(js|css)$", f): os.remove(os.path.join(out, f))
+open(os.path.join(out, "app.%s.js" % hj), "w", encoding="utf-8").write(js)
+open(os.path.join(out, "app.%s.css" % hc), "w", encoding="utf-8").write(css)
 open(os.path.join(out, "index.html"), "w", encoding="utf-8").write(html)
 import shutil
 for f in os.listdir(os.path.join(src, "assets")):
@@ -35,4 +48,4 @@ for f in os.listdir(os.path.join(src, "assets")):
     else: shutil.copyfile(p, os.path.join(out, f))
 for f in ["sw.js", "manifest.webmanifest"]:
     open(os.path.join(out, f), "w", encoding="utf-8").write(rd(f))
-print("built %s  (%.0f KB)" % (os.path.join(out, "index.html"), len(html.encode()) / 1024))
+print("built %s  (%.0f KB page, %.0f KB code, %.0f KB style)" % (os.path.join(out, "index.html"), len(html.encode()) / 1024, len(js.encode()) / 1024, len(css.encode()) / 1024))

@@ -1,5 +1,7 @@
-// Opens the newest NitFit when online, and the copy saved on the phone when offline.
-const CACHE = "nitfit-v102";
+// 14.6: NitFit opens straight from the copy saved on the phone (no waiting on the internet), then
+// checks for a newer version in the background. When there is one, the open app is told, and it
+// reloads itself if it has only just opened.
+const CACHE = "nitfit-v103";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/nitfit-180.png", "./icons/nitfit-192.png", "./icons/nitfit-512.png", "./icons/launch-1170x2532.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
@@ -10,30 +12,36 @@ self.addEventListener("activate", e => {
 });
 async function freshPage(cache) {
   const res = await fetch("./index.html?t=" + Date.now(), { cache: "no-store" });
-  if (!res.ok) return;
+  if (!res.ok) return false;
   const text = await res.clone().text();
   const old = await cache.match("./index.html");
-  if (old && (await old.text()) === text) return;
+  if (old && (await old.text()) === text) return false;
   await cache.put("./index.html", new Response(text, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+  return !!old;
 }
-const within = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
+async function tellPages() {
+  const all = await self.clients.matchAll({ type: "window" });
+  all.forEach(c => c.postMessage({ t: "nitfit-updated" }));
+}
 self.addEventListener("fetch", e => {
   if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;   // GitHub saving goes straight to the internet
   if (e.request.mode === "navigate") {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);
       const had = await cache.match("./index.html");
-      // newest version first; only fall back to the saved copy when offline or slow
-      try { await within(freshPage(cache), had ? 2500 : 8000); } catch (_) {}
+      const check = freshPage(cache).then(ch => { if (ch) return tellPages(); }).catch(() => {});
+      if (had) { e.waitUntil(check); return had; }       // the saved copy at once
+      await check;                                       // very first open: wait for the internet
       return (await cache.match("./index.html")) || fetch(e.request);
     })());
     return;
   }
-  // the 3D body files are big and never change (their names carry a version): keep them after the first download
+  // the app's code and style (their names carry a hash), the muscle pictures and the 3D body files:
+  // keep them after the first download, so opening NitFit and its pages needs no internet at all
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true }); if (hit) return hit;
     const res = await fetch(e.request);
-    if (res.ok && /(anatomy|body|thumbs)-v\d/.test(e.request.url)) c.put(e.request, res.clone());
+    if (res.ok && /(anatomy|body|thumbs)-v\d|\/app\.[0-9a-f]{10}\.(js|css)$|\/r4\//.test(e.request.url)) c.put(e.request, res.clone());
     return res;
   }));
 });
