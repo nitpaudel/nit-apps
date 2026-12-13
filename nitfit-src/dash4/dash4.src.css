@@ -440,3 +440,80 @@ body.shbody{background:#000;padding-top:40px}
 .wog{display:block;overflow:visible}
 .wogw .wx{display:grid;grid-template-columns:repeat(7,1fr);margin-top:4px;font:400 10px/12px var(--t);color:var(--l2);text-align:center}
 .wogw .wx .on{color:#fff;font-weight:600}
+/* ===== 14.5 (Nit's review of 14.4.1, 13 Dec 2026) ===== */
+/* date and order axes: like the Scale weight card. Calm dots about 10.6px apart, never crowded,
+   a tall tick at the start, the middle and the end, each with its label */
+.ebt span{margin:0 2px;background-image:radial-gradient(circle,rgba(235,235,245,.32) .9px,transparent 1.1px);background-size:10.6px 2px;background-position:0 50%;background-repeat:space no-repeat}
+.ebx{margin-top:5px;font:600 12px/14px var(--t);color:rgba(235,235,245,.6)}
+.ebx3 > div{position:relative;height:14px}
+.ebx3 span{position:absolute;top:0;white-space:nowrap}
+.ebx3 span:first-child{left:-1px}
+.ebx3 span:nth-child(2){transform:translateX(-50%)}
+.ebx3 span:last-child{right:-1px}
+/* scale weight page: the graph back to its old size on every range, Average right under it */
+.scalepg{min-height:0;display:block}
+.scalepg #n4in{display:block}
+.scalepg .ch{height:289px}
+.scalepg #n4pill{margin-top:0;padding:0}
+/* dashboard Workouts card: this week's workouts by kind (no graph, dots, bars or time) */
+.wsp{margin-top:5px}
+.wsp div{display:flex;justify-content:space-between;align-items:center;height:15px;margin-top:0}
+.wsp div + div{margin-top:1px}
+.wsp span{font:400 13px/15px var(--t);color:rgba(235,235,245,.72)}
+.wsp b{font:600 14px/15px var(--r);font-variant-numeric:tabular-nums}
+/* Morning weigh-in row: a short line under the title, the weight in colour, or a Log button */
+.wrow{height:64px}
+.wl{display:flex;flex-direction:column;min-width:0}
+.wsub{font:400 13px/18px var(--t);color:var(--l2);margin-top:1px;white-space:nowrap}
+.wrow .rv{gap:10px}
+.wrow .rv b{font:600 22px/26px var(--r)}
+.wrow .rv b small{font:500 13px/1 var(--r);color:var(--l2);margin-left:3px}
+.wlog{height:30px;padding:0 16px;border-radius:15px;display:grid;place-items:center;background:color-mix(in oklab,var(--c) 20%,#1C1C1E);color:var(--c);font:600 15px/1 var(--t)}
+/* Weigh-in page */
+.wiwk{display:grid;grid-template-columns:repeat(7,1fr);padding:10px 8px 14px;border-bottom:.5px solid #1E1E20}
+.wid{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0}
+.wid b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:500 13px/1 var(--t);color:rgba(235,235,245,.6)}
+.wid.td b{color:var(--c);font-weight:600}
+.wid.on b{background:#5C5C61;color:#fff}
+.wid.on.td b{background:var(--c);color:#000}
+.wid i{width:30px;height:30px;border-radius:50%;font-size:0;transition:box-shadow .2s}
+.wid.on i{box-shadow:0 0 0 2px #000,0 0 0 3.5px rgba(255,255,255,.9)}
+.wid.w-up i,.wic.w-up,.wileg i.w-up{background:var(--c-weigh-up);color:#000}
+.wid.w-dn i,.wic.w-dn,.wileg i.w-dn{background:var(--c-weigh-dn);color:#fff}
+.wid.w-miss i,.wic.w-miss,.wileg i.w-miss{background:#3A3A3C;color:rgba(235,235,245,.6)}
+.wid.w-td i,.wic.w-td{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c);color:#fff}
+.wid.w-td.on i{box-shadow:inset 0 0 0 1.5px var(--c),0 0 0 2px #000,0 0 0 3.5px rgba(255,255,255,.9)}
+.wid.w-fu i{background:#151516}
+.wihd{padding:18px 16px 0;min-height:0}
+.wihd span{display:block;font:600 12px/16px var(--t);color:var(--l2);text-transform:uppercase;letter-spacing:.03em}
+.wihd b{display:block;margin-top:1px;font:600 30px/36px var(--r);font-variant-numeric:tabular-nums;color:#fff}
+.wihd b small{font:500 17px/1 var(--r);color:var(--l2);margin-left:4px}
+.wihd b.no{color:var(--l2)}
+.wihd em{display:block;font-style:normal;font:400 15px/20px var(--t);color:var(--l2);margin-top:2px}
+.wilog{margin-top:12px}
+.wimc{margin:18px 16px 0;background:var(--card);border-radius:17px;padding:14px 10px 14px}
+.wimh{display:flex;align-items:center;gap:8px;padding:0 6px 12px}
+.wimh h3{flex:1;font:600 17px/22px var(--t);color:#fff}
+.wiar{width:30px;height:30px;border-radius:50%;background:#2C2C2E;display:grid;place-items:center;color:var(--c);padding:0}
+.wiar svg{width:14px;height:14px}
+.wiar:disabled{color:rgba(235,235,245,.22)}
+.wimw{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font:400 12px/16px var(--t);color:var(--l2);margin-bottom:6px}
+.wimg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:8px;justify-items:center}
+.wic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:500 15px/1 var(--r);font-variant-numeric:tabular-nums;color:#fff;padding:0;transition:box-shadow .2s}
+.wic.w-up{font-weight:600}
+.wic.w-fu{color:rgba(235,235,245,.3)}
+.wic.on{box-shadow:0 0 0 2px #1C1C1E,0 0 0 3.5px rgba(255,255,255,.9)}
+.wic.w-td.on{box-shadow:inset 0 0 0 1.5px var(--c),0 0 0 2px #1C1C1E,0 0 0 3.5px rgba(255,255,255,.9)}
+.wileg{display:flex;gap:18px;justify-content:center;margin-top:14px;font:400 12px/16px var(--t);color:var(--l2)}
+.wileg span{display:flex;align-items:center;gap:6px}
+.wileg i{width:10px;height:10px;border-radius:50%}
+.witl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 16px 0}
+.witl div{background:var(--card);border-radius:17px;padding:12px 16px 14px}
+.witl span{display:block;font:400 13px/18px var(--t);color:var(--l2)}
+.witl b{display:block;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums;color:var(--c)}
+.witl b small{font:500 15px/1 var(--r);color:var(--l2);margin-left:4px}
+.wscl{width:auto;margin:10px 16px 0}
+.ebx3 > div{flex:1}
+.eb{height:40px}
+.eb{height:34px}
+.ebx{margin-top:4px}

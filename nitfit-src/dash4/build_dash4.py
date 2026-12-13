@@ -35,7 +35,7 @@ for d, w in WEEK.items(): ex[d] = len(w[2])
 sess = {d: (w[0], w[1]) for d, w in WEEK.items()}
 cyc = ['Chest + Arms A','Back + Shoulders A','Legs A','Chest + Arms B','Back + Shoulders B','Legs B']
 for k, d in enumerate(sorted(x for x in sets if x not in sess)):
-    sess[d] = (cyc[k % 6], 48 + (k * 7) % 21)
+    sess[d] = (cyc[k % 6], 38 + (k * 13) % 37)
 lats = {}; sd = {}
 for d in sets:
     n = sess[d][0]
@@ -74,7 +74,7 @@ def nice(mx, steps=(4,6,8,10,12,16,20,24,30,40,50,60,80,100,120,160,200,240,300,
         if mx <= s * .94: return s
     return steps[-1]
 
-def ranges_for(m, unit, hourly, fmt=lambda v: '%g' % v):
+def ranges_for(m, unit, hourly, fmt=lambda v: '%g' % v, avgunit=''):
     R = {}
     # D: hours of today
     hv = hourly
@@ -110,7 +110,8 @@ def ranges_for(m, unit, hourly, fmt=lambda v: '%g' % v):
     # 14.2: like Apple's Trend line, the average only counts (and the line only covers) the time that has data
     for k in ('M', '6M', 'Y'):
         b = R[k]['bars']; f = next((i for i, v in enumerate(b) if v), 0); a = sum(b) / (len(b) - f)
-        R[k]['avg'].update(v=a, text=fmt(round(a, 1)), **{'from': f})
+        # 14.5: an average always shows one decimal, 16.0 not 16 (Nit, 13 Dec)
+        R[k]['avg'].update(v=a, text='%.1f' % a + avgunit, **{'from': f})
     return R
 
 def hours(spec):
@@ -222,7 +223,15 @@ start = TODAY - dt.timedelta(34 + 0)
 for d in drange(TODAY - dt.timedelta(34), TODAY):
     c35 += '<i class="%s"></i>' % (wstate(d) or ('t' if d == TODAY else ''))
 nwk = sum(1 for d in sets if d >= WK0)
-wograph = wo_graph()
+# 14.5 dashboard Workouts card: no graph, dots, bars or time (Nit, 13 Dec). It shows what this week's
+# workouts were: each kind of day and how many times, like a tiny list.
+def wo_split():
+    cnt = {}
+    for d in sorted(x for x in sess if WK0 <= x <= TODAY):
+        k = sess[d][0].split()[0]; cnt[k] = cnt.get(k, 0) + 1
+    rows = sorted(cnt.items(), key=lambda kv: -kv[1])[:3]
+    return '<div class="wsp">' + ''.join('<div><span>%s</span><b class="cc">%d</b></div>' % (k, n) for k, n in rows) + '</div>'
+wograph = wo_split()
 lat7 = tot(lats, TODAY - dt.timedelta(6), TODAY); sd7 = tot(sd, TODAY - dt.timedelta(6), TODAY)
 dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href="a-account.html" aria-label="Account">NI</a></div><div class="dpad">'
   '<a class="card ring k-score" href="a-score.html"><b class="ct">Training score</b>' + CHEV +
@@ -231,7 +240,7 @@ dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href=
   '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_sets)) + '</b>' + weekmini(wv_sets, ti) + '</a>'
   '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_ex)) + '</b>' + weekmini(wv_ex, ti) + '</a>'
   '</div>'
-  '<a class="card row k-weigh" data-a="weightSheet"><b class="ct">Morning weigh-in</b><span class="rv"><b class="cc @WCLS@">@WKG@<small>kg</small></b>' + RCH + '</span></a>'
+  '<a class="card row wrow k-weigh" data-a="weightSheet"><span class="wl"><b class="ct">Morning weigh-in</b><span class="wsub">@WSUB@</span></span><span class="rv">@WRV@</span></a>'
   '<a class="sech" href="a-insights.html">Insights &amp; analytics' + SCH + '</a>'
   '<div class="g2">'
   '<a class="card mini ins k-work" href="a-workouts.html"><b class="ct">Workouts</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(nwk) + '</b>' + wograph + '</a>'
@@ -341,9 +350,16 @@ doc('a-ex', '<div class="pg glow k-ex">' + nav('Exercises') + '<div id="app"></d
          'all': '<h2 class="sh">Done this week</h2><div class="list">' + exrows(EXW) + '</div>'}) | {'def': 'W'})
 
 # --- Workouts
-wo = {d: 1 for d in sets}
-WR = ranges_for(wo, 'workouts', hours({7: 1}))
-for k in ('D', 'W', 'M'): WR[k].update(max=2, ticks=[0, 1, 2])
+# 14.5: the bars show how long each workout was, so they rise and fall (Nit, 13 Dec: all the same
+# height looked fake). D, W, M in minutes; 6M and Y in hours. The heading still counts workouts.
+wmin = {d: sess[d][1] for d in sets}
+WR = ranges_for(wmin, 'workouts', hours({7: 60, 8: sess[TODAY][1] - 60}), avgunit=' min')
+WRh = ranges_for({d: sess[d][1] / 60 for d in sets}, 'workouts', hours({}), avgunit=' hr')
+WR['6M'] = WRh['6M']; WR['Y'] = WRh['Y']
+WR['6M']['bars'] = [round(v, 2) for v in WR['6M']['bars']]; WR['Y']['bars'] = [round(v, 2) for v in WR['Y']['bars']]
+cnt = {'D': (1 if TODAY in sets else 0), 'W': sum(1 for d in sets if d >= WK0), 'M': sum(1 for d in sets if d >= M0),
+       '6M': sum(1 for d in sets if d >= WK0 - dt.timedelta(7*25)), 'Y': sum(1 for d in sets if d.year == 2026)}
+for k in WR: WR[k].update(value=str(cnt[k]), pu=('hr' if k in ('6M', 'Y') else 'min'))
 def month_cal(y, mo, marks, today=None, upto=None):
     first = D(y, mo, 1); n = ((D(y, mo+1, 1) if mo < 12 else D(y+1, 1, 1)) - first).days
     h = '<div class="mcal"><div class="mh">' + ''.join('<span>%s</span>' % l for l in 'MTWTFSS') + '</div><div class="mg">'
@@ -402,9 +418,9 @@ SC = {}
 SC['D'] = wbars([[TODAY] if h == 7 else [] for h in range(24)], ['%d:00' % h for h in range(24)], [dict(x=i/4, t=t) for i, t in enumerate(['12 am','6 am','12 pm','6 pm'])], [0, .25, .5, .75, 1], .7)
 if TODAY not in wt: SC['D'].update(empty='No weigh-in yet today')
 wdd = [WK0 + dt.timedelta(i) for i in range(7)]
-SC['W'] = wbars([[d] for d in wdd], [dname(d) for d in wdd], [dict(x=i/7, t=t, on=(wdd[i] == TODAY)) for i, t in enumerate(DAYS)], [i/7 for i in range(8)], .62)
+SC['W'] = wbars([[d] for d in wdd], [dname(d) for d in wdd], [dict(x=i/7, t=t, on=(wdd[i] == TODAY)) for i, t in enumerate(DAYS)], [i/7 for i in range(8)], .62, dots=False)
 mdd = list(drange(M0, TODAY))
-SC['M'] = wbars([[d] for d in mdd], [dname(d) for d in mdd], [dict(x=i/30, t=str(mdd[i].day)) for i in range(30) if mdd[i].weekday() == 0], [i/30 for i in range(30) if mdd[i].weekday() == 0] + [1], .66)
+SC['M'] = wbars([[d] for d in mdd], [dname(d) for d in mdd], [dict(x=i/30, t=str(mdd[i].day)) for i in range(30) if mdd[i].weekday() == 0], [i/30 for i in range(30) if mdd[i].weekday() == 0] + [1], .66, dots=False)
 s6 = WK0 - dt.timedelta(7*25); w6 = [s6 + dt.timedelta(7*i) for i in range(26)]
 f6 = [i for i in range(26) if i == 0 or w6[i].month != w6[i-1].month]
 SC['6M'] = wbars([[w + dt.timedelta(k) for k in range(7)] for w in w6], ['Week of %d %s' % (w.day, MON[w.month-1]) for w in w6], [dict(x=i/26, t=MON[(w6[i] + dt.timedelta(6)).month-1][0] if i else MON[w6[i].month-1][0]) for i in f6], [i/26 for i in f6] + [1], .66, win=4, dots=False)
@@ -415,19 +431,10 @@ ent = ''.join(li('%.1f kg' % wt[d], dname(d), '', arrow=False) for d in sorted(w
 doc('a-scale', '<div class="pg glow k-scale scalepg">' + nav('Scale weight', '<a class="circ" href="#" aria-label="Add weight">' + PLUS + '</a>') + '<div id="app"></div></div>', '',
     dict(unit='kg', ranges=SC, avgRanges=['W', 'M', '6M', 'Y'], below={'all': ''}) | {'def': 'W'})
 
-# --- Weigh-in habit (no range switch: it is a calendar)
-streak = 0
-d = TODAY - dt.timedelta(1)
-if TODAY in wt: streak = 1
-while d in wt: streak += 1; d -= dt.timedelta(1)
-thism = sum(1 for d in wt if d.month == 12)
-wi = ('<div class="pg glow k-weigh">' + nav('Weigh-in') + ''
-      '<div class="tiles"><div class="tile"><span>Day streak</span><b>%d<small>days</small></b></div><div class="tile"><span>This month</span><b>%d<small>days</small></b></div></div>' % (streak, thism) +
-      '<a class="card row k-weigh" href="a-scale.html" style="width:auto;margin:10px 16px 0"><b class="ct">Scale weight</b><span class="rv"><b class="cc">' + SC['W']['value'] + '<small>kg</small></b>' + RCH + '</span></a>'
-      '<a class="pill c" href="a-scale.html">Log today</a>'
-      '<div class="calc"><h3>December 2026</h3>' + month_cal(2026, 12, wt, TODAY) + '</div>'
-      '<div class="calc"><h3>November 2026</h3>' + month_cal(2026, 11, wt) + '</div><div style="height:30px"></div></div>')
-doc('a-weighin', wi)
+# --- Weigh-in (14.5: rebuilt in Apple's style, drawn live by dash4.js from N4WT so a tap on a day works)
+doc('a-weighin', '<div class="pg k-weigh wipg">' + nav('Weigh-in') + '<div id="n4wi"></div><a class="card row k-weigh wscl" href="a-scale.html"><b class="ct">Scale weight</b><span class="rv">' + RCH + '</span></a><div style="height:30px"></div></div>')
+EXTRA_JS = globals().get('EXTRA_JS', '') + 'const N4WT = ' + json.dumps({d.isoformat(): v for d, v in sorted(wt.items())}, separators=(',', ':')) + ';\n'
+
 
 # --- Account sheet (opens from the round NI picture), like Apple Fitness Account
 XC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'

@@ -33,10 +33,23 @@ def make(view, muscles, crop, w, out, body_only=False):
         ImageDraw.floodfill(bw, (bw.width // 2, 12), 128)
         keep = bw.point(lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(5))
         im.putalpha(Image.fromarray((np.asarray(al).astype(float) * np.asarray(keep) / 255).astype(np.uint8)))
-    im = im.resize((w, round(w * im.size[1] / im.size[0])), Image.LANCZOS); im.save(O + out, 'WEBP', quality=88)
+    im = im.resize((w, round(w * im.size[1] / im.size[0])), Image.LANCZOS); im = fade(im); im.save(O + out, 'WEBP', quality=88)
     print(out, im.size)
+def fade(im):
+    # 14.5: no hard straight cuts (Nit, 13 Dec: Apple would never). Wherever the body runs into an
+    # edge of the picture, it fades out smoothly to clear. The more body the edge cuts, the longer the fade.
+    a = np.asarray(im.getchannel('A')).astype(float); H, W = a.shape; m = np.ones_like(a)
+    ss = lambda t: t * t * (3 - 2 * t)
+    for side in ('t', 'b', 'l', 'r'):
+        e = {'t': a[0], 'b': a[-1], 'l': a[:, 0], 'r': a[:, -1]}[side]; cov = float((e > 40).mean())
+        if cov < .01: continue
+        n = H if side in 'tb' else W; L = max(4, int(n * min(.28, .07 + .26 * cov)))
+        r = ss(np.clip(np.arange(n) / L, 0, 1))
+        if side == 'b' or side == 'r': r = r[::-1]
+        m *= r[:, None] if side in 'tb' else r[None, :]
+    im = im.copy(); im.putalpha(Image.fromarray((a * m).astype(np.uint8))); return im
 # same framing for every muscle card: head to hips, 1000 x 1520 of the 1500 x 3072 picture
-CROP = (250, 40, 1250, 1560)
+CROP = (250, 0, 1250, 1560)
 make('back', ['Lats'], CROP, 200, 'c-lats.webp')
 make('front', ['Side Delts'], CROP, 200, 'c-sidedelts.webp')
 # session rows: one picture per workout type. 14.2: chest no longer lights the front delts and
@@ -79,10 +92,17 @@ make('back', ['Glutes', 'Hamstrings', 'Outer Calf', 'Inner Calf'], (330, 1250, 1
 make('front', ['Upper Chest', 'Mid Chest', 'Lower Chest', 'Front Delts', 'Side Delts'], FR, 132, 't-spush.webp')
 make('back', ['Lats', 'Upper Back', 'Rear Delts', 'Traps'], BK, 132, 't-spull.webp')
 # 14.4.1 upper-body days: the full arms down to the wrist, not cut off (Nit, 12 Dec)
-ARMS = (170, 40, 1330, 1385)
+ARMS = (170, 0, 1330, 1385)
 for t, fm, bm in [('p', ['Upper Chest', 'Mid Chest', 'Lower Chest', 'Front Delts', 'Side Delts'], ['Triceps', 'Side Delts']),
                   ('u', ['Biceps'], ['Lats', 'Upper Back', 'Rear Delts', 'Traps']),
                   ('b', ['Front Delts', 'Side Delts'], ['Lats', 'Upper Back', 'Rear Delts', 'Traps', 'Side Delts']),
                   ('c', ['Upper Chest', 'Mid Chest', 'Lower Chest', 'Biceps'], ['Triceps', 'Rear Delts'])]:
     make('front', fm, ARMS, 200, 'day-%s-front.webp' % t)
     make('back', bm, ARMS, 200, 'day-%s-back.webp' % t)
+
+# 14.5: the two big muscle pictures on the muscle pages get the same soft edges (made once from the originals)
+for f in ('m-lats.webp', 'm-sidedelts.webp'):
+    src = 'dash4/orig/' + f
+    if not os.path.exists(src):
+        os.makedirs('dash4/orig', exist_ok=True); Image.open(O + f).save(src, 'WEBP', lossless=True)
+    fade(Image.open(src).convert('RGBA')).save(O + f, 'WEBP', quality=90); print(f)
