@@ -66,7 +66,11 @@ def wstate(d):
     p = wt[max(prev)]
     return 'dn' if wt[d] < p else 'y'
 def tot(m, a, b): return sum(v for d, v in m.items() if a <= d <= b)
-WK0 = TODAY - dt.timedelta(TODAY.weekday())
+# 14.9: weeks start on Sunday (Nit, 14 Dec). Settings can switch to Monday, so pages carry both (keys ending _m).
+def wkstart(d, ws=0): return d - dt.timedelta((d.weekday() + (1 if ws == 0 else 0)) % 7)
+DOW = {0: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], 1: DAYS}
+FIRSTWD = {0: 6, 1: 0}   # weekday() of the first day of the week
+WK0 = wkstart(TODAY)
 M0 = TODAY - dt.timedelta(29)
 
 def nice(mx, steps=(4,6,8,10,12,16,20,24,30,40,50,60,80,100,120,160,200,240,300,400,500,600,800)):
@@ -74,8 +78,8 @@ def nice(mx, steps=(4,6,8,10,12,16,20,24,30,40,50,60,80,100,120,160,200,240,300,
         if mx <= s * .94: return s
     return steps[-1]
 
-def ranges_for(m, unit, hourly, fmt=lambda v: '%g' % v, avgunit=''):
-    R = {}
+def ranges_for1(m, unit, hourly, fmt=lambda v: '%g' % v, avgunit='', ws=0):
+    R = {}; WK0 = wkstart(TODAY, ws); DAYS = DOW[ws]; FW = FIRSTWD[ws]
     # D: hours of today
     hv = hourly
     mx = nice(max(hv) if any(hv) else 4)
@@ -91,8 +95,8 @@ def ranges_for(m, unit, hourly, fmt=lambda v: '%g' % v, avgunit=''):
     # M: last 30 days
     md = list(drange(M0, TODAY)); mv = [m.get(d, 0) for d in md]; mx = nice(max(mv) or 4); t = sum(mv)
     R['M'] = dict(kind='bars', label='Total', value=fmt(t), bars=mv, max=mx, ticks=[0, mx/2, mx], bw=.66,
-        vl=[i/30 for i in range(30) if md[i].weekday() == 0] + [1],
-        xl=[dict(x=i/30, t=str(md[i].day)) for i in range(30) if md[i].weekday() == 0],
+        vl=[i/30 for i in range(30) if md[i].weekday() == FW] + [1],
+        xl=[dict(x=i/30, t=str(md[i].day)) for i in range(30) if md[i].weekday() == FW],
         tips=[dname(d) for d in md], avg=dict(v=t/30, label='Daily average', text=fmt(round(t/30, 1))))
     # 6M: 26 weeks
     w0 = WK0 - dt.timedelta(7*25); ws = [w0 + dt.timedelta(7*i) for i in range(26)]
@@ -112,6 +116,10 @@ def ranges_for(m, unit, hourly, fmt=lambda v: '%g' % v, avgunit=''):
         b = R[k]['bars']; f = next((i for i, v in enumerate(b) if v), 0); a = sum(b) / (len(b) - f)
         # 14.5: an average always shows one decimal, 16.0 not 16 (Nit, 13 Dec)
         R[k]['avg'].update(v=a, text='%.1f' % a + avgunit, **{'from': f})
+    return R
+def ranges_for(*a, **k):
+    R = ranges_for1(*a, ws=0, **k); R1 = ranges_for1(*a, ws=1, **k)
+    for key in ('W', 'M', '6M'): R[key + '_m'] = R1[key]
     return R
 
 def hours(spec):
@@ -362,15 +370,16 @@ doc('a-ex', '<div class="pg glow k-ex">' + nav('Exercises') + '<div id="app"></d
 wmin = {d: sess[d][1] for d in sets}
 WR = ranges_for(wmin, 'workouts', hours({7: 60, 8: sess[TODAY][1] - 60}), avgunit=' min')
 WRh = ranges_for({d: sess[d][1] / 60 for d in sets}, 'workouts', hours({}), avgunit=' hr')
-WR['6M'] = WRh['6M']; WR['Y'] = WRh['Y']
-WR['6M']['bars'] = [round(v, 2) for v in WR['6M']['bars']]; WR['Y']['bars'] = [round(v, 2) for v in WR['Y']['bars']]
+WR['6M'] = WRh['6M']; WR['6M_m'] = WRh['6M_m']; WR['Y'] = WRh['Y']
+for k in ('6M', '6M_m', 'Y'): WR[k]['bars'] = [round(v, 2) for v in WR[k]['bars']]
 cnt = {'D': (1 if TODAY in sets else 0), 'W': sum(1 for d in sets if d >= WK0), 'M': sum(1 for d in sets if d >= M0),
        '6M': sum(1 for d in sets if d >= WK0 - dt.timedelta(7*25)), 'Y': sum(1 for d in sets if d.year == 2026)}
-for k in WR: WR[k].update(value=str(cnt[k]), pu=('hr' if k in ('6M', 'Y') else 'min'))
+W1 = wkstart(TODAY, 1); cnt.update(W_m=sum(1 for d in sets if d >= W1), M_m=cnt['M'], **{'6M_m': sum(1 for d in sets if d >= W1 - dt.timedelta(7*25))})
+for k in WR: WR[k].update(value=str(cnt[k]), pu=('hr' if k.startswith('6M') or k == 'Y' else 'min'))
 def month_cal(y, mo, marks, today=None, upto=None):
     first = D(y, mo, 1); n = ((D(y, mo+1, 1) if mo < 12 else D(y+1, 1, 1)) - first).days
-    h = '<div class="mcal"><div class="mh">' + ''.join('<span>%s</span>' % l for l in 'MTWTFSS') + '</div><div class="mg">'
-    h += '<i></i>' * first.weekday()
+    h = '<div class="mcal"><div class="mh">' + ''.join('<span>%s</span>' % l for l in 'SMTWTFS') + '</div><div class="mg">'
+    h += '<i></i>' * ((first.weekday() + 1) % 7)
     for k in range(1, n+1):
         d = D(y, mo, k); c = ((wstate(d) if marks is wt else 'y') if d in marks else ('f' if d > TODAY else ''))
         if d == today and d not in marks: c = 't'
@@ -427,13 +436,15 @@ def wbars(slots_days, tips, xl, vl, bw, label='Today', win=7, dots=True, dwin=7,
 SC = {}
 SC['D'] = wbars([[TODAY] if h == 7 else [] for h in range(24)], ['%d:00' % h for h in range(24)], [dict(x=i/4, t=t) for i, t in enumerate(['12 am','6 am','12 pm','6 pm'])], [0, .25, .5, .75, 1], .7)
 if TODAY not in wt: SC['D'].update(empty='No weigh-in yet today')
-wdd = [WK0 + dt.timedelta(i) for i in range(7)]
-SC['W'] = wbars([[d] for d in wdd], [dname(d) for d in wdd], [dict(x=i/7, t=t, on=(wdd[i] == TODAY)) for i, t in enumerate(DAYS)], [i/7 for i in range(8)], .62, dots=False, dwin=3, fine=True)   # 14.6: W average over the last 3 weigh-ins, so it follows the week instead of lying flat
-mdd = list(drange(M0, TODAY))
-SC['M'] = wbars([[d] for d in mdd], [dname(d) for d in mdd], [dict(x=i/30, t=str(mdd[i].day)) for i in range(30) if mdd[i].weekday() == 0], [i/30 for i in range(30) if mdd[i].weekday() == 0] + [1], .66, dots=False)
-s6 = WK0 - dt.timedelta(7*25); w6 = [s6 + dt.timedelta(7*i) for i in range(26)]
-f6 = [i for i in range(26) if i == 0 or w6[i].month != w6[i-1].month]
-SC['6M'] = wbars([[w + dt.timedelta(k) for k in range(7)] for w in w6], ['Week of %d %s' % (w.day, MON[w.month-1]) for w in w6], [dict(x=i/26, t=MON[(w6[i] + dt.timedelta(6)).month-1][0] if i else MON[w6[i].month-1][0]) for i in f6], [i/26 for i in f6] + [1], .66, win=4, dots=False)
+for ws, sfx in ((0, ''), (1, '_m')):
+    W0 = wkstart(TODAY, ws); FW = FIRSTWD[ws]
+    wdd = [W0 + dt.timedelta(i) for i in range(7)]
+    SC['W' + sfx] = wbars([[d] for d in wdd], [dname(d) for d in wdd], [dict(x=i/7, t=t, on=(wdd[i] == TODAY)) for i, t in enumerate(DOW[ws])], [i/7 for i in range(8)], .62, dots=False, dwin=3, fine=True)   # 14.6: W average over the last 3 weigh-ins
+    mdd = list(drange(M0, TODAY))
+    SC['M' + sfx] = wbars([[d] for d in mdd], [dname(d) for d in mdd], [dict(x=i/30, t=str(mdd[i].day)) for i in range(30) if mdd[i].weekday() == FW], [i/30 for i in range(30) if mdd[i].weekday() == FW] + [1], .66, dots=False)
+    s6 = W0 - dt.timedelta(7*25); w6 = [s6 + dt.timedelta(7*i) for i in range(26)]
+    f6 = [i for i in range(26) if i == 0 or w6[i].month != w6[i-1].month]
+    SC['6M' + sfx] = wbars([[w + dt.timedelta(k) for k in range(7)] for w in w6], ['Week of %d %s' % (w.day, MON[w.month-1]) for w in w6], [dict(x=i/26, t=MON[(w6[i] + dt.timedelta(6)).month-1][0] if i else MON[w6[i].month-1][0]) for i in f6], [i/26 for i in f6] + [1], .66, win=4, dots=False)
 y0 = D(2025, 12, 29); wy = [y0 + dt.timedelta(7*i) for i in range(53)]
 fy = [i for i in range(53) if (wy[i] + dt.timedelta(6)).year == 2026 and (wy[i] + dt.timedelta(6)).month != ((wy[i-1] + dt.timedelta(6)).month if i else 0)]
 SC['Y'] = wbars([[w + dt.timedelta(k) for k in range(7)] for w in wy], ['Week of %d %s' % (w.day, MON[w.month-1]) for w in wy], [dict(x=i/53, t=MON[(wy[i] + dt.timedelta(6)).month-1][0]) for i in fy], [i/53 for i in fy] + [1], .66, win=4, dots=False)

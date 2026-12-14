@@ -774,3 +774,51 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .mgc.on{box-shadow:inset 0 0 0 2px var(--c-nav)}
 .mgc.on .chk{opacity:1}
 .psbtn button,.edsave,.edrm,.done{text-align:center;display:grid;place-items:center}
+/* 14.9: scrubbing the calories graph */
+.mbars{touch-action:pan-y;cursor:pointer}
+.mbars.scrub .mpk{opacity:0}
+.mbars em{transition:opacity .15s}
+.mbars.scrub i:not(.hon) em{opacity:.22!important}
+.mbars.scrub i.hon em{opacity:1!important}
+.mbars em{background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 55%,#fff),var(--c) 55%)}
+/* 14.9: footer, feedback page, blue Training year */
+.k-nav{--c:var(--c-nav)}
+.tyx b{color:var(--c-nav)}
+.foot{margin:34px 16px 0;text-align:center}
+.soc{display:flex;justify-content:center;gap:14px}
+.soc button{width:44px;height:44px;border-radius:50%;background:#1C1C1E;display:grid;place-items:center;color:rgba(235,235,245,.78);transition:transform .15s,background .15s}
+.soc button:active{transform:scale(.92);background:#2C2C2E}
+.soc svg{width:19px;height:19px}
+.foot p{margin-top:14px;font:600 15px/20px var(--t);color:rgba(235,235,245,.78)}
+.foot p.copy{margin-top:4px;font:400 13px/18px var(--t);color:var(--l3)}
+.fbk{display:flex;gap:8px;margin:8px 16px 0;flex-wrap:wrap}
+.fbk button{height:36px;padding:0 14px;border-radius:18px;background:#1C1C1E;font:500 15px/1 var(--t);color:#fff;box-shadow:inset 0 0 0 1.5px transparent}
+.fbk button.on{background:color-mix(in oklab,var(--c-nav) 20%,#1C1C1E);color:var(--c-nav);box-shadow:inset 0 0 0 1.5px var(--c-nav)}
+.fbbox{padding:12px 16px}
+.fbbox textarea{width:100%;min-height:140px;border:0;background:none;color:#fff;font:400 17px/23px var(--t);resize:none;outline:none}
+.fbbox textarea::placeholder{color:var(--l3)}
+.fbgo{margin:18px 16px 0;display:grid}
+.fbr .st{white-space:normal;padding:10px 0}
+/* 14.9: press and hold menu, Add Card sheet */
+.dg > [data-cid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.dg > .press{transform:scale(.97);transition:transform .45s cubic-bezier(.32,.72,0,1)}
+.lpmi{display:flex;flex-direction:column}
+.lpmi button{display:flex;align-items:center;gap:14px;height:52px;padding:0 20px;font:400 17px/22px var(--t);color:#fff;text-align:left}
+.lpmi button svg{width:22px;height:22px;flex:none}
+.lpmi button.red{color:#FF453A}
+.lpmi button:active{background:rgba(255,255,255,.08)}
+.ac{display:flex;flex-direction:column;align-items:stretch}
+.acs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin:4px -16px 0}
+.acs::-webkit-scrollbar{display:none}
+.acpg{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;padding:18px 0 6px;min-height:230px}
+.acv{width:172px;pointer-events:none;transform:scale(1.18);transform-origin:50% 50%}
+.acv.acw{width:300px;transform:scale(1.02)}
+.acv .dg{display:block}
+.acv .dg > *{width:100%}
+.acd{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.acd i{width:7px;height:7px;border-radius:50%;background:rgba(235,235,245,.3);transition:background .2s}
+.acd i.on{background:#fff}
+.acp{min-height:20px;margin-top:14px;text-align:center;font:400 15px/20px var(--t);color:var(--l2)}
+.ac .edsave{margin-top:8px}
+.edsave.dis{background:#2C2C2E;color:var(--l3)}
+.psav{width:88px;height:88px}

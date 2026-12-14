@@ -58,9 +58,10 @@ function n4line(r, n, b0, top, pick) {
   if (!r.nodots) r.bars.forEach((v, i) => { if (v) h += '<i class="n4-lgd' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:" + ((v - b0) / top * 100) + '%"></i>'; });
   return h;
 }
+const n4rng = (k, st) => { const R = N4P[k].i.ranges; return (n4wsd() && R[st.r + "_m"]) || R[st.r]; };
 // the part of an inside page under the D W M 6M Y switch
 function n4inner(k) {
-  const cfg = N4P[k].i, st = n4st(k), r = cfg.ranges[st.r];
+  const cfg = N4P[k].i, st = n4st(k), r = n4rng(k, st);
   const canAvg = !!r.avg && (cfg.avgRanges || []).indexOf(st.r) >= 0; if (!canAvg) st.avg = false;
   const unit = r.unit === undefined ? cfg.unit : r.unit;
   let lbl, val, u = unit, picked = false;
@@ -139,7 +140,7 @@ ACT.n4avg = () => {
   ch.classList.toggle("n4-avg", st.avg); pill.classList.toggle("n4-on", st.avg);
 };
 ACT.n4pick = (el, e) => {
-  const k = PAGE && PAGE.kind; if (!k || !e) return; const st = n4st(k), r = N4P[k].i.ranges[st.r];
+  const k = PAGE && PAGE.kind; if (!k || !e) return; const st = n4st(k), r = n4rng(k, st);
   if (st.avg || !r.tips || r.kind !== "bars") return;
   const rc = el.getBoundingClientRect(), i = Math.floor((e.clientX - rc.left) / rc.width * r.bars.length);
   if (i < 0 || i >= r.bars.length || !r.bars[i]) return;
@@ -156,7 +157,10 @@ const N4WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 const n4dt = s => { const p = s.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); };
 const n4iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const n4add = (s, n) => { const d = n4dt(s); d.setDate(d.getDate() + n); return n4iso(d); };
-const n4mon0 = s => { const d = n4dt(s); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return n4iso(d); };   // Monday of that week
+// 14.9: weeks start on Sunday (Nit, 14 Dec); Settings > Week starts on can make it Monday
+const n4wsd = () => { try { return S.settings.n4 && S.settings.n4.wkStart === "mon" ? 1 : 0; } catch (_) { return 0; } };
+const n4wl = () => n4wsd() ? "MTWTFSS" : "SMTWTFS";
+const n4mon0 = s => { const d = n4dt(s); d.setDate(d.getDate() - ((d.getDay() + 7 - n4wsd()) % 7)); return n4iso(d); };   // first day of that week
 // 14.3: the Training score page uses the real today. Dummy days run to 11 Dec; any later day up to
 // today gets a quiet dummy day (today itself: the day has only just begun, like Apple's morning ring)
 (function n4fill() {
@@ -223,27 +227,46 @@ function n4move(rec, iso) {
   const t = new Date(), nowQ = isT ? Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15)) : 96;
   const rest = Math.max(0, rec.kt - rec.k), work = !!(rec.s || rec.h);
   let g = "";
-  if (work) g += '<span class="n4-mwin" style="left:' + (28 / 96 * 100) + "%;width:" + (5 / 96 * 100) + '%"></span>';
+  // 14.9 (Nit): plain graph (no workout band or label), brighter bars, and you can scrub through it to read each hour
   g += v.map((x, q) => {
     if (q >= nowQ) return "<i></i>";
-    const h = x / mx, op = (.38 + .62 * Math.sqrt(h)).toFixed(2);
-    return '<i><em style="height:' + Math.max(2.5, h * 100).toFixed(1) + "%;opacity:" + op + '"></em></i>';
+    const h = x / mx, op = (.58 + .42 * Math.sqrt(h)).toFixed(2);
+    return '<i data-h="' + Math.floor(q / 4) + '"><em style="height:' + Math.max(2.5, h * 100).toFixed(1) + "%;opacity:" + op + '"></em></i>';
   }).join("");
   let pkTag = "";
   if (v[pk] > 0 && pk < nowQ) pkTag = '<span class="n4-mpk" style="left:' + ((pk + .5) / 96 * 100).toFixed(2) + "%;bottom:" + (v[pk] / mx * 100).toFixed(1) + '%">' + Math.round(v[pk]) + "</span>";
   const now = isT && nowQ < 96 ? '<span class="n4-mnow" style="left:' + (nowQ / 96 * 100).toFixed(2) + '%"><b>Now</b></span>' : "";
-  return '<span class="n4-bl">Calories</span><b class="n4-bn n4-cc n4-kbig">' + n4fmt(rec.kt) + "<i>KCAL</i></b>"
-    + '<span class="n4-ksub">' + n4fmt(rec.k) + " active, " + n4fmt(rest) + " resting" + (isT ? " so far" : "") + "</span>"
-    + '<div class="n4-mg2"><div class="n4-mbars">' + g + pkTag + now + '</div></div>'
-    + '<div class="n4-mgx2"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>'
-    + (work ? '<div class="n4-mkey"><i></i>' + esc(rec.n || "Workout") + ", 7 to 8 AM" + "</div>" : "");
+  const sub = n4fmt(rec.k) + " active, " + n4fmt(rest) + " resting" + (isT ? " so far" : "");
+  return '<span class="n4-bl">Calories</span><b class="n4-bn n4-cc n4-kbig" data-v="' + n4fmt(rec.kt) + '">' + n4fmt(rec.kt) + "<i>KCAL</i></b>"
+    + '<span class="n4-ksub" data-v="' + sub + '">' + sub + "</span>"
+    + '<div class="n4-mg2"><div class="n4-mbars" data-d="' + iso + '" data-n="' + nowQ + '">' + g + pkTag + now + '</div></div>'
+    + '<div class="n4-mgx2"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>';
 }
+// 14.9: scrub the calories graph. The hour under your finger lights up and the number shows that hour's kcal.
+let N4MSEL = null, N4MDOWN = null;
+const n4hr = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+function n4mShow(box, hr) {
+  const card = box.closest(".n4-kopen") || box.parentElement.parentElement, big = card.querySelector(".n4-kbig"), sub = card.querySelector(".n4-ksub");
+  N4MSEL = hr; box.classList.toggle("n4-scrub", hr != null);
+  box.querySelectorAll("i[data-h]").forEach(i => i.classList.toggle("n4-hon", hr != null && +i.dataset.h === hr));
+  if (hr == null) { big.innerHTML = big.dataset.v + "<i>KCAL</i>"; sub.textContent = sub.dataset.v; return; }
+  const iso = box.dataset.d, v = n4kcal(N4DAY[iso], iso), nq = +box.dataset.n;
+  let k = 0; for (let q = hr * 4; q < Math.min(hr * 4 + 4, nq); q++) k += v[q];
+  big.innerHTML = n4fmt(Math.round(k)) + "<i>KCAL</i>"; sub.textContent = n4hr(hr) + " to " + n4hr((hr + 1) % 24);
+}
+function n4mAt(box, x) { const r = box.getBoundingClientRect(), nq = +box.dataset.n, q = Math.max(0, Math.min(nq - 1, Math.floor((x - r.left) / r.width * 96))); return Math.floor(q / 4); }
+document.addEventListener("pointerdown", e => { const box = e.target.closest && e.target.closest(".n4-mbars"); if (!box) return;
+  N4MDOWN = { box, x: e.clientX, y: e.clientY, was: N4MSEL, h: n4mAt(box, e.clientX), moved: false }; n4mShow(box, N4MDOWN.h); haptic(); });
+document.addEventListener("pointermove", e => { if (!N4MDOWN) return; if (Math.abs(e.clientX - N4MDOWN.x) > 6) N4MDOWN.moved = true;
+  const h = n4mAt(N4MDOWN.box, e.clientX); if (h !== N4MSEL) { n4mShow(N4MDOWN.box, h); if (navigator.vibrate) navigator.vibrate(3); } });
+const n4mUp = () => { if (!N4MDOWN) return; const d = N4MDOWN; N4MDOWN = null; if (!d.moved && d.was === d.h) n4mShow(d.box, null); };
+document.addEventListener("pointerup", n4mUp); document.addEventListener("pointercancel", n4mUp);
 // week strip: M to S, a small ring per day; the day you are looking at sits in a grey circle, today's letter is orange
 function n4week(iso) {
   const m0 = n4mon0(iso); let h = "";
   for (let i = 0; i < 7; i++) {
     const d = n4add(m0, i), rec = N4DAY[d], fu = d > N4TODAY;
-    h += '<button class="n4-swd' + (d === iso ? " n4-on" : "") + (d === N4TODAY ? " n4-td" : "") + (fu || !rec ? " n4-fu" : "") + '"' + (fu || !rec ? "" : ' data-a="n4day" data-d="' + d + '"') + "><b>" + "MTWTFSS"[i] + "</b>"
+    h += '<button class="n4-swd' + (d === iso ? " n4-on" : "") + (d === N4TODAY ? " n4-td" : "") + (fu || !rec ? " n4-fu" : "") + '"' + (fu || !rec ? "" : ' data-a="n4day" data-d="' + d + '"') + "><b>" + n4wl()[i] + "</b>"
       + n4dial(40, 8, rec && !fu ? rec.f : 0, "n4-k-score") + "</button>";
   }
   return h;
@@ -287,7 +310,7 @@ function n4calHTML() {
   let d = n4dt(first.slice(0, 8) + "01"), end = n4dt(N4TODAY); end = new Date(end.getFullYear(), end.getMonth() + 2, 0);   // through next month
   let h = "";
   while (d <= end) {
-    const y = d.getFullYear(), mo = d.getMonth(), n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 6) % 7;
+    const y = d.getFullYear(), mo = d.getMonth(), n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 7 - n4wsd()) % 7;
     // like Apple: the month's short name on its own row, over the column of its first day
     h += '<section class="n4-cm" data-t="' + N4MON[mo] + " " + y + '"><div class="n4-cmh"><span style="grid-column:' + (lead + 1) + '">' + N4MON[mo].slice(0, 3) + '</span></div><div class="n4-cg">';
     for (let i = 0; i < lead; i++) h += "<i></i>";
@@ -300,7 +323,7 @@ function n4calHTML() {
   }
   return '<div class="n4 n4-calov" id="n4cal"><div class="n4-calsh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
-    + '<div class="n4-calwk">' + "MTWTFSS".split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>";
+    + '<div class="n4-calwk">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>";
 }
 function n4calTitle() {
   const sc = $("#n4calsc"), t = $("#n4calt"); if (!sc || !t) return;
@@ -427,7 +450,7 @@ function n4wiBody() {
   for (let i = 0; i < 7; i++) {
     const d = n4add(m0, i), s = n4wstate(m, d);
     wk += '<button class="n4-wid n4-w-' + s + (d === sel ? " n4-on" : "") + (d === N4TODAY ? " n4-td" : "") + '"' + (s === "fu" ? "" : ' data-a="n4wsel" data-d="' + d + '"')
-      + "><b>" + "MTWTFSS"[i] + "</b><i>" + n4dt(d).getDate() + "</i></button>";
+      + "><b>" + n4wl()[i] + "</b><i>" + n4dt(d).getDate() + "</i></button>";
   }
   // the picked day
   const sd = n4dt(sel), kg = m[sel], p = n4wprev(m, sel), st = n4wstate(m, sel);
@@ -440,7 +463,7 @@ function n4wiBody() {
   } else if (st === "td") hd += '<b class="n4-no">Not logged yet</b></div><button class="n4-pill n4-c n4-wilog" data-a="weightSheet">Log today\'s weight</button>';
   else hd += '<b class="n4-no">No weigh-in</b><em>You did not weigh in this day</em></div>';
   // one month
-  const y = +mon.slice(0, 4), mo = +mon.slice(5, 7) - 1, n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 6) % 7;
+  const y = +mon.slice(0, 4), mo = +mon.slice(5, 7) - 1, n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 7 - n4wsd()) % 7;
   const first = Object.keys(N4WT).sort()[0].slice(0, 7), canPrev = mon > first, canNext = mon < N4TODAY.slice(0, 7);
   let g = ""; for (let i = 0; i < lead; i++) g += "<i></i>";
   let got = 0, past = 0;
@@ -454,7 +477,7 @@ function n4wiBody() {
   const cal = '<div class="n4-wimc"><div class="n4-wimh"><h3>' + N4MON[mo] + " " + y + "</h3>"
     + '<button class="n4-wiar" data-a="n4wmon" data-m="-1" aria-label="Previous month"' + (canPrev ? "" : " disabled") + ">" + CH(-1) + "</button>"
     + '<button class="n4-wiar" data-a="n4wmon" data-m="1" aria-label="Next month"' + (canNext ? "" : " disabled") + ">" + CH(1) + "</button></div>"
-    + '<div class="n4-wimw">' + "MTWTFSS".split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-wimg" id="n4wimg">' + g + "</div>"
+    + '<div class="n4-wimw">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-wimg" id="n4wimg">' + g + "</div>"
     + '<div class="n4-wileg"><span><i class="n4-w-up"></i>Up</span><span><i class="n4-w-dn"></i>Down</span><span><i class="n4-w-miss"></i>Missed</span></div></div>';
   // streak (up to today, or yesterday when today is not in yet) and this month
   let streak = 0, x = m[N4TODAY] != null ? N4TODAY : n4add(N4TODAY, -1); while (m[x] != null) { streak++; x = n4add(x, -1); }
@@ -535,7 +558,7 @@ function n4xBuild(k) {
     tips: ls.map((z, i) => "Set " + (i + 1) + (bw ? "" : ", " + n4fmt(z.kg) + " kg")), xl: ls.map((z, i) => ({ x: i / ls.length, t: "Set " + (i + 1) })), vl: ls.map((z, i) => i / ls.length).concat([1]), _list: [last] };
   const wd = [...Array(7)].map((_, i) => n4add(wk0, i));
   R.W = slot(wd.map(day), wd.map(fmtD), wd.map((d, i) => ({ x: i / 7, t: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i], on: d === N4TODAY })), [...Array(8)].map((_, i) => i / 7), .62);
-  const md = [...Array(30)].map((_, i) => n4add(N4TODAY, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === 1 ? i : -1).filter(i => i >= 0);
+  const md = [...Array(30)].map((_, i) => n4add(N4TODAY, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === n4wsd() ? i : -1).filter(i => i >= 0);
   R.M = slot(md.map(day), md.map(fmtD), mon.map(i => ({ x: i / 30, t: String(n4dt(md[i]).getDate()) })), mon.map(i => i / 30).concat([1]), .66);
   const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));
   const w6 = weeks(26, wk0), f6 = w6.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w6[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0);
@@ -560,7 +583,7 @@ function n4wcalHTML() {
   const m = n4wmap(), first = Object.keys(N4WT).sort()[0], cur = (PAGE && PAGE.wsel) || N4TODAY;
   let d = n4dt(first.slice(0, 8) + "01"); const end = n4dt(N4TODAY); let h = "";
   while (d.getFullYear() < end.getFullYear() || d.getFullYear() === end.getFullYear() && d.getMonth() <= end.getMonth()) {
-    const y = d.getFullYear(), mo = d.getMonth(), n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 6) % 7;
+    const y = d.getFullYear(), mo = d.getMonth(), n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 7 - n4wsd()) % 7;
     h += '<section class="n4-cm" data-t="' + N4MON[mo] + " " + y + '"><div class="n4-cmh"><span style="grid-column:' + (lead + 1) + '">' + N4MON[mo].slice(0, 3) + '</span></div><div class="n4-cg">';
     for (let i = 0; i < lead; i++) h += "<i></i>";
     for (let k = 1; k <= n; k++) {
@@ -571,7 +594,7 @@ function n4wcalHTML() {
   }
   return '<div class="n4 n4-calov n4-k-weigh" id="n4cal"><div class="n4-calsh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
-    + '<div class="n4-calwk">' + "MTWTFSS".split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>";
+    + '<div class="n4-calwk">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>";
 }
 ACT.n4wcal = () => {
   if ($("#n4cal")) return; haptic();
@@ -617,15 +640,15 @@ const n4hm = m => (m >= 60 ? Math.floor(m / 60) + "h " : "") + (m % 60 || m < 60
 function n4wkBody(still) {
   // 14.7.1 (Nit): the same thin bars as the Sets and Exercises cards, no average line, the normal card size.
   // The number sits on one line with "this week" (or the day's time with the day), so the bars keep their full length.
-  const days = [...Array(7)].map((_, i) => n4add(N4WK.m0, i)), recs = days.map(d => N4DAY[d]);
+  const days = [...Array(7)].map((_, i) => n4add(n4mon0(N4WK.today), i)), recs = days.map(d => N4DAY[d]);
   const n = recs.filter(r => r && r.m).length, sel = N4WKSEL, sr = sel != null ? recs[sel] : null;
   let top;
   if (sel == null) top = '<b class="n4-big n4-cc n4-wkn">' + n + "<small>this week</small></b>";
   else { const d = n4dt(days[sel]); top = '<b class="n4-big n4-cc n4-wkn">' + (sr && sr.m ? sr.m + "<small>min, " : "Rest<small>") + N4WD[d.getDay()].slice(0, 3) + " " + d.getDate() + "</small></b>"; }
   const ti = days.indexOf(N4WK.today);
-  const cols = recs.map((r, i) => { const v = r && days[i] <= N4TODAY ? Math.round(r.f * 100) : 0;
+  const cols = recs.map((r, i) => { const v = r && r.m && days[i] <= N4TODAY ? Math.round(r.f * 100) : 0;   // 14.9: rest day = empty
     return '<i data-a="n4wkbar" data-i="' + i + '" class="' + (sel != null && sel !== i ? "n4-dim" : "") + (sel === i ? " n4-on" : "") + '">' + (v ? '<em style="height:' + v + '%"></em>' : "") + "</i>"; }).join("");
-  const lab = "MTWTFSS".split("").map((l, i) => '<span class="' + (i === sel ? "n4-sel" : i === ti && sel == null ? "n4-on" : "") + '">' + l + "</span>").join("");
+  const lab = n4wl().split("").map((l, i) => '<span class="' + (i === sel ? "n4-sel" : i === ti && sel == null ? "n4-on" : "") + '">' + l + "</span>").join("");
   return top + '<div class="n4-wk n4-wkw' + (still ? " n4-still" : "") + '"><div class="n4-wp">' + cols + '</div><div class="n4-wx">' + lab + "</div></div>";
 }
 function n4wkRedraw() { $$(".n4-wkcard").forEach(c => { const chev = c.querySelector(".n4-chev"), ct = c.querySelector(".n4-ct"); c.innerHTML = ""; c.append(ct, chev); c.insertAdjacentHTML("beforeend", n4wkBody(true)); }); }

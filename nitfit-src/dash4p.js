@@ -3,7 +3,7 @@
 // Settings, Customize Dashboard and Body details are pages. Everything you change is saved with the
 // rest of your data (settings.upserted, key "n4"), so backups carry it too. Numbers are sample data.
 
-const N4DASH0 = ["score", "sets", "ex", "weigh", "h-ins", "work", "weighin", "m-lats", "m-sidedelts", "h-body", "scale"];
+const N4DASH0 = ["score", "sets", "ex", "weigh", "h-ins", "work", "weighin", "m-lats", "m-sidedelts", "scale"];   // 14.9: no "Body metrics" heading on the Dashboard
 // muscles you can track with a "sets in the last 7 days" card
 const N4MUS = { lats: "Lats", sidedelts: "Side Delts", chest: "Chest", biceps: "Biceps", triceps: "Triceps", frontdelts: "Front Delts", reardelts: "Rear Delts",
   upperback: "Upper Back", traps: "Traps", abs: "Abs", forearms: "Forearms", quads: "Quads", hams: "Hamstrings", glutes: "Glutes", calves: "Calves" };
@@ -18,13 +18,13 @@ function n4c() {   // everything 14.8 keeps, with defaults filled in
   const c = (S.settings && S.settings.n4) || {};
   return {
     prof: Object.assign({ name: "Nit Paudel", user: "nit", goal: "V-taper by July 2027" }, c.prof || {}),
-    dash: c.dash || N4DASH0.slice(),
+    dash: (c.dash || N4DASH0).filter(x => x !== "h-body"),
     mus: c.mus || ["lats", "sidedelts"], musAsked: !!c.musAsked,
     body: Object.assign({ h: 176, bd: "", sex: "", w0: 63.4, wg: 72, unit: "in" }, c.body || {}),
     meas: c.meas || N4MEAS0.map(x => Object.assign({}, x)),
     notif: Object.assign({}, N4NOTIF0, c.notif || {}),
     conn: c.conn || {},
-    goal: c.goal || 6, split: c.split || 6, rest: c.rest || 2,
+    goal: c.goal || 6, split: c.split || 6, rest: c.rest || 2, wkStart: c.wkStart || "sun", fb: c.fb || [],
   };
 }
 function n4save(patch) { const c = n4c(); Object.assign(c, patch); addEvent("settings.upserted", { n4: c }); }
@@ -56,7 +56,7 @@ function n4hist() {
     for (const m in mm) { if (d >= t7) mus7[m] = (mus7[m] || 0) + n * mm[m]; if (d >= t26) mus26[m] = (mus26[m] || 0) + n * mm[m]; }
   }
   const days = Object.keys(day).sort();
-  let streak = 0, w = n4add(N4TODAY, -((new Date(N4TODAY + "T12:00").getDay() + 6) % 7));   // Monday this week
+  let streak = 0, w = n4mon0(N4TODAY);   // first day of this week
   if (!days.some(d => d >= w)) w = n4add(w, -7);
   while (days.some(d => d >= w && d <= n4add(w, 6))) { streak++; w = n4add(w, -7); }
   N4HIST = { day, days, mus7, mus26, best, first, nSess, streak, sets: days.reduce((a, d) => a + day[d], 0) };
@@ -64,12 +64,37 @@ function n4hist() {
 }
 
 // ---------- the dashboard, in your order ----------
+let N4STOCK = {};
+// 14.9: Sets and Exercises cards are drawn live, so the week follows "Week starts on" and a tap on a day shows that day
+const N4DSEL = { sets: null, ex: null };
+function n4dayBody(kind) {
+  const days = n4thisWeek(N4WK.today), recs = days.map(d => N4DAY[d]), sel = N4DSEL[kind];
+  const val = (r, d) => !r || d > N4WK.today ? 0 : kind === "sets" ? (r.s || 0) : (r.x || []).length;
+  const vals = days.map((d, i) => val(recs[i], d)), mx = Math.max(1, ...vals) * 1.1, ti = days.indexOf(N4WK.today);
+  let top;
+  if (sel == null) top = '<span class="n4-cs">This week</span><b class="n4-big n4-cc">' + vals.reduce((a, b) => a + b, 0) + "</b>";
+  else { const d = n4dt(days[sel]); top = '<span class="n4-cs">' + N4WD[d.getDay()].slice(0, 3) + " " + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + '</span><b class="n4-big n4-cc">' + (vals[sel] || "Rest") + "</b>"; }
+  const cols = vals.map((v, i) => '<i data-a="n4dbar" data-c="' + kind + '" data-i="' + i + '" class="' + (sel != null && sel !== i ? "n4-dim" : "") + '">' + (v ? '<em style="height:' + Math.round(v / mx * 100) + '%"></em>' : "") + "</i>").join("");
+  const lab = n4wl().split("").map((l, i) => '<span class="' + (i === sel ? "n4-sel" : i === ti && sel == null ? "n4-on" : "") + '">' + l + "</span>").join("");
+  return top + '<div class="n4-wk n4-wkw n4-still"><div class="n4-wp">' + cols + '</div><div class="n4-wx">' + lab + "</div></div>";
+}
+function n4dayCard(kind) {
+  const t = kind === "sets" ? "Sets" : "Exercises", k = kind === "sets" ? "n4-k-sets" : "n4-k-ex";
+  return '<div class="n4-card n4-mini ' + k + ' n4-dcard" data-a="n4dcard" data-c="' + kind + '"><b class="n4-ct">' + t + "</b>"
+    + N4CHV.replace('<span class="n4-chev">', '<span class="n4-chev" data-a="n4go" data-k="n4' + kind + '">') + '<div class="n4-dcb">' + n4dayBody(kind) + "</div></div>";
+}
+function n4dayRedraw(kind) { $$('.n4-dcard[data-c="' + kind + '"] .n4-dcb').forEach(b => { b.innerHTML = n4dayBody(kind); }); }
+ACT.n4dbar = el => { const k = el.dataset.c, i = +el.dataset.i; N4DSEL[k] = N4DSEL[k] === i ? null : i; haptic(); n4dayRedraw(k); };
+ACT.n4dcard = el => { const k = el.dataset.c; if (N4DSEL[k] != null) { N4DSEL[k] = null; haptic(); n4dayRedraw(k); return; } openPage({ kind: "n4" + k }); };
+
 function n4layout(h) {
   const i = h.indexOf('<div class="n4-dg">'), j = h.indexOf("<!--end-->"); if (i < 0 || j < 0) return h;
   const inner = h.slice(i + 19, j), stock = {};
   inner.replace(/<!--c:([\w-]+)-->([\s\S]*?)<!--\/c-->/g, (_, id, html) => { stock[id] = html; return ""; });
   const c = n4c(); let out = "";
-  c.dash.forEach(id => { out += stock[id] != null ? stock[id] : n4card(id, c); });
+  N4STOCK = stock;
+  c.dash.forEach(id => { const html = id === "sets" || id === "ex" ? n4dayCard(id) : stock[id] != null ? stock[id] : n4card(id, c);
+    out += html.replace(/^(\s*<(?:a|div|h2)\b)/, '$1 data-cid="' + id + '"'); });
   return h.slice(0, i + 19) + out + h.slice(j);
 }
 function n4wkmini(vals, ti) {
@@ -77,7 +102,7 @@ function n4wkmini(vals, ti) {
   return '<div class="n4-wk"><div class="n4-wp">' + vals.map(v => "<i>" + (v ? '<em style="height:' + Math.round(v / mx * 100) + '%"></em>' : "") + "</i>").join("")
     + '</div><div class="n4-wx">' + "MTWTFSS".split("").map((l, k) => "<span" + (k === ti ? ' class="n4-on"' : "") + ">" + l + "</span>").join("") + "</div></div>";
 }
-function n4thisWeek() { const m0 = n4add(N4TODAY, -((new Date(N4TODAY + "T12:00").getDay() + 6) % 7)); return [...Array(7)].map((_, k) => n4add(m0, k)); }
+function n4thisWeek(t) { const m0 = n4mon0(t || N4TODAY); return [...Array(7)].map((_, k) => n4add(m0, k)); }
 function n4sleep(d) { if (d > N4TODAY) return 0; let a = (+d.replace(/-/g, "") * 7919) >>> 0; a = (a * 1664525 + 1013904223) >>> 0; return 6.1 + (a / 4294967296) * 2.1; }
 function n4card(id, c) {
   const card = (k, act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + (sub ? '<span class="n4-cs">' + sub + "</span>" : "") + inner + "</a>";
@@ -115,17 +140,16 @@ function n4avatar(size) {
 }
 function n4psBody() {
   const c = n4c(), H = n4hist(), wk = n4thisWeek(), since = H.days[0] || N4TODAY, sp = since.split("-");
-  const score = .8;   // this week's Training score, the same as the Training score card on the Dashboard
   let h = '<div class="n4-psg"><i></i></div>'
     + '<div class="n4-pstop"><button class="n4-circ" data-a="n4psClose" aria-label="Close">' + N4X + '</button><b class="n4-psu">' + esc(c.prof.user) + '</b><button class="n4-circ" data-a="n4set" aria-label="Settings">' + N4DOTS + "</button></div>";
   // header, Instagram's order: picture on the left, name and the numbers beside it
-  h += '<div class="n4-pshead"><button class="n4-psav n4-k-score" data-a="n4editProf" aria-label="Edit profile"><span class="n4-psring">' + n4dial(98, 4, Math.max(.06, score), "n4-k-score") + "</span>" + n4avatar(80) + "</button>"
+  h += '<div class="n4-pshead"><button class="n4-psav" data-a="n4editProf" aria-label="Edit profile">' + n4avatar(88) + "</button>"
     + '<div class="n4-psr"><b class="n4-psn">' + esc(c.prof.name) + '</b><div class="n4-psst">'
     + "<div><b>" + n4n(H.days.length) + "</b><span>workouts</span></div><div><b>" + n4n(H.sets) + "</b><span>sets</span></div><div><b>" + H.streak + "</b><span>week streak</span></div></div></div></div>";
   h += '<p class="n4-psbio">Lifting since ' + N4MON[+sp[1] - 1] + " " + sp[0] + (c.prof.goal ? '<br><span class="n4-psgoal">Goal</span> ' + esc(c.prof.goal) : "") + "</p>";
   h += '<div class="n4-psbtn"><button data-a="n4editProf">Edit profile</button><button data-a="n4share">Share profile</button></div>';
   // Training year: every day of the last 26 weeks, one dot each (new orange; more sets, brighter)
-  const end = n4add(N4TODAY, 6 - ((new Date(N4TODAY + "T12:00").getDay() + 6) % 7)), start = n4add(end, -181);
+  const end = n4add(n4mon0(N4TODAY), 6), start = n4add(end, -181);
   let dots = "", mon = "", trained = 0, run = 0, best = 0, lastM = -1, lastL = -9;
   for (let wI = 0; wI < 26; wI++) {
     const w0 = n4add(start, wI * 7), m = +w0.slice(5, 7) - 1; let any = false;
@@ -137,17 +161,8 @@ function n4psBody() {
     }
     if (any) { run++; best = Math.max(best, run); } else if (w0 <= N4TODAY) run = 0;
   }
-  h += '<div class="n4-pscard"><b class="n4-pst">Training year</b><span class="n4-pss">Last 26 weeks</span><div class="n4-tym">' + mon + '</div><div class="n4-ty n4-k-score">' + dots + "</div>"
+  h += '<div class="n4-pscard"><b class="n4-pst">Training year</b><span class="n4-pss">Last 26 weeks</span><div class="n4-tym">' + mon + '</div><div class="n4-ty n4-k-nav">' + dots + "</div>"
     + '<p class="n4-tyx">You trained <b>' + trained + " days</b>. Your longest run is <b>" + best + " weeks</b> in a row.</p></div>";
-  // Since you started: three main lifts, first log against your best now
-  const lifts = ["Back squat", "Flat bench press", "Lat pulldown"].filter(n => H.first[n] && H.best[n]);
-  h += '<div class="n4-pscard"><b class="n4-pst">Since you started</b><span class="n4-pss">Your first log against your best now</span>'
-    + lifts.map(n => '<div class="n4-psl"><div><b>' + n + "</b><span>Started at " + H.first[n].kg + " kg × " + H.first[n].r + '</span></div><em><b>' + H.best[n].kg + "<small> kg</small></b><span>+" + (H.best[n].kg - H.first[n].kg) + " kg</span></em></div>").join("") + "</div>";
-  // Your habits: plain facts, no charts
-  const mins = Object.values(N4DAY).filter(r => r.m).map(r => r.m), avg = mins.length ? Math.round(mins.reduce((a, b) => a + b, 0) / mins.length) : 0;
-  const fav = Object.keys(H.nSess).sort((a, b) => H.nSess[b] - H.nSess[a])[0] || "--", top = Object.keys(H.mus26).sort((a, b) => H.mus26[b] - H.mus26[a])[0];
-  h += '<div class="n4-pscard"><b class="n4-pst">Your habits</b><div class="n4-psh4"><div><span>Usual start</span><b>7:00 AM</b></div><div><span>Average session</span><b>' + avg + " min</b></div>"
-    + "<div><span>Favourite exercise</span><b>" + esc(fav) + "</b></div><div><span>Most trained</span><b>" + (N4MUS[top] || "--") + "</b></div></div></div>";
   return h + '<div style="height:calc(env(safe-area-inset-bottom) + 40px)"></div>';
 }
 function n4psOpen(full) {
@@ -237,17 +252,55 @@ N4V.n4set = () => {
   let b = n4grp(n4row("Notifications", n.all ? "On" : "Off", "n4go", { attr: ' data-k="n4notif"', valBlue: true }) + n4row("Customize Dashboard", "", "n4go", { attr: ' data-k="n4cust"' }));
   b += n4grp(n4row("Body details", c.body.h + " cm", "n4go", { attr: ' data-k="n4body"' }) + n4row("Muscles", c.mus.map(k => N4MUS[k]).slice(0, 2).join(", ") + (c.mus.length > 2 ? " +" + (c.mus.length - 2) : ""), "n4go", { attr: ' data-k="n4mus"' })
     + n4row("Weekly goal", c.goal + " workouts", "n4go", { attr: ' data-k="n4goal"' }) + n4row("Training split", c.split + " days", "n4go", { attr: ' data-k="n4split"' }) + n4row("Rest timer", c.rest + " min", "n4go", { attr: ' data-k="n4rest"' }));
-  b += n4grp(n4row("Workout logging", "", "wsettings") + n4row("Units", "kg, " + c.body.unit, "n4units"));
+  b += n4grp(n4row("Workout logging", "", "wsettings") + n4row("Units", "kg, " + c.body.unit, "n4units") + n4row("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst"));
   const nc = N4CONN.filter(x => c.conn[x[0]]).length;
-  b += n4grp(N4CONN.slice(0, 4).map(x => n4row(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", { attr: ' data-k="' + x[0] + '"', right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>' })).join("")
-    + n4row("More apps and bands", nc ? nc + " connected" : "", "n4go", { attr: ' data-k="n4conns"' }), "Connections", "Tap Connect and NitFit starts reading your steps, sleep and heart rate.");
+  // 14.9 (Nit): only WHOOP and Apple Health here, the rest one tap deeper
+  const top2 = N4CONN.filter(x => x[0] === "whoop" || x[0] === "apple"), more = N4CONN.filter(x => !top2.includes(x) && c.conn[x[0]]).length;
+  b += n4grp(top2.map(x => n4row(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", { attr: ' data-k="' + x[0] + '"', right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>' })).join("")
+    + n4row("More apps to connect", more ? more + " connected" : "", "n4go", { attr: ' data-k="n4conns"' }), "Connections", "Tap Connect and NitFit starts reading your steps, sleep and heart rate.");
   b += n4grp(n4row("Back up my data", "", "backup", { blue: true, sub: esc(st.t || "") }) + n4row("Save a backup file", "", "exportFile", { blue: true }) + n4row("Load a backup file", "", "importFile", { blue: true })
     + n4row("Delete account", "", "n4del", { blue: true }), "Your data");
-  b += n4grp(n4row("Send feedback", "", "n4soon", { blue: true }));
-  b += '<p class="n4-afoot">NitFit ' + APP_VERSION + "</p>";
+  b += n4grp(n4row("Send feedback", "", "n4go", { blue: true, attr: ' data-k="n4fb"' }));
+  b += n4foot();
   return n4pg("n4set", "Settings", b);
 };
 ACT.n4set2 = ACT.n4set;
+// 14.9: footer, a copyright line, who built it, and Nit's links (LinkedIn, X, Instagram)
+const N4SOC = [["linkedin", "LinkedIn", "https://linkedin.com/in/nitpaudel", '<path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.75 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5c0-1.2-.02-2.73-1.66-2.73-1.67 0-1.92 1.3-1.92 2.64V21h-4z"/>'],
+  ["x", "X", "https://x.com/nitpaudel", '<path d="M17.75 3h3.07l-6.7 7.66L22 21h-6.17l-4.83-6.32L5.47 21H2.4l7.17-8.2L2 3h6.33l4.37 5.78zm-1.08 16.2h1.7L7.4 4.73H5.58z"/>'],
+  ["instagram", "Instagram", "https://instagram.com/nitpaudel", '<path d="M12 2.2c3.2 0 3.58 0 4.85.07 3.25.15 4.77 1.69 4.92 4.92.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.15 3.23-1.66 4.77-4.92 4.92-1.27.06-1.64.07-4.85.07s-3.58 0-4.85-.07c-3.26-.15-4.77-1.7-4.92-4.92C2.17 15.58 2.16 15.2 2.16 12s0-3.58.07-4.85C2.38 3.92 3.9 2.38 7.15 2.23 8.42 2.17 8.8 2.16 12 2.16zM12 6.86a5.14 5.14 0 1 0 0 10.28 5.14 5.14 0 0 0 0-10.28zm0 8.47a3.33 3.33 0 1 1 0-6.66 3.33 3.33 0 0 1 0 6.66zm5.34-9.87a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4z"/>']];
+function n4foot() {
+  return '<div class="n4-foot"><div class="n4-soc">' + N4SOC.map(x => '<button data-a="n4link" data-u="' + x[2] + '" aria-label="' + x[1] + '"><svg viewBox="0 0 24 24" fill="currentColor">' + x[3] + "</svg></button>").join("")
+    + '</div><p>Built by Nit Paudel</p><p class="n4-copy">© ' + new Date().getFullYear() + " NitFit. All rights reserved. Version " + APP_VERSION + "</p></div>";
+}
+ACT.n4link = el => { haptic(); window.open(el.dataset.u, "_blank", "noopener"); };
+ACT.n4wkst = () => {
+  const cur = n4c().wkStart;
+  n4openSheet("Week starts on", "", '<div class="n4-pk1">' + [["sun", "Sunday"], ["mon", "Monday"]].map(x => '<button class="n4-sr" data-a="n4wkset" data-v="' + x[0] + '"><span class="n4-st">' + x[1] + "</span>" + (cur === x[0] ? N4CHK : "") + "</button>").join("")
+    + '</div><p class="hint" style="margin-top:12px">Every week on your Dashboard, graphs and calendars starts on this day.</p>');
+};
+ACT.n4wkset = el => { n4save({ wkStart: el.dataset.v }); N4HIST = null; haptic(); closeSheet(); renderPage(true); };
+
+// 14.9: Send feedback, a real page. What you write is kept in NitFit (it goes into your backups too), and you can share it.
+N4V.n4fb = () => {
+  const c = n4c(), kinds = ["A problem", "An idea", "How it looks"], k = (PAGE && PAGE.fbk) || kinds[0];
+  let h = '<p class="n4-sgh">What is it about?</p><div class="n4-fbk">' + kinds.map(x => '<button class="' + (x === k ? "n4-on" : "") + '" data-a="n4fbk" data-v="' + x + '">' + x + "</button>").join("") + "</div>";
+  h += '<p class="n4-sgh">Tell me more</p><div class="n4-sgp n4-fbbox"><textarea id="n4fbt" rows="6" placeholder="What happened, or what would make NitFit better?">' + esc((PAGE && PAGE.fbt) || "") + "</textarea></div>";
+  h += '<p class="n4-sgf">NitFit adds the version (' + APP_VERSION + ') and your iPhone type, so the problem is easy to find.</p>';
+  h += '<div class="n4-fbgo"><button class="n4-edsave" data-a="n4fbsend">Send feedback</button></div>';
+  if (c.fb.length) h += n4grp(c.fb.slice().reverse().slice(0, 10).map(f => '<div class="n4-sr n4-fbr"><span class="n4-st">' + esc(f.t) + "<small>" + esc(f.k) + ", " + esc(f.d) + "</small></span></div>").join(""), "Sent before");
+  return n4pg("n4fb", "Send feedback", h);
+};
+ACT.n4fbk = el => { if (PAGE) { PAGE.fbk = el.dataset.v; const t = $("#n4fbt"); PAGE.fbt = t ? t.value : ""; } haptic(); renderPage(true); };
+ACT.n4fbsend = () => {
+  const t = ($("#n4fbt").value || "").trim(); if (!t) return toast("Write a few words first");
+  const k = (PAGE && PAGE.fbk) || "A problem", d = new Date(), when = d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + ", " + d.toTimeString().slice(0, 5);
+  const c = n4c(); c.fb.push({ k, t, d: when, v: APP_VERSION }); n4save({ fb: c.fb }); haptic();
+  const msg = "NitFit feedback (" + k + ")\n\n" + t + "\n\nNitFit " + APP_VERSION + ", " + (navigator.userAgent.match(/iPhone OS [\d_]+/) || ["phone"])[0].replace(/_/g, ".");
+  if (PAGE) PAGE.fbt = "";
+  if (navigator.share) navigator.share({ title: "NitFit feedback", text: msg }).catch(() => {}).then(() => { toast("Feedback saved"); renderPage(true); });
+  else { toast("Feedback saved"); renderPage(true); }
+};
 ACT.n4units = () => {
   const u = n4c().body.unit;
   n4openSheet("Units", "", '<div class="n4-pk1">' + [["in", "Inches"], ["cm", "Centimetres"]].map(x => '<button class="n4-sr" data-a="n4unit" data-v="' + x[0] + '"><span class="n4-st">Body measurements in ' + x[1].toLowerCase() + "</span>" + (u === x[0] ? N4CHK : "") + "</button>").join("")
@@ -288,7 +341,7 @@ ACT.n4conn = el => {
 };
 ACT.n4disc = el => { const c = n4c(); delete c.conn[el.dataset.k]; n4save({ conn: c.conn }); haptic(); closeSheet(); renderPage(true); };
 N4V.n4conns = () => { const c = n4c();
-  return n4pg("n4conns", "Apps and bands", n4grp(N4CONN.map(x => n4row(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", { attr: ' data-k="' + x[0] + '"', right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>' })).join(""), "", "NitFit only reads. It never writes to these apps.")); };
+  return n4pg("n4conns", "More apps to connect", n4grp(N4CONN.filter(x => x[0] !== "whoop" && x[0] !== "apple").map(x => n4row(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", { attr: ' data-k="' + x[0] + '"', right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>' })).join(""), "", "NitFit only reads. It never writes to these apps.")); };
 
 // Delete account: switched off while NitFit is in testing, so nothing real can be lost by one tap
 ACT.n4del = () => n4openSheet("Delete account", "", '<p class="hint">This would remove every workout, weigh-in and setting from this iPhone and from your backup. It can\'t be undone.</p>'
@@ -387,7 +440,7 @@ N4V.n4cust = () => {
   let h = '<div class="n4-cpvw">' + prev + '</div><p class="n4-sgf">Hold the lines on the right and drag to move a card. Nothing is fixed.</p>';
   h += '<p class="n4-sgh">On your Dashboard</p><div class="n4-sgp n4-cl" id="n4cl">' + on.map(id => '<div class="n4-cr ' + L[id][1] + '" data-id="' + id + '"><button class="n4-crm" data-a="n4crm" data-id="' + id + '" aria-label="Remove"></button><span class="n4-cic">' + n4glyph(L[id][2]) + '</span><span class="n4-st">' + esc(L[id][0]) + (L[id][3] ? "<small>" + L[id][3] + "</small>" : "") + '</span><span class="n4-chd" aria-label="Move"><i></i><i></i><i></i></span></div>').join("") + "</div>";
   const groups = [["Activity", ["score", "sets", "ex", "weigh", "work", "weighin", "scale", "steps", "sleep", "records"]], ["Muscles", Object.keys(N4MUS).map(k => "m-" + k)],
-    ["Body measurements", c.meas.map(m => "b-" + m.id)], ["Section titles", ["h-ins", "h-body"]]];
+    ["Body measurements", c.meas.map(m => "b-" + m.id)], ["Section titles", ["h-ins"]]];
   groups.forEach(([g, ids]) => {
     const rest = ids.filter(id => L[id] && !c.dash.includes(id)); if (!rest.length && g !== "Body measurements") return;
     h += '<p class="n4-sgh">' + g + '</p><div class="n4-sgp">' + rest.map(id => '<button class="n4-cr ' + L[id][1] + '" data-a="n4cadd" data-id="' + id + '"><span class="n4-cp"></span><span class="n4-cic">' + n4glyph(L[id][2]) + '</span><span class="n4-st">' + esc(L[id][0]) + "</span></button>").join("")
@@ -432,7 +485,11 @@ ACT.n4creset = () => { n4save({ dash: N4DASH0.slice(), mus: ["lats", "sidedelts"
 
 // ---------- first time: which muscles do you want to track? ----------
 function n4askMuscles() {
-  const c = n4c(); if (c.musAsked || SHEET || PAGE) return;
+  const c = n4c(); let seen = false; try { seen = localStorage.getItem("nitfit:musAsked") === "1"; } catch (_) {}
+  if (c.musAsked || seen || SHEET || PAGE) return;
+  // 14.9 (Nit): once only, even if it is closed with the X
+  try { localStorage.setItem("nitfit:musAsked", "1"); } catch (_) {}
+  n4save({ musAsked: true });
   n4openSheet("Which muscles do you want to track?", "Each one gets a card with its sets for the last 7 days. You can change this any time in Settings.",
     '<div class="n4-mgrid">' + Object.keys(N4MUS).map(k => '<button class="n4-mgc' + (c.mus.includes(k) ? " n4-on" : "") + '" data-a="n4mgt" data-k="' + k + '"><img src="r4/c-' + k + '.webp" alt=""><span>' + N4MUS[k] + "</span>" + N4CHK + "</button>").join("")
     + '</div><button class="big" style="margin-top:16px" data-a="n4mgdone">Done</button>', { tall: true, name: "n4mus" });
@@ -445,3 +502,91 @@ ACT.n4mgdone = () => {
   n4save({ mus: pick, dash: keep, musAsked: true }); haptic(); closeSheet(); render();
 };
 setTimeout(() => { try { if (TAB === "dashboard") n4askMuscles(); } catch (_) {} }, 1600);
+
+// ---------- 14.9: press and hold a Dashboard card: it lifts, the rest blurs, and a menu offers Edit and Hide (like Apple Fitness) ----------
+let N4LP = null, N4LPAT = 0;
+const N4PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/></svg>';
+const N4MIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>';
+function n4fam(id) {
+  if (id.startsWith("m-")) return "muscles";
+  if (id.startsWith("b-")) return "body";
+  if (id.startsWith("h-")) return null;
+  return "activity";
+}
+function n4lpOpen(card) {
+  const id = card.dataset.cid; if (!id) return;
+  const r = card.getBoundingClientRect(), fam = n4fam(id);
+  N4LP = { id, card }; N4LPAT = Date.now(); haptic(); if (navigator.vibrate) navigator.vibrate(12);
+  const root = document.createElement("div"); root.id = "n4lp";
+  const M = $("#main").getBoundingClientRect(), mw = 250, below = r.bottom + 130 < window.innerHeight - 20;
+  const right = r.left + r.width / 2 > M.left + M.width / 2, left = Math.min(Math.max(right ? r.right - mw : r.left, M.left + 12), M.right - mw - 12);
+  const mTop = below ? r.bottom + 10 : r.top - 10 - (fam ? 112 : 58);
+  root.innerHTML = '<div class="n4-lpbg" data-a="n4lpClose"></div><div class="n4 n4-shc n4-lpc" style="left:' + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + 'px"></div>'
+    + '<div class="n4 n4-shc n4-lpm" style="left:' + left + "px;top:" + mTop + "px;width:" + mw + "px;transform-origin:" + (right ? "100%" : "0%") + (below ? " 0" : " 100%") + '"><div class="n4-lpmi">'
+    + (fam ? '<button data-a="n4lpEdit">' + N4PEN + "<span>Edit</span></button>" : "") + '<button class="n4-red" data-a="n4lpHide">' + N4MIN + "<span>Hide</span></button></div></div>";
+  const clone = card.cloneNode(true); clone.removeAttribute("data-a"); clone.querySelectorAll("[data-a]").forEach(x => x.removeAttribute("data-a"));
+  clone.style.width = "100%"; clone.style.height = "100%"; clone.style.margin = "0";
+  root.querySelector(".n4-lpc").appendChild(clone);
+  document.body.appendChild(root); card.style.visibility = "hidden";
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("on")));
+}
+function n4lpClose(after) {
+  const root = $("#n4lp"); if (!root) { if (after) after(); return; }
+  root.classList.remove("on"); const c = N4LP && N4LP.card;
+  setTimeout(() => { root.remove(); if (c) c.style.visibility = ""; N4LP = null; if (after) after(); }, 260);
+}
+ACT.n4lpClose = () => n4lpClose();
+ACT.n4lpHide = () => { const id = N4LP && N4LP.id; if (!id) return; haptic();
+  n4lpClose(() => { const c = n4c(); n4save({ dash: c.dash.filter(x => x !== id) }); render(); toast("Hidden. Add it back in Customize Dashboard"); }); };
+ACT.n4lpEdit = () => { const id = N4LP && N4LP.id; if (!id) return; haptic(); n4lpClose(() => n4addCard(n4fam(id), id)); };
+(function n4lpBind() {
+  let t = null, x0 = 0, y0 = 0, el = null;
+  const start = (e, x, y) => {
+    const c = e.target.closest && e.target.closest("#main .n4-dg > [data-cid]"); if (!c || $("#n4lp")) return;
+    el = c; x0 = x; y0 = y; clearTimeout(t); el.classList.add("n4-press");
+    t = setTimeout(() => { if (el) { el.classList.remove("n4-press"); n4lpOpen(el); el = null; } }, 480);
+  };
+  const move = (x, y) => { if (el && Math.hypot(x - x0, y - y0) > 9) { clearTimeout(t); el.classList.remove("n4-press"); el = null; } };
+  const end = () => { clearTimeout(t); if (el) el.classList.remove("n4-press"); el = null; };
+  document.addEventListener("touchstart", e => start(e, e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  document.addEventListener("touchmove", e => move(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+  document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+  document.addEventListener("mousedown", e => { if (e.button === 0) start(e, e.clientX, e.clientY); });
+  document.addEventListener("mousemove", e => move(e.clientX, e.clientY)); document.addEventListener("mouseup", end);
+  // the tap that ends a long press does not also open the card
+  document.addEventListener("click", e => { if (Date.now() - N4LPAT < 700 && !(e.target.closest && e.target.closest("#n4lp"))) { e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("#main .n4-dg > [data-cid]")) e.preventDefault(); });
+})();
+
+// ---------- 14.9: Add Card sheet (Edit opens it on that card's kind): swipe through the cards, then Add Card ----------
+const N4FAM = {
+  activity: ["Activity", "Cards for your training, weigh-ins, steps and sleep.", () => ["score", "sets", "ex", "weigh", "work", "weighin", "scale", "steps", "sleep", "records"]],
+  muscles: ["Muscles", "Sets for one muscle over the last 7 days, with the muscle lit up.", () => Object.keys(N4MUS).map(k => "m-" + k)],
+  body: ["Body measurements", "Your latest measurement, with that part of the body lit up.", c => c.meas.map(m => "b-" + m.id)] };
+let N4AC = null;
+function n4cardHtml(id, c) {
+  const h = id === "sets" || id === "ex" ? n4dayCard(id) : N4STOCK[id] != null ? N4STOCK[id] : n4card(id, c);
+  return h.replace("@WKCARD@", n4wkBody(true)).replace("@WSUB@", "Your weight this morning").replace("@WRV@", '<span class="n4-wlog">Log</span>')
+    .replace(/ data-a="[^"]*"/g, "").replace(/ data-k="[^"]*"/g, "");
+}
+function n4addCard(fam, startId) {
+  const F = N4FAM[fam]; if (!F) return; const c = n4c(), ids = F[2](c).filter(id => n4cardHtml(id, c)), i0 = Math.max(0, ids.indexOf(startId));
+  N4AC = { fam, ids, i: i0, from: startId };
+  const pages = ids.map(id => '<div class="n4-acpg"><div class="n4-acv' + (N4WIDE[id] ? " n4-acw" : "") + '"><div class="n4-dg">' + n4cardHtml(id, c).replace(/^(\s*<(?:a|div|h2)\b)/, "$1 data-pv") + "</div></div></div>").join("");
+  n4openSheet(F[0], F[1], '<div class="n4-ac"><div class="n4-acs" id="n4acs">' + pages + '</div><div class="n4-acd" id="n4acd">' + ids.map((_, i) => "<i" + (i === i0 ? ' class="n4-on"' : "") + "></i>").join("")
+    + '</div><p class="n4-acp" id="n4acp"></p><button class="n4-edsave" id="n4acb" data-a="n4acAdd">Add Card</button></div>', { tall: true, name: "n4ac" });
+  const sc = $("#n4acs"); sc.scrollLeft = i0 * sc.clientWidth; n4acSync();
+  sc.addEventListener("scroll", () => { const i = Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth)); if (i !== N4AC.i) { N4AC.i = i; n4acSync(); } }, { passive: true });
+  ringAnim($("#sheet"));
+}
+function n4acSync() {
+  if (!N4AC) return; const id = N4AC.ids[N4AC.i], on = n4c().dash.includes(id);
+  $$("#n4acd i").forEach((d, k) => d.classList.toggle("n4-on", k === N4AC.i));
+  const p = $("#n4acp"), b = $("#n4acb"); if (p) p.textContent = on ? "Previously Added" : ""; if (b) { b.textContent = on ? "Added" : "Add Card"; b.classList.toggle("n4-dis", on); }
+}
+ACT.n4acAdd = () => {
+  if (!N4AC) return; const id = N4AC.ids[N4AC.i], c = n4c(); if (c.dash.includes(id)) return;
+  const at = c.dash.indexOf(N4AC.from); c.dash.splice(at >= 0 ? at + 1 : c.dash.length, 0, id);
+  if (id.startsWith("m-") && !c.mus.includes(id.slice(2))) c.mus.push(id.slice(2));
+  n4save({ dash: c.dash, mus: c.mus }); haptic(); closeSheet(); N4AC = null; render(); toast("Card added");
+};
