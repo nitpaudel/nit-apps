@@ -109,7 +109,7 @@ function n4wkmini(vals, ti) {
     + '</div><div class="n4-wx">' + "MTWTFSS".split("").map((l, k) => "<span" + (k === ti ? ' class="n4-on"' : "") + ">" + l + "</span>").join("") + "</div></div>";
 }
 function n4thisWeek(t) { const m0 = n4mon0(t || N4TODAY); return [...Array(7)].map((_, k) => n4add(m0, k)); }
-function n4sleep(d) { if (d > N4TODAY) return 0; let a = (+d.replace(/-/g, "") * 7919) >>> 0; a = (a * 1664525 + 1013904223) >>> 0; return 6.1 + (a / 4294967296) * 2.1; }
+function n4sleep(d) { if (d > N4TODAY) return 0; const gs = typeof n4ghDay === "function" && n4ghDay(d); if (gs && gs.sl) return gs.sl / 60; let a = (+d.replace(/-/g, "") * 7919) >>> 0; a = (a * 1664525 + 1013904223) >>> 0; return 6.1 + (a / 4294967296) * 2.1; }
 function n4card(id, c) {
   const card = (k, act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + (sub ? '<span class="n4-cs">' + sub + "</span>" : "") + inner + "</a>";
   if (id === "h-ins") return '<a class="n4-sech n4-w2" data-a="n4go" data-k="n4insights">Insights &amp; analytics</a>';
@@ -260,6 +260,7 @@ N4V.n4set = () => {
   b += n4grp(n4row("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) + n4row("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") + n4row("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst"));
   const nc = N4CONN.filter(x => c.conn[x[0]]).length;
   // 14.9 (Nit): only WHOOP and Apple Health here, the rest one tap deeper
+  c.conn.fitbit = typeof n4gh === "function" && !!n4gh().on;
   const top2 = N4CONN.filter(x => x[0] === "whoop" || x[0] === "apple"), more = N4CONN.filter(x => !top2.includes(x) && c.conn[x[0]]).length;
   b += n4grp(top2.map(x => n4row(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", { attr: ' data-k="' + x[0] + '"', right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>' })).join("")
     + n4row("More apps to connect", more ? more + " connected" : "", "n4go", { attr: ' data-k="n4conns"' }), "Connections", "Tap Connect and NitFit starts reading your steps, sleep and heart rate.");
@@ -341,12 +342,13 @@ ACT.n4ndays = () => {
 // Connections: one tap to connect (the real link to each service comes later)
 ACT.n4conn = el => {
   const k = el.dataset.k, name = (N4CONN.find(x => x[0] === k) || [k, k])[1], c = n4c();
+  if (k === "fitbit") return openPage({ kind: "n4fit" });   // 14.10: real Fitbit Air sync
   if (!c.conn[k]) { c.conn[k] = true; n4save({ conn: c.conn }); haptic(); toast(name + " connected"); renderPage(true); return; }
   n4openSheet(name, "", '<div class="n4-pk1"><div class="n4-sr"><span class="n4-st">Status</span><em>Connected</em></div><div class="n4-sr"><span class="n4-st">Reads</span><em>Steps, sleep, heart rate</em></div></div>'
     + '<button class="big soft" style="margin-top:14px" data-a="n4disc" data-k="' + k + '">Disconnect</button>');
 };
 ACT.n4disc = el => { const c = n4c(); delete c.conn[el.dataset.k]; n4save({ conn: c.conn }); haptic(); closeSheet(); renderPage(true); };
-N4V.n4conns = () => { const c = n4c();
+N4V.n4conns = () => { const c = n4c(); c.conn.fitbit = typeof n4gh === "function" && !!n4gh().on;
   return n4pg("n4conns", "More apps to connect", n4grp(N4CONN.filter(x => x[0] !== "whoop" && x[0] !== "apple").map(x => n4row(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", { attr: ' data-k="' + x[0] + '"', right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>' })).join(""), "", "NitFit only reads. It never writes to these apps.")); };
 
 // Delete account: switched off while NitFit is in testing, so nothing real can be lost by one tap

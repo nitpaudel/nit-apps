@@ -211,7 +211,7 @@ const n4pickOf = (R, a) => a[Math.floor(R() * a.length)];
 // to 3,000 kcal in all, the workout as the big block in the morning, walks at lunch and after work.
 // Today only counts up to now. The day's numbers (rec.k active, rec.kt total) are made here, once.
 function n4kcal(rec, iso) {
-  if (rec._kb && iso !== N4TODAY) return rec._kb;
+  if (rec._kb && iso !== N4TODAY && !(typeof n4ghDay === "function" && n4ghDay(iso))) return rec._kb;
   const R = n4rnd(+iso.replace(/-/g, "") * 7 + 3), work = !!(rec.s || rec.h), w = [];
   const walkL = R() < .75, walkE = R() < .8, busy = .6 + R() * .9;
   for (let q = 0; q < 96; q++) {
@@ -231,6 +231,16 @@ function n4kcal(rec, iso) {
     const t = new Date(), q = Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15));
     for (let i = q; i < 96; i++) bars[i] = 0;
     k = Math.round(bars.reduce((a, b) => a + b, 0)); kt = Math.round(bmr * q / 96) + k;
+  }
+  // 14.10: real numbers from his Fitbit Air when they have synced (hour by hour where Google has them)
+  const gd = typeof n4ghDay === "function" ? n4ghDay(iso) : null;
+  if (gd && (gd.h || gd.k != null || gd.kt != null)) {
+    let b = bars;
+    if (gd.h) b = [...Array(96)].map((_, q) => (gd.h[q >> 2] || 0) / 4);
+    else if (gd.k != null) { const s0 = bars.reduce((a, x) => a + x, 0) || 1; b = bars.map(x => x / s0 * gd.k); }
+    const ka = gd.k != null ? gd.k : b.reduce((a, x) => a + x, 0);
+    rec.k = Math.round(gd.kt != null ? Math.min(ka, gd.kt) : ka); rec.kt = Math.round(gd.kt != null ? gd.kt : kt - k + ka); rec._gh = 1;
+    return b;
   }
   rec.k = Math.round(k); rec.kt = Math.round(kt);
   return (rec._kb = bars);
