@@ -243,8 +243,8 @@ dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href=
   '<a class="card row wrow k-weigh" data-a="weightSheet"><span class="wl"><b class="ct">Morning weigh-in</b><span class="wsub">@WSUB@</span></span><span class="rv">@WRV@</span></a>'
   '<a class="sech" href="a-insights.html">Insights &amp; analytics' + SCH + '</a>'
   '<div class="g2">'
-  '<div class="card mini ins tall k-work wkcard" data-a="n4wkcard"><b class="ct">Workouts</b>' + CHEV.replace('<span class="chev">', '<span class="chev" data-a="n4go" data-k="n4workouts">') + '@WKCARD@</div>'
-  '<a class="card mini ins tall k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>'
+  '<div class="card mini ins k-work wkcard" data-a="n4wkcard"><b class="ct">Workouts</b>' + CHEV.replace('<span class="chev">', '<span class="chev" data-a="n4go" data-k="n4workouts">') + '@WKCARD@</div>'
+  '<a class="card mini ins k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>'
   '<a class="card mini ins k-body" href="a-lats.html"><b class="ct">Lats</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-lats.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(lat7) +
   '<a class="card mini ins k-body" href="a-sdelts.html"><b class="ct">Side Delts</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-sidedelts.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(sd7) +
   '</div><h2 class="sech nolink">Body metrics</h2>' + scale_card() + '<!--end--></div>'

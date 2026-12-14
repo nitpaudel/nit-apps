@@ -608,18 +608,18 @@ ACT.n4wshare = async () => {
 let N4WKSEL = null;
 const n4hm = m => (m >= 60 ? Math.floor(m / 60) + "h " : "") + (m % 60 || m < 60 ? (m % 60) + "m" : "").trim();
 function n4wkBody(still) {
+  // 14.7.1 (Nit): the same thin bars as the Sets and Exercises cards, no average line, the normal card size.
+  // The number sits on one line with "this week" (or the day's time with the day), so the bars keep their full length.
   const days = [...Array(7)].map((_, i) => n4add(N4WK.m0, i)), recs = days.map(d => N4DAY[d]);
   const n = recs.filter(r => r && r.m).length, sel = N4WKSEL, sr = sel != null ? recs[sel] : null;
   let top;
-  if (sel == null) top = '<span class="n4-cs">This week</span><b class="n4-big n4-cc">' + n + "<small>" + (n === 1 ? "workout" : "workouts") + "</small></b>";
-  else { const d = n4dt(days[sel]); top = '<span class="n4-cs">' + N4WD[d.getDay()] + " " + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + '</span><b class="n4-big n4-cc">'
-    + (sr && sr.m ? n4hm(sr.m).replace(/(\d+)([hm])/g, "$1<small>$2</small>") : 'Rest<small>day</small>') + "</b>"; }
+  if (sel == null) top = '<b class="n4-big n4-cc n4-wkn">' + n + "<small>this week</small></b>";
+  else { const d = n4dt(days[sel]); top = '<b class="n4-big n4-cc n4-wkn">' + (sr && sr.m ? sr.m + "<small>min, " : "Rest<small>") + N4WD[d.getDay()].slice(0, 3) + " " + d.getDate() + "</small></b>"; }
   const ti = days.indexOf(N4WK.today);
-  const bars = recs.map((r, i) => { const v = r && days[i] <= N4TODAY ? Math.round(r.f * 100) : 0;
-    return '<i data-a="n4wkbar" data-i="' + i + '" class="' + (sel != null && sel !== i ? "n4-dim" : "") + (sel === i ? " n4-on" : "") + '"><em style="height:' + v + '%"></em></i>'; }).join("");
-  const lab = "MTWTFSS".split("").map((l, i) => '<span class="' + (i === sel ? "n4-on" : i === ti && sel == null ? "n4-td" : "") + '">' + l + "</span>").join("");
-  const foot = sel == null ? "Average " + n4hm(N4WK.avg) + " a week" : "Training score " + (sr ? Math.round(sr.f * 100) : 0);
-  return top + '<div class="n4-wkb' + (still ? " n4-still" : "") + '">' + bars + '</div><div class="n4-wkx">' + lab + '</div><span class="n4-wkf">' + foot + "</span>";
+  const cols = recs.map((r, i) => { const v = r && days[i] <= N4TODAY ? Math.round(r.f * 100) : 0;
+    return '<i data-a="n4wkbar" data-i="' + i + '" class="' + (sel != null && sel !== i ? "n4-dim" : "") + (sel === i ? " n4-on" : "") + '">' + (v ? '<em style="height:' + v + '%"></em>' : "") + "</i>"; }).join("");
+  const lab = "MTWTFSS".split("").map((l, i) => '<span class="' + (i === sel ? "n4-sel" : i === ti && sel == null ? "n4-on" : "") + '">' + l + "</span>").join("");
+  return top + '<div class="n4-wk n4-wkw' + (still ? " n4-still" : "") + '"><div class="n4-wp">' + cols + '</div><div class="n4-wx">' + lab + "</div></div>";
 }
 function n4wkRedraw() { $$(".n4-wkcard").forEach(c => { const chev = c.querySelector(".n4-chev"), ct = c.querySelector(".n4-ct"); c.innerHTML = ""; c.append(ct, chev); c.insertAdjacentHTML("beforeend", n4wkBody(true)); }); }
 ACT.n4wkbar = el => { const i = +el.dataset.i; N4WKSEL = N4WKSEL === i ? null : i; haptic(); n4wkRedraw(); };

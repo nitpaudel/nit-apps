@@ -616,3 +616,10 @@ body.shbody{background:#000;padding-top:40px}
 .knote{margin-top:10px;padding-top:10px;border-top:.5px solid var(--sep);font:400 13px/18px var(--t);color:rgba(235,235,245,.72)}
 .wkb{height:30px;margin-top:4px}
 .wkf{bottom:10px}
+/* ===== 14.7.1 Workouts card: the Sets card's thin bars, the normal card size ===== */
+.wkn{margin-top:4px}
+.wkn small{font:500 13px/1 var(--r);color:var(--l2);margin-left:5px}
+.wkw{margin-top:9px}
+.wkw .wp i{cursor:pointer}
+.wkw .wp i.dim em{opacity:.32}
+.wkw .wx .sel{color:var(--c);font-weight:600}

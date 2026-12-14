@@ -43,3 +43,5 @@
 .n4 .n4-ch .n4-lgav{transition:-webkit-mask-position .9s cubic-bezier(.25,.46,.2,1),mask-position .9s cubic-bezier(.25,.46,.2,1),opacity .15s ease .9s}
 .n4 .n4-ch.n4-avg .n4-lgav{transition:-webkit-mask-position .9s cubic-bezier(.25,.46,.2,1),mask-position .9s cubic-bezier(.25,.46,.2,1),opacity .2s ease}
 .n4 .n4-ch.n4-still .n4-bars em,.n4 .n4-ch.n4-still .n4-lg,.n4 .n4-ch.n4-still .n4-lgd,.n4 .n4-wkb.n4-still em{animation:none}
+.n4 .n4-wkw .n4-wp em{transform-origin:50% 100%;animation:n4grow .9s cubic-bezier(.25,.46,.2,1) both;transition:opacity .25s}
+.n4 .n4-wkw.n4-still .n4-wp em{animation:none}
