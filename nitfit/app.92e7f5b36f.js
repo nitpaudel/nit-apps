@@ -3692,21 +3692,19 @@ function n4move(rec, iso) {
   const v = n4kcal(rec, iso), mx = Math.max(...v, 1), pk = v.indexOf(Math.max(...v)), isT = iso === N4TODAY;
   const t = new Date(), nowQ = isT ? Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15)) : 96;
   const rest = Math.max(0, rec.kt - rec.k), work = !!(rec.s || rec.h);
-  let g = "";
-  // 14.9 (Nit): plain graph (no workout band or label), brighter bars, and you can scrub through it to read each hour
-  g += v.map((x, q) => {
-    if (q >= nowQ) return "<i></i>";
-    const h = x / mx, op = (.58 + .42 * Math.sqrt(h)).toFixed(2);
-    return '<i data-h="' + Math.floor(q / 4) + '"><em style="height:' + Math.max(2.5, h * 100).toFixed(1) + "%;opacity:" + op + '"></em></i>';
-  }).join("");
-  let pkTag = "";
-  if (v[pk] > 0 && pk < nowQ) pkTag = '<span class="n4-mpk" style="left:' + ((pk + .5) / 96 * 100).toFixed(2) + "%;bottom:" + (v[pk] / mx * 100).toFixed(1) + '%">' + Math.round(v[pk]) + "</span>";
-  const now = isT && nowQ < 96 ? '<span class="n4-mnow" style="left:' + (nowQ / 96 * 100).toFixed(2) + '%"><b>Now</b></span>' : "";
+  // 14.9.1 (Nit): one bar per hour so every bar is clear, no number over the tallest bar, and dotted lines
+  // behind with a kcal scale on the right, the same graph style as the Sets inside page. Scrub to read an hour.
+  const nh = Math.ceil(nowQ / 4), hv = [...Array(24)].map((_, hr) => { let k = 0; for (let q = hr * 4; q < Math.min(hr * 4 + 4, nowQ); q++) k += v[q]; return k; });
+  const pkv = Math.max(...hv, 1), step = [25, 50, 100, 150, 200, 250, 300, 400, 500].find(x => x * 2 >= pkv * 1.06) || 500, top = step * 2;
+  let g = '<div class="n4-ch n4-kch"><div class="n4-pl n4-mbars" data-d="' + iso + '" data-n="' + nh + '">';
+  [0, step, top].forEach(t => { g += '<span class="n4-hl" style="bottom:' + (t / top * 100) + '%"><b>' + t + "</b></span>"; });
+  [0, .25, .5, .75, 1].forEach(x => { g += '<span class="n4-vl" style="left:' + (x * 100) + '%"></span>'; });
+  g += '<div class="n4-bars">' + hv.map((k, hr) => hr >= nh ? "" : '<i data-h="' + hr + '" style="left:' + (hr / 24 * 100) + "%;width:" + (100 / 24) + '%">' + (k ? '<em style="height:' + Math.max(1.5, k / top * 100).toFixed(1) + '%"></em>' : '<s></s>') + "</i>").join("") + "</div>";
+  if (isT && nowQ < 96) g += '<span class="n4-mnow" style="left:' + (nowQ / 96 * 100).toFixed(2) + '%"><b>Now</b></span>';
+  g += '</div><div class="n4-xl">' + ["12 AM", "6 AM", "12 PM", "6 PM"].map((t, i) => '<span style="left:' + (i * 25) + '%">' + t + "</span>").join("") + "</div></div>";
   const sub = n4fmt(rec.k) + " active, " + n4fmt(rest) + " resting" + (isT ? " so far" : "");
   return '<span class="n4-bl">Calories</span><b class="n4-bn n4-cc n4-kbig" data-v="' + n4fmt(rec.kt) + '">' + n4fmt(rec.kt) + "<i>KCAL</i></b>"
-    + '<span class="n4-ksub" data-v="' + sub + '">' + sub + "</span>"
-    + '<div class="n4-mg2"><div class="n4-mbars" data-d="' + iso + '" data-n="' + nowQ + '">' + g + pkTag + now + '</div></div>'
-    + '<div class="n4-mgx2"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>';
+    + '<span class="n4-ksub" data-v="' + sub + '">' + sub + "</span>" + g;
 }
 // 14.9: scrub the calories graph. The hour under your finger lights up and the number shows that hour's kcal.
 let N4MSEL = null, N4MDOWN = null;
@@ -3716,11 +3714,11 @@ function n4mShow(box, hr) {
   N4MSEL = hr; box.classList.toggle("n4-scrub", hr != null);
   box.querySelectorAll("i[data-h]").forEach(i => i.classList.toggle("n4-hon", hr != null && +i.dataset.h === hr));
   if (hr == null) { big.innerHTML = big.dataset.v + "<i>KCAL</i>"; sub.textContent = sub.dataset.v; return; }
-  const iso = box.dataset.d, v = n4kcal(N4DAY[iso], iso), nq = +box.dataset.n;
+  const iso = box.dataset.d, v = n4kcal(N4DAY[iso], iso), t = new Date(), nq = iso === N4TODAY ? Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15)) : 96;
   let k = 0; for (let q = hr * 4; q < Math.min(hr * 4 + 4, nq); q++) k += v[q];
   big.innerHTML = n4fmt(Math.round(k)) + "<i>KCAL</i>"; sub.textContent = n4hr(hr) + " to " + n4hr((hr + 1) % 24);
 }
-function n4mAt(box, x) { const r = box.getBoundingClientRect(), nq = +box.dataset.n, q = Math.max(0, Math.min(nq - 1, Math.floor((x - r.left) / r.width * 96))); return Math.floor(q / 4); }
+function n4mAt(box, x) { const r = box.getBoundingClientRect(), nh = +box.dataset.n; return Math.max(0, Math.min(nh - 1, Math.floor((x - r.left) / r.width * 24))); }
 document.addEventListener("pointerdown", e => { const box = e.target.closest && e.target.closest(".n4-mbars"); if (!box) return;
   N4MDOWN = { box, x: e.clientX, y: e.clientY, was: N4MSEL, h: n4mAt(box, e.clientX), moved: false }; n4mShow(box, N4MDOWN.h); haptic(); });
 document.addEventListener("pointermove", e => { if (!N4MDOWN) return; if (Math.abs(e.clientX - N4MDOWN.x) > 6) N4MDOWN.moved = true;

@@ -822,3 +822,13 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .ac .edsave{margin-top:8px}
 .edsave.dis{background:#2C2C2E;color:var(--l3)}
 .psav{width:88px;height:88px}
+/* 14.9.1: calories, one bar per hour on the Sets-page grid, dotted lines, kcal scale on the right */
+.kch{height:178px;margin:20px 0 0}
+.kch .pl{right:38px;bottom:24px;touch-action:pan-y;cursor:pointer}
+.kch .hl{border-top:1px dotted rgba(235,235,245,.32)!important}
+.kch .bars i{position:absolute;top:0;bottom:0;display:flex;align-items:flex-end;justify-content:center}
+.kch .bars em{position:relative;width:4px;border-radius:2px 2px 0 0;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 55%,#fff),var(--c) 60%);transition:opacity .15s}
+.kch .bars s{display:block;width:3px;height:3px;border-radius:50%;background:rgba(235,235,245,.22);margin-bottom:-1px}
+.kch .pl.scrub i:not(.hon) em{opacity:.25}
+.kch .pl.scrub i.hon em{background:linear-gradient(to bottom,#fff,color-mix(in oklab,var(--c) 40%,#fff))}
+.kch .hl{border-top:0!important;height:1px;background:repeating-linear-gradient(90deg,rgba(235,235,245,.34) 0 2px,transparent 2px 5px)}
