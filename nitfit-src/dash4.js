@@ -164,15 +164,31 @@ const n4mon0 = s => { const d = n4dt(s); d.setDate(d.getDate() - ((d.getDay() + 
 // 14.3: the Training score page uses the real today. Dummy days run to 11 Dec; any later day up to
 // today gets a quiet dummy day (today itself: the day has only just begun, like Apple's morning ring)
 (function n4fill() {
+  // 14.9.2 (Nit): the sample days run right up to today, in the same push, pull, legs week as the rest
+  // (Sun rest, Mon legs, Tue push, Wed pull, Thu legs, Fri push, Sat legs). Today has no workout yet,
+  // so its ring and score are 0, but it carries today's plan so the Sets and Exercises cards can show it.
   const t = new Date(), real = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  const PLAN = ["", "l", "p", "u", "l", "p", "l"], NX = { l: 5, p: 5, u: 6 }, NM = { l: "Legs", p: "Push", u: "Pull" };
   let d = Object.keys(N4DAY).sort().pop();
   while (d < real) {
     const p = d.split("-").map(Number), x = new Date(p[0], p[1] - 1, p[2] + 1);
     d = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
     let a = (+d.replace(/-/g, "")) >>> 0; const R = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
-    const st = d === real ? 245 : 1500 + Math.round(R() * 5000), k = d === real ? 21 : 110 + Math.round(R() * 170);
-    N4DAY[d] = { f: d === real ? .04 : +(.12 + R() * .2).toFixed(3), s: 0, x: [], t: "", k, kt: k + (d === real ? 380 : 800), st, di: +(st * .00073).toFixed(2), el: d === real ? 1 : 3 + Math.round(R() * 30), h: 0 };
+    const ty = PLAN[x.getDay()], isT = d === real, tr = ty && !isT;
+    const st = isT ? 245 : 1500 + Math.round(R() * 5000);
+    if (tr) {
+      const n = NX[ty], sets = 15 + Math.round(R() * 6), xs = Array(n).fill(1);
+      for (let i = n; i < sets; i++) xs[Math.floor(R() * n)]++;
+      xs.sort((u, v) => v - u);
+      const k = 390 + Math.round(R() * 170);
+      N4DAY[d] = { f: +(.7 + R() * .22).toFixed(3), s: sets, x: xs, t: ty, k, kt: k + 780 + Math.round(R() * 120), st, di: +(st * .00073).toFixed(2), el: 3 + Math.round(R() * 30), h: 7, m: 50 + Math.round(R() * 15), n: NM[ty] };
+    } else {
+      const k = isT ? 21 : 110 + Math.round(R() * 170);
+      N4DAY[d] = { f: 0, s: 0, x: [], t: "", k, kt: k + (isT ? 380 : 800), st, di: +(st * .00073).toFixed(2), el: isT ? 1 : 3 + Math.round(R() * 30), h: 0 };
+      if (isT && ty) N4DAY[d].pl = { t: ty, x: NX[ty] };
+    }
   }
+  if (N4DAY[real] && !N4DAY[real].s) N4DAY[real].f = 0;   // nothing trained yet today: ring and score at 0
   window.N4REAL = real;
 })();
 const N4TODAY = window.N4REAL;
@@ -231,10 +247,8 @@ function n4move(rec, iso) {
   const nh = Math.ceil(nowQ / 4), hv = [...Array(24)].map((_, hr) => { let k = 0; for (let q = hr * 4; q < Math.min(hr * 4 + 4, nowQ); q++) k += v[q]; return k; });
   const pkv = Math.max(...hv, 1), step = [25, 50, 100, 150, 200, 250, 300, 400, 500].find(x => x * 2 >= pkv * 1.06) || 500, top = step * 2;
   let g = '<div class="n4-ch n4-kch"><div class="n4-pl n4-mbars" data-d="' + iso + '" data-n="' + nh + '">';
-  [0, step, top].forEach(t => { g += '<span class="n4-hl" style="bottom:' + (t / top * 100) + '%"><b>' + t + "</b></span>"; });
-  [0, .25, .5, .75, 1].forEach(x => { g += '<span class="n4-vl" style="left:' + (x * 100) + '%"></span>'; });
+  [0, step, top].forEach(t => { g += '<span class="n4-hl" style="bottom:' + (t / top * 100) + '%"><b>' + t + "</b></span>"; });   // 14.9.2: numbers only
   g += '<div class="n4-bars">' + hv.map((k, hr) => hr >= nh ? "" : '<i data-h="' + hr + '" style="left:' + (hr / 24 * 100) + "%;width:" + (100 / 24) + '%">' + (k ? '<em style="height:' + Math.max(1.5, k / top * 100).toFixed(1) + '%"></em>' : '<s></s>') + "</i>").join("") + "</div>";
-  if (isT && nowQ < 96) g += '<span class="n4-mnow" style="left:' + (nowQ / 96 * 100).toFixed(2) + '%"><b>Now</b></span>';
   g += '</div><div class="n4-xl">' + ["12 AM", "6 AM", "12 PM", "6 PM"].map((t, i) => '<span style="left:' + (i * 25) + '%">' + t + "</span>").join("") + "</div></div>";
   const sub = n4fmt(rec.k) + " active, " + n4fmt(rest) + " resting" + (isT ? " so far" : "");
   return '<span class="n4-bl">Calories</span><b class="n4-bn n4-cc n4-kbig" data-v="' + n4fmt(rec.kt) + '">' + n4fmt(rec.kt) + "<i>KCAL</i></b>"
@@ -275,9 +289,12 @@ function n4title(iso) { const d = n4dt(iso); return (iso === N4TODAY ? "Today " 
 function n4scorePage(iso) {
   const rec = N4DAY[iso] || N4DAY[N4TODAY];
   n4kcal(rec, iso);   // 14.6: sets rec.k and rec.kt for this day before they are shown
-  const body = rec.t ? '<div class="n4-bodyday' + (rec.t === "l" ? " n4-legs" : "") + '"><img decoding="async" src="r4/day-' + rec.t + '-front.webp" alt=""><img decoding="async" src="r4/day-' + rec.t + '-back.webp" alt=""></div>' : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
+  const pl = !rec.s && rec.pl;   // 14.9.2: not trained yet, show the plan with 0 bars
+  const body = pl ? '<div class="n4-bodyday n4-plan' + (pl.t === "l" ? " n4-legs" : "") + '"><img decoding="async" src="r4/day-' + pl.t + '-front.webp" alt=""><img decoding="async" src="r4/day-' + pl.t + '-back.webp" alt=""></div>'
+    : rec.t ? '<div class="n4-bodyday' + (rec.t === "l" ? " n4-legs" : "") + '"><img decoding="async" src="r4/day-' + rec.t + '-front.webp" alt=""><img decoding="async" src="r4/day-' + rec.t + '-back.webp" alt=""></div>' : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   const mx = Math.max(5, ...rec.x);
-  const exd = rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")
+  const exd = pl ? '<div class="n4-eb n4-eb0" style="grid-template-columns:repeat(' + pl.x + ',1fr)">' + "<i><em></em></i>".repeat(pl.x) + "</div>" + n4exAxis(pl.x)
+    : rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")
     + '</div>' + n4exAxis(rec.x.length) : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   return N4P.n4score.h.replace("@TITLE@", n4title(iso)).replace("@WEEK@", n4week(iso)).replace("@DIAL@", n4dial(256, 50, rec.f, "n4-k-score", true))
     .replace("@SCORE@", Math.round(rec.f * 100)).replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
@@ -638,12 +655,12 @@ const n4hm = m => (m >= 60 ? Math.floor(m / 60) + "h " : "") + (m % 60 || m < 60
 function n4wkBody(still) {
   // 14.7.1 (Nit): the same thin bars as the Sets and Exercises cards, no average line, the normal card size.
   // The number sits on one line with "this week" (or the day's time with the day), so the bars keep their full length.
-  const days = [...Array(7)].map((_, i) => n4add(n4mon0(N4WK.today), i)), recs = days.map(d => N4DAY[d]);
+  const days = [...Array(7)].map((_, i) => n4add(n4mon0(N4TODAY), i)), recs = days.map(d => N4DAY[d]);
   const n = recs.filter(r => r && r.m).length, sel = N4WKSEL, sr = sel != null ? recs[sel] : null;
   let top;
   if (sel == null) top = '<b class="n4-big n4-cc n4-wkn">' + n + "<small>this week</small></b>";
   else { const d = n4dt(days[sel]); top = '<b class="n4-big n4-cc n4-wkn">' + (sr && sr.m ? sr.m + "<small>min, " : "Rest<small>") + N4WD[d.getDay()].slice(0, 3) + " " + d.getDate() + "</small></b>"; }
-  const ti = days.indexOf(N4WK.today);
+  const ti = days.indexOf(N4TODAY);
   const cols = recs.map((r, i) => { const v = r && r.m && days[i] <= N4TODAY ? Math.round(r.f * 100) : 0;   // 14.9: rest day = empty
     return '<i data-a="n4wkbar" data-i="' + i + '" class="' + (sel != null && sel !== i ? "n4-dim" : "") + (sel === i ? " n4-on" : "") + '">' + (v ? '<em style="height:' + v + '%"></em>' : "") + "</i>"; }).join("");
   const lab = n4wl().split("").map((l, i) => '<span class="' + (i === sel ? "n4-sel" : i === ti && sel == null ? "n4-on" : "") + '">' + l + "</span>").join("");

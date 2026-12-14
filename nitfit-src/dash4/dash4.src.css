@@ -832,3 +832,21 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .kch .pl.scrub i:not(.hon) em{opacity:.25}
 .kch .pl.scrub i.hon em{background:linear-gradient(to bottom,#fff,color-mix(in oklab,var(--c) 40%,#fff))}
 .kch .hl{border-top:0!important;height:1px;background:repeating-linear-gradient(90deg,rgba(235,235,245,.34) 0 2px,transparent 2px 5px)}
+/* 14.9.2: calories graph, numbers on the right only (no lines, no box), hair-thin bars */
+.kch .pl::before{display:none}
+.kch .hl{background:none!important;border:0!important}
+.kch .bars em{width:2px}
+.kch .bars s{width:2px;height:2px}
+/* today's plan before training: the bars sit at 0 */
+.eb0 em{height:3px!important;background:rgba(235,235,245,.28)!important;border-radius:1.5px}
+/* 14.9.2: real logos, Workout logging segmented control */
+.soc{gap:18px}
+.soc button{width:40px;height:40px;border-radius:10px;background:none}
+.soc button:active{background:none;transform:scale(.9)}
+.soc svg{width:34px;height:34px;border-radius:9px;display:block}
+.wseg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:8px 16px 0;height:36px;padding:2px;border-radius:10px;background:rgba(118,118,128,.24)}
+.wseg i{position:absolute;top:2px;left:2px;bottom:2px;width:calc((100% - 4px) / 4);border-radius:8px;background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.12);transition:transform .35s cubic-bezier(.32,.72,0,1)}
+.wseg button{position:relative;z-index:1;font:500 15px/1 var(--t);color:#fff;text-align:center}
+.wseg button.on{font-weight:600}
+.sr{padding-top:9px;padding-bottom:9px}
+.sr .st small{margin-top:2px}

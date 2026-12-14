@@ -1963,7 +1963,7 @@ function vSettings() {
     + '<button class="opt" data-a="backup"><span class="oi">' + I.cloud + '</span><div class="m"><b>Backup</b><span>' + esc(st.t) + '</span></div><span class="dotc" style="background:var(--' + (st.c === "green" ? "green" : st.c === "amber" ? "gold" : "red") + ')"></span></button>'
     + optRow(I.file, "Save a backup file", "", "exportFile") + optRow(I.file, "Load a backup file", "", "importFile") + "</div>";
   h += '<h2>Project Notes</h2><div class="card">' + optRow(I.book, "Audit handover", "Project status and follow-up checks", "handover", "", "chev") + "</div>";
-  h += '<p class="hint" style="text-align:center;margin-top:24px">Version ' + APP_VERSION + " · " + EV.length + " entries saved</p>";
+  h += '<p class="hint" style="text-align:center;margin-top:24px">' + EV.length + " entries saved</p>";
   return h + "</div>";
 }
 function handoverInline(s) { return esc(s).replace(/`([^`]+)`/g, "<code>$1</code>"); }
