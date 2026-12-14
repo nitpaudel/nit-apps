@@ -313,7 +313,7 @@ score = ('<div class="snav"><a class="circ" href="a-dash.html" data-back="a-dash
   '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">@DAYW@</span><b class="big cc">@SETS@</b>@BODY@</a>'
   '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">@DAYW@</span><b class="big cc">@EXN@</b>@EXD@</a>'
   '</div></div>'
-  '<div class="kcard k-move">@MOVE@</div>'
+  '<div class="blk kopen k-move">@MOVE@</div>'
   '<div class="two"><div class="k-steps"><span class="bl">Steps</span><b class="bn q">@STEPS@</b></div><div class="k-dist"><span class="bl">Distance</span><b class="bn q">@DIST@<i>KM</i></b></div></div>'
   '<div class="two one k-elev"><div><span class="bl">Elevation gain</span><b class="bn q">@ELEV@<i>M</i></b></div></div>'
   '<div style="height:40px"></div></div>')

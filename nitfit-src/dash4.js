@@ -213,23 +213,28 @@ function n4kcal(rec, iso) {
   rec.k = Math.round(k); rec.kt = Math.round(kt);
   return (rec._kb = bars);
 }
-// 14.7 Calories card, NitFit's own design (Nit, 14 Dec: orange, better than Apple's, not a copy):
-// the day's total, a bar that splits it into active and resting, then an hour-by-hour chart where the
-// workout hours glow full orange and the rest of the day sits softer. Today: hours still to come are blank.
+// 14.7.2 Calories (Nit, 14 Dec): no card, an open section like Steps and Distance. Hair-thin bars, one per
+// quarter hour, brighter the more you burned. NitFit's own touches: the workout window glows softly behind
+// its bars with its name, the busiest moment carries its number, and today shows where "now" is.
 function n4move(rec, iso) {
-  const v = n4kcal(rec, iso), hr = [...Array(24)].map((_, h) => v.slice(h * 4, h * 4 + 4).reduce((a, b) => a + b, 0));
-  const mx = Math.max(...hr, 1), pk = hr.indexOf(Math.max(...hr)), now = iso === N4TODAY ? new Date().getHours() : 24;
-  const act = rec.k, rest = Math.max(0, rec.kt - rec.k), work = h => !!(rec.s || rec.h) && h >= 7 && h < 8.5;
-  const bars = hr.map((x, h) => h > now ? '<i class="n4-fu"></i>' : '<i class="' + (work(h) ? "n4-w" : "") + (h === pk ? " n4-pk" : "") + '"><em style="height:' + Math.max(3, x / mx * 100).toFixed(1) + '%"></em></i>').join("");
-  const ampm = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
-  const note = rec.n && pk >= 6 && pk <= 9 ? "Most burned " + ampm(pk) + " to " + ampm(pk + 1) + ", during " + rec.n
-    : hr[pk] > 0 ? "Most burned " + ampm(pk) + " to " + ampm(pk + 1) : "";
-  return '<div class="n4-kch"><span>Calories</span><em>' + (iso === N4TODAY ? "So far today" : "Whole day") + "</em></div>"
-    + '<b class="n4-kn">' + n4fmt(rec.kt) + "<small>kcal</small></b>"
-    + '<div class="n4-ksp"><i style="flex:' + act + '"></i><i style="flex:' + Math.max(1, rest) + '"></i></div>'
-    + '<div class="n4-klg"><span><i></i>Active <b>' + n4fmt(act) + '</b></span><span><i class="n4-r"></i>Resting <b>' + n4fmt(rest) + "</b></span></div>"
-    + '<div class="n4-khr">' + bars + '</div><div class="n4-khx"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>'
-    + (note ? '<div class="n4-knote">' + note + "</div>" : "");
+  const v = n4kcal(rec, iso), mx = Math.max(...v, 1), pk = v.indexOf(Math.max(...v)), isT = iso === N4TODAY;
+  const t = new Date(), nowQ = isT ? Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15)) : 96;
+  const rest = Math.max(0, rec.kt - rec.k), work = !!(rec.s || rec.h);
+  let g = "";
+  if (work) g += '<span class="n4-mwin" style="left:' + (28 / 96 * 100) + "%;width:" + (5 / 96 * 100) + '%"></span>';
+  g += v.map((x, q) => {
+    if (q >= nowQ) return "<i></i>";
+    const h = x / mx, op = (.38 + .62 * Math.sqrt(h)).toFixed(2);
+    return '<i><em style="height:' + Math.max(2.5, h * 100).toFixed(1) + "%;opacity:" + op + '"></em></i>';
+  }).join("");
+  let pkTag = "";
+  if (v[pk] > 0 && pk < nowQ) pkTag = '<span class="n4-mpk" style="left:' + ((pk + .5) / 96 * 100).toFixed(2) + "%;bottom:" + (v[pk] / mx * 100).toFixed(1) + '%">' + Math.round(v[pk]) + "</span>";
+  const now = isT && nowQ < 96 ? '<span class="n4-mnow" style="left:' + (nowQ / 96 * 100).toFixed(2) + '%"><b>Now</b></span>' : "";
+  return '<span class="n4-bl">Calories</span><b class="n4-bn n4-cc n4-kbig">' + n4fmt(rec.kt) + "<i>KCAL</i></b>"
+    + '<span class="n4-ksub">' + n4fmt(rec.k) + " active, " + n4fmt(rest) + " resting" + (isT ? " so far" : "") + "</span>"
+    + '<div class="n4-mg2"><div class="n4-mbars">' + g + pkTag + now + '</div></div>'
+    + '<div class="n4-mgx2"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>'
+    + (work ? '<div class="n4-mkey"><i></i>' + esc(rec.n || "Workout") + ", 7 to 8 AM" + "</div>" : "");
 }
 // week strip: M to S, a small ring per day; the day you are looking at sits in a grey circle, today's letter is orange
 function n4week(iso) {
