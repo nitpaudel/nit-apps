@@ -10,7 +10,7 @@
   --c-score:color(display-p3 .924 .400 .130);--c-work:color(display-p3 .924 .400 .130);
   --c-sets:color(display-p3 .708 .433 .831);--c-ex:color(display-p3 .216 .751 .824);
   --c-steps:color(display-p3 .558 .560 .912);--c-dist:color(display-p3 .419 .659 .961);--c-elev:color(display-p3 .835 .684 .306);
-  --c-weigh:color(display-p3 .386 .838 .787);--c-body:color(display-p3 .853 .405 .583);--c-move:color(display-p3 .99 .56 .17)}}
+  --c-weigh:color(display-p3 .386 .838 .787);--c-body:color(display-p3 .853 .405 .583);--c-move:color(display-p3 .924 .400 .130)}}
 /* 14.2: calendar sheet and day-change slide */
 .n4.n4-calov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0);transition:background .38s ease}
 .n4.n4-calov.n4-open{background:rgba(0,0,0,.45)}
@@ -25,3 +25,21 @@
 /* 14.5: the Weigh-in month slides when it changes */
 .n4 .n4-wimg.n4-inl{animation:n4inl .34s cubic-bezier(.25,1,.5,1)}
 .n4 .n4-wimg.n4-inr{animation:n4inr .34s cubic-bezier(.25,1,.5,1)}
+/* 14.7: Calories use the Training score's own orange (Nit: the lighter one read as yellow) */
+.n4{--c-move:var(--c-score)}
+/* 14.7 smooth graphs, Apple style: bars rise and lines draw with the ring's own easing (quick start, slow
+   settle). Bars move by transform only, so the phone's graphics chip does the work, not the page. */
+@keyframes n4grow{from{transform:scaleY(0)}to{transform:none}}
+@keyframes n4wipe{from{clip-path:inset(-8px 100% -8px -8px)}to{clip-path:inset(-8px -8px -8px -8px)}}
+@keyframes n4fadein{from{opacity:0}to{opacity:1}}
+.n4 .n4-ch .n4-bars em{transform-origin:50% 100%;animation:n4grow .9s cubic-bezier(.25,.46,.2,1) both;will-change:transform}
+.n4 .n4-ch .n4-bars em.n4-dot{animation:n4fadein .5s ease both}
+.n4 .n4-ch .n4-lg{animation:n4wipe .9s cubic-bezier(.25,.46,.2,1) both}
+.n4 .n4-ch .n4-lgd{animation:n4fadein .35s ease .55s both}
+.n4 .n4-wkb em,.n4 .n4-khr em{transform-origin:50% 100%;animation:n4grow .9s cubic-bezier(.25,.46,.2,1) both}
+/* 14.7 Average off: the line runs back the way it came (it does not just fade) */
+.n4 .n4-ch .n4-av{transition:clip-path .6s cubic-bezier(.25,.46,.2,1),opacity .15s ease .6s}
+.n4 .n4-ch.n4-avg .n4-av{transition:clip-path .6s cubic-bezier(.25,.46,.2,1),opacity .15s ease}
+.n4 .n4-ch .n4-lgav{transition:-webkit-mask-position .9s cubic-bezier(.25,.46,.2,1),mask-position .9s cubic-bezier(.25,.46,.2,1),opacity .15s ease .9s}
+.n4 .n4-ch.n4-avg .n4-lgav{transition:-webkit-mask-position .9s cubic-bezier(.25,.46,.2,1),mask-position .9s cubic-bezier(.25,.46,.2,1),opacity .2s ease}
+.n4 .n4-ch.n4-still .n4-bars em,.n4 .n4-ch.n4-still .n4-lg,.n4 .n4-ch.n4-still .n4-lgd,.n4 .n4-wkb.n4-still em{animation:none}

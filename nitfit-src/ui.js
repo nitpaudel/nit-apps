@@ -218,7 +218,7 @@ function renderPage(keepScroll) {
   const on = $("#strip .st.on"); if (on) { const st = $("#strip"); st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2); }
   if (K === "log" && setOn("keepAlive")) wakeOn();
 }
-function openPage(p) { if (PAGE) STACK.push(PAGE); else SCROLL[TAB] = $("#main").scrollTop; PAGE = p; closeSheet(); $("#page").scrollTop = 0; renderPage(); }
+function openPage(p) { if (PAGE) STACK.push(PAGE); else { SCROLL[TAB] = $("#main").scrollTop; $("#page").__slideAt = Date.now(); } PAGE = p; closeSheet(); $("#page").scrollTop = 0; renderPage(); }
 ACT.pageBack = () => { PAGE = STACK.pop() || null; $("#page").scrollTop = 0; renderPage(); if (!PAGE) { const y = $("#main").scrollTop; render(); $("#main").scrollTop = y; } };
 const nav = (title, right) => '<div class="nav"><button class="back" data-a="pageBack">' + I.back + "</button><h3>" + esc(title) + "</h3>" + (right || '<span style="width:44px"></span>') + "</div>";
 function vInstall() {
@@ -651,14 +651,18 @@ function ringAnim(root) {
   if (!any) return;
   document.body.classList.add("ringing");
   clearTimeout(RINGT); RINGT = setTimeout(() => document.body.classList.remove("ringing"), 1050);
-  requestAnimationFrame(() => requestAnimationFrame(() => {
+  // 14.7: a page that is still sliding in starts its rings once it has settled, so the ring and the slide
+  // never fight for the same frames (that was the stutter Nit saw)
+  const wait = root && root.__slideAt ? Math.max(0, 380 - (Date.now() - root.__slideAt)) : 0;
+  if (wait) { clearTimeout(RINGT); RINGT = setTimeout(() => document.body.classList.remove("ringing"), 1050 + wait); }
+  setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(() => {
     list.forEach(sv => {
       if (sv.__set) return; sv.__set = 1;
       const arc = sv.querySelector(".arc"), bg = sv.querySelector(".dbg");
       if (arc) arc.style.strokeDashoffset = sv.dataset.off;
       if (bg) bg.style.transform = "rotate(" + sv.dataset.rot + "deg)";
     });
-  }));
+  })), wait);
 }
 const PGC = { score: "sc", sets: "sets", exlist: "ex", workouts: "wo", allwo: "wo", wohabit: "wo", session: "wo",
   scale: "bd", waist: "bd", wtrend: "bd", muscle: "bd", weighin: "hb", exercise: "str" };

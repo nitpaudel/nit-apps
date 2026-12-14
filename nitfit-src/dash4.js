@@ -6,6 +6,7 @@
 // profile and the bottom tab bar are untouched.
 // ---------------------------------------------------------------------------
 const N4RK = ["D", "W", "M", "6M", "Y"];
+let N4STILL = false;   // 14.7: picking a bar redraws the graph without making it rise again
 const N4ST = {};                                    // per page: { r: range, avg: on/off, pick: bar index }
 const n4st = k => N4ST[k] || (N4ST[k] = { r: (N4P[k].i || {}).def || "W", avg: false, pick: null });
 function n4fmt(v) { if (v == null) return ""; const p = (Math.round(v * 10) / 10).toString().split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","); return p.join("."); }
@@ -14,7 +15,7 @@ function n4bars(r, avgOn, pick) {
   // 14.2: drawn like Apple's Steps chart. Grid lines stop where the numbers start, bars have a soft
   // light top, the Average line only covers the time that has data and fades in over grey bars.
   const n = r.bars.length, b0 = r.min || 0, top = r.max - b0, bw = r.bw || .6;
-  let h = '<div class="n4-ch' + (avgOn ? " n4-avg" : "") + '"><div class="n4-pl" data-a="n4pick">';
+  let h = '<div class="n4-ch' + (avgOn ? " n4-avg" : "") + (N4STILL ? " n4-still" : "") + '"><div class="n4-pl" data-a="n4pick">';
   r.ticks.forEach(t => { h += '<span class="n4-hl" style="bottom:' + ((t - b0) / top * 100) + '%"><b>' + n4axis(t) + "</b></span>"; });
   (r.vl || []).forEach(x => { h += '<span class="n4-vl" style="left:' + (x * 100) + '%"></span>'; });
   h += '<div class="n4-bars">';
@@ -74,10 +75,11 @@ function n4inner(k) {
   h += '<div id="n4below">' + ((cfg.below && (cfg.below[st.r] !== undefined ? cfg.below[st.r] : cfg.below.all)) || "") + "</div>";
   return h;
 }
+const n4rk = k => (N4P[k] && N4P[k].i && N4P[k].i.rk) || N4RK;   // 14.7: a page can have fewer ranges (Scale weight: W M 6M Y)
 function n4seg(k) {
-  const st = n4st(k), i = N4RK.indexOf(st.r);
-  return '<div class="n4-seg"><i class="n4-th" style="transform:translateX(' + (i * 100) + '%)"></i>'
-    + N4RK.map(x => '<button data-a="n4r" data-r="' + x + '" style="font-weight:' + (x === st.r ? 600 : 500) + '">' + x + "</button>").join("") + "</div>";
+  const st = n4st(k), rk = n4rk(k); if (rk.indexOf(st.r) < 0) st.r = rk[0]; const i = rk.indexOf(st.r);
+  return '<div class="n4-seg" style="grid-template-columns:repeat(' + rk.length + ',1fr)"><i class="n4-th" style="width:calc((100% - 4px) / ' + rk.length + ');transform:translateX(' + (i * 100) + '%)"></i>'
+    + rk.map(x => '<button data-a="n4r" data-r="' + x + '" style="font-weight:' + (x === st.r ? 600 : 500) + '">' + x + "</button>").join("") + "</div>";
 }
 function n4wrap(k, body) { return '<div class="n4 ' + (N4P[k].c || "") + '" data-n4="' + k + '">' + body + "</div>"; }
 // Home tab
@@ -92,7 +94,7 @@ function vDash4() {
     sub = df == null ? "Logged today" : df > 0 ? "Up " + df.toFixed(1) + " kg from " + when : df < 0 ? "Down " + (-df).toFixed(1) + " kg from " + when : "Same as " + when;
     rv = '<b class="n4-cc">' + kg.toFixed(1) + "<small>kg</small></b>" + N4RCH;
   } else { sub = "Not logged yet today"; rv = '<span class="n4-wlog">Log</span>'; }
-  h = h.replace("@WSUB@", sub).replace("@WRV@", rv);
+  h = h.replace("@WSUB@", sub).replace("@WRV@", rv).replace("@WKCARD@", n4wkBody());
   // real things that still have to work: a workout in progress, and a storage warning
   let live = "";
   if (storageBroken) live += '<div class="d2bk"><i></i>' + esc(storageBroken) + "</div>";
@@ -106,7 +108,7 @@ function vPage4(k) {
   const P = N4P[k]; if (!P) return "";
   if (k === "n4score") return n4wrap(k, n4scorePage((PAGE && PAGE.day) || N4TODAY));
   if (k === "n4weighin") return n4wrap(k, P.h.replace('<div id="n4wi"></div>', '<div id="n4wi">' + n4wiBody() + "</div>"));
-  let h = P.h.replace(/NitFit @VER@/g, "NitFit " + APP_VERSION);
+  let h = P.h.replace(/NitFit @VER@/g, "NitFit " + APP_VERSION).replace("@WKCARD@", n4wkBody());
   if (P.i) h = h.replace('<div id="app"></div>', n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>");
   return n4wrap(k, h);
 }
@@ -114,7 +116,7 @@ function vPage4(k) {
 function n4redraw() {
   const k = PAGE && PAGE.kind, box = $("#n4in"); if (!k || !box || !N4P[k] || !N4P[k].i) return;
   const st = n4st(k), seg = $("#page .n4-seg");
-  if (seg) { $(".n4-th", seg).style.transform = "translateX(" + (N4RK.indexOf(st.r) * 100) + "%)"; $$("button", seg).forEach(b => { b.style.fontWeight = b.dataset.r === st.r ? "600" : "500"; }); }
+  if (seg) { $(".n4-th", seg).style.transform = "translateX(" + (n4rk(k).indexOf(st.r) * 100) + "%)"; $$("button", seg).forEach(b => { b.style.fontWeight = b.dataset.r === st.r ? "600" : "500"; }); }
   // Speed: the lists under the chart often stay the same when only the range or a bar changes.
   // Keep them and redraw only the chart part above them.
   const h = n4inner(k), j = h.indexOf('<div id="n4below">'), nb = $("#n4below", box);
@@ -139,7 +141,7 @@ ACT.n4pick = (el, e) => {
   if (st.avg || !r.tips || r.kind !== "bars") return;
   const rc = el.getBoundingClientRect(), i = Math.floor((e.clientX - rc.left) / rc.width * r.bars.length);
   if (i < 0 || i >= r.bars.length || !r.bars[i]) return;
-  st.pick = st.pick === i ? null : i; n4redraw();
+  st.pick = st.pick === i ? null : i; N4STILL = true; n4redraw(); N4STILL = false;
 };
 
 // ---------------------------------------------------------------------------
@@ -211,12 +213,23 @@ function n4kcal(rec, iso) {
   rec.k = Math.round(k); rec.kt = Math.round(kt);
   return (rec._kb = bars);
 }
+// 14.7 Calories card, NitFit's own design (Nit, 14 Dec: orange, better than Apple's, not a copy):
+// the day's total, a bar that splits it into active and resting, then an hour-by-hour chart where the
+// workout hours glow full orange and the rest of the day sits softer. Today: hours still to come are blank.
 function n4move(rec, iso) {
-  const v = n4kcal(rec, iso), mx = Math.max(...v), top = Math.max(20, Math.ceil(mx / 20) * 20);
-  const bars = v.map(x => "<i>" + (x >= .5 ? '<em style="height:' + Math.min(100, x / top * 100).toFixed(1) + '%"></em>' : "<s></s>") + "</i>").join("");
-  return '<div class="n4-mvg"><span class="n4-dl" style="top:0"></span><span class="n4-sc">' + top + 'KCAL</span><span class="n4-dl" style="top:33%"></span><span class="n4-dl" style="top:66%"></span>'
-    + '<div class="n4-gb" style="grid-template-columns:repeat(96,1fr)">' + bars + '</div></div><div class="n4-mgx"><span>12:00</span><span>6:00</span><span>12:00</span><span>6:00</span></div>'
-    + '<div class="n4-mgt">TOTAL ' + n4fmt(rec.kt) + " KCAL</div>";
+  const v = n4kcal(rec, iso), hr = [...Array(24)].map((_, h) => v.slice(h * 4, h * 4 + 4).reduce((a, b) => a + b, 0));
+  const mx = Math.max(...hr, 1), pk = hr.indexOf(Math.max(...hr)), now = iso === N4TODAY ? new Date().getHours() : 24;
+  const act = rec.k, rest = Math.max(0, rec.kt - rec.k), work = h => !!(rec.s || rec.h) && h >= 7 && h < 8.5;
+  const bars = hr.map((x, h) => h > now ? '<i class="n4-fu"></i>' : '<i class="' + (work(h) ? "n4-w" : "") + (h === pk ? " n4-pk" : "") + '"><em style="height:' + Math.max(3, x / mx * 100).toFixed(1) + '%"></em></i>').join("");
+  const ampm = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+  const note = rec.n && pk >= 6 && pk <= 9 ? "Most burned " + ampm(pk) + " to " + ampm(pk + 1) + ", during " + rec.n
+    : hr[pk] > 0 ? "Most burned " + ampm(pk) + " to " + ampm(pk + 1) : "";
+  return '<div class="n4-kch"><span>Calories</span><em>' + (iso === N4TODAY ? "So far today" : "Whole day") + "</em></div>"
+    + '<b class="n4-kn">' + n4fmt(rec.kt) + "<small>kcal</small></b>"
+    + '<div class="n4-ksp"><i style="flex:' + act + '"></i><i style="flex:' + Math.max(1, rest) + '"></i></div>'
+    + '<div class="n4-klg"><span><i></i>Active <b>' + n4fmt(act) + '</b></span><span><i class="n4-r"></i>Resting <b>' + n4fmt(rest) + "</b></span></div>"
+    + '<div class="n4-khr">' + bars + '</div><div class="n4-khx"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>'
+    + (note ? '<div class="n4-knote">' + note + "</div>" : "");
 }
 // week strip: M to S, a small ring per day; the day you are looking at sits in a grey circle, today's letter is orange
 function n4week(iso) {
@@ -585,3 +598,29 @@ ACT.n4wshare = async () => {
     else toast(text);
   } catch (e) { /* closed the share sheet */ }
 };
+
+// ---------------------------------------------------------------------------
+// 14.7 dashboard Workouts card (Nit, 14 Dec): "Workouts this week". A bar per day, Monday to Sunday;
+// a full bar is 100 and each bar is that day's Training score. Tap a day: how long you trained that day.
+// Tap the card again: back to the week, with the number of workouts and the average training time a week.
+// The tap on the arrow, or on the card while it shows the week, opens the Workouts page.
+// ---------------------------------------------------------------------------
+let N4WKSEL = null;
+const n4hm = m => (m >= 60 ? Math.floor(m / 60) + "h " : "") + (m % 60 || m < 60 ? (m % 60) + "m" : "").trim();
+function n4wkBody(still) {
+  const days = [...Array(7)].map((_, i) => n4add(N4WK.m0, i)), recs = days.map(d => N4DAY[d]);
+  const n = recs.filter(r => r && r.m).length, sel = N4WKSEL, sr = sel != null ? recs[sel] : null;
+  let top;
+  if (sel == null) top = '<span class="n4-cs">This week</span><b class="n4-big n4-cc">' + n + "<small>" + (n === 1 ? "workout" : "workouts") + "</small></b>";
+  else { const d = n4dt(days[sel]); top = '<span class="n4-cs">' + N4WD[d.getDay()] + " " + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + '</span><b class="n4-big n4-cc">'
+    + (sr && sr.m ? n4hm(sr.m).replace(/(\d+)([hm])/g, "$1<small>$2</small>") : 'Rest<small>day</small>') + "</b>"; }
+  const ti = days.indexOf(N4WK.today);
+  const bars = recs.map((r, i) => { const v = r && days[i] <= N4TODAY ? Math.round(r.f * 100) : 0;
+    return '<i data-a="n4wkbar" data-i="' + i + '" class="' + (sel != null && sel !== i ? "n4-dim" : "") + (sel === i ? " n4-on" : "") + '"><em style="height:' + v + '%"></em></i>'; }).join("");
+  const lab = "MTWTFSS".split("").map((l, i) => '<span class="' + (i === sel ? "n4-on" : i === ti && sel == null ? "n4-td" : "") + '">' + l + "</span>").join("");
+  const foot = sel == null ? "Average " + n4hm(N4WK.avg) + " a week" : "Training score " + (sr ? Math.round(sr.f * 100) : 0);
+  return top + '<div class="n4-wkb' + (still ? " n4-still" : "") + '">' + bars + '</div><div class="n4-wkx">' + lab + '</div><span class="n4-wkf">' + foot + "</span>";
+}
+function n4wkRedraw() { $$(".n4-wkcard").forEach(c => { const chev = c.querySelector(".n4-chev"), ct = c.querySelector(".n4-ct"); c.innerHTML = ""; c.append(ct, chev); c.insertAdjacentHTML("beforeend", n4wkBody(true)); }); }
+ACT.n4wkbar = el => { const i = +el.dataset.i; N4WKSEL = N4WKSEL === i ? null : i; haptic(); n4wkRedraw(); };
+ACT.n4wkcard = () => { if (N4WKSEL != null) { N4WKSEL = null; haptic(); n4wkRedraw(); return; } openPage({ kind: "n4workouts" }); };

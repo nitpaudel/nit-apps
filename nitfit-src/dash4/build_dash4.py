@@ -243,8 +243,8 @@ dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href=
   '<a class="card row wrow k-weigh" data-a="weightSheet"><span class="wl"><b class="ct">Morning weigh-in</b><span class="wsub">@WSUB@</span></span><span class="rv">@WRV@</span></a>'
   '<a class="sech" href="a-insights.html">Insights &amp; analytics' + SCH + '</a>'
   '<div class="g2">'
-  '<a class="card mini ins k-work" href="a-workouts.html"><b class="ct">Workouts</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(nwk) + '</b>' + wograph + '</a>'
-  '<a class="card mini ins k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>'
+  '<div class="card mini ins tall k-work wkcard" data-a="n4wkcard"><b class="ct">Workouts</b>' + CHEV.replace('<span class="chev">', '<span class="chev" data-a="n4go" data-k="n4workouts">') + '@WKCARD@</div>'
+  '<a class="card mini ins tall k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>'
   '<a class="card mini ins k-body" href="a-lats.html"><b class="ct">Lats</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-lats.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(lat7) +
   '<a class="card mini ins k-body" href="a-sdelts.html"><b class="ct">Side Delts</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-sidedelts.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(sd7) +
   '</div><h2 class="sech nolink">Body metrics</h2>' + scale_card() + '<!--end--></div>'
@@ -296,10 +296,13 @@ for d in drange(D(2026, 10, 1), TODAY):
     rec = dict(f=round(f, 3), s=sets.get(d, 0), x=(split_sets(sets[d], ex[d], d.toordinal()) if tr else []),
                t=(('u' if sess[d][0].startswith('Pull') else sess[d][0][0].lower()) if tr else ''), k=kcal, kt=kcal + random.randint(780, 900), st=steps,
                di=round(steps * .00073, 2), el=random.randint(3, 38), h=(7 if tr else 0))
+    if tr: rec.update(m=sess[d][1], n=sess[d][0])   # 14.7: the workout's length and name (Workouts card, Calories card)
     N4DAY[d.isoformat()] = rec
 for d, rows in DAYEX.items(): N4DAY[d.isoformat()].update(x=[r[2] for r in rows])
 N4DAY[TODAY.isoformat()].update(f=.88, s=sets[TODAY], k=486, kt=1312, st=4218, di=3.13, el=24)
-EXTRA_JS = 'const N4DAY = ' + json.dumps(N4DAY, separators=(',', ':')) + ';\n'
+wk_weeks = [d for d in drange(min(sess) - dt.timedelta(min(sess).weekday()), WK0) if d.weekday() == 0]
+wk_avg = round(sum(v[1] for d, v in sess.items() if d <= TODAY) / len(wk_weeks))
+EXTRA_JS = 'const N4DAY = ' + json.dumps(N4DAY, separators=(',', ':')) + ';\n' + 'const N4WK = ' + json.dumps(dict(m0=WK0.isoformat(), today=TODAY.isoformat(), avg=wk_avg)) + ';\n'
 score = ('<div class="snav"><a class="circ" href="a-dash.html" data-back="a-dash.html" aria-label="Back">' + BACK + '</a><div class="tt">@TITLE@</div>'
   '<div class="caps"><i data-a="n4cal" aria-label="Calendar">' + CAL + '</i><i data-a="n4share" aria-label="Share">' + SHARE + '</i></div></div>'
   '<div class="swk k-score">@WEEK@</div>'
@@ -310,7 +313,7 @@ score = ('<div class="snav"><a class="circ" href="a-dash.html" data-back="a-dash
   '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">@DAYW@</span><b class="big cc">@SETS@</b>@BODY@</a>'
   '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">@DAYW@</span><b class="big cc">@EXN@</b>@EXD@</a>'
   '</div></div>'
-  '<div class="blk k-move"><span class="bl">Calories</span><b class="bn cc">@KCAL@<i>KCAL</i></b>@MOVE@</div>'
+  '<div class="kcard k-move">@MOVE@</div>'
   '<div class="two"><div class="k-steps"><span class="bl">Steps</span><b class="bn q">@STEPS@</b></div><div class="k-dist"><span class="bl">Distance</span><b class="bn q">@DIST@<i>KM</i></b></div></div>'
   '<div class="two one k-elev"><div><span class="bl">Elevation gain</span><b class="bn q">@ELEV@<i>M</i></b></div></div>'
   '<div style="height:40px"></div></div>')
@@ -435,7 +438,7 @@ fy = [i for i in range(53) if (wy[i] + dt.timedelta(6)).year == 2026 and (wy[i] 
 SC['Y'] = wbars([[w + dt.timedelta(k) for k in range(7)] for w in wy], ['Week of %d %s' % (w.day, MON[w.month-1]) for w in wy], [dict(x=i/53, t=MON[(wy[i] + dt.timedelta(6)).month-1][0]) for i in fy], [i/53 for i in fy] + [1], .66, win=4, dots=False)
 ent = ''.join(li('%.1f kg' % wt[d], dname(d), '', arrow=False) for d in sorted(wt, reverse=True)[:6])
 doc('a-scale', '<div class="pg glow k-scale scalepg">' + nav('Scale weight', '<a class="circ" href="#" aria-label="Add weight">' + PLUS + '</a>') + '<div id="app"></div></div>', '',
-    dict(unit='kg', ranges=SC, avgRanges=['W', 'M', '6M', 'Y'], below={'all': ''}) | {'def': 'W'})
+    dict(unit='kg', ranges=SC, avgRanges=['W', 'M', '6M', 'Y'], below={'all': ''}, rk=['W', 'M', '6M', 'Y']) | {'def': 'W'})   # 14.7: no D (Nit, 14 Dec)
 
 # --- Weigh-in (14.5: rebuilt in Apple's style, drawn live by dash4.js from N4WT so a tap on a day works)
 # 14.6: calendar and share buttons like the Training score page (Nit, 13 Dec: on the Weigh-in page only)
@@ -451,7 +454,6 @@ def arow(t, sub=None, accent=False, val=None):
     return '<a class="arw%s" href="#"><span class="at">%s%s</span>%s%s</a>' % (' acc' if accent else '', t, ('<small>' + sub + '</small>') if sub else '', ('<em>' + val + '</em>') if val else '', '' if accent else RCH)
 acc = ('<div class="sheet"><div class="shn"><a class="circ" href="a-dash.html" data-back="a-dash.html" aria-label="Close">' + XC + '</a><h1>Account</h1><span class="sp"></span></div>'
   '<div class="agrp"><a class="arw prof" href="#"><span class="avatar big">NI</span><span class="at">Nit<small>you@example.com</small></span>' + RCH + '</a></div>'
-  '<div class="agrp"><a class="arw acc" href="a-wkopts.html"><span class="at">Workouts card ideas<small>Three designs to pick from</small></span>' + RCH + '</a></div>'
   '<div class="agrp">' + arow('Notifications') + arow('Customise dashboard') + '</div>'
   '<div class="agrp">' + arow('Body details', val='176 cm') + arow('Weekly sets goal', val='120 sets') + arow('Training split', val='6 days') + arow('Rest timer', val='2 min') + arow('Units of measurement', val='kg, km') + '</div>'
   '<div class="agrp">' + arow('Fitbit', val='Not connected') + arow('Apple Health', val='Not connected') + arow('Privacy') + '</div>'
@@ -459,29 +461,6 @@ acc = ('<div class="sheet"><div class="shn"><a class="circ" href="a-dash.html" d
   '<div class="agrp">' + arow('Send feedback', accent=True) + '</div>'
   '<p class="afoot">NitFit @VER@</p></div>')
 doc('a-account', acc, 'shbody')
-
-# --- 14.6: three designs for the dashboard Workouts card, for Nit to pick from (the live card stays as it is)
-wmins = [sess[WK0 + dt.timedelta(i)][1] if (WK0 + dt.timedelta(i)) in sess else 0 for i in range(7)]
-def wk_card(sub, body, cls=''):
-    return '<a class="card mini ins k-work wko %s"><b class="ct">Workouts</b>%s<span class="cs">%s</span>%s</a>' % (cls, CHEV, sub, body)
-lastd = max(d for d in sess if d <= TODAY)
-w8 = [WK0 - dt.timedelta(7 * (7 - i)) for i in range(8)]
-c8 = [sum(1 for d in sess if w <= d <= w + dt.timedelta(6) and d <= TODAY) for w in w8]
-cols8 = ''.join('<i>' + ('<em style="height:%d%%"></em>' % round(v / 7 * 100) if v else '') + '</i>' for v in c8)
-WKA = wk_card('Last 8 weeks', '<b class="big cc">%d<small>this week</small></b>' % nwk + '<div class="wk wka"><div class="wp wp8">' + cols8 + '</div><div class="wka8"><span>%d %s</span><span class="on">This week</span></div></div>' % (w8[0].day, MON[w8[0].month - 1]))
-WKB = wk_card('Last workout', '<b class="wkbn">%s</b><span class="wkbs">%s</span><span class="wkbs">%d min, %d sets</span><img class="bodyc wkbi" src="img/%s" alt="">'
-              % (sess[lastd][0], dname(lastd), sess[lastd][1], sets[lastd], 't-slegs.webp' if sess[lastd][0].startswith('Legs') else ('t-spush.webp' if sess[lastd][0].startswith('Push') else 't-spull.webp')), 'wkb')
-segs = ''.join('<i class="%s"></i>' % ('y' if (WK0 + dt.timedelta(i)) in sess else ('t' if WK0 + dt.timedelta(i) > TODAY else '')) for i in range(7))
-WKC = wk_card('This week', '<b class="big cc">%d<small>of 7 days</small></b><div class="wkc">%s</div><div class="wkcx">%s</div>' % (nwk, segs, ''.join('<span%s>%s</span>' % (' class="on"' if i == ti else '', l) for i, l in enumerate('MTWTFSS'))))
-weighc = dash.split('<a class="card mini ins k-weigh"')[1].split('</a>')[0]
-weighc = '<a class="card mini ins k-weigh"' + weighc + '</a>'
-def opt(letter, title, text, card):
-    return '<h2 class="sh">%s. %s</h2><p class="wkot">%s</p><div class="g2 wkog">%s%s</div>' % (letter, title, text, card, weighc)
-doc('a-wkopts', '<div class="pg">' + nav('Workouts card ideas') + '<p class="wkoi">Three ways the Workouts card could look, next to the Weigh-in card like on your dashboard. Tell me A, B or C.</p>'
-    + opt('A', 'Workouts each week', 'Thin bars like the Sets card: how many workouts you did in each of the last 8 weeks.', WKA)
-    + opt('B', 'Last workout', 'Your latest session: its name, day, time and sets, with the muscles it trained.', WKB)
-    + opt('C', 'Days trained', 'One bar split into the 7 days: filled for every day you trained this week.', WKC)
-    + '<div style="height:120px"></div></div>')
 
 # --- Insights & analytics page (simple)
 ins = ('<div class="pg">' + nav('Insights') + '<div class="dpad" style="padding-top:12px">'
