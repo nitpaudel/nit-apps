@@ -84,7 +84,8 @@ function n4seg(k) {
 function n4wrap(k, body) { return '<div class="n4 ' + (N4P[k].c || "") + '" data-n4="' + k + '">' + body + "</div>"; }
 // Home tab
 function vDash4() {
-  let h = N4P.n4dash.h;
+  let h = n4layout(N4P.n4dash.h);   // 14.8: your card order from Customize Dashboard
+  h = h.replace(/(<a class="n4-avatar"[^>]*>)NI<\/a>/, (_, a) => a + n4avatar(44).replace(/^<span class="n4-pav"[^>]*>|<\/span>$/g, "") + "</a>");
   // 14.5 Morning weigh-in row: today's weight and how it moved, or a Log button when it is not in yet
   const t = today(), w = S.weights[t];
   let sub, rv;
@@ -105,6 +106,7 @@ function vDash4() {
 // pages opened from the Home tab
 function vPage4(k) {
   if (k.startsWith("n4x") && !N4P[k]) n4xBuild(k);
+  if (N4V[k]) return N4V[k]();   // 14.8: Settings, Customize Dashboard, Body details and their pages
   const P = N4P[k]; if (!P) return "";
   if (k === "n4score") return n4wrap(k, n4scorePage((PAGE && PAGE.day) || N4TODAY));
   if (k === "n4weighin") return n4wrap(k, P.h.replace('<div id="n4wi"></div>', '<div id="n4wi">' + n4wiBody() + "</div>"));

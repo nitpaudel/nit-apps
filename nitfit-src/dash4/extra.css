@@ -45,3 +45,14 @@
 .n4 .n4-ch.n4-still .n4-bars em,.n4 .n4-ch.n4-still .n4-lg,.n4 .n4-ch.n4-still .n4-lgd,.n4 .n4-wkb.n4-still em{animation:none}
 .n4 .n4-wkw .n4-wp em{transform-origin:50% 100%;animation:n4grow .9s cubic-bezier(.25,.46,.2,1) both;transition:opacity .25s}
 .n4 .n4-wkw.n4-still .n4-wp em{animation:none}
+/* ===== 14.8 profile sheet (outside the .n4 rules, so it can sit over the whole app) ===== */
+#n4ps{position:fixed;inset:0;z-index:46;pointer-events:none}
+#n4ps.on{pointer-events:auto}
+.n4-psscrim{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .4s}
+#n4ps.on .n4-psscrim{opacity:1}
+.n4.n4-pssheet{--psmid:20vh;position:absolute;left:0;right:0;top:0;bottom:0;margin-top:calc(env(safe-area-inset-top) + 10px);min-height:0;background:#1C1C1E;border-radius:38px 38px 0 0;
+  transform:translateY(110%);transition:transform .5s cubic-bezier(.32,.72,0,1);box-shadow:0 -1px 0 rgba(255,255,255,.06),0 -20px 50px rgba(0,0,0,.45);overflow:hidden;will-change:transform}
+@media (min-width:600px){.n4.n4-pssheet{left:calc(50% - 300px);right:calc(50% - 300px)}}
+.n4.n4-pssheet .n4-psin{padding-bottom:calc(20vh + 20px)}
+.n4.n4-pssheet.n4-full .n4-psin{padding-bottom:0}
+.n4.n4-shc{background:transparent;min-height:0}

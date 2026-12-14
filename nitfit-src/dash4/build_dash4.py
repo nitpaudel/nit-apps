@@ -233,21 +233,22 @@ def wo_split():
     return '<div class="wsp">' + ''.join('<div><span>%s</span><b class="cc">%d</b></div>' % (k, n) for k, n in rows) + '</div>'
 wograph = wo_split()
 lat7 = tot(lats, TODAY - dt.timedelta(6), TODAY); sd7 = tot(sd, TODAY - dt.timedelta(6), TODAY)
-dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href="a-account.html" aria-label="Account">NI</a></div><div class="dpad">'
-  '<a class="card ring k-score" href="a-score.html"><b class="ct">Training score</b>' + CHEV +
-  '<div class="rw"><div class="rd">' + dial(108, 21, .80, 'k-score', True) + '</div><div class="rm"><span>This week</span><b class="cc">80<i>/100</i></b></div></div></a>'
-  '<div class="g2">'
-  '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_sets)) + '</b>' + weekmini(wv_sets, ti) + '</a>'
-  '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_ex)) + '</b>' + weekmini(wv_ex, ti) + '</a>'
-  '</div>'
-  '<a class="card row wrow k-weigh" data-a="weightSheet"><span class="wl"><b class="ct">Morning weigh-in</b><span class="wsub">@WSUB@</span></span><span class="rv">@WRV@</span></a>'
-  '<a class="sech" href="a-insights.html">Insights &amp; analytics' + SCH + '</a>'
-  '<div class="g2">'
-  '<div class="card mini ins k-work wkcard" data-a="n4wkcard"><b class="ct">Workouts</b>' + CHEV.replace('<span class="chev">', '<span class="chev" data-a="n4go" data-k="n4workouts">') + '@WKCARD@</div>'
-  '<a class="card mini ins k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>'
-  '<a class="card mini ins k-body" href="a-lats.html"><b class="ct">Lats</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-lats.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(lat7) +
-  '<a class="card mini ins k-body" href="a-sdelts.html"><b class="ct">Side Delts</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-sidedelts.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(sd7) +
-  '</div><h2 class="sech nolink">Body metrics</h2>' + scale_card() + '<!--end--></div>'
+# 14.8: one grid, every card marked so the app can put them in any order (Customize Dashboard, Nit 14 Dec: nothing fixed)
+C = lambda cid, h: '<!--c:' + cid + '-->' + h + '<!--/c-->'
+dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href="a-account.html" aria-label="Profile">NI</a></div><div class="dpad"><div class="dg">'
+  + C('score', '<a class="card ring k-score w2" href="a-score.html"><b class="ct">Training score</b>' + CHEV +
+  '<div class="rw"><div class="rd">' + dial(108, 21, .80, 'k-score', True) + '</div><div class="rm"><span>This week</span><b class="cc">80<i>/100</i></b></div></div></a>')
+  + C('sets', '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_sets)) + '</b>' + weekmini(wv_sets, ti) + '</a>')
+  + C('ex', '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_ex)) + '</b>' + weekmini(wv_ex, ti) + '</a>')
+  + C('weigh', '<a class="card row wrow k-weigh w2" data-a="weightSheet"><span class="wl"><b class="ct">Morning weigh-in</b><span class="wsub">@WSUB@</span></span><span class="rv">@WRV@</span></a>')
+  + C('h-ins', '<a class="sech w2" href="a-insights.html">Insights &amp; analytics' + SCH + '</a>')
+  + C('work', '<div class="card mini ins k-work wkcard" data-a="n4wkcard"><b class="ct">Workouts</b>' + CHEV.replace('<span class="chev">', '<span class="chev" data-a="n4go" data-k="n4workouts">') + '@WKCARD@</div>')
+  + C('weighin', '<a class="card mini ins k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>')
+  + C('m-lats', '<a class="card mini ins k-body" href="a-lats.html"><b class="ct">Lats</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-lats.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(lat7))
+  + C('m-sidedelts', '<a class="card mini ins k-body" href="a-sdelts.html"><b class="ct">Side Delts</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-sidedelts.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(sd7))
+  + C('h-body', '<h2 class="sech nolink w2">Body metrics</h2>')
+  + C('scale', scale_card().replace('class="card ', 'class="card w2 ', 1))
+  + '<!--end--></div></div>'
   '<nav class="tabs"><a class="on" href="a-dash.html">' + ICON_HOME + 'Home</a><a href="#">' + ICON_RUN + 'Workout</a><a href="#">' + ICON_BARS + 'Progress</a></nav>')
 doc('a-dash', dash)
 
@@ -463,9 +464,9 @@ acc = ('<div class="sheet"><div class="shn"><a class="circ" href="a-dash.html" d
 doc('a-account', acc, 'shbody')
 
 # --- Insights & analytics page (simple)
-ins = ('<div class="pg">' + nav('Insights') + '<div class="dpad" style="padding-top:12px">'
-       + dash.split('<a class="sech"')[1].split('</a>', 1)[1].split('<!--end-->')[0] +
-       '<div style="height:40px"></div></div></div>')
+ins = ('<div class="pg">' + nav('Insights') + '<div class="dpad" style="padding-top:12px"><div class="dg">'
+       + dash.split('<!--c:h-ins-->')[1].split('<!--/c-->', 1)[1].split('<!--end-->')[0] +
+       '</div><div style="height:40px"></div></div></div>')
 doc('a-insights', ins)
 # ---------------- 14.6: every exercise's history, for its detail page (progressive overload) ----------------
 # Sample data that climbs the way real training does: the weight goes up a step once the reps reach the
