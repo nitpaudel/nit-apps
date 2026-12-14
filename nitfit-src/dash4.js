@@ -170,6 +170,7 @@ const n4mon0 = s => { const d = n4dt(s); d.setDate(d.getDate() - ((d.getDay() + 
   const t = new Date(), real = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
   const PLAN = ["", "l", "p", "u", "l", "p", "l"], NX = { l: 5, p: 5, u: 6 }, NM = { l: "Legs", p: "Push", u: "Pull" };
   let d = Object.keys(N4DAY).sort().pop();
+  window.N4SAMP = d;   // 14.10.1: the last day of the full sample week, the same data the inside pages show
   while (d < real) {
     const p = d.split("-").map(Number), x = new Date(p[0], p[1] - 1, p[2] + 1);
     d = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
@@ -191,7 +192,9 @@ const n4mon0 = s => { const d = n4dt(s); d.setDate(d.getDate() - ((d.getDay() + 
   if (N4DAY[real] && !N4DAY[real].s) N4DAY[real].f = 0;   // nothing trained yet today: ring and score at 0
   window.N4REAL = real;
 })();
-const N4TODAY = window.N4REAL;
+// 14.10.1 (Nit, 14 Dec): following the real week left the dashboard at 0 on a Monday (Sunday rest, today not
+// trained yet), while the inside pages showed the sample week. The dashboard is back on the sample week.
+const N4TODAY = window.N4SAMP || window.N4REAL;
 // a ring, the same maths as dial() in build_dash4.py. still: drawn finished, with no animation
 function n4dial(size, w, f, kcls, arrow, still) {
   const m = size / 2, r = (size - w) / 2, c = 2 * Math.PI * r; f = Math.max(0, Math.min(1, f || 0));

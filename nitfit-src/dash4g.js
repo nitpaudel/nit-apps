@@ -53,7 +53,7 @@ async function n4ghSync(force) {
   N4GHBUSY = true;
   try {
     if (!g.email) { try { const u = await n4ghFetch("https://openidconnect.googleapis.com/v1/userinfo"); if (u.email) n4ghSet({ email: u.email }); } catch (_) {} }
-    const end = n4add(N4TODAY, 1), start = n4add(N4TODAY, -13), days = {};
+    const RT = window.N4REAL || N4TODAY, end = n4add(RT, 1), start = n4add(RT, -13), days = {};
     const day = iso => days[iso] || (days[iso] = {});
     for (const [type, key, f] of [["total-calories", "totalCalories", "kt"], ["active-energy-burned", "activeEnergyBurned", "k"]]) {
       try {
@@ -63,7 +63,7 @@ async function n4ghSync(force) {
     }
     // hour by hour (active calories) for the last 3 days, for the Training page graph
     try {
-      const s = new Date(n4dt(n4add(N4TODAY, -2))), e = new Date(n4dt(end));
+      const s = new Date(n4dt(n4add(RT, -2))), e = new Date(n4dt(end));
       const r = await n4ghFetch("active-energy-burned/dataPoints:rollUp", { range: { startTime: s.toISOString(), endTime: e.toISOString() }, windowSize: "3600s", pageSize: 100 });
       (r.rollupDataPoints || []).forEach(x => { if (!x.startTime || !x.activeEnergyBurned) return; const t = new Date(x.startTime), iso = n4iso(t);
         const dd = day(iso); (dd.h || (dd.h = Array(24).fill(0)))[t.getHours()] += x.activeEnergyBurned.kcalSum || 0; });
