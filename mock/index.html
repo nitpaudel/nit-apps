@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NitFit Workout page, 10 designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:#000}
+body{font-family:Inter,-apple-system,"SF Pro Display",system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01","ss03"}
+#stage{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0}
+.ph{position:absolute;inset:0;overflow:hidden;background:#000}
+.abs{position:absolute}
+img{display:block}
+:root{--blue:#0A84FF;--blue2:#409CFF;--c1:#1C1C1E;--c2:#2C2C2E;--mut:#8E8E93;--mut2:#636366}
+/* status bar */
+.sb{position:absolute;left:0;right:0;top:0;height:54px;z-index:50;display:flex;align-items:center;justify-content:space-between;padding:6px 30px 0 46px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.sb .r{display:flex;gap:6px;align-items:center}
+/* tab bar */
+.tb{position:absolute;left:50%;transform:translateX(-50%);bottom:28px;width:282px;height:64px;border-radius:32px;z-index:60;
+ background:rgba(36,36,38,.72);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);
+ border:1px solid rgba(255,255,255,.09);box-shadow:0 10px 30px rgba(0,0,0,.45);display:flex;align-items:center;padding:4px}
+.tb div{flex:1;height:56px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:600;color:#fff}
+.tb div.on{background:rgba(255,255,255,.09);color:var(--blue2)}
+.hi{position:absolute;left:50%;transform:translateX(-50%);bottom:8px;width:134px;height:5px;border-radius:3px;background:#fff;z-index:61}
+.lt{position:absolute;left:20px;top:62px;font-size:34px;font-weight:700;letter-spacing:-.025em;line-height:41px}
+.circ{position:absolute;width:36px;height:36px;border-radius:18px;background:var(--c1);display:flex;align-items:center;justify-content:center}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;background:var(--blue);color:#fff;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.cap{font-size:13px;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.glow{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(255,52,40,.42),rgba(255,52,40,.12) 55%,transparent);pointer-events:none}
+</style></head>
+<body><div id="stage"></div>
+<script>
+const I={
+ play:(s=16,c='#fff')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M7 4.6c0-.9 1-1.5 1.8-1l11.3 6.9c.8.5.8 1.6 0 2.1L8.8 19.5c-.8.5-1.8-.1-1.8-1z" fill="${c}"/></svg>`,
+ plus:(s=18,c='#fff')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+ chev:(s=14,c='#636366')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" stroke="${c}" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ check:(s=12,c='#fff')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="${c}" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+ flame:(s=22,c='#FF9F0A')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24"><path d="M12 2.5c.6 3.2 4.8 5.6 4.8 10.4A4.8 4.8 0 0 1 12 18a4.8 4.8 0 0 1-4.8-5c0-1.9 1-3.4 2-4.3.1 1.6.9 2.7 2 3.1-.6-3.2.3-6.4.8-9.3z" fill="${c}"/><path d="M12 21.5a3.6 3.6 0 0 1-3.6-3.6c0-2 1.7-3.2 2.6-4.6.4 1.7 1.6 2 2.2 3.4.3-.8.7-1.3.9-1.8.9 1 1.5 2 1.5 3a3.6 3.6 0 0 1-3.6 3.6z" fill="${c}" opacity=".55"/></svg>`,
+ swap:(s=18,c='#fff')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h14l-3.5-3.5M20 16H6l3.5 3.5"/></svg>`,
+ clock:(s=16,c='#8E8E93')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>`,
+ eye:(s=16,c='#fff')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>`,
+ cal:(s=16,c='#8E8E93')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>`,
+ hist:(s=16,c='#8E8E93')=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5M3.5 4v4.5H8"/><path d="M12 8v4.3l2.8 1.7"/></svg>`,
+};
+const SB=`<div class="sb"><span>9:41</span><span class="r">
+<svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1" fill="#fff"/><rect x="5" y="5.5" width="3" height="6.5" rx="1" fill="#fff"/><rect x="10" y="3" width="3" height="9" rx="1" fill="#fff"/><rect x="15" y="0" width="3" height="12" rx="1" fill="#fff"/></svg>
+<svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 11.5l2.3-2.6a3.2 3.2 0 0 0-4.6 0z" fill="#fff"/><path d="M3.2 6.6a6.9 6.9 0 0 1 9.6 0l-1.4 1.6a4.8 4.8 0 0 0-6.8 0z" fill="#fff"/><path d="M.6 3.8a10.6 10.6 0 0 1 14.8 0L14 5.4a8.5 8.5 0 0 0-12 0z" fill="#fff"/></svg>
+<svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.8" stroke="#fff" opacity=".4" fill="none"/><rect x="2" y="2" width="20" height="9" rx="2.5" fill="#fff"/><path d="M25 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="#fff" opacity=".45"/></svg></span></div>`;
+const TB=`<div class="tb">
+<div><svg width="24" height="24" viewBox="0 0 24 24"><path d="M3.2 11.2 12 3.6l8.8 7.6v8.4c0 .8-.7 1.4-1.4 1.4h-4.6v-6h-5.6v6H4.6c-.8 0-1.4-.6-1.4-1.4z" fill="#fff"/></svg>Home</div>
+<div class="on"><svg width="24" height="24" viewBox="0 0 24 24"><rect x="1.5" y="8" width="3" height="8" rx="1.2" fill="#409CFF"/><rect x="5.2" y="5.5" width="3.6" height="13" rx="1.5" fill="#409CFF"/><rect x="8.5" y="10.8" width="7" height="2.4" fill="#409CFF"/><rect x="15.2" y="5.5" width="3.6" height="13" rx="1.5" fill="#409CFF"/><rect x="19.5" y="8" width="3" height="8" rx="1.2" fill="#409CFF"/></svg>Workout</div>
+<div><svg width="24" height="24" viewBox="0 0 24 24"><rect x="3.5" y="13" width="4" height="7.5" rx="1.3" fill="#fff"/><rect x="10" y="8.5" width="4" height="12" rx="1.3" fill="#fff"/><rect x="16.5" y="3.5" width="4" height="17" rx="1.3" fill="#fff"/></svg>Progress</div>
+</div><div class="hi"></div>`;
+const img=(n,st)=>`<img src="img/${n}.webp" style="position:absolute;${st}">`;
+const TITLE='Back +<br>Shoulders A';
+const D={};
+
+/* 1 HERO: refined 15.0 */
+D[1]=()=>`
+<div class="lt">Workout</div><div class="circ" style="right:20px;top:64px">${I.plus()}</div>
+<div class="abs" style="left:16px;top:118px;width:358px;height:432px;border-radius:30px;overflow:hidden;background:linear-gradient(160deg,#1E1E21,#0F0F11 70%)">
+ <div class="glow" style="width:420px;height:420px;left:120px;top:-10px"></div>
+ ${img('day-backA','height:640px;left:128px;top:-6px')}
+ <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(15,15,17,0) 48%,rgba(15,15,17,.92) 78%)"></div>
+ <div class="abs cap" style="left:24px;top:28px;color:var(--blue2)">Today</div>
+ <div class="abs" style="left:24px;top:50px;font-size:34px;font-weight:700;line-height:38px;letter-spacing:-.025em">${TITLE}</div>
+ <div class="abs" style="left:24px;top:136px;font-size:15px;color:var(--mut);font-weight:500">Week 4</div>
+ <div class="abs btn" style="left:20px;right:20px;bottom:20px;height:56px;border-radius:28px">${I.play(17)}Start</div>
+</div>
+<div class="abs" style="left:20px;top:578px;font-size:22px;font-weight:700;letter-spacing:-.02em">Up next</div>
+<div class="abs" style="right:20px;top:583px;font-size:15px;color:var(--blue2);font-weight:500">See plan</div>
+${[['Wed','Legs B','day-legsB','height:330px;left:62px;top:-128px'],['Thu','Chest +<br>Arms B','day-chestB','height:330px;left:66px;top:-20px']].map((c,i)=>`
+<div class="abs" style="left:${16+i*183}px;top:618px;width:175px;height:112px;border-radius:24px;background:var(--c1);overflow:hidden">
+ ${img(c[2],c[3])}
+ <div class="abs" style="inset:0;background:linear-gradient(90deg,#1C1C1E 40%,rgba(28,28,30,0))"></div>
+ <div class="abs" style="left:16px;top:16px;font-size:13px;color:var(--mut);font-weight:600">${c[0]}</div>
+ <div class="abs" style="left:16px;top:${c[1].includes('br')?'38':'48'}px;font-size:17px;font-weight:600;line-height:21px;letter-spacing:-.01em">${c[1]}</div>
+</div>`).join('')}
+`;
+
+/* 2 APPLE TILES */
+D[2]=()=>{
+ const t=(top,bg,bd,tag,tagc,title,pic,picst,playbg,pills)=>`
+ <div class="abs" style="left:16px;top:${top}px;width:358px;height:178px;border-radius:28px;overflow:hidden;background:${bg};border:1px solid ${bd}">
+  ${pic?`<div class="glow" style="width:300px;height:300px;left:150px;top:-60px;opacity:.8"></div>`+img(pic,picst):''}
+  <div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35) 30%,rgba(0,0,0,0) 70%)"></div>
+  <div class="abs" style="left:20px;top:20px;font-size:13px;font-weight:600;color:${tagc}">${tag}</div>
+  <div class="abs" style="left:20px;top:40px;font-size:26px;font-weight:700;line-height:30px;letter-spacing:-.02em">${title}</div>
+  <div class="abs" style="right:18px;top:18px;width:48px;height:48px;border-radius:24px;background:${playbg};display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)">${I.play(18)}</div>
+  ${pills?`<div class="abs" style="left:20px;bottom:18px;display:flex;gap:8px">
+   <div style="height:34px;padding:0 14px;border-radius:17px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600">${I.eye(15)}Preview</div>
+   <div style="height:34px;padding:0 14px;border-radius:17px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600">${I.swap(15)}Swap day</div></div>`:''}
+ </div>`;
+ return `<div class="lt">Workout</div><div class="circ" style="right:20px;top:64px">${I.plus()}</div>
+ <div class="abs" style="left:20px;top:106px;font-size:15px;color:var(--mut);font-weight:500">V-Taper Plan, week 4</div>
+ ${t(140,'linear-gradient(135deg,#0D3168,#071A3A 75%)','rgba(64,156,255,.28)','Today','#7DBBFF',TITLE,'day-backA','height:560px;left:150px;top:-40px','#0A84FF',1)}
+ ${t(330,'linear-gradient(135deg,#232326,#141416)','rgba(255,255,255,.06)','Tomorrow','#8E8E93','Legs B','day-legsB','height:560px;left:150px;top:-300px','rgba(255,255,255,.16)',1)}
+ ${t(520,'linear-gradient(135deg,#232326,#141416)','rgba(255,255,255,.06)','Thursday','#8E8E93','Chest +<br>Arms B','day-chestB','height:560px;left:150px;top:-70px','rgba(255,255,255,.16)',0)}
+ `;};
+
+/* 3 WEEK RING, no anatomy */
+D[3]=()=>{
+ const cx=195,cy=338,r=118,sw=18,days=['S','M','T','W','T','F','S'];
+ const st=['done','done','today','left','left','left','rest'];
+ let seg='',lab='';
+ for(let i=0;i<7;i++){
+  const a0=-90+i*360/7+4.2, a1=-90+(i+1)*360/7-4.2;
+  const p=a=>[cx+r*Math.cos(a*Math.PI/180),cy+r*Math.sin(a*Math.PI/180)];
+  const [x0,y0]=p(a0),[x1,y1]=p(a1);
+  const col=st[i]=='done'?'#0A84FF':st[i]=='today'?'#fff':st[i]=='rest'?'#151517':'#2C2C2E';
+  seg+=`<path d="M${x0} ${y0} A${r} ${r} 0 0 1 ${x1} ${y1}" stroke="${col}" stroke-width="${sw}" fill="none" stroke-linecap="round" ${st[i]=='today'?'filter="url(#g)"':''}/>`;
+  const am=(a0+a1)/2, lx=cx+(r+34)*Math.cos(am*Math.PI/180), ly=cy+(r+34)*Math.sin(am*Math.PI/180);
+  lab+=`<text x="${lx}" y="${ly+5}" text-anchor="middle" font-family="Inter" font-size="14" font-weight="${st[i]=='today'?700:600}" fill="${st[i]=='today'?'#fff':st[i]=='done'?'#409CFF':'#636366'}">${days[i]}</text>`;
+ }
+ return `<div class="lt">Workout</div><div class="circ" style="right:20px;top:64px">${I.plus()}</div>
+ <svg class="abs" style="left:0;top:0" width="390" height="560"><defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="rg"><stop offset="0" stop-color="#0A84FF" stop-opacity=".18"/><stop offset="1" stop-color="#0A84FF" stop-opacity="0"/></radialGradient></defs>
+ <circle cx="${cx}" cy="${cy}" r="150" fill="url(#rg)"/>${seg}${lab}</svg>
+ <div class="abs cap" style="left:0;right:0;top:262px;text-align:center;color:var(--mut);font-size:12px">Tuesday</div>
+ <div class="abs" style="left:0;right:0;top:282px;text-align:center;font-size:24px;font-weight:700;line-height:28px;letter-spacing:-.02em">${TITLE}</div>
+ <div class="abs btn" style="left:150px;top:350px;width:90px;height:44px;border-radius:22px;font-size:16px">${I.play(14)}Start</div>
+ <div class="abs" style="left:0;right:0;top:512px;text-align:center;font-size:15px;color:var(--mut);font-weight:500"><b style="color:#fff;font-weight:600">2 of 6</b> done this week</div>
+ <div class="abs" style="left:16px;top:556px;width:358px;border-radius:22px;background:var(--c1);overflow:hidden">
+ ${[['Wed','Legs B'],['Thu','Chest + Arms B']].map((r,i)=>`<div style="height:58px;display:flex;align-items:center;padding:0 18px;${i?'border-top:1px solid rgba(255,255,255,.07);':''}">
+  <span style="width:52px;font-size:15px;color:var(--mut);font-weight:600">${r[0]}</span><span style="flex:1;font-size:17px;font-weight:600;letter-spacing:-.01em">${r[1]}</span>${I.chev()}</div>`).join('')}
+ </div>`;};
+
+/* 4 POSTER */
+D[4]=()=>`
+<div class="abs" style="left:0;top:0;width:390px;height:600px;overflow:hidden">
+ <div class="glow" style="width:560px;height:560px;left:-85px;top:20px"></div>
+ ${img('day-backA','height:960px;left:-39px;top:30px')}
+ <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(0,0,0,.75) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,#000 92%)"></div>
+</div>
+<div class="abs" style="left:0;right:0;top:66px;text-align:center;font-size:17px;font-weight:600">Workout</div>
+<div class="circ" style="right:20px;top:58px;background:rgba(255,255,255,.12);backdrop-filter:blur(16px)">${I.plus()}</div>
+<div class="abs cap" style="left:22px;top:396px;color:var(--blue2)">Today &nbsp;·&nbsp; Week 4</div>
+<div class="abs" style="left:20px;top:420px;font-size:46px;font-weight:800;line-height:46px;letter-spacing:-.035em">${TITLE}</div>
+<div class="abs btn" style="left:20px;top:534px;width:150px;height:52px;border-radius:26px">${I.play(16)}Start</div>
+<div class="abs" style="left:182px;top:534px;width:52px;height:52px;border-radius:26px;background:var(--c1);display:flex;align-items:center;justify-content:center">${I.swap(20)}</div>
+<div class="abs" style="left:22px;top:616px;font-size:15px;color:var(--mut);font-weight:600">Up next</div>
+${[['Wed','Legs B','day-legsB','height:210px;left:-29px;top:-74px'],['Thu','Chest + Arms B','day-chestB','height:210px;left:-29px;top:-18px'],['Fri','Back + Shoulders B','day-backB','height:210px;left:-29px;top:-18px']].map((c,i)=>`
+<div class="abs" style="left:${16+i*122}px;top:646px;width:114px;height:84px;border-radius:20px;background:var(--c1);overflow:hidden">
+ <div class="abs" style="left:8px;top:8px;width:44px;height:68px;border-radius:14px;background:#0B0B0C;overflow:hidden">${img(c[2],c[3])}</div>
+ <div class="abs" style="left:58px;top:12px;font-size:12px;color:var(--mut);font-weight:600">${c[0]}</div>
+ <div class="abs" style="left:58px;top:30px;right:6px;font-size:13px;font-weight:600;line-height:16px">${c[1]}</div>
+</div>`).join('')}
+`;
+
+/* 5 TIMELINE */
+D[5]=()=>{
+ const rows=[['S','13','Legs A','done'],['M','14','Chest + Arms A','done'],['T','15','','today'],['W','16','Legs B',''],['T','17','Chest + Arms B',''],['F','18','Back + Shoulders B',''],['S','19','Rest','rest']];
+ let y=124,h='';
+ rows.forEach((r,i)=>{
+  const hh=r[3]=='today'?214:52;
+  const dotY=r[3]=='today'?y+30:y+26;
+  h+=`<div class="abs" style="left:20px;top:${dotY-17}px;width:34px;text-align:center"><div style="font-size:12px;font-weight:600;color:${r[3]=='today'?'var(--blue2)':'var(--mut2)'}">${r[0]}</div><div style="font-size:17px;font-weight:${r[3]=='today'?700:500};color:${r[3]=='today'?'#fff':r[3]=='done'?'var(--mut)':'#AEAEB2'}">${r[1]}</div></div>`;
+  if(r[3]=='done') h+=`<div class="abs" style="left:65px;top:${dotY-9}px;width:18px;height:18px;border-radius:9px;background:var(--blue);display:flex;align-items:center;justify-content:center">${I.check(11)}</div>`;
+  else if(r[3]=='today') h+=`<div class="abs" style="left:63px;top:${dotY-11}px;width:22px;height:22px;border-radius:11px;border:2px solid var(--blue);background:#000;display:flex;align-items:center;justify-content:center"><div style="width:10px;height:10px;border-radius:5px;background:var(--blue)"></div></div>`;
+  else h+=`<div class="abs" style="left:68px;top:${dotY-6}px;width:12px;height:12px;border-radius:6px;background:${r[3]=='rest'?'#1C1C1E':'#3A3A3C'}"></div>`;
+  if(r[3]=='today') h+=`<div class="abs" style="left:100px;top:${y}px;width:274px;height:200px;border-radius:26px;background:linear-gradient(160deg,#1F1F22,#121214);overflow:hidden">
+   <div class="glow" style="width:300px;height:300px;left:100px;top:-40px"></div>${img('day-backA','height:470px;left:118px;top:-6px')}
+   <div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(18,18,20,.9) 30%,rgba(18,18,20,0) 75%)"></div>
+   <div class="abs cap" style="left:20px;top:20px;color:var(--blue2);font-size:12px">Today</div>
+   <div class="abs" style="left:20px;top:40px;font-size:24px;font-weight:700;line-height:28px;letter-spacing:-.02em">${TITLE}</div>
+   <div class="abs btn" style="left:20px;bottom:20px;width:116px;height:46px;border-radius:23px;font-size:16px">${I.play(14)}Start</div></div>`;
+  else h+=`<div class="abs" style="left:100px;top:${dotY-11}px;font-size:17px;font-weight:600;letter-spacing:-.01em;color:${r[3]=='done'?'var(--mut)':r[3]=='rest'?'var(--mut2)':'#fff'}">${r[2]}</div>`;
+  y+=hh;
+ });
+ return `<div class="lt">Workout</div><div class="abs" style="left:170px;top:76px;font-size:15px;color:var(--mut);font-weight:500">Week 4</div><div class="circ" style="right:20px;top:64px">${I.plus()}</div>
+ <div class="abs" style="left:73px;top:150px;width:2px;height:520px;background:linear-gradient(#0A84FF 0,#0A84FF 22%,#2C2C2E 22%,#2C2C2E 90%,rgba(44,44,46,0))"></div>${h}`;};
+
+/* 6 SESSION GRID: today as nine muscle tiles */
+D[6]=()=>{
+ const ex=['pullup','pulldown','rope_pullover','cable_ohp_1arm','chest_sup_row','cable_lat_raise','rev_pec_deck','y_raise','reverse_curl'];
+ return `<div class="lt">Workout</div><div class="circ" style="right:20px;top:64px">${I.plus()}</div>
+ <div class="abs cap" style="left:20px;top:122px;color:var(--blue2)">Today</div>
+ <div class="abs" style="left:20px;top:142px;font-size:28px;font-weight:700;letter-spacing:-.02em">Back + Shoulders A</div>
+ <div class="abs" style="left:16px;top:194px;display:grid;grid-template-columns:repeat(3,114px);gap:8px">
+ ${ex.map((e,i)=>`<div style="position:relative;width:114px;height:114px;border-radius:22px;background:radial-gradient(circle at 50% 60%,#241212,#121214 70%);overflow:hidden">
+  <img src="img/e-${e}.webp" style="position:absolute;left:7px;top:12px;width:100px;height:100px;object-fit:contain">
+  <div style="position:absolute;left:10px;top:9px;font-size:12px;font-weight:700;color:rgba(255,255,255,.55)">${i+1}</div></div>`).join('')}
+ </div>
+ <div class="abs btn" style="left:16px;right:16px;top:576px;height:56px;border-radius:28px">${I.play(17)}Start</div>
+ <div class="abs" style="left:0;right:0;top:652px;display:flex;justify-content:center;gap:28px;font-size:15px;font-weight:500;color:var(--blue2)">
+  <span style="display:flex;gap:6px;align-items:center">${I.swap(16,'#409CFF')}Swap day</span><span style="display:flex;gap:6px;align-items:center">${I.plus(15,'#409CFF')}Empty workout</span></div>`;};
+
+/* 7 WIDGETS */
+D[7]=()=>{
+ const tile=(l,t,w,h,inner,bg='var(--c1)')=>`<div class="abs" style="left:${l}px;top:${t}px;width:${w}px;height:${h}px;border-radius:26px;background:${bg};overflow:hidden">${inner}</div>`;
+ return `<div class="lt">Workout</div><div class="circ" style="right:20px;top:64px">${I.plus()}</div>
+ ${tile(16,118,358,226,`<div class="glow" style="width:360px;height:360px;left:150px;top:-50px"></div>${img('day-backA','height:540px;left:168px;top:-10px')}
+  <div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(14,26,48,.95) 28%,rgba(14,26,48,0) 70%)"></div>
+  <div class="abs cap" style="left:22px;top:22px;color:#7DBBFF;font-size:12px">Today</div>
+  <div class="abs" style="left:22px;top:42px;font-size:28px;font-weight:700;line-height:32px;letter-spacing:-.02em">${TITLE}</div>
+  <div class="abs btn" style="left:22px;bottom:22px;width:124px;height:48px;border-radius:24px;font-size:16px">${I.play(15)}Start</div>`,'linear-gradient(150deg,#10284F,#0A1222 80%)')}
+ ${tile(16,356,173,160,`<div class="abs" style="left:18px;top:18px">${I.flame(26)}</div>
+  <div class="abs" style="left:18px;top:62px;font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:48px">4</div>
+  <div class="abs" style="left:18px;top:114px;font-size:14px;color:var(--mut);font-weight:500;line-height:18px">weeks in a row</div>`)}
+ ${tile(201,356,173,160,`${img('day-legsB','height:300px;left:58px;top:-104px')}<div class="abs" style="inset:0;background:linear-gradient(90deg,#1C1C1E 42%,rgba(28,28,30,0))"></div>
+  <div class="abs" style="left:18px;top:20px;font-size:13px;font-weight:600;color:var(--mut)">Next</div>
+  <div class="abs" style="left:18px;top:86px;font-size:13px;color:var(--mut);font-weight:600">Wed</div>
+  <div class="abs" style="left:18px;top:104px;font-size:20px;font-weight:700;letter-spacing:-.02em">Legs B</div>`)}
+ ${tile(16,528,173,160,`<div class="abs" style="left:18px;top:20px;font-size:13px;font-weight:600;color:var(--mut)">Last time</div>
+  <div class="abs" style="left:18px;top:62px;font-size:17px;font-weight:600;line-height:21px">Chest +<br>Arms A</div>
+  <div class="abs" style="left:18px;top:118px;display:flex;align-items:center;gap:5px;font-size:14px;color:var(--mut);font-weight:500">${I.clock(14)}52 min, Mon</div>`)}
+ ${tile(201,528,173,160,`<div class="abs" style="left:18px;top:18px;width:44px;height:44px;border-radius:22px;background:rgba(10,132,255,.18);display:flex;align-items:center;justify-content:center">${I.plus(20,'#409CFF')}</div>
+  <div class="abs" style="left:18px;top:96px;font-size:17px;font-weight:600;line-height:21px">Empty<br>workout</div>`)}
+ `;};
+
+/* 8 WALLET STACK */
+D[8]=()=>{
+ const cards=[['Wed','Legs B','linear-gradient(135deg,#FF9F0A,#B35400)'],['Thu','Chest + Arms B','linear-gradient(135deg,#FF375F,#9B1030)'],['Fri','Back + Shoulders B','linear-gradient(135deg,#7A78FF,#3634B0)']];
+ return `<div class="lt">Workout</div><div class="circ" style="right:20px;top:64px">${I.plus()}</div>
+ <div class="abs" style="left:16px;top:118px;width:358px;height:310px;border-radius:24px;overflow:hidden;background:linear-gradient(140deg,#1F6BFF,#0A2E8A 70%,#061C55);box-shadow:0 18px 40px rgba(10,80,255,.25)">
+  <div class="abs" style="inset:0;background:radial-gradient(circle at 80% 30%,rgba(255,255,255,.18),transparent 55%)"></div>
+  ${img('day-backA','height:560px;left:166px;top:-14px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))')}
+  <div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(9,40,120,.85) 25%,rgba(9,40,120,0) 65%)"></div>
+  <div class="abs" style="left:22px;top:22px;font-size:15px;font-weight:600;color:rgba(255,255,255,.75)">Today</div>
+  <div class="abs" style="right:22px;top:22px;font-size:15px;font-weight:600;color:rgba(255,255,255,.75)">Week 4</div>
+  <div class="abs" style="left:22px;top:110px;font-size:32px;font-weight:700;line-height:36px;letter-spacing:-.025em">${TITLE}</div>
+  <div class="abs btn" style="left:22px;bottom:22px;width:132px;height:50px;border-radius:25px;background:#fff;color:#0A3FB0">${I.play(16,'#0A3FB0')}Start</div>
+ </div>
+ ${cards.map((c,i)=>`<div class="abs" style="left:16px;top:${446+i*62}px;width:358px;height:${i==2?150:120}px;border-radius:24px;background:${c[2]};box-shadow:0 -8px 24px rgba(0,0,0,.5);z-index:${i+2}">
+  <div class="abs" style="inset:0;border-radius:24px;background:radial-gradient(circle at 85% 0,rgba(255,255,255,.22),transparent 55%)"></div>
+  <div class="abs" style="left:22px;top:20px;font-size:19px;font-weight:700;letter-spacing:-.015em">${c[1]}</div>
+  <div class="abs" style="right:22px;top:22px;font-size:15px;font-weight:600;color:rgba(255,255,255,.75)">${c[0]}</div></div>`).join('')}
+ `;};
+
+/* 9 TYPE ONLY */
+D[9]=()=>{
+ const ex=['Pull-ups','Lat pulldown','Rope pullover','One-arm shoulder press','Chest-supported row'];
+ return `<div class="abs" style="left:20px;top:68px;font-size:15px;font-weight:600;color:var(--mut)">Tuesday, 15 December</div>
+ <div class="circ" style="right:20px;top:58px">${I.plus()}</div>
+ <div class="abs" style="left:18px;top:100px;font-size:58px;font-weight:800;line-height:56px;letter-spacing:-.045em">Back +<br>Shoulders<span style="color:var(--blue)">.</span></div>
+ <div class="abs" style="left:20px;top:226px;font-size:17px;font-weight:600;color:var(--mut)">Day A &nbsp;·&nbsp; Week 4</div>
+ <div class="abs" style="left:20px;top:282px;width:350px">
+ ${ex.map((e,i)=>`<div style="display:flex;align-items:baseline;height:40px;border-top:1px solid rgba(255,255,255,.07)"><span style="width:34px;font-size:15px;font-weight:600;color:var(--mut2);font-variant-numeric:tabular-nums;padding-top:10px">0${i+1}</span><span style="font-size:19px;font-weight:500;letter-spacing:-.01em;color:#E5E5EA;padding-top:10px">${e}</span></div>`).join('')}
+ <div style="height:40px;border-top:1px solid rgba(255,255,255,.07);padding-top:10px;padding-left:34px;font-size:17px;font-weight:500;color:var(--mut)">and 4 more</div></div>
+ <div class="abs" style="right:20px;top:548px;width:128px;height:128px;border-radius:64px;background:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 0 0 10px rgba(10,132,255,.12),0 0 60px rgba(10,132,255,.35)">${I.play(30)}<span style="font-size:15px;font-weight:700">Start</span></div>
+ <div class="abs" style="left:20px;top:620px;font-size:13px;font-weight:600;color:var(--mut2)" class="cap">UP NEXT</div>
+ <div class="abs" style="left:20px;top:640px;font-size:20px;font-weight:700;letter-spacing:-.02em">Legs B</div>
+ <div class="abs" style="left:20px;top:666px;font-size:15px;font-weight:500;color:var(--mut)">Wednesday</div>`;};
+
+/* 10 LIQUID GLASS over the body */
+D[10]=()=>{
+ const g='background:rgba(255,255,255,.07);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 16px 40px rgba(0,0,0,.35)';
+ return `<div class="abs" style="inset:0;background:radial-gradient(circle at 50% 30%,#3A0E0B 0,#140606 40%,#000 75%)"></div>
+ <div class="abs" style="width:600px;height:600px;left:-105px;top:-40px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,60,40,.38),transparent)"></div>
+ <div class="abs" style="width:420px;height:420px;left:-150px;top:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(10,132,255,.35),transparent)"></div>
+ ${img('day-backA','height:1040px;left:-59px;top:40px')}
+ <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 50%,rgba(0,0,0,.55) 100%)"></div>
+ <div class="lt">Workout</div>
+ <div class="abs" style="right:20px;top:62px;width:42px;height:42px;border-radius:21px;${g};display:flex;align-items:center;justify-content:center">${I.plus(18)}</div>
+ <div class="abs" style="left:16px;top:430px;width:358px;height:208px;border-radius:34px;${g}">
+  <div class="abs cap" style="left:24px;top:24px;color:#9CCBFF;font-size:12px">Today &nbsp;·&nbsp; Week 4</div>
+  <div class="abs" style="left:24px;top:46px;font-size:30px;font-weight:700;line-height:34px;letter-spacing:-.025em">${TITLE}</div>
+  <div class="abs btn" style="left:20px;bottom:20px;width:254px;height:54px;border-radius:27px;background:rgba(10,132,255,.88);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 24px rgba(10,132,255,.45)">${I.play(16)}Start</div>
+  <div class="abs" style="right:20px;bottom:20px;width:54px;height:54px;border-radius:27px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center">${I.swap(20)}</div>
+ </div>
+ <div class="abs" style="left:16px;top:652px;display:flex;gap:8px">
+  ${[['Wed','Legs B'],['Thu','Chest + Arms B']].map(c=>`<div style="height:40px;padding:0 16px;border-radius:20px;${g};display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600"><span style="color:rgba(255,255,255,.6)">${c[0]}</span>${c[1]}</div>`).join('')}
+ </div>`;};
+
+const q=new URLSearchParams(location.search),d=+(q.get('d')||1),z=+(q.get('z')||1),y=+(q.get('y')||0);
+const st=document.getElementById('stage');
+st.style.transform=`scale(${z}) translateY(${y}px)`;
+st.innerHTML=`<div class="ph">${D[d]()}${SB}${TB}</div>`;
+document.title='d'+d;
+</script></body></html>
