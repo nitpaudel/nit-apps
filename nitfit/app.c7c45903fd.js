@@ -493,7 +493,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.2";
+const APP_VERSION = "15.3";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -4775,116 +4775,118 @@ function w5weekStart(d) { const mon = n4c().wkStart === "mon"; return addDays(d,
 function w5nextDay(d) { for (let i = 1; i <= 7; i++) { const x = addDays(d, i), dk = dayKeyFor(x); if (dk) return { x, dk }; } return null; }
 const w5when = (x, d) => x === addDays(d, 1) ? "tomorrow" : WEEKDAYS[dow(x)];
 
-// ---------- WORKOUT (15.2: the wallet) ----------
-// Today's workout is the big card on top. The next three days sit under it as a stack of cards,
-// like Apple Wallet. Tap a card in the stack: it rises to the top and opens, the others drop into a
-// pile at the bottom. Tap the open card or the pile to put them back.
+// ---------- WORKOUT (15.3: the wallet) ----------
+// Seven cards, one for each of the next seven days. The next workout is open on top; the rest are
+// stacked under it, like Apple Wallet. Tap a card and it opens where it sits; the others move to make
+// room, so all seven stay in view. A finished day simply rolls off the front: no done marks.
+// Under the wallet: Recent workouts, like the latest transactions under a card in Wallet.
 const w7kind = k => !k ? "rest" : k.startsWith("legs") ? "legs" : k.startsWith("chest") ? "chest" : "back";
-const w7img = k => "w7/card-" + (k.startsWith("legs") ? k : w7kind(k)) + ".webp";
-const w7full = k => "w7/full-" + (k.startsWith("legs") ? k : w7kind(k)) + ".webp";
+const w7pic = k => k.startsWith("legs") ? k : w7kind(k);
+const w7img = k => "w7/card-" + w7pic(k) + ".webp";
 const W7MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" fill="currentColor"/></svg>';
 const W7DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>';
-const W7LIST = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r="1.2" fill="currentColor" stroke="none"/></svg>';
-const W7H = 340, W7GAP = 16, W7PEEK = 58, W7STRIP = [120, 120, 124];
+const W7DB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>';
+const W7AMB = { back: "rgba(98,86,255,.55)", chest: "rgba(232,40,96,.5)", legs: "rgba(236,128,28,.5)", rest: "rgba(150,150,160,.28)" };
+const W7OPEN_H = 330, W7PEEK = 58, W7SH = 112, W7GAP = 12;
+let W7OPEN = 0, W7KEY = "";
 
-function w7card(o) {
-  // o: {i, k, kind, eb, ebR, title, btn, btn2, img, act}
-  const art = o.k ? '<div class="w7-glow"></div><img class="w7-art' + (o.k.startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="async" src="' + w7img(o.k) + '">' : '<i class="w7-moon">' + W7MOON + "</i>";
-  const top = o.i === 0 ? 0 : W7H + W7GAP + (o.i - 1) * W7PEEK, ht = o.i === 0 ? W7H : W7STRIP[o.i - 1];
-  return '<div class="w7-c w7-' + o.kind + (o.i === 0 ? " w7-today w7-open" : "") + '" style="transform:translateY(' + top + 'px);height:' + ht + 'px;z-index:' + (o.i + 1) + '" data-i="' + o.i + '" data-a="w7tap"' + (o.k ? ' data-day="' + o.k + '"' : "") + ' role="button" tabindex="0" aria-label="' + esc(o.title + ", " + o.ebR) + '">'
-    + '<div class="w7-sheen"></div>' + art + '<div class="w7-fade"></div>'
-    + '<div class="w7-top"><span class="w7-name">' + esc(o.title) + '</span><span class="w7-eb">' + o.eb + '</span><span class="w7-when">' + esc(o.ebR) + "</span></div>"
-    + '<b class="w7-t">' + esc(o.title) + "</b>"
-    + '<div class="w7-btns">' + o.btn + (o.btn2 || "") + "</div></div>";
+function w7days() {
+  const d = today(), act = activeSession();
+  const doneToday = sessionsSorted().some(s => s.d === d && s.endTs && sessionSets(s.id).length);
+  const s0 = act || !doneToday ? d : addDays(d, 1), out = [];
+  for (let i = 0; i < 7; i++) {
+    const x = addDays(s0, i), k = dayKeyFor(x);
+    const when = x === d ? "Today" : x === addDays(d, 1) ? "Tomorrow" : WEEKDAYS[dow(x)];
+    if (i === 0 && act) { const ak = act.dayKey && DAYS[act.dayKey] ? act.dayKey : null; out.push({ x, k: ak, kind: ak ? w7kind(ak) : "rest", when, title: act.name, eb: "In progress", live: 1 }); continue; }
+    out.push({ x, k, kind: w7kind(k), when, title: k ? DAYS[k].name : "Rest day", eb: when });
+  }
+  return out;
 }
-
+function w7card(c, i) {
+  let btn;
+  if (c.live) btn = '<button class="w7-go press" data-a="resume">' + W5I.play + "Resume</button>";
+  else if (c.k) btn = '<button class="w7-go press" data-a="w5go" data-day="' + c.k + '">' + W5I.play + "Start</button>";
+  else btn = '<button class="w7-go w7-soft press" data-a="emptyWorkout">' + W5I.plus + "Empty workout</button>";
+  const art = c.k ? '<div class="w7-glow"></div><img class="w7-art' + (c.k.startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="async" src="' + w7img(c.k) + '">' : '<i class="w7-moon">' + W7MOON + "</i>";
+  return '<div class="w7-c w7-' + c.kind + '" data-i="' + i + '" data-a="w7tap"' + (c.k ? ' data-day="' + c.k + '"' : "") + ' role="button" tabindex="0" aria-label="' + esc(c.title + ", " + c.when) + '">'
+    + '<div class="w7-sheen"></div>' + art + '<div class="w7-fade"></div>'
+    + '<div class="w7-top"><span class="w7-name">' + esc(c.title) + '</span><span class="w7-eb">' + esc(c.eb) + '</span><span class="w7-when">' + esc(c.when) + "</span></div>"
+    + (c.k ? "" : '<span class="w7-sub">Recovery is part of the plan</span>')
+    + '<b class="w7-t">' + esc(c.title) + '</b><div class="w7-btns">' + btn + "</div></div>";
+}
+function w7recent() {
+  const all = sessionsSorted().filter(s => s.endTs && sessionSets(s.id).length).slice(-3).reverse();
+  if (!all.length) return "";
+  const d = today(), lab = x => x === d ? "Today" : x === addDays(d, -1) ? "Yesterday" : daysBetween(x, d) < 7 ? WEEKDAYS[dow(x)] : Number(x.slice(8)) + " " + MONTHS[Number(x.slice(5, 7)) - 1];
+  return '<div class="w7-rh"><b>Recent Workouts</b><button class="w7-all press" data-a="history">Show All</button></div><div class="w7-rl">'
+    + all.map(s => {
+      const n = sessionSets(s.id).length, m = Math.max(1, sessDur(s)), kd = s.dayKey && DAYS[s.dayKey] ? w7kind(s.dayKey) : "rest";
+      return '<button class="w7-r press" data-a="viewSession" data-id="' + s.id + '"><i class="w7-ri w7-' + kd + '">' + W7DB + '</i><span class="w7-rm"><b>' + esc(s.name) + "</b><span>" + n + " sets · " + m + ' min</span></span><span class="w7-rd">' + lab(s.d) + "</span></button>";
+    }).join("") + "</div>";
+}
 function vWorkout5() {
-  const d = today(), dk = dayKeyFor(d), wk = programWeek(d), act = activeSession();
-  const doneS = sessionsSorted().filter(s => s.d === d && s.endTs && sessionSets(s.id).length);
-  const dot = '<span class="w7-dot">·</span>';
-  const go = k => '<button class="w7-go press" data-a="w5go" data-day="' + k + '">' + W5I.play + "Start</button>";
-  const ex = k => '<button class="w7-sq press" data-a="preview" data-day="' + k + '" aria-label="See the exercises">' + W7LIST + "</button>";
-  const cards = [];
-  // today
-  if (act) {
-    const n = sessionSets(act.id).length, k = act.dayKey && DAYS[act.dayKey] ? act.dayKey : null;
-    cards.push({ k, kind: k ? "hero" : "rest", eb: "In progress" + dot + n + (n === 1 ? " set" : " sets"), ebR: "Today", title: act.name, btn: '<button class="w7-go press" data-a="resume">' + W5I.play + "Resume</button>" });
-  } else if (doneS.length) {
-    const s = doneS[doneS.length - 1], k = s.dayKey && DAYS[s.dayKey] ? s.dayKey : null;
-    cards.push({ k, kind: k ? "hero" : "rest", eb: "Done today", ebR: "Today", title: s.name, btn: '<button class="w7-go w7-done press" data-a="viewSession" data-id="' + s.id + '">' + W5I.tick + "View</button>" });
-  } else if (dk) {
-    cards.push({ k: dk, kind: "hero", eb: "Today" + dot + "Week " + wk, ebR: "Today", title: DAYS[dk].name, btn: go(dk), btn2: ex(dk) });
-  } else {
-    const nx = w5nextDay(d);
-    cards.push({ k: null, kind: "rest", eb: "Today", ebR: "Today", title: "Rest day", sub: nx ? DAYS[nx.dk].name + " is " + w5when(nx.x, d) : "", btn: '<button class="w7-go w7-soft press" data-a="emptyWorkout">' + W5I.plus + "Empty workout</button>" });
-  }
-  // the next three days
-  for (let j = 1; j <= 3; j++) {
-    const x = addDays(d, j), k = dayKeyFor(x), when = j === 1 ? "Tomorrow" : WEEKDAYS[dow(x)];
-    cards.push(k ? { k, kind: w7kind(k), eb: when + dot + "Week " + programWeek(x), ebR: when, title: DAYS[k].name, btn: go(k), btn2: ex(k) }
-      : { k: null, kind: "rest", eb: when, ebR: when, title: "Rest day", btn: '<button class="w7-go w7-soft press" data-a="emptyWorkout">' + W5I.plus + "Empty workout</button>" });
-  }
+  const days = w7days(), key = days[0].x + days.map(c => c.k || "r").join("");
+  if (key !== W7KEY) { W7KEY = key; W7OPEN = 0; }
   let h = '<div class="n4-dhead"><h1 class="n4-lt">Workout</h1><div class="w7-hb"><button class="w5-ib press" data-a="w7more" aria-label="More">' + W7DOTS + '</button><button class="w5-ib press" data-a="createMenu" aria-label="New workout">' + W5I.plus + "</button></div></div>";
-  h += '<div class="w7-wal" id="w7wal" style="height:' + (W7H + W7GAP + 2 * W7PEEK + W7STRIP[2]) + 'px">' + cards.map((c, i) => w7card(Object.assign({ i }, c)).replace('<b class="w7-t">', c.sub ? '<span class="w7-sub">' + esc(c.sub) + '</span><b class="w7-t">' : '<b class="w7-t">')).join("") + '<button class="w7-pile" data-a="w7close" aria-label="Show all cards" hidden></button></div>';
-  if (W7OPEN) setTimeout(w7lay, 0);
+  const pos = w7pos(days.length);
+  h += '<div class="w7-amb" id="w7amb" style="background-color:' + W7AMB[days[W7OPEN].kind] + '"></div>';
+  h += '<div class="w7-wal" id="w7wal" style="height:' + pos.h + 'px">' + days.map((c, i) => w7card(c, i).replace('class="w7-c ', 'style="transform:translateY(' + pos.t[i] + "px);height:" + pos.hh[i] + "px;z-index:" + (i + 1) + '" class="w7-c ' + (i === W7OPEN ? "w7-open " : "") + (i === days.length - 1 ? "w7-last " : ""))).join("") + "</div>";
+  h += w7recent();
   return '<div class="n4 w5x w7x" data-w5="workout">' + h + "</div>";
 }
-
-let W7OPEN = 0;   // 0 = the normal stack, 1 to 3 = that card is open
-function w7lay(anim) {
-  const w = document.getElementById("w7wal"); if (!w) return;
-  const cs = [...w.querySelectorAll(".w7-c")], pile = w.querySelector(".w7-pile");
-  w.classList.toggle("w7-anim", !!anim);
-  w.classList.toggle("w7-isopen", W7OPEN > 0);
-  if (!W7OPEN) {
-    cs.forEach((c, i) => {
-      const top = i === 0 ? 0 : W7H + W7GAP + (i - 1) * W7PEEK, ht = i === 0 ? W7H : W7STRIP[i - 1];
-      c.style.transform = "translateY(" + top + "px)"; c.style.height = ht + "px"; c.style.zIndex = i + 1;
-      c.classList.toggle("w7-open", i === 0); c.classList.remove("w7-piled", "w7-pfront");
-    });
-    w.style.height = (W7H + W7GAP + 2 * W7PEEK + W7STRIP[2]) + "px"; pile.hidden = true;
-  } else {
-    const rest = cs.filter((c, i) => i !== W7OPEN);
-    const o = cs[W7OPEN];
-    o.style.transform = "translateY(0px)"; o.style.height = W7H + "px"; o.style.zIndex = 9;
-    o.classList.add("w7-open"); o.classList.remove("w7-piled");
-    rest.forEach((c, j) => {
-      c.style.transform = "translateY(" + (W7H + 30 + j * 10) + "px) scale(" + (0.9 + j * 0.03).toFixed(2) + ")";
-      c.style.height = "72px"; c.style.zIndex = j + 1;
-      c.classList.remove("w7-open"); c.classList.add("w7-piled"); c.classList.toggle("w7-pfront", j === rest.length - 1);
-    });
-    w.style.height = (W7H + 30 + 20 + 72) + "px"; pile.hidden = false;
+// where each card sits: the open card shows whole, the others peek
+function w7pos(n) {
+  const t = [], hh = []; let y = 0;
+  for (let i = 0; i < n; i++) {
+    t.push(y);
+    if (i === W7OPEN) { hh.push(W7OPEN_H); y += W7OPEN_H + W7GAP; }
+    else { hh.push(i === n - 1 ? W7SH : W7SH); y += W7PEEK; }
   }
+  const last = n - 1;
+  return { t, hh, h: t[last] + hh[last] };
 }
-ACT.w7tap = (el, e) => {
+function w7lay() {
+  const w = document.getElementById("w7wal"); if (!w) return;
+  const cs = [...w.querySelectorAll(".w7-c")], p = w7pos(cs.length);
+  w.classList.add("w7-anim");
+  cs.forEach((c, i) => { c.style.transform = "translateY(" + p.t[i] + "px)"; c.style.height = p.hh[i] + "px"; c.classList.toggle("w7-open", i === W7OPEN); });
+  w.style.height = p.h + "px";
+  const a = document.getElementById("w7amb"); if (a) { const k = cs[W7OPEN].className.match(/w7-(back|chest|legs|rest)/); a.style.backgroundColor = W7AMB[k ? k[1] : "rest"]; }
+  const m = $("#main"), r = w.getBoundingClientRect(), top = r.top + p.t[W7OPEN];
+  if (m && (top < 90 || top + W7OPEN_H > innerHeight - 110)) m.scrollTo({ top: m.scrollTop + top - 120, behavior: "smooth" });
+}
+ACT.w7tap = el => {
   const i = +el.dataset.i;
-  if (W7OPEN) { haptic(); W7OPEN = 0; return w7lay(true); }   // any card while one is open: back to the stack
-  if (i === 0) return el.dataset.day ? ACT.preview(el) : null;  // today's card opens its exercises
-  haptic(); W7OPEN = i; w7lay(true);
+  if (i === W7OPEN) return el.dataset.day ? ACT.preview(el) : null;   // the open card shows its exercises
+  haptic(); W7OPEN = i; w7lay();
 };
-ACT.w7close = () => { haptic(); W7OPEN = 0; w7lay(true); };
 ACT.w7more = () => openSheet("Workout", "", optRow(W5I.hist, "Workout history", "", "history", "", "chev") + optRow(W5I.cal, "Calendar", "", "calendar", "", "chev") + optRow(W5I.swap, "Train a different day", "", "pickDay", "", "chev") + optRow(W5I.book, "How your weeks build", "", "weeksInfo", "", "chev"));
-document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("w7-c")) { e.preventDefault(); ACT.w7tap(e.target, e); } });
+document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("w7-c")) { e.preventDefault(); ACT.w7tap(e.target); } });
 
 ACT.w5rest = () => toast("Rest day. Recovery is part of the plan.");
 
-// Start: a short 3, 2, 1 with today's muscles behind it, then the real logging screen. A tap skips it.
+// Start: the body rises out of the dark, the day's muscles light up, a quick 3, 2, 1, then the workout.
+// A tap skips it.
 ACT.w5go = el => {
   if (activeSession()) return ACT.resume();
   const dk = el.dataset.day; if (!dk || !DAYS[dk]) return;
   haptic();
-  const go = () => { if (!ov.isConnected) return; clearTimeout(ov._t); ov.classList.add("w5-out"); setTimeout(() => ov.remove(), 260); ACT.start({ dataset: { day: dk } }); };
-  const ov = document.createElement("div"); ov.className = "n4 w5-cd";
-  const C = 2 * Math.PI * 96;
-  ov.innerHTML = '<img class="w5-cdb" alt="" src="' + w7full(dk) + '"><div class="w5-cdr"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" class="w5-cdt"/><circle cx="110" cy="110" r="96" class="w5-cda" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0"/></svg><b class="w5-cdn">3</b></div><span class="w5-cdl">' + esc(DAYS[dk].name) + '</span>';
+  const pic = w7pic(dk), view = pic === "chest" || pic === "legsA" ? "front" : "back";
+  const go = () => { if (!ov.isConnected) return; clearTimeout(ov._t); ov.classList.add("w7-out"); setTimeout(() => ov.remove(), 420); ACT.start({ dataset: { day: dk } }); };
+  const ov = document.createElement("div"); ov.className = "n4 w7-cd w7-" + w7kind(dk);
+  ov.innerHTML = '<div class="w7-cdamb"></div><div class="w7-cdb"><img class="w7-cdd" alt="" src="w7/dark-' + view + '.webp"><img class="w7-cdl" alt="" src="w7/lit-' + pic + '.webp"></div>'
+    + '<div class="w7-cdt"><span class="w7-cdk">' + esc(DAYS[dk].name) + '</span><b class="w7-cdn" aria-live="polite"></b></div>';
   ov.addEventListener("click", e => { e.stopPropagation(); go(); });
   document.body.appendChild(ov);
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { ov._t = setTimeout(go, 400); return; }
-  const arc = ov.querySelector(".w5-cda"), num = ov.querySelector(".w5-cdn");
-  requestAnimationFrame(() => { ov.classList.add("w5-in"); arc.style.transition = "stroke-dashoffset 2.7s linear"; arc.style.strokeDashoffset = C.toFixed(1); });
-  let n = 3;
-  const tick = () => { n--; if (n <= 0) { ov._t = setTimeout(go, 220); return; } num.classList.remove("w5-pop"); void num.offsetWidth; num.textContent = n; num.classList.add("w5-pop"); haptic(); ov._t = setTimeout(tick, 900); };
-  num.classList.add("w5-pop"); ov._t = setTimeout(tick, 900);
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { ov.classList.add("w7-in", "w7-lit"); ov._t = setTimeout(go, 700); return; }
+  const num = ov.querySelector(".w7-cdn");
+  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("w7-in")));
+  const seq = [[650, () => { ov.classList.add("w7-lit"); haptic(); }], [1150, () => { num.textContent = "3"; num.className = "w7-cdn w7-pop"; }],
+    [1750, () => { num.textContent = "2"; num.className = "w7-cdn"; void num.offsetWidth; num.className = "w7-cdn w7-pop"; haptic(); }],
+    [2350, () => { num.textContent = "1"; num.className = "w7-cdn"; void num.offsetWidth; num.className = "w7-cdn w7-pop"; haptic(); }], [2950, go]];
+  const t0 = Date.now(); let k = 0;
+  const step = () => { if (!ov.isConnected) return; while (k < seq.length && Date.now() - t0 >= seq[k][0]) seq[k++][1](); if (k < seq.length) ov._t = setTimeout(step, 30); };
+  ov._t = setTimeout(step, 30);
 };
 
 // ---------- PROGRESS DATA ----------
