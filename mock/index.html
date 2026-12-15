@@ -221,7 +221,7 @@ D[8]=()=>{
   <div class="abs" style="left:22px;top:110px;font-size:32px;font-weight:700;line-height:36px;letter-spacing:-.025em">${TITLE}</div>
   <div class="abs btn" style="left:22px;bottom:22px;width:132px;height:50px;border-radius:25px;background:#fff;color:#0A3FB0">${I.play(16,'#0A3FB0')}Start</div>
  </div>
- ${cards.map((c,i)=>`<div class="abs" style="left:16px;top:${446+i*62}px;width:358px;height:${i==2?132:120}px;border-radius:24px;overflow:hidden;background:${c[2]};box-shadow:0 -8px 24px rgba(0,0,0,.5);z-index:${i+2}">${i==2?img('day-backB','height:520px;left:210px;top:6px;opacity:.95')+'<div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(54,52,176,.9) 45%,rgba(54,52,176,0) 80%)"></div>':''}
+ ${cards.map((c,i)=>`<div class="abs" style="left:16px;top:${446+i*62}px;width:358px;height:120px;border-radius:24px;overflow:hidden;background:${c[2]};box-shadow:0 -8px 24px rgba(0,0,0,.5);z-index:${i+2}">
   <div class="abs" style="inset:0;border-radius:24px;background:radial-gradient(circle at 85% 0,rgba(255,255,255,.22),transparent 55%)"></div>
   <div class="abs" style="left:22px;top:20px;font-size:19px;font-weight:700;letter-spacing:-.015em">${c[1]}</div>
   <div class="abs" style="right:22px;top:22px;font-size:15px;font-weight:600;color:rgba(255,255,255,.75)">${c[0]}</div></div>`).join('')}
