@@ -267,7 +267,8 @@ const q=new URLSearchParams(location.search),d=+(q.get('d')||1),z=+(q.get('z')||
 const st=document.getElementById('stage');
 if(q.get('dual')){
  st.style.cssText='position:absolute;left:0;top:0;width:1600px;height:844px';
- st.innerHTML=[0,-422].map((yy,i)=>`<div style="position:absolute;left:${i*800}px;top:0;width:780px;height:844px;overflow:hidden"><div style="position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;transform:scale(2) translateY(${yy}px)"><div class="ph">${D[d]()}${SB}${TB}</div></div></div>`).join('');
+ const k=+(q.get('k')||1.8),W=390*k,H=422*k;
+ st.innerHTML=[0,-422].map((yy,i)=>`<div style="position:absolute;left:${i*(W+20)}px;top:0;width:${W}px;height:${H}px;overflow:hidden"><div style="position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;transform:scale(${k}) translateY(${yy}px)"><div class="ph">${D[d]()}${SB}${TB}</div></div></div>`).join('');
 }else{
 st.style.transform=`scale(${z}) translateY(${y}px)`;
 st.innerHTML=`<div class="ph">${D[d]()}${SB}${TB}</div>`;}
