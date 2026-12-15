@@ -47,11 +47,26 @@ function w7pic(k) {
 }
 const w7img = k => "w8/card-" + w7pic(k) + ".webp";
 const W7MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" fill="currentColor"/></svg>';
-const W7DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>';
+// 15.5: Apple style (SF Symbols look) icons: calendar, plus, and the + menu
+const W7CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke-width="2"/></svg>';
+const W7PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>';
+const W7SF = {
+  dumbbell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6.5" width="3.2" height="11" rx="1.3"/><rect x="15.8" y="6.5" width="3.2" height="11" rx="1.3"/><path d="M2.8 9.8v4.4M21.2 9.8v4.4M8.2 12h7.6"/></svg>',
+  addc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.7"/><path d="M12 8v8M8 12h8"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9.5 6.5h10.5M9.5 12h10.5M9.5 17.5h10.5"/><circle cx="5" cy="6.5" r="1.25" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="5" cy="17.5" r="1.25" fill="currentColor" stroke="none"/></svg>',
+  cycle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2 11.2A7.3 7.3 0 0 0 6.4 7.1"/><path d="M4.8 12.8a7.3 7.3 0 0 0 12.8 4.1"/><path d="M6.3 3.6v3.6h3.6"/><path d="M17.7 20.4v-3.6h-3.6"/></svg>',
+  chev: '<svg class="w7s-ch" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>',
+};
+// rest day picture follows the clock: sunrise in the morning, sun in the day, moon at night
+const W7SUNRISE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.6a5 5 0 0 0-5 5h10a5 5 0 0 0-5-5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17.6h18M6 20.4h12M12 3.4v2.8M4.6 8.4l1.9 1.6M19.4 8.4l-1.9 1.6"/></g></svg>';
+const W7SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></g></svg>';
+function w7restIcon() { const h = new Date().getHours(); return h >= 5 && h < 12 ? ["sunrise", W7SUNRISE] : h >= 12 && h < 18 ? ["sun", W7SUN] : ["moon", W7MOON]; }
 const W7DB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>';
 const W7AMB = { back: "rgba(98,86,255,.55)", chest: "rgba(232,40,96,.5)", legs: "rgba(236,128,28,.5)", rest: "rgba(150,150,160,.28)" };
 const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
-let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0;
+let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 0, i: -1 }, W7PEND = 0;
+// leaving the tab puts the wallet back to normal
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="tab"],[data-a="tabTo"]'); if (b && b.dataset.tab !== "workout") { W7FOLD = false; W7OPEN = 0; } }, true);
 // the second tap of a double tap must not land on whatever the first tap opened
 document.addEventListener("click", e => { if (W7BLOCK && Date.now() - W7BLOCK < 450 && !(e.target.closest && e.target.closest(".w7-cd"))) { e.stopPropagation(); e.preventDefault(); } }, true);
 
@@ -73,7 +88,7 @@ function w7card(c, i) {
   if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + pl + "Resume</button>";
   else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + c.k + '">' + pl + "Start</button>";
   else btn = '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + W5I.plus + "</i>Empty workout</button>";
-  const art = c.k ? '<div class="w7-glow"></div><img class="w7-art' + (w7pic(c.k).startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="async" src="' + w7img(c.k) + '">' : '<i class="w7-moon">' + W7MOON + "</i>";
+  const art = c.k ? '<div class="w7-glow"></div><img class="w7-art' + (w7pic(c.k).startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="async" src="' + w7img(c.k) + '">' : (() => { const r = w7restIcon(); return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>"; })();
   return '<div class="w7-c w7-' + c.kind + '" data-i="' + i + '" data-a="w7tap"' + (c.k ? ' data-day="' + c.k + '"' : "") + ' role="button" tabindex="0" aria-label="' + esc(c.title + ", " + c.when) + '">'
     + '<div class="w7-sheen"></div>' + art + '<div class="w7-fade"></div>'
     + '<div class="w7-top"><span class="w7-name">' + esc(c.title) + '</span><span class="w7-eb">' + esc(c.eb) + '</span><span class="w7-when">' + esc(c.when) + "</span></div>"
@@ -93,10 +108,10 @@ function w7recent() {
 function vWorkout5() {
   const days = w7days(), key = days[0].x + days.map(c => c.k || "r").join("");
   if (key !== W7KEY) { W7KEY = key; W7OPEN = 0; }
-  let h = '<div class="n4-dhead"><h1 class="n4-lt">Workout</h1><div class="w7-hb"><button class="w5-ib press" data-a="n4cal" aria-label="Calendar">' + W7DOTS + '</button><button class="w5-ib press" data-a="w7plus" aria-label="New workout">' + W5I.plus + "</button></div></div>";
+  let h = '<div class="n4-dhead"><h1 class="n4-lt">Workout</h1><div class="w7-hb"><button class="w5-ib press" data-a="n4cal" aria-label="Calendar">' + W7CAL + '</button><button class="w5-ib press" data-a="w7plus" aria-label="New">' + W7PLUS + "</button></div></div>";
   const pos = w7pos(days.length);
   h += '<div class="w7-amb" id="w7amb" style="background-color:' + W7AMB[days[W7OPEN].kind] + '"></div>';
-  h += '<div class="w7-wal" id="w7wal" style="height:' + pos.h + 'px">' + days.map((c, i) => w7card(c, i).replace('class="w7-c ', 'style="transform:translateY(' + pos.t[i] + "px);height:" + pos.hh[i] + "px;z-index:" + (i + 1) + '" class="w7-c ' + (i === W7OPEN ? "w7-open " : "") + (i === days.length - 1 ? "w7-last " : ""))).join("") + "</div>";
+  h += '<div class="w7-wal" id="w7wal" style="height:' + pos.h + 'px">' + days.map((c, i) => w7card(c, i).replace('class="w7-c ', 'style="transform:translateY(' + pos.t[i] + "px);height:" + pos.hh[i] + "px;z-index:" + (i + 1) + '" class="w7-c ' + (i === W7OPEN && !W7FOLD ? "w7-open " : "") + (i === days.length - 1 ? "w7-last " : ""))).join("") + "</div>";
   h += w7recent();
   return '<div class="n4 w5x w7x" data-w5="workout">' + h + "</div>";
 }
@@ -105,7 +120,7 @@ function w7pos(n) {
   const t = [], hh = []; let y = 0;
   for (let i = 0; i < n; i++) {
     t.push(y);
-    if (i === W7OPEN) { hh.push(W7OPEN_H); y += W7OPEN_H + W7GAP; }
+    if (i === W7OPEN && !W7FOLD) { hh.push(W7OPEN_H); y += W7OPEN_H + W7GAP; }
     else { hh.push(i === n - 1 ? W7SH : W7SH); y += W7PEEK; }
   }
   const last = n - 1;
@@ -115,32 +130,44 @@ function w7lay() {
   const w = document.getElementById("w7wal"); if (!w) return;
   const cs = [...w.querySelectorAll(".w7-c")], p = w7pos(cs.length);
   w.classList.add("w7-anim");
-  cs.forEach((c, i) => { c.style.transform = "translateY(" + p.t[i] + "px)"; c.style.height = p.hh[i] + "px"; c.classList.toggle("w7-open", i === W7OPEN); });
+  cs.forEach((c, i) => { c.style.transform = "translateY(" + p.t[i] + "px)"; c.style.height = p.hh[i] + "px"; c.classList.toggle("w7-open", i === W7OPEN && !W7FOLD); });
+  w.classList.toggle("w7-folded", W7FOLD);
   w.style.height = p.h + "px";
   const a = document.getElementById("w7amb"); if (a) { const k = cs[W7OPEN].className.match(/w7-(back|chest|legs|rest)/); a.style.backgroundColor = W7AMB[k ? k[1] : "rest"]; }
   const m = $("#main"), r = w.getBoundingClientRect(), top = r.top + p.t[W7OPEN];
-  if (m && (top < 90 || top + W7OPEN_H > innerHeight - 110)) m.scrollTo({ top: m.scrollTop + top - 120, behavior: "smooth" });
+  if (m && !W7FOLD && (top < 90 || top + W7OPEN_H > innerHeight - 110)) m.scrollTo({ top: m.scrollTop + top - 120, behavior: "smooth" });
 }
+// one tap opens a card where it sits (a tap on the open card shows its exercises);
+// a double tap anywhere on the wallet folds every card down to its name row, today's too
 ACT.w7tap = el => {
-  const i = +el.dataset.i;
-  if (Date.now() - W7T < 600) return;                                  // second tap of a double tap: nothing
-  if (i === W7OPEN) { if (!el.dataset.day) return; W7BLOCK = Date.now(); return ACT.preview(el); }   // the open card shows its exercises
-  haptic(); W7OPEN = i; W7T = Date.now(); w7lay();
+  const i = +el.dataset.i, now = Date.now();
+  if (now - W7LAST.t < 380) { clearTimeout(W7PEND); W7LAST = { t: 0, i: -1 }; W7BLOCK = now; if (!W7FOLD) { haptic(); W7FOLD = true; W7T = now; w7lay(); } return; }
+  W7LAST = { t: now, i };
+  if (W7FOLD) { haptic(); W7FOLD = false; W7OPEN = i; W7T = now; w7lay(); return; }
+  if (now - W7T < 600) return;
+  if (i === W7OPEN) {                                                   // wait a moment: it may be the start of a double tap
+    if (!el.dataset.day) return;
+    clearTimeout(W7PEND); W7PEND = setTimeout(() => { if (W7FOLD || !el.isConnected) return; W7BLOCK = Date.now(); ACT.preview(el); }, 300);
+    return;
+  }
+  haptic(); W7OPEN = i; W7T = now; w7lay();
 };
 ACT.w7start = el => {
-  if (Date.now() - W7T < 600) return;
+  if (Date.now() - W7T < 600 || W7FOLD) return;
   W7T = W7BLOCK = Date.now();
   if (el.dataset.live) return ACT.resume();
   if (el.dataset.empty) return ACT.emptyWorkout();
   ACT.w5go(el);
 };
+const w7row = (icon, title, sub, act, extra) => '<button class="w7s-r press" data-a="' + act + '"' + (extra || "") + '><i class="w7s-i">' + icon + '</i><span class="w7s-m"><b>' + title + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</span>" + W7SF.chev + "</button>";
 ACT.w7plus = () => {
-  const c = w7days()[W7OPEN], dk = c && !c.live && c.k && DAYS[c.k] ? c.k : null;
-  openSheet("New", "", optRow(I.dumb, "New workout", "Start empty and add exercises", "emptyWorkout", "", "chev")
-    + (dk ? optRow(W5I.plus, "Add exercise", "Adds it to " + esc(DAYS[dk].name) + " from now on", "addExDay", ' data-day="' + dk + '"', "chev") : "")
-    + optRow(W5I.book, "Exercises", "Every exercise you have trained", "openPage", ' data-k="exlist"', "chev")
-    + optRow(W5I.swap, "Train a different day", "Pick any day from your plan", "pickDay", "", "chev"));
+  const c = w7days()[W7OPEN], dk = c && !c.live && c.k && DAYS[c.k] && !W7FOLD ? c.k : null;
+  openSheet("New", "", '<div class="w7s-g">' + w7row(W7SF.dumbbell, "New workout", "Start empty and add exercises", "emptyWorkout")
+    + (dk ? w7row(W7SF.addc, "Add exercise", "Adds it to " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "")
+    + w7row(W7SF.list, "Exercises", "Everything you trained, by day, week and month", "w7exlist")
+    + w7row(W7SF.cycle, "Train a different day", "Pick any day from your plan", "pickDay") + "</div>", { ios: true });
 };
+ACT.w7exlist = () => { closeSheet(); openPage({ kind: "n4ex" }); };
 // a day picked on the calendar opens that day's Training score
 const _w7calday = ACT.n4calday;
 ACT.n4calday = el => { if (PAGE && PAGE.kind === "n4score") return _w7calday(el); const d = el.dataset.d; ACT.n4calx(); openPage({ kind: "n4score", day: d }); };
@@ -148,28 +175,54 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
 
 ACT.w5rest = () => toast("Rest day. Recovery is part of the plan.");
 
-// Start: the body rises out of the dark, the day's muscles light up, a quick 3, 2, 1, then the workout.
-// A tap skips it.
+// Start (15.5): Apple Fitness style. A ring draws in with "Ready", then 3, 2, 1 while the ring runs
+// down, with the workout's name under it, then the workout opens. About 4.5 seconds. Taps do not
+// skip it (a double tap used to cut it short).
+const W8CD = { back: ["#A99BFF", "#6A58FF", "#2A2366"], chest: ["#FF7A9A", "#FF2D5A", "#5C1024"], legs: ["#FFC75A", "#FF9500", "#5E3606"], rest: ["#D8D8DE", "#9A9AA2", "#3A3A3E"] };
 ACT.w5go = el => {
   if (activeSession()) return ACT.resume();
   const dk = el.dataset.day; if (!dk || !DAYS[dk]) return;
+  if (document.querySelector(".w8-cd")) return;
   haptic();
-  const pic = w7pic(dk), view = /^(chest|legsA)/.test(pic) ? "front" : "back";
-  const go = () => { if (!ov.isConnected) return; clearTimeout(ov._t); ov.classList.add("w7-out"); setTimeout(() => ov.remove(), 420); ACT.start({ dataset: { day: dk } }); };
-  const ov = document.createElement("div"); ov.className = "n4 w7-cd w7-" + w7kind(dk);
-  ov.innerHTML = '<div class="w7-cdamb"></div><div class="w7-cdb"><img class="w7-cdd" alt="" src="w8/dark-' + view + '.webp"><img class="w7-cdl" alt="" src="w8/lit-' + pic + '.webp"></div>'
-    + '<div class="w7-cdt"><span class="w7-cdk">' + esc(DAYS[dk].name) + '</span><b class="w7-cdn" aria-live="polite"></b></div>';
-  ov.addEventListener("click", e => { e.stopPropagation(); go(); });
+  const kind = w7kind(dk), col = W8CD[kind] || W8CD.rest, R = 112, C = 2 * Math.PI * R, GAP = 11, LR = C * (360 - GAP) / 360;
+  // rings drawn as paths so they always run clockwise: Ready starts at the bottom, the countdown at the top
+  const ringD = top => top ? "M130 18A112 112 0 1 1 130 242A112 112 0 1 1 130 18" : "M130 242A112 112 0 1 1 130 18A112 112 0 1 1 130 242";
+  const ov = document.createElement("div"); ov.className = "w8-cd w8-" + kind;
+  ov.innerHTML = '<i class="w8-badge" style="color:' + col[0] + '">' + W7SF.dumbbell + "</i>"
+    + '<div class="w8-mid"><svg class="w8-ring" viewBox="0 0 260 260" aria-hidden="true"><defs><linearGradient id="w8g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col[1] + '"/><stop offset="1" stop-color="' + col[0] + '"/></linearGradient></defs>'
+    + '<circle class="w8-trk" cx="130" cy="130" r="' + R + '" stroke="' + col[2] + '"/>'
+    + '<path class="w8-rdy" d="' + ringD(false) + '" stroke="url(#w8g)" stroke-dasharray="0 ' + C.toFixed(1) + '" transform="rotate(' + (GAP / 2) + ' 130 130)"/>'
+    + '<path class="w8-arc" d="' + ringD(true) + '" stroke="url(#w8g)" stroke-dasharray="' + C.toFixed(1) + " " + C.toFixed(1) + '"/></svg>'
+    + '<b class="w8-txt w8-ready">Ready</b><b class="w8-txt w8-num" aria-live="polite"></b></div>'
+    + '<div class="w8-name">' + esc(DAYS[dk].name) + "</div>";
+  ov.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); }, true);
+  ov.addEventListener("dblclick", e => { e.stopPropagation(); e.preventDefault(); }, true);
   document.body.appendChild(ov);
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { ov.classList.add("w7-in", "w7-lit"); ov._t = setTimeout(go, 700); return; }
-  const num = ov.querySelector(".w7-cdn");
-  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("w7-in")));
-  const seq = [[650, () => { ov.classList.add("w7-lit"); haptic(); }], [1150, () => { num.textContent = "3"; num.className = "w7-cdn w7-pop"; }],
-    [1750, () => { num.textContent = "2"; num.className = "w7-cdn"; void num.offsetWidth; num.className = "w7-cdn w7-pop"; haptic(); }],
-    [2350, () => { num.textContent = "1"; num.className = "w7-cdn"; void num.offsetWidth; num.className = "w7-cdn w7-pop"; haptic(); }], [2950, go]];
-  const t0 = Date.now(); let k = 0;
-  const step = () => { if (!ov.isConnected) return; while (k < seq.length && Date.now() - t0 >= seq[k][0]) seq[k++][1](); if (k < seq.length) ov._t = setTimeout(step, 30); };
-  ov._t = setTimeout(step, 30);
+  const rdy = ov.querySelector(".w8-rdy"), arc = ov.querySelector(".w8-arc"), num = ov.querySelector(".w8-num"), rt = ov.querySelector(".w8-ready");
+  const T_READY = 1400, T_CD = 3000, t0 = performance.now(); let shown = 0, done = false;
+  const FREEZE = /[?&]dev\b/.test(location.search) ? +(new URLSearchParams(location.search).get("cdt") || 0) : 0;   // test only: hold one moment
+  const go = () => { if (done) return; done = true; ov.classList.add("w8-out"); setTimeout(() => ov.remove(), 380); ACT.start({ dataset: { day: dk } }); };
+  const setNum = n => { if (n === shown) return; shown = n; num.classList.remove("w8-in"); void num.offsetWidth; num.textContent = String(n); num.classList.add("w8-in"); haptic(); };
+  requestAnimationFrame(() => { ov.classList.add("w8-on"); });
+  const frame = now => {
+    if (!ov.isConnected || done) return;
+    const t = FREEZE || now - t0;
+    if (t < T_READY) {
+      const p = Math.min(1, t / 520), e = 1 - Math.pow(1 - p, 3);                 // the ring draws in, clockwise from the bottom
+      rdy.setAttribute("stroke-dasharray", (LR * e).toFixed(1) + " " + C.toFixed(1));
+      rt.classList.toggle("w8-in", t > 240);
+      rt.classList.toggle("w8-gone", t > T_READY - 150);
+    } else {
+      ov.classList.add("w8-run");
+      const q = Math.min(1, (t - T_READY) / T_CD);
+      arc.setAttribute("stroke-dasharray", (C * (1 - q)).toFixed(1) + " " + C.toFixed(1));   // the ring runs down toward the top
+      if (q < 1) setNum(Math.max(1, 3 - Math.floor((t - T_READY) / 1000)));
+      if (q >= 1 && !FREEZE) return setTimeout(go, 120);
+    }
+    if (FREEZE) return;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 };
 
 // ---------- PROGRESS DATA ----------
@@ -255,7 +308,7 @@ function vProgress5() {
   const recent = D.prs.slice(0, 4);
   if (recent.length) h += '<div class="w5-sh"><b>Records</b></div><div class="n4-card w5-list">' + recent.map(p => {
     const isNew = (Date.parse(N4TODAY) - Date.parse(p.d)) / 864e5 < 7;
-    return '<button class="w5-pr press" data-a="infoSheet" data-ex="' + p.id + '" data-tab="History"><img class="w5-prt" alt="" loading="lazy" src="thumbs-v3/e-' + p.id + '.webp"><span class="w5-prm"><b>' + esc((getEx(p.id) || {}).n || p.id) + "</b><span>" + fmtKg(p.kg) + " kg × " + p.reps + (isNew ? '<em class="w5-new">New</em>' : "") + "</span></span><span class=\"w5-prd\">" + +p.d.slice(8) + " " + MONTHS[+p.d.slice(5, 7) - 1] + "</span></button>";
+    return '<button class="w5-pr press" data-a="infoSheet" data-ex="' + p.id + '" data-tab="History"><img class="w5-prt" alt="" loading="lazy" src="' + exThumbSrc(p.id) + '"><span class="w5-prm"><b>' + esc((getEx(p.id) || {}).n || p.id) + "</b><span>" + fmtKg(p.kg) + " kg × " + p.reps + (isNew ? '<em class="w5-new">New</em>' : "") + "</span></span><span class=\"w5-prd\">" + +p.d.slice(8) + " " + MONTHS[+p.d.slice(5, 7) - 1] + "</span></button>";
   }).join("") + "</div>";
 
   // 5. SHOWING UP: week streak and every training day since you started

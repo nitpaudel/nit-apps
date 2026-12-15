@@ -82,6 +82,57 @@ const EXERCISES = [
   { id: "plank", n: "Plank", m: "Core", eq: "bw", kind: "core", t: 1, r: [30, 60], rest: 60, cue: "Squeeze the glutes, ribs tucked." },
   { id: "hang_leg_raise", n: "Hanging leg raise", m: "Core", eq: "bw", kind: "core", r: [8, 15], rest: 75, cue: "Curl the hips up, don't just swing the legs." },
   { id: "cable_crunch", n: "Cable crunch", m: "Core", eq: "cable", kind: "core", r: [12, 18], rest: 75, cue: "Round your spine down. Hips don't move." },
+  // ----- 15.5: the wider library (well-proven picks for every muscle) -----
+  { id: "bb_bench", n: "Barbell bench press", m: "Chest", eq: "bb", kind: "c", r: [5, 8], rest: 180, cue: "Feet planted, shoulder blades pinched. Bar touches mid chest. Use a spotter or safety bars." },
+  { id: "inc_bb_bench", n: "Incline barbell bench press", m: "Chest", eq: "bb", kind: "c", r: [6, 10], rest: 150, cue: "Bench at 30 degrees. Bar touches just under the collarbone." },
+  { id: "mach_chest_press", n: "Machine chest press", m: "Chest", eq: "machine", kind: "c", r: [8, 12], rest: 120, cue: "Handles at mid chest. Push, then let them come all the way back for a full stretch." },
+  { id: "cable_fly_mid", n: "Cable fly", m: "Chest", eq: "cable", kind: "i", r: [12, 15], rest: 75, cue: "Pulleys at shoulder height. Hug a big tree, squeeze where the hands meet." },
+  { id: "cable_fly_high", n: "High-to-low cable fly", m: "Chest", eq: "cable", kind: "i", r: [12, 15], rest: 75, cue: "Pulleys up high, hands finish at your belly button. This is the lower chest." },
+  { id: "landmine_press", n: "Landmine press", m: "Chest", eq: "bb", kind: "c", r: [8, 12], rest: 120, each: 1, cue: "Bar end in one hand at your chest. Press up and across. Each arm." },
+  { id: "tbar_row", n: "T-bar row", m: "Upper back", eq: "bb", kind: "c", r: [8, 12], rest: 150, cue: "Chest up, flat back. Pull the handle to your stomach, squeeze the shoulder blades." },
+  { id: "bb_row", n: "Barbell row", m: "Upper back", eq: "bb", kind: "c", r: [6, 10], rest: 150, cue: "Hinge to about 45 degrees. Pull the bar to your belly button. No jerking." },
+  { id: "seal_row", n: "Seal row", m: "Upper back", eq: "bb", kind: "c", r: [8, 12], rest: 120, cue: "Lie face down on a high bench. Pull the bar up to the bench. Zero cheating possible." },
+  { id: "meadows_row", n: "Meadows row", m: "Lats", eq: "bb", kind: "c", r: [8, 12], rest: 120, each: 1, cue: "Landmine bar, overhand grip on the fat end. Pull your elbow high and back. Each arm." },
+  { id: "mach_row", n: "Machine row", m: "Upper back", eq: "machine", kind: "c", r: [8, 12], rest: 120, cue: "Chest on the pad. Pull the elbows back, hold a second, slow on the way out." },
+  { id: "wide_cable_row", n: "Wide-grip cable row", m: "Upper back", eq: "cable", kind: "c", r: [10, 12], rest: 120, cue: "Wide bar, elbows out. Pull to the bottom of your chest. Hits the upper back and rear delts." },
+  { id: "sa_pulldown", n: "Single-arm lat pulldown", m: "Lats", eq: "cable", kind: "c", r: [10, 12], rest: 90, each: 1, cue: "Pull the elbow down to your hip. Big stretch at the top. Each arm." },
+  { id: "deadlift", n: "Deadlift", m: "Lower back", eq: "bb", kind: "c", r: [3, 6], rest: 210, cue: "Bar over mid foot, flat back, push the floor away. Start light and build up." },
+  { id: "bb_shrug", n: "Barbell shrug", m: "Traps", eq: "bb", kind: "i", r: [10, 15], rest: 75, cue: "Shrug straight up to your ears, hold a second. No rolling." },
+  { id: "mach_shoulder_press", n: "Machine shoulder press", m: "Shoulders", eq: "machine", kind: "c", r: [8, 12], rest: 120, cue: "Handles just under shoulder height. Press up, slow down." },
+  { id: "arnold_press", n: "Arnold press", m: "Shoulders", eq: "db", kind: "c", r: [8, 12], rest: 120, cue: "Start palms facing you, turn them out as you press up." },
+  { id: "landmine_ohp", n: "Landmine shoulder press", m: "Shoulders", eq: "bb", kind: "c", r: [8, 12], rest: 90, each: 1, cue: "Half kneeling, press the bar end up and forward. Easy on the shoulders. Each arm." },
+  { id: "mach_lat_raise", n: "Machine lateral raise", m: "Side delts", eq: "machine", kind: "i", r: [12, 20], rest: 60, cue: "Pads on the outside of your arms. Lift with the elbows, slow on the way down." },
+  { id: "db_rear_fly", n: "Rear delt dumbbell fly", m: "Rear delts", eq: "db", kind: "i", r: [12, 20], rest: 60, cue: "Chest on an incline bench, light dumbbells. Sweep the arms out wide." },
+  { id: "upright_row", n: "Cable upright row", m: "Side delts", eq: "cable", kind: "i", r: [12, 15], rest: 75, cue: "Wide grip. Pull the elbows up to shoulder height, not higher." },
+  { id: "ez_curl", n: "EZ-bar curl", m: "Biceps", eq: "bb", kind: "i", r: [8, 12], rest: 90, cue: "Elbows still at your sides. Easier on the wrists than a straight bar." },
+  { id: "bayesian_curl", n: "Bayesian cable curl", m: "Biceps", eq: "cable", kind: "i", r: [10, 15], rest: 75, each: 1, cue: "Face away from a low pulley, arm behind you. Big stretch at the bottom. Each arm." },
+  { id: "spider_curl", n: "Spider curl", m: "Biceps", eq: "db", kind: "i", r: [10, 15], rest: 75, cue: "Chest on an incline bench, arms hanging straight down. Squeeze hard at the top." },
+  { id: "conc_curl", n: "Concentration curl", m: "Biceps", eq: "db", kind: "i", r: [10, 15], rest: 60, each: 1, cue: "Elbow on your inner thigh. Slow and strict. Each arm." },
+  { id: "ez_skull", n: "EZ-bar skullcrusher", m: "Triceps", eq: "bb", kind: "i", r: [8, 12], rest: 90, cue: "Lower the bar behind your head. Elbows point up and stay in." },
+  { id: "jm_press", n: "JM press", m: "Triceps", eq: "smith", kind: "c", r: [8, 12], rest: 120, cue: "Close grip. Lower the bar toward your chin with elbows forward, then press. Start light." },
+  { id: "cg_bench", n: "Close-grip bench press", m: "Triceps", eq: "bb", kind: "c", r: [6, 10], rest: 150, cue: "Hands shoulder width. Elbows tucked close to your body." },
+  { id: "db_oh_ext", n: "Overhead dumbbell extension", m: "Triceps", eq: "db", kind: "i", r: [10, 15], rest: 75, cue: "One dumbbell in both hands behind your head. Full stretch, elbows point up." },
+  { id: "cable_kickback", n: "Cable triceps kickback", m: "Triceps", eq: "cable", kind: "i", r: [12, 15], rest: 60, each: 1, cue: "Lean forward, upper arm still by your side. Straighten the arm fully. Each arm." },
+  { id: "rev_wrist_curl", n: "Reverse wrist curl", m: "Forearms", eq: "db", kind: "i", r: [15, 20], rest: 60, cue: "Palms down, forearms on your thighs. Lift the back of the hand. Small and slow." },
+  { id: "hack_squat", n: "Hack squat", m: "Quads", eq: "machine", kind: "c", r: [8, 12], rest: 150, cue: "Feet low and shoulder width. Go deep, knees travel forward. Back stays on the pad." },
+  { id: "pendulum_squat", n: "Pendulum squat", m: "Quads", eq: "machine", kind: "c", r: [8, 12], rest: 150, cue: "Deep, slow on the way down. Push through the whole foot." },
+  { id: "front_squat", n: "Front squat", m: "Quads", eq: "bb", kind: "c", r: [6, 8], rest: 180, cue: "Bar on the front of your shoulders, elbows high. Stay upright." },
+  { id: "goblet_squat", n: "Goblet squat", m: "Quads", eq: "db", kind: "c", r: [10, 15], rest: 90, cue: "Hold one dumbbell at your chest. Sit down between your knees." },
+  { id: "seated_leg_curl", n: "Seated leg curl", m: "Hamstrings", eq: "machine", kind: "i", r: [10, 12], rest: 75, cue: "Lean forward a little for a bigger stretch. Slow on the way back." },
+  { id: "lying_leg_curl", n: "Lying leg curl", m: "Hamstrings", eq: "machine", kind: "i", r: [10, 12], rest: 75, cue: "Hips pressed into the pad. Squeeze at the top." },
+  { id: "nordic_curl", n: "Nordic curl", m: "Hamstrings", eq: "bw", kind: "i", r: [4, 8], rest: 120, cue: "Ankles held down, lower your body as slowly as you can. Catch yourself with your hands." },
+  { id: "db_rdl", n: "Dumbbell Romanian deadlift", m: "Hamstrings", eq: "db", kind: "c", r: [8, 12], rest: 120, cue: "Push the hips back, dumbbells close to your legs. Feel the stretch, flat back." },
+  { id: "bb_hip_thrust", n: "Barbell hip thrust", m: "Glutes", eq: "bb", kind: "c", r: [8, 12], rest: 120, cue: "Upper back on the bench, pad on the bar. Chin tucked, squeeze at the top." },
+  { id: "glute_kickback", n: "Cable glute kickback", m: "Glutes", eq: "cable", kind: "i", r: [12, 15], rest: 60, each: 1, cue: "Cuff on the ankle. Kick back and up, squeeze the glute. Each leg." },
+  { id: "cable_abduction", n: "Cable hip abduction", m: "Glutes", eq: "cable", kind: "i", r: [12, 20], rest: 60, each: 1, cue: "Cuff on the outside ankle. Lift the leg out to the side, slow back. Each leg." },
+  { id: "adductor", n: "Hip adductor", m: "Quads", eq: "machine", kind: "i", r: [12, 20], rest: 60, cue: "Squeeze the pads together, slow on the way out. Inner thighs." },
+  { id: "copenhagen", n: "Copenhagen plank", m: "Core", eq: "bw", kind: "core", t: 1, r: [15, 30], rest: 60, each: 1, cue: "Side plank with the top leg on a bench. Hips up. Inner thighs. Each side." },
+  { id: "calf_leg_press", n: "Leg press calf raise", m: "Calves", eq: "machine", kind: "i", r: [12, 20], rest: 60, cue: "Balls of the feet on the plate edge. Full stretch, pause at the top." },
+  { id: "smith_calf", n: "Smith calf raise", m: "Calves", eq: "smith", kind: "i", r: [10, 15], rest: 60, cue: "Toes on a plate. Deep stretch at the bottom, 1 second hold at the top." },
+  { id: "ab_wheel", n: "Ab wheel rollout", m: "Core", eq: "bw", kind: "core", r: [8, 15], rest: 75, cue: "Ribs tucked, roll out only as far as you can keep your back flat." },
+  { id: "pallof", n: "Pallof press", m: "Core", eq: "cable", kind: "core", r: [10, 12], rest: 60, each: 1, cue: "Stand side on to the cable. Press the handle straight out and don't let it turn you. Each side." },
+  { id: "woodchop", n: "Cable woodchop", m: "Core", eq: "cable", kind: "core", r: [10, 15], rest: 60, each: 1, cue: "Pull from high to low across your body. Turn from the hips. Each side." },
+  { id: "neck_ext", n: "Neck extension", m: "Neck", eq: "plate", kind: "i", r: [15, 20], rest: 60, cue: "Face down on a bench, light plate on the back of your head over a towel. Slow, small range." },
 ];
 const EXMAP = {};
 EXERCISES.forEach(e => { e.step = e.eq === "bw" ? 0 : 2.5; EXMAP[e.id] = e; });
@@ -180,6 +231,22 @@ const TAGS = {
   cable_ohp_1arm: ["Front Delts", "Side Delts", "Triceps"], bb_ohp: ["Front Delts", "Side Delts", "Triceps"], db_ohp: ["Front Delts", "Side Delts", "Triceps"],
   cable_lat_raise: ["Side Delts"], db_lat_raise: ["Side Delts"], rev_pec_deck: ["Rear Delts", "Upper Back"], face_pull: ["Rear Delts", "Upper Back", "Traps"],
   plank: ["Abs", "Obliques"], hang_leg_raise: ["Abs", "Obliques"], cable_crunch: ["Abs"],
+  // 15.5 library
+  bb_bench: ["Chest", "Front Delts", "Triceps"], inc_bb_bench: ["Chest", "Front Delts", "Triceps"], mach_chest_press: ["Chest", "Front Delts", "Triceps"],
+  cable_fly_mid: ["Chest"], cable_fly_high: ["Chest"], landmine_press: ["Chest", "Front Delts", "Triceps"],
+  tbar_row: ["Upper Back", "Lats", "Rear Delts", "Biceps"], bb_row: ["Upper Back", "Lats", "Rear Delts", "Biceps"], seal_row: ["Upper Back", "Lats", "Rear Delts"],
+  meadows_row: ["Lats", "Upper Back", "Rear Delts"], mach_row: ["Upper Back", "Lats", "Biceps"], wide_cable_row: ["Upper Back", "Rear Delts", "Lats"],
+  sa_pulldown: ["Lats", "Biceps"], deadlift: ["Lower Back", "Glutes", "Hamstrings", "Traps"], bb_shrug: ["Traps"],
+  mach_shoulder_press: ["Front Delts", "Side Delts", "Triceps"], arnold_press: ["Front Delts", "Side Delts", "Triceps"], landmine_ohp: ["Front Delts", "Side Delts", "Triceps"],
+  mach_lat_raise: ["Side Delts"], db_rear_fly: ["Rear Delts", "Upper Back"], upright_row: ["Side Delts", "Traps"],
+  ez_curl: ["Biceps", "Forearms"], bayesian_curl: ["Biceps"], spider_curl: ["Biceps"], conc_curl: ["Biceps"],
+  ez_skull: ["Triceps"], jm_press: ["Triceps", "Chest"], cg_bench: ["Triceps", "Chest", "Front Delts"], db_oh_ext: ["Triceps"], cable_kickback: ["Triceps"],
+  rev_wrist_curl: ["Forearms"],
+  hack_squat: ["Quads", "Glutes", "Adductors"], pendulum_squat: ["Quads", "Glutes", "Adductors"], front_squat: ["Quads", "Glutes", "Adductors"], goblet_squat: ["Quads", "Glutes", "Adductors"],
+  seated_leg_curl: ["Hamstrings"], lying_leg_curl: ["Hamstrings"], nordic_curl: ["Hamstrings"], db_rdl: ["Hamstrings", "Glutes", "Lower Back"],
+  bb_hip_thrust: ["Glutes", "Hamstrings"], glute_kickback: ["Glutes", "Hamstrings"], cable_abduction: ["Glutes"],
+  adductor: ["Adductors"], copenhagen: ["Adductors", "Obliques"], calf_leg_press: ["Calves"], smith_calf: ["Calves"],
+  ab_wheel: ["Abs", "Obliques"], pallof: ["Obliques", "Abs"], woodchop: ["Obliques", "Abs"], neck_ext: ["Neck"],
 };
 const PROGRAM_NAME = "Nit's V-Taper Plan";
 
@@ -493,7 +560,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.4";
+const APP_VERSION = "15.5";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -800,6 +867,7 @@ function openSheet(title, sub, html, opts) {
   opts = opts || {}; SHEET = opts.name || title;
   const sh = $("#sheet");
   sh.classList.toggle("tall", !!opts.tall);
+  sh.classList.toggle("ios", !!opts.ios);        // 15.5: Apple look (SF font, iOS header and buttons)
   if (opts.titleHtml) $(".shd h3", sh).innerHTML = opts.titleHtml; else $(".shd h3", sh).textContent = title;
   $(".shd p", sh).textContent = sub || ""; $(".shd p", sh).hidden = !sub;
   $(".shd .shr", sh).innerHTML = opts.right || "";
@@ -823,7 +891,7 @@ const dayKeyFor = d => DAYMAP[dow(d)];
 const weekStart = d => addDays(d, -((dow(d) + 6) % 7));
 const weekSun = weekStart;
 const exFor = it => { const e = getEx(it.ex); return e ? Object.assign({}, e, it.r ? { r: it.r } : {}) : null; };
-const tagsOf = id => TAGS[id] || [(getEx(id) || {}).m || "Other"];
+const tagsOf = id => TAGS[id] || ((S.exo[id] && S.exo[id].custom && S.exo[id].tags && S.exo[id].tags.length) ? S.exo[id].tags : [(getEx(id) || {}).m || "Other"]);
 function itemsForDay(dk, d) { return planFor(dk).map(it => Object.assign({}, it, { n: setsFor(it, d) })); }
 function ssLabels(items) { const out = [], seen = {}; items.forEach(it => { if (!it.ss) { out.push(""); return; } seen[it.ss] = (seen[it.ss] || 0) + 1; out.push(it.ss + seen[it.ss]); }); return out; }
 function partnerIndex(items, i) { const it = items[i]; if (!it || !it.ss) return -1; for (let j = 0; j < items.length; j++) if (j !== i && items[j].ss === it.ss) return j; return -1; }
@@ -831,7 +899,9 @@ function lastFinishedBefore(d) { const l = sessionsSorted().filter(s => s.endTs 
 const doneOn = d => sessionsSorted().some(s => s.d === d && s.endTs && sessionSets(s.id).length);
 
 // thumbnails: the body map, cropped, with the exercise's muscles lit up
-function thumbFor(exId) { return '<img class="ti" loading="lazy" decoding="async" alt="" src="thumbs-v3/e-' + exId + '.webp">'; }
+// exercises you made yourself have no painting of their own: they use the painting of their main muscle
+const exThumbSrc = exId => EXMAP[exId] ? "thumbs-v3/e-" + exId + ".webp" : "thumbs-v3/m-" + encodeURIComponent(tagsOf(exId)[0]) + ".webp";
+function thumbFor(exId) { return '<img class="ti" loading="lazy" decoding="async" alt="" src="' + exThumbSrc(exId) + '">'; }
 const MZOOM = { Neck: 9, Traps: 15, "Front Delts": 20, "Side Delts": 20, "Rear Delts": 21, Chest: 26, "Upper Back": 25, Lats: 29,
   Biceps: 32, Triceps: 31, Forearms: 40, Abs: 38, Obliques: 39, "Lower Back": 37, Glutes: 52, Adductors: 58, Quads: 63, Hamstrings: 64, Calves: 84 };
 const zoomBody = (inner, m) => '<div class="mzoom" style="--zy:' + (MZOOM[m] || 45) + '%">' + inner + "</div>";
@@ -1986,7 +2056,50 @@ function vPreview(dk) {
   h += '<div class="bottom">' + (act ? (act.dayKey === dk ? '<button class="big press" data-a="resume">Resume Workout</button>' : '<button class="big soft press" data-a="resume">Resume ' + esc(act.name) + "</button>") : '<button class="big press" data-a="start" data-day="' + dk + '">Start Workout</button>') + "</div>";
   return h;
 }
-ACT.addExDay = el => { PENDING = { kind: "add", i: null, day: el.dataset.day }; openSheet("Add Exercise", "Adds it to " + DAYS[el.dataset.day].name + " from now on", pickerHtml("picked"), { tall: true }); };
+const XP_PLUS = '<button class="ib xp-new" data-a="newExForm" aria-label="New exercise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button>';
+
+// ---- 15.5: make your own exercise (the + at the top of Add Exercise) ----
+// Name it, pick the body part, its main muscle and anything else it works. It is saved in your log
+// like everything else, shows in the list from then on, and is added straight to where you were adding.
+const XF_PART = { "Upper body": ["Chest", "Upper Back", "Lats", "Traps", "Front Delts", "Side Delts", "Rear Delts", "Biceps", "Triceps", "Forearms", "Neck"],
+  "Lower body": ["Quads", "Hamstrings", "Glutes", "Adductors", "Calves", "Lower Back"], "Core": ["Abs", "Obliques", "Lower Back"] };
+const XF_EQ = [["machine", "Machine"], ["cable", "Cable"], ["db", "Dumbbell"], ["bb", "Barbell"], ["smith", "Smith"], ["bw", "Body"]];
+let XF = null;
+function xfChips(list, on, act) { return list.map(m => '<button class="xf-c' + (on(m) ? " on" : "") + '" data-a="' + act + '" data-v="' + esc(m) + '">' + esc(m) + "</button>").join(""); }
+function xfBody() {
+  const parts = Object.keys(XF_PART), others = ALL_MUSCLES.filter(m => m !== XF.main);
+  return '<div class="xf">'
+    + '<div class="xf-g"><input id="xfName" class="xf-in" placeholder="Exercise name" autocomplete="off" autocorrect="off" maxlength="48" value="' + esc(XF.n) + '"></div>'
+    + '<div class="xf-l">Body part</div><div class="xf-seg">' + parts.map(p => '<button class="' + (XF.part === p ? "on" : "") + '" data-a="xfPart" data-v="' + p + '">' + p + "</button>").join("") + "</div>"
+    + '<div class="xf-l">Main muscle</div><div class="xf-cs">' + xfChips(XF_PART[XF.part], m => m === XF.main, "xfMain") + "</div>"
+    + '<div class="xf-l">Also works <span>optional</span></div><div class="xf-cs">' + xfChips(others, m => XF.also.includes(m), "xfAlso") + "</div>"
+    + '<div class="xf-l">Equipment</div><div class="xf-seg xf-seg6">' + XF_EQ.map(q => '<button class="' + (XF.eq === q[0] ? "on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>").join("") + "</div>"
+    + '<button class="xf-save press" data-a="xfSave"' + (XF.n.trim() && XF.main ? "" : " disabled") + ">Save and add</button></div>";
+}
+function xfShow(keep) { const t = $("#sheet .sbody"), y = t ? t.scrollTop : 0; openSheet("New Exercise", "", xfBody(), { tall: true, ios: true, keep: true }); if (keep) $("#sheet .sbody").scrollTop = y; }
+ACT.newExForm = () => {
+  const q = ($("#exSearch") || {}).value || "";
+  XF = { n: q.trim() ? q.trim().charAt(0).toUpperCase() + q.trim().slice(1) : "", part: "Upper body", main: null, also: [], eq: "machine", back: PENDING };
+  xfShow(); setTimeout(() => { const i = $("#xfName"); if (i && !XF.n) i.focus(); }, 380);
+};
+document.addEventListener("input", e => { if (e.target.id === "xfName" && XF) { XF.n = e.target.value; const b = $("#sheet .xf-save"); if (b) b.disabled = !(XF.n.trim() && XF.main); } });
+const xfRe = () => { const i = $("#xfName"); if (i) XF.n = i.value; xfShow(true); };
+ACT.xfPart = el => { XF.part = el.dataset.v; if (!XF_PART[XF.part].includes(XF.main)) XF.main = null; haptic(); xfRe(); };
+ACT.xfMain = el => { XF.main = el.dataset.v; XF.also = XF.also.filter(m => m !== XF.main); haptic(); xfRe(); };
+ACT.xfAlso = el => { const v = el.dataset.v; XF.also = XF.also.includes(v) ? XF.also.filter(m => m !== v) : XF.also.concat(v); haptic(); xfRe(); };
+ACT.xfEq = el => { XF.eq = el.dataset.v; haptic(); xfRe(); };
+ACT.xfSave = () => {
+  const i = $("#xfName"); if (i) XF.n = i.value; const n = XF.n.trim().replace(/\s+/g, " ");
+  if (!n || !XF.main) return;
+  const same = allExercises().find(e => e.n.toLowerCase() === n.toLowerCase());
+  if (same) { toast("You already have " + same.n); return; }
+  const id = "my_" + n.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 24) + "_" + Date.now().toString(36);
+  const big = XF.also.length > 0;
+  addEvent("exercise.upserted", { exId: id, custom: true, n, m: XF.main, tags: [XF.main].concat(XF.also), eq: XF.eq, kind: big ? "c" : "i", r: big ? [8, 12] : [10, 15], rest: big ? 120 : 75, cue: "" });
+  haptic(); PENDING = XF.back; XF = null;
+  if (PENDING) { PENDING.ex = id; applyOrAsk(); } else { closeSheet(); toast(n + " saved"); }
+};
+ACT.addExDay = el => { PENDING = { kind: "add", i: null, day: el.dataset.day }; openSheet("Add Exercise", "Adds it to " + DAYS[el.dataset.day].name, pickerHtml("picked"), { tall: true, ios: true, right: XP_PLUS }); };
 ACT.prevMenu = el => { const dk = el.dataset.day; openSheet(DAYS[dk].name, DAYS[dk].sub || "", (activeSession() ? "" : optRow(I.dumb, "Start workout", "", "start", ' data-day="' + dk + '"')) + optRow(I.plus, "Add exercise", "Adds it to this workout from now on", "addExDay", ' data-day="' + dk + '"') + (S.program[dk] ? optRow(I.rotate, "Reset to original plan", "Undo your swaps and changes", "resetDay", ' data-day="' + dk + '"', "red") : "")); };
 ACT.resetDay = el => { if (el.dataset.sure !== "1") { el.dataset.sure = "1"; $("b", el).textContent = "Tap again to reset"; return; } addEvent("program.upserted", { dayKey: el.dataset.day, reset: true }); closeSheet(); toast("Back to the original plan"); renderPage(); };
 ACT.preview = el => { if (!el.dataset.day) return; openPage({ kind: "preview", dayKey: el.dataset.day }); };
@@ -2203,12 +2316,14 @@ ACT.exOpts = el => {
 };
 let PENDING = null;
 function pickerHtml(act, prefer) {
-  // 15.4: NitFit's own look (was the old copied list): a search field with a glass, big section names, grouped rows
-  const by = {}; EXERCISES.forEach(e => { const m = tagsOf(e.id)[0]; (by[m] = by[m] || []).push(e); });
-  const order = ALL_MUSCLES.filter(m => by[m]); if (prefer) order.sort((a, b) => (b === prefer) - (a === prefer));
-  const glass = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>';
-  return '<div class="xp"><div class="xp-s"><label class="xp-f">' + glass + '<input id="exSearch" placeholder="Search" autocomplete="off" aria-label="Search exercises"></label></div>'
-    + order.map(m => '<div class="xp-h" data-m>' + esc(m) + '</div><div class="xp-g" data-g>' + by[m].map(e => '<button class="opt xp-r" data-a="' + act + '" data-ex="' + e.id + '" data-name="' + esc(e.n.toLowerCase()) + '"><span class="xp-t">' + thumbFor(e.id) + '</span><span class="xp-m"><b>' + esc(e.n) + "</b><span>" + esc(tagsOf(e.id).join(", ")) + "</span></span></button>").join("") + "</div>").join("") + "</div>";
+  // 15.5: Apple look, every exercise (yours too), a plain iOS search field
+  const by = {}; allExercises().forEach(e => { const m = tagsOf(e.id)[0]; (by[m] = by[m] || []).push(e); });
+  const order = ALL_MUSCLES.filter(m => by[m]).concat(Object.keys(by).filter(m => !ALL_MUSCLES.includes(m)));
+  if (prefer) order.sort((a, b) => (b === prefer) - (a === prefer));
+  const glass = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L19.5 19.5"/></svg>';
+  return '<div class="xp"><label class="xp-f">' + glass + '<input id="exSearch" type="search" placeholder="Search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search exercises"></label>'
+    + order.map(m => '<div class="xp-h" data-m>' + esc(m) + '</div><div class="xp-g" data-g>' + by[m].map(e => '<button class="opt xp-r" data-a="' + act + '" data-ex="' + e.id + '" data-name="' + esc((e.n + " " + tagsOf(e.id).join(" ")).toLowerCase()) + '"><span class="xp-t">' + thumbFor(e.id) + '</span><span class="xp-m"><b>' + esc(e.n) + "</b><span>" + esc(tagsOf(e.id).join(", ")) + "</span></span></button>").join("") + "</div>").join("")
+    + '<p class="xp-none" hidden>No exercise with that name yet. Tap + at the top to make it.</p></div>';
 }
 document.addEventListener("input", e => {
   const tr = e.target.closest && e.target.closest(".tr:not(.done)");
@@ -2220,11 +2335,13 @@ document.addEventListener("input", e => {
   if (e.target.dataset.tk != null && TED) { const r = TED.rows[+e.target.dataset.tk]; if (r) r[e.target.dataset.tf] = Math.max(0, Math.round(numIn(e.target.value) || 0)); return; }
   if (e.target.id !== "exSearch") return;
   const q = e.target.value.trim().toLowerCase();
-  $$("#sheet [data-g]").forEach(g => { let any = false; $$(".opt", g).forEach(r => { const on = !q || r.dataset.name.includes(q); r.hidden = !on; any = any || on; }); g.hidden = !any; const l = g.previousElementSibling; if (l) l.hidden = !any; });
+  let all = false;
+  $$("#sheet [data-g]").forEach(g => { let any = false; $$(".opt", g).forEach(r => { const on = !q || r.dataset.name.includes(q); r.hidden = !on; any = any || on; }); g.hidden = !any; all = all || any; const l = g.previousElementSibling; if (l) l.hidden = !any; });
+  const nn = $("#sheet .xp-none"); if (nn) nn.hidden = all;
 });
 const ctxOf = el => ({ i: el.dataset.i != null ? +el.dataset.i : null, day: el.dataset.day || null });
-ACT.swapEx = el => { const c = ctxOf(el), items = c.day ? planFor(c.day) : activeSession().items; PENDING = Object.assign({ kind: "swap" }, c); openSheet("Swap", "Replace " + (getEx(items[c.i].ex) || {}).n, pickerHtml("picked", tagsOf(items[c.i].ex)[0]), { tall: true }); };
-ACT.addEx = () => { PENDING = { kind: "add", i: null, day: null }; openSheet("Add Exercise", "", pickerHtml("picked"), { tall: true }); };
+ACT.swapEx = el => { const c = ctxOf(el), items = c.day ? planFor(c.day) : activeSession().items; PENDING = Object.assign({ kind: "swap" }, c); openSheet("Swap", "Replace " + (getEx(items[c.i].ex) || {}).n, pickerHtml("picked", tagsOf(items[c.i].ex)[0]), { tall: true, ios: true, right: XP_PLUS }); };
+ACT.addEx = () => { PENDING = { kind: "add", i: null, day: null }; openSheet("Add Exercise", "", pickerHtml("picked"), { tall: true, ios: true, right: XP_PLUS }); };
 ACT.dupEx = el => { PENDING = Object.assign({ kind: "dup" }, ctxOf(el)); applyOrAsk(); };
 ACT.removeEx = el => { PENDING = Object.assign({ kind: "remove" }, ctxOf(el)); applyOrAsk(); };
 ACT.picked = el => { PENDING.ex = el.dataset.ex; applyOrAsk(); };
@@ -2310,7 +2427,7 @@ ACT.infoSheet = el => {
   let h = '<div class="ptabs sheet-tabs">' + ["Instructions", "Details", "History"].map(t => '<button class="' + (t === INFOTAB ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>").join("") + "</div>";
   if (INFOTAB === "Instructions") {
     const v = MUSCLE_VIEW[tags[0]] || ["front"], lv = {}; tags.forEach((m, k) => lv[m] = k ? 0.4 : 1);
-    h += '<div class="infobody"><img class="ti" alt="" src="thumbs-v3/e-' + id + '.webp"></div>';
+    h += '<div class="infobody"><img class="ti" alt="" src="' + exThumbSrc(id) + '"></div>';
     h += '<div class="cue" style="margin-top:14px"><b>How to:</b> ' + esc(e.cue) + "</div>";
     h += '<div class="kv"><span>Rep range</span><b>' + e.r[0] + "-" + e.r[1] + (e.t ? " sec" : " reps") + (e.each ? " each side" : "") + '</b></div><div class="kv"><span>Rest</span><b>' + fmtRest(e.rest) + "</b></div>";
   } else if (INFOTAB === "Details") {
@@ -4801,11 +4918,26 @@ function w7pic(k) {
 }
 const w7img = k => "w8/card-" + w7pic(k) + ".webp";
 const W7MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" fill="currentColor"/></svg>';
-const W7DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>';
+// 15.5: Apple style (SF Symbols look) icons: calendar, plus, and the + menu
+const W7CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke-width="2"/></svg>';
+const W7PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>';
+const W7SF = {
+  dumbbell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6.5" width="3.2" height="11" rx="1.3"/><rect x="15.8" y="6.5" width="3.2" height="11" rx="1.3"/><path d="M2.8 9.8v4.4M21.2 9.8v4.4M8.2 12h7.6"/></svg>',
+  addc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.7"/><path d="M12 8v8M8 12h8"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9.5 6.5h10.5M9.5 12h10.5M9.5 17.5h10.5"/><circle cx="5" cy="6.5" r="1.25" fill="currentColor" stroke="none"/><circle cx="5" cy="12" r="1.25" fill="currentColor" stroke="none"/><circle cx="5" cy="17.5" r="1.25" fill="currentColor" stroke="none"/></svg>',
+  cycle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2 11.2A7.3 7.3 0 0 0 6.4 7.1"/><path d="M4.8 12.8a7.3 7.3 0 0 0 12.8 4.1"/><path d="M6.3 3.6v3.6h3.6"/><path d="M17.7 20.4v-3.6h-3.6"/></svg>',
+  chev: '<svg class="w7s-ch" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>',
+};
+// rest day picture follows the clock: sunrise in the morning, sun in the day, moon at night
+const W7SUNRISE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.6a5 5 0 0 0-5 5h10a5 5 0 0 0-5-5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17.6h18M6 20.4h12M12 3.4v2.8M4.6 8.4l1.9 1.6M19.4 8.4l-1.9 1.6"/></g></svg>';
+const W7SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></g></svg>';
+function w7restIcon() { const h = new Date().getHours(); return h >= 5 && h < 12 ? ["sunrise", W7SUNRISE] : h >= 12 && h < 18 ? ["sun", W7SUN] : ["moon", W7MOON]; }
 const W7DB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>';
 const W7AMB = { back: "rgba(98,86,255,.55)", chest: "rgba(232,40,96,.5)", legs: "rgba(236,128,28,.5)", rest: "rgba(150,150,160,.28)" };
 const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
-let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0;
+let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 0, i: -1 }, W7PEND = 0;
+// leaving the tab puts the wallet back to normal
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="tab"],[data-a="tabTo"]'); if (b && b.dataset.tab !== "workout") { W7FOLD = false; W7OPEN = 0; } }, true);
 // the second tap of a double tap must not land on whatever the first tap opened
 document.addEventListener("click", e => { if (W7BLOCK && Date.now() - W7BLOCK < 450 && !(e.target.closest && e.target.closest(".w7-cd"))) { e.stopPropagation(); e.preventDefault(); } }, true);
 
@@ -4827,7 +4959,7 @@ function w7card(c, i) {
   if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + pl + "Resume</button>";
   else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + c.k + '">' + pl + "Start</button>";
   else btn = '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + W5I.plus + "</i>Empty workout</button>";
-  const art = c.k ? '<div class="w7-glow"></div><img class="w7-art' + (w7pic(c.k).startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="async" src="' + w7img(c.k) + '">' : '<i class="w7-moon">' + W7MOON + "</i>";
+  const art = c.k ? '<div class="w7-glow"></div><img class="w7-art' + (w7pic(c.k).startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="async" src="' + w7img(c.k) + '">' : (() => { const r = w7restIcon(); return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>"; })();
   return '<div class="w7-c w7-' + c.kind + '" data-i="' + i + '" data-a="w7tap"' + (c.k ? ' data-day="' + c.k + '"' : "") + ' role="button" tabindex="0" aria-label="' + esc(c.title + ", " + c.when) + '">'
     + '<div class="w7-sheen"></div>' + art + '<div class="w7-fade"></div>'
     + '<div class="w7-top"><span class="w7-name">' + esc(c.title) + '</span><span class="w7-eb">' + esc(c.eb) + '</span><span class="w7-when">' + esc(c.when) + "</span></div>"
@@ -4847,10 +4979,10 @@ function w7recent() {
 function vWorkout5() {
   const days = w7days(), key = days[0].x + days.map(c => c.k || "r").join("");
   if (key !== W7KEY) { W7KEY = key; W7OPEN = 0; }
-  let h = '<div class="n4-dhead"><h1 class="n4-lt">Workout</h1><div class="w7-hb"><button class="w5-ib press" data-a="n4cal" aria-label="Calendar">' + W7DOTS + '</button><button class="w5-ib press" data-a="w7plus" aria-label="New workout">' + W5I.plus + "</button></div></div>";
+  let h = '<div class="n4-dhead"><h1 class="n4-lt">Workout</h1><div class="w7-hb"><button class="w5-ib press" data-a="n4cal" aria-label="Calendar">' + W7CAL + '</button><button class="w5-ib press" data-a="w7plus" aria-label="New">' + W7PLUS + "</button></div></div>";
   const pos = w7pos(days.length);
   h += '<div class="w7-amb" id="w7amb" style="background-color:' + W7AMB[days[W7OPEN].kind] + '"></div>';
-  h += '<div class="w7-wal" id="w7wal" style="height:' + pos.h + 'px">' + days.map((c, i) => w7card(c, i).replace('class="w7-c ', 'style="transform:translateY(' + pos.t[i] + "px);height:" + pos.hh[i] + "px;z-index:" + (i + 1) + '" class="w7-c ' + (i === W7OPEN ? "w7-open " : "") + (i === days.length - 1 ? "w7-last " : ""))).join("") + "</div>";
+  h += '<div class="w7-wal" id="w7wal" style="height:' + pos.h + 'px">' + days.map((c, i) => w7card(c, i).replace('class="w7-c ', 'style="transform:translateY(' + pos.t[i] + "px);height:" + pos.hh[i] + "px;z-index:" + (i + 1) + '" class="w7-c ' + (i === W7OPEN && !W7FOLD ? "w7-open " : "") + (i === days.length - 1 ? "w7-last " : ""))).join("") + "</div>";
   h += w7recent();
   return '<div class="n4 w5x w7x" data-w5="workout">' + h + "</div>";
 }
@@ -4859,7 +4991,7 @@ function w7pos(n) {
   const t = [], hh = []; let y = 0;
   for (let i = 0; i < n; i++) {
     t.push(y);
-    if (i === W7OPEN) { hh.push(W7OPEN_H); y += W7OPEN_H + W7GAP; }
+    if (i === W7OPEN && !W7FOLD) { hh.push(W7OPEN_H); y += W7OPEN_H + W7GAP; }
     else { hh.push(i === n - 1 ? W7SH : W7SH); y += W7PEEK; }
   }
   const last = n - 1;
@@ -4869,32 +5001,44 @@ function w7lay() {
   const w = document.getElementById("w7wal"); if (!w) return;
   const cs = [...w.querySelectorAll(".w7-c")], p = w7pos(cs.length);
   w.classList.add("w7-anim");
-  cs.forEach((c, i) => { c.style.transform = "translateY(" + p.t[i] + "px)"; c.style.height = p.hh[i] + "px"; c.classList.toggle("w7-open", i === W7OPEN); });
+  cs.forEach((c, i) => { c.style.transform = "translateY(" + p.t[i] + "px)"; c.style.height = p.hh[i] + "px"; c.classList.toggle("w7-open", i === W7OPEN && !W7FOLD); });
+  w.classList.toggle("w7-folded", W7FOLD);
   w.style.height = p.h + "px";
   const a = document.getElementById("w7amb"); if (a) { const k = cs[W7OPEN].className.match(/w7-(back|chest|legs|rest)/); a.style.backgroundColor = W7AMB[k ? k[1] : "rest"]; }
   const m = $("#main"), r = w.getBoundingClientRect(), top = r.top + p.t[W7OPEN];
-  if (m && (top < 90 || top + W7OPEN_H > innerHeight - 110)) m.scrollTo({ top: m.scrollTop + top - 120, behavior: "smooth" });
+  if (m && !W7FOLD && (top < 90 || top + W7OPEN_H > innerHeight - 110)) m.scrollTo({ top: m.scrollTop + top - 120, behavior: "smooth" });
 }
+// one tap opens a card where it sits (a tap on the open card shows its exercises);
+// a double tap anywhere on the wallet folds every card down to its name row, today's too
 ACT.w7tap = el => {
-  const i = +el.dataset.i;
-  if (Date.now() - W7T < 600) return;                                  // second tap of a double tap: nothing
-  if (i === W7OPEN) { if (!el.dataset.day) return; W7BLOCK = Date.now(); return ACT.preview(el); }   // the open card shows its exercises
-  haptic(); W7OPEN = i; W7T = Date.now(); w7lay();
+  const i = +el.dataset.i, now = Date.now();
+  if (now - W7LAST.t < 380) { clearTimeout(W7PEND); W7LAST = { t: 0, i: -1 }; W7BLOCK = now; if (!W7FOLD) { haptic(); W7FOLD = true; W7T = now; w7lay(); } return; }
+  W7LAST = { t: now, i };
+  if (W7FOLD) { haptic(); W7FOLD = false; W7OPEN = i; W7T = now; w7lay(); return; }
+  if (now - W7T < 600) return;
+  if (i === W7OPEN) {                                                   // wait a moment: it may be the start of a double tap
+    if (!el.dataset.day) return;
+    clearTimeout(W7PEND); W7PEND = setTimeout(() => { if (W7FOLD || !el.isConnected) return; W7BLOCK = Date.now(); ACT.preview(el); }, 300);
+    return;
+  }
+  haptic(); W7OPEN = i; W7T = now; w7lay();
 };
 ACT.w7start = el => {
-  if (Date.now() - W7T < 600) return;
+  if (Date.now() - W7T < 600 || W7FOLD) return;
   W7T = W7BLOCK = Date.now();
   if (el.dataset.live) return ACT.resume();
   if (el.dataset.empty) return ACT.emptyWorkout();
   ACT.w5go(el);
 };
+const w7row = (icon, title, sub, act, extra) => '<button class="w7s-r press" data-a="' + act + '"' + (extra || "") + '><i class="w7s-i">' + icon + '</i><span class="w7s-m"><b>' + title + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</span>" + W7SF.chev + "</button>";
 ACT.w7plus = () => {
-  const c = w7days()[W7OPEN], dk = c && !c.live && c.k && DAYS[c.k] ? c.k : null;
-  openSheet("New", "", optRow(I.dumb, "New workout", "Start empty and add exercises", "emptyWorkout", "", "chev")
-    + (dk ? optRow(W5I.plus, "Add exercise", "Adds it to " + esc(DAYS[dk].name) + " from now on", "addExDay", ' data-day="' + dk + '"', "chev") : "")
-    + optRow(W5I.book, "Exercises", "Every exercise you have trained", "openPage", ' data-k="exlist"', "chev")
-    + optRow(W5I.swap, "Train a different day", "Pick any day from your plan", "pickDay", "", "chev"));
+  const c = w7days()[W7OPEN], dk = c && !c.live && c.k && DAYS[c.k] && !W7FOLD ? c.k : null;
+  openSheet("New", "", '<div class="w7s-g">' + w7row(W7SF.dumbbell, "New workout", "Start empty and add exercises", "emptyWorkout")
+    + (dk ? w7row(W7SF.addc, "Add exercise", "Adds it to " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "")
+    + w7row(W7SF.list, "Exercises", "Everything you trained, by day, week and month", "w7exlist")
+    + w7row(W7SF.cycle, "Train a different day", "Pick any day from your plan", "pickDay") + "</div>", { ios: true });
 };
+ACT.w7exlist = () => { closeSheet(); openPage({ kind: "n4ex" }); };
 // a day picked on the calendar opens that day's Training score
 const _w7calday = ACT.n4calday;
 ACT.n4calday = el => { if (PAGE && PAGE.kind === "n4score") return _w7calday(el); const d = el.dataset.d; ACT.n4calx(); openPage({ kind: "n4score", day: d }); };
@@ -4902,28 +5046,54 @@ document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === 
 
 ACT.w5rest = () => toast("Rest day. Recovery is part of the plan.");
 
-// Start: the body rises out of the dark, the day's muscles light up, a quick 3, 2, 1, then the workout.
-// A tap skips it.
+// Start (15.5): Apple Fitness style. A ring draws in with "Ready", then 3, 2, 1 while the ring runs
+// down, with the workout's name under it, then the workout opens. About 4.5 seconds. Taps do not
+// skip it (a double tap used to cut it short).
+const W8CD = { back: ["#A99BFF", "#6A58FF", "#2A2366"], chest: ["#FF7A9A", "#FF2D5A", "#5C1024"], legs: ["#FFC75A", "#FF9500", "#5E3606"], rest: ["#D8D8DE", "#9A9AA2", "#3A3A3E"] };
 ACT.w5go = el => {
   if (activeSession()) return ACT.resume();
   const dk = el.dataset.day; if (!dk || !DAYS[dk]) return;
+  if (document.querySelector(".w8-cd")) return;
   haptic();
-  const pic = w7pic(dk), view = /^(chest|legsA)/.test(pic) ? "front" : "back";
-  const go = () => { if (!ov.isConnected) return; clearTimeout(ov._t); ov.classList.add("w7-out"); setTimeout(() => ov.remove(), 420); ACT.start({ dataset: { day: dk } }); };
-  const ov = document.createElement("div"); ov.className = "n4 w7-cd w7-" + w7kind(dk);
-  ov.innerHTML = '<div class="w7-cdamb"></div><div class="w7-cdb"><img class="w7-cdd" alt="" src="w8/dark-' + view + '.webp"><img class="w7-cdl" alt="" src="w8/lit-' + pic + '.webp"></div>'
-    + '<div class="w7-cdt"><span class="w7-cdk">' + esc(DAYS[dk].name) + '</span><b class="w7-cdn" aria-live="polite"></b></div>';
-  ov.addEventListener("click", e => { e.stopPropagation(); go(); });
+  const kind = w7kind(dk), col = W8CD[kind] || W8CD.rest, R = 112, C = 2 * Math.PI * R, GAP = 11, LR = C * (360 - GAP) / 360;
+  // rings drawn as paths so they always run clockwise: Ready starts at the bottom, the countdown at the top
+  const ringD = top => top ? "M130 18A112 112 0 1 1 130 242A112 112 0 1 1 130 18" : "M130 242A112 112 0 1 1 130 18A112 112 0 1 1 130 242";
+  const ov = document.createElement("div"); ov.className = "w8-cd w8-" + kind;
+  ov.innerHTML = '<i class="w8-badge" style="color:' + col[0] + '">' + W7SF.dumbbell + "</i>"
+    + '<div class="w8-mid"><svg class="w8-ring" viewBox="0 0 260 260" aria-hidden="true"><defs><linearGradient id="w8g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col[1] + '"/><stop offset="1" stop-color="' + col[0] + '"/></linearGradient></defs>'
+    + '<circle class="w8-trk" cx="130" cy="130" r="' + R + '" stroke="' + col[2] + '"/>'
+    + '<path class="w8-rdy" d="' + ringD(false) + '" stroke="url(#w8g)" stroke-dasharray="0 ' + C.toFixed(1) + '" transform="rotate(' + (GAP / 2) + ' 130 130)"/>'
+    + '<path class="w8-arc" d="' + ringD(true) + '" stroke="url(#w8g)" stroke-dasharray="' + C.toFixed(1) + " " + C.toFixed(1) + '"/></svg>'
+    + '<b class="w8-txt w8-ready">Ready</b><b class="w8-txt w8-num" aria-live="polite"></b></div>'
+    + '<div class="w8-name">' + esc(DAYS[dk].name) + "</div>";
+  ov.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); }, true);
+  ov.addEventListener("dblclick", e => { e.stopPropagation(); e.preventDefault(); }, true);
   document.body.appendChild(ov);
-  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { ov.classList.add("w7-in", "w7-lit"); ov._t = setTimeout(go, 700); return; }
-  const num = ov.querySelector(".w7-cdn");
-  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("w7-in")));
-  const seq = [[650, () => { ov.classList.add("w7-lit"); haptic(); }], [1150, () => { num.textContent = "3"; num.className = "w7-cdn w7-pop"; }],
-    [1750, () => { num.textContent = "2"; num.className = "w7-cdn"; void num.offsetWidth; num.className = "w7-cdn w7-pop"; haptic(); }],
-    [2350, () => { num.textContent = "1"; num.className = "w7-cdn"; void num.offsetWidth; num.className = "w7-cdn w7-pop"; haptic(); }], [2950, go]];
-  const t0 = Date.now(); let k = 0;
-  const step = () => { if (!ov.isConnected) return; while (k < seq.length && Date.now() - t0 >= seq[k][0]) seq[k++][1](); if (k < seq.length) ov._t = setTimeout(step, 30); };
-  ov._t = setTimeout(step, 30);
+  const rdy = ov.querySelector(".w8-rdy"), arc = ov.querySelector(".w8-arc"), num = ov.querySelector(".w8-num"), rt = ov.querySelector(".w8-ready");
+  const T_READY = 1400, T_CD = 3000, t0 = performance.now(); let shown = 0, done = false;
+  const FREEZE = /[?&]dev\b/.test(location.search) ? +(new URLSearchParams(location.search).get("cdt") || 0) : 0;   // test only: hold one moment
+  const go = () => { if (done) return; done = true; ov.classList.add("w8-out"); setTimeout(() => ov.remove(), 380); ACT.start({ dataset: { day: dk } }); };
+  const setNum = n => { if (n === shown) return; shown = n; num.classList.remove("w8-in"); void num.offsetWidth; num.textContent = String(n); num.classList.add("w8-in"); haptic(); };
+  requestAnimationFrame(() => { ov.classList.add("w8-on"); });
+  const frame = now => {
+    if (!ov.isConnected || done) return;
+    const t = FREEZE || now - t0;
+    if (t < T_READY) {
+      const p = Math.min(1, t / 520), e = 1 - Math.pow(1 - p, 3);                 // the ring draws in, clockwise from the bottom
+      rdy.setAttribute("stroke-dasharray", (LR * e).toFixed(1) + " " + C.toFixed(1));
+      rt.classList.toggle("w8-in", t > 240);
+      rt.classList.toggle("w8-gone", t > T_READY - 150);
+    } else {
+      ov.classList.add("w8-run");
+      const q = Math.min(1, (t - T_READY) / T_CD);
+      arc.setAttribute("stroke-dasharray", (C * (1 - q)).toFixed(1) + " " + C.toFixed(1));   // the ring runs down toward the top
+      if (q < 1) setNum(Math.max(1, 3 - Math.floor((t - T_READY) / 1000)));
+      if (q >= 1 && !FREEZE) return setTimeout(go, 120);
+    }
+    if (FREEZE) return;
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 };
 
 // ---------- PROGRESS DATA ----------
@@ -5009,7 +5179,7 @@ function vProgress5() {
   const recent = D.prs.slice(0, 4);
   if (recent.length) h += '<div class="w5-sh"><b>Records</b></div><div class="n4-card w5-list">' + recent.map(p => {
     const isNew = (Date.parse(N4TODAY) - Date.parse(p.d)) / 864e5 < 7;
-    return '<button class="w5-pr press" data-a="infoSheet" data-ex="' + p.id + '" data-tab="History"><img class="w5-prt" alt="" loading="lazy" src="thumbs-v3/e-' + p.id + '.webp"><span class="w5-prm"><b>' + esc((getEx(p.id) || {}).n || p.id) + "</b><span>" + fmtKg(p.kg) + " kg × " + p.reps + (isNew ? '<em class="w5-new">New</em>' : "") + "</span></span><span class=\"w5-prd\">" + +p.d.slice(8) + " " + MONTHS[+p.d.slice(5, 7) - 1] + "</span></button>";
+    return '<button class="w5-pr press" data-a="infoSheet" data-ex="' + p.id + '" data-tab="History"><img class="w5-prt" alt="" loading="lazy" src="' + exThumbSrc(p.id) + '"><span class="w5-prm"><b>' + esc((getEx(p.id) || {}).n || p.id) + "</b><span>" + fmtKg(p.kg) + " kg × " + p.reps + (isNew ? '<em class="w5-new">New</em>' : "") + "</span></span><span class=\"w5-prd\">" + +p.d.slice(8) + " " + MONTHS[+p.d.slice(5, 7) - 1] + "</span></button>";
   }).join("") + "</div>";
 
   // 5. SHOWING UP: week streak and every training day since you started

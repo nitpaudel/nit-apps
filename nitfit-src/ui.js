@@ -92,6 +92,7 @@ function openSheet(title, sub, html, opts) {
   opts = opts || {}; SHEET = opts.name || title;
   const sh = $("#sheet");
   sh.classList.toggle("tall", !!opts.tall);
+  sh.classList.toggle("ios", !!opts.ios);        // 15.5: Apple look (SF font, iOS header and buttons)
   if (opts.titleHtml) $(".shd h3", sh).innerHTML = opts.titleHtml; else $(".shd h3", sh).textContent = title;
   $(".shd p", sh).textContent = sub || ""; $(".shd p", sh).hidden = !sub;
   $(".shd .shr", sh).innerHTML = opts.right || "";
@@ -115,7 +116,7 @@ const dayKeyFor = d => DAYMAP[dow(d)];
 const weekStart = d => addDays(d, -((dow(d) + 6) % 7));
 const weekSun = weekStart;
 const exFor = it => { const e = getEx(it.ex); return e ? Object.assign({}, e, it.r ? { r: it.r } : {}) : null; };
-const tagsOf = id => TAGS[id] || [(getEx(id) || {}).m || "Other"];
+const tagsOf = id => TAGS[id] || ((S.exo[id] && S.exo[id].custom && S.exo[id].tags && S.exo[id].tags.length) ? S.exo[id].tags : [(getEx(id) || {}).m || "Other"]);
 function itemsForDay(dk, d) { return planFor(dk).map(it => Object.assign({}, it, { n: setsFor(it, d) })); }
 function ssLabels(items) { const out = [], seen = {}; items.forEach(it => { if (!it.ss) { out.push(""); return; } seen[it.ss] = (seen[it.ss] || 0) + 1; out.push(it.ss + seen[it.ss]); }); return out; }
 function partnerIndex(items, i) { const it = items[i]; if (!it || !it.ss) return -1; for (let j = 0; j < items.length; j++) if (j !== i && items[j].ss === it.ss) return j; return -1; }
@@ -123,7 +124,9 @@ function lastFinishedBefore(d) { const l = sessionsSorted().filter(s => s.endTs 
 const doneOn = d => sessionsSorted().some(s => s.d === d && s.endTs && sessionSets(s.id).length);
 
 // thumbnails: the body map, cropped, with the exercise's muscles lit up
-function thumbFor(exId) { return '<img class="ti" loading="lazy" decoding="async" alt="" src="thumbs-v3/e-' + exId + '.webp">'; }
+// exercises you made yourself have no painting of their own: they use the painting of their main muscle
+const exThumbSrc = exId => EXMAP[exId] ? "thumbs-v3/e-" + exId + ".webp" : "thumbs-v3/m-" + encodeURIComponent(tagsOf(exId)[0]) + ".webp";
+function thumbFor(exId) { return '<img class="ti" loading="lazy" decoding="async" alt="" src="' + exThumbSrc(exId) + '">'; }
 const MZOOM = { Neck: 9, Traps: 15, "Front Delts": 20, "Side Delts": 20, "Rear Delts": 21, Chest: 26, "Upper Back": 25, Lats: 29,
   Biceps: 32, Triceps: 31, Forearms: 40, Abs: 38, Obliques: 39, "Lower Back": 37, Glutes: 52, Adductors: 58, Quads: 63, Hamstrings: 64, Calves: 84 };
 const zoomBody = (inner, m) => '<div class="mzoom" style="--zy:' + (MZOOM[m] || 45) + '%">' + inner + "</div>";
@@ -1278,7 +1281,50 @@ function vPreview(dk) {
   h += '<div class="bottom">' + (act ? (act.dayKey === dk ? '<button class="big press" data-a="resume">Resume Workout</button>' : '<button class="big soft press" data-a="resume">Resume ' + esc(act.name) + "</button>") : '<button class="big press" data-a="start" data-day="' + dk + '">Start Workout</button>') + "</div>";
   return h;
 }
-ACT.addExDay = el => { PENDING = { kind: "add", i: null, day: el.dataset.day }; openSheet("Add Exercise", "Adds it to " + DAYS[el.dataset.day].name + " from now on", pickerHtml("picked"), { tall: true }); };
+const XP_PLUS = '<button class="ib xp-new" data-a="newExForm" aria-label="New exercise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button>';
+
+// ---- 15.5: make your own exercise (the + at the top of Add Exercise) ----
+// Name it, pick the body part, its main muscle and anything else it works. It is saved in your log
+// like everything else, shows in the list from then on, and is added straight to where you were adding.
+const XF_PART = { "Upper body": ["Chest", "Upper Back", "Lats", "Traps", "Front Delts", "Side Delts", "Rear Delts", "Biceps", "Triceps", "Forearms", "Neck"],
+  "Lower body": ["Quads", "Hamstrings", "Glutes", "Adductors", "Calves", "Lower Back"], "Core": ["Abs", "Obliques", "Lower Back"] };
+const XF_EQ = [["machine", "Machine"], ["cable", "Cable"], ["db", "Dumbbell"], ["bb", "Barbell"], ["smith", "Smith"], ["bw", "Body"]];
+let XF = null;
+function xfChips(list, on, act) { return list.map(m => '<button class="xf-c' + (on(m) ? " on" : "") + '" data-a="' + act + '" data-v="' + esc(m) + '">' + esc(m) + "</button>").join(""); }
+function xfBody() {
+  const parts = Object.keys(XF_PART), others = ALL_MUSCLES.filter(m => m !== XF.main);
+  return '<div class="xf">'
+    + '<div class="xf-g"><input id="xfName" class="xf-in" placeholder="Exercise name" autocomplete="off" autocorrect="off" maxlength="48" value="' + esc(XF.n) + '"></div>'
+    + '<div class="xf-l">Body part</div><div class="xf-seg">' + parts.map(p => '<button class="' + (XF.part === p ? "on" : "") + '" data-a="xfPart" data-v="' + p + '">' + p + "</button>").join("") + "</div>"
+    + '<div class="xf-l">Main muscle</div><div class="xf-cs">' + xfChips(XF_PART[XF.part], m => m === XF.main, "xfMain") + "</div>"
+    + '<div class="xf-l">Also works <span>optional</span></div><div class="xf-cs">' + xfChips(others, m => XF.also.includes(m), "xfAlso") + "</div>"
+    + '<div class="xf-l">Equipment</div><div class="xf-seg xf-seg6">' + XF_EQ.map(q => '<button class="' + (XF.eq === q[0] ? "on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>").join("") + "</div>"
+    + '<button class="xf-save press" data-a="xfSave"' + (XF.n.trim() && XF.main ? "" : " disabled") + ">Save and add</button></div>";
+}
+function xfShow(keep) { const t = $("#sheet .sbody"), y = t ? t.scrollTop : 0; openSheet("New Exercise", "", xfBody(), { tall: true, ios: true, keep: true }); if (keep) $("#sheet .sbody").scrollTop = y; }
+ACT.newExForm = () => {
+  const q = ($("#exSearch") || {}).value || "";
+  XF = { n: q.trim() ? q.trim().charAt(0).toUpperCase() + q.trim().slice(1) : "", part: "Upper body", main: null, also: [], eq: "machine", back: PENDING };
+  xfShow(); setTimeout(() => { const i = $("#xfName"); if (i && !XF.n) i.focus(); }, 380);
+};
+document.addEventListener("input", e => { if (e.target.id === "xfName" && XF) { XF.n = e.target.value; const b = $("#sheet .xf-save"); if (b) b.disabled = !(XF.n.trim() && XF.main); } });
+const xfRe = () => { const i = $("#xfName"); if (i) XF.n = i.value; xfShow(true); };
+ACT.xfPart = el => { XF.part = el.dataset.v; if (!XF_PART[XF.part].includes(XF.main)) XF.main = null; haptic(); xfRe(); };
+ACT.xfMain = el => { XF.main = el.dataset.v; XF.also = XF.also.filter(m => m !== XF.main); haptic(); xfRe(); };
+ACT.xfAlso = el => { const v = el.dataset.v; XF.also = XF.also.includes(v) ? XF.also.filter(m => m !== v) : XF.also.concat(v); haptic(); xfRe(); };
+ACT.xfEq = el => { XF.eq = el.dataset.v; haptic(); xfRe(); };
+ACT.xfSave = () => {
+  const i = $("#xfName"); if (i) XF.n = i.value; const n = XF.n.trim().replace(/\s+/g, " ");
+  if (!n || !XF.main) return;
+  const same = allExercises().find(e => e.n.toLowerCase() === n.toLowerCase());
+  if (same) { toast("You already have " + same.n); return; }
+  const id = "my_" + n.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "").slice(0, 24) + "_" + Date.now().toString(36);
+  const big = XF.also.length > 0;
+  addEvent("exercise.upserted", { exId: id, custom: true, n, m: XF.main, tags: [XF.main].concat(XF.also), eq: XF.eq, kind: big ? "c" : "i", r: big ? [8, 12] : [10, 15], rest: big ? 120 : 75, cue: "" });
+  haptic(); PENDING = XF.back; XF = null;
+  if (PENDING) { PENDING.ex = id; applyOrAsk(); } else { closeSheet(); toast(n + " saved"); }
+};
+ACT.addExDay = el => { PENDING = { kind: "add", i: null, day: el.dataset.day }; openSheet("Add Exercise", "Adds it to " + DAYS[el.dataset.day].name, pickerHtml("picked"), { tall: true, ios: true, right: XP_PLUS }); };
 ACT.prevMenu = el => { const dk = el.dataset.day; openSheet(DAYS[dk].name, DAYS[dk].sub || "", (activeSession() ? "" : optRow(I.dumb, "Start workout", "", "start", ' data-day="' + dk + '"')) + optRow(I.plus, "Add exercise", "Adds it to this workout from now on", "addExDay", ' data-day="' + dk + '"') + (S.program[dk] ? optRow(I.rotate, "Reset to original plan", "Undo your swaps and changes", "resetDay", ' data-day="' + dk + '"', "red") : "")); };
 ACT.resetDay = el => { if (el.dataset.sure !== "1") { el.dataset.sure = "1"; $("b", el).textContent = "Tap again to reset"; return; } addEvent("program.upserted", { dayKey: el.dataset.day, reset: true }); closeSheet(); toast("Back to the original plan"); renderPage(); };
 ACT.preview = el => { if (!el.dataset.day) return; openPage({ kind: "preview", dayKey: el.dataset.day }); };
@@ -1495,12 +1541,14 @@ ACT.exOpts = el => {
 };
 let PENDING = null;
 function pickerHtml(act, prefer) {
-  // 15.4: NitFit's own look (was the old copied list): a search field with a glass, big section names, grouped rows
-  const by = {}; EXERCISES.forEach(e => { const m = tagsOf(e.id)[0]; (by[m] = by[m] || []).push(e); });
-  const order = ALL_MUSCLES.filter(m => by[m]); if (prefer) order.sort((a, b) => (b === prefer) - (a === prefer));
-  const glass = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>';
-  return '<div class="xp"><div class="xp-s"><label class="xp-f">' + glass + '<input id="exSearch" placeholder="Search" autocomplete="off" aria-label="Search exercises"></label></div>'
-    + order.map(m => '<div class="xp-h" data-m>' + esc(m) + '</div><div class="xp-g" data-g>' + by[m].map(e => '<button class="opt xp-r" data-a="' + act + '" data-ex="' + e.id + '" data-name="' + esc(e.n.toLowerCase()) + '"><span class="xp-t">' + thumbFor(e.id) + '</span><span class="xp-m"><b>' + esc(e.n) + "</b><span>" + esc(tagsOf(e.id).join(", ")) + "</span></span></button>").join("") + "</div>").join("") + "</div>";
+  // 15.5: Apple look, every exercise (yours too), a plain iOS search field
+  const by = {}; allExercises().forEach(e => { const m = tagsOf(e.id)[0]; (by[m] = by[m] || []).push(e); });
+  const order = ALL_MUSCLES.filter(m => by[m]).concat(Object.keys(by).filter(m => !ALL_MUSCLES.includes(m)));
+  if (prefer) order.sort((a, b) => (b === prefer) - (a === prefer));
+  const glass = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.2"/><path d="M15.2 15.2L19.5 19.5"/></svg>';
+  return '<div class="xp"><label class="xp-f">' + glass + '<input id="exSearch" type="search" placeholder="Search" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search exercises"></label>'
+    + order.map(m => '<div class="xp-h" data-m>' + esc(m) + '</div><div class="xp-g" data-g>' + by[m].map(e => '<button class="opt xp-r" data-a="' + act + '" data-ex="' + e.id + '" data-name="' + esc((e.n + " " + tagsOf(e.id).join(" ")).toLowerCase()) + '"><span class="xp-t">' + thumbFor(e.id) + '</span><span class="xp-m"><b>' + esc(e.n) + "</b><span>" + esc(tagsOf(e.id).join(", ")) + "</span></span></button>").join("") + "</div>").join("")
+    + '<p class="xp-none" hidden>No exercise with that name yet. Tap + at the top to make it.</p></div>';
 }
 document.addEventListener("input", e => {
   const tr = e.target.closest && e.target.closest(".tr:not(.done)");
@@ -1512,11 +1560,13 @@ document.addEventListener("input", e => {
   if (e.target.dataset.tk != null && TED) { const r = TED.rows[+e.target.dataset.tk]; if (r) r[e.target.dataset.tf] = Math.max(0, Math.round(numIn(e.target.value) || 0)); return; }
   if (e.target.id !== "exSearch") return;
   const q = e.target.value.trim().toLowerCase();
-  $$("#sheet [data-g]").forEach(g => { let any = false; $$(".opt", g).forEach(r => { const on = !q || r.dataset.name.includes(q); r.hidden = !on; any = any || on; }); g.hidden = !any; const l = g.previousElementSibling; if (l) l.hidden = !any; });
+  let all = false;
+  $$("#sheet [data-g]").forEach(g => { let any = false; $$(".opt", g).forEach(r => { const on = !q || r.dataset.name.includes(q); r.hidden = !on; any = any || on; }); g.hidden = !any; all = all || any; const l = g.previousElementSibling; if (l) l.hidden = !any; });
+  const nn = $("#sheet .xp-none"); if (nn) nn.hidden = all;
 });
 const ctxOf = el => ({ i: el.dataset.i != null ? +el.dataset.i : null, day: el.dataset.day || null });
-ACT.swapEx = el => { const c = ctxOf(el), items = c.day ? planFor(c.day) : activeSession().items; PENDING = Object.assign({ kind: "swap" }, c); openSheet("Swap", "Replace " + (getEx(items[c.i].ex) || {}).n, pickerHtml("picked", tagsOf(items[c.i].ex)[0]), { tall: true }); };
-ACT.addEx = () => { PENDING = { kind: "add", i: null, day: null }; openSheet("Add Exercise", "", pickerHtml("picked"), { tall: true }); };
+ACT.swapEx = el => { const c = ctxOf(el), items = c.day ? planFor(c.day) : activeSession().items; PENDING = Object.assign({ kind: "swap" }, c); openSheet("Swap", "Replace " + (getEx(items[c.i].ex) || {}).n, pickerHtml("picked", tagsOf(items[c.i].ex)[0]), { tall: true, ios: true, right: XP_PLUS }); };
+ACT.addEx = () => { PENDING = { kind: "add", i: null, day: null }; openSheet("Add Exercise", "", pickerHtml("picked"), { tall: true, ios: true, right: XP_PLUS }); };
 ACT.dupEx = el => { PENDING = Object.assign({ kind: "dup" }, ctxOf(el)); applyOrAsk(); };
 ACT.removeEx = el => { PENDING = Object.assign({ kind: "remove" }, ctxOf(el)); applyOrAsk(); };
 ACT.picked = el => { PENDING.ex = el.dataset.ex; applyOrAsk(); };
@@ -1602,7 +1652,7 @@ ACT.infoSheet = el => {
   let h = '<div class="ptabs sheet-tabs">' + ["Instructions", "Details", "History"].map(t => '<button class="' + (t === INFOTAB ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>").join("") + "</div>";
   if (INFOTAB === "Instructions") {
     const v = MUSCLE_VIEW[tags[0]] || ["front"], lv = {}; tags.forEach((m, k) => lv[m] = k ? 0.4 : 1);
-    h += '<div class="infobody"><img class="ti" alt="" src="thumbs-v3/e-' + id + '.webp"></div>';
+    h += '<div class="infobody"><img class="ti" alt="" src="' + exThumbSrc(id) + '"></div>';
     h += '<div class="cue" style="margin-top:14px"><b>How to:</b> ' + esc(e.cue) + "</div>";
     h += '<div class="kv"><span>Rep range</span><b>' + e.r[0] + "-" + e.r[1] + (e.t ? " sec" : " reps") + (e.each ? " each side" : "") + '</b></div><div class="kv"><span>Rest</span><b>' + fmtRest(e.rest) + "</b></div>";
   } else if (INFOTAB === "Details") {
