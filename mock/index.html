@@ -60,8 +60,8 @@ const D={};
 D[1]=()=>`
 <div class="lt">Workout</div><div class="circ" style="right:20px;top:64px">${I.plus()}</div>
 <div class="abs" style="left:16px;top:118px;width:358px;height:432px;border-radius:30px;overflow:hidden;background:linear-gradient(160deg,#1E1E21,#0F0F11 70%)">
- <div class="glow" style="width:420px;height:420px;left:120px;top:-10px"></div>
- ${img('day-backA','height:640px;left:128px;top:-6px')}
+ <div class="glow" style="width:420px;height:420px;left:140px;top:-10px"></div>
+ ${img('day-backA','height:600px;left:158px;top:4px')}
  <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(15,15,17,0) 48%,rgba(15,15,17,.92) 78%)"></div>
  <div class="abs cap" style="left:24px;top:28px;color:var(--blue2)">Today</div>
  <div class="abs" style="left:24px;top:50px;font-size:34px;font-weight:700;line-height:38px;letter-spacing:-.025em">${TITLE}</div>
@@ -84,24 +84,24 @@ D[2]=()=>{
  const t=(top,bg,bd,tag,tagc,title,pic,picst,playbg,pills)=>`
  <div class="abs" style="left:16px;top:${top}px;width:358px;height:178px;border-radius:28px;overflow:hidden;background:${bg};border:1px solid ${bd}">
   ${pic?`<div class="glow" style="width:300px;height:300px;left:150px;top:-60px;opacity:.8"></div>`+img(pic,picst):''}
-  <div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35) 30%,rgba(0,0,0,0) 70%)"></div>
+  <div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(0,0,0,.35) 45%,rgba(0,0,0,0) 75%)"></div>
   <div class="abs" style="left:20px;top:20px;font-size:13px;font-weight:600;color:${tagc}">${tag}</div>
   <div class="abs" style="left:20px;top:40px;font-size:26px;font-weight:700;line-height:30px;letter-spacing:-.02em">${title}</div>
-  <div class="abs" style="right:18px;top:18px;width:48px;height:48px;border-radius:24px;background:${playbg};display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35)">${I.play(18)}</div>
+  <div class="abs" style="right:18px;top:18px;width:48px;height:48px;border-radius:24px;background:${playbg};display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12)">${I.play(18)}</div>
   ${pills?`<div class="abs" style="left:20px;bottom:18px;display:flex;gap:8px">
    <div style="height:34px;padding:0 14px;border-radius:17px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600">${I.eye(15)}Preview</div>
    <div style="height:34px;padding:0 14px;border-radius:17px;background:rgba(255,255,255,.14);backdrop-filter:blur(10px);display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600">${I.swap(15)}Swap day</div></div>`:''}
  </div>`;
  return `<div class="lt">Workout</div><div class="circ" style="right:20px;top:64px">${I.plus()}</div>
  <div class="abs" style="left:20px;top:106px;font-size:15px;color:var(--mut);font-weight:500">V-Taper Plan, week 4</div>
- ${t(140,'linear-gradient(135deg,#0D3168,#071A3A 75%)','rgba(64,156,255,.28)','Today','#7DBBFF',TITLE,'day-backA','height:560px;left:150px;top:-40px','#0A84FF',1)}
- ${t(330,'linear-gradient(135deg,#232326,#141416)','rgba(255,255,255,.06)','Tomorrow','#8E8E93','Legs B','day-legsB','height:560px;left:150px;top:-300px','rgba(255,255,255,.16)',1)}
- ${t(520,'linear-gradient(135deg,#232326,#141416)','rgba(255,255,255,.06)','Thursday','#8E8E93','Chest +<br>Arms B','day-chestB','height:560px;left:150px;top:-70px','rgba(255,255,255,.16)',0)}
+ ${t(140,'linear-gradient(135deg,#0D3168,#071A3A 75%)','rgba(64,156,255,.28)','Today','#7DBBFF',TITLE,'day-backA','height:520px;left:178px;top:-30px','#0A84FF',1)}
+ ${t(330,'linear-gradient(135deg,#232326,#141416)','rgba(255,255,255,.06)','Tomorrow','#8E8E93','Legs B','day-legsB','height:520px;left:178px;top:-300px','rgba(0,0,0,.55)',0)}
+ ${t(520,'linear-gradient(135deg,#232326,#141416)','rgba(255,255,255,.06)','Thursday','#8E8E93','Chest +<br>Arms B','day-chestB','height:520px;left:178px;top:-62px','rgba(0,0,0,.55)',0)}
  `;};
 
 /* 3 WEEK RING, no anatomy */
 D[3]=()=>{
- const cx=195,cy=338,r=118,sw=18,days=['S','M','T','W','T','F','S'];
+ const cx=195,cy=318,r=118,sw=18,days=['S','M','T','W','T','F','S'];
  const st=['done','done','today','left','left','left','rest'];
  let seg='',lab='';
  for(let i=0;i<7;i++){
@@ -117,11 +117,11 @@ D[3]=()=>{
  <svg class="abs" style="left:0;top:0" width="390" height="560"><defs><filter id="g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
  <radialGradient id="rg"><stop offset="0" stop-color="#0A84FF" stop-opacity=".18"/><stop offset="1" stop-color="#0A84FF" stop-opacity="0"/></radialGradient></defs>
  <circle cx="${cx}" cy="${cy}" r="150" fill="url(#rg)"/>${seg}${lab}</svg>
- <div class="abs cap" style="left:0;right:0;top:262px;text-align:center;color:var(--mut);font-size:12px">Tuesday</div>
- <div class="abs" style="left:0;right:0;top:282px;text-align:center;font-size:24px;font-weight:700;line-height:28px;letter-spacing:-.02em">${TITLE}</div>
- <div class="abs btn" style="left:150px;top:350px;width:90px;height:44px;border-radius:22px;font-size:16px">${I.play(14)}Start</div>
- <div class="abs" style="left:0;right:0;top:512px;text-align:center;font-size:15px;color:var(--mut);font-weight:500"><b style="color:#fff;font-weight:600">2 of 6</b> done this week</div>
- <div class="abs" style="left:16px;top:556px;width:358px;border-radius:22px;background:var(--c1);overflow:hidden">
+ <div class="abs cap" style="left:0;right:0;top:242px;text-align:center;color:var(--mut);font-size:12px">Tuesday</div>
+ <div class="abs" style="left:0;right:0;top:262px;text-align:center;font-size:24px;font-weight:700;line-height:28px;letter-spacing:-.02em">${TITLE}</div>
+ <div class="abs btn" style="left:150px;top:330px;width:90px;height:44px;border-radius:22px;font-size:16px">${I.play(14)}Start</div>
+ <div class="abs" style="left:0;right:0;top:498px;text-align:center;font-size:15px;color:var(--mut);font-weight:500"><b style="color:#fff;font-weight:600">2 of 6</b> done this week</div>
+ <div class="abs" style="left:16px;top:540px;width:358px;border-radius:22px;background:var(--c1);overflow:hidden">
  ${[['Wed','Legs B'],['Thu','Chest + Arms B']].map((r,i)=>`<div style="height:58px;display:flex;align-items:center;padding:0 18px;${i?'border-top:1px solid rgba(255,255,255,.07);':''}">
   <span style="width:52px;font-size:15px;color:var(--mut);font-weight:600">${r[0]}</span><span style="flex:1;font-size:17px;font-weight:600;letter-spacing:-.01em">${r[1]}</span>${I.chev()}</div>`).join('')}
  </div>`;};
@@ -131,7 +131,7 @@ D[4]=()=>`
 <div class="abs" style="left:0;top:0;width:390px;height:600px;overflow:hidden">
  <div class="glow" style="width:560px;height:560px;left:-85px;top:20px"></div>
  ${img('day-backA','height:960px;left:-39px;top:30px')}
- <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(0,0,0,.75) 0,rgba(0,0,0,0) 22%,rgba(0,0,0,0) 45%,#000 92%)"></div>
+ <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(0,0,0,.9) 0,rgba(0,0,0,.55) 12%,rgba(0,0,0,0) 26%,rgba(0,0,0,0) 45%,#000 92%)"></div>
 </div>
 <div class="abs" style="left:0;right:0;top:66px;text-align:center;font-size:17px;font-weight:600">Workout</div>
 <div class="circ" style="right:20px;top:58px;background:rgba(255,255,255,.12);backdrop-filter:blur(16px)">${I.plus()}</div>
@@ -140,11 +140,11 @@ D[4]=()=>`
 <div class="abs btn" style="left:20px;top:534px;width:150px;height:52px;border-radius:26px">${I.play(16)}Start</div>
 <div class="abs" style="left:182px;top:534px;width:52px;height:52px;border-radius:26px;background:var(--c1);display:flex;align-items:center;justify-content:center">${I.swap(20)}</div>
 <div class="abs" style="left:22px;top:616px;font-size:15px;color:var(--mut);font-weight:600">Up next</div>
-${[['Wed','Legs B','day-legsB','height:210px;left:-29px;top:-74px'],['Thu','Chest + Arms B','day-chestB','height:210px;left:-29px;top:-18px'],['Fri','Back + Shoulders B','day-backB','height:210px;left:-29px;top:-18px']].map((c,i)=>`
-<div class="abs" style="left:${16+i*122}px;top:646px;width:114px;height:84px;border-radius:20px;background:var(--c1);overflow:hidden">
+${[['Wed','Legs B','day-legsB','height:210px;left:-29px;top:-74px'],['Thu','Chest + Arms B','day-chestB','height:210px;left:-29px;top:-18px']].map((c,i)=>`
+<div class="abs" style="left:${16+i*183}px;top:646px;width:175px;height:84px;border-radius:20px;background:var(--c1);overflow:hidden">
  <div class="abs" style="left:8px;top:8px;width:44px;height:68px;border-radius:14px;background:#0B0B0C;overflow:hidden">${img(c[2],c[3])}</div>
- <div class="abs" style="left:58px;top:12px;font-size:12px;color:var(--mut);font-weight:600">${c[0]}</div>
- <div class="abs" style="left:58px;top:30px;right:6px;font-size:13px;font-weight:600;line-height:16px">${c[1]}</div>
+ <div class="abs" style="left:64px;top:16px;font-size:13px;color:var(--mut);font-weight:600">${c[0]}</div>
+ <div class="abs" style="left:64px;top:36px;right:10px;font-size:16px;font-weight:600;line-height:19px;letter-spacing:-.01em">${c[1]}</div>
 </div>`).join('')}
 `;
 
@@ -169,7 +169,7 @@ D[5]=()=>{
   y+=hh;
  });
  return `<div class="lt">Workout</div><div class="abs" style="left:170px;top:76px;font-size:15px;color:var(--mut);font-weight:500">Week 4</div><div class="circ" style="right:20px;top:64px">${I.plus()}</div>
- <div class="abs" style="left:73px;top:150px;width:2px;height:520px;background:linear-gradient(#0A84FF 0,#0A84FF 22%,#2C2C2E 22%,#2C2C2E 90%,rgba(44,44,46,0))"></div>${h}`;};
+ <div class="abs" style="left:73px;top:150px;width:2px;height:500px;background:linear-gradient(#0A84FF 0,#0A84FF 23%,#2C2C2E 23%,#2C2C2E 80%,rgba(44,44,46,0))"></div>${h}`;};
 
 /* 6 SESSION GRID: today as nine muscle tiles */
 D[6]=()=>{
@@ -179,8 +179,8 @@ D[6]=()=>{
  <div class="abs" style="left:20px;top:142px;font-size:28px;font-weight:700;letter-spacing:-.02em">Back + Shoulders A</div>
  <div class="abs" style="left:16px;top:194px;display:grid;grid-template-columns:repeat(3,114px);gap:8px">
  ${ex.map((e,i)=>`<div style="position:relative;width:114px;height:114px;border-radius:22px;background:radial-gradient(circle at 50% 60%,#241212,#121214 70%);overflow:hidden">
-  <img src="img/e-${e}.webp" style="position:absolute;left:7px;top:12px;width:100px;height:100px;object-fit:contain">
-  <div style="position:absolute;left:10px;top:9px;font-size:12px;font-weight:700;color:rgba(255,255,255,.55)">${i+1}</div></div>`).join('')}
+  <img src="img/e-${e}.webp" style="position:absolute;left:0;top:0;width:114px;height:114px;object-fit:cover"><div style="position:absolute;inset:0;border-radius:22px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 -30px 30px -10px rgba(0,0,0,.35)"></div>
+  <div style="position:absolute;left:8px;top:8px;width:20px;height:20px;border-radius:10px;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:rgba(255,255,255,.8)">${i+1}</div></div>`).join('')}
  </div>
  <div class="abs btn" style="left:16px;right:16px;top:576px;height:56px;border-radius:28px">${I.play(17)}Start</div>
  <div class="abs" style="left:0;right:0;top:652px;display:flex;justify-content:center;gap:28px;font-size:15px;font-weight:500;color:var(--blue2)">
@@ -195,10 +195,10 @@ D[7]=()=>{
   <div class="abs cap" style="left:22px;top:22px;color:#7DBBFF;font-size:12px">Today</div>
   <div class="abs" style="left:22px;top:42px;font-size:28px;font-weight:700;line-height:32px;letter-spacing:-.02em">${TITLE}</div>
   <div class="abs btn" style="left:22px;bottom:22px;width:124px;height:48px;border-radius:24px;font-size:16px">${I.play(15)}Start</div>`,'linear-gradient(150deg,#10284F,#0A1222 80%)')}
- ${tile(16,356,173,160,`<div class="abs" style="left:18px;top:18px">${I.flame(26)}</div>
+ ${tile(16,356,173,160,`<div class="abs" style="left:18px;top:18px">${I.flame(34)}</div>
   <div class="abs" style="left:18px;top:62px;font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:48px">4</div>
   <div class="abs" style="left:18px;top:114px;font-size:14px;color:var(--mut);font-weight:500;line-height:18px">weeks in a row</div>`)}
- ${tile(201,356,173,160,`${img('day-legsB','height:300px;left:58px;top:-104px')}<div class="abs" style="inset:0;background:linear-gradient(90deg,#1C1C1E 42%,rgba(28,28,30,0))"></div>
+ ${tile(201,356,173,160,`${img('day-legsB','height:340px;left:62px;top:-196px')}<div class="abs" style="inset:0;background:linear-gradient(90deg,#1C1C1E 42%,rgba(28,28,30,0))"></div>
   <div class="abs" style="left:18px;top:20px;font-size:13px;font-weight:600;color:var(--mut)">Next</div>
   <div class="abs" style="left:18px;top:86px;font-size:13px;color:var(--mut);font-weight:600">Wed</div>
   <div class="abs" style="left:18px;top:104px;font-size:20px;font-weight:700;letter-spacing:-.02em">Legs B</div>`)}
@@ -215,14 +215,14 @@ D[8]=()=>{
  return `<div class="lt">Workout</div><div class="circ" style="right:20px;top:64px">${I.plus()}</div>
  <div class="abs" style="left:16px;top:118px;width:358px;height:310px;border-radius:24px;overflow:hidden;background:linear-gradient(140deg,#1F6BFF,#0A2E8A 70%,#061C55);box-shadow:0 18px 40px rgba(10,80,255,.25)">
   <div class="abs" style="inset:0;background:radial-gradient(circle at 80% 30%,rgba(255,255,255,.18),transparent 55%)"></div>
-  ${img('day-backA','height:560px;left:166px;top:-14px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))')}
+  ${img('day-backA','height:620px;left:178px;top:-2px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.45))')}
   <div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(9,40,120,.85) 25%,rgba(9,40,120,0) 65%)"></div>
-  <div class="abs" style="left:22px;top:22px;font-size:15px;font-weight:600;color:rgba(255,255,255,.75)">Today</div>
-  <div class="abs" style="right:22px;top:22px;font-size:15px;font-weight:600;color:rgba(255,255,255,.75)">Week 4</div>
+  <div class="abs" style="left:22px;top:22px;font-size:15px;font-weight:600;color:rgba(255,255,255,.75)">Today &nbsp;·&nbsp; Week 4</div>
+  
   <div class="abs" style="left:22px;top:110px;font-size:32px;font-weight:700;line-height:36px;letter-spacing:-.025em">${TITLE}</div>
   <div class="abs btn" style="left:22px;bottom:22px;width:132px;height:50px;border-radius:25px;background:#fff;color:#0A3FB0">${I.play(16,'#0A3FB0')}Start</div>
  </div>
- ${cards.map((c,i)=>`<div class="abs" style="left:16px;top:${446+i*62}px;width:358px;height:${i==2?150:120}px;border-radius:24px;background:${c[2]};box-shadow:0 -8px 24px rgba(0,0,0,.5);z-index:${i+2}">
+ ${cards.map((c,i)=>`<div class="abs" style="left:16px;top:${446+i*62}px;width:358px;height:${i==2?132:120}px;border-radius:24px;overflow:hidden;background:${c[2]};box-shadow:0 -8px 24px rgba(0,0,0,.5);z-index:${i+2}">${i==2?img('day-backB','height:520px;left:196px;top:-30px;opacity:.95')+'<div class="abs" style="inset:0;background:linear-gradient(90deg,rgba(54,52,176,.9) 45%,rgba(54,52,176,0) 80%)"></div>':''}
   <div class="abs" style="inset:0;border-radius:24px;background:radial-gradient(circle at 85% 0,rgba(255,255,255,.22),transparent 55%)"></div>
   <div class="abs" style="left:22px;top:20px;font-size:19px;font-weight:700;letter-spacing:-.015em">${c[1]}</div>
   <div class="abs" style="right:22px;top:22px;font-size:15px;font-weight:600;color:rgba(255,255,255,.75)">${c[0]}</div></div>`).join('')}
@@ -238,19 +238,19 @@ D[9]=()=>{
  <div class="abs" style="left:20px;top:282px;width:350px">
  ${ex.map((e,i)=>`<div style="display:flex;align-items:baseline;height:40px;border-top:1px solid rgba(255,255,255,.07)"><span style="width:34px;font-size:15px;font-weight:600;color:var(--mut2);font-variant-numeric:tabular-nums;padding-top:10px">0${i+1}</span><span style="font-size:19px;font-weight:500;letter-spacing:-.01em;color:#E5E5EA;padding-top:10px">${e}</span></div>`).join('')}
  <div style="height:40px;border-top:1px solid rgba(255,255,255,.07);padding-top:10px;padding-left:34px;font-size:17px;font-weight:500;color:var(--mut)">and 4 more</div></div>
- <div class="abs" style="right:20px;top:548px;width:128px;height:128px;border-radius:64px;background:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 0 0 10px rgba(10,132,255,.12),0 0 60px rgba(10,132,255,.35)">${I.play(30)}<span style="font-size:15px;font-weight:700">Start</span></div>
+ <div class="abs" style="right:30px;top:548px;width:128px;height:128px;border-radius:64px;background:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 0 0 10px rgba(10,132,255,.12),0 0 60px rgba(10,132,255,.35)">${I.play(30)}<span style="font-size:15px;font-weight:700">Start</span></div>
  <div class="abs" style="left:20px;top:620px;font-size:13px;font-weight:600;color:var(--mut2)" class="cap">UP NEXT</div>
  <div class="abs" style="left:20px;top:640px;font-size:20px;font-weight:700;letter-spacing:-.02em">Legs B</div>
  <div class="abs" style="left:20px;top:666px;font-size:15px;font-weight:500;color:var(--mut)">Wednesday</div>`;};
 
 /* 10 LIQUID GLASS over the body */
 D[10]=()=>{
- const g='background:rgba(255,255,255,.07);backdrop-filter:blur(28px) saturate(1.8);-webkit-backdrop-filter:blur(28px) saturate(1.8);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 16px 40px rgba(0,0,0,.35)';
+ const g='background:rgba(28,28,32,.38);backdrop-filter:blur(34px) saturate(1.5);-webkit-backdrop-filter:blur(34px) saturate(1.5);border:1px solid rgba(255,255,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 16px 40px rgba(0,0,0,.35)';
  return `<div class="abs" style="inset:0;background:radial-gradient(circle at 50% 30%,#3A0E0B 0,#140606 40%,#000 75%)"></div>
  <div class="abs" style="width:600px;height:600px;left:-105px;top:-40px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,60,40,.38),transparent)"></div>
  <div class="abs" style="width:420px;height:420px;left:-150px;top:420px;border-radius:50%;background:radial-gradient(closest-side,rgba(10,132,255,.35),transparent)"></div>
- ${img('day-backA','height:1040px;left:-59px;top:40px')}
- <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55) 0,rgba(0,0,0,0) 20%,rgba(0,0,0,0) 50%,rgba(0,0,0,.55) 100%)"></div>
+ ${img('day-backA','height:1040px;left:-59px;top:84px')}
+ <div class="abs" style="inset:0;background:linear-gradient(180deg,rgba(0,0,0,.85) 0,rgba(0,0,0,.4) 13%,rgba(0,0,0,0) 24%,rgba(0,0,0,0) 48%,rgba(0,0,0,.6) 100%)"></div>
  <div class="lt">Workout</div>
  <div class="abs" style="right:20px;top:62px;width:42px;height:42px;border-radius:21px;${g};display:flex;align-items:center;justify-content:center">${I.plus(18)}</div>
  <div class="abs" style="left:16px;top:430px;width:358px;height:208px;border-radius:34px;${g}">
