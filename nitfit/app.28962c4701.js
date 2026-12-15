@@ -493,7 +493,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "14.10.1";
+const APP_VERSION = "15.0";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -902,8 +902,8 @@ function render() {
   if (!isStandalone() && !/dev/.test(location.search)) { $("#main").innerHTML = vInstall(); $("#tabs").hidden = true; return; }
   const m = $("#main");
   const keep = m.dataset.tab === TAB ? m.scrollTop : (SCROLL[TAB] || 0);
-  m.innerHTML = TAB === "dashboard" ? vDash4() : TAB === "workout" ? vWorkoutTab() : TAB === "levels" ? vLevels() : vProfile();
-  m.dataset.tab = TAB; if (TAB === "levels") attachBody2d(); m.scrollTop = keep; ringAnim(m); edgeBind(m); LASTY = m.scrollTop; ACC = 0; FOLDLOCK = Date.now() + 400; if (keep < 40) document.body.classList.remove("tsmall");
+  m.innerHTML = TAB === "dashboard" ? vDash4() : TAB === "workout" ? vWorkout5() : TAB === "levels" ? vProgress5() : vProfile();
+  m.dataset.tab = TAB; if (TAB === "levels") w5attach(); m.scrollTop = keep; ringAnim(m); edgeBind(m); LASTY = m.scrollTop; ACC = 0; FOLDLOCK = Date.now() + 400; if (keep < 40) document.body.classList.remove("tsmall");
   $$("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB)); tabsPill();
   const pg = $("#pager"); if (pg) pg.addEventListener("scroll", () => { const i = Math.round(pg.scrollLeft / pg.clientWidth); $$(".pdots i").forEach((d, k) => d.classList.toggle("on", k === i)); }, { passive: true });
   renderPage();
@@ -1958,48 +1958,10 @@ ACT.ringMode = el => {
 // Rule 7: the score has to show its working.
 ACT.tabTo = el => { SCROLL[TAB] = $("#main").scrollTop; TAB = el.dataset.tab; render(); if (el.dataset.sub === "history") ACT.history(); };
 
-// ===== Workout tab =====
-function dayBtn(x, d, extra) { const dk = dayKeyFor(x); return '<button class="day press' + (doneOn(x) ? " done" : "") + (x === d ? " today" : "") + (x < d && !doneOn(x) ? " past" : "") + '" data-a="' + (dk ? "preview" : "noop") + '" data-day="' + (dk || "") + '">' + +x.slice(8) + "<span>" + DAY2[dow(x)] + "</span>" + (extra || "") + "</button>"; }
-function vWorkoutTab() {
-  const d = today(), d0 = weekSun(d), wk = programWeek(d);
-  let h = head("Workout", "", '<button class="ib' + (CALOPEN ? " inv" : "") + '" data-a="calToggle" aria-label="Calendar">' + I.cal + '</button><button class="ib" data-a="createMenu" aria-label="Create">' + I.plus + '</button><button class="ib" data-a="woMore" aria-label="More">' + I.kebab + "</button>");
-  if (!CALOPEN) h += '<div class="week">' + Array.from({ length: 7 }, (_, i) => dayBtn(addDays(d0, i), d)).join("") + "</div>";
-  else {
-    const start = addDays(d0, -21); h += '<div class="calx">';
-    for (let w = 0; w < 9; w++) {
-      const row = Array.from({ length: 7 }, (_, i) => addDays(start, w * 7 + i));
-      h += '<div class="cxr">' + row.map((x, i) => (w === 0 && i === 0) ? '<button class="ib inv cxup" data-a="calToggle" aria-label="Close calendar">' + I.up + "</button>" : dayBtn(x, d)).join("") + "</div>";
-      const first = row.findIndex(x => x.slice(8) === "01");
-      if (first >= 0) h += '<div class="cxm"><span style="grid-column:' + (first + 1) + '">' + MONTHS_LONG[+row[first].slice(5, 7) - 1].slice(0, 3) + " '" + row[first].slice(2, 4) + "</span></div>";
-    }
-    h += "</div>";
-  }
-  h += "</div><div class='body-pad'>";
-  const act = activeSession();
-  if (act) h += '<button class="prompt press" data-a="resume" style="width:100%;text-align:left"><div class="m"><b>' + esc(act.name) + '</b><span class="small">In progress · ' + sessionSets(act.id).length + (sessionSets(act.id).length === 1 ? " set" : " sets") + ' logged</span></div><span class="ul">Resume</span></button>';
-  h += '<div class="sec"><h2>Active Program</h2><button class="ul" data-a="weeksInfo">Week ' + wk + "</button></div>";
-  h += '<div class="card"><button class="prog-h" data-a="progToggle"><div class="picon">' + I.rocket + '</div><div class="m"><b>' + esc(PROGRAM_NAME) + '</b><span class="sub">6 workouts</span></div><span class="cv' + (PROGOPEN ? "" : " closed") + '">' + I.up + "</span></button>";
-  if (PROGOPEN) for (let i = 0; i < 7; i++) {
-    const x = addDays(d0, i), dk = dayKeyFor(x), isToday = x === d;
-    if (!dk) { h += '<div class="wrow' + (isToday ? " today" : "") + '"><div class="m"><div class="dlbl">' + WEEKDAYS[i] + '</div><b>Rest Day</b></div><span class="cb' + (x < d ? " on" : "") + '">' + I.tick + "</span></div>"; continue; }
-    h += wRow(dk, x, isToday);
-  }
-  h += "</div>";
-  h += '<div class="sec"><h2>Workout Library</h2><button class="ul" data-a="libToggle">' + (LIBOPEN ? "Collapse" : "Expand") + "</button></div>";
-  if (LIBOPEN) h += '<div class="card">' + DAY_KEYS.map(k => wRow(k, null, false)).join("") + "</div>";
-  return h + "</div>";
-}
-function wRow(dk, x, isToday) {
-  const items = itemsForDay(dk, x || today()), names = items.map(it => (getEx(it.ex) || {}).n).join(", "), mus = [];
-  items.forEach(it => tagsOf(it.ex).forEach(m => { if (!mus.includes(m)) mus.push(m); }));
-  return '<button class="wrow press' + (isToday ? " today" : "") + '" data-a="preview" data-day="' + dk + '"><div class="m">' + (x ? '<div class="dlbl">' + WEEKDAYS[dow(x)] + (isToday ? " · Today" : "") + "</div>" : "") + "<b>" + esc(DAYS[dk].name) + '</b><div class="ex">' + esc(names) + '</div><div class="tags">' + mus.slice(0, 6).map(m => '<span class="tag">' + esc(m) + "</span>").join("") + "</div></div>" + (x ? '<span class="cb' + (doneOn(x) ? " on" : "") + '">' + I.tick + "</span>" : I.chev) + "</button>";
-}
-ACT.calToggle = () => { CALOPEN = !CALOPEN; haptic(); SCROLL.workout = 0; render(); };
-ACT.libToggle = () => { LIBOPEN = !LIBOPEN; SCROLL.workout = $("#main").scrollTop; render(); };
+// ===== Workout tab: dash5.js (15.0) =====
 ACT.woMore = () => openSheet("More", "", optRow(I.empty, "Start Empty Workout", "", "emptyWorkout", "", "chev") + optRow(I.hist, "Workout History", "", "history", "", "chev") + optRow(I.cal, "Month Calendar", "", "calendar", "", "chev") + optRow(I.book, "Program Weeks", "Week " + programWeek(today()), "weeksInfo", "", "chev"));
 ACT.createMenu = () => openSheet("Create", "", optRow(I.empty, "New Workout", "Start an empty workout and add exercises", "emptyWorkout", "", "chev") + optRow(I.cal, "Train a different day", "Pick any workout from your plan", "pickDay", "", "chev"));
 ACT.noop = () => toast("Saturday is your rest day");
-ACT.progToggle = () => { PROGOPEN = !PROGOPEN; SCROLL.workout = $("#main").scrollTop; render(); };
 ACT.weeksInfo = () => openSheet("Week " + programWeek(today()), "How your sets build up", '<div class="kv"><span>Weeks 1 and 2</span><b>2 sets, 3 RIR</b></div><div class="kv"><span>Weeks 3 and 4</span><b>Planned sets</b></div><div class="kv"><span>Week 5 on</span><b>Extra sets on priorities</b></div><p class="hint" style="margin-top:14px">RIR means reps left in the tank. 3 RIR means you stop when you could still do 3 more good reps.</p>');
 ACT.resume = () => { closeSheet(); closeDialog(); STACK = []; PAGE = { kind: "log" }; LOGI = null; renderPage(); };
 
@@ -2473,160 +2435,7 @@ ACT.measureSheet = () => {
 };
 ACT.saveMeas = () => { gpClose(); const p = {}; MEAS.forEach(([k]) => { const v = numIn(GV["m:" + k]); if (v != null) p[k] = v; }); if (!Object.keys(p).length) return toast("Type at least one"); addEvent("measure.logged", p); closeSheet(); toast("Saved"); render(); };
 
-// ===== Levels =====
-function levelMap() { const mv = muscleSets(7 * LVRANGE, today()), lv = {}; ALL_MUSCLES.forEach(m => { const v = (mv[m] || 0) / LVRANGE; lv[m] = v > 0 ? Math.min(1, 0.15 + v / 18) : 0; }); return { mv, lv }; }
-function vLevels() {
-  const { mv } = levelMap();
-  let h = "<div class='body-pad'>";
-  h += '<div class="b3w"><div id="b3slot" class="b3slot"></div><button class="b2name" id="b3name" data-a="b2Open" hidden></button><button class="ib b3home" data-a="b3Home" aria-label="Reset view">' + I.rotate + '</button><div class="mcard" id="b3card"></div></div>';
-  h += '<div class="legend"><i></i>Average weekly sets over <button data-a="lvRange">' + LVRANGE + "-week " + I.down + "</button></div>";
-  ["Upper", "Lower"].forEach(g => {
-    h += "<h2>" + g + ' Body Levels</h2><div class="card">' + MUSCLE_GROUPS[g].map(m => { const v = (mv[m] || 0) / LVRANGE; return '<button class="lvrow press" data-a="muscle" data-m="' + esc(m) + '"><div class="thumb">' + muscleThumb(m) + '</div><div class="m"><b>' + esc(m) + "</b><span>" + fmtKg(Math.round(v * 10) / 10) + " sets</span></div></button>"; }).join("") + "</div>";
-  });
-  return h + "</div>";
-}
-// ---- the body: 4 painted views (front, side, back, side). Red by default; the tapped muscle turns blue.
-// No canvas pixel reads anywhere (iPhone adds noise to those): tap maps come as small run-length files, masks as PNGs.
-const BV = ["front", "faceleft", "back", "faceright"], BMW = 750, BMH = 1536, BDIR = "body-v4/";
-// body centre and half-width of the waist in each painting (picture pixels), used to make one picture turn into the next
-const BCX = [372, 379, 376, 358], BHW = [115, 77, 115, 82];
-const BOPEN = { "Upper Chest": "Chest", "Mid Chest": "Chest", "Lower Chest": "Chest", "Outer Calf": "Calves", "Inner Calf": "Calves", Abductors: "Glutes" };
-const B2 = { el: null, maps: {}, G: null, pos: 0, z: 1, px: 0, py: 0, sel: null, anim: 0, live: false };
-function attachBody2d() {
-  const slot = $("#b3slot"); if (!slot) return;
-  if (!B2.el) b2Build();
-  slot.appendChild(B2.el); b2Layout(); b2Name();
-}
-function b2Build() {
-  const el = B2.el = document.createElement("div"); el.className = "b2";
-  el.innerHTML = '<div class="b3load"><i></i>Loading body...</div><div class="b2stage">' + BV.map(v => '<div class="b2v" data-v="' + v + '"><img class="b2base" alt="" draggable="false" src="' + BDIR + v + '.webp"><img class="b2pick" alt="" draggable="false" src="' + BDIR + v + '-blue.webp"></div>').join("") + '</div>';
-  const first = $(".b2v[data-v=front] .b2base", el), done = () => { const l = $(".b3load", el); if (l) l.remove(); };
-  if (first.complete) done(); else first.addEventListener("load", done);
-  fetch(BDIR + "info.json").then(r => r.json()).then(info => {
-    B2.G = info.G;
-    return Promise.all(BV.map(v => fetch(BDIR + v + ".bin").then(r => r.arrayBuffer()).then(buf => {
-      const b = new Uint8Array(buf), L = new Uint8Array(BMW * BMH); let p = 0;
-      for (let i = 0; i + 2 < b.length; i += 3) { const lab = b[i], n = b[i + 1] | (b[i + 2] << 8); if (lab) L.fill(lab, p, p + n); p += n; }
-      B2.maps[v] = L;
-    })));
-  }).catch(e => console.error(e));
-  b2Gestures(el);
-  new ResizeObserver(() => b2Layout()).observe(el);
-}
-function b2Layout() {
-  const el = B2.el; if (!el || !el.isConnected) return; const W = el.clientWidth, H = el.clientHeight; if (!W || !H) return;
-  const T = 14, Bt = 22; B2.W = W; B2.H = H; B2.bh = H - T - Bt; B2.bw = B2.bh * 1500 / 3072; B2.T = T; b2Paint();
-}
-// while a finger is on the screen the stage is scaled with a transform (fast); when it lifts, the real size is set so the picture redraws sharp
-function b2Paint() {
-  const el = B2.el; if (!el || !B2.W) return; const n = BV.length, p = ((B2.pos % n) + n) % n, i0 = Math.floor(p), f = p - i0, i1 = (i0 + 1) % n;
-  const sm = t => t * t * (3 - 2 * t), bw = (B2.bw || 1) * (B2.live ? 1 : B2.z), px = d => d / BMW * bw;
-  // during a turn: the leaving body narrows toward the next body's width, the arriving one widens from the leaving body's width
-  const kA = BHW[i1] / BHW[i0], kB = BHW[i0] / BHW[i1], e = sm(f);
-  $$(".b2v", el).forEach((v, i) => {
-    let o = 0, sx = 1, dx = 0, z = 0, br = 1;
-    const centre = px(BMW / 2 - BCX[i]);
-    if (i === i0) { sx = 1 + (kA - 1) * e; o = 1 - sm(Math.max(0, Math.min(1, (f - 0.5) / 0.3))); dx = centre; z = 1; }
-    else if (i === i1 && f > 0) { sx = kB + (1 - kB) * e; o = sm(Math.max(0, Math.min(1, (f - 0.28) / 0.34))); dx = centre; z = 2; }
-    v.style.opacity = o; v.style.visibility = o > 0.002 ? "visible" : "hidden"; v.style.zIndex = z;
-    v.style.transform = "translateX(" + dx + "px) scaleX(" + sx + ")";
-  });
-  const st = $(".b2stage", el), cx = B2.W / 2 + B2.px, cy = B2.T + B2.bh / 2 + B2.py;
-  if (B2.live) { st.style.width = B2.bw + "px"; st.style.height = B2.bh + "px"; st.style.left = (B2.W - B2.bw) / 2 + "px"; st.style.top = B2.T + "px"; st.style.transform = "translate(" + B2.px + "px," + B2.py + "px) scale(" + B2.z + ")"; }
-  else { const w = B2.bw * B2.z, h = B2.bh * B2.z; st.style.transform = ""; st.style.width = w + "px"; st.style.height = h + "px"; st.style.left = cx - w / 2 + "px"; st.style.top = cy - h / 2 + "px"; }
-  el.classList.toggle("zoomed", B2.z > 1.01);
-}
-function b2Select(g) {
-  B2.sel = g; const G = B2.G || [], gi = g ? G.indexOf(g) + 1 : 0;
-  BV.forEach(v => {
-    const pk = $('.b2v[data-v="' + v + '"] .b2pick', B2.el), has = gi && B2.maps[v] && B2.maps[v].indexOf(gi) >= 0;
-    if (!has) { pk.classList.remove("on"); return; }
-    const u = "url(" + BDIR + "m/" + v + "-" + gi + ".png)"; pk.style.webkitMaskImage = pk.style.maskImage = u; pk.classList.add("on");
-  });
-  b2Name();
-}
-function b2Name() {
-  const b = $("#b3name"), c = $("#b3card"); if (b) b.hidden = true; if (!c) return;
-  if (!B2.sel) { c.classList.remove("on"); return; }
-  // the tapped muscle's numbers, right under the body: no scrolling needed
-  const m = BOPEN[B2.sel] || B2.sel, d = today(), w1 = muscleSets(7, d)[m] || 0, w4 = (muscleSets(28, d)[m] || 0) / 4, from = addDays(d, -27), cnt = {};
-  Object.values(S.sets).forEach(x => { if (x.w || x.d < from || x.d > d || !tagsOf(x.exId).includes(m)) return; cnt[x.exId] = (cnt[x.exId] || 0) + 1; });
-  const top = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).slice(0, 3);
-  const sub = B2.sel !== m ? '<span class="mcs">' + esc(B2.sel) + "</span>" : "";
-  c.innerHTML = '<button class="mch press" data-a="b2Open"><div><b>' + esc(m) + "</b>" + sub + "</div>" + I.chev + "</button>"
-    + '<div class="mcn"><div><b>' + fmtKg(Math.round(w1 * 10) / 10) + '</b><span>Sets this week</span></div><div><b>' + fmtKg(Math.round(w4 * 10) / 10) + "</b><span>4-week average</span></div></div>"
-    + (top.length ? '<div class="mce">' + top.map(x => '<button class="press" data-a="openEx" data-ex="' + x + '"><span>' + esc((getEx(x) || {}).n || x) + "</span><em>" + cnt[x] + " sets</em></button>").join("") + "</div>"
-      : '<p class="mc0">No sets for this muscle in the last 4 weeks.</p>');
-  c.classList.add("on");
-}
-function b2Hit(cx, cy) {
-  const n = BV.length, v = BV[Math.round(((B2.pos % n) + n) % n) % n], L = B2.maps[v]; if (!L || !B2.G) return null;
-  const r = $('.b2v[data-v="' + v + '"]', B2.el).getBoundingClientRect(), X = Math.floor((cx - r.left) / r.width * BMW), Y = Math.floor((cy - r.top) / r.height * BMH);
-  for (let rad = 0; rad <= 10; rad += 2) for (let dy = -rad; dy <= rad; dy += 2) for (let dx = -rad; dx <= rad; dx += 2) {
-    const x = X + dx, y = Y + dy; if (x < 0 || y < 0 || x >= BMW || y >= BMH) continue; const g = L[y * BMW + x]; if (g) return B2.G[g - 1];
-  }
-  return null;
-}
-function b2Clamp() {
-  B2.z = Math.max(1, Math.min(4, B2.z));
-  const mx = Math.max(0, (B2.bw * B2.z - B2.W) / 2 + 40), my = Math.max(0, (B2.bh * B2.z - B2.H) / 2 + 40);
-  if (B2.z <= 1.001) { B2.px = 0; B2.py = 0; } else { B2.px = Math.max(-mx, Math.min(mx, B2.px)); B2.py = Math.max(-my, Math.min(my, B2.py)); }
-}
-function b2Animate(to, ms) {
-  cancelAnimationFrame(B2.anim); B2.live = true; const from = { pos: B2.pos, z: B2.z, px: B2.px, py: B2.py }, t0 = performance.now(), e = t => 1 - Math.pow(1 - t, 3.2);
-  const step = now => { const t = Math.min(1, (now - t0) / ms), k = e(t); for (const key in to) B2[key] = from[key] + (to[key] - from[key]) * k; b2Paint(); if (t < 1) B2.anim = requestAnimationFrame(step); else { B2.pos = ((Math.round(B2.pos) % 4) + 4) % 4; B2.live = false; b2Paint(); } };
-  B2.anim = requestAnimationFrame(step);
-}
-function b2ZoomAt(cx, cy, z) {
-  const r = B2.el.getBoundingClientRect(), ox = cx - r.left - B2.W / 2, oy = cy - r.top - (B2.T + B2.bh / 2), k = z / B2.z;
-  B2.px = ox - (ox - B2.px) * k; B2.py = oy - (oy - B2.py) * k; B2.z = z;
-}
-function b2Gestures(el) {
-  const P = new Map(); let mode = null, sx = 0, sy = 0, st = 0, spos = 0, lastX = 0, lastY = 0, lastT = 0, vel = 0, pinch = null, lastTap = 0, tapX = 0, tapY = 0;
-  const settle = () => { B2.live = false; b2Paint(); };
-  el.addEventListener("pointerdown", e => {
-    if (e.target.closest("button")) return; cancelAnimationFrame(B2.anim);
-    P.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { el.setPointerCapture(e.pointerId); } catch (_) {}
-    if (P.size === 1) { mode = "maybe"; sx = lastX = e.clientX; sy = lastY = e.clientY; st = lastT = performance.now(); spos = B2.pos; vel = 0; }
-    else if (P.size === 2) { const [a, b] = [...P.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: B2.z, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; mode = "pinch"; B2.live = true; if (Math.abs(B2.pos - Math.round(B2.pos)) > 0.001) B2.pos = Math.round(B2.pos) % 4; b2Paint(); }
-  });
-  el.addEventListener("pointermove", e => {
-    if (!P.has(e.pointerId)) return; P.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (mode === "pinch" && P.size >= 2) {
-      const [a, b] = [...P.values()], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, d = Math.hypot(a.x - b.x, a.y - b.y);
-      B2.px += mx - pinch.mx; B2.py += my - pinch.my; pinch.mx = mx; pinch.my = my;
-      b2ZoomAt(mx, my, Math.max(0.85, Math.min(4.5, pinch.z * d / pinch.d))); b2Paint(); e.preventDefault(); return;
-    }
-    const dx = e.clientX - sx, dy = e.clientY - sy;
-    if (mode === "maybe" && Math.hypot(dx, dy) > 8) { mode = B2.z > 1.01 ? "pan" : Math.abs(dx) > Math.abs(dy) ? "turn" : "scroll"; if (mode !== "scroll") B2.live = true; }
-    const now = performance.now();
-    if (mode === "turn") { B2.pos = spos - dx / (B2.W * 0.7); if (now > lastT) vel = vel * 0.4 + 0.6 * (e.clientX - lastX) / (now - lastT); lastX = e.clientX; lastT = now; b2Paint(); e.preventDefault(); }
-    else if (mode === "pan") { B2.px += e.clientX - lastX; B2.py += e.clientY - lastY; lastX = e.clientX; lastY = e.clientY; b2Clamp(); b2Paint(); e.preventDefault(); }
-  });
-  const end = e => {
-    if (!P.has(e.pointerId)) return; P.delete(e.pointerId); const was = mode;
-    if (was === "pinch") { if (P.size === 1) { const [a] = [...P.values()]; mode = "pan"; lastX = a.x; lastY = a.y; return; } if (B2.z < 1.05) b2Animate({ z: 1, px: 0, py: 0 }, 220); else { b2Clamp(); settle(); } mode = null; return; }
-    if (P.size) return; mode = null;
-    if (was === "turn") { const v = performance.now() - lastT > 90 ? 0 : -vel / (B2.W * 0.55) * 1000; let tgt = Math.round(B2.pos + v * 0.28); if (Math.abs(v) > 0.6 && tgt === Math.round(B2.pos)) tgt += Math.sign(v); const dist = Math.abs(tgt - B2.pos); b2Animate({ pos: tgt }, Math.min(900, 280 + dist * 260)); return; }
-    if (was === "pan") { settle(); return; }
-    if (was === "maybe" && e.type === "pointerup" && performance.now() - st < 400) {
-      const now = performance.now();
-      if (now - lastTap < 300 && Math.hypot(e.clientX - tapX, e.clientY - tapY) < 30) { lastTap = 0; if (B2.z > 1.01) b2Animate({ z: 1, px: 0, py: 0 }, 260); else { const z0 = B2.z, px0 = B2.px, py0 = B2.py; b2ZoomAt(e.clientX, e.clientY, 2.4); b2Clamp(); const to = { z: B2.z, px: B2.px, py: B2.py }; B2.z = z0; B2.px = px0; B2.py = py0; b2Animate(to, 260); } return; }
-      lastTap = now; tapX = e.clientX; tapY = e.clientY;
-      if (Math.abs(B2.pos - Math.round(B2.pos)) > 0.01) return;
-      const g = b2Hit(e.clientX, e.clientY);
-      if (g && g === B2.sel) { ACT.b2Open(); return; }  // second tap on the blue muscle opens it
-      if (g) haptic(); b2Select(g);
-    }
-  };
-  el.addEventListener("pointerup", end); el.addEventListener("pointercancel", end);
-  ["gesturestart", "gesturechange"].forEach(t => el.addEventListener(t, e => e.preventDefault()));
-  el.addEventListener("touchmove", e => { if (e.touches.length > 1 || B2.z > 1.01) e.preventDefault(); }, { passive: false });
-}
-ACT.b2Open = () => { if (!B2.sel) return; const m = BOPEN[B2.sel] || B2.sel; ACT.muscle({ dataset: { m } }); };
-ACT.b3Home = () => { b2Select(null); b2Animate({ pos: Math.round(B2.pos / 4) * 4, z: 1, px: 0, py: 0 }, 300); };
-ACT.flip = () => { FLIP = FLIP === "front" ? "back" : "front"; SCROLL.levels = $("#main").scrollTop; render(); };
-ACT.lvRange = () => { LVRANGE = LVRANGE === 1 ? 4 : 1; SCROLL.levels = $("#main").scrollTop; render(); };
+// ===== Progress tab: dash5.js (15.0) =====
 // ===== Profile and Settings =====
 function weekStreak() {
   const fin = sessionsSorted().filter(x => x.endTs && sessionSets(x.id).length).map(x => x.d); if (!fin.length) return 0;
@@ -4941,3 +4750,242 @@ ACT.n4ghOff = () => {
   n4ghSet({ tok: null, exp: 0, on: false, need: false, email: null }); localStorage.removeItem(N4GHD_KEY);
   Object.values(N4DAY).forEach(r => { delete r._kb; }); haptic(); toast("Fitbit disconnected"); renderPage(true);
 };
+
+// ===== NitFit 15.0: the new Workout tab and the new Progress tab (Dec 15 2026) =====
+// Built from scratch. One big thing on top of each page, our own muscle paintings instead of icons,
+// very few words. Workout reads your real plan and real log (Start opens the real logging screen).
+// Progress reads the same sample weeks as Home until real data takes over Home too.
+
+const W5MUS = ["Chest", "Upper Back", "Lats", "Traps", "Front Delts", "Side Delts", "Rear Delts", "Biceps", "Triceps", "Forearms", "Neck", "Abs", "Obliques", "Lower Back", "Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
+const W5VIEW = {
+  front: ["Chest", "Traps", "Front Delts", "Side Delts", "Biceps", "Forearms", "Neck", "Abs", "Obliques", "Glutes", "Quads", "Adductors", "Calves"],
+  back: ["Upper Back", "Lats", "Traps", "Side Delts", "Rear Delts", "Triceps", "Forearms", "Neck", "Lower Back", "Glutes", "Hamstrings", "Adductors", "Calves"],
+};
+const W5I = {
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M8 5.6v12.8c0 .8.9 1.3 1.6.9l10.2-6.4c.6-.4.6-1.3 0-1.7L9.6 4.7C8.9 4.3 8 4.8 8 5.6z" fill="currentColor"/></svg>',
+  tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2L18.5 7.8"/></svg>',
+  chev: '<svg viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>',
+  hist: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3.5 4.5V9H8"/><path d="M12 7.5V12l3 2"/></svg>',
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4L3.5 7.5 7 11"/><path d="M3.5 7.5H16a4.5 4.5 0 0 1 0 9h-1"/><path d="M17 20l3.5-3.5L17 13"/></svg>',
+  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/></svg>',
+};
+const w5dayImg = dk => "w5/day-" + dk + ".webp";
+// leg days: the picture slides up so the legs show, not the head
+const w5low = dk => { const m = w5dayMus(dk)[0]; return !!m && ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"].includes(m); };
+const w5mins = items => Math.round(items.reduce((a, it) => a + (it.n || 0) * 2.3, 0) / 5) * 5;
+function w5weekStart(d) { const mon = n4c().wkStart === "mon"; return addDays(d, -((dow(d) + (mon ? 6 : 0)) % 7)); }
+function w5dayMus(dk) {
+  const w = {}; planFor(dk).forEach(it => tagsOf(it.ex).forEach((m, i) => { w[m] = (w[m] || 0) + (it.sets || 3) * (i ? 0.5 : 1); }));
+  return Object.keys(w).sort((a, b) => w[b] - w[a]);
+}
+function w5nextDay(d) { for (let i = 1; i <= 7; i++) { const x = addDays(d, i), dk = dayKeyFor(x); if (dk) return { x, dk }; } return null; }
+const w5when = (x, d) => x === addDays(d, 1) ? "tomorrow" : WEEKDAYS[dow(x)];
+
+// ---------- WORKOUT ----------
+function vWorkout5() {
+  const d = today(), dk = dayKeyFor(d), wk = programWeek(d), act = activeSession();
+  const doneS = sessionsSorted().filter(s => s.d === d && s.endTs && sessionSets(s.id).length);
+  let h = '<div class="n4-dhead"><h1 class="n4-lt">Workout</h1><button class="w5-ib press" data-a="createMenu" aria-label="New workout">' + W5I.plus + "</button></div><div class=\"n4-dpad\">";
+
+  // 1. TODAY: the one big thing
+  let eb, title, meta, mus = [], img, btn, open = "", dim = false, low = false;
+  if (act) {
+    const n = sessionSets(act.id).length, min = Math.max(1, Math.round((Date.now() - Date.parse(act.startTs)) / 60000));
+    eb = "In progress"; title = act.name; meta = [n + (n === 1 ? " set" : " sets") + " logged", min + " min"];
+    img = act.dayKey ? w5dayImg(act.dayKey) : null; if (act.dayKey) { mus = w5dayMus(act.dayKey); low = w5low(act.dayKey); }
+    btn = '<button class="w5-go press" data-a="resume">' + W5I.play + "Resume</button>";
+  } else if (doneS.length) {
+    const s = doneS[doneS.length - 1], n = sessionSets(s.id).length, min = Math.max(1, Math.round((Date.parse(s.endTs) - Date.parse(s.startTs)) / 60000));
+    eb = "Done today"; title = s.name; meta = [n + " sets", min + " min"]; img = s.dayKey ? w5dayImg(s.dayKey) : null; if (s.dayKey) { mus = w5dayMus(s.dayKey); low = w5low(s.dayKey); }
+    btn = '<button class="w5-go w5-quiet press" data-a="viewSession" data-id="' + s.id + '">View workout</button>';
+  } else if (dk) {
+    const items = itemsForDay(dk, d), sets = items.reduce((a, it) => a + it.n, 0);
+    eb = WEEKDAYS[dow(d)] + " · Week " + wk; title = DAYS[dk].name; meta = [items.length + " exercises", sets + " sets", "About " + w5mins(items) + " min"];
+    mus = w5dayMus(dk); img = w5dayImg(dk); low = w5low(dk); open = ' data-a="preview" data-day="' + dk + '"';
+    btn = '<button class="w5-go press" data-a="w5go" data-day="' + dk + '">' + W5I.play + "Start Workout</button>";
+  } else {
+    const nx = w5nextDay(d);
+    eb = WEEKDAYS[dow(d)] + " · Week " + wk; title = "Rest day"; meta = nx ? ["Next: " + DAYS[nx.dk].name + ", " + w5when(nx.x, d)] : [];
+    img = nx ? w5dayImg(nx.dk) : null; dim = true; low = nx ? w5low(nx.dk) : false;
+    btn = '<button class="w5-go w5-quiet press" data-a="pickDay">Train anyway</button>';
+  }
+  h += '<div class="n4-card w5-hero' + (dim ? " w5-dim" : "") + (low ? " w5-low" : "") + '"' + open + ">"
+    + (img ? '<div class="w5-glow"></div><img class="w5-hbody" alt="" decoding="async" src="' + img + '">' : "")
+    + '<div class="w5-ht"><span class="w5-eb">' + esc(eb) + '</span><b class="w5-h1">' + esc(title) + "</b>"
+    + meta.map(t => '<span class="w5-hm">' + esc(t) + "</span>").join("")
+    + (mus.length ? '<span class="w5-hmus">' + mus.slice(0, 3).map(esc).join("<br>") + "</span>" : "") + "</div>" + btn + "</div>";
+
+  // 2. THIS WEEK: seven days, no dates to pick
+  const s0 = w5weekStart(d); let planned = 0, done = 0, cells = "";
+  for (let i = 0; i < 7; i++) {
+    const x = addDays(s0, i), k = dayKeyFor(x), dn = doneOn(x);
+    if (k) planned++; if (dn) done++;
+    const st = dn ? "on" : !k ? "rest" : x === d ? "now" : x < d ? "miss" : "plan";
+    cells += '<button class="w5-wd press ' + (x === d ? "w5-today " : "") + '" ' + (k ? 'data-a="preview" data-day="' + k + '"' : 'data-a="w5rest"') + ' aria-label="' + WEEKDAYS[dow(x)] + '"><span>' + WEEKDAYS[dow(x)][0] + '</span><i class="w5-' + st + '">' + (dn ? W5I.tick : "") + "</i></button>";
+  }
+  h += '<div class="n4-card w5-week"><div class="w5-wh"><b class="n4-ct">This week</b><span class="w5-wn"><b class="n">' + done + "</b> of " + planned + " done</span></div><div class=\"w5-wr\">" + cells + "</div></div>";
+
+  // 3. THE PLAN: six workouts as cards you swipe, next one first
+  const order = []; for (let i = 0; i < 7; i++) { const x = addDays(d, i), k = dayKeyFor(x); if (k && !order.some(o => o.k === k)) order.push({ k, x }); }
+  DAY_KEYS.forEach(k => { if (!order.some(o => o.k === k)) order.push({ k, x: null }); });
+  h += '<div class="w5-sh"><b>' + esc(PROGRAM_NAME) + '</b><button class="w5-shr press" data-a="weeksInfo">Week ' + wk + "</button></div>";
+  h += '<div class="w5-rail">' + order.map(({ k, x }) => {
+    const items = itemsForDay(k, d), dn = x && x !== d ? false : (x === d && doneS.length > 0);
+    const when = x === d ? "Today" : x ? (x === addDays(d, 1) ? "Tomorrow" : WEEKDAYS[dow(x)]) : "";
+    return '<div class="n4-card w5-rc press' + (w5low(k) ? " w5-low" : "") + '" data-a="preview" data-day="' + k + '"><img class="w5-rb" alt="" loading="lazy" decoding="async" src="' + w5dayImg(k) + '"><div class="w5-rf"></div>'
+      + (dn ? '<i class="w5-rdone">' + W5I.tick + "</i>" : "")
+      + '<button class="w5-rp press" data-a="w5go" data-day="' + k + '" aria-label="Start ' + esc(DAYS[k].name) + '">' + W5I.play + "</button>"
+      + '<div class="w5-rt">' + (when ? '<span class="w5-rw">' + when + "</span>" : "") + "<b>" + esc(DAYS[k].name) + "</b><span>" + items.length + " exercises</span></div></div>";
+  }).join("") + "</div>";
+
+  // 4. MORE, one tap away
+  const row = (ic, t, a) => '<button class="w5-row press" data-a="' + a + '"><i class="w5-ri">' + ic + "</i><span>" + t + '</span><em class="w5-rc2">' + W5I.chev + "</em></button>";
+  h += '<div class="n4-card w5-list">' + row(W5I.hist, "Workout history", "history") + row(W5I.cal, "Calendar", "calendar") + row(W5I.swap, "Train a different day", "pickDay") + row(W5I.book, "How your weeks build", "weeksInfo") + "</div>";
+  h += '<div class="n4-card w5-list"><button class="w5-row w5-blue press" data-a="emptyWorkout"><i class="w5-ri">' + W5I.plus + "</i><span>Start empty workout</span></button></div>";
+  return '<div class="n4 w5x" data-w5="workout">' + h + "</div></div>";
+}
+ACT.w5rest = () => toast("Rest day. Recovery is part of the plan.");
+
+// Start: a short 3, 2, 1 with today's muscles behind it, then the real logging screen. Tap to skip.
+ACT.w5go = el => {
+  if (activeSession()) return ACT.resume();
+  const dk = el.dataset.day; if (!dk || !DAYS[dk]) return;
+  haptic();
+  const go = () => { if (!ov.isConnected) return; clearTimeout(ov._t); ov.classList.add("w5-out"); setTimeout(() => ov.remove(), 260); ACT.start({ dataset: { day: dk } }); };
+  const ov = document.createElement("div"); ov.className = "n4 w5-cd";
+  const C = 2 * Math.PI * 96;
+  ov.innerHTML = '<img class="w5-cdb" alt="" src="' + w5dayImg(dk) + '"><div class="w5-cdr"><svg viewBox="0 0 220 220"><circle cx="110" cy="110" r="96" class="w5-cdt"/><circle cx="110" cy="110" r="96" class="w5-cda" stroke-dasharray="' + C.toFixed(1) + '" stroke-dashoffset="0"/></svg><b class="w5-cdn">3</b></div><span class="w5-cdl">' + esc(DAYS[dk].name) + '</span><span class="w5-cds">Tap to skip</span>';
+  ov.addEventListener("click", e => { e.stopPropagation(); go(); });
+  document.body.appendChild(ov);
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) { ov._t = setTimeout(go, 400); return; }
+  const arc = ov.querySelector(".w5-cda"), num = ov.querySelector(".w5-cdn");
+  requestAnimationFrame(() => { ov.classList.add("w5-in"); arc.style.transition = "stroke-dashoffset 2.7s linear"; arc.style.strokeDashoffset = C.toFixed(1); });
+  let n = 3;
+  const tick = () => { n--; if (n <= 0) { ov._t = setTimeout(go, 220); return; } num.classList.remove("w5-pop"); void num.offsetWidth; num.textContent = n; num.classList.add("w5-pop"); haptic(); ov._t = setTimeout(tick, 900); };
+  num.classList.add("w5-pop"); ov._t = setTimeout(tick, 900);
+};
+
+// ---------- PROGRESS DATA ----------
+// Same sample weeks as Home (N4DAY). Each trained day spreads its sets over the muscles that day type trains.
+const W5SPLIT = {
+  l: { Quads: 5, Hamstrings: 3.5, Glutes: 3.5, Adductors: 1.5, Calves: 2.5, "Lower Back": 1.5, Neck: 1.5, Abs: 1 },
+  p: { Chest: 6, "Front Delts": 2.5, "Side Delts": 3, Triceps: 4, Abs: 1, Obliques: 0.8 },
+  u: { Lats: 5, "Upper Back": 4, "Rear Delts": 2.5, Biceps: 3.5, Traps: 1.5, Forearms: 1.5, "Side Delts": 1 },
+};
+W5SPLIT.c = W5SPLIT.p; W5SPLIT.b = W5SPLIT.u;   // older sample weeks call push days c and pull days b
+const W5LIFTS = {
+  l: [["squat", 80, 2.5, [6, 8]], ["rdl", 70, 2.5, [8, 10]], ["leg_press", 140, 5, [10, 12]]],
+  p: [["inc_smith_press", 50, 2.5, [6, 10]], ["flat_db_press", 22, 1, [8, 12]], ["cable_lat_raise", 7.5, 1.25, [12, 15]]],
+  u: [["pulldown", 55, 2.5, [6, 10]], ["chest_sup_row", 40, 2.5, [8, 12]]],
+};
+W5LIFTS.c = W5LIFTS.p; W5LIFTS.b = W5LIFTS.u;
+let W5D = null, W5SEL = null, W5HALF = "Upper";
+const W5SHORT = { inc_smith_press: "Incline Smith", chest_sup_row: "Chest row", rdl: "Romanian DL", pulldown: "Lat pulldown" };
+function w5data() {
+  if (W5D && W5D.key === N4TODAY + n4c().wkStart) return W5D;
+  const days = Object.keys(N4DAY).filter(x => x <= N4TODAY).sort(), first = days[0];
+  const weeks = []; let ws = w5weekStart(first);
+  while (ws <= N4TODAY) { weeks.push({ s: ws, e: addDays(ws, 6), m: {}, sets: 0, n: 0, days: [] }); ws = addDays(ws, 7); }
+  const lifts = {}, cnt = {}; let seed = 7;
+  const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
+  days.forEach(x => {
+    const r = N4DAY[x], wkI = Math.floor((Date.parse(x) - Date.parse(weeks[0].s)) / 864e5 / 7), W = weeks[wkI];
+    if (!W) return; W.days.push({ d: x, on: r.s > 0 });
+    if (!(r.s > 0) || !W5SPLIT[r.t]) return;
+    W.sets += r.s; W.n++;
+    const sp = W5SPLIT[r.t], tot = Object.values(sp).reduce((a, b) => a + b, 0);
+    Object.keys(sp).forEach(m => { W.m[m] = (W.m[m] || 0) + r.s * sp[m] / tot; });
+    (W5LIFTS[r.t] || []).forEach(([id, kg0, step, rr]) => {
+      const k = cnt[id] = (cnt[id] || 0) + 1;
+      const kg = kg0 + step * Math.floor((k - 1) / 2) - (k % 7 === 0 ? step : 0);
+      const reps = rr[0] + Math.floor(rnd() * (rr[1] - rr[0] + 1));
+      (lifts[id] = lifts[id] || []).push({ d: x, kg, reps, e: kg * (1 + reps / 30) });
+    });
+  });
+  // personal records: a session that beats every earlier one for that lift
+  const prs = [];
+  Object.keys(lifts).forEach(id => { let best = 0; lifts[id].forEach(s => { if (s.e > best + 0.01) { if (best) prs.push(Object.assign({ id }, s)); best = s.e; } }); });
+  prs.sort((a, b) => a.d < b.d ? 1 : -1);
+  // week streak: weeks in a row, up to this one, with at least one workout
+  let streak = 0; for (let i = weeks.length - 1; i >= 0; i--) { if (weeks[i].n) streak++; else break; }
+  const total = weeks.reduce((a, w) => a + w.n, 0);
+  return W5D = { key: N4TODAY + n4c().wkStart, weeks, lifts, prs, streak, total, first };
+}
+const w5r = v => Math.round(v * 2) / 2;
+const w5range = W => { const a = W.s, b = W.e > N4TODAY ? N4TODAY : W.e, ma = MONTHS[+a.slice(5, 7) - 1], mb = MONTHS[+b.slice(5, 7) - 1]; return +a.slice(8) + (ma === mb ? "" : " " + ma) + " to " + +b.slice(8) + " " + mb; };
+
+// ---------- PROGRESS ----------
+function vProgress5() {
+  const D = w5data(); if (W5SEL == null || W5SEL >= D.weeks.length) W5SEL = D.weeks.length - 1;
+  let h = '<div class="n4-dhead"><h1 class="n4-lt">Progress</h1></div><div class="n4-dpad">';
+
+  // 1. YOUR BODY, painted by how much you trained each muscle, with a week scrubber under it
+  const view = v => '<div class="w5-bv" data-v="' + v + '"><img class="w5-bd" alt="" decoding="async" src="w5/' + v + '-d.webp">'
+    + W5VIEW[v].map(m => '<i class="w5-ml" data-m="' + esc(m) + '" style="background-image:url(w5/' + v + "-p.webp);-webkit-mask-image:url(w5/mk-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png);mask-image:url(w5/mk-" + v + "-" + m.toLowerCase().replace(/ /g, "") + '.png)"></i>').join("") + "</div>";
+  h += '<div class="w5-map"><div class="w5-bodies">' + view("front") + view("back") + '</div>'
+    + '<div class="w5-sum"><b class="n" id="w5cnt">0</b><span id="w5cntl">muscles trained</span></div><div class="w5-sub" id="w5wk"></div></div>';
+  const mx = Math.max(...D.weeks.map(w => w.sets), 1);
+  h += '<div class="w5-scrub" id="w5scrub" aria-label="Pick a week">' + D.weeks.map((w, i) => '<i data-i="' + i + '" style="--h:' + Math.max(6, Math.round(w.sets / mx * 100)) + '%"></i>').join("") + '</div>'
+    + '<div class="w5-sax"><span>' + +D.weeks[0].s.slice(8) + " " + MONTHS[+D.weeks[0].s.slice(5, 7) - 1] + "</span><span>Drag to go back in time</span><span>This week</span></div>";
+
+  // 2. SETS PER MUSCLE (follows the scrubber)
+  h += '<div class="n4-card w5-spm"><div class="w5-spmh"><b class="n4-ct">Sets per muscle</b><div class="w5-seg2">' + ["Upper", "Lower"].map(g => '<button class="' + (W5HALF === g ? "on" : "") + '" data-a="w5half" data-v="' + g + '">' + g + "</button>").join("") + '</div></div><div id="w5spm"></div>'
+    + '<div class="w5-band"><i></i>10 to 20 sets a week is the growth zone</div></div>';
+
+  // 3. STRENGTH: your main lifts, best estimated one-rep max and how far it moved
+  const main = ["squat", "inc_smith_press", "pulldown", "rdl"].filter(id => D.lifts[id]);
+  h += '<div class="w5-sh"><b>Strength</b></div><div class="w5-g2">' + main.map(id => {
+    const L = D.lifts[id], cur = Math.max(...L.slice(-4).map(s => s.e)), st = Math.max(...L.slice(0, 2).map(s => s.e)), pc = Math.round((cur / st - 1) * 100);
+    const v = L.map(s => s.e), lo = Math.min(...v), hi = Math.max(...v), n = v.length;
+    const pts = v.map((e, i) => (i / (n - 1) * 100).toFixed(1) + "," + (30 - (e - lo) / ((hi - lo) || 1) * 26 - 2).toFixed(1)).join(" ");
+    return '<a class="n4-card w5-st press" data-a="infoSheet" data-ex="' + id + '" data-tab="History"><b class="w5-stn">' + esc(W5SHORT[id] || (getEx(id) || {}).n || id) + '</b><b class="n w5-stv">' + Math.round(cur) + "<small>kg</small></b>"
+      + '<span class="w5-stp">' + (pc >= 0 ? "Up " : "Down ") + Math.abs(pc) + "% since " + MONTHS[+D.first.slice(5, 7) - 1] + "</span>"
+      + '<svg class="w5-sl" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></a>';
+  }).join("") + "</div>";
+  h += '<p class="w5-foot">Best estimated one-rep max in the last 2 weeks.</p>';
+
+  // 4. RECORDS
+  const recent = D.prs.slice(0, 4);
+  if (recent.length) h += '<div class="w5-sh"><b>Records</b></div><div class="n4-card w5-list">' + recent.map(p => {
+    const isNew = (Date.parse(N4TODAY) - Date.parse(p.d)) / 864e5 < 7;
+    return '<button class="w5-pr press" data-a="infoSheet" data-ex="' + p.id + '" data-tab="History"><img class="w5-prt" alt="" loading="lazy" src="thumbs-v3/e-' + p.id + '.webp"><span class="w5-prm"><b>' + esc((getEx(p.id) || {}).n || p.id) + "</b><span>" + fmtKg(p.kg) + " kg × " + p.reps + (isNew ? '<em class="w5-new">New</em>' : "") + "</span></span><span class=\"w5-prd\">" + +p.d.slice(8) + " " + MONTHS[+p.d.slice(5, 7) - 1] + "</span></button>";
+  }).join("") + "</div>";
+
+  // 5. SHOWING UP: week streak and every training day since you started
+  const grid = D.weeks.map(w => '<span class="w5-cw">' + Array.from({ length: 7 }, (_, i) => { const x = addDays(w.s, i), on = N4DAY[x] && N4DAY[x].s > 0, fut = x > N4TODAY || x < D.first; return '<i class="' + (fut ? "w5-cf" : on ? "w5-con" : "") + '"></i>'; }).join("") + "</span>").join("");
+  h += '<div class="w5-sh"><b>Consistency</b></div><div class="n4-card w5-con2"><div class="w5-ck"><b class="n">' + D.streak + '</b><span>week streak</span><em>' + D.total + " workouts since " + +D.first.slice(8) + " " + MONTHS[+D.first.slice(5, 7) - 1] + '</em></div><div class="w5-cg">' + grid + "</div></div>";
+  return '<div class="n4 w5x" data-w5="progress">' + h + "</div></div>";
+}
+ACT.w5half = el => { W5HALF = el.dataset.v; haptic(); $$(".w5-seg2 button").forEach(b => b.classList.toggle("on", b.dataset.v === W5HALF)); w5paint(false); };
+
+// paint the bodies, the count, the list and the scrubber for the picked week
+function w5paint(first) {
+  const root = document.querySelector('[data-w5="progress"]'); if (!root) return;
+  const D = w5data(), W = D.weeks[W5SEL], m = W.m;
+  const lv = v => v >= 1 ? 0.1 + 0.9 * Math.pow(Math.min(1, v / 16), 1.4) : 0;
+  root.querySelectorAll(".w5-ml").forEach((el, i) => { const o = lv(m[el.dataset.m] || 0); if (first) { el.style.transitionDelay = (120 + i * 28) + "ms"; } else el.style.transitionDelay = "0ms"; el.style.opacity = o.toFixed(3); });
+  const trained = W5MUS.filter(x => (m[x] || 0) >= 2).length;   // 2 or more sets in the week counts as trained
+  $("#w5cnt").textContent = trained; $("#w5cntl").textContent = (trained === 1 ? "muscle" : "muscles") + " trained";
+  $("#w5wk").textContent = (W5SEL === D.weeks.length - 1 ? "This week, " : "") + w5range(W) + " · " + W.n + (W.n === 1 ? " workout" : " workouts");
+  root.querySelectorAll("#w5scrub i").forEach(b => b.classList.toggle("on", +b.dataset.i === W5SEL));
+  const list = MUSCLE_GROUPS[W5HALF], on = list.filter(x => (m[x] || 0) >= 2).sort((a, b) => m[b] - m[a]), off = list.filter(x => !((m[x] || 0) >= 2));
+  const MAXS = 24;
+  $("#w5spm").innerHTML = on.map(x => { const v = m[x]; return '<button class="w5-sm press" data-a="muscle" data-m="' + esc(x) + '"><span class="w5-smn">' + esc(x) + '</span><span class="w5-smt"><i class="w5-smz" style="left:' + (10 / MAXS * 100) + "%;width:" + (10 / MAXS * 100) + '%"></i><i class="w5-smb" style="width:' + Math.min(100, v / MAXS * 100).toFixed(1) + '%"></i></span><b class="n w5-smv">' + Math.round(v) + "</b></button>"; }).join("")
+    + (off.length ? '<div class="w5-off">Not trained: ' + off.map(esc).join(", ") + "</div>" : "");
+}
+function w5attach() {
+  const root = document.querySelector('[data-w5="progress"]'); if (!root) return;
+  root.querySelectorAll(".w5-ml").forEach(el => { el.style.transition = "none"; el.style.opacity = 0; });
+  void root.offsetWidth;
+  root.querySelectorAll(".w5-ml").forEach(el => { el.style.transition = ""; });
+  requestAnimationFrame(() => w5paint(true));
+  const sc = $("#w5scrub"); if (!sc) return;
+  const pick = x => { const r = sc.getBoundingClientRect(), n = w5data().weeks.length, i = Math.max(0, Math.min(n - 1, Math.floor((x - r.left) / r.width * n))); if (i !== W5SEL) { W5SEL = i; haptic(); w5paint(false); } };
+  let on = false;
+  sc.addEventListener("pointerdown", e => { on = true; sc.setPointerCapture && sc.setPointerCapture(e.pointerId); pick(e.clientX); });
+  sc.addEventListener("pointermove", e => { if (on) pick(e.clientX); });
+  const up = () => { on = false; }; sc.addEventListener("pointerup", up); sc.addEventListener("pointercancel", up);
+  sc.addEventListener("touchmove", e => { e.stopPropagation(); }, { passive: true });
+}
