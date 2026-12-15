@@ -6,7 +6,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:#000}
+html,body{background:#000;overflow:hidden}
 body{font-family:Inter,-apple-system,"SF Pro Display",system-ui,sans-serif;color:#fff;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01","ss03"}
 #stage{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0}
 .ph{position:absolute;inset:0;overflow:hidden;background:#000}
@@ -265,7 +265,11 @@ D[10]=()=>{
 
 const q=new URLSearchParams(location.search),d=+(q.get('d')||1),z=+(q.get('z')||1),y=+(q.get('y')||0);
 const st=document.getElementById('stage');
+if(q.get('dual')){
+ st.style.cssText='position:absolute;left:0;top:0;width:1600px;height:844px';
+ st.innerHTML=[0,-422].map((yy,i)=>`<div style="position:absolute;left:${i*800}px;top:0;width:780px;height:844px;overflow:hidden"><div style="position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;transform:scale(2) translateY(${yy}px)"><div class="ph">${D[d]()}${SB}${TB}</div></div></div>`).join('');
+}else{
 st.style.transform=`scale(${z}) translateY(${y}px)`;
-st.innerHTML=`<div class="ph">${D[d]()}${SB}${TB}</div>`;
+st.innerHTML=`<div class="ph">${D[d]()}${SB}${TB}</div>`;}
 document.title='d'+d;
 </script></body></html>
