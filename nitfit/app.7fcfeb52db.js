@@ -493,7 +493,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.3";
+const APP_VERSION = "15.4";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -1959,10 +1959,9 @@ ACT.ringMode = el => {
 ACT.tabTo = el => { SCROLL[TAB] = $("#main").scrollTop; TAB = el.dataset.tab; render(); if (el.dataset.sub === "history") ACT.history(); };
 
 // ===== Workout tab: dash5.js (15.0) =====
-ACT.woMore = () => openSheet("More", "", optRow(I.empty, "Start Empty Workout", "", "emptyWorkout", "", "chev") + optRow(I.hist, "Workout History", "", "history", "", "chev") + optRow(I.cal, "Month Calendar", "", "calendar", "", "chev") + optRow(I.book, "Program Weeks", "Week " + programWeek(today()), "weeksInfo", "", "chev"));
+ACT.woMore = () => openSheet("More", "", optRow(I.empty, "Start Empty Workout", "", "emptyWorkout", "", "chev") + optRow(I.hist, "Workout History", "", "history", "", "chev") + optRow(I.cal, "Month Calendar", "", "calendar", "", "chev"));
 ACT.createMenu = () => openSheet("Create", "", optRow(I.empty, "New Workout", "Start an empty workout and add exercises", "emptyWorkout", "", "chev") + optRow(I.cal, "Train a different day", "Pick any workout from your plan", "pickDay", "", "chev"));
 ACT.noop = () => toast("Saturday is your rest day");
-ACT.weeksInfo = () => openSheet("Week " + programWeek(today()), "How your sets build up", '<div class="kv"><span>Weeks 1 and 2</span><b>2 sets, 3 RIR</b></div><div class="kv"><span>Weeks 3 and 4</span><b>Planned sets</b></div><div class="kv"><span>Week 5 on</span><b>Extra sets on priorities</b></div><p class="hint" style="margin-top:14px">RIR means reps left in the tank. 3 RIR means you stop when you could still do 3 more good reps.</p>');
 ACT.resume = () => { closeSheet(); closeDialog(); STACK = []; PAGE = { kind: "log" }; LOGI = null; renderPage(); };
 
 // ===== Workout preview =====
@@ -2204,10 +2203,12 @@ ACT.exOpts = el => {
 };
 let PENDING = null;
 function pickerHtml(act, prefer) {
+  // 15.4: NitFit's own look (was the old copied list): a search field with a glass, big section names, grouped rows
   const by = {}; EXERCISES.forEach(e => { const m = tagsOf(e.id)[0]; (by[m] = by[m] || []).push(e); });
   const order = ALL_MUSCLES.filter(m => by[m]); if (prefer) order.sort((a, b) => (b === prefer) - (a === prefer));
-  return '<div style="position:sticky;top:-6px;background:var(--top);padding:6px 0 8px;z-index:2"><input class="field" id="exSearch" placeholder="Search exercises" autocomplete="off"></div>'
-    + order.map(m => '<div class="sl" data-m>' + esc(m) + '</div><div data-g>' + by[m].map(e => '<button class="opt" data-a="' + act + '" data-ex="' + e.id + '" data-name="' + esc(e.n.toLowerCase()) + '"><div class="thumb" style="width:44px;height:44px">' + thumbFor(e.id) + '</div><div class="m"><b>' + esc(e.n) + "</b><span>" + esc(tagsOf(e.id).join(", ")) + "</span></div></button>").join("") + "</div>").join("");
+  const glass = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>';
+  return '<div class="xp"><div class="xp-s"><label class="xp-f">' + glass + '<input id="exSearch" placeholder="Search" autocomplete="off" aria-label="Search exercises"></label></div>'
+    + order.map(m => '<div class="xp-h" data-m>' + esc(m) + '</div><div class="xp-g" data-g>' + by[m].map(e => '<button class="opt xp-r" data-a="' + act + '" data-ex="' + e.id + '" data-name="' + esc(e.n.toLowerCase()) + '"><span class="xp-t">' + thumbFor(e.id) + '</span><span class="xp-m"><b>' + esc(e.n) + "</b><span>" + esc(tagsOf(e.id).join(", ")) + "</span></span></button>").join("") + "</div>").join("") + "</div>";
 }
 document.addEventListener("input", e => {
   const tr = e.target.closest && e.target.closest(".tr:not(.done)");
@@ -2474,7 +2475,7 @@ function vSettings() {
     + optRow(I.tape, "Waist", "", "openPage", ' data-c="bd" data-k="waist"', "chev") + optRow(I.ruler, "Measurements", "", "measureSheet", "", "chev")
     + optRow(I.clock, "Daily Routine", "", "routine", "", "chev") + optRow(I.book, "Units", "Kilograms and inches", "units", "", "chev") + optRow(I.wand, "Demo data", DEMO ? "On. Fake weeks so you can see the screens" : "Off. Your real data only", "demoTog", "", DEMO ? "tick" : "") + "</div>";
   h += "<h2>Feature Settings</h2><div class='card'>" + optRow(I.dash, "Dashboard", "", "dashCustom", "", "chev") + optRow(I.dumb, "Workout", "", "wsettings", "", "chev")
-    + optRow(I.rocket, "Program Weeks", "Week " + programWeek(today()), "weeksInfo", "", "chev") + optRow(I.hist, "Exercises", "", "openPage", ' data-k="exlist"', "chev") + "</div>";
+    + optRow(I.hist, "Exercises", "", "openPage", ' data-k="exlist"', "chev") + "</div>";
   h += '<h2>Theme</h2><div class="themes">' + [["system", "System"], ["light", "Light"], ["dark", "Dark"]].map(([k, n]) => '<button class="th-c' + (t === k ? " on" : "") + '" data-a="theme" data-v="' + k + '"><div class="th-p ' + k + '"><b>Aa</b><span><i></i><i></i><i></i><i></i></span></div>' + n + "</button>").join("") + "</div>";
   h += "<h2>Data Management</h2><div class='card'>"
     + '<button class="opt" data-a="backup"><span class="oi">' + I.cloud + '</span><div class="m"><b>Backup</b><span>' + esc(st.t) + '</span></div><span class="dotc" style="background:var(--' + (st.c === "green" ? "green" : st.c === "amber" ? "gold" : "red") + ')"></span></button>'
@@ -4780,15 +4781,33 @@ const w5when = (x, d) => x === addDays(d, 1) ? "tomorrow" : WEEKDAYS[dow(x)];
 // stacked under it, like Apple Wallet. Tap a card and it opens where it sits; the others move to make
 // room, so all seven stay in view. A finished day simply rolls off the front: no done marks.
 // Under the wallet: Recent workouts, like the latest transactions under a card in Wallet.
-const w7kind = k => !k ? "rest" : k.startsWith("legs") ? "legs" : k.startsWith("chest") ? "chest" : "back";
-const w7pic = k => k.startsWith("legs") ? k : w7kind(k);
-const w7img = k => "w7/card-" + w7pic(k) + ".webp";
+// which picture a day gets: its kind from the plan (back, chest + arms, quad legs, hamstring legs),
+// plus the abs when the day has an abs exercise (other plans, or abs added later)
+function w7kind(k) {
+  if (!k || !DAYS[k]) return "rest";
+  const c = DAYS[k].cool || "";
+  if (c === "back" || c === "chest" || c === "legs") return c;
+  const w = {}; planFor(k).forEach(it => tagsOf(it.ex).forEach((m, i) => { w[m] = (w[m] || 0) + (it.sets || 3) * (i ? .5 : 1); }));
+  const sum = ms => ms.reduce((a, m) => a + (w[m] || 0), 0);
+  const L = sum(["Quads", "Hamstrings", "Glutes", "Adductors", "Calves"]), B = sum(["Lats", "Upper Back", "Rear Delts", "Traps", "Lower Back"]), C = sum(["Chest", "Biceps", "Triceps", "Front Delts"]);
+  return L >= B && L >= C ? "legs" : B >= C ? "back" : "chest";
+}
+function w7pic(k) {
+  const kind = w7kind(k); if (kind === "rest") return "rest";
+  let key = kind;
+  if (kind === "legs") { const first = planFor(k).map(it => tagsOf(it.ex)[0]); const q = first.filter(m => m === "Quads").length, h = first.filter(m => m === "Hamstrings" || m === "Glutes").length; key = q >= h ? "legsA" : "legsB"; }
+  const abs = planFor(k).some(it => ["Abs", "Obliques"].includes(tagsOf(it.ex)[0]));
+  return key + (abs && (key === "chest" || key === "legsA") ? "-abs" : "");
+}
+const w7img = k => "w8/card-" + w7pic(k) + ".webp";
 const W7MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" fill="currentColor"/></svg>';
 const W7DOTS = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>';
 const W7DB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>';
 const W7AMB = { back: "rgba(98,86,255,.55)", chest: "rgba(232,40,96,.5)", legs: "rgba(236,128,28,.5)", rest: "rgba(150,150,160,.28)" };
-const W7OPEN_H = 330, W7PEEK = 58, W7SH = 112, W7GAP = 12;
-let W7OPEN = 0, W7KEY = "";
+const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
+let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0;
+// the second tap of a double tap must not land on whatever the first tap opened
+document.addEventListener("click", e => { if (W7BLOCK && Date.now() - W7BLOCK < 450 && !(e.target.closest && e.target.closest(".w7-cd"))) { e.stopPropagation(); e.preventDefault(); } }, true);
 
 function w7days() {
   const d = today(), act = activeSession();
@@ -4804,15 +4823,16 @@ function w7days() {
 }
 function w7card(c, i) {
   let btn;
-  if (c.live) btn = '<button class="w7-go press" data-a="resume">' + W5I.play + "Resume</button>";
-  else if (c.k) btn = '<button class="w7-go press" data-a="w5go" data-day="' + c.k + '">' + W5I.play + "Start</button>";
-  else btn = '<button class="w7-go w7-soft press" data-a="emptyWorkout">' + W5I.plus + "Empty workout</button>";
-  const art = c.k ? '<div class="w7-glow"></div><img class="w7-art' + (c.k.startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="async" src="' + w7img(c.k) + '">' : '<i class="w7-moon">' + W7MOON + "</i>";
+  const pl = '<i class="w7-pl">' + W5I.play + "</i>";
+  if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + pl + "Resume</button>";
+  else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + c.k + '">' + pl + "Start</button>";
+  else btn = '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + W5I.plus + "</i>Empty workout</button>";
+  const art = c.k ? '<div class="w7-glow"></div><img class="w7-art' + (w7pic(c.k).startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="async" src="' + w7img(c.k) + '">' : '<i class="w7-moon">' + W7MOON + "</i>";
   return '<div class="w7-c w7-' + c.kind + '" data-i="' + i + '" data-a="w7tap"' + (c.k ? ' data-day="' + c.k + '"' : "") + ' role="button" tabindex="0" aria-label="' + esc(c.title + ", " + c.when) + '">'
     + '<div class="w7-sheen"></div>' + art + '<div class="w7-fade"></div>'
     + '<div class="w7-top"><span class="w7-name">' + esc(c.title) + '</span><span class="w7-eb">' + esc(c.eb) + '</span><span class="w7-when">' + esc(c.when) + "</span></div>"
     + (c.k ? "" : '<span class="w7-sub">Recovery is part of the plan</span>')
-    + '<b class="w7-t">' + esc(c.title) + '</b><div class="w7-btns">' + btn + "</div></div>";
+    + '<b class="w7-t">' + esc(c.title).replace(" + ", " +<br>") + '</b><div class="w7-btns">' + btn + "</div></div>";
 }
 function w7recent() {
   const all = sessionsSorted().filter(s => s.endTs && sessionSets(s.id).length).slice(-3).reverse();
@@ -4827,7 +4847,7 @@ function w7recent() {
 function vWorkout5() {
   const days = w7days(), key = days[0].x + days.map(c => c.k || "r").join("");
   if (key !== W7KEY) { W7KEY = key; W7OPEN = 0; }
-  let h = '<div class="n4-dhead"><h1 class="n4-lt">Workout</h1><div class="w7-hb"><button class="w5-ib press" data-a="w7more" aria-label="More">' + W7DOTS + '</button><button class="w5-ib press" data-a="createMenu" aria-label="New workout">' + W5I.plus + "</button></div></div>";
+  let h = '<div class="n4-dhead"><h1 class="n4-lt">Workout</h1><div class="w7-hb"><button class="w5-ib press" data-a="n4cal" aria-label="Calendar">' + W7DOTS + '</button><button class="w5-ib press" data-a="w7plus" aria-label="New workout">' + W5I.plus + "</button></div></div>";
   const pos = w7pos(days.length);
   h += '<div class="w7-amb" id="w7amb" style="background-color:' + W7AMB[days[W7OPEN].kind] + '"></div>';
   h += '<div class="w7-wal" id="w7wal" style="height:' + pos.h + 'px">' + days.map((c, i) => w7card(c, i).replace('class="w7-c ', 'style="transform:translateY(' + pos.t[i] + "px);height:" + pos.hh[i] + "px;z-index:" + (i + 1) + '" class="w7-c ' + (i === W7OPEN ? "w7-open " : "") + (i === days.length - 1 ? "w7-last " : ""))).join("") + "</div>";
@@ -4857,10 +4877,27 @@ function w7lay() {
 }
 ACT.w7tap = el => {
   const i = +el.dataset.i;
-  if (i === W7OPEN) return el.dataset.day ? ACT.preview(el) : null;   // the open card shows its exercises
-  haptic(); W7OPEN = i; w7lay();
+  if (Date.now() - W7T < 600) return;                                  // second tap of a double tap: nothing
+  if (i === W7OPEN) { if (!el.dataset.day) return; W7BLOCK = Date.now(); return ACT.preview(el); }   // the open card shows its exercises
+  haptic(); W7OPEN = i; W7T = Date.now(); w7lay();
 };
-ACT.w7more = () => openSheet("Workout", "", optRow(W5I.hist, "Workout history", "", "history", "", "chev") + optRow(W5I.cal, "Calendar", "", "calendar", "", "chev") + optRow(W5I.swap, "Train a different day", "", "pickDay", "", "chev") + optRow(W5I.book, "How your weeks build", "", "weeksInfo", "", "chev"));
+ACT.w7start = el => {
+  if (Date.now() - W7T < 600) return;
+  W7T = W7BLOCK = Date.now();
+  if (el.dataset.live) return ACT.resume();
+  if (el.dataset.empty) return ACT.emptyWorkout();
+  ACT.w5go(el);
+};
+ACT.w7plus = () => {
+  const c = w7days()[W7OPEN], dk = c && !c.live && c.k && DAYS[c.k] ? c.k : null;
+  openSheet("New", "", optRow(I.dumb, "New workout", "Start empty and add exercises", "emptyWorkout", "", "chev")
+    + (dk ? optRow(W5I.plus, "Add exercise", "Adds it to " + esc(DAYS[dk].name) + " from now on", "addExDay", ' data-day="' + dk + '"', "chev") : "")
+    + optRow(W5I.book, "Exercises", "Every exercise you have trained", "openPage", ' data-k="exlist"', "chev")
+    + optRow(W5I.swap, "Train a different day", "Pick any day from your plan", "pickDay", "", "chev"));
+};
+// a day picked on the calendar opens that day's Training score
+const _w7calday = ACT.n4calday;
+ACT.n4calday = el => { if (PAGE && PAGE.kind === "n4score") return _w7calday(el); const d = el.dataset.d; ACT.n4calx(); openPage({ kind: "n4score", day: d }); };
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("w7-c")) { e.preventDefault(); ACT.w7tap(e.target); } });
 
 ACT.w5rest = () => toast("Rest day. Recovery is part of the plan.");
@@ -4871,10 +4908,10 @@ ACT.w5go = el => {
   if (activeSession()) return ACT.resume();
   const dk = el.dataset.day; if (!dk || !DAYS[dk]) return;
   haptic();
-  const pic = w7pic(dk), view = pic === "chest" || pic === "legsA" ? "front" : "back";
+  const pic = w7pic(dk), view = /^(chest|legsA)/.test(pic) ? "front" : "back";
   const go = () => { if (!ov.isConnected) return; clearTimeout(ov._t); ov.classList.add("w7-out"); setTimeout(() => ov.remove(), 420); ACT.start({ dataset: { day: dk } }); };
   const ov = document.createElement("div"); ov.className = "n4 w7-cd w7-" + w7kind(dk);
-  ov.innerHTML = '<div class="w7-cdamb"></div><div class="w7-cdb"><img class="w7-cdd" alt="" src="w7/dark-' + view + '.webp"><img class="w7-cdl" alt="" src="w7/lit-' + pic + '.webp"></div>'
+  ov.innerHTML = '<div class="w7-cdamb"></div><div class="w7-cdb"><img class="w7-cdd" alt="" src="w8/dark-' + view + '.webp"><img class="w7-cdl" alt="" src="w8/lit-' + pic + '.webp"></div>'
     + '<div class="w7-cdt"><span class="w7-cdk">' + esc(DAYS[dk].name) + '</span><b class="w7-cdn" aria-live="polite"></b></div>';
   ov.addEventListener("click", e => { e.stopPropagation(); go(); });
   document.body.appendChild(ov);
