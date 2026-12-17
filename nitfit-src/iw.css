@@ -186,3 +186,8 @@ body.kpon .iw-bar,body.kpon .iw-dots,body.gpon .iw-bar,body.gpon .iw-dots{displa
 .iw .fd .pp{font-style:normal;font-size:13px;color:var(--lb);margin-left:1px}
 .iw-bar .tm,.iw-srow .tm{display:block;margin:0;padding:0;overflow:visible;gap:0}
 body.iwlift .iw{padding-bottom:560px}
+/* 15.7.1: nothing shows through or under the floating bar */
+.iw{padding-bottom:calc(var(--sab) + 186px)}
+.iw::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--sab) + 162px);background:linear-gradient(to bottom,rgba(0,0,0,0),#000 28px);z-index:38;pointer-events:none}
+body.kpon .iw::after,body.gpon .iw::after{display:none}
+.iw-fix .lg-next{display:none}
