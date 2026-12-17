@@ -21,6 +21,9 @@ const IWI = {
   list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.6" cy="6.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1.3" fill="currentColor" stroke="none"/></svg>',
   flag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 21V4.5M5.5 4.5h11l-2.2 4 2.2 4h-11"/></svg>',
   gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M21.2 12h-2.6M5.4 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3L5.5 5.5" stroke-linecap="round"/></svg>',
+  menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M4.5 7h15M4.5 12h15M4.5 17h15"/></svg>',
+  fire: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.6 2.6c.4 2.9-1 4.6-2.5 6.3C8.6 10.6 7 12.4 7 15.1A5 5 0 0012 20a5 5 0 005-5c0-2-1-3.6-2-4.7.1 1.6-.5 2.7-1.5 3.1.6-3.4-.2-7.3-.9-9.8z"/></svg>',
+  ss: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14l4-4"/><path d="M8.5 11.5l-2 2a3.5 3.5 0 005 5l2-2M15.5 12.5l2-2a3.5 3.5 0 00-5-5l-2 2"/></svg>',
   mini: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg>'
 };
 const iwKind = (s, i) => {
@@ -51,16 +54,15 @@ function vLog() {
   const s = activeSession(); LOGI = pickLogi(s);
   const kind = iwKind(s, LOGI), C = IWC[kind], P = pauseOf(s), sc = iwScore(s);
   let h = '<div class="iw" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
-  h += '<div class="iw-top"><span class="iw-ic" aria-hidden="true">' + iwPic(s.dayKey, kind) + "</span>"
-    + '<span class="iw-ring" role="img" aria-label="Training score today ' + Math.round(sc * 100) + '">' + iwRing(52, 9, sc, C) + "</span></div>";
-  if (LOGI === -1) h += '<div class="iw-fix">' + vFix(s, "f", "Back fix", "10 min, before anything else", BACK_FIX) + "</div>";
-  else if (LOGI === s.items.length) h += '<div class="iw-fix">' + vFix(s, "c", "Cool down", "5 min", COOLDOWN[(DAYS[s.dayKey] || {}).cool || "legs"]) + '<div class="lg-next"><button class="big press" data-a="finish">Finish Workout</button></div></div>';
+  h += '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' + Math.round(sc * 100) + '">' + iwRing(44, 8, sc, C) + "</span>"
+    + '<button class="iw-mn" data-a="iwMenu" aria-label="More">' + IWI.menu + "</button></div>";
+  if (LOGI === s.items.length) h += '<div class="iw-fix">' + vFix(s, "c", "Cool down", "5 min", COOLDOWN[(DAYS[s.dayKey] || {}).cool || "legs"]) + '<div class="lg-next"><button class="big press" data-a="finish">Finish Workout</button></div></div>';
   else h += vExPage(s, LOGI, kind);
   const cur = LOGI >= 0 && LOGI < s.items.length ? iwCur(s, LOGI) : null, allDone = LOGI >= 0 && LOGI < s.items.length && exDone(s, LOGI) && !cur;
-  h += '<div class="iw-bar' + (P.at ? " paused" : "") + '" id="iwbar"><button class="iwb" data-a="iwPause" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? IWI.play : IWI.pause) + "</button>"
+  const endP = LOGI >= s.items.length;
+  h += '<div class="iw-bar v8' + (P.at ? " paused" : "") + '" id="iwbar"><button class="iwb" data-a="iwPause" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? IWI.play : IWI.pause) + "</button>"
     + '<div class="tm"><span class="clk"><span id="clock">' + (P.at ? "Paused" : fmtClock(elapsed(s))) + '</span></span><span class="rst"><small>REST</small><b id="restt">0:00</b></span></div>'
-    + '<div class="rt">' + (LOGI >= 0 && LOGI < s.items.length && !allDone ? '<button class="iwb sx" data-a="iwSkip" aria-label="Skip exercise">' + IWI.skip + "</button>" : "")
-    + '<button class="iwb lg" data-a="' + (LOGI < 0 ? "iwFixNext" : LOGI >= s.items.length ? "finish" : allDone ? "iwNext" : "iwLog") + '" aria-label="' + (allDone || LOGI < 0 ? "Next exercise" : LOGI >= s.items.length ? "Finish workout" : "Log set") + '">' + (allDone || LOGI < 0 ? IWI.next : LOGI >= s.items.length ? IWI.flag : IWI.check) + "</button>"
+    + '<div class="rt"><button class="iwb sx" data-a="' + (endP ? "finish" : "iwSkip") + '" aria-label="' + (endP ? "Finish workout" : "Skip exercise") + '">' + (endP ? IWI.flag : IWI.skip) + "</button>"
     + '<button class="iwb sk" data-a="restSkip" aria-label="Skip rest">' + IWI.skip + "</button></div></div>";
   setTimeout(() => { paintRest(); iwBind(); }, 0);
   return h + "</div>";
@@ -91,24 +93,27 @@ function vExPage(s, i, kind) {
   kind = kind || iwKind(s, i);
   const it = s.items[i], R = rowsFor(s, i); if (!R) return "";
   const ex = R.ex, bw = ex.eq === "bw", lab = ssLabels(s.items)[i], rirOn = setOn("rirTrack"), cur = iwCur(s, i), ast = iwAst(s, i, R);
-  { const L = IWLOAD[it.ex], kind = iwLoadKind(ex); if (L && L.sid === s.id && kind) { const tot = kind === "db" ? L.db : kind === "stack" ? L.st : (L.bar || 0) + iwSum(L.L) + iwSum(L.R);
+  if (0) { const L = IWLOAD[it.ex], kind = iwLoadKind(ex); if (L && L.sid === s.id && kind) { const tot = kind === "db" ? L.db : kind === "stack" ? L.st : (L.bar || 0) + iwSum(L.L) + iwSum(L.R);
     if (tot != null) R.rows.forEach((r, k) => { const key = s.id + ":" + i + ":" + k; if (R.logged[k] || (DRAFT[key] && DRAFT[key].kg != null && DRAFT[key].kg !== "")) return; (DRAFT[key] = DRAFT[key] || {}).kg = String(tot); }); } }
-  const wk = s.id + ":" + i, warm = WARM[wk] != null ? WARM[wk] : setOn("warmAuto", false), wsets = (!bw && R.rows[0] && R.rows[0].kg) ? warmupSets(ex, R.rows[0].kg) : [], wl = warmLogged(s, it.ex);
+  const wk = s.id + ":" + i, warm = !!WARM[wk], wsets = (!bw && R.rows[0] && R.rows[0].kg) ? warmupSets(ex, R.rows[0].kg) : [], wl = warmLogged(s, it.ex);
   let h = '<div class="iw-mc ' + kind + (IWDIR ? " in" + (IWDIR > 0 ? "r" : "l") : "") + '"><img src="' + iwHero(it.ex) + '" alt=""><div class="tx">'
     + '<button class="no" data-a="iwList">' + (lab ? "<b>" + lab + "</b>Superset" : (i + 1) + " of " + s.items.length) + "</button>"
     + "<h2>" + esc(ex.n) + '</h2><span class="ps">' + it.n + " set" + (it.n === 1 ? "" : "s") + "</span></div></div>";
+  h += '<div class="iw-chips8"><button data-a="infoSheet" data-ex="' + it.ex + '">' + IWI.info + "Info</button>"
+    + (wsets.length ? '<button class="' + (warm ? "on" : "") + '" data-a="warm" data-i="' + i + '">' + IWI.fire + "Warm Up</button>" : "")
+    + '<button data-a="targetsSheet" data-i="' + i + '">' + IWI.target + "Targets</button></div>";
   h += '<div class="iw-pages" id="iwpages"><section class="iw-page" aria-label="Sets"><div class="iw-list">';
   if (warm) wsets.forEach((w, k) => {
     const st = wl[k];
     h += '<div class="iw-row warm' + (st ? " iwd" : "") + (k ? " sep" : "") + '"><span class="no">W</span><span class="fd ro"><span class="nv">' + fmtKg(w[0]) + "</span><small>kg</small></span><span class=\"x\">×</span><span class=\"fd ro\"><span class=\"nv\">" + w[1] + "</span></span>"
       + '<button class="ck" data-a="warmTick" data-i="' + i + '" data-k="' + k + '" data-kg="' + w[0] + '" data-r="' + w[1] + '"><span>' + IWI.check + "</span></button></div>";
   });
-  R.rows.forEach((r, k) => {
+  if (!warm) R.rows.forEach((r, k) => {
     const st = R.logged[k], dk = s.id + ":" + i + ":" + k, dr = DRAFT[dk] || {}, pr = PENDRIR[dk], rirShow = st ? (st.rir != null ? st.rir : r.rir) : (pr !== undefined ? pr : r.rir);
     const isCur = cur && cur.k === k && cur.d < 0, A = f => ast && ast.k === k && ast.f === f ? '<i class="ast" data-a="iwWhy" data-w="' + esc(ast.why) + '">*</i>' : "";
     const kgV = st ? fmtKg(st.kg) : (dr.kg != null && dr.kg !== "" ? dr.kg : (r.kg != null ? fmtKg(r.kg) : "")), kgPh = !(st || (dr.kg != null && dr.kg !== ""));
     const rpV = st ? st.reps + (st.p ? "+" + st.p : "") : (dr.reps != null && dr.reps !== "" ? dr.reps + (dr.p ? "+" + dr.p : "") : String(r.reps != null ? r.reps : r.lo)), rpPh = !(st || (dr.reps != null && dr.reps !== ""));
-    h += '<div class="tr iw-row' + (st ? " iwd done" : "") + (isCur ? " cur" : "") + (k || (warm && wsets.length) ? " sep" : "") + '" data-i="' + i + '" data-k="' + k + '"><span class="no">' + (k + 1) + "</span>"
+    h += '<div class="tr iw-row' + (st ? " iwd done" : "") + (isCur ? " cur" : "") + (k ? " sep" : "") + '" data-i="' + i + '" data-k="' + k + '"><span class="no">' + (k + 1) + "</span>"
       + (bw ? '<span class="fd ro"><span class="nv">BW</span></span>' : '<button class="cellb fd' + (kgPh ? " ph" : "") + '" data-a="kpOpen" data-i="' + i + '" data-k="' + k + '" data-f="kg"><span class="nv">' + esc(String(kgV)) + A("kg") + "</span><small>kg</small></button>")
       + '<span class="x">×</span><button class="cellb fd' + (rpPh ? " ph" : "") + '" data-a="kpOpen" data-i="' + i + '" data-k="' + k + '" data-f="reps"><span class="nv">' + esc(String(rpV)) + A("reps") + "</span>"
       + (rirOn && rirShow != null ? '<span class="rir ' + iwRirC(rirShow) + '">' + iwRir(rirShow) + "</span>" : "") + "</button>"
@@ -126,8 +131,8 @@ function vExPage(s, i, kind) {
         + '<button class="ck" data-a="iwDropTick" data-i="' + i + '" data-k="' + k + '" data-d="' + d + '" aria-label="' + (done ? "Logged drop set" : "Log drop set") + '"><span>' + IWI.check + "</span></button></div>";
     });
   });
-  h += '<button class="iw-add" data-a="addSet" data-i="' + i + '">' + IWI.plus + "Add Set</button></div>";
-  h += iwLoader(s, i, ex);
+  if (!warm) h += '<button class="iw-add" data-a="addSet" data-i="' + i + '">' + IWI.plus + "Add Set</button>";
+  h += "</div>";
   h += '</section><section class="iw-page" aria-label="Strength">' + iwStrength(s, it, ex) + "</section></div>";
   h += '<div class="iw-dots" id="iwdots">' + [0, 1].map(k => '<button data-a="iwPg" data-pg="' + k + '" class="' + (k === IWPG ? "on" : "") + '" aria-label="' + (k ? "Strength" : "Sets") + '"><i></i></button>').join("") + "</div>";
   return h;
@@ -151,7 +156,7 @@ function iwSwipe() {
     if (c) { c.style.transition = "transform .3s cubic-bezier(.25,.46,.2,1),opacity .3s"; c.style.transform = ""; c.style.opacity = ""; } });
 }
 function iwFlip(dir) {
-  const s = activeSession(); if (!s) return; const n = Math.max(-1, Math.min(s.items.length, LOGI + dir));
+  const s = activeSession(); if (!s) return; const n = Math.max(0, Math.min(s.items.length, LOGI + dir));
   const c = $(".iw-mc"); if (n === LOGI) { if (c) { c.style.transition = "transform .3s"; c.style.transform = ""; c.style.opacity = ""; } return; }
   iwResume(s); IWPG = 0; IWDIR = dir; ACT.goEx({ dataset: { i: String(n) } }); IWDIR = 0;
 }
@@ -166,14 +171,24 @@ ACT.iwWhy = el => { haptic(); toast(el.dataset.w); };
 
 // ----- strength page: best set of each workout, as an estimated max -----
 function iwStrength(s, it, ex) {
-  const H = histFor(it.ex, s.id).slice(-8);
+  let H = histFor(it.ex, s.id).slice(-8), demo = false;
+  if (H.length < 2 && ex.eq !== "bw" && /Chest/.test(tagsOf(it.ex)[0] || "")) { H = iwSample(s, it, ex); demo = true; }
   if (ex.eq === "bw" || H.length < 2) return '<div class="iw-card"><span class="ct">Strength</span><span class="cs">Best set each workout</span><p class="iw-empty">' + (H.length ? "One workout so far. Your line starts after the next one." : "Your strength line starts after this workout.") + "</p></div>";
   const best = x => x.sets.reduce((a, b) => iwE1(b.kg, b.reps) > iwE1(a.kg, a.reps) ? b : a);
   const STR = H.map(x => Math.round(iwE1(best(x).kg, best(x).reps) * 2) / 2), DT = H.map(x => { const d = new Date(x.d + "T12:00:00"); return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); });
   const avg = STR.reduce((a, b) => a + b) / STR.length;
-  let h = '<div class="iw-card"><span class="ct">Strength</span><span class="cs">Best set each workout</span><div class="scs"><div><span><i></i>Last time</span><b class="pk">' + fmtKg(STR[STR.length - 1]) + '<small>kg</small></b></div><div><span><i class="g"></i>Average</span><b>' + fmtKg(Math.round(avg * 10) / 10) + "<small>kg</small></b></div></div>" + iwChart(STR, DT) + "</div>";
+  let h = '<div class="iw-card"><span class="ct">Strength' + (demo ? '<em class="iw-demo">Sample</em>' : "") + '</span><span class="cs">Best set each workout</span><div class="scs"><div><span><i></i>Last time</span><b class="pk">' + fmtKg(STR[STR.length - 1]) + '<small>kg</small></b></div><div><span><i class="g"></i>Average</span><b>' + fmtKg(Math.round(avg * 10) / 10) + "<small>kg</small></b></div></div>" + iwChart(STR, DT) + "</div>";
   h += '<div class="iw-tiles">' + H.slice(-3).reverse().map((x, k) => { const b = best(x); return '<div class="tile' + (k ? "" : " now") + '"><div class="d">' + DT[DT.length - 1 - k] + '</div><div class="w">' + fmtKg(b.kg) + "<small> × " + b.reps + '</small></div><div class="pp">' + x.sets.map(y => '<i class="' + (y === b ? "b" : "") + '"></i>').join("") + "</div></div>"; }).join("") + "</div>";
   return h;
+}
+// made-up history so the strength page can be seen before real workouts exist; never saved
+function iwSample(s, it, ex) {
+  const R = rowsFor(s, s.items.indexOf(it)), top = (R && R.rows[0] && R.rows[0].kg) || 20, st = ex.step || 2.5, out = [], d0 = new Date();
+  const steps = [-4, -3.5, -3, -3, -2, -1.5, -1, 0].map(x => x / 2);
+  steps.forEach((k, q) => { const dt = new Date(d0); dt.setDate(d0.getDate() - (8 - q) * 7);
+    const kg = Math.max(st, Math.round((top + k * st * 0.6) / st) * st), reps = [8, 9, 8, 9, 8, 10, 9, 9][q];
+    out.push({ d: dt.toISOString().slice(0, 10), sets: [{ kg, reps }, { kg, reps: reps - 1 }, { kg, reps: reps - 2 }] }); });
+  return out;
 }
 function iwChart(STR, DT) {
   const W = 330, T = 10, B = 150, Lx = 6, Rx = W - 6, mn = Math.min(...STR) - 2, mx = Math.max(...STR) + 2, n = STR.length;
@@ -250,20 +265,36 @@ ACT.iwPause = () => {
   haptic(); renderPage(true); iwPauseSheet();
 };
 function iwPauseSheet() {
-  const s = activeSession(), i = LOGI, inEx = i >= 0 && i < s.items.length, it = inEx ? s.items[i] : null, d = ' data-i="' + i + '"';
-  let h = '<div class="iw-srow"><button class="iwb y" data-a="pauseToggle" aria-label="Resume">' + IWI.resume + '</button><div class="tm" id="mclock">Paused</div>'
-    + (inEx ? '<button class="iwb" data-a="iwPauseLog" aria-label="Log set">' + IWI.check + "</button>" : "<span></span>") + "</div>";
-  if (inEx) h += '<button class="iw-sb red" data-a="iwSkip">' + IWI.skip + "Skip Exercise</button>"
-    + '<button class="iw-sb" data-a="iwDropMenu">' + IWI.drop + "Drop Set</button>"
-    + '<button class="iw-sb" data-a="swapEx"' + d + ">" + IWI.swap + "Swap Exercise</button>"
-    + '<div class="iw-half"><button class="iw-sb" data-a="infoSheet" data-ex="' + it.ex + '">' + IWI.info + 'Info</button><button class="iw-sb" data-a="targetsSheet"' + d + ">" + IWI.target + "Targets</button></div>"
-    + '<div class="iw-half"><button class="iw-sb" data-a="dupEx"' + d + ">" + IWI.dup + 'Duplicate</button><button class="iw-sb red2" data-a="removeEx"' + d + ">" + IWI.trash + "Remove</button></div>";
-  h += '<button class="iw-sb" data-a="iwList">' + IWI.list + "All Exercises</button>"
-    + '<div class="iw-half"><button class="iw-sb" data-a="addEx">' + IWI.plus + 'Add</button><button class="iw-sb" data-a="wsettings">' + IWI.gear + "Settings</button></div>"
-    + '<div class="iw-half"><button class="iw-sb" data-a="minimize">' + IWI.mini + 'Minimize</button><button class="iw-sb" data-a="finish">' + IWI.flag + "Finish</button></div>"
-    + '<button class="iw-sb red" data-a="discard"><b>Discard Workout</b></button>';
-  openSheet("", "", '<div class="iw-sheet">' + h + "</div>", { ios: true, name: "iwpause" });
+  const s = activeSession(), i = LOGI, inEx = i >= 0 && i < s.items.length, d = ' data-i="' + i + '"';
+  let h = '<div class="iw-srow"><button class="iwb y" data-a="pauseToggle" aria-label="Resume">' + IWI.resume + '</button><div class="tm" id="mclock">Paused</div><span></span></div>';
+  h += '<button class="iw-sb red" data-a="finish">' + IWI.flag + "End Workout</button>";
+  if (inEx) h += '<div class="iw-half"><button class="iw-sb" data-a="iwDropMenu">' + IWI.drop + 'Drop Set</button><button class="iw-sb" data-a="ssPick"' + d + ">" + IWI.ss + "Superset</button></div>";
+  h += '<div class="iw-half">' + (inEx ? '<button class="iw-sb red2" data-a="removeEx"' + d + ">" + IWI.trash + "Remove</button>" : "") + '<button class="iw-sb" data-a="iwSettings">' + IWI.gear + "Settings</button></div>";
+  openSheet("", "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwpause" });
 }
+// the three-line menu: everything else
+ACT.iwMenu = () => {
+  const s = activeSession(); if (!s) return; const i = LOGI, inEx = i >= 0 && i < s.items.length, d = ' data-i="' + i + '"';
+  const row = (ic, t, a, x, c) => '<button class="iw-mr' + (c ? " " + c : "") + '" data-a="' + a + '"' + (x || "") + ">" + ic + "<b>" + t + "</b></button>";
+  let h = '<div class="iw-mg">' + row(IWI.list, "All Exercises", "iwList") + row(IWI.plus, "Add Exercise", "addEx")
+    + (inEx ? row(IWI.swap, "Swap Exercise", "swapEx", d) + row(IWI.dup, "Duplicate Exercise", "dupEx", d) + row(IWI.skip, "Skip Exercise", "iwSkip") : "") + "</div>";
+  h += '<div class="iw-mg">' + row(IWI.mini, "Minimize", "minimize") + row(IWI.flag, "End Workout", "finish") + "</div>";
+  h += '<div class="iw-mg">' + row(IWI.trash, "Discard Workout", "discard", "", "red") + "</div>";
+  openSheet("", "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwmenu" });
+};
+const iwVars = s => { const C = IWC[iwKind(s, LOGI)]; return "--d1:" + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2]; };
+// settings, in the same Apple style as the rest of the workout
+const IWSET = [["restOn", "Rest Timer", "Counts down after every set", true], ["rirTrack", "Reps in Reserve", "Show the colour badge on each set", true],
+  ["ssScroll", "Superset Auto-Scroll", "Go to the paired exercise after each set", true], ["autoNext", "Auto Next", "Move on when every set is done", true],
+  ["keepAlive", "Keep Screen On", "During a workout", true]];
+ACT.iwSettings = () => {
+  const s = activeSession(), vol = S.settings.vol == null ? 0.6 : S.settings.vol;
+  let h = '<div class="iw-mg">' + IWSET.map(r => { const on = setOn(r[0], r[3]); return '<button class="iw-mr sw8" data-a="iwSetTog" data-k="' + r[0] + '" data-def="' + (r[3] ? 1 : 0) + '"><span class="m"><b>' + r[1] + "</b><span>" + r[2] + '</span></span><i class="tg8' + (on ? " on" : "") + '"><i></i></i></button>'; }).join("") + "</div>";
+  h += '<div class="iw-seg">' + [["0", "Off"], ["0.35", "Soft"], ["0.6", "Normal"], ["1", "Loud"]].map(([v, n]) => '<button class="' + (Math.abs(vol - +v) < 0.01 ? "on" : "") + '" data-a="iwSetVol" data-v="' + v + '">' + n + "</button>").join("") + '</div><p class="iw-cap">Rest chime</p>';
+  openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? iwVars(s) : "") + '">' + h + "</div>", { ios: true, name: "iwset" });
+};
+ACT.iwSetTog = el => { const k = el.dataset.k, cur = setOn(k, el.dataset.def === "1"); addEvent("settings.upserted", { [k]: !cur }); haptic(); if (k === "keepAlive" && cur) wakeOff(); ACT.iwSettings(); };
+ACT.iwSetVol = el => { addEvent("settings.upserted", { vol: +el.dataset.v }); if (+el.dataset.v) beep(); ACT.iwSettings(); };
 ACT.iwPauseLog = () => { iwResume(activeSession()); closeSheet(); ACT.iwLog(); };
 ACT.iwDropMenu = () => {
   const s = activeSession(), i = LOGI, R = rowsFor(s, i); closeSheet(); iwResume(s);
@@ -281,7 +312,7 @@ ACT.iwHow = () => { const s = activeSession(); if (!s) return; const it = s.item
 ACT.iwList = () => {
   const s = activeSession(); if (!s) return; const lab = ssLabels(s.items), fixAll = fixDone(s, "f", BACK_FIX.length).every(Boolean);
   const row = (i, img, name, sub, on, done) => '<button class="iw-lr' + (on ? " on" : "") + '" data-a="iwGo" data-i="' + i + '">' + img + '<span class="m"><b>' + esc(name) + "</b><span>" + sub + "</span></span>" + (done ? '<span class="okc">' + IWI.check + "</span>" : "") + "</button>";
-  let h = row(-1, '<span class="iw-lt w">' + IWI.target + "</span>", "Back fix", "10 min warm up", LOGI === -1, fixAll);
+  let h = "";
   s.items.forEach((it, i) => { const n = Object.keys(loggedByIdx(s, it.ex)).length; h += row(i, '<img class="iw-lt" alt="" src="' + iwHero(it.ex) + '">', (getEx(it.ex) || {}).n || it.ex, (lab[i] ? lab[i] + " · " : "") + n + " of " + it.n + " sets", LOGI === i, exDone(s, i)); });
   h += row(s.items.length, '<span class="iw-lt w">' + IWI.flag + "</span>", "Cool down", "5 min, then finish", LOGI === s.items.length, false);
   openSheet("Exercises", s.name || "", '<div class="iw-sheet">' + h + '<button class="iw-sb" data-a="addEx" style="margin-top:10px">' + IWI.plus + "Add Exercise</button></div>", { ios: true, tall: true, name: "iwlist" });
@@ -423,3 +454,30 @@ ACT.iwDbSet = el => {
 };
 // the extra room under the picture goes once the plate sheet is closed
 ["click", "touchend"].forEach(t => document.addEventListener(t, () => setTimeout(() => { if (document.body.classList.contains("iwlift") && !$("#sheet").classList.contains("on")) document.body.classList.remove("iwlift"); }, 450)));
+
+// 15.8: no back fix page; the workout opens on the first exercise not done
+function pickLogi(s) {
+  if (LOGI != null && LOGI >= 0 && LOGI <= s.items.length) return LOGI;
+  for (let i = 0; i < s.items.length; i++) if (!exDone(s, i)) return i;
+  return s.items.length;
+}
+// 15.8: finishing goes straight home with a short note, no summary page
+function finishNow() {
+  const s = activeSession(); if (!s) return;
+  addEvent("session.finished", { sessionId: s.id }); stopRest(); wakeOff(); haptic(); syncNow();
+  try { localStorage.removeItem(pauseKey(s)); } catch (_) {}
+  PAGE = null; STACK = []; LOGI = null; TAB = "dashboard"; render(); toast("Workout saved");
+}
+// 15.8: swipe down from the top of the workout to minimize it
+(() => { let y0 = null, x0 = 0, ok = false;
+  document.addEventListener("touchstart", e => { const pg = $("#page"); y0 = null;
+    if (!PAGE || PAGE.kind !== "log" || !pg || pg.scrollTop > 2 || SHEET || KP || e.touches.length > 1 || e.target.closest(".iw-bar,#iwpages")) return;
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; ok = false; }, { passive: true });
+  document.addEventListener("touchmove", e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0), pg = $("#page");
+    if (dx > 30 && dx > dy) { y0 = null; if (pg) pg.style.transform = ""; return; }
+    if (dy > 0 && pg && pg.scrollTop <= 0) { ok = dy > 110; pg.style.transition = "none"; pg.style.transform = "translateY(" + Math.min(dy * 0.5, 160) + "px)"; } }, { passive: true });
+  document.addEventListener("touchend", () => { const pg = $("#page"); if (y0 == null) return; y0 = null;
+    if (pg) { pg.style.transition = ""; pg.style.transform = ""; }
+    if (ok) { ok = false; haptic(); ACT.minimize(); } }, { passive: true }); })();
+// 15.8: the old Workout settings page is gone; every way in opens the new settings sheet
+ACT.wsettings = () => ACT.iwSettings();

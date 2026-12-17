@@ -112,7 +112,7 @@ function vWorkout5() {
   const pos = w7pos(days.length);
   h += '<div class="w7-amb" id="w7amb" style="background-color:' + W7AMB[days[W7OPEN].kind] + '"></div>';
   h += '<div class="w7-wal" id="w7wal" style="height:' + pos.h + 'px">' + days.map((c, i) => w7card(c, i).replace('class="w7-c ', 'style="transform:translateY(' + pos.t[i] + "px);height:" + pos.hh[i] + "px;z-index:" + (i + 1) + '" class="w7-c ' + (i === W7OPEN && !W7FOLD ? "w7-open " : "") + (i === days.length - 1 ? "w7-last " : ""))).join("") + "</div>";
-  h += w7recent();
+  // 15.8: no Recent Workouts section on the Workout tab
   return '<div class="n4 w5x w7x" data-w5="workout">' + h + "</div>";
 }
 // where each card sits: the open card shows whole, the others peek
