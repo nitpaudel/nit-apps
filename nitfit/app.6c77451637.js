@@ -560,7 +560,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.7.1";
+const APP_VERSION = "15.7.2";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -5269,7 +5269,7 @@ function iwScore(s) {
   const plan = s.items.reduce((a, it) => a + (it.n || 0), 0), done = sessionSets(s.id).length;
   return plan ? Math.min(1, done / plan) : 0;
 }
-let IWPG = 0, IWTAP = { k: null, t: 0 };
+let IWPG = 0, IWTAP = { k: null, t: 0 }, IWDIR = 0;
 const IWDROP = {};      // planned drop sets not logged yet, by session:item:set
 
 // ----- the screen -----
@@ -5277,16 +5277,17 @@ function vLog() {
   const s = activeSession(); LOGI = pickLogi(s);
   const kind = iwKind(s, LOGI), C = IWC[kind], P = pauseOf(s), sc = iwScore(s);
   let h = '<div class="iw" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
-  h += '<div class="iw-top"><button class="iw-ic" data-a="iwHow" aria-label="How to do it">' + iwPic(s.dayKey, kind) + "</button>"
-    + '<button class="iw-ring" data-a="iwScoreSheet" aria-label="Training score today ' + Math.round(sc * 100) + '">' + iwRing(52, 9, sc, C) + "</button></div>";
+  h += '<div class="iw-top"><span class="iw-ic" aria-hidden="true">' + iwPic(s.dayKey, kind) + "</span>"
+    + '<span class="iw-ring" role="img" aria-label="Training score today ' + Math.round(sc * 100) + '">' + iwRing(52, 9, sc, C) + "</span></div>";
   if (LOGI === -1) h += '<div class="iw-fix">' + vFix(s, "f", "Back fix", "10 min, before anything else", BACK_FIX) + "</div>";
   else if (LOGI === s.items.length) h += '<div class="iw-fix">' + vFix(s, "c", "Cool down", "5 min", COOLDOWN[(DAYS[s.dayKey] || {}).cool || "legs"]) + '<div class="lg-next"><button class="big press" data-a="finish">Finish Workout</button></div></div>';
   else h += vExPage(s, LOGI, kind);
   const cur = LOGI >= 0 && LOGI < s.items.length ? iwCur(s, LOGI) : null, allDone = LOGI >= 0 && LOGI < s.items.length && exDone(s, LOGI) && !cur;
   h += '<div class="iw-bar' + (P.at ? " paused" : "") + '" id="iwbar"><button class="iwb" data-a="iwPause" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? IWI.play : IWI.pause) + "</button>"
     + '<div class="tm"><span class="clk"><span id="clock">' + (P.at ? "Paused" : fmtClock(elapsed(s))) + '</span></span><span class="rst"><small>REST</small><b id="restt">0:00</b></span></div>'
+    + '<div class="rt">' + (LOGI >= 0 && LOGI < s.items.length && !allDone ? '<button class="iwb sx" data-a="iwSkip" aria-label="Skip exercise">' + IWI.skip + "</button>" : "")
     + '<button class="iwb lg" data-a="' + (LOGI < 0 ? "iwFixNext" : LOGI >= s.items.length ? "finish" : allDone ? "iwNext" : "iwLog") + '" aria-label="' + (allDone || LOGI < 0 ? "Next exercise" : LOGI >= s.items.length ? "Finish workout" : "Log set") + '">' + (allDone || LOGI < 0 ? IWI.next : LOGI >= s.items.length ? IWI.flag : IWI.check) + "</button>"
-    + '<button class="iwb sk" data-a="restSkip" aria-label="Skip rest">' + IWI.skip + "</button></div>";
+    + '<button class="iwb sk" data-a="restSkip" aria-label="Skip rest">' + IWI.skip + "</button></div></div>";
   setTimeout(() => { paintRest(); iwBind(); }, 0);
   return h + "</div>";
 }
@@ -5316,10 +5317,10 @@ function vExPage(s, i, kind) {
   kind = kind || iwKind(s, i);
   const it = s.items[i], R = rowsFor(s, i); if (!R) return "";
   const ex = R.ex, bw = ex.eq === "bw", lab = ssLabels(s.items)[i], rirOn = setOn("rirTrack"), cur = iwCur(s, i), ast = iwAst(s, i, R);
-  { const L = IWLOAD[it.ex], kind = iwLoadKind(ex); if (L && L.sid === s.id && kind) { const tot = kind === "db" ? L.db : (L.bar || 0) + iwSum(L.L) + iwSum(L.R);
+  { const L = IWLOAD[it.ex], kind = iwLoadKind(ex); if (L && L.sid === s.id && kind) { const tot = kind === "db" ? L.db : kind === "stack" ? L.st : (L.bar || 0) + iwSum(L.L) + iwSum(L.R);
     if (tot != null) R.rows.forEach((r, k) => { const key = s.id + ":" + i + ":" + k; if (R.logged[k] || (DRAFT[key] && DRAFT[key].kg != null && DRAFT[key].kg !== "")) return; (DRAFT[key] = DRAFT[key] || {}).kg = String(tot); }); } }
   const wk = s.id + ":" + i, warm = WARM[wk] != null ? WARM[wk] : setOn("warmAuto", false), wsets = (!bw && R.rows[0] && R.rows[0].kg) ? warmupSets(ex, R.rows[0].kg) : [], wl = warmLogged(s, it.ex);
-  let h = '<div class="iw-mc ' + kind + '"><img src="' + iwHero(it.ex) + '" alt=""><div class="tx">'
+  let h = '<div class="iw-mc ' + kind + (IWDIR ? " in" + (IWDIR > 0 ? "r" : "l") : "") + '"><img src="' + iwHero(it.ex) + '" alt=""><div class="tx">'
     + '<button class="no" data-a="iwList">' + (lab ? "<b>" + lab + "</b>Superset" : (i + 1) + " of " + s.items.length) + "</button>"
     + "<h2>" + esc(ex.n) + '</h2><span class="ps">' + it.n + " set" + (it.n === 1 ? "" : "s") + "</span></div></div>";
   h += '<div class="iw-pages" id="iwpages"><section class="iw-page" aria-label="Sets"><div class="iw-list">';
@@ -5358,10 +5359,34 @@ function vExPage(s, i, kind) {
   return h;
 }
 function iwBind() {
+  document.body.classList.remove("iwhide"); IWDIR = 0; iwSwipe();
   const p = $("#iwpages"); if (!p) return;
   p.scrollLeft = IWPG * p.clientWidth;
   p.onscroll = () => { const k = Math.round(p.scrollLeft / p.clientWidth); if (k !== IWPG) { IWPG = k; $$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === k)); } };
 }
+// swipe left or right anywhere outside the sets to flip to the next or the last exercise, any time
+function iwSwipe() {
+  const w = $(".iw"); if (!w || w.dataset.sw) return; w.dataset.sw = "1";
+  let x0 = null, y0 = 0, mv = false;
+  w.addEventListener("touchstart", e => { const t = e.target; if (t.closest("#iwpages,.iw-bar,.iw-dots") || e.touches.length > 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; mv = false; }, { passive: true });
+  w.addEventListener("touchmove", e => { if (x0 == null) return; const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0, c = $(".iw-mc");
+    if (!mv && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.4) mv = true;
+    if (mv && c) { c.style.transition = "none"; c.style.transform = "translateX(" + dx * 0.6 + "px)"; c.style.opacity = String(1 - Math.min(.5, Math.abs(dx) / 600)); } }, { passive: true });
+  w.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, c = $(".iw-mc"); x0 = null;
+    if (mv && Math.abs(dx) > 70) return iwFlip(dx < 0 ? 1 : -1);
+    if (c) { c.style.transition = "transform .3s cubic-bezier(.25,.46,.2,1),opacity .3s"; c.style.transform = ""; c.style.opacity = ""; } });
+}
+function iwFlip(dir) {
+  const s = activeSession(); if (!s) return; const n = Math.max(-1, Math.min(s.items.length, LOGI + dir));
+  const c = $(".iw-mc"); if (n === LOGI) { if (c) { c.style.transition = "transform .3s"; c.style.transform = ""; c.style.opacity = ""; } return; }
+  iwResume(s); IWPG = 0; IWDIR = dir; ACT.goEx({ dataset: { i: String(n) } }); IWDIR = 0;
+}
+ACT.iwSkip = () => { const s = activeSession(); if (!s) return; closeSheet(); if (REST) stopRest(); iwFlip(1); };
+// the bar gets out of the way while you scroll down, and comes back when you scroll up or reach the end
+(() => { let last = 0; document.addEventListener("scroll", e => { const p = e.target; if (!p || p.id !== "page" || !PAGE || PAGE.kind !== "log") return;
+  const y = p.scrollTop, end = p.scrollHeight - p.clientHeight - y < 6;
+  if (end || y < 30 || y < last - 6) document.body.classList.remove("iwhide"); else if (y > last + 6) document.body.classList.add("iwhide");
+  last = y; }, true); })();
 ACT.iwPg = el => { IWPG = +el.dataset.pg; const p = $("#iwpages"); if (p) p.scrollTo({ left: p.clientWidth * IWPG, behavior: "smooth" }); $$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === IWPG)); };
 ACT.iwWhy = el => { haptic(); toast(el.dataset.w); };
 
@@ -5454,7 +5479,7 @@ function iwPauseSheet() {
   const s = activeSession(), i = LOGI, inEx = i >= 0 && i < s.items.length, it = inEx ? s.items[i] : null, d = ' data-i="' + i + '"';
   let h = '<div class="iw-srow"><button class="iwb y" data-a="pauseToggle" aria-label="Resume">' + IWI.resume + '</button><div class="tm" id="mclock">Paused</div>'
     + (inEx ? '<button class="iwb" data-a="iwPauseLog" aria-label="Log set">' + IWI.check + "</button>" : "<span></span>") + "</div>";
-  if (inEx) h += '<button class="iw-sb red" data-a="iwNext">' + IWI.x + "End Exercise</button>"
+  if (inEx) h += '<button class="iw-sb red" data-a="iwSkip">' + IWI.skip + "Skip Exercise</button>"
     + '<button class="iw-sb" data-a="iwDropMenu">' + IWI.drop + "Drop Set</button>"
     + '<button class="iw-sb" data-a="swapEx"' + d + ">" + IWI.swap + "Swap Exercise</button>"
     + '<div class="iw-half"><button class="iw-sb" data-a="infoSheet" data-ex="' + it.ex + '">' + IWI.info + 'Info</button><button class="iw-sb" data-a="targetsSheet"' + d + ">" + IWI.target + "Targets</button></div>"
@@ -5520,6 +5545,7 @@ function iwLoadKind(ex) {
   if (ex.eq === "db") return "db";
   if (ex.eq === "bb" || ex.eq === "smith") return ex.eq;
   if (ex.eq === "plate" || IWPRESS.includes(ex.id)) return "machine";
+  if (ex.eq === "machine" || ex.eq === "cable") return "stack";
   return null;
 }
 const iwSum = a => (a || []).reduce((x, y) => x + y, 0);
@@ -5539,6 +5565,15 @@ function iwLoader(s, i, ex) {
       + [-1, 1].map(sd => '<rect class="pt' + c + '" style="--o:1" x="' + (sd < 0 ? -40 : 26) + '" y="-21" width="14" height="42" rx="4"/><rect class="pt' + c + '" style="--o:.8" x="' + (sd < 0 ? -50 : 41) + '" y="-15" width="9" height="30" rx="3.5"/><rect class="col' + c + '" x="' + (sd < 0 ? -28 : 24) + '" y="-8" width="4" height="16" rx="1.5"/>').join("") + "</g>";
     return '<div class="iw-load' + (on ? " lit" : "") + '"><button class="iw-eq" data-a="iwDb" aria-label="Set the dumbbell weight"><svg viewBox="0 0 320 92">' + bell(92) + bell(228) + "</svg></button>"
       + '<div class="iw-tot">' + (on ? '<b>' + fmtKg(w) + '<small> kg each hand</small></b><span>' + fmtKg(w * 2) + " kg in total</span>" : "<b class=\"q\">Tap the dumbbells</b><span>Pick the weight you grabbed</span>") + "</div></div>";
+  }
+  if (kind === "stack") {
+    const w = L.st, on = w != null && L.sid === s.id, N = 12, top = ex.eq === "cable" ? 60 : 120, n = on ? Math.max(1, Math.min(N, Math.round(w / top * N))) : 0;
+    let pl = ""; for (let q = 0; q < N; q++) pl += '<rect class="pt' + (q < n ? " on" : "") + '" style="--o:1" x="116" y="' + (14 + q * 8.6) + '" width="88" height="6.8" rx="2.2"/>';
+    const svg = '<svg viewBox="0 0 320 130"><rect class="fr" x="100" y="4" width="7" height="122" rx="3"/><rect class="fr" x="213" y="4" width="7" height="122" rx="3"/><rect class="fr" x="96" y="2" width="128" height="7" rx="3.5"/>'
+      + '<rect class="col' + (on ? " on" : "") + '" x="158" y="9" width="4" height="' + (on ? 8 + n * 8.6 : 112) + '" rx="2"/>' + pl
+      + (on ? '<rect class="hd on" x="204" y="' + (11 + (n - 1) * 8.6 + 3.4) + '" width="26" height="6" rx="3"/>' : "") + "</svg>";
+    return '<div class="iw-load' + (on ? " lit" : "") + '"><button class="iw-eq" data-a="iwStack" aria-label="Set the weight on the stack">' + svg + "</button>"
+      + '<div class="iw-tot">' + (on ? "<b>" + fmtKg(w) + '<small> kg</small></b><span>On the stack</span>' : '<b class="q">Tap the stack</b><span>Pick where you put the pin</span>') + "</div></div>";
   }
   const Lp = L.L || [], Rp = L.R || [], bar = L.bar || 0, tot = bar + iwSum(Lp) + iwSum(Rp);
   // the picture: a bar with two sleeves; a Smith bar sits in its rails; a plate machine has its frame in the middle
@@ -5593,6 +5628,15 @@ ACT.iwPlate = el => {
   L.sid = s.id; if (v === "undo") L[side].pop(); else if (v === "same") L[side] = L[o].slice(); else if (L[side].length < 8) L[side].push(+v);
   iwLoadSave(); haptic(); iwApplyLoad((L.bar || 0) + iwSum(L.L) + iwSum(L.R)); renderPage(true);
   if (v === "same") closeSheet(); else ACT.iwSide({ dataset: { s: side } });
+};
+ACT.iwStack = () => {
+  const s = activeSession(), ex = getEx(s.items[LOGI].ex), L = IWLOAD[ex.id] || {}, opts = [], st = ex.eq === "cable" ? 2.5 : 5, top = ex.eq === "cable" ? 60 : 120;
+  for (let v = st; v <= top; v += st) opts.push(v);
+  openSheet("Weight on the stack", "Where you put the pin", '<div class="iw-sheet"><div class="iw-chips db">' + opts.map(v => '<button class="' + (L.st === v ? "on" : "") + '" data-a="iwStackSet" data-v="' + v + '"><b>' + fmtKg(v) + "</b></button>").join("") + "</div></div>", { ios: true, name: "iwdb" });
+};
+ACT.iwStackSet = el => {
+  const s = activeSession(), ex = getEx(s.items[LOGI].ex), L = (IWLOAD[ex.id] = IWLOAD[ex.id] || {});
+  L.st = +el.dataset.v; L.sid = s.id; iwLoadSave(); haptic(); closeSheet(); iwApplyLoad(L.st); renderPage(true);
 };
 ACT.iwDb = () => {
   const s = activeSession(), ex = getEx(s.items[LOGI].ex), L = IWLOAD[ex.id] || {}, opts = [];

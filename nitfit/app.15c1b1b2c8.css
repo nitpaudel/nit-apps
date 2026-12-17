@@ -2696,3 +2696,24 @@ body.iwlift .iw{padding-bottom:560px}
 .iw::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(var(--sab) + 162px);background:linear-gradient(to bottom,rgba(0,0,0,0),#000 28px);z-index:38;pointer-events:none}
 body.kpon .iw::after,body.gpon .iw::after{display:none}
 .iw-fix .lg-next{display:none}
+
+/* 15.7.2: skip next to log, the bar hides while you scroll down, cards slide between exercises */
+.iw-bar{grid-template-columns:60px 1fr auto;transition:transform .32s cubic-bezier(.25,.46,.2,1)}
+.iw-bar .rt{display:flex;gap:8px}
+.iw-bar .iwb{width:56px;height:56px;border-radius:28px}
+.iw-bar .tm{font-size:36px}
+.iw-bar.rest .sx{display:none}
+body.iwhide .iw-bar{transform:translate(-50%,calc(100% + 24px + var(--sab)))}
+.iw-dots{transition:transform .32s cubic-bezier(.25,.46,.2,1)}
+body.iwhide .iw-dots{transform:translateY(90px)}
+.iw::after{transition:opacity .32s}
+body.iwhide .iw::after{opacity:0}
+span.iw-ic,span.iw-ring{pointer-events:none}
+.iw-mc.inr{animation:iwInR .34s cubic-bezier(.25,.46,.2,1)}
+.iw-mc.inl{animation:iwInL .34s cubic-bezier(.25,.46,.2,1)}
+@keyframes iwInR{from{transform:translateX(60px);opacity:0}to{transform:none;opacity:1}}
+@keyframes iwInL{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+/* 15.7.2: the page kept a will-change that made the bar scroll away with the page. Off on the workout screen. */
+#page.on:has(> .iw){will-change:auto}
+/* both arms stay bright: a shorter fade on the picture's left edge */
+.iw-mc img{-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%),linear-gradient(180deg,transparent,#000 18%);mask-image:linear-gradient(90deg,transparent,#000 16%),linear-gradient(180deg,transparent,#000 18%)}
