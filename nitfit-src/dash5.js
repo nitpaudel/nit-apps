@@ -209,13 +209,14 @@ ACT.w5go = el => {
     const t = FREEZE || now - t0;
     if (t < T_READY) {
       const p = Math.min(1, t / 520), e = 1 - Math.pow(1 - p, 3);                 // the ring draws in, clockwise from the bottom
-      rdy.setAttribute("stroke-dasharray", (LR * e).toFixed(1) + " " + C.toFixed(1));
+      rdy.setAttribute("stroke-dasharray", (LR * e).toFixed(1) + " " + C.toFixed(1)); rdy.style.opacity = LR * e < 2 ? "0" : "";
       rt.classList.toggle("w8-in", t > 240);
       rt.classList.toggle("w8-gone", t > T_READY - 150);
     } else {
       ov.classList.add("w8-run");
       const q = Math.min(1, (t - T_READY) / T_CD);
       arc.setAttribute("stroke-dasharray", (C * (1 - q)).toFixed(1) + " " + C.toFixed(1));   // the ring runs down toward the top
+      arc.style.opacity = C * (1 - q) < 26 ? String(Math.max(0, (C * (1 - q)) / 26)) : "";   // 15.11: no dot left on the ring at the end
       if (q < 1) setNum(Math.max(1, 3 - Math.floor((t - T_READY) / 1000)));
       if (q >= 1 && !FREEZE) return setTimeout(go, 120);
     }

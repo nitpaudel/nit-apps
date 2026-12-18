@@ -100,7 +100,7 @@ function vDash4() {
   // real things that still have to work: a workout in progress, and a storage warning
   let live = "";
   if (storageBroken) live += '<div class="d2bk"><i></i>' + esc(storageBroken) + "</div>";
-  if (activeSession()) live += '<button class="d2p press" data-a="resume"><div class="m"><b>' + esc(activeSession().name) + "</b><span>Workout in progress</span></div><em>Resume</em></button>";
+  if (0 && activeSession()) live += '<button class="d2p press" data-a="resume"><div class="m"><b>' + esc(activeSession().name) + "</b><span>Workout in progress</span></div><em>Resume</em></button>";
   if (live) h = h.replace('<div class="n4-dpad">', '<div class="n4-dpad"><div class="n4-live">' + live + "</div>");
   return n4wrap("n4dash", h);
 }
