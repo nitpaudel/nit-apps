@@ -1121,7 +1121,7 @@ function iwLong(exId) {
     if (brk < 0 && wk > 30 && wk < 90 && rnd() < .025) brk = wk + 2 + Math.floor(rnd() * 2);
     if (brk >= wk || (wk < 128 && rnd() < .12)) continue;
     const dt = new Date(start); dt.setDate(start.getDate() + wk * 7 + wd + (rnd() < .3 ? 1 : 0)); if (dt > end) continue;
-    const p = wk / 129, wob = Math.sin(wk * .7 + rnd()) * .012 + (rnd() - .5) * .014, fr = (wk >= 117 ? .86 + .11 * (wk - 117) / 12 : .5 + .36 * wk / 117) + wob * 1.4;
+    const p = wk / 129, wob = Math.sin(wk * .7 + rnd()) * .012 + (rnd() - .5) * .014, fr = Math.min(.975, (wk >= 117 ? .86 + .11 * (wk - 117) / 12 : .5 + .36 * wk / 117) + wob * 1.4);
     const kg = bw ? null : Math.max(st, Math.round(top * fr / st) * st), n = 3 + (rnd() < .35 ? 1 : 0), base = r[0] + Math.round(rnd() * (r[1] - r[0]));
     const sets = []; for (let k = 0; k < n; k++) sets.push({ kg, reps: bw ? Math.max(3, Math.round(5 + 9 * p + wob * 20) - k) : Math.max(r[0] - 1, base - Math.floor(k * .7) + (rnd() < .2 ? 1 : 0)), rir: Math.max(0, 3 - k) });
     out.push({ d: iwISO(dt), sets, sample: 1 }); q++;
@@ -1481,17 +1481,21 @@ function iwFig(F) {
   const head = (r, k) => '<circle cx="' + F.head[0] + '" cy="' + F.head[1] + '" r="' + r + '"' + (k ? "" : ' fill="currentColor"') + ' stroke="none"/>';
   const fr = F.front || [], bk = F.back || [], pb = F.pb || [], pf = F.pf || [], torso = F.torso ? [F.torso] : [];
   const kF = fr.map(L => ko(L, LW, 5.5)).join("") + pf.map(L => ko(L, 2.2, 0)).join("");
-  const kB = head(HR + G, 1) + (F.tk ? torso.map(L => ko(L, TW, 0)).join("") : "") + kF;
+  const kB = head(HR + G, 1) + (F.tk ? torso.map(L => tor(L, G)).join("") : "") + kF;
   const mask = (k, inner) => '<mask id="' + id + k + '" maskUnits="userSpaceOnUse" x="-6" y="-6" width="60" height="60"><rect x="-6" y="-6" width="60" height="60" fill="#fff"/><g fill="#000" stroke="#000" stroke-linecap="round" stroke-linejoin="round">' + inner + "</g></mask>";
-  const backG = pb.map(L => seg(L, 2.2)).join("") + bk.map(L => seg(L, LW)).join(""), bodyG = torso.map(L => seg(L, TW)).join("") + head(HR), frontG = fr.map(L => seg(L, LW)).join("") + pf.map(L => seg(L, 2.2)).join("");
+  const quad = (L, w, g) => { const P = pts(L); if (typeof P === "string") return null; const a = P[0], b = P[P.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1, nx = -dy / d, ny = dx / d, ws = (w * 1.14) / 2 - 2 + g, wh = (w * .84) / 2 - 2 + g, ux = dx / d * 2.2, uy = dy / d * 2.2;
+    const A = [a[0] - ux, a[1] - uy], B = [b[0] + ux, b[1] + uy], q = [[A[0] + nx * ws, A[1] + ny * ws], [B[0] + nx * wh, B[1] + ny * wh], [B[0] - nx * wh, B[1] - ny * wh], [A[0] - nx * ws, A[1] - ny * ws]];
+    return '<path d="M' + q.map(p => p[0].toFixed(2) + " " + p[1].toFixed(2)).join("L") + 'Z" fill="currentColor" stroke-width="4"/>'; };
+  const tor = (L, g) => quad(L, TW, g) || (g ? ko(L, TW, 0) : seg(L, TW));
+  const backG = pb.map(L => seg(L, 2.2)).join("") + bk.map(L => seg(L, LW)).join(""), bodyG = torso.map(L => tor(L, 0)).join("") + head(HR), frontG = fr.map(L => seg(L, LW)).join("") + pf.map(L => seg(L, 2.2)).join("");
   const open = '<svg viewBox="0 0 48 48" aria-hidden="true" class="ifig"', g0 = '<g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">';
   return open + "><defs>" + mask("a", kB) + mask("b", kF) + "</defs>" + g0 + '<g mask="url(#' + id + 'a)">' + backG + '</g><g mask="url(#' + id + 'b)">' + bodyG + "</g>" + frontG + "</g></svg>";
 }
 const IWFIGS = {
-  "Arm circles": { head: [24, 7.5], torso: [[24, 15.5], [24, 28]], back: [[[21.5, 17], [15, 22.5], [10, 28.5]], [[22.5, 29], [20.5, 36.5], [19.5, 44.5]]], front: [[[26.5, 17], [32.5, 11.5], [37.5, 5.5]], [[25.5, 29], [27.5, 36.5], [28.5, 44.5]]] },
-  "Band pull-aparts": { head: [24, 7.5], torso: [[24, 15.5], [24, 28]], back: [[[22.5, 29], [20.5, 36.5], [19.5, 44.5]]], front: [[[21.5, 17.5], [13.5, 18.5], [6.5, 17.5]], [[26.5, 17.5], [34.5, 18.5], [41.5, 17.5]], [[25.5, 29], [27.5, 36.5], [28.5, 44.5]]], pf: [{ p: "M6.5 17.5Q24 27.5 41.5 17.5", w: 1.9 }] },
+  "Arm circles": { head: [24, 7.5], torso: [[24, 15.5], [24, 28]], back: [[[21.5, 17], [15, 22.5], [10, 28.5]], [[22.5, 29], [20, 36.5], [19.5, 44.5]]], front: [[[26.5, 17], [32.5, 11.5], [37.5, 5.5]], [[25.5, 29], [28, 36.5], [28.5, 44.5]]] },
+  "Band pull-aparts": { head: [24, 7.5], torso: [[24, 15.5], [24, 28]], back: [[[22.5, 29], [20.5, 36.5], [20, 44.5]]], front: [[[21.5, 17.5], [13.5, 20], [6.5, 22.5]], [[26.5, 17.5], [34.5, 20], [41.5, 22.5]], [[25.5, 29], [28, 36.5], [28.5, 44.5]]], pf: [{ p: [[6.5, 22.5], [41.5, 22.5]], w: 1.8 }] },
   "Scap push-ups": { head: [40, 22], hr: 4.4, torso: [[34.5, 27.5], [20, 32.5]], back: [[[20, 33], [5.5, 38]]], front: [[[34.5, 28.5], [34.5, 41.5]]], pb: [] },
-  "Push-ups": { head: [41, 34.5], hr: 4.3, torso: [[33, 36.5], [18, 39]], back: [[[18, 39.5], [5, 42]]], front: [{ p: [[31.5, 35.5], [24.5, 30.5], [30.5, 43]], t: 7.5 }] },
+  "Push-ups": { head: [40, 32.5], hr: 4.3, torso: [[32.5, 36], [17, 39]], back: [[[17, 39.5], [4.5, 42.5]]], front: [{ p: [[31, 35], [24.5, 30.5], [30, 43]], t: 7.5 }] },
   "Cat-cow": { head: [38.5, 30.5], hr: 4.4, torso: { p: "M33 26.5Q24 16 15 26.5" }, back: [[[15.5, 27], [15.5, 40.5], [5, 40.5]], [[32.5, 27], [33, 41]]], front: [], tw: 8.2 },
   "Dead hang": { head: [24, 12], torso: [[24, 20], [24, 32]], back: [[[20.5, 18.5], [14, 5]], [[27.5, 18.5], [34, 5]], [[22.5, 33], [21.5, 39], [22, 45.5]]], front: [[[25.5, 33], [26.5, 39], [26, 45.5]]], pb: [{ p: [[6, 4], [42, 4]], w: 2.4 }] },
   "Bodyweight squats": { head: [24.5, 10.5], torso: [[22.5, 18], [17.5, 30]], back: [], front: [[[22.5, 19.5], [39, 19.5]], { p: [[18, 30.5], [29.5, 33.5], [27.5, 44.5], [32, 44.5]], t: 4 }] },
@@ -1499,10 +1503,10 @@ const IWFIGS = {
   "Hip circles": { head: [23, 7.5], torso: [[23.5, 15.5], [25.5, 28]], back: [[[21, 17], [15.5, 22], [21, 26.5]], [[24, 29], [18.5, 36.5], [17, 44.5]]], front: [[[27.5, 17], [33, 21.5], [28.5, 26.5]], [[27, 29], [31.5, 36.5], [34, 44.5]]] },
   "Walking lunges": { head: [22.5, 7.5], torso: [[22, 15.5], [21.5, 28]], back: [[[21, 17], [15.5, 23]], [[20.5, 29], [15, 40.5], [5.5, 40]]], front: [[[22.5, 17.5], [27.5, 23.5], [32, 19.5]], { p: [[22.5, 29], [33, 31], [33, 44.5]], t: 4 }] },
   "Doorway chest stretch": { head: [28, 8.5], torso: [[27, 16.5], [24.5, 29]], back: [[[25, 17.5], [15, 17.5], [14.5, 8.5]], [[23.5, 30], [18.5, 37.5], [17.5, 44.5]]], front: [[[25.5, 30], [30.5, 37.5], [31.5, 44.5]], [[28.5, 18.5], [32, 25.5]]], pb: [{ p: [[11, 3], [11, 46]], w: 2.4 }] },
-  "Overhead triceps stretch": { head: [22.5, 13.5], torso: [[24, 21.5], [24, 33.5]], back: [[[22.5, 34.5], [21.5, 45.5]]], front: [{ p: [[27.5, 22], [34, 4], [20, 3.5]], t: 3 }, [[21, 22.5], [18, 33]], [[25.5, 34.5], [26.5, 45.5]]] },
+  "Overhead triceps stretch": { head: [22.5, 13.5], torso: [[23.5, 21.5], [23.5, 33.5]], back: [[[22, 34.5], [20.5, 45.5]], [[27, 21], [29.5, 5], [21, 9.5]]], front: [[[20.5, 22.5], [18.5, 33]], [[25, 34.5], [27, 45.5]]] },
   "Cross-body shoulder stretch": { head: [24, 7.5], torso: [[24, 15.5], [24, 28]], back: [[[22.5, 29], [20.5, 36.5], [19.5, 44.5]]], front: [{ p: [[27, 17.5], [9.5, 19]], t: 4 }, [[21.5, 17.5], [15.5, 26], [18, 19.5]], [[25.5, 29], [27.5, 36.5], [28.5, 44.5]]] },
   "Child's pose": { head: [35, 37.5], hr: 4.3, torso: [[29, 34.5], [13.5, 33.5]], back: [[[13, 34], [26.5, 42.5], [6.5, 42.5]], [[29.5, 36], [30.5, 43.5], [45, 43.5]]], front: [] },
-  "Lat stretch": { head: [33.5, 12], torso: { p: "M22.5 31Q22.5 23.5 28.5 20" }, back: [[[21.5, 32], [18.5, 38.5], [18, 45]]], front: [{ p: [[24, 21], [21.5, 6], [37, 3]], t: 3 }, [[28.5, 21.5], [32.5, 29.5]], [[24, 32], [27, 38.5], [28.5, 45]]] },
+  "Lat stretch": { head: [33.5, 12.5], torso: { p: "M22.5 31Q22.5 23.5 28.5 20" }, back: [[[21.5, 32], [18.5, 38.5], [18, 45]], { p: "M24.5 21C20.5 11 24 3 38.5 4" }], front: [[[28.5, 21.5], [32.5, 29.5]], [[24, 32], [27, 38.5], [28.5, 45]]] },
   "Biceps wall stretch": { head: [29, 7.5], torso: [[28.5, 15.5], [28.5, 28.5]], back: [[[27.5, 29.5], [26, 37], [26.5, 44.5]]], front: [[[27, 17.5], [9, 18.5]], [[29.5, 29.5], [31.5, 37], [32, 44.5]]], pb: [{ p: [[6.5, 4], [6.5, 46]], w: 2.4 }] },
   "Hip flexor stretch": { head: [21.5, 9], torso: [[21.5, 16.5], [21.5, 29]], back: [[[20.5, 30], [15, 43], [5, 43]], [[19, 17.5], [13.5, 4.5]]], front: [{ p: [[22.5, 30], [33, 31.5], [33, 44]], t: 4 }, [[24, 17.5], [29.5, 4.5]]] },
   "Hamstring stretch": { head: [28, 25.5], hr: 4.4, torso: [[23, 30.5], [12.5, 38]], back: [[[11.5, 39], [43.5, 41.5]]], front: [{ p: [[23.5, 31], [32, 36], [40.5, 38]], t: 4 }] },
@@ -1769,3 +1773,120 @@ function iwChart(V, DT, AV, C, pk) {
     + tl + lab.map(l => '<text x="' + tx(l).toFixed(1) + '" y="' + (ty + 21) + '" class="sct" text-anchor="' + l.anc + '">' + DT[l.k] + "</text>").join("")
     + "</svg>";
 }
+
+// =====================================================================================
+// 15.14 (Nit, 18 Dec 17:03): bare Apple-style figures with no box, a real barbell with round plates
+// in perspective, and a new History page built like the Exercises page
+// =====================================================================================
+// the warm-up row on the day page and in the exercise list shows the day's first warm-up move
+const iwWarmHd = kind => iwFigOf((IWPH.w.list[kind] || IWPH.w.list.legs)[0][0]);
+{ const _vp14 = vPreview; vPreview = function (dk) { const k = iwKindDk(dk) || "chest"; return _vp14.apply(this, arguments).replace('<span class="dv-ic">' + IWI.fire + "</span>", '<span class="dv-ic">' + iwWarmHd(k) + "</span>"); }; }
+{ const _il3 = ACT.iwList; ACT.iwList = function () { const r = _il3.apply(this, arguments); const s = activeSession(), rows = $$("#sheet .iw-lr"); if (s && rows[0]) { const t = rows[0].querySelector(".iw-lt.w"); if (t) t.innerHTML = iwWarmHd(iwKind(s, 0)); } return r; }; }
+const IWPL3 = { 25: ["#D2302C", 50, 13], 20: ["#2161C9", 50, 11.5], 15: ["#E8BC22", 45, 10], 10: ["#2D924E", 39, 9], 5: ["#E9E9EC", 29, 7.5], 2.5: ["#C8362F", 23, 6.5], 1.25: ["#C9CAD0", 19, 5.5] };
+function iwBar3d(P) {
+  const k = .34, cy = 74, X0 = 10, X1 = 330, T = [25, 20, 15, 10, 5, 2.5, 1.25];
+  const sc = x => .74 + .26 * (x - X0) / (X1 - X0);           // far end (left) is smaller
+  const sh = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255], t = f < 0 ? 0 : 255, a = Math.abs(f); return "#" + c.map(v => Math.round(v + (t - v) * a).toString(16).padStart(2, "0")).join(""); };
+  const f = v => v.toFixed(1);
+  let defs = '<linearGradient id="bkc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E4046"/><stop offset=".2" stop-color="#F4F5F7"/><stop offset=".38" stop-color="#C2C5CB"/><stop offset=".66" stop-color="#6B6E75"/><stop offset="1" stop-color="#202125"/></linearGradient>'
+    + '<radialGradient id="bkf" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#C9CCD2"/><stop offset="1" stop-color="#5C5F66"/></radialGradient>'
+    + '<pattern id="bkk" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1" height="2.2" fill="#000" opacity=".4"/></pattern>'
+    + '<filter id="bks" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="5"/></filter>'
+    + '<radialGradient id="bkr" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>'
+    + '<linearGradient id="bkl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>';
+  T.forEach(p => { const c = IWPL3[p][0], id = "be" + String(p).replace(".", "_");
+    defs += '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sh(c, -.55) + '"/><stop offset=".14" stop-color="' + sh(c, .18) + '"/><stop offset=".3" stop-color="' + c + '"/><stop offset=".8" stop-color="' + sh(c, -.25) + '"/><stop offset="1" stop-color="' + sh(c, -.7) + '"/></linearGradient>'; });
+  // a cylinder along the bar from x0 to x1 (x1 is the face we see), radius r
+  const cyl = (x0, x1, r, fill, stroke) => { const r0 = r * sc(x0), r1 = r * sc(x1), a0 = r0 * k;
+    return '<path d="M' + f(x0) + " " + f(cy - r0) + "L" + f(x1) + " " + f(cy - r1) + "L" + f(x1) + " " + f(cy + r1) + "L" + f(x0) + " " + f(cy + r0) + "A" + f(a0) + " " + f(r0) + " 0 0 1 " + f(x0) + " " + f(cy - r0) + 'Z" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width=".6"' : "") + "/>"; };
+  const ell = (x, r, fill, extra) => { const R = r * sc(x); return '<ellipse cx="' + f(x) + '" cy="' + cy + '" rx="' + f(R * k) + '" ry="' + f(R) + '" fill="' + fill + '"' + (extra || "") + "/>"; };
+  // one plate: its rim edge, then the face we see: a rubber face with a raised lip, a groove and a steel hub
+  const plate = (x0, x1, p) => { const [c, r] = IWPL3[p], id = "be" + String(p).replace(".", "_"), steel = p === 1.25;
+    let s = cyl(x0, x1, r, "url(#" + id + ")", "rgba(0,0,0,.55)");
+    s += ell(x1, r, sh(c, steel ? -.05 : -.08)) + ell(x1, r, "url(#bkr)");
+    s += ell(x1, r * .93, "none", ' stroke="' + sh(c, .22) + '" stroke-width="1" stroke-opacity=".7"');
+    s += ell(x1, r * .8, sh(c, -.2), ' stroke="' + sh(c, -.5) + '" stroke-width=".6"');
+    s += ell(x1, r * .8, "url(#bkl)");
+    if (r > 30) s += ell(x1, r * .34, "url(#bkf)", ' stroke="rgba(0,0,0,.45)" stroke-width=".6"');
+    else s += ell(x1, r * .45, "url(#bkf)", ' stroke="rgba(0,0,0,.45)" stroke-width=".6"');
+    s += ell(x1, 7.2, "#1a1b1e");
+    return s; };
+  // layout along the bar
+  const gL = 118, gR = 222, sleeveIn = 18;                         // the grip between the collars
+  const tot = P.reduce((a, p) => a + IWPL3[p][2] + .8, 0), room = 96, q = tot > room ? room / tot : 1;
+  let g = '<ellipse cx="170" cy="' + (cy + 58) + '" rx="150" ry="6" fill="#000" opacity=".75" filter="url(#bks)"/>';
+  // left side, far away: sleeve end, plates (outer first), sleeve stub, collar
+  let xl = gL - 10 - sleeveIn; const Lp = []; P.forEach(p => { const w = IWPL3[p][2] * q; Lp.push([xl - w, xl, p]); xl -= w + .8; });
+  g += cyl(X0, gL - 10, 7.2, "url(#bkc)") ;
+  Lp.slice().reverse().forEach(([a, b, p]) => { g += plate(a, b, p); });
+  g += cyl(gL - 10 - sleeveIn + .5, gL - 10, 7.2, "url(#bkc)") + cyl(gL - 10, gL, 13, "url(#bkc)") + ell(gL, 13, "url(#bkf)");
+  // the grip, knurled in two bands
+  g += cyl(gL, gR, 4.3, "url(#bkc)");
+  [[gL + 8, gL + 40], [gR - 40, gR - 8]].forEach(([a, b]) => { g += '<rect x="' + a + '" y="' + f(cy - 4.3 * sc(b)) + '" width="' + (b - a) + '" height="' + f(8.6 * sc(b)) + '" fill="url(#bkk)"/>'; });
+  // right side, near: collar, sleeve, plates (inner first), sleeve end with its cap
+  g += cyl(gR, gR + 10, 13, "url(#bkc)") + ell(gR + 10, 13, "url(#bkf)");
+  let xr = gR + 10 + sleeveIn; const Rp = []; P.forEach(p => { const w = IWPL3[p][2] * q; Rp.push([xr, xr + w, p]); xr += w + .8; });
+  g += cyl(gR + 10, xr, 7.2, "url(#bkc)");
+  Rp.forEach(([a, b, p]) => { g += plate(a, b, p); });
+  if (P.length) g += cyl(xr, xr + 6, 10, "url(#bkc)") + ell(xr + 6, 10, "url(#bkf)");   // the clip
+  g += cyl(P.length ? xr + 6 : xr, X1, 7.2, "url(#bkc)") + ell(X1, 7.2, "url(#bkf)", ' stroke="rgba(0,0,0,.4)" stroke-width=".5"') + ell(X1, 3.4, "#7d8087");
+  // weight labels under the near plates
+  const lab = "";
+  return '<svg viewBox="0 0 340 152" class="pl-svg"><defs>' + defs + "</defs>" + g + lab + "</svg>";
+}
+function iwPlateSvg(P) { return '<div class="pl-stage">' + iwBar3d(P) + "</div>"; }
+{ const _pl14 = ACT.iwPlates; ACT.iwPlates = function () { const r = _pl14.apply(this, arguments);
+  // the plate list: a small round plate in its colour beside each weight
+  $$("#sheet .pl-r i").forEach(i => { const m = (i.parentNode.querySelector("b") || {}).textContent || "", p = parseFloat(m); if (IWPL3[p]) { const c = IWPL3[p][0]; i.className = "pl-disc"; i.removeAttribute("style"); i.style.setProperty("--pc", c); } });
+  return r; }; }
+
+// ----- History: built like the Exercises page. D W M 6M Y, a big glowing graph, an Average that
+// glows in, and the workouts below. Day colour from a workout, teal from the Exercises page. -----
+const iwHxKey = (exId, k) => "n4h_" + exId + "__" + (k || "t");
+function iwN4Build(key) {
+  const m = key.match(/^n4h_(.+)__(\w+)$/); if (!m) return; const exId = m[1], k = m[2] === "t" ? null : m[2];
+  const ex = getEx(exId) || { n: exId }, bw = ex.eq === "bw", unit = bw ? "reps" : "kg", C = k ? IWC[k] : IWTEAL, { H, demo } = iwHistAll(exId), T = iwISO(new Date());
+  const hist = H.map(x => ({ d: x.d, sets: x.sets.map(z => ({ kg: z.kg || 0, r: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
+  const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-glow n4-hxp" style="--c:' + C[0] + ";--c2:" + C[1] + ";--trk:color-mix(in oklab," + C[0] + ' 22%,#1C1C1E)"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(ex.n) + "</h1>");
+  if (!hist.length) { N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: { D: { kind: "bars", label: "Heaviest", value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: "No workouts yet" } }, avgRanges: [], below: {}, def: "D", rk: ["D", "W", "M", "6M", "Y"] } };
+    ["W", "M", "6M", "Y"].forEach(r => N4P[key].i.ranges[r] = N4P[key].i.ranges.D); return; }
+  const top = x => bw ? Math.max(...x.sets.map(z => z.r)) : Math.max(...x.sets.map(z => z.kg));
+  const best = x => x.sets.reduce((b, z) => (bw ? z.r > b.r : z.kg > b.kg || (z.kg === b.kg && z.r > b.r)) ? z : b);
+  const step = bw ? 1 : iwStepOf(ex, top(hist[hist.length - 1])) || 2.5;
+  const by = {}; hist.forEach(x => { by[x.d] = x; });
+  const fmtD = d => { const t = iwDT(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };
+  const setTxt = z => bw ? z.r + " reps" : n4fmt(z.kg) + " kg × " + z.r;
+  let run = -1; const isPB = {}; hist.forEach(x => { const t = top(x); if (t > run && run >= 0) isPB[x.d] = 1; run = Math.max(run, t); });
+  const rows = list => list.slice().reverse().slice(0, 14).map(x => { const b = best(x), vol = x.sets.reduce((a, z) => a + z.kg * z.r, 0);
+    return '<div class="n4-li hx2-r"><div class="n4-m"><b>' + fmtD(x.d) + (isPB[x.d] ? '<em class="hx2-pb">New best</em>' : "") + "</b><span>" + x.sets.length + (x.sets.length === 1 ? " set" : " sets") + (bw ? "" : " · " + n4fmt(vol) + " kg lifted") + "</span></div><em>" + setTxt(b) + "</em></div>"; }).join("");
+  const below = list => (list.length ? '<h2 class="n4-sh">Workouts' + (list.length > 14 ? '<span class="hx2-n">' + list.length + "</span>" : "") + '</h2><div class="n4-list">' + rows(list) + "</div>" : '<h2 class="n4-sh">Workouts</h2><p class="n4-xno">No workouts in this time.</p>')
+    + (demo ? '<p class="hx2-cap">Sample workouts, so you can see how History looks. Yours replace them after you log this exercise twice.</p>' : "") + '<div style="height:calc(var(--sab) + 30px)"></div>';
+  const nice = (lo, hi) => { const pad = Math.max(step, (hi - lo) * .25); let a = Math.floor((lo - pad) / step) * step, b = Math.ceil((hi + pad) / step) * step; if (a < 0) a = 0; if (b - a < 2 * step) b = a + 2 * step; if (((b - a) / step) % 2) b += step; return [a, b]; };
+  const slot = (days, tips, xl, vl, bwid) => {
+    const bars = days.map(g => { let v = 0; g.forEach(d => { if (by[d]) v = Math.max(v, top(by[d])); }); return v; });
+    const got = bars.filter(v => v), [lo, hi] = got.length ? nice(Math.min(...got), Math.max(...got)) : [0, 10], first = bars.findIndex(v => v);
+    const avg = got.length ? got.reduce((a, b) => a + b) / got.length : 0;
+    const list = hist.filter(x => x.d >= days[0][0] && x.d <= days[days.length - 1][days[days.length - 1].length - 1]);
+    return { kind: "bars", label: "Heaviest", value: got.length ? n4fmt(Math.max(...got)) : "0", bars, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: bwid, xl, vl, tips,
+      avg: got.length > 1 ? { v: avg, label: "Average", text: n4fmt(Math.round(avg * 10) / 10) + " " + unit, from: Math.max(0, first) } : undefined, empty: got.length ? undefined : "No workouts in this time", _list: list };
+  };
+  const day = d => [d], wk0 = n4mon0(T), R = {};
+  const last = hist[hist.length - 1], ls = last.sets, mr = Math.max(...ls.map(z => z.r)), mx = mr <= 8 ? 8 : mr <= 12 ? 12 : mr <= 16 ? 16 : 24;
+  R.D = { kind: "bars", label: last.d === T ? "Today" : "Last workout, " + fmtD(last.d), value: bw ? String(mr) : n4fmt(top(last)), bars: ls.map(z => z.r), max: mx, ticks: [0, mx / 2, mx], bw: .5, pu: "reps",
+    tips: ls.map((z, i) => "Set " + (i + 1) + (bw ? "" : ", " + n4fmt(z.kg) + " kg")), xl: ls.map((z, i) => ({ x: i / ls.length, t: "Set " + (i + 1) })), vl: ls.map((z, i) => i / ls.length).concat([1]), _list: [last] };
+  const wd = [...Array(7)].map((_, i) => n4add(wk0, i)), wdn = wd.map(d => N4WD[n4dt(d).getDay()].slice(0, 3));
+  R.W = slot(wd.map(day), wd.map(fmtD), wd.map((d, i) => ({ x: i / 7, t: wdn[i], on: d === T })), [...Array(8)].map((_, i) => i / 7), .62);
+  const md = [...Array(30)].map((_, i) => n4add(T, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === n4wsd() ? i : -1).filter(i => i >= 0);
+  R.M = slot(md.map(day), md.map(fmtD), mon.map(i => ({ x: i / 30, t: String(n4dt(md[i]).getDate()) })), mon.map(i => i / 30).concat([1]), .66);
+  const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));
+  const w6 = weeks(26, wk0), f6 = w6.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w6[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0);
+  R["6M"] = slot(w6, w6.map(w => "Week of " + fmtD(w[0]).slice(4)), f6.map(i => ({ x: i / 26, t: N4MON[n4dt(w6[i][6]).getMonth()][0] })), f6.map(i => i / 26).concat([1]), .62);
+  // Y: one bar a month, the heaviest that month
+  const y0 = iwDT(T); const months = [...Array(12)].map((_, i) => { const a = new Date(y0.getFullYear(), y0.getMonth() - 11 + i, 1), b = new Date(a.getFullYear(), a.getMonth() + 1, 0); const out = []; for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) out.push(n4iso(d)); return out; });
+  R.Y = slot(months, months.map(g => N4MON[n4dt(g[0]).getMonth()] + " " + n4dt(g[0]).getFullYear()), months.map((g, i) => ({ x: i / 12, t: N4MON[n4dt(g[0]).getMonth()][0] })), [...Array(13)].map((_, i) => i / 12), .6);
+  const bl = {}; ["D", "W", "M", "6M", "Y"].forEach(r => { bl[r] = below(R[r]._list); delete R[r]._list; });
+  N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: ["W", "M", "6M", "Y"], below: bl, def: "M", rk: ["D", "W", "M", "6M", "Y"] } };
+}
+{ const _vp4 = vPage4; vPage4 = function (k) { if (typeof k === "string" && k.startsWith("n4h_")) iwN4Build(k); return _vp4.apply(this, arguments); }; }
+ACT.iwHist = el => { const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i]; closeSheet(); haptic(); openPage({ kind: iwHxKey(it.ex, iwKind(s, i)) }); };
+ACT.n4exd = el => { const nm = el.dataset.x, e = allExercises().find(x => x.n === nm) || EXERCISES.find(x => x.n.toLowerCase() === String(nm).toLowerCase()); if (!e) return; haptic(); openPage({ kind: iwHxKey(e.id, null) }); };
