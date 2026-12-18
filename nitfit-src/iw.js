@@ -1781,7 +1781,9 @@ function iwChart(V, DT, AV, C, pk) {
 // the warm-up row on the day page and in the exercise list shows the day's first warm-up move
 const iwWarmHd = kind => iwFigOf((IWPH.w.list[kind] || IWPH.w.list.legs)[0][0]);
 { const _vp14 = vPreview; vPreview = function (dk) { const k = iwKindDk(dk) || "chest"; return _vp14.apply(this, arguments).replace('<span class="dv-ic">' + IWI.fire + "</span>", '<span class="dv-ic">' + iwWarmHd(k) + "</span>"); }; }
-{ const _il3 = ACT.iwList; ACT.iwList = function () { const r = _il3.apply(this, arguments); const s = activeSession(), rows = $$("#sheet .iw-lr"); if (s && rows[0]) { const t = rows[0].querySelector(".iw-lt.w"); if (t) t.innerHTML = iwWarmHd(iwKind(s, 0)); } return r; }; }
+{ const _il3 = ACT.iwList; ACT.iwList = function () { const r = _il3.apply(this, arguments); const s = activeSession(), rows = $$("#sheet .iw-lr"); if (s && rows[0]) { const t = rows[0].querySelector(".iw-lt.w"); if (t) { t.innerHTML = iwWarmHd(iwKind(s, 0)); t.style.color = IWC[iwKind(s, 0)][0]; } }
+  const lt = rows.length > 1 && s ? rows[rows.length - 1].querySelector(".iw-lt.w") : null; if (lt) lt.style.color = IWC[iwKind(s, s.items.length - 1)][0];
+  return r; }; }
 const IWPL3 = { 25: ["#D2302C", 50, 13], 20: ["#2161C9", 50, 11.5], 15: ["#E8BC22", 45, 10], 10: ["#2D924E", 39, 9], 5: ["#E9E9EC", 29, 7.5], 2.5: ["#C8362F", 23, 6.5], 1.25: ["#C9CAD0", 19, 5.5] };
 function iwBar3d(P) {
   const k = .34, cy = 74, X0 = 10, X1 = 330, T = [25, 20, 15, 10, 5, 2.5, 1.25];
