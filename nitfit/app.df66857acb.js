@@ -560,7 +560,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.9";
+const APP_VERSION = "15.10";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -5692,17 +5692,7 @@ function finishNow() {
   try { localStorage.removeItem(pauseKey(s)); } catch (_) {}
   PAGE = null; STACK = []; LOGI = null; TAB = "dashboard"; render(); toast("Workout saved");
 }
-// 15.8: swipe down from the top of the workout to minimize it
-(() => { let y0 = null, x0 = 0, ok = false;
-  document.addEventListener("touchstart", e => { const pg = $("#page"); y0 = null;
-    if (!PAGE || PAGE.kind !== "log" || !pg || pg.scrollTop > 2 || SHEET || KP || e.touches.length > 1 || e.target.closest(".iw-bar,#iwpages")) return;
-    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; ok = false; }, { passive: true });
-  document.addEventListener("touchmove", e => { if (y0 == null) return; const dy = e.touches[0].clientY - y0, dx = Math.abs(e.touches[0].clientX - x0), pg = $("#page");
-    if (dx > 30 && dx > dy) { y0 = null; if (pg) pg.style.transform = ""; return; }
-    if (dy > 0 && pg && pg.scrollTop <= 0) { ok = dy > 110; pg.style.transition = "none"; pg.style.transform = "translateY(" + Math.min(dy * 0.5, 160) + "px)"; } }, { passive: true });
-  document.addEventListener("touchend", () => { const pg = $("#page"); if (y0 == null) return; y0 = null;
-    if (pg) { pg.style.transition = ""; pg.style.transform = ""; }
-    if (ok) { ok = false; haptic(); ACT.minimize(); } }, { passive: true }); })();
+// 15.8 swipe down to minimize: replaced in 15.10 (the page follows the finger and falls into the mini bar)
 // 15.8: the old Workout settings page is gone; every way in opens the new settings sheet
 ACT.wsettings = () => ACT.iwSettings();
 
@@ -5761,3 +5751,222 @@ ACT.iwDelSet = el => {
   if (it.n > 1) editItems(items => { items[i].n -= 1; });
   haptic(); renderPage(true); toast("Set deleted");
 };
+
+// ===== 15.10 =====
+// Deleting a set also takes its drop sets with it, and the sets after it carry their drops up one place.
+// Before, a planned drop stayed parked on the old set number, so Add Set brought the deleted set back.
+function iwShiftSet(s, i, k) {
+  const it = s.items[i], pre = s.id + ":" + i + ":";
+  for (let q = k; q < it.n + 1; q++) {
+    const a = pre + q, b = pre + (q + 1);
+    if (IWDROP[b]) IWDROP[a] = IWDROP[b]; else delete IWDROP[a];
+    if (PENDRIR[b] !== undefined) PENDRIR[a] = PENDRIR[b]; else delete PENDRIR[a];
+    Object.keys(GV).forEach(g => { if (g.indexOf("dr:" + a + ":") === 0) delete GV[g]; });
+    Object.keys(GV).forEach(g => { if (g.indexOf("dr:" + b + ":") === 0) { GV["dr:" + a + ":" + g.slice(("dr:" + b + ":").length)] = GV[g]; delete GV[g]; } });
+  }
+  // logged drop sets: the deleted set's go, later ones move up
+  const w = warmLogged(s, it.ex);
+  Object.keys(w).map(Number).filter(n => n >= 100).sort((x, y) => x - y).forEach(n => {
+    const sk = Math.floor((n - 100) / 10), x = w[n];
+    if (sk < k) return;
+    addEvent("entity.deleted", { ref: x.id });
+    if (sk === k) return;
+    const e = { sessionId: s.id, exId: it.ex, idx: n - 10, kg: x.kg, reps: x.reps, rir: x.rir != null ? x.rir : 0, w: true, note: x.note || "drop" };
+    addEvent("set.logged", e);
+  });
+}
+{ const _del = ACT.iwDelSet; ACT.iwDelSet = el => { const s = activeSession(); if (s) { const i = +el.dataset.i, k = +el.dataset.k; iwShiftSet(s, i, k); } return _del(el); }; }
+// Add Set always adds a fresh set: nothing left over from a set that was deleted
+{ const _add = ACT.addSet; ACT.addSet = el => {
+  const s = activeSession(); if (s) { const i = +el.dataset.i, it = s.items[i], key = s.id + ":" + i + ":" + it.n;
+    delete IWDROP[key]; delete PENDRIR[key]; delete DRAFT[key]; Object.keys(GV).forEach(g => { if (g.indexOf("dr:" + key + ":") === 0) delete GV[g]; });
+  }
+  return _add(el); }; }
+// press and hold a drop set to delete it
+(() => { let t = null, x0 = 0, y0 = 0, eat = false;
+  const stop = () => { if (t) { clearTimeout(t); t = null; } };
+  document.addEventListener("pointerdown", e => {
+    if (!PAGE || PAGE.kind !== "log") return; const row = e.target.closest(".iw-row.drop"); if (!row || e.target.closest(".ck")) return;
+    const ck = row.querySelector(".ck"); if (!ck) return; x0 = e.clientX; y0 = e.clientY; stop();
+    t = setTimeout(() => { t = null; eat = true; haptic(); row.classList.add("held"); if (GP) gpClose(); if (KP) kpClose(true);
+      const s = activeSession(); if (s) openSheet("", "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '"><button class="iw-sb red" data-a="iwDelDrop" data-i="' + ck.dataset.i + '" data-k="' + ck.dataset.k + '" data-d="' + ck.dataset.d + '">' + IWI.trash + 'Delete Drop Set</button><button class="iw-sb" data-a="closeSheet" style="margin-top:10px">Cancel</button></div>', { ios: true, name: "iwdel" });
+      setTimeout(() => row.classList.remove("held"), 400); }, 480);
+  }, true);
+  document.addEventListener("pointermove", e => { if (t && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); }, true);
+  ["pointerup", "pointercancel", "scroll"].forEach(ev => document.addEventListener(ev, stop, true));
+  document.addEventListener("click", e => { if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); } }, true);
+})();
+ACT.iwDelDrop = el => {
+  const s = activeSession(); if (!s) return; closeSheet();
+  const i = +el.dataset.i, k = +el.dataset.k, d = +el.dataset.d, it = s.items[i], dk = s.id + ":" + i + ":" + k, dl = iwDropsLogged(s, i, k), pl = IWDROP[dk] || [];
+  if (d < dl.length) {
+    // logged drops after it move up so the numbers stay in a row
+    dl.forEach((x, q) => { if (q < d) return; addEvent("entity.deleted", { ref: x.id });
+      if (q > d) addEvent("set.logged", { sessionId: s.id, exId: it.ex, idx: 100 + k * 10 + q - 1, kg: x.kg, reps: x.reps, rir: x.rir != null ? x.rir : 0, w: true, note: x.note || "drop" }); });
+  } else {
+    const j = d - dl.length; if (j < pl.length) pl.splice(j, 1);
+    for (let q = j; q <= pl.length; q++) { const a = "dr:" + dk + ":" + q, b = "dr:" + dk + ":" + (q + 1); ["kg", "r"].forEach(f => { if (GV[b + ":" + f] != null) GV[a + ":" + f] = GV[b + ":" + f]; else delete GV[a + ":" + f]; }); }
+  }
+  rebuild(); haptic(); renderPage(true); toast("Drop set deleted");
+};
+
+// ----- Apple Music style motion -----
+const IWE = "cubic-bezier(.32,.72,0,1)", IWSP = "cubic-bezier(.3,1.25,.5,1)";
+function iwRectOf(el) { if (!el || el.hidden) return null; const r = el.getBoundingClientRect(); return r.width ? r : null; }
+function iwMiniBox() { return iwRectOf($("#mini")) || { left: innerWidth / 2 - 140, width: 280, top: innerHeight - 150, height: 56 }; }
+function iwInto(R) { // the transform that puts the full page into the mini bar's box
+  const s = R.width / innerWidth, tx = R.left + R.width / 2 - innerWidth / 2;
+  return { s, t: "translate(" + tx.toFixed(1) + "px," + R.top.toFixed(1) + "px) scale(" + s.toFixed(4) + ")", r: (28 / s).toFixed(1) + "px", tx };
+}
+const iwReduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+// open: the workout grows up out of the mini bar, the bar's glass stretches as it goes
+function iwRise(R, mini) {
+  const pg = $("#page"), M = $("#main"), F = $("#iwfix"), K = iwInto(R), vh = innerHeight;
+  pg.style.transformOrigin = "50% 0";
+  pg.animate([{ transform: K.t, borderRadius: K.r, opacity: .35 }, { opacity: 1, offset: .3 }, { transform: "none", borderRadius: "0px", opacity: 1 }], { duration: 560, easing: IWE });
+  if (M) M.animate([{ transform: "none", opacity: 1 }, { transform: "scale(.93)", opacity: .4 }], { duration: 560, easing: IWE });
+  if (F) { F.style.transformOrigin = "50% 100%"; F.animate([{ transform: "translate(" + K.tx.toFixed(1) + "px," + (R.top + vh * K.s - vh).toFixed(1) + "px) scale(" + K.s.toFixed(4) + ")", opacity: 0 }, { opacity: 1, offset: .5 }, { transform: "none", opacity: 1 }], { duration: 560, easing: IWE }); }
+  if (mini) { const g = mini.cloneNode(true); g.removeAttribute("id"); g.className = "iwghost"; g.hidden = false;
+    g.setAttribute("style", "left:" + R.left + "px;top:" + R.top + "px;width:" + R.width + "px;height:" + R.height + "px");
+    document.body.appendChild(g);
+    g.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-14px) scale(1.06,1.45)", opacity: .9, offset: .35 }, { transform: "translateY(-60px) scale(1.1,1.9)", opacity: 0 }], { duration: 340, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => g.remove(); }
+}
+let IWFALL = 0;
+{ const _res = ACT.resume; ACT.resume = function () {
+  const m = $("#mini"), R = !PAGE && !iwReduce() ? iwRectOf(m) : null;
+  if (R) $("#page").classList.add("vup");
+  const out = _res.apply(this, arguments);
+  if (R && PAGE && PAGE.kind === "log") iwRise(R, m);
+  return out; }; }
+// close: the page falls back down into the mini bar, the bar lands with a little glass stretch
+{ const _min = ACT.minimize; ACT.minimize = function () {
+  const pg = $("#page"), M = $("#main"), was = PAGE && PAGE.kind === "log" && !iwReduce();
+  if (!was) return _min.apply(this, arguments);
+  const t0 = pg.style.transform || "none", r0 = pg.style.borderRadius || "0px", mt = M ? (M.style.transform || "scale(.93)") : "", mo = M ? (M.style.opacity || ".4") : "";
+  pg.classList.add("vup"); IWFALL = Date.now();
+  const out = _min.apply(this, arguments);
+  pg.style.transform = ""; pg.style.borderRadius = ""; if (M) { M.style.transform = ""; M.style.opacity = ""; M.style.transition = ""; }
+  const m = $("#mini"), K = iwInto(iwMiniBox());
+  pg.style.transformOrigin = "50% 0";
+  const a = pg.animate([{ transform: t0, borderRadius: r0, opacity: 1 }, { opacity: 1, offset: .62 }, { transform: K.t, borderRadius: K.r, opacity: 0 }], { duration: 480, easing: IWE, fill: "forwards" });
+  a.onfinish = () => { a.cancel(); pg.style.transformOrigin = ""; IWFALL = 0; requestAnimationFrame(() => { if (!PAGE || PAGE.kind !== "log") pg.classList.remove("vup"); }); };
+  if (M) M.animate([{ transform: mt, opacity: mo }, { transform: "none", opacity: 1 }], { duration: 480, easing: IWE });
+  if (m && !m.hidden) { m.style.transformOrigin = "50% 100%"; m.animate([{ opacity: 0, transform: "scale(1.05,1.35)" }, { opacity: 1, offset: .35 }, { opacity: 1, transform: "none" }], { duration: 560, delay: 230, easing: IWSP, fill: "backwards" }); }
+  const T = $("#tabs"); if (T && !T.hidden) T.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 200, fill: "backwards" });
+  return out; }; }
+{ const _rp2 = renderPage; renderPage = function () { const r = _rp2.apply(this, arguments); if (!PAGE && !IWFALL) $("#page").classList.remove("vup"); return r; }; }
+// swipe down from the top of the workout: the page follows the finger, shrinks a little, and the app behind shows through
+(() => { let y0 = null, x0 = 0, on = false, dy = 0, lt = 0, ly = 0, v = 0;
+  const vis = d => { const y = d < 220 ? d : 220 + (d - 220) * .55, p = Math.min(1, y / (innerHeight * .55));
+    return { t: "translateY(" + y.toFixed(1) + "px) scale(" + (1 - p * .1).toFixed(4) + ")", r: Math.min(40, y / 3).toFixed(1) + "px", p, y }; };
+  const paint = d => { const pg = $("#page"), M = $("#main"), F = $("#iwfix"), V = vis(d);
+    pg.style.transformOrigin = "50% 0"; pg.style.transform = V.t; pg.style.borderRadius = V.r;
+    if (M) { M.style.transition = "none"; M.style.transform = "scale(" + (.93 + .07 * V.p).toFixed(4) + ")"; M.style.opacity = (.4 + .6 * V.p).toFixed(3); }
+    if (F) F.style.transform = "translateY(" + V.y.toFixed(1) + "px)"; };
+  const clear = () => { const pg = $("#page"), M = $("#main"), F = $("#iwfix"); pg.style.transform = ""; pg.style.borderRadius = ""; if (M) { M.style.transform = ""; M.style.opacity = ""; M.style.transition = ""; } if (F) F.style.transform = ""; };
+  document.addEventListener("touchstart", e => { const pg = $("#page"); y0 = null; on = false;
+    if (!PAGE || PAGE.kind !== "log" || !pg || pg.scrollTop > 2 || SHEET || KP || e.touches.length > 1 || e.target.closest(".iw-bar,#iwpages,#iwfix")) return;
+    y0 = ly = e.touches[0].clientY; x0 = e.touches[0].clientX; lt = Date.now(); v = 0; }, { passive: true });
+  document.addEventListener("touchmove", e => { if (y0 == null) return; const y = e.touches[0].clientY, d = y - y0, dx = Math.abs(e.touches[0].clientX - x0), pg = $("#page");
+    if (!on && dx > 24 && dx > d) { y0 = null; return; }
+    if (!on && (d < 6 || pg.scrollTop > 0)) { if (d < -6) y0 = null; return; }
+    on = true; e.preventDefault(); const now = Date.now(); v = (y - ly) / Math.max(1, now - lt); ly = y; lt = now; dy = Math.max(0, d); paint(dy); }, { passive: false });
+  const end = () => { if (y0 == null) return; y0 = null; if (!on) return; on = false;
+    if (dy > 130 || (dy > 40 && v > .5)) { haptic(); ACT.minimize(); return; }
+    const pg = $("#page"), M = $("#main"), F = $("#iwfix"), V = vis(dy), mt = M ? M.style.transform : "", mo = M ? M.style.opacity : "", ft = F ? F.style.transform : "";
+    clear();
+    pg.animate([{ transform: V.t, borderRadius: V.r }, { transform: "none", borderRadius: "0px" }], { duration: 420, easing: IWE });
+    if (M && mt) M.animate([{ transform: mt, opacity: mo }, { transform: "scale(.93)", opacity: .4 }], { duration: 420, easing: IWE });
+    if (F && ft) F.animate([{ transform: ft }, { transform: "none" }], { duration: 420, easing: IWE }); };
+  document.addEventListener("touchend", end, { passive: true }); document.addEventListener("touchcancel", end, { passive: true }); })();
+// scroll down with a workout running: the tab bar folds into one row, round Home on the left,
+// the workout in the middle, round Progress on the right. Scroll up and it springs back.
+function iwFold() {
+  let f = document.getElementById("fold"); const T = $("#tabs"); if (!T) return;
+  if (!f) { const ico = t => { const b = T.querySelector('[data-tab="' + t + '"] .tic svg.f') || T.querySelector('[data-tab="' + t + '"] .tic svg'); return b ? b.outerHTML : ""; };
+    f = document.createElement("div"); f.id = "fold";
+    f.innerHTML = '<button class="fb" data-a="tab" data-tab="dashboard" aria-label="Home">' + ico("dashboard") + '</button><button class="fb r" data-a="tab" data-tab="levels" aria-label="Progress">' + ico("levels") + "</button>";
+    document.body.appendChild(f); }
+  f.dataset.tab = TAB;
+}
+{ const _r2 = render; render = function () { const r = _r2.apply(this, arguments); try { iwFold(); } catch (_) {} return r; }; }
+
+// ----- Strength, 15.10: one page under the sets, three numbers, a soft line you can slide along -----
+function iwSeed(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; }; }
+// made-up history so every exercise shows a line before real workouts exist; never saved
+function iwSample(s, it, ex) {
+  const R = rowsFor(s, s.items.indexOf(it)), bw = ex.eq === "bw", top = bw ? 0 : ((R && R.rows[0] && R.rows[0].kg) || 20), st = ex.step || 2.5, rnd = iwSeed(it.ex), out = [], d0 = new Date(), n = 10;
+  for (let q = 0; q < n; q++) {
+    // a steady climb to about one step under today's weight, with real-looking ups and downs
+    const trend = (q - (n - 1)) * .42 - 1, wob = Math.sin(q * 1.7 + rnd() * 2) * .7 + (rnd() - .5) * .8, lv = Math.min(0, trend + wob);
+    const dt = new Date(d0); dt.setDate(d0.getDate() - (n - q) * 7 + Math.round(rnd() * 2));
+    const reps = 8 + Math.round(rnd() * 3), kg = bw ? null : Math.max(st, Math.round((top + lv * st) / st) * st);
+    out.push({ d: dt.toISOString().slice(0, 10), sets: [{ kg, reps: bw ? Math.max(4, 12 + Math.round(trend + wob * 2)) : reps }, { kg, reps: Math.max(1, reps - 1) }, { kg, reps: Math.max(1, reps - 2) }] });
+  }
+  return out;
+}
+function iwStrength(s, it, ex) {
+  let H = histFor(it.ex, s.id).slice(-12), demo = false; const bw = ex.eq === "bw";
+  if (H.length < 2) { H = iwSample(s, it, ex); demo = true; }
+  const best = x => x.sets.reduce((a, b) => (bw ? b.reps > a.reps : ((b.kg || 0) > (a.kg || 0) || ((b.kg || 0) === (a.kg || 0) && b.reps > a.reps))) ? b : a);
+  const B = H.map(best), V = B.map(b => bw ? b.reps : b.kg), U = bw ? "reps" : "kg";
+  const DT = H.map(x => new Date(x.d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }));
+  // a rolling average that follows the line, not a straight ruler
+  const AV = V.map((v, k) => { const w = V.slice(Math.max(0, k - 2), k + 1); return w.reduce((a, b) => a + b) / w.length; });
+  const pr = Math.max(...V), f = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 10) / 10);
+  IWSTR = { V, AV, DT, B, U, bw, f, pr };
+  const n = V.length, last = n - 1;
+  return '<div class="iw-card iw-str"><span class="ct">Strength' + (demo ? '<em class="iw-demo">Sample</em>' : "") + '</span><span class="cs">' + (bw ? "Most reps each workout" : "Heaviest set each workout") + "</span>"
+    + '<div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' + f(V[last]) + "<small>" + U + '</small></b></div>'
+    + '<div><span><i class="g"></i>Average</span><b id="s3b">' + f(AV[last]) + "<small>" + U + "</small></b></div>"
+    + '<div><span><i class="y"></i>PR</span><b id="s3c">' + f(pr) + "<small>" + U + "</small></b></div></div>"
+    + '<div class="sch" id="sch">' + iwChart(V, DT, AV) + "</div></div>";
+}
+let IWSTR = null;
+function iwChart(V, DT, AV) {
+  const W = 330, T = 12, Bm = 132, Lx = 8, Rx = W - 8, n = V.length, all = V.concat(AV || []), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
+  const X = k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y = v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T);
+  const curve = arr => { const P = arr.map((v, k) => [X(k), Y(v)]); let d = "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
+    for (let k = 0; k < P.length - 1; k++) { const a = P[k - 1] || P[k], b = P[k], c = P[k + 1], e = P[k + 2] || c;
+      d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + " " + (b[1] + (c[1] - a[1]) / 6).toFixed(1) + " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + " " + (c[1] - (e[1] - b[1]) / 6).toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1); }
+    return d; };
+  const d = curve(V), da = AV ? curve(AV) : "";
+  // dates: never two on top of each other
+  const lab = []; const add = (k, anc) => { if (k < 0 || k >= n) return; if (lab.some(l => DT[l.k] === DT[k] || Math.abs(X(l.k) - X(k)) < 70)) return; lab.push({ k, anc }); };
+  add(0, "start"); add(n - 1, "end"); if (n >= 5) add(Math.round((n - 1) / 2), "middle");
+  const tx = l => l.anc === "start" ? Lx - 2 : l.anc === "end" ? Rx + 2 : X(l.k);
+  return '<svg viewBox="0 0 ' + W + " " + (Bm + 26) + '" width="100%" style="display:block;margin-top:6px;overflow:visible">'
+    + '<defs><linearGradient id="sfv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6482" stop-opacity=".26"/><stop offset="1" stop-color="#FF6482" stop-opacity="0"/></linearGradient>'
+    + '<linearGradient id="sfh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+    + '<mask id="sfm" maskContentUnits="userSpaceOnUse"><rect x="0" y="0" width="' + W + '" height="' + (Bm + 26) + '" fill="url(#sfh)"/></mask></defs>'
+    + '<path d="' + d + " L" + Rx + " " + Bm + " L" + Lx + " " + Bm + ' Z" fill="url(#sfv)" mask="url(#sfm)"/>'
+    + (da ? '<path d="' + da + '" fill="none" stroke="rgba(235,235,245,.5)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5"/>' : "")
+    + '<path d="' + d + '" fill="none" stroke="#FF6482" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<circle class="sdot" cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(V[n - 1]).toFixed(1) + '" r="4.5" fill="#FF6482" stroke="#1C1C1E" stroke-width="2.5"/>'
+    + '<g class="scrub" style="opacity:0"><line class="sl" x1="0" x2="0" y1="' + (T - 6) + '" y2="' + Bm + '" stroke="rgba(235,235,245,.45)" stroke-width="1"/>'
+    + (da ? '<circle class="sa" r="4" fill="#8E8E93" stroke="#1C1C1E" stroke-width="2"/>' : "") + '<circle class="sp" r="5" fill="#FF6482" stroke="#1C1C1E" stroke-width="2.5"/></g>'
+    + lab.map(l => '<text x="' + tx(l).toFixed(1) + '" y="' + (Bm + 20) + '" class="sct" text-anchor="' + l.anc + '">' + DT[l.k] + "</text>").join("")
+    + "</svg>";
+}
+// slide a finger along the graph: the three numbers show that day
+function iwScrubBind() {
+  const box = document.getElementById("sch"); if (!box || box._sb || !IWSTR) return; box._sb = 1;
+  const S = IWSTR, n = S.V.length, svg = box.querySelector("svg"), g = svg.querySelector(".scrub"), dot = svg.querySelector(".sdot");
+  const W = 330, T = 12, Bm = 132, Lx = 8, Rx = W - 8, all = S.V.concat(S.AV), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
+  const X = k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y = v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T);
+  const l = $("#s3l"), a = $("#s3a"), b = $("#s3b"), u = "<small>" + S.U + "</small>";
+  let on = false, lastK = -1;
+  const show = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, k = Math.max(0, Math.min(n - 1, Math.round((x - Lx) / ((Rx - Lx) / Math.max(1, n - 1)))));
+    if (k === lastK) return; lastK = k;
+    g.style.opacity = "1"; dot.style.opacity = "0"; g.querySelector(".sl").setAttribute("x1", X(k)); g.querySelector(".sl").setAttribute("x2", X(k));
+    const sp = g.querySelector(".sp"); sp.setAttribute("cx", X(k)); sp.setAttribute("cy", Y(S.V[k]));
+    const sa = g.querySelector(".sa"); if (sa) { sa.setAttribute("cx", X(k)); sa.setAttribute("cy", Y(S.AV[k])); }
+    const bs = S.B[k]; l.textContent = S.DT[k]; a.innerHTML = S.f(S.V[k]) + u + (S.bw ? "" : '<small class="rp">× ' + bs.reps + "</small>"); b.innerHTML = S.f(S.AV[k]) + u; };
+  const done = () => { on = false; lastK = -1; g.style.opacity = "0"; dot.style.opacity = "1"; l.textContent = "Last time"; a.innerHTML = S.f(S.V[n - 1]) + u; b.innerHTML = S.f(S.AV[n - 1]) + u; };
+  box.addEventListener("pointerdown", e => { on = true; lastK = -1; show(e); });
+  box.addEventListener("pointermove", e => { if (on || e.pointerType === "mouse") show(e); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => box.addEventListener(ev, done));
+}
+{ const _ib = iwBind; iwBind = function () { const r = _ib.apply(this, arguments); try { iwScrubBind(); } catch (_) {} return r; }; }
+// on a computer keyboard, Escape minimizes the workout the same way a swipe down does
+document.addEventListener("keydown", e => { if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !SHEET && !KP && !GP) ACT.minimize(); });

@@ -2790,3 +2790,46 @@ body.iwhide .iw-dots{transform:translateY(100px)}
 /* ===== 15.9 ===== */
 #iwfix{position:fixed;left:0;right:0;bottom:0;height:0;z-index:40}
 .iw-row.held{background:rgba(255,255,255,.06);transition:background .2s}
+
+/* ===== 15.10 ===== */
+/* the workout opens and closes up and down from the mini bar, never from the side */
+#page.vup{transition:none!important}
+.iwghost{position:fixed;z-index:45;pointer-events:none;border-radius:28px;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 18px;
+  background:var(--gl);-webkit-backdrop-filter:var(--glblur);backdrop-filter:var(--glblur);box-shadow:var(--glrim),var(--glshadow);color:var(--gltext);transform-origin:50% 100%}
+.iwghost .mth{display:none}
+/* scroll down with a workout running: one row, round Home, the workout, round Progress (like Apple Music) */
+:root{--fsp:cubic-bezier(.3,1.16,.45,1)}
+#fold{position:fixed;left:calc(50% - 160px);width:320px;height:56px;bottom:calc(max(18px, calc(var(--sab) - 10px)) + 3px);z-index:21;pointer-events:none}
+#fold .fb{position:absolute;top:0;left:0;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:var(--gltext);
+  background:var(--gl);-webkit-backdrop-filter:var(--glblur);backdrop-filter:var(--glblur);box-shadow:var(--glrim),var(--glshadow);
+  opacity:0;transform:translateX(46px) scale(.55);transition:transform .5s var(--fsp),opacity .22s ease;pointer-events:none}
+#fold .fb.r{left:auto;right:0;transform:translateX(-46px) scale(.55)}
+#fold .fb svg{width:25px;height:25px}
+#fold .fb:active{transform:scale(.92)!important}
+#fold[data-tab="dashboard"] .fb[data-tab="dashboard"],#fold[data-tab="levels"] .fb[data-tab="levels"]{color:var(--gacc)}
+#tabs{transform-origin:0 50%;transition:opacity .26s ease,transform .5s var(--fsp)!important}
+#mini{transition:transform .5s var(--fsp),left .5s var(--fsp),width .5s var(--fsp)!important}
+body.hasmini.tsmall:not(.pageon) #tabs{opacity:0!important;transform:scale(.2,.9)!important;pointer-events:none}
+body.hasmini.tsmall:not(.pageon) #fold .fb{opacity:1;transform:none;pointer-events:auto}
+body.hasmini.tsmall:not(.pageon) #mini{left:calc(50% - 96px)!important;width:192px!important;transform:translateY(var(--mdy,65px))!important}
+body.hasmini.tsmall #mini .mth{display:none}
+/* Strength sits under the sets on the same page: no second page, no page dots */
+.iw-pages{display:block!important;overflow:visible!important;scroll-snap-type:none!important}
+.iw-page{padding:0 16px}
+.iw-page + .iw-page{margin-top:14px}
+.iw-dots,#iwdots{display:none!important}
+.iw-str{padding:14px 16px 10px}
+.iw .sc3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.iw .sc3 span{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--lb);white-space:nowrap;overflow:hidden}
+.iw .sc3 span em{font-style:normal;overflow:hidden;text-overflow:ellipsis}
+.iw .sc3 i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--pk)}
+.iw .sc3 i.g{background:#8E8E93}
+.iw .sc3 i.y{background:#FFD60A}
+.iw .sc3 b{display:block;margin-top:2px;font:600 20px/26px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap}
+.iw .sc3 b.pk{color:var(--pk)}
+.iw .sc3 b small{font:500 12px var(--iwr);color:var(--lb);margin-left:2px}
+.iw .sc3 b small.rp{margin-left:4px}
+.iw .sch{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:crosshair}
+.iw .sch .scrub{transition:opacity .12s}
+.iw .sch .sdot{transition:opacity .12s}
+.iw .sct{font:500 11px var(--sans);fill:rgba(235,235,245,.5)}
