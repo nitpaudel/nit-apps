@@ -61,7 +61,7 @@ function vLog() {
   const cur = LOGI >= 0 && LOGI < s.items.length ? iwCur(s, LOGI) : null, allDone = LOGI >= 0 && LOGI < s.items.length && exDone(s, LOGI) && !cur;
   const endP = LOGI >= s.items.length;
   h += '<div class="iw-bar v8' + (P.at ? " paused" : "") + '" id="iwbar"><button class="iwb" data-a="iwPause" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? IWI.play : IWI.pause) + "</button>"
-    + '<div class="tm"><span class="clk"><span id="clock">' + (P.at ? "Paused" : fmtClock(elapsed(s))) + '</span></span><span class="rst"><small>REST</small><b id="restt">0:00</b></span></div>'
+    + '<div class="tm"><span class="clk"><span id="clock">' + fmtClock(elapsed(s)) + '</span></span><span class="rst"><small>REST</small><b id="restt">0:00</b></span></div>'
     + '<div class="rt"><button class="iwb sx" data-a="' + (endP ? "finish" : "iwSkip") + '" aria-label="' + (endP ? "Finish workout" : "Skip exercise") + '">' + (endP ? IWI.flag : IWI.skip) + "</button>"
     + '<button class="iwb sk" data-a="restSkip" aria-label="Skip rest">' + IWI.skip + "</button></div></div>";
   setTimeout(() => { paintRest(); iwBind(); }, 0);
@@ -595,17 +595,28 @@ function iwInto(R) { // the transform that puts the full page into the mini bar'
   return { s, t: "translate(" + tx.toFixed(1) + "px," + R.top.toFixed(1) + "px) scale(" + s.toFixed(4) + ")", r: (28 / s).toFixed(1) + "px", tx };
 }
 const iwReduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-// open: the workout grows up out of the mini bar, the bar's glass stretches as it goes
+// open: the workout grows up out of the mini bar; its edges open out from the bar's box (15.12)
+const iwClip = (R, r) => "inset(" + R.top.toFixed(1) + "px " + (innerWidth - R.left - R.width).toFixed(1) + "px " + (innerHeight - R.top - R.height).toFixed(1) + "px " + R.left.toFixed(1) + "px round " + r + "px)";
+const IWFULL = "inset(0px 0px 0px 0px round 0px)";
+function iwBarFly(F, R, out) { // the floating bar and the mini bar are the same glass: one turns into the other
+  if (!F) return; const bar = F.querySelector("#iwbar"), B = iwRectOf(bar); if (!B) return;
+  const sx = R.width / B.width, sy = R.height / B.height, tx = R.left + R.width / 2 - (B.left + B.width / 2), ty = R.top + R.height / 2 - (B.top + B.height / 2);
+  const cs = getComputedStyle(bar).transform, base = cs && cs !== "none" ? cs : "";
+  const away = "translate(" + tx.toFixed(1) + "px," + ty.toFixed(1) + "px) " + base + " scale(" + sx.toFixed(3) + "," + sy.toFixed(3) + ")", home = base || "none";
+  bar.style.transformOrigin = "50% 50%";
+  return bar.animate(out ? [{ transform: home, opacity: 1 }, { opacity: 1, offset: .7 }, { transform: away, opacity: 0 }] : [{ transform: away, opacity: 0 }, { opacity: 1, offset: .35 }, { transform: home, opacity: 1 }], { duration: out ? 470 : 540, easing: IWE, fill: out ? "forwards" : "none" });
+}
 function iwRise(R, mini) {
-  const pg = $("#page"), M = $("#main"), F = $("#iwfix"), K = iwInto(R), vh = innerHeight;
-  pg.style.transformOrigin = "50% 0";
-  pg.animate([{ transform: K.t, borderRadius: K.r, opacity: .35 }, { opacity: 1, offset: .3 }, { transform: "none", borderRadius: "0px", opacity: 1 }], { duration: 560, easing: IWE });
+  const pg = $("#page"), M = $("#main"), F = $("#iwfix"), w = pg.querySelector(".iw");
+  pg.style.transformOrigin = "";
+  pg.animate([{ clipPath: iwClip(R, 28), webkitClipPath: iwClip(R, 28), backgroundColor: "#3A3A3E" }, { backgroundColor: "#1C1C1E", offset: .4 }, { clipPath: IWFULL, webkitClipPath: IWFULL, backgroundColor: "#000" }], { duration: 560, easing: IWE });
+  if (w) w.animate([{ transform: "translateY(" + Math.round((R.top - innerHeight * .5) * .35) + "px) scale(.94)", opacity: 0 }, { opacity: 1, offset: .45 }, { transform: "none", opacity: 1 }], { duration: 560, easing: IWE });
   if (M) M.animate([{ transform: "none", opacity: 1 }, { transform: "scale(.93)", opacity: .4 }], { duration: 560, easing: IWE });
-  if (F) { F.style.transformOrigin = "50% 100%"; F.animate([{ transform: "translate(" + K.tx.toFixed(1) + "px," + (R.top + vh * K.s - vh).toFixed(1) + "px) scale(" + K.s.toFixed(4) + ")", opacity: 0 }, { opacity: 1, offset: .5 }, { transform: "none", opacity: 1 }], { duration: 560, easing: IWE }); }
+  iwBarFly(F, R, false);
   if (mini) { const g = mini.cloneNode(true); g.removeAttribute("id"); g.className = "iwghost"; g.hidden = false;
     g.setAttribute("style", "left:" + R.left + "px;top:" + R.top + "px;width:" + R.width + "px;height:" + R.height + "px");
     document.body.appendChild(g);
-    g.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(-14px) scale(1.06,1.45)", opacity: .9, offset: .35 }, { transform: "translateY(-60px) scale(1.1,1.9)", opacity: 0 }], { duration: 340, easing: "cubic-bezier(.2,.7,.3,1)" }).onfinish = () => g.remove(); }
+    g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out" }).onfinish = () => g.remove(); }
 }
 let IWFALL = 0;
 { const _res = ACT.resume; ACT.resume = function () {
@@ -614,21 +625,25 @@ let IWFALL = 0;
   const out = _res.apply(this, arguments);
   if (R && PAGE && PAGE.kind === "log") iwRise(R, m);
   return out; }; }
-// close: the page falls back down into the mini bar, the bar lands with a little glass stretch
+// close: the page's edges close in on the mini bar while the content sinks and fades; the floating bar
+// flies into the mini bar and becomes it
 { const _min = ACT.minimize; ACT.minimize = function () {
   const pg = $("#page"), M = $("#main"), was = PAGE && PAGE.kind === "log" && !iwReduce();
   if (!was) return _min.apply(this, arguments);
-  const t0 = pg.style.transform || "none", r0 = pg.style.borderRadius || "0px", mt = M ? (M.style.transform || "scale(.93)") : "", mo = M ? (M.style.opacity || ".4") : "";
+  const t0 = pg.style.transform || "none", r0 = parseFloat(pg.style.borderRadius) || 0, mt = M ? (M.style.transform || "scale(.93)") : "", mo = M ? (M.style.opacity || ".4") : "";
+  const F = $("#iwfix"), Fc = F ? F.cloneNode(true) : null, w = pg.querySelector(".iw");
   pg.classList.add("vup"); IWFALL = Date.now();
   const out = _min.apply(this, arguments);
   pg.style.transform = ""; pg.style.borderRadius = ""; if (M) { M.style.transform = ""; M.style.opacity = ""; M.style.transition = ""; }
-  const m = $("#mini"), K = iwInto(iwMiniBox());
-  pg.style.transformOrigin = "50% 0";
-  const a = pg.animate([{ transform: t0, borderRadius: r0, opacity: 1 }, { opacity: 1, offset: .62 }, { transform: K.t, borderRadius: K.r, opacity: 0 }], { duration: 480, easing: IWE, fill: "forwards" });
-  a.onfinish = () => { a.cancel(); pg.style.transformOrigin = ""; IWFALL = 0; requestAnimationFrame(() => { if (!PAGE || PAGE.kind !== "log") pg.classList.remove("vup"); }); };
+  const m = $("#mini"), R = iwMiniBox();
+  const a = pg.animate([{ transform: t0, clipPath: "inset(0px 0px 0px 0px round " + r0 + "px)", webkitClipPath: "inset(0px 0px 0px 0px round " + r0 + "px)", backgroundColor: "#000", opacity: 1 },
+    { backgroundColor: "#1C1C1E", opacity: 1, offset: .6 }, { transform: "none", clipPath: iwClip(R, 28), webkitClipPath: iwClip(R, 28), backgroundColor: "#3A3A3E", opacity: 0 }], { duration: 480, easing: IWE, fill: "forwards" });
+  if (w) w.animate([{ transform: "none", opacity: 1 }, { opacity: 0, offset: .55 }, { transform: "translateY(" + Math.round((R.top - innerHeight * .5) * .3) + "px) scale(.92)", opacity: 0 }], { duration: 480, easing: IWE, fill: "forwards" });
+  a.onfinish = () => { a.cancel(); if (w) w.getAnimations().forEach(x => x.cancel()); IWFALL = 0; requestAnimationFrame(() => { if (!PAGE || PAGE.kind !== "log") pg.classList.remove("vup"); }); };
   if (M) M.animate([{ transform: mt, opacity: mo }, { transform: "none", opacity: 1 }], { duration: 480, easing: IWE });
-  if (m && !m.hidden) { m.style.transformOrigin = "50% 100%"; m.animate([{ opacity: 0, transform: "scale(1.05,1.35)" }, { opacity: 1, offset: .35 }, { opacity: 1, transform: "none" }], { duration: 560, delay: 230, easing: IWSP, fill: "backwards" }); }
-  const T = $("#tabs"); if (T && !T.hidden) T.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 200, fill: "backwards" });
+  if (Fc) { Fc.id = "iwfixg"; Fc.style.pointerEvents = "none"; Fc.style.zIndex = "46"; document.body.appendChild(Fc); const fa = iwBarFly(Fc, R, true); if (fa) fa.onfinish = () => Fc.remove(); else Fc.remove(); }
+  if (m && !m.hidden) { m.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: 480, easing: "linear", fill: "backwards" }); }
+  const T = $("#tabs"); if (T && !T.hidden) T.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 220, fill: "backwards" });
   return out; }; }
 { const _rp2 = renderPage; renderPage = function () { const r = _rp2.apply(this, arguments); if (!PAGE && !IWFALL) $("#page").classList.remove("vup"); return r; }; }
 // swipe down from the top of the workout: the page follows the finger, shrinks a little, and the app behind shows through
@@ -876,7 +891,7 @@ function paintMini() {
   if (!show) return;
   const ci = pickLogi(s), P = pauseOf(s), th = [];
   [ci, ci + 1].forEach(i => { if (i >= 0 && i < s.items.length) th.push('<span class="thumb">' + tallThumb(s.items[i].ex) + "</span>"); });
-  m.innerHTML = '<button class="mm" data-a="resume"><span class="clock" id="mclock">' + (P.at ? "Paused" : fmtClock(elapsed(s))) + '</span><span class="mth">' + th.join("") + "</span></button>"
+  m.innerHTML = '<button class="mm" data-a="resume"><span class="clock" id="mclock">' + fmtClock(elapsed(s)) + '</span><span class="mth">' + th.join("") + "</span></button>"
     + '<button class="mb" data-a="pauseToggle" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? I.play : I.pause) + '</button><button class="mb" data-a="miniSkip" aria-label="Next exercise">' + IWI.skip + "</button>";
 }
 ACT.miniSkip = () => { const s = activeSession(); if (!s) return; const cur = pickLogi(s); let n = s.items.length;
@@ -979,3 +994,478 @@ let SHSTK = [], SHCUR = null, SHBACK = false;
 ACT.closeSheet = closeSheet;
 ACT.sheetBack = () => { const p = SHSTK.pop(); if (!p) return closeSheet(); SHBACK = true; try { openSheet.apply(null, p); } finally { SHBACK = false; } haptic(); };
 (() => { const b = document.querySelector("#sheet .shd .ib"); if (b) { b.dataset.a = "sheetBack"; b.setAttribute("aria-label", "Back"); b.innerHTML = IWI2.back; } })();
+
+// =====================================================================================
+// 15.12 (Nit, 18 Dec 06:01): Apple pause sheet, round glass buttons, swipe anywhere,
+// History page, more chips, cool-down pictures, full how-to, smoother sheets and minimize,
+// and a new day overview page.
+// =====================================================================================
+const IWTEAL = ["#5DE0E6", "#00BFCE", "#00474D"];
+const iwKindDk = dk => (dk || "").startsWith("chest") ? "chest" : (dk || "").startsWith("back") ? "back" : (dk || "").startsWith("legs") ? "legs" : null;
+const IWI3 = {
+  resume: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19.2 12.6A7.3 7.3 0 1 1 16.6 6.4"/><path d="M17.4 2.9v4.2h-4.2"/></svg>',
+  all: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h11"/><circle cx="4.5" cy="6.5" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="17.5" r="1.3" fill="currentColor" stroke="none"/></svg>',
+  end: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  last: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M8.5 14h3"/></svg>',
+  plates: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12h19"/><rect x="5.5" y="5" width="3.2" height="14" rx="1.2"/><rect x="15.3" y="5" width="3.2" height="14" rx="1.2"/><rect x="9.4" y="7.5" width="1.8" height="9" rx=".9"/><rect x="12.8" y="7.5" width="1.8" height="9" rx=".9"/></svg>',
+  goal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.8"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>',
+  chev: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
+  dots: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>',
+  plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+  stack: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l8.5 4.5L12 12.5 3.5 8z"/><path d="M3.5 12.2L12 16.7l8.5-4.5M3.5 16.2L12 20.7l8.5-4.5"/></svg>'
+};
+// the workout time with hundredths, like Apple: 00:32.29, and 1:01:05.23 past an hour
+const iwHund = ms => { const t = Math.max(0, ms), cs = Math.floor(t / 10) % 100, sec = Math.floor(t / 1000), h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60;
+  return (h ? h + ":" + pad2(m) : pad2(m)) + ":" + pad2(sec % 60) + "." + pad2(cs); };
+function iwPauseSheet() {
+  const s = activeSession(); if (!s) return; const i = LOGI, inEx = i >= 0 && i < s.items.length, d = ' data-i="' + i + '"', t = iwHund(elapsed(s));
+  let h = '<div class="pz-top"><button class="gl8 pz-go" data-a="pauseToggle" aria-label="Resume">' + IWI3.resume + '</button><div class="pz-t' + (t.length > 8 ? " lg" : "") + '" id="pzclock">' + t + '</div>'
+    + '<button class="gl8" data-a="iwPzAll" aria-label="All exercises">' + IWI3.all + "</button></div>";
+  h += '<button class="iw-sb red" data-a="finish">' + IWI3.end + "End Workout</button>";
+  if (inEx) h += '<div class="iw-half"><button class="iw-sb" data-a="iwDropMenu">' + IWI.drop + 'Drop Set</button><button class="iw-sb" data-a="ssPick"' + d + ">" + IWI.ss + "Superset</button></div>";
+  h += '<div class="iw-half">' + (inEx ? '<button class="iw-sb red2" data-a="removeEx"' + d + ">" + IWI.trash + "Remove</button>" : "") + '<button class="iw-sb" data-a="iwSettings">' + IWI.gear + "Settings</button></div>";
+  openSheet("", "", '<div class="iw-sheet iw8 pz" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwpause" });
+  iwPzTick();
+}
+function iwPzTick() {
+  const el = document.getElementById("pzclock"), s = activeSession(); if (!el || !s || SHEET !== "iwpause") return;
+  const t = iwHund(elapsed(s)); if (el.textContent !== t) { el.textContent = t; el.classList.toggle("lg", t.length > 8); }
+  requestAnimationFrame(iwPzTick);
+}
+ACT.iwPzAll = () => { haptic(); ACT.iwList(); };
+// the floating sheet and the pause sheet get the glass look; the pause sheet has no header
+{ const _os3 = openSheet; openSheet = function (title, sub, html, opts) {
+  const nm = (opts && opts.name) || title, sh = $("#sheet"), was = sh.classList.contains("on");
+  sh.classList.toggle("pz", nm === "iwpause");
+  const r = _os3.apply(this, arguments);
+  // big lists: let the sheet slide up first, then the rows ease in
+  if (!was && !SHBACK && (opts && opts.tall)) { sh.classList.remove("rise"); void sh.offsetWidth; sh.classList.add("rise"); $$(".sbody .iw-lr, .sbody .xp-r", sh).slice(0, 14).forEach((b, k) => b.style.setProperty("--k", k)); }
+  return r; }; }
+
+// the whole exercise page (card, chips, sets and graph) moves as one when you swipe anywhere on it
+function vLog() {
+  const s = activeSession(); LOGI = pickLogi(s);
+  const kind = iwKind(s, LOGI), C = IWC[kind], P = pauseOf(s), sc = iwScore(s);
+  let h = '<div class="iw" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
+  h += '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' + Math.round(sc * 100) + '">' + iwRing(44, 8, sc, C) + "</span>"
+    + '<button class="iw-mn" data-a="iwMenu" aria-label="More">' + IWI.menu + "</button></div>";
+  const dir = IWDIR; IWDIR = 0;
+  h += '<div class="iw-sw' + (dir ? " in" + (dir > 0 ? "r" : "l") : "") + '" id="iwsw">';
+  if (LOGI === s.items.length || LOGI === -1) h += iwPhase(s, LOGI === -1 ? "w" : "c", kind);
+  else h += vExPage(s, LOGI, kind);
+  h += "</div>";
+  const endP = LOGI >= s.items.length;
+  h += '<div class="iw-bar v8' + (P.at ? " paused" : "") + '" id="iwbar"><button class="iwb" data-a="iwPause" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? IWI.play : IWI.pause) + "</button>"
+    + '<div class="tm"><span class="clk"><span id="clock">' + fmtClock(elapsed(s)) + '</span></span><span class="rst"><small>REST</small><b id="restt">0:00</b></span></div>'
+    + '<div class="rt"><button class="iwb sx" data-a="' + (endP ? "finish" : "iwSkip") + '" aria-label="' + (endP ? "Finish workout" : "Skip exercise") + '">' + (endP ? IWI.flag : IWI.skip) + "</button>"
+    + '<button class="iwb sk" data-a="restSkip" aria-label="Skip rest">' + IWI.skip + "</button></div></div>";
+  setTimeout(() => { paintRest(); iwBind(); }, 0);
+  return h + "</div>";
+}
+function iwSwipe() {
+  const w = $(".iw"); if (!w || w.dataset.sw) return; w.dataset.sw = "1";
+  let x0 = null, y0 = 0, t0 = 0, lx = 0, lt = 0, v = 0, mv = false, dead = false;
+  const sw = () => $("#iwsw"), W = () => innerWidth;
+  const edge = dx => { const s = activeSession(); if (!s) return false; return (dx > 0 && LOGI <= -1) || (dx < 0 && LOGI >= s.items.length); };
+  const put = dx => { const el = sw(); if (!el) return; const e = edge(dx) ? dx * .28 : dx;
+    el.style.transition = "none"; el.style.transform = "translate3d(" + e.toFixed(1) + "px,0,0)"; el.style.opacity = String(1 - Math.min(.35, Math.abs(e) / W() * .6)); };
+  w.addEventListener("touchstart", e => {
+    const t = e.target; x0 = null; mv = false; dead = false;
+    if (e.touches.length > 1 || SHEET || KP || t.closest(".iw-chips8,#sch,.iw-bar,#iwfix,input,textarea")) return;
+    x0 = lx = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = lt = Date.now(); v = 0;
+  }, { passive: true });
+  w.addEventListener("touchmove", e => {
+    if (x0 == null || dead) return; const x = e.touches[0].clientX, dx = x - x0, dy = e.touches[0].clientY - y0;
+    if (!mv) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { dead = true; return; } if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.15) mv = true; else return; }
+    e.preventDefault(); const now = Date.now(); v = (x - lx) / Math.max(1, now - lt); lx = x; lt = now; put(dx);
+  }, { passive: false });
+  const end = e => {
+    if (x0 == null) return; const dx = (e.changedTouches && e.changedTouches[0] ? e.changedTouches[0].clientX : lx) - x0; x0 = null; if (!mv) return; mv = false;
+    const el = sw(), go = !edge(dx) && (Math.abs(dx) > W() * .22 || (Math.abs(dx) > 30 && Math.abs(v) > .45 && Math.sign(v) === Math.sign(dx)));
+    if (!el) return;
+    if (!go) { el.style.transition = "transform .42s cubic-bezier(.32,.72,0,1),opacity .3s"; el.style.transform = ""; el.style.opacity = ""; return; }
+    haptic(); el.style.transition = "transform .2s cubic-bezier(.4,0,1,1),opacity .2s"; el.style.transform = "translate3d(" + (dx < 0 ? -W() : W()) + "px,0,0)"; el.style.opacity = "0";
+    setTimeout(() => iwFlip(dx < 0 ? 1 : -1), 170);
+  };
+  w.addEventListener("touchend", end, { passive: true }); w.addEventListener("touchcancel", end, { passive: true });
+}
+function iwFlip(dir) {
+  const s = activeSession(); if (!s) return; const n = Math.max(-1, Math.min(s.items.length, LOGI + dir));
+  const el = $("#iwsw"); if (n === LOGI) { if (el) { el.style.transition = "transform .35s cubic-bezier(.32,.72,0,1)"; el.style.transform = ""; el.style.opacity = ""; } return; }
+  iwResume(s); IWPG = 0; IWDIR = dir; $("#page").scrollTop = 0; ACT.goEx({ dataset: { i: String(n) } }); IWDIR = 0;
+}
+
+// ----- history: real workouts, or a made-up sample (about 2.5 years) until there are two real ones -----
+const iwISO = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+const iwDT = d => new Date(d + "T12:00:00");
+const iwStepOf = (ex, top) => ex.eq === "bw" ? 1 : top && top < 30 ? (ex.eq === "db" ? 1 : 1.25) : (ex.step || 2.5);
+// today's planned weight for this exercise, so the sample ends where you are now
+function iwTopFor(exId) {
+  const ex = getEx(exId) || {}; if (ex.eq === "bw") return 0;
+  const s = activeSession();
+  if (s) { const i = s.items.findIndex(it => it.ex === exId); if (i >= 0) { const R = rowsFor(s, i); if (R && R.rows[0] && R.rows[0].kg) return R.rows[0].kg; } }
+  const H = histFor(exId); for (let k = H.length - 1; k >= 0; k--) { const m = Math.max(...H[k].sets.map(x => x.kg || 0)); if (m) return m; }
+  return { bb: 60, smith: 50, db: 20, machine: 50, plate: 80, cable: 30 }[ex.eq] || 30;
+}
+const IWLONG = {};
+function iwLong(exId) {
+  const ex = getEx(exId) || {}, bw = ex.eq === "bw", top = iwTopFor(exId), key = exId + ":" + top;
+  if (IWLONG[key]) return IWLONG[key];
+  const rnd = iwSeed("long:" + exId), st = iwStepOf(ex, top), r = ex.r || [8, 12], out = [];
+  const end = iwDT(iwISO(new Date())), start = new Date(end); start.setDate(end.getDate() - 7 * 130);
+  const wd = Math.floor(rnd() * 6); let q = 0, brk = -1;
+  for (let wk = 0; wk < 130; wk++) {
+    if (brk < 0 && wk > 30 && wk < 90 && rnd() < .025) brk = wk + 2 + Math.floor(rnd() * 2);
+    if (brk >= wk || (wk < 128 && rnd() < .12)) continue;
+    const dt = new Date(start); dt.setDate(start.getDate() + wk * 7 + wd + (rnd() < .3 ? 1 : 0)); if (dt > end) continue;
+    const p = wk / 129, wob = Math.sin(wk * .7 + rnd()) * .012 + (rnd() - .5) * .014, fr = Math.min(1.0, .52 + .48 * p + wob);
+    const kg = bw ? null : Math.max(st, Math.round(top * fr / st) * st), n = 3 + (rnd() < .35 ? 1 : 0), base = r[0] + Math.round(rnd() * (r[1] - r[0]));
+    const sets = []; for (let k = 0; k < n; k++) sets.push({ kg, reps: bw ? Math.max(3, Math.round(5 + 9 * p + wob * 20) - k) : Math.max(r[0] - 1, base - Math.floor(k * .7) + (rnd() < .2 ? 1 : 0)), rir: Math.max(0, 3 - k) });
+    out.push({ d: iwISO(dt), sets, sample: 1 }); q++;
+  }
+  return (IWLONG[key] = out);
+}
+// real history (today's sets too) or the sample
+function iwHistAll(exId) {
+  const s = activeSession(), H = histFor(exId, s ? s.id : undefined).map(x => ({ d: x.d, sets: x.sets }));
+  if (s) { const now = sessionSets(s.id).filter(x => x.exId === exId); if (now.length) H.push({ d: s.d || iwISO(new Date()), sets: now, today: 1 }); }
+  const past = H.filter(x => !x.today).length;
+  if (past >= 2) return { H, demo: false };
+  const t = H.find(x => x.today), L = iwLong(exId).filter(x => !t || x.d < t.d);
+  return { H: t ? L.concat([t]) : L, demo: true };
+}
+// Strength card: the last 3 months
+function iwSample(s, it, ex) { const L = iwLong(it.ex), from = new Date(); from.setDate(from.getDate() - 92); const f = iwISO(from); return L.filter(x => x.d >= f); }
+function iwStrength(s, it, ex) {
+  let H = histFor(it.ex, s.id), demo = false; const bw = ex.eq === "bw", C = IWC[iwKind(s, s.items.indexOf(it))];
+  const from = new Date(); from.setDate(from.getDate() - 92); const f = iwISO(from), recent = H.filter(x => x.d >= f);
+  H = recent.length >= 2 ? recent : H.slice(-12);
+  if (H.length < 2) { H = iwSample(s, it, ex); demo = true; }
+  const best = x => x.sets.reduce((a, b) => (bw ? b.reps > a.reps : ((b.kg || 0) > (a.kg || 0) || ((b.kg || 0) === (a.kg || 0) && b.reps > a.reps))) ? b : a);
+  const B = H.map(best), V = B.map(b => bw ? b.reps : b.kg), U = bw ? "reps" : "kg";
+  const DT = H.map(x => iwDT(x.d).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
+  const AV = V.map((v, k) => { const w = V.slice(Math.max(0, k - 2), k + 1); return w.reduce((a, b) => a + b) / w.length; });
+  const mean = V.reduce((a, b) => a + b) / V.length, pr = Math.max(...V), pk = V.lastIndexOf(pr), fm = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 10) / 10);
+  IWSTR = { V, AV, DT, B, U, bw, f: fm, pr, mean, C };
+  const n = V.length, last = n - 1;
+  return '<div class="iw-card iw-str" style="--sc:' + C[0] + '"><span class="ct">Strength' + (demo ? '<em class="iw-demo">Sample</em>' : "") + '</span><span class="cs">' + (bw ? "Most reps each workout" : "Heaviest set each workout") + ", last 3 months</span>"
+    + '<div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' + fm(V[last]) + "<small>" + U + '</small></b></div>'
+    + '<div><span><i class="g"></i>Average</span><b id="s3b">' + fm(mean) + "<small>" + U + "</small></b></div>"
+    + '<div><span><i class="y"></i>PR</span><b id="s3c">' + fm(pr) + "<small>" + U + "</small></b></div></div>"
+    + '<div class="sch" id="sch">' + iwChart(V, DT, AV, C, pk) + "</div></div>";
+}
+
+// ----- History page: every workout of one exercise, D W M 6M Y All, in the day colour from a workout,
+// teal from the Exercises page -----
+const IWHXR = ["D", "W", "M", "6M", "Y", "All"];
+let IWHX = null;
+const iwLong2 = d => iwDT(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+const iwShort = d => iwDT(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const iwNum = v => Math.round(v).toLocaleString("en-US");
+function iwNice(lo, hi, bw) {
+  if (lo === hi) { lo -= bw ? 2 : 5; hi += bw ? 2 : 5; }
+  const span = hi - lo, raw = span / 2, mag = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw;
+  let a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st; if (b - a < 2 * st) b = a + 2 * st; if (a < 0) a = 0;
+  return [a, (a + b) / 2, b];
+}
+function iwHxChart(list, R, from, C, avgOn, bw) {
+  const W = 340, T = 14, Bm = 172, Lx = 4, Rx = 300, Hh = 196;
+  if (!list.length) return '<div class="hx-empty">No workouts in this time.</div>';
+  const top = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(z => z.kg || 0));
+  // D: one bar per set of the last workout, its reps
+  if (R === "D") {
+    const ss = list[0].sets, mx = Math.max(8, ...ss.map(z => z.reps)), [, , hi] = iwNice(0, mx, true), bwid = Math.min(46, (Rx - Lx) / ss.length * .56);
+    let g = ""; [0, hi / 2, hi].forEach(v => { const y = Bm - v / hi * (Bm - T); g += '<line x1="' + Lx + '" x2="' + Rx + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="hx-gl"/><text x="' + (Rx + 8) + '" y="' + (y + 4).toFixed(1) + '" class="hx-yt">' + v + "</text>"; });
+    ss.forEach((z, k) => { const cx = Lx + (k + .5) * (Rx - Lx) / ss.length, y = Bm - z.reps / hi * (Bm - T);
+      g += '<rect x="' + (cx - bwid / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bwid.toFixed(1) + '" height="' + (Bm - y).toFixed(1) + '" rx="7" fill="url(#hxb)"/>'
+        + '<text x="' + cx.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" class="hx-bt" text-anchor="middle">' + (bw ? z.reps : fmtKg(z.kg || 0) + " kg") + "</text>"
+        + '<text x="' + cx.toFixed(1) + '" y="' + (Bm + 20) + '" class="hx-xt" text-anchor="middle">Set ' + (k + 1) + "</text>"; });
+    IWHX = null;
+    return '<svg class="hx-svg" viewBox="0 0 ' + W + " " + Hh + '"><defs><linearGradient id="hxb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[0] + '"/><stop offset="1" stop-color="' + C[1] + '"/></linearGradient></defs>' + g + "</svg>";
+  }
+  const t0 = iwDT(R === "All" ? list[0].d : from).getTime(), t1 = iwDT(iwISO(new Date())).getTime() + (R === "W" ? 864e5 : 0), span = Math.max(864e5, t1 - t0);
+  const V = list.map(top), [lo, md, hi] = iwNice(Math.min(...V), Math.max(...V), bw);
+  const X = d => Lx + (iwDT(d).getTime() - t0) / span * (Rx - Lx), Y = v => T + (1 - (v - lo) / (hi - lo)) * (Bm - T);
+  let g = "";
+  [lo, md, hi].forEach(v => { const y = Y(v); g += '<line x1="' + Lx + '" x2="' + Rx + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="hx-gl"/><text x="' + (Rx + 8) + '" y="' + (y + 4).toFixed(1) + '" class="hx-yt">' + (bw ? v : fmtKg(v)) + "</text>"; });
+  // the dates along the bottom
+  const ticks = []; const s0 = new Date(t0), s1 = new Date(t1);
+  if (R === "W") { for (let k = 0; k < 7; k++) { const dt = new Date(t0 + k * 864e5); ticks.push([dt.getTime() + 432e5, "SMTWTFS"[dt.getDay()]]); } }
+  else if (R === "M") { for (let k = 0; k < 30; k += 7) { const dt = new Date(t0 + k * 864e5); ticks.push([dt.getTime(), iwShort(iwISO(dt))]); } }
+  else if (R === "All" && span > 400 * 864e5) { for (let y = s0.getFullYear() + 1; y <= s1.getFullYear(); y++) ticks.push([new Date(y, 0, 1, 12).getTime(), String(y)]); }
+  else { const dt = new Date(s0.getFullYear(), s0.getMonth() + 1, 1, 12); const step = R === "Y" || R === "All" ? 1 : 1;
+    while (dt.getTime() < t1) { ticks.push([dt.getTime(), R === "6M" ? dt.toLocaleDateString("en-US", { month: "short" }) : dt.toLocaleDateString("en-US", { month: "short" })[0]]); dt.setMonth(dt.getMonth() + step); } }
+  ticks.forEach(([t, lab]) => { const x = Lx + (t - t0) / span * (Rx - Lx); if (x < Lx - 1 || x > Rx + 1) return;
+    g += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + T + '" y2="' + (Bm + 6) + '" class="hx-vl"/><text x="' + (x + (R === "W" ? 0 : 3)).toFixed(1) + '" y="' + (Bm + 20) + '" class="hx-xt"' + (R === "W" ? ' text-anchor="middle"' : "") + ">" + lab + "</text>"; });
+  const P = list.map((x, k) => [X(x.d), Y(V[k])]);
+  let d = "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
+  if (P.length > 2) for (let k = 0; k < P.length - 1; k++) { const a = P[k - 1] || P[k], b = P[k], c = P[k + 1], e = P[k + 2] || c;
+    d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + " " + (b[1] + (c[1] - a[1]) / 6).toFixed(1) + " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + " " + (c[1] - (e[1] - b[1]) / 6).toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1); }
+  else for (let k = 1; k < P.length; k++) d += " L" + P[k][0].toFixed(1) + " " + P[k][1].toFixed(1);
+  const pr = Math.max(...V), pk = V.lastIndexOf(pr), mean = V.reduce((a, b) => a + b, 0) / V.length;
+  g += (P.length > 1 ? '<path d="' + d + " L" + P[P.length - 1][0].toFixed(1) + " " + Bm + " L" + P[0][0].toFixed(1) + " " + Bm + ' Z" fill="url(#hxf)"/>' : "")
+    + '<path d="' + d + '" fill="none" stroke="' + C[0] + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+  if (P.length <= 18) P.forEach((p, k) => { if (k !== pk && k !== P.length - 1) g += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.2" fill="' + C[0] + '" stroke="#000" stroke-width="1.6"/>'; });
+  if (avgOn) { const y = Y(mean); g += '<line x1="' + Lx + '" x2="' + Rx + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="rgba(235,235,245,.75)" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round"/>'; }
+  const L = P[P.length - 1];
+  g += '<circle cx="' + L[0].toFixed(1) + '" cy="' + L[1].toFixed(1) + '" r="4.8" fill="' + C[0] + '" stroke="#000" stroke-width="2.2"/>';
+  { const p = P[pk]; g += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="#FFD60A" stroke="#000" stroke-width="2.2"/>'; }
+  g += '<g class="hx-scrub" style="opacity:0"><line class="hx-sl" y1="' + (T - 6) + '" y2="' + Bm + '" stroke="rgba(235,235,245,.5)" stroke-width="1"/><circle class="hx-sp" r="5.5" fill="' + C[0] + '" stroke="#000" stroke-width="2.2"/></g>';
+  IWHX = { P, list, V, bw, W };
+  return '<svg class="hx-svg" id="hxsvg" viewBox="0 0 ' + W + " " + Hh + '"><defs><linearGradient id="hxf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[1] + '" stop-opacity=".38"/><stop offset="1" stop-color="' + C[1] + '" stop-opacity="0"/></linearGradient></defs>' + g + "</svg>";
+}
+function vIwHist() {
+  const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, R = P.r || "M";
+  const { H, demo } = iwHistAll(P.ex), U = bw ? "reps" : "kg", f = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 100) / 100);
+  const top = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(z => z.kg || 0));
+  const better = (z, b) => bw ? z.reps > b.reps : (z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps);
+  const best = x => x.sets.reduce((a, z) => better(z, a) ? z : a);
+  const today = iwDT(iwISO(new Date())), days = { W: 7, M: 30, "6M": 182, Y: 365 }[R];
+  let list, from = null;
+  if (R === "D") list = H.slice(-1);
+  else if (R === "All") list = H.slice();
+  else { const fd = new Date(today); fd.setDate(fd.getDate() - days + 1); from = iwISO(fd); list = H.filter(x => x.d >= from); }
+  // personal bests across all time, for the "New best" mark
+  let run = -1; const isPB = {}; H.forEach(x => { const t = top(x); if (t > run && run >= 0) isPB[x.d] = 1; run = Math.max(run, t); });
+  const back = '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button>";
+  let h = '<div class="hx" style="--h1:' + C[0] + ";--h2:" + C[1] + ";--h3:" + C[2] + '"><div class="hx-nav">' + back + "<h1>" + esc(ex.n) + "</h1><span></span></div>";
+  h += '<div class="hx-seg">' + IWHXR.map(r => '<button class="' + (r === R ? "on" : "") + '" data-a="iwHxR" data-r="' + r + '">' + r + "</button>").join("") + "</div>";
+  const vals = list.map(top), mx = vals.length ? Math.max(...vals) : 0;
+  const lab = R === "D" ? (list[0] ? (list[0].today ? "Today" : "Last workout") : "Last workout") : bw ? "Most reps" : "Top weight";
+  const sub = !list.length ? "No workouts in this time" : R === "D" ? iwLong2(list[0].d) : (R === "All" ? iwShort(list[0].d) + ", " + list[0].d.slice(0, 4) : iwShort(from)) + " to today";
+  h += '<div class="hx-hd"><span>' + lab + (demo ? '<em class="hx-demo">Sample</em>' : "") + "</span><b>" + (list.length ? f(mx) : "0") + "<small>" + U + "</small></b><i>" + sub + "</i></div>";
+  h += '<div class="hx-ch" id="hxch">' + iwHxChart(list, R, from, C, !!P.avg, bw) + '<div class="hx-tip" id="hxtip" hidden></div></div>';
+  if (R !== "D" && list.length) {
+    const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
+    h += '<button class="hx-avg' + (P.avg ? " on" : "") + '" data-a="iwHxAvg"><span>Average</span>' + (P.avg ? "<b>" + f(mean) + " " + U + "</b>" : "<em>Show</em>") + "</button>";
+  }
+  if (list.length) {
+    const all = list.flatMap(x => x.sets), bs = all.reduce((a, z) => better(z, a) ? z : a), e1 = bw ? 0 : Math.max(...all.map(z => iwE1(z.kg || 0, z.reps)));
+    const sets = all.length, reps = all.reduce((a, z) => a + z.reps, 0), vol = all.reduce((a, z) => a + (z.kg || 0) * z.reps, 0);
+    const spanD = R === "All" ? Math.max(7, (today - iwDT(list[0].d)) / 864e5) : R === "D" ? 7 : days, perW = list.length / (spanD / 7);
+    const ch = list.length > 1 ? top(list[list.length - 1]) - top(list[0]) : 0;
+    const tile = (t, v, c, s2) => '<div class="hx-t' + (c ? " c" : "") + '"><span>' + t + "</span><b>" + v + "</b>" + (s2 ? "<i>" + s2 + "</i>" : "") + "</div>";
+    h += '<div class="hx-tiles">'
+      + tile("Best set", (bw ? "" : f(bs.kg || 0) + " kg × ") + bs.reps + (bw ? " reps" : ""), 1)
+      + (bw ? tile("Total reps", iwNum(reps), 1) : tile("Strongest 1 rep", "≈ " + fmtKg(Math.round(e1 * 2) / 2) + " kg", 1, "Worked out from your best set"))
+      + tile("Workouts", String(list.length), 0, R === "D" ? "" : (perW >= .95 ? perW.toFixed(1) + " a week" : "About " + Math.max(1, Math.round(perW * 4.3)) + " a month"))
+      + tile("Sets", String(sets), 0, (sets / list.length).toFixed(1) + " per workout")
+      + (bw ? tile("Reps per set", (reps / sets).toFixed(1), 0) : tile("Weight lifted", iwNum(vol) + " kg", 0, iwNum(vol / list.length) + " kg per workout"))
+      + tile(R === "D" ? "Reps" : "Change", R === "D" ? String(reps) : (list.length < 2 ? "First workout" : (ch ? (ch > 0 ? "+" : "−") + f(Math.abs(ch)) + " " + U : "No change")), 0, R === "D" || list.length < 2 ? "" : "Top set, first to last")
+      + "</div>";
+    if (!bw) {
+      const B = [[1, 3, "1 to 3 reps"], [4, 6, "4 to 6 reps"], [7, 9, "7 to 9 reps"], [10, 12, "10 to 12 reps"], [13, 999, "13 reps or more"]];
+      const rows = B.map(([a, b, t]) => { let m = null, dd = null; list.forEach(x => x.sets.forEach(z => { if (z.reps >= a && z.reps <= b && (!m || (z.kg || 0) > (m.kg || 0) || ((z.kg || 0) === (m.kg || 0) && z.reps > m.reps))) { m = z; dd = x.d; } })); return m ? '<div class="hx-rr"><span>' + t + "</span><b>" + f(m.kg || 0) + " kg × " + m.reps + "</b><i>" + iwShort(dd) + (dd.slice(0, 4) !== String(new Date().getFullYear()) ? ", " + dd.slice(0, 4) : "") + "</i></div>" : ""; }).join("");
+      if (rows) h += '<h2 class="hx-h">Heaviest for each rep range</h2><div class="hx-box">' + rows + "</div>";
+    }
+    const shown = (P.more || 1) * 12, L = list.slice().reverse();
+    h += '<h2 class="hx-h">Workouts<span>' + list.length + "</span></h2>";
+    h += L.slice(0, shown).map(x => {
+      const v = x.sets.reduce((a, z) => a + (z.kg || 0) * z.reps, 0), b = best(x);
+      return '<div class="hx-s"><div class="hx-sh"><b>' + iwLong2(x.d) + "</b>" + (isPB[x.d] ? "<em>New best</em>" : "") + "<span>" + x.sets.length + (x.sets.length === 1 ? " set" : " sets") + (bw ? "" : " · " + iwNum(v) + " kg") + "</span></div>"
+        + x.sets.map((z, k) => '<div class="hx-sr' + (z === b ? " top" : "") + '"><i>' + (k + 1) + "</i><b>" + (bw ? "Body weight" : f(z.kg || 0) + "<small>kg</small>") + "</b><span>" + z.reps + (z.p ? " + " + z.p + " partial" : "") + " reps</span>"
+          + (z.rir != null && !x.sample ? '<em class="rir ' + iwRirC(z.rir) + '">' + iwRir(z.rir) + "</em>" : "") + "</div>").join("") + "</div>";
+    }).join("");
+    if (L.length > shown) h += '<button class="hx-more" data-a="iwHxMore">Show ' + Math.min(12, L.length - shown) + " more</button>";
+  }
+  return h + '<div style="height:calc(var(--sab) + 40px)"></div></div>';
+}
+function iwHxBind() {
+  const svg = document.getElementById("hxsvg"), tip = document.getElementById("hxtip"); if (!svg || !IWHX || svg._b) return; svg._b = 1;
+  const D = IWHX, g = svg.querySelector(".hx-scrub"), u = D.bw ? " reps" : " kg";
+  const show = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * D.W; let k = 0, bd = 1e9;
+    D.P.forEach((p, q) => { const dd = Math.abs(p[0] - x); if (dd < bd) { bd = dd; k = q; } });
+    const p = D.P[k]; g.style.opacity = "1"; g.querySelector(".hx-sl").setAttribute("x1", p[0]); g.querySelector(".hx-sl").setAttribute("x2", p[0]);
+    const sp = g.querySelector(".hx-sp"); sp.setAttribute("cx", p[0]); sp.setAttribute("cy", p[1]);
+    const x0 = D.list[k], b = x0.sets.reduce((a, z) => (D.bw ? z.reps > a.reps : (z.kg || 0) > (a.kg || 0) || ((z.kg || 0) === (a.kg || 0) && z.reps > a.reps)) ? z : a);
+    tip.innerHTML = "<span>" + iwLong2(x0.d) + "</span><b>" + (D.bw ? b.reps + " reps" : fmtKg(b.kg || 0) + " kg × " + b.reps) + "</b>"; tip.hidden = false;
+    const px = p[0] / D.W * r.width; tip.style.left = Math.max(6, Math.min(r.width - tip.offsetWidth - 6, px - tip.offsetWidth / 2)) + "px"; };
+  const done = () => { g.style.opacity = "0"; tip.hidden = true; };
+  svg.addEventListener("pointerdown", show); svg.addEventListener("pointermove", e => { if (e.buttons || e.pointerType !== "mouse") show(e); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => svg.addEventListener(ev, done));
+}
+{ const _rp12 = renderPage; renderPage = function () {
+  const r = _rp12.apply(this, arguments);
+  if (PAGE && PAGE.kind === "iwhx") { const pg = $("#page"), y = pg.scrollTop; pg.innerHTML = vIwHist(); pg.dataset.c = ""; if (arguments[0]) pg.scrollTop = y; iwHxBind(); }
+  return r; }; }
+ACT.iwHxR = el => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.r = el.dataset.r; PAGE.more = 1; haptic(); renderPage(true); };
+ACT.iwHxAvg = () => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.avg = !PAGE.avg; haptic(); renderPage(true); };
+ACT.iwHxMore = () => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.more = (PAGE.more || 1) + 1; renderPage(true); };
+ACT.iwHist = el => { const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i]; closeSheet(); haptic(); openPage({ kind: "iwhx", ex: it.ex, k: iwKind(s, i), r: "M" }); };
+// the Exercises page opens the same page in teal
+ACT.n4exd = el => { const nm = el.dataset.x, e = allExercises().find(x => x.n === nm) || EXERCISES.find(x => x.n.toLowerCase() === String(nm).toLowerCase()); if (!e) return; haptic(); openPage({ kind: "iwhx", ex: e.id, k: null, r: "M" }); };
+
+// ----- three more chips: Last Time, Goal, Plates (barbell and plate machines only) -----
+const IWPLATE_EQ = ["bb", "smith", "plate"];
+function iwChipsMore(s, i, it) {
+  const d = ' data-i="' + i + '"', nt = iwNoteOf(it.ex), ex = getEx(it.ex) || {};
+  return '<button data-a="iwHist"' + d + ">" + IWI2.hist + "History</button>"
+    + '<button data-a="iwLast"' + d + ">" + IWI3.last + "Last Time</button>"
+    + '<button data-a="iwGoal"' + d + ">" + IWI3.goal + "Goal</button>"
+    + '<button class="' + (nt ? "has" : "") + '" data-a="iwNote"' + d + ">" + IWI2.note + "Notes</button>"
+    + '<button data-a="iwRest"' + d + ">" + IWI2.rest + "Rest " + iwRestTxt(iwRestOf(s, i)) + "</button>"
+    + (IWPLATE_EQ.includes(ex.eq) ? '<button data-a="iwPlates"' + d + ">" + IWI3.plates + "Plates</button>" : "")
+    + '<button data-a="swapEx"' + d + ">" + IWI.swap + "Swap</button>"
+    + '<button data-a="iwRec"' + d + ">" + IWI2.rec + "Records</button>";
+}
+const iwAgo = d => { const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5); return n <= 0 ? "today" : n === 1 ? "yesterday" : n < 14 ? n + " days ago" : n < 60 ? Math.round(n / 7) + " weeks ago" : Math.round(n / 30) + " months ago"; };
+const iwSetTxt = (z, bw) => (bw ? "" : fmtKg(z.kg || 0) + " kg × ") + z.reps + (bw ? " reps" : "");
+ACT.iwLast = el => {
+  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", H = histFor(it.ex, s.id), L = H[H.length - 1];
+  let body;
+  if (!L) body = '<p class="iw-empty8">This is your first time doing ' + esc(ex.n || "this exercise") + ". Next time, this shows what you did today.</p>";
+  else {
+    const now = sessionSets(s.id).filter(x => x.exId === it.ex).sort((a, b) => a.idx - b.idx);
+    body = '<div class="lt-hd"><b>' + iwLong2(L.d) + "</b><span>" + iwAgo(L.d) + "</span></div><div class=\"iw-mg\">"
+      + L.sets.map((z, k) => { const t = now[k]; let tag = "";
+        if (t) { const up = bw ? t.reps - z.reps : ((t.kg || 0) - (z.kg || 0)) || (t.reps - z.reps) / 100; tag = up > 0 ? '<em class="up">Beat it</em>' : up < 0 ? '<em class="dn">Lower today</em>' : '<em>Matched</em>'; }
+        return '<div class="iw-mr lt-r"><i>' + (k + 1) + "</i><b>" + iwSetTxt(z, bw) + "</b>" + (z.rir != null ? '<span class="rir ' + iwRirC(z.rir) + '">' + iwRir(z.rir) + "</span>" : "<span></span>") + tag + "</div>"; }).join("") + "</div>"
+      + '<p class="iw-cap">Each set you log today is marked against the same set last time.</p>';
+  }
+  openSheet("Last Time", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + body + "</div>", { ios: true, name: "iwlast" });
+};
+// what to aim for today, from last time and the rep range: more reps first, then more weight
+function iwGoalOf(s, i) {
+  const it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", r = (it.rr && it.rr[0]) || ex.r || [8, 12], H = histFor(it.ex, s.id), L = H[H.length - 1];
+  const R = rowsFor(s, i), plan = R && R.rows[0] ? { kg: R.rows[0].kg || 0, reps: R.rows[0].reps || r[0] } : { kg: 0, reps: r[0] };
+  if (!L) return { from: null, a: plan, why: "No workout to beat yet. Start with today's plan and make every rep clean." };
+  const b = L.sets.reduce((a, z) => (bw ? z.reps > a.reps : (z.kg || 0) > (a.kg || 0) || ((z.kg || 0) === (a.kg || 0) && z.reps > a.reps)) ? z : a);
+  const st = iwStepOf(ex, b.kg);
+  if (bw) return { from: b, a: { kg: 0, reps: b.reps + 1 }, why: "Last time your best set was " + b.reps + " reps. Get one more rep with the same clean form." };
+  if (b.reps >= r[1]) return { from: b, a: { kg: (b.kg || 0) + st, reps: r[0] }, alt: { kg: b.kg || 0, reps: b.reps + 1 },
+    why: "You hit " + b.reps + " reps last time, the top of your " + r[0] + " to " + r[1] + " range. Time to add " + fmtKg(st) + " kg and start again at " + r[0] + " reps." };
+  return { from: b, a: { kg: b.kg || 0, reps: b.reps + 1 }, alt: { kg: (b.kg || 0) + st, reps: r[0] },
+    why: "Stay at " + fmtKg(b.kg || 0) + " kg and get one more rep than last time. When you reach " + r[1] + " reps, add weight." };
+}
+ACT.iwGoal = el => {
+  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", G = iwGoalOf(s, i);
+  let h = '<div class="gl-card"><span>Aim for today</span><b>' + (bw ? G.a.reps + "<small>reps</small>" : fmtKg(G.a.kg) + "<small>kg</small> × " + G.a.reps) + "</b>"
+    + (G.from ? "<i>Last time: " + iwSetTxt(G.from, bw) + "</i>" : "") + "</div>";
+  h += '<p class="gl-why">' + esc(G.why) + "</p>";
+  if (G.alt) h += '<div class="iw-mg"><div class="iw-mr iw-rr"><span class="m"><b>Other way to beat it</b><span>If the jump feels too big or too small</span></span><em>' + iwSetTxt(G.alt, bw) + "</em></div></div>";
+  h += '<button class="iw-sb pri" data-a="iwGoalUse" data-i="' + i + '" data-kg="' + G.a.kg + '" data-r="' + G.a.reps + '">Use for my next set</button>';
+  openSheet("Goal", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwgoal" });
+};
+ACT.iwGoalUse = el => {
+  const s = activeSession(); if (!s) return; const i = +el.dataset.i, R = rowsFor(s, i); if (!R) return;
+  let k = R.rows.findIndex((r, q) => !R.logged[q]); if (k < 0) k = R.rows.length - 1;
+  const key = s.id + ":" + i + ":" + k, ex = getEx(s.items[i].ex) || {};
+  DRAFT[key] = Object.assign({}, DRAFT[key] || {}, ex.eq === "bw" ? {} : { kg: String(fmtKg(+el.dataset.kg)) }, { reps: String(el.dataset.r) });
+  haptic(); closeSheet(); renderPage(true);
+};
+// plate maths: what to put on each side
+const IWPC = { 25: "#FF453A", 20: "#0A84FF", 15: "#FFD60A", 10: "#30D158", 5: "#F2F2F7", 2.5: "#FF9F0A", 1.25: "#8E8E93" };
+const iwBarKey = ex => "nitfit:bar:" + ex;
+function iwPlateTarget(s, i) {
+  const R = rowsFor(s, i); if (!R) return 0; let k = R.rows.findIndex((r, q) => !R.logged[q]); if (k < 0) k = R.rows.length - 1;
+  const D = DRAFT[s.id + ":" + i + ":" + k] || {}; return +(D.kg != null && D.kg !== "" ? D.kg : (R.rows[k] && R.rows[k].kg) || 0);
+}
+ACT.iwPlates = el => {
+  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {};
+  let bar; try { bar = localStorage.getItem(iwBarKey(it.ex)); } catch (_) {} bar = bar != null ? +bar : ex.eq === "bb" ? 20 : ex.eq === "smith" ? 15 : 0;
+  const tg = el.dataset.t != null ? +el.dataset.t : iwPlateTarget(s, i), per = Math.max(0, (tg - bar) / 2);
+  let left = per; const P = []; [25, 20, 15, 10, 5, 2.5, 1.25].forEach(p => { while (left >= p - 1e-6) { P.push(p); left = Math.round((left - p) * 100) / 100; } });
+  const H = { 25: 96, 20: 96, 15: 84, 10: 70, 5: 52, 2.5: 42, 1.25: 34 }, Wd = { 25: 14, 20: 13, 15: 12, 10: 11, 5: 9, 2.5: 8, 1.25: 7 };
+  let x = 0, sv = ""; P.forEach(p => { const w = Wd[p], h2 = H[p];
+    sv += '<rect x="' + (172 + x) + '" y="' + (60 - h2 / 2) + '" width="' + w + '" height="' + h2 + '" rx="3" fill="' + IWPC[p] + '"/><rect x="' + (148 - x - w) + '" y="' + (60 - h2 / 2) + '" width="' + w + '" height="' + h2 + '" rx="3" fill="' + IWPC[p] + '"/>'; x += w + 2; });
+  const svg = '<svg viewBox="0 0 320 120" class="pl-svg"><rect x="8" y="56" width="304" height="8" rx="4" fill="#636366"/><rect x="140" y="48" width="8" height="24" rx="2" fill="#8E8E93"/><rect x="172" y="48" width="8" height="24" rx="2" fill="#8E8E93" opacity="0"/>'
+    + '<rect x="148" y="54" width="24" height="12" rx="3" fill="#AEAEB2"/>' + sv + "</svg>";
+  const cnt = {}; P.forEach(p => cnt[p] = (cnt[p] || 0) + 1);
+  let h = '<div class="pl-top"><button class="gl8 sm" data-a="iwPlates" data-i="' + i + '" data-t="' + Math.max(bar, tg - 2.5) + '" aria-label="Less">−</button><div class="pl-t"><b>' + fmtKg(tg) + "<small>kg</small></b><span>total on the bar</span></div>"
+    + '<button class="gl8 sm" data-a="iwPlates" data-i="' + i + '" data-t="' + (tg + 2.5) + '" aria-label="More">+</button></div>' + svg;
+  h += '<div class="iw-mg">' + (P.length ? Object.keys(cnt).map(Number).sort((a, b) => b - a).map(p => '<div class="iw-mr pl-r"><i style="background:' + IWPC[p] + '"></i><b>' + fmtKg(p) + " kg plate</b><em>" + cnt[p] + " each side</em></div>").join("") : '<div class="iw-mr pl-r"><b>No plates, just the bar</b></div>')
+    + (left > 0 ? '<div class="iw-mr pl-r"><b>Closest you can load</b><em>' + fmtKg(tg - left * 2) + " kg</em></div>" : "") + "</div>";
+  h += '<p class="iw-cap">Bar weight</p><div class="iw-seg">' + [[20, "20 kg"], [15, "15 kg"], [10, "10 kg"], [0, "None"]].map(([v, n]) => '<button class="' + (v === bar ? "on" : "") + '" data-a="iwPlBar" data-i="' + i + '" data-v="' + v + '" data-t="' + tg + '">' + n + "</button>").join("") + "</div>";
+  openSheet("Plates", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwplates", keep: true });
+};
+ACT.iwPlBar = el => { const s = activeSession(); if (!s) return; const it = s.items[+el.dataset.i]; try { localStorage.setItem(iwBarKey(it.ex), el.dataset.v); } catch (_) {} haptic(); ACT.iwPlates(el); };
+
+// ----- Info: two tabs (History has its own page now), a full how-to for every exercise -----
+ACT.infoSheet = el => {
+  if (el.dataset.ex) INFO_ID = el.dataset.ex; INFOTAB = el.dataset.tab === "Details" ? "Details" : "Instructions";
+  const id = INFO_ID, e = getEx(id) || { n: id, r: [8, 12], rest: 90 }, tags = tagsOf(id), T = HOWTO[id];
+  let h = '<div class="ptabs sheet-tabs">' + ["Instructions", "Details"].map(t => '<button class="' + (t === INFOTAB ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>").join("") + "</div>";
+  if (INFOTAB === "Instructions") {
+    h += '<div class="if-pic"><img alt="" src="' + iwHero(id) + '" onerror="this.onerror=null;this.src=\'' + exThumbSrc(id) + '\'"></div>';
+    if (T) h += '<h4 class="if-h">How to do it</h4><p class="if-p">' + esc(T.how) + '</p><h4 class="if-h">Do it better</h4><p class="if-p">' + esc(T.tips) + "</p>";
+    else h += '<h4 class="if-h">How to do it</h4><p class="if-p">' + esc(e.cue || "Move slowly and with control through the full range. Stop the set when your form starts to slip.") + "</p>";
+    h += '<div class="if-kv"><div><span>Reps</span><b>' + e.r[0] + " to " + e.r[1] + (e.t ? " seconds" : "") + (e.each ? ", each side" : "") + '</b></div><div><span>Rest</span><b>' + fmtRest(e.rest || 90) + "</b></div></div>";
+  } else {
+    h += '<div class="tm" style="margin-top:12px">' + tags.map((m, k) => '<button class="tmc press" data-a="muscle" data-m="' + esc(m) + '"><div class="thumb">' + muscleThumb(m) + "</div><div><b>" + esc(m) + "</b><span>" + (k ? "Helps" : "Main muscle") + "</span></div></button>").join("") + "</div>";
+    const row = (a, b) => '<div class="kv"><span>' + a + "</span><b>" + b + "</b></div>";
+    h += '<div class="sl">About this exercise</div>'
+      + row("Type", e.kind === "c" ? "Big lift (many muscles)" : e.kind === "core" ? "Core" : "Single muscle")
+      + row("Equipment", EQ_NAME[e.eq] || e.eq || "None")
+      + row("Sides", e.each ? "One side at a time" : "Both sides at once")
+      + row("You log", e.t ? "Time" : e.eq === "bw" ? "Reps" : "Weight and reps")
+      + row("Weight jumps", e.eq === "bw" ? "Body weight only" : fmtKg(e.step || 2.5) + " kg")
+      + row("Rep range", e.r[0] + " to " + e.r[1] + (e.t ? " seconds" : " reps"))
+      + row("Rest between sets", fmtRest(e.rest || 90));
+  }
+  openSheet(e.n, "", h, { tall: true, name: "info" });
+};
+// ----- Cool-down: a picture for every stretch, drawn like Apple's workout figures -----
+const IWFIG = b => '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + "</svg>";
+const IWHEAD = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="4.3" fill="currentColor" stroke="none"/>';
+const IWCOOL = {
+  "Doorway chest stretch": IWFIG("<circle cx=\"28\" cy=\"7\" r=\"4.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M28 14v16M28 30l-5 15M28 30l5 15M28 17H15V5\"/><path d=\"M11 2v44\" stroke-width=\"2.2\" opacity=\".45\"/>"),
+  "Overhead triceps stretch": IWFIG("<circle cx=\"20\" cy=\"11\" r=\"4.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M23 18v14M23 32l-5 13M23 32l5 13M26 19l4-15l-2 11M20 19l-4 9l5 3\"/>"),
+  "Cross-body shoulder stretch": IWFIG("<circle cx=\"25\" cy=\"8\" r=\"4.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M25 15v16M25 31l-5 14M25 31l5 14M29 19L8 21M21 18l-6 9 7-5\"/>"),
+  "Child's pose": IWFIG("<circle cx=\"9\" cy=\"35\" r=\"4.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M42 43H26l9-14M35 29L16 36M16 36L3 43\"/><path d=\"M2 46h44\" stroke-width=\"2.2\" opacity=\".45\"/>"),
+  "Lat stretch": IWFIG("<circle cx=\"21\" cy=\"11\" r=\"4.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M19 31c2-6 4-10 7-14M19 31l-5 14M19 31l6 14M27 17L40 5M28 20l14-9\"/>"),
+  "Biceps wall stretch": IWFIG("<circle cx=\"30\" cy=\"7\" r=\"4.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M30 14v16M30 30l-5 15M30 30l5 15M30 17L12 25\"/><path d=\"M10 2v44\" stroke-width=\"2.2\" opacity=\".45\"/>"),
+  "Hip flexor stretch": IWFIG("<circle cx=\"20\" cy=\"8\" r=\"4.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M20 15v15M20 30h12v14M20 30l-9 14H3M20 18l8 9\"/><path d=\"M2 46h44\" stroke-width=\"2.2\" opacity=\".45\"/>"),
+  "Hamstring stretch": IWFIG("<circle cx=\"30\" cy=\"24\" r=\"4.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M10 41h34M10 41l15-13M25 28l16 9\"/><path d=\"M2 45h44\" stroke-width=\"2.2\" opacity=\".45\"/>"),
+  "Quad stretch": IWFIG("<circle cx=\"22\" cy=\"7\" r=\"4.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M22 14v16M22 30v15M22 30l7 9 3-10M23 18l8 12M21 18l-8 9\"/>")
+};
+const IWCOOLHD = IWFIG("<circle cx=\"21\" cy=\"11\" r=\"4.8\" fill=\"currentColor\" stroke=\"none\"/><path d=\"M19 31c2-6 4-10 7-14M19 31l-5 14M19 31l6 14M27 17L40 5M28 20l14-9\"/>");
+function iwPhase(s, w, kind) {
+  const P = IWPH[w], L = iwPhList(s, w), done = fixDone(s, w, L.length), n = done.filter(Boolean).length, cool = w === "c";
+  let h = '<div class="iw-mc kd-' + (kind || iwKind(s, 0)) + " iw-ph" + (cool ? " cool" : "") + '"><div class="phic">' + (cool ? IWCOOLHD : IWI.fire) + '</div><div class="tx">'
+    + '<button class="no" data-a="iwList">' + P.eyebrow + "</button><h2>" + P.title + '</h2><span class="ps">' + (n ? n + " of " + L.length + " done" : P.sub) + "</span></div></div>";
+  h += '<div class="iw-pages one" id="iwpages"><section class="iw-page"><div class="iw-list">';
+  L.forEach((m, k) => { h += '<div class="iw-row ph' + (cool ? " fig" : "") + (done[k] ? " iwd done" : "") + (k ? " sep" : "") + '">' + (cool && IWCOOL[m[0]] ? '<span class="pf">' + IWCOOL[m[0]] + "</span>" : '<span class="no">' + (k + 1) + "</span>")
+    + '<span class="m"><b>' + esc(m[0]) + "</b><span>" + esc(m[1]) + '</span></span><button class="ck" data-a="fix" data-k="' + w + k + '" aria-label="' + (done[k] ? "Done" : "Mark done") + '"><span>' + IWI.check + "</span></button></div>"; });
+  h += "</div></section></div>";
+  return h;
+}
+// the exercise list: the cool-down row gets its own picture too
+{ const _il = ACT.iwList; ACT.iwList = function () { const r = _il.apply(this, arguments); const rows = $$("#sheet .iw-lr"); const last = rows[rows.length - 1]; if (last) { const t = last.querySelector(".iw-lt.w"); if (t) t.innerHTML = IWCOOLHD; } return r; }; }
+
+// ----- the day page (tap today's card once): our own page, in the day colour -----
+function vPreview(dk) {
+  const d = today(), items = itemsForDay(dk, d), lab = ssLabels(items), wk = programWeek(d), kind = iwKindDk(dk) || "chest", C = IWC[kind];
+  const mus = {}; let sets = 0;
+  items.forEach(it => { const m = tagsOf(it.ex)[0]; mus[m] = mus[m] || { ex: 0, sets: 0 }; mus[m].ex++; mus[m].sets += it.n; sets += it.n; });
+  const mins = 10 + Math.round(items.reduce((a, it) => a + it.n * (((getEx(it.ex) || {}).rest || 90) + 45), 0) / 60) + 5;
+  const act = activeSession(), mine = act && act.dayKey === dk, art = typeof w7img === "function" ? w7img(dk) : "";
+  const wd = new Date().toLocaleDateString("en-US", { weekday: "long" });
+  let h = '<div class="dv" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
+  h += '<div class="dv-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + '</button><span class="dv-nt">' + esc(DAYS[dk].name) + '</span><button class="gl8 sm" data-a="prevMenu" data-day="' + dk + '" aria-label="Options">' + IWI3.dots + "</button></div>";
+  // the big card
+  h += '<div class="dv-hero kd-' + kind + '">' + (art ? '<img class="dv-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '">' : "") + '<div class="dv-tx"><span class="dv-ey">' + (mine ? "In progress" : wd + " · Week " + wk) + "</span><h1>" + esc(DAYS[dk].name) + "</h1>"
+    + '<div class="dv-st"><div><b>' + items.length + "</b><span>Exercises</span></div><div><b>" + sets + "</b><span>Sets</span></div><div><b>" + mins + "</b><span>Minutes</span></div></div></div></div>";
+  // muscles, biggest first, with a bar for how much of the day each one gets
+  const ms = Object.keys(mus).sort((a, b) => mus[b].sets - mus[a].sets), top = Math.max(1, ...ms.map(m => mus[m].sets));
+  h += '<h2 class="dv-h">Muscles today</h2><div class="dv-mus">' + ms.map(m => '<button class="dv-m" data-a="muscle" data-m="' + esc(m) + '"><span class="dv-mt">' + muscleThumb(m) + '</span><span class="dv-mm"><b>' + esc(m) + "</b><span>" + mus[m].sets + " sets" + '</span><i><em style="width:' + Math.round(mus[m].sets / top * 100) + '%"></em></i></span></button>').join("") + "</div>";
+  // the plan
+  h += '<div class="dv-eh"><h2 class="dv-h">Plan</h2><button class="gl8 sm" data-a="addExDay" data-day="' + dk + '" aria-label="Add exercise">' + IWI3.plus + "</button></div>";
+  h += '<div class="dv-list"><div class="dv-r ph"><span class="dv-ic">' + IWI.fire + '</span><span class="dv-m2"><b>Warm-up</b><span>4 moves · about 5 min</span></span></div>';
+  items.forEach((it, i) => {
+    const ex = exFor(it); if (!ex) return;
+    const rt = rirFor(ex, it, wk, it.n), rr = k => { const x = it.rr && it.rr[k] ? it.rr[k] : ex.r; return x[0] === x[1] ? String(x[0]) : x[0] + "-" + x[1]; };
+    h += '<div class="dv-r' + (lab[i] ? " ss" : "") + '"><span class="dv-th">' + thumbFor(it.ex) + '</span><span class="dv-m2">' + (lab[i] ? '<em class="dv-ss">Superset ' + lab[i] + "</em>" : "")
+      + "<b>" + esc(ex.n) + "</b><span class=\"dv-sub\">" + it.n + " sets · " + rr(0) + (ex.t ? " sec" : " reps") + (ex.each ? " each side" : "") + " · " + esc(tagsOf(it.ex).slice(0, 3).join(", ")) + "</span>"
+      + '<span class="dv-sets">' + rt.map((r, k) => '<i class="' + iwRirC(r) + '"><small>' + (k + 1) + "</small>" + rr(k) + "<u>" + iwRir(r) + "</u></i>").join("") + "</span></span>"
+      + '<button class="dv-k" data-a="exOpts" data-i="' + i + '" data-day="' + dk + '" aria-label="Options">' + IWI3.dots + "</button></div>";
+  });
+  h += '<div class="dv-r ph"><span class="dv-ic">' + IWCOOLHD + '</span><span class="dv-m2"><b>Cool-down</b><span>4 stretches · about 5 min</span></span></div></div>';
+  h += '<p class="dv-key"><i class="rr"></i>Close to failure <i class="ry"></i>2 to 4 reps left <i class="rg"></i>Easy</p>';
+  h += '<div style="height:calc(var(--sab) + 110px)"></div></div>';
+  h += '<div class="dv-go kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + '">' + (act ? (mine ? '<button class="dv-btn" data-a="resume">Resume Workout</button>' : '<button class="dv-btn soft" data-a="resume">Resume ' + esc(act.name) + "</button>")
+    : '<button class="dv-btn" data-a="start" data-day="' + dk + '">Start Workout</button>') + "</div>";
+  return h;
+}
+// test aid: ?slowmo plays the open and close moves slowly, to check them frame by frame
+if (/slowmo/.test(location.search)) { const _an = Element.prototype.animate; Element.prototype.animate = function () { const a = _an.apply(this, arguments); try { a.playbackRate = .12; } catch (_) {} return a; }; }
