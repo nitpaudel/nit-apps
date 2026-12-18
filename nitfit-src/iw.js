@@ -96,7 +96,7 @@ function vExPage(s, i, kind) {
   if (0) { const L = IWLOAD[it.ex], kind = iwLoadKind(ex); if (L && L.sid === s.id && kind) { const tot = kind === "db" ? L.db : kind === "stack" ? L.st : (L.bar || 0) + iwSum(L.L) + iwSum(L.R);
     if (tot != null) R.rows.forEach((r, k) => { const key = s.id + ":" + i + ":" + k; if (R.logged[k] || (DRAFT[key] && DRAFT[key].kg != null && DRAFT[key].kg !== "")) return; (DRAFT[key] = DRAFT[key] || {}).kg = String(tot); }); } }
   const wk = s.id + ":" + i, warm = !!WARM[wk], wsets = (!bw && R.rows[0] && R.rows[0].kg) ? warmupSets(ex, R.rows[0].kg) : [], wl = warmLogged(s, it.ex);
-  let h = '<div class="iw-mc ' + kind + (IWDIR ? " in" + (IWDIR > 0 ? "r" : "l") : "") + '"><img src="' + iwHero(it.ex) + '" alt=""><div class="tx">'
+  let h = '<div class="iw-mc kd-' + kind + (IWDIR ? " in" + (IWDIR > 0 ? "r" : "l") : "") + '"><img src="' + iwHero(it.ex) + '" alt="" loading="eager" decoding="sync" fetchpriority="high" onerror="this.onerror=null;this.src=\'' + exThumbSrc(it.ex) + '\'"><div class="tx">'
     + '<button class="no" data-a="iwList">' + (lab ? "<b>" + lab + "</b>Superset" : (i + 1) + " of " + s.items.length) + "</button>"
     + "<h2>" + esc(ex.n) + '</h2><span class="ps">' + it.n + " set" + (it.n === 1 ? "" : "s") + "</span></div></div>";
   h += '<div class="iw-chips8"><button data-a="infoSheet" data-ex="' + it.ex + '">' + IWI.info + "Info</button>"
@@ -277,9 +277,7 @@ ACT.iwMenu = () => {
   const s = activeSession(); if (!s) return; const i = LOGI, inEx = i >= 0 && i < s.items.length, d = ' data-i="' + i + '"';
   const row = (ic, t, a, x, c) => '<button class="iw-mr' + (c ? " " + c : "") + '" data-a="' + a + '"' + (x || "") + ">" + ic + "<b>" + t + "</b></button>";
   let h = '<div class="iw-mg">' + row(IWI.list, "All Exercises", "iwList") + row(IWI.plus, "Add Exercise", "addEx")
-    + (inEx ? row(IWI.swap, "Swap Exercise", "swapEx", d) + row(IWI.dup, "Duplicate Exercise", "dupEx", d) + row(IWI.skip, "Skip Exercise", "iwSkip") : "") + "</div>";
-  h += '<div class="iw-mg">' + row(IWI.mini, "Minimize", "minimize") + row(IWI.flag, "End Workout", "finish") + "</div>";
-  h += '<div class="iw-mg">' + row(IWI.trash, "Discard Workout", "discard", "", "red") + "</div>";
+    + (inEx ? row(IWI.swap, "Swap Exercise", "swapEx", d) + row(IWI.skip, "Skip Exercise", "iwSkip") : "") + "</div>";
   openSheet("", "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
 const iwVars = s => { const C = IWC[iwKind(s, LOGI)]; return "--d1:" + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2]; };
@@ -481,3 +479,59 @@ function finishNow() {
     if (ok) { ok = false; haptic(); ACT.minimize(); } }, { passive: true }); })();
 // 15.8: the old Workout settings page is gone; every way in opens the new settings sheet
 ACT.wsettings = () => ACT.iwSettings();
+
+// ===== 15.9 =====
+// End Workout ends it at once and keeps only the sets that were ticked
+ACT.finish = () => {
+  const s = activeSession(); if (!s) return; if (KP) kpClose(); closeSheet(); closeDialog();
+  if (!sessionSets(s.id).length) { addEvent("entity.deleted", { ref: s.id }); try { localStorage.removeItem(pauseKey(s)); } catch (_) {} rebuild(); stopRest(); wakeOff(); PAGE = null; STACK = []; LOGI = null; render(); toast("Nothing was logged, so the workout was removed"); return; }
+  finishNow();
+};
+// the bar and its dots live outside the page, so nothing on the page can move them off the bottom
+function iwPortal() {
+  let f = document.getElementById("iwfix");
+  const pg = document.getElementById("page"), w = PAGE && PAGE.kind === "log" && pg ? pg.querySelector(".iw") : null;
+  if (!w) { if (f) f.remove(); document.body.classList.remove("iwhide"); return; }
+  if (!f) { f = document.createElement("div"); f.id = "iwfix"; document.body.appendChild(f); }
+  f.setAttribute("style", w.getAttribute("style") || "");
+  const bar = pg.querySelector("#iwbar"), dots = pg.querySelector("#iwdots");
+  if (bar || dots) { f.innerHTML = ""; if (bar) f.appendChild(bar); if (dots) f.appendChild(dots); }
+}
+{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); iwPortal(); return r; }; }
+{ const _r = render; render = function () { const r = _r.apply(this, arguments); iwPortal(); return r; }; }
+// the big muscle pictures of today's workout load once, up front
+let IWPRE = "";
+function iwPreload(s) { if (!s || IWPRE === s.id) return; IWPRE = s.id; s.items.forEach(it => { const im = new Image(); im.decoding = "async"; im.src = iwHero(it.ex); }); }
+{ const _v = vLog; vLog = function () { const h = _v.apply(this, arguments); try { iwPreload(activeSession()); } catch (_) {} return h; }; }
+// press and hold a set to delete it
+(() => { let t = null, x0 = 0, y0 = 0, eat = false;
+  const stop = () => { if (t) { clearTimeout(t); t = null; } };
+  document.addEventListener("pointerdown", e => {
+    if (!PAGE || PAGE.kind !== "log") return; const row = e.target.closest(".iw-row.tr"); if (!row || e.target.closest(".ck")) return;
+    x0 = e.clientX; y0 = e.clientY; stop();
+    t = setTimeout(() => { t = null; eat = true; haptic(); row.classList.add("held"); if (KP) kpClose(true); iwDelAsk(+row.dataset.i, +row.dataset.k); setTimeout(() => row.classList.remove("held"), 400); }, 480);
+  }, true);
+  document.addEventListener("pointermove", e => { if (t && (Math.abs(e.clientX - x0) > 10 || Math.abs(e.clientY - y0) > 10)) stop(); }, true);
+  ["pointerup", "pointercancel", "scroll"].forEach(ev => document.addEventListener(ev, stop, true));
+  document.addEventListener("click", e => { if (eat) { eat = false; e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener("contextmenu", e => { if (PAGE && PAGE.kind === "log" && e.target.closest(".iw-row")) e.preventDefault(); }, true);
+})();
+function iwDelAsk(i, k) {
+  const s = activeSession(); if (!s) return;
+  openSheet("", "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '"><button class="iw-sb red" data-a="iwDelSet" data-i="' + i + '" data-k="' + k + '">' + IWI.trash + "Delete Set " + (k + 1) + '</button><button class="iw-sb" data-a="closeSheet" style="margin-top:10px">Cancel</button></div>', { ios: true, name: "iwdel" });
+}
+ACT.iwDelSet = el => {
+  const s = activeSession(); if (!s) return; closeSheet();
+  const i = +el.dataset.i, k = +el.dataset.k, it = s.items[i], L = loggedByIdx(s, it.ex);
+  if (L[k]) addEvent("entity.deleted", { ref: L[k].id });
+  // the sets after it move up one place
+  Object.keys(L).map(Number).filter(n => n > k && n < 100).sort((a, b) => a - b).forEach(n => {
+    const x = L[n]; addEvent("entity.deleted", { ref: x.id });
+    const e = { sessionId: s.id, exId: it.ex, idx: n - 1, kg: x.kg, reps: x.reps }; ["rir", "p", "note", "q"].forEach(f => { if (x[f] != null) e[f] = x[f]; });
+    addEvent("set.logged", e);
+  });
+  for (let q = k; q < it.n; q++) { const a = s.id + ":" + i + ":" + q, b = s.id + ":" + i + ":" + (q + 1); if (DRAFT[b]) DRAFT[a] = DRAFT[b]; else delete DRAFT[a]; }
+  rebuild();
+  if (it.n > 1) editItems(items => { items[i].n -= 1; });
+  haptic(); renderPage(true); toast("Set deleted");
+};

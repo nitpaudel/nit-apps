@@ -2095,3 +2095,6 @@ body.ringing .d2 .head,body.ringing .spnav,body.ringing .nph{
 #tabs .tlb{font-size:11.5px}
 /* 14.6 speed: the inside page slides on its own layer, and its contents don't make the rest of the app re-lay out */
 #page{will-change:transform}
+
+/* 15.9: the minimized workout is the same width as the tab bar under it */
+#mini{left:calc(50% - 140px);right:auto;width:280px}
