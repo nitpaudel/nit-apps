@@ -2060,9 +2060,10 @@ function iwN4Build(key) {
   const fv = v => bw ? String(Math.round(v)) : iwHalf(v);
   let run = -1; const isPB = {}; hist.forEach(x => { const t = ev(x); if (t > run && run >= 0) isPB[x.d] = 1; run = Math.max(run, t); });
   // the workouts under the graph, in month groups
-  const rows = list => { let out = "", mon = ""; list.slice().reverse().slice(0, 14).forEach(x => { const t = iwDT(x.d), mk = N4MON[t.getMonth()] + " " + t.getFullYear();
-      if (mk !== mon) { if (mon) out += "</div>"; out += '<h3 class="hx3-mh">' + mk + '</h3><div class="n4-list hx3-l">'; mon = mk; }
-      const b = best(x); out += '<div class="n4-li hx3-r"><span class="hx3-d"><b>' + t.getDate() + "</b><i>" + N4WD[t.getDay()].slice(0, 3) + '</i></span><div class="n4-m"><b>' + setTxt(b) + "</b><span>" + x.sets.length + (x.sets.length === 1 ? " set" : " sets") + "</span></div>" + (isPB[x.d] ? '<em class="hx3-pb">New best</em>' : "") + "</div>"; });
+  const rows = list => { const L = list.slice().reverse().slice(0, 14), cnt = {}; L.forEach(x => { const t = iwDT(x.d), k = t.getMonth() + "-" + t.getFullYear(); cnt[k] = (cnt[k] || 0) + 1; });
+    let out = "", mon = ""; L.forEach(x => { const t = iwDT(x.d), k = t.getMonth() + "-" + t.getFullYear();
+      if (k !== mon) { if (mon) out += "</div>"; out += '<h3 class="dc-mh"><b>' + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "") + "</b><span>" + cnt[k] + (cnt[k] === 1 ? " workout" : " workouts") + '</span></h3><div class="dc-l">'; mon = k; }
+      const b = best(x); out += '<div class="dc-c">' + iwDTile(x.d) + '<div class="dc-m"><b>' + iwDName(x.d) + '</b><span>' + setTxt(b) + " · " + x.sets.length + (x.sets.length === 1 ? " set" : " sets") + "</span>" + (isPB[x.d] ? '<em>New best</em>' : "") + '</div><i class="dc-a">' + iwAgoS(x.d) + "</i></div>"; });
     return out + (mon ? "</div>" : ""); };
   const below = list => '<h2 class="n4-sh">Workouts</h2>' + (list.length ? rows(list) : '<p class="hx3-no">No workouts in this time.</p>')
     + (demo ? '<p class="hx3-cap">Sample workouts until you log this exercise twice.</p>' : "") + '<div style="height:calc(var(--sab) + 30px)"></div>';
@@ -2376,3 +2377,65 @@ function vIwRec() {
   h += '<p class="rc4-f">' + H.length + " workouts" + (demo ? " · sample numbers until you log this exercise twice" : "") + "</p>";
   return h + '<div style="height:calc(var(--sab) + 40px)"></div></div>';
 }
+
+// ===== 15.18 (Nit, 19 Dec 16:18): Daily-app date cards instead of the month grid, Last Time without the
+// number boxes, Records without the repeat lines and a new New bests track, new icons on the + sheet.
+// an Apple Calendar style date tile: red weekday, big day number
+function iwDTile(d) { const t = iwDT(d); return '<span class="dt-t"><i>' + N4WD[t.getDay()].slice(0, 3).toUpperCase() + "</i><b>" + t.getDate() + "</b></span>"; }
+function iwDName(d) { const t = iwDT(d); return N4WD[t.getDay()] + ", " + t.getDate() + " " + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); }
+function iwAgoS(d) { const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5);
+  return n <= 0 ? "Today" : n === 1 ? "Yesterday" : n < 7 ? n + "d ago" : n < 30 ? Math.floor(n / 7) + "w ago" : n < 365 ? Math.floor(n / 30) + "mo ago" : Math.floor(n / 365) + "y ago"; }
+// no month grid on History any more
+function iwHxCal() { return ""; }
+
+// Last Time: the date as a tile, the set bars, and one line on how it compared with the workout before
+{ const _lt = ACT.iwLast;
+  ACT.iwLast = el => {
+    _lt(el);
+    const sh = $("#sheet .iw-sheet"); if (!sh) return;
+    const st = sh.querySelector(".lt2-st"); if (st) st.remove();
+    const s = activeSession(); if (!s) return; const it = s.items[+el.dataset.i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", { L, demo } = iwLastOf(it.ex); if (!L) return;
+    const hd = sh.querySelector(".lt2-hd");
+    if (hd) hd.outerHTML = '<div class="lt3-hd">' + iwDTile(L.d) + '<div class="dc-m"><b>' + iwDName(L.d) + "</b><span>" + iwAgo(L.d).replace(/^./, c => c.toUpperCase()) + "</span></div>" + (demo ? IWSAMP : "") + "</div>";
+    const { H } = iwHistAll(it.ex), past = H.filter(x => !x.today && x.d < L.d), P = past[past.length - 1];
+    const top = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : ((z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps))) ? z : b);
+    let line = "";
+    if (P) { const a = top(L), b = top(P), dk = bw ? 0 : (a.kg || 0) - (b.kg || 0), dr = a.reps - b.reps, when = iwYD(P.d);
+      const cls = dk > 0 || (!dk && dr > 0) ? "up" : dk < 0 || (!dk && dr < 0) ? "dn" : "eq";
+      const txt = dk ? (dk > 0 ? "+" : "−") + fmtKg(Math.abs(dk)) + " kg on your top set vs " + when
+        : dr ? (dr > 0 ? "+" : "−") + Math.abs(dr) + (Math.abs(dr) === 1 ? " rep" : " reps") + " on your top set vs " + when : "Same top set as " + when;
+      line = '<p class="lt3-cmp ' + cls + '">' + txt + "</p>"; }
+    const bars = sh.querySelector(".lt2-bars"); if (bars && line) bars.insertAdjacentHTML("beforebegin", line);
+  }; }
+
+// Records: no label, date or pill around the ring; New bests becomes a track of rings, newest on the right
+{ const _rec = vIwRec;
+  vIwRec = function () {
+    let h = _rec();
+    h = h.replace(/<span class="rc4-k">[\s\S]*?<\/span>(?=<div class="rc4-rw">)/, "")
+      .replace(/<span class="rc4-d">[^<]*<\/span>/, "").replace(/<span class="rc4-up">[^<]*<\/span>/, "")
+      .replace(/<h2 class="rc4-h">New bests<\/h2><div class="rc4-tl">[\s\S]*?<\/div><\/div>(?=<p class="rc4-f">)/, "")
+      .replace(/<p class="rc4-f">[^<]*<\/p>/, "");
+    const P = PAGE, ex = getEx(P.ex) || {}, bw = ex.eq === "bw", { H, demo } = iwHistAll(P.ex); if (!H.length) return h;
+    const S = iwRecStats(H, bw), T = S.tl;
+    let tr = "";
+    if (T.length >= 2) { let lastY = null;
+      const node = (p, i) => { const t = iwDT(p.d), y = t.getFullYear(), showY = y !== lastY; lastY = y;
+        return '<div class="nb-n' + (i === T.length - 1 ? " now" : "") + '" style="--i:' + i + '"><span class="nb-c"><b>' + (bw ? p.v : fmtKg(p.v)) + "</b></span><i>" + N4MON[t.getMonth()].slice(0, 3) + "</i><u>" + (showY ? y : "") + "</u></div>"; };
+      tr = '<h2 class="rc4-h nb-h">New bests<span>' + T.length + "</span></h2>" + '<div class="nb-w"><div class="nb-t" style="--nbn:' + T.length + '">' + T.map(node).reverse().join("") + "</div></div>"
+        + '<p class="nb-u">' + (bw ? "reps" : "kg") + ", each time you beat your best</p>"; }
+    const tail = '<div style="height:calc(var(--sab) + 40px)">';
+    const i = h.lastIndexOf(tail);
+    return h.slice(0, i) + tr + (demo ? '<p class="rc4-f">Sample numbers until you log this exercise twice.</p>' : "") + h.slice(i);
+  }; }
+
+// + sheet: Apple style icons, each in its own coloured tile
+Object.assign(W7SF, {
+  dumbbell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 6.5v11M6.5 12h11"/></svg>',
+  addc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="9.3" width="3" height="5.4" rx="1"/><rect x="17.5" y="9.3" width="3" height="5.4" rx="1"/><path d="M6.5 12h11"/></svg>',
+  list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 7h9M9.5 12h9M9.5 17h9"/><circle cx="5.6" cy="7" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.6" cy="17" r="1.3" fill="currentColor" stroke="none"/></svg>',
+  cycle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/><path d="M9.6 15.6l1.8 1.6 3.2-3.6"/></svg>',
+});
+{ const _plus = ACT.w7plus; ACT.w7plus = () => { _plus(); const g = $("#sheet .w7s-g"); if (!g) return; g.classList.add("w7s-tl");
+  const C = { emptyWorkout: "#30D158", addExDay: "#0A84FF", w7exlist: "#FF9F0A", pickDay: "#BF5AF2" };
+  g.querySelectorAll(".w7s-r").forEach(r => { const c = C[r.dataset.a]; if (c) r.querySelector(".w7s-i").style.background = c; }); }; }

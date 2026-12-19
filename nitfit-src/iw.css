@@ -953,3 +953,48 @@ body:has(#sheet.pz.on) #scrim.on{background:rgba(0,0,0,.16)}
 .rc4-f{margin:16px 4px 0;font:400 13px/1.4 var(--sans);color:rgba(235,235,245,.45)}
 @media (prefers-reduced-motion:reduce){.rc4-arc{animation:none;stroke-dashoffset:var(--o)}}
 @media (max-width:420px){.rc4-rw2{width:54px;height:54px}.rc4-rw2 b{font-size:15px}.rc4-rr{padding:14px 8px 12px}}
+/* ===== 15.18 ===== */
+/* smaller tap wave on ticks */
+@keyframes iwRing{0%{transform:scale(.9);opacity:.7}100%{transform:scale(1.32);opacity:0}}
+.iw-row .ck.pop::after{box-shadow:0 0 0 1.5px var(--d2)}
+/* Apple Calendar date tile and Daily-app cards */
+.dt-t{width:46px;height:46px;flex:none;border-radius:11px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 1px 2px rgba(0,0,0,.3)}
+.dt-t i{font:700 10.5px/1 var(--sans);font-style:normal;letter-spacing:.04em;color:#FF3B30}
+.dt-t b{font:600 23px/1.05 var(--sans);color:#000;font-variant-numeric:tabular-nums;margin-top:2px}
+.dc-mh{display:flex;align-items:baseline;gap:8px;margin:22px 4px 10px}
+.dc-mh b{font:700 22px var(--sans);color:#fff}
+.dc-mh span{font:400 16px var(--sans);color:rgba(235,235,245,.5)}
+.dc-l{display:flex;flex-direction:column;gap:10px}
+.dc-c{display:flex;align-items:flex-start;gap:14px;padding:14px 16px;border-radius:20px;background:#1C1C1E}
+.dc-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.dc-m b{font:600 17px var(--sans);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc-m span{font:400 15px var(--sans);color:rgba(235,235,245,.6)}
+.dc-m em{font:600 14px var(--sans);font-style:normal;color:#30D158}
+.dc-a{flex:none;font:400 15px var(--sans);font-style:normal;color:rgba(235,235,245,.5);padding-top:1px}
+/* Last Time */
+.lt3-hd{display:flex;align-items:center;gap:14px;margin:4px 2px 14px}
+.lt3-hd .hx-demo{align-self:flex-start;margin-left:auto}
+.lt3-cmp{margin:0 2px 14px;padding:10px 14px;border-radius:14px;font:600 15px var(--sans);background:rgba(118,118,128,.18);color:rgba(235,235,245,.75)}
+.lt3-cmp.up{background:rgba(48,209,88,.14);color:#30D158}
+.lt3-cmp.dn{background:rgba(255,69,58,.14);color:#FF453A}
+/* Records: New bests track */
+.nb-h{display:flex;align-items:baseline;gap:8px}
+.nb-h span{font:600 17px var(--sans);color:#30D158}
+.nb-w{direction:rtl;overflow-x:auto;margin:0 -16px;padding:6px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.nb-w::-webkit-scrollbar{display:none}
+.nb-t{direction:ltr;position:relative;display:flex;flex-direction:row-reverse;width:max-content;min-width:100%;justify-content:flex-start}
+.nb-t::before{content:"";position:absolute;top:26px;height:2px;right:37px;width:calc(var(--nbn) * 74px - 74px);background:rgba(48,209,88,.4);border-radius:2px}
+.nb-n{position:relative;display:flex;flex-direction:column;align-items:center;width:74px;flex:none;opacity:0;animation:nbIn .45s cubic-bezier(.25,.46,.2,1) forwards;animation-delay:calc(.15s + var(--i) * .05s)}
+.nb-c{position:relative;z-index:1;background:#000;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 0 0 3px rgba(48,209,88,.55)}
+.nb-c b{font:700 15px var(--iwr);color:#fff;font-variant-numeric:tabular-nums}
+.nb-n.now .nb-c{background:linear-gradient(135deg,#6BFF8E,#30D158);box-shadow:0 0 18px rgba(48,209,88,.45)}
+.nb-n.now .nb-c b{color:#04210c}
+.nb-n i{margin-top:8px;font:500 13px var(--sans);font-style:normal;color:rgba(235,235,245,.65)}
+.nb-n u{text-decoration:none;font:400 11px var(--sans);color:rgba(235,235,245,.4);min-height:14px}
+.nb-u{margin:4px 4px 0;font:400 13px var(--sans);color:rgba(235,235,245,.45)}
+@keyframes nbIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* + sheet tiles */
+.w7s-tl .w7s-i{width:32px;height:32px;border-radius:8px;color:#fff}
+.w7s-tl .w7s-i svg{width:20px;height:20px}
+.dc-l{margin:0 16px}
+.dc-mh{margin:22px 20px 10px}
