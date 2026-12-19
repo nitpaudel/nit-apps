@@ -836,3 +836,84 @@ body:has(#sheet.pz.on) #scrim.on{background:rgba(0,0,0,.16)}
 .trest,.trest+.tg{display:none!important}
 .pl2-last em.hx-demo{margin:0 0 0 2px!important;color:rgba(235,235,245,.75)}
 .n4 .n4-hx3 .n4-pill.n4-on{background:var(--c2)}
+
+/* ===== 15.16 ===== */
+/* ticks: nothing shows until the check draws, and it draws back out when you untick */
+.iw .ck svg{opacity:0}
+.iw-row.iwd .ck svg,.iw-row.done .ck svg{opacity:1}
+.iw .ck svg path{stroke-dasharray:1 3;stroke-dashoffset:1.2}
+.iw-row.iwd .ck svg path,.iw-row.done .ck svg path{stroke-dashoffset:0}
+.iw-row .ck.pop svg{opacity:1}
+.iw-row .ck.pop svg path{animation:iwDraw2 .38s cubic-bezier(.65,0,.35,1) .06s both}
+@keyframes iwDraw2{from{stroke-dashoffset:1.2}to{stroke-dashoffset:0}}
+.iw-row .ck.unpop svg{animation:iwKeep .42s linear both}
+.iw-row .ck.unpop svg path{animation:iwUndraw .32s cubic-bezier(.65,0,.35,1) both}
+.iw-row .ck.unpop span{animation:iwUnfill .42s cubic-bezier(.32,.72,0,1) both}
+@keyframes iwKeep{0%,75%{opacity:1}100%{opacity:0}}
+@keyframes iwUndraw{from{stroke-dashoffset:0}to{stroke-dashoffset:1.2}}
+@keyframes iwUnfill{0%{background:var(--d2);transform:scale(1)}45%{transform:scale(.86)}100%{background:transparent;transform:scale(1)}}
+.iw-row.warm .ck span,.iw-row.ph .ck span{transition:background .25s,box-shadow .25s}
+.iw-row.warm.iwd .ck span,.iw-row.ph.done .ck span{background:linear-gradient(180deg,color-mix(in oklab,var(--d2) 82%,#fff),var(--d2) 60%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.35)}
+/* sheets: the back arrow only when you came from another sheet */
+#sheet:not(.stk) .shd .ib{visibility:hidden;pointer-events:none}
+/* Info: the Instructions and Details tabs stay at the top while the words scroll */
+#sheet .sheet-tabs{position:sticky;top:-6px;z-index:3;background:#1C1C1E}
+#sheet .sbody{overscroll-behavior:contain}
+/* exercise card: a little shorter so the sets come up sooner */
+.iw-mc{height:156px}
+.iw-mc h2{font-size:21px}
+/* Strength: an eye shows or hides the graph */
+.st-tg{position:relative}
+.st-tg svg{position:absolute;left:7px;top:7px;width:18px;height:18px;transform:none!important;transition:opacity .25s,transform .35s cubic-bezier(.32,.72,0,1)!important}
+.iw-str .st-tg .ec{opacity:1}.iw-str .st-tg .eo{opacity:0;transform:scale(.8)!important}
+.iw-str.cl .st-tg .ec{opacity:0;transform:scale(.8)!important}.iw-str.cl .st-tg .eo{opacity:1;transform:none!important}
+/* PRs are green */
+.iw-str .sc3 i.y{background:#30D158!important}
+.n4 .hx3-pb{color:#30D158!important;background:rgba(48,209,88,.16)!important}
+/* History calendar */
+.n4 .hx4-cal{margin:10px 16px 0;padding:14px 12px 12px;border-radius:17px;background:var(--card)}
+.n4 .hx4-cal+.hx4-cal{margin-top:10px}
+.n4 .hx4-ch{display:flex;align-items:baseline;justify-content:space-between;padding:0 6px 10px}
+.n4 .hx4-ch b{font:600 17px var(--t);color:#fff}
+.n4 .hx4-ch span{font:400 14px var(--t);color:var(--l2)}
+.n4 .hx4-wd,.n4 .hx4-g{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center}
+.n4 .hx4-wd span{font:500 12px/18px var(--t);color:var(--l2);margin-bottom:4px}
+.n4 .hx4-g{row-gap:6px}
+.n4 .hx4-g i{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 16px/1 var(--r);font-style:normal;color:#fff;font-variant-numeric:tabular-nums}
+.n4 .hx4-g i.w{background:var(--c);color:#000;font-weight:600}
+.n4 .hx4-g i.t{box-shadow:inset 0 0 0 1.5px var(--c)}
+.n4 .hx4-g i.w.t{box-shadow:0 0 0 2px #000,0 0 0 3.5px var(--c)}
+.n4 .hx4-g i.f{color:var(--l3)}
+/* Plates: what goes on each side, in plain words */
+.pl3{margin:2px 0 14px;padding:16px 14px 14px;border-radius:20px;background:rgba(118,118,128,.16);text-align:center}
+.pl3-l{display:block;font:600 13px var(--sans);color:rgba(235,235,245,.6);text-transform:uppercase;letter-spacing:.04em}
+.pl3-p{display:flex;align-items:center;justify-content:center;gap:10px;min-height:68px;margin:12px 0 10px;flex-wrap:wrap}
+.pl3-p em{font:600 17px var(--sans);font-style:normal;color:#fff}
+.pl3 .pl2-p b{font-size:14px}
+.pl3-s{margin:0;font:400 15px var(--sans);color:rgba(235,235,245,.7)}
+.pl3-s b{color:#fff;font-weight:600}
+/* Records, rebuilt */
+.rc3-hd{padding:2px 4px 0}
+.rc3-hd h1{margin:0;font:700 30px/1.15 var(--sans);color:#fff;letter-spacing:-.01em}
+.rc3-hd p{margin:4px 0 0;font:400 16px var(--sans);color:rgba(235,235,245,.6);display:flex;align-items:center;gap:8px}
+.rc3-card{margin-top:18px;padding:16px 16px 12px;border-radius:20px;background:#1C1C1E}
+.rc3-l{display:flex;align-items:center;gap:6px;font:600 15px var(--sans);color:#30D158}
+.rc3-l svg{width:17px;height:17px}
+.rc3-big{display:block;margin-top:6px;font:700 40px/1.05 var(--iwr);color:#fff;font-variant-numeric:tabular-nums}
+.rc3-big small{font:600 19px var(--iwr);color:rgba(235,235,245,.55);margin-left:3px}
+.rc3-big i{font-style:normal;font:600 28px var(--iwr);color:#fff;margin-left:8px}
+.rc3-d{display:block;margin-top:4px;font:400 14px var(--sans);color:rgba(235,235,245,.55)}
+.rc3-ch{display:block;width:100%;margin-top:14px;overflow:visible}
+.rc3-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.rc3-t{padding:14px 16px;border-radius:20px;background:#1C1C1E;display:flex;flex-direction:column;gap:4px}
+.rc3-t span{font:600 14px var(--sans);color:#30D158}
+.rc3-t b{font:700 26px/1.1 var(--iwr);color:#fff;font-variant-numeric:tabular-nums}
+.rc3-t b small{font:600 14px var(--iwr);color:rgba(235,235,245,.55);margin-left:3px}
+.rc3-t i{font:400 13px var(--sans);font-style:normal;color:rgba(235,235,245,.5)}
+.rc3-f{margin:16px 4px 0;font:400 14px/1.4 var(--sans);color:rgba(235,235,245,.5)}
+
+.pl3-p{align-items:flex-end;gap:14px}
+.pl3-i{display:flex;flex-direction:column;align-items:center;gap:7px}
+.pl3-i b{font:600 15px var(--iwr);color:#fff;font-style:normal}
+#sheet:not(.stk) .shd:has(h3:empty):has(.shr:empty){min-height:0;padding:0 0 4px}
+#sheet:not(.stk) .shd:has(h3:empty):has(.shr:empty) > *{display:none}
