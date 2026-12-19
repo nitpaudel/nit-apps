@@ -2592,7 +2592,7 @@ setTimeout(bootDone, 6000);
 const BOOT_AT = Date.now();
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
   if (!e.data || e.data.t !== "nitfit-updated") return;
-  if (Date.now() - BOOT_AT < 8000 && !activeSession() && !sessionStorage.getItem("nitfit:reloaded")) { sessionStorage.setItem("nitfit:reloaded", "1"); location.reload(); }
+  if (Date.now() - BOOT_AT < 8000 && !sessionStorage.getItem("nitfit:reloaded")) { sessionStorage.setItem("nitfit:reloaded", "1"); location.reload(); }
 });   // never leave the spinner up, whatever happens
 async function boot() {
   try { await coreBoot(); } catch (e) { bootDone(); $("#main").innerHTML = '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>'; return; }

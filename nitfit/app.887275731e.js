@@ -560,7 +560,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.16";
+const APP_VERSION = "15.17";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -3367,7 +3367,7 @@ setTimeout(bootDone, 6000);
 const BOOT_AT = Date.now();
 if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", e => {
   if (!e.data || e.data.t !== "nitfit-updated") return;
-  if (Date.now() - BOOT_AT < 8000 && !activeSession() && !sessionStorage.getItem("nitfit:reloaded")) { sessionStorage.setItem("nitfit:reloaded", "1"); location.reload(); }
+  if (Date.now() - BOOT_AT < 8000 && !sessionStorage.getItem("nitfit:reloaded")) { sessionStorage.setItem("nitfit:reloaded", "1"); location.reload(); }
 });   // never leave the spinner up, whatever happens
 async function boot() {
   try { await coreBoot(); } catch (e) { bootDone(); $("#main").innerHTML = '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>'; return; }
@@ -7569,5 +7569,40 @@ function vIwRec() {
       : tile("Heaviest weight", fmtKg(S.hv.kg), "kg", iwYD(S.hv.d)) + tile("Estimated max", iwHalf(S.e1.v), "kg", iwYD(S.e1.d))
       + tile("Most reps", S.mr.reps, "reps", "at " + fmtKg(S.mr.kg) + " kg") + tile("Best workout", iwNum(S.vol.v), "kg", iwYD(S.vol.d))) + "</div>";
   h += '<p class="rc3-f">' + H.length + " workouts since " + iwYD(H[0].d) + (demo ? ". Sample numbers until you log this exercise twice." : "") + "</p>";
+  return h + '<div style="height:calc(var(--sab) + 40px)"></div></div>';
+}
+
+// ===== 15.17 (Nit, 19 Dec 09:10): Records drawn again from nothing. No tiles and no line graph this time:
+// one big green ring with your best set, rings for your best weight at each rep range, and a timeline of
+// every new best, newest first.
+function vIwRec() {
+  const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, { H, demo } = iwHistAll(P.ex), back = '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button>";
+  let h = '<div class="hx rc rc4" style="--h1:' + C[0] + ";--h2:" + C[1] + ";--h3:" + C[2] + '"><div class="hx-nav">' + back + "<h1>" + esc(ex.n) + "</h1><span></span></div>";
+  if (!H.length) return h + '<div class="hx-empty">No records yet. Your first workout sets them.</div></div>';
+  const S = iwRecStats(H, bw), top = bw ? S.mr : S.hv, first = S.tl[0], last = S.tl[S.tl.length - 1], gain = last && first ? last.v - first.v : 0;
+  const ring = (sz, sw, frac, cls) => { const r = (sz - sw) / 2, c = 2 * Math.PI * r;
+    return '<svg class="' + cls + '" viewBox="0 0 ' + sz + " " + sz + '"><circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r.toFixed(2) + '" fill="none" stroke="rgba(48,209,88,.18)" stroke-width="' + sw + '"/>'
+      + '<circle class="rc4-arc" cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r.toFixed(2) + '" fill="none" stroke="url(#rc4g)" stroke-width="' + sw + '" stroke-linecap="round" transform="rotate(-90 ' + sz / 2 + " " + sz / 2 + ')"'
+      + ' style="--c:' + c.toFixed(1) + ";--o:" + (c * (1 - Math.max(.02, Math.min(1, frac)))).toFixed(1) + '"/></svg>'; };
+  const defs = '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="rc4g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6BFF8E"/><stop offset="1" stop-color="#30D158"/></linearGradient></defs></svg>';
+  // 1. the big ring: your best set
+  h += defs + '<div class="rc4-hero"><span class="rc4-k">Personal best' + (demo ? IWSAMP : "") + '</span><div class="rc4-rw">' + ring(220, 18, 1, "rc4-big")
+    + '<div class="rc4-in"><b>' + (bw ? top.reps : fmtKg(top.kg)) + "</b><span>" + (bw ? "reps" : "kg × " + top.reps) + "</span></div></div>"
+    + '<span class="rc4-d">' + iwLong2(top.d) + "</span>"
+    + (gain > 0 ? '<span class="rc4-up">+' + (bw ? gain + " reps" : fmtKg(gain) + " kg") + " since " + iwYD(first.d) + "</span>" : "") + "</div>";
+  // 2. best weight at each rep range, as small rings filled against your heaviest
+  if (!bw) {
+    let R = Object.keys(S.byR).map(Number).sort((x, y) => x - y);
+    if (R.length > 5) R = [0, 1, 2, 3, 4].map(k => R[Math.round(k * (R.length - 1) / 4)]);
+    const B = R.map(r => ({ l: r + (r === 1 ? " rep" : " reps"), best: S.byR[r].kg })).filter(x => x.best > 0);
+    if (B.length >= 2) { const mx = Math.max(...B.map(x => x.best)), mn = Math.min(...B.map(x => x.best)), fr = v => mx === mn ? 1 : .35 + .65 * (v - mn) / (mx - mn);
+      h += '<h2 class="rc4-h">Heaviest for each rep count</h2><div class="rc4-rr">' + B.map((x, i) => '<div class="rc4-r" style="--i:' + i + '"><div class="rc4-rw2">' + ring(64, 7, fr(x.best), "rc4-sm")
+        + "<b>" + fmtKg(x.best) + '</b></div><span>' + x.l + "</span></div>").join("") + '</div>'; }
+  }
+  // 3. every new best, newest first
+  const T = S.tl.slice().reverse().slice(0, 6);
+  if (T.length) h += '<h2 class="rc4-h">New bests</h2><div class="rc4-tl">' + T.map((p, i) => '<div class="rc4-e' + (i === 0 ? " now" : "") + '"><i></i><b>' + (bw ? p.v + " reps" : fmtKg(p.v) + " kg") + "</b>"
+      + (p.up ? "<em>+" + (bw ? p.up : fmtKg(p.up)) + "</em>" : "<em class=\"st\">First</em>") + "<span>" + iwYD(p.d) + "</span></div>").join("") + "</div>";
+  h += '<p class="rc4-f">' + H.length + " workouts" + (demo ? " · sample numbers until you log this exercise twice" : "") + "</p>";
   return h + '<div style="height:calc(var(--sab) + 40px)"></div></div>';
 }
