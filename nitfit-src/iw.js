@@ -2415,14 +2415,15 @@ function iwHxCal() { return ""; }
     h = h.replace(/<span class="rc4-k">[\s\S]*?<\/span>(?=<div class="rc4-rw">)/, "")
       .replace(/<span class="rc4-d">[^<]*<\/span>/, "").replace(/<span class="rc4-up">[^<]*<\/span>/, "")
       .replace(/<h2 class="rc4-h">New bests<\/h2><div class="rc4-tl">[\s\S]*?<\/div><\/div>(?=<p class="rc4-f">)/, "")
-      .replace(/<p class="rc4-f">[^<]*<\/p>/, "");
+      .replace(/<p class="rc4-f">[^<]*<\/p>/, "")
+      .replace(/<h2 class="rc4-h">Heaviest for each rep count<\/h2>/, "");
     const P = PAGE, ex = getEx(P.ex) || {}, bw = ex.eq === "bw", { H, demo } = iwHistAll(P.ex); if (!H.length) return h;
     const S = iwRecStats(H, bw), T = S.tl;
     let tr = "";
     if (T.length >= 2) { let lastY = null;
       const node = (p, i) => { const t = iwDT(p.d), y = t.getFullYear(), showY = y !== lastY; lastY = y;
         return '<div class="nb-n' + (i === T.length - 1 ? " now" : "") + '" style="--i:' + i + '"><span class="nb-c"><b>' + (bw ? p.v : fmtKg(p.v)) + "</b></span><i>" + N4MON[t.getMonth()].slice(0, 3) + "</i><u>" + (showY ? y : "") + "</u></div>"; };
-      tr = '<h2 class="rc4-h nb-h">New bests<span>' + T.length + "</span></h2>" + '<div class="nb-w"><div class="nb-t" style="--nbn:' + T.length + '">' + T.map(node).reverse().join("") + "</div></div>"
+      tr = '<div class="nb-w"><div class="nb-t" style="--nbn:' + T.length + '">' + T.map(node).reverse().join("") + "</div></div>"
         + '<p class="nb-u">' + (bw ? "reps" : "kg") + ", each time you beat your best</p>"; }
     const tail = '<div style="height:calc(var(--sab) + 40px)">';
     const i = h.lastIndexOf(tail);
