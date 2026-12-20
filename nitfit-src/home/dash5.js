@@ -125,17 +125,17 @@ function w7lay() {
   const m = $("#main"), r = w.getBoundingClientRect(), top = r.top + p.t[W7OPEN];
   if (m && !W7FOLD && (top < 90 || top + W7OPEN_H > innerHeight - 110)) m.scrollTo({ top: m.scrollTop + top - 120, behavior: "smooth" });
 }
-// one tap opens a card where it sits (a tap on the open card shows its exercises);
-// a double tap anywhere on the wallet folds every card down to its name row, today's too
+// one tap opens a card where it sits; one tap on the open card opens its day page at once;
+// a quick double tap on a closed card folds every card down to its name row
 ACT.w7tap = el => {
   const i = +el.dataset.i, now = Date.now();
   if (now - W7LAST.t < 380) { clearTimeout(W7PEND); W7LAST = { t: 0, i: -1 }; W7BLOCK = now; if (!W7FOLD) { haptic(); W7FOLD = true; W7T = now; w7lay(); } return; }
   W7LAST = { t: now, i };
   if (W7FOLD) { haptic(); W7FOLD = false; W7OPEN = i; W7T = now; w7lay(); return; }
   if (now - W7T < 600) return;
-  if (i === W7OPEN) {                                                   // wait a moment: it may be the start of a double tap
+  if (i === W7OPEN) {                                                   // 15.22: the open card opens its day page on one tap
     if (!el.dataset.day) return;
-    clearTimeout(W7PEND); W7PEND = setTimeout(() => { if (W7FOLD || !el.isConnected) return; W7BLOCK = Date.now(); ACT.preview(el); }, 300);
+    clearTimeout(W7PEND); W7BLOCK = now; W7LAST = { t: 0, i: -1 }; ACT.preview(el);
     return;
   }
   haptic(); W7OPEN = i; W7T = now; w7lay();
@@ -171,7 +171,7 @@ ACT.w5go = el => {
   if (activeSession()) return ACT.resume();
   const dk = el.dataset.day; if (!dk || !DAYS[dk]) return;
   if (document.querySelector(".w8-cd")) return;
-  haptic();
+  haptic(); try { iwUnlockAudio(); ensureAudio(); } catch (_) {}
   const kind = w7kind(dk), col = W8CD[kind] || W8CD.rest, R = 112, C = 2 * Math.PI * R, GAP = 0, LR = C * (360 - GAP) / 360;
   // rings drawn as paths so they always run clockwise: Ready starts at the bottom, the countdown at the top
   const ringD = top => top ? "M130 18A112 112 0 1 1 130 242A112 112 0 1 1 130 18" : "M130 242A112 112 0 1 1 130 18A112 112 0 1 1 130 242";
@@ -188,8 +188,8 @@ ACT.w5go = el => {
   const rdy = ov.querySelector(".w8-rdy"), arc = ov.querySelector(".w8-arc"), num = ov.querySelector(".w8-num"), rt = ov.querySelector(".w8-ready");
   const T_READY = 1400, T_CD = 3000, t0 = performance.now(); let shown = 0, done = false;
   const FREEZE = /[?&]dev\b/.test(location.search) ? +(new URLSearchParams(location.search).get("cdt") || 0) : 0;   // test only: hold one moment
-  const go = () => { if (done) return; done = true; ov.classList.add("w8-out"); setTimeout(() => ov.remove(), 380); ACT.start({ dataset: { day: dk } }); };
-  const setNum = n => { if (n === shown) return; shown = n; num.classList.remove("w8-in"); void num.offsetWidth; num.textContent = String(n); num.classList.add("w8-in"); haptic(); };
+  const go = () => { if (done) return; done = true; cdTone(true); ov.classList.add("w8-out"); setTimeout(() => ov.remove(), 380); ACT.start({ dataset: { day: dk } }); };
+  const setNum = n => { if (n === shown) return; shown = n; num.classList.remove("w8-in"); void num.offsetWidth; num.textContent = String(n); num.classList.add("w8-in"); haptic(); if (!FREEZE) cdTone(false); };
   requestAnimationFrame(() => { ov.classList.add("w8-on"); });
   const frame = now => {
     if (!ov.isConnected || done) return;
@@ -212,6 +212,18 @@ ACT.w5go = el => {
   };
   requestAnimationFrame(frame);
 };
+
+// 15.22: the countdown sounds like Apple Fitness: a short beep on 3, 2 and 1, then a higher, longer one at Go.
+// It follows the volume set in the workout settings and plays alongside music.
+function cdTone(go) {
+  try { ensureAudio(); if (!AC) return; const vol = S.settings.vol == null ? 1 : S.settings.vol; if (!vol) return;
+    const now = AC.currentTime, f = go ? 1567.98 : 1046.5, len = go ? 0.42 : 0.16;
+    [1, 2].forEach(h => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = f * h;
+      g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + 0.008);
+      g.gain.setValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + len * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, now + len);
+      o.connect(g).connect(AC.destination); o.start(now); o.stop(now + len + 0.02); });
+  } catch (_) {}
+}
 
 // ---------- PROGRESS DATA ----------
 // Same sample weeks as Home (N4DAY). Each trained day spreads its sets over the muscles that day type trains.

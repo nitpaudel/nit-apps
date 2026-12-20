@@ -4,20 +4,60 @@ NitFit is one web app. `build.py` joins the files below, in this order, into one
 (`nitfit/app.<hash>.js`) and one style file. They share one scope, so a name defined in a
 later file replaces the same name in an earlier file.
 
-| File | What it holds |
-| --- | --- |
-| `data.js` | Exercise library, plan days, muscle names |
-| `bodymap.js` | The 3D body map on Progress |
-| `coach.js` | Smart progression: next weight and reps |
-| `core.js` | Saved events, state rebuild, app version |
-| `ui.js` | App shell: tabs, sheets, number pad, settings, older pages |
-| `dash4data.js`, `dash4.css` | Made by `dash4/build_dash4.py` (dashboard sample data). Do not edit by hand |
-| `dash4.js`, `dash4p.js`, `dash4g.js` | Dashboard, Insights and Training score pages |
-| `dash5.js`, `dash5.css` | Workout tab (day cards, Start, + sheet) |
-| `iw.data.js`, `iw.howto.js` | Warm-up and cool-down moves, the how-to text for every exercise |
-| `iw.js`, `iw.css` | The workout screen and everything inside it |
-| `style.css` | Base look for the whole app |
-| `sw.js` | Offline copy and updates (bump `CACHE` with `APP_VERSION` in `core.js`) |
+Build: `cd nitfit-src && python3 tools/home-builder/build_dash4.py && python3 build.py . ../nitfit`
+
+## Folders (15.22)
+
+```
+nitfit-src/
+  build.py              joins everything into nitfit/ (also bans em dashes and other app names)
+  index.tpl.html        the page shell
+  sw.js                 offline copy; bump CACHE together with APP_VERSION in app/core.js
+  manifest.webmanifest  home screen app settings
+  handover.md           text shown in Settings > Handover
+  CODE-MAP.md           this file
+  app/                  the base every screen uses
+    data.js             exercise library, the six plan days, muscle names
+    bodymap.js          the 3D body map
+    coach.js            next weight and reps
+    core.js             saved events, rebuild of state S, app version
+    ui.js               tabs, sheets, number pad, settings, sample weeks (demoFill)
+    style.css           base look
+  home/                 the Home tab and its inside pages
+    dash4data.js        made by tools/home-builder (page shells, steps and weigh-in samples). Do not edit by hand
+    dash4.css           made by tools/home-builder too
+    dash4.js            Home cards, inside pages (D W M 6M Y), Training score, Weigh-in
+    dash4p.js           card order, Customize Dashboard, Settings pages
+    dash4g.js           Google Fit / Fitbit bridge
+    dash5.js, dash5.css Workout tab day cards, Start, + sheet, Progress tab, 3-2-1 beeps
+    live.js             15.22: every Home number read from the workout log (see below)
+  workout/              the workout screen
+    iw.data.js          muscles each exercise hits (FOCUS) and tags
+    iw.howto.js         how-to text for every exercise
+    iw.js, iw.css       the workout screen and everything inside it
+  tools/                scripts that make files; the app never loads them
+    home-builder/       build_dash4.py + emit.py (make home/dash4data.js, home/dash4.css), make_imgs.py, orig/
+    progress-pictures/  make_w5.py (Progress tab muscle pictures)
+    tests/icons.py      app icons
+  assets/               pictures copied into nitfit/ as they are
+  fonts/                the two fonts, put inside the style file
+```
+
+## How the Home tab gets its numbers (15.22, `home/live.js`)
+Before 15.22 Home drew a sample world frozen on 12 Dec with old day names. Now:
+
+1. `lvSync()` runs before Home or any inside page draws, and again only when the log changes.
+2. It reads `S.sets` and `S.sessions` (the same log the Workout tab writes) and fills, per day,
+   `N4DAY[d]` = sets `s`, sets per exercise `x`, day kind `t` (c chest, b back, l legs), name `n`,
+   start hour `h`, minutes `m`, and score `f` = sets done / sets planned (same maths as the
+   workout ring). Steps, distance and kcal stay from the sample day.
+3. It rebuilds `N4XH` (sets by exercise name) and `N4XMUS` (muscles per exercise, from FOCUS), so
+   every muscle card in Customize Dashboard counts real sets (main muscle 1, helper muscle half).
+4. It rebuilds the D W M 6M Y data of the Sets, Exercises and Workouts pages, one page per muscle
+   (`n4m_<muscle>`), and Scale weight. Under each graph is the list of what was done in that range;
+   a workout row opens its summary.
+5. With no real workouts, `demoFill()` in app/ui.js puts sample weeks of his real plan into S
+   (nothing saved), so Home looks lived in. The first real workout switches it all to his own log.
 
 ## How `iw.js` is laid out
 It grew release by release (15.0 to 15.19). Each release adds a block at the end that starts
@@ -59,3 +99,16 @@ screen was opened in a browser at phone width.
 - Dashboard: 15.19 shared day pick removed; dash4p.js tap-outside rule keeps each card's own pick. Workouts card picked day shows only minutes.
 - Mini player: paintMini wrapper puts SF.flameF (warm-up) or SF.snow (cool-down) in #mini .m19-i.e (svg needs position:static because .m19-t svg is absolute and rotated).
 - Muscle map (/home/claude/nitui/lib3.py, not in repo): glutes traced round, biceps bottom rounded, triceps front tail trimmed.
+
+## 15.22 (Dec 20)
+- Folders as above. Removed: `iw.head.js` (never loaded), two one-off picture scripts, the whole
+  Plates sheet (`ACT.iwPlates`, `iwPlatesFor`, `iwBar3d`, `iwPlateSvg`, `.pl-*`, `.pl2-*`, `.pl3*`
+  styles), 13 old button handlers a later one replaced, the older `iwStack` and two older
+  `vIwRec`, and 9 helpers nothing used. Tap-to-load plates on the weight pad stays.
+- workout/iw.js end blocks "15.22": day page `vPreview` (class .dp), mid-height sheets (IWMID),
+  Notes bar, Records sheet `ACT.iwRec`, Settings `IWSET22`, strength graph PR dot / average dot /
+  centred date (`iwStrGeo`), the workout summary `vWSum` (kind "wsum", opens after End Workout
+  and from any workout row), new warm-up and cool-down figures in `IWFIGS`.
+- home/dash5.js: `cdTone()` 3-2-1 beeps; one tap on the open day card opens the day page.
+- build.py: a font path that already exists is not joined to the folder again (this broke the
+  GitHub check). `.github/workflows/nitfit-build.yml` now only checks the build, it commits nothing.

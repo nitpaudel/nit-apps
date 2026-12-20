@@ -3,13 +3,13 @@ import sys, os, re, json
 src, out = sys.argv[1], sys.argv[2]
 rd = lambda f: open(os.path.join(src, f), encoding="utf-8").read()
 
-js = "const HANDOVER_TEXT = " + json.dumps(rd("handover.md"), ensure_ascii=False) + ";\n" + "\n".join(rd(f) for f in ["data.js", "bodymap.js", "coach.js", "core.js", "ui.js", "dash4data.js", "dash4.js", "dash4p.js", "dash4g.js", "dash5.js", "iw.data.js", "iw.howto.js", "iw.js"])
+js = "const HANDOVER_TEXT = " + json.dumps(rd("handover.md"), ensure_ascii=False) + ";\n" + "\n".join(rd(f) for f in ["app/data.js", "app/bodymap.js", "app/coach.js", "app/core.js", "app/ui.js", "home/dash4data.js", "home/dash4.js", "home/dash4p.js", "home/dash4g.js", "home/dash5.js", "home/live.js", "workout/iw.data.js", "workout/iw.howto.js", "workout/iw.js"])
 js = re.sub(r'^if \(typeof module !== "undefined"\).*$', "", js, flags=re.M)
 
 import base64
 FD = "/home/claude/fonts/node_modules/@fontsource/"
 def ff(fam, path, w):
-    p = path if os.path.isabs(path) else os.path.join(src, path)
+    p = path if os.path.isabs(path) or os.path.exists(path) else os.path.join(src, path)   # 15.22: a path that already exists is not joined again (the GitHub check broke on this)
     return "@font-face{font-family:'%s';font-weight:%d;font-style:normal;font-display:block;src:url(data:font/woff2;base64,%s) format('woff2')}" % (fam, w, base64.b64encode(open(p, "rb").read()).decode())
 fonts_dir = os.path.join(src, "fonts")
 def fpath(name, alt):
@@ -18,7 +18,7 @@ def fpath(name, alt):
 fonts = ff("NF Title", fpath("unbounded-800.woff2", FD + "unbounded/files/unbounded-latin-800-normal.woff2"), 800)
 for w in (400, 500, 600, 700):
     fonts += ff("NF Sans", fpath("dmsans-%d.woff2" % w, FD + "dm-sans/files/dm-sans-latin-%d-normal.woff2" % w), w)
-css = (rd("style.css") + "\n" + rd("dash4.css") + "\n" + rd("dash5.css") + "\n" + rd("iw.css")).replace("/*FONTS*/", fonts)
+css = (rd("app/style.css") + "\n" + rd("home/dash4.css") + "\n" + rd("home/dash5.css") + "\n" + rd("workout/iw.css")).replace("/*FONTS*/", fonts)
 # 14.6: the page is tiny and paints the grey spinner at once; the app's style and code load right
 # after it from their own files (names carry a hash, so a new version is always a new file)
 import hashlib

@@ -1,5 +1,5 @@
-# Builds the new dashboard section (Dec 2026 design) into ../dash4data.js and ../dash4.css.
-# Run from nitfit-src:  python3 dash4/build_dash4.py
+# Builds the new dashboard section (Dec 2026 design) into ../../home/dash4data.js and ../../home/dash4.css.
+# Run from nitfit-src:  python3 tools/home-builder/build_dash4.py
 # All numbers here are dummy numbers, on purpose (Nit's ask, 11 Dec 2026).
 import json, math, datetime as dt, random, os, re
 HERE = os.path.dirname(os.path.abspath(__file__))

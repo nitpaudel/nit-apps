@@ -210,12 +210,6 @@ const iwVars = s => { const C = IWC[iwKind(s, LOGI)]; return "--d1:" + C[0] + ";
 const IWSET = [["restOn", "Rest Timer", "Counts down after every set", true], ["rirTrack", "Reps in Reserve", "Show the colour badge on each set", true],
   ["ssScroll", "Superset Auto-Scroll", "Go to the paired exercise after each set", true], ["autoNext", "Auto Next", "Move on when every set is done", true],
   ["keepAlive", "Keep Screen On", "During a workout", true]];
-ACT.iwSettings = () => {
-  const s = activeSession(), vol = S.settings.vol == null ? 0.6 : S.settings.vol;
-  let h = '<div class="iw-mg">' + IWSET.map(r => { const on = setOn(r[0], r[3]); return '<button class="iw-mr sw8" data-a="iwSetTog" data-k="' + r[0] + '" data-def="' + (r[3] ? 1 : 0) + '"><span class="m"><b>' + r[1] + "</b><span>" + r[2] + '</span></span><i class="tg8' + (on ? " on" : "") + '"><i></i></i></button>'; }).join("") + "</div>";
-  h += '<div class="iw-seg">' + [["0", "Off"], ["0.35", "Soft"], ["0.6", "Normal"], ["1", "Loud"]].map(([v, n]) => '<button class="' + (Math.abs(vol - +v) < 0.01 ? "on" : "") + '" data-a="iwSetVol" data-v="' + v + '">' + n + "</button>").join("") + '</div><p class="iw-cap">Rest chime</p>';
-  openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? iwVars(s) : "") + '">' + h + "</div>", { ios: true, name: "iwset" });
-};
 ACT.iwSetTog = el => { const k = el.dataset.k, cur = setOn(k, el.dataset.def === "1"); addEvent("settings.upserted", { [k]: !cur }); haptic(); if (k === "keepAlive" && cur) wakeOff(); ACT.iwSettings(); };
 ACT.iwSetVol = el => { addEvent("settings.upserted", { vol: +el.dataset.v }); if (+el.dataset.v) beep(); ACT.iwSettings(); };
 ACT.iwPauseLog = () => { iwResume(activeSession()); closeSheet(); ACT.iwLog(); };
@@ -235,7 +229,7 @@ ACT.iwHow = () => { const s = activeSession(); if (!s) return; const it = s.item
 ACT.iwList = () => {
   const s = activeSession(); if (!s) return; const lab = ssLabels(s.items), fixAll = fixDone(s, "f", BACK_FIX.length).every(Boolean);
   const row = (i, img, name, sub, on, done) => '<button class="iw-lr' + (on ? " on" : "") + '" data-a="iwGo" data-i="' + i + '">' + img + '<span class="m"><b>' + esc(name) + "</b><span>" + sub + "</span></span>" + (done ? '<span class="okc">' + IWI.check + "</span>" : "") + "</button>";
-  let h = row(-1, '<span class="iw-lt w">' + IWI.fire + "</span>", "Warm-up", IWPH.w.sub, LOGI === -1, iwPhDone(s, "w"));
+  let h = row(-1, '<span class="iw-lt w">' + iwWarmFig() + "</span>", "Warm-up", IWPH.w.sub, LOGI === -1, iwPhDone(s, "w"));
   s.items.forEach((it, i) => { const n = Object.keys(loggedByIdx(s, it.ex)).length; h += row(i, '<img class="iw-lt" alt="" src="' + iwHero(it.ex) + '">', (getEx(it.ex) || {}).n || it.ex, (lab[i] ? lab[i] + " · " : "") + n + " of " + it.n + " sets", LOGI === i, exDone(s, i)); });
   h += row(s.items.length, '<span class="iw-lt w">' + IWI.flag + "</span>", "Cool-down", IWPH.c.sub, LOGI === s.items.length, iwPhDone(s, "c"));
   openSheet("Exercises", s.name || "", '<div class="iw-sheet">' + h + '<button class="iw-sb" data-a="addEx" style="margin-top:10px">' + IWI.plus + "Add Exercise</button></div>", { ios: true, tall: true, name: "iwlist" });
@@ -849,7 +843,7 @@ function vIwHist() {
   const vals = list.map(top), mx = vals.length ? Math.max(...vals) : 0;
   const lab = R === "D" ? (list[0] ? (list[0].today ? "Today" : "Last workout") : "Last workout") : bw ? "Most reps" : "Top weight";
   const sub = !list.length ? "No workouts in this time" : R === "D" ? iwLong2(list[0].d) : (R === "All" ? iwShort(list[0].d) + ", " + list[0].d.slice(0, 4) : iwShort(from)) + " to today";
-  h += '<div class="hx-hd"><span>' + lab + (demo ? '<em class="hx-demo">Sample</em>' : "") + "</span><b>" + (list.length ? f(mx) : "0") + "<small>" + U + "</small></b><i>" + sub + "</i></div>";
+  h += '<div class="hx-hd"><span>' + lab + "" + "</span><b>" + (list.length ? f(mx) : "0") + "<small>" + U + "</small></b><i>" + sub + "</i></div>";
   h += '<div class="hx-ch" id="hxch">' + iwHxChart(list, R, from, C, !!P.avg, bw) + '<div class="hx-tip" id="hxtip" hidden></div></div>';
   if (R !== "D" && list.length) {
     const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
@@ -920,31 +914,6 @@ ACT.iwGoalUse = el => {
   haptic(); closeSheet(); renderPage(true);
 };
 // plate maths: what to put on each side
-const IWPC = { 25: "#FF453A", 20: "#0A84FF", 15: "#FFD60A", 10: "#30D158", 5: "#F2F2F7", 2.5: "#FF9F0A", 1.25: "#8E8E93" };
-const iwBarKey = ex => "nitfit:bar:" + ex;
-function iwPlateTarget(s, i) {
-  const R = rowsFor(s, i); if (!R) return 0; let k = R.rows.findIndex((r, q) => !R.logged[q]); if (k < 0) k = R.rows.length - 1;
-  const D = DRAFT[s.id + ":" + i + ":" + k] || {}; return +(D.kg != null && D.kg !== "" ? D.kg : (R.rows[k] && R.rows[k].kg) || 0);
-}
-ACT.iwPlates = el => {
-  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {};
-  let bar; try { bar = localStorage.getItem(iwBarKey(it.ex)); } catch (_) {} bar = bar != null ? +bar : ex.eq === "bb" ? 20 : ex.eq === "smith" ? 15 : 0;
-  const tg = el.dataset.t != null ? +el.dataset.t : iwPlateTarget(s, i), per = Math.max(0, (tg - bar) / 2);
-  let left = per; const P = []; [25, 20, 15, 10, 5, 2.5, 1.25].forEach(p => { while (left >= p - 1e-6) { P.push(p); left = Math.round((left - p) * 100) / 100; } });
-  const H = { 25: 96, 20: 96, 15: 84, 10: 70, 5: 52, 2.5: 42, 1.25: 34 }, Wd = { 25: 14, 20: 13, 15: 12, 10: 11, 5: 9, 2.5: 8, 1.25: 7 };
-  let x = 0, sv = ""; P.forEach(p => { const w = Wd[p], h2 = H[p];
-    sv += '<rect x="' + (172 + x) + '" y="' + (60 - h2 / 2) + '" width="' + w + '" height="' + h2 + '" rx="3" fill="' + IWPC[p] + '"/><rect x="' + (148 - x - w) + '" y="' + (60 - h2 / 2) + '" width="' + w + '" height="' + h2 + '" rx="3" fill="' + IWPC[p] + '"/>'; x += w + 2; });
-  const svg = '<svg viewBox="0 0 320 120" class="pl-svg"><rect x="8" y="56" width="304" height="8" rx="4" fill="#636366"/><rect x="140" y="48" width="8" height="24" rx="2" fill="#8E8E93"/><rect x="172" y="48" width="8" height="24" rx="2" fill="#8E8E93" opacity="0"/>'
-    + '<rect x="148" y="54" width="24" height="12" rx="3" fill="#AEAEB2"/>' + sv + "</svg>";
-  const cnt = {}; P.forEach(p => cnt[p] = (cnt[p] || 0) + 1);
-  let h = '<div class="pl-top"><button class="gl8 sm" data-a="iwPlates" data-i="' + i + '" data-t="' + Math.max(bar, tg - 2.5) + '" aria-label="Less">−</button><div class="pl-t"><b>' + fmtKg(tg) + "<small>kg</small></b><span>total on the bar</span></div>"
-    + '<button class="gl8 sm" data-a="iwPlates" data-i="' + i + '" data-t="' + (tg + 2.5) + '" aria-label="More">+</button></div>' + svg;
-  h += '<div class="iw-mg">' + (P.length ? Object.keys(cnt).map(Number).sort((a, b) => b - a).map(p => '<div class="iw-mr pl-r"><i style="background:' + IWPC[p] + '"></i><b>' + fmtKg(p) + " kg plate</b><em>" + cnt[p] + " each side</em></div>").join("") : '<div class="iw-mr pl-r"><b>No plates, just the bar</b></div>')
-    + (left > 0 ? '<div class="iw-mr pl-r"><b>Closest you can load</b><em>' + fmtKg(tg - left * 2) + " kg</em></div>" : "") + "</div>";
-  h += '<p class="iw-cap">Bar weight</p><div class="iw-seg">' + [[20, "20 kg"], [15, "15 kg"], [10, "10 kg"], [0, "None"]].map(([v, n]) => '<button class="' + (v === bar ? "on" : "") + '" data-a="iwPlBar" data-i="' + i + '" data-v="' + v + '" data-t="' + tg + '">' + n + "</button>").join("") + "</div>";
-  openSheet("Plates", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwplates", keep: true });
-};
-ACT.iwPlBar = el => { const s = activeSession(); if (!s) return; const it = s.items[+el.dataset.i]; try { localStorage.setItem(iwBarKey(it.ex), el.dataset.v); } catch (_) {} haptic(); ACT.iwPlates(el); };
 
 // ----- Info: two tabs (History has its own page now), a full how-to for every exercise -----
 ACT.infoSheet = el => {
@@ -975,38 +944,38 @@ const IWCOOLHD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 // the exercise list: the cool-down row gets its own picture too
 { const _il = ACT.iwList; ACT.iwList = function () { const r = _il.apply(this, arguments); const rows = $$("#sheet .iw-lr"); const last = rows[rows.length - 1]; if (last) { const t = last.querySelector(".iw-lt.w"); if (t) t.innerHTML = IWCOOLHD; } return r; }; }
 
-// ----- the day page (tap today's card once): our own page, in the day colour -----
+// ----- the day page (one tap on the open day card), 15.22 redesign -----
+// Apple Fitness style: big title, a stat grid, the muscles, then every exercise of the day in one list.
+// Text and drawn icons only, so the whole page is there the moment it opens.
 function vPreview(dk) {
   const d = today(), items = itemsForDay(dk, d), lab = ssLabels(items), wk = programWeek(d), kind = iwKindDk(dk) || "chest", C = IWC[kind];
   const mus = {}; let sets = 0;
-  items.forEach(it => { const m = tagsOf(it.ex)[0]; mus[m] = mus[m] || { ex: 0, sets: 0 }; mus[m].ex++; mus[m].sets += it.n; sets += it.n; });
+  items.forEach(it => { const m = tagsOf(it.ex)[0]; mus[m] = (mus[m] || 0) + it.n; sets += it.n; });
   const mins = 10 + Math.round(items.reduce((a, it) => a + it.n * (((getEx(it.ex) || {}).rest || 90) + 45), 0) / 60) + 5;
   const act = activeSession(), mine = act && act.dayKey === dk, art = typeof w7img === "function" ? w7img(dk) : "";
   const wd = new Date().toLocaleDateString("en-US", { weekday: "long" });
-  let h = '<div class="dv" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
-  h += '<div class="dv-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + '</button><span class="dv-nt">' + esc(DAYS[dk].name) + '</span><button class="gl8 sm" data-a="prevMenu" data-day="' + dk + '" aria-label="Options">' + IWI3.dots + "</button></div>";
-  // the big card
-  h += '<div class="dv-hero kd-' + kind + '">' + (art ? '<img class="dv-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '">' : "") + '<div class="dv-tx"><span class="dv-ey">' + (mine ? "In progress" : wd + " · Week " + wk) + "</span><h1>" + esc(DAYS[dk].name) + "</h1>"
-    + '<div class="dv-st"><div><b>' + items.length + "</b><span>Exercises</span></div><div><b>" + sets + "</b><span>Sets</span></div><div><b>" + mins + "</b><span>Minutes</span></div></div></div></div>";
-  // muscles, biggest first, with a bar for how much of the day each one gets
-  const ms = Object.keys(mus).sort((a, b) => mus[b].sets - mus[a].sets), top = Math.max(1, ...ms.map(m => mus[m].sets));
-  h += '<h2 class="dv-h">Muscles today</h2><div class="dv-mus">' + ms.map(m => '<button class="dv-m" data-a="muscle" data-m="' + esc(m) + '"><span class="dv-mt">' + muscleThumb(m) + '</span><span class="dv-mm"><b>' + esc(m) + "</b><span>" + mus[m].sets + " sets" + '</span><i><em style="width:' + Math.round(mus[m].sets / top * 100) + '%"></em></i></span></button>').join("") + "</div>";
-  // the plan
-  h += '<div class="dv-eh"><h2 class="dv-h">Plan</h2><button class="gl8 sm" data-a="addExDay" data-day="' + dk + '" aria-label="Add exercise">' + IWI3.plus + "</button></div>";
-  h += '<div class="dv-list"><div class="dv-r ph"><span class="dv-ic">' + IWI.fire + '</span><span class="dv-m2"><b>Warm-up</b><span>4 moves · about 5 min</span></span></div>';
+  let h = '<div class="dp kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
+  h += '<div class="dp-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + '</button><button class="gl8 sm" data-a="prevMenu" data-day="' + dk + '" aria-label="Options">' + IWI3.dots + "</button></div>";
+  h += '<div class="dp-hd">' + (art ? '<img class="dp-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '" decoding="sync">' : "")
+    + '<span class="dp-ey">' + (mine ? "In progress" : (dayKeyFor(d) === dk ? esc(wd) + " · " : "") + "Week " + wk) + "</span><h1>" + esc(DAYS[dk].name) + "</h1></div>";
+  h += '<div class="dp-grid"><div><span>Exercises</span><b>' + items.length + '</b></div><div><span>Sets</span><b>' + sets + '</b></div><div><span>Time</span><b>' + mins + "<small>MIN</small></b></div></div>";
+  const ms = Object.keys(mus).sort((a, b) => mus[b] - mus[a]);
+  h += '<div class="dp-mus">' + ms.map(m => '<button class="dp-m" data-a="muscle" data-m="' + esc(m) + '"><b>' + esc(m) + "</b><span>" + mus[m] + "</span></button>").join("") + "</div>";
+  h += '<div class="dp-eh"><h2>Today\'s plan</h2><button class="gl8 sm" data-a="addExDay" data-day="' + dk + '" aria-label="Add exercise">' + IWI3.plus + "</button></div>";
+  h += '<div class="dp-list"><div class="dp-r ph"><span class="dp-n fig">' + iwWarmFig() + '</span><span class="dp-t"><b>Warm-up</b><span>4 moves</span></span><span class="dp-v">5 min</span></div>';
+  let n = 0;
   items.forEach((it, i) => {
     const ex = exFor(it); if (!ex) return;
-    const rt = rirFor(ex, it, wk, it.n), rr = k => { const x = it.rr && it.rr[k] ? it.rr[k] : ex.r; return x[0] === x[1] ? String(x[0]) : x[0] + "-" + x[1]; };
-    h += '<div class="dv-r' + (lab[i] ? " ss" : "") + '"><span class="dv-th">' + thumbFor(it.ex) + '</span><span class="dv-m2">' + (lab[i] ? '<em class="dv-ss">Superset ' + lab[i] + "</em>" : "")
-      + "<b>" + esc(ex.n) + "</b><span class=\"dv-sub\">" + it.n + " sets · " + rr(0) + (ex.t ? " sec" : " reps") + (ex.each ? " each side" : "") + " · " + esc(tagsOf(it.ex).slice(0, 3).join(", ")) + "</span>"
-      + '<span class="dv-sets">' + rt.map((r, k) => '<i class="' + iwRirC(r) + '"><small>' + (k + 1) + "</small>" + rr(k) + "<u>" + iwRir(r) + "</u></i>").join("") + "</span></span>"
-      + '<button class="dv-k" data-a="exOpts" data-i="' + i + '" data-day="' + dk + '" aria-label="Options">' + IWI3.dots + "</button></div>";
+    const r = it.rr && it.rr[0] ? it.rr[0] : ex.r, rr = r[0] === r[1] ? String(r[0]) : r[0] + "-" + r[1];
+    const tag = lab[i] || String(++n); if (lab[i]) n++;
+    const ssTop = lab[i] && /1$/.test(lab[i]), ssEnd = lab[i] && !/1$/.test(lab[i]);
+    h += '<button class="dp-r' + (ssTop ? " ss1" : ssEnd ? " ss2" : "") + '" data-a="exOpts" data-i="' + i + '" data-day="' + dk + '"><span class="dp-n">' + tag + '</span><span class="dp-t"><b>' + esc(iwNmS(ex.n, 30)) + "</b><span>" + esc(tagsOf(it.ex).slice(0, 2).join(", ")) + "</span></span>"
+      + '<span class="dp-v">' + it.n + " × " + rr + (ex.t ? "s" : "") + "</span></button>";
   });
-  h += '<div class="dv-r ph"><span class="dv-ic">' + IWCOOLHD + '</span><span class="dv-m2"><b>Cool-down</b><span>4 stretches · about 5 min</span></span></div></div>';
-  h += '<p class="dv-key"><i class="rr"></i>Close to failure <i class="ry"></i>2 to 4 reps left <i class="rg"></i>Easy</p>';
-  h += '<div style="height:calc(var(--sab) + 110px)"></div></div>';
-  h += '<div class="dv-go kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + '">' + (act ? (mine ? '<button class="dv-btn" data-a="resume">Resume Workout</button>' : '<button class="dv-btn soft" data-a="resume">Resume ' + esc(act.name) + "</button>")
-    : '<button class="dv-btn" data-a="start" data-day="' + dk + '">Start Workout</button>') + "</div>";
+  h += "</div>";
+  h += '<div style="height:calc(var(--sab) + 104px)"></div></div>';
+  h += '<div class="dp-go kd-' + kind + '">' + (act ? (mine ? '<button class="dp-btn" data-a="resume">Resume Workout</button>' : '<button class="dp-btn soft" data-a="resume">Resume ' + esc(act.name) + "</button>")
+    : '<button class="dp-btn" data-a="start" data-day="' + dk + '" style="--d1:' + C[0] + '">Start Workout</button>') + "</div>";
   return h;
 }
 // test aid: ?slowmo plays the open and close moves slowly, to check them frame by frame
@@ -1021,7 +990,7 @@ if (/slowmo/.test(location.search)) { const _an = Element.prototype.animate; Ele
 // another part there is a thin gap, like Apple's pictograms; where it joins the body it flows in with no gap.
 let IWFIGN = 0;
 function iwFig(F) {
-  const id = "ifg" + (++IWFIGN), G = 1.6, LW = F.lw || 4.8, TW = F.tw || 8.6, HR = F.hr || 4.7;
+  const id = "ifg" + (++IWFIGN), G = 1.3, LW = F.lw || 3.3, TW = F.tw || 7, HR = F.hr || 4;
   const pd = L => typeof L === "string" ? L : "M" + L.map(p => (+p[0]).toFixed(2) + " " + (+p[1]).toFixed(2)).join("L");
   const pts = L => L.p || L;
   // the part of a limb that can cross other parts: everything past its first few units
@@ -1042,32 +1011,35 @@ function iwFig(F) {
   return open + "><defs>" + mask("a", kB) + mask("b", kF) + "</defs>" + g0 + '<g mask="url(#' + id + 'a)">' + backG + '</g><g mask="url(#' + id + 'b)">' + bodyG + "</g>" + frontG + "</g></svg>";
 }
 const IWFIGS = {
-  "Arm circles": { head: [24, 7.5], torso: [[24, 15.5], [24, 28]], back: [[[21.5, 17], [15, 22.5], [10, 28.5]], [[22.5, 29], [20, 36.5], [19.5, 44.5]]], front: [[[26.5, 17], [32.5, 11.5], [37.5, 5.5]], [[25.5, 29], [28, 36.5], [28.5, 44.5]]] },
-  "Band pull-aparts": { head: [24, 7.5], torso: [[24, 15.5], [24, 28]], back: [[[22.5, 29], [20.5, 36.5], [20, 44.5]]], front: [[[21.5, 17.5], [13.5, 20], [6.5, 22.5]], [[26.5, 17.5], [34.5, 20], [41.5, 22.5]], [[25.5, 29], [28, 36.5], [28.5, 44.5]]], pf: [{ p: [[6.5, 22.5], [41.5, 22.5]], w: 1.8 }] },
-  "Scap push-ups": { head: [40, 22], hr: 4.4, torso: [[34.5, 27.5], [20, 32.5]], back: [[[20, 33], [5.5, 38]]], front: [[[34.5, 28.5], [34.5, 41.5]]], pb: [] },
-  "Push-ups": { head: [40, 32.5], hr: 4.3, torso: [[32.5, 36], [17, 39]], back: [[[17, 39.5], [4.5, 42.5]]], front: [{ p: [[31, 35], [24.5, 30.5], [30, 43]], t: 7.5 }] },
-  "Cat-cow": { head: [38.5, 30.5], hr: 4.4, torso: { p: "M33 26.5Q24 16 15 26.5" }, back: [[[15.5, 27], [15.5, 40.5], [5, 40.5]], [[32.5, 27], [33, 41]]], front: [], tw: 8.2 },
-  "Dead hang": { head: [24, 12], torso: [[24, 20], [24, 32]], back: [[[20.5, 18.5], [14, 5]], [[27.5, 18.5], [34, 5]], [[22.5, 33], [21.5, 39], [22, 45.5]]], front: [[[25.5, 33], [26.5, 39], [26, 45.5]]], pb: [{ p: [[6, 4], [42, 4]], w: 2.4 }] },
-  "Bodyweight squats": { head: [24.5, 10.5], torso: [[22.5, 18], [17.5, 30]], back: [], front: [[[22.5, 19.5], [39, 19.5]], { p: [[18, 30.5], [29.5, 33.5], [27.5, 44.5], [32, 44.5]], t: 4 }] },
-  "Leg swings": { head: [22, 7.5], torso: [[21.5, 15.5], [21.5, 28.5]], back: [[[20.5, 17], [14, 21], [9, 20]], [[21.5, 29.5], [22, 44.5]]], front: [{ p: [[22, 29.5], [37, 22]], t: 3 }], pb: [{ p: [[6.5, 4], [6.5, 46]], w: 2.4 }] },
-  "Hip circles": { head: [23, 7.5], torso: [[23.5, 15.5], [25.5, 28]], back: [[[21, 17], [15.5, 22], [21, 26.5]], [[24, 29], [18.5, 36.5], [17, 44.5]]], front: [[[27.5, 17], [33, 21.5], [28.5, 26.5]], [[27, 29], [31.5, 36.5], [34, 44.5]]] },
-  "Walking lunges": { head: [22.5, 7.5], torso: [[22, 15.5], [21.5, 28]], back: [[[21, 17], [15.5, 23]], [[20.5, 29], [15, 40.5], [5.5, 40]]], front: [[[22.5, 17.5], [27.5, 23.5], [32, 19.5]], { p: [[22.5, 29], [33, 31], [33, 44.5]], t: 4 }] },
-  "Doorway chest stretch": { head: [28, 8.5], torso: [[27, 16.5], [24.5, 29]], back: [[[25, 17.5], [15, 17.5], [14.5, 8.5]], [[23.5, 30], [18.5, 37.5], [17.5, 44.5]]], front: [[[25.5, 30], [30.5, 37.5], [31.5, 44.5]], [[28.5, 18.5], [32, 25.5]]], pb: [{ p: [[11, 3], [11, 46]], w: 2.4 }] },
-  "Overhead triceps stretch": { head: [22.5, 13.5], torso: [[23.5, 21.5], [23.5, 33.5]], back: [[[22, 34.5], [20.5, 45.5]], [[27, 21], [29.5, 5], [21, 9.5]]], front: [[[20.5, 22.5], [18.5, 33]], [[25, 34.5], [27, 45.5]]] },
-  "Cross-body shoulder stretch": { head: [24, 7.5], torso: [[24, 15.5], [24, 28]], back: [[[22.5, 29], [20.5, 36.5], [19.5, 44.5]]], front: [{ p: [[27, 17.5], [9.5, 19]], t: 4 }, [[21.5, 17.5], [15.5, 26], [18, 19.5]], [[25.5, 29], [27.5, 36.5], [28.5, 44.5]]] },
-  "Child's pose": { head: [35, 37.5], hr: 4.3, torso: [[29, 34.5], [13.5, 33.5]], back: [[[13, 34], [26.5, 42.5], [6.5, 42.5]], [[29.5, 36], [30.5, 43.5], [45, 43.5]]], front: [] },
-  "Lat stretch": { head: [33.5, 12.5], torso: { p: "M22.5 31Q22.5 23.5 28.5 20" }, back: [[[21.5, 32], [18.5, 38.5], [18, 45]], { p: "M24.5 21C20.5 11 24 3 38.5 4" }], front: [[[28.5, 21.5], [32.5, 29.5]], [[24, 32], [27, 38.5], [28.5, 45]]] },
-  "Biceps wall stretch": { head: [29, 7.5], torso: [[28.5, 15.5], [28.5, 28.5]], back: [[[27.5, 29.5], [26, 37], [26.5, 44.5]]], front: [[[27, 17.5], [9, 18.5]], [[29.5, 29.5], [31.5, 37], [32, 44.5]]], pb: [{ p: [[6.5, 4], [6.5, 46]], w: 2.4 }] },
-  "Hip flexor stretch": { head: [21.5, 9], torso: [[21.5, 16.5], [21.5, 29]], back: [[[20.5, 30], [15, 43], [5, 43]], [[19, 17.5], [13.5, 4.5]]], front: [{ p: [[22.5, 30], [33, 31.5], [33, 44]], t: 4 }, [[24, 17.5], [29.5, 4.5]]] },
-  "Hamstring stretch": { head: [28, 25.5], hr: 4.4, torso: [[23, 30.5], [12.5, 38]], back: [[[11.5, 39], [43.5, 41.5]]], front: [{ p: [[23.5, 31], [32, 36], [40.5, 38]], t: 4 }] },
-  "Quad stretch": { head: [24.5, 7.5], torso: [[24, 15.5], [24, 28.5]], back: [[[23.5, 29.5], [23.5, 38.5], [16.5, 31.5]], [[23, 17], [17.5, 24.5], [16, 31]]], front: [[[24.5, 29.5], [25, 44.5]], [[25, 17], [37.5, 14]]] }
+  "Warm-up": { head: [26.5, 6.5], torso: [[25, 13.5], [23, 26]], back: [[[23, 15], [18.5, 21], [14.5, 26]], [[22, 27], [20.5, 35.5], [21, 44]]], front: [[[26.5, 15], [32, 19.5], [34.5, 12.5]], { p: [[24, 27], [32.5, 28], [31.5, 36.5]], t: 4 }] },
+  "Cool-down": { head: [32, 10.5], torso: { p: "M23 27Q22.5 19.5 27.5 16" }, back: [[[22, 28], [19, 36], [18.5, 44]], { p: "M25.5 16.5C21.5 7 25 2.5 37.5 4" }], front: [[[27.5, 17.5], [30.5, 22], [26, 26]], [[24, 28], [27, 36], [28.5, 44]]] },
+  "Arm circles": { head: [24, 6.5], torso: [[24, 13.5], [24, 26.5]], back: [[[21.5, 15], [15.5, 19.5], [10.5, 24]], [[22.5, 27.5], [20.5, 35.5], [19.5, 44]]], front: [[[26.5, 15], [31.5, 10], [35.5, 4.5]], [[25.5, 27.5], [27.5, 35.5], [28.5, 44]]] },
+  "Band pull-aparts": { head: [24, 6.5], torso: [[24, 13.5], [24, 26.5]], back: [[[22.5, 27.5], [21, 35.5], [20.5, 44]]], front: [[[21.5, 15.5], [14, 17.5], [7, 18]], [[26.5, 15.5], [34, 17.5], [41, 18]], [[25.5, 27.5], [27, 35.5], [27.5, 44]]], pf: [{ p: [[7, 18.2], [41, 18.2]], w: 1.6 }] },
+  "Scap push-ups": { head: [39.5, 22.5], hr: 3.8, torso: [[34, 27.5], [21, 31.5]], back: [[[20.5, 32], [5.5, 37]]], front: [[[34, 28.5], [34.5, 40]]] },
+  "Push-ups": { head: [39.5, 31], hr: 3.8, torso: [[33, 35], [19.5, 37.5]], back: [[[19, 38], [5.5, 40.5]]], front: [{ p: [[32, 35], [27, 31], [32.5, 41.5]], t: 6 }] },
+  "Cat-cow": { head: [38.5, 30], hr: 3.8, torso: { p: "M32.5 27Q24 18 15.5 27" }, back: [[[15.5, 27.5], [15.5, 39.5], [6, 39.5]], [[32, 27.5], [32.5, 40.5]]], front: [], tw: 6.4 },
+  "Dead hang": { head: [24, 12], torso: [[24, 19], [24, 31]], back: [[[21, 18], [15.5, 5.5]], [[27, 18], [32.5, 5.5]], [[22.5, 32], [21.5, 38.5], [22, 45]]], front: [[[25.5, 32], [26.5, 38.5], [26, 45]]], pb: [{ p: [[8, 4.5], [40, 4.5]], w: 2 }] },
+  "Bodyweight squats": { head: [25, 10.5], torso: [[23, 17.5], [18.5, 29]], back: [], front: [[[23, 19], [38.5, 19]], { p: [[19, 29.5], [29.5, 32], [27.5, 43.5], [32, 43.5]], t: 4 }] },
+  "Leg swings": { head: [22.5, 6.5], torso: [[22, 13.5], [22, 26.5]], back: [[[20.5, 15], [15, 19], [10, 18.5]], [[22, 27.5], [22.5, 44]]], front: [{ p: [[22.5, 27.5], [36.5, 20.5]], t: 3 }], pb: [{ p: [[7.5, 5], [7.5, 45]], w: 2 }] },
+  "Hip circles": { head: [23.5, 6.5], torso: [[23.5, 13.5], [24.5, 26.5]], back: [[[21.5, 15], [16.5, 20], [21, 24.5]]], front: [[[26.5, 15], [31.5, 19.5], [27.5, 24.5]], [[23, 27.5], [18.5, 35.5], [17, 44]], [[26, 27.5], [30.5, 35.5], [32.5, 44]]] },
+  "Walking lunges": { head: [23, 6.5], torso: [[22.5, 13.5], [22, 26.5]], back: [[[21, 15], [16, 21.5]], [[21, 27.5], [15.5, 38.5], [6.5, 38.5]]], front: [[[23.5, 15.5], [28, 21.5], [32, 18.5]], { p: [[23, 27.5], [32.5, 29.5], [32.5, 44]], t: 4 }] },
+  "Doorway chest stretch": { head: [28, 7.5], torso: [[27, 14.5], [25, 27]], back: [[[25, 15.5], [16, 15.5], [15.5, 7]], [[24, 28], [19.5, 36], [18.5, 44]]], front: [[[26, 28], [30.5, 36], [31.5, 44]], [[28.5, 16.5], [31.5, 23.5]]], pb: [{ p: [[12, 3], [12, 45]], w: 2 }] },
+  "Overhead triceps stretch": { head: [21.5, 12.5], torso: [[23.5, 19.5], [23.5, 31.5]], back: [[[22, 32.5], [21, 44.5]]], front: [[[25.5, 19.5], [27, 5.5], [32, 13.5]], [[21.5, 20.5], [20, 30.5]], [[25, 32.5], [26.5, 44.5]]] },
+  "Cross-body shoulder stretch": { head: [24, 6.5], torso: [[24, 13.5], [24, 26.5]], back: [[[22.5, 27.5], [20.5, 35.5], [19.5, 44]]], front: [{ p: [[27, 15.5], [10, 17]], t: 4 }, [[21.5, 15.5], [16, 23.5], [18, 17.5]], [[25.5, 27.5], [27.5, 35.5], [28.5, 44]]] },
+  "Child's pose": { head: [34, 36.5], hr: 3.8, torso: [[28.5, 33.5], [15.5, 28.5]], back: [[[15, 29], [24, 39], [7, 41]], [[29, 35], [33, 41.5], [44.5, 41.5]]], front: [] },
+  "Lat stretch": { head: [32, 10.5], torso: { p: "M23 27Q22.5 19.5 27.5 16" }, back: [[[22, 28], [19, 36], [18.5, 44]], { p: "M25.5 16.5C21.5 7 25 2.5 37.5 4" }], front: [[[27.5, 17.5], [30.5, 22], [26, 26]], [[24, 28], [27, 36], [28.5, 44]]] },
+  "Biceps wall stretch": { head: [29, 6.5], torso: [[28.5, 13.5], [28.5, 26.5]], back: [[[27.5, 27.5], [26.5, 35.5], [26.5, 44]]], front: [[[27, 15.5], [10, 16.5]], [[29.5, 27.5], [31, 35.5], [31.5, 44]]], pb: [{ p: [[7.5, 5], [7.5, 45]], w: 2 }] },
+  "Hip flexor stretch": { head: [21.5, 7.5], torso: [[21.5, 14.5], [21.5, 27]], back: [[[20.5, 28], [15, 41.5], [5.5, 41.5]], [[19.5, 15.5], [14.5, 4]]], front: [{ p: [[22.5, 28], [32.5, 29.5], [32.5, 42.5]], t: 4 }, [[23.5, 15.5], [28.5, 4]]] },
+  "Hamstring stretch": { head: [28, 26], hr: 3.8, torso: [[23.5, 30.5], [13, 37.5]], back: [[[12.5, 38.5], [43.5, 40.5]]], front: [{ p: [[23.5, 31.5], [31.5, 35.5], [40.5, 37.5]], t: 4 }] },
+  "Quad stretch": { head: [24.5, 6.5], torso: [[24, 13.5], [24, 26.5]], back: [[[23.5, 27.5], [23.5, 36.5], [16.5, 30]], [[23, 15], [17.5, 22.5], [16, 29.5]]], front: [[[24.5, 27.5], [25, 44]], [[25, 15], [37, 12]]] }
 };
 const iwFigOf = n => IWFIGS[n] ? iwFig(IWFIGS[n]) : "";
-const iwCoolHd = () => iwFig(IWFIGS["Lat stretch"]);
+const iwCoolHd = () => iwFig(IWFIGS["Cool-down"]);
+const iwWarmFig = () => iwFig(IWFIGS["Warm-up"]);
 // warm-up and cool-down pages: every move has its own figure, in the day colour
 function iwPhase(s, w, kind) {
   const P = IWPH[w], L = iwPhList(s, w), done = fixDone(s, w, L.length), n = done.filter(Boolean).length, cool = w === "c";
-  let h = '<div class="iw-mc kd-' + (kind || iwKind(s, 0)) + " iw-ph" + (cool ? " cool" : "") + '"><div class="phic">' + (cool ? iwCoolHd() : IWI.fire) + '</div><div class="tx">'
+  let h = '<div class="iw-mc kd-' + (kind || iwKind(s, 0)) + " iw-ph" + (cool ? " cool" : "") + '"><div class="phic">' + (cool ? iwCoolHd() : iwWarmFig()) + '</div><div class="tx">'
     + '<button class="no" data-a="iwList">' + P.eyebrow + "</button><h2>" + P.title + '</h2><span class="ps">' + (n ? n + " of " + L.length + " done" : P.sub) + "</span></div></div>";
   h += '<div class="iw-pages one" id="iwpages"><section class="iw-page"><div class="iw-list">';
   L.forEach((m, k) => { const f = iwFigOf(m[0]); h += '<div class="iw-row ph' + (f ? " fig" : "") + (done[k] ? " iwd done" : "") + (k ? " sep" : "") + '">' + (f ? '<span class="pf">' + f + "</span>" : '<span class="no">' + (k + 1) + "</span>")
@@ -1076,11 +1048,10 @@ function iwPhase(s, w, kind) {
   return h;
 }
 { const _il2 = ACT.iwList; ACT.iwList = function () { const r = _il2.apply(this, arguments); const rows = $$("#sheet .iw-lr"); const last = rows[rows.length - 1]; if (last) { const t = last.querySelector(".iw-lt.w"); if (t) t.innerHTML = iwCoolHd(); } return r; }; }
-{ const _vp = vPreview; vPreview = function () { return _vp.apply(this, arguments).split(IWCOOLHD).join(iwCoolHd()); }; }
 
 // ----- sample data in every chip until 2 real workouts exist -----
 function iwLastOf(exId) { const { H, demo } = iwHistAll(exId), P = H.filter(x => !x.today); return { L: P[P.length - 1] || null, demo }; }
-const IWSAMP = '<em class="hx-demo">Sample</em>';
+const IWSAMP = "";   // 15.22: sample data looks real, so it carries no label
 function iwGoalOf(s, i) {
   const it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", r = (it.rr && it.rr[0]) || ex.r || [8, 12], { L, demo } = iwLastOf(it.ex);
   const R = rowsFor(s, i), plan = R && R.rows[0] ? { kg: R.rows[0].kg || 0, reps: R.rows[0].reps || r[0] } : { kg: 0, reps: r[0] };
@@ -1120,41 +1091,12 @@ function iwRecStats(H, bw) {
     if (t > run) { tl.push({ d: x.d, v: t, up: run < 0 ? null : t - run }); run = t; } });
   return { hv, mr, e1, vol, ms, mrw, byR, tl };
 }
-const iwYD = d => { const t = iwDT(d); return t.toLocaleDateString("en-US", t.getFullYear() !== new Date().getFullYear() ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" }); };
 { const _rp13 = renderPage; renderPage = function () {
   const r = _rp13.apply(this, arguments);
   if (PAGE && PAGE.kind === "iwrec") { const pg = $("#page"), y = pg.scrollTop; pg.innerHTML = vIwRec(); pg.dataset.c = ""; if (arguments[0]) pg.scrollTop = y; }
   return r; }; }
-ACT.iwRec = el => { const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i]; closeSheet(); haptic(); openPage({ kind: "iwrec", ex: it.ex, k: iwKind(s, i) }); };
 
 // ----- Plates: a real bar with real plates, and what you loaded last time -----
-const IWPL = { 25: ["#D3302D", 122, 15], 20: ["#2463CC", 122, 13.5], 15: ["#EBC023", 109, 12], 10: ["#2E9350", 90, 10.5], 5: ["#EDEDEF", 64, 8.5], 2.5: ["#C9372F", 53, 7.5], 1.25: ["#C3C4CA", 45, 6.5] };
-const IWPLS = [25, 20, 15, 10, 5, 2.5, 1.25];
-function iwShade(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255], t = f < 0 ? 0 : 255, a = Math.abs(f); return "#" + c.map(v => Math.round(v + (t - v) * a).toString(16).padStart(2, "0")).join(""); }
-function iwPlatesFor(per) { let left = per; const P = []; IWPLS.forEach(p => { while (left >= p - 1e-6) { P.push(p); left = Math.round((left - p) * 100) / 100; } }); return { P, left }; }
-const iwPerSide = (kg, bar) => { const per = Math.max(0, (kg - bar) / 2), { P } = iwPlatesFor(per); if (!P.length) return bar ? "just the bar" : "no plates";
-  const c = {}; P.forEach(p => c[p] = (c[p] || 0) + 1); return Object.keys(c).map(Number).sort((a, b) => b - a).map(p => (c[p] > 1 ? c[p] + " × " : "") + fmtKg(p)).join(" + ") + " each side"; };
-ACT.iwPlates = el => {
-  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bar = iwBarOf(it, ex);
-  const tg = el.dataset.t != null ? +el.dataset.t : iwPlateTarget(s, i), { P, left } = iwPlatesFor(Math.max(0, (tg - bar) / 2));
-  let h = '<div class="pl-top"><button class="gl8 sm" data-a="iwPlates" data-i="' + i + '" data-t="' + Math.max(bar, tg - 2.5) + '" aria-label="Less">−</button><div class="pl-t"><b>' + fmtKg(tg) + "<small>kg</small></b><span>" + (bar ? "on the bar, with the " + fmtKg(bar) + " kg bar" : "on the machine") + "</span></div>"
-    + '<button class="gl8 sm" data-a="iwPlates" data-i="' + i + '" data-t="' + (tg + 2.5) + '" aria-label="More">+</button></div>' + iwPlateSvg(P);
-  const { L, demo } = iwLastOf(it.ex), lk = L ? Math.max(...L.sets.map(z => z.kg || 0)) : 0;
-  if (lk) h += '<div class="pl-last"><div><span>Last time · ' + iwAgo(L.d) + (demo ? IWSAMP : "") + "</span><b>" + fmtKg(lk) + " kg</b><i>" + iwPerSide(lk, bar) + "</i></div>"
-    + (lk !== tg ? '<button data-a="iwPlates" data-i="' + i + '" data-t="' + lk + '">Load</button>' : '<em>Loaded</em>') + "</div>";
-  const cnt = {}; P.forEach(p => cnt[p] = (cnt[p] || 0) + 1);
-  h += '<div class="iw-mg">' + (P.length ? Object.keys(cnt).map(Number).sort((a, b) => b - a).map(p => '<div class="iw-mr pl-r"><i style="background:linear-gradient(90deg,' + iwShade(IWPL[p][0], -.45) + "," + iwShade(IWPL[p][0], .2) + " 45%," + iwShade(IWPL[p][0], -.4) + ')"></i><b>' + fmtKg(p) + " kg plate</b><em>" + cnt[p] + " each side</em></div>").join("") : '<div class="iw-mr pl-r"><b>' + (bar ? "No plates, just the bar" : "No plates") + "</b></div>")
-    + (left > 0 ? '<div class="iw-mr pl-r"><b>Closest you can load</b><em>' + fmtKg(tg - left * 2) + " kg</em></div>" : "") + "</div>";
-  h += '<p class="iw-cap">Bar weight</p><div class="iw-seg">' + [[20, "20 kg"], [15, "15 kg"], [10, "10 kg"], [0, "None"]].map(([v, n]) => '<button class="' + (v === bar ? "on" : "") + '" data-a="iwPlBar" data-i="' + i + '" data-v="' + v + '" data-t="' + tg + '">' + n + "</button>").join("") + "</div>";
-  h += '<button class="iw-sb pri" data-a="iwPlUse" data-i="' + i + '" data-kg="' + tg + '">Use ' + fmtKg(tg) + " kg for my next set</button>";
-  openSheet("Plates", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, tall: true, name: "iwplates", keep: true });
-};
-ACT.iwPlUse = el => {
-  const s = activeSession(); if (!s) return; const i = +el.dataset.i, R = rowsFor(s, i); if (!R) return;
-  let k = R.rows.findIndex((r, q) => !R.logged[q]); if (k < 0) k = R.rows.length - 1;
-  const key = s.id + ":" + i + ":" + k; DRAFT[key] = Object.assign({}, DRAFT[key] || {}, { kg: String(fmtKg(+el.dataset.kg)) });
-  haptic(); closeSheet(); renderPage(true);
-};
 
 // ----- Superset: pair with any exercise, not only the ones in today's plan -----
 ACT.ssAddEx = () => { if (!PENDING) return; haptic(); openSheet("Add to Superset", "", pickerHtml("ssPicked"), { tall: true, ios: true, name: "ssadd" }); };
@@ -1169,78 +1111,15 @@ ACT.ssPicked = el => { if (!PENDING) return; PENDING.kind = "ssadd"; PENDING.ex 
 // ----- Strength: show or hide it, and a graph drawn like the Scale weight card -----
 const IWSTK = "nitfit:strOpen";
 const iwStrOpen = () => { try { return localStorage.getItem(IWSTK) === "1"; } catch (_) { return false; } };
-ACT.iwStrTg = el => {
-  const c = el.closest(".iw-str"); if (!c) return; const open = c.classList.contains("cl"); c.classList.toggle("cl", !open);
-  el.setAttribute("aria-expanded", String(open)); try { localStorage.setItem(IWSTK, open ? "1" : "0"); } catch (_) {} haptic();
-  if (open) setTimeout(() => { const pg = $("#page"), r = c.getBoundingClientRect(), over = r.bottom - (innerHeight - 120); if (pg && over > 0) pg.scrollBy({ top: over, behavior: "smooth" }); }, 380);
-};
 
 // =====================================================================================
 // 15.14 (Nit, 18 Dec 17:03): bare Apple-style figures with no box, a real barbell with round plates
 // in perspective, and a new History page built like the Exercises page
 // =====================================================================================
 // the warm-up row on the day page and in the exercise list shows the day's first warm-up move
-const iwWarmHd = kind => iwFigOf((IWPH.w.list[kind] || IWPH.w.list.legs)[0][0]);
-{ const _vp14 = vPreview; vPreview = function (dk) { const k = iwKindDk(dk) || "chest"; return _vp14.apply(this, arguments).replace('<span class="dv-ic">' + IWI.fire + "</span>", '<span class="dv-ic">' + iwWarmHd(k) + "</span>"); }; }
+const iwWarmHd = kind => iwWarmFig();
 { const _il3 = ACT.iwList; ACT.iwList = function () { const r = _il3.apply(this, arguments); const s = activeSession(), rows = $$("#sheet .iw-lr"); if (s && rows[0]) { const t = rows[0].querySelector(".iw-lt.w"); if (t) { t.innerHTML = iwWarmHd(iwKind(s, 0)); t.style.color = IWC[iwKind(s, 0)][0]; } }
   const lt = rows.length > 1 && s ? rows[rows.length - 1].querySelector(".iw-lt.w") : null; if (lt) lt.style.color = IWC[iwKind(s, s.items.length - 1)][0];
-  return r; }; }
-const IWPL3 = { 25: ["#D2302C", 50, 13], 20: ["#2161C9", 50, 11.5], 15: ["#E8BC22", 45, 10], 10: ["#2D924E", 39, 9], 5: ["#E9E9EC", 29, 7.5], 2.5: ["#C8362F", 23, 6.5], 1.25: ["#C9CAD0", 19, 5.5] };
-function iwBar3d(P) {
-  const k = .34, cy = 74, X0 = 10, X1 = 330, T = [25, 20, 15, 10, 5, 2.5, 1.25];
-  const sc = x => .74 + .26 * (x - X0) / (X1 - X0);           // far end (left) is smaller
-  const sh = (hex, f) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255], t = f < 0 ? 0 : 255, a = Math.abs(f); return "#" + c.map(v => Math.round(v + (t - v) * a).toString(16).padStart(2, "0")).join(""); };
-  const f = v => v.toFixed(1);
-  let defs = '<linearGradient id="bkc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3E4046"/><stop offset=".2" stop-color="#F4F5F7"/><stop offset=".38" stop-color="#C2C5CB"/><stop offset=".66" stop-color="#6B6E75"/><stop offset="1" stop-color="#202125"/></linearGradient>'
-    + '<radialGradient id="bkf" cx=".38" cy=".32" r=".8"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".45" stop-color="#C9CCD2"/><stop offset="1" stop-color="#5C5F66"/></radialGradient>'
-    + '<pattern id="bkk" width="2.2" height="2.2" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1" height="2.2" fill="#000" opacity=".4"/></pattern>'
-    + '<filter id="bks" x="-20%" y="-300%" width="140%" height="700%"><feGaussianBlur stdDeviation="5"/></filter>'
-    + '<radialGradient id="bkr" cx=".5" cy=".5" r=".5"><stop offset=".72" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>'
-    + '<linearGradient id="bkl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>';
-  T.forEach(p => { const c = IWPL3[p][0], id = "be" + String(p).replace(".", "_");
-    defs += '<linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + sh(c, -.55) + '"/><stop offset=".14" stop-color="' + sh(c, .18) + '"/><stop offset=".3" stop-color="' + c + '"/><stop offset=".8" stop-color="' + sh(c, -.25) + '"/><stop offset="1" stop-color="' + sh(c, -.7) + '"/></linearGradient>'; });
-  // a cylinder along the bar from x0 to x1 (x1 is the face we see), radius r
-  const cyl = (x0, x1, r, fill, stroke) => { const r0 = r * sc(x0), r1 = r * sc(x1), a0 = r0 * k;
-    return '<path d="M' + f(x0) + " " + f(cy - r0) + "L" + f(x1) + " " + f(cy - r1) + "L" + f(x1) + " " + f(cy + r1) + "L" + f(x0) + " " + f(cy + r0) + "A" + f(a0) + " " + f(r0) + " 0 0 1 " + f(x0) + " " + f(cy - r0) + 'Z" fill="' + fill + '"' + (stroke ? ' stroke="' + stroke + '" stroke-width=".6"' : "") + "/>"; };
-  const ell = (x, r, fill, extra) => { const R = r * sc(x); return '<ellipse cx="' + f(x) + '" cy="' + cy + '" rx="' + f(R * k) + '" ry="' + f(R) + '" fill="' + fill + '"' + (extra || "") + "/>"; };
-  // one plate: its rim edge, then the face we see: a rubber face with a raised lip, a groove and a steel hub
-  const plate = (x0, x1, p) => { const [c, r] = IWPL3[p], id = "be" + String(p).replace(".", "_"), steel = p === 1.25;
-    let s = cyl(x0, x1, r, "url(#" + id + ")", "rgba(0,0,0,.55)");
-    s += ell(x1, r, sh(c, steel ? -.05 : -.08)) + ell(x1, r, "url(#bkr)");
-    s += ell(x1, r * .93, "none", ' stroke="' + sh(c, .22) + '" stroke-width="1" stroke-opacity=".7"');
-    s += ell(x1, r * .8, sh(c, -.2), ' stroke="' + sh(c, -.5) + '" stroke-width=".6"');
-    s += ell(x1, r * .8, "url(#bkl)");
-    if (r > 30) s += ell(x1, r * .34, "url(#bkf)", ' stroke="rgba(0,0,0,.45)" stroke-width=".6"');
-    else s += ell(x1, r * .45, "url(#bkf)", ' stroke="rgba(0,0,0,.45)" stroke-width=".6"');
-    s += ell(x1, 7.2, "#1a1b1e");
-    return s; };
-  // layout along the bar
-  const gL = 118, gR = 222, sleeveIn = 18;                         // the grip between the collars
-  const tot = P.reduce((a, p) => a + IWPL3[p][2] + .8, 0), room = 96, q = tot > room ? room / tot : 1;
-  let g = '<ellipse cx="170" cy="' + (cy + 58) + '" rx="150" ry="6" fill="#000" opacity=".75" filter="url(#bks)"/>';
-  // left side, far away: sleeve end, plates (outer first), sleeve stub, collar
-  let xl = gL - 10 - sleeveIn; const Lp = []; P.forEach(p => { const w = IWPL3[p][2] * q; Lp.push([xl - w, xl, p]); xl -= w + .8; });
-  g += cyl(X0, gL - 10, 7.2, "url(#bkc)") ;
-  Lp.slice().reverse().forEach(([a, b, p]) => { g += plate(a, b, p); });
-  g += cyl(gL - 10 - sleeveIn + .5, gL - 10, 7.2, "url(#bkc)") + cyl(gL - 10, gL, 13, "url(#bkc)") + ell(gL, 13, "url(#bkf)");
-  // the grip, knurled in two bands
-  g += cyl(gL, gR, 4.3, "url(#bkc)");
-  [[gL + 8, gL + 40], [gR - 40, gR - 8]].forEach(([a, b]) => { g += '<rect x="' + a + '" y="' + f(cy - 4.3 * sc(b)) + '" width="' + (b - a) + '" height="' + f(8.6 * sc(b)) + '" fill="url(#bkk)"/>'; });
-  // right side, near: collar, sleeve, plates (inner first), sleeve end with its cap
-  g += cyl(gR, gR + 10, 13, "url(#bkc)") + ell(gR + 10, 13, "url(#bkf)");
-  let xr = gR + 10 + sleeveIn; const Rp = []; P.forEach(p => { const w = IWPL3[p][2] * q; Rp.push([xr, xr + w, p]); xr += w + .8; });
-  g += cyl(gR + 10, xr, 7.2, "url(#bkc)");
-  Rp.forEach(([a, b, p]) => { g += plate(a, b, p); });
-  if (P.length) g += cyl(xr, xr + 6, 10, "url(#bkc)") + ell(xr + 6, 10, "url(#bkf)");   // the clip
-  g += cyl(P.length ? xr + 6 : xr, X1, 7.2, "url(#bkc)") + ell(X1, 7.2, "url(#bkf)", ' stroke="rgba(0,0,0,.4)" stroke-width=".5"') + ell(X1, 3.4, "#7d8087");
-  // weight labels under the near plates
-  const lab = "";
-  return '<svg viewBox="0 0 340 152" class="pl-svg"><defs>' + defs + "</defs>" + g + lab + "</svg>";
-}
-function iwPlateSvg(P) { return '<div class="pl-stage">' + iwBar3d(P) + "</div>"; }
-{ const _pl14 = ACT.iwPlates; ACT.iwPlates = function () { const r = _pl14.apply(this, arguments);
-  // the plate list: a small round plate in its colour beside each weight
-  $$("#sheet .pl-r i").forEach(i => { const m = (i.parentNode.querySelector("b") || {}).textContent || "", p = parseFloat(m); if (IWPL3[p]) { const c = IWPL3[p][0]; i.className = "pl-disc"; i.removeAttribute("style"); i.style.setProperty("--pc", c); } });
   return r; }; }
 
 // ----- History: built like the Exercises page. D W M 6M Y, a big glowing graph, an Average that
@@ -1265,15 +1144,8 @@ function startRest() { REST = null; try { localStorage.removeItem("nitfit:rest")
 try { localStorage.removeItem("nitfit:rest"); } catch (_) {}
 try { if (REST) stopRest(); } catch (_) {}
 { const j = IWSET.findIndex(r => r[0] === "restOn"); if (j >= 0) IWSET.splice(j, 1); }
-ACT.iwSettings = () => {
-  const s = activeSession();
-  const h = '<div class="iw-mg">' + IWSET.map(r => { const on = setOn(r[0], r[3]); return '<button class="iw-mr sw8" data-a="iwSetTog" data-k="' + r[0] + '" data-def="' + (r[3] ? 1 : 0) + '"><span class="m"><b>' + r[1] + "</b><span>" + r[2] + '</span></span><i class="tg8' + (on ? " on" : "") + '"><i></i></i></button>'; }).join("") + "</div>";
-  openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? iwVars(s) : "") + '">' + h + "</div>", { ios: true, name: "iwset" });
-};
 
 // ----- chips: no Goal, no Notes (Notes live on the number pad), no Rest; Plates on every plate lift -----
-const IWPLMACH = /leg_press|hack|pendulum|calf/;
-const iwPlateOK = ex => ["bb", "smith", "plate"].includes(ex.eq) || (ex.eq === "machine" && IWPLMACH.test(ex.id || ""));
 
 // ----- ticks: a bold, rounded Apple check that draws itself in -----
 IWI.check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.2 12.7l3.9 3.8 7.7-8.4"/></svg>';
@@ -1299,7 +1171,7 @@ function iwStrength(s, it, ex) {
   const mean = V.reduce((a, b) => a + b) / V.length, pr = Math.max(...V), fm = v => bw ? String(Math.round(v)) : iwHalf(v);
   IWSTR = { V, AV, DT, B, U, bw, f: fm, pr, mean, C };
   const n = V.length, last = n - 1, open = iwStrOpen();
-  return '<div class="iw-card iw-str s15' + (open ? "" : " cl") + (IWSTRAV ? " av" : "") + '" style="--sc:' + C[0] + '"><div class="st-hd"><div class="st-ht"><span class="ct">Strength' + (demo ? '<em class="iw-demo">Sample</em>' : "") + '</span><span class="cs">' + (bw ? "Most reps each workout" : "Estimated max each workout") + ", last 3 months</span></div>"
+  return '<div class="iw-card iw-str s15' + (open ? "" : " cl") + (IWSTRAV ? " av" : "") + '" style="--sc:' + C[0] + '"><div class="st-hd"><div class="st-ht"><span class="ct">Strength' + "" + '</span><span class="cs">' + (bw ? "Most reps each workout" : "Estimated max each workout") + ", last 3 months</span></div>"
     + '<button class="st-tg" data-a="iwStrTg" aria-expanded="' + open + '" aria-label="Show or hide the graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg></button></div>'
     + '<div class="st-bd"><div class="st-in"><div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' + fm(V[last]) + "<small>" + U + '</small></b></div>'
     + '<div><span><i class="g"></i>Average</span><b id="s3b">' + fm(mean) + "<small>" + U + "</small></b></div>"
@@ -1415,7 +1287,7 @@ function iwN4Build(key) {
       const b = best(x); out += '<div class="dc-c">' + iwDTile(x.d) + '<div class="dc-m"><b>' + iwSR(b, bw) + '<span> · ' + x.sets.length + (x.sets.length === 1 ? " set" : " sets") + '</span></b></div><i class="dc-a">' + iwAgoS(x.d) + "</i></div>"; });
     return out + (mon ? "</div>" : ""); };
   const below = list => '<h2 class="n4-sh">Workouts</h2>' + (list.length ? rows(list) : '<p class="hx3-no">No workouts in this time.</p>')
-    + (demo ? '<p class="hx3-cap">Sample workouts until you log this exercise twice.</p>' : "") + '<div style="height:calc(var(--sab) + 30px)"></div>';
+    + '<div style="height:calc(var(--sab) + 30px)"></div>';
   const step = bw ? 1 : 2.5;
   const nice = (lo, hi) => { const pad = Math.max(step, (hi - lo) * .3); let a = Math.floor((lo - pad) / step) * step, b = Math.ceil((hi + pad) / step) * step; if (a < 0) a = 0; if (b - a < 2 * step) b = a + 2 * step; if (((b - a) / step) % 2) b += step; return [a, b]; };
   const lineOf = (vals, extra) => {
@@ -1445,31 +1317,8 @@ function iwN4Build(key) {
 }
 
 // ----- Last Time: a picture of what you did, set by set -----
-ACT.iwLast = el => {
-  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", { L, demo } = iwLastOf(it.ex);
-  let body;
-  if (!L) body = '<p class="iw-empty8">This is your first time doing ' + esc(ex.n || "this exercise") + ". Next time, this shows what you did today.</p>";
-  else {
-    const now = sessionSets(s.id).filter(x => x.exId === it.ex && x.idx < 100).sort((a, b) => a.idx - b.idx);
-    const vol = z => bw ? (z.reps || 0) : (z.kg || 0) * (z.reps || 0);
-    const reps = L.sets.reduce((a, z) => a + (z.reps || 0), 0), lift = L.sets.reduce((a, z) => a + vol(z), 0);
-    const mx = Math.max(1, ...L.sets.map(vol), ...now.map(vol));
-    body = '<div class="lt2-hd"><b>' + iwLong2(L.d).replace(/, \d{4}$/, "") + "</b><span>" + iwAgo(L.d) + "</span>" + (demo ? IWSAMP : "") + "</div>"
-      + '<div class="lt2-st"><div><b>' + L.sets.length + "</b><span>Sets</span></div><div><b>" + reps + "</b><span>Reps</span></div>" + (bw ? "" : "<div><b>" + iwNum(lift) + "<small>kg</small></b><span>Lifted</span></div>") + "</div>"
-      + '<div class="lt2-bars">' + L.sets.map((z, k) => { const t = now[k], w = Math.max(30, vol(z) / mx * 100);
-        let td = "";
-        if (t) { const up = bw ? t.reps - z.reps : vol(t) - vol(z), tw = Math.max(8, vol(t) / mx * 100);
-          td = '<div class="lt2-td"><span style="width:' + tw.toFixed(1) + '%"></span><em class="' + (up > 0 ? "up" : up < 0 ? "dn" : "eq") + '">' + (up > 0 ? "▲" : up < 0 ? "▼" : "=") + "</em></div>"; }
-        return '<div class="lt2-r"><i>' + (k + 1) + '</i><div class="lt2-b"><div class="lt2-t"><span style="width:' + w.toFixed(1) + '%"></span><b>' + iwSetTxt(z, bw) + "</b>"
-          + (z.rir != null ? '<u class="' + iwRirC(z.rir) + '">' + iwRir(z.rir) + "</u>" : "") + "</div>" + td + "</div></div>"; }).join("") + "</div>"
-      + (now.length ? '<p class="lt2-key"><i></i>Today</p>' : "");
-  }
-  openSheet("Last Time", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + body + "</div>", { ios: true, name: "iwlast" });
-};
 
 // ----- Plates: one clean picture, the plates for each side as round plates, the bar, Last time -----
-function iwBarOf(it, ex) { let b; try { b = localStorage.getItem(iwBarKey(it.ex)); } catch (_) {} if (b != null) return +b;
-  return /ez/i.test(ex.n || "") ? 10 : ex.eq === "bb" ? 20 : ex.eq === "smith" || (ex.id || it.ex) === "calf_standing" ? 15 : 0; }
 
 // ----- Notes, the way Apple Notes looks: Done in yellow, the date, a big title, then your words -----
 ACT.kpNote = () => {
@@ -1586,24 +1435,6 @@ const iwCentre = V => V.map((v, k) => { const w = V.slice(Math.max(0, k - 1), k 
 }; }
 
 // ----- Plates: what goes on each side, and one plain line that adds it up -----
-ACT.iwPlates = el => {
-  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bar = iwBarOf(it, ex);
-  const tg = el.dataset.t != null ? Math.max(bar, +el.dataset.t) : Math.max(bar, iwPlateTarget(s, i)), { P, left } = iwPlatesFor(Math.max(0, (tg - bar) / 2));
-  const per = P.reduce((a, p) => a + p, 0), got = bar + per * 2;
-  let h = '<div class="pl2-top"><button class="gl8 sm" data-a="iwPlates" data-i="' + i + '" data-t="' + Math.max(bar, tg - 2.5) + '" aria-label="Less">−</button><div class="pl2-t"><b>' + fmtKg(tg) + "<small>kg</small></b></div>"
-    + '<button class="gl8 sm" data-a="iwPlates" data-i="' + i + '" data-t="' + (tg + 2.5) + '" aria-label="More">+</button></div>';
-  const sz = { 25: 64, 20: 64, 15: 58, 10: 52, 5: 44, 2.5: 38, 1.25: 34 };
-  h += '<div class="pl3"><span class="pl3-l">Put on each side</span><div class="pl3-p">' + (P.length ? P.map(p => '<span class="pl3-i"><i class="pl2-p" style="--pc:' + IWPL3[p][0] + ";--ps:" + sz[p] + 'px"></i><b>' + fmtKg(p) + "</b></span>").join("")
-      : '<em>' + (bar ? "Nothing, just the bar" : "No plates") + "</em>") + "</div>"
-    + '<p class="pl3-s">' + (bar ? fmtKg(bar) + " kg bar" : "") + (P.length ? (bar ? " + " : "") + fmtKg(per) + " kg on each side" : "") + " = <b>" + fmtKg(got) + " kg</b></p></div>";
-  if (left > 0) h += '<p class="pl2-cl">' + fmtKg(tg) + " kg can't be made with plates, so this is the closest</p>";
-  h += iwPlateSvg(P);
-  h += '<div class="pl2-bar"><span>Bar</span><div class="iw-seg">' + [[20, "20 kg"], [15, "15 kg"], [10, "10 kg"], [0, "None"]].map(([v, n]) => '<button class="' + (v === bar ? "on" : "") + '" data-a="iwPlBar" data-i="' + i + '" data-v="' + v + '" data-t="' + tg + '">' + n + "</button>").join("") + "</div></div>";
-  const { L, demo } = iwLastOf(it.ex), lk = L ? Math.max(...L.sets.map(z => z.kg || 0)) : 0;
-  if (lk) h += '<div class="pl2-last"><span>Last time</span><b>' + fmtKg(lk) + " kg</b>" + (demo ? IWSAMP : "") + (lk !== tg ? '<button data-a="iwPlates" data-i="' + i + '" data-t="' + lk + '">Load</button>' : "<em>Loaded</em>") + "</div>";
-  h += '<button class="iw-sb pri" data-a="iwPlUse" data-i="' + i + '" data-kg="' + got + '">Use ' + fmtKg(got) + " kg</button>";
-  openSheet("Plates", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, tall: true, name: "iwplates", keep: true });
-};
 
 // ===== 15.17 (Nit, 19 Dec 09:10): Records drawn again from nothing. No tiles and no line graph this time:
 
@@ -1674,7 +1505,6 @@ function iwChipsMore(s, i, it) {
   return '<button data-a="iwHist"' + d + ">" + IWI2.hist + "History</button>"
     + '<button class="' + (has ? "has" : "") + '" data-a="iwNoteSet"' + d + ">" + IWI2.note + "Notes</button>"
     + '<button data-a="iwLast"' + d + ">" + IWI3.last + "Last Time</button>"
-    + (iwPlateOK(ex) ? '<button data-a="iwPlates"' + d + ">" + IWI3.plates + "Plates</button>" : "")
     + '<button data-a="swapEx"' + d + ">" + IWI.swap + "Swap</button>"
     + '<button data-a="iwRec"' + d + ">" + IWI2.rec + "Records</button>";
 }
@@ -1770,22 +1600,6 @@ const iwGpLim = () => { if (!GP) return null; if (GP.k === "wIn") return [300, "
 })();
 
 // ----- History: cards stack at the bottom like notifications on the lock screen, and fan out as you scroll -----
-function iwStack() {
-  const pg = $("#page"); if (!pg || !PAGE || !String(PAGE.kind || "").startsWith("n4h_")) return;
-  const C = pg.querySelectorAll(".dc-c"); if (!C.length) return;
-  const B = innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab")) || 0) - 18, top0 = pg.getBoundingClientRect().top;
-  C.forEach(c => {
-    const h = c.offsetHeight, y = c.__y != null && c.__sy === pg.scrollTop ? c.__y : (c.__y = iwOffTop(c, pg) - pg.scrollTop + top0, c.__sy = pg.scrollTop, c.__y);
-    const p = (y + h - B) / (h * .9);
-    if (p <= 0) { if (c.__on) { c.style.transform = ""; c.style.opacity = ""; c.style.zIndex = ""; c.style.removeProperty("--sd"); c.__on = 0; } return; }
-    const d = Math.min(p, 2.4), ty = (B + d * 9) - (y + h);
-    c.style.transform = "translateY(" + ty.toFixed(1) + "px) scale(" + (1 - d * .05).toFixed(3) + ")";
-    c.style.opacity = p > 3 ? "0" : p > 2.2 ? (1 - (p - 2.2) / .8).toFixed(2) : "1";
-    c.style.zIndex = String(200 - Math.round(p * 20)); c.style.setProperty("--sd", Math.min(1, p / 2.2).toFixed(2)); c.__on = 1;
-  });
-  // a month name that slides into the stack fades away instead of peeking out behind it
-  pg.querySelectorAll(".dc-mh").forEach(m => { const r = m.getBoundingClientRect(), o = Math.max(0, Math.min(1, (B - 64 - r.bottom) / 40)); m.style.opacity = o < 1 ? o.toFixed(2) : ""; });
-}
 function iwOffTop(el, anc) { let y = 0, e = el; while (e && e !== anc) { y += e.offsetTop; e = e.offsetParent; } return y; }
 (() => { const pg = document.getElementById("page"); if (!pg) return; let q = 0;
   pg.addEventListener("scroll", () => { if (q) return; q = requestAnimationFrame(() => { q = 0; iwStack(); }); }, { passive: true });
@@ -1803,12 +1617,8 @@ ACT.iwLast = el => {
     const { H } = iwHistAll(it.ex), past = H.filter(x => !x.today && x.d < L.d), P = past[past.length - 1];
     const top = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : ((z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps))) ? z : b);
     const t = top(L), tot = L.sets.reduce((a, z) => a + (z.reps || 0), 0);
-    h = '<div class="lt9-hd">' + iwDTile(L.d) + '<div class="lt9-ht"><b>' + N4WD[iwDT(L.d).getDay()] + "</b><span>" + iwAgo(L.d).replace(/^./, c => c.toUpperCase()) + "</span></div>" + (demo ? IWSAMP : "") + "</div>";
-    // the top set, big, with how it compared with the workout before
-    let cmp = "";
-    if (P) { const b = top(P), dk = bw ? 0 : (t.kg || 0) - (b.kg || 0), dr = (t.reps || 0) - (b.reps || 0), cls = dk > 0 || (!dk && dr > 0) ? "up" : dk < 0 || (!dk && dr < 0) ? "dn" : "eq";
-      const v = dk ? (dk > 0 ? "+" : "−") + fmtKg(Math.abs(dk)) + " kg" : dr ? (dr > 0 ? "+" : "−") + Math.abs(dr) + "R" : "Same";
-      cmp = '<span class="lt9-cmp ' + cls + '">' + (cls === "up" ? IWI19.up : cls === "dn" ? IWI19.dn : "") + v + "<i>vs " + iwYD(P.d) + "</i></span>"; }
+    h = '<div class="lt9-hd">' + iwDTile(L.d) + '<div class="lt9-ht"><b>' + N4WD[iwDT(L.d).getDay()] + "</b><span>" + iwAgo(L.d).replace(/^./, c => c.toUpperCase()) + "</span></div>" + "</div>";
+    const cmp = "";
     h += '<div class="lt9-top" style="--c1:' + C[0] + ";--c2:" + C[1] + '"><span class="lt9-l">Top set</span><b class="lt9-v">' + (bw ? t.reps + "<small>R</small>" : fmtKg(t.kg || 0) + "<small>kg</small><u>×</u>" + t.reps + "<small>R</small>") + "</b>" + cmp + "</div>";
     // every set, one row each; today's set shows under it once you log it
     h += '<div class="lt9-g">' + L.sets.map((z, k) => { const n = now[k]; let td = "";
@@ -1818,7 +1628,6 @@ ACT.iwLast = el => {
         + (z.rir != null ? '<span class="rir ' + iwRirC(z.rir) + '">' + iwRir(z.rir) + "</span>" : '<span class="lt9-nr"></span>') + "</div>"; }).join("") + "</div>";
     h += '<div class="lt9-g lt9-s"><div class="lt9-r"><span class="lt9-n">Total reps</span><span class="lt9-rv"><b>' + tot + "R</b></span></div>"
       + (bw ? "" : '<div class="lt9-r"><span class="lt9-n">Total weight</span><span class="lt9-rv"><b>' + iwNum(L.sets.reduce((a, z) => a + (z.kg || 0) * (z.reps || 0), 0)) + " kg</b></span></div>") + "</div>";
-    if (demo) h += '<p class="lt9-cap">Sample workout until you log this exercise twice.</p>';
   }
   openSheet("Last Time", iwNmS(ex.n || "", 30), '<div class="iw-sheet iw8 lt9">' + h + "</div>", { ios: true, name: "iwlast" });
 };
@@ -1828,43 +1637,6 @@ const IWI19 = {
 };
 
 // ----- Records, drawn again from nothing, in the style of the Dashboard cards -----
-function iwBars(vals, sel, labs, cls) {   // thin rounded bars like the Sets card; the record one lights up
-  const mx = Math.max(1, ...vals), mn = Math.min(...vals.filter(v => v > 0).concat([mx]));
-  const lo = Math.max(0, mn - (mx - mn) * .6 - .0001);
-  return '<div class="r9-bars ' + (cls || "") + '"><div class="r9-bp">' + vals.map((v, k) => '<i class="' + (k === sel ? "on" : "") + '"><em style="height:' + (v > 0 ? Math.max(14, Math.round((v - lo) / (mx - lo) * 100)) : 0) + '%"></em></i>').join("") + "</div>"
-    + (labs ? '<div class="r9-bx">' + labs.map((l, k) => '<span class="' + (k === sel ? "on" : "") + '">' + l + "</span>").join("") + "</div>" : "") + "</div>";
-}
-function vIwRec() {
-  const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, { H, demo } = iwHistAll(P.ex);
-  let h = '<div class="r9" style="--c1:' + C[0] + ";--c2:" + C[1] + ";--c3:" + C[2] + '"><div class="r9-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button><h1>" + esc(iwNmS(ex.n, 22)) + "</h1><span></span></div>";
-  h += '<h2 class="r9-tt">Records' + (demo ? IWSAMP : "") + "</h2>";
-  if (!H.length) return h + '<p class="r9-no">No records yet. Your first workout sets them.</p></div>';
-  const S = iwRecStats(H, bw), L = H.slice(-7), sd = x => { const t = iwDT(x); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };
-  const topOf = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : ((z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps))) ? z : b);
-  const bestD = bw ? S.mr.d : S.hv.d, LV = L.map(x => bw ? topOf(x).reps : topOf(x).kg || 0), li = L.findIndex(x => x.d === bestD);
-  // the best set: big, in the day colour, with the last workouts as bars
-  h += '<div class="r9-c r9-hero"><div class="r9-ht"><span class="r9-k">Best set</span><span class="r9-s">' + sd(bestD) + '</span><b class="r9-big">' + (bw ? S.mr.reps + "<small>R</small>" : fmtKg(S.hv.kg) + "<small>kg</small><u>×</u>" + S.hv.reps + "<small>R</small>") + "</b></div>"
-    + iwBars(LV, li, L.map(x => String(iwDT(x.d).getDate())), "r9-hb") + '<span class="r9-cap">Top set, last ' + L.length + " workouts</span></div>";
-  // four small cards, two by two
-  const card = (k, v, u, s2, vals, sel) => '<div class="r9-c r9-sm"><span class="r9-k">' + k + '</span><span class="r9-s">' + s2 + '</span><b class="r9-v">' + v + (u ? "<small>" + u + "</small>" : "") + "</b>" + (vals ? iwBars(vals, sel, null, "r9-mini") : "") + "</div>";
-  const e1s = L.map(x => Math.max(...x.sets.map(z => bw ? z.reps : iwE1(z.kg || 0, z.reps || 0)))), vols = L.map(x => x.sets.reduce((a, z) => a + (z.kg || 0) * (z.reps || 0), 0)), reps = L.map(x => Math.max(...x.sets.map(z => z.reps || 0)));
-  h += '<div class="r9-grid">'
-    + (bw ? card("Most reps in a workout", S.mrw.v, "R", sd(S.mrw.d), L.map(x => x.sets.reduce((a, z) => a + (z.reps || 0), 0)), L.findIndex(x => x.d === S.mrw.d))
-      : card("Estimated max", iwHalf(S.e1.v), "kg", "From " + iwSR(S.e1, false), e1s, L.findIndex(x => x.d === S.e1.d)))
-    + card("Most reps", S.mr.reps, "R", bw ? sd(S.mr.d) : "At " + fmtKg(S.mr.kg) + " kg", reps, L.findIndex(x => x.d === S.mr.d))
-    + (bw ? card("Most sets", S.ms.v, "", sd(S.ms.d), L.map(x => x.sets.length), L.findIndex(x => x.d === S.ms.d))
-      : card("Best workout", iwNum(S.vol.v), "kg", sd(S.vol.d), vols, L.findIndex(x => x.d === S.vol.d)))
-    + card("Workouts", H.length, "", "Since " + iwYD(H[0].d), null) + "</div>";
-  // heaviest for each number of reps, as bars you can read across
-  if (!bw) { const R = Object.keys(S.byR).map(Number).sort((a, b) => a - b), keep = R.filter(r => !R.some(q => q > r && S.byR[q].kg >= S.byR[r].kg)).slice(-7);
-    if (keep.length >= 2) { const v = keep.map(r => S.byR[r].kg);
-      h += '<div class="r9-c r9-rep"><span class="r9-k">Heaviest by reps</span><span class="r9-s">Tap a bar</span>'
-        + '<b class="r9-v" id="r9rv">' + fmtKg(v[v.length - 1]) + "<small>kg</small><u>×</u>" + keep[keep.length - 1] + "<small>R</small></b>"
-        + iwBars(v, keep.length - 1, keep.map(r => r + "R"), "r9-rb") + "</div>";
-      h = h.replace('class="r9-bars r9-rb"', 'class="r9-bars r9-rb" data-kg="' + v.join(",") + '" data-r="' + keep.join(",") + '"'); } }
-  if (demo) h += '<p class="r9-f">Sample numbers until you log this exercise twice.</p>';
-  return h + '<div style="height:calc(var(--sab) + 40px)"></div></div>';
-}
 // tap a bar on Heaviest by reps to read it
 document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest(".r9-rb"); if (!b) return; const bp = b.querySelector(".r9-bp"), I = [...bp.children], r = bp.getBoundingClientRect();
@@ -1953,14 +1725,6 @@ const iwLogiKey = s => "nitfit:logi:" + s.id;
 
 // ----- Records: dead simple. Your record, big. One row of thin bars you slide across. A plain list. -----
 const R20D = {};
-function iwR20Chart(id, pts, sel, rec, axis) {   // pts: [{v, big, k, s}]; thin bars, a soft glow behind the picked one
-  R20D[id] = { pts, rec };
-  const vals = pts.map(p => p.v), mx = Math.max(1, ...vals), mn = Math.min(...vals.filter(v => v > 0).concat([mx])), lo = Math.max(0, mn - (mx - mn) * .7 - .0001);
-  let h = '<div class="r20-ch" data-id="' + id + '" style="--n:' + pts.length + '"><span class="r20-gl" data-k="' + sel + '"></span><div class="r20-bp">'
-    + vals.map((v, k) => '<i class="' + (k === sel ? "on " : "") + (k === rec ? "rc20" : "") + '"><em style="height:' + (v > 0 ? Math.max(10, Math.round((v - lo) / (mx - lo) * 100)) : 0) + '%"></em></i>').join("") + "</div>";
-  if (axis) h += '<div class="r20-ax">' + axis.map(a => "<span>" + a + "</span>").join("") + "</div>";
-  return h + "</div>";
-}
 // the soft glow sits right behind the picked bar
 function iwR20Glow(ch, k) { const I = ch.querySelectorAll(".r20-bp i"), b = I[k], g = ch.querySelector(".r20-gl"); if (!b || !g) return;
   g.style.setProperty("--x", (b.offsetLeft + b.offsetWidth / 2) + "px"); g.classList.add("on"); }
@@ -1983,34 +1747,6 @@ function iwR20Pick(ch, k) {
   document.addEventListener("touchmove", e => { if (!on || !e.touches[0]) return; const dx = Math.abs(e.touches[0].clientX - on.__x0), dy = Math.abs(e.touches[0].clientY - on.__y0);
     if (dx > dy && e.cancelable) { e.preventDefault(); iwR20Pick(on, at(on, e.touches[0].clientX)); } }, { passive: false });
 })();
-function vIwRec() {
-  const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, { H, demo } = iwHistAll(P.ex);
-  let h = '<div class="r9 r20" style="--c1:' + C[0] + ";--c2:" + C[1] + ";--c3:" + C[2] + '"><div class="r9-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button><h1>" + esc(iwNmS(ex.n, 22)) + "</h1><span></span></div>";
-  h += '<h2 class="r9-tt">Records' + (demo ? IWSAMP : "") + "</h2>";
-  if (!H.length) return h + '<p class="r9-no">No records yet. Your first workout sets them.</p></div>';
-  const S = iwRecStats(H, bw), sd = x => { const t = iwDT(x); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };
-  const ax = x => { const t = iwDT(x); return N4MON[t.getMonth()].slice(0, 3) + " " + t.getDate(); };
-  const topOf = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : ((z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps))) ? z : b);
-  const big = z => bw ? z.reps + "<small> reps</small>" : fmtKg(z.kg || 0) + "<small> kg</small><u>×</u>" + z.reps + "<small> reps</small>";
-  const rec = bw ? S.mr : S.hv, L = H.slice(-12), ri = L.findIndex(x => x.d === rec.d);
-  // 1. your record, big, and your top set from each of the last workouts as thin bars
-  const pts = L.map((x, k) => { const t = topOf(x); return { v: bw ? t.reps : (t.kg || 0) + (t.reps || 0) / 1000, big: big(t), k: k === ri ? "Your record" : "Top set", s: sd(x.d) }; });
-  h += '<div class="r20-c r20-hero isrec"><span class="r20-k">Your record</span><b class="r20-v">' + big(rec) + '</b><span class="r20-s">' + sd(rec.d) + "</span>"
-    + iwR20Chart("r20a", pts, ri >= 0 ? ri : L.length - 1, ri, [ax(L[0].d), ax(L[L.length - 1].d)]) + '<span class="r20-cap">Your top set each workout. Slide across to see each one.</span></div>';
-  // 2. the rest, in plain words
-  const row = (k, s2, v) => '<div class="r20-r"><span class="r20-rl"><b>' + k + "</b><i>" + s2 + '</i></span><span class="r20-rv">' + v + "</span></div>";
-  h += '<div class="r20-l">' + (bw
-    ? row("Most reps in one workout", sd(S.mrw.d), S.mrw.v + " reps") + row("Most sets in one workout", sd(S.ms.d), S.ms.v + " sets")
-    : row("Most reps in one set", "With " + fmtKg(S.mr.kg) + " kg, " + sd(S.mr.d), S.mr.reps + " reps") + row("Most weight lifted in one workout", "All sets added up, " + sd(S.vol.d), iwNum(S.vol.v) + " kg"))
-    + row("Workouts", "Since " + iwYD(H[0].d), String(H.length)) + "</div>";
-  // 3. the heaviest weight for each number of reps, also as bars you slide across
-  if (!bw) { const R = Object.keys(S.byR).map(Number).sort((a, b) => a - b), keep = R.length <= 10 ? R : R.filter(r => !R.some(q => q > r && S.byR[q].kg >= S.byR[r].kg)).slice(-10);
-    if (keep.length >= 2) { const last = keep.length - 1, bp = keep.map(r => ({ v: S.byR[r].kg, big: fmtKg(S.byR[r].kg) + "<small> kg</small><u>for</u>" + r + "<small> reps</small>", s: sd(S.byR[r].d) }));
-      h += '<div class="r20-c r20-rep"><span class="r20-k">Heaviest for each number of reps</span><b class="r20-v">' + bp[last].big + '</b><span class="r20-s">' + bp[last].s + "</span>"
-        + iwR20Chart("r20b", bp, last, -1, keep.map(r => r + "")) + '<span class="r20-cap">Number of reps under each bar</span></div>'; } }
-  if (demo) h += '<p class="r9-f">Sample numbers until you log this exercise twice.</p>';
-  return h + '<div style="height:calc(var(--sab) + 40px)"></div></div>';
-}
 
 // ----- History: workouts stack per month like iPhone notifications. Tap a stack and it opens into the
 // full list; Show less folds it back. Scrolling, cards that reach the bottom tuck under each other. -----
@@ -2185,11 +1921,138 @@ function vIwRec() {
   const day = N4WD[t.getDay()] + ", " + t.getDate() + " " + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "");
   h += '<div class="r21-c"><span class="r21-k">PR</span><b class="r21-v">' + (bw ? pr.reps + "<small> reps</small>" : fmtKg(pr.kg) + "<small> kg</small><u>×</u>" + pr.reps + "<small> reps</small>") + "</b>"
     + '<div class="r21-d">' + iwDTile(pr.d) + '<span><b>' + day + "</b><i>" + iwAgo(pr.d).replace(/^./, c => c.toUpperCase()) + "</i></span></div></div>";
-  if (demo) h += '<p class="r9-f">Sample numbers until you log this exercise twice.</p>';
   return h + "</div>";
 }
 
 // ----- the mini player: Warm-up gets a flame, Cool-down a snowflake -----
 { const _pm21 = paintMini; paintMini = function () { const r = _pm21.apply(this, arguments);
-  const e = document.querySelector("#mini .m19-i.e"), s = activeSession(); if (e && s) { const cool = pickLogi(s) >= s.items.length; e.innerHTML = cool ? SF.snow : SF.flameF; e.classList.toggle("cool", cool); }
+  const e = document.querySelector("#mini .m19-i.e"), s = activeSession(); if (e && s) { const cool = pickLogi(s) >= s.items.length; e.innerHTML = cool ? iwCoolHd() : iwWarmFig(); e.classList.toggle("cool", cool); }
   return r; }; }
+
+// =====================================================================================
+// 15.22 (Nit, 20 Dec 15:48): sheets the same height, Notes like Apple Notes, Records as a card,
+// a Settings card with options worth having, no back arrow on it
+// =====================================================================================
+// Notes, Last Time, Swap and Records open as the same card: about 45% of the screen, the page above
+// still showing. Long content scrolls inside the card.
+const IWMID = ["note", "iwlast", "Swap", "iwrecs"];
+{ const _os22 = openSheet; openSheet = function (title, sub, html, opts) {
+  const nm = (opts && opts.name) || title, r = _os22.apply(this, arguments);
+  $("#sheet").classList.toggle("mid", IWMID.includes(nm)); return r; }; }
+{ const _cs22 = closeSheet; closeSheet = function () { $("#sheet").classList.remove("mid"); return _cs22.apply(this, arguments); }; ACT.closeSheet = closeSheet; }
+// Notes: only Undo and the yellow tick, like Apple Notes
+{ const _kn22 = ACT.kpNote; ACT.kpNote = function () { const r = _kn22.apply(this, arguments); const p = document.querySelector("#sheet .nt20-p"); if (p) p.remove(); return r; }; }
+// Records: your PR and the day you set it, on a card
+ACT.iwRec = el => {
+  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || { n: it.ex }, bw = ex.eq === "bw", C = IWC[iwKind(s, i)] || IWTEAL, { H } = iwHistAll(it.ex);
+  let h = '<div class="iw-sheet r22" style="--c1:' + C[0] + ";--c2:" + C[1] + '">';
+  if (!H.length) h += '<p class="r22-no">No PR yet. Your first workout sets it.</p>';
+  else { const S2 = iwRecStats(H, bw), pr = bw ? S2.mr : S2.hv, t = iwDT(pr.d);
+    const day = N4WD[t.getDay()] + ", " + t.getDate() + " " + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "");
+    h += '<div class="r21-c"><span class="r21-k">PR</span><b class="r21-v">' + (bw ? pr.reps + "<small> reps</small>" : fmtKg(pr.kg) + "<small> kg</small><u>×</u>" + pr.reps + "<small> reps</small>") + "</b>"
+      + '<div class="r21-d">' + iwDTile(pr.d) + "<span><b>" + day + "</b><i>" + iwAgo(pr.d).replace(/^./, c => c.toUpperCase()) + "</i></span></div></div>"; }
+  openSheet("Records", iwNmS(ex.n || "", 30), h + "</div>", { ios: true, name: "iwrecs" });
+};
+// Settings: things that change how a workout feels. The Reps in Reserve switch is gone (the colours always show).
+const IWSET22 = [["vibe", "Vibration", "A light tap when you tick a set", true], ["cdBeep", "Countdown Sound", "Three beeps, then Go, before you start", true],
+  ["ssScroll", "Superset Auto-Scroll", "Go to the paired exercise after each set", true], ["autoNext", "Auto Next", "Move on when every set is done", true],
+  ["keepAlive", "Keep Screen On", "During a workout", true]];
+ACT.iwSettings = () => {
+  const s = activeSession(), vol = S.settings.vol == null ? 1 : S.settings.vol;
+  let h = '<p class="iw-cap s22">Sound</p><div class="iw-seg s22">' + [["0", "Off"], ["0.35", "Soft"], ["0.6", "Normal"], ["1", "Loud"]].map(([v, n]) => '<button class="' + (Math.abs(vol - +v) < 0.01 ? "on" : "") + '" data-a="iwSetVol22" data-v="' + v + '">' + n + "</button>").join("") + "</div>";
+  h += '<div class="iw-mg">' + IWSET22.map(r => { const on = setOn(r[0], r[3]); return '<button class="iw-mr sw8" data-a="iwSetTog" data-k="' + r[0] + '" data-def="' + (r[3] ? 1 : 0) + '"><span class="m"><b>' + r[1] + "</b><span>" + r[2] + '</span></span><i class="tg8' + (on ? " on" : "") + '"><i></i></i></button>'; }).join("") + "</div>";
+  openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? iwVars(s) : "") + '">' + h + "</div>", { ios: true, name: "iwset" });
+};
+ACT.iwSetVol22 = el => { addEvent("settings.upserted", { vol: +el.dataset.v }); if (+el.dataset.v) beep(); ACT.iwSettings(); };
+{ const _hp22 = haptic; haptic = function () { if (!setOn("vibe", true)) return; return _hp22.apply(this, arguments); }; }
+{ const _cd22 = cdTone; cdTone = function () { if (!setOn("cdBeep", true)) return; return _cd22.apply(this, arguments); }; }
+// the keyboard covers the bottom of the screen on iPhone: a half-height card rides up on top of it
+(() => { const vv = window.visualViewport; if (!vv) return;
+  const fit = () => { const sh = $("#sheet"); if (!sh) return; const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
+    sh.style.bottom = sh.classList.contains("mid") && kb > 80 ? kb + "px" : ""; };
+  vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); })();
+
+// ----- Strength graph (15.22): a tiny green dot marks the PR workout and moves when you beat it; with Average on,
+// sliding also shows the average at that point as a dot on the average line; the date sits dead centre
+// above the graph; the three numbers are equal (no loud left one) -----
+function iwStrGeo(S2) { const { T, Bm, Lx, Rx } = IWCH, n = S2.V.length, all = S2.V.concat(S2.AV), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
+  return { n, X: k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y: v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T) }; }
+{ const _st22 = iwStrength; iwStrength = function () {
+  let h = _st22.apply(this, arguments); const S2 = IWSTR; if (!S2) return h;
+  const G = iwStrGeo(S2); let pk = 0; S2.V.forEach((v, k) => { if (v >= S2.V[pk]) pk = k; });     // the latest workout that reached the PR
+  const prDot = '<circle class="sprd" cx="' + G.X(pk).toFixed(1) + '" cy="' + G.Y(S2.V[pk]).toFixed(1) + '" r="3.4" fill="#30D158" stroke="#1C1C1E" stroke-width="1.6"/>';
+  const avDot = '<circle class="savd" r="4.2" fill="#E5E5EA" stroke="#1C1C1E" stroke-width="2" style="opacity:0"/>';
+  h = h.replace(/(<div class="sch" id="sch">[\s\S]*?)<\/svg>/, "$1" + prDot + avDot + "</svg>");
+  h = h.replace('<div class="sch" id="sch">', '<div class="st-date" id="s3d" aria-live="polite"></div><div class="sch" id="sch">');
+  return h; }; }
+{ const _sb22 = iwScrubBind; iwScrubBind = function () {
+  const box = document.getElementById("sch"), fresh = box && !box._sb; _sb22.apply(this, arguments); if (!fresh || !IWSTR) return;
+  const S2 = IWSTR, G = iwStrGeo(S2), svg = box.querySelector("svg"), avd = svg.querySelector(".savd"), d = $("#s3d"), b = $("#s3b"), u = "<small>" + S2.U + "</small>";
+  const at = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * IWCH.W; return Math.max(0, Math.min(G.n - 1, Math.round((x - IWCH.Lx) / ((IWCH.Rx - IWCH.Lx) / Math.max(1, G.n - 1))))); };
+  let on = false;
+  const show = e => { const k = at(e); if (d) { d.textContent = S2.DT[k]; d.classList.add("on"); }
+    const l = $("#s3l"); if (l) l.textContent = "That day";
+    if (IWSTRAV) { avd.setAttribute("cx", G.X(k).toFixed(1)); avd.setAttribute("cy", G.Y(S2.AV[k]).toFixed(1)); avd.style.opacity = "1"; if (b) b.innerHTML = S2.f(S2.AV[k]) + u; } };
+  const end = () => { on = false; if (d) d.classList.remove("on"); avd.style.opacity = "0"; if (b) b.innerHTML = S2.f(S2.mean) + u; };
+  box.addEventListener("pointerdown", e => { on = true; show(e); });
+  box.addEventListener("pointermove", e => { if (on || e.pointerType === "mouse") show(e); });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => box.addEventListener(ev, end));
+}; }
+
+// =====================================================================================
+// 15.22 workout summary: opens when a workout ends, like Apple Fitness's summary, built for lifting.
+// Also opens from any finished workout (kind "wsum"). Ring timing matches the app (0.9s).
+// =====================================================================================
+function iwSumData(s) {
+  const sets = sessionSets(s.id), by = {}; sets.forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
+  const order = s.items ? s.items.map(it => it.ex).filter(x => by[x]) : []; Object.keys(by).forEach(x => { if (!order.includes(x)) order.push(x); });
+  const mus = {}; let vol = 0, reps = 0; const prs = [];
+  const ex = order.map(id => { const e = getEx(id) || { n: id }, bw = e.eq === "bw", L = by[id].sort((a, b) => a.idx - b.idx);
+    L.forEach(z => { vol += (z.kg || 0) * (z.reps || 0); reps += z.reps || 0; const m = tagsOf(id)[0]; if (m) mus[m] = (mus[m] || 0) + 1; });
+    const top = L.reduce((b, z) => (bw ? z.reps > b.reps : ((z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps))) ? z : b, L[0]);
+    const past = histFor(id, s.id).filter(x => x.d <= s.d); let pr = false;
+    if (past.length) { const pb = past.flatMap(x => x.sets).reduce((b, z) => (bw ? z.reps > b.reps : ((z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps))) ? z : b);
+      pr = bw ? top.reps > pb.reps : (top.kg || 0) > (pb.kg || 0) || ((top.kg || 0) === (pb.kg || 0) && top.reps > pb.reps); }
+    if (pr) prs.push({ id, n: e.n, top, bw });
+    return { id, n: e.n, sets: L.length, top, bw, pr }; });
+  const ms = s.endTs ? Date.parse(s.endTs) - Date.parse(s.startTs) : Date.now() - Date.parse(s.startTs);
+  const plan = (s.items || []).reduce((a, it) => a + (it.n || 0), 0);
+  return { sets: sets.length, vol, reps, ex, prs, mus, ms, plan, score: plan ? Math.min(1, sets.length / plan) : 1 };
+}
+const iwClock = ms => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = t % 60; return (h ? h + ":" + pad2(m) : m) + ":" + pad2(x); };
+const iwTime = iso => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
+function vWSum(id) {
+  const s = S.sessions[id]; if (!s) return "";
+  const D = iwSumData(s), kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, art = typeof w7img === "function" && s.dayKey ? w7img(s.dayKey) : "";
+  const dt = iwDT(s.d), day = dt.getDate() + " " + N4MON[dt.getMonth()] + " " + dt.getFullYear(), R = 50, L = 2 * Math.PI * R;
+  let h = '<div class="ws kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
+  h += '<div class="ws-top">' + (art ? '<img class="ws-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '" decoding="sync">' : "")
+    + '<div class="ws-nav"><button class="gl8 sm" data-a="wsDone" aria-label="Close">' + SF.x + "</button></div>"
+    + '<div class="ws-hd"><span class="ws-kind"><i>' + SF.dumbbell + "</i>Strength · Gym</span><h1>" + esc(s.name) + '</h1><b class="ws-big">' + iwNum(D.vol) + "<small>KG</small></b>"
+    + '<span class="ws-when">' + day + ", " + iwTime(s.startTs) + (s.endTs ? " to " + iwTime(s.endTs) : "") + "</span></div></div>";
+  // the ring: how much of the plan got done
+  h += '<div class="ws-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="' + R + '" stroke="var(--d3)" stroke-width="13" fill="none"/>'
+    + '<circle class="ws-arc" cx="60" cy="60" r="' + R + '" stroke="var(--d1)" stroke-width="13" fill="none" stroke-linecap="round" stroke-dasharray="' + L.toFixed(1) + '" stroke-dashoffset="' + L.toFixed(1) + '" data-to="' + (L * (1 - D.score)).toFixed(1) + '" transform="rotate(-90 60 60)"/></svg>'
+    + '<div class="ws-rt"><b>' + Math.round(D.score * 100) + '<small>%</small></b><span>' + D.sets + " of " + (D.plan || D.sets) + " sets done</span>" + (D.prs.length ? '<em>' + D.prs.length + " new PR" + (D.prs.length > 1 ? "s" : "") + "</em>" : "") + "</div></div>";
+  // workout details, coloured like Apple's
+  const cell = (lab, v, u, col) => '<div><span>' + lab + '</span><b style="color:' + col + '">' + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
+  h += '<h2 class="ws-h">Workout Details</h2><div class="ws-grid">' + cell("Workout Time", iwClock(D.ms), "", "#FFD60A") + cell("Volume", iwNum(D.vol), "KG", "#64D2FF")
+    + cell("Sets", D.sets, "", "#FF375F") + cell("Reps", D.reps, "", "#30D158") + cell("Exercises", D.ex.length, "", "#FF9F0A") + cell("New PRs", D.prs.length, "", D.prs.length ? "#30D158" : "rgba(235,235,245,.6)") + "</div>";
+  // new PRs get their own cards
+  if (D.prs.length) h += '<h2 class="ws-h">New PRs</h2><div class="ws-prs">' + D.prs.map(p => '<div class="ws-pr"><i>' + SF.trophy + "</i><span><b>" + esc(iwNmS(p.n, 28)) + "</b><em>" + iwSR(p.top, p.bw) + "</em></span></div>").join("") + "</div>";
+  // the muscles, most sets first
+  const ms = Object.keys(D.mus).sort((a, b) => D.mus[b] - D.mus[a]), top = Math.max(1, ...ms.map(m => D.mus[m]));
+  if (ms.length) h += '<h2 class="ws-h">Muscles</h2><div class="ws-card ws-mus">' + ms.map(m => '<div class="ws-m"><span>' + esc(m) + '</span><i><em style="width:' + Math.round(D.mus[m] / top * 100) + '%"></em></i><b>' + D.mus[m] + "</b></div>").join("") + "</div>";
+  // every exercise with its top set
+  h += '<h2 class="ws-h">Exercises</h2><div class="ws-card">' + D.ex.map((e, k) => '<button class="ws-x" data-a="openEx" data-ex="' + e.id + '"><span class="ws-xn">' + (k + 1) + '</span><span class="ws-xm"><b>' + esc(iwNmS(e.n, 30)) + "</b><span>" + e.sets + " set" + (e.sets === 1 ? "" : "s") + (e.pr ? ' · <em>PR</em>' : "") + '</span></span><span class="ws-xv">' + iwSR(e.top, e.bw) + "</span></button>").join("") + "</div>";
+  h += '<div style="height:calc(var(--sab) + 104px)"></div><div class="ws-go"><button class="dp-btn" data-a="wsDone">Done</button></div></div>';
+  return h;
+}
+ACT.wsDone = () => { if (STACK.length) return ACT.pageBack(); PAGE = null; STACK = []; TAB = "dashboard"; render(); };   // opened from a list: back to it
+ACT.wsOpen = el => openPage({ kind: "wsum", id: el.dataset.id });
+{ const _rp22 = renderPage; renderPage = function () { const r = _rp22.apply(this, arguments);
+  if (PAGE && PAGE.kind === "wsum") { const pg = $("#page"); pg.innerHTML = vWSum(PAGE.id);
+    requestAnimationFrame(() => requestAnimationFrame(() => { const a = pg.querySelector(".ws-arc"); if (a) a.setAttribute("stroke-dashoffset", a.dataset.to); })); }
+  return r; }; }
+// ending a workout now shows its summary
+{ const _fn22 = finishNow; finishNow = function () { const s = activeSession(); const id = s && s.id; _fn22.apply(this, arguments); if (id && S.sessions[id] && S.sessions[id].endTs) { PAGE = null; STACK = []; openPage({ kind: "wsum", id }); } }; }

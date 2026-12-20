@@ -30,7 +30,7 @@ out = {}
 for k, v in PAGES.items():
     out['n4' + k[2:]] = dict(h=post(v['html']), c=' '.join('n4-' + c for c in v['cls'].split()), i=postcfg(v['inside']) if v['inside'] else None)
 js = '// Built by dash4/build_dash4.py. Do not edit by hand; change the builder and run it again.\nconst N4P = ' + json.dumps(out, ensure_ascii=False, separators=(',', ':')) + ';\n' + globals().get('EXTRA_JS', '')
-open(os.path.join(HERE, '..', 'dash4data.js'), 'w').write(js)
+open(os.path.join(HERE, '..', '..', 'home', 'dash4data.js'), 'w').write(js)
 
 # ---------- CSS: every class gets the n4- prefix and every rule sits under .n4 ----------
 css = open(os.path.join(HERE, 'dash4.src.css')).read()
@@ -57,7 +57,7 @@ head = ('.n4{font-family:var(--t);color:var(--l1);-webkit-font-smoothing:antiali
         ':where(.n4) button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}\n'
         ':where(.n4) img{max-width:none}\n')
 css = '/* ===== 14.0: new dashboard section (built by dash4/build_dash4.py from dash4/dash4.src.css) ===== */\n' + head + re.sub(r'\n\s*\n+', '\n', css) + '\n' + open(os.path.join(HERE, 'extra.css')).read()
-open(os.path.join(HERE, '..', 'dash4.css'), 'w').write(css)
+open(os.path.join(HERE, '..', '..', 'home', 'dash4.css'), 'w').write(css)
 print('dash4: %d pages, js %.0f KB, css %.0f KB' % (len(out), len(js) / 1024, len(css) / 1024))
 
 # ---------- Apple's continuous (squircle) corners ----------
@@ -84,5 +84,5 @@ sq = '\n/* continuous corners */\n'
 for R, sels in [(17, '.n4 .n4-card,.n4 .n4-calc,.n4 .n4-tile,.n4 .n4-mpic'), (12, '.n4 .n4-list'), (26, '.n4 .n4-agrp')]:
     url, S = squircle_svg(R)
     sq += '@supports (-webkit-mask-box-image:none){%s{border-radius:0;-webkit-mask-box-image:%s %d / %dpx stretch}}\n' % (sels, url, S, S)
-open(os.path.join(HERE, '..', 'dash4.css'), 'a').write(sq)
+open(os.path.join(HERE, '..', '..', 'home', 'dash4.css'), 'a').write(sq)
 print('squircle corners added')

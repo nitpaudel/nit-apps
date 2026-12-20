@@ -193,7 +193,8 @@ const n4mon0 = s => { const d = n4dt(s); d.setDate(d.getDate() - ((d.getDay() + 
 })();
 // 14.10.1 (Nit, 14 Dec): following the real week left the dashboard at 0 on a Monday (Sunday rest, today not
 // trained yet), while the inside pages showed the sample week. The dashboard is back on the sample week.
-const N4TODAY = window.N4SAMP || window.N4REAL;
+// 15.22: the dashboard reads the workout log now (live.js), so it follows the real today again.
+const N4TODAY = window.N4REAL;
 // a ring, the same maths as dial() in build_dash4.py. still: drawn finished, with no animation
 function n4dial(size, w, f, kcls, arrow, still) {
   const m = size / 2, r = (size - w) / 2, c = 2 * Math.PI * r; f = Math.max(0, Math.min(1, f || 0));
@@ -372,35 +373,6 @@ ACT.n4calx = () => { const ov = $("#n4cal"); if (!ov) return; ov.classList.remov
 ACT.n4calday = el => { const d = el.dataset.d; ACT.n4calx(); if (PAGE && PAGE.kind === "n4score") n4goDay(d); };
 
 // ----- Share: like Apple, the iPhone share sheet with a picture of that day's ring and the date -----
-ACT.n4share = async () => {
-  const iso = (PAGE && PAGE.day) || N4TODAY, rec = N4DAY[iso]; if (!rec) return;
-  const d = n4dt(iso), long = d.getDate() + " " + N4MON[d.getMonth()] + " " + d.getFullYear(), short = d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3);
-  const text = "Check out my training score from " + short;
-  let file = null;
-  try {
-    const S = 720, cv = document.createElement("canvas"); cv.width = S; cv.height = S;
-    let g; try { g = cv.getContext("2d", { colorSpace: "display-p3" }); } catch (e) { g = null; } if (!g) g = cv.getContext("2d");
-    const p3 = CSS.supports && CSS.supports("color", "color(display-p3 1 1 1)");
-    const col = p3 ? "color(display-p3 .924 .400 .130)" : "#FA5F00", trk = p3 ? "color(display-p3 .27 .12 .05)" : "#43200C";
-    g.fillStyle = "#000"; g.fillRect(0, 0, S, S);
-    const cx = S / 2, cy = S * .45, w = 150, r = 300 - w / 2, f = Math.max(0, Math.min(1, rec.f));
-    g.lineWidth = w; g.lineCap = "round"; g.strokeStyle = trk; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-    const a0 = -Math.PI / 2, a1 = a0 + Math.PI * 2 * f;
-    if (f > 0) { g.strokeStyle = col; g.beginPath(); g.arc(cx, cy, r, a0, a1); g.stroke();
-      // the arrow on the start of the ring, like Apple's ring
-      g.save(); g.translate(cx + r * Math.cos(a0), cy + r * Math.sin(a0)); g.rotate(a0 + Math.PI / 2); g.scale(w / 19, w / 19);
-      g.strokeStyle = "#000"; g.lineWidth = 1.65; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); g.moveTo(-4.4, 0); g.lineTo(3.2, 0); g.moveTo(.2, -3.4); g.lineTo(3.6, 0); g.lineTo(.2, 3.4); g.stroke(); g.restore(); }
-    g.textAlign = "center"; g.fillStyle = col; g.font = "600 92px -apple-system, system-ui, sans-serif"; g.fillText(Math.round(f * 100) + "/100", cx, S * .86);
-    g.fillStyle = "rgba(235,235,245,.6)"; g.font = "400 44px -apple-system, system-ui, sans-serif"; g.fillText(long, cx, S * .935);
-    const blob = await new Promise(res => cv.toBlob(res, "image/png"));
-    if (blob) file = new File([blob], "Training score.png", { type: "image/png" });
-  } catch (e) { file = null; }
-  try {
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: text, text });
-    else if (navigator.share) await navigator.share({ text });
-    else if (file) { const a = document.createElement("a"); a.href = URL.createObjectURL(file); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
-  } catch (e) { /* closed the share sheet */ }
-};
 
 // 14.4: back swipe on the inside pages, like iOS: a finger moving left to right from anywhere on the
 // page (the middle too, either thumb) drags the page and lets go back. Up-and-down scrolling still wins
@@ -598,7 +570,6 @@ function n4xBuild(k) {
   const h = N4P.n4ex.h.replace("n4-k-ex", "n4-k-ex n4-xpg").replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(name) + "</h1>");
   N4P[k] = { h, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: [], below: bl, def: "M" } };
 }
-ACT.n4exd = el => { const i = N4XN.indexOf(el.dataset.x); if (i < 0) return toast("No history for this one yet"); haptic(); openPage({ kind: "n4x" + i }); };
 
 // ---------------------------------------------------------------------------
 // 14.6 Weigh-in page: the calendar and share buttons, like the Training score page.

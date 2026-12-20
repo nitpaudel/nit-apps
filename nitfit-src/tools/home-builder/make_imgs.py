@@ -1,5 +1,5 @@
 # Makes the muscle pictures for the new dashboard from the app's own body-v4 pictures.
-# Run from nitfit-src:  python3 dash4/make_imgs.py
+# Run from nitfit-src:  python3 tools/home-builder/make_imgs.py
 from PIL import Image
 import numpy as np, os
 A = 'assets/body-v4/'; O = 'assets/r4/'
@@ -102,7 +102,7 @@ for t, fm, bm in [('p', ['Upper Chest', 'Mid Chest', 'Lower Chest', 'Front Delts
 
 # 14.5: the two big muscle pictures on the muscle pages get the same soft edges (made once from the originals)
 for f in ('m-lats.webp', 'm-sidedelts.webp'):
-    src = 'dash4/orig/' + f
+    src = 'tools/home-builder/orig/' + f
     if not os.path.exists(src):
-        os.makedirs('dash4/orig', exist_ok=True); Image.open(O + f).save(src, 'WEBP', lossless=True)
+        os.makedirs('tools/home-builder/orig', exist_ok=True); Image.open(O + f).save(src, 'WEBP', lossless=True)
     fade(Image.open(src).convert('RGBA')).save(O + f, 'WEBP', quality=90); print(f)

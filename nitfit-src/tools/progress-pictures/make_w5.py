@@ -1,5 +1,5 @@
 # NitFit 15.0: pictures for the new Workout and Progress pages, made from the app's own body-v4 paintings.
-# Run from nitfit-src:  python3 dash5/make_w5.py
+# Run from nitfit-src:  python3 tools/progress-pictures/make_w5.py
 from PIL import Image
 import numpy as np, os, re, json, subprocess
 A = 'assets/body-v4/'; O = 'assets/w5/'; os.makedirs(O, exist_ok=True)
@@ -64,7 +64,7 @@ def heat(view, weights, out, w, crop=None):
     im = im.resize((w, round(w * im.size[1] / im.size[0])), Image.LANCZOS); fade(im).save(O + out, 'WEBP', quality=88); print(out, im.size)
 
 # per plan day: which muscles it trains, from data.js (first tag a full set, the rest half), drawn from the side that shows them best
-js = subprocess.run(['node', '-e', 'const m=require("./data.js");console.log(JSON.stringify({DAYS:m.DAYS,TAGS:m.TAGS,EX:m.EXERCISES.map(e=>[e.id,e.m])}))'], capture_output=True, text=True).stdout
+js = subprocess.run(['node', '-e', 'const m=require("./app/data.js");console.log(JSON.stringify({DAYS:m.DAYS,TAGS:m.TAGS,EX:m.EXERCISES.map(e=>[e.id,e.m])}))'], capture_output=True, text=True).stdout
 D = json.loads(js); EXM = dict(D["EX"])
 for dk, day in D["DAYS"].items():
     wts = {}
