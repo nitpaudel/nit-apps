@@ -559,7 +559,7 @@ function n4xBuild(k) {
   let run = -1; const isPB = {}; hist.forEach(x => { const t = top(x); if (t > run && run >= 0) isPB[x.d] = true; run = Math.max(run, t); });
   const sessRows = list => list.slice().reverse().slice(0, 12).map(x => {
     const vol = x.sets.reduce((a, z) => a + z.kg * z.r, 0);
-    return '<div class="n4-xs"><div class="n4-xsh"><b>' + fmtD(x.d) + "</b>" + (isPB[x.d] ? '<em>New best</em>' : "") + "<span>" + x.sets.length + " sets" + (bw ? "" : " · " + n4fmt(vol) + " kg") + "</span></div>"
+    return '<div class="n4-xs"><div class="n4-xsh"><b>' + fmtD(x.d) + "</b>" + (isPB[x.d] ? '<em>New PR</em>' : "") + "<span>" + x.sets.length + " sets" + (bw ? "" : " · " + n4fmt(vol) + " kg") + "</span></div>"
       + x.sets.map((z, i) => '<div class="n4-xsr"><i>' + (i + 1) + "</i><b>" + (bw ? "Body weight" : n4fmt(z.kg) + "<small>kg</small>") + "</b><span>" + z.r + " reps</span></div>").join("") + "</div>";
   }).join("");
   const tiles = (a, b) => '<div class="n4-xtl"><div><span>' + a[0] + "</span><b>" + a[1] + "</b></div><div><span>" + b[0] + "</span><b>" + b[1] + "</b></div></div>";
@@ -567,7 +567,7 @@ function n4xBuild(k) {
     if (!list.length) return '<h2 class="n4-sh">Sessions</h2><p class="n4-xno">No sessions in this time.</p>';
     const f = list[0], l = list[list.length - 1], ch = top(l) - top(f), bs = list.map(best).reduce((a, z) => (bw ? z.r > a.r : z.kg > a.kg || z.kg === a.kg && z.r > a.r) ? z : a);
     const chTxt = list.length < 2 ? "First session" : ch > 0 ? "+" + n4fmt(ch) + " " + unit : ch < 0 ? "−" + n4fmt(-ch) + " " + unit : "Same";
-    return tiles(["Best set", setTxt(bs)], [list.length < 2 ? "Progress" : "Since " + fmtD(f.d).slice(4), chTxt]) + '<h2 class="n4-sh">Sessions</h2>' + sessRows(shown || list);
+    return tiles(["Top set", setTxt(bs)], [list.length < 2 ? "Progress" : "Since " + fmtD(f.d).slice(4), chTxt]) + '<h2 class="n4-sh">Sessions</h2>' + sessRows(shown || list);
   };
   // the graph for each range
   const slot = (days, tips, xl, vl, bwid) => {
@@ -669,7 +669,7 @@ function n4wkBody(still) {
   const n = recs.filter(r => r && r.m).length, sel = N4WKSEL, sr = sel != null ? recs[sel] : null;
   let top;
   if (sel == null) top = '<b class="n4-big n4-cc n4-wkn">' + n + "<small>this week</small></b>";
-  else { const d = n4dt(days[sel]); top = '<b class="n4-big n4-cc n4-wkn">' + (sr && sr.m ? sr.m + "<small>min, " : "Rest<small>") + N4WD[d.getDay()].slice(0, 3) + " " + d.getDate() + "</small></b>"; }
+  else { const d = n4dt(days[sel]); top = '<b class="n4-big n4-cc n4-wkn">' + (sr && sr.m ? sr.m + "<small>min</small>" : "Rest") + "</b>"; }
   const ti = days.indexOf(N4TODAY);
   const cols = recs.map((r, i) => { const v = r && r.m && days[i] <= N4TODAY ? Math.round(r.f * 100) : 0;   // 14.9: rest day = empty
     return '<i data-a="n4wkbar" data-i="' + i + '" class="' + (sel != null && sel !== i ? "n4-dim" : "") + (sel === i ? " n4-on" : "") + '">' + (v ? '<em style="height:' + v + '%"></em>' : "") + "</i>"; }).join("");

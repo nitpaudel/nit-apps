@@ -615,8 +615,8 @@ N4V.n4wlog = () => {
 // ---------- 14.9.2: tap anywhere else and a picked bar or day lets go (Nit: everywhere) ----------
 document.addEventListener("pointerdown", e => {
   const t = e.target, in_ = sel => !!(t.closest && t.closest(sel));
-  if ((N4DSEL.sets != null || N4DSEL.ex != null) && !in_(".n4-dcard")) { ["sets", "ex"].forEach(k => { if (N4DSEL[k] != null) { N4DSEL[k] = null; n4dayRedraw(k); } }); }
-  if (typeof N4WKSEL !== "undefined" && N4WKSEL != null && !in_(".n4-wkcard")) { N4WKSEL = null; n4wkRedraw(); }
+  if ((N4DSEL.sets != null || N4DSEL.ex != null) && !in_(".n4-dcard,.n4-wkcard")) { ["sets", "ex"].forEach(k => { if (N4DSEL[k] != null) { N4DSEL[k] = null; n4dayRedraw(k); } }); }
+  if (typeof N4WKSEL !== "undefined" && N4WKSEL != null && !in_(".n4-dcard,.n4-wkcard")) { N4WKSEL = null; n4wkRedraw(); }
   if (N4MSEL != null && !in_(".n4-mbars")) { const b = $(".n4-mbars"); if (b) n4mShow(b, null); else N4MSEL = null; }
   const k = PAGE && PAGE.kind;
   if (k && N4P[k] && N4P[k].i && !in_(".n4-pl") && !in_(".n4-seg")) { const st = n4st(k); if (st.pick != null) { st.pick = null; N4STILL = true; n4redraw(); N4STILL = false; } }

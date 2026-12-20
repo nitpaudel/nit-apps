@@ -49,3 +49,13 @@ screen was opened in a browser at phone width.
 - Records: `vIwRec` (class .r20), scrub bars `iwR20Chart` / `iwR20Pick` / `iwR20Glow`. Back swipe allowed on `iwrec` in dash4.js.
 - History: month stacks like iPhone notifications, `iwNSPrep` / `nsToggle` / `iwStack` (.ns-g, .cl = folded).
 - Notes: Apple Notes buttons, `ACT.ntUndo` / `ntShare` / `ntMore`.
+
+## 15.21 (Dec 20)
+- iw.js end block "15.21": SF-style icon set (sfS/sfF/SF) pushed into IWI, IWI2, IWI3, IWI19, IWNT, W5I, W7SF and ui.js I with Object.assign (IWI.check and W5I.tick kept for the draw-in animation). Source copy of the glyphs lives in this block only.
+- Bottom workout bar: vLog wrapper swaps #clock for #iwclk with hundredths (rAF loop iwClk). Styles: .iw-bar.v8 in iw.css 15.21 block.
+- Pause card: openSheet/closeSheet wrappers toggle body.pzgray (black and white behind the card); resume arrow colour from IWPZC by day (chest red, back blue, legs yellow) via --pzc.
+- Records: vIwRec redefined (.r21): PR card with the date tile and "x weeks ago" only.
+- "Best" -> "PR" in labels; History graph says "Estimated max", range tiles say "Top set".
+- Dashboard: 15.19 shared day pick removed; dash4p.js tap-outside rule keeps each card's own pick. Workouts card picked day shows only minutes.
+- Mini player: paintMini wrapper puts SF.flameF (warm-up) or SF.snow (cool-down) in #mini .m19-i.e (svg needs position:static because .m19-t svg is absolute and rotated).
+- Muscle map (/home/claude/nitui/lib3.py, not in repo): glutes traced round, biceps bottom rounded, triceps front tail trimmed.

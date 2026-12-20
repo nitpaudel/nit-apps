@@ -560,7 +560,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.20";
+const APP_VERSION = "15.21";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -3522,7 +3522,7 @@ function n4xBuild(k) {
   let run = -1; const isPB = {}; hist.forEach(x => { const t = top(x); if (t > run && run >= 0) isPB[x.d] = true; run = Math.max(run, t); });
   const sessRows = list => list.slice().reverse().slice(0, 12).map(x => {
     const vol = x.sets.reduce((a, z) => a + z.kg * z.r, 0);
-    return '<div class="n4-xs"><div class="n4-xsh"><b>' + fmtD(x.d) + "</b>" + (isPB[x.d] ? '<em>New best</em>' : "") + "<span>" + x.sets.length + " sets" + (bw ? "" : " · " + n4fmt(vol) + " kg") + "</span></div>"
+    return '<div class="n4-xs"><div class="n4-xsh"><b>' + fmtD(x.d) + "</b>" + (isPB[x.d] ? '<em>New PR</em>' : "") + "<span>" + x.sets.length + " sets" + (bw ? "" : " · " + n4fmt(vol) + " kg") + "</span></div>"
       + x.sets.map((z, i) => '<div class="n4-xsr"><i>' + (i + 1) + "</i><b>" + (bw ? "Body weight" : n4fmt(z.kg) + "<small>kg</small>") + "</b><span>" + z.r + " reps</span></div>").join("") + "</div>";
   }).join("");
   const tiles = (a, b) => '<div class="n4-xtl"><div><span>' + a[0] + "</span><b>" + a[1] + "</b></div><div><span>" + b[0] + "</span><b>" + b[1] + "</b></div></div>";
@@ -3530,7 +3530,7 @@ function n4xBuild(k) {
     if (!list.length) return '<h2 class="n4-sh">Sessions</h2><p class="n4-xno">No sessions in this time.</p>';
     const f = list[0], l = list[list.length - 1], ch = top(l) - top(f), bs = list.map(best).reduce((a, z) => (bw ? z.r > a.r : z.kg > a.kg || z.kg === a.kg && z.r > a.r) ? z : a);
     const chTxt = list.length < 2 ? "First session" : ch > 0 ? "+" + n4fmt(ch) + " " + unit : ch < 0 ? "−" + n4fmt(-ch) + " " + unit : "Same";
-    return tiles(["Best set", setTxt(bs)], [list.length < 2 ? "Progress" : "Since " + fmtD(f.d).slice(4), chTxt]) + '<h2 class="n4-sh">Sessions</h2>' + sessRows(shown || list);
+    return tiles(["Top set", setTxt(bs)], [list.length < 2 ? "Progress" : "Since " + fmtD(f.d).slice(4), chTxt]) + '<h2 class="n4-sh">Sessions</h2>' + sessRows(shown || list);
   };
   // the graph for each range
   const slot = (days, tips, xl, vl, bwid) => {
@@ -3632,7 +3632,7 @@ function n4wkBody(still) {
   const n = recs.filter(r => r && r.m).length, sel = N4WKSEL, sr = sel != null ? recs[sel] : null;
   let top;
   if (sel == null) top = '<b class="n4-big n4-cc n4-wkn">' + n + "<small>this week</small></b>";
-  else { const d = n4dt(days[sel]); top = '<b class="n4-big n4-cc n4-wkn">' + (sr && sr.m ? sr.m + "<small>min, " : "Rest<small>") + N4WD[d.getDay()].slice(0, 3) + " " + d.getDate() + "</small></b>"; }
+  else { const d = n4dt(days[sel]); top = '<b class="n4-big n4-cc n4-wkn">' + (sr && sr.m ? sr.m + "<small>min</small>" : "Rest") + "</b>"; }
   const ti = days.indexOf(N4TODAY);
   const cols = recs.map((r, i) => { const v = r && r.m && days[i] <= N4TODAY ? Math.round(r.f * 100) : 0;   // 14.9: rest day = empty
     return '<i data-a="n4wkbar" data-i="' + i + '" class="' + (sel != null && sel !== i ? "n4-dim" : "") + (sel === i ? " n4-on" : "") + '">' + (v ? '<em style="height:' + v + '%"></em>' : "") + "</i>"; }).join("");
@@ -4260,8 +4260,8 @@ N4V.n4wlog = () => {
 // ---------- 14.9.2: tap anywhere else and a picked bar or day lets go (Nit: everywhere) ----------
 document.addEventListener("pointerdown", e => {
   const t = e.target, in_ = sel => !!(t.closest && t.closest(sel));
-  if ((N4DSEL.sets != null || N4DSEL.ex != null) && !in_(".n4-dcard")) { ["sets", "ex"].forEach(k => { if (N4DSEL[k] != null) { N4DSEL[k] = null; n4dayRedraw(k); } }); }
-  if (typeof N4WKSEL !== "undefined" && N4WKSEL != null && !in_(".n4-wkcard")) { N4WKSEL = null; n4wkRedraw(); }
+  if ((N4DSEL.sets != null || N4DSEL.ex != null) && !in_(".n4-dcard,.n4-wkcard")) { ["sets", "ex"].forEach(k => { if (N4DSEL[k] != null) { N4DSEL[k] = null; n4dayRedraw(k); } }); }
+  if (typeof N4WKSEL !== "undefined" && N4WKSEL != null && !in_(".n4-dcard,.n4-wkcard")) { N4WKSEL = null; n4wkRedraw(); }
   if (N4MSEL != null && !in_(".n4-mbars")) { const b = $(".n4-mbars"); if (b) n4mShow(b, null); else N4MSEL = null; }
   const k = PAGE && PAGE.kind;
   if (k && N4P[k] && N4P[k].i && !in_(".n4-pl") && !in_(".n4-seg")) { const st = n4st(k); if (st.pick != null) { st.pick = null; N4STILL = true; n4redraw(); N4STILL = false; } }
@@ -4484,8 +4484,8 @@ function w7pic(k) {
 const w7img = k => "w8/card-" + w7pic(k) + ".webp";
 const W7MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" fill="currentColor"/></svg>';
 // 15.5: Apple style (SF Symbols look) icons: calendar, plus, and the + menu
-const W7CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.8"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke-width="2"/></svg>';
-const W7PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><path d="M12 5.5v13M5.5 12h13"/></svg>';
+const W7CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.7" y="4.9" width="16.6" height="15.2" rx="3"/><path d="M3.7 9.6h16.6M8 3.2v3.2M16 3.2v3.2"/><g fill="currentColor" stroke="none"><circle cx="8.2" cy="13.2" r="1"/><circle cx="12" cy="13.2" r="1"/><circle cx="15.8" cy="13.2" r="1"/><circle cx="8.2" cy="16.6" r="1"/><circle cx="12" cy="16.6" r="1"/></g></svg>';
+const W7PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4.8v14.4M4.8 12h14.4"/></svg>';
 const W7SF = {
   dumbbell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="6.5" width="3.2" height="11" rx="1.3"/><rect x="15.8" y="6.5" width="3.2" height="11" rx="1.3"/><path d="M2.8 9.8v4.4M21.2 9.8v4.4M8.2 12h7.6"/></svg>',
   addc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.7"/><path d="M12 8v8M8 12h8"/></svg>',
@@ -5643,7 +5643,7 @@ function vIwHist() {
     const ch = list.length > 1 ? top(list[list.length - 1]) - top(list[0]) : 0;
     const tile = (t, v, c, s2) => '<div class="hx-t' + (c ? " c" : "") + '"><span>' + t + "</span><b>" + v + "</b>" + (s2 ? "<i>" + s2 + "</i>" : "") + "</div>";
     h += '<div class="hx-tiles">'
-      + tile("Best set", (bw ? "" : f(bs.kg || 0) + " kg × ") + bs.reps + (bw ? " reps" : ""), 1)
+      + tile("Top set", (bw ? "" : f(bs.kg || 0) + " kg × ") + bs.reps + (bw ? " reps" : ""), 1)
       + (bw ? tile("Total reps", iwNum(reps), 1) : tile("Strongest 1 rep", "≈ " + fmtKg(Math.round(e1 * 2) / 2) + " kg", 1, "Worked out from your best set"))
       + tile("Workouts", String(list.length), 0, R === "D" ? "" : (perW >= .95 ? perW.toFixed(1) + " a week" : "About " + Math.max(1, Math.round(perW * 4.3)) + " a month"))
       + tile("Sets", String(sets), 0, (sets / list.length).toFixed(1) + " per workout")
@@ -6084,7 +6084,7 @@ function iwStrength(s, it, ex) {
     + '<button class="st-tg" data-a="iwStrTg" aria-expanded="' + open + '" aria-label="Show or hide the graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg></button></div>'
     + '<div class="st-bd"><div class="st-in"><div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' + fm(V[last]) + "<small>" + U + '</small></b></div>'
     + '<div><span><i class="g"></i>Average</span><b id="s3b">' + fm(mean) + "<small>" + U + "</small></b></div>"
-    + '<div><span><i class="y"></i>Best</span><b id="s3c">' + fm(pr) + "<small>" + U + "</small></b></div></div>"
+    + '<div><span><i class="y"></i>PR</span><b id="s3c">' + fm(pr) + "<small>" + U + "</small></b></div></div>"
     + '<div class="sch" id="sch">' + iwChart(V, DT, AV, C) + '</div><button class="st-av" data-a="iwStrAv">Average</button></div></div></div>';
 }
 function iwChart(V, DT, AV, C) {
@@ -6180,7 +6180,7 @@ function iwN4Build(key) {
   const hist = H.map(x => ({ d: x.d, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
   const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-glow n4-hx3" style="--c:' + C[0] + ";--c2:" + C[1] + '"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(ex.n) + "</h1>");
   const RK = ["D", "W", "M", "6M", "Y"];
-  if (!hist.length) { const e = { kind: "bars", line: true, label: bw ? "Most reps" : "Best estimated max", value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: "No workouts yet" };
+  if (!hist.length) { const e = { kind: "bars", line: true, label: bw ? "Most reps" : "Estimated max", value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: "No workouts yet" };
     N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: { D: e, W: e, M: e, "6M": e, Y: e }, avgRanges: [], below: {}, def: "M", rk: RK } }; return; }
   const ev = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(iwE1v));
   const best = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : iwE1v(z) > iwE1v(b)) ? z : b);
@@ -6202,7 +6202,7 @@ function iwN4Build(key) {
   const lineOf = (vals, extra) => {
     const got = vals.filter(v => v), [lo, hi] = got.length ? nice(Math.min(...got), Math.max(...got)) : [0, 10];
     const av = []; let seen = []; vals.forEach(v => { if (v) { seen.push(v); if (seen.length > 4) seen.shift(); } av.push(v ? seen.reduce((a, b) => a + b) / seen.length : 0); });
-    return Object.assign({ kind: "bars", line: true, nodots: got.length >= 5, label: bw ? "Most reps" : "Best estimated max", value: got.length ? fv(Math.max(...got)) : "0", bars: vals, av, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6,
+    return Object.assign({ kind: "bars", line: true, nodots: got.length >= 5, label: bw ? "Most reps" : "Estimated max", value: got.length ? fv(Math.max(...got)) : "0", bars: vals, av, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6,
       avg: got.length > 1 ? { v: 0, label: "Average", text: "" } : undefined, empty: got.length ? undefined : "No workouts in this time" }, extra);
   };
   const slot = (days, xl, vl) => { const vals = days.map(g => { let v = 0; g.forEach(d => { if (by[d]) v = Math.max(v, ev(by[d])); }); return Math.round(v * 10) / 10; });
@@ -6694,19 +6694,6 @@ Object.assign(W7SF, {
   cycle: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M6.5 3.6h11A3.4 3.4 0 0 1 20.9 7v1.6H3.1V7a3.4 3.4 0 0 1 3.4-3.4z"/><rect x="3.95" y="4.45" width="16.1" height="15.6" rx="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/><g fill="currentColor"><rect x="6.6" y="11" width="2.4" height="2.2" rx=".6"/><rect x="10.8" y="11" width="2.4" height="2.2" rx=".6"/><rect x="15" y="11" width="2.4" height="2.2" rx=".6"/><rect x="6.6" y="15" width="2.4" height="2.2" rx=".6"/><rect x="10.8" y="15" width="2.4" height="2.2" rx=".6"/></g></svg>'
 });
 
-// ----- Dashboard: one picked day for every card; picking a day on one card picks it on the others too -----
-// The older rule (14.9.2) lets go of a picked day when you tap outside its card. It runs first, so the day
-// that was picked is read here, on the window, before it can be cleared.
-let IWDAY19 = null;
-const iwDayNow = () => N4DSEL.sets != null ? N4DSEL.sets : N4DSEL.ex != null ? N4DSEL.ex : N4WKSEL;
-addEventListener("pointerdown", e => { const t = e.target; IWDAY19 = t.closest && (t.closest(".n4-dcard") || t.closest(".n4-wkcard")) ? iwDayNow() : null; }, true);
-{ const paint = v => { N4DSEL.sets = v; N4DSEL.ex = v; N4WKSEL = v; haptic(); n4dayRedraw("sets"); n4dayRedraw("ex"); n4wkRedraw(); };
-  const pick = i => paint(IWDAY19 === i ? null : i);
-  ACT.n4dbar = el => pick(+el.dataset.i);
-  ACT.n4wkbar = el => pick(+el.dataset.i);
-  const _dc = ACT.n4dcard, _wc = ACT.n4wkcard;
-  ACT.n4dcard = el => (IWDAY19 != null ? paint(null) : _dc(el));
-  ACT.n4wkcard = el => (IWDAY19 != null ? paint(null) : _wc(el)); }
 // on a computer with ?dev, the F key folds and unfolds the tab bar, to check the mini player without a finger
 document.addEventListener("keydown", e => { if (e.key !== "f" || !/dev/.test(location.search) || (e.target.closest && e.target.closest("input,textarea"))) return; setFold(!document.body.classList.contains("tsmall")); });
 
@@ -6887,4 +6874,103 @@ ACT.ntClear = () => { const t = $("#noteIn"), m = document.getElementById("nt20m
   IWNTH.push(t.value); t.value = ""; if (t.__nt20) t.__nt20(""); haptic(); try { t.focus({ preventScroll: true }); } catch (_) {} };
 { const _rp20 = renderPage; renderPage = function () { const r = _rp20.apply(this, arguments);
   if (PAGE && PAGE.kind === "iwrec") requestAnimationFrame(() => document.querySelectorAll("#page .r20-ch").forEach(ch => { const g = ch.querySelector(".r20-gl"); ch.__k = +g.dataset.k; iwR20Glow(ch, +g.dataset.k); }));
+  return r; }; }
+
+// ===== 15.21 (Nit, 20 Dec 08:02): Apple's workout bar, a black and white pause screen, every icon in
+// Apple's SF Symbols style, Records with only your PR, PR in place of Best, the dashboard's days picked
+// one card at a time, its own icon for Warm-up and Cool-down in the mini player =====
+
+// ----- SF Symbols style icons, drawn to Apple's own shapes at the regular weight -----
+const sfS = (d, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.9) + '" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
+const sfF = d => '<svg viewBox="0 0 24 24" fill="currentColor">' + d + "</svg>";
+const SF = {
+  pause: sfF('<rect x="6.2" y="4.6" width="4.1" height="14.8" rx="1.3"/><rect x="13.7" y="4.6" width="4.1" height="14.8" rx="1.3"/>'),
+  play: sfF('<path d="M7.6 5.4v13.2c0 1 1.1 1.6 1.9 1.1l10.1-6.6c.8-.5.8-1.7 0-2.2L9.5 4.3c-.8-.5-1.9.1-1.9 1.1z"/>'),
+  skip: sfF('<path d="M4.6 6.3v11.4c0 .9 1 1.4 1.7.9l8.2-5.7c.6-.4.6-1.4 0-1.8L6.3 5.4c-.7-.5-1.7 0-1.7.9z"/><rect x="16.4" y="5.3" width="3" height="13.4" rx="1.2"/>'),
+  x: sfS('<path d="M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/>', 2),
+  plus: sfS('<path d="M12 4.8v14.4M4.8 12h14.4"/>', 2),
+  check: sfS('<path d="M5 12.6l4.4 4.4L19 7.2"/>', 2.3),
+  info: sfS('<circle cx="12" cy="12" r="9"/><path d="M10.4 10.8H12v5.6M10.2 16.4h3.6"/>', 1.8).replace("</svg>", '<circle cx="11.9" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg>'),
+  hist: sfS('<path d="M4.1 12a7.9 7.9 0 1 0 2.3-5.6"/><path d="M6.5 3.4v3.2h3.2"/><path d="M12 7.9v4.4l3 1.9"/>', 1.85),
+  note: sfS('<path d="M11.2 4.6H7.1a2.6 2.6 0 0 0-2.6 2.6v9.7a2.6 2.6 0 0 0 2.6 2.6h9.7a2.6 2.6 0 0 0 2.6-2.6v-4.1"/><path d="M17.3 4.1a1.7 1.7 0 0 1 2.5 2.5l-7.7 7.7-3.3.8.8-3.3z"/>', 1.8),
+  cal: sfS('<rect x="3.7" y="4.9" width="16.6" height="15.2" rx="3"/><path d="M3.7 9.6h16.6M8 3.2v3.2M16 3.2v3.2"/>', 1.8).replace("</svg>", '<g fill="currentColor" stroke="none"><circle cx="8.2" cy="13.2" r="1"/><circle cx="12" cy="13.2" r="1"/><circle cx="15.8" cy="13.2" r="1"/><circle cx="8.2" cy="16.6" r="1"/><circle cx="12" cy="16.6" r="1"/></g></svg>'),
+  swap: sfS('<path d="M4.9 11.2a7.2 7.2 0 0 1 12.5-4.4"/><path d="M19.1 12.8a7.2 7.2 0 0 1-12.5 4.4"/>', 1.85).replace("</svg>", '<g fill="currentColor"><path d="M19.4 4.4v4.6h-4.6z"/><path d="M4.6 19.6V15h4.6z"/></g></svg>'),
+  trophy: sfS('<path d="M7.6 4h8.8v5.4a4.4 4.4 0 0 1-8.8 0z"/><path d="M7.6 5.9H5.2v1.3a3.3 3.3 0 0 0 3 3.3M16.4 5.9h2.4v1.3a3.3 3.3 0 0 1-3 3.3"/><path d="M12 13.8v3.4M8.7 20.2h6.6M9.6 17.2h4.8v3H9.6z"/>', 1.8),
+  flame: sfS('<path d="M12 20.8c-3.6 0-6.3-2.5-6.3-6 0-2.9 1.9-4.9 3.4-6.6.3 1.5 1.2 2.6 2.4 3-.4-3.1 1.1-5.8 3.3-7.6.3 2.5 1.6 4.2 2.9 5.8 1 1.2 1.5 2.5 1.5 4.3 0 4.1-3 7.1-7.2 7.1z"/>', 1.8),
+  flameF: sfF('<path d="M12 21.2c-3.9 0-6.8-2.7-6.8-6.5 0-3.1 2-5.3 3.7-7.1.3 1.6 1.3 2.8 2.6 3.2-.4-3.4 1.2-6.2 3.6-8.2.3 2.7 1.7 4.5 3.1 6.2 1.1 1.3 1.6 2.7 1.6 4.6 0 4.4-3.2 7.8-7.8 7.8z"/>'),
+  snow: sfS('<path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/><path d="M9.6 4.6L12 6.6l2.4-2M9.6 19.4L12 17.4l2.4 2M4.6 10.6l3-.9-.7-3M19.4 13.4l-3 .9.7 3M19.4 10.6l-3-.9.7-3M4.6 13.4l3 .9-.7 3"/>', 1.7),
+  dots: sfF('<circle cx="5.4" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.6" cy="12" r="1.75"/>'),
+  menu: sfS('<path d="M4.4 7h15.2M4.4 12h15.2M4.4 17h15.2"/>', 1.9),
+  trash: sfS('<path d="M4.4 6.6h15.2M9.4 6.6V5.1c0-.9.7-1.6 1.6-1.6h2c.9 0 1.6.7 1.6 1.6v1.5"/><path d="M6.4 6.6l.8 12.1c.1 1.1 1 1.9 2 1.9h5.6c1 0 1.9-.8 2-1.9l.8-12.1M10.1 10.4v6.4M13.9 10.4v6.4"/>', 1.8),
+  gear: sfS('<path d="M18.94 10.10 L21.26 10.38 L21.26 13.62 L18.94 13.90 L18.25 15.57 L19.69 17.41 L17.41 19.69 L15.57 18.25 L13.90 18.94 L13.62 21.26 L10.38 21.26 L10.10 18.94 L8.43 18.25 L6.59 19.69 L4.31 17.41 L5.75 15.57 L5.06 13.90 L2.74 13.62 L2.74 10.38 L5.06 10.10 L5.75 8.43 L4.31 6.59 L6.59 4.31 L8.43 5.75 L10.10 5.06 L10.38 2.74 L13.62 2.74 L13.90 5.06 L15.57 5.75 L17.41 4.31 L19.69 6.59 L18.25 8.43Z"/><circle cx="12" cy="12" r="3.1"/>', 1.6),
+  link: sfS('<path d="M10.4 13.6a3.7 3.7 0 0 0 5.2 0l3-3a3.7 3.7 0 0 0-5.2-5.2l-1.3 1.3"/><path d="M13.6 10.4a3.7 3.7 0 0 0-5.2 0l-3 3a3.7 3.7 0 0 0 5.2 5.2l1.3-1.3"/>', 1.9),
+  down: sfS('<path d="M12 4.4v15M6.3 13.7l5.7 5.7 5.7-5.7"/>', 1.9),
+  dumbbell: sfF('<rect x="1.8" y="9.1" width="2.7" height="5.8" rx="1.2"/><rect x="4.9" y="6.6" width="3.3" height="10.8" rx="1.5"/><rect x="8" y="10.9" width="8" height="2.2" rx=".6"/><rect x="15.8" y="6.6" width="3.3" height="10.8" rx="1.5"/><rect x="19.5" y="9.1" width="2.7" height="5.8" rx="1.2"/>'),
+  list: sfS('<path d="M9.2 6.6h10.6M9.2 12h10.6M9.2 17.4h10.6"/>', 1.9).replace("</svg>", '<g fill="currentColor"><circle cx="4.9" cy="6.6" r="1.4"/><circle cx="4.9" cy="12" r="1.4"/><circle cx="4.9" cy="17.4" r="1.4"/></g></svg>'),
+  addEx: sfS('<path d="M4.2 6.4h12.6M4.2 11.6h9M4.2 16.8h6M17.6 13.6v7.2M14 17.2h7.2"/>', 1.9),
+  restart: sfS('<path d="M19.1 12A7.1 7.1 0 1 1 12 4.9"/>', 2.1).replace("</svg>", '<path fill="currentColor" d="M15.3 4.9l-4.1-2.9v5.8z"/></svg>'),
+  chev: sfS('<path d="M9.2 5.4l6.6 6.6-6.6 6.6"/>', 2.1),
+  back: sfS('<path d="M14.8 5.4L8.2 12l6.6 6.6"/>', 2.3),
+  chevD: sfS('<path d="M5.4 9.2l6.6 6.6 6.6-6.6"/>', 2.1),
+  share: sfS('<path d="M12 14.6V3.6M8.2 7.2L12 3.4l3.8 3.8"/><path d="M8.6 10H7.2c-1.2 0-2.2 1-2.2 2.2v6.6c0 1.2 1 2.2 2.2 2.2h9.6c1.2 0 2.2-1 2.2-2.2v-6.6c0-1.2-1-2.2-2.2-2.2h-1.4"/>', 1.8),
+  undo: sfS('<path d="M8.8 14.6L4.4 10.2l4.4-4.4"/><path d="M4.6 10.2h9.6a5.6 5.6 0 0 1 0 11.2h-3.4"/>', 1.9),
+  dup: sfS('<rect x="8.4" y="8.4" width="11.6" height="11.6" rx="2.4"/><path d="M15.6 8.4V6.4c0-1.3-1.1-2.4-2.4-2.4H6.4C5.1 4 4 5.1 4 6.4v6.8c0 1.3 1.1 2.4 2.4 2.4h2"/>', 1.8),
+  flag: sfS('<path d="M5.6 21V4.4"/><path d="M5.6 4.6c4.2-1.8 6.6 1.8 12.6 0v9.6c-6 1.8-8.4-1.8-12.6 0"/>', 1.8),
+  target: sfS('<circle cx="12" cy="12" r="8.8"/><circle cx="12" cy="12" r="5"/>', 1.8).replace("</svg>", '<circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>'),
+  stopwatch: sfS('<circle cx="12" cy="13.4" r="7.6"/><path d="M12 13.4V9.2M9.8 2.8h4.4M18 6.8l1.3-1.3"/>', 1.8),
+  up: sfS('<path d="M12 19.6v-15M6.3 10.3L12 4.6l5.7 5.7"/>', 2.4),
+  dn: sfS('<path d="M12 4.4v15M6.3 13.7l5.7 5.7 5.7-5.7"/>', 2.4),
+  eye: sfS('<path d="M2.6 12C4.7 7.7 8 5.6 12 5.6s7.3 2.1 9.4 6.4c-2.1 4.3-5.4 6.4-9.4 6.4S4.7 16.3 2.6 12z"/><circle cx="12" cy="12" r="3.1"/>', 1.8),
+  eyeOff: sfS('<path d="M2.6 12C4.7 7.7 8 5.6 12 5.6s7.3 2.1 9.4 6.4c-2.1 4.3-5.4 6.4-9.4 6.4S4.7 16.3 2.6 12z"/><circle cx="12" cy="12" r="3.1"/><path d="M4 3.8l16 16.4"/>', 1.8),
+  minimize: sfS('<path d="M5.4 9.2l6.6 6.6 6.6-6.6"/>', 2.2),
+  stack: sfS('<path d="M12 3.6l8.4 4.4L12 12.4 3.6 8z"/><path d="M3.6 12.2l8.4 4.4 8.4-4.4M3.6 16.2l8.4 4.4 8.4-4.4"/>', 1.8)
+};
+// every icon set in the app now draws from SF (the tick inside a set's circle keeps its own drawn-in line)
+Object.assign(IWI, { pause: SF.pause, play: SF.play, skip: SF.skip, next: SF.chev, resume: SF.restart, x: SF.x, drop: SF.down, plus: SF.plus, swap: SF.swap,
+  target: SF.target, info: SF.info, dup: SF.dup, trash: SF.trash, list: SF.list, flag: SF.flag, gear: SF.gear, menu: SF.menu, fire: SF.flame, ss: SF.link, mini: SF.minimize });
+Object.assign(IWI2, { hist: SF.hist, note: SF.note, rest: SF.stopwatch, rec: SF.trophy, back: SF.back, wave: SF.flame });
+Object.assign(IWI3, { resume: SF.restart, all: SF.list, end: SF.x, last: SF.cal, goal: SF.target, chev: SF.chev, dots: SF.dots, plus: SF.plus, clock: SF.stopwatch, stack: SF.stack });
+Object.assign(IWI19, { up: SF.up, dn: SF.dn });
+Object.assign(IWNT, { undo: SF.undo, share: SF.share, more: SF.dots });
+Object.assign(W5I, { plus: SF.plus, play: SF.play, hist: SF.hist, cal: SF.cal, swap: SF.swap });
+Object.assign(W7SF, { dumbbell: SF.dumbbell, addc: SF.addEx, list: SF.list, cycle: SF.cal });
+Object.assign(I, { more: SF.dots, plus: SF.plus, cal: SF.cal, back: SF.back, x: SF.x, tick: SF.check, menu: SF.menu, trash: SF.trash, pause: SF.pause, play: SF.play,
+  info: SF.info, hist: SF.hist, swap: SF.swap, ss: SF.link, dup: SF.dup, flag: SF.flag, gear: SF.gear, pencil: SF.note, fire: SF.flame, clock: SF.stopwatch });
+// the History page's Show less pill and the sheet's back button
+(() => { const b = document.querySelector("#sheet .shd .ib"); if (b && b.dataset.a === "sheetBack") b.innerHTML = SF.back; })();
+
+// ----- the bar at the bottom of a workout, like Apple Fitness: a grabber, a round pause, the time with hundredths -----
+{ const _vl21 = vLog; vLog = function () { let h = _vl21.apply(this, arguments);
+  if (typeof h !== "string") return h; const s = activeSession();
+  h = h.replace(/<span id="clock">[^<]*<\/span>/, '<span id="iwclk">' + (s ? iwHund(elapsed(s)) : "00:00.00") + "</span>");
+  return h; }; }
+(function iwClk() { const el = document.getElementById("iwclk"); if (el) { const s = activeSession(); if (s) { const t = iwHund(elapsed(s)); if (el.textContent !== t) el.textContent = t; } }
+  requestAnimationFrame(iwClk); })();
+
+// ----- the pause card: the screen behind turns black and white; the resume arrow takes the day's colour -----
+const IWPZC = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
+{ const _ps21 = iwPauseSheet; iwPauseSheet = function () { const r = _ps21.apply(this, arguments); const s = activeSession();
+  const b = document.querySelector("#sheet .pz-go"); if (b && s) b.style.setProperty("--pzc", IWPZC[iwKind(s, Math.max(0, Math.min(s.items.length - 1, LOGI)))] || "#FFCC33");
+  return r; }; }
+{ const _os21 = openSheet; openSheet = function (title, sub, html, opts) { const nm = (opts && opts.name) || title;
+  document.body.classList.toggle("pzgray", nm === "iwpause"); return _os21.apply(this, arguments); }; }
+{ const _cs21 = closeSheet; closeSheet = function () { document.body.classList.remove("pzgray"); return _cs21.apply(this, arguments); }; ACT.closeSheet = closeSheet; }
+
+// ----- Records: only your PR, and the day you did it -----
+function vIwRec() {
+  const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, { H, demo } = iwHistAll(P.ex);
+  let h = '<div class="r9 r21" style="--c1:' + C[0] + ";--c2:" + C[1] + '"><div class="r9-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button><h1>" + esc(iwNmS(ex.n, 22)) + "</h1><span></span></div>";
+  h += '<h2 class="r9-tt">Records' + (demo ? IWSAMP : "") + "</h2>";
+  if (!H.length) return h + '<p class="r9-no">No PR yet. Your first workout sets it.</p></div>';
+  const S = iwRecStats(H, bw), pr = bw ? S.mr : S.hv, t = iwDT(pr.d);
+  const day = N4WD[t.getDay()] + ", " + t.getDate() + " " + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "");
+  h += '<div class="r21-c"><span class="r21-k">PR</span><b class="r21-v">' + (bw ? pr.reps + "<small> reps</small>" : fmtKg(pr.kg) + "<small> kg</small><u>×</u>" + pr.reps + "<small> reps</small>") + "</b>"
+    + '<div class="r21-d">' + iwDTile(pr.d) + '<span><b>' + day + "</b><i>" + iwAgo(pr.d).replace(/^./, c => c.toUpperCase()) + "</i></span></div></div>";
+  if (demo) h += '<p class="r9-f">Sample numbers until you log this exercise twice.</p>';
+  return h + "</div>";
+}
+
+// ----- the mini player: Warm-up gets a flame, Cool-down a snowflake -----
+{ const _pm21 = paintMini; paintMini = function () { const r = _pm21.apply(this, arguments);
+  const e = document.querySelector("#mini .m19-i.e"), s = activeSession(); if (e && s) { const cool = pickLogi(s) >= s.items.length; e.innerHTML = cool ? SF.snow : SF.flameF; e.classList.toggle("cool", cool); }
   return r; }; }
