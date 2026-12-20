@@ -19,8 +19,6 @@ const W5I = {
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/></svg>',
 };
 function w5weekStart(d) { const mon = n4c().wkStart === "mon"; return addDays(d, -((dow(d) + (mon ? 6 : 0)) % 7)); }
-function w5nextDay(d) { for (let i = 1; i <= 7; i++) { const x = addDays(d, i), dk = dayKeyFor(x); if (dk) return { x, dk }; } return null; }
-const w5when = (x, d) => x === addDays(d, 1) ? "tomorrow" : WEEKDAYS[dow(x)];
 
 // ---------- WORKOUT (15.3: the wallet) ----------
 // Seven cards, one for each of the next seven days. The next workout is open on top; the rest are
@@ -61,7 +59,6 @@ const W7SF = {
 const W7SUNRISE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.6a5 5 0 0 0-5 5h10a5 5 0 0 0-5-5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17.6h18M6 20.4h12M12 3.4v2.8M4.6 8.4l1.9 1.6M19.4 8.4l-1.9 1.6"/></g></svg>';
 const W7SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></g></svg>';
 function w7restIcon() { const h = new Date().getHours(); return h >= 5 && h < 12 ? ["sunrise", W7SUNRISE] : h >= 12 && h < 18 ? ["sun", W7SUN] : ["moon", W7MOON]; }
-const W7DB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>';
 const W7AMB = { back: "rgba(98,86,255,.55)", chest: "rgba(232,40,96,.5)", legs: "rgba(236,128,28,.5)", rest: "rgba(150,150,160,.28)" };
 const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
 let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 0, i: -1 }, W7PEND = 0;
@@ -95,16 +92,6 @@ function w7card(c, i) {
     + '<div class="w7-top"><span class="w7-name">' + esc(c.title) + '</span><span class="w7-eb">' + esc(c.eb) + '</span><span class="w7-when">' + esc(c.when) + "</span></div>"
     + (c.k ? "" : '<span class="w7-sub">Recovery is part of the plan</span>')
     + '<b class="w7-t">' + esc(c.title).replace(" + ", " +<br>") + '</b><div class="w7-btns">' + btn + "</div></div>";
-}
-function w7recent() {
-  const all = sessionsSorted().filter(s => s.endTs && sessionSets(s.id).length).slice(-3).reverse();
-  if (!all.length) return "";
-  const d = today(), lab = x => x === d ? "Today" : x === addDays(d, -1) ? "Yesterday" : daysBetween(x, d) < 7 ? WEEKDAYS[dow(x)] : Number(x.slice(8)) + " " + MONTHS[Number(x.slice(5, 7)) - 1];
-  return '<div class="w7-rh"><b>Recent Workouts</b><button class="w7-all press" data-a="history">Show All</button></div><div class="w7-rl">'
-    + all.map(s => {
-      const n = sessionSets(s.id).length, m = Math.max(1, sessDur(s)), kd = s.dayKey && DAYS[s.dayKey] ? w7kind(s.dayKey) : "rest";
-      return '<button class="w7-r press" data-a="viewSession" data-id="' + s.id + '"><i class="w7-ri w7-' + kd + '">' + W7DB + '</i><span class="w7-rm"><b>' + esc(s.name) + "</b><span>" + n + " sets · " + m + ' min</span></span><span class="w7-rd">' + lab(s.d) + "</span></button>";
-    }).join("") + "</div>";
 }
 function vWorkout5() {
   const days = w7days(), key = days[0].x + days.map(c => c.k || "r").join("");
@@ -272,7 +259,6 @@ function w5data() {
   const total = weeks.reduce((a, w) => a + w.n, 0);
   return W5D = { key: N4TODAY + n4c().wkStart, weeks, lifts, prs, streak, total, first };
 }
-const w5r = v => Math.round(v * 2) / 2;
 const w5range = W => { const a = W.s, b = W.e > N4TODAY ? N4TODAY : W.e, ma = MONTHS[+a.slice(5, 7) - 1], mb = MONTHS[+b.slice(5, 7) - 1]; return +a.slice(8) + (ma === mb ? "" : " " + ma) + " to " + +b.slice(8) + " " + mb; };
 
 // ---------- PROGRESS ----------

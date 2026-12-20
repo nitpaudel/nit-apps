@@ -70,7 +70,6 @@ const I = {
 };
 
 // ----- small things -----
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200); }
 let hapticEl = null;
 function haptic() {
   try {
@@ -132,7 +131,6 @@ const MZOOM = { Neck: 9, Traps: 15, "Front Delts": 20, "Side Delts": 20, "Rear D
 const zoomBody = (inner, m) => '<div class="mzoom" style="--zy:' + (MZOOM[m] || 45) + '%">' + inner + "</div>";
 function muscleThumb(m) { return '<img class="ti" loading="lazy" decoding="async" alt="" src="thumbs-v3/m-' + encodeURIComponent(m) + '.webp">'; }
 
-const shortName = id => { let n = ((getEx(id) || {}).n || "").split(",")[0].trim(); const t = n.replace(/^(Dumbbell|Barbell|Cable|Machine|Smith|Standing|Seated|One-arm|Chest-supported|Weighted|Single-arm)\s+/i, ""); if (t.split(" ").length >= 2) n = t; n = n.charAt(0).toUpperCase() + n.slice(1); return n.length > 13 ? n.slice(0, 12) + "…" : n; };
 function rirFor(ex, it, week, n) { const d = rirTargets(ex, it, week, n); if (it.rirs) for (let k = 0; k < n; k++) if (it.rirs[k] != null) d[k] = it.rirs[k]; return d; }
 // first-time starting weights (kg; dumbbells are per hand). Light on purpose: week 1 and 2 stop with 3 reps left.
 const START = { squat: 40, smith_squat: 30, leg_press: 60, leg_press_high: 50, bulgarian: 8, leg_ext: 25, leg_curl: 25, rdl: 40, good_morning: 20, hip_thrust: 40, abductor: 30, calf_standing: 30, calf_seated: 20, lunge: 8, neck_flex: 5, neck_side: 2.5,
@@ -174,24 +172,9 @@ function rowsFor(sess, i) {
 }
 function loggedByIdx(sess, exId) { const out = {}; sessionSets(sess.id).filter(x => x.exId === exId).forEach(x => { out[x.idx] = x; }); return out; }
 function warmLogged(sess, exId) { const out = {}; sessionAllSets(sess.id).filter(x => x.exId === exId && x.w).forEach(x => { out[x.idx] = x; }); return out; }
-const autoTxt = (r, ex) => (r.kg ? fmtKg(r.kg) + " kg × " : "") + (r.reps != null ? r.reps : (r.lo === r.hi ? r.lo : r.lo + "-" + r.hi)) + (r.kg ? "" : ex.t ? " sec" : " reps");
 
 // ===== render =====
 function blurAll() { const a = document.activeElement; if (a && a !== document.body && a.blur && !(a.closest && a.closest("#sheet"))) a.blur(); }
-function tabXfade() {
-  const m = $("#main"); if (!m || !m.firstChild || matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
-  const r = m.getBoundingClientRect(), cs = getComputedStyle(m), y = m.scrollTop, ov = document.createElement("div");
-  ov.className = m.className + " xfade"; ov.setAttribute("aria-hidden", "true");
-  ov.style.cssText = "position:fixed;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;overflow:hidden;pointer-events:none;z-index:1;padding:" + cs.padding + ";box-sizing:border-box";
-  while (m.firstChild) ov.appendChild(m.firstChild);
-  m.after(ov); ov.scrollTop = y;
-  return () => {
-    const ease = "cubic-bezier(.2,.8,.2,1)";
-    ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-out", fill: "forwards" }).onfinish = () => ov.remove();
-    m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 230, easing: ease });
-    setTimeout(() => ov.remove(), 600);
-  };
-}
 function render() {
   clearWeekCache(); clearDayCache(); blurAll(); if (GP && !SHEET) gpClose();
   if (!isStandalone() && !/dev/.test(location.search)) { $("#main").innerHTML = vInstall(); $("#tabs").hidden = true; return; }
@@ -341,14 +324,6 @@ function dayRatingCalc(d) {
   rows.sort((x, y) => (y.mark == null ? -1 : y.mark) - (x.mark == null ? -1 : x.mark));
   return { total, parts, rows, planSets: pSets, doneSets: logged.length, onPlan, extraSets, planEx: pExN, doneEx, rest: !planSets };
 }
-// The week is just the average of the days that had a plan. Rest days sit it out.
-function weekAvgScore(d0) {
-  let sum = 0, n = 0;
-  const t = today();
-  for (let i = 0; i < 7; i++) { const x = addDays(d0, i); if (x > t) break;   // days still to come do not count yet
-    const r = dayRating(x); if (r && !r.live) { sum += r.total; n++; } }
-  return n ? Math.round(sum / n) : 0;
-}
 // Four parts, 100 points. Volume 40, Consistency 30, Coverage 20, Progress 10.
 const PRO_TARGET = 5;
 function scoreParts(st) {
@@ -362,26 +337,8 @@ function scoreParts(st) {
   parts.forEach(p => { p.fr = f(p.a, p.b); p.pts = p.fr * p.max; });
   return { parts, total: Math.round(parts.reduce((s, p) => s + p.pts, 0)) };
 }
-function weekScore(done, plan) { return scoreParts({ done, plan, ddays: 0, pdays: 0, recs: 0 }).total; }
 const BAND = s => s >= 75 ? "Peak" : s >= 40 ? "Building" : "Light";
-const dayScore = st => { const r = st.days.map((x, i) => st.dplan[i] > 0 ? Math.round(100 * Math.min(1, x.sets / st.dplan[i])) : x.sets > 0 ? 100 : 0);
-  return r; };
-// Open ring. size is the box, w the stroke.
-function solidRing(v, frac, sub, color, track, size) {
-  const S2 = size || 104;
-  return '<div class="rv">' + dialSvg(S2, S2 > 120 ? 13 : 10, frac, color, track) + '<div class="rc"><b>' + v + "</b><small>" + sub + "</small></div></div>";
-}
 // Seven thin day bars with the weekday letters under them.
-function weekBars(vals, d0) {
-  const d = today(), mx = Math.max(1, ...vals);
-  let b = '<div class="wkb">', l = '<div class="wkl">';
-  for (let i = 0; i < 7; i++) {
-    const x = addDays(d0, i), h = vals[i] ? Math.max(14, Math.round(vals[i] / mx * 100)) : 0;
-    b += '<i>' + (h ? '<em style="height:' + h + '%"></em>' : "") + "</i>";
-    l += '<span class="' + (x === d ? "on" : "") + '">' + DAY2[dow(x)][0] + "</span>";
-  }
-  return b + "</div>" + l + "</div>";
-}
 function ringSvg(size, stroke, frac, color) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--chip)" stroke-width="' + stroke + '"/>'
@@ -415,40 +372,10 @@ function tileIcon(id) {
   if (id.startsWith("m:")) return muscleThumb(id.slice(2));
   return thumbFor(id.slice(2));
 }
-function tileHtml(id) {
-  const d = today();
-  if (id === "workouts") { const sv = sessionsSorted().filter(s2 => s2.endTs).slice(-7).map(s2 => sessionSets(s2.id).length); return card2("openPage", ' data-k="workouts"', "Workouts", "Last 7 Workouts", barsSvg(sv, "var(--acc)"), sv.length ? sv[sv.length - 1] : "--", "sets"); }
-  if (id === "wtrend") { const tr = trendSeries(weightList()), l7 = tr.filter(x => x.d >= addDays(d, -6)); return card2("openPage", ' data-c="bd" data-k="wtrend"', "Weight Trend", "Last 7 Days", dotLine(l7.map(x => x.trend), "var(--purple)"), tr.length ? tr[tr.length - 1].trend.toFixed(1) : "--", "kg"); }
-  if (id === "weighin" || id === "wohabit") {
-    const w = id === "weighin", days30 = Array.from({ length: 30 }, (_, i) => addDays(d, i - 29)), wk0 = weekSun(d);
-    const n = w ? Object.keys(S.weights).filter(x => x >= wk0).length : sessionsSorted().filter(s2 => s2.d >= wk0 && s2.endTs && sessionSets(s2.id).length).length;
-    return card2("openPage", ' data-k="' + id + '"', w ? "Weigh-In" : "Workouts", "Last 30 Days", '<div class="dots">' + days30.map(x => "<i" + ((w ? S.weights[x] : doneOn(x)) ? (w ? ' class="g"' : ' class="o"') : "") + "></i>").join("") + "</div>", w ? n + "/7" : n, "this week");
-  }
-  if (id === "scale" || id === "bf") { const wl = weightList().filter(x => id === "scale" || x.bf != null).slice(-7), v = x => id === "scale" ? x.kg : x.bf; return card2("openPage", ' data-k="scale"', TILE_NAME(id), "Last 7 Entries", dotLine(wl.map(v), "var(--green)"), wl.length ? v(wl[wl.length - 1]).toFixed(1) : "--", id === "scale" ? "kg" : "%"); }
-  if (id === "waist") { const ws = Object.values(S.waists).sort((a, b) => a.d < b.d ? -1 : 1).slice(-7); return card2("openPage", ' data-c="bd" data-k="waist"', "Waist", "Last 7 Entries", dotLine(ws.map(x => x.inch), "var(--green)"), ws.length ? ws[ws.length - 1].inch : "--", "in"); }
-  if (id.startsWith("m:")) { const m = id.slice(2), v = muscleSets(7, d)[m]; return card2("muscle", ' data-m="' + esc(m) + '"', m, "Last 7 Days", '<div class="thumb mthumb">' + muscleThumb(m) + "</div>", v ? fmtKg(v) : "--", v === 1 ? "set" : "sets"); }
-  const ex = id.slice(2), hs = histFor(ex).slice(-7), v = hs.map(x => Math.max(...x.sets.map(s2 => e1rm(s2.kg || 0, s2.reps))));
-  return card2("openEx", ' data-ex="' + ex + '"', TILE_NAME(id), "Last 7 Workouts", barsSvg(v.map(Math.round), "var(--blue)"), v.length ? fmtKg(Math.round(v[v.length - 1] * 2) / 2) : "--", "kg 1-RM");
-}
-const DASH_SECS = [["insights", "Insights & Analytics"], ["habits", "Habits"], ["body", "Body Metrics"], ["muscles", "Muscle Groups"], ["exercises", "Exercises"]];
-const dashOn = k => !(S.settings.dashHide || []).includes(k);
-const card2 = (act, extra, title, sub, viz, val, unit) => '<button class="ic press" data-a="' + act + '"' + (extra || "") + "><b>" + esc(title) + '</b><span class="p">' + sub + '</span><div class="viz">' + viz + '</div><div class="v">' + val + "<small>" + unit + "</small></div>" + I.chev + "</button>";
 // ===== Dashboard (Apple style) =====
-const D2N = { insights: "Insights & analytics", habits: "Habits", body: "Body metrics", muscles: "Muscle groups", exercises: "Exercises" };
-const D2T = id => ({ workouts: "Workouts", wtrend: "Weight trend", weighin: "Weigh-in", wohabit: "Workouts", scale: "Scale weight", waist: "Waist", bf: "Body fat" })[id] || TILE_NAME(id);
 const D2A = "#0A84FF", D2OFF = "currentColor";
 const d2num = (v, unit) => '<div class="d2n">' + v + (unit ? "<small>" + unit + "</small>" : "") + "</div>";
 const d2sign = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
-// a ring of separate little dashes, one per target item, lit when done
-function tickRing(size, n, lit, big) {
-  const N = n > 0 ? n : 60, c = size / 2, ro = c - 2, len = big ? 11 : 8, w = N > 80 ? 2.2 : N > 40 ? 2.6 : 3;
-  let s = '<svg class="tr" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">';
-  for (let i = 0; i < N; i++) {
-    const a = (i / N) * 2 * Math.PI - Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
-    s += '<line x1="' + (c + ca * (ro - len)).toFixed(2) + '" y1="' + (c + sa * (ro - len)).toFixed(2) + '" x2="' + (c + ca * ro).toFixed(2) + '" y2="' + (c + sa * ro).toFixed(2) + '" stroke="' + (n > 0 && i < lit ? D2A : D2OFF) + '" stroke-width="' + w + '" stroke-linecap="round"/>';
-  }
-  return s + "</svg>";
-}
 // weekly score out of 100: sets count for half, exercises and muscles a quarter each
 // One blue score dial, a coach line, then a Sets card and an Exercises card.
 // Sets / Exercises card with a tick per day of the shown week.
@@ -473,137 +400,12 @@ function d2path(P) {
   }
   return d;
 }
-let D2G = 0;
-function d2chart(vals, W, H, o) {
-  o = o || {}; const pts = vals.map((v, i) => [i, v]).filter(p => p[1] != null);
-  if (!pts.length) return '<svg class="d2v" width="' + W + '" height="' + H + '"><line x1="2" y1="' + (H - 2) + '" x2="' + (W - 2) + '" y2="' + (H - 2) + '" stroke="currentColor" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/></svg>';
-  const lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1])), sp = hi - lo || 1, n = Math.max(vals.length - 1, 1), pad = o.dots ? 4 : 2;
-  const P = pts.map(p => [pad + p[0] / n * (W - pad * 2), hi === lo ? H / 2 : pad + (1 - (p[1] - lo) / sp) * (H - pad * 2 - (o.fill ? 6 : 0))]);
-  const line = d2path(P), id = "d2g" + (++D2G), col = o.color || "currentColor";
-  let s = '<svg class="d2v" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
-  if (o.fill && P.length > 1) s += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".28"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs><path d="' + line + " L" + P[P.length - 1][0].toFixed(1) + " " + H + " L" + P[0][0].toFixed(1) + " " + H + ' Z" fill="url(#' + id + ')"/>';
-  if (P.length > 1) s += '<path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="' + (o.w || 2) + '" stroke-linecap="round" stroke-linejoin="round"/>';
-  if (o.avg) { const a = vals.reduce((x, y) => x + y, 0) / vals.length, ay = hi === lo ? H / 2 : pad + (1 - (a - lo) / sp) * (H - pad * 2 - (o.fill ? 6 : 0)); s += '<line x1="0" y1="' + ay.toFixed(1) + '" x2="' + W + '" y2="' + ay.toFixed(1) + '" stroke="var(--ds)" stroke-width="1.5" stroke-opacity=".55"/>'; }
-  if (o.dots) s += P.map((p, i) => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (i === P.length - 1 ? 3.6 : 2.2) + '" fill="' + col + '"' + (i === P.length - 1 ? "" : ' fill-opacity=".55"') + "/>").join("");
-  else { const L = P[P.length - 1]; s += '<circle cx="' + L[0].toFixed(1) + '" cy="' + L[1].toFixed(1) + '" r="3" fill="' + col + '"/>'; }
-  return s + "</svg>";
-}
-function d2bars(vals, W, H, col) {
-  const n = Math.max(vals.length, 1), mx = Math.max(1, ...vals), bw = 7, gap = (W - n * bw) / Math.max(n - 1, 1);
-  return '<svg class="d2v" width="' + W + '" height="' + H + '" style="color:' + (col || "currentColor") + '">' + (vals.length ? vals.map((v, i) => { const h = Math.max(6, v / mx * H); return '<rect x="' + (i * (bw + Math.min(gap, 9))).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + bw + '" height="' + h.toFixed(1) + '" rx="3.5" fill="currentColor"' + (i === vals.length - 1 ? "" : ' fill-opacity=".3"') + "/>"; }).join("")
-    : Array.from({ length: 7 }, (_, i) => '<rect x="' + i * 14 + '" y="' + (H - 6) + '" width="7" height="6" rx="3" fill="currentColor" fill-opacity=".2"/>').join("")) + "</svg>";
-}
 // change over the last 7 days: newest entry minus the newest entry on or before 7 days ago
-function d2delta(list, key, d) {
-  if (!list.length) return null; const last = list[list.length - 1], cut = addDays(d, -7), old = list.filter(x => x.d <= cut).pop();
-  return old ? last[key] - old[key] : null;
-}
 const CHEV2 = '<span class="cchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></span>';
 const d2card = (act, extra, title, sub, body, foot) => { const musc = /class-musc/.test(extra || ""), ex = (extra || "").replace(" class-musc", ""); return '<button class="d2c press' + (musc ? " musc" : "") + '" data-a="' + act + '"' + ex + '><div class="d2h"><b>' + esc(title) + "</b>" + CHEV2 + '</div><span class="d2s">' + sub + '</span><div class="d2b">' + body + '</div><div class="d2f">' + foot + "</div></button>"; };
 // ===== Home screen =====
-function d2tile(id) {
-  const d = today(), st = weekStats("program", 0), wk0 = st.d0;
-  if (id === "workouts") {
-    return '<button class="d2c press" data-a="openPage" data-c="wo" data-k="workouts"><div class="d2h"><b>Workouts</b>' + CHEV2 + '</div><span class="d2s">This week</span>'
-      + '<div class="d2b"><div class="d2n bl">' + st.ddays + "<small>of " + st.pdays + "</small></div>" + weekBars(st.days.map(x => x.sets), wk0) + "</div></button>";
-  }
-  if (id === "bigscale") {
-    const list = weightList().map(x => ({ d: x.d, v: x.kg })), from = addDays(d, -29);
-    const inR = list.filter(x => x.d >= from), last = inR[inR.length - 1];
-    const avg = inR.length ? inR.reduce((a, x) => a + x.v, 0) / inR.length : null;
-    let h = '<button class="d2c appc press" data-a="openPage" data-c="bd" data-k="scale"><div class="apph"><div class="appt"><b>Scale weight</b><span>Last 30 days</span></div>' + CHEV2 + "</div>";
-    h += '<div class="appg"><div><span><i class="dot"></i>Now</span><b>' + (last ? last.v.toFixed(1) : "--") + '<small>kg</small></b></div><div><span><i class="dot g"></i>Average</span><b>' + (avg ? avg.toFixed(1) : "--") + '<small>kg</small></b></div></div>';
-    h += appleChart(inR, avg, from, d) + "</button>";
-    return h;
-  }
-
-  if (id === "wtrend") {
-    const tr = trendSeries(weightList()), l = tr.slice(-14), last = tr[tr.length - 1], ch = d2delta(tr.map(x => ({ d: x.d, v: x.trend })), "v", d);
-    return d2card("openPage", ' data-c="bd" data-k="wtrend"', "Weight", "Last 14 days", last ? d2chart(l.map(x => x.trend), 140, 46, { fill: 1, w: 2.2, color: "var(--dacc)" }) + d2num(last.trend.toFixed(1), "kg") : nodata(), last ? (ch == null ? "No change yet" : d2sign(ch) + " kg this week") : "");
-  }
-  if (id === "weighin") {
-    const days = Array.from({ length: 60 }, (_, i) => addDays(d, i - 59));
-    let prevW = null;
-    const g = '<div class="dotg">' + days.map(x => {
-      const w2 = S.weights[x];
-      if (!w2) return "<i></i>";                       // nothing logged: stays dark
-      const down = prevW != null && w2.kg < prevW;      // lighter when it dropped
-      prevW = w2.kg;
-      return '<i class="on" style="opacity:' + (down ? ".38" : "1") + '"></i>';
-    }).join("") + "</div>";
-    return d2card("openPage", ' data-c="hb" data-k="weighin"', "Weigh-in", "Last 60 days", g, "");
-  }
-  if (id === "wohabit") {
-    const start = addDays(wk0, -21);
-    let g = '<div class="d2cal">' + ["M", "T", "W", "T", "F", "S", "S"].map(x => "<span>" + x + "</span>").join("");
-    for (let i = 0; i < 28; i++) { const x = addDays(start, i); g += '<i class="' + (x > d ? "fut" : doneOn(x) ? "on" : "") + (x === d ? " today" : "") + '"></i>'; }
-    return d2card("openPage", ' data-k="wohabit"', "Workouts", "Last 4 weeks", g + "</div>", "");
-  }
-  if (id === "scale" || id === "bf" || id === "waist") {
-    const isW = id === "waist", list = isW ? Object.values(S.waists).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: +x.inch })) : weightList().filter(x => id === "scale" || x.bf != null).map(x => ({ d: x.d, v: id === "scale" ? x.kg : x.bf }));
-    const unit = isW ? "in" : id === "bf" ? "%" : "kg", last = list[list.length - 1], ch = d2delta(list, "v", d);
-    return d2card("openPage", ' data-k="' + (isW ? "waist" : "scale") + '"', D2T(id), "Last 7 entries",
-      last ? d2chart(list.slice(-7).map(x => x.v), 150, 54, { fill: 1, w: 2.4, color: "var(--dacc)", dots: 1 }) + '<div class="d2n">' + (+last.v).toFixed(1) + "<small>" + unit + "</small></div>" : nodata(), "");
-  }
-  if (id.startsWith("m:")) {
-    const m = id.slice(2), v = muscleSets(7, d)[m];
-    return d2card("muscle", ' data-m="' + esc(m) + '" class-musc data-c=\"bd\"', m, "Last 7 days",
-      '<div class="mpic">' + muscleThumb(m) + '</div><div class="d2n">' + Math.round(v || 0) + "<small>" + (Math.round(v) === 1 ? "set" : "sets") + "</small></div>", "");
-  }
-  const ex = id.slice(2), hs = histFor(ex).slice(-7), v = hs.map(x => Math.max(...x.sets.map(s2 => e1rm(s2.kg || 0, s2.reps)))), last = v[v.length - 1];
-  return d2card("openEx", ' data-ex="' + ex + '"', D2T(id), "Last 7 workouts",
-    last ? d2chart(v, 150, 54, { fill: 1, w: 2.4, color: "var(--dacc)", dots: 1 }) + '<div class="d2n">' + fmtKg(Math.round(last * 2) / 2) + "<small>kg</small></div>" : nodata(), "");
-}
-function appleChart(pts, avg, from, to) {
-  const W = 330, H = 170, PB = 26, PT = 12, L = 2, R = 4;
-  if (pts.length < 2) return '<div class="appc-e">No Data</div>';
-  const vs = pts.map(p => p.v), lo0 = Math.min(...vs, avg), hi0 = Math.max(...vs, avg), pad = (hi0 - lo0) * .45 || 1;
-  const lo = lo0 - pad, hi = hi0 + pad;
-  const x = i => L + i / (pts.length - 1) * (W - L - R), y = v => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB);
-  const P = pts.map((p, i) => [x(i), y(p.v)]);
-  // the average line as a soft running mean, the way Apple draws the grey comparison
-  const win = 7, A = pts.map((_, i) => { const a = Math.max(0, i - win + 1), sl = vs.slice(a, i + 1); return [x(i), y(sl.reduce((m, v) => m + v, 0) / sl.length)]; });
-  const lineP = d2path(P), lineA = d2path(A), lastP = P[P.length - 1], lastA = A[A.length - 1];
-  let s = '<svg class="appsv" viewBox="0 0 ' + W + " " + H + '">';
-  s += '<defs><linearGradient id="apg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dacc)" stop-opacity=".22"/><stop offset="1" stop-color="var(--dacc)" stop-opacity="0"/></linearGradient></defs>';
-  s += '<path d="' + lineP + " L" + lastP[0].toFixed(1) + " " + (H - PB) + " L" + P[0][0].toFixed(1) + " " + (H - PB) + ' Z" fill="url(#apg)"/>';
-  s += '<line x1="' + lastP[0].toFixed(1) + '" y1="' + PT + '" x2="' + lastP[0].toFixed(1) + '" y2="' + (H - PB) + '" stroke="var(--dmute)" stroke-width="1.5"/>';
-  s += '<path d="' + lineA + '" fill="none" stroke="var(--ds)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".75"/>';
-  s += '<path d="' + lineP + '" fill="none" stroke="var(--dacc)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
-  s += '<circle cx="' + lastA[0].toFixed(1) + '" cy="' + lastA[1].toFixed(1) + '" r="4" fill="var(--ds)"/>';
-  s += '<circle cx="' + lastP[0].toFixed(1) + '" cy="' + lastP[1].toFixed(1) + '" r="4.6" fill="var(--dacc)"/>';
-  // tick dots and the three dates, like Apple's axis
-  const base = H - PB + 6;
-  for (let i = 0; i <= 14; i++) { const tx = L + i / 14 * (W - L - R), big = i === 0 || i === 14; s += '<rect x="' + (tx - 1).toFixed(1) + '" y="' + (base - (big ? 5 : 1)).toFixed(1) + '" width="2" height="' + (big ? 10 : 2) + '" rx="1" fill="var(--dmute)"/>'; }
-  s += '<text x="' + L + '" y="' + (H + 10) + '" class="appax">' + dShort(from) + "</text>";
-  s += '<text x="' + (W - R) + '" y="' + (H + 10) + '" class="appax" text-anchor="end">' + dShort(to) + "</text>";
-  return '<div class="appch">' + s + "</svg></div>";
-}
-const nodata = () => '<div class="d2nd">No Data</div>';
-function vDash() {
-  const d = today(), L = dashLayout(), st = weekStats(RINGMODE, WKOFF);
-  let h = '<div class="d2">' + head("Dashboard", "", '<button class="ib press" data-a="plusMenu" aria-label="Quick add">' + I.plus + '</button><button class="ib press" data-a="dashCustom" aria-label="Customize">' + I.sliders + "</button>") + "</div>";
-  h += '<div class="body-pad">' + heroHtml()
-    + '<div class="d2grid wkg">'
-    + weekMini("Sets", "sets", st.done.sets, st.plan.sets, st.days.map(x => x.sets), st.d0)
-    + weekMini("Exercises", "exlist", st.done.ex.size, st.plan.ex.size, st.days.map(x => x.ex), st.d0)
-    + "</div>"
-    + "";
-  if (storageBroken) h += '<div class="d2bk"><i></i>' + esc(storageBroken) + "</div>";
-  if (0 && activeSession()) h += '<button class="d2p press" data-a="resume"><div class="m"><b>' + esc(activeSession().name) + "</b><span>Workout in progress</span></div><em>Resume</em></button>";
-  if (!S.weights[d]) h += '<button class="d2p press" data-a="weightSheet"><div class="m"><b>Morning weigh-in</b><span>After waking, before eating</span></div><span class="wbox">0.0<i>kg</i></span></button>';
-  const see = {};
-  L.secs.forEach(sec => { if (!sec.tiles.length) return; h += '<div class="d2sec"><h2>' + esc(D2N[sec.k] || DPOOL[sec.k].n) + "</h2>" + (see[sec.k] || "") + '</div><div class="d2grid' + (sec.tiles.length === 1 ? " one" : "") + '">' + sec.tiles.map(d2tile).join("") + "</div>"; });
-  return h + "</div>";
-}
 // ===== Training score page =====
 const I_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
-const SP_ICON = {
-  vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/></svg>',
-  con: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-1.3.5-2.5 1.4-3.8.7 1 1.4 1.5 2.1 1.5C11.6 9.7 11 7 12 3z"/></svg>',
-  cov: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.5 2.5 4.9-5"/></svg>',
-  pro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l5-5 3.5 3.5L20 6"/><path d="M15 6h5v5"/></svg>'
-};
 ACT.scorePage = () => { SPD = today(); openPage({ kind: "score" }); };
 ACT.spWeek = el => { const v = +el.dataset.v; if (WKOFF + v > 0) return; WKOFF += v; haptic(); closeSheet(); renderPage(); };
 ACT.spDay = el => { const id = el.dataset.id; if (id) ACT.viewSession({ dataset: { id } }); };
@@ -626,7 +428,6 @@ ACT.spShare = () => {
   else toast("Sharing is not available here");
 };
 // Ring with the pointer sitting on the end of the arc, the way Nit drew it.
-const NARROW = '<path d="M-5.4 0 H3.2 M-0.2 -3.8 L4.1 0 L-0.2 3.8" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
 function dialSvg(size, w, frac, col, trk, arrow) {
   const m = size / 2, r = (size - w) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
   const C = col || "var(--dacc)", half = (w / 2) / r * 180 / Math.PI;   // the round cap, in degrees
@@ -681,18 +482,6 @@ function edgeTick(el) {
   el.__sc = on;
   el.classList.toggle("scrolled", on);
   document.body.classList.toggle("anyscroll", on);
-}
-function weekMini(title, page, val, tgt, perDay, d0) {
-  return '<button class="d2c press" data-a="openPage" data-c="' + (page === "sets" ? "sets" : page === "exlist" ? "ex" : "wo") + '" data-k="' + page + '"><div class="d2h"><b>' + title + "</b>" + CHEV2 + "</div>"
-    + '<span class="d2s">' + (WKOFF ? "Week of " + dShort(d0) : "This week") + '</span>'
-    + '<div class="d2b"><div class="d2n bl">' + val + (tgt ? "<small>of " + tgt + "</small>" : "") + "</div>" + weekBars(perDay, d0) + "</div></button>";
-}
-function heroHtml() {
-  const st = weekStats(RINGMODE, WKOFF), sc = weekAvgScore(st.d0);
-  return '<button class="tsc press" data-a="scorePage">'
-    + '<div class="tschd"><b>Training score</b>' + CHEV2 + "</div>"
-    + '<div class="tscr"><div class="tsdial">' + dialSvg(134, 25, sc / 100, "#FF9500", "rgba(255,149,0,.15)", 1) + "</div>"
-    + '<div class="tscm"><span>' + (WKOFF ? dShort(st.d0) : "This week") + '</span><div class="tscn"><b>' + sc + "</b><i>/100</i></div></div></div></button>";
 }
 let SPD = null;                                   // which day the score page is showing
 const spDate = () => SPD || today();
@@ -925,7 +714,6 @@ const NSUB = { D: "Today", W: "This week", M: "Last 30 days", Y: "" };
 // dashed dividers between bars: every 6 hours on D, every day on W, every 7 days on M, every 3 months on Y
 const NVSTEP = { D: 6, W: 1, M: 7, Y: 3 };
 const npSpan = r => { const b = npBuckets(r); return r === "D" ? dShort(today()) + " " + today().slice(0, 4) : b.length ? dShort(b[0].s) + " – " + dShort(today()) + " " + today().slice(0, 4) : ""; };
-const weekPlanSets = () => { const st = weekStats("program", 0); return st.plan.sets; };
 
 // ---- Sets ----
 function vSets() {
@@ -1174,7 +962,6 @@ function demoFill() {
     if (dow(x) === 6) S.waists[x] = { id: "demo-t-" + x, d: x, inch: Math.round((31.6 - (WEEKS * 7 - back) / (WEEKS * 7) * 0.9) * 10) / 10, demo: 1 };
   }
 }
-function topExercises() { const c = {}; Object.values(S.sets).forEach(x => { if (!x.w) c[x.exId] = (c[x.exId] || 0) + 1; }); const l = Object.keys(c).sort((a, b) => c[b] - c[a]); ["pullup", "inc_smith_press"].forEach(x => { if (!l.includes(x)) l.push(x); }); return l.slice(0, 2); }
 function recordsHtml() {
   const best = {}; Object.values(S.sets).forEach(x => { if (x.w || !x.kg) return; const v = e1rm(x.kg, x.reps); if (!best[x.exId] || v > best[x.exId].v) best[x.exId] = { v, x }; });
   const l = Object.values(best).sort((a, b) => a.x.d < b.x.d ? 1 : -1).slice(0, 5);
@@ -1228,17 +1015,6 @@ ACT.openPage = el => openPage({ kind: el.dataset.k, ex: el.dataset.ex, m: el.dat
 ACT.openEx = el => openPage({ kind: "exercise", ex: el.dataset.ex });
 ACT.muscle = el => openPage({ kind: "muscle", m: el.dataset.m });
 const dShort = d => +d.slice(8) + " " + MONTHS_LONG[+d.slice(5, 7) - 1].slice(0, 3);
-function barsSvg(vals, color, max) {
-  const W = 110, H = 56, n = Math.max(vals.length, 1), mx = max || Math.max(1, ...vals), bw = Math.min(14, W / (n * 1.6));
-  const x0 = W - n * bw * 1.5;
-  return '<svg width="' + W + '" height="' + H + '">' + vals.map((v, i) => { const h = Math.max(2, v / mx * (H - 4)); return '<rect x="' + (x0 + i * bw * 1.5) + '" y="' + (H - h) + '" width="' + bw + '" height="' + h + '" rx="1.5" fill="' + color + '"/>'; }).join("") + "</svg>";
-}
-function dotLine(vals, color) {
-  if (!vals.length) return '<span class="small">No entries</span>';
-  const W = 120, H = 40, lo = Math.min(...vals), hi = Math.max(...vals), sp = hi - lo || 1;
-  const P = vals.map((v, i) => [vals.length === 1 ? W / 2 : 4 + i * (W - 8) / (vals.length - 1), H - 5 - (hi === lo ? 0.5 : (v - lo) / sp) * (H - 10)]);
-  return '<svg width="' + W + '" height="' + H + '"><polyline points="' + P.map(p => p.join(",")).join(" ") + '" fill="none" stroke="' + color + '" stroke-width="1.6"/>' + P.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.8" fill="var(--card)" stroke="' + color + '" stroke-width="1.5"/>').join("") + "</svg>";
-}
 // weighted sets per muscle over the last n days (main muscle 1, others 0.5)
 function muscleSets(days, d) {
   const from = addDays(d, -(days - 1)), out = {};
@@ -1260,27 +1036,6 @@ ACT.noop = () => toast("Saturday is your rest day");
 ACT.resume = () => { closeSheet(); closeDialog(); STACK = []; PAGE = { kind: "log" }; LOGI = null; renderPage(); };
 
 // ===== Workout preview =====
-function vPreview(dk) {
-  const d = today(), items = itemsForDay(dk, d), lab = ssLabels(items), wk = programWeek(d);
-  const mus = {};
-  items.forEach(it => { const m = tagsOf(it.ex)[0]; mus[m] = mus[m] || { ex: 0, sets: 0 }; mus[m].ex++; mus[m].sets += it.n; });
-  const mins = 10 + Math.round(items.reduce((a, it) => a + it.n * (((getEx(it.ex) || {}).rest || 90) + 45), 0) / 60) + 5;
-  let h = nav(DAYS[dk].name, '<span class="navr"><button class="ib plain" data-a="prevMenu" data-day="' + dk + '" aria-label="Options">' + I.kebab + "</button></span>") + '<div class="body-pad" style="padding-top:0">';
-  h += '<h2 style="margin-top:8px">Target Muscles</h2><div class="tm">' + Object.keys(mus).map(m => '<button class="tmc press" data-a="muscle" data-m="' + esc(m) + '"><div class="thumb">' + muscleThumb(m) + "</div><div><b>" + esc(m) + "</b><span>" + mus[m].ex + " exercise" + (mus[m].ex > 1 ? "s" : "") + "</span><span>" + mus[m].sets + " sets</span></div></button>").join("") + "</div>";
-  h += '<div class="exhead"><div><h2>' + (items.length + 1) + ' Exercises</h2><div class="sub">Estimated workout time is ' + mins + ' min</div></div><button class="ib" data-a="addExDay" data-day="' + dk + '" aria-label="Add exercise">' + I.plus + "</button></div>";
-  h += '<div class="exlist"><div class="exr"><div class="thumb word" style="margin-top:0">Back<br>fix</div><div class="m"><b>Back fix</b><div class="srow">5 moves · about 10 min</div><div class="tags">' + ["Abs", "Lower Back", "Glutes", "Neck"].map(m => '<span class="tag">' + m + "</span>").join("") + "</div></div></div>";
-  items.forEach((it, i) => {
-    const ex = exFor(it); if (!ex) return;
-    const rt = rirFor(ex, it, wk, it.n);
-    h += '<div class="exr"><div class="thumb">' + thumbFor(it.ex) + '</div><div class="m">' + (lab[i] ? '<div class="ssl">Superset ' + lab[i] + "</div>" : "") + "<b>" + esc(ex.n) + "</b>"
-      + rt.map((r, k) => { const rr = it.rr && it.rr[k] ? it.rr[k] : ex.r; return '<div class="srow"><span class="sn">' + (k + 1) + "</span>" + (rr[0] === rr[1] ? rr[0] : rr[0] + "-" + rr[1]) + (ex.t ? " sec" : " reps") + (ex.each ? " each" : "") + '<span class="rir r' + r + '">' + r + "</span></div>"; }).join("")
-      + '<div class="tags">' + tagsOf(it.ex).map(m => '<span class="tag">' + esc(m) + "</span>").join("") + '</div></div><button class="kebab" data-a="exOpts" data-i="' + i + '" data-day="' + dk + '">' + I.kebab + "</button></div>";
-  });
-  h += "</div></div>";
-  const act = activeSession();
-  h += '<div class="bottom">' + (act ? (act.dayKey === dk ? '<button class="big press" data-a="resume">Resume Workout</button>' : '<button class="big soft press" data-a="resume">Resume ' + esc(act.name) + "</button>") : '<button class="big press" data-a="start" data-day="' + dk + '">Start Workout</button>') + "</div>";
-  return h;
-}
 const XP_PLUS = '<button class="ib xp-new" data-a="newExForm" aria-label="New exercise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button>';
 
 // ---- 15.5: make your own exercise (the + at the top of Add Exercise) ----
@@ -1344,80 +1099,13 @@ ACT.emptyWorkout = () => {
 // ===== Logging screen =====
 function fixDone(s, pre, n) { const done = S.fixDone[s.id] || []; return Array.from({ length: n }, (_, i) => done.includes(pre + i)); }
 function exDone(s, i) { const it = s.items[i]; return Object.keys(loggedByIdx(s, it.ex)).length >= it.n; }
-function pickLogi(s) {
-  if (LOGI != null && LOGI >= -1 && LOGI <= s.items.length) return LOGI;
-  if (!sessionSets(s.id).length && !fixDone(s, "f", BACK_FIX.length).every(Boolean)) return -1;
-  for (let i = 0; i < s.items.length; i++) if (!exDone(s, i)) return i;
-  return s.items.length;
-}
-function vLog() {
-  const s = activeSession(); LOGI = pickLogi(s);
-  const P = pauseOf(s);
-  let h = '<div class="lg-top"><div class="lg-bar"><button class="back" data-a="logMenu" aria-label="Workout options">' + I.menu + "</button>"
-    + '<span class="clock' + (P.at ? " paused" : "") + '" id="clock"' + (setOn("showClock") ? "" : " hidden") + ">" + fmtClock(elapsed(s)) + "</span><span style=\"flex:1\"></span>"
-    + '<button class="restw" id="restpill" data-a="restSheet">' + I.watch + '<span id="restt">0:00</span><i class="rbar"><b id="restbar"></b></i></button></div>';
-  const lab = ssLabels(s.items), fixAll = fixDone(s, "f", BACK_FIX.length).every(Boolean);
-  h += '<div class="strip" id="strip"><button class="st' + (LOGI === -1 ? " on" : "") + (fixAll ? " done" : "") + '" data-a="goEx" data-i="-1"><div class="thumb word">Back fix</div>' + (fixAll ? '<span class="ck">' + I.tick + "</span>" : "") + "</button>"
-    + s.items.map((it, i) => '<button class="st' + (LOGI === i ? " on" : "") + (exDone(s, i) ? " done" : "") + '" data-a="goEx" data-i="' + i + '"><div class="thumb">' + tallThumb(it.ex) + '</div><div class="nm">' + esc(shortName(it.ex)) + "</div>" + (lab[i] ? '<span class="ssd">' + lab[i] + "</span>" : "") + (exDone(s, i) ? '<span class="ck">' + I.tick + "</span>" : "") + "</button>").join("")
-    + '<button class="st' + (LOGI === s.items.length ? " on" : "") + '" data-a="goEx" data-i="' + s.items.length + '"><div class="thumb word">Cool down</div></button>'
-    + '<button class="st add" data-a="addEx"><div class="thumb">' + I.plus + "</div></button></div></div>";
-  h += '<div class="lg-body">';
-  if (LOGI === -1) h += vFix(s, "f", "Back fix", "10 min, before anything else", BACK_FIX);
-  else if (LOGI === s.items.length) h += vFix(s, "c", "Cool down", "5 min", COOLDOWN[(DAYS[s.dayKey] || {}).cool || "legs"]) + '<div class="lg-next"><button class="big press" data-a="finish">Finish Workout</button></div>';
-  else h += vExPage(s, LOGI);
-  setTimeout(paintRest, 0);
-  return h + "</div>";
-}
 const tallThumb = id => thumbFor(id);
-function vFix(s, pre, title, sub, list) {
-  const done = fixDone(s, pre, list.length);
-  let h = '<div class="lg-name">' + title + '</div><div class="lg-sub">' + sub + " · " + done.filter(Boolean).length + " of " + list.length + "</div><div style='margin-top:10px'>";
-  h += list.map((x, i) => '<button class="fixrow' + (done[i] ? " done" : "") + '" data-a="fix" data-k="' + pre + i + '"><div class="m"><b>' + esc(x.n) + "</b><span>" + esc(x.dose) + (x.how ? ". " + esc(x.how) : "") + '</span></div><span class="cb' + (done[i] ? " on" : "") + '">' + I.tick + "</span></button>").join("");
-  h += "</div>";
-  if (pre === "f") h += '<div class="lg-next"><button class="big press" data-a="goEx" data-i="0">Start first exercise</button></div>';
-  return h;
-}
 ACT.fix = el => {
   const s = activeSession(); if (!s) return;
   const done = (S.fixDone[s.id] || []).slice(), k = el.dataset.k, i = done.indexOf(k);
   if (i >= 0) done.splice(i, 1); else done.push(k);
   addEvent("fix.done", { sessionId: s.id, done }); haptic(); renderPage(true);
 };
-function vExPage(s, i) {
-  const it = s.items[i], R = rowsFor(s, i); if (!R) return "";
-  const ex = R.ex, bw = ex.eq === "bw", nLogged = Object.keys(R.logged).length, lab = ssLabels(s.items)[i], rirOn = setOn("rirTrack");
-  const wk = s.id + ":" + i, warm = WARM[wk] != null ? WARM[wk] : setOn("warmAuto", false), wsets = (!bw && R.rows[0] && R.rows[0].kg) ? warmupSets(ex, R.rows[0].kg) : [], wl = warmLogged(s, it.ex);
-  const lo = R.rows.length ? Math.min(...R.rows.map(r => r.lo)) : ex.r[0], hi = R.rows.length ? Math.max(...R.rows.map(r => r.hi)) : ex.r[1];
-  let h = (lab ? '<div class="ssl">Superset ' + lab + "</div>" : "") + '<div class="lg-head"><div><div class="lg-name">' + esc(ex.n) + '</div><div class="lg-sub">Set ' + Math.min(nLogged + 1, it.n) + " of " + it.n + "</div></div>"
-    + '<div class="lg-rng"><b>' + (lo === hi ? lo : lo + "-" + hi) + "</b><span>" + (ex.t ? "sec" : "reps") + "</span></div></div>";
-  h += '<div class="pills"><button class="pl wand' + (R.events.length ? " lit" : "") + '" data-a="smartSheet" data-i="' + i + '" aria-label="Smart Progression">' + I.wand + "</button>"
-    + '<button class="pl" data-a="infoSheet" data-ex="' + it.ex + '">' + I.bars + "Info</button>"
-    + (wsets.length ? '<button class="pl' + (warm ? " on" : "") + '" data-a="warm" data-i="' + i + '">' + I.fire + "Warm Up</button>" : "")
-    + '<button class="pl" data-a="targetsSheet" data-i="' + i + '">' + I.target + "Targets</button>"
-    + '<button class="pl" data-a="swapEx" data-i="' + i + '">' + I.swap + "Swap</button>"
-    + '<button class="pl" data-a="exOpts" data-i="' + i + '">' + I.kebab + "</button></div>";
-  const allDone = nLogged >= it.n;
-  h += '<div class="tbl"><div class="th"><span>Set</span><span>Auto ' + I.swap + "</span><span>" + (bw ? "" : "kg") + "</span><span>" + (ex.t ? "Sec" : "Reps") + '</span><button class="cb hcb' + (allDone ? " on" : "") + '" data-a="logAll" data-i="' + i + '" aria-label="Log all sets">' + I.tick + "</button></div>";
-  if (warm) wsets.forEach((w, k) => {
-    const st = wl[k];
-    h += '<div class="tr warm' + (st ? " done" : "") + '"><span class="sb">W</span><span class="auto">' + fmtKg(w[0]) + " kg × " + w[1] + '</span><span class="cell"><span class="cellb ph">' + fmtKg(w[0]) + '</span></span><span class="cell"><span class="cellb ph">' + w[1] + '</span></span>'
-      + '<button class="cb' + (st ? " on" : "") + '" data-a="warmTick" data-i="' + i + '" data-k="' + k + '" data-kg="' + w[0] + '" data-r="' + w[1] + '">' + I.tick + "</button></div>";
-  });
-  R.rows.forEach((r, k) => {
-    const st = R.logged[k], dk = s.id + ":" + i + ":" + k, dr = DRAFT[dk] || {}, pr = PENDRIR[dk], rirShow = st ? (st.rir != null ? st.rir : r.rir) : (pr != null ? pr : r.rir);
-    h += '<div class="tr' + (st ? " done" : "") + '" data-i="' + i + '" data-k="' + k + '"><span class="sb">' + (k + 1) + '</span><span class="auto' + (r.adjusted ? " adj" : "") + '">' + autoTxt(r, ex) + (rirOn ? "<br>" + r.rir + " RIR" : "") + "</span>"
-      + '<span class="cell">' + (bw ? '<div class="bw">BW</div>' : cellBtn(i, k, "kg", st ? fmtKg(st.kg) : dr.kg, r.kg != null ? fmtKg(r.kg) : "")) + "</span>"
-      + '<span class="cell">' + cellBtn(i, k, "reps", st ? st.reps + (st.p ? "+" + st.p : "") : (dr.reps != null && dr.reps !== "" ? dr.reps + (dr.p ? "+" + dr.p : "") : null), String(r.reps != null ? r.reps : r.lo)) + (rirOn && rirShow != null ? '<button class="rir r' + Math.min(6, rirShow) + '" data-a="kpOpen" data-i="' + i + '" data-k="' + k + '" data-f="reps">' + (rirShow >= 6 ? "6+" : rirShow) + "</button>" : "") + "</span>"
-      + '<button class="cb' + (st ? " on" : "") + '" data-a="tick" data-i="' + i + '" data-k="' + k + '">' + I.tick + "</button></div>";
-    { const nt = st ? st.note : dr.note; if (nt) h += '<div class="setnote" data-a="kpOpen" data-i="' + i + '" data-k="' + k + '" data-f="reps">' + esc(nt) + "</div>"; }
-    if (st && bw) h += '<div class="qrow"><button class="clean' + (st.q !== "cheated" ? " on" : "") + '" data-a="q" data-id="' + st.id + '" data-v="clean">Clean</button><button class="cheated' + (st.q === "cheated" ? " on" : "") + '" data-a="q" data-id="' + st.id + '" data-v="cheated">Cheated</button></div>';
-  });
-  h += '<button class="addset press" data-a="addSet" data-i="' + i + '">' + I.plus + "</button></div>";
-  h += '<div class="cue"><b>How to:</b> ' + esc(ex.cue) + "</div>";
-  const p = partnerIndex(s.items, i), next = i + 1 < s.items.length ? i + 1 : s.items.length;
-  h += '<div class="lg-next">' + (p >= 0 && lab.endsWith("1") ? '<button class="big soft press" data-a="goEx" data-i="' + p + '">Go to ' + esc((getEx(s.items[p].ex) || {}).n) + "</button>" : '<button class="big' + (exDone(s, i) ? "" : " soft") + ' press" data-a="goEx" data-i="' + next + '">' + (next >= s.items.length ? "Cool down and finish" : "Next exercise") + "</button>") + "</div>";
-  return h;
-}
 ACT.goEx = el => { kpClose(true); LOGI = +el.dataset.i; haptic(); $("#page").scrollTop = 0; renderPage(); const on = $("#strip .st.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); };
 ACT.warm = el => { const s = activeSession(), k = s.id + ":" + el.dataset.i; WARM[k] = !WARM[k]; renderPage(true); };
 ACT.warmTick = el => {
@@ -1611,22 +1299,8 @@ ACT.applyEdit = el => {
 const optRow = (icon, title, sub, act, extra, cls) => '<button class="opt' + (cls ? " o-" + cls : "") + '" data-a="' + act + '"' + (extra || "") + '><span class="oi">' + icon + '</span><div class="m"><b>' + title + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>" + (cls === "chev" ? I.chev : "") + "</button>";
 ACT.logMenu = () => { const s = activeSession(), P = pauseOf(s); openSheet("Workout Options", "", optRow(P.at ? I.play : I.pause, P.at ? "Resume workout" : "Pause workout", "", "pauseToggle") + optRow(I.mini, "Minimize workout", "", "minimize") + optRow(I.flag, "Finish workout", "", "finish") + optRow(I.gear, "Workout settings", "", "wsettings", "", "chev") + optRow(I.plus, "Add exercise", "", "addEx") + optRow(I.trash, "Discard workout", "", "discard", "", "red")); };
 ACT.minimize = () => { closeSheet(); PAGE = null; STACK = []; renderPage(); render(); };
-ACT.finish = () => {
-  const s = activeSession(); if (!s) return; if (KP) kpClose(); closeSheet();
-  const tot = s.items.length, touched = s.items.filter((it, i) => Object.keys(loggedByIdx(s, it.ex)).length).length;
-  if (tot && s.items.every((it, i) => exDone(s, i))) return finishNow();
-  openDialog("Finish this workout?", "<p>You've logged " + touched + " of " + tot + " exercises. Log All Sets saves every set using the numbers on screen. Log Only Completed Sets keeps just the ones you ticked.</p>"
-    + '<button class="big soft" data-a="finishAll">Log All Sets</button><button class="big" data-a="finishDone">Log Only Completed Sets</button>');
-};
 ACT.finishAll = () => { const s = activeSession(); s.items.forEach((_, i) => fillSets(s, i)); closeDialog(); finishNow(); };
 ACT.finishDone = () => { closeDialog(); const s = activeSession(); if (!sessionSets(s.id).length) { addEvent("entity.deleted", { ref: s.id }); rebuild(); stopRest(); PAGE = null; STACK = []; render(); toast("Nothing was logged, so the workout was removed"); return; } finishNow(); };
-function finishNow() {
-  const s = activeSession(); if (!s) return;
-  addEvent("session.finished", { sessionId: s.id }); stopRest(); wakeOff(); haptic(); syncNow();
-  try { localStorage.removeItem(pauseKey(s)); } catch (_) {}
-  PAGE = null; STACK = []; LOGI = null; TAB = "dashboard"; render();
-  ACT.viewSession({ dataset: { id: s.id } }, true);
-}
 ACT.discard = el => {
   if (el && el.dataset && el.dataset.sure !== "1" && el.classList) { el.dataset.sure = "1"; $("b", el).textContent = "Tap again to delete"; return; }
   const s = activeSession(); if (s) { addEvent("entity.deleted", { ref: s.id }); try { localStorage.removeItem(pauseKey(s)); } catch (_) {} } rebuild(); closeSheet(); closeDialog(); stopRest(); wakeOff(); PAGE = null; STACK = []; render();
@@ -1673,22 +1347,7 @@ const fmtRest = sec => sec >= 60 ? Math.floor(sec / 60) + " min" + (sec % 60 ? "
 let REST = null, restIv = null, AC = null, wake = null;
 const restLeft = () => { const t = Math.max(0, Math.ceil((REST.end - Date.now()) / 1000)); return Math.floor(t / 60) + ":" + pad2(t % 60); };
 function ensureAudio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (_) {} }
-function beep() {
-  try { ensureAudio(); if (!AC) return; const now = AC.currentTime, vol = S.settings.vol == null ? 0.6 : S.settings.vol;
-    [0, 0.22].forEach((dt, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = i ? 880 : 660;
-      g.gain.setValueAtTime(0.0001, now + dt); g.gain.exponentialRampToValueAtTime(0.25 * vol + 0.001, now + dt + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.5);
-      o.connect(g).connect(AC.destination); o.start(now + dt); o.stop(now + dt + 0.55); }); } catch (_) {}
-}
-function startRest(sec) { ensureAudio(); REST = { end: Date.now() + sec * 1000, total: sec * 1000, rang: false }; try { localStorage.setItem("nitfit:rest", JSON.stringify(REST)); } catch (_) {} clearInterval(restIv); restIv = setInterval(paintRest, 250); paintRest(); wakeOn(); }
 function stopRest() { REST = null; clearInterval(restIv); try { localStorage.removeItem("nitfit:rest"); } catch (_) {} paintRest(); if (!(activeSession() && setOn("keepAlive"))) wakeOff(); }
-function paintRest() {
-  const pill = $("#restpill"), t = $("#restt"), bar = $("#restbar");
-  if (!REST) { if (pill) { pill.className = "restw"; t.textContent = "0:00"; bar.style.width = "0"; } return; }
-  const left = REST.end - Date.now();
-  if (left <= 0 && !REST.rang) { REST.rang = true; beep(); haptic(); setTimeout(() => { if (REST && REST.rang) stopRest(); }, 5000); }
-  if (pill) { pill.className = "restw " + (REST.rang ? "done" : "on"); t.textContent = REST.rang ? "Go" : restLeft(); bar.style.width = REST.rang ? "100%" : Math.max(0, Math.min(100, left / REST.total * 100)) + "%"; }
-  if (SHEET === "rest") { const x = $("#restBig"); if (x) x.textContent = REST.rang ? "0:00" : restLeft(); }
-}
 ACT.restSheet = () => openSheet("Rest Timer", "Soft chime when it ends", '<div id="restBig" style="font-size:56px;font-weight:500;text-align:center;margin:14px 0;font-variant-numeric:tabular-nums">' + (REST ? restLeft() : "0:00") + '</div><div class="tg"><button data-a="restAdd" data-v="-15">− 15 s</button><button data-a="restAdd" data-v="15">+ 15 s</button><button data-a="restSkip">Skip</button></div>', { name: "rest" });
 ACT.restAdd = el => { if (!REST) startRest(0); REST.end += +el.dataset.v * 1000; REST.total = Math.max(REST.total, REST.end - Date.now()); REST.rang = false; paintRest(); };
 ACT.restSkip = () => { stopRest(); closeSheet(); };
@@ -1893,21 +1552,9 @@ document.addEventListener("click", e => { const el = e.target.closest("[data-a]"
   $("#importIn").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; try { const n = await importExport(JSON.parse(await f.text())); toast(n + " entries loaded"); render(); } catch (er) { toast(er.message || "Could not read that file"); } e.target.value = ""; });
 });
 
-
 // ===== app keypad (no iPhone keyboard while logging) =====
-// one layout for every keypad:  1 2 3 [hide] / 4 5 6 [delete] / 7 8 9 [extra] / [corner] 0 0 [go]
-function padGrid(act, hideAct, extra, corner, go, note) {
-  const k = v => '<button class="kk" data-a="' + act + '" data-v="' + v + '">' + v + "</button>";
-  const hide = '<button class="ks" data-a="' + hideAct + '" aria-label="Hide keypad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M7 8h.01M11 8h.01M15 8h.01M7 11h10M9 19l3 2 3-2"/></svg></button>';
-  const del = '<button class="kk del" data-a="' + act + '" data-v="del" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 4.6h-9.1c-.56 0-1.09.23-1.46.64L4.2 11.03a1.42 1.42 0 0 0 0 1.94l5.64 5.79c.37.41.9.64 1.46.64h9.1c1.05 0 1.9-.85 1.9-1.9V6.5c0-1.05-.85-1.9-1.9-1.9z"/><path d="M12.7 9.7l5.1 4.6M17.8 9.7l-5.1 4.6"/></svg></button>';
-  return '<div class="kp-grid">' + k(1) + k(2) + k(3) + hide + k(4) + k(5) + k(6) + (note || '<span class="ks dim"></span>') + k(7) + k(8) + k(9) + extra + corner + k(0) + del + go + "</div>";
-}
 
 let KP = null;
-function cellBtn(i, k, f, val, ph) {
-  const has = val != null && val !== "", on = KP && KP.i === i && KP.k === k && (KP.f === f || (f === "reps" && (KP.f === "p" || KP.f === "rir")));
-  return '<button class="cellb' + (has ? "" : " ph") + (on ? " act" : "") + '" data-a="kpOpen" data-i="' + i + '" data-k="' + k + '" data-f="' + f + '">' + (has ? esc(String(val)) : esc(ph || "")) + "</button>";
-}
 const kpKey = () => activeSession().id + ":" + KP.i + ":" + KP.k;
 function kpCtx() { const s = activeSession(), R = rowsFor(s, KP.i); return { s, R, ex: R.ex, it: s.items[KP.i], st: R.logged[KP.k], r: R.rows[KP.k] }; }
 function kpOpen(i, k, f) {
@@ -1940,34 +1587,6 @@ function kpCur() {
   if (KP.f === "p") return c.st ? String(c.st.p || 0) : String(D.p || 0);
   return c.st ? String(c.st.reps) : (D.reps != null && D.reps !== "" ? D.reps : String(c.r.reps != null ? c.r.reps : c.r.lo));
 }
-function kpShow() {
-  const cell = $('.tr[data-i="' + KP.i + '"][data-k="' + KP.k + '"] .cellb[data-f="' + (KP.f === "kg" ? "kg" : "reps") + '"]'); if (!cell) return;
-  const c = kpCtx(), D = DRAFT[kpKey()] || {};
-  if (!KP.typed && KP.f !== "p") { cell.textContent = kpCur(); cell.classList.add("ph", "act"); return; }
-  if (KP.f === "kg") { cell.textContent = KP.buf; cell.classList.toggle("ph", false); }
-  else { const full = KP.f === "reps" ? (KP.typed ? KP.buf : "") : (c.st ? c.st.reps : (D.reps || (c.r.reps != null ? c.r.reps : c.r.lo))), pp = KP.f === "p" ? (KP.typed ? KP.buf : "") : (c.st ? c.st.p : D.p); cell.innerHTML = esc(String(full)) + (KP.f === "p" || +pp ? '<em class="pp">+' + esc(String(pp || "")) + "</em>" : ""); cell.classList.remove("ph"); }
-  cell.classList.add("act");
-}
-function paintKp() {
-  const el = $("#kp"); if (!KP) { el.classList.remove("on"); return; }
-  const c = kpCtx(), rirOn = setOn("rirTrack"), pk = kpKey(), rirCur = c.st ? c.st.rir : (PENDRIR[pk] !== undefined ? PENDRIR[pk] : c.r.rir), isKg = KP.f === "kg";
-  let top = "";
-  if (isKg) {
-    const v = numIn(kpCur());
-    top = '<div class="kp-info">' + (c.ex.eq === "bb" && v ? (v >= 20 ? fmtKg((v - 20) / 2) + " kg each side + 20 kg bar" : "Lighter than the 20 kg bar") : c.ex.eq === "db" && v ? fmtKg(v) + " kg in each hand" : "Weights move in 2.5 kg steps") + "</div>";
-  } else if (rirOn) top = '<div class="kp-rir">' + [0, 1, 2, 3, 4, 5, 6, 7].map(v => '<button class="rir r' + Math.min(6, v) + (v === 7 ? " rplus" : "") + (rirCur === v ? " sel" : "") + '" data-a="kpRir" data-v="' + v + '">' + (v === 7 ? "+" : v === 0 ? "F" : v) + "</button>").join("") + "</div>";
-  const extra = isKg ? '<div class="ks pm"><button data-a="kpStep" data-v="-1">−</button><button data-a="kpStep" data-v="1">+</button></div>' : '<div class="ks pm fp"><button class="' + (KP.f !== "p" ? "on" : "") + '" data-a="kpMode" data-v="reps">F</button><button class="' + (KP.f === "p" ? "on" : "") + '" data-a="kpMode" data-v="p">P</button></div>';
-  const corner = isKg ? '<button class="kk" data-a="kpKey" data-v=".">.</button>' : '<span class="kk"></span>';
-  const note = '<button class="ks" data-a="kpNote" aria-label="Add a note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M8 15.5l1-3 6-6 2 2-6 6z"/></svg></button>';
-  const go = '<button class="ks go" data-a="kpGo" aria-label="' + (isKg ? "Next" : "Log set") + '">' + (isKg ? I.next : I.tick) + "</button>";
-  el.innerHTML = '<div class="kp-top">' + top + "</div>" + padGrid("kpKey", "kpHide", extra, corner, go, note);
-  el.classList.add("on"); kpShow();
-}
-ACT.kpNote = () => {
-  if (!KP) return; kpCommit(); const c = kpCtx(), key = kpKey(), cur = c.st ? (c.st.note || "") : ((DRAFT[key] || {}).note || "");
-  NOTEK = { key, ref: c.st ? c.st.id : null, i: KP.i, k: KP.k };
-  openSheet("Note", c.ex.n + " · Set " + (KP.k + 1), '<textarea class="field note" id="noteIn" rows="4" placeholder="How did it feel? Grip, pain, machine number...">' + esc(cur) + '</textarea><button class="big" style="margin-top:12px" data-a="noteSave">Save note</button>', { name: "note" });
-};
 let NOTEK = null;
 ACT.noteSave = () => {
   const v = ($("#noteIn").value || "").trim(); if (!NOTEK) return;
@@ -2057,16 +1676,6 @@ ACT.pauseToggle = () => {
   try { localStorage.setItem(pauseKey(s), JSON.stringify(P)); } catch (_) {}
   closeSheet(); haptic(); if (PAGE) renderPage(true); else paintMini();
 };
-function paintMini() {
-  const m = $("#mini"), s = activeSession(), show = !!(s && !PAGE && (isStandalone() || /dev/.test(location.search)));
-  m.hidden = !show; document.body.classList.toggle("hasmini", show);
-  if (!show) return;
-  const ci = pickLogi(s), P = pauseOf(s), th = [];
-  [ci, ci + 1].forEach(i => { if (i >= 0 && i < s.items.length) th.push('<span class="thumb">' + tallThumb(s.items[i].ex) + "</span>"); });
-  m.innerHTML = '<button class="mm" data-a="resume"><span class="clock" id="mclock">' + fmtClock(elapsed(s)) + '</span><span class="mth">' + th.join("") + "</span></button>"
-    + '<button class="mb" data-a="pauseToggle" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? I.play : I.pause) + '</button><button class="mb" data-a="finish" aria-label="Finish">' + I.stop + "</button>";
-}
-function openDialog(title, html) { $("#dlg h3").textContent = title; $("#dlg .db").innerHTML = html; $("#dlg").classList.add("on"); }
 function closeDialog() { $("#dlg").classList.remove("on"); }
 ACT.closeDialog = closeDialog;
 
@@ -2093,69 +1702,30 @@ function vWset() {
   h += '<h2>Rest chime</h2><div class="card" style="padding:14px 16px"><div class="tg" style="margin:0">' + [["0", "Off"], ["0.35", "Soft"], ["0.6", "Normal"], ["1", "Loud"]].map(([v, n]) => '<button class="' + (Math.abs((S.settings.vol == null ? 0.6 : S.settings.vol) - +v) < 0.01 ? "on" : "") + '" data-a="setVol" data-v="' + v + '">' + n + "</button>").join("") + "</div></div>";
   return h + "</div>";
 }
-ACT.wsettings = () => openPage({ kind: "wset" });
 ACT.setTog = el => { const k = el.dataset.k, cur = setOn(k, el.dataset.def === "1"); addEvent("settings.upserted", { [k]: !cur }); haptic(); if (k === "keepAlive" && cur) wakeOff(); renderPage(true); };
 ACT.setVol = el => { addEvent("settings.upserted", { vol: +el.dataset.v }); if (+el.dataset.v) beep(); renderPage(true); };
 
 // ===== charts and metric pages =====
-const RANGES = [["1W", 7], ["1M", 30], ["3M", 91], ["6M", 182], ["1Y", 365], ["All", 0]];
-function rangeOf(key, firstD, def) {
-  const r = RNG[key] || def || "1M", days = (RANGES.find(x => x[0] === r) || [0, 30])[1], to = today();
-  let from = days ? addDays(to, -(days - 1)) : (firstD && firstD < to ? firstD : addDays(to, -29));
-  return { from, to, r };
-}
-function rangeRow(key, def, avg) {
-  const cur = RNG[key] || def || "1M";
-  return '<div class="rngw"><div class="rng">' + RANGES.map(([n]) => '<button class="' + (n === cur ? "on" : "") + '" data-a="rng" data-k="' + key + '" data-v="' + n + '">' + n + "</button>").join("") + "</div>"
-    + (avg ? '<button class="avg" data-a="avg" data-k="' + key + '">' + (AVG[key] || "D") + " " + I.down + "</button>" : "") + "</div>";
-}
 ACT.rng = el => { RNG[el.dataset.k] = el.dataset.v; haptic(); renderPage(true); };
 ACT.avg = el => { const k = el.dataset.k; openSheet("Chart Averaging", "", [["D", "Daily"], ["W", "Weekly"], ["M", "Monthly"]].map(([v, n]) => '<button class="opt" data-a="avgSet" data-k="' + k + '" data-v="' + v + '"><div class="m"><b>' + v + " - " + n + '</b></div><span class="radio' + ((AVG[k] || "D") === v ? " on" : "") + '"></span></button>').join("")); };
 ACT.avgSet = el => { AVG[el.dataset.k] = el.dataset.v; closeSheet(); renderPage(true); };
 ACT.ptab = el => { PTAB[el.dataset.k] = el.dataset.v; haptic(); renderPage(true); };
 const ptabs = (key, list) => '<div class="ptabs">' + list.map(t => '<button class="' + ((PTAB[key] || list[0]) === t ? "on" : "") + '" data-a="ptab" data-k="' + key + '" data-v="' + t + '">' + t + "</button>").join("") + "</div>";
-function fmtRange(a, b) {
-  const da = +a.slice(8), db = +b.slice(8), ma = MONTHS_LONG[+a.slice(5, 7) - 1].slice(0, 3), mb = MONTHS_LONG[+b.slice(5, 7) - 1].slice(0, 3);
-  if (a.slice(0, 4) !== b.slice(0, 4)) return da + " " + ma + " " + a.slice(0, 4) + " - " + db + " " + mb + " " + b.slice(0, 4);
-  if (ma !== mb) return da + " " + ma + " - " + db + " " + mb + " " + b.slice(0, 4);
-  return (da === db ? "" : da + " - ") + db + " " + mb + " " + b.slice(0, 4);
-}
-const statHead = (a, b, sub) => '<div class="stath"><div><span>' + a[0] + "</span><b>" + a[1] + "<small>" + a[2] + "</small></b></div><div><span>" + b[0] + "</span><b>" + b[1] + "<small>" + b[2] + "</small></b></div></div>" + (sub ? '<div class="sub stdate">' + sub + "</div>" : "");
 function buckets(from, to, mode) {
   const out = [];
   if (mode === "M") { let y = +from.slice(0, 4), m = +from.slice(5, 7); while (true) { const s0 = y + "-" + pad2(m) + "-01"; if (s0 > to) break; const nx = m === 12 ? (y + 1) + "-01-01" : y + "-" + pad2(m + 1) + "-01"; out.push({ s: s0 < from ? from : s0, e: addDays(nx, -1), l: MONTHS_LONG[m - 1].slice(0, 3) }); m++; if (m > 12) { m = 1; y++; } } return out; }
   if (mode === "W") { let x = weekSun(from); while (x <= to) { out.push({ s: x, e: addDays(x, 6), l: dShort(x) }); x = addDays(x, 7); } return out; }
   const n = daysBetween(from, to) + 1; for (let i = 0; i < n; i++) { const x = addDays(from, i); out.push({ s: x, e: x, l: n <= 7 ? DAY2[dow(x)] : dShort(x) }); } return out;
 }
-function niceMax(v) { if (v <= 0) return 10; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
-function barChart(vals, labels, color, opt) {
-  opt = opt || {}; const series = Array.isArray(vals[0]) ? vals : [vals], colors = Array.isArray(color) ? color : [color];
-  const tot = series[0].map((_, i) => series.reduce((a, sv) => a + (sv[i] || 0), 0));
-  const W = 340, H = 200, pr = 30, pb = 24, n = Math.max(1, tot.length), mx = niceMax(Math.max(0, ...tot)), cw = (W - pr) / n, bw = Math.max(2, Math.min(18, cw * 0.62));
-  let s = '<svg viewBox="0 0 ' + W + " " + H + '">';
-  [0, 0.5, 1].forEach(f => { const y = (H - pb) - f * (H - pb - 8); s += '<line x1="0" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-dasharray="' + (f ? "3 4" : "0") + '"/><text x="' + (W - 4) + '" y="' + (y + 4) + '" text-anchor="end">' + Math.round(mx * f * 10) / 10 + "</text>"; });
-  for (let i = 0; i < n; i++) { let base = H - pb; series.forEach((sv, j) => { const v = sv[i] || 0; if (!v) return; const h = v / mx * (H - pb - 8); base -= h; s += '<rect x="' + (i * cw + (cw - bw) / 2).toFixed(1) + '" y="' + base.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + colors[j % colors.length] + '"/>'; }); }
-  const every = Math.ceil(n / 6); labels.forEach((l, i) => { if (i % every) return; s += '<text x="' + (i * cw + cw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(l) + "</text>"; });
-  return s + "</svg>";
-}
-function emptyLine(from, to) { const b = buckets(from, to, daysBetween(from, to) > 60 ? "M" : "D"); return barChart(b.map(() => 0), b.map(x => x.l), "var(--blue)"); }
-const legend = items => '<div class="lgd">' + items.map(([n, c, k]) => '<span><i class="' + (k || "bar") + '" style="--c:' + c + '"></i>' + n + "</span>").join("") + "</div>";
 const TUT = {}, TUTS = {
   wtrend: [["What is Weight Trend?", "Your scale number jumps around every day. The trend is the real direction hiding under all that noise."],
     ["How does it work?", "Each weigh-in is blended with your recent ones, so one salty dinner or a glass of water can't fool you."],
     ["How to use it", "Weigh in every morning, the same way. Judge your progress by the trend line and the weekly change, not by today's number."]],
   workouts: [["Sets and volume", "Sets counts every hard set you finish. Volume is weight times reps, added up."],
     ["What to look for", "A slow rise over the weeks means you are doing more work. A sudden drop usually means missed sessions or poor sleep."]] };
-function tutorial(id) {
-  try { if (localStorage.getItem("nitfit:tut:" + id)) return ""; } catch (_) {}
-  const st = TUTS[id], i = TUT[id] || 0, [t, p] = st[i];
-  return '<div class="tutc"><b>' + (i ? I.wand : I.info) + esc(t) + "</b><p>" + esc(p) + '</p><div class="tb"><button class="dis" data-a="tutDis" data-id="' + id + '">Dismiss Tutorial</button><span></span>'
-    + (i ? '<button class="pv" data-a="tutGo" data-id="' + id + '" data-v="-1">Previous</button>' : "") + (i < st.length - 1 ? '<button class="pv" data-a="tutGo" data-id="' + id + '" data-v="1">Next</button>' : '<button class="pv" data-a="tutDis" data-id="' + id + '">Done</button>') + "</div></div>";
-}
 ACT.tutGo = el => { TUT[el.dataset.id] = (TUT[el.dataset.id] || 0) + +el.dataset.v; haptic(); renderPage(true); };
 ACT.tutDis = el => { try { localStorage.setItem("nitfit:tut:" + el.dataset.id, "1"); } catch (_) {} renderPage(true); };
 ACT.tutShow = el => { try { localStorage.removeItem("nitfit:tut:" + el.dataset.id); } catch (_) {} TUT[el.dataset.id] = 0; renderPage(true); };
-const CAP = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4L1.5 9 12 14l8-3.8V16h1.8V9z"/><path d="M6 12.6V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-3.4L12 15.5z"/></svg>';
 function tip(id, title, text) {
   try { if (localStorage.getItem("nitfit:tip:" + id)) return ""; } catch (_) {}
   return '<div class="tipc"><b>' + I.info + title + "</b><p>" + text + '</p><button data-a="tipOff" data-id="' + id + '">Got it</button></div>';

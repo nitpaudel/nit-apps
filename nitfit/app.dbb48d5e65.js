@@ -560,7 +560,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.19";
+const APP_VERSION = "15.19.1";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -845,7 +845,6 @@ const I = {
 };
 
 // ----- small things -----
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 2200); }
 let hapticEl = null;
 function haptic() {
   try {
@@ -907,7 +906,6 @@ const MZOOM = { Neck: 9, Traps: 15, "Front Delts": 20, "Side Delts": 20, "Rear D
 const zoomBody = (inner, m) => '<div class="mzoom" style="--zy:' + (MZOOM[m] || 45) + '%">' + inner + "</div>";
 function muscleThumb(m) { return '<img class="ti" loading="lazy" decoding="async" alt="" src="thumbs-v3/m-' + encodeURIComponent(m) + '.webp">'; }
 
-const shortName = id => { let n = ((getEx(id) || {}).n || "").split(",")[0].trim(); const t = n.replace(/^(Dumbbell|Barbell|Cable|Machine|Smith|Standing|Seated|One-arm|Chest-supported|Weighted|Single-arm)\s+/i, ""); if (t.split(" ").length >= 2) n = t; n = n.charAt(0).toUpperCase() + n.slice(1); return n.length > 13 ? n.slice(0, 12) + "…" : n; };
 function rirFor(ex, it, week, n) { const d = rirTargets(ex, it, week, n); if (it.rirs) for (let k = 0; k < n; k++) if (it.rirs[k] != null) d[k] = it.rirs[k]; return d; }
 // first-time starting weights (kg; dumbbells are per hand). Light on purpose: week 1 and 2 stop with 3 reps left.
 const START = { squat: 40, smith_squat: 30, leg_press: 60, leg_press_high: 50, bulgarian: 8, leg_ext: 25, leg_curl: 25, rdl: 40, good_morning: 20, hip_thrust: 40, abductor: 30, calf_standing: 30, calf_seated: 20, lunge: 8, neck_flex: 5, neck_side: 2.5,
@@ -949,24 +947,9 @@ function rowsFor(sess, i) {
 }
 function loggedByIdx(sess, exId) { const out = {}; sessionSets(sess.id).filter(x => x.exId === exId).forEach(x => { out[x.idx] = x; }); return out; }
 function warmLogged(sess, exId) { const out = {}; sessionAllSets(sess.id).filter(x => x.exId === exId && x.w).forEach(x => { out[x.idx] = x; }); return out; }
-const autoTxt = (r, ex) => (r.kg ? fmtKg(r.kg) + " kg × " : "") + (r.reps != null ? r.reps : (r.lo === r.hi ? r.lo : r.lo + "-" + r.hi)) + (r.kg ? "" : ex.t ? " sec" : " reps");
 
 // ===== render =====
 function blurAll() { const a = document.activeElement; if (a && a !== document.body && a.blur && !(a.closest && a.closest("#sheet"))) a.blur(); }
-function tabXfade() {
-  const m = $("#main"); if (!m || !m.firstChild || matchMedia("(prefers-reduced-motion: reduce)").matches) return () => {};
-  const r = m.getBoundingClientRect(), cs = getComputedStyle(m), y = m.scrollTop, ov = document.createElement("div");
-  ov.className = m.className + " xfade"; ov.setAttribute("aria-hidden", "true");
-  ov.style.cssText = "position:fixed;left:" + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;overflow:hidden;pointer-events:none;z-index:1;padding:" + cs.padding + ";box-sizing:border-box";
-  while (m.firstChild) ov.appendChild(m.firstChild);
-  m.after(ov); ov.scrollTop = y;
-  return () => {
-    const ease = "cubic-bezier(.2,.8,.2,1)";
-    ov.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 170, easing: "ease-out", fill: "forwards" }).onfinish = () => ov.remove();
-    m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 230, easing: ease });
-    setTimeout(() => ov.remove(), 600);
-  };
-}
 function render() {
   clearWeekCache(); clearDayCache(); blurAll(); if (GP && !SHEET) gpClose();
   if (!isStandalone() && !/dev/.test(location.search)) { $("#main").innerHTML = vInstall(); $("#tabs").hidden = true; return; }
@@ -1116,14 +1099,6 @@ function dayRatingCalc(d) {
   rows.sort((x, y) => (y.mark == null ? -1 : y.mark) - (x.mark == null ? -1 : x.mark));
   return { total, parts, rows, planSets: pSets, doneSets: logged.length, onPlan, extraSets, planEx: pExN, doneEx, rest: !planSets };
 }
-// The week is just the average of the days that had a plan. Rest days sit it out.
-function weekAvgScore(d0) {
-  let sum = 0, n = 0;
-  const t = today();
-  for (let i = 0; i < 7; i++) { const x = addDays(d0, i); if (x > t) break;   // days still to come do not count yet
-    const r = dayRating(x); if (r && !r.live) { sum += r.total; n++; } }
-  return n ? Math.round(sum / n) : 0;
-}
 // Four parts, 100 points. Volume 40, Consistency 30, Coverage 20, Progress 10.
 const PRO_TARGET = 5;
 function scoreParts(st) {
@@ -1137,26 +1112,8 @@ function scoreParts(st) {
   parts.forEach(p => { p.fr = f(p.a, p.b); p.pts = p.fr * p.max; });
   return { parts, total: Math.round(parts.reduce((s, p) => s + p.pts, 0)) };
 }
-function weekScore(done, plan) { return scoreParts({ done, plan, ddays: 0, pdays: 0, recs: 0 }).total; }
 const BAND = s => s >= 75 ? "Peak" : s >= 40 ? "Building" : "Light";
-const dayScore = st => { const r = st.days.map((x, i) => st.dplan[i] > 0 ? Math.round(100 * Math.min(1, x.sets / st.dplan[i])) : x.sets > 0 ? 100 : 0);
-  return r; };
-// Open ring. size is the box, w the stroke.
-function solidRing(v, frac, sub, color, track, size) {
-  const S2 = size || 104;
-  return '<div class="rv">' + dialSvg(S2, S2 > 120 ? 13 : 10, frac, color, track) + '<div class="rc"><b>' + v + "</b><small>" + sub + "</small></div></div>";
-}
 // Seven thin day bars with the weekday letters under them.
-function weekBars(vals, d0) {
-  const d = today(), mx = Math.max(1, ...vals);
-  let b = '<div class="wkb">', l = '<div class="wkl">';
-  for (let i = 0; i < 7; i++) {
-    const x = addDays(d0, i), h = vals[i] ? Math.max(14, Math.round(vals[i] / mx * 100)) : 0;
-    b += '<i>' + (h ? '<em style="height:' + h + '%"></em>' : "") + "</i>";
-    l += '<span class="' + (x === d ? "on" : "") + '">' + DAY2[dow(x)][0] + "</span>";
-  }
-  return b + "</div>" + l + "</div>";
-}
 function ringSvg(size, stroke, frac, color) {
   const r = (size - stroke) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
   return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + r + '" fill="none" stroke="var(--chip)" stroke-width="' + stroke + '"/>'
@@ -1190,40 +1147,10 @@ function tileIcon(id) {
   if (id.startsWith("m:")) return muscleThumb(id.slice(2));
   return thumbFor(id.slice(2));
 }
-function tileHtml(id) {
-  const d = today();
-  if (id === "workouts") { const sv = sessionsSorted().filter(s2 => s2.endTs).slice(-7).map(s2 => sessionSets(s2.id).length); return card2("openPage", ' data-k="workouts"', "Workouts", "Last 7 Workouts", barsSvg(sv, "var(--acc)"), sv.length ? sv[sv.length - 1] : "--", "sets"); }
-  if (id === "wtrend") { const tr = trendSeries(weightList()), l7 = tr.filter(x => x.d >= addDays(d, -6)); return card2("openPage", ' data-c="bd" data-k="wtrend"', "Weight Trend", "Last 7 Days", dotLine(l7.map(x => x.trend), "var(--purple)"), tr.length ? tr[tr.length - 1].trend.toFixed(1) : "--", "kg"); }
-  if (id === "weighin" || id === "wohabit") {
-    const w = id === "weighin", days30 = Array.from({ length: 30 }, (_, i) => addDays(d, i - 29)), wk0 = weekSun(d);
-    const n = w ? Object.keys(S.weights).filter(x => x >= wk0).length : sessionsSorted().filter(s2 => s2.d >= wk0 && s2.endTs && sessionSets(s2.id).length).length;
-    return card2("openPage", ' data-k="' + id + '"', w ? "Weigh-In" : "Workouts", "Last 30 Days", '<div class="dots">' + days30.map(x => "<i" + ((w ? S.weights[x] : doneOn(x)) ? (w ? ' class="g"' : ' class="o"') : "") + "></i>").join("") + "</div>", w ? n + "/7" : n, "this week");
-  }
-  if (id === "scale" || id === "bf") { const wl = weightList().filter(x => id === "scale" || x.bf != null).slice(-7), v = x => id === "scale" ? x.kg : x.bf; return card2("openPage", ' data-k="scale"', TILE_NAME(id), "Last 7 Entries", dotLine(wl.map(v), "var(--green)"), wl.length ? v(wl[wl.length - 1]).toFixed(1) : "--", id === "scale" ? "kg" : "%"); }
-  if (id === "waist") { const ws = Object.values(S.waists).sort((a, b) => a.d < b.d ? -1 : 1).slice(-7); return card2("openPage", ' data-c="bd" data-k="waist"', "Waist", "Last 7 Entries", dotLine(ws.map(x => x.inch), "var(--green)"), ws.length ? ws[ws.length - 1].inch : "--", "in"); }
-  if (id.startsWith("m:")) { const m = id.slice(2), v = muscleSets(7, d)[m]; return card2("muscle", ' data-m="' + esc(m) + '"', m, "Last 7 Days", '<div class="thumb mthumb">' + muscleThumb(m) + "</div>", v ? fmtKg(v) : "--", v === 1 ? "set" : "sets"); }
-  const ex = id.slice(2), hs = histFor(ex).slice(-7), v = hs.map(x => Math.max(...x.sets.map(s2 => e1rm(s2.kg || 0, s2.reps))));
-  return card2("openEx", ' data-ex="' + ex + '"', TILE_NAME(id), "Last 7 Workouts", barsSvg(v.map(Math.round), "var(--blue)"), v.length ? fmtKg(Math.round(v[v.length - 1] * 2) / 2) : "--", "kg 1-RM");
-}
-const DASH_SECS = [["insights", "Insights & Analytics"], ["habits", "Habits"], ["body", "Body Metrics"], ["muscles", "Muscle Groups"], ["exercises", "Exercises"]];
-const dashOn = k => !(S.settings.dashHide || []).includes(k);
-const card2 = (act, extra, title, sub, viz, val, unit) => '<button class="ic press" data-a="' + act + '"' + (extra || "") + "><b>" + esc(title) + '</b><span class="p">' + sub + '</span><div class="viz">' + viz + '</div><div class="v">' + val + "<small>" + unit + "</small></div>" + I.chev + "</button>";
 // ===== Dashboard (Apple style) =====
-const D2N = { insights: "Insights & analytics", habits: "Habits", body: "Body metrics", muscles: "Muscle groups", exercises: "Exercises" };
-const D2T = id => ({ workouts: "Workouts", wtrend: "Weight trend", weighin: "Weigh-in", wohabit: "Workouts", scale: "Scale weight", waist: "Waist", bf: "Body fat" })[id] || TILE_NAME(id);
 const D2A = "#0A84FF", D2OFF = "currentColor";
 const d2num = (v, unit) => '<div class="d2n">' + v + (unit ? "<small>" + unit + "</small>" : "") + "</div>";
 const d2sign = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
-// a ring of separate little dashes, one per target item, lit when done
-function tickRing(size, n, lit, big) {
-  const N = n > 0 ? n : 60, c = size / 2, ro = c - 2, len = big ? 11 : 8, w = N > 80 ? 2.2 : N > 40 ? 2.6 : 3;
-  let s = '<svg class="tr" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">';
-  for (let i = 0; i < N; i++) {
-    const a = (i / N) * 2 * Math.PI - Math.PI / 2, ca = Math.cos(a), sa = Math.sin(a);
-    s += '<line x1="' + (c + ca * (ro - len)).toFixed(2) + '" y1="' + (c + sa * (ro - len)).toFixed(2) + '" x2="' + (c + ca * ro).toFixed(2) + '" y2="' + (c + sa * ro).toFixed(2) + '" stroke="' + (n > 0 && i < lit ? D2A : D2OFF) + '" stroke-width="' + w + '" stroke-linecap="round"/>';
-  }
-  return s + "</svg>";
-}
 // weekly score out of 100: sets count for half, exercises and muscles a quarter each
 // One blue score dial, a coach line, then a Sets card and an Exercises card.
 // Sets / Exercises card with a tick per day of the shown week.
@@ -1248,137 +1175,12 @@ function d2path(P) {
   }
   return d;
 }
-let D2G = 0;
-function d2chart(vals, W, H, o) {
-  o = o || {}; const pts = vals.map((v, i) => [i, v]).filter(p => p[1] != null);
-  if (!pts.length) return '<svg class="d2v" width="' + W + '" height="' + H + '"><line x1="2" y1="' + (H - 2) + '" x2="' + (W - 2) + '" y2="' + (H - 2) + '" stroke="currentColor" stroke-opacity=".25" stroke-width="1.5" stroke-dasharray="2 4" stroke-linecap="round"/></svg>';
-  const lo = Math.min(...pts.map(p => p[1])), hi = Math.max(...pts.map(p => p[1])), sp = hi - lo || 1, n = Math.max(vals.length - 1, 1), pad = o.dots ? 4 : 2;
-  const P = pts.map(p => [pad + p[0] / n * (W - pad * 2), hi === lo ? H / 2 : pad + (1 - (p[1] - lo) / sp) * (H - pad * 2 - (o.fill ? 6 : 0))]);
-  const line = d2path(P), id = "d2g" + (++D2G), col = o.color || "currentColor";
-  let s = '<svg class="d2v" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '">';
-  if (o.fill && P.length > 1) s += '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '" stop-opacity=".28"/><stop offset="1" stop-color="' + col + '" stop-opacity="0"/></linearGradient></defs><path d="' + line + " L" + P[P.length - 1][0].toFixed(1) + " " + H + " L" + P[0][0].toFixed(1) + " " + H + ' Z" fill="url(#' + id + ')"/>';
-  if (P.length > 1) s += '<path d="' + line + '" fill="none" stroke="' + col + '" stroke-width="' + (o.w || 2) + '" stroke-linecap="round" stroke-linejoin="round"/>';
-  if (o.avg) { const a = vals.reduce((x, y) => x + y, 0) / vals.length, ay = hi === lo ? H / 2 : pad + (1 - (a - lo) / sp) * (H - pad * 2 - (o.fill ? 6 : 0)); s += '<line x1="0" y1="' + ay.toFixed(1) + '" x2="' + W + '" y2="' + ay.toFixed(1) + '" stroke="var(--ds)" stroke-width="1.5" stroke-opacity=".55"/>'; }
-  if (o.dots) s += P.map((p, i) => '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + (i === P.length - 1 ? 3.6 : 2.2) + '" fill="' + col + '"' + (i === P.length - 1 ? "" : ' fill-opacity=".55"') + "/>").join("");
-  else { const L = P[P.length - 1]; s += '<circle cx="' + L[0].toFixed(1) + '" cy="' + L[1].toFixed(1) + '" r="3" fill="' + col + '"/>'; }
-  return s + "</svg>";
-}
-function d2bars(vals, W, H, col) {
-  const n = Math.max(vals.length, 1), mx = Math.max(1, ...vals), bw = 7, gap = (W - n * bw) / Math.max(n - 1, 1);
-  return '<svg class="d2v" width="' + W + '" height="' + H + '" style="color:' + (col || "currentColor") + '">' + (vals.length ? vals.map((v, i) => { const h = Math.max(6, v / mx * H); return '<rect x="' + (i * (bw + Math.min(gap, 9))).toFixed(1) + '" y="' + (H - h).toFixed(1) + '" width="' + bw + '" height="' + h.toFixed(1) + '" rx="3.5" fill="currentColor"' + (i === vals.length - 1 ? "" : ' fill-opacity=".3"') + "/>"; }).join("")
-    : Array.from({ length: 7 }, (_, i) => '<rect x="' + i * 14 + '" y="' + (H - 6) + '" width="7" height="6" rx="3" fill="currentColor" fill-opacity=".2"/>').join("")) + "</svg>";
-}
 // change over the last 7 days: newest entry minus the newest entry on or before 7 days ago
-function d2delta(list, key, d) {
-  if (!list.length) return null; const last = list[list.length - 1], cut = addDays(d, -7), old = list.filter(x => x.d <= cut).pop();
-  return old ? last[key] - old[key] : null;
-}
 const CHEV2 = '<span class="cchev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 5.5L16 12l-6.5 6.5"/></svg></span>';
 const d2card = (act, extra, title, sub, body, foot) => { const musc = /class-musc/.test(extra || ""), ex = (extra || "").replace(" class-musc", ""); return '<button class="d2c press' + (musc ? " musc" : "") + '" data-a="' + act + '"' + ex + '><div class="d2h"><b>' + esc(title) + "</b>" + CHEV2 + '</div><span class="d2s">' + sub + '</span><div class="d2b">' + body + '</div><div class="d2f">' + foot + "</div></button>"; };
 // ===== Home screen =====
-function d2tile(id) {
-  const d = today(), st = weekStats("program", 0), wk0 = st.d0;
-  if (id === "workouts") {
-    return '<button class="d2c press" data-a="openPage" data-c="wo" data-k="workouts"><div class="d2h"><b>Workouts</b>' + CHEV2 + '</div><span class="d2s">This week</span>'
-      + '<div class="d2b"><div class="d2n bl">' + st.ddays + "<small>of " + st.pdays + "</small></div>" + weekBars(st.days.map(x => x.sets), wk0) + "</div></button>";
-  }
-  if (id === "bigscale") {
-    const list = weightList().map(x => ({ d: x.d, v: x.kg })), from = addDays(d, -29);
-    const inR = list.filter(x => x.d >= from), last = inR[inR.length - 1];
-    const avg = inR.length ? inR.reduce((a, x) => a + x.v, 0) / inR.length : null;
-    let h = '<button class="d2c appc press" data-a="openPage" data-c="bd" data-k="scale"><div class="apph"><div class="appt"><b>Scale weight</b><span>Last 30 days</span></div>' + CHEV2 + "</div>";
-    h += '<div class="appg"><div><span><i class="dot"></i>Now</span><b>' + (last ? last.v.toFixed(1) : "--") + '<small>kg</small></b></div><div><span><i class="dot g"></i>Average</span><b>' + (avg ? avg.toFixed(1) : "--") + '<small>kg</small></b></div></div>';
-    h += appleChart(inR, avg, from, d) + "</button>";
-    return h;
-  }
-
-  if (id === "wtrend") {
-    const tr = trendSeries(weightList()), l = tr.slice(-14), last = tr[tr.length - 1], ch = d2delta(tr.map(x => ({ d: x.d, v: x.trend })), "v", d);
-    return d2card("openPage", ' data-c="bd" data-k="wtrend"', "Weight", "Last 14 days", last ? d2chart(l.map(x => x.trend), 140, 46, { fill: 1, w: 2.2, color: "var(--dacc)" }) + d2num(last.trend.toFixed(1), "kg") : nodata(), last ? (ch == null ? "No change yet" : d2sign(ch) + " kg this week") : "");
-  }
-  if (id === "weighin") {
-    const days = Array.from({ length: 60 }, (_, i) => addDays(d, i - 59));
-    let prevW = null;
-    const g = '<div class="dotg">' + days.map(x => {
-      const w2 = S.weights[x];
-      if (!w2) return "<i></i>";                       // nothing logged: stays dark
-      const down = prevW != null && w2.kg < prevW;      // lighter when it dropped
-      prevW = w2.kg;
-      return '<i class="on" style="opacity:' + (down ? ".38" : "1") + '"></i>';
-    }).join("") + "</div>";
-    return d2card("openPage", ' data-c="hb" data-k="weighin"', "Weigh-in", "Last 60 days", g, "");
-  }
-  if (id === "wohabit") {
-    const start = addDays(wk0, -21);
-    let g = '<div class="d2cal">' + ["M", "T", "W", "T", "F", "S", "S"].map(x => "<span>" + x + "</span>").join("");
-    for (let i = 0; i < 28; i++) { const x = addDays(start, i); g += '<i class="' + (x > d ? "fut" : doneOn(x) ? "on" : "") + (x === d ? " today" : "") + '"></i>'; }
-    return d2card("openPage", ' data-k="wohabit"', "Workouts", "Last 4 weeks", g + "</div>", "");
-  }
-  if (id === "scale" || id === "bf" || id === "waist") {
-    const isW = id === "waist", list = isW ? Object.values(S.waists).sort((a, b) => a.d < b.d ? -1 : 1).map(x => ({ d: x.d, v: +x.inch })) : weightList().filter(x => id === "scale" || x.bf != null).map(x => ({ d: x.d, v: id === "scale" ? x.kg : x.bf }));
-    const unit = isW ? "in" : id === "bf" ? "%" : "kg", last = list[list.length - 1], ch = d2delta(list, "v", d);
-    return d2card("openPage", ' data-k="' + (isW ? "waist" : "scale") + '"', D2T(id), "Last 7 entries",
-      last ? d2chart(list.slice(-7).map(x => x.v), 150, 54, { fill: 1, w: 2.4, color: "var(--dacc)", dots: 1 }) + '<div class="d2n">' + (+last.v).toFixed(1) + "<small>" + unit + "</small></div>" : nodata(), "");
-  }
-  if (id.startsWith("m:")) {
-    const m = id.slice(2), v = muscleSets(7, d)[m];
-    return d2card("muscle", ' data-m="' + esc(m) + '" class-musc data-c=\"bd\"', m, "Last 7 days",
-      '<div class="mpic">' + muscleThumb(m) + '</div><div class="d2n">' + Math.round(v || 0) + "<small>" + (Math.round(v) === 1 ? "set" : "sets") + "</small></div>", "");
-  }
-  const ex = id.slice(2), hs = histFor(ex).slice(-7), v = hs.map(x => Math.max(...x.sets.map(s2 => e1rm(s2.kg || 0, s2.reps)))), last = v[v.length - 1];
-  return d2card("openEx", ' data-ex="' + ex + '"', D2T(id), "Last 7 workouts",
-    last ? d2chart(v, 150, 54, { fill: 1, w: 2.4, color: "var(--dacc)", dots: 1 }) + '<div class="d2n">' + fmtKg(Math.round(last * 2) / 2) + "<small>kg</small></div>" : nodata(), "");
-}
-function appleChart(pts, avg, from, to) {
-  const W = 330, H = 170, PB = 26, PT = 12, L = 2, R = 4;
-  if (pts.length < 2) return '<div class="appc-e">No Data</div>';
-  const vs = pts.map(p => p.v), lo0 = Math.min(...vs, avg), hi0 = Math.max(...vs, avg), pad = (hi0 - lo0) * .45 || 1;
-  const lo = lo0 - pad, hi = hi0 + pad;
-  const x = i => L + i / (pts.length - 1) * (W - L - R), y = v => PT + (1 - (v - lo) / (hi - lo)) * (H - PT - PB);
-  const P = pts.map((p, i) => [x(i), y(p.v)]);
-  // the average line as a soft running mean, the way Apple draws the grey comparison
-  const win = 7, A = pts.map((_, i) => { const a = Math.max(0, i - win + 1), sl = vs.slice(a, i + 1); return [x(i), y(sl.reduce((m, v) => m + v, 0) / sl.length)]; });
-  const lineP = d2path(P), lineA = d2path(A), lastP = P[P.length - 1], lastA = A[A.length - 1];
-  let s = '<svg class="appsv" viewBox="0 0 ' + W + " " + H + '">';
-  s += '<defs><linearGradient id="apg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--dacc)" stop-opacity=".22"/><stop offset="1" stop-color="var(--dacc)" stop-opacity="0"/></linearGradient></defs>';
-  s += '<path d="' + lineP + " L" + lastP[0].toFixed(1) + " " + (H - PB) + " L" + P[0][0].toFixed(1) + " " + (H - PB) + ' Z" fill="url(#apg)"/>';
-  s += '<line x1="' + lastP[0].toFixed(1) + '" y1="' + PT + '" x2="' + lastP[0].toFixed(1) + '" y2="' + (H - PB) + '" stroke="var(--dmute)" stroke-width="1.5"/>';
-  s += '<path d="' + lineA + '" fill="none" stroke="var(--ds)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-opacity=".75"/>';
-  s += '<path d="' + lineP + '" fill="none" stroke="var(--dacc)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>';
-  s += '<circle cx="' + lastA[0].toFixed(1) + '" cy="' + lastA[1].toFixed(1) + '" r="4" fill="var(--ds)"/>';
-  s += '<circle cx="' + lastP[0].toFixed(1) + '" cy="' + lastP[1].toFixed(1) + '" r="4.6" fill="var(--dacc)"/>';
-  // tick dots and the three dates, like Apple's axis
-  const base = H - PB + 6;
-  for (let i = 0; i <= 14; i++) { const tx = L + i / 14 * (W - L - R), big = i === 0 || i === 14; s += '<rect x="' + (tx - 1).toFixed(1) + '" y="' + (base - (big ? 5 : 1)).toFixed(1) + '" width="2" height="' + (big ? 10 : 2) + '" rx="1" fill="var(--dmute)"/>'; }
-  s += '<text x="' + L + '" y="' + (H + 10) + '" class="appax">' + dShort(from) + "</text>";
-  s += '<text x="' + (W - R) + '" y="' + (H + 10) + '" class="appax" text-anchor="end">' + dShort(to) + "</text>";
-  return '<div class="appch">' + s + "</svg></div>";
-}
-const nodata = () => '<div class="d2nd">No Data</div>';
-function vDash() {
-  const d = today(), L = dashLayout(), st = weekStats(RINGMODE, WKOFF);
-  let h = '<div class="d2">' + head("Dashboard", "", '<button class="ib press" data-a="plusMenu" aria-label="Quick add">' + I.plus + '</button><button class="ib press" data-a="dashCustom" aria-label="Customize">' + I.sliders + "</button>") + "</div>";
-  h += '<div class="body-pad">' + heroHtml()
-    + '<div class="d2grid wkg">'
-    + weekMini("Sets", "sets", st.done.sets, st.plan.sets, st.days.map(x => x.sets), st.d0)
-    + weekMini("Exercises", "exlist", st.done.ex.size, st.plan.ex.size, st.days.map(x => x.ex), st.d0)
-    + "</div>"
-    + "";
-  if (storageBroken) h += '<div class="d2bk"><i></i>' + esc(storageBroken) + "</div>";
-  if (0 && activeSession()) h += '<button class="d2p press" data-a="resume"><div class="m"><b>' + esc(activeSession().name) + "</b><span>Workout in progress</span></div><em>Resume</em></button>";
-  if (!S.weights[d]) h += '<button class="d2p press" data-a="weightSheet"><div class="m"><b>Morning weigh-in</b><span>After waking, before eating</span></div><span class="wbox">0.0<i>kg</i></span></button>';
-  const see = {};
-  L.secs.forEach(sec => { if (!sec.tiles.length) return; h += '<div class="d2sec"><h2>' + esc(D2N[sec.k] || DPOOL[sec.k].n) + "</h2>" + (see[sec.k] || "") + '</div><div class="d2grid' + (sec.tiles.length === 1 ? " one" : "") + '">' + sec.tiles.map(d2tile).join("") + "</div>"; });
-  return h + "</div>";
-}
 // ===== Training score page =====
 const I_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>';
-const SP_ICON = {
-  vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 10v4M6 8v8M18 8v8M21 10v4M6 12h12"/></svg>',
-  con: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3c3 4 5 6 5 9a5 5 0 0 1-10 0c0-1.3.5-2.5 1.4-3.8.7 1 1.4 1.5 2.1 1.5C11.6 9.7 11 7 12 3z"/></svg>',
-  cov: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M8.3 12.2l2.5 2.5 4.9-5"/></svg>',
-  pro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15l5-5 3.5 3.5L20 6"/><path d="M15 6h5v5"/></svg>'
-};
 ACT.scorePage = () => { SPD = today(); openPage({ kind: "score" }); };
 ACT.spWeek = el => { const v = +el.dataset.v; if (WKOFF + v > 0) return; WKOFF += v; haptic(); closeSheet(); renderPage(); };
 ACT.spDay = el => { const id = el.dataset.id; if (id) ACT.viewSession({ dataset: { id } }); };
@@ -1401,7 +1203,6 @@ ACT.spShare = () => {
   else toast("Sharing is not available here");
 };
 // Ring with the pointer sitting on the end of the arc, the way Nit drew it.
-const NARROW = '<path d="M-5.4 0 H3.2 M-0.2 -3.8 L4.1 0 L-0.2 3.8" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
 function dialSvg(size, w, frac, col, trk, arrow) {
   const m = size / 2, r = (size - w) / 2, c = 2 * Math.PI * r, f = Math.max(0, Math.min(1, frac));
   const C = col || "var(--dacc)", half = (w / 2) / r * 180 / Math.PI;   // the round cap, in degrees
@@ -1456,18 +1257,6 @@ function edgeTick(el) {
   el.__sc = on;
   el.classList.toggle("scrolled", on);
   document.body.classList.toggle("anyscroll", on);
-}
-function weekMini(title, page, val, tgt, perDay, d0) {
-  return '<button class="d2c press" data-a="openPage" data-c="' + (page === "sets" ? "sets" : page === "exlist" ? "ex" : "wo") + '" data-k="' + page + '"><div class="d2h"><b>' + title + "</b>" + CHEV2 + "</div>"
-    + '<span class="d2s">' + (WKOFF ? "Week of " + dShort(d0) : "This week") + '</span>'
-    + '<div class="d2b"><div class="d2n bl">' + val + (tgt ? "<small>of " + tgt + "</small>" : "") + "</div>" + weekBars(perDay, d0) + "</div></button>";
-}
-function heroHtml() {
-  const st = weekStats(RINGMODE, WKOFF), sc = weekAvgScore(st.d0);
-  return '<button class="tsc press" data-a="scorePage">'
-    + '<div class="tschd"><b>Training score</b>' + CHEV2 + "</div>"
-    + '<div class="tscr"><div class="tsdial">' + dialSvg(134, 25, sc / 100, "#FF9500", "rgba(255,149,0,.15)", 1) + "</div>"
-    + '<div class="tscm"><span>' + (WKOFF ? dShort(st.d0) : "This week") + '</span><div class="tscn"><b>' + sc + "</b><i>/100</i></div></div></div></button>";
 }
 let SPD = null;                                   // which day the score page is showing
 const spDate = () => SPD || today();
@@ -1700,7 +1489,6 @@ const NSUB = { D: "Today", W: "This week", M: "Last 30 days", Y: "" };
 // dashed dividers between bars: every 6 hours on D, every day on W, every 7 days on M, every 3 months on Y
 const NVSTEP = { D: 6, W: 1, M: 7, Y: 3 };
 const npSpan = r => { const b = npBuckets(r); return r === "D" ? dShort(today()) + " " + today().slice(0, 4) : b.length ? dShort(b[0].s) + " – " + dShort(today()) + " " + today().slice(0, 4) : ""; };
-const weekPlanSets = () => { const st = weekStats("program", 0); return st.plan.sets; };
 
 // ---- Sets ----
 function vSets() {
@@ -1949,7 +1737,6 @@ function demoFill() {
     if (dow(x) === 6) S.waists[x] = { id: "demo-t-" + x, d: x, inch: Math.round((31.6 - (WEEKS * 7 - back) / (WEEKS * 7) * 0.9) * 10) / 10, demo: 1 };
   }
 }
-function topExercises() { const c = {}; Object.values(S.sets).forEach(x => { if (!x.w) c[x.exId] = (c[x.exId] || 0) + 1; }); const l = Object.keys(c).sort((a, b) => c[b] - c[a]); ["pullup", "inc_smith_press"].forEach(x => { if (!l.includes(x)) l.push(x); }); return l.slice(0, 2); }
 function recordsHtml() {
   const best = {}; Object.values(S.sets).forEach(x => { if (x.w || !x.kg) return; const v = e1rm(x.kg, x.reps); if (!best[x.exId] || v > best[x.exId].v) best[x.exId] = { v, x }; });
   const l = Object.values(best).sort((a, b) => a.x.d < b.x.d ? 1 : -1).slice(0, 5);
@@ -2003,17 +1790,6 @@ ACT.openPage = el => openPage({ kind: el.dataset.k, ex: el.dataset.ex, m: el.dat
 ACT.openEx = el => openPage({ kind: "exercise", ex: el.dataset.ex });
 ACT.muscle = el => openPage({ kind: "muscle", m: el.dataset.m });
 const dShort = d => +d.slice(8) + " " + MONTHS_LONG[+d.slice(5, 7) - 1].slice(0, 3);
-function barsSvg(vals, color, max) {
-  const W = 110, H = 56, n = Math.max(vals.length, 1), mx = max || Math.max(1, ...vals), bw = Math.min(14, W / (n * 1.6));
-  const x0 = W - n * bw * 1.5;
-  return '<svg width="' + W + '" height="' + H + '">' + vals.map((v, i) => { const h = Math.max(2, v / mx * (H - 4)); return '<rect x="' + (x0 + i * bw * 1.5) + '" y="' + (H - h) + '" width="' + bw + '" height="' + h + '" rx="1.5" fill="' + color + '"/>'; }).join("") + "</svg>";
-}
-function dotLine(vals, color) {
-  if (!vals.length) return '<span class="small">No entries</span>';
-  const W = 120, H = 40, lo = Math.min(...vals), hi = Math.max(...vals), sp = hi - lo || 1;
-  const P = vals.map((v, i) => [vals.length === 1 ? W / 2 : 4 + i * (W - 8) / (vals.length - 1), H - 5 - (hi === lo ? 0.5 : (v - lo) / sp) * (H - 10)]);
-  return '<svg width="' + W + '" height="' + H + '"><polyline points="' + P.map(p => p.join(",")).join(" ") + '" fill="none" stroke="' + color + '" stroke-width="1.6"/>' + P.map(p => '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="2.8" fill="var(--card)" stroke="' + color + '" stroke-width="1.5"/>').join("") + "</svg>";
-}
 // weighted sets per muscle over the last n days (main muscle 1, others 0.5)
 function muscleSets(days, d) {
   const from = addDays(d, -(days - 1)), out = {};
@@ -2035,27 +1811,6 @@ ACT.noop = () => toast("Saturday is your rest day");
 ACT.resume = () => { closeSheet(); closeDialog(); STACK = []; PAGE = { kind: "log" }; LOGI = null; renderPage(); };
 
 // ===== Workout preview =====
-function vPreview(dk) {
-  const d = today(), items = itemsForDay(dk, d), lab = ssLabels(items), wk = programWeek(d);
-  const mus = {};
-  items.forEach(it => { const m = tagsOf(it.ex)[0]; mus[m] = mus[m] || { ex: 0, sets: 0 }; mus[m].ex++; mus[m].sets += it.n; });
-  const mins = 10 + Math.round(items.reduce((a, it) => a + it.n * (((getEx(it.ex) || {}).rest || 90) + 45), 0) / 60) + 5;
-  let h = nav(DAYS[dk].name, '<span class="navr"><button class="ib plain" data-a="prevMenu" data-day="' + dk + '" aria-label="Options">' + I.kebab + "</button></span>") + '<div class="body-pad" style="padding-top:0">';
-  h += '<h2 style="margin-top:8px">Target Muscles</h2><div class="tm">' + Object.keys(mus).map(m => '<button class="tmc press" data-a="muscle" data-m="' + esc(m) + '"><div class="thumb">' + muscleThumb(m) + "</div><div><b>" + esc(m) + "</b><span>" + mus[m].ex + " exercise" + (mus[m].ex > 1 ? "s" : "") + "</span><span>" + mus[m].sets + " sets</span></div></button>").join("") + "</div>";
-  h += '<div class="exhead"><div><h2>' + (items.length + 1) + ' Exercises</h2><div class="sub">Estimated workout time is ' + mins + ' min</div></div><button class="ib" data-a="addExDay" data-day="' + dk + '" aria-label="Add exercise">' + I.plus + "</button></div>";
-  h += '<div class="exlist"><div class="exr"><div class="thumb word" style="margin-top:0">Back<br>fix</div><div class="m"><b>Back fix</b><div class="srow">5 moves · about 10 min</div><div class="tags">' + ["Abs", "Lower Back", "Glutes", "Neck"].map(m => '<span class="tag">' + m + "</span>").join("") + "</div></div></div>";
-  items.forEach((it, i) => {
-    const ex = exFor(it); if (!ex) return;
-    const rt = rirFor(ex, it, wk, it.n);
-    h += '<div class="exr"><div class="thumb">' + thumbFor(it.ex) + '</div><div class="m">' + (lab[i] ? '<div class="ssl">Superset ' + lab[i] + "</div>" : "") + "<b>" + esc(ex.n) + "</b>"
-      + rt.map((r, k) => { const rr = it.rr && it.rr[k] ? it.rr[k] : ex.r; return '<div class="srow"><span class="sn">' + (k + 1) + "</span>" + (rr[0] === rr[1] ? rr[0] : rr[0] + "-" + rr[1]) + (ex.t ? " sec" : " reps") + (ex.each ? " each" : "") + '<span class="rir r' + r + '">' + r + "</span></div>"; }).join("")
-      + '<div class="tags">' + tagsOf(it.ex).map(m => '<span class="tag">' + esc(m) + "</span>").join("") + '</div></div><button class="kebab" data-a="exOpts" data-i="' + i + '" data-day="' + dk + '">' + I.kebab + "</button></div>";
-  });
-  h += "</div></div>";
-  const act = activeSession();
-  h += '<div class="bottom">' + (act ? (act.dayKey === dk ? '<button class="big press" data-a="resume">Resume Workout</button>' : '<button class="big soft press" data-a="resume">Resume ' + esc(act.name) + "</button>") : '<button class="big press" data-a="start" data-day="' + dk + '">Start Workout</button>') + "</div>";
-  return h;
-}
 const XP_PLUS = '<button class="ib xp-new" data-a="newExForm" aria-label="New exercise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button>';
 
 // ---- 15.5: make your own exercise (the + at the top of Add Exercise) ----
@@ -2119,80 +1874,13 @@ ACT.emptyWorkout = () => {
 // ===== Logging screen =====
 function fixDone(s, pre, n) { const done = S.fixDone[s.id] || []; return Array.from({ length: n }, (_, i) => done.includes(pre + i)); }
 function exDone(s, i) { const it = s.items[i]; return Object.keys(loggedByIdx(s, it.ex)).length >= it.n; }
-function pickLogi(s) {
-  if (LOGI != null && LOGI >= -1 && LOGI <= s.items.length) return LOGI;
-  if (!sessionSets(s.id).length && !fixDone(s, "f", BACK_FIX.length).every(Boolean)) return -1;
-  for (let i = 0; i < s.items.length; i++) if (!exDone(s, i)) return i;
-  return s.items.length;
-}
-function vLog() {
-  const s = activeSession(); LOGI = pickLogi(s);
-  const P = pauseOf(s);
-  let h = '<div class="lg-top"><div class="lg-bar"><button class="back" data-a="logMenu" aria-label="Workout options">' + I.menu + "</button>"
-    + '<span class="clock' + (P.at ? " paused" : "") + '" id="clock"' + (setOn("showClock") ? "" : " hidden") + ">" + fmtClock(elapsed(s)) + "</span><span style=\"flex:1\"></span>"
-    + '<button class="restw" id="restpill" data-a="restSheet">' + I.watch + '<span id="restt">0:00</span><i class="rbar"><b id="restbar"></b></i></button></div>';
-  const lab = ssLabels(s.items), fixAll = fixDone(s, "f", BACK_FIX.length).every(Boolean);
-  h += '<div class="strip" id="strip"><button class="st' + (LOGI === -1 ? " on" : "") + (fixAll ? " done" : "") + '" data-a="goEx" data-i="-1"><div class="thumb word">Back fix</div>' + (fixAll ? '<span class="ck">' + I.tick + "</span>" : "") + "</button>"
-    + s.items.map((it, i) => '<button class="st' + (LOGI === i ? " on" : "") + (exDone(s, i) ? " done" : "") + '" data-a="goEx" data-i="' + i + '"><div class="thumb">' + tallThumb(it.ex) + '</div><div class="nm">' + esc(shortName(it.ex)) + "</div>" + (lab[i] ? '<span class="ssd">' + lab[i] + "</span>" : "") + (exDone(s, i) ? '<span class="ck">' + I.tick + "</span>" : "") + "</button>").join("")
-    + '<button class="st' + (LOGI === s.items.length ? " on" : "") + '" data-a="goEx" data-i="' + s.items.length + '"><div class="thumb word">Cool down</div></button>'
-    + '<button class="st add" data-a="addEx"><div class="thumb">' + I.plus + "</div></button></div></div>";
-  h += '<div class="lg-body">';
-  if (LOGI === -1) h += vFix(s, "f", "Back fix", "10 min, before anything else", BACK_FIX);
-  else if (LOGI === s.items.length) h += vFix(s, "c", "Cool down", "5 min", COOLDOWN[(DAYS[s.dayKey] || {}).cool || "legs"]) + '<div class="lg-next"><button class="big press" data-a="finish">Finish Workout</button></div>';
-  else h += vExPage(s, LOGI);
-  setTimeout(paintRest, 0);
-  return h + "</div>";
-}
 const tallThumb = id => thumbFor(id);
-function vFix(s, pre, title, sub, list) {
-  const done = fixDone(s, pre, list.length);
-  let h = '<div class="lg-name">' + title + '</div><div class="lg-sub">' + sub + " · " + done.filter(Boolean).length + " of " + list.length + "</div><div style='margin-top:10px'>";
-  h += list.map((x, i) => '<button class="fixrow' + (done[i] ? " done" : "") + '" data-a="fix" data-k="' + pre + i + '"><div class="m"><b>' + esc(x.n) + "</b><span>" + esc(x.dose) + (x.how ? ". " + esc(x.how) : "") + '</span></div><span class="cb' + (done[i] ? " on" : "") + '">' + I.tick + "</span></button>").join("");
-  h += "</div>";
-  if (pre === "f") h += '<div class="lg-next"><button class="big press" data-a="goEx" data-i="0">Start first exercise</button></div>';
-  return h;
-}
 ACT.fix = el => {
   const s = activeSession(); if (!s) return;
   const done = (S.fixDone[s.id] || []).slice(), k = el.dataset.k, i = done.indexOf(k);
   if (i >= 0) done.splice(i, 1); else done.push(k);
   addEvent("fix.done", { sessionId: s.id, done }); haptic(); renderPage(true);
 };
-function vExPage(s, i) {
-  const it = s.items[i], R = rowsFor(s, i); if (!R) return "";
-  const ex = R.ex, bw = ex.eq === "bw", nLogged = Object.keys(R.logged).length, lab = ssLabels(s.items)[i], rirOn = setOn("rirTrack");
-  const wk = s.id + ":" + i, warm = WARM[wk] != null ? WARM[wk] : setOn("warmAuto", false), wsets = (!bw && R.rows[0] && R.rows[0].kg) ? warmupSets(ex, R.rows[0].kg) : [], wl = warmLogged(s, it.ex);
-  const lo = R.rows.length ? Math.min(...R.rows.map(r => r.lo)) : ex.r[0], hi = R.rows.length ? Math.max(...R.rows.map(r => r.hi)) : ex.r[1];
-  let h = (lab ? '<div class="ssl">Superset ' + lab + "</div>" : "") + '<div class="lg-head"><div><div class="lg-name">' + esc(ex.n) + '</div><div class="lg-sub">Set ' + Math.min(nLogged + 1, it.n) + " of " + it.n + "</div></div>"
-    + '<div class="lg-rng"><b>' + (lo === hi ? lo : lo + "-" + hi) + "</b><span>" + (ex.t ? "sec" : "reps") + "</span></div></div>";
-  h += '<div class="pills"><button class="pl wand' + (R.events.length ? " lit" : "") + '" data-a="smartSheet" data-i="' + i + '" aria-label="Smart Progression">' + I.wand + "</button>"
-    + '<button class="pl" data-a="infoSheet" data-ex="' + it.ex + '">' + I.bars + "Info</button>"
-    + (wsets.length ? '<button class="pl' + (warm ? " on" : "") + '" data-a="warm" data-i="' + i + '">' + I.fire + "Warm Up</button>" : "")
-    + '<button class="pl" data-a="targetsSheet" data-i="' + i + '">' + I.target + "Targets</button>"
-    + '<button class="pl" data-a="swapEx" data-i="' + i + '">' + I.swap + "Swap</button>"
-    + '<button class="pl" data-a="exOpts" data-i="' + i + '">' + I.kebab + "</button></div>";
-  const allDone = nLogged >= it.n;
-  h += '<div class="tbl"><div class="th"><span>Set</span><span>Auto ' + I.swap + "</span><span>" + (bw ? "" : "kg") + "</span><span>" + (ex.t ? "Sec" : "Reps") + '</span><button class="cb hcb' + (allDone ? " on" : "") + '" data-a="logAll" data-i="' + i + '" aria-label="Log all sets">' + I.tick + "</button></div>";
-  if (warm) wsets.forEach((w, k) => {
-    const st = wl[k];
-    h += '<div class="tr warm' + (st ? " done" : "") + '"><span class="sb">W</span><span class="auto">' + fmtKg(w[0]) + " kg × " + w[1] + '</span><span class="cell"><span class="cellb ph">' + fmtKg(w[0]) + '</span></span><span class="cell"><span class="cellb ph">' + w[1] + '</span></span>'
-      + '<button class="cb' + (st ? " on" : "") + '" data-a="warmTick" data-i="' + i + '" data-k="' + k + '" data-kg="' + w[0] + '" data-r="' + w[1] + '">' + I.tick + "</button></div>";
-  });
-  R.rows.forEach((r, k) => {
-    const st = R.logged[k], dk = s.id + ":" + i + ":" + k, dr = DRAFT[dk] || {}, pr = PENDRIR[dk], rirShow = st ? (st.rir != null ? st.rir : r.rir) : (pr != null ? pr : r.rir);
-    h += '<div class="tr' + (st ? " done" : "") + '" data-i="' + i + '" data-k="' + k + '"><span class="sb">' + (k + 1) + '</span><span class="auto' + (r.adjusted ? " adj" : "") + '">' + autoTxt(r, ex) + (rirOn ? "<br>" + r.rir + " RIR" : "") + "</span>"
-      + '<span class="cell">' + (bw ? '<div class="bw">BW</div>' : cellBtn(i, k, "kg", st ? fmtKg(st.kg) : dr.kg, r.kg != null ? fmtKg(r.kg) : "")) + "</span>"
-      + '<span class="cell">' + cellBtn(i, k, "reps", st ? st.reps + (st.p ? "+" + st.p : "") : (dr.reps != null && dr.reps !== "" ? dr.reps + (dr.p ? "+" + dr.p : "") : null), String(r.reps != null ? r.reps : r.lo)) + (rirOn && rirShow != null ? '<button class="rir r' + Math.min(6, rirShow) + '" data-a="kpOpen" data-i="' + i + '" data-k="' + k + '" data-f="reps">' + (rirShow >= 6 ? "6+" : rirShow) + "</button>" : "") + "</span>"
-      + '<button class="cb' + (st ? " on" : "") + '" data-a="tick" data-i="' + i + '" data-k="' + k + '">' + I.tick + "</button></div>";
-    { const nt = st ? st.note : dr.note; if (nt) h += '<div class="setnote" data-a="kpOpen" data-i="' + i + '" data-k="' + k + '" data-f="reps">' + esc(nt) + "</div>"; }
-    if (st && bw) h += '<div class="qrow"><button class="clean' + (st.q !== "cheated" ? " on" : "") + '" data-a="q" data-id="' + st.id + '" data-v="clean">Clean</button><button class="cheated' + (st.q === "cheated" ? " on" : "") + '" data-a="q" data-id="' + st.id + '" data-v="cheated">Cheated</button></div>';
-  });
-  h += '<button class="addset press" data-a="addSet" data-i="' + i + '">' + I.plus + "</button></div>";
-  h += '<div class="cue"><b>How to:</b> ' + esc(ex.cue) + "</div>";
-  const p = partnerIndex(s.items, i), next = i + 1 < s.items.length ? i + 1 : s.items.length;
-  h += '<div class="lg-next">' + (p >= 0 && lab.endsWith("1") ? '<button class="big soft press" data-a="goEx" data-i="' + p + '">Go to ' + esc((getEx(s.items[p].ex) || {}).n) + "</button>" : '<button class="big' + (exDone(s, i) ? "" : " soft") + ' press" data-a="goEx" data-i="' + next + '">' + (next >= s.items.length ? "Cool down and finish" : "Next exercise") + "</button>") + "</div>";
-  return h;
-}
 ACT.goEx = el => { kpClose(true); LOGI = +el.dataset.i; haptic(); $("#page").scrollTop = 0; renderPage(); const on = $("#strip .st.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); };
 ACT.warm = el => { const s = activeSession(), k = s.id + ":" + el.dataset.i; WARM[k] = !WARM[k]; renderPage(true); };
 ACT.warmTick = el => {
@@ -2386,22 +2074,8 @@ ACT.applyEdit = el => {
 const optRow = (icon, title, sub, act, extra, cls) => '<button class="opt' + (cls ? " o-" + cls : "") + '" data-a="' + act + '"' + (extra || "") + '><span class="oi">' + icon + '</span><div class="m"><b>' + title + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>" + (cls === "chev" ? I.chev : "") + "</button>";
 ACT.logMenu = () => { const s = activeSession(), P = pauseOf(s); openSheet("Workout Options", "", optRow(P.at ? I.play : I.pause, P.at ? "Resume workout" : "Pause workout", "", "pauseToggle") + optRow(I.mini, "Minimize workout", "", "minimize") + optRow(I.flag, "Finish workout", "", "finish") + optRow(I.gear, "Workout settings", "", "wsettings", "", "chev") + optRow(I.plus, "Add exercise", "", "addEx") + optRow(I.trash, "Discard workout", "", "discard", "", "red")); };
 ACT.minimize = () => { closeSheet(); PAGE = null; STACK = []; renderPage(); render(); };
-ACT.finish = () => {
-  const s = activeSession(); if (!s) return; if (KP) kpClose(); closeSheet();
-  const tot = s.items.length, touched = s.items.filter((it, i) => Object.keys(loggedByIdx(s, it.ex)).length).length;
-  if (tot && s.items.every((it, i) => exDone(s, i))) return finishNow();
-  openDialog("Finish this workout?", "<p>You've logged " + touched + " of " + tot + " exercises. Log All Sets saves every set using the numbers on screen. Log Only Completed Sets keeps just the ones you ticked.</p>"
-    + '<button class="big soft" data-a="finishAll">Log All Sets</button><button class="big" data-a="finishDone">Log Only Completed Sets</button>');
-};
 ACT.finishAll = () => { const s = activeSession(); s.items.forEach((_, i) => fillSets(s, i)); closeDialog(); finishNow(); };
 ACT.finishDone = () => { closeDialog(); const s = activeSession(); if (!sessionSets(s.id).length) { addEvent("entity.deleted", { ref: s.id }); rebuild(); stopRest(); PAGE = null; STACK = []; render(); toast("Nothing was logged, so the workout was removed"); return; } finishNow(); };
-function finishNow() {
-  const s = activeSession(); if (!s) return;
-  addEvent("session.finished", { sessionId: s.id }); stopRest(); wakeOff(); haptic(); syncNow();
-  try { localStorage.removeItem(pauseKey(s)); } catch (_) {}
-  PAGE = null; STACK = []; LOGI = null; TAB = "dashboard"; render();
-  ACT.viewSession({ dataset: { id: s.id } }, true);
-}
 ACT.discard = el => {
   if (el && el.dataset && el.dataset.sure !== "1" && el.classList) { el.dataset.sure = "1"; $("b", el).textContent = "Tap again to delete"; return; }
   const s = activeSession(); if (s) { addEvent("entity.deleted", { ref: s.id }); try { localStorage.removeItem(pauseKey(s)); } catch (_) {} } rebuild(); closeSheet(); closeDialog(); stopRest(); wakeOff(); PAGE = null; STACK = []; render();
@@ -2448,22 +2122,7 @@ const fmtRest = sec => sec >= 60 ? Math.floor(sec / 60) + " min" + (sec % 60 ? "
 let REST = null, restIv = null, AC = null, wake = null;
 const restLeft = () => { const t = Math.max(0, Math.ceil((REST.end - Date.now()) / 1000)); return Math.floor(t / 60) + ":" + pad2(t % 60); };
 function ensureAudio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (_) {} }
-function beep() {
-  try { ensureAudio(); if (!AC) return; const now = AC.currentTime, vol = S.settings.vol == null ? 0.6 : S.settings.vol;
-    [0, 0.22].forEach((dt, i) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = i ? 880 : 660;
-      g.gain.setValueAtTime(0.0001, now + dt); g.gain.exponentialRampToValueAtTime(0.25 * vol + 0.001, now + dt + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.5);
-      o.connect(g).connect(AC.destination); o.start(now + dt); o.stop(now + dt + 0.55); }); } catch (_) {}
-}
-function startRest(sec) { ensureAudio(); REST = { end: Date.now() + sec * 1000, total: sec * 1000, rang: false }; try { localStorage.setItem("nitfit:rest", JSON.stringify(REST)); } catch (_) {} clearInterval(restIv); restIv = setInterval(paintRest, 250); paintRest(); wakeOn(); }
 function stopRest() { REST = null; clearInterval(restIv); try { localStorage.removeItem("nitfit:rest"); } catch (_) {} paintRest(); if (!(activeSession() && setOn("keepAlive"))) wakeOff(); }
-function paintRest() {
-  const pill = $("#restpill"), t = $("#restt"), bar = $("#restbar");
-  if (!REST) { if (pill) { pill.className = "restw"; t.textContent = "0:00"; bar.style.width = "0"; } return; }
-  const left = REST.end - Date.now();
-  if (left <= 0 && !REST.rang) { REST.rang = true; beep(); haptic(); setTimeout(() => { if (REST && REST.rang) stopRest(); }, 5000); }
-  if (pill) { pill.className = "restw " + (REST.rang ? "done" : "on"); t.textContent = REST.rang ? "Go" : restLeft(); bar.style.width = REST.rang ? "100%" : Math.max(0, Math.min(100, left / REST.total * 100)) + "%"; }
-  if (SHEET === "rest") { const x = $("#restBig"); if (x) x.textContent = REST.rang ? "0:00" : restLeft(); }
-}
 ACT.restSheet = () => openSheet("Rest Timer", "Soft chime when it ends", '<div id="restBig" style="font-size:56px;font-weight:500;text-align:center;margin:14px 0;font-variant-numeric:tabular-nums">' + (REST ? restLeft() : "0:00") + '</div><div class="tg"><button data-a="restAdd" data-v="-15">− 15 s</button><button data-a="restAdd" data-v="15">+ 15 s</button><button data-a="restSkip">Skip</button></div>', { name: "rest" });
 ACT.restAdd = el => { if (!REST) startRest(0); REST.end += +el.dataset.v * 1000; REST.total = Math.max(REST.total, REST.end - Date.now()); REST.rang = false; paintRest(); };
 ACT.restSkip = () => { stopRest(); closeSheet(); };
@@ -2668,21 +2327,9 @@ document.addEventListener("click", e => { const el = e.target.closest("[data-a]"
   $("#importIn").addEventListener("change", async e => { const f = e.target.files[0]; if (!f) return; try { const n = await importExport(JSON.parse(await f.text())); toast(n + " entries loaded"); render(); } catch (er) { toast(er.message || "Could not read that file"); } e.target.value = ""; });
 });
 
-
 // ===== app keypad (no iPhone keyboard while logging) =====
-// one layout for every keypad:  1 2 3 [hide] / 4 5 6 [delete] / 7 8 9 [extra] / [corner] 0 0 [go]
-function padGrid(act, hideAct, extra, corner, go, note) {
-  const k = v => '<button class="kk" data-a="' + act + '" data-v="' + v + '">' + v + "</button>";
-  const hide = '<button class="ks" data-a="' + hideAct + '" aria-label="Hide keypad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="4" width="18" height="11" rx="2"/><path d="M7 8h.01M11 8h.01M15 8h.01M7 11h10M9 19l3 2 3-2"/></svg></button>';
-  const del = '<button class="kk del" data-a="' + act + '" data-v="del" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 4.6h-9.1c-.56 0-1.09.23-1.46.64L4.2 11.03a1.42 1.42 0 0 0 0 1.94l5.64 5.79c.37.41.9.64 1.46.64h9.1c1.05 0 1.9-.85 1.9-1.9V6.5c0-1.05-.85-1.9-1.9-1.9z"/><path d="M12.7 9.7l5.1 4.6M17.8 9.7l-5.1 4.6"/></svg></button>';
-  return '<div class="kp-grid">' + k(1) + k(2) + k(3) + hide + k(4) + k(5) + k(6) + (note || '<span class="ks dim"></span>') + k(7) + k(8) + k(9) + extra + corner + k(0) + del + go + "</div>";
-}
 
 let KP = null;
-function cellBtn(i, k, f, val, ph) {
-  const has = val != null && val !== "", on = KP && KP.i === i && KP.k === k && (KP.f === f || (f === "reps" && (KP.f === "p" || KP.f === "rir")));
-  return '<button class="cellb' + (has ? "" : " ph") + (on ? " act" : "") + '" data-a="kpOpen" data-i="' + i + '" data-k="' + k + '" data-f="' + f + '">' + (has ? esc(String(val)) : esc(ph || "")) + "</button>";
-}
 const kpKey = () => activeSession().id + ":" + KP.i + ":" + KP.k;
 function kpCtx() { const s = activeSession(), R = rowsFor(s, KP.i); return { s, R, ex: R.ex, it: s.items[KP.i], st: R.logged[KP.k], r: R.rows[KP.k] }; }
 function kpOpen(i, k, f) {
@@ -2715,34 +2362,6 @@ function kpCur() {
   if (KP.f === "p") return c.st ? String(c.st.p || 0) : String(D.p || 0);
   return c.st ? String(c.st.reps) : (D.reps != null && D.reps !== "" ? D.reps : String(c.r.reps != null ? c.r.reps : c.r.lo));
 }
-function kpShow() {
-  const cell = $('.tr[data-i="' + KP.i + '"][data-k="' + KP.k + '"] .cellb[data-f="' + (KP.f === "kg" ? "kg" : "reps") + '"]'); if (!cell) return;
-  const c = kpCtx(), D = DRAFT[kpKey()] || {};
-  if (!KP.typed && KP.f !== "p") { cell.textContent = kpCur(); cell.classList.add("ph", "act"); return; }
-  if (KP.f === "kg") { cell.textContent = KP.buf; cell.classList.toggle("ph", false); }
-  else { const full = KP.f === "reps" ? (KP.typed ? KP.buf : "") : (c.st ? c.st.reps : (D.reps || (c.r.reps != null ? c.r.reps : c.r.lo))), pp = KP.f === "p" ? (KP.typed ? KP.buf : "") : (c.st ? c.st.p : D.p); cell.innerHTML = esc(String(full)) + (KP.f === "p" || +pp ? '<em class="pp">+' + esc(String(pp || "")) + "</em>" : ""); cell.classList.remove("ph"); }
-  cell.classList.add("act");
-}
-function paintKp() {
-  const el = $("#kp"); if (!KP) { el.classList.remove("on"); return; }
-  const c = kpCtx(), rirOn = setOn("rirTrack"), pk = kpKey(), rirCur = c.st ? c.st.rir : (PENDRIR[pk] !== undefined ? PENDRIR[pk] : c.r.rir), isKg = KP.f === "kg";
-  let top = "";
-  if (isKg) {
-    const v = numIn(kpCur());
-    top = '<div class="kp-info">' + (c.ex.eq === "bb" && v ? (v >= 20 ? fmtKg((v - 20) / 2) + " kg each side + 20 kg bar" : "Lighter than the 20 kg bar") : c.ex.eq === "db" && v ? fmtKg(v) + " kg in each hand" : "Weights move in 2.5 kg steps") + "</div>";
-  } else if (rirOn) top = '<div class="kp-rir">' + [0, 1, 2, 3, 4, 5, 6, 7].map(v => '<button class="rir r' + Math.min(6, v) + (v === 7 ? " rplus" : "") + (rirCur === v ? " sel" : "") + '" data-a="kpRir" data-v="' + v + '">' + (v === 7 ? "+" : v === 0 ? "F" : v) + "</button>").join("") + "</div>";
-  const extra = isKg ? '<div class="ks pm"><button data-a="kpStep" data-v="-1">−</button><button data-a="kpStep" data-v="1">+</button></div>' : '<div class="ks pm fp"><button class="' + (KP.f !== "p" ? "on" : "") + '" data-a="kpMode" data-v="reps">F</button><button class="' + (KP.f === "p" ? "on" : "") + '" data-a="kpMode" data-v="p">P</button></div>';
-  const corner = isKg ? '<button class="kk" data-a="kpKey" data-v=".">.</button>' : '<span class="kk"></span>';
-  const note = '<button class="ks" data-a="kpNote" aria-label="Add a note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="3"/><path d="M8 15.5l1-3 6-6 2 2-6 6z"/></svg></button>';
-  const go = '<button class="ks go" data-a="kpGo" aria-label="' + (isKg ? "Next" : "Log set") + '">' + (isKg ? I.next : I.tick) + "</button>";
-  el.innerHTML = '<div class="kp-top">' + top + "</div>" + padGrid("kpKey", "kpHide", extra, corner, go, note);
-  el.classList.add("on"); kpShow();
-}
-ACT.kpNote = () => {
-  if (!KP) return; kpCommit(); const c = kpCtx(), key = kpKey(), cur = c.st ? (c.st.note || "") : ((DRAFT[key] || {}).note || "");
-  NOTEK = { key, ref: c.st ? c.st.id : null, i: KP.i, k: KP.k };
-  openSheet("Note", c.ex.n + " · Set " + (KP.k + 1), '<textarea class="field note" id="noteIn" rows="4" placeholder="How did it feel? Grip, pain, machine number...">' + esc(cur) + '</textarea><button class="big" style="margin-top:12px" data-a="noteSave">Save note</button>', { name: "note" });
-};
 let NOTEK = null;
 ACT.noteSave = () => {
   const v = ($("#noteIn").value || "").trim(); if (!NOTEK) return;
@@ -2832,16 +2451,6 @@ ACT.pauseToggle = () => {
   try { localStorage.setItem(pauseKey(s), JSON.stringify(P)); } catch (_) {}
   closeSheet(); haptic(); if (PAGE) renderPage(true); else paintMini();
 };
-function paintMini() {
-  const m = $("#mini"), s = activeSession(), show = !!(s && !PAGE && (isStandalone() || /dev/.test(location.search)));
-  m.hidden = !show; document.body.classList.toggle("hasmini", show);
-  if (!show) return;
-  const ci = pickLogi(s), P = pauseOf(s), th = [];
-  [ci, ci + 1].forEach(i => { if (i >= 0 && i < s.items.length) th.push('<span class="thumb">' + tallThumb(s.items[i].ex) + "</span>"); });
-  m.innerHTML = '<button class="mm" data-a="resume"><span class="clock" id="mclock">' + fmtClock(elapsed(s)) + '</span><span class="mth">' + th.join("") + "</span></button>"
-    + '<button class="mb" data-a="pauseToggle" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? I.play : I.pause) + '</button><button class="mb" data-a="finish" aria-label="Finish">' + I.stop + "</button>";
-}
-function openDialog(title, html) { $("#dlg h3").textContent = title; $("#dlg .db").innerHTML = html; $("#dlg").classList.add("on"); }
 function closeDialog() { $("#dlg").classList.remove("on"); }
 ACT.closeDialog = closeDialog;
 
@@ -2868,69 +2477,30 @@ function vWset() {
   h += '<h2>Rest chime</h2><div class="card" style="padding:14px 16px"><div class="tg" style="margin:0">' + [["0", "Off"], ["0.35", "Soft"], ["0.6", "Normal"], ["1", "Loud"]].map(([v, n]) => '<button class="' + (Math.abs((S.settings.vol == null ? 0.6 : S.settings.vol) - +v) < 0.01 ? "on" : "") + '" data-a="setVol" data-v="' + v + '">' + n + "</button>").join("") + "</div></div>";
   return h + "</div>";
 }
-ACT.wsettings = () => openPage({ kind: "wset" });
 ACT.setTog = el => { const k = el.dataset.k, cur = setOn(k, el.dataset.def === "1"); addEvent("settings.upserted", { [k]: !cur }); haptic(); if (k === "keepAlive" && cur) wakeOff(); renderPage(true); };
 ACT.setVol = el => { addEvent("settings.upserted", { vol: +el.dataset.v }); if (+el.dataset.v) beep(); renderPage(true); };
 
 // ===== charts and metric pages =====
-const RANGES = [["1W", 7], ["1M", 30], ["3M", 91], ["6M", 182], ["1Y", 365], ["All", 0]];
-function rangeOf(key, firstD, def) {
-  const r = RNG[key] || def || "1M", days = (RANGES.find(x => x[0] === r) || [0, 30])[1], to = today();
-  let from = days ? addDays(to, -(days - 1)) : (firstD && firstD < to ? firstD : addDays(to, -29));
-  return { from, to, r };
-}
-function rangeRow(key, def, avg) {
-  const cur = RNG[key] || def || "1M";
-  return '<div class="rngw"><div class="rng">' + RANGES.map(([n]) => '<button class="' + (n === cur ? "on" : "") + '" data-a="rng" data-k="' + key + '" data-v="' + n + '">' + n + "</button>").join("") + "</div>"
-    + (avg ? '<button class="avg" data-a="avg" data-k="' + key + '">' + (AVG[key] || "D") + " " + I.down + "</button>" : "") + "</div>";
-}
 ACT.rng = el => { RNG[el.dataset.k] = el.dataset.v; haptic(); renderPage(true); };
 ACT.avg = el => { const k = el.dataset.k; openSheet("Chart Averaging", "", [["D", "Daily"], ["W", "Weekly"], ["M", "Monthly"]].map(([v, n]) => '<button class="opt" data-a="avgSet" data-k="' + k + '" data-v="' + v + '"><div class="m"><b>' + v + " - " + n + '</b></div><span class="radio' + ((AVG[k] || "D") === v ? " on" : "") + '"></span></button>').join("")); };
 ACT.avgSet = el => { AVG[el.dataset.k] = el.dataset.v; closeSheet(); renderPage(true); };
 ACT.ptab = el => { PTAB[el.dataset.k] = el.dataset.v; haptic(); renderPage(true); };
 const ptabs = (key, list) => '<div class="ptabs">' + list.map(t => '<button class="' + ((PTAB[key] || list[0]) === t ? "on" : "") + '" data-a="ptab" data-k="' + key + '" data-v="' + t + '">' + t + "</button>").join("") + "</div>";
-function fmtRange(a, b) {
-  const da = +a.slice(8), db = +b.slice(8), ma = MONTHS_LONG[+a.slice(5, 7) - 1].slice(0, 3), mb = MONTHS_LONG[+b.slice(5, 7) - 1].slice(0, 3);
-  if (a.slice(0, 4) !== b.slice(0, 4)) return da + " " + ma + " " + a.slice(0, 4) + " - " + db + " " + mb + " " + b.slice(0, 4);
-  if (ma !== mb) return da + " " + ma + " - " + db + " " + mb + " " + b.slice(0, 4);
-  return (da === db ? "" : da + " - ") + db + " " + mb + " " + b.slice(0, 4);
-}
-const statHead = (a, b, sub) => '<div class="stath"><div><span>' + a[0] + "</span><b>" + a[1] + "<small>" + a[2] + "</small></b></div><div><span>" + b[0] + "</span><b>" + b[1] + "<small>" + b[2] + "</small></b></div></div>" + (sub ? '<div class="sub stdate">' + sub + "</div>" : "");
 function buckets(from, to, mode) {
   const out = [];
   if (mode === "M") { let y = +from.slice(0, 4), m = +from.slice(5, 7); while (true) { const s0 = y + "-" + pad2(m) + "-01"; if (s0 > to) break; const nx = m === 12 ? (y + 1) + "-01-01" : y + "-" + pad2(m + 1) + "-01"; out.push({ s: s0 < from ? from : s0, e: addDays(nx, -1), l: MONTHS_LONG[m - 1].slice(0, 3) }); m++; if (m > 12) { m = 1; y++; } } return out; }
   if (mode === "W") { let x = weekSun(from); while (x <= to) { out.push({ s: x, e: addDays(x, 6), l: dShort(x) }); x = addDays(x, 7); } return out; }
   const n = daysBetween(from, to) + 1; for (let i = 0; i < n; i++) { const x = addDays(from, i); out.push({ s: x, e: x, l: n <= 7 ? DAY2[dow(x)] : dShort(x) }); } return out;
 }
-function niceMax(v) { if (v <= 0) return 10; const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p; }
-function barChart(vals, labels, color, opt) {
-  opt = opt || {}; const series = Array.isArray(vals[0]) ? vals : [vals], colors = Array.isArray(color) ? color : [color];
-  const tot = series[0].map((_, i) => series.reduce((a, sv) => a + (sv[i] || 0), 0));
-  const W = 340, H = 200, pr = 30, pb = 24, n = Math.max(1, tot.length), mx = niceMax(Math.max(0, ...tot)), cw = (W - pr) / n, bw = Math.max(2, Math.min(18, cw * 0.62));
-  let s = '<svg viewBox="0 0 ' + W + " " + H + '">';
-  [0, 0.5, 1].forEach(f => { const y = (H - pb) - f * (H - pb - 8); s += '<line x1="0" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="var(--line)" stroke-dasharray="' + (f ? "3 4" : "0") + '"/><text x="' + (W - 4) + '" y="' + (y + 4) + '" text-anchor="end">' + Math.round(mx * f * 10) / 10 + "</text>"; });
-  for (let i = 0; i < n; i++) { let base = H - pb; series.forEach((sv, j) => { const v = sv[i] || 0; if (!v) return; const h = v / mx * (H - pb - 8); base -= h; s += '<rect x="' + (i * cw + (cw - bw) / 2).toFixed(1) + '" y="' + base.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="2" fill="' + colors[j % colors.length] + '"/>'; }); }
-  const every = Math.ceil(n / 6); labels.forEach((l, i) => { if (i % every) return; s += '<text x="' + (i * cw + cw / 2).toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(l) + "</text>"; });
-  return s + "</svg>";
-}
-function emptyLine(from, to) { const b = buckets(from, to, daysBetween(from, to) > 60 ? "M" : "D"); return barChart(b.map(() => 0), b.map(x => x.l), "var(--blue)"); }
-const legend = items => '<div class="lgd">' + items.map(([n, c, k]) => '<span><i class="' + (k || "bar") + '" style="--c:' + c + '"></i>' + n + "</span>").join("") + "</div>";
 const TUT = {}, TUTS = {
   wtrend: [["What is Weight Trend?", "Your scale number jumps around every day. The trend is the real direction hiding under all that noise."],
     ["How does it work?", "Each weigh-in is blended with your recent ones, so one salty dinner or a glass of water can't fool you."],
     ["How to use it", "Weigh in every morning, the same way. Judge your progress by the trend line and the weekly change, not by today's number."]],
   workouts: [["Sets and volume", "Sets counts every hard set you finish. Volume is weight times reps, added up."],
     ["What to look for", "A slow rise over the weeks means you are doing more work. A sudden drop usually means missed sessions or poor sleep."]] };
-function tutorial(id) {
-  try { if (localStorage.getItem("nitfit:tut:" + id)) return ""; } catch (_) {}
-  const st = TUTS[id], i = TUT[id] || 0, [t, p] = st[i];
-  return '<div class="tutc"><b>' + (i ? I.wand : I.info) + esc(t) + "</b><p>" + esc(p) + '</p><div class="tb"><button class="dis" data-a="tutDis" data-id="' + id + '">Dismiss Tutorial</button><span></span>'
-    + (i ? '<button class="pv" data-a="tutGo" data-id="' + id + '" data-v="-1">Previous</button>' : "") + (i < st.length - 1 ? '<button class="pv" data-a="tutGo" data-id="' + id + '" data-v="1">Next</button>' : '<button class="pv" data-a="tutDis" data-id="' + id + '">Done</button>') + "</div></div>";
-}
 ACT.tutGo = el => { TUT[el.dataset.id] = (TUT[el.dataset.id] || 0) + +el.dataset.v; haptic(); renderPage(true); };
 ACT.tutDis = el => { try { localStorage.setItem("nitfit:tut:" + el.dataset.id, "1"); } catch (_) {} renderPage(true); };
 ACT.tutShow = el => { try { localStorage.removeItem("nitfit:tut:" + el.dataset.id); } catch (_) {} TUT[el.dataset.id] = 0; renderPage(true); };
-const CAP = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4L1.5 9 12 14l8-3.8V16h1.8V9z"/><path d="M6 12.6V16c0 1.6 2.7 3 6 3s6-1.4 6-3v-3.4L12 15.5z"/></svg>';
 function tip(id, title, text) {
   try { if (localStorage.getItem("nitfit:tip:" + id)) return ""; } catch (_) {}
   return '<div class="tipc"><b>' + I.info + title + "</b><p>" + text + '</p><button data-a="tipOff" data-id="' + id + '">Got it</button></div>';
@@ -3522,7 +3092,6 @@ function n4redraw() {
   } else { box.innerHTML = h; box._n4b = j > 0 ? h.slice(j) : null; }
 }
 ACT.n4go = el => openPage({ kind: el.dataset.k });
-ACT.n4acct = () => openPage({ kind: "n4account" });
 ACT.n4soon = () => toast("Not built yet");
 ACT.n4you = () => { PAGE = null; STACK = []; TAB = "profile"; render(); };
 ACT.n4r = el => { const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); if (st.r === el.dataset.r) return; st.r = el.dataset.r; st.pick = null; haptic(); n4redraw(); };
@@ -3602,7 +3171,6 @@ function n4dial(size, w, f, kcls, arrow, still) {
   return s + "</svg>";
 }
 function n4rnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const n4pickOf = (R, a) => a[Math.floor(R() * a.length)];
 // calories through the day: Apple's thin Move graph. 14.6 (Nit, 13 Dec): real-looking days, about 2,000
 // to 3,000 kcal in all, the workout as the big block in the morning, walks at lunch and after work.
 // Today only counts up to now. The day's numbers (rec.k active, rec.kt total) are made here, once.
@@ -4057,7 +3625,6 @@ ACT.n4wshare = async () => {
 // The tap on the arrow, or on the card while it shows the week, opens the Workouts page.
 // ---------------------------------------------------------------------------
 let N4WKSEL = null;
-const n4hm = m => (m >= 60 ? Math.floor(m / 60) + "h " : "") + (m % 60 || m < 60 ? (m % 60) + "m" : "").trim();
 function n4wkBody(still) {
   // 14.7.1 (Nit): the same thin bars as the Sets and Exercises cards, no average line, the normal card size.
   // The number sits on one line with "this week" (or the day's time with the day), so the bars keep their full length.
@@ -4890,8 +4457,6 @@ const W5I = {
   book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/></svg>',
 };
 function w5weekStart(d) { const mon = n4c().wkStart === "mon"; return addDays(d, -((dow(d) + (mon ? 6 : 0)) % 7)); }
-function w5nextDay(d) { for (let i = 1; i <= 7; i++) { const x = addDays(d, i), dk = dayKeyFor(x); if (dk) return { x, dk }; } return null; }
-const w5when = (x, d) => x === addDays(d, 1) ? "tomorrow" : WEEKDAYS[dow(x)];
 
 // ---------- WORKOUT (15.3: the wallet) ----------
 // Seven cards, one for each of the next seven days. The next workout is open on top; the rest are
@@ -4932,7 +4497,6 @@ const W7SF = {
 const W7SUNRISE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.6a5 5 0 0 0-5 5h10a5 5 0 0 0-5-5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17.6h18M6 20.4h12M12 3.4v2.8M4.6 8.4l1.9 1.6M19.4 8.4l-1.9 1.6"/></g></svg>';
 const W7SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></g></svg>';
 function w7restIcon() { const h = new Date().getHours(); return h >= 5 && h < 12 ? ["sunrise", W7SUNRISE] : h >= 12 && h < 18 ? ["sun", W7SUN] : ["moon", W7MOON]; }
-const W7DB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>';
 const W7AMB = { back: "rgba(98,86,255,.55)", chest: "rgba(232,40,96,.5)", legs: "rgba(236,128,28,.5)", rest: "rgba(150,150,160,.28)" };
 const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
 let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 0, i: -1 }, W7PEND = 0;
@@ -4966,16 +4530,6 @@ function w7card(c, i) {
     + '<div class="w7-top"><span class="w7-name">' + esc(c.title) + '</span><span class="w7-eb">' + esc(c.eb) + '</span><span class="w7-when">' + esc(c.when) + "</span></div>"
     + (c.k ? "" : '<span class="w7-sub">Recovery is part of the plan</span>')
     + '<b class="w7-t">' + esc(c.title).replace(" + ", " +<br>") + '</b><div class="w7-btns">' + btn + "</div></div>";
-}
-function w7recent() {
-  const all = sessionsSorted().filter(s => s.endTs && sessionSets(s.id).length).slice(-3).reverse();
-  if (!all.length) return "";
-  const d = today(), lab = x => x === d ? "Today" : x === addDays(d, -1) ? "Yesterday" : daysBetween(x, d) < 7 ? WEEKDAYS[dow(x)] : Number(x.slice(8)) + " " + MONTHS[Number(x.slice(5, 7)) - 1];
-  return '<div class="w7-rh"><b>Recent Workouts</b><button class="w7-all press" data-a="history">Show All</button></div><div class="w7-rl">'
-    + all.map(s => {
-      const n = sessionSets(s.id).length, m = Math.max(1, sessDur(s)), kd = s.dayKey && DAYS[s.dayKey] ? w7kind(s.dayKey) : "rest";
-      return '<button class="w7-r press" data-a="viewSession" data-id="' + s.id + '"><i class="w7-ri w7-' + kd + '">' + W7DB + '</i><span class="w7-rm"><b>' + esc(s.name) + "</b><span>" + n + " sets · " + m + ' min</span></span><span class="w7-rd">' + lab(s.d) + "</span></button>";
-    }).join("") + "</div>";
 }
 function vWorkout5() {
   const days = w7days(), key = days[0].x + days.map(c => c.k || "r").join("");
@@ -5143,7 +4697,6 @@ function w5data() {
   const total = weeks.reduce((a, w) => a + w.n, 0);
   return W5D = { key: N4TODAY + n4c().wkStart, weeks, lifts, prs, streak, total, first };
 }
-const w5r = v => Math.round(v * 2) / 2;
 const w5range = W => { const a = W.s, b = W.e > N4TODAY ? N4TODAY : W.e, ma = MONTHS[+a.slice(5, 7) - 1], mb = MONTHS[+b.slice(5, 7) - 1]; return +a.slice(8) + (ma === mb ? "" : " " + ma) + " to " + +b.slice(8) + " " + mb; };
 
 // ---------- PROGRESS ----------
@@ -5222,8 +4775,6 @@ function w5attach() {
 
 // picture-only: the muscle each exercise mainly works (scoring still uses TAGS)
 const FOCUS = {"squat":["Quads","Glutes"],"smith_squat":["Quads","Glutes"],"leg_press":["Quads"],"leg_press_high":["Glutes","Hamstrings"],"bulgarian":["Quads","Glutes"],"leg_ext":["Quads"],"leg_curl":["Hamstrings"],"rdl":["Hamstrings","Glutes"],"good_morning":["Hamstrings","Lower Back"],"hip_thrust":["Glutes"],"abductor":["Glutes"],"calf_standing":["Calves"],"calf_seated":["Calves"],"back_ext":["Lower Back"],"lunge":["Quads","Glutes"],"neck_flex":["Neck"],"neck_side":["Neck"],"neck_ext":["Neck"],"inc_smith_press":["Upper Chest"],"inc_db_press":["Upper Chest"],"mach_inc_press":["Upper Chest"],"mach_inc_fly":["Upper Chest"],"cable_fly_low":["Upper Chest"],"inc_bb_bench":["Upper Chest"],"landmine_press":["Upper Chest"],"flat_db_press":["Mid Chest"],"flat_smith":["Mid Chest"],"bb_bench":["Mid Chest"],"mach_chest_press":["Mid Chest"],"pec_deck":["Mid Chest"],"cable_fly_mid":["Mid Chest"],"pushup":["Mid Chest"],"cable_fly_high":["Lower Chest","Mid Chest"],"dip":["Lower Chest","Triceps"],"preacher_curl":["Biceps"],"incline_curl":["Biceps"],"db_curl":["Biceps"],"cable_curl":["Biceps"],"ez_curl":["Biceps"],"bayesian_curl":["Biceps"],"spider_curl":["Biceps"],"conc_curl":["Biceps"],"rope_hammer":["Biceps","Forearms"],"hammer_curl":["Biceps","Forearms"],"tri_overhead":["Triceps"],"tri_pushdown":["Triceps"],"rope_pushdown":["Triceps"],"skullcrusher":["Triceps"],"ez_skull":["Triceps"],"jm_press":["Triceps"],"cg_bench":["Triceps"],"db_oh_ext":["Triceps"],"cable_kickback":["Triceps"],"reverse_curl":["Forearms"],"wrist_curl":["Forearms"],"rev_wrist_curl":["Forearms"],"pullup":["Lats"],"chinup":["Lats"],"pulldown":["Lats"],"pulldown_close":["Lats"],"sa_pulldown":["Lats"],"rope_pullover":["Lats"],"straight_arm":["Lats"],"db_row":["Lats"],"meadows_row":["Lats"],"chest_sup_row":["Upper Back","Lats"],"cable_row":["Upper Back","Lats"],"mach_row":["Upper Back","Lats"],"tbar_row":["Upper Back","Lats"],"bb_row":["Upper Back","Lats"],"seal_row":["Upper Back","Lats"],"wide_cable_row":["Upper Back","Rear Delts"],"y_raise":["Upper Back","Traps"],"shrug":["Traps"],"bb_shrug":["Traps"],"deadlift":["Hamstrings","Glutes","Lower Back"],"cable_ohp_1arm":["Front Delts","Side Delts"],"bb_ohp":["Front Delts","Side Delts"],"db_ohp":["Front Delts","Side Delts"],"mach_shoulder_press":["Front Delts","Side Delts"],"arnold_press":["Front Delts","Side Delts"],"landmine_ohp":["Front Delts","Side Delts"],"cable_lat_raise":["Side Delts"],"db_lat_raise":["Side Delts"],"mach_lat_raise":["Side Delts"],"upright_row":["Side Delts","Traps"],"rev_pec_deck":["Rear Delts"],"db_rear_fly":["Rear Delts"],"face_pull":["Rear Delts"],"plank":["Abs"],"hang_leg_raise":["Lower Abs"],"cable_crunch":["Upper Abs"],"ab_wheel":["Abs"],"pallof":["Obliques"],"woodchop":["Obliques"],"copenhagen":["Adductors"],"hack_squat":["Quads"],"pendulum_squat":["Quads"],"front_squat":["Quads"],"goblet_squat":["Quads","Glutes"],"seated_leg_curl":["Hamstrings"],"lying_leg_curl":["Hamstrings"],"nordic_curl":["Hamstrings"],"db_rdl":["Hamstrings","Glutes"],"bb_hip_thrust":["Glutes"],"glute_kickback":["Glutes"],"cable_abduction":["Glutes"],"adductor":["Adductors"],"calf_leg_press":["Calves"],"smith_calf":["Calves"]};
-// day pictograms, 48 x 48, one solid colour
-const DAYPIC = {"chestA": "<rect x=\"3\" y=\"33.2\" width=\"42\" height=\"3.4\" rx=\"1.7\" stroke=\"none\" fill=\"currentColor\"/><rect x=\"8\" y=\"36\" width=\"3.2\" height=\"8.5\" rx=\"1.4\" stroke=\"none\" fill=\"currentColor\"/><rect x=\"37\" y=\"36\" width=\"3.2\" height=\"8.5\" rx=\"1.4\" stroke=\"none\" fill=\"currentColor\"/><circle cx=\"8.6\" cy=\"27.4\" r=\"4.6\" stroke=\"none\" fill=\"currentColor\"/><path d=\"M14.5 29.2 L29 29.2\" stroke-width=\"8.6\"/><path d=\"M29 29.6 L36.5 24.5 L39.5 33\" stroke-width=\"5.2\"/><path d=\"M19 28 L20 20 L20 15\" stroke-width=\"5.2\"/><circle cx=\"20\" cy=\"10.2\" r=\"6.2\" stroke=\"none\" fill=\"currentColor\"/>", "chestB": "<circle cx=\"24\" cy=\"7.6\" r=\"4.6\" stroke=\"none\" fill=\"currentColor\"/><path d=\"M24 14.6 L24 28.4\" stroke-width=\"9.799999999999999\"/><path d=\"M22 29 L20.6 36.5 L21 44\" stroke-width=\"5.2\"/><path d=\"M26 29 L27.4 36.5 L27 44\" stroke-width=\"5.2\"/><path d=\"M17 16.6 L15.2 25 L15.2 31.5\" stroke-width=\"5.2\"/><rect x=\"12.899999999999999\" y=\"30.1\" width=\"4.6\" height=\"9\" rx=\"2.0909090909090904\" stroke=\"none\" fill=\"currentColor\"/><path d=\"M31 16.6 L33.6 25.4 L36.6 17.6\" stroke-width=\"5.2\"/><rect x=\"32.2\" y=\"12.399999999999999\" width=\"10\" height=\"4.4\" rx=\"2.0\" stroke=\"none\" fill=\"currentColor\"/>", "backA": "<rect x=\"4\" y=\"3.4\" width=\"40\" height=\"3.8\" rx=\"1.9\" stroke=\"none\" fill=\"currentColor\"/><path d=\"M13.4 6 L13 13.5 L19 18.6\" stroke-width=\"5.2\"/><path d=\"M34.6 6 L35 13.5 L29 18.6\" stroke-width=\"5.2\"/><circle cx=\"24\" cy=\"11.6\" r=\"4.6\" stroke=\"none\" fill=\"currentColor\"/><path d=\"M24 18 L24 30\" stroke-width=\"9.799999999999999\"/><path d=\"M22 30.5 L21 37.5 L22.6 44\" stroke-width=\"5.2\"/><path d=\"M26 30.5 L27 37.5 L25.4 44\" stroke-width=\"5.2\"/>", "backB": "<rect x=\"3\" y=\"7.6\" width=\"42\" height=\"3.2\" rx=\"1.6\" stroke=\"none\" fill=\"currentColor\"/><rect x=\"3.9000000000000004\" y=\"3.1999999999999993\" width=\"4.6\" height=\"12\" rx=\"2.0909090909090904\" stroke=\"none\" fill=\"currentColor\"/><rect x=\"39.5\" y=\"3.1999999999999993\" width=\"4.6\" height=\"12\" rx=\"2.0909090909090904\" stroke=\"none\" fill=\"currentColor\"/><path d=\"M18.6 20.6 L14.6 15.4 L14.6 10\" stroke-width=\"5.2\"/><path d=\"M29.4 20.6 L33.4 15.4 L33.4 10\" stroke-width=\"5.2\"/><circle cx=\"24\" cy=\"15.4\" r=\"4.6\" stroke=\"none\" fill=\"currentColor\"/><path d=\"M24 21.6 L24 31.6\" stroke-width=\"9.799999999999999\"/><path d=\"M22 32 L18.8 43.8\" stroke-width=\"5.2\"/><path d=\"M26 32 L29.2 43.8\" stroke-width=\"5.2\"/>", "legsA": "<rect x=\"3\" y=\"13.4\" width=\"42\" height=\"3.2\" rx=\"1.6\" stroke=\"none\" fill=\"currentColor\"/><rect x=\"4.1000000000000005\" y=\"9.0\" width=\"4.6\" height=\"12\" rx=\"2.0909090909090904\" stroke=\"none\" fill=\"currentColor\"/><rect x=\"39.300000000000004\" y=\"9.0\" width=\"4.6\" height=\"12\" rx=\"2.0909090909090904\" stroke=\"none\" fill=\"currentColor\"/><circle cx=\"24\" cy=\"8\" r=\"4.6\" stroke=\"none\" fill=\"currentColor\"/><path d=\"M18.6 19.4 L15.6 15.6\" stroke-width=\"4.6\"/><path d=\"M29.4 19.4 L32.4 15.6\" stroke-width=\"4.6\"/><path d=\"M24 18.6 L24 28\" stroke-width=\"9.799999999999999\"/><path d=\"M21.4 28.6 L14.4 35 L16.6 44\" stroke-width=\"5.2\"/><path d=\"M26.6 28.6 L33.6 35 L31.4 44\" stroke-width=\"5.2\"/>", "legsB": "<circle cx=\"11\" cy=\"15.4\" r=\"4.2\" stroke=\"none\" fill=\"currentColor\"/><path d=\"M15.8 18 L30.4 24.4\" stroke-width=\"8.6\"/><path d=\"M30.4 24.6 L27.8 33.4 L28.4 43.4\" stroke-width=\"5.2\"/><path d=\"M17.8 19.6 L18.4 30.2\" stroke-width=\"4.4\"/><rect x=\"15.399999999999999\" y=\"28.1\" width=\"6\" height=\"13\" rx=\"2.727272727272727\" stroke=\"none\" fill=\"currentColor\"/><path d=\"M25.4 43.6 L32.8 43.6\" stroke-width=\"4\"/>"};
 
 // 15.12: how to do every exercise, two short paragraphs each (Info sheet)
 const HOWTO = {"squat":{"how":"Set the bar in the rack at about chest height. Step under it and rest it on the meaty part of your upper back, not on your neck. Grip the bar a bit wider than your shoulders. Stand up, take two steps back, and set your feet about shoulder width apart with your toes turned out a little. Take a big breath into your belly and brace. Sit down and back, knees moving out over your toes, until your thighs are at least level with your knees. Drive up through your whole foot and breathe out near the top.","tips":"You should feel this mostly in the front of your thighs, with your glutes working hard out of the bottom. Think chest up, knees out, and push the floor away. A common mistake is letting your knees cave in, so push them out in line with your toes. Another is your heels lifting, so keep your weight in the middle of your foot. Do not let your lower back round at the bottom. Start light, and always squat inside a rack with the safety bars set just below your lowest point."},"smith_squat":{"how":"Set the bar at shoulder height and step under it so it rests on your upper back. Place your feet about shoulder width apart and a small step in front of the bar. Grip the bar just wider than your shoulders. Stand up and twist the bar to unhook it. Breathe in and brace your stomach. Bend your knees and sit down until your thighs are level with the floor or a little lower. Push up through your whole foot and breathe out as you stand. Twist the bar back onto the hooks when you finish.","tips":"You should feel this in the front of your thighs, with less work for your lower back than a free squat. Keep your chest up and push your knees out over your toes. If your heels lift, your feet are too close to the bar, so move them a little forward. If your lower back hurts, you may be going too deep or leaning too far back. Do not lock your knees hard at the top. Before you start, set the safety stops just below your lowest point so the bar cannot trap you."},"leg_press":{"how":"Sit in the machine with your back and hips flat against the pad. Place your feet in the middle of the plate, about shoulder width apart, toes pointing slightly out. Hold the side handles. Push the plate up and unlock the safety handles. Breathe in and slowly lower the plate by bending your knees toward your chest. Go down until your knees are at about a right angle or a bit deeper, as long as your lower back stays on the pad. Push the plate back up through your whole foot and breathe out.","tips":"You should feel this in the front of your thighs, with some glute work at the bottom. Think slow on the way down and strong on the way up. The most common mistake is going so deep that your hips curl up and your lower back peels off the pad, so stop just before that happens. Another mistake is letting your knees fall inward, so keep them in line with your toes. Never lock your knees straight at the top. Always lock the safety handles back in place before you get out."},"leg_press_high":{"how":"Sit in the machine with your back and hips flat against the pad. Place your feet high on the plate, wider than your shoulders, with your toes turned out a little. Hold the side handles, push the plate up and unlock the safety handles. Breathe in and lower the plate slowly, letting your knees move out and toward your chest. Go as deep as you can while your lower back stays on the pad. Drive the plate back up through your heels and breathe out as you push.","tips":"You should feel this in your glutes and the back of your thighs much more than in the front. Think push through the heels and squeeze your glutes as you press. If you feel it mostly in your quads, move your feet a little higher. If your toes lift or your heels come off, slow down and press through the heels. Do not let your lower back round off the pad at the bottom. Never lock your knees at the top, and always lock the safety handles before you get out."},"bulgarian":{"how":"Stand about two steps in front of a flat bench, facing away from it. Hold a dumbbell in each hand at your sides. Reach one foot back and rest the top of it on the bench. Your front foot should be far enough forward that your knee stays roughly over your foot at the bottom. Breathe in and lower straight down until your back knee is just above the floor. Push up through your front heel and breathe out. Do all your reps on one leg, then switch.","tips":"You should feel this mostly in the front thigh and glute of your front leg. Think straight down and straight up, like an elevator. If you wobble, start with lighter dumbbells and fix your eyes on one spot ahead. If your front heel lifts, step your front foot further out. If the back leg does the work, keep most of your weight on the front foot. Remember the weight logged is per dumbbell and the reps are per leg. Use a weight you can control, because falling sideways is the main risk."},"leg_ext":{"how":"Sit in the machine and adjust the back pad so your knees line up with the machine's pivot point. Set the lower pad so it rests on the front of your ankles, just above your feet. Hold the side handles and sit tall with your back against the pad. Breathe out and straighten your legs by lifting the pad up until your knees are almost fully straight. Pause and squeeze at the top for one second. Breathe in and lower the pad slowly back down until your knees are bent at about a right angle.","tips":"You should feel this only in the front of your thighs, with a strong squeeze at the top. Think lift with your thighs, not your hips. A common mistake is swinging the weight up fast, so use a weight you can pause with at the top. Another is your hips lifting off the seat, so hold the handles and stay seated. Lower slowly, taking about two to three seconds. Do not let the weight stack slam between reps. If your knees ache, check that they line up with the pivot point."},"leg_curl":{"how":"Lie face down on the machine, or sit in it if it is a seated version. Line your knees up with the machine's pivot point. Set the pad so it sits on the back of your lower legs, just above your heels. Hold the handles and press your hips into the pad. Breathe out and curl your heels toward your glutes as far as you can. Squeeze for a moment at the top. Breathe in and slowly lower the pad until your legs are almost straight.","tips":"You should feel this in the back of your thighs, with a strong squeeze near the top. Think heels to glutes and hips glued down. The most common mistake is your hips lifting off the pad to help the weight up, so lower the weight and press your hips down. Another is dropping the weight fast, so take about three seconds on the way back. Point your toes up toward your shins to get a stronger curl. Do not let your legs lock out hard at the bottom, keep a tiny bend."},"rdl":{"how":"Hold the bar with both hands just outside your thighs, palms facing you. Stand tall with your feet about hip width apart and a soft bend in your knees. Pull your shoulders back and brace your stomach. Breathe in and push your hips straight back, letting the bar slide down close to your thighs and shins. Keep your back flat. Go down until you feel a strong stretch in the back of your thighs, usually around knee height or a little lower. Drive your hips forward to stand tall and breathe out.","tips":"You should feel a deep stretch and pull in the back of your thighs, and your glutes squeezing as you stand. Think hips back, bar close, and keep your back flat. The biggest mistake is rounding your back to reach lower, so stop as soon as your back wants to round. Another is bending your knees too much, which turns it into a squat. Do not let the bar drift away from your legs. Keep your neck in line with your back by looking at the floor a little ahead of you."},"good_morning":{"how":"Sit on the end of a flat bench with your feet flat on the floor, a little wider than your hips. Rest a light bar on your upper back, the same spot as a squat, and hold it with both hands. Sit tall and brace your stomach. Breathe in and lean your upper body forward from your hips, keeping your back flat. Go down as far as you can without your back rounding, often until your chest is close to your thighs. Breathe out and sit back up tall.","tips":"You should feel this in your lower back muscles, with a light stretch through the glutes. Think long, flat back and hinge from your hips. The biggest mistake is rounding your back as you lean, so only go as low as you can stay flat. Another is using too much weight, so start with an empty bar or even a broomstick. Keep your chest proud and your eyes looking a little ahead. Move slowly both ways, no bouncing at the bottom. This is a light exercise, never chase heavy weight here."},"hip_thrust":{"how":"Sit on the machine with your upper back against the pad, just below your shoulder blades. Place your feet flat on the platform, about hip width apart. At the top, your shins should be close to straight up and down. Set the hip pad or belt across the crease of your hips. Tuck your chin and keep your ribs down. Breathe out and drive your hips up through your heels until your body is flat from knees to shoulders. Squeeze hard at the top for one second. Breathe in and lower slowly.","tips":"You should feel this mainly in your glutes, with the hardest squeeze at the top. Think push through your heels and squeeze your glutes together. A common mistake is arching your lower back at the top, so keep your chin tucked and ribs down. If you feel it in the front of your thighs, move your feet a little further out. If you feel it in your hamstrings, move them a little closer. Do not bounce off the bottom. Keep the movement smooth so your lower back stays safe."},"abductor":{"how":"Sit in the machine with your back against the pad. Place the outside of your knees against the pads and your feet on the foot rests. Set the start width so your legs begin close together. Hold the side handles and lean your upper body forward a little. Breathe out and push your knees out to the sides as far as you can. Pause for a moment at the widest point. Breathe in and let your legs come back in slowly until the weights almost touch.","tips":"You should feel this on the side and top of your hips, in the upper glute area. Think knees out and squeeze the side of your hips. Leaning forward a little helps the glutes do more of the work. A common mistake is letting the legs snap back in fast, so take two or three seconds on the way in. Another is using so much weight that you only move a few centimetres, so pick a weight you can push wide. Do not let the stack slam between reps."},"calf_standing":{"how":"Step onto the machine with the balls of your feet on the edge of the platform and your heels hanging off. Place your shoulders under the pads and stand tall with your knees straight but not locked. Feet should be about hip width apart, toes pointing forward. Breathe in and lower your heels slowly as far down as you can for a full stretch. Breathe out and push up onto your toes as high as you can. Hold at the top for two seconds, then lower slowly.","tips":"You should feel this in the back of your lower legs, burning near the top of each rep. Think full stretch at the bottom and a tall, hard squeeze at the top. The most common mistake is bouncing quickly through short reps, so slow down and pause at both ends. Another is bending your knees to help push, so keep your legs straight. Push through your big toe, not the outside of your foot. Keep a firm grip on the handles so you do not slip off the platform."},"calf_seated":{"how":"Sit on the machine with the balls of your feet on the foot plate and your heels hanging off. Set the knee pad so it rests firmly on top of your thighs, just above your knees. Release the safety lever. Breathe in and lower your heels slowly as far as they will go. Breathe out and push up onto your toes as high as you can. Pause at the top for a second. Lower back down slowly all the way on every rep.","tips":"You should feel this low in your calves, closer to your ankles than standing raises. Because your knees are bent, this works the lower calf muscle more. Think all the way down, all the way up. A common mistake is doing fast, short bounces, so slow down and use the full range. Another is lifting your heels only halfway, so push until you are high on your toes. Keep your feet pointing straight ahead. Always put the safety lever back on before you take your feet off the plate."},"back_ext":{"how":"Set the hip pad so the top of it sits just below your hip bones, letting you bend freely at the hips. Hook your heels under the foot pads. Cross your arms over your chest or lightly behind your head. Start with your body in a straight line. Breathe in and lower your upper body forward slowly by bending at the hips. Go down until you feel a stretch in your lower back and hamstrings. Breathe out and rise back up until your body is straight again.","tips":"You should feel this in your lower back, glutes and the back of your thighs. Think rise up until straight, then stop. The most common mistake is swinging up past straight and arching your back, which squeezes your spine, so stop when your body forms a line. Another is moving fast with momentum, so go slow both ways. Keep your chin tucked and your neck in line with your back. When body weight gets easy, hold a light plate against your chest instead of going faster."},"lunge":{"how":"Stand tall with a dumbbell in each hand at your sides and your feet about hip width apart. Take a long step forward with one leg. Breathe in and lower your body until both knees are bent at about a right angle and your back knee is just above the floor. Keep your chest up. Breathe out and push through your front heel to stand, bringing your back foot forward into the next step. Keep walking, switching legs each step, until you finish the reps for each leg.","tips":"You should feel this in the front of your thighs and your glutes, on the front leg. Think long step, chest up, drop straight down. If you lean forward a lot or your front heel lifts, take a longer step. If you feel wobbly, slow down and keep your feet a little wider apart, like walking on train tracks, not a tightrope. Do not let your front knee cave inward. Reps are per leg. Make sure you have a clear path with nothing to trip over."},"neck_flex":{"how":"Lie face up on a flat bench with your head and neck just off the end. Fold a towel and place it on your forehead, then rest a light plate on the towel. Hold the plate gently with both hands to keep it in place. Let your head lower back slowly a short way, only as far as feels comfortable. Breathe out and bring your chin up toward your chest by curling your neck forward. Breathe in and lower back slowly. Keep the movement small and smooth.","tips":"You should feel this in the front of your neck. Think slow, small nods, chin toward chest. The biggest mistake is using a heavy plate or jerking your head, so start very light, even just a towel or no weight at all. Another is dropping your head back too far, so only go a short way past level. Keep your shoulders flat on the bench so your neck does the work. Your neck is delicate, so stop right away if you feel sharp pain or dizziness."},"neck_side":{"how":"Lie on your side on a flat bench with your head and neck just off the end. Fold a towel and place it on the side of your head, then rest a light plate on the towel. Hold the plate gently with your top hand. Let your head lower slowly toward the floor a short way. Breathe out and lift your ear up toward your top shoulder. Breathe in and lower back slowly. Finish your reps, then turn over and do the other side.","tips":"You should feel this along the side of your neck. Think slow, small lifts, ear toward shoulder. The most common mistake is using too much weight or moving fast, so start with a very light plate or just a towel. Another is rolling your body to help, so keep your shoulders still and stacked. Do the same reps on each side. Your neck is delicate, so move gently and stop right away if you feel sharp pain, tingling or dizziness."},"inc_smith_press":{"how":"Set an adjustable bench to about 30 degrees and place it under the Smith bar. Lie back so the bar is above your upper chest, just below your collarbone. Plant your feet flat on the floor. Grip the bar a little wider than your shoulders and pull your shoulder blades back and down. Twist the bar to unhook it. Breathe in and lower the bar slowly until it lightly touches just below your collarbone. Breathe out and press the bar back up until your arms are almost straight.","tips":"You should feel this in the upper part of your chest, with some front shoulder and triceps help. Think shoulder blades pinned back, chest up, and press up. A common mistake is bouncing the bar off your chest, so touch lightly and pause. Another is letting your elbows flare straight out to the sides, so keep them about 45 degrees from your body. If you feel it mostly in your shoulders, lower the bench angle a little. Set the safety stops just above your chest before you start."},"inc_db_press":{"how":"Set an adjustable bench to about 30 degrees. Sit down with a dumbbell resting on each thigh. Lie back and use your knees to help lift the dumbbells up beside your chest. Plant your feet flat on the floor and pull your shoulder blades back and down. Start with your arms pressed up above your upper chest. Breathe in and lower the dumbbells slowly, elbows about 45 degrees from your body, until they are level with your chest. Breathe out and press them back up.","tips":"You should feel this in your upper chest, with some help from your front shoulders and triceps. Think lower slowly, deep stretch, then press up and slightly in. A common mistake is flaring your elbows straight out, which strains the shoulders, so keep them tucked at about 45 degrees. Another is cutting the range short, so lower until you feel a good stretch. Do not clank the dumbbells together at the top. The weight logged is per dumbbell. When done, bring them to your chest and sit up with them on your thighs."},"flat_db_press":{"how":"Sit on a flat bench with a dumbbell resting on each thigh. Lie back and use your knees to help lift the dumbbells beside your chest. Plant your feet flat on the floor. Pull your shoulder blades back and down into the bench, and keep them there the whole set. Press the dumbbells up above your chest. Breathe in and lower them slowly, elbows about 45 degrees from your body, until they are level with your chest. Breathe out and press them back up.","tips":"You should feel this across the middle of your chest, with your triceps helping. Think shoulder blades squeezed down into the bench, then push the dumbbells up and slightly together. A common mistake is letting your shoulders roll forward at the top, so keep your shoulder blades pinned. Another is flaring your elbows wide, so keep them at about 45 degrees. Lower slowly, taking about two seconds. Do not drop the dumbbells to the sides at the end. Bring them to your chest and sit up with them."},"mach_inc_press":{"how":"Adjust the seat so the handles start level with your upper chest. Sit with your back flat against the pad and your feet flat on the floor. Grip the handles with your palms facing down or in, depending on the machine. Pull your shoulder blades back and down. Breathe out and press the handles forward until your arms are almost straight. Breathe in and let the handles come back slowly until you feel a stretch across your chest.","tips":"You should feel this in your upper chest, with your front shoulders and triceps helping. Think chest up, shoulders down, and push through your palms. If you feel it mostly in your shoulders, the seat is likely too low, so raise it so the handles start at upper chest height. A common mistake is letting your shoulders lift off the pad, so keep your back flat. Another is letting the weight snap back, so control the return for about two seconds. Do not lock your elbows hard at the end."},"mach_inc_fly":{"how":"Adjust the seat so the handles line up with your upper chest. Sit with your back flat against the pad and your feet on the floor. Grab the handles with a slight bend in your elbows, and keep that same bend the whole time. Pull your shoulder blades back. Breathe out and bring your hands together in a wide hugging motion, moving them up and in. Squeeze for one second where your hands meet. Breathe in and let your arms open back out slowly until you feel a stretch.","tips":"You should feel this in your upper chest, with a strong squeeze when your hands come together. Think hug a big tree and squeeze your chest. Keep soft elbows, but do not let them bend more and more, or it turns into a press. A common mistake is opening too far back at the stretch, which strains the front of the shoulder, so stop when your hands are level with your body. Another is rushing, so take two seconds on the way back. Keep your back on the pad."},"cable_fly_low":{"how":"Set both cable pulleys to the lowest position and attach a handle to each. Grab one handle in each hand and step forward into the middle so there is tension on the cables. Stand with one foot slightly in front of the other and lean forward just a little. Start with your arms down and out to the sides, palms facing forward, elbows slightly bent. Breathe out and sweep your hands up and in until they meet in front of you at about chin height. Breathe in and lower slowly.","tips":"You should feel this in the upper part of your chest, near your collarbones. Think scoop up and in, hands finishing at chin height. Keep a slight bend in your elbows the whole time. A common mistake is pulling with your arms and turning it into a curl, so keep the elbow angle fixed. Another is shrugging your shoulders up as your hands rise, so keep your shoulders down and back. Lower slowly and feel the stretch. Stand steady with a split stance so the cables do not pull you off balance."},"pec_deck":{"how":"Adjust the seat so the handles are level with the middle of your chest. Sit with your back flat against the pad and feet on the floor. Grab the handles, or place your forearms on the pads, with a slight bend in your elbows. Pull your shoulder blades back. Breathe out and bring the handles together in front of your chest in a hugging motion. Squeeze for a full second in the middle. Breathe in and let your arms open back out slowly until you feel a stretch.","tips":"You should feel this across your chest, strongest when your hands meet. Think squeeze your chest together, not push with your arms. A common mistake is slamming the pads together, so bring them in under control and pause. Another is letting your shoulders roll forward, so keep your back on the pad and chest up. Do not let your arms swing too far back at the stretch, stop when your hands are level with your body. Control the return for about two seconds so the weight stack does not crash."},"flat_smith":{"how":"Place a flat bench under the Smith bar. Lie back so the bar is right above the nipple line of your chest. Plant your feet flat on the floor. Grip the bar a little wider than your shoulders. Squeeze your shoulder blades back and down into the bench. Twist the bar to unhook it. Breathe in and lower the bar slowly until it lightly touches your chest at the nipple line. Breathe out and press it back up until your arms are almost straight.","tips":"You should feel this across the middle of your chest, with your triceps and front shoulders helping. Think shoulder blades squeezed back, chest up, and press the bar away. A common mistake is letting the bar touch too high near your neck, so check the bench position before you start. Another is flaring your elbows straight out, so keep them about 45 degrees from your body. Do not bounce the bar off your chest. Always set the safety stops just above your chest so the bar cannot pin you."},"dip":{"how":"Grab the parallel bars and jump or step up so your arms are straight and holding your body up. Bend your knees and cross your ankles behind you. Lean your upper body forward a little to put the work on your chest. Breathe in and lower yourself slowly by bending your elbows, letting them go back and slightly out. Stop when your upper arms are level with the floor. Breathe out and push yourself back up until your arms are straight again.","tips":"You should feel this in your lower chest, with your triceps and front shoulders helping. Think lean forward, lower slowly, then push the bars down and away. The most common mistake is going too deep, which can strain the front of your shoulders, so stop when your upper arms are level. Another is swinging or kicking, so keep your body still. If you cannot do clean reps yet, use an assisted dip machine. Keep your shoulders down away from your ears, not shrugged up."},"pushup":{"how":"Place your hands on the floor a little wider than your shoulders, fingers pointing forward. Step your feet back so your body forms one straight line from your head to your heels. Squeeze your glutes and brace your stomach. Breathe in and lower your chest toward the floor, elbows going back at about 45 degrees from your body. Go down until your chest is just above the floor. Breathe out and push the floor away until your arms are straight again.","tips":"You should feel this in your chest, with your triceps and front shoulders helping. Think one straight plank, chest to the floor, then push the floor away. The most common mistake is letting your hips sag, so squeeze your glutes and stomach the whole time. Another is sticking your hips up high, so keep a straight line. Do not flare your elbows straight out to the sides. If full reps are too hard, put your hands on a bench. Keep your neck in line, looking at the floor."},"preacher_curl":{"how":"Adjust the seat so your armpits rest on the top of the angled pad. Sit down and lay the back of your upper arm flat on the pad. Hold a dumbbell with your palm facing up. Start with your arm almost straight but not fully locked. Breathe out and curl the dumbbell up toward your shoulder, keeping your upper arm flat on the pad. Squeeze at the top. Breathe in and lower the dumbbell slowly until your arm is almost straight again.","tips":"You should feel this in the front of your upper arm, especially near the bottom of each rep. Think upper arm glued to the pad, only the forearm moves. The most common mistake is lifting your elbow or shoulders off the pad to swing the weight, so pick a lighter dumbbell. Another is dropping fast at the bottom, so lower slowly for about three seconds. Do not fully lock out at the bottom, because the stretched position puts strain on the elbow. Stop just before your arm goes straight."},"incline_curl":{"how":"Set an incline bench to about 45 degrees. Sit back with your head and upper back on the pad and a dumbbell in each hand. Let your arms hang straight down behind your body, palms facing forward. Keep your upper arms still. Breathe out and curl both weights up by bending only at the elbows. Stop when your forearms are close to straight up and down. Breathe in and lower slowly until your arms are fully straight again, with a deep stretch at the bottom.","tips":"You should feel a big stretch in the front of your upper arm at the bottom and a hard squeeze in your biceps at the top. Think elbows stay behind you, curl with your pinkies slightly higher, and take three seconds on the way down. A common mistake is letting your elbows swing forward to finish the rep. Fix it by going lighter. Another mistake is lifting your head and shoulders off the pad. Start light, because the stretch puts a lot of load on the elbow and shoulder."},"db_curl":{"how":"Stand tall with your feet about hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing forward. Pin your elbows to your sides and brace your stomach. Breathe out and curl the weights up toward your shoulders, bending only at the elbows. Squeeze at the top for a moment. Breathe in and lower the weights slowly until your arms are fully straight. You can curl both arms together or one at a time.","tips":"You should feel your biceps working hard, not your shoulders or lower back. Keep your elbows still at your sides, turn your little finger up a little at the top, and lower slowly, because the lowering half builds the arm. The most common mistake is swinging your body to get the weight up. Fix it by standing against a wall or using lighter dumbbells. Another mistake is cutting the bottom short, so straighten your arms fully. Keep your wrists straight to protect them."},"rope_hammer":{"how":"Attach a rope to the low pulley of a cable machine. Stand facing the machine, about half a step back, feet hip-width apart. Hold one end of the rope in each hand with your thumbs pointing up and your palms facing each other. Pin your elbows to your sides. Breathe out and curl the rope up toward your shoulders, keeping your thumbs up the whole way. Squeeze at the top. Breathe in and lower slowly until your arms are straight.","tips":"You should feel the outer side of your upper arm and the top of your forearm working, which builds arm thickness. Keep your thumbs pointing up, elbows glued to your sides, and pull the rope ends apart slightly at the top. A common mistake is leaning back to lift more weight. Fix it by standing tall and choosing a lighter weight. Another mistake is letting the weight stack slam at the bottom, so control the lowering. Keep your wrists straight so they do not bend back."},"cable_curl":{"how":"Attach a straight or EZ bar to the low pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the bar with your palms facing up, hands about shoulder-width apart. Step back slightly so the cable is tight. Pin your elbows to your sides. Breathe out and curl the bar up toward your chest. Stop just short of the top, where the pull is still on. Breathe in and lower slowly until your arms are straight.","tips":"You should feel steady pull on your biceps the whole set, because the cable never lets the tension drop. Keep your elbows still, stop just before the top so the muscle keeps working, and lower slowly for two to three seconds. A common mistake is letting your elbows drift forward at the top, which takes work off the biceps. Fix it by keeping your upper arms by your sides. Another mistake is rocking your hips. Brace your stomach and keep your wrists straight to protect them."},"hammer_curl":{"how":"Stand tall with your feet hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing your legs and your thumbs pointing forward. Pin your elbows to your sides and brace your stomach. Breathe out and curl the weights up toward your shoulders, keeping your thumbs up the whole way. Squeeze at the top. Breathe in and lower slowly until your arms are fully straight. You can lift both arms together or one at a time.","tips":"You should feel the outer part of your upper arm and the top of your forearm working. Keep your thumbs pointing up the whole time, elbows still, and lower slowly. A common mistake is swinging the weights up with your body. Fix it by standing tall and going a little lighter. Another mistake is letting the dumbbells cross over your body, so curl them straight up beside you. Keep your wrists in line with your forearms so they do not bend."},"tri_overhead":{"how":"Attach a rope to a cable set at about head height or lower. Hold the rope ends, turn around so you face away from the machine, and step forward into a split stance. Lean forward slightly. Bring your hands behind your head with your elbows bent and pointing forward. Breathe out and straighten your arms forward and up until they are almost locked. Breathe in and bend your elbows slowly, letting your hands go back behind your head for a full stretch.","tips":"You should feel a deep stretch along the back of your upper arm at the bottom, which is what makes this move so good. Keep your elbows pointing forward and close to your head, move only at the elbow, and pause in the stretch. A common mistake is letting your elbows flare out wide. Fix it by using a lighter weight. Another mistake is arching your lower back, so brace your stomach and keep your ribs down. Ease into the stretch to protect your elbows."},"tri_pushdown":{"how":"Attach a straight or V-shaped bar to the high pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the bar with your palms facing down. Lean forward just a little. Pin your elbows to your sides with your forearms about level with the floor. Breathe out and push the bar down until your arms are fully straight. Squeeze for a moment. Breathe in and let the bar come back up slowly until your forearms are level again.","tips":"You should feel the back of your upper arms doing all the work. Keep your elbows pinned to your sides, move only your forearms, and lock your arms out fully at the bottom. The most common mistake is letting your elbows move forward and back, which turns it into a shoulder move. Fix it by using less weight. Another mistake is leaning over the bar and pushing with your body. Stand tall with your stomach braced. Keep your wrists straight so they stay safe."},"rope_pushdown":{"how":"Attach a rope to the high pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the rope ends with your thumbs on top. Lean forward slightly. Pin your elbows to your sides with your forearms about level with the floor. Breathe out and push the rope down, spreading the two ends apart at the bottom as your arms straighten fully. Squeeze hard. Breathe in and let the rope rise slowly until your forearms are level again.","tips":"You should feel a strong squeeze on the outer back of your upper arms at the bottom. Keep your elbows pinned, push down then out, and hold the squeeze for a second. A common mistake is letting your elbows drift forward or flare as you push. Fix it by going lighter and keeping your upper arms still. Another mistake is cutting the bottom short, so straighten your arms fully every rep. Control the way up so the stack does not yank your arms."},"skullcrusher":{"how":"Lie on a flat bench with your feet flat on the floor and a dumbbell in each hand. Press the weights straight up over your chest with your palms facing each other. Now tilt your upper arms back a little so your elbows point up and slightly back. Breathe in and bend your elbows slowly, lowering the dumbbells down beside and behind your head. Stop when you feel a good stretch. Breathe out and straighten your arms back to the start.","tips":"You should feel the back of your upper arms stretching at the bottom and working hard on the way up. Lower behind your head, not to your face, keep your elbows pointing up, and move only at the elbow. A common mistake is letting your elbows flare out to the sides. Fix it by keeping them shoulder-width apart and using lighter weights. Another mistake is moving your upper arms back and forth. Lower slowly and stay in control so the weights stay well away from your face."},"reverse_curl":{"how":"Stand tall with your feet hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing behind you, so your grip is palms down. Pin your elbows to your sides. Breathe out and curl the weights up toward your shoulders, keeping your palms facing down and your wrists straight. Squeeze at the top. Breathe in and lower slowly until your arms are fully straight.","tips":"You should feel the top of your forearms and the outer part of your upper arm working. Go lighter than you think, keep your wrists flat and in line with your forearms, and keep your elbows still. A common mistake is letting your wrists bend down as you lift. Fix it by using less weight and squeezing the handle firmly. Another mistake is swinging your body. Stand tall and move slowly. Stop if you feel sharp pain in your wrist or elbow."},"wrist_curl":{"how":"Sit on the end of a bench with your feet flat. Hold a dumbbell in each hand with your palms facing up. Rest your forearms on your thighs so your wrists hang just past your knees. Breathe in and let the weights roll down slowly as your wrists bend toward the floor. Breathe out and curl your wrists up as high as you can, keeping your forearms flat on your legs. Squeeze at the top, then lower again. This is a small movement.","tips":"You should feel a burn in the inside of your forearms. Keep your forearms glued to your thighs, move only at the wrist, and use the full small range from fully down to fully up. A common mistake is lifting your forearms off your legs to help the weight up. Fix it by going lighter. Another mistake is moving too fast. Use slow, smooth reps. Start light, because wrists are small joints and do not like heavy jerks."},"pullup":{"how":"Grab the bar with your palms facing away from you, hands a bit wider than your shoulders. Hang with your arms fully straight in a dead hang. Squeeze your stomach and keep your legs still, crossed or straight. Breathe out and pull yourself up by driving your elbows down toward your ribs. Keep going until your chin is clearly over the bar. Breathe in and lower yourself slowly all the way back to a full dead hang before the next rep.","tips":"You should feel your lats, the big muscles down the sides of your back, doing most of the work. Start each rep by pulling your shoulders down, think elbows to your back pockets, and lower slowly. A common mistake is half reps that stop short of the bar or the bottom. Fix it by doing fewer full reps. Another mistake is kicking or swinging. If you swung to get up, count that set as a cheat set. Never drop fast into the bottom, so your shoulders stay safe."},"chinup":{"how":"Grab the bar with your palms facing you, hands about shoulder-width apart. Hang with your arms fully straight in a dead hang. Squeeze your stomach and keep your legs still. Breathe out and pull yourself up by driving your elbows down toward your sides. Keep going until your chin is clearly over the bar. Breathe in and lower yourself slowly back down to a full dead hang before the next rep.","tips":"You should feel your lats along the sides of your back and your biceps working together. Pull your shoulders down before you bend your arms, keep your chest up toward the bar, and lower slowly for two to three seconds. A common mistake is stopping halfway down. Fix it by returning to a full dead hang each rep. Another mistake is swinging your legs to get up. Keep your body still and do fewer clean reps. Avoid dropping fast at the bottom to protect your elbows and shoulders."},"pulldown":{"how":"Sit at the lat pulldown machine and set the thigh pad so your legs are locked in snugly. Grab the bar with your palms facing away, hands a bit wider than your shoulders. Sit tall with your chest up and lean back just slightly. Breathe out and pull the bar down to the top of your chest by driving your elbows down toward your sides. Squeeze for a moment. Breathe in and let the bar rise slowly until your arms are fully straight.","tips":"You should feel your lats, along the sides of your back, pulling the weight. Think about driving your elbows down, not back, keep your chest up, and let your arms stretch fully at the top. A common mistake is leaning way back and turning it into a row. Fix it by staying almost upright. Another mistake is pulling the bar behind your neck, so always pull to the front. Do not let the weight yank you up, so control every rep on the way up."},"pulldown_close":{"how":"Attach a close neutral-grip handle, where your palms face each other, to the lat pulldown. Sit down and set the thigh pad so your legs are held snugly. Grab the handle and sit tall with your chest up. Lean back just a touch. Breathe out and pull the handle down to the bottom of your chest, driving your elbows down and close to your sides. Squeeze. Breathe in and let it rise slowly until your arms are fully straight and you feel a stretch.","tips":"You should feel your lats working low down near your waist and a stretch under your armpits at the top. Lead with your elbows, keep your chest up to meet the handle, and pause for a second at the bottom. A common mistake is rocking your body back and forth to move the weight. Fix it by using less weight and staying still. Another mistake is shrugging your shoulders up at the top. Keep them down and away from your ears to protect your shoulders."},"rope_pullover":{"how":"Attach a rope to the high pulley of a cable machine. Hold the rope ends, step back a couple of steps and hinge forward at your hips with a flat back. Start with your arms out in front of you at about head height, almost straight with a soft bend in your elbows. Breathe out and sweep the rope down in an arc until your hands reach your thighs. Squeeze. Breathe in and let your arms rise back up slowly until you feel a stretch.","tips":"You should feel your lats doing the work, not your triceps or chest. Keep your elbows soft but fixed, sweep in a big arc, and control the way up. This is not a heavy move, so pick a weight you can move smoothly. A common mistake is bending your elbows and turning it into a pushdown. Fix it by using less weight. Another mistake is rounding your back. Keep your back flat and your stomach braced so your lower back stays safe."},"chest_sup_row":{"how":"Set an incline bench to about 30 to 45 degrees. Lie face down with your chest on the pad and your feet on the floor. Hold a dumbbell in each hand with your arms hanging straight down. Breathe out and row the weights up by pulling your elbows back past your body. Squeeze your shoulder blades together at the top. Breathe in and lower slowly until your arms are straight and your shoulders stretch forward.","tips":"You should feel your upper and middle back working, between and around your shoulder blades. Keep your chest on the pad, pull with your elbows, and pause for a second at the top. Because the bench holds you, there is zero strain on your lower back. A common mistake is lifting your chest off the pad to jerk the weight up. Fix it by going lighter. Another mistake is shrugging your shoulders up. Keep your neck relaxed and your shoulders down."},"cable_row":{"how":"Sit at the seated cable row machine with your feet on the footplate and your knees slightly bent. Hold the neutral-grip handle, palms facing each other. Sit tall with your chest up and your arms straight in front of you. Breathe out and pull the handle to your belly button, driving your elbows back close to your body. Squeeze your shoulder blades together. Breathe in and let your arms straighten slowly, letting your shoulders reach forward a little for a stretch.","tips":"You should feel your middle and upper back squeezing at the end of each pull. Keep your chest up, pull with your elbows, and pause for a second when the handle touches your stomach. A common mistake is rocking your whole body back and forth. Fix it by using less weight and keeping your body still. Another mistake is rounding your lower back at the front. Stay tall from your hips. Keep your stomach braced so your lower back stays safe."},"db_row":{"how":"Put your left knee and left hand on a flat bench. Plant your right foot on the floor beside the bench. Keep your back flat, about level with the floor. Hold a dumbbell in your right hand with your arm hanging straight down. Breathe out and pull the dumbbell up toward your hip, keeping your elbow close to your body. Squeeze at the top. Breathe in and lower it slowly until your arm is straight. Finish all reps, then switch sides.","tips":"You should feel your upper back and the side of your back working. Pull toward your hip, not your chest, think elbow to back pocket, and keep your shoulders level. A common mistake is twisting your body open to heave the weight up. Fix it by going lighter and keeping your hips and shoulders square to the floor. Another mistake is rounding your back. Keep it flat with your stomach braced. Let the bench take your weight so your lower back stays safe."},"straight_arm":{"how":"Attach a straight bar or rope to the high pulley of a cable machine. Stand facing it, step back, and hinge forward a little at your hips. Hold the bar with your palms facing down and your arms almost locked out in front of you at head height. Breathe out and sweep the bar down in an arc until it touches your thighs. Squeeze. Breathe in and let the bar rise slowly back up until you feel a stretch under your arms.","tips":"You should feel your lats, along the sides of your back, doing all the work. Keep your arms almost locked, push down with your palms, and squeeze hard when the bar reaches your thighs. A common mistake is bending your elbows, which turns it into a triceps pushdown. Fix it by going lighter. Another mistake is bending far forward and using your body weight. Keep your torso still and your stomach braced. Control the way up so your shoulders stay safe."},"y_raise":{"how":"Set an incline bench to about 30 to 45 degrees. Lie face down with your chest on the pad. Hold a light dumbbell in each hand with your arms hanging straight down and your thumbs pointing up. Breathe out and raise your arms up and out in front of you in a Y shape, until they are in line with your body. Hold for a moment. Breathe in and lower them slowly back down.","tips":"You should feel the middle of your back and the lower part of your traps working, not the top of your shoulders. Keep your thumbs up, pull your shoulder blades down and back, and pause at the top. Use light dumbbells, even 2 to 5 kg is plenty. A common mistake is shrugging your shoulders up to your ears. Fix it by going lighter and thinking shoulders down. Another mistake is swinging. Move slowly so your shoulders stay healthy."},"shrug":{"how":"Stand tall with your feet hip-width apart and a heavy dumbbell in each hand. Let your arms hang straight by your sides with your palms facing your legs. Keep your chest up and your arms straight. Breathe out and lift your shoulders straight up toward your ears as high as you can. Hold the squeeze for a second. Breathe in and lower your shoulders slowly all the way down for a full stretch.","tips":"You should feel the traps, the muscles between your neck and shoulders, squeezing hard at the top. Go straight up and down, hold each rep at the top, and let your shoulders drop fully at the bottom. A common mistake is rolling your shoulders in circles. Fix it by moving only up and down. Another mistake is bending your elbows to pull the weight. Keep your arms straight like hooks. Keep your head still and looking forward to protect your neck."},"cable_ohp_1arm":{"how":"Set a cable to the low pulley and attach a single handle. Stand side-on or facing away, feet about shoulder-width apart, and bring the handle up to your shoulder with your palm facing forward or in. Brace your stomach and squeeze your bum. Breathe out and press the handle straight up until your arm is straight above you. Breathe in and lower it slowly back to your shoulder. Finish all reps, then switch arms.","tips":"You should feel the front and side of your shoulder working, with your stomach working to keep you steady. Press straight up, keep your wrist stacked over your elbow, and stand tall without leaning. A common mistake is leaning your body away from the working arm. Fix it by using less weight and bracing harder. Another mistake is arching your lower back. Keep your ribs down and your bum squeezed. Do the same reps on both arms so they stay even."},"bb_ohp":{"how":"Set the bar in a rack at about shoulder height. Grab it with your hands just outside your shoulders, palms facing forward. Unrack it so it rests on the front of your shoulders, elbows slightly in front of the bar. Stand with your feet hip-width apart. Squeeze your bum, brace your stomach, and keep your ribs down. Take a big breath, then press the bar straight up, moving your head back slightly so the bar passes your face. Lock out overhead and breathe out. Lower it slowly back to your shoulders.","tips":"You should feel your shoulders and triceps pushing, with your whole body tight. Squeeze your bum and keep your ribs down so your lower back does not arch, push your head through once the bar passes your face, and keep the bar path straight. A common mistake is leaning back to push. Fix it by using less weight. Another mistake is pressing the bar out in front of you. Keep it over your middle foot. Always use a rack so you never have to lift the bar from the floor."},"db_ohp":{"how":"Set a bench upright, at or just below straight up. Sit with your back flat against the pad and your feet flat on the floor. Hold a dumbbell in each hand at shoulder height, palms facing forward, elbows slightly in front of your body. Breathe out and press the weights straight up until your arms are almost locked above your head. Breathe in and lower them slowly back down to shoulder height. The weight you log is per dumbbell.","tips":"You should feel your shoulders working, mostly the front and sides, with your triceps helping. Keep your back flat on the bench, press up and slightly in, and lower to about chin height for a full range. A common mistake is arching your back off the pad to push more weight. Fix it by going lighter. Another mistake is flaring your elbows straight out to the sides. Keep them a little forward. Get the weights to your shoulders carefully before you start."},"cable_lat_raise":{"how":"Attach an ankle cuff to the low pulley and wrap it around your wrist. Stand side-on to the machine with the cable running behind your body. Step away so the cable is tight. Hold the machine with your free hand for balance. With a slight bend in your elbow, breathe out and raise your arm out to the side, leading with your elbow, until it reaches shoulder height. Breathe in and lower it slowly. Finish all reps, then switch arms.","tips":"You should feel the side of your shoulder burning, not your traps or neck. Lead with your elbow, think about reaching out wide, not up, and stop at shoulder height. The cuff takes your grip out of it so your shoulder does all the work. A common mistake is shrugging as you lift. Fix it by keeping your shoulder down and using less weight. Another mistake is leaning away to swing it up. Stay still and move slowly to keep your shoulder joint safe."},"db_lat_raise":{"how":"Stand tall with your feet hip-width apart and a light dumbbell in each hand. Let your arms hang by your sides with a slight bend in your elbows. Lean forward just a little. Breathe out and raise your arms out to the sides, leading with your elbows, until they reach shoulder height. Pause for a moment. Breathe in and lower the weights slowly back down to your sides.","tips":"You should feel the side of your shoulders burning. Lead with your elbows, keep your little finger level with your thumb or a touch higher, and stop at shoulder height. The most common mistake is swinging the weights up with your body. Fix it by picking lighter dumbbells and moving slowly. Another mistake is shrugging your shoulders up to your ears. Keep them down. Lifting much higher than shoulder height or swinging hard can strain your shoulder, so stay controlled."},"rev_pec_deck":{"how":"Sit facing the pec deck machine with your chest against the pad. Set the seat so the handles are at shoulder height. Set the arms to the reverse position. Grab the handles with your palms facing in or down and your arms almost straight in front of you. Breathe out and push your arms out and back in a wide arc until they are in line with your body. Pause. Breathe in and let your arms return slowly to the front.","tips":"You should feel the back of your shoulders working, not the middle of your back. Push out with the back of your shoulder, not by squeezing your shoulder blades together, keep your arms almost straight, and pause at the end. A common mistake is pinching your shoulder blades, which moves the work to your upper back. Fix it by using less weight and thinking about reaching wide. Another mistake is jerking the handles. Keep your chest on the pad and move slowly to protect your shoulders."},"face_pull":{"how":"Set a cable pulley at about head height and clip on a rope. Grab the rope ends with your palms facing down. Step back until your arms are straight and the weight lifts off the stack. Stand tall with a soft bend in your knees. Breathe out as you pull the rope toward your forehead, splitting the ends apart and driving your elbows high and wide. Finish with your knuckles pointing up at the ceiling. Hold for one second, then breathe in as you let your arms go straight again.","tips":"You should feel this in the back of your shoulders and between your shoulder blades. Think about pulling the rope apart, not just back. Keep your elbows at least as high as your hands. Turn your knuckles to the ceiling at the end, which keeps your shoulders back. A common mistake is leaning back and using your body to yank the weight. Fix it by going lighter and standing still. Another mistake is shrugging up to your ears, so keep your neck long. Use a light weight and smooth reps to protect your shoulders."},"plank":{"how":"Lie face down on the floor. Put your forearms on the ground with your elbows right under your shoulders. Stretch your legs back and rest on your toes, feet about hip width apart. Lift your body off the floor so you make one straight line from your head to your heels. Squeeze your glutes and pull your ribs down toward your hips. Look at the floor just in front of your hands. Breathe slowly and steadily the whole time. Hold for the full time, then lower your knees to rest.","tips":"You should feel your stomach working hard, with some work in your glutes and shoulders too. Squeeze your glutes like you are holding a coin. Tuck your ribs down so your lower back stays flat. Push the floor away with your forearms. The most common mistake is letting your hips sag, which puts stress on your lower back. Another is pushing your hips up high, which makes it too easy. Use a mirror or a video to check your line. Stop the set if your lower back starts to ache."},"hang_leg_raise":{"how":"Grab a pull-up bar with an overhand grip, hands about shoulder width apart. Hang with your arms straight and your feet off the floor. Pull your shoulders down a little so you are not hanging loose. Breathe out and curl your hips up as you lift your legs. Bend your knees if straight legs are too hard. Bring your knees or feet up until your hips roll forward and your lower back rounds. Pause for a second. Breathe in as you lower your legs slowly until they hang straight again, without swinging.","tips":"You should feel this deep in your lower stomach, not mostly in the front of your hips. Think about curling your hips up toward your chest, not just lifting your legs. Lower your legs slowly, taking two to three seconds. The most common mistake is swinging. Fix it by pausing at the bottom of each rep until your body is still. Another mistake is only lifting your legs to hip height, which works the hip muscles more than the abs. Use straps if your grip gives out first. Get down from the bar carefully."},"cable_crunch":{"how":"Set a cable pulley up high and clip on a rope. Kneel facing the machine, about a step away. Hold the rope ends beside your head. Sit your hips back a little so they stay above your knees. Breathe out hard as you round your spine and bring your elbows down toward your knees. Keep your hips still the whole time. Squeeze your stomach at the bottom for one second. Breathe in as you slowly uncurl and let the cable pull you back up to the start.","tips":"You should feel a strong squeeze in your stomach, from just under your chest down to your belly button. Think about bringing your ribs toward your hips. Keep your hands locked by your head so your arms do not pull the weight. The most common mistake is rocking your hips back and forth, which turns it into a hip move. Fix it by keeping your hips frozen in place. Another mistake is going too heavy and pulling with your arms. Pick a weight you can control. Put a mat under your knees for comfort."},"bb_bench":{"how":"Lie on a flat bench with your eyes under the bar. Plant your feet flat on the floor. Grab the bar a bit wider than shoulder width. Pinch your shoulder blades together and down, and keep a small arch in your upper back. Lift the bar off the rack and hold it over your shoulders with straight arms. Breathe in and lower the bar slowly until it touches your mid chest. Keep your elbows angled slightly in toward your body. Breathe out as you press the bar back up to straight arms.","tips":"You should feel this in your chest, with help from the front of your shoulders and your triceps. Push your feet into the floor to stay tight. Keep your shoulder blades pinched the whole set. Press the bar up and slightly back over your shoulders. A common mistake is flaring your elbows straight out to the sides, which can hurt your shoulders. Tuck them in a little. Another is bouncing the bar off your chest, so touch softly. Always use a spotter or set the safety bars just under chest height."},"inc_bb_bench":{"how":"Set the bench at about 30 degrees. Lie back with your eyes under the bar and plant your feet flat on the floor. Grab the bar a bit wider than shoulder width. Pinch your shoulder blades back and down. Lift the bar off the rack and hold it over your upper chest with straight arms. Breathe in and lower the bar slowly until it touches just under your collarbone. Keep your forearms straight up and down. Breathe out as you press the bar back up to straight arms.","tips":"You should feel this in your upper chest, near your collarbone, with some front shoulder and triceps. Keep the bench low, about 30 degrees, since a steeper bench turns it into a shoulder press. Keep your shoulder blades pinched and your chest up. The most common mistake is lowering the bar too low on your chest. Fix it by aiming just under the collarbone. Another mistake is lifting your hips off the bench to push more weight. Keep your glutes down. Use a spotter or safety bars on every heavy set."},"mach_chest_press":{"how":"Set the seat so the handles line up with your mid chest. Sit with your back flat on the pad and your feet flat on the floor. Grab the handles with the grip the machine gives you. Pinch your shoulder blades back. Breathe out as you push the handles forward until your arms are almost straight. Do not lock your elbows hard. Breathe in as you let the handles come all the way back slowly, until you feel a full stretch across your chest. Then press again.","tips":"You should feel your chest working, especially the stretch at the back of each rep. Keep your back and head on the pad the whole time. Think about squeezing your arms together as you push. Let the handles come all the way back for a full stretch, but stay in control. A common mistake is cutting the reps short. Another is letting your shoulders roll forward at the front. Keep them pinned back. Set the seat height right before your first set, since a bad height can strain your shoulders."},"cable_fly_mid":{"how":"Set both cable pulleys at shoulder height and attach single handles. Grab one handle in each hand and take a step forward so the cables pull your arms back. Stand with one foot in front of the other for balance. Keep a soft bend in your elbows. Breathe out as you bring your hands together in front of your chest in a wide hugging arc. Squeeze where your hands meet for one second. Breathe in as you open your arms slowly until you feel a stretch across your chest.","tips":"You should feel your chest squeezing as your hands come together and stretching as they open. Picture hugging a big tree. Keep the bend in your elbows the same the whole rep, so your arms move like one piece. Squeeze hard where your hands meet. A common mistake is bending and straightening your elbows, which turns it into a press. Another is going so heavy that your shoulders roll forward. Use a weight you can hold for a pause. Do not let the cables yank your arms back too far."},"cable_fly_high":{"how":"Set both cable pulleys up high and attach single handles. Grab one in each hand and step forward so your arms are pulled up and back. Stand with one foot in front of the other and lean forward a little. Keep a soft bend in your elbows. Breathe out as you sweep your hands down and together in a wide arc. Finish with your hands in front of your belly button. Squeeze for one second. Breathe in as you let your arms rise back up slowly until you feel a stretch.","tips":"You should feel this in the lower part of your chest. Think about pulling your hands down and in, toward your belly button. Keep the bend in your elbows the same from start to finish. Keep your chest up and proud. A common mistake is letting your shoulders round forward, which takes the work off your chest. Another is using your body weight to pull the cables down. Stand steady and use a weight you can control. Do not let the cables pull your arms too far back at the top."},"landmine_press":{"how":"Put one end of a barbell in a landmine holder or a corner. Stand facing the other end in a split stance, feet about hip width apart. Hold the bar end in one hand at the front of your chest, with your elbow tucked in. Brace your stomach. Breathe out as you press the bar up and across toward the middle of your body, until your arm is almost straight. Breathe in as you lower it back to your chest slowly. Do all your reps on one arm, then switch.","tips":"You should feel this in your upper chest and the front of your shoulder. Press up and across, so your hand ends near the middle of your body. Reach a little at the top to squeeze your chest. Keep your body still and your stomach braced. A common mistake is twisting your hips to move the bar. Fix it by squeezing your glutes and staying square. Another is pressing straight up instead of across, which works your shoulder more. Make sure the bar end is locked in place so it cannot slide."},"tbar_row":{"how":"Load the T-bar or a landmine bar and stand over it with your feet about shoulder width apart. Hinge at your hips with a slight bend in your knees until your chest leans forward. Grab the handle with both hands. Keep your chest up and your back flat. Let your arms hang straight. Breathe out as you pull the handle up to your stomach, squeezing your shoulder blades together. Pause for a second. Breathe in as you lower the weight slowly until your arms are straight again.","tips":"You should feel this in the middle of your back, between your shoulder blades, and in your lats. Think about pulling with your elbows, not your hands. Squeeze your shoulder blades together at the top. Keep your chest up so your back stays flat. A common mistake is standing up more and more as you pull, which turns it into a shrug. Stay in the same hinge. Another is rounding your lower back. Use less weight and keep a flat back. Stop if you feel any pain in your lower back."},"bb_row":{"how":"Stand with your feet about hip width apart and the bar over your mid foot. Grab it with an overhand grip, a bit wider than shoulder width. Hinge at your hips with soft knees until your body leans forward to about 45 degrees. Keep your back flat and let the bar hang at arm's length. Brace your stomach. Breathe out as you pull the bar to your belly button, driving your elbows back. Pause for a second. Breathe in as you lower the bar slowly until your arms are straight.","tips":"You should feel this across your upper back and lats, with some work in your biceps. Lead with your elbows and squeeze your shoulder blades at the top. Keep your body angle the same on every rep. The most common mistake is jerking the bar up with your hips and back. Fix it by lowering the weight and using a smooth pull. Another is rounding your back. Keep your chest up and your stomach tight. If your lower back gets tired before your upper back, rest or switch to a supported row."},"seal_row":{"how":"Set a flat bench up high on blocks, or use a seal row bench. Put a barbell under it. Lie face down on the bench with your chin just past the end. Reach down and grab the bar with an overhand grip, a bit wider than shoulder width. Let your arms hang straight. Breathe out as you pull the bar up toward the bench, driving your elbows back. Squeeze your shoulder blades together at the top. Breathe in as you lower the bar slowly until your arms are straight again.","tips":"You should feel this in your upper back, between your shoulder blades, and in your rear shoulders. Since your chest is on the bench, all the work goes into your back. Keep your chest pressed into the pad the whole time. Think about pulling your elbows up to the ceiling. A common mistake is lifting your chest off the bench to get the bar higher. Fix it by using less weight. Another is cutting the reps short at the bottom. Let your arms go fully straight. Get on and off the high bench carefully."},"meadows_row":{"how":"Put one end of a barbell in a landmine holder or a corner and load the other end. Stand side on to the bar in a split stance, with your front foot near the plates. Hinge forward and rest your free forearm on your front knee. Grab the fat end of the bar with an overhand grip. Keep your back flat. Breathe out as you pull your elbow high and back, past your body. Breathe in as you lower the bar slowly until your arm is straight. Finish one arm, then switch.","tips":"You should feel this in your lats and upper back on the side that is pulling. Let the weight stretch your back at the bottom of each rep. Drive your elbow up and back, toward the ceiling. Keep your hips and shoulders square to the floor. A common mistake is twisting your body to swing the bar up. Fix it by bracing on your knee and using less weight. Another is gripping hard with a bent wrist. Use straps if your grip fails. Keep your back flat to protect it."},"mach_row":{"how":"Set the seat so the handles are at about chest height when your arms are straight. Sit down and press your chest firmly against the pad. Plant your feet. Grab the handles and let your arms reach out fully. Breathe out as you pull your elbows back, squeezing your shoulder blades together. Hold the squeeze for one second. Breathe in as you let the handles go forward slowly, until your arms are straight and you feel a stretch across your back.","tips":"You should feel this in the middle of your back and your lats. Keep your chest on the pad the whole time. Think about pulling with your elbows and squeezing your shoulder blades. Go slow on the way out, about two to three seconds. A common mistake is leaning back off the pad to move more weight. Fix it by lowering the weight. Another is shrugging your shoulders up to your ears. Keep your neck long and your shoulders down. Adjust the seat and chest pad before your first set so you fit the machine."},"wide_cable_row":{"how":"Clip a wide straight bar to a seated cable row. Sit down and put your feet on the footplate with your knees slightly bent. Grab the bar with an overhand grip, hands wider than your shoulders. Sit tall with your chest up and your arms straight. Breathe out as you pull the bar to the bottom of your chest, keeping your elbows out wide. Squeeze your shoulder blades together for one second. Breathe in as you let the bar go forward slowly until your arms are straight again.","tips":"You should feel this across your upper back and in the back of your shoulders. Keep your elbows out to the sides, about level with your chest. Think about pulling your elbows back and apart. Sit tall and keep your body still. A common mistake is rocking your body back and forth to move the weight. Fix it by locking your upper body in place. Another is pulling the bar to your belly, which works your lats more. Aim for the bottom of your chest. Keep your lower back flat, not rounded."},"sa_pulldown":{"how":"Clip a single handle to a high cable. Sit at the pulldown seat with the knee pad snug on your legs, or kneel facing the cable. Grab the handle with one hand and let your arm reach up fully, so you feel a big stretch along your side. Breathe out as you pull your elbow down toward your hip. Keep your chest up. Squeeze for one second at the bottom. Breathe in as you let the handle rise slowly until your arm is straight. Finish one side, then switch.","tips":"You should feel this along the side of your back, from your armpit down toward your waist. Think about pulling your elbow down to your back pocket. Let your shoulder rise at the top to get a big stretch. Keep your chest up and your body still. A common mistake is leaning to the side to pull the weight. Fix it by sitting tall and using less weight. Another is pulling with your biceps. Hold the handle loosely, like a hook. Control the weight on the way up."},"deadlift":{"how":"Stand with your feet about hip width apart and the bar over your mid foot. Hinge at your hips and bend your knees to grab the bar just outside your legs. Drop your hips until your shins touch the bar. Flatten your back and lift your chest. Take a big breath into your stomach and brace hard. Push the floor away with your legs and stand up tall, keeping the bar close. Breathe out at the top. Then push your hips back and lower the bar along your legs to the floor.","tips":"You should feel this in your glutes, hamstrings and the muscles along your spine. Keep the bar touching or close to your legs the whole way. Think about pushing the floor away, not pulling with your back. Squeeze your glutes at the top. The biggest mistake is rounding your lower back. Fix it by bracing harder and lowering the weight. Another is leaning back at the top, so just stand up straight. Start light and build up over many weeks. Stop if you feel sharp pain."},"bb_shrug":{"how":"Set a barbell in a rack at about thigh height. Stand close and grab it with an overhand grip, just outside your thighs. Lift it out and stand tall with your arms straight and your feet about hip width apart. Breathe out as you shrug your shoulders straight up toward your ears. Hold at the top for one second. Breathe in as you lower your shoulders slowly until you feel a stretch in your neck and upper back. Keep your arms straight the whole time.","tips":"You should feel this in your traps, the muscles between your neck and shoulders. Think about lifting your shoulders straight up to your ears. Hold the squeeze for a full second at the top. Keep your arms long, like ropes. A common mistake is rolling your shoulders in a circle, which adds risk and no benefit. Just go up and down. Another is bending your elbows to help lift. Keep them straight. Use straps if your grip fails first. Keep your chin level, not pushed forward."},"mach_shoulder_press":{"how":"Set the seat so the handles sit just under your shoulder height. Sit with your back flat on the pad and your feet flat on the floor. Grab the handles with your palms facing forward or facing in. Brace your stomach. Breathe out as you press the handles up until your arms are almost straight. Do not lock your elbows hard. Breathe in as you lower the handles slowly back to just under shoulder height. Keep your back on the pad the whole time.","tips":"You should feel this mainly in the front and sides of your shoulders, with some triceps. Press straight up and keep your wrists over your elbows. Lower slowly, taking about two to three seconds. Keep your head and back against the pad. A common mistake is arching your lower back off the pad to push more weight. Fix it by bracing your stomach and lowering the weight. Another is cutting the reps short. Bring the handles all the way down to shoulder height. Set the seat height right to protect your shoulders."},"arnold_press":{"how":"Sit on a bench with the back set upright. Hold a dumbbell in each hand at shoulder height, with your palms facing you and your elbows in front. Plant your feet flat on the floor. Brace your stomach. Breathe out as you press the dumbbells up, turning your palms out to face forward as you go. Finish with your arms almost straight over your head. Breathe in as you lower the dumbbells slowly, turning your palms back to face you at the bottom.","tips":"You should feel this all around your shoulders, front and sides, with some triceps. Make the turn smooth and do it during the press, not before or after. Press up in a straight line over your shoulders. Keep your back against the bench. A common mistake is turning your palms first and then pressing, which turns it into a normal press. Another is arching your lower back. Brace your stomach and use lighter dumbbells. Lower the dumbbells under control, and do not drop them at the end of the set."},"landmine_ohp":{"how":"Put one end of a barbell in a landmine holder or a corner. Kneel on one knee facing the bar. If you press with your right arm, put your right knee down. Hold the bar end in one hand at your shoulder. Squeeze your glutes and brace your stomach. Breathe out as you press the bar up and forward until your arm is straight. Breathe in as you lower it back to your shoulder slowly. Do all your reps on one arm, then switch sides and knees.","tips":"You should feel this in the front of your shoulder and your upper chest, with your core keeping you steady. The angled path is easy on your shoulders. Press up and forward, reaching at the top. Keep your body tall and still. A common mistake is leaning back to push the bar. Fix it by squeezing the glute on your down knee. Another is letting your elbow flare out wide. Keep it a little in front of your body. Put a pad under your knee and make sure the bar end cannot slide."},"mach_lat_raise":{"how":"Set the seat so your shoulders line up with the machine's pivot point. Sit down with your chest against the pad if it has one. Put the pads on the outside of your upper arms, just above your elbows. Grab the handles lightly. Breathe out as you lift your elbows out to the sides until your arms are level with your shoulders. Pause for a second. Breathe in as you lower your arms slowly, taking two to three seconds, until the weight almost touches the stack.","tips":"You should feel this in the side of your shoulders. Think about pushing your elbows out to the walls, not lifting with your hands. Lower the weight slowly, since that is where a lot of the work happens. Keep your shoulders down, away from your ears. A common mistake is shrugging up to move the weight, which works your traps. Fix it by using less weight. Another is lifting too high above your shoulders. Stop at shoulder level. Line the seat up with the pivot so your shoulders move freely."},"db_rear_fly":{"how":"Set a bench to a low incline. Lie face down with your chest on the pad and your feet on the floor. Hold a light dumbbell in each hand with your arms hanging straight down and your palms facing each other. Keep a soft bend in your elbows. Breathe out as you sweep your arms out wide to the sides, until they are about level with your body. Pause for a second. Breathe in as you lower the dumbbells slowly back down until your arms hang straight again.","tips":"You should feel this in the back of your shoulders. Think about pushing the dumbbells out to the walls, not up to the ceiling. Keep the same small bend in your elbows the whole time. Use light weights, since this is a small muscle. A common mistake is squeezing your shoulder blades hard together, which turns it into an upper back move. Keep them still. Another is going too heavy and swinging. Keep your chest on the pad. Lower slowly and do not let the dumbbells crash together."},"upright_row":{"how":"Clip a straight bar to a low cable. Stand facing the machine with your feet about hip width apart. Grab the bar with an overhand grip, hands wider than your shoulders. Stand tall with your arms hanging straight. Breathe out as you pull your elbows up and out to the sides, leading with your elbows. Stop when your elbows reach shoulder height. Pause for a second. Breathe in as you lower the bar slowly until your arms are straight again.","tips":"You should feel this in the side of your shoulders, with some work in your traps. Lead with your elbows and keep them higher than your hands. Use a wide grip, which is kinder on your shoulders. Stand tall and keep your body still. A common mistake is pulling your elbows higher than your shoulders, which can pinch your shoulder joint. Stop at shoulder height. Another is using a narrow grip. Keep your hands wide. If you feel pinching in your shoulder, pull lower or skip it that day."},"ez_curl":{"how":"Grab an EZ bar on the angled parts of the handle, about shoulder width apart, with your palms facing up. Stand tall with your feet about hip width apart and your arms straight. Keep your elbows at your sides. Breathe out as you curl the bar up toward your shoulders, bending only at your elbows. Squeeze your biceps at the top. Breathe in as you lower the bar slowly until your arms are fully straight again. Keep your upper body still on every rep.","tips":"You should feel this in the front of your upper arms. Keep your elbows still at your sides, like they are pinned there. Lower the bar slowly, taking about two to three seconds. Squeeze hard at the top. The bent bar is easier on your wrists than a straight bar. A common mistake is swinging your body to lift the weight. Fix it by standing tall and using less weight. Another is not straightening your arms at the bottom. Go all the way down. Keep your wrists straight, not bent back."},"bayesian_curl":{"how":"Set a cable pulley at the lowest point and clip on a single handle. Grab it with one hand, palm facing forward. Turn away from the machine and step forward until your arm is pulled behind your body. Stand in a split stance. Keep your elbow pointing down and a little behind you. Breathe out as you curl the handle up toward your shoulder, keeping your elbow still. Squeeze at the top. Breathe in as you lower it slowly until your arm is straight and stretched behind you. Finish one arm, then switch.","tips":"You should feel this in the front of your upper arm, with a big stretch at the bottom. Let your arm go fully straight behind you on every rep. Keep your elbow pinned in place, a little behind your body. Squeeze hard at the top. A common mistake is letting your elbow swing forward as you curl, which takes away the stretch. Fix it by using less weight. Another is leaning forward to help. Stand tall and steady. Control the weight on the way down so it does not yank your arm."},"spider_curl":{"how":"Set a bench to about 45 degrees. Lie face down with your chest on the top of the pad and your feet on the floor. Hold a dumbbell in each hand with your arms hanging straight down and your palms facing forward. Breathe out as you curl the dumbbells up toward your shoulders, keeping your upper arms still and pointing at the floor. Squeeze hard at the top. Breathe in as you lower the dumbbells slowly until your arms are fully straight again.","tips":"You should feel a strong squeeze in your biceps, mostly at the top. Your arms hang in front of your body, so you cannot swing. Keep your upper arms still and pointing straight down. Squeeze hard at the top for one second. A common mistake is moving your elbows forward or back to help lift. Fix it by using lighter dumbbells. Another is cutting the reps short at the bottom. Let your arms go fully straight. Keep your chest on the pad and your wrists straight."},"conc_curl":{"how":"Sit on the end of a bench with your feet wide and flat on the floor. Hold one dumbbell with your palm facing up. Rest the back of your upper arm on your inner thigh, just above the knee. Let the arm hang almost straight. Breathe out as you curl the dumbbell up toward your shoulder. Squeeze at the top for a second. Breathe in as you lower it slowly until your arm is nearly straight again. Do all your reps, then switch arms.","tips":"You should feel a strong squeeze in the front of your upper arm, and nothing in your back. Keep your elbow pinned to your thigh the whole time. Turn your little finger up a bit at the top for a harder squeeze. A common mistake is swinging your body or lifting the elbow off the leg. Pick a lighter dumbbell and slow down. Another mistake is cutting the bottom short, so let the arm open up fully. Do not let the weight drop fast and jerk your elbow straight."},"ez_skull":{"how":"Lie flat on a bench with your feet on the floor. Hold the EZ bar on the angled parts with a close grip, palms facing away. Press the bar straight up over your chest. Tip your arms back a little so they point toward your head. Breathe in as you bend only your elbows and lower the bar slowly behind your head. Stop when you feel a deep stretch in the back of your arms. Breathe out and straighten your arms to bring the bar back up.","tips":"You should feel this in the back of your upper arms. Keep your elbows pointing up and close together. Think of moving only at the elbow, like a hinge. A common mistake is letting the elbows flare out wide. Fix it by using a lighter weight and squeezing them in. Another mistake is moving the upper arms forward and back, which turns it into a press. Keep them still. Lower the bar with control every rep, and ask for a spotter or use light weight if you are new to it."},"jm_press":{"how":"Set a flat bench under the Smith machine so the bar lines up over your lower chest. Lie down with your feet flat. Grip the bar with your hands a bit closer than shoulder width. Unrack it and hold it with straight arms. Breathe in as you lower the bar toward your chin, letting your elbows bend and travel forward toward your feet. Stop a few centimetres above your chin and throat. Breathe out and press the bar back up to straight arms.","tips":"You should feel this mostly in the back of your arms, with a little chest. Keep your elbows pointing toward your feet, not out to the sides. Let the bar come down in a slight curve, half press and half skullcrusher. A common mistake is going too heavy too soon, which hurts the elbows. Start light and add weight slowly. Another mistake is letting the elbows flare, so keep them tucked. Always set the Smith safety stops just above your face height before you start."},"cg_bench":{"how":"Lie on a flat bench with your eyes under the bar and your feet flat on the floor. Grip the bar with your hands about shoulder width apart. Pull your shoulder blades back and down. Unrack the bar and hold it over your chest with straight arms. Breathe in as you lower the bar slowly to your lower chest, keeping your elbows close to your sides. Touch lightly, then breathe out and press the bar straight back up until your arms are locked.","tips":"You should feel the back of your arms working hard, plus some chest and front shoulder. Keep your elbows tucked in at about 30 to 45 degrees from your body. Push your feet into the floor and keep your upper back tight. A common mistake is gripping too narrow, which hurts the wrists. Shoulder width is enough. Another mistake is bouncing the bar off your chest, so pause lightly instead. Use a spotter or safety pins when you lift heavy, because this lift can pin you."},"db_oh_ext":{"how":"Sit on a bench with back support, or stand tall. Hold one dumbbell with both hands under the top plate, palms facing up. Press it straight up over your head. Keep your upper arms close to your ears. Breathe in as you bend your elbows and lower the dumbbell slowly behind your head. Go as low as you can for a full stretch. Breathe out and straighten your arms to push the dumbbell back up, stopping just before your elbows lock hard.","tips":"You should feel a big stretch and then a squeeze in the back of your upper arms. Keep your elbows pointing up at the ceiling and close together. Keep your ribs down so your lower back does not arch. A common mistake is letting the elbows drift out wide, so think of squeezing them in. Another mistake is only going half way down. The deep stretch is the best part, so use a weight you can control there. Hold the dumbbell firmly so it can never slip near your head."},"cable_kickback":{"how":"Set a single pulley at about knee height or lower. Hold the cable end or handle in one hand. Step back and lean forward from your hips, with a flat back and soft knees. Lift your upper arm until it is in line with your body, close to your side. Start with your elbow bent. Breathe out as you straighten your arm fully behind you. Squeeze for a second. Breathe in as you bend the elbow slowly back. Finish your reps, then switch arms.","tips":"You should feel this in the back of your upper arm, mostly at the top of each rep. Keep your upper arm totally still, only your forearm moves. Lock the arm all the way straight and squeeze hard. A common mistake is swinging the whole arm to move the weight. Lower the weight until only the elbow moves. Another mistake is rounding your back, so keep your chest proud and use your free hand for support. Stand steady so the cable cannot pull you off balance."},"rev_wrist_curl":{"how":"Sit on a bench and hold a light dumbbell in each hand with your palms facing down. Rest your forearms on your thighs so your wrists hang just past your knees. Let the backs of your hands drop down toward the floor. Breathe out as you lift the backs of your hands up as high as you can, moving only at the wrist. Hold for a second at the top. Breathe in and lower them slowly back down.","tips":"You should feel a burn on the top of your forearms. Keep your forearms flat and still on your thighs. Move slowly, the range is small. A common mistake is using too much weight and lifting with the elbows or shoulders. Go light, this muscle is small. Another mistake is rushing, so count two seconds down every rep. Grip the dumbbell firmly but do not squeeze so hard your fingers ache. Stop if you feel sharp pain in the wrist, not just a burn."},"hack_squat":{"how":"Step into the hack squat machine with your back and shoulders flat against the pads. Place your feet low on the platform, about shoulder width apart, toes turned out a little. Stand up and release the safety handles. Breathe in and bend your knees, sitting down slowly. Let your knees travel forward over your toes. Go as deep as you can while your back stays on the pad. Breathe out and push through your whole foot to stand back up, without locking your knees hard.","tips":"You should feel this mostly in the front of your thighs. Keep your back and hips pressed into the pad the whole time. Push the floor away through your whole foot, not just your toes. A common mistake is cutting the depth short, so lower the weight and go deeper. Another mistake is letting your knees cave in, so push them out in line with your toes. Do not bounce at the bottom. Always lock the safety handles back in place when you finish your set."},"pendulum_squat":{"how":"Step into the pendulum squat machine and place your shoulders under the pads with your back against the back pad. Put your feet in the middle of the platform, about hip width apart. Stand up and release the safety. Breathe in and lower yourself slowly by bending your knees. Take about two or three seconds to go down. Go as deep as you can with your heels still flat. Breathe out and push through your whole foot to stand back up.","tips":"You should feel a deep stretch and a hard push in the front of your thighs. Go down slow and in control, then drive up strong. Keep your heels flat and push through the middle of your foot. A common mistake is going too heavy and only doing half reps. Lower the weight so you can hit full depth. Another mistake is letting your hips lift off the pad, so keep them pressed back. Do not lock your knees hard at the top, and put the safety back on after your set."},"front_squat":{"how":"Set the bar in a rack at about chest height. Step under it and rest it on the front of your shoulders, close to your neck. Hold it with your fingertips just outside your shoulders and lift your elbows high. Unrack it and step back. Stand with feet about shoulder width apart. Breathe in and brace your stomach. Sit down between your knees, keeping your chest up. Go as deep as you can while staying upright. Breathe out and stand back up.","tips":"You should feel this in the front of your thighs and in your upper back and core. Keep your elbows high the whole time, this stops the bar rolling forward. Stay tall, like your back is against a wall. A common mistake is the elbows dropping, which tips you forward. Push them up as you stand. Another mistake is the knees caving in, so push them out over your toes. Squat inside a rack with safety bars set just below your lowest point, so you can drop the bar safely."},"goblet_squat":{"how":"Hold one dumbbell upright at your chest, with both hands cupping the top end. Keep your elbows pointing down. Stand with your feet a bit wider than shoulder width, toes turned out a little. Breathe in and brace your stomach. Sit down slowly between your knees, keeping your chest up. Go as deep as you can with your heels flat, until your elbows come near your knees. Breathe out and push through your whole foot to stand back up.","tips":"You should feel this in your front thighs and glutes. Keep the dumbbell close to your chest so you stay upright. Push your knees out so they follow your toes. A common mistake is leaning forward and letting the dumbbell drift away from the body. Hug it in tighter. Another mistake is lifting your heels, so keep them flat and do not go deeper than your ankles allow. Move slowly at the bottom. Do not round your lower back at the deepest point."},"seated_leg_curl":{"how":"Sit in the seated leg curl machine. Line up your knees with the machine's pivot point. Put the lower pad on the back of your legs just above your heels. Lower the thigh pad so it holds your legs down firmly. Hold the handles. Lean your chest forward a little. Breathe out as you curl your heels down and back under the seat as far as you can. Squeeze for a second. Breathe in as you let your legs come back up slowly to almost straight.","tips":"You should feel this in the back of your thighs. Leaning forward a little stretches the hamstrings more and makes them work harder. Squeeze hard when your heels are tucked under you. A common mistake is letting the weight snap back up fast. Take two to three seconds on the way back. Another mistake is lifting your hips off the seat, so keep the thigh pad tight. Set the pads right before your first rep, so your knees line up with the pivot and do not get strained."},"lying_leg_curl":{"how":"Lie face down on the lying leg curl machine. Line up your knees just past the edge of the bench. Put the pad on the back of your legs just above your heels. Hold the handles. Press your hips flat into the pad. Breathe out as you curl your heels up toward your bottom as far as you can. Squeeze at the top for a second. Breathe in as you lower your legs slowly until they are almost straight.","tips":"You should feel the back of your thighs working, with a hard squeeze at the top. Keep your hips pressed into the pad the whole time. Point your toes up toward your shins to help the hamstrings work. A common mistake is lifting your hips to swing the weight up. Lower the weight so your hips stay down. Another mistake is dropping the weight fast, so control it on the way down. Line your knees up with the pivot so the movement feels smooth and safe."},"nordic_curl":{"how":"Kneel on a soft mat or pad. Have a partner hold your ankles down, or hook them under a fixed bar or bench. Keep your body straight from your knees to your head, with your hips pushed forward. Cross your arms or hold your hands up in front of your chest. Breathe in and slowly lean forward, lowering your body toward the floor as slowly as you can. When you cannot hold it, catch yourself with your hands. Push off lightly and pull yourself back up.","tips":"You should feel a very strong pull in the back of your thighs. This is hard, so few reps are normal. Keep your hips straight, do not bend at the waist. Fight the fall for as long as you can. A common mistake is bending at the hips to make it easier. Squeeze your glutes to stay straight. Another mistake is dropping fast at the end, so keep your hands ready. Start with only a few reps, this exercise can leave you very sore for days."},"db_rdl":{"how":"Stand with your feet about hip width apart and a dumbbell in each hand in front of your thighs. Bend your knees a little and keep them that way. Breathe in and push your hips back. Let the dumbbells slide down close to your legs. Keep your back flat and your chest proud. Lower until you feel a big stretch in the back of your legs, usually around mid-shin. Breathe out and push your hips forward to stand back up tall.","tips":"You should feel a deep stretch in the back of your thighs and then your glutes working as you stand. Think of pushing your hips back to touch a wall behind you. Keep the dumbbells touching or close to your legs. A common mistake is rounding your back to reach lower. Only go as low as your back stays flat. Another mistake is bending the knees too much and turning it into a squat. Keep a slight bend only. Keep your neck in line with your back."},"bb_hip_thrust":{"how":"Sit on the floor with your upper back against the side of a bench. Roll a padded barbell over your legs until it sits on your hips. Plant your feet flat, about shoulder width apart. Hold the bar with both hands. Breathe in, then breathe out as you drive through your heels and lift your hips up. Stop when your body is flat like a table from knees to shoulders. Squeeze your glutes hard for a second. Lower your hips slowly back down.","tips":"You should feel this mostly in your glutes. Tuck your chin and look forward, not up at the ceiling. Push through your heels and squeeze hard at the top. A common mistake is arching the lower back at the top. Tuck your ribs down and stop when your hips are level. Another mistake is feet too close or too far. At the top, your shins should be straight up and down. Always use a thick pad on the bar so it does not dig into your hip bones."},"glute_kickback":{"how":"Put an ankle cuff on one ankle and clip it to a low pulley. Face the machine and hold the frame for support. Lean forward a little from your hips with a slight bend in your standing knee. Breathe out as you kick the cuffed leg back and up, keeping it fairly straight. Squeeze your glute hard at the top. Breathe in as you bring the leg slowly back forward. Do all your reps, then switch legs.","tips":"You should feel a squeeze in the glute of the leg that moves. Keep your hips square to the machine, do not twist open. Move from the hip, not the lower back. A common mistake is arching your back to kick higher. Kick only as high as your back stays flat. Another mistake is swinging the leg fast. Slow down and pause at the top. Hold the machine firmly and keep your standing knee soft so you stay balanced."},"cable_abduction":{"how":"Put an ankle cuff on your outside ankle and clip it to a low pulley. Stand side on to the machine, with the cuffed leg furthest from it. Hold the frame with your near hand. Stand tall with a slight bend in your standing knee. Breathe out as you lift the cuffed leg out to the side, away from the machine. Keep your toes pointing forward. Pause at the top. Breathe in and bring the leg slowly back. Finish your reps, then switch sides.","tips":"You should feel this on the outer side of your hip and upper glute. Keep your body upright and lead with your heel. Move slowly and pause at the top. A common mistake is leaning your body away to lift the leg higher. Stay tall and lift only as far as you can without leaning. Another mistake is turning your toes up, which uses the wrong muscle. Keep them pointing forward. Hold on to the machine firmly so you do not lose your balance."},"adductor":{"how":"Sit in the hip adductor machine with your back flat against the pad. Place your legs on the outside of the pads so the pads press on your inner knees or thighs. Set the start so your legs are spread wide, with a gentle stretch. Hold the handles. Breathe out as you squeeze your legs together until the pads meet. Hold for a second. Breathe in as you let your legs open back out slowly.","tips":"You should feel this along your inner thighs. Squeeze the pads together firmly and pause. Control the weight as your legs open. A common mistake is letting the weight snap your legs open fast. Take two to three seconds on the way out. Another mistake is setting the start too wide, which can strain the groin. Start with a smaller stretch and widen it over time. Keep your back against the pad and your hips still the whole time."},"copenhagen":{"how":"Lie on your side next to a flat bench. Rest your top leg on the bench, with the inside of your knee or foot on it. Prop yourself up on your bottom forearm, elbow under your shoulder. Your bottom leg can hang under the bench or rest on the floor. Breathe out and lift your hips up until your body is in a straight line. Hold this position, breathing slowly and steadily. Lower down with control, then switch sides.","tips":"You should feel this along the inner thigh of your top leg and in the side of your stomach. Keep your hips high and your body straight like a plank. Push down into the bench with your top leg. A common mistake is letting the hips sag toward the floor. Squeeze up and hold a shorter time if needed. Another mistake is holding your breath, so breathe slowly. Start with your knee on the bench, which is easier, before you move to your foot."},"calf_leg_press":{"how":"Sit in the leg press machine with your back flat against the pad. Place only the balls of your feet on the bottom edge of the plate, about hip width apart. Press the plate up until your legs are straight but not locked hard. Release the safety. Breathe in and let your heels drop back toward you for a full stretch in your calves. Breathe out and push through the balls of your feet to point your toes as far as you can. Pause at the top.","tips":"You should feel this in your calves, with a deep stretch at the bottom. Pause at the top for a second and squeeze. Go slow, calves love a full range. A common mistake is bouncing quick, short reps. Slow down and use the whole range. Another mistake is bending your knees to help, so keep the legs straight. Keep your feet firmly on the plate so they cannot slip off. Put the safety back on before you take your feet off the plate."},"smith_calf":{"how":"Put a weight plate on the floor under the Smith bar. Set the bar at shoulder height. Step under it and rest it on your upper back. Place the balls of your feet on the edge of the plate, heels hanging off. Stand tall and unrack the bar. Breathe in and lower your heels as far as you can for a deep stretch. Breathe out and rise up onto your toes as high as you can. Hold for one second at the top, then lower slowly.","tips":"You should feel a deep stretch at the bottom and a strong squeeze in your calves at the top. Keep your legs straight and your body tall. Hold the top for a full second every rep. A common mistake is going quick and short. Use the full range from deep stretch to high toes. Another mistake is letting your feet slide on the plate, so use a plate with a solid edge and check your footing. Set the Smith safety stops just below your lowest point."},"ab_wheel":{"how":"Kneel on a soft mat with the ab wheel on the floor in front of your knees. Hold the handles with both hands, arms straight. Tuck your ribs down and squeeze your stomach, so your back is flat. Breathe in and slowly roll the wheel forward, letting your body stretch out. Go only as far as you can keep your back flat. Breathe out and pull the wheel back toward your knees using your stomach.","tips":"You should feel your whole stomach working hard, like a moving plank. Keep your ribs tucked and your bottom squeezed. Roll out slowly and pull back with control. A common mistake is letting the lower back sag and arch. Only roll as far as you can keep it flat, even if that is short. Another mistake is pushing your hips back first on the way in. Keep the body moving as one. If your lower back hurts, shorten the range and build up slowly."},"pallof":{"how":"Set a cable handle at about chest height. Stand side on to the machine and step out until the cable is tight. Hold the handle with both hands at the middle of your chest. Stand tall with your feet about shoulder width apart and knees soft. Brace your stomach. Breathe out as you press the handle straight out in front of you. Hold for a second without letting it turn you. Breathe in as you bring it back to your chest. Finish your reps, then face the other way.","tips":"You should feel your stomach and the sides of your waist working to stop you twisting. Keep your hips and shoulders facing forward the whole time. Press the handle straight out from the middle of your chest. A common mistake is letting the cable pull you around. Step closer to the machine or use less weight. Another mistake is leaning away from the cable, so stand tall. Move slowly. Keep a solid grip so the handle cannot snap back toward you."},"woodchop":{"how":"Set a cable handle at the top of the machine. Stand side on, a big step away, with your feet a bit wider than shoulder width. Hold the handle with both hands above your shoulder nearest the machine. Brace your stomach. Breathe out as you pull the handle down and across your body toward your opposite hip. Turn your hips and pivot your back foot as you go. Breathe in and let the handle return slowly up. Finish your reps, then switch sides.","tips":"You should feel this in the sides of your waist and your stomach. Turn from your hips and let your back foot pivot. Keep your arms fairly straight, they just guide the handle. A common mistake is pulling with your arms only. Think of turning your chest and hips together. Another mistake is twisting only at the lower back, so let the hips and feet turn too. Move with control both ways. Start light, because fast twisting with heavy weight can strain your back."},"neck_ext":{"how":"Lie face down on a flat bench with your head and neck past the end. Place a folded towel on the back of your head and put a light plate on top of it. Hold the plate in place with both hands. Let your chin drop slowly toward your chest. Breathe out as you lift your head up, looking forward. Stop when your head is in line with your body, or just a little above. Breathe in and lower your head slowly back down.","tips":"You should feel this in the back of your neck and upper back. Use a very light plate, the neck is easy to strain. Move slowly with a small, smooth range. A common mistake is going too heavy or jerking the head up. Drop the weight and slow down. Another mistake is tilting the head far back at the top, so stop when it is level with your body. Hold the plate firmly. Stop right away if you feel sharp pain, tingling or dizziness."}};
@@ -5262,7 +4813,6 @@ const iwKind = (s, i) => {
   const it = s.items[Math.max(0, Math.min(s.items.length - 1, i))], m = it ? tagsOf(it.ex)[0] : "Chest";
   return ["Quads", "Hamstrings", "Glutes", "Calves", "Adductors", "Abductors"].includes(m) ? "legs" : ["Chest", "Biceps", "Triceps", "Abs", "Obliques"].includes(m) ? "chest" : "back";
 };
-const iwPic = (dk, kind) => { const p = DAYPIC[dk] || DAYPIC[kind === "back" ? "backA" : kind === "legs" ? "legsA" : "chestA"]; return '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; };
 const iwHero = id => FOCUS[id] ? "f1/e-" + id + ".webp" : exThumbSrc(id);
 const iwRir = v => v == null ? "" : v <= 0 ? "F" : v >= 6 ? "6+" : String(v);
 const iwRirC = v => v == null ? "" : v <= 1 ? "rr" : v <= 4 ? "ry" : "rg";
@@ -5279,24 +4829,6 @@ function iwScore(s) {
 let IWPG = 0, IWTAP = { k: null, t: 0 }, IWDIR = 0;
 const IWDROP = {};      // planned drop sets not logged yet, by session:item:set
 
-// ----- the screen -----
-function vLog() {
-  const s = activeSession(); LOGI = pickLogi(s);
-  const kind = iwKind(s, LOGI), C = IWC[kind], P = pauseOf(s), sc = iwScore(s);
-  let h = '<div class="iw" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
-  h += '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' + Math.round(sc * 100) + '">' + iwRing(44, 8, sc, C) + "</span>"
-    + '<button class="iw-mn" data-a="iwMenu" aria-label="More">' + IWI.menu + "</button></div>";
-  if (LOGI === s.items.length || LOGI === -1) h += iwPhase(s, LOGI === -1 ? "w" : "c", kind);
-  else h += vExPage(s, LOGI, kind);
-  const cur = LOGI >= 0 && LOGI < s.items.length ? iwCur(s, LOGI) : null, allDone = LOGI >= 0 && LOGI < s.items.length && exDone(s, LOGI) && !cur;
-  const endP = LOGI >= s.items.length;
-  h += '<div class="iw-bar v8' + (P.at ? " paused" : "") + '" id="iwbar"><button class="iwb" data-a="iwPause" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? IWI.play : IWI.pause) + "</button>"
-    + '<div class="tm"><span class="clk"><span id="clock">' + fmtClock(elapsed(s)) + '</span></span><span class="rst"><small>REST</small><b id="restt">0:00</b></span></div>'
-    + '<div class="rt"><button class="iwb sx" data-a="' + (endP ? "finish" : "iwSkip") + '" aria-label="' + (endP ? "Finish workout" : "Skip exercise") + '">' + (endP ? IWI.flag : IWI.skip) + "</button>"
-    + '<button class="iwb sk" data-a="restSkip" aria-label="Skip rest">' + IWI.skip + "</button></div></div>";
-  setTimeout(() => { paintRest(); iwBind(); }, 0);
-  return h + "</div>";
-}
 // the set to log next: a planned drop after a logged set comes first, then the first set not logged
 function iwCur(s, i) {
   const it = s.items[i], R = rowsFor(s, i); if (!R) return null;
@@ -5376,22 +4908,6 @@ function iwBind() {
   p.onscroll = () => { const k = Math.round(p.scrollLeft / p.clientWidth); if (k !== IWPG) { IWPG = k; $$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === k)); } };
 }
 // swipe left or right anywhere outside the sets to flip to the next or the last exercise, any time
-function iwSwipe() {
-  const w = $(".iw"); if (!w || w.dataset.sw) return; w.dataset.sw = "1";
-  let x0 = null, y0 = 0, mv = false;
-  w.addEventListener("touchstart", e => { const t = e.target; if (t.closest("#iwpages,.iw-bar,.iw-dots") || e.touches.length > 1) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; mv = false; }, { passive: true });
-  w.addEventListener("touchmove", e => { if (x0 == null) return; const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0, c = $(".iw-mc");
-    if (!mv && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.1) mv = true;
-    if (mv && c) { c.style.transition = "none"; c.style.transform = "translateX(" + dx * 0.9 + "px) rotate(" + (dx / 60).toFixed(2) + "deg)"; c.style.opacity = String(1 - Math.min(.5, Math.abs(dx) / 500)); } }, { passive: true });
-  w.addEventListener("touchend", e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0, c = $(".iw-mc"); x0 = null;
-    if (mv && Math.abs(dx) > 44) return iwFlip(dx < 0 ? 1 : -1);
-    if (c) { c.style.transition = "transform .3s cubic-bezier(.25,.46,.2,1),opacity .3s"; c.style.transform = ""; c.style.opacity = ""; } });
-}
-function iwFlip(dir) {
-  const s = activeSession(); if (!s) return; const n = Math.max(-1, Math.min(s.items.length, LOGI + dir));
-  const c = $(".iw-mc"); if (n === LOGI) { if (c) { c.style.transition = "transform .3s"; c.style.transform = ""; c.style.opacity = ""; } return; }
-  iwResume(s); IWPG = 0; IWDIR = dir; ACT.goEx({ dataset: { i: String(n) } }); IWDIR = 0;
-}
 ACT.iwSkip = () => { const s = activeSession(); if (!s) return; closeSheet(); if (REST) stopRest(); iwFlip(1); };
 // the bar gets out of the way while you scroll down, and comes back when you scroll up or reach the end
 (() => { let last = 0; document.addEventListener("scroll", e => { const p = e.target; if (!p || p.id !== "page" || !PAGE || PAGE.kind !== "log") return;
@@ -5400,40 +4916,6 @@ ACT.iwSkip = () => { const s = activeSession(); if (!s) return; closeSheet(); if
   last = y; }, true); })();
 ACT.iwPg = el => { IWPG = +el.dataset.pg; const p = $("#iwpages"); if (p) p.scrollTo({ left: p.clientWidth * IWPG, behavior: "smooth" }); $$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === IWPG)); };
 ACT.iwWhy = el => { haptic(); toast(el.dataset.w); };
-
-// ----- strength page: best set of each workout, as an estimated max -----
-function iwStrength(s, it, ex) {
-  let H = histFor(it.ex, s.id).slice(-8), demo = false;
-  if (H.length < 2 && ex.eq !== "bw" && /Chest/.test(tagsOf(it.ex)[0] || "")) { H = iwSample(s, it, ex); demo = true; }
-  if (ex.eq === "bw" || H.length < 2) return '<div class="iw-card"><span class="ct">Strength</span><span class="cs">Best set each workout</span><p class="iw-empty">' + (H.length ? "One workout so far. Your line starts after the next one." : "Your strength line starts after this workout.") + "</p></div>";
-  const best = x => x.sets.reduce((a, b) => iwE1(b.kg, b.reps) > iwE1(a.kg, a.reps) ? b : a);
-  const STR = H.map(x => Math.round(iwE1(best(x).kg, best(x).reps) * 2) / 2), DT = H.map(x => { const d = new Date(x.d + "T12:00:00"); return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); });
-  const avg = STR.reduce((a, b) => a + b) / STR.length;
-  let h = '<div class="iw-card"><span class="ct">Strength' + (demo ? '<em class="iw-demo">Sample</em>' : "") + '</span><span class="cs">Best set each workout</span><div class="scs"><div><span><i></i>Last time</span><b class="pk">' + fmtKg(STR[STR.length - 1]) + '<small>kg</small></b></div><div><span><i class="g"></i>Average</span><b>' + fmtKg(Math.round(avg * 10) / 10) + "<small>kg</small></b></div></div>" + iwChart(STR, DT) + "</div>";
-  h += '<div class="iw-tiles">' + H.slice(-3).reverse().map((x, k) => { const b = best(x); return '<div class="tile' + (k ? "" : " now") + '"><div class="d">' + DT[DT.length - 1 - k] + '</div><div class="w">' + fmtKg(b.kg) + "<small> × " + b.reps + '</small></div><div class="pp">' + x.sets.map(y => '<i class="' + (y === b ? "b" : "") + '"></i>').join("") + "</div></div>"; }).join("") + "</div>";
-  return h;
-}
-// made-up history so the strength page can be seen before real workouts exist; never saved
-function iwSample(s, it, ex) {
-  const R = rowsFor(s, s.items.indexOf(it)), top = (R && R.rows[0] && R.rows[0].kg) || 20, st = ex.step || 2.5, out = [], d0 = new Date();
-  const steps = [-4, -3.5, -3, -3, -2, -1.5, -1, 0].map(x => x / 2);
-  steps.forEach((k, q) => { const dt = new Date(d0); dt.setDate(d0.getDate() - (8 - q) * 7);
-    const kg = Math.max(st, Math.round((top + k * st * 0.6) / st) * st), reps = [8, 9, 8, 9, 8, 10, 9, 9][q];
-    out.push({ d: dt.toISOString().slice(0, 10), sets: [{ kg, reps }, { kg, reps: reps - 1 }, { kg, reps: reps - 2 }] }); });
-  return out;
-}
-function iwChart(STR, DT) {
-  const W = 330, T = 10, B = 150, Lx = 6, Rx = W - 6, mn = Math.min(...STR) - 2, mx = Math.max(...STR) + 2, n = STR.length;
-  const X = k => Lx + k * (Rx - Lx) / (n - 1), Y = v => T + (1 - (v - mn) / (mx - mn)) * (B - T), P = STR.map((v, k) => [X(k), Y(v)]);
-  let d = "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
-  for (let k = 0; k < n - 1; k++) { const a = P[k - 1] || P[k], b = P[k], c = P[k + 1], e = P[k + 2] || c; d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + " " + (b[1] + (c[1] - a[1]) / 6).toFixed(1) + " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + " " + (c[1] - (e[1] - b[1]) / 6).toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1); }
-  const xm = (n - 1) / 2, ym = STR.reduce((a, b) => a + b) / n, den = STR.reduce((a, v, k) => a + (k - xm) ** 2, 0), sl = den ? STR.reduce((a, v, k) => a + (k - xm) * (v - ym), 0) / den : 0, mid = Math.round(xm);
-  let ticks = ""; for (let k = 0; k < n; k++) ticks += '<line x1="' + X(k) + '" x2="' + X(k) + '" y1="' + (B + 4) + '" y2="' + (B + 10) + '" stroke="rgba(235,235,245,' + (k === 0 || k === n - 1 || k === mid ? ".45" : ".22") + ')" stroke-width="1.6" stroke-linecap="round"/>';
-  return '<svg viewBox="0 0 ' + W + " " + (B + 30) + '" width="100%" style="margin-top:10px;overflow:visible"><path d="' + d + " L" + Rx + " " + B + " L" + Lx + " " + B + ' Z" fill="#FF6482" fill-opacity=".14"/>'
-    + '<path d="M' + Lx + " " + Y(ym - sl * xm).toFixed(1) + " L" + Rx + " " + Y(ym + sl * xm).toFixed(1) + '" stroke="rgba(235,235,245,.42)" stroke-width="2" stroke-linecap="round"/>'
-    + '<path d="' + d + '" fill="none" stroke="#FF6482" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + P[n - 1][0] + '" cy="' + P[n - 1][1] + '" r="5" fill="#FF6482" stroke="#1C1C1E" stroke-width="2.5"/>' + ticks
-    + '<text x="' + (Lx - 2) + '" y="' + (B + 26) + '" class="sct">' + DT[0] + '</text><text x="' + X(mid) + '" y="' + (B + 26) + '" class="sct" text-anchor="middle">' + DT[mid] + '</text><text x="' + (Rx + 2) + '" y="' + (B + 26) + '" class="sct" text-anchor="end">' + DT[n - 1] + "</text></svg>";
-}
 
 // ----- logging from the bar, drop sets, moving on -----
 ACT.iwLog = () => {
@@ -5496,14 +4978,6 @@ ACT.iwPause = () => {
   P.at = Date.now(); try { localStorage.setItem(pauseKey(s), JSON.stringify(P)); } catch (_) {}
   haptic(); renderPage(true); iwPauseSheet();
 };
-function iwPauseSheet() {
-  const s = activeSession(), i = LOGI, inEx = i >= 0 && i < s.items.length, d = ' data-i="' + i + '"';
-  let h = '<div class="iw-srow"><button class="iwb y" data-a="pauseToggle" aria-label="Resume">' + IWI.resume + '</button><div class="tm" id="mclock">Paused</div><span></span></div>';
-  h += '<button class="iw-sb red" data-a="finish">' + IWI.flag + "End Workout</button>";
-  if (inEx) h += '<div class="iw-half"><button class="iw-sb" data-a="iwDropMenu">' + IWI.drop + 'Drop Set</button><button class="iw-sb" data-a="ssPick"' + d + ">" + IWI.ss + "Superset</button></div>";
-  h += '<div class="iw-half">' + (inEx ? '<button class="iw-sb red2" data-a="removeEx"' + d + ">" + IWI.trash + "Remove</button>" : "") + '<button class="iw-sb" data-a="iwSettings">' + IWI.gear + "Settings</button></div>";
-  openSheet("", "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwpause" });
-}
 // the three-line menu: everything else
 ACT.iwMenu = () => {
   const s = activeSession(); if (!s) return; const i = LOGI, inEx = i >= 0 && i < s.items.length, d = ' data-i="' + i + '"';
@@ -5549,16 +5023,6 @@ ACT.iwList = () => {
 };
 ACT.iwGo = el => { closeSheet(); iwResume(activeSession()); IWPG = 0; ACT.goEx(el); };
 
-// ----- rest and clock in the floating bar -----
-function paintRest() {
-  const bar = $("#iwbar"), t = $("#restt");
-  if (!REST) { if (bar) bar.classList.remove("rest", "go"); return; }
-  const left = REST.end - Date.now();
-  if (left <= 0 && !REST.rang) { REST.rang = true; beep(); haptic(); setTimeout(() => { if (REST && REST.rang) { stopRest(); toast("Rest done. Next set."); } }, 5000); }
-  if (bar) { bar.classList.add("rest"); bar.classList.toggle("go", !!REST.rang); }
-  if (t) t.textContent = REST.rang ? "Go" : restLeft();
-  if (SHEET === "rest") { const x = $("#restBig"); if (x) x.textContent = REST.rang ? "0:00" : restLeft(); }
-}
 // keypad typing shows in the number only, so "kg" and the reps-in-reserve badge stay put
 function kpShow() {
   const cell = $('.tr[data-i="' + KP.i + '"][data-k="' + KP.k + '"] .cellb[data-f="' + (KP.f === "kg" ? "kg" : "reps") + '"]'); if (!cell) return;
@@ -5584,49 +5048,6 @@ function iwLoadKind(ex) {
   return null;
 }
 const iwSum = a => (a || []).reduce((x, y) => x + y, 0);
-function iwPlateSvg(list, side, lit) {
-  // plates from the inside out; height by weight
-  const Hh = { 25: 92, 20: 92, 15: 80, 10: 68, 5: 50, 2.5: 40, 1.25: 32 }, Ww = { 25: 13, 20: 12, 15: 11, 10: 10, 5: 8, 2.5: 7, 1.25: 6 };
-  let x = 5, out = "";
-  list.forEach((p, q) => { const h = Hh[p] || 40, w = Ww[p] || 8, px = side < 0 ? -x - w : x; out += '<rect class="pt' + (lit ? " on" : "") + '" style="--o:' + (0.55 + 0.45 * (h / 92)).toFixed(2) + '" x="' + px + '" y="' + (-h / 2) + '" width="' + w + '" height="' + h + '" rx="2.6"/>'; x += w + 1.6; });
-  return out;
-}
-function iwLoader(s, i, ex) {
-  const kind = iwLoadKind(ex); if (!kind) return "";
-  const L = IWLOAD[ex.id] || {}, lit = L.bar != null && L.sid === s.id;
-  if (kind === "db") {
-    const w = L.db; const on = w != null && L.sid === s.id;
-    const c = on ? " on" : "", bell = x => '<g transform="translate(' + x + ',46)"><rect class="hd' + c + '" x="-26" y="-3.5" width="52" height="7" rx="3.5"/>'
-      + [-1, 1].map(sd => '<rect class="pt' + c + '" style="--o:1" x="' + (sd < 0 ? -40 : 26) + '" y="-21" width="14" height="42" rx="4"/><rect class="pt' + c + '" style="--o:.8" x="' + (sd < 0 ? -50 : 41) + '" y="-15" width="9" height="30" rx="3.5"/><rect class="col' + c + '" x="' + (sd < 0 ? -28 : 24) + '" y="-8" width="4" height="16" rx="1.5"/>').join("") + "</g>";
-    return '<div class="iw-load' + (on ? " lit" : "") + '"><button class="iw-eq" data-a="iwDb" aria-label="Set the dumbbell weight"><svg viewBox="0 0 320 92">' + bell(92) + bell(228) + "</svg></button>"
-      + '<div class="iw-tot">' + (on ? '<b>' + fmtKg(w) + '<small> kg each hand</small></b><span>' + fmtKg(w * 2) + " kg in total</span>" : "<b class=\"q\">Tap the dumbbells</b><span>Pick the weight you grabbed</span>") + "</div></div>";
-  }
-  if (kind === "stack") {
-    const w = L.st, on = w != null && L.sid === s.id, N = 12, top = ex.eq === "cable" ? 60 : 120, n = on ? Math.max(1, Math.min(N, Math.round(w / top * N))) : 0;
-    let pl = ""; for (let q = 0; q < N; q++) pl += '<rect class="pt' + (q < n ? " on" : "") + '" style="--o:1" x="116" y="' + (14 + q * 8.6) + '" width="88" height="6.8" rx="2.2"/>';
-    const svg = '<svg viewBox="0 0 320 130"><rect class="fr" x="100" y="4" width="7" height="122" rx="3"/><rect class="fr" x="213" y="4" width="7" height="122" rx="3"/><rect class="fr" x="96" y="2" width="128" height="7" rx="3.5"/>'
-      + '<rect class="col' + (on ? " on" : "") + '" x="158" y="9" width="4" height="' + (on ? 8 + n * 8.6 : 112) + '" rx="2"/>' + pl
-      + (on ? '<rect class="hd on" x="204" y="' + (11 + (n - 1) * 8.6 + 3.4) + '" width="26" height="6" rx="3"/>' : "") + "</svg>";
-    return '<div class="iw-load' + (on ? " lit" : "") + '"><button class="iw-eq" data-a="iwStack" aria-label="Set the weight on the stack">' + svg + "</button>"
-      + '<div class="iw-tot">' + (on ? "<b>" + fmtKg(w) + '<small> kg</small></b><span>On the stack</span>' : '<b class="q">Tap the stack</b><span>Pick where you put the pin</span>') + "</div></div>";
-  }
-  const Lp = L.L || [], Rp = L.R || [], bar = L.bar || 0, tot = bar + iwSum(Lp) + iwSum(Rp);
-  // the picture: a bar with two sleeves; a Smith bar sits in its rails; a plate machine has its frame in the middle
-  let mid = "";
-  if (kind === "smith") mid = '<rect class="fr" x="70" y="6" width="7" height="118" rx="3"/><rect class="fr" x="243" y="6" width="7" height="118" rx="3"/>';
-  if (kind === "machine") mid = '<rect class="fr" x="96" y="114" width="128" height="10" rx="5"/><rect class="fr" x="118" y="18" width="8" height="100" rx="4"/><rect class="fr" x="194" y="18" width="8" height="100" rx="4"/>'
-    + '<rect class="fr2" x="136" y="26" width="48" height="66" rx="12"/><rect class="fr2" x="130" y="95" width="60" height="13" rx="6.5"/>'
-    + '<path class="arm' + (lit ? " on" : "") + '" d="M122 24 L78 58 M198 24 L242 58" stroke-width="9" stroke-linecap="round" fill="none"/>'
-    + '<path class="arm' + (lit ? " on" : "") + '" d="M100 41 L112 64 M220 41 L208 64" stroke-width="6" stroke-linecap="round" fill="none"/>';
-  const svg = '<svg viewBox="0 0 320 130">' + mid
-    + (kind === "machine" ? "" : '<rect class="bar' + (lit ? " on" : "") + '" x="52" y="61" width="216" height="8" rx="4"/>')
-    + '<g transform="translate(' + (kind === "machine" ? 80 : 48) + ',' + (kind === "machine" ? 62 : 65) + ')"><rect class="sl' + (lit ? " on" : "") + '" x="-44" y="-5" width="44" height="10" rx="4"/><rect class="col' + (lit ? " on" : "") + '" x="-2" y="-13" width="6" height="26" rx="2"/>' + iwPlateSvg(Lp, -1, lit) + "</g>"
-    + '<g transform="translate(' + (kind === "machine" ? 240 : 272) + ',' + (kind === "machine" ? 62 : 65) + ')"><rect class="sl' + (lit ? " on" : "") + '" x="0" y="-5" width="44" height="10" rx="4"/><rect class="col' + (lit ? " on" : "") + '" x="-4" y="-13" width="6" height="26" rx="2"/>' + iwPlateSvg(Rp, 1, lit) + "</g></svg>";
-  return '<div class="iw-load' + (lit ? " lit" : "") + '"><div class="iw-eq">' + svg
-    + '<button class="hit l" data-a="iwSide" data-s="L" aria-label="Load the left side"></button><button class="hit m" data-a="iwBar" aria-label="Set the ' + (kind === "machine" ? "machine" : "bar") + ' weight"></button><button class="hit r" data-a="iwSide" data-s="R" aria-label="Load the right side"></button></div>'
-    + '<div class="iw-tot">' + (lit ? "<b>" + fmtKg(tot) + '<small> kg</small></b><span>' + (kind === "machine" ? "Machine " : "Bar ") + fmtKg(bar) + " kg + plates " + fmtKg(iwSum(Lp) + iwSum(Rp)) + " kg" + (iwSum(Lp) !== iwSum(Rp) ? " · sides differ" : "") + "</span>"
-      : '<b class="q">Tap the ' + (kind === "machine" ? "machine" : "bar") + "</b><span>Then tap each side to load plates</span>") + "</div></div>";
-}
 function iwApplyLoad(total) {
   const s = activeSession(); if (!s || LOGI < 0 || LOGI >= s.items.length) return;
   const i = LOGI, R = rowsFor(s, i); let first = null;
@@ -5685,12 +5106,6 @@ ACT.iwDbSet = el => {
 // the extra room under the picture goes once the plate sheet is closed
 ["click", "touchend"].forEach(t => document.addEventListener(t, () => setTimeout(() => { if (document.body.classList.contains("iwlift") && !$("#sheet").classList.contains("on")) document.body.classList.remove("iwlift"); }, 450)));
 
-// 15.8: no back fix page; the workout opens on the first exercise not done
-function pickLogi(s) {
-  if (LOGI != null && LOGI >= 0 && LOGI <= s.items.length) return LOGI;
-  for (let i = 0; i < s.items.length; i++) if (!exDone(s, i)) return i;
-  return s.items.length;
-}
 // 15.8: finishing goes straight home with a short note, no summary page
 function finishNow() {
   const s = activeSession(); if (!s) return;
@@ -5723,7 +5138,6 @@ function iwPortal() {
 { const _r = render; render = function () { const r = _r.apply(this, arguments); iwPortal(); return r; }; }
 // the big muscle pictures of today's workout load once, up front
 let IWPRE = "";
-function iwPreload(s) { if (!s || IWPRE === s.id) return; IWPRE = s.id; s.items.forEach(it => { const im = new Image(); im.decoding = "async"; im.src = iwHero(it.ex); }); }
 { const _v = vLog; vLog = function () { const h = _v.apply(this, arguments); try { iwPreload(activeSession()); } catch (_) {} return h; }; }
 // press and hold a set to delete it
 (() => { let t = null, x0 = 0, y0 = 0, eat = false;
@@ -5820,10 +5234,6 @@ ACT.iwDelDrop = el => {
 const IWE = "cubic-bezier(.32,.72,0,1)", IWSP = "cubic-bezier(.3,1.25,.5,1)";
 function iwRectOf(el) { if (!el || el.hidden) return null; const r = el.getBoundingClientRect(); return r.width ? r : null; }
 function iwMiniBox() { return iwRectOf($("#mini")) || { left: innerWidth / 2 - 140, width: 280, top: innerHeight - 150, height: 56 }; }
-function iwInto(R) { // the transform that puts the full page into the mini bar's box
-  const s = R.width / innerWidth, tx = R.left + R.width / 2 - innerWidth / 2;
-  return { s, t: "translate(" + tx.toFixed(1) + "px," + R.top.toFixed(1) + "px) scale(" + s.toFixed(4) + ")", r: (28 / s).toFixed(1) + "px", tx };
-}
 const iwReduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 // open: the workout grows up out of the mini bar; its edges open out from the bar's box (15.12)
 const iwClip = (R, r) => "inset(" + R.top.toFixed(1) + "px " + (innerWidth - R.left - R.width).toFixed(1) + "px " + (innerHeight - R.top - R.height).toFixed(1) + "px " + R.left.toFixed(1) + "px round " + r + "px)";
@@ -5904,92 +5314,13 @@ function iwSlideDown(_min, y0, v) {
   document.addEventListener("touchend", end, { passive: true }); document.addEventListener("touchcancel", end, { passive: true }); })();
 // scroll down with a workout running: the tab bar folds into one row, round Home on the left,
 // the workout in the middle, round Progress on the right. Scroll up and it springs back.
-function iwFold() {
-  let f = document.getElementById("fold"); const T = $("#tabs"); if (!T) return;
-  if (!f) { const ico = t => { const b = T.querySelector('[data-tab="' + t + '"] .tic svg.f') || T.querySelector('[data-tab="' + t + '"] .tic svg'); return b ? b.outerHTML : ""; };
-    f = document.createElement("div"); f.id = "fold";
-    f.innerHTML = '<button class="fb" data-a="tab" data-tab="dashboard" aria-label="Home">' + ico("dashboard") + '</button><button class="fb r" data-a="tab" data-tab="levels" aria-label="Progress">' + ico("levels") + "</button>";
-    document.body.appendChild(f); }
-  f.dataset.tab = TAB;
-}
 { const _r2 = render; render = function () { const r = _r2.apply(this, arguments); try { iwFold(); } catch (_) {} return r; }; }
 
 // ----- Strength, 15.10: one page under the sets, three numbers, a soft line you can slide along -----
 function iwSeed(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; }; }
 // made-up history so every exercise shows a line before real workouts exist; never saved
-function iwSample(s, it, ex) {
-  const R = rowsFor(s, s.items.indexOf(it)), bw = ex.eq === "bw", top = bw ? 0 : ((R && R.rows[0] && R.rows[0].kg) || 20), st = ex.step || 2.5, rnd = iwSeed(it.ex), out = [], d0 = new Date(), n = 10;
-  for (let q = 0; q < n; q++) {
-    // a steady climb to about one step under today's weight, with real-looking ups and downs
-    const trend = (q - (n - 1)) * .42 - 1, wob = Math.sin(q * 1.7 + rnd() * 2) * .7 + (rnd() - .5) * .8, lv = Math.min(0, trend + wob);
-    const dt = new Date(d0); dt.setDate(d0.getDate() - (n - q) * 7 + Math.round(rnd() * 2));
-    const reps = 8 + Math.round(rnd() * 3), kg = bw ? null : Math.max(st, Math.round((top + lv * st) / st) * st);
-    out.push({ d: dt.toISOString().slice(0, 10), sets: [{ kg, reps: bw ? Math.max(4, 12 + Math.round(trend + wob * 2)) : reps }, { kg, reps: Math.max(1, reps - 1) }, { kg, reps: Math.max(1, reps - 2) }] });
-  }
-  return out;
-}
-function iwStrength(s, it, ex) {
-  let H = histFor(it.ex, s.id).slice(-12), demo = false; const bw = ex.eq === "bw";
-  if (H.length < 2) { H = iwSample(s, it, ex); demo = true; }
-  const best = x => x.sets.reduce((a, b) => (bw ? b.reps > a.reps : ((b.kg || 0) > (a.kg || 0) || ((b.kg || 0) === (a.kg || 0) && b.reps > a.reps))) ? b : a);
-  const B = H.map(best), V = B.map(b => bw ? b.reps : b.kg), U = bw ? "reps" : "kg";
-  const DT = H.map(x => new Date(x.d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }));
-  // a rolling average that follows the line, not a straight ruler
-  const AV = V.map((v, k) => { const w = V.slice(Math.max(0, k - 2), k + 1); return w.reduce((a, b) => a + b) / w.length; });
-  const pr = Math.max(...V), f = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 10) / 10);
-  IWSTR = { V, AV, DT, B, U, bw, f, pr };
-  const n = V.length, last = n - 1;
-  return '<div class="iw-card iw-str"><span class="ct">Strength' + (demo ? '<em class="iw-demo">Sample</em>' : "") + '</span><span class="cs">' + (bw ? "Most reps each workout" : "Heaviest set each workout") + "</span>"
-    + '<div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' + f(V[last]) + "<small>" + U + '</small></b></div>'
-    + '<div><span><i class="g"></i>Average</span><b id="s3b">' + f(AV[last]) + "<small>" + U + "</small></b></div>"
-    + '<div><span><i class="y"></i>PR</span><b id="s3c">' + f(pr) + "<small>" + U + "</small></b></div></div>"
-    + '<div class="sch" id="sch">' + iwChart(V, DT, AV) + "</div></div>";
-}
 let IWSTR = null;
-function iwChart(V, DT, AV) {
-  const W = 330, T = 12, Bm = 132, Lx = 8, Rx = W - 8, n = V.length, all = V.concat(AV || []), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
-  const X = k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y = v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T);
-  const curve = arr => { const P = arr.map((v, k) => [X(k), Y(v)]); let d = "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
-    for (let k = 0; k < P.length - 1; k++) { const a = P[k - 1] || P[k], b = P[k], c = P[k + 1], e = P[k + 2] || c;
-      d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + " " + (b[1] + (c[1] - a[1]) / 6).toFixed(1) + " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + " " + (c[1] - (e[1] - b[1]) / 6).toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1); }
-    return d; };
-  const d = curve(V), da = AV ? curve(AV) : "";
-  // dates: never two on top of each other
-  const lab = []; const add = (k, anc) => { if (k < 0 || k >= n) return; if (lab.some(l => DT[l.k] === DT[k] || Math.abs(X(l.k) - X(k)) < 70)) return; lab.push({ k, anc }); };
-  add(0, "start"); add(n - 1, "end"); if (n >= 5) add(Math.round((n - 1) / 2), "middle");
-  const tx = l => l.anc === "start" ? Lx - 2 : l.anc === "end" ? Rx + 2 : X(l.k);
-  return '<svg viewBox="0 0 ' + W + " " + (Bm + 26) + '" width="100%" style="display:block;margin-top:6px;overflow:visible">'
-    + '<defs><linearGradient id="sfv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF6482" stop-opacity=".26"/><stop offset="1" stop-color="#FF6482" stop-opacity="0"/></linearGradient>'
-    + '<linearGradient id="sfh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-    + '<mask id="sfm" maskContentUnits="userSpaceOnUse"><rect x="0" y="0" width="' + W + '" height="' + (Bm + 26) + '" fill="url(#sfh)"/></mask></defs>'
-    + '<path d="' + d + " L" + Rx + " " + Bm + " L" + Lx + " " + Bm + ' Z" fill="url(#sfv)" mask="url(#sfm)"/>'
-    + (da ? '<path d="' + da + '" fill="none" stroke="rgba(235,235,245,.5)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5"/>' : "")
-    + '<path d="' + d + '" fill="none" stroke="#FF6482" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '<circle class="sdot" cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(V[n - 1]).toFixed(1) + '" r="4.5" fill="#FF6482" stroke="#1C1C1E" stroke-width="2.5"/>'
-    + '<g class="scrub" style="opacity:0"><line class="sl" x1="0" x2="0" y1="' + (T - 6) + '" y2="' + Bm + '" stroke="rgba(235,235,245,.45)" stroke-width="1"/>'
-    + (da ? '<circle class="sa" r="4" fill="#8E8E93" stroke="#1C1C1E" stroke-width="2"/>' : "") + '<circle class="sp" r="5" fill="#FF6482" stroke="#1C1C1E" stroke-width="2.5"/></g>'
-    + lab.map(l => '<text x="' + tx(l).toFixed(1) + '" y="' + (Bm + 20) + '" class="sct" text-anchor="' + l.anc + '">' + DT[l.k] + "</text>").join("")
-    + "</svg>";
-}
 // slide a finger along the graph: the three numbers show that day
-function iwScrubBind() {
-  const box = document.getElementById("sch"); if (!box || box._sb || !IWSTR) return; box._sb = 1;
-  const S = IWSTR, n = S.V.length, svg = box.querySelector("svg"), g = svg.querySelector(".scrub"), dot = svg.querySelector(".sdot");
-  const W = 330, T = 12, Bm = 132, Lx = 8, Rx = W - 8, all = S.V.concat(S.AV), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
-  const X = k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y = v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T);
-  const l = $("#s3l"), a = $("#s3a"), b = $("#s3b"), u = "<small>" + S.U + "</small>";
-  let on = false, lastK = -1;
-  const show = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, k = Math.max(0, Math.min(n - 1, Math.round((x - Lx) / ((Rx - Lx) / Math.max(1, n - 1)))));
-    if (k === lastK) return; lastK = k;
-    g.style.opacity = "1"; dot.style.opacity = "0"; g.querySelector(".sl").setAttribute("x1", X(k)); g.querySelector(".sl").setAttribute("x2", X(k));
-    const sp = g.querySelector(".sp"); sp.setAttribute("cx", X(k)); sp.setAttribute("cy", Y(S.V[k]));
-    const sa = g.querySelector(".sa"); if (sa) { sa.setAttribute("cx", X(k)); sa.setAttribute("cy", Y(S.AV[k])); }
-    const bs = S.B[k]; l.textContent = S.DT[k]; a.innerHTML = S.f(S.V[k]) + u + (S.bw ? "" : '<small class="rp">× ' + bs.reps + "</small>"); b.innerHTML = S.f(S.AV[k]) + u; };
-  const done = () => { on = false; lastK = -1; g.style.opacity = "0"; dot.style.opacity = "1"; l.textContent = "Last time"; a.innerHTML = S.f(S.V[n - 1]) + u; b.innerHTML = S.f(S.AV[n - 1]) + u; };
-  box.addEventListener("pointerdown", e => { on = true; lastK = -1; show(e); });
-  box.addEventListener("pointermove", e => { if (on || e.pointerType === "mouse") show(e); });
-  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => box.addEventListener(ev, done));
-}
 { const _ib = iwBind; iwBind = function () { const r = _ib.apply(this, arguments); try { iwScrubBind(); } catch (_) {} return r; }; }
 // on a computer keyboard, Escape minimizes the workout the same way a swipe down does
 document.addEventListener("keydown", e => { if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !SHEET && !KP && !GP) ACT.minimize(); });
@@ -6008,23 +5339,8 @@ const IWI2 = {
 // ----- the extra chips: History, Notes, Rest, Swap, Records -----
 const iwNoteKey = ex => "nitfit:exnote:" + ex;
 const iwNoteOf = ex => { try { return localStorage.getItem(iwNoteKey(ex)) || ""; } catch (_) { return ""; } };
-function iwChipsMore(s, i, it) {
-  const d = ' data-i="' + i + '"', nt = iwNoteOf(it.ex);
-  return '<button data-a="iwHist"' + d + ">" + IWI2.hist + "History</button>"
-    + '<button class="' + (nt ? "has" : "") + '" data-a="iwNote"' + d + ">" + IWI2.note + "Notes</button>"
-    + '<button data-a="iwRest"' + d + ">" + IWI2.rest + "Rest " + iwRestTxt(iwRestOf(s, i)) + "</button>"
-    + '<button data-a="swapEx"' + d + ">" + IWI.swap + "Swap</button>"
-    + '<button data-a="iwRec"' + d + ">" + IWI2.rec + "Records</button>";
-}
 const iwRestOf = (s, i) => { const it = s.items[i], ex = getEx(it.ex) || {}; return it.rest || ex.rest || 90; };
 const iwRestTxt = v => v < 60 ? v + "s" : Math.floor(v / 60) + ":" + String(v % 60).padStart(2, "0");
-const iwDate = d => new Date(d + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
-ACT.iwHist = el => {
-  const s = activeSession(); if (!s) return; const it = s.items[+el.dataset.i], ex = getEx(it.ex) || {}, H = histFor(it.ex, s.id).slice(-12).reverse();
-  const body = H.length ? '<div class="iw-mg">' + H.map(x => '<div class="iw-mr iw-hr"><span class="m"><b>' + iwDate(x.d) + "</b><span>" + x.sets.map(y => (y.kg != null ? fmtKg(y.kg) + " × " : "") + y.reps).join("  ·  ") + "</span></span></div>").join("") + "</div>"
-    : '<p class="iw-empty8">No past workouts for this exercise yet. They show here after you log one.</p>';
-  openSheet("History", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + body + "</div>", { ios: true, tall: H.length > 5, name: "iwhist" });
-};
 ACT.iwNote = el => {
   const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {};
   openSheet("Notes", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '"><textarea class="iw-ta" id="iwNoteIn" rows="5" placeholder="Seat height, grip, machine number, anything to remember next time">' + esc(iwNoteOf(it.ex)) + '</textarea><button class="iw-sb pri" data-a="iwNoteSave" data-i="' + i + '">Save</button></div>', { ios: true, name: "iwnote" });
@@ -6040,24 +5356,6 @@ ACT.iwRest = el => {
   openSheet("Rest time", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '"><div class="iw-rgrid">' + opts.map(v => '<button class="' + (v === cur ? "on" : "") + '" data-a="iwRestSet" data-i="' + i + '" data-v="' + v + '">' + iwRestTxt(v) + "</button>").join("") + '</div><p class="iw-cap">The timer starts by itself after every set of this exercise.</p></div>', { ios: true, name: "iwrest" });
 };
 ACT.iwRestSet = el => { const i = +el.dataset.i, v = +el.dataset.v; editItems(items => { items[i].rest = v; }); haptic(); ACT.iwRest(el); renderPage(true); };
-ACT.iwRec = el => {
-  const s = activeSession(); if (!s) return; const it = s.items[+el.dataset.i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", H = histFor(it.ex, s.id);
-  const now = sessionSets(s.id).filter(x => x.exId === it.ex); if (now.length) H.push({ d: s.d || new Date().toISOString().slice(0, 10), sets: now });
-  let body;
-  if (!H.length) body = '<p class="iw-empty8">No records yet. Your first workout of ' + esc(ex.n || "this exercise") + " sets them.</p>";
-  else {
-    let hv = null, mr = null, e1 = null, vol = null;
-    H.forEach(x => { let v = 0; x.sets.forEach(y => { const kg = y.kg || 0;
-      if (!hv || kg > hv.kg || (kg === hv.kg && y.reps > hv.reps)) hv = { kg, reps: y.reps, d: x.d };
-      if (!mr || y.reps > mr.reps) mr = { kg, reps: y.reps, d: x.d };
-      const e = iwE1(kg, y.reps); if (!e1 || e > e1.v) e1 = { v: e, d: x.d }; v += kg * y.reps; });
-      if (!vol || v > vol.v) vol = { v, d: x.d }; });
-    const r = (t, v, d) => '<div class="iw-mr iw-rr"><span class="m"><b>' + t + "</b><span>" + iwDate(d) + '</span></span><em>' + v + "</em></div>";
-    body = '<div class="iw-mg">' + (bw ? "" : r("Heaviest weight", fmtKg(hv.kg) + " kg × " + hv.reps, hv.d)) + r("Most reps", (bw ? "" : fmtKg(mr.kg) + " kg × ") + mr.reps, mr.d)
-      + (bw ? "" : r("Best estimated max", fmtKg(Math.round(e1.v * 2) / 2) + " kg", e1.d) + r("Most weight in one workout", Math.round(vol.v).toLocaleString() + " kg", vol.d)) + "</div>";
-  }
-  openSheet("Records", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + body + "</div>", { ios: true, name: "iwrec" });
-};
 // ----- Warm-up page before the first exercise, Cool-down page after the last -----
 const IWPH = {
   w: { title: "Warm-up", eyebrow: "Before you lift", sub: "4 moves · about 5 min", pre: "w",
@@ -6071,15 +5369,6 @@ const IWPH = {
 };
 const iwPhList = (s, w) => IWPH[w].list[iwKind(s, w === "w" ? 0 : s.items.length - 1)] || IWPH[w].list.legs;
 const iwPhDone = (s, w) => { const L = iwPhList(s, w); return fixDone(s, w, L.length).every(Boolean); };
-function iwPhase(s, w, kind) {
-  const P = IWPH[w], L = iwPhList(s, w), done = fixDone(s, w, L.length), n = done.filter(Boolean).length;
-  let h = '<div class="iw-mc kd-' + (kind || iwKind(s, 0)) + " iw-ph" + (IWDIR ? " in" + (IWDIR > 0 ? "r" : "l") : "") + '"><div class="phic">' + (w === "w" ? IWI.fire : IWI2.wave) + '</div><div class="tx">'
-    + '<button class="no" data-a="iwList">' + P.eyebrow + "</button><h2>" + P.title + '</h2><span class="ps">' + (n ? n + " of " + L.length + " done" : P.sub) + "</span></div></div>";
-  h += '<div class="iw-pages one" id="iwpages"><section class="iw-page"><div class="iw-list">';
-  L.forEach((m, k) => { h += '<div class="iw-row ph' + (done[k] ? " iwd done" : "") + (k ? " sep" : "") + '"><span class="no">' + (k + 1) + '</span><span class="m"><b>' + esc(m[0]) + "</b><span>" + esc(m[1]) + '</span></span><button class="ck" data-a="fix" data-k="' + w + k + '" aria-label="' + (done[k] ? "Done" : "Mark done") + '"><span>' + IWI.check + "</span></button></div>"; });
-  h += "</div></section></div>";
-  return h;
-}
 // open on the warm-up until a set is logged or the warm-up is done
 function pickLogi(s) {
   if (LOGI != null && LOGI >= -1 && LOGI <= s.items.length) return LOGI;
@@ -6117,101 +5406,11 @@ function paintRest() {
   if (t) t.textContent = REST.rang ? "Go" : restLeft();
 }
 // ----- the mini bar: pause and skip, like Apple Music -----
-function paintMini() {
-  const m = $("#mini"), s = activeSession(), show = !!(s && !PAGE && (isStandalone() || /dev/.test(location.search)));
-  m.hidden = !show; document.body.classList.toggle("hasmini", show);
-  if (!show) return;
-  const ci = pickLogi(s), P = pauseOf(s), th = [];
-  [ci, ci + 1].forEach(i => { if (i >= 0 && i < s.items.length) th.push('<span class="thumb">' + tallThumb(s.items[i].ex) + "</span>"); });
-  m.innerHTML = '<button class="mm" data-a="resume"><span class="clock" id="mclock">' + fmtClock(elapsed(s)) + '</span><span class="mth">' + th.join("") + "</span></button>"
-    + '<button class="mb" data-a="pauseToggle" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? I.play : I.pause) + '</button><button class="mb" data-a="miniSkip" aria-label="Next exercise">' + IWI.skip + "</button>";
-}
 ACT.miniSkip = () => { const s = activeSession(); if (!s) return; const cur = pickLogi(s); let n = s.items.length;
   for (let j = cur + 1; j < s.items.length; j++) if (!exDone(s, j)) { n = j; break; }
   LOGI = Math.min(s.items.length, n); haptic(); paintMini(); };
-// ----- Apple-style number pad, with Notes and Full / Partial reps -----
-function padGrid(act, hideAct, extra, corner, go, note) {
-  const L = { 2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ" };
-  const k = v => '<button class="kk" data-a="' + act + '" data-v="' + v + '"><b>' + v + "</b>" + (L[v] ? "<small>" + L[v] + "</small>" : "") + "</button>";
-  const del = '<button class="kk fn del" data-a="' + act + '" data-v="del" aria-label="Delete"><svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 1.5h15a2.5 2.5 0 0 1 2.5 2.5v12a2.5 2.5 0 0 1-2.5 2.5H9L1.5 10z"/><path d="M13 6.5l7 7M20 6.5l-7 7"/></svg></button>';
-  const dot = /data-v="\."/.test(corner || "") ? '<button class="kk fn" data-a="' + act + '" data-v="."><b>.</b></button>' : '<span class="kk fn nil"></span>';
-  const fp = /data-a="kpMode"/.test(extra || "") ? '<div class="kp-fp">' + extra.replace(/^<div class="ks pm fp">|<\/div>$/g, "").replace(">F<", ">Full<").replace(">P<", ">Partial<") + "</div>" : "";
-  const nt = /kpNote/.test(note || "") ? '<button class="kp-ac" data-a="kpNote">' + IWI2.note + "Notes</button>" : "";
-  const nx = go ? go.replace('class="ks go"', 'class="kp-go"') : "";
-  const acc = '<div class="kp-acc">' + nt + fp + '<span class="sp"></span><button class="kp-hide" data-a="' + hideAct + '" aria-label="Hide keypad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>' + nx + "</div>";
-  return acc + '<div class="kp-grid ap">' + k(1) + k(2) + k(3) + k(4) + k(5) + k(6) + k(7) + k(8) + k(9) + dot + k(0) + del + "</div>";
-}
 // ----- Strength: day colour, the true average, a gold PR dot on the graph -----
-function iwSample(s, it, ex) {
-  const R = rowsFor(s, s.items.indexOf(it)), bw = ex.eq === "bw", top = bw ? 0 : ((R && R.rows[0] && R.rows[0].kg) || 20), st = top && top < 30 ? 0.5 : (ex.step || 2.5), rnd = iwSeed(it.ex), out = [], d0 = new Date(), n = 10;
-  for (let q = 0; q < n; q++) {
-    const wob = Math.sin(q * 1.9 + rnd() * 2) * .6 + (rnd() - .5) * .7, fr = Math.min(1, .82 + .15 * q / (n - 1) + wob * .035);
-    const dt = new Date(d0); dt.setDate(d0.getDate() - (n - q) * 7 + Math.round(rnd() * 2));
-    const reps = 8 + Math.round(rnd() * 3), kg = bw ? null : Math.max(st, Math.round(top * fr / st) * st);
-    out.push({ d: dt.toISOString().slice(0, 10), sets: [{ kg, reps: bw ? Math.max(4, Math.round(8 + q * .6 + wob * 2)) : reps }, { kg, reps: Math.max(1, reps - 1) }, { kg, reps: Math.max(1, reps - 2) }] });
-  }
-  return out;
-}
-function iwStrength(s, it, ex) {
-  let H = histFor(it.ex, s.id).slice(-12), demo = false; const bw = ex.eq === "bw", C = IWC[iwKind(s, s.items.indexOf(it))];
-  if (H.length < 2) { H = iwSample(s, it, ex); demo = true; }
-  const best = x => x.sets.reduce((a, b) => (bw ? b.reps > a.reps : ((b.kg || 0) > (a.kg || 0) || ((b.kg || 0) === (a.kg || 0) && b.reps > a.reps))) ? b : a);
-  const B = H.map(best), V = B.map(b => bw ? b.reps : b.kg), U = bw ? "reps" : "kg";
-  const DT = H.map(x => new Date(x.d + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" }));
-  const AV = V.map((v, k) => { const w = V.slice(Math.max(0, k - 2), k + 1); return w.reduce((a, b) => a + b) / w.length; });
-  const mean = V.reduce((a, b) => a + b) / V.length, pr = Math.max(...V), pk = V.lastIndexOf(pr), f = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 10) / 10);
-  IWSTR = { V, AV, DT, B, U, bw, f, pr, mean, C };
-  const n = V.length, last = n - 1;
-  return '<div class="iw-card iw-str" style="--sc:' + C[0] + '"><span class="ct">Strength' + (demo ? '<em class="iw-demo">Sample</em>' : "") + '</span><span class="cs">' + (bw ? "Most reps each workout" : "Heaviest set each workout") + "</span>"
-    + '<div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' + f(V[last]) + "<small>" + U + '</small></b></div>'
-    + '<div><span><i class="g"></i>Average</span><b id="s3b">' + f(mean) + "<small>" + U + "</small></b></div>"
-    + '<div><span><i class="y"></i>PR</span><b id="s3c">' + f(pr) + "<small>" + U + "</small></b></div></div>"
-    + '<div class="sch" id="sch">' + iwChart(V, DT, AV, C, pk) + "</div></div>";
-}
 const IWCH = { W: 330, T: 22, Bm: 136, Lx: 8, Rx: 322 };
-function iwChart(V, DT, AV, C, pk) {
-  C = C || IWC.chest; const { W, T, Bm, Lx, Rx } = IWCH, n = V.length, all = V.concat(AV || []), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
-  const X = k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y = v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T);
-  const curve = arr => { const P = arr.map((v, k) => [X(k), Y(v)]); let d = "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
-    for (let k = 0; k < P.length - 1; k++) { const a = P[k - 1] || P[k], b = P[k], c = P[k + 1], e = P[k + 2] || c;
-      d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + " " + (b[1] + (c[1] - a[1]) / 6).toFixed(1) + " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + " " + (c[1] - (e[1] - b[1]) / 6).toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1); }
-    return d; };
-  const d = curve(V), da = AV ? curve(AV) : "";
-  const lab = []; const add = (k, anc) => { if (k < 0 || k >= n) return; if (lab.some(l => DT[l.k] === DT[k] || Math.abs(X(l.k) - X(k)) < 70)) return; lab.push({ k, anc }); };
-  add(0, "start"); add(n - 1, "end"); if (n >= 5) add(Math.round((n - 1) / 2), "middle");
-  const tx = l => l.anc === "start" ? Lx - 2 : l.anc === "end" ? Rx + 2 : X(l.k);
-  const px = pk >= 0 ? X(pk) : -99, py = pk >= 0 ? Y(V[pk]) : -99, pa = px > Rx - 14 ? "end" : px < Lx + 14 ? "start" : "middle";
-  return '<svg viewBox="0 0 ' + W + " " + (Bm + 26) + '" width="100%" style="display:block;margin-top:4px;overflow:visible">'
-    + '<defs><linearGradient id="sfv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[1] + '" stop-opacity=".34"/><stop offset="1" stop-color="' + C[1] + '" stop-opacity="0"/></linearGradient>'
-    + '<linearGradient id="sfh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".12" stop-color="#fff"/><stop offset=".88" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-    + '<mask id="sfm" maskContentUnits="userSpaceOnUse"><rect x="0" y="0" width="' + W + '" height="' + (Bm + 26) + '" fill="url(#sfh)"/></mask></defs>'
-    + '<path d="' + d + " L" + Rx + " " + Bm + " L" + Lx + " " + Bm + ' Z" fill="url(#sfv)" mask="url(#sfm)"/>'
-    + (da ? '<path d="' + da + '" fill="none" stroke="rgba(235,235,245,.5)" stroke-width="2" stroke-linecap="round" stroke-dasharray="1 5"/>' : "")
-    + '<path d="' + d + '" fill="none" stroke="' + C[0] + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '<circle class="sdot" cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(V[n - 1]).toFixed(1) + '" r="4.5" fill="' + C[0] + '" stroke="#1C1C1E" stroke-width="2.5"/>'
-    + (pk >= 0 ? '<g class="sprg"><circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="5.5" fill="#FFD60A" stroke="#1C1C1E" stroke-width="2.5"/><text x="' + px.toFixed(1) + '" y="' + (py - 10).toFixed(1) + '" text-anchor="' + pa + '" class="sprt">PR</text></g>' : "")
-    + '<g class="scrub" style="opacity:0"><line class="sl" x1="0" x2="0" y1="' + (T - 10) + '" y2="' + Bm + '" stroke="rgba(235,235,245,.45)" stroke-width="1"/>'
-    + '<circle class="sp" r="5" fill="' + C[0] + '" stroke="#1C1C1E" stroke-width="2.5"/></g>'
-    + lab.map(l => '<text x="' + tx(l).toFixed(1) + '" y="' + (Bm + 20) + '" class="sct" text-anchor="' + l.anc + '">' + DT[l.k] + "</text>").join("")
-    + "</svg>";
-}
-function iwScrubBind() {
-  const box = document.getElementById("sch"); if (!box || box._sb || !IWSTR) return; box._sb = 1;
-  const S2 = IWSTR, n = S2.V.length, svg = box.querySelector("svg"), g = svg.querySelector(".scrub"), dot = svg.querySelector(".sdot");
-  const { W, T, Bm, Lx, Rx } = IWCH, all = S2.V.concat(S2.AV), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
-  const X = k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y = v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T);
-  const l = $("#s3l"), a = $("#s3a"), u = "<small>" + S2.U + "</small>";
-  let on = false, lastK = -1;
-  const show = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, k = Math.max(0, Math.min(n - 1, Math.round((x - Lx) / ((Rx - Lx) / Math.max(1, n - 1)))));
-    if (k === lastK) return; lastK = k;
-    g.style.opacity = "1"; dot.style.opacity = "0"; g.querySelector(".sl").setAttribute("x1", X(k)); g.querySelector(".sl").setAttribute("x2", X(k));
-    const sp = g.querySelector(".sp"); sp.setAttribute("cx", X(k)); sp.setAttribute("cy", Y(S2.V[k]));
-    const bs = S2.B[k]; l.textContent = S2.DT[k]; a.innerHTML = S2.f(S2.V[k]) + u + (S2.bw ? "" : '<small class="rp">× ' + bs.reps + "</small>"); };
-  const done = () => { on = false; lastK = -1; g.style.opacity = "0"; dot.style.opacity = "1"; l.textContent = "Last time"; a.innerHTML = S2.f(S2.V[n - 1]) + u; };
-  box.addEventListener("pointerdown", e => { on = true; lastK = -1; show(e); });
-  box.addEventListener("pointermove", e => { if (on || e.pointerType === "mouse") show(e); });
-  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => box.addEventListener(ev, done));
-}
 // ----- sheets: a back arrow instead of X; back goes to the sheet you came from -----
 let SHSTK = [], SHCUR = null, SHBACK = false;
 { const _os = openSheet; openSheet = function (title, sub, html, opts) {
@@ -6341,23 +5540,6 @@ function iwTopFor(exId) {
   return { bb: 60, smith: 50, db: 20, machine: 50, plate: 80, cable: 30 }[ex.eq] || 30;
 }
 const IWLONG = {};
-function iwLong(exId) {
-  const ex = getEx(exId) || {}, bw = ex.eq === "bw", top = iwTopFor(exId), key = exId + ":" + top;
-  if (IWLONG[key]) return IWLONG[key];
-  const rnd = iwSeed("long:" + exId), st = iwStepOf(ex, top), r = ex.r || [8, 12], out = [];
-  const end = iwDT(iwISO(new Date())), start = new Date(end); start.setDate(end.getDate() - 7 * 130);
-  const wd = Math.floor(rnd() * 6); let q = 0, brk = -1;
-  for (let wk = 0; wk < 130; wk++) {
-    if (brk < 0 && wk > 30 && wk < 90 && rnd() < .025) brk = wk + 2 + Math.floor(rnd() * 2);
-    if (brk >= wk || (wk < 128 && rnd() < .12)) continue;
-    const dt = new Date(start); dt.setDate(start.getDate() + wk * 7 + wd + (rnd() < .3 ? 1 : 0)); if (dt > end) continue;
-    const p = wk / 129, wob = Math.sin(wk * .7 + rnd()) * .012 + (rnd() - .5) * .014, fr = Math.min(.975, (wk >= 117 ? .86 + .11 * (wk - 117) / 12 : .5 + .36 * wk / 117) + wob * 1.4);
-    const kg = bw ? null : Math.max(st, Math.round(top * fr / st) * st), n = 3 + (rnd() < .35 ? 1 : 0), base = r[0] + Math.round(rnd() * (r[1] - r[0]));
-    const sets = []; for (let k = 0; k < n; k++) sets.push({ kg, reps: bw ? Math.max(3, Math.round(5 + 9 * p + wob * 20) - k) : Math.max(r[0] - 1, base - Math.floor(k * .7) + (rnd() < .2 ? 1 : 0)), rir: Math.max(0, 3 - k) });
-    out.push({ d: iwISO(dt), sets, sample: 1 }); q++;
-  }
-  return (IWLONG[key] = out);
-}
 // real history (today's sets too) or the sample
 function iwHistAll(exId) {
   const s = activeSession(), H = histFor(exId, s ? s.id : undefined).map(x => ({ d: x.d, sets: x.sets }));
@@ -6369,24 +5551,6 @@ function iwHistAll(exId) {
 }
 // Strength card: the last 3 months
 function iwSample(s, it, ex) { const L = iwLong(it.ex), from = new Date(); from.setDate(from.getDate() - 92); const f = iwISO(from); return L.filter(x => x.d >= f); }
-function iwStrength(s, it, ex) {
-  let H = histFor(it.ex, s.id), demo = false; const bw = ex.eq === "bw", C = IWC[iwKind(s, s.items.indexOf(it))];
-  const from = new Date(); from.setDate(from.getDate() - 92); const f = iwISO(from), recent = H.filter(x => x.d >= f);
-  H = recent.length >= 2 ? recent : H.slice(-12);
-  if (H.length < 2) { H = iwSample(s, it, ex); demo = true; }
-  const best = x => x.sets.reduce((a, b) => (bw ? b.reps > a.reps : ((b.kg || 0) > (a.kg || 0) || ((b.kg || 0) === (a.kg || 0) && b.reps > a.reps))) ? b : a);
-  const B = H.map(best), V = B.map(b => bw ? b.reps : b.kg), U = bw ? "reps" : "kg";
-  const DT = H.map(x => iwDT(x.d).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
-  const AV = V.map((v, k) => { const w = V.slice(Math.max(0, k - 2), k + 1); return w.reduce((a, b) => a + b) / w.length; });
-  const mean = V.reduce((a, b) => a + b) / V.length, pr = Math.max(...V), pk = V.lastIndexOf(pr), fm = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 10) / 10);
-  IWSTR = { V, AV, DT, B, U, bw, f: fm, pr, mean, C };
-  const n = V.length, last = n - 1;
-  return '<div class="iw-card iw-str" style="--sc:' + C[0] + '"><span class="ct">Strength' + (demo ? '<em class="iw-demo">Sample</em>' : "") + '</span><span class="cs">' + (bw ? "Most reps each workout" : "Heaviest set each workout") + ", last 3 months</span>"
-    + '<div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' + fm(V[last]) + "<small>" + U + '</small></b></div>'
-    + '<div><span><i class="g"></i>Average</span><b id="s3b">' + fm(mean) + "<small>" + U + "</small></b></div>"
-    + '<div><span><i class="y"></i>PR</span><b id="s3c">' + fm(pr) + "<small>" + U + "</small></b></div></div>"
-    + '<div class="sch" id="sch">' + iwChart(V, DT, AV, C, pk) + "</div></div>";
-}
 
 // ----- History page: every workout of one exercise, D W M 6M Y All, in the day colour from a workout,
 // teal from the Exercises page -----
@@ -6524,61 +5688,11 @@ function iwHxBind() {
 ACT.iwHxR = el => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.r = el.dataset.r; PAGE.more = 1; haptic(); renderPage(true); };
 ACT.iwHxAvg = () => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.avg = !PAGE.avg; haptic(); renderPage(true); };
 ACT.iwHxMore = () => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.more = (PAGE.more || 1) + 1; renderPage(true); };
-ACT.iwHist = el => { const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i]; closeSheet(); haptic(); openPage({ kind: "iwhx", ex: it.ex, k: iwKind(s, i), r: "M" }); };
-// the Exercises page opens the same page in teal
-ACT.n4exd = el => { const nm = el.dataset.x, e = allExercises().find(x => x.n === nm) || EXERCISES.find(x => x.n.toLowerCase() === String(nm).toLowerCase()); if (!e) return; haptic(); openPage({ kind: "iwhx", ex: e.id, k: null, r: "M" }); };
 
 // ----- three more chips: Last Time, Goal, Plates (barbell and plate machines only) -----
-const IWPLATE_EQ = ["bb", "smith", "plate"];
-function iwChipsMore(s, i, it) {
-  const d = ' data-i="' + i + '"', nt = iwNoteOf(it.ex), ex = getEx(it.ex) || {};
-  return '<button data-a="iwHist"' + d + ">" + IWI2.hist + "History</button>"
-    + '<button data-a="iwLast"' + d + ">" + IWI3.last + "Last Time</button>"
-    + '<button data-a="iwGoal"' + d + ">" + IWI3.goal + "Goal</button>"
-    + '<button class="' + (nt ? "has" : "") + '" data-a="iwNote"' + d + ">" + IWI2.note + "Notes</button>"
-    + '<button data-a="iwRest"' + d + ">" + IWI2.rest + "Rest " + iwRestTxt(iwRestOf(s, i)) + "</button>"
-    + (IWPLATE_EQ.includes(ex.eq) ? '<button data-a="iwPlates"' + d + ">" + IWI3.plates + "Plates</button>" : "")
-    + '<button data-a="swapEx"' + d + ">" + IWI.swap + "Swap</button>"
-    + '<button data-a="iwRec"' + d + ">" + IWI2.rec + "Records</button>";
-}
 const iwAgo = d => { const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5); return n <= 0 ? "today" : n === 1 ? "yesterday" : n < 14 ? n + " days ago" : n < 60 ? Math.round(n / 7) + " weeks ago" : Math.round(n / 30) + " months ago"; };
 const iwSetTxt = (z, bw) => (bw ? "" : fmtKg(z.kg || 0) + " kg × ") + z.reps + (bw ? " reps" : "");
-ACT.iwLast = el => {
-  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", H = histFor(it.ex, s.id), L = H[H.length - 1];
-  let body;
-  if (!L) body = '<p class="iw-empty8">This is your first time doing ' + esc(ex.n || "this exercise") + ". Next time, this shows what you did today.</p>";
-  else {
-    const now = sessionSets(s.id).filter(x => x.exId === it.ex).sort((a, b) => a.idx - b.idx);
-    body = '<div class="lt-hd"><b>' + iwLong2(L.d) + "</b><span>" + iwAgo(L.d) + "</span></div><div class=\"iw-mg\">"
-      + L.sets.map((z, k) => { const t = now[k]; let tag = "";
-        if (t) { const up = bw ? t.reps - z.reps : ((t.kg || 0) - (z.kg || 0)) || (t.reps - z.reps) / 100; tag = up > 0 ? '<em class="up">Beat it</em>' : up < 0 ? '<em class="dn">Lower today</em>' : '<em>Matched</em>'; }
-        return '<div class="iw-mr lt-r"><i>' + (k + 1) + "</i><b>" + iwSetTxt(z, bw) + "</b>" + (z.rir != null ? '<span class="rir ' + iwRirC(z.rir) + '">' + iwRir(z.rir) + "</span>" : "<span></span>") + tag + "</div>"; }).join("") + "</div>"
-      + '<p class="iw-cap">Each set you log today is marked against the same set last time.</p>';
-  }
-  openSheet("Last Time", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + body + "</div>", { ios: true, name: "iwlast" });
-};
 // what to aim for today, from last time and the rep range: more reps first, then more weight
-function iwGoalOf(s, i) {
-  const it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", r = (it.rr && it.rr[0]) || ex.r || [8, 12], H = histFor(it.ex, s.id), L = H[H.length - 1];
-  const R = rowsFor(s, i), plan = R && R.rows[0] ? { kg: R.rows[0].kg || 0, reps: R.rows[0].reps || r[0] } : { kg: 0, reps: r[0] };
-  if (!L) return { from: null, a: plan, why: "No workout to beat yet. Start with today's plan and make every rep clean." };
-  const b = L.sets.reduce((a, z) => (bw ? z.reps > a.reps : (z.kg || 0) > (a.kg || 0) || ((z.kg || 0) === (a.kg || 0) && z.reps > a.reps)) ? z : a);
-  const st = iwStepOf(ex, b.kg);
-  if (bw) return { from: b, a: { kg: 0, reps: b.reps + 1 }, why: "Last time your best set was " + b.reps + " reps. Get one more rep with the same clean form." };
-  if (b.reps >= r[1]) return { from: b, a: { kg: (b.kg || 0) + st, reps: r[0] }, alt: { kg: b.kg || 0, reps: b.reps + 1 },
-    why: "You hit " + b.reps + " reps last time, the top of your " + r[0] + " to " + r[1] + " range. Time to add " + fmtKg(st) + " kg and start again at " + r[0] + " reps." };
-  return { from: b, a: { kg: b.kg || 0, reps: b.reps + 1 }, alt: { kg: (b.kg || 0) + st, reps: r[0] },
-    why: "Stay at " + fmtKg(b.kg || 0) + " kg and get one more rep than last time. When you reach " + r[1] + " reps, add weight." };
-}
-ACT.iwGoal = el => {
-  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", G = iwGoalOf(s, i);
-  let h = '<div class="gl-card"><span>Aim for today</span><b>' + (bw ? G.a.reps + "<small>reps</small>" : fmtKg(G.a.kg) + "<small>kg</small> × " + G.a.reps) + "</b>"
-    + (G.from ? "<i>Last time: " + iwSetTxt(G.from, bw) + "</i>" : "") + "</div>";
-  h += '<p class="gl-why">' + esc(G.why) + "</p>";
-  if (G.alt) h += '<div class="iw-mg"><div class="iw-mr iw-rr"><span class="m"><b>Other way to beat it</b><span>If the jump feels too big or too small</span></span><em>' + iwSetTxt(G.alt, bw) + "</em></div></div>";
-  h += '<button class="iw-sb pri" data-a="iwGoalUse" data-i="' + i + '" data-kg="' + G.a.kg + '" data-r="' + G.a.reps + '">Use for my next set</button>';
-  openSheet("Goal", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwgoal" });
-};
 ACT.iwGoalUse = el => {
   const s = activeSession(); if (!s) return; const i = +el.dataset.i, R = rowsFor(s, i); if (!R) return;
   let k = R.rows.findIndex((r, q) => !R.logged[q]); if (k < 0) k = R.rows.length - 1;
@@ -6638,20 +5752,7 @@ ACT.infoSheet = el => {
   openSheet(e.n, "", h, { tall: true, name: "info" });
 };
 // ----- Cool-down: a picture for every stretch, drawn like Apple's workout figures -----
-const IWFIG = b => '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + b + "</svg>";
-const IWHEAD = (x, y) => '<circle cx="' + x + '" cy="' + y + '" r="4.3" fill="currentColor" stroke="none"/>';
-const IWCOOL = {}; // 15.13: the stick figures are gone; rows show numbers like the warm-up
 const IWCOOLHD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12L12.00 2.50M12.00 6.30L14.14 3.92M12.00 6.30L9.86 3.92M12 12L3.77 7.25M7.06 9.15L6.07 6.11M7.06 9.15L3.93 9.82M12 12L3.77 16.75M7.06 14.85L3.93 14.18M7.06 14.85L6.07 17.89M12 12L12.00 21.50M12.00 17.70L9.86 20.08M12.00 17.70L14.14 20.08M12 12L20.23 16.75M16.94 14.85L17.93 17.89M16.94 14.85L20.07 14.18M12 12L20.23 7.25M16.94 9.15L20.07 9.82M16.94 9.15L17.93 6.11"/></svg>';
-function iwPhase(s, w, kind) {
-  const P = IWPH[w], L = iwPhList(s, w), done = fixDone(s, w, L.length), n = done.filter(Boolean).length, cool = w === "c";
-  let h = '<div class="iw-mc kd-' + (kind || iwKind(s, 0)) + " iw-ph" + (cool ? " cool" : "") + '"><div class="phic">' + (cool ? IWCOOLHD : IWI.fire) + '</div><div class="tx">'
-    + '<button class="no" data-a="iwList">' + P.eyebrow + "</button><h2>" + P.title + '</h2><span class="ps">' + (n ? n + " of " + L.length + " done" : P.sub) + "</span></div></div>";
-  h += '<div class="iw-pages one" id="iwpages"><section class="iw-page"><div class="iw-list">';
-  L.forEach((m, k) => { h += '<div class="iw-row ph' + (cool ? " fig" : "") + (done[k] ? " iwd done" : "") + (k ? " sep" : "") + '">' + (cool && IWCOOL[m[0]] ? '<span class="pf">' + IWCOOL[m[0]] + "</span>" : '<span class="no">' + (k + 1) + "</span>")
-    + '<span class="m"><b>' + esc(m[0]) + "</b><span>" + esc(m[1]) + '</span></span><button class="ck" data-a="fix" data-k="' + w + k + '" aria-label="' + (done[k] ? "Done" : "Mark done") + '"><span>' + IWI.check + "</span></button></div>"; });
-  h += "</div></section></div>";
-  return h;
-}
 // the exercise list: the cool-down row gets its own picture too
 { const _il = ACT.iwList; ACT.iwList = function () { const r = _il.apply(this, arguments); const rows = $$("#sheet .iw-lr"); const last = rows[rows.length - 1]; if (last) { const t = last.querySelector(".iw-lt.w"); if (t) t.innerHTML = IWCOOLHD; } return r; }; }
 
@@ -6761,20 +5862,6 @@ function iwPhase(s, w, kind) {
 // ----- sample data in every chip until 2 real workouts exist -----
 function iwLastOf(exId) { const { H, demo } = iwHistAll(exId), P = H.filter(x => !x.today); return { L: P[P.length - 1] || null, demo }; }
 const IWSAMP = '<em class="hx-demo">Sample</em>';
-ACT.iwLast = el => {
-  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", { L, demo } = iwLastOf(it.ex);
-  let body;
-  if (!L) body = '<p class="iw-empty8">This is your first time doing ' + esc(ex.n || "this exercise") + ". Next time, this shows what you did today.</p>";
-  else {
-    const now = sessionSets(s.id).filter(x => x.exId === it.ex).sort((a, b) => a.idx - b.idx);
-    body = '<div class="lt-hd"><b>' + iwLong2(L.d) + (demo ? IWSAMP : "") + "</b><span>" + iwAgo(L.d) + '</span></div><div class="iw-mg">'
-      + L.sets.map((z, k) => { const t = now[k]; let tag = "";
-        if (t) { const up = bw ? t.reps - z.reps : ((t.kg || 0) - (z.kg || 0)) || (t.reps - z.reps) / 100; tag = up > 0 ? '<em class="up">Beat it</em>' : up < 0 ? '<em class="dn">Lower today</em>' : "<em>Matched</em>"; }
-        return '<div class="iw-mr lt-r"><i>' + (k + 1) + "</i><b>" + iwSetTxt(z, bw) + "</b>" + (z.rir != null ? '<span class="rir ' + iwRirC(z.rir) + '">' + iwRir(z.rir) + "</span>" : "<span></span>") + tag + "</div>"; }).join("") + "</div>"
-      + '<p class="iw-cap">' + (demo ? "Sample workout until you log this exercise twice. " : "") + "Each set you log today is marked against the same set last time.</p>";
-  }
-  openSheet("Last Time", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + body + "</div>", { ios: true, name: "iwlast" });
-};
 function iwGoalOf(s, i) {
   const it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", r = (it.rr && it.rr[0]) || ex.r || [8, 12], { L, demo } = iwLastOf(it.ex);
   const R = rowsFor(s, i), plan = R && R.rows[0] ? { kg: R.rows[0].kg || 0, reps: R.rows[0].reps || r[0] } : { kg: 0, reps: r[0] };
@@ -6815,48 +5902,6 @@ function iwRecStats(H, bw) {
   return { hv, mr, e1, vol, ms, mrw, byR, tl };
 }
 const iwYD = d => { const t = iwDT(d); return t.toLocaleDateString("en-US", t.getFullYear() !== new Date().getFullYear() ? { month: "short", day: "numeric", year: "numeric" } : { month: "short", day: "numeric" }); };
-function iwRecChart(tl, H, C, bw) { // the best you have ever done, as a staircase over time
-  const W = 340, T = 16, Bm = 128, Lx = 4, Rx = 336;
-  if (tl.length < 2) return "";
-  const t0 = iwDT(H[0].d).getTime(), t1 = Math.max(iwDT(iwISO(new Date())).getTime(), iwDT(H[H.length - 1].d).getTime()), lo = tl[0].v, hi = tl[tl.length - 1].v, pad = Math.max(bw ? 1 : 2.5, (hi - lo) * .12);
-  const X = d => Lx + (iwDT(d).getTime() - t0) / Math.max(1, t1 - t0) * (Rx - Lx), Y = v => T + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (Bm - T);
-  let d = "M" + X(tl[0].d).toFixed(1) + " " + Y(tl[0].v).toFixed(1);
-  tl.forEach((p, k) => { if (k) d += "H" + X(p.d).toFixed(1) + "V" + Y(p.v).toFixed(1); }); d += "H" + Rx;
-  const area = d + "V" + Bm + "H" + X(tl[0].d).toFixed(1) + "Z";
-  const dots = tl.map(p => '<circle cx="' + X(p.d).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="3.2" fill="' + C[0] + '" stroke="#1C1C1E" stroke-width="2"/>').join("");
-  const lab = [[H[0].d, "start"], [iwISO(new Date()), "end"]];
-  return '<svg class="rc-ch" viewBox="0 0 ' + W + " " + (Bm + 26) + '"><defs><linearGradient id="rcf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[1] + '" stop-opacity=".38"/><stop offset="1" stop-color="' + C[1] + '" stop-opacity="0"/></linearGradient></defs>'
-    + '<path d="' + area + '" fill="url(#rcf)"/><path d="' + d + '" fill="none" stroke="' + C[0] + '" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>' + dots
-    + '<line x1="' + Lx + '" x2="' + Rx + '" y1="' + Bm + '" y2="' + Bm + '" stroke="rgba(84,84,88,.6)"/>'
-    + lab.map(([dd, a]) => '<text x="' + (a === "start" ? Lx : Rx) + '" y="' + (Bm + 20) + '" text-anchor="' + a + '" class="hx-xt">' + (a === "end" ? "Today" : iwYD(dd)) + "</text>").join("") + "</svg>";
-}
-function vIwRec() {
-  const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, { H, demo } = iwHistAll(P.ex), back = '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button>";
-  let h = '<div class="hx rc" style="--h1:' + C[0] + ";--h2:" + C[1] + ";--h3:" + C[2] + '"><div class="hx-nav">' + back + "<h1>Records</h1><span></span></div>";
-  if (!H.length) return h + '<div class="hx-empty">No records yet. Your first workout sets them.</div></div>';
-  const S = iwRecStats(H, bw), f = v => fmtKg(Math.round(v * 2) / 2);
-  h += '<div class="rc-hero"><div class="rc-tx"><span class="rc-ey">' + esc(ex.n) + (demo ? IWSAMP : "") + '</span><span class="rc-l">Best set</span>'
-    + '<b class="rc-big">' + (bw ? S.mr.reps + "<small>reps</small>" : fmtKg(S.hv.kg) + "<small>kg</small><i>× " + S.hv.reps + "</i>") + '</b><span class="rc-d">' + iwLong2(bw ? S.mr.d : S.hv.d) + "</span></div>"
-    + '<span class="rc-cup">' + IWI2.rec + "</span>"
-    + (bw ? "" : '<div class="rc-e1"><span>Strongest single rep, estimated</span><b>' + f(S.e1.v) + " kg</b><i>from " + fmtKg(S.e1.kg) + " kg × " + S.e1.reps + "</i></div>") + "</div>";
-  const tile = (l, v, d, c) => '<div class="hx-t' + (c ? " c" : "") + '"><span>' + l + "</span><b>" + v + "</b><i>" + d + "</i></div>";
-  h += '<div class="hx-tiles">' + (bw ? tile("Most reps in a set", S.mr.reps, iwYD(S.mr.d), 1)
-      : tile("Heaviest weight", fmtKg(S.hv.kg) + " kg", "× " + S.hv.reps + " · " + iwYD(S.hv.d), 1) + tile("Most reps in a set", S.mr.reps, "at " + fmtKg(S.mr.kg) + " kg · " + iwYD(S.mr.d)))
-    + (bw ? "" : tile("Most weight in a workout", iwNum(S.vol.v) + " kg", iwYD(S.vol.d)))
-    + tile("Most reps in a workout", S.mrw.v, iwYD(S.mrw.d)) + tile("Most sets in a workout", S.ms.v, iwYD(S.ms.d))
-    + tile("Workouts", H.length, "since " + iwYD(H[0].d)) + "</div>";
-  const ch = iwRecChart(S.tl, H, C, bw);
-  if (ch) h += '<h2 class="hx-h">Your best over time</h2><div class="hx-box rc-cb">' + ch + "</div>";
-  if (!bw) { const R = Object.keys(S.byR).map(Number).sort((a, b) => a - b);
-    // keep a rep count only when it beats every higher rep count, so the list reads as real records
-    const keep = R.filter(r => !R.some(q => q > r && S.byR[q].kg >= S.byR[r].kg));
-    h += '<h2 class="hx-h">Best weight for each rep count</h2><div class="hx-box">' + keep.map(r => '<div class="hx-rr"><span>' + r + (r === 1 ? " rep" : " reps") + "</span><b>" + fmtKg(S.byR[r].kg) + " kg</b><i>" + iwYD(S.byR[r].d) + "</i></div>").join("") + "</div>"; }
-  const U = bw ? " reps" : " kg";
-  h += '<h2 class="hx-h">Every new best<span>' + S.tl.length + "</span></h2><div class=\"hx-box\">" + S.tl.slice().reverse().slice(0, 12).map(p => '<div class="hx-rr rc-r"><span>' + iwYD(p.d) + "</span><b>" + (bw ? p.v : fmtKg(p.v)) + U + "</b><i>" + (p.up == null ? '<em class="rc-up f">First</em>' : '<em class="rc-up">+' + (bw ? p.up : fmtKg(p.up)) + U + "</em>") + "</i></div>").join("") + "</div>";
-  if (demo) h += '<p class="rc-cap">These are sample numbers so you can see how Records looks. Your real records replace them after you log this exercise twice.</p>';
-  h += '<div style="height:calc(var(--sab) + 40px)"></div></div>';
-  return h;
-}
 { const _rp13 = renderPage; renderPage = function () {
   const r = _rp13.apply(this, arguments);
   if (PAGE && PAGE.kind === "iwrec") { const pg = $("#page"), y = pg.scrollTop; pg.innerHTML = vIwRec(); pg.dataset.c = ""; if (arguments[0]) pg.scrollTop = y; }
@@ -6868,35 +5913,6 @@ const IWPL = { 25: ["#D3302D", 122, 15], 20: ["#2463CC", 122, 13.5], 15: ["#EBC0
 const IWPLS = [25, 20, 15, 10, 5, 2.5, 1.25];
 function iwShade(hex, f) { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255], t = f < 0 ? 0 : 255, a = Math.abs(f); return "#" + c.map(v => Math.round(v + (t - v) * a).toString(16).padStart(2, "0")).join(""); }
 function iwPlatesFor(per) { let left = per; const P = []; IWPLS.forEach(p => { while (left >= p - 1e-6) { P.push(p); left = Math.round((left - p) * 100) / 100; } }); return { P, left }; }
-function iwBarOf(it, ex) { let b; try { b = localStorage.getItem(iwBarKey(it.ex)); } catch (_) {} if (b != null) return +b; return /ez/i.test(ex.n || "") ? 10 : ex.eq === "bb" ? 20 : ex.eq === "smith" ? 15 : 0; }
-function iwPlateSvg(P) {
-  const W = 340, cx = 170, cy = 72, tot = P.reduce((a, p) => a + IWPL[p][2] + 1.2, 0), room = cx - 60 - 14, k = tot > room ? room / tot : 1;
-  let defs = '<linearGradient id="pqc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C4E54"/><stop offset=".22" stop-color="#F2F3F5"/><stop offset=".42" stop-color="#B6B9BF"/><stop offset=".7" stop-color="#6A6D73"/><stop offset="1" stop-color="#26272B"/></linearGradient>'
-    + '<linearGradient id="pqv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset=".1" stop-color="#fff" stop-opacity=".06"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".86" stop-color="#000" stop-opacity=".16"/><stop offset="1" stop-color="#000" stop-opacity=".5"/></linearGradient>'
-    + '<pattern id="pqk" width="2.6" height="2.6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="1.1" height="2.6" fill="#000" opacity=".35"/></pattern>'
-    + '<filter id="pqs" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>';
-  IWPLS.forEach(p => { const c = IWPL[p][0], id = "pq" + String(p).replace(".", "_");
-    defs += '<linearGradient id="' + id + '" x1="0" x2="1"><stop offset="0" stop-color="' + iwShade(c, -.6) + '"/><stop offset=".16" stop-color="' + iwShade(c, -.12) + '"/><stop offset=".42" stop-color="' + iwShade(c, .26) + '"/><stop offset=".7" stop-color="' + c + '"/><stop offset="1" stop-color="' + iwShade(c, -.62) + '"/></linearGradient>'; });
-  const chrome = (x, y, w, h, r) => '<rect x="' + x.toFixed(1) + '" y="' + y + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="' + r + '" fill="url(#pqc)"/>';
-  let g = '<ellipse cx="' + cx + '" cy="' + (cy + 63) + '" rx="150" ry="5" fill="#000" opacity=".7" filter="url(#pqs)"/>';
-  g += chrome(4, cy - 7, 332, 14, 3);                                       // sleeves, end to end
-  g += chrome(cx - 46, cy - 4, 92, 8, 2) + '<rect x="' + (cx - 32) + '" y="' + (cy - 4) + '" width="64" height="8" fill="url(#pqk)"/>'; // the grip, knurled
-  g += chrome(cx - 54, cy - 15, 8, 30, 2) + chrome(cx + 46, cy - 15, 8, 30, 2); // collars
-  const side = dir => { let x = cx + dir * 55, s = ""; const parts = [];
-    P.forEach(p => { const [c, h, w0] = IWPL[p], w = w0 * k, x0 = dir > 0 ? x : x - w, id = "pq" + String(p).replace(".", "_"), y = cy - h / 2, r = Math.min(3, w / 3);
-      parts.push('<g><rect x="' + x0.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="' + r.toFixed(1) + '" fill="url(#' + id + ')"/>'
-        + '<rect x="' + x0.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="' + r.toFixed(1) + '" fill="url(#pqv)"/>'
-        + '<rect x="' + (x0 + w * .3).toFixed(1) + '" y="' + (y + 3).toFixed(1) + '" width="' + Math.max(.8, w * .1).toFixed(1) + '" height="' + (h - 6) + '" rx=".5" fill="#fff" opacity=".28"/>'
-        + '<rect x="' + x0.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + h + '" rx="' + r.toFixed(1) + '" fill="none" stroke="#000" stroke-opacity=".5" stroke-width=".7"/></g>');
-      x += dir * (w + 1.2); });
-    if (P.length) s += chrome(dir > 0 ? x + 1 : x - 7, cy - 11, 6, 22, 2);  // the clip
-    return parts.join("") + s; };
-  g += side(1) + side(-1);
-  // what each plate is, under the right side
-  let lx = cx + 55; const seen = [];
-  P.forEach(p => { const w = IWPL[p][2] * k; if (w >= 8) seen.push('<text x="' + (lx + w / 2).toFixed(1) + '" y="' + (cy + 75) + '" text-anchor="middle" class="pl-lb">' + fmtKg(p) + "</text>"); lx += w + 1.2; });
-  return '<div class="pl-stage"><svg viewBox="0 0 ' + W + ' 156" class="pl-svg"><defs>' + defs + "</defs>" + g + seen.join("") + "</svg></div>";
-}
 const iwPerSide = (kg, bar) => { const per = Math.max(0, (kg - bar) / 2), { P } = iwPlatesFor(per); if (!P.length) return bar ? "just the bar" : "no plates";
   const c = {}; P.forEach(p => c[p] = (c[p] || 0) + 1); return Object.keys(c).map(Number).sort((a, b) => b - a).map(p => (c[p] > 1 ? c[p] + " × " : "") + fmtKg(p)).join(" + ") + " each side"; };
 ACT.iwPlates = el => {
@@ -6922,15 +5938,6 @@ ACT.iwPlUse = el => {
 };
 
 // ----- Superset: pair with any exercise, not only the ones in today's plan -----
-ACT.ssPick = el => {
-  const c = ctxOf(el), items = c.day ? planFor(c.day) : activeSession().items;
-  PENDING = Object.assign({ kind: "ss" }, c);
-  openSheet("Superset", (getEx(items[c.i].ex) || {}).n, '<p class="hint">Pick the exercise to pair it with. You go straight from one to the other, then rest.</p>'
-    + '<button class="opt ss-add" data-a="ssAddEx"><span class="oi">' + IWI3.plus + '</span><div class="m"><b>Add exercise</b><span>Pair it with one that is not in ' + (c.day ? "this plan" : "today's workout") + "</span></div>" + IWI3.chev + "</button>"
-    + '<div class="ss-hd">' + (c.day ? "In this plan" : "In today's workout") + "</div>"
-    + items.map((it, j) => j === c.i ? "" : '<button class="opt" data-a="ssWith" data-j="' + j + '"><div class="thumb" style="width:44px;height:44px">' + thumbFor(it.ex) + '</div><div class="m"><b>' + esc((getEx(it.ex) || {}).n) + "</b></div></button>").join("")
-    + (items[c.i].ss ? '<button class="opt red" data-a="ssWith" data-j="-1"><span class="oi">' + I.remove + '</span><div class="m"><b>Remove from superset</b></div></button>' : ""), { name: "sspick" });
-};
 ACT.ssAddEx = () => { if (!PENDING) return; haptic(); openSheet("Add to Superset", "", pickerHtml("ssPicked"), { tall: true, ios: true, name: "ssadd" }); };
 ACT.ssPicked = el => { if (!PENDING) return; PENDING.kind = "ssadd"; PENDING.ex = el.dataset.ex; applyOrAsk(); };
 { const _ae = applyEditTo; applyEditTo = function (items, P) {
@@ -6943,66 +5950,11 @@ ACT.ssPicked = el => { if (!PENDING) return; PENDING.kind = "ssadd"; PENDING.ex 
 // ----- Strength: show or hide it, and a graph drawn like the Scale weight card -----
 const IWSTK = "nitfit:strOpen";
 const iwStrOpen = () => { try { return localStorage.getItem(IWSTK) === "1"; } catch (_) { return false; } };
-function iwStrength(s, it, ex) {
-  let H = histFor(it.ex, s.id), demo = false; const bw = ex.eq === "bw", C = IWC[iwKind(s, s.items.indexOf(it))];
-  const from = new Date(); from.setDate(from.getDate() - 92); const f = iwISO(from), recent = H.filter(x => x.d >= f);
-  H = recent.length >= 2 ? recent : H.slice(-12);
-  if (H.length < 2) { H = iwSample(s, it, ex); demo = true; }
-  const best = x => x.sets.reduce((a, b) => (bw ? b.reps > a.reps : ((b.kg || 0) > (a.kg || 0) || ((b.kg || 0) === (a.kg || 0) && b.reps > a.reps))) ? b : a);
-  const B = H.map(best), V = B.map(b => bw ? b.reps : b.kg), U = bw ? "reps" : "kg";
-  const DT = H.map(x => iwDT(x.d).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
-  let e = V[0]; const AV = V.map(v => (e = e + (v - e) * .35));
-  const mean = V.reduce((a, b) => a + b) / V.length, pr = Math.max(...V), pk = V.lastIndexOf(pr), fm = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 10) / 10);
-  IWSTR = { V, AV, DT, B, U, bw, f: fm, pr, mean, C };
-  const n = V.length, last = n - 1, open = iwStrOpen();
-  return '<div class="iw-card iw-str' + (open ? "" : " cl") + '" style="--sc:' + C[0] + '"><div class="st-hd"><div class="st-ht"><span class="ct">Strength' + (demo ? '<em class="iw-demo">Sample</em>' : "") + '</span><span class="cs">' + (bw ? "Most reps each workout" : "Heaviest set each workout") + ", last 3 months</span></div>"
-    + '<button class="st-tg" data-a="iwStrTg" aria-expanded="' + open + '" aria-label="Show or hide the graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg></button></div>'
-    + '<div class="st-bd"><div class="st-in"><div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' + fm(V[last]) + "<small>" + U + '</small></b></div>'
-    + '<div><span><i class="g"></i>Average</span><b id="s3b">' + fm(mean) + "<small>" + U + "</small></b></div>"
-    + '<div><span><i class="y"></i>PR</span><b id="s3c">' + fm(pr) + "<small>" + U + "</small></b></div></div>"
-    + '<div class="sch" id="sch">' + iwChart(V, DT, AV, C, pk) + "</div></div></div></div>";
-}
 ACT.iwStrTg = el => {
   const c = el.closest(".iw-str"); if (!c) return; const open = c.classList.contains("cl"); c.classList.toggle("cl", !open);
   el.setAttribute("aria-expanded", String(open)); try { localStorage.setItem(IWSTK, open ? "1" : "0"); } catch (_) {} haptic();
   if (open) setTimeout(() => { const pg = $("#page"), r = c.getBoundingClientRect(), over = r.bottom - (innerHeight - 120); if (pg && over > 0) pg.scrollBy({ top: over, behavior: "smooth" }); }, 380);
 };
-// a smooth line that never swings past the real numbers
-function iwMono(P) {
-  const n = P.length; if (n < 2) return "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
-  const dx = [], m = [], t = [];
-  for (let k = 0; k < n - 1; k++) { dx[k] = P[k + 1][0] - P[k][0] || 1e-6; m[k] = (P[k + 1][1] - P[k][1]) / dx[k]; }
-  t[0] = m[0]; t[n - 1] = m[n - 2];
-  for (let k = 1; k < n - 1; k++) t[k] = m[k - 1] * m[k] <= 0 ? 0 : 3 * (dx[k - 1] + dx[k]) / ((2 * dx[k] + dx[k - 1]) / m[k - 1] + (dx[k] + 2 * dx[k - 1]) / m[k]);
-  let d = "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
-  for (let k = 0; k < n - 1; k++) { const h = dx[k] / 3; d += " C" + (P[k][0] + h).toFixed(1) + " " + (P[k][1] + t[k] * h).toFixed(1) + " " + (P[k + 1][0] - h).toFixed(1) + " " + (P[k + 1][1] - t[k + 1] * h).toFixed(1) + " " + P[k + 1][0].toFixed(1) + " " + P[k + 1][1].toFixed(1); }
-  return d;
-}
-function iwChart(V, DT, AV, C, pk) {
-  C = C || IWC.chest; const { W, T, Bm, Lx, Rx } = IWCH, n = V.length, all = V.concat(AV || []), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
-  const X = k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y = v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T);
-  const d = iwMono(V.map((v, k) => [X(k), Y(v)])), da = AV ? iwMono(AV.map((v, k) => [X(k), Y(v)])) : "";
-  const lab = []; const add = (k, anc) => { if (k < 0 || k >= n) return; if (lab.some(l => DT[l.k] === DT[k] || Math.abs(X(l.k) - X(k)) < 70)) return; lab.push({ k, anc }); };
-  add(0, "start"); add(n - 1, "end"); if (n >= 5) add(Math.round((n - 1) / 2), "middle");
-  const ty = Bm + 11, tx = l => l.anc === "start" ? Lx - 1 : l.anc === "end" ? Rx + 1 : X(l.k);
-  // the timeline under the graph: a tall tick at each date, small dots in between, like Scale weight
-  let tl = lab.map(l => '<line x1="' + X(l.k).toFixed(1) + '" x2="' + X(l.k).toFixed(1) + '" y1="' + (ty - 5) + '" y2="' + (ty + 5) + '" stroke="rgba(235,235,245,.6)" stroke-width="1.6" stroke-linecap="round"/>').join("");
-  const step = (Rx - Lx) / Math.max(8, Math.round((Rx - Lx) / 12));
-  for (let x = Lx; x <= Rx + .5; x += step) if (!lab.some(l => Math.abs(X(l.k) - x) < 5)) tl += '<circle cx="' + x.toFixed(1) + '" cy="' + ty + '" r="1.15" fill="rgba(235,235,245,.38)"/>';
-  const px = pk >= 0 ? X(pk) : -99, py = pk >= 0 ? Y(V[pk]) : -99, pa = px > Rx - 14 ? "end" : px < Lx + 14 ? "start" : "middle";
-  return '<svg viewBox="0 0 ' + W + " " + (Bm + 36) + '" width="100%" style="display:block;margin-top:6px;overflow:visible">'
-    + '<defs><linearGradient id="sfv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[1] + '" stop-opacity=".36"/><stop offset=".75" stop-color="' + C[1] + '" stop-opacity=".08"/><stop offset="1" stop-color="' + C[1] + '" stop-opacity="0"/></linearGradient></defs>'
-    + '<path d="' + d + " L" + X(n - 1).toFixed(1) + " " + Bm + " L" + Lx + " " + Bm + ' Z" fill="url(#sfv)"/>'
-    + (da ? '<path d="' + da + '" fill="none" stroke="rgba(235,235,245,.42)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' : "")
-    + '<path d="' + d + '" fill="none" stroke="' + C[0] + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-    + (da ? '<circle cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(AV[n - 1]).toFixed(1) + '" r="3.6" fill="#8E8E93" stroke="#1C1C1E" stroke-width="2"/>' : "")
-    + '<circle class="sdot" cx="' + X(n - 1).toFixed(1) + '" cy="' + Y(V[n - 1]).toFixed(1) + '" r="4.5" fill="' + C[0] + '" stroke="#1C1C1E" stroke-width="2.5"/>'
-    + (pk >= 0 && pk !== n - 1 ? '<g class="sprg"><circle cx="' + px.toFixed(1) + '" cy="' + py.toFixed(1) + '" r="4" fill="#FFD60A" stroke="#1C1C1E" stroke-width="2"/><text x="' + px.toFixed(1) + '" y="' + (py - 9).toFixed(1) + '" text-anchor="' + pa + '" class="sprt">PR</text></g>' : "")
-    + '<g class="scrub" style="opacity:0"><line class="sl" x1="0" x2="0" y1="' + (T - 10) + '" y2="' + Bm + '" stroke="rgba(235,235,245,.45)" stroke-width="1"/>'
-    + '<circle class="sp" r="5" fill="' + C[0] + '" stroke="#1C1C1E" stroke-width="2.5"/></g>'
-    + tl + lab.map(l => '<text x="' + tx(l).toFixed(1) + '" y="' + (ty + 21) + '" class="sct" text-anchor="' + l.anc + '">' + DT[l.k] + "</text>").join("")
-    + "</svg>";
-}
 
 // =====================================================================================
 // 15.14 (Nit, 18 Dec 17:03): bare Apple-style figures with no box, a real barbell with round plates
@@ -7075,50 +6027,6 @@ function iwPlateSvg(P) { return '<div class="pl-stage">' + iwBar3d(P) + "</div>"
 // ----- History: built like the Exercises page. D W M 6M Y, a big glowing graph, an Average that
 // glows in, and the workouts below. Day colour from a workout, teal from the Exercises page. -----
 const iwHxKey = (exId, k) => "n4h_" + exId + "__" + (k || "t");
-function iwN4Build(key) {
-  const m = key.match(/^n4h_(.+)__(\w+)$/); if (!m) return; const exId = m[1], k = m[2] === "t" ? null : m[2];
-  const ex = getEx(exId) || { n: exId }, bw = ex.eq === "bw", unit = bw ? "reps" : "kg", C = k ? IWC[k] : IWTEAL, { H, demo } = iwHistAll(exId), T = iwISO(new Date());
-  const hist = H.map(x => ({ d: x.d, sets: x.sets.map(z => ({ kg: z.kg || 0, r: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
-  const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-glow n4-hxp" style="--c:' + C[0] + ";--c2:" + C[1] + ";--trk:color-mix(in oklab," + C[0] + ' 22%,#1C1C1E)"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(ex.n) + "</h1>");
-  if (!hist.length) { N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: { D: { kind: "bars", label: "Heaviest", value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: "No workouts yet" } }, avgRanges: [], below: {}, def: "D", rk: ["D", "W", "M", "6M", "Y"] } };
-    ["W", "M", "6M", "Y"].forEach(r => N4P[key].i.ranges[r] = N4P[key].i.ranges.D); return; }
-  const top = x => bw ? Math.max(...x.sets.map(z => z.r)) : Math.max(...x.sets.map(z => z.kg));
-  const best = x => x.sets.reduce((b, z) => (bw ? z.r > b.r : z.kg > b.kg || (z.kg === b.kg && z.r > b.r)) ? z : b);
-  const step = bw ? 1 : iwStepOf(ex, top(hist[hist.length - 1])) || 2.5;
-  const by = {}; hist.forEach(x => { by[x.d] = x; });
-  const fmtD = d => { const t = iwDT(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };
-  const setTxt = z => bw ? z.r + " reps" : n4fmt(z.kg) + " kg × " + z.r;
-  let run = -1; const isPB = {}; hist.forEach(x => { const t = top(x); if (t > run && run >= 0) isPB[x.d] = 1; run = Math.max(run, t); });
-  const rows = list => list.slice().reverse().slice(0, 14).map(x => { const b = best(x), vol = x.sets.reduce((a, z) => a + z.kg * z.r, 0);
-    return '<div class="n4-li hx2-r"><div class="n4-m"><b>' + fmtD(x.d) + (isPB[x.d] ? '<em class="hx2-pb">New best</em>' : "") + "</b><span>" + x.sets.length + (x.sets.length === 1 ? " set" : " sets") + (bw ? "" : " · " + n4fmt(vol) + " kg lifted") + "</span></div><em>" + setTxt(b) + "</em></div>"; }).join("");
-  const below = list => (list.length ? '<h2 class="n4-sh">Workouts' + (list.length > 14 ? '<span class="hx2-n">' + list.length + "</span>" : "") + '</h2><div class="n4-list">' + rows(list) + "</div>" : '<h2 class="n4-sh">Workouts</h2><p class="n4-xno">No workouts in this time.</p>')
-    + (demo ? '<p class="hx2-cap">Sample workouts, so you can see how History looks. Yours replace them after you log this exercise twice.</p>' : "") + '<div style="height:calc(var(--sab) + 30px)"></div>';
-  const nice = (lo, hi) => { const pad = Math.max(step, (hi - lo) * .25); let a = Math.floor((lo - pad) / step) * step, b = Math.ceil((hi + pad) / step) * step; if (a < 0) a = 0; if (b - a < 2 * step) b = a + 2 * step; if (((b - a) / step) % 2) b += step; return [a, b]; };
-  const slot = (days, tips, xl, vl, bwid) => {
-    const bars = days.map(g => { let v = 0; g.forEach(d => { if (by[d]) v = Math.max(v, top(by[d])); }); return v; });
-    const got = bars.filter(v => v), [lo, hi] = got.length ? nice(Math.min(...got), Math.max(...got)) : [0, 10], first = bars.findIndex(v => v);
-    const avg = got.length ? got.reduce((a, b) => a + b) / got.length : 0;
-    const list = hist.filter(x => x.d >= days[0][0] && x.d <= days[days.length - 1][days[days.length - 1].length - 1]);
-    return { kind: "bars", label: "Heaviest", value: got.length ? n4fmt(Math.max(...got)) : "0", bars, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: bwid, xl, vl, tips,
-      avg: got.length > 1 ? { v: avg, label: "Average", text: n4fmt(Math.round(avg * 10) / 10) + " " + unit, from: Math.max(0, first) } : undefined, empty: got.length ? undefined : "No workouts in this time", _list: list };
-  };
-  const day = d => [d], wk0 = n4mon0(T), R = {};
-  const last = hist[hist.length - 1], ls = last.sets, mr = Math.max(...ls.map(z => z.r)), mx = mr <= 8 ? 8 : mr <= 12 ? 12 : mr <= 16 ? 16 : 24;
-  R.D = { kind: "bars", label: last.d === T ? "Today" : "Last workout, " + fmtD(last.d), value: bw ? String(mr) : n4fmt(top(last)), bars: ls.map(z => z.r), max: mx, ticks: [0, mx / 2, mx], bw: .5, pu: "reps",
-    tips: ls.map((z, i) => "Set " + (i + 1) + (bw ? "" : ", " + n4fmt(z.kg) + " kg")), xl: ls.map((z, i) => ({ x: i / ls.length, t: "Set " + (i + 1) })), vl: ls.map((z, i) => i / ls.length).concat([1]), _list: [last] };
-  const wd = [...Array(7)].map((_, i) => n4add(wk0, i)), wdn = wd.map(d => N4WD[n4dt(d).getDay()].slice(0, 3));
-  R.W = slot(wd.map(day), wd.map(fmtD), wd.map((d, i) => ({ x: i / 7, t: wdn[i], on: d === T })), [...Array(8)].map((_, i) => i / 7), .62);
-  const md = [...Array(30)].map((_, i) => n4add(T, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === n4wsd() ? i : -1).filter(i => i >= 0);
-  R.M = slot(md.map(day), md.map(fmtD), mon.map(i => ({ x: i / 30, t: String(n4dt(md[i]).getDate()) })), mon.map(i => i / 30).concat([1]), .66);
-  const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));
-  const w6 = weeks(26, wk0), f6 = w6.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w6[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0);
-  R["6M"] = slot(w6, w6.map(w => "Week of " + fmtD(w[0]).slice(4)), f6.map(i => ({ x: i / 26, t: N4MON[n4dt(w6[i][6]).getMonth()][0] })), f6.map(i => i / 26).concat([1]), .62);
-  // Y: one bar a month, the heaviest that month
-  const y0 = iwDT(T); const months = [...Array(12)].map((_, i) => { const a = new Date(y0.getFullYear(), y0.getMonth() - 11 + i, 1), b = new Date(a.getFullYear(), a.getMonth() + 1, 0); const out = []; for (let d = new Date(a); d <= b; d.setDate(d.getDate() + 1)) out.push(n4iso(d)); return out; });
-  R.Y = slot(months, months.map(g => N4MON[n4dt(g[0]).getMonth()] + " " + n4dt(g[0]).getFullYear()), months.map((g, i) => ({ x: i / 12, t: N4MON[n4dt(g[0]).getMonth()][0] })), [...Array(13)].map((_, i) => i / 12), .6);
-  const bl = {}; ["D", "W", "M", "6M", "Y"].forEach(r => { bl[r] = below(R[r]._list); delete R[r]._list; });
-  N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: ["W", "M", "6M", "Y"], below: bl, def: "M", rk: ["D", "W", "M", "6M", "Y"] } };
-}
 { const _vp4 = vPage4; vPage4 = function (k) { if (typeof k === "string" && k.startsWith("n4h_")) iwN4Build(k); return _vp4.apply(this, arguments); }; }
 ACT.iwHist = el => { const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i]; closeSheet(); haptic(); openPage({ kind: iwHxKey(it.ex, iwKind(s, i)) }); };
 ACT.n4exd = el => { const nm = el.dataset.x, e = allExercises().find(x => x.n === nm) || EXERCISES.find(x => x.n.toLowerCase() === String(nm).toLowerCase()); if (!e) return; haptic(); openPage({ kind: iwHxKey(e.id, null) }); };
@@ -7147,14 +6055,6 @@ ACT.iwSettings = () => {
 // ----- chips: no Goal, no Notes (Notes live on the number pad), no Rest; Plates on every plate lift -----
 const IWPLMACH = /leg_press|hack|pendulum|calf/;
 const iwPlateOK = ex => ["bb", "smith", "plate"].includes(ex.eq) || (ex.eq === "machine" && IWPLMACH.test(ex.id || ""));
-function iwChipsMore(s, i, it) {
-  const d = ' data-i="' + i + '"', ex = getEx(it.ex) || {};
-  return '<button data-a="iwHist"' + d + ">" + IWI2.hist + "History</button>"
-    + '<button data-a="iwLast"' + d + ">" + IWI3.last + "Last Time</button>"
-    + (iwPlateOK(ex) ? '<button data-a="iwPlates"' + d + ">" + IWI3.plates + "Plates</button>" : "")
-    + '<button data-a="swapEx"' + d + ">" + IWI.swap + "Swap</button>"
-    + '<button data-a="iwRec"' + d + ">" + IWI2.rec + "Records</button>";
-}
 
 // ----- ticks: a bold, rounded Apple check that draws itself in -----
 IWI.check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.2 12.7l3.9 3.8 7.7-8.4"/></svg>';
@@ -7348,54 +6248,9 @@ ACT.iwLast = el => {
   openSheet("Last Time", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + body + "</div>", { ios: true, name: "iwlast" });
 };
 
-// ----- Records: big medals and one line, the way Apple shows awards -----
-function vIwRec() {
-  const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, { H, demo } = iwHistAll(P.ex), back = '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button>";
-  let h = '<div class="hx rc rc2" style="--h1:' + C[0] + ";--h2:" + C[1] + ";--h3:" + C[2] + '"><div class="hx-nav">' + back + "<h1>Records</h1><span></span></div>";
-  if (!H.length) return h + '<div class="hx-empty">No records yet. Your first workout sets them.</div></div>';
-  const S = iwRecStats(H, bw), top = bw ? S.mr : S.hv;
-  h += '<div class="rc2-hero"><span class="rc2-medal">' + IWI2.rec + '</span><span class="rc2-ex">' + esc(ex.n) + (demo ? IWSAMP : "") + "</span>"
-    + '<b class="rc2-big">' + (bw ? top.reps + "<small>reps</small>" : fmtKg(top.kg) + "<small>kg</small><i>× " + top.reps + "</i>") + '</b><span class="rc2-d">Best set · ' + iwYD(top.d) + "</span></div>";
-  const md = (v, u, l) => '<div class="rc2-m"><span class="rc2-c"><b>' + v + "</b>" + (u ? "<small>" + u + "</small>" : "") + "</span><i>" + l + "</i></div>";
-  const K = v => v >= 10000 ? (Math.round(v / 100) / 10) + "k" : iwNum(v);
-  h += '<div class="rc2-g">' + (bw ? md(S.mr.reps, "reps", "Most reps") + md(S.mrw.v, "reps", "Best workout") + md(S.ms.v, "sets", "Most sets")
-      : md(fmtKg(S.hv.kg), "kg", "Heaviest") + md(iwHalf(S.e1.v), "kg", "Estimated max") + md(S.mr.reps, "reps", "Most reps")
-      + md(K(S.vol.v), "kg", "Best workout") + md(S.ms.v, "sets", "Most sets") + md(H.length, "", "Workouts")) + "</div>";
-  // the best you have ever done, as a smooth line through each new best
-  if (S.tl.length >= 2) {
-    const W = 340, Tp = 18, Bm = 130, Lx = 8, Rx = 332, t0 = iwDT(H[0].d).getTime(), t1 = Math.max(iwDT(iwISO(new Date())).getTime(), iwDT(H[H.length - 1].d).getTime());
-    const lo = S.tl[0].v, hi = S.tl[S.tl.length - 1].v, pad = Math.max(bw ? 1 : 2.5, (hi - lo) * .14);
-    const X = d => Lx + (iwDT(d).getTime() - t0) / Math.max(1, t1 - t0) * (Rx - Lx), Y = v => Tp + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (Bm - Tp);
-    const pts = S.tl.map(p => [X(p.d), Y(p.v)]); pts.push([Rx, Y(hi)]);
-    const d = n4smooth(pts), id = "rc2f" + (++IWFIGN);
-    h += '<h2 class="hx-h">Your best over time</h2><div class="hx-box rc2-cb"><svg viewBox="0 0 ' + W + " " + (Bm + 28) + '" class="rc-ch"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[1] + '" stop-opacity=".34"/><stop offset="1" stop-color="' + C[1] + '" stop-opacity="0"/></linearGradient></defs>'
-      + '<path d="' + d + " L" + Rx + " " + Bm + " L" + pts[0][0].toFixed(1) + " " + Bm + ' Z" fill="url(#' + id + ')"/><path d="' + d + '" fill="none" stroke="' + C[0] + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-      + S.tl.map(p => '<circle cx="' + X(p.d).toFixed(1) + '" cy="' + Y(p.v).toFixed(1) + '" r="3.4" fill="' + C[0] + '" stroke="#1C1C1E" stroke-width="2"/>').join("")
-      + '<text x="' + Lx + '" y="' + (Bm + 22) + '" class="hx-xt">' + iwYD(H[0].d) + '</text><text x="' + Rx + '" y="' + (Bm + 22) + '" text-anchor="end" class="hx-xt">Today</text></svg>'
-      + '<p class="rc2-n">' + (S.tl.length - 1) + " new best" + (S.tl.length - 1 === 1 ? "" : "s") + "</p></div>";
-  }
-  if (demo) h += '<p class="rc-cap">Sample numbers until you log this exercise twice.</p>';
-  return h + '<div style="height:calc(var(--sab) + 40px)"></div></div>';
-}
-
 // ----- Plates: one clean picture, the plates for each side as round plates, the bar, Last time -----
 function iwBarOf(it, ex) { let b; try { b = localStorage.getItem(iwBarKey(it.ex)); } catch (_) {} if (b != null) return +b;
   return /ez/i.test(ex.n || "") ? 10 : ex.eq === "bb" ? 20 : ex.eq === "smith" || (ex.id || it.ex) === "calf_standing" ? 15 : 0; }
-ACT.iwPlates = el => {
-  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bar = iwBarOf(it, ex);
-  const tg = el.dataset.t != null ? Math.max(bar, +el.dataset.t) : Math.max(bar, iwPlateTarget(s, i)), { P, left } = iwPlatesFor(Math.max(0, (tg - bar) / 2));
-  let h = '<div class="pl2-top"><button class="gl8 sm" data-a="iwPlates" data-i="' + i + '" data-t="' + Math.max(bar, tg - 2.5) + '" aria-label="Less">−</button><div class="pl2-t"><b>' + fmtKg(tg) + "<small>kg</small></b></div>"
-    + '<button class="gl8 sm" data-a="iwPlates" data-i="' + i + '" data-t="' + (tg + 2.5) + '" aria-label="More">+</button></div>' + iwPlateSvg(P);
-  const sz = { 25: 46, 20: 46, 15: 42, 10: 38, 5: 32, 2.5: 28, 1.25: 26 };
-  h += '<div class="pl2-side">' + (P.length ? P.map(p => '<i class="pl2-p" style="--pc:' + IWPL3[p][0] + ";--ps:" + sz[p] + 'px"><b>' + fmtKg(p) + "</b></i>").join("") + "<span>each side</span>"
-      : "<span>" + (bar ? "Just the bar" : "No plates") + "</span>") + "</div>";
-  if (left > 0) h += '<p class="pl2-cl">Closest you can load is ' + fmtKg(tg - left * 2) + " kg</p>";
-  h += '<div class="pl2-bar"><span>Bar</span><div class="iw-seg">' + [[20, "20 kg"], [15, "15 kg"], [10, "10 kg"], [0, "None"]].map(([v, n]) => '<button class="' + (v === bar ? "on" : "") + '" data-a="iwPlBar" data-i="' + i + '" data-v="' + v + '" data-t="' + tg + '">' + n + "</button>").join("") + "</div></div>";
-  const { L, demo } = iwLastOf(it.ex), lk = L ? Math.max(...L.sets.map(z => z.kg || 0)) : 0;
-  if (lk) h += '<div class="pl2-last"><span>Last time</span><b>' + fmtKg(lk) + " kg</b>" + (demo ? IWSAMP : "") + (lk !== tg ? '<button data-a="iwPlates" data-i="' + i + '" data-t="' + lk + '">Load</button>' : "<em>Loaded</em>") + "</div>";
-  h += '<button class="iw-sb pri" data-a="iwPlUse" data-i="' + i + '" data-kg="' + tg + '">Use ' + fmtKg(tg) + " kg</button>";
-  openSheet("Plates", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, tall: true, name: "iwplates", keep: true });
-};
 
 // ----- Notes, the way Apple Notes looks: Done in yellow, the date, a big title, then your words -----
 ACT.kpNote = () => {
@@ -7450,7 +6305,6 @@ document.addEventListener("pointerdown", e => {
 // Plates says plainly what goes on each side, Records is rebuilt, PRs are green, an eye to show or
 // hide Strength, averages that sit on the line, a smaller exercise card, pictures ready sooner.
 // =====================================================================================
-const IWGRN = "#30D158";
 
 // ----- ticks: any tick or untick plays its own animation, forward or back -----
 const iwCkOn = r => !!r && (r.classList.contains("iwd") || r.classList.contains("done"));
@@ -7511,17 +6365,6 @@ const iwCentre = V => V.map((v, k) => { const w = V.slice(Math.max(0, k - 1), k 
   const cal = iwHxCal(hist, T);
   P.i.below.M = cal + P.i.below.M;
 }; }
-function iwHxCal(hist, T) {
-  const on = {}; hist.forEach(x => { on[x.d] = 1; });
-  const t = iwDT(T), wl = n4wl().split(""), month = (y, mo) => {
-    const first = new Date(y, mo, 1), days = new Date(y, mo + 1, 0).getDate(), lead = (first.getDay() + 7 - n4wsd()) % 7; let n = 0;
-    let g = ""; for (let i = 0; i < lead; i++) g += "<i></i>";
-    for (let d = 1; d <= days; d++) { const iso = n4iso(new Date(y, mo, d)), w = !!on[iso]; if (w) n++;
-      g += '<i class="' + (w ? "w" : "") + (iso === T ? " t" : "") + (iso > T ? " f" : "") + '">' + d + "</i>"; }
-    return '<div class="hx4-cal"><div class="hx4-ch"><b>' + N4MON[mo] + " " + y + "</b><span>" + n + (n === 1 ? " workout" : " workouts") + '</span></div><div class="hx4-wd">' + wl.map(c => "<span>" + c + "</span>").join("") + '</div><div class="hx4-g">' + g + "</div></div>"; };
-  const pm = new Date(t.getFullYear(), t.getMonth() - 1, 1);
-  return '<h2 class="n4-sh">Calendar</h2>' + month(t.getFullYear(), t.getMonth()) + month(pm.getFullYear(), pm.getMonth());
-}
 
 // ----- Plates: what goes on each side, and one plain line that adds it up -----
 ACT.iwPlates = el => {
@@ -7543,76 +6386,12 @@ ACT.iwPlates = el => {
   openSheet("Plates", ex.n || "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, tall: true, name: "iwplates", keep: true });
 };
 
-// ----- Records: rebuilt the way Apple Health shows highlights -----
-function vIwRec() {
-  const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, { H, demo } = iwHistAll(P.ex), back = '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button>";
-  let h = '<div class="hx rc rc3" style="--h1:' + C[0] + ";--h2:" + C[1] + ";--h3:" + C[2] + '"><div class="hx-nav">' + back + "<h1></h1><span></span></div>"
-    + '<div class="rc3-hd"><h1>' + esc(ex.n) + '</h1><p>Personal records' + (demo ? IWSAMP : "") + "</p></div>";
-  if (!H.length) return h + '<div class="hx-empty">No records yet. Your first workout sets them.</div></div>';
-  const S = iwRecStats(H, bw), top = bw ? S.mr : S.hv;
-  // the best set, with your best over time drawn under it
-  let ch = "";
-  if (S.tl.length >= 2) {
-    const W = 330, Tp = 10, Bm = 96, Lx = 4, Rx = 326, t0 = iwDT(H[0].d).getTime(), t1 = Math.max(iwDT(iwISO(new Date())).getTime(), iwDT(H[H.length - 1].d).getTime());
-    const lo = S.tl[0].v, hi = S.tl[S.tl.length - 1].v, pad = Math.max(bw ? 1 : 2.5, (hi - lo) * .12);
-    const X = d => Lx + (iwDT(d).getTime() - t0) / Math.max(1, t1 - t0) * (Rx - Lx), Y = v => Tp + (1 - (v - lo + pad) / (hi - lo + 2 * pad)) * (Bm - Tp);
-    const pts = S.tl.map(p => [X(p.d), Y(p.v)]); pts.push([Rx, Y(hi)]);
-    const d = n4smooth(pts), id = "rc3f" + (++IWFIGN), last = S.tl[S.tl.length - 1];
-    ch = '<svg viewBox="0 0 ' + W + " " + (Bm + 22) + '" class="rc3-ch"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + IWGRN + '" stop-opacity=".32"/><stop offset="1" stop-color="' + IWGRN + '" stop-opacity="0"/></linearGradient></defs>'
-      + '<path d="' + d + " L" + Rx + " " + Bm + " L" + pts[0][0].toFixed(1) + " " + Bm + ' Z" fill="url(#' + id + ')"/><path d="' + d + '" fill="none" stroke="' + IWGRN + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'
-      + '<circle cx="' + X(last.d).toFixed(1) + '" cy="' + Y(last.v).toFixed(1) + '" r="4.5" fill="' + IWGRN + '" stroke="#1C1C1E" stroke-width="2.5"/>'
-      + '<text x="' + Lx + '" y="' + (Bm + 18) + '" class="hx-xt">' + iwYD(H[0].d) + '</text><text x="' + Rx + '" y="' + (Bm + 18) + '" text-anchor="end" class="hx-xt">Today</text></svg>';
-  }
-  h += '<div class="rc3-card"><span class="rc3-l">' + IWI2.rec + "Best set</span>"
-    + '<b class="rc3-big">' + (bw ? top.reps + "<small>reps</small>" : fmtKg(top.kg) + "<small>kg</small><i>× " + top.reps + "</i>") + '</b><span class="rc3-d">' + iwLong2(top.d) + "</span>" + ch + "</div>";
-  const tile = (l, v, u, d) => '<div class="rc3-t"><span>' + l + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b><i>" + d + "</i></div>";
-  h += '<div class="rc3-g">' + (bw ? tile("Most reps in a set", S.mr.reps, "reps", iwYD(S.mr.d)) + tile("Most reps in a workout", S.mrw.v, "reps", iwYD(S.mrw.d))
-      : tile("Heaviest weight", fmtKg(S.hv.kg), "kg", iwYD(S.hv.d)) + tile("Estimated max", iwHalf(S.e1.v), "kg", iwYD(S.e1.d))
-      + tile("Most reps", S.mr.reps, "reps", "at " + fmtKg(S.mr.kg) + " kg") + tile("Best workout", iwNum(S.vol.v), "kg", iwYD(S.vol.d))) + "</div>";
-  h += '<p class="rc3-f">' + H.length + " workouts since " + iwYD(H[0].d) + (demo ? ". Sample numbers until you log this exercise twice." : "") + "</p>";
-  return h + '<div style="height:calc(var(--sab) + 40px)"></div></div>';
-}
-
 // ===== 15.17 (Nit, 19 Dec 09:10): Records drawn again from nothing. No tiles and no line graph this time:
-// one big green ring with your best set, rings for your best weight at each rep range, and a timeline of
-// every new best, newest first.
-function vIwRec() {
-  const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, { H, demo } = iwHistAll(P.ex), back = '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button>";
-  let h = '<div class="hx rc rc4" style="--h1:' + C[0] + ";--h2:" + C[1] + ";--h3:" + C[2] + '"><div class="hx-nav">' + back + "<h1>" + esc(ex.n) + "</h1><span></span></div>";
-  if (!H.length) return h + '<div class="hx-empty">No records yet. Your first workout sets them.</div></div>';
-  const S = iwRecStats(H, bw), top = bw ? S.mr : S.hv, first = S.tl[0], last = S.tl[S.tl.length - 1], gain = last && first ? last.v - first.v : 0;
-  const ring = (sz, sw, frac, cls) => { const r = (sz - sw) / 2, c = 2 * Math.PI * r;
-    return '<svg class="' + cls + '" viewBox="0 0 ' + sz + " " + sz + '"><circle cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r.toFixed(2) + '" fill="none" stroke="rgba(48,209,88,.18)" stroke-width="' + sw + '"/>'
-      + '<circle class="rc4-arc" cx="' + sz / 2 + '" cy="' + sz / 2 + '" r="' + r.toFixed(2) + '" fill="none" stroke="url(#rc4g)" stroke-width="' + sw + '" stroke-linecap="round" transform="rotate(-90 ' + sz / 2 + " " + sz / 2 + ')"'
-      + ' style="--c:' + c.toFixed(1) + ";--o:" + (c * (1 - Math.max(.02, Math.min(1, frac)))).toFixed(1) + '"/></svg>'; };
-  const defs = '<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="rc4g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6BFF8E"/><stop offset="1" stop-color="#30D158"/></linearGradient></defs></svg>';
-  // 1. the big ring: your best set
-  h += defs + '<div class="rc4-hero"><span class="rc4-k">Personal best' + (demo ? IWSAMP : "") + '</span><div class="rc4-rw">' + ring(220, 18, 1, "rc4-big")
-    + '<div class="rc4-in"><b>' + (bw ? top.reps : fmtKg(top.kg)) + "</b><span>" + (bw ? "reps" : "kg × " + top.reps) + "</span></div></div>"
-    + '<span class="rc4-d">' + iwLong2(top.d) + "</span>"
-    + (gain > 0 ? '<span class="rc4-up">+' + (bw ? gain + " reps" : fmtKg(gain) + " kg") + " since " + iwYD(first.d) + "</span>" : "") + "</div>";
-  // 2. best weight at each rep range, as small rings filled against your heaviest
-  if (!bw) {
-    let R = Object.keys(S.byR).map(Number).sort((x, y) => x - y);
-    if (R.length > 5) R = [0, 1, 2, 3, 4].map(k => R[Math.round(k * (R.length - 1) / 4)]);
-    const B = R.map(r => ({ l: r + (r === 1 ? " rep" : " reps"), best: S.byR[r].kg })).filter(x => x.best > 0);
-    if (B.length >= 2) { const mx = Math.max(...B.map(x => x.best)), mn = Math.min(...B.map(x => x.best)), fr = v => mx === mn ? 1 : .35 + .65 * (v - mn) / (mx - mn);
-      h += '<h2 class="rc4-h">Heaviest for each rep count</h2><div class="rc4-rr">' + B.map((x, i) => '<div class="rc4-r" style="--i:' + i + '"><div class="rc4-rw2">' + ring(64, 7, fr(x.best), "rc4-sm")
-        + "<b>" + fmtKg(x.best) + '</b></div><span>' + x.l + "</span></div>").join("") + '</div>'; }
-  }
-  // 3. every new best, newest first
-  const T = S.tl.slice().reverse().slice(0, 6);
-  if (T.length) h += '<h2 class="rc4-h">New bests</h2><div class="rc4-tl">' + T.map((p, i) => '<div class="rc4-e' + (i === 0 ? " now" : "") + '"><i></i><b>' + (bw ? p.v + " reps" : fmtKg(p.v) + " kg") + "</b>"
-      + (p.up ? "<em>+" + (bw ? p.up : fmtKg(p.up)) + "</em>" : "<em class=\"st\">First</em>") + "<span>" + iwYD(p.d) + "</span></div>").join("") + "</div>";
-  h += '<p class="rc4-f">' + H.length + " workouts" + (demo ? " · sample numbers until you log this exercise twice" : "") + "</p>";
-  return h + '<div style="height:calc(var(--sab) + 40px)"></div></div>';
-}
 
 // ===== 15.18 (Nit, 19 Dec 16:18): Daily-app date cards instead of the month grid, Last Time without the
 // number boxes, Records without the repeat lines and a new New bests track, new icons on the + sheet.
 // an Apple Calendar style date tile: red weekday, big day number
 function iwDTile(d) { const t = iwDT(d); return '<span class="dt-t"><i>' + N4WD[t.getDay()].slice(0, 3).toUpperCase() + "</i><b>" + t.getDate() + "</b></span>"; }
-function iwDName(d) { const t = iwDT(d); return N4WD[t.getDay()] + ", " + t.getDate() + " " + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); }
 function iwAgoS(d) { const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5);
   return n <= 0 ? "Today" : n === 1 ? "Yesterday" : n < 7 ? n + "d ago" : n < 30 ? Math.floor(n / 7) + "w ago" : n < 365 ? Math.floor(n / 30) + "mo ago" : Math.floor(n / 365) + "y ago"; }
 // no month grid on History any more
@@ -7627,7 +6406,6 @@ Object.assign(W7SF, {
   list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 7h9M9.5 12h9M9.5 17h9"/><circle cx="5.6" cy="7" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.6" cy="17" r="1.3" fill="currentColor" stroke="none"/></svg>',
   cycle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/><path d="M9.6 15.6l1.8 1.6 3.2-3.6"/></svg>',
 });
-
 
 // =====================================================================================
 // ===== 15.19 (Nit, 20 Dec 04:38 + 04:51): small gaps under sheets, a glass restart icon, an instant

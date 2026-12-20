@@ -129,7 +129,6 @@ function n4redraw() {
   } else { box.innerHTML = h; box._n4b = j > 0 ? h.slice(j) : null; }
 }
 ACT.n4go = el => openPage({ kind: el.dataset.k });
-ACT.n4acct = () => openPage({ kind: "n4account" });
 ACT.n4soon = () => toast("Not built yet");
 ACT.n4you = () => { PAGE = null; STACK = []; TAB = "profile"; render(); };
 ACT.n4r = el => { const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); if (st.r === el.dataset.r) return; st.r = el.dataset.r; st.pick = null; haptic(); n4redraw(); };
@@ -209,7 +208,6 @@ function n4dial(size, w, f, kcls, arrow, still) {
   return s + "</svg>";
 }
 function n4rnd(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
-const n4pickOf = (R, a) => a[Math.floor(R() * a.length)];
 // calories through the day: Apple's thin Move graph. 14.6 (Nit, 13 Dec): real-looking days, about 2,000
 // to 3,000 kcal in all, the workout as the big block in the morning, walks at lunch and after work.
 // Today only counts up to now. The day's numbers (rec.k active, rec.kt total) are made here, once.
@@ -664,7 +662,6 @@ ACT.n4wshare = async () => {
 // The tap on the arrow, or on the card while it shows the week, opens the Workouts page.
 // ---------------------------------------------------------------------------
 let N4WKSEL = null;
-const n4hm = m => (m >= 60 ? Math.floor(m / 60) + "h " : "") + (m % 60 || m < 60 ? (m % 60) + "m" : "").trim();
 function n4wkBody(still) {
   // 14.7.1 (Nit): the same thin bars as the Sets and Exercises cards, no average line, the normal card size.
   // The number sits on one line with "this week" (or the day's time with the day), so the bars keep their full length.
