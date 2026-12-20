@@ -560,7 +560,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.19.1";
+const APP_VERSION = "15.20";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -3371,7 +3371,7 @@ ACT.n4share = async () => {
 let N4EX = null, N4EY = 0, N4EDX = 0, N4ET = 0, N4EON = false;
 document.addEventListener("touchstart", e => {
   N4EX = null; N4EON = false; const t = e.touches[0];
-  if (!t || e.touches.length > 1 || !PAGE || !PAGE.kind || !PAGE.kind.startsWith("n4") || PAGE.kind === "n4score" || $("#n4cal")) return;
+  if (!t || e.touches.length > 1 || !PAGE || !PAGE.kind || !(PAGE.kind.startsWith("n4") || PAGE.kind === "iwrec") || PAGE.kind === "n4score" || $("#n4cal") || (e.target.closest && e.target.closest(".r20-ch"))) return;
   N4EX = t.clientX; N4EY = t.clientY; N4EDX = 0; N4ET = Date.now();
 }, { passive: true });
 document.addEventListener("touchmove", e => {
@@ -5386,7 +5386,7 @@ function iwPop(b) { if (!b) return; b.classList.remove("pop"); void b.offsetWidt
   return r; }; }
 // ----- rest timer: a draining day-colour line in the bar, a loud chime when it ends -----
 let IWAU = false;
-function iwUnlockAudio() { if (IWAU) return; IWAU = true; try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (_) {}
+function iwUnlockAudio() { if (IWAU) return; IWAU = true; try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (_) {}
   try { ensureAudio(); if (!AC) return; const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0); } catch (_) {} }
 document.addEventListener("touchend", iwUnlockAudio, { once: true, passive: true });
 document.addEventListener("click", iwUnlockAudio, { once: true });
@@ -6709,3 +6709,182 @@ addEventListener("pointerdown", e => { const t = e.target; IWDAY19 = t.closest &
   ACT.n4wkcard = el => (IWDAY19 != null ? paint(null) : _wc(el)); }
 // on a computer with ?dev, the F key folds and unfolds the tab bar, to check the mini player without a finger
 document.addEventListener("keydown", e => { if (e.key !== "f" || !/dev/.test(location.search) || (e.target.closest && e.target.closest("input,textarea"))) return; setFold(!document.body.classList.contains("tsmall")); });
+
+// ===== 15.20 (Nit, 20 Dec 06:03 + 06:04): a smaller mini player that reopens where you left off, Records made
+// simple with bars you slide across, back swipe on Records, History stacked like iPhone notifications, a
+// resume button that always resumes, Apple Notes buttons, and NitFit never stops your music =====
+
+// ----- music: the chime mixes with your music and only wakes up around a rest timer -----
+(() => { try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (_) {}
+  const need = () => !!(REST && (!REST.rang || Date.now() - REST.end < 3000));
+  // a tap while a rest timer runs makes sure the chime can play (a tap is allowed to start sound)
+  const wake = () => { try { if (AC && AC.state === "suspended" && need()) AC.resume(); } catch (_) {} };
+  document.addEventListener("touchend", wake, { passive: true }); document.addEventListener("click", wake);
+  // no rest timer: the sound part sleeps, so the phone never sees NitFit as something playing
+  setInterval(() => { try { if (AC && AC.state === "running" && !need()) AC.suspend(); } catch (_) {} }, 2500);
+  { const _b20 = beep; beep = function () { try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; if (AC && AC.state === "suspended") AC.resume(); } catch (_) {} return _b20.apply(this, arguments); }; }
+})();
+
+// ----- the pause card: the round arrow resumes the workout, every time (it never pauses again) -----
+let IWPZR = 0;
+ACT.iwPzResume = () => {
+  const s = activeSession(); if (!s) return; const t = Date.now(); if (t - IWPZR < 700) return; IWPZR = t;
+  iwResume(s); closeSheet(); haptic(); if (PAGE) renderPage(true); else paintMini();
+};
+{ const _ps20 = iwPauseSheet; iwPauseSheet = function () { const r = _ps20.apply(this, arguments);
+  const b = document.querySelector("#sheet .pz-go"); if (b) { b.dataset.a = "iwPzResume"; b.setAttribute("aria-label", "Resume workout"); } return r; }; }
+
+// ----- the mini player opens the exact exercise you left, and remembers it even after the app closes -----
+let IWLS = null;
+const iwLogiKey = s => "nitfit:logi:" + s.id;
+{ const _pl20 = pickLogi; pickLogi = function (s) {
+  if (!s) return _pl20.apply(this, arguments);
+  if (LOGI != null && IWLS != null && IWLS !== s.id) LOGI = null;
+  if (LOGI == null) { try { const v = localStorage.getItem(iwLogiKey(s)); if (v != null && +v >= -1 && +v <= s.items.length) LOGI = +v; } catch (_) {} }
+  const r = _pl20.call(this, s); IWLS = s.id;
+  try { if (localStorage.getItem(iwLogiKey(s)) !== String(r)) localStorage.setItem(iwLogiKey(s), String(r)); } catch (_) {}
+  return r; }; }
+
+// ----- Records: dead simple. Your record, big. One row of thin bars you slide across. A plain list. -----
+const R20D = {};
+function iwR20Chart(id, pts, sel, rec, axis) {   // pts: [{v, big, k, s}]; thin bars, a soft glow behind the picked one
+  R20D[id] = { pts, rec };
+  const vals = pts.map(p => p.v), mx = Math.max(1, ...vals), mn = Math.min(...vals.filter(v => v > 0).concat([mx])), lo = Math.max(0, mn - (mx - mn) * .7 - .0001);
+  let h = '<div class="r20-ch" data-id="' + id + '" style="--n:' + pts.length + '"><span class="r20-gl" data-k="' + sel + '"></span><div class="r20-bp">'
+    + vals.map((v, k) => '<i class="' + (k === sel ? "on " : "") + (k === rec ? "rc20" : "") + '"><em style="height:' + (v > 0 ? Math.max(10, Math.round((v - lo) / (mx - lo) * 100)) : 0) + '%"></em></i>').join("") + "</div>";
+  if (axis) h += '<div class="r20-ax">' + axis.map(a => "<span>" + a + "</span>").join("") + "</div>";
+  return h + "</div>";
+}
+// the soft glow sits right behind the picked bar
+function iwR20Glow(ch, k) { const I = ch.querySelectorAll(".r20-bp i"), b = I[k], g = ch.querySelector(".r20-gl"); if (!b || !g) return;
+  g.style.setProperty("--x", (b.offsetLeft + b.offsetWidth / 2) + "px"); g.classList.add("on"); }
+function iwR20Pick(ch, k) {
+  const D = R20D[ch.dataset.id]; if (!D) return; const I = [...ch.querySelectorAll(".r20-bp i")]; k = Math.max(0, Math.min(I.length - 1, k));
+  if (ch.__k === k) return; ch.__k = k;
+  I.forEach((x, j) => x.classList.toggle("on", j === k)); iwR20Glow(ch, k);
+  const card = ch.closest(".r20-c"), p = D.pts[k];
+  const v = card.querySelector(".r20-v"), s = card.querySelector(".r20-s"), kk = card.querySelector(".r20-k");
+  if (v) v.innerHTML = p.big; if (s) s.textContent = p.s; if (kk && p.k) kk.textContent = p.k;
+  card.classList.toggle("isrec", k === D.rec); haptic();
+}
+(() => { let on = null;
+  const at = (ch, x) => { const r = ch.querySelector(".r20-bp").getBoundingClientRect(); return Math.floor((x - r.left) / r.width * ch.querySelectorAll(".r20-bp i").length); };
+  document.addEventListener("pointerdown", e => { const ch = e.target.closest && e.target.closest(".r20-ch"); if (!ch) return; on = ch; ch.__x0 = e.clientX; ch.__y0 = e.clientY; ch.__sc = false; iwR20Pick(ch, at(ch, e.clientX)); });
+  document.addEventListener("pointermove", e => { if (!on) return; if (e.pointerType === "touch" && !on.__sc && Math.abs(e.clientY - on.__y0) > 12 && Math.abs(e.clientY - on.__y0) > Math.abs(e.clientX - on.__x0)) { on = null; return; }
+    on.__sc = true; iwR20Pick(on, at(on, e.clientX)); });
+  const up = () => { on = null; }; document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
+  // a finger sliding sideways on the bars moves the pick, it does not scroll or swipe back
+  document.addEventListener("touchmove", e => { if (!on || !e.touches[0]) return; const dx = Math.abs(e.touches[0].clientX - on.__x0), dy = Math.abs(e.touches[0].clientY - on.__y0);
+    if (dx > dy && e.cancelable) { e.preventDefault(); iwR20Pick(on, at(on, e.touches[0].clientX)); } }, { passive: false });
+})();
+function vIwRec() {
+  const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, { H, demo } = iwHistAll(P.ex);
+  let h = '<div class="r9 r20" style="--c1:' + C[0] + ";--c2:" + C[1] + ";--c3:" + C[2] + '"><div class="r9-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button><h1>" + esc(iwNmS(ex.n, 22)) + "</h1><span></span></div>";
+  h += '<h2 class="r9-tt">Records' + (demo ? IWSAMP : "") + "</h2>";
+  if (!H.length) return h + '<p class="r9-no">No records yet. Your first workout sets them.</p></div>';
+  const S = iwRecStats(H, bw), sd = x => { const t = iwDT(x); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };
+  const ax = x => { const t = iwDT(x); return N4MON[t.getMonth()].slice(0, 3) + " " + t.getDate(); };
+  const topOf = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : ((z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps))) ? z : b);
+  const big = z => bw ? z.reps + "<small> reps</small>" : fmtKg(z.kg || 0) + "<small> kg</small><u>×</u>" + z.reps + "<small> reps</small>";
+  const rec = bw ? S.mr : S.hv, L = H.slice(-12), ri = L.findIndex(x => x.d === rec.d);
+  // 1. your record, big, and your top set from each of the last workouts as thin bars
+  const pts = L.map((x, k) => { const t = topOf(x); return { v: bw ? t.reps : (t.kg || 0) + (t.reps || 0) / 1000, big: big(t), k: k === ri ? "Your record" : "Top set", s: sd(x.d) }; });
+  h += '<div class="r20-c r20-hero isrec"><span class="r20-k">Your record</span><b class="r20-v">' + big(rec) + '</b><span class="r20-s">' + sd(rec.d) + "</span>"
+    + iwR20Chart("r20a", pts, ri >= 0 ? ri : L.length - 1, ri, [ax(L[0].d), ax(L[L.length - 1].d)]) + '<span class="r20-cap">Your top set each workout. Slide across to see each one.</span></div>';
+  // 2. the rest, in plain words
+  const row = (k, s2, v) => '<div class="r20-r"><span class="r20-rl"><b>' + k + "</b><i>" + s2 + '</i></span><span class="r20-rv">' + v + "</span></div>";
+  h += '<div class="r20-l">' + (bw
+    ? row("Most reps in one workout", sd(S.mrw.d), S.mrw.v + " reps") + row("Most sets in one workout", sd(S.ms.d), S.ms.v + " sets")
+    : row("Most reps in one set", "With " + fmtKg(S.mr.kg) + " kg, " + sd(S.mr.d), S.mr.reps + " reps") + row("Most weight lifted in one workout", "All sets added up, " + sd(S.vol.d), iwNum(S.vol.v) + " kg"))
+    + row("Workouts", "Since " + iwYD(H[0].d), String(H.length)) + "</div>";
+  // 3. the heaviest weight for each number of reps, also as bars you slide across
+  if (!bw) { const R = Object.keys(S.byR).map(Number).sort((a, b) => a - b), keep = R.length <= 10 ? R : R.filter(r => !R.some(q => q > r && S.byR[q].kg >= S.byR[r].kg)).slice(-10);
+    if (keep.length >= 2) { const last = keep.length - 1, bp = keep.map(r => ({ v: S.byR[r].kg, big: fmtKg(S.byR[r].kg) + "<small> kg</small><u>for</u>" + r + "<small> reps</small>", s: sd(S.byR[r].d) }));
+      h += '<div class="r20-c r20-rep"><span class="r20-k">Heaviest for each number of reps</span><b class="r20-v">' + bp[last].big + '</b><span class="r20-s">' + bp[last].s + "</span>"
+        + iwR20Chart("r20b", bp, last, -1, keep.map(r => r + "")) + '<span class="r20-cap">Number of reps under each bar</span></div>'; } }
+  if (demo) h += '<p class="r9-f">Sample numbers until you log this exercise twice.</p>';
+  return h + '<div style="height:calc(var(--sab) + 40px)"></div></div>';
+}
+
+// ----- History: workouts stack per month like iPhone notifications. Tap a stack and it opens into the
+// full list; Show less folds it back. Scrolling, cards that reach the bottom tuck under each other. -----
+let IWNS = {}, IWNSK = "";
+const nsH = (n, open) => open ? n * 74 + (n - 1) * 10 : 74 + 9 * Math.min(n - 1, 2);
+const IWNSCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>';
+function iwNSPrep(pg) {
+  if (IWNSK !== PAGE.kind) { IWNS = {}; IWNSK = PAGE.kind; }
+  pg.querySelectorAll("h3.dc-mh").forEach(hd => {
+    if (hd.parentNode.classList.contains("ns-g")) return;
+    const l = hd.nextElementSibling; if (!l || !l.classList.contains("dc-l")) return;
+    const g = document.createElement("div"); g.className = "ns-g"; hd.parentNode.insertBefore(g, hd); g.appendChild(hd); g.appendChild(l);
+    const C = [...l.querySelectorAll(".dc-c")], n = C.length, mk = (hd.querySelector("b") || hd).textContent; g.dataset.m = mk; g.dataset.n = String(n);
+    C.forEach((c, k) => c.style.setProperty("--k", String(k)));
+    if (n > 1) { hd.insertAdjacentHTML("beforeend", '<button class="ns-less" data-a="nsLess">' + IWNSCH + "Show less</button>"); C[0].insertAdjacentHTML("beforeend", '<span class="ns-bd">' + n + "</span>"); }
+    const open = n <= 1 || !!IWNS[mk]; g.classList.toggle("cl", !open); l.style.height = nsH(n, open) + "px";
+  });
+}
+function nsToggle(g, open) {
+  const l = g.querySelector(".dc-l"), n = +g.dataset.n; if (n < 2) return; IWNS[g.dataset.m] = open;
+  g.querySelectorAll(".dc-c").forEach(c => { c.style.transform = ""; c.style.opacity = ""; c.style.zIndex = ""; c.style.removeProperty("--tk"); c.__on = 0; });
+  l.style.transform = ""; l.style.opacity = ""; l.__on = 0;
+  g.classList.add("anim"); void g.offsetWidth; g.classList.toggle("cl", !open); l.style.height = nsH(n, open) + "px"; haptic();
+  const t0 = Date.now(), run = () => { iwStack(); if (Date.now() - t0 < 560) requestAnimationFrame(run); }; requestAnimationFrame(run);
+  clearTimeout(g.__t); g.__t = setTimeout(() => { g.classList.remove("anim"); iwStack(); }, 560);
+}
+document.addEventListener("click", e => { const l = e.target.closest && e.target.closest(".ns-g.cl .dc-l"); if (l) nsToggle(l.closest(".ns-g"), true); });
+ACT.nsLess = el => { const g = el.closest(".ns-g"); if (g) nsToggle(g, false); };
+function iwStack() {
+  const pg = $("#page"); if (!pg || !PAGE || !String(PAGE.kind || "").startsWith("n4h_")) return;
+  iwNSPrep(pg);
+  const sab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab")) || 0;
+  const B = innerHeight - Math.max(sab, 14) - 10, top0 = pg.getBoundingClientRect().top, st = pg.scrollTop, P = 84; let z = 600;
+  pg.querySelectorAll(".ns-g").forEach(g => {
+    const cl = g.classList.contains("cl"), anim = g.classList.contains("anim"), l = g.querySelector(".dc-l");
+    const units = cl ? [l] : [...l.querySelectorAll(".dc-c")];
+    units.forEach(u => { u.style.zIndex = String(z--); if (anim) return;
+      const h = u.offsetHeight, y = iwOffTop(u, pg) - st + top0, o = y + h - B;
+      if (o <= 0) { if (u.__on) { u.style.transform = ""; u.style.opacity = ""; u.style.removeProperty("--tk"); u.__on = 0; } return; }
+      const a = Math.min(o / P, 1), b = Math.max(0, Math.min((o - P) / P, 1)), c = Math.max(0, Math.min((o - 2 * P) / (P * .6), 1));
+      const ty = 9 * a + 7 * b - o, s = 1 - .05 * a - .05 * b;
+      u.style.transform = "translateY(" + ty.toFixed(1) + "px) scale(" + s.toFixed(3) + ")"; u.style.opacity = c ? (1 - c).toFixed(2) : "";
+      u.style.setProperty("--tk", a.toFixed(2)); u.__on = 1; });
+    const hd = g.querySelector(".dc-mh"); if (hd) { const r = hd.getBoundingClientRect(), op = Math.max(0, Math.min(1, (B - 30 - r.bottom) / 30)); hd.style.opacity = op < 1 ? op.toFixed(2) : ""; }
+  });
+}
+
+// ----- Notes: the buttons sit like Apple Notes: back on the left; undo, then share and more together, then the yellow tick -----
+const IWNT = {
+  undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.5L4.5 10 9 5.5"/><path d="M4.5 10h9.2a5.8 5.8 0 0 1 0 11.6H10"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.5V3.2M8 7l4-4 4 4"/><path d="M8.5 10H7a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-1.5"/></svg>',
+  more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>'
+};
+let IWNTH = [];
+{ const _kn20 = ACT.kpNote; ACT.kpNote = function () { const r = _kn20.apply(this, arguments);
+  const bar = document.querySelector("#sheet .nt19-bar"), t = $("#noteIn"); if (!bar) return r;
+  const ok = bar.querySelector(".nt19-ok"), bk = bar.querySelector(".nt19-bk");
+  bar.innerHTML = ""; bar.appendChild(bk);
+  bar.insertAdjacentHTML("beforeend", '<span class="nt20-sp"></span><button class="nt20-b" data-a="ntUndo" aria-label="Undo">' + IWNT.undo + '</button><span class="nt20-p"><button data-a="ntShare" aria-label="Share">' + IWNT.share + '</button><button data-a="ntMore" aria-label="More">' + IWNT.more + "</button></span>");
+  bar.appendChild(ok);
+  IWNTH = []; if (t) { let last = t.value, tm = 0; const und = bar.querySelector(".nt20-b"); und.classList.add("off");
+    // one undo step per burst of typing, like Apple Notes, not one per letter
+    t.addEventListener("input", () => { const now = Date.now(); if (now - tm > 700 && IWNTH[IWNTH.length - 1] !== last) { IWNTH.push(last); if (IWNTH.length > 60) IWNTH.shift(); }
+      tm = now; last = t.value; und.classList.toggle("off", !IWNTH.length); });
+    t.__nt20 = v => { last = v; und.classList.toggle("off", !IWNTH.length); }; }
+  return r; }; }
+ACT.ntUndo = () => { const t = $("#noteIn"); if (!t || !IWNTH.length) return; const v = IWNTH.pop(); t.value = v; if (t.__nt20) t.__nt20(v); haptic(); try { t.focus({ preventScroll: true }); } catch (_) {} };
+ACT.ntShare = async () => { const t = $("#noteIn"), tx = ((document.querySelector("#sheet .nt15-h") || {}).textContent || "") + (t && t.value ? "\n" + t.value : "");
+  try { if (navigator.share) await navigator.share({ text: tx }); else if (navigator.clipboard) { await navigator.clipboard.writeText(tx); toast("Note copied"); } } catch (_) {} };
+ACT.ntMore = el => {
+  let m = document.getElementById("nt20m"); if (m) { m.remove(); return; }
+  m = document.createElement("div"); m.id = "nt20m"; m.className = "nt20-m";
+  m.innerHTML = '<button data-a="ntCopy">Copy note</button><button class="red" data-a="ntClear">Clear note</button>';
+  const sh = $("#sheet"), r = el.getBoundingClientRect(), R = sh.getBoundingClientRect(); sh.appendChild(m);
+  m.style.top = (r.bottom - R.top + 8) + "px"; m.style.right = Math.max(10, R.right - r.right - 40) + "px"; haptic();
+};
+document.addEventListener("pointerdown", e => { const m = document.getElementById("nt20m"); if (m && !e.target.closest("#nt20m,[data-a=\"ntMore\"]")) m.remove(); }, true);
+ACT.ntCopy = async () => { const t = $("#noteIn"), m = document.getElementById("nt20m"); if (m) m.remove(); try { await navigator.clipboard.writeText(t ? t.value : ""); toast("Note copied"); } catch (_) {} };
+ACT.ntClear = () => { const t = $("#noteIn"), m = document.getElementById("nt20m"); if (m) m.remove(); if (!t || !t.value) return;
+  IWNTH.push(t.value); t.value = ""; if (t.__nt20) t.__nt20(""); haptic(); try { t.focus({ preventScroll: true }); } catch (_) {} };
+{ const _rp20 = renderPage; renderPage = function () { const r = _rp20.apply(this, arguments);
+  if (PAGE && PAGE.kind === "iwrec") requestAnimationFrame(() => document.querySelectorAll("#page .r20-ch").forEach(ch => { const g = ch.querySelector(".r20-gl"); ch.__k = +g.dataset.k; iwR20Glow(ch, +g.dataset.k); }));
+  return r; }; }

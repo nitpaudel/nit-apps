@@ -41,3 +41,11 @@ Removed only code that nothing could run. Checked by parsing every file:
 
 Every name the app still uses was checked to exist once, the app was built, and each main
 screen was opened in a browser at phone width.
+
+## 15.20 (end of iw.js / iw.css)
+- Music: chime uses the "ambient" sound mode and sleeps when no rest timer runs, so it never stops background music.
+- Pause card arrow: `ACT.iwPzResume` only resumes (never toggles back to paused).
+- Mini player: `pickLogi` wrapper remembers the open exercise per workout in localStorage (`nitfit:logi:<id>`).
+- Records: `vIwRec` (class .r20), scrub bars `iwR20Chart` / `iwR20Pick` / `iwR20Glow`. Back swipe allowed on `iwrec` in dash4.js.
+- History: month stacks like iPhone notifications, `iwNSPrep` / `nsToggle` / `iwStack` (.ns-g, .cl = folded).
+- Notes: Apple Notes buttons, `ACT.ntUndo` / `ntShare` / `ntMore`.
