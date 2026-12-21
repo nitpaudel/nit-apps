@@ -5956,7 +5956,7 @@ const IWICN = {"Arm circles":"w-cross-body-arm-swing","Band pull-aparts":"w-band
 const iwIco = k => IWICO[k] ? '<svg viewBox="' + IWICV[k] + '" aria-hidden="true" class="ifig"><g fill="currentColor" fill-rule="evenodd">' + IWICO[k] + "</g></svg>" : "";
 const iwFigOf = n => iwIco(IWICN[n]);
 // 15.26 (Nit, 21 Dec): each day shows its own header figure, taken from that day's own moves (never the runner)
-const IWHDF = { w: { chest: "Push-ups", chestB: "Band dislocates", back: "Dead hang", backB: "Scap pull-ups", legs: "Walking lunges", legsB: "World's greatest stretch" },
+const IWHDF = { w: { chest: "Push-ups", chestB: "Band dislocates", back: "Dead hang", backB: "Light lat pulldown", legs: "Walking lunges", legsB: "World's greatest stretch" },
   c: { chest: "Doorway chest stretch", chestB: "Wall pec stretch", back: "Lat stretch", backB: "Puppy pose", legs: "Hamstring stretch", legsB: "Pigeon stretch" } };
 const iwPhKey = (s, w) => { const k = iwKind(s, w === "w" ? 0 : s.items.length - 1); return k + (/B$/.test(s.dayKey || "") ? "B" : ""); };
 const iwHdFig = (w, s) => { s = s || activeSession(); const k = s ? iwPhKey(s, w) : "chest"; return iwIco(IWICN[IWHDF[w][k] || IWHDF[w][k.replace(/B$/, "")]]); };
