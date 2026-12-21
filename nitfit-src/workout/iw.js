@@ -1751,7 +1751,7 @@ function iwR20Pick(ch, k) {
 // ----- History: workouts stack per month like iPhone notifications. Tap a stack and it opens into the
 // full list; Show less folds it back. Scrolling, cards that reach the bottom tuck under each other. -----
 let IWNS = {}, IWNSK = "";
-const nsH = (n, open) => open ? n * 74 + (n - 1) * 10 : 74 + 9 * Math.min(n - 1, 2);
+const nsH = (n, open) => open ? n * 74 + (n - 1) * 10 : 74 + 11 * Math.min(n - 1, 2);
 const IWNSCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>';
 function iwNSPrep(pg) {
   if (IWNSK !== PAGE.kind) { IWNS = {}; IWNSK = PAGE.kind; }
@@ -1761,7 +1761,7 @@ function iwNSPrep(pg) {
     const g = document.createElement("div"); g.className = "ns-g"; hd.parentNode.insertBefore(g, hd); g.appendChild(hd); g.appendChild(l);
     const C = [...l.querySelectorAll(".dc-c")], n = C.length, mk = (hd.querySelector("b") || hd).textContent; g.dataset.m = mk; g.dataset.n = String(n);
     C.forEach((c, k) => c.style.setProperty("--k", String(k)));
-    if (n > 1) { hd.insertAdjacentHTML("beforeend", '<button class="ns-less" data-a="nsLess">' + IWNSCH + "Show less</button>"); C[0].insertAdjacentHTML("beforeend", '<span class="ns-bd">' + n + "</span>"); }
+    if (n > 1) hd.insertAdjacentHTML("beforeend", '<button class="ns-less" data-a="nsLess">' + IWNSCH + "Show less</button>");
     const open = n <= 1 || !!IWNS[mk]; g.classList.toggle("cl", !open); l.style.height = nsH(n, open) + "px";
   });
 }
@@ -1779,15 +1779,19 @@ function iwStack() {
   const pg = $("#page"); if (!pg || !PAGE || !String(PAGE.kind || "").startsWith("n4h_")) return;
   iwNSPrep(pg);
   const sab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab")) || 0;
-  const B = innerHeight - Math.max(sab, 14) - 10, top0 = pg.getBoundingClientRect().top, st = pg.scrollTop, P = 84; let z = 600;
+  const B = innerHeight - Math.max(sab, 14) - 52, top0 = pg.getBoundingClientRect().top, st = pg.scrollTop, P = 84; let z = 600;
+  const T = top0 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0) + 6;
   pg.querySelectorAll(".ns-g").forEach(g => {
     const cl = g.classList.contains("cl"), anim = g.classList.contains("anim"), l = g.querySelector(".dc-l");
     const units = cl ? [l] : [...l.querySelectorAll(".dc-c")];
     units.forEach(u => { u.style.zIndex = String(z--); if (anim) return;
       const h = u.offsetHeight, y = iwOffTop(u, pg) - st + top0, o = y + h - B;
+      // 15.23: like the lock screen, a card sliding up under the page title fades away as it goes
+      const tp = T - y;
+      if (o <= 0 && tp > 0) { const f = Math.min(tp / h, 1); u.style.transform = "scale(" + (1 - .05 * f).toFixed(3) + ")"; u.style.opacity = (1 - f).toFixed(2); u.style.removeProperty("--tk"); u.__on = 1; return; }
       if (o <= 0) { if (u.__on) { u.style.transform = ""; u.style.opacity = ""; u.style.removeProperty("--tk"); u.__on = 0; } return; }
       const a = Math.min(o / P, 1), b = Math.max(0, Math.min((o - P) / P, 1)), c = Math.max(0, Math.min((o - 2 * P) / (P * .6), 1));
-      const ty = 9 * a + 7 * b - o, s = 1 - .05 * a - .05 * b;
+      const ty = 24 * a + 16 * b - o, s = 1 - .045 * a - .045 * b;   // 15.23: the next two peek out more, like the recording
       u.style.transform = "translateY(" + ty.toFixed(1) + "px) scale(" + s.toFixed(3) + ")"; u.style.opacity = c ? (1 - c).toFixed(2) : "";
       u.style.setProperty("--tk", a.toFixed(2)); u.__on = 1; });
     const hd = g.querySelector(".dc-mh"); if (hd) { const r = hd.getBoundingClientRect(), op = Math.max(0, Math.min(1, (B - 30 - r.bottom) / 30)); hd.style.opacity = op < 1 ? op.toFixed(2) : ""; }
@@ -1969,7 +1973,10 @@ ACT.iwSetVol22 = el => { addEvent("settings.upserted", { vol: +el.dataset.v }); 
 // the keyboard covers the bottom of the screen on iPhone: a half-height card rides up on top of it
 (() => { const vv = window.visualViewport; if (!vv) return;
   const fit = () => { const sh = $("#sheet"); if (!sh) return; const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
-    sh.style.bottom = sh.classList.contains("mid") && kb > 80 ? kb + "px" : ""; };
+    const up = sh.classList.contains("mid") && kb > 80; sh.style.bottom = up ? kb + "px" : "";
+    // 15.23: the card is 75% tall now, so with the keyboard up it shrinks to fit the space above it
+    if (up) { const h = Math.min(innerHeight * .75, vv.height - 16) + "px"; sh.style.setProperty("height", h, "important"); sh.style.setProperty("max-height", h, "important"); sh.__kb23 = 1; }
+    else if (sh.__kb23) { sh.style.removeProperty("height"); sh.style.removeProperty("max-height"); sh.__kb23 = 0; } };
   vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); })();
 
 // ----- Strength graph (15.22): a tiny green dot marks the PR workout and moves when you beat it; with Average on,
@@ -2022,37 +2029,52 @@ function iwSumData(s) {
 const iwClock = ms => { const t = Math.max(0, Math.round(ms / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, x = t % 60; return (h ? h + ":" + pad2(m) : m) + ":" + pad2(x); };
 const iwTime = iso => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
 function vWSum(id) {
+  // 15.23 (Nit, 21 Dec): redrawn from nothing in the shape of Apple Fitness's summary. A big picture at the
+  // top with the name, the volume and the time over it; then four numbers. No ring, no icons, no lists,
+  // one colour, no floating button (the X closes it), and the whole page scrolls.
   const s = S.sessions[id]; if (!s) return "";
   const D = iwSumData(s), kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, art = typeof w7img === "function" && s.dayKey ? w7img(s.dayKey) : "";
-  const dt = iwDT(s.d), day = dt.getDate() + " " + N4MON[dt.getMonth()] + " " + dt.getFullYear(), R = 50, L = 2 * Math.PI * R;
-  let h = '<div class="ws kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
-  h += '<div class="ws-top">' + (art ? '<img class="ws-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '" decoding="sync">' : "")
-    + '<div class="ws-nav"><button class="gl8 sm" data-a="wsDone" aria-label="Close">' + SF.x + "</button></div>"
-    + '<div class="ws-hd"><span class="ws-kind"><i>' + SF.dumbbell + "</i>Strength · Gym</span><h1>" + esc(s.name) + '</h1><b class="ws-big">' + iwNum(D.vol) + "<small>KG</small></b>"
-    + '<span class="ws-when">' + day + ", " + iwTime(s.startTs) + (s.endTs ? " to " + iwTime(s.endTs) : "") + "</span></div></div>";
-  // the ring: how much of the plan got done
-  h += '<div class="ws-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="' + R + '" stroke="var(--d3)" stroke-width="13" fill="none"/>'
-    + '<circle class="ws-arc" cx="60" cy="60" r="' + R + '" stroke="var(--d1)" stroke-width="13" fill="none" stroke-linecap="round" stroke-dasharray="' + L.toFixed(1) + '" stroke-dashoffset="' + L.toFixed(1) + '" data-to="' + (L * (1 - D.score)).toFixed(1) + '" transform="rotate(-90 60 60)"/></svg>'
-    + '<div class="ws-rt"><b>' + Math.round(D.score * 100) + '<small>%</small></b><span>' + D.sets + " of " + (D.plan || D.sets) + " sets done</span>" + (D.prs.length ? '<em>' + D.prs.length + " new PR" + (D.prs.length > 1 ? "s" : "") + "</em>" : "") + "</div></div>";
-  // workout details, coloured like Apple's
-  const cell = (lab, v, u, col) => '<div><span>' + lab + '</span><b style="color:' + col + '">' + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
-  h += '<h2 class="ws-h">Workout Details</h2><div class="ws-grid">' + cell("Workout Time", iwClock(D.ms), "", "#FFD60A") + cell("Volume", iwNum(D.vol), "KG", "#64D2FF")
-    + cell("Sets", D.sets, "", "#FF375F") + cell("Reps", D.reps, "", "#30D158") + cell("Exercises", D.ex.length, "", "#FF9F0A") + cell("New PRs", D.prs.length, "", D.prs.length ? "#30D158" : "rgba(235,235,245,.6)") + "</div>";
-  // new PRs get their own cards
-  if (D.prs.length) h += '<h2 class="ws-h">New PRs</h2><div class="ws-prs">' + D.prs.map(p => '<div class="ws-pr"><i>' + SF.trophy + "</i><span><b>" + esc(iwNmS(p.n, 28)) + "</b><em>" + iwSR(p.top, p.bw) + "</em></span></div>").join("") + "</div>";
-  // the muscles, most sets first
-  const ms = Object.keys(D.mus).sort((a, b) => D.mus[b] - D.mus[a]), top = Math.max(1, ...ms.map(m => D.mus[m]));
-  if (ms.length) h += '<h2 class="ws-h">Muscles</h2><div class="ws-card ws-mus">' + ms.map(m => '<div class="ws-m"><span>' + esc(m) + '</span><i><em style="width:' + Math.round(D.mus[m] / top * 100) + '%"></em></i><b>' + D.mus[m] + "</b></div>").join("") + "</div>";
-  // every exercise with its top set
-  h += '<h2 class="ws-h">Exercises</h2><div class="ws-card">' + D.ex.map((e, k) => '<button class="ws-x" data-a="openEx" data-ex="' + e.id + '"><span class="ws-xn">' + (k + 1) + '</span><span class="ws-xm"><b>' + esc(iwNmS(e.n, 30)) + "</b><span>" + e.sets + " set" + (e.sets === 1 ? "" : "s") + (e.pr ? ' · <em>PR</em>' : "") + '</span></span><span class="ws-xv">' + iwSR(e.top, e.bw) + "</span></button>").join("") + "</div>";
-  h += '<div style="height:calc(var(--sab) + 104px)"></div><div class="ws-go"><button class="dp-btn" data-a="wsDone">Done</button></div></div>';
-  return h;
+  const dt = iwDT(s.d), day = dt.getDate() + " " + N4MON[dt.getMonth()] + " " + dt.getFullYear();
+  const t = Math.max(0, Math.round(D.ms / 1000)), hms = Math.floor(t / 3600) + ":" + pad2(Math.floor(t / 60) % 60) + ":" + pad2(t % 60);
+  const when = iwTime(s.startTs).replace(/(am|pm)$/, "") + (s.endTs ? "–" + iwTime(s.endTs) : "");
+  const cell = (lab, v, u) => '<div><span>' + lab + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
+  return '<div class="w23 kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">'
+    + '<div class="w23-hero">' + (art ? '<img class="w23-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '" decoding="sync">' : "")
+    + '<button class="w23-x" data-a="wsDone" aria-label="Close">' + SF.x + "</button>"
+    + '<div class="w23-hd"><span class="w23-k">Strength Training</span><h1>' + esc(s.name) + '</h1><b class="w23-big">' + (D.vol > 0 ? iwNum(D.vol) + "<small>KG</small>" : iwNum(D.reps) + "<small>REPS</small>") + "</b>"
+    + '<span class="w23-when">' + day + ", " + when + "</span>"
+    + '<div class="w23-two"><div><b>' + D.ex.length + "</b><span>Exercises</span></div><div><b>" + D.prs.length + "</b><span>" + (D.prs.length === 1 ? "New PR" : "New PRs") + "</span></div></div></div></div>"
+    + '<h2 class="w23-h">Workout Details</h2><div class="w23-grid">' + cell("Workout Time", hms) + cell("Volume", iwNum(D.vol), "KG") + cell("Sets", D.sets) + cell("Reps", iwNum(D.reps)) + "</div>"
+    + '<div class="w23-end"></div></div>';
 }
 ACT.wsDone = () => { if (STACK.length) return ACT.pageBack(); PAGE = null; STACK = []; TAB = "dashboard"; render(); };   // opened from a list: back to it
 ACT.wsOpen = el => openPage({ kind: "wsum", id: el.dataset.id });
 { const _rp22 = renderPage; renderPage = function () { const r = _rp22.apply(this, arguments);
   if (PAGE && PAGE.kind === "wsum") { const pg = $("#page"); pg.innerHTML = vWSum(PAGE.id);
-    requestAnimationFrame(() => requestAnimationFrame(() => { const a = pg.querySelector(".ws-arc"); if (a) a.setAttribute("stroke-dashoffset", a.dataset.to); })); }
+    pg.scrollTop = 0; }
   return r; }; }
 // ending a workout now shows its summary
 { const _fn22 = finishNow; finishNow = function () { const s = activeSession(); const id = s && s.id; _fn22.apply(this, arguments); if (id && S.sessions[id] && S.sessions[id].endTs) { PAGE = null; STACK = []; openPage({ kind: "wsum", id }); } }; }
+
+// =====================================================================================
+// 15.23 one workout from a list (Sets, Workouts and muscle pages): its own page, not the end-of-workout
+// card. Every exercise in order with each set's weight and reps, like Last Time.
+// =====================================================================================
+function vWLog(id) {
+  const s = S.sessions[id]; if (!s) return "";
+  const kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, D = iwSumData(s), dt = iwDT(s.d);
+  const t = Math.max(0, Math.round(D.ms / 60000)), sets = sessionSets(s.id).filter(x => !x.w), by = {};
+  sets.forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
+  let h = '<div class="wl kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + (SF.back || SF.chevL || "&lsaquo;") + "</button></div>"
+    + '<div class="wl-hd"><span>' + N4WD[dt.getDay()] + ", " + dt.getDate() + " " + N4MON[dt.getMonth()] + '</span><h1>' + esc(s.name) + "</h1><em>" + t + " min · " + sets.length + (sets.length === 1 ? " set" : " sets") + " · " + iwNum(D.vol) + " kg</em></div>";
+  D.ex.forEach(e => {
+    const L = (by[e.id] || []).sort((a, b) => a.idx - b.idx); if (!L.length) return;
+    h += '<div class="wl-ex"><button class="wl-xn" data-a="openEx" data-ex="' + e.id + '"><b>' + esc(e.n) + "</b>" + (e.pr ? "<i>PR</i>" : "") + "</button>"
+      + L.map((z, k) => '<div class="wl-s"><span>Set ' + (k + 1) + "</span><b>" + iwSR(z, e.bw) + "</b></div>").join("") + "</div>";
+  });
+  return h + '<div class="w23-end"></div></div>';
+}
+ACT.wlogOpen = el => { haptic(); openPage({ kind: "wlog", id: el.dataset.id }); };
+{ const _rp23 = renderPage; renderPage = function () { const r = _rp23.apply(this, arguments);
+  if (PAGE && PAGE.kind === "wlog") { const pg = $("#page"); pg.innerHTML = vWLog(PAGE.id); }
+  return r; }; }

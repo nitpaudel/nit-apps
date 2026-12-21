@@ -112,3 +112,10 @@ screen was opened in a browser at phone width.
 - home/dash5.js: `cdTone()` 3-2-1 beeps; one tap on the open day card opens the day page.
 - build.py: a font path that already exists is not joined to the folder again (this broke the
   GitHub check). `.github/workflows/nitfit-build.yml` now only checks the build, it commits nothing.
+
+## 15.23 (21 Dec 2026)
+- End-of-workout card: `vWSum` in workout/iw.js (Apple-style hero, four numbers, X closes; `.w23*` in iw.css). Shows only after End Workout (`finishNow` wrapper).
+- Workout rows on the Sets / Workouts pages open their own page: `vWLog` + `ACT.wlogOpen` (workout/iw.js, `.wl*` styles); home/live.js rows use `wlogOpen`.
+- Records / Last Time / Swap / Notes sheets: `#sheet.mid` is 75% tall; with the keyboard up it shrinks to fit (visualViewport `fit` in iw.js).
+- History month stacks: `iwNSPrep`, `nsToggle`, `iwStack` (folded slivers, bottom tuck, top fade).
+- Test switch: `?demo=1` shows the sample weeks even when real workouts exist (home/live.js).

@@ -150,7 +150,7 @@ function lvRangeDays(r) {
 const LV_TITLE = { D: "Today", W: "This week", M: "Last 30 days", "6M": "Last 6 months", Y: "This year" };
 function lvSesRow(s) {
   const sets = sessionSets(s.id).filter(x => !x.w), k = LV_KIND(s.dayKey || ""), th = k === "l" && /B$/.test(s.dayKey) ? LV_THUMB.lB : LV_THUMB[k] || LV_THUMB.c, d = n4dt(s.d);
-  return '<button class="n4-li n4-th" data-a="wsOpen" data-id="' + esc(s.id) + '"><span class="n4-tm"><img decoding="async" src="' + th + '" alt=""></span><div class="n4-m"><b>' + esc(lvSesName(s)) + "</b><span>"
+  return '<button class="n4-li n4-th" data-a="wlogOpen" data-id="' + esc(s.id) + '"><span class="n4-tm"><img decoding="async" src="' + th + '" alt=""></span><div class="n4-m"><b>' + esc(lvSesName(s)) + "</b><span>"
     + LV_SAB[d.getDay()] + " " + d.getDate() + " " + LV_MAB[d.getMonth()] + ", " + lvMins(s, sets) + " min</span></div><em>" + sets.length + (sets.length === 1 ? " set" : " sets") + "</em>" + LV_RCH + "</button>";
 }
 function lvExRows(ds, cap, mus) {
@@ -236,3 +236,9 @@ function lvScaleCard(html) {
 // ---------- every Home screen syncs first ----------
 { const _vd = vDash4; vDash4 = function () { lvSync(); return _vd.apply(this, arguments); }; }
 { const _vp = vPage4; vPage4 = function () { lvSync(); return _vp.apply(this, arguments); }; }
+
+// test only: ?dev&demo=1 shows the sample weeks even on a phone or browser that has real workouts
+// (the log itself is not touched; a normal open always shows the real log)
+{ const _rb = rebuild; rebuild = function () {
+  if (!/[?&]demo=1/.test(location.search)) return _rb.apply(this, arguments);
+  const ev = EV; EV = []; try { return _rb.apply(this, arguments); } finally { EV = ev; } }; }
