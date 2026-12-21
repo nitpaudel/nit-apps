@@ -1,7 +1,7 @@
 // 14.6: NitFit opens straight from the copy saved on the phone (no waiting on the internet), then
 // checks for a newer version in the background. When there is one, the open app is told, and it
 // reloads itself if it has only just opened.
-const CACHE = "nitfit-v147";
+const CACHE = "nitfit-v148";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/nitfit-180.png", "./icons/nitfit-192.png", "./icons/nitfit-512.png", "./icons/launch-1170x2532.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
@@ -24,7 +24,8 @@ async function tellPages() {
   all.forEach(c => c.postMessage({ t: "nitfit-updated" }));
 }
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;   // GitHub saving goes straight to the internet
+  if (e.request.method !== "GET" || new URL(e.request.url).origin !== location.origin) return;
+  if (new URL(e.request.url).searchParams.has("nfcheck")) return;   // 15.28: the app's own "is there a newer version?" check goes to the internet   // GitHub saving goes straight to the internet
   if (e.request.mode === "navigate") {
     e.respondWith((async () => {
       const cache = await caches.open(CACHE);

@@ -142,3 +142,11 @@ screen was opened in a browser at phone width.
 - Weigh-in card dots (`lvCal35`) and the Insights page cards are drawn from the real log now (the builder baked samples in).
 - Strength graph with no real workouts: numbers 0, graph shows only its date axis (`.iw-str.st0`).
 - The old "Demo data" localStorage switch is gone. `?dev` opens the app in a browser with zero data; `?dev&demo=1` shows the samples.
+
+## 15.28 (21 Dec 2026): one-time fresh start on his phone
+- `nfFreshStart()` in app/core.js runs once (IndexedDB kv flag `wipe1528`) before the log loads: removes the GitHub key and
+  sync notes first (nothing uploads, nothing is pulled back), empties the `events` store, removes every localStorage key that
+  starts with `nitfit:`. Daily (`nit.daily.v1...`) and Settle (`settle.v1`) keys are never touched. A hidden copy of the old
+  log stays in kv `wipedEvents-1528`; the app never reads it.
+- Update check: when the app comes to the front (`visibilitychange`), it fetches `index.html?nfcheck=...` (sw.js lets
+  `nfcheck` go to the internet) and reloads once if the app file is newer and no workout is running.

@@ -560,7 +560,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.27";
+const APP_VERSION = "15.28";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -767,8 +767,24 @@ async function importExport(obj) {
   if (fresh.length) { await idbDo("events", "readwrite", s => { fresh.forEach(o => s.put(o)); }); fresh.forEach(o => { EV.push(o); EVIDS.add(o.id); if (o.d) markDirty(o.d.slice(0, 7)); }); rebuild(); syncSoon(); }
   return fresh.length;
 }
+// 15.28 (Nit, 21 Dec): a one-time fresh start, so the app on his phone is plain like a new user.
+// Runs once (flag "wipe1528"). Clears only NitFit's own things: its workout log, its GitHub key, its sync notes and
+// every localStorage key that starts with "nitfit:". Daily ("nit.daily.v1...") and Settle ("settle.v1") are not touched.
+// The GitHub key is removed first, so nothing is ever sent to the backup repo, and the old log can't be pulled back in.
+// A hidden copy of the old log stays on the phone (kv "wipedEvents-1528") in case he wants it back; the app never reads it.
+async function nfFreshStart() {
+  if (KV.wipe1528) return;
+  const old = await idbDo("events", "readonly", s => s.getAll());
+  const drop = ["token", "dirty", "lastSync", "syncErr", "backupMonth"];
+  await idbDo("kv", "readwrite", s => { drop.forEach(k => s.delete(k)); if (old.length) s.put({ at: new Date().toISOString(), events: old }, "wipedEvents-1528"); });
+  drop.forEach(k => { delete KV[k]; });
+  await idbDo("events", "readwrite", s => { s.clear(); });
+  try { Object.keys(localStorage).filter(k => k.startsWith("nitfit:")).forEach(k => localStorage.removeItem(k)); } catch (_) {}
+  await idbDo("kv", "readwrite", s => { s.put(Date.now(), "wipe1528"); }); KV.wipe1528 = Date.now();
+}
 async function coreBoot() {
   IDB = await idbOpen(); await kvLoad();
+  await nfFreshStart();
   if (!KV.dev) await kvSet("dev", "d" + Math.random().toString(36).slice(2, 8));
   EV = await idbDo("events", "readonly", s => s.getAll()); EV.forEach(e => EVIDS.add(e.id)); rebuild();
 }
@@ -2882,6 +2898,18 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("mess
   if (!e.data || e.data.t !== "nitfit-updated") return;
   if (Date.now() - BOOT_AT < 8000 && !sessionStorage.getItem("nitfit:reloaded")) { sessionStorage.setItem("nitfit:reloaded", "1"); location.reload(); }
 });   // never leave the spinner up, whatever happens
+// 15.28: an iPhone home-screen app often comes back from the background without opening again, so it could
+// stay on an old version for days. Each time NitFit comes to the front, it checks the page on the internet; when the
+// app file there is newer and no workout is running, it reloads once.
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible") return;
+  try {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+    const t = await (await fetch("index.html?nfcheck=" + Date.now(), { cache: "no-store" })).text(), m = /app\.([0-9a-f]{10})\.js/.exec(t);
+    const cur = [...document.scripts].map(s => /app\.([0-9a-f]{10})\.js/.exec(s.src)).find(Boolean);
+    if (m && cur && m[1] !== cur[1] && !(typeof activeSession === "function" && activeSession())) location.reload();
+  } catch (_) {}
+});
 async function boot() {
   try { await coreBoot(); } catch (e) { bootDone(); $("#main").innerHTML = '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>'; return; }
   applyTheme(); paintAvatar(); render(); bindCompact(); tabsGlass();

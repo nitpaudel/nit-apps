@@ -1,5 +1,5 @@
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.27";
+const APP_VERSION = "15.28";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -206,8 +206,24 @@ async function importExport(obj) {
   if (fresh.length) { await idbDo("events", "readwrite", s => { fresh.forEach(o => s.put(o)); }); fresh.forEach(o => { EV.push(o); EVIDS.add(o.id); if (o.d) markDirty(o.d.slice(0, 7)); }); rebuild(); syncSoon(); }
   return fresh.length;
 }
+// 15.28 (Nit, 21 Dec): a one-time fresh start, so the app on his phone is plain like a new user.
+// Runs once (flag "wipe1528"). Clears only NitFit's own things: its workout log, its GitHub key, its sync notes and
+// every localStorage key that starts with "nitfit:". Daily ("nit.daily.v1...") and Settle ("settle.v1") are not touched.
+// The GitHub key is removed first, so nothing is ever sent to the backup repo, and the old log can't be pulled back in.
+// A hidden copy of the old log stays on the phone (kv "wipedEvents-1528") in case he wants it back; the app never reads it.
+async function nfFreshStart() {
+  if (KV.wipe1528) return;
+  const old = await idbDo("events", "readonly", s => s.getAll());
+  const drop = ["token", "dirty", "lastSync", "syncErr", "backupMonth"];
+  await idbDo("kv", "readwrite", s => { drop.forEach(k => s.delete(k)); if (old.length) s.put({ at: new Date().toISOString(), events: old }, "wipedEvents-1528"); });
+  drop.forEach(k => { delete KV[k]; });
+  await idbDo("events", "readwrite", s => { s.clear(); });
+  try { Object.keys(localStorage).filter(k => k.startsWith("nitfit:")).forEach(k => localStorage.removeItem(k)); } catch (_) {}
+  await idbDo("kv", "readwrite", s => { s.put(Date.now(), "wipe1528"); }); KV.wipe1528 = Date.now();
+}
 async function coreBoot() {
   IDB = await idbOpen(); await kvLoad();
+  await nfFreshStart();
   if (!KV.dev) await kvSet("dev", "d" + Math.random().toString(36).slice(2, 8));
   EV = await idbDo("events", "readonly", s => s.getAll()); EV.forEach(e => EVIDS.add(e.id)); rebuild();
 }

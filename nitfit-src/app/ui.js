@@ -2107,6 +2107,18 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("mess
   if (!e.data || e.data.t !== "nitfit-updated") return;
   if (Date.now() - BOOT_AT < 8000 && !sessionStorage.getItem("nitfit:reloaded")) { sessionStorage.setItem("nitfit:reloaded", "1"); location.reload(); }
 });   // never leave the spinner up, whatever happens
+// 15.28: an iPhone home-screen app often comes back from the background without opening again, so it could
+// stay on an old version for days. Each time NitFit comes to the front, it checks the page on the internet; when the
+// app file there is newer and no workout is running, it reloads once.
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState !== "visible") return;
+  try {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {});
+    const t = await (await fetch("index.html?nfcheck=" + Date.now(), { cache: "no-store" })).text(), m = /app\.([0-9a-f]{10})\.js/.exec(t);
+    const cur = [...document.scripts].map(s => /app\.([0-9a-f]{10})\.js/.exec(s.src)).find(Boolean);
+    if (m && cur && m[1] !== cur[1] && !(typeof activeSession === "function" && activeSession())) location.reload();
+  } catch (_) {}
+});
 async function boot() {
   try { await coreBoot(); } catch (e) { bootDone(); $("#main").innerHTML = '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>'; return; }
   applyTheme(); paintAvatar(); render(); bindCompact(); tabsGlass();
