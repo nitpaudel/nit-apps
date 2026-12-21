@@ -50,6 +50,8 @@ function lvSync() {
     r.f = plan ? Math.min(1, r.s / plan) : Math.min(1, r.s / 18);     // the same maths as the Workout tab: sets done / sets planned
     r.f = Math.min(.95, r.f);   // 15.26 (Nit): never 100 until the real Training score algorithm exists
   });
+  // 15.29: every day from his first workout to today has a record, so the ring calendar and day pages reach back that far
+  if (!NF_DEMO) { const ks = Object.keys(D).sort(); if (ks.length) for (let d = ks[0]; d <= T; d = n4add(d, 1)) if (!N4DAY[d]) N4DAY[d] = { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0, k: 0, kt: 0, st: 0, di: 0, el: 0 }; }
   const dk = dayKeyFor(T), tr = N4DAY[T];
   if (tr && !tr.s && dk && planFor(dk).length) tr.pl = { t: LV_KIND(dk), x: planFor(dk).length };
   // 2) the exercise log the muscle cards and streak read (by name, like the old sample)
@@ -285,3 +287,39 @@ if (!NF_DEMO) {
   const c = n4c();
   h = h.replace(/<!--c:(m-[\w-]+)-->[\s\S]*?<!--\/c-->/g, (_, id) => n4card(id, c)).replace(/(<!--c:scale-->)([\s\S]*?)(<!--\/c-->)/, (_, a, b, e) => a + lvScaleCard(b) + e);
   return lvCal35(h); }; }
+
+// =====================================================================================
+// 15.29 (Nit, 21 Dec): the Progress tab reads the same log as everything else. Sets per muscle come from the exercises
+// he really did (main muscle 1 set, helper muscles half, the same rule as the muscle cards), and Strength and the
+// records come from his real sets, not from a made-up list of lifts.
+// =====================================================================================
+const LV_W5M = { "Upper Chest": "Chest", "Mid Chest": "Chest", "Lower Chest": "Chest", "Lower Abs": "Abs", "Upper Abs": "Abs" };
+const W5D_OLD = w5data;
+w5data = function () {
+  if (NF_DEMO) return W5D_OLD();
+  const key = N4TODAY + n4c().wkStart + ":" + Object.keys(S.sets).length;
+  if (W5D && W5D.key === key) return W5D;
+  const D = lvDays(), ds = Object.keys(D).sort(), first = ds[0] || N4TODAY;
+  const weeks = []; let ws = w5weekStart(first);
+  while (ws <= N4TODAY) { weeks.push({ s: ws, e: addDays(ws, 6), m: {}, sets: 0, n: 0, days: [] }); ws = addDays(ws, 7); }
+  const lifts = {};
+  for (let d = weeks[0].s; d <= N4TODAY; d = addDays(d, 1)) {
+    const W = weeks[Math.floor(daysBetween(weeks[0].s, d) / 7)], r = D[d]; if (!W) continue;
+    W.days.push({ d, on: !!r });
+    if (!r) continue;
+    W.sets += r.sets.length; W.n += Object.keys(r.ses).length;
+    const best = {};
+    r.sets.forEach(x => {
+      const f = (typeof FOCUS !== "undefined" && FOCUS[x.exId]) || [(getEx(x.exId) || {}).m]; const seen = {};
+      f.forEach((m, i) => { const k = LV_W5M[m] || m; if (!k || seen[k] != null) return; seen[k] = 1; W.m[k] = (W.m[k] || 0) + (i ? .5 : 1); });
+      if (x.kg > 0) { const e = x.kg * (1 + x.reps / 30); if (!best[x.exId] || e > best[x.exId].e) best[x.exId] = { d, kg: x.kg, reps: x.reps, e }; }
+    });
+    Object.keys(best).forEach(id => (lifts[id] = lifts[id] || []).push(best[id]));
+  }
+  const prs = [];
+  Object.keys(lifts).forEach(id => { let b = 0; lifts[id].forEach(s => { if (s.e > b + 0.01) { if (b) prs.push(Object.assign({ id }, s)); b = s.e; } }); });
+  prs.sort((x, y) => x.d < y.d ? 1 : -1);
+  let streak = 0; for (let i = weeks.length - 1; i >= 0; i--) { if (weeks[i].n) streak++; else if (i < weeks.length - 1) break; }
+  const total = weeks.reduce((x, w) => x + w.n, 0);
+  return W5D = { key, weeks, lifts, prs, streak, total, first };
+};

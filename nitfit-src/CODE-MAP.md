@@ -150,3 +150,13 @@ screen was opened in a browser at phone width.
   log stays in kv `wipedEvents-1528`; the app never reads it.
 - Update check: when the app comes to the front (`visibilitychange`), it fetches `index.html?nfcheck=...` (sw.js lets
   `nfcheck` go to the internet) and reloads once if the app file is newer and no workout is running.
+
+## 15.29 (21 Dec 2026): one year of logical history in the real log
+- `nfSeed()` in app/core.js (runs once, kv flag `seed1529`, only when the log has no past workouts) writes about a year of
+  real-looking events up to yesterday: his 6-day plan, missed days, two short breaks, skipped exercises and sets, bad and
+  good days, double progression from a year-ago to now weights (`NF_SEED_KG`), RIR, start times, and morning weigh-ins
+  (about 58 kg to 61 kg). Every event has `p.src = "seed"`; `syncMonth` and `monthlyBackup` never upload those.
+  Today stays empty. The last 3 days before today are never missed.
+- home/live.js: N4DAY gets a record for every day from the first workout to today (ring calendar reaches back);
+  `w5data` (Progress tab) is rebuilt from the log: sets per muscle from FOCUS (main 1, helpers half), Strength and
+  Records from real sets. The old made-up W5LIFTS version only runs with ?demo=1.
