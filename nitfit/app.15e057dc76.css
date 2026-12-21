@@ -3864,3 +3864,13 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 
 /* 15.23: room under the last month so it is not tucked when you reach the end */
 .n4[data-n4^="n4h_"] .n4-pg{padding-bottom:calc(var(--sab) + 120px)}
+/* 15.24: open stacks stick at the bottom line with CSS so they move in step with the finger (no shake) */
+.ns-g:not(.cl):not(.anim) .dc-c{position:sticky;bottom:var(--nsb,66px)}
+.ns-g .dc-c>*{transition:none}
+/* 15.24 end card: the picture fades softly into black on every side, so no edge is ever cut flat */
+.w23-art,.w23-art.l{-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 44%,transparent 76%),linear-gradient(90deg,transparent 0,#000 20%,#000 80%,transparent 100%);
+  mask-image:linear-gradient(180deg,transparent 0,#000 24%,#000 44%,transparent 76%),linear-gradient(90deg,transparent 0,#000 20%,#000 80%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.w23-hero{background:radial-gradient(60% 50% at 50% 38%,color-mix(in oklab,var(--d2) 30%,#000),#000 100%)}
+.w23-hd .w23-when{margin-top:4px}
+.w23-hd .w23-when.t{margin-top:0}

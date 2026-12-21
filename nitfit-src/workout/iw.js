@@ -1776,24 +1776,27 @@ function nsToggle(g, open) {
 document.addEventListener("click", e => { const l = e.target.closest && e.target.closest(".ns-g.cl .dc-l"); if (l) nsToggle(l.closest(".ns-g"), true); });
 ACT.nsLess = el => { const g = el.closest(".ns-g"); if (g) nsToggle(g, false); };
 function iwStack() {
+  // 15.24: the cards that reach the bottom now stick there with CSS (position: sticky), which the iPhone moves
+  // in step with your finger. Before, the script moved them a frame late, so scrolling up made them shake.
+  // The script only adds the small peek, the narrowing and the fades, which a late frame cannot make jump.
   const pg = $("#page"); if (!pg || !PAGE || !String(PAGE.kind || "").startsWith("n4h_")) return;
   iwNSPrep(pg);
-  const sab = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sab")) || 0;
-  const B = innerHeight - Math.max(sab, 14) - 52, top0 = pg.getBoundingClientRect().top, st = pg.scrollTop, P = 84; let z = 600;
-  const T = top0 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0) + 6;
+  const cs = getComputedStyle(document.documentElement), sab = parseFloat(cs.getPropertyValue("--sab")) || 0, sat = parseFloat(cs.getPropertyValue("--sat")) || 0;
+  const gap = Math.max(sab, 14) + 52; pg.style.setProperty("--nsb", gap + "px");
+  const B = pg.getBoundingClientRect().bottom - gap, top0 = pg.getBoundingClientRect().top, st = pg.scrollTop, P = 84, H = 74; let z = 600;
+  const T = top0 + sat + 6;
+  const fadeTop = (u, y, h) => { const tp = T - y; if (tp > 0) { u.style.opacity = Math.max(0, 1 - tp / h).toFixed(2); u.__on = 1; return true; } return false; };
   pg.querySelectorAll(".ns-g").forEach(g => {
     const cl = g.classList.contains("cl"), anim = g.classList.contains("anim"), l = g.querySelector(".dc-l");
-    const units = cl ? [l] : [...l.querySelectorAll(".dc-c")];
-    units.forEach(u => { u.style.zIndex = String(z--); if (anim) return;
-      const h = u.offsetHeight, y = iwOffTop(u, pg) - st + top0, o = y + h - B;
-      // 15.23: like the lock screen, a card sliding up under the page title fades away as it goes
-      const tp = T - y;
-      if (o <= 0 && tp > 0) { const f = Math.min(tp / h, 1); u.style.transform = "scale(" + (1 - .05 * f).toFixed(3) + ")"; u.style.opacity = (1 - f).toFixed(2); u.style.removeProperty("--tk"); u.__on = 1; return; }
-      if (o <= 0) { if (u.__on) { u.style.transform = ""; u.style.opacity = ""; u.style.removeProperty("--tk"); u.__on = 0; } return; }
+    const ly = iwOffTop(l, pg) - st + top0;
+    if (cl) { l.style.zIndex = String(z--); if (anim) return; l.style.transform = ""; if (!fadeTop(l, ly, l.offsetHeight) && l.__on) { l.style.opacity = ""; l.__on = 0; } }
+    else [...l.querySelectorAll(".dc-c")].forEach((u, k) => { u.style.zIndex = String(z--); if (anim) return;
+      const y = ly + k * P, o = y + H - B;   // where the card would be if it did not stick
+      if (o <= 0) { if (fadeTop(u, y, H)) { u.style.transform = ""; u.style.removeProperty("--tk"); return; }
+        if (u.__on) { u.style.transform = ""; u.style.opacity = ""; u.style.removeProperty("--tk"); u.__on = 0; } return; }
       const a = Math.min(o / P, 1), b = Math.max(0, Math.min((o - P) / P, 1)), c = Math.max(0, Math.min((o - 2 * P) / (P * .6), 1));
-      const ty = 24 * a + 16 * b - o, s = 1 - .045 * a - .045 * b;   // 15.23: the next two peek out more, like the recording
-      u.style.transform = "translateY(" + ty.toFixed(1) + "px) scale(" + s.toFixed(3) + ")"; u.style.opacity = c ? (1 - c).toFixed(2) : "";
-      u.style.setProperty("--tk", a.toFixed(2)); u.__on = 1; });
+      u.style.transform = "translateY(" + (22 * a + 16 * b).toFixed(1) + "px) scale(" + (1 - .045 * a - .045 * b).toFixed(3) + ")";
+      u.style.opacity = c ? (1 - c).toFixed(2) : ""; u.style.setProperty("--tk", a.toFixed(2)); u.__on = 1; });
     const hd = g.querySelector(".dc-mh"); if (hd) { const r = hd.getBoundingClientRect(), op = Math.max(0, Math.min(1, (B - 30 - r.bottom) / 30)); hd.style.opacity = op < 1 ? op.toFixed(2) : ""; }
   });
 }
@@ -2041,10 +2044,10 @@ function vWSum(id) {
   return '<div class="w23 kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">'
     + '<div class="w23-hero">' + (art ? '<img class="w23-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '" decoding="sync">' : "")
     + '<button class="w23-x" data-a="wsDone" aria-label="Close">' + SF.x + "</button>"
-    + '<div class="w23-hd"><span class="w23-k">Strength Training</span><h1>' + esc(s.name) + '</h1><b class="w23-big">' + (D.vol > 0 ? iwNum(D.vol) + "<small>KG</small>" : iwNum(D.reps) + "<small>REPS</small>") + "</b>"
-    + '<span class="w23-when">' + day + ", " + when + "</span>"
-    + '<div class="w23-two"><div><b>' + D.ex.length + "</b><span>Exercises</span></div><div><b>" + D.prs.length + "</b><span>" + (D.prs.length === 1 ? "New PR" : "New PRs") + "</span></div></div></div></div>"
-    + '<h2 class="w23-h">Workout Details</h2><div class="w23-grid">' + cell("Workout Time", hms) + cell("Volume", iwNum(D.vol), "KG") + cell("Sets", D.sets) + cell("Reps", iwNum(D.reps)) + "</div>"
+    + '<div class="w23-hd"><h1>' + esc(s.name) + '</h1><span class="w23-when">' + day + '</span><span class="w23-when t">' + when + "</span></div></div>"
+    // 15.24: every number sits in the one card, Exercises and New PRs too
+    + '<h2 class="w23-h">Workout Details</h2><div class="w23-grid">' + cell("Workout Time", hms) + cell("Volume", iwNum(D.vol), "KG") + cell("Sets", D.sets) + cell("Reps", iwNum(D.reps))
+    + cell("Exercises", D.ex.length) + cell(D.prs.length === 1 ? "New PR" : "New PRs", D.prs.length) + "</div>"
     + '<div class="w23-end"></div></div>';
 }
 ACT.wsDone = () => { if (STACK.length) return ACT.pageBack(); PAGE = null; STACK = []; TAB = "dashboard"; render(); };   // opened from a list: back to it
@@ -2054,7 +2057,7 @@ ACT.wsOpen = el => openPage({ kind: "wsum", id: el.dataset.id });
     pg.scrollTop = 0; }
   return r; }; }
 // ending a workout now shows its summary
-{ const _fn22 = finishNow; finishNow = function () { const s = activeSession(); const id = s && s.id; _fn22.apply(this, arguments); if (id && S.sessions[id] && S.sessions[id].endTs) { PAGE = null; STACK = []; openPage({ kind: "wsum", id }); } }; }
+{ const _fn22 = finishNow; finishNow = function () { const s = activeSession(); const id = s && s.id; _fn22.apply(this, arguments); if (id && S.sessions[id]) { PAGE = null; STACK = []; openPage({ kind: "wsum", id }); } }; }
 
 // =====================================================================================
 // 15.23 one workout from a list (Sets, Workouts and muscle pages): its own page, not the end-of-workout
