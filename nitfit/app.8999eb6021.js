@@ -811,8 +811,9 @@ async function nfSeed() {
       const kg = 58 + 3 * Math.pow(p, .9) + Math.sin(i / 9) * .25 + (R() - .5) * .6 - (off ? .4 : 0);
       ev("weight.logged", d, at(d, 6, 20 + Math.floor(R() * 50)), { kg: Math.round(kg * 10) / 10 });
     }
-    const dk = DAYMAP[dow(d)]; if (!dk || off || R() < .07) continue;
-    const day = R(), short = day < .1, low = day < .28, easy = day > .9;
+    const dk = DAYMAP[dow(d)]; const last = i >= N - 3;   // the last few days are always trained, so this week reads as real
+    if (!dk || off || (!last && R() < .07)) continue;
+    const day = last ? .5 + R() * .5 : R(), short = day < .1, low = day < .28, easy = day > .9;
     const items = DAYS[dk].items.map(it => Object.assign({}, it, { n: it.p5 && p > .55 ? it.p5 : it.sets }));
     const evening = R() < .06, t0 = at(d, evening ? 18 : 7 + Math.floor(R() * 2), Math.floor(R() * 50));
     const ses = ev("session.started", d, t0, { v2: 1, dayKey: dk, name: DAYS[dk].name, items: items.map(it => Object.assign({}, it)) });
