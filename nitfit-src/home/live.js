@@ -48,6 +48,7 @@ function lvSync() {
     r.t = main ? LV_KIND(main.dayKey || "") : ""; r.n = main ? lvSesName(main) : "";
     r.h = main ? new Date(main.startTs).getHours() : 7; r.m = ses.reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0);
     r.f = plan ? Math.min(1, r.s / plan) : Math.min(1, r.s / 18);     // the same maths as the Workout tab: sets done / sets planned
+    r.f = Math.min(.95, r.f);   // 15.26 (Nit): never 100 until the real Training score algorithm exists
   });
   const dk = dayKeyFor(T), tr = N4DAY[T];
   if (tr && !tr.s && dk && planFor(dk).length) tr.pl = { t: LV_KIND(dk), x: planFor(dk).length };

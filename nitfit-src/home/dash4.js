@@ -202,7 +202,9 @@ function n4dial(size, w, f, kcls, arrow, still) {
   let s = '<svg class="dsv ' + kcls + '"' + (still ? "" : ' data-f="' + f.toFixed(5) + '" data-off="' + off.toFixed(3) + '" data-rot="' + rot.toFixed(3) + '"')
     + ' width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '">'
     + '<circle cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="var(--trk)" stroke-width="' + w + '"/>';
-  if (f > 0) s += '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="var(--c)" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(3)
+  // 15.26: a full ring is drawn as one whole circle, so it closes with no notch or gap
+  if (f >= .999) s += '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="var(--c)" stroke-width="' + w + '"/>';
+  else if (f > 0) s += '<circle class="arc" cx="' + m + '" cy="' + m + '" r="' + r.toFixed(2) + '" fill="none" stroke="var(--c)" stroke-width="' + w + '" stroke-linecap="round" stroke-dasharray="' + c.toFixed(3)
     + '" stroke-dashoffset="' + (still ? off : c).toFixed(3) + '" transform="rotate(' + (-90 + half).toFixed(4) + " " + m + " " + m + ')"' + (still ? "" : ' style="transition:stroke-dashoffset .9s cubic-bezier(.25,.46,.2,1)"') + "/>";
   if (arrow && f > .004) s += '<g class="dbg" style="transform-origin:' + m + "px " + m + "px;" + (still ? "transform:rotate(" + rot + "deg)" : "transition:transform .9s cubic-bezier(.25,.46,.2,1)") + '"><g transform="translate(' + m + " " + (m - r).toFixed(2) + ") scale(" + (w / 19).toFixed(3)
     + ')"><g' + (still ? "" : ' class="n4-pop"') + '><path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>';
@@ -344,7 +346,7 @@ function n4calHTML() {
     for (let k = 1; k <= n; k++) {
       const iso = n4iso(new Date(y, mo, k)), rec = N4DAY[iso], fu = iso > N4TODAY;
       h += '<button class="n4-cd' + (fu ? " n4-fu" : "") + (iso === N4TODAY ? " n4-td" : "") + (iso === cur ? " n4-cur" : "") + '"' + (rec && !fu ? ' data-a="n4calday" data-d="' + iso + '"' : "")
-        + "><b>" + k + "</b>" + n4dial(36, 9, rec && !fu ? rec.f : 0, "n4-k-score", false, true) + "</button>";
+        + "><b>" + k + "</b>" + n4dial(36, 6, rec && !fu ? rec.f : 0, "n4-k-score", false, true) + "</button>";
     }
     h += "</div></section>"; d = new Date(y, mo + 1, 1);
   }

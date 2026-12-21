@@ -2505,6 +2505,18 @@ img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
 .w8-on .w8-name{opacity:1}
 .xf-seg button,.xf-save,.xf-c{display:flex;align-items:center;justify-content:center;text-align:center}
 .xf-save{width:100%}
+/* 15.26 (Nit): the open card's body fades out before the card's bottom edge, so a hand or forearm is never cut straight */
+img.w7-art{-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 43%,transparent 59%);mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 43%,transparent 59%)}
+img.w7-art.w7-artl{-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 46%,transparent 62%);mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 46%,transparent 62%)}
+/* 15.26 (Nit): the ring calendar like Apple's: thin rings, a quiet track, room between rows, no rings on days still to come */
+#n4cal .n4-k-score{--trk:color-mix(in oklab,var(--c-score) 20%,#1c1c1e)}
+#n4cal .n4-cg{row-gap:14px}
+#n4cal .n4-cd{gap:6px}
+#n4cal .n4-cd svg{width:36px;height:36px}
+#n4cal .n4-cd.n4-fu svg{visibility:hidden}
+#n4cal .n4-cd.n4-fu b{color:rgba(235,235,245,.45)}
+#n4cal .n4-cm{padding-top:28px}
+img.w7-art.w7-artl{-webkit-mask-image:linear-gradient(180deg,transparent 0%,transparent 7%,#000 26%,#000 46%,transparent 62%);mask-image:linear-gradient(180deg,transparent 0%,transparent 7%,#000 26%,#000 46%,transparent 62%)}
 
 /* ===== 15.7: Apple's own fonts everywhere (SF Pro, SF Pro Rounded for numbers) ===== */
 :root,html[data-theme="dark"],html[data-theme="light"],html[data-theme]{--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",sans-serif;--iwr:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
@@ -3880,3 +3892,46 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .iw-row.ph .pf svg{width:46px;height:46px}
 .ifig{overflow:visible}
 #sheet .iw-lr .iw-lt.w .ifig{color:inherit!important;width:34px;height:34px}
+/* ===== 15.26 day page (Nit, 21 Dec): neutral app colours outside, no faded day tints. Only the workout itself is in colour. */
+.dp-ey{color:rgba(235,235,245,.6)}
+.dp-hd h1 .nw{white-space:nowrap}
+.dp-grid b{color:#fff}
+.dp-n{color:#fff;background:rgba(118,118,128,.24)}
+.dp-n.w{font:600 13px var(--sans);color:rgba(235,235,245,.6)}
+.dp-r.ss1::after,.dp-r.ss2::after{background:rgba(235,235,245,.3);opacity:1}
+.dp-r.ss1 .dp-n,.dp-r.ss2 .dp-n{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(235,235,245,.35)}
+.dp-go{position:sticky;left:auto;right:auto;bottom:0;margin:18px -16px 0;padding:12px 16px calc(var(--sab) + 12px);background:linear-gradient(180deg,rgba(0,0,0,0),#000 22px);border-top:0}
+.dp-btn,.ws-go .dp-btn{background:#fff;color:#000}
+.kd-legs .dp-btn:not(.soft),.kd-legs .ws-go .dp-btn{color:#000}
+.dp-btn.soft{background:rgba(118,118,128,.28);color:#fff}
+/* ===== 15.26 end card: picture whole on top, one glass card below it ===== */
+.w26{position:relative;min-height:100%;background:#000;color:#fff;font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+.w26:before{content:"";position:absolute;left:-20%;right:-20%;top:-6%;height:78vh;background:radial-gradient(50% 46% at 50% 44%,color-mix(in oklab,var(--d2) 34%,transparent),transparent 100%);pointer-events:none}
+.w26-bar{position:absolute;z-index:4;left:16px;right:16px;top:calc(var(--sat) + 8px);display:flex;justify-content:space-between}
+.w26-b{width:44px;height:44px;border-radius:22px;border:0;display:grid;place-items:center;color:#fff;background:rgba(120,120,128,.24);-webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.22)}
+.w26-b svg{width:19px;height:19px}
+.w26-b:active{transform:scale(.94)}
+.w26-hero{position:relative;height:calc(var(--sat) + min(60vh,540px));overflow:hidden}
+.w26-art{position:absolute;left:50%;top:calc(var(--sat) + 22px);width:min(112vw,520px);height:auto;transform:translateX(-50%);pointer-events:none;
+  -webkit-mask-image:linear-gradient(180deg,#000 0,#000 50%,transparent 66%),linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 50%,transparent 66%),linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%);
+  -webkit-mask-composite:source-in;mask-composite:intersect}
+.w26-hero.l .w26-art{width:auto;height:calc(min(60vh,540px) + 20px);top:calc(var(--sat) + 6px);
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 80%,transparent 98%);mask-image:linear-gradient(180deg,transparent 0,#000 14%,#000 80%,transparent 98%)}
+.w26-card{position:relative;z-index:3;margin:-58px 16px 0;padding:20px 20px 22px;border-radius:28px;background:rgba(44,44,48,.46);
+  -webkit-backdrop-filter:blur(28px) saturate(170%);backdrop-filter:blur(28px) saturate(170%);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.1),0 18px 40px rgba(0,0,0,.45)}
+.w26-k{display:block;font:500 15px var(--sans);color:rgba(235,235,245,.6)}
+.w26-card h1{margin:2px 0 0;font:700 28px/1.15 var(--sans);letter-spacing:-.4px}
+.w26-when{display:block;margin-top:4px;font:400 15px var(--sans);color:rgba(235,235,245,.6)}
+.w26-grid{display:grid;grid-template-columns:repeat(3,1fr);row-gap:16px;column-gap:10px;margin-top:16px;padding-top:16px;border-top:.5px solid rgba(255,255,255,.14)}
+.w26-grid div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.w26-grid span{font:400 13px var(--sans);color:rgba(235,235,245,.6);white-space:nowrap}
+.w26-grid b{font:600 22px/1.15 var(--iwr);color:#fff;font-variant-numeric:tabular-nums;letter-spacing:-.3px;white-space:nowrap}
+.w26-grid b small{font:600 13px var(--iwr);margin-left:2px;color:rgba(235,235,245,.6)}
+/* 15.26 mini player, warm-up and cool-down: the figure stands white on a deep day-colour tile, like the muscle picture on an exercise */
+#mini .m19-i.e{background:radial-gradient(120% 120% at 30% 20%,var(--p1,#3a3a3c) 0%,var(--p2,#1c1c1e) 70%,#0b0b0c 100%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.25)}
+#mini .m19-i.e svg{width:28px!important;height:28px!important;color:#fff!important}
+.w26-art{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 56%,transparent 78%),linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0,#000 56%,transparent 78%),linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
+.w26-card{background:rgba(58,58,64,.36)}

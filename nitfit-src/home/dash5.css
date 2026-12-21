@@ -286,3 +286,15 @@ img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
 .w8-on .w8-name{opacity:1}
 .xf-seg button,.xf-save,.xf-c{display:flex;align-items:center;justify-content:center;text-align:center}
 .xf-save{width:100%}
+/* 15.26 (Nit): the open card's body fades out before the card's bottom edge, so a hand or forearm is never cut straight */
+img.w7-art{-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 43%,transparent 59%);mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 43%,transparent 59%)}
+img.w7-art.w7-artl{-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 46%,transparent 62%);mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 46%,transparent 62%)}
+/* 15.26 (Nit): the ring calendar like Apple's: thin rings, a quiet track, room between rows, no rings on days still to come */
+#n4cal .n4-k-score{--trk:color-mix(in oklab,var(--c-score) 20%,#1c1c1e)}
+#n4cal .n4-cg{row-gap:14px}
+#n4cal .n4-cd{gap:6px}
+#n4cal .n4-cd svg{width:36px;height:36px}
+#n4cal .n4-cd.n4-fu svg{visibility:hidden}
+#n4cal .n4-cd.n4-fu b{color:rgba(235,235,245,.45)}
+#n4cal .n4-cm{padding-top:28px}
+img.w7-art.w7-artl{-webkit-mask-image:linear-gradient(180deg,transparent 0%,transparent 7%,#000 26%,#000 46%,transparent 62%);mask-image:linear-gradient(180deg,transparent 0%,transparent 7%,#000 26%,#000 46%,transparent 62%)}

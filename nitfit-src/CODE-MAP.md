@@ -119,3 +119,17 @@ screen was opened in a browser at phone width.
 - Records / Last Time / Swap / Notes sheets: `#sheet.mid` is 75% tall; with the keyboard up it shrinks to fit (visualViewport `fit` in iw.js).
 - History month stacks: `iwNSPrep`, `nsToggle`, `iwStack` (folded slivers, bottom tuck, top fade).
 - Test switch: `?demo=1` shows the sample weeks even when real workouts exist (home/live.js).
+
+## 15.26 (21 Dec 2026)
+- Warm-up and cool-down: A and B days have their own four moves (`IWPH.w.list.chestB` etc.); `iwPhList` picks by day key.
+  Header figure per day from `IWHDF` (never the runner). Figures: `IWICO`/`IWICV`/`IWICN` in iw.js (Gemini set; my
+  redraws kept only for dead hang, glute bridge, band dislocate, neck side stretch).
+- Mini player on warm-up/cool-down: "Move n of 4", real progress ring, white figure on a day-colour tile.
+- End card (`vWSum`, last copy at the end of iw.js, CSS `.w26`): picture on top, one glass card with everything, share button
+  (`ACT.wsShare`). `ACT.finish` and `ACT.finishDone` never throw a workout away any more, so the card always shows.
+- Trump Card row in the three-line menu (`ACT.iwTrump`, does nothing yet).
+- Notes and other 75% sheets: with the keyboard up the top edge stays put (height = 75% minus the keyboard).
+- Workout tab: the first card is always today (`w7days`). Day page (`vPreview`): neutral colours, sets only, sticky Start.
+- Training score: `r.f` capped at 0.95 in live.js until the real algorithm; `n4dial` draws a full ring as one circle.
+- Ring calendar: thinner rings (`n4dial(36, 6 ...)`), no rings on future days.
+- Strength graph: always about 90 days; sample history fills the weeks before his first logged workout of that exercise.

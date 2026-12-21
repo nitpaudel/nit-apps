@@ -69,8 +69,7 @@ document.addEventListener("click", e => { if (W7BLOCK && Date.now() - W7BLOCK < 
 
 function w7days() {
   const d = today(), act = activeSession();
-  const doneToday = sessionsSorted().some(s => s.d === d && s.endTs && sessionSets(s.id).length);
-  const s0 = act || !doneToday ? d : addDays(d, 1), out = [];
+  const s0 = d, out = [];   // 15.26 (Nit): today is always the first card and says Today, even after a workout today
   for (let i = 0; i < 7; i++) {
     const x = addDays(s0, i), k = dayKeyFor(x);
     const when = x === d ? "Today" : x === addDays(d, 1) ? "Tomorrow" : WEEKDAYS[dow(x)];
