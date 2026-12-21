@@ -3874,3 +3874,9 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .w23-hero{background:radial-gradient(60% 50% at 50% 38%,color-mix(in oklab,var(--d2) 30%,#000),#000 100%)}
 .w23-hd .w23-when{margin-top:4px}
 .w23-hd .w23-when.t{margin-top:0}
+/* 15.25: the new figures. No glow behind the big one on the warm-up and cool-down cards, just the figure */
+.iw-ph .phic{background:none!important;filter:none!important}
+.iw-ph .phic .ifig,.iw-ph.cool .phic svg{width:96px;height:96px}
+.iw-row.ph .pf svg{width:46px;height:46px}
+.ifig{overflow:visible}
+#sheet .iw-lr .iw-lt.w .ifig{color:inherit!important;width:34px;height:34px}
