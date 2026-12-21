@@ -882,9 +882,12 @@ ACT.session = el => openPage({ kind: "session", id: el.dataset.id });
 // ===== Demo data =====
 // Lives in memory only. Nothing is ever written to the event log, so your real
 // backup is untouched and switching it off puts the app straight back to empty.
-let DEMO = (() => { try { return localStorage.getItem("nitfit:demo") !== "0"; } catch (_) { return true; } })();
+// 15.27 (Nit, 21 Dec): the app starts plain, like a brand new user. Sample weeks only come with the
+// hidden test switch ?demo=1 in the address. NF_DEMO tells every other file the same.
+let DEMO = /[?&]demo=1/.test(location.search);
+const NF_DEMO = DEMO;
 ACT.demoTog = () => {
-  DEMO = !DEMO; try { localStorage.setItem("nitfit:demo", DEMO ? "1" : "0"); } catch (_) {}
+  DEMO = !DEMO;
   rebuild(); haptic(); toast(DEMO ? "Demo data on" : "Demo data off"); render(); if (PAGE) renderPage();
 };
 const dhash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; };

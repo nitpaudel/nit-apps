@@ -560,7 +560,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.26";
+const APP_VERSION = "15.27";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -1657,9 +1657,12 @@ ACT.session = el => openPage({ kind: "session", id: el.dataset.id });
 // ===== Demo data =====
 // Lives in memory only. Nothing is ever written to the event log, so your real
 // backup is untouched and switching it off puts the app straight back to empty.
-let DEMO = (() => { try { return localStorage.getItem("nitfit:demo") !== "0"; } catch (_) { return true; } })();
+// 15.27 (Nit, 21 Dec): the app starts plain, like a brand new user. Sample weeks only come with the
+// hidden test switch ?demo=1 in the address. NF_DEMO tells every other file the same.
+let DEMO = /[?&]demo=1/.test(location.search);
+const NF_DEMO = DEMO;
 ACT.demoTog = () => {
-  DEMO = !DEMO; try { localStorage.setItem("nitfit:demo", DEMO ? "1" : "0"); } catch (_) {}
+  DEMO = !DEMO;
   rebuild(); haptic(); toast(DEMO ? "Demo data on" : "Demo data off"); render(); if (PAGE) renderPage();
 };
 const dhash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; };
@@ -3333,6 +3336,8 @@ function n4wmap() {
   try { Object.keys(S.weights || {}).forEach(k => { const w = S.weights[k]; if (w && +w.kg && !w.demo) m[k] = Math.round(+w.kg * 10) / 10; }); } catch (e) {}
   return m;
 }
+// 15.27: the first weigh-in month, or this month when there are none yet
+const n4wfirst = () => Object.keys(n4wmap()).sort()[0] || N4TODAY;
 function n4wprev(m, iso) {   // the weigh-in before iso (sorted keys, binary search: fast for a year of days)
   if (!m.__k) Object.defineProperty(m, "__k", { value: Object.keys(m).sort() });
   const k = m.__k; let lo = 0, hi = k.length - 1, b = null;
@@ -3367,7 +3372,7 @@ function n4wiBody() {
   else hd += '<b class="n4-no">No weigh-in</b><em>You did not weigh in this day</em></div>';
   // one month
   const y = +mon.slice(0, 4), mo = +mon.slice(5, 7) - 1, n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 7 - n4wsd()) % 7;
-  const first = Object.keys(N4WT).sort()[0].slice(0, 7), canPrev = mon > first, canNext = mon < N4TODAY.slice(0, 7);
+  const first = n4wfirst().slice(0, 7), canPrev = mon > first, canNext = mon < N4TODAY.slice(0, 7);
   let g = ""; for (let i = 0; i < lead; i++) g += "<i></i>";
   let got = 0, past = 0;
   for (let k = 1; k <= n; k++) {
@@ -3402,7 +3407,7 @@ ACT.n4wmon = el => {
   if (!PAGE || PAGE.kind !== "n4weighin") return;
   const cur = PAGE.wmon || (PAGE.wsel || N4TODAY).slice(0, 7), dir = +el.dataset.m;
   const d = new Date(+cur.slice(0, 4), +cur.slice(5, 7) - 1 + dir, 1), nm = n4iso(d).slice(0, 7);
-  if (nm > N4TODAY.slice(0, 7) || nm < Object.keys(N4WT).sort()[0].slice(0, 7)) return;
+  if (nm > N4TODAY.slice(0, 7) || nm < n4wfirst().slice(0, 7)) return;
   PAGE.wmon = nm; haptic(); n4wiRedraw(dir < 0 ? "n4-inl" : "n4-inr");
 };
 // after a weight is saved, the Weigh-in page shows it straight away
@@ -3482,7 +3487,7 @@ function n4xBuild(k) {
 // tap a day to open it. Share: a picture of the day's weight and date for the iPhone share sheet.
 // ---------------------------------------------------------------------------
 function n4wcalHTML() {
-  const m = n4wmap(), first = Object.keys(N4WT).sort()[0], cur = (PAGE && PAGE.wsel) || N4TODAY;
+  const m = n4wmap(), first = n4wfirst(), cur = (PAGE && PAGE.wsel) || N4TODAY;
   let d = n4dt(first.slice(0, 8) + "01"); const end = n4dt(N4TODAY); let h = "";
   while (d.getFullYear() < end.getFullYear() || d.getFullYear() === end.getFullYear() && d.getMonth() <= end.getMonth()) {
     const y = d.getFullYear(), mo = d.getMonth(), n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 7 - n4wsd()) % 7;
@@ -4739,7 +4744,7 @@ function lvSync() {
   // 1) training fields of each day (the steps and kcal of the sample day stay)
   Object.keys(N4DAY).forEach(d => { const r = N4DAY[d]; Object.assign(r, { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0 }); delete r.pl; });
   Object.keys(D).forEach(d => {
-    const r = N4DAY[d] = N4DAY[d] || { k: 300, kt: 1100, st: 4000, di: 2.9, el: 10 }, day = D[d], ses = Object.values(day.ses);
+    const r = N4DAY[d] = N4DAY[d] || (NF_DEMO ? { k: 300, kt: 1100, st: 4000, di: 2.9, el: 10 } : { k: 0, kt: 0, st: 0, di: 0, el: 0 }), day = D[d], ses = Object.values(day.ses);
     const per = {}; day.sets.forEach(x => { per[x.exId] = (per[x.exId] || 0) + 1; });
     const main = ses.sort((a, b) => sessionSets(b.id).length - sessionSets(a.id).length)[0];
     const plan = main && main.items ? main.items.reduce((a, it) => a + (it.n || it.sets || 0), 0) : 0;
@@ -4871,6 +4876,7 @@ function lvBelow(kind, mus) {
   N4RK.forEach(r => {
     const ds = lvRangeDays(r), t = LV_TITLE[r], ses = lvSesRows(ds, r === "Y" || r === "6M" ? 60 : 40), ex = lvExRows(ds, 40, mus);
     const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
+    if (!NF_DEMO && !ses && !ex) { out[r] = kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r4/m-' + mus + '.webp" alt=""></div>' : ""; return; }   // 15.27: nothing logged, no list
     if (kind === "mus") out[r] = (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r4/m-' + mus + '.webp" alt=""></div>' : "")
       + '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
     else if (kind === "work") out[r] = '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>";
@@ -4883,6 +4889,7 @@ function lvBelow(kind, mus) {
 
 // ---------- weight: the sample weigh-ins run up to yesterday, and Scale weight reads them (plus his own) ----------
 (function lvWeighFill() {
+  if (!NF_DEMO) return;   // 15.27: no sample weigh-ins without ?demo=1
   const ks = Object.keys(N4WT).sort(); let d = ks[ks.length - 1], v = N4WT[d]; const T = window.N4REAL;
   while ((d = n4add(d, 1)) < T) { let a = (+d.replace(/-/g, "") * 2654435761) >>> 0; const r = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
     if (r() < .22) continue; v = Math.round((v + .012 + (r() - .5) * .5) * 10) / 10; N4WT[d] = v; }
@@ -4890,7 +4897,7 @@ function lvBelow(kind, mus) {
 function lvScale() {
   const P = N4P.n4scale; if (!P || !P.i) return; const m = n4wmap(), T = N4REAL, td = n4dt(T), mon = n4wsd(), R = {};
   const keys = Object.keys(m).filter(k => k <= T).sort(), last = keys[keys.length - 1], lv = last ? m[last] : 0;
-  const lbl = last === T ? "Today" : last ? LV_SAB[n4dt(last).getDay()] + " " + n4dt(last).getDate() + " " + LV_MAB[n4dt(last).getMonth()] : "No weigh-ins";
+  const lbl = last === T ? "Today" : last ? LV_SAB[n4dt(last).getDay()] + " " + n4dt(last).getDate() + " " + LV_MAB[n4dt(last).getMonth()] : "Today";
   const trail = vals => vals.map((v, i) => { if (!v) return 0; const w = vals.slice(Math.max(0, i - 6), i + 1).filter(Boolean); return Math.round(w.reduce((a, b) => a + b, 0) / w.length * 1000) / 1000; });
   const mk = (bars, xl, vl, tips) => { const nz = bars.filter(Boolean), lo = Math.floor(Math.min(...nz, lv || 60) - 1), hi = Math.ceil(Math.max(...nz, lv || 60) + 1), mx = hi + ((hi - lo) % 2);
     return { kind: "bars", line: true, nodots: true, label: lbl, value: lv ? lv.toFixed(1) : "--", bars, av: trail(bars), min: lo, max: mx, ticks: [lo, (lo + mx) / 2, mx], bw: .66, xl, vl, tips, avg: { v: 0, text: "", label: "Average" } }; };
@@ -4912,7 +4919,17 @@ function lvScaleCard(html) {
   const r = LV_SCALE; if (!r) return html;
   const X = i => 4 + i * 310 / 29, Y = v => 160 - (v - r.min) / (r.max - r.min) * 150, pts = [], apts = [];
   let prev = null; r.bars.forEach((v, i) => { const u = v || prev; if (u) { pts.push([X(i), Y(u)]); apts.push([X(i), Y(r.av[i] || u)]); prev = u; } });
-  if (pts.length < 2) return html;
+  if (pts.length < 2) {   // 15.27: fewer than two weigh-ins, an empty graph with only the date axis
+    const mo0 = [...Array(30)].map((_, i) => n4add(N4REAL, i - 29)), lab0 = i => n4dt(mo0[i]).getDate() + " " + LV_MAB[n4dt(mo0[i]).getMonth()];
+    let tk0 = ""; for (let i = 0; i < 30; i++) tk0 += i === 0 || i === 15 || i === 29 ? '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="161" y2="169" stroke="rgba(235,235,245,.45)" stroke-width="1.6" stroke-linecap="round"/>' : '<circle cx="' + X(i).toFixed(1) + '" cy="165" r=".9" fill="rgba(235,235,245,.32)"/>';
+    const one = pts.length ? '<circle cx="' + pts[0][0].toFixed(1) + '" cy="' + pts[0][1].toFixed(1) + '" r="4.6" fill="var(--c)" stroke="#1C1C1E" stroke-width="2"/>' : "";
+    const svg0 = '<svg class="n4-scg" viewBox="0 0 318 188" preserveAspectRatio="none" width="100%" height="188">' + one + tk0
+      + '<text x="3.0" y="183" class="n4-sct">' + lab0(0) + '</text><text x="164.3" y="183" class="n4-sct" text-anchor="middle">' + lab0(15) + '</text><text x="315.0" y="183" class="n4-sct" text-anchor="end">' + lab0(29) + "</text></svg>";
+    const av0 = pts.length ? r.value : "--";
+    return html.replace(/<svg class="n4-scg"[\s\S]*?<\/svg>/, svg0)
+      .replace(/(<i class="n4-dot"><\/i>)[^<]*(<\/span><b class="n4-cc">)[\d.-]+/, "$1" + (pts.length ? r.label : "Today") + "$2" + r.value)
+      .replace(/(<i class="n4-dot n4-g"><\/i>Average<\/span><b>)[\d.-]+/, "$1" + av0);
+  }
   const d = n4smooth(pts), da = n4smooth(apts), avg = Math.round(r.bars.filter(Boolean).reduce((a, b) => a + b, 0) / Math.max(1, r.bars.filter(Boolean).length) * 10) / 10;
   const l = pts[pts.length - 1], la = apts[apts.length - 1], mo = [...Array(30)].map((_, i) => n4add(N4REAL, i - 29)), lab = i => n4dt(mo[i]).getDate() + " " + LV_MAB[n4dt(mo[i]).getMonth()];
   let tk = ""; for (let i = 0; i < 30; i++) tk += i === 0 || i === 15 || i === 29 ? '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="161" y2="169" stroke="rgba(235,235,245,.45)" stroke-width="1.6" stroke-linecap="round"/>' : '<circle cx="' + X(i).toFixed(1) + '" cy="165" r=".9" fill="rgba(235,235,245,.32)"/>';
@@ -4927,7 +4944,7 @@ function lvScaleCard(html) {
 }
 
 // ---------- muscle cards: live numbers, and a tap opens that muscle's page ----------
-{ const _ly = n4layout; n4layout = function (h) { h = h.replace(/<!--c:m-[\w-]+-->[\s\S]*?<!--\/c-->/g, "").replace(/(<!--c:scale-->)([\s\S]*?)(<!--\/c-->)/, (_, a, b, c) => a + lvScaleCard(b) + c); return _ly.call(this, h); }; }
+{ const _ly = n4layout; n4layout = function (h) { h = h.replace(/<!--c:m-[\w-]+-->[\s\S]*?<!--\/c-->/g, "").replace(/(<!--c:scale-->)([\s\S]*?)(<!--\/c-->)/, (_, a, b, c) => a + lvScaleCard(b) + c); return _ly.call(this, lvCal35(h)); }; }
 { const _cd = n4card; n4card = function (id) { let h = _cd.apply(this, arguments);
   if (id.startsWith("m-")) h = h.replace('data-a="n4soon"', 'data-a="n4go" data-k="n4m_' + id.slice(2) + '"'); return h; }; }
 // the old sample pages for Lats and Side Delts follow the new ones
@@ -4942,6 +4959,36 @@ function lvScaleCard(html) {
 { const _rb = rebuild; rebuild = function () {
   if (!/[?&]demo=1/.test(location.search)) return _rb.apply(this, arguments);
   const ev = EV; EV = []; try { return _rb.apply(this, arguments); } finally { EV = ev; } }; }
+
+// =====================================================================================
+// 15.27 (Nit, 21 Dec): a plain app with zero data, like a brand new user. No sample steps, calories,
+// sleep, weigh-ins, measurements or sets. Numbers read 0 (weight reads --) until he logs his own.
+// The hidden test switch ?demo=1 brings all the samples back. His own saved log is never touched.
+// =====================================================================================
+// the Weigh-in card's 5 weeks of dots, from the real weigh-ins (the builder baked sample dots in)
+function lvCal35(h) {
+  const m = n4wmap(); let c = "";
+  for (let i = 34; i >= 0; i--) { const d = n4add(N4REAL, -i), st = n4wstate(m, d); c += '<i class="' + (st === "up" ? "n4-y" : st === "dn" ? "n4-dn" : st === "td" ? "n4-t" : "") + '"></i>'; }
+  return h.replace(/(<div class="n4-cal35">)[\s\S]*?(<\/div>)/g, "$1" + c + "$2");
+}
+if (!NF_DEMO) {
+  Object.keys(N4WT).forEach(k => delete N4WT[k]);
+  Object.keys(N4DAY).forEach(d => { Object.assign(N4DAY[d], { k: 0, kt: 0, st: 0, di: 0, el: 0 }); delete N4DAY[d]._kb; });
+  Object.keys(N4XH).forEach(k => delete N4XH[k]);
+  N4MEAS0.forEach(x => { x.v = 0; });
+  // calories: 0 unless his Fitbit has synced that day
+  { const _kc = n4kcal; n4kcal = function (rec, iso) {
+    const gd = typeof n4ghDay === "function" ? n4ghDay(iso) : null;
+    if (gd && (gd.h || gd.k != null || gd.kt != null)) return _kc.apply(this, arguments);
+    rec.k = 0; rec.kt = 0; return Array(96).fill(0); }; }
+  // sleep: 0 unless his Fitbit has it
+  { const _sl = n4sleep; n4sleep = function (d) { const gs = typeof n4ghDay === "function" && n4ghDay(d); return gs && gs.sl ? _sl.apply(this, arguments) : 0; }; }
+}
+// the Insights page has its own copy of the cards: same live muscle numbers, weigh-in dots and Scale weight
+{ const _vp2 = vPage4; vPage4 = function (k) { let h = _vp2.apply(this, arguments); if (k !== "n4insights") return h;
+  const c = n4c();
+  h = h.replace(/<!--c:(m-[\w-]+)-->[\s\S]*?<!--\/c-->/g, (_, id) => n4card(id, c)).replace(/(<!--c:scale-->)([\s\S]*?)(<!--\/c-->)/, (_, a, b, e) => a + lvScaleCard(b) + e);
+  return lvCal35(h); }; }
 
 // picture-only: the muscle each exercise mainly works (scoring still uses TAGS)
 const FOCUS = {"squat":["Quads","Glutes"],"smith_squat":["Quads","Glutes"],"leg_press":["Quads"],"leg_press_high":["Glutes","Hamstrings"],"bulgarian":["Quads","Glutes"],"leg_ext":["Quads"],"leg_curl":["Hamstrings"],"rdl":["Hamstrings","Glutes"],"good_morning":["Hamstrings","Lower Back"],"hip_thrust":["Glutes"],"abductor":["Glutes"],"calf_standing":["Calves"],"calf_seated":["Calves"],"back_ext":["Lower Back"],"lunge":["Quads","Glutes"],"neck_flex":["Neck"],"neck_side":["Neck"],"neck_ext":["Neck"],"inc_smith_press":["Upper Chest"],"inc_db_press":["Upper Chest"],"mach_inc_press":["Upper Chest"],"mach_inc_fly":["Upper Chest"],"cable_fly_low":["Upper Chest"],"inc_bb_bench":["Upper Chest"],"landmine_press":["Upper Chest"],"flat_db_press":["Mid Chest"],"flat_smith":["Mid Chest"],"bb_bench":["Mid Chest"],"mach_chest_press":["Mid Chest"],"pec_deck":["Mid Chest"],"cable_fly_mid":["Mid Chest"],"pushup":["Mid Chest"],"cable_fly_high":["Lower Chest","Mid Chest"],"dip":["Lower Chest","Triceps"],"preacher_curl":["Biceps"],"incline_curl":["Biceps"],"db_curl":["Biceps"],"cable_curl":["Biceps"],"ez_curl":["Biceps"],"bayesian_curl":["Biceps"],"spider_curl":["Biceps"],"conc_curl":["Biceps"],"rope_hammer":["Biceps","Forearms"],"hammer_curl":["Biceps","Forearms"],"tri_overhead":["Triceps"],"tri_pushdown":["Triceps"],"rope_pushdown":["Triceps"],"skullcrusher":["Triceps"],"ez_skull":["Triceps"],"jm_press":["Triceps"],"cg_bench":["Triceps"],"db_oh_ext":["Triceps"],"cable_kickback":["Triceps"],"reverse_curl":["Forearms"],"wrist_curl":["Forearms"],"rev_wrist_curl":["Forearms"],"pullup":["Lats"],"chinup":["Lats"],"pulldown":["Lats"],"pulldown_close":["Lats"],"sa_pulldown":["Lats"],"rope_pullover":["Lats"],"straight_arm":["Lats"],"db_row":["Lats"],"meadows_row":["Lats"],"chest_sup_row":["Upper Back","Lats"],"cable_row":["Upper Back","Lats"],"mach_row":["Upper Back","Lats"],"tbar_row":["Upper Back","Lats"],"bb_row":["Upper Back","Lats"],"seal_row":["Upper Back","Lats"],"wide_cable_row":["Upper Back","Rear Delts"],"y_raise":["Upper Back","Traps"],"shrug":["Traps"],"bb_shrug":["Traps"],"deadlift":["Hamstrings","Glutes","Lower Back"],"cable_ohp_1arm":["Front Delts","Side Delts"],"bb_ohp":["Front Delts","Side Delts"],"db_ohp":["Front Delts","Side Delts"],"mach_shoulder_press":["Front Delts","Side Delts"],"arnold_press":["Front Delts","Side Delts"],"landmine_ohp":["Front Delts","Side Delts"],"cable_lat_raise":["Side Delts"],"db_lat_raise":["Side Delts"],"mach_lat_raise":["Side Delts"],"upright_row":["Side Delts","Traps"],"rev_pec_deck":["Rear Delts"],"db_rear_fly":["Rear Delts"],"face_pull":["Rear Delts"],"plank":["Abs"],"hang_leg_raise":["Lower Abs"],"cable_crunch":["Upper Abs"],"ab_wheel":["Abs"],"pallof":["Obliques"],"woodchop":["Obliques"],"copenhagen":["Adductors"],"hack_squat":["Quads"],"pendulum_squat":["Quads"],"front_squat":["Quads"],"goblet_squat":["Quads","Glutes"],"seated_leg_curl":["Hamstrings"],"lying_leg_curl":["Hamstrings"],"nordic_curl":["Hamstrings"],"db_rdl":["Hamstrings","Glutes"],"bb_hip_thrust":["Glutes"],"glute_kickback":["Glutes"],"cable_abduction":["Glutes"],"adductor":["Adductors"],"calf_leg_press":["Calves"],"smith_calf":["Calves"]};
@@ -7049,3 +7096,24 @@ ACT.wsShare = async el => {
 // What it does comes later (Nit will say); for now a tap only says so.
 const IWTRUMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.2" y="2.8" width="13.6" height="18.4" rx="2.4"/><path d="M12 8.6c-1.6 1.6-3.3 2.6-3.3 4.1 0 1 .8 1.7 1.7 1.7.7 0 1.2-.3 1.6-.8.4.5.9.8 1.6.8.9 0 1.7-.7 1.7-1.7 0-1.5-1.7-2.5-3.3-4.1z" fill="currentColor" stroke="none"/><path d="M12 14.2l-.9 2.4h1.8z" fill="currentColor" stroke="none"/><path d="M7.9 5.6h.01M16.1 18.4h.01" stroke-width="2.4"/></svg>';
 ACT.iwTrump = () => { haptic(); closeSheet(); toast("Trump Card is coming soon"); };
+
+// =====================================================================================
+// 15.27 (Nit, 21 Dec): no made-up history. Without ?demo=1 the strength graph, History, Records, Last Time
+// and the goal read only his own log. Under two real workouts the graph is empty and the numbers are 0
+// (one real workout: its own number, flat).
+// =====================================================================================
+if (!NF_DEMO) {
+  iwLong = function () { return []; };
+  iwHistAll = function (exId) {
+    const s = activeSession(), H = histFor(exId, s ? s.id : undefined).map(x => ({ d: x.d, sets: x.sets }));
+    if (s) { const now = sessionSets(s.id).filter(x => x.exId === exId); if (now.length) H.push({ d: s.d || iwISO(new Date()), sets: now, today: 1 }); }
+    return { H, demo: false };
+  };
+  iwSample = function (s, it) {
+    const T0 = iwISO(new Date()), H = histFor(it.ex, s.id).filter(x => x.d <= T0), r = H[H.length - 1];
+    if (r) return [{ d: r.d, sets: r.sets }, { d: r.d, sets: r.sets }];
+    const z = { d: T0, sets: [{ kg: 0, reps: 0, rir: null }] }; return [z, z];
+  };
+  { const _st27 = iwStrength; iwStrength = function () { const h = _st27.apply(this, arguments);
+    return IWSTR && IWSTR.V.every(v => !v) ? h.replace('class="iw-card iw-str', 'class="iw-card iw-str st0') : h; }; }
+}

@@ -56,7 +56,7 @@ Before 15.22 Home drew a sample world frozen on 12 Dec with old day names. Now:
 4. It rebuilds the D W M 6M Y data of the Sets, Exercises and Workouts pages, one page per muscle
    (`n4m_<muscle>`), and Scale weight. Under each graph is the list of what was done in that range;
    a workout row opens its summary.
-5. With no real workouts, `demoFill()` in app/ui.js puts sample weeks of his real plan into S
+5. 15.27: only with ?demo=1 does `demoFill()` in app/ui.js put sample weeks of his real plan into S
    (nothing saved), so Home looks lived in. The first real workout switches it all to his own log.
 
 ## How `iw.js` is laid out
@@ -133,3 +133,12 @@ screen was opened in a browser at phone width.
 - Training score: `r.f` capped at 0.95 in live.js until the real algorithm; `n4dial` draws a full ring as one circle.
 - Ring calendar: thinner rings (`n4dial(36, 6 ...)`), no rings on future days.
 - Strength graph: always about 90 days; sample history fills the weeks before his first logged workout of that exercise.
+
+## 15.27 (21 Dec 2026): a plain app with zero data
+- `NF_DEMO` (app/ui.js) is true only with `?demo=1` in the address. Without it nothing fake is shown: no sample weeks
+  (`demoFill`), no sample weigh-ins (`N4WT`, `lvWeighFill`), steps, distance, elevation, calories or sleep (0 unless Fitbit
+  synced that day), no measurement values, no made-up exercise history (`iwLong` returns nothing, `iwHistAll` reads only
+  his log). The zero block sits at the end of home/live.js and workout/iw.js.
+- Weigh-in card dots (`lvCal35`) and the Insights page cards are drawn from the real log now (the builder baked samples in).
+- Strength graph with no real workouts: numbers 0, graph shows only its date axis (`.iw-str.st0`).
+- The old "Demo data" localStorage switch is gone. `?dev` opens the app in a browser with zero data; `?dev&demo=1` shows the samples.

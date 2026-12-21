@@ -2098,3 +2098,24 @@ ACT.wsShare = async el => {
 // What it does comes later (Nit will say); for now a tap only says so.
 const IWTRUMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.2" y="2.8" width="13.6" height="18.4" rx="2.4"/><path d="M12 8.6c-1.6 1.6-3.3 2.6-3.3 4.1 0 1 .8 1.7 1.7 1.7.7 0 1.2-.3 1.6-.8.4.5.9.8 1.6.8.9 0 1.7-.7 1.7-1.7 0-1.5-1.7-2.5-3.3-4.1z" fill="currentColor" stroke="none"/><path d="M12 14.2l-.9 2.4h1.8z" fill="currentColor" stroke="none"/><path d="M7.9 5.6h.01M16.1 18.4h.01" stroke-width="2.4"/></svg>';
 ACT.iwTrump = () => { haptic(); closeSheet(); toast("Trump Card is coming soon"); };
+
+// =====================================================================================
+// 15.27 (Nit, 21 Dec): no made-up history. Without ?demo=1 the strength graph, History, Records, Last Time
+// and the goal read only his own log. Under two real workouts the graph is empty and the numbers are 0
+// (one real workout: its own number, flat).
+// =====================================================================================
+if (!NF_DEMO) {
+  iwLong = function () { return []; };
+  iwHistAll = function (exId) {
+    const s = activeSession(), H = histFor(exId, s ? s.id : undefined).map(x => ({ d: x.d, sets: x.sets }));
+    if (s) { const now = sessionSets(s.id).filter(x => x.exId === exId); if (now.length) H.push({ d: s.d || iwISO(new Date()), sets: now, today: 1 }); }
+    return { H, demo: false };
+  };
+  iwSample = function (s, it) {
+    const T0 = iwISO(new Date()), H = histFor(it.ex, s.id).filter(x => x.d <= T0), r = H[H.length - 1];
+    if (r) return [{ d: r.d, sets: r.sets }, { d: r.d, sets: r.sets }];
+    const z = { d: T0, sets: [{ kg: 0, reps: 0, rir: null }] }; return [z, z];
+  };
+  { const _st27 = iwStrength; iwStrength = function () { const h = _st27.apply(this, arguments);
+    return IWSTR && IWSTR.V.every(v => !v) ? h.replace('class="iw-card iw-str', 'class="iw-card iw-str st0') : h; }; }
+}

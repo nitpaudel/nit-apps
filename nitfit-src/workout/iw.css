@@ -1415,3 +1415,6 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .w26-art{-webkit-mask-image:linear-gradient(180deg,#000 0,#000 56%,transparent 78%),linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%);
   mask-image:linear-gradient(180deg,#000 0,#000 56%,transparent 78%),linear-gradient(90deg,transparent 0,#000 12%,#000 88%,transparent 100%)}
 .w26-card{background:rgba(58,58,64,.36)}
+
+/* 15.27: no history yet, so the strength graph shows only its date axis */
+.iw-str.st0 .sln,.iw-str.st0 .sar,.iw-str.st0 .sav,.iw-str.st0 .sdot,.iw-str.st0 .sprd{display:none}

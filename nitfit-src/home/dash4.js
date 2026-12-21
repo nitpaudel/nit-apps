@@ -430,6 +430,8 @@ function n4wmap() {
   try { Object.keys(S.weights || {}).forEach(k => { const w = S.weights[k]; if (w && +w.kg && !w.demo) m[k] = Math.round(+w.kg * 10) / 10; }); } catch (e) {}
   return m;
 }
+// 15.27: the first weigh-in month, or this month when there are none yet
+const n4wfirst = () => Object.keys(n4wmap()).sort()[0] || N4TODAY;
 function n4wprev(m, iso) {   // the weigh-in before iso (sorted keys, binary search: fast for a year of days)
   if (!m.__k) Object.defineProperty(m, "__k", { value: Object.keys(m).sort() });
   const k = m.__k; let lo = 0, hi = k.length - 1, b = null;
@@ -464,7 +466,7 @@ function n4wiBody() {
   else hd += '<b class="n4-no">No weigh-in</b><em>You did not weigh in this day</em></div>';
   // one month
   const y = +mon.slice(0, 4), mo = +mon.slice(5, 7) - 1, n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 7 - n4wsd()) % 7;
-  const first = Object.keys(N4WT).sort()[0].slice(0, 7), canPrev = mon > first, canNext = mon < N4TODAY.slice(0, 7);
+  const first = n4wfirst().slice(0, 7), canPrev = mon > first, canNext = mon < N4TODAY.slice(0, 7);
   let g = ""; for (let i = 0; i < lead; i++) g += "<i></i>";
   let got = 0, past = 0;
   for (let k = 1; k <= n; k++) {
@@ -499,7 +501,7 @@ ACT.n4wmon = el => {
   if (!PAGE || PAGE.kind !== "n4weighin") return;
   const cur = PAGE.wmon || (PAGE.wsel || N4TODAY).slice(0, 7), dir = +el.dataset.m;
   const d = new Date(+cur.slice(0, 4), +cur.slice(5, 7) - 1 + dir, 1), nm = n4iso(d).slice(0, 7);
-  if (nm > N4TODAY.slice(0, 7) || nm < Object.keys(N4WT).sort()[0].slice(0, 7)) return;
+  if (nm > N4TODAY.slice(0, 7) || nm < n4wfirst().slice(0, 7)) return;
   PAGE.wmon = nm; haptic(); n4wiRedraw(dir < 0 ? "n4-inl" : "n4-inr");
 };
 // after a weight is saved, the Weigh-in page shows it straight away
@@ -579,7 +581,7 @@ function n4xBuild(k) {
 // tap a day to open it. Share: a picture of the day's weight and date for the iPhone share sheet.
 // ---------------------------------------------------------------------------
 function n4wcalHTML() {
-  const m = n4wmap(), first = Object.keys(N4WT).sort()[0], cur = (PAGE && PAGE.wsel) || N4TODAY;
+  const m = n4wmap(), first = n4wfirst(), cur = (PAGE && PAGE.wsel) || N4TODAY;
   let d = n4dt(first.slice(0, 8) + "01"); const end = n4dt(N4TODAY); let h = "";
   while (d.getFullYear() < end.getFullYear() || d.getFullYear() === end.getFullYear() && d.getMonth() <= end.getMonth()) {
     const y = d.getFullYear(), mo = d.getMonth(), n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 7 - n4wsd()) % 7;
