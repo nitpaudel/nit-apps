@@ -560,7 +560,7 @@ function liveRows(ex, base, logged, rirT) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.28";
+const APP_VERSION = "15.29";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -701,7 +701,7 @@ async function syncMonth(m) {
     for (const line of (f ? f.text : "").split("\n")) { if (!line.trim()) continue; try { const o = JSON.parse(line); if (o && o.id) remote.push(o); else keep.push(line); } catch (_) { keep.push(line); } }
     const fresh = remote.filter(o => !EVIDS.has(o.id));
     if (fresh.length) { await idbDo("events", "readwrite", s => { fresh.forEach(o => s.put(o)); }); fresh.forEach(o => { EV.push(o); EVIDS.add(o.id); }); syncPulled += fresh.length; }
-    const rid = new Set(remote.map(o => o.id)), mine = EV.filter(e => e.d && e.d.slice(0, 7) === m && !rid.has(e.id));
+    const rid = new Set(remote.map(o => o.id)), mine = EV.filter(e => e.d && e.d.slice(0, 7) === m && !rid.has(e.id) && !(e.p && e.p.src === "seed"));   // 15.29: the year of history made on the phone never goes to the backup
     if (!mine.length) return;
     const merged = remote.concat(mine).sort(evSort), mid = new Set(merged.map(o => o.id));
     if (merged.length < remote.length || remote.some(o => !mid.has(o.id))) throw new Error("Safety stop: saving would have removed data. Nothing was changed. Tell Claude.");
@@ -718,7 +718,8 @@ const buildExport = () => ({ app: "NitFit", schema: 1, exported: new Date().toIS
 async function monthlyBackup() {
   const m = today().slice(0, 7); if (KV.backupMonth === m || !EV.length) return;
   const path = "backup/export-" + m + ".json";
-  if (!(await ghGet(path))) await ghPut(path, JSON.stringify(buildExport()), null, "nitfit: monthly backup " + m);
+  const ex = buildExport(); ex.events = ex.events.filter(e => !(e.p && e.p.src === "seed"));
+  if (!(await ghGet(path))) await ghPut(path, JSON.stringify(ex), null, "nitfit: monthly backup " + m);
   await kvSet("backupMonth", m);
 }
 async function syncNow(full) {
@@ -782,9 +783,74 @@ async function nfFreshStart() {
   try { Object.keys(localStorage).filter(k => k.startsWith("nitfit:")).forEach(k => localStorage.removeItem(k)); } catch (_) {}
   await idbDo("kv", "readwrite", s => { s.put(Date.now(), "wipe1528"); }); KV.wipe1528 = Date.now();
 }
+// 15.29 (Nit, 21 Dec): one year of training history, written once into the log as if he had logged it every day.
+// Only when the log has no past workouts. Every event carries p.src = "seed" so it can be removed alone later,
+// and it is never uploaded to the GitHub backup. Today stays empty, so his own workout today shows up everywhere.
+// Up to yesterday: his 6-day plan (Saturday rest), missed days, two short breaks, skipped exercises and sets,
+// extra sets now and then, bad days, weights that grow slowly with double progression, and morning weigh-ins.
+const NF_SEED_KG = { squat: [40, 65], leg_press: [80, 140], bulgarian: [8, 14], leg_ext: [30, 50], leg_curl: [25, 42.5], calf_standing: [40, 70],
+  good_morning: [20, 35], neck_flex: [2.5, 7.5], neck_side: [2.5, 5], inc_smith_press: [30, 50], flat_db_press: [14, 24], cable_fly_low: [7.5, 15],
+  preacher_curl: [8, 14], tri_overhead: [12.5, 25], incline_curl: [6, 12], tri_pushdown: [15, 30], face_pull: [12.5, 25], pullup: [8, 12],
+  pulldown: [40, 60], rope_pullover: [15, 27.5], cable_ohp_1arm: [7.5, 15], chest_sup_row: [14, 24], cable_lat_raise: [2.5, 7.5], rev_pec_deck: [20, 40],
+  y_raise: [2, 6], reverse_curl: [6, 10], rdl: [40, 70], hip_thrust: [40, 80], leg_press_high: [80, 140], abductor: [30, 55], calf_seated: [20, 40],
+  inc_db_press: [16, 26], mach_inc_press: [30, 50], mach_inc_fly: [25, 45], db_curl: [8, 14], skullcrusher: [8, 14], rope_hammer: [12.5, 22.5],
+  rope_pushdown: [15, 27.5], cable_row: [35, 55], db_lat_raise: [4, 10], bb_ohp: [25, 32.5], cable_curl: [12.5, 22.5] };
+async function nfSeed() {
+  if (KV.seed1529) return;
+  const T = today(), all = await idbDo("events", "readonly", s => s.getAll());
+  if (all.some(e => e.type === "session.started" && e.d < T)) { await idbDo("kv", "readwrite", s => { s.put("skipped", "seed1529"); }); KV.seed1529 = "skipped"; return; }
+  let a = 20261221; const R = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const out = []; let n = 0; const nid = () => "sd" + (n++).toString(36).padStart(6, "0") + "x";
+  const tz = tzOff(), ev = (type, d, at, p) => { const e = { id: nid(), ts: at.toISOString(), tz, d, type, v: 1, dev: KV.dev, p: Object.assign(p, { src: "seed" }) }; out.push(e); return e; };
+  const at = (d, h, m) => { const q = d.split("-").map(Number); return new Date(q[0], q[1] - 1, q[2], h, m, Math.floor(R() * 60)); };
+  const N = 364, start = addDays(T, -N), brk = [[96, 104], [231, 237]];   // a week off in spring (sick), six days in winter
+  for (let i = 0; i < N; i++) {
+    const d = addDays(start, i), p = i / (N - 1), off = brk.some(([x, y]) => i >= x && i <= y);
+    // morning weigh-in, most days: about 58 kg a year ago, about 61 kg now, a few hundred grams up and down
+    if (R() < (off ? .45 : .86)) {
+      const kg = 58 + 3 * Math.pow(p, .9) + Math.sin(i / 9) * .25 + (R() - .5) * .6 - (off ? .4 : 0);
+      ev("weight.logged", d, at(d, 6, 20 + Math.floor(R() * 50)), { kg: Math.round(kg * 10) / 10 });
+    }
+    const dk = DAYMAP[dow(d)]; if (!dk || off || R() < .07) continue;
+    const day = R(), short = day < .1, low = day < .28, easy = day > .9;
+    const items = DAYS[dk].items.map(it => Object.assign({}, it, { n: it.p5 && p > .55 ? it.p5 : it.sets }));
+    const evening = R() < .06, t0 = at(d, evening ? 18 : 7 + Math.floor(R() * 2), Math.floor(R() * 50));
+    const ses = ev("session.started", d, t0, { v2: 1, dayKey: dk, name: DAYS[dk].name, items: items.map(it => Object.assign({}, it)) });
+    let t = t0.getTime() + (5 + R() * 5) * 60000, done = 0;
+    const stopAt = short ? 2 + Math.floor(R() * 3) : 99;
+    items.forEach((it, ii) => {
+      if (ii >= stopAt || R() < (low ? .2 : .07)) return;                          // a skipped exercise, or a short day
+      const ex = EXMAP[it.ex] || {}, r = it.r || ex.r || [8, 12], kgR = NF_SEED_KG[it.ex] || [20, 30], bw = ex.eq === "bw";
+      const c = Math.pow(p, .75) + (R() - .5) * .03, tgt = kgR[0] + (kgR[1] - kgR[0]) * Math.max(0, Math.min(1, c));
+      const step = ex.eq === "db" ? 2 : 2.5;
+      let kg = bw ? 0 : Math.max(step, Math.floor(tgt / step) * step), base = bw ? Math.round(tgt) : r[0] + Math.round((tgt - kg) / step * (r[1] - r[0]));
+      if (low) base -= 1 + Math.floor(R() * 2);
+      if (!bw && low && R() < .25 && kg > step) { kg -= step; base += 2; }          // a light day
+      if (easy) base += 1;
+      let sets = it.n - (R() < (low ? .45 : .2) ? 1 : 0) - (low && R() < .15 ? 1 : 0) + (R() < .05 ? 1 : 0); sets = Math.max(1, sets);
+      const rest = (ex.rest || 90) * 1000;
+      for (let k = 0; k < sets; k++) {
+        let reps = base - Math.floor(k * .7) + (R() < .25 ? (R() < .5 ? -1 : 1) : 0);
+        reps = bw ? Math.max(3, reps) : Math.max(Math.max(1, r[0] - 2), Math.min(r[1] + 1, reps));
+        let rir = Math.round(3 - k * .8 + (R() - .5) * 1.6 + (low ? -.6 : 0) + (easy ? 1.2 : 0)); if (R() < .04) rir = 5 + Math.floor(R() * 2);
+        rir = Math.max(0, Math.min(6, rir));
+        t += rest * .7 + (30 + R() * 25) * 1000;
+        ev("set.logged", d, new Date(t), { sessionId: ses.id, exId: it.ex, item: ii, idx: k, kg, reps, p: 0, note: "", rir, tKg: kg, tReps: base, tRir: 2, q: "clean" });
+        done++;
+      }
+      t += (60 + R() * 90) * 1000;                                                    // walking to the next machine
+    });
+    if (!done) { out.splice(out.indexOf(ses), 1); continue; }
+    const end = new Date(t + (4 + R() * 5) * 60000);
+    ev("session.finished", d, end, { sessionId: ses.id, endTs: end.toISOString() });
+  }
+  await idbDo("events", "readwrite", s => { out.forEach(e => s.put(e)); });
+  await idbDo("kv", "readwrite", s => { s.put(Date.now(), "seed1529"); }); KV.seed1529 = Date.now();
+}
 async function coreBoot() {
   IDB = await idbOpen(); await kvLoad();
   await nfFreshStart();
+  await nfSeed();
   if (!KV.dev) await kvSet("dev", "d" + Math.random().toString(36).slice(2, 8));
   EV = await idbDo("events", "readonly", s => s.getAll()); EV.forEach(e => EVIDS.add(e.id)); rebuild();
 }
@@ -4782,6 +4848,8 @@ function lvSync() {
     r.f = plan ? Math.min(1, r.s / plan) : Math.min(1, r.s / 18);     // the same maths as the Workout tab: sets done / sets planned
     r.f = Math.min(.95, r.f);   // 15.26 (Nit): never 100 until the real Training score algorithm exists
   });
+  // 15.29: every day from his first workout to today has a record, so the ring calendar and day pages reach back that far
+  if (!NF_DEMO) { const ks = Object.keys(D).sort(); if (ks.length) for (let d = ks[0]; d <= T; d = n4add(d, 1)) if (!N4DAY[d]) N4DAY[d] = { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0, k: 0, kt: 0, st: 0, di: 0, el: 0 }; }
   const dk = dayKeyFor(T), tr = N4DAY[T];
   if (tr && !tr.s && dk && planFor(dk).length) tr.pl = { t: LV_KIND(dk), x: planFor(dk).length };
   // 2) the exercise log the muscle cards and streak read (by name, like the old sample)
@@ -5017,6 +5085,42 @@ if (!NF_DEMO) {
   const c = n4c();
   h = h.replace(/<!--c:(m-[\w-]+)-->[\s\S]*?<!--\/c-->/g, (_, id) => n4card(id, c)).replace(/(<!--c:scale-->)([\s\S]*?)(<!--\/c-->)/, (_, a, b, e) => a + lvScaleCard(b) + e);
   return lvCal35(h); }; }
+
+// =====================================================================================
+// 15.29 (Nit, 21 Dec): the Progress tab reads the same log as everything else. Sets per muscle come from the exercises
+// he really did (main muscle 1 set, helper muscles half, the same rule as the muscle cards), and Strength and the
+// records come from his real sets, not from a made-up list of lifts.
+// =====================================================================================
+const LV_W5M = { "Upper Chest": "Chest", "Mid Chest": "Chest", "Lower Chest": "Chest", "Lower Abs": "Abs", "Upper Abs": "Abs" };
+const W5D_OLD = w5data;
+w5data = function () {
+  if (NF_DEMO) return W5D_OLD();
+  const key = N4TODAY + n4c().wkStart + ":" + Object.keys(S.sets).length;
+  if (W5D && W5D.key === key) return W5D;
+  const D = lvDays(), ds = Object.keys(D).sort(), first = ds[0] || N4TODAY;
+  const weeks = []; let ws = w5weekStart(first);
+  while (ws <= N4TODAY) { weeks.push({ s: ws, e: addDays(ws, 6), m: {}, sets: 0, n: 0, days: [] }); ws = addDays(ws, 7); }
+  const lifts = {};
+  for (let d = weeks[0].s; d <= N4TODAY; d = addDays(d, 1)) {
+    const W = weeks[Math.floor(daysBetween(weeks[0].s, d) / 7)], r = D[d]; if (!W) continue;
+    W.days.push({ d, on: !!r });
+    if (!r) continue;
+    W.sets += r.sets.length; W.n += Object.keys(r.ses).length;
+    const best = {};
+    r.sets.forEach(x => {
+      const f = (typeof FOCUS !== "undefined" && FOCUS[x.exId]) || [(getEx(x.exId) || {}).m]; const seen = {};
+      f.forEach((m, i) => { const k = LV_W5M[m] || m; if (!k || seen[k] != null) return; seen[k] = 1; W.m[k] = (W.m[k] || 0) + (i ? .5 : 1); });
+      if (x.kg > 0) { const e = x.kg * (1 + x.reps / 30); if (!best[x.exId] || e > best[x.exId].e) best[x.exId] = { d, kg: x.kg, reps: x.reps, e }; }
+    });
+    Object.keys(best).forEach(id => (lifts[id] = lifts[id] || []).push(best[id]));
+  }
+  const prs = [];
+  Object.keys(lifts).forEach(id => { let b = 0; lifts[id].forEach(s => { if (s.e > b + 0.01) { if (b) prs.push(Object.assign({ id }, s)); b = s.e; } }); });
+  prs.sort((x, y) => x.d < y.d ? 1 : -1);
+  let streak = 0; for (let i = weeks.length - 1; i >= 0; i--) { if (weeks[i].n) streak++; else if (i < weeks.length - 1) break; }
+  const total = weeks.reduce((x, w) => x + w.n, 0);
+  return W5D = { key, weeks, lifts, prs, streak, total, first };
+};
 
 // picture-only: the muscle each exercise mainly works (scoring still uses TAGS)
 const FOCUS = {"squat":["Quads","Glutes"],"smith_squat":["Quads","Glutes"],"leg_press":["Quads"],"leg_press_high":["Glutes","Hamstrings"],"bulgarian":["Quads","Glutes"],"leg_ext":["Quads"],"leg_curl":["Hamstrings"],"rdl":["Hamstrings","Glutes"],"good_morning":["Hamstrings","Lower Back"],"hip_thrust":["Glutes"],"abductor":["Glutes"],"calf_standing":["Calves"],"calf_seated":["Calves"],"back_ext":["Lower Back"],"lunge":["Quads","Glutes"],"neck_flex":["Neck"],"neck_side":["Neck"],"neck_ext":["Neck"],"inc_smith_press":["Upper Chest"],"inc_db_press":["Upper Chest"],"mach_inc_press":["Upper Chest"],"mach_inc_fly":["Upper Chest"],"cable_fly_low":["Upper Chest"],"inc_bb_bench":["Upper Chest"],"landmine_press":["Upper Chest"],"flat_db_press":["Mid Chest"],"flat_smith":["Mid Chest"],"bb_bench":["Mid Chest"],"mach_chest_press":["Mid Chest"],"pec_deck":["Mid Chest"],"cable_fly_mid":["Mid Chest"],"pushup":["Mid Chest"],"cable_fly_high":["Lower Chest","Mid Chest"],"dip":["Lower Chest","Triceps"],"preacher_curl":["Biceps"],"incline_curl":["Biceps"],"db_curl":["Biceps"],"cable_curl":["Biceps"],"ez_curl":["Biceps"],"bayesian_curl":["Biceps"],"spider_curl":["Biceps"],"conc_curl":["Biceps"],"rope_hammer":["Biceps","Forearms"],"hammer_curl":["Biceps","Forearms"],"tri_overhead":["Triceps"],"tri_pushdown":["Triceps"],"rope_pushdown":["Triceps"],"skullcrusher":["Triceps"],"ez_skull":["Triceps"],"jm_press":["Triceps"],"cg_bench":["Triceps"],"db_oh_ext":["Triceps"],"cable_kickback":["Triceps"],"reverse_curl":["Forearms"],"wrist_curl":["Forearms"],"rev_wrist_curl":["Forearms"],"pullup":["Lats"],"chinup":["Lats"],"pulldown":["Lats"],"pulldown_close":["Lats"],"sa_pulldown":["Lats"],"rope_pullover":["Lats"],"straight_arm":["Lats"],"db_row":["Lats"],"meadows_row":["Lats"],"chest_sup_row":["Upper Back","Lats"],"cable_row":["Upper Back","Lats"],"mach_row":["Upper Back","Lats"],"tbar_row":["Upper Back","Lats"],"bb_row":["Upper Back","Lats"],"seal_row":["Upper Back","Lats"],"wide_cable_row":["Upper Back","Rear Delts"],"y_raise":["Upper Back","Traps"],"shrug":["Traps"],"bb_shrug":["Traps"],"deadlift":["Hamstrings","Glutes","Lower Back"],"cable_ohp_1arm":["Front Delts","Side Delts"],"bb_ohp":["Front Delts","Side Delts"],"db_ohp":["Front Delts","Side Delts"],"mach_shoulder_press":["Front Delts","Side Delts"],"arnold_press":["Front Delts","Side Delts"],"landmine_ohp":["Front Delts","Side Delts"],"cable_lat_raise":["Side Delts"],"db_lat_raise":["Side Delts"],"mach_lat_raise":["Side Delts"],"upright_row":["Side Delts","Traps"],"rev_pec_deck":["Rear Delts"],"db_rear_fly":["Rear Delts"],"face_pull":["Rear Delts"],"plank":["Abs"],"hang_leg_raise":["Lower Abs"],"cable_crunch":["Upper Abs"],"ab_wheel":["Abs"],"pallof":["Obliques"],"woodchop":["Obliques"],"copenhagen":["Adductors"],"hack_squat":["Quads"],"pendulum_squat":["Quads"],"front_squat":["Quads"],"goblet_squat":["Quads","Glutes"],"seated_leg_curl":["Hamstrings"],"lying_leg_curl":["Hamstrings"],"nordic_curl":["Hamstrings"],"db_rdl":["Hamstrings","Glutes"],"bb_hip_thrust":["Glutes"],"glute_kickback":["Glutes"],"cable_abduction":["Glutes"],"adductor":["Adductors"],"calf_leg_press":["Calves"],"smith_calf":["Calves"]};
