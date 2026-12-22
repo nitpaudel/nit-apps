@@ -146,7 +146,7 @@ function rowsFor(sess, i) {
   const week = programWeek(sess.d), rirT = rirFor(ex, it, week, it.n);
   if (!TGT[key]) {
     const prev = lastFinishedBefore(sess.d), gap = prev ? daysBetween(prev.d, sess.d) : 0;
-    let b = smartTarget(ex, histFor(it.ex, sess.id), { sets: it.n, gap, easy: week <= 2, light: !!it.light });
+    let b = brainTargetCtx(ex, histFor(it.ex, sess.id), { sets: it.n, gap, easy: week <= 2, light: !!it.light, rirT });   // 16.0: the new brain (app/brain.js)
     if (b.kg == null && ex.eq !== "bw" && START[it.ex]) b = Object.assign({}, b, { kg: START[it.ex], guess: true, reason: "First time on this one. Start at " + fmtKg(START[it.ex]) + " kg" + (ex.eq === "db" ? " in each hand" : "") + ". If that is clearly too light or too heavy, type what you really used and the next sets fix themselves." });
     TGT[key] = b;
   }

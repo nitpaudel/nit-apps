@@ -1,5 +1,5 @@
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.29";
+const APP_VERSION = "15.30";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -236,6 +236,8 @@ const NF_SEED_KG = { squat: [40, 65], leg_press: [80, 140], bulgarian: [8, 14], 
   rope_pushdown: [15, 27.5], cable_row: [35, 55], db_lat_raise: [4, 10], bb_ohp: [25, 32.5], cable_curl: [12.5, 22.5] };
 async function nfSeed() {
   if (KV.seed1529) return;
+  // 15.30: no new phone gets the fake year any more (friends start clean). A phone that already has it keeps it.
+  { await idbDo("kv", "readwrite", s => { s.put("skipped", "seed1529"); }); KV.seed1529 = "skipped"; return; }
   const T = today(), all = await idbDo("events", "readonly", s => s.getAll());
   if (all.some(e => e.type === "session.started" && e.d < T)) { await idbDo("kv", "readwrite", s => { s.put("skipped", "seed1529"); }); KV.seed1529 = "skipped"; return; }
   let a = 20261221; const R = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };

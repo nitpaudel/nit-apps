@@ -160,3 +160,16 @@ screen was opened in a browser at phone width.
 - home/live.js: N4DAY gets a record for every day from the first workout to today (ring calendar reaches back);
   `w5data` (Progress tab) is rebuilt from the log: sets per muscle from FOCUS (main 1, helpers half), Strength and
   Records from real sets. The old made-up W5LIFTS version only runs with ?demo=1.
+
+## 15.30 (22 Dec 2026): the brain, step 1 (next weight and reps)
+- New `app/brain.js`, joined right after coach.js. One brain for every person; it only reads the log.
+  All numbers are in `BRAIN` at the top. Personal values come from `brainProfile()` (KV.profile, filled by
+  onboarding later; until then the defaults).
+- `brainTarget()` follows the rulebook, topics 11 to 16: reps to failure = reps + corrected RIR (bias +1, F never
+  corrected), e1RM (Epley, only up to 20 reps to failure), predicted reps at the next weight, big jumps (over 10%)
+  wait with up to top + 5 reps, skip ahead when every set was 2+ reps easier than planned, hold a heavy lift when it
+  was 2+ reps harder, drop a step when that happens twice, one-off spikes and dips are ignored until 2 of 3 sessions agree.
+- First time, bodyweight, timed, comeback, bad-day and easy-week cases still use the old coach (later steps).
+- `rowsFor()` in ui.js calls `brainTargetCtx()` instead of `smartTarget()`.
+- `nfSeed()`: no new phone gets the fake year any more. A phone that already has it keeps it.
+- Tests: `node tools/tests/brain.test.js` (rulebook Appendix C tests 1 to 8 plus edge cases).
