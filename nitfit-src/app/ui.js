@@ -190,6 +190,8 @@ function rowsFor(sess, i) {
     r.reps = own ? Math.max(1, Math.min(BRAIN.maxPredReps, n)) : Math.max(ref ? Math.min(r.lo, n) : r.lo, Math.min(topK, n));   // 15.35: after a real set, show the honest number even if it is 1 under the range
     if (own) r.own = 1;
   });
+  // 15.36: Nit asked for no suggested numbers on 22 Dec 2026 (first day of plan v3). He types his own.
+  if (sess.d === "2026-12-22") live.rows.forEach(r => { if (!r.done) { r.kg = null; r.reps = null; } });
   return { ex, base, rirT, logged, rows: live.rows, events: live.events };
 }
 function loggedByIdx(sess, exId) { const out = {}; sessionSets(sess.id).filter(x => x.exId === exId).forEach(x => { out[x.idx] = x; }); return out; }

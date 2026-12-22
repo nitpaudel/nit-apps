@@ -143,68 +143,76 @@ const MUSCLE_ORDER = ["Chest", "Shoulders", "Side delts", "Rear delts", "Lats", 
 // ss = superset letter. light = never to failure.
 // ---------------------------------------------------------------------------
 const DAYS = {
-  legsA: { name: "Legs A", sub: "Quads", cool: "legs", items: [
-    { ex: "squat", sets: 3, r: [6, 8] },
-    { ex: "leg_press", sets: 3, r: [10, 12] },
-    { ex: "bulgarian", sets: 2, r: [8, 10] },
-    { ex: "leg_ext", sets: 3, r: [12, 15] },
-    { ex: "leg_curl", sets: 2, r: [10, 12] },
-    { ex: "calf_standing", sets: 4, r: [10, 15] },
-    { ex: "good_morning", sets: 2, r: [12, 12] },
-    { ex: "neck_flex", sets: 2, r: [15, 15] },
-    { ex: "neck_side", sets: 2, r: [15, 15] },
+  // 15.36: Nit Training Plan v3, week 1 at about 80% (about 150 sets). Full 188 from next week.
+  legsA: { name: "Legs A", sub: "Quads, glutes, calves, abs", cool: "legs", items: [
+    { ex: "squat", sets: 3, r: [6, 10], tip: "Stop 1 to 2 reps before failure. No grinding." },
+    { ex: "hack_squat", sets: 2, r: [8, 12], tip: "No hack squat free? Use the leg press, feet low." },
+    { ex: "leg_ext", sets: 3, r: [12, 20], ss: "A", tip: "Last set to failure, then a drop set. 1 sec squeeze at the top." },
+    { ex: "calf_standing", sets: 4, r: [10, 15], ss: "A", tip: "2 sec pause in the stretch at the bottom. No bouncing." },
+    { ex: "hip_thrust", sets: 3, r: [8, 12], tip: "1 sec squeeze at the top. Chin tucked." },
+    { ex: "lying_leg_curl", sets: 2, r: [10, 15], ss: "B" },
+    { ex: "cable_crunch", sets: 4, r: [10, 15], ss: "B" },
+    { ex: "neck_flex", sets: 2, r: [15, 25], tip: "Light and slow." },
   ] },
-  chestA: { name: "Chest + Arms A", sub: "Free weights and cables", cool: "chest", items: [
-    { ex: "inc_smith_press", sets: 3, p5: 4, r: [6, 10] },
-    { ex: "flat_db_press", sets: 3, r: [8, 12] },
-    { ex: "cable_fly_low", sets: 3, r: [12, 15] },
-    { ex: "preacher_curl", sets: 3, r: [10, 14], ss: "A" },
-    { ex: "tri_overhead", sets: 3, r: [10, 14], ss: "A" },
-    { ex: "incline_curl", sets: 3, r: [10, 15], ss: "B" },
-    { ex: "tri_pushdown", sets: 3, r: [10, 15], ss: "B" },
-    { ex: "face_pull", sets: 2, r: [15, 20] },
-  ] },
-  backA: { name: "Back + Shoulders A", sub: "Width", cool: "back", items: [
-    { ex: "pullup", sets: 3, p5: 4, r: [6, 12] },
-    { ex: "pulldown", sets: 3, r: [6, 10], ss: "A" },
-    { ex: "rope_pullover", sets: 3, r: [10, 15], ss: "A" },
-    { ex: "cable_ohp_1arm", sets: 3, p5: 4, r: [8, 12] },
-    { ex: "chest_sup_row", sets: 3, r: [8, 12] },
-    { ex: "cable_lat_raise", sets: 3, p5: 4, r: [12, 15] },
-    { ex: "rev_pec_deck", sets: 3, r: [12, 20] },
-    { ex: "y_raise", sets: 2, r: [12, 15] },
-    { ex: "reverse_curl", sets: 2, r: [12, 15] },
-  ] },
-  legsB: { name: "Legs B", sub: "Hamstrings and glutes", cool: "legs", items: [
-    { ex: "rdl", sets: 3, r: [8, 10] },
-    { ex: "hip_thrust", sets: 3, r: [8, 12] },
-    { ex: "leg_curl", sets: 3, r: [10, 12] },
-    { ex: "leg_press_high", sets: 3, r: [10, 12] },
-    { ex: "abductor", sets: 2, r: [15, 20] },
-    { ex: "calf_seated", sets: 4, r: [12, 20] },
-    { ex: "neck_flex", sets: 2, r: [15, 15] },
-    { ex: "neck_side", sets: 2, r: [15, 15] },
-  ] },
-  chestB: { name: "Chest + Arms B", sub: "Machines", cool: "chest", items: [
-    { ex: "inc_db_press", sets: 3, p5: 4, r: [6, 10] },
+  chestA: { name: "Chest A + Shoulders + Triceps", sub: "Upper chest, side delts", cool: "chest", items: [
+    { ex: "inc_db_press", sets: 3, r: [6, 10], tip: "Main lift. Deep stretch at the bottom, control the way down." },
     { ex: "mach_inc_press", sets: 3, r: [8, 12] },
-    { ex: "mach_inc_fly", sets: 3, r: [12, 15] },
-    { ex: "db_curl", sets: 3, r: [10, 14], ss: "A" },
-    { ex: "skullcrusher", sets: 3, r: [10, 14], ss: "A" },
-    { ex: "rope_hammer", sets: 3, r: [12, 15], ss: "B" },
-    { ex: "rope_pushdown", sets: 3, r: [12, 15], ss: "B" },
-    { ex: "face_pull", sets: 2, r: [15, 20] },
+    { ex: "pec_deck", sets: 2, r: [12, 15], tip: "Last set to failure. Add lengthened partials at the end." },
+    { ex: "cable_lat_raise", sets: 3, r: [12, 20], ss: "A", tip: "Last set to failure, then a drop set." },
+    { ex: "calf_seated", sets: 3, r: [12, 20], ss: "A", tip: "Full stretch at the bottom." },
+    { ex: "bb_ohp", sets: 2, r: [6, 10], tip: "Only 2 sets. Front delts get the rest from pressing." },
+    { ex: "db_lat_raise", sets: 3, r: [12, 20], ss: "B" },
+    { ex: "tri_overhead", sets: 2, r: [10, 15], ss: "B", tip: "Long head stretch. Elbows up." },
+    { ex: "tri_pushdown", sets: 2, r: [12, 15], tip: "Multi bar works fine." },
   ] },
-  backB: { name: "Back + Shoulders B", sub: "Width, calves, arm pump", cool: "back", items: [
-    { ex: "pulldown", sets: 3, p5: 5, r: [6, 10], ss: "A" },
-    { ex: "rope_pullover", sets: 3, p5: 5, r: [10, 15], ss: "A" },
-    { ex: "cable_row", sets: 3, r: [8, 12] },
-    { ex: "db_lat_raise", sets: 4, p5: 5, r: [12, 20] },
-    { ex: "bb_ohp", sets: 3, p5: 4, r: [6, 10] },
-    { ex: "rev_pec_deck", sets: 2, r: [15, 20] },
-    { ex: "calf_standing", sets: 3, r: [12, 15] },
-    { ex: "cable_curl", sets: 2, r: [12, 15], ss: "B", light: 1 },
-    { ex: "tri_overhead", sets: 2, r: [12, 15], ss: "B", light: 1 },
+  backA: { name: "Back A + Biceps + Traps", sub: "Your lat block, upper back", cool: "back", items: [
+    { ex: "pulldown", sets: 3, r: [8, 12], ss: "A", tip: "Narrow neutral handle. Last set to failure, then partials with straps." },
+    { ex: "straight_arm", sets: 3, r: [10, 15], ss: "A", tip: "Straight bar. Arms long, feel the lats stretch at the top." },
+    { ex: "pullup", sets: 2, r: [6, 12], tip: "To failure. Full hang at the bottom." },
+    { ex: "chest_sup_row", sets: 3, r: [8, 12], tip: "Elbows out wide = upper back. Squeeze 1 sec at the top." },
+    { ex: "wide_cable_row", sets: 3, r: [10, 12], tip: "Wide handle, pull to your chest, elbows out." },
+    { ex: "rev_pec_deck", sets: 3, r: [15, 20], ss: "B" },
+    { ex: "face_pull", sets: 2, r: [15, 15], ss: "B", tip: "For posture. Pull to your forehead, thumbs back." },
+    { ex: "incline_curl", sets: 3, r: [8, 12], tip: "Let the arm hang back for the long head stretch." },
+    { ex: "shrug", sets: 2, r: [10, 15], ss: "C", tip: "1 sec hold at the top. No rolling." },
+    { ex: "wrist_curl", sets: 2, r: [15, 20], ss: "C" },
+  ] },
+  legsB: { name: "Legs B", sub: "Hamstrings, quads, glutes, calves, abs", cool: "legs", items: [
+    { ex: "rdl", sets: 3, r: [6, 10], tip: "Stop 1 to 2 reps before failure." },
+    { ex: "bulgarian", sets: 3, r: [8, 12], tip: "Hate it too much? Swap to single leg leg press, same sets." },
+    { ex: "leg_press", sets: 2, r: [10, 15], tip: "Feet low for quads." },
+    { ex: "leg_ext", sets: 2, r: [15, 20], ss: "A", tip: "Last set to failure." },
+    { ex: "calf_standing", sets: 4, r: [10, 15], ss: "A" },
+    { ex: "abductor", sets: 3, r: [15, 20], tip: "Lean forward a little." },
+    { ex: "seated_leg_curl", sets: 2, r: [10, 15], ss: "B" },
+    { ex: "hang_leg_raise", sets: 4, r: [10, 15], ss: "B" },
+    { ex: "neck_side", sets: 2, r: [15, 20], tip: "Light and slow." },
+  ] },
+  chestB: { name: "Chest B + Shoulders + Arms", sub: "Chest, side delts, arms", cool: "chest", items: [
+    { ex: "inc_smith_press", sets: 3, r: [6, 10] },
+    { ex: "flat_db_press", sets: 3, r: [8, 12], tip: "Middle and lower chest." },
+    { ex: "cable_fly_low", sets: 2, r: [12, 15], tip: "Upper chest. Last set to failure." },
+    { ex: "cable_lat_raise", sets: 3, r: [12, 20], ss: "A", tip: "Last set to failure, then a drop set." },
+    { ex: "calf_standing", sets: 3, r: [10, 15], ss: "A" },
+    { ex: "db_lat_raise", sets: 3, r: [12, 20] },
+    { ex: "preacher_curl", sets: 3, r: [8, 12], ss: "B" },
+    { ex: "skullcrusher", sets: 3, r: [8, 12], ss: "B" },
+    { ex: "hammer_curl", sets: 2, r: [10, 15], ss: "C" },
+    { ex: "tri_pushdown", sets: 2, r: [12, 15], ss: "C" },
+  ] },
+  backB: { name: "Back B + Chest C + Shoulders", sub: "Upper back, chest pump", cool: "back", items: [
+    { ex: "wide_cable_row", sets: 3, r: [8, 12], ss: "A", tip: "Wide handle, to the chest, elbows out." },
+    { ex: "mach_chest_press", sets: 3, r: [12, 20], ss: "A", tip: "Pump work, close to failure. Its own lift so it does not mess with your Monday incline numbers." },
+    { ex: "pulldown_close", sets: 2, r: [10, 12], ss: "B", tip: "Smallest close neutral handle." },
+    { ex: "cable_fly_mid", sets: 2, r: [12, 15], ss: "B", tip: "Same cable station." },
+    { ex: "sa_pulldown", sets: 2, r: [10, 12] },
+    { ex: "y_raise", sets: 2, r: [12, 15], tip: "2.5 kg. Mid and lower traps, posture." },
+    { ex: "cable_lat_raise", sets: 3, r: [12, 20], ss: "C" },
+    { ex: "rev_pec_deck", sets: 3, r: [15, 20], ss: "C" },
+    { ex: "face_pull", sets: 2, r: [15, 15] },
+    { ex: "cable_curl", sets: 2, r: [10, 15] },
+    { ex: "shrug", sets: 2, r: [10, 15], ss: "D" },
+    { ex: "reverse_curl", sets: 2, r: [15, 20], ss: "D" },
   ] },
 };
 // Sunday first
@@ -1112,7 +1120,7 @@ function brainTrump(items, minutes, weak) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.35";
+const APP_VERSION = "15.36";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -1409,7 +1417,16 @@ async function coreBoot() {
   await nfSeed();
   if (!KV.dev) await kvSet("dev", "d" + Math.random().toString(36).slice(2, 8));
   EV = await idbDo("events", "readonly", s => s.getAll()); EV.forEach(e => EVIDS.add(e.id)); rebuild();
+  if (!KV.plan3) nfPlan3();
 }
+// 15.36: Nit Training Plan v3. Old custom day plans step aside, and today's empty workout gets the new list.
+function nfPlan3() {
+  Object.keys(S.program).forEach(k => addEvent("program.upserted", { dayKey: k, reset: true }));
+  Object.values(S.sessions).filter(x => x.d === today() && !x.endTs && !(S.bySession[x.id] || []).length && DAYS[x.dayKey])
+    .forEach(x => addEvent("session.edited", { sessionId: x.id, items: DAYS[x.dayKey].items.map(it => Object.assign({}, it, { n: it.sets })) }, x.d));
+  kvSet("plan3", Date.now());
+}
+
 
 // ---------------------------------------------------------------------------
 // NitFit screens: Dashboard, Workout, Levels, More, plus the workout preview
@@ -1603,6 +1620,8 @@ function rowsFor(sess, i) {
     r.reps = own ? Math.max(1, Math.min(BRAIN.maxPredReps, n)) : Math.max(ref ? Math.min(r.lo, n) : r.lo, Math.min(topK, n));   // 15.35: after a real set, show the honest number even if it is 1 under the range
     if (own) r.own = 1;
   });
+  // 15.36: Nit asked for no suggested numbers on 22 Dec 2026 (first day of plan v3). He types his own.
+  if (sess.d === "2026-12-22") live.rows.forEach(r => { if (!r.done) { r.kg = null; r.reps = null; } });
   return { ex, base, rirT, logged, rows: live.rows, events: live.events };
 }
 function loggedByIdx(sess, exId) { const out = {}; sessionSets(sess.id).filter(x => x.exId === exId).forEach(x => { out[x.idx] = x; }); return out; }
@@ -6014,6 +6033,7 @@ function vExPage(s, i, kind) {
   h += '<div class="iw-chips8"><button data-a="infoSheet" data-ex="' + it.ex + '">' + IWI.info + "Info</button>"
     + (wsets.length && i < 3 ? '<button class="' + (warm ? "on" : "") + '" data-a="warm" data-i="' + i + '">' + IWI.fire + "Warm Up</button>" : "")
     + iwChipsMore(s, i, it) + "</div>";
+  if (it.tip) h += '<div class="iw-tip" style="margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:rgba(47,107,255,.14);font-size:14px;line-height:1.35">' + esc(it.tip) + "</div>";
   h += '<div class="iw-pages" id="iwpages"><section class="iw-page" aria-label="Sets"><div class="iw-list">';
   if (warm && wsets.length) h += '<div class="iw-wsep top"><span>Warm-up</span></div>';
   if (warm) wsets.forEach((w, k) => {

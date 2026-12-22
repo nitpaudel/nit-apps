@@ -1,5 +1,5 @@
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.35";
+const APP_VERSION = "15.36";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -296,4 +296,13 @@ async function coreBoot() {
   await nfSeed();
   if (!KV.dev) await kvSet("dev", "d" + Math.random().toString(36).slice(2, 8));
   EV = await idbDo("events", "readonly", s => s.getAll()); EV.forEach(e => EVIDS.add(e.id)); rebuild();
+  if (!KV.plan3) nfPlan3();
 }
+// 15.36: Nit Training Plan v3. Old custom day plans step aside, and today's empty workout gets the new list.
+function nfPlan3() {
+  Object.keys(S.program).forEach(k => addEvent("program.upserted", { dayKey: k, reset: true }));
+  Object.values(S.sessions).filter(x => x.d === today() && !x.endTs && !(S.bySession[x.id] || []).length && DAYS[x.dayKey])
+    .forEach(x => addEvent("session.edited", { sessionId: x.id, items: DAYS[x.dayKey].items.map(it => Object.assign({}, it, { n: it.sets })) }, x.d));
+  kvSet("plan3", Date.now());
+}
+

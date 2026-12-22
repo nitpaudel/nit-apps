@@ -92,6 +92,7 @@ function vExPage(s, i, kind) {
   h += '<div class="iw-chips8"><button data-a="infoSheet" data-ex="' + it.ex + '">' + IWI.info + "Info</button>"
     + (wsets.length && i < 3 ? '<button class="' + (warm ? "on" : "") + '" data-a="warm" data-i="' + i + '">' + IWI.fire + "Warm Up</button>" : "")
     + iwChipsMore(s, i, it) + "</div>";
+  if (it.tip) h += '<div class="iw-tip" style="margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:rgba(47,107,255,.14);font-size:14px;line-height:1.35">' + esc(it.tip) + "</div>";
   h += '<div class="iw-pages" id="iwpages"><section class="iw-page" aria-label="Sets"><div class="iw-list">';
   if (warm && wsets.length) h += '<div class="iw-wsep top"><span>Warm-up</span></div>';
   if (warm) wsets.forEach((w, k) => {
