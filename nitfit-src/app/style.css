@@ -2102,8 +2102,15 @@ body.ringing .d2 .head,body.ringing .spnav,body.ringing .nph{
 /* 15.31: D W M 6M Y switch in Liquid Glass (the tab bar's glass, see lgsBuild in ui.js).
    The picked label is the tab bar's blue. While the glass is up, it draws the labels and the thumb itself. */
 .n4 .n4-seg{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-.n4 .n4-seg button.on{color:var(--gacc)}
+.n4 .n4-seg button.on{color:#fff}
 .n4 .n4-seg.lgr .n4-th{transition:none}
 .n4 .n4-seg.lgon > button{color:transparent!important;transition:none!important}
 .n4 .n4-seg.lgon .n4-th{opacity:0!important;transition:none!important}
 .n4 .n4-seg > canvas.lgs{position:absolute;z-index:3;pointer-events:none;display:block}
+
+/* 15.33: the switch copies Apple Fitness (iOS 26), measured from Nit's screen recording: white labels at 13 px,
+   a dark track and a grey thumb, no blue. Without the glass (no graphics chip) the thumb slides with the same soft ease. */
+html .n4 .n4-seg{background:#1F1E23}
+html .n4 .n4-seg .n4-th{background:#56555C;transition:transform .45s cubic-bezier(.22,.9,.28,1)}
+html .n4 .n4-seg button{font-size:13px;color:#fff}
+html .n4 .n4-seg.lgr .n4-th{transition:none}

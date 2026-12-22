@@ -1938,12 +1938,13 @@ const LG = { ok: false, ready: false, run: false, M: 16 };
 function lgCore(post) {
   const VS = "attribute vec2 a;varying vec2 vP;uniform vec2 uCan;void main(){vP=(a*.5+.5)*uCan;vP.y=uCan.y-vP.y;gl_Position=vec4(a,0.,1.);}";
   const FS = "precision highp float;varying vec2 vP;uniform sampler2D tA,tB;uniform vec2 uCan,uBar;uniform vec4 uLens,uTint,uPill;" +
-    "uniform float uM,uMag,uRef,uBand,uRim,uDpr,uSh,uPA;" +
+    "uniform float uM,uMag,uRef,uBand,uRim,uDpr,uSh,uPA,uCA,uCh;" +
     "void main(){vec2 q=vP-vec2(uM);vec2 dl=q-uLens.xy;float hw=uLens.z,hh=uLens.w;" +
     "float sx=max(abs(dl.x)-(hw-hh),0.);vec2 e=vec2(sx*sign(dl.x),dl.y);float le=length(e);float d=le-hh;vec2 n=e/max(le,1e-3);" +
     "float ins=clamp(.5-d*uDpr,0.,1.);vec4 outc=texture2D(tA,vP/uCan);" +
     "float t=clamp(-d/(hh*.55),0.,1.);float k=(1.-t);k=k*k;" +
     "vec2 src=uLens.xy+dl/uMag-n*k*uRef;vec4 con=texture2D(tB,(src+vec2(uM))/uCan);" +
+    "if(uCh>0.){vec2 o=n*k*uRef*uCh;vec4 cr=texture2D(tB,(src-o+vec2(uM))/uCan);vec4 cb=texture2D(tB,(src+o+vec2(uM))/uCan);con=vec4(cr.r,con.g,cb.b,max(max(cr.a,con.a),cb.a));}con*=uCA;" +
     "vec2 bc=uBar*.5;float bsx=max(abs(q.x-bc.x)-(bc.x-bc.y),0.);float bd=length(vec2(bsx,q.y-bc.y))-bc.y;" +
     "vec4 col=uPill*uPA;vec4 tc=uTint*clamp(.5+bd*uDpr,0.,1.);col=tc+col*(1.-tc.a);col=con+col*(1.-con.a);" +
     "float band=(1.-smoothstep(1.2,7.,-d))*smoothstep(0.,1.2,-d)*smoothstep(.45,.92,abs(n.y))*uBand;" +
@@ -1966,7 +1967,7 @@ function lgCore(post) {
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error("link"); gl.useProgram(pr);
     const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const al = gl.getAttribLocation(pr, "a"); gl.enableVertexAttribArray(al); gl.vertexAttribPointer(al, 2, gl.FLOAT, false, 0, 0);
-    U = {}; ["tA", "tB", "uCan", "uBar", "uLens", "uTint", "uPill", "uM", "uMag", "uRef", "uBand", "uRim", "uDpr", "uSh", "uPA"].forEach(k => U[k] = gl.getUniformLocation(pr, k));
+    U = {}; ["tA", "tB", "uCan", "uBar", "uLens", "uTint", "uPill", "uM", "uMag", "uRef", "uBand", "uRim", "uDpr", "uSh", "uPA", "uCA", "uCh"].forEach(k => U[k] = gl.getUniformLocation(pr, k));
     gl.uniform1i(U.tA, 0); gl.uniform1i(U.tB, 1);
   }
   function tex(img, t) {
@@ -1979,7 +1980,8 @@ function lgCore(post) {
   }
   function clr() { if (SW) SW.clearRect(0, 0, cv.width, cv.height); else { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } }
   // the fragment shader above, line for line, run on the processor (testing only)
-  function softDraw(TX, cx, hw, hh, A, sp) {
+  function softDraw(TX, P) {
+    const { cx, hw, hh, A } = P;
     const W = cv.width, H = cv.height, img = SW.createImageData(W, H), o = img.data, dpr = D.dpr, M = D.M, CW = D.CW, CH = D.CH;
     const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
     const smp = (T, u, v, out) => { const X = u * T.w - .5, Y = v * T.h - .5, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0;
@@ -1987,7 +1989,7 @@ function lgCore(post) {
       for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const xx = Math.max(0, Math.min(T.w - 1, x0 + i)), yy = Math.max(0, Math.min(T.h - 1, y0 + j)), w = (i ? fx : 1 - fx) * (j ? fy : 1 - fy), k = (yy * T.w + xx) * 4;
         for (let c = 0; c < 4; c++) out[c] += T.f[k + c] * w; } };
     const t0 = D.tint, pc = D.pill, tint = [t0[0] * t0[3], t0[1] * t0[3], t0[2] * t0[3], t0[3] * A], pil = [pc[0] * pc[3], pc[1] * pc[3], pc[2] * pc[3], pc[3]];
-    const PA = Math.max(0, 1 - A * 2.2), mag = 1 + .16 * A, ref = (8 * A + Math.min(9, sp * .004)) * (D.refK || 1), bandK = (D.light ? .15 : .42) * A, rimK = Math.min(1, A * 1.35), shK = A, ly = D.H / 2;
+    const PA = P.PA, mag = P.mag, ref = P.ref, bandK = P.band, rimK = P.rim, shK = P.sh, ca = P.ca, ch = P.ch, ly = D.H / 2, cr = [0, 0, 0, 0], cb = [0, 0, 0, 0];
     const oc = [0, 0, 0, 0], cc = [0, 0, 0, 0], bx = D.W / 2, by = D.H / 2;
     for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
       const vx = (px + .5) / dpr, vy = (py + .5) / dpr, qx = vx - M, qy = vy - M, dx = qx - cx, dy = qy - ly;
@@ -1997,7 +1999,9 @@ function lgCore(post) {
       let r = oc[0], g = oc[1], b = oc[2], a = oc[3] + sh * (1 - oc[3]);
       if (ins > 0) {
         const tt = Math.max(0, Math.min(1, -d / (hh * .55))), k = (1 - tt) * (1 - tt);
-        smp(TB, (cx + dx / mag - nx * k * ref + M) / CW, (ly + dy / mag - ny * k * ref + M) / CH, cc);
+        const sxp = cx + dx / mag - nx * k * ref + M, syp = ly + dy / mag - ny * k * ref + M; smp(TB, sxp / CW, syp / CH, cc);
+        if (ch > 0) { const ox = nx * k * ref * ch, oy = ny * k * ref * ch; smp(TB, (sxp - ox) / CW, (syp - oy) / CH, cr); smp(TB, (sxp + ox) / CW, (syp + oy) / CH, cb); cc[0] = cr[0]; cc[2] = cb[2]; cc[3] = Math.max(cr[3], cc[3], cb[3]); }
+        for (let c = 0; c < 4; c++) cc[c] *= ca;
         const bsx = Math.max(Math.abs(qx - bx) - (bx - by), 0), bd = Math.hypot(bsx, qy - by) - by, tf = Math.max(0, Math.min(1, .5 + bd * dpr));
         let c0 = pil[0] * PA, c1 = pil[1] * PA, c2 = pil[2] * PA, c3 = pil[3] * PA;
         const t3 = tint[3] * tf; c0 = tint[0] * tf + c0 * (1 - t3); c1 = tint[1] * tf + c1 * (1 - t3); c2 = tint[2] * tf + c2 * (1 - t3); c3 = t3 + c3 * (1 - t3);
@@ -2013,35 +2017,61 @@ function lgCore(post) {
     SW.putImageData(img, 0, 0);
   }
   function spring(key, target, k, z, dt) { const v = S[key + "v"], x = S[key], c = 2 * Math.sqrt(k) * z, a = -k * (x - target) - c * v; S[key + "v"] = v + a * dt; S[key] = x + S[key + "v"] * dt; }
-  function draw() {
+  // 15.33: the shape of the glass at this moment, used by both the graphics chip and the test drawing
+  function shape() {
     const lens = { hw: D.tabW * (D.lw || .52), hh: D.H * (D.lh || .55) }, pill = { hw: D.tabW / 2, hh: D.pillH / 2 };
-    const p = Math.max(0, Math.min(1.15, S.s)), A = Math.max(0, Math.min(1, p)), sp = Math.abs(S.xv), st = Math.min(.3, sp / 2400);
-    const hw = (pill.hw + (lens.hw - pill.hw) * p) * (1 + st), hh = (pill.hh + (lens.hh - pill.hh) * p) * (1 - st * .25);
+    const p = Math.max(0, Math.min(1.15, S.s)), A = Math.max(0, Math.min(1, p)), sp = Math.abs(S.xv), q = S.q || 1;
+    const hw = (pill.hw + (lens.hw - pill.hw) * p) * q, hh = (pill.hh + (lens.hh - pill.hh) * p) * (q < 1 ? 1 + (1 - q) * .35 : 1 - (q - 1) * .25);
     const cx = Math.max(hw - 6, Math.min(D.W - hw + 6, S.x));
-    if (SW) return softDraw((S.end ? TR : TA)[S.on] || TA[0], cx, hw, hh, A, sp);
+    const pa = D.paHi ? (t => 1 - t * t * (3 - 2 * t))(Math.max(0, Math.min(1, (A - D.paLo) / (D.paHi - D.paLo)))) : Math.max(0, 1 - A * 2.2);
+    return { cx, hw, hh, A, PA: pa, mag: 1 + (D.mag == null ? .16 : D.mag) * A, ref: (8 * A + Math.min(9, sp * .004)) * (D.refK || 1),
+      band: (D.light ? .15 : .42) * A, rim: Math.min(1, (D.rimLo ? Math.max(0, A - D.rimLo) / (1 - D.rimLo) : A) * 1.35) * (D.rimK || 1), sh: A * (D.shK || 1),
+      ca: D.dim ? 1 - D.dim * Math.max(0, Math.min(1, (1 - q) / .15)) : 1, ch: (D.chroma || 0) * A };
+  }
+  function draw() {
+    const P = shape(), TX = (S.end ? TR : TA)[S.on] || TA[0];
+    if (SW) return softDraw(TX, P);
     gl.viewport(0, 0, cv.width, cv.height);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, (S.end ? TR : TA)[S.on] || TA[0]);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, TX);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, TB);
     gl.uniform2f(U.uCan, D.CW, D.CH); gl.uniform2f(U.uBar, D.W, D.H); gl.uniform1f(U.uM, D.M); gl.uniform1f(U.uDpr, D.dpr);
-    gl.uniform4f(U.uLens, cx, D.H / 2, hw, hh);
-    const t = D.tint, pc = D.pill; gl.uniform4f(U.uTint, t[0] * t[3], t[1] * t[3], t[2] * t[3], t[3] * A); gl.uniform4f(U.uPill, pc[0] * pc[3], pc[1] * pc[3], pc[2] * pc[3], pc[3]);
-    gl.uniform1f(U.uPA, Math.max(0, 1 - A * 2.2)); gl.uniform1f(U.uMag, 1 + .16 * A); gl.uniform1f(U.uRef, (8 * A + Math.min(9, sp * .004)) * (D.refK || 1));
-    gl.uniform1f(U.uBand, (D.light ? .15 : .42) * A); gl.uniform1f(U.uRim, Math.min(1, A * 1.35)); gl.uniform1f(U.uSh, A);
+    gl.uniform4f(U.uLens, P.cx, D.H / 2, P.hw, P.hh);
+    const t = D.tint, pc = D.pill; gl.uniform4f(U.uTint, t[0] * t[3], t[1] * t[3], t[2] * t[3], t[3] * P.A); gl.uniform4f(U.uPill, pc[0] * pc[3], pc[1] * pc[3], pc[2] * pc[3], pc[3]);
+    gl.uniform1f(U.uPA, P.PA); gl.uniform1f(U.uMag, P.mag); gl.uniform1f(U.uRef, P.ref);
+    gl.uniform1f(U.uBand, P.band); gl.uniform1f(U.uRim, P.rim); gl.uniform1f(U.uSh, P.sh); gl.uniform1f(U.uCA, P.ca); gl.uniform1f(U.uCh, P.ch);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
+  // 15.33: the motion, measured frame by frame from Apple Fitness (iOS 26) and used by the tab bar and every switch.
+  // A move is a critically damped spring (about 0.42 s to settle, quick start then a long soft slow down). The thumb
+  // turns into clear glass while it travels, turns solid again in the last part of the trip, lands about 15% narrower
+  // and then slowly relaxes to its full width.
+  const LGM = { holdK: 520, flyK: 272, sK: 600, qK: 420, relaxK: 110, swell: .07, land: .85, vRef: 1600 };
   function loop() {
-    if (!S) return; const tn = now(), dt = Math.min(.034, Math.max(.004, (tn - S.t) / 1000)) * (self.LGSLOW || 1); S.t = tn;
-    if (S.mode === "hold") { spring("x", S.tx, 1500, .9, dt); spring("s", 1, 900, .78, dt); }
-    else if (S.mode === "pop") { spring("s", 1, 900, .78, dt); if (now() - S.pt > 170 / (self.LGSLOW || 1)) { S.mode = "end"; S.end = true; S.on = S.to; } }
-    else if (S.mode === "fly") {
-      spring("x", S.tx, 650, .82, dt); spring("s", Math.abs(S.x - S.tx) > 14 ? 1 : .15, 750, .8, dt);
-      if (Math.abs(S.x - S.tx) < 1.5 && Math.abs(S.xv) < 60) { S.mode = "end"; S.end = true; S.on = S.to; }
-    } else if (S.mode === "end") { spring("x", S.tx, 700, 1, dt); spring("s", -.05, 560, 1, dt); if (S.s <= .01) { S.s = 0; draw(); const id = S.id; S = null; post({ t: "done", id }); return; } }
+    if (!S) return; const tn = now(), DT = Math.min(.034, Math.max(.004, (tn - S.t) / 1000)) * (self.LGSLOW || 1); S.t = tn;
+    const nSub = Math.max(1, Math.ceil(DT / .004)), dt = DT / nSub;   // small steps, so the springs move the same at 60 and 120 frames a second
+    for (let i = 0; i < nSub && S; i++) if (step(dt)) return;
+    if (!S) return;
     draw(); if (!shown) { shown = true; post({ t: "shown", id: S.id }); }
     raf = RAF(loop);
   }
+  function step(dt) {
+    const vn = Math.min(1, Math.abs(S.xv) / LGM.vRef), segW = D.tabW;
+    if (S.mode === "hold") { spring("x", S.tx, Math.abs(S.tx - S.x) > segW * .6 ? LGM.flyK : LGM.holdK, 1, dt); spring("s", 1, 500, .85, dt); spring("q", 1 + LGM.swell * vn, LGM.qK, 1, dt); }
+    else if (S.mode === "pop") { spring("s", 1, 500, .85, dt); spring("q", 1, LGM.qK, 1, dt); if (now() - S.pt > 170 / (self.LGSLOW || 1)) { S.mode = "end"; S.end = true; S.on = S.to; } }
+    else if (S.mode === "fly") {
+      spring("x", S.tx, LGM.flyK, 1, dt);
+      const d = Math.abs(S.x - S.tx), far = S.d0 >= segW * .35, u = 1 - d / Math.max(S.d0, 1);
+      spring("s", far ? Math.max(0, Math.min(1, (.9 - u) / .3)) : 0, LGM.sK, 1, dt);
+      spring("q", far && u > .88 ? LGM.land : 1 + LGM.swell * vn, LGM.qK, 1, dt);
+      if (d < .8 && Math.abs(S.xv) < 25) { S.mode = "end"; S.end = true; S.on = S.to; }
+    } else if (S.mode === "end") {
+      spring("x", S.tx, LGM.flyK, 1, dt); spring("s", -.02, LGM.sK, 1, dt); spring("q", 1, LGM.relaxK, 1, dt);
+      if (S.s <= .01 && Math.abs(S.q - 1) < .004 && Math.abs(S.qv) < .05 && Math.abs(S.x - S.tx) < .4) { S.s = 0; S.q = 1; S.x = S.tx; draw(); const id = S.id; S = null; post({ t: "done", id }); return true; }
+    }
+    return false;
+  }
   function begin(x, on) {
-    if (!S) { S = { x, xv: 0, s: 0, sv: 0, tx: x, mode: "hold", on: Math.max(0, on), to: on, end: false, t: now() }; shown = false; CAF(raf); raf = RAF(loop); }
+    if (!S) { S = { x, xv: 0, s: 0, sv: 0, q: 1, qv: 0, tx: x, mode: "hold", on: Math.max(0, on), to: on, end: false, t: now() }; shown = false; CAF(raf); raf = RAF(loop); }
     else { S.mode = "hold"; S.end = false; }
   }
   return m => {
@@ -2055,8 +2085,8 @@ function lgCore(post) {
       if (!D) return;
       if (m.t === "down") { begin(m.from, m.on); if (m.re) S.on = Math.max(0, m.on); S.tx = m.x; if (S.id !== m.id) { S.id = m.id; shown = false; } }
       else if (m.t === "move") { if (S && S.mode === "hold") S.tx = m.x; }
-      else if (m.t === "up") { if (S) { S.mode = "fly"; S.tx = D.centers[m.idx]; S.to = m.idx; } }
-      else if (m.t === "fly") { begin(D.centers[m.from], m.from); S.mode = m.from === m.to ? "pop" : "fly"; S.pt = now(); S.tx = D.centers[m.to]; S.to = m.to; if (S.id !== m.id) { S.id = m.id; shown = false; } }
+      else if (m.t === "up") { if (S) { S.mode = "fly"; S.tx = D.centers[m.idx]; S.to = m.idx; S.d0 = Math.abs(S.x - S.tx); } }
+      else if (m.t === "fly") { begin(D.centers[m.from], m.from); S.mode = m.from === m.to ? "pop" : "fly"; S.pt = now(); S.tx = D.centers[m.to]; S.to = m.to; S.d0 = Math.abs(S.x - S.tx); if (S.id !== m.id) { S.id = m.id; shown = false; } }
       else if (m.t === "clear") { if (!S) clr(); }
       else if (m.t === "stop") { S = null; CAF(raf); clr(); }
       else if (m.t === "slow") self.LGSLOW = m.v;
@@ -2200,20 +2230,19 @@ async function lgsBuild(seg) {
   cv.style.cssText = "left:" + -M + "px;top:" + -M + "px;width:" + (W + 2 * M) + "px;height:" + (H + 2 * M) + "px";
   const cvr = cv.getBoundingClientRect(), sc = cvr.width / (W + 2 * M) || 1, cr = { left: cvr.left + M * sc, top: cvr.top + M * sc };
   const dpr = Math.min(3, devicePixelRatio || 1), CW = W + 2 * M, CH = H + 2 * M;
-  const acc = getComputedStyle(document.documentElement).getPropertyValue("--gacc").trim() || "#3E9BFF";
   const off = btns.find(b => !b.classList.contains("on")) || btns[0], txt = getComputedStyle(off).color || "#fff";
   // each label's middle, read from the text itself, so the drawn copy sits exactly where the real one does
   const spots = btns.map(b => {
     const rg = document.createRange(); rg.selectNodeContents(b); const r = rg.getBoundingClientRect(), cs = getComputedStyle(b);
     return { x: (r.left + r.width / 2 - cr.left) / sc + M, y: (r.top + r.height / 2 - cr.top) / sc + M, t: b.textContent.trim(), fs: cs.fontSize, ff: cs.fontFamily, ls: cs.letterSpacing };
   });
-  const draw = (mode, onIdx) => {   // mode a: during a touch, r: at rest (picked label blue), b: inside the lens (all blue)
+  const draw = (mode, onIdx) => {   // 15.33: Apple's labels stay white everywhere; the picked one (and any inside the lens) is a little bolder
     const c = document.createElement("canvas"); c.width = Math.round(CW * dpr); c.height = Math.round(CH * dpr);
     const x = c.getContext("2d"); x.scale(dpr, dpr); x.textAlign = "center"; x.textBaseline = "alphabetic";
     spots.forEach((p, i) => {
       const bold = mode === "b" || i === onIdx;
       x.font = (bold ? 600 : 500) + " " + p.fs + " " + p.ff; if ("letterSpacing" in x && p.ls && p.ls !== "normal") x.letterSpacing = p.ls;
-      x.fillStyle = mode === "b" || (mode === "r" && i === onIdx) ? acc : txt;
+      x.fillStyle = txt;
       const mt = x.measureText(p.t), A = mt.fontBoundingBoxAscent, D = mt.fontBoundingBoxDescent;
       const base = A != null && D != null ? p.y + (A - D) / 2 : p.y + parseFloat(p.fs) * .35;
       x.fillText(p.t, p.x, base);
@@ -2225,8 +2254,11 @@ async function lgsBuild(seg) {
   if (my !== LGS.b || !seg.isConnected || LGS.run) { A.concat(R, [B]).forEach(b => b.close && b.close()); return; }
   const num = s => (String(s).match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number), pv = num(th ? getComputedStyle(th).backgroundColor : "rgb(92,92,97)");
   const d = { W, H, CW, CH, M, dpr, pw: Math.round(CW * dpr), ph: Math.round(CH * dpr), light: false,
-    tabW: btns[0].offsetWidth, pillH: th ? th.offsetHeight : H - 4, lw: .6, lh: .7, refK: .55,
-    tint: [.17, .17, .18, .5], pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
+    tabW: btns[0].offsetWidth, pillH: th ? th.offsetHeight : H - 4,
+    // 15.33: sizes measured from Apple Fitness: the lens is about 19% wider than the thumb and 19% taller than the bar,
+    // nothing inside it is made bigger, the rim is soft, edges split light into a faint rainbow, the landing label dims
+    lw: .595, lh: .595, refK: .55, mag: 0, rimK: .4, rimLo: .45, shK: .6, dim: .35, chroma: .12, paLo: .35, paHi: .85,
+    tint: (v => [v[0] / 255, v[1] / 255, v[2] / 255, .9])(num(getComputedStyle(seg).backgroundColor)), pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
     centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2) };
   LGS.centers = d.centers; LGS.sig = lgsSig(seg);
   lgsMsg({ t: "tex", d, A, R, B }, A.concat(R, [B]));
