@@ -233,3 +233,14 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
 - Weight changes inside a session come from the brain (`rowsFor`): much easier -> up at most 2 steps, under the range
   -> down to the heaviest weight that keeps you in the range. A weight you typed yourself is never changed; the note
   says what to expect and what weight would keep you in the range.
+
+## 15.35 (22 Dec 2026): the brain ignores the fake year, bar weight, drop sets
+- Sessions from the 15.29 fake year carry `seed: true` (core.js). The brain (`brainSessions`, `brainHist`) learns only
+  from real workouts; the fake year still shows on screens for the design work. The Training score still scores fake days.
+- Barbell and Smith lifts are logged as plates only. `barOf(ex)` adds the bar for the maths (profile.bar: bb 20 kg,
+  Smith 0 until Nit confirms). 40 kg RDL x 8 then 35 kg now predicts about 10 reps, not 14.
+- After a real set, the next sets show the honest number even when it is 1 under the range (40 x 8 at 1 left -> 7).
+- Drop sets: double tap a drop set to add another one, up to 3 after a set (BRAIN_DROPS_MAX). The brain plans one drop
+  on the last set of up to 3 exercises a workout (`brainDropPlan`, rulebook T39/T44: not HEAVY, machines, cables and
+  dumbbells only, weak muscles first, never hold muscles, never on a cut, deload, comeback or bad day, not the very
+  first time you do an exercise). You can delete it with a long press or add more.

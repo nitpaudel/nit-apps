@@ -62,7 +62,7 @@ function iwDropsLogged(s, i, k) {
 }
 // one mark on the number that matters most: beat last time's weight or reps
 function iwAst(s, i, R) {
-  const h = histFor(s.items[i].ex, s.id), last = h[h.length - 1]; if (!last) return null;
+  const h = brainHist(s.items[i].ex, s.id), last = h[h.length - 1]; if (!last) return null;   // 15.35: real workouts only, like the brain
   for (let k = 0; k < R.rows.length; k++) {
     const r = R.rows[k], p = last.sets[k]; if (!p || R.logged[k]) continue;
     if (r.kg != null && p.kg != null && r.kg > p.kg) return { k, f: "kg", why: "More weight than last time (" + fmtKg(p.kg) + " kg). This is the one that matters." };
@@ -70,9 +70,18 @@ function iwAst(s, i, R) {
   }
   return null;
 }
+// 15.35: the brain picks up to 3 exercises a workout that get a drop set on their last set (rulebook T39, T44). You can still delete it or add more.
+const IWDROPAUTO = {};
+function iwAutoDrop(s, i, R) {
+  const k = R.rows.length - 1, key = s.id + ":" + i + ":" + k; if (k < 0 || IWDROPAUTO[key]) return; IWDROPAUTO[key] = 1;
+  if (!brainDropPlan(s).includes(i) || IWDROP[key] || iwDropsLogged(s, i, k).length) return;
+  const r = R.rows[k], st = ex => ex.step || 2.5, kg = R.logged[k] ? R.logged[k].kg : r.kg; if (!kg) return;
+  IWDROP[key] = [{ kg: Math.max(st(R.ex), Math.round(kg * 0.8 / st(R.ex)) * st(R.ex)), reps: r.lo, auto: 1 }];
+}
 function vExPage(s, i, kind) {
   kind = kind || iwKind(s, i);
   const it = s.items[i], R = rowsFor(s, i); if (!R) return "";
+  if (typeof brainDropPlan === "function") iwAutoDrop(s, i, R);
   const ex = R.ex, bw = ex.eq === "bw", lab = ssLabels(s.items)[i], rirOn = setOn("rirTrack"), cur = iwCur(s, i), ast = iwAst(s, i, R);
   if (0) { const L = IWLOAD[it.ex], kind = iwLoadKind(ex); if (L && L.sid === s.id && kind) { const tot = kind === "db" ? L.db : kind === "stack" ? L.st : (L.bar || 0) + iwSum(L.L) + iwSum(L.R);
     if (tot != null) R.rows.forEach((r, k) => { const key = s.id + ":" + i + ":" + k; if (R.logged[k] || (DRAFT[key] && DRAFT[key].kg != null && DRAFT[key].kg !== "")) return; (DRAFT[key] = DRAFT[key] || {}).kg = String(tot); }); } }
@@ -107,7 +116,7 @@ function vExPage(s, i, kind) {
     dl.concat(pl.map(x => Object.assign({ plan: 1 }, x))).forEach((x, d) => {
       const done = !x.plan, on = !done && st && d === dl.length, key = "dr:" + dk + ":" + (d - dl.length);
       const kv = done ? fmtKg(x.kg) : (GV[key + ":kg"] != null && GV[key + ":kg"] !== "" ? GV[key + ":kg"] : fmtKg(x.kg)), rv = done ? x.reps : (GV[key + ":r"] != null && GV[key + ":r"] !== "" ? GV[key + ":r"] : x.reps);
-      h += '<div class="iw-row drop' + (done ? " iwd" : "") + (on ? " cur" : "") + '"><span class="lk"></span><span class="dk"></span>'
+      h += '<div class="iw-row drop' + (done ? " iwd" : "") + (on ? " cur" : "") + '" data-i="' + i + '" data-k="' + k + '"><span class="lk"></span><span class="dk"></span>'
         + (done ? '<span class="fd ro"><span class="nv">' + kv + '</span><small>kg</small></span><span class="x">×</span><span class="fd ro"><span class="nv">' + rv + '</span><span class="rir rr">F</span></span>'
           : '<button class="gfield fd" data-a="gpOpen" data-k="' + key + ':kg" data-unit="" data-label="Drop set kg" data-step="2.5" data-ph="' + fmtKg(x.kg) + '"><span class="gv nv">' + esc(String(kv)) + '</span><small>kg</small></button><span class="x">×</span>'
           + '<button class="gfield fd" data-a="gpOpen" data-k="' + key + ':r" data-int="1" data-unit="" data-label="Drop set reps" data-ph="' + x.reps + '"><span class="gv nv">' + esc(String(rv)) + '</span><span class="rir rr">F</span></button>')
@@ -155,6 +164,7 @@ function iwAddDrop(s, i, k) {
   const it = s.items[i], R = rowsFor(s, i), ex = R.ex, key = s.id + ":" + i + ":" + k, pl = (IWDROP[key] = IWDROP[key] || []), dl = iwDropsLogged(s, i, k);
   const st = R.logged[k], D = DRAFT[key] || {}, prev = pl.length ? pl[pl.length - 1] : dl.length ? dl[dl.length - 1] : { kg: st ? st.kg : (numIn(D.kg) != null ? numIn(D.kg) : R.rows[k].kg), reps: st ? st.reps : R.rows[k].reps };
   if (!prev.kg) return toast("Type the weight first");
+  if (pl.length + dl.length >= BRAIN_DROPS_MAX) return;   // 15.35: up to 3 drops after a set
   const step = ex.step || 2.5;
   pl.push({ kg: Math.max(step, Math.round(prev.kg * 0.8 / step) * step), reps: prev.reps || R.rows[k].lo });
   if (st && REST) stopRest();
@@ -180,7 +190,7 @@ ACT.iwDropTick = el => {
 // double tap a set (not its tick) = a drop set after it
 document.addEventListener("click", e => {
   if (!PAGE || PAGE.kind !== "log") return;
-  const row = e.target.closest(".iw-row.tr"); if (!row || e.target.closest(".ck,.ast")) { IWTAP = { k: null, t: 0 }; return; }
+  const row = e.target.closest(".iw-row.tr, .iw-row.drop"); if (!row || e.target.closest(".ck,.ast")) { IWTAP = { k: null, t: 0 }; return; }   // 15.35: double tap a drop set too = one more drop
   const key = row.dataset.i + ":" + row.dataset.k, now = Date.now();
   if (IWTAP.k === key && now - IWTAP.t < 330) {
     e.stopPropagation(); e.preventDefault(); IWTAP = { k: null, t: 0 };

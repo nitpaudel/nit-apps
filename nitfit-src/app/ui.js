@@ -148,7 +148,7 @@ function rowsFor(sess, i) {
     const rt0 = brainRir(rirFor(ex0, it, week, it.n), ex0, sess.d);
     const prev = lastFinishedBefore(sess.d), gap = prev ? daysBetween(prev.d, sess.d) : 0;
     // 15.32: the brain (app/brain.js) picks the weight and reps
-    let b = brainTargetCtx(ex0, histFor(it.ex, sess.id), { sets: it.n, gap, light: !!it.light, rirT: rt0, d: sess.d, day });
+    let b = brainTargetCtx(ex0, brainHist(it.ex, sess.id), { sets: it.n, gap, light: !!it.light, rirT: rt0, d: sess.d, day });
     if (b.kg == null && ex0.eq !== "bw" && START[it.ex]) b = Object.assign({}, b, { kg: START[it.ex], guess: true, reason: (brainDayNote(sess.d) ? brainDayNote(sess.d) + " " : "") + "First time on this one. Start at " + fmtKg(START[it.ex]) + " kg" + (ex0.eq === "db" ? " in each hand" : "") + " and stop with 2 to 3 reps left. If that is clearly too light or too heavy, type what you really used and the next sets fix themselves." });
     TGT[key] = b;
   }
@@ -167,27 +167,27 @@ function rowsFor(sess, i) {
     if (ref) {
       const extra = Math.floor(Math.max(0, k - ref.idx - 1) / 2), refRir = ref.rir != null ? ref.rir : (rirT[ref.idx] != null ? rirT[ref.idx] : 2);
       if (ex.eq === "bw" || !r.kg || !ref.kg) n = ref.reps + (refRir - r.rir) - extra;
-      else { const e = brainSetE1(Object.assign({}, ref, { rir: refRir })); n = e.e1 ? brainRepsAt(e.e1, r.kg, r.rir) - extra : (r.kg === ref.kg ? ref.reps - extra : null); }
-    } else if (own && base.e1) n = brainRepsAt(base.e1, r.kg, r.rir);
+      else { const e = brainSetE1(Object.assign({}, ref, { rir: refRir }), null, ex); n = e.e1 ? brainRepsAt(e.e1, r.kg, r.rir, ex) - extra : (r.kg === ref.kg ? ref.reps - extra : null); }
+    } else if (own && base.e1) n = brainRepsAt(base.e1, r.kg, r.rir, ex);
     else if (r.reps != null) n = r.reps;
     if (n == null) n = own ? null : Math.round((r.lo + r.hi) / 2);
     if (n == null) { r.reps = r.reps != null ? r.reps : r.lo; return; }
     // 15.34: the next sets would fall under the range. Your own weight: say what to expect. The planned weight: go lighter so the sets stay in the range.
     // 15.34: much easier than planned: the next sets go up (at most 2 steps), staying in the range
     if (ref && ref.kg > 0 && ex.eq !== "bw" && !own && setOn("smart") && n > r.hi + 1) {
-      const e0 = brainSetE1(Object.assign({}, ref, { rir: ref.rir != null ? ref.rir : 2 })), e = e0.e1 || e0.show, extra = Math.floor(Math.max(0, k - ref.idx - 1) / 2), st = ex.step || 2.5;
-      let w = r.kg, steps = 0; if (e) while (steps < 2 && brainRepsAt(e, Math.round((w + st) * 100) / 100, r.rir) - extra >= r.lo) { w = Math.round((w + st) * 100) / 100; steps++; }
-      if (w > r.kg) { if (!live.events.some(x => x.up)) live.events.push({ k: ref.idx, ts: ref.ts, up: 1, text: "Set " + (ref.idx + 1) + " was easier than planned, so the next sets go up to " + fmtKg(w) + " kg.", from: r.kg, to: w }); r.kg = w; r.adjusted = true; n = brainRepsAt(e, w, r.rir) - extra; }
+      const e0 = brainSetE1(Object.assign({}, ref, { rir: ref.rir != null ? ref.rir : 2 }), null, ex), e = e0.e1 || e0.show, extra = Math.floor(Math.max(0, k - ref.idx - 1) / 2), st = ex.step || 2.5;
+      let w = r.kg, steps = 0; if (e) while (steps < 2 && brainRepsAt(e, Math.round((w + st) * 100) / 100, r.rir, ex) - extra >= r.lo) { w = Math.round((w + st) * 100) / 100; steps++; }
+      if (w > r.kg) { if (!live.events.some(x => x.up)) live.events.push({ k: ref.idx, ts: ref.ts, up: 1, text: "Set " + (ref.idx + 1) + " was easier than planned, so the next sets go up to " + fmtKg(w) + " kg.", from: r.kg, to: w }); r.kg = w; r.adjusted = true; n = brainRepsAt(e, w, r.rir, ex) - extra; }
     }
     if (ref && ref.kg > 0 && ex.eq !== "bw" && n < r.lo - 1 && (own || setOn("smart"))) {
-      const e0 = brainSetE1(Object.assign({}, ref, { rir: ref.rir != null ? ref.rir : 2 })), e = e0.e1 || e0.show, extra = Math.floor(Math.max(0, k - ref.idx - 1) / 2), st = ex.step || 2.5;
-      let w = r.kg; if (e) while (w - st >= st && brainRepsAt(e, w, r.rir) - extra < r.lo) w = Math.round((w - st) * 100) / 100;
-      const nw = e ? brainRepsAt(e, w, r.rir) - extra : null;
+      const e0 = brainSetE1(Object.assign({}, ref, { rir: ref.rir != null ? ref.rir : 2 }), null, ex), e = e0.e1 || e0.show, extra = Math.floor(Math.max(0, k - ref.idx - 1) / 2), st = ex.step || 2.5;
+      let w = r.kg; if (e) while (w - st >= st && brainRepsAt(e, w, r.rir, ex) - extra < r.lo) w = Math.round((w - st) * 100) / 100;
+      const nw = e ? brainRepsAt(e, w, r.rir, ex) - extra : null;
       if (own) { if (w < r.kg && !live.events.some(x => x.own)) live.events.push({ k: ref.idx, ts: ref.ts, own: 1, text: "At " + fmtKg(r.kg) + " kg the next sets will be about " + Math.max(1, n) + " reps. To stay in " + r.lo + " to " + r.hi + ", use " + fmtKg(w) + " kg." }); }
       else if (w < r.kg && nw != null) { if (!live.events.some(x => x.drop)) live.events.push({ k: ref.idx, ts: ref.ts, drop: 1, text: "Set " + (ref.idx + 1) + " was harder than planned, so the next sets drop to " + fmtKg(w) + " kg to stay in " + r.lo + " to " + r.hi + " reps.", from: r.kg, to: w }); r.kg = w; r.adjusted = true; n = nw; }
     }
     const topK = Math.max(r.hi, base.reps && base.reps[k] != null ? base.reps[k] : 0);   // a big next jump lets reps go past the top (T12)
-    r.reps = own ? Math.max(1, Math.min(BRAIN.maxPredReps, n)) : Math.max(r.lo, Math.min(topK, n));
+    r.reps = own ? Math.max(1, Math.min(BRAIN.maxPredReps, n)) : Math.max(ref ? Math.min(r.lo, n) : r.lo, Math.min(topK, n));   // 15.35: after a real set, show the honest number even if it is 1 under the range
     if (own) r.own = 1;
   });
   return { ex, base, rirT, logged, rows: live.rows, events: live.events };

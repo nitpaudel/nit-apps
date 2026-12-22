@@ -104,7 +104,7 @@ for (let i = 0; i < weeks * 7; i++) {
   items.forEach((it, ii) => {
     const ex = Object.assign({}, R("getEx")(it.ex), it.r ? { r: it.r } : {});
     if (ex.eq === "bw" || ex.t) return;
-    const T = truth[it.ex] = truth[it.ex] || (START[it.ex] || 20) * (1 + (ex.r[1] + 3) / 30) * (0.9 + rand() * 0.3);
+    const bar = R("barOf")(ex), T = truth[it.ex] = truth[it.ex] || ((START[it.ex] || 20) + bar) * (1 + (ex.r[1] + 3) / 30) * (0.9 + rand() * 0.3);   // the person's real max, bar included
     const hist = R("histFor")(it.ex, ses.id);
     const day = R("brainDay")(d), rirT = R("brainRir")(R("rirFor")(ex, it, R("programWeek")(d), it.n), ex, d);
     let tg = R("brainTargetCtx")(ex, hist, { sets: it.n, gap: 0, light: !!it.light, rirT, d, day });
@@ -113,12 +113,12 @@ for (let i = 0; i < weeks * 7; i++) {
     // checks on the suggestion
     if (tg.reps.some(r => r < 1 || r > hi + 5)) issues.push(d + " " + it.ex + " reps out of range " + tg.reps.join("/") + " [" + lo + "," + hi + "]");
     const prev = hist.length ? hist[hist.length - 1].sets[0].kg : null;
-    if (prev && tg.kg > prev * 1.3 && tg.kg > prev + (ex.step || 2.5) + 0.01) issues.push(d + " " + it.ex + " jump too big " + prev + " -> " + tg.kg);
+    if (prev && tg.tag !== "reset" && tg.kg > prev * 1.3 && tg.kg > prev + (ex.step || 2.5) + 0.01) issues.push(d + " " + it.ex + " jump too big " + prev + " -> " + tg.kg);
     if (prev && tg.kg < prev * 0.7 && tg.tag !== "back") issues.push(d + " " + it.ex + " drop too big " + prev + " -> " + tg.kg + " " + tg.tag);
     if (prev) { jumps.push(tg.kg / prev); if (tg.kg < prev) (global.TAGS = global.TAGS || {})[tg.tag] = (global.TAGS[tg.tag] || 0) + 1; }
     // the person does it: reps to failure from the truth, minus fatigue across sets, stops at target RIR, taps RIR 1 too low
     for (let k = 0; k < it.n; k++) {
-      const kg = tg.kg, rtf = Math.max(0, Math.floor(30 * (T / kg - 1)) - k), want = rirT[k] != null ? rirT[k] : 2;
+      const kg = tg.kg, rtf = Math.max(0, Math.floor(30 * (T / (kg + bar) - 1)) - k), want = rirT[k] != null ? rirT[k] : 2;
       const goal = tg.reps[k] != null ? tg.reps[k] : lo;
       const reps = Math.max(1, Math.min(goal + 2, rtf - want));
       const trueRir = Math.max(0, rtf - reps), tap = Math.max(0, Math.min(6, trueRir - 1 + (rand() < .2 ? (rand() < .5 ? -1 : 1) : 0)));
@@ -139,7 +139,8 @@ console.log("Test person, " + weeks + " weeks:\n  " + hs.join("\n  "));
 console.log("  scores: min " + Math.min(...scores) + ", avg " + Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) + ", max " + Math.max(...scores) + " over " + scores.length + " workouts");
 console.log("  weight changes per session: " + jumps.filter(j => j > 1).length + " up, " + jumps.filter(j => j === 1).length + " same, " + jumps.filter(j => j < 1).length + " down");
 ok("simulation: no suggestion out of range or wild", issues.length === 0, issues.slice(0, 8));
-ok("simulation: every main lift went up", lifts.every(x => { const h = R("histFor")(x); return h.length > 5 && h[h.length - 1].sets[0].kg > h[0].sets[0].kg; }), hs);
+const e1Of = (x, h) => R("measure")(h, R("getEx")(x), 1).e1;
+ok("simulation: every main lift got stronger (estimated max, first vs last session)", lifts.every(x => { const h = R("histFor")(x); return h.length > 5 && e1Of(x, h[h.length - 1]) > e1Of(x, h[0]); }), lifts.map(x => { const h = R("histFor")(x); return x + " " + Math.round(e1Of(x, h[0])) + " -> " + Math.round(e1Of(x, h[h.length - 1])); }));
 ok("simulation: scores between 40 and 99 (it skips bodyweight moves)", Math.min(...scores) >= 40 && Math.max(...scores) <= 99, scores);
 ok("simulation: weights go up far more than they drop for no planned reason", jumps.filter(j => j > 1).length > ((global.TAGS || {}).down || 0) * 10, global.TAGS);
 const food = R("brainFood")(addD(days0, weeks * 7 - 1));

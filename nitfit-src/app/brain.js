@@ -30,6 +30,9 @@ const BRAIN = {
 // The person. Until onboarding exists everyone gets these (Nit's choices, 22 Dec 2026).
 const BRAIN_PROFILE_DEFAULT = {
   rirBias: BRAIN.rirBias,
+  bar: { bb: 20, smith: 0 },   // kg of the bar, added to the plates for the maths (Smith: still to confirm with Nit)
+  weak: ["Quads", "Hamstrings", "Calves", "Biceps", "Triceps", "Core", "Glutes"],   // Phase 1 focus first (legs, calves), then arms
+  hold: ["Side delts", "Lats"],   // T35: kept, never get intensifiers (T44.5)
   trainDays: 6,
   phases: [   // T63, T68
     { to: "2027-04-30", mode: "bulk", rate: 0.4, band: [0.25, 0.55] },
@@ -54,19 +57,19 @@ function predReps(e1, kg, tRir, bias) { if (!e1 || !kg) return null; const b = b
 function median(a) { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
 const bBias = () => brainProfile().rirBias;
 // one logged set: reps to failure and estimated max (drawing value too, for graphs)
-function brainSetE1(s, bias) {
-  const b = bias == null ? bBias() : bias, r = corrRir(s.p > 0 ? 0 : s.rir, b), rtf = (s.reps || 0) + (r == null ? 0 : r);
-  return { rtf, e1: e1Of(s.kg || 0, rtf), show: (s.kg || 0) * (1 + Math.min(rtf, 30) / 30) };
+function brainSetE1(s, bias, ex) {
+  const b = bias == null ? bBias() : bias, r = corrRir(s.p > 0 ? 0 : s.rir, b), rtf = (s.reps || 0) + (r == null ? 0 : r), L = (s.kg || 0) > 0 ? (s.kg || 0) + barOf(ex) : 0;
+  return { rtf, e1: e1Of(L, rtf), show: L * (1 + Math.min(rtf, 30) / 30) };
 }
 
 // one past session of an exercise, measured
 function measure(h, ex, bias) {
-  const n = h.sets.length, defT = rirTargets(ex, null, 99, n);
+  const bar = barOf(ex), n = h.sets.length, defT = rirTargets(ex, null, 99, n);
   const sets = h.sets.map((s, k) => {
     const reps = s.q === "cheated" ? Math.max(0, s.reps - 2) : s.reps;
     const tRir = s.tRir != null ? s.tRir : defT[k];
     const rir = s.p > 0 ? 0 : s.rir, cr = corrRir(rir, bias), rtf = reps + (cr == null ? corrRir(tRir, bias) : cr);
-    return { kg: s.kg || 0, reps, rir, tRir, rtf, gap: rir == null ? 0 : rir - tRir, e1: e1Of(s.kg || 0, rtf) };   // gap: what you tapped minus what was planned
+    return { kg: s.kg || 0, reps, rir, tRir, rtf, gap: rir == null ? 0 : rir - tRir, e1: e1Of((s.kg || 0) > 0 ? (s.kg || 0) + bar : 0, rtf) };   // gap: what you tapped minus what was planned
   });
   const e1s = sets.map(s => s.e1).filter(x => x != null);
   const cnt = {}; sets.forEach(s => cnt[s.kg] = (cnt[s.kg] || 0) + 1);
@@ -132,7 +135,7 @@ const BRAIN_RATIO = {
 };
 function brainSeedFrom(ex, d, bias) {
   for (const [id, ratio] of BRAIN_RATIO[ex.id] || []) {
-    const h = (typeof histFor === "function" ? histFor(id) : []).filter(x => x.d < d); if (!h.length) continue;
+    const h = brainHist(id).filter(x => x.d < d); if (!h.length) continue;
     const rel = getEx(id) || { r: [8, 12], kind: "c" }, m = measure(h[h.length - 1], rel, bias); if (!m.e1) continue;
     return { id, e1: m.e1 * ratio, name: rel.n || id };
   }
@@ -143,7 +146,12 @@ function brainSeedFrom(ex, d, bias) {
 let BRAIN_CACHE = { sig: "", day: {} };
 function brainSig() { return (typeof EV !== "undefined" ? EV.length + ":" + (EV.length ? EV[EV.length - 1].id : "") : "") + ":" + (typeof KV !== "undefined" && KV.profile ? JSON.stringify(KV.profile).length : 0) + ":" + (typeof today === "function" ? today() : ""); }
 function brainCacheOk() { const s = brainSig(); if (s !== BRAIN_CACHE.sig) BRAIN_CACHE = { sig: s, day: {} }; }
-function brainSessions() { brainCacheOk(); const C = BRAIN_CACHE.day; return C.ses || (C.ses = (typeof sessionsSorted === "function" ? sessionsSorted() : []).filter(s => sessionSets(s.id).length)); }
+// 15.35: the brain learns only from real workouts. The fake year (15.29 seed) stays on screen for the design work but never drives a suggestion.
+function brainAllSessions() { brainCacheOk(); const C = BRAIN_CACHE.day; return C.all || (C.all = (typeof sessionsSorted === "function" ? sessionsSorted() : []).filter(s => sessionSets(s.id).length)); }
+function brainSessions() { brainCacheOk(); const C = BRAIN_CACHE.day; return C.ses || (C.ses = brainAllSessions().filter(s => !s.seed)); }
+const brainHist = (id, skip) => (typeof histFor === "function" ? histFor(id, skip) : []).filter(h => !h.seed);
+// T13.6: barbell and Smith lifts are logged as plates only, so the bar is added for the maths
+const barOf = ex => { if (!ex) return 0; const b = brainProfile().bar || {}; return ex.eq === "bb" ? (b.bb != null ? b.bb : 20) : ex.eq === "smith" ? (b.smith || 0) : 0; };
 function sleepMin(d) { try { const g = typeof n4ghDay === "function" && n4ghDay(d); return g && g.sl ? g.sl : null; } catch (_) { return null; } }
 function checkinOf(d) { return (typeof KV !== "undefined" && KV["checkin:" + d]) || null; }   // "good" | "ok" | "bad"; none = ok (T59.5)
 function brainFlag(d) { const sl = sleepMin(d), bad = checkinOf(d) === "bad"; return { sleep: sl != null && sl < BRAIN.sleepFlagMin, bad, low: sl != null && sl < BRAIN.sleepLowMin, sl, on: (sl != null && sl < BRAIN.sleepFlagMin) || bad }; }
@@ -169,7 +177,7 @@ function brainExAll() {
   const bias = bBias(), out = {};
   Object.keys((typeof S !== "undefined" && S && S.byEx) || {}).forEach(id => {
     const ex = getEx(id); if (!ex || ex.eq === "bw" || ex.t) return;
-    const h = histFor(id); if (!h.length) return;
+    const h = brainHist(id); if (!h.length) return;
     const ms = h.map(x => measure(x, ex, bias)); classify(ms);
     out[id] = { ms, ev: plateauScan(ex, ms).events.filter(e => !e.food).map(e => e.d) };
   });
@@ -255,7 +263,7 @@ function brainExState(ex, hist, d) {
   const pl = plateauScan(ex, ms.filter(m => m.d < d), flagOf, foodFirst);
   let block = pl.block && d <= pl.block.end ? pl.block : null;
   const lastKg = ms.length ? ms[ms.length - 1].kg : 0;
-  if (block && lastKg > 0 && (ex.step || 2.5) / lastKg > BRAIN.bigJump) { block = null; pl.block = null; pl.bigStep = true; }   // T12: small weights move by reps, not by a new rep range
+  if (block && lastKg > 0 && (ex.step || 2.5) / (lastKg + barOf(ex)) > BRAIN.bigJump) { block = null; pl.block = null; pl.bigStep = true; }   // T12: small weights move by reps, not by a new rep range
   return { ms, acc, pl, block };
 }
 function brainTarget(ex, hist, ctx) {
@@ -267,7 +275,7 @@ function brainTarget(ex, hist, ctx) {
   // T14: never done before: start from a related exercise if you have done one
   if (!hist.length) {
     const seed = !bwOrTime && brainSeedFrom(ex, d, bias);
-    if (seed) { const hi = ex.r[1], w = Math.max(step, Math.floor(seed.e1 / (1 + (hi + 2 + bias) / 30) / step) * step);
+    if (seed) { const hi = ex.r[1], w = Math.max(step, Math.floor((seed.e1 / (1 + (hi + 2 + bias) / 30) - barOf(ex)) / step) * step);
       return { kg: w, reps: fitN([hi], n), sets: n, tag: "new", guess: true, brain: 1, reason: "First time. Worked out from your " + seed.name + ": try " + kgTxt(w) + " kg for about " + hi + " reps, 2 to 3 left in the tank." }; }
     return smartTarget(ex, [], ctx);
   }
@@ -292,11 +300,11 @@ function brainTarget(ex, hist, ctx) {
   const lastTxt = note + "Last time " + kgTxt(ref.kg) + " kg × " + ref.sets.map(s => s.reps).join(", ") + ". ";
   const kg = ref.kg, reps = ref.sets.map(s => s.reps), r = fitN(reps, n);
   const tr = k => rirT[k] != null ? rirT[k] : rirT[rirT.length - 1];
-  const predAt = (w, k) => predReps(ref.e1, w, tr(k), bias);
+  const B0 = barOf(ex), predAt = (w, k) => predReps(ref.e1, w + B0, tr(k), bias);
   const clampR = x => Math.max(lo, Math.min(hi, x));
   const out = (k, rr, tag, why) => ({ kg: k, reps: fitN(rr, n), sets: n, tag, reason: (lastTxt + (typeof rangeNote === "string" ? rangeNote : "") + why).trim(), brain: 1, e1: ref.e1, r: block ? block.r : null });
-  const next = stepUp(kg, step), jump = (next - kg) / kg;
-  const pNext = ref.e1 ? predReps(ref.e1, next, rirT[0] != null ? rirT[0] : 2, bias) : null;
+  const next = stepUp(kg, step), jump = (next - kg) / (kg + B0);
+  const pNext = ref.e1 ? predReps(ref.e1, next + B0, rirT[0] != null ? rirT[0] : 2, bias) : null;
   const cap = jump > BRAIN.bigJump || (pNext != null && pNext < lo - 1) || (pNext == null && jump > BRAIN.bigJump / 2) ? hi + BRAIN.overshoot : hi;   // T12: build reps while the next weight is too far
   const oneStep = D.week <= 2;   // T14.3: week 2 caps load increases at one step
 
@@ -304,7 +312,7 @@ function brainTarget(ex, hist, ctx) {
   const refBlock = S0.pl.block && ref.d >= S0.pl.block.start && ref.d <= S0.pl.block.end;
   let rangeNote = "";
   if (ref.e1 && (!!block !== !!refBlock)) {
-    const T = lo + 2, big = step / kg > 0.2; let best = kg, bd = 99;
+    const T = lo + 2, big = step / (kg + B0) > 0.2; let best = kg, bd = 99;
     for (let w = Math.max(step, Math.floor(kg * (big ? 1 : .6) / step) * step); w <= kg * (big ? 1 : 1.4) + 1e-9; w = stepUp(w, step)) { const p = predAt(w, 0); if (p != null && p >= lo && Math.abs(p - T) < bd) { bd = Math.abs(p - T); best = w; } }
     if (best === kg) rangeNote = block ? "Stuck for " + BRAIN.plateauExp + " sessions, so for 4 weeks this one moves to " + lo + " to " + hi + " reps. " : "The 4 weeks on new reps are done, back to " + lo + " to " + hi + ". ";
     else return out(best, r.map((_, k) => clampR(predAt(best, k) || lo)), "reset", block
@@ -314,7 +322,7 @@ function brainTarget(ex, hist, ctx) {
   // much too heavy: even the best set can't reach the range
   if (ref.e1 && predAt(kg, 0) != null && predAt(kg, 0) < lo - 2) {
     let w = stepDn(kg, step); while (w > step && predAt(w, 0) < lo) w = stepDn(w, step);
-    if ((kg - stepDn(kg, step)) / kg > 0.2) return out(kg, r.map((_, k) => Math.max(1, predAt(kg, k))), "hold", "Heavy for the " + lo + " to " + hi + " range, but the next weight down is a big drop. Keep " + kgTxt(kg) + " kg and do what you can.");
+    if ((kg - stepDn(kg, step)) / (kg + B0) > 0.2) return out(kg, r.map((_, k) => Math.max(1, predAt(kg, k))), "hold", "Heavy for the " + lo + " to " + hi + " range, but the next weight down is a big drop. Keep " + kgTxt(kg) + " kg and do what you can.");
     return out(w, r.map((_, k) => clampR(predAt(w, k))), "down", "Too heavy for the " + lo + " to " + hi + " range. Go to " + kgTxt(w) + " kg.");
   }
   // T15: much too hard (flagged days count half, T15.6 / T56.3)
@@ -322,14 +330,14 @@ function brainTarget(ex, hist, ctx) {
   if (ref.sets.some(s => s.gap * w0 <= BRAIN.hardGap)) {
     const prev = acc[acc.length - 2], twice = prev && prev.kg === kg && prev.sets.some(s => s.gap * half(prev) <= BRAIN.hardGap);
     if (twice) { const nk = stepDn(kg, step);
-      if ((kg - nk) / kg > 0.2) return out(kg, r.map((x, k) => Math.max(1, Math.min(x, predAt(kg, k) || x))), "hold", "Harder than planned two times in a row. The next weight down is a big drop, so keep " + kgTxt(kg) + " kg and do a few reps less.");
+      if ((kg - nk) / (kg + B0) > 0.2) return out(kg, r.map((x, k) => Math.max(1, Math.min(x, predAt(kg, k) || x))), "hold", "Harder than planned two times in a row. The next weight down is a big drop, so keep " + kgTxt(kg) + " kg and do a few reps less.");
       return out(nk, r.map((_, k) => clampR(predAt(nk, k) || lo)), "down", "Harder than planned two times in a row. One step lighter: " + kgTxt(nk) + " kg."); }
     if (bandOf(lo, hi) === "HEAVY") return out(kg, r, "hold", "That was harder than planned. Same weight, same reps. Aim to make it feel easier.");
   }
   // T15: much too easy on every set = skip ahead
   if (ref.e1 && ref.sets.every(s => s.gap * w0 >= BRAIN.skipGap)) {
     const want = clampR(Math.min(...reps)); let w = kg, t = next;
-    while (t <= kg * (1 + BRAIN.skipMaxPct) + 1e-9) { if (Math.round(30 * (ref.e1 / t - 1) - corrRir(tr(0), bias)) >= want) w = t; if (oneStep) break; t = stepUp(t, step); }
+    while (t <= kg * (1 + BRAIN.skipMaxPct) + 1e-9) { if (Math.round(30 * (ref.e1 / (t + B0) - 1) - corrRir(tr(0), bias)) >= want) w = t; if (oneStep) break; t = stepUp(t, step); }
     if (w > kg) return out(w, r.map((_, k) => clampR(predAt(w, k))), "up", "Every set was much easier than planned. Jump to " + kgTxt(w) + " kg.");
   }
   // T11, T12: top of the range on every set
@@ -365,7 +373,7 @@ function brainTargetCtx(ex, hist, ctx) {
   return t;
 }
 // reps for a weight you typed yourself
-function brainRepsAt(e1, kg, tRir) { const p = predReps(e1, kg, tRir, bBias()); return p == null ? null : Math.max(1, Math.min(BRAIN.maxPredReps, p)); }
+function brainRepsAt(e1, kg, tRir, ex) { const p = predReps(e1, kg + barOf(ex), tRir, bBias()); return p == null ? null : Math.max(1, Math.min(BRAIN.maxPredReps, p)); }
 
 // ----- Find replacement (T29) and the swap line for a second plateau (T18.2) -----
 function brainReplacements(exId, have) {
@@ -456,7 +464,7 @@ function brainFood(d) {
 const isHard = (rir, corrected) => rir == null || (corrected ? corrRir(rir, bBias()) : rir) <= BRAIN.hardRir;
 function brainDayScore(d) {
   brainCacheOk(); const C = BRAIN_CACHE.day; if (C["sc:" + d] !== undefined) return C["sc:" + d];
-  const ses = brainSessions().filter(s => s.d === d); if (!ses.length) return (C["sc:" + d] = null);
+  const ses = brainAllSessions().filter(s => s.d === d); if (!ses.length) return (C["sc:" + d] = null);
   const bias = bBias(), Q = BRAIN.score;
   const items = []; ses.forEach(s => (s.items || []).forEach(it => items.push(it)));
   const sets = []; ses.forEach(s => sessionSets(s.id).forEach(x => sets.push(x)));
@@ -501,6 +509,24 @@ function brainPrDays() {
     out[id] = days;
   });
   return (C.prDays = out);
+}
+// ----- drop sets (T39, T44): which exercises of a workout get one on their last set -----
+const BRAIN_DROPS_MAX = 3;   // drops after one set (Nit: 35 > 27.5 > 22.5 > 17.5)
+function brainDropPlan(sess) {
+  brainCacheOk(); const C = BRAIN_CACHE.day, k0 = "dp:" + sess.id + ":" + (sess.items || []).map(x => x.ex).join(","); if (C[k0]) return C[k0];
+  const D = brainDay(sess.d), ph = brainPhase(sess.d), weak = brainProfile().weak || [], hold = brainProfile().hold || [];
+  let out = [];
+  if (!D.deload && !D.ramp && !D.flag.on && ph.mode !== "cut") {   // T44.4: never on a cut, a deload, a comeback or a bad day
+    const ok = (sess.items || []).map((it, i) => {
+      const ex = getEx(it.ex); if (!ex || it.light) return null;
+      const r = it.r || ex.r, band = bandOf(r[0], r[1]);
+      if (band === "HEAVY" || !["machine", "cable", "db"].includes(ex.eq) || ex.m === "Neck" || hold.includes(ex.m) || ex.t) return null;   // T39.1, T44.5
+      if (!brainHist(it.ex, sess.id).length) return null;   // the very first time you do it, find the weight first (T31)
+      return { i, pri: weak.includes(ex.m) ? 0 : 1 };
+    }).filter(Boolean);
+    out = ok.filter(x => x.pri === 0).concat(ok.filter(x => x.pri === 1)).slice(0, 3).map(x => x.i).sort((a, b) => a - b);   // T44.3, T44.5: weak points first, 3 at most
+  }
+  return (C[k0] = out);
 }
 // T1: a set counts toward a muscle's weekly sets only if it was hard (RIR 0 to 4, or not tapped)
 const brainSetCounts = x => !x.w && isHard(x.rir, false);
