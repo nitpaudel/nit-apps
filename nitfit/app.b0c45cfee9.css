@@ -2099,6 +2099,15 @@ body.ringing .d2 .head,body.ringing .spnav,body.ringing .nph{
 /* 15.9: the minimized workout is the same width as the tab bar under it */
 #mini{left:calc(50% - 140px);right:auto;width:280px}
 
+/* 15.31: D W M 6M Y switch in Liquid Glass (the tab bar's glass, see lgsBuild in ui.js).
+   The picked label is the tab bar's blue. While the glass is up, it draws the labels and the thumb itself. */
+.n4 .n4-seg{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.n4 .n4-seg button.on{color:var(--gacc)}
+.n4 .n4-seg.lgr .n4-th{transition:none}
+.n4 .n4-seg.lgon > button{color:transparent!important;transition:none!important}
+.n4 .n4-seg.lgon .n4-th{opacity:0!important;transition:none!important}
+.n4 .n4-seg > canvas.lgs{position:absolute;z-index:3;pointer-events:none;display:block}
+
 /* ===== 14.0: new dashboard section (built by dash4/build_dash4.py from dash4/dash4.src.css) ===== */
 .n4{font-family:var(--t);color:var(--l1);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.008em;background:#000;min-height:100%;text-align:left}
 @supports (font:-apple-system-body){.n4{letter-spacing:normal}}

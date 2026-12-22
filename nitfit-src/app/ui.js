@@ -1948,8 +1948,11 @@ function lgCore(post) {
   const now = () => performance.now();
   const RAF = typeof requestAnimationFrame === "function" ? requestAnimationFrame.bind(self) : f => setTimeout(() => f(now()), 16);
   const CAF = typeof cancelAnimationFrame === "function" ? cancelAnimationFrame.bind(self) : clearTimeout;
-  function init(c) {
-    cv = c; gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false }); if (!gl) throw new Error("no webgl");
+  let SW = null;   // 15.31 testing only (?lgsoft): the same glass drawn by the processor when a browser has no WebGL
+  function init(c, soft) {
+    cv = c; gl = cv.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
+    if (!gl && soft) { SW = cv.getContext("2d"); return; }
+    if (!gl) throw new Error("no webgl");
     const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
     const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
     if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) throw new Error("link"); gl.useProgram(pr);
@@ -1959,24 +1962,62 @@ function lgCore(post) {
     gl.uniform1i(U.tA, 0); gl.uniform1i(U.tB, 1);
   }
   function tex(img, t) {
+    if (SW) { const c = new OffscreenCanvas(img.width, img.height), x = c.getContext("2d"); x.drawImage(img, 0, 0); const d = x.getImageData(0, 0, img.width, img.height).data, f = new Float32Array(d.length);
+      for (let i = 0; i < d.length; i += 4) { const a = d[i + 3] / 255; f[i] = d[i] / 255 * a; f[i + 1] = d[i + 1] / 255 * a; f[i + 2] = d[i + 2] / 255 * a; f[i + 3] = a; } return { w: img.width, h: img.height, f }; }
     t = t || gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
     [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
     [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE)); return t;
   }
+  function clr() { if (SW) SW.clearRect(0, 0, cv.width, cv.height); else { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } }
+  // the fragment shader above, line for line, run on the processor (testing only)
+  function softDraw(TX, cx, hw, hh, A, sp) {
+    const W = cv.width, H = cv.height, img = SW.createImageData(W, H), o = img.data, dpr = D.dpr, M = D.M, CW = D.CW, CH = D.CH;
+    const ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+    const smp = (T, u, v, out) => { const X = u * T.w - .5, Y = v * T.h - .5, x0 = Math.floor(X), y0 = Math.floor(Y), fx = X - x0, fy = Y - y0;
+      for (let c = 0; c < 4; c++) out[c] = 0;
+      for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) { const xx = Math.max(0, Math.min(T.w - 1, x0 + i)), yy = Math.max(0, Math.min(T.h - 1, y0 + j)), w = (i ? fx : 1 - fx) * (j ? fy : 1 - fy), k = (yy * T.w + xx) * 4;
+        for (let c = 0; c < 4; c++) out[c] += T.f[k + c] * w; } };
+    const t0 = D.tint, pc = D.pill, tint = [t0[0] * t0[3], t0[1] * t0[3], t0[2] * t0[3], t0[3] * A], pil = [pc[0] * pc[3], pc[1] * pc[3], pc[2] * pc[3], pc[3]];
+    const PA = Math.max(0, 1 - A * 2.2), mag = 1 + .16 * A, ref = (8 * A + Math.min(9, sp * .004)) * (D.refK || 1), bandK = (D.light ? .15 : .42) * A, rimK = Math.min(1, A * 1.35), shK = A, ly = D.H / 2;
+    const oc = [0, 0, 0, 0], cc = [0, 0, 0, 0], bx = D.W / 2, by = D.H / 2;
+    for (let py = 0; py < H; py++) for (let px = 0; px < W; px++) {
+      const vx = (px + .5) / dpr, vy = (py + .5) / dpr, qx = vx - M, qy = vy - M, dx = qx - cx, dy = qy - ly;
+      const sx = Math.max(Math.abs(dx) - (hw - hh), 0), ex = sx * Math.sign(dx), ey = dy, le = Math.hypot(ex, ey), d = le - hh, nx = ex / Math.max(le, 1e-3), ny = ey / Math.max(le, 1e-3);
+      const ins = Math.max(0, Math.min(1, .5 - d * dpr)); smp(TX, vx / CW, vy / CH, oc);
+      const ds = Math.hypot(sx, dy - 3) - hh, sh = (1 - ins) * Math.exp(-Math.max(ds, 0) / 5) * .22 * shK;
+      let r = oc[0], g = oc[1], b = oc[2], a = oc[3] + sh * (1 - oc[3]);
+      if (ins > 0) {
+        const tt = Math.max(0, Math.min(1, -d / (hh * .55))), k = (1 - tt) * (1 - tt);
+        smp(TB, (cx + dx / mag - nx * k * ref + M) / CW, (ly + dy / mag - ny * k * ref + M) / CH, cc);
+        const bsx = Math.max(Math.abs(qx - bx) - (bx - by), 0), bd = Math.hypot(bsx, qy - by) - by, tf = Math.max(0, Math.min(1, .5 + bd * dpr));
+        let c0 = pil[0] * PA, c1 = pil[1] * PA, c2 = pil[2] * PA, c3 = pil[3] * PA;
+        const t3 = tint[3] * tf; c0 = tint[0] * tf + c0 * (1 - t3); c1 = tint[1] * tf + c1 * (1 - t3); c2 = tint[2] * tf + c2 * (1 - t3); c3 = t3 + c3 * (1 - t3);
+        c0 = cc[0] + c0 * (1 - cc[3]); c1 = cc[1] + c1 * (1 - cc[3]); c2 = cc[2] + c2 * (1 - cc[3]); c3 = cc[3] + c3 * (1 - cc[3]);
+        const band = (1 - ss(1.2, 7, -d)) * ss(0, 1.2, -d) * ss(.45, .92, Math.abs(ny)) * bandK;
+        c0 *= 1 - band; c1 *= 1 - band; c2 *= 1 - band; c3 = c3 + band * (1 - c3);
+        const rim = (1 - ss(0, 1.6, -d)) * (.28 + .55 * Math.max(0, -.45 * nx - .89 * ny) + .3 * Math.max(0, .45 * nx + .89 * ny)) * rimK;
+        c0 = rim + c0 * (1 - rim); c1 = rim + c1 * (1 - rim); c2 = rim + c2 * (1 - rim); c3 = rim + c3 * (1 - rim);
+        r = c0 * ins + r * (1 - ins); g = c1 * ins + g * (1 - ins); b = c2 * ins + b * (1 - ins); a = c3 * ins + a * (1 - ins);
+      }
+      const i4 = (py * W + px) * 4; if (a > 0) { o[i4] = r / a * 255; o[i4 + 1] = g / a * 255; o[i4 + 2] = b / a * 255; o[i4 + 3] = a * 255; }
+    }
+    SW.putImageData(img, 0, 0);
+  }
   function spring(key, target, k, z, dt) { const v = S[key + "v"], x = S[key], c = 2 * Math.sqrt(k) * z, a = -k * (x - target) - c * v; S[key + "v"] = v + a * dt; S[key] = x + S[key + "v"] * dt; }
   function draw() {
-    const lens = { hw: D.tabW * .52, hh: D.H * .55 }, pill = { hw: D.tabW / 2, hh: D.pillH / 2 };
+    const lens = { hw: D.tabW * (D.lw || .52), hh: D.H * (D.lh || .55) }, pill = { hw: D.tabW / 2, hh: D.pillH / 2 };
     const p = Math.max(0, Math.min(1.15, S.s)), A = Math.max(0, Math.min(1, p)), sp = Math.abs(S.xv), st = Math.min(.3, sp / 2400);
     const hw = (pill.hw + (lens.hw - pill.hw) * p) * (1 + st), hh = (pill.hh + (lens.hh - pill.hh) * p) * (1 - st * .25);
     const cx = Math.max(hw - 6, Math.min(D.W - hw + 6, S.x));
+    if (SW) return softDraw((S.end ? TR : TA)[S.on] || TA[0], cx, hw, hh, A, sp);
     gl.viewport(0, 0, cv.width, cv.height);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, (S.end ? TR : TA)[S.on] || TA[0]);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, TB);
     gl.uniform2f(U.uCan, D.CW, D.CH); gl.uniform2f(U.uBar, D.W, D.H); gl.uniform1f(U.uM, D.M); gl.uniform1f(U.uDpr, D.dpr);
     gl.uniform4f(U.uLens, cx, D.H / 2, hw, hh);
     const t = D.tint, pc = D.pill; gl.uniform4f(U.uTint, t[0] * t[3], t[1] * t[3], t[2] * t[3], t[3] * A); gl.uniform4f(U.uPill, pc[0] * pc[3], pc[1] * pc[3], pc[2] * pc[3], pc[3]);
-    gl.uniform1f(U.uPA, Math.max(0, 1 - A * 2.2)); gl.uniform1f(U.uMag, 1 + .16 * A); gl.uniform1f(U.uRef, 8 * A + Math.min(9, sp * .004));
+    gl.uniform1f(U.uPA, Math.max(0, 1 - A * 2.2)); gl.uniform1f(U.uMag, 1 + .16 * A); gl.uniform1f(U.uRef, (8 * A + Math.min(9, sp * .004)) * (D.refK || 1));
     gl.uniform1f(U.uBand, (D.light ? .15 : .42) * A); gl.uniform1f(U.uRim, Math.min(1, A * 1.35)); gl.uniform1f(U.uSh, A);
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
@@ -1997,19 +2038,19 @@ function lgCore(post) {
   }
   return m => {
     try {
-      if (m.t === "init") { init(m.cv); return; }
+      if (m.t === "init") { init(m.cv, m.soft); return; }
       if (m.t === "tex") {
         D = m.d; if (cv.width !== D.pw || cv.height !== D.ph) { cv.width = D.pw; cv.height = D.ph; }
         TA = m.A.map((b, i) => tex(b, TA[i])); TR = m.R.map((b, i) => tex(b, TR[i])); TB = tex(m.B, TB);
         m.A.concat(m.R, [m.B]).forEach(b => b.close && b.close()); post({ t: "ready" }); return;
       }
       if (!D) return;
-      if (m.t === "down") { begin(m.from, m.on); S.tx = m.x; if (S.id !== m.id) { S.id = m.id; shown = false; } }
+      if (m.t === "down") { begin(m.from, m.on); if (m.re) S.on = Math.max(0, m.on); S.tx = m.x; if (S.id !== m.id) { S.id = m.id; shown = false; } }
       else if (m.t === "move") { if (S && S.mode === "hold") S.tx = m.x; }
       else if (m.t === "up") { if (S) { S.mode = "fly"; S.tx = D.centers[m.idx]; S.to = m.idx; } }
       else if (m.t === "fly") { begin(D.centers[m.from], m.from); S.mode = m.from === m.to ? "pop" : "fly"; S.pt = now(); S.tx = D.centers[m.to]; S.to = m.to; if (S.id !== m.id) { S.id = m.id; shown = false; } }
-      else if (m.t === "clear") { if (!S) { gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); } }
-      else if (m.t === "stop") { S = null; CAF(raf); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); }
+      else if (m.t === "clear") { if (!S) clr(); }
+      else if (m.t === "stop") { S = null; CAF(raf); clr(); }
       else if (m.t === "slow") self.LGSLOW = m.v;
     } catch (err) { post({ t: "error", e: String(err) }); }
   };
@@ -2095,6 +2136,142 @@ async function lgBuild() {
   Object.assign(LG, d);
   lgMsg({ t: "tex", d, A, R, B }, A.concat(R, [B]));
 }
+// ----- 15.31: the same Liquid Glass on every D W M 6M Y switch -----
+// The switch uses the tab bar's own glass (lgCore above): the same lens, the same springs, the same stretch
+// when it moves fast, drawn by the graphics chip on its own worker thread so it keeps moving while the
+// graph under it redraws. One glass canvas serves every switch: it moves into the switch on the open page.
+// Touch: the thumb swells into a clear lens at once and follows the finger. Let go (or tap): it flies to the
+// segment and settles back into the thumb. The picked label is blue (--gacc, the tab bar's blue).
+const LGS = { ok: false, ready: false, run: false, rid: 0, b: 0, M: 20, owner: null, sig: "", eat: 0, G: null };
+const lgsBtns = seg => [...seg.querySelectorAll(":scope > button")];
+const lgsDbg = t => { if (/[?&]lgdbg/.test(location.search)) document.title = "LG " + t; };   // testing only
+function lgsMsg(m, tr) { if (LGS.w) LGS.w.postMessage(m, tr || []); else if (LGS.local) LGS.local(m); }
+function lgsInit() {
+  if (LGS.cv) return LGS.ok;
+  const cv = document.createElement("canvas"); cv.className = "lgs"; cv.setAttribute("aria-hidden", "true"); LGS.cv = cv;
+  try {
+    let done = false;
+    if (cv.transferControlToOffscreen && typeof Worker === "function" && !/[?&]noworker/.test(location.search)) {
+      try {
+        const src = "self.LGSLOW=1;const h=(" + lgCore.toString() + ")(m=>postMessage(m));onmessage=e=>h(e.data);";
+        const w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+        const off = cv.transferControlToOffscreen(); w.onmessage = e => lgsOnMsg(e.data); w.onerror = e => { console.error(e); };
+        w.postMessage({ t: "init", cv: off, soft: /[?&]lgsoft/.test(location.search) }, [off]); LGS.w = w; done = true;
+      } catch (err) { console.error(err); }
+    }
+    if (!done) { const h = lgCore(m => setTimeout(() => lgsOnMsg(m), 0)); h({ t: "init", cv, soft: /[?&]lgsoft/.test(location.search) }); LGS.local = h; }
+    LGS.ok = true;
+  } catch (err) { console.error(err); LGS.ok = false; lgsDbg("initfail " + err); }
+  return LGS.ok;
+}
+function lgsOnMsg(m) {
+  const seg = LGS.owner;
+  lgsDbg(m.t + (m.e ? ":" + m.e : "") + " " + (LGS.w ? "w" : "p"));
+  if (m.t === "ready") { LGS.ready = true; if (seg) seg.classList.add("lgr"); }
+  else if (m.t === "shown") { if (LGS.run && m.id === LGS.rid && seg) seg.classList.add("lgon"); }
+  else if (m.t === "done") { if (m.id !== LGS.rid) return; lgsEnd(); }
+  else if (m.t === "error") { console.error("glass switch", m.e); LGS.ok = LGS.ready = false; lgsEnd(); if (seg) seg.classList.remove("lgr"); }
+}
+// the glass is put away: the real thumb and labels show again, already on the picked segment
+function lgsEnd() {
+  LGS.run = false; clearTimeout(LGS.safe); const seg = LGS.owner; if (seg) seg.classList.remove("lgon");
+  if (LGS.later) LGS.later(200);   // anything that moved while the glass was up gets drawn again
+  requestAnimationFrame(() => { if (!LGS.run) lgsMsg({ t: "clear" }); });
+}
+// where the labels sit right now; if this changes, the glass pictures are drawn again
+function lgsSig(seg) { return lgsBtns(seg).map(b => b.offsetLeft + "," + b.offsetWidth + "," + b.offsetTop + "," + b.textContent).join("|") + "|" + seg.offsetWidth + "x" + seg.offsetHeight; }
+async function lgsBuild(seg) {
+  if (!seg || !lgsInit() || LGS.run) return;
+  const my = ++LGS.b; LGS.ready = false; if (LGS.owner && LGS.owner !== seg) LGS.owner.classList.remove("lgr", "lgon");
+  LGS.owner = seg; seg.classList.remove("lgr");
+  try { await document.fonts.ready; } catch (_) {}
+  if (my !== LGS.b || !seg.isConnected || LGS.run) return;
+  const M = LGS.M, W = seg.offsetWidth, H = seg.offsetHeight, btns = lgsBtns(seg), th = seg.querySelector(".n4-th");
+  if (!W || !H || !btns.length) return;
+  const cv = LGS.cv; if (cv.parentNode !== seg) seg.appendChild(cv);
+  cv.style.cssText = "left:" + -M + "px;top:" + -M + "px;width:" + (W + 2 * M) + "px;height:" + (H + 2 * M) + "px";
+  const cvr = cv.getBoundingClientRect(), sc = cvr.width / (W + 2 * M) || 1, cr = { left: cvr.left + M * sc, top: cvr.top + M * sc };
+  const dpr = Math.min(3, devicePixelRatio || 1), CW = W + 2 * M, CH = H + 2 * M;
+  const acc = getComputedStyle(document.documentElement).getPropertyValue("--gacc").trim() || "#3E9BFF";
+  const off = btns.find(b => !b.classList.contains("on")) || btns[0], txt = getComputedStyle(off).color || "#fff";
+  // each label's middle, read from the text itself, so the drawn copy sits exactly where the real one does
+  const spots = btns.map(b => {
+    const rg = document.createRange(); rg.selectNodeContents(b); const r = rg.getBoundingClientRect(), cs = getComputedStyle(b);
+    return { x: (r.left + r.width / 2 - cr.left) / sc + M, y: (r.top + r.height / 2 - cr.top) / sc + M, t: b.textContent.trim(), fs: cs.fontSize, ff: cs.fontFamily, ls: cs.letterSpacing };
+  });
+  const draw = (mode, onIdx) => {   // mode a: during a touch, r: at rest (picked label blue), b: inside the lens (all blue)
+    const c = document.createElement("canvas"); c.width = Math.round(CW * dpr); c.height = Math.round(CH * dpr);
+    const x = c.getContext("2d"); x.scale(dpr, dpr); x.textAlign = "center"; x.textBaseline = "alphabetic";
+    spots.forEach((p, i) => {
+      const bold = mode === "b" || i === onIdx;
+      x.font = (bold ? 600 : 500) + " " + p.fs + " " + p.ff; if ("letterSpacing" in x && p.ls && p.ls !== "normal") x.letterSpacing = p.ls;
+      x.fillStyle = mode === "b" || (mode === "r" && i === onIdx) ? acc : txt;
+      const mt = x.measureText(p.t), A = mt.fontBoundingBoxAscent, D = mt.fontBoundingBoxDescent;
+      const base = A != null && D != null ? p.y + (A - D) / 2 : p.y + parseFloat(p.fs) * .35;
+      x.fillText(p.t, p.x, base);
+    });
+    return createImageBitmap(c);
+  };
+  const A = [], R = []; for (let i = 0; i < btns.length; i++) { A.push(await draw("a", i)); R.push(await draw("r", i)); }
+  const B = await draw("b", -1);
+  if (my !== LGS.b || !seg.isConnected || LGS.run) { A.concat(R, [B]).forEach(b => b.close && b.close()); return; }
+  const num = s => (String(s).match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number), pv = num(th ? getComputedStyle(th).backgroundColor : "rgb(92,92,97)");
+  const d = { W, H, CW, CH, M, dpr, pw: Math.round(CW * dpr), ph: Math.round(CH * dpr), light: false,
+    tabW: btns[0].offsetWidth, pillH: th ? th.offsetHeight : H - 4, lw: .6, lh: .7, refK: .55,
+    tint: [.17, .17, .18, .5], pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
+    centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2) };
+  LGS.centers = d.centers; LGS.sig = lgsSig(seg);
+  lgsMsg({ t: "tex", d, A, R, B }, A.concat(R, [B]));
+  const sl = /[?&]lgslow=([\d.]+)/.exec(location.search); if (sl) lgsMsg({ t: "slow", v: +sl[1] });   // testing only: slow motion
+}
+function lgsAttach(seg) {
+  if (seg._lgs) return; seg._lgs = 1;
+  if (window.ResizeObserver) new ResizeObserver(() => { if (seg === LGS.owner && LGS.later) LGS.later(120); }).observe(seg);   // the switch changed size: draw the glass again
+  const scale = () => seg.getBoundingClientRect().width / seg.offsetWidth || 1;
+  const local = e => (e.clientX - seg.getBoundingClientRect().left) / scale();
+  const near = x => { let best = 0, d = 1e9; lgsBtns(seg).forEach((b, i) => { const k = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x); if (k < d) { d = k; best = i; } }); return best; };
+  seg.addEventListener("pointerdown", e => {
+    if (e.button > 0 || LGS.G) return;
+    if (!LGS.ready || LGS.owner !== seg || lgsSig(seg) !== LGS.sig) { if (!LGS.run) lgsBuild(seg); return; }   // the plain switch answers this one
+    const on = Math.max(0, lgsBtns(seg).findIndex(b => b.classList.contains("on"))), x = local(e);
+    LGS.G = { id: e.pointerId, x0: e.clientX, x, hover: near(x), on };
+    try { seg.setPointerCapture(e.pointerId); } catch (_) {}
+    LGS.run = true; LGS.rid++; clearTimeout(LGS.safe);
+    lgsMsg({ t: "down", x, from: LGS.centers[on], on, re: 1, id: LGS.rid }); haptic();
+  });
+  seg.addEventListener("pointermove", e => {
+    const G = LGS.G; if (!G || G.id !== e.pointerId) return; G.x = local(e); lgsMsg({ t: "move", x: G.x });
+    const h = near(G.x); if (h !== G.hover) { if (Math.abs(e.clientX - G.x0) > 6) haptic(); G.hover = h; }
+    e.preventDefault();
+  });
+  const end = e => {
+    const G = LGS.G; if (!G || G.id !== e.pointerId) return; LGS.G = null;
+    const cancel = e.type === "pointercancel", idx = cancel ? G.on : near(G.x), b = lgsBtns(seg)[idx];
+    LGS.eat = Date.now() + 450; lgsMsg({ t: "up", idx });
+    const rid = LGS.rid; LGS.safe = setTimeout(() => { if (LGS.run && LGS.rid === rid) { lgsMsg({ t: "stop" }); lgsEnd(); } }, 1600);
+    if (!cancel && idx !== G.on && b && ACT[b.dataset.a]) { try { ACT[b.dataset.a](b); } catch (err) { console.error(err); } }
+  };
+  seg.addEventListener("pointerup", end); seg.addEventListener("pointercancel", end);
+  seg.addEventListener("lostpointercapture", e => { if (LGS.G && LGS.G.id === e.pointerId) end({ type: "pointerup", pointerId: e.pointerId }); });
+  // the tap was already handled on lift, so the click that follows does nothing
+  seg.addEventListener("click", e => { if (Date.now() < LGS.eat) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+// find the switch on the open page, hook it up, and draw its glass pictures
+function lgsScan() {
+  const pg = $("#page"), seg = pg && pg.classList.contains("on") ? pg.querySelector(".n4-seg") : null;
+  lgsDbg("scan " + !!seg); if (!seg) return; lgsAttach(seg);
+  if (!LGS.run && (LGS.owner !== seg || !LGS.ready || lgsSig(seg) !== LGS.sig)) lgsBuild(seg);
+}
+(function lgsBoot() {
+  const pg = document.getElementById("page"); if (!pg) return setTimeout(lgsBoot, 300);
+  let q = 0; const later = LGS.later = ms => { clearTimeout(q); q = setTimeout(lgsScan, ms); };
+  new MutationObserver(() => later(60)).observe(pg, { childList: true, attributes: true, attributeFilter: ["class"] });
+  if (window.ResizeObserver) new ResizeObserver(() => later(120)).observe(pg);
+  addEventListener("resize", () => later(150));
+  new MutationObserver(() => { LGS.sig = ""; later(60); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  document.addEventListener("visibilitychange", () => { if (LGS.run || LGS.G) { LGS.G = null; lgsMsg({ t: "stop" }); lgsEnd(); } if (document.visibilityState === "visible") later(400); });
+  later(300);
+})();
 ACT.expandTabs = () => setFold(false);
 // ----- boot -----
 // 14.5: Apple's grey spinner on black while NitFit opens (Nit, 13 Dec), gone once the first screen is drawn

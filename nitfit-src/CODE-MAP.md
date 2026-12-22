@@ -173,3 +173,16 @@ screen was opened in a browser at phone width.
 - `rowsFor()` in ui.js calls `brainTargetCtx()` instead of `smartTarget()`.
 - `nfSeed()`: no new phone gets the fake year any more. A phone that already has it keeps it.
 - Tests: `node tools/tests/brain.test.js` (rulebook Appendix C tests 1 to 8 plus edge cases).
+
+## 15.31 (22 Dec 2026): Liquid Glass on every D W M 6M Y switch
+- One switch builds every range control: `n4seg()` in home/dash4.js (Sets, Exercises, Workouts, Scale weight,
+  every muscle page, every exercise History page). The picked button has class `on` and is the tab bar's blue (`--gacc`).
+- app/ui.js, block "15.31" after `lgBuild`: `LGS`, `lgsInit`, `lgsBuild`, `lgsAttach`, `lgsScan`. It reuses the tab
+  bar's own glass (`lgCore`: same shader, springs and speed stretch) in its own worker, with one canvas that moves
+  into the switch on the open page. Touch: lens at once, follows the finger, snaps to the nearest segment on lift;
+  the range changes on lift (`ACT.n4r`), the click after it is eaten.
+- `lgCore` takes three optional numbers from the switch only: `lw`, `lh` (lens size) and `refK` (less bend at the rim,
+  so labels don't show twice on a small switch). The tab bar leaves them out and works exactly as before.
+- Testing only, by address: `?lgsoft` draws the same shader on the processor (cloud Chrome has no WebGL),
+  `?lgslow=0.05` slow motion, `?lgdbg` writes the glass state in the page title.
+- Back swipe ignores a finger that starts on the switch (`.n4-seg`), so dragging the lens never pulls the page.
