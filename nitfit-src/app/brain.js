@@ -49,12 +49,13 @@ const brainPhase = d => { const ph = brainProfile().phases; return ph.find(x => 
 const bandOf = (lo, hi) => hi <= 10 ? "HEAVY" : lo >= 12 ? "SMALL" : "MAIN";
 function corrRir(rir, bias) { if (rir == null) return null; return rir <= 0 ? 0 : rir + bias; }
 function e1Of(kg, rtf) { return kg > 0 && rtf <= BRAIN.e1rmMaxRtf ? kg * (1 + rtf / 30) : null; }
-function predReps(e1, kg, tRir) { if (!e1 || !kg) return null; return Math.floor(30 * (e1 / kg - 1) - tRir + BRAIN.repRound); }
+// tRir is the target you tap (2 = "2 left"). The estimated max uses corrected RIR, so the target is corrected the same way (F stays 0).
+function predReps(e1, kg, tRir, bias) { if (!e1 || !kg) return null; const b = bias == null ? bBias() : bias, t = tRir <= 0 ? 0 : tRir + b; return Math.floor(30 * (e1 / kg - 1) - t + BRAIN.repRound); }
 function median(a) { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
 const bBias = () => brainProfile().rirBias;
 // one logged set: reps to failure and estimated max (drawing value too, for graphs)
 function brainSetE1(s, bias) {
-  const b = bias == null ? bBias() : bias, r = corrRir(s.rir, b), rtf = (s.reps || 0) + (r == null ? 0 : r);
+  const b = bias == null ? bBias() : bias, r = corrRir(s.p > 0 ? 0 : s.rir, b), rtf = (s.reps || 0) + (r == null ? 0 : r);
   return { rtf, e1: e1Of(s.kg || 0, rtf), show: (s.kg || 0) * (1 + Math.min(rtf, 30) / 30) };
 }
 
@@ -64,8 +65,8 @@ function measure(h, ex, bias) {
   const sets = h.sets.map((s, k) => {
     const reps = s.q === "cheated" ? Math.max(0, s.reps - 2) : s.reps;
     const tRir = s.tRir != null ? s.tRir : defT[k];
-    const cr = corrRir(s.rir, bias), rtf = reps + (cr == null ? tRir : cr);
-    return { kg: s.kg || 0, reps, rir: s.rir, tRir, rtf, gap: cr == null ? 0 : cr - tRir, e1: e1Of(s.kg || 0, rtf) };
+    const rir = s.p > 0 ? 0 : s.rir, cr = corrRir(rir, bias), rtf = reps + (cr == null ? corrRir(tRir, bias) : cr);
+    return { kg: s.kg || 0, reps, rir, tRir, rtf, gap: rir == null ? 0 : rir - tRir, e1: e1Of(s.kg || 0, rtf) };   // gap: what you tapped minus what was planned
   });
   const e1s = sets.map(s => s.e1).filter(x => x != null);
   const cnt = {}; sets.forEach(s => cnt[s.kg] = (cnt[s.kg] || 0) + 1);
@@ -252,7 +253,9 @@ function brainExState(ex, hist, d) {
   const flagOf = x => brainFlag(x).on;
   const foodFirst = x => { const ph = brainPhase(x); if (ph.mode !== "bulk") return false; const w = brainWeightAt(x); return w && w.rate != null && w.rate < 0 && w.rate14 != null && w.rate14 < 0; };
   const pl = plateauScan(ex, ms.filter(m => m.d < d), flagOf, foodFirst);
-  const block = pl.block && d <= pl.block.end ? pl.block : null;
+  let block = pl.block && d <= pl.block.end ? pl.block : null;
+  const lastKg = ms.length ? ms[ms.length - 1].kg : 0;
+  if (block && lastKg > 0 && (ex.step || 2.5) / lastKg > BRAIN.bigJump) { block = null; pl.block = null; pl.bigStep = true; }   // T12: small weights move by reps, not by a new rep range
   return { ms, acc, pl, block };
 }
 function brainTarget(ex, hist, ctx) {
@@ -264,7 +267,7 @@ function brainTarget(ex, hist, ctx) {
   // T14: never done before: start from a related exercise if you have done one
   if (!hist.length) {
     const seed = !bwOrTime && brainSeedFrom(ex, d, bias);
-    if (seed) { const hi = ex.r[1], w = Math.max(step, Math.floor(seed.e1 / (1 + (hi + 2) / 30) / step) * step);
+    if (seed) { const hi = ex.r[1], w = Math.max(step, Math.floor(seed.e1 / (1 + (hi + 2 + bias) / 30) / step) * step);
       return { kg: w, reps: fitN([hi], n), sets: n, tag: "new", guess: true, brain: 1, reason: "First time. Worked out from your " + seed.name + ": try " + kgTxt(w) + " kg for about " + hi + " reps, 2 to 3 left in the tank." }; }
     return smartTarget(ex, [], ctx);
   }
@@ -289,20 +292,22 @@ function brainTarget(ex, hist, ctx) {
   const lastTxt = note + "Last time " + kgTxt(ref.kg) + " kg × " + ref.sets.map(s => s.reps).join(", ") + ". ";
   const kg = ref.kg, reps = ref.sets.map(s => s.reps), r = fitN(reps, n);
   const tr = k => rirT[k] != null ? rirT[k] : rirT[rirT.length - 1];
-  const predAt = (w, k) => predReps(ref.e1, w, tr(k));
+  const predAt = (w, k) => predReps(ref.e1, w, tr(k), bias);
   const clampR = x => Math.max(lo, Math.min(hi, x));
-  const out = (k, rr, tag, why) => ({ kg: k, reps: fitN(rr, n), sets: n, tag, reason: (lastTxt + why).trim(), brain: 1, e1: ref.e1, r: block ? block.r : null });
+  const out = (k, rr, tag, why) => ({ kg: k, reps: fitN(rr, n), sets: n, tag, reason: (lastTxt + (typeof rangeNote === "string" ? rangeNote : "") + why).trim(), brain: 1, e1: ref.e1, r: block ? block.r : null });
   const next = stepUp(kg, step), jump = (next - kg) / kg;
-  const pNext = ref.e1 ? predReps(ref.e1, next, rirT[0] != null ? rirT[0] : 2) : null;
+  const pNext = ref.e1 ? predReps(ref.e1, next, rirT[0] != null ? rirT[0] : 2, bias) : null;
   const cap = jump > BRAIN.bigJump || (pNext != null && pNext < lo - 1) || (pNext == null && jump > BRAIN.bigJump / 2) ? hi + BRAIN.overshoot : hi;   // T12: build reps while the next weight is too far
   const oneStep = D.week <= 2;   // T14.3: week 2 caps load increases at one step
 
   // T18: the rep range just changed (plateau block started or ended): reset the weight from your estimated max
   const refBlock = S0.pl.block && ref.d >= S0.pl.block.start && ref.d <= S0.pl.block.end;
+  let rangeNote = "";
   if (ref.e1 && (!!block !== !!refBlock)) {
     const T = lo + 2, big = step / kg > 0.2; let best = kg, bd = 99;
     for (let w = Math.max(step, Math.floor(kg * (big ? 1 : .6) / step) * step); w <= kg * (big ? 1 : 1.4) + 1e-9; w = stepUp(w, step)) { const p = predAt(w, 0); if (p != null && p >= lo && Math.abs(p - T) < bd) { bd = Math.abs(p - T); best = w; } }
-    return out(best, r.map((_, k) => clampR(predAt(best, k) || lo)), "reset", block
+    if (best === kg) rangeNote = block ? "Stuck for " + BRAIN.plateauExp + " sessions, so for 4 weeks this one moves to " + lo + " to " + hi + " reps. " : "The 4 weeks on new reps are done, back to " + lo + " to " + hi + ". ";
+    else return out(best, r.map((_, k) => clampR(predAt(best, k) || lo)), "reset", block
       ? "Stuck for " + BRAIN.plateauExp + " sessions, so for 4 weeks this one moves to " + lo + " to " + hi + " reps. New weight: " + kgTxt(best) + " kg."
       : "The 4 weeks on new reps are done. Back to " + lo + " to " + hi + " reps at " + kgTxt(best) + " kg.");
   }
@@ -324,7 +329,7 @@ function brainTarget(ex, hist, ctx) {
   // T15: much too easy on every set = skip ahead
   if (ref.e1 && ref.sets.every(s => s.gap * w0 >= BRAIN.skipGap)) {
     const want = clampR(Math.min(...reps)); let w = kg, t = next;
-    while (t <= kg * (1 + BRAIN.skipMaxPct) + 1e-9) { if (Math.round(30 * (ref.e1 / t - 1) - tr(0)) >= want) w = t; if (oneStep) break; t = stepUp(t, step); }
+    while (t <= kg * (1 + BRAIN.skipMaxPct) + 1e-9) { if (Math.round(30 * (ref.e1 / t - 1) - corrRir(tr(0), bias)) >= want) w = t; if (oneStep) break; t = stepUp(t, step); }
     if (w > kg) return out(w, r.map((_, k) => clampR(predAt(w, k))), "up", "Every set was much easier than planned. Jump to " + kgTxt(w) + " kg.");
   }
   // T11, T12: top of the range on every set
@@ -348,7 +353,8 @@ function brainTarget(ex, hist, ctx) {
   const t = r.slice(), i = t.indexOf(Math.min(...t));
   t[i] = Math.min(cap, t[i] + 1);
   for (let k = 0; k < t.length; k++) t[k] = Math.min(cap, Math.max(Math.min(lo, cap), t[k]));
-  return out(kg, t, "reps", "Same weight. Beat your weakest set by 1 rep." + plNote + foodNote);
+  const bigNote = cap > hi && Math.max(...t) >= hi - 1 ? " The next weight (" + kgTxt(next) + " kg) is a " + Math.round(jump * 100) + "% jump, so build past " + hi + " reps first, up to " + cap + "." : "";
+  return out(kg, t, "reps", "Same weight. Beat your weakest set by 1 rep." + bigNote + plNote + foodNote);
 }
 function brainTargetCtx(ex, hist, ctx) {
   const t = brainTarget(ex, hist, ctx);
@@ -359,7 +365,7 @@ function brainTargetCtx(ex, hist, ctx) {
   return t;
 }
 // reps for a weight you typed yourself
-function brainRepsAt(e1, kg, tRir) { const p = predReps(e1, kg, tRir); return p == null ? null : Math.max(1, Math.min(BRAIN.maxPredReps, p)); }
+function brainRepsAt(e1, kg, tRir) { const p = predReps(e1, kg, tRir, bBias()); return p == null ? null : Math.max(1, Math.min(BRAIN.maxPredReps, p)); }
 
 // ----- Find replacement (T29) and the swap line for a second plateau (T18.2) -----
 function brainReplacements(exId, have) {

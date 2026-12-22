@@ -154,7 +154,7 @@ function rowsFor(sess, i) {
   }
   const base = TGT[key], ex = base.r ? Object.assign({}, ex0, { r: base.r }) : ex0;   // a 4-week rep range after a plateau (T18)
   const rirT = brainRir(rirFor(ex, it, week, it.n), ex, sess.d), logged = loggedByIdx(sess, it.ex);
-  const live = liveRows(ex, base, logged, rirT);
+  const live = liveRows(Object.assign({}, ex, { step: 0 }), base, logged, rirT);   // 15.34: weight changes inside a session come from the brain below, not the old fixed steps
   if (!setOn("smart")) { live.rows.forEach(r => { if (!r.done) { r.kg = base.kg; r.adjusted = false; } }); live.events = []; }
   if (it.rr) live.rows.forEach((r, k) => { if (it.rr[k]) { r.lo = it.rr[k][0]; r.hi = it.rr[k][1]; } });
   // exact reps for every set still to do. A weight you type yourself gets its own reps (any weight, up to 30 reps).
@@ -172,7 +172,22 @@ function rowsFor(sess, i) {
     else if (r.reps != null) n = r.reps;
     if (n == null) n = own ? null : Math.round((r.lo + r.hi) / 2);
     if (n == null) { r.reps = r.reps != null ? r.reps : r.lo; return; }
-    r.reps = own ? Math.max(1, Math.min(BRAIN.maxPredReps, n)) : Math.max(r.lo, Math.min(r.hi, n));
+    // 15.34: the next sets would fall under the range. Your own weight: say what to expect. The planned weight: go lighter so the sets stay in the range.
+    // 15.34: much easier than planned: the next sets go up (at most 2 steps), staying in the range
+    if (ref && ref.kg > 0 && ex.eq !== "bw" && !own && setOn("smart") && n > r.hi + 1) {
+      const e0 = brainSetE1(Object.assign({}, ref, { rir: ref.rir != null ? ref.rir : 2 })), e = e0.e1 || e0.show, extra = Math.floor(Math.max(0, k - ref.idx - 1) / 2), st = ex.step || 2.5;
+      let w = r.kg, steps = 0; if (e) while (steps < 2 && brainRepsAt(e, Math.round((w + st) * 100) / 100, r.rir) - extra >= r.lo) { w = Math.round((w + st) * 100) / 100; steps++; }
+      if (w > r.kg) { if (!live.events.some(x => x.up)) live.events.push({ k: ref.idx, ts: ref.ts, up: 1, text: "Set " + (ref.idx + 1) + " was easier than planned, so the next sets go up to " + fmtKg(w) + " kg.", from: r.kg, to: w }); r.kg = w; r.adjusted = true; n = brainRepsAt(e, w, r.rir) - extra; }
+    }
+    if (ref && ref.kg > 0 && ex.eq !== "bw" && n < r.lo - 1 && (own || setOn("smart"))) {
+      const e0 = brainSetE1(Object.assign({}, ref, { rir: ref.rir != null ? ref.rir : 2 })), e = e0.e1 || e0.show, extra = Math.floor(Math.max(0, k - ref.idx - 1) / 2), st = ex.step || 2.5;
+      let w = r.kg; if (e) while (w - st >= st && brainRepsAt(e, w, r.rir) - extra < r.lo) w = Math.round((w - st) * 100) / 100;
+      const nw = e ? brainRepsAt(e, w, r.rir) - extra : null;
+      if (own) { if (w < r.kg && !live.events.some(x => x.own)) live.events.push({ k: ref.idx, ts: ref.ts, own: 1, text: "At " + fmtKg(r.kg) + " kg the next sets will be about " + Math.max(1, n) + " reps. To stay in " + r.lo + " to " + r.hi + ", use " + fmtKg(w) + " kg." }); }
+      else if (w < r.kg && nw != null) { if (!live.events.some(x => x.drop)) live.events.push({ k: ref.idx, ts: ref.ts, drop: 1, text: "Set " + (ref.idx + 1) + " was harder than planned, so the next sets drop to " + fmtKg(w) + " kg to stay in " + r.lo + " to " + r.hi + " reps.", from: r.kg, to: w }); r.kg = w; r.adjusted = true; n = nw; }
+    }
+    const topK = Math.max(r.hi, base.reps && base.reps[k] != null ? base.reps[k] : 0);   // a big next jump lets reps go past the top (T12)
+    r.reps = own ? Math.max(1, Math.min(BRAIN.maxPredReps, n)) : Math.max(r.lo, Math.min(topK, n));
     if (own) r.own = 1;
   });
   return { ex, base, rirT, logged, rows: live.rows, events: live.events };

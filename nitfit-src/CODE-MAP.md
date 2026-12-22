@@ -222,3 +222,14 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
   its own look (blue, magnifier). Switch-only options from lgsBuild: `mag 0`, `rimK/rimLo`, `shK`, `dim`, `chroma`
   (faint rainbow at the rim), `paLo/paHi` (when the grey thumb fades).
 - Switch colours: track #1F1E23, thumb #56555C, labels white 13 px (style.css end, block 15.33).
+
+## 15.34 (22 Dec 2026): brain fixes from Nit's first real workout
+- Targets you tap and the corrected RIR inside the estimated max now use the same units (`predReps(e1, kg, tRir, bias)`):
+  9 reps at 1 left now predicts about 8 at 2 left, not 9. The plan-vs-tapped gap is in tapped units, so tapping
+  2 on a target of 1 is no longer read as "much too easy".
+- No rep-range change (plateau block) for small weights where one step is over 10% (12.5 -> 15 kg): those build reps
+  past the top (up to top + 5) and the workout screen no longer cuts those reps back to the top.
+- Partials (6+3) count the set as failure for the estimated max (T42.3).
+- Weight changes inside a session come from the brain (`rowsFor`): much easier -> up at most 2 steps, under the range
+  -> down to the heaviest weight that keeps you in the range. A weight you typed yourself is never changed; the note
+  says what to expect and what weight would keep you in the range.

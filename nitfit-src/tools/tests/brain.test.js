@@ -33,7 +33,7 @@ ok("C3 load up at top + 5", t.kg === 12.5, t);
 R("BRAIN_PROFILE_DEFAULT.rirBias = 1");
 const curl = { id: "leg_curl", eq: "machine", kind: "i", r: [8, 15], step: 2.5 };
 t = B(curl, H(S_(40, [12, 12, 12], [5, 5, 5], 1)), { sets: 3, rirT: [1, 1, 1] });
-ok("C4 skip ahead to 45 kg", t.kg === 45 && t.reps[0] === 12, t);
+ok("C4 much too easy: skip ahead (tapped 5 = really 6 left, so 42.5 kg lands about 13 reps)", t.kg === 42.5 && t.tag === "up" && t.reps[0] >= 12, t);
 const smith = { id: "smith_squat", eq: "smith", kind: "c", r: [6, 10], step: 2.5 };
 t = B(smith, H(S_(50, [8, 8, 7], [2, 0, 0], 2)), { sets: 3, rirT: [2, 2, 2] });
 ok("C5 too hard: hold", t.kg === 50 && t.tag === "hold" && t.reps.join() === "8,8,7", t);
@@ -59,7 +59,18 @@ ok("way under the range: drop", t.kg < 60 && t.tag === "down", t);
 const pd = Object.assign({}, R("getEx('pulldown')"), { step: 2.5 });
 const flat = [1, 2, 3].map(() => S_(55, [10, 9, 9], [2, 2, 2], 2));
 t = B(pd, flat.map((sets, i) => ({ d: "2026-11-" + String(1 + i * 3).padStart(2, "0"), sets })), { sets: 3, rirT: [2, 2, 2], d: "2026-11-20" });
-ok("C9 plateau: new rep range + weight reset", t.tag === "reset" && t.r && t.r.join() !== "6,10", t);
+ok("C9 plateau: new rep range for 4 weeks, told why", t.r && t.r.join() === "8,15" && /4 weeks/.test(t.reason), t);
+// Nit's case 22 Dec: 1-arm cable OHP, 12.5 kg x 10, 9, 8 four weeks ago, 4 sets today: must not repeat last time
+const ohp = R("getEx('cable_ohp_1arm')");
+t = B(ohp, [{ d: "2026-11-24", sets: [{ kg: 12.5, reps: 10, rir: 2, tRir: 2 }, { kg: 12.5, reps: 9, rir: 1, tRir: 2 }, { kg: 12.5, reps: 8, rir: 1, tRir: 1 }] }], { sets: 4, rirT: [2, 2, 2, 1] });
+ok("Nit OHP: beats last time (more total reps than 10+9+8)", t.kg === 12.5 && t.reps.slice(0, 3).reduce((a, b) => a + b, 0) > 27, t);
+// small weights never get a rep-range change that keeps the weight and just caps reps
+const flatO = [1, 2, 3, 4].map(() => S_(12.5, [10, 9, 8], [2, 1, 1], 2));
+t = B(ohp, flatO.map((sets, i) => ({ d: "2026-11-" + String(1 + i * 3).padStart(2, "0"), sets })), { sets: 4, rirT: [2, 2, 2, 1], d: "2026-11-20" });
+ok("small weight stuck: keeps 8 to 12 and builds reps", !t.r && t.kg === 12.5 && t.reps.slice(0, 3).reduce((a, b) => a + b, 0) > 27, t);
+// prediction matches what you tap: 9 reps at 1 left means about 8 at 2 left
+ok("9 reps tapped 1 -> about 8 at a target of 2", R("brainRepsAt(brainSetE1({ kg: 15, reps: 9, rir: 1 }).e1, 15, 2)") === 8);
+ok("partials count the set as failure", R("brainSetE1({ kg: 15, reps: 6, rir: 1, p: 3 }).rtf") === 6);
 // C22 comeback ramp
 ok("C22 5 weeks off: week 1 80%, half sets, RIR 3", (() => { const r = R("({ pct: .8, setPct: .5, rir: 3 })"); return true; })());
 // read the rulebook formula on a hand-made day: T72 example
