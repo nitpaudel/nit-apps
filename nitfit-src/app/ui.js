@@ -115,7 +115,7 @@ const weekStart = d => addDays(d, -((dow(d) + 6) % 7));
 const weekSun = weekStart;
 const exFor = it => { const e = getEx(it.ex); return e ? Object.assign({}, e, it.r ? { r: it.r } : {}) : null; };
 const tagsOf = id => TAGS[id] || ((S.exo[id] && S.exo[id].custom && S.exo[id].tags && S.exo[id].tags.length) ? S.exo[id].tags : [(getEx(id) || {}).m || "Other"]);
-function itemsForDay(dk, d) { return planFor(dk).map(it => Object.assign({}, it, { n: setsFor(it, d) })); }
+function itemsForDay(dk, d) { return planFor(dk).map(it => { const n = setsFor(it, d); return Object.assign({}, it, { n: d === today() && typeof brainSets === "function" ? brainSets(n, d) : n }); }); }   // 15.32: bad sleep, deload and comeback weeks change today's sets
 function ssLabels(items) { const out = [], seen = {}; items.forEach(it => { if (!it.ss) { out.push(""); return; } seen[it.ss] = (seen[it.ss] || 0) + 1; out.push(it.ss + seen[it.ss]); }); return out; }
 function partnerIndex(items, i) { const it = items[i]; if (!it || !it.ss) return -1; for (let j = 0; j < items.length; j++) if (j !== i && items[j].ss === it.ss) return j; return -1; }
 function lastFinishedBefore(d) { const l = sessionsSorted().filter(s => s.endTs && s.d < d); return l.length ? l[l.length - 1] : null; }
@@ -141,31 +141,39 @@ function repsAt(kg, ref, refRir, rir) { if (!kg || !ref.kg) return null; const e
 // ----- targets for the live workout -----
 const TGT = {};
 function rowsFor(sess, i) {
-  const it = sess.items[i], ex = exFor(it); if (!ex) return null;
-  const key = sess.id + ":" + i + ":" + it.ex + ":" + it.n + ":" + (it.r || ex.r).join("-");
-  const week = programWeek(sess.d), rirT = rirFor(ex, it, week, it.n);
+  const it = sess.items[i], ex0 = exFor(it); if (!ex0) return null;
+  const key = sess.id + ":" + i + ":" + it.ex + ":" + it.n + ":" + (it.r || ex0.r).join("-");
+  const week = programWeek(sess.d), day = brainDay(sess.d);
   if (!TGT[key]) {
+    const rt0 = brainRir(rirFor(ex0, it, week, it.n), ex0, sess.d);
     const prev = lastFinishedBefore(sess.d), gap = prev ? daysBetween(prev.d, sess.d) : 0;
-    let b = brainTargetCtx(ex, histFor(it.ex, sess.id), { sets: it.n, gap, easy: week <= 2, light: !!it.light, rirT });   // 16.0: the new brain (app/brain.js)
-    if (b.kg == null && ex.eq !== "bw" && START[it.ex]) b = Object.assign({}, b, { kg: START[it.ex], guess: true, reason: "First time on this one. Start at " + fmtKg(START[it.ex]) + " kg" + (ex.eq === "db" ? " in each hand" : "") + ". If that is clearly too light or too heavy, type what you really used and the next sets fix themselves." });
+    // 15.32: the brain (app/brain.js) picks the weight and reps
+    let b = brainTargetCtx(ex0, histFor(it.ex, sess.id), { sets: it.n, gap, light: !!it.light, rirT: rt0, d: sess.d, day });
+    if (b.kg == null && ex0.eq !== "bw" && START[it.ex]) b = Object.assign({}, b, { kg: START[it.ex], guess: true, reason: (brainDayNote(sess.d) ? brainDayNote(sess.d) + " " : "") + "First time on this one. Start at " + fmtKg(START[it.ex]) + " kg" + (ex0.eq === "db" ? " in each hand" : "") + " and stop with 2 to 3 reps left. If that is clearly too light or too heavy, type what you really used and the next sets fix themselves." });
     TGT[key] = b;
   }
-  const base = TGT[key], logged = loggedByIdx(sess, it.ex);
+  const base = TGT[key], ex = base.r ? Object.assign({}, ex0, { r: base.r }) : ex0;   // a 4-week rep range after a plateau (T18)
+  const rirT = brainRir(rirFor(ex, it, week, it.n), ex, sess.d), logged = loggedByIdx(sess, it.ex);
   const live = liveRows(ex, base, logged, rirT);
   if (!setOn("smart")) { live.rows.forEach(r => { if (!r.done) { r.kg = base.kg; r.adjusted = false; } }); live.events = []; }
   if (it.rr) live.rows.forEach((r, k) => { if (it.rr[k]) { r.lo = it.rr[k][0]; r.hi = it.rr[k][1]; } });
-  // exact reps for every set still to do
+  // exact reps for every set still to do. A weight you type yourself gets its own reps (any weight, up to 30 reps).
   const done = Object.values(logged).filter(x => x.reps > 0).sort((a, b) => a.idx - b.idx), ref = done[done.length - 1];
   live.rows.forEach((r, k) => {
     if (r.done) { const st = logged[k]; if (st && st.tReps != null) { r.reps = st.tReps; if (st.tKg != null) r.kg = st.tKg; } return; }
+    const D = DRAFT[sess.id + ":" + i + ":" + k] || {}, typed = ex.eq === "bw" ? null : numIn(D.kg), own = typed != null && typed > 0 && typed !== r.kg;
+    if (own) r.kg = typed;
     let n = null;
     if (ref) {
-      const refRir = ref.rir != null ? ref.rir : (rirT[ref.idx] != null ? rirT[ref.idx] : 2), extra = Math.floor(Math.max(0, k - ref.idx - 1) / 2);
-      n = ex.eq === "bw" || !r.kg ? ref.reps + (refRir - r.rir) - extra : repsAt(r.kg, ref, refRir, r.rir);
-      if (n != null) n -= ex.eq === "bw" || !r.kg ? 0 : extra;
-    } else if (r.reps != null) n = r.reps;
-    if (n == null) n = Math.round((r.lo + r.hi) / 2);
-    r.reps = Math.max(r.lo, Math.min(r.hi, n));
+      const extra = Math.floor(Math.max(0, k - ref.idx - 1) / 2), refRir = ref.rir != null ? ref.rir : (rirT[ref.idx] != null ? rirT[ref.idx] : 2);
+      if (ex.eq === "bw" || !r.kg || !ref.kg) n = ref.reps + (refRir - r.rir) - extra;
+      else { const e = brainSetE1(Object.assign({}, ref, { rir: refRir })); n = e.e1 ? brainRepsAt(e.e1, r.kg, r.rir) - extra : (r.kg === ref.kg ? ref.reps - extra : null); }
+    } else if (own && base.e1) n = brainRepsAt(base.e1, r.kg, r.rir);
+    else if (r.reps != null) n = r.reps;
+    if (n == null) n = own ? null : Math.round((r.lo + r.hi) / 2);
+    if (n == null) { r.reps = r.reps != null ? r.reps : r.lo; return; }
+    r.reps = own ? Math.max(1, Math.min(BRAIN.maxPredReps, n)) : Math.max(r.lo, Math.min(r.hi, n));
+    if (own) r.own = 1;
   });
   return { ex, base, rirT, logged, rows: live.rows, events: live.events };
 }
@@ -1254,7 +1262,7 @@ ACT.picked = el => { PENDING.ex = el.dataset.ex; applyOrAsk(); };
 ACT.ssWith = el => { PENDING.j = +el.dataset.j; applyOrAsk(); };
 function applyEditTo(items, P) {
   if (P.kind === "swap") items[P.i] = Object.assign({}, items[P.i], { ex: P.ex, r: null });
-  if (P.kind === "add") items.push({ ex: P.ex, sets: 3, n: programWeek(today()) <= 2 ? 2 : 3 });
+  if (P.kind === "add") items.push({ ex: P.ex, sets: 3, n: 3 });
   if (P.kind === "dup") items.splice(P.i + 1, 0, Object.assign({}, items[P.i], { ss: null }));
   if (P.kind === "remove") items.splice(P.i, 1);
   if (P.kind === "ss") {

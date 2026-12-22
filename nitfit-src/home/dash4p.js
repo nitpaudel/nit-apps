@@ -65,7 +65,7 @@ function n4hist() {
 
 // ---------- the dashboard, in your order ----------
 // 14.9.2 (Nit): the Training score card follows this week's real days, so on a day with no training yet it reads 0
-function n4weekScore() { const d = n4thisWeek(N4TODAY).filter(x => x <= N4TODAY); return d.length ? d.reduce((a, x) => a + ((N4DAY[x] || {}).f || 0), 0) / d.length : 0; }
+function n4weekScore() { const d = n4thisWeek(N4TODAY).filter(x => x <= N4TODAY && ((N4DAY[x] || {}).s || (x === N4TODAY ? (typeof brainQueue === "function" ? brainQueue(x, 1)[0] : dayKeyFor(x)) : dayKeyFor(x)))); return d.length ? d.reduce((a, x) => a + ((N4DAY[x] || {}).f || 0), 0) / d.length : 0; }   // 15.32: rest days don't pull the week down
 function n4scoreCard(h) {
   const f = n4weekScore();
   return h.replace(/<svg class="dsv[\s\S]*?<\/svg>/, n4dial(108, 21, f, "n4-k-score", true)).replace(/(<b class="n4-cc">)\d+(<i>)/, "$1" + Math.round(f * 100) + "$2");
@@ -278,7 +278,7 @@ const N4SOC = [
   ["instagram", "Instagram", "https://instagram.com/nitpaudel", '<defs><radialGradient id="n4ig" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect width="24" height="24" rx="6" fill="url(#n4ig)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16.2" cy="7.8" r="1" fill="#fff"/>']];
 function n4foot() {
   return '<div class="n4-foot"><div class="n4-soc">' + N4SOC.map(x => '<button data-a="n4link" data-u="' + x[2] + '" aria-label="' + x[1] + '"><svg viewBox="0 0 24 24">' + x[3] + "</svg></button>").join("")
-    + '</div><p>Built by Nit Paudel</p><p class="n4-copy">© ' + new Date().getFullYear() + " NitFit. All rights reserved.</p></div>";
+    + '</div><p>Built by Nit Paudel</p><p class="n4-copy">Version ' + APP_VERSION + '</p><p class="n4-copy">© ' + new Date().getFullYear() + " NitFit. All rights reserved.</p></div>";
 }
 ACT.n4link = el => { haptic(); window.open(el.dataset.u, "_blank", "noopener"); };
 ACT.n4wkst = () => {

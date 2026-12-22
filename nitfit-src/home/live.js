@@ -47,12 +47,13 @@ function lvSync() {
     r.s = day.sets.length; r.x = Object.values(per).sort((a, b) => b - a);
     r.t = main ? LV_KIND(main.dayKey || "") : ""; r.n = main ? lvSesName(main) : "";
     r.h = main ? new Date(main.startTs).getHours() : 7; r.m = ses.reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0);
-    r.f = plan ? Math.min(1, r.s / plan) : Math.min(1, r.s / 18);     // the same maths as the Workout tab: sets done / sets planned
-    r.f = Math.min(.95, r.f);   // 15.26 (Nit): never 100 until the real Training score algorithm exists
+    // 15.32: the real Training score (rulebook T72): sets 45, exercises 25, effort 15, records 10, extra 5. The 95 cap is gone.
+    const sc = typeof brainDayScore === "function" ? brainDayScore(d) : null;
+    r.f = sc ? sc.total / 100 : (plan ? Math.min(1, r.s / plan) : Math.min(1, r.s / 18)); r.sc = sc;
   });
   // 15.29: every day from his first workout to today has a record, so the ring calendar and day pages reach back that far
   if (!NF_DEMO) { const ks = Object.keys(D).sort(); if (ks.length) for (let d = ks[0]; d <= T; d = n4add(d, 1)) if (!N4DAY[d]) N4DAY[d] = { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0, k: 0, kt: 0, st: 0, di: 0, el: 0 }; }
-  const dk = dayKeyFor(T), tr = N4DAY[T];
+  const dk = typeof brainQueue === "function" ? brainQueue(T, 1)[0] : dayKeyFor(T), tr = N4DAY[T];
   if (tr && !tr.s && dk && planFor(dk).length) tr.pl = { t: LV_KIND(dk), x: planFor(dk).length };
   // 2) the exercise log the muscle cards and streak read (by name, like the old sample)
   Object.keys(N4XH).forEach(k => delete N4XH[k]); Object.keys(N4XMUS).forEach(k => delete N4XMUS[k]);
@@ -134,9 +135,9 @@ function lvPages(D) {
   // one page for each muscle you can track: sets that hit it (main muscle 1, helper muscle half)
   const mw = x => (N4XMUS[lvExName(x.exId)] || {}), r1 = v => Math.round(v * 2) / 2;
   Object.keys(N4MUS).forEach(k => {
-    const key = "n4m_" + k, of = d => r1(D[d] ? D[d].sets.reduce((a, x) => a + (mw(x)[k] || 0), 0) : 0);
+    const key = "n4m_" + k, of = d => r1(D[d] ? D[d].sets.reduce((a, x) => a + (brainSetCounts(x) ? (mw(x)[k] || 0) : 0), 0) : 0);   // 15.32: hard sets only (T1)
     N4P[key] = { h: N4PL.n4lats.h.replace("<h1>Lats</h1>", "<h1>" + N4MUS[k] + "</h1>"), c: N4PL.n4lats.c, i: { unit: "sets", avgRanges: ["M", "6M", "Y"], def: "W" } };
-    lvPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), { hourV: x => mw(x)[k] || 0, below: () => lvBelow("mus", k) });
+    lvPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), { hourV: x => brainSetCounts(x) ? (mw(x)[k] || 0) : 0, below: () => lvBelow("mus", k) });
   });
 }
 
@@ -210,6 +211,8 @@ function lvScale() {
   const Y = mk(yr.map(y => mean(keys.filter(k => k.slice(0, 7) === y))), yr.map((y, i) => ({ x: i / 12, t: N4MON[i][0] })), [...Array(13)].map((_, i) => i / 12), yr.map((y, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()));
   Object.assign(R, { W, M, "6M": H, Y }); ["W", "M", "6M"].forEach(k => { R[k + "_m"] = R[k]; });
   P.i.ranges = R; LV_SCALE = M;
+  // 15.32: trend weight, weekly rate and the eat more / eat less advice (T64, T65)
+  if (typeof brainFood === "function") { const f = brainFood(T), html = '<h2 class="n4-sh">Trend and food</h2><div class="n4-list"><div class="n4-li"><div class="n4-m n4-food"><span>' + esc(f.line) + "</span></div></div></div>"; P.i.below = { all: html, W: html, M: html, "6M": html, Y: html }; }
 }
 let LV_SCALE = null;
 // the Scale weight card on Home: the last 30 days, drawn from the same numbers as its page
@@ -311,15 +314,15 @@ w5data = function () {
     const best = {};
     r.sets.forEach(x => {
       const f = (typeof FOCUS !== "undefined" && FOCUS[x.exId]) || [(getEx(x.exId) || {}).m]; const seen = {};
-      f.forEach((m, i) => { const k = LV_W5M[m] || m; if (!k || seen[k] != null) return; seen[k] = 1; W.m[k] = (W.m[k] || 0) + (i ? .5 : 1); });
-      if (x.kg > 0) { const e = x.kg * (1 + x.reps / 30); if (!best[x.exId] || e > best[x.exId].e) best[x.exId] = { d, kg: x.kg, reps: x.reps, e }; }
+      if (brainSetCounts(x)) f.forEach((m, i) => { const k = LV_W5M[m] || m; if (!k || seen[k] != null) return; seen[k] = 1; W.m[k] = (W.m[k] || 0) + (i ? .5 : 1); });   // 15.32: hard sets only (T1)
+      if (x.kg > 0) { const e = brainSetE1(x).show; /* 15.32: reps you had left count (T13) */ if (!best[x.exId] || e > best[x.exId].e) best[x.exId] = { d, kg: x.kg, reps: x.reps, e }; }
     });
     Object.keys(best).forEach(id => (lifts[id] = lifts[id] || []).push(best[id]));
   }
   const prs = [];
   Object.keys(lifts).forEach(id => { let b = 0; lifts[id].forEach(s => { if (s.e > b + 0.01) { if (b) prs.push(Object.assign({ id }, s)); b = s.e; } }); });
   prs.sort((x, y) => x.d < y.d ? 1 : -1);
-  let streak = 0; for (let i = weeks.length - 1; i >= 0; i--) { if (weeks[i].n) streak++; else if (i < weeks.length - 1) break; }
+  let streak = 0; const need = brainStreakNeed(); for (let i = weeks.length - 1; i >= 0; i--) { if (weeks[i].n >= need) streak++; else if (i < weeks.length - 1) break; }   // 15.32: a streak week = at least 5 of 6 sessions (T73)
   const total = weeks.reduce((x, w) => x + w.n, 0);
   return W5D = { key, weeks, lifts, prs, streak, total, first };
 };

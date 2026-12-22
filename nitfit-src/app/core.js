@@ -1,5 +1,5 @@
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.31";
+const APP_VERSION = "15.32";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -107,8 +107,9 @@ function activeSession() {
 }
 const weightList = () => Object.values(S.weights).sort((a, b) => a.d < b.d ? -1 : 1);
 // which program week: weeks 1 and 2 are easy (2 sets), 3 and 4 the planned sets, 5 on the full sets
-function programWeek(d) { const n = Math.floor(daysBetween(PROGRAM_START, d) / 7) + 1; return Math.max(1, n); }
-function setsFor(item, d) { if (item.fixed) return item.sets; const w = programWeek(d); return w <= 2 ? Math.min(2, item.sets) : w <= 4 ? item.sets : (item.p5 || item.sets); }
+// 15.32: the week counts from your own first workout (T14), so a friend starts at week 1
+function programWeek(d) { if (typeof brainWeek === "function") return brainWeek(d); const n = Math.floor(daysBetween(PROGRAM_START, d) / 7) + 1; return Math.max(1, n); }
+function setsFor(item, d) { if (item.fixed) return item.sets; const w = programWeek(d); return w <= 4 ? item.sets : (item.p5 || item.sets); }   // 15.32: week 1 is full sets at 2 to 3 reps left (T14), not 2 sets
 function planFor(dayKey) { return S.program[dayKey] || (DAYS[dayKey] ? DAYS[dayKey].items : []); }
 
 // ----- GitHub sync -----

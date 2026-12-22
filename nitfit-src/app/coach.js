@@ -153,7 +153,7 @@ function foodCheckin(days, s) {              // s: {tdee, kcalTarget, goalRate, 
 // ---------------------------------------------------------------------------
 // RIR target for every set. Easy weeks and light pumps stay at 3.
 function rirTargets(ex, item, week, n) {
-  if (week <= 2 || (item && item.light)) return fill(n, 3);
+  if (item && item.light) return fill(n, 3);   // 15.32: week 1, bad days, deloads and comebacks are set by brainRir()
   const comp = ex.kind === "c";
   return Array.from({ length: n }, (_, k) => k === n - 1 ? (comp ? 1 : 0) : (comp ? 2 : 1));
 }

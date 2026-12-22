@@ -1111,7 +1111,7 @@ ACT.n4exd = el => { const nm = el.dataset.x, e = allExercises().find(x => x.n ==
 // cleaner Records and Plates, and Plates on every lift you load with plates.
 // =====================================================================================
 const IWEZ = t => 1 - Math.pow(1 - t, 4);
-const iwE1v = z => iwE1(z.kg || 0, z.reps || 0);
+const iwE1v = z => typeof brainSetE1 === "function" ? brainSetE1(z).show : iwE1(z.kg || 0, z.reps || 0);   // 15.32: reps you had left count (T13)
 const iwHalf = v => fmtKg(Math.round(v * 2) / 2);
 
 // ----- the rest timer is gone everywhere -----

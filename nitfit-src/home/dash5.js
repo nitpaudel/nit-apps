@@ -70,8 +70,9 @@ document.addEventListener("click", e => { if (W7BLOCK && Date.now() - W7BLOCK < 
 function w7days() {
   const d = today(), act = activeSession();
   const s0 = d, out = [];   // 15.26 (Nit): today is always the first card and says Today, even after a workout today
+  const Q = typeof brainQueue === "function" ? brainQueue(d, 7) : null;   // 15.32: a missed day moves the plan along (T38)
   for (let i = 0; i < 7; i++) {
-    const x = addDays(s0, i), k = dayKeyFor(x);
+    const x = addDays(s0, i), k = Q ? Q[i] : dayKeyFor(x);
     const when = x === d ? "Today" : x === addDays(d, 1) ? "Tomorrow" : WEEKDAYS[dow(x)];
     if (i === 0 && act) { const ak = act.dayKey && DAYS[act.dayKey] ? act.dayKey : null; out.push({ x, k: ak, kind: ak ? w7kind(ak) : "rest", when, title: act.name, eb: "In progress", live: 1 });
       if (ak === k) continue; }   // 15.9: a workout from another day in progress no longer hides today's card

@@ -186,3 +186,30 @@ screen was opened in a browser at phone width.
 - Testing only, by address: `?lgsoft` draws the same shader on the processor (cloud Chrome has no WebGL),
   `?lgslow=0.05` slow motion, `?lgdbg` writes the glass state in the page title.
 - Back swipe ignores a finger that starts on the switch (`.n4-seg`), so dragging the lens never pulls the page.
+## 15.32 (22 Dec 2026): the whole brain, from the rulebook
+`app/brain.js` now runs every rule that fits the screens NitFit already has. All numbers are in `BRAIN`; personal
+values in `brainProfile()` (KV.profile from onboarding later; until then Nit's choices). It only reads the log.
+- Next weight and reps (T11 to T16): estimated max from reps + corrected RIR, small and big jumps, skip ahead,
+  hold, step down, spikes and dips ignored until 2 of 3 sessions agree. Tiny weights where one step is over 20%
+  keep the weight and change the reps instead.
+- Plateaus (T17, T18): 3 sessions on the same numbers move the exercise to the next rep band for 4 weeks with a
+  new weight; stuck again names a swap. If the weight trend is falling during a bulk, "eat more" comes first.
+- First time (T14): week 1 = calibration (2 to 3 reps left), a new exercise starts from a related one (BRAIN_RATIO),
+  8+ weeks away = an easy restart. The week counts from your own first workout (`programWeek` -> `brainWeek`).
+- The day (T21, T55, T56, T59, T62): Fitbit sleep under 6 h (or a "bad" check-in in KV "checkin:<date>") = one set
+  less, no failure, same weights. Comeback ramps after 7+ days off. Deload weeks only from data (2 of 4 signals),
+  never in the first 4 weeks, never within 4 weeks of the last. `itemsForDay()` applies the sets for today,
+  `brainRir()` the targets, `brainDayNote()` the one line on top of each exercise.
+- A weight you type yourself gets its own reps (rowsFor, up to 30). That was the 57.5 -> 35 kg bug.
+- Missed days (T38): `brainQueue()` drives the Workout tab cards and today's plan. Saturday stays rest unless 2+ days
+  were missed that week.
+- Training score (T72): `brainDayScore()` in live.js. The 95 cap is gone; 100 only when every part is full.
+  The week's score averages training days only.
+- Weekly sets per muscle (T1): hard sets only (RIR 5 or 6+ counts 0). Strength graphs count reps left (T13).
+  Streak = weeks with at least 5 of 6 sessions (T73).
+- Scale weight (T64, T65): trend weight, weekly rate, eat more / ease off / hold, shown under the Scale weight graph.
+- Ready but not on a screen yet (needs the UI work): `brainTrump()` (Trump Card), `brainReplacements()` (Find
+  replacement), check-in taps (KV "checkin:<date>"), onboarding profile (KV.profile).
+- Settings shows "Version x" under "Built by Nit Paudel".
+- Tests: `node tools/tests/brain.test.js` (Appendix C tests, plus a clean test person trained for 20 weeks by
+  following the app and checked every session).
