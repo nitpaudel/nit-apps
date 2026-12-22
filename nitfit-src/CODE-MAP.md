@@ -213,3 +213,12 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
 - Settings shows "Version x" under "Built by Nit Paudel".
 - Tests: `node tools/tests/brain.test.js` (Appendix C tests, plus a clean test person trained for 20 weeks by
   following the app and checked every session).
+
+## 15.33 (22 Dec 2026): Apple Fitness look and motion for the switch, Apple motion for the tab bar
+- Measured frame by frame from Nit's Apple Fitness screen recording (25 s, 1,461 frames): a move is a critically damped
+  spring, about 0.42 s to settle (quick start, long soft slow down); the thumb turns into clear glass on the way, turns
+  solid again near the end, lands about 15% narrower and relaxes back. Labels stay white, the landing label dims a little.
+- lgCore: `shape()` + `LGM` (spring numbers) + `step()` with small time steps. The tab bar uses the same motion and keeps
+  its own look (blue, magnifier). Switch-only options from lgsBuild: `mag 0`, `rimK/rimLo`, `shK`, `dim`, `chroma`
+  (faint rainbow at the rim), `paLo/paHi` (when the grey thumb fades).
+- Switch colours: track #1F1E23, thumb #56555C, labels white 13 px (style.css end, block 15.33).
