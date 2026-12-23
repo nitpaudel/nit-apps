@@ -1353,7 +1353,7 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .wl-bs.up{height:242px;margin-top:calc(var(--sat) + 22px);-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 96%);mask-image:linear-gradient(180deg,#000 62%,transparent 96%)}
 .wl-bs.up .wl-b{height:396px;margin:0 -3px}
 .wl-bs.low{height:300px;margin-top:calc(var(--sat) + 6px);-webkit-mask-image:linear-gradient(180deg,transparent 2%,#000 22%);mask-image:linear-gradient(180deg,transparent 2%,#000 22%)}
-.wl-bs.low .wl-b{height:480px;margin:-184px -32px 0;-webkit-clip-path:inset(0 17%);clip-path:inset(0 17%)}   /* no hands beside the legs */
+.wl-bs.low .wl-b{height:480px;margin:-184px -32px 0;-webkit-clip-path:inset(0 20%);clip-path:inset(0 20%)}   /* no hands beside the legs */
 .wl-bs.all{height:316px;margin-top:calc(var(--sat) + 14px);gap:4px}
 .wl-bs.all .wl-b{height:316px}
 .wl-bs.none{height:calc(var(--sat) + 64px)}
