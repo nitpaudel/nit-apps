@@ -1,5 +1,5 @@
 <!DOCTYPE html><meta charset=utf-8><body style="margin:0;background:#333;color:#fff;font:12px monospace">
-<div id=wrap style="display:flex;gap:10px"></div><pre id=o>loading</pre>
+<div id=wrap aria-hidden=true style="display:flex;gap:10px"></div><pre id=o>loading</pre>
 <script>
 // test page: ?s=<steps separated by ;>&q=<app query>&w=390&h=844 . one frame per '|' group
 const P=new URLSearchParams(location.search),W=+(P.get("w")||390),H=+(P.get("h")||844),o=document.getElementById("o");o.textContent="";
@@ -8,6 +8,7 @@ async function run(steps){
   const f=document.createElement("iframe");f.style.cssText="border:0;flex:none;width:"+W+"px;height:"+H+"px";f.src="../nitfit/index.html?dev&"+(P.get("q")||"demo=1");wrap.append(f);
   await new Promise(r=>f.onload=r);const w=f.contentWindow,d=()=>w.document;
   for(let i=0;i<100&&!d().querySelector("#main .n4");i++)await zz(100);await zz(500);
+  {const y=d().createElement("style");y.textContent="::-webkit-scrollbar{display:none}";d().head.append(y)}
   const log=s=>o.textContent+=s+"\n";w.onerror=(m)=>log("ERR "+m);
   const q=s=>d().querySelector(s);
   const pe=(t,x,y,el)=>(el||d()).dispatchEvent(new w.PointerEvent(t,{bubbles:true,cancelable:true,pointerId:7,pointerType:"touch",isPrimary:true,clientX:x,clientY:y}));

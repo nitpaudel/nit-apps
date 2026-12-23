@@ -333,3 +333,4 @@ img.w7-art.w7-artl{-webkit-mask-image:linear-gradient(180deg,transparent 0%,tran
 .n4 .n4-ch .n4-lgd.n4-sel{opacity:0}
 .n4 .n4-ch.n4-avg .n4-bars em.n4-sel{background:#fff;transition:background 0s}
 .n4 .n4-ch.n4-avg .n4-bars em.n4-sel::after{opacity:0;transition:none}
+.n4 a.n4-li .n4-m span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
