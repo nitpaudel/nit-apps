@@ -26,10 +26,7 @@ function lvDays() {
   });
   return days;
 }
-function lvMins(s, sets) {
-  const a = Date.parse(s.startTs), b = s.endTs ? Date.parse(s.endTs) : Math.max(...sets.map(x => Date.parse(x.ts) || a));
-  return Math.max(1, Math.round((b - a) / 60000));
-}
+const lvMins = s => sesMins(s);   // 15.39: first set to last set (sesTime in app/ui.js)
 const lvExName = id => (getEx(id) || {}).n || id;
 const lvSesName = s => s.name || (DAYS[s.dayKey] || {}).name || "Workout";
 
@@ -46,7 +43,7 @@ function lvSync() {
     const plan = main && main.items ? main.items.reduce((a, it) => a + (it.n || it.sets || 0), 0) : 0;
     r.s = day.sets.length; r.x = Object.values(per).sort((a, b) => b - a);
     r.t = main ? LV_KIND(main.dayKey || "") : ""; r.n = main ? lvSesName(main) : "";
-    r.h = main ? new Date(main.startTs).getHours() : 7; r.m = ses.reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0);
+    r.h = main ? new Date(sesTime(main).a).getHours() : 7; r.m = ses.reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0);
     // 15.32: the real Training score (rulebook T72): sets 45, exercises 25, effort 15, records 10, extra 5. The 95 cap is gone.
     const sc = typeof brainDayScore === "function" ? brainDayScore(d) : null;
     r.f = sc ? sc.total / 100 : (plan ? Math.min(1, r.s / plan) : Math.min(1, r.s / 18)); r.sc = sc;
@@ -95,10 +92,11 @@ function lvPage(key, unit, dayV, headOf, opts) {
   [0, 1].forEach(mon => {
     const B = lvBuckets(mon), sfx = mon ? "_m" : "", T = B.T, td = n4dt(T);
     // D: by hour today
-    const hb = Array(24).fill(0); (D[T] ? D[T].sets : []).forEach(x => { const h = new Date(x.ts).getHours(); hb[h] += o.hourV ? o.hourV(x) : 1; });
-    if (o.hourFix) o.hourFix(hb, T);
-    if (!mon) R.D = lvRange("D", hb, .7, [0, .25, .5, .75, 1], [{ x: 0, t: "12 am" }, { x: .25, t: "6 am" }, { x: .5, t: "12 pm" }, { x: .75, t: "6 pm" }],
-      [...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)), heads([T]), o.pu ? { pu: "min" } : null);
+    const dayR = d => { const hb = Array(24).fill(0); (D[d] ? D[d].sets : []).forEach(x => { const h = new Date(x.ts).getHours(); hb[h] += o.hourV ? o.hourV(x) : 1; });
+      if (o.hourFix) o.hourFix(hb, d);
+      return lvRange("D", hb, .7, [0, .25, .5, .75, 1], [{ x: 0, t: "12 am" }, { x: .25, t: "6 am" }, { x: .5, t: "12 pm" }, { x: .75, t: "6 pm" }],
+      [...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)), heads([d]), Object.assign(d === T ? {} : { label: lvDay(d) }, o.pu ? { pu: "min" } : {})); };
+    if (!mon) { R.D = dayR(T); P.i.dayR = dayR; }
     // W
     const wv = B.week.map(d => d > T ? 0 : dayV(d));
     R["W" + sfx] = lvRange("W", wv, .7, [...Array(8)].map((_, i) => i / 7),
@@ -124,23 +122,25 @@ function lvPage(key, unit, dayV, headOf, opts) {
     }
   });
   P.i.ranges = R; P.i.unit = unit; P.i.avgRanges = ["W", "M", "6M", "Y"];
-  if (o.below) P.i.below = o.below();
+  if (o.below) { P.i.below = o.below(); P.i.dayBelow = d => o.below(d); }
 }
+const lvDay = d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()];
 let LV_D = {};
 function lvPages(D) {
   LV_D = D;
   const setsOf = d => D[d] ? D[d].sets.length : 0, exOf = d => D[d] ? new Set(D[d].sets.map(x => x.exId)).size : 0;
   const sesOf = d => D[d] ? Object.values(D[d].ses) : [], minsOf = d => sesOf(d).reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0);
-  lvPage("n4sets", "sets", setsOf, ds => ds.reduce((a, d) => a + setsOf(d), 0), { below: () => lvBelow("sets") });
-  lvPage("n4ex", "exercises", exOf, ds => ds.reduce((a, d) => a + exOf(d), 0), { below: () => lvBelow("ex") });
+  lvPage("n4sets", "sets", setsOf, ds => ds.reduce((a, d) => a + setsOf(d), 0), { below: d => lvBelow("sets", null, d) });
+  lvPage("n4ex", "exercises", exOf, ds => ds.reduce((a, d) => a + exOf(d), 0), { below: d => lvBelow("ex", null, d), hourV: () => 0,   // 15.39: an hour's bar counts the exercises you started then, not their sets
+    hourFix: (hb, d) => { const seen = {}; (D[d] ? D[d].sets.slice() : []).sort((a, b) => a.ts < b.ts ? -1 : 1).forEach(x => { if (!seen[x.exId]) { seen[x.exId] = 1; hb[new Date(x.ts).getHours()]++; } }); } });
   lvPage("n4workouts", "workouts", minsOf, ds => ds.reduce((a, d) => a + sesOf(d).length, 0),
-    { pu: 1, hours: 1, mins: 1, hourV: () => 0, hourFix: (hb, T) => sesOf(T).forEach(s => { hb[new Date(s.startTs).getHours()] += lvMins(s, sessionSets(s.id)); }), below: () => lvBelow("work") });
+    { pu: 1, hours: 1, mins: 1, hourV: () => 0, hourFix: (hb, T) => sesOf(T).forEach(s => { hb[new Date(sesTime(s).a).getHours()] += lvMins(s, sessionSets(s.id)); }), below: d => lvBelow("work", null, d) });
   // one page for each muscle you can track: sets that hit it (main muscle 1, helper muscle half)
   const mw = x => (N4XMUS[lvExName(x.exId)] || {}), r1 = v => Math.round(v * 2) / 2;
   Object.keys(N4MUS).forEach(k => {
     const key = "n4m_" + k, of = d => r1(D[d] ? D[d].sets.reduce((a, x) => a + (brainSetCounts(x) ? (mw(x)[k] || 0) : 0), 0) : 0);   // 15.32: hard sets only (T1)
     N4P[key] = { h: N4PL.n4lats.h.replace("<h1>Lats</h1>", "<h1>" + N4MUS[k] + "</h1>"), c: N4PL.n4lats.c, i: { unit: "sets", def: "W" } };
-    lvPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), { hourV: x => brainSetCounts(x) ? (mw(x)[k] || 0) : 0, below: () => lvBelow("mus", k) });
+    lvPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), { hourV: x => brainSetCounts(x) ? (mw(x)[k] || 0) : 0, below: d => lvBelow("mus", k, d) });
   });
 }
 
@@ -186,11 +186,23 @@ function lvMonRows(ds, kind, r) {
   }).join("");
 }
 ACT.lvMon = el => { haptic(); openPage({ kind: "n4mon", m: el.dataset.m, r: el.dataset.r, w: +el.dataset.w }); };
+// 15.39 (Nit, 23 Dec): M shows Week 1 to Week 4 the same way. The graph has 30 days, so the two oldest weeks have 8 days and
+// the two newest 7: every day of the graph is in exactly one week. A tap opens that week.
+const lvWeeks = () => { const d = lvRangeDays("M"); return [d.slice(0, 8), d.slice(8, 16), d.slice(16, 23), d.slice(23)]; };
+function lvSpan(ds) { const a = n4dt(ds[0]), b = n4dt(ds[ds.length - 1]), m = x => " " + LV_MAB[x.getMonth()]; return a.getDate() + (a.getMonth() === b.getMonth() ? "" : m(a)) + " to " + b.getDate() + m(b); }
+function lvWeekRows(kind) {
+  const W = lvWeeks().map(ds => ({ ds, ses: lvSes(ds) })), w = kind === "work"; if (!W.some(x => x.ses.length)) return "";
+  return W.map(({ ds, ses }, i) => {
+    const x = lvMonSum(ses), a = lvPl(x.n, "workout"), b = lvPl(x.sets, "set"), t = '<div class="n4-m"><b>Week ' + (i + 1) + "</b><span>" + lvSpan(ds) + (x.n ? ", " + (w ? b : a) : "") + "</span></div><em>" + (w ? a : b) + "</em>";
+    return x.n ? '<button class="n4-li n4-mr" data-a="lvWeek" data-i="' + i + '" data-w="' + (w ? 1 : 0) + '">' + t + LV_RCH + "</button>" : '<div class="n4-li n4-mr n4-wk0">' + t + '<i class="n4-rch"></i></div>';
+  }).join("");
+}
+ACT.lvWeek = el => { haptic(); openPage({ kind: "n4mon", wk: +el.dataset.i, w: +el.dataset.w }); };
 N4V.n4mon = () => {
-  const p = PAGE.w ? "n4workouts" : "n4sets", ds = lvRangeDays(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m), ses = lvSes(ds), x = lvMonSum(ses);
+  const p = PAGE.w ? "n4workouts" : "n4sets", wk = PAGE.wk != null, ds = wk ? lvWeeks()[PAGE.wk] : lvRangeDays(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m), ses = lvSes(ds), x = lvMonSum(ses);
   const v = PAGE.w ? [x.n, "workout"] : [x.sets, "set"];
-  return n4wrap(p, N4P[p].h.replace(/<h1>[^<]*<\/h1>/, "<h1>" + N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4) + "</h1>").replace('<div id="app"></div>',
-    '<div class="n4-hd"><span>Total</span><b>' + n4fmt(v[0]) + "<small>" + v[1] + (v[0] === 1 ? "" : "s") + "</small></b></div>"
+  return n4wrap(p, N4P[p].h.replace(/<h1>[^<]*<\/h1>/, "<h1>" + (wk ? "Week " + (PAGE.wk + 1) : N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4)) + "</h1>").replace('<div id="app"></div>',
+    '<div class="n4-hd"><span>' + (wk ? lvSpan(ds) : "Total") + "</span><b>" + n4fmt(v[0]) + "<small>" + v[1] + (v[0] === 1 ? "" : "s") + "</small></b></div>"
     + '<h2 class="n4-sh">Workouts</h2><div class="n4-list">' + (ses.map(lvSesRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') + '</div><div style="height:50px"></div>'));
 };
 // going back from a month or a workout lands on the same row you left, not at the top
@@ -198,10 +210,10 @@ N4V.n4mon = () => {
   const _op = openPage; openPage = function () { if (PAGE && back(PAGE.kind)) PAGE._y = $("#page").scrollTop; return _op.apply(this, arguments); };
   const _pb = ACT.pageBack; ACT.pageBack = function () { const r = _pb.apply(this, arguments), pg = $("#page");
     if (PAGE && PAGE._y && back(PAGE.kind)) { pg.querySelectorAll(".n4-list").forEach(l => { l.style.contentVisibility = "visible"; }); pg.scrollTop = PAGE._y; } return r; }; }
-function lvBelow(kind, mus) {
+function lvBelow(kind, mus, day) {   // day: only the D list, for that day
   const out = {};
-  N4RK.forEach(r => {
-    const ds = lvRangeDays(r), t = LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
+  (day ? ["D"] : N4RK).forEach(r => {
+    const ds = day ? [day] : lvRangeDays(r), t = day && day !== N4REAL ? lvDay(day) : LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
     const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
     if (!NF_DEMO && !ses && !ex) { out[r] = kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r4/m-' + mus + '.webp" alt=""></div>' : ""; return; }   // 15.27: nothing logged, no list
     if (kind === "mus") out[r] = (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r4/m-' + mus + '.webp" alt=""></div>' : "")
@@ -210,8 +222,23 @@ function lvBelow(kind, mus) {
     else if (kind === "ex") out[r] = '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
     else out[r] = '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>" + (ex ? '<h2 class="n4-sh">Sets by exercise</h2><div class="n4-list">' + ex + "</div>" : "");
   });
+  if (day) return out.D;
   out.all = out.W; return out;
 }
+// 15.39 (Nit, 23 Dec): Sets, Exercises and Workouts opened from a day's Training score page show that day on D, not today.
+// From Home, D is today: what you logged stays until midnight, then it's empty until you train again.
+{ const _go = ACT.n4go; ACT.n4go = function (el) {
+    const k = el.dataset.k; if (!PAGE || PAGE.kind !== "n4score" || !/^n4(sets|ex|workouts|m_\w+|lats|sdelts)$/.test(k)) return _go.apply(this, arguments);
+    const st = n4st(k), r0 = st.r; st.r = "D"; st.pick = null; openPage({ kind: k, day: PAGE.day || N4REAL, _r0: r0 }); };
+  const _bk = ACT.pageBack; ACT.pageBack = function () { if (PAGE && PAGE._r0 && N4ST[PAGE.kind]) N4ST[PAGE.kind].r = PAGE._r0; return _bk.apply(this, arguments); }; }
+// a new day: the app can stay open for days on a phone, so at midnight (or when it comes back to the front) it starts fresh,
+// but never in the middle of a workout or while a sheet or the keyboard is open
+function lvNewDay() {
+  if (today() === N4REAL || activeSession() || ($("#sheet") && $("#sheet").classList.contains("on")) || $("#n4cal") || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return;
+  location.reload();
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lvNewDay(); });
+setInterval(lvNewDay, 20000);
 
 
 // ---------- weight: the sample weigh-ins run up to yesterday, and Scale weight reads them (plus his own) ----------

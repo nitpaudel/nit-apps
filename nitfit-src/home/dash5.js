@@ -39,7 +39,8 @@ function w7kind(k) {
 function w7pic(k) {
   const kind = w7kind(k); if (kind === "rest") return "rest";
   let key = kind;
-  if (kind === "legs") { const first = planFor(k).map(it => tagsOf(it.ex)[0]); const q = first.filter(m => m === "Quads").length, h = first.filter(m => m === "Hamstrings" || m === "Glutes").length; key = q >= h ? "legsA" : "legsB"; }
+  // 15.39 (Nit): Legs A shows the front of the legs, Legs B the back. Any other leg plan goes by the day's first exercise
+  if (kind === "legs") { const f = planFor(k).map(it => tagsOf(it.ex)[0]).find(m => ["Quads", "Hamstrings", "Glutes"].includes(m)); key = k === "legsA" || k === "legsB" ? k : f === "Hamstrings" || f === "Glutes" ? "legsB" : "legsA"; }
   const abs = planFor(k).some(it => ["Abs", "Obliques"].includes(tagsOf(it.ex)[0]));
   return key + (abs && (key === "chest" || key === "legsA") ? "-abs" : "");
 }
@@ -59,7 +60,14 @@ const W7SF = {
 const W7SUNRISE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.6a5 5 0 0 0-5 5h10a5 5 0 0 0-5-5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17.6h18M6 20.4h12M12 3.4v2.8M4.6 8.4l1.9 1.6M19.4 8.4l-1.9 1.6"/></g></svg>';
 const W7SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></g></svg>';
 function w7restIcon() { const h = new Date().getHours(); return h >= 5 && h < 12 ? ["sunrise", W7SUNRISE] : h >= 12 && h < 18 ? ["sun", W7SUN] : ["moon", W7MOON]; }
-const W7AMB = { back: "rgba(98,86,255,.55)", chest: "rgba(232,40,96,.5)", legs: "rgba(236,128,28,.5)", rest: "rgba(150,150,160,.28)" };
+const W7AMB = { back: "98 86 255", chest: "232 40 96", legs: "236 128 28", rest: "150 150 160" };
+// 15.39: the pictures are unpacked ahead of time, so a card and its day page never wait for them
+const W7PICS = [];
+let W7WARM = 0;
+function w7warm() { if (W7WARM++) return; ["back", "chest", "chest-abs", "legsA", "legsA-abs", "legsB"].forEach(n => { const im = new Image(); im.src = "w8/card-" + n + ".webp"; W7PICS.push(im); if (im.decode) im.decode().catch(() => {}); }); }
+setTimeout(w7warm, 900);
+// the body and its muscle shapes for the page of one workout (and Progress), kept on the phone after the first time
+setTimeout(() => { ["front", "back"].forEach(v => ["d.webp", "p.webp"].map(x => "w5/" + v + "-" + x).concat(W5VIEW[v].map(m => "w5/mk-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png")).forEach(u => { const im = new Image(); im.src = u; W7PICS.push(im); })); }, 2500);
 const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
 let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 0, i: -1 }, W7PEND = 0;
 // leaving the tab puts the wallet back to normal
@@ -86,7 +94,7 @@ function w7card(c, i) {
   if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + pl + "Resume</button>";
   else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + c.k + '">' + pl + "Start</button>";
   else btn = '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + W5I.plus + "</i>Empty workout</button>";
-  const art = c.k ? '<div class="w7-glow"></div><img class="w7-art' + (w7pic(c.k).startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="async" src="' + w7img(c.k) + '">' : (() => { const r = w7restIcon(); return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>"; })();
+  const art = c.k ? '<div class="w7-glow"></div><img class="w7-art' + (w7pic(c.k).startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="sync" src="' + w7img(c.k) + '">' : (() => { const r = w7restIcon(); return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>"; })();
   return '<div class="w7-c w7-' + c.kind + '" data-i="' + i + '" data-a="w7tap"' + (c.k ? ' data-day="' + c.k + '"' : "") + ' role="button" tabindex="0" aria-label="' + esc(c.title + ", " + c.when) + '">'
     + '<div class="w7-sheen"></div>' + art + '<div class="w7-fade"></div>'
     + '<div class="w7-top"><span class="w7-name">' + esc(c.title) + '</span><span class="w7-eb">' + esc(c.eb) + '</span><span class="w7-when">' + esc(c.when) + "</span></div>"
@@ -98,7 +106,8 @@ function vWorkout5() {
   if (key !== W7KEY) { W7KEY = key; W7OPEN = 0; }
   let h = '<div class="n4-dhead"><h1 class="n4-lt">Workout</h1><div class="w7-hb"><button class="w5-ib press" data-a="n4cal" aria-label="Calendar">' + W7CAL + '</button><button class="w5-ib press" data-a="w7plus" aria-label="New">' + W7PLUS + "</button></div></div>";
   const pos = w7pos(days.length);
-  h += '<div class="w7-amb" id="w7amb" style="background-color:' + W7AMB[days[W7OPEN].kind] + '"></div>';
+  h += '<div class="w7-amb" id="w7amb">' + Object.keys(W7AMB).map(k => '<i data-k="' + k + '"' + (k === days[W7OPEN].kind ? ' class="on"' : "") + ' style="--a:' + W7AMB[k] + '"></i>').join("") + "</div>";
+  w7warm();
   h += '<div class="w7-wal" id="w7wal" style="height:' + pos.h + 'px">' + days.map((c, i) => w7card(c, i).replace('class="w7-c ', 'style="transform:translateY(' + pos.t[i] + "px);height:" + pos.hh[i] + "px;z-index:" + (i + 1) + '" class="w7-c ' + (i === W7OPEN && !W7FOLD ? "w7-open " : "") + (i === days.length - 1 ? "w7-last " : ""))).join("") + "</div>";
   // 15.8: no Recent Workouts section on the Workout tab
   return '<div class="n4 w5x w7x" data-w5="workout">' + h + "</div>";
@@ -108,8 +117,10 @@ function w7pos(n) {
   const t = [], hh = []; let y = 0;
   for (let i = 0; i < n; i++) {
     t.push(y);
-    if (i === W7OPEN && !W7FOLD) { hh.push(W7OPEN_H); y += W7OPEN_H + W7GAP; }
-    else { hh.push(i === n - 1 ? W7SH : W7SH); y += W7PEEK; }
+    const open = i === W7OPEN && !W7FOLD;
+    // 15.39: a closed card stays as tall as the cards over it can hide, so opening it mostly just slides them away
+    hh.push(open ? W7OPEN_H : i === n - 1 ? W7SH : Math.min(W7OPEN_H, W7PEEK * (n - 1 - i) + 60));
+    y += open ? W7OPEN_H + W7GAP : W7PEEK;
   }
   const last = n - 1;
   return { t, hh, h: t[last] + hh[last] };
@@ -121,18 +132,19 @@ function w7lay() {
   cs.forEach((c, i) => { c.style.transform = "translateY(" + p.t[i] + "px)"; c.style.height = p.hh[i] + "px"; c.classList.toggle("w7-open", i === W7OPEN && !W7FOLD); });
   w.classList.toggle("w7-folded", W7FOLD);
   w.style.height = p.h + "px";
-  const a = document.getElementById("w7amb"); if (a) { const k = cs[W7OPEN].className.match(/w7-(back|chest|legs|rest)/); a.style.backgroundColor = W7AMB[k ? k[1] : "rest"]; }
-  const m = $("#main"), r = w.getBoundingClientRect(), top = r.top + p.t[W7OPEN];
-  if (m && !W7FOLD && (top < 90 || top + W7OPEN_H > innerHeight - 110)) m.scrollTo({ top: m.scrollTop + top - 120, behavior: "smooth" });
+  const a = document.getElementById("w7amb"); if (a) { const k = cs[W7OPEN].className.match(/w7-(back|chest|legs|rest)/); a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest"))); }
+  // 15.39: the page only moves when the open card would be cut off, and only as far as it needs
+  const m = $("#main"), r = w.getBoundingClientRect(), top = r.top + p.t[W7OPEN], over = top + W7OPEN_H - (innerHeight - 110);
+  if (m && !W7FOLD && (top < 90 || over > 0)) m.scrollTo({ top: m.scrollTop + (top < 90 ? top - 100 : over), behavior: "smooth" });
 }
 // one tap opens a card where it sits; one tap on the open card opens its day page at once;
 // a quick double tap on a closed card folds every card down to its name row
 ACT.w7tap = el => {
   const i = +el.dataset.i, now = Date.now();
-  if (now - W7LAST.t < 380) { clearTimeout(W7PEND); W7LAST = { t: 0, i: -1 }; W7BLOCK = now; if (!W7FOLD) { haptic(); W7FOLD = true; W7T = now; w7lay(); } return; }
+  if (now - W7LAST.t < 380 && W7LAST.i === i) { clearTimeout(W7PEND); W7LAST = { t: 0, i: -1 }; W7BLOCK = now; if (!W7FOLD) { haptic(); W7FOLD = true; W7T = now; w7lay(); } return; }
   W7LAST = { t: now, i };
   if (W7FOLD) { haptic(); W7FOLD = false; W7OPEN = i; W7T = now; w7lay(); return; }
-  if (now - W7T < 600) return;
+  if (i === W7OPEN && now - W7T < 420) return;
   if (i === W7OPEN) {                                                   // 15.22: the open card opens its day page on one tap
     if (!el.dataset.day) return;
     clearTimeout(W7PEND); W7BLOCK = now; W7LAST = { t: 0, i: -1 }; ACT.preview(el);
@@ -141,7 +153,8 @@ ACT.w7tap = el => {
   haptic(); W7OPEN = i; W7T = now; w7lay();
 };
 ACT.w7start = el => {
-  if (Date.now() - W7T < 600 || W7FOLD) return;
+  if (Date.now() - W7T < 420) return ACT.w7tap(el.closest(".w7-c"));   // the second tap of a double tap
+  if (W7FOLD) return;
   W7T = W7BLOCK = Date.now();
   if (el.dataset.live) return ACT.resume();
   if (el.dataset.empty) return ACT.emptyWorkout();

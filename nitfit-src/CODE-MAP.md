@@ -271,3 +271,16 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
   `n4line`; two tiles (`r.tiles`: Average, which switches the average line on and off, and Change over the range).
 - `lvFood`: the brain's advice (`brainFood`, nothing in its maths changed) as one short card; ideas open in a sheet.
 - Deleting a weigh-in removes every earlier edit of that day too (before, the older number came back).
+
+## 15.39 (23 Dec 2026): Workout tab like Wallet, one-workout page, workout time, D for any day, week rows
+- Workout tab cards (home/dash5.js `w7pos`, `w7lay`; styles `.w7-*` in dash5.css): everything on a card hangs from its top
+  and is always drawn; cards only slide over each other (.42 s, no fades). The light behind is one ready gradient per colour
+  (`.w7-amb i`), no live blur. `w7warm` unpacks the pictures early. A quick tap on another card opens it at once.
+- Leg pictures (assets/w8/card-legs*.webp) have a soft waist in the picture itself. `w7pic`: Legs A front, Legs B back.
+- Workout time: `sesTime(s)` / `sesMins(s)` in app/ui.js, first set to last set, gaps over 45 minutes not counted. Every
+  screen uses it (lists, month and week rows, graphs, one-workout page, end card). Worked out when shown, nothing saved.
+- One workout (`vWLog`, `wlBodies`, `ACT.wlTog` in workout/iw.js, `.wl*` in iw.css): body picture with only that workout's main
+  muscles lit, three numbers, one row per exercise; a tap on a row shows its sets.
+- D for a day: Sets / Exercises / Workouts opened from a Training score page get `PAGE.day` (`n4pday`, `dayR`, `dayBelow`).
+  From Home D is today. `lvNewDay` starts the app fresh at midnight (never during a workout or with a sheet open).
+- M: Week 1 to Week 4 rows (`lvWeeks` 8 + 8 + 7 + 7 days = the graph's 30, `lvWeekRows`), a tap opens that week (`n4mon`).

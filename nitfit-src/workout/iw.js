@@ -975,7 +975,7 @@ function vPreview(dk) {
   let h = '<div class="dp kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
   h += '<div class="dp-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + '</button><button class="gl8 sm" data-a="prevMenu" data-day="' + dk + '" aria-label="Options">' + IWI3.dots + "</button></div>";
   h += '<div class="dp-hd">' + (art ? '<img class="dp-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '" decoding="sync">' : "")
-    + '<span class="dp-ey">' + (mine ? "In progress" : (dayKeyFor(d) === dk ? "Today · " : "") + "Week " + wk) + "</span><h1>" + esc(DAYS[dk].name).replace(/ (\S+ \S)$/, " <span class=\"nw\">$1</span>") + "</h1></div>";
+    + '<span class="dp-ey">' + (mine ? "In progress" : ((typeof brainQueue === "function" ? brainQueue(d, 1)[0] : dayKeyFor(d)) === dk ? "Today · " : "") + "Week " + wk) + "</span><h1>" + esc(DAYS[dk].name).replace(/ (\S+ \S)$/, " <span class=\"nw\">$1</span>") + "</h1></div>";
   h += '<div class="dp-grid"><div><span>Exercises</span><b>' + items.length + '</b></div><div><span>Sets</span><b>' + sets + '</b></div><div><span>Time</span><b>' + mins + "<small>MIN</small></b></div></div>";
   const ms = Object.keys(mus).sort((a, b) => mus[b] - mus[a]);
   h += '<div class="dp-mus">' + ms.map(m => '<button class="dp-m" data-a="muscle" data-m="' + esc(m) + '"><b>' + esc(m) + "</b></button>").join("") + "</div>";
@@ -2024,7 +2024,7 @@ function iwSumData(s) {
       pr = bw ? top.reps > pb.reps : (top.kg || 0) > (pb.kg || 0) || ((top.kg || 0) === (pb.kg || 0) && top.reps > pb.reps); }
     if (pr) prs.push({ id, n: e.n, top, bw });
     return { id, n: e.n, sets: L.length, top, bw, pr }; });
-  const ms = s.endTs ? Date.parse(s.endTs) - Date.parse(s.startTs) : Date.now() - Date.parse(s.startTs);
+  const ms = sesTime(s).ms;   // 15.39: from the first set to the last
   const plan = (s.items || []).reduce((a, it) => a + (it.n || 0), 0);
   return { sets: sets.length, vol, reps, ex, prs, mus, ms, plan, score: plan ? Math.min(1, sets.length / plan) : 1 };
 }
@@ -2038,7 +2038,7 @@ function vWSum(id) {
   const D = iwSumData(s), kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, art = typeof w7img === "function" && s.dayKey ? w7img(s.dayKey) : "";
   const dt = iwDT(s.d), day = dt.getDate() + " " + N4MON[dt.getMonth()] + " " + dt.getFullYear();
   const t = Math.max(0, Math.round(D.ms / 1000)), hms = Math.floor(t / 3600) + ":" + pad2(Math.floor(t / 60) % 60) + ":" + pad2(t % 60);
-  const when = iwTime(s.startTs).replace(/(am|pm)$/, "") + (s.endTs ? "–" + iwTime(s.endTs) : "");
+  const T = sesTime(s), w1 = iwTime(T.a), w2 = iwTime(T.b), when = w1 === w2 ? w1 : (w1.slice(-2) === w2.slice(-2) ? w1.slice(0, -2) : w1) + "–" + w2;
   const cell = (lab, v, u) => '<div><span>' + lab + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
   return '<div class="w23 kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">'
     + '<div class="w23-hero">' + (art ? '<img class="w23-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '" decoding="sync">' : "")
@@ -2059,23 +2059,42 @@ ACT.wsOpen = el => openPage({ kind: "wsum", id: el.dataset.id });
 { const _fn22 = finishNow; finishNow = function () { const s = activeSession(); const id = s && s.id; _fn22.apply(this, arguments); if (id && S.sessions[id]) { PAGE = null; STACK = []; openPage({ kind: "wsum", id }); } }; }
 
 // =====================================================================================
-// 15.23 one workout from a list (Sets, Workouts and muscle pages): its own page, not the end-of-workout
-// card. Every exercise in order with each set's weight and reps, like Last Time.
+// 15.39 (Nit, 23 Dec): one workout from a list, drawn new. The page is a picture first: the front and back of the body with
+// only the muscles this workout trained lit up, the name, three numbers, then one quiet row per exercise.
+// The sets are behind a tap: a row opens and shows each set's weight and reps side by side.
 // =====================================================================================
+const WLLOW = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
+function wlBodies(s) {
+  const lit = {}; sessionSets(s.id).forEach(x => { const m = ((typeof FOCUS !== "undefined" && FOCUS[x.exId]) || tagsOf(x.exId))[0], k = LV_W5M[m] || m; lit[k] = 1; });
+  const on = Object.keys(lit).filter(m => W5VIEW.front.includes(m) || W5VIEW.back.includes(m)); if (!on.length) return { h: "", c: "none" };
+  // legs only: from the waist down; upper body only: from the head to the hips; both: the whole body
+  const low = on.some(m => WLLOW.includes(m)), up = on.some(m => !WLLOW.includes(m) && m !== "Abs" && m !== "Obliques" && m !== "Lower Back" && m !== "Neck");
+  const view = v => '<div class="wl-b"><img alt="" decoding="sync" src="w5/' + v + '-d.webp">' + W5VIEW[v].filter(m => lit[m]).map(m => { const u = "url(w5/mk-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png)";
+    return '<i style="background-image:url(w5/' + v + "-p.webp);-webkit-mask-image:" + u + ";mask-image:" + u + '"></i>'; }).join("") + "</div>";
+  return { h: view("front") + view("back"), c: low && !up ? "low" : low ? "all" : "up" };
+}
+function wlSet(z, e) {   // one set: the weight big, the reps under it
+  const r = (z.reps || 0) + (z.p ? "+" + z.p : ""), u = e.t ? "sec" : z.reps === 1 && !z.p ? "rep" : "reps";
+  return e.eq === "bw" || !z.kg ? "<div><b>" + r + "</b><span>" + u + "</span></div>" : "<div><b>" + fmtKg(z.kg) + "<small>kg</small></b><span>" + r + " " + u + "</span></div>";
+}
 function vWLog(id) {
   const s = S.sessions[id]; if (!s) return "";
-  const kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, D = iwSumData(s), dt = iwDT(s.d);
-  const t = Math.max(0, Math.round(D.ms / 60000)), sets = sessionSets(s.id).filter(x => !x.w), by = {};
-  sets.forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
-  let h = '<div class="wl kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + (SF.back || SF.chevL || "&lsaquo;") + "</button></div>"
-    + '<div class="wl-hd"><span>' + N4WD[dt.getDay()] + ", " + dt.getDate() + " " + N4MON[dt.getMonth()] + '</span><h1>' + esc(s.name) + "</h1><em>" + t + " min · " + sets.length + (sets.length === 1 ? " set" : " sets") + " · " + iwNum(D.vol) + " kg</em></div>";
-  D.ex.forEach(e => {
-    const L = (by[e.id] || []).sort((a, b) => a.idx - b.idx); if (!L.length) return;
-    h += '<div class="wl-ex"><button class="wl-xn" data-a="openEx" data-ex="' + e.id + '"><b>' + esc(e.n) + "</b>" + (e.pr ? "<i>PR</i>" : "") + "</button>"
-      + L.map((z, k) => '<div class="wl-s"><span>Set ' + (k + 1) + "</span><b>" + iwSR(z, e.bw) + "</b></div>").join("") + "</div>";
+  const kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, D = iwSumData(s), dt = iwDT(s.d), B = wlBodies(s), by = {}, open = (PAGE && PAGE.open) || {};
+  sessionSets(s.id).forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
+  const num = (v, u, l) => "<div><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b><span>" + l + "</span></div>";
+  let h = '<div class="wl kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + '"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + SF.back + "</button></div>"
+    + '<div class="wl-bs ' + B.c + '">' + B.h + "</div>"
+    + '<div class="wl-hd"><h1>' + esc((s.name || "Workout").split(" + ").map(p => p.replace(/ /g, "\u00a0")).join("\u00a0+ ")) + "</h1><span>" + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()] + "</span></div>"
+    + '<div class="wl-n">' + num(sesMins(s), "min", "Time") + num(D.sets, "", D.sets === 1 ? "Set" : "Sets") + (D.vol ? num(iwNum(D.vol), "kg", "Volume") : num(iwNum(D.reps), "", "Reps")) + '</div><div class="wl-l">';
+  D.ex.forEach(x => {
+    const L = (by[x.id] || []).sort((a, b) => a.idx - b.idx), e = getEx(x.id) || {}; if (!L.length) return;
+    h += '<div class="wl-x' + (open[x.id] ? " on" : "") + '"><button class="wl-r" data-a="wlTog" data-x="' + esc(x.id) + '" aria-expanded="' + !!open[x.id] + '"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + (x.pr ? "<i>PR</i>" : "")
+      + "<em>" + L.length + (L.length === 1 ? " set" : " sets") + '</em><svg viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.2L7 6.5l5.5-5.3"/></svg></button>'
+      + '<div class="wl-o"><div><div class="wl-ss">' + L.map(z => wlSet(z, e)).join("") + '</div><button class="wl-hi" data-a="n4exd" data-x="' + esc(x.n) + '">History</button></div></div></div>';
   });
-  return h + '<div class="w23-end"></div></div>';
+  return h + '</div><div class="w23-end"></div></div>';
 }
+ACT.wlTog = el => { const b = el.closest(".wl-x"), on = b.classList.toggle("on"); haptic(); el.setAttribute("aria-expanded", on); (PAGE.open = PAGE.open || {})[el.dataset.x] = on; };   // kept on the page, so Back finds it as you left it
 ACT.wlogOpen = el => { haptic(); openPage({ kind: "wlog", id: el.dataset.id }); };
 { const _rp23 = renderPage; renderPage = function () { const r = _rp23.apply(this, arguments);
   if (PAGE && PAGE.kind === "wlog") { const pg = $("#page"); pg.innerHTML = vWLog(PAGE.id); }
@@ -2091,7 +2110,7 @@ function vWSum(id) {
   const D = iwSumData(s), kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, art = typeof w7img === "function" && s.dayKey ? w7img(s.dayKey) : "";
   const dt = iwDT(s.d), day = dt.getDate() + " " + N4MON[dt.getMonth()] + " " + dt.getFullYear();
   const t = Math.max(0, Math.round(D.ms / 1000)), hms = Math.floor(t / 3600) + ":" + pad2(Math.floor(t / 60) % 60) + ":" + pad2(t % 60);
-  const when = iwTime(s.startTs).replace(/(am|pm)$/, "") + (s.endTs ? "–" + iwTime(s.endTs) : "");
+  const T = sesTime(s), w1 = iwTime(T.a), w2 = iwTime(T.b), when = w1 === w2 ? w1 : (w1.slice(-2) === w2.slice(-2) ? w1.slice(0, -2) : w1) + "–" + w2;
   const cell = (lab, v, u) => '<div><span>' + lab + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
   const legs = kind === "legs";
   return '<div class="w26 kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">'
