@@ -258,3 +258,16 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
   The graph (`.n4-gl`) is `touch-action: pan-y` and the back swipe ignores it. Each range needs `tips`; `fv` formats its numbers.
 - Average works on W: days of this week so far (Y: months so far). Exercise History W: one workout is averaged with the 3 before it.
   Exercise History W list now covers the same last 7 days as its graph.
+
+## 15.38 (23 Dec 2026): Weigh-in and Scale weight, brand new, in green
+- One colour line for both pages and every weight card: `--c-weight` at the top of tools/home-builder/dash4.src.css
+  (Apple's green #30D158). Change it there, run the build, done. `--c-weigh` and `--c-scale` only point to it.
+- Weigh-in (home/dash4.js, block "15.38"): the picked day's number (`n4whero`), a ruler (`n4wruler`, a real scrolling strip,
+  9 pt = 0.1 kg, `n4wscroll` reads it, `n4wgo` moves it), Save / Edit (`n4wbtn`), seven days as a graph (`n4wweek`: tap any
+  day, slide to glide, < > for other weeks), one list (`n4wlist`). `PAGE.wv` holds a weight set on the ruler until Save;
+  picking another day drops it. Tapping the number or Edit opens the old entry sheet (type, change the date, delete).
+- Its calendar sheet: plain numbers, a small dot under each day with a weight, the picked day filled.
+- Scale weight (home/live.js `lvScale`): W is now the last 7 days; tighter scale; `fill` (soft area) and `rings` in
+  `n4line`; two tiles (`r.tiles`: Average, which switches the average line on and off, and Change over the range).
+- `lvFood`: the brain's advice (`brainFood`, nothing in its maths changed) as one short card; ideas open in a sheet.
+- Deleting a weigh-in removes every earlier edit of that day too (before, the older number came back).
