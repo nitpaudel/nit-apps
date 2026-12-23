@@ -3915,19 +3915,19 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .w23-grid b small{font:700 22px var(--iwr);margin-left:2px}
 .w23-end{height:calc(var(--sab) + 44px)}
 /* ===== 15.38 one workout from a list: a picture first, three numbers, one row per exercise, sets behind a tap ===== */
-.wl{position:relative;min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
+.wl{position:relative;display:flow-root;min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
 .wl:before{content:"";position:absolute;left:0;right:0;top:0;height:470px;background:radial-gradient(75% 52% at 50% 44%,color-mix(in oklab,var(--d2) 26%,transparent),transparent 100%);pointer-events:none}
 .wl-nav{position:sticky;top:0;z-index:5;height:0}
 .wl-nav .gl8{position:absolute;left:0;top:calc(var(--sat) + 8px)}
-.wl-bs{position:relative;display:flex;justify-content:center;overflow:hidden;pointer-events:none}
+.wl-bs{position:relative;margin:0 -16px;display:flex;justify-content:center;overflow:hidden;pointer-events:none}
 .wl-b{position:relative;flex:none;aspect-ratio:600/1229}
 .wl-b img,.wl-b i{position:absolute;inset:0;width:100%;height:100%}
 .wl-b i{background-size:100% 100%;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 /* upper body: head to hips, big; legs: waist down, big; both: the whole body. Every end melts into black */
-.wl-bs.up{height:258px;margin-top:calc(var(--sat) + 22px);-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent 98%);mask-image:linear-gradient(180deg,#000 66%,transparent 98%)}
-.wl-bs.up .wl-b{height:440px;margin:0 -12px}
+.wl-bs.up{height:242px;margin-top:calc(var(--sat) + 22px);-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 96%);mask-image:linear-gradient(180deg,#000 62%,transparent 96%)}
+.wl-bs.up .wl-b{height:396px;margin:0 -3px}
 .wl-bs.low{height:300px;margin-top:calc(var(--sat) + 6px);-webkit-mask-image:linear-gradient(180deg,transparent 2%,#000 22%);mask-image:linear-gradient(180deg,transparent 2%,#000 22%)}
-.wl-bs.low .wl-b{height:480px;margin:-184px -22px 0}
+.wl-bs.low .wl-b{height:480px;margin:-184px -32px 0;-webkit-clip-path:inset(0 17%);clip-path:inset(0 17%)}   /* no hands beside the legs */
 .wl-bs.all{height:316px;margin-top:calc(var(--sat) + 14px);gap:4px}
 .wl-bs.all .wl-b{height:316px}
 .wl-bs.none{height:calc(var(--sat) + 64px)}
@@ -3936,7 +3936,7 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .wl-hd span{display:block;margin-top:4px;font:400 15px/20px var(--sans);color:rgba(235,235,245,.6)}
 .wl-n{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 28px;text-align:center}
 .wl-n div+div{border-left:.5px solid rgba(84,84,88,.65)}
-.wl-n b{display:block;font:600 28px/34px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl-n b{display:block;font:600 26px/32px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wl-n small{margin-left:2px;font:600 15px var(--iwr);color:rgba(235,235,245,.6)}
 .wl-n span{font:400 13px/18px var(--sans);color:rgba(235,235,245,.6)}
 .wl-l{border-radius:20px;background:#1C1C1E;overflow:hidden}

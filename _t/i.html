@@ -4,6 +4,7 @@
 // test page: ?s=<steps separated by ;>&q=<app query>&w=390&h=844 . one frame per '|' group
 const P=new URLSearchParams(location.search),W=+(P.get("w")||390),H=+(P.get("h")||844),o=document.getElementById("o");o.textContent="";
 const zz=ms=>new Promise(r=>setTimeout(r,ms));
+const PICK=`window.W=k=>openPage({kind:"wlog",id:sessionsSorted().filter(s=>(k=="pr"?iwSumData(s).prs.length:s.dayKey==k)&&s.id[0]=="t"&&S.bySession[s.id].length>9).pop().id})`;
 const SEED=`(()=>{let n=0;const E=(type,d,at,p)=>{const e={id:"t"+(n++),ts:new Date(at).toISOString(),tz:0,d,type,v:1,dev:"t",p};EV.push(e);return e};
 const T=today();const day=(d,dk,name,h,items,gap)=>{let t=new Date(d+"T"+String(h).padStart(2,"0")+":05:00").getTime();const s=E("session.started",d,t,{v2:1,dayKey:dk,name:name||DAYS[dk].name,items:items.map(i=>Object.assign({n:i.n||i.sets},i))});
 items.forEach(it=>{const ex=EXMAP[it.ex]||{};for(let k=0;k<(it.n||it.sets);k++){t+=(gap||3)*60000;E("set.logged",d,t,{sessionId:s.id,exId:it.ex,idx:k,kg:ex.eq=="bw"?0:12.5+k*2.5+n%5,reps:12-k,rir:1,p:k==2?2:0})}});E("session.finished",d,t+(d===addDays(T,-1)?700:9)*60000,{sessionId:s.id})};
@@ -25,6 +26,8 @@ async function run(steps){
     else if(c=="avg")ev('ACT.n4avg()');
     else if(c=="tab")ev('TAB="'+v+'";PAGE=null;STACK=[];render()');
     else if(c=="seed")ev(SEED);
+    else if(c=="wl"){ev(PICK);ev('W("'+v+'")')}
+    else if(c=="empty")ev("EV=[];rebuild();render()");
     else if(c=="card")d().querySelectorAll(".w7-c")[+v].click();
     else if(c=="at"){d().getAnimations().forEach(a=>{a.pause();a.currentTime=+v})}
     else if(c=="mscroll")q("#main").scrollTop=+v;

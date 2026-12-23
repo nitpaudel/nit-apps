@@ -5387,8 +5387,11 @@ function w7restIcon() { const h = new Date().getHours(); return h >= 5 && h < 12
 const W7AMB = { back: "98 86 255", chest: "232 40 96", legs: "236 128 28", rest: "150 150 160" };
 // 15.38: the pictures are unpacked ahead of time, so a card and its day page never wait for them
 const W7PICS = [];
-function w7warm() { if (W7PICS.length) return; ["back", "chest", "chest-abs", "legsA", "legsA-abs", "legsB"].forEach(n => { const im = new Image(); im.src = "w8/card-" + n + ".webp"; W7PICS.push(im); if (im.decode) im.decode().catch(() => {}); }); }
+let W7WARM = 0;
+function w7warm() { if (W7WARM++) return; ["back", "chest", "chest-abs", "legsA", "legsA-abs", "legsB"].forEach(n => { const im = new Image(); im.src = "w8/card-" + n + ".webp"; W7PICS.push(im); if (im.decode) im.decode().catch(() => {}); }); }
 setTimeout(w7warm, 900);
+// the body and its muscle shapes for the page of one workout (and Progress), kept on the phone after the first time
+setTimeout(() => { ["front", "back"].forEach(v => ["d.webp", "p.webp"].map(x => "w5/" + v + "-" + x).concat(W5VIEW[v].map(m => "w5/mk-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png")).forEach(u => { const im = new Image(); im.src = u; W7PICS.push(im); })); }, 2500);
 const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
 let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 0, i: -1 }, W7PEND = 0;
 // leaving the tab puts the wallet back to normal
@@ -8157,8 +8160,8 @@ function vWLog(id) {
   const num = (v, u, l) => "<div><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b><span>" + l + "</span></div>";
   let h = '<div class="wl kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + '"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + SF.back + "</button></div>"
     + '<div class="wl-bs ' + B.c + '">' + B.h + "</div>"
-    + '<div class="wl-hd"><h1>' + esc(s.name || "Workout") + "</h1><span>" + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()] + "</span></div>"
-    + '<div class="wl-n">' + num(sesMins(s), "min", "Time") + num(D.sets, "", D.sets === 1 ? "Set" : "Sets") + num(iwNum(D.vol), "kg", "Volume") + '</div><div class="wl-l">';
+    + '<div class="wl-hd"><h1>' + esc((s.name || "Workout").split(" + ").map(p => p.replace(/ /g, "\u00a0")).join("\u00a0+ ")) + "</h1><span>" + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()] + "</span></div>"
+    + '<div class="wl-n">' + num(sesMins(s), "min", "Time") + num(D.sets, "", D.sets === 1 ? "Set" : "Sets") + (D.vol ? num(iwNum(D.vol), "kg", "Volume") : num(iwNum(D.reps), "", "Reps")) + '</div><div class="wl-l">';
   D.ex.forEach(x => {
     const L = (by[x.id] || []).sort((a, b) => a.idx - b.idx), e = getEx(x.id) || {}; if (!L.length) return;
     h += '<div class="wl-x' + (open[x.id] ? " on" : "") + '"><button class="wl-r" data-a="wlTog" data-x="' + esc(x.id) + '" aria-expanded="' + !!open[x.id] + '"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + (x.pr ? "<i>PR</i>" : "")
