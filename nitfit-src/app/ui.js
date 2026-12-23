@@ -712,7 +712,18 @@ function npCal(ym, hit) {
 // ---- shared maths ----
 function setsIn(from, to, filter) { return Object.values(S.sets).filter(x => !x.w && x.d >= from && x.d <= to && (!filter || filter(x))); }
 function finSessions() { return sessionsSorted().filter(s => s.endTs && sessionSets(s.id).length); }
-function sessDur(s) { return s.endTs ? Math.round((Date.parse(s.endTs) - Date.parse(s.startTs)) / 60000) : 0; }
+// 15.38 (Nit, 23 Dec): the time of a workout, one answer for the whole app. It counts from the first set to the last set you
+// ticked, so a workout left open can't grow. A gap of more than 45 minutes between two sets is time away and isn't counted.
+// Worked out from the log each time; nothing saved is changed. ms = the time, a and b = when the first and last set were done.
+const SES_AWAY = 45 * 60000;
+function sesTime(s) {
+  const t = sessionAllSets(s.id).map(x => Date.parse(x.ts)).filter(v => v > 0).sort((a, b) => a - b); let ms = 0;
+  for (let i = 1; i < t.length; i++) if (t[i] - t[i - 1] <= SES_AWAY) ms += t[i] - t[i - 1];
+  if (t.length) ms = Math.max(60000, ms);   // one set: a minute
+  const a = t.length ? new Date(t[0]).toISOString() : s.startTs; return { ms, a, b: t.length ? new Date(t[t.length - 1]).toISOString() : a };
+}
+const sesMins = s => Math.max(1, Math.round(sesTime(s).ms / 60000));
+function sessDur(s) { return sesMins(s); }
 // buckets for a range: D gives 24 hours, W gives 7 days, M gives 30 days, Y gives 12 months
 function npBuckets(r) {
   const d = today(), out = [];
@@ -948,7 +959,7 @@ function demoFill() {
       const nSets = Math.max(1, it.n - drop + bonus);
       for (let s = 0; s < nSets; s++) {
         const id = sid + "-" + (n++);
-        S.sets[id] = { id, d: x, ts: x + "T06:30:00.000Z", sessionId: sid, exId: it.ex, idx: s,
+        S.sets[id] = { id, d: x, ts: new Date(Date.parse(x + "T06:12:00.000Z") + S.bySession[sid].length * (mins - 6) / 26 * 60000).toISOString(), sessionId: sid, exId: it.ex, idx: s,
           kg: kg ? Math.round((kg + s * 2.5) * 2) / 2 : 0,
           reps: Math.max(4, Math.round(hi - s - dhash(id) * 2)), p: 0, note: "", rir: Math.min(5, Math.round(dhash(id + "r") * 1.8 + lazy * 3.6)), w: false, q: "clean" };
         S.bySession[sid].push(id); (S.byEx[it.ex] = S.byEx[it.ex] || []).push(id);
@@ -1319,7 +1330,7 @@ ACT.discard = el => {
 ACT.viewSession = (el, justDone) => {
   const s = S.sessions[el.dataset.id]; if (!s) return;
   const sets = sessionSets(s.id), by = {}; sets.forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
-  const vol = sets.reduce((a, x) => a + (x.kg || 0) * x.reps, 0), dur = s.endTs ? Date.parse(s.endTs) - Date.parse(s.startTs) : 0;
+  const vol = sets.reduce((a, x) => a + (x.kg || 0) * x.reps, 0), dur = sesTime(s).ms;
   let h = '<div class="grid2" style="margin-top:6px"><div class="ic" style="min-height:0"><span class="p">Duration</span><div class="v">' + fmtDur(dur) + '</div></div><div class="ic" style="min-height:0"><span class="p">Sets</span><div class="v">' + sets.length + '</div></div><div class="ic" style="min-height:0"><span class="p">Volume</span><div class="v">' + Math.round(vol).toLocaleString() + '<small>kg</small></div></div><div class="ic" style="min-height:0"><span class="p">Exercises</span><div class="v">' + Object.keys(by).length + "</div></div></div>";
   Object.keys(by).forEach(id => { const e = getEx(id); h += '<div class="hist-d">' + esc(e ? e.n : id) + '</div><div class="hist-s">' + by[id].sort((a, b) => a.idx - b.idx).map(setChip).join("") + "</div>"; });
   if (!justDone) h += '<button class="big red" style="margin-top:18px" data-a="delSession" data-id="' + s.id + '">Delete workout</button>';
@@ -1349,7 +1360,7 @@ function vHistory() {
   const past = sessionsSorted().filter(s => s.endTs).reverse();
   let h = '<div class="nav"><button class="back" data-a="closePage">' + I.back + '</button><h3>Workout History</h3><span style="width:44px"></span></div><div class="body-pad">';
   if (!past.length) h += '<div class="card" style="padding:24px;text-align:center;margin-top:10px"><b>No workouts yet</b><p class="small">Your finished workouts show up here.</p></div>';
-  else h += '<div class="card">' + past.map(s => '<button class="mrow press" data-a="viewSession" data-id="' + s.id + '"><div class="m"><b>' + esc(s.name) + "</b><span>" + niceDate(s.d) + " · " + sessionSets(s.id).length + " sets · " + fmtDur(Date.parse(s.endTs) - Date.parse(s.startTs)) + "</span></div>" + I.chev + "</button>").join("") + "</div>";
+  else h += '<div class="card">' + past.map(s => '<button class="mrow press" data-a="viewSession" data-id="' + s.id + '"><div class="m"><b>' + esc(s.name) + "</b><span>" + niceDate(s.d) + " · " + sessionSets(s.id).length + " sets · " + fmtDur(sesTime(s).ms) + "</span></div>" + I.chev + "</button>").join("") + "</div>";
   return h + "</div>";
 }
 ACT.history = () => openPage({ kind: "history" });

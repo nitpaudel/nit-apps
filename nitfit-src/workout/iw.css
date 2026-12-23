@@ -1202,7 +1202,8 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .dp-nav{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center}
 .dp-hd{position:relative;min-height:150px;padding:10px 4px 0;overflow:visible}
 .dp-art{position:absolute;right:-8px;top:-2px;height:196px;width:auto;opacity:.92;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent),linear-gradient(90deg,transparent,#000 30%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,#000 62%,transparent);z-index:0}
-.dp-art.l{height:200px;top:-4px}
+/* 15.38: legs hang under the button, big enough to see, and melt away above the numbers */
+.dp-art.l{height:270px;top:-14px;right:0;-webkit-mask-image:linear-gradient(180deg,#000 40%,transparent 68%);-webkit-mask-composite:source-over;mask-image:linear-gradient(180deg,#000 40%,transparent 68%)}
 .dp-ey{position:relative;z-index:1;display:block;margin-top:34px;font:600 13px var(--sans);letter-spacing:.3px;text-transform:uppercase;color:var(--d1)}
 .dp-hd h1{position:relative;z-index:1;font:700 34px/1.08 var(--sans);letter-spacing:-.5px;margin:4px 0 0;max-width:62%}
 .dp-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;padding:14px 0 14px;border-radius:20px;background:#1C1C1E}
@@ -1339,20 +1340,52 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .w23-grid b{font:500 34px/1.12 var(--iwr);color:var(--d1);font-variant-numeric:tabular-nums;letter-spacing:-.4px}
 .w23-grid b small{font:700 22px var(--iwr);margin-left:2px}
 .w23-end{height:calc(var(--sab) + 44px)}
-/* one workout from a list */
-.wl{min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
-.wl-nav{padding:calc(var(--sat) + 8px) 0 6px}
-.wl-hd{margin:10px 4px 18px}
-.wl-hd span{font:600 13px var(--sans);letter-spacing:.4px;text-transform:uppercase;color:var(--d1)}
-.wl-hd h1{margin:2px 0 4px;font:700 32px/1.12 var(--sans);letter-spacing:-.4px}
-.wl-hd em{font-style:normal;font:400 16px var(--sans);color:rgba(235,235,245,.6)}
-.wl-ex{margin-bottom:12px;border-radius:20px;background:#1C1C1E;overflow:hidden}
-.wl-xn{display:flex;align-items:center;gap:8px;width:100%;padding:14px 16px 8px;border:0;background:none;color:#fff;text-align:left;font:inherit}
-.wl-xn b{font:600 17px var(--sans)}
-.wl-xn i{font-style:normal;font:700 11px var(--sans);padding:2px 6px;border-radius:6px;color:#000;background:var(--d1)}
-.wl-s{display:flex;justify-content:space-between;align-items:center;height:42px;margin:0 16px;border-top:.5px solid rgba(84,84,88,.55)}
-.wl-s span{font:400 16px var(--sans);color:rgba(235,235,245,.6)}
-.wl-s b{font:500 17px var(--iwr);font-variant-numeric:tabular-nums}
+/* ===== 15.38 one workout from a list: a picture first, three numbers, one row per exercise, sets behind a tap ===== */
+.wl{position:relative;min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
+.wl:before{content:"";position:absolute;left:0;right:0;top:0;height:470px;background:radial-gradient(75% 52% at 50% 44%,color-mix(in oklab,var(--d2) 26%,transparent),transparent 100%);pointer-events:none}
+.wl-nav{position:sticky;top:0;z-index:5;height:0}
+.wl-nav .gl8{position:absolute;left:0;top:calc(var(--sat) + 8px)}
+.wl-bs{position:relative;display:flex;justify-content:center;overflow:hidden;pointer-events:none}
+.wl-b{position:relative;flex:none;aspect-ratio:600/1229}
+.wl-b img,.wl-b i{position:absolute;inset:0;width:100%;height:100%}
+.wl-b i{background-size:100% 100%;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+/* upper body: head to hips, big; legs: waist down, big; both: the whole body. Every end melts into black */
+.wl-bs.up{height:258px;margin-top:calc(var(--sat) + 22px);-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent 98%);mask-image:linear-gradient(180deg,#000 66%,transparent 98%)}
+.wl-bs.up .wl-b{height:440px;margin:0 -12px}
+.wl-bs.low{height:300px;margin-top:calc(var(--sat) + 6px);-webkit-mask-image:linear-gradient(180deg,transparent 2%,#000 22%);mask-image:linear-gradient(180deg,transparent 2%,#000 22%)}
+.wl-bs.low .wl-b{height:480px;margin:-184px -22px 0}
+.wl-bs.all{height:316px;margin-top:calc(var(--sat) + 14px);gap:4px}
+.wl-bs.all .wl-b{height:316px}
+.wl-bs.none{height:calc(var(--sat) + 64px)}
+.wl-hd{position:relative;margin:14px 8px 0;text-align:center}
+.wl-hd h1{margin:0;font:700 28px/34px var(--sans);text-wrap:balance}
+.wl-hd span{display:block;margin-top:4px;font:400 15px/20px var(--sans);color:rgba(235,235,245,.6)}
+.wl-n{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 28px;text-align:center}
+.wl-n div+div{border-left:.5px solid rgba(84,84,88,.65)}
+.wl-n b{display:block;font:600 28px/34px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl-n small{margin-left:2px;font:600 15px var(--iwr);color:rgba(235,235,245,.6)}
+.wl-n span{font:400 13px/18px var(--sans);color:rgba(235,235,245,.6)}
+.wl-l{border-radius:20px;background:#1C1C1E;overflow:hidden}
+.wl-r{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px 8px 12px;color:#fff;text-align:left;background:none}
+.wl-r:active{background:#2C2C2E}
+.wl-r img{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#000}
+.wl-r b{flex:1;min-width:0;font:500 17px/21px var(--sans);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.wl-r i{flex:none;padding:2px 6px;border-radius:6px;font:700 11px/14px var(--sans);color:#000;background:var(--d1)}
+.wl-r em{flex:none;font:400 15px/20px var(--sans);color:rgba(235,235,245,.6)}
+.wl-r svg{flex:none;width:13px;height:8px;color:rgba(235,235,245,.36);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.wl-x{position:relative}
+.wl-x+.wl-x::before{content:"";position:absolute;left:68px;right:0;top:0;border-top:.5px solid rgba(84,84,88,.6)}
+.wl-x.on .wl-r svg{transform:rotate(180deg)}
+.wl-o{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1)}
+.wl-x.on .wl-o{grid-template-rows:1fr}
+.wl-o>div{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .32s}
+.wl-x.on .wl-o>div{visibility:visible;transition-delay:0s}
+.wl-ss{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 12px 0}
+.wl-ss div{padding:10px 2px;border-radius:12px;text-align:center;background:#2C2C2E}
+.wl-ss b{display:block;font:600 20px/24px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl-ss small{margin-left:1px;font:600 12px var(--iwr);color:rgba(235,235,245,.6)}
+.wl-ss span{font:400 13px/18px var(--sans);color:rgba(235,235,245,.6);white-space:nowrap}
+.wl-hi{display:block;min-height:44px;padding:0 16px;margin:0 auto;font:400 15px/44px var(--sans);color:#409CFF;background:none}
 
 /* 15.23: room under the last month so it is not tucked when you reach the end */
 .n4[data-n4^="n4h_"] .n4-pg{padding-bottom:calc(var(--sab) + 120px)}

@@ -2333,14 +2333,21 @@ html .n4 .n4-seg.lgr .n4-th{transition:none}
 .w7x .w5-ib{background:rgba(255,255,255,.09);position:relative;z-index:2}
 .w7x .w5-ib svg{width:20px;height:20px}
 .w7x .n4-dhead{position:relative;z-index:2}
-.w7-amb{position:absolute;left:-30%;top:40px;width:160%;height:520px;border-radius:50%;filter:blur(90px);opacity:.3;pointer-events:none;transition:background-color .7s ease;z-index:0}
-.w7-wal{position:relative;z-index:1;margin:10px 16px 0;transition:height .55s cubic-bezier(.32,.72,0,1)}
+/* 15.38: the light behind the cards: one ready-made soft light per colour (no live blur, which made the phone work hard) */
+.w7-amb{position:absolute;left:-50%;top:-80px;width:200%;height:760px;pointer-events:none;z-index:0}
+.w7-amb i{position:absolute;inset:0;opacity:0;transition:opacity .3s ease-out;background:radial-gradient(closest-side,rgb(var(--a)/.2) 0%,rgb(var(--a)/.17) 30%,rgb(var(--a)/.09) 58%,rgb(var(--a)/.03) 80%,transparent 100%)}
+.w7-amb i.on{opacity:1;transition-duration:.12s}
+.w7-wal{position:relative;z-index:1;margin:10px 16px 0;transition:height .42s cubic-bezier(.32,.72,0,1)}
 .w7-c{position:absolute;left:0;right:0;top:0;border-radius:22px;overflow:hidden;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent;
   box-shadow:0 -10px 24px -8px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.08)}
-.w7-anim .w7-c{transition:transform .55s cubic-bezier(.32,.72,0,1),height .55s cubic-bezier(.32,.72,0,1),box-shadow .55s ease}
+/* 15.38 (Nit, 23 Dec): like Apple Wallet. The light, picture, title and button hang from the top of the card, always drawn, and the
+   cards slide over each other, so nothing fades in late or moves up inside a card. */
+.w7-c{will-change:transform}
+.w7-anim .w7-c{transition:transform .42s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1),box-shadow 0s .42s}
+.w7-anim .w7-c.w7-open{transition-delay:0s}
 .w7-c:focus-visible{outline:2px solid #409CFF;outline-offset:2px}
-.w7-c{background-color:#1C1C1E}
-.w7-c::before{content:"";position:absolute;inset:0;border-radius:inherit;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.w7-c{background-color:#1C1C1E;background-size:100% 104px;background-repeat:no-repeat}
+.w7-c::before{content:"";position:absolute;inset:0 0 auto;height:330px;border-radius:inherit;opacity:0;transition:opacity .24s ease .18s;pointer-events:none}
 .w7-c.w7-back{background-image:linear-gradient(160deg,#3A3394 0%,#15113F 100%)}
 .w7-c.w7-chest{background-image:linear-gradient(160deg,#6E1634 0%,#2A0612 100%)}
 .w7-c.w7-legs{background-image:linear-gradient(160deg,#7E430D 0%,#341803 100%)}
@@ -2349,47 +2356,46 @@ html .n4 .n4-seg.lgr .n4-th{transition:none}
 .w7-c.w7-chest::before{background:radial-gradient(130% 110% at 0% 0%,#B82A57 0%,#741636 40%,#360919 74%,#1C040C 100%)}
 .w7-c.w7-legs::before{background:radial-gradient(130% 110% at 0% 0%,#D07F1D 0%,#84470D 40%,#431F09 74%,#221003 100%)}
 .w7-c.w7-rest::before{background:radial-gradient(130% 110% at 0% 0%,#56565E 0%,#38383C 40%,#222225 74%,#131315 100%)}
-.w7-c.w7-open::before{opacity:1}
+.w7-c.w7-open::before{opacity:1;transition:opacity .08s linear}
 .w7-c.w7-open{box-shadow:0 30px 60px -26px var(--gl,rgba(0,0,0,.8)),0 -10px 24px -8px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.26),inset 0 0 0 .5px rgba(255,255,255,.1)}
 .w7-back{--gl:rgba(98,86,255,.85)}.w7-chest{--gl:rgba(232,40,96,.8)}.w7-legs{--gl:rgba(236,128,28,.8)}.w7-rest{--gl:rgba(0,0,0,.9)}
-.w7-sheen{position:absolute;left:-60px;top:-110px;width:320px;height:240px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.12),rgba(255,255,255,0));pointer-events:none;transition:opacity .5s}
+.w7-sheen{position:absolute;left:-60px;top:-110px;width:320px;height:240px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.12),rgba(255,255,255,0));pointer-events:none}
 .w7-open .w7-sheen{background:radial-gradient(closest-side,rgba(255,255,255,.2),rgba(255,255,255,0))}
 .w7-c::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,0) 30%,rgba(0,0,0,0) 70%,rgba(0,0,0,.22));pointer-events:none}
 .w7-glow{position:absolute;right:-80px;top:20px;width:340px;height:340px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,70,50,.42),rgba(255,70,50,.12) 55%,rgba(255,70,50,0));pointer-events:none}
-.w7-open .w7-glow{animation:w7breathe 4.5s ease-in-out infinite}
-@keyframes w7breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.08);opacity:1}}
-/* the body: fades in at the top and out at the bottom, never a hard edge */
+/* the body fades out softly at the top and the bottom, never a hard edge (the leg pictures carry their own soft waist) */
 img.w7-art{position:absolute;right:-128px;top:-10px;height:555px;width:auto;pointer-events:none;
-  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 56%,transparent 76%);mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 56%,transparent 76%)}
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 43%,transparent 59%);mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 43%,transparent 59%)}
 img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
-  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 20%,#000 58%,transparent 76%);mask-image:linear-gradient(180deg,transparent 0%,#000 20%,#000 58%,transparent 76%)}
+  -webkit-mask-image:linear-gradient(180deg,#000 46%,transparent 62%);mask-image:linear-gradient(180deg,#000 46%,transparent 62%)}
 .w7-fade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 58%);pointer-events:none}
 .w7-moon{position:absolute;right:30px;top:50px;width:120px;height:120px;color:rgba(255,255,255,.12)}
 .w7-moon svg{width:100%;height:100%}
-.w7-c .w7-glow,.w7-c img.w7-art,.w7-c .w7-moon,.w7-c .w7-t,.w7-c .w7-sub,.w7-c .w7-btns,.w7-c .w7-fade{opacity:0;transition:opacity .28s ease}
-.w7-c.w7-open .w7-glow,.w7-c.w7-open img.w7-art,.w7-c.w7-open .w7-moon,.w7-c.w7-open .w7-t,.w7-c.w7-open .w7-sub,.w7-c.w7-open .w7-btns,.w7-c.w7-open .w7-fade{opacity:1;transition:opacity .4s ease .14s}
-.w7-c.w7-open img.w7-art{animation:w7rise .7s cubic-bezier(.22,1,.36,1)}
-@keyframes w7rise{from{transform:translateY(18px) scale(1.03);filter:brightness(.6)}to{transform:none;filter:none}}
-.w7-top{position:absolute;left:20px;right:20px;top:16px;height:24px;display:flex;align-items:center;gap:8px;z-index:2;transition:left .3s ease,top .3s ease}
+/* a card under another one keeps its picture, title and button drawn (hidden by the card on top) until it is covered; the last card has none on top */
+.w7-c .w7-glow,.w7-c img.w7-art,.w7-c .w7-moon,.w7-c .w7-t,.w7-c .w7-sub,.w7-c .w7-btns,.w7-c .w7-fade{opacity:.01;transition:opacity 0s .42s}
+.w7-c.w7-last .w7-glow,.w7-c.w7-last img.w7-art,.w7-c.w7-last .w7-moon,.w7-c.w7-last .w7-t,.w7-c.w7-last .w7-sub,.w7-c.w7-last .w7-btns,.w7-c.w7-last .w7-fade{transition:opacity .2s ease}
+.w7-c.w7-open .w7-glow,.w7-c.w7-open img.w7-art,.w7-c.w7-open .w7-moon,.w7-c.w7-open .w7-t,.w7-c.w7-open .w7-sub,.w7-c.w7-open .w7-btns,.w7-c.w7-open .w7-fade{opacity:1;transition:none}
+.w7-top{position:absolute;left:20px;right:20px;top:16px;height:24px;display:flex;align-items:center;gap:8px;z-index:2}
 .w7-name{flex:1;min-width:0;font:600 17px/22px var(--t);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(0,0,0,.25)}
 .w7-when{font:500 14px/22px var(--t);color:rgba(255,255,255,.55);text-shadow:0 1px 6px rgba(0,0,0,.35)}
-.w7-eb{display:none;font:600 15px/20px var(--t);color:rgba(255,255,255,.72)}
-.w7-open .w7-name,.w7-open .w7-when{display:none}
-.w7-open .w7-eb{display:block}
-.w7-open .w7-top{left:24px;top:24px}
-.w7-t{position:absolute;left:24px;bottom:92px;max-width:200px;font:700 32px/35px var(--t);letter-spacing:-.03em;z-index:2;text-shadow:0 2px 16px rgba(0,0,0,.3)}
-.w7-rest .w7-t{width:auto;bottom:100px}
-.w7-sub{position:absolute;left:24px;bottom:76px;font:500 15px/20px var(--t);color:rgba(255,255,255,.62);z-index:2}
-.w7-btns{position:absolute;left:24px;right:24px;bottom:24px;display:flex;align-items:center;gap:12px;z-index:3}
-.w7-rest .w7-btns{bottom:22px}
+/* the small name (closed) and the day (open) sit in the same place and swap; the name waits until the big title is covered */
+.w7-name,.w7-when{transition:opacity .14s ease .16s}
+.w7-eb{position:absolute;left:4px;top:8px;font:600 15px/20px var(--t);color:rgba(255,255,255,.72);opacity:0;transition:opacity .1s linear}
+.w7-open .w7-name,.w7-open .w7-when{opacity:0;transition:opacity .06s linear}
+.w7-open .w7-eb{opacity:1}
+.w7-t{position:absolute;left:24px;bottom:calc(100% - 238px);max-width:200px;font:700 32px/35px var(--t);letter-spacing:-.03em;z-index:2;text-shadow:0 2px 16px rgba(0,0,0,.3)}
+.w7-rest .w7-t{width:auto;bottom:calc(100% - 230px)}
+.w7-sub{position:absolute;left:24px;top:234px;font:500 15px/20px var(--t);color:rgba(255,255,255,.62);z-index:2}
+.w7-btns{position:absolute;left:24px;right:24px;top:262px;display:flex;align-items:center;gap:12px;z-index:3}
+.w7-rest .w7-btns{top:264px}
 /* Start: a small pane of frosted glass with a white play disc, not a big white slab */
 .w7-go{height:44px;padding:0 18px 0 6px;box-sizing:border-box;border-radius:22px;color:#fff;font:600 16px/1 var(--t);letter-spacing:-.005em;display:flex;align-items:center;gap:10px;
-  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.10));-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.12));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.42),inset 0 0 0 .5px rgba(255,255,255,.22),0 10px 26px -12px rgba(0,0,0,.7)}
 .w7-pl{width:32px;height:32px;border-radius:50%;background:#fff;color:#000;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 .w7-pl svg{width:13px;height:13px;margin-left:2px}
 .w7-go.w7-soft .w7-pl svg{margin-left:0;width:15px;height:15px}
-.w7-c:not(.w7-open) .w7-btns{visibility:hidden;pointer-events:none}
+.w7-c:not(.w7-open) .w7-btns{pointer-events:none}
 /* recent workouts, like the latest transactions under a Wallet card */
 .w7-rh{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;margin:28px 20px 8px}
 .w7-rh b{font:700 22px/28px var(--t);color:#fff;letter-spacing:-.01em}
@@ -2425,7 +2431,7 @@ img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
 .w7-cdn{font:200 96px/1 var(--r);color:#fff;font-variant-numeric:tabular-nums;min-height:96px;text-shadow:0 0 30px rgba(255,255,255,.25)}
 .w7-cdn.w7-pop{animation:w7pop .6s cubic-bezier(.22,1,.36,1)}
 @keyframes w7pop{0%{opacity:0;transform:scale(1.5);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
-@media (prefers-reduced-motion:reduce){.w7-anim .w7-c,.w7-wal,.w7-cdb,.w7-cdl{transition:none}.w7-open .w7-glow,.w7-c.w7-open img.w7-art,.w7-cdn.w7-pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.w7-anim .w7-c,.w7-wal,.w7-cdb,.w7-cdl{transition:none}.w7-cdn.w7-pop{animation:none}}
 
 /* 15.4 Add Exercise: NitFit's own look */
 .xp{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",NFText,system-ui,sans-serif;padding-bottom:30px}
@@ -2521,9 +2527,6 @@ img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
 .w8-on .w8-name{opacity:1}
 .xf-seg button,.xf-save,.xf-c{display:flex;align-items:center;justify-content:center;text-align:center}
 .xf-save{width:100%}
-/* 15.26 (Nit): the open card's body fades out before the card's bottom edge, so a hand or forearm is never cut straight */
-img.w7-art{-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 43%,transparent 59%);mask-image:linear-gradient(180deg,transparent 0%,#000 9%,#000 43%,transparent 59%)}
-img.w7-art.w7-artl{-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 46%,transparent 62%);mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 46%,transparent 62%)}
 /* 15.26 (Nit): the ring calendar like Apple's: thin rings, a quiet track, room between rows, no rings on days still to come */
 #n4cal .n4-k-score{--trk:color-mix(in oklab,var(--c-score) 20%,#1c1c1e)}
 #n4cal .n4-cg{row-gap:14px}
@@ -2532,7 +2535,6 @@ img.w7-art.w7-artl{-webkit-mask-image:linear-gradient(180deg,transparent 0%,#000
 #n4cal .n4-cd.n4-fu svg{visibility:hidden}
 #n4cal .n4-cd.n4-fu b{color:rgba(235,235,245,.45)}
 #n4cal .n4-cm{padding-top:28px}
-img.w7-art.w7-artl{-webkit-mask-image:linear-gradient(180deg,transparent 0%,transparent 7%,#000 26%,#000 46%,transparent 62%);mask-image:linear-gradient(180deg,transparent 0%,transparent 7%,#000 26%,#000 46%,transparent 62%)}
 /* 15.32: Scale weight shows the trend and the eat more / eat less line from the brain (rulebook T64, T65) */
 .n4 .n4-scalepg #n4below:has(.n4-food){display:block;padding-bottom:max(30px,env(safe-area-inset-bottom))}
 .n4 .n4-li .n4-m.n4-food span{font:400 15px/21px var(--t);color:rgba(235,235,245,.85);padding:6px 0}
@@ -3774,7 +3776,8 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .dp-nav{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center}
 .dp-hd{position:relative;min-height:150px;padding:10px 4px 0;overflow:visible}
 .dp-art{position:absolute;right:-8px;top:-2px;height:196px;width:auto;opacity:.92;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent),linear-gradient(90deg,transparent,#000 30%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,#000 62%,transparent);z-index:0}
-.dp-art.l{height:200px;top:-4px}
+/* 15.38: legs hang under the button, big enough to see, and melt away above the numbers */
+.dp-art.l{height:270px;top:-14px;right:0;-webkit-mask-image:linear-gradient(180deg,#000 40%,transparent 68%);-webkit-mask-composite:source-over;mask-image:linear-gradient(180deg,#000 40%,transparent 68%)}
 .dp-ey{position:relative;z-index:1;display:block;margin-top:34px;font:600 13px var(--sans);letter-spacing:.3px;text-transform:uppercase;color:var(--d1)}
 .dp-hd h1{position:relative;z-index:1;font:700 34px/1.08 var(--sans);letter-spacing:-.5px;margin:4px 0 0;max-width:62%}
 .dp-grid{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);margin-top:18px;padding:14px 0 14px;border-radius:20px;background:#1C1C1E}
@@ -3911,20 +3914,52 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .w23-grid b{font:500 34px/1.12 var(--iwr);color:var(--d1);font-variant-numeric:tabular-nums;letter-spacing:-.4px}
 .w23-grid b small{font:700 22px var(--iwr);margin-left:2px}
 .w23-end{height:calc(var(--sab) + 44px)}
-/* one workout from a list */
-.wl{min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
-.wl-nav{padding:calc(var(--sat) + 8px) 0 6px}
-.wl-hd{margin:10px 4px 18px}
-.wl-hd span{font:600 13px var(--sans);letter-spacing:.4px;text-transform:uppercase;color:var(--d1)}
-.wl-hd h1{margin:2px 0 4px;font:700 32px/1.12 var(--sans);letter-spacing:-.4px}
-.wl-hd em{font-style:normal;font:400 16px var(--sans);color:rgba(235,235,245,.6)}
-.wl-ex{margin-bottom:12px;border-radius:20px;background:#1C1C1E;overflow:hidden}
-.wl-xn{display:flex;align-items:center;gap:8px;width:100%;padding:14px 16px 8px;border:0;background:none;color:#fff;text-align:left;font:inherit}
-.wl-xn b{font:600 17px var(--sans)}
-.wl-xn i{font-style:normal;font:700 11px var(--sans);padding:2px 6px;border-radius:6px;color:#000;background:var(--d1)}
-.wl-s{display:flex;justify-content:space-between;align-items:center;height:42px;margin:0 16px;border-top:.5px solid rgba(84,84,88,.55)}
-.wl-s span{font:400 16px var(--sans);color:rgba(235,235,245,.6)}
-.wl-s b{font:500 17px var(--iwr);font-variant-numeric:tabular-nums}
+/* ===== 15.38 one workout from a list: a picture first, three numbers, one row per exercise, sets behind a tap ===== */
+.wl{position:relative;min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
+.wl:before{content:"";position:absolute;left:0;right:0;top:0;height:470px;background:radial-gradient(75% 52% at 50% 44%,color-mix(in oklab,var(--d2) 26%,transparent),transparent 100%);pointer-events:none}
+.wl-nav{position:sticky;top:0;z-index:5;height:0}
+.wl-nav .gl8{position:absolute;left:0;top:calc(var(--sat) + 8px)}
+.wl-bs{position:relative;display:flex;justify-content:center;overflow:hidden;pointer-events:none}
+.wl-b{position:relative;flex:none;aspect-ratio:600/1229}
+.wl-b img,.wl-b i{position:absolute;inset:0;width:100%;height:100%}
+.wl-b i{background-size:100% 100%;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+/* upper body: head to hips, big; legs: waist down, big; both: the whole body. Every end melts into black */
+.wl-bs.up{height:258px;margin-top:calc(var(--sat) + 22px);-webkit-mask-image:linear-gradient(180deg,#000 66%,transparent 98%);mask-image:linear-gradient(180deg,#000 66%,transparent 98%)}
+.wl-bs.up .wl-b{height:440px;margin:0 -12px}
+.wl-bs.low{height:300px;margin-top:calc(var(--sat) + 6px);-webkit-mask-image:linear-gradient(180deg,transparent 2%,#000 22%);mask-image:linear-gradient(180deg,transparent 2%,#000 22%)}
+.wl-bs.low .wl-b{height:480px;margin:-184px -22px 0}
+.wl-bs.all{height:316px;margin-top:calc(var(--sat) + 14px);gap:4px}
+.wl-bs.all .wl-b{height:316px}
+.wl-bs.none{height:calc(var(--sat) + 64px)}
+.wl-hd{position:relative;margin:14px 8px 0;text-align:center}
+.wl-hd h1{margin:0;font:700 28px/34px var(--sans);text-wrap:balance}
+.wl-hd span{display:block;margin-top:4px;font:400 15px/20px var(--sans);color:rgba(235,235,245,.6)}
+.wl-n{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 28px;text-align:center}
+.wl-n div+div{border-left:.5px solid rgba(84,84,88,.65)}
+.wl-n b{display:block;font:600 28px/34px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl-n small{margin-left:2px;font:600 15px var(--iwr);color:rgba(235,235,245,.6)}
+.wl-n span{font:400 13px/18px var(--sans);color:rgba(235,235,245,.6)}
+.wl-l{border-radius:20px;background:#1C1C1E;overflow:hidden}
+.wl-r{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px 8px 12px;color:#fff;text-align:left;background:none}
+.wl-r:active{background:#2C2C2E}
+.wl-r img{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#000}
+.wl-r b{flex:1;min-width:0;font:500 17px/21px var(--sans);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.wl-r i{flex:none;padding:2px 6px;border-radius:6px;font:700 11px/14px var(--sans);color:#000;background:var(--d1)}
+.wl-r em{flex:none;font:400 15px/20px var(--sans);color:rgba(235,235,245,.6)}
+.wl-r svg{flex:none;width:13px;height:8px;color:rgba(235,235,245,.36);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.wl-x{position:relative}
+.wl-x+.wl-x::before{content:"";position:absolute;left:68px;right:0;top:0;border-top:.5px solid rgba(84,84,88,.6)}
+.wl-x.on .wl-r svg{transform:rotate(180deg)}
+.wl-o{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1)}
+.wl-x.on .wl-o{grid-template-rows:1fr}
+.wl-o>div{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .32s}
+.wl-x.on .wl-o>div{visibility:visible;transition-delay:0s}
+.wl-ss{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:4px 12px 0}
+.wl-ss div{padding:10px 2px;border-radius:12px;text-align:center;background:#2C2C2E}
+.wl-ss b{display:block;font:600 20px/24px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap}
+.wl-ss small{margin-left:1px;font:600 12px var(--iwr);color:rgba(235,235,245,.6)}
+.wl-ss span{font:400 13px/18px var(--sans);color:rgba(235,235,245,.6);white-space:nowrap}
+.wl-hi{display:block;min-height:44px;padding:0 16px;margin:0 auto;font:400 15px/44px var(--sans);color:#409CFF;background:none}
 
 /* 15.23: room under the last month so it is not tucked when you reach the end */
 .n4[data-n4^="n4h_"] .n4-pg{padding-bottom:calc(var(--sab) + 120px)}

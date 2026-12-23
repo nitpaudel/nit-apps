@@ -69,7 +69,8 @@ function n4line(r, n, b0, top, pick) {
   if (!r.nodots) r.bars.forEach((v, i) => { if (v) h += '<i data-i="' + i + '" class="n4-lgd' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:" + ((v - b0) / top * 100) + '%"></i>'; });
   return h;
 }
-const n4rng = (k, st) => { const R = N4P[k].i.ranges; return (n4wsd() && R[st.r + "_m"]) || R[st.r]; };
+const n4pday = k => PAGE && PAGE.kind === k && PAGE.day && PAGE.day !== N4TODAY && N4P[k].i.dayR ? PAGE.day : null;   // 15.38: D for the day you came from
+const n4rng = (k, st) => { const R = N4P[k].i.ranges, d = st.r === "D" && n4pday(k); if (d) return N4P[k].i.dayR(d); return (n4wsd() && R[st.r + "_m"]) || R[st.r]; };
 // the heading over a graph: the range's own total, or the bar or point i with its date
 function n4head(cfg, r, i, avgOn) {
   let u = r.unit === undefined ? cfg.unit : r.unit, lbl = r.label, val = r.value; const f = r.fv || n4fmt;
@@ -87,7 +88,7 @@ function n4inner(k) {
   h += '<div id="n4viz">' + (r.kind === "html" ? r.html : n4bars(r, st.avg, st.pick)) + "</div>";
   h += '<div id="n4pill">' + (canAvg ? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">Average</button>'
     : (r.pill !== undefined ? r.pill : (cfg.avgRanges && cfg.avgRanges.length ? '<div class="n4-pill n4-off">Average</div>' : ""))) + "</div>";
-  h += '<div id="n4below">' + ((cfg.below && (cfg.below[st.r] !== undefined ? cfg.below[st.r] : cfg.below.all)) || "") + "</div>";
+  h += '<div id="n4below">' + (st.r === "D" && n4pday(k) ? cfg.dayBelow(n4pday(k)) : (cfg.below && (cfg.below[st.r] !== undefined ? cfg.below[st.r] : cfg.below.all)) || "") + "</div>";
   return h;
 }
 const n4rk = k => (N4P[k] && N4P[k].i && N4P[k].i.rk) || N4RK;   // 14.7: a page can have fewer ranges (Scale weight: W M 6M Y)
@@ -437,7 +438,7 @@ ACT.n4calday = el => { const d = el.dataset.d; ACT.n4calx(); if (PAGE && PAGE.ki
 let N4EX = null, N4EY = 0, N4EDX = 0, N4ET = 0, N4EON = false;
 document.addEventListener("touchstart", e => {
   N4EX = null; N4EON = false; const t = e.touches[0];
-  if (!t || e.touches.length > 1 || !PAGE || !PAGE.kind || !(PAGE.kind.startsWith("n4") || PAGE.kind === "iwrec") || PAGE.kind === "n4score" || $("#n4cal") || (e.target.closest && e.target.closest(".r20-ch,.n4-seg,.n4-gl"))) return;
+  if (!t || e.touches.length > 1 || !PAGE || !PAGE.kind || !(PAGE.kind.startsWith("n4") || PAGE.kind === "iwrec" || PAGE.kind === "wlog") || PAGE.kind === "n4score" || $("#n4cal") || (e.target.closest && e.target.closest(".r20-ch,.n4-seg,.n4-gl"))) return;
   N4EX = t.clientX; N4EY = t.clientY; N4EDX = 0; N4ET = Date.now();
 }, { passive: true });
 document.addEventListener("touchmove", e => {
