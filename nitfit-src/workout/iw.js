@@ -1280,19 +1280,23 @@ function iwN4Build(key) {
   const step = bw ? 1 : 2.5;
   const nice = (lo, hi) => { const pad = Math.max(step, (hi - lo) * .3); let a = Math.floor((lo - pad) / step) * step, b = Math.ceil((hi + pad) / step) * step; if (a < 0) a = 0; if (b - a < 2 * step) b = a + 2 * step; if (((b - a) / step) % 2) b += step; return [a, b]; };
   const lineOf = (vals, extra) => {
-    const got = vals.filter(v => v), [lo, hi] = got.length ? nice(Math.min(...got), Math.max(...got)) : [0, 10];
-    const av = []; let seen = []; vals.forEach(v => { if (v) { seen.push(v); if (seen.length > 4) seen.shift(); } av.push(v ? seen.reduce((a, b) => a + b) / seen.length : 0); });
-    return Object.assign({ kind: "bars", line: true, nodots: got.length >= 5, label: bw ? "Most reps" : "Estimated max", value: got.length ? fv(Math.max(...got)) : "0", bars: vals, av, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6,
-      avg: got.length > 1 ? { v: 0, label: "Average", text: "" } : undefined, empty: got.length ? undefined : "No workouts in this time" }, extra);
+    const got = vals.filter(v => v), av = [], pre = (extra && extra._pre) || []; let seen = pre.slice();
+    vals.forEach(v => { if (v) { seen.push(v); if (seen.length > 4) seen.shift(); } av.push(v ? seen.reduce((a, b) => a + b) / seen.length : 0); });
+    const all = got.concat(av.filter(v => v)), [lo, hi] = got.length ? nice(Math.min(...all), Math.max(...all)) : [0, 10];
+    return Object.assign({ kind: "bars", line: true, nodots: got.length >= 5, label: bw ? "Most reps" : "Estimated max", value: got.length ? fv(Math.max(...got)) : "0", fv, bars: vals, av, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6,
+      avg: got.length > (extra && extra._pre ? 0 : 1) ? { v: 0, label: "Average", text: "" } : undefined, empty: got.length ? undefined : "No workouts in this time" }, extra);
   };
-  const slot = (days, xl, vl) => { const vals = days.map(g => { let v = 0; g.forEach(d => { if (by[d]) v = Math.max(v, ev(by[d])); }); return Math.round(v * 10) / 10; });
+  const slot = (days, xl, vl, pre) => { const vals = days.map(g => { let v = 0; g.forEach(d => { if (by[d]) v = Math.max(v, ev(by[d])); }); return Math.round(v * 10) / 10; });
     const list = hist.filter(x => x.d >= days[0][0] && x.d <= days[days.length - 1][days[days.length - 1].length - 1]);
-    return lineOf(vals, { xl, vl, _list: list }); };
+    // 15.37: the date shown while a finger glides is the day of that point's best workout
+    const tips = days.map((g, i) => { let t = "", v = 0; g.forEach(d => { if (by[d] && ev(by[d]) > v) { v = ev(by[d]); t = d; } }); return t ? fmtD(t) : ""; });
+    return lineOf(vals, { xl, vl, tips, _list: list, _pre: pre }); };
   const day = d => [d], wk0 = n4mon0(T), R = {};
   const last = hist[hist.length - 1], ls = last.sets;
-  R.D = lineOf(ls.map(z => bw ? z.reps : Math.round(iwE1v(z) * 10) / 10), { nodots: false, label: last.d === T ? "Today" : fmtD(last.d), xl: ls.map((z, i) => ({ x: (i + .5) / ls.length, t: "Set " + (i + 1), c: 1 })), vl: [], avg: undefined, _list: [last] });
+  R.D = lineOf(ls.map(z => bw ? z.reps : Math.round(iwE1v(z) * 10) / 10), { nodots: false, tips: ls.map((z, i) => "Set " + (i + 1) + " · " + setTxt(z)), label: last.d === T ? "Today" : fmtD(last.d), xl: ls.map((z, i) => ({ x: (i + .5) / ls.length, t: "Set " + (i + 1), c: 1 })), vl: [], avg: undefined, _list: [last] });
   const wd = [...Array(7)].map((_, i) => n4add(wk0, i)), wdn = wd.map(d => N4WD[n4dt(d).getDay()].slice(0, 3));
-  R.W = slot(wd.map(day), wd.map((d, i) => ({ x: i / 7, t: wdn[i], on: d === T })), [...Array(8)].map((_, i) => i / 7));
+  R.W = slot(wd.map(day), wd.map((d, i) => ({ x: i / 7, t: wdn[i], on: d === T })), [...Array(8)].map((_, i) => i / 7),
+    hist.filter(x => x.d < wd[0]).slice(-3).map(ev));   // 15.37: a week often has one workout of an exercise, so its Average counts the 3 before it
   const md = [...Array(30)].map((_, i) => n4add(T, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === n4wsd() ? i : -1).filter(i => i >= 0);
   R.M = slot(md.map(day), mon.map(i => ({ x: i / 30, t: String(n4dt(md[i]).getDate()) })), mon.map(i => i / 30).concat([1]));
   const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));

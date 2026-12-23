@@ -1,0 +1,30 @@
+<!DOCTYPE html><meta charset=utf-8><body style="margin:0;background:#333;color:#fff;font:12px monospace">
+<div id=wrap style="display:flex;gap:10px"></div><pre id=o>loading</pre>
+<script>
+// test page: ?s=<steps separated by ;>&q=<app query>&w=390&h=844 . one frame per '|' group
+const P=new URLSearchParams(location.search),W=+(P.get("w")||390),H=+(P.get("h")||844),o=document.getElementById("o");o.textContent="";
+const zz=ms=>new Promise(r=>setTimeout(r,ms));
+async function run(steps){
+  const f=document.createElement("iframe");f.style.cssText="border:0;flex:none;width:"+W+"px;height:"+H+"px";f.src="../nitfit/index.html?dev&"+(P.get("q")||"demo=1");wrap.append(f);
+  await new Promise(r=>f.onload=r);const w=f.contentWindow,d=()=>w.document;
+  for(let i=0;i<100&&!d().querySelector("#main .n4");i++)await zz(100);await zz(500);
+  const log=s=>o.textContent+=s+"\n";w.onerror=(m)=>log("ERR "+m);
+  const q=s=>d().querySelector(s);
+  const pe=(t,x,y,el)=>(el||d()).dispatchEvent(new w.PointerEvent(t,{bubbles:true,cancelable:true,pointerId:7,pointerType:"touch",isPrimary:true,clientX:x,clientY:y}));
+  const ev=s=>w.eval(s);
+  for(const st of steps.split(";")){const [c,...a]=st.split(":"),v=a.join(":");try{
+    if(c=="open")ev('openPage({kind:"'+v+'"})');
+    else if(c=="r")ev('ACT.n4r({dataset:{r:"'+v+'"}})');
+    else if(c=="avg")ev('ACT.n4avg()');
+    else if(c=="eval")log(String(ev(v)));
+    else if(c=="click")q(v).click();
+    else if(c=="wait")await zz(+v);
+    else if(c=="glide"||c=="hold"){const pl=q(".n4-gl"),b=pl.getBoundingClientRect(),[x0,x1]=v.split(",").map(Number);pe("pointerdown",b.left+b.width*x0,b.top+90,pl);let seen=[];for(let k=0;k<=20;k++){pe("pointermove",b.left+b.width*(x0+(x1-x0)*k/20),b.top+90,pl);const t=q(".n4-hd").innerText.replace(/\n/g," ");if(seen[seen.length-1]!=t)seen.push(t);await zz(5)}log(v+" => "+seen.join(" | "));if(c=="glide"){pe("pointerup",b.left+b.width*x1,b.top+90,pl);log("after: "+q(".n4-hd").innerText.replace(/\n/g," "))}}
+    else if(c=="tap"){const pl=q(".n4-gl"),b=pl.getBoundingClientRect(),x=b.left+b.width*v;pe("pointerdown",x,b.top+90,pl);pe("pointerup",x,b.top+90,pl);log("tap: "+q(".n4-hd").innerText.replace(/\n/g," "))}
+    else if(c=="scroll")q("#page").scrollTop=+v;
+    else if(c=="rows"){const r=[...d().querySelectorAll(".n4-li")].filter(e=>e.offsetParent),L=new Set(r.map(e=>{const b=e.getBoundingClientRect(),m=e.querySelector("em"),c=e.querySelector(".n4-rch"),l=e.closest(".n4-list").getBoundingClientRect();return [b.left-l.left,l.right-b.right,m?(l.right-m.getBoundingClientRect().right).toFixed(1):"-",c?(l.right-c.getBoundingClientRect().right).toFixed(1):"-"].join("/")}));log("rows "+r.length+" edges "+[...L].join("  "))}
+  }catch(e){log("ERR "+c+" "+e.message)}}
+  await zz(1200);
+}
+(async()=>{for(const s of (P.get("s")||"").split("|"))await run(s);o.textContent+="DONE"})();
+</script>

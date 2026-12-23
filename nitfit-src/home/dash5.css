@@ -301,3 +301,35 @@ img.w7-art.w7-artl{-webkit-mask-image:linear-gradient(180deg,transparent 0%,tran
 /* 15.32: Scale weight shows the trend and the eat more / eat less line from the brain (rulebook T64, T65) */
 .n4 .n4-scalepg #n4below:has(.n4-food){display:block;padding-bottom:max(30px,env(safe-area-inset-bottom))}
 .n4 .n4-li .n4-m.n4-food span{font:400 15px/21px var(--t);color:rgba(235,235,245,.85);padding:6px 0}
+/* 15.37 (Nit, 23 Dec): the ring calendar at Apple's own sizes (measured from Apple's calendar at 3x): rings 38.8 pt wide and
+   8.3 pt thick, a row every 74 pt, a ring on every day (coming days too). Only the ring calendar; the weigh-in calendar keeps its look */
+.n4.n4-rcal .n4-calsh{top:max(12px,var(--sat))}
+.n4.n4-rcal .n4-calhd{height:71px;padding:5px 16px 0}
+.n4.n4-rcal .n4-calhd h2{top:5px;bottom:0;margin:0;display:grid;place-items:center}
+.n4.n4-rcal .n4-calwk{padding:0 5px 3px;font:500 11px/18px var(--t)}
+.n4.n4-rcal .n4-calsc{padding:0 5px 60px}
+#n4cal.n4-rcal .n4-cm{padding-top:30px}
+.n4.n4-rcal .n4-cmh{font:700 22px/26px var(--t);margin-bottom:5px}
+#n4cal.n4-rcal .n4-cg{row-gap:7.8px}
+#n4cal.n4-rcal .n4-cd{gap:3.4px}
+#n4cal.n4-rcal .n4-cd b{width:24px;height:24px;font:400 16px/1 var(--t);color:#fff}
+#n4cal.n4-rcal .n4-cd svg{width:38.8px;height:38.8px;display:block;visibility:visible;opacity:1}
+.n4-crg circle{fill:none}
+.n4-crg .t{stroke:color-mix(in srgb,var(--c-score) 15%,#1c1c1e)}
+.n4-crg .a{stroke:var(--c-score)}
+.n4-crg .s{fill:rgba(0,0,0,.4)}
+.n4-crg .e{fill:var(--c-score)}
+/* 15.37: workout rows are buttons, and a button shrinks to its words; now every row is as wide as the card, so the
+   sets and the arrow line up on the right edge, the lines run full width, and a long name gets dots instead of pushing them out */
+.n4 button.n4-li{width:100%;box-sizing:border-box;text-align:left;margin:0;border:0;border-radius:0;background:none}
+.n4 .n4-li em{flex:none}
+.n4 button.n4-li .n4-m span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 15.37: glide a finger along a graph (n4gShow in dash4.js), the same marks as the Strength graph */
+.n4 .n4-ch .n4-gl{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.n4 .n4-ch .n4-mk{inset:0;z-index:3;pointer-events:none}
+.n4 .n4-ch .n4-sl{position:absolute;top:0;width:1px;margin-left:-.5px;background:rgba(235,235,245,.45)}
+.n4 .n4-ch .n4-sd{position:absolute;width:13px;height:13px;margin:0 0 -6.5px -6.5px;box-sizing:border-box;border-radius:50%;background:var(--c);border:2.5px solid #000}
+.n4 .n4-ch .n4-sa{width:11px;height:11px;margin:0 0 -5.5px -5.5px;background:#E5E5EA;border-width:2px}
+.n4 .n4-ch .n4-lgd.n4-sel{opacity:0}
+.n4 .n4-ch.n4-avg .n4-bars em.n4-sel{background:#fff;transition:background 0s}
+.n4 .n4-ch.n4-avg .n4-bars em.n4-sel::after{opacity:0;transition:none}

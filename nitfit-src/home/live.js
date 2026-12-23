@@ -90,18 +90,21 @@ function lvPage(key, unit, dayV, headOf, opts) {
   const D = LV_D, P = N4P[key]; if (!P || !P.i) return;
   const R = {}, o = opts || {}, avgT = (v, u) => (o.hours && u === "hr" ? v.toFixed(1) + " hr" : o.mins ? v.toFixed(1) + " min" : v.toFixed(1));
   const sum = ds => ds.reduce((a, d) => a + dayV(d), 0), heads = ds => headOf(ds);
-  const avg = (bars, label, u) => { const from = Math.max(0, bars.findIndex(v => v > 0)); const b = bars.slice(from); const v = b.length ? b.reduce((a, x) => a + x, 0) / b.length : 0; return { v, label, text: avgT(v, u), from }; };
+  const first = Object.keys(D).sort()[0] || N4REAL, avg = (bars, label, u, f0, to0) => {   // f0, to0: only days (or months) that have already happened count
+     const from = f0 != null ? f0 : Math.max(0, bars.findIndex(v => v > 0)); const b = bars.slice(from, to0); const v = b.length ? b.reduce((a, x) => a + x, 0) / b.length : 0; return { v, label, text: avgT(v, u), from }; };
   [0, 1].forEach(mon => {
     const B = lvBuckets(mon), sfx = mon ? "_m" : "", T = B.T, td = n4dt(T);
     // D: by hour today
     const hb = Array(24).fill(0); (D[T] ? D[T].sets : []).forEach(x => { const h = new Date(x.ts).getHours(); hb[h] += o.hourV ? o.hourV(x) : 1; });
     if (o.hourFix) o.hourFix(hb, T);
     if (!mon) R.D = lvRange("D", hb, .7, [0, .25, .5, .75, 1], [{ x: 0, t: "12 am" }, { x: .25, t: "6 am" }, { x: .5, t: "12 pm" }, { x: .75, t: "6 pm" }],
-      [...Array(24)].map((_, h) => h + ":00 to " + (h + 1) + ":00"), heads([T]), o.pu ? { pu: "min" } : null);
+      [...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)), heads([T]), o.pu ? { pu: "min" } : null);
     // W
-    R["W" + sfx] = lvRange("W", B.week.map(d => d > T ? 0 : dayV(d)), .7, [...Array(8)].map((_, i) => i / 7),
+    const wv = B.week.map(d => d > T ? 0 : dayV(d));
+    R["W" + sfx] = lvRange("W", wv, .7, [...Array(8)].map((_, i) => i / 7),
       B.week.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), B.week.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
-      heads(B.week.filter(d => d <= T)), o.pu ? { pu: "min" } : null);
+      heads(B.week.filter(d => d <= T)),
+      Object.assign({ avg: avg(wv, "Daily average", "min", Math.max(0, B.week.findIndex(d => d >= first)), B.week.indexOf(T) + 1) }, o.pu ? { pu: "min" } : {}));   // 15.37: Average works on W too
     // M: the last 30 days, a line at the start of each week
     const mb = B.month.map(dayV), ws = B.month.map((d, i) => n4dt(d).getDay() === mon ? i : -1).filter(i => i >= 0);
     R["M" + sfx] = lvRange("M", mb, .66, ws.map(i => i / 30).concat([1]), ws.map(i => ({ x: i / 30, t: String(n4dt(B.month[i]).getDate()) })),
@@ -117,10 +120,10 @@ function lvPage(key, unit, dayV, headOf, opts) {
       const yd = m => Object.keys(D).filter(d => d.slice(0, 7) === m);
       const yb = B.yr.map(m => { const v = sum(yd(m)); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
       R.Y = lvRange("Y", yb, .62, [...Array(13)].map((_, i) => i / 12), B.yr.map((m, i) => ({ x: i / 12, t: N4MON[i][0] })), B.yr.map((m, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()),
-        heads(B.yr.flatMap(yd)), Object.assign({ avg: avg(yb, "Monthly average", o.hours ? "hr" : "") }, o.hours ? { pu: "hr" } : {}));
+        heads(B.yr.flatMap(yd)), Object.assign({ avg: avg(yb, "Monthly average", o.hours ? "hr" : "", null, td.getMonth() + 1) }, o.hours ? { pu: "hr" } : {}));
     }
   });
-  P.i.ranges = R; P.i.unit = unit;
+  P.i.ranges = R; P.i.unit = unit; P.i.avgRanges = ["W", "M", "6M", "Y"];
   if (o.below) P.i.below = o.below();
 }
 let LV_D = {};
@@ -136,7 +139,7 @@ function lvPages(D) {
   const mw = x => (N4XMUS[lvExName(x.exId)] || {}), r1 = v => Math.round(v * 2) / 2;
   Object.keys(N4MUS).forEach(k => {
     const key = "n4m_" + k, of = d => r1(D[d] ? D[d].sets.reduce((a, x) => a + (brainSetCounts(x) ? (mw(x)[k] || 0) : 0), 0) : 0);   // 15.32: hard sets only (T1)
-    N4P[key] = { h: N4PL.n4lats.h.replace("<h1>Lats</h1>", "<h1>" + N4MUS[k] + "</h1>"), c: N4PL.n4lats.c, i: { unit: "sets", avgRanges: ["M", "6M", "Y"], def: "W" } };
+    N4P[key] = { h: N4PL.n4lats.h.replace("<h1>Lats</h1>", "<h1>" + N4MUS[k] + "</h1>"), c: N4PL.n4lats.c, i: { unit: "sets", def: "W" } };
     lvPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), { hourV: x => brainSetCounts(x) ? (mw(x)[k] || 0) : 0, below: () => lvBelow("mus", k) });
   });
 }
@@ -148,7 +151,7 @@ function lvRangeDays(r) {
   if (r === "D") return [T];
   if (r === "W") { const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)); return [...Array(7)].map((_, i) => n4add(w0, i)).filter(d => d <= T); }
   if (r === "M") return [...Array(30)].map((_, i) => n4add(T, i - 29));
-  if (r === "6M") return [...Array(182)].map((_, i) => n4add(T, i - 181));
+  if (r === "6M") { const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)), out = []; for (let d = n4add(w0, -175); d <= T; d = n4add(d, 1)) out.push(d); return out; }   // the same 26 weeks as the graph
   return Object.keys(LV_D).filter(d => d.slice(0, 4) === T.slice(0, 4));
 }
 const LV_TITLE = { D: "Today", W: "This week", M: "Last 30 days", "6M": "Last 6 months", Y: "This year" };
@@ -166,14 +169,39 @@ function lvExRows(ds, cap, mus) {
       + per[id] + (per[id] === 1 ? " set" : " sets") + "</em>" + LV_RCH + "</a>";
   }).join("");
 }
-function lvSesRows(ds, cap) {
-  const all = []; ds.forEach(d => { if (LV_D[d]) Object.values(LV_D[d].ses).forEach(s => all.push(s)); });
-  return all.sort((a, b) => a.startTs < b.startTs ? 1 : -1).slice(0, cap || 60).map(lvSesRow).join("");
+const lvSes = ds => { const all = []; ds.forEach(d => { if (LV_D[d]) Object.values(LV_D[d].ses).forEach(s => all.push(s)); }); return all.sort((a, b) => a.startTs < b.startTs ? 1 : -1); };
+const lvSesRows = ds => lvSes(ds).map(lvSesRow).join("");
+// 15.37 (Nit, 23 Dec): 6M and Y show one row per month; a tap opens that month's workouts on their own page
+const lvPl = (n, w) => n4fmt(n) + " " + w + (n === 1 ? "" : "s");
+function lvMonSum(ses) {
+  let sets = 0, min = 0; ses.forEach(s => { const x = sessionSets(s.id); sets += x.filter(z => !z.w).length; min += lvMins(s, x); });
+  return { n: ses.length, sets, time: min < 60 ? min + " min" : Math.round(min / 60) + " hr" };
 }
+const lvMonName = m => N4MON[+m.slice(5) - 1] + (m.slice(0, 4) === N4REAL.slice(0, 4) ? "" : " " + m.slice(0, 4));
+function lvMonRows(ds, kind, r) {
+  const by = {}; lvSes(ds).forEach(s => { const m = s.d.slice(0, 7); (by[m] = by[m] || []).push(s); });
+  return Object.keys(by).sort().reverse().map(m => {
+    const x = lvMonSum(by[m]), w = kind === "work", a = lvPl(x.n, "workout"), b = lvPl(x.sets, "set");
+    return '<button class="n4-li n4-mr" data-a="lvMon" data-m="' + m + '" data-r="' + r + '" data-w="' + (w ? 1 : 0) + '"><div class="n4-m"><b>' + lvMonName(m) + "</b><span>" + (w ? b : a) + ", " + x.time + "</span></div><em>" + (w ? a : b) + "</em>" + LV_RCH + "</button>";
+  }).join("");
+}
+ACT.lvMon = el => { haptic(); openPage({ kind: "n4mon", m: el.dataset.m, r: el.dataset.r, w: +el.dataset.w }); };
+N4V.n4mon = () => {
+  const p = PAGE.w ? "n4workouts" : "n4sets", ds = lvRangeDays(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m), ses = lvSes(ds), x = lvMonSum(ses);
+  const v = PAGE.w ? [x.n, "workout"] : [x.sets, "set"];
+  return n4wrap(p, N4P[p].h.replace(/<h1>[^<]*<\/h1>/, "<h1>" + N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4) + "</h1>").replace('<div id="app"></div>',
+    '<div class="n4-hd"><span>Total</span><b>' + n4fmt(v[0]) + "<small>" + v[1] + (v[0] === 1 ? "" : "s") + "</small></b></div>"
+    + '<h2 class="n4-sh">Workouts</h2><div class="n4-list">' + (ses.map(lvSesRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') + '</div><div style="height:50px"></div>'));
+};
+// going back from a month or a workout lands on the same row you left, not at the top
+{ const back = k => /^n4(sets|ex|workouts|mon|m_\w+)$/.test(k || "");
+  const _op = openPage; openPage = function () { if (PAGE && back(PAGE.kind)) PAGE._y = $("#page").scrollTop; return _op.apply(this, arguments); };
+  const _pb = ACT.pageBack; ACT.pageBack = function () { const r = _pb.apply(this, arguments), pg = $("#page");
+    if (PAGE && PAGE._y && back(PAGE.kind)) { pg.querySelectorAll(".n4-list").forEach(l => { l.style.contentVisibility = "visible"; }); pg.scrollTop = PAGE._y; } return r; }; }
 function lvBelow(kind, mus) {
   const out = {};
   N4RK.forEach(r => {
-    const ds = lvRangeDays(r), t = LV_TITLE[r], ses = lvSesRows(ds, r === "Y" || r === "6M" ? 60 : 40), ex = lvExRows(ds, 40, mus);
+    const ds = lvRangeDays(r), t = LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
     const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
     if (!NF_DEMO && !ses && !ex) { out[r] = kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r4/m-' + mus + '.webp" alt=""></div>' : ""; return; }   // 15.27: nothing logged, no list
     if (kind === "mus") out[r] = (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r4/m-' + mus + '.webp" alt=""></div>' : "")
@@ -199,7 +227,7 @@ function lvScale() {
   const lbl = last === T ? "Today" : last ? LV_SAB[n4dt(last).getDay()] + " " + n4dt(last).getDate() + " " + LV_MAB[n4dt(last).getMonth()] : "Today";
   const trail = vals => vals.map((v, i) => { if (!v) return 0; const w = vals.slice(Math.max(0, i - 6), i + 1).filter(Boolean); return Math.round(w.reduce((a, b) => a + b, 0) / w.length * 1000) / 1000; });
   const mk = (bars, xl, vl, tips) => { const nz = bars.filter(Boolean), lo = Math.floor(Math.min(...nz, lv || 60) - 1), hi = Math.ceil(Math.max(...nz, lv || 60) + 1), mx = hi + ((hi - lo) % 2);
-    return { kind: "bars", line: true, nodots: true, label: lbl, value: lv ? lv.toFixed(1) : "--", bars, av: trail(bars), min: lo, max: mx, ticks: [lo, (lo + mx) / 2, mx], bw: .66, xl, vl, tips, avg: { v: 0, text: "", label: "Average" } }; };
+    return { kind: "bars", line: true, nodots: true, label: lbl, value: lv ? lv.toFixed(1) : "--", fv: v => v.toFixed(1), bars, av: trail(bars), min: lo, max: mx, ticks: [lo, (lo + mx) / 2, mx], bw: .66, xl, vl, tips, avg: { v: 0, text: "", label: "Average" } }; };
   const mean = ds => { const v = ds.map(d => m[d]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : 0; };
   const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)), wk = [...Array(7)].map((_, i) => n4add(w0, i));
   const W = mk(wk.map(d => d > T ? 0 : (m[d] || 0)), wk.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), [...Array(8)].map((_, i) => i / 7), wk.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]));

@@ -1120,7 +1120,7 @@ function brainTrump(items, minutes, weak) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.36";
+const APP_VERSION = "15.37";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -3818,11 +3818,20 @@ const N4ST = {};                                    // per page: { r: range, avg
 const n4st = k => N4ST[k] || (N4ST[k] = { r: (N4P[k].i || {}).def || "W", avg: false, pick: null });
 function n4fmt(v) { if (v == null) return ""; const p = (Math.round(v * 10) / 10).toString().split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","); return p.join("."); }
 const n4axis = v => v >= 1000 ? (v / 1000) + "k" : n4fmt(v);
+// 15.37: what a graph needs before a finger can glide on it, and the marks under the finger, like the Strength graph:
+// a thin line through the picked point (it stops on top of a bar), a dot on a line graph, and a grey dot on the Average line
+const n4can = r => !!(r.tips && r.kind === "bars" && r.bars.some(v => v));
+function n4marks(r, i, avgOn) {
+  const n = r.bars.length, b0 = r.min || 0, top = r.max - b0, v = r.bars[i], x = ((i + .5) / n * 100).toFixed(3) + "%", y = u => Math.max(0, (u - b0) / top * 100).toFixed(3) + "%";
+  return '<i class="n4-sl" style="left:' + x + ";bottom:" + (r.line ? "0" : y(v)) + '"></i>'
+    + (r.line ? '<i class="n4-sd" style="left:' + x + ";bottom:" + y(v) + '"></i>' : "")
+    + (r.line && avgOn && r.av && r.av[i] ? '<i class="n4-sd n4-sa" style="left:' + x + ";bottom:" + y(r.av[i]) + '"></i>' : "");
+}
 function n4bars(r, avgOn, pick) {
   // 14.2: drawn like Apple's Steps chart. Grid lines stop where the numbers start, bars have a soft
   // light top, the Average line only covers the time that has data and fades in over grey bars.
   const n = r.bars.length, b0 = r.min || 0, top = r.max - b0, bw = r.bw || .6;
-  let h = '<div class="n4-ch' + (avgOn ? " n4-avg" : "") + (N4STILL ? " n4-still" : "") + '"><div class="n4-pl" data-a="n4pick">';
+  let h = '<div class="n4-ch' + (avgOn ? " n4-avg" : "") + (N4STILL ? " n4-still" : "") + '"><div class="n4-pl' + (n4can(r) ? " n4-gl" : "") + '">';
   r.ticks.forEach(t => { h += '<span class="n4-hl" style="bottom:' + ((t - b0) / top * 100) + '%"><b>' + n4axis(t) + "</b></span>"; });
   (r.vl || []).forEach(x => { h += '<span class="n4-vl" style="left:' + (x * 100) + '%"></span>'; });
   h += '<div class="n4-bars">';
@@ -3836,6 +3845,7 @@ function n4bars(r, avgOn, pick) {
   if (r.avg && !r.line) { const f = r.avg.from || 0, l = (f + (1 - bw) / 2) / n * 100;
     h += '<span class="n4-av" style="bottom:' + ((r.avg.v - b0) / top * 100) + "%;left:" + l + '%"><b>' + r.avg.text + "</b></span>"; }
   if (r.empty) h += '<div class="n4-empty">' + r.empty + "</div>";
+  h += '<div class="n4-mk">' + (pick != null && !avgOn ? n4marks(r, pick, false) : "") + "</div>";
   h += '</div><div class="n4-xl">';
   (r.xl || []).forEach(s => { h += '<span class="' + (s.c ? "n4-c" : "") + (s.on ? " n4-on" : "") + '" style="left:' + (s.x * 100) + '%">' + s.t + "</span>"; });
   return h + "</div></div>";
@@ -3861,22 +3871,26 @@ function n4line(r, n, b0, top, pick) {
   const X = i => (i + .5) / n * 1000, Y = v => (1 - (v - b0) / top) * 1000;
   const P = [], A = []; r.bars.forEach((v, i) => { if (v) { P.push([X(i), Y(v)]); if (r.av) A.push([X(i), Y(r.av[i])]); } });
   let h = '<svg class="n4-lg" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(P) + '" vector-effect="non-scaling-stroke"/></svg>';
+  if (A.length === 1) { A[0][0] = 0; A.push([1000, A[0][1]]); }   // 15.37: one workout in the range still gets its Average line
   if (A.length > 1) h += '<div class="n4-lgav"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(A) + '" vector-effect="non-scaling-stroke"/></svg></div>';
-  if (!r.nodots) r.bars.forEach((v, i) => { if (v) h += '<i class="n4-lgd' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:" + ((v - b0) / top * 100) + '%"></i>'; });
+  if (!r.nodots) r.bars.forEach((v, i) => { if (v) h += '<i data-i="' + i + '" class="n4-lgd' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:" + ((v - b0) / top * 100) + '%"></i>'; });
   return h;
 }
 const n4rng = (k, st) => { const R = N4P[k].i.ranges; return (n4wsd() && R[st.r + "_m"]) || R[st.r]; };
+// the heading over a graph: the range's own total, or the bar or point i with its date
+function n4head(cfg, r, i, avgOn) {
+  let u = r.unit === undefined ? cfg.unit : r.unit, lbl = r.label, val = r.value; const f = r.fv || n4fmt;
+  if (i != null) { lbl = r.tips[i]; val = f(r.bars[i]); if (r.pu) u = r.pu;   // 14.5: Workouts bars are minutes (or hours), the heading counts workouts
+    if (avgOn && r.line && r.av && r.av[i]) lbl += " · Average " + f(r.av[i]); }
+  if (val === "1" && u && /s$/.test(u)) u = u.slice(0, -1);
+  return "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
+}
 // the part of an inside page under the D W M 6M Y switch
 function n4inner(k) {
   const cfg = N4P[k].i, st = n4st(k), r = n4rng(k, st);
   const canAvg = !!r.avg && (cfg.avgRanges || []).indexOf(st.r) >= 0; if (!canAvg) st.avg = false;
-  const unit = r.unit === undefined ? cfg.unit : r.unit;
-  let lbl, val, u = unit, picked = false;
-  if (!st.avg && st.pick != null && r.tips && r.kind === "bars" && r.bars[st.pick]) { lbl = r.tips[st.pick]; val = n4fmt(r.bars[st.pick]); picked = true; }
-  else { st.pick = null; lbl = r.label; val = r.value; }
-  if (picked && r.pu) u = r.pu;   // 14.5: Workouts bars are minutes (or hours), the heading counts workouts
-  if (val === "1" && u && /s$/.test(u)) u = u.slice(0, -1);
-  let h = '<div class="n4-hd' + (picked ? " n4-pick" : "") + '"><span>' + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
+  if (st.avg || st.pick == null || !n4can(r) || !r.bars[st.pick]) st.pick = null;
+  let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + n4head(cfg, r, st.pick, false) + "</div>";
   h += '<div id="n4viz">' + (r.kind === "html" ? r.html : n4bars(r, st.avg, st.pick)) + "</div>";
   h += '<div id="n4pill">' + (canAvg ? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">Average</button>'
     : (r.pill !== undefined ? r.pill : (cfg.avgRanges && cfg.avgRanges.length ? '<div class="n4-pill n4-off">Average</div>' : ""))) + "</div>";
@@ -3945,13 +3959,39 @@ ACT.n4avg = () => {
   if (!ch || !pill || hadPick) return n4redraw();
   ch.classList.toggle("n4-avg", st.avg); pill.classList.toggle("n4-on", st.avg);
 };
-ACT.n4pick = (el, e) => {
-  const k = PAGE && PAGE.kind; if (!k || !e) return; const st = n4st(k), r = n4rng(k, st);
-  if (st.avg || !r.tips || r.kind !== "bars") return;
-  const rc = el.getBoundingClientRect(), i = Math.floor((e.clientX - rc.left) / rc.width * r.bars.length);
-  if (i < 0 || i >= r.bars.length || !r.bars[i]) return;
-  st.pick = st.pick === i ? null : i; N4STILL = true; n4redraw(); N4STILL = false;
+// 15.37 (Nit, 23 Dec): glide a finger along any graph, the same feel as the Strength graph. The number and the date follow
+// the finger live, jumping between days that have something (empty days are skipped); let go and the total comes back.
+// It works with Average on too. A quick tap still picks a bar and keeps it. Up and down still scrolls the page (pan-y).
+let N4G = null;
+function n4gAt(pl, r, x) {
+  const rc = pl.getBoundingClientRect(), p = (x - rc.left) / rc.width * r.bars.length; let k = -1, d = 1e9;
+  r.bars.forEach((v, i) => { const q = Math.abs(i + .5 - p); if (v && q < d) { d = q; k = i; } }); return k;
+}
+function n4gShow(i) {
+  const box = $("#n4in"), k = PAGE && PAGE.kind; if (!N4G || !box || N4G.k !== k || !N4P[k] || !N4P[k].i) return;
+  const cfg = N4P[k].i, st = n4st(k), r = n4rng(k, st), hd = $(".n4-hd", box), mk = $(".n4-mk", box), ch = $(".n4-ch", box); if (!hd || !mk || !ch) return;
+  hd.classList.toggle("n4-pick", i != null); hd.innerHTML = n4head(cfg, r, i, st.avg);
+  mk.innerHTML = i != null ? n4marks(r, i, st.avg) : ""; ch.classList.toggle("n4-gon", i != null);
+  $$(".n4-bars [data-i]", ch).forEach(b => b.classList.toggle("n4-sel", i != null && b.dataset.i === String(i)));
+}
+document.addEventListener("pointerdown", e => {
+  const pl = e.target.closest && e.target.closest(".n4-gl"), k = PAGE && PAGE.kind; if (!pl || e.button > 0 || N4G || !k || !N4P[k] || !N4P[k].i) return;
+  const st = n4st(k), i = n4gAt(pl, n4rng(k, st), e.clientX); if (i < 0) return;
+  N4G = { id: e.pointerId, k, x: e.clientX, t: Date.now(), i, was: st.pick, moved: false }; n4gShow(i);
+});
+document.addEventListener("pointermove", e => {
+  if (!N4G || N4G.id !== e.pointerId) return; const pl = $("#n4in .n4-gl"), k = PAGE && PAGE.kind; if (!pl || k !== N4G.k) return;
+  if (Math.abs(e.clientX - N4G.x) > 6) N4G.moved = true;
+  const i = n4gAt(pl, n4rng(k, n4st(k)), e.clientX); if (i >= 0 && i !== N4G.i) { N4G.i = i; n4gShow(i); }
+});
+const n4gEnd = e => {
+  if (!N4G || N4G.id !== e.pointerId) return; const G = N4G, st = N4P[G.k] && N4P[G.k].i ? n4st(G.k) : null;
+  if (!st || !PAGE || PAGE.kind !== G.k) { N4G = null; return; }
+  if (e.type === "pointercancel") st.pick = G.was;                                             // the finger was scrolling the page
+  else st.pick = !G.moved && Date.now() - G.t < 350 && !st.avg && G.was !== G.i ? G.i : null;   // a quick tap keeps the bar
+  n4gShow(st.pick); N4G = null;
 };
+document.addEventListener("pointerup", n4gEnd); document.addEventListener("pointercancel", n4gEnd);
 
 // ---------------------------------------------------------------------------
 // 14.2: the Training score page works for any day, like Apple Fitness's day page:
@@ -4140,6 +4180,20 @@ document.addEventListener("touchend", e => {
   const cur = PAGE.day || N4TODAY; n4goDay(n4add(cur, dx > 0 ? -1 : 1), dx > 0 ? -1 : 1);
 }, { passive: true });
 
+// 15.37: the calendar's own ring, measured from Apple's calendar: 38.8 pt wide, 8.3 pt thick, the round start sits right on
+// 12 o'clock, and when the end comes back round to the start a small shadow shows where it stops
+function n4calRing(f) {
+  const D = 38.8, w = 8.3, m = D / 2, r = (D - w) / 2, c = 2 * Math.PI * r; f = Math.max(0, Math.min(1, f || 0));
+  const ring = '" cx="' + m + '" cy="' + m + '" r="' + r + '" fill="none" stroke-width="' + w + '"';
+  let s = '<svg class="n4-crg n4-k-score" viewBox="0 0 ' + D + " " + D + '"><circle class="t' + ring + "/>";
+  if (f >= .999) s += '<circle class="a' + ring + "/>";
+  else if (f > 0) {
+    s += '<circle class="a' + ring + ' stroke-linecap="round" stroke-dasharray="' + (c * f).toFixed(2) + " " + c.toFixed(2) + '" transform="rotate(-90 ' + m + " " + m + ')"/>';
+    if (c * (1 - f) < w) { const at = (l, cl) => { const a = l / r - Math.PI / 2; return '<circle class="' + cl + '" cx="' + (m + r * Math.cos(a)).toFixed(2) + '" cy="' + (m + r * Math.sin(a)).toFixed(2) + '" r="' + w / 2 + '"/>'; };
+      s += at(c * f + .9, "s") + at(c * f, "e"); }
+  }
+  return s + "</svg>";
+}
 // ----- the ring calendar sheet (Apple Fitness's calendar), opened from the calendar button -----
 function n4calHTML() {
   const first = Object.keys(N4DAY).sort()[0], cur = (PAGE && PAGE.day) || N4TODAY;
@@ -4153,11 +4207,11 @@ function n4calHTML() {
     for (let k = 1; k <= n; k++) {
       const iso = n4iso(new Date(y, mo, k)), rec = N4DAY[iso], fu = iso > N4TODAY;
       h += '<button class="n4-cd' + (fu ? " n4-fu" : "") + (iso === N4TODAY ? " n4-td" : "") + (iso === cur ? " n4-cur" : "") + '"' + (rec && !fu ? ' data-a="n4calday" data-d="' + iso + '"' : "")
-        + "><b>" + k + "</b>" + n4dial(36, 6, rec && !fu ? rec.f : 0, "n4-k-score", false, true) + "</button>";
+        + "><b>" + k + "</b>" + n4calRing(rec && !fu ? rec.f : 0) + "</button>";
     }
     h += "</div></section>"; d = new Date(y, mo + 1, 1);
   }
-  return '<div class="n4 n4-calov" id="n4cal"><div class="n4-calsh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
+  return '<div class="n4 n4-calov n4-rcal" id="n4cal"><div class="n4-calsh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
     + '<div class="n4-calwk">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>";
 }
@@ -4172,9 +4226,10 @@ ACT.n4cal = () => {
   if ($("#n4cal")) return; haptic();
   document.body.insertAdjacentHTML("beforeend", n4calHTML());
   const ov = $("#n4cal"), sc = $("#n4calsc"), cur = (PAGE && PAGE.day) || N4TODAY;
-  // open on the month of the day you are looking at, with that week in view
   const el = sc.querySelector(".n4-cur") || sc.querySelector(".n4-td");
-  if (el) sc.scrollTop = Math.max(0, el.offsetTop - sc.clientHeight * .45);
+  // 15.37: like Apple, the month opens from its first day, with the last week of the month before it above
+  if (el) { const mo = el.closest(".n4-cm"), pv = mo.previousElementSibling, at = q => q.getBoundingClientRect().top - sc.getBoundingClientRect().top;
+    sc.scrollTop = Math.max(0, pv ? at(pv.querySelector(".n4-cg").lastElementChild) : at(mo)); }
   n4calTitle(); sc.addEventListener("scroll", n4calTitle, { passive: true });
   requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("n4-open")));
 };
@@ -4189,7 +4244,7 @@ ACT.n4calday = el => { const d = el.dataset.d; ACT.n4calx(); if (PAGE && PAGE.ki
 let N4EX = null, N4EY = 0, N4EDX = 0, N4ET = 0, N4EON = false;
 document.addEventListener("touchstart", e => {
   N4EX = null; N4EON = false; const t = e.touches[0];
-  if (!t || e.touches.length > 1 || !PAGE || !PAGE.kind || !(PAGE.kind.startsWith("n4") || PAGE.kind === "iwrec") || PAGE.kind === "n4score" || $("#n4cal") || (e.target.closest && e.target.closest(".r20-ch,.n4-seg"))) return;
+  if (!t || e.touches.length > 1 || !PAGE || !PAGE.kind || !(PAGE.kind.startsWith("n4") || PAGE.kind === "iwrec") || PAGE.kind === "n4score" || $("#n4cal") || (e.target.closest && e.target.closest(".r20-ch,.n4-seg,.n4-gl"))) return;
   N4EX = t.clientX; N4EY = t.clientY; N4EDX = 0; N4ET = Date.now();
 }, { passive: true });
 document.addEventListener("touchmove", e => {
@@ -5696,18 +5751,21 @@ function lvPage(key, unit, dayV, headOf, opts) {
   const D = LV_D, P = N4P[key]; if (!P || !P.i) return;
   const R = {}, o = opts || {}, avgT = (v, u) => (o.hours && u === "hr" ? v.toFixed(1) + " hr" : o.mins ? v.toFixed(1) + " min" : v.toFixed(1));
   const sum = ds => ds.reduce((a, d) => a + dayV(d), 0), heads = ds => headOf(ds);
-  const avg = (bars, label, u) => { const from = Math.max(0, bars.findIndex(v => v > 0)); const b = bars.slice(from); const v = b.length ? b.reduce((a, x) => a + x, 0) / b.length : 0; return { v, label, text: avgT(v, u), from }; };
+  const first = Object.keys(D).sort()[0] || N4REAL, avg = (bars, label, u, f0, to0) => {   // f0, to0: only days (or months) that have already happened count
+     const from = f0 != null ? f0 : Math.max(0, bars.findIndex(v => v > 0)); const b = bars.slice(from, to0); const v = b.length ? b.reduce((a, x) => a + x, 0) / b.length : 0; return { v, label, text: avgT(v, u), from }; };
   [0, 1].forEach(mon => {
     const B = lvBuckets(mon), sfx = mon ? "_m" : "", T = B.T, td = n4dt(T);
     // D: by hour today
     const hb = Array(24).fill(0); (D[T] ? D[T].sets : []).forEach(x => { const h = new Date(x.ts).getHours(); hb[h] += o.hourV ? o.hourV(x) : 1; });
     if (o.hourFix) o.hourFix(hb, T);
     if (!mon) R.D = lvRange("D", hb, .7, [0, .25, .5, .75, 1], [{ x: 0, t: "12 am" }, { x: .25, t: "6 am" }, { x: .5, t: "12 pm" }, { x: .75, t: "6 pm" }],
-      [...Array(24)].map((_, h) => h + ":00 to " + (h + 1) + ":00"), heads([T]), o.pu ? { pu: "min" } : null);
+      [...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)), heads([T]), o.pu ? { pu: "min" } : null);
     // W
-    R["W" + sfx] = lvRange("W", B.week.map(d => d > T ? 0 : dayV(d)), .7, [...Array(8)].map((_, i) => i / 7),
+    const wv = B.week.map(d => d > T ? 0 : dayV(d));
+    R["W" + sfx] = lvRange("W", wv, .7, [...Array(8)].map((_, i) => i / 7),
       B.week.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), B.week.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
-      heads(B.week.filter(d => d <= T)), o.pu ? { pu: "min" } : null);
+      heads(B.week.filter(d => d <= T)),
+      Object.assign({ avg: avg(wv, "Daily average", "min", Math.max(0, B.week.findIndex(d => d >= first)), B.week.indexOf(T) + 1) }, o.pu ? { pu: "min" } : {}));   // 15.37: Average works on W too
     // M: the last 30 days, a line at the start of each week
     const mb = B.month.map(dayV), ws = B.month.map((d, i) => n4dt(d).getDay() === mon ? i : -1).filter(i => i >= 0);
     R["M" + sfx] = lvRange("M", mb, .66, ws.map(i => i / 30).concat([1]), ws.map(i => ({ x: i / 30, t: String(n4dt(B.month[i]).getDate()) })),
@@ -5723,10 +5781,10 @@ function lvPage(key, unit, dayV, headOf, opts) {
       const yd = m => Object.keys(D).filter(d => d.slice(0, 7) === m);
       const yb = B.yr.map(m => { const v = sum(yd(m)); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
       R.Y = lvRange("Y", yb, .62, [...Array(13)].map((_, i) => i / 12), B.yr.map((m, i) => ({ x: i / 12, t: N4MON[i][0] })), B.yr.map((m, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()),
-        heads(B.yr.flatMap(yd)), Object.assign({ avg: avg(yb, "Monthly average", o.hours ? "hr" : "") }, o.hours ? { pu: "hr" } : {}));
+        heads(B.yr.flatMap(yd)), Object.assign({ avg: avg(yb, "Monthly average", o.hours ? "hr" : "", null, td.getMonth() + 1) }, o.hours ? { pu: "hr" } : {}));
     }
   });
-  P.i.ranges = R; P.i.unit = unit;
+  P.i.ranges = R; P.i.unit = unit; P.i.avgRanges = ["W", "M", "6M", "Y"];
   if (o.below) P.i.below = o.below();
 }
 let LV_D = {};
@@ -5742,7 +5800,7 @@ function lvPages(D) {
   const mw = x => (N4XMUS[lvExName(x.exId)] || {}), r1 = v => Math.round(v * 2) / 2;
   Object.keys(N4MUS).forEach(k => {
     const key = "n4m_" + k, of = d => r1(D[d] ? D[d].sets.reduce((a, x) => a + (brainSetCounts(x) ? (mw(x)[k] || 0) : 0), 0) : 0);   // 15.32: hard sets only (T1)
-    N4P[key] = { h: N4PL.n4lats.h.replace("<h1>Lats</h1>", "<h1>" + N4MUS[k] + "</h1>"), c: N4PL.n4lats.c, i: { unit: "sets", avgRanges: ["M", "6M", "Y"], def: "W" } };
+    N4P[key] = { h: N4PL.n4lats.h.replace("<h1>Lats</h1>", "<h1>" + N4MUS[k] + "</h1>"), c: N4PL.n4lats.c, i: { unit: "sets", def: "W" } };
     lvPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), { hourV: x => brainSetCounts(x) ? (mw(x)[k] || 0) : 0, below: () => lvBelow("mus", k) });
   });
 }
@@ -5754,7 +5812,7 @@ function lvRangeDays(r) {
   if (r === "D") return [T];
   if (r === "W") { const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)); return [...Array(7)].map((_, i) => n4add(w0, i)).filter(d => d <= T); }
   if (r === "M") return [...Array(30)].map((_, i) => n4add(T, i - 29));
-  if (r === "6M") return [...Array(182)].map((_, i) => n4add(T, i - 181));
+  if (r === "6M") { const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)), out = []; for (let d = n4add(w0, -175); d <= T; d = n4add(d, 1)) out.push(d); return out; }   // the same 26 weeks as the graph
   return Object.keys(LV_D).filter(d => d.slice(0, 4) === T.slice(0, 4));
 }
 const LV_TITLE = { D: "Today", W: "This week", M: "Last 30 days", "6M": "Last 6 months", Y: "This year" };
@@ -5772,14 +5830,39 @@ function lvExRows(ds, cap, mus) {
       + per[id] + (per[id] === 1 ? " set" : " sets") + "</em>" + LV_RCH + "</a>";
   }).join("");
 }
-function lvSesRows(ds, cap) {
-  const all = []; ds.forEach(d => { if (LV_D[d]) Object.values(LV_D[d].ses).forEach(s => all.push(s)); });
-  return all.sort((a, b) => a.startTs < b.startTs ? 1 : -1).slice(0, cap || 60).map(lvSesRow).join("");
+const lvSes = ds => { const all = []; ds.forEach(d => { if (LV_D[d]) Object.values(LV_D[d].ses).forEach(s => all.push(s)); }); return all.sort((a, b) => a.startTs < b.startTs ? 1 : -1); };
+const lvSesRows = ds => lvSes(ds).map(lvSesRow).join("");
+// 15.37 (Nit, 23 Dec): 6M and Y show one row per month; a tap opens that month's workouts on their own page
+const lvPl = (n, w) => n4fmt(n) + " " + w + (n === 1 ? "" : "s");
+function lvMonSum(ses) {
+  let sets = 0, min = 0; ses.forEach(s => { const x = sessionSets(s.id); sets += x.filter(z => !z.w).length; min += lvMins(s, x); });
+  return { n: ses.length, sets, time: min < 60 ? min + " min" : Math.round(min / 60) + " hr" };
 }
+const lvMonName = m => N4MON[+m.slice(5) - 1] + (m.slice(0, 4) === N4REAL.slice(0, 4) ? "" : " " + m.slice(0, 4));
+function lvMonRows(ds, kind, r) {
+  const by = {}; lvSes(ds).forEach(s => { const m = s.d.slice(0, 7); (by[m] = by[m] || []).push(s); });
+  return Object.keys(by).sort().reverse().map(m => {
+    const x = lvMonSum(by[m]), w = kind === "work", a = lvPl(x.n, "workout"), b = lvPl(x.sets, "set");
+    return '<button class="n4-li n4-mr" data-a="lvMon" data-m="' + m + '" data-r="' + r + '" data-w="' + (w ? 1 : 0) + '"><div class="n4-m"><b>' + lvMonName(m) + "</b><span>" + (w ? b : a) + ", " + x.time + "</span></div><em>" + (w ? a : b) + "</em>" + LV_RCH + "</button>";
+  }).join("");
+}
+ACT.lvMon = el => { haptic(); openPage({ kind: "n4mon", m: el.dataset.m, r: el.dataset.r, w: +el.dataset.w }); };
+N4V.n4mon = () => {
+  const p = PAGE.w ? "n4workouts" : "n4sets", ds = lvRangeDays(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m), ses = lvSes(ds), x = lvMonSum(ses);
+  const v = PAGE.w ? [x.n, "workout"] : [x.sets, "set"];
+  return n4wrap(p, N4P[p].h.replace(/<h1>[^<]*<\/h1>/, "<h1>" + N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4) + "</h1>").replace('<div id="app"></div>',
+    '<div class="n4-hd"><span>Total</span><b>' + n4fmt(v[0]) + "<small>" + v[1] + (v[0] === 1 ? "" : "s") + "</small></b></div>"
+    + '<h2 class="n4-sh">Workouts</h2><div class="n4-list">' + (ses.map(lvSesRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') + '</div><div style="height:50px"></div>'));
+};
+// going back from a month or a workout lands on the same row you left, not at the top
+{ const back = k => /^n4(sets|ex|workouts|mon|m_\w+)$/.test(k || "");
+  const _op = openPage; openPage = function () { if (PAGE && back(PAGE.kind)) PAGE._y = $("#page").scrollTop; return _op.apply(this, arguments); };
+  const _pb = ACT.pageBack; ACT.pageBack = function () { const r = _pb.apply(this, arguments), pg = $("#page");
+    if (PAGE && PAGE._y && back(PAGE.kind)) { pg.querySelectorAll(".n4-list").forEach(l => { l.style.contentVisibility = "visible"; }); pg.scrollTop = PAGE._y; } return r; }; }
 function lvBelow(kind, mus) {
   const out = {};
   N4RK.forEach(r => {
-    const ds = lvRangeDays(r), t = LV_TITLE[r], ses = lvSesRows(ds, r === "Y" || r === "6M" ? 60 : 40), ex = lvExRows(ds, 40, mus);
+    const ds = lvRangeDays(r), t = LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
     const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
     if (!NF_DEMO && !ses && !ex) { out[r] = kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r4/m-' + mus + '.webp" alt=""></div>' : ""; return; }   // 15.27: nothing logged, no list
     if (kind === "mus") out[r] = (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r4/m-' + mus + '.webp" alt=""></div>' : "")
@@ -5805,7 +5888,7 @@ function lvScale() {
   const lbl = last === T ? "Today" : last ? LV_SAB[n4dt(last).getDay()] + " " + n4dt(last).getDate() + " " + LV_MAB[n4dt(last).getMonth()] : "Today";
   const trail = vals => vals.map((v, i) => { if (!v) return 0; const w = vals.slice(Math.max(0, i - 6), i + 1).filter(Boolean); return Math.round(w.reduce((a, b) => a + b, 0) / w.length * 1000) / 1000; });
   const mk = (bars, xl, vl, tips) => { const nz = bars.filter(Boolean), lo = Math.floor(Math.min(...nz, lv || 60) - 1), hi = Math.ceil(Math.max(...nz, lv || 60) + 1), mx = hi + ((hi - lo) % 2);
-    return { kind: "bars", line: true, nodots: true, label: lbl, value: lv ? lv.toFixed(1) : "--", bars, av: trail(bars), min: lo, max: mx, ticks: [lo, (lo + mx) / 2, mx], bw: .66, xl, vl, tips, avg: { v: 0, text: "", label: "Average" } }; };
+    return { kind: "bars", line: true, nodots: true, label: lbl, value: lv ? lv.toFixed(1) : "--", fv: v => v.toFixed(1), bars, av: trail(bars), min: lo, max: mx, ticks: [lo, (lo + mx) / 2, mx], bw: .66, xl, vl, tips, avg: { v: 0, text: "", label: "Average" } }; };
   const mean = ds => { const v = ds.map(d => m[d]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : 0; };
   const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)), wk = [...Array(7)].map((_, i) => n4add(w0, i));
   const W = mk(wk.map(d => d > T ? 0 : (m[d] || 0)), wk.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), [...Array(8)].map((_, i) => i / 7), wk.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]));
@@ -7221,19 +7304,23 @@ function iwN4Build(key) {
   const step = bw ? 1 : 2.5;
   const nice = (lo, hi) => { const pad = Math.max(step, (hi - lo) * .3); let a = Math.floor((lo - pad) / step) * step, b = Math.ceil((hi + pad) / step) * step; if (a < 0) a = 0; if (b - a < 2 * step) b = a + 2 * step; if (((b - a) / step) % 2) b += step; return [a, b]; };
   const lineOf = (vals, extra) => {
-    const got = vals.filter(v => v), [lo, hi] = got.length ? nice(Math.min(...got), Math.max(...got)) : [0, 10];
-    const av = []; let seen = []; vals.forEach(v => { if (v) { seen.push(v); if (seen.length > 4) seen.shift(); } av.push(v ? seen.reduce((a, b) => a + b) / seen.length : 0); });
-    return Object.assign({ kind: "bars", line: true, nodots: got.length >= 5, label: bw ? "Most reps" : "Estimated max", value: got.length ? fv(Math.max(...got)) : "0", bars: vals, av, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6,
-      avg: got.length > 1 ? { v: 0, label: "Average", text: "" } : undefined, empty: got.length ? undefined : "No workouts in this time" }, extra);
+    const got = vals.filter(v => v), av = [], pre = (extra && extra._pre) || []; let seen = pre.slice();
+    vals.forEach(v => { if (v) { seen.push(v); if (seen.length > 4) seen.shift(); } av.push(v ? seen.reduce((a, b) => a + b) / seen.length : 0); });
+    const all = got.concat(av.filter(v => v)), [lo, hi] = got.length ? nice(Math.min(...all), Math.max(...all)) : [0, 10];
+    return Object.assign({ kind: "bars", line: true, nodots: got.length >= 5, label: bw ? "Most reps" : "Estimated max", value: got.length ? fv(Math.max(...got)) : "0", fv, bars: vals, av, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6,
+      avg: got.length > (extra && extra._pre ? 0 : 1) ? { v: 0, label: "Average", text: "" } : undefined, empty: got.length ? undefined : "No workouts in this time" }, extra);
   };
-  const slot = (days, xl, vl) => { const vals = days.map(g => { let v = 0; g.forEach(d => { if (by[d]) v = Math.max(v, ev(by[d])); }); return Math.round(v * 10) / 10; });
+  const slot = (days, xl, vl, pre) => { const vals = days.map(g => { let v = 0; g.forEach(d => { if (by[d]) v = Math.max(v, ev(by[d])); }); return Math.round(v * 10) / 10; });
     const list = hist.filter(x => x.d >= days[0][0] && x.d <= days[days.length - 1][days[days.length - 1].length - 1]);
-    return lineOf(vals, { xl, vl, _list: list }); };
+    // 15.37: the date shown while a finger glides is the day of that point's best workout
+    const tips = days.map((g, i) => { let t = "", v = 0; g.forEach(d => { if (by[d] && ev(by[d]) > v) { v = ev(by[d]); t = d; } }); return t ? fmtD(t) : ""; });
+    return lineOf(vals, { xl, vl, tips, _list: list, _pre: pre }); };
   const day = d => [d], wk0 = n4mon0(T), R = {};
   const last = hist[hist.length - 1], ls = last.sets;
-  R.D = lineOf(ls.map(z => bw ? z.reps : Math.round(iwE1v(z) * 10) / 10), { nodots: false, label: last.d === T ? "Today" : fmtD(last.d), xl: ls.map((z, i) => ({ x: (i + .5) / ls.length, t: "Set " + (i + 1), c: 1 })), vl: [], avg: undefined, _list: [last] });
+  R.D = lineOf(ls.map(z => bw ? z.reps : Math.round(iwE1v(z) * 10) / 10), { nodots: false, tips: ls.map((z, i) => "Set " + (i + 1) + " · " + setTxt(z)), label: last.d === T ? "Today" : fmtD(last.d), xl: ls.map((z, i) => ({ x: (i + .5) / ls.length, t: "Set " + (i + 1), c: 1 })), vl: [], avg: undefined, _list: [last] });
   const wd = [...Array(7)].map((_, i) => n4add(wk0, i)), wdn = wd.map(d => N4WD[n4dt(d).getDay()].slice(0, 3));
-  R.W = slot(wd.map(day), wd.map((d, i) => ({ x: i / 7, t: wdn[i], on: d === T })), [...Array(8)].map((_, i) => i / 7));
+  R.W = slot(wd.map(day), wd.map((d, i) => ({ x: i / 7, t: wdn[i], on: d === T })), [...Array(8)].map((_, i) => i / 7),
+    hist.filter(x => x.d < wd[0]).slice(-3).map(ev));   // 15.37: a week often has one workout of an exercise, so its Average counts the 3 before it
   const md = [...Array(30)].map((_, i) => n4add(T, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === n4wsd() ? i : -1).filter(i => i >= 0);
   R.M = slot(md.map(day), mon.map(i => ({ x: i / 30, t: String(n4dt(md[i]).getDate()) })), mon.map(i => i / 30).concat([1]));
   const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));
