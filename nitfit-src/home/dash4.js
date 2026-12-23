@@ -69,7 +69,7 @@ function n4line(r, n, b0, top, pick) {
   if (!r.nodots) r.bars.forEach((v, i) => { if (v) h += '<i data-i="' + i + '" class="n4-lgd' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:" + ((v - b0) / top * 100) + '%"></i>'; });
   return h;
 }
-const n4pday = k => PAGE && PAGE.kind === k && PAGE.day && PAGE.day !== N4TODAY && N4P[k].i.dayR ? PAGE.day : null;   // 15.38: D for the day you came from
+const n4pday = k => PAGE && PAGE.kind === k && PAGE.day && PAGE.day !== N4TODAY && N4P[k].i.dayR ? PAGE.day : null;   // 15.39: D for the day you came from
 const n4rng = (k, st) => { const R = N4P[k].i.ranges, d = st.r === "D" && n4pday(k); if (d) return N4P[k].i.dayR(d); return (n4wsd() && R[st.r + "_m"]) || R[st.r]; };
 // the heading over a graph: the range's own total, or the bar or point i with its date
 function n4head(cfg, r, i, avgOn) {

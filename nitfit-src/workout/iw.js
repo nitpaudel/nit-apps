@@ -2024,7 +2024,7 @@ function iwSumData(s) {
       pr = bw ? top.reps > pb.reps : (top.kg || 0) > (pb.kg || 0) || ((top.kg || 0) === (pb.kg || 0) && top.reps > pb.reps); }
     if (pr) prs.push({ id, n: e.n, top, bw });
     return { id, n: e.n, sets: L.length, top, bw, pr }; });
-  const ms = sesTime(s).ms;   // 15.38: from the first set to the last
+  const ms = sesTime(s).ms;   // 15.39: from the first set to the last
   const plan = (s.items || []).reduce((a, it) => a + (it.n || 0), 0);
   return { sets: sets.length, vol, reps, ex, prs, mus, ms, plan, score: plan ? Math.min(1, sets.length / plan) : 1 };
 }
@@ -2059,7 +2059,7 @@ ACT.wsOpen = el => openPage({ kind: "wsum", id: el.dataset.id });
 { const _fn22 = finishNow; finishNow = function () { const s = activeSession(); const id = s && s.id; _fn22.apply(this, arguments); if (id && S.sessions[id]) { PAGE = null; STACK = []; openPage({ kind: "wsum", id }); } }; }
 
 // =====================================================================================
-// 15.38 (Nit, 23 Dec): one workout from a list, drawn new. The page is a picture first: the front and back of the body with
+// 15.39 (Nit, 23 Dec): one workout from a list, drawn new. The page is a picture first: the front and back of the body with
 // only the muscles this workout trained lit up, the name, three numbers, then one quiet row per exercise.
 // The sets are behind a tap: a row opens and shows each set's weight and reps side by side.
 // =====================================================================================

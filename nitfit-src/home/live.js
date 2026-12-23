@@ -26,7 +26,7 @@ function lvDays() {
   });
   return days;
 }
-const lvMins = s => sesMins(s);   // 15.38: first set to last set (sesTime in app/ui.js)
+const lvMins = s => sesMins(s);   // 15.39: first set to last set (sesTime in app/ui.js)
 const lvExName = id => (getEx(id) || {}).n || id;
 const lvSesName = s => s.name || (DAYS[s.dayKey] || {}).name || "Workout";
 
@@ -131,7 +131,7 @@ function lvPages(D) {
   const setsOf = d => D[d] ? D[d].sets.length : 0, exOf = d => D[d] ? new Set(D[d].sets.map(x => x.exId)).size : 0;
   const sesOf = d => D[d] ? Object.values(D[d].ses) : [], minsOf = d => sesOf(d).reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0);
   lvPage("n4sets", "sets", setsOf, ds => ds.reduce((a, d) => a + setsOf(d), 0), { below: d => lvBelow("sets", null, d) });
-  lvPage("n4ex", "exercises", exOf, ds => ds.reduce((a, d) => a + exOf(d), 0), { below: d => lvBelow("ex", null, d), hourV: () => 0,   // 15.38: an hour's bar counts the exercises you started then, not their sets
+  lvPage("n4ex", "exercises", exOf, ds => ds.reduce((a, d) => a + exOf(d), 0), { below: d => lvBelow("ex", null, d), hourV: () => 0,   // 15.39: an hour's bar counts the exercises you started then, not their sets
     hourFix: (hb, d) => { const seen = {}; (D[d] ? D[d].sets.slice() : []).sort((a, b) => a.ts < b.ts ? -1 : 1).forEach(x => { if (!seen[x.exId]) { seen[x.exId] = 1; hb[new Date(x.ts).getHours()]++; } }); } });
   lvPage("n4workouts", "workouts", minsOf, ds => ds.reduce((a, d) => a + sesOf(d).length, 0),
     { pu: 1, hours: 1, mins: 1, hourV: () => 0, hourFix: (hb, T) => sesOf(T).forEach(s => { hb[new Date(sesTime(s).a).getHours()] += lvMins(s, sessionSets(s.id)); }), below: d => lvBelow("work", null, d) });
@@ -186,7 +186,7 @@ function lvMonRows(ds, kind, r) {
   }).join("");
 }
 ACT.lvMon = el => { haptic(); openPage({ kind: "n4mon", m: el.dataset.m, r: el.dataset.r, w: +el.dataset.w }); };
-// 15.38 (Nit, 23 Dec): M shows Week 1 to Week 4 the same way. The graph has 30 days, so the two oldest weeks have 8 days and
+// 15.39 (Nit, 23 Dec): M shows Week 1 to Week 4 the same way. The graph has 30 days, so the two oldest weeks have 8 days and
 // the two newest 7: every day of the graph is in exactly one week. A tap opens that week.
 const lvWeeks = () => { const d = lvRangeDays("M"); return [d.slice(0, 8), d.slice(8, 16), d.slice(16, 23), d.slice(23)]; };
 function lvSpan(ds) { const a = n4dt(ds[0]), b = n4dt(ds[ds.length - 1]), m = x => " " + LV_MAB[x.getMonth()]; return a.getDate() + (a.getMonth() === b.getMonth() ? "" : m(a)) + " to " + b.getDate() + m(b); }
@@ -225,7 +225,7 @@ function lvBelow(kind, mus, day) {   // day: only the D list, for that day
   if (day) return out.D;
   out.all = out.W; return out;
 }
-// 15.38 (Nit, 23 Dec): Sets, Exercises and Workouts opened from a day's Training score page show that day on D, not today.
+// 15.39 (Nit, 23 Dec): Sets, Exercises and Workouts opened from a day's Training score page show that day on D, not today.
 // From Home, D is today: what you logged stays until midnight, then it's empty until you train again.
 { const _go = ACT.n4go; ACT.n4go = function (el) {
     const k = el.dataset.k; if (!PAGE || PAGE.kind !== "n4score" || !/^n4(sets|ex|workouts|m_\w+|lats|sdelts)$/.test(k)) return _go.apply(this, arguments);

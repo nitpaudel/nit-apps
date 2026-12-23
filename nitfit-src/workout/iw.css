@@ -1202,7 +1202,7 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .dp-nav{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center}
 .dp-hd{position:relative;min-height:150px;padding:10px 4px 0;overflow:visible}
 .dp-art{position:absolute;right:-8px;top:-2px;height:196px;width:auto;opacity:.92;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent),linear-gradient(90deg,transparent,#000 30%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,#000 62%,transparent);z-index:0}
-/* 15.38: legs hang under the button, big enough to see, and melt away above the numbers */
+/* 15.39: legs hang under the button, big enough to see, and melt away above the numbers */
 .dp-art.l{height:270px;top:-14px;right:0;-webkit-mask-image:linear-gradient(180deg,#000 40%,transparent 68%);-webkit-mask-composite:source-over;mask-image:linear-gradient(180deg,#000 40%,transparent 68%)}
 .dp-ey{position:relative;z-index:1;display:block;margin-top:34px;font:600 13px var(--sans);letter-spacing:.3px;text-transform:uppercase;color:var(--d1)}
 .dp-hd h1{position:relative;z-index:1;font:700 34px/1.08 var(--sans);letter-spacing:-.5px;margin:4px 0 0;max-width:62%}
@@ -1340,7 +1340,7 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .w23-grid b{font:500 34px/1.12 var(--iwr);color:var(--d1);font-variant-numeric:tabular-nums;letter-spacing:-.4px}
 .w23-grid b small{font:700 22px var(--iwr);margin-left:2px}
 .w23-end{height:calc(var(--sab) + 44px)}
-/* ===== 15.38 one workout from a list: a picture first, three numbers, one row per exercise, sets behind a tap ===== */
+/* ===== 15.39 one workout from a list: a picture first, three numbers, one row per exercise, sets behind a tap ===== */
 .wl{position:relative;display:flow-root;min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
 .wl:before{content:"";position:absolute;left:0;right:0;top:0;height:470px;background:radial-gradient(75% 52% at 50% 44%,color-mix(in oklab,var(--d2) 26%,transparent),transparent 100%);pointer-events:none}
 .wl-nav{position:sticky;top:0;z-index:5;height:0}

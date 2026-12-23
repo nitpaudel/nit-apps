@@ -39,7 +39,7 @@ function w7kind(k) {
 function w7pic(k) {
   const kind = w7kind(k); if (kind === "rest") return "rest";
   let key = kind;
-  // 15.38 (Nit): Legs A shows the front of the legs, Legs B the back. Any other leg plan goes by the day's first exercise
+  // 15.39 (Nit): Legs A shows the front of the legs, Legs B the back. Any other leg plan goes by the day's first exercise
   if (kind === "legs") { const f = planFor(k).map(it => tagsOf(it.ex)[0]).find(m => ["Quads", "Hamstrings", "Glutes"].includes(m)); key = k === "legsA" || k === "legsB" ? k : f === "Hamstrings" || f === "Glutes" ? "legsB" : "legsA"; }
   const abs = planFor(k).some(it => ["Abs", "Obliques"].includes(tagsOf(it.ex)[0]));
   return key + (abs && (key === "chest" || key === "legsA") ? "-abs" : "");
@@ -61,7 +61,7 @@ const W7SUNRISE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.6a
 const W7SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></g></svg>';
 function w7restIcon() { const h = new Date().getHours(); return h >= 5 && h < 12 ? ["sunrise", W7SUNRISE] : h >= 12 && h < 18 ? ["sun", W7SUN] : ["moon", W7MOON]; }
 const W7AMB = { back: "98 86 255", chest: "232 40 96", legs: "236 128 28", rest: "150 150 160" };
-// 15.38: the pictures are unpacked ahead of time, so a card and its day page never wait for them
+// 15.39: the pictures are unpacked ahead of time, so a card and its day page never wait for them
 const W7PICS = [];
 let W7WARM = 0;
 function w7warm() { if (W7WARM++) return; ["back", "chest", "chest-abs", "legsA", "legsA-abs", "legsB"].forEach(n => { const im = new Image(); im.src = "w8/card-" + n + ".webp"; W7PICS.push(im); if (im.decode) im.decode().catch(() => {}); }); }
@@ -118,7 +118,7 @@ function w7pos(n) {
   for (let i = 0; i < n; i++) {
     t.push(y);
     const open = i === W7OPEN && !W7FOLD;
-    // 15.38: a closed card stays as tall as the cards over it can hide, so opening it mostly just slides them away
+    // 15.39: a closed card stays as tall as the cards over it can hide, so opening it mostly just slides them away
     hh.push(open ? W7OPEN_H : i === n - 1 ? W7SH : Math.min(W7OPEN_H, W7PEEK * (n - 1 - i) + 60));
     y += open ? W7OPEN_H + W7GAP : W7PEEK;
   }
@@ -133,7 +133,7 @@ function w7lay() {
   w.classList.toggle("w7-folded", W7FOLD);
   w.style.height = p.h + "px";
   const a = document.getElementById("w7amb"); if (a) { const k = cs[W7OPEN].className.match(/w7-(back|chest|legs|rest)/); a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest"))); }
-  // 15.38: the page only moves when the open card would be cut off, and only as far as it needs
+  // 15.39: the page only moves when the open card would be cut off, and only as far as it needs
   const m = $("#main"), r = w.getBoundingClientRect(), top = r.top + p.t[W7OPEN], over = top + W7OPEN_H - (innerHeight - 110);
   if (m && !W7FOLD && (top < 90 || over > 0)) m.scrollTo({ top: m.scrollTop + (top < 90 ? top - 100 : over), behavior: "smooth" });
 }

@@ -712,7 +712,7 @@ function npCal(ym, hit) {
 // ---- shared maths ----
 function setsIn(from, to, filter) { return Object.values(S.sets).filter(x => !x.w && x.d >= from && x.d <= to && (!filter || filter(x))); }
 function finSessions() { return sessionsSorted().filter(s => s.endTs && sessionSets(s.id).length); }
-// 15.38 (Nit, 23 Dec): the time of a workout, one answer for the whole app. It counts from the first set to the last set you
+// 15.39 (Nit, 23 Dec): the time of a workout, one answer for the whole app. It counts from the first set to the last set you
 // ticked, so a workout left open can't grow. A gap of more than 45 minutes between two sets is time away and isn't counted.
 // Worked out from the log each time; nothing saved is changed. ms = the time, a and b = when the first and last set were done.
 const SES_AWAY = 45 * 60000;

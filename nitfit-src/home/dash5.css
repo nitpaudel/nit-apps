@@ -98,14 +98,14 @@
 .w7x .w5-ib{background:rgba(255,255,255,.09);position:relative;z-index:2}
 .w7x .w5-ib svg{width:20px;height:20px}
 .w7x .n4-dhead{position:relative;z-index:2}
-/* 15.38: the light behind the cards: one ready-made soft light per colour (no live blur, which made the phone work hard) */
+/* 15.39: the light behind the cards: one ready-made soft light per colour (no live blur, which made the phone work hard) */
 .w7-amb{position:absolute;left:-50%;top:-80px;width:200%;height:760px;pointer-events:none;z-index:0}
 .w7-amb i{position:absolute;inset:0;opacity:0;transition:opacity .3s ease-out;background:radial-gradient(closest-side,rgb(var(--a)/.2) 0%,rgb(var(--a)/.17) 30%,rgb(var(--a)/.09) 58%,rgb(var(--a)/.03) 80%,transparent 100%)}
 .w7-amb i.on{opacity:1;transition-duration:.12s}
 .w7-wal{position:relative;z-index:1;margin:10px 16px 0;transition:height .42s cubic-bezier(.32,.72,0,1)}
 .w7-c{position:absolute;left:0;right:0;top:0;border-radius:22px;overflow:hidden;cursor:pointer;color:#fff;-webkit-tap-highlight-color:transparent;
   box-shadow:0 -10px 24px -8px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.08)}
-/* 15.38 (Nit, 23 Dec): like Apple Wallet. The light, picture, title and button hang from the top of the card, always drawn, and the
+/* 15.39 (Nit, 23 Dec): like Apple Wallet. The light, picture, title and button hang from the top of the card, always drawn, and the
    cards slide over each other, so nothing fades in late or moves up inside a card. */
 .w7-c{will-change:transform}
 .w7-anim .w7-c{transition:transform .42s cubic-bezier(.32,.72,0,1),height .42s cubic-bezier(.32,.72,0,1),box-shadow 0s .42s}
