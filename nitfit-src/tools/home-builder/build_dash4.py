@@ -456,7 +456,7 @@ doc('a-scale', '<div class="pg glow k-scale scalepg">' + nav('Scale weight', '<a
 # 14.6: calendar and share buttons like the Training score page (Nit, 13 Dec: on the Weigh-in page only)
 wnav = ('<div class="snav"><a class="circ" href="a-dash.html" data-back="a-dash.html" aria-label="Back">' + BACK + '</a><div class="tt">Weigh-in</div>'
         '<div class="caps"><i data-a="n4wcal" aria-label="Calendar">' + CAL + '</i><i data-a="n4wshare" aria-label="Share">' + SHARE + '</i></div></div>')
-doc('a-weighin', '<div class="pg k-weigh wipg">' + wnav + '<div id="n4wi"></div><a class="card row k-weigh wscl" href="a-scale.html"><b class="ct">Scale weight</b><span class="rv">' + RCH + '</span></a><div style="height:30px"></div></div>')
+doc('a-weighin', '<div class="pg k-weigh wipg">' + wnav + '<div id="n4wi"></div></div>')
 EXTRA_JS = globals().get('EXTRA_JS', '') + 'const N4WT = ' + json.dumps({d.isoformat(): v for d, v in sorted(wt.items())}, separators=(',', ':')) + ';\n'
 
 

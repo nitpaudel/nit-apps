@@ -10,7 +10,7 @@
   --c-score:color(display-p3 .924 .400 .130);--c-work:color(display-p3 .924 .400 .130);
   --c-sets:color(display-p3 .708 .433 .831);--c-ex:color(display-p3 .216 .751 .824);
   --c-steps:color(display-p3 .558 .560 .912);--c-dist:color(display-p3 .419 .659 .961);--c-elev:color(display-p3 .835 .684 .306);
-  --c-weigh:color(display-p3 .386 .838 .787);--c-body:color(display-p3 .853 .405 .583);--c-move:color(display-p3 .924 .400 .130)}}
+  --c-body:color(display-p3 .853 .405 .583);--c-move:color(display-p3 .924 .400 .130)}}
 /* 14.2: calendar sheet and day-change slide */
 .n4.n4-calov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0);transition:background .38s ease}
 .n4.n4-calov.n4-open{background:rgba(0,0,0,.45)}
@@ -22,9 +22,9 @@
 /* 14.4: the ring arrow rides the tip all the way, then pops once when the ring has filled */
 @keyframes n4pop{0%{transform:scale(1)}45%{transform:scale(1.4)}100%{transform:scale(1)}}
 .n4 .n4-pop{animation:n4pop .42s cubic-bezier(.3,1.4,.5,1) .9s 1 both}
-/* 14.5: the Weigh-in month slides when it changes */
-.n4 .n4-wimg.n4-inl{animation:n4inl .34s cubic-bezier(.25,1,.5,1)}
-.n4 .n4-wimg.n4-inr{animation:n4inr .34s cubic-bezier(.25,1,.5,1)}
+/* 15.38: the Weigh-in week slides when it changes */
+.n4 .n4-wwp.n4-inl{animation:n4inl .34s cubic-bezier(.25,1,.5,1)}
+.n4 .n4-wwp.n4-inr{animation:n4inr .34s cubic-bezier(.25,1,.5,1)}
 /* 14.7: Calories use the Training score's own orange (Nit: the lighter one read as yellow) */
 .n4{--c-move:var(--c-score)}
 /* 14.7 smooth graphs, Apple style: bars rise and lines draw with the ring's own easing (quick start, slow

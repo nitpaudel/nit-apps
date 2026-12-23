@@ -258,3 +258,29 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
   The graph (`.n4-gl`) is `touch-action: pan-y` and the back swipe ignores it. Each range needs `tips`; `fv` formats its numbers.
 - Average works on W: days of this week so far (Y: months so far). Exercise History W: one workout is averaged with the 3 before it.
   Exercise History W list now covers the same last 7 days as its graph.
+
+## 15.38 (23 Dec 2026): Weigh-in and Scale weight, brand new, in green
+- One colour line for both pages and every weight card: `--c-weight` at the top of tools/home-builder/dash4.src.css
+  (Apple's green #30D158). Change it there, run the build, done. `--c-weigh` and `--c-scale` only point to it.
+- Weigh-in (home/dash4.js, block "15.38"): the picked day's number (`n4whero`), a ruler (`n4wruler`, a real scrolling strip,
+  9 pt = 0.1 kg, `n4wscroll` reads it, `n4wgo` moves it), Save / Edit (`n4wbtn`), seven days as a graph (`n4wweek`: tap any
+  day, slide to glide, < > for other weeks), one list (`n4wlist`). `PAGE.wv` holds a weight set on the ruler until Save;
+  picking another day drops it. Tapping the number or Edit opens the old entry sheet (type, change the date, delete).
+- Its calendar sheet: plain numbers, a small dot under each day with a weight, the picked day filled.
+- Scale weight (home/live.js `lvScale`): W is now the last 7 days; tighter scale; `fill` (soft area) and `rings` in
+  `n4line`; two tiles (`r.tiles`: Average, which switches the average line on and off, and Change over the range).
+- `lvFood`: the brain's advice (`brainFood`, nothing in its maths changed) as one short card; ideas open in a sheet.
+- Deleting a weigh-in removes every earlier edit of that day too (before, the older number came back).
+
+## 15.39 (23 Dec 2026): Workout tab like Wallet, one-workout page, workout time, D for any day, week rows
+- Workout tab cards (home/dash5.js `w7pos`, `w7lay`; styles `.w7-*` in dash5.css): everything on a card hangs from its top
+  and is always drawn; cards only slide over each other (.42 s, no fades). The light behind is one ready gradient per colour
+  (`.w7-amb i`), no live blur. `w7warm` unpacks the pictures early. A quick tap on another card opens it at once.
+- Leg pictures (assets/w8/card-legs*.webp) have a soft waist in the picture itself. `w7pic`: Legs A front, Legs B back.
+- Workout time: `sesTime(s)` / `sesMins(s)` in app/ui.js, first set to last set, gaps over 45 minutes not counted. Every
+  screen uses it (lists, month and week rows, graphs, one-workout page, end card). Worked out when shown, nothing saved.
+- One workout (`vWLog`, `wlBodies`, `ACT.wlTog` in workout/iw.js, `.wl*` in iw.css): body picture with only that workout's main
+  muscles lit, three numbers, one row per exercise; a tap on a row shows its sets.
+- D for a day: Sets / Exercises / Workouts opened from a Training score page get `PAGE.day` (`n4pday`, `dayR`, `dayBelow`).
+  From Home D is today. `lvNewDay` starts the app fresh at midnight (never during a workout or with a sheet open).
+- M: Week 1 to Week 4 rows (`lvWeeks` 8 + 8 + 7 + 7 days = the graph's 30, `lvWeekRows`), a tap opens that week (`n4mon`).

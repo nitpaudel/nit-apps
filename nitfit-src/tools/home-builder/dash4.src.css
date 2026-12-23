@@ -12,12 +12,13 @@
   --c-steps:#8E8FEF;   /* Steps: soft indigo */
   --c-dist:#55AAFB;    /* Distance: soft sky */
   --c-elev:#DCAC36;    /* Elevation gain: soft sand */
-  --c-weigh:#00D9C9;   /* Weigh-in and scale weight: the old NitFit teal (Nit asked for it back) */
-  --c-weigh-up:var(--c-weigh);   /* weigh-in dot, weight went up or same: full teal (13.x logic) */
-  --c-weigh-dn:color-mix(in oklab,var(--c-weigh) 40%,#1C1C1E);   /* weigh-in dot, weight went down: faded teal (about .4 over the card) */
+  --c-weight:#30D158;  /* 15.38: BOTH weight pages and every weight card. Apple's green. Change this one line for another colour */
+  --c-weigh:var(--c-weight);
+  --c-weigh-up:var(--c-weigh);   /* weigh-in dot, weight went up or same: full green (13.x logic) */
+  --c-weigh-dn:color-mix(in oklab,var(--c-weigh) 40%,#1C1C1E);   /* weigh-in dot, weight went down: faded green (about .4 over the card) */
   --c-body:#EA5E96;    /* Muscles: rose */
   --c-move:#FF8A2B;    /* Calories through the day: orange (Nit, 13 Dec) */
-  --c-scale:#FF6482;  /* Scale weight: the old NitFit pink (Nit, 12 Dec) */
+  --c-scale:var(--c-weight);
   --c-quiet:#AEB3BE;
   --c-tab:#0A84FF;     /* tab bar only */
   --c-accent:var(--c-score);  /* text buttons on the Account sheet */
@@ -411,7 +412,6 @@ body.shbody{background:#000;padding-top:40px}
 .scalepg #n4in{flex:1;display:flex;flex-direction:column}
 .scalepg .ch{height:clamp(300px,calc(100vh - 360px),470px)}
 .scalepg #n4pill{margin-top:auto;padding:24px 0 max(24px,env(safe-area-inset-bottom))}
-.scalepg #n4below{display:none}
 /* "No weigh-in yet today": dead centre of the graph */
 .empty{left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center}
 /* leg days: the full lower body, a bit taller, moved right so it never touches the number */
@@ -469,50 +469,73 @@ body.shbody{background:#000;padding-top:40px}
 .wrow .rv b{font:600 22px/26px var(--r)}
 .wrow .rv b small{font:500 13px/1 var(--r);color:var(--l2);margin-left:3px}
 .wlog{height:30px;padding:0 16px;border-radius:15px;display:grid;place-items:center;background:color-mix(in oklab,var(--c) 20%,#1C1C1E);color:var(--c);font:600 15px/1 var(--t)}
-/* Weigh-in page */
-.wiwk{display:grid;grid-template-columns:repeat(7,1fr);padding:10px 8px 14px;border-bottom:.5px solid #1E1E20}
-.wid{display:flex;flex-direction:column;align-items:center;gap:7px;background:none;border:0;padding:0}
-.wid b{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:500 13px/1 var(--t);color:rgba(235,235,245,.6)}
-.wid.td b{color:var(--c);font-weight:600}
-.wid.on b{background:#5C5C61;color:#fff}
-.wid.on.td b{background:var(--c);color:#000}
-.wid i{width:30px;height:30px;border-radius:50%;font-size:0;transition:box-shadow .2s}
-.wid.on i{box-shadow:0 0 0 2px #000,0 0 0 3.5px rgba(255,255,255,.9)}
-.wid.w-up i,.wic.w-up,.wileg i.w-up{background:var(--c-weigh-up);color:#000}
-.wid.w-dn i,.wic.w-dn,.wileg i.w-dn{background:var(--c-weigh-dn);color:#fff}
-.wid.w-miss i,.wic.w-miss,.wileg i.w-miss{background:#3A3A3C;color:rgba(235,235,245,.6)}
-.wid.w-td i,.wic.w-td{background:transparent;box-shadow:inset 0 0 0 1.5px var(--c);color:#fff}
-.wid.w-td.on i{box-shadow:inset 0 0 0 1.5px var(--c),0 0 0 2px #000,0 0 0 3.5px rgba(255,255,255,.9)}
-.wid.w-fu i{background:#151516}
-.wihd{padding:18px 16px 0;min-height:0}
-.wihd span{display:block;font:600 12px/16px var(--t);color:var(--l2);text-transform:uppercase;letter-spacing:.03em}
-.wihd b{display:block;margin-top:1px;font:600 30px/36px var(--r);font-variant-numeric:tabular-nums;color:#fff}
-.wihd b small{font:500 17px/1 var(--r);color:var(--l2);margin-left:4px}
-.wihd b.no{color:var(--l2)}
-.wihd em{display:block;font-style:normal;font:400 15px/20px var(--t);color:var(--l2);margin-top:2px}
-.wilog{margin-top:12px}
-.wimc{margin:18px 16px 0;background:var(--card);border-radius:17px;padding:14px 10px 14px}
-.wimh{display:flex;align-items:center;gap:8px;padding:0 6px 12px}
-.wimh h3{flex:1;font:600 17px/22px var(--t);color:#fff}
-.wiar{width:30px;height:30px;border-radius:50%;background:#2C2C2E;display:grid;place-items:center;color:var(--c);padding:0}
-.wiar svg{width:14px;height:14px}
-.wiar:disabled{color:rgba(235,235,245,.22)}
-.wimw{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font:400 12px/16px var(--t);color:var(--l2);margin-bottom:6px}
-.wimg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:8px;justify-items:center}
-.wic{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:500 15px/1 var(--r);font-variant-numeric:tabular-nums;color:#fff;padding:0;transition:box-shadow .2s}
-.wic.w-up{font-weight:600}
-.wic.w-fu{color:rgba(235,235,245,.3)}
-.wic.on{box-shadow:0 0 0 2px #1C1C1E,0 0 0 3.5px rgba(255,255,255,.9)}
-.wic.w-td.on{box-shadow:inset 0 0 0 1.5px var(--c),0 0 0 2px #1C1C1E,0 0 0 3.5px rgba(255,255,255,.9)}
-.wileg{display:flex;gap:18px;justify-content:center;margin-top:14px;font:400 12px/16px var(--t);color:var(--l2)}
-.wileg span{display:flex;align-items:center;gap:6px}
-.wileg i{width:10px;height:10px;border-radius:50%}
-.witl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 16px 0}
-.witl div{background:var(--card);border-radius:17px;padding:12px 16px 14px}
-.witl span{display:block;font:400 13px/18px var(--t);color:var(--l2)}
-.witl b{display:block;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums;color:var(--c)}
-.witl b small{font:500 15px/1 var(--r);color:var(--l2);margin-left:4px}
-.wscl{width:auto;margin:10px 16px 0}
+/* Weigh-in page (15.38): one number, a ruler, one button, the week, one list */
+.wih{padding:22px 16px 0;text-align:center}
+.wih > span{display:block;font:600 17px/22px var(--t);color:var(--l2)}
+.wn{display:flex;width:100%;justify-content:center;align-items:baseline;gap:6px;margin-top:4px;height:76px;color:#fff;transition:color .2s}
+.wn b{font:600 68px/76px var(--r);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.wn small{font:600 24px/1 var(--r);color:var(--l2);width:0}
+.wn.no{color:var(--l3)}
+.wih em{display:block;margin-top:2px;font:400 15px/20px var(--t);color:var(--l2)}
+.wrl{position:relative;margin-top:20px;height:70px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent);mask-image:linear-gradient(90deg,transparent,#000 26%,#000 74%,transparent)}
+.wrs{height:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;cursor:grab}
+.wrs::-webkit-scrollbar{display:none}
+.wrt{position:relative;height:70px;margin:0 50%;box-sizing:content-box}
+.wrt::before{content:"";position:absolute;left:-1px;right:-1px;top:10px;height:30px;
+  background:linear-gradient(rgba(235,235,245,.75),rgba(235,235,245,.75)) 0 0/90px 30px,none;
+  background:repeating-linear-gradient(90deg,rgba(235,235,245,.8) 0 2px,transparent 2px 90px) 0 0/100% 30px no-repeat,repeating-linear-gradient(90deg,transparent 0 45px,rgba(235,235,245,.5) 45px 47px,transparent 47px 90px) 0 0/100% 22px no-repeat,repeating-linear-gradient(90deg,rgba(235,235,245,.26) 0 2px,transparent 2px 9px) 0 0/100% 15px no-repeat}
+.wrt b{position:absolute;top:48px;transform:translateX(-50%);font:500 13px/18px var(--r);font-variant-numeric:tabular-nums;color:var(--l2)}
+.wrl > i{position:absolute;left:50%;top:0;width:4px;height:44px;margin-left:-2px;border-radius:2px;background:var(--c);pointer-events:none}
+.wbtn{display:block;width:calc(100% - 32px);height:50px;margin:16px 16px 0;border-radius:25px;background:var(--card);font:600 17px/50px var(--t);color:var(--c);text-align:center;transition:transform .15s}
+.wbtn.go{background:var(--c);color:#000}
+.wbtn:active{transform:scale(.97)}
+.wbtn:disabled{background:var(--card);color:var(--l3)}
+.wwh{display:flex;align-items:center;gap:10px;margin:28px 16px 0}
+.wwh h3{flex:1;font:700 22px/28px var(--t);color:#fff}
+.wwh button{position:relative;width:30px;height:30px;border-radius:50%;background:var(--card);display:grid;place-items:center;color:#fff}
+.wwh button::after{content:"";position:absolute;inset:-7px -5px}
+.wwh button:disabled{color:var(--l3)}
+.wwh svg{width:14px;height:14px}
+.wwp{position:relative;display:grid;grid-template-columns:repeat(7,1fr);margin:10px 8px 0;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.wwg{grid-column:1/-1;position:relative;height:92px;pointer-events:none}
+.wwg svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wwg path{fill:none;stroke:var(--c);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.wwg u{position:absolute;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#000;border:2.5px solid var(--c);transition:transform .2s cubic-bezier(.25,1,.5,1),background .15s}
+.wwg u.on{background:var(--c);transform:scale(1.35)}
+.wsl{position:absolute;top:0;bottom:-6px;width:1px;margin-left:-.5px;background:rgba(235,235,245,.3);transition:left .22s cubic-bezier(.25,1,.5,1)}
+.wwp button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 0}
+.wwp button span{font:500 11px/14px var(--t);color:var(--l2)}
+.wwp button b{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:500 18px/1 var(--r);font-variant-numeric:tabular-nums;color:#fff}
+.wwp button.no b{color:rgba(235,235,245,.38)}
+.wwp button.td b{color:var(--c)}
+.wwp button.on b{background:var(--c);color:#000;font-weight:600}
+.wl2{margin:22px 16px 0;background:var(--card);border-radius:17px;overflow:hidden}
+.wlr{display:flex;align-items:center;justify-content:space-between;height:50px;padding:0 16px;position:relative}
+.wlr + .wlr::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--sep)}
+.wlr span{font:400 17px/22px var(--t);color:#fff}
+.wlr em{font:400 17px/22px var(--t);color:var(--l2);font-variant-numeric:tabular-nums}
+/* Scale weight page (15.38): two small tiles instead of the wide Average bar, and one short food card */
+.wtl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 16px 0}
+.wtl > *{background:var(--card);border-radius:17px;padding:12px 16px 13px;text-align:left;transition:background .25s}
+.wtl span{display:block;font:400 15px/20px var(--t);color:var(--l2);transition:color .25s}
+.wtl b{display:block;margin-top:2px;font:600 24px/30px var(--r);font-variant-numeric:tabular-nums;color:#fff}
+.wtl b small{font:500 15px/1 var(--r);color:var(--l2);margin-left:3px}
+.wtl .avt:active{background:#2C2C2E}
+.wtl .avt.on{background:color-mix(in oklab,var(--c) 26%,#1C1C1E)}
+.wtl .avt.on span,.wtl .avt.on b{color:var(--c)}
+.wfd{display:block;width:calc(100% - 32px);margin:10px 16px 0;padding:14px 16px 16px;background:var(--card);border-radius:17px;text-align:left}
+.wfd span{display:flex;justify-content:space-between;align-items:center;font:600 15px/20px var(--t);color:var(--c)}
+.wfd .rch{color:var(--l3)}
+.wfd b{display:block;margin-top:4px;font:600 20px/25px var(--t);color:#fff}
+.wfd em{display:block;margin-top:3px;font:400 15px/20px var(--t);color:var(--l2)}
+.wfi p{padding:14px 0;font:400 17px/22px var(--t);color:#fff}
+.wfi p + p{border-top:.5px solid var(--sep)}
+.scalepg .ch .pl::before{display:none}
+.ch .lf path{fill:url(#n4lf);stroke:none}
+.ch .lgr{position:absolute;box-sizing:border-box;width:9px;height:9px;margin:0 0 -4.5px -4.5px;border-radius:50%;background:#000;border:2px solid var(--c);transition:opacity .3s}
+.ch .lgr.end{width:15px;height:15px;margin:0 0 -7.5px -7.5px;background:var(--c);border:3px solid #000}
+.ch.avg .lgr{opacity:.5}
+.ch.gon .lgr.end{opacity:0}
 .ebx3 > div{flex:1}
 .eb{height:40px}
 .eb{height:34px}
@@ -560,15 +583,14 @@ body.shbody{background:#000;padding-top:40px}
 .wkc i.t{background:#232325}
 .wkcx{display:grid;grid-template-columns:repeat(7,1fr);margin-top:5px;font:400 10px/12px var(--t);color:var(--l2);text-align:center}
 .wkcx .on{color:#fff;font-weight:600}
-/* Weigh-in page: calendar sheet days coloured like the page */
-.wcd{display:flex;justify-content:center;background:none;border:0;padding:0;color:#fff}
-.wcd b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:500 15px/1 var(--r);font-variant-numeric:tabular-nums}
-.wcd.w-up b{background:var(--c-weigh-up);color:#000;font-weight:600}
-.wcd.w-dn b{background:var(--c-weigh-dn);color:#fff}
-.wcd.w-miss b{background:#3A3A3C;color:rgba(235,235,245,.6)}
-.wcd.w-td b{box-shadow:inset 0 0 0 1.5px var(--c)}
-.wcd.w-fu b{color:rgba(235,235,245,.3)}
-.wcd.on b{box-shadow:0 0 0 2px #1C1C1E,0 0 0 3.5px rgba(255,255,255,.9)}
+/* Weigh-in page: calendar sheet like Apple's Calendar: plain numbers, a small dot under each day with a weight */
+.wcd{display:flex;justify-content:center;background:none;border:0;padding:0;height:54px;color:#fff;position:relative}
+.wcd b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:400 19px/1 var(--t);font-variant-numeric:tabular-nums;color:rgba(235,235,245,.38)}
+.wcd.has b{color:#fff}
+.wcd.has::after{content:"";position:absolute;left:50%;top:41px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--c-weight)}
+.wcd.td b{color:var(--c-weight);font-weight:600}
+.wcd.fu b{color:rgba(235,235,245,.18)}
+.wcd.on b{background:var(--c-weight);color:#000;font-weight:600}
 .wipg .snav{padding-bottom:4px}
 /* speed: long lists are only drawn when they come into view */
 .xs,.list{content-visibility:auto;contain-intrinsic-size:auto 240px}

@@ -1426,7 +1426,9 @@ ACT.entrySave = () => {
   }
   haptic(); closeSheet(); toast("Saved"); render(); if (PAGE) renderPage(true);
 };
-ACT.entryDel = el => { if (el.dataset.sure !== "1") { el.dataset.sure = "1"; el.classList.add("warn"); toast("Tap the bin again to delete"); return; } const d = ENTRY_D, x = ENTRY_K === "waist" ? S.waists[d] : S.weights[d]; if (x) addEvent("entity.deleted", { ref: x.id }); rebuild(); closeSheet(); toast("Deleted"); render(); if (PAGE) renderPage(true); };
+ACT.entryDel = el => { if (el.dataset.sure !== "1") { el.dataset.sure = "1"; el.classList.add("warn"); toast("Tap the bin again to delete"); return; } const d = ENTRY_D, x = ENTRY_K === "waist" ? S.waists[d] : S.weights[d]; if (x) addEvent("entity.deleted", { ref: x.id });
+  if (x && ENTRY_K !== "waist") EV.filter(e => e.type === "weight.logged" && e.d === d && e.id !== x.id).forEach(e => addEvent("entity.deleted", { ref: e.id }));   // 15.38: a weight that was edited is really gone, the older number no longer comes back
+  rebuild(); closeSheet(); toast("Deleted"); render(); if (PAGE) renderPage(true); };
 ACT.saveW = () => saveWeight($("#wEdit").value);
 ACT.waistSheet = el => entrySheet((el && el.dataset && el.dataset.d) || today(), "waist");
 ACT.saveWa = () => saveWaist($("#waEdit").value);
