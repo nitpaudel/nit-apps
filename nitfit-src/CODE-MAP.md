@@ -244,3 +244,17 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
   on the last set of up to 3 exercises a workout (`brainDropPlan`, rulebook T39/T44: not HEAVY, machines, cables and
   dumbbells only, weak muscles first, never hold muscles, never on a cut, deload, comeback or bad day, not the very
   first time you do an exercise). You can delete it with a long press or add more.
+
+## 15.37 (23 Dec 2026): calendar like Apple, straight rows, glide on every graph
+- Ring calendar: its own ring `n4calRing()` in home/dash4.js (38.8 pt wide, 8.3 pt thick, start cap on 12 o'clock, a small
+  shadow where a nearly full ring ends), a ring on every day, rows every 74 pt, opens from the first day of the month
+  with the week before it above. Styles `.n4-rcal` at the end of home/dash5.css. `n4dial` (all other rings) and the
+  weigh-in calendar (same sheet, no `.n4-rcal`) are unchanged.
+- Workout rows (`lvSesRow`, `button.n4-li`) are as wide as the card, so sets and arrow line up; long names get dots.
+- Lists: D today, W this week, M last 30 days, 6M and Y one row per month (`lvMonRows`), which opens that month's
+  workouts (`N4V.n4mon`). 6M is the same 26 weeks as its graph. Going back returns to the same place on the page.
+- Glide (`N4G`, `n4gShow`, `n4marks`, `n4head` in home/dash4.js): slide a finger on any D W M 6M Y graph, the number and date
+  follow and jump over empty days; lift and the total comes back; a quick tap still keeps a bar; works with Average on.
+  The graph (`.n4-gl`) is `touch-action: pan-y` and the back swipe ignores it. Each range needs `tips`; `fv` formats its numbers.
+- Average works on W: days of this week so far (Y: months so far). Exercise History W: one workout is averaged with the 3 before it.
+  Exercise History W list now covers the same last 7 days as its graph.
