@@ -1,3 +1,5 @@
+// Reads steps and sleep from Google Health for a Fitbit. Off until he connects it.
+
 // ===== 14.10: Fitbit Air sync (Nit, 14 Dec 2026) =====
 // The old Fitbit Web API closed in November 2026. Fitbit Air data now comes from the Google Health API
 // (health.googleapis.com/v4), signed in with Google. NitFit has no server, so it uses Google's browser
@@ -23,6 +25,7 @@ function n4ghSignIn(silent) {
   if (silent) { q.set("prompt", "none"); if (g.email) q.set("login_hint", g.email); }
   location.assign("https://accounts.google.com/o/oauth2/v2/auth?" + q.toString());
 }
+
 // back from Google: the token comes in the part of the address after #
 (function n4ghReturn() {
   const h = location.hash || ""; if (!/(access_token|error)=/.test(h)) return;
@@ -44,6 +47,7 @@ async function n4ghFetch(path, body, method) {
 }
 const n4cd = iso => { const p = iso.split("-").map(Number); return { date: { year: p[0], month: p[1], day: p[2] }, time: { hours: 0, minutes: 0, seconds: 0, nanos: 0 } }; };
 const n4isoOf = c => c && c.date ? c.date.year + "-" + String(c.date.month).padStart(2, "0") + "-" + String(c.date.day).padStart(2, "0") : "";
+
 // pull the last 14 days: total and active calories per day, active calories per hour for the last 3 days, and sleep
 let N4GHBUSY = false;
 async function n4ghSync(force) {
@@ -53,7 +57,7 @@ async function n4ghSync(force) {
   N4GHBUSY = true;
   try {
     if (!g.email) { try { const u = await n4ghFetch("https://openidconnect.googleapis.com/v1/userinfo"); if (u.email) n4ghSet({ email: u.email }); } catch (_) {} }
-    const RT = window.N4REAL || N4TODAY, end = n4add(RT, 1), start = n4add(RT, -13), days = {};
+    const RT = window.N4TODAY || N4TODAY, end = n4add(RT, 1), start = n4add(RT, -13), days = {};
     const day = iso => days[iso] || (days[iso] = {});
     for (const [type, key, f] of [["total-calories", "totalCalories", "kt"], ["active-energy-burned", "activeEnergyBurned", "k"]]) {
       try {
@@ -86,16 +90,17 @@ async function n4ghSync(force) {
     if (PAGE && PAGE.kind === "n4fit") renderPage(true);
   } finally { N4GHBUSY = false; }
 }
+
 // on open: sync, or quietly get a fresh sign-in from Google when the hour is up (at most every 3 hours)
 setTimeout(() => {
   const g = n4gh(); if (!g.on || !g.cid) return;
   if (n4ghOk()) return n4ghSync();
-  const busy = typeof activeSession === "function" && activeSession();
+  const busy = activeSession();
   if (!busy && !PAGE && (!g.tried || Date.now() - g.tried > 3 * 3600000)) n4ghSignIn(true);
 }, 2500);
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && n4gh().on && n4ghOk()) n4ghSync(); });
 
-// ---------- the Fitbit page in Settings ----------
+// The Fitbit page in Settings
 const n4ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago"; };
 N4V.n4fit = () => {
   const g = n4gh(), d = n4ghData(), on = !!g.on, ok = n4ghOk();

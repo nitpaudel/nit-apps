@@ -1,6 +1,7 @@
+// The Workout tab: the week as a stack of cards, like Apple Wallet.
+
 // ===== The Workout tab (15.0, Dec 15 2026): one big card on top, our own muscle paintings, very few words. =====
 // It reads the real plan and the real log. Start opens the logging screen (workout/iw.js).
-
 const w5mk = (v, m) => "pictures/body/mask-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png";   // one mask per muscle and side
 const W5VIEW = {
   front: ["Chest", "Traps", "Front Delts", "Side Delts", "Biceps", "Forearms", "Neck", "Abs", "Obliques", "Glutes", "Quads", "Adductors", "Calves"],
@@ -8,7 +9,7 @@ const W5VIEW = {
 };
 function w5weekStart(d) { const mon = n4c().wkStart === "mon"; return addDays(d, -((dow(d) + (mon ? 6 : 0)) % 7)); }
 
-// ---------- WORKOUT (15.3: the wallet) ----------
+// WORKOUT (15.3: the wallet)
 // Seven cards, one for each of the next seven days. The next workout is open on top; the rest are
 // stacked under it, like Apple Wallet. Tap a card and it opens where it sits; the others move to make
 // room, so all seven stay in view. A finished day simply rolls off the front: no done marks.
@@ -34,32 +35,38 @@ function w7pic(k) {
 }
 const w7img = k => "pictures/workout-cards/" + w7pic(k) + ".webp";
 const W7MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" fill="currentColor"/></svg>';
+
 // 15.5: Apple style (SF Symbols look) icons: calendar, plus, and the + menu
 const W7CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.7" y="4.9" width="16.6" height="15.2" rx="3"/><path d="M3.7 9.6h16.6M8 3.2v3.2M16 3.2v3.2"/><g fill="currentColor" stroke="none"><circle cx="8.2" cy="13.2" r="1"/><circle cx="12" cy="13.2" r="1"/><circle cx="15.8" cy="13.2" r="1"/><circle cx="8.2" cy="16.6" r="1"/><circle cx="12" cy="16.6" r="1"/></g></svg>';
 const W7PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4.8v14.4M4.8 12h14.4"/></svg>';
+
 // rest day picture follows the clock: sunrise in the morning, sun in the day, moon at night
 const W7SUNRISE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.6a5 5 0 0 0-5 5h10a5 5 0 0 0-5-5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17.6h18M6 20.4h12M12 3.4v2.8M4.6 8.4l1.9 1.6M19.4 8.4l-1.9 1.6"/></g></svg>';
 const W7SUN = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></g></svg>';
 function w7restIcon() { const h = new Date().getHours(); return h >= 5 && h < 12 ? ["sunrise", W7SUNRISE] : h >= 12 && h < 18 ? ["sun", W7SUN] : ["moon", W7MOON]; }
 const W7AMB = { back: "98 86 255", chest: "232 40 96", legs: "236 128 28", rest: "150 150 160" };
+
 // 15.39: the pictures are unpacked ahead of time, so a card and its day page never wait for them
 const W7PICS = [];
 let W7WARM = 0;
 function w7warm() { if (W7WARM++) return; ["back", "chest", "chest-abs", "legsA", "legsA-abs", "legsB"].forEach(n => { const im = new Image(); im.src = "pictures/workout-cards/" + n + ".webp"; W7PICS.push(im); if (im.decode) im.decode().catch(() => {}); }); }
 setTimeout(w7warm, 900);
+
 // the body and its muscle shapes for the page of one workout kept on the phone after the first time
 setTimeout(() => { ["front", "back"].forEach(v => ["dark.webp", "lit.webp"].map(x => "pictures/body/" + v + "-" + x).concat(W5VIEW[v].map(m => w5mk(v, m))).forEach(u => { const im = new Image(); im.src = u; W7PICS.push(im); })); }, 2500);
 const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
 let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 0, i: -1 }, W7PEND = 0;
+
 // leaving the tab puts the wallet back to normal
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="tab"]'); if (b && b.dataset.tab !== "workout") { W7FOLD = false; W7OPEN = 0; } }, true);
+
 // the second tap of a double tap must not land on whatever the first tap opened
 document.addEventListener("click", e => { if (W7BLOCK && Date.now() - W7BLOCK < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
 
 function w7days() {
   const d = today(), act = activeSession();
   const s0 = d, out = [];   // 15.26 (Nit): today is always the first card and says Today, even after a workout today
-  const Q = typeof brainQueue === "function" ? brainQueue(d, 7) : null;   // 15.32: a missed day moves the plan along (T38)
+  const Q = brainQueue(d, 7);   // 15.32: a missed day moves the plan along (T38)
   for (let i = 0; i < 7; i++) {
     const x = addDays(s0, i), k = Q ? Q[i] : dayKeyFor(x);
     const when = x === d ? "Today" : x === addDays(d, 1) ? "Tomorrow" : WEEKDAYS[dow(x)];
@@ -93,6 +100,7 @@ function vWorkout5() {
   // 15.8: no Recent Workouts section on the Workout tab
   return '<div class="n4 w7x">' + h + "</div>";
 }
+
 // where each card sits: the open card shows whole, the others peek
 function w7pos(n) {
   const t = [], hh = []; let y = 0;
@@ -118,6 +126,7 @@ function w7lay() {
   const m = $("#main"), r = w.getBoundingClientRect(), top = r.top + p.t[W7OPEN], over = top + W7OPEN_H - (innerHeight - 110);
   if (m && !W7FOLD && (top < 90 || over > 0)) m.scrollTo({ top: m.scrollTop + (top < 90 ? top - 100 : over), behavior: "smooth" });
 }
+
 // one tap opens a card where it sits; one tap on the open card opens its day page at once;
 // a quick double tap on a closed card folds every card down to its name row
 ACT.w7tap = el => {
@@ -150,71 +159,4 @@ ACT.w7plus = () => {
     + w7row(ICON.calendar, "Train a different day", "Pick any day from your plan", "pickDay") + "</div>", { ios: true });
 };
 ACT.w7exlist = () => { closeSheet(); openPage({ kind: "n4ex" }); };
-// a day picked on the calendar opens that day's Training score
-const _w7calday = ACT.n4calday;
-ACT.n4calday = el => { if (PAGE && PAGE.kind === "n4score") return _w7calday(el); const d = el.dataset.d; ACT.n4calx(); openPage({ kind: "n4score", day: d }); };
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("w7-c")) { e.preventDefault(); ACT.w7tap(e.target); } });
-
-
-// Start (15.5): Apple Fitness style. A ring draws in with "Ready", then 3, 2, 1 while the ring runs
-// down, with the workout's name under it, then the workout opens. About 4.5 seconds. Taps do not
-// skip it (a double tap used to cut it short).
-const W8CD = { back: ["#A99BFF", "#6A58FF", "#2A2366"], chest: ["#FF7A9A", "#FF2D5A", "#5C1024"], legs: ["#FFC75A", "#FF9500", "#5E3606"], rest: ["#D8D8DE", "#9A9AA2", "#3A3A3E"] };
-ACT.w5go = el => {
-  if (activeSession()) return ACT.resume();
-  const dk = el.dataset.day; if (!dk || !DAYS[dk]) return;
-  if (document.querySelector(".w8-cd")) return;
-  haptic(); try { iwUnlockAudio(); ensureAudio(); } catch (_) {}
-  const kind = w7kind(dk), col = W8CD[kind] || W8CD.rest, R = 112, C = 2 * Math.PI * R, GAP = 0, LR = C * (360 - GAP) / 360;
-  // rings drawn as paths so they always run clockwise: Ready starts at the bottom, the countdown at the top
-  const ringD = top => top ? "M130 18A112 112 0 1 1 130 242A112 112 0 1 1 130 18" : "M130 242A112 112 0 1 1 130 18A112 112 0 1 1 130 242";
-  const ov = document.createElement("div"); ov.className = "w8-cd w8-" + kind;
-  ov.innerHTML = '<div class="w8-mid"><svg class="w8-ring" viewBox="0 0 260 260" aria-hidden="true"><defs><linearGradient id="w8g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col[1] + '"/><stop offset="1" stop-color="' + col[0] + '"/></linearGradient></defs>'
-    + '<circle class="w8-trk" cx="130" cy="130" r="' + R + '" stroke="' + col[2] + '"/>'
-    + '<path class="w8-rdy" d="' + ringD(false) + '" stroke="url(#w8g)" stroke-dasharray="0 ' + C.toFixed(1) + '" transform="rotate(' + (GAP / 2) + ' 130 130)"/>'
-    + '<path class="w8-arc" d="' + ringD(true) + '" stroke="url(#w8g)" stroke-dasharray="' + C.toFixed(1) + " " + C.toFixed(1) + '"/></svg>'
-    + '<b class="w8-txt w8-ready">Ready</b><b class="w8-txt w8-num" aria-live="polite"></b></div>'
-    + '<div class="w8-name">' + esc(DAYS[dk].name) + "</div>";
-  ov.addEventListener("click", e => { e.stopPropagation(); e.preventDefault(); }, true);
-  ov.addEventListener("dblclick", e => { e.stopPropagation(); e.preventDefault(); }, true);
-  document.body.appendChild(ov);
-  const rdy = ov.querySelector(".w8-rdy"), arc = ov.querySelector(".w8-arc"), num = ov.querySelector(".w8-num"), rt = ov.querySelector(".w8-ready");
-  const T_READY = 1400, T_CD = 3000, t0 = performance.now(); let shown = 0, done = false;
-  const FREEZE = /[?&]dev\b/.test(location.search) ? +(new URLSearchParams(location.search).get("cdt") || 0) : 0;   // test only: hold one moment
-  const go = () => { if (done) return; done = true; cdTone(true); ov.classList.add("w8-out"); setTimeout(() => ov.remove(), 380); ACT.start({ dataset: { day: dk } }); };
-  const setNum = n => { if (n === shown) return; shown = n; num.classList.remove("w8-in"); void num.offsetWidth; num.textContent = String(n); num.classList.add("w8-in"); haptic(); if (!FREEZE) cdTone(false); };
-  requestAnimationFrame(() => { ov.classList.add("w8-on"); });
-  const frame = now => {
-    if (!ov.isConnected || done) return;
-    const t = FREEZE || now - t0;
-    if (t < T_READY) {
-      const p = Math.min(1, t / 520), e = 1 - Math.pow(1 - p, 3);                 // the ring draws in, clockwise from the bottom
-      rdy.setAttribute("stroke-dasharray", (LR * e).toFixed(1) + " " + C.toFixed(1)); rdy.style.opacity = LR * e < 2 ? "0" : "";
-      rt.classList.toggle("w8-in", t > 240);
-      rt.classList.toggle("w8-gone", t > T_READY - 150);
-    } else {
-      ov.classList.add("w8-run");
-      const q = Math.min(1, (t - T_READY) / T_CD);
-      arc.setAttribute("stroke-dasharray", (C * (1 - q)).toFixed(1) + " " + C.toFixed(1));   // the ring runs down toward the top
-      arc.style.opacity = C * (1 - q) < 26 ? String(Math.max(0, (C * (1 - q)) / 26)) : "";   // 15.11: no dot left on the ring at the end
-      if (q < 1) setNum(Math.max(1, 3 - Math.floor((t - T_READY) / 1000)));
-      if (q >= 1 && !FREEZE) return setTimeout(go, 120);
-    }
-    if (FREEZE) return;
-    requestAnimationFrame(frame);
-  };
-  requestAnimationFrame(frame);
-};
-
-// 15.22: the countdown sounds like Apple Fitness: a short beep on 3, 2 and 1, then a higher, longer one at Go.
-// It follows the volume set in the workout settings and plays alongside music.
-function cdTone(go) {
-  if (!setOn("cdBeep", true)) return;
-  try { ensureAudio(); if (!AC) return; const vol = S.settings.vol == null ? 1 : S.settings.vol; if (!vol) return;
-    const now = AC.currentTime, f = go ? 1567.98 : 1046.5, len = go ? 0.42 : 0.16;
-    [1, 2].forEach(h => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = f * h;
-      g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + 0.008);
-      g.gain.setValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + len * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, now + len);
-      o.connect(g).connect(AC.destination); o.start(now); o.stop(now + len + 0.02); });
-  } catch (_) {}
-}

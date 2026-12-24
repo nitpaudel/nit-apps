@@ -5,11 +5,11 @@ const path = require("path"), fs = require("fs"), vm = require("vm");
 const ctx = { location: { search: "" }, console, Math, Date, JSON, Object, Array, String, Number, Set, Map, isFinite, parseFloat, structuredClone };
 vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(path.join(__dirname, "../..", f), "utf8").replace(/^if \(typeof module.*$/mg, "").replace("const today = () =>", "let today = () =>"), ctx, { filename: f });
-["app/data.js", "workout/iw.data.js", "app/coach.js", "app/brain.js", "app/core.js"].forEach(load);
-{ const ui = fs.readFileSync(path.join(__dirname, "../..", "app/ui.js"), "utf8").split("\n");   // the few ui.js pieces the brain needs
+["app/data.js", "workout/focus.data.js", "app/coach.js", "app/brain.js", "app/log.js", "app/github-backup.js", "app/first-start.js"].forEach(load);
+{ const ui = fs.readFileSync(path.join(__dirname, "../..", "workout/plan.js"), "utf8").split("\n");   // the few pieces of the plan the brain needs
   const pick = [/^function rirFor/, /^const START = /, /^function itemsForDay/, /^const exFor = /, /^const dayKeyFor = /, /^function lastFinishedBefore/];
   let code = ""; for (let i = 0; i < ui.length; i++) if (pick.some(r => r.test(ui[i]))) { code += ui[i] + "\n"; let j = i + 1; while (/^\s/.test(ui[j] || "") && !/^function|^const/.test(ui[j])) code += ui[j++] + "\n"; }
-  vm.runInContext(code, ctx, { filename: "ui-pieces.js" }); }
+  vm.runInContext(code, ctx, { filename: "plan-pieces.js" }); }
 const R = s => vm.runInContext(s, ctx);
 let pass = 0, fail = 0;
 const ok = (name, cond, got) => { if (cond) pass++; else { fail++; console.log("FAIL:", name, got !== undefined ? JSON.stringify(got).slice(0, 400) : ""); } };

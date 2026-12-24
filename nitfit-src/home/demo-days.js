@@ -1,5 +1,8 @@
-// Sample days for the demo mode (?demo=1) only: steps, distance, floors and calories per day (N4DAY) and
-// weigh-ins (N4WT). On a real phone lvSync() throws all of it away and fills both from the real log.
+// The day the app was opened. When midnight passes, lvNewDay() reloads the app, so it is always today
+const N4TODAY = today();
+
+// Example days for the hidden test address ?demo=1: steps, distance, floors and calories per day (N4DAY) and weigh-ins (N4WT).
+// Without ?demo=1 every number in here is thrown away at once, and lvSync() fills N4DAY from the real log.
 const N4DAY = {"2026-10-01":{"f":0.811,"s":14,"x":[5,2,2,2,2,1],"t":"c","k":525,"kt":1390,"st":7786,"di":5.68,"el":25,"h":7,"m":38,"n":"Chest + Arms A"},
   "2026-10-02":{"f":0.772,"s":14,"x":[4,3,2,2,2,1],"t":"b","k":485,"kt":1326,"st":2488,"di":1.82,"el":20,"h":7,"m":51,"n":"Back + Shoulders A"},
   "2026-10-03":{"f":0.832,"s":14,"x":[4,3,2,2,2,1],"t":"l","k":543,"kt":1352,"st":6170,"di":4.5,"el":38,"h":7,"m":64,"n":"Legs A"},
@@ -110,3 +113,40 @@ const N4WT = {"2026-01-01":61.5,"2026-01-02":61.5,"2026-01-05":61.7,"2026-01-06"
   "2026-12-06":65.1,"2026-12-07":65,"2026-12-08":65.2,"2026-12-09":65.1,"2026-12-10":65.2,"2026-12-11":65.4,"2026-12-12":65.3};
 // Sets per exercise name: { "Leg press": [["2026-12-20", "40x12,45x10"], ...] }. Built from the log by lvSync().
 const N4XH = {};
+
+// the example days stop on 12 December: fill them up to today, in the same push, pull, legs week
+(function n4fill() {
+  const PLAN = ["", "l", "p", "u", "l", "p", "l"], NX = { l: 5, p: 5, u: 6 }, NM = { l: "Legs", p: "Push", u: "Pull" };
+  let d = Object.keys(N4DAY).sort().pop();
+  while (d < N4TODAY) {
+    const p = d.split("-").map(Number), x = new Date(p[0], p[1] - 1, p[2] + 1);
+    d = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+    let a = (+d.replace(/-/g, "")) >>> 0; const R = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
+    const ty = PLAN[x.getDay()], isT = d === N4TODAY, tr = ty && !isT;
+    const st = isT ? 245 : 1500 + Math.round(R() * 5000);
+    if (tr) {
+      const n = NX[ty], sets = 15 + Math.round(R() * 6), xs = Array(n).fill(1);
+      for (let i = n; i < sets; i++) xs[Math.floor(R() * n)]++;
+      xs.sort((u, v) => v - u);
+      const k = 390 + Math.round(R() * 170);
+      N4DAY[d] = { f: +(.7 + R() * .22).toFixed(3), s: sets, x: xs, t: ty, k, kt: k + 780 + Math.round(R() * 120), st, di: +(st * .00073).toFixed(2), el: 3 + Math.round(R() * 30), h: 7, m: 50 + Math.round(R() * 15), n: NM[ty] };
+    } else {
+      const k = isT ? 21 : 110 + Math.round(R() * 170);
+      N4DAY[d] = { f: 0, s: 0, x: [], t: "", k, kt: k + (isT ? 380 : 800), st, di: +(st * .00073).toFixed(2), el: isT ? 1 : 3 + Math.round(R() * 30), h: 0 };
+      if (isT && ty) N4DAY[d].pl = { t: ty, x: NX[ty] };
+    }
+  }
+  if (N4DAY[N4TODAY] && !N4DAY[N4TODAY].s) N4DAY[N4TODAY].f = 0;   // nothing trained yet today: ring and score at 0
+})();
+
+if (DEMO) (function lvWeighFill() {
+  const ks = Object.keys(N4WT).sort(); let d = ks[ks.length - 1], v = N4WT[d];
+  while ((d = n4add(d, 1)) < N4TODAY) { let a = (+d.replace(/-/g, "") * 2654435761) >>> 0; const r = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
+    if (r() < .22) continue; v = Math.round((v + .012 + (r() - .5) * .5) * 10) / 10; N4WT[d] = v; }
+})();
+
+// a plain app for everybody else: no example weigh-ins, and days with nothing in them
+if (!DEMO) {
+  Object.keys(N4WT).forEach(k => delete N4WT[k]);
+  Object.keys(N4DAY).forEach(d => { Object.assign(N4DAY[d], { k: 0, kt: 0, st: 0, di: 0, el: 0 }); delete N4DAY[d]._kb; });
+}

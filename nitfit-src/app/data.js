@@ -262,8 +262,6 @@ const TAGS = {
   ab_wheel: ["Abs", "Obliques"], pallof: ["Obliques", "Abs"], woodchop: ["Obliques", "Abs"], neck_ext: ["Neck"],
 };
 
-// Week 1 starts Sunday 22 Nov 2026. Anything before counts as week 1.
-const PROGRAM_START = "2026-11-22";
 
 const BACK_FIX = [
   { n: "Dead bug", dose: "2 × 8 each side", how: "On your back, arms up, knees bent in the air. Lower the opposite arm and leg slowly. Lower back stays pressed into the floor." },

@@ -1,0 +1,209 @@
+// The Weigh-in page: the number, the ruler, Save, the week, the month and the calendar.
+
+// Weigh-ins: the numbers behind the Weigh-in page, its calendar, Scale weight and the Home cards.
+// Sample weigh-ins come from N4WT; anything Nit really logs in NitFit wins over the sample.
+const N4RCH = '<svg class="n4-rch" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 5-5 5"/></svg>';
+function n4wmap() {
+  const m = Object.assign({}, N4WT);
+  try { Object.keys(S.weights || {}).forEach(k => { const w = S.weights[k]; if (w && +w.kg && !w.demo) m[k] = Math.round(+w.kg * 10) / 10; }); } catch (e) {}
+  return m;
+}
+
+// 15.27: the first weigh-in month, or this month when there are none yet
+const n4wfirst = () => Object.keys(n4wmap()).sort()[0] || N4TODAY;
+function n4wprev(m, iso) {   // the weigh-in before iso (sorted keys, binary search: fast for a year of days)
+  if (!m.__k) Object.defineProperty(m, "__k", { value: Object.keys(m).sort() });
+  const k = m.__k; let lo = 0, hi = k.length - 1, b = null;
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (k[mid] < iso) { b = k[mid]; lo = mid + 1; } else hi = mid - 1; }
+  return b;
+}
+
+// up = weighed more or the same as last time (full green), dn = less (faded green), miss = no weigh-in,
+// td = today with nothing yet, fu = still to come
+function n4wstate(m, iso) {
+  if (iso > N4TODAY) return "fu";
+  if (m[iso] == null) return iso === N4TODAY ? "td" : "miss";
+  const p = n4wprev(m, iso); return p && m[iso] < m[p] ? "dn" : "up";
+}
+
+// 15.40 the ruler, 15.42 in Apple's yellow and rebuilt from Apple's Summary cards (Nit, 24 Dec). One big number with how it moved
+// since the last weigh-in, a ruler you slide to set the weight, one button. Under it three cards: the last 7 days as thin bars on
+// day lines (a missed day is only its line; the picked day's bar moves live with the ruler; swipe sideways for older weeks),
+// the month as thin day lines (opens the calendar) and Scale weight. The Log button on Home opens the same number and ruler in a
+// sheet (n4wlog): there the state lives in N4WQ, on the page it lives in PAGE.
+// PAGE.wsel = the picked day, PAGE.wv = a weight set on the ruler but not saved yet (another day throws it away),
+// PAGE.wk = the week on screen (0 = the last 7 days, 1 = the 7 days before them).
+const N4WPX = 9;   // ruler: points for every 0.1 kg
+let N4WR = null;   // the ruler on screen: { lo, hi, auto, raf, t }
+let N4WQ = null;   // the ruler sheet's own state while it is open: { wsel, wv }
+const n4ws = () => N4WQ || PAGE || {};
+const n4wq = q => { const r = $(N4WQ ? "#sheet" : "#page"); return r && r.querySelector(q); };
+const n4won = () => !!N4WQ || !!(PAGE && PAGE.kind === "n4weighin");
+const n4wsel0 = () => n4ws().wsel || N4TODAY;
+const n4wnear = (m, d) => { const p = n4wprev(m, d); return p ? m[p] : m.__k[0] ? m[m.__k[0]] : null; };   // the last weight before that day
+
+// everything the top of the page says about the picked day
+function n4winfo() {
+  const m = n4wmap(), d = n4wsel0(), x = n4dt(d), log = m[d] != null, set = n4ws().wv != null, near = n4wnear(m, d);
+  const v = set ? n4ws().wv : log ? m[d] : near, pk = n4wprev(m, d), df = pk && v != null ? Math.round((v - m[pk]) * 10) / 10 : null, when = pk === n4add(d, -1) ? (d === N4TODAY ? "yesterday" : "the day before") : "last time";
+  const lab = d === N4TODAY ? "Today" : d === n4add(N4TODAY, -1) ? "Yesterday" : N4WD[x.getDay()].slice(0, 3) + " " + x.getDate() + " " + N4MON[x.getMonth()].slice(0, 3) + (x.getFullYear() !== n4dt(N4TODAY).getFullYear() ? " " + x.getFullYear() : "");
+  const mv = df == null ? (v == null ? "Slide to your weight" : "Your first weigh-in") : !set && !log && d !== N4TODAY ? "No weigh-in" : df > 0 ? "Up " + df.toFixed(1) + " kg from " + when : df < 0 ? "Down " + (-df).toFixed(1) + " kg from " + when : "Same as " + when;
+  return { d, v, lab, log, mv, dim: !set && !log && d !== N4TODAY, save: set || !log };
+}
+const n4whero = I => '<span>' + I.lab + (I.lab === "Today" && !n6red() ? '<i class="n6-wl">' + n6wlab() + '</i>' : "") + '</span><button class="n4-wn' + (I.dim ? " n4-no" : "") + '" data-a="n4wtype" aria-label="Type the weight"><b>' + (I.v == null ? "--" : I.v.toFixed(1)) + "</b><small>kg</small></button><em>" + I.mv + "</em>";
+const n4wbtn = I => I.save ? '<button class="n4-wbtn n4-go" data-a="n4wsave"' + (I.v == null ? " disabled" : "") + ">Save</button>" : '<button class="n4-wbtn" disabled>Saved</button>';
+
+// the ruler: a real scrolling strip, so it has the iPhone's own glide. It reaches 15 kg past his lowest and highest weight
+function n4wruler() {
+  const m = n4wmap(), w = Object.values(m), lo = Math.max(35, Math.floor(w.length ? Math.min(...w) : 60) - 15), hi = Math.min(150, Math.ceil(w.length ? Math.max(...w) : 60) + 15);
+  N4WR = { lo, hi, auto: false, raf: 0, t: 0 };
+  let l = ""; for (let k = lo; k <= hi; k++) l += '<b style="left:' + ((k - lo) * 10 * N4WPX) + 'px">' + k + "</b>";
+  return '<div class="n4-wrl"><div class="n4-wrs" data-w="rs"><div class="n4-wrt" style="width:' + ((hi - lo) * 10 * N4WPX) + 'px">' + l + "</div></div><i></i></div>";
+}
+
+// The week
+const n4wwin = d => Math.floor(daysBetween(d, N4TODAY) / 7);   // 0 = the last 7 days, 1 = the 7 days before them
+const n4wdays = k => { const end = n4add(N4TODAY, -7 * k); return [...Array(7)].map((_, i) => n4add(end, i - 6)); };
+const n4wweeks = () => n4wwin(n4wfirst()) + 1;
+const n4wwk = () => PAGE.wk != null ? PAGE.wk : n4wwin(n4wsel0());
+
+// how high a weight stands in its week: at least 1.2 kg from bottom to top, so 0.1 kg is a small step and never a cliff
+function n4wlevel(m, k) {
+  const has = n4wdays(k).map(d => m[d]).filter(v => v != null); if (!has.length) { const v = n4wnear(m, n4wdays(k)[0]); has.push(v == null ? 60 : v); }
+  const a = Math.min(...has), b = Math.max(...has), half = Math.max(.6, (b - a) / 2), mid = (a + b) / 2;
+  return v => Math.max(14, Math.min(100, 58 + (v - mid) / half * 40)).toFixed(1) + "%";
+}
+function n4wweek(k) {
+  const m = n4wmap(), sel = n4wsel0(), H = n4wlevel(m, k);
+  return n4wdays(k).map(d => { const x = n4dt(d), on = d === sel, v = on && n4ws().wv != null ? n4ws().wv : m[d], prop = on && (n4ws().wv != null || v == null), w = v != null ? v : prop ? n4wnear(m, d) : null;
+    return '<button class="n4-wkd' + (on ? " n4-on" : "") + (m[d] != null ? " n4-has" : "") + (d === N4TODAY ? " n4-td" : "") + '" data-a="n4wsel" data-d="' + d + '" aria-label="' + x.getDate() + " " + N4MON[x.getMonth()] + (m[d] != null ? ", " + m[d].toFixed(1) + " kg" : ", no weigh-in") + '"><i>'
+      + (w != null ? '<u class="' + (prop ? "n4-pr" : "") + '" style="height:' + H(w) + '"><b>' + w.toFixed(1) + "</b></u>" : "") + "</i><span>" + LV_SAB[x.getDay()] + "</span><em>" + x.getDate() + "</em></button>"; }).join("");
+}
+function n4wkhead() {
+  const m = n4wmap(), k = n4wwk(), ds = n4wdays(k), has = ds.map(d => m[d]).filter(v => v != null), a = n4dt(ds[0]), b = n4dt(ds[6]), M = x => N4MON[x.getMonth()].slice(0, 3);
+  return '<b class="n4-ct">' + (k ? a.getDate() + (a.getMonth() !== b.getMonth() ? " " + M(a) : "") + " to " + b.getDate() + " " + M(b) + (b.getFullYear() !== n4dt(N4TODAY).getFullYear() ? " " + b.getFullYear() : "") : "Last 7 days") + '</b><span class="n4-cs">Average</span><b class="n4-big">'
+    + (has.length ? (has.reduce((x, y) => x + y, 0) / has.length).toFixed(1) : "--") + "<small>kg</small></b>";
+}
+
+// only the weeks near the one on screen are drawn, so years of weigh-ins stay light
+function n4wfill(all) {
+  const st = $("#n4wks"); if (!st) return; const n = st.children.length, k = n4wwk();
+  [...st.children].forEach((s, i) => { const w = n - 1 - i, near = Math.abs(w - k) < 3; if (near && (all || !s.firstChild)) s.innerHTML = n4wweek(w); else if (!near && s.firstChild) s.textContent = ""; });
+}
+
+// The month: one small circle a day, eight to a row (15.49, Nit: "31, like circles"): flat (15.50): filled = weighed, dark = missed, fainter = still to come, a ring = today. Seven to a row under the weekdays was tried: five or six rows are too tight for this card
+function n4wmonth() {
+  const m = n4wmap(), sel = n4wsel0(), k = n4wwk(), mon = (n4wwin(sel) === k ? sel : n4wdays(k)[6]).slice(0, 7), n = new Date(+mon.slice(0, 4), +mon.slice(5), 0).getDate();
+  let got = 0, past = 0, h = ""; for (let i = 1; i <= n; i++) { const d = mon + "-" + String(i).padStart(2, "0"), fu = d > N4TODAY, y = m[d] != null && !fu; if (!fu) past++; if (y) got++; h += '<circle class="' + (y ? "n4-y" : fu ? "n4-fu" : "n4-no") + '" cx="' + ((i - 1) % 8 / .07).toFixed(2) + '%" cy="' + (6.5 + ((i - 1) >> 3) * 17) + '" r="5.9"/>' + (d === N4TODAY ? '<circle class="n4-td" cx="' + ((i - 1) % 8 / .07).toFixed(2) + '%" cy="' + (6.5 + ((i - 1) >> 3) * 17) + '" r="' + (y ? 7.7 : 5.9) + '"/>' : ""); }
+  return '<a class="n4-card n4-wca" data-a="n4wcal">' + N4WGO + '<b class="n4-ct">' + N4MON[+mon.slice(5) - 1] + '</b><span class="n4-cs">Days weighed</span><b class="n4-big">' + got + "<small>of " + past + '</small></b><svg class="n4-wmo" aria-hidden="true">' + h + "</svg></a>";
+}
+const N4WGO = '<span class="n4-chev"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 1.8L6.8 5L3.6 8.2"/></svg></span>';
+function n4wscale() {   // the way to Scale weight, with its last 30 days as a line in its own colour
+  const m = n4wmap(), P = [], ds = [...Array(30)].map((_, i) => n4add(N4TODAY, i - 29)), v = ds.map(d => m[d]).filter(x => x != null);
+  if (v.length > 1) { const a = Math.min(...v), b = Math.max(...v), q = Math.max(.6, b - a); ds.forEach((d, i) => { if (m[d] != null) P.push([i / 29 * 130, 41 - (m[d] - (a + b - q) / 2) / q * 38]); }); const l = P[P.length - 1]; if (l[0] < 129) P.push([130, l[1]]); }
+  const y = Object.keys(m).filter(d => d <= N4TODAY).sort().pop();
+  return '<a class="n4-card n4-wca n4-k-scale" data-a="n4go" data-k="n4scale">' + N4WGO + '<b class="n4-ct">Scale weight</b><span class="n4-cs">' + (y === N4TODAY || !y ? "Today" : y === n4add(N4TODAY, -1) ? "Yesterday" : n4dt(y).getDate() + " " + N4MON[n4dt(y).getMonth()].slice(0, 3)) + '</span><b class="n4-big">' + (y ? m[y].toFixed(1) : "--") + "<small>kg</small></b>"
+    + '<svg class="n4-wsv" viewBox="0 0 130 44" preserveAspectRatio="none">' + (P.length ? '<path d="' + n4smooth(P) + '" vector-effect="non-scaling-stroke"/>' : "") + '</svg><div class="n4-wmx"><span>' + n4dt(ds[0]).getDate() + " " + N4MON[n4dt(ds[0]).getMonth()].slice(0, 3) + "</span><span>Today</span></div></a>";
+}
+const n4wset = (I, sky, ask) => (sky || "") + '<div class="n4-wih' + (sky ? " n6-wh" : "") + '" data-w="ih">' + n4whero(I) + "</div>" + n4wruler() + '<div data-w="ib">' + n4wbtn(I) + "</div>" + (ask || "");
+
+// the Weigh-in page: the sky with the weight on it, the ruler and Save, the week, the month. Opened from Scale weight it is red and has no sky
+function n4wiBody() {
+  const sky = n6red() ? "" : '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 376, up: 128 }) + "</div>";
+  setTimeout(n6wget, 900);
+  return n4wset(n4winfo(), sky, sky && n6wask()) + '<div class="n4-card n4-wwk"><div class="n4-wkh" id="n4wkh">' + n4wkhead() + '</div><div class="n4-wks" id="n4wks">' + "<section></section>".repeat(n4wweeks()) + '</div></div><div class="n4-wtw"><div id="n4wmo">' + n4wmonth() + "</div>" + n4wscale() + "</div>";
+}
+
+// put the ruler on a weight: at once, or gliding there (fast, then a soft settle, no bounce)
+function n4wgo(v, now) {
+  const sc = n4wq("[data-w=rs]"), R = N4WR; if (!sc || !R) return; cancelAnimationFrame(R.raf); clearTimeout(R.t); R.auto = true;
+  const to = Math.round(((v == null ? 60 : v) - R.lo) * 10) * N4WPX, done = () => { sc.scrollLeft = to; R.t = setTimeout(() => { R.auto = false; }, 90); };
+  if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  let x = sc.scrollLeft, t0 = 0;
+  const step = t => { const dt = t0 ? Math.min(48, t - t0) : 16; t0 = t; x += (to - x) * (1 - Math.exp(-dt / 85)); if (Math.abs(to - x) < .6) return done(); sc.scrollLeft = x; R.raf = requestAnimationFrame(step); };
+  R.raf = requestAnimationFrame(step);
+}
+function n4wtop() {
+  const I = n4winfo(), h = n4wq("[data-w=ih]"), b = n4wq("[data-w=ib]"), sky = $("#page .n6-spage"), n = n4wbtn(I);
+  if (h) h.innerHTML = n4whero(I); if (b && b._h !== n) { b.innerHTML = n; b._h = n; }
+  if (sky) sky.classList.toggle("n6-on", n6lit());
+  return I;
+}
+
+// the ruler moved under his finger: the number and the picked day's level follow live, nothing is saved until he taps Save
+function n4wscroll() {
+  const sc = n4wq("[data-w=rs]"), R = N4WR; if (!sc || !R || R.auto || !n4won()) return;
+  const v = Math.round((R.lo + Math.max(0, Math.min((R.hi - R.lo) * 10, Math.round(sc.scrollLeft / N4WPX))) / 10) * 10) / 10, I = n4winfo();
+  if (v !== (I.v == null ? 60 : I.v)) { n4ws().wv = v; n4wtop(); if (!N4WQ) n4wlive(v); }
+  clearTimeout(R.t); R.t = setTimeout(() => { if (!R.down && !R.auto) n4wgo(v); }, 160);   // at rest: settle exactly on a line
+}
+function n4wlive(v) {
+  const d = n4wsel0(), i = $('#n4wks [data-d="' + d + '"] i'); if (!i) return; let u = i.firstChild; if (!u) { i.innerHTML = "<u><b></b></u>"; u = i.firstChild; }
+  u.className = "n4-pr"; u.style.height = n4wlevel(n4wmap(), n4wwin(d))(v); u.firstChild.textContent = v.toFixed(1);
+}
+function n4wiMount() {
+  const sc = n4wq("[data-w=rs]"); if (!sc) return; n4wgo(n4winfo().v, true); sc.addEventListener("scroll", n4wscroll, { passive: true });
+  const dn = () => { const R = N4WR; if (!R) return; R.down = true; cancelAnimationFrame(R.raf); clearTimeout(R.t); R.auto = false; }, up = () => { if (N4WR) { N4WR.down = false; n4wscroll(); } };
+  sc.addEventListener("touchstart", dn, { passive: true }); sc.addEventListener("touchend", up, { passive: true }); sc.addEventListener("touchcancel", up, { passive: true });
+  // a mouse can drag it too
+  sc.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; dn(); const x0 = e.clientX, s0 = sc.scrollLeft; const mv = q => { sc.scrollLeft = s0 - (q.clientX - x0); }, en = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", en); up(); }; addEventListener("pointermove", mv); addEventListener("pointerup", en); });
+  if (N4WQ) return;
+  const st = $("#n4wks"); PAGE.wk = n4wwk(); n4wfill(true); st.scrollLeft = (st.children.length - 1 - PAGE.wk) * st.clientWidth;
+  st.addEventListener("scroll", () => { const w = st.clientWidth; if (!w || !PAGE || PAGE.kind !== "n4weighin") return; const k = Math.max(0, st.children.length - 1 - Math.round(st.scrollLeft / w)); if (k === PAGE.wk) return;
+    PAGE.wk = k; n4wfill(); $("#n4wkh").innerHTML = n4wkhead(); $("#n4wmo").innerHTML = n4wmonth(); }, { passive: true });
+}
+function n4wiRedraw() { const box = $("#n4wi"); if (!box) return; box.innerHTML = n4wiBody(); n4wiMount(); }
+
+// pick a day: the top, the week and the month follow; a day in another week slides that week in
+function n4wpick(d) {
+  if (!PAGE || PAGE.kind !== "n4weighin" || !d || d > N4TODAY) return; if (d === n4wsel0() && PAGE.wv == null) return;
+  PAGE.wsel = d; PAGE.wv = null; n4wgo(n4wtop().v); n4wfill(true); $("#n4wmo").innerHTML = n4wmonth();
+  const st = $("#n4wks"), k = n4wwin(d); if (st && k !== PAGE.wk) st.scrollTo({ left: (st.children.length - 1 - k) * st.clientWidth, behavior: Math.abs(k - PAGE.wk) < 3 ? "smooth" : "auto" });
+}
+ACT.n4wsel = el => { haptic(); n4wpick(el.dataset.d); };
+ACT.n4wtype = () => { const d = n4wsel0(); N4WQ = null; haptic(); ACT.weightSheet({ dataset: { d } }); };   // tap the number itself: type it, or delete that day
+ACT.n4wsave = () => {
+  const I = n4winfo(), q = N4WQ; if (I.v == null) return; addEvent("weight.logged", { kg: I.v }, I.d); haptic();
+  if (q) { closeSheet(); toast("Saved"); render(); if (PAGE) renderPage(true); return; }
+  PAGE.wv = null; PAGE.wk = n4wwin(I.d); toast("Saved"); render(); n4wiRedraw();
+};
+
+// 15.42 (Nit, 24 Dec): Log on Home opens the sliding ruler, not the typing sheet. The + on Scale weight opens it too
+ACT.n4wlog = () => {
+  haptic(); N4WQ = { wsel: N4TODAY, wv: null };
+  openSheet("Morning weigh-in", "", '<div class="n4 n4-shc"><div class="n4-k-weigh n4-wsh">' + n4wset(n4winfo()) + "</div></div>", { ios: true, name: "n4wlog" }); n4wiMount();
+};
+
+// ---------- The calendar ----------
+// 14.6 Weigh-in page: the calendar and share buttons, like the Training score page.
+// Calendar: every month as one scrolling sheet, like Apple's Calendar (15.41: a line over each week, today in red, the weight under the day);
+// tap a day to open it. Share: a picture of the day's weight and date for the iPhone share sheet.
+function n4wcalHTML() {
+  const m = n4wmap(), first = n4wfirst(), cur = (PAGE && PAGE.wsel) || N4TODAY;
+  let d = n4dt(first.slice(0, 8) + "01"); const end = n4dt(N4TODAY); let h = "";
+  while (d.getFullYear() < end.getFullYear() || d.getFullYear() === end.getFullYear() && d.getMonth() <= end.getMonth()) {
+    const y = d.getFullYear(), mo = d.getMonth(), n = new Date(y, mo + 1, 0).getDate(), lead = (new Date(y, mo, 1).getDay() + 7 - n4wsd()) % 7;
+    h += '<section class="n4-cm" data-t="' + N4MON[mo] + " " + y + '"><div class="n4-cmh"><span style="grid-column:' + (lead + 1) + '">' + N4MON[mo].slice(0, 3) + '</span></div><div class="n4-cg">';
+    for (let i = 0; i < lead; i++) h += "<i></i>";
+    for (let k = 1; k <= n; k++) {
+      const iso = n4iso(new Date(y, mo, k)), st = n4wstate(m, iso);
+      h += '<button class="n4-wcd' + (m[iso] != null ? " n4-has" : "") + (st === "fu" ? " n4-fu" : "") + ([0, 6].includes(n4dt(iso).getDay()) ? " n4-we" : "") + (iso === N4TODAY ? " n4-td" : "") + (iso === cur ? " n4-on" : "") + '"' + (st === "fu" ? "" : ' data-a="n4wcalday" data-d="' + iso + '"') + "><b>" + k + "</b>" + (m[iso] != null ? "<small>" + m[iso].toFixed(1) + "</small>" : "") + "</button>";
+    }
+    h += "</div></section>"; d = new Date(y, mo + 1, 1);
+  }
+  return n6redden('<div class="n4 n4-calov" id="n4cal"><div class="n4-calsh n4-k-weigh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
+    + '<div class="n4-calwk">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>");
+}
+ACT.n4wcal = () => {
+  if ($("#n4cal")) return; haptic();
+  document.body.insertAdjacentHTML("beforeend", n4wcalHTML());
+  const ov = $("#n4cal"), sc = $("#n4calsc"), el = sc.querySelector(".n4-on") || sc.lastElementChild;
+  if (el) sc.scrollTop = Math.max(0, el.offsetTop - sc.clientHeight * .45);
+  n4calTitle(); sc.addEventListener("scroll", n4calTitle, { passive: true });
+  requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("n4-open")));
+};
+ACT.n4wcalday = el => { const d = el.dataset.d; ACT.n4calx(); if (PAGE && PAGE.kind === "n4weighin") ACT.n4wsel({ dataset: { d } }); };
+
+// ===== body: weight, waist, measurements =====
+function saveWeight(v) { const kg = numIn(v); if (kg == null) return; if (kg < 35 || kg > 150) return toast("Type it in kg"); addEvent("weight.logged", { kg: Math.round(kg * 10) / 10 }); haptic(); toast("Weight saved"); closeSheet(); render(); if (PAGE && PAGE.kind === "n4weighin") n4wiRedraw(); }

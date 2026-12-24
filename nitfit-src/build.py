@@ -14,10 +14,23 @@ import base64, hashlib, json, os, re, shutil, sys
 src, out = sys.argv[1], sys.argv[2]
 
 # The files share one scope and run from top to bottom, so the order matters.
-SCRIPTS = ["app/icons.js", "app/data.js", "app/coach.js", "app/brain.js", "app/core.js", "app/ui.js",
-           "home/page-shells.js", "home/demo-days.js", "home/dash4.js", "home/dash4p.js", "home/dash4g.js", "home/dash5.js", "home/live.js",
-           "workout/iw.data.js", "workout/iw.howto.js", "workout/iw.js",
-           "home/dash6.js", "home/cards.js", "home/edit.js", "home/pause.js", "home/weather.js", "home/sun.js", "home/stack.js", "home/haptic.js"]
+SCRIPTS = [
+    "app/helpers.js", "app/icons.js", "app/data.js",
+    "workout/how-to.data.js", "workout/focus.data.js", "workout/figures.data.js",
+    "app/coach.js", "app/brain.js",
+    "app/log.js", "app/github-backup.js", "app/first-start.js", "app/sound-and-haptics.js", "app/sheets.js",
+    "app/pages.js", "app/screen-size.js", "app/tab-bar.js", "app/liquid-glass.js", "app/number-pad.js", "app/range-switch.js",
+    "app/demo.js",
+    "home/page-shells.js", "home/demo-days.js", "home/graphs.js", "home/log-by-day.js", "home/page-lists.js", "home/dashboard.js",
+    "home/more-cards.js", "home/page-colors.js", "home/score-page.js", "home/score-calendar.js", "home/steps-and-sleep.js",
+    "home/weigh-in.js", "home/weigh-in-sky.js", "home/weather.js", "home/edit-mode.js", "home/card-list.js", "home/pause-and-goal.js",
+    "settings/profile.js", "settings/settings.js", "settings/body-details.js", "settings/fitbit.js",
+    "workout/plan.js", "workout/workout-tab.js", "workout/start-countdown.js", "workout/day-preview.js", "workout/exercise-screen.js",
+    "workout/sets.js", "workout/targets.js", "workout/exercise-picker.js", "workout/warm-up.js", "workout/chips.js", "workout/strength.js",
+    "workout/exercise-page.js", "workout/pause-screen.js", "workout/mini-player.js", "workout/history-stack.js", "workout/finish.js",
+    "workout/workout-page.js",
+    "app/boot.js",
+]
 STYLES = ["app/style.css", "home/dash4.css", "home/dash5.css", "workout/iw.css", "home/dash6.css", "home/cards.css", "home/edit.css"]
 FONTS = [("NF Title", 800, "unbounded-800.woff2")]   # the title of the page that asks to open the app from its icon
 # No em dashes in the app (Nit's rule), and no other app's name.

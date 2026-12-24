@@ -1,11 +1,12 @@
-// =====================================================================================
+// The sky on the Weigh-in card and page: the sun by day at its real height, the moon with its real phase by night. On Home the
+// sky is always clear.
+
 // sun.js (15.45, Nit, 24 Dec 2026): the living sun of Weigh-in, on its card and on top of its page.
 // It stands where the real sun stands now: worked out from the clock, the date and the time zone of the phone (no location, no
 // internet). Low and warm in the morning, pale and high at midday, deep and warm at sunset, then the moon in its real phase.
 // Weighed in = the sun or the moon is full of light. Not yet = only a thin ring, or the same moon but dim.
 // It costs almost nothing: plain CSS, no drawing loop. n6sunTick() moves it once a minute, and at once when the app comes back.
-// =====================================================================================
-let N6NOW = null;                                  // tests set a time here
+let N6NOW = null;   // tests set a time here
 const N6ZONE = { "Asia/Kathmandu": [27.7, 85.3], "Asia/Katmandu": [27.7, 85.3], "Australia/Sydney": [-33.9, 151.2], "Australia/Melbourne": [-37.8, 145], "Australia/Brisbane": [-27.5, 153], "Australia/Perth": [-32, 115.9], "Australia/Adelaide": [-34.9, 138.6],
   "Australia/Hobart": [-42.9, 147.3], "Australia/Darwin": [-12.5, 130.8], "Pacific/Auckland": [-36.8, 174.8], "Asia/Kolkata": [23, 80], "Asia/Calcutta": [23, 80], "Asia/Dubai": [25.2, 55.3], "Asia/Qatar": [25.3, 51.5], "Asia/Singapore": [1.4, 103.8],
   "Asia/Bangkok": [13.8, 100.5], "Asia/Kuala_Lumpur": [3.1, 101.7], "Asia/Hong_Kong": [22.3, 114.2], "Asia/Tokyo": [35.7, 139.7], "Asia/Seoul": [37.6, 127], "Asia/Shanghai": [31.2, 121.5], "Europe/London": [51.5, -.1], "America/New_York": [40.7, -74],
@@ -17,6 +18,7 @@ function n6place(t) {   // about where he is. A zone not in the list: longitude 
   const p = N6ZONE[z], off = -Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset()) / 60;
   return N6PLACE = p ? { z, lat: p[0], lon: p[1] } : { z, lat: { Europe: 48, America: 35, Australia: -33, Pacific: -18, Africa: 5, Asia: 25, Atlantic: 35, Indian: -10 }[z.split("/")[0]] || 25, lon: off * 15 };
 }
+
 // the moon of this very moment: 0 new, .25 first half, .5 full, .75 last half. Worked out from where the moon and the sun stand in the sky
 // (Meeus, Astronomical Algorithms, chapters 25 and 47, the terms above 0.05 degree), right to within about half an hour
 function n6phase(t) {
@@ -27,6 +29,7 @@ function n6phase(t) {
   const sun = (1.914602 - .004817 * T) * S(M) + .019993 * S(2 * M) + .000289 * S(3 * M);
   return (((D + moon - sun - .0057) / 360) % 1 + 1) % 1;
 }
+
 // where the sun is: alt = its height in degrees, top = how high it gets today, f = 0 at sunrise, 1 at sunset; n = the same for the night
 function n6sun(t) {
   t = t || N6NOW || Date.now(); const P = n6place(t), R = Math.PI / 180, d = new Date(t), day = (t - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, B = 2 * Math.PI * (day - 81) / 364;
@@ -41,6 +44,7 @@ function n6sun(t) {
   return { alt: sa(h), top: Math.max(8, sa(0)), f: (h + h0) / (2 * h0 || 1), n: Math.max(0, Math.min(1, (hn - h0) / (360 - 2 * h0 || 1))), pm: h > 0, moon: n6phase(t), south: P.lat < 0 };
 }
 const n6mx = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)), n6cl = v => Math.max(0, Math.min(1, v)), n6rgb = (c, a) => "rgba(" + c.join() + "," + (+a).toFixed(3) + ")";
+
 // everything the drawing needs, as CSS values. g = the picture: where the horizon is (hz), the highest point (up), left and right end
 // of the path (x0, x1, in % of the width), and the size of the sun at noon and at the horizon (r1, r0)
 function n6skyVars(g, s) {
@@ -65,22 +69,22 @@ function n6moon(r, p, south) {   // only the lit part for p, waxing on the right
     + '<g clip-path="url(#' + id + 'c)"><g class="l" mask="url(#' + id + 'm)">' + im + '/><rect width="' + 2 * r + '" height="' + 2 * r + '" fill="#FFFAF0" opacity="' + (.5 * Math.pow((1 + k) / 2, 1.5)).toFixed(2) + '"/></g></g></svg>';   // a thin moon is brighter to the eye
 }
 const N6STARS = { card: [[74, 30, 1.5], [91, 45, 1], [83, 59, 1], [9, 76, 1], [62, 84, 1], [93, 80, 1.5], [33, 91, 1]], page: [[9, 38, 1.5], [21, 47, 1], [92, 36, 1], [84, 45, 1.5], [6, 66, 1], [16, 80, 1.5], [94, 71, 1], [83, 84, 1], [60, 31, 1], [30, 34, 1]] };   // never behind the words
+
 // the soft light around the moon: none at new moon, and for a thin moon it sits on its bright side
 function n6halo(s, r) { const f = (1 - Math.cos(2 * Math.PI * s.moon)) / 2, d = (s.moon < .5 ? 1 : -1) * r * .8 * (1 - f), a = (s.south ? 162 : -18) * Math.PI / 180; return (f < .02 ? 0 : .2 + .8 * f).toFixed(2) + ";--ex:" + (d * Math.cos(a)).toFixed(1) + "px;--ey:" + (d * Math.sin(a)).toFixed(1) + "px"; }
 function n6sky(kind, on, g) {
   const G = Object.assign({}, N6SKY[kind], g), s = n6sun(), w = kind === "card" ? null : n6wnow(); setTimeout(() => { n6wpause(); n6wlook(); }, 60);
   return '<div class="n6-sky n6-s' + kind + (on ? " n6-on" : "") + n6wcls(w) + '" data-g=\'' + JSON.stringify(G) + "' style=\"" + n6st(n6skyVars(G, s)) + ";--h:" + G.hz + 'px"><div class="n6-air"><u></u><b>' + N6STARS[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + n6halo(s, G.m) + '"></i><i class="n6-gr"></i><div class="n6-lo"><i class="n6-sun"></i>' + n6moon(G.m, s.moon, s.south) + '</div><div class="n6-wx">' + n6wx(w) + '</div></div></div>';
 }
+
 // the sky already on screen follows the clock: only CSS values change
 function n6sunTick() {
   if (document.hidden) return; const L = document.querySelectorAll(".n6-sky:not(.n6-fix)"); if (!L.length) return; const s = n6sun();
   L.forEach(e => { const v = n6skyVars(JSON.parse(e.dataset.g), s); for (const k in v) e.style.setProperty(k, v[k]); });
 }
 setInterval(() => { n6sunTick(); if (document.querySelector(".n6-spage")) { n6wget(); if (n6won()) n6wshow(); } }, 60000);
-document.addEventListener("visibilitychange", n6sunTick); addEventListener("pageshow", n6sunTick);
+document.addEventListener("visibilitychange", n6sunTick);
+addEventListener("pageshow", n6sunTick);
 
-// ---- the card on Home. KEEP THE SKY HERE (Nit, 24 Dec, 15.51): sun by day, moon and stars by night, "unique selling point of our app".
-// It was taken off once in 15.50 and he asked for it back the same day. No weather and no week bars on this card ----
-// ---- the top of the page: the ruler lies on the horizon ----
+// The top of the page: the ruler lies on the horizon
 const n6lit = () => n4wmap()[n4wsel0()] != null && (n4ws().wv == null || n4ws().wv === n4wmap()[n4wsel0()]);
-// the weather: asked for once the screen stands, and the quiet line under Save
