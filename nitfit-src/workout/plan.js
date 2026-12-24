@@ -11,7 +11,7 @@ const tagsOf = id =>
 function itemsForDay(dk, d) {
   return planFor(dk).map(it => {
     const n = setsFor(it, d);
-    return Object.assign({}, it, { n: d === today() && typeof brainSets === "function" ? brainSets(n, d) : n });
+    return Object.assign({}, it, { n: d === today() ? brainSets(n, d) : n });
   });
 } // bad sleep, deload and comeback weeks change today's sets
 function ssLabels(items) {

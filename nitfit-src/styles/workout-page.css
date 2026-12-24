@@ -1,73 +1,360 @@
-/* workout-page */
-/* ===== 15.39 one workout from a list: a picture first, three numbers, one row per exercise, sets behind a tap ===== */
-.wl{position:relative;isolation:isolate;display:flow-root;min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
+/* One past workout. Drawn by workout/workout-page.js */
+/* a picture first, then the numbers, one row per exercise, sets behind a tap */
+.wl {
+  position: relative;
+  isolation: isolate;
+  display: flow-root;
+  min-height: 100%;
+  background: #000;
+  color: #fff;
+  font-family: var(--sans);
+  padding: 0 16px;
+}
 
-/* 15.52: no coloured light behind the page any more (Nit): plain black, and the sun or the moon of the hour he trained (wlSky) */
-.wl-st{position:relative;display:flow-root;margin:0 -16px}
-.wl-st .wl-bs{margin-left:0;margin-right:0}
+/* plain black, and the sun or the moon of the hour of the workout (home/weigh-in-sky.js) */
+.wl-st {
+  position: relative;
+  display: flow-root;
+  margin: 0 -16px;
+}
+.wl-st .wl-bs {
+  margin-left: 0;
+  margin-right: 0;
+}
 
-.wl-nav{position:sticky;top:0;z-index:5;height:0}
-.wl-nav::before{content:"";position:absolute;left:-16px;right:-16px;top:0;height:calc(var(--sat) + 104px);--nb:#000;background:linear-gradient(var(--nb) calc(100% - 84px),color-mix(in srgb,var(--nb) 95%,transparent) calc(100% - 74px),color-mix(in srgb,var(--nb) 84%,transparent) calc(100% - 63px),color-mix(in srgb,var(--nb) 68%,transparent) calc(100% - 52px),color-mix(in srgb,var(--nb) 49%,transparent) calc(100% - 41px),color-mix(in srgb,var(--nb) 30%,transparent) calc(100% - 30px),color-mix(in srgb,var(--nb) 15%,transparent) calc(100% - 20px),color-mix(in srgb,var(--nb) 5%,transparent) calc(100% - 10px),transparent);opacity:0;transition:opacity .2s;pointer-events:none}
-.wl-nav b{position:absolute;left:56px;right:56px;top:calc(var(--sat) + 1px);font:600 17px/44px var(--sans);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
-.wl-nav.tt b{opacity:1}
-.wl-nav .gl8{position:absolute;left:0;top:calc(var(--sat) + 1px)}
+.wl-nav {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: 0;
+}
+.wl-nav::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  top: 0;
+  height: calc(var(--sat) + 104px);
+  --nb: #000;
+  background: linear-gradient(
+    var(--nb) calc(100% - 84px),
+    color-mix(in srgb, var(--nb) 95%, transparent) calc(100% - 74px),
+    color-mix(in srgb, var(--nb) 84%, transparent) calc(100% - 63px),
+    color-mix(in srgb, var(--nb) 68%, transparent) calc(100% - 52px),
+    color-mix(in srgb, var(--nb) 49%, transparent) calc(100% - 41px),
+    color-mix(in srgb, var(--nb) 30%, transparent) calc(100% - 30px),
+    color-mix(in srgb, var(--nb) 15%, transparent) calc(100% - 20px),
+    color-mix(in srgb, var(--nb) 5%, transparent) calc(100% - 10px),
+    transparent
+  );
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.wl-nav b {
+  position: absolute;
+  left: 56px;
+  right: 56px;
+  top: calc(var(--sat) + 1px);
+  font: 600 17px/44px var(--sans);
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.wl-nav.tt b {
+  opacity: 1;
+}
+.wl-nav .gl8 {
+  position: absolute;
+  left: 0;
+  top: calc(var(--sat) + 1px);
+}
 
-.wl-bs{position:relative;margin:0 -16px;display:flex;justify-content:center;overflow:hidden;pointer-events:none}
+.wl-bs {
+  position: relative;
+  margin: 0 -16px;
+  display: flex;
+  justify-content: center;
+  overflow: hidden;
+  pointer-events: none;
+}
 /* upper body: head to hips, big; legs: waist down, big; both: the whole body. Every end melts into black */
-.wl-bs.up{height:242px;margin-top:calc(var(--sat) + 22px);--m:linear-gradient(180deg,#000 50%,rgba(0,0,0,.93) 57%,rgba(0,0,0,.76) 65%,rgba(0,0,0,.5) 74%,rgba(0,0,0,.24) 83%,rgba(0,0,0,.07) 91%,transparent 98%);-webkit-mask-image:var(--m);mask-image:var(--m)}
-/* 15.52: soft everywhere, no cut (Nit) */
-.wl-bs.up .wl-b{height:396px;margin:0 -3px}
-.wl-bs.low{height:300px;margin-top:calc(var(--sat) + 6px);--m:linear-gradient(180deg,transparent 1%,rgba(0,0,0,.08) 5%,rgba(0,0,0,.28) 10%,rgba(0,0,0,.55) 16%,rgba(0,0,0,.8) 22%,rgba(0,0,0,.95) 28%,#000 33%);-webkit-mask-image:var(--m);mask-image:var(--m)}
-.wl-bs.low .wl-b{height:480px;margin:-184px -32px 0;--m:linear-gradient(90deg,transparent 24%,#000 27%,#000 73%,transparent 76%);-webkit-mask-image:var(--m);mask-image:var(--m)}
+.wl-bs.up {
+  height: 242px;
+  margin-top: calc(var(--sat) + 22px);
+  --m: linear-gradient(
+    180deg,
+    #000 50%,
+    rgba(0, 0, 0, 0.93) 57%,
+    rgba(0, 0, 0, 0.76) 65%,
+    rgba(0, 0, 0, 0.5) 74%,
+    rgba(0, 0, 0, 0.24) 83%,
+    rgba(0, 0, 0, 0.07) 91%,
+    transparent 98%
+  );
+  -webkit-mask-image: var(--m);
+  mask-image: var(--m);
+}
+.wl-bs.up .wl-b {
+  height: 396px;
+  margin: 0 -3px;
+}
+.wl-bs.low {
+  height: 300px;
+  margin-top: calc(var(--sat) + 6px);
+  --m: linear-gradient(
+    180deg,
+    transparent 1%,
+    rgba(0, 0, 0, 0.08) 5%,
+    rgba(0, 0, 0, 0.28) 10%,
+    rgba(0, 0, 0, 0.55) 16%,
+    rgba(0, 0, 0, 0.8) 22%,
+    rgba(0, 0, 0, 0.95) 28%,
+    #000 33%
+  );
+  -webkit-mask-image: var(--m);
+  mask-image: var(--m);
+}
+.wl-bs.low .wl-b {
+  height: 480px;
+  margin: -184px -32px 0;
+  --m: linear-gradient(90deg, transparent 24%, #000 27%, #000 73%, transparent 76%);
+  -webkit-mask-image: var(--m);
+  mask-image: var(--m);
+}
 /* no hands beside the legs, and no straight edge where they were */
-.wl-bs.all{height:316px;margin-top:calc(var(--sat) + 14px);gap:4px}
-.wl-bs.all .wl-b{height:316px}
-/* the same body in plain black under it: where the body fades out, the sun never shines through it */
-.wl-bs.sh{position:absolute;left:0;right:0;top:0;filter:brightness(0);-webkit-mask-image:none;mask-image:none}
-.wl-bs.none{height:calc(var(--sat) + 64px)}
+.wl-bs.all {
+  height: 316px;
+  margin-top: calc(var(--sat) + 14px);
+  gap: 4px;
+}
+.wl-bs.all .wl-b {
+  height: 316px;
+}
+/* the same body in plain black under it, so the sun never shines through where the body fades out */
+.wl-bs.sh {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  filter: brightness(0);
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+.wl-bs.none {
+  height: calc(var(--sat) + 64px);
+}
 
-.wl-b{position:relative;flex:none;aspect-ratio:600/1229}
-.wl-b img,.wl-b i{position:absolute;inset:0;width:100%;height:100%}
-.wl-b i{background-size:100% 100%;-webkit-mask-size:100% 100%;mask-size:100% 100%}
+.wl-b {
+  position: relative;
+  flex: none;
+  aspect-ratio: 600/1229;
+}
+.wl-b img,
+.wl-b i {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.wl-b i {
+  background-size: 100% 100%;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+}
 
-.wl-hd{position:relative;margin:14px 8px 0;text-align:center}
-.wl-hd h1{margin:0;font:700 28px/34px var(--sans);text-wrap:balance}
-.wl-hd span{display:block;margin-top:4px;font:400 15px/20px var(--sans);color:rgba(235,235,245,.6)}
+.wl-hd {
+  position: relative;
+  margin: 14px 8px 0;
+  text-align: center;
+}
+.wl-hd h1 {
+  margin: 0;
+  font: 700 28px/34px var(--sans);
+  text-wrap: balance;
+}
+.wl-hd span {
+  display: block;
+  margin-top: 4px;
+  font: 400 15px/20px var(--sans);
+  color: rgba(235, 235, 245, 0.6);
+}
 
-/* 15.45: what happened, in one Apple card: four numbers in the page's colour */
-.wl-n,.wl-x{position:relative;border-radius:24px;background:radial-gradient(130% 130% at 100% 0,#262628 0%,#212123 34%,#1C1C1E 72%)}
-.wl-n{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin:22px 0 0;padding:15px 18px 16px}
-.wl-n span{display:block;font:400 15px/20px var(--sans);color:#fff}
-.wl-n b{display:block;font:550 28px/33px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--d1)}
-.wl-n small{margin-left:1.5px;font:550 .7em/1 var(--iwr);text-transform:uppercase}
+/* what happened, in one card: four numbers in the page's colour */
+.wl-n,
+.wl-x {
+  position: relative;
+  border-radius: 24px;
+  background: radial-gradient(130% 130% at 100% 0, #262628 0%, #212123 34%, #1c1c1e 72%);
+}
+.wl-n {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 12px;
+  margin: 22px 0 0;
+  padding: 15px 18px 16px;
+}
+.wl-n span {
+  display: block;
+  font: 400 15px/20px var(--sans);
+  color: #fff;
+}
+.wl-n b {
+  display: block;
+  font: 550 28px/33px var(--iwr);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--d1);
+}
+.wl-n small {
+  margin-left: 1.5px;
+  font: 550 0.7em/1 var(--iwr);
+  text-transform: uppercase;
+}
 
-.wl-h2{margin:28px 4px 12px;font:700 22px/28px var(--sans)}
+.wl-h2 {
+  margin: 28px 4px 12px;
+  font: 700 22px/28px var(--sans);
+}
 
-.wl-l{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.wl-l {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
 
-.wl-x{display:block;width:100%;padding:12px 14px 14px;color:#fff;text-align:left;transition:transform .15s ease-out;content-visibility:auto;contain-intrinsic-size:auto 140px}
-.wl-x:active{transform:scale(.975)}
-.wl-x .n4-chev{position:absolute;right:0;top:50%;margin-top:-8.5px;width:17px;height:17px;border-radius:50%;background:#5E5E62;display:grid;place-items:center}
-.wl-x .n4-chev svg{width:9px;height:9px;color:#1C1C1E;margin-left:1px}
+.wl-x {
+  display: block;
+  width: 100%;
+  padding: 12px 14px 14px;
+  color: #fff;
+  text-align: left;
+  transition: transform 0.15s ease-out;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 140px;
+}
+.wl-x:active {
+  transform: scale(0.975);
+}
+.wl-x .n4-chev {
+  position: absolute;
+  right: 0;
+  top: 50%;
+  margin-top: -8.5px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: #5e5e62;
+  display: grid;
+  place-items: center;
+}
+.wl-x .n4-chev svg {
+  width: 9px;
+  height: 9px;
+  color: #1c1c1e;
+  margin-left: 1px;
+}
 
-.wl-r{position:relative;display:flex;align-items:center;gap:12px;padding-right:30px}
-.wl-r img{flex:none;width:44px;height:44px;border-radius:11px;object-fit:cover;background:#000}
-.wl-r b{flex:1;min-width:0;font:600 17px/21px var(--sans);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.wl-r {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 30px;
+}
+.wl-r img {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  object-fit: cover;
+  background: #000;
+}
+.wl-r b {
+  flex: 1;
+  min-width: 0;
+  font: 600 17px/21px var(--sans);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
 
-.wl-ss{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
-.wl-ss i.h{display:none}
-.wl-ss i{min-width:0;padding:8px 2px 9px;border-radius:13px;text-align:center;font-style:normal;background:rgba(255,255,255,.07)}
-.wl-ss i.t{background:color-mix(in srgb,var(--d1) 13%,#1A1A1C)}
-.wl-ss b{display:block;font:600 19px/23px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap}
-.wl-ss small{margin-left:1px;font:600 12px var(--iwr);color:rgba(235,235,245,.6)}
-.wl-ss span{display:block;font:400 13px/17px var(--sans);color:rgba(235,235,245,.6);white-space:nowrap}
-.wl-ss .t b,.wl-ss .t small,.wl-ss .t span{color:color-mix(in oklab,var(--d1) 90%,#fff)}
-/* 15.52 (Nit: "faded"): the full colour, on a much darker box, so the words stand out */
-.wl-ss .t b{font-weight:700}
-.wl-ss .t span{font-weight:600}
+.wl-ss {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 12px;
+}
+.wl-ss i.h {
+  display: none;
+}
+.wl-ss i {
+  min-width: 0;
+  padding: 8px 2px 9px;
+  border-radius: 13px;
+  text-align: center;
+  font-style: normal;
+  background: rgba(255, 255, 255, 0.07);
+}
+.wl-ss i.t {
+  background: color-mix(in srgb, var(--d1) 13%, #1a1a1c);
+}
+.wl-ss b {
+  display: block;
+  font: 600 19px/23px var(--iwr);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.wl-ss small {
+  margin-left: 1px;
+  font: 600 12px var(--iwr);
+  color: rgba(235, 235, 245, 0.6);
+}
+.wl-ss span {
+  display: block;
+  font: 400 13px/17px var(--sans);
+  color: rgba(235, 235, 245, 0.6);
+  white-space: nowrap;
+}
+.wl-ss .t b,
+.wl-ss .t small,
+.wl-ss .t span {
+  color: color-mix(in oklab, var(--d1) 90%, #fff);
+}
+.wl-ss .t b {
+  font-weight: 700;
+}
+.wl-ss .t span {
+  font-weight: 600;
+}
 
-.op .wl-ss i.h{display:block;animation:wlmo .28s ease-out}
-@keyframes wlmo{from{opacity:0;transform:translateY(-8px)}}
+.op .wl-ss i.h {
+  display: block;
+  animation: wlmo 0.28s ease-out;
+}
+@keyframes wlmo {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
 
-.wl-mo{position:relative;flex:none;height:28px;margin-right:2px;padding:0 11px;border-radius:14px;background:rgba(255,255,255,.09);font:500 13px/28px var(--sans);color:rgba(235,235,245,.75);white-space:nowrap}
-.wl-mo::after{content:"";position:absolute;inset:-9px -6px}
+.wl-mo {
+  position: relative;
+  flex: none;
+  height: 28px;
+  margin-right: 2px;
+  padding: 0 11px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.09);
+  font: 500 13px/28px var(--sans);
+  color: rgba(235, 235, 245, 0.75);
+  white-space: nowrap;
+}
+.wl-mo::after {
+  content: "";
+  position: absolute;
+  inset: -9px -6px;
+}

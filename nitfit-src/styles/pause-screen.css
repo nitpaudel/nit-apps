@@ -1,66 +1,264 @@
-/* pause-screen */
-.iw-mn{width:44px;height:44px;border-radius:22px;display:grid;place-items:center}
-.iw-mn svg{width:22px;height:22px}
+/* The pause card with its settings. Drawn by workout/pause-screen.js */
+.iw-mn {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  display: grid;
+  place-items: center;
+}
+.iw-mn svg {
+  width: 22px;
+  height: 22px;
+}
 
-.iw-mg{background:#2C2C2E;border-radius:14px;overflow:hidden}
-.iw-mg+.iw-mg{margin-top:14px}
+.iw-mg {
+  background: #2c2c2e;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.iw-mg + .iw-mg {
+  margin-top: 14px;
+}
 
-.iw-mr{display:flex;align-items:center;gap:14px;width:100%;min-height:52px;padding:0 16px;color:#fff;font-size:17px;text-align:left;position:relative}
-.iw-mr+.iw-mr:before{content:"";position:absolute;left:52px;right:0;top:0;height:1px;background:rgba(84,84,88,.65);transform:scaleY(.5)}
-.iw-mr svg{width:22px;height:22px;flex:none;color:var(--d1,#fff)}
-.iw-mr b{font-weight:400}
-.iw-mr.red,.iw-mr.red svg{color:#FF453A}
-.iw-mr.sw8{padding:10px 16px;justify-content:space-between}
-.iw-mr.sw8+.iw-mr.sw8:before{left:16px}
-.iw-mr .m{display:flex;flex-direction:column;gap:2px}
-.iw-mr .m span{font-size:13px;color:rgba(235,235,245,.6)}
+.iw-mr {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  color: #fff;
+  font-size: 17px;
+  text-align: left;
+  position: relative;
+}
+.iw-mr + .iw-mr:before {
+  content: "";
+  position: absolute;
+  left: 52px;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: rgba(84, 84, 88, 0.65);
+  transform: scaleY(0.5);
+}
+.iw-mr svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: var(--d1, #fff);
+}
+.iw-mr b {
+  font-weight: 400;
+}
+.iw-mr.red,
+.iw-mr.red svg {
+  color: #ff453a;
+}
+.iw-mr.sw8 {
+  padding: 10px 16px;
+  justify-content: space-between;
+}
+.iw-mr.sw8 + .iw-mr.sw8:before {
+  left: 16px;
+}
+.iw-mr .m {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.iw-mr .m span {
+  font-size: 13px;
+  color: rgba(235, 235, 245, 0.6);
+}
 
-.tg8{flex:none;width:51px;height:31px;border-radius:16px;background:#39393D;position:relative;transition:background .25s}
-.tg8 i{position:absolute;left:2px;top:2px;width:27px;height:27px;border-radius:14px;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.25,.46,.2,1)}
-.tg8.on{background:var(--d2,#30D158)}
-.tg8.on i{transform:translateX(20px)}
+.tg8 {
+  flex: none;
+  width: 51px;
+  height: 31px;
+  border-radius: 16px;
+  background: #39393d;
+  position: relative;
+  transition: background 0.25s;
+}
+.tg8 i {
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.2, 1);
+}
+.tg8.on {
+  background: var(--d2, #30d158);
+}
+.tg8.on i {
+  transform: translateX(20px);
+}
 
-.iw-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:18px;padding:2px;border-radius:9px;background:#2C2C2E}
-.iw-seg button{height:30px;border-radius:7px;color:#fff;font-size:14px;font-weight:500;display:block;width:100%;text-align:center;padding:0}
-.iw-seg button.on{background:#636366}
-/* Records page */
-/* Plates: a real bar on a lit stage */
-.iw-seg+.iw-sb{margin-top:14px}
-.iw-seg.s22{margin-bottom:16px}
+.iw-seg {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  margin-top: 18px;
+  padding: 2px;
+  border-radius: 9px;
+  background: #2c2c2e;
+}
+.iw-seg button {
+  height: 30px;
+  border-radius: 7px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+  display: block;
+  width: 100%;
+  text-align: center;
+  padding: 0;
+}
+.iw-seg button.on {
+  background: #636366;
+}
+.iw-seg + .iw-sb {
+  margin-top: 14px;
+}
+.iw-seg.s22 {
+  margin-bottom: 16px;
+}
 
-.iw-cap{margin:6px 0 0 4px;font-size:13px;color:rgba(235,235,245,.6)}
-.iw-cap.s22{margin:6px 4px 8px;font:500 13px var(--sans);text-transform:uppercase;letter-spacing:.3px;color:rgba(235,235,245,.55)}
+.iw-cap {
+  margin: 6px 0 0 4px;
+  font-size: 13px;
+  color: rgba(235, 235, 245, 0.6);
+}
+.iw-cap.s22 {
+  margin: 6px 4px 8px;
+  font: 500 13px var(--sans);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  color: rgba(235, 235, 245, 0.55);
+}
 
-/* pause sheet: a floating glass card like Apple's */
-/* History page */
-/* day page */
-/* ===== 15.13 ===== */
-/* pause sheet: real Liquid Glass. You see the workout through it, with a bright edge where light catches the glass */
-/* pause card: it floats just above the bottom edge, no strip of page under it */
-#sheet.pz{left:10px;right:10px;border-radius:46px;background:linear-gradient(180deg,rgba(72,72,78,.34),rgba(28,28,32,.42))!important;-webkit-backdrop-filter:blur(26px) saturate(210%) brightness(1.06);backdrop-filter:blur(26px) saturate(210%) brightness(1.06);
-  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.3),inset 0 -1px 0 rgba(255,255,255,.07),inset 1px 0 0 rgba(255,255,255,.08),inset -1px 0 0 rgba(255,255,255,.08),0 30px 70px rgba(0,0,0,.55)!important;bottom:max(8px, calc(var(--sab) * .25))!important}
-#sheet.pz .shd{display:none}
-#sheet.pz::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
-  background:linear-gradient(155deg,rgba(255,255,255,.55),rgba(255,255,255,.08) 28%,rgba(255,255,255,0) 55%,rgba(255,255,255,.12) 80%,rgba(255,255,255,.3));
-  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
-#sheet.pz .grab i{background:rgba(255,255,255,.35)}
-body:has(#sheet.pz.on) #scrim.on{background:rgba(0,0,0,.16)}
+/* a floating glass card: you see the workout through it, with a bright edge where light catches it */
+#sheet.pz {
+  left: 10px;
+  right: 10px;
+  border-radius: 46px;
+  background: linear-gradient(180deg, rgba(72, 72, 78, 0.34), rgba(28, 28, 32, 0.42)) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(210%) brightness(1.06);
+  backdrop-filter: blur(26px) saturate(210%) brightness(1.06);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+    inset 1px 0 0 rgba(255, 255, 255, 0.08),
+    inset -1px 0 0 rgba(255, 255, 255, 0.08),
+    0 30px 70px rgba(0, 0, 0, 0.55) !important;
+  bottom: max(8px, calc(var(--sab) * 0.25)) !important;
+}
+#sheet.pz .shd {
+  display: none;
+}
+#sheet.pz::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  padding: 1px;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 255, 255, 0.08) 28%,
+    rgba(255, 255, 255, 0) 55%,
+    rgba(255, 255, 255, 0.12) 80%,
+    rgba(255, 255, 255, 0.3)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+#sheet.pz .grab i {
+  background: rgba(255, 255, 255, 0.35);
+}
+body:has(#sheet.pz.on) #scrim.on {
+  background: rgba(0, 0, 0, 0.16);
+}
 /* delete a set: a small glass card with no header */
-#sheet.pz.pzd .sbody{padding:22px 18px 18px}
-#sheet.pz.pzd .iw-sb{height:54px;border-radius:27px;font-size:17px}
-#sheet.pz.pzd .iw-sb:not(.red){background:rgba(118,118,128,.28)}
-#sheet.pz .sbody{padding-bottom:14px!important}
+#sheet.pz.pzd .sbody {
+  padding: 22px 18px 18px;
+}
+#sheet.pz.pzd .iw-sb {
+  height: 54px;
+  border-radius: 27px;
+  font-size: 17px;
+}
+#sheet.pz.pzd .iw-sb:not(.red) {
+  background: rgba(118, 118, 128, 0.28);
+}
+#sheet.pz .sbody {
+  padding-bottom: 14px !important;
+}
 
-.pz-top{display:grid;grid-template-columns:58px 1fr 58px;align-items:center;gap:8px;margin:2px 0 16px}
+.pz-top {
+  display: grid;
+  grid-template-columns: 58px 1fr 58px;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 16px;
+}
 
-.pz-t{text-align:center;font:600 46px/1 var(--iwr);font-variant-numeric:tabular-nums;letter-spacing:-.5px;white-space:nowrap;color:rgba(235,235,245,.72);text-shadow:0 1px 12px rgba(0,0,0,.25)}
-.pz-t.lg{font-size:36px}
+.pz-t {
+  text-align: center;
+  font: 600 46px/1 var(--iwr);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.5px;
+  white-space: nowrap;
+  color: rgba(235, 235, 245, 0.72);
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
+}
+.pz-t.lg {
+  font-size: 36px;
+}
 
-.iw8.pz .iw-sb{height:58px;border-radius:29px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 0 0 0 .5px rgba(255,255,255,.1)}
-.iw8.pz .iw-sb svg{width:21px;height:21px}
-.iw8.pz .iw-sb.red{background:rgba(255,69,58,.24);color:#FF6B63;box-shadow:inset 0 1px 0 rgba(255,140,130,.25),inset 0 0 0 .5px rgba(255,120,110,.18)}
+.iw8.pz .iw-sb {
+  height: 58px;
+  border-radius: 29px;
+  background: rgba(255, 255, 255, 0.1);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+}
+.iw8.pz .iw-sb svg {
+  width: 21px;
+  height: 21px;
+}
+.iw8.pz .iw-sb.red {
+  background: rgba(255, 69, 58, 0.24);
+  color: #ff6b63;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 140, 130, 0.25),
+    inset 0 0 0 0.5px rgba(255, 120, 110, 0.18);
+}
 
-body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filter:grayscale(1)!important;backdrop-filter:grayscale(1)!important}
+body.pzgray #scrim.on {
+  background: rgba(0, 0, 0, 0.1) !important;
+  -webkit-backdrop-filter: grayscale(1) !important;
+  backdrop-filter: grayscale(1) !important;
+}
 
-.pz-go{color:var(--pzc,#FFCC33)!important}
-.pz-go svg{width:27px!important;height:27px!important}
+.pz-go {
+  color: var(--pzc, #ffcc33) !important;
+}
+.pz-go svg {
+  width: 27px !important;
+  height: 27px !important;
+}

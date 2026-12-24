@@ -3,7 +3,7 @@
 const CHECK_ICON =
   '<svg class="n4-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-// Profile (Nit: "completely new, like Apple's"): Apple's Account sheet
+// Profile Apple's Account sheet
 // Almost the full screen. A card with his picture and name, then short groups of rows. Every number is read from his own log.
 // Some rows open inside the sheet and slide in like Apple's (PROFILE_VIEWS), the rest open their page, and Back brings the sheet up again.
 // The e-mail line is his to type. It is kept on this iPhone only (EMAIL_KEY): never in the log, a backup or the code.

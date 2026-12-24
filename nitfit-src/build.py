@@ -73,7 +73,8 @@ js = lighter(re.sub(r'^if \(typeof module !== "undefined"\).*$', "", js, flags=r
 
 # 2. join the styles, without their comments, and put the fonts in
 css = "\n".join([font_face(*f) for f in FONTS] + [read(f) for f in STYLES])
-css = lighter(re.sub(r"/\*.*?\*/", "", css, flags=re.S))
+css = re.sub(r"^([\w-]+): ", r"\1:", lighter(re.sub(r"/\*.*?\*/", "", css, flags=re.S)), flags=re.M)
+css = re.sub(r"([{};,])\n", r"\1", css)
 
 # 3. the page: it paints the spinner at once, then loads the style, then the script
 js_hash = hashlib.sha1(js.encode()).hexdigest()[:10]

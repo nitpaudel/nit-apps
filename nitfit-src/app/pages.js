@@ -9,7 +9,7 @@ function blurAll() {
   if (a && a !== document.body && a.blur && !(a.closest && a.closest("#sheet"))) a.blur();
 }
 
-// (Nit: "even the navigation bar is lagging too much") every tab used to be built again, with all its pictures, on every tap.
+// every tab used to be built again, with all its pictures, on every tap.
 // Now each tab keeps its own screen ("pane"). The one you see is #main, the others wait, already built. A tap only swaps them.
 // drawGeneration goes up when something may have changed; a pane of an older drawGeneration is built again, quietly, once the finger has been off for a moment.
 const tabPanes = {};
@@ -258,14 +258,6 @@ ACT.pageBack = () => {
     if (/^n4h_/.test(PAGE.kind)) requestAnimationFrame(layStacks);
   }
 };
-const nav = (title, right) =>
-  '<div class="nav"><button class="back" data-a="pageBack">' +
-  ICON.back +
-  "</button><h3>" +
-  esc(title) +
-  "</h3>" +
-  (right || '<span style="width:44px"></span>') +
-  "</div>";
 function installPageHtml() {
   return (
     '<div class="head"><div class="title">NitFit</div></div><div class="body-pad"><div class="card" style="padding:18px;margin-top:16px"><b>Open NitFit from its own icon.</b>' +

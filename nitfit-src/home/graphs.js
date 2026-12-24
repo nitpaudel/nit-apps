@@ -6,7 +6,7 @@ const hourAxis = v => (v >= 1000 ? v / 1000 + "k" : fmtNumber(v));
 
 // what a graph needs before a finger can glide on it, and the marks under the finger, like the Strength graph:
 // a thin line through the picked point (it stops on top of a bar), a dot on a line graph, and a grey dot on the Average line
-// (Nit: "some is bigger, some is smaller") every column of a graph is the same width. 6M and Y are whole calendar months up to
+// every column of a graph is the same width. 6M and Y are whole calendar months up to
 // this one, side by side, and a week stands at its real place inside its month: g = the weeks (their days), xs = where each one stands (0 to 1),
 // xl and vl = the letters and lines, now = where today is. M is 30 days in five columns of six days.
 function monthsInWeeks(nm, mon) {
@@ -261,7 +261,7 @@ function graphHead(cfg, r, i, avgOn) {
   if (u === "workouts" || u === "exercises") {
     lbl = u[0].toUpperCase() + u.slice(1) + (lbl === "Total" || lbl === "Today" ? "" : ", " + lbl);
     u = "";
-  } // (Nit: "it's just too long") the long word stands small above the number
+  } // the long word stands small above the number
   if (val === "1" && u && /s$/.test(u)) u = u.slice(0, -1);
   const la = avgOn && r.line && r.av ? r.av.filter(Boolean).pop() : 0; // with Average on, its number stands on the right in the colour of its line
   if (la)
@@ -281,7 +281,7 @@ function graphHead(cfg, r, i, avgOn) {
   return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
 
-// (Nit: "keep heaviest and best sets, that's it") the head of an exercise page has two fields. Left the heaviest weight in the page's colour, right that
+// the head of an exercise page has two fields. Left the heaviest weight in the page's colour, right that
 // whole set in white. Under a finger the left word is the day (or the set) and both show what he lifted there. Bodyweight: only the most reps.
 // ex: { t: the word on the left, bw, sets, by: every point is one set, j: the set that counts }
 function exerciseGraphHead(r, i, u) {

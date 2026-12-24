@@ -110,7 +110,7 @@ PAGE_VIEWS.n4set = () => {
   return settingsPage("n4set", "Settings", b);
 };
 
-// new in Settings (Nit: "add more features"). Each one works on its own in the home-screen app, and all of
+// new in Settings. Each one works on its own in the home-screen app, and all of
 // them start off, so nothing looks different until he switches it on ----------
 const START_TABS = [
   ["dashboard", "Home"],
@@ -772,7 +772,7 @@ PAGE_VIEWS.n4wlog = () => {
   return settingsPage("n4wlog", "Workout logging", h);
 };
 
-// ===== workout settings =====
+// The switches of a workout: [name, title, line under it, icon, on from the start]
 const WORKOUT_SETTINGS = [
   ["General"],
   ["restOn", "Rest Timer", "Counts down after every set", "watch", true],

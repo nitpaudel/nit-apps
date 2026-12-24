@@ -221,98 +221,6 @@ const CARDS = {
         "</span></div>"
     );
   },
-};
-ACT.n6next = () => {
-  const q = nextWorkout();
-  if (q) openPage({ kind: "preview", dayKey: q.dk, tone: "l" });
-};
-
-// The newer cards of the + list
-// A card can have looks: "b-waist:tape" is the Waist card with its tape look. The look he picks is kept in settings, n4.look = { "b-waist": "tape" }.
-// Example numbers only on the add screens (showSamples). Without his own data a card says in one line when it fills in. Nothing here writes to the log.
-let forcedLook = null; // draws cards in these looks instead of his own (the + list)
-const cardLook = (id, c) => (forcedLook || c.look || {})[id] || "";
-const shortHoursMinutes = m =>
-  (m >= 60 ? Math.floor(m / 60) + "<small>h</small> " : "") + Math.round(m % 60) + "<small>" + (m >= 60 ? "m" : "min") + "</small>";
-const whenText = d =>
-  d === TODAY
-    ? "Today"
-    : d === shiftDay(TODAY, -1)
-      ? "Yesterday"
-      : d > shiftDay(TODAY, -7)
-        ? WEEKDAY_NAMES[dateOf(d).getDay()]
-        : dateText(d);
-const cardRows = (L, k) =>
-  '<div class="n7-rw' + (k ? " " + k : "") + '">' + L.map(x => "<span><i>" + x[0] + "</i><b>" + x[1] + "</b></span>").join("") + "</div>";
-const FLAME_ICON =
-  '<svg class="n7-fl" viewBox="0 0 64 80"><defs><linearGradient id="n7f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in oklab,var(--c) 70%,#fff)"/><stop offset=".45" stop-color="var(--c)"/><stop offset="1" stop-color="color-mix(in oklab,var(--c) 74%,#000)"/></linearGradient><linearGradient id="n7f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3B8"/><stop offset="1" stop-color="#FFB05A"/></linearGradient></defs>' +
-  '<path fill="url(#n7f1)" d="M34 1.5C36 15 51 23 56.5 41C62 61.5 50.5 78.5 32 78.5C13.5 78.5 2.5 64 6.5 45.5C8.8 35 15 30 18 20.5C21.5 26 22.5 31 24.5 34.5C31.5 27 35 14 34 1.5Z"/><path fill="url(#n7f2)" d="M33.5 41C35.5 49 45 53 45 63C45 71.5 39 76 32 76C24.5 76 18.5 70.5 19.5 62C20.3 55.5 25 52.5 27 47C29 49.5 29.3 51.5 30.6 53.6C33 50 34.2 45.5 33.5 41Z"/></svg>';
-
-// a weight plate, seen from the front, in the colour of the card
-const PLATE_ICON =
-  '<svg class="n7-pl" viewBox="0 0 120 120"><defs><linearGradient id="n7p1" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="color-mix(in oklab,var(--c) 70%,#fff)"/><stop offset=".5" stop-color="var(--c)"/><stop offset="1" stop-color="color-mix(in oklab,var(--c) 52%,#000)"/></linearGradient><linearGradient id="n7p2" x1=".85" y1="1" x2=".15" y2="0"><stop offset="0" stop-color="color-mix(in oklab,var(--c) 66%,#1c1408)"/><stop offset="1" stop-color="color-mix(in oklab,var(--c) 40%,#1c1408)"/></linearGradient></defs>' +
-  '<circle cx="60" cy="60" r="59" fill="url(#n7p1)"/><circle cx="60" cy="60" r="49.5" fill="url(#n7p2)"/>' +
-  [0, 1, 2]
-    .map(
-      i =>
-        '<path transform="rotate(' +
-        (i * 120 - 90) +
-        ' 60 60)" d="M82.5 47.5A8 8 0 0 1 95 43.6A39 39 0 0 1 95 76.4A8 8 0 0 1 82.5 72.5A26 26 0 0 0 82.5 47.5Z" fill="#1F1F21"/>'
-    )
-    .join("") +
-  '<circle cx="60" cy="60" r="19.5" fill="url(#n7p1)"/><circle cx="60" cy="60" r="9.5" fill="#1F1F21"/></svg>';
-
-// one measuring tape with the line on the number
-function tapeSvg(v, unit) {
-  const per = unit === "cm" ? 11 : 28,
-    sub = unit === "cm" ? 2 : 4,
-    W = 170,
-    a = Math.floor(v - W / 2 / per) - 1,
-    b = Math.ceil(v + W / 2 / per) + 1;
-  let s = "";
-  for (let i = a * sub; i <= b * sub; i++) {
-    const q = i / sub,
-      x = W / 2 + (q - v) * per,
-      whole = i % sub === 0,
-      half = i % sub === sub / 2,
-      big = whole && (unit !== "cm" || q % 5 === 0);
-    if (x < -6 || x > W + 6) continue;
-    s +=
-      '<path d="M' +
-      x.toFixed(1) +
-      " 0v" +
-      (big ? 19 : whole || half ? 13 : 8.5) +
-      '" stroke-width="' +
-      (big ? 1.7 : 1.2) +
-      '"/>' +
-      (big ? '<text x="' + x.toFixed(1) + '" y="34">' + q + "</text>" : "");
-  }
-  return '<div class="n7-tp"><svg viewBox="0 0 170 44"><g stroke="currentColor">' + s + "</g></svg><i></i></div>";
-}
-const SAMPLE_ROWS = {
-  // example numbers
-  wt: [0, 66, 0, 58, 71, 0, 0],
-  pr: [
-    ["Romanian deadlift", 42.5],
-    ["Lat pulldown", 47.5],
-    ["Chest press", 52.5],
-  ],
-  st: [
-    ["Deep", 72, 0.18],
-    ["REM", 98, 0.24],
-    ["Light", 252, 0.58],
-  ],
-  bed: [
-    [23.4, 6.7],
-    [23.9, 6.6],
-    [22.9, 7.1],
-    [24.3, 6.9],
-    [23.2, 6.6],
-    [23.6, 7.4],
-    [23.1, 6.8],
-  ],
-};
-Object.assign(CARDS, {
   streak() {
     const w = weekStats(),
       n = !w.streak && showSamples ? 8 : w.streak,
@@ -568,7 +476,97 @@ Object.assign(CARDS, {
         "</div>"
     );
   },
-});
+};
+ACT.n6next = () => {
+  const q = nextWorkout();
+  if (q) openPage({ kind: "preview", dayKey: q.dk, tone: "l" });
+};
+
+// The newer cards of the + list
+// A card can have looks: "b-waist:tape" is the Waist card with its tape look. The look he picks is kept in settings, n4.look = { "b-waist": "tape" }.
+// Example numbers only on the add screens (showSamples). Without his own data a card says in one line when it fills in. Nothing here writes to the log.
+let forcedLook = null; // draws cards in these looks instead of his own (the + list)
+const cardLook = (id, c) => (forcedLook || c.look || {})[id] || "";
+const shortHoursMinutes = m =>
+  (m >= 60 ? Math.floor(m / 60) + "<small>h</small> " : "") + Math.round(m % 60) + "<small>" + (m >= 60 ? "m" : "min") + "</small>";
+const whenText = d =>
+  d === TODAY
+    ? "Today"
+    : d === shiftDay(TODAY, -1)
+      ? "Yesterday"
+      : d > shiftDay(TODAY, -7)
+        ? WEEKDAY_NAMES[dateOf(d).getDay()]
+        : dateText(d);
+const cardRows = (L, k) =>
+  '<div class="n7-rw' + (k ? " " + k : "") + '">' + L.map(x => "<span><i>" + x[0] + "</i><b>" + x[1] + "</b></span>").join("") + "</div>";
+const FLAME_ICON =
+  '<svg class="n7-fl" viewBox="0 0 64 80"><defs><linearGradient id="n7f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in oklab,var(--c) 70%,#fff)"/><stop offset=".45" stop-color="var(--c)"/><stop offset="1" stop-color="color-mix(in oklab,var(--c) 74%,#000)"/></linearGradient><linearGradient id="n7f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3B8"/><stop offset="1" stop-color="#FFB05A"/></linearGradient></defs>' +
+  '<path fill="url(#n7f1)" d="M34 1.5C36 15 51 23 56.5 41C62 61.5 50.5 78.5 32 78.5C13.5 78.5 2.5 64 6.5 45.5C8.8 35 15 30 18 20.5C21.5 26 22.5 31 24.5 34.5C31.5 27 35 14 34 1.5Z"/><path fill="url(#n7f2)" d="M33.5 41C35.5 49 45 53 45 63C45 71.5 39 76 32 76C24.5 76 18.5 70.5 19.5 62C20.3 55.5 25 52.5 27 47C29 49.5 29.3 51.5 30.6 53.6C33 50 34.2 45.5 33.5 41Z"/></svg>';
+
+// a weight plate, seen from the front, in the colour of the card
+const PLATE_ICON =
+  '<svg class="n7-pl" viewBox="0 0 120 120"><defs><linearGradient id="n7p1" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="color-mix(in oklab,var(--c) 70%,#fff)"/><stop offset=".5" stop-color="var(--c)"/><stop offset="1" stop-color="color-mix(in oklab,var(--c) 52%,#000)"/></linearGradient><linearGradient id="n7p2" x1=".85" y1="1" x2=".15" y2="0"><stop offset="0" stop-color="color-mix(in oklab,var(--c) 66%,#1c1408)"/><stop offset="1" stop-color="color-mix(in oklab,var(--c) 40%,#1c1408)"/></linearGradient></defs>' +
+  '<circle cx="60" cy="60" r="59" fill="url(#n7p1)"/><circle cx="60" cy="60" r="49.5" fill="url(#n7p2)"/>' +
+  [0, 1, 2]
+    .map(
+      i =>
+        '<path transform="rotate(' +
+        (i * 120 - 90) +
+        ' 60 60)" d="M82.5 47.5A8 8 0 0 1 95 43.6A39 39 0 0 1 95 76.4A8 8 0 0 1 82.5 72.5A26 26 0 0 0 82.5 47.5Z" fill="#1F1F21"/>'
+    )
+    .join("") +
+  '<circle cx="60" cy="60" r="19.5" fill="url(#n7p1)"/><circle cx="60" cy="60" r="9.5" fill="#1F1F21"/></svg>';
+
+// one measuring tape with the line on the number
+function tapeSvg(v, unit) {
+  const per = unit === "cm" ? 11 : 28,
+    sub = unit === "cm" ? 2 : 4,
+    W = 170,
+    a = Math.floor(v - W / 2 / per) - 1,
+    b = Math.ceil(v + W / 2 / per) + 1;
+  let s = "";
+  for (let i = a * sub; i <= b * sub; i++) {
+    const q = i / sub,
+      x = W / 2 + (q - v) * per,
+      whole = i % sub === 0,
+      half = i % sub === sub / 2,
+      big = whole && (unit !== "cm" || q % 5 === 0);
+    if (x < -6 || x > W + 6) continue;
+    s +=
+      '<path d="M' +
+      x.toFixed(1) +
+      " 0v" +
+      (big ? 19 : whole || half ? 13 : 8.5) +
+      '" stroke-width="' +
+      (big ? 1.7 : 1.2) +
+      '"/>' +
+      (big ? '<text x="' + x.toFixed(1) + '" y="34">' + q + "</text>" : "");
+  }
+  return '<div class="n7-tp"><svg viewBox="0 0 170 44"><g stroke="currentColor">' + s + "</g></svg><i></i></div>";
+}
+const SAMPLE_ROWS = {
+  // example numbers
+  wt: [0, 66, 0, 58, 71, 0, 0],
+  pr: [
+    ["Romanian deadlift", 42.5],
+    ["Lat pulldown", 47.5],
+    ["Chest press", 52.5],
+  ],
+  st: [
+    ["Deep", 72, 0.18],
+    ["REM", 98, 0.24],
+    ["Light", 252, 0.58],
+  ],
+  bed: [
+    [23.4, 6.7],
+    [23.9, 6.6],
+    [22.9, 7.1],
+    [24.3, 6.9],
+    [23.2, 6.6],
+    [23.6, 7.4],
+    [23.1, 6.8],
+  ],
+};
 
 // a body part: the figure (the number clear of it, a small "in") or the tape
 ACT.n7last = el => openPage({ kind: "wlog", id: el.dataset.id, tone: "l" });

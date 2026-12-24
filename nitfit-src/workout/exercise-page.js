@@ -173,7 +173,7 @@ function buildExercisePage(key) {
       R[r] = line(L, at, o);
       bl[r] = below(L);
     };
-  // D: the last workout, set by set, as the same kind of line (Nit: "a graph, not a bar"), real kilos only
+  // D: the last workout, set by set, as the same kind of line, real kilos only
   {
     const L = last.sets,
       V = L.map(val),

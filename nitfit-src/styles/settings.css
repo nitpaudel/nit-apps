@@ -1,205 +1,770 @@
-/* settings */
-.field{width:100%;height:50px;border-radius:12px;border:0;outline:0;padding:0 14px;background:var(--chip);font-size:16px}
-.field::placeholder{color:var(--text3)}
+/* Profile, settings, body details and Fitbit. Drawn by the files in settings/ */
+.field {
+  width: 100%;
+  height: 50px;
+  border-radius: 12px;
+  border: 0;
+  outline: 0;
+  padding: 0 14px;
+  background: var(--chip);
+  font-size: 16px;
+}
+.field::placeholder {
+  color: var(--text3);
+}
 
-.ol{padding-left:20px;font-size:15px;line-height:1.5;color:var(--text2)}
-.ol li{margin:6px 0}
-.ol b{color:var(--text)}
-.ol a{color:var(--text)}
+.ol {
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text2);
+}
+.ol li {
+  margin: 6px 0;
+}
+.ol b {
+  color: var(--text);
+}
+.ol a {
+  color: var(--text);
+}
 
-/* habit calendar */
-/* shortcuts */
-/* entry sheet */
-.dpick{position:relative;display:inline-flex;align-items:center;gap:4px}
-.dpick input{position:absolute;inset:0;opacity:0;width:100%}
+.dpick {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.dpick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+}
 
-.ef{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:6px}
-.ef label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
-/* score page tweaks */
-/* v10.2 Nit's corrections */
-/* ring sits further in from the left, with real air before the number */
-/* every card in a row is the same height */
-/* weigh-in: 60 days filling the card */
-/* muscle card: count out at the corner, body picture bigger */
-/* See all lists */
-/* v10.3 ring sits further in, more air before the number */
-/* v10.4 every card the same box, weigh-in box centred, muscle count at the corner */
-/* weigh-in: 50 dots filling the card */
-/* workouts habit grid fills the same box */
-/* muscle: picture on top right, count bottom left in line with every other number */
-/* weigh-in box: the number sits dead centre */
-/* v10.4b the body picture stays inside the card */
-/* v10.5 one big body card, kg or lb, smoother everything */
-/* kg or lb */
-.ef.one{grid-template-columns:1fr}
+.ef {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  margin-top: 6px;
+}
+.ef label {
+  display: block;
+  font-size: 14px;
+  font-weight: 500;
+  margin-bottom: 6px;
+}
+.ef.one {
+  grid-template-columns: 1fr;
+}
 
-.n4 .n4-avatar{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,#8297A0 0%,#56707B 100%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.28);font:600 19px/1 var(--r);color:#F4FAFB;letter-spacing:.02em}
-/* ---------- Account sheet (from the round picture top right) ---------- */
-.n4 .n4-avatar.n4-big{width:56px;height:56px;font-size:24px;flex:none}
-.n4 .n4-avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
+.n4 .n4-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #8297a0 0%, #56707b 100%);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
+  font: 600 19px/1 var(--r);
+  color: #f4fafb;
+  letter-spacing: 0.02em;
+}
+.n4 .n4-avatar.n4-big {
+  width: 56px;
+  height: 56px;
+  font-size: 24px;
+  flex: none;
+}
+.n4 .n4-avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
 
-/* lists */
-.n4 .n4-sh{margin:28px 16px 0;font:700 22px/28px var(--t);color:#fff}
+.n4 .n4-sh {
+  margin: 28px 16px 0;
+  font: 700 22px/28px var(--t);
+  color: #fff;
+}
 
-.n4 .n4-caps{display:flex;align-items:center;height:44px;border-radius:22px;background:#1F1F21;padding:0 4px;box-shadow:inset 0 .5px 0 rgba(255,255,255,.12)}
-.n4 .n4-caps i{width:40px;height:44px;display:grid;place-items:center}
-.n4 .n4-caps svg{width:21px;height:21px}
+.n4 .n4-caps {
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border-radius: 22px;
+  background: #1f1f21;
+  padding: 0 4px;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+}
+.n4 .n4-caps i {
+  width: 40px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.n4 .n4-caps svg {
+  width: 21px;
+  height: 21px;
+}
 
-/* profile sheet content */
-/* 15.42 Profile: Apple's Account sheet, sizes measured from Nit's screenshot (390 wide): sheet #1C1C1E, cards #2C2C2E, rows 52,
-   20 between the cards, lines in from both sides */
-.n4 .n4-psh{position:relative;z-index:1;flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:78px;padding:0 16px}
-.n4 .n4-psh b{text-align:center;font:600 17px/22px var(--t);color:#fff}
-.n4 .n4-psh .n4-circ{background:#39393B;box-shadow:inset 0 .5px 0 rgba(255,255,255,.18),inset 0 0 0 .5px rgba(255,255,255,.07)}
-.n4 .n4-psh .n4-circ svg{width:20px;height:20px;color:#fff}
+/* Profile = Apple's Account sheet, measured (390 wide): rows 52, 20 between the cards, lines in from both sides */
+.n4 .n4-psh {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  height: 78px;
+  padding: 0 16px;
+}
+.n4 .n4-psh b {
+  text-align: center;
+  font: 600 17px/22px var(--t);
+  color: #fff;
+}
+.n4 .n4-psh .n4-circ {
+  background: #39393b;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.18),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.07);
+}
+.n4 .n4-psh .n4-circ svg {
+  width: 20px;
+  height: 20px;
+  color: #fff;
+}
 
-.n4 .n4-psin{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:-10px;padding:10px 0 calc(env(safe-area-inset-bottom) + 34px);-webkit-mask:linear-gradient(#0000 0,#000 12px);mask:linear-gradient(#0000 0,#000 12px)}
-.n4 .n4-psin .n4-sr,.n4 .n4-psin .n4-pame{padding-right:20px}
-.n4 .n4-psin .n4-sgp{background:#2C2C2E;margin-top:20px}
-.n4 .n4-psin .n4-sgh{margin-top:26px;font:600 17px/22px var(--t);color:var(--l2)}
+.n4 .n4-psin {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  margin-top: -10px;
+  padding: 10px 0 calc(env(safe-area-inset-bottom) + 34px);
+  -webkit-mask: linear-gradient(#0000 0, #000 12px);
+  mask: linear-gradient(#0000 0, #000 12px);
+}
+.n4 .n4-psin .n4-sr,
+.n4 .n4-psin .n4-pame {
+  padding-right: 20px;
+}
+.n4 .n4-psin .n4-sgp {
+  background: #2c2c2e;
+  margin-top: 20px;
+}
+.n4 .n4-psin .n4-sgh {
+  margin-top: 26px;
+  font: 600 17px/22px var(--t);
+  color: var(--l2);
+}
 
-.n4 .n4-psv{padding-top:18px}
-.n4 .n4-psv > .n4-sgp:first-child,.n4 .n4-psv > .n4-sgh:first-child{margin-top:0}
-/* the list of personal records: the weights in the PR gold */
-.n4 .n4-psv[data-v="rec"] .n4-sr em{color:var(--c-pr)}
+.n4 .n4-psv {
+  padding-top: 18px;
+}
+.n4 .n4-psv > .n4-sgp:first-child,
+.n4 .n4-psv > .n4-sgh:first-child {
+  margin-top: 0;
+}
+/* the list of records: the weights in the gold of records */
+.n4 .n4-psv[data-v="rec"] .n4-sr em {
+  color: var(--c-pr);
+}
 
-.n4 .n4-pav{border-radius:50%;display:grid;place-items:center;overflow:hidden;background:linear-gradient(180deg,#8297A0 0%,#56707B 100%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.28);font-family:var(--r);font-weight:600;color:#F4FAFB;letter-spacing:.02em;position:relative;z-index:1}
-.n4 .n4-pav img{width:100%;height:100%;object-fit:cover;display:block}
+.n4 .n4-pav {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(180deg, #8297a0 0%, #56707b 100%);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
+  font-family: var(--r);
+  font-weight: 600;
+  color: #f4fafb;
+  letter-spacing: 0.02em;
+  position: relative;
+  z-index: 1;
+}
+.n4 .n4-pav img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
 
-.n4 .n4-psin .n4-sgh + .n4-sgp{margin-top:9px}
-.n4 .n4-psin .n4-sr + .n4-sr::before{right:20px;background:rgba(84,84,88,.75)}
+.n4 .n4-psin .n4-sgh + .n4-sgp {
+  margin-top: 9px;
+}
+.n4 .n4-psin .n4-sr + .n4-sr::before {
+  right: 20px;
+  background: rgba(84, 84, 88, 0.75);
+}
 
-.n4 .n4-pame{display:flex;align-items:center;gap:16px;width:100%;height:76px;padding:0 20px;text-align:left}
-.n4 .n4-pame:active{background:rgba(255,255,255,.06)}
-.n4 .n4-pame .n4-st{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.n4 .n4-pame .n4-st small{color:#fff;overflow:hidden;text-overflow:ellipsis}
-.n4 .n4-pame .n4-rch{width:8px;height:13px;color:rgba(235,235,245,.3);flex:none}
+.n4 .n4-pame {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 76px;
+  padding: 0 20px;
+  text-align: left;
+}
+.n4 .n4-pame:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+.n4 .n4-pame .n4-st {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.n4 .n4-pame .n4-st small {
+  color: #fff;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.n4 .n4-pame .n4-rch {
+  width: 8px;
+  height: 13px;
+  color: rgba(235, 235, 245, 0.3);
+  flex: none;
+}
 
-.n4 .n4-paph{display:flex;flex-direction:column;align-items:center;gap:12px;margin:2px auto 26px;font:400 17px/22px var(--t);color:var(--c-nav)}
+.n4 .n4-paph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 2px auto 26px;
+  font: 400 17px/22px var(--t);
+  color: var(--c-nav);
+}
 
-.n4 .n4-pfl span{flex:none;width:76px;font:400 17px/22px var(--t);color:#fff}
-.n4 .n4-pfl input{flex:1;min-width:0;height:34px;border:0;outline:0;background:none;text-align:right;font:400 17px/22px var(--t);color:var(--l2)}
-.n4 .n4-pfl input:focus{color:#fff}
-.n4 .n4-pfl input::placeholder{color:var(--l3)}
+.n4 .n4-pfl span {
+  flex: none;
+  width: 76px;
+  font: 400 17px/22px var(--t);
+  color: #fff;
+}
+.n4 .n4-pfl input {
+  flex: 1;
+  min-width: 0;
+  height: 34px;
+  border: 0;
+  outline: 0;
+  background: none;
+  text-align: right;
+  font: 400 17px/22px var(--t);
+  color: var(--l2);
+}
+.n4 .n4-pfl input:focus {
+  color: #fff;
+}
+.n4 .n4-pfl input::placeholder {
+  color: var(--l3);
+}
 
-.n4 .n4-pno{margin:30px 36px 0;text-align:center;font:400 15px/21px var(--t);color:var(--l2)}
+.n4 .n4-pno {
+  margin: 30px 36px 0;
+  text-align: center;
+  font: 400 15px/21px var(--t);
+  color: var(--l2);
+}
 
-.n4 .n4-sgp{margin:18px 16px 0;border-radius:26px;overflow:hidden}
+.n4 .n4-sgp {
+  margin: 18px 16px 0;
+  border-radius: 26px;
+  overflow: hidden;
+}
 
-.n4 .n4-sgh + .n4-sgp{margin-top:7px}
-.n4 .n4-sgh{margin:26px 36px 0;font:400 13px/18px var(--t);color:var(--l2)}
+.n4 .n4-sgh + .n4-sgp {
+  margin-top: 7px;
+}
+.n4 .n4-sgh {
+  margin: 26px 36px 0;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
 
-.n4 .n4-sgf{margin:8px 36px 0;font:400 13px/18px var(--t);color:var(--l2)}
+.n4 .n4-sgf {
+  margin: 8px 36px 0;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
 
-.n4 .n4-sr{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:0 16px 0 20px;position:relative;text-align:left;background:none;padding-top:9px;padding-bottom:9px}
-.n4 .n4-sr + .n4-sr::before{content:"";position:absolute;left:20px;right:0;top:0;height:.5px;background:rgba(84,84,88,.65)}
-.n4 button.n4-sr:active{background:rgba(255,255,255,.06)}
-.n4 .n4-sr em{font-style:normal;font:400 17px/22px var(--t);color:var(--l2);white-space:nowrap;max-width:55%;overflow:hidden;text-overflow:ellipsis}
-.n4 .n4-sr em.n4-vb{color:var(--c-nav)}
-.n4 .n4-sr .n4-rch{width:8px;height:13px;color:rgba(235,235,245,.3);flex:none}
-.n4 .n4-sr.n4-blue .n4-st{color:var(--c-nav)}
-.n4 .n4-sr .n4-st small{margin-top:2px}
+.n4 .n4-sr {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px 0 20px;
+  position: relative;
+  text-align: left;
+  background: none;
+  padding-top: 9px;
+  padding-bottom: 9px;
+}
+.n4 .n4-sr + .n4-sr::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  right: 0;
+  top: 0;
+  height: 0.5px;
+  background: rgba(84, 84, 88, 0.65);
+}
+.n4 button.n4-sr:active {
+  background: rgba(255, 255, 255, 0.06);
+}
+.n4 .n4-sr em {
+  font-style: normal;
+  font: 400 17px/22px var(--t);
+  color: var(--l2);
+  white-space: nowrap;
+  max-width: 55%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.n4 .n4-sr em.n4-vb {
+  color: var(--c-nav);
+}
+.n4 .n4-sr .n4-rch {
+  width: 8px;
+  height: 13px;
+  color: rgba(235, 235, 245, 0.3);
+  flex: none;
+}
+.n4 .n4-sr.n4-blue .n4-st {
+  color: var(--c-nav);
+}
+.n4 .n4-sr .n4-st small {
+  margin-top: 2px;
+}
 
-.n4 .n4-st{flex:1;min-width:0;font:400 17px/22px var(--t);color:#fff}
-.n4 .n4-st small{display:block;font:400 13px/18px var(--t);color:var(--l2)}
+.n4 .n4-st {
+  flex: 1;
+  min-width: 0;
+  font: 400 17px/22px var(--t);
+  color: #fff;
+}
+.n4 .n4-st small {
+  display: block;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
 
-.n4 .n4-chk{width:20px;height:20px;color:var(--c-nav);flex:none}
+.n4 .n4-chk {
+  width: 20px;
+  height: 20px;
+  color: var(--c-nav);
+  flex: none;
+}
 
-.n4 .n4-tg{width:51px;height:31px;border-radius:16px;background:#39393D;position:relative;flex:none;transition:background .25s}
-.n4 .n4-tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s cubic-bezier(.32,.72,0,1)}
-.n4 .n4-tg.n4-on{background:#30D158}
-.n4 .n4-tg.n4-on::after{transform:translateX(20px)}
-.n4-tg::after,.n4-tg::before{pointer-events:none}
+.n4 .n4-tg {
+  width: 51px;
+  height: 31px;
+  border-radius: 16px;
+  background: #39393d;
+  position: relative;
+  flex: none;
+  transition: background 0.25s;
+}
+.n4 .n4-tg::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.15),
+    0 3px 1px rgba(0, 0, 0, 0.06);
+  transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.n4 .n4-tg.n4-on {
+  background: #30d158;
+}
+.n4 .n4-tg.n4-on::after {
+  transform: translateX(20px);
+}
+.n4-tg::after,
+.n4-tg::before {
+  pointer-events: none;
+}
 
-.n4 .n4-thr img{width:30px;height:46px;object-fit:contain;object-position:center top;flex:none;margin:3px 0}
+.n4 .n4-thr img {
+  width: 30px;
+  height: 46px;
+  object-fit: contain;
+  object-position: center top;
+  flex: none;
+  margin: 3px 0;
+}
 
-/* customize dashboard */
-/* sheets opened from these pages */
-.n4 .n4-ed{display:flex;flex-direction:column;gap:12px}
-.n4 .n4-ed label{display:flex;flex-direction:column;gap:6px;font:400 13px/18px var(--t);color:var(--l2)}
-.n4 .n4-ed input{height:46px;border-radius:12px;border:0;background:#2C2C2E;color:#fff;font:400 17px/22px var(--t);padding:0 14px;outline:none;width:100%}
-.n4 .n4-ed input:focus{box-shadow:inset 0 0 0 2px var(--c-nav)}
+.n4 .n4-ed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.n4 .n4-ed label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
+.n4 .n4-ed input {
+  height: 46px;
+  border-radius: 12px;
+  border: 0;
+  background: #2c2c2e;
+  color: #fff;
+  font: 400 17px/22px var(--t);
+  padding: 0 14px;
+  outline: none;
+  width: 100%;
+}
+.n4 .n4-ed input:focus {
+  box-shadow: inset 0 0 0 2px var(--c-nav);
+}
 
-.n4 .n4-edsave{height:50px;border-radius:25px;background:var(--c-nav);color:var(--on-app);font:600 17px/1 var(--t);margin-top:4px}
-.n4 .n4-edsave,.n4 .n4-edrm{text-align:center;display:grid;place-items:center}
+.n4 .n4-edsave {
+  height: 50px;
+  border-radius: 25px;
+  background: var(--c-nav);
+  color: var(--on-app);
+  font: 600 17px/1 var(--t);
+  margin-top: 4px;
+}
+.n4 .n4-edsave,
+.n4 .n4-edrm {
+  text-align: center;
+  display: grid;
+  place-items: center;
+}
 
-.n4 .n4-edrm{height:44px;font:400 17px/1 var(--t);color:var(--c-nav)}
+.n4 .n4-edrm {
+  height: 44px;
+  font: 400 17px/1 var(--t);
+  color: var(--c-nav);
+}
 
-.n4 .n4-edh{font:400 13px/18px var(--t);color:var(--l2);margin-top:2px}
+.n4 .n4-edh {
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+  margin-top: 2px;
+}
 
-.n4 .n4-parts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.n4 .n4-parts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
 
-.n4 .n4-part{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 6px;border-radius:14px;background:#2C2C2E;font:500 13px/16px var(--t);color:#fff;box-shadow:inset 0 0 0 2px transparent}
-.n4 .n4-part img{height:56px;width:auto}
-.n4 .n4-part.n4-on{box-shadow:inset 0 0 0 2px var(--c-nav)}
+.n4 .n4-part {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px 6px;
+  border-radius: 14px;
+  background: #2c2c2e;
+  font: 500 13px/16px var(--t);
+  color: #fff;
+  box-shadow: inset 0 0 0 2px transparent;
+}
+.n4 .n4-part img {
+  height: 56px;
+  width: auto;
+}
+.n4 .n4-part.n4-on {
+  box-shadow: inset 0 0 0 2px var(--c-nav);
+}
 
-.n4 .n4-pk1{background:#2C2C2E;border-radius:18px;overflow:hidden}
-.n4 .n4-pk1 .n4-sr{min-height:50px}
+.n4 .n4-pk1 {
+  background: #2c2c2e;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.n4 .n4-pk1 .n4-sr {
+  min-height: 50px;
+}
 
-/* 14.9: footer, feedback page, blue Training year */
-.n4 .n4-foot{margin:34px 16px 0;text-align:center}
-.n4 .n4-foot p{margin-top:14px;font:600 15px/20px var(--t);color:rgba(235,235,245,.78)}
-.n4 .n4-foot p.n4-copy{margin-top:4px;font:400 13px/18px var(--t);color:var(--l3)}
+.n4 .n4-foot {
+  margin: 34px 16px 0;
+  text-align: center;
+}
+.n4 .n4-foot p {
+  margin-top: 14px;
+  font: 600 15px/20px var(--t);
+  color: rgba(235, 235, 245, 0.78);
+}
+.n4 .n4-foot p.n4-copy {
+  margin-top: 4px;
+  font: 400 13px/18px var(--t);
+  color: var(--l3);
+}
 
-/* 14.9.2: real logos, Workout logging segmented control */
-.n4 .n4-soc{display:flex;justify-content:center;gap:18px}
-.n4 .n4-soc button{display:grid;place-items:center;color:rgba(235,235,245,.78);transition:transform .15s,background .15s}
+.n4 .n4-soc {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+.n4 .n4-soc button {
+  display: grid;
+  place-items: center;
+  color: rgba(235, 235, 245, 0.78);
+  transition:
+    transform 0.15s,
+    background 0.15s;
+}
 
-.n4 .n4-fbk{display:flex;gap:8px;margin:8px 16px 0;flex-wrap:wrap}
-.n4 .n4-fbk button{height:36px;padding:0 14px;border-radius:18px;background:#1C1C1E;font:500 15px/1 var(--t);color:#fff;box-shadow:inset 0 0 0 1.5px transparent}
-.n4 .n4-fbk button.n4-on{background:color-mix(in oklab,var(--c-nav) 20%,#1C1C1E);color:var(--c-nav);box-shadow:inset 0 0 0 1.5px var(--c-nav)}
+.n4 .n4-fbk {
+  display: flex;
+  gap: 8px;
+  margin: 8px 16px 0;
+  flex-wrap: wrap;
+}
+.n4 .n4-fbk button {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 18px;
+  background: #1c1c1e;
+  font: 500 15px/1 var(--t);
+  color: #fff;
+  box-shadow: inset 0 0 0 1.5px transparent;
+}
+.n4 .n4-fbk button.n4-on {
+  background: color-mix(in oklab, var(--c-nav) 20%, #1c1c1e);
+  color: var(--c-nav);
+  box-shadow: inset 0 0 0 1.5px var(--c-nav);
+}
 
-.n4 .n4-fbbox{padding:12px 16px}
-.n4 .n4-fbbox textarea{width:100%;min-height:140px;border:0;background:none;color:#fff;font:400 17px/23px var(--t);resize:none;outline:none}
-.n4 .n4-fbbox textarea::placeholder{color:var(--l3)}
-.n4 .n4-fbbox .n4-cid{min-height:66px}
+.n4 .n4-fbbox {
+  padding: 12px 16px;
+}
+.n4 .n4-fbbox textarea {
+  width: 100%;
+  min-height: 140px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font: 400 17px/23px var(--t);
+  resize: none;
+  outline: none;
+}
+.n4 .n4-fbbox textarea::placeholder {
+  color: var(--l3);
+}
+.n4 .n4-fbbox .n4-cid {
+  min-height: 66px;
+}
 
-.n4 .n4-fbgo{display:grid;margin:16px 16px 0}
-.n4 .n4-fbgo .n4-edsave{width:100%}
+.n4 .n4-fbgo {
+  display: grid;
+  margin: 16px 16px 0;
+}
+.n4 .n4-fbgo .n4-edsave {
+  width: 100%;
+}
 
-.n4 .n4-fbr .n4-st{white-space:normal;padding:10px 0}
+.n4 .n4-fbr .n4-st {
+  white-space: normal;
+  padding: 10px 0;
+}
 
-.n4 .n4-soc button{width:40px;height:40px;border-radius:10px;background:none}
-.n4 .n4-soc button:active{background:none;transform:scale(.9)}
-.n4 .n4-soc svg{width:34px;height:34px;border-radius:9px;display:block}
+.n4 .n4-soc button {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: none;
+}
+.n4 .n4-soc button:active {
+  background: none;
+  transform: scale(0.9);
+}
+.n4 .n4-soc svg {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: block;
+}
 
-.n4 .n4-wseg{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin:8px 16px 0;height:36px;padding:2px;border-radius:10px;background:rgba(118,118,128,.24)}
-.n4 .n4-wseg i{position:absolute;top:2px;left:2px;bottom:2px;width:calc((100% - 4px) / 4);border-radius:8px;background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.12);transition:transform .35s cubic-bezier(.32,.72,0,1)}
-.n4 .n4-wseg button{position:relative;z-index:1;font:500 15px/1 var(--t);color:#fff;text-align:center}
-.n4 .n4-wseg button.n4-on{font-weight:600}
+.n4 .n4-wseg {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 8px 16px 0;
+  height: 36px;
+  padding: 2px;
+  border-radius: 10px;
+  background: rgba(118, 118, 128, 0.24);
+}
+.n4 .n4-wseg i {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  bottom: 2px;
+  width: calc((100% - 4px) / 4);
+  border-radius: 8px;
+  background: #636366;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.n4 .n4-wseg button {
+  position: relative;
+  z-index: 1;
+  font: 500 15px/1 var(--t);
+  color: #fff;
+  text-align: center;
+}
+.n4 .n4-wseg button.n4-on {
+  font-weight: 600;
+}
 
-/* 14.10 Fitbit Air page */
-.n4 .n4-fbhd{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 18px;text-align:center}
-.n4 .n4-fbhd b{font:700 22px/1.2 var(--t);color:#fff;margin-top:8px}
-.n4 .n4-fbhd span{font:400 15px/1.3 var(--t);color:var(--l2)}
-.n4 .n4-fbhd span.n4-ok{color:var(--c-nav)}
-.n4 .n4-fbhd small{font:400 13px/1.3 var(--t);color:var(--l3)}
+/* the Fitbit page */
+.n4 .n4-fbhd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0 18px;
+  text-align: center;
+}
+.n4 .n4-fbhd b {
+  font: 700 22px/1.2 var(--t);
+  color: #fff;
+  margin-top: 8px;
+}
+.n4 .n4-fbhd span {
+  font: 400 15px/1.3 var(--t);
+  color: var(--l2);
+}
+.n4 .n4-fbhd span.n4-ok {
+  color: var(--c-nav);
+}
+.n4 .n4-fbhd small {
+  font: 400 13px/1.3 var(--t);
+  color: var(--l3);
+}
 
-.n4 .n4-fblogo{width:64px;height:64px;border-radius:16px;background:#1C1C1E;display:grid;place-items:center}
-.n4 .n4-fblogo svg{width:40px;height:40px}
+.n4 .n4-fblogo {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  background: #1c1c1e;
+  display: grid;
+  place-items: center;
+}
+.n4 .n4-fblogo svg {
+  width: 40px;
+  height: 40px;
+}
 
-.n4 .n4-fbsteps{padding:4px 0}
+.n4 .n4-fbsteps {
+  padding: 4px 0;
+}
 
-.n4 .n4-fbstep{display:flex;gap:12px;padding:10px 16px;align-items:flex-start}
-.n4 .n4-fbstep i{flex:none;width:24px;height:24px;border-radius:12px;background:color-mix(in oklab,var(--c-nav) 22%,#1C1C1E);color:var(--c-nav);font:600 14px/24px var(--t);text-align:center;font-style:normal}
-.n4 .n4-fbstep span{font:400 15px/21px var(--t);color:#fff}
+.n4 .n4-fbstep {
+  display: flex;
+  gap: 12px;
+  padding: 10px 16px;
+  align-items: flex-start;
+}
+.n4 .n4-fbstep i {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--c-nav) 22%, #1c1c1e);
+  color: var(--c-nav);
+  font: 600 14px/24px var(--t);
+  text-align: center;
+  font-style: normal;
+}
+.n4 .n4-fbstep span {
+  font: 400 15px/21px var(--t);
+  color: #fff;
+}
 
-.n4 .n4-warn{color:#FF6961}
+.n4 .n4-warn {
+  color: #ff6961;
+}
 
-.n4 .n4-fbaddr .n4-st small{word-break:break-all}
+.n4 .n4-fbaddr .n4-st small {
+  word-break: break-all;
+}
 
-/* 15.42 Settings, Less motion */
-html.n4calm *,html.n4calm *::before,html.n4calm *::after{animation-duration:1ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:1ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+/* the Less motion switch */
+html.n4calm *,
+html.n4calm *::before,
+html.n4calm *::after {
+  animation-duration: 1ms !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
+}
 
-/* ===== 14.8 profile sheet (outside the .n4 rules, so it can sit over the whole app) ===== */
-#n4ps{position:fixed;inset:0;z-index:46;pointer-events:none}
-#n4ps.on{pointer-events:auto}
-#n4ps.on .n4-psscrim{opacity:1}
+/* the profile sheet stands outside the pages, so it can lie over the whole app */
+#n4ps {
+  position: fixed;
+  inset: 0;
+  z-index: 46;
+  pointer-events: none;
+}
+#n4ps.on {
+  pointer-events: auto;
+}
+#n4ps.on .n4-psscrim {
+  opacity: 1;
+}
 
-.n4-psscrim{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .4s}
+.n4-psscrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
 
-.n4.n4-pssheet{position:absolute;display:flex;flex-direction:column;left:0;right:0;top:0;bottom:0;margin-top:max(env(safe-area-inset-top),14px);min-height:0;background:#1C1C1E;border-radius:38px 38px 0 0;
-  transform:translateY(110%);transition:transform .5s cubic-bezier(.32,.72,0,1);box-shadow:0 -1px 0 rgba(255,255,255,.06),0 -20px 50px rgba(0,0,0,.45);overflow:hidden;will-change:transform}
-@media (min-width:600px){.n4.n4-pssheet{left:calc(50% - 300px);right:calc(50% - 300px)}}
+.n4.n4-pssheet {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  margin-top: max(env(safe-area-inset-top), 14px);
+  min-height: 0;
+  background: #1c1c1e;
+  border-radius: 38px 38px 0 0;
+  transform: translateY(110%);
+  transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
+  box-shadow:
+    0 -1px 0 rgba(255, 255, 255, 0.06),
+    0 -20px 50px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+  will-change: transform;
+}
+@media (min-width: 600px) {
+  .n4.n4-pssheet {
+    left: calc(50% - 300px);
+    right: calc(50% - 300px);
+  }
+}
 
-.n4.n4-shc{background:transparent;min-height:0}
+.n4.n4-shc {
+  background: transparent;
+  min-height: 0;
+}

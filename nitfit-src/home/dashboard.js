@@ -1,4 +1,5 @@
-// muscles and body sizes.
+// Home. dashboardHtml() draws the page, cardHtml(id) one card. Which cards are on it, and in what order, is part of his saved settings
+// (homeSettings, checked by readLayout): a plain name, "m-lats" for the sets of a muscle, "b-waist" for a body size.
 
 // Only Training score is fixed on top. Under it Sets and Exercises, then Workouts and Weigh-in, and every one of them moves.
 const FIXED_CARDS = ["score"],

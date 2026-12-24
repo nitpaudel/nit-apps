@@ -1,134 +1,557 @@
-/* tab-bar */
-/* 15.45: every tab keeps its own screen, built and ready, so a tap on the tab bar only swaps them (panes in app/ui.js) */
-.tpark{display:none}
+/* The glass tab bar and the pane each tab lives in. Drawn by app/tab-bar.js and app/pages.js */
+/* SPEED: every tab keeps its own screen, built and ready, so a tap on the tab bar only swaps them (app/pages.js) */
+.tpark {
+  display: none;
+}
 
-.tm{display:flex;gap:10px;overflow-x:auto;padding:2px 16px 4px;margin:0 -16px;scrollbar-width:none}
-.tm::-webkit-scrollbar{display:none}
+.tm {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 16px 4px;
+  margin: 0 -16px;
+  scrollbar-width: none;
+}
+.tm::-webkit-scrollbar {
+  display: none;
+}
 
-/* ===== dashboard ===== */
-/* ===== levels ===== */
-/* ===== tab bar ===== */
-/* v4.6 weekly workouts card */
-/* v4.7 tab bar: Instagram size, shrinks on scroll, liquid glass pill and lens */
-/* v5.0 tab bar from Nit's design: glass capsule (Home, Workouts, Progress) + separate You circle */
-/* v5.1 theme colours for the new screens, light and dark */
-/* more room at the sides */
-/* tab bar: about 18% smaller, centred, never touching the screen edges */
-/* v6.1: Apple sizes, clear glass, light and fast */
-/* 14.3 (Nit, 12 Dec 2026): the tab bar sits dead centre with only Home, Workout and Progress.
-   The profile is reached from the NI picture at the top right of the Dashboard. */
-/* 14.4 (Nit, 12 Dec 2026): a bigger, roomier tab bar like Apple Fitness's, still centred, three tabs */
-#tabs{position:fixed;z-index:20;grid-template-columns:repeat(5,1fr);-webkit-backdrop-filter:none!important;backdrop-filter:none!important;justify-content:space-between;touch-action:none;overflow:visible;-webkit-user-select:none;user-select:none;padding:0;border-radius:0;display:flex;align-items:stretch;background:none!important;box-shadow:none!important;right:auto;bottom:max(18px, calc(var(--sab) - 10px));gap:0;left:calc(50% - 140px);width:280px;height:62px;transform-origin:0 50%;transition:opacity .26s ease,transform .5s var(--fsp)!important}
-/* ===== v3.6: floating glass bars like Apple Music ===== */
-#tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--text3);text-align:center;flex:1;height:56px;justify-content:center;border-radius:28px;transition:flex .38s var(--ease),opacity .2s,background .3s}
-#tabs button svg{width:25px;height:25px}
-#tabs button.on:not(.plus){background:rgba(255,255,255,.07)}
-/* bar at rest */
-#tabs .tbg{will-change:clip-path;position:absolute;inset:0;border-radius:inherit;pointer-events:none;clip-path:none!important;background:var(--gl)!important;-webkit-backdrop-filter:var(--glblur)!important;backdrop-filter:var(--glblur)!important;box-shadow:var(--glrim),var(--glshadow)!important;transition:background .3s,box-shadow .3s}
-#tabs > button{transition:transform var(--fold),opacity .24s ease,background .3s;will-change:transform;flex:1;font-size:0;gap:0;background:transparent!important;transform:none!important;opacity:1!important;pointer-events:auto!important;z-index:1;color:var(--dt);position:relative;display:grid;place-items:center;height:46px;border-radius:23px}
-/* folded */
-#tabs > button.on:not(.plus) svg{transition:transform var(--fold)}
-#tabs > button.on svg{stroke-width:2.25}
-#tabs .pill{position:absolute;left:0;z-index:0;pointer-events:none;--x:0px;--sx:1;--sy:1;transform:translateX(var(--x)) scale(var(--sx),var(--sy));box-shadow:inset 0 .5px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.06);
-  transition:transform .48s cubic-bezier(.32,1.25,.5,1),width .3s,background .2s,box-shadow .2s,opacity .12s;will-change:transform;top:6px;height:46px;border-radius:23px;background:rgba(255,255,255,.16)}
-#tabs .lens::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(60% 40% at 30% 18%,rgba(255,255,255,.14),transparent 70%)!important;display:none}
-#tabs .lrow > span{top:0;height:100%;position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-#tabs .lrow svg{width:26px;height:26px}
-/* v4.9 own rounded icon set, Instagram weight */
-#tabs > button svg{position:absolute;transition:transform .32s cubic-bezier(.3,1.4,.5,1),opacity .15s;width:28px;height:28px}
-#tabs > button .f{opacity:0}
-#tabs > button.on .f{opacity:1}
-#tabs > button.on .o{opacity:0}
-#tabs > button:active svg{transform:scale(.9)}
-#tabs .pill.move{animation:pillSquish .42s ease}
-#tabs.held .pill{--sx:1.16;--sy:1.24;background:rgba(255,255,255,.17);-webkit-backdrop-filter:blur(4px) saturate(160%);backdrop-filter:blur(4px) saturate(160%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 -1px 1px rgba(255,255,255,.1),inset 0 0 0 .5px rgba(255,255,255,.28),0 6px 18px rgba(0,0,0,.4);
-  transition:transform .16s cubic-bezier(.2,.9,.3,1),width .3s,background .2s,box-shadow .2s}
-#tabs > .tbg,#tabs > .pill{display:none}
-#tabs .tcap{position:relative;flex:1;display:flex;align-items:center;touch-action:none;transition:transform .38s cubic-bezier(.3,1.35,.5,1);border-radius:31px;padding:0 4px}
-#tabs .tcap > button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;background:transparent!important;transform:none!important;opacity:1!important;font-size:0;flex:1;color:var(--gltext)!important;height:54px;border-radius:27px;gap:3px}
-#tabs .tic{position:relative;display:grid;place-items:center;transition:transform .3s cubic-bezier(.3,1.4,.5,1);width:27px;height:27px}
-#tabs .tic svg{position:absolute;transition:opacity .15s;filter:none!important;width:26px;height:26px}
-/* see-through: almost no blur, like real glass */
-#tabs .tlb{white-space:nowrap;font-weight:600;text-shadow:0 0 8px rgba(0,0,0,.35)}
-#tabs .tic .f{opacity:0}
-#tabs button.on .tic .f{opacity:1}
-#tabs button.on .tic .o{opacity:0}
-#tabs button.on{color:var(--dt)}
-#tabs .tcap > button:active .tic{transform:scale(.9)}
-#tabs .av{position:absolute;width:24px;height:24px;opacity:1!important}
-/* lighter to draw: no extra blur layers on the moving parts */
-#tabs .tcap .pill{position:absolute;left:0;z-index:0;pointer-events:none;--x:0px;--sx:1;--sy:1;background:var(--glpill)!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:transform .32s cubic-bezier(.3,1.25,.5,1),width .25s,opacity .15s!important}
-#tabs .tcap.held .pill{--sx:1.1;--sy:1.16;background:rgba(255,255,255,.12);-webkit-backdrop-filter:blur(4px) saturate(160%);backdrop-filter:blur(4px) saturate(160%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 .6px rgba(255,255,255,.26),0 6px 18px rgba(0,0,0,.45);transition:transform .16s cubic-bezier(.2,.9,.3,1),width .3s,background .2s,box-shadow .2s;transform:translateX(var(--x))}
-/* profile photo */
-/* v5.2 profile circle: plain line icon like the other tabs, no photo, no label */
-/* v5.3 icons: solid glyphs with a soft glass depth */
-#tabs button.on .tic svg{filter:drop-shadow(0 .6px .6px rgba(0,0,0,.45)) drop-shadow(0 0 5px rgba(255,255,255,.22))}
-/* v5.4 */
-/* content now scrolls under the clock and battery, softly faded like Claude and Apple's own apps */
-/* more room at the sides, like Claude */
-/* three rings: smaller, three equal columns, everything centred */
-/* tab bar: about 12% bigger, same gap above the bottom as Instagram, no shrinking on scroll */
-body.tsmall #tabs{transform:none}
-#tabs .tcap > button.on{color:var(--gacc)!important}
-/* touch: the bar swells and lightens, the pill hides under the lens */
-#tabs.held .tcap .pill{opacity:0}
-/* the lens */
-/* v6.2: the lens is clear glass like Apple's. You see the page through it, the bar edge bends
-   into dark curved bands at the top and bottom, and a thin rainbow runs round the rim.
-   The bar under the lens is cut out so nothing shows twice. */
-/* the lens blurs what is behind it the same as the bar does, so the page looks the same through both */
-/* older lens (only used if the graphics chip path is missing): no pink or green */
-#tabs .lens{display:block!important;position:absolute;left:0;z-index:3;border-radius:999px;pointer-events:none;opacity:0;overflow:hidden!important;background:var(--glhi)!important;transition:opacity .08s!important;-webkit-backdrop-filter:var(--glblur)!important;backdrop-filter:var(--glblur)!important;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.3),inset 0 10px 3px -4px rgba(0,0,0,.92),inset 0 -10px 3px -4px rgba(0,0,0,.92),0 8px 22px rgba(0,0,0,.28)!important}
-#tabs .lens.on{opacity:1}
-#tabs .lens.glide{transition:transform .36s cubic-bezier(.3,1.25,.5,1),opacity .18s}
-#tabs .lens.glide .lrow{transition:transform .36s cubic-bezier(.3,1.25,.5,1)}
-#tabs .lwarp{position:absolute;inset:0;filter:url(#lgw);border-radius:0;overflow:visible;background:none!important}
-#tabs .lrow{position:absolute;left:0;top:0;pointer-events:none}
-#tabs .lrow .tic{position:relative;display:grid;place-items:center;width:23px;height:23px}
-#tabs .lrow .tic svg{position:absolute;width:22px;height:22px}
-#tabs .lrow .tic .o{opacity:0}
-#tabs .lrow .tic .f{opacity:1}
-#tabs .lrow .tlb{white-space:nowrap}
-#tabs .lrow,#tabs .lrow > span,#tabs .lrow .tlb{color:var(--gacc)!important}
-#tabs.held .tcap > button.on{color:var(--gltext)!important}
-#tabs .tlb,#tabs .lrow .tlb{font:600 10px/1.1 -apple-system,"SF Pro Text",system-ui,sans-serif;letter-spacing:.01em}
-#tabs .tcap .pill.move{animation:pillSquish .32s ease}
-#tabs .tcap,#tabs .lens,#tabs .tcap .pill{will-change:transform;transform:translateZ(0)}
-#tabs .tcap .pill{transform:translateX(var(--x)) scale(var(--sx),var(--sy));top:4px;height:54px;border-radius:27px}
-#tabs.held .tcap > .tbg,#tabs.held .tcap > button[data-tab]{
-  -webkit-mask-image:linear-gradient(#000,#000),var(--lm);mask-image:linear-gradient(#000,#000),var(--lm);
-  -webkit-mask-size:100% 100%,var(--lw) var(--lh);mask-size:100% 100%,var(--lw) var(--lh);
-  -webkit-mask-position:0 0,calc(var(--lx) - var(--ox,0px)) calc(var(--ly) - var(--oy,0px));mask-position:0 0,calc(var(--lx) - var(--ox,0px)) calc(var(--ly) - var(--oy,0px));
-  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-composite:xor;mask-composite:exclude}
-/* v7: the glass lens is drawn on the graphics chip. The bar itself never grows or blurs. */
-#tabs .lgl{position:absolute;z-index:4;pointer-events:none;display:block}
-#tabs.lgon .lgl{display:block}
-#tabs.lgon .tcap > button[data-tab] > *{opacity:0!important;transition:none!important}
-#tabs.lgon .tcap .pill{opacity:0!important;transition:none!important}
-#tabs.held .tcap,#tabs .tcap{transform:translateZ(0)!important}
-#tabs.held .tcap .tbg{background:var(--gl)!important}
-/* v9.5: clear glass, no blur, nothing drawn inside the bar. The page shows straight through it. */
-#tabs .tcap > .tbg{background:var(--gl)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:var(--glrim),var(--glshadow)!important}
-#tabs [data-tab="dashboard"] .tic svg{width:27px;height:27px}
-#tabs [data-tab="levels"] .tic svg{width:27px;height:27px}
-#tabs .tlb{font-size:11.5px}
-body.hasmini.tsmall:not(.pageon) #tabs{opacity:0!important;transform:scale(.2,.9)!important;pointer-events:none}
-/* 15.45 speed: glass that is not on the screen right now does no work */
-#tabs .lens:not(.on){-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-#tabs .lens:not(.on) .lwarp{filter:none!important}
-@keyframes pillSquish{30%{--sx:1.12;--sy:.9}100%{--sx:1;--sy:1}}
+/* three tabs, dead centre. The profile is reached from the round picture at the top right of Home */
+#tabs {
+  position: fixed;
+  z-index: 20;
+  grid-template-columns: repeat(5, 1fr);
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  justify-content: space-between;
+  touch-action: none;
+  overflow: visible;
+  -webkit-user-select: none;
+  user-select: none;
+  padding: 0;
+  border-radius: 0;
+  display: flex;
+  align-items: stretch;
+  background: none !important;
+  box-shadow: none !important;
+  right: auto;
+  bottom: max(18px, calc(var(--sab) - 10px));
+  gap: 0;
+  left: calc(50% - 140px);
+  width: 280px;
+  height: 62px;
+  transform-origin: 0 50%;
+  transition:
+    opacity 0.26s ease,
+    transform 0.5s var(--fsp) !important;
+}
+#tabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text3);
+  text-align: center;
+  flex: 1;
+  height: 56px;
+  justify-content: center;
+  border-radius: 28px;
+  transition:
+    flex 0.38s var(--ease),
+    opacity 0.2s,
+    background 0.3s;
+}
+#tabs button svg {
+  width: 25px;
+  height: 25px;
+}
+#tabs button.on:not(.plus) {
+  background: rgba(255, 255, 255, 0.07);
+}
+/* the bar at rest */
+#tabs .tbg {
+  will-change: clip-path;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  clip-path: none !important;
+  background: var(--gl) !important;
+  -webkit-backdrop-filter: var(--glblur) !important;
+  backdrop-filter: var(--glblur) !important;
+  box-shadow: var(--glrim), var(--glshadow) !important;
+  transition:
+    background 0.3s,
+    box-shadow 0.3s;
+}
+#tabs > button {
+  transition:
+    transform var(--fold),
+    opacity 0.24s ease,
+    background 0.3s;
+  will-change: transform;
+  flex: 1;
+  font-size: 0;
+  gap: 0;
+  background: transparent !important;
+  transform: none !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 1;
+  color: var(--dt);
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 23px;
+}
+#tabs > button.on:not(.plus) svg {
+  transition: transform var(--fold);
+}
+#tabs > button.on svg {
+  stroke-width: 2.25;
+}
+#tabs .pill {
+  position: absolute;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  --x: 0px;
+  --sx: 1;
+  --sy: 1;
+  transform: translateX(var(--x)) scale(var(--sx), var(--sy));
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.22),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.06);
+  transition:
+    transform 0.48s cubic-bezier(0.32, 1.25, 0.5, 1),
+    width 0.3s,
+    background 0.2s,
+    box-shadow 0.2s,
+    opacity 0.12s;
+  will-change: transform;
+  top: 6px;
+  height: 46px;
+  border-radius: 23px;
+  background: rgba(255, 255, 255, 0.16);
+}
+#tabs .lens::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(60% 40% at 30% 18%, rgba(255, 255, 255, 0.14), transparent 70%) !important;
+  display: none;
+}
+#tabs .lrow > span {
+  top: 0;
+  height: 100%;
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+#tabs .lrow svg {
+  width: 26px;
+  height: 26px;
+}
+#tabs > button svg {
+  position: absolute;
+  transition:
+    transform 0.32s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.15s;
+  width: 28px;
+  height: 28px;
+}
+#tabs > button .f {
+  opacity: 0;
+}
+#tabs > button.on .f {
+  opacity: 1;
+}
+#tabs > button.on .o {
+  opacity: 0;
+}
+#tabs > button:active svg {
+  transform: scale(0.9);
+}
+#tabs .pill.move {
+  animation: pillSquish 0.42s ease;
+}
+#tabs.held .pill {
+  --sx: 1.16;
+  --sy: 1.24;
+  background: rgba(255, 255, 255, 0.17);
+  -webkit-backdrop-filter: blur(4px) saturate(160%);
+  backdrop-filter: blur(4px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.1),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.28),
+    0 6px 18px rgba(0, 0, 0, 0.4);
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1),
+    width 0.3s,
+    background 0.2s,
+    box-shadow 0.2s;
+}
+#tabs > .tbg,
+#tabs > .pill {
+  display: none;
+}
+#tabs .tcap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  touch-action: none;
+  transition: transform 0.38s cubic-bezier(0.3, 1.35, 0.5, 1);
+  border-radius: 31px;
+  padding: 0 4px;
+}
+#tabs .tcap > button {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: transparent !important;
+  transform: none !important;
+  opacity: 1 !important;
+  font-size: 0;
+  flex: 1;
+  color: var(--gltext) !important;
+  height: 54px;
+  border-radius: 27px;
+  gap: 3px;
+}
+#tabs .tic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: transform 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+  width: 27px;
+  height: 27px;
+}
+#tabs .tic svg {
+  position: absolute;
+  transition: opacity 0.15s;
+  filter: none !important;
+  width: 26px;
+  height: 26px;
+}
+#tabs .tlb {
+  white-space: nowrap;
+  font-weight: 600;
+  text-shadow: 0 0 8px rgba(0, 0, 0, 0.35);
+}
+#tabs .tic .f {
+  opacity: 0;
+}
+#tabs button.on .tic .f {
+  opacity: 1;
+}
+#tabs button.on .tic .o {
+  opacity: 0;
+}
+#tabs button.on {
+  color: var(--dt);
+}
+#tabs .tcap > button:active .tic {
+  transform: scale(0.9);
+}
+#tabs .av {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  opacity: 1 !important;
+}
+#tabs .tcap .pill {
+  position: absolute;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  --x: 0px;
+  --sx: 1;
+  --sy: 1;
+  background: var(--glpill) !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  transition:
+    transform 0.32s cubic-bezier(0.3, 1.25, 0.5, 1),
+    width 0.25s,
+    opacity 0.15s !important;
+}
+#tabs .tcap.held .pill {
+  --sx: 1.1;
+  --sy: 1.16;
+  background: rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(4px) saturate(160%);
+  backdrop-filter: blur(4px) saturate(160%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 0 0.6px rgba(255, 255, 255, 0.26),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.16s cubic-bezier(0.2, 0.9, 0.3, 1),
+    width 0.3s,
+    background 0.2s,
+    box-shadow 0.2s;
+  transform: translateX(var(--x));
+}
+#tabs button.on .tic svg {
+  filter: drop-shadow(0 0.6px 0.6px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 5px rgba(255, 255, 255, 0.22));
+}
+body.tsmall #tabs {
+  transform: none;
+}
+#tabs .tcap > button.on {
+  color: var(--gacc) !important;
+}
+/* touched: the bar swells and lightens, the pill hides under the lens */
+#tabs.held .tcap .pill {
+  opacity: 0;
+}
+/* the lens is clear glass: you see the page through it, the bar edge bends into dark bands at the top and bottom, and a thin rainbow runs
+   round the rim. The bar under the lens is cut out so nothing shows twice */
+/* the plain lens, only used when the graphics chip can't draw the glass one (app/liquid-glass.js) */
+#tabs .lens {
+  display: block !important;
+  position: absolute;
+  left: 0;
+  z-index: 3;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  overflow: hidden !important;
+  background: var(--glhi) !important;
+  transition: opacity 0.08s !important;
+  -webkit-backdrop-filter: var(--glblur) !important;
+  backdrop-filter: var(--glblur) !important;
+  box-shadow:
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.3),
+    inset 0 10px 3px -4px rgba(0, 0, 0, 0.92),
+    inset 0 -10px 3px -4px rgba(0, 0, 0, 0.92),
+    0 8px 22px rgba(0, 0, 0, 0.28) !important;
+}
+#tabs .lens.on {
+  opacity: 1;
+}
+#tabs .lens.glide {
+  transition:
+    transform 0.36s cubic-bezier(0.3, 1.25, 0.5, 1),
+    opacity 0.18s;
+}
+#tabs .lens.glide .lrow {
+  transition: transform 0.36s cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+#tabs .lwarp {
+  position: absolute;
+  inset: 0;
+  filter: url(#lgw);
+  border-radius: 0;
+  overflow: visible;
+  background: none !important;
+}
+#tabs .lrow {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+#tabs .lrow .tic {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+}
+#tabs .lrow .tic svg {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+}
+#tabs .lrow .tic .o {
+  opacity: 0;
+}
+#tabs .lrow .tic .f {
+  opacity: 1;
+}
+#tabs .lrow .tlb {
+  white-space: nowrap;
+}
+#tabs .lrow,
+#tabs .lrow > span,
+#tabs .lrow .tlb {
+  color: var(--gacc) !important;
+}
+#tabs.held .tcap > button.on {
+  color: var(--gltext) !important;
+}
+#tabs .tlb,
+#tabs .lrow .tlb {
+  font:
+    600 10px/1.1 -apple-system,
+    "SF Pro Text",
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.01em;
+}
+#tabs .tcap .pill.move {
+  animation: pillSquish 0.32s ease;
+}
+#tabs .tcap,
+#tabs .lens,
+#tabs .tcap .pill {
+  will-change: transform;
+  transform: translateZ(0);
+}
+#tabs .tcap .pill {
+  transform: translateX(var(--x)) scale(var(--sx), var(--sy));
+  top: 4px;
+  height: 54px;
+  border-radius: 27px;
+}
+#tabs.held .tcap > .tbg,
+#tabs.held .tcap > button[data-tab] {
+  -webkit-mask-image: linear-gradient(#000, #000), var(--lm);
+  mask-image: linear-gradient(#000, #000), var(--lm);
+  -webkit-mask-size:
+    100% 100%,
+    var(--lw) var(--lh);
+  mask-size:
+    100% 100%,
+    var(--lw) var(--lh);
+  -webkit-mask-position:
+    0 0,
+    calc(var(--lx) - var(--ox, 0px)) calc(var(--ly) - var(--oy, 0px));
+  mask-position:
+    0 0,
+    calc(var(--lx) - var(--ox, 0px)) calc(var(--ly) - var(--oy, 0px));
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+/* the glass lens is drawn on the graphics chip; the bar itself never grows or blurs */
+#tabs .lgl {
+  position: absolute;
+  z-index: 4;
+  pointer-events: none;
+  display: block;
+}
+#tabs.lgon .lgl {
+  display: block;
+}
+#tabs.lgon .tcap > button[data-tab] > * {
+  opacity: 0 !important;
+  transition: none !important;
+}
+#tabs.lgon .tcap .pill {
+  opacity: 0 !important;
+  transition: none !important;
+}
+#tabs.held .tcap,
+#tabs .tcap {
+  transform: translateZ(0) !important;
+}
+#tabs.held .tcap .tbg {
+  background: var(--gl) !important;
+}
+#tabs .tcap > .tbg {
+  background: var(--gl) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  box-shadow: var(--glrim), var(--glshadow) !important;
+}
+#tabs [data-tab="dashboard"] .tic svg {
+  width: 27px;
+  height: 27px;
+}
+#tabs [data-tab="levels"] .tic svg {
+  width: 27px;
+  height: 27px;
+}
+#tabs .tlb {
+  font-size: 11.5px;
+}
+body.hasmini.tsmall:not(.pageon) #tabs {
+  opacity: 0 !important;
+  transform: scale(0.2, 0.9) !important;
+  pointer-events: none;
+}
+/* SPEED: glass that is not on the screen does no work */
+#tabs .lens:not(.on) {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+#tabs .lens:not(.on) .lwarp {
+  filter: none !important;
+}
+@keyframes pillSquish {
+  30% {
+    --sx: 1.12;
+    --sy: 0.9;
+  }
+  100% {
+    --sx: 1;
+    --sy: 1;
+  }
+}
 
-/* tabs, charts, stats */
-.ptabs{display:flex;position:sticky;top:calc(var(--sat) + 60px);z-index:4;background:var(--bg);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
-.ptabs::-webkit-scrollbar{display:none}
-.ptabs button{flex:1 0 auto;height:44px;padding:0 14px;font-size:15px;font-weight:500;color:var(--text2);text-align:center;position:relative;white-space:nowrap}
-.ptabs button.on{color:var(--text)}
-.ptabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--text)}
+.ptabs {
+  display: flex;
+  position: sticky;
+  top: calc(var(--sat) + 60px);
+  z-index: 4;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ptabs::-webkit-scrollbar {
+  display: none;
+}
+.ptabs button {
+  flex: 1 0 auto;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text2);
+  text-align: center;
+  position: relative;
+  white-space: nowrap;
+}
+.ptabs button.on {
+  color: var(--text);
+}
+.ptabs button.on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--text);
+}
 
-body.tsmall #mini{transform:none}
+body.tsmall #mini {
+  transform: none;
+}
 
-html.barwait #tabs{opacity:0!important;transition:none!important}
+html.barwait #tabs {
+  opacity: 0 !important;
+  transition: none !important;
+}
 
-body.e6on #tabs{z-index:41}
+body.e6on #tabs {
+  z-index: 41;
+}

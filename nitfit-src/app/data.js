@@ -213,7 +213,7 @@ const DAYS = {
     { ex: "reverse_curl", sets: 2, r: [15, 20], ss: "D" },
   ] },
 };
-// (Nit: "you are writing too much ... can't we just do push pull leg") short names on every screen. Only what is shown: a workout in
+// short names on every screen. Only what is shown: a workout in
 // the log keeps the long name it was saved with (full), and new ones are saved with it too, so the log and the day keys stay as they were
 function dayShort(n) {
   n = String(n || ""); if (/^Back B \+ Chest/.test(n)) return "Upper";

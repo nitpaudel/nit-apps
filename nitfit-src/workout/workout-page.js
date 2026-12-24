@@ -31,7 +31,7 @@ function litBodies(s) {
   return { h: view("front") + view("back"), c: low && !up ? "low" : low ? "all" : "up" };
 }
 
-// (Nit: "since I know that I need to click, I can click... could have been way more better") nothing hides behind a tap any
+// nothing hides behind a tap any
 // more. Every set stands there with its weight and reps, the best one in the page's colour. The whole card, with Apple's round
 // arrow, opens that exercise.
 // every box has the same size and stands under the one above it, three to a row. With more than three sets three show, his best

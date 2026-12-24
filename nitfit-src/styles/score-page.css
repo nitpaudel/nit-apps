@@ -1,188 +1,583 @@
-/* score-page */
-/* All Workouts switch slides, rings fade */
-#rings{transition:opacity .16s ease}
-
-/* one gutter, everything lines up */
-.dsv{display:block}
-/* v13.1 the date sits dead centre in its circle, one digit or two */
-/* ===== v13.2 Apple Fitness typography and a darker, rounder ring ===== */
-/* the ring keeps its exact square, whatever the layout does around it */
-/* ===== v13.4 take everything expensive out of the ring's way ===== */
-/* Each ring gets its own layer, so repainting the arc never drags the page with it. */
-/* No contain and no blanket layer promotion: contain clipped the ring flat on two
-   sides, and giving every one of hundreds of rings its own layer was the lag itself.
-   Only the two big dials get a layer, and only while they are filling. */
-svg.dsv{transition:--rg .9s cubic-bezier(.25,.46,.2,1);display:block;flex:none;max-width:none;overflow:visible}
-svg.dsv .arc,svg.dsv .dbg{transition:none!important}
-svg.dsv .dbg{transform-box:view-box;transform-origin:50% 50%}
-@media (prefers-reduced-motion:reduce){
-  svg.dsv{transition:none}
+/* The Training score page: the week strip, the ring, sets and exercises of the day, calories, steps. Drawn by home/score-page.js */
+#rings {
+  transition: opacity 0.16s ease;
 }
 
-.arc{transition:stroke-dasharray .6s cubic-bezier(.32,.72,0,1)}
+.dsv {
+  display: block;
+}
+/* No contain and no layer for every ring: contain clipped the ring flat on two sides, and hundreds of layers were slower. Only the two
+   big dials get a layer, and only while they fill */
+svg.dsv {
+  transition: --rg 0.9s cubic-bezier(0.25, 0.46, 0.2, 1);
+  display: block;
+  flex: none;
+  max-width: none;
+  overflow: visible;
+}
+svg.dsv .arc,
+svg.dsv .dbg {
+  transition: none !important;
+}
+svg.dsv .dbg {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+@media (prefers-reduced-motion: reduce) {
+  svg.dsv {
+    transition: none;
+  }
+}
 
-/* A full screen backdrop blur recomposites on every single frame. While a ring is
-   filling it is switched off, which is where the stutter after a third of the way was. */
-body.ringing .topfade{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-body.ringing .nph{
-  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.arc {
+  transition: stroke-dasharray 0.6s cubic-bezier(0.32, 0.72, 0, 1);
+}
 
-.n4 .n4-k-move{--c:var(--c-move);--trk:var(--t-move)}
+/* a full screen blur is drawn again on every frame, so it is off while a ring fills */
+body.ringing .topfade {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+body.ringing .nph {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
 
-/* ---------- dashboard ---------- */
-.n4 .n4-dhead{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 1px) 16px 20px 20px;height:calc(111px + var(--nf,0px))}
-.w7x .n4-dhead{position:relative;z-index:2}
+.n4 .n4-k-move {
+  --c: var(--c-move);
+  --trk: var(--t-move);
+}
 
-.n4 .n4-dpad{padding:0 20px 0}
-.w7x .n4-dpad{display:flex;flex-direction:column;gap:10px}
+.n4 .n4-dhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: calc(var(--sat) + 1px) 16px 20px 20px;
+  height: calc(111px + var(--nf, 0px));
+}
+.w7x .n4-dhead {
+  position: relative;
+  z-index: 2;
+}
 
-.n4 .n4-ring{height:168px;padding:10px 16px 0}
-.n4 .n4-ring .n4-rw{display:flex;align-items:center;margin-top:8px}
-.n4 .n4-ring .n4-rd{width:110px;height:110px;margin-left:24px;flex:none}
-.n4 .n4-ring .n4-rm{margin-left:46px}
-.n4 .n4-ring .n4-rm span{display:block;font:400 13px/18px var(--t);color:#fff}
-.n4 .n4-ring .n4-rm b{display:block;font:600 22px/26px var(--r);font-variant-numeric:tabular-nums;font-weight:550}
-.n4 .n4-ring .n4-rm b i{font-style:normal}
-.n4 .n4-dg .n4-ring .n4-rw{margin-top:17px}
-.n4 .n4-ring .n4-rm b small{color:inherit;font:550 .7em/1 var(--r);text-transform:uppercase;letter-spacing:.01em;margin-left:1.5px}
+.n4 .n4-dpad {
+  padding: 0 20px 0;
+}
+.w7x .n4-dpad {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
 
-.n4 .n4-circ{width:44px;height:44px;border-radius:50%;background:#1F1F21;display:grid;place-items:center;box-shadow:inset 0 .5px 0 rgba(255,255,255,.12)}
-.n4 .n4-circ svg{width:20px;height:20px}
+.n4 .n4-ring {
+  height: 168px;
+  padding: 10px 16px 0;
+}
+.n4 .n4-ring .n4-rw {
+  display: flex;
+  align-items: center;
+  margin-top: 8px;
+}
+.n4 .n4-ring .n4-rd {
+  width: 110px;
+  height: 110px;
+  margin-left: 24px;
+  flex: none;
+}
+.n4 .n4-ring .n4-rm {
+  margin-left: 46px;
+}
+.n4 .n4-ring .n4-rm span {
+  display: block;
+  font: 400 13px/18px var(--t);
+  color: #fff;
+}
+.n4 .n4-ring .n4-rm b {
+  display: block;
+  font: 600 22px/26px var(--r);
+  font-variant-numeric: tabular-nums;
+  font-weight: 550;
+}
+.n4 .n4-ring .n4-rm b i {
+  font-style: normal;
+}
+.n4 .n4-dg .n4-ring .n4-rw {
+  margin-top: 17px;
+}
+.n4 .n4-ring .n4-rm b small {
+  color: inherit;
+  font: 550 0.7em/1 var(--r);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  margin-left: 1.5px;
+}
 
-/* Training score page: week strip like Apple's day page */
-.n4 .n4-swk{display:grid;grid-template-columns:repeat(7,1fr);border-bottom:.5px solid #1E1E20;padding:6px 8px 10px}
+.n4 .n4-circ {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #1f1f21;
+  display: grid;
+  place-items: center;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+}
+.n4 .n4-circ svg {
+  width: 20px;
+  height: 20px;
+}
 
-.n4 .n4-blk{padding:26px 16px 0}
-.n4 .n4-blk .n4-bl{display:block;font:400 17px/22px var(--t);color:#fff}
-.n4 .n4-blk .n4-bn{display:block;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums}
-.n4 .n4-blk .n4-bn i{font-style:normal;font-size:20px;letter-spacing:.02em}
-.n4 .n4-blk .n4-bn.n4-q{color:var(--c-quiet)}
-/* ===== 14.3 (Nit's review of 14.2, 12 Dec 2026) ===== */
-/* the coloured glow behind every graph page, broad and soft like Apple's Steps page (measured: tint
-   from about 12% down the screen, strongest around the bottom of the chart, gone by about 75%) */
-/* calories graph on the Training score page gets the same soft glow */
-.n4 .n4-blk.n4-k-move{position:relative}
-/* lime and gold over black turn olive when they are too strong */
-/* 15.45 (Nit, 24 Dec): the calories graph gets the same soft light behind it as every other graph */
-.n4 .n4-blk.n4-k-move::before{content:"";position:absolute;left:0;right:0;pointer-events:none;display:block;z-index:0;top:-70px;bottom:-64px;background:radial-gradient(74% 50% at 50% 60%,color-mix(in srgb,var(--c) 7.70%,transparent) 0%,color-mix(in srgb,var(--c) 7.04%,transparent) 26%,color-mix(in srgb,var(--c) 4.84%,transparent) 48%,color-mix(in srgb,var(--c) 2.42%,transparent) 68%,transparent 100%)}
+/* the week strip, like Apple's day page */
+.n4 .n4-swk {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  border-bottom: 0.5px solid #1e1e20;
+  padding: 6px 8px 10px;
+}
 
-.n4 .n4-sg{padding:18px 16px 0}
-.n4 .n4-sg .n4-g2{margin-top:0}
-/* 14.1.2: score page Sets card, number under Today and the bodies below it, centred */
-/* Sets card: the two bodies a little further apart (Nit, 12 Dec) */
-.n4 .n4-sg .n4-bodyday{left:0;right:0;bottom:0;justify-content:center;gap:16px}
-.n4 .n4-sg .n4-bodyday img{height:78px}
+.n4 .n4-blk {
+  padding: 26px 16px 0;
+}
+.n4 .n4-blk .n4-bl {
+  display: block;
+  font: 400 17px/22px var(--t);
+  color: #fff;
+}
+.n4 .n4-blk .n4-bn {
+  display: block;
+  font: 600 28px/34px var(--r);
+  font-variant-numeric: tabular-nums;
+}
+.n4 .n4-blk .n4-bn i {
+  font-style: normal;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
+.n4 .n4-blk .n4-bn.n4-q {
+  color: var(--c-quiet);
+}
+/* calories get the same soft light as every other graph */
+.n4 .n4-blk.n4-k-move {
+  position: relative;
+}
+.n4 .n4-blk.n4-k-move::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  pointer-events: none;
+  display: block;
+  z-index: 0;
+  top: -70px;
+  bottom: -64px;
+  background: radial-gradient(
+    74% 50% at 50% 60%,
+    color-mix(in srgb, var(--c) 7.7%, transparent) 0%,
+    color-mix(in srgb, var(--c) 7.04%, transparent) 26%,
+    color-mix(in srgb, var(--c) 4.84%, transparent) 48%,
+    color-mix(in srgb, var(--c) 2.42%, transparent) 68%,
+    transparent 100%
+  );
+}
+
+.n4 .n4-sg {
+  padding: 18px 16px 0;
+}
+.n4 .n4-sg .n4-g2 {
+  margin-top: 0;
+}
+.n4 .n4-sg .n4-bodyday {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  justify-content: center;
+  gap: 16px;
+}
+.n4 .n4-sg .n4-bodyday img {
+  height: 78px;
+}
 /* leg days: the full lower body, a bit taller, moved right so it never touches the number */
-.n4 .n4-sg .n4-bodyday.n4-legs{justify-content:flex-end;padding-right:12px;gap:10px}
-.n4 .n4-sg .n4-bodyday.n4-legs img{height:96px}
-/* upper-body days: the whole figure with arms down to the wrists */
-.n4 .n4-sg .n4-bodyday:not(.n4-legs){gap:4px}
-.n4 .n4-sg .n4-bodyday:not(.n4-legs) img{height:78px}
-.n4 .n4-sg .n4-mini{height:180px;padding-top:12px}
-.n4 .n4-sg .n4-chev{top:14px}
-.n4 .n4-sg .n4-mini .n4-cs{margin-top:8px}
-.n4 .n4-sg .n4-mini .n4-big{font-weight:550;margin-top:0}
+.n4 .n4-sg .n4-bodyday.n4-legs {
+  justify-content: flex-end;
+  padding-right: 12px;
+  gap: 10px;
+}
+.n4 .n4-sg .n4-bodyday.n4-legs img {
+  height: 96px;
+}
+/* upper body days: the whole figure with arms down to the wrists */
+.n4 .n4-sg .n4-bodyday:not(.n4-legs) {
+  gap: 4px;
+}
+.n4 .n4-sg .n4-bodyday:not(.n4-legs) img {
+  height: 78px;
+}
+.n4 .n4-sg .n4-mini {
+  height: 180px;
+  padding-top: 12px;
+}
+.n4 .n4-sg .n4-chev {
+  top: 14px;
+}
+.n4 .n4-sg .n4-mini .n4-cs {
+  margin-top: 8px;
+}
+.n4 .n4-sg .n4-mini .n4-big {
+  font-weight: 550;
+  margin-top: 0;
+}
 
-.n4 .n4-bodyday{position:absolute;right:6px;bottom:0;display:flex;align-items:flex-end;gap:0}
-.n4 .n4-bodyday img{height:90px;width:auto;display:block}
+.n4 .n4-bodyday {
+  position: absolute;
+  right: 6px;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 0;
+}
+.n4 .n4-bodyday img {
+  height: 90px;
+  width: auto;
+  display: block;
+}
 
-/* Move-style graph: thin bars, dots for empty slots, dotted lines */
-.n4 .n4-two{display:grid;grid-template-columns:1fr 1fr;margin:26px 0 0 16px;padding:0 16px 16px 0;border-bottom:.5px solid var(--sep)}
-.n4 .n4-two .n4-bl{display:block;font:400 17px/22px var(--t)}
-.n4 .n4-two .n4-bn{display:block;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums}
-.n4 .n4-two .n4-bn i{font-style:normal;font-size:20px;letter-spacing:.02em}
-/* exercises card on the score page: the first exercises as a clean list */
+.n4 .n4-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 26px 0 0 16px;
+  padding: 0 16px 16px 0;
+  border-bottom: 0.5px solid var(--sep);
+}
+.n4 .n4-two .n4-bl {
+  display: block;
+  font: 400 17px/22px var(--t);
+}
+.n4 .n4-two .n4-bn {
+  display: block;
+  font: 600 28px/34px var(--r);
+  font-variant-numeric: tabular-nums;
+}
+.n4 .n4-two .n4-bn i {
+  font-style: normal;
+  font-size: 20px;
+  letter-spacing: 0.02em;
+}
 /* elevation: a number only, under steps and distance */
-.n4 .n4-two.n4-one{grid-template-columns:1fr;margin-top:20px;border-bottom:0}
-/* 15.44: the Training score page also shows the week's score, the number on the Home card */
-.n4 .n4-two.n4-scw2{margin:26px 0 0 16px;padding:0 16px 0 0;border-bottom:0}
+.n4 .n4-two.n4-one {
+  grid-template-columns: 1fr;
+  margin-top: 20px;
+  border-bottom: 0;
+}
+/* the week's score, the number on the Home card */
+.n4 .n4-two.n4-scw2 {
+  margin: 26px 0 0 16px;
+  padding: 0 16px 0 0;
+  border-bottom: 0;
+}
 
-/* scale weight card */
-.n4 .n4-scw{padding:10px 16px 12px;margin-top:10px}
-/* Scale weight: two small cards and the gap */
-.n4 .n4-dg .n4-scw{height:370px;padding:12px 16px 0}
-.n4 .n4-scw .n4-cs{margin-top:8px}
+.n4 .n4-scw {
+  padding: 10px 16px 12px;
+  margin-top: 10px;
+}
+.n4 .n4-dg .n4-scw {
+  height: 370px;
+  padding: 12px 16px 0;
+}
+.n4 .n4-scw .n4-cs {
+  margin-top: 8px;
+}
 
-.n4 .n4-sct{font:600 12px var(--t);fill:rgba(235,235,245,.6)}
+.n4 .n4-sct {
+  font: 600 12px var(--t);
+  fill: rgba(235, 235, 245, 0.6);
+}
 
-.n4 .n4-swd{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;padding:0}
-.n4 .n4-swd b{width:24px;height:24px;min-width:0;padding:0;border-radius:50%;display:grid;place-items:center;font:500 13px/1 var(--t);color:rgba(235,235,245,.6)}
-.n4 .n4-swd.n4-td b{color:var(--c-score);font-weight:600}
-.n4 .n4-swd.n4-on b{background:#5C5C61;color:#fff}
-.n4 .n4-swd.n4-fu svg{opacity:.55}
-/* week strip: today = filled colour circle; a past day you are looking at = grey circle, white letter */
-.n4 .n4-swd.n4-on.n4-td b{background:var(--c-score);color:#fff}
+.n4 .n4-swd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+.n4 .n4-swd b {
+  width: 24px;
+  height: 24px;
+  min-width: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font: 500 13px/1 var(--t);
+  color: rgba(235, 235, 245, 0.6);
+}
+.n4 .n4-swd.n4-td b {
+  color: var(--c-score);
+  font-weight: 600;
+}
+.n4 .n4-swd.n4-on b {
+  background: #5c5c61;
+  color: #fff;
+}
+.n4 .n4-swd.n4-fu svg {
+  opacity: 0.55;
+}
+/* the week strip: today = filled colour circle; a past day you are looking at = grey circle, white letter */
+.n4 .n4-swd.n4-on.n4-td b {
+  background: var(--c-score);
+  color: #fff;
+}
 
-/* Exercises card = Idea D: one thin bar per exercise, 1st to last */
-.n4 .n4-eb{position:relative;margin-top:10px;display:grid;height:34px}
-.n4 .n4-eb i{position:relative}
-.n4 .n4-eb i::before{content:"";position:absolute;left:50%;top:0;bottom:0}
-.n4 .n4-eb em{position:absolute;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 75%,var(--hi,#fff)),var(--c) 80%);border-radius:1.5px}
+/* Exercises card: one thin bar per exercise, 1st to last */
+.n4 .n4-eb {
+  position: relative;
+  margin-top: 10px;
+  display: grid;
+  height: 34px;
+}
+.n4 .n4-eb i {
+  position: relative;
+}
+.n4 .n4-eb i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+}
+.n4 .n4-eb em {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 3px;
+  margin-left: -1.5px;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--c) 75%, var(--hi, #fff)), var(--c) 80%);
+  border-radius: 1.5px;
+}
 
-.n4 .n4-ebx{display:flex;justify-content:space-between;font:600 12px/14px var(--t);color:rgba(235,235,245,.6);margin-top:4px}
+.n4 .n4-ebx {
+  display: flex;
+  justify-content: space-between;
+  font: 600 12px/14px var(--t);
+  color: rgba(235, 235, 245, 0.6);
+  margin-top: 4px;
+}
 
-.n4 .n4-rest{position:absolute;left:16px;bottom:14px;font:400 13px/18px var(--t);color:var(--l2)}
+.n4 .n4-rest {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
 
-.n4 .n4-dayb{position:relative;z-index:0}
-.n4 .n4-dayb.n4-inl{animation:n4inl .34s cubic-bezier(.25,1,.5,1)}
-.n4 .n4-dayb.n4-inr{animation:n4inr .34s cubic-bezier(.25,1,.5,1)}
+.n4 .n4-dayb {
+  position: relative;
+  z-index: 0;
+}
+.n4 .n4-dayb.n4-inl {
+  animation: n4inl 0.34s cubic-bezier(0.25, 1, 0.5, 1);
+}
+.n4 .n4-dayb.n4-inr {
+  animation: n4inr 0.34s cubic-bezier(0.25, 1, 0.5, 1);
+}
 
-/* Exercises card on the Training score page: axis like the Scale weight card (tall ticks at the labels, dots between) */
-/* ===== 14.4.1 ===== */
-/* Exercises card axis: exactly like the Scale weight card: a tall tick under the 1st and the last bar,
-   a row of small evenly spaced dots between them, however many exercises */
-.n4 .n4-ebt{position:relative;display:flex;align-items:center;height:9px;margin-top:3px}
-.n4 .n4-ebt i{position:relative;flex:none;width:1.6px;height:8px;border-radius:1px;background:rgba(235,235,245,.45)}
-.n4 .n4-ebt i::before{content:"";position:absolute;left:50%;top:3px;width:2px;height:2px;margin-left:-1px;border-radius:50%;background:rgba(235,235,245,.32);display:none}
-/* dashboard Workouts card: small line graph of minutes each day */
-/* ===== 14.5 (Nit's review of 14.4.1, 13 Dec 2026) ===== */
-/* date and order axes: like the Scale weight card. Calm dots about 10.6px apart, never crowded,
-   a tall tick at the start, the middle and the end, each with its label */
-.n4 .n4-ebt span{flex:1;height:2px;background:radial-gradient(circle,rgba(235,235,245,.32) .9px,transparent 1.1px) center/5px 2px repeat-x;margin:0 2px;background-image:radial-gradient(circle,rgba(235,235,245,.32) .9px,transparent 1.1px);background-size:10.6px 2px;background-position:0 50%;background-repeat:space no-repeat}
+.n4 .n4-ebt {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 9px;
+  margin-top: 3px;
+}
+.n4 .n4-ebt i {
+  position: relative;
+  flex: none;
+  width: 1.6px;
+  height: 8px;
+  border-radius: 1px;
+  background: rgba(235, 235, 245, 0.45);
+}
+.n4 .n4-ebt i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 3px;
+  width: 2px;
+  height: 2px;
+  margin-left: -1px;
+  border-radius: 50%;
+  background: rgba(235, 235, 245, 0.32);
+  display: none;
+}
+/* the axis: calm dots about 10.6 px apart, a tall tick at the start, the middle and the end, each with its label */
+.n4 .n4-ebt span {
+  flex: 1;
+  height: 2px;
+  background: radial-gradient(circle, rgba(235, 235, 245, 0.32) 0.9px, transparent 1.1px) center/5px 2px repeat-x;
+  margin: 0 2px;
+  background-image: radial-gradient(circle, rgba(235, 235, 245, 0.32) 0.9px, transparent 1.1px);
+  background-size: 10.6px 2px;
+  background-position: 0 50%;
+  background-repeat: space no-repeat;
+}
 
-.n4 .n4-ebx3 > div{position:relative;height:14px;flex:1}
-.n4 .n4-ebx3 span{position:absolute;top:0;white-space:nowrap}
-.n4 .n4-ebx3 span:first-child{left:-1px}
-.n4 .n4-ebx3 span:nth-child(2){transform:translateX(-50%)}
-.n4 .n4-ebx3 span:last-child{right:-1px}
+.n4 .n4-ebx3 > div {
+  position: relative;
+  height: 14px;
+  flex: 1;
+}
+.n4 .n4-ebx3 span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+.n4 .n4-ebx3 span:first-child {
+  left: -1px;
+}
+.n4 .n4-ebx3 span:nth-child(2) {
+  transform: translateX(-50%);
+}
+.n4 .n4-ebx3 span:last-child {
+  right: -1px;
+}
 
-/* Calories card, NitFit's own design */
-/* 15.40 calories (Nit's drawing, 24 Dec): 75% of the old height, one solid base line, a dashed line every 6 hours,
-   12 6 12 6 and the scale's 0 on one row under it. Hair-thin bars, one per hour */
-.n4 .n4-kch{display:flex;align-items:baseline;justify-content:space-between;height:134px;margin:18px 0 0}
-.n4 .n4-kch span{font:600 17px/22px var(--t);color:#fff}
-.n4 .n4-kch em{font-style:normal;font:400 13px/18px var(--t);color:var(--l2)}
-.n4 .n4-kch .n4-pl{right:38px;bottom:24px;touch-action:pan-y;cursor:pointer}
-.n4 .n4-kch .n4-bars i{position:absolute;top:0;bottom:0;display:flex;align-items:flex-end;justify-content:center}
-.n4 .n4-kch .n4-bars em{position:relative;width:3px;border-radius:1px 1px 0 0;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,var(--hi,#fff)),var(--c) 72%);transition:opacity .15s}
-.n4 .n4-kch .n4-pl.n4-scrub i:not(.n4-hon) em{opacity:.3}
+/* Calories: one solid base line, a dashed line every 6 hours, 12 6 12 6 and the scale's 0 on one row under it. Hair-thin bars, one per hour */
+.n4 .n4-kch {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  height: 134px;
+  margin: 18px 0 0;
+}
+.n4 .n4-kch span {
+  font: 600 17px/22px var(--t);
+  color: #fff;
+}
+.n4 .n4-kch em {
+  font-style: normal;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
+.n4 .n4-kch .n4-pl {
+  right: 38px;
+  bottom: 24px;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.n4 .n4-kch .n4-bars i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.n4 .n4-kch .n4-bars em {
+  position: relative;
+  width: 3px;
+  border-radius: 1px 1px 0 0;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--c) 70%, var(--hi, #fff)), var(--c) 72%);
+  transition: opacity 0.15s;
+}
+.n4 .n4-kch .n4-pl.n4-scrub i:not(.n4-hon) em {
+  opacity: 0.3;
+}
 
-/* ===== 14.7.2 Calories: an open section with hair-thin bars ===== */
-.n4 .n4-kopen{padding-top:26px}
+.n4 .n4-kopen {
+  padding-top: 26px;
+}
 
-.n4 .n4-kbig i{color:var(--c)}
+.n4 .n4-kbig i {
+  color: var(--c);
+}
 
-.n4 .n4-ksub{display:block;margin-top:1px;font:400 15px/20px var(--t);color:var(--l2)}
+.n4 .n4-ksub {
+  display: block;
+  margin-top: 1px;
+  font: 400 15px/20px var(--t);
+  color: var(--l2);
+}
 
-/* 14.9: scrubbing the calories graph */
-.n4 .n4-mbars{position:absolute;inset:0;display:grid;grid-template-columns:repeat(96,1fr);align-items:end;touch-action:pan-y;cursor:pointer}
-.n4 .n4-mbars i{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
-.n4 .n4-mbars em{display:block;width:1.6px;border-radius:1px;transition:opacity .15s;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 55%,#fff),var(--c) 55%)}
-.n4 .n4-mbars.n4-scrub i:not(.n4-hon) em{opacity:.22!important}
-.n4 .n4-mbars.n4-scrub i.n4-hon em{opacity:1!important}
+.n4 .n4-mbars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(96, 1fr);
+  align-items: end;
+  touch-action: pan-y;
+  cursor: pointer;
+}
+.n4 .n4-mbars i {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.n4 .n4-mbars em {
+  display: block;
+  width: 1.6px;
+  border-radius: 1px;
+  transition: opacity 0.15s;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--c) 55%, #fff), var(--c) 55%);
+}
+.n4 .n4-mbars.n4-scrub i:not(.n4-hon) em {
+  opacity: 0.22 !important;
+}
+.n4 .n4-mbars.n4-scrub i.n4-hon em {
+  opacity: 1 !important;
+}
 
-/* settings pages */
-.n4 .n4-spg{min-height:100%;padding-bottom:20px}
-.n4 .n4-spg .n4-nav{padding-bottom:6px}
+.n4 .n4-spg {
+  min-height: 100%;
+  padding-bottom: 20px;
+}
+.n4 .n4-spg .n4-nav {
+  padding-bottom: 6px;
+}
 
 /* today's plan before training: the bars sit at 0 */
-.n4 .n4-eb0 em{height:3px!important;background:rgba(235,235,245,.28)!important;border-radius:1.5px}
+.n4 .n4-eb0 em {
+  height: 3px !important;
+  background: rgba(235, 235, 245, 0.28) !important;
+  border-radius: 1.5px;
+}
 
-/* app-side fixes for the new dashboard section */
-.n4 .n4-live{margin-top:10px}
-@keyframes n4inl{from{transform:translateX(-36px);opacity:.25}to{transform:none;opacity:1}}
-@keyframes n4inr{from{transform:translateX(36px);opacity:.25}to{transform:none;opacity:1}}
+.n4 .n4-live {
+  margin-top: 10px;
+}
+@keyframes n4inl {
+  from {
+    transform: translateX(-36px);
+    opacity: 0.25;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes n4inr {
+  from {
+    transform: translateX(36px);
+    opacity: 0.25;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
 
-.n4 .n4-lw{position:absolute;inset:-8px;overflow:hidden}
-.n4 .n4-lw>div{position:absolute;inset:0}
-.n4 .n4-lw .n4-lg{inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}
+.n4 .n4-lw {
+  position: absolute;
+  inset: -8px;
+  overflow: hidden;
+}
+.n4 .n4-lw > div {
+  position: absolute;
+  inset: 0;
+}
+.n4 .n4-lw .n4-lg {
+  inset: 8px;
+  width: calc(100% - 16px);
+  height: calc(100% - 16px);
+}

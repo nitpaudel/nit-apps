@@ -1,5 +1,5 @@
 # Clouds, fog, rain and snow for the sky of Weigh-in (15.46). Drawn from numbers, no photos. Only the see-through part of each picture
-# is used (as a mask), the color comes from the time of day in home/sun.js. Run: python3 tools/pictures/make_weather.py
+# is used (as a mask), the color comes from the time of day in home/weigh-in-sky.js. Run: python3 tools/pictures/make_weather.py
 import numpy as np
 from PIL import Image
 rng = np.random.default_rng(11); O = 'pictures/weather/'
