@@ -12,7 +12,7 @@
   --c-steps:#8E8FEF;   /* Steps: soft indigo */
   --c-dist:#55AAFB;    /* Distance: soft sky */
   --c-elev:#DCAC36;    /* Elevation gain: soft sand */
-  --c-weigh:#FFFFFF;   /* 15.40: Weigh-in (page, Home dots, Morning weigh-in row): white (Nit, 24 Dec) */
+  --c-weigh:#FF6482;   /* 15.41: Weigh-in (page, Home dots, Morning weigh-in row): the same red as Scale weight (Nit, 24 Dec: white looked bad) */
   --c-weigh-up:var(--c-weigh);   /* weigh-in dot, weight went up or same: full green (13.x logic) */
   --c-weigh-dn:color-mix(in oklab,var(--c-weigh) 40%,#1C1C1E);   /* weigh-in dot, weight went down: faded green (about .4 over the card) */
   --c-body:#EA5E96;    /* Muscles: rose */
@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .seg button{position:relative;z-index:1;font:500 14px/1 var(--t);color:#fff}
 .seg .th{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/5);border-radius:14px;background:#5C5C61;transition:transform .32s cubic-bezier(.25,1,.5,1)}
 .hd{padding:12px 16px 0;min-height:68px}
-.hd span{display:block;font:600 12px/16px var(--t);color:var(--l2);text-transform:uppercase;letter-spacing:.03em}
+.hd span{display:block;font:600 13px/17px var(--t);color:var(--l2)}   /* 15.41: "Sun 20 Dec" in normal letters, like "Total" on Apple's Steps page */
 .hd b{display:block;margin-top:1px;font:600 30px/36px var(--r);font-variant-numeric:tabular-nums;color:#fff}
 .hd b small{font:500 17px/1 var(--r);color:var(--l2);margin-left:4px;letter-spacing:0}
 .hd.pick span{color:var(--c)}
@@ -257,8 +257,7 @@ body.shbody{background:#000;padding-top:40px}
 .scw{padding:10px 16px 12px;margin-top:10px}
 .scs{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}
 .scs span{display:flex;align-items:center;gap:6px;font:400 15px/20px var(--t);color:var(--l2)}
-.scs .dot{width:14px;height:3px;border-radius:2px;background:var(--c)}
-.scs .dot.g{background:#8E8E93}
+.scs .dot{display:none}   /* 15.41: no small lines beside the date and Average */
 .scs b{display:block;margin-top:1px;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums;color:#fff}
 .scs b.cc{color:var(--c)}
 .scs b small{font:500 15px/1 var(--r);color:var(--l2);margin-left:3px}
@@ -308,7 +307,7 @@ body.shbody{background:#000;padding-top:40px}
 .glow::before{height:820px;background:radial-gradient(95% 34% at 50% 44%,color-mix(in oklab,var(--c) 12%,#0B0B0E) 0%,color-mix(in oklab,var(--c) 5%,#050506) 48%,#000 80%)}
 /* Average button = Apple's Trend button: just the word, filled with the colour when on */
 .pill{justify-content:flex-start;transition:background .35s ease,color .35s ease}
-.pill.on{background:var(--c);color:#fff;font-weight:600}
+.pill.on{background:color-mix(in oklab,var(--c) 24%,#1C1C1E);color:color-mix(in oklab,var(--c) 78%,#fff);font-weight:600}   /* 15.41: soft and a little faded, never a bright slab */
 .pill.off{opacity:.5}
 /* dashboard Sets and Exercises: thinner, lighter bars (Nit: far too thick) */
 .wk .wp i::before{background:rgba(235,235,245,.09)}
@@ -465,10 +464,10 @@ body.shbody{background:#000;padding-top:40px}
 .wrow .rv b{font:600 22px/26px var(--r)}
 .wrow .rv b small{font:500 13px/1 var(--r);color:var(--l2);margin-left:3px}
 .wlog{height:30px;padding:0 16px;border-radius:15px;display:grid;place-items:center;background:color-mix(in oklab,var(--c) 20%,#1C1C1E);color:var(--c);font:600 15px/1 var(--t)}
-/* ===== 15.40 Weigh-in page (Nit, 24 Dec), white: the number, a ruler that rises in the middle, the week as seven
+/* ===== 15.40 Weigh-in page (Nit, 24 Dec), 15.41 in red: the number, a ruler that rises in the middle, the week as seven
    levels (the picked one moves with the ruler), the month as a row of marks. No dots, no line ===== */
 .wipg{position:relative;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
-.wipg::before{content:"";position:absolute;left:0;right:0;top:0;height:560px;pointer-events:none;background:radial-gradient(74% 230px at 50% calc(var(--sat) + 190px),#19191C 0%,#19191C 20%,#151518 42%,#0E0E10 62%,#070708 80%,#020202 92%,#000 100%)}
+.wipg::before{content:"";position:absolute;left:0;right:0;top:0;height:620px;pointer-events:none;opacity:.85;background:radial-gradient(80% 270px at 50% calc(var(--sat) + 200px),color-mix(in srgb,var(--c) 14.7%,#000) 0%,color-mix(in srgb,var(--c) 14.2%,#000) 20%,color-mix(in srgb,var(--c) 11.6%,#000) 42%,color-mix(in srgb,var(--c) 7.4%,#000) 62%,color-mix(in srgb,var(--c) 3.2%,#000) 80%,color-mix(in srgb,var(--c) 1%,#000) 92%,#000 100%)}
 .wipg > *{position:relative}
 .wih{padding:16px 16px 0;text-align:center}
 .wih > span{display:block;font:600 17px/22px var(--t);color:var(--l2)}
@@ -476,9 +475,8 @@ body.shbody{background:#000;padding-top:40px}
 .wn b{font:600 84px/92px var(--r);font-variant-numeric:tabular-nums;letter-spacing:-.025em}
 .wn small{font:600 24px/1 var(--r);color:var(--l2);width:0}
 .wn.no{color:rgba(235,235,245,.42)}
-.wih em{display:block;font:400 15px/20px var(--t);color:var(--l2)}
 /* the marks all have full height; the fixed mask (a soft hill) lets them grow toward the middle as they slide past */
-.wrl{position:relative;margin-top:18px;height:92px}
+.wrl{position:relative;margin-top:22px;height:92px}
 .wrs{height:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y;scrollbar-width:none;cursor:grab;
   --hill:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 64' preserveAspectRatio='none'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-opacity='0'/%3E%3Cstop offset='.3' stop-opacity='.85'/%3E%3Cstop offset='.5'/%3E%3Cstop offset='.7' stop-opacity='.85'/%3E%3Cstop offset='1' stop-opacity='0'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M0 64V48C105 48 135 12 195 12S285 48 390 48V64Z'/%3E%3C/svg%3E");
   -webkit-mask:var(--hill) 0 0/100% 64px no-repeat,linear-gradient(90deg,transparent 2%,#000 30%,#000 70%,transparent 98%) 0 64px/100% 28px no-repeat;mask:var(--hill) 0 0/100% 64px no-repeat,linear-gradient(90deg,transparent 2%,#000 30%,#000 70%,transparent 98%) 0 64px/100% 28px no-repeat}
@@ -487,13 +485,13 @@ body.shbody{background:#000;padding-top:40px}
 .wrt::before{content:"";position:absolute;left:-1px;right:-1px;top:0;height:64px;
   background:repeating-linear-gradient(90deg,rgba(235,235,245,.85) 0 2px,transparent 2px 90px),repeating-linear-gradient(90deg,transparent 0 45px,rgba(235,235,245,.5) 45px 47px,transparent 47px 90px),repeating-linear-gradient(90deg,rgba(235,235,245,.24) 0 2px,transparent 2px 9px)}
 .wrt b{position:absolute;top:71px;transform:translateX(-50%);font:600 15px/20px var(--r);font-variant-numeric:tabular-nums;color:var(--l2)}
-.wrl > i{position:absolute;left:50%;top:0;width:4px;height:64px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 3px #111113;pointer-events:none}
+.wrl > i{position:absolute;left:50%;top:0;width:4px;height:64px;margin-left:-2px;border-radius:2px;background:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 11%,#000);pointer-events:none}
 .wbtn{display:block;width:calc(100% - 32px);height:50px;margin:12px 16px 0;border-radius:25px;background:var(--card);font:600 17px/50px var(--t);color:#fff;text-align:center;transition:transform .15s}
-.wbtn.go{background:#fff;color:#000}
+.wbtn.go{background:color-mix(in oklab,var(--c) 32%,#1C1C1E);color:color-mix(in oklab,var(--c) 62%,#fff)}   /* the same soft fill as Average when it is on */
 .wbtn:active{transform:scale(.97)}
 .wbtn:disabled{background:var(--card);color:var(--l3)}
 .wkh{margin:30px 16px 0}
-.wkh span{display:block;font:600 13px/18px var(--t);letter-spacing:.03em;text-transform:uppercase;color:var(--l2)}
+.wkh span{display:block;font:600 13px/17px var(--t);color:var(--l2)}
 .wkh b{display:block;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums;color:#fff}
 .wkh small{margin-left:5px;font:500 17px/1 var(--r);color:var(--l2)}
 .wks{display:flex;margin-top:12px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
@@ -501,13 +499,12 @@ body.shbody{background:#000;padding-top:40px}
 .wks section{flex:0 0 100%;box-sizing:border-box;height:172px;padding:0 16px;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(7,1fr);gap:7px}
 .wkd{display:block;min-width:0;text-align:center}
 .wkd i{position:relative;display:block;height:124px;border-radius:13px;background:#1C1C1E;overflow:hidden}
-.wkd u{position:absolute;left:0;right:0;bottom:0;border-radius:13px;background:#48484B;text-decoration:none;transition:height .32s cubic-bezier(.25,1,.5,1),background .2s}
+.wkd u{position:absolute;left:0;right:0;bottom:0;border-radius:13px;background:color-mix(in oklab,var(--c) 34%,#1C1C1E);text-decoration:none;transition:height .32s cubic-bezier(.25,1,.5,1),background .2s}
 .wkd u b{display:block;padding-top:9px;font:600 14px/18px var(--r);font-variant-numeric:tabular-nums;letter-spacing:-.01em;color:#fff}
-.wkd.on i{box-shadow:inset 0 0 0 1.5px rgba(235,235,245,.42)}
-.wkd.on u{background:linear-gradient(to bottom,#fff,#D6D6DB)}
+.wkd.on u{background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 72%,#fff),var(--c) 76%)}
 .wkd.on u b{color:#000}
-.wkd u.pr{background:rgba(235,235,245,.15)!important}
-.wkd u.pr b{color:rgba(235,235,245,.7)!important}
+.wkd u.pr{background:color-mix(in oklab,var(--c) 18%,#1C1C1E)!important;box-shadow:inset 0 0 0 1.5px color-mix(in oklab,var(--c) 62%,transparent)}   /* not saved yet: only its outline */
+.wkd u.pr b{color:color-mix(in oklab,var(--c) 70%,#fff)!important}
 .wkd u.lv{transition:background .2s}
 .wkd span{display:block;margin-top:8px;font:500 11px/13px var(--t);color:var(--l2)}
 .wkd em{display:block;margin-top:2px;font:500 15px/20px var(--r);font-variant-numeric:tabular-nums;color:rgba(235,235,245,.4)}
@@ -518,7 +515,7 @@ body.shbody{background:#000;padding-top:40px}
 .wmo em{font:400 15px/20px var(--t);color:var(--l2);font-variant-numeric:tabular-nums}
 .wmo div{display:flex;justify-content:space-between;margin-top:14px}
 .wmo i{width:5px;height:30px;border-radius:2.5px;background:#3A3A3C}
-.wmo i.y{background:#fff}
+.wmo i.y{background:var(--c)}
 .wmo i.fu{background:#262628}
 .wmo:active,.wsc:active{background:#2C2C2E}
 .wsc{display:flex;align-items:center;gap:12px;height:60px;margin:10px 16px 0;padding:0 16px;border-radius:17px;background:var(--card)}
@@ -526,23 +523,8 @@ body.shbody{background:#000;padding-top:40px}
 .wsc .wsv{width:96px;height:30px;overflow:visible}
 .wsc path{vector-effect:non-scaling-stroke}
 .wsc .rch{color:var(--l3)}
-/* Scale weight page (15.38): two small tiles instead of the wide Average bar, and one short food card */
-.wtl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 16px 0}
-.wtl > *{background:var(--card);border-radius:17px;padding:12px 16px 13px;text-align:left;transition:background .25s}
-.wtl span{display:block;font:400 15px/20px var(--t);color:var(--l2);transition:color .25s}
-.wtl b{display:block;margin-top:2px;font:600 24px/30px var(--r);font-variant-numeric:tabular-nums;color:#fff}
-.wtl b small{font:500 15px/1 var(--r);color:var(--l2);margin-left:3px}
-.wtl .avt:active{background:#2C2C2E}
-.wtl .avt.on{background:color-mix(in oklab,var(--c) 26%,#1C1C1E)}
-.wtl .avt.on span,.wtl .avt.on b{color:var(--c)}
-.wfd{display:block;width:calc(100% - 32px);margin:10px 16px 0;padding:14px 16px 16px;background:var(--card);border-radius:17px;text-align:left}
-.wfd span{display:flex;justify-content:space-between;align-items:center;font:600 15px/20px var(--t);color:var(--c)}
-.wfd .rch{color:var(--l3)}
-.wfd b{display:block;margin-top:4px;font:600 20px/25px var(--t);color:#fff}
-.wfd em{display:block;margin-top:3px;font:400 15px/20px var(--t);color:var(--l2)}
-.wfi p{padding:14px 0;font:400 17px/22px var(--t);color:#fff}
-.wfi p + p{border-top:.5px solid var(--sep)}
 .ch .lf path{fill:url(#n4lf);stroke:none}
+.ch .lg path.fd{opacity:.36}   /* 15.41: days with no weigh-in: the last weight carries on, fainter */
 .ebx3 > div{flex:1}
 .eb{height:40px}
 .eb{height:34px}
@@ -591,12 +573,18 @@ body.shbody{background:#000;padding-top:40px}
 .wkcx{display:grid;grid-template-columns:repeat(7,1fr);margin-top:5px;font:400 10px/12px var(--t);color:var(--l2);text-align:center}
 .wkcx .on{color:#fff;font-weight:600}
 /* Weigh-in page: calendar sheet like Apple's Calendar: white = has a weight, grey = none, no dots */
-.wcd{display:flex;justify-content:center;background:none;border:0;padding:0;height:54px;color:#fff;position:relative}
-.wcd b{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:400 19px/1 var(--t);font-variant-numeric:tabular-nums;color:rgba(235,235,245,.38)}
-.wcd.has b{color:#fff}
-.wcd.td b{box-shadow:inset 0 0 0 1.5px rgba(235,235,245,.45)}
-.wcd.fu b{color:rgba(235,235,245,.18)}
-.wcd.on b{background:#fff;color:#000;font-weight:600;box-shadow:none}
+/* 15.41: like the iPhone's Calendar app: a thin line over every week, the day in its place under it, today in a red circle.
+   A day with a weigh-in carries its weight, small, where Calendar writes an event; no dots */
+.k-weigh .cg{row-gap:0}
+.k-weigh .cmh{margin-bottom:8px}
+.wcd{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:5px 0 0;height:68px;color:#fff;position:relative}
+.wcd::before{content:"";position:absolute;left:0;right:0;top:0;height:.67px;background:rgba(235,235,245,.17)}
+.wcd b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 19px/1 var(--t);font-variant-numeric:tabular-nums}
+.wcd small{font:500 12px/15px var(--r);font-variant-numeric:tabular-nums;color:color-mix(in oklab,var(--c) 82%,#fff)}
+.wcd.we b{color:rgba(235,235,245,.6)}
+.wcd.fu b{color:rgba(235,235,245,.24)}
+.wcd.on b{background:rgba(235,235,245,.16);color:#fff;font-weight:600}
+.wcd.td b{background:var(--c);color:#fff;font-weight:600}
 .wipg .snav{padding-bottom:4px}
 /* speed: long lists are only drawn when they come into view */
 .xs,.list{content-visibility:auto;contain-intrinsic-size:auto 240px}
@@ -855,8 +843,10 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .kch{height:134px;margin:18px 0 0}
 .kch .pl{right:38px;bottom:24px;touch-action:pan-y;cursor:pointer}
 .kch .pl::before{content:"";position:absolute;left:-16px;right:-54px;top:-44px;bottom:-40px;pointer-events:none;background:radial-gradient(56% 50% at 48% 50%,color-mix(in srgb,var(--c) 11%,transparent) 0%,color-mix(in srgb,var(--c) 10%,transparent) 25%,color-mix(in srgb,var(--c) 6%,transparent) 55%,color-mix(in srgb,var(--c) 2%,transparent) 80%,transparent 100%)}
-.kch .hl{border-top:0}
-.kch .hl.z{border-top:1px solid rgba(235,235,245,.3)}
+/* 15.41: the lines measured from Apple's Steps page: three thin solid lines across (.67 pt), and half point dashes down (2 on, 2 off)
+   that run on beside the hours */
+.kch .hl{border:0;height:.67px;background:rgba(235,235,245,.22)}
+.kch .vl{width:.67px;bottom:-20px;background:repeating-linear-gradient(to bottom,rgba(235,235,245,.3) 0 2px,transparent 2px 4px)}
 .kch .hl.z b{top:7px}
 .kch .bars i{position:absolute;top:0;bottom:0;display:flex;align-items:flex-end;justify-content:center}
 .kch .bars em{position:relative;width:3px;border-radius:1px 1px 0 0;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,#fff),var(--c) 72%);transition:opacity .15s}

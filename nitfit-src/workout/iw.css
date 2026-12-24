@@ -493,7 +493,7 @@ body.iwhide .iw-dots{transform:none!important}
 .hx-seg button{display:grid;place-items:center;text-align:center;padding:0;border-radius:10px;font:600 14px var(--sans);color:#fff}
 .hx-seg button.on{background:#636366;box-shadow:0 3px 8px rgba(0,0,0,.25)}
 .hx-hd{margin:18px 2px 4px;display:flex;flex-direction:column}
-.hx-hd span{font:600 13px var(--sans);letter-spacing:.4px;text-transform:uppercase;color:rgba(235,235,245,.6);display:flex;align-items:center;gap:8px}
+.hx-hd span{font:600 13px var(--sans);color:rgba(235,235,245,.6);display:flex;align-items:center;gap:8px}
 .hx-hd b{font:700 44px/1.05 var(--iwr);font-variant-numeric:tabular-nums;color:var(--h1)}
 .hx-hd b small{font-size:22px;color:rgba(235,235,245,.6);margin-left:4px;font-weight:600}
 .hx-hd i{font:400 14px var(--sans);font-style:normal;color:rgba(235,235,245,.6)}
@@ -612,7 +612,6 @@ body:has(#sheet.pz.on) #scrim.on{background:rgba(0,0,0,.16)}
 .n4 .n4-hxp .n4-ch.n4-avg .n4-av{animation:hx2glow 2.4s ease-in-out .6s infinite}
 @keyframes hx2glow{0%,100%{box-shadow:0 0 10px 1px var(--c),0 0 26px 2px color-mix(in oklab,var(--c) 55%,transparent)}50%{box-shadow:0 0 16px 2px var(--c),0 0 40px 6px color-mix(in oklab,var(--c) 60%,transparent)}}
 .n4 .n4-hxp .n4-ch .n4-av b{text-shadow:0 0 12px color-mix(in oklab,var(--c) 80%,transparent)}
-.n4 .n4-hxp .n4-pill.n4-on{box-shadow:0 0 22px color-mix(in oklab,var(--c) 55%,transparent),inset 0 1px 0 rgba(255,255,255,.25)}
 .n4 .n4-hxp .n4-pill{transition:background .35s ease,color .35s ease,box-shadow .5s ease}
 .n4 .n4-hxp .n4-hd b{text-shadow:0 0 24px color-mix(in oklab,var(--c) 45%,transparent)}
 .n4 .hx2-r .n4-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
@@ -738,7 +737,6 @@ body:has(#sheet.pz.on) #scrim.on{background:rgba(0,0,0,.16)}
 /* Plates: big number, the bar, the plates for one side as round plates, then bar and last time */
 /* the old rest rows in the plan editor are gone */
 .trest,.trest+.tg{display:none!important}
-.n4 .n4-hx3 .n4-pill.n4-on{background:var(--c2)}
 
 /* ===== 15.16 ===== */
 /* ticks: nothing shows until the check draws, and it draws back out when you untick */
@@ -1341,10 +1339,14 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .w23-grid b small{font:700 22px var(--iwr);margin-left:2px}
 .w23-end{height:calc(var(--sab) + 44px)}
 /* ===== 15.39 one workout from a list: a picture first, three numbers, one row per exercise, sets behind a tap ===== */
-.wl{position:relative;display:flow-root;min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
-.wl:before{content:"";position:absolute;left:0;right:0;top:0;height:470px;background:radial-gradient(75% 52% at 50% 44%,color-mix(in oklab,var(--d2) 26%,transparent),transparent 100%);pointer-events:none}
+.wl{position:relative;isolation:isolate;display:flow-root;min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
+/* 15.41: the workout's own colour, soft, behind the whole page. It stays still while the page moves over it */
+.wl-bg{position:sticky;top:0;z-index:-1;height:0}
+.wl-bg::before{content:"";position:absolute;left:-16px;right:-16px;top:0;height:100vh;height:100lvh;pointer-events:none;background:
+  radial-gradient(110% 380px at 50% 270px,color-mix(in oklab,var(--d2) 26%,transparent),color-mix(in oklab,var(--d2) 13%,transparent) 52%,transparent 100%),
+  linear-gradient(180deg,#000,color-mix(in oklab,var(--d2) 24%,#000) 42%,color-mix(in oklab,var(--d2) 20%,#000) 74%,color-mix(in oklab,var(--d2) 12%,#000))}
 .wl-nav{position:sticky;top:0;z-index:5;height:0}
-.wl-nav::before{content:"";position:absolute;left:-16px;right:-16px;top:0;height:calc(var(--sat) + 78px);background:linear-gradient(#000 calc(100% - 26px),rgba(0,0,0,.55) calc(100% - 12px),transparent);opacity:0;transition:opacity .2s;pointer-events:none}
+.wl-nav::before{content:"";position:absolute;left:-16px;right:-16px;top:0;height:calc(var(--sat) + 104px);--nb:color-mix(in oklab,var(--d2) 12%,#000);background:linear-gradient(var(--nb) calc(100% - 62px),color-mix(in srgb,var(--nb) 82%,transparent) calc(100% - 42px),color-mix(in srgb,var(--nb) 34%,transparent) calc(100% - 20px),transparent);opacity:0;transition:opacity .2s;pointer-events:none}
 .wl-nav.sc::before{opacity:1}
 .wl-nav b{position:absolute;left:56px;right:56px;top:calc(var(--sat) + 8px);font:600 17px/44px var(--sans);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .wl-nav.tt b{opacity:1}
@@ -1364,31 +1366,25 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .wl-hd{position:relative;margin:14px 8px 0;text-align:center}
 .wl-hd h1{margin:0;font:700 28px/34px var(--sans);text-wrap:balance}
 .wl-hd span{display:block;margin-top:4px;font:400 15px/20px var(--sans);color:rgba(235,235,245,.6)}
-.wl-n{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:22px 0 28px;text-align:center}
-.wl-n div+div{border-left:.5px solid rgba(84,84,88,.65)}
+.wl-n{position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:24px 0 30px;text-align:center}
 .wl-n b{display:block;font:600 26px/32px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wl-n small{margin-left:2px;font:600 15px var(--iwr);color:rgba(235,235,245,.6)}
 .wl-n span{font:400 13px/18px var(--sans);color:rgba(235,235,245,.6)}
-.wl-l{border-radius:20px;background:#1C1C1E;overflow:hidden}
-.wl-r{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px 8px 12px;color:#fff;text-align:left;background:none}
-.wl-r:active{background:#2C2C2E}
+.wl-l{position:relative}
+.wl-r{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:10px 4px;color:#fff;text-align:left;background:none}
+.wl-r:active{opacity:.6}
 .wl-r img{flex:none;width:44px;height:44px;border-radius:10px;object-fit:cover;background:#000}
 .wl-r b{flex:1;min-width:0;font:500 17px/21px var(--sans);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.wl-r i{flex:none;font:700 13px/18px var(--sans);color:var(--d1);transition:opacity .2s}
-.wl-x.on .wl-r i{opacity:0}   /* open: PR sits on the set that made it */
-.wl-r em{flex:none;font:400 15px/20px var(--sans);color:rgba(235,235,245,.6)}
-.wl-r svg{flex:none;width:13px;height:8px;color:rgba(235,235,245,.36);transition:transform .32s cubic-bezier(.32,.72,0,1)}
+.wl-r em{flex:none;font:400 15px/20px var(--sans);color:rgba(235,235,245,.6);transition:opacity .25s}
+.wl-x.on .wl-r em{opacity:0}   /* open: the blocks below are the sets */
 .wl-x{position:relative}
-.wl-x+.wl-x::before{content:"";position:absolute;left:68px;right:0;top:0;border-top:.5px solid rgba(84,84,88,.6)}
-.wl-x.on .wl-r svg{transform:rotate(180deg)}
 .wl-o{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s cubic-bezier(.32,.72,0,1)}
 .wl-x.on .wl-o{grid-template-rows:1fr}
 .wl-o>div{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .32s}
 .wl-x.on .wl-o>div{visibility:visible;transition-delay:0s}
-.wl-ss{display:flex;align-items:flex-end;gap:6px;padding:4px 12px 0}
-.wl-ss div{position:relative;flex:1 1 0;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;padding:0 2px 9px;border-radius:12px;text-align:center;background:#2C2C2E}
+.wl-ss{display:flex;align-items:flex-end;gap:6px;padding:4px 0 0}
+.wl-ss div{position:relative;flex:1 1 0;min-width:0;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-end;padding:0 2px 9px;border-radius:12px;text-align:center;background:rgba(255,255,255,.085)}
 .wl-ss div.t{background:linear-gradient(to bottom,color-mix(in oklab,var(--d1) 72%,#fff),var(--d1) 76%);color:#000}
-.wl-ss i{position:absolute;left:0;right:0;top:9px;font:700 12px/14px var(--sans)}
 .wl-ss b{display:block;font:600 22px/26px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wl-ss small{margin-left:1px;font:600 13px var(--iwr);color:rgba(235,235,245,.6)}
 .wl-ss span{font:400 13px/17px var(--sans);color:rgba(235,235,245,.6);white-space:nowrap}
@@ -1396,14 +1392,14 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .wl-ss.n5 b{font-size:19px}.wl-ss.n5 small{font-size:11px}.wl-ss.n5 span{font-size:12px}
 .wl-ss.mn{overflow-x:auto;scrollbar-width:none}.wl-ss.mn::-webkit-scrollbar{display:none}
 .wl-ss.mn div{min-width:47px}.wl-ss.mn b{font-size:17px}.wl-ss.mn small{display:none}.wl-ss.mn span{font-size:12px}
-.wl-hi{display:flex;align-items:center;gap:6px;width:100%;height:50px;padding:0 16px 0 14px;color:#fff;text-align:left;background:none}
+.wl-hi{display:flex;align-items:center;gap:6px;width:100%;height:52px;padding:0 4px;color:#fff;text-align:left;background:none}
 .wl-hi span{font:400 15px/20px var(--sans);color:rgba(235,235,245,.6)}
 .wl-hi b{font:600 15px/20px var(--iwr);font-variant-numeric:tabular-nums}
 .wl-hi path{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .wl-hi .ln{flex:none;width:72px;height:24px;margin-left:auto;color:var(--d1);overflow:visible}
 .wl-hi .ch{flex:none;width:8px;height:13px;margin-left:8px;color:rgba(235,235,245,.36)}
-.wl-hi span:first-child:nth-last-child(2){margin-right:auto}
-.wl-hi:active{background:rgba(255,255,255,.05)}
+.wl-hi0{height:16px}
+.wl-hi:active{opacity:.6}
 
 /* 15.23: room under the last month so it is not tucked when you reach the end */
 .n4[data-n4^="n4h_"] .n4-pg{padding-bottom:calc(var(--sab) + 120px)}

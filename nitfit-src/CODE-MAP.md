@@ -285,6 +285,15 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
   From Home D is today. `lvNewDay` starts the app fresh at midnight (never during a workout or with a sheet open).
 - M: Week 1 to Week 4 rows (`lvWeeks` 8 + 8 + 7 + 7 days = the graph's 30, `lvWeekRows`), a tap opens that week (`n4mon`).
 
+## 15.41 (24 Dec): calmer pages, Weigh-in in red
+- **One workout** (`vWLog`, `workout/iw.js`, `.wl*` in `workout/iw.css`): `.wl-bg` is a still layer with the day colour (`--d2`) behind the whole page. No grey card, no lines between rows, no arrows. An open row hides its "3 sets". No word PR; the lit block says it. With no history, `wlHist` writes nothing.
+- **Average when on** (`.pill.on`): 24% of the page colour over the card grey. One rule for every graph page.
+- **Label over a graph** (`.hd span`): normal letters.
+- **Calories** (`n4move`, `.kch`): three solid .67pt lines across, dashes 2 on 2 off, as measured on Apple's Steps page.
+- **Weigh-in**: `--c-weigh` is the Scale weight red (Home dots, Morning weigh-in row, page, share picture). Top is short date, number, ruler. Calendar (`n4wcalHTML`, `.wcd`): a line over each week, today in a red circle, the weight under the day. `n4-k-weigh` sits on `.n4-calsh`, not on the overlay itself.
+- **Scale weight** (`lvScale`): tiles and `lvFood` are gone. `lvWgBelow` lists the weigh-ins (days on W, Week 1 to 4 on M, months on 6M and Y); a week or month opens `N4V.n4wgrp`, a day opens Weigh-in.
+- **Line to today**: `r.cy = { pre, to, v, live }` in `n4line`. Pieces over days with no weigh-in get `.fd` (fainter). Only Scale weight sets `cy`.
+
 ## 15.40 (24 Dec 2026): red Scale weight, white Weigh-in, Apple's glow, stairs of sets
 - Colours: `--c-scale` #FF6482 (page and Home card) and `--c-weigh` #FFFFFF (page, Home dots, Morning weigh-in row), both at the
   top of tools/home-builder/dash4.src.css. `--c-weight` is gone.

@@ -2077,20 +2077,20 @@ function wlBodies(s) {
   return { h: view("front") + view("back"), c: low && !up ? "low" : low ? "all" : "up" };
 }
 // 15.40 (Nit, 24 Dec): the opened exercise. Every set is a block that fills the row's width together with the others and stands as
-// tall as its weight (or its reps with no weight), so a ramp looks like stairs. The best set is lit in the workout's colour and
-// carries PR when it is one. Under them one line: what you did last time and a small line of your history; a tap opens it.
+// tall as its weight (or its reps with no weight), so a ramp looks like stairs. The best set is lit in the workout's colour (15.41: the
+// word PR is gone, the light alone says it). Under them one line: what you did last time and a small line of your history; a tap opens it.
 function wlSets(L, e, x) {
   const n = L.length, bw = e.eq === "bw" || L.every(z => !z.kg), V = L.map(z => bw ? z.reps || 0 : z.kg || 0), mx = Math.max(...V, 1), H = V.every(v => v === mx) ? (n > 1 || x.pr ? 78 : 60) : 98;
   const long = !bw && L.some(z => fmtKg(z.kg || 0).length > 4), mn = n > 5 || n === 5 && long;   // little room: no kg, "\u00d7 8" for the reps
   return '<div class="wl-ss' + (mn ? " mn" : n > 4 || n === 4 && long ? " n5" : "") + '">' + L.map((z, i) => {
     const r = (z.reps || 0) + (z.p ? "+" + z.p : ""), u = e.t ? "sec" : z.reps === 1 && !z.p ? "rep" : "reps", t = z.id === x.top.id && (n > 1 || x.pr);   // a single set is only lit when it is a PR
-    return '<div class="' + (t ? "t" : "") + '" style="height:' + Math.round(Math.max(60, H * V[i] / mx)) + 'px">' + (t && x.pr ? "<i>PR</i>" : "")
-      + (bw || !z.kg ? "<b>" + r + "</b><span>" + u + "</span>" : "<b>" + fmtKg(z.kg) + "<small>kg</small></b><span>" + (mn ? "\u00d7 " + r : r + " " + u) + "</span>") + "</div>"; }).join("") + "</div>";
+    return '<div class="' + (t ? "t" : "") + '" style="height:' + Math.round(Math.max(60, H * V[i] / mx)) + 'px">' + (bw || !z.kg ? "<b>" + r + "</b><span>" + u + "</span>" : "<b>" + fmtKg(z.kg) + "<small>kg</small></b><span>" + (mn ? "\u00d7 " + r : r + " " + u) + "</span>") + "</div>"; }).join("") + "</div>";
 }
 function wlHist(s, L, e, x, kind) {
   const bw = e.eq === "bw", P = histFor(x.id, s.id).filter(h => h.d <= s.d && h.sets.length), val = q => bw ? Math.max(...q.map(z => z.reps || 0)) : Math.max(...q.map(iwE1v)), last = P[P.length - 1];
-  let t = "<span>First time</span>", g = "";
-  if (last) {
+  if (!last) return '<div class="wl-hi0"></div>';   // 15.41: nothing to look back at, so nothing is written
+  let t = "", g = "";
+  {
     const b = last.sets.reduce((a, z) => (bw ? z.reps > a.reps : (z.kg || 0) > (a.kg || 0) || (z.kg || 0) === (a.kg || 0) && z.reps > a.reps) ? z : a);
     t = "<span>Last time</span><b>" + (b.kg ? fmtKg(b.kg) + " kg \u00d7 " + b.reps : b.reps + (e.t ? " sec" : " reps")) + "</b>";
     const V = P.slice(-11).map(h => val(h.sets)).concat(val(L)), lo = Math.min(...V), d = Math.max(...V) - lo || 1, flat = d < 1e-6 || Math.max(...V) === lo;
@@ -2103,14 +2103,13 @@ function vWLog(id) {
   const kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, D = iwSumData(s), dt = iwDT(s.d), B = wlBodies(s), by = {}, open = (PAGE && PAGE.open) || {};
   sessionSets(s.id).forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
   const num = (v, u, l) => "<div><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b><span>" + l + "</span></div>";
-  let h = '<div class="wl kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + '"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + SF.back + '</button><b>' + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()].slice(0, 3) + "</b></div>"
+  let h = '<div class="wl kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + '"><div class="wl-bg"></div><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + SF.back + '</button><b>' + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()].slice(0, 3) + "</b></div>"
     + '<div class="wl-bs ' + B.c + '">' + B.h + "</div>"
     + '<div class="wl-hd"><h1>' + esc((s.name || "Workout").split(" + ").map(p => p.replace(/ /g, "\u00a0")).join("\u00a0+ ")) + "</h1><span>" + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()] + "</span></div>"
     + '<div class="wl-n">' + num(sesMins(s), "min", "Time") + num(D.sets, "", D.sets === 1 ? "Set" : "Sets") + (D.vol ? num(iwNum(D.vol), "kg", "Volume") : num(iwNum(D.reps), "", "Reps")) + '</div><div class="wl-l">';
   D.ex.forEach(x => {
     const L = (by[x.id] || []).sort((a, b) => a.idx - b.idx), e = getEx(x.id) || {}; if (!L.length) return;
-    h += '<div class="wl-x' + (open[x.id] ? " on" : "") + '"><button class="wl-r" data-a="wlTog" data-x="' + esc(x.id) + '" aria-expanded="' + !!open[x.id] + '"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + (x.pr ? "<i>PR</i>" : "")
-      + "<em>" + L.length + (L.length === 1 ? " set" : " sets") + '</em><svg viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.2L7 6.5l5.5-5.3"/></svg></button>'
+    h += '<div class="wl-x' + (open[x.id] ? " on" : "") + '"><button class="wl-r" data-a="wlTog" data-x="' + esc(x.id) + '" aria-expanded="' + !!open[x.id] + '"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + "<em>" + L.length + (L.length === 1 ? " set" : " sets") + "</em></button>"
       + '<div class="wl-o"><div>' + wlSets(L, e, x) + wlHist(s, L, e, x, kind) + "</div></div></div>";
   });
   return h + '</div><div class="w23-end"></div></div>';

@@ -1120,7 +1120,7 @@ function brainTrump(items, minutes, weak) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.40";
+const APP_VERSION = "15.41";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -3881,12 +3881,26 @@ function n4smooth(P) {
 }
 // a real line graph, no dots or rings on it (15.40, Nit); the Average curve draws in from the left
 function n4line(r, n, b0, top, pick) {
-  const X = i => (i + .5) / n * 1000, Y = v => (1 - (v - b0) / top) * 1000;
-  const P = [], A = []; r.bars.forEach((v, i) => { if (v) { P.push([X(i), Y(v)]); if (r.av) A.push([X(i), Y(r.av[i])]); } });
+  const X = i => i / n * 1000, Y = v => (1 - (v - b0) / top) * 1000, cy = r.cy;
+  const P = [], A = [], at = []; r.bars.forEach((v, i) => { if (v) { P.push([X(cy ? Math.min(i + .5, cy.to) : i + .5), Y(v)]); at.push(i); if (r.av) A.push([P[P.length - 1][0], Y(r.av[i])]); } });
+  // 15.41 (Nit, 24 Dec): Scale weight runs to today on every range. Over days with no weigh-in the last weight carries on, fainter
+  const solid = at.map((i, j) => j > 0 && i - at[j - 1] === 1), real = at.map(() => true);   // solid[k]: the piece that ends at point k; real[k]: he weighed in there
+  if (cy && cy.v && (!at.length || at[0] > 0) && cy.pre) { const q = [X(Math.min(.5, cy.to)), Y(cy.pre)]; P.unshift(q); solid.unshift(false); real.unshift(false); if (A.length) A.unshift([q[0], A[0][1]]); }
+  if (cy && cy.v && P.length && X(cy.to) - P[P.length - 1][0] > 1) { P.push([X(cy.to), P[P.length - 1][1]]); solid.push(cy.live); real.push(false); if (A.length) A.push([X(cy.to), A[A.length - 1][1]]); }
   const one = P.length === 1; if (one) { const [x, y] = P[0]; P.unshift([Math.max(0, x - 70), y]); }   // 15.40: a single value is a short flat line
   let h = "";
-  if (r.fill && !one && P.length) h += '<svg class="n4-lg n4-lf" viewBox="0 0 1000 1000" preserveAspectRatio="none"><defs><linearGradient id="n4lf" x1="0" y1="' + Math.min(...P.map(q => q[1])).toFixed(0) + '" x2="0" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--c)" stop-opacity=".28"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' + n4smooth(P) + " L" + P[P.length - 1][0] + " 1000 L" + P[0][0] + ' 1000 Z"/></svg>';   // 15.38: soft fill under the line, like the graph in Apple's new Health app
-  h += '<svg class="n4-lg" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(P) + '" vector-effect="non-scaling-stroke"/></svg>';
+  if (r.fill && at.length > 1) h += '<svg class="n4-lg n4-lf" viewBox="0 0 1000 1000" preserveAspectRatio="none"><defs><linearGradient id="n4lf" x1="0" y1="' + Math.min(...P.map(q => q[1])).toFixed(0) + '" x2="0" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--c)" stop-opacity=".28"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' + n4smooth(P) + " L" + P[P.length - 1][0] + " 1000 L" + P[0][0] + ' 1000 Z"/></svg>';   // 15.38: soft fill under the line, like the graph in Apple's new Health app
+  const all = n4smooth(P), line = (d, c) => '<path' + (c ? ' class="' + c + '"' : "") + ' d="' + d + '" vector-effect="non-scaling-stroke"/>';
+  let ds = line(all);
+  if (cy && !one && P.length) {   // the same curve cut into its pieces: strong where he weighed in, faint in between
+    const S = all.split(" C"), end = k => k ? S[k].split(" ").slice(-2).join(" ") : S[0].slice(1);
+    let a = "", f = "", la = -1, lf = -1;
+    for (let k = 1; k < S.length; k++) { if (solid[k]) { a += (la === k - 1 ? "" : "M" + end(k - 1)) + " C" + S[k]; la = k; } else { f += (lf === k - 1 ? "" : "M" + end(k - 1)) + " C" + S[k]; lf = k; } }
+    // a weigh-in with a missed day on both sides stays a strong point on it
+    P.forEach((q, k) => { if (real[k] && !solid[k] && !solid[k + 1]) a += "M" + q[0].toFixed(1) + " " + q[1].toFixed(1) + " h.01"; });
+    ds = (f ? line(f, "n4-fd") : "") + (a ? line(a) : "");
+  }
+  h += '<svg class="n4-lg" viewBox="0 0 1000 1000" preserveAspectRatio="none">' + ds + "</svg>";
   if (A.length === 1) { A[0][0] = 0; A.push([1000, A[0][1]]); }   // 15.37: one workout in the range still gets its Average line
   if (A.length > 1) h += '<div class="n4-lgav"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(A) + '" vector-effect="non-scaling-stroke"/></svg></div>';
   return h;
@@ -3908,7 +3922,7 @@ function n4inner(k) {
   if (st.avg || st.pick == null || !n4can(r) || !r.bars[st.pick]) st.pick = null;
   let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + n4head(cfg, r, st.pick, false) + "</div>";
   h += '<div id="n4viz">' + (r.kind === "html" ? r.html : n4bars(r, st.avg, st.pick)) + "</div>";
-  h += '<div id="n4pill">' + (r.tiles ? r.tiles(st, canAvg) : canAvg ? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">Average</button>'
+  h += '<div id="n4pill">' + (canAvg ? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">Average</button>'
     : (r.pill !== undefined ? r.pill : (cfg.avgRanges && cfg.avgRanges.length ? '<div class="n4-pill n4-off">Average</div>' : ""))) + "</div>";
   h += '<div id="n4below">' + (st.r === "D" && n4pday(k) ? cfg.dayBelow(n4pday(k)) : (cfg.below && (cfg.below[st.r] !== undefined ? cfg.below[st.r] : cfg.below.all)) || "") + "</div>";
   return h;
@@ -3971,7 +3985,7 @@ ACT.n4you = () => { PAGE = null; STACK = []; TAB = "profile"; render(); };
 ACT.n4r = el => { const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); if (st.r === el.dataset.r) return; st.r = el.dataset.r; st.pick = null; haptic(); n4redraw(); };
 ACT.n4avg = () => {
   const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); st.avg = !st.avg; haptic();
-  const ch = $("#n4in .n4-ch"), pill = $("#n4in .n4-pill, #n4in .n4-avt"), hadPick = st.pick != null; st.pick = null;
+  const ch = $("#n4in .n4-ch"), pill = $("#n4in .n4-pill"), hadPick = st.pick != null; st.pick = null;
   if (!ch || !pill || hadPick) return n4redraw();
   ch.classList.toggle("n4-avg", st.avg); pill.classList.toggle("n4-on", st.avg);
 };
@@ -4326,8 +4340,8 @@ function n4wstate(m, iso) {
 // ---------------------------------------------------------------------------
 // 15.40 (Nit, 24 Dec): the Weigh-in page. One big number, a ruler you slide to set the weight, one button. Under it the week as
 // seven levels, no line and no dots: a day with a weight is filled to its height with the number in it, a missed day is an empty
-// slot. The picked day's level moves live with the ruler and turns white when it is saved. Swipe the week sideways for older ones.
-// Then the month as one row of marks (white = weighed), and the way to Scale weight.
+// slot. The picked day's level moves live with the ruler and lights up when it is saved. Swipe the week sideways for older ones.
+// Then the month as one row of marks (red = weighed), and the way to Scale weight.
 // PAGE.wsel = the picked day, PAGE.wv = a weight set on the ruler but not saved yet (another day throws it away),
 // PAGE.wk = the week on screen (0 = the last 7 days, 1 = the 7 days before them).
 // ---------------------------------------------------------------------------
@@ -4335,22 +4349,14 @@ const N4WPX = 9;                                  // ruler: points for every 0.1
 let N4WR = null;                                  // the ruler on screen: { lo, hi, auto, raf, t }
 const n4wsel0 = () => (PAGE && PAGE.wsel) || N4TODAY;
 const n4wnear = (m, d) => { const p = n4wprev(m, d); return p ? m[p] : m.__k[0] ? m[m.__k[0]] : null; };   // the last weight before that day
-function n4wfrom(p, d) {                          // "yesterday", "Sunday" or "2 Dec", seen from day d
-  if (p === n4add(N4TODAY, -1)) return "yesterday";
-  const x = n4dt(p); return daysBetween(p, d) < 7 ? N4WD[x.getDay()] : x.getDate() + " " + N4MON[x.getMonth()].slice(0, 3);
-}
 // everything the top of the page says about the picked day
 function n4winfo() {
-  const m = n4wmap(), d = n4wsel0(), x = n4dt(d), p = n4wprev(m, d), log = m[d] != null, set = PAGE && PAGE.wv != null, near = n4wnear(m, d);
+  const m = n4wmap(), d = n4wsel0(), x = n4dt(d), log = m[d] != null, set = PAGE && PAGE.wv != null, near = n4wnear(m, d);
   const v = set ? PAGE.wv : log ? m[d] : near;
-  const lab = d === N4TODAY ? "Today" : d === n4add(N4TODAY, -1) ? "Yesterday" : N4WD[x.getDay()] + " " + x.getDate() + " " + N4MON[x.getMonth()] + (x.getFullYear() !== n4dt(N4TODAY).getFullYear() ? " " + x.getFullYear() : "");
-  let sub;
-  if (!set && !log) sub = d === N4TODAY && p ? "Last weigh-in " + n4wfrom(p, d) : "No weigh-in";
-  else { const df = p ? Math.round((v - m[p]) * 10) / 10 : null;
-    sub = df == null ? "First weigh-in" : df ? (df > 0 ? "Up " : "Down ") + Math.abs(df).toFixed(1) + " kg from " + n4wfrom(p, d) : "Same as " + n4wfrom(p, d); }
-  return { d, v, lab, sub, log, dim: !set && !log && d !== N4TODAY, save: set || !log };
+  const lab = d === N4TODAY ? "Today" : d === n4add(N4TODAY, -1) ? "Yesterday" : N4WD[x.getDay()].slice(0, 3) + " " + x.getDate() + " " + N4MON[x.getMonth()].slice(0, 3) + (x.getFullYear() !== n4dt(N4TODAY).getFullYear() ? " " + x.getFullYear() : "");
+  return { d, v, lab, log, dim: !set && !log && d !== N4TODAY, save: set || !log };
 }
-const n4whero = I => '<span>' + I.lab + '</span><button class="n4-wn' + (I.dim ? " n4-no" : "") + '" data-a="n4wtype" aria-label="Type the weight"><b>' + (I.v == null ? "--" : I.v.toFixed(1)) + "</b><small>kg</small></button><em>" + I.sub + "</em>";
+const n4whero = I => '<span>' + I.lab + '</span><button class="n4-wn' + (I.dim ? " n4-no" : "") + '" data-a="n4wtype" aria-label="Type the weight"><b>' + (I.v == null ? "--" : I.v.toFixed(1)) + "</b><small>kg</small></button>";
 const n4wbtn = I => I.save ? '<button class="n4-wbtn n4-go" data-a="n4wsave"' + (I.v == null ? " disabled" : "") + ">Save</button>" : '<button class="n4-wbtn" data-a="n4wtype">Edit</button>';
 // the ruler: a real scrolling strip, so it has the iPhone's own glide. It reaches 15 kg past his lowest and highest weight
 function n4wruler() {
@@ -4518,7 +4524,7 @@ function n4xBuild(k) {
 
 // ---------------------------------------------------------------------------
 // 14.6 Weigh-in page: the calendar and share buttons, like the Training score page.
-// Calendar: every month as one scrolling sheet, like Apple's Calendar: a small dot under each day with a weight;
+// Calendar: every month as one scrolling sheet, like Apple's Calendar (15.41: a line over each week, today in red, the weight under the day);
 // tap a day to open it. Share: a picture of the day's weight and date for the iPhone share sheet.
 // ---------------------------------------------------------------------------
 function n4wcalHTML() {
@@ -4530,11 +4536,11 @@ function n4wcalHTML() {
     for (let i = 0; i < lead; i++) h += "<i></i>";
     for (let k = 1; k <= n; k++) {
       const iso = n4iso(new Date(y, mo, k)), st = n4wstate(m, iso);
-      h += '<button class="n4-wcd' + (m[iso] != null ? " n4-has" : "") + (st === "fu" ? " n4-fu" : "") + (iso === N4TODAY ? " n4-td" : "") + (iso === cur ? " n4-on" : "") + '"' + (st === "fu" ? "" : ' data-a="n4wcalday" data-d="' + iso + '"') + "><b>" + k + "</b></button>";
+      h += '<button class="n4-wcd' + (m[iso] != null ? " n4-has" : "") + (st === "fu" ? " n4-fu" : "") + ([0, 6].includes(n4dt(iso).getDay()) ? " n4-we" : "") + (iso === N4TODAY ? " n4-td" : "") + (iso === cur ? " n4-on" : "") + '"' + (st === "fu" ? "" : ' data-a="n4wcalday" data-d="' + iso + '"') + "><b>" + k + "</b>" + (m[iso] != null ? "<small>" + m[iso].toFixed(1) + "</small>" : "") + "</button>";
     }
     h += "</div></section>"; d = new Date(y, mo + 1, 1);
   }
-  return '<div class="n4 n4-calov n4-k-weigh" id="n4cal"><div class="n4-calsh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
+  return '<div class="n4 n4-calov" id="n4cal"><div class="n4-calsh n4-k-weigh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
     + '<div class="n4-calwk">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>";
 }
@@ -5962,7 +5968,7 @@ N4V.n4mon = () => {
     + '<h2 class="n4-sh">Workouts</h2><div class="n4-list">' + (ses.map(lvSesRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') + '</div><div style="height:50px"></div>'));
 };
 // going back from a month or a workout lands on the same row you left, not at the top
-{ const back = k => /^n4(sets|ex|workouts|mon|m_\w+)$/.test(k || "");
+{ const back = k => /^n4(sets|ex|workouts|mon|scale|wgrp|m_\w+)$/.test(k || "");
   const _op = openPage; openPage = function () { if (PAGE && back(PAGE.kind)) PAGE._y = $("#page").scrollTop; return _op.apply(this, arguments); };
   const _pb = ACT.pageBack; ACT.pageBack = function () { const r = _pb.apply(this, arguments), pg = $("#page");
     if (PAGE && PAGE._y && back(PAGE.kind)) { pg.querySelectorAll(".n4-list").forEach(l => { l.style.contentVisibility = "visible"; }); pg.scrollTop = PAGE._y; } return r; }; }
@@ -6010,48 +6016,47 @@ function lvScale() {
   const lbl = last === T ? "Today" : last ? LV_SAB[n4dt(last).getDay()] + " " + n4dt(last).getDate() + " " + LV_MAB[n4dt(last).getMonth()] : "Today";
   const trail = vals => vals.map((v, i) => { if (!v) return 0; const w = vals.slice(Math.max(0, i - 6), i + 1).filter(Boolean); return Math.round(w.reduce((a, b) => a + b, 0) / w.length * 1000) / 1000; });
   // 15.38: the scale hugs the numbers (the line used to lie flat in the middle), a soft fill
-  const tl = (from, st, can) => { const v = keys.filter(k => k >= from).map(k => m[k]), n = v.length, av = n ? v.reduce((a, b) => a + b, 0) / n : 0, ch = n > 1 ? Math.round((v[n - 1] - v[0]) * 10) / 10 : 0;
-    const t = (l, b) => "<span>" + l + "</span><b>" + (n ? b : "--") + "<small>kg</small></b>";
-    return '<div class="n4-wtl"><button class="n4-avt' + (st.avg ? " n4-on" : "") + '" data-a="n4avg"' + (can && n > 1 ? "" : " disabled") + ">" + t("Average", av.toFixed(1)) + "</button><div>" + t("Change", (ch > 0 ? "+" : ch < 0 ? "\u2212" : "") + Math.abs(ch).toFixed(1)) + "</div></div>"; };
-  const mk = (bars, xl, vl, tips, from) => { const nz = bars.filter(Boolean), a = Math.min(...nz, nz.length ? Infinity : lv || 60), b = Math.max(...nz, nz.length ? -Infinity : lv || 60); let lo = Math.floor(a - .2), hi = Math.ceil(b + .2);
+  // 15.41: Average is the same button as on Sets; the line runs to today (cy: the weight before this range, where today sits, weighed today or not)
+  const before = d => { const k = keys.filter(q => q < d).pop(); return k ? m[k] : 0; };
+  const mk = (bars, xl, vl, tips, from, to) => { const nz = bars.filter(Boolean), a = Math.min(...nz, nz.length ? Infinity : lv || 60), b = Math.max(...nz, nz.length ? -Infinity : lv || 60); let lo = Math.floor(a - .2), hi = Math.ceil(b + .2);
     if ((hi - lo) % 2) { if (a - lo < hi - b) lo--; else hi++; }
-    return { kind: "bars", line: true, fill: true, label: lbl, value: lv ? lv.toFixed(1) : "--", fv: v => v.toFixed(1), bars, av: trail(bars), min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .66, xl, vl, tips, avg: { v: 0, text: "", label: "Average" }, tiles: (st, can) => tl(from, st, can) }; };
+    return { kind: "bars", line: true, fill: true, label: lbl, value: lv ? lv.toFixed(1) : "--", fv: v => v.toFixed(1), bars, av: trail(bars), min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .66, xl, vl, tips, avg: nz.length ? { v: 0, text: "", label: "Average" } : null, cy: { pre: before(from), to, v: lv, live: last === T } }; };
   const mean = ds => { const v = ds.map(d => m[d]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : 0; };
   const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)), wk = [...Array(7)].map((_, i) => n4add(T, i - 6));   // 15.38: W is the last 7 days, so a new week never starts empty
-  const W = mk(wk.map(d => d > T ? 0 : (m[d] || 0)), wk.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), [...Array(8)].map((_, i) => i / 7), wk.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), wk[0]);
+  const W = mk(wk.map(d => d > T ? 0 : (m[d] || 0)), wk.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), [...Array(8)].map((_, i) => i / 7), wk.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), wk[0], 7);
   const mo = [...Array(30)].map((_, i) => n4add(T, i - 29)), ws = mo.map((d, i) => n4dt(d).getDay() === mon ? i : -1).filter(i => i >= 0);
-  const M = mk(mo.map(d => m[d] || 0), ws.map(i => ({ x: i / 30, t: String(n4dt(mo[i]).getDate()) })), ws.map(i => i / 30).concat([1]), mo.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), mo[0]);
+  const M = mk(mo.map(d => m[d] || 0), ws.map(i => ({ x: i / 30, t: String(n4dt(mo[i]).getDate()) })), ws.map(i => i / 30).concat([1]), mo.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), mo[0], 30);
   const wk26 = [...Array(26)].map((_, i) => n4add(w0, (i - 25) * 7)), ms = wk26.map((w, i) => (i === 0 || n4dt(w).getMonth() !== n4dt(wk26[i - 1]).getMonth()) ? i : -1).filter(i => i >= 0).filter(lvThin);
-  const H = mk(wk26.map(w => mean([...Array(7)].map((_, k) => n4add(w, k)))), ms.map(i => ({ x: i / 26, t: N4MON[n4dt(wk26[i]).getMonth()][0] })), ms.map(i => i / 26).concat([1]), wk26.map(w => "Week of " + n4dt(w).getDate() + " " + LV_MAB[n4dt(w).getMonth()]), wk26[0]);
+  const H = mk(wk26.map(w => mean([...Array(7)].map((_, k) => n4add(w, k)))), ms.map(i => ({ x: i / 26, t: N4MON[n4dt(wk26[i]).getMonth()][0] })), ms.map(i => i / 26).concat([1]), wk26.map(w => "Week of " + n4dt(w).getDate() + " " + LV_MAB[n4dt(w).getMonth()]), wk26[0], 25 + (daysBetween(w0, T) + 1) / 7);
   const yr = [...Array(12)].map((_, i) => td.getFullYear() + "-" + String(i + 1).padStart(2, "0"));
-  const Y = mk(yr.map(y => mean(keys.filter(k => k.slice(0, 7) === y))), yr.map((y, i) => ({ x: i / 12, t: N4MON[i][0] })), [...Array(13)].map((_, i) => i / 12), yr.map((y, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()), yr[0] + "-01");
+  const Y = mk(yr.map(y => mean(keys.filter(k => k.slice(0, 7) === y))), yr.map((y, i) => ({ x: i / 12, t: N4MON[i][0] })), [...Array(13)].map((_, i) => i / 12), yr.map((y, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()), yr[0] + "-01", td.getMonth() + td.getDate() / new Date(td.getFullYear(), td.getMonth() + 1, 0).getDate());
   Object.assign(R, { W, M, "6M": H, Y }); ["W", "M", "6M"].forEach(k => { R[k + "_m"] = R[k]; });
   P.i.ranges = R; LV_SCALE = M;
-  // 15.32: trend weight, weekly rate and the eat more / eat less advice (T64, T65)
-  const html = lvFood(T); P.i.below = { all: html, W: html, M: html, "6M": html, Y: html };
+  P.i.below = {}; ["W", "M", "6M", "Y"].forEach(r => { P.i.below[r] = lvWgBelow(r, m, wk, keys); }); P.i.below.all = P.i.below.W;
 }
-// 15.38: the brain's food advice (brainFood, its numbers and rules untouched) as one short card: what to do, then why.
-// The food ideas are one tap away
-function lvFood(T) {
-  if (typeof brainFood !== "function" || !brainWeights().length) return "";
-  const f = brainFood(T), W = brainWeightAt(T), ph = brainPhase(T), n = v => String(Math.round(Math.abs(v) * 100) / 100);
-  let t, s = "", go = false;
-  if (W.rate == null) { t = "Keep weighing in"; s = "Your weekly change shows here after 2 weeks."; }
-  else {
-    const r = Math.round(W.rate * 100) / 100;
-    s = (r ? "You " + (r > 0 ? "gain " : "lose ") + n(r) + " kg a week." : "Your weight is steady.") + " Your goal is " + (ph.mode === "keep" ? "to hold steady." : ph.mode === "bulk" ? n(ph.rate) + "." : "to lose " + n(ph.rate) + ".");
-    if (f.kind === "more") { t = "Add about 200 calories a day"; go = true; }
-    else if (f.kind === "less") { t = "Cut about 150 calories a day"; go = true; }
-    else if (f.kind === "hold") { t = "Keep your food the same"; s = "Your waist went up more than 1.5 cm in 4 weeks."; }
-    else if (f.kind === "ok") t = "On track";
-    else t = "Keep your food the same for now";
-  }
-  return '<' + (go ? 'button data-a="lvFoodIdeas"' : "div") + ' class="n4-wfd"><span>Food' + (go ? N4RCH : "") + "</span><b>" + t + "</b><em>" + s + "</em></" + (go ? "button" : "div") + ">";
+// 15.41 (Nit, 24 Dec): the Change tile and the Food card are gone. Under Average the weigh-ins stand in rows, grouped to fit the
+// range the way Sets does it: a row a day on W, Week 1 to 4 on M, a row a month on 6M and Y. A day opens in Weigh-in.
+const lvKg = v => v == null ? "--" : v.toFixed(1) + " kg";
+const lvMean = (m, ds) => { const v = ds.map(d => m[d]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+const lvWgDays = (m, ds) => ds.filter(d => m[d] != null).sort().reverse().map(d => { const x = n4dt(d);
+  return '<button class="n4-li n4-mr" data-a="lvWgDay" data-d="' + d + '"><div class="n4-m"><b>' + N4WD[x.getDay()] + "</b><span>" + x.getDate() + " " + LV_MAB[x.getMonth()] + "</span></div><em>" + lvKg(m[d]) + "</em>" + LV_RCH + "</button>"; }).join("");
+function lvWgBelow(r, m, wk, keys) {
+  let h = "";
+  if (r === "W") h = lvWgDays(m, wk);
+  else if (r === "M") { const W = lvWeeks(); if (W.some(ds => ds.some(d => m[d] != null))) h = W.map((ds, i) => { const v = lvMean(m, ds), t = '<div class="n4-m"><b>Week ' + (i + 1) + "</b><span>" + lvSpan(ds) + "</span></div><em>" + lvKg(v) + "</em>";
+    return v != null ? '<button class="n4-li n4-mr" data-a="lvWgGrp" data-i="' + i + '">' + t + LV_RCH + "</button>" : '<div class="n4-li n4-mr n4-wk0">' + t + '<i class="n4-rch"></i></div>'; }).join(""); }
+  else { const T = N4REAL, ds = r === "Y" ? keys.filter(d => d.slice(0, 4) === T.slice(0, 4)) : lvRangeDays("6M").filter(d => m[d] != null), by = {}; ds.forEach(d => (by[d.slice(0, 7)] = by[d.slice(0, 7)] || []).push(d));
+    h = Object.keys(by).sort().reverse().map(k => '<button class="n4-li n4-mr" data-a="lvWgGrp" data-m="' + k + '" data-r="' + r + '"><div class="n4-m"><b>' + lvMonName(k) + "</b><span>" + lvPl(by[k].length, "weigh-in") + "</span></div><em>" + lvKg(lvMean(m, by[k])) + "</em>" + LV_RCH + "</button>").join(""); }
+  return h ? '<h2 class="n4-sh">Weigh-ins \u00b7 ' + (r === "W" ? "Last 7 days" : LV_TITLE[r]) + '</h2><div class="n4-list">' + h + "</div>" : "";
 }
-ACT.lvFoodIdeas = () => {
-  const f = brainFood(N4REAL), p = brainProfile(), less = f.kind === "less"; haptic();
-  openSheet("Food ideas", less ? "Pick one, about 150 fewer calories" : "Pick one, about 200 calories", '<div class="n4 n4-shc"><div class="n4-wfi">' + (less ? p.foodLess : p.foodMore).map(x => "<p>" + esc(x[0].toUpperCase() + x.slice(1)) + "</p>").join("") + "</div></div>");
+ACT.lvWgDay = el => { haptic(); openPage({ kind: "n4weighin", wsel: el.dataset.d }); };
+ACT.lvWgGrp = el => { haptic(); openPage(el.dataset.m ? { kind: "n4wgrp", m: el.dataset.m, r: el.dataset.r } : { kind: "n4wgrp", wk: +el.dataset.i }); };
+N4V.n4wgrp = () => {
+  const m = n4wmap(), wk = PAGE.wk != null, ds = wk ? lvWeeks()[PAGE.wk] : (PAGE.r === "Y" ? Object.keys(m) : lvRangeDays("6M")).filter(d => d.slice(0, 7) === PAGE.m && d <= N4REAL), v = lvMean(m, ds);
+  return n4wrap("n4scale", N4P.n4scale.h.replace(/<h1>[^<]*<\/h1>/, "<h1>" + (wk ? "Week " + (PAGE.wk + 1) : N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4)) + "</h1>").replace(/<a class="n4-circ" data-a="weightSheet"[\s\S]*?<\/a>/, '<span class="n4-sp"></span>').replace('<div id="app"></div>',
+    '<div class="n4-hd"><span>' + (wk ? lvSpan(ds) : "Average") + "</span><b>" + (v == null ? "--" : v.toFixed(1)) + "<small>kg" + (wk ? " average" : "") + '</small></b></div><h2 class="n4-sh">Weigh-ins</h2><div class="n4-list">' + lvWgDays(m, ds) + '</div><div style="height:50px"></div>'));
 };
+
 let LV_SCALE = null;
 // the Scale weight card on Home: the last 30 days, drawn from the same numbers as its page
 function lvScaleCard(html) {
@@ -8249,20 +8254,20 @@ function wlBodies(s) {
   return { h: view("front") + view("back"), c: low && !up ? "low" : low ? "all" : "up" };
 }
 // 15.40 (Nit, 24 Dec): the opened exercise. Every set is a block that fills the row's width together with the others and stands as
-// tall as its weight (or its reps with no weight), so a ramp looks like stairs. The best set is lit in the workout's colour and
-// carries PR when it is one. Under them one line: what you did last time and a small line of your history; a tap opens it.
+// tall as its weight (or its reps with no weight), so a ramp looks like stairs. The best set is lit in the workout's colour (15.41: the
+// word PR is gone, the light alone says it). Under them one line: what you did last time and a small line of your history; a tap opens it.
 function wlSets(L, e, x) {
   const n = L.length, bw = e.eq === "bw" || L.every(z => !z.kg), V = L.map(z => bw ? z.reps || 0 : z.kg || 0), mx = Math.max(...V, 1), H = V.every(v => v === mx) ? (n > 1 || x.pr ? 78 : 60) : 98;
   const long = !bw && L.some(z => fmtKg(z.kg || 0).length > 4), mn = n > 5 || n === 5 && long;   // little room: no kg, "\u00d7 8" for the reps
   return '<div class="wl-ss' + (mn ? " mn" : n > 4 || n === 4 && long ? " n5" : "") + '">' + L.map((z, i) => {
     const r = (z.reps || 0) + (z.p ? "+" + z.p : ""), u = e.t ? "sec" : z.reps === 1 && !z.p ? "rep" : "reps", t = z.id === x.top.id && (n > 1 || x.pr);   // a single set is only lit when it is a PR
-    return '<div class="' + (t ? "t" : "") + '" style="height:' + Math.round(Math.max(60, H * V[i] / mx)) + 'px">' + (t && x.pr ? "<i>PR</i>" : "")
-      + (bw || !z.kg ? "<b>" + r + "</b><span>" + u + "</span>" : "<b>" + fmtKg(z.kg) + "<small>kg</small></b><span>" + (mn ? "\u00d7 " + r : r + " " + u) + "</span>") + "</div>"; }).join("") + "</div>";
+    return '<div class="' + (t ? "t" : "") + '" style="height:' + Math.round(Math.max(60, H * V[i] / mx)) + 'px">' + (bw || !z.kg ? "<b>" + r + "</b><span>" + u + "</span>" : "<b>" + fmtKg(z.kg) + "<small>kg</small></b><span>" + (mn ? "\u00d7 " + r : r + " " + u) + "</span>") + "</div>"; }).join("") + "</div>";
 }
 function wlHist(s, L, e, x, kind) {
   const bw = e.eq === "bw", P = histFor(x.id, s.id).filter(h => h.d <= s.d && h.sets.length), val = q => bw ? Math.max(...q.map(z => z.reps || 0)) : Math.max(...q.map(iwE1v)), last = P[P.length - 1];
-  let t = "<span>First time</span>", g = "";
-  if (last) {
+  if (!last) return '<div class="wl-hi0"></div>';   // 15.41: nothing to look back at, so nothing is written
+  let t = "", g = "";
+  {
     const b = last.sets.reduce((a, z) => (bw ? z.reps > a.reps : (z.kg || 0) > (a.kg || 0) || (z.kg || 0) === (a.kg || 0) && z.reps > a.reps) ? z : a);
     t = "<span>Last time</span><b>" + (b.kg ? fmtKg(b.kg) + " kg \u00d7 " + b.reps : b.reps + (e.t ? " sec" : " reps")) + "</b>";
     const V = P.slice(-11).map(h => val(h.sets)).concat(val(L)), lo = Math.min(...V), d = Math.max(...V) - lo || 1, flat = d < 1e-6 || Math.max(...V) === lo;
@@ -8275,14 +8280,13 @@ function vWLog(id) {
   const kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, D = iwSumData(s), dt = iwDT(s.d), B = wlBodies(s), by = {}, open = (PAGE && PAGE.open) || {};
   sessionSets(s.id).forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
   const num = (v, u, l) => "<div><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b><span>" + l + "</span></div>";
-  let h = '<div class="wl kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + '"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + SF.back + '</button><b>' + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()].slice(0, 3) + "</b></div>"
+  let h = '<div class="wl kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + '"><div class="wl-bg"></div><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + SF.back + '</button><b>' + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()].slice(0, 3) + "</b></div>"
     + '<div class="wl-bs ' + B.c + '">' + B.h + "</div>"
     + '<div class="wl-hd"><h1>' + esc((s.name || "Workout").split(" + ").map(p => p.replace(/ /g, "\u00a0")).join("\u00a0+ ")) + "</h1><span>" + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()] + "</span></div>"
     + '<div class="wl-n">' + num(sesMins(s), "min", "Time") + num(D.sets, "", D.sets === 1 ? "Set" : "Sets") + (D.vol ? num(iwNum(D.vol), "kg", "Volume") : num(iwNum(D.reps), "", "Reps")) + '</div><div class="wl-l">';
   D.ex.forEach(x => {
     const L = (by[x.id] || []).sort((a, b) => a.idx - b.idx), e = getEx(x.id) || {}; if (!L.length) return;
-    h += '<div class="wl-x' + (open[x.id] ? " on" : "") + '"><button class="wl-r" data-a="wlTog" data-x="' + esc(x.id) + '" aria-expanded="' + !!open[x.id] + '"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + (x.pr ? "<i>PR</i>" : "")
-      + "<em>" + L.length + (L.length === 1 ? " set" : " sets") + '</em><svg viewBox="0 0 14 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 1.2L7 6.5l5.5-5.3"/></svg></button>'
+    h += '<div class="wl-x' + (open[x.id] ? " on" : "") + '"><button class="wl-r" data-a="wlTog" data-x="' + esc(x.id) + '" aria-expanded="' + !!open[x.id] + '"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + "<em>" + L.length + (L.length === 1 ? " set" : " sets") + "</em></button>"
       + '<div class="wl-o"><div>' + wlSets(L, e, x) + wlHist(s, L, e, x, kind) + "</div></div></div>";
   });
   return h + '</div><div class="w23-end"></div></div>';
