@@ -207,7 +207,6 @@ function n7warm() {
     const K = N6K.find(k => k[3](n4c()).length && !(N7PC && N7PC.k[k[0]])); if (!K) { n6warm(); return; } n7pics(K); n7warm.t = setTimeout(go, 160); }, 1200);
 }
 document.addEventListener("touchstart", () => { n7warm.at = Date.now(); }, { passive: true, capture: true });
-{ const _r = render; render = function () { const r = _r.apply(this, arguments); if (TAB === "dashboard") n7warm(); return r; }; }
 
 // ---------- the circle: all cards of a kind stand in a ring, seen from the front. A swipe turns it, without an end ----------
 // n7pose: where a card stands. d = how many places it is away from the front one (-, left; +, right), n = how many cards there are

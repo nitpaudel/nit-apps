@@ -88,21 +88,49 @@ function applyTheme() {
 
 // ----- sheets -----
 let SHEET = null;
+// Opens the sheet. opts: name (what SHEET says is open), tall, ios (Apple look), titleHtml, right (buttons on the right),
+// keep (keep the scroll spot), bottom (open at the end: calendars open on the month you are in)
 function openSheet(title, sub, html, opts) {
-  opts = opts || {}; SHEET = opts.name || title;
-  const sh = $("#sheet");
+  opts = opts || {};
+  const sh = $("#sheet"), body = $(".sbody", sh), name = opts.name || title, wasOpen = sh.classList.contains("on"), goingBack = SHBACK;
+  html = n6sheetTone(html);
+  document.body.classList.toggle("pzgray", name === "iwpause");
+  sh.classList.toggle("pz", name === "iwpause");
+  // a sheet opened from a sheet: remember the one before, for the back arrow
+  if (!goingBack && wasOpen && SHCUR && SHEET && name !== SHEET) SHSTK.push(SHCUR);
+  if (!wasOpen) SHSTK = [];
+  SHCUR = [title, sub, html, opts]; SHEET = name;
+
   sh.classList.toggle("tall", !!opts.tall);
-  sh.classList.toggle("ios", !!opts.ios);        // 15.5: Apple look (SF font, iOS header and buttons)
+  sh.classList.toggle("ios", !!opts.ios);
   if (opts.titleHtml) $(".shd h3", sh).innerHTML = opts.titleHtml; else $(".shd h3", sh).textContent = title;
   $(".shd p", sh).textContent = sub || ""; $(".shd p", sh).hidden = !sub;
   $(".shd .shr", sh).innerHTML = opts.right || "";
-  $(".sbody", sh).innerHTML = html; if (!opts.keep) $(".sbody", sh).scrollTop = 0;
+  body.innerHTML = html; if (!opts.keep) body.scrollTop = 0;
   sh.style.transform = ""; $("#scrim").classList.add("on"); sh.classList.add("on");
-  const sb = $(".sbody", sh);
-  if (opts.bottom) sb.scrollTop = sb.scrollHeight;     // calendars open on the month you are in
-  ringAnim(sb);
+  if (opts.bottom) body.scrollTop = body.scrollHeight;
+  ringAnim(body);
+
+  sh.classList.toggle("lst", name === "iwlist" && !goingBack && !wasOpen);
+  if (name === "iwlist") $$("#sheet .iw-lr").forEach((b, k) => b.style.setProperty("--k", k));
+  // big lists: let the sheet slide up first, then the rows ease in
+  if (!wasOpen && !goingBack && opts.tall) {
+    sh.classList.remove("rise"); void sh.offsetWidth; sh.classList.add("rise");
+    $$(".sbody .iw-lr, .sbody .xp-r", sh).slice(0, 14).forEach((b, k) => b.style.setProperty("--k", k));
+  }
+  if (name === "iwdel") sh.classList.add("pz", "pzd"); else sh.classList.remove("pzd");
+  sh.classList.toggle("ntn", name === "note");
+  sh.dataset.n = opts.name || "";
+  sh.classList.toggle("stk", SHSTK.length > 0 && opts.name !== "sspick");   // the back arrow; Superset has none (Nit, 20 Dec)
+  sh.classList.toggle("mid", IWMID.includes(name));
 }
-function closeSheet() { if (GP) gpClose(); SHEET = null; $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); $("#sheet").style.transform = ""; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+function closeSheet() {
+  $("#sheet").classList.remove("mid"); document.body.classList.remove("pzgray");
+  SHSTK = []; SHCUR = null; N4WQ = null; SHEET = null;
+  if (GP) gpClose();
+  $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); $("#sheet").style.transform = "";
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
 (function sheetDrag() {
   let y0 = null, dy = 0;
   document.addEventListener("touchstart", e => { if (!e.target.closest(".grab,.shd") || !$("#sheet").classList.contains("on")) return; y0 = e.touches[0].clientY; dy = 0; $("#sheet").style.transition = "none"; }, { passive: true });
@@ -219,6 +247,7 @@ function paneWarm() {   // build the tabs he is not looking at, one at a time, o
     PWT = setTimeout(go, 350);
   }, 900);
 }
+// Draws the tab that is open, then the page over it
 function render() {
   if (!TABSW) PGEN++; PGLOOK = !PAGE || LOOKPG.test(PAGE.kind);
   clearWeekCache(); clearDayCache(); blurAll(); if (GP && !SHEET) gpClose();
@@ -227,30 +256,65 @@ function render() {
   m.classList.toggle("tseen", ok); if (!ok) { paneFill(m, TAB); m.scrollTop = keep; } ringAnim(m);   // a tab that was already there doesn't raise its bars again, like Apple's
   m.__sc = null; edgeBind(m); paneWarm(); LASTY = m.scrollTop; ACC = 0; FOLDLOCK = Date.now() + 400; if (keep < 40) document.body.classList.remove("tsmall");
   $$("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB)); tabsPill();
-  const pg = $("#pager"); if (pg) pg.addEventListener("scroll", () => { const i = Math.round(pg.scrollLeft / pg.clientWidth); $$(".pdots i").forEach((d, k) => d.classList.toggle("on", k === i)); }, { passive: true });
   renderPage();
+  iwFold();
+  if (TAB === "dashboard") n7warm();
 }
+// Draws the page over the tabs (PAGE), or takes it away when PAGE is null
 function renderPage(keepScroll) {
-  clearWeekCache(); clearDayCache();
-  const pg = $("#page"), y = pg.scrollTop; blurAll();
-  if (KP && (!PAGE || PAGE.kind !== "log" || !activeSession())) { KP = null; document.body.classList.remove("kpon"); $("#kp").classList.remove("on"); }
-  document.body.classList.toggle("pageon", !!PAGE);
-  if (!PAGE) { pg.classList.remove("on"); $("#tabs").hidden = false; paintMini(); return; }
-  if (PAGE.kind === "log" && !activeSession()) { PAGE = null; STACK = []; return renderPage(); }
-  const K = PAGE.kind;
-  pg.innerHTML = K.startsWith("n4") ? vPage4(K) : K === "preview" ? vPreview(PAGE.dayKey) : K === "log" ? vLog() : K === "muscle" ? vMuscle(PAGE.m) : "";
-  pg.dataset.c = PGC[K] || "";
-  pg.classList.add("on"); $("#tabs").hidden = true; paintMini(); rsgBind(pg); ringAnim(pg); edgeBind(pg);
-  if (keepScroll) pg.scrollTop = y;
-  const on = $("#strip .st.on"); if (on) { const st = $("#strip"); st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2); }
-  if (K === "log" && setOn("keepAlive")) wakeOn();
+  if (PAGE && PAGE.kind === "log" && !activeSession()) { PAGE = null; STACK = []; }   // the workout is over
+  clearWeekCache(); clearDayCache(); IWRC++;
+  if (!PAGE && N4PSRET) { const v = N4PSRET; setTimeout(() => { if (N4PSRET === v && !PAGE) N4PSRET = null; }, 0); }
+  const pg = $("#page"), y = pg.scrollTop, K = PAGE && PAGE.kind; blurAll();
+  if (KP && K !== "log") { KP = null; document.body.classList.remove("kpon"); $("#kp").classList.remove("on"); }
+  document.body.classList.toggle("pageon", !!PAGE); pg.classList.toggle("on", !!PAGE); $("#tabs").hidden = !!PAGE;
+  if (PAGE) {
+    pg.innerHTML = K.startsWith("n4") ? vPage4(K) : K === "preview" ? vPreview(PAGE.dayKey) : K === "log" ? vLog() : K === "muscle" ? vMuscle(PAGE.m)
+      : K === "iwhx" ? vIwHist() : K === "iwrec" ? vIwRec() : K === "wsum" ? vWSum(PAGE.id) : K === "wlog" ? vWLog(PAGE.id) : "";
+    pg.dataset.c = PGC[K] || "";
+  }
+  paintMini();
+  if (PAGE) {
+    rsgBind(pg); ringAnim(pg); edgeBind(pg);
+    if (keepScroll) pg.scrollTop = y;
+    if (K === "log" && setOn("keepAlive")) wakeOn();
+    if (K === "n4weighin") { PAGE.wv = null; n4wtop(); n4wiMount(); }
+    if (K === "iwhx") iwHxBind();
+    if (K === "iwrec") requestAnimationFrame(iwRecGlow);
+    if (K === "wsum") pg.scrollTop = 0;
+    if (K === "wlog") wlNav();
+  } else if (!IWFALL) pg.classList.remove("vup");
+  iwPortal(); requestAnimationFrame(iwStack); iwClkGo(); n6wpause();
 }
 // 15.53 speed: going back to a tab nothing has changed on shows it as it stood, not a new drawing of it (that was the heavy "back": every ring and
 // bar rose again, and all the other tabs were built again too). Only after pages that just show things; settings, plans and the like draw it new.
 const LOOKPG = /^n4(score|sets|ex|workouts|mon|scale|wgrp|lats|sdelts|m_\w+|h_.+)$|^wlog$/; let PGLOOK = true;
 const homeSame = () => { const ok = PGLOOK && paneOk($("#main")) && $("#main").dataset.tab === TAB; PGLOOK = true; return ok; };
-function openPage(p) { if (!LOOKPG.test(p.kind)) PGLOOK = false; if (PAGE) STACK.push(PAGE); else { SCROLL[TAB] = $("#main").scrollTop; $("#page").__slideAt = Date.now(); } PAGE = p; closeSheet(); $("#page").scrollTop = 0; renderPage(); }
-ACT.pageBack = () => { PAGE = STACK.pop() || null; $("#page").scrollTop = 0; renderPage(); if (!PAGE && !homeSame()) { const y = $("#main").scrollTop; render(); $("#main").scrollTop = y; } };
+// Opens a page over the one that is open. p: { kind, ...what it shows }
+function openPage(p) {
+  const from = PAGE, pg = $("#page");
+  if (from && N7KEEP.test(from.kind)) { from._dom = n7away(pg); from._y = from._dom.y; }           // keep the page as it stands, so back is instant
+  else if (from) from.__snap = { h: pg.innerHTML, y: pg.scrollTop, c: pg.dataset.c || "" };         // a picture of it for the swipe back
+  n6openTone(p);
+  if (/^n4h_/.test(p.kind || "") && N4ST[p.kind]) N4ST[p.kind].avg = false;
+  if (!LOOKPG.test(p.kind)) PGLOOK = false;
+  if (from) STACK.push(from); else { SCROLL[TAB] = $("#main").scrollTop; pg.__slideAt = Date.now(); }
+  PAGE = p; closeSheet(); pg.scrollTop = 0; renderPage();
+}
+ACT.pageBack = () => {
+  const pg = $("#page"); underHide();
+  if (PAGE && PAGE._r0 && N4ST[PAGE.kind]) N4ST[PAGE.kind].r = PAGE._r0;   // a page that was opened for one day goes back to its own range
+  const usable = n7ok(STACK[STACK.length - 1]);
+  PAGE = STACK.pop() || null; pg.scrollTop = 0;
+  const kept = PAGE && PAGE._dom; if (kept) PAGE._dom = null;
+  if (usable) n7putBack(kept); else { if (kept) kept.h.remove(); renderPage(); }
+  if (!PAGE && !homeSame()) { const y = $("#main").scrollTop; render(); $("#main").scrollTop = y; }
+  if (!PAGE && N4PSRET) n4psOpen(N4PSRET);                                  // back to the Profile sheet it was opened from
+  if (PAGE && PAGE._y && /^n4(sets|ex|workouts|mon|scale|wgrp|m_\w+)$/.test(PAGE.kind)) {
+    pg.querySelectorAll(".n4-list").forEach(l => { l.style.contentVisibility = "visible"; }); pg.scrollTop = PAGE._y;
+  }
+  if (usable) { pg.scrollTop = kept.y; if (/^n4h_/.test(PAGE.kind)) requestAnimationFrame(iwStack); }
+};
 const nav = (title, right) => '<div class="nav"><button class="back" data-a="pageBack">' + I.back + "</button><h3>" + esc(title) + "</h3>" + (right || '<span style="width:44px"></span>') + "</div>";
 function vInstall() {
   return '<div class="head"><div class="title">NitFit</div></div><div class="body-pad"><div class="card" style="padding:18px;margin-top:16px"><b>Open NitFit from its own icon.</b>'

@@ -1330,20 +1330,42 @@ const m = $('meta[name="theme-color"]'); if (m) m.content = r === "light" ? "#fb
 }
 let SHEET = null;
 function openSheet(title, sub, html, opts) {
-opts = opts || {}; SHEET = opts.name || title;
-const sh = $("#sheet");
+opts = opts || {};
+const sh = $("#sheet"), body = $(".sbody", sh), name = opts.name || title, wasOpen = sh.classList.contains("on"), goingBack = SHBACK;
+html = n6sheetTone(html);
+document.body.classList.toggle("pzgray", name === "iwpause");
+sh.classList.toggle("pz", name === "iwpause");
+if (!goingBack && wasOpen && SHCUR && SHEET && name !== SHEET) SHSTK.push(SHCUR);
+if (!wasOpen) SHSTK = [];
+SHCUR = [title, sub, html, opts]; SHEET = name;
 sh.classList.toggle("tall", !!opts.tall);
-sh.classList.toggle("ios", !!opts.ios);        // 15.5: Apple look (SF font, iOS header and buttons)
+sh.classList.toggle("ios", !!opts.ios);
 if (opts.titleHtml) $(".shd h3", sh).innerHTML = opts.titleHtml; else $(".shd h3", sh).textContent = title;
 $(".shd p", sh).textContent = sub || ""; $(".shd p", sh).hidden = !sub;
 $(".shd .shr", sh).innerHTML = opts.right || "";
-$(".sbody", sh).innerHTML = html; if (!opts.keep) $(".sbody", sh).scrollTop = 0;
+body.innerHTML = html; if (!opts.keep) body.scrollTop = 0;
 sh.style.transform = ""; $("#scrim").classList.add("on"); sh.classList.add("on");
-const sb = $(".sbody", sh);
-if (opts.bottom) sb.scrollTop = sb.scrollHeight;     // calendars open on the month you are in
-ringAnim(sb);
+if (opts.bottom) body.scrollTop = body.scrollHeight;
+ringAnim(body);
+sh.classList.toggle("lst", name === "iwlist" && !goingBack && !wasOpen);
+if (name === "iwlist") $$("#sheet .iw-lr").forEach((b, k) => b.style.setProperty("--k", k));
+if (!wasOpen && !goingBack && opts.tall) {
+sh.classList.remove("rise"); void sh.offsetWidth; sh.classList.add("rise");
+$$(".sbody .iw-lr, .sbody .xp-r", sh).slice(0, 14).forEach((b, k) => b.style.setProperty("--k", k));
 }
-function closeSheet() { if (GP) gpClose(); SHEET = null; $("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); $("#sheet").style.transform = ""; if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+if (name === "iwdel") sh.classList.add("pz", "pzd"); else sh.classList.remove("pzd");
+sh.classList.toggle("ntn", name === "note");
+sh.dataset.n = opts.name || "";
+sh.classList.toggle("stk", SHSTK.length > 0 && opts.name !== "sspick");   // the back arrow; Superset has none (Nit, 20 Dec)
+sh.classList.toggle("mid", IWMID.includes(name));
+}
+function closeSheet() {
+$("#sheet").classList.remove("mid"); document.body.classList.remove("pzgray");
+SHSTK = []; SHCUR = null; N4WQ = null; SHEET = null;
+if (GP) gpClose();
+$("#sheet").classList.remove("on"); $("#scrim").classList.remove("on"); $("#sheet").style.transform = "";
+if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
 (function sheetDrag() {
 let y0 = null, dy = 0;
 document.addEventListener("touchstart", e => { if (!e.target.closest(".grab,.shd") || !$("#sheet").classList.contains("on")) return; y0 = e.touches[0].clientY; dy = 0; $("#sheet").style.transition = "none"; }, { passive: true });
@@ -1449,28 +1471,61 @@ const m = paneShow(TAB), keep = m.dataset.tab === TAB ? m.scrollTop : (SCROLL[TA
 m.classList.toggle("tseen", ok); if (!ok) { paneFill(m, TAB); m.scrollTop = keep; } ringAnim(m);   // a tab that was already there doesn't raise its bars again, like Apple's
 m.__sc = null; edgeBind(m); paneWarm(); LASTY = m.scrollTop; ACC = 0; FOLDLOCK = Date.now() + 400; if (keep < 40) document.body.classList.remove("tsmall");
 $$("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB)); tabsPill();
-const pg = $("#pager"); if (pg) pg.addEventListener("scroll", () => { const i = Math.round(pg.scrollLeft / pg.clientWidth); $$(".pdots i").forEach((d, k) => d.classList.toggle("on", k === i)); }, { passive: true });
 renderPage();
+iwFold();
+if (TAB === "dashboard") n7warm();
 }
 function renderPage(keepScroll) {
-clearWeekCache(); clearDayCache();
-const pg = $("#page"), y = pg.scrollTop; blurAll();
-if (KP && (!PAGE || PAGE.kind !== "log" || !activeSession())) { KP = null; document.body.classList.remove("kpon"); $("#kp").classList.remove("on"); }
-document.body.classList.toggle("pageon", !!PAGE);
-if (!PAGE) { pg.classList.remove("on"); $("#tabs").hidden = false; paintMini(); return; }
-if (PAGE.kind === "log" && !activeSession()) { PAGE = null; STACK = []; return renderPage(); }
-const K = PAGE.kind;
-pg.innerHTML = K.startsWith("n4") ? vPage4(K) : K === "preview" ? vPreview(PAGE.dayKey) : K === "log" ? vLog() : K === "muscle" ? vMuscle(PAGE.m) : "";
+if (PAGE && PAGE.kind === "log" && !activeSession()) { PAGE = null; STACK = []; }   // the workout is over
+clearWeekCache(); clearDayCache(); IWRC++;
+if (!PAGE && N4PSRET) { const v = N4PSRET; setTimeout(() => { if (N4PSRET === v && !PAGE) N4PSRET = null; }, 0); }
+const pg = $("#page"), y = pg.scrollTop, K = PAGE && PAGE.kind; blurAll();
+if (KP && K !== "log") { KP = null; document.body.classList.remove("kpon"); $("#kp").classList.remove("on"); }
+document.body.classList.toggle("pageon", !!PAGE); pg.classList.toggle("on", !!PAGE); $("#tabs").hidden = !!PAGE;
+if (PAGE) {
+pg.innerHTML = K.startsWith("n4") ? vPage4(K) : K === "preview" ? vPreview(PAGE.dayKey) : K === "log" ? vLog() : K === "muscle" ? vMuscle(PAGE.m)
+: K === "iwhx" ? vIwHist() : K === "iwrec" ? vIwRec() : K === "wsum" ? vWSum(PAGE.id) : K === "wlog" ? vWLog(PAGE.id) : "";
 pg.dataset.c = PGC[K] || "";
-pg.classList.add("on"); $("#tabs").hidden = true; paintMini(); rsgBind(pg); ringAnim(pg); edgeBind(pg);
+}
+paintMini();
+if (PAGE) {
+rsgBind(pg); ringAnim(pg); edgeBind(pg);
 if (keepScroll) pg.scrollTop = y;
-const on = $("#strip .st.on"); if (on) { const st = $("#strip"); st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2); }
 if (K === "log" && setOn("keepAlive")) wakeOn();
+if (K === "n4weighin") { PAGE.wv = null; n4wtop(); n4wiMount(); }
+if (K === "iwhx") iwHxBind();
+if (K === "iwrec") requestAnimationFrame(iwRecGlow);
+if (K === "wsum") pg.scrollTop = 0;
+if (K === "wlog") wlNav();
+} else if (!IWFALL) pg.classList.remove("vup");
+iwPortal(); requestAnimationFrame(iwStack); iwClkGo(); n6wpause();
 }
 const LOOKPG = /^n4(score|sets|ex|workouts|mon|scale|wgrp|lats|sdelts|m_\w+|h_.+)$|^wlog$/; let PGLOOK = true;
 const homeSame = () => { const ok = PGLOOK && paneOk($("#main")) && $("#main").dataset.tab === TAB; PGLOOK = true; return ok; };
-function openPage(p) { if (!LOOKPG.test(p.kind)) PGLOOK = false; if (PAGE) STACK.push(PAGE); else { SCROLL[TAB] = $("#main").scrollTop; $("#page").__slideAt = Date.now(); } PAGE = p; closeSheet(); $("#page").scrollTop = 0; renderPage(); }
-ACT.pageBack = () => { PAGE = STACK.pop() || null; $("#page").scrollTop = 0; renderPage(); if (!PAGE && !homeSame()) { const y = $("#main").scrollTop; render(); $("#main").scrollTop = y; } };
+function openPage(p) {
+const from = PAGE, pg = $("#page");
+if (from && N7KEEP.test(from.kind)) { from._dom = n7away(pg); from._y = from._dom.y; }           // keep the page as it stands, so back is instant
+else if (from) from.__snap = { h: pg.innerHTML, y: pg.scrollTop, c: pg.dataset.c || "" };         // a picture of it for the swipe back
+n6openTone(p);
+if (/^n4h_/.test(p.kind || "") && N4ST[p.kind]) N4ST[p.kind].avg = false;
+if (!LOOKPG.test(p.kind)) PGLOOK = false;
+if (from) STACK.push(from); else { SCROLL[TAB] = $("#main").scrollTop; pg.__slideAt = Date.now(); }
+PAGE = p; closeSheet(); pg.scrollTop = 0; renderPage();
+}
+ACT.pageBack = () => {
+const pg = $("#page"); underHide();
+if (PAGE && PAGE._r0 && N4ST[PAGE.kind]) N4ST[PAGE.kind].r = PAGE._r0;   // a page that was opened for one day goes back to its own range
+const usable = n7ok(STACK[STACK.length - 1]);
+PAGE = STACK.pop() || null; pg.scrollTop = 0;
+const kept = PAGE && PAGE._dom; if (kept) PAGE._dom = null;
+if (usable) n7putBack(kept); else { if (kept) kept.h.remove(); renderPage(); }
+if (!PAGE && !homeSame()) { const y = $("#main").scrollTop; render(); $("#main").scrollTop = y; }
+if (!PAGE && N4PSRET) n4psOpen(N4PSRET);                                  // back to the Profile sheet it was opened from
+if (PAGE && PAGE._y && /^n4(sets|ex|workouts|mon|scale|wgrp|m_\w+)$/.test(PAGE.kind)) {
+pg.querySelectorAll(".n4-list").forEach(l => { l.style.contentVisibility = "visible"; }); pg.scrollTop = PAGE._y;
+}
+if (usable) { pg.scrollTop = kept.y; if (/^n4h_/.test(PAGE.kind)) requestAnimationFrame(iwStack); }
+};
 const nav = (title, right) => '<div class="nav"><button class="back" data-a="pageBack">' + I.back + "</button><h3>" + esc(title) + "</h3>" + (right || '<span style="width:44px"></span>') + "</div>";
 function vInstall() {
 return '<div class="head"><div class="title">NitFit</div></div><div class="body-pad"><div class="card" style="padding:18px;margin-top:16px"><b>Open NitFit from its own icon.</b>'
@@ -3018,14 +3073,20 @@ if (live) h = h.replace('<div class="n4-dpad">', '<div class="n4-dpad"><div clas
 return n4wrap("n4dash", h);
 }
 function vPage4(k) {
+if (k === "n4steps") n6page(k, d => (N4DAY[d] || {}).st || 0, v => n4n(Math.round(v)), "No steps yet", "NitFit can't read your steps yet. When that link is built, every day fills in here by itself.");
+if (k === "n4sleep") n6page(k, n4sleep, v => { const m = Math.round(v * 60); return Math.floor(m / 60) + "h " + m % 60 + "m"; }, "No sleep yet", "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself.");
+if (k.startsWith("n4h_")) iwN4Build(k);
+lvSync();
 if (k.startsWith("n4x") && !N4P[k]) n4xBuild(k);
-if (N4V[k]) return N4V[k]();   // 14.8: Settings, Customize Dashboard, Body details and their pages
+return n6pageTone(k, vPage4plain(k));
+}
+function vPage4plain(k) {
+if (N4V[k]) return N4V[k]();   // Settings, Body details and their pages
 const P = N4P[k]; if (!P) return "";
-if (k === "n4score") return n4wrap(k, n4scorePage((PAGE && PAGE.day) || N4TODAY)).replace('class="n4 ', 'class="n4 n4-quiet ');   // 15.53 speed: only the ring moves, once the page has stopped sliding
+if (k === "n4score") return n4wrap(k, n4scorePage(PAGE.day || N4TODAY)).replace('class="n4 ', 'class="n4 n4-quiet ');   // speed: only the ring moves, once the page has stopped sliding
 if (k === "n4weighin") return n4wrap(k, P.h.replace('<div id="n4wi"></div>', '<div id="n4wi">' + n4wiBody() + "</div>"));
-N4STILL = true;   // 15.53 speed: a page slides in with its graph finished; only a change of range moves it
-let h = P.h.replace(/NitFit @VER@/g, "NitFit " + APP_VERSION).replace("@WKCARD@", n4wkBody());
-if (P.i) h = h.replace('<div id="app"></div>', n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>");
+N4STILL = true;   // speed: a page slides in with its graph finished; only a change of range moves it
+const h = P.i ? P.h.replace('<div id="app"></div>', n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>") : P.h;
 N4STILL = false; return n4wrap(k, h);
 }
 function n4redraw() {
@@ -3038,7 +3099,14 @@ while (box.firstChild && box.firstChild !== nb) box.removeChild(box.firstChild);
 nb.insertAdjacentHTML("beforebegin", h.slice(0, j));
 } else { box.innerHTML = h; box._n4b = j > 0 ? h.slice(j) : null; }
 }
-ACT.n4go = el => openPage({ kind: el.dataset.k });
+ACT.n4go = el => {
+const k = el.dataset.k;
+if (!PAGE && k === "n4body") return openPage({ kind: k, tone: "m" });
+if (PAGE && PAGE.kind === "n4score" && /^n4(sets|ex|workouts|m_\w+|lats|sdelts)$/.test(k)) {   // from a day of Training score: open on that day
+const st = n4st(k), r0 = st.r; st.r = "D"; st.pick = null; return openPage({ kind: k, day: PAGE.day || N4REAL, _r0: r0 });
+}
+openPage({ kind: k });
+};
 ACT.n4soon = () => toast("Not built yet");
 ACT.n4r = el => { const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); if (st.r === el.dataset.r) return; st.r = el.dataset.r; st.pick = null; haptic(); n4redraw(); };
 ACT.n4avg = () => {
@@ -3448,8 +3516,6 @@ ACT.n4wlog = () => {
 haptic(); N4WQ = { wsel: N4TODAY, wv: null };
 openSheet("Morning weigh-in", "", '<div class="n4 n4-shc"><div class="n4-k-weigh n4-wsh">' + n4wset(n4winfo()) + "</div></div>", { ios: true, name: "n4wlog" }); n4wiMount();
 };
-{ const _cs = closeSheet; closeSheet = function () { N4WQ = null; return _cs.apply(this, arguments); }; }
-{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); if (PAGE && PAGE.kind === "n4weighin") { PAGE.wv = null; n4wtop(); n4wiMount(); } return r; }; }
 (function () {
 const sw = saveWeight; saveWeight = function (v) { const r = sw.apply(this, arguments); if (PAGE && PAGE.kind === "n4weighin") n4wiRedraw(); return r; };
 const sv = ACT.saveW; if (sv) ACT.saveW = function () { const r = sv.apply(this, arguments); if (PAGE && PAGE.kind === "n4weighin") n4wiRedraw(); return r; };
@@ -3772,8 +3838,6 @@ const c = n4c(), H = n4hist(), t = c.prof.name + " on NitFit: " + lvPl(finSessio
 if (navigator.share) navigator.share({ title: c.prof.name, text: t }).catch(() => {});
 else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast("Copied to share"), () => toast(t));
 };
-{ const b = ACT.pageBack; ACT.pageBack = function () { const r = b.apply(this, arguments); if (!PAGE && N4PSRET) n4psOpen(N4PSRET); return r; }; }
-{ const _rp = renderPage; renderPage = function () { if (!PAGE && N4PSRET) { const v = N4PSRET; setTimeout(() => { if (N4PSRET === v && !PAGE) N4PSRET = null; }, 0); } return _rp.apply(this, arguments); }; }   // left the page another way (a tab): forget the sheet
 const N4V = {};
 function n4openSheet(t, sub, html, opts) { openSheet(t, sub, '<div class="n4 n4-shc">' + html + "</div>", opts); }
 function n4pg(k, title, body, right) {
@@ -4557,10 +4621,6 @@ return n4wrap(p, N4P[p].h.replace(/<h1>[^<]*<\/h1>/, "<h1>" + (wk ? "Week " + (P
 '<div class="n4-hd"><span>' + (PAGE.w ? "Workouts" + (wk ? ", " + lvSpan(ds) : "") : wk ? lvSpan(ds) : "Total") + "</span><b>" + n4fmt(v[0]) + (PAGE.w ? "" : "<small>" + v[1] + (v[0] === 1 ? "" : "s") + "</small>") + "</b></div>"
 + '<h2 class="n4-sh">Workouts</h2><div class="n4-list">' + (ses.map(lvSesRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') + '</div><div style="height:50px"></div>'));
 };
-{ const back = k => /^n4(sets|ex|workouts|mon|scale|wgrp|m_\w+)$/.test(k || "");
-const _op = openPage; openPage = function () { if (PAGE && back(PAGE.kind)) PAGE._y = $("#page").scrollTop; return _op.apply(this, arguments); };
-const _pb = ACT.pageBack; ACT.pageBack = function () { const r = _pb.apply(this, arguments), pg = $("#page");
-if (PAGE && PAGE._y && back(PAGE.kind)) { pg.querySelectorAll(".n4-list").forEach(l => { l.style.contentVisibility = "visible"; }); pg.scrollTop = PAGE._y; } return r; }; }
 function lvBelow(kind, mus, day) {   // day: only the D list, for that day
 const out = {}, make = r => {
 const ds = day ? [day] : lvRangeDays(r), t = day && day !== N4REAL ? lvDay(day) : LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
@@ -4575,10 +4635,6 @@ return '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (se
 if (day) return make("D");
 N4RK.forEach(r => lvLazy(out, r, () => make(r))); return lvLazy(out, "all", () => out.W);
 }
-{ const _go = ACT.n4go; ACT.n4go = function (el) {
-const k = el.dataset.k; if (!PAGE || PAGE.kind !== "n4score" || !/^n4(sets|ex|workouts|m_\w+|lats|sdelts)$/.test(k)) return _go.apply(this, arguments);
-const st = n4st(k), r0 = st.r; st.r = "D"; st.pick = null; openPage({ kind: k, day: PAGE.day || N4REAL, _r0: r0 }); };
-const _bk = ACT.pageBack; ACT.pageBack = function () { if (PAGE && PAGE._r0 && N4ST[PAGE.kind]) N4ST[PAGE.kind].r = PAGE._r0; return _bk.apply(this, arguments); }; }
 function lvNewDay() {
 if (today() === N4REAL || activeSession() || ($("#sheet") && $("#sheet").classList.contains("on")) || $("#n4cal") || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return;
 location.reload();
@@ -4665,7 +4721,6 @@ return html.replace(/<svg class="n4-scg"[\s\S]*?<\/svg>/, svg)
 if (id.startsWith("m-")) h = h.replace('data-a="n4soon"', 'data-a="n4go" data-k="n4m_' + id.slice(2) + '"'); return h; }; }
 ["lats", "sidedelts"].forEach(k => { const o = k === "lats" ? "n4lats" : "n4sdelts"; Object.defineProperty(N4P, o, { configurable: true, enumerable: true, get: () => N4P["n4m_" + k] || N4PL[o], set: v => { N4PL[o] = v; } }); });
 { const _vd = vDash4; vDash4 = function () { lvSync(); return _vd.apply(this, arguments); }; }
-{ const _vp = vPage4; vPage4 = function () { lvSync(); return _vp.apply(this, arguments); }; }
 { const _rb = rebuild; rebuild = function () {
 if (!/[?&]demo=1/.test(location.search)) return _rb.apply(this, arguments);
 const ev = EV; EV = []; try { return _rb.apply(this, arguments); } finally { EV = ev; } }; }
@@ -4946,8 +5001,6 @@ f.setAttribute("style", w.getAttribute("style") || "");
 const bar = pg.querySelector("#iwbar"), dots = pg.querySelector("#iwdots");
 if (bar || dots) { f.innerHTML = ""; if (bar) f.appendChild(bar); if (dots) f.appendChild(dots); }
 }
-{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); iwPortal(); return r; }; }
-{ const _r = render; render = function () { const r = _r.apply(this, arguments); iwPortal(); return r; }; }
 let IWPRE = "";
 { const _v = vLog; vLog = function () { const h = _v.apply(this, arguments); try { iwPreload(activeSession()); } catch (_) {} return h; }; }
 (() => { let t = null, x0 = 0, y0 = 0, eat = false;
@@ -5084,7 +5137,6 @@ return out;
 { const _min = ACT.minimize; ACT.minimize = function (y0, v) {
 if (!(PAGE && PAGE.kind === "log") || iwReduce()) return _min.apply(this, arguments);
 return iwSlideDown(_min, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0); }; }
-{ const _rp2 = renderPage; renderPage = function () { const r = _rp2.apply(this, arguments); if (!PAGE && !IWFALL) $("#page").classList.remove("vup"); return r; }; }
 (() => { let y0 = null, x0 = 0, on = false, dy = 0, lt = 0, ly = 0, v = 0;
 const rad = d => Math.min(38, d * .6);
 const paint = d => { const pg = $("#page"), M = $("#main"), F = $("#iwfix"), p = Math.min(1, d / (innerHeight * .8));
@@ -5106,7 +5158,6 @@ pg.animate([{ transform: t0, borderRadius: r0 }, { transform: "none", borderRadi
 if (M && mt) M.animate([{ transform: mt, opacity: mo }, { transform: "scale(.93)", opacity: .4 }], { duration: 440, easing: IWE });
 if (F && ft) F.animate([{ transform: ft }, { transform: "none" }], { duration: 440, easing: IWE }); };
 document.addEventListener("touchend", end, { passive: true }); document.addEventListener("touchcancel", end, { passive: true }); })();
-{ const _r2 = render; render = function () { const r = _r2.apply(this, arguments); try { iwFold(); } catch (_) {} return r; }; }
 function iwSeed(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; }; }
 let IWSTR = null;
 { const _ib = iwBind; iwBind = function () { const r = _ib.apply(this, arguments); try { iwScrubBind(); } catch (_) {} return r; }; }
@@ -5175,16 +5226,7 @@ for (let j = cur + 1; j < s.items.length; j++) if (!exDone(s, j)) { n = j; break
 LOGI = Math.min(s.items.length, n); haptic(); paintMini(); };
 const IWCH = { W: 330, T: 22, Bm: 136, Lx: 8, Rx: 322 };
 let SHSTK = [], SHCUR = null, SHBACK = false;
-{ const _os = openSheet; openSheet = function (title, sub, html, opts) {
-const nm = (opts && opts.name) || title, open = $("#sheet").classList.contains("on");
-if (!SHBACK && open && SHCUR && SHEET && nm !== SHEET) SHSTK.push(SHCUR); if (!open) SHSTK = [];
-SHCUR = [title, sub, html, opts];
-const r = _os.apply(this, arguments);
-const sh = $("#sheet"); sh.classList.toggle("lst", nm === "iwlist" && !SHBACK && !open);
-if (nm === "iwlist") $$("#sheet .iw-lr").forEach((b, k) => b.style.setProperty("--k", k));
-return r; }; }
-{ const _cs = closeSheet; closeSheet = function () { SHSTK = []; SHCUR = null; return _cs.apply(this, arguments); }; }
-ACT.closeSheet = closeSheet;
+ACT.closeSheet = () => closeSheet();
 ACT.sheetBack = () => { const p = SHSTK.pop(); if (!p) return closeSheet(); SHBACK = true; try { openSheet.apply(null, p); } finally { SHBACK = false; } haptic(); };
 (() => { const b = document.querySelector("#sheet .shd .ib"); if (b) { b.dataset.a = "sheetBack"; b.setAttribute("aria-label", "Back"); b.innerHTML = IWI2.back; } })();
 const IWTEAL = ["#5DE0E6", "#00BFCE", "#00474D"];
@@ -5220,12 +5262,6 @@ const t = iwHund(elapsed(s)); if (el.textContent !== t) { el.textContent = t; el
 requestAnimationFrame(iwPzTick);
 }
 ACT.iwPzAll = () => { haptic(); ACT.iwList(); };
-{ const _os3 = openSheet; openSheet = function (title, sub, html, opts) {
-const nm = (opts && opts.name) || title, sh = $("#sheet"), was = sh.classList.contains("on");
-sh.classList.toggle("pz", nm === "iwpause");
-const r = _os3.apply(this, arguments);
-if (!was && !SHBACK && (opts && opts.tall)) { sh.classList.remove("rise"); void sh.offsetWidth; sh.classList.add("rise"); $$(".sbody .iw-lr, .sbody .xp-r", sh).slice(0, 14).forEach((b, k) => b.style.setProperty("--k", k)); }
-return r; }; }
 function vLog() {
 const s = activeSession(); LOGI = pickLogi(s);
 const kind = iwKind(s, LOGI), C = IWC[kind], P = pauseOf(s), sc = iwScore(s);
@@ -5421,10 +5457,6 @@ const done = () => { g.style.opacity = "0"; tip.hidden = true; };
 svg.addEventListener("pointerdown", show); svg.addEventListener("pointermove", e => { if (e.buttons || e.pointerType !== "mouse") show(e); });
 ["pointerup", "pointercancel", "pointerleave"].forEach(ev => svg.addEventListener(ev, done));
 }
-{ const _rp12 = renderPage; renderPage = function () {
-const r = _rp12.apply(this, arguments);
-if (PAGE && PAGE.kind === "iwhx") { const pg = $("#page"), y = pg.scrollTop; pg.innerHTML = vIwHist(); pg.dataset.c = ""; if (arguments[0]) pg.scrollTop = y; iwHxBind(); }
-return r; }; }
 ACT.iwHxR = el => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.r = el.dataset.r; PAGE.more = 1; haptic(); renderPage(true); };
 ACT.iwHxAvg = () => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.avg = !PAGE.avg; haptic(); renderPage(true); };
 ACT.iwHxMore = () => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.more = (PAGE.more || 1) + 1; renderPage(true); };
@@ -5526,10 +5558,6 @@ const t = bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(z =
 if (t > run) { tl.push({ d: x.d, v: t, up: run < 0 ? null : t - run }); run = t; } });
 return { hv, mr, e1, vol, ms, mrw, byR, tl };
 }
-{ const _rp13 = renderPage; renderPage = function () {
-const r = _rp13.apply(this, arguments);
-if (PAGE && PAGE.kind === "iwrec") { const pg = $("#page"), y = pg.scrollTop; pg.innerHTML = vIwRec(); pg.dataset.c = ""; if (arguments[0]) pg.scrollTop = y; }
-return r; }; }
 ACT.ssAddEx = () => { if (!PENDING) return; haptic(); openSheet("Add to Superset", "", pickerHtml("ssPicked"), { tall: true, ios: true, name: "ssadd" }); };
 ACT.ssPicked = el => { if (!PENDING) return; PENDING.kind = "ssadd"; PENDING.ex = el.dataset.ex; applyOrAsk(); };
 { const _ae = applyEditTo; applyEditTo = function (items, P) {
@@ -5545,7 +5573,6 @@ const iwWarmHd = kind => iwWarmFig();
 const lt = rows.length > 1 && s ? rows[rows.length - 1].querySelector(".iw-lt.w") : null; if (lt) lt.style.color = IWC[iwKind(s, s.items.length - 1)][0];
 return r; }; }
 const iwHxKey = (exId, k) => "n4h_" + exId + "__" + (k || "t");
-{ const _vp4 = vPage4; vPage4 = function (k) { if (typeof k === "string" && k.startsWith("n4h_")) iwN4Build(k); return _vp4.apply(this, arguments); }; }
 ACT.iwHist = el => { const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i]; closeSheet(); haptic(); openPage({ kind: iwHxKey(it.ex, iwKind(s, i)) }); };
 ACT.n4exd = el => { const nm = el.dataset.x, id = el.dataset.i || (allExercises().find(x => x.n === nm) || EXERCISES.find(x => x.n.toLowerCase() === String(nm).toLowerCase()) || {}).id; if (!id) return; haptic(); openPage({ kind: iwHxKey(id, iwHxFrom(el)) }); };   // 15.52: rows give the id, so any exercise in the log opens, his own ones too
 const IWFROM = { s: ["#D08FE6", "#C06ADA", "#3E1D49"], m: ["#F28AB2", "#EA5E96", "#4B1A2F"] };
@@ -5556,11 +5583,6 @@ try { localStorage.removeItem("nitfit:rest"); } catch (_) {}
 try { if (REST) stopRest(); } catch (_) {}
 { const j = IWSET.findIndex(r => r[0] === "restOn"); if (j >= 0) IWSET.splice(j, 1); }
 IWI.check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.2 12.7l3.9 3.8 7.7-8.4"/></svg>';
-{ const _os15 = openSheet; openSheet = function (title, sub, html, opts) {
-const nm = (opts && opts.name) || title, r = _os15.apply(this, arguments), sh = $("#sheet");
-if (nm === "iwdel") sh.classList.add("pz", "pzd"); else sh.classList.remove("pzd");
-sh.classList.toggle("ntn", nm === "note");
-return r; }; }
 let IWSTRAV = false;
 function iwStrength(s, it, ex) {
 let H = histFor(it.ex, s.id), demo = false; const bw = ex.eq === "bw", C = IWC[iwKind(s, s.items.indexOf(it))];
@@ -5700,7 +5722,6 @@ add("M", from(md[0]), d => (md.indexOf(d) + .5) / 30, { xl: n4five(md).xl, vl: n
 [["6M", 6], ["Y", 12]].forEach(([r, n]) => { const G = n4months(n, n4wsd()); add(r, from(G.from), d => { const q = d.slice(0, 7), i = G.ms.indexOf(q); return (i + (+d.slice(8) - .5) / new Date(+q.slice(0, 4), +q.slice(5), 0).getDate()) / n; }, { xl: G.xl, vl: G.vl }); });
 put(R, bl);
 }
-{ const _op = openPage; openPage = function (p) { if (p && /^n4h_/.test(p.kind || "") && N4ST[p.kind]) N4ST[p.kind].avg = false; return _op.apply(this, arguments); }; }
 ACT.openEx = el => { haptic(); openPage({ kind: iwHxKey(el.dataset.ex, iwHxFrom(el)) }); };
 ACT.noteSave = () => {
 const t = $("#noteIn"), v = ((t && t.value) || "").trim(); if (!NOTEK) return closeSheet();
@@ -5729,7 +5750,6 @@ el.classList.add("on"); kpShow();
 }
 ACT.kpFP = () => { if (!KP) return; ACT.kpMode({ dataset: { v: KP.f === "p" ? "reps" : "p" } }); };
 let IWRC = 0;
-{ const _rp15 = renderPage; renderPage = function () { IWRC++; return _rp15.apply(this, arguments); }; }
 document.addEventListener("pointerdown", e => {
 if (!KP || e.target.closest("#kp") || e.target.closest('[data-a="kpOpen"]') || e.target.closest("#sheet")) return;
 kpCommit(); KP = null; document.body.classList.remove("kpon"); $("#kp").classList.remove("on");
@@ -5742,7 +5762,6 @@ const was = iwCkOn(b.closest(".iw-row")), sel = '.ck[data-a="' + b.dataset.a + '
 requestAnimationFrame(() => requestAnimationFrame(() => { const nb = document.querySelector(sel); if (!nb) return; const now = iwCkOn(nb.closest(".iw-row")); if (now === was) return;
 nb.classList.remove("pop", "unpop"); void nb.offsetWidth; nb.classList.add(now ? "pop" : "unpop"); }));
 }, true);
-{ const _os16 = openSheet; openSheet = function () { const r = _os16.apply(this, arguments); $("#sheet").classList.toggle("stk", SHSTK.length > 0); return r; }; }
 const IWPIMG = [];
 function iwPreload(s) { if (!s || IWPRE === s.id) return; IWPRE = s.id; IWPIMG.length = 0;
 s.items.forEach(it => { const im = new Image(); im.decoding = "async"; try { im.fetchPriority = "high"; } catch (_) {} im.src = iwHero(it.ex); IWPIMG.push(im); if (im.decode) im.decode().catch(() => {}); }); }
@@ -5764,11 +5783,6 @@ addc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.5 7h9M9.5 12h9M9.5 17h9"/><circle cx="5.6" cy="7" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.6" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.6" cy="17" r="1.3" fill="currentColor" stroke="none"/></svg>',
 cycle: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14" rx="3"/><path d="M4 10h16M8.5 3.5v3.5M15.5 3.5v3.5"/><path d="M9.6 15.6l1.8 1.6 3.2-3.6"/></svg>',
 });
-{ const _os19 = openSheet; openSheet = function (title, sub, html, opts) {
-const r = _os19.apply(this, arguments), sh = $("#sheet"), nm = (opts && opts.name) || "";
-sh.dataset.n = nm;
-if (nm === "sspick") sh.classList.remove("stk");          // Superset: no back arrow (Nit, 20 Dec)
-return r; }; }
 IWI3.resume = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17.1 6.9A7.2 7.2 0 1 1 12 4.8"/><path d="M9.6 2.4L12.2 4.8 9.6 7.2"/></svg>';
 ACT.ssPick = el => {
 const c = ctxOf(el), items = c.day ? planFor(c.day) : activeSession().items;
@@ -5859,27 +5873,23 @@ return r; }; }
 if (String(el.dataset.k || "")[0] !== "c" || LOGI !== s.items.length || !iwPhDone(s, "c")) return;
 const id = s.id; setTimeout(() => { const t = activeSession(); if (!t || t.id !== id || LOGI !== t.items.length || !iwPhDone(t, "c") || SHEET || !PAGE || PAGE.kind !== "log") return;
 toast("Cool-down done. Workout finished."); ACT.finish(); }, 2600); }; }
-{ const _op19 = openPage; openPage = function (p) {
-const pg = $("#page"); if (PAGE && pg && !PAGE._dom) { PAGE.__snap = { h: pg.innerHTML, y: pg.scrollTop, c: pg.dataset.c || "" }; }
-return _op19.apply(this, arguments); }; }
-(() => { const pg = document.getElementById("page"); if (!pg || !window.MutationObserver) return; let un = null;
-const hide = () => { if (un) { un.remove(); un = null; } };
-new MutationObserver(() => {
-const m = /translateX\(([\d.]+)px\)/.exec(pg.style.transform || ""), prev = STACK[STACK.length - 1], D = n7ok(prev) && prev._dom;   // 15.52: the kept page itself where there is one (home/stack.js)
-if (!m || !PAGE || !prev || !(D || prev.__snap)) return hide();
-if (!un && D) { un = D.h; pg.after(un); un.scrollTop = D.y; }
-if (!un) { un = document.createElement("div"); un.className = "scr pg-under"; un.setAttribute("aria-hidden", "true"); un.dataset.c = prev.__snap.c;
-un.innerHTML = prev.__snap.h.replace(/\sid="[^"]*"/g, ""); pg.parentNode.insertBefore(un, pg); un.scrollTop = prev.__snap.y; }
-const w = pg.clientWidth || innerWidth, x = Math.min(1, +m[1] / w);
-un.style.transform = "translateX(" + (-28 * (1 - x)) + "%)"; un.style.setProperty("--dim", String(.38 * (1 - x)));
-}).observe(pg, { attributes: true, attributeFilter: ["style"] });
-const _pb = ACT.pageBack; ACT.pageBack = function () { hide(); return _pb.apply(this, arguments); };
-})();
+let UNDER = null;                                  // the page behind the one that is being dragged away
+function underHide() { if (UNDER) { UNDER.remove(); UNDER = null; } }
+if (window.MutationObserver) new MutationObserver(() => {
+const pg = $("#page"), m = /translateX\(([\d.]+)px\)/.exec(pg.style.transform || ""), prev = STACK[STACK.length - 1], kept = n7ok(prev) && prev._dom;
+if (!m || !PAGE || !prev || !(kept || prev.__snap)) return underHide();
+if (!UNDER && kept) { UNDER = kept.h; pg.after(UNDER); UNDER.scrollTop = kept.y; }                      // the kept page itself where there is one
+if (!UNDER) {
+UNDER = document.createElement("div"); UNDER.className = "scr pg-under"; UNDER.setAttribute("aria-hidden", "true"); UNDER.dataset.c = prev.__snap.c;
+UNDER.innerHTML = prev.__snap.h.replace(/\sid="[^"]*"/g, ""); pg.parentNode.insertBefore(UNDER, pg); UNDER.scrollTop = prev.__snap.y;
+}
+const x = Math.min(1, +m[1] / (pg.clientWidth || innerWidth));
+UNDER.style.transform = "translateX(" + (-28 * (1 - x)) + "%)"; UNDER.style.setProperty("--dim", String(.38 * (1 - x)));
+}).observe($("#page"), { attributes: true, attributeFilter: ["style"] });
 function iwOffTop(el, anc) { let y = 0, e = el; while (e && e !== anc) { y += e.offsetTop; e = e.offsetParent; } return y; }
 (() => { const pg = document.getElementById("page"); if (!pg) return; let q = 0;
 pg.addEventListener("scroll", () => { if (q) return; q = requestAnimationFrame(() => { q = 0; iwStack(); }); }, { passive: true });
 addEventListener("resize", () => requestAnimationFrame(iwStack)); })();
-{ const _rp19 = renderPage; renderPage = function () { const r = _rp19.apply(this, arguments); requestAnimationFrame(iwStack); return r; }; }
 { const _nr19 = n4redraw; n4redraw = function () { const r = _nr19.apply(this, arguments); requestAnimationFrame(iwStack); return r; }; }
 ACT.iwLast = el => {
 const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", { L, demo } = iwLastOf(it.ex), C = IWC[iwKind(s, i)] || IWTEAL;
@@ -5970,6 +5980,7 @@ return r; }; }
 const R20D = {};
 function iwR20Glow(ch, k) { const I = ch.querySelectorAll(".r20-bp i"), b = I[k], g = ch.querySelector(".r20-gl"); if (!b || !g) return;
 g.style.setProperty("--x", (b.offsetLeft + b.offsetWidth / 2) + "px"); g.classList.add("on"); }
+const iwRecGlow = () => document.querySelectorAll("#page .r20-ch").forEach(ch => { const g = ch.querySelector(".r20-gl"); ch.__k = +g.dataset.k; iwR20Glow(ch, +g.dataset.k); });
 function iwR20Pick(ch, k) {
 const D = R20D[ch.dataset.id]; if (!D) return; const I = [...ch.querySelectorAll(".r20-bp i")]; k = Math.max(0, Math.min(I.length - 1, k));
 if (ch.__k === k) return; ch.__k = k;
@@ -6067,9 +6078,6 @@ document.addEventListener("pointerdown", e => { const m = document.getElementByI
 ACT.ntCopy = async () => { const t = $("#noteIn"), m = document.getElementById("nt20m"); if (m) m.remove(); try { await navigator.clipboard.writeText(t ? t.value : ""); toast("Note copied"); } catch (_) {} };
 ACT.ntClear = () => { const t = $("#noteIn"), m = document.getElementById("nt20m"); if (m) m.remove(); if (!t || !t.value) return;
 IWNTH.push(t.value); t.value = ""; if (t.__nt20) t.__nt20(""); haptic(); try { t.focus({ preventScroll: true }); } catch (_) {} };
-{ const _rp20 = renderPage; renderPage = function () { const r = _rp20.apply(this, arguments);
-if (PAGE && PAGE.kind === "iwrec") requestAnimationFrame(() => document.querySelectorAll("#page .r20-ch").forEach(ch => { const g = ch.querySelector(".r20-gl"); ch.__k = +g.dataset.k; iwR20Glow(ch, +g.dataset.k); }));
-return r; }; }
 const sfS = (d, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.9) + '" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
 const sfF = d => '<svg viewBox="0 0 24 24" fill="currentColor">' + d + "</svg>";
 const SF = {
@@ -6134,15 +6142,11 @@ function iwClk() { const el = document.getElementById("iwclk"), s = el && active
 const at = performance.now(), e0 = elapsed(s), run = !pauseOf(s).at, f = now => { if (!el.isConnected || document.hidden) { IWCK = 0; return void setTimeout(iwClkGo, 0); }
 const t = iwHund(e0 + (run ? now - at : 0)); if (el.textContent !== t) el.textContent = t; if (now - at > 400) return iwClk(); IWCK = requestAnimationFrame(f); }; IWCK = requestAnimationFrame(f); }
 function iwClkGo() { if (!IWCK && document.getElementById("iwclk")) iwClk(); }
-{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); iwClkGo(); return r; }; }
 document.addEventListener("visibilitychange", iwClkGo);
 const IWPZC = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
 { const _ps21 = iwPauseSheet; iwPauseSheet = function () { const r = _ps21.apply(this, arguments); const s = activeSession();
 const b = document.querySelector("#sheet .pz-go"); if (b && s) b.style.setProperty("--pzc", IWPZC[iwKind(s, Math.max(0, Math.min(s.items.length - 1, LOGI)))] || "#FFCC33");
 return r; }; }
-{ const _os21 = openSheet; openSheet = function (title, sub, html, opts) { const nm = (opts && opts.name) || title;
-document.body.classList.toggle("pzgray", nm === "iwpause"); return _os21.apply(this, arguments); }; }
-{ const _cs21 = closeSheet; closeSheet = function () { document.body.classList.remove("pzgray"); return _cs21.apply(this, arguments); }; ACT.closeSheet = closeSheet; }
 function vIwRec() {
 const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, { H, demo } = iwHistAll(P.ex);
 let h = '<div class="r9 r21" style="--c1:' + C[0] + ";--c2:" + C[1] + '"><div class="r9-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button><h1>" + esc(iwNmS(ex.n, 22)) + "</h1><span></span></div>";
@@ -6159,10 +6163,6 @@ const e = document.querySelector("#mini .m19-i.e"), s = activeSession(); if (e &
 const k = iwKind(s, cool ? s.items.length - 1 : 0), C = IWC[k] || IWTEAL; e.style.setProperty("--p1", C[1]); e.style.setProperty("--p2", C[2]); }
 return r; }; }
 const IWMID = ["note", "iwlast", "Swap", "iwrecs"];
-{ const _os22 = openSheet; openSheet = function (title, sub, html, opts) {
-const nm = (opts && opts.name) || title, r = _os22.apply(this, arguments);
-$("#sheet").classList.toggle("mid", IWMID.includes(nm)); return r; }; }
-{ const _cs22 = closeSheet; closeSheet = function () { $("#sheet").classList.remove("mid"); return _cs22.apply(this, arguments); }; ACT.closeSheet = closeSheet; }
 { const _kn22 = ACT.kpNote; ACT.kpNote = function () { const r = _kn22.apply(this, arguments); const p = document.querySelector("#sheet .nt20-p"); if (p) p.remove(); return r; }; }
 ACT.iwRec = el => {
 const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || { n: it.ex }, bw = ex.eq === "bw", C = IWC[iwKind(s, i)] || IWTEAL, { H } = iwHistAll(it.ex);
@@ -6233,10 +6233,6 @@ return { sets: sets.length, vol, reps, ex, prs, mus, ms, plan, score: plan ? Mat
 }
 const iwTime = iso => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
 ACT.wsDone = () => { if (STACK.length) return ACT.pageBack(); PAGE = null; STACK = []; TAB = "dashboard"; render(); };   // opened from a list: back to it
-{ const _rp22 = renderPage; renderPage = function () { const r = _rp22.apply(this, arguments);
-if (PAGE && PAGE.kind === "wsum") { const pg = $("#page"); pg.innerHTML = vWSum(PAGE.id);
-pg.scrollTop = 0; }
-return r; }; }
 { const _fn22 = finishNow; finishNow = function () { const s = activeSession(); const id = s && s.id; _fn22.apply(this, arguments); if (id && S.sessions[id]) { PAGE = null; STACK = []; openPage({ kind: "wsum", id }); } }; }
 const WLLOW = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 function wlBodies(s) {
@@ -6285,9 +6281,6 @@ const y = pg.scrollTop; n.classList.toggle("sc", y > 4); n.classList.toggle("tt"
 }
 document.addEventListener("scroll", e => { if (PAGE && PAGE.kind === "wlog" && e.target === $("#page")) wlNav(); }, { passive: true, capture: true });
 ACT.wlogOpen = el => { haptic(); openPage({ kind: "wlog", id: el.dataset.id }); };
-{ const _rp23 = renderPage; renderPage = function () { const r = _rp23.apply(this, arguments);
-if (PAGE && PAGE.kind === "wlog") { const pg = $("#page"); pg.innerHTML = vWLog(PAGE.id); wlNav(); }
-return r; }; }
 function vWSum(id) {
 const s = S.sessions[id]; if (!s) return "";
 const D = iwSumData(s), kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, art = typeof w7img === "function" && s.dayKey ? w7img(s.dayKey) : "";
@@ -6402,24 +6395,34 @@ if (k === "n4sets") return "s"; if (k === "n4ex") return "x"; if (k === "n4worko
 if (/^n4(m_|lats|sdelts)/.test(k)) return "m"; if (/^n4(scale|wgrp)/.test(k)) return "k"; if (k === "n4weighin") return "b";
 const m = /^n4h_.+__([wlsxmkpb])$/.exec(k); return m ? m[1] : null;
 }
+function n6openTone(p) {
+if (!p.tone && /^(wlog|preview|n4mon|n4wgrp|n4weighin|n4scale|n4body)$/.test(p.kind)) {
+const t = PAGE ? n6tone(PAGE) : N6FROM;
+if (t && (p.kind !== "n4weighin" || t === "k") && (p.kind !== "n4scale" || t === "b")) p.tone = t;
+}
+N6FROM = null;
+}
+function n6pageTone(k, h) {
+const tone = (PAGE || {}).tone;
+if (k === "n4weighin") return n6redden(h);
+if (k === "n4body" && tone === "m") return h.replace('class="n4 n4-spg"', 'class="n4 n4-spg" style="--c-nav:var(--c-body)"');
+if (/^n4(scale|wgrp)$/.test(k) && tone === "b") return h.replace(/class="([^"]*n4-k-scale[^"]*)"/g, 'class="$1" style="--c:var(--c-weigh)"');   // Scale weight opened inside Weigh-in stays silver
+return h;
+}
+function n6sheetTone(html) {
+if (typeof html !== "string" || !PAGE || !(n6red() || PAGE.tone === "m")) return html;
+return n6redden(html).replace('class="n4 n4-shc"', 'class="n4 n4-shc" style="--c-nav:var(--c-' + (n6red() ? "scale" : "body") + ')"');
+}
 let N6FROM = null;                                 // a row on the Profile sheet says which colour its page gets
 { const _hx = iwHxFrom; iwHxFrom = function (el) { return n6tone(PAGE) || N6FROM || _hx.apply(this, arguments); }; }
-{ const _op = openPage; openPage = function (p) {
-if (p && !p.tone && /^(wlog|preview|n4mon|n4wgrp|n4weighin|n4scale|n4body)$/.test(p.kind)) { const t = PAGE ? n6tone(PAGE) : N6FROM; if (t && (p.kind !== "n4weighin" || t === "k") && (p.kind !== "n4scale" || t === "b")) p.tone = t; }
-N6FROM = null; return _op.apply(this, arguments); }; }
 ["n4psRec", "n4psSes"].forEach((a, i) => { const _a = ACT[a]; ACT[a] = function () { N6FROM = i ? "l" : "p"; try { return _a.apply(this, arguments); } finally { N6FROM = null; } }; });
 const n6dye = (h, P) => { const t = P && N6T[P.tone]; return t ? h.replace(/--d1:[^;"]+;--d2:[^;"]+/, "--d1:" + t[0] + ";--d2:" + t[1]).replace(/--d3:[^;"]+/, "--d3:" + t[2]) : h; };
 { const _wl = vWLog; vWLog = function () { return n6dye(_wl.apply(this, arguments), PAGE); }; }
 { const _pv = vPreview; vPreview = function () { return n6dye(_pv.apply(this, arguments), PAGE); }; }
 const n6red = () => { const k = (PAGE || {}).kind; return n6tone(PAGE) === "k" && /^n4(scale|wgrp|weighin)$/.test(k); };
 const n6redden = h => n6red() ? h.replace(/class="([^"]*n4-k-weigh[^"]*)"/g, 'class="$1" style="--c:var(--c-scale)"') : h;
-{ const _vp = vPage4; vPage4 = function (k) { const h = _vp.apply(this, arguments); return k === "n4weighin" ? n6redden(h) : k === "n4body" && (PAGE || {}).tone === "m" ? h.replace('class="n4 n4-spg"', 'class="n4 n4-spg" style="--c-nav:var(--c-body)"')
-: /^n4(scale|wgrp)$/.test(k) && (PAGE || {}).tone === "b" ? h.replace(/class="([^"]*n4-k-scale[^"]*)"/g, 'class="$1" style="--c:var(--c-weigh)"') : h; }; }   // Scale weight opened inside Weigh-in stays peach
 { const _wc = n4wcalHTML; n4wcalHTML = function () { return n6redden(_wc.apply(this, arguments)); }; }
-{ const _os = openSheet; openSheet = function (t, s, html, o) { return _os.call(this, t, s, typeof html === "string" && PAGE && (n6red() || PAGE.tone === "m") ? n6redden(html).replace('class="n4 n4-shc"', 'class="n4 n4-shc" style="--c-nav:var(--c-' + (n6red() ? "scale" : "body") + ')"') : html, o); }; }
 ACT.n6recs = () => n4psOpen(["rec"]);   // PRs opens the list of records, so the card's record is its first row
-ACT.n4body6 = () => openPage({ kind: "n4body", tone: "m" });
-{ const _go = ACT.n4go; ACT.n4go = function (el) { if (!PAGE && el.dataset.k === "n4body") return ACT.n4body6(); return _go.apply(this, arguments); }; }
 N4P.n4steps = { h: N4P.n4ex.h.replace("n4-k-ex", "n4-k-steps").replace("<h1>Exercises</h1>", "<h1>Steps</h1>"), c: N4P.n4ex.c, i: { unit: "steps", def: "W", rk: ["W", "M", "6M", "Y"], ranges: {} } };
 N4P.n4sleep = { h: N4P.n4ex.h.replace("n4-k-ex", "n4-k-sleep").replace("<h1>Exercises</h1>", "<h1>Sleep</h1>"), c: N4P.n4ex.c, i: { unit: "", def: "W", rk: ["W", "M", "6M", "Y"], ranges: {} } };
 function n6page(key, of, fmt, what, how) {
@@ -6436,10 +6439,6 @@ if (!mon) { const all = Object.keys(N4DAY), md = m => all.filter(d => d.slice(0,
 });
 P.i.ranges = R; P.i.below = { all: has ? "" : '<div class="n6-hw"><b>' + what + "</b><p>" + how + "</p></div>" };
 }
-{ const _vp = vPage4; vPage4 = function (k) {
-if (k === "n4steps") n6page(k, d => (N4DAY[d] || {}).st || 0, v => n4n(Math.round(v)), "No steps yet", "NitFit can't read your steps yet. When that link is built, every day fills in here by itself.");
-if (k === "n4sleep") n6page(k, n4sleep, v => { const m = Math.round(v * 60); return Math.floor(m / 60) + "h " + m % 60 + "m"; }, "No sleep yet", "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself.");
-return _vp.apply(this, arguments); }; }
 if (typeof LV_TITLE !== "undefined") { const _hd = n4head; n4head = function () { return _hd.apply(this, arguments).replace(/(\d+)h (\d+)m/, "$1<small>h</small> $2<small>m</small>"); }; }
 let N7LK = null;                                   // draws cards in these looks instead of his own (the + list)
 const n7look = (id, c) => (N7LK || c.look || {})[id] || "";
@@ -6689,7 +6688,6 @@ clearTimeout(n7warm.t); n7warm.t = setTimeout(function go() { if (document.hidde
 const K = N6K.find(k => k[3](n4c()).length && !(N7PC && N7PC.k[k[0]])); if (!K) { n6warm(); return; } n7pics(K); n7warm.t = setTimeout(go, 160); }, 1200);
 }
 document.addEventListener("touchstart", () => { n7warm.at = Date.now(); }, { passive: true, capture: true });
-{ const _r = render; render = function () { const r = _r.apply(this, arguments); if (TAB === "dashboard") n7warm(); return r; }; }
 function n7pose(d, n, big) {
 const a = Math.abs(d), sg = d < 0 ? -1 : 1, X = big ? 107 : 62, k = n > 3 ? Math.max(0, Math.min(1, (a - 1) / (n / 2 - 1))) : Math.max(0, (a - 1) / .5);
 let x, s, r; if (n === 2) { const f = a * Math.PI; x = (big ? 42 : 35) * (1 - Math.cos(f)) + sg * (big ? 74 : 50) * Math.sin(f) - (big ? 0 : 30); s = .85 + .15 * Math.cos(f); r = Math.sin(f); }
@@ -6970,7 +6968,6 @@ const n6lit = () => n4wmap()[n4wsel0()] != null && (n4ws().wv == null || n4ws().
 { const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); return n6red() ? h : h.replace('<div class="n4-wih"', '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 376, up: 128 }) + '</div><div class="n4-wih n6-wh"'); }; }
 { const _t = n4wtop; n4wtop = function () { const r = _t.apply(this, arguments), e = $("#page .n6-spage"); if (e) e.classList.toggle("n6-on", n6lit()); return r; }; }
 { const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); setTimeout(n6wget, 900); return n6red() ? h : h.replace(/(<div[^>]*data-w="?ib"?[^>]*>(?:<button[^>]*>[^<]*<\/button>)?<\/div>)/, "$1" + n6wask()); }; }
-{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); n6wpause(); return r; }; }
 const N7KEEP = /^n4(score|sets|ex|workouts|mon|scale|wgrp|lats|sdelts|steps|sleep|m_\w+|h_.+)$|^wlog$/;
 const n7ok = p => !!(p && p._dom && p._dom.ev === EV.length && p._dom.gen === PGEN && p._dom.day === today());
 function n7away(pg) {   // the page's own nodes, moved into a layer that looks just like #page
@@ -6978,13 +6975,10 @@ const h = document.createElement("div"); h.id = "page"; h.className = "scr on pg
 const y = pg.scrollTop; pg.querySelectorAll(".n4-list").forEach(l => { l.style.contentVisibility = "visible"; });   // real heights, so it stands at the same spot
 while (pg.firstChild) h.appendChild(pg.firstChild); return { h, y, ev: EV.length, gen: PGEN, day: today() };
 }
-{ const _op = openPage; openPage = function (p) { const o = PAGE; if (o && N7KEEP.test(o.kind)) o._dom = n7away($("#page")); const r = _op.apply(this, arguments); if (o && o._dom) o._y = o._dom.y; return r; }; }
-{ const _pb = ACT.pageBack; ACT.pageBack = function () {
-const P = STACK[STACK.length - 1]; if (!n7ok(P)) { if (P && P._dom) { P._dom.h.remove(); P._dom = null; } return _pb.apply(this, arguments); }
-const D = P._dom, rp = renderPage; P._dom = null;
-renderPage = function () { const pg = $("#page"); pg.textContent = ""; while (D.h.firstChild) pg.appendChild(D.h.firstChild); D.h.remove(); pg.dataset.c = D.h.dataset.c; edgeBind(pg); if (typeof n6wpause === "function") n6wpause(); };
-let r; try { r = _pb.apply(this, arguments); } finally { renderPage = rp; }
-const pg = $("#page"); pg.scrollTop = D.y; if (/^n4h_/.test(P.kind)) requestAnimationFrame(iwStack); return r; }; }
+function n7putBack(D) {   // and the way back
+const pg = $("#page"); pg.textContent = ""; while (D.h.firstChild) pg.appendChild(D.h.firstChild);
+D.h.remove(); pg.dataset.c = D.h.dataset.c; edgeBind(pg); n6wpause();
+}
 const N7PICS = {}; function n7pic(u) { if (N7PICS[u]) return; const im = N7PICS[u] = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); }
 setTimeout(() => { try { ["pictures/cards/lats-large.webp", "pictures/cards/sidedelts-large.webp"].forEach(n7pic); [...new Set(Object.values(S.sets).slice(-1200).map(x => x.exId))].slice(0, 90).forEach(id => n7pic(exThumbSrc(id))); } catch (e) { console.error(e); } }, 1800);
 const HPON = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);

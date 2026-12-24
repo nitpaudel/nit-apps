@@ -277,8 +277,6 @@ function iwPortal() {
   const bar = pg.querySelector("#iwbar"), dots = pg.querySelector("#iwdots");
   if (bar || dots) { f.innerHTML = ""; if (bar) f.appendChild(bar); if (dots) f.appendChild(dots); }
 }
-{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); iwPortal(); return r; }; }
-{ const _r = render; render = function () { const r = _r.apply(this, arguments); iwPortal(); return r; }; }
 // the big muscle pictures of today's workout load once, up front
 let IWPRE = "";
 { const _v = vLog; vLog = function () { const h = _v.apply(this, arguments); try { iwPreload(activeSession()); } catch (_) {} return h; }; }
@@ -431,7 +429,6 @@ function iwSlideDown(_min, y0, v) {
 { const _min = ACT.minimize; ACT.minimize = function (y0, v) {
   if (!(PAGE && PAGE.kind === "log") || iwReduce()) return _min.apply(this, arguments);
   return iwSlideDown(_min, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0); }; }
-{ const _rp2 = renderPage; renderPage = function () { const r = _rp2.apply(this, arguments); if (!PAGE && !IWFALL) $("#page").classList.remove("vup"); return r; }; }
 // pull down anywhere on the workout when it is scrolled to the top: the page follows your finger one to one,
 // its corners round, and the app behind comes forward. Let go past a quarter of the screen, or flick, and it closes.
 (() => { let y0 = null, x0 = 0, on = false, dy = 0, lt = 0, ly = 0, v = 0;
@@ -457,7 +454,6 @@ function iwSlideDown(_min, y0, v) {
   document.addEventListener("touchend", end, { passive: true }); document.addEventListener("touchcancel", end, { passive: true }); })();
 // scroll down with a workout running: the tab bar folds into one row, round Home on the left,
 // the workout in the middle, round Progress on the right. Scroll up and it springs back.
-{ const _r2 = render; render = function () { const r = _r2.apply(this, arguments); try { iwFold(); } catch (_) {} return r; }; }
 
 // ----- Strength, 15.10: one page under the sets, three numbers, a soft line you can slide along -----
 function iwSeed(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; }; }
@@ -544,16 +540,7 @@ ACT.miniSkip = () => { const s = activeSession(); if (!s) return; const cur = pi
 const IWCH = { W: 330, T: 22, Bm: 136, Lx: 8, Rx: 322 };
 // ----- sheets: a back arrow instead of X; back goes to the sheet you came from -----
 let SHSTK = [], SHCUR = null, SHBACK = false;
-{ const _os = openSheet; openSheet = function (title, sub, html, opts) {
-  const nm = (opts && opts.name) || title, open = $("#sheet").classList.contains("on");
-  if (!SHBACK && open && SHCUR && SHEET && nm !== SHEET) SHSTK.push(SHCUR); if (!open) SHSTK = [];
-  SHCUR = [title, sub, html, opts];
-  const r = _os.apply(this, arguments);
-  const sh = $("#sheet"); sh.classList.toggle("lst", nm === "iwlist" && !SHBACK && !open);
-  if (nm === "iwlist") $$("#sheet .iw-lr").forEach((b, k) => b.style.setProperty("--k", k));
-  return r; }; }
-{ const _cs = closeSheet; closeSheet = function () { SHSTK = []; SHCUR = null; return _cs.apply(this, arguments); }; }
-ACT.closeSheet = closeSheet;
+ACT.closeSheet = () => closeSheet();
 ACT.sheetBack = () => { const p = SHSTK.pop(); if (!p) return closeSheet(); SHBACK = true; try { openSheet.apply(null, p); } finally { SHBACK = false; } haptic(); };
 (() => { const b = document.querySelector("#sheet .shd .ib"); if (b) { b.dataset.a = "sheetBack"; b.setAttribute("aria-label", "Back"); b.innerHTML = IWI2.back; } })();
 
@@ -597,13 +584,6 @@ function iwPzTick() {
 }
 ACT.iwPzAll = () => { haptic(); ACT.iwList(); };
 // the floating sheet and the pause sheet get the glass look; the pause sheet has no header
-{ const _os3 = openSheet; openSheet = function (title, sub, html, opts) {
-  const nm = (opts && opts.name) || title, sh = $("#sheet"), was = sh.classList.contains("on");
-  sh.classList.toggle("pz", nm === "iwpause");
-  const r = _os3.apply(this, arguments);
-  // big lists: let the sheet slide up first, then the rows ease in
-  if (!was && !SHBACK && (opts && opts.tall)) { sh.classList.remove("rise"); void sh.offsetWidth; sh.classList.add("rise"); $$(".sbody .iw-lr, .sbody .xp-r", sh).slice(0, 14).forEach((b, k) => b.style.setProperty("--k", k)); }
-  return r; }; }
 
 // the whole exercise page (card, chips, sets and graph) moves as one when you swipe anywhere on it
 function vLog() {
@@ -812,10 +792,6 @@ function iwHxBind() {
   svg.addEventListener("pointerdown", show); svg.addEventListener("pointermove", e => { if (e.buttons || e.pointerType !== "mouse") show(e); });
   ["pointerup", "pointercancel", "pointerleave"].forEach(ev => svg.addEventListener(ev, done));
 }
-{ const _rp12 = renderPage; renderPage = function () {
-  const r = _rp12.apply(this, arguments);
-  if (PAGE && PAGE.kind === "iwhx") { const pg = $("#page"), y = pg.scrollTop; pg.innerHTML = vIwHist(); pg.dataset.c = ""; if (arguments[0]) pg.scrollTop = y; iwHxBind(); }
-  return r; }; }
 ACT.iwHxR = el => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.r = el.dataset.r; PAGE.more = 1; haptic(); renderPage(true); };
 ACT.iwHxAvg = () => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.avg = !PAGE.avg; haptic(); renderPage(true); };
 ACT.iwHxMore = () => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.more = (PAGE.more || 1) + 1; renderPage(true); };
@@ -947,10 +923,6 @@ function iwRecStats(H, bw) {
     if (t > run) { tl.push({ d: x.d, v: t, up: run < 0 ? null : t - run }); run = t; } });
   return { hv, mr, e1, vol, ms, mrw, byR, tl };
 }
-{ const _rp13 = renderPage; renderPage = function () {
-  const r = _rp13.apply(this, arguments);
-  if (PAGE && PAGE.kind === "iwrec") { const pg = $("#page"), y = pg.scrollTop; pg.innerHTML = vIwRec(); pg.dataset.c = ""; if (arguments[0]) pg.scrollTop = y; }
-  return r; }; }
 
 // ----- Plates: a real bar with real plates, and what you loaded last time -----
 
@@ -981,7 +953,6 @@ const iwWarmHd = kind => iwWarmFig();
 // ----- History: built like the Exercises page. D W M 6M Y, a big glowing graph, an Average that
 // glows in, and the workouts below. Day colour from a workout, teal from the Exercises page. -----
 const iwHxKey = (exId, k) => "n4h_" + exId + "__" + (k || "t");
-{ const _vp4 = vPage4; vPage4 = function (k) { if (typeof k === "string" && k.startsWith("n4h_")) iwN4Build(k); return _vp4.apply(this, arguments); }; }
 ACT.iwHist = el => { const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i]; closeSheet(); haptic(); openPage({ kind: iwHxKey(it.ex, iwKind(s, i)) }); };
 ACT.n4exd = el => { const nm = el.dataset.x, id = el.dataset.i || (allExercises().find(x => x.n === nm) || EXERCISES.find(x => x.n.toLowerCase() === String(nm).toLowerCase()) || {}).id; if (!id) return; haptic(); openPage({ kind: iwHxKey(id, iwHxFrom(el)) }); };   // 15.52: rows give the id, so any exercise in the log opens, his own ones too
 // 15.40 (Nit, 24 Dec): the page keeps the colour you came from: Sets purple, a muscle page's rose, one workout's own colour, else teal
@@ -1008,11 +979,6 @@ try { if (REST) stopRest(); } catch (_) {}
 IWI.check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.2 12.7l3.9 3.8 7.7-8.4"/></svg>';
 
 // ----- delete a set: a glass card with no header; tap anywhere else and it slides away -----
-{ const _os15 = openSheet; openSheet = function (title, sub, html, opts) {
-  const nm = (opts && opts.name) || title, r = _os15.apply(this, arguments), sh = $("#sheet");
-  if (nm === "iwdel") sh.classList.add("pz", "pzd"); else sh.classList.remove("pzd");
-  sh.classList.toggle("ntn", nm === "note");
-  return r; }; }
 
 // ----- Strength: smooth show and hide, a curvy graph like Scale weight, an Average button -----
 let IWSTRAV = false;
@@ -1171,7 +1137,6 @@ function iwN4Build(key) {
   put(R, bl);
 }
 // Average is off each time the page of an exercise opens
-{ const _op = openPage; openPage = function (p) { if (p && /^n4h_/.test(p.kind || "") && N4ST[p.kind]) N4ST[p.kind].avg = false; return _op.apply(this, arguments); }; }
 ACT.openEx = el => { haptic(); openPage({ kind: iwHxKey(el.dataset.ex, iwHxFrom(el)) }); };
 
 // ----- Last Time: a picture of what you did, set by set -----
@@ -1209,7 +1174,6 @@ function paintKp() {
 ACT.kpFP = () => { if (!KP) return; ACT.kpMode({ dataset: { v: KP.f === "p" ? "reps" : "p" } }); };
 // tap anywhere outside the pad and the cell you were typing in, and the pad slides away
 let IWRC = 0;
-{ const _rp15 = renderPage; renderPage = function () { IWRC++; return _rp15.apply(this, arguments); }; }
 document.addEventListener("pointerdown", e => {
   if (!KP || e.target.closest("#kp") || e.target.closest('[data-a="kpOpen"]') || e.target.closest("#sheet")) return;
   kpCommit(); KP = null; document.body.classList.remove("kpon"); $("#kp").classList.remove("on");
@@ -1233,7 +1197,6 @@ document.addEventListener("click", e => {
 }, true);
 
 // ----- sheets: no back arrow unless you came from another sheet; Info's tabs stay pinned -----
-{ const _os16 = openSheet; openSheet = function () { const r = _os16.apply(this, arguments); $("#sheet").classList.toggle("stk", SHSTK.length > 0); return r; }; }
 
 // ----- pictures: keep the preloaded ones alive and decoded, so every exercise opens ready -----
 const IWPIMG = [];
@@ -1284,11 +1247,6 @@ Object.assign(W7SF, {
 // =====================================================================================
 
 // ----- every sheet knows its name, so a sheet can be styled on its own -----
-{ const _os19 = openSheet; openSheet = function (title, sub, html, opts) {
-  const r = _os19.apply(this, arguments), sh = $("#sheet"), nm = (opts && opts.name) || "";
-  sh.dataset.n = nm;
-  if (nm === "sspick") sh.classList.remove("stk");          // Superset: no back arrow (Nit, 20 Dec)
-  return r; }; }
 
 // ----- the pause card's restart icon: a round arrow, even all the way round, white on glass -----
 IWI3.resume = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M17.1 6.9A7.2 7.2 0 1 1 12 4.8"/><path d="M9.6 2.4L12.2 4.8 9.6 7.2"/></svg>';
@@ -1400,29 +1358,25 @@ const iwGpLim = () => { if (!GP) return null; if (GP.k === "wIn") return [300, "
     toast("Cool-down done. Workout finished."); ACT.finish(); }, 2600); }; }
 
 // ----- back swipe: the page you came from shows behind the one you drag away -----
-{ const _op19 = openPage; openPage = function (p) {
-  const pg = $("#page"); if (PAGE && pg && !PAGE._dom) { PAGE.__snap = { h: pg.innerHTML, y: pg.scrollTop, c: pg.dataset.c || "" }; }
-  return _op19.apply(this, arguments); }; }
-(() => { const pg = document.getElementById("page"); if (!pg || !window.MutationObserver) return; let un = null;
-  const hide = () => { if (un) { un.remove(); un = null; } };
-  new MutationObserver(() => {
-    const m = /translateX\(([\d.]+)px\)/.exec(pg.style.transform || ""), prev = STACK[STACK.length - 1], D = n7ok(prev) && prev._dom;   // 15.52: the kept page itself where there is one (home/stack.js)
-    if (!m || !PAGE || !prev || !(D || prev.__snap)) return hide();
-    if (!un && D) { un = D.h; pg.after(un); un.scrollTop = D.y; }
-    if (!un) { un = document.createElement("div"); un.className = "scr pg-under"; un.setAttribute("aria-hidden", "true"); un.dataset.c = prev.__snap.c;
-      un.innerHTML = prev.__snap.h.replace(/\sid="[^"]*"/g, ""); pg.parentNode.insertBefore(un, pg); un.scrollTop = prev.__snap.y; }
-    const w = pg.clientWidth || innerWidth, x = Math.min(1, +m[1] / w);
-    un.style.transform = "translateX(" + (-28 * (1 - x)) + "%)"; un.style.setProperty("--dim", String(.38 * (1 - x)));
-  }).observe(pg, { attributes: true, attributeFilter: ["style"] });
-  const _pb = ACT.pageBack; ACT.pageBack = function () { hide(); return _pb.apply(this, arguments); };
-})();
+let UNDER = null;                                  // the page behind the one that is being dragged away
+function underHide() { if (UNDER) { UNDER.remove(); UNDER = null; } }
+if (window.MutationObserver) new MutationObserver(() => {
+  const pg = $("#page"), m = /translateX\(([\d.]+)px\)/.exec(pg.style.transform || ""), prev = STACK[STACK.length - 1], kept = n7ok(prev) && prev._dom;
+  if (!m || !PAGE || !prev || !(kept || prev.__snap)) return underHide();
+  if (!UNDER && kept) { UNDER = kept.h; pg.after(UNDER); UNDER.scrollTop = kept.y; }                      // the kept page itself where there is one
+  if (!UNDER) {
+    UNDER = document.createElement("div"); UNDER.className = "scr pg-under"; UNDER.setAttribute("aria-hidden", "true"); UNDER.dataset.c = prev.__snap.c;
+    UNDER.innerHTML = prev.__snap.h.replace(/\sid="[^"]*"/g, ""); pg.parentNode.insertBefore(UNDER, pg); UNDER.scrollTop = prev.__snap.y;
+  }
+  const x = Math.min(1, +m[1] / (pg.clientWidth || innerWidth));
+  UNDER.style.transform = "translateX(" + (-28 * (1 - x)) + "%)"; UNDER.style.setProperty("--dim", String(.38 * (1 - x)));
+}).observe($("#page"), { attributes: true, attributeFilter: ["style"] });
 
 // ----- History: cards stack at the bottom like notifications on the lock screen, and fan out as you scroll -----
 function iwOffTop(el, anc) { let y = 0, e = el; while (e && e !== anc) { y += e.offsetTop; e = e.offsetParent; } return y; }
 (() => { const pg = document.getElementById("page"); if (!pg) return; let q = 0;
   pg.addEventListener("scroll", () => { if (q) return; q = requestAnimationFrame(() => { q = 0; iwStack(); }); }, { passive: true });
   addEventListener("resize", () => requestAnimationFrame(iwStack)); })();
-{ const _rp19 = renderPage; renderPage = function () { const r = _rp19.apply(this, arguments); requestAnimationFrame(iwStack); return r; }; }
 { const _nr19 = n4redraw; n4redraw = function () { const r = _nr19.apply(this, arguments); requestAnimationFrame(iwStack); return r; }; }
 
 // ----- Last Time, drawn again: the day, then each set in an Apple Health style list -----
@@ -1546,6 +1500,7 @@ const R20D = {};
 // the soft glow sits right behind the picked bar
 function iwR20Glow(ch, k) { const I = ch.querySelectorAll(".r20-bp i"), b = I[k], g = ch.querySelector(".r20-gl"); if (!b || !g) return;
   g.style.setProperty("--x", (b.offsetLeft + b.offsetWidth / 2) + "px"); g.classList.add("on"); }
+const iwRecGlow = () => document.querySelectorAll("#page .r20-ch").forEach(ch => { const g = ch.querySelector(".r20-gl"); ch.__k = +g.dataset.k; iwR20Glow(ch, +g.dataset.k); });
 function iwR20Pick(ch, k) {
   const D = R20D[ch.dataset.id]; if (!D) return; const I = [...ch.querySelectorAll(".r20-bp i")]; k = Math.max(0, Math.min(I.length - 1, k));
   if (ch.__k === k) return; ch.__k = k;
@@ -1656,9 +1611,6 @@ document.addEventListener("pointerdown", e => { const m = document.getElementByI
 ACT.ntCopy = async () => { const t = $("#noteIn"), m = document.getElementById("nt20m"); if (m) m.remove(); try { await navigator.clipboard.writeText(t ? t.value : ""); toast("Note copied"); } catch (_) {} };
 ACT.ntClear = () => { const t = $("#noteIn"), m = document.getElementById("nt20m"); if (m) m.remove(); if (!t || !t.value) return;
   IWNTH.push(t.value); t.value = ""; if (t.__nt20) t.__nt20(""); haptic(); try { t.focus({ preventScroll: true }); } catch (_) {} };
-{ const _rp20 = renderPage; renderPage = function () { const r = _rp20.apply(this, arguments);
-  if (PAGE && PAGE.kind === "iwrec") requestAnimationFrame(() => document.querySelectorAll("#page .r20-ch").forEach(ch => { const g = ch.querySelector(".r20-gl"); ch.__k = +g.dataset.k; iwR20Glow(ch, +g.dataset.k); }));
-  return r; }; }
 
 // ===== 15.21 (Nit, 20 Dec 08:02): Apple's workout bar, a black and white pause screen, every icon in
 // Apple's SF Symbols style, Records with only your PR, PR in place of Best, the dashboard's days picked
@@ -1735,7 +1687,6 @@ function iwClk() { const el = document.getElementById("iwclk"), s = el && active
   const at = performance.now(), e0 = elapsed(s), run = !pauseOf(s).at, f = now => { if (!el.isConnected || document.hidden) { IWCK = 0; return void setTimeout(iwClkGo, 0); }
     const t = iwHund(e0 + (run ? now - at : 0)); if (el.textContent !== t) el.textContent = t; if (now - at > 400) return iwClk(); IWCK = requestAnimationFrame(f); }; IWCK = requestAnimationFrame(f); }
 function iwClkGo() { if (!IWCK && document.getElementById("iwclk")) iwClk(); }
-{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); iwClkGo(); return r; }; }
 document.addEventListener("visibilitychange", iwClkGo);
 
 // ----- the pause card: the screen behind turns black and white; the resume arrow takes the day's colour -----
@@ -1743,9 +1694,6 @@ const IWPZC = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
 { const _ps21 = iwPauseSheet; iwPauseSheet = function () { const r = _ps21.apply(this, arguments); const s = activeSession();
   const b = document.querySelector("#sheet .pz-go"); if (b && s) b.style.setProperty("--pzc", IWPZC[iwKind(s, Math.max(0, Math.min(s.items.length - 1, LOGI)))] || "#FFCC33");
   return r; }; }
-{ const _os21 = openSheet; openSheet = function (title, sub, html, opts) { const nm = (opts && opts.name) || title;
-  document.body.classList.toggle("pzgray", nm === "iwpause"); return _os21.apply(this, arguments); }; }
-{ const _cs21 = closeSheet; closeSheet = function () { document.body.classList.remove("pzgray"); return _cs21.apply(this, arguments); }; ACT.closeSheet = closeSheet; }
 
 // ----- Records: only your PR, and the day you did it -----
 function vIwRec() {
@@ -1773,10 +1721,6 @@ function vIwRec() {
 // Notes, Last Time, Swap and Records open as the same card: about 45% of the screen, the page above
 // still showing. Long content scrolls inside the card.
 const IWMID = ["note", "iwlast", "Swap", "iwrecs"];
-{ const _os22 = openSheet; openSheet = function (title, sub, html, opts) {
-  const nm = (opts && opts.name) || title, r = _os22.apply(this, arguments);
-  $("#sheet").classList.toggle("mid", IWMID.includes(nm)); return r; }; }
-{ const _cs22 = closeSheet; closeSheet = function () { $("#sheet").classList.remove("mid"); return _cs22.apply(this, arguments); }; ACT.closeSheet = closeSheet; }
 // Notes: only Undo and the yellow tick, like Apple Notes
 { const _kn22 = ACT.kpNote; ACT.kpNote = function () { const r = _kn22.apply(this, arguments); const p = document.querySelector("#sheet .nt20-p"); if (p) p.remove(); return r; }; }
 // Records: your PR and the day you set it, on a card
@@ -1862,10 +1806,6 @@ function iwSumData(s) {
 }
 const iwTime = iso => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
 ACT.wsDone = () => { if (STACK.length) return ACT.pageBack(); PAGE = null; STACK = []; TAB = "dashboard"; render(); };   // opened from a list: back to it
-{ const _rp22 = renderPage; renderPage = function () { const r = _rp22.apply(this, arguments);
-  if (PAGE && PAGE.kind === "wsum") { const pg = $("#page"); pg.innerHTML = vWSum(PAGE.id);
-    pg.scrollTop = 0; }
-  return r; }; }
 // ending a workout now shows its summary
 { const _fn22 = finishNow; finishNow = function () { const s = activeSession(); const id = s && s.id; _fn22.apply(this, arguments); if (id && S.sessions[id]) { PAGE = null; STACK = []; openPage({ kind: "wsum", id }); } }; }
 
@@ -1932,9 +1872,6 @@ function wlNav() {
 }
 document.addEventListener("scroll", e => { if (PAGE && PAGE.kind === "wlog" && e.target === $("#page")) wlNav(); }, { passive: true, capture: true });
 ACT.wlogOpen = el => { haptic(); openPage({ kind: "wlog", id: el.dataset.id }); };
-{ const _rp23 = renderPage; renderPage = function () { const r = _rp23.apply(this, arguments);
-  if (PAGE && PAGE.kind === "wlog") { const pg = $("#page"); pg.innerHTML = vWLog(PAGE.id); wlNav(); }
-  return r; }; }
 
 // =====================================================================================
 // 15.26 (Nit, 21 Dec): the end card again. The muscle picture big and whole at the top, nothing written over it.

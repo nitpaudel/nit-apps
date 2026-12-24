@@ -91,4 +91,3 @@ const n6lit = () => n4wmap()[n4wsel0()] != null && (n4ws().wv == null || n4ws().
 { const _t = n4wtop; n4wtop = function () { const r = _t.apply(this, arguments), e = $("#page .n6-spage"); if (e) e.classList.toggle("n6-on", n6lit()); return r; }; }
 // the weather: asked for once the screen stands, and the quiet line under Save
 { const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); setTimeout(n6wget, 900); return n6red() ? h : h.replace(/(<div[^>]*data-w="?ib"?[^>]*>(?:<button[^>]*>[^<]*<\/button>)?<\/div>)/, "$1" + n6wask()); }; }
-{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); n6wpause(); return r; }; }

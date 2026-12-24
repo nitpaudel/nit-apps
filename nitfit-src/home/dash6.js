@@ -85,11 +85,29 @@ function n6tone(P) {
   if (/^n4(m_|lats|sdelts)/.test(k)) return "m"; if (/^n4(scale|wgrp)/.test(k)) return "k"; if (k === "n4weighin") return "b";
   const m = /^n4h_.+__([wlsxmkpb])$/.exec(k); return m ? m[1] : null;
 }
+// a page that is about to open takes the tone of the one it is opened from
+function n6openTone(p) {
+  if (!p.tone && /^(wlog|preview|n4mon|n4wgrp|n4weighin|n4scale|n4body)$/.test(p.kind)) {
+    const t = PAGE ? n6tone(PAGE) : N6FROM;
+    if (t && (p.kind !== "n4weighin" || t === "k") && (p.kind !== "n4scale" || t === "b")) p.tone = t;
+  }
+  N6FROM = null;
+}
+// a finished Home page in the colour it was opened with
+function n6pageTone(k, h) {
+  const tone = (PAGE || {}).tone;
+  if (k === "n4weighin") return n6redden(h);
+  if (k === "n4body" && tone === "m") return h.replace('class="n4 n4-spg"', 'class="n4 n4-spg" style="--c-nav:var(--c-body)"');
+  if (/^n4(scale|wgrp)$/.test(k) && tone === "b") return h.replace(/class="([^"]*n4-k-scale[^"]*)"/g, 'class="$1" style="--c:var(--c-weigh)"');   // Scale weight opened inside Weigh-in stays silver
+  return h;
+}
+// the same for a sheet
+function n6sheetTone(html) {
+  if (typeof html !== "string" || !PAGE || !(n6red() || PAGE.tone === "m")) return html;
+  return n6redden(html).replace('class="n4 n4-shc"', 'class="n4 n4-shc" style="--c-nav:var(--c-' + (n6red() ? "scale" : "body") + ')"');
+}
 let N6FROM = null;                                 // a row on the Profile sheet says which colour its page gets
 { const _hx = iwHxFrom; iwHxFrom = function (el) { return n6tone(PAGE) || N6FROM || _hx.apply(this, arguments); }; }
-{ const _op = openPage; openPage = function (p) {
-  if (p && !p.tone && /^(wlog|preview|n4mon|n4wgrp|n4weighin|n4scale|n4body)$/.test(p.kind)) { const t = PAGE ? n6tone(PAGE) : N6FROM; if (t && (p.kind !== "n4weighin" || t === "k") && (p.kind !== "n4scale" || t === "b")) p.tone = t; }
-  N6FROM = null; return _op.apply(this, arguments); }; }
 ["n4psRec", "n4psSes"].forEach((a, i) => { const _a = ACT[a]; ACT[a] = function () { N6FROM = i ? "l" : "p"; try { return _a.apply(this, arguments); } finally { N6FROM = null; } }; });
 const n6dye = (h, P) => { const t = P && N6T[P.tone]; return t ? h.replace(/--d1:[^;"]+;--d2:[^;"]+/, "--d1:" + t[0] + ";--d2:" + t[1]).replace(/--d3:[^;"]+/, "--d3:" + t[2]) : h; };
 { const _wl = vWLog; vWLog = function () { return n6dye(_wl.apply(this, arguments), PAGE); }; }
@@ -97,13 +115,8 @@ const n6dye = (h, P) => { const t = P && N6T[P.tone]; return t ? h.replace(/--d1
 // Scale weight opens a day in Weigh-in, its + the ruler and its calendar: all stay red
 const n6red = () => { const k = (PAGE || {}).kind; return n6tone(PAGE) === "k" && /^n4(scale|wgrp|weighin)$/.test(k); };
 const n6redden = h => n6red() ? h.replace(/class="([^"]*n4-k-weigh[^"]*)"/g, 'class="$1" style="--c:var(--c-scale)"') : h;
-{ const _vp = vPage4; vPage4 = function (k) { const h = _vp.apply(this, arguments); return k === "n4weighin" ? n6redden(h) : k === "n4body" && (PAGE || {}).tone === "m" ? h.replace('class="n4 n4-spg"', 'class="n4 n4-spg" style="--c-nav:var(--c-body)"')
-  : /^n4(scale|wgrp)$/.test(k) && (PAGE || {}).tone === "b" ? h.replace(/class="([^"]*n4-k-scale[^"]*)"/g, 'class="$1" style="--c:var(--c-weigh)"') : h; }; }   // Scale weight opened inside Weigh-in stays peach
 { const _wc = n4wcalHTML; n4wcalHTML = function () { return n6redden(_wc.apply(this, arguments)); }; }
-{ const _os = openSheet; openSheet = function (t, s, html, o) { return _os.call(this, t, s, typeof html === "string" && PAGE && (n6red() || PAGE.tone === "m") ? n6redden(html).replace('class="n4 n4-shc"', 'class="n4 n4-shc" style="--c-nav:var(--c-' + (n6red() ? "scale" : "body") + ')"') : html, o); }; }
 ACT.n6recs = () => n4psOpen(["rec"]);   // PRs opens the list of records, so the card's record is its first row
-ACT.n4body6 = () => openPage({ kind: "n4body", tone: "m" });
-{ const _go = ACT.n4go; ACT.n4go = function (el) { if (!PAGE && el.dataset.k === "n4body") return ACT.n4body6(); return _go.apply(this, arguments); }; }
 
 // ---------- 3) Steps and Sleep get their own pages, in their own colour ----------
 N4P.n4steps = { h: N4P.n4ex.h.replace("n4-k-ex", "n4-k-steps").replace("<h1>Exercises</h1>", "<h1>Steps</h1>"), c: N4P.n4ex.c, i: { unit: "steps", def: "W", rk: ["W", "M", "6M", "Y"], ranges: {} } };
@@ -122,9 +135,5 @@ function n6page(key, of, fmt, what, how) {
   });
   P.i.ranges = R; P.i.below = { all: has ? "" : '<div class="n6-hw"><b>' + what + "</b><p>" + how + "</p></div>" };
 }
-{ const _vp = vPage4; vPage4 = function (k) {
-  if (k === "n4steps") n6page(k, d => (N4DAY[d] || {}).st || 0, v => n4n(Math.round(v)), "No steps yet", "NitFit can't read your steps yet. When that link is built, every day fills in here by itself.");
-  if (k === "n4sleep") n6page(k, n4sleep, v => { const m = Math.round(v * 60); return Math.floor(m / 60) + "h " + m % 60 + "m"; }, "No sleep yet", "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself.");
-  return _vp.apply(this, arguments); }; }
 if (typeof LV_TITLE !== "undefined") { const _hd = n4head; n4head = function () { return _hd.apply(this, arguments).replace(/(\d+)h (\d+)m/, "$1<small>h</small> $2<small>m</small>"); }; }
 // Weigh-in: home/sun.js. Press and hold, edit mode, the Edit sheet and Add a Card: home/edit.js (15.48).

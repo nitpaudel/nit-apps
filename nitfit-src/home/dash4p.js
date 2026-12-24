@@ -253,8 +253,6 @@ ACT.n4share = () => {
   if (navigator.share) navigator.share({ title: c.prof.name, text: t }).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast("Copied to share"), () => toast(t));
 };
-{ const b = ACT.pageBack; ACT.pageBack = function () { const r = b.apply(this, arguments); if (!PAGE && N4PSRET) n4psOpen(N4PSRET); return r; }; }
-{ const _rp = renderPage; renderPage = function () { if (!PAGE && N4PSRET) { const v = N4PSRET; setTimeout(() => { if (N4PSRET === v && !PAGE) N4PSRET = null; }, 0); } return _rp.apply(this, arguments); }; }   // left the page another way (a tab): forget the sheet
 
 // ---------- pages ----------
 const N4V = {};

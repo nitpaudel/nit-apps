@@ -218,10 +218,6 @@ N4V.n4mon = () => {
     + '<h2 class="n4-sh">Workouts</h2><div class="n4-list">' + (ses.map(lvSesRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') + '</div><div style="height:50px"></div>'));
 };
 // going back from a month or a workout lands on the same row you left, not at the top
-{ const back = k => /^n4(sets|ex|workouts|mon|scale|wgrp|m_\w+)$/.test(k || "");
-  const _op = openPage; openPage = function () { if (PAGE && back(PAGE.kind)) PAGE._y = $("#page").scrollTop; return _op.apply(this, arguments); };
-  const _pb = ACT.pageBack; ACT.pageBack = function () { const r = _pb.apply(this, arguments), pg = $("#page");
-    if (PAGE && PAGE._y && back(PAGE.kind)) { pg.querySelectorAll(".n4-list").forEach(l => { l.style.contentVisibility = "visible"; }); pg.scrollTop = PAGE._y; } return r; }; }
 function lvBelow(kind, mus, day) {   // day: only the D list, for that day
   const out = {}, make = r => {
     const ds = day ? [day] : lvRangeDays(r), t = day && day !== N4REAL ? lvDay(day) : LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
@@ -238,10 +234,6 @@ function lvBelow(kind, mus, day) {   // day: only the D list, for that day
 }
 // 15.39 (Nit, 23 Dec): Sets, Exercises and Workouts opened from a day's Training score page show that day on D, not today.
 // From Home, D is today: what you logged stays until midnight, then it's empty until you train again.
-{ const _go = ACT.n4go; ACT.n4go = function (el) {
-    const k = el.dataset.k; if (!PAGE || PAGE.kind !== "n4score" || !/^n4(sets|ex|workouts|m_\w+|lats|sdelts)$/.test(k)) return _go.apply(this, arguments);
-    const st = n4st(k), r0 = st.r; st.r = "D"; st.pick = null; openPage({ kind: k, day: PAGE.day || N4REAL, _r0: r0 }); };
-  const _bk = ACT.pageBack; ACT.pageBack = function () { if (PAGE && PAGE._r0 && N4ST[PAGE.kind]) N4ST[PAGE.kind].r = PAGE._r0; return _bk.apply(this, arguments); }; }
 // a new day: the app can stay open for days on a phone, so at midnight (or when it comes back to the front) it starts fresh,
 // but never in the middle of a workout or while a sheet or the keyboard is open
 function lvNewDay() {
@@ -345,7 +337,6 @@ function lvScaleCard(html) {
 
 // ---------- every Home screen syncs first ----------
 { const _vd = vDash4; vDash4 = function () { lvSync(); return _vd.apply(this, arguments); }; }
-{ const _vp = vPage4; vPage4 = function () { lvSync(); return _vp.apply(this, arguments); }; }
 
 // test only: ?dev&demo=1 shows the sample weeks even on a phone or browser that has real workouts
 // (the log itself is not touched; a normal open always shows the real log)

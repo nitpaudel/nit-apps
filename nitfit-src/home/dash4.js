@@ -155,15 +155,22 @@ function vDash4() {
   return n4wrap("n4dash", h);
 }
 // pages opened from the Home tab
+// The HTML of a page opened from the Home tab, by its name
 function vPage4(k) {
+  if (k === "n4steps") n6page(k, d => (N4DAY[d] || {}).st || 0, v => n4n(Math.round(v)), "No steps yet", "NitFit can't read your steps yet. When that link is built, every day fills in here by itself.");
+  if (k === "n4sleep") n6page(k, n4sleep, v => { const m = Math.round(v * 60); return Math.floor(m / 60) + "h " + m % 60 + "m"; }, "No sleep yet", "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself.");
+  if (k.startsWith("n4h_")) iwN4Build(k);
+  lvSync();
   if (k.startsWith("n4x") && !N4P[k]) n4xBuild(k);
-  if (N4V[k]) return N4V[k]();   // 14.8: Settings, Customize Dashboard, Body details and their pages
+  return n6pageTone(k, vPage4plain(k));
+}
+function vPage4plain(k) {
+  if (N4V[k]) return N4V[k]();   // Settings, Body details and their pages
   const P = N4P[k]; if (!P) return "";
-  if (k === "n4score") return n4wrap(k, n4scorePage((PAGE && PAGE.day) || N4TODAY)).replace('class="n4 ', 'class="n4 n4-quiet ');   // 15.53 speed: only the ring moves, once the page has stopped sliding
+  if (k === "n4score") return n4wrap(k, n4scorePage(PAGE.day || N4TODAY)).replace('class="n4 ', 'class="n4 n4-quiet ');   // speed: only the ring moves, once the page has stopped sliding
   if (k === "n4weighin") return n4wrap(k, P.h.replace('<div id="n4wi"></div>', '<div id="n4wi">' + n4wiBody() + "</div>"));
-  N4STILL = true;   // 15.53 speed: a page slides in with its graph finished; only a change of range moves it
-  let h = P.h.replace(/NitFit @VER@/g, "NitFit " + APP_VERSION).replace("@WKCARD@", n4wkBody());
-  if (P.i) h = h.replace('<div id="app"></div>', n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>");
+  N4STILL = true;   // speed: a page slides in with its graph finished; only a change of range moves it
+  const h = P.i ? P.h.replace('<div id="app"></div>', n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>") : P.h;
   N4STILL = false; return n4wrap(k, h);
 }
 // redraw only the part under the switch, so the switch can slide
@@ -179,7 +186,15 @@ function n4redraw() {
     nb.insertAdjacentHTML("beforebegin", h.slice(0, j));
   } else { box.innerHTML = h; box._n4b = j > 0 ? h.slice(j) : null; }
 }
-ACT.n4go = el => openPage({ kind: el.dataset.k });
+// Opens a page of the Home tab: data-k is its name
+ACT.n4go = el => {
+  const k = el.dataset.k;
+  if (!PAGE && k === "n4body") return openPage({ kind: k, tone: "m" });
+  if (PAGE && PAGE.kind === "n4score" && /^n4(sets|ex|workouts|m_\w+|lats|sdelts)$/.test(k)) {   // from a day of Training score: open on that day
+    const st = n4st(k), r0 = st.r; st.r = "D"; st.pick = null; return openPage({ kind: k, day: PAGE.day || N4REAL, _r0: r0 });
+  }
+  openPage({ kind: k });
+};
 ACT.n4soon = () => toast("Not built yet");
 ACT.n4r = el => { const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); if (st.r === el.dataset.r) return; st.r = el.dataset.r; st.pick = null; haptic(); n4redraw(); };
 ACT.n4avg = () => {
@@ -669,8 +684,6 @@ ACT.n4wlog = () => {
   haptic(); N4WQ = { wsel: N4TODAY, wv: null };
   openSheet("Morning weigh-in", "", '<div class="n4 n4-shc"><div class="n4-k-weigh n4-wsh">' + n4wset(n4winfo()) + "</div></div>", { ios: true, name: "n4wlog" }); n4wiMount();
 };
-{ const _cs = closeSheet; closeSheet = function () { N4WQ = null; return _cs.apply(this, arguments); }; }
-{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); if (PAGE && PAGE.kind === "n4weighin") { PAGE.wv = null; n4wtop(); n4wiMount(); } return r; }; }
 // after a weight is saved, the Weigh-in page shows it straight away
 (function () {
   const sw = saveWeight; saveWeight = function (v) { const r = sw.apply(this, arguments); if (PAGE && PAGE.kind === "n4weighin") n4wiRedraw(); return r; };
