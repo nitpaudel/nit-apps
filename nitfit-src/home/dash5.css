@@ -1,16 +1,14 @@
 /* The Workout tab (home/dash5.js). Same sizes as Home (Apple rulebook). */
 .w7x{--blue:#A9EC3A;--blue2:#A9EC3A;--str:#E6C594;padding-bottom:128px}
 .w7x .n4-dpad{display:flex;flex-direction:column;gap:10px}
-.w7x .w5-ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#1C1C1E;color:#fff}
-.w7x .w5-ib svg{width:20px;height:20px}
+.w7x .w5-ib{border-radius:50%;display:grid;place-items:center}
 .w7x .press{transition:transform .15s ease-out}
 .w7x .press:active{transform:scale(.97)}
 
 /* 15.3 Workout: the wallet. Seven day cards; the open one shows whole, the rest peek. */
 .w7x{position:relative;overflow:hidden;min-height:100%}
 .w7x .w7-hb{display:flex;gap:10px}
-.w7x .w5-ib{background:rgba(255,255,255,.09);position:relative;z-index:2}
-.w7x .w5-ib svg{width:20px;height:20px}
+.w7x .w5-ib{position:relative;z-index:2}
 .w7x .n4-dhead{position:relative;z-index:2}
 /* 15.39: the light behind the cards: one ready-made soft light per colour (no live blur, which made the phone work hard) */
 .w7-amb{position:absolute;left:-50%;top:-80px;width:200%;height:760px;pointer-events:none;z-index:0}
@@ -115,12 +113,12 @@ img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
 
 /* 15.4 Add Exercise: NitFit's own look */
 .xp{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",NFText,system-ui,sans-serif;padding-bottom:30px}
-.xp-f{display:flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:12px;background:rgba(118,118,128,.24);color:rgba(235,235,245,.6)}
-.xp-f svg{width:18px;height:18px;flex:none}
-.xp-f input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:#fff;font-family:inherit;font-size:17px;line-height:22px;font-weight:400}
+.xp-f{display:flex;align-items:center;color:rgba(235,235,245,.6)}
+.xp-f svg{flex:none}
+.xp-f input{flex:1;min-width:0;height:100%;border:0;outline:0;background:none;color:#fff;font-family:inherit;font-weight:400}
 .xp-f input::placeholder{color:rgba(235,235,245,.6)}
-.xp-h{margin:22px 4px 8px;font-family:inherit;font-size:22px;line-height:28px;font-weight:700;color:#fff;letter-spacing:-.015em}
-.xp-g{border-radius:16px;background:rgba(44,44,46,.72);overflow:hidden;box-shadow:inset 0 .5px 0 rgba(255,255,255,.06)}
+.xp-h{font-family:inherit;color:#fff}
+.xp-g{overflow:hidden}
 .opt.xp-r{display:flex;align-items:center;gap:12px;width:100%;min-height:68px;padding:8px 16px 8px 10px;border:0;border-radius:0;position:relative;text-align:left;background:none}
 .opt.xp-r + .opt.xp-r::before{content:"";position:absolute;top:0;left:72px;right:0;height:.5px;background:rgba(84,84,88,.55)}
 .opt.xp-r:active{background:rgba(255,255,255,.06)}
@@ -182,7 +180,7 @@ img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
 .xf-cs{display:flex;flex-wrap:wrap;gap:8px}
 .xf-c{height:34px;padding:0 14px;border-radius:17px;background:rgba(118,118,128,.24);font-family:inherit;font-size:15px;line-height:20px;color:#fff;transition:background .2s,color .2s}
 .xf-c.on{background:#fff;color:#000;font-weight:600}
-.xf-save{display:block;width:100%;height:52px;margin-top:30px;border-radius:26px;background:#fff;color:#000;font-family:inherit;font-size:17px;line-height:22px;font-weight:600}
+.xf-save{height:52px;margin-top:30px;border-radius:26px;background:#fff;color:#000;font-family:inherit;font-size:17px;line-height:22px;font-weight:600}
 .xf-save:disabled{background:rgba(118,118,128,.24);color:rgba(235,235,245,.38)}
 /* Start: Apple Fitness style ring, Ready then 3, 2, 1 */
 .w8-cd{position:fixed;inset:0;z-index:400;background:#000;opacity:0;transition:opacity .25s ease-out;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
