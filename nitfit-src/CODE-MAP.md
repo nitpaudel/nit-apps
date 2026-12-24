@@ -409,6 +409,11 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
 - One workout: set boxes all one size, three to a row; more than three = the first ones plus the best one, and "+2 sets" opens the rest (`wlSets`, `wlShown`).
 - Calories on the Training score page: one soft light at 7%, before it was two that added up to 28%.
 
+## 15.55 (Nit, 24 Dec: "keep blank the progress page")
+- The Progress tab stays in the bar, its page is empty (`vProgress` in app/ui.js) until the new design is picked. The old page, its painting, week slider, records and consistency grid are out, code and style.
+- What it shared stays: the body paintings (`W5VIEW`, `w5mk`, `w5/`) for the page of one workout, and `w5data` (now in home/live.js, only his weeks, streak and lifts) for the Streak and Strength cards.
+- A tap on the Streak card opens Workouts (it used to open the consistency part of Progress).
+
 ## 15.54 (Nit's notes from the call, 24 Dec)
 - Cards out: the Streak card with the barbell (only the flame is left, also for a layout that had the barbell) and Weight "Change". `n4dash` drops a card it no longer knows, so an old saved layout opens cleanly.
 - Last workout has no icon any more; the day stands at the bottom.

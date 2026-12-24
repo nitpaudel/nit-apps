@@ -383,38 +383,22 @@ if (!NF_DEMO) {
   h = h.replace(/<!--c:(m-[\w-]+)-->[\s\S]*?<!--\/c-->/g, (_, id) => n4card(id, c)).replace(/(<!--c:scale-->)([\s\S]*?)(<!--\/c-->)/, (_, a, b, e) => a + lvScaleCard(b) + e);
   return lvCal35(h); }; }
 
-// =====================================================================================
-// 15.29 (Nit, 21 Dec): the Progress tab reads the same log as everything else. Sets per muscle come from the exercises
-// he really did (main muscle 1 set, helper muscles half, the same rule as the muscle cards), and Strength and the
-// records come from his real sets, not from a made-up list of lifts.
-// =====================================================================================
+// the big paintings know Chest and Abs only, not their parts
 const LV_W5M = { "Upper Chest": "Chest", "Mid Chest": "Chest", "Lower Chest": "Chest", "Lower Abs": "Abs", "Upper Abs": "Abs" };
-const W5D_OLD = w5data;
-w5data = function () {
-  if (NF_DEMO) return W5D_OLD();
-  const key = N4TODAY + n4c().wkStart + ":" + Object.keys(S.sets).length;
-  if (W5D && W5D.key === key) return W5D;
-  const D = lvDays(), ds = Object.keys(D).sort(), first = ds[0] || N4TODAY;
-  const weeks = []; let ws = w5weekStart(first);
-  while (ws <= N4TODAY) { weeks.push({ s: ws, e: addDays(ws, 6), m: {}, sets: 0, n: 0, days: [] }); ws = addDays(ws, 7); }
-  const lifts = {};
+
+// =====================================================================================
+// His weeks, for the Streak and Strength cards: { weeks: [{ s: first day, e: last day, n: workouts }], lifts: { exercise id: on how many days }, streak }
+// Made once and kept until a set is added or the day changes.
+// =====================================================================================
+let W5D = null;
+function w5data() {
+  const key = N4TODAY + n4c().wkStart + ":" + Object.keys(S.sets).length; if (W5D && W5D.key === key) return W5D;
+  const D = lvDays(), first = Object.keys(D).sort()[0] || N4TODAY, weeks = [], lifts = {};
+  for (let ws = w5weekStart(first); ws <= N4TODAY; ws = addDays(ws, 7)) weeks.push({ s: ws, e: addDays(ws, 6), n: 0 });
   for (let d = weeks[0].s; d <= N4TODAY; d = addDays(d, 1)) {
-    const W = weeks[Math.floor(daysBetween(weeks[0].s, d) / 7)], r = D[d]; if (!W) continue;
-    W.days.push({ d, on: !!r });
-    if (!r) continue;
-    W.sets += r.sets.length; W.n += Object.keys(r.ses).length;
-    const best = {};
-    r.sets.forEach(x => {
-      const f = (typeof FOCUS !== "undefined" && FOCUS[x.exId]) || [(getEx(x.exId) || {}).m]; const seen = {};
-      if (brainSetCounts(x)) f.forEach((m, i) => { const k = LV_W5M[m] || m; if (!k || seen[k] != null) return; seen[k] = 1; W.m[k] = (W.m[k] || 0) + (i ? .5 : 1); });   // 15.32: hard sets only (T1)
-      if (x.kg > 0) { const b = best[x.exId]; if (!b || x.kg > b.kg || (x.kg === b.kg && x.reps >= b.reps)) best[x.exId] = { d, kg: x.kg, reps: x.reps, e: x.kg }; }   // 15.52: the heaviest set, no guess
-    });
-    Object.keys(best).forEach(id => (lifts[id] = lifts[id] || []).push(best[id]));
+    const W = weeks[Math.floor(daysBetween(weeks[0].s, d) / 7)], r = D[d]; if (!W || !r) continue; W.n += Object.keys(r.ses).length;
+    new Set(r.sets.filter(x => x.kg > 0).map(x => x.exId)).forEach(id => { lifts[id] = (lifts[id] || 0) + 1; });
   }
-  const prs = [];
-  Object.keys(lifts).forEach(id => { let b = null; lifts[id].forEach(s => { if (!b || s.kg > b.kg || (s.kg === b.kg && s.reps > b.reps)) { if (b) prs.push(Object.assign({ id }, s)); b = s; } }); });
-  prs.sort((x, y) => x.d < y.d ? 1 : -1);
   let streak = 0; const need = brainStreakNeed(); for (let i = weeks.length - 1; i >= 0; i--) { if (weeks[i].n >= need) streak++; else if (i < weeks.length - 1 && !n7wkoff(weeks[i].s)) break; }   // 15.32: a streak week = at least 5 of 6 sessions (T73)
-  const total = weeks.reduce((x, w) => x + w.n, 0);
-  return W5D = { key, weeks, lifts, prs, streak, total, first };
-};
+  return W5D = { key, weeks, lifts, streak };
+}

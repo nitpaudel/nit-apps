@@ -1,7 +1,7 @@
 // 14.6: NitFit opens straight from the copy saved on the phone (no waiting on the internet), then
 // checks for a newer version in the background. When there is one, the open app is told, and it
 // reloads itself if it has only just opened.
-const CACHE = "nitfit-v174";
+const CACHE = "nitfit-v175";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/nitfit-180.png", "./icons/nitfit-192.png", "./icons/nitfit-512.png", "./icons/launch-1170x2532.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));

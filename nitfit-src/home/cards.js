@@ -28,7 +28,7 @@ Object.assign(N6CARD, {
     const w = w5data(), n = !w.streak && N6SMP ? 8 : w.streak, W = w.weeks || []; let st = null, left = w.streak;
     for (let i = W.length - 1; i >= 0 && left; i--) if (W[i].n >= brainStreakNeed()) { st = W[i]; left--; }
     const since = st ? (n4dtxt(st.s).length > 6 ? "Since " : "Since<br>") + n4dtxt(st.s) : N6SMP ? "Since<br>1 Nov" : "Finish your week to light it";
-    return n6C("n4-k-work", 'data-a="n6streak"', "Streak", "Full weeks", n6n(n), N7FL + '<span class="n6-ft n7-w">' + since + "</span>");
+    return n6C("n4-k-work", n6go("n4workouts"), "Streak", "Full weeks", n6n(n), N7FL + '<span class="n6-ft n7-w">' + since + "</span>");
   },
   last() {
     const s = lvSes([...Array(120)].map((_, i) => n4add(N4REAL, -i))).find(s => sessionSets(s.id).length), k = "n4-k-work";

@@ -217,8 +217,9 @@ function paneShow(t) {
   const cur = $("#main"), old = cur.__tab; if (old === t) return cur; if (!old) { cur.__tab = t; PANE[t] = cur; cur.classList.add("tpane"); return cur; }
   const p = paneOf(t); cur.__y = cur.scrollTop; cur.id = ""; cur.classList.add("tpark"); p.id = "main"; p.classList.remove("tpark"); if (p.__y != null) p.scrollTop = p.__y; return p;
 }
-const paneHTML = t => t === "dashboard" ? vDash4() : t === "workout" ? vWorkout5() : t === "levels" ? vProgress5() : vProfile();
-function paneFill(p, t) { p.innerHTML = paneHTML(t); p.dataset.tab = t; p.__gen = PGEN; p.__ev = EV.length; p.__day = today(); if (t === "levels") w5attach(); }
+const paneHTML = t => t === "dashboard" ? vDash4() : t === "workout" ? vWorkout5() : t === "levels" ? vProgress() : vProfile();
+const vProgress = () => '<div class="n4"></div>';   // 15.55 (Nit): the Progress tab stays in the bar, its page is empty until the new design is picked
+function paneFill(p, t) { p.innerHTML = paneHTML(t); p.dataset.tab = t; p.__gen = PGEN; p.__ev = EV.length; p.__day = today(); }
 function paneWarm() {   // build the tabs he is not looking at, one at a time, only when nothing is going on
   clearTimeout(PWT); PWT = setTimeout(function go() {
     if (document.hidden || Date.now() - PTOUCH < 700 || SHEET || LG.run || document.body.classList.contains("ringing")) { PWT = setTimeout(go, 500); return; }

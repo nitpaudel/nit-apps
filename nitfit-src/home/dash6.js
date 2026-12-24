@@ -21,7 +21,7 @@ function n6next() {
   return null;
 }
 // one lift's heaviest set, workout by workout: the same numbers as Strength on the Progress tab
-const n6lifts = () => { const L = w5data().lifts || {}; return Object.keys(L).filter(id => L[id].length > 1).sort((a, b) => ((getEx(b) || {}).kind === "c") - ((getEx(a) || {}).kind === "c") || L[b].length - L[a].length); };   // the big lifts first
+const n6lifts = () => { const L = w5data().lifts || {}; return Object.keys(L).filter(id => L[id] > 1).sort((a, b) => ((getEx(b) || {}).kind === "c") - ((getEx(a) || {}).kind === "c") || L[b] - L[a]); };   // the big lifts first
 function n6lift(c) { const all = n6lifts(); return c.lift && all.includes(c.lift) ? c.lift : all[0] || null; }
 const n6half = v => (Math.round(v * 2) / 2).toString();
 let N6LG = 0;
@@ -56,7 +56,7 @@ const N6CARD = {
   streak() {
     const w = w5data(), need = brainStreakNeed(), W = (w.weeks || []).slice(-12), n = w.streak, box = [...Array(12 - W.length)].map(() => "").concat(W.map((x, i) => x.n >= need ? "y" : i === W.length - 1 ? "t" : ""));
     const L = !n && N6SMP ? ["", "", "", "y", "y", "y", "y", "y", "y", "y", "y", "t"] : box;
-    return n6C("n4-k-work", 'data-a="n6streak"', "Streak", "Full weeks in a row", n6n(!n && N6SMP ? 8 : n), '<div class="n6-bx">' + L.map(x => '<i class="' + (x ? "n6-" + x : "") + '"></i>').join("") + "</div>");
+    return n6C("n4-k-work", n6go("n4workouts"), "Streak", "Full weeks in a row", n6n(!n && N6SMP ? 8 : n), '<div class="n6-bx">' + L.map(x => '<i class="' + (x ? "n6-" + x : "") + '"></i>').join("") + "</div>");
   },
   strength(c) {
     const id = n6lift(c), k = "n4-k-rec"; if (!id) return N6SMP ? n6C(k, "", "Strength", "Back squat", n6n("92", "kg"), n6line([80, 81, 84, 84, 87, 86, 90, 92])) : n6C(k, n6go("n4workouts"), "Strength", "Heaviest set", n6no("Do a lift twice and its line starts here"));
@@ -102,10 +102,6 @@ const n6redden = h => n6red() ? h.replace(/class="([^"]*n4-k-weigh[^"]*)"/g, 'cl
   : /^n4(scale|wgrp)$/.test(k) && (PAGE || {}).tone === "b" ? h.replace(/class="([^"]*n4-k-scale[^"]*)"/g, 'class="$1" style="--c:var(--c-weigh)"') : h; }; }   // Scale weight opened inside Weigh-in stays peach
 { const _wc = n4wcalHTML; n4wcalHTML = function () { return n6redden(_wc.apply(this, arguments)); }; }
 { const _os = openSheet; openSheet = function (t, s, html, o) { return _os.call(this, t, s, typeof html === "string" && PAGE && (n6red() || PAGE.tone === "m") ? n6redden(html).replace('class="n4 n4-shc"', 'class="n4 n4-shc" style="--c-nav:var(--c-' + (n6red() ? "scale" : "body") + ')"') : html, o); }; }
-ACT.n6streak = () => {   // the streak lives in Progress, under Consistency
-  const b = $('#tabs [data-tab="progress"]') || tabBtns()[2]; if (!b) return; ACT.tab(b); let n = 0;
-  const go = () => { const m = $("#main"), e = m.querySelector(".w5-con2"); if (!e) { if (n++ < 40) setTimeout(go, 50); return; } const h = e.previousElementSibling || e; m.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 110), behavior: n6still() ? "auto" : "smooth" }); }; setTimeout(go, 220);
-};
 ACT.n6recs = () => n4psOpen(["rec"]);   // PRs opens the list of records, so the card's record is its first row
 ACT.n4body6 = () => openPage({ kind: "n4body", tone: "m" });
 { const _go = ACT.n4go; ACT.n4go = function (el) { if (!PAGE && el.dataset.k === "n4body") return ACT.n4body6(); return _go.apply(this, arguments); }; }
