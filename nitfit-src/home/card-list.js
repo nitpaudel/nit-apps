@@ -280,6 +280,15 @@ function warmCardSheet() {
   return (cardPictureCache.v = v);
 }
 
+// unpacks the pictures of the list before it is seen, so none of them is unpacked while the sheet slides
+const readyPictures = v =>
+  [...new Set(v.innerHTML.match(/pictures\/[^"')&]+/g))].map(u => {
+    const i = new Image();
+    i.src = u;
+    if (i.decode) i.decode().catch(() => {});
+    return i;
+  });
+
 // the sheet is put together while his finger still rests on a card or edit mode has just opened, so a tap only has to move it
 let readyCardSheet = null;
 function mountCardSheet() {
@@ -302,7 +311,7 @@ function mountCardSheet() {
   v.scrollTop = 0;
   bindCardSheetTouch(p);
   $$(".e6-st", v).forEach((e, i) => e.classList.toggle("e6-lat", i > 2));
-  readyCardSheet = { root, v };
+  readyCardSheet = { root, v, pictures: readyPictures(v) };
   return root;
 }
 function unmountCardSheet() {
@@ -322,13 +331,19 @@ function openCardSheet(id) {
       if (cardSheet && cardSheet.root === root) {
         root.classList.add("on");
         document.body.classList.add("e6dim");
-        setTimeout(() => {
-          $$(".e6-lat", root).forEach(e => e.classList.remove("e6-lat"));
-          if (cardSheet && cardSheet.root === root) coverHome(true);
-        }, 440); // the kinds below the screen are drawn when the sheet stands, all in one go
+        setTimeout(() => finishCardSheet(root), 560);
       }
     })
   ); // drawn first, then it moves: no dropped frame at the start
+}
+
+// The sheet stands: now the kinds below the screen are drawn, one per frame, and then what the sheet lies on goes out
+function finishCardSheet(root) {
+  if (!cardSheet || cardSheet.root !== root) return;
+  const next = $(".e6-lat", root);
+  if (!next) return coverHome(true);
+  next.classList.remove("e6-lat");
+  requestAnimationFrame(() => finishCardSheet(root));
 }
 
 // once the sheet stands, the cards and the tab bar it lies on are not drawn. This made the list twice as smooth to roll

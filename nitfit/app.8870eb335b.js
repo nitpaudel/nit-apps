@@ -10030,11 +10030,6 @@ setTimeout(function pic() {
 if (!editing || cardSheet) return;
 if (editing.drag) return void setTimeout(pic, 700);
 mountCardSheet();
-[...new Set(warmCardSheet().innerHTML.match(/[rn]\d\/[\w-]+\.\w+/g))].forEach(u => {
-const i = new Image();
-i.src = u;
-if (i.decode) i.decode().catch(() => {});
-});
 }, 650); // the list and its pictures are ready before he presses +
 return true;
 }
@@ -10326,7 +10321,7 @@ setTimeout(() => {
 if (holdMenu && holdMenu.root === root) mountCardSheet();
 }, 460);
 }
-function closeHoldMenu(then, fast) {
+function closeHoldMenu(then, fast, cardBack = 200) {
 const h = holdMenu;
 if (!h) {
 if (then) then();
@@ -10338,18 +10333,15 @@ setTimeout(() => {
 if (!cardSheet && !editing && !holdMenu) unmountCardSheet();
 }, 300);
 h.root.classList.remove("on");
+const showCard = () => (h.card.style.visibility = "");
 const end = () => {
-h.card.style.visibility = "";
 h.root.remove();
+if (fast || cardBack <= 200) showCard();
+if (then) then();
 };
-if (fast) {
-end();
-if (then) then();
-} else
-setTimeout(() => {
-end();
-if (then) then();
-}, 200);
+if (cardBack > 200) setTimeout(showCard, cardBack);
+if (fast) end();
+else setTimeout(end, 200);
 }
 ACT.e6hx = () => closeHoldMenu();
 ACT.e6hc = () => {
@@ -10357,7 +10349,7 @@ const id = holdMenu && holdMenu.id;
 if (!id) return;
 haptic();
 openCardSheet(id);
-closeHoldMenu();
+closeHoldMenu(null, false, holdMenu.card.getBoundingClientRect().top > 130 ? 620 : 200); // higher up, the sheet isn't there in time to cover the gap
 }; // the list starts at once, while the menu is still going away
 function pickBySliding(mn) {
 const hl = $(".e6-hl", mn),
@@ -10838,6 +10830,13 @@ k[2]() +
 .join("<hr>");
 return (cardPictureCache.v = v);
 }
+const readyPictures = v =>
+[...new Set(v.innerHTML.match(/pictures\/[^"')&]+/g))].map(u => {
+const i = new Image();
+i.src = u;
+if (i.decode) i.decode().catch(() => {});
+return i;
+});
 let readyCardSheet = null;
 function mountCardSheet() {
 if (readyCardSheet && readyCardSheet.v === (cardPictureCache && cardPictureCache.v) && readyCardSheet.root.isConnected)
@@ -10859,7 +10858,7 @@ document.body.appendChild(root);
 v.scrollTop = 0;
 bindCardSheetTouch(p);
 $$(".e6-st", v).forEach((e, i) => e.classList.toggle("e6-lat", i > 2));
-readyCardSheet = { root, v };
+readyCardSheet = { root, v, pictures: readyPictures(v) };
 return root;
 }
 function unmountCardSheet() {
@@ -10879,13 +10878,17 @@ requestAnimationFrame(() => {
 if (cardSheet && cardSheet.root === root) {
 root.classList.add("on");
 document.body.classList.add("e6dim");
-setTimeout(() => {
-$$(".e6-lat", root).forEach(e => e.classList.remove("e6-lat"));
-if (cardSheet && cardSheet.root === root) coverHome(true);
-}, 440); // the kinds below the screen are drawn when the sheet stands, all in one go
+setTimeout(() => finishCardSheet(root), 560);
 }
 })
 ); // drawn first, then it moves: no dropped frame at the start
+}
+function finishCardSheet(root) {
+if (!cardSheet || cardSheet.root !== root) return;
+const next = $(".e6-lat", root);
+if (!next) return coverHome(true);
+next.classList.remove("e6-lat");
+requestAnimationFrame(() => finishCardSheet(root));
 }
 function coverHome(on) {
 if (!on) {

@@ -291,11 +291,6 @@ function openEditMode() {
     if (!editing || cardSheet) return;
     if (editing.drag) return void setTimeout(pic, 700);
     mountCardSheet();
-    [...new Set(warmCardSheet().innerHTML.match(/[rn]\d\/[\w-]+\.\w+/g))].forEach(u => {
-      const i = new Image();
-      i.src = u;
-      if (i.decode) i.decode().catch(() => {});
-    });
   }, 650); // the list and its pictures are ready before he presses +
   return true;
 }
@@ -597,7 +592,8 @@ function openHoldMenu(card, x, y) {
       if (holdMenu && holdMenu.root === root) mountCardSheet();
     }, 460);
 }
-function closeHoldMenu(then, fast) {
+// cardBack: when the held card shows on Home again. That makes the phone draw Home anew, so it waits until a sheet that slides in stands
+function closeHoldMenu(then, fast, cardBack = 200) {
   const h = holdMenu;
   if (!h) {
     if (then) then();
@@ -609,18 +605,15 @@ function closeHoldMenu(then, fast) {
       if (!cardSheet && !editing && !holdMenu) unmountCardSheet();
     }, 300);
   h.root.classList.remove("on");
+  const showCard = () => (h.card.style.visibility = "");
   const end = () => {
-    h.card.style.visibility = "";
     h.root.remove();
-  };
-  if (fast) {
-    end();
+    if (fast || cardBack <= 200) showCard();
     if (then) then();
-  } else
-    setTimeout(() => {
-      end();
-      if (then) then();
-    }, 200);
+  };
+  if (cardBack > 200) setTimeout(showCard, cardBack);
+  if (fast) end();
+  else setTimeout(end, 200);
 }
 ACT.e6hx = () => closeHoldMenu();
 ACT.e6hc = () => {
@@ -628,7 +621,7 @@ ACT.e6hc = () => {
   if (!id) return;
   haptic();
   openCardSheet(id);
-  closeHoldMenu();
+  closeHoldMenu(null, false, holdMenu.card.getBoundingClientRect().top > 130 ? 620 : 200); // higher up, the sheet isn't there in time to cover the gap
 }; // the list starts at once, while the menu is still going away
 
 // a finger that slides over the menu lights up the row under it, and letting go picks that row, like Apple's
