@@ -1185,7 +1185,7 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 #mini .m19-i.e svg{position:static!important;inset:auto!important;transform:none!important;width:25px!important;height:25px!important;color:var(--mc,#fff)}
 
 /* ===== 15.22 day page (vPreview): Apple Fitness detail layout, nothing animates in ===== */
-.dp{padding:calc(var(--sat) + 6px) 16px 0;font-family:var(--sans);color:#fff;background:#000;min-height:100%}
+.dp{padding:calc(var(--sat) + 1px) 16px 0;font-family:var(--sans);color:#fff;background:#000;min-height:100%}
 .dp-nav{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center}
 .dp-hd{position:relative;min-height:150px;padding:10px 4px 0;overflow:visible}
 .dp-art{position:absolute;right:-8px;top:-2px;height:196px;width:auto;opacity:.92;pointer-events:none;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent),linear-gradient(90deg,transparent,#000 30%);-webkit-mask-composite:source-in;mask-image:linear-gradient(180deg,#000 62%,transparent);z-index:0}
@@ -1330,25 +1330,28 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 /* ===== 15.39 one workout from a list: a picture first, three numbers, one row per exercise, sets behind a tap ===== */
 .wl{position:relative;isolation:isolate;display:flow-root;min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
 /* 15.52: no coloured light behind the page any more (Nit). TEST: a = the sky of the hour he trained, b = a dark gym floor, c = plain */
-.wl-st{position:relative;margin:0 -16px}.wl-st .wl-bs{margin-left:0;margin-right:0}
-.n6-swl{height:330px}
-.n6-swl .n6-mo{width:30px;height:30px}
-.n6-swl .n6-air{-webkit-mask:linear-gradient(#000 74%,transparent 100%);mask:linear-gradient(#000 74%,transparent 100%)}
-.n6-swl .n6-gr{display:none}
-.wl-fl{position:absolute;left:0;right:0;top:0;bottom:-30px;pointer-events:none;background:
-  radial-gradient(58% 26px at 50% calc(100% - 66px),rgba(255,255,255,.17),rgba(255,255,255,.06) 50%,transparent 100%),
-  radial-gradient(75% 200px at 50% calc(100% - 96px),rgba(255,255,255,.10),rgba(255,255,255,.045) 45%,transparent 100%);
-  -webkit-mask:linear-gradient(#000,#000 calc(100% - 96px),rgba(0,0,0,.72) calc(100% - 84px),transparent);mask:linear-gradient(#000,#000 calc(100% - 96px),rgba(0,0,0,.72) calc(100% - 84px),transparent)}
-.wl-st.fl .wl-bs{height:auto;margin-top:0;padding:calc(var(--sat) + 14px) 0 44px;overflow:hidden;gap:0;-webkit-mask-image:none;mask-image:none}
-.wl-st.fl .wl-b{height:300px;margin:0 -4px;-webkit-box-reflect:below -19px linear-gradient(transparent 85%,rgba(0,0,0,.5))}
-.wl-st.fl .wl-bs.low{padding-top:calc(var(--sat) + 6px);-webkit-mask-image:linear-gradient(180deg,transparent 15%,#000 34%);mask-image:linear-gradient(180deg,transparent 15%,#000 34%)}
-.wl-st.fl .wl-bs.low .wl-b{height:480px;margin:-184px -32px 0;-webkit-clip-path:inset(0 20% -90px);clip-path:inset(0 20% -90px)}
+.wl-st{position:relative;display:flow-root;margin:0 -16px}.wl-st .wl-bs{margin-left:0;margin-right:0}
+.n6-swl{height:440px}
+.n6-swl .n6-air{background:none;-webkit-mask:linear-gradient(#000 70%,transparent 100%);mask:linear-gradient(#000 70%,transparent 100%)}
+.n6-swl .n6-mo{width:52px;height:52px}
+.n6-swl .n6-ml{width:190px;height:190px;margin:-95px 0 0 -95px}
+.n6-swl .n6-sun::before{box-shadow:0 0 calc(var(--r)*.8) var(--g1);-webkit-mask:none}
+/* b: three soft lights, no lines: one behind the body, a pool on the floor, and the feet's reflection. A body cut at the hips has no floor under it: it melts into the dark */
+.wl-fl{position:absolute;left:0;right:0;top:0;bottom:-26px;pointer-events:none;background:
+  radial-gradient(58% 24px at 50% calc(100% - 62px),rgba(255,255,255,.17),rgba(255,255,255,.06) 50%,transparent 100%),
+  radial-gradient(75% 200px at 50% calc(100% - 92px),rgba(255,255,255,.10),rgba(255,255,255,.045) 45%,transparent 100%);
+  -webkit-mask:linear-gradient(#000,#000 calc(100% - 92px),rgba(0,0,0,.72) calc(100% - 80px),transparent);mask:linear-gradient(#000,#000 calc(100% - 92px),rgba(0,0,0,.72) calc(100% - 80px),transparent)}
+.wl-st.fl.up .wl-fl{bottom:-120px;background:radial-gradient(66% 30px at 50% calc(100% - 34px),rgba(255,255,255,.13),rgba(255,255,255,.045) 50%,transparent 100%),radial-gradient(72% 190px at 50% 46%,rgba(255,255,255,.12),rgba(255,255,255,.05) 45%,transparent 100%);-webkit-mask:none;mask:none}
+.wl-st.fl:not(.up) .wl-bs{height:auto;margin-top:0;padding:calc(var(--sat) + 14px) 0 40px;overflow:hidden;gap:0;-webkit-mask-image:none;mask-image:none}
+.wl-st.fl:not(.up) .wl-b{height:300px;margin:0 -4px;-webkit-box-reflect:below -13px linear-gradient(transparent 85%,rgba(0,0,0,.46))}
+.wl-st.fl .wl-bs.low{padding-top:calc(var(--sat) + 6px)!important;-webkit-mask-image:linear-gradient(180deg,transparent 15%,#000 34%)!important;mask-image:linear-gradient(180deg,transparent 15%,#000 34%)!important}
+.wl-st.fl .wl-bs.low .wl-b{height:480px;margin:-184px -32px 0;-webkit-box-reflect:below -19px linear-gradient(transparent 85%,rgba(0,0,0,.5));-webkit-clip-path:inset(0 20% -90px);clip-path:inset(0 20% -90px)}
 .wl-nav{position:sticky;top:0;z-index:5;height:0}
 .wl-nav::before{content:"";position:absolute;left:-16px;right:-16px;top:0;height:calc(var(--sat) + 104px);--nb:#000;background:linear-gradient(var(--nb) calc(100% - 62px),color-mix(in srgb,var(--nb) 82%,transparent) calc(100% - 42px),color-mix(in srgb,var(--nb) 34%,transparent) calc(100% - 20px),transparent);opacity:0;transition:opacity .2s;pointer-events:none}
 .wl-nav.sc::before{opacity:1}
-.wl-nav b{position:absolute;left:56px;right:56px;top:calc(var(--sat) + 8px);font:600 17px/44px var(--sans);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
+.wl-nav b{position:absolute;left:56px;right:56px;top:calc(var(--sat) + 1px);font:600 17px/44px var(--sans);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .wl-nav.tt b{opacity:1}
-.wl-nav .gl8{position:absolute;left:0;top:calc(var(--sat) + 8px)}
+.wl-nav .gl8{position:absolute;left:0;top:calc(var(--sat) + 1px)}
 .wl-bs{position:relative;margin:0 -16px;display:flex;justify-content:center;overflow:hidden;pointer-events:none}
 .wl-b{position:relative;flex:none;aspect-ratio:600/1229}
 .wl-b img,.wl-b i{position:absolute;inset:0;width:100%;height:100%}

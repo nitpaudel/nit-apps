@@ -15,10 +15,10 @@ html[data-theme="light"]{
 }
 /* 15.52: since iOS 26 the iPhone lays its own fade and blur over the top of every app on the Home Screen, down to about 33 pt
    under the clock (measured on Nit's own screenshots: 47% there at 51 pt, 84% at 69, clear at 80). A page can't switch it off, so our
-   titles and buttons start 18 pt lower and stay sharp. n26 is set in index.tpl.html, only on an iPhone Home Screen with iOS 26 or later.
+   titles and buttons start 22 pt lower and stay sharp. n26 is set in index.tpl.html, only on an iPhone Home Screen with iOS 26 or later.
    --sat0 is the plain inset, for sheets that start at the clock */
 @property --sat{syntax:"<length>";inherits:true;initial-value:0px}
-html.n26{--nf:18px}
+html.n26{--nf:22px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none}
 body{font:16px/1.35 var(--sans);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

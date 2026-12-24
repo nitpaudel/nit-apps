@@ -1280,7 +1280,7 @@ function iwN4Build(key) {
   // the one plain line under the number: how the last workout moved, or when the best one was
   const step1 = () => { if (!prev) return "Your first time"; const a = best(last), b = best(prev), dk = Math.round((a.kg - b.kg) * 100) / 100, dr = a.reps - b.reps;
     return dk && !bw ? n4fmt(Math.abs(dk)) + " kg " + (dk > 0 ? "more" : "less") + " than last time" : dr ? Math.abs(dr) + (dr > 0 ? " more" : " fewer") + (Math.abs(dr) === 1 ? " rep" : " reps") + " than last time" : "Same as last time"; };
-  const note = L => { let q = L[0]; L.forEach(x => { if (iwHeavy([best(q), best(x)], bw) === best(x) || (val(best(x)) === val(best(q)) && best(x).reps >= best(q).reps)) q = x; }); return q === last ? step1() : "On " + day1(q.d).slice(4) + ". Last time " + (bw ? lvPl(best(last).reps, "rep") : iwKgT(best(last))); };
+  const note = L => { let q = L[0]; L.forEach(x => { if (iwHeavy([best(q), best(x)], bw) === best(x) || (val(best(x)) === val(best(q)) && best(x).reps >= best(q).reps)) q = x; }); return q === last ? step1() : "On " + day1(q.d).slice(4); };
   // the workouts under the graph, in month groups
   const rows = list => { const L = list.slice().reverse().slice(0, 14), n = {}; L.forEach(x => { const q = x.d.slice(0, 7); n[q] = (n[q] || 0) + x.n; });
     let out = "", mon = ""; L.forEach(x => { const q = x.d.slice(0, 7), t = iwDT(x.d);
@@ -2050,13 +2050,19 @@ function wlSets(L, e, x) {
     const r = (z.reps || 0) + (z.p ? "+" + z.p : ""), kg = z.kg && e.eq !== "bw", t = z.id === x.top.id && (L.length > 1 || x.pr), c = (t ? "t" : "") + (on[i] ? "" : " h");
     return "<i" + (c ? ' class="' + c.trim() + '"' : "") + "><b>" + (kg ? fmtKg(z.kg) + "<small>kg</small>" : r) + "</b><span>" + (kg ? r + (e.t ? " sec" : r === "1" ? " rep" : " reps") : e.t ? "sec" : r === "1" ? "rep" : "reps") + "</span></i>"; }).join("") + "</span>";
 }
-// 15.52: what stands behind the muscles. TEST: WLBG picks one of the three ideas
+// 15.52: what stands behind the muscles. TEST: WLBG picks one of the ideas
 let WLBG = "c";
+// a: the sun or the moon of the hour he trained, large, behind the body: in the morning on the left, later on the right, higher towards noon
+function wlSky(t, c) {
+  const q = n6sun(t), G = N6SKY.page, v = n6skyVars(G, q), up = c === "up", night = q.alt < -4, h = night ? Math.sin(Math.PI * n6cl(q.n)) : n6cl(Math.sin(Math.max(0, q.alt) * Math.PI / 180) / Math.sin(q.top * Math.PI / 180));
+  const right = night ? q.n > .5 : q.pm, lo = up ? 212 : 306, hi = up ? 158 : 190, r = 44 - 12 * h, x = (right ? 100 : 0) + (right ? -1 : 1) * (night ? 11 : up ? 17 + 9 * h : 12 + 5 * h);
+  Object.assign(v, { "--x": x + "%", "--mx": x + "%", "--y": (lo - (lo - hi) * h).toFixed(0) + "px", "--my": (up ? 172 : 210) + "px", "--r": r.toFixed(0) + "px", "--gr": "190px", "--h": "999px" });
+  return '<div class="n6-sky n6-fix n6-swl n6-on" style="' + n6st(v) + '"><div class="n6-air"><u></u><b>' + N6STARS.page.map(p => '<i style="left:' + p[0] + "%;top:" + p[1] + "%;width:" + p[2] + "px;height:" + p[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + n6halo(q, 26) + '"></i><i class="n6-sun"></i>' + n6moon(26, q.moon, q.south) + "</div></div>";
+}
 function wlStage(s, B) {
-  const box = '<div class="wl-bs ' + B.c + '">' + B.h + "</div>";
-  if (WLBG === "a" && B.h) { const t = new Date(sesTime(s).a || s.d + "T08:00:00").getTime(), q = n6sun(t), G = { hz: B.c === "up" ? 228 : 262, up: 104, x0: 46, x1: 54, r1: 17, r0: 27, gl: 190, m: 15 };
-    return '<div class="wl-st"><div class="n6-sky n6-fix n6-swl n6-on" style="' + n6st(n6skyVars(G, q)) + ";--h:" + G.hz + 'px"><div class="n6-air"><u></u><b>' + N6STARS.page.map(p => '<i style="left:' + p[0] + "%;top:" + p[1] + "%;width:" + p[2] + "px;height:" + p[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + n6halo(q, G.m) + '"></i><i class="n6-gr"></i><div class="n6-lo"><i class="n6-sun"></i>' + n6moon(G.m, q.moon, q.south) + "</div></div></div>" + box + "</div>"; }
-  if (WLBG === "b" && B.h) return '<div class="wl-st fl"><div class="wl-fl"></div>' + box + "</div>";
+  const box = '<div class="wl-bs ' + B.c + '">' + B.h + "</div>"; if (!B.h) return box;
+  if (WLBG === "a") return '<div class="wl-st">' + wlSky(new Date(sesTime(s).a || s.d + "T08:00:00").getTime(), B.c) + box + "</div>";
+  if (WLBG === "b") return '<div class="wl-st fl ' + B.c + '"><div class="wl-fl"></div>' + box + "</div>";
   return box;
 }
 const wlMoreT = n => "+" + n + (n === 1 ? " set" : " sets"), wlMore = L => L.length > 3 ? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + wlMoreT(L.length - 3) + "</span>" : "";
