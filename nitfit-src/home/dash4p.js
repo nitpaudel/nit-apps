@@ -1,5 +1,5 @@
 // ===== 14.8: Profile, Settings, Customize Dashboard, Body details (Nit, 14 Dec 2026) =====
-// Profile: a sheet from the round picture on the Dashboard, opens to about 80% (drag up for full).
+// Profile: a sheet from the round picture on the Dashboard (15.42: rebuilt after Apple's Account page).
 // Settings, Customize Dashboard and Body details are pages. Everything you change is saved with the
 // rest of your data (settings.upserted, key "n4"), so backups carry it too. Numbers are sample data.
 
@@ -25,6 +25,7 @@ function n4c() {   // everything 14.8 keeps, with defaults filled in
     notif: Object.assign({}, N4NOTIF0, c.notif || {}),
     conn: c.conn || {},
     goal: c.goal || 6, split: c.split || 6, rest: c.rest || 2, wkStart: c.wkStart || "sun", fb: c.fb || [],
+    app: Object.assign({ start: "dashboard", ask: false, recap: false, calm: false }, c.app || {}),   // 15.42: Settings, When NitFit opens and Less motion
   };
 }
 function n4save(patch) { const c = n4c(); Object.assign(c, patch); addEvent("settings.upserted", { n4: c }); }
@@ -138,107 +139,115 @@ function n4card(id, c) {
   return "";
 }
 
-// ---------- Profile sheet ----------
-let N4PS = null;   // {el, y, mode}
+// ---------- 15.42 Profile (Nit, 24 Dec: "completely new, like Apple's"): Apple's Account sheet ----------
+// Almost the full screen. A card with his picture and name, then short groups of rows. Every number is read from his own log.
+// Some rows open inside the sheet and slide in like Apple's (N4PSP), the rest open their page, and Back brings the sheet up again.
+// The e-mail line is his to type. It is kept on this iPhone only (N4MAILK): never in the log, a backup or the code.
+let N4PS = null;                                   // the views on the sheet, top one last: ["root", "rec"]; null = closed
+let N4PSRET = null;                                // a page was opened from the sheet: Back opens the sheet again on these views
+const N4MAILK = "nitfit:email";
+const n4mail = () => { try { return localStorage.getItem(N4MAILK) || ""; } catch (_) { return ""; } };
 function n4avatar(size) {
   const c = n4c(), av = S.settings.avatar, ini = (c.prof.name.trim().slice(0, 2) || "N").toUpperCase();   // "NI", as before
   return '<span class="n4-pav" style="width:' + size + "px;height:" + size + "px;font-size:" + Math.round(size * .4) + 'px">' + (av ? '<img src="' + av + '" alt="">' : esc(ini)) + "</span>";
 }
-function n4psBody() {
-  const c = n4c(), H = n4hist(), wk = n4thisWeek(), since = H.days[0] || N4TODAY, sp = since.split("-");
-  let h = '<div class="n4-psg"><i></i></div>'
-    + '<div class="n4-pstop"><button class="n4-circ" data-a="n4psClose" aria-label="Close">' + N4X + '</button><b class="n4-psu">' + esc(c.prof.user) + '</b><button class="n4-circ" data-a="n4set" aria-label="Settings">' + N4DOTS + "</button></div>";
-  // header, Instagram's order: picture on the left, name and the numbers beside it
-  h += '<div class="n4-pshead"><button class="n4-psav" data-a="n4editProf" aria-label="Edit profile">' + n4avatar(88) + "</button>"
-    + '<div class="n4-psr"><b class="n4-psn">' + esc(c.prof.name) + '</b><div class="n4-psst">'
-    + "<div><b>" + n4n(H.days.length) + "</b><span>workouts</span></div><div><b>" + n4n(H.sets) + "</b><span>sets</span></div><div><b>" + H.streak + "</b><span>week streak</span></div></div></div></div>";
-  h += '<p class="n4-psbio">Lifting since ' + N4MON[+sp[1] - 1] + " " + sp[0] + (c.prof.goal ? '<br><span class="n4-psgoal">Goal</span> ' + esc(c.prof.goal) : "") + "</p>";
-  h += '<div class="n4-psbtn"><button data-a="n4editProf">Edit profile</button><button data-a="n4share">Share profile</button></div>';
-  // Training year: every day of the last 26 weeks, one dot each (new orange; more sets, brighter)
-  const end = n4add(n4mon0(N4TODAY), 6), start = n4add(end, -181);
-  let dots = "", mon = "", trained = 0, run = 0, best = 0, lastM = -1, lastL = -9;
-  for (let wI = 0; wI < 26; wI++) {
-    const w0 = n4add(start, wI * 7), m = +w0.slice(5, 7) - 1; let any = false;
-    const lab = m !== lastM && wI < 24 && wI - lastL >= 3; if (lab) lastL = wI; mon += "<span>" + (lab ? N4MON[m].slice(0, 3) : "") + "</span>"; lastM = m;
-    for (let k = 0; k < 7; k++) {
-      const d = n4add(w0, k), s = H.day[d] || 0, lv = d > N4TODAY ? "n4-fu" : s >= 20 ? "n4-l3" : s >= 12 ? "n4-l2" : s ? "n4-l1" : "";
-      if (s && d <= N4TODAY) { trained++; any = true; }
-      dots += '<i class="' + lv + (d === N4TODAY ? " n4-td" : "") + '" style="grid-column:' + (wI + 1) + ";grid-row:" + (k + 1) + '"></i>';
-    }
-    if (any) { run++; best = Math.max(best, run); } else if (w0 <= N4TODAY) run = 0;
-  }
-  h += '<div class="n4-pscard"><b class="n4-pst">Training year</b><span class="n4-pss">Last 26 weeks</span><div class="n4-tym">' + mon + '</div><div class="n4-ty n4-k-nav">' + dots + "</div>"
-    + '<p class="n4-tyx">You trained <b>' + trained + " days</b>. Your longest run is <b>" + best + " weeks</b> in a row.</p></div>";
-  return h + '<div style="height:calc(env(safe-area-inset-bottom) + 40px)"></div>';
+const n4dtxt = d => { const x = n4dt(d); return x.getDate() + " " + N4MON[x.getMonth()].slice(0, 3) + (x.getFullYear() !== n4dt(N4TODAY).getFullYear() ? " " + x.getFullYear() : ""); };
+const n4wkOf = k => { const a = n4add(n4mon0(N4TODAY), -7 * k); return [...Array(7)].map((_, i) => n4add(a, i)); };   // 0 = this week, 1 = last week
+const n4done = ses => ses.filter(s => sessionSets(s.id).length);
+const n4push = (t, val, v) => n4row(t, val, "n4psGo", { attr: ' data-v="' + v + '"' }), n4open = (t, val, k, r) => n4row(t, val, "n4psPage", { attr: ' data-k="' + k + '"' + (r ? ' data-r="' + r + '"' : "") });
+const n4recs = () => { const B = n4hist().best; return Object.keys(B).filter(n => B[n].kg > 0).map(n => ({ n, d: B[n].d, kg: B[n].kg })).sort((a, b) => a.d < b.d ? 1 : a.d > b.d ? -1 : b.kg - a.kg); };
+// the days a round number was reached, from his own log
+function n4miles() {
+  const S0 = finSessions(), H = n4hist(), W = Object.keys(n4wmap()).filter(d => d <= N4TODAY).sort();
+  const at = (steps, list) => { const got = steps.filter(n => list.length >= n).map(n => [n, list[n - 1]]), nx = steps.find(n => list.length < n); return { got, nx, left: nx ? nx - list.length : 0 }; };
+  const sets = []; H.days.forEach(d => { for (let i = 0; i < H.day[d]; i++) sets.push(d); });
+  let run = [], best = []; if (H.days.length) for (let w = n4mon0(H.days[0]); w <= N4TODAY; w = n4add(w, 7)) { const e = n4add(w, 6), l = H.days.filter(d => d >= w && d <= e); if (l.length) { run.push(l[0]); if (run.length > best.length) best = run.slice(); } else run = []; }
+  return [["Workouts", "workouts", at([1, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000], S0.map(s => s.d))], ["Sets", "sets", at([100, 500, 1000, 2500, 5000, 7500, 10000, 15000, 20000], sets)],
+    ["Weeks in a row", "weeks", at([4, 8, 12, 26, 39, 52, 78, 104], best)], ["Weigh-ins", "weigh-ins", at([10, 50, 100, 200, 300, 365, 500, 730], W)]];
 }
-function n4psOpen(full) {
+const N4PSP = {
+  root: ["Account", () => {
+    const c = n4c(), H = n4hist(), ses = finSessions(), m = n4wmap(), lw = Object.keys(m).filter(d => d <= N4TODAY).sort().pop(), wk = new Set(n4done(lvSes(n4wkOf(0))).map(s => s.d)).size, since = H.days[0], got = n4miles().reduce((a, x) => a + x[2].got.length, 0);
+    const sub = n4mail() || (since ? "Lifting since " + N4MON[+since.slice(5, 7) - 1] + " " + since.slice(0, 4) : "Tap to add your details");
+    return '<div class="n4-sgp"><button class="n4-pame" data-a="n4psGo" data-v="me">' + n4avatar(56) + '<span class="n4-st">' + esc(c.prof.name) + "<small>" + esc(sub) + "</small></span>" + N4RCH + "</button></div>"
+      + n4grp(n4open("Settings", "", "n4set"))
+      + n4grp(n4open("Workouts", n4n(ses.length), "n4workouts", "Y") + n4open("Sets", n4n(H.sets), "n4sets", "Y") + n4push("Personal records", n4n(n4recs().length), "rec") + n4push("Milestones", n4n(got), "mile"))
+      + n4grp(n4open("Weekly goal", wk + " of " + c.goal, "n4goal") + n4push("Last week", lvPl(n4done(lvSes(n4wkOf(1))).length, "workout"), "week") + n4open("Goal weight", c.body.wg ? (lw ? m[lw].toFixed(1) + " of " : "") + n4fmt(c.body.wg) + " kg" : "Add", "n4body"))
+      + n4grp(n4row("Share my training", "", "n4share", { blue: true }) + n4row("Save a backup file", "", "exportFile", { blue: true }));
+  }],
+  me: ["Your details", () => { const p = n4c().prof;
+    const f = (l, k, v, more) => '<label class="n4-sr n4-pfl"><span>' + l + '</span><input data-pf="' + k + '" value="' + esc(v) + '" ' + more + "></label>";
+    return '<button class="n4-paph" data-a="pickAvatar">' + n4avatar(104) + "<span>" + (S.settings.avatar ? "Change photo" : "Add a photo") + "</span></button>"
+      + n4grp(f("Name", "name", p.name, 'placeholder="Your name" autocomplete="off" maxlength="40"') + f("Goal", "goal", p.goal, 'placeholder="What you train for" autocomplete="off" maxlength="60"'))
+      + n4grp(f("Email", "mail", n4mail(), 'type="email" inputmode="email" placeholder="Add" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"'), "", "Shown under your name. It stays on this iPhone and is never in a backup."); }],
+  rec: ["Personal records", () => { const R = n4recs();
+    return R.length ? '<p class="n4-sgh">Newest first</p><div class="n4-sgp">' + R.map(x => n4row(esc(x.n), n4fmt(x.kg) + " kg", "n4psRec", { attr: ' data-x="' + esc(x.n) + '"', sub: n4dtxt(x.d) })).join("") + '</div><p class="n4-sgf">The heaviest weight you have lifted on each exercise, and the day you first did it.</p>'
+      : '<p class="n4-pno">Your heaviest lift on every exercise shows up here.</p>'; }],
+  mile: ["Milestones", () => n4miles().map(([t, u, x]) => n4grp((x.nx ? n4row(x.nx === 1 ? "First workout" : n4n(x.nx) + " " + u, n4n(x.left) + " to go", null) : "") + x.got.slice(-4).reverse().map(g => n4row(g[0] === 1 ? "First workout" : n4n(g[0]) + " " + u, n4dtxt(g[1]), null)).join(""), t)).join("")],
+  week: ["Last week", () => {
+    const ds = n4wkOf(1), pv = n4wkOf(2), ses = n4done(lvSes(ds)), x = lvMonSum(ses), y = lvMonSum(n4done(lvSes(pv))), m = n4wmap(), w = lvMean(m, ds), w0 = lvMean(m, pv), df = w != null && w0 != null ? Math.round((w - w0) * 10) / 10 : null;
+    const nr = n4recs().filter(r => ds.includes(r.d)), hm = v => v >= 60 ? Math.floor(v / 60) + " h" + (v % 60 ? " " + v % 60 + " min" : "") : v + " min", ch = (a, b, u) => a === b ? "Same as the week before" : Math.abs(a - b) + " " + (u || "") + (a > b ? "more" : "less") + " than the week before";
+    let h = '<p class="n4-sgh">' + lvSpan(ds) + '</p><div class="n4-sgp">' + n4row("Workouts", n4n(ses.length), null, { sub: ch(ses.length, n4done(lvSes(pv)).length) }) + n4row("Sets", n4n(x.sets), null, { sub: ch(x.sets, y.sets) }) + n4row("Time trained", hm(Math.round(ses.reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0))), null)
+      + n4row("Average weight", w == null ? "--" : w.toFixed(1) + " kg", null, df == null ? {} : { sub: df > 0 ? "Up " + df.toFixed(1) + " kg" : df < 0 ? "Down " + (-df).toFixed(1) + " kg" : "Same as the week before" }) + "</div>";
+    if (nr.length) h += '<p class="n4-sgh">New records</p><div class="n4-sgp">' + nr.map(r => n4row(esc(r.n), n4fmt(r.kg) + " kg", "n4psRec", { attr: ' data-x="' + esc(r.n) + '"' })).join("") + "</div>";
+    if (ses.length) h += '<p class="n4-sgh">Workouts</p><div class="n4-sgp">' + ses.slice().reverse().map(s => n4row(N4WD[n4dt(s.d).getDay()], lvPl(sessionSets(s.id).filter(z => !z.w).length, "set"), "n4psSes", { attr: ' data-id="' + esc(s.id) + '"', sub: esc(s.name || "") })).join("") + "</div>";
+    return h; }] };
+// draw the top view; dir 1 slides it in from the right, -1 from the left, like Apple's
+function n4psDraw(dir) {
+  const root = $("#n4ps"); if (!root || !N4PS) return; const v = N4PS[N4PS.length - 1], inn = $(".n4-psin", root), P = N4PSP[v];
+  $(".n4-psh", root).innerHTML = N4PS.length > 1 ? '<button class="n4-circ" data-a="n4psBack" aria-label="Back">' + N4BACK + "</button><b>" + P[0] + "</b><span></span>" : '<button class="n4-circ" data-a="n4psClose" aria-label="Close">' + N4X + "</button><b>" + P[0] + "</b><span></span>";
+  inn.innerHTML = '<div class="n4-psv" data-v="' + v + '">' + P[1]() + "</div>"; inn.scrollTop = 0;
+  if (dir && inn.firstChild.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches) [inn.firstChild, $(".n4-psh b", root)].forEach((e, i) => e.animate([{ transform: "translateX(" + dir * (i ? 40 : 90) + "px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" }));
+}
+function n4psOpen(views) {
   let root = $("#n4ps");
   if (!root) {
     root = document.createElement("div"); root.id = "n4ps";
-    root.innerHTML = '<div class="n4-psscrim" data-a="n4psClose"></div><div class="n4 n4-pssheet"><div class="n4-psin"></div></div>';
-    document.body.appendChild(root); n4psDrag(root);
+    root.innerHTML = '<div class="n4-psscrim" data-a="n4psClose"></div><div class="n4 n4-pssheet"><div class="n4-psh"></div><div class="n4-psin"></div></div>';
+    document.body.appendChild(root); n4psDrag(root); void root.offsetHeight;
   }
-  const sh = $(".n4-pssheet", root), inn = $(".n4-psin", sh);
-  inn.innerHTML = n4psBody(); inn.scrollTop = 0;
-  root.classList.add("on"); sh.style.transition = ""; n4psSet(full ? "full" : "mid");
-  haptic(); ringAnim(inn);
-}
-function n4psSet(mode) {
-  const root = $("#n4ps"); if (!root) return; const sh = $(".n4-pssheet", root);
-  N4PS = mode; sh.classList.toggle("n4-full", mode === "full");
-  sh.style.transform = mode === "full" ? "translateY(0)" : "translateY(var(--psmid))";
+  N4PS = Array.isArray(views) ? views : ["root"]; N4PSRET = null; n4psDraw(0); const sh = $(".n4-pssheet", root); sh.style.transition = ""; sh.style.transform = "translateY(0)"; root.classList.add("on"); haptic();
 }
 function n4psClose() {
-  const root = $("#n4ps"); if (!root) return; const sh = $(".n4-pssheet", root);
+  const root = $("#n4ps"); if (!root || !N4PS) return; n4psKeep(); const sh = $(".n4-pssheet", root);
   sh.style.transition = ""; sh.style.transform = "translateY(110%)"; root.classList.remove("on"); N4PS = null;
 }
-// drag the sheet by its top part: up to full, down to the middle or away. Content pulled down at its top drags too.
+// what he typed is kept when he leaves the box, goes back or closes the sheet
+function n4psKeep() {
+  const f = [...document.querySelectorAll("#n4ps [data-pf]")]; if (!f.length) return; const v = {}; f.forEach(i => { v[i.dataset.pf] = i.value.trim(); });
+  try { v.mail ? localStorage.setItem(N4MAILK, v.mail) : localStorage.removeItem(N4MAILK); } catch (_) {}
+  const p = n4c().prof, name = v.name || p.name; if (name !== p.name || v.goal !== p.goal) { n4save({ prof: Object.assign({}, p, { name, goal: v.goal }) }); if (!PAGE) render(); }
+}
+document.addEventListener("change", e => { if (e.target.matches && e.target.matches("#n4ps [data-pf]")) n4psKeep(); });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches && e.target.matches("#n4ps [data-pf]")) e.target.blur(); });
+// pull the sheet down by its top, or by its content when that is at the top, to close it
 function n4psDrag(root) {
-  const sh = $(".n4-pssheet", root); let y0 = null, base = 0, dy = 0, fromTop = false, t0 = 0;
-  const mid = () => window.innerHeight * .2;
-  sh.addEventListener("touchstart", e => {
-    const inn = $(".n4-psin", sh); fromTop = !!e.target.closest(".n4-psg,.n4-pstop");
-    if (!fromTop && (inn.scrollTop > 0 || e.target.closest("input,textarea"))) { y0 = null; return; }
-    y0 = e.touches[0].clientY; dy = 0; t0 = Date.now(); base = N4PS === "full" ? 0 : mid();
-  }, { passive: true });
+  const sh = $(".n4-pssheet", root), inn = $(".n4-psin", sh); let y0 = null, x0 = 0, dy = 0, head = false, t0 = 0, go = false;
+  sh.addEventListener("touchstart", e => { head = !!e.target.closest(".n4-psh"); if (e.target.closest("input") || !head && inn.scrollTop > 0) { y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); go = false; }, { passive: true });
   sh.addEventListener("touchmove", e => {
     if (y0 == null) return; dy = e.touches[0].clientY - y0;
-    const inn = $(".n4-psin", sh);
-    if (!fromTop && (dy < 0 && N4PS === "full")) { y0 = null; return; }      // let the content scroll up
-    if (!fromTop && dy < 0 && N4PS === "mid") { inn.style.overflow = "hidden"; }
-    const y = Math.max(0, base + dy); sh.style.transition = "none"; sh.style.transform = "translateY(" + (y < 0 ? y / 3 : y) + "px)";
-    if (e.cancelable) e.preventDefault();
+    if (!go) { if (dy < -3 && !head || Math.abs(e.touches[0].clientX - x0) > Math.abs(dy) + 4) { y0 = null; return; } if (dy < 6) return; go = true; }
+    sh.style.transition = "none"; sh.style.transform = "translateY(" + Math.max(0, dy) + "px)"; if (e.cancelable) e.preventDefault();
   }, { passive: false });
-  sh.addEventListener("touchend", () => {
-    if (y0 == null) return; y0 = null; const inn = $(".n4-psin", sh); inn.style.overflow = "";
-    sh.style.transition = ""; const v = dy / Math.max(1, Date.now() - t0), y = base + dy;
-    if (y > mid() + 120 || v > .9) n4psClose();
-    else if (y < mid() * .5 || v < -.5) n4psSet("full");
-    else n4psSet("mid");
-  });
+  const up = () => { if (y0 == null) return; y0 = null; if (!go) return; sh.style.transition = ""; if (dy > 130 || dy / Math.max(1, Date.now() - t0) > .8 && dy > 30) n4psClose(); else sh.style.transform = "translateY(0)"; };
+  sh.addEventListener("touchend", up); sh.addEventListener("touchcancel", up);
 }
-ACT.n4acct = () => n4psOpen(false);
+ACT.n4acct = () => n4psOpen();
 ACT.n4psClose = () => n4psClose();
-let N4PSRET = false;   // back from Settings opens the profile again
-ACT.n4set = () => { const fromPs = !!N4PS; n4psClose(); N4PSRET = fromPs; openPage({ kind: "n4set" }); };
+ACT.n4psGo = el => { if (!N4PS) return; haptic(); N4PS.push(el.dataset.v); n4psDraw(1); };
+ACT.n4psBack = () => { if (!N4PS || N4PS.length < 2) return n4psClose(); haptic(); n4psKeep(); N4PS.pop(); n4psDraw(-1); };
+const n4psLeave = f => { const v = N4PS; haptic(); n4psClose(); f(); N4PSRET = PAGE ? v : null; };   // open a page from the sheet
+ACT.n4psPage = el => n4psLeave(() => { const k = el.dataset.k; if (el.dataset.r && N4P[k]) { const st = n4st(k); st.r = el.dataset.r; st.pick = null; } openPage({ kind: k }); });
+ACT.n4psRec = el => n4psLeave(() => ACT.n4exd(el));
+ACT.n4psSes = el => n4psLeave(() => ACT.wlogOpen(el));
+ACT.n4set = () => n4psLeave(() => openPage({ kind: "n4set" }));
 ACT.n4share = () => {
-  const c = n4c(), H = n4hist(), t = c.prof.name + " on NitFit: " + n4n(H.days.length) + " workouts, " + n4n(H.sets) + " sets, " + H.streak + " week streak.";
+  const c = n4c(), H = n4hist(), t = c.prof.name + " on NitFit: " + lvPl(finSessions().length, "workout") + ", " + lvPl(H.sets, "set") + ", " + lvPl(H.streak, "week") + " in a row.";
   if (navigator.share) navigator.share({ title: c.prof.name, text: t }).catch(() => {});
   else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast("Copied to share"), () => toast(t));
 };
-ACT.n4editProf = () => {
-  const c = n4c().prof;
-  n4openSheet("Edit profile", "", '<div class="n4-ed"><button class="n4-edav" data-a="pickAvatar">' + n4avatar(72) + "<span>Change photo</span></button>"
-    + '<label>Name<input id="n4pfN" value="' + esc(c.name) + '" autocomplete="name"></label><label>Username<input id="n4pfU" value="' + esc(c.user) + '" autocapitalize="none"></label>'
-    + '<label>Goal<input id="n4pfG" value="' + esc(c.goal) + '" placeholder="What you are training for"></label><button class="n4-edsave" data-a="n4profSave">Save</button></div>');
-};
-ACT.n4profSave = () => {
-  const n = $("#n4pfN").value.trim(), u = $("#n4pfU").value.trim().replace(/^@/, "").replace(/\s+/g, ""), g = $("#n4pfG").value.trim();
-  if (!n) return toast("Add your name");
-  n4save({ prof: { name: n, user: u || "you", goal: g } }); haptic(); closeSheet(); render(); if (N4PS) n4psOpen(N4PS === "full");
-};
-// a new photo also shows on the profile and the Dashboard
-(function () { const b = ACT.pageBack; ACT.pageBack = el => { b(el); if (!PAGE && N4PSRET) { N4PSRET = false; n4psOpen(false); } }; })();
+{ const b = ACT.pageBack; ACT.pageBack = function () { const r = b.apply(this, arguments); if (!PAGE && N4PSRET) n4psOpen(N4PSRET); return r; }; }
+{ const _rp = renderPage; renderPage = function () { if (!PAGE && N4PSRET) { const v = N4PSRET; setTimeout(() => { if (N4PSRET === v && !PAGE) N4PSRET = null; }, 0); } return _rp.apply(this, arguments); }; }   // left the page another way (a tab): forget the sheet
 
 // ---------- pages ----------
 const N4V = {};
@@ -258,19 +267,83 @@ N4V.n4set = () => {
   b += n4grp(n4row("Body details", c.body.h + " cm", "n4go", { attr: ' data-k="n4body"' }) + n4row("Muscles", c.mus.map(k => N4MUS[k]).slice(0, 2).join(", ") + (c.mus.length > 2 ? " +" + (c.mus.length - 2) : ""), "n4go", { attr: ' data-k="n4mus"' })
     + n4row("Weekly goal", c.goal + " workouts", "n4go", { attr: ' data-k="n4goal"' }) + n4row("Training split", c.split + " days", "n4go", { attr: ' data-k="n4split"' }) + n4row("Rest timer", c.rest + " min", "n4go", { attr: ' data-k="n4rest"' }));
   b += n4grp(n4row("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) + n4row("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") + n4row("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst"));
-  const nc = N4CONN.filter(x => c.conn[x[0]]).length;
+  const tg = (k, l, sub) => n4row(l, "", null, { sub, right: n4tog(c.app[k], "n4apptog", k) });
+  b += n4grp(n4row("Open on", N4STARTS.find(x => x[0] === c.app.start)[1], "n4start") + tg("ask", "Morning weigh-in", "The ruler comes up by itself before noon until today's weight is in") + tg("recap", "Weekly recap", "Last week in numbers, the first time you open NitFit in a new week"), "When NitFit opens");
+  b += n4grp(tg("calm", "Less motion", "Pages, graphs and rings are just there, with no moving in"), "Look");
   // 14.9 (Nit): only WHOOP and Apple Health here, the rest one tap deeper
   c.conn.fitbit = typeof n4gh === "function" && !!n4gh().on;
   const top2 = N4CONN.filter(x => x[0] === "whoop" || x[0] === "apple"), more = N4CONN.filter(x => !top2.includes(x) && c.conn[x[0]]).length;
   b += n4grp(top2.map(x => n4row(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", { attr: ' data-k="' + x[0] + '"', right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>' })).join("")
     + n4row("More apps to connect", more ? more + " connected" : "", "n4go", { attr: ' data-k="n4conns"' }), "Connections", "Tap Connect and NitFit starts reading your steps, sleep and heart rate.");
   b += n4grp(n4row("Back up my data", "", "backup", { blue: true, sub: esc(st.t || "") }) + n4row("Save a backup file", "", "exportFile", { blue: true }) + n4row("Load a backup file", "", "importFile", { blue: true })
+    + n4row("Export to a spreadsheet", "", "n4csv", { blue: true }) + n4row("Storage", "", "n4go", { attr: ' data-k="n4sto"' })
     + n4row("Delete account", "", "n4del", { blue: true }), "Your data");
-  b += n4grp(n4row("Send feedback", "", "n4go", { blue: true, attr: ' data-k="n4fb"' }));
+  b += n4grp(n4row("Check for a new version", APP_VERSION, "n4upd", { blue: true }) + n4row("Send feedback", "", "n4go", { blue: true, attr: ' data-k="n4fb"' }));
   b += n4foot();
   return n4pg("n4set", "Settings", b);
 };
-ACT.n4set2 = ACT.n4set;
+
+// ---------- 15.42 new in Settings (Nit, 24 Dec: "add more features"). Each one works on its own in the home-screen app, and all of
+// them start off, so nothing looks different until he switches it on ----------
+const N4STARTS = [["dashboard", "Home"], ["workout", "Workout"], ["levels", "Progress"]];
+ACT.n4start = () => { const cur = n4c().app.start;
+  n4openSheet("Open NitFit on", "", '<div class="n4-pk1">' + N4STARTS.map(x => '<button class="n4-sr" data-a="n4startset" data-v="' + x[0] + '"><span class="n4-st">' + x[1] + "</span>" + (cur === x[0] ? N4CHK : "") + "</button>").join("") + "</div>"); };
+ACT.n4startset = el => { const c = n4c(); n4save({ app: Object.assign(c.app, { start: el.dataset.v }) }); haptic(); closeSheet(); renderPage(true); };
+ACT.n4apptog = el => { const c = n4c(), k = el.dataset.k; c.app[k] = !c.app[k]; n4save({ app: c.app }); n4calm(); haptic(); renderPage(true); };
+// Less motion: pages, graphs and rings are simply there. The code asks matchMedia before it moves something, so it gets the same answer
+// as with the iPhone's own Reduce Motion
+{ const mm = window.matchMedia.bind(window); window.matchMedia = q => { const r = mm(q); return /prefers-reduced-motion: *reduce/.test(q) && document.documentElement.classList.contains("n4calm") ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} } : r; }; }
+function n4calm() { document.documentElement.classList.toggle("n4calm", !!n4c().app.calm); }
+// once when NitFit has read its log (boot, app/ui.js), before the first screen
+function n4boot() { const a = n4c().app; n4calm(); if (N4STARTS.some(x => x[0] === a.start)) TAB = a.start; setTimeout(n4greet, 1100); }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(n4greet, 700); });
+// the ruler in the morning, or last week's recap, each at most once
+function n4greet() {
+  if (document.visibilityState !== "visible" || PAGE || SHEET || N4PS || $("#n4cal") || $("#n4lp") || activeSession()) return;
+  const a = n4c().app, t = today(), h = new Date().getHours(), was = k => { try { return localStorage.getItem(k); } catch (_) { return t; } }, now = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
+  if (a.ask && h >= 4 && h < 12 && !S.weights[t] && was("nitfit:asked") !== t) { now("nitfit:asked", t); return ACT.n4wlog(); }
+  const w = n4mon0(t); if (a.recap && was("nitfit:recap") !== w && n4done(lvSes(n4wkOf(1))).length) { now("nitfit:recap", w); n4psOpen(["root", "week"]); }
+}
+// a spreadsheet file: one row a set, or one row a weigh-in. Opens in Numbers, Excel and Google Sheets
+ACT.n4csv = () => n4openSheet("Export to a spreadsheet", "", '<div class="n4-pk1">' + [["sets", "Workouts", lvPl(n4hist().sets, "set")], ["kg", "Weigh-ins", lvPl(Object.keys(n4wmap()).length, "day")]].map(x => '<button class="n4-sr" data-a="n4csvgo" data-v="' + x[0] + '"><span class="n4-st">' + x[1] + "</span><em>" + x[2] + "</em></button>").join("")
+  + '</div><p class="hint" style="margin-top:12px">Makes a file that opens in Numbers, Excel or Google Sheets.</p>');
+function n4csvText(k) {
+  const q = v => { v = v == null ? "" : String(v); if (/^[=+@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, L = [];
+  if (k === "kg") { const m = n4wmap(); L.push(["Date", "Weight (kg)"]); Object.keys(m).sort().forEach(d => L.push([d, m[d]])); }
+  else { L.push(["Date", "Workout", "Exercise", "Set", "Weight (kg)", "Reps", "Partial reps", "Reps left"]);
+    finSessions().forEach(s => { const no = {}; sessionSets(s.id).filter(x => !x.w).forEach(x => { no[x.exId] = (no[x.exId] || 0) + 1; L.push([s.d, s.name || "", lvExName(x.exId), no[x.exId], x.kg || 0, x.reps, x.p || 0, x.rir == null ? "" : x.rir]); }); }); }
+  return "\ufeff" + L.map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
+}
+ACT.n4csvgo = async el => {
+  const k = el.dataset.v, name = "nitfit-" + (k === "kg" ? "weigh-ins" : "workouts") + "-" + today() + ".csv", f = new File([n4csvText(k)], name, { type: "text/csv" }); haptic();
+  try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return closeSheet(); } } catch (e) { if (e && e.name === "AbortError") return; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(f); a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 20000); closeSheet();
+};
+// what is saved on this iPhone, and how safe it is
+let N4STO = null;
+N4V.n4sto = () => {
+  const st = syncStatus(), o = N4STO || {}, days = Object.keys(n4wmap()).length, first = n4hist().days[0];
+  if (!N4STO) n4stoRead();
+  return n4pg("n4sto", "Storage", n4grp(n4row("Workouts", n4n(finSessions().length), null) + n4row("Sets", n4n(n4hist().sets), null) + n4row("Weigh-ins", n4n(days), null) + (first ? n4row("First workout", n4dtxt(first), null) : ""), "Saved on this iPhone")
+    + n4grp(n4row("Space used", o.mb == null ? "" : o.mb < .1 ? "Under 0.1 MB" : o.mb.toFixed(1) + " MB", null) + n4row("Kept when space runs low", o.keep == null ? "" : o.keep ? "Yes" : "No", null) + (o.keep === false ? n4row("Ask iPhone to keep it", "", "n4stokeep", { blue: true }) : ""), "", "NitFit lives on this iPhone. Deleting the app from your Home Screen deletes this log too, so save a backup first.")
+    + n4grp(n4row("Backup", esc(st.t || ""), null) + n4row("Save a backup file", "", "exportFile", { blue: true })));
+};
+async function n4stoRead() {
+  const o = {}; try { const e = await navigator.storage.estimate(); o.mb = (e.usage || 0) / 1048576; } catch (_) {} try { o.keep = await navigator.storage.persisted(); } catch (_) {}
+  N4STO = o; if (PAGE && PAGE.kind === "n4sto") renderPage(true);
+}
+ACT.n4stokeep = async () => { let y = false; try { y = await navigator.storage.persist(); } catch (_) {} haptic(); toast(y ? "Your log is kept" : "iPhone said no for now. Keep a backup file"); N4STO = null; if (PAGE && PAGE.kind === "n4sto") renderPage(true); };
+// look for a newer NitFit now, not at the next open
+ACT.n4upd = async el => {
+  const em = el && el.querySelector("em"), say = t => { if (em) em.textContent = t; }; haptic(); say("Checking");
+  try { if ("serviceWorker" in navigator) { const r = await navigator.serviceWorker.getRegistration(); if (r) r.update().catch(() => {}); }
+    const t = await (await fetch("index.html?nfcheck=" + Date.now(), { cache: "no-store" })).text(), m = /app\.([0-9a-f]{10})\.js/.exec(t), cur = [...document.scripts].map(s => /app\.([0-9a-f]{10})\.js/.exec(s.src)).find(Boolean);
+    if (!m || !cur) throw 0; if (m[1] === cur[1]) { say("Up to date"); return toast("You have the newest NitFit"); }
+    if (activeSession()) { say("New version"); return toast("A new version is ready. Finish your workout first"); }
+    say("Updating"); setTimeout(() => location.reload(), 500);
+  } catch (_) { say(APP_VERSION); toast("Could not check. Are you online?"); }
+};
+
 // 14.9: footer, a copyright line, who built it, and Nit's links (LinkedIn, X, Instagram)
 const N4SOC = [
   ["linkedin", "LinkedIn", "https://linkedin.com/in/nitpaudel", '<rect width="24" height="24" rx="5" fill="#0A66C2"/><path fill="#fff" d="M6.2 9.4h2.6V18H6.2zM7.5 5.3a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zM10.4 9.4h2.5v1.2h.04c.35-.66 1.2-1.36 2.47-1.36 2.64 0 3.13 1.74 3.13 4V18h-2.6v-4.2c0-1 0-2.28-1.39-2.28-1.39 0-1.6 1.09-1.6 2.2V18h-2.6z"/>'],
@@ -635,8 +708,7 @@ ACT.pickAvatar = () => {
         const c = document.createElement("canvas"), N = 320, k = Math.min(im.width, im.height); c.width = c.height = N;
         c.getContext("2d").drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 0, 0, N, N); URL.revokeObjectURL(u);
         addEvent("settings.upserted", { avatar: c.toDataURL("image/jpeg", .85) }); haptic();
-        $$(".n4-edav .n4-pav").forEach(a => { a.outerHTML = n4avatar(72); });          // the Edit profile sheet
-        const keepPs = N4PS; render(); if (keepPs) n4psOpen(keepPs === "full");        // the Dashboard picture and the profile
+        n4psKeep(); render(); n4psDraw(0);        // the Dashboard picture and the profile
         toast("Photo updated");
       };
       im.onerror = () => { URL.revokeObjectURL(u); toast("That picture could not be opened"); };

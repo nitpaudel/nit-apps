@@ -5,9 +5,9 @@ def post(h):
     h = re.sub(r'<nav class="tabs">.*?</nav>', '', h, flags=re.S)
     h = re.sub(r'href="[^"]*" data-back="[^"]*"', 'data-a="pageBack"', h)
     # weight logging buttons open the app's real weigh-in sheet
-    h = h.replace('<a class="circ" href="#" aria-label="Add weight">', '<a class="circ" data-a="weightSheet" aria-label="Add weight">')
-    h = h.replace('<a class="pill c" href="#">Add weight</a>', '<a class="pill c" data-a="weightSheet">Add weight</a>')
-    h = h.replace('<a class="pill c" href="a-scale.html">Log today</a>', '<a class="pill c" data-a="weightSheet">Log today</a>')
+    h = h.replace('<a class="circ" href="#" aria-label="Add weight">', '<a class="circ" data-a="n4wlog" aria-label="Add weight">')
+    h = h.replace('<a class="pill c" href="#">Add weight</a>', '<a class="pill c" data-a="n4wlog">Add weight</a>')
+    h = h.replace('<a class="pill c" href="a-scale.html">Log today</a>', '<a class="pill c" data-a="n4wlog">Log today</a>')
     # account rows
     h = h.replace('<a class="arw prof" href="#">', '<a class="arw prof" data-a="n4you">')
     for t in SETTINGS_ROWS:

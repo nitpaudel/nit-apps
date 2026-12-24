@@ -285,6 +285,15 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
   From Home D is today. `lvNewDay` starts the app fresh at midnight (never during a workout or with a sheet open).
 - M: Week 1 to Week 4 rows (`lvWeeks` 8 + 8 + 7 + 7 days = the graph's 30, `lvWeekRows`), a tap opens that week (`n4mon`).
 
+## 15.42 (24 Dec): Weigh-in in yellow, a new Profile, more in Settings
+- **Weigh-in colour**: `--c-weigh` is Apple's yellow (`#FEE51F`, and the wide-colour value where the screen has it). Words on it are black (Save, Log, today in the calendar). Scale weight stays red.
+- **Weigh-in page** (`n4wiBody`): number, how it moved since the last weigh-in (`I.mv`), ruler, Save. Then three cards after Apple's Summary: last 7 days as thin bars on day lines (`n4wweek`), the month (`n4wmonth`, opens the calendar), Scale weight (`n4wscale`). Tap the number to type a weight or delete that day.
+- **Log on Home** (`ACT.n4wlog`): the same number and ruler in a sheet. Its state is `N4WQ`; `n4ws()` gives the sheet's or the page's state, `n4wq()` looks inside the right one. The + on Scale weight opens it too.
+- **Scale weight line** (`n4line`): one solid path to today, no faded pieces.
+- **Training score calendar** (`.n4-rcal`, `home/dash5.css`): same number, month and weekday type as the Weigh-in calendar.
+- **Profile** (`#n4ps`, `home/dash4p.js`): Apple's Account sheet. `N4PS` is the list of views on it, `N4PSP` holds the views (root, me, rec, mile, week). Rows that open a page close the sheet; Back opens it again (`N4PSRET`). The e-mail line lives only in `localStorage` (`nitfit:email`), never in the log or a backup.
+- **Settings**: `n4c().app` = start tab, `ask` (ruler in the morning), `recap` (last week), `calm` (Less motion). `n4boot` and `n4greet` run them. Also Export to a spreadsheet (`n4csvText`), Storage (`N4V.n4sto`), Check for a new version (`ACT.n4upd`). All start off or unchanged.
+
 ## 15.41 (24 Dec): calmer pages, Weigh-in in red
 - **One workout** (`vWLog`, `workout/iw.js`, `.wl*` in `workout/iw.css`): `.wl-bg` is a still layer with the day colour (`--d2`) behind the whole page. No grey card, no lines between rows, no arrows. An open row hides its "3 sets". No word PR; the lit block says it. With no history, `wlHist` writes nothing.
 - **Average when on** (`.pill.on`): 24% of the page colour over the card grey. One rule for every graph page.

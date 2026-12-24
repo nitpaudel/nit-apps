@@ -248,7 +248,7 @@ dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href=
   '<div class="rw"><div class="rd">' + dial(108, 21, .80, 'k-score', True) + '</div><div class="rm"><span>This week</span><b class="cc">80<i>/100</i></b></div></div></a>')
   + C('sets', '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_sets)) + '</b>' + weekmini(wv_sets, ti) + '</a>')
   + C('ex', '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_ex)) + '</b>' + weekmini(wv_ex, ti) + '</a>')
-  + C('weigh', '<a class="card row wrow k-weigh w2" data-a="weightSheet"><span class="wl"><b class="ct">Morning weigh-in</b><span class="wsub">@WSUB@</span></span><span class="rv">@WRV@</span></a>')
+  + C('weigh', '<a class="card row wrow k-weigh w2" data-a="n4wlog"><span class="wl"><b class="ct">Morning weigh-in</b><span class="wsub">@WSUB@</span></span><span class="rv">@WRV@</span></a>')
   + C('h-ins', '<a class="sech w2" href="a-insights.html">Insights &amp; analytics' + SCH + '</a>')
   + C('work', '<div class="card mini ins k-work wkcard" data-a="n4wkcard"><b class="ct">Workouts</b>' + CHEV.replace('<span class="chev">', '<span class="chev" data-a="n4go" data-k="n4workouts">') + '@WKCARD@</div>')
   + C('weighin', '<a class="card mini ins k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>')

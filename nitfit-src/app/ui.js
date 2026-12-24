@@ -2368,7 +2368,7 @@ document.addEventListener("visibilitychange", async () => {
 });
 async function boot() {
   try { await coreBoot(); } catch (e) { bootDone(); $("#main").innerHTML = '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>'; return; }
-  applyTheme(); paintAvatar(); render(); bindCompact(); tabsGlass();
+  applyTheme(); paintAvatar(); if (typeof n4boot === "function") n4boot(); render(); bindCompact(); tabsGlass();
   requestAnimationFrame(bootDone);
   try { const r = JSON.parse(localStorage.getItem("nitfit:rest") || "null"); if (r && r.end > Date.now()) { REST = r; restIv = setInterval(paintRest, 250); } } catch (_) {}
   if (activeSession()) { PAGE = { kind: "log" }; renderPage(); }
