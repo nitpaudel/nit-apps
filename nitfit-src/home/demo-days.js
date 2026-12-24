@@ -1,4 +1,4 @@
-// The day the app was opened. When midnight passes, lvNewDay() reloads the app, so it is always today
+// The day the app was opened. When midnight passes, lvNewDay reloads the app, so it is always today
 const N4TODAY = today();
 
 // Example days for the hidden test address ?demo=1: steps, distance, floors and calories per day (N4DAY) and weigh-ins (N4WT).
@@ -111,7 +111,7 @@ const N4WT = {"2026-01-01":61.5,"2026-01-02":61.5,"2026-01-05":61.7,"2026-01-06"
   "2026-11-15":64.5,"2026-11-16":64.4,"2026-11-17":64.5,"2026-11-18":64.5,"2026-11-19":64.8,"2026-11-20":64.9,"2026-11-21":64.8,"2026-11-25":64.7,
   "2026-11-26":64.8,"2026-11-27":65,"2026-11-30":65.1,"2026-12-01":65,"2026-12-02":65.1,"2026-12-03":65,"2026-12-04":65,"2026-12-05":65.2,
   "2026-12-06":65.1,"2026-12-07":65,"2026-12-08":65.2,"2026-12-09":65.1,"2026-12-10":65.2,"2026-12-11":65.4,"2026-12-12":65.3};
-// Sets per exercise name: { "Leg press": [["2026-12-20", "40x12,45x10"], ...] }. Built from the log by lvSync().
+// Sets per exercise name: { "Leg press": [["2026-12-20", "40x12,45x10"], ...] }. Built from the log by lvSync.
 const N4XH = {};
 
 // the example days stop on 12 December: fill them up to today, in the same push, pull, legs week

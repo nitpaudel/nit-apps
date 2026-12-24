@@ -81,7 +81,7 @@ const EXERCISES = [
   { id: "plank", n: "Plank", m: "Core", eq: "bw", kind: "core", t: 1, r: [30, 60], rest: 60, cue: "Squeeze the glutes, ribs tucked." },
   { id: "hang_leg_raise", n: "Hanging leg raise", m: "Core", eq: "bw", kind: "core", r: [8, 15], rest: 75, cue: "Curl the hips up, don't just swing the legs." },
   { id: "cable_crunch", n: "Cable crunch", m: "Core", eq: "cable", kind: "core", r: [12, 18], rest: 75, cue: "Round your spine down. Hips don't move." },
-  // ----- 15.5: the wider library (well-proven picks for every muscle) -----
+  // ----- the wider library (well-proven picks for every muscle) -----
   { id: "bb_bench", n: "Barbell bench press", m: "Chest", eq: "bb", kind: "c", r: [5, 8], rest: 180, cue: "Feet planted, shoulder blades pinched. Bar touches mid chest. Use a spotter or safety bars." },
   { id: "inc_bb_bench", n: "Incline barbell bench press", m: "Chest", eq: "bb", kind: "c", r: [6, 10], rest: 150, cue: "Bench at 30 degrees. Bar touches just under the collarbone." },
   { id: "mach_chest_press", n: "Machine chest press", m: "Chest", eq: "machine", kind: "c", r: [8, 12], rest: 120, cue: "Handles at mid chest. Push, then let them come all the way back for a full stretch." },
@@ -141,7 +141,7 @@ EXERCISES.forEach(e => { e.step = e.eq === "bw" ? 0 : 2.5; EXMAP[e.id] = e; });
 // ss = superset letter. light = never to failure.
 // ---------------------------------------------------------------------------
 const DAYS = {
-  // 15.36: Nit Training Plan v3, week 1 at about 80% (about 150 sets). Full 188 from next week.
+  // Nit Training Plan v3, week 1 at about 80% (about 150 sets). Full 188 from next week.
   legsA: { name: "Legs A", sub: "Quads, glutes, calves, abs", cool: "legs", items: [
     { ex: "squat", sets: 3, r: [6, 10], tip: "Stop 1 to 2 reps before failure. No grinding." },
     { ex: "hack_squat", sets: 2, r: [8, 12], tip: "No hack squat free? Use the leg press, feet low." },
@@ -213,7 +213,7 @@ const DAYS = {
     { ex: "reverse_curl", sets: 2, r: [15, 20], ss: "D" },
   ] },
 };
-// 15.49 (Nit: "you are writing too much ... can't we just do push pull leg"): short names on every screen. Only what is shown: a workout in
+// (Nit: "you are writing too much ... can't we just do push pull leg") short names on every screen. Only what is shown: a workout in
 // the log keeps the long name it was saved with (full), and new ones are saved with it too, so the log and the day keys stay as they were
 function dayShort(n) {
   n = String(n || ""); if (/^Back B \+ Chest/.test(n)) return "Upper";
@@ -244,7 +244,7 @@ const TAGS = {
   cable_ohp_1arm: ["Front Delts", "Side Delts", "Triceps"], bb_ohp: ["Front Delts", "Side Delts", "Triceps"], db_ohp: ["Front Delts", "Side Delts", "Triceps"],
   cable_lat_raise: ["Side Delts"], db_lat_raise: ["Side Delts"], rev_pec_deck: ["Rear Delts", "Upper Back"], face_pull: ["Rear Delts", "Upper Back", "Traps"],
   plank: ["Abs", "Obliques"], hang_leg_raise: ["Abs", "Obliques"], cable_crunch: ["Abs"],
-  // 15.5 library
+  // library
   bb_bench: ["Chest", "Front Delts", "Triceps"], inc_bb_bench: ["Chest", "Front Delts", "Triceps"], mach_chest_press: ["Chest", "Front Delts", "Triceps"],
   cable_fly_mid: ["Chest"], cable_fly_high: ["Chest"], landmine_press: ["Chest", "Front Delts", "Triceps"],
   tbar_row: ["Upper Back", "Lats", "Rear Delts", "Biceps"], bb_row: ["Upper Back", "Lats", "Rear Delts", "Biceps"], seal_row: ["Upper Back", "Lats", "Rear Delts"],

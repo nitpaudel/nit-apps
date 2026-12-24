@@ -1,18 +1,50 @@
 // The row of buttons under an exercise and their sheets: Info, Last Time, the weights to load, Notes, and the list of exercises.
 
-// Chips: Info, Warm Up, History, Notes, Last Time, Plates, Swap, Records
 function iwChipsMore(s, i, it) {
-  const d = ' data-i="' + i + '"', ex = getEx(it.ex) || {}, nk = s.id + ":" + i + ":", R = rowsFor(s, i);
+  const d = ' data-i="' + i + '"',
+    ex = getEx(it.ex) || {},
+    nk = s.id + ":" + i + ":",
+    R = rowsFor(s, i);
   const has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (DRAFT[nk + k] && DRAFT[nk + k].note));
-  return '<button data-a="iwHist"' + d + ">" + ICON.history + "History</button>"
-    + '<button class="' + (has ? "has" : "") + '" data-a="iwNoteSet"' + d + ">" + ICON.note + "Notes</button>"
-    + '<button data-a="iwLast"' + d + ">" + ICON.calendar + "Last Time</button>"
-    + '<button data-a="swapEx"' + d + ">" + ICON.swap + "Swap</button>"
-    + '<button data-a="iwRec"' + d + ">" + ICON.trophy + "Records</button>";
+  return (
+    '<button data-a="iwHist"' +
+    d +
+    ">" +
+    ICON.history +
+    "History</button>" +
+    '<button class="' +
+    (has ? "has" : "") +
+    '" data-a="iwNoteSet"' +
+    d +
+    ">" +
+    ICON.note +
+    "Notes</button>" +
+    '<button data-a="iwLast"' +
+    d +
+    ">" +
+    ICON.calendar +
+    "Last Time</button>" +
+    '<button data-a="swapEx"' +
+    d +
+    ">" +
+    ICON.swap +
+    "Swap</button>" +
+    '<button data-a="iwRec"' +
+    d +
+    ">" +
+    ICON.trophy +
+    "Records</button>"
+  );
 }
 
 // Tap-to-load: bar and plates, or a pair of dumbbells (chest exercises for now)
-const IWLOAD = (() => { try { return JSON.parse(localStorage.getItem("nitfit:load") || "{}"); } catch (_) { return {}; } })();
+const IWLOAD = (() => {
+  try {
+    return JSON.parse(localStorage.getItem("nitfit:load") || "{}");
+  } catch (_) {
+    return {};
+  }
+})();
 const IWPRESS = ["mach_inc_press", "mach_chest_press"];
 function iwLoadKind(ex) {
   if (tagsOf(ex.id)[0] !== "Chest") return null;
@@ -25,119 +57,376 @@ function iwLoadKind(ex) {
 const iwSum = a => (a || []).reduce((x, y) => x + y, 0);
 
 // the extra room under the picture goes once the plate sheet is closed
-["click", "touchend"].forEach(t => document.addEventListener(t, () => setTimeout(() => { if (document.body.classList.contains("iwlift") && !$("#sheet").classList.contains("on")) document.body.classList.remove("iwlift"); }, 450)));
+["click", "touchend"].forEach(t =>
+  document.addEventListener(t, () =>
+    setTimeout(() => {
+      if (document.body.classList.contains("iwlift") && !$("#sheet").classList.contains("on")) document.body.classList.remove("iwlift");
+    }, 450)
+  )
+);
 
 // Info: two tabs (History has its own page now), a full how-to for every exercise
 ACT.infoSheet = el => {
-  if (el.dataset.ex) INFO_ID = el.dataset.ex; INFOTAB = el.dataset.tab === "Details" ? "Details" : "Instructions";
-  const id = INFO_ID, e = getEx(id) || { n: id, r: [8, 12], rest: 90 }, tags = tagsOf(id), T = HOWTO[id];
-  let h = '<div class="ptabs sheet-tabs">' + ["Instructions", "Details"].map(t => '<button class="' + (t === INFOTAB ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>").join("") + "</div>";
+  if (el.dataset.ex) INFO_ID = el.dataset.ex;
+  INFOTAB = el.dataset.tab === "Details" ? "Details" : "Instructions";
+  const id = INFO_ID,
+    e = getEx(id) || { n: id, r: [8, 12], rest: 90 },
+    tags = tagsOf(id),
+    T = HOWTO[id];
+  let h =
+    '<div class="ptabs sheet-tabs">' +
+    ["Instructions", "Details"]
+      .map(t => '<button class="' + (t === INFOTAB ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
+      .join("") +
+    "</div>";
   if (INFOTAB === "Instructions") {
-    h += '<div class="if-pic"><img alt="" src="' + iwHero(id) + '" onerror="this.onerror=null;this.src=\'' + exThumbSrc(id) + '\'"></div>';
-    if (T) h += '<h4 class="if-h">How to do it</h4><p class="if-p">' + esc(T.how) + '</p><h4 class="if-h">Do it better</h4><p class="if-p">' + esc(T.tips) + "</p>";
-    else h += '<h4 class="if-h">How to do it</h4><p class="if-p">' + esc(e.cue || "Move slowly and with control through the full range. Stop the set when your form starts to slip.") + "</p>";
-    h += '<div class="if-kv"><div><span>Reps</span><b>' + e.r[0] + " to " + e.r[1] + (e.t ? " seconds" : "") + (e.each ? ", each side" : "") + '</b></div><div><span>Rest</span><b>' + fmtRest(e.rest || 90) + "</b></div></div>";
+    h += '<div class="if-pic"><img alt="" src="' + iwHero(id) + '" onerror="this.onerror=null;this.src=\'' + exThumbSrc(id) + "'\"></div>";
+    if (T)
+      h +=
+        '<h4 class="if-h">How to do it</h4><p class="if-p">' +
+        esc(T.how) +
+        '</p><h4 class="if-h">Do it better</h4><p class="if-p">' +
+        esc(T.tips) +
+        "</p>";
+    else
+      h +=
+        '<h4 class="if-h">How to do it</h4><p class="if-p">' +
+        esc(e.cue || "Move slowly and with control through the full range. Stop the set when your form starts to slip.") +
+        "</p>";
+    h +=
+      '<div class="if-kv"><div><span>Reps</span><b>' +
+      e.r[0] +
+      " to " +
+      e.r[1] +
+      (e.t ? " seconds" : "") +
+      (e.each ? ", each side" : "") +
+      "</b></div><div><span>Rest</span><b>" +
+      fmtRest(e.rest || 90) +
+      "</b></div></div>";
   } else {
-    h += '<div class="tm" style="margin-top:12px">' + tags.map((m, k) => '<button class="tmc press" data-a="muscle" data-m="' + esc(m) + '"><div class="thumb">' + muscleThumb(m) + "</div><div><b>" + esc(m) + "</b><span>" + (k ? "Helps" : "Main muscle") + "</span></div></button>").join("") + "</div>";
+    h +=
+      '<div class="tm" style="margin-top:12px">' +
+      tags
+        .map(
+          (m, k) =>
+            '<button class="tmc press" data-a="muscle" data-m="' +
+            esc(m) +
+            '"><div class="thumb">' +
+            muscleThumb(m) +
+            "</div><div><b>" +
+            esc(m) +
+            "</b><span>" +
+            (k ? "Helps" : "Main muscle") +
+            "</span></div></button>"
+        )
+        .join("") +
+      "</div>";
     const row = (a, b) => '<div class="kv"><span>' + a + "</span><b>" + b + "</b></div>";
-    h += '<div class="sl">About this exercise</div>'
-      + row("Type", e.kind === "c" ? "Big lift (many muscles)" : e.kind === "core" ? "Core" : "Single muscle")
-      + row("Equipment", EQ_NAME[e.eq] || e.eq || "None")
-      + row("Sides", e.each ? "One side at a time" : "Both sides at once")
-      + row("You log", e.t ? "Time" : e.eq === "bw" ? "Reps" : "Weight and reps")
-      + row("Weight jumps", e.eq === "bw" ? "Body weight only" : fmtKg(e.step || 2.5) + " kg")
-      + row("Rep range", e.r[0] + " to " + e.r[1] + (e.t ? " seconds" : " reps"))
-      + row("Rest between sets", fmtRest(e.rest || 90));
+    h +=
+      '<div class="sl">About this exercise</div>' +
+      row("Type", e.kind === "c" ? "Big lift (many muscles)" : e.kind === "core" ? "Core" : "Single muscle") +
+      row("Equipment", EQ_NAME[e.eq] || e.eq || "None") +
+      row("Sides", e.each ? "One side at a time" : "Both sides at once") +
+      row("You log", e.t ? "Time" : e.eq === "bw" ? "Reps" : "Weight and reps") +
+      row("Weight jumps", e.eq === "bw" ? "Body weight only" : fmtKg(e.step || 2.5) + " kg") +
+      row("Rep range", e.r[0] + " to " + e.r[1] + (e.t ? " seconds" : " reps")) +
+      row("Rest between sets", fmtRest(e.rest || 90));
   }
   openSheet(e.n, "", h, { tall: true, name: "info" });
 };
 
 // Notes, opened from the chip: the set you are on (or the last one you did)
 ACT.iwNoteSet = el => {
-  const s = activeSession(); if (!s) return; const i = +el.dataset.i, R = rowsFor(s, i); if (!R) return;
-  const c = iwCur(s, i); let k = c ? c.k : -1;
-  if (k < 0) for (let q = R.rows.length - 1; q >= 0; q--) if (R.logged[q]) { k = q; break; }
+  const s = activeSession();
+  if (!s) return;
+  const i = +el.dataset.i,
+    R = rowsFor(s, i);
+  if (!R) return;
+  const c = iwCur(s, i);
+  let k = c ? c.k : -1;
+  if (k < 0)
+    for (let q = R.rows.length - 1; q >= 0; q--)
+      if (R.logged[q]) {
+        k = q;
+        break;
+      }
   if (k < 0) k = 0;
-  if (KP) kpClose(true); KP = { i, k, f: "reps", buf: "", typed: false }; ACT.kpNote();
+  if (KP) kpClose(true);
+  KP = { i, k, f: "reps", buf: "", typed: false };
+  ACT.kpNote();
 };
 
 // Notes, the way Apple Notes looks: Done in yellow, the date, a big title, then your words
 ACT.noteSave = () => {
-  const t = $("#noteIn"), v = ((t && t.value) || "").trim(); if (!NOTEK) return closeSheet();
-  if (NOTEK.ref) addEvent("set.note", { ref: NOTEK.ref, note: v }); else (DRAFT[NOTEK.key] = DRAFT[NOTEK.key] || {}).note = v;
-  NOTEK = null; if (t) t.blur(); haptic(); closeSheet(); renderPage(true);
+  const t = $("#noteIn"),
+    v = ((t && t.value) || "").trim();
+  if (!NOTEK) return closeSheet();
+  if (NOTEK.ref) addEvent("set.note", { ref: NOTEK.ref, note: v });
+  else (DRAFT[NOTEK.key] = DRAFT[NOTEK.key] || {}).note = v;
+  NOTEK = null;
+  if (t) t.blur();
+  haptic();
+  closeSheet();
+  renderPage(true);
 };
 
 // Apple Notes: a round glass back button on the left, a round yellow tick on the right that saves
 ACT.kpNote = () => {
-  if (!KP) return; kpCommit(); const c = kpCtx(), key = kpKey(), cur = c.st ? (c.st.note || "") : ((DRAFT[key] || {}).note || "");
+  if (!KP) return;
+  kpCommit();
+  const c = kpCtx(),
+    key = kpKey(),
+    cur = c.st ? c.st.note || "" : (DRAFT[key] || {}).note || "";
   NOTEK = { key, ref: c.st ? c.st.id : null, i: KP.i, k: KP.k };
-  const now = new Date(), dt = now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) + " at " + now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const now = new Date(),
+    dt =
+      now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) +
+      " at " +
+      now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
   kpClose(true);
-  openSheet("", "", '<div class="nt15 nt19"><div class="nt19-bar"><button class="nt19-bk" data-a="closeSheet" aria-label="Back">' + ICON.back + "</button>"
-    + '<span class="nt20-sp"></span><button class="nt20-b off" data-a="ntUndo" aria-label="Undo">' + ICON.undo + "</button>"
-    + '<button class="nt19-ok" data-a="noteSave" aria-label="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg></button></div>'
-    + '<p class="nt15-dt">' + dt + '</p><h3 class="nt15-h">' + esc(iwNmS(c.ex.n, 22)) + " · Set " + (NOTEK.k + 1) + '</h3><textarea id="noteIn" class="nt15-tx" rows="7" placeholder="How did it feel?">' + esc(cur) + "</textarea></div>", { name: "note", ios: true, tall: true });
-  const t = $("#noteIn"), undo = $("#sheet .nt20-b"); IWNTH = [];
-  try { t.focus({ preventScroll: true }); const n = t.value.length; t.setSelectionRange(n, n); } catch (_) {}
+  openSheet(
+    "",
+    "",
+    '<div class="nt15 nt19"><div class="nt19-bar"><button class="nt19-bk" data-a="closeSheet" aria-label="Back">' +
+      ICON.back +
+      "</button>" +
+      '<span class="nt20-sp"></span><button class="nt20-b off" data-a="ntUndo" aria-label="Undo">' +
+      ICON.undo +
+      "</button>" +
+      '<button class="nt19-ok" data-a="noteSave" aria-label="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg></button></div>' +
+      '<p class="nt15-dt">' +
+      dt +
+      '</p><h3 class="nt15-h">' +
+      esc(iwNmS(c.ex.n, 22)) +
+      " · Set " +
+      (NOTEK.k + 1) +
+      '</h3><textarea id="noteIn" class="nt15-tx" rows="7" placeholder="How did it feel?">' +
+      esc(cur) +
+      "</textarea></div>",
+    { name: "note", ios: true, tall: true }
+  );
+  const t = $("#noteIn"),
+    undo = $("#sheet .nt20-b");
+  IWNTH = [];
+  try {
+    t.focus({ preventScroll: true });
+    const n = t.value.length;
+    t.setSelectionRange(n, n);
+  } catch (_) {}
   // one undo step per burst of typing, like Apple Notes, not one per letter
-  let last = t.value, tm = 0;
+  let last = t.value,
+    tm = 0;
   t.addEventListener("input", () => {
-    const at = Date.now(); if (at - tm > 700 && IWNTH[IWNTH.length - 1] !== last) { IWNTH.push(last); if (IWNTH.length > 60) IWNTH.shift(); }
-    tm = at; last = t.value; undo.classList.toggle("off", !IWNTH.length);
+    const at = Date.now();
+    if (at - tm > 700 && IWNTH[IWNTH.length - 1] !== last) {
+      IWNTH.push(last);
+      if (IWNTH.length > 60) IWNTH.shift();
+    }
+    tm = at;
+    last = t.value;
+    undo.classList.toggle("off", !IWNTH.length);
   });
-  t.__nt20 = v => { last = v; undo.classList.toggle("off", !IWNTH.length); };
+  t.__nt20 = v => {
+    last = v;
+    undo.classList.toggle("off", !IWNTH.length);
+  };
 };
 
 // Notes: the buttons sit like Apple Notes: back on the left; undo, then share and more together, then the yellow tick
 let IWNTH = [];
-ACT.ntUndo = () => { const t = $("#noteIn"); if (!t || !IWNTH.length) return; const v = IWNTH.pop(); t.value = v; if (t.__nt20) t.__nt20(v); haptic(); try { t.focus({ preventScroll: true }); } catch (_) {} };
+ACT.ntUndo = () => {
+  const t = $("#noteIn");
+  if (!t || !IWNTH.length) return;
+  const v = IWNTH.pop();
+  t.value = v;
+  if (t.__nt20) t.__nt20(v);
+  haptic();
+  try {
+    t.focus({ preventScroll: true });
+  } catch (_) {}
+};
 
-// Sample data in every chip until 2 real workouts exist
-const iwLastOf = exId => iwHistAll(exId).filter(x => !x.today).pop() || null;   // the workout before today
+const iwLastOf = exId =>
+  iwHistAll(exId)
+    .filter(x => !x.today)
+    .pop() || null; // the workout before today
 
-// Three more chips: Last Time, Goal, Plates (barbell and plate machines only)
-const iwAgo = d => { const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5); return n <= 0 ? "today" : n === 1 ? "yesterday" : n < 14 ? n + " days ago" : n < 60 ? Math.round(n / 7) + " weeks ago" : Math.round(n / 30) + " months ago"; };
+const iwAgo = d => {
+  const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5);
+  return n <= 0
+    ? "today"
+    : n === 1
+      ? "yesterday"
+      : n < 14
+        ? n + " days ago"
+        : n < 60
+          ? Math.round(n / 7) + " weeks ago"
+          : Math.round(n / 30) + " months ago";
+};
 
-// number boxes, Records without the repeat lines and a new New bests track, new icons on the + sheet.
 // an Apple Calendar style date tile: red weekday, big day number
-function iwDTile(d) { const t = iwDT(d); return '<span class="dt-t"><i>' + N4WD[t.getDay()].slice(0, 3).toUpperCase() + "</i><b>" + t.getDate() + "</b></span>"; }
-function iwAgoS(d) { const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5);
-  return n <= 0 ? "Today" : n === 1 ? "Yesterday" : n < 7 ? n + "d ago" : n < 30 ? Math.floor(n / 7) + "w ago" : n < 365 ? Math.floor(n / 30) + "mo ago" : Math.floor(n / 365) + "y ago"; }
+function iwDTile(d) {
+  const t = iwDT(d);
+  return '<span class="dt-t"><i>' + N4WD[t.getDay()].slice(0, 3).toUpperCase() + "</i><b>" + t.getDate() + "</b></span>";
+}
+function iwAgoS(d) {
+  const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5);
+  return n <= 0
+    ? "Today"
+    : n === 1
+      ? "Yesterday"
+      : n < 7
+        ? n + "d ago"
+        : n < 30
+          ? Math.floor(n / 7) + "w ago"
+          : n < 365
+            ? Math.floor(n / 30) + "mo ago"
+            : Math.floor(n / 365) + "y ago";
+}
 
 // Last Time, drawn again: the day, then each set in an Apple Health style list
 ACT.iwLast = el => {
-  const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", L = iwLastOf(it.ex), C = IWC[iwKind(s, i)] || IWTEAL;
+  const s = activeSession();
+  if (!s) return;
+  const i = +el.dataset.i,
+    it = s.items[i],
+    ex = getEx(it.ex) || {},
+    bw = ex.eq === "bw",
+    L = iwLastOf(it.ex),
+    C = IWC[iwKind(s, i)] || IWTEAL;
   let h;
-  if (!L) h = '<p class="lt9-empty">This is your first time doing ' + esc(iwNmS(ex.n || "this exercise", 30)) + ". Next time, this shows what you did today.</p>";
+  if (!L)
+    h =
+      '<p class="lt9-empty">This is your first time doing ' +
+      esc(iwNmS(ex.n || "this exercise", 30)) +
+      ". Next time, this shows what you did today.</p>";
   else {
-    const now = sessionSets(s.id).filter(x => x.exId === it.ex && !x.w).sort((a, b) => a.idx - b.idx);
-    const H = iwHistAll(it.ex), past = H.filter(x => !x.today && x.d < L.d), P = past[past.length - 1];
-    const top = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : ((z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps))) ? z : b);
-    const t = top(L), tot = L.sets.reduce((a, z) => a + (z.reps || 0), 0);
-    h = '<div class="lt9-hd">' + iwDTile(L.d) + '<div class="lt9-ht"><b>' + N4WD[iwDT(L.d).getDay()] + "</b><span>" + iwAgo(L.d).replace(/^./, c => c.toUpperCase()) + "</span></div>" + "</div>";
+    const now = sessionSets(s.id)
+      .filter(x => x.exId === it.ex && !x.w)
+      .sort((a, b) => a.idx - b.idx);
+    const H = iwHistAll(it.ex),
+      past = H.filter(x => !x.today && x.d < L.d),
+      P = past[past.length - 1];
+    const top = x =>
+      x.sets.reduce((b, z) =>
+        (bw ? z.reps > b.reps : (z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps)) ? z : b
+      );
+    const t = top(L),
+      tot = L.sets.reduce((a, z) => a + (z.reps || 0), 0);
+    h =
+      '<div class="lt9-hd">' +
+      iwDTile(L.d) +
+      '<div class="lt9-ht"><b>' +
+      N4WD[iwDT(L.d).getDay()] +
+      "</b><span>" +
+      iwAgo(L.d).replace(/^./, c => c.toUpperCase()) +
+      "</span></div>" +
+      "</div>";
     const cmp = "";
-    h += '<div class="lt9-top" style="--c1:' + C[0] + ";--c2:" + C[1] + '"><span class="lt9-l">Top set</span><b class="lt9-v">' + (bw ? t.reps + "<small>R</small>" : fmtKg(t.kg || 0) + "<small>kg</small><u>×</u>" + t.reps + "<small>R</small>") + "</b>" + cmp + "</div>";
+    h +=
+      '<div class="lt9-top" style="--c1:' +
+      C[0] +
+      ";--c2:" +
+      C[1] +
+      '"><span class="lt9-l">Top set</span><b class="lt9-v">' +
+      (bw ? t.reps + "<small>R</small>" : fmtKg(t.kg || 0) + "<small>kg</small><u>×</u>" + t.reps + "<small>R</small>") +
+      "</b>" +
+      cmp +
+      "</div>";
     // every set, one row each; today's set shows under it once you log it
-    h += '<div class="lt9-g">' + L.sets.map((z, k) => { const n = now[k]; let td = "";
-      if (n) { const up = bw ? n.reps - z.reps : ((n.kg || 0) - (z.kg || 0)) || ((n.reps || 0) - (z.reps || 0)) / 100;
-        td = '<span class="lt9-td ' + (up > 0 ? "up" : up < 0 ? "dn" : "eq") + '">Today ' + iwSR(n, bw) + "</span>"; }
-      return '<div class="lt9-r"><span class="lt9-n">Set ' + (k + 1) + '</span><span class="lt9-rv"><b>' + iwSR(z, bw) + "</b>" + td + "</span>"
-        + (z.rir != null ? '<span class="rir ' + iwRirC(z.rir) + '">' + iwRir(z.rir) + "</span>" : '<span class="lt9-nr"></span>') + "</div>"; }).join("") + "</div>";
-    h += '<div class="lt9-g lt9-s"><div class="lt9-r"><span class="lt9-n">Total reps</span><span class="lt9-rv"><b>' + tot + "R</b></span></div>"
-      + (bw ? "" : '<div class="lt9-r"><span class="lt9-n">Total weight</span><span class="lt9-rv"><b>' + iwNum(L.sets.reduce((a, z) => a + (z.kg || 0) * (z.reps || 0), 0)) + " kg</b></span></div>") + "</div>";
+    h +=
+      '<div class="lt9-g">' +
+      L.sets
+        .map((z, k) => {
+          const n = now[k];
+          let td = "";
+          if (n) {
+            const up = bw ? n.reps - z.reps : (n.kg || 0) - (z.kg || 0) || ((n.reps || 0) - (z.reps || 0)) / 100;
+            td = '<span class="lt9-td ' + (up > 0 ? "up" : up < 0 ? "dn" : "eq") + '">Today ' + iwSR(n, bw) + "</span>";
+          }
+          return (
+            '<div class="lt9-r"><span class="lt9-n">Set ' +
+            (k + 1) +
+            '</span><span class="lt9-rv"><b>' +
+            iwSR(z, bw) +
+            "</b>" +
+            td +
+            "</span>" +
+            (z.rir != null ? '<span class="rir ' + iwRirC(z.rir) + '">' + iwRir(z.rir) + "</span>" : '<span class="lt9-nr"></span>') +
+            "</div>"
+          );
+        })
+        .join("") +
+      "</div>";
+    h +=
+      '<div class="lt9-g lt9-s"><div class="lt9-r"><span class="lt9-n">Total reps</span><span class="lt9-rv"><b>' +
+      tot +
+      "R</b></span></div>" +
+      (bw
+        ? ""
+        : '<div class="lt9-r"><span class="lt9-n">Total weight</span><span class="lt9-rv"><b>' +
+          iwNum(L.sets.reduce((a, z) => a + (z.kg || 0) * (z.reps || 0), 0)) +
+          " kg</b></span></div>") +
+      "</div>";
   }
   openSheet("Last Time", iwNmS(ex.n || "", 30), '<div class="iw-sheet iw8 lt9">' + h + "</div>", { ios: true, name: "iwlast" });
 };
 ACT.iwList = () => {
-  const s = activeSession(); if (!s) return; const lab = ssLabels(s.items), fixAll = fixDone(s, "f", BACK_FIX.length).every(Boolean);
-  const row = (i, img, name, sub, on, done) => '<button class="iw-lr' + (on ? " on" : "") + '" data-a="iwGo" data-i="' + i + '">' + img + '<span class="m"><b>' + esc(name) + "</b><span>" + sub + "</span></span>" + (done ? '<span class="okc">' + ICON.tick + "</span>" : "") + "</button>";
-  let h = row(-1, '<span class="iw-lt w" style="color:' + IWC[iwKind(s, 0)][0] + '">' + iwWarmFig() + "</span>", "Warm-up", IWPH.w.sub, LOGI === -1, iwPhDone(s, "w"));
-  s.items.forEach((it, i) => { const n = Object.keys(loggedByIdx(s, it.ex)).length; h += row(i, '<img class="iw-lt" alt="" src="' + iwHero(it.ex) + '">', (getEx(it.ex) || {}).n || it.ex, (lab[i] ? lab[i] + " · " : "") + n + " of " + it.n + " sets", LOGI === i, exDone(s, i)); });
-  h += row(s.items.length, '<span class="iw-lt w" style="color:' + IWC[iwKind(s, s.items.length - 1)][0] + '">' + iwCoolHd() + "</span>", "Cool-down", IWPH.c.sub, LOGI === s.items.length, iwPhDone(s, "c"));
-  openSheet("Exercises", s.name || "", '<div class="iw-sheet">' + h + '<button class="iw-sb" data-a="addEx" style="margin-top:10px">' + ICON.plus + "Add Exercise</button></div>", { ios: true, tall: true, name: "iwlist" });
+  const s = activeSession();
+  if (!s) return;
+  const lab = ssLabels(s.items),
+    fixAll = fixDone(s, "f", BACK_FIX.length).every(Boolean);
+  const row = (i, img, name, sub, on, done) =>
+    '<button class="iw-lr' +
+    (on ? " on" : "") +
+    '" data-a="iwGo" data-i="' +
+    i +
+    '">' +
+    img +
+    '<span class="m"><b>' +
+    esc(name) +
+    "</b><span>" +
+    sub +
+    "</span></span>" +
+    (done ? '<span class="okc">' + ICON.tick + "</span>" : "") +
+    "</button>";
+  let h = row(
+    -1,
+    '<span class="iw-lt w" style="color:' + IWC[iwKind(s, 0)][0] + '">' + iwWarmFig() + "</span>",
+    "Warm-up",
+    IWPH.w.sub,
+    LOGI === -1,
+    iwPhDone(s, "w")
+  );
+  s.items.forEach((it, i) => {
+    const n = Object.keys(loggedByIdx(s, it.ex)).length;
+    h += row(
+      i,
+      '<img class="iw-lt" alt="" src="' + iwHero(it.ex) + '">',
+      (getEx(it.ex) || {}).n || it.ex,
+      (lab[i] ? lab[i] + " · " : "") + n + " of " + it.n + " sets",
+      LOGI === i,
+      exDone(s, i)
+    );
+  });
+  h += row(
+    s.items.length,
+    '<span class="iw-lt w" style="color:' + IWC[iwKind(s, s.items.length - 1)][0] + '">' + iwCoolHd() + "</span>",
+    "Cool-down",
+    IWPH.c.sub,
+    LOGI === s.items.length,
+    iwPhDone(s, "c")
+  );
+  openSheet(
+    "Exercises",
+    s.name || "",
+    '<div class="iw-sheet">' +
+      h +
+      '<button class="iw-sb" data-a="addEx" style="margin-top:10px">' +
+      ICON.plus +
+      "Add Exercise</button></div>",
+    { ios: true, tall: true, name: "iwlist" }
+  );
 };
 
-// History page: every workout of one exercise, D W M 6M Y All, in the day colour from a workout,
-// teal from the Exercises page -----
 const iwNum = v => Math.round(v).toLocaleString("en-US");

@@ -1,61 +1,143 @@
 // Sounds, the light tap under the finger, and keeping the screen on. NitFit never stops his music: its sounds mix with it.
 
-// Small things
-// A light tap. iPhone: only a real finger tap on a label with a switch in it plays it (home/haptic.js puts one into everything he can tap).
+// A light tap. iPhone: only a real finger tap on a label with a switch in it plays it (hpAdd() below puts one into everything he can tap).
 // Up to iOS 26.4 a click from code worked too, that is this one, for moments that are not a tap (a card picked up). Newer ones stay silent there.
-let hapticEl = null, HAPTAP = 0;
+let hapticEl = null,
+  HAPTAP = 0;
 function haptic() {
   if (!setOn("vibe", true)) return;
   try {
     if (navigator.vibrate) return navigator.vibrate(8);
-    if (Date.now() - HAPTAP < 250) return;   // his tap has just played one
-    // the iPhone has no vibrate(): flipping a hidden switch gives the same small tap
-    if (!hapticEl) { hapticEl = document.createElement("label"); hapticEl.setAttribute("aria-hidden", "true"); hapticEl.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden"; hapticEl.className = "hp0"; hapticEl.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(hapticEl); }
+    if (Date.now() - HAPTAP < 250) return; // his tap has just played one
+    // the iPhone has no vibrate: flipping a hidden switch gives the same small tap
+    if (!hapticEl) {
+      hapticEl = document.createElement("label");
+      hapticEl.setAttribute("aria-hidden", "true");
+      hapticEl.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden";
+      hapticEl.className = "hp0";
+      hapticEl.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+      document.body.appendChild(hapticEl);
+    }
     hapticEl.click();
   } catch (_) {}
 }
 
-// Rest timer
-let AC = null, wake = null;
-function ensureAudio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (_) {} }
-async function wakeOn() { try { if ("wakeLock" in navigator && !wake) wake = await navigator.wakeLock.request("screen"); } catch (_) {} }
-function wakeOff() { try { if (wake) wake.release(); } catch (_) {} wake = null; }
+let AC = null,
+  wake = null;
+function ensureAudio() {
+  try {
+    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+  } catch (_) {}
+}
+async function wakeOn() {
+  try {
+    if ("wakeLock" in navigator && !wake) wake = await navigator.wakeLock.request("screen");
+  } catch (_) {}
+}
+function wakeOff() {
+  try {
+    if (wake) wake.release();
+  } catch (_) {}
+  wake = null;
+}
 
 // Sound: NitFit never stops his music. Its own sounds mix with it, and the sound part sleeps in between
-try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (_) {}
-setInterval(() => { try { if (AC && AC.state === "running") AC.suspend(); } catch (_) {} }, 2500);
+try {
+  if (navigator.audioSession) navigator.audioSession.type = "ambient";
+} catch (_) {}
+setInterval(() => {
+  try {
+    if (AC && AC.state === "running") AC.suspend();
+  } catch (_) {}
+}, 2500);
 
 // the rest timer is gone; an old one may still be saved on the phone
-try { localStorage.removeItem("nitfit:rest"); } catch (_) {}
+try {
+  localStorage.removeItem("nitfit:rest");
+} catch (_) {}
 
 // Rest timer: a draining day-colour line in the bar, a loud chime when it ends
 let IWAU = false;
-function iwUnlockAudio() { if (IWAU) return; IWAU = true; try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (_) {}
-  try { ensureAudio(); if (!AC) return; const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0); } catch (_) {} }
+function iwUnlockAudio() {
+  if (IWAU) return;
+  IWAU = true;
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "ambient";
+  } catch (_) {}
+  try {
+    ensureAudio();
+    if (!AC) return;
+    const b = AC.createBuffer(1, 1, 22050),
+      src = AC.createBufferSource();
+    src.buffer = b;
+    src.connect(AC.destination);
+    src.start(0);
+  } catch (_) {}
+}
 document.addEventListener("touchend", iwUnlockAudio, { once: true, passive: true });
 document.addEventListener("click", iwUnlockAudio, { once: true });
 function beep() {
-  try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; iwUnlockAudio(); ensureAudio(); if (!AC) return; const now = AC.currentTime, vol = S.settings.vol == null ? 1 : S.settings.vol; if (!vol) return;
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "ambient";
+    iwUnlockAudio();
+    ensureAudio();
+    if (!AC) return;
+    const now = AC.currentTime,
+      vol = S.settings.vol == null ? 1 : S.settings.vol;
+    if (!vol) return;
     // three bright notes, loud enough to hear in earbuds over gym music
-    [[0, 1318.5], [0.12, 1760], [0.24, 2093]].forEach(([dt, f]) => { [1, 2].forEach(h => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = f * h;
-      const pk = (h === 1 ? 0.55 : 0.12) * vol; g.gain.setValueAtTime(0.0001, now + dt); g.gain.exponentialRampToValueAtTime(pk, now + dt + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.55);
-      o.connect(g).connect(AC.destination); o.start(now + dt); o.stop(now + dt + 0.6); }); }); } catch (_) {}
-}
-
-// 15.22: the countdown sounds like Apple Fitness: a short beep on 3, 2 and 1, then a higher, longer one at Go.
-// It follows the volume set in the workout settings and plays alongside music.
-function cdTone(go) {
-  if (!setOn("cdBeep", true)) return;
-  try { ensureAudio(); if (!AC) return; const vol = S.settings.vol == null ? 1 : S.settings.vol; if (!vol) return;
-    const now = AC.currentTime, f = go ? 1567.98 : 1046.5, len = go ? 0.42 : 0.16;
-    [1, 2].forEach(h => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = f * h;
-      g.gain.setValueAtTime(0.0001, now); g.gain.exponentialRampToValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + 0.008);
-      g.gain.setValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + len * 0.45); g.gain.exponentialRampToValueAtTime(0.0001, now + len);
-      o.connect(g).connect(AC.destination); o.start(now); o.stop(now + len + 0.02); });
+    [
+      [0, 1318.5],
+      [0.12, 1760],
+      [0.24, 2093],
+    ].forEach(([dt, f]) => {
+      [1, 2].forEach(h => {
+        const o = AC.createOscillator(),
+          g = AC.createGain();
+        o.type = "sine";
+        o.frequency.value = f * h;
+        const pk = (h === 1 ? 0.55 : 0.12) * vol;
+        g.gain.setValueAtTime(0.0001, now + dt);
+        g.gain.exponentialRampToValueAtTime(pk, now + dt + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.55);
+        o.connect(g).connect(AC.destination);
+        o.start(now + dt);
+        o.stop(now + dt + 0.6);
+      });
+    });
   } catch (_) {}
 }
 
-// haptic.js (15.53, Nit, 24 Dec 2026): a light tap on everything he taps.
+// the countdown sounds like Apple Fitness: a short beep on 3, 2 and 1, then a higher, longer one at Go.
+// It follows the volume set in the workout settings and plays alongside music.
+function cdTone(go) {
+  if (!setOn("cdBeep", true)) return;
+  try {
+    ensureAudio();
+    if (!AC) return;
+    const vol = S.settings.vol == null ? 1 : S.settings.vol;
+    if (!vol) return;
+    const now = AC.currentTime,
+      f = go ? 1567.98 : 1046.5,
+      len = go ? 0.42 : 0.16;
+    [1, 2].forEach(h => {
+      const o = AC.createOscillator(),
+        g = AC.createGain();
+      o.type = "sine";
+      o.frequency.value = f * h;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + 0.008);
+      g.gain.setValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + len * 0.45);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + len);
+      o.connect(g).connect(AC.destination);
+      o.start(now);
+      o.stop(now + len + 0.02);
+    });
+  } catch (_) {}
+}
+
+// A light tap on everything he taps.
 // An iPhone web app has no vibration of its own. It plays one only when a real finger taps a <label> that holds an <input switch>, a click
 // from code stays silent on iOS 26.5 and later. So everything with data-a gets such a label, empty and see-through, over its whole size.
 // How a tap runs: the finger hits the label; we hold that click back, the iPhone flips the switch in it (that plays the tap), and right after
@@ -63,27 +145,121 @@ function cdTone(go) {
 // Off with Settings, Vibration (html.hpoff: the labels are out of the way). Only on phones that know the switch.
 const HPON = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
 function hpAdd(root) {
-  if (!root.querySelectorAll) return; const L = root.matches && root.matches("[data-a]") ? [root] : []; root.querySelectorAll("[data-a]").forEach(e => L.push(e));
-  L.forEach(e => { const t = e.tagName; if (e.dataset.a === "n4wtype" || t === "INPUT" || t === "SELECT" || t === "TEXTAREA" || t === "LABEL" || t === "IMG" || e.namespaceURI !== "http://www.w3.org/1999/xhtml") return;
-    const h = e.classList.contains("e6-c") ? e.firstElementChild || e : e, c = h.lastElementChild; if (c && c.className === "hp" || h.querySelector(":scope > .hp")) return; if (e.querySelector("input,textarea,select,[contenteditable]")) return;   // a row he types in stays a row he types in
-    const l = document.createElement("label"); l.className = "hp"; l.setAttribute("aria-hidden", "true"); l.innerHTML = '<input type="checkbox" switch tabindex="-1">'; e.classList.add("hph"); h.insertBefore(l, h !== e && h.querySelector(":scope > .e6-x") || null); });   // in edit mode the minus stays on top of its card's label
+  if (!root.querySelectorAll) return;
+  const L = root.matches && root.matches("[data-a]") ? [root] : [];
+  root.querySelectorAll("[data-a]").forEach(e => L.push(e));
+  L.forEach(e => {
+    const t = e.tagName;
+    if (
+      e.dataset.a === "n4wtype" ||
+      t === "INPUT" ||
+      t === "SELECT" ||
+      t === "TEXTAREA" ||
+      t === "LABEL" ||
+      t === "IMG" ||
+      e.namespaceURI !== "http://www.w3.org/1999/xhtml"
+    )
+      return;
+    const h = e.classList.contains("e6-c") ? e.firstElementChild || e : e,
+      c = h.lastElementChild;
+    if ((c && c.className === "hp") || h.querySelector(":scope > .hp")) return;
+    if (e.querySelector("input,textarea,select,[contenteditable]")) return; // a row he types in stays a row he types in
+    const l = document.createElement("label");
+    l.className = "hp";
+    l.setAttribute("aria-hidden", "true");
+    l.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+    e.classList.add("hph");
+    h.insertBefore(l, (h !== e && h.querySelector(":scope > .e6-x")) || null);
+  }); // in edit mode the minus stays on top of its card's label
 }
 if (HPON) {
-  const de = document.documentElement, on = () => de.classList.toggle("hpoff", !!S && !setOn("vibe", true));
-  new MutationObserver(M => { for (const m of M) if (m.target.nodeType === 1 && m.target.className !== "hp") { if (m.target.matches("[data-a]")) hpAdd(m.target); for (const n of m.addedNodes) if (n.nodeType === 1 && n.className !== "hp") hpAdd(n.parentElement && n.parentElement.matches("[data-a]") ? n.parentElement : n); } }).observe(document.body, { childList: true, subtree: true });
-  hpAdd(document.body); on();
-  { const _t = ACT.setTog; ACT.setTog = function () { const r = _t.apply(this, arguments); on(); return r; }; }
-  { const _r = render; render = function () { const r = _r.apply(this, arguments); on(); return r; }; }
-  window.addEventListener("click", e => {
-    const t = e.target; if (!t || !t.closest) return;
-    if (t.tagName === "INPUT" && t.parentNode && /^hp0?$/.test(t.parentNode.className)) { e.stopImmediatePropagation(); return; }   // the switch itself: nothing else may hear it
-    if (t.className === "hp0") { e.stopImmediatePropagation(); return; }
-    if (t.className !== "hp") return;
-    let b = t.parentNode; e.stopImmediatePropagation(); if (!b) return;
-    // a button that lies under the label of the card around it: the tap was meant for the button
-    if (b.querySelector("[data-a]")) for (const x of document.elementsFromPoint(e.clientX, e.clientY)) { const q = x.closest("[data-a]"); if (q && q !== b && b.contains(q)) { b = q; break; } if (q === b && x.className !== "hp") break; } HAPTAP = Date.now();
-    // a label can never answer for a place outside its own button
-    { const r = b.getBoundingClientRect(), X = e.clientX, Y = e.clientY; if (e.detail && (X < r.left - 2 || X > r.right + 2 || Y < r.top - 2 || Y > r.bottom + 2)) { const q = document.elementsFromPoint(X, Y).filter(x => x.className !== "hp").map(x => x.closest("[data-a]")).find(Boolean); if (!q) return; b = q; } }
-    setTimeout(() => { if (b.isConnected) b.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: e.clientX, clientY: e.clientY, screenX: e.screenX, screenY: e.screenY })); }, 0);
-  }, true);
+  const de = document.documentElement,
+    on = () => de.classList.toggle("hpoff", !!S && !setOn("vibe", true));
+  new MutationObserver(M => {
+    for (const m of M)
+      if (m.target.nodeType === 1 && m.target.className !== "hp") {
+        if (m.target.matches("[data-a]")) hpAdd(m.target);
+        for (const n of m.addedNodes)
+          if (n.nodeType === 1 && n.className !== "hp") hpAdd(n.parentElement && n.parentElement.matches("[data-a]") ? n.parentElement : n);
+      }
+  }).observe(document.body, { childList: true, subtree: true });
+  hpAdd(document.body);
+  on();
+  {
+    const _t = ACT.setTog;
+    ACT.setTog = function () {
+      const r = _t.apply(this, arguments);
+      on();
+      return r;
+    };
+  }
+  {
+    const _r = render;
+    render = function () {
+      const r = _r.apply(this, arguments);
+      on();
+      return r;
+    };
+  }
+  window.addEventListener(
+    "click",
+    e => {
+      const t = e.target;
+      if (!t || !t.closest) return;
+      if (t.tagName === "INPUT" && t.parentNode && /^hp0?$/.test(t.parentNode.className)) {
+        e.stopImmediatePropagation();
+        return;
+      } // the switch itself: nothing else may hear it
+      if (t.className === "hp0") {
+        e.stopImmediatePropagation();
+        return;
+      }
+      if (t.className !== "hp") return;
+      let b = t.parentNode;
+      e.stopImmediatePropagation();
+      if (!b) return;
+      // a button that lies under the label of the card around it: the tap was meant for the button
+      if (b.querySelector("[data-a]"))
+        for (const x of document.elementsFromPoint(e.clientX, e.clientY)) {
+          const q = x.closest("[data-a]");
+          if (q && q !== b && b.contains(q)) {
+            b = q;
+            break;
+          }
+          if (q === b && x.className !== "hp") break;
+        }
+      HAPTAP = Date.now();
+      // a label can never answer for a place outside its own button
+      {
+        const r = b.getBoundingClientRect(),
+          X = e.clientX,
+          Y = e.clientY;
+        if (e.detail && (X < r.left - 2 || X > r.right + 2 || Y < r.top - 2 || Y > r.bottom + 2)) {
+          const q = document
+            .elementsFromPoint(X, Y)
+            .filter(x => x.className !== "hp")
+            .map(x => x.closest("[data-a]"))
+            .find(Boolean);
+          if (!q) return;
+          b = q;
+        }
+      }
+      setTimeout(() => {
+        if (b.isConnected)
+          b.dispatchEvent(
+            new MouseEvent("click", {
+              bubbles: true,
+              cancelable: true,
+              view: window,
+              detail: e.detail || 1,
+              clientX: e.clientX,
+              clientY: e.clientY,
+              screenX: e.screenX,
+              screenY: e.screenY,
+            })
+          );
+      }, 0);
+    },
+    true
+  );
 }
