@@ -349,3 +349,21 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
 - The Training score page shows the week's score next to the day's (`.scw2`). PRs opens the list of records, Streak opens Consistency in Progress.
 - Goal weight starts at the start weight he typed, or else his first weigh-in (`n4start`). 63.4 was a default the app had saved by itself.
 - Check with `audit` in the working notes: every card against its page, with several workouts on one day, week from Sunday and from Monday.
+
+## 15.45 (24 Dec 2026): a living sun, real muscle red, lime, and quicker tabs
+
+- Colors: Training score alone is orange #FF5A00. The app (tab bar, buttons, tick, Workouts) is lime `--c-app` #A9EC3A. Muscles and body size `--c-body` #F4452F,
+  the red of the muscle pictures. Weigh-in peach #FFB088. Scale weight stays #FF6482. Steps #7FD8A0. Rejected for good: pink muscles, any blue, yellow.
+- `home/sun.js` (new): the sky on the Weigh-in card and page. `n6sun(t)` works out the sun from the date and the phone's time zone (`N6ZONE`, no location, no internet),
+  and the real moon phase. Full sun or moon = weighed today, thin ring = not yet. Moves once a minute and when the app comes back to the front. `N6NOW` = a test time.
+  The moon picture is drawn by `tools/home-builder/moon_img.py`.
+- Home: only `score` is fixed (`N4FIX`). Order: score, sets | ex, work | weighin, then his own. `n4dash(L, meas, lay)` moves an older saved list over ONCE (`N4LAY` = 2).
+  The Edit Home button and the locks are gone: hold a card, or Settings > Customize Dashboard.
+- Tabs (`app/ui.js`): each tab keeps its own ready pane (`PANE`, `TABSW`, `paneWarm`), so a tap only shows it. Any `render()` makes the others old, they are redrawn when idle.
+  A hidden pane is `display:none` (opacity 0 was slower in Safari's engine). `#main` is always the pane on screen.
+- One workout (`vWLog`): four numbers, then one card per exercise with every set showing, the best one in the page's color. The whole card opens the exercise.
+- Workout cards (`dash5.css`): no box-shadow, the shadow is drawn as a gradient. Six moving shadows were most of the Workout tab's lag.
+- Muscle pictures moved to `assets/r6` (natural red) and two abs pictures to `f1/e6-*`: a new name, so a phone never shows its saved old copy. `nitfit/r5` is only
+  there for a phone that is still on 15.44, it can go later. When a picture changes, give it a new name, and always raise the cache number in `sw.js`.
+- Speed test in Safari's own engine on Linux (WebKitGTK + WebKitWebDriver): `wk.mjs` and `wk9.mjs` in the working notes. Longest frame, 15.44 to 15.45:
+  Workout tab 385 to 140 ms, Home tab 78 to 56, exercise page 40 to 34, Progress 94 to 93, one workout 111 to 119 (more on it now).

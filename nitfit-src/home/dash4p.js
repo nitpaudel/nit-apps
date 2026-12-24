@@ -3,16 +3,19 @@
 // Settings, Customize Dashboard and Body details are pages. Everything you change is saved with the
 // rest of your data (settings.upserted, key "n4"), so backups carry it too. Numbers are sample data.
 
-// 15.43 (Nit, 24 Dec): three cards are fixed on top, Training score, then Workouts and Exercises side by side. Every other card moves.
-const N4FIX = ["score", "work", "ex"], N4DASH0 = N4FIX.concat(["sets", "weighin", "m-lats", "m-sidedelts", "scale"]);
-const N4KIND = ["sets", "weighin", "scale", "steps", "sleep", "records", "next", "streak", "strength", "goal"];
+// 15.45 (Nit, 24 Dec): only Training score is fixed on top. Under it Sets and Exercises, then Workouts and Weigh-in, and every one of them moves.
+const N4FIX = ["score"], N4DASH0 = N4FIX.concat(["sets", "ex", "work", "weighin", "m-lats", "m-sidedelts", "scale"]), N4LAY = 2;
+const N4KIND = ["work", "ex", "sets", "weighin", "scale", "steps", "sleep", "records", "next", "streak", "strength", "goal"];
 // Any saved layout, also one from 15.42 or a broken one, becomes a good one when it is read: the fixed cards on top, then his own cards
 // in his own order, each once. The old Morning weigh-in row and the section titles are gone; if the row was his only way to log
 // a weight, the Weigh-in card takes its place.
-function n4dash(L, meas) {
+// lay = which order the layout was saved in. Up to 15.44 (no lay) Workouts and Exercises were always on top. Such a layout moves over
+// once: Sets, Exercises, Workouts, Weigh-in, then the rest as he has it. Nothing is lost, and a card he had taken off stays off.
+function n4dash(L, meas, lay) {
   if (!Array.isArray(L)) return N4DASH0.slice();
   const has = L.includes("weighin"), ok = id => N4KIND.includes(id) || id.startsWith("m-") && N4MUS[id.slice(2)] || id.startsWith("b-") && (meas || []).some(m => m && "b-" + m.id === id), out = [];
   L.forEach(id => { if (typeof id !== "string") return; if (id === "weigh" && !has) id = "weighin"; if (ok(id) && !out.includes(id)) out.push(id); });
+  if (lay !== N4LAY) { const top = ["sets", "ex", "work", "weighin"].filter(id => id === "ex" || id === "work" || out.includes(id)); return N4FIX.concat(top, out.filter(id => !top.includes(id))); }
   return N4FIX.concat(out);
 }
 // muscles you can track with a "sets this week" card
@@ -29,7 +32,7 @@ function n4c() {   // everything 14.8 keeps, with defaults filled in
   const c = (S.settings && S.settings.n4) || {};
   return {
     prof: Object.assign({ name: "Nit Paudel", user: "nit", goal: "V-taper by July 2027" }, c.prof || {}),
-    dash: n4dash(c.dash, c.meas || N4MEAS0), lift: c.lift || "",
+    dash: n4dash(c.dash, c.meas || N4MEAS0, c.lay), lay: N4LAY, lift: c.lift || "",
     mus: c.mus || ["lats", "sidedelts"], musAsked: !!c.musAsked,
     body: Object.assign({ h: 176, bd: "", sex: "", w0: 0, wg: 72, unit: "in" }, c.body || {}),
     meas: c.meas || N4MEAS0.map(x => Object.assign({}, x)),
@@ -114,7 +117,7 @@ function n4layout(h) {
   inner.replace(/<!--c:([\w-]+)-->([\s\S]*?)<!--\/c-->/g, (_, id, html) => { stock[id] = html; return ""; });
   const c = n4c(); let out = "";
   N4STOCK = stock;
-  (typeof N6IDS !== "undefined" && N6IDS || c.dash).forEach(id => { const html = id === "sets" || id === "ex" ? n4dayCard(id) : id === "score" && stock.score ? n4scoreCard(stock.score) : stock[id] != null ? stock[id] : n4card(id, c);
+  (typeof N6IDS !== "undefined" && N6IDS || c.dash).forEach(id => { const html = id === "sets" || id === "ex" ? n4dayCard(id) : id === "score" && stock.score ? n4scoreCard(stock.score) : id === "weighin" ? N6CARD.weighin() : stock[id] != null ? stock[id] : n4card(id, c);
     out += html.replace(/^(\s*<(?:a|div|h2)\b)/, '$1 data-cid="' + id + '"'); });
   return h.slice(0, i + 19) + out + h.slice(j);
 }
@@ -131,11 +134,11 @@ function n4card(id, c) {
   const card = (k, act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + (sub ? '<span class="n4-cs">' + sub + "</span>" : "") + inner + "</a>";
   if (id.startsWith("m-")) {
     const k = id.slice(2), n = n4fmt(n4musWk(k));
-    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "Sets this week", '<img class="n4-bodyc" src="r5/c-' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
+    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "Sets this week", '<img class="n4-bodyc" src="r6/c-' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
   }
   if (id.startsWith("b-")) {
     const m = c.meas.find(x => x.id === id.slice(2)); if (!m) return "";
-    return card("n4-k-body", 'data-a="n4go" data-k="n4body"', esc(m.n), "Latest", '<img class="n4-bodyc" src="r5/c-' + (N4PART[m.p] ? m.p : "waist") + '.webp" alt=""><b class="n4-big n4-cc">'
+    return card("n4-k-body", 'data-a="n4go" data-k="n4body"', esc(m.n), "Latest", '<img class="n4-bodyc" src="r6/c-' + (N4PART[m.p] ? m.p : "waist") + '.webp" alt=""><b class="n4-big n4-cc">'
       + (m.v ? (+m.v).toFixed(1) : "--") + (m.v ? "<small>" + c.body.unit + "</small>" : "") + "</b>");
   }
   return "";
@@ -442,7 +445,7 @@ ACT.n4pickv = el => { n4save({ [el.dataset.key]: +el.dataset.v }); haptic(); ren
 
 // Muscles you track (each one is a card you can put on the Dashboard)
 N4V.n4mus = () => { const c = n4c();
-  return n4pg("n4mus", "Muscles you track", n4grp(Object.keys(N4MUS).map(k => '<button class="n4-sr n4-thr" data-a="n4mtog" data-k="' + k + '"><img src="r5/c-' + k + '.webp" alt=""><span class="n4-st">' + N4MUS[k] + "</span>" + (c.mus.includes(k) ? N4CHK : "") + "</button>").join(""), "",
+  return n4pg("n4mus", "Muscles you track", n4grp(Object.keys(N4MUS).map(k => '<button class="n4-sr n4-thr" data-a="n4mtog" data-k="' + k + '"><img src="r6/c-' + k + '.webp" alt=""><span class="n4-st">' + N4MUS[k] + "</span>" + (c.mus.includes(k) ? N4CHK : "") + "</button>").join(""), "",
     "Each muscle you track gets a card on your Dashboard with its sets this week.")); };
 function n4mtoggle(k) {
   const c = n4c(), on = c.mus.includes(k), id = "m-" + k;
@@ -487,7 +490,7 @@ ACT.n4msave = el => { const c = n4c(), m = c.meas.find(x => x.id === el.dataset.
 ACT.n4mrm = el => { const c = n4c(), id = el.dataset.id; n4save({ meas: c.meas.filter(x => x.id !== id), dash: c.dash.filter(x => x !== "b-" + id) }); haptic(); closeSheet(); renderPage(true); };
 ACT.n4madd = () => {
   n4openSheet("Add a measurement", "", '<div class="n4-ed"><label>Name<input id="n4mn" placeholder="For example Hips, Forearm, Neck"></label><p class="n4-edh">Body part for its picture</p><div class="n4-parts">'
-    + Object.keys(N4PART).map((p, i) => '<button class="n4-part' + (i ? "" : " n4-on") + '" data-a="n4mpart" data-p="' + p + '"><img src="r5/c-' + p + '.webp" alt=""><span>' + N4PART[p] + "</span></button>").join("")
+    + Object.keys(N4PART).map((p, i) => '<button class="n4-part' + (i ? "" : " n4-on") + '" data-a="n4mpart" data-p="' + p + '"><img src="r6/c-' + p + '.webp" alt=""><span>' + N4PART[p] + "</span></button>").join("")
     + '</div><button class="n4-edsave" data-a="n4maddsave">Add</button></div>');
 };
 ACT.n4mpart = el => { $$("#sheet .n4-part").forEach(b => b.classList.toggle("n4-on", b === el)); const n = $("#n4mn"); if (n && !n.value) n.placeholder = N4PART[el.dataset.p]; };
@@ -504,7 +507,7 @@ function n4askMuscles() {
   try { localStorage.setItem("nitfit:musAsked", "1"); } catch (_) {}
   n4save({ musAsked: true });
   n4openSheet("Which muscles do you want to track?", "Each one gets a card with its sets this week. You can change this any time in Settings.",
-    '<div class="n4-mgrid">' + Object.keys(N4MUS).map(k => '<button class="n4-mgc' + (c.mus.includes(k) ? " n4-on" : "") + '" data-a="n4mgt" data-k="' + k + '"><img src="r5/c-' + k + '.webp" alt=""><span>' + N4MUS[k] + "</span>" + N4CHK + "</button>").join("")
+    '<div class="n4-mgrid">' + Object.keys(N4MUS).map(k => '<button class="n4-mgc' + (c.mus.includes(k) ? " n4-on" : "") + '" data-a="n4mgt" data-k="' + k + '"><img src="r6/c-' + k + '.webp" alt=""><span>' + N4MUS[k] + "</span>" + N4CHK + "</button>").join("")
     + '</div><button class="big" style="margin-top:16px" data-a="n4mgdone">Done</button>', { tall: true, name: "n4mus" });
 }
 ACT.n4mgt = el => el.classList.toggle("n4-on");

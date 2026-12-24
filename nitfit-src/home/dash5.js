@@ -94,7 +94,7 @@ function w7card(c, i) {
   if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + pl + "Resume</button>";
   else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + c.k + '">' + pl + "Start</button>";
   else btn = '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + W5I.plus + "</i>Empty workout</button>";
-  const art = c.k ? '<div class="w7-glow"></div><img class="w7-art' + (w7pic(c.k).startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="sync" src="' + w7img(c.k) + '">' : (() => { const r = w7restIcon(); return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>"; })();
+  const art = c.k ? '<div class="w7-glow"></div><img class="w7-art' + (w7pic(c.k).startsWith("legs") ? " w7-artl" : "") + '" alt="" decoding="' + (i === W7OPEN ? "sync" : "async") + '" src="' + w7img(c.k) + '">' : (() => { const r = w7restIcon(); return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>"; })();
   return '<div class="w7-c w7-' + c.kind + '" data-i="' + i + '" data-a="w7tap"' + (c.k ? ' data-day="' + c.k + '"' : "") + ' role="button" tabindex="0" aria-label="' + esc(c.title + ", " + c.when) + '">'
     + '<div class="w7-sheen"></div>' + art + '<div class="w7-fade"></div>'
     + '<div class="w7-top"><span class="w7-name">' + esc(c.title) + '</span><span class="w7-eb">' + esc(c.eb) + '</span><span class="w7-when">' + esc(c.when) + "</span></div>"

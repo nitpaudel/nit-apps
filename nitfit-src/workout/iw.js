@@ -32,7 +32,7 @@ const iwKind = (s, i) => {
   const it = s.items[Math.max(0, Math.min(s.items.length - 1, i))], m = it ? tagsOf(it.ex)[0] : "Chest";
   return ["Quads", "Hamstrings", "Glutes", "Calves", "Adductors", "Abductors"].includes(m) ? "legs" : ["Chest", "Biceps", "Triceps", "Abs", "Obliques"].includes(m) ? "chest" : "back";
 };
-const iwHero = id => FOCUS[id] ? "f1/e-" + id + ".webp" : exThumbSrc(id);
+const iwHero = id => FOCUS[id] ? "f1/e" + (/^(cable_crunch|hang_leg_raise)$/.test(id) ? "6-" : "-") + id + ".webp" : exThumbSrc(id);   // 15.45: new name for the two new abs pictures, so a phone never shows its old copy
 const iwRir = v => v == null ? "" : v <= 0 ? "F" : v >= 6 ? "6+" : String(v);
 const iwRirC = v => v == null ? "" : v <= 1 ? "rr" : v <= 4 ? "ry" : "rg";
 const iwE1 = (kg, reps) => (kg || 0) * (1 + reps / 30);
@@ -2076,45 +2076,30 @@ function wlBodies(s) {
     return '<i style="background-image:url(w5/' + v + "-p.webp);-webkit-mask-image:" + u + ";mask-image:" + u + '"></i>'; }).join("") + "</div>";
   return { h: view("front") + view("back"), c: low && !up ? "low" : low ? "all" : "up" };
 }
-// 15.40 (Nit, 24 Dec): the opened exercise. Every set is a block that fills the row's width together with the others and stands as
-// tall as its weight (or its reps with no weight), so a ramp looks like stairs. The best set is lit in the workout's colour (15.41: the
-// word PR is gone, the light alone says it). Under them one line: what you did last time and a small line of your history; a tap opens it.
+// 15.45 (Nit, 24 Dec: "since I know that I need to click, I can click... could have been way more better"): nothing hides behind a tap any
+// more. Every set stands there with its weight and reps, the best one in the page's colour. The whole card, with Apple's round
+// arrow, opens that exercise.
 function wlSets(L, e, x) {
-  const n = L.length, bw = e.eq === "bw" || L.every(z => !z.kg), V = L.map(z => bw ? z.reps || 0 : z.kg || 0), mx = Math.max(...V, 1), H = V.every(v => v === mx) ? (n > 1 || x.pr ? 78 : 60) : 98;
-  const long = !bw && L.some(z => fmtKg(z.kg || 0).length > 4), mn = n > 5 || n === 5 && long;   // little room: no kg, "\u00d7 8" for the reps
-  return '<div class="wl-ss' + (mn ? " mn" : n > 4 || n === 4 && long ? " n5" : "") + '">' + L.map((z, i) => {
-    const r = (z.reps || 0) + (z.p ? "+" + z.p : ""), u = e.t ? "sec" : z.reps === 1 && !z.p ? "rep" : "reps", t = z.id === x.top.id && (n > 1 || x.pr);   // a single set is only lit when it is a PR
-    return '<div class="' + (t ? "t" : "") + '" style="height:' + Math.round(Math.max(60, H * V[i] / mx)) + 'px">' + (bw || !z.kg ? "<b>" + r + "</b><span>" + u + "</span>" : "<b>" + fmtKg(z.kg) + "<small>kg</small></b><span>" + (mn ? "\u00d7 " + r : r + " " + u) + "</span>") + "</div>"; }).join("") + "</div>";
-}
-function wlHist(s, L, e, x, kind) {
-  const bw = e.eq === "bw", P = histFor(x.id, s.id).filter(h => h.d <= s.d && h.sets.length), val = q => bw ? Math.max(...q.map(z => z.reps || 0)) : Math.max(...q.map(iwE1v)), last = P[P.length - 1];
-  if (!last) return '<div class="wl-hi0"></div>';   // 15.41: nothing to look back at, so nothing is written
-  let t = "", g = "";
-  {
-    const b = last.sets.reduce((a, z) => (bw ? z.reps > a.reps : (z.kg || 0) > (a.kg || 0) || (z.kg || 0) === (a.kg || 0) && z.reps > a.reps) ? z : a);
-    t = "<span>Last time</span><b>" + (b.kg ? fmtKg(b.kg) + " kg \u00d7 " + b.reps : b.reps + (e.t ? " sec" : " reps")) + "</b>";
-    const V = P.slice(-11).map(h => val(h.sets)).concat(val(L)), lo = Math.min(...V), d = Math.max(...V) - lo || 1, flat = d < 1e-6 || Math.max(...V) === lo;
-    g = '<svg class="ln" viewBox="0 0 72 24"><path d="' + n4smooth(V.map((v, i) => [2 + i * 68 / (V.length - 1), flat ? 12 : 21 - (v - lo) / d * 18])) + '"/></svg>';
-  }
-  return '<button class="wl-hi" data-a="n4exd" data-k="' + kind + '" data-x="' + esc(x.n) + '" aria-label="History">' + t + g + '<svg class="ch" viewBox="0 0 8 13"><path d="M1.5 1.5l5 5-5 5"/></svg></button>';
+  return '<span class="wl-ss' + (L.length > 4 ? " mn" : "") + '">' + L.map(z => {
+    const r = (z.reps || 0) + (z.p ? "+" + z.p : ""), kg = z.kg && e.eq !== "bw", t = z.id === x.top.id && (L.length > 1 || x.pr);
+    return "<i" + (t ? ' class="t"' : "") + "><b>" + (kg ? fmtKg(z.kg) + "<small>kg</small>" : r) + "</b><span>" + (kg ? r + (e.t ? " sec" : r === "1" ? " rep" : " reps") : e.t ? "sec" : r === "1" ? "rep" : "reps") + "</span></i>"; }).join("") + "</span>";
 }
 function vWLog(id) {
   const s = S.sessions[id]; if (!s) return "";
-  const kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, D = iwSumData(s), dt = iwDT(s.d), B = wlBodies(s), by = {}, open = (PAGE && PAGE.open) || {};
+  const kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, D = iwSumData(s), dt = iwDT(s.d), B = wlBodies(s), by = {};
   sessionSets(s.id).forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
-  const num = (v, u, l) => "<div><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b><span>" + l + "</span></div>";
+  const T = sesTime(s), ap = t => String(t || "").replace(/\s*([ap]m)$/i, (_, q) => " " + q.toUpperCase()), t1 = ap(iwTime(T.a)), t2 = ap(iwTime(T.b)), when = t1 && t2 && t1 !== t2 ? (t1.slice(-2) === t2.slice(-2) ? t1.slice(0, -2).trim() : t1) + " to " + t2 : t1 || "";
+  const num = (l, v, u) => "<div><span>" + l + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>", list = D.ex.filter(x => (by[x.id] || []).length);
   let h = '<div class="wl kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + '"><div class="wl-bg"></div><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + SF.back + '</button><b>' + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()].slice(0, 3) + "</b></div>"
     + '<div class="wl-bs ' + B.c + '">' + B.h + "</div>"
-    + '<div class="wl-hd"><h1>' + esc((s.name || "Workout").split(" + ").map(p => p.replace(/ /g, "\u00a0")).join("\u00a0+ ")) + "</h1><span>" + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()] + "</span></div>"
-    + '<div class="wl-n">' + num(sesMins(s), "min", "Time") + num(D.sets, "", D.sets === 1 ? "Set" : "Sets") + (D.vol ? num(iwNum(D.vol), "kg", "Volume") : num(iwNum(D.reps), "", "Reps")) + '</div><div class="wl-l">';
-  D.ex.forEach(x => {
-    const L = (by[x.id] || []).sort((a, b) => a.idx - b.idx), e = getEx(x.id) || {}; if (!L.length) return;
-    h += '<div class="wl-x' + (open[x.id] ? " on" : "") + '"><button class="wl-r" data-a="wlTog" data-x="' + esc(x.id) + '" aria-expanded="' + !!open[x.id] + '"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + "<em>" + L.length + (L.length === 1 ? " set" : " sets") + "</em></button>"
-      + '<div class="wl-o"><div>' + wlSets(L, e, x) + wlHist(s, L, e, x, kind) + "</div></div></div>";
+    + '<div class="wl-hd"><h1>' + esc((s.name || "Workout").split(" + ").map(p => p.replace(/ /g, "\u00a0")).join("\u00a0+ ")) + "</h1><span>" + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()] + (when ? "<br>" + when : "") + "</span></div>"
+    + '<div class="wl-n">' + num("Workout time", sesMins(s), "min") + (D.vol ? num("Volume", iwNum(D.vol), "kg") : num("Reps", iwNum(D.reps), "")) + num("Sets", D.sets, "") + num("Exercises", list.length, "") + '</div><h2 class="wl-h2">Exercises</h2><div class="wl-l">';
+  list.forEach(x => {
+    const L = by[x.id].sort((a, b) => a.idx - b.idx), e = getEx(x.id) || {};
+    h += '<button class="wl-x" data-a="n4exd" data-k="' + kind + '" data-x="' + esc(x.n) + '"><span class="wl-r"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + N4CHV + "</span>" + wlSets(L, e, x) + "</button>";
   });
   return h + '</div><div class="w23-end"></div></div>';
 }
-ACT.wlTog = el => { const b = el.closest(".wl-x"), on = b.classList.toggle("on"); haptic(); el.setAttribute("aria-expanded", on); (PAGE.open = PAGE.open || {})[el.dataset.x] = on; };   // kept on the page, so Back finds it as you left it
 // 15.40: once the page moves, the list goes under a dark bar, so the back button never sits on a number; the day shows in it
 // when the big title has gone
 function wlNav() {
@@ -2157,9 +2142,9 @@ ACT.wsShare = async el => {
   try { if (navigator.share) await navigator.share({ title: s.name, text: tx }); else if (navigator.clipboard) { await navigator.clipboard.writeText(tx); toast("Copied"); } } catch (_) {}
 };
 
-// 15.26 (Nit, 21 Dec): Trump Card in the three-line menu, under Skip Exercise. A playing card icon.
+// 15.26 (Nit, 21 Dec): Trump Card in the three-line menu, under Skip Exercise. 15.45: two tilted cards, after the picture he sent.
 // What it does comes later (Nit will say); for now a tap only says so.
-const IWTRUMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.2" y="2.8" width="13.6" height="18.4" rx="2.4"/><path d="M12 8.6c-1.6 1.6-3.3 2.6-3.3 4.1 0 1 .8 1.7 1.7 1.7.7 0 1.2-.3 1.6-.8.4.5.9.8 1.6.8.9 0 1.7-.7 1.7-1.7 0-1.5-1.7-2.5-3.3-4.1z" fill="currentColor" stroke="none"/><path d="M12 14.2l-.9 2.4h1.8z" fill="currentColor" stroke="none"/><path d="M7.9 5.6h.01M16.1 18.4h.01" stroke-width="2.4"/></svg>';
+const IWTRUMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><mask id="iwtrm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)" fill="#000" stroke="none"/></mask><g mask="url(#iwtrm)"><rect x="11.55" y="3.15" width="9.7" height="13.1" rx="2.6" transform="rotate(7 16.4 9.7)"/></g><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)"/></svg>';
 ACT.iwTrump = () => { haptic(); closeSheet(); toast("Trump Card is coming soon"); };
 
 // =====================================================================================

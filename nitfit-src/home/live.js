@@ -218,8 +218,8 @@ function lvBelow(kind, mus, day) {   // day: only the D list, for that day
   (day ? ["D"] : N4RK).forEach(r => {
     const ds = day ? [day] : lvRangeDays(r), t = day && day !== N4REAL ? lvDay(day) : LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
     const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
-    if (!NF_DEMO && !ses && !ex) { out[r] = kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r5/m-' + mus + '.webp" alt=""></div>' : ""; return; }   // 15.27: nothing logged, no list
-    if (kind === "mus") out[r] = (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r5/m-' + mus + '.webp" alt=""></div>' : "")
+    if (!NF_DEMO && !ses && !ex) { out[r] = kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r6/m-' + mus + '.webp" alt=""></div>' : ""; return; }   // 15.27: nothing logged, no list
+    if (kind === "mus") out[r] = (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r6/m-' + mus + '.webp" alt=""></div>' : "")
       + '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
     else if (kind === "work") out[r] = '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>";
     else if (kind === "ex") out[r] = '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";

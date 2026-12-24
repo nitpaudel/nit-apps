@@ -19,11 +19,7 @@
 .n4 .n6-pb i{display:block;height:100%;border-radius:4px;background:var(--c)}
 .n4 .n6-px{display:flex;justify-content:space-between;margin-top:6px;font:400 12px/15px var(--t);color:var(--l2)}
 .n4 .n4-ct,.n4 .n4-dg .n4-cs,.n4 .n4-dg .n4-big{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-/* Weigh-in: Log stands where the number will be, until today is in */
-.n4 .n4-dg .n6-log i{display:inline-grid;place-items:center;height:29px;margin-top:1.5px;padding:0 15px;border-radius:14.5px;background:var(--c);color:#000;font:600 15px/1 var(--t);font-style:normal}
-.n4 .n6-eb,.e6-rs{display:block;margin:26px auto 0;height:44px;padding:0 22px;border-radius:22px;background:#1C1C1E;color:var(--c-score);font:600 15px/44px var(--t);text-align:center}
-.n4 .n6-eb{margin-bottom:16px}
-.n4 .n6-eb:active{background:#2C2C2E;transform:scale(.97)}
+.e6-rs{display:block;margin:26px auto 0;height:44px;padding:0 22px;border-radius:22px;background:#1C1C1E;color:var(--c-nav);font:600 15px/44px var(--t);text-align:center}
 .n4 .n6-hw{margin:18px 16px 0;padding:18px 20px;border-radius:26px;background:radial-gradient(130% 130% at 100% 0,#262628 0%,#212123 34%,#1C1C1E 72%)}
 .n4 .n6-hw b{font:600 17px/22px var(--t)}
 .n4 .n6-hw p{margin-top:4px;font:400 15px/21px var(--t);color:var(--l2)}
@@ -47,7 +43,6 @@
 .e6-mn button svg{width:22px;height:22px;flex:none}
 .e6-mn button.red{color:#FF6961}
 .e6-mn button:active{background:rgba(255,255,255,.09);transform:none}
-.e6-mn p{margin:0;padding:2px 20px 8px;font-size:13px;line-height:18px;color:rgba(235,235,245,.6)}
 
 /* ---- Edit Home: it lies exactly over Home, so nothing jumps ---- */
 .n4#e6{position:fixed;inset:0;z-index:40;min-height:0;background:#000;opacity:0;transition:opacity .2s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -62,7 +57,7 @@
 .e6-in em,.e6-ar em,.e6-pl em,.e6-hc em{animation:none!important}
 .e6-in .n4-chev,.e6-pl .n4-chev{opacity:0}
 .e6-in > .n4-card{height:100%!important;transform:none!important}
-/* cards you can move rock by one degree, four times a second; the fixed ones are still, dim and carry a small lock */
+/* cards you can move rock by one degree, four times a second; Training score is still and dim, like Apple's ring card */
 @keyframes e6rock{0%,100%{rotate:-.55deg}50%{rotate:.55deg}}
 @keyframes e6rockw{0%,100%{rotate:-.22deg}50%{rotate:.22deg}}
 #e6.on .e6-c.mv .e6-in{animation:e6rock .27s ease-in-out infinite}
@@ -70,7 +65,6 @@
 #e6 .e6-c.on .e6-in,#e6.out .e6-c .e6-in{animation:none!important}
 .e6-c.fx > .e6-in > .n4-card{opacity:1;transition:opacity .3s}
 #e6.on .e6-c.fx > .e6-in > .n4-card{opacity:.4}
-.e6-lk{position:absolute;right:13px;top:13px;width:19px;height:19px;color:rgba(235,235,245,.75)}
 .e6-x{position:absolute!important;left:-13px;top:-13px;width:46px;height:46px;border-radius:50%;background:none!important;transform:scale(.3);opacity:0;transition:transform .34s cubic-bezier(.2,1.4,.4,1) .08s,opacity .15s .08s}
 #e6.on .e6-x{transform:none;opacity:1}
 .e6-x::before{content:"";position:absolute;left:5px;top:5px;width:25px;height:25px;border-radius:50%;background:#77777D;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 2px 6px rgba(0,0,0,.6)}
@@ -90,7 +84,8 @@
 .e6-b b{font:600 17px/44px var(--t);text-align:center;pointer-events:none}
 .n4 .e6-b .n4-circ,.n4 .e6-h .n4-circ{background:#2C2C2E;color:#fff}
 .n4 .e6-b .n4-circ svg{width:22px;height:22px}
-.n4 .e6-b .n4-circ.e6-ok{background:var(--c-score)!important;color:#000!important}
+.n4 .e6-b .n4-circ.e6-ok{background:var(--c-app)!important;color:#0A0F00!important;box-shadow:none!important}
+.n4 .e6-b .n4-circ.e6-ok svg{width:44px;height:44px}
 .n4 .e6-b .n4-circ:active,.n4 .e6-h .n4-circ:active{transform:scale(.92)}
 .n4#e6 .e6-rs{color:var(--l2);font-weight:500;background:none;margin-top:22px}
 
@@ -99,7 +94,7 @@
 body:not(.pageon) #tabs:not([hidden]) ~ #n6u{bottom:calc(env(safe-area-inset-bottom) + 96px)}
 #e6 ~ #n6u{bottom:calc(env(safe-area-inset-bottom) + 26px)!important}
 #n6u.on{transform:translate(-50%,0);opacity:1}
-#n6u button{height:44px;padding:0 14px;border:0;background:none;color:#FF7A33;font:600 16px/20px inherit;font-family:inherit;font-size:16px;font-weight:600}
+#n6u button{height:44px;padding:0 14px;border:0;background:none;color:var(--gacc);font:600 16px/20px inherit;font-family:inherit;font-size:16px;font-weight:600}
 
 /* ---- Add a card ---- */
 #e6a{position:fixed;inset:0;z-index:58;pointer-events:none;-webkit-user-select:none;user-select:none}
@@ -155,7 +150,7 @@ body:not(.pageon) #tabs:not([hidden]) ~ #n6u{bottom:calc(env(safe-area-inset-bot
 .n4 .e6-go:active{transform:scale(.97)}
 .n4 .e6-go:disabled{background:#232325;color:var(--l2);transform:none}
 /* tap the muscle on the body */
-.e6-mu{--c:var(--c-scale)}
+.e6-mu{--c:var(--c-body)}
 .e6-sg{position:relative;flex:none;width:176px;height:34px;margin:0 auto;padding:2px;border-radius:17px;background:#1F1F21;display:grid;grid-template-columns:1fr 1fr}
 .e6-sg i{position:absolute;left:2px;top:2px;bottom:2px;width:calc(50% - 2px);border-radius:15px;background:#5C5C61;transition:transform .32s cubic-bezier(.25,1,.5,1)}
 .n4 .e6-sg button{position:relative;z-index:1;font:500 14px/30px var(--t);text-align:center}
@@ -171,3 +166,44 @@ body:not(.pageon) #tabs:not([hidden]) ~ #n6u{bottom:calc(env(safe-area-inset-bot
 .e6-mu .e6-go{margin-top:12px}
 /* the list of personal records: the weights in the PR gold */
 .n4 .n4-psv[data-v="rec"] .n4-sr em{color:var(--c-pr)}
+
+/* ---- 15.45 the living sun of Weigh-in (home/sun.js sets the values from the clock) ---- */
+.n6-sky{position:absolute;left:0;right:0;top:0;overflow:hidden;pointer-events:none}
+.n6-air{position:absolute;left:0;right:0;top:0;height:var(--h);overflow:hidden;background:linear-gradient(to bottom,transparent,var(--sk))}
+.n6-air > *{position:absolute}
+.n6-air u{left:var(--x);top:min(var(--y),var(--h));width:calc(var(--gr)*2);height:calc(var(--gr)*2);margin:calc(var(--gr)*-1) 0 0 calc(var(--gr)*-1);background:radial-gradient(closest-side,var(--g1),var(--g2) 45%,transparent);opacity:.34;transition:opacity .9s ease}
+.n6-on .n6-air u{opacity:1}
+.n6-sun{left:var(--x);top:var(--y);width:calc(var(--r)*2);height:calc(var(--r)*2);margin:calc(var(--r)*-1) 0 0 calc(var(--r)*-1);border-radius:50%;opacity:var(--so)}
+.n6-sun::before,.n6-sun::after{content:"";position:absolute;inset:0;border-radius:50%;transition:opacity .9s ease}
+.n6-sun::before{background:linear-gradient(var(--a),var(--z));box-shadow:0 0 calc(var(--r)*.9) var(--g1);opacity:0}
+.n6-sun::after{box-shadow:inset 0 0 0 1.5px var(--z);opacity:.75}
+.n6-on .n6-sun::before{opacity:1}
+.n6-on .n6-sun::after{opacity:0}
+/* night: the moon in its real phase, a few still stars */
+.n6-air > b{inset:0;opacity:calc(var(--nt)*.8)}
+.n6-air > b i{position:absolute;border-radius:50%;background:#FFE9D8}
+.n6-mo{left:var(--mx);top:var(--my);opacity:var(--nt);transform:translate(-50%,-50%) rotate(-18deg);overflow:visible;border-radius:50%}
+.n6-scard .n6-mo{width:18px;height:18px}
+.n6-spage .n6-mo{width:34px;height:34px}
+.n6-mo .d{fill:#2A2522}.n6-mo .l{opacity:0;transition:opacity .9s ease}
+.n6-mo .o{fill:none;stroke:#FFB088;stroke-width:1.5;opacity:.75;transition:opacity .9s ease}
+.n6-on .n6-mo .l{opacity:1}.n6-on .n6-mo .o{opacity:0}
+.n6-on .n6-mo{box-shadow:0 0 20px 4px rgba(255,214,186,.2)}
+/* the horizon, and the light on the water under a low sun */
+.n6-sky s{position:absolute;left:0;right:0;top:var(--h);height:1.5px;margin-top:-.75px;background:var(--hz)}
+.n6-sky em{position:absolute;left:var(--x);top:calc(var(--h) + 5px);width:60px;height:21px;margin-left:-30px;background:repeating-linear-gradient(var(--z) 0 1.5px,transparent 1.5px 6px);-webkit-mask:radial-gradient(50% 100% at 50% 0,#000,transparent);mask:radial-gradient(50% 100% at 50% 0,#000,transparent);opacity:0;transition:opacity .9s ease}
+.n6-on em{opacity:var(--rf)}
+.n4 .n6-wi{overflow:hidden}
+.n6-scard{bottom:0;border-radius:inherit}
+.n6-scard s ~ em{z-index:1}
+.n6-scard::after{content:"";position:absolute;left:0;right:0;top:var(--h);bottom:0;background:rgba(0,0,0,.16)}
+.n4 .n6-wi > .n4-ct,.n4 .n6-wi > .n4-cs,.n4 .n6-wi > .n4-big{position:relative}
+.n4 .n6-wi .n6-ny{color:var(--l2);font-size:22px}
+.n6-hr{position:absolute!important;left:0;right:0;top:-113px;height:400px}
+.n4 .n4-wipg .n4-snav{z-index:2}
+.n6-spage{bottom:0}
+.n6-spage s{-webkit-mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);mask:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent)}
+.n6-spage em{width:120px;margin-left:-60px;display:none}
+.n4 .n4-wih.n6-wh{padding-top:52px}
+.n4 .n4-wipg .n4-wtw .n4-k-scale{--c:inherit}   /* one colour on the whole page, the Scale weight card too */
+@media (prefers-reduced-motion:reduce){.n6-sky *,.n6-sky *::before,.n6-sky *::after{transition:none!important}}

@@ -5,26 +5,27 @@
 :root{
   /* 15.43 (Nit, 24 Dec 2026, his picks from the dashboard book): one card, one colour, and the page inside keeps it.
      Orange was picked beside Apple's own ring: full and deep, never the soft ember that looked faded. */
-  --c-score:#FF5A00;   /* Training score, Workouts, Next up, Streak, buttons and the tab bar: full orange */
-  --c-work:var(--c-score);
+  --c-score:#FF5A00;   /* only the Training score and what belongs to it: full orange */
+  --c-app:#A9EC3A;     /* 15.45 (Nit, 24 Dec): the app itself, tab bar, buttons, tick. Apple's own is #9EFE03, this one is a little calmer */
+  --c-work:var(--c-app);   /* Workouts, Next up, Streak: lime, like Apple's Sessions */
   --c-sets:#A98BFF;    /* Sets: violet */
   --c-ex:#35D0E6;      /* Exercises: aqua */
-  --c-steps:#A5DB55;   /* Steps: soft lime */
-  --c-dist:#A5DB55;    /* Distance and elevation are part of the steps */
-  --c-elev:#A5DB55;
-  --c-weigh:#5AADFF;   /* Weigh-in (page, ruler, calendar, Save): sky blue */
+  --c-steps:#7FD8A0;   /* Steps: soft fresh green (15.45: Workouts and the app are lime now) */
+  --c-dist:#7FD8A0;    /* Distance and elevation are part of the steps */
+  --c-elev:#7FD8A0;
+  --c-weigh:#FFB088;   /* Weigh-in (page, ruler, calendar, Save): the peach of a sunrise (15.45, his pick A) */
   --c-weigh-up:var(--c-weigh);   /* weigh-in dot, weight went up or same */
   --c-weigh-dn:color-mix(in oklab,var(--c-weigh) 40%,#1C1C1E);   /* weigh-in dot, weight went down */
   --c-scale:#FF6482;   /* Scale weight and goal weight: red */
-  --c-body:var(--c-scale);   /* muscles and body sizes: the same red, on the number and on the lit muscle (assets/r5) */
+  --c-body:#F4452F;   /* muscles and body sizes: the real muscle red of the workout pictures (15.45: "I don't like pink at all") */
   --c-move:var(--c-score);   /* Calories: part of the Training score page */
   --c-pr:#E6C594;      /* PRs and Strength: champagne */
   --c-quiet:#AEB3BE;
-  --c-tab:var(--c-score);
-  --c-accent:var(--c-score);
+  --c-tab:var(--c-app);
+  --c-accent:var(--c-app);
   /* ring tracks: 15% of the colour over the card grey, measured on Apple's ring (#3D1B25 under #F9114E). The orange one is a
      deep dark orange, because a plain mix of orange and grey turns brown and looks faded */
-  --t-score:#451D0A;--t-sets:color-mix(in srgb,var(--c-sets) 15%,#1C1C1E);--t-ex:color-mix(in srgb,var(--c-ex) 15%,#1C1C1E);--t-steps:color-mix(in srgb,var(--c-steps) 15%,#1C1C1E);--t-dist:var(--t-steps);--t-elev:var(--t-steps);--t-weigh:color-mix(in srgb,var(--c-weigh) 15%,#1C1C1E);--t-body:color-mix(in srgb,var(--c-body) 16%,#1C1C1E);--t-move:var(--t-score);
+  --t-score:#451D0A;--t-work:color-mix(in srgb,var(--c-app) 15%,#1C1C1E);--t-sets:color-mix(in srgb,var(--c-sets) 15%,#1C1C1E);--t-ex:color-mix(in srgb,var(--c-ex) 15%,#1C1C1E);--t-steps:color-mix(in srgb,var(--c-steps) 15%,#1C1C1E);--t-dist:var(--t-steps);--t-elev:var(--t-steps);--t-weigh:color-mix(in srgb,var(--c-weigh) 15%,#1C1C1E);--t-body:color-mix(in srgb,var(--c-body) 16%,#1C1C1E);--t-move:var(--t-score);
   /* greys */
   --bg:#000;--card:#1C1C1E;--card2:#2C2C2E;--fill:#3A3A3C;
   --l1:#fff;--title:#fff;--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);
@@ -35,7 +36,7 @@
   --sat:47px;
 }
 /* the same colours, a touch fuller on screens that can show it (every iPhone he uses) */
-@supports (color:color(display-p3 1 1 1)){:root{--c-score:color(display-p3 .98 .37 .03);--c-sets:color(display-p3 .645 .54 1);--c-ex:color(display-p3 .353 .811 .908);--c-weigh:color(display-p3 .412 .67 1)}}
+@supports (color:color(display-p3 1 1 1)){:root{--c-score:color(display-p3 .98 .37 .03);--c-app:color(display-p3 .71 .92 .34);--c-body:color(display-p3 .90 .315 .225);--c-sets:color(display-p3 .645 .54 1);--c-ex:color(display-p3 .353 .811 .908)}}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#000}
 body{width:390px;min-height:844px;position:relative;font-family:var(--t);color:var(--l1);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.008em;overflow-x:hidden}
@@ -43,8 +44,8 @@ body{width:390px;min-height:844px;position:relative;font-family:var(--t);color:v
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .n{font-family:var(--r);font-variant-numeric:tabular-nums;font-weight:600}
-.k-score{--c:var(--c-score);--trk:var(--t-score)}.k-work{--c:var(--c-work);--trk:var(--t-score)}.k-sets{--c:var(--c-sets);--trk:var(--t-sets)}.k-ex{--c:var(--c-ex);--trk:var(--t-ex)}
-.k-body{--c:var(--c-body);--trk:var(--t-body)}.k-weigh{--c:var(--c-weigh);--trk:var(--t-weigh)}.k-move{--c:var(--c-move);--trk:var(--t-move)}.k-quiet{--c:var(--c-quiet)}
+.k-score{--c:var(--c-score);--trk:var(--t-score)}.k-work{--c:var(--c-work);--trk:var(--t-work)}.k-sets{--c:var(--c-sets);--trk:var(--t-sets)}.k-ex{--c:var(--c-ex);--trk:var(--t-ex)}
+.k-body{--hi:#FFA060;--c:var(--c-body);--trk:var(--t-body)}.k-weigh{--c:var(--c-weigh);--trk:var(--t-weigh)}.k-move{--c:var(--c-move);--trk:var(--t-move)}.k-quiet{--c:var(--c-quiet)}
 .k-scale{--c:var(--c-scale);--trk:color-mix(in oklab,var(--c-scale) 22%,#1C1C1E)}.k-steps{--c:var(--c-steps)}.k-dist{--c:var(--c-dist)}.k-elev{--c:var(--c-elev)}
 .cc{color:var(--c)}
 /* status bar */
@@ -293,9 +294,9 @@ body.shbody{background:#000;padding-top:40px}
 /* fine dashed day lines that run down past the plot into the labels, like Apple */
 .ch .vl{top:0;bottom:-24px;width:1px;border:0;background:repeating-linear-gradient(to bottom,rgba(235,235,245,.24) 0 2px,transparent 2px 5px)}
 /* bars: Apple's soft light top fading into the colour, small round top corners */
-.ch .bars em{background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,#fff) 0%,var(--c) 72%);border-radius:2px 2px 0 0;overflow:hidden;transition:height .35s cubic-bezier(.25,1,.5,1)}
+.ch .bars em{background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,var(--hi,#fff)) 0%,var(--c) 72%);border-radius:2px 2px 0 0;overflow:hidden;transition:height .35s cubic-bezier(.25,1,.5,1)}
 .ch .bars em::after{content:"";position:absolute;inset:0;background:#3A3A3C;opacity:0;transition:opacity .45s ease}
-.ch.avg .bars em{background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,#fff) 0%,var(--c) 72%)}
+.ch.avg .bars em{background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,var(--hi,#fff)) 0%,var(--c) 72%)}
 .ch.avg .bars em::after{opacity:1}
 /* 15.40 (Nit, 24 Dec): a picked bar keeps its own colour, the others step back */
 .ch.gon:not(.avg) .bars em:not(.sel){opacity:.5}
@@ -315,7 +316,7 @@ body.shbody{background:#000;padding-top:40px}
 .pill.off{opacity:.5}
 /* dashboard Sets and Exercises: thinner, lighter bars (Nit: far too thick) */
 .wk .wp i::before{background:rgba(235,235,245,.09)}
-.wk .wp em{width:3px;margin-left:-1.5px;border-radius:1.5px 1.5px 0 0;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 75%,#fff),var(--c) 80%)}
+.wk .wp em{width:3px;margin-left:-1.5px;border-radius:1.5px 1.5px 0 0;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 75%,var(--hi,#fff)),var(--c) 80%)}
 /* scale weight: dots and capsules like Apple Health's weight chart */
 .ch .bars em.dot{width:8px;margin-left:-4px;border-radius:4px;background:var(--c);overflow:visible}
 .ch .bars em.dot::after{display:none}
@@ -333,7 +334,7 @@ body.shbody{background:#000;padding-top:40px}
 .eb{position:relative;height:46px;margin-top:10px;display:grid}
 .eb i{position:relative}
 .eb i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;margin-left:-.5px;background:rgba(235,235,245,.09)}
-.eb em{position:absolute;bottom:0;left:50%;width:3px;margin-left:-1.5px;border-radius:1.5px 1.5px 0 0;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 75%,#fff),var(--c) 80%)}
+.eb em{position:absolute;bottom:0;left:50%;width:3px;margin-left:-1.5px;border-radius:1.5px 1.5px 0 0;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 75%,var(--hi,#fff)),var(--c) 80%)}
 .ebx{font:400 10px/12px var(--t);color:var(--l2);margin-top:4px;display:flex;justify-content:space-between}
 .rest{position:absolute;left:16px;bottom:14px;font:400 13px/18px var(--t);color:var(--l2)}
 /* ring calendar sheet (Apple Fitness calendar) */
@@ -401,9 +402,12 @@ body.shbody{background:#000;padding-top:40px}
 /* 15.40 (Nit, 24 Dec): the soft light behind every graph page, measured from Apple's Steps page point by point: 14.7% of the
    data colour at its brightest, centred on the graph, a wide flat middle, gone 287 pt above and below it */
 .glow::before{height:720px;background:radial-gradient(72% 287px at 54% calc(var(--sat) + 316px),color-mix(in srgb,var(--c) 14.7%,#000) 0%,color-mix(in srgb,var(--c) 14.7%,#000) 22%,color-mix(in srgb,var(--c) 13.4%,#000) 40%,color-mix(in srgb,var(--c) 11.6%,#000) 50%,color-mix(in srgb,var(--c) 9%,#000) 60%,color-mix(in srgb,var(--c) 6%,#000) 70%,color-mix(in srgb,var(--c) 3.4%,#000) 80%,color-mix(in srgb,var(--c) 1.4%,#000) 90%,#000 100%)}
-.glow.k-work::before,.glow.k-score::before,.glow.k-body::before,.glow.k-scale::before{opacity:.8}   /* strong warm colours read louder than Apple's lavender */
+.glow.k-work::before{opacity:.62}
+.glow.k-score::before,.glow.k-body::before,.glow.k-scale::before{opacity:.8}   /* strong warm colours read louder than Apple's lavender */
 .glow.k-steps::before,.glow.k-rec::before{opacity:.6}   /* lime and gold over black turn olive when they are too strong */
-.blk.k-move::before{display:none}
+/* 15.45 (Nit, 24 Dec): the calories graph gets the same soft light behind it as every other graph */
+.blk.k-move::before{display:block;z-index:0;top:-96px;bottom:-84px;background:radial-gradient(74% 50% at 50% 53%,color-mix(in srgb,var(--c) 17%,transparent) 0%,color-mix(in srgb,var(--c) 16.4%,transparent) 24%,color-mix(in srgb,var(--c) 13.5%,transparent) 44%,color-mix(in srgb,var(--c) 8.6%,transparent) 62%,color-mix(in srgb,var(--c) 3.2%,transparent) 80%,transparent 100%)}
+.blk.k-move > *{position:relative;z-index:1}
 .ch .pl > *{position:absolute}
 .ch .bars{z-index:1}
 .mvg::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(100% 120% at 50% 100%,color-mix(in oklab,var(--c) 14%,transparent) 0%,color-mix(in oklab,var(--c) 5%,transparent) 55%,transparent 100%)}
@@ -610,7 +614,7 @@ body.shbody{background:#000;padding-top:40px}
 .wkb{display:grid;grid-template-columns:repeat(7,1fr);height:40px;margin-top:6px}
 .wkb i{position:relative;display:block;height:100%}
 .wkb i::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;margin-left:-3px;border-radius:3px;background:color-mix(in oklab,var(--c) 18%,#1C1C1E)}
-.wkb em{position:absolute;left:50%;bottom:0;width:6px;margin-left:-3px;border-radius:3px;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 72%,#fff),var(--c) 70%);transition:opacity .25s}
+.wkb em{position:absolute;left:50%;bottom:0;width:6px;margin-left:-3px;border-radius:3px;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 72%,var(--hi,#fff)),var(--c) 70%);transition:opacity .25s}
 .wkb i.dim em{opacity:.32}
 .wkb i.on::before{background:color-mix(in oklab,var(--c) 30%,#1C1C1E)}
 .wkx{display:grid;grid-template-columns:repeat(7,1fr);margin-top:4px;font:400 10px/12px var(--t);color:var(--l2);text-align:center}
@@ -636,7 +640,7 @@ body.shbody{background:#000;padding-top:40px}
 .khr::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:rgba(235,235,245,.12)}
 .khr i{position:relative;height:100%;display:flex;align-items:flex-end}
 .khr em{display:block;width:100%;border-radius:3px 3px 1px 1px;background:color-mix(in oklab,var(--c) 45%,#1C1C1E)}
-.khr i.w em{background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,#fff),var(--c) 70%)}
+.khr i.w em{background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,var(--hi,#fff)),var(--c) 70%)}
 .khr i.fu{background:repeating-linear-gradient(to top,rgba(235,235,245,.08) 0 2px,transparent 2px 6px);border-radius:3px;height:30%}
 .khx{display:grid;grid-template-columns:repeat(4,1fr);margin-top:7px;font:400 12px/16px var(--t);color:var(--l2)}
 .knote{margin-top:10px;padding-top:10px;border-top:.5px solid var(--sep);font:400 13px/18px var(--t);color:rgba(235,235,245,.72)}
@@ -656,7 +660,7 @@ body.shbody{background:#000;padding-top:40px}
 .mg2{position:relative;margin-top:22px;height:96px;border-bottom:1px solid rgba(235,235,245,.14)}
 .mbars{position:absolute;inset:0;display:grid;grid-template-columns:repeat(96,1fr);align-items:end}
 .mbars i{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
-.mbars em{display:block;width:1.6px;border-radius:1px;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,#fff),var(--c) 60%)}
+.mbars em{display:block;width:1.6px;border-radius:1px;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,var(--hi,#fff)),var(--c) 60%)}
 .mwin{position:absolute;top:-16px;bottom:0;border-radius:6px 6px 0 0;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 14%,transparent),color-mix(in oklab,var(--c) 4%,transparent));pointer-events:none}
 .mwin b{position:absolute;left:4px;top:2px;font:600 11px/13px var(--t);color:var(--c);white-space:nowrap}
 .mpk{position:absolute;transform:translate(-50%,-4px);font:600 11px/13px var(--r);color:#fff;white-space:nowrap;pointer-events:none}
@@ -666,7 +670,7 @@ body.shbody{background:#000;padding-top:40px}
 .mkey{display:flex;align-items:center;gap:7px;margin-top:10px;font:400 13px/18px var(--t);color:var(--l2)}
 .mkey i{width:14px;height:8px;border-radius:2px;background:color-mix(in oklab,var(--c) 30%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--c) 45%,transparent)}
 /* ===== 14.8 (Nit, 14 Dec): one movable dashboard grid; Profile; Settings in navigation blue ===== */
-:root{--c-nav:var(--c-score);--c-sleep:#B4C2E6;--c-rec:var(--c-pr);--grpbg:#1C1C1E}
+:root{--c-nav:var(--c-app);--c-sleep:#B4C2E6;--c-rec:var(--c-pr);--grpbg:#1C1C1E}
 .k-sleep{--c:var(--c-sleep);--trk:color-mix(in oklab,var(--c-sleep) 22%,#1C1C1E)}.k-rec{--c:var(--c-rec)}
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-auto-flow:row dense;align-items:start}
 .dg > *{margin:0!important}
@@ -832,7 +836,7 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .kch .vl{width:.67px;bottom:-20px;background:repeating-linear-gradient(to bottom,rgba(235,235,245,.3) 0 2px,transparent 2px 4px)}
 .kch .hl.z b{top:7px}
 .kch .bars i{position:absolute;top:0;bottom:0;display:flex;align-items:flex-end;justify-content:center}
-.kch .bars em{position:relative;width:3px;border-radius:1px 1px 0 0;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,#fff),var(--c) 72%);transition:opacity .15s}
+.kch .bars em{position:relative;width:3px;border-radius:1px 1px 0 0;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,var(--hi,#fff)),var(--c) 72%);transition:opacity .15s}
 .kch .pl.scrub i:not(.hon) em{opacity:.3}
 /* today's plan before training: the bars sit at 0 */
 .eb0 em{height:3px!important;background:rgba(235,235,245,.28)!important;border-radius:1.5px}
@@ -919,7 +923,7 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .xsh em{color:#000}
 .pill.c{color:var(--c)}
 /* a page opened from another card keeps that card's colour (home/dash6.js): exercise pictures on a red page are lit in the same red */
-.k-body .li .tm img,.k-scale .li .tm img{filter:hue-rotate(-20deg) saturate(.65) brightness(1.3)}
+.k-scale .li .tm img{filter:hue-rotate(-20deg) saturate(.65) brightness(1.3)}
 
 /* 15.44: the Training score page also shows the week's score, the number on the Home card */
 .two.scw2{margin:26px 0 0 16px;padding:0 16px 0 0;border-bottom:0}

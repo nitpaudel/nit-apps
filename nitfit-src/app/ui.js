@@ -199,13 +199,35 @@ function warmLogged(sess, exId) { const out = {}; sessionAllSets(sess.id).filter
 
 // ===== render =====
 function blurAll() { const a = document.activeElement; if (a && a !== document.body && a.blur && !(a.closest && a.closest("#sheet"))) a.blur(); }
+// 15.45 (Nit, 24 Dec: "even the navigation bar is lagging too much"): every tab used to be built again, with all its pictures, on every tap.
+// Now each tab keeps its own screen ("pane"). The one you see is #main, the others wait, already built. A tap only swaps them.
+// PGEN goes up when something may have changed; a pane of an older PGEN is built again, quietly, once the finger has been off for a moment.
+const PANE = {}; let PGEN = 1, TABSW = false, PWT = 0, PTOUCH = 0;
+["touchstart", "touchmove", "touchend"].forEach(k => document.addEventListener(k, () => { PTOUCH = Date.now(); }, { passive: true }));
+const paneOk = p => !!p && p.__gen === PGEN && p.__ev === EV.length && p.__day === today();
+function paneOf(t) { let p = PANE[t]; if (!p) { p = document.createElement("div"); p.className = "scr tpane tpark"; p.__tab = t; PANE[t] = p; $("#main").after(p); bindCompact(p); } return p; }
+function paneShow(t) {
+  const cur = $("#main"), old = cur.__tab; if (old === t) return cur; if (!old) { cur.__tab = t; PANE[t] = cur; cur.classList.add("tpane"); return cur; }
+  const p = paneOf(t); cur.__y = cur.scrollTop; cur.id = ""; cur.classList.add("tpark"); p.id = "main"; p.classList.remove("tpark"); if (p.__y != null) p.scrollTop = p.__y; return p;
+}
+const paneHTML = t => t === "dashboard" ? vDash4() : t === "workout" ? vWorkout5() : t === "levels" ? vProgress5() : vProfile();
+function paneFill(p, t) { p.innerHTML = paneHTML(t); p.dataset.tab = t; p.__gen = PGEN; p.__ev = EV.length; p.__day = today(); if (t === "levels") w5attach(); }
+function paneWarm() {   // build the tabs he is not looking at, one at a time, only when nothing is going on
+  clearTimeout(PWT); PWT = setTimeout(function go() {
+    if (document.hidden || Date.now() - PTOUCH < 700 || SHEET || LG.run || document.body.classList.contains("ringing")) { PWT = setTimeout(go, 500); return; }
+    const t = ["workout", "levels", "dashboard"].find(x => x !== TAB && !paneOk(PANE[x]) && !(PANE[x] || {}).__bad); if (!t) return;
+    const now = TAB, cur = $("#main"), p = paneOf(t);
+    try { cur.id = ""; p.id = "main"; TAB = t; paneFill(p, t); } catch (e) { console.error(e); p.__gen = PGEN; p.__ev = -1; p.__bad = 1; } finally { TAB = now; p.id = ""; cur.id = "main"; }
+    PWT = setTimeout(go, 350);
+  }, 900);
+}
 function render() {
+  if (!TABSW) PGEN++;
   clearWeekCache(); clearDayCache(); blurAll(); if (GP && !SHEET) gpClose();
   if (!isStandalone() && !/dev/.test(location.search)) { $("#main").innerHTML = vInstall(); $("#tabs").hidden = true; return; }
-  const m = $("#main");
-  const keep = m.dataset.tab === TAB ? m.scrollTop : (SCROLL[TAB] || 0);
-  m.innerHTML = TAB === "dashboard" ? vDash4() : TAB === "workout" ? vWorkout5() : TAB === "levels" ? vProgress5() : vProfile();
-  m.dataset.tab = TAB; if (TAB === "levels") w5attach(); m.scrollTop = keep; ringAnim(m); edgeBind(m); LASTY = m.scrollTop; ACC = 0; FOLDLOCK = Date.now() + 400; if (keep < 40) document.body.classList.remove("tsmall");
+  const m = paneShow(TAB), keep = m.dataset.tab === TAB ? m.scrollTop : (SCROLL[TAB] || 0), ok = TABSW && paneOk(m);
+  m.classList.toggle("tseen", ok); if (!ok) { paneFill(m, TAB); m.scrollTop = keep; } ringAnim(m);   // a tab that was already there doesn't raise its bars again, like Apple's
+  m.__sc = null; edgeBind(m); paneWarm(); LASTY = m.scrollTop; ACC = 0; FOLDLOCK = Date.now() + 400; if (keep < 40) document.body.classList.remove("tsmall");
   $$("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB)); tabsPill();
   const pg = $("#pager"); if (pg) pg.addEventListener("scroll", () => { const i = Math.round(pg.scrollLeft / pg.clientWidth); $$(".pdots i").forEach((d, k) => d.classList.toggle("on", k === i)); }, { passive: true });
   renderPage();
@@ -397,7 +419,7 @@ function tileIcon(id) {
   return thumbFor(id.slice(2));
 }
 // ===== Dashboard (Apple style) =====
-const D2A = "#FF5A00", D2OFF = "currentColor";
+const D2A = "#A9EC3A", D2OFF = "currentColor";
 const d2num = (v, unit) => '<div class="d2n">' + v + (unit ? "<small>" + unit + "</small>" : "") + "</div>";
 const d2sign = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
 // weekly score out of 100: sets count for half, exercises and muscles a quarter each
@@ -1528,7 +1550,7 @@ ACT.importFile = () => $("#importIn").click();
 ACT.tab = el => { const t = el.dataset.tab; SCROLL[TAB] = $("#main").scrollTop; if (t === TAB) { $("#main").scrollTo({ top: 0, behavior: "smooth" }); return; }
   const bs = tabBtns(), from = bs.findIndex(b => b.classList.contains("on")), to = bs.indexOf(el), cen = b => b.offsetLeft + b.offsetWidth / 2;
   TAB = t; if (!el._glass) haptic(); $$("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB));
-  const fade = () => { render(); const m = $("#main"); if (m.animate) m.animate([{ opacity: .55 }, { opacity: 1 }], { duration: 160, easing: "ease-out" }); rfLater(350); };
+  const fade = () => { TABSW = true; try { render(); } finally { TABSW = false; } };
   if (el._glass) { fade(); return; }
   if (to >= 0 && lgOk()) { LG.run = true; LG.rid = (LG.rid || 0) + 1; lgMsg({ t: "fly", from: from >= 0 ? from : to, to, id: LG.rid }); fade(); return; }
   tabsPill(); requestAnimationFrame(() => setTimeout(fade, 0)); };
@@ -1741,10 +1763,9 @@ function setFold(on) {
   if (document.body.classList.contains("tsmall") === on) return;
   document.body.classList.toggle("tsmall", on); FOLDLOCK = Date.now() + 280; ACC = 0;
 }
-function bindCompact() {
-  const m = $("#main");
+function bindCompact(m) {
   m.addEventListener("scroll", () => {
-    const y = m.scrollTop, max = m.scrollHeight - m.clientHeight, dy = y - LASTY; LASTY = y;
+    if (m.id !== "main") return; const y = m.scrollTop, max = m.scrollHeight - m.clientHeight, dy = y - LASTY; LASTY = y;
     if (y <= 0 || y >= max - 1) { ACC = 0; if (y <= 0) setFold(false); return; }
     if (y < 40) { ACC = 0; return setFold(false); }
     if (Math.abs(dy) > 160) { ACC = 0; return; }
@@ -2368,7 +2389,7 @@ document.addEventListener("visibilitychange", async () => {
 });
 async function boot() {
   try { await coreBoot(); } catch (e) { bootDone(); $("#main").innerHTML = '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>'; return; }
-  applyTheme(); paintAvatar(); if (typeof n4boot === "function") n4boot(); render(); bindCompact(); tabsGlass();
+  applyTheme(); paintAvatar(); if (typeof n4boot === "function") n4boot(); render(); bindCompact($("#main")); tabsGlass();
   requestAnimationFrame(bootDone);
   try { const r = JSON.parse(localStorage.getItem("nitfit:rest") || "null"); if (r && r.end > Date.now()) { REST = r; restIv = setInterval(paintRest, 250); } } catch (_) {}
   if (activeSession()) { PAGE = { kind: "log" }; renderPage(); }

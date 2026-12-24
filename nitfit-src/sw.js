@@ -1,7 +1,7 @@
 // 14.6: NitFit opens straight from the copy saved on the phone (no waiting on the internet), then
 // checks for a newer version in the background. When there is one, the open app is told, and it
 // reloads itself if it has only just opened.
-const CACHE = "nitfit-v164";
+const CACHE = "nitfit-v165";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/nitfit-180.png", "./icons/nitfit-192.png", "./icons/nitfit-512.png", "./icons/launch-1170x2532.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: "reload" })))).then(() => self.skipWaiting()));
@@ -42,7 +42,7 @@ self.addEventListener("fetch", e => {
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true }); if (hit) return hit;
     const res = await fetch(e.request);
-    if (res.ok && /(anatomy|body|thumbs)-v\d|\/app\.[0-9a-f]{10}\.(js|css)$|\/r4\/|\/r5\/|\/w5\/|\/w8\/|\/f1\//.test(e.request.url)) c.put(e.request, res.clone());
+    if (res.ok && /(anatomy|body|thumbs)-v\d|\/app\.[0-9a-f]{10}\.(js|css)$|\/r4\/|\/r5\/|\/r6\/|\/w5\/|\/w8\/|\/f1\//.test(e.request.url)) c.put(e.request, res.clone());
     return res;
   }));
 });
