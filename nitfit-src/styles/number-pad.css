@@ -1,0 +1,97 @@
+/* number-pad */
+.fin{display:flex;align-items:center;height:48px;border-radius:12px;background:var(--chip);padding:0 14px}
+.fin:focus-within{box-shadow:inset 0 0 0 2px var(--blue)}
+.fin input{flex:1;min-width:0;border:0;background:none;font-size:18px;outline:none}
+.fin span{color:var(--text2)}
+.fin.gfield{width:100%;justify-content:space-between;text-align:left}
+.fin .gv{font-size:18px}
+.fin .gv.ph{color:var(--text3)}
+.fin.gfield.act{box-shadow:inset 0 0 0 2px var(--text)!important;background:transparent}
+
+.cellb{width:100%;height:46px;border-radius:10px;background:var(--chip);font-size:18px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:1px;color:var(--text)}
+.cellb.ph{color:var(--text2)}
+.cellb.act{box-shadow:inset 0 0 0 2px var(--blue);background:var(--card)}
+.cellb.act::after{content:"";width:2px;height:20px;background:var(--blue);margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+em.pp{font-style:normal;font-size:13px;color:var(--teal);margin-left:1px}
+
+/* tab bar sits lower, like the real app */
+/* ticks centred in every box */
+/* ===== v3.5: roomy keypad, closed panels removed completely ===== */
+.kp{position:fixed;left:0;right:0;bottom:0;z-index:45;background:var(--top);border-radius:20px 20px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.4);transition:transform .28s var(--ease);transform:translateY(calc(100% + 60px));padding:12px 10px calc(var(--sab) + 10px)}
+.kp.on{transform:none;animation:kpIn .26s var(--ease)}
+@keyframes kpIn{from{transform:translateY(100%)}to{transform:none}}
+.kp.gp{z-index:58}
+.kp:not(.on){visibility:hidden;transition:transform .28s var(--ease),visibility 0s .28s;display:none}
+
+.kp-top{display:flex;align-items:center;justify-content:center;min-height:48px;border-bottom:1px solid var(--line);margin:0 -10px 8px;padding:0 14px 10px}
+
+.kp-info{font-size:14px;color:var(--text2)}
+.kp-info b{color:var(--text);font-weight:600}
+
+.kp-rir{display:flex;justify-content:space-between;width:100%;gap:4px}
+.kp-rir .rir{position:static;border-radius:50%;font-size:16px;width:36px;height:36px}
+.kp-rir .rir.sel{box-shadow:0 0 0 2.5px var(--top),0 0 0 4.5px var(--text)}
+.kp-rir .rir.hph,.tgr .rir.hph{position:relative}
+
+/* ===== v3.8 ===== */
+/* keypad like the reference: plain number keys, side column of actions, RIR chips with a + */
+.kp-grid{display:grid;grid-template-columns:repeat(3,1fr) 1.2fr;gap:6px}
+.kp-grid .kk{text-align:center;display:grid;place-items:center;border-radius:12px;background:transparent!important;height:54px;font-size:28px;font-weight:400}
+.kp-grid .kk svg{width:26px;height:26px}
+.kp-grid span.kk{background:transparent}
+.kp-grid .kk:active{background:var(--chip)!important}
+.kp-grid .kk.del svg{width:30px;height:30px}
+.kp-grid.ap{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:0 0 4px}
+.kp-grid.ap .kk{height:47px;border-radius:7px;background:#46464A!important;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;box-shadow:0 1px 0 rgba(0,0,0,.5);font-size:0}
+.kp-grid.ap .kk b{font:400 25px/1 var(--sans)}
+.kp-grid.ap .kk small{font:600 9.5px/1.2 var(--sans);letter-spacing:.12em;margin-top:1px}
+.kp-grid.ap .kk:active{background:#6E6E73!important}
+.kp-grid.ap .kk.fn{background:transparent!important;box-shadow:none}
+.kp-grid.ap .kk.fn:active{background:#46464A!important}
+.kp-grid.ap .kk.nil{pointer-events:none}
+.kp-grid.ap .kk.del svg{width:26px;height:20px}
+.kp-grid.ap .kk.fp15 b{font:400 22px/1 var(--sans);letter-spacing:.02em;color:rgba(235,235,245,.45)}
+.kp-grid.ap .kk.fp15 em{font-style:normal}
+.kp-grid.ap .kk.fp15 em.on{color:#fff;font-weight:500}
+
+.gfield{font:inherit;color:var(--text)}
+.gfield.act{box-shadow:inset 0 0 0 2px var(--blue)!important}
+
+.wbox{width:110px;height:48px;border-radius:12px;background:var(--chip);font-size:20px;font-weight:500;color:var(--text);display:grid;place-items:center;flex:none}
+.wbox.act{background:var(--card)}
+
+body.gpon :is(#main,.tpane){padding-bottom:420px}
+
+body.kpon #page{padding-bottom:420px}
+body.kpon .iw::after,body.gpon .iw::after{display:none}
+
+/* iPhone style number pad for weigh-in, waist, targets, measurements */
+.kp.gp{background:#2a2a2c;padding:8px 6px calc(var(--sab) + 6px);border-radius:0}
+
+.ipad{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ipad .ik{height:50px;border-radius:9px;background:#5b5b5e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ipad .ik b{font-size:26px;font-weight:400}
+.ipad .ik i{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.18em;margin-top:2px}
+.ipad .ik.blank{background:transparent;font-size:28px}
+.ipad .ik.blank svg{width:28px;height:28px}
+.ipad .ik:active{background:#7a7a7e}
+.ipad .ik.blank:active{background:#3a3a3c}
+
+body.gpon .sheet.on{transform:translateY(calc(-1 * var(--kph, 0px)))!important;transition:transform .3s cubic-bezier(.32,.72,0,1)}
+body.gpon .sheet .sbody{padding-bottom:20px}
+
+.nppad{height:calc(var(--barb) + 72px)}
+
+body.kpon .iw-bar,body.kpon .iw-dots,body.gpon .iw-bar,body.gpon .iw-dots{display:none}
+
+/* Apple-style number pad: grey keys with letters, Notes and Full / Partial above */
+#kp{background:rgba(30,30,32,.96);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);border-radius:0;padding:0 6px calc(var(--sab) + 6px);box-shadow:none;border-top:.5px solid rgba(255,255,255,.08)}
+/* the number pad: F to 6+ right on top of the keys */
+#kp .kp-top{min-height:0;padding:8px 6px 0;padding-bottom:8px}
+#kp .kp-top:empty{display:none}
+/* number pad: F to 6+ evenly spread, Notes alone above the keys, F/P where the empty key was */
+#kp .kp-rir.r15{display:grid;grid-template-columns:repeat(7,1fr);justify-items:center;gap:0;width:100%;padding:0 2px}
+#kp .kp-rir.r15 .rir{width:38px;height:38px;font-size:15px}
+#kp .kp-rir.r15 .rir.r6{font-size:14px;letter-spacing:-.02em}

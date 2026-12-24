@@ -1,0 +1,199 @@
+/* graphs */
+/* range switcher, same glass feel as the bottom bar */
+/* ===== v13.8 Apple-style bar charts and range bar ===== */
+/* dashed dividers between the bars, bars sit on top of them */
+/* thinner range bar, like Apple's */
+.rsg{position:relative;display:flex;margin:16px 20px 0;border-radius:999px;background:var(--dcard);touch-action:pan-y;padding:2px}
+.rsg .rth{position:absolute;left:0;--x:3px;--sx:1;--sy:1;border-radius:999px;background:rgba(255,255,255,.14);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.07);
+  transform:translateX(var(--x)) scale(var(--sx),var(--sy));will-change:transform;
+  transition:transform .46s cubic-bezier(.32,1.25,.5,1),width .3s,background .2s,box-shadow .2s;top:2px;bottom:2px}
+.rsg .rth.sq{animation:rthSquish .42s ease}
+.rsg.held .rth{--sx:1.14;--sy:1.2;background:rgba(255,255,255,.2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.28),0 6px 18px rgba(0,0,0,.4);
+  transition:transform .16s cubic-bezier(.2,.9,.3,1),width .3s,background .2s,box-shadow .2s}
+/* highlights */
+.rsg button{position:relative;z-index:1;flex:1;border-radius:999px;font:600 15px var(--sf);color:var(--ds2);
+  transition:color .22s,transform .3s cubic-bezier(.32,1.25,.5,1);text-align:center;justify-content:center;display:flex;align-items:center;height:28px}
+.rsg button.on{color:var(--dt)}
+.rsg.held button.on{transform:scale(1.08)}
+@keyframes rthSquish{30%{--sx:1.1;--sy:.88}100%{--sx:1;--sy:1}}
+
+/* total block */
+.npt{padding:22px 20px 0}
+.npt > span{display:block;font:400 15px var(--sf);color:var(--ds)}
+.npt em{display:block;margin-top:4px;font:400 15px var(--sf);font-style:normal;color:var(--ds)}
+
+/* cards, headings, rows */
+.npc{margin:14px 20px 0;padding:16px;border-radius:20px;background:var(--dcard);max-width:100%;box-sizing:border-box}
+.npc:has(.nprw){padding:0 16px}
+
+/* section headings match Apple's weight, not a heavier one */
+.nph2{margin:30px 20px 0;color:var(--dt);font:700 24px var(--sf);letter-spacing:-.5px}
+.nph2 + .npc{margin-top:12px}
+
+.npem{font:400 15px/1.45 var(--sf);color:var(--ds);margin:0}
+
+/* 15.31: D W M 6M Y switch in Liquid Glass (the tab bar's glass, see lgsBuild in ui.js).
+   The picked label is the tab bar's blue. While the glass is up, it draws the labels and the thumb itself. */
+.n4 .n4-seg{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;position:relative;display:grid;grid-template-columns:repeat(5,1fr);height:32px;margin:14px 16px 0;border-radius:16px;background:#1F1F21;padding:2px}
+.n4 .n4-seg button.on{color:#fff}
+.n4 .n4-seg.lgr .n4-th{transition:none}
+.n4 .n4-seg.lgon > button{color:transparent!important;transition:none!important}
+.n4 .n4-seg.lgon .n4-th{opacity:0!important;transition:none!important}
+.n4 .n4-seg > canvas.lgs{position:absolute;z-index:3;pointer-events:none;display:block}
+/* 15.33: the switch copies Apple Fitness (iOS 26), measured from Nit's screen recording: white labels at 13 px,
+   a dark track and a grey thumb, no blue. Without the glass (no graphics chip) the thumb slides with the same soft ease. */
+html .n4 .n4-seg{background:#1F1E23}
+html .n4 .n4-seg .n4-th{background:#56555C;transition:transform .45s cubic-bezier(.22,.9,.28,1)}
+html .n4 .n4-seg button{font-size:13px;color:#fff}
+html .n4 .n4-seg.lgr .n4-th{transition:none}
+/* 14.1.3 */
+/* range switch: labels centred in each segment (the app sets buttons to text-align inherit) */
+.n4 .n4-seg button{position:relative;z-index:1;font:500 14px/1 var(--t);color:#fff;text-align:center;display:flex;align-items:center;justify-content:center}
+.n4 .n4-seg .n4-th{position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - 4px)/5);border-radius:14px;background:#5C5C61;transition:transform .32s cubic-bezier(.25,1,.5,1)}
+
+.n4 .n4-g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+
+/* ===== 14.4 (Nit's review of 14.3, 12 Dec 2026) ===== */
+/* 15.40 (Nit, 24 Dec): the soft light behind every graph page, measured from Apple's Steps page point by point: 14.7% of the
+   data colour at its brightest, centred on the graph, a wide flat middle, gone 287 pt above and below it */
+.n4 .n4-glow::before{content:"";position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none;height:720px;background:radial-gradient(72% 287px at 54% calc(var(--sat) + 316px),color-mix(in srgb,var(--c) 14.7%,#000) 0%,color-mix(in srgb,var(--c) 14.7%,#000) 22%,color-mix(in srgb,var(--c) 13.4%,#000) 40%,color-mix(in srgb,var(--c) 11.6%,#000) 50%,color-mix(in srgb,var(--c) 9%,#000) 60%,color-mix(in srgb,var(--c) 6%,#000) 70%,color-mix(in srgb,var(--c) 3.4%,#000) 80%,color-mix(in srgb,var(--c) 1.4%,#000) 90%,#000 100%)}
+/* dashboard Workouts card: two plain numbers */
+.n4 .n4-glow{position:relative}
+.n4 .n4-glow.n4-k-work::before{opacity:.62}
+.n4 .n4-glow.n4-k-score::before,.n4 .n4-glow.n4-k-body::before,.n4 .n4-glow.n4-k-scale::before{opacity:.8}
+/* strong warm colours read louder than Apple's lavender */
+.n4 .n4-glow.n4-k-steps::before,.n4 .n4-glow.n4-k-rec::before{opacity:.6}
+
+.n4 .n4-hd2{float:right;min-width:45%}
+
+/* the big chart */
+/* ===== 14.2 (Nit, 12 Dec 2026) ===== */
+/* big charts: taller, like Apple's Steps chart (plot about 265 high, measured off his screenshots) */
+.n4 .n4-ch{position:relative;height:289px;margin:14px 16px 0}
+.n4 .n4-ch .n4-pl{position:absolute;left:0;top:0;right:38px;bottom:24px}
+/* horizontal lines stop where the numbers start; the number sits on the line, just after it */
+.n4 .n4-ch .n4-hl{position:absolute;left:0;right:0;border-top:1px solid rgba(235,235,245,.17)}
+.n4 .n4-ch .n4-hl b{position:absolute;text-align:left;right:auto;left:100%;top:-8px;width:36px;padding-left:6px;font:400 12px/16px var(--t);color:rgba(235,235,245,.6)}
+/* fine dashed day lines that run down past the plot into the labels, like Apple */
+.n4 .n4-ch .n4-vl{position:absolute;border-left:.5px dashed var(--gridv);top:0;bottom:-24px;border:0}
+.n4 .n4-ch .n4-bars{position:absolute;inset:0;z-index:1}
+/* bars: Apple's soft light top fading into the colour, small round top corners */
+/* Average on: bars turn plain grey once the fade ends, so no coloured edge peeks out */
+.n4 .n4-ch .n4-bars em{position:absolute;bottom:0;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,var(--hi,#fff)) 0%,var(--c) 72%);border-radius:2px 2px 0 0;overflow:hidden;transition:height .35s cubic-bezier(.25,1,.5,1),opacity .2s ease,background 0s;transform-origin:50% 100%;animation:n4grow .32s cubic-bezier(.25,.6,.3,1) backwards}
+/* Average line = Apple's Trend line: plain, round ends, plain number above its right end, no box.
+   It starts where the data starts and draws in from the left. */
+/* Workouts page: the Average line sits in front of the bars again */
+/* 14.7 Average off: the line runs back the way it came (it does not just fade) */
+.n4 .n4-ch .n4-av{left:-2px;border-top:3px solid var(--c);position:absolute;right:0;height:3px;margin-bottom:-1.5px;border:0;border-radius:2px;background:var(--c);opacity:0;z-index:2;clip-path:none!important;transition:opacity .25s ease!important}
+/* 15.52: on its own small dark ground, never on the bars */
+.n4 .n4-ch .n4-xl{position:absolute;left:0;bottom:0;right:38px;height:18px}
+.n4 .n4-ch .n4-xl span{position:absolute;top:0;white-space:nowrap;padding-left:4px;font:400 12px/18px var(--t);color:rgba(235,235,245,.6)}
+.n4 .n4-ch .n4-xl span.n4-c{transform:translateX(-50%);padding-left:0}
+.n4 .n4-ch .n4-xl span.n4-on{color:#fff;font-weight:600}
+.n4 .n4-ch .n4-bars em::after{content:"";position:absolute;inset:0;background:#3A3A3C;opacity:0;transition:opacity .45s ease}
+.n4 .n4-ch.n4-avg .n4-bars em::after{opacity:1}
+/* 15.40 (Nit, 24 Dec): a picked bar keeps its own colour, the others step back */
+.n4 .n4-ch.n4-gon:not(.n4-avg) .n4-bars em:not(.n4-sel){opacity:.5}
+/* the Average line draws from today backwards (right to left) */
+.n4 .n4-ch.n4-avg .n4-av{opacity:1;clip-path:inset(-32px -2px -2px -2px)}
+.n4 .n4-ch .n4-av b{position:absolute;right:0;bottom:7px;padding:2px 7px;border-radius:10px;background:rgba(0,0,0,.82);font:600 13px/16px var(--r);color:var(--c);white-space:nowrap}
+/* scale weight: dots and capsules like Apple Health's weight chart */
+.n4 .n4-ch .n4-bars em.n4-dot{width:8px;margin-left:-4px;border-radius:4px;background:var(--c);overflow:visible;animation:n4fadein .3s ease backwards}
+.n4 .n4-ch .n4-bars em.n4-dot::after{display:none}
+.n4 .n4-ch.n4-avg .n4-bars em{background:#3A3A3C;transition:height .35s cubic-bezier(.25,1,.5,1),background 0s .45s}
+/* scale weight: a real line graph with very tiny dots; Average draws the curved average line from the left */
+.n4 .n4-ch .n4-lg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;transition:opacity .4s}
+.n4 .n4-ch .n4-lg path{fill:none;stroke:var(--c);stroke-linecap:round;stroke-linejoin:round;transition:opacity .4s;stroke-width:2.2}
+/* ===== 14.6 (Nit's review of 14.5, 13 Dec 2026) ===== */
+/* exercise detail page: two tiles, then every session with each set */
+/* scale weight Average: the curve wipes in with a soft edge and fades up, instead of a hard edge sliding across */
+.n4 .n4-ch .n4-lgav{position:absolute;inset:-6px;clip-path:none;opacity:0;-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%);
+  -webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:100% 0;mask-position:100% 0;overflow:hidden;-webkit-mask:none!important;mask:none!important;transform:translateX(-100%);transition:transform .42s cubic-bezier(.3,.6,.35,1),opacity .1s ease .34s}
+.n4 .n4-ch.n4-avg .n4-lgav{clip-path:inset(-6px -6px -6px -6px);opacity:1;-webkit-mask-position:0 0;mask-position:0 0;transform:none;transition:transform .42s cubic-bezier(.3,.6,.35,1),opacity .1s ease}
+.n4 .n4-ch .n4-lgav svg{overflow:visible;display:block;position:absolute;left:6px;top:6px;width:calc(100% - 12px);height:calc(100% - 12px);transform:translateX(calc(100% + 12px));transition:transform .42s cubic-bezier(.3,.6,.35,1)}
+/* Average (15.49, Nit: "change it back to normal"): the button and the bar line have the page's own colour. No glow on either (15.50, Nit: "useless glow").
+   On a line graph the average is white and the page's line steps back a little. Its number stands on the right, the word above it is grey.
+   Only the silver Scale weight page that opens from Weigh-in keeps its rose average (--av) next to a full silver line */
+.n4 .n4-ch .n4-lgav path{fill:none;stroke-linecap:round;stroke-linejoin:round;stroke:var(--av,rgba(242,243,247,.86));stroke-width:2.2}
+
+/* "No weigh-in yet today": dead centre of the graph */
+.n4 .n4-empty{position:absolute;text-align:center;font:400 15px/20px var(--t);color:var(--l2);left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center}
+
+/* week circles (workouts W) */
+/* month calendar (workouts M, weigh-in) */
+/* pill under the chart: like Apple's "View All Steps Metrics" */
+/* the glow behind the chart, like the soft tinted dark behind Apple's bars */
+/* Average button = Apple's Trend button: just the word, filled with the colour when on */
+.n4 .n4-pill{display:flex;align-items:center;width:calc(100% - 32px);height:50px;margin:18px 16px 0;padding:0 20px;border-radius:25px;background:var(--card);font:400 17px/22px var(--t);color:rgba(235,235,245,.85);justify-content:flex-start;transition:background .35s ease,color .35s ease}
+.n4 .n4-pill em{font-style:normal;font-weight:400;color:#fff}
+.n4 .n4-pill.n4-on em{font-weight:600;margin-left:auto;font:550 19px/22px var(--r);color:#F2F3F7;font-variant-numeric:tabular-nums}
+.n4 .n4-pill.n4-c{font-weight:600}
+.n4 .n4-pill.n4-on{background:color-mix(in oklab,var(--c) 40%,#1C1C1E);color:#fff;font-weight:600}
+/* 15.52 (Nit: "too faded"): the word is full white and the colour is clear, still never a bright slab */
+.n4 .n4-pill.n4-off{opacity:.5}
+/* buttons like Apple's "View All Steps Metrics" */
+.n4 .n4-pill.n4-c{height:56px;border-radius:28px;font:600 18px/22px var(--t);justify-content:center;color:var(--c)}
+.n4 .n4-pg[style*="c-weigh"] .n4-pill.n4-on,.n4 .n4-pg[style*="C9CED9"] .n4-pill.n4-on{background:color-mix(in oklab,var(--av) 38%,#1C1C1E);color:#fff}
+.n4 .n4-pill.n4-on em small{font:550 .64em/1 var(--r);text-transform:uppercase;margin-left:1.5px}
+
+.n4 .n4-sbig{display:flex;justify-content:center;padding:18px 0 0}
+
+/* 15.48 (Nit: "too much"): one very soft light, no second one on the graph */
+/* 15.52: a little lower, a tenth stronger (Nit) */
+.n4 .n4-blk.n4-k-move > *{position:relative;z-index:1}
+
+.n4 .n4-ch .n4-pl > *{position:absolute}
+.n4 .n4-ch .n4-lf path{fill:url(#n4lf);stroke:none}
+
+/* scale weight page: room to breathe, the graph fills the screen and Average sits at the bottom */
+/* scale weight page: the graph back to its old size on every range, Average right under it */
+.n4 .n4-scalepg{flex-direction:column;min-height:0;display:block}
+.n4 .n4-scalepg #n4in{flex:1;flex-direction:column;display:block}
+.n4 .n4-scalepg .n4-ch{height:289px}
+.n4 .n4-scalepg #n4pill{margin-top:0;padding:0}
+
+/* 15.41: the lines measured from Apple's Steps page: three thin solid lines across (.67 pt), and half point dashes down (2 on, 2 off)
+   that run on beside the hours */
+.n4 .n4-kch .n4-hl{border:0;height:.67px;background:rgba(235,235,245,.22)}
+.n4 .n4-kch .n4-vl{width:.67px;bottom:-20px;background:repeating-linear-gradient(to bottom,rgba(235,235,245,.3) 0 2px,transparent 2px 4px)}
+.n4 .n4-kch .n4-hl.n4-z b{top:7px}
+
+.n4 .n4-ch .n4-hl{border:0;height:.67px;background:rgba(235,235,245,.2)}
+.n4 .n4-ch .n4-vl{width:.67px;background:repeating-linear-gradient(to bottom,rgba(235,235,245,.28) 0 2px,transparent 2px 4px)}
+.n4 .n4-ch.n4-avg .n4-lg{opacity:.62}
+.n4 .n4-pg[style*="c-weigh"] .n4-ch.n4-avg .n4-lg,.n4 .n4-pg[style*="C9CED9"] .n4-ch.n4-avg .n4-lg{opacity:1}
+.n4 .n4-ch .n4-lm{animation:n4lw .34s cubic-bezier(.3,.6,.35,1) backwards}
+.n4 .n4-ch .n4-lm>div{animation:n4li .34s cubic-bezier(.3,.6,.35,1) backwards}
+.n4 .n4-ch.n4-avg .n4-lgav svg{transform:none}
+.n4 .n4-ch.n4-still .n4-bars em,.n4 .n4-ch.n4-still .n4-lm,.n4 .n4-ch.n4-still .n4-lm>div{animation:none}
+/* 15.37: glide a finger along a graph (n4gShow in dash4.js), the same marks as the Strength graph */
+.n4 .n4-ch .n4-gl{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.n4 .n4-ch .n4-mk{inset:0;z-index:3;pointer-events:none}
+.n4 .n4-ch .n4-sl{position:absolute;top:0;width:1px;margin-left:-.5px;background:rgba(235,235,245,.45)}
+.n4 .n4-ch .n4-sd{position:absolute;width:13px;height:13px;margin:0 0 -6.5px -6.5px;box-sizing:border-box;border-radius:50%;background:var(--c);border:2.5px solid #000}
+.n4 .n4-ch .n4-sa{width:11px;height:11px;margin:0 0 -5.5px -5.5px;background:var(--av,#F2F3F7);border-width:2px}
+.n4 .n4-ch.n4-avg .n4-bars em.n4-sel{background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,var(--hi,#fff)) 0%,var(--c) 72%);transition:background 0s}
+.n4 .n4-ch.n4-avg .n4-bars em.n4-sel::after{opacity:0;transition:none}
+
+.n4 .n4-pg .n4-hda b,.n4 .n4-pg .n4-hda b small{color:var(--av,#F2F3F7)!important}
+.n4 .n4-hda span{color:rgba(235,235,245,.6)!important}
+
+/* 15.52: the head of an exercise page: one real set, and one plain line under it */
+.n4 .n4-hx3 .n4-hd b u{text-decoration:none;font-size:.72em;font-weight:500;color:var(--l2);margin:0 5px 0 6px}
+.n4 .n4-hx3 .n4-hd .n4-hxs span{color:var(--l2)}
+.n4 .n4-hx3 .n4-hd .n4-hxs{min-width:47%}
+.n4 .n4-hx3 .n4-hd .n4-hxl b{font-size:25px;letter-spacing:-.02em}
+/* History: no glow anywhere, workouts grouped by month */
+.n4 .n4-hx3 .n4-ch .n4-lg path{stroke-width:2.6}
+
+.n4 .n4-hxs b{color:#F2F3F7!important;white-space:nowrap}
+/* 14.7 smooth graphs, Apple style: bars rise and lines draw with the ring's own easing (quick start, slow
+   settle). Bars move by transform only, so the phone's graphics chip does the work, not the page. */
+@keyframes n4grow{from{transform:scaleY(0)}to{transform:none}}
+/* 15.53 speed: a graph is there when its page arrives; only a change of range moves it, .32 s. The line is uncovered by two boxes that slide
+   against each other (transform only, so the graphics chip does it). No will-change on bars and no "both": when it is over, nothing is left running. */
+@keyframes n4lw{from{transform:translateX(-100%)}to{transform:none}}
+@keyframes n4li{from{transform:translateX(100%)}to{transform:none}}
+@keyframes n4fadein{from{opacity:0}to{opacity:1}}

@@ -1,0 +1,75 @@
+/* colors */
+
+/* ===== v3.7: Apple Music fold, transforms only ===== */
+/* bar about 5% lower */
+/* v5.8 muscle card: shows up under the body the moment you tap a muscle */
+/* ===== v6.0 Liquid Glass, measured from Apple Fitness and Health (iOS 26) ===== */
+/* v8.1: real glass on every floating button and the muscle card.
+   Clear (almost no blur), a light rim that catches light at the top left, and it swells when touched. */
+/* profile open: the same dark pill the bar uses sits inside the circle */
+/* the muscle card is glass too: clear, light rim, a little tint so the words stay readable */
+/* v8.2: the profile circle uses the exact same glass as the bar, so they read as one set */
+/* v8.4: brighter, clearer bar glass, closer to Apple's */
+/* v10.0 Nit's dashboard, built from his own design. True black, Apple type, one gutter. */
+/* ===== v11.2 Apple semantic colour. One colour per data type, blue only for navigation. ===== */
+/* ===== 15.7: Apple's own fonts everywhere (SF Pro, SF Pro Rounded for numbers) ===== */
+/* scroll down with a workout running: one row, round Home, the workout, round Progress (like Apple Music) */
+/* mini player, like Apple Music on iOS 26 */
+/* =====================================================================================
+   edit.css (15.48, Nit, 24 Dec 2026): hold a card, edit mode, the Edit sheet and Add a Card (home/edit.js).
+   Every size and every speed here is measured from his recording of Apple Fitness. --spr is Apple's sheet spring
+   (critically damped, response .345 s), --pop the livelier one of the menu.
+   ===================================================================================== */
+:root{
+  --text:#f2f2f2; --text2:#a1a1a6; --text3:#6b6b70; --inv:#ffffff; --invtext:#111111;
+  --blue:#3A8DEC; --red:#e8453c; --gold:#e3b53b; --goldtext:#4a3600; --acc:#3A8DEC; --teal:#4cc3c9; --green:#5dbb73;
+  --sat0:env(safe-area-inset-top); --sat:calc(var(--sat0) + var(--nf,0px)); --sab:env(safe-area-inset-bottom);
+  --ease:cubic-bezier(.2,.9,.25,1);
+  --title:"NF Title",system-ui,sans-serif;--barb:max(8px, calc(var(--sab) - 14px));--fold:.46s cubic-bezier(.32,.72,0,1);--gacc:#3A8DEC;--glshadow:0 8px 24px rgba(0,0,0,.35);
+  --glhi:rgba(120,120,126,.5);--glpill:rgba(8,8,10,.62);--gltext:#f5f5f7;--gx:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 55%,rgba(255,255,255,.06)),rgba(38,38,42,.40);
+  --gxhi:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07) 55%,rgba(255,255,255,.12)),rgba(70,70,76,.45);
+  --gxrim:inset 0 0 0 .6px rgba(255,255,255,.16),inset 1.2px 1.6px 1px -1px rgba(255,255,255,.5),inset -1.2px -1.6px 1px -1px rgba(255,255,255,.2),inset 0 -10px 14px -12px rgba(255,255,255,.14);
+  --gxrimhi:inset 0 0 0 .7px rgba(255,255,255,.3),inset 1.4px 1.8px 1px -1px rgba(255,255,255,.7),inset -1.4px -1.8px 1px -1px rgba(255,255,255,.3),inset 0 -12px 16px -12px rgba(255,255,255,.22);
+  --gxsh:0 6px 18px rgba(0,0,0,.30);--gl:rgba(92,92,98,.30);--glblur:saturate(170%);
+  --glrim:inset 0 0 0 .6px rgba(255,255,255,.17),inset 0 1px .5px rgba(255,255,255,.24),inset 0 -1px .5px rgba(255,255,255,.09);
+  --dacc:#3A8DEC;--bg:#000;--top:#000;--card:#1C1C1E;--card2:#2C2C2E;--chip:#2C2C2E;--line:#2C2C2E;
+  --dbg:#000;--dcard:#1C1C1E;--dfill:#2C2C2E;--dt:#fff;--ds:#8E8E93;--ds2:#AEAEB2;--dmute:#48484A;
+  --dsep:rgba(84,84,88,.5);--sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;--sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",sans-serif;--iwr:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;--fsp:cubic-bezier(.3,1.16,.45,1);--tbB:calc(max(18px, calc(var(--sab) - 10px)) + 3px);--spr:cubic-bezier(.32,.72,0,1);--pop:cubic-bezier(.2,1.12,.4,1);
+}
+@supports (transition-timing-function:linear(0,1)){:root{
+  --spr:linear(0,.052,.166,.298,.427,.543,.642,.722,.787,.839,.878,.909,.932,.95,.963,.973,.98,.985,.989,.992,.994,.996,.997,.998,.998,.999,1);
+  --pop:linear(0,.045,.152,.286,.426,.558,.674,.77,.847,.906,.95,.98,.999,1.011,1.018,1.02,1.02,1.018,1.015,1.012,1.01,1.007,1.005,1.004,1.002,1.001,1.001,1,1,1,1)}}
+
+/* NitFit After, round 4 (11 Dec 2026). Apple Fitness sizes measured from Nit's screenshots.
+   COLOURS LIVE IN ONE PLACE: the --c-* lines just below. Swap them when Nit approves the new palette. */
+.n4{
+  /* 15.43 (Nit, 24 Dec 2026, his picks from the dashboard book): one card, one colour, and the page inside keeps it.
+     Orange was picked beside Apple's own ring: full and deep, never the soft ember that looked faded. */
+  --c-score:#FF5A00;   /* Training score and Workouts: full orange */
+  --c-app:#3A8DEC;     /* 15.48 (Nit, 24 Dec): the app itself, tab bar, buttons, tick: the lime of 15.45 (#A9EC3A) with only the hue moved to blue, 83 to 212 degrees, same strength and brightness */
+  --on-app:#fff;       /* words and ticks on that blue */
+  --c-work:var(--c-score);   /* Workouts, Next up, Streak and one workout: the same orange as Training score (15.48) */
+  --c-sets:#A98BFF;    /* Sets: violet */
+  --c-ex:#35D0E6;      /* Exercises: aqua */
+  --c-steps:#7FD8A0;   /* Steps: soft fresh green (15.45: Workouts and the app are lime now) */
+  --c-dist:#7FD8A0;    /* Distance and elevation are part of the steps */
+  --c-elev:#7FD8A0;
+  --c-weigh:#C9CED9;   /* Weigh-in (page, ruler, calendar): moon silver (15.46, his pick B). The big numbers run from light to dark silver, see dash6.css */   /* weigh-in dot, weight went up or same */   /* weigh-in dot, weight went down */
+  --c-scale:#FF6482;   /* Scale weight and goal weight: red */
+  --c-body:var(--c-scale);   /* muscles and body sizes: exactly the Scale weight colour (15.48). The muscles in the pictures stay real red */
+  --c-move:var(--c-score);   /* Calories: part of the Training score page */
+  --c-pr:#E6C594;      /* PRs and Strength: champagne */
+  --c-quiet:#AEB3BE;
+  /* ring tracks: 15% of the colour over the card grey, measured on Apple's ring (#3D1B25 under #F9114E). The orange one is a
+     deep dark orange, because a plain mix of orange and grey turns brown and looks faded */
+  --t-score:#451D0A;--t-work:var(--t-score);--t-sets:color-mix(in srgb,var(--c-sets) 15%,#1C1C1E);--t-ex:color-mix(in srgb,var(--c-ex) 15%,#1C1C1E);--t-weigh:color-mix(in srgb,var(--c-weigh) 15%,#1C1C1E);--t-body:color-mix(in srgb,var(--c-body) 16%,#1C1C1E);--t-move:var(--t-score);
+  /* greys */
+  --bg:#000;--card:#1C1C1E;--card2:#2C2C2E;--fill:#3A3A3C;
+  --l1:#fff;--title:#fff;--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);
+  --sep:rgba(84,84,88,.6);--gridv:rgba(235,235,245,.24);
+  /* type: Apple's own font on iPhone and Mac; the closest free match elsewhere */
+  --t:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",NFText,system-ui,sans-serif;
+  --r:ui-rounded,"SF Pro Rounded",NFRound,-apple-system,BlinkMacSystemFont,NFText,sans-serif;
+}
+/* the same colours, a touch fuller on screens that can show it (every iPhone he uses) */
+@supports (color:color(display-p3 1 1 1)){.n4{--c-score:color(display-p3 .98 .37 .03);--c-app:color(display-p3 .29 .55 .925);--c-sets:color(display-p3 .645 .54 1);--c-ex:color(display-p3 .353 .811 .908)}}

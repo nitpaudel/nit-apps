@@ -1,0 +1,49 @@
+/* targets */
+.tmc{flex:none;display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.tmc .thumb{width:64px;height:64px;border-radius:10px}
+.tmc b{display:block;font-size:16px;font-weight:500}
+.tmc span{display:block;font-size:13px;color:var(--text2)}
+
+.sb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:14px;font-weight:600}
+
+.addset{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;margin:4px 3px}
+.addset svg{width:16px;height:16px}
+
+.kv{display:flex;justify-content:space-between;gap:12px;padding:12px 2px;border-bottom:1px solid var(--line);font-size:15px}
+.kv span{color:var(--text2)}
+.kv .fin.gfield{width:120px;height:42px}
+
+.tg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--chip);border-radius:12px;padding:3px;margin-top:10px}
+.tg button{height:36px;border-radius:9px;font-size:15px;font-weight:500;color:var(--text2);text-align:center}
+.tg button.on{background:var(--inv);color:var(--invtext)}
+
+.sw{width:50px;height:30px;border-radius:15px;background:var(--chip);position:relative;flex:none;transition:background .2s}
+.sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .25s var(--ease)}
+.sw.on{background:var(--inv)}
+.sw.on i{transform:translateX(20px);background:var(--bg)}
+
+/* targets */
+.tgh,.tgr{display:grid;grid-template-columns:40px 1fr 1fr 40px;gap:10px;align-items:center}
+.tgh{font-size:14px;color:var(--text2);margin:6px 0 8px}
+.tgh span:nth-child(2){grid-column:2/4;text-align:center}
+.tgh span:last-child{text-align:center}
+
+.tgr{margin-bottom:10px}
+.tgr .sb{width:32px;height:32px;border-radius:50%;background:var(--chip);display:grid;place-items:center;font-size:14px;font-weight:600}
+.tgr .rir{justify-self:center;position:static}
+
+.tin{height:44px;border-radius:10px;border:0;background:var(--chip);text-align:center;font-size:17px;width:100%;outline:none}
+.tin.bad{background:rgba(232,69,60,.25);box-shadow:inset 0 0 0 1.5px var(--red)}
+.tin.gfield{display:grid;place-items:center}
+
+.trest{align-items:center;gap:12px;padding:16px 0;border-top:1px solid var(--line);margin-top:14px}
+.trest .m{flex:1}
+.trest b{display:block;font-weight:500;font-size:17px}
+.trest span{display:block;font-size:14px;color:var(--text2)}
+/* Last Time: three numbers, then a bar for each set */
+/* Records: a medal, the best set, round medals with one word each, one graph */
+/* Plates: big number, the bar, the plates for one side as round plates, then bar and last time */
+/* the old rest rows in the plan editor are gone */
+.trest,.trest+.tg{display:none!important}
+
+.sheet-tabs{position:static;margin:-6px -16px 6px}

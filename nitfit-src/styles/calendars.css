@@ -1,0 +1,80 @@
+/* calendars */
+/* ring calendar sheet (Apple Fitness calendar) */
+.n4 .n4-calsh{position:absolute;left:0;right:0;top:max(12px,calc(var(--sat0) + 8px));bottom:0;background:#1C1C1E;border-radius:38px 38px 0 0;display:flex;flex-direction:column;overflow:hidden;transform:translateY(100%);transition:transform .38s cubic-bezier(.25,1,.5,1)}
+
+.n4 .n4-calhd{position:relative;height:72px;display:flex;align-items:center;padding:0 16px}
+.n4 .n4-calhd h2{position:absolute;left:0;right:0;text-align:center;font:600 17px/22px var(--t);color:#fff}
+
+.n4 .n4-calx{position:relative;z-index:1;background:#3A3A3C}
+.n4 .n4-calx svg{width:18px;height:18px}
+
+.n4 .n4-calwk{display:grid;grid-template-columns:repeat(7,1fr);padding:0 6px 6px;text-align:center;font:400 13px/18px var(--t);color:rgba(235,235,245,.6)}
+
+.n4 .n4-calsc{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 6px 60px}
+
+.n4 .n4-cmh{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;color:#fff;margin-bottom:6px;font:700 20px/26px var(--t)}
+
+/* calendar: smaller numbers and rings, Apple's size */
+.n4 .n4-cg{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px}
+
+.n4 .n4-cd{display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;color:#fff;gap:4px}
+.n4 .n4-cd b{border-radius:50%;display:grid;place-items:center;font-variant-numeric:tabular-nums;width:28px;height:28px;font:400 16px/1 var(--t)}
+.n4 .n4-cd.n4-td b{background:var(--c-score);color:#fff;font-weight:600}
+.n4 .n4-cd.n4-fu svg{opacity:.5}
+
+.n4 .n4-cm{padding-top:22px}
+
+/* Workouts card ideas page */
+/* Weigh-in page: calendar sheet like Apple's Calendar: white = has a weight, grey = none, no dots */
+/* 15.41: like the iPhone's Calendar app: a thin line over every week, the day in its place under it, today in a yellow circle.
+   A day with a weigh-in carries its weight, small, where Calendar writes an event; no dots */
+.n4 .n4-k-weigh .n4-cg{row-gap:0}
+.n4 .n4-k-weigh .n4-cmh{margin-bottom:8px}
+
+.n4 .n4-wcd{display:flex;flex-direction:column;align-items:center;gap:1px;background:none;border:0;padding:5px 0 0;height:68px;color:#fff;position:relative}
+.n4 .n4-wcd::before{content:"";position:absolute;left:0;right:0;top:0;height:.67px;background:rgba(235,235,245,.17)}
+.n4 .n4-wcd b{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:400 19px/1 var(--t);font-variant-numeric:tabular-nums}
+.n4 .n4-wcd small{font:500 12px/15px var(--r);font-variant-numeric:tabular-nums;color:color-mix(in oklab,var(--c) 82%,#fff)}
+.n4 .n4-wcd.n4-we b{color:rgba(235,235,245,.6)}
+.n4 .n4-wcd.n4-fu b{color:rgba(235,235,245,.24)}
+.n4 .n4-wcd.n4-on b{background:rgba(235,235,245,.16);color:#fff;font-weight:600}
+.n4 .n4-wcd.n4-td b{background:var(--c);color:#000;font-weight:600}
+
+/* 14.2: calendar sheet and day-change slide */
+.n4.n4-calov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0);transition:background .38s ease}
+.n4.n4-calov.n4-open{background:rgba(0,0,0,.45)}
+.n4.n4-calov.n4-open .n4-calsh{transform:none}
+
+/* 15.26 (Nit): the ring calendar like Apple's: thin rings, a quiet track, room between rows, no rings on days still to come */
+#n4cal .n4-k-score{--trk:color-mix(in oklab,var(--c-score) 20%,#1c1c1e)}
+#n4cal .n4-cg{row-gap:14px}
+#n4cal .n4-cd{gap:6px}
+#n4cal .n4-cd svg{width:36px;height:36px}
+#n4cal .n4-cd.n4-fu svg{visibility:hidden}
+#n4cal .n4-cd.n4-fu b{color:rgba(235,235,245,.45)}
+#n4cal .n4-cm{padding-top:28px}
+#n4cal.n4-rcal .n4-cm{padding-top:29px}
+#n4cal.n4-rcal .n4-cg{row-gap:7.8px}
+#n4cal.n4-rcal .n4-cd{gap:3.4px}
+#n4cal.n4-rcal .n4-cd b{width:18px;height:18px;margin:3px 0;font:400 12px/1 var(--t);color:#fff}
+/* 15.52 (Nit: "25% less"): 12 px digits, today's circle 18 px. A row stays 74 px and the rings stay as they are */
+#n4cal.n4-rcal .n4-cd svg{width:38.8px;height:38.8px;display:block;overflow:visible;visibility:visible;opacity:1}
+
+/* 15.37 (Nit, 23 Dec): the ring calendar at Apple's own sizes (measured from Apple's calendar at 3x): rings 38.8 pt wide and
+   8.3 pt thick, a row every 74 pt, a ring on every day (coming days too). Only the ring calendar; the weigh-in calendar keeps its look */
+.n4.n4-rcal .n4-calsh{top:max(12px,var(--sat0))}
+.n4.n4-rcal .n4-calhd{height:calc(71px + var(--nf,0px)*.25);padding:calc(5px + var(--nf,0px)*.25) 16px 0}
+.n4.n4-rcal .n4-calhd h2{top:calc(5px + var(--nf,0px)*.25);bottom:0;margin:0;display:grid;place-items:center}
+.n4.n4-rcal .n4-calwk{padding:0 5px 4px;font:600 11px/18px var(--t)}
+.n4.n4-rcal .n4-calx svg{width:30px;height:30px}
+/* 15.52, measured again: Apple's letters are smaller and bolder, its X is 17 pt wide and thin */
+/* 15.42: the same letters and numbers as the Weigh-in calendar (Nit, 24 Dec) */
+.n4.n4-rcal .n4-calsc{padding:0 5px 60px}
+.n4.n4-rcal .n4-cmh{font:600 22px/28px var(--t);margin-bottom:3.5px}
+
+.n4-crg circle{fill:none}
+.n4-crg .t{stroke:color-mix(in srgb,var(--c-score) 15%,#1c1c1e)}
+.n4-crg .a{stroke:var(--c-score)}
+.n4-crg .s{fill:rgba(0,0,0,.4)}
+.n4-crg .e{fill:var(--c-score)}
+.n4 .n4-crg.n7-gr .t{stroke:#3A3A3D}

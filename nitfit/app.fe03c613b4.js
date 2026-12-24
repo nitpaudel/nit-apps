@@ -3077,7 +3077,7 @@ fe.setAttributeNS("http://www.w3.org/1999/xlink", "href", c.toDataURL());
 }
 }
 (function glassPress() {
-const SEL = ".head .ib,.navr .ib,.b3home";
+const SEL = ".head .ib";
 let cur = null;
 const off = () => {
 if (cur) {

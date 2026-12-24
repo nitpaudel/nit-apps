@@ -1,0 +1,128 @@
+/* dashboard */
+.tseen .n4-wkw .n4-wp em{animation:none!important}
+
+/* one gutter for every single block */
+/* lats mannequin no longer collides with the title */
+/* exercise card: bigger chart */
+/* v10.6 Workouts card: the number stops riding into "This week" */
+/* v10.7 Apple spacing, type and material. Everything on a 4pt rhythm. */
+/* --- cards read as a material, not a flat rectangle --- */
+/* --- type: tracking tightens as the size grows, never one value for all --- */
+/* --- card rhythm: 16 padding, 12 between blocks, 8 under a chart --- */
+/* --- hero: even air around the score --- */
+/* --- body metrics, Apple's Steps card --- */
+/* --- section rhythm --- */
+.d2bk{display:flex;align-items:center;gap:10px;padding:14px 16px;font:400 15px var(--sf);color:var(--dt);text-align:left;width:100%;margin-left:0;margin-right:0;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012) 38%,rgba(255,255,255,0)),var(--dcard);
+  box-shadow:inset 0 .5px 0 rgba(255,255,255,.085),inset 0 0 0 .5px rgba(255,255,255,.035);margin-top:12px;border-radius:18px}
+.d2bk i{width:8px;height:8px;border-radius:50%;background:var(--dacc);flex:none}
+.d2bk span{margin-left:auto;color:var(--dacc)}
+
+.n4 .n4-cc{color:var(--c)}
+
+/* status bar */
+/* cards */
+.n4 .n4-card{display:block;width:100%;text-align:left;border-radius:17px;position:relative;transition:transform .15s ease-out}
+@supports (corner-shape:squircle){.n4 .n4-card{border-radius:24px;corner-shape:squircle}}
+.n4 .n4-card:active{transform:scale(.97)}
+/* =====================================================================================
+   15.43 (Nit, 24 Dec 2026): the final dashboard, from the book. Chapter 01, Apple's depth, measured from Apple's Summary at 3x:
+   a card is #1C1C1E at its bottom left and #242424 at its top right; every small card is 180 high, a big one is two of them and
+   the gap (370); 30 from the title's line to the label's; numbers a little lighter; a unit is small capitals in the number's
+   own colour; guide lines .67; days still to come are dim.
+   ===================================================================================== */
+.n4 .n4-card,.n4 .n4-wipg .n4-card{background:radial-gradient(130% 130% at 100% 0,#262628 0%,#212123 34%,#1C1C1E 72%)}
+/* continuous corners */
+@supports (-webkit-mask-box-image:none){.n4 .n4-card,.n4 .n4-mpic{border-radius:0;-webkit-mask-box-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cpath d='M27.2 0H32.8c9.521 0 14.281 0 17.918 1.853a17 17 0 0 1 7.429 7.429c1.853 3.636 1.853 8.397 1.853 17.918V32.8c0 9.521 0 14.281 -1.853 17.918a17 17 0 0 1 -7.429 7.429c-3.636 1.853 -8.397 1.853 -17.918 1.853H27.2c-9.521 0 -14.281 0 -17.918 -1.853a17 17 0 0 1 -7.429 -7.429c-1.853 -3.636 -1.853 -8.397 -1.853 -17.918V27.2c0 -9.521 0 -14.281 1.853 -17.918a17 17 0 0 1 7.429 -7.429c3.636 -1.853 8.397 -1.853 17.918 -1.853Z'/%3E%3C/svg%3E") 29 / 29px stretch}}
+
+.n4 .n4-ct{display:block;font:600 17px/22px var(--t);color:#fff;padding-right:22px}
+.n4 .n4-ct,.n4 .n4-dg .n4-cs,.n4 .n4-dg .n4-big{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.n4 .n4-cs{display:block;font:400 13px/18px var(--t);color:#fff}
+
+.n4 .n4-mini{height:168px;padding:10px 16px 0}
+.n4 .n4-mini .n4-cs{margin-top:2px}
+.n4 .n4-mini .n4-big{display:block;font:600 28px/32px var(--r);font-variant-numeric:tabular-nums;margin-top:1px}
+.n4 .n4-mini .n4-big small{font:500 13px/1 var(--r);color:var(--l2);margin-left:3px;letter-spacing:0}
+/* ---- Home: one height, one order: title, label, number, graph ---- */
+.n4 .n4-dg .n4-mini,.n4 .n4-dg .n4-ring{height:180px;padding-top:12px}
+.n4 .n4-dg .n4-mini .n4-cs{margin-top:8px}
+.n4 .n4-dg .n4-mini .n4-big{font-weight:550;margin-top:0}
+
+/* week mini chart: hairline columns + thin bars, like Apple's Steps card */
+.n4 .n4-wk{margin-top:9px}
+.n4 .n4-wk .n4-wp{position:relative;height:44px;display:grid;grid-template-columns:repeat(7,1fr)}
+.n4 .n4-wk .n4-wp i{position:relative}
+.n4 .n4-wk .n4-wp i::before{content:"";position:absolute;left:50%;top:0;bottom:0}
+/* dashboard Sets and Exercises: thinner, lighter bars (Nit: far too thick) */
+/* dashboard Sets and Exercises: capsule bars, round at both ends, like Apple's Steps card */
+.n4 .n4-wk .n4-wp em{position:absolute;bottom:0;left:50%;width:3px;margin-left:-1.5px;background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 75%,var(--hi,#fff)),var(--c) 80%);border-radius:1.5px}
+.n4 .n4-wk .n4-wx{display:grid;grid-template-columns:repeat(7,1fr);margin-top:4px;font:400 10px/12px var(--t);color:var(--l2);text-align:center}
+.n4 .n4-wk .n4-wx .n4-on{color:#fff;font-weight:600}
+.n4 .n4-dg .n4-wk{margin-top:12px}
+.n4 .n4-dg .n4-wk .n4-wp{height:46px}
+.n4 .n4-wk .n4-wp i::before,.n4 .n4-eb i::before,.n4 .n4-wkd i::before{width:.67px;margin-left:-.33px;background:#2D2D2F}
+.n4 .n4-dg .n4-wk .n4-wp em{width:2.5px;margin-left:-1.25px;border-radius:1.25px}
+.n4 .n4-dg .n4-wk .n4-wx{margin-top:5px;color:#fff}
+.n4 .n4-dg .n4-wk .n4-wx .n4-on{font-weight:700}
+.n4 .n4-dg .n4-wk .n4-wx .n4-ft{color:rgba(235,235,245,.32)}
+.n4 .n4-dg .n4-wk .n4-wx .n4-sel{color:var(--c)}
+
+/* dashboard: day dots and calendar dots */
+.n4 .n4-bodyc{position:absolute;right:8px;bottom:0;height:108px}
+
+/* ---------- 14.1 ---------- */
+.n4 .n4-ins{height:146px}
+.n4 .n4-ins .n4-bodyc{right:10px;height:104px}
+
+.n4 .n4-scs{display:grid;grid-template-columns:1fr 1fr;margin-top:12px}
+.n4 .n4-scs span{display:flex;align-items:center;gap:6px;font:400 13px/18px var(--t);color:#fff}
+.n4 .n4-scs .n4-dot{display:none}
+/* 15.41: no small lines beside the date and Average */
+.n4 .n4-scs b{display:block;font:600 28px/34px var(--r);font-variant-numeric:tabular-nums;color:#fff}
+.n4 .n4-scs b.n4-cc{color:var(--c)}
+.n4 .n4-scs b,.n4 .n4-scs b.n4-cc{font-weight:550;line-height:32px;margin-top:0}
+
+.n4 .n4-scg{display:block;overflow:visible;height:220px;margin-top:16px}
+
+.n4 .n4-wks{display:flex;margin-top:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+.n4 .n4-wks::-webkit-scrollbar{display:none}
+.n4 .n4-wks section{flex:0 0 100%;box-sizing:border-box;height:186px;padding:0 8px;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:repeat(7,1fr)}
+
+/* ===== 14.7 (Nit, 14 Dec 2026) ===== */
+/* the top Insights row (Workouts, Weigh-in) is as tall as Sets and Exercises */
+/* Workouts card: a bar per day, full bar = 100, the bar = that day's Training score */
+.n4 .n4-wkcard{cursor:pointer}
+.n4 .n4-wkcard .n4-big small{font:500 13px/1 var(--r);color:var(--l2);margin:0 3px 0 2px}
+
+/* ===== 14.7.1 Workouts card: the Sets card's thin bars, the normal card size ===== */
+.n4 .n4-wkw{margin-top:9px}
+.n4 .n4-wkw .n4-wp i{cursor:pointer}
+.n4 .n4-wkw .n4-wp i.n4-dim em{opacity:.32}
+.n4 .n4-wkw .n4-wx .n4-sel{color:var(--c);font-weight:600}
+.n4 .n4-wkw .n4-wp em{transform-origin:50% 100%;animation:n4grow .5s cubic-bezier(.25,.46,.2,1) backwards;transition:opacity .25s}
+.n4 .n4-wkw.n4-still .n4-wp em,.n4.n4-quiet .n4-wkw .n4-wp em,.n4.n4-quiet .n4-ch .n4-bars em{animation:none}
+
+.n4 .n4-k-sleep{--c:var(--c-sleep);--trk:color-mix(in oklab,var(--c-sleep) 22%,#1C1C1E)}
+
+.n4 .n4-dg{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-auto-flow:row dense;align-items:start}
+.n4 .n4-dg > *{margin:0!important}
+/* 14.9: press and hold menu, Add Card sheet */
+.n4 .n4-dg > [data-cid]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+
+.n4 .n4-dg > .n4-w2{grid-column:1/-1}
+
+.n4 .n4-dg .n4-chev{top:14px}
+
+.n4 .n4-big small,.n4 .n4-dg .n4-mini .n4-big small,.n4 .n4-scs b small,.n4 .n4-scs b.n4-cc small,.n4 .n4-wkh .n4-big small{color:inherit;font:550 .7em/1 var(--r);text-transform:uppercase;letter-spacing:.01em;margin-left:1.5px}
+/* =====================================================================================
+   cards.css (15.53, Nit, 24 Dec 2026): the parts of the new cards (home/cards.js)
+   ===================================================================================== */
+.n4 .n4-dg .n4-big small.lo{text-transform:none;font:500 15px/1 var(--r);margin-left:2.5px;letter-spacing:0}
+.n4 [data-cid="wdays"] .n4-big{color:var(--c)}
+.n4 .n4-dg .n4-big q{quotes:none;text-transform:none;font:400 13px/1 var(--t);color:var(--l2);margin-left:3px;letter-spacing:0;-webkit-text-fill-color:var(--l2)}
+
+.n4 .n4-dg .n4-bodyc{height:124px;right:8px}
+
+/* ---- hold: the card grows a little, then lifts; all else goes dark; a glass menu grows out of it ---- */
+.n4 .n4-dg > .n4-press{transform:scale(1.03);transition:transform .42s cubic-bezier(.4,0,.6,1) .08s}

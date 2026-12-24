@@ -1,0 +1,18 @@
+/* pause-and-goal */
+.n4.e6-p{position:absolute;left:0;right:0;top:max(var(--sat0),14px);bottom:0;min-height:0;background:#1C1C1E;border-radius:38px 38px 0 0;overflow:hidden;transform:translateY(101%);transition:transform .52s var(--spr);will-change:transform}
+@media (min-width:600px){.n4.e6-p{left:calc(50% - 300px);right:calc(50% - 300px)}}
+.e6-p .n4-card{background:radial-gradient(130% 130% at 100% 0,#333335 0%,#2C2C2E 38%,#272729 76%)}
+@media (prefers-reduced-motion:reduce){.e6-p,.e6-d,.e6-v,.e6-nv,.e6-c,.e6-hc,.e6-mn,.e7-cu{transition-duration:.01s!important}}
+
+#e6a.on .e6-p{transform:none}
+
+body.e6on .e6-p .n4-chev{opacity:0}
+
+/* one kind. From the list it slides in from the right and the list moves a third to the left */
+.e6-d{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;background:#1C1C1E}
+
+.e6-sw{flex:1;min-height:0;display:flex;align-items:center;overflow:hidden}
+
+.e6-pa{flex:none;height:18px;text-align:center;font:400 13px/18px var(--t);color:#98989E;opacity:0;transition:opacity .2s}
+
+.was .e6-pa{opacity:1}

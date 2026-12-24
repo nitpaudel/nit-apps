@@ -1,0 +1,107 @@
+/* card-list */
+.n4 .n4-mgc{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px 8px;border-radius:16px;background:#2C2C2E;font:500 13px/16px var(--t);color:#fff;box-shadow:inset 0 0 0 2px transparent;transition:box-shadow .15s}
+.n4 .n4-mgc img{height:70px;width:auto}
+.n4 .n4-mgc .n4-chk{position:absolute;top:6px;right:6px;width:18px;height:18px;opacity:0}
+.n4 .n4-mgc.n4-on{box-shadow:inset 0 0 0 2px var(--c-nav)}
+.n4 .n4-mgc.n4-on .n4-chk{opacity:1}
+
+#sheet.lst .iw-lr{animation-delay:calc(var(--k,0) * 38ms + 90ms);animation:none}
+#sheet.lst.on{animation:none}
+.lst .e6-d{z-index:5;border-radius:38px 0 0 0;transform:translateX(100%);transition:transform .52s var(--spr);box-shadow:-10px 0 34px rgba(0,0,0,.3)}
+.lst.in .e6-d{transform:none}
+.lst.in .e6-v,.lst.in .e6-nv{transform:translateX(-30%)}
+
+.e6-dm{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .17s ease}
+.on > .e6-dm{opacity:1}
+
+#e6a .e6-dm{transition:opacity .4s ease}
+
+.e6-p.lst .n4-chev{opacity:0}
+
+/* the list: a big title that becomes a small one in a bar */
+.e6-v,.e6-nv{transition:transform .52s var(--spr),filter .4s}
+.e6-v{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:70px 0 calc(env(safe-area-inset-bottom) + 34px)}
+.e6-v h1{margin:0 0 29px;text-align:center;font:700 28px/32px var(--t);letter-spacing:-.012em;color:#fff}
+.e6-v hr{height:0;margin:28px 16px 31px;border:0;border-top:.75px solid rgba(255,255,255,.075)}
+
+/* the circle (n7circ): every card of a kind stands on a ring. The one in front is full, the others are smaller and darker behind it */
+.e7-c{position:relative;height:180px;text-align:left;perspective:900px;touch-action:pan-y;cursor:grab}
+.e7-c.lg{width:100%}
+.n4 .e7-c.lg .e6-one.wd{transform:scale(.7)}
+.e7-c.lg .e7-i:has(.wd)::before{display:none}
+.e7-c.lg .e7-i:has(.wd) > u{inset:-39.5px -37.5px;border-radius:24px}
+/* under the sheet nothing moves */
+.e7-c .n6-wx *{animation:none!important}
+
+.e7-i{position:absolute;left:calc(50% - 85px);top:0;width:170px;height:180px;will-change:transform}
+.e7-i::before{content:"";position:absolute;inset:8px 6px 4px;border-radius:26px;box-shadow:0 3px 0 1px rgba(0,0,0,.09),0 4px 0 4px rgba(0,0,0,.07),0 5px 0 7px rgba(0,0,0,.055),0 6px 0 10px rgba(0,0,0,.04),0 6px 0 13px rgba(0,0,0,.025)}
+/* steps in place of a blur: looks the same, costs the phone almost nothing */
+.e7-i .e6-one > .n4-card{position:relative}
+.e7-i > u{position:absolute;inset:0;border-radius:17px;background:#1C1C1E;pointer-events:none}
+@supports (corner-shape:squircle){.e7-i > u{border-radius:24px;corner-shape:squircle}}
+.n4 .e7-i .e6-one.wd{position:absolute;left:-90px;top:-95px;transform:scale(.4865)}
+
+.e6-dt{flex:none;padding:70px 34px 0 38px}
+.e6-dt b{display:block;font:700 22px/26px var(--t);letter-spacing:-.01em;color:#fff}
+.e6-dt p{margin:0;font:400 20.5px/26px var(--t);letter-spacing:-.012em;color:#98989E}
+
+.e6-ds{flex:none;display:flex;justify-content:center;gap:9px;height:8px;margin:7px 0 21px}
+.e6-ds i{width:8px;height:8px;border-radius:50%;background:rgba(235,235,245,.3);transition:background .2s}
+.e6-ds i.on{background:#fff}
+
+.n4 .e6-go{flex:none;display:flex;align-items:center;justify-content:center;gap:9px;height:50px;margin:0 38px max(env(safe-area-inset-bottom),35px);border-radius:25px;background:var(--c-app);color:var(--on-app);font:600 17px/22px var(--t);transition:background .25s,color .25s,opacity .15s}
+.n4 .e6-go svg{width:18px;height:18px}
+.n4 .e6-go:active{background:color-mix(in srgb,var(--c-app) 82%,#fff)}
+.n4 .e6-go:disabled{background:#333336;color:#717176}
+
+/* ---- 15.53: Pause Score, Custom Duration and Weekly Goal, measured from his recording of Apple's Activity Ring ---- */
+.n4 .n7-gr{--c:#3A3A3D;--trk:#3A3A3D}
+
+.n4 .n7-pz b{color:#98989E}
+
+.n7-big{flex:1;min-height:0;display:grid;place-items:center}
+.n7-big svg{max-height:100%}
+.n7-big .arc{transition:stroke .7s ease}
+.n7-big .dbg{transition:opacity .4s ease}
+.n7-big.off .arc{stroke:#3A3A3D}
+.n7-big.off .dbg{opacity:0}
+
+.n7-bs{flex:none;padding:0 38px max(env(safe-area-inset-bottom),36px)}
+
+.n4 .n7-b{display:block;width:100%;height:50px;margin-top:5.5px;border-radius:25px;background:#2F2F31;color:#fff;font:600 17px/50px var(--t);text-align:center;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.09),inset 0 1px .5px rgba(255,255,255,.12);transition:background .2s,transform .3s var(--pop)}
+.n4 .n7-b:active{background:#58585C;transform:scale(1.02)}
+
+.e7-ps .e6-d{background:none;transition:transform .52s var(--spr),opacity .3s}
+.e7-ps.cu .e6-d{transform:translateX(-30%);opacity:0}
+.e7-ps.cu .e7-cu{transform:none}
+
+.e7-cu{position:absolute;inset:0;z-index:7;background:#1C1C1E;border-radius:38px 38px 0 0;transform:translateX(100%);transition:transform .52s var(--spr)}
+
+.n7-ct{position:absolute;left:70px;right:70px;top:27px;text-align:center;font:600 17px/22px var(--t);color:#fff}
+
+.n7-wl{position:absolute;left:0;right:0;top:85px;height:186px;overflow:hidden}
+.n7-wl > i{position:absolute;left:33px;right:33px;top:77px;height:32px;border-radius:16px;background:rgba(120,120,128,.24)}
+
+.n7-ws{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;text-align:center;perspective:700px}
+.n7-ws::-webkit-scrollbar{display:none}
+.n7-ws u{display:block;height:78px}
+.n7-ws span{display:block;height:30px;scroll-snap-align:center;font:400 21px/30px var(--t);color:#fff;opacity:0}
+
+.n7-w1,.n7-w2{position:absolute;left:30px;right:30px;top:300px;text-align:center;font:400 17px/22px var(--t);color:#fff}
+
+.n7-w2{top:375px;color:#98989E}
+
+.n7-go{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;gap:34px}
+.n7-go p{width:120px;margin:0;text-align:center}
+.n7-go b{display:block;font:600 76px/76px var(--r);font-variant-numeric:tabular-nums;color:#fff}
+.n7-go span{display:block;margin-top:4px;font:400 17px/22px var(--t);color:#98989E}
+
+.n4 .n7-pm{width:52px;height:52px;border-radius:50%;background:var(--c-score);color:#000;transition:opacity .2s,transform .3s var(--pop)}
+.n4 .n7-pm svg{display:block;width:52px;height:52px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
+.n4 .n7-pm:active{transform:scale(1.1)}
+.n4 .n7-pm:disabled{opacity:.3}
+
+/* like Apple's "Edit Summary" (15.54): as wide as the cards, a thin line above it, 20 above and under the line, 30 to the tab bar */
+.n4 .n7-ed{position:relative;display:block;width:100%;height:50px;margin:41px 0 24px;border-radius:25px;background:#1C1C1E;color:var(--c-app);font:600 17px/50px var(--t);text-align:center}
+.n4 .n7-ed::before{content:"";position:absolute;left:0;right:0;top:-21px;height:.67px;background:#38383A}
+.n4 .n7-ed:active{background:#2C2C2E}

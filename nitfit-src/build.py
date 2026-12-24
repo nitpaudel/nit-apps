@@ -31,7 +31,15 @@ SCRIPTS = [
     "workout/workout-page.js",
     "app/boot.js",
 ]
-STYLES = ["app/style.css", "home/dash4.css", "home/dash5.css", "workout/iw.css", "home/dash6.css", "home/cards.css", "home/edit.css"]
+# Where two rules are equally strong the later file wins, so the order matters here too.
+STYLES = [
+    "styles/%s.css" % name for name in (
+        "colors", "base", "sheets", "number-pad", "tab-bar", "inside-pages", "graphs", "dashboard", "score-page", "weigh-in", "calendars",
+        "settings", "targets", "workout-tab", "exercise-picker", "start-countdown", "exercise-screen", "chips", "history-stack",
+        "exercise-page", "day-preview", "finish", "mini-player", "workout-page", "pause-screen", "weigh-in-sky", "more-cards", "card-list",
+        "edit-mode", "pause-and-goal",
+    )
+]
 FONTS = [("NF Title", 800, "unbounded-800.woff2")]   # the title of the page that asks to open the app from its icon
 # No em dashes in the app (Nit's rule), and no other app's name.
 BANNED = ["—", "Hevy", "MacroFactor", "Strong app", "Fitbod", "Caliber", "Cal AI"]
@@ -64,7 +72,7 @@ assert "`" not in re.sub(r"//.*", "", js), "a template string (`...`) got into t
 js = lighter(re.sub(r'^if \(typeof module !== "undefined"\).*$', "", js, flags=re.M))
 
 # 2. join the styles, without their comments, and put the fonts in
-css = "\n".join(read(f) for f in STYLES).replace("/*FONTS*/", "\n".join(font_face(*f) for f in FONTS))
+css = "\n".join([font_face(*f) for f in FONTS] + [read(f) for f in STYLES])
 css = lighter(re.sub(r"/\*.*?\*/", "", css, flags=re.S))
 
 # 3. the page: it paints the spinner at once, then loads the style, then the script

@@ -1,0 +1,29 @@
+/* start-countdown */
+/* Start: Apple Fitness style ring, Ready then 3, 2, 1 */
+.w8-cd{position:fixed;inset:0;z-index:400;background:#000;opacity:0;transition:opacity .25s ease-out;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
+.w8-cd.w8-on{opacity:1}
+.w8-cd.w8-out{opacity:0;transition:opacity .35s ease-in}
+
+.w8-mid{position:absolute;left:50%;top:46%;width:min(68vw,272px);aspect-ratio:1;transform:translate(-50%,-50%)}
+
+.w8-ring{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
+.w8-ring circle,.w8-ring path{fill:none;stroke-width:21;stroke-linecap:round}
+
+.w8-trk,.w8-arc{opacity:0}
+
+.w8-run .w8-trk,.w8-run .w8-arc{opacity:1}
+.w8-run .w8-rdy{opacity:0}
+
+.w8-txt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:400;font-variant-numeric:tabular-nums;opacity:0;line-height:1}
+
+.w8-ready{font-size:clamp(46px,14.5vw,60px);color:rgba(235,235,245,.62);letter-spacing:-.01em;transform:scale(.84);transition:opacity .3s ease,transform .45s cubic-bezier(.22,1,.36,1)}
+.w8-ready.w8-in{opacity:1;transform:none}
+.w8-ready.w8-in.w8-gone{opacity:0;transform:scale(.55);transition:opacity .14s ease-in,transform .14s ease-in}
+
+.w8-num{font-size:clamp(70px,23vw,94px);color:#fff}
+.w8-num.w8-in{animation:w8num .3s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes w8num{0%{opacity:0;transform:scale(.5)}100%{opacity:1;transform:none}}
+
+.w8-name{position:absolute;left:24px;right:24px;top:calc(46% + min(34vw,136px) + 26px);text-align:center;font-size:24px;line-height:30px;font-weight:500;letter-spacing:-.01em;color:#fff;opacity:0;transition:opacity .4s ease .15s}
+
+.w8-on .w8-name{opacity:1}

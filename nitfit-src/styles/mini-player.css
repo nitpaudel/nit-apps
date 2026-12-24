@@ -1,0 +1,62 @@
+/* mini-player */
+/* info sheet */
+/* levels */
+/* more */
+/* mini player */
+/* 15.9: the minimized workout is the same width as the tab bar under it */
+#mini{position:fixed;z-index:19;display:flex;align-items:center;gap:6px;height:56px;border-radius:28px;padding:6px 6px 6px 18px;will-change:transform;bottom:calc(max(18px, calc(var(--sab) - 10px)) + 68px);left:calc(50% - 140px);right:auto;width:280px;transition:transform .5s var(--fsp),left .5s var(--fsp),width .5s var(--fsp)!important}
+#mini .clock{font-size:17px;font-weight:500;font-variant-numeric:tabular-nums}
+#mini .thumb{border-radius:6px;width:30px;height:38px}
+#mini .mb{border-radius:50%;display:grid;place-items:center;width:44px;height:44px;background:transparent}
+#mini .mb svg{width:16px;height:16px}
+/* ===== 15.20 ===== */
+/* mini player: the same width as the tab bar, a little shorter, sitting just above it */
+body.hasmini #mini{right:auto!important;display:flex!important;align-items:center;gap:0;transform:none!important;
+  transition:left .55s var(--fsp),width .55s var(--fsp),bottom .55s var(--fsp),height .55s var(--fsp)!important;background:rgba(30,30,33,.66)!important;-webkit-backdrop-filter:blur(26px) saturate(180%)!important;backdrop-filter:blur(26px) saturate(180%)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 0 0 .5px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.35)!important;color:#fff;left:calc(50% - 140px)!important;width:280px!important;height:52px!important;border-radius:26px!important;padding:0 4px!important;bottom:calc(var(--tbB) + 70px)!important}
+body.hasmini #mini .m19{flex:1;min-width:0;display:flex;align-items:center;height:100%;text-align:left;color:inherit;gap:9px;padding:0 2px 0 1px}
+body.hasmini #mini .mb{flex:none;background:transparent;transition:opacity .25s,width .45s var(--fsp);width:38px;height:38px}
+body.hasmini.tsmall:not(.pageon) #mini{left:calc(50% - 160px + 64px)!important;width:256px!important;bottom:var(--tbB)!important;transform:none!important;height:56px!important;border-radius:28px!important}
+body.hasmini.tsmall:not(.pageon) #mini .m19n{opacity:0;width:0;pointer-events:none;overflow:hidden}
+#mini .m19-x .clock{font:inherit!important;color:inherit!important;letter-spacing:0!important}
+#mini .m19-x .clock.paused{opacity:.6}
+body.hasmini #mini .mb svg{width:16px;height:16px}
+body.hasmini.tsmall:not(.pageon) #mini .m19-t,body.hasmini.tsmall:not(.pageon) #mini .m19-t svg{width:40px!important;height:40px!important}
+/* mini player: a flame for Warm-up, a snowflake for Cool-down, in the day colour */
+#mini .m19-i.e svg{position:static!important;inset:auto!important;transform:none!important;width:28px!important;height:28px!important;color:#fff!important}
+/* 15.26 mini player, warm-up and cool-down: the figure stands white on a deep day-colour tile, like the muscle picture on an exercise */
+#mini .m19-i.e{background:radial-gradient(120% 120% at 30% 20%,var(--p1,#3a3a3c) 0%,var(--p2,#1c1c1e) 70%,#0b0b0c 100%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.25)}
+
+body.hasmini :is(#main,.tpane){padding-bottom:calc(var(--barb) + 170px)}
+
+.iwghost{position:fixed;z-index:45;pointer-events:none;border-radius:28px;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 18px;
+  background:var(--gl);-webkit-backdrop-filter:var(--glblur);backdrop-filter:var(--glblur);box-shadow:var(--glrim),var(--glshadow);color:var(--gltext);transform-origin:50% 100%}
+
+#fold{position:fixed;left:calc(50% - 160px);width:320px;height:56px;bottom:calc(max(18px, calc(var(--sab) - 10px)) + 3px);z-index:21;pointer-events:none}
+#fold .fb{position:absolute;top:0;left:0;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;
+  opacity:0;transform:translateX(46px) scale(.55);transition:transform .5s var(--fsp),opacity .22s ease;pointer-events:none;color:var(--gacc,#3A8DEC)}
+/* scrolled: the tabs fold into one round button; the player moves into the same row beside it */
+#fold .fb.r{left:auto;right:0;transform:translateX(-46px) scale(.55);display:none}
+#fold .fb svg{width:25px;height:25px}
+#fold .fb:active{transform:scale(.92)!important}
+#fold[data-tab="dashboard"] .fb[data-tab="dashboard"],#fold[data-tab="levels"] .fb[data-tab="levels"]{color:var(--gacc)}
+body.hasmini.tsmall:not(.pageon) #fold .fb{opacity:1;transform:none;pointer-events:auto}
+body:not(.tsmall) #fold .fb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+.m19-t{position:relative;flex:none}
+.m19-t svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.m19-t circle{fill:none;stroke-width:2.6}
+.m19-t .tr{stroke:rgba(255,255,255,.14)}
+.m19-t .pr{stroke:var(--mc,#fff);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.25,.46,.2,1)}
+.m19-t,.m19-t svg{width:40px!important;height:40px!important}
+
+.m19-i{position:absolute;border-radius:50%;overflow:hidden;background:#2c2c2e;display:grid;place-items:center;inset:4.5px}
+.m19-i img{width:100%;height:100%;object-fit:cover}
+.m19-i.e svg{width:18px;height:18px;color:var(--mc,#fff)}
+
+.m19-x{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2}
+.m19-x b{font:600 15px var(--sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+.m19-x small{font:400 13px var(--sans);color:rgba(235,235,245,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.m19-x .clock{font:inherit;font-variant-numeric:tabular-nums}
+
+body.e6on #fold{z-index:42}

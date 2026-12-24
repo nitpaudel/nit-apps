@@ -253,7 +253,6 @@ body.hasmini.tsmall:not(.pageon) #fold .fb{opacity:1;transform:none;pointer-even
 body.iwhide .iw-bar,body.iwhide .iw-bar.v8{transform:translateX(-50%)!important}
 body.iwhide .iw-dots{transform:none!important}
 /* rest: the time in the day colour and a thin line under it that drains to zero */
-@keyframes iwGo{50%{transform:scale(1.12)}}
 /* sheets: a round back arrow, and the exercise list rises with a spring while its rows slide in one by one */
 #sheet .shd .ib svg{width:20px;height:20px}
 #sheet.lst .iw-lr{animation-delay:calc(var(--k,0) * 38ms + 90ms)}

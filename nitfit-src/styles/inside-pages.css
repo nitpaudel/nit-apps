@@ -1,0 +1,163 @@
+/* inside-pages */
+/* 14.6 speed: the inside page slides on its own layer, and its contents don't make the rest of the app re-lay out */
+#page{z-index:30;transform:translateX(100%);transition:transform .38s var(--ease);will-change:transform;}
+/* the date sits dead centre and never touches the buttons */
+/* Apple's buttons are big without shouting */
+/* an exercise you added yourself is green */
+/* the inside page wears the colour of the card you tapped */
+#page[data-c="sc"]{--dacc:#FF9500}
+#page[data-c="sets"]{--dacc:#BF5AF2}
+#page[data-c="ex"]{--dacc:#5AC8FA}
+#page[data-c="wo"]{--dacc:#FF9500}
+#page[data-c="bd"]{--dacc:#FF6482}
+#page[data-c="hb"]{--dacc:#5ED3C6}
+#page[data-c="str"]{--dacc:#30D158}
+
+#page.on{transform:none}
+/* 15.7.2: the page kept a will-change that made the bar scroll away with the page. Off on the workout screen. */
+#page.on:has(> .iw){will-change:auto}
+
+#page:has(.sp){background:var(--dbg)}
+#page .sp,#page .nph{background:var(--dbg)}
+
+/* training score card: smaller, thicker ring */
+/* Active program / All workouts: a curved pill, not a box */
+/* weigh-in row */
+/* muscle card: number left, body right, both sitting on the same line */
+/* ===== detail pages ===== */
+.nph{padding:calc(var(--sat) + 10px) 20px 0;top:0;z-index:14;transition:background .2s;position:relative;background:var(--dbg)}
+.nph h1{margin:14px 0 0;font:700 34px/1.1 var(--sf);letter-spacing:.012em;color:var(--dt)}
+.nph p{margin:3px 0 0;font:400 17px var(--sf);color:var(--ds)}
+#page:has(.nph){background:var(--dbg)}
+
+.nphr{display:flex;align-items:center;justify-content:space-between;min-height:40px}
+
+.nbk{width:38px;height:38px;border-radius:50%;background:var(--dcard);display:grid;place-items:center;color:var(--dt);flex:none}
+.nbk svg{width:17px;height:17px}
+
+.nprw{display:flex;align-items:center;gap:10px;width:100%;padding:14px 0;border-bottom:.5px solid var(--dsep);text-align:left}
+.nprw:last-child{border-bottom:0}
+.nprw .m{flex:1;min-width:0}
+.nprw b{display:block;font:600 17px var(--sf);color:var(--dt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nprw span{display:block;margin-top:1px;font:400 14px var(--sf);color:var(--ds);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nprw em{font:400 16px var(--sf);font-style:normal;color:var(--ds);white-space:nowrap}
+.nprw .chev{width:7px;height:12px;color:var(--dmute);flex:none}
+
+/* bar chart */
+/* workout week row */
+/* three and two up stat strips */
+/* month calendar */
+/* muscle */
+/* the exercise rows are buttons now */
+/* v12.4 the body, zoomed to the muscle the exercise actually works */
+.nmp{display:grid;place-items:center;padding:12px}
+.nmp .ti{height:210px;width:auto;object-fit:contain}
+
+#page .body-pad{padding-bottom:calc(var(--barb) + 72px)}
+
+/* ===== 14.0: new dashboard section (built by dash4/build_dash4.py from dash4/dash4.src.css) ===== */
+/* ===== 14.8 (Nit, 14 Dec): one movable dashboard grid; Profile; Settings in navigation blue ===== */
+/* ---- 15.46 moon silver on Weigh-in: cool metal, light on top and darker below ---- */
+.n4{font-family:var(--t);color:var(--l1);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.008em;background:#000;min-height:100%;text-align:left;--c-nav:var(--c-app);--c-sleep:#B4C2E6;--c-rec:var(--c-pr);line-height:normal;--mtl:linear-gradient(180deg,#F4F6FA 10%,#B3BAC8 58%,#8D95A6 92%)}
+@supports (font:-apple-system-body){.n4{letter-spacing:normal}}
+/* tab bar: 3 tabs, centred (Nit adds liquid glass in code) */
+/* ---------- inside pages ---------- */
+.n4 .n4-pg{padding-bottom:40px}
+
+:where(.n4) *{box-sizing:border-box;margin:0;padding:0}
+:where(.n4) a{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:where(.n4) img{max-width:none}
+
+.n4 .n4-k-score{--c:var(--c-score);--trk:var(--t-score)}
+.n4 .n4-k-work{--c:var(--c-work);--trk:var(--t-work)}
+.n4 .n4-k-sets{--c:var(--c-sets);--trk:var(--t-sets)}
+.n4 .n4-k-ex{--c:var(--c-ex);--trk:var(--t-ex)}
+.n4 .n4-k-body{--c:var(--c-body);--trk:var(--t-body)}
+.n4 .n4-k-scale{--c:var(--c-scale);--trk:color-mix(in oklab,var(--c-scale) 22%,#1C1C1E)}
+.n4 .n4-k-steps{--c:var(--c-steps)}
+.n4 .n4-k-dist{--c:var(--c-dist)}
+.n4 .n4-k-elev{--c:var(--c-elev)}
+.n4 .n4-k-rec{--c:var(--c-rec)}
+/* a page opened from another card keeps that card's colour (home/dash6.js): exercise pictures on a red page are lit in the same red */
+.n4 .n4-k-scale .n4-li .n4-tm img{filter:hue-rotate(-20deg) saturate(.65) brightness(1.3)}
+
+.n4 .n4-chev{position:absolute;top:12px;right:12px;width:17px;height:17px;border-radius:50%;background:#5E5E62;display:grid;place-items:center}
+.n4 .n4-chev svg{width:9px;height:9px;color:#1C1C1E;margin-left:1px}
+
+.n4 .n4-lt{font:700 34px/41px var(--t);letter-spacing:.011em;color:#fff}
+@supports not (font:-apple-system-body){.n4 .n4-lt{letter-spacing:-.018em}}
+.n4 .n4-pg .n4-lt{display:block;padding:14px 16px 0}
+
+/* dashboard rows */
+.n4 .n4-rch{width:8px;height:13px;color:#5A5A5E;flex:none}
+
+.n4 .n4-pg > *{position:relative;z-index:1}
+.n4 .n4-pg[style*="c-weigh"],.n4 .n4-pg[style*="C9CED9"]{--av:var(--c-scale)}
+/* 15.23: room under the last month so it is not tucked when you reach the end */
+.n4[data-n4^="n4h_"] .n4-pg{padding-bottom:calc(var(--sab) + 120px)}
+
+.n4 .n4-nav{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:8px;padding:calc(var(--sat) + 1px) 16px 0}
+.n4 .n4-nav h1{text-align:center;font:600 17px/22px var(--t);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n4 .n4-nav .n4-sp{width:44px;height:44px}
+
+.n4 .n4-hd{padding:12px 16px 0;min-height:68px}
+.n4 .n4-hd span{display:block;font:600 13px/17px var(--t);color:var(--l2)}
+/* 15.41: "Sun 20 Dec" in normal letters, like "Total" on Apple's Steps page */
+/* ---- inside pages: the same light, the same lines; the big number carries the page's colour, like Apple's ---- */
+.n4 .n4-hd b{display:block;margin-top:1px;font:600 30px/36px var(--r);font-variant-numeric:tabular-nums;font-weight:550;color:var(--c)}
+.n4 .n4-hd.n4-pick span{color:var(--c)}
+.n4 .n4-hd b small{color:inherit;font:550 .62em/1 var(--r);text-transform:uppercase;letter-spacing:.01em;margin-left:2px}
+
+/* speed: long lists are only drawn when they come into view */
+.n4 .n4-list{margin:10px 16px 0;border-radius:12px;overflow:hidden;content-visibility:auto;contain-intrinsic-size:auto 240px}
+.n4 .n4-list,.n4 .n4-sgp{background:linear-gradient(205deg,#232325 0,#1F1F21 90px,#1C1C1E 220px)}
+@supports (-webkit-mask-box-image:none){.n4 .n4-list{border-radius:0;-webkit-mask-box-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='44' viewBox='0 0 44 44'%3E%3Cpath d='M19.2 0H24.8c6.721 0 10.081 0 12.648 1.308a12 12 0 0 1 5.244 5.244c1.308 2.567 1.308 5.927 1.308 12.648V24.8c0 6.721 0 10.081 -1.308 12.648a12 12 0 0 1 -5.244 5.244c-2.567 1.308 -5.927 1.308 -12.648 1.308H19.2c-6.721 0 -10.081 0 -12.648 -1.308a12 12 0 0 1 -5.244 -5.244c-1.308 -2.567 -1.308 -5.927 -1.308 -12.648V19.2c0 -6.721 0 -10.081 1.308 -12.648a12 12 0 0 1 5.244 -5.244c2.567 -1.308 5.927 -1.308 12.648 -1.308Z'/%3E%3C/svg%3E") 21 / 21px stretch}}
+
+.n4 .n4-li{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 14px 8px 16px;position:relative}
+.n4 .n4-li + .n4-li::before{content:"";position:absolute;left:16px;right:0;top:0;height:.5px;background:var(--sep)}
+.n4 .n4-li.n4-th + .n4-li.n4-th::before{left:68px}
+.n4 .n4-li .n4-tm{width:40px;height:48px;flex:none;border-radius:8px;background:#0B0B0C;overflow:hidden;display:grid;place-items:center}
+.n4 .n4-li .n4-tm img{width:40px;height:auto;display:block}
+.n4 .n4-li .n4-m{flex:1;min-width:0}
+.n4 .n4-li .n4-m b{display:block;font:400 17px/22px var(--t);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n4 .n4-li .n4-m span{display:block;font:400 13px/18px var(--t);color:var(--l2)}
+.n4 .n4-li em{font-style:normal;font:400 15px/20px var(--t);color:var(--l2);white-space:nowrap;flex:none}
+/* 15.37: workout rows are buttons, and a button shrinks to its words; now every row is as wide as the card, so the
+   sets and the arrow line up on the right edge, the lines run full width, and a long name gets dots instead of pushing them out */
+.n4 button.n4-li{width:100%;box-sizing:border-box;text-align:left;margin:0;border:0;border-radius:0;background:none}
+.n4 button.n4-li .n4-m span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n4 a.n4-li .n4-m span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+
+/* muscle picture on a muscle page */
+.n4 .n4-mpic{margin:14px 16px 0;height:250px;border-radius:17px;background:radial-gradient(70% 60% at 50% 45%,#151516,#000 90%);display:grid;place-items:center;overflow:hidden}
+.n4 .n4-mpic img{height:240px;width:auto;display:block}
+
+/* steps, distance, elevation: grey numbers */
+.n4 .n4-bn.n4-q,.n4 .n4-bn.n4-q i{color:#AEB3BE}
+
+.n4 .n4-cbtn{height:28px;padding:0 14px;border-radius:14px;display:grid;place-items:center;background:color-mix(in oklab,var(--c-nav) 22%,#1C1C1E);color:var(--c-nav);font:600 15px/1 var(--t);flex:none}
+
+.n4 .n4-mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+/* 14.4: the ring arrow rides the tip all the way, then pops once when the ring has filled */
+@keyframes n4pop{0%{transform:scale(1)}45%{transform:scale(1.4)}100%{transform:scale(1)}}
+
+.n4 .n4-pop{animation:n4pop .42s cubic-bezier(.3,1.4,.5,1) .9s 1 backwards}
+
+/* ===== the inside of a workout ===== */
+#page:has(.iw){background:#000}
+
+/* ===== 15.10 ===== */
+/* the workout opens and closes up and down from the mini bar, never from the side */
+/* Superset: Add exercise at the top */
+/* the pull-down: the page keeps a clean top edge while it moves */
+#page.vup{transition:none!important;will-change:transform}
+
+/* chips: Last Time, Goal, Plates sheets */
+/* cool-down pictures */
+/* ===== 15.14 ===== */
+/* Apple-style figures sit bare in the day colour: no box behind them */
+.iw-row.ph .pf{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:0;background:none!important;box-shadow:none!important;color:var(--d1)}
+.iw-row.ph.done .pf{opacity:.45}
+.iw-row.ph .pf svg{width:46px;height:46px}
+
+.n4 .hx3-no{font:400 14px/19px var(--t);color:var(--l2);margin:10px 20px 0}
