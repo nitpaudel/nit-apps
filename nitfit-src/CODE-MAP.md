@@ -284,3 +284,21 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
 - D for a day: Sets / Exercises / Workouts opened from a Training score page get `PAGE.day` (`n4pday`, `dayR`, `dayBelow`).
   From Home D is today. `lvNewDay` starts the app fresh at midnight (never during a workout or with a sheet open).
 - M: Week 1 to Week 4 rows (`lvWeeks` 8 + 8 + 7 + 7 days = the graph's 30, `lvWeekRows`), a tap opens that week (`n4mon`).
+
+## 15.40 (24 Dec 2026): red Scale weight, white Weigh-in, Apple's glow, stairs of sets
+- Colours: `--c-scale` #FF6482 (page and Home card) and `--c-weigh` #FFFFFF (page, Home dots, Morning weigh-in row), both at the
+  top of tools/home-builder/dash4.src.css. `--c-weight` is gone.
+- No dots or rings on any line graph at rest (`n4line`); one single value is a short flat line. A dot shows only under a finger.
+- Weigh-in (home/dash4.js, block "15.40"): the ruler's marks grow toward the middle (`--hill`, a fixed mask over the moving strip).
+  The week is seven levels (`n4wweek`, height from `n4wlevel`), a sideways strip with one page a week (`#n4wks`; only the pages near
+  the one on screen are drawn, `n4wfill`). `n4wlive` moves the picked day's level with the ruler. `n4wmonth`: one mark a day, a tap
+  opens the calendar. `n4wscale`: the way to Scale weight. The calendar has no dots: white = weighed, grey = not.
+- Bars: a picked bar keeps its colour, the others go to half strength (`.ch.gon`). The glow (`.glow::before`) is the whole page's,
+  measured from Apple's Steps page (14.7% of the colour, centred on the graph, gone 287 pt above and below).
+- Workout rows (`lvSesRow`): the weekday; the start time shows only when that day has more than one workout.
+- Exercise page colour: `iwHxFrom` in workout/iw.js (Sets purple, a muscle page's rose, one workout's own colour, else teal). It is the
+  last part of the page key, `n4h_<id>__s`.
+- One workout: `wlSets` (sets as stairs, as tall as their weight, the best one lit, PR on it) and `wlHist` (last time, a small line,
+  opens History). `wlNav`: a dark bar under the back button once you scroll, with the day in it.
+- Calories (`n4move`, `.kch`): 134 pt tall (was 178), a base line, a dashed line every 6 hours, 12 6 12 6 0.
+- The line graphs' draw-in (`n4wipe`) runs past the end in 1.1 s, so the end never hangs there cut off.

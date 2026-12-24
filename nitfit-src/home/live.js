@@ -72,8 +72,9 @@ function lvSync() {
 function lvNice(v) { if (v <= 4) return 4; const p = Math.pow(10, Math.floor(Math.log10(v))), m = [1, 2, 2.5, 4, 5, 8, 10].find(q => q * p >= v); let n = m * p; if (n % 2) n += 1; return n; }
 function lvRange(kind, bars, bw, vl, xl, tips, value, extra) {
   const mx = lvNice(Math.max(1, ...bars) * 1.12);
-  return Object.assign({ kind: "bars", label: "Total", value: String(value), bars, max: mx, ticks: [0, mx / 2, mx], bw, vl, xl, tips }, extra || {});
+  return Object.assign({ kind: "bars", label: "Total", value: n4fmt(value), bars, max: mx, ticks: [0, mx / 2, mx], bw, vl, xl, tips }, extra || {});
 }
+const lvThin = (v, j, a) => !(j === 0 && a[1] != null && a[1] - v < 3);   // 15.40: 6M, a month with under 3 weeks at the left edge gets no letter, or two letters touch
 function lvBuckets(mon) {
   const T = N4REAL, td = n4dt(T), w0 = n4add(T, -((td.getDay() + 7 - mon) % 7));
   const week = [...Array(7)].map((_, i) => n4add(w0, i));
@@ -110,7 +111,7 @@ function lvPage(key, unit, dayV, headOf, opts) {
       Object.assign({ avg: avg(mb, "Daily average", "min") }, o.pu ? { pu: "min" } : {}));
     // 6M: 26 weeks
     const wb = B.wk26.map(w => { const ds = [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d <= T); const v = sum(ds); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
-    const mStart = B.wk26.map((w, i) => (i === 0 || n4dt(w).getMonth() !== n4dt(B.wk26[i - 1]).getMonth()) ? i : -1).filter(i => i >= 0);
+    const mStart = B.wk26.map((w, i) => (i === 0 || n4dt(w).getMonth() !== n4dt(B.wk26[i - 1]).getMonth()) ? i : -1).filter(i => i >= 0).filter(lvThin);
     R["6M" + sfx] = lvRange("6M", wb, .66, mStart.map(i => i / 26).concat([1]), mStart.map(i => ({ x: i / 26, t: N4MON[n4dt(B.wk26[i]).getMonth()][0] })),
       B.wk26.map(w => "Week of " + n4dt(w).getDate() + " " + LV_MAB[n4dt(w).getMonth()]), heads(B.wk26.flatMap(w => [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d <= T))),
       Object.assign({ avg: avg(wb, "Weekly average", o.hours ? "hr" : "") }, o.hours ? { pu: "hr" } : {}));
@@ -155,10 +156,12 @@ function lvRangeDays(r) {
   return Object.keys(LV_D).filter(d => d.slice(0, 4) === T.slice(0, 4));
 }
 const LV_TITLE = { D: "Today", W: "This week", M: "Last 30 days", "6M": "Last 6 months", Y: "This year" };
+// 15.40 (Nit, 24 Dec): a workout row says the weekday, the picture already shows the muscles. Two on one day also show when they started
+const lvClock = ts => { const t = new Date(ts), h = t.getHours(); return (h % 12 || 12) + ":" + String(t.getMinutes()).padStart(2, "0") + (h < 12 ? " AM" : " PM"); };
 function lvSesRow(s) {
-  const sets = sessionSets(s.id).filter(x => !x.w), k = LV_KIND(s.dayKey || ""), th = k === "l" && /B$/.test(s.dayKey) ? LV_THUMB.lB : LV_THUMB[k] || LV_THUMB.c, d = n4dt(s.d);
-  return '<button class="n4-li n4-th" data-a="wlogOpen" data-id="' + esc(s.id) + '"><span class="n4-tm"><img decoding="async" src="' + th + '" alt=""></span><div class="n4-m"><b>' + esc(lvSesName(s)) + "</b><span>"
-    + LV_SAB[d.getDay()] + " " + d.getDate() + " " + LV_MAB[d.getMonth()] + ", " + lvMins(s, sets) + " min</span></div><em>" + sets.length + (sets.length === 1 ? " set" : " sets") + "</em>" + LV_RCH + "</button>";
+  const sets = sessionSets(s.id).filter(x => !x.w), k = LV_KIND(s.dayKey || ""), th = k === "l" && /B$/.test(s.dayKey) ? LV_THUMB.lB : LV_THUMB[k] || LV_THUMB.c, d = n4dt(s.d), two = LV_D[s.d] && Object.keys(LV_D[s.d].ses).length > 1;
+  return '<button class="n4-li n4-th" data-a="wlogOpen" data-id="' + esc(s.id) + '"><span class="n4-tm"><img decoding="async" src="' + th + '" alt=""></span><div class="n4-m"><b>' + N4WD[d.getDay()] + "</b><span>"
+    + d.getDate() + " " + LV_MAB[d.getMonth()] + (two ? ", " + lvClock(sesTime(s).a) : "") + ", " + lvMins(s, sets) + " min</span></div><em>" + sets.length + (sets.length === 1 ? " set" : " sets") + "</em>" + LV_RCH + "</button>";
 }
 function lvExRows(ds, cap, mus) {
   const per = {}, ses = {};
@@ -253,22 +256,22 @@ function lvScale() {
   const keys = Object.keys(m).filter(k => k <= T).sort(), last = keys[keys.length - 1], lv = last ? m[last] : 0;
   const lbl = last === T ? "Today" : last ? LV_SAB[n4dt(last).getDay()] + " " + n4dt(last).getDate() + " " + LV_MAB[n4dt(last).getMonth()] : "Today";
   const trail = vals => vals.map((v, i) => { if (!v) return 0; const w = vals.slice(Math.max(0, i - 6), i + 1).filter(Boolean); return Math.round(w.reduce((a, b) => a + b, 0) / w.length * 1000) / 1000; });
-  // 15.38: the scale hugs the numbers (the line used to lie flat in the middle), a soft fill, a ring on each day when there is room
+  // 15.38: the scale hugs the numbers (the line used to lie flat in the middle), a soft fill
   const tl = (from, st, can) => { const v = keys.filter(k => k >= from).map(k => m[k]), n = v.length, av = n ? v.reduce((a, b) => a + b, 0) / n : 0, ch = n > 1 ? Math.round((v[n - 1] - v[0]) * 10) / 10 : 0;
     const t = (l, b) => "<span>" + l + "</span><b>" + (n ? b : "--") + "<small>kg</small></b>";
     return '<div class="n4-wtl"><button class="n4-avt' + (st.avg ? " n4-on" : "") + '" data-a="n4avg"' + (can && n > 1 ? "" : " disabled") + ">" + t("Average", av.toFixed(1)) + "</button><div>" + t("Change", (ch > 0 ? "+" : ch < 0 ? "\u2212" : "") + Math.abs(ch).toFixed(1)) + "</div></div>"; };
-  const mk = (bars, xl, vl, tips, from, rings) => { const nz = bars.filter(Boolean), a = Math.min(...nz, nz.length ? Infinity : lv || 60), b = Math.max(...nz, nz.length ? -Infinity : lv || 60); let lo = Math.floor(a - .2), hi = Math.ceil(b + .2);
+  const mk = (bars, xl, vl, tips, from) => { const nz = bars.filter(Boolean), a = Math.min(...nz, nz.length ? Infinity : lv || 60), b = Math.max(...nz, nz.length ? -Infinity : lv || 60); let lo = Math.floor(a - .2), hi = Math.ceil(b + .2);
     if ((hi - lo) % 2) { if (a - lo < hi - b) lo--; else hi++; }
-    return { kind: "bars", line: true, nodots: true, fill: true, rings, label: lbl, value: lv ? lv.toFixed(1) : "--", fv: v => v.toFixed(1), bars, av: trail(bars), min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .66, xl, vl, tips, avg: { v: 0, text: "", label: "Average" }, tiles: (st, can) => tl(from, st, can) }; };
+    return { kind: "bars", line: true, fill: true, label: lbl, value: lv ? lv.toFixed(1) : "--", fv: v => v.toFixed(1), bars, av: trail(bars), min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .66, xl, vl, tips, avg: { v: 0, text: "", label: "Average" }, tiles: (st, can) => tl(from, st, can) }; };
   const mean = ds => { const v = ds.map(d => m[d]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : 0; };
   const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)), wk = [...Array(7)].map((_, i) => n4add(T, i - 6));   // 15.38: W is the last 7 days, so a new week never starts empty
-  const W = mk(wk.map(d => d > T ? 0 : (m[d] || 0)), wk.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), [...Array(8)].map((_, i) => i / 7), wk.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), wk[0], true);
+  const W = mk(wk.map(d => d > T ? 0 : (m[d] || 0)), wk.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), [...Array(8)].map((_, i) => i / 7), wk.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), wk[0]);
   const mo = [...Array(30)].map((_, i) => n4add(T, i - 29)), ws = mo.map((d, i) => n4dt(d).getDay() === mon ? i : -1).filter(i => i >= 0);
-  const M = mk(mo.map(d => m[d] || 0), ws.map(i => ({ x: i / 30, t: String(n4dt(mo[i]).getDate()) })), ws.map(i => i / 30).concat([1]), mo.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), mo[0], false);
-  const wk26 = [...Array(26)].map((_, i) => n4add(w0, (i - 25) * 7)), ms = wk26.map((w, i) => (i === 0 || n4dt(w).getMonth() !== n4dt(wk26[i - 1]).getMonth()) ? i : -1).filter(i => i >= 0);
-  const H = mk(wk26.map(w => mean([...Array(7)].map((_, k) => n4add(w, k)))), ms.map(i => ({ x: i / 26, t: N4MON[n4dt(wk26[i]).getMonth()][0] })), ms.map(i => i / 26).concat([1]), wk26.map(w => "Week of " + n4dt(w).getDate() + " " + LV_MAB[n4dt(w).getMonth()]), wk26[0], false);
+  const M = mk(mo.map(d => m[d] || 0), ws.map(i => ({ x: i / 30, t: String(n4dt(mo[i]).getDate()) })), ws.map(i => i / 30).concat([1]), mo.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), mo[0]);
+  const wk26 = [...Array(26)].map((_, i) => n4add(w0, (i - 25) * 7)), ms = wk26.map((w, i) => (i === 0 || n4dt(w).getMonth() !== n4dt(wk26[i - 1]).getMonth()) ? i : -1).filter(i => i >= 0).filter(lvThin);
+  const H = mk(wk26.map(w => mean([...Array(7)].map((_, k) => n4add(w, k)))), ms.map(i => ({ x: i / 26, t: N4MON[n4dt(wk26[i]).getMonth()][0] })), ms.map(i => i / 26).concat([1]), wk26.map(w => "Week of " + n4dt(w).getDate() + " " + LV_MAB[n4dt(w).getMonth()]), wk26[0]);
   const yr = [...Array(12)].map((_, i) => td.getFullYear() + "-" + String(i + 1).padStart(2, "0"));
-  const Y = mk(yr.map(y => mean(keys.filter(k => k.slice(0, 7) === y))), yr.map((y, i) => ({ x: i / 12, t: N4MON[i][0] })), [...Array(13)].map((_, i) => i / 12), yr.map((y, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()), yr[0] + "-01", true);
+  const Y = mk(yr.map(y => mean(keys.filter(k => k.slice(0, 7) === y))), yr.map((y, i) => ({ x: i / 12, t: N4MON[i][0] })), [...Array(13)].map((_, i) => i / 12), yr.map((y, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()), yr[0] + "-01");
   Object.assign(R, { W, M, "6M": H, Y }); ["W", "M", "6M"].forEach(k => { R[k + "_m"] = R[k]; });
   P.i.ranges = R; LV_SCALE = M;
   // 15.32: trend weight, weekly rate and the eat more / eat less advice (T64, T65)
@@ -305,7 +308,7 @@ function lvScaleCard(html) {
   if (pts.length < 2) {   // 15.27: fewer than two weigh-ins, an empty graph with only the date axis
     const mo0 = [...Array(30)].map((_, i) => n4add(N4REAL, i - 29)), lab0 = i => n4dt(mo0[i]).getDate() + " " + LV_MAB[n4dt(mo0[i]).getMonth()];
     let tk0 = ""; for (let i = 0; i < 30; i++) tk0 += i === 0 || i === 15 || i === 29 ? '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="161" y2="169" stroke="rgba(235,235,245,.45)" stroke-width="1.6" stroke-linecap="round"/>' : '<circle cx="' + X(i).toFixed(1) + '" cy="165" r=".9" fill="rgba(235,235,245,.32)"/>';
-    const one = pts.length ? '<circle cx="' + pts[0][0].toFixed(1) + '" cy="' + pts[0][1].toFixed(1) + '" r="4.6" fill="var(--c)" stroke="#1C1C1E" stroke-width="2"/>' : "";
+    const one = pts.length ? '<line x1="' + Math.max(4, pts[0][0] - 12).toFixed(1) + '" x2="' + pts[0][0].toFixed(1) + '" y1="' + pts[0][1].toFixed(1) + '" y2="' + pts[0][1].toFixed(1) + '" stroke="var(--c)" stroke-width="2.6" stroke-linecap="round"/>' : "";
     const svg0 = '<svg class="n4-scg" viewBox="0 0 318 188" preserveAspectRatio="none" width="100%" height="188">' + one + tk0
       + '<text x="3.0" y="183" class="n4-sct">' + lab0(0) + '</text><text x="164.3" y="183" class="n4-sct" text-anchor="middle">' + lab0(15) + '</text><text x="315.0" y="183" class="n4-sct" text-anchor="end">' + lab0(29) + "</text></svg>";
     const av0 = pts.length ? r.value : "--";
@@ -314,12 +317,11 @@ function lvScaleCard(html) {
       .replace(/(<i class="n4-dot n4-g"><\/i>Average<\/span><b>)[\d.-]+/, "$1" + av0);
   }
   const d = n4smooth(pts), da = n4smooth(apts), avg = Math.round(r.bars.filter(Boolean).reduce((a, b) => a + b, 0) / Math.max(1, r.bars.filter(Boolean).length) * 10) / 10;
-  const l = pts[pts.length - 1], la = apts[apts.length - 1], mo = [...Array(30)].map((_, i) => n4add(N4REAL, i - 29)), lab = i => n4dt(mo[i]).getDate() + " " + LV_MAB[n4dt(mo[i]).getMonth()];
+  const l = pts[pts.length - 1], mo = [...Array(30)].map((_, i) => n4add(N4REAL, i - 29)), lab = i => n4dt(mo[i]).getDate() + " " + LV_MAB[n4dt(mo[i]).getMonth()];
   let tk = ""; for (let i = 0; i < 30; i++) tk += i === 0 || i === 15 || i === 29 ? '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="161" y2="169" stroke="rgba(235,235,245,.45)" stroke-width="1.6" stroke-linecap="round"/>' : '<circle cx="' + X(i).toFixed(1) + '" cy="165" r=".9" fill="rgba(235,235,245,.32)"/>';
   const svg = '<svg class="n4-scg" viewBox="0 0 318 188" preserveAspectRatio="none" width="100%" height="188"><defs><linearGradient id="n4scf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".26"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>'
     + '<path d="' + d + " L" + l[0].toFixed(1) + " 160 L" + pts[0][0].toFixed(1) + ' 160 Z" fill="url(#n4scf)"/><path d="' + da + '" fill="none" stroke="rgba(235,235,245,.42)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '<path d="' + d + '" fill="none" stroke="var(--c)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' + la[0].toFixed(1) + '" cy="' + la[1].toFixed(1) + '" r="3.6" fill="#8E8E93" stroke="#1C1C1E" stroke-width="2"/>'
-    + '<circle cx="' + l[0].toFixed(1) + '" cy="' + l[1].toFixed(1) + '" r="4.6" fill="var(--c)" stroke="#1C1C1E" stroke-width="2"/>' + tk
+    + '<path d="' + d + '" fill="none" stroke="var(--c)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' + tk
     + '<text x="3.0" y="183" class="n4-sct">' + lab(0) + '</text><text x="164.3" y="183" class="n4-sct" text-anchor="middle">' + lab(15) + '</text><text x="315.0" y="183" class="n4-sct" text-anchor="end">' + lab(29) + "</text></svg>";
   return html.replace(/<svg class="n4-scg"[\s\S]*?<\/svg>/, svg)
     .replace(/(<i class="n4-dot"><\/i>)[^<]*(<\/span><b class="n4-cc">)[\d.]+/, "$1" + r.label + "$2" + r.value)
