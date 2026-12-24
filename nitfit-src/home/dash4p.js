@@ -5,7 +5,7 @@
 
 // 15.45 (Nit, 24 Dec): only Training score is fixed on top. Under it Sets and Exercises, then Workouts and Weigh-in, and every one of them moves.
 const N4FIX = ["score"], N4DASH0 = N4FIX.concat(["sets", "ex", "work", "weighin", "m-lats", "m-sidedelts", "scale"]), N4LAY = 2;
-const N4KIND = ["work", "ex", "sets", "weighin", "scale", "steps", "sleep", "records", "next", "streak", "strength", "goal", "last", "time", "wchange", "wdays", "sizes", "stepgoal", "dist", "bedtime", "stages"];
+const N4KIND = ["work", "ex", "sets", "weighin", "scale", "steps", "sleep", "records", "next", "streak", "strength", "goal", "last", "time", "wdays", "sizes", "stepgoal", "dist", "bedtime", "stages"];
 // Any saved layout, also one from 15.42 or a broken one, becomes a good one when it is read: the fixed cards on top, then his own cards
 // in his own order, each once. The old Morning weigh-in row and the section titles are gone; if the row was his only way to log
 // a weight, the Weigh-in card takes its place.

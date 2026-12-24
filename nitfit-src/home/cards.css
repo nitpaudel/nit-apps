@@ -2,19 +2,9 @@
    cards.css (15.53, Nit, 24 Dec 2026): the parts of the new cards (home/cards.js)
    ===================================================================================== */
 .n4 .n4-dg .n4-big small.lo{text-transform:none;font:500 15px/1 var(--r);margin-left:2.5px;letter-spacing:0}
-.n4 .n7-bar{position:absolute;left:16px;right:16px;bottom:13px;width:calc(100% - 32px);height:auto;overflow:visible}
 .n4 .n7-fl{position:absolute;right:13px;bottom:14px;width:74px;height:auto}
 .n4 .n7-w{width:66px}
-.n4 .n7-ic{display:block;width:44px;height:44px;margin-top:9px;border-radius:50%;background:color-mix(in srgb,var(--c) 20%,#1C1C1E);color:var(--c)}
-.n4 .n7-ic svg{display:block;width:44px;height:44px;padding:4px;box-sizing:border-box}
-.n4 .n7-nm{display:block;margin-top:8px;font:400 16px/20px var(--t);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.n4 .n7-ic ~ .n6-t3{margin-top:0}
-/* up and down from the middle: more on top, less below */
-.n4 .n7-ud{position:relative;display:grid;grid-template-columns:repeat(8,1fr);height:68px;margin-top:13px}
-.n4 .n7-ud::before{content:"";position:absolute;left:0;right:0;top:50%;height:.67px;background:#48484A}
-.n4 .n7-ud i{position:relative}
-.n4 .n7-ud em{position:absolute;left:50%;width:8px;margin-left:-4px;border-radius:2.5px;background:var(--c);opacity:.42}
-.n4 .n7-ud .on em{opacity:1}
+.n4 .n7-nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* four weeks of small circles, flat */
 .n4 .n7-dy{display:grid;grid-template-columns:repeat(7,1fr);gap:6.5px 0;margin-top:11px}
 .n4 .n7-dy i{width:12px;height:12px;margin:0 auto;border-radius:50%;box-sizing:border-box;border:1.3px solid rgba(235,235,245,.26)}

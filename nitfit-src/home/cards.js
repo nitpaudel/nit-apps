@@ -8,14 +8,6 @@ const n7look = (id, c) => (N7LK || c.look || {})[id] || "";
 const n7hm = m => (m >= 60 ? Math.floor(m / 60) + "<small>h</small> " : "") + Math.round(m % 60) + "<small>" + (m >= 60 ? "m" : "min") + "</small>";
 const n7when = d => d === N4REAL ? "Today" : d === n4add(N4REAL, -1) ? "Yesterday" : d > n4add(N4REAL, -7) ? N4WD[n4dt(d).getDay()] : n4dtxt(d);
 const n7rows = (L, k) => '<div class="n7-rw' + (k ? " " + k : "") + '">' + L.map(x => '<span><i>' + x[0] + "</i><b>" + x[1] + "</b></span>").join("") + "</div>";
-const N7DB = '<svg viewBox="0 0 44 44" fill="currentColor"><rect x="15" y="20.3" width="14" height="3.4" rx="1"/><rect x="11.6" y="13.2" width="4.6" height="17.6" rx="1.9"/><rect x="27.8" y="13.2" width="4.6" height="17.6" rx="1.9"/><rect x="7.4" y="16.6" width="3.4" height="10.8" rx="1.6"/><rect x="33.2" y="16.6" width="3.4" height="10.8" rx="1.6"/></svg>';
-// a bar that fills with his full weeks: two weeks are a big plate on each side, a week in between is a small one. Full after twelve
-function n7bar(n) {
-  const k = Math.min(12, n), big = Math.floor(k / 2), H = [66, 66, 58, 50, 42, 34]; let s = '<rect x="0" y="35.4" width="138" height="5.2" rx="2.6" fill="#6B6B70"/><rect x="56" y="33.6" width="3.4" height="8.8" rx="1.4" fill="#8E8E93"/><rect x="78.6" y="33.6" width="3.4" height="8.8" rx="1.4" fill="#8E8E93"/>';
-  const pl = (i, w, h) => { [47.2 - i * 8.6 + 7.4 - w, 83.4 + i * 8.6].forEach(x => { s += '<rect x="' + x.toFixed(1) + '" y="' + (38 - h / 2) + '" width="' + w + '" height="' + h + '" rx="' + (w > 5 ? 2.6 : 2) + '" fill="url(#n7bp)"/>'; }); };
-  for (let i = 0; i < big; i++) pl(i, 7.4, H[i]); if (k % 2) pl(big, 4.8, Math.min(28, H[big] - 8));
-  return '<svg class="n7-bar" viewBox="0 0 138 76"><defs><linearGradient id="n7bp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in oklab,var(--c) 78%,#fff)"/><stop offset=".34" stop-color="var(--c)"/><stop offset="1" stop-color="color-mix(in oklab,var(--c) 72%,#000)"/></linearGradient></defs>' + s + "</svg>";
-}
 const N7FL = '<svg class="n7-fl" viewBox="0 0 64 80"><defs><linearGradient id="n7f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in oklab,var(--c) 70%,#fff)"/><stop offset=".45" stop-color="var(--c)"/><stop offset="1" stop-color="color-mix(in oklab,var(--c) 74%,#000)"/></linearGradient><linearGradient id="n7f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3B8"/><stop offset="1" stop-color="#FFB05A"/></linearGradient></defs>'
   + '<path fill="url(#n7f1)" d="M34 1.5C36 15 51 23 56.5 41C62 61.5 50.5 78.5 32 78.5C13.5 78.5 2.5 64 6.5 45.5C8.8 35 15 30 18 20.5C21.5 26 22.5 31 24.5 34.5C31.5 27 35 14 34 1.5Z"/><path fill="url(#n7f2)" d="M33.5 41C35.5 49 45 53 45 63C45 71.5 39 76 32 76C24.5 76 18.5 70.5 19.5 62C20.3 55.5 25 52.5 27 47C29 49.5 29.3 51.5 30.6 53.6C33 50 34.2 45.5 33.5 41Z"/></svg>';
 // a weight plate, seen from the front, in the colour of the card
@@ -29,29 +21,24 @@ function n7tape(v, unit) {
   return '<div class="n7-tp"><svg viewBox="0 0 170 44"><g stroke="currentColor">' + s + "</g></svg><i></i></div>";
 }
 const N7X = {   // example numbers
-  ch: [.2, .4, -.1, .3, .5, .1, -.2, .3], wt: [0, 66, 0, 58, 71, 0, 0], pr: [["Romanian deadlift", 42.5], ["Lat pulldown", 47.5], ["Chest press", 52.5]], st: [["Deep", 72, .18], ["REM", 98, .24], ["Light", 252, .58]], bed: [[23.4, 6.7], [23.9, 6.6], [22.9, 7.1], [24.3, 6.9], [23.2, 6.6], [23.6, 7.4], [23.1, 6.8]],
+  wt: [0, 66, 0, 58, 71, 0, 0], pr: [["Romanian deadlift", 42.5], ["Lat pulldown", 47.5], ["Chest press", 52.5]], st: [["Deep", 72, .18], ["REM", 98, .24], ["Light", 252, .58]], bed: [[23.4, 6.7], [23.9, 6.6], [22.9, 7.1], [24.3, 6.9], [23.2, 6.6], [23.6, 7.4], [23.1, 6.8]],
 };
 Object.assign(N6CARD, {
-  streak(c) {
-    const w = w5data(), n = !w.streak && N6SMP ? 8 : w.streak, W = w.weeks || [], fl = n7look("streak", c) === "fire", k = "n4-k-work", a = 'data-a="n6streak"', t = "Full weeks";
-    if (fl) { let st = null, left = w.streak; for (let i = W.length - 1; i >= 0 && left; i--) if (W[i].n >= brainStreakNeed()) { st = W[i]; left--; } const since = st ? (n4dtxt(st.s).length > 6 ? "Since " : "Since<br>") + n4dtxt(st.s) : N6SMP ? "Since<br>1 Nov" : "Finish your week to light it"; return n6C(k, a, "Streak", t, n6n(n), N7FL + '<span class="n6-ft n7-w">' + since + "</span>"); }
-    return n6C(k, a, "Streak", t, n6n(n), n7bar(n));
+  streak() {
+    const w = w5data(), n = !w.streak && N6SMP ? 8 : w.streak, W = w.weeks || []; let st = null, left = w.streak;
+    for (let i = W.length - 1; i >= 0 && left; i--) if (W[i].n >= brainStreakNeed()) { st = W[i]; left--; }
+    const since = st ? (n4dtxt(st.s).length > 6 ? "Since " : "Since<br>") + n4dtxt(st.s) : N6SMP ? "Since<br>1 Nov" : "Finish your week to light it";
+    return n6C("n4-k-work", 'data-a="n6streak"', "Streak", "Full weeks", n6n(n), N7FL + '<span class="n6-ft n7-w">' + since + "</span>");
   },
   last() {
     const s = lvSes([...Array(120)].map((_, i) => n4add(N4REAL, -i))).find(s => sessionSets(s.id).length), k = "n4-k-work";
     if (!s && !N6SMP) return n6C(k, n6go("n4workouts"), "Last workout", "Newest", n6no("Your first workout shows up here"));
     const nm = s ? lvSesName(s) : "Push A", m = s ? lvMins(s, sessionSets(s.id)) : 58, d = s ? n7when(s.d) : "Yesterday";
-    return '<a class="n4-card n4-mini n4-ins ' + k + '" ' + (s ? 'data-a="n7last" data-id="' + esc(s.id) + '"' : "") + '><b class="n4-ct">Last workout</b>' + N4CHV + '<span class="n7-ic">' + N7DB + '</span><span class="n7-nm">' + esc(nm) + "</span>" + '<b class="n4-big n4-cc">' + n7hm(m || 0) + '</b><span class="n6-t3">' + d + "</span></a>";
+    return '<a class="n4-card n4-mini n4-ins ' + k + '" ' + (s ? 'data-a="n7last" data-id="' + esc(s.id) + '"' : "") + '><b class="n4-ct">Last workout</b>' + N4CHV + '<span class="n4-cs n7-nm">' + esc(nm) + "</span>" + '<b class="n4-big n4-cc">' + n7hm(m || 0) + '</b><span class="n6-ft">' + d + "</span></a>";
   },
   time() {
     const k = "n4-k-work", f = d => lvSes([d]).reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0), sum = n4thisWeek().reduce((a, d) => a + (d > N4TODAY ? 0 : f(d)), 0), smp = !sum && N6SMP;
     return n6C(k, n6go("n4workouts"), "Workout time", "This week", n6n(sum || smp ? n7hm(smp ? 195 : sum) : "0<small>min</small>"), n6wk((d, i) => smp ? N7X.wt[i] : f(d)));
-  },
-  wchange() {
-    const m = n4wmap(), avg = k => { const v = [...Array(7)].map((_, i) => m[n4add(N4TODAY, -7 * k - i)]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }, A = [...Array(9)].map((_, k) => avg(8 - k)); let L = A.slice(1).map((x, i) => x == null || A[i] == null ? null : x - A[i]);
-    const no = L[7] == null; if (no && !N6SMP) return n6C("n4-k-scale", n6go("n4scale"), "Change", "Weight, this week", n6no("Weigh in for two weeks and it shows up here"));
-    if (no) L = N7X.ch; const v = Math.round(L[7] * 10) / 10, mx = Math.max(.3, ...L.map(x => Math.abs(x || 0)));
-    return n6C("n4-k-scale", n6go("n4scale"), "Change", "Weight, this week", n6n((v > 0 ? "+" : v < 0 ? "\u2212" : "") + Math.abs(v).toFixed(1), "kg"), '<div class="n7-ud">' + L.map((x, i) => { const h = Math.max(2.5, Math.abs(x || 0) / mx * 32); return "<i" + (i === 7 ? ' class="on"' : "") + '><em style="height:' + h.toFixed(1) + "px;" + ((x || 0) >= 0 ? "bottom" : "top") + ':50%"></em></i>'; }).join("") + "</div>");
   },
   wdays() {
     const m = n4wmap(), w0 = n4thisWeek()[0], D = [...Array(28)].map((_, i) => n4add(w0, i - 21)), past = D.filter(d => d <= N4TODAY), got = past.filter(d => m[d] != null).length, smp = !got && N6SMP, on = d => smp ? ![3, 11, 12].includes(D.indexOf(d)) : m[d] != null;

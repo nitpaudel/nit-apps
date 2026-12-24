@@ -409,6 +409,13 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
 - One workout: set boxes all one size, three to a row; more than three = the first ones plus the best one, and "+2 sets" opens the rest (`wlSets`, `wlShown`).
 - Calories on the Training score page: one soft light at 7%, before it was two that added up to 28%.
 
+## 15.54 (Nit's notes from the call, 24 Dec)
+- Cards out: the Streak card with the barbell (only the flame is left, also for a layout that had the barbell) and Weight "Change". `n4dash` drops a card it no longer knows, so an old saved layout opens cleanly.
+- Last workout has no icon any more; the day stands at the bottom.
+- `n6sheet(id)` (hold, Edit, or a tap on a card in edit mode) opens the whole "Add a Card" list. The card he picks takes the place of the held one (`A6.rep`), never twice on Home.
+- Edit Dashboard button: 350 wide like the cards, thin line above, 20 above and under the line, about 30 to the tab bar (measured from Apple's Edit Summary).
+- Speed of the list: what lies under the sheet is not drawn (`a6cover`, `.e6-hid`, `body.e6over`), no blur in the bar, the card shadows are steps in place of a blur, the sheet is put together before the tap (`n6mount`). A swipe needs less finger travel and the spring is quicker. Hidden cards in a circle must keep `visibility:hidden`: with `display:none` their SVG gradients are lost for the other cards.
+
 ## 15.53 (24 Dec 2026, the final round, part 2: speed, edit like Apple, new cards)
 - **SPEED BEFORE EFFECTS** (Nit: "very, very, very lagging" on his iPhone 13). Rules that must stay: nothing moves inside a page while it slides; slides, lines and stacks move by `transform` and `opacity` only;
   nothing may run when it can't be seen; read positions first, then write. What was fixed: inside pages, their ranges and lists are made when first opened (`lvLazy`, `lvMemo` in home/live.js, before all 15 were made at every start and after every set);
