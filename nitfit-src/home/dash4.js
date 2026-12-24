@@ -532,7 +532,7 @@ function n4winfo() {
   const mv = df == null ? (v == null ? "Slide to your weight" : "Your first weigh-in") : !set && !log && d !== N4TODAY ? "No weigh-in" : df > 0 ? "Up " + df.toFixed(1) + " kg from " + when : df < 0 ? "Down " + (-df).toFixed(1) + " kg from " + when : "Same as " + when;
   return { d, v, lab, log, mv, dim: !set && !log && d !== N4TODAY, save: set || !log };
 }
-const n4whero = I => '<span>' + I.lab + '</span><button class="n4-wn' + (I.dim ? " n4-no" : "") + '" data-a="n4wtype" aria-label="Type the weight"><b>' + (I.v == null ? "--" : I.v.toFixed(1)) + "</b><small>kg</small></button><em>" + I.mv + "</em>";
+const n4whero = I => '<span>' + I.lab + (I.lab === "Today" && !n6red() ? '<i class="n6-wl">' + n6wlab() + '</i>' : "") + '</span><button class="n4-wn' + (I.dim ? " n4-no" : "") + '" data-a="n4wtype" aria-label="Type the weight"><b>' + (I.v == null ? "--" : I.v.toFixed(1)) + "</b><small>kg</small></button><em>" + I.mv + "</em>";
 const n4wbtn = I => I.save ? '<button class="n4-wbtn n4-go" data-a="n4wsave"' + (I.v == null ? " disabled" : "") + ">Save</button>" : '<button class="n4-wbtn" disabled>Saved</button>';
 // the ruler: a real scrolling strip, so it has the iPhone's own glide. It reaches 15 kg past his lowest and highest weight
 function n4wruler() {

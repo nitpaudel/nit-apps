@@ -1120,7 +1120,7 @@ function brainTrump(items, minutes, weak) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.46";
+const APP_VERSION = "15.47";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -4375,7 +4375,7 @@ function n4winfo() {
   const mv = df == null ? (v == null ? "Slide to your weight" : "Your first weigh-in") : !set && !log && d !== N4TODAY ? "No weigh-in" : df > 0 ? "Up " + df.toFixed(1) + " kg from " + when : df < 0 ? "Down " + (-df).toFixed(1) + " kg from " + when : "Same as " + when;
   return { d, v, lab, log, mv, dim: !set && !log && d !== N4TODAY, save: set || !log };
 }
-const n4whero = I => '<span>' + I.lab + '</span><button class="n4-wn' + (I.dim ? " n4-no" : "") + '" data-a="n4wtype" aria-label="Type the weight"><b>' + (I.v == null ? "--" : I.v.toFixed(1)) + "</b><small>kg</small></button><em>" + I.mv + "</em>";
+const n4whero = I => '<span>' + I.lab + (I.lab === "Today" && !n6red() ? '<i class="n6-wl">' + n6wlab() + '</i>' : "") + '</span><button class="n4-wn' + (I.dim ? " n4-no" : "") + '" data-a="n4wtype" aria-label="Type the weight"><b>' + (I.v == null ? "--" : I.v.toFixed(1)) + "</b><small>kg</small></button><em>" + I.mv + "</em>";
 const n4wbtn = I => I.save ? '<button class="n4-wbtn n4-go" data-a="n4wsave"' + (I.v == null ? " disabled" : "") + ">Save</button>" : '<button class="n4-wbtn" disabled>Saved</button>';
 // the ruler: a real scrolling strip, so it has the iPhone's own glide. It reaches 15 kg past his lowest and highest weight
 function n4wruler() {
@@ -4910,7 +4910,7 @@ N4V.n4set = () => {
   b += n4grp(n4row("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) + n4row("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") + n4row("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst"));
   const tg = (k, l, sub) => n4row(l, "", null, { sub, right: n4tog(c.app[k], "n4apptog", k) });
   b += n4grp(n4row("Open on", N4STARTS.find(x => x[0] === c.app.start)[1], "n4start") + tg("ask", "Morning weigh-in", "The ruler comes up by itself before noon until today's weight is in") + tg("recap", "Weekly recap", "Last week in numbers, the first time you open NitFit in a new week"), "When NitFit opens");
-  b += n4grp(tg("calm", "Less motion", "Pages, graphs and rings are just there, with no moving in"), "Look");
+  b += n4grp(tg("calm", "Less motion", "Pages, graphs and rings are just there, with no moving in") + n4row("Real weather", "", null, { sub: "Clouds, rain and snow on Weigh-in. It asks for your location once, only to about 10 km, and keeps it on this phone", right: '<button class="n4-tg' + (n6won() ? " n4-on" : "") + '" data-a="n6wtog" aria-label="Switch"></button>' }), "Look", "Weather data by Open-Meteo.com, CC BY 4.0");
   // 14.9 (Nit): only WHOOP and Apple Health here, the rest one tap deeper
   c.conn.fitbit = typeof n4gh === "function" && !!n4gh().on;
   const top2 = N4CONN.filter(x => x[0] === "whoop" || x[0] === "apple"), more = N4CONN.filter(x => !top2.includes(x) && c.conn[x[0]]).length;
@@ -8690,6 +8690,88 @@ function a6msync(pop) {
 }
 
 // =====================================================================================
+// weather.js (15.47, Nit, 24 Dec 2026): the real weather in the sky of Weigh-in, on its card and its page.
+// A web app can't read the iPhone's Weather app, so it asks Open-Meteo.com (free, no key, CC BY 4.0). It starts only when he taps for it
+// and the iPhone's own question about his location gets a yes. The place is rounded to 1 decimal (about 10 km) before it is sent, and
+// it stays on this phone only (N6WK): never in the log, a backup, an export or the code. At most one look every 30 minutes, never while
+// a page waits for it. No yes, no internet or old news: a clear sky that follows the clock, and no error text.
+// =====================================================================================
+const N6WK = "nitfit:sky", n6tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+let N6W = null, N6WX = null, N6WB = 0;            // N6WX: tests set a sky here, like { k: "rain", q: .7 }
+try { N6W = JSON.parse(localStorage.getItem(N6WK) || "null"); } catch (_) {}
+const n6won = () => !!(N6W && N6W.on && N6W.lat != null && N6W.z === n6tz());   // another time zone = another place: he is asked again
+function n6wsave() { try { localStorage.setItem(N6WK, JSON.stringify(N6W || {})); } catch (_) {} }
+// k = the kind of sky, q = how strong, n = its name. Codes: the WMO list that Open-Meteo uses
+function n6wsky(c, cl) {
+  const R = (n, q) => ({ k: "rain", q, n });
+  if (c >= 95) return { k: "storm", q: 1, n: "Thunder" };
+  if (c === 45 || c === 48) return { k: "fog", q: 1, n: "Fog" };
+  if (c >= 71 && c <= 77 || c === 85 || c === 86) return { k: "snow", q: c === 75 || c === 86 ? 1 : c === 73 ? .75 : .5, n: "Snow" };
+  if (c >= 51 && c <= 57) return R("Drizzle", .35);
+  if (c >= 61 && c <= 67 || c >= 80 && c <= 82) return c === 65 || c === 67 || c === 82 ? R("Heavy rain", 1) : c === 63 || c === 81 ? R("Rain", .75) : R("Light rain", .5);
+  if (c === 3 || cl >= 80) return { k: "cloud", q: 1, n: "Cloudy" };
+  if (c === 2 || cl >= 35) return { k: "part", q: 1, n: "Partly cloudy" };
+  return { k: "clear", q: 0, n: "Clear" };
+}
+function n6wnow() {
+  if (N6WX) return N6WX; if (!n6won() || !N6W.w) return null;
+  const a = Date.now() - N6W.w.at; return a >= -6e4 && a < 2 * 36e5 ? n6wsky(N6W.w.c, N6W.w.n) : null;
+}
+async function n6wget(now) {
+  if (!n6won() || N6WB || document.hidden) return; const t = Date.now();
+  if (!now && (t - ((N6W.w || {}).at || 0) < 30 * 6e4 || t - (N6W.tr || 0) < 10 * 6e4)) return;
+  N6WB = 1; N6W.tr = t; const ac = new AbortController(), to = setTimeout(() => ac.abort(), 8000);
+  try {
+    const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + N6W.lat + "&longitude=" + N6W.lon + "&current=weather_code,cloud_cover,is_day&daily=sunrise,sunset&timeformat=unixtime&timezone=auto&forecast_days=1", { signal: ac.signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" });
+    const j = r.ok ? await r.json() : null, c = j && j.current, d = j && j.daily;
+    if (c && Number.isFinite(c.weather_code) && n6won()) { N6W.w = { at: t, c: c.weather_code, n: +c.cloud_cover || 0, rise: d && d.sunrise ? d.sunrise[0] * 1000 : 0, set: d && d.sunset ? d.sunset[0] * 1000 : 0 }; n6wsave(); n6wshow(); }
+  } catch (_) {} finally { clearTimeout(to); N6WB = 0; }
+}
+// ---- the drawing. The clouds are masks (assets/r6, tools/home-builder/sky_imgs.py), their color comes from the hour (n6skyVars) ----
+function n6wx(w, kind) {
+  if (!w || w.k === "clear") return ""; const over = '<i class="ov"></i>', q = ' style="opacity:' + (.25 + .75 * w.q).toFixed(2) + '"';
+  const rain = '<span class="rn"' + q + "><i></i>" + (w.q > .4 ? "<i></i>" : "") + "</span>";
+  return w.k === "part" ? '<i class="c1"></i><i class="c2"></i>' : w.k === "cloud" ? over + '<i class="c1"></i><i class="c2"></i>' : w.k === "fog" ? '<i class="fg"></i><i class="fg b"></i>'
+    : w.k === "snow" ? over + '<span class="sn"' + q + "><i></i><i></i></span>" : w.k === "storm" ? '<i class="fl"></i>' + over + rain : over + rain;
+}
+const n6wcls = w => w && w.k !== "clear" ? " n6w n6w-" + w.k : "";
+function n6wshow() {   // the skies on screen change in place, nothing else is drawn again
+  const w = n6wnow(); document.querySelectorAll(".n6-sky").forEach(e => { e.className = e.className.replace(/ n6w(-\w+)?(?= |$)/g, "") + n6wcls(w); const x = e.querySelector(".n6-wx"), h = n6wx(w); if (x && x.innerHTML !== h) x.innerHTML = h; });
+  if (typeof n6sunTick === "function") n6sunTick(); const l = $("#page .n6-wl"), t = n6wlab(); if (l && l.textContent !== t) l.textContent = t; n6wrow();
+}
+const n6wlab = () => { const w = n6wnow(); return w ? " · " + w.n : ""; };
+// ---- off screen, or under an open page: everything stands still ----
+let N6IO = null;
+function n6wpause() {
+  if (!N6IO && "IntersectionObserver" in window) N6IO = new IntersectionObserver(L => L.forEach(x => { x.target.__off = !x.isIntersecting; n6widle(x.target); }));
+  document.querySelectorAll(".n6-sky").forEach(e => { if (!e.__io && N6IO) { e.__io = 1; N6IO.observe(e); } n6widle(e); });
+}
+const n6widle = e => e.classList.toggle("n6-idle", !!e.__off || (!!PAGE && !e.closest("#page")));
+// ---- the way in: one quiet line under Save, until it is on. Also in Settings, Look ----
+const N6WIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.6V3.8M6.6 7.8L5.3 6.5M17.4 7.8l1.3-1.3M8.3 11.2a3.9 3.9 0 0 1 7.5-.9"/><path d="M7.6 19.5h8.9a3.4 3.4 0 0 0 .4-6.8 4.9 4.9 0 0 0-9.4-.7 3.8 3.8 0 0 0 .1 7.5z"/></svg>';
+function n6wrow() { const e = $("#page .n6-wask"); if (e) { const show = !n6won() && !(N6W && N6W.no) && "geolocation" in navigator; e.hidden = !show; } }
+const n6wask = () => '<button class="n6-wask" data-a="n6wgo"' + (n6won() || (N6W && N6W.no) || !("geolocation" in navigator) ? " hidden" : "") + ">" + N6WIC + "Show the real weather</button>";
+let N6WASK = 0;
+function n6wstart() {
+  if (N6WASK || !("geolocation" in navigator)) return; N6WASK = 1;
+  navigator.geolocation.getCurrentPosition(p => { N6WASK = 0; const r = v => Math.round(v * 10) / 10;
+    N6W = { on: 1, lat: r(p.coords.latitude), lon: r(p.coords.longitude), z: n6tz() }; N6PLACE = null; n6wsave(); haptic(); n6wshow(); n6wtogdraw(); n6wget(true); },
+  () => { N6WASK = 0; N6W = { on: 0, no: 1 }; n6wsave(); n6wtogdraw(); const e = $("#page .n6-wask"); if (e) { e.textContent = "No location, so the sky follows the clock"; e.disabled = true; setTimeout(n6wrow, 4000); } }, { enableHighAccuracy: false, maximumAge: 36e5, timeout: 20000 });
+}
+ACT.n6wgo = () => { haptic(); n6wstart(); };
+ACT.n6wtog = () => { haptic(); if (n6won()) { N6W = { on: 0, no: 1 }; N6PLACE = null; n6wsave(); n6wshow(); n6wtogdraw(); } else n6wstart(); };
+function n6wtogdraw() { const b = $('#page [data-a="n6wtog"]'); if (b) b.classList.toggle("n4-on", n6won()); }
+document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(n6wget, 600); });
+// ---- a phone that can't keep up gets a lighter sky: a short look at its frames, one second after rain or snow starts on the page.
+// Too many late ones = one layer less, and the drops wait while he scrolls or turns the ruler ----
+let N6LITE = 0, N6LOOK = 0;
+function n6wlook() {
+  if (N6LITE || N6LOOK || !$("#page .n6w-rain,#page .n6w-snow,#page .n6w-storm") || document.hidden) return; N6LOOK = 1;
+  setTimeout(() => { let l = 0, n = 0, late = 0, t0 = performance.now(); const k = t => { if (l) { n++; if (t - l > 26) late++; } l = t; if (performance.now() - t0 < 900) return requestAnimationFrame(k);
+    N6LOOK = 0; if (n > 8 && !document.hidden && late / n > .2) { N6LITE = 1; document.documentElement.classList.add("n6lite"); let to = 0; document.addEventListener("scroll", () => { const e = $("#page .n6-sky"); if (!e) return; e.classList.add("n6-hold"); clearTimeout(to); to = setTimeout(() => e.classList.remove("n6-hold"), 140); }, { capture: true, passive: true }); } }; requestAnimationFrame(k); }, 1000);
+}
+
+// =====================================================================================
 // sun.js (15.45, Nit, 24 Dec 2026): the living sun of Weigh-in, on its card and on top of its page.
 // It stands where the real sun stands now: worked out from the clock, the date and the time zone of the phone (no location, no
 // internet). Low and warm in the morning, pale and high at midday, deep and warm at sunset, then the moon in its real phase.
@@ -8704,6 +8786,7 @@ const N6ZONE = { "Asia/Kathmandu": [27.7, 85.3], "Asia/Katmandu": [27.7, 85.3], 
 let N6PLACE = null;
 function n6place(t) {   // about where he is. A zone not in the list: longitude from its winter clock, latitude from its part of the world
   const z = Intl.DateTimeFormat().resolvedOptions().timeZone || "", y = new Date(t).getFullYear(); if (N6PLACE && N6PLACE.z === z) return N6PLACE;
+  if (n6won()) return N6PLACE = { z, lat: N6W.lat, lon: N6W.lon };   // he shares his place (weather.js)
   const p = N6ZONE[z], off = -Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset()) / 60;
   return N6PLACE = p ? { z, lat: p[0], lon: p[1] } : { z, lat: { Europe: 48, America: 35, Australia: -33, Pacific: -18, Africa: 5, Asia: 25, Atlantic: 35, Indian: -10 }[z.split("/")[0]] || 25, lon: off * 15 };
 }
@@ -8722,8 +8805,12 @@ function n6sun(t) {
   t = t || N6NOW || Date.now(); const P = n6place(t), R = Math.PI / 180, d = new Date(t), day = (t - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, B = 2 * Math.PI * (day - 81) / 364;
   const dec = 23.44 * Math.sin(2 * Math.PI * (284 + day) / 365) * R, eot = 9.87 * Math.sin(2 * B) - 7.53 * Math.cos(B) - 1.5 * Math.sin(B), la = P.lat * R;
   let h = (((t % 864e5) / 6e4 + 4 * P.lon + eot) / 4 - 180) % 360; if (h < -180) h += 360; if (h > 180) h -= 360;
+  // the real sunrise and sunset of today, when the weather brought them: the path runs from one to the other
+  const W = n6won() && N6W.w; let fix = null; if (W && W.rise && W.set > W.rise) { const dd = Math.round((t - (W.rise + W.set) / 2) / 864e5) * 864e5; fix = [W.rise + dd, W.set + dd]; }
   const sa = h => Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(h * R)) / R;
-  const h0 = Math.acos(Math.max(-1, Math.min(1, (Math.sin(-.833 * R) - Math.sin(la) * Math.sin(dec)) / (Math.cos(la) * Math.cos(dec))))) / R, hn = h > 0 ? h : h + 360;
+  const h0 = Math.acos(Math.max(-1, Math.min(1, (Math.sin(-.833 * R) - Math.sin(la) * Math.sin(dec)) / (Math.cos(la) * Math.cos(dec))))) / R;
+  if (fix) { const v = ((t - fix[0]) / (fix[1] - fix[0]) * 2 - 1) * h0; if (Math.abs(v - h) < 12) h = v; }
+  const hn = h > 0 ? h : h + 360;
   return { alt: sa(h), top: Math.max(8, sa(0)), f: (h + h0) / (2 * h0 || 1), n: Math.max(0, Math.min(1, (hn - h0) / (360 - 2 * h0 || 1))), pm: h > 0, moon: n6phase(t), south: P.lat < 0 };
 }
 const n6mx = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)), n6cl = v => Math.max(0, Math.min(1, v)), n6rgb = (c, a) => "rgba(" + c.join() + "," + (+a).toFixed(3) + ")";
@@ -8738,7 +8825,7 @@ function n6skyVars(g, s) {
   const A = n6mx([255, 250, 243], s.pm ? [255, 196, 146] : [255, 222, 196], warm), Z = n6mx([255, 234, 216], s.pm ? [255, 112, 66] : [255, 162, 118], warm), G = n6mx([255, 206, 170], s.pm ? [255, 104, 52] : [255, 150, 100], warm);
   const nh = Math.sin(Math.PI * n6cl(s.n)), nx = at(s.n, nh), ny = g.hz - (g.hz - g.up) * nh;
   return { "--x": x.toFixed(2) + "%", "--y": y.toFixed(1) + "px", "--r": r.toFixed(1) + "px", "--a": n6rgb(A, 1), "--z": n6rgb(Z, 1), "--g1": n6rgb(G, (.30 + .34 * warm) * tw), "--g2": n6rgb(G, (.055 + .15 * warm) * tw), "--gr": (g.gl * (1 - .12 * warm)).toFixed(0) + "px",
-    "--sk": n6rgb(n6mx([255, 222, 196], G, warm), .075 * tw * (1 - warm * .4)), "--hz": n6rgb(n6mx(n6mx([255, 214, 186], G, warm), [196, 202, 216], nt), (.22 + .5 * warm * tw) * (1 - nt * .25)), "--rf": (.75 * warm * tw).toFixed(2), "--so": s.alt > -5 ? 1 : 0, "--nt": nt.toFixed(2), "--mx": nx.toFixed(2) + "%", "--my": ny.toFixed(1) + "px" };
+    "--sk": n6rgb(n6mx([255, 222, 196], G, warm), .075 * tw * (1 - warm * .4)), "--hz": n6rgb(n6mx(n6mx([255, 214, 186], G, warm), [196, 202, 216], nt), (.22 + .5 * warm * tw) * (1 - nt * .25)), "--rf": (.75 * warm * tw).toFixed(2), "--so": s.alt > -5 ? 1 : 0, "--nt": nt.toFixed(2), "--ca": n6rgb(n6mx(n6mx([214, 211, 208], s.pm ? [255, 172, 124] : [255, 200, 164], warm * tw), [112, 115, 130], nt), 1), "--cb": n6rgb(n6mx(n6mx([112, 110, 112], s.pm ? [92, 50, 46] : [108, 78, 70], warm * tw), [46, 48, 58], nt), 1), "--mx": nx.toFixed(2) + "%", "--my": ny.toFixed(1) + "px" };
 }
 const N6SKY = { card: { hz: 154, up: 114, x0: 20, x1: 80, r1: 10.5, r0: 16, gl: 84, m: 7.5 }, page: { hz: 0, up: 0, x0: 14, x1: 86, s0: 7.7, s1: 92.3, yb: 158, r1: 16, r0: 28, gl: 200, m: 13, arch: 1 } };
 const n6st = v => Object.keys(v).map(k => k + ":" + v[k]).join(";");
@@ -8751,15 +8838,15 @@ function n6moon(r, p, south) {   // the lit part for p, waxing on the right. Sou
 }
 const N6STARS = { card: [[74, 30, 1.5], [91, 45, 1], [83, 59, 1], [9, 76, 1], [62, 84, 1], [93, 80, 1.5], [33, 91, 1]], page: [[9, 38, 1.5], [21, 47, 1], [92, 36, 1], [84, 45, 1.5], [6, 66, 1], [16, 80, 1.5], [94, 71, 1], [83, 84, 1], [60, 31, 1], [30, 34, 1]] };   // never behind the words
 function n6sky(kind, on, g) {
-  const G = Object.assign({}, N6SKY[kind], g), s = n6sun();
-  return '<div class="n6-sky n6-s' + kind + (on ? " n6-on" : "") + '" data-g=\'' + JSON.stringify(G) + "' style=\"" + n6st(n6skyVars(G, s)) + ";--h:" + G.hz + 'px"><div class="n6-air"><u></u><b>' + N6STARS[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + (.25 + .75 * (1 - Math.cos(2 * Math.PI * s.moon)) / 2).toFixed(2) + '"></i><i class="n6-sun"></i>' + n6moon(G.m, s.moon, s.south) + '</div><s></s><em></em></div>';
+  const G = Object.assign({}, N6SKY[kind], g), s = n6sun(), w = n6wnow(); setTimeout(() => { n6wpause(); n6wlook(); }, 60);
+  return '<div class="n6-sky n6-s' + kind + (on ? " n6-on" : "") + n6wcls(w) + '" data-g=\'' + JSON.stringify(G) + "' style=\"" + n6st(n6skyVars(G, s)) + ";--h:" + G.hz + 'px"><div class="n6-air"><u></u><b>' + N6STARS[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + (.25 + .75 * (1 - Math.cos(2 * Math.PI * s.moon)) / 2).toFixed(2) + '"></i><i class="n6-sun"></i>' + n6moon(G.m, s.moon, s.south) + '<div class="n6-wx">' + n6wx(w) + '</div></div><s></s><em></em></div>';
 }
 // the sky already on screen follows the clock: only CSS values change
 function n6sunTick() {
   if (document.hidden) return; const L = document.querySelectorAll(".n6-sky"); if (!L.length) return; const s = n6sun();
   L.forEach(e => { const v = n6skyVars(JSON.parse(e.dataset.g), s); for (const k in v) e.style.setProperty(k, v[k]); });
 }
-setInterval(n6sunTick, 60000);
+setInterval(() => { n6sunTick(); if (document.querySelector(".n6-sky")) { n6wget(); if (n6won()) n6wshow(); } }, 60000);
 document.addEventListener("visibilitychange", n6sunTick); addEventListener("pageshow", n6sunTick);
 
 // ---- the card on Home ----
@@ -8771,3 +8858,6 @@ N6CARD.weighin = () => {
 const n6lit = () => n4wmap()[n4wsel0()] != null && (n4ws().wv == null || n4ws().wv === n4wmap()[n4wsel0()]);
 { const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); return n6red() ? h : h.replace('<div class="n4-wih"', '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 389, up: 128 }) + '</div><div class="n4-wih n6-wh"'); }; }
 { const _t = n4wtop; n4wtop = function () { const r = _t.apply(this, arguments), e = $("#page .n6-spage"); if (e) e.classList.toggle("n6-on", n6lit()); return r; }; }
+// the weather: asked for once the screen stands, and the quiet line under Save
+{ const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); setTimeout(n6wget, 900); return n6red() ? h : h.replace(/(<div[^>]*data-w="?ib"?[^>]*>(?:<button[^>]*>[^<]*<\/button>)?<\/div>)/, "$1" + n6wask()); }; }
+{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); n6wpause(); return r; }; }

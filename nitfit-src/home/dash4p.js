@@ -274,7 +274,7 @@ N4V.n4set = () => {
   b += n4grp(n4row("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) + n4row("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") + n4row("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst"));
   const tg = (k, l, sub) => n4row(l, "", null, { sub, right: n4tog(c.app[k], "n4apptog", k) });
   b += n4grp(n4row("Open on", N4STARTS.find(x => x[0] === c.app.start)[1], "n4start") + tg("ask", "Morning weigh-in", "The ruler comes up by itself before noon until today's weight is in") + tg("recap", "Weekly recap", "Last week in numbers, the first time you open NitFit in a new week"), "When NitFit opens");
-  b += n4grp(tg("calm", "Less motion", "Pages, graphs and rings are just there, with no moving in"), "Look");
+  b += n4grp(tg("calm", "Less motion", "Pages, graphs and rings are just there, with no moving in") + n4row("Real weather", "", null, { sub: "Clouds, rain and snow on Weigh-in. It asks for your location once, only to about 10 km, and keeps it on this phone", right: '<button class="n4-tg' + (n6won() ? " n4-on" : "") + '" data-a="n6wtog" aria-label="Switch"></button>' }), "Look", "Weather data by Open-Meteo.com, CC BY 4.0");
   // 14.9 (Nit): only WHOOP and Apple Health here, the rest one tap deeper
   c.conn.fitbit = typeof n4gh === "function" && !!n4gh().on;
   const top2 = N4CONN.filter(x => x[0] === "whoop" || x[0] === "apple"), more = N4CONN.filter(x => !top2.includes(x) && c.conn[x[0]]).length;

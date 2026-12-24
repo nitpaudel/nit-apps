@@ -4235,3 +4235,51 @@ body:not(.pageon) #tabs:not([hidden]) ~ #n6u{bottom:calc(env(safe-area-inset-bot
 .n4 [style*="c-scale"] .n4-wn:not(.n4-no) b,.n4 [style*="c-scale"] .n4-big,.n4 [style*="c-scale"].n4-wipg .n4-wn:not(.n4-no) b,.n4 [style*="c-scale"].n4-wipg .n4-big{background:none!important;color:var(--c)!important}   /* opened from Scale weight: all in its red */
 /* Save, until he picks its look: quiet dark glass, white words */
 .n4 .n4-wbtn.n4-go{background:linear-gradient(180deg,#34353B,#232429);color:#fff;box-shadow:inset 0 .75px 0 rgba(255,255,255,.22),inset 0 0 0 .75px rgba(255,255,255,.10)}
+
+/* ---- 15.47 the real weather (home/weather.js). Only transform and opacity move. Clouds and fog go half a pixel once or
+   twice a second (nobody sees the step, and the phone rests in between); rain and snow are two plain pictures that slide ---- */
+.n6-wx{inset:0;overflow:hidden}
+.n6-wx i,.n6-wx span{position:absolute;display:block}
+.n6-wx .c1,.n6-wx .c2,.n6-wx .ov,.n6-wx .fg{background:linear-gradient(var(--ca),var(--cb));-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-size:100% 100%;mask-size:100% 100%;will-change:transform}
+.n6-wx .c1{width:250px;height:112px;left:-62px;top:78px;opacity:.6;-webkit-mask-image:url(r6/cloud1.webp);mask-image:url(r6/cloud1.webp);animation:n6dr 76s steps(76) infinite alternate}
+.n6-wx .c2{width:190px;height:80px;right:-52px;top:142px;opacity:.5;-webkit-mask-image:url(r6/cloud2.webp);mask-image:url(r6/cloud2.webp);animation:n6dr 98s steps(76) infinite alternate-reverse}
+.n6-wx .ov{left:0;top:0;width:calc(100% + 640px);height:290px;opacity:.62;-webkit-mask-image:url(r6/over.webp);mask-image:url(r6/over.webp);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:640px 100%;mask-size:640px 100%;animation:n6ov 640s steps(1280) infinite}
+.n6-wx .fg{left:0;bottom:-34px;width:calc(100% + 760px);height:200px;opacity:.42;-webkit-mask-image:url(r6/fog.webp);mask-image:url(r6/fog.webp);-webkit-mask-repeat:repeat-x;mask-repeat:repeat-x;-webkit-mask-size:760px 100%;mask-size:760px 100%;animation:n6fg 600s steps(1520) infinite}
+.n6-wx .fg.b{bottom:84px;opacity:.2;animation-duration:820s;animation-direction:reverse}
+.n6-wx .rn{inset:-60px -60px -20px;transform:rotate(7deg)}
+.n6-wx .rn i{left:0;right:0;top:-320px;bottom:0;background:url(r6/rain.webp) 0 0/240px 320px;opacity:.9;will-change:transform;animation:n6rn .62s linear infinite}
+.n6-wx .rn i + i{top:-214px;background-size:160px 213.333px;background-position:70px 0;opacity:.6;animation:n6rn2 .72s linear infinite}
+.n6-wx .sn{inset:0 -14px;animation:n6sw 7s ease-in-out infinite alternate}
+.n6-wx .sn i{left:0;right:0;top:-240px;bottom:0;background:url(r6/snow.webp) 0 0/240px 240px;opacity:.85;will-change:transform;animation:n6sn 11s linear infinite}
+.n6-wx .sn i + i{top:-150px;background-size:150px 150px;background-position:40px 0;opacity:.5;animation:n6sn2 12s linear infinite}
+.n6-wx .fl{inset:0;background:radial-gradient(70% 60% at 68% 6%,rgba(236,232,255,.62),rgba(196,190,240,.16) 55%,transparent);opacity:0;animation:n6fl 13s linear infinite}
+@keyframes n6dr{to{transform:translateX(38px)}}
+@keyframes n6ov{to{transform:translateX(-640px)}}
+@keyframes n6fg{to{transform:translateX(-760px)}}
+@keyframes n6rn{to{transform:translateY(320px)}}
+@keyframes n6rn2{to{transform:translateY(213.333px)}}
+@keyframes n6sn{to{transform:translateY(240px)}}
+@keyframes n6sn2{to{transform:translateY(150px)}}
+@keyframes n6sw{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+@keyframes n6fl{0%,62%{opacity:0}62.6%{opacity:.8}63.6%{opacity:.12}64.6%{opacity:.6}68%,100%{opacity:0}}
+/* behind clouds the sun and the moon stay to be seen, only softer: full = weighed today, also in the rain */
+.n6w-cloud .n6-sun,.n6w-rain .n6-sun,.n6w-storm .n6-sun,.n6w-snow .n6-sun{opacity:calc(var(--so)*.62)}
+.n6w-fog .n6-sun{opacity:calc(var(--so)*.7)}
+.n6w-cloud .n6-mo,.n6w-rain .n6-mo,.n6w-storm .n6-mo,.n6w-snow .n6-mo,.n6w-fog .n6-mo{opacity:calc(var(--nt)*.66)}
+.n6w .n6-air > b{opacity:0}.n6w-part .n6-air > b{opacity:calc(var(--nt)*.4)}
+.n6w-cloud .n6-air u,.n6w-rain .n6-air u,.n6w-storm .n6-air u,.n6w-snow .n6-air u{opacity:.4}
+/* the small card */
+.n6-scard .c1{width:112px;height:50px;left:-44px;top:98px}.n6-scard .c2{width:92px;height:39px;right:-30px;top:84px}
+.n6-scard .ov{top:0;height:130px;opacity:.5}.n6-scard .fg{height:96px;bottom:-18px}.n6-scard .fg.b{bottom:20px}
+/* nobody looks: nothing moves */
+.n6-idle .n6-wx *{animation-play-state:paused!important}
+html.n4calm .n6-wx *{animation:none!important}
+@media (prefers-reduced-motion:reduce){.n6-wx *{animation:none!important}}
+.n4 .n6-wl{font-style:normal}
+.n4 .n6-wask{display:flex;align-items:center;justify-content:center;gap:7px;width:max-content;margin:10px auto -6px;padding:0 14px;height:36px;font:500 15px/36px var(--t);color:var(--l2)}
+.n4 .n6-wask[hidden]{display:none}.n4 .n6-wask svg{width:19px;height:19px}.n4 .n6-wask:active{opacity:.5}
+.n6w-cloud .n6-sun,.n6w-rain .n6-sun,.n6w-storm .n6-sun,.n6w-snow .n6-sun,.n6w-fog .n6-sun{filter:blur(2.2px)}   /* a veil in front of it */
+.n6w-cloud .n6-mo,.n6w-rain .n6-mo,.n6w-storm .n6-mo,.n6w-snow .n6-mo,.n6w-fog .n6-mo{filter:blur(.7px)}
+.n6w-rain .ov,.n6w-storm .ov,.n6w-snow .ov{animation:none!important;will-change:auto!important}   /* under rain and snow the clouds stand: two things moving at once cost the phone too much */
+.n6-scard .rn i + i,.n6-scard .sn i + i{display:none}
+.n6lite .rn i + i,.n6lite .sn i + i{display:none}.n6-hold .n6-wx *{animation-play-state:paused!important}

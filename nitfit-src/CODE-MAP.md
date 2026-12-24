@@ -377,3 +377,14 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
   `histFor` now puts two workouts of one day in the order they were done.
 - Workouts page: the bars are time, so Time stands next to the count (`side` in `lvPage`). Progress shows half sets, the same number as Home.
 - The ring: line and arrow both follow one number, `--rg`, so the arrow can't run ahead.
+
+## 15.47 (24 Dec 2026): the real weather on Weigh-in
+
+- `home/weather.js` (new, before `sun.js`): Open-Meteo.com, free and without a key, asked at most every 30 minutes, never while a page waits. It starts only after his tap on
+  "Show the real weather" (Weigh-in page) or the switch in Settings, Look, and the iPhone's own question. The place is rounded to 1 decimal and stays in
+  localStorage `nitfit:sky`: not in the log, a backup or an export. Switching it off wipes it. Another time zone = he is asked again.
+- No yes, no internet, an error or news older than 2 hours: a clear sky that follows the clock, no error text. Its sunrise and sunset steer the sun's path.
+- Skies: clear, part, cloud, fog, rain, snow, storm (`n6wsky` turns the weather code into one). `N6WX = { k: "rain", q: .7, n: "Rain" }` sets one for a test.
+  Clouds are masks from `tools/home-builder/sky_imgs.py`, colored by the hour (`--ca`, `--cb` in `n6skyVars`). Not weighed yet = still a ring or a dim moon behind them.
+- Cost: clouds and fog step half a pixel now and then; rain and snow slide on the graphics chip. All of it stands still off screen, under an open page and with Less motion.
+  `n6wlook()` checks the phone's own frames and takes a layer away when it can't keep up.
