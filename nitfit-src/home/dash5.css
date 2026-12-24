@@ -75,41 +75,8 @@ img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
 .w7-go.w7-soft .w7-pl svg{margin-left:0;width:15px;height:15px}
 .w7-c:not(.w7-open) .w7-btns{pointer-events:none}
 /* recent workouts, like the latest transactions under a Wallet card */
-.w7-rh{position:relative;z-index:1;display:flex;align-items:baseline;justify-content:space-between;margin:28px 20px 8px}
-.w7-rh b{font:700 22px/28px var(--t);color:#fff;letter-spacing:-.01em}
-.w7-all{font:400 17px/22px var(--t);color:#A9EC3A;min-height:44px;padding-left:12px}
-.w7-rl{position:relative;z-index:1;margin:0 16px;border-radius:18px;background:rgba(28,28,30,.86);overflow:hidden;box-shadow:inset 0 .5px 0 rgba(255,255,255,.06)}
-.w7-r{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:0 16px;text-align:left;position:relative}
-.w7-r + .w7-r::before{content:"";position:absolute;top:0;left:68px;right:0;height:.5px;background:rgba(84,84,88,.6)}
-.w7-r:active{transform:none;background:#2C2C2E}
-.w7-ri{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 4px 10px -4px var(--gl)}
-.w7-ri svg{width:22px;height:22px}
-.w7-ri.w7-back{background:linear-gradient(160deg,#5A50E6,#2A2380)}.w7-ri.w7-chest{background:linear-gradient(160deg,#C42E5E,#5C0E28)}
-.w7-ri.w7-legs{background:linear-gradient(160deg,#D9861F,#6A3208)}.w7-ri.w7-rest{background:linear-gradient(160deg,#5A5A62,#2A2A2E)}
-.w7-rm{flex:1;min-width:0;display:flex;flex-direction:column}
-.w7-rm b{font:600 17px/22px var(--t);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.w7-rm span{font:400 15px/20px var(--t);color:rgba(235,235,245,.6)}
-.w7-rd{font:400 15px/20px var(--t);color:rgba(235,235,245,.6);align-self:flex-start;margin-top:13px}
 /* Start: the body rises out of the dark, the muscles light up, then 3, 2, 1 */
-.n4.w7-cd{position:fixed;inset:0;z-index:400;background:#000;min-height:0;display:flex;align-items:center;justify-content:center;font-family:var(--t);opacity:0;transition:opacity .35s ease-out}
-.n4.w7-cd.w7-in{opacity:1}
-.n4.w7-cd.w7-out{opacity:0;transition:opacity .4s ease-in}
-.w7-cdamb{position:absolute;left:50%;top:44%;width:520px;height:620px;margin:-310px 0 0 -260px;border-radius:50%;background:radial-gradient(closest-side,var(--gl),transparent);filter:blur(40px);opacity:0;transition:opacity 1.2s ease .5s}
-.w7-lit .w7-cdamb{opacity:.55}
-.w7-cdb{position:absolute;left:50%;top:50%;height:92vh;aspect-ratio:375/768;transform:translate(-50%,-50%) scale(1.08);filter:blur(10px) brightness(.4);opacity:0;transition:transform 1.4s cubic-bezier(.22,1,.36,1),filter 1.1s ease,opacity .9s ease}
-.w7-in .w7-cdb{transform:translate(-50%,-50%) scale(1);filter:none;opacity:1}
-.w7-out .w7-cdb{transform:translate(-50%,-50%) scale(1.12);transition:transform .45s ease-in}
-.w7-cdb img{position:absolute;inset:0;width:100%;height:100%;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 92%);mask-image:linear-gradient(180deg,#000 62%,transparent 92%)}
-.w7-cdd{opacity:.85}
-.w7-cdl{opacity:0;filter:brightness(2.2) saturate(1.3) drop-shadow(0 0 0 rgba(255,60,40,0));transition:opacity .7s ease,filter 1.1s ease}
-.w7-lit .w7-cdl{opacity:1;filter:brightness(1) saturate(1.05) drop-shadow(0 0 18px rgba(255,60,40,.55))}
-.w7-cdt{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 64px);display:flex;flex-direction:column;align-items:center;gap:6px;z-index:2}
-.w7-cdk{font:600 17px/22px var(--t);color:rgba(255,255,255,.78);opacity:0;transform:translateY(8px);transition:opacity .6s ease .5s,transform .6s ease .5s}
-.w7-in .w7-cdk{opacity:1;transform:none}
-.w7-cdn{font:200 96px/1 var(--r);color:#fff;font-variant-numeric:tabular-nums;min-height:96px;text-shadow:0 0 30px rgba(255,255,255,.25)}
-.w7-cdn.w7-pop{animation:w7pop .6s cubic-bezier(.22,1,.36,1)}
-@keyframes w7pop{0%{opacity:0;transform:scale(1.5);filter:blur(8px)}100%{opacity:1;transform:none;filter:none}}
-@media (prefers-reduced-motion:reduce){.w7-anim .w7-c,.w7-wal,.w7-cdb,.w7-cdl{transition:none}.w7-cdn.w7-pop{animation:none}}
+@media (prefers-reduced-motion:reduce){.w7-anim .w7-c,.w7-wal{transition:none}}
 
 /* 15.4 Add Exercise: NitFit's own look */
 .xp{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",NFText,system-ui,sans-serif;padding-bottom:30px}
@@ -186,8 +153,6 @@ img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
 .w8-cd{position:fixed;inset:0;z-index:400;background:#000;opacity:0;transition:opacity .25s ease-out;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;touch-action:none}
 .w8-cd.w8-on{opacity:1}
 .w8-cd.w8-out{opacity:0;transition:opacity .35s ease-in}
-.w8-badge{position:absolute;left:20px;top:calc(env(safe-area-inset-top) + 10px);width:44px;height:44px;border-radius:50%;background:rgba(120,120,128,.18);display:grid;place-items:center}
-.w8-badge svg{width:24px;height:24px}
 .w8-mid{position:absolute;left:50%;top:46%;width:min(68vw,272px);aspect-ratio:1;transform:translate(-50%,-50%)}
 .w8-ring{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible}
 .w8-ring circle,.w8-ring path{fill:none;stroke-width:21;stroke-linecap:round}

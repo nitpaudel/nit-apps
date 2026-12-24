@@ -331,7 +331,7 @@ function lensEdgeMap() {
 
 // glass buttons swell the moment a finger lands, and spring back when it lifts
 (function glassPress() {
-  const SEL = ".head .ib,.navr .ib,.b3home";
+  const SEL = ".head .ib";
   let cur = null;
   const off = () => {
     if (cur) {

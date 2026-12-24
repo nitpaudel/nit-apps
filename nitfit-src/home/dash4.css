@@ -73,11 +73,6 @@
 .n4 .n4-wk .n4-wx{display:grid;grid-template-columns:repeat(7,1fr);margin-top:4px;font:400 10px/12px var(--t);color:var(--l2);text-align:center}
 .n4 .n4-wk .n4-wx .n4-on{color:#fff;font-weight:600}/* dashboard rows */
 .n4 .n4-rch{width:8px;height:13px;color:#5A5A5E;flex:none}/* dashboard: day dots and calendar dots */
-.n4 .n4-dots7{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;text-align:center}
-.n4 .n4-dots7 span{font:400 10px/12px var(--t);color:var(--l2)}
-.n4 .n4-dots7 span.n4-on{color:#fff;font-weight:600}
-.n4 .n4-dots7 i{display:block;width:14px;height:14px;margin:4px auto 0;border-radius:50%;background:var(--fill)}
-.n4 .n4-dots7 i.n4-y{background:var(--c)}
 .n4 .n4-bodyc{position:absolute;right:8px;bottom:0;height:108px}/* tab bar: 3 tabs, centred (Nit adds liquid glass in code) */
 /* ---------- inside pages ---------- */
 .n4 .n4-pg{padding-bottom:40px}
@@ -427,9 +422,7 @@
 .n4 .n4-tg::after{content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 3px 1px rgba(0,0,0,.06);transition:transform .25s cubic-bezier(.32,.72,0,1)}
 .n4 .n4-tg.n4-on{background:#30D158}
 .n4 .n4-tg.n4-on::after{transform:translateX(20px)}
-.n4 .n4-thr img{width:30px;height:46px;object-fit:contain;object-position:center top;flex:none;margin:3px 0}/* customize dashboard */
-.n4 .n4-chd{width:30px;height:44px;display:flex;flex-direction:column;justify-content:center;gap:4px;align-items:center;flex:none;touch-action:none;cursor:grab}
-.n4 .n4-chd i{width:18px;height:2px;border-radius:1px;background:rgba(235,235,245,.4)}/* sheets opened from these pages */
+.n4 .n4-thr img{width:30px;height:46px;object-fit:contain;object-position:center top;flex:none;margin:3px 0}/* customize dashboard *//* sheets opened from these pages */
 .n4 .n4-ed{display:flex;flex-direction:column;gap:12px}
 .n4 .n4-ed label{display:flex;flex-direction:column;gap:6px;font:400 13px/18px var(--t);color:var(--l2)}
 .n4 .n4-ed input{height:46px;border-radius:12px;border:0;background:#2C2C2E;color:#fff;font:400 17px/22px var(--t);padding:0 14px;outline:none;width:100%}

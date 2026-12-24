@@ -91,7 +91,6 @@ body.kpon .iw-bar,body.kpon .iw-dots,body.gpon .iw-bar,body.gpon .iw-dots{displa
 .iw-sb svg{width:22px;height:22px}
 .iw-sb.red{background:#3D1F1F;color:#FF6961}
 .iw-sb.red2{color:#FF6961}
-.iw-sb.wt{background:#fff;color:#000;font-weight:600;margin-top:14px}
 .iw-half{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .iw-half .iw-sb{margin:0;font-size:16px}
 .iw-lr{display:flex;align-items:center;gap:12px;width:100%;padding:8px 6px;border-radius:18px;text-align:left;color:#fff}
@@ -259,7 +258,6 @@ body.iwhide .iw-dots{transform:none!important}
 #sheet .shd .ib svg{width:20px;height:20px}
 #sheet.lst .iw-lr{animation-delay:calc(var(--k,0) * 38ms + 90ms)}
 /* History, Records, Rest and Notes sheets */
-.iw-sb.pri{background:var(--d2);margin-top:12px;font-weight:600}
 /* Strength in the day colour, with a gold PR dot */
 .iw-str .sc3 i{background:var(--sc,var(--pk))}
 /* Apple-style number pad: grey keys with letters, Notes and Full / Partial above */
@@ -298,10 +296,8 @@ body.iwhide .iw-dots{transform:none!important}
 /* swipe: the whole exercise page moves as one */
 .iw-sw{will-change:transform;touch-action:pan-y}
 .iw-sw.inr{animation:iwSwR .42s cubic-bezier(.32,.72,0,1)}
-.iw-sw.inl{animation:iwSwL .42s cubic-bezier(.32,.72,0,1)}
 @keyframes iwSwR{from{transform:translate3d(55%,0,0);opacity:.2}to{transform:none;opacity:1}}
-@keyframes iwSwL{from{transform:translate3d(-55%,0,0);opacity:.2}to{transform:none;opacity:1}}
-.iw-mc.inr,.iw-mc.inl{animation:none!important}
+.iw-mc.inr{animation:none!important}
 /* sheets: an Apple slide up, rows ease in, big lists stay light */
 .sheet.on{transition:transform .5s cubic-bezier(.32,.72,0,1)!important}
 #sheet.lst.on{animation:none}
@@ -355,7 +351,7 @@ body:has(#sheet.pz.on) #scrim.on{background:rgba(0,0,0,.16)}
 .iw-str.cl{padding-bottom:14px}
 /* Records page */
 /* Plates: a real bar on a lit stage */
-.iw8 .iw-sb.pri+.iw-sb,.iw-seg+.iw-sb{margin-top:14px}
+.iw-seg+.iw-sb{margin-top:14px}
 /* Superset: Add exercise at the top */
 /* the pull-down: the page keeps a clean top edge while it moves */
 #page.vup{will-change:transform}
@@ -757,7 +753,6 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .iw-str .sc3 i.y{background:#30D158!important}
 
 /* ===== 15.22 workout summary (vWSum) ===== */
-.ws{padding:0 16px;font-family:var(--sans);color:#fff;background:#000;min-height:100%}
 
 /* ===== 15.23 workout summary, Apple Fitness style: picture, name, volume, time, four numbers ===== */
 .w23-end{height:calc(var(--sab) + 44px)}
