@@ -1127,7 +1127,7 @@ function brainTrump(items, minutes, weak) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.49";
+const APP_VERSION = "15.50";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -4447,11 +4447,11 @@ function n4wfill(all) {
   const st = $("#n4wks"); if (!st) return; const n = st.children.length, k = n4wwk();
   [...st.children].forEach((s, i) => { const w = n - 1 - i, near = Math.abs(w - k) < 3; if (near && (all || !s.firstChild)) s.innerHTML = n4wweek(w); else if (!near && s.firstChild) s.textContent = ""; });
 }
-// ----- the month: one small circle a day, eight to a row (15.49, Nit: "31, like circles"): filled = weighed, a clear ring = today, faint = still to come -----
+// ----- the month: one small circle a day, eight to a row (15.49, Nit: "31, like circles"): flat (15.50): filled = weighed, dark = missed, fainter = still to come, a ring = today. Seven to a row under the weekdays was tried: five or six rows are too tight for this card -----
 function n4wmonth() {
   const m = n4wmap(), sel = n4wsel0(), k = n4wwk(), mon = (n4wwin(sel) === k ? sel : n4wdays(k)[6]).slice(0, 7), n = new Date(+mon.slice(0, 4), +mon.slice(5), 0).getDate();
-  let got = 0, past = 0, h = ""; for (let i = 1; i <= n; i++) { const d = mon + "-" + String(i).padStart(2, "0"), fu = d > N4TODAY, y = m[d] != null && !fu; if (!fu) past++; if (y) got++; h += '<circle class="' + (y ? "n4-y" : fu ? "n4-fu" : "n4-no") + '" cx="' + ((i - 1) % 8 / .07).toFixed(2) + '%" cy="' + (6.5 + ((i - 1) >> 3) * 17) + '" r="' + (y || fu ? 5.9 : 5.3) + '"/>' + (d === N4TODAY ? '<circle class="n4-td" cx="' + ((i - 1) % 8 / .07).toFixed(2) + '%" cy="' + (6.5 + ((i - 1) >> 3) * 17) + '" r="' + (y ? 7.7 : 5.3) + '"/>' : ""); }
-  return '<a class="n4-card n4-wca" data-a="n4wcal">' + N4WGO + '<b class="n4-ct">' + N4MON[+mon.slice(5) - 1] + '</b><span class="n4-cs">Days weighed</span><b class="n4-big">' + got + "<small>of " + past + '</small></b><svg class="n4-wmo" aria-hidden="true"><defs><linearGradient id="n4wmg" x1=".3" y1="0" x2=".7" y2="1"><stop offset=".05" stop-color="#F3F5F8"/><stop offset=".5" stop-color="#C9CED9"/><stop offset="1" stop-color="#8D95A4"/></linearGradient></defs>' + h + "</svg></a>";
+  let got = 0, past = 0, h = ""; for (let i = 1; i <= n; i++) { const d = mon + "-" + String(i).padStart(2, "0"), fu = d > N4TODAY, y = m[d] != null && !fu; if (!fu) past++; if (y) got++; h += '<circle class="' + (y ? "n4-y" : fu ? "n4-fu" : "n4-no") + '" cx="' + ((i - 1) % 8 / .07).toFixed(2) + '%" cy="' + (6.5 + ((i - 1) >> 3) * 17) + '" r="5.9"/>' + (d === N4TODAY ? '<circle class="n4-td" cx="' + ((i - 1) % 8 / .07).toFixed(2) + '%" cy="' + (6.5 + ((i - 1) >> 3) * 17) + '" r="' + (y ? 7.7 : 5.9) + '"/>' : ""); }
+  return '<a class="n4-card n4-wca" data-a="n4wcal">' + N4WGO + '<b class="n4-ct">' + N4MON[+mon.slice(5) - 1] + '</b><span class="n4-cs">Days weighed</span><b class="n4-big">' + got + "<small>of " + past + '</small></b><svg class="n4-wmo" aria-hidden="true">' + h + "</svg></a>";
 }
 const N4WGO = '<span class="n4-chev"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 1.8L6.8 5L3.6 8.2"/></svg></span>';
 function n4wscale() {   // the way to Scale weight, with its last 30 days as a line in its own colour
@@ -4793,8 +4793,8 @@ function n4layout(h) {
     out += html.replace(/^(\s*<(?:a|div|h2)\b)/, '$1 data-cid="' + id + '"'); });
   return h.slice(0, i + 19) + out + h.slice(j);
 }
-function n4wkmini(vals, ti) {
-  const mx = Math.max(1, ...vals) * 1.1;
+function n4wkmini(vals, ti, top) {   // top = what a full bar stands for, or else the highest day
+  const mx = top || Math.max(1, ...vals) * 1.1;
   return '<div class="n4-wk"><div class="n4-wp">' + vals.map(v => "<i>" + (v ? '<em style="height:' + Math.round(v / mx * 100) + '%"></em>' : "") + "</i>").join("")
     + '</div><div class="n4-wx">' + n4wl().split("").map((l, k) => "<span" + (k === ti ? ' class="n4-on"' : k > ti ? ' class="n4-ft"' : "") + ">" + l + "</span>").join("") + "</div></div>";
 }
@@ -8362,7 +8362,7 @@ const n6hm = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + "<
 const n6no = t => n6n("--") + '<span class="n6-no">' + t + "</span>";
 const n6go = k => 'data-a="n4go" data-k="' + k + '"';
 const N6SW = [7420, 5210, 8130, 6890, 6240, 7010, 5830], N6SL = [7.4, 6.8, 7.9, 6.5, 7.2, 7.6, 7];
-const n6wk = f => { const wk = n4thisWeek(), ti = wk.indexOf(N4TODAY); return n4wkmini(wk.map((d, i) => i > ti ? 0 : f(d, i)), ti); };
+const n6wk = (f, top) => { const wk = n4thisWeek(), ti = wk.indexOf(N4TODAY); return n4wkmini(wk.map((d, i) => i > ti ? 0 : f(d, i)), ti, top); };
 // the workout that comes next, and when: today until it is done
 function n6next() {
   const T = N4REAL, q = typeof brainQueue === "function" ? brainQueue(T, 9) : [], done = (N4DAY[T] || {}).s > 0;
@@ -8808,7 +8808,7 @@ function n6wlook() {
 }
 
 // =====================================================================================
-// sun.js (15.45, Nit, 24 Dec 2026): the living sun of Weigh-in, on its card and on top of its page.
+// sun.js (15.45, Nit, 24 Dec 2026): the living sun on top of the Weigh-in page (15.50: not on its card any more).
 // It stands where the real sun stands now: worked out from the clock, the date and the time zone of the phone (no location, no
 // internet). Low and warm in the morning, pale and high at midday, deep and warm at sunset, then the moon in its real phase.
 // Weighed in = the sun or the moon is full of light. Not yet = only a thin ring, or the same moon but dim.
@@ -8863,7 +8863,7 @@ function n6skyVars(g, s) {
   return { "--x": x.toFixed(2) + "%", "--y": y.toFixed(1) + "px", "--r": r.toFixed(1) + "px", "--a": n6rgb(A, 1), "--z": n6rgb(Z, 1), "--g1": n6rgb(G, (.30 + .34 * warm) * tw), "--g2": n6rgb(G, (.055 + .15 * warm) * tw), "--gr": (g.gl * (1 - .12 * warm)).toFixed(0) + "px",
     "--sk": n6rgb(n6mx([255, 222, 196], G, warm), .075 * tw * (1 - warm * .4)), "--po": n6rgb(n6mx(n6mx([255, 226, 204], G, warm), [186, 196, 222], nt), (.10 + .16 * warm) * tw + .05 * nt), "--px": (x * (1 - nt) + nx * nt).toFixed(1) + "%", "--so": s.alt > -5 ? 1 : 0, "--nt": nt.toFixed(2), "--ca": n6rgb(n6mx(n6mx([214, 211, 208], s.pm ? [255, 172, 124] : [255, 200, 164], warm * tw), [112, 115, 130], nt), 1), "--cb": n6rgb(n6mx(n6mx([112, 110, 112], s.pm ? [92, 50, 46] : [108, 78, 70], warm * tw), [46, 48, 58], nt), 1), "--mx": nx.toFixed(2) + "%", "--my": ny.toFixed(1) + "px" };
 }
-const N6SKY = { card: { hz: 160, up: 114, x0: 20, x1: 80, r1: 10.5, r0: 16, gl: 84, m: 7.5 }, page: { hz: 0, up: 0, x0: 14, x1: 86, s0: 7.7, s1: 92.3, yb: 158, r1: 16, r0: 28, gl: 200, m: 13, arch: 1 } };
+const N6SKY = { page: { hz: 0, up: 0, x0: 14, x1: 86, s0: 7.7, s1: 92.3, yb: 158, r1: 16, r0: 28, gl: 200, m: 13, arch: 1 } };
 const n6st = v => Object.keys(v).map(k => k + ":" + v[k]).join(";");
 function n6moon(r, p, south) {   // only the lit part for p, waxing on the right: the dark side is just sky. South of the equator everything stands upside down
   const wax = p < .5, k = Math.cos(2 * Math.PI * p); if (k > .985) return "";   // new moon: nothing to see but stars
@@ -8873,11 +8873,11 @@ function n6moon(r, p, south) {   // only the lit part for p, waxing on the right
     + '<mask id="' + id + 'm"><path d="' + lit + '" fill="#fff" stroke="#fff" stroke-width="' + r * .03 + '" filter="url(#' + id + 'f)"/></mask></defs>'
     + '<g clip-path="url(#' + id + 'c)"><g class="l" mask="url(#' + id + 'm)">' + im + '/><rect width="' + 2 * r + '" height="' + 2 * r + '" fill="#FFFAF0" opacity="' + (.5 * Math.pow((1 + k) / 2, 1.5)).toFixed(2) + '"/></g></g></svg>';   // a thin moon is brighter to the eye
 }
-const N6STARS = { card: [[74, 30, 1.5], [91, 45, 1], [83, 59, 1], [9, 76, 1], [62, 84, 1], [93, 80, 1.5], [33, 91, 1]], page: [[9, 38, 1.5], [21, 47, 1], [92, 36, 1], [84, 45, 1.5], [6, 66, 1], [16, 80, 1.5], [94, 71, 1], [83, 84, 1], [60, 31, 1], [30, 34, 1]] };   // never behind the words
+const N6STARS = { page: [[9, 38, 1.5], [21, 47, 1], [92, 36, 1], [84, 45, 1.5], [6, 66, 1], [16, 80, 1.5], [94, 71, 1], [83, 84, 1], [60, 31, 1], [30, 34, 1]] };   // never behind the words
 // the soft light around the moon: none at new moon, and for a thin moon it sits on its bright side
 function n6halo(s, r) { const f = (1 - Math.cos(2 * Math.PI * s.moon)) / 2, d = (s.moon < .5 ? 1 : -1) * r * .8 * (1 - f), a = (s.south ? 162 : -18) * Math.PI / 180; return (f < .02 ? 0 : .2 + .8 * f).toFixed(2) + ";--ex:" + (d * Math.cos(a)).toFixed(1) + "px;--ey:" + (d * Math.sin(a)).toFixed(1) + "px"; }
 function n6sky(kind, on, g) {
-  const G = Object.assign({}, N6SKY[kind], g), s = n6sun(), w = kind === "card" ? null : n6wnow(); setTimeout(() => { n6wpause(); n6wlook(); }, 60);
+  const G = Object.assign({}, N6SKY[kind], g), s = n6sun(), w = n6wnow(); setTimeout(() => { n6wpause(); n6wlook(); }, 60);
   return '<div class="n6-sky n6-s' + kind + (on ? " n6-on" : "") + n6wcls(w) + '" data-g=\'' + JSON.stringify(G) + "' style=\"" + n6st(n6skyVars(G, s)) + ";--h:" + G.hz + 'px"><div class="n6-air"><u></u><b>' + N6STARS[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + n6halo(s, G.m) + '"></i><i class="n6-gr"></i><div class="n6-lo"><i class="n6-sun"></i>' + n6moon(G.m, s.moon, s.south) + '</div><div class="n6-wx">' + n6wx(w) + '</div></div></div>';
 }
 // the sky already on screen follows the clock: only CSS values change
@@ -8888,10 +8888,12 @@ function n6sunTick() {
 setInterval(() => { n6sunTick(); if (document.querySelector(".n6-spage")) { n6wget(); if (n6won()) n6wshow(); } }, 60000);
 document.addEventListener("visibilitychange", n6sunTick); addEventListener("pageshow", n6sunTick);
 
-// ---- the card on Home ----
+// ---- the card on Home: a plain card like the ones beside it (15.50, Nit: "you are keeping the moon and the sun outside. Keep it normal").
+// The sky lives only on the page. The bars are this week's weigh-ins; they show the difference between the days, so 0.3 kg is easy to see ----
 N6CARD.weighin = () => {
-  const w = n4wmap()[N4TODAY], on = w != null || N6SMP;
-  return '<a class="n4-card n4-mini n4-ins n4-k-weigh n6-wi" data-a="n4go" data-k="n4weighin">' + n6sky("card", on) + '<b class="n4-ct">Weigh-in</b>' + N4CHV + '<span class="n4-cs">Today</span>' + (on ? n6n((w == null ? 60.9 : w).toFixed(1), "kg") : '<b class="n4-big n6-ny">Not yet</b>') + "</a>";
+  const m = n4wmap(), smp = N6SMP && m[N4TODAY] == null, w = smp ? 60.9 : m[N4TODAY], S = [61.1, 61.3, 60.9, 61, 60.8, 60.9, 61.2], wk = n4thisWeek(), v = (d, i) => smp ? S[i] : m[d];
+  const L = wk.map((d, i) => d > N4TODAY ? null : v(d, i)).filter(x => x != null), lo = Math.min(...L), hi = Math.max(...L), half = Math.max(.5, (hi - lo) / 2), mid = (hi + lo) / 2;
+  return n6C("n4-k-weigh", n6go("n4weighin"), "Weigh-in", "Today", w != null ? n6n(w.toFixed(1), "kg") : '<b class="n4-big n6-ny">Not yet</b>', n6wk((d, i) => { const x = v(d, i); return x == null ? 0 : 62 + (x - mid) / half * 32; }, 100));
 };
 // ---- the top of the page: the ruler lies on the horizon ----
 const n6lit = () => n4wmap()[n4wsel0()] != null && (n4ws().wv == null || n4ws().wv === n4wmap()[n4wsel0()]);

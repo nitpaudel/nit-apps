@@ -121,8 +121,8 @@ function n4layout(h) {
     out += html.replace(/^(\s*<(?:a|div|h2)\b)/, '$1 data-cid="' + id + '"'); });
   return h.slice(0, i + 19) + out + h.slice(j);
 }
-function n4wkmini(vals, ti) {
-  const mx = Math.max(1, ...vals) * 1.1;
+function n4wkmini(vals, ti, top) {   // top = what a full bar stands for, or else the highest day
+  const mx = top || Math.max(1, ...vals) * 1.1;
   return '<div class="n4-wk"><div class="n4-wp">' + vals.map(v => "<i>" + (v ? '<em style="height:' + Math.round(v / mx * 100) + '%"></em>' : "") + "</i>").join("")
     + '</div><div class="n4-wx">' + n4wl().split("").map((l, k) => "<span" + (k === ti ? ' class="n4-on"' : k > ti ? ' class="n4-ft"' : "") + ">" + l + "</span>").join("") + "</div></div>";
 }

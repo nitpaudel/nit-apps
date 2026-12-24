@@ -603,17 +603,6 @@ body:has(#sheet.pz.on) #scrim.on{background:rgba(0,0,0,.16)}
 .iw-lt.w .ifig{width:38px;height:38px}
 .ifig{overflow:visible}
 /* plates: a lit stage for the barbell, and small round plates in the list */
-/* History, built like the Exercises page, with a glow */
-.n4 .n4-hxp.n4-glow::before{display:block;content:"";position:absolute;left:0;right:0;top:0;height:640px;z-index:0;pointer-events:none;background:radial-gradient(90% 300px at 50% 260px,color-mix(in oklab,var(--c) 16%,#0B0B0E) 0%,color-mix(in oklab,var(--c) 6%,#050506) 55%,#000 100%)}
-.n4 .n4-hxp>*{position:relative;z-index:1}
-.n4 .n4-hxp .n4-ch .n4-bars{filter:drop-shadow(0 0 7px color-mix(in oklab,var(--c) 55%,transparent)) drop-shadow(0 0 18px color-mix(in oklab,var(--c) 28%,transparent))}
-.n4 .n4-hxp .n4-ch.n4-avg .n4-bars{filter:none}
-.n4 .n4-hxp .n4-ch .n4-av{box-shadow:0 0 10px 1px var(--c),0 0 26px 2px color-mix(in oklab,var(--c) 55%,transparent)}
-.n4 .n4-hxp .n4-ch.n4-avg .n4-av{animation:hx2glow 2.4s ease-in-out .6s infinite}
-@keyframes hx2glow{0%,100%{box-shadow:0 0 10px 1px var(--c),0 0 26px 2px color-mix(in oklab,var(--c) 55%,transparent)}50%{box-shadow:0 0 16px 2px var(--c),0 0 40px 6px color-mix(in oklab,var(--c) 60%,transparent)}}
-.n4 .n4-hxp .n4-ch .n4-av b{text-shadow:0 0 12px color-mix(in oklab,var(--c) 80%,transparent)}
-.n4 .n4-hxp .n4-pill{transition:background .35s ease,color .35s ease,box-shadow .5s ease}
-.n4 .n4-hxp .n4-hd b{text-shadow:0 0 24px color-mix(in oklab,var(--c) 45%,transparent)}
 .n4 .hx2-r .n4-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .n4 .hx2-r .n4-m b{font:600 16px/21px var(--t);color:#fff;display:flex;align-items:center;gap:8px}
 .n4 .hx2-r .n4-m span{font:400 14px/18px var(--t);color:var(--l2)}

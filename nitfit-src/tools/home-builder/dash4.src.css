@@ -533,10 +533,10 @@ body.shbody{background:#000;padding-top:40px}
 .wca{height:178px;padding:12px 16px 0}
 .wca .ct{white-space:nowrap}
 .wmo{display:block;width:calc(100% - 13px);height:64px;margin:11px 6.5px 0;overflow:visible}
-.wmo .y{fill:url(#n4wmg)}
-.wmo .fu{fill:rgba(235,235,245,.09)}
-.wmo .no{fill:none;stroke:rgba(235,235,245,.26);stroke-width:1.2}
-.wmo .td{fill:none;stroke:#F1F3F6;stroke-width:1.5}
+.wmo .y{fill:var(--c)}
+.wmo .no{fill:rgba(235,235,245,.15)}
+.wmo .fu{fill:rgba(235,235,245,.07)}
+.wmo .td{fill:none;stroke:#fff;stroke-width:1.5}
 .wmx{display:flex;justify-content:space-between;margin-top:5px;font:400 11px/13px var(--t);color:var(--l2)}
 .wca .wsv{display:block;width:100%;height:44px;margin-top:12px;overflow:visible}
 .wsv path{fill:none;stroke:var(--c);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
@@ -929,10 +929,9 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 
 /* 15.44: the Training score page also shows the week's score, the number on the Home card */
 .two.scw2{margin:26px 0 0 16px;padding:0 16px 0 0;border-bottom:0}
-/* Average (15.49, Nit: "change it back to normal"): the button and the bar line have the page's own colour, with a soft light behind the line.
+/* Average (15.49, Nit: "change it back to normal"): the button and the bar line have the page's own colour. No glow on either (15.50, Nit: "useless glow").
    On a line graph the average is white and the page's line steps back a little. Its number stands on the right, the word above it is grey.
    Only the silver Scale weight page that opens from Weigh-in keeps its rose average (--av) next to a full silver line */
-.ch.avg .av{box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent),0 2px 34px 5px color-mix(in srgb,var(--c) 26%,transparent)}
 .ch .lgav path{stroke:var(--av,rgba(242,243,247,.86));stroke-width:2.2}
 .ch.avg .lg{opacity:.62}
 .pg .hda b,.pg .hda b small{color:var(--av,#F2F3F7)!important}
@@ -949,3 +948,8 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .hxs b u{text-decoration:none;font-size:.72em;font-weight:500;color:var(--l2);margin:0 5px 0 6px}
 .pill.on em{margin-left:auto;font:550 19px/22px var(--r);color:#F2F3F7;font-variant-numeric:tabular-nums}
 .pill.on em small{font:550 .64em/1 var(--r);text-transform:uppercase;margin-left:1.5px}
+/* 15.50: Weigh-in bars, light on top and darker below like the bars on Home, 5 px wide on the page. Days of the month: flat circles */
+.k-weigh .wk .wp em{width:2.667px;margin-left:-1.333px;background:linear-gradient(to bottom,color-mix(in srgb,var(--c) 40%,#fff),var(--c) 48%,color-mix(in srgb,var(--c) 74%,#000))}
+.wkd u{width:5px;margin-left:-2.5px;border-radius:2.5px;background:linear-gradient(to bottom,color-mix(in srgb,var(--c) 88%,#fff),color-mix(in srgb,var(--c) 82%,#1C1C1E) 48%,color-mix(in srgb,var(--c) 58%,#1C1C1E))}
+.wkd.on u{background:linear-gradient(to bottom,#fff,color-mix(in srgb,var(--c) 62%,#fff) 46%,color-mix(in srgb,var(--c) 86%,#000))}
+.wkd.on u.pr{background:color-mix(in srgb,var(--c) 34%,#1C1C1E)}
