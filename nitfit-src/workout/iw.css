@@ -1331,13 +1331,13 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .wl{position:relative;isolation:isolate;display:flow-root;min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
 /* 15.52: no coloured light behind the page any more (Nit): plain black, and the sun or the moon of the hour he trained (wlSky) */
 .wl-st{position:relative;display:flow-root;margin:0 -16px}.wl-st .wl-bs{margin-left:0;margin-right:0}
-.n6-swl{height:440px}
+.n6-swl{height:440px;--m:linear-gradient(90deg,transparent,rgba(0,0,0,.35) 4px,rgba(0,0,0,.8) 9px,#000 14px,#000 calc(100% - 14px),rgba(0,0,0,.8) calc(100% - 9px),rgba(0,0,0,.35) calc(100% - 4px),transparent);-webkit-mask-image:var(--m);mask-image:var(--m)}   /* the light is gone before the edge of the screen */
 .n6-swl .n6-air{background:none}
 .n6-swl .n6-mo{width:52px;height:52px}
 .n6-swl .n6-ml{width:120px;height:120px;margin:-60px 0 0 -60px}
 .n6-swl .n6-sun::before{box-shadow:0 0 calc(var(--r)*.34) var(--g1)}
 .wl-nav{position:sticky;top:0;z-index:5;height:0}
-.wl-nav::before{content:"";position:absolute;left:-16px;right:-16px;top:0;height:calc(var(--sat) + 104px);--nb:#000;background:linear-gradient(var(--nb) calc(100% - 62px),color-mix(in srgb,var(--nb) 82%,transparent) calc(100% - 42px),color-mix(in srgb,var(--nb) 34%,transparent) calc(100% - 20px),transparent);opacity:0;transition:opacity .2s;pointer-events:none}
+.wl-nav::before{content:"";position:absolute;left:-16px;right:-16px;top:0;height:calc(var(--sat) + 104px);--nb:#000;background:linear-gradient(var(--nb) calc(100% - 84px),color-mix(in srgb,var(--nb) 95%,transparent) calc(100% - 74px),color-mix(in srgb,var(--nb) 84%,transparent) calc(100% - 63px),color-mix(in srgb,var(--nb) 68%,transparent) calc(100% - 52px),color-mix(in srgb,var(--nb) 49%,transparent) calc(100% - 41px),color-mix(in srgb,var(--nb) 30%,transparent) calc(100% - 30px),color-mix(in srgb,var(--nb) 15%,transparent) calc(100% - 20px),color-mix(in srgb,var(--nb) 5%,transparent) calc(100% - 10px),transparent);opacity:0;transition:opacity .2s;pointer-events:none}
 .wl-nav.sc::before{opacity:1}
 .wl-nav b{position:absolute;left:56px;right:56px;top:calc(var(--sat) + 1px);font:600 17px/44px var(--sans);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .wl-nav.tt b{opacity:1}
@@ -1347,12 +1347,14 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .wl-b img,.wl-b i{position:absolute;inset:0;width:100%;height:100%}
 .wl-b i{background-size:100% 100%;-webkit-mask-size:100% 100%;mask-size:100% 100%}
 /* upper body: head to hips, big; legs: waist down, big; both: the whole body. Every end melts into black */
-.wl-bs.up{height:242px;margin-top:calc(var(--sat) + 22px);-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 96%);mask-image:linear-gradient(180deg,#000 62%,transparent 96%)}
+.wl-bs.up{height:242px;margin-top:calc(var(--sat) + 22px);--m:linear-gradient(180deg,#000 50%,rgba(0,0,0,.93) 57%,rgba(0,0,0,.76) 65%,rgba(0,0,0,.5) 74%,rgba(0,0,0,.24) 83%,rgba(0,0,0,.07) 91%,transparent 98%);-webkit-mask-image:var(--m);mask-image:var(--m)}   /* 15.52: soft everywhere, no cut (Nit) */
 .wl-bs.up .wl-b{height:396px;margin:0 -3px}
-.wl-bs.low{height:300px;margin-top:calc(var(--sat) + 6px);-webkit-mask-image:linear-gradient(180deg,transparent 2%,#000 22%);mask-image:linear-gradient(180deg,transparent 2%,#000 22%)}
-.wl-bs.low .wl-b{height:480px;margin:-184px -32px 0;-webkit-clip-path:inset(0 20%);clip-path:inset(0 20%)}   /* no hands beside the legs */
+.wl-bs.low{height:300px;margin-top:calc(var(--sat) + 6px);--m:linear-gradient(180deg,transparent 1%,rgba(0,0,0,.08) 5%,rgba(0,0,0,.28) 10%,rgba(0,0,0,.55) 16%,rgba(0,0,0,.8) 22%,rgba(0,0,0,.95) 28%,#000 33%);-webkit-mask-image:var(--m);mask-image:var(--m)}
+.wl-bs.low .wl-b{height:480px;margin:-184px -32px 0;--m:linear-gradient(90deg,transparent 24%,#000 27%,#000 73%,transparent 76%);-webkit-mask-image:var(--m);mask-image:var(--m)}   /* no hands beside the legs, and no straight edge where they were */
 .wl-bs.all{height:316px;margin-top:calc(var(--sat) + 14px);gap:4px}
 .wl-bs.all .wl-b{height:316px}
+/* the same body in plain black under it: where the body fades out, the sun never shines through it */
+.wl-bs.sh{position:absolute;left:0;right:0;top:0;filter:brightness(0);-webkit-mask-image:none;mask-image:none}
 .wl-bs.none{height:calc(var(--sat) + 64px)}
 .wl-hd{position:relative;margin:14px 8px 0;text-align:center}
 .wl-hd h1{margin:0;font:700 28px/34px var(--sans);text-wrap:balance}

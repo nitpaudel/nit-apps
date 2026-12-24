@@ -35,11 +35,10 @@ function n4marks(r, i, avgOn) {
     + (r.line ? '<i class="n4-sd" style="left:' + x + ";bottom:" + y(v) + '"></i>' : "")
     + (r.line && avgOn && r.av && r.av[i] ? '<i class="n4-sd n4-sa" style="left:' + x + ";bottom:" + y(r.av[i]) + '"></i>' : "");
 }
-// 15.52: the reps of a workout stand small at its point (× 9), where they fit; on D over each bar, under its weight
+// 15.52: the reps stand small at their point (× 9), where they fit
 function n4reps(r, b0, top) {
   let h = "", lx = 2; const n = r.bars.length;
   for (let i = n - 1; i >= 0; i--) { const v = r.bars[i], x = n4at(r, i), y = (v - b0) / top * 100;
-    if (r.bars1) { h += '<i class="n4-rp n4-rp1" style="left:' + (x * 100).toFixed(2) + "%;bottom:calc(" + y.toFixed(2) + '% + 5px)">' + (r.ex.bw ? "<b>" + v + "</b>" : "<b>" + n4fmt(v) + "</b>× " + r.rp[i]) + "</i>"; continue; }
     if (lx - x < .095) continue; lx = x;
     const up = [i - 1, i + 1].filter(k => k >= 0 && k < n && Math.abs(n4at(r, k) - x) < .22), low = up.length && up.every(k => r.bars[k] > v);   // in a dip the reps stand under the line
     h += '<i class="n4-rp" style="left:clamp(13px,' + ((x - (n === 1 ? .035 : 0)) * 100).toFixed(2) + "%,calc(100% - 13px));bottom:calc(" + y.toFixed(2) + "% " + (low ? "- 24px" : "+ 8px") + ')">× ' + r.rp[i] + "</i>"; }
@@ -115,12 +114,13 @@ function n4head(cfg, r, i, avgOn) {
   const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : "";   // 15.46: what the bars show, when that is not what is counted
   return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
-// 15.52: the head of an exercise page is one real set, 62.5 kg × 9, and one plain line. Under a finger: the day (or the set) and what he lifted there.
-// ex: { t: the small word on top, bw, sets, days: the line for each point, when: the line when nothing is picked, by: every set has its own bar, j: the set that counts }
+// 15.52 (Nit: "keep heaviest and best sets, that's it"): the head of an exercise page has two fields. Left the heaviest weight in the page's colour, right that
+// whole set in white. Under a finger the left word is the day (or the set) and both show what he lifted there. Bodyweight: only the most reps.
+// ex: { t: the word on the left, bw, sets, by: every point is one set, j: the set that counts }
 function n4exhead(r, i, u) {
   const x = r.ex, j = i != null ? i : x.j != null ? x.j : r.bars.reduce((b, v, k) => v && (b < 0 || v > r.bars[b] || (v === r.bars[b] && x.sets[k].reps >= x.sets[b].reps)) ? k : b, -1), z = x.sets[j];
-  return "<span>" + (i != null ? r.tips[i] : x.t) + "</span><b>" + (!z ? "0<small>" + u + "</small>" : x.bw ? z.reps + "<small>" + (z.reps === 1 ? "rep" : "reps") + "</small>" : n4fmt(z.kg) + "<small>kg</small><u>×</u>" + z.reps) + "</b>"
-    + "<p>" + ((i != null ? x.days[i] : x.when) || "&nbsp;") + "</p>";
+  return (z && !x.bw ? '<div class="n4-hd2 n4-hxs"><span>' + (i != null && x.by ? "This set" : "Best set") + "</span><b>" + n4fmt(z.kg) + "<small>kg</small><u>×</u>" + z.reps + "</b></div>" : "")
+    + "<span>" + (i != null ? r.tips[i] : x.t) + "</span><b>" + (!z ? "0<small>" + u + "</small>" : x.bw ? z.reps + "<small>" + (z.reps === 1 ? "rep" : "reps") + "</small>" : n4fmt(z.kg) + "<small>kg</small>") + "</b>";
 }
 // with Average on, an exercise page writes the average number inside the button, at the end of it: of all points, or the one under the finger
 const n4pillT = (r, on, i) => { const v = on && r.ex && r.av ? (i != null ? r.av[i] : r.mean) : 0; return "Average" + (v ? "<em>" + n4fmt(v) + "<small>" + (r.ex.bw ? "reps" : "kg") + "</small></em>" : ""); };

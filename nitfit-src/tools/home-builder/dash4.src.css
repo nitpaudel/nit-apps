@@ -940,12 +940,12 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .pg[style*="c-weigh"] .ch.avg .lg,.pg[style*="C9CED9"] .ch.avg .lg{opacity:1}
 .pg[style*="c-weigh"] .pill.on,.pg[style*="C9CED9"] .pill.on{background:color-mix(in oklab,var(--av) 38%,#1C1C1E);color:#fff}
 /* 15.52: the head of an exercise page: one real set, and one plain line under it */
-.hd p{margin:3px 0 0;font:400 13px/17px var(--t);color:var(--l2)}
 .hx3 .hd b u{text-decoration:none;font-size:.72em;font-weight:500;color:var(--l2);margin:0 5px 0 6px}
 .rps{position:absolute;inset:0;pointer-events:none;transition:opacity .2s}
 .rp{position:absolute;transform:translateX(-50%);font:500 11px/16px var(--r);font-style:normal;font-variant-numeric:tabular-nums;color:rgba(235,235,245,.72);white-space:nowrap}
-.rp1{text-align:center;font-size:12px}
-.rp1 b{display:block;font:600 15px/17px var(--r);color:#fff}
+.hx3 .hd .hxs span{color:var(--l2)}
+.hx3 .hd .hxs{min-width:47%}
+.hxs b{color:#F2F3F7!important;white-space:nowrap}
 .ch.gon .rps,.ch.avg .rps{opacity:0}
 .pill.on em{margin-left:auto;font:550 19px/22px var(--r);color:#F2F3F7;font-variant-numeric:tabular-nums}
 .pill.on em small{font:550 .64em/1 var(--r);text-transform:uppercase;margin-left:1.5px}

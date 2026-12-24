@@ -1276,11 +1276,7 @@ function iwN4Build(key) {
   const none = t => ({ ex: Object.assign({ sets: [], days: [] }, X), kind: "bars", line: true, label: X.t, value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: t });
   if (!H.length) { const e = none("No workouts yet"); return put({ D: e, W: e, M: e, "6M": e, Y: e }, {}); }
   const best = x => iwHeavy(x.sets, bw), val = z => bw ? z.reps : z.kg, day1 = d => { const t = iwDT(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };
-  const last = H[H.length - 1], prev = H[H.length - 2], cnt = x => x.sets.length + (x.sets.length === 1 ? " set" : " sets");
-  // the one plain line under the number: how the last workout moved, or when the best one was
-  const step1 = () => { if (!prev) return "Your first time"; const a = best(last), b = best(prev), dk = Math.round((a.kg - b.kg) * 100) / 100, dr = a.reps - b.reps;
-    return dk && !bw ? n4fmt(Math.abs(dk)) + " kg " + (dk > 0 ? "more" : "less") + " than last time" : dr ? Math.abs(dr) + (dr > 0 ? " more" : " fewer") + (Math.abs(dr) === 1 ? " rep" : " reps") + " than last time" : "Same as last time"; };
-  const note = L => { let q = L[0]; L.forEach(x => { if (iwHeavy([best(q), best(x)], bw) === best(x) || (val(best(x)) === val(best(q)) && best(x).reps >= best(q).reps)) q = x; }); return q === last ? step1() : "On " + day1(q.d).slice(4); };
+  const last = H[H.length - 1], cnt = x => x.sets.length + (x.sets.length === 1 ? " set" : " sets");
   // the workouts under the graph, in month groups
   const rows = list => { const L = list.slice().reverse().slice(0, 14), n = {}; L.forEach(x => { const q = x.d.slice(0, 7); n[q] = (n[q] || 0) + x.n; });
     let out = "", mon = ""; L.forEach(x => { const q = x.d.slice(0, 7), t = iwDT(x.d);
@@ -1293,12 +1289,12 @@ function iwN4Build(key) {
   const line = (L, at, o) => { if (!L.length) return Object.assign(none("No workouts in this time"), o);
     const B = L.map(best), V = B.map(val), av = iwCentre(V), [lo, hi] = nice(Math.min(...V), Math.max(...V));
     return Object.assign({ kind: "bars", line: true, nodots: true, label: X.t, value: n4fmt(Math.max(...V)), bars: V, xs: L.map(x => at(x.d)), av, mean: V.reduce((a, b) => a + b, 0) / V.length, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6, tips: L.map(x => day1(x.d)),
-      rp: !bw && L.length <= 10 ? B.map(z => z.reps) : null, ex: Object.assign({ sets: B, days: L.map(x => cnt(x) + " that day"), when: note(L) }, X), avg: L.length > 1 ? { v: 0, label: "Average", text: "" } : undefined }, o); };
+      rp: !bw && L.length <= 10 ? B.map(z => z.reps) : null, ex: Object.assign({ sets: B }, X), avg: L.length > 1 ? { v: 0, label: "Average", text: "" } : undefined }, o); };
   const R = {}, bl = {}, add = (r, L, at, o) => { R[r] = line(L, at, o); bl[r] = below(L); };
-  // D: every set of the last workout, side by side
-  { const L = last.sets, V = L.map(val), j = L.lastIndexOf(best(last)), mx = [4, 6, 10, 16, 20, 30, 40, 50, 60, 80, 100, 120, 140, 160, 200, 240, 300, 400, 500].find(q => q >= Math.max(...V) * 1.2) || Math.ceil(Math.max(...V) / 100) * 120, when = (last.d === T ? "Today" : day1(last.d)) + ", " + cnt(last);
-    R.D = { kind: "bars", label: X.t, value: n4fmt(Math.max(...V)), bars: V, max: mx, ticks: [0, mx / 2, mx], bw: Math.min(.62, L.length * .14), vl: [], tips: L.map((z, i) => "Set " + (i + 1)), rp: L.length <= 7 ? L.map(z => z.reps) : null, bars1: 1, ex: Object.assign({ sets: L, days: L.map(() => when), when, by: 1, j }, X),
-      xl: L.length <= 7 ? L.map((z, i) => ({ x: (i + .5) / L.length, t: "Set " + (i + 1), c: 1 })) : L.map((z, i) => ({ x: (i + .5) / L.length, t: String(i + 1), c: 1 })) }; bl.D = below([last]); }
+  // D: the last workout, set by set, as the same kind of line (Nit, 24 Dec: "a graph, not a bar"), real kilos only
+  { const L = last.sets, V = L.map(val), n = L.length, [lo, hi] = nice(Math.min(...V.filter(Boolean).concat(Math.max(...V))), Math.max(...V));
+    R.D = { kind: "bars", line: true, nodots: true, label: X.t, value: n4fmt(Math.max(...V)), bars: V, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6, vl: [], tips: L.map((z, i) => "Set " + (i + 1)), rp: !bw && n <= 10 ? L.map(z => z.reps) : null, ex: Object.assign({ sets: L, by: 1, j: L.lastIndexOf(best(last)) }, X),
+      xl: L.map((z, i) => ({ x: (i + .5) / n, t: (n <= 7 ? "Set " : "") + (i + 1), c: 1 })) }; bl.D = below([last]); }
   const wd = [...Array(7)].map((_, i) => n4add(T, i - 6)), md = [...Array(30)].map((_, i) => n4add(T, i - 29)), from = d => H.filter(x => x.d >= d);
   add("W", from(wd[0]), d => (wd.indexOf(d) + .5) / 7, { xl: wd.map((d, i) => ({ x: i / 7, t: N4WD[n4dt(d).getDay()].slice(0, 3), on: d === T })), vl: [...Array(8)].map((_, i) => i / 7), avg: undefined });
   add("M", from(md[0]), d => (md.indexOf(d) + .5) / 30, { xl: n4five(md).xl, vl: n4five(md).vl });
@@ -2055,11 +2051,11 @@ function wlSets(L, e, x) {
 // between the two figures. Never behind a head, never between the legs. Its light ends close to it, the page stays plain black.
 function wlSky(t, c) {
   const q = n6sun(t), v = n6skyVars(N6SKY.page, q), up = c === "up", night = q.alt < -4, h = night ? 0 : n6cl(Math.sin(Math.max(0, q.alt) * Math.PI / 180) / Math.sin(q.top * Math.PI / 180));
-  const right = night ? q.n > .5 : q.pm, mid = up && !night && h > .8, lo = up ? 214 : 306, hi = up ? 170 : 190, r = mid ? 25 : 44 - 12 * h, x = mid ? 50 : (right ? 100 : 0) + (right ? -1 : 1) * (night ? 11 : up ? 15 : 12 + 5 * h), y = mid ? 132 : night ? (up ? 172 : 210) : lo - (lo - hi) * h;
+  const right = night ? q.n > .5 : q.pm, mid = up && !night && h > .8, lo = up ? 214 : 306, hi = up ? 170 : 190, r = mid ? 25 : 44 - 12 * h, x = mid ? 50 : (right ? 100 : 0) + (right ? -1 : 1) * (night ? 11 : up ? 16 : 15.5 + 1.5 * h), y = mid ? 132 : night ? (up ? 172 : 210) : lo - (lo - hi) * h;
   Object.assign(v, { "--x": x + "%", "--mx": x + "%", "--y": y.toFixed(0) + "px", "--my": y.toFixed(0) + "px", "--r": r.toFixed(0) + "px", "--gr": (r * 2).toFixed(0) + "px", "--h": "999px" });
   return '<div class="n6-sky n6-fix n6-swl n6-on" style="' + n6st(v) + '"><div class="n6-air"><u></u><b>' + N6STARS.page.map(p => '<i style="left:' + p[0] + "%;top:" + p[1] + "%;width:" + p[2] + "px;height:" + p[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + n6halo(q, 26) + '"></i><i class="n6-sun"></i>' + n6moon(26, q.moon, q.south) + "</div></div>";
 }
-const wlStage = (s, B) => !B.h ? '<div class="wl-bs none"></div>' : '<div class="wl-st">' + wlSky(new Date(sesTime(s).a || s.d + "T08:00:00").getTime(), B.c) + '<div class="wl-bs ' + B.c + '">' + B.h + "</div></div>";
+const wlStage = (s, B) => !B.h ? '<div class="wl-bs none"></div>' : '<div class="wl-st">' + wlSky(new Date(sesTime(s).a || s.d + "T08:00:00").getTime(), B.c) + '<div class="wl-bs sh ' + B.c + '" aria-hidden="true">' + B.h + '</div><div class="wl-bs ' + B.c + '">' + B.h + "</div></div>";
 const wlMoreT = n => "+" + n + (n === 1 ? " set" : " sets"), wlMore = L => L.length > 3 ? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + wlMoreT(L.length - 3) + "</span>" : "";
 ACT.wlmore = el => { const x = el.closest(".wl-x"), o = x.classList.toggle("op"); haptic(); el.textContent = o ? "Less" : wlMoreT(+el.dataset.n); };
 function vWLog(id) {

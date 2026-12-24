@@ -3889,11 +3889,10 @@ function n4marks(r, i, avgOn) {
     + (r.line ? '<i class="n4-sd" style="left:' + x + ";bottom:" + y(v) + '"></i>' : "")
     + (r.line && avgOn && r.av && r.av[i] ? '<i class="n4-sd n4-sa" style="left:' + x + ";bottom:" + y(r.av[i]) + '"></i>' : "");
 }
-// 15.52: the reps of a workout stand small at its point (× 9), where they fit; on D over each bar, under its weight
+// 15.52: the reps stand small at their point (× 9), where they fit
 function n4reps(r, b0, top) {
   let h = "", lx = 2; const n = r.bars.length;
   for (let i = n - 1; i >= 0; i--) { const v = r.bars[i], x = n4at(r, i), y = (v - b0) / top * 100;
-    if (r.bars1) { h += '<i class="n4-rp n4-rp1" style="left:' + (x * 100).toFixed(2) + "%;bottom:calc(" + y.toFixed(2) + '% + 5px)">' + (r.ex.bw ? "<b>" + v + "</b>" : "<b>" + n4fmt(v) + "</b>× " + r.rp[i]) + "</i>"; continue; }
     if (lx - x < .095) continue; lx = x;
     const up = [i - 1, i + 1].filter(k => k >= 0 && k < n && Math.abs(n4at(r, k) - x) < .22), low = up.length && up.every(k => r.bars[k] > v);   // in a dip the reps stand under the line
     h += '<i class="n4-rp" style="left:clamp(13px,' + ((x - (n === 1 ? .035 : 0)) * 100).toFixed(2) + "%,calc(100% - 13px));bottom:calc(" + y.toFixed(2) + "% " + (low ? "- 24px" : "+ 8px") + ')">× ' + r.rp[i] + "</i>"; }
@@ -3969,12 +3968,13 @@ function n4head(cfg, r, i, avgOn) {
   const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : "";   // 15.46: what the bars show, when that is not what is counted
   return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
-// 15.52: the head of an exercise page is one real set, 62.5 kg × 9, and one plain line. Under a finger: the day (or the set) and what he lifted there.
-// ex: { t: the small word on top, bw, sets, days: the line for each point, when: the line when nothing is picked, by: every set has its own bar, j: the set that counts }
+// 15.52 (Nit: "keep heaviest and best sets, that's it"): the head of an exercise page has two fields. Left the heaviest weight in the page's colour, right that
+// whole set in white. Under a finger the left word is the day (or the set) and both show what he lifted there. Bodyweight: only the most reps.
+// ex: { t: the word on the left, bw, sets, by: every point is one set, j: the set that counts }
 function n4exhead(r, i, u) {
   const x = r.ex, j = i != null ? i : x.j != null ? x.j : r.bars.reduce((b, v, k) => v && (b < 0 || v > r.bars[b] || (v === r.bars[b] && x.sets[k].reps >= x.sets[b].reps)) ? k : b, -1), z = x.sets[j];
-  return "<span>" + (i != null ? r.tips[i] : x.t) + "</span><b>" + (!z ? "0<small>" + u + "</small>" : x.bw ? z.reps + "<small>" + (z.reps === 1 ? "rep" : "reps") + "</small>" : n4fmt(z.kg) + "<small>kg</small><u>×</u>" + z.reps) + "</b>"
-    + "<p>" + ((i != null ? x.days[i] : x.when) || "&nbsp;") + "</p>";
+  return (z && !x.bw ? '<div class="n4-hd2 n4-hxs"><span>' + (i != null && x.by ? "This set" : "Best set") + "</span><b>" + n4fmt(z.kg) + "<small>kg</small><u>×</u>" + z.reps + "</b></div>" : "")
+    + "<span>" + (i != null ? r.tips[i] : x.t) + "</span><b>" + (!z ? "0<small>" + u + "</small>" : x.bw ? z.reps + "<small>" + (z.reps === 1 ? "rep" : "reps") + "</small>" : n4fmt(z.kg) + "<small>kg</small>") + "</b>";
 }
 // with Average on, an exercise page writes the average number inside the button, at the end of it: of all points, or the one under the finger
 const n4pillT = (r, on, i) => { const v = on && r.ex && r.av ? (i != null ? r.av[i] : r.mean) : 0; return "Average" + (v ? "<em>" + n4fmt(v) + "<small>" + (r.ex.bw ? "reps" : "kg") + "</small></em>" : ""); };
@@ -7436,11 +7436,7 @@ function iwN4Build(key) {
   const none = t => ({ ex: Object.assign({ sets: [], days: [] }, X), kind: "bars", line: true, label: X.t, value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: t });
   if (!H.length) { const e = none("No workouts yet"); return put({ D: e, W: e, M: e, "6M": e, Y: e }, {}); }
   const best = x => iwHeavy(x.sets, bw), val = z => bw ? z.reps : z.kg, day1 = d => { const t = iwDT(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };
-  const last = H[H.length - 1], prev = H[H.length - 2], cnt = x => x.sets.length + (x.sets.length === 1 ? " set" : " sets");
-  // the one plain line under the number: how the last workout moved, or when the best one was
-  const step1 = () => { if (!prev) return "Your first time"; const a = best(last), b = best(prev), dk = Math.round((a.kg - b.kg) * 100) / 100, dr = a.reps - b.reps;
-    return dk && !bw ? n4fmt(Math.abs(dk)) + " kg " + (dk > 0 ? "more" : "less") + " than last time" : dr ? Math.abs(dr) + (dr > 0 ? " more" : " fewer") + (Math.abs(dr) === 1 ? " rep" : " reps") + " than last time" : "Same as last time"; };
-  const note = L => { let q = L[0]; L.forEach(x => { if (iwHeavy([best(q), best(x)], bw) === best(x) || (val(best(x)) === val(best(q)) && best(x).reps >= best(q).reps)) q = x; }); return q === last ? step1() : "On " + day1(q.d).slice(4); };
+  const last = H[H.length - 1], cnt = x => x.sets.length + (x.sets.length === 1 ? " set" : " sets");
   // the workouts under the graph, in month groups
   const rows = list => { const L = list.slice().reverse().slice(0, 14), n = {}; L.forEach(x => { const q = x.d.slice(0, 7); n[q] = (n[q] || 0) + x.n; });
     let out = "", mon = ""; L.forEach(x => { const q = x.d.slice(0, 7), t = iwDT(x.d);
@@ -7453,12 +7449,12 @@ function iwN4Build(key) {
   const line = (L, at, o) => { if (!L.length) return Object.assign(none("No workouts in this time"), o);
     const B = L.map(best), V = B.map(val), av = iwCentre(V), [lo, hi] = nice(Math.min(...V), Math.max(...V));
     return Object.assign({ kind: "bars", line: true, nodots: true, label: X.t, value: n4fmt(Math.max(...V)), bars: V, xs: L.map(x => at(x.d)), av, mean: V.reduce((a, b) => a + b, 0) / V.length, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6, tips: L.map(x => day1(x.d)),
-      rp: !bw && L.length <= 10 ? B.map(z => z.reps) : null, ex: Object.assign({ sets: B, days: L.map(x => cnt(x) + " that day"), when: note(L) }, X), avg: L.length > 1 ? { v: 0, label: "Average", text: "" } : undefined }, o); };
+      rp: !bw && L.length <= 10 ? B.map(z => z.reps) : null, ex: Object.assign({ sets: B }, X), avg: L.length > 1 ? { v: 0, label: "Average", text: "" } : undefined }, o); };
   const R = {}, bl = {}, add = (r, L, at, o) => { R[r] = line(L, at, o); bl[r] = below(L); };
-  // D: every set of the last workout, side by side
-  { const L = last.sets, V = L.map(val), j = L.lastIndexOf(best(last)), mx = [4, 6, 10, 16, 20, 30, 40, 50, 60, 80, 100, 120, 140, 160, 200, 240, 300, 400, 500].find(q => q >= Math.max(...V) * 1.2) || Math.ceil(Math.max(...V) / 100) * 120, when = (last.d === T ? "Today" : day1(last.d)) + ", " + cnt(last);
-    R.D = { kind: "bars", label: X.t, value: n4fmt(Math.max(...V)), bars: V, max: mx, ticks: [0, mx / 2, mx], bw: Math.min(.62, L.length * .14), vl: [], tips: L.map((z, i) => "Set " + (i + 1)), rp: L.length <= 7 ? L.map(z => z.reps) : null, bars1: 1, ex: Object.assign({ sets: L, days: L.map(() => when), when, by: 1, j }, X),
-      xl: L.length <= 7 ? L.map((z, i) => ({ x: (i + .5) / L.length, t: "Set " + (i + 1), c: 1 })) : L.map((z, i) => ({ x: (i + .5) / L.length, t: String(i + 1), c: 1 })) }; bl.D = below([last]); }
+  // D: the last workout, set by set, as the same kind of line (Nit, 24 Dec: "a graph, not a bar"), real kilos only
+  { const L = last.sets, V = L.map(val), n = L.length, [lo, hi] = nice(Math.min(...V.filter(Boolean).concat(Math.max(...V))), Math.max(...V));
+    R.D = { kind: "bars", line: true, nodots: true, label: X.t, value: n4fmt(Math.max(...V)), bars: V, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6, vl: [], tips: L.map((z, i) => "Set " + (i + 1)), rp: !bw && n <= 10 ? L.map(z => z.reps) : null, ex: Object.assign({ sets: L, by: 1, j: L.lastIndexOf(best(last)) }, X),
+      xl: L.map((z, i) => ({ x: (i + .5) / n, t: (n <= 7 ? "Set " : "") + (i + 1), c: 1 })) }; bl.D = below([last]); }
   const wd = [...Array(7)].map((_, i) => n4add(T, i - 6)), md = [...Array(30)].map((_, i) => n4add(T, i - 29)), from = d => H.filter(x => x.d >= d);
   add("W", from(wd[0]), d => (wd.indexOf(d) + .5) / 7, { xl: wd.map((d, i) => ({ x: i / 7, t: N4WD[n4dt(d).getDay()].slice(0, 3), on: d === T })), vl: [...Array(8)].map((_, i) => i / 7), avg: undefined });
   add("M", from(md[0]), d => (md.indexOf(d) + .5) / 30, { xl: n4five(md).xl, vl: n4five(md).vl });
@@ -8215,11 +8211,11 @@ function wlSets(L, e, x) {
 // between the two figures. Never behind a head, never between the legs. Its light ends close to it, the page stays plain black.
 function wlSky(t, c) {
   const q = n6sun(t), v = n6skyVars(N6SKY.page, q), up = c === "up", night = q.alt < -4, h = night ? 0 : n6cl(Math.sin(Math.max(0, q.alt) * Math.PI / 180) / Math.sin(q.top * Math.PI / 180));
-  const right = night ? q.n > .5 : q.pm, mid = up && !night && h > .8, lo = up ? 214 : 306, hi = up ? 170 : 190, r = mid ? 25 : 44 - 12 * h, x = mid ? 50 : (right ? 100 : 0) + (right ? -1 : 1) * (night ? 11 : up ? 15 : 12 + 5 * h), y = mid ? 132 : night ? (up ? 172 : 210) : lo - (lo - hi) * h;
+  const right = night ? q.n > .5 : q.pm, mid = up && !night && h > .8, lo = up ? 214 : 306, hi = up ? 170 : 190, r = mid ? 25 : 44 - 12 * h, x = mid ? 50 : (right ? 100 : 0) + (right ? -1 : 1) * (night ? 11 : up ? 16 : 15.5 + 1.5 * h), y = mid ? 132 : night ? (up ? 172 : 210) : lo - (lo - hi) * h;
   Object.assign(v, { "--x": x + "%", "--mx": x + "%", "--y": y.toFixed(0) + "px", "--my": y.toFixed(0) + "px", "--r": r.toFixed(0) + "px", "--gr": (r * 2).toFixed(0) + "px", "--h": "999px" });
   return '<div class="n6-sky n6-fix n6-swl n6-on" style="' + n6st(v) + '"><div class="n6-air"><u></u><b>' + N6STARS.page.map(p => '<i style="left:' + p[0] + "%;top:" + p[1] + "%;width:" + p[2] + "px;height:" + p[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + n6halo(q, 26) + '"></i><i class="n6-sun"></i>' + n6moon(26, q.moon, q.south) + "</div></div>";
 }
-const wlStage = (s, B) => !B.h ? '<div class="wl-bs none"></div>' : '<div class="wl-st">' + wlSky(new Date(sesTime(s).a || s.d + "T08:00:00").getTime(), B.c) + '<div class="wl-bs ' + B.c + '">' + B.h + "</div></div>";
+const wlStage = (s, B) => !B.h ? '<div class="wl-bs none"></div>' : '<div class="wl-st">' + wlSky(new Date(sesTime(s).a || s.d + "T08:00:00").getTime(), B.c) + '<div class="wl-bs sh ' + B.c + '" aria-hidden="true">' + B.h + '</div><div class="wl-bs ' + B.c + '">' + B.h + "</div></div>";
 const wlMoreT = n => "+" + n + (n === 1 ? " set" : " sets"), wlMore = L => L.length > 3 ? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + wlMoreT(L.length - 3) + "</span>" : "";
 ACT.wlmore = el => { const x = el.closest(".wl-x"), o = x.classList.toggle("op"); haptic(); el.textContent = o ? "Less" : wlMoreT(+el.dataset.n); };
 function vWLog(id) {
