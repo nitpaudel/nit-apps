@@ -183,7 +183,6 @@ ACT.n4go = el => {
   }
   openPage({ kind: k });
 };
-ACT.n4soon = () => toast("Not built yet");
 ACT.n4r = el => { const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); if (st.r === el.dataset.r) return; st.r = el.dataset.r; st.pick = null; haptic(); n4redraw(); };
 ACT.n4avg = () => {
   const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); st.avg = !st.avg; haptic();

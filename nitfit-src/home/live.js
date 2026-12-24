@@ -41,7 +41,7 @@ function lvSync() {
   // 1) training fields of each day (the steps and kcal of the sample day stay)
   Object.keys(N4DAY).forEach(d => { const r = N4DAY[d]; Object.assign(r, { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0 }); delete r.pl; });
   Object.keys(D).forEach(d => {
-    const r = N4DAY[d] = N4DAY[d] || (NF_DEMO ? { k: 300, kt: 1100, st: 4000, di: 2.9, el: 10 } : { k: 0, kt: 0, st: 0, di: 0, el: 0 }), day = D[d], ses = Object.values(day.ses);
+    const r = N4DAY[d] = N4DAY[d] || (DEMO ? { k: 300, kt: 1100, st: 4000, di: 2.9, el: 10 } : { k: 0, kt: 0, st: 0, di: 0, el: 0 }), day = D[d], ses = Object.values(day.ses);
     const per = {}; day.sets.forEach(x => { per[x.exId] = (per[x.exId] || 0) + 1; });
     const main = ses.sort((a, b) => sessionSets(b.id).length - sessionSets(a.id).length)[0];
     const plan = main && main.items ? main.items.reduce((a, it) => a + (it.n || it.sets || 0), 0) : 0;
@@ -53,7 +53,7 @@ function lvSync() {
     r.f = sc ? sc.total / 100 : (plan ? Math.min(1, r.s / plan) : Math.min(1, r.s / 18)); r.sc = sc;
   });
   // 15.29: every day from his first workout to today has a record, so the ring calendar and day pages reach back that far
-  if (!NF_DEMO) { const ks = Object.keys(D).sort(); if (ks.length) for (let d = ks[0]; d <= T; d = n4add(d, 1)) if (!N4DAY[d]) N4DAY[d] = { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0, k: 0, kt: 0, st: 0, di: 0, el: 0 }; }
+  if (!DEMO) { const ks = Object.keys(D).sort(); if (ks.length) for (let d = ks[0]; d <= T; d = n4add(d, 1)) if (!N4DAY[d]) N4DAY[d] = { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0, k: 0, kt: 0, st: 0, di: 0, el: 0 }; }
   const dk = typeof brainQueue === "function" ? brainQueue(T, 1)[0] : dayKeyFor(T), tr = N4DAY[T];
   if (tr && !tr.s && dk && planFor(dk).length) tr.pl = { t: LV_KIND(dk), x: planFor(dk).length };
   // 2) the exercise log the muscle cards and streak read (by name, like the old sample)
@@ -219,7 +219,7 @@ function lvBelow(kind, mus, day) {   // day: only the D list, for that day
   const out = {}, make = r => {
     const ds = day ? [day] : lvRangeDays(r), t = day && day !== N4REAL ? lvDay(day) : LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
     const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
-    if (!NF_DEMO && !ses && !ex) return kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="pictures/cards/' + mus + '-large.webp" alt=""></div>' : "";   // 15.27: nothing logged, no list
+    if (!DEMO && !ses && !ex) return kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="pictures/cards/' + mus + '-large.webp" alt=""></div>' : "";   // 15.27: nothing logged, no list
     if (kind === "mus") return (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="pictures/cards/' + mus + '-large.webp" alt=""></div>' : "")
       + '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
     if (kind === "work") return '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>";
@@ -243,7 +243,7 @@ setInterval(lvNewDay, 20000);
 
 // ---------- weight: the sample weigh-ins run up to yesterday, and Scale weight reads them (plus his own) ----------
 (function lvWeighFill() {
-  if (!NF_DEMO) return;   // 15.27: no sample weigh-ins without ?demo=1
+  if (!DEMO) return;   // 15.27: no sample weigh-ins without ?demo=1
   const ks = Object.keys(N4WT).sort(); let d = ks[ks.length - 1], v = N4WT[d]; const T = window.N4REAL;
   while ((d = n4add(d, 1)) < T) { let a = (+d.replace(/-/g, "") * 2654435761) >>> 0; const r = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
     if (r() < .22) continue; v = Math.round((v + .012 + (r() - .5) * .5) * 10) / 10; N4WT[d] = v; }
@@ -336,7 +336,7 @@ function lvScaleCard() {
 // The hidden test switch ?demo=1 brings all the samples back. His own saved log is never touched.
 // =====================================================================================
 // the Weigh-in card's 5 weeks of dots, from the real weigh-ins (the builder baked sample dots in)
-if (!NF_DEMO) {
+if (!DEMO) {
   Object.keys(N4WT).forEach(k => delete N4WT[k]);
   Object.keys(N4DAY).forEach(d => { Object.assign(N4DAY[d], { k: 0, kt: 0, st: 0, di: 0, el: 0 }); delete N4DAY[d]._kb; });
   Object.keys(N4XH).forEach(k => delete N4XH[k]);

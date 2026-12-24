@@ -135,7 +135,6 @@ const EXERCISES = [
 ];
 const EXMAP = {};
 EXERCISES.forEach(e => { e.step = e.eq === "bw" ? 0 : 2.5; EXMAP[e.id] = e; });
-const MUSCLE_ORDER = ["Chest", "Shoulders", "Side delts", "Rear delts", "Lats", "Upper back", "Traps", "Biceps", "Triceps", "Forearms", "Quads", "Hamstrings", "Glutes", "Calves", "Lower back", "Neck", "Core"];
 
 // ---------------------------------------------------------------------------
 // The week. sets = full sets (weeks 3 and 4). p5 = sets from week 5.
@@ -262,7 +261,6 @@ const TAGS = {
   adductor: ["Adductors"], copenhagen: ["Adductors", "Obliques"], calf_leg_press: ["Calves"], smith_calf: ["Calves"],
   ab_wheel: ["Abs", "Obliques"], pallof: ["Obliques", "Abs"], woodchop: ["Obliques", "Abs"], neck_ext: ["Neck"],
 };
-const PROGRAM_NAME = "Nit's V-Taper Plan";
 
 // Week 1 starts Sunday 22 Nov 2026. Anything before counts as week 1.
 const PROGRAM_START = "2026-11-22";
@@ -274,20 +272,6 @@ const BACK_FIX = [
   { n: "Glute bridge", dose: "2 × 12", how: "On your back, feet flat. Squeeze your bum and push your hips up. Hold 1 second." },
   { n: "Chin tuck", dose: "2 × 10", how: "Sit tall. Pull your chin straight back like a double chin. Hold 3 seconds." },
 ];
-const COOLDOWN = {
-  legs: [{ n: "Hip flexor stretch", dose: "45 sec each side" }, { n: "Hamstring stretch", dose: "45 sec each side" }, { n: "Quad stretch", dose: "30 sec each side" }],
-  chest: [{ n: "Doorway chest stretch", dose: "45 sec each side" }],
-  back: [{ n: "Lat stretch", dose: "45 sec each side" }],
-};
-const ROUTINE = [
-  { t: "06:00", n: "Wake, weigh in, water, creatine 5g" },
-  { t: "06:30", n: "Shake: oats, milk, banana, peanut butter" },
-  { t: "07:00", n: "Gym" },
-  { t: "09:30", n: "Dal bhat and eggs" },
-  { t: "13:30", n: "Roti or chiura with milk or dahi" },
-  { t: "16:30", n: "Banana with peanuts or chana" },
-  { t: "19:30", n: "Dal bhat (chicken twice a week)" },
-  { t: "21:30", n: "Sleep. Side, pillow between knees" },
-];
-
-if (typeof module !== "undefined") module.exports = { TAGS, PROGRAM_NAME, EXERCISES, EXMAP, DAYS, DAYMAP, DAY_KEYS, PROGRAM_START, BACK_FIX, COOLDOWN, ROUTINE, MUSCLE_ORDER };
+// every muscle, upper body first (the order of the lists)
+const ALL_MUSCLES = ["Chest", "Upper Back", "Lats", "Traps", "Front Delts", "Side Delts", "Rear Delts", "Biceps", "Triceps", "Forearms", "Neck",
+  "Abs", "Obliques", "Lower Back", "Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];

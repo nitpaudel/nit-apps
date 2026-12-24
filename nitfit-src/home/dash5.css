@@ -1,5 +1,5 @@
 /* The Workout tab (home/dash5.js). Same sizes as Home (Apple rulebook). */
-.w7x{--blue:#A9EC3A;--blue2:#A9EC3A;--str:#E6C594;padding-bottom:128px}
+.w7x{--blue:#A9EC3A;padding-bottom:128px}
 .w7x .n4-dpad{display:flex;flex-direction:column;gap:10px}
 .w7x .w5-ib{border-radius:50%;display:grid;place-items:center}
 .w7x .press{transition:transform .15s ease-out}

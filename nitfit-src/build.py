@@ -14,13 +14,12 @@ import base64, hashlib, json, os, re, shutil, sys
 src, out = sys.argv[1], sys.argv[2]
 
 # The files share one scope and run from top to bottom, so the order matters.
-SCRIPTS = ["app/data.js", "app/bodymap.js", "app/coach.js", "app/brain.js", "app/core.js", "app/ui.js",
+SCRIPTS = ["app/data.js", "app/coach.js", "app/brain.js", "app/core.js", "app/ui.js",
            "home/page-shells.js", "home/demo-days.js", "home/dash4.js", "home/dash4p.js", "home/dash4g.js", "home/dash5.js", "home/live.js",
            "workout/iw.data.js", "workout/iw.howto.js", "workout/iw.js",
            "home/dash6.js", "home/cards.js", "home/edit.js", "home/pause.js", "home/weather.js", "home/sun.js", "home/stack.js", "home/haptic.js"]
 STYLES = ["app/style.css", "home/dash4.css", "home/dash5.css", "workout/iw.css", "home/dash6.css", "home/cards.css", "home/edit.css"]
-FONTS = [("NF Title", 800, "unbounded-800.woff2"), ("NF Sans", 400, "dmsans-400.woff2"), ("NF Sans", 500, "dmsans-500.woff2"),
-         ("NF Sans", 600, "dmsans-600.woff2"), ("NF Sans", 700, "dmsans-700.woff2")]
+FONTS = [("NF Title", 800, "unbounded-800.woff2")]   # the title of the page that asks to open the app from its icon
 # No em dashes in the app (Nit's rule), and no other app's name.
 BANNED = ["—", "Hevy", "MacroFactor", "Strong app", "Fitbod", "Caliber", "Cal AI"]
 

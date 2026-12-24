@@ -112,7 +112,6 @@ const EXERCISES = [
 ];
 const EXMAP = {};
 EXERCISES.forEach(e => { e.step = e.eq === "bw" ? 0 : 2.5; EXMAP[e.id] = e; });
-const MUSCLE_ORDER = ["Chest", "Shoulders", "Side delts", "Rear delts", "Lats", "Upper back", "Traps", "Biceps", "Triceps", "Forearms", "Quads", "Hamstrings", "Glutes", "Calves", "Lower back", "Neck", "Core"];
 const DAYS = {
 legsA: { name: "Legs A", sub: "Quads, glutes, calves, abs", cool: "legs", items: [
 { ex: "squat", sets: 3, r: [6, 10], tip: "Stop 1 to 2 reps before failure. No grinding." },
@@ -225,7 +224,6 @@ bb_hip_thrust: ["Glutes", "Hamstrings"], glute_kickback: ["Glutes", "Hamstrings"
 adductor: ["Adductors"], copenhagen: ["Adductors", "Obliques"], calf_leg_press: ["Calves"], smith_calf: ["Calves"],
 ab_wheel: ["Abs", "Obliques"], pallof: ["Obliques", "Abs"], woodchop: ["Obliques", "Abs"], neck_ext: ["Neck"],
 };
-const PROGRAM_NAME = "Nit's V-Taper Plan";
 const PROGRAM_START = "2026-11-22";
 const BACK_FIX = [
 { n: "Dead bug", dose: "2 × 8 each side", how: "On your back, arms up, knees bent in the air. Lower the opposite arm and leg slowly. Lower back stays pressed into the floor." },
@@ -234,94 +232,8 @@ const BACK_FIX = [
 { n: "Glute bridge", dose: "2 × 12", how: "On your back, feet flat. Squeeze your bum and push your hips up. Hold 1 second." },
 { n: "Chin tuck", dose: "2 × 10", how: "Sit tall. Pull your chin straight back like a double chin. Hold 3 seconds." },
 ];
-const COOLDOWN = {
-legs: [{ n: "Hip flexor stretch", dose: "45 sec each side" }, { n: "Hamstring stretch", dose: "45 sec each side" }, { n: "Quad stretch", dose: "30 sec each side" }],
-chest: [{ n: "Doorway chest stretch", dose: "45 sec each side" }],
-back: [{ n: "Lat stretch", dose: "45 sec each side" }],
-};
-const ROUTINE = [
-{ t: "06:00", n: "Wake, weigh in, water, creatine 5g" },
-{ t: "06:30", n: "Shake: oats, milk, banana, peanut butter" },
-{ t: "07:00", n: "Gym" },
-{ t: "09:30", n: "Dal bhat and eggs" },
-{ t: "13:30", n: "Roti or chiura with milk or dahi" },
-{ t: "16:30", n: "Banana with peanuts or chana" },
-{ t: "19:30", n: "Dal bhat (chicken twice a week)" },
-{ t: "21:30", n: "Sleep. Side, pillow between knees" },
-];
-const BODY = {
-base: {
-front: "M100 6 C88 6 82 16 82 30 C82 42 86 50 90 54 L89 62 C80 68 70 72 58 76 C46 80 40 90 38 104 C36 120 36 140 37 160 C36 172 34 186 32 202 C29 218 27 232 26 244 C24 252 22 260 24 270 C26 278 32 278 34 270 C35 262 35 254 37 246 C40 230 44 214 47 198 C49 186 51 176 52 168 C54 182 58 196 62 208 C60 224 58 240 58 262 C58 290 60 312 64 330 C62 350 62 374 66 398 C68 412 68 424 66 434 C64 444 66 452 76 452 C84 452 86 446 84 436 C82 424 82 410 84 396 C88 372 90 352 88 334 C92 310 96 286 98 262 L100 252 Z",
-back: "M100 6 C88 6 82 16 82 30 C82 42 86 50 90 54 L89 62 C80 68 70 72 58 76 C46 80 40 90 38 104 C36 120 36 140 37 160 C36 172 34 186 32 202 C29 218 27 232 26 244 C24 252 22 260 24 270 C26 278 32 278 34 270 C35 262 35 254 37 246 C40 230 44 214 47 198 C49 186 51 176 52 168 C54 182 58 196 62 208 C60 224 58 240 58 262 C58 290 60 312 64 330 C62 350 62 374 66 398 C68 412 68 424 66 434 C64 444 66 452 76 452 C84 452 86 446 84 436 C82 424 82 410 84 396 C88 372 90 352 88 334 C92 310 96 286 98 262 L100 252 Z",
-},
-front: [
-{ m: "Neck", d: "M89 50 L94 53 L99 80 L95 81 L88 60 Z" },
-{ m: "Traps", d: "M86 60 L92 70 L94 79 C84 79 74 79 64 78 C72 74 80 68 86 60 Z" },
-{ m: "Front Delts", d: "M62 80 C54 81 48 86 46 94 C46 102 48 110 51 117 C55 108 60 98 66 88 Z" },
-{ m: "Side Delts", d: "M58 78 C48 80 41 88 39 100 C38 108 39 116 41 122 L47 118 C45 108 45 98 49 90 C52 85 55 81 58 78 Z" },
-{ m: "Chest", d: "M68 84 C78 82 88 83 98 86 L98 99 C88 100 76 99 62 95 C63 91 65 87 68 84 Z" },
-{ m: "Chest", d: "M61 98 C74 102 86 103 98 102 L98 122 C90 128 78 128 68 122 C62 117 57 111 55 105 C57 102 59 100 61 98 Z" },
-{ m: "Serratus", d: "M60 114 L67 124 L64 128 L58 120 Z M61 128 L68 136 L65 140 L60 133 Z M62 142 L68 148 L66 152 L62 147 Z" },
-{ m: "Biceps", d: "M46 124 C42 134 41 150 43 164 C45 168 48 168 49 165 L49 123 C48 122 47 122 46 124 Z" },
-{ m: "Biceps", d: "M51 123 C54 124 56 132 56 142 C56 152 54 160 51 166 L51 123 Z" },
-{ m: "Forearms", d: "M42 172 C45 170 48 170 50 173 C48 192 44 212 40 232 C37 234 35 232 34 229 C34 208 37 188 42 172 Z" },
-{ m: "Forearms", d: "M52 175 C54 177 55 181 54 187 C53 203 49 219 45 234 L42 234 C46 214 49 194 52 175 Z" },
-{ m: "Abs", d: "M87 130 L98 131 L98 148 L86 148 C85 142 85 136 87 130 Z" },
-{ m: "Abs", d: "M86 151 L98 151 L98 169 L86 169 Z" },
-{ m: "Abs", d: "M86 172 L98 172 L98 191 L87 191 Z" },
-{ m: "Abs", d: "M87 194 L98 194 L98 238 C93 232 89 222 87 210 Z" },
-{ m: "Obliques", d: "M70 130 C75 133 79 134 83 134 L83 196 C79 204 75 208 70 210 C68 196 67 178 67 160 C67 148 68 138 70 130 Z" },
-{ m: "Quads", d: "M64 226 C60 250 59 280 62 306 C63 316 65 324 68 330 L73 328 C72 300 72 270 73 244 C72 236 69 230 64 226 Z" },
-{ m: "Quads", d: "M75 236 C80 236 86 240 89 248 C89 276 87 300 83 318 L77 324 C75 296 74 266 75 236 Z" },
-{ m: "Quads", d: "M85 296 C90 304 91 318 86 330 C82 334 77 332 76 328 C80 318 83 306 85 296 Z" },
-{ m: "Adductors", d: "M91 246 L98 250 C98 266 96 280 92 290 C90 280 90 262 91 246 Z" },
-{ m: "Calves", d: "M66 342 C62 356 62 376 66 394 L72 394 C72 376 72 358 70 342 Z" },
-{ m: "Tibialis", d: "M75 340 C80 342 84 344 86 348 C86 372 84 396 81 420 L77 420 C77 394 75 366 75 340 Z" },
-],
-back: [
-{ m: "Traps", d: "M100 52 L100 92 C92 90 80 86 66 80 C76 74 84 66 89 58 C92 54 96 52 100 52 Z" },
-{ m: "Traps", d: "M100 95 L100 142 C96 128 92 114 86 101 C80 96 74 92 69 88 C79 91 90 94 100 95 Z" },
-{ m: "Rear Delts", d: "M62 80 C54 81 48 86 46 94 C46 102 48 110 51 116 C55 106 60 96 66 88 Z" },
-{ m: "Side Delts", d: "M58 78 C48 80 41 88 39 100 C38 108 39 116 41 122 L47 118 C45 108 45 98 49 90 C52 85 55 81 58 78 Z" },
-{ m: "Upper Back", d: "M68 94 C74 96 80 100 84 106 C86 114 86 120 84 124 L70 120 C67 112 66 102 68 94 Z" },
-{ m: "Upper Back", d: "M70 123 L84 127 L87 135 L71 130 Z" },
-{ m: "Lats", d: "M68 133 L88 138 L93 150 L94 172 C94 184 92 194 90 200 C82 196 74 186 70 172 C67 158 66 144 68 133 Z" },
-{ m: "Lower Back", d: "M95 150 L99 152 L99 214 C95 214 91 212 88 210 C91 200 95 186 95 172 Z" },
-{ m: "Triceps", d: "M46 120 C42 132 41 148 43 162 L48 165 C48 148 48 134 48 119 C47 118 47 118 46 120 Z" },
-{ m: "Triceps", d: "M50 118 C54 122 55 134 54 150 C53 158 51 164 50 166 L50 118 Z" },
-{ m: "Forearms", d: "M42 172 C45 170 48 170 50 173 C48 192 44 212 40 232 C37 234 35 232 34 229 C34 208 37 188 42 172 Z" },
-{ m: "Forearms", d: "M52 175 C54 177 55 181 54 187 C53 203 49 219 45 234 L42 234 C46 214 49 194 52 175 Z" },
-{ m: "Glutes", d: "M70 196 C78 196 87 200 92 206 L72 210 C70 206 69 201 70 196 Z" },
-{ m: "Glutes", d: "M70 213 C64 224 63 237 67 247 C75 256 88 258 99 252 L99 219 C90 213 80 210 70 213 Z" },
-{ m: "Hamstrings", d: "M64 262 C60 284 61 306 66 328 L76 330 C76 306 76 284 78 264 C74 262 69 262 64 262 Z" },
-{ m: "Hamstrings", d: "M80 264 C86 264 92 262 96 260 C96 284 92 306 86 328 L79 330 C78 306 78 286 80 264 Z" },
-{ m: "Calves", d: "M66 342 C61 356 61 378 67 398 C72 404 78 402 80 396 L80 344 C76 340 70 340 66 342 Z" },
-{ m: "Calves", d: "M82 344 C86 340 92 342 94 346 C96 366 94 384 88 398 C86 402 83 402 82 398 Z" },
-],
-};
-const MUSCLE_GROUPS = {
-Upper: ["Chest", "Upper Back", "Lats", "Traps", "Front Delts", "Side Delts", "Rear Delts", "Biceps", "Triceps", "Forearms", "Neck"],
-Lower: ["Abs", "Obliques", "Lower Back", "Glutes", "Quads", "Hamstrings", "Adductors", "Calves"],
-};
-const ALL_MUSCLES = MUSCLE_GROUPS.Upper.concat(MUSCLE_GROUPS.Lower);
-const MUSCLE_VIEW = {
-Chest: ["front", "up"], "Front Delts": ["front", "up"], "Side Delts": ["front", "up"], Biceps: ["front", "up"], Forearms: ["front", "up"], Abs: ["front", "mid"], Obliques: ["front", "mid"], Neck: ["front", "up"],
-Quads: ["front", "low"], Adductors: ["front", "low"], Traps: ["back", "up"], "Rear Delts": ["back", "up"], "Upper Back": ["back", "up"], Lats: ["back", "up"],
-"Lower Back": ["back", "mid"], Triceps: ["back", "up"], Glutes: ["back", "mid"], Hamstrings: ["back", "low"], Calves: ["back", "low"],
-};
-const CROP = { up: "26 40 148 150", mid: "26 120 148 150", low: "36 220 128 200", full: "14 0 172 460" };
-function bodySvg(side, level, opts) {
-opts = opts || {};
-const dark = document.documentElement.dataset.theme !== "light";
-const skin = dark ? "#3a3a3c" : "#d9d9de", off = dark ? "#505054" : "#c3c3ca", line = dark ? "#1c1c1e" : "#f7f7f5";
-const blue = v => { const t = Math.max(0, Math.min(1, v)); const a = [37, 72, 160], b = [79, 140, 255]; return "rgb(" + a.map((x, i) => Math.round(x + (b[i] - x) * t)).join(",") + ")"; };
-const fill = m => { if (opts.only) return opts.only.includes(m) ? "#3b7bff" : off; const v = level ? level[m] || 0 : 0; return v > 0 ? blue(v) : off; };
-const parts = BODY[side].map(p => '<path d="' + p.d + '" fill="' + fill(p.m === "Tibialis" || p.m === "Serratus" ? "-" : p.m) + '" stroke="' + line + '" stroke-width="1.6" stroke-linejoin="round"/>').join("");
-const half = '<path d="' + BODY.base[side] + '" fill="' + skin + '"/>' + parts;
-const head = '<ellipse cx="100" cy="30" rx="16" ry="22" fill="' + skin + '"/>';
-const vb = opts.crop ? CROP[opts.crop] : CROP.full;
-return '<svg class="body" viewBox="' + vb + '" xmlns="http://www.w3.org/2000/svg">' + head + '<g>' + half + '</g><g transform="translate(200 0) scale(-1 1)">' + half + "</g></svg>";
-}
+const ALL_MUSCLES = ["Chest", "Upper Back", "Lats", "Traps", "Front Delts", "Side Delts", "Rear Delts", "Biceps", "Triceps", "Forearms", "Neck",
+"Abs", "Obliques", "Lower Back", "Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 const kgTxt = k => (Math.round(k * 100) / 100).toString();
 function snap(kg, step, dir) {
 if (!step) return Math.max(0, Math.round(kg * 2) / 2);
@@ -969,6 +881,7 @@ ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
 const APP_VERSION = "15.56";
+const DEMO = /[?&]demo=1/.test(location.search);   // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -1322,12 +1235,6 @@ if (Date.now() - HAPTAP < 250) return;   // his tap has just played one
 if (!hapticEl) { hapticEl = document.createElement("label"); hapticEl.setAttribute("aria-hidden", "true"); hapticEl.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden"; hapticEl.className = "hp0"; hapticEl.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(hapticEl); }
 hapticEl.click();
 } catch (_) {}
-}
-function applyTheme() {
-const t = (S && S.settings.theme) || "dark", r = t === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t;
-document.documentElement.dataset.theme = r;
-try { localStorage.setItem("nitfit:theme", r); } catch (_) {}
-const m = $('meta[name="theme-color"]'); if (m) m.content = r === "light" ? "#fbfbf9" : "#181818";
 }
 let SHEET = null;
 function openSheet(title, sub, html, opts) {
@@ -1693,8 +1600,6 @@ if (!gap && (typing || g >= 80) && fixGap.last) gap = fixGap.last; if (gap) fixG
 document.documentElement.style.setProperty("--vgap", gap + "px"); document.documentElement.classList.toggle("gapfix", gap > 0);
 }
 const npPad = () => '<div class="nppad"></div>';
-let DEMO = /[?&]demo=1/.test(location.search);
-const NF_DEMO = DEMO;
 const dhash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; };
 function demoStart(exId) {
 const e = getEx(exId) || {}, eq = e.eq || "";
@@ -2439,7 +2344,7 @@ const hw = (pill.hw + (lens.hw - pill.hw) * p) * q, hh = (pill.hh + (lens.hh - p
 const cx = Math.max(hw - 6, Math.min(D.W - hw + 6, S.x));
 const pa = D.paHi ? (t => 1 - t * t * (3 - 2 * t))(Math.max(0, Math.min(1, (A - D.paLo) / (D.paHi - D.paLo)))) : Math.max(0, 1 - A * 2.2);
 return { cx, hw, hh, A, PA: pa, mag: 1 + (D.mag == null ? .16 : D.mag) * A, ref: (8 * A + Math.min(9, sp * .004)) * (D.refK || 1),
-band: (D.light ? .15 : .42) * A, rim: Math.min(1, (D.rimLo ? Math.max(0, A - D.rimLo) / (1 - D.rimLo) : A) * 1.35) * (D.rimK || 1), sh: A * (D.shK || 1),
+band: .42 * A, rim: Math.min(1, (D.rimLo ? Math.max(0, A - D.rimLo) / (1 - D.rimLo) : A) * 1.35) * (D.rimK || 1), sh: A * (D.shK || 1),
 ca: D.dim ? 1 - D.dim * Math.max(0, Math.min(1, (1 - q) / .15)) : 1, ch: (D.chroma || 0) * A };
 }
 function draw() {
@@ -2536,7 +2441,6 @@ window.addEventListener("resize", () => lgBuild());
 if (window.ResizeObserver) new ResizeObserver(() => { if (!LG.run && cap.offsetWidth && (!LG.ready || lgSig() !== LG.sig)) lgBuild(); }).observe(cap);   // 15.53 speed: the bar goes away under every page; coming back at the same size it needs no new pictures
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(() => { if (!LG.run && lgSig() !== LG.sig) lgBuild(); }, 400); });
 [600, 1800].forEach(t => setTimeout(() => { if (!LG.run && lgSig() !== LG.sig) lgBuild(); }, t));
-new MutationObserver(() => lgBuild()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 } catch (err) { console.error(err); LG.ok = false; }
 }
 const LGIMG = {};
@@ -2555,7 +2459,7 @@ LG.cv.style.cssText = "left:" + -M + "px;top:" + -M + "px;width:" + (W0 + 2 * M)
 const cvr = LG.cv.getBoundingClientRect(), sc = cvr.width / (W0 + 2 * M) || 1, cr = { left: cvr.left + M * sc, top: cvr.top + M * sc };
 const W = W0, H = H0, dpr = Math.min(3, devicePixelRatio || 1), CW = W + 2 * M, CH = H + 2 * M;
 const cs = getComputedStyle($("#tabs")), acc = cs.getPropertyValue("--gacc").trim() || "#3E9BFF";
-const btns = tabBtns(), txt = cs.getPropertyValue("--gltext").trim() || "#f5f5f7", light = document.documentElement.dataset.theme === "light";
+const btns = tabBtns(), txt = cs.getPropertyValue("--gltext").trim() || "#f5f5f7";
 const rel = el => { const r = el.getBoundingClientRect(); return { x: (r.left - cr.left) / sc + M, y: (r.top - cr.top) / sc + M, w: r.width / sc, h: r.height / sc }; };
 const draw = async (inLens, onIdx, rest) => {
 const c = document.createElement("canvas"); c.width = Math.round(CW * dpr); c.height = Math.round(CH * dpr); const x = c.getContext("2d"); x.scale(dpr, dpr);
@@ -2567,7 +2471,7 @@ x.font = ls.fontWeight + " " + ls.fontSize + " " + ls.fontFamily; if ("letterSpa
 x.textAlign = "center"; x.fillStyle = color;
 const mk = document.createElement("span"); mk.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline"; l.appendChild(mk);
 const base = (mk.getBoundingClientRect().top - cr.top) / sc + M; mk.remove();
-if (!inLens) { x.shadowColor = light ? "rgba(255,255,255,.6)" : "rgba(0,0,0,.35)"; x.shadowBlur = 8 * dpr; }
+if (!inLens) { x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 8 * dpr; }
 x.fillText(l.textContent, lr.x + lr.w / 2, base); x.shadowColor = "transparent"; x.shadowBlur = 0;
 }
 return createImageBitmap(c);
@@ -2577,7 +2481,7 @@ const B = await draw(true, -1); if (my !== LGBUILD) return;
 LG.sig = lgSig();
 const pillEl = $("#tabs .pill"), pcs = pillEl ? getComputedStyle(pillEl).backgroundColor : "rgba(8,8,10,.62)";
 const num = s => (s.match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number), pv = num(pcs);
-const d = { W, H, CW, CH, M, dpr, pw: Math.round(CW * dpr), ph: Math.round(CH * dpr), light, tabW: btns[0].offsetWidth, pillH: pillEl ? pillEl.offsetHeight : 50,
+const d = { W, H, CW, CH, M, dpr, pw: Math.round(CW * dpr), ph: Math.round(CH * dpr), tabW: btns[0].offsetWidth, pillH: pillEl ? pillEl.offsetHeight : 50,
 tint: (v => [v[0] / 255, v[1] / 255, v[2] / 255, v.length > 3 ? v[3] : 1])(num(cs.getPropertyValue("--gl")) ), pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
 centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2) };
 Object.assign(LG, d);
@@ -2656,7 +2560,7 @@ const A = [], R = []; for (let i = 0; i < btns.length; i++) { A.push(await draw(
 const B = await draw("b", -1);
 if (my !== LGS.b || !seg.isConnected || LGS.run) { A.concat(R, [B]).forEach(b => b.close && b.close()); return; }
 const num = s => (String(s).match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number), pv = num(th ? getComputedStyle(th).backgroundColor : "rgb(92,92,97)");
-const d = { W, H, CW, CH, M, dpr, pw: Math.round(CW * dpr), ph: Math.round(CH * dpr), light: false,
+const d = { W, H, CW, CH, M, dpr, pw: Math.round(CW * dpr), ph: Math.round(CH * dpr),
 tabW: btns[0].offsetWidth, pillH: th ? th.offsetHeight : H - 4,
 lw: .595, lh: .595, refK: .55, mag: 0, rimK: .4, rimLo: .45, shK: .6, dim: .35, chroma: .12, paLo: .35, paHi: .85,
 tint: (v => [v[0] / 255, v[1] / 255, v[2] / 255, .9])(num(getComputedStyle(seg).backgroundColor)), pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
@@ -2707,7 +2611,6 @@ let q = 0; const later = LGS.later = ms => { clearTimeout(q); q = setTimeout(lgs
 new MutationObserver(() => later(LGS.key ? 60 : 520)).observe(pg, { childList: true, attributes: true, attributeFilter: ["class"] });   // the first pictures are drawn when the page has stopped sliding
 if (window.ResizeObserver) new ResizeObserver(() => later(120)).observe(pg);
 addEventListener("resize", () => later(150));
-new MutationObserver(() => { LGS.sig = ""; later(60); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 document.addEventListener("visibilitychange", () => { if (LGS.run || LGS.G) { LGS.G = null; lgsMsg({ t: "stop" }); lgsEnd(); } if (document.visibilityState === "visible") later(400); });
 later(300);
 })();
@@ -2729,11 +2632,10 @@ if (m && cur && m[1] !== cur[1] && !(typeof activeSession === "function" && acti
 });
 async function boot() {
 try { await coreBoot(); } catch (e) { bootDone(); $("#main").innerHTML = '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>'; return; }
-applyTheme(); if (typeof n4boot === "function") n4boot(); render(); bindCompact($("#main")); tabsGlass();
+if (typeof n4boot === "function") n4boot(); render(); bindCompact($("#main")); tabsGlass();
 requestAnimationFrame(bootDone);
 try { const r = JSON.parse(localStorage.getItem("nitfit:rest") || "null"); if (r && r.end > Date.now()) { REST = r; restIv = setInterval(paintRest, 250); } } catch (_) {}
 if (activeSession()) { PAGE = { kind: "log" }; renderPage(); }
-try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (S.settings.theme === "system") { applyTheme(); render(); } }); } catch (_) {}
 if (KV.token) syncNow(true);
 if ("serviceWorker" in navigator && isStandalone()) navigator.serviceWorker.register("sw.js").catch(() => {});
 setInterval(() => { const s = activeSession(); if (!s) return; const P = pauseOf(s), t = fmtClock(elapsed(s)); ["#clock", "#mclock"].forEach(q => { const el = $(q); if (el) { el.textContent = t; el.classList.toggle("paused", !!P.at); } }); }, 1000);
@@ -3016,7 +2918,6 @@ const st = n4st(k), r0 = st.r; st.r = "D"; st.pick = null; return openPage({ kin
 }
 openPage({ kind: k });
 };
-ACT.n4soon = () => toast("Not built yet");
 ACT.n4r = el => { const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); if (st.r === el.dataset.r) return; st.r = el.dataset.r; st.pick = null; haptic(); n4redraw(); };
 ACT.n4avg = () => {
 const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); st.avg = !st.avg; haptic();
@@ -4328,7 +4229,7 @@ if (sig === LV_SIG) return; LV_SIG = sig;
 const D = lvDays(), T = N4REAL;
 Object.keys(N4DAY).forEach(d => { const r = N4DAY[d]; Object.assign(r, { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0 }); delete r.pl; });
 Object.keys(D).forEach(d => {
-const r = N4DAY[d] = N4DAY[d] || (NF_DEMO ? { k: 300, kt: 1100, st: 4000, di: 2.9, el: 10 } : { k: 0, kt: 0, st: 0, di: 0, el: 0 }), day = D[d], ses = Object.values(day.ses);
+const r = N4DAY[d] = N4DAY[d] || (DEMO ? { k: 300, kt: 1100, st: 4000, di: 2.9, el: 10 } : { k: 0, kt: 0, st: 0, di: 0, el: 0 }), day = D[d], ses = Object.values(day.ses);
 const per = {}; day.sets.forEach(x => { per[x.exId] = (per[x.exId] || 0) + 1; });
 const main = ses.sort((a, b) => sessionSets(b.id).length - sessionSets(a.id).length)[0];
 const plan = main && main.items ? main.items.reduce((a, it) => a + (it.n || it.sets || 0), 0) : 0;
@@ -4338,7 +4239,7 @@ r.h = main ? new Date(sesTime(main).a).getHours() : 7; r.m = ses.reduce((a, s) =
 const sc = typeof brainDayScore === "function" ? brainDayScore(d) : null;
 r.f = sc ? sc.total / 100 : (plan ? Math.min(1, r.s / plan) : Math.min(1, r.s / 18)); r.sc = sc;
 });
-if (!NF_DEMO) { const ks = Object.keys(D).sort(); if (ks.length) for (let d = ks[0]; d <= T; d = n4add(d, 1)) if (!N4DAY[d]) N4DAY[d] = { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0, k: 0, kt: 0, st: 0, di: 0, el: 0 }; }
+if (!DEMO) { const ks = Object.keys(D).sort(); if (ks.length) for (let d = ks[0]; d <= T; d = n4add(d, 1)) if (!N4DAY[d]) N4DAY[d] = { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0, k: 0, kt: 0, st: 0, di: 0, el: 0 }; }
 const dk = typeof brainQueue === "function" ? brainQueue(T, 1)[0] : dayKeyFor(T), tr = N4DAY[T];
 if (tr && !tr.s && dk && planFor(dk).length) tr.pl = { t: LV_KIND(dk), x: planFor(dk).length };
 Object.keys(N4XH).forEach(k => delete N4XH[k]); Object.keys(N4XMUS).forEach(k => delete N4XMUS[k]);
@@ -4483,7 +4384,7 @@ function lvBelow(kind, mus, day) {   // day: only the D list, for that day
 const out = {}, make = r => {
 const ds = day ? [day] : lvRangeDays(r), t = day && day !== N4REAL ? lvDay(day) : LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
 const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
-if (!NF_DEMO && !ses && !ex) return kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="pictures/cards/' + mus + '-large.webp" alt=""></div>' : "";   // 15.27: nothing logged, no list
+if (!DEMO && !ses && !ex) return kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="pictures/cards/' + mus + '-large.webp" alt=""></div>' : "";   // 15.27: nothing logged, no list
 if (kind === "mus") return (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="pictures/cards/' + mus + '-large.webp" alt=""></div>' : "")
 + '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
 if (kind === "work") return '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>";
@@ -4500,7 +4401,7 @@ location.reload();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lvNewDay(); });
 setInterval(lvNewDay, 20000);
 (function lvWeighFill() {
-if (!NF_DEMO) return;   // 15.27: no sample weigh-ins without ?demo=1
+if (!DEMO) return;   // 15.27: no sample weigh-ins without ?demo=1
 const ks = Object.keys(N4WT).sort(); let d = ks[ks.length - 1], v = N4WT[d]; const T = window.N4REAL;
 while ((d = n4add(d, 1)) < T) { let a = (+d.replace(/-/g, "") * 2654435761) >>> 0; const r = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
 if (r() < .22) continue; v = Math.round((v + .012 + (r() - .5) * .5) * 10) / 10; N4WT[d] = v; }
@@ -4571,7 +4472,7 @@ const svg = '<svg class="n4-scg" viewBox="0 0 318 220" preserveAspectRatio="none
 + '<text x="3.0" y="215" class="n4-sct">' + lab(0) + '</text><text x="164.3" y="215" class="n4-sct" text-anchor="middle">' + lab(15) + '</text><text x="315.0" y="215" class="n4-sct" text-anchor="end">' + lab(29) + "</text></svg>";
 return card(r.label, r.value, avg.toFixed(1), svg);
 }
-if (!NF_DEMO) {
+if (!DEMO) {
 Object.keys(N4WT).forEach(k => delete N4WT[k]);
 Object.keys(N4DAY).forEach(d => { Object.assign(N4DAY[d], { k: 0, kt: 0, st: 0, di: 0, el: 0 }); delete N4DAY[d]._kb; });
 Object.keys(N4XH).forEach(k => delete N4XH[k]);

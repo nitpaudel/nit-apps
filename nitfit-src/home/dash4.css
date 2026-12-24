@@ -19,23 +19,19 @@
   --c-steps:#7FD8A0;   /* Steps: soft fresh green (15.45: Workouts and the app are lime now) */
   --c-dist:#7FD8A0;    /* Distance and elevation are part of the steps */
   --c-elev:#7FD8A0;
-  --c-weigh:#C9CED9;   /* Weigh-in (page, ruler, calendar): moon silver (15.46, his pick B). The big numbers run from light to dark silver, see dash6.css */
-  --c-weigh-up:var(--c-weigh);   /* weigh-in dot, weight went up or same */
-  --c-weigh-dn:color-mix(in oklab,var(--c-weigh) 40%,#1C1C1E);   /* weigh-in dot, weight went down */
+  --c-weigh:#C9CED9;   /* Weigh-in (page, ruler, calendar): moon silver (15.46, his pick B). The big numbers run from light to dark silver, see dash6.css */   /* weigh-in dot, weight went up or same */   /* weigh-in dot, weight went down */
   --c-scale:#FF6482;   /* Scale weight and goal weight: red */
   --c-body:var(--c-scale);   /* muscles and body sizes: exactly the Scale weight colour (15.48). The muscles in the pictures stay real red */
   --c-move:var(--c-score);   /* Calories: part of the Training score page */
   --c-pr:#E6C594;      /* PRs and Strength: champagne */
   --c-quiet:#AEB3BE;
-  --c-tab:var(--c-app);
-  --c-accent:var(--c-app);
   /* ring tracks: 15% of the colour over the card grey, measured on Apple's ring (#3D1B25 under #F9114E). The orange one is a
      deep dark orange, because a plain mix of orange and grey turns brown and looks faded */
-  --t-score:#451D0A;--t-work:var(--t-score);--t-sets:color-mix(in srgb,var(--c-sets) 15%,#1C1C1E);--t-ex:color-mix(in srgb,var(--c-ex) 15%,#1C1C1E);--t-steps:color-mix(in srgb,var(--c-steps) 15%,#1C1C1E);--t-dist:var(--t-steps);--t-elev:var(--t-steps);--t-weigh:color-mix(in srgb,var(--c-weigh) 15%,#1C1C1E);--t-body:color-mix(in srgb,var(--c-body) 16%,#1C1C1E);--t-move:var(--t-score);
+  --t-score:#451D0A;--t-work:var(--t-score);--t-sets:color-mix(in srgb,var(--c-sets) 15%,#1C1C1E);--t-ex:color-mix(in srgb,var(--c-ex) 15%,#1C1C1E);--t-weigh:color-mix(in srgb,var(--c-weigh) 15%,#1C1C1E);--t-body:color-mix(in srgb,var(--c-body) 16%,#1C1C1E);--t-move:var(--t-score);
   /* greys */
   --bg:#000;--card:#1C1C1E;--card2:#2C2C2E;--fill:#3A3A3C;
   --l1:#fff;--title:#fff;--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);
-  --sep:rgba(84,84,88,.6);--grid:rgba(235,235,245,.2);--gridv:rgba(235,235,245,.24);
+  --sep:rgba(84,84,88,.6);--gridv:rgba(235,235,245,.24);
   /* type: Apple's own font on iPhone and Mac; the closest free match elsewhere */
   --t:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",NFText,system-ui,sans-serif;
   --r:ui-rounded,"SF Pro Rounded",NFRound,-apple-system,BlinkMacSystemFont,NFText,sans-serif;
@@ -76,21 +72,13 @@
 .n4 .n4-wk .n4-wp em{position:absolute;bottom:0;left:50%}
 .n4 .n4-wk .n4-wx{display:grid;grid-template-columns:repeat(7,1fr);margin-top:4px;font:400 10px/12px var(--t);color:var(--l2);text-align:center}
 .n4 .n4-wk .n4-wx .n4-on{color:#fff;font-weight:600}/* dashboard rows */
-.n4 .n4-row{display:flex;align-items:center;justify-content:space-between;height:52px;padding:0 14px 0 16px;margin-top:10px}
-.n4 .n4-row .n4-ct{padding:0}
-.n4 .n4-row .n4-rv{display:flex;align-items:center;gap:8px}
-.n4 .n4-row .n4-rv b{font:600 17px/22px var(--r);font-variant-numeric:tabular-nums}
-.n4 .n4-row .n4-rv b small{font:500 13px/1 var(--r);color:var(--l2);margin-left:2px}
 .n4 .n4-rch{width:8px;height:13px;color:#5A5A5E;flex:none}/* dashboard: day dots and calendar dots */
 .n4 .n4-dots7{display:grid;grid-template-columns:repeat(7,1fr);margin-top:12px;text-align:center}
 .n4 .n4-dots7 span{font:400 10px/12px var(--t);color:var(--l2)}
 .n4 .n4-dots7 span.n4-on{color:#fff;font-weight:600}
 .n4 .n4-dots7 i{display:block;width:14px;height:14px;margin:4px auto 0;border-radius:50%;background:var(--fill)}
 .n4 .n4-dots7 i.n4-y{background:var(--c)}
-.n4 .n4-cal35{display:grid;grid-template-columns:repeat(7,1fr);gap:5px 0;margin-top:10px;justify-items:center}
-.n4 .n4-cal35 i{width:9px;height:9px;border-radius:50%;background:var(--fill)}.n4 .n4-cal35 i.n4-t{background:transparent;box-shadow:inset 0 0 0 1.5px var(--l2)}
-.n4 .n4-bodyc{position:absolute;right:8px;bottom:0;height:108px}
-.n4 .n4-mini .n4-big.n4-lo{position:absolute;left:16px;bottom:12px}/* tab bar: 3 tabs, centred (Nit adds liquid glass in code) */
+.n4 .n4-bodyc{position:absolute;right:8px;bottom:0;height:108px}/* tab bar: 3 tabs, centred (Nit adds liquid glass in code) */
 /* ---------- inside pages ---------- */
 .n4 .n4-pg{padding-bottom:40px}
 .n4 .n4-glow::before{content:"";position:absolute;left:0;right:0;top:0;z-index:0;pointer-events:none}
@@ -159,10 +147,7 @@
 .n4 .n4-blk .n4-bn.n4-q{color:var(--c-quiet)}/* ---------- Account sheet (from the round picture top right) ---------- */
 .n4 .n4-avatar.n4-big{width:56px;height:56px;font-size:24px;flex:none}/* ---------- 14.1 ---------- */
 .n4 .n4-ins{height:146px}
-.n4 .n4-ins .n4-bodyc{right:10px;height:104px}
-.n4 .n4-ins .n4-big.n4-lo{bottom:11px}
-.n4 .n4-cal35 i.n4-y{background:var(--c-weigh-up)}
-.n4 .n4-cal35 i.n4-dn{background:var(--c-weigh-dn)}/* scale weight card */
+.n4 .n4-ins .n4-bodyc{right:10px;height:104px}/* scale weight card */
 .n4 .n4-scw{padding:10px 16px 12px;margin-top:10px}
 .n4 .n4-scs{display:grid;grid-template-columns:1fr 1fr}
 .n4 .n4-scs span{display:flex;align-items:center;gap:6px}
@@ -290,14 +275,7 @@
 .n4 .n4-scalepg{min-height:0;display:block}
 .n4 .n4-scalepg #n4in{display:block}
 .n4 .n4-scalepg .n4-ch{height:289px}
-.n4 .n4-scalepg #n4pill{margin-top:0;padding:0}/* dashboard Workouts card: this week's workouts by kind (no graph, dots, bars or time) *//* Morning weigh-in row: a short line under the title, the weight in colour, or a Log button */
-.n4 .n4-wrow{height:64px}
-.n4 .n4-wl{display:flex;flex-direction:column;min-width:0}
-.n4 .n4-wsub{font:400 13px/18px var(--t);color:var(--l2);margin-top:1px;white-space:nowrap}
-.n4 .n4-wrow .n4-rv{gap:10px}
-.n4 .n4-wrow .n4-rv b{font:600 22px/26px var(--r)}
-.n4 .n4-wrow .n4-rv b small{font:500 13px/1 var(--r);color:var(--l2);margin-left:3px}
-.n4 .n4-wlog{height:30px;padding:0 16px;border-radius:15px;display:grid;place-items:center;background:var(--c);color:#000;font:600 15px/1 var(--t)}/* ===== 15.40 Weigh-in page, 15.42 in Apple's yellow (Nit, 24 Dec): the number, a ruler that rises in the middle, then three cards
+.n4 .n4-scalepg #n4pill{margin-top:0;padding:0}/* dashboard Workouts card: this week's workouts by kind (no graph, dots, bars or time) *//* Morning weigh-in row: a short line under the title, the weight in colour, or a Log button *//* ===== 15.40 Weigh-in page, 15.42 in Apple's yellow (Nit, 24 Dec): the number, a ruler that rises in the middle, then three cards
    built like Apple's Summary cards: thin bars on thin day lines, coloured numbers, a light corner ===== */
 .n4 .n4-wipg{position:relative;padding-bottom:calc(env(safe-area-inset-bottom) + 40px)}
 .n4 .n4-wipg::before{content:"";position:absolute;left:0;right:0;top:0;height:560px;pointer-events:none;opacity:.4;background:radial-gradient(80% 270px at 50% calc(var(--sat) + 200px),color-mix(in srgb,var(--c) 14.7%,#000) 0%,color-mix(in srgb,var(--c) 14.2%,#000) 20%,color-mix(in srgb,var(--c) 11.6%,#000) 42%,color-mix(in srgb,var(--c) 7.4%,#000) 62%,color-mix(in srgb,var(--c) 3.2%,#000) 80%,color-mix(in srgb,var(--c) 1%,#000) 92%,#000 100%)}
@@ -359,24 +337,7 @@
 .n4 .n4-ebx3 > div{flex:1}
 .n4 .n4-eb{height:34px}
 .n4 .n4-ebx{margin-top:4px}/* ===== 14.6 (Nit's review of 14.5, 13 Dec 2026) ===== */
-/* exercise detail page: two tiles, then every session with each set */
-.n4 .n4-xtl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 16px 0}
-.n4 .n4-xtl div{border-radius:17px;padding:12px 16px 14px;min-width:0}
-.n4 .n4-xtl span{display:block;font:400 13px/18px var(--t);color:var(--l2);white-space:nowrap}
-.n4 .n4-xtl b{display:block;margin-top:2px;font:600 20px/26px var(--r);font-variant-numeric:tabular-nums;color:var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.n4 .n4-xs{margin:10px 16px 0;border-radius:17px;padding:2px 0 6px}
-.n4 .n4-xsh{display:flex;align-items:center;gap:8px;padding:10px 16px 8px}
-.n4 .n4-xsh b{font:600 17px/22px var(--t);color:#fff;white-space:nowrap}
-.n4 .n4-xsh em{font-style:normal;font:600 12px/16px var(--t);background:var(--c);border-radius:8px;padding:2px 7px;white-space:nowrap}
-.n4 .n4-xsh span{margin-left:auto;font:400 13px/18px var(--t);color:var(--l2);white-space:nowrap}
-.n4 .n4-xsr{display:flex;align-items:center;gap:12px;height:40px;padding:0 16px;position:relative}
-.n4 .n4-xsr::before{content:"";position:absolute;left:52px;right:0;top:0;height:.5px;background:var(--sep)}
-.n4 .n4-xsr i{width:24px;height:24px;flex:none;border-radius:50%;background:#2C2C2E;display:grid;place-items:center;font:600 13px/1 var(--r);font-style:normal;color:var(--l2)}
-.n4 .n4-xsr b{flex:1;font:600 17px/22px var(--r);font-variant-numeric:tabular-nums;color:#fff}
-.n4 .n4-xsr b small{font:500 13px/1 var(--r);color:var(--l2);margin-left:3px}
-.n4 .n4-xsr span{font:400 17px/22px var(--r);font-variant-numeric:tabular-nums;color:var(--l2)}
-.n4 .n4-xno{margin:10px 16px 0;font:400 15px/20px var(--t);color:var(--l2)}
-.n4 .n4-xpg{padding-bottom:110px}/* scale weight Average: the curve wipes in with a soft edge and fades up, instead of a hard edge sliding across */
+/* exercise detail page: two tiles, then every session with each set *//* scale weight Average: the curve wipes in with a soft edge and fades up, instead of a hard edge sliding across */
 .n4 .n4-ch .n4-lgav{inset:-6px;clip-path:none;opacity:0;-webkit-mask-image:linear-gradient(90deg,#000 40%,transparent 60%);mask-image:linear-gradient(90deg,#000 40%,transparent 60%);
   -webkit-mask-size:250% 100%;mask-size:250% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:100% 0;mask-position:100% 0}
 .n4 .n4-ch.n4-avg .n4-lgav{opacity:1;-webkit-mask-position:0 0;mask-position:0 0}
@@ -395,7 +356,7 @@
 .n4 .n4-wcd.n4-on b{background:rgba(235,235,245,.16);color:#fff;font-weight:600}
 .n4 .n4-wcd.n4-td b{background:var(--c);color:#000;font-weight:600}
 .n4 .n4-wipg .n4-snav{padding-bottom:4px}/* speed: long lists are only drawn when they come into view */
-.n4 .n4-xs,.n4 .n4-list{content-visibility:auto;contain-intrinsic-size:auto 240px}/* ===== 14.7 (Nit, 14 Dec 2026) ===== */
+.n4 .n4-list{content-visibility:auto;contain-intrinsic-size:auto 240px}/* ===== 14.7 (Nit, 14 Dec 2026) ===== */
 /* the top Insights row (Workouts, Weigh-in) is as tall as Sets and Exercises *//* Workouts card: a bar per day, full bar = 100, the bar = that day's Training score */
 .n4 .n4-wkcard{cursor:pointer}
 .n4 .n4-wkcard .n4-big small{font:500 13px/1 var(--r);color:var(--l2);margin:0 3px 0 2px}/* Calories card, NitFit's own design */
@@ -412,7 +373,7 @@
 .n4 .n4-mbars{position:absolute;inset:0;display:grid;grid-template-columns:repeat(96,1fr);align-items:end}
 .n4 .n4-mbars i{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
 .n4 .n4-mbars em{display:block;width:1.6px;border-radius:1px}/* ===== 14.8 (Nit, 14 Dec): one movable dashboard grid; Profile; Settings in navigation blue ===== */
-.n4{--c-nav:var(--c-app);--c-sleep:#B4C2E6;--c-rec:var(--c-pr);--grpbg:#1C1C1E}
+.n4{--c-nav:var(--c-app);--c-sleep:#B4C2E6;--c-rec:var(--c-pr)}
 .n4 .n4-k-sleep{--c:var(--c-sleep);--trk:color-mix(in oklab,var(--c-sleep) 22%,#1C1C1E)}.n4 .n4-k-rec{--c:var(--c-rec)}
 .n4 .n4-dg{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-auto-flow:row dense;align-items:start}
 .n4 .n4-dg > *{margin:0!important}
@@ -550,8 +511,8 @@
    the gap (370); 30 from the title's line to the label's; numbers a little lighter; a unit is small capitals in the number's
    own colour; guide lines .67; days still to come are dim.
    ===================================================================================== */
-.n4 .n4-card,.n4 .n4-xtl div,.n4 .n4-wipg .n4-card{background:radial-gradient(130% 130% at 100% 0,#262628 0%,#212123 34%,#1C1C1E 72%)}
-.n4 .n4-xs,.n4 .n4-list,.n4 .n4-sgp{background:linear-gradient(205deg,#232325 0,#1F1F21 90px,#1C1C1E 220px)}
+.n4 .n4-card,.n4 .n4-wipg .n4-card{background:radial-gradient(130% 130% at 100% 0,#262628 0%,#212123 34%,#1C1C1E 72%)}
+.n4 .n4-list,.n4 .n4-sgp{background:linear-gradient(205deg,#232325 0,#1F1F21 90px,#1C1C1E 220px)}
 .n4 .n4-lt{color:#fff}/* ---- Home: one height, one order: title, label, number, graph ---- */
 .n4 .n4-dg .n4-mini,.n4 .n4-dg .n4-ring{height:180px;padding-top:12px}
 .n4 .n4-dg .n4-chev{top:14px}
@@ -568,11 +529,7 @@
 .n4 .n4-dg .n4-wk .n4-wx .n4-on{font-weight:700}
 .n4 .n4-dg .n4-wk .n4-wx .n4-ft{color:rgba(235,235,245,.32)}
 .n4 .n4-dg .n4-wk .n4-wx .n4-sel{color:var(--c)}
-.n4 .n4-dg .n4-bodyc{height:124px;right:8px}
-.n4 .n4-dg .n4-mini .n4-big.n4-lo{bottom:14px}
-.n4 .n4-dg .n4-cal35{margin-top:10px;gap:5px 0}
-.n4 .n4-dg .n4-cal35 i{width:9px;height:9px}
-.n4 .n4-dg .n4-cal35 i.n4-t{box-shadow:inset 0 0 0 1.5px var(--c)}/* Scale weight: two small cards and the gap */
+.n4 .n4-dg .n4-bodyc{height:124px;right:8px}/* Scale weight: two small cards and the gap */
 .n4 .n4-dg .n4-scw{height:370px;padding:12px 16px 0}
 .n4 .n4-scw .n4-cs{margin-top:8px}
 .n4 .n4-scs{margin-top:12px}
@@ -590,8 +547,7 @@
 .n4 .n4-sg .n4-mini .n4-cs,.n4 .n4-wca .n4-cs{margin-top:8px}
 .n4 .n4-sg .n4-mini .n4-big{font-weight:550;margin-top:0}
 .n4 .n4-wca{height:180px}
-.n4 .n4-wkh .n4-big,.n4 .n4-wca .n4-big,.n4 .n4-xtl b,.n4 .n4-blk .n4-bn,.n4 .n4-two .n4-bn{font-weight:550}
-.n4 .n4-xsh em{color:#000}
+.n4 .n4-wkh .n4-big,.n4 .n4-wca .n4-big,.n4 .n4-blk .n4-bn,.n4 .n4-two .n4-bn{font-weight:550}
 .n4 .n4-pill.n4-c{color:var(--c)}/* a page opened from another card keeps that card's colour (home/dash6.js): exercise pictures on a red page are lit in the same red */
 .n4 .n4-k-scale .n4-li .n4-tm img{filter:hue-rotate(-20deg) saturate(.65) brightness(1.3)}/* 15.44: the Training score page also shows the week's score, the number on the Home card */
 .n4 .n4-two.n4-scw2{margin:26px 0 0 16px;padding:0 16px 0 0;border-bottom:0}/* Average (15.49, Nit: "change it back to normal"): the button and the bar line have the page's own colour. No glow on either (15.50, Nit: "useless glow").
@@ -617,7 +573,6 @@
 
 /* app-side fixes for the new dashboard section */
 .n4 .n4-live{margin-top:10px}
-.n4 .n4-live .d2p{margin:0 0 10px}
 .n4{line-height:normal}
 /* 14.2: calendar sheet and day-change slide */
 .n4.n4-calov{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0);transition:background .38s ease}

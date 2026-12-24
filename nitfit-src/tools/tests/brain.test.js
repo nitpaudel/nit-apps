@@ -2,7 +2,7 @@
 // Part 1: rulebook Appendix C tests and edge cases on brainTarget.
 // Part 2: a clean test person (no fake data) trained for 20 weeks by following the app, checked every session.
 const path = require("path"), fs = require("fs"), vm = require("vm");
-const ctx = { console, Math, Date, JSON, Object, Array, String, Number, Set, Map, isFinite, parseFloat, structuredClone };
+const ctx = { location: { search: "" }, console, Math, Date, JSON, Object, Array, String, Number, Set, Map, isFinite, parseFloat, structuredClone };
 vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(path.join(__dirname, "../..", f), "utf8").replace(/^if \(typeof module.*$/mg, "").replace("const today = () =>", "let today = () =>"), ctx, { filename: f });
 ["app/data.js", "workout/iw.data.js", "app/coach.js", "app/brain.js", "app/core.js"].forEach(load);

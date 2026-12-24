@@ -1,16 +1,10 @@
 /*FONTS*/
-:root,html[data-theme="dark"]{ --hair:rgba(255,255,255,.08);
+:root{
   --text:#f2f2f2; --text2:#a1a1a6; --text3:#6b6b70; --inv:#ffffff; --invtext:#111111;
-  --blue:#3A8DEC; --blue2:#3A8DEC; --red:#e8453c; --gold:#e3b53b; --goldtext:#4a3600; --orange:#f0884a; --acc:#3A8DEC; --teal:#4cc3c9; --green:#5dbb73; --purple:#9b8cff;
-  --skin:#3a3a3c; --off:#505054;
+  --blue:#3A8DEC; --red:#e8453c; --gold:#e3b53b; --goldtext:#4a3600; --acc:#3A8DEC; --teal:#4cc3c9; --green:#5dbb73;
   --sat0:env(safe-area-inset-top); --sat:calc(var(--sat0) + var(--nf,0px)); --sab:env(safe-area-inset-bottom);
   --ease:cubic-bezier(.2,.9,.25,1);
   --title:"NF Title",system-ui,sans-serif;
-}
-html[data-theme="light"]{
-  --bg:#f4f4f1; --top:#fbfbf9; --card:#ffffff; --card2:#f0f0ed; --chip:#ececea; --line:#e4e4e0; --hair:rgba(0,0,0,.07);
-  --text:#1d2033; --text2:#77798a; --text3:#a7a9b3; --inv:#111111; --invtext:#ffffff;
-  --goldtext:#4a3600; --skin:#d9d9de; --off:#c3c3ca;
 }
 /* 15.52: since iOS 26 the iPhone lays its own fade and blur over the top of every app on the Home Screen, down to about 33 pt
    under the clock (measured on Nit's own screenshots: 47% there at 51 pt, 84% at 69, clear at 80). A page can't switch it off, so our
@@ -90,9 +84,6 @@ h2{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:26px 4px 12px}
 .big.red{background:none;color:var(--red)}
 
 /* ===== logging screen ===== */
-.lg-top{position:sticky;top:0;z-index:6;background:var(--bg);padding:calc(var(--sat) + 6px) 12px 0;box-shadow:0 1px 0 var(--line)}
-.strip{display:flex;gap:8px;overflow-x:auto;padding:8px 4px 0;scrollbar-width:none}
-.strip::-webkit-scrollbar{display:none}
 .st{flex:none;position:relative;padding-bottom:9px}
 .st .thumb.word{font-size:11px;font-weight:600;color:var(--text2);text-align:center;line-height:1.15;padding:4px}
 .st.on::after{content:"";position:absolute;left:6px;right:6px;bottom:0;height:3px;border-radius:2px;background:var(--text)}
@@ -236,16 +227,9 @@ h2{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:26px 4px 12px}
 .sw i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .25s var(--ease)}
 .sw.on{background:var(--inv)}
 .sw.on i{transform:translateX(20px);background:var(--bg)}
-html[data-theme="light"] .sw.on i{background:#fff}
 
 /* dashboard */
 .head .hh{margin:18px 0 10px}
-.pager{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px}
-.pager::-webkit-scrollbar{display:none}
-.pager .pg{flex:none;width:100%;scroll-snap-align:start;padding:0 20px}
-.pdots{display:flex;justify-content:center;gap:6px;margin-top:16px}
-.pdots i{width:6px;height:6px;border-radius:50%;background:var(--text3)}
-.pdots i.on{background:var(--text)}
 .ring .rv b{font-size:22px}
 .ring.bigr .rv b{font-size:28px}
 .recs{display:flex;flex-direction:column;gap:2px;min-height:230px}
@@ -292,12 +276,6 @@ html[data-theme="light"] .sw.on i{background:#fff}
 .ptabs button.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--text)}
 .sheet-tabs{position:static;margin:-6px -16px 6px}
 .dn{width:12px;height:12px;display:inline-block}
-.tipc{margin-top:14px;padding:14px 16px;border-radius:14px;background:#3a2f6b;color:#fff}
-html[data-theme="light"] .tipc{background:#e9e4ff;color:#2b2250}
-.tipc b{display:flex;gap:8px;align-items:center;font-weight:600}
-.tipc b svg{width:18px;height:18px}
-.tipc p{font-size:14px;line-height:1.45;margin-top:6px;opacity:.88}
-.tipc button{margin-top:10px;height:32px;padding:0 14px;border-radius:16px;background:rgba(255,255,255,.16);font-size:14px;font-weight:600}
 
 /* habit calendar */
 .yr{padding:14px}
@@ -427,7 +405,6 @@ span.cb{display:grid!important;place-items:center;margin-top:0;padding:0}
 .kp-grid .ks{border-radius:12px}
 .kp-grid .ks.del svg{width:28px;height:28px}
 .kp-rir .rir{font-size:16px}
-html[data-theme="light"] .kp-grid .kk{background:#ececf0}
 body.kpon #page{padding-bottom:420px}
 /* a closed pop-up is not drawn at all, so nothing can peek at the bottom */
 .dlg:not(.on){display:none}
@@ -438,11 +415,8 @@ body.kpon #page{padding-bottom:420px}
 @keyframes kpIn{from{transform:translateY(100%)}to{transform:none}}
 
 /* ===== v3.6: floating glass bars like Apple Music ===== */
-:root{--glass:rgba(40,40,42,.72);--glassline:rgba(255,255,255,.09)}
-html[data-theme="light"]{--glass:rgba(250,250,250,.78);--glassline:rgba(0,0,0,.08)}
 #tabs button{flex:1;height:56px;justify-content:center;border-radius:28px;transition:flex .38s var(--ease),opacity .2s,background .3s}
 #tabs button.on:not(.plus){background:rgba(255,255,255,.07)}
-html[data-theme="light"] #tabs button.on:not(.plus){background:rgba(0,0,0,.05)}
 #mini{height:56px;border-radius:28px;padding:6px 6px 6px 18px}
 #mini .mb{width:44px;height:44px;background:transparent}
 #mini .thumb{width:30px;height:38px}
@@ -489,9 +463,6 @@ textarea.field.note{height:auto;min-height:110px;padding:12px 14px;resize:none;l
 .ipad .ik.blank svg{width:28px;height:28px}
 .ipad .ik:active{background:#7a7a7e}
 .ipad .ik.blank:active{background:#3a3a3c}
-html[data-theme="light"] .kp.gp{background:#d1d3d9}
-html[data-theme="light"] .ipad .ik{background:#fff;color:#000}
-html[data-theme="light"] .ipad .ik.blank{background:transparent;color:#000}
 body.gpon .sheet.on{transform:translateY(calc(-1 * var(--kph, 0px)))!important;transition:transform .3s cubic-bezier(.32,.72,0,1)}
 body.gpon .sheet .sbody{padding-bottom:20px}
 .fin.gfield.act{box-shadow:inset 0 0 0 2px var(--text)!important;background:transparent}
@@ -499,11 +470,6 @@ body.gpon .sheet .sbody{padding-bottom:20px}
 /* range pills in one capsule, averaging pill beside it */
 /* tutorial card */
 /* customize dashboard */
-.dcr{display:flex;align-items:center;gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--card);position:relative;transition:transform .18s ease}
-.dcr.drag{z-index:3;transition:none;box-shadow:0 10px 30px rgba(0,0,0,.45);border-radius:12px}
-.dcr b{flex:1;font-weight:500;font-size:17px}
-.hdl{width:44px;height:40px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;touch-action:none;cursor:grab}
-.hdl i{width:22px;height:2px;border-radius:1px;background:var(--text)}
 .prompt .wbox{display:grid;place-items:center}
 /* compact bar: player shows just the clock and buttons */
 
@@ -519,17 +485,9 @@ body.gpon .sheet .sbody{padding-bottom:20px}
 :is(#main,.tpane)[data-tab="dashboard"]{background:var(--dbg)}
 .d2{font-family:var(--sf);-webkit-font-smoothing:antialiased}
 .d2 .head .title{text-transform:none;transform:none}
-.d2 .pdots{margin-top:14px;gap:7px}
-.d2 .pdots i{width:7px;height:7px;background:var(--dmute)}
-.d2 .pdots i.on{background:var(--dt)}
 .d2bk{display:flex;align-items:center;gap:10px;padding:14px 16px;font:400 15px var(--sf);color:var(--dt);text-align:left}
 .d2bk i{width:8px;height:8px;border-radius:50%;background:var(--dacc);flex:none}
 .d2bk span{margin-left:auto;color:var(--dacc)}
-.d2p{display:flex;align-items:center;text-align:left}
-.d2p .m{flex:1}
-.d2p b{display:block;color:var(--dt)}
-.d2p span:not(.wbox){display:block;color:var(--ds)}
-.d2p em{font:400 17px var(--sf);font-style:normal;color:var(--dacc)}
 .d2 .recs{margin-top:4px}
 /* v4.6 weekly workouts card */
 /* v4.7 tab bar: Instagram size, shrinks on scroll, liquid glass pill and lens */
@@ -539,7 +497,6 @@ body.gpon .sheet .sbody{padding-bottom:20px}
 #tabs .plus{background:transparent!important;margin:0;display:grid;place-items:center}
 #tabs .plus span{width:40px;height:40px;border-radius:50%;background:var(--inv);color:var(--invtext);place-items:center}
 #tabs .pill{position:absolute;left:0;z-index:0;pointer-events:none}
-html[data-theme="light"] #tabs .pill{background:rgba(0,0,0,.07)}
 #tabs .lens::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none}
 #tabs .lrow > span{top:0;height:100%}
 #tabs .lrow svg{width:26px;height:26px}
@@ -602,10 +559,6 @@ html[data-theme="light"] #tabs .pill{background:rgba(0,0,0,.07)}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 0 0 .6px rgba(255,255,255,.26),0 6px 18px rgba(0,0,0,.45);transition:transform .16s cubic-bezier(.2,.9,.3,1),width .3s,background .2s,box-shadow .2s}
 
 /* v5.1 theme colours for the new screens, light and dark */
-:root{--dav:#C7C7CC}
-html[data-theme="light"]{--dbg:#F2F2F7;--dcard:#fff;--dfill:#E5E5EA;--dt:#000;--ds:#6C6C70;--ds2:#3C3C43;--dinact:#6C6C70;--dmute:#C7C7CC;--dsep:rgba(60,60,67,.18);--dthumb:#fff;--dav:#8E8E93;--dglass:rgba(249,249,251,.74);--dpill:rgba(0,0,0,.08);--dtrk:rgba(0,0,0,.08)}
-html[data-theme="light"] #tabs .tbg{box-shadow:inset 0 0 0 .6px rgba(0,0,0,.1),inset 0 1px 0 rgba(255,255,255,.8),0 8px 26px rgba(0,0,0,.14)}
-html[data-theme="light"] #tabs .tcap.held .pill{background:rgba(255,255,255,.55);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 .6px rgba(0,0,0,.1),0 6px 18px rgba(0,0,0,.18)}
 /* more room at the sides */
 /* tab bar: about 18% smaller, centred, never touching the screen edges */
 #tabs{right:auto}
@@ -613,13 +566,10 @@ html[data-theme="light"] #tabs .tcap.held .pill{background:rgba(255,255,255,.55)
 /* v5.2 profile circle: plain line icon like the other tabs, no photo, no label */
 /* v5.3 icons: solid glyphs with a soft glass depth */
 #tabs button.on .tic svg{filter:drop-shadow(0 .6px .6px rgba(0,0,0,.45)) drop-shadow(0 0 5px rgba(255,255,255,.22))}
-html[data-theme="light"] #tabs .tic svg,html[data-theme="light"] #tabs button.on .tic svg{filter:drop-shadow(0 .5px .5px rgba(255,255,255,.9))}
 /* v5.4 */
 /* content now scrolls under the clock and battery, softly faded like Claude and Apple's own apps */
 /* more room at the sides, like Claude */
 .d2 .head{padding-left:24px;padding-right:24px}
-.d2 .pager{margin:0 -24px}
-.d2 .pager .pg{padding:0 24px}
 .d2 .body-pad{padding-left:24px;padding-right:24px}
 /* three rings: smaller, three equal columns, everything centred */
 /* tab bar: about 12% bigger, same gap above the bottom as Instagram, no shrinking on scroll */
@@ -642,8 +592,6 @@ body.gapfix{transform:none;height:100%!important}
 /* ===== v6.0 Liquid Glass, measured from Apple Fitness and Health (iOS 26) ===== */
 :root{--gacc:#3A8DEC;--glshadow:0 8px 24px rgba(0,0,0,.35);
   --glhi:rgba(120,120,126,.5);--glpill:rgba(8,8,10,.62);--gltext:#f5f5f7}
-html[data-theme="light"]{--gacc:#F04E00;--glrim:inset 0 0 0 .5px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -.5px 0 rgba(255,255,255,.5);--glshadow:0 8px 24px rgba(0,0,0,.12);
-  --glhi:rgba(255,255,255,.7);--glpill:rgba(0,0,0,.07);--gltext:#1d1d1f}
 /* bar at rest */
 #tabs .tbg{background:var(--gl)!important;-webkit-backdrop-filter:var(--glblur)!important;backdrop-filter:var(--glblur)!important;box-shadow:var(--glrim),var(--glshadow)!important;transition:background .3s,box-shadow .3s}
 #tabs .tcap{transition:transform .38s cubic-bezier(.3,1.35,.5,1)}
@@ -676,7 +624,6 @@ html[data-theme="light"]{--gacc:#F04E00;--glrim:inset 0 0 0 .5px rgba(0,0,0,.08)
 /* the muscle card floats over the body: thicker glass so the words stay easy to read */
 /* bottom sheets: glass, a bit thicker */
 .sheet{background:rgba(37,37,40,.8)!important;-webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 -10px 40px rgba(0,0,0,.4)}
-html[data-theme="light"] .sheet{background:rgba(248,248,250,.84)!important}
 #tabs .lens{overflow:hidden!important}
 #tabs .lwarp{border-radius:0;overflow:visible}
 #tabs .lrow,#tabs .lrow > span,#tabs .lrow .tlb{color:var(--gacc)!important}
@@ -687,7 +634,6 @@ html[data-theme="light"] .sheet{background:rgba(248,248,250,.84)!important}
 #mini{bottom:calc(max(18px, calc(var(--sab) - 10px)) + 68px)}
 /* see-through: almost no blur, like real glass */
 #tabs .tlb{text-shadow:0 0 8px rgba(0,0,0,.35)}
-html[data-theme="light"] #tabs .tlb{text-shadow:0 0 8px rgba(255,255,255,.6)}
 /* lighter to draw: no extra blur layers on the moving parts */
 #tabs .tcap .pill{transition:transform .32s cubic-bezier(.3,1.25,.5,1),width .25s,opacity .15s!important}
 #tabs .tcap .pill.move{animation:pillSquish .32s ease}
@@ -697,12 +643,6 @@ html[data-theme="light"] #tabs .tlb{text-shadow:0 0 8px rgba(255,255,255,.6)}
    into dark curved bands at the top and bottom, and a thin rainbow runs round the rim.
    The bar under the lens is cut out so nothing shows twice. */
 #tabs .lens{background:var(--glhi)!important}
-html[data-theme="light"] #tabs .lens{background:var(--glhi)!important;
-  box-shadow:inset 0 0 0 .75px rgba(0,0,0,.12),
-    inset 0 11px 7px -8px rgba(0,0,0,.22),inset 0 -11px 7px -8px rgba(0,0,0,.22),
-    inset 0 3px 2px -2px rgba(185,120,255,.6),inset 0 -3px 2px -2px rgba(80,200,255,.55),
-    inset 5px 0 5px -4px rgba(120,255,170,.35),inset -5px 0 5px -4px rgba(255,110,190,.35),
-    0 8px 22px rgba(0,0,0,.12)!important}
 #tabs .lens::after{background:radial-gradient(60% 40% at 30% 18%,rgba(255,255,255,.14),transparent 70%)!important}
 #tabs .lwarp{background:none!important}
 #tabs.held .tcap > .tbg,#tabs.held .tcap > button[data-tab]{
@@ -731,11 +671,6 @@ html[data-theme="light"] #tabs .lens{background:var(--glhi)!important;
   --gxrim:inset 0 0 0 .6px rgba(255,255,255,.16),inset 1.2px 1.6px 1px -1px rgba(255,255,255,.5),inset -1.2px -1.6px 1px -1px rgba(255,255,255,.2),inset 0 -10px 14px -12px rgba(255,255,255,.14);
   --gxrimhi:inset 0 0 0 .7px rgba(255,255,255,.3),inset 1.4px 1.8px 1px -1px rgba(255,255,255,.7),inset -1.4px -1.8px 1px -1px rgba(255,255,255,.3),inset 0 -12px 16px -12px rgba(255,255,255,.22);
   --gxsh:0 6px 18px rgba(0,0,0,.30)}
-html[data-theme="light"]{--gx:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.25) 55%,rgba(255,255,255,.4)),rgba(255,255,255,.30);
-  --gxhi:linear-gradient(180deg,rgba(255,255,255,.8),rgba(255,255,255,.5)),rgba(255,255,255,.5);
-  --gxrim:inset 0 0 0 .6px rgba(0,0,0,.08),inset 1.2px 1.6px 1px -1px rgba(255,255,255,.95),inset -1.2px -1.6px 1px -1px rgba(255,255,255,.6);
-  --gxrimhi:inset 0 0 0 .7px rgba(0,0,0,.1),inset 1.4px 1.8px 1px -1px #fff,inset -1.4px -1.8px 1px -1px rgba(255,255,255,.8);
-  --gxsh:0 6px 18px rgba(0,0,0,.12)}
 .head .ib:not(.inv):not(.plain),.navr .ib,.b3home{background:var(--gx)!important;box-shadow:var(--gxrim),var(--gxsh)!important;
   -webkit-backdrop-filter:var(--glblur)!important;backdrop-filter:var(--glblur)!important;color:var(--gltext)}
 .head .ib,.navr .ib,.b3home{transition:transform .5s cubic-bezier(.25,1.7,.4,1),background .25s,box-shadow .25s!important;will-change:transform}
@@ -750,22 +685,19 @@ html[data-theme="light"]{--gx:linear-gradient(180deg,rgba(255,255,255,.55),rgba(
 /* v8.4: brighter, clearer bar glass, closer to Apple's */
 :root{--gl:rgba(92,92,98,.30);--glblur:saturate(170%);
   --glrim:inset 0 0 0 .6px rgba(255,255,255,.17),inset 0 1px .5px rgba(255,255,255,.24),inset 0 -1px .5px rgba(255,255,255,.09)}
-html[data-theme="light"]{--gl:rgba(255,255,255,.45)}
 
 
 /* v9.5: clear glass, no blur, nothing drawn inside the bar. The page shows straight through it. */
-html[data-theme="light"]{--glblur:saturate(160%)}
 #tabs .tcap > .tbg{background:var(--gl)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:var(--glrim),var(--glshadow)!important}
 html.barwait #tabs{opacity:0!important;transition:none!important}
 
 
 /* v10.0 Nit's dashboard, built from his own design. True black, Apple type, one gutter. */
 :root{
-  --dacc:#3A8DEC;--dring:rgba(58,141,236,.22);--dband:#5C2B2B}
-:root,html[data-theme="dark"]{--bg:#000;--top:#000;--card:#1C1C1E;--card2:#2C2C2E;--chip:#2C2C2E;--line:#2C2C2E;
-  --dbg:#000;--dcard:#1C1C1E;--dfill:#2C2C2E;--dt:#fff;--ds:#8E8E93;--ds2:#AEAEB2;--dinact:#9B9BA1;--dmute:#48484A;
-  --dsep:rgba(84,84,88,.5);--dthumb:#636366;--dglass:rgba(44,44,46,.64);--dpill:rgba(0,0,0,.42);--dtrk:rgba(229,229,234,.14)}
-html[data-theme="light"]{--dring:rgba(169,236,58,.18);--dband:#E7C7C7}
+  --dacc:#3A8DEC}
+:root{--bg:#000;--top:#000;--card:#1C1C1E;--card2:#2C2C2E;--chip:#2C2C2E;--line:#2C2C2E;
+  --dbg:#000;--dcard:#1C1C1E;--dfill:#2C2C2E;--dt:#fff;--ds:#8E8E93;--ds2:#AEAEB2;--dmute:#48484A;
+  --dsep:rgba(84,84,88,.5)}
 
 /* one gutter, everything lines up */
 .dsv{display:block}
@@ -778,8 +710,6 @@ html[data-theme="light"]{--dring:rgba(169,236,58,.18);--dband:#E7C7C7}
 /* empty states and tile bodies */
 
 /* weigh-in row */
-.d2p .wbox{background:var(--dfill);color:var(--ds)}
-.d2p .wbox i{font-style:normal;color:var(--ds)}
 
 /* ===== training score page ===== */
 .sp{font-family:var(--sf);-webkit-font-smoothing:antialiased;background:var(--dbg);min-height:100%}
@@ -790,19 +720,12 @@ html[data-theme="light"]{--dring:rgba(169,236,58,.18);--dband:#E7C7C7}
 /* v10.1 Nit's detail pages, home screen corrections */
 /* nothing blurs the title any more */
 .topfade{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html[data-theme="light"] .topfade{background:linear-gradient(to bottom,var(--dbg) 0%,var(--dbg) 70%,transparent 100%)}
 /* one gutter for every single block */
 .d2 .head{padding:calc(var(--sat) + 14px) 20px 2px}
-.d2bk,.d2p{width:100%;margin-left:0;margin-right:0}
+.d2bk{width:100%;margin-left:0;margin-right:0}
 /* training score card: smaller, thicker ring */
 /* Active program / All workouts: a curved pill, not a box */
 /* weigh-in row */
-.d2p{gap:10px}
-.d2p .m{min-width:0}
-.d2p b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.d2p span:not(.wbox){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.d2p .wbox{flex:none;width:92px;height:40px;border-radius:11px;font:600 17px var(--sfr)}
-.d2p .wbox i{font:500 13px var(--sf)}
 /* muscle card: number left, body right, both sitting on the same line */
 
 /* ===== detail pages ===== */
@@ -829,7 +752,6 @@ html[data-theme="light"] .topfade{background:linear-gradient(to bottom,var(--dbg
   transition:color .22s,transform .3s cubic-bezier(.32,1.25,.5,1)}
 .rsg button.on{color:var(--dt)}
 .rsg.held button.on{transform:scale(1.08)}
-html[data-theme="light"] .rsg .rth{background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.14)}
 /* total block */
 .npt{padding:22px 20px 0}
 .npt > span{display:block;font:400 15px var(--sf);color:var(--ds)}
@@ -885,7 +807,6 @@ html[data-theme="light"] .rsg .rth{background:#fff;box-shadow:0 2px 6px rgba(0,0
 /* workouts habit grid fills the same box */
 /* muscle: picture on top right, count bottom left in line with every other number */
 /* weigh-in box: the number sits dead centre */
-.d2p .wbox{display:grid;grid-auto-flow:column;gap:4px;align-items:baseline;align-content:center;justify-content:center}
 
 /* v10.4b the body picture stays inside the card */
 
@@ -904,10 +825,9 @@ html[data-theme="light"] .rsg .rth{background:#fff;box-shadow:0 2px 6px rgba(0,0
 
 /* v10.7 Apple spacing, type and material. Everything on a 4pt rhythm. */
 /* --- cards read as a material, not a flat rectangle --- */
-.d2p,.d2bk{
+.d2bk{
   background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012) 38%,rgba(255,255,255,0)),var(--dcard);
   box-shadow:inset 0 .5px 0 rgba(255,255,255,.085),inset 0 0 0 .5px rgba(255,255,255,.035)}
-html[data-theme="light"] .d2p,html[data-theme="light"] .d2bk{background:var(--dcard);box-shadow:0 1px 3px rgba(0,0,0,.07)}
 .press{transition:transform .1s ease-out}
 .press:active{transform:scale(.975)}
 @media (prefers-reduced-motion:reduce){.press:active{transform:none}}
@@ -922,10 +842,7 @@ html[data-theme="light"] .d2p,html[data-theme="light"] .d2bk{background:var(--dc
 /* --- body metrics, Apple's Steps card --- */
 
 /* --- section rhythm --- */
-.d2bk,.d2p{margin-top:12px;border-radius:18px}
-.d2p{padding:14px 16px}
-.d2p b{font:600 17px/1.25 var(--sf);letter-spacing:-.009em}
-.d2p span:not(.wbox){font:400 14px/1.3 var(--sf);margin-top:2px}
+.d2bk{margin-top:12px;border-radius:18px}
 
 /* v10.7b body picture gets its own corner so it is never clipped */
 
@@ -953,11 +870,9 @@ html[data-theme="light"] .d2p,html[data-theme="light"] .d2bk{background:var(--dc
 #page .body-pad{padding-bottom:calc(var(--barb) + 72px)}
 
 /* ===== v11.2 Apple semantic colour. One colour per data type, blue only for navigation. ===== */
-:root{--sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
-      --sfr:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif}
+:root{--sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif}
 :is(#main,.tpane)[data-tab="dashboard"]{
-  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif;
-  --sfr:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif}
+  --sf:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",system-ui,sans-serif}
 h1{letter-spacing:-.37px}
 
 /* one colour per data type */
@@ -1020,8 +935,8 @@ body.pageon .topfade{display:block!important}
 body:not(.anyscroll) .topfade{display:none!important}
 body.anyscroll .topfade{display:block!important;opacity:1}
 /* Apple's header buttons: bigger, brighter icons, real glass */
-.d2 .head .ib,.pf .head .ib,.nph .bk{color:#fff}
-.d2 .head .ib svg,.pf .head .ib svg,.nph .bk svg{stroke-width:2.4}
+.d2 .head .ib,.pf .head .ib{color:#fff}
+.d2 .head .ib svg,.pf .head .ib svg{stroke-width:2.4}
 /* Apple's secondary text reads lighter than ours did */
 :is(#main,.tpane)[data-tab="dashboard"],#page{--ds:#9E9EA4;--ds2:#C2C2C7}
 /* the exercise rows are buttons now */

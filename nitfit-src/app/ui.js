@@ -81,12 +81,6 @@ function haptic() {
     hapticEl.click();
   } catch (_) {}
 }
-function applyTheme() {
-  const t = (S && S.settings.theme) || "dark", r = t === "system" ? (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark") : t;
-  document.documentElement.dataset.theme = r;
-  try { localStorage.setItem("nitfit:theme", r); } catch (_) {}
-  const m = $('meta[name="theme-color"]'); if (m) m.content = r === "light" ? "#fbfbf9" : "#181818";
-}
 
 // ----- sheets -----
 let SHEET = null;
@@ -523,9 +517,7 @@ const npPad = () => '<div class="nppad"></div>';
 // Lives in memory only. Nothing is ever written to the event log, so your real
 // backup is untouched and switching it off puts the app straight back to empty.
 // 15.27 (Nit, 21 Dec): the app starts plain, like a brand new user. Sample weeks only come with the
-// hidden test switch ?demo=1 in the address. NF_DEMO tells every other file the same.
-let DEMO = /[?&]demo=1/.test(location.search);
-const NF_DEMO = DEMO;
+// hidden test switch ?demo=1 in the address.
 const dhash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) / 4294967295; };
 function demoStart(exId) {
   const e = getEx(exId) || {}, eq = e.eq || "";
@@ -1349,7 +1341,7 @@ function lgCore(post) {
     const cx = Math.max(hw - 6, Math.min(D.W - hw + 6, S.x));
     const pa = D.paHi ? (t => 1 - t * t * (3 - 2 * t))(Math.max(0, Math.min(1, (A - D.paLo) / (D.paHi - D.paLo)))) : Math.max(0, 1 - A * 2.2);
     return { cx, hw, hh, A, PA: pa, mag: 1 + (D.mag == null ? .16 : D.mag) * A, ref: (8 * A + Math.min(9, sp * .004)) * (D.refK || 1),
-      band: (D.light ? .15 : .42) * A, rim: Math.min(1, (D.rimLo ? Math.max(0, A - D.rimLo) / (1 - D.rimLo) : A) * 1.35) * (D.rimK || 1), sh: A * (D.shK || 1),
+      band: .42 * A, rim: Math.min(1, (D.rimLo ? Math.max(0, A - D.rimLo) / (1 - D.rimLo) : A) * 1.35) * (D.rimK || 1), sh: A * (D.shK || 1),
       ca: D.dim ? 1 - D.dim * Math.max(0, Math.min(1, (1 - q) / .15)) : 1, ch: (D.chroma || 0) * A };
   }
   function draw() {
@@ -1451,7 +1443,6 @@ function lgInit() {
     if (window.ResizeObserver) new ResizeObserver(() => { if (!LG.run && cap.offsetWidth && (!LG.ready || lgSig() !== LG.sig)) lgBuild(); }).observe(cap);   // 15.53 speed: the bar goes away under every page; coming back at the same size it needs no new pictures
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(() => { if (!LG.run && lgSig() !== LG.sig) lgBuild(); }, 400); });
     [600, 1800].forEach(t => setTimeout(() => { if (!LG.run && lgSig() !== LG.sig) lgBuild(); }, t));
-    new MutationObserver(() => lgBuild()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   } catch (err) { console.error(err); LG.ok = false; }
 }
 const LGIMG = {};
@@ -1470,7 +1461,7 @@ async function lgBuild() {
   const cvr = LG.cv.getBoundingClientRect(), sc = cvr.width / (W0 + 2 * M) || 1, cr = { left: cvr.left + M * sc, top: cvr.top + M * sc };
   const W = W0, H = H0, dpr = Math.min(3, devicePixelRatio || 1), CW = W + 2 * M, CH = H + 2 * M;
   const cs = getComputedStyle($("#tabs")), acc = cs.getPropertyValue("--gacc").trim() || "#3E9BFF";
-  const btns = tabBtns(), txt = cs.getPropertyValue("--gltext").trim() || "#f5f5f7", light = document.documentElement.dataset.theme === "light";
+  const btns = tabBtns(), txt = cs.getPropertyValue("--gltext").trim() || "#f5f5f7";
   const rel = el => { const r = el.getBoundingClientRect(); return { x: (r.left - cr.left) / sc + M, y: (r.top - cr.top) / sc + M, w: r.width / sc, h: r.height / sc }; };
   const draw = async (inLens, onIdx, rest) => {
     const c = document.createElement("canvas"); c.width = Math.round(CW * dpr); c.height = Math.round(CH * dpr); const x = c.getContext("2d"); x.scale(dpr, dpr);
@@ -1482,7 +1473,7 @@ async function lgBuild() {
       x.textAlign = "center"; x.fillStyle = color;
       const mk = document.createElement("span"); mk.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline"; l.appendChild(mk);
       const base = (mk.getBoundingClientRect().top - cr.top) / sc + M; mk.remove();
-      if (!inLens) { x.shadowColor = light ? "rgba(255,255,255,.6)" : "rgba(0,0,0,.35)"; x.shadowBlur = 8 * dpr; }
+      if (!inLens) { x.shadowColor = "rgba(0,0,0,.35)"; x.shadowBlur = 8 * dpr; }
       x.fillText(l.textContent, lr.x + lr.w / 2, base); x.shadowColor = "transparent"; x.shadowBlur = 0;
     }
     return createImageBitmap(c);
@@ -1492,7 +1483,7 @@ async function lgBuild() {
   LG.sig = lgSig();
   const pillEl = $("#tabs .pill"), pcs = pillEl ? getComputedStyle(pillEl).backgroundColor : "rgba(8,8,10,.62)";
   const num = s => (s.match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number), pv = num(pcs);
-  const d = { W, H, CW, CH, M, dpr, pw: Math.round(CW * dpr), ph: Math.round(CH * dpr), light, tabW: btns[0].offsetWidth, pillH: pillEl ? pillEl.offsetHeight : 50,
+  const d = { W, H, CW, CH, M, dpr, pw: Math.round(CW * dpr), ph: Math.round(CH * dpr), tabW: btns[0].offsetWidth, pillH: pillEl ? pillEl.offsetHeight : 50,
     tint: (v => [v[0] / 255, v[1] / 255, v[2] / 255, v.length > 3 ? v[3] : 1])(num(cs.getPropertyValue("--gl")) ), pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
     centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2) };
   Object.assign(LG, d);
@@ -1581,7 +1572,7 @@ async function lgsBuild(seg) {
   const B = await draw("b", -1);
   if (my !== LGS.b || !seg.isConnected || LGS.run) { A.concat(R, [B]).forEach(b => b.close && b.close()); return; }
   const num = s => (String(s).match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number), pv = num(th ? getComputedStyle(th).backgroundColor : "rgb(92,92,97)");
-  const d = { W, H, CW, CH, M, dpr, pw: Math.round(CW * dpr), ph: Math.round(CH * dpr), light: false,
+  const d = { W, H, CW, CH, M, dpr, pw: Math.round(CW * dpr), ph: Math.round(CH * dpr), 
     tabW: btns[0].offsetWidth, pillH: th ? th.offsetHeight : H - 4,
     // 15.33: sizes measured from Apple Fitness: the lens is about 19% wider than the thumb and 19% taller than the bar,
     // nothing inside it is made bigger, the rim is soft, edges split light into a faint rainbow, the landing label dims
@@ -1636,7 +1627,6 @@ function lgsScan() {
   new MutationObserver(() => later(LGS.key ? 60 : 520)).observe(pg, { childList: true, attributes: true, attributeFilter: ["class"] });   // the first pictures are drawn when the page has stopped sliding
   if (window.ResizeObserver) new ResizeObserver(() => later(120)).observe(pg);
   addEventListener("resize", () => later(150));
-  new MutationObserver(() => { LGS.sig = ""; later(60); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   document.addEventListener("visibilitychange", () => { if (LGS.run || LGS.G) { LGS.G = null; lgsMsg({ t: "stop" }); lgsEnd(); } if (document.visibilityState === "visible") later(400); });
   later(300);
 })();
@@ -1665,11 +1655,10 @@ document.addEventListener("visibilitychange", async () => {
 });
 async function boot() {
   try { await coreBoot(); } catch (e) { bootDone(); $("#main").innerHTML = '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>'; return; }
-  applyTheme(); if (typeof n4boot === "function") n4boot(); render(); bindCompact($("#main")); tabsGlass();
+  if (typeof n4boot === "function") n4boot(); render(); bindCompact($("#main")); tabsGlass();
   requestAnimationFrame(bootDone);
   try { const r = JSON.parse(localStorage.getItem("nitfit:rest") || "null"); if (r && r.end > Date.now()) { REST = r; restIv = setInterval(paintRest, 250); } } catch (_) {}
   if (activeSession()) { PAGE = { kind: "log" }; renderPage(); }
-  try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", () => { if (S.settings.theme === "system") { applyTheme(); render(); } }); } catch (_) {}
   if (KV.token) syncNow(true);
   if ("serviceWorker" in navigator && isStandalone()) navigator.serviceWorker.register("sw.js").catch(() => {});
   setInterval(() => { const s = activeSession(); if (!s) return; const P = pauseOf(s), t = fmtClock(elapsed(s)); ["#clock", "#mclock"].forEach(q => { const el = $(q); if (el) { el.textContent = t; el.classList.toggle("paused", !!P.at); } }); }, 1000);
