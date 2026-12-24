@@ -312,7 +312,7 @@ img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
 .n4.n4-rcal .n4-cmh{font:700 22px/28px var(--t);margin-bottom:8px}
 #n4cal.n4-rcal .n4-cg{row-gap:7.8px}
 #n4cal.n4-rcal .n4-cd{gap:3.4px}
-#n4cal.n4-rcal .n4-cd b{width:34px;height:34px;font:400 19px/1 var(--t);color:#fff}
+#n4cal.n4-rcal .n4-cd b{width:24px;height:24px;font:400 16.5px/1 var(--t);color:#fff}   /* 15.49: measured from Apple: 11.7 px high digits, today's circle 24 px, a row every 74 px. The rings stay as they are */
 #n4cal.n4-rcal .n4-cd svg{width:38.8px;height:38.8px;display:block;overflow:visible;visibility:visible;opacity:1}
 .n4-crg circle{fill:none}
 .n4-crg .t{stroke:color-mix(in srgb,var(--c-score) 15%,#1c1c1e)}

@@ -83,7 +83,8 @@ function lvBuckets(mon) {
   return { T, week, month, six, yr };
 }
 // minutes as Apple writes them: 43MIN, 3HR 24MIN, 142HR
-const n4hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h >= 100 ? n4fmt(Math.round(m / 60)) + "<small>hr</small>" : (h ? h + "<small>hr</small>" : "") + (r || !h ? (h ? " " : "") + r + "<small>min</small>" : ""); };
+// 15.49: 3H 33M, short enough to stand beside the count
+const n4hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h >= 100 ? n4fmt(Math.round(m / 60)) + "<small>h</small>" : (h ? h + "<small>h</small>" : "") + (r || !h ? (h ? " " : "") + r + "<small>m</small>" : ""); };
 // per page: what a day adds (v), how the heading counts (head), the unit of a bar when you pick it (pu)
 function lvPage(key, unit, dayV, headOf, opts) {
   const D = LV_D, P = N4P[key]; if (!P || !P.i) return;
@@ -174,7 +175,7 @@ function lvExRows(ds, cap, mus) {
   }).join("");
 }
 const lvSes = ds => { const all = []; ds.forEach(d => { if (LV_D[d]) Object.values(LV_D[d].ses).forEach(s => all.push(s)); }); return all.sort((a, b) => a.startTs < b.startTs ? 1 : -1); };
-const lvSesRows = ds => lvSes(ds).map(lvSesRow).join("");
+const lvSesRows = ds => lvSes(ds).reverse().map(lvSesRow).join("");   // 15.49 (Nit): D and W run like the graph, Sunday on top and the newest day at the bottom
 // 15.37 (Nit, 23 Dec): 6M and Y show one row per month; a tap opens that month's workouts on their own page
 const lvPl = (n, w) => n4fmt(n) + " " + w + (n === 1 ? "" : "s");
 function lvMonSum(ses) {
@@ -203,10 +204,10 @@ function lvWeekRows(kind) {
 }
 ACT.lvWeek = el => { haptic(); openPage({ kind: "n4mon", wk: +el.dataset.i, w: +el.dataset.w }); };
 N4V.n4mon = () => {
-  const p = PAGE.w ? "n4workouts" : "n4sets", wk = PAGE.wk != null, ds = wk ? lvWeeks()[PAGE.wk] : lvRangeDays(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m), ses = lvSes(ds), x = lvMonSum(ses);
+  const p = PAGE.w ? "n4workouts" : "n4sets", wk = PAGE.wk != null, ds = wk ? lvWeeks()[PAGE.wk] : lvRangeDays(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m), ses = wk ? lvSes(ds).reverse() : lvSes(ds), x = lvMonSum(ses);
   const v = PAGE.w ? [x.n, "workout"] : [x.sets, "set"];
   return n4wrap(p, N4P[p].h.replace(/<h1>[^<]*<\/h1>/, "<h1>" + (wk ? "Week " + (PAGE.wk + 1) : N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4)) + "</h1>").replace('<div id="app"></div>',
-    '<div class="n4-hd"><span>' + (wk ? lvSpan(ds) : "Total") + "</span><b>" + n4fmt(v[0]) + "<small>" + v[1] + (v[0] === 1 ? "" : "s") + "</small></b></div>"
+    '<div class="n4-hd"><span>' + (PAGE.w ? "Workouts" + (wk ? ", " + lvSpan(ds) : "") : wk ? lvSpan(ds) : "Total") + "</span><b>" + n4fmt(v[0]) + (PAGE.w ? "" : "<small>" + v[1] + (v[0] === 1 ? "" : "s") + "</small>") + "</b></div>"
     + '<h2 class="n4-sh">Workouts</h2><div class="n4-list">' + (ses.map(lvSesRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') + '</div><div style="height:50px"></div>'));
 };
 // going back from a month or a workout lands on the same row you left, not at the top

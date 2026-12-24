@@ -68,7 +68,7 @@ const N6STARS = { card: [[74, 30, 1.5], [91, 45, 1], [83, 59, 1], [9, 76, 1], [6
 // the soft light around the moon: none at new moon, and for a thin moon it sits on its bright side
 function n6halo(s, r) { const f = (1 - Math.cos(2 * Math.PI * s.moon)) / 2, d = (s.moon < .5 ? 1 : -1) * r * .8 * (1 - f), a = (s.south ? 162 : -18) * Math.PI / 180; return (f < .02 ? 0 : .2 + .8 * f).toFixed(2) + ";--ex:" + (d * Math.cos(a)).toFixed(1) + "px;--ey:" + (d * Math.sin(a)).toFixed(1) + "px"; }
 function n6sky(kind, on, g) {
-  const G = Object.assign({}, N6SKY[kind], g), s = n6sun(), w = n6wnow(); setTimeout(() => { n6wpause(); n6wlook(); }, 60);
+  const G = Object.assign({}, N6SKY[kind], g), s = n6sun(), w = kind === "card" ? null : n6wnow(); setTimeout(() => { n6wpause(); n6wlook(); }, 60);
   return '<div class="n6-sky n6-s' + kind + (on ? " n6-on" : "") + n6wcls(w) + '" data-g=\'' + JSON.stringify(G) + "' style=\"" + n6st(n6skyVars(G, s)) + ";--h:" + G.hz + 'px"><div class="n6-air"><u></u><b>' + N6STARS[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + n6halo(s, G.m) + '"></i><i class="n6-gr"></i><div class="n6-lo"><i class="n6-sun"></i>' + n6moon(G.m, s.moon, s.south) + '</div><div class="n6-wx">' + n6wx(w) + '</div></div></div>';
 }
 // the sky already on screen follows the clock: only CSS values change
@@ -76,7 +76,7 @@ function n6sunTick() {
   if (document.hidden) return; const L = document.querySelectorAll(".n6-sky"); if (!L.length) return; const s = n6sun();
   L.forEach(e => { const v = n6skyVars(JSON.parse(e.dataset.g), s); for (const k in v) e.style.setProperty(k, v[k]); });
 }
-setInterval(() => { n6sunTick(); if (document.querySelector(".n6-sky")) { n6wget(); if (n6won()) n6wshow(); } }, 60000);
+setInterval(() => { n6sunTick(); if (document.querySelector(".n6-spage")) { n6wget(); if (n6won()) n6wshow(); } }, 60000);
 document.addEventListener("visibilitychange", n6sunTick); addEventListener("pageshow", n6sunTick);
 
 // ---- the card on Home ----

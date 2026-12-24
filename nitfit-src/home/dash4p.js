@@ -316,7 +316,7 @@ function n4csvText(k) {
   const q = v => { v = v == null ? "" : String(v); if (/^[=+@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }, L = [];
   if (k === "kg") { const m = n4wmap(); L.push(["Date", "Weight (kg)"]); Object.keys(m).sort().forEach(d => L.push([d, m[d]])); }
   else { L.push(["Date", "Workout", "Exercise", "Set", "Weight (kg)", "Reps", "Partial reps", "Reps left"]);
-    finSessions().forEach(s => { const no = {}; sessionSets(s.id).filter(x => !x.w).forEach(x => { no[x.exId] = (no[x.exId] || 0) + 1; L.push([s.d, s.name || "", lvExName(x.exId), no[x.exId], x.kg || 0, x.reps, x.p || 0, x.rir == null ? "" : x.rir]); }); }); }
+    finSessions().forEach(s => { const no = {}; sessionSets(s.id).filter(x => !x.w).forEach(x => { no[x.exId] = (no[x.exId] || 0) + 1; L.push([s.d, s.full || s.name || "", lvExName(x.exId), no[x.exId], x.kg || 0, x.reps, x.p || 0, x.rir == null ? "" : x.rir]); }); }); }
   return "\ufeff" + L.map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
 }
 ACT.n4csvgo = async el => {

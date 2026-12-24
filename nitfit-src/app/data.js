@@ -153,7 +153,7 @@ const DAYS = {
     { ex: "cable_crunch", sets: 4, r: [10, 15], ss: "B" },
     { ex: "neck_flex", sets: 2, r: [15, 25], tip: "Light and slow." },
   ] },
-  chestA: { name: "Chest A + Shoulders + Triceps", sub: "Upper chest, side delts", cool: "chest", items: [
+  chestA: { name: "Push A", full: "Chest A + Shoulders + Triceps", sub: "Upper chest, side delts", cool: "chest", items: [
     { ex: "inc_db_press", sets: 3, r: [6, 10], tip: "Main lift. Deep stretch at the bottom, control the way down." },
     { ex: "mach_inc_press", sets: 3, r: [8, 12] },
     { ex: "pec_deck", sets: 2, r: [12, 15], tip: "Last set to failure. Add lengthened partials at the end." },
@@ -164,7 +164,7 @@ const DAYS = {
     { ex: "tri_overhead", sets: 2, r: [10, 15], ss: "B", tip: "Long head stretch. Elbows up." },
     { ex: "tri_pushdown", sets: 2, r: [12, 15], tip: "Multi bar works fine." },
   ] },
-  backA: { name: "Back A + Biceps + Traps", sub: "Your lat block, upper back", cool: "back", items: [
+  backA: { name: "Pull A", full: "Back A + Biceps + Traps", sub: "Your lat block, upper back", cool: "back", items: [
     { ex: "pulldown", sets: 3, r: [8, 12], ss: "A", tip: "Narrow neutral handle. Last set to failure, then partials with straps." },
     { ex: "straight_arm", sets: 3, r: [10, 15], ss: "A", tip: "Straight bar. Arms long, feel the lats stretch at the top." },
     { ex: "pullup", sets: 2, r: [6, 12], tip: "To failure. Full hang at the bottom." },
@@ -187,7 +187,7 @@ const DAYS = {
     { ex: "hang_leg_raise", sets: 4, r: [10, 15], ss: "B" },
     { ex: "neck_side", sets: 2, r: [15, 20], tip: "Light and slow." },
   ] },
-  chestB: { name: "Chest B + Shoulders + Arms", sub: "Chest, side delts, arms", cool: "chest", items: [
+  chestB: { name: "Push B", full: "Chest B + Shoulders + Arms", sub: "Chest, side delts, arms", cool: "chest", items: [
     { ex: "inc_smith_press", sets: 3, r: [6, 10] },
     { ex: "flat_db_press", sets: 3, r: [8, 12], tip: "Middle and lower chest." },
     { ex: "cable_fly_low", sets: 2, r: [12, 15], tip: "Upper chest. Last set to failure." },
@@ -199,7 +199,7 @@ const DAYS = {
     { ex: "hammer_curl", sets: 2, r: [10, 15], ss: "C" },
     { ex: "tri_pushdown", sets: 2, r: [12, 15], ss: "C" },
   ] },
-  backB: { name: "Back B + Chest C + Shoulders", sub: "Upper back, chest pump", cool: "back", items: [
+  backB: { name: "Upper", full: "Back B + Chest C + Shoulders", sub: "Upper back, chest pump", cool: "back", items: [
     { ex: "wide_cable_row", sets: 3, r: [8, 12], ss: "A", tip: "Wide handle, to the chest, elbows out." },
     { ex: "mach_chest_press", sets: 3, r: [12, 20], ss: "A", tip: "Pump work, close to failure. Its own lift so it does not mess with your Monday incline numbers." },
     { ex: "pulldown_close", sets: 2, r: [10, 12], ss: "B", tip: "Smallest close neutral handle." },
@@ -214,6 +214,13 @@ const DAYS = {
     { ex: "reverse_curl", sets: 2, r: [15, 20], ss: "D" },
   ] },
 };
+// 15.49 (Nit: "you are writing too much ... can't we just do push pull leg"): short names on every screen. Only what is shown: a workout in
+// the log keeps the long name it was saved with (full), and new ones are saved with it too, so the log and the day keys stay as they were
+function dayShort(n) {
+  n = String(n || ""); if (/^Back B \+ Chest/.test(n)) return "Upper";
+  const m = /^(Chest|Back)\b[A-Za-z +]*? ([ABC])\b/.exec(n); return m ? (m[1] === "Chest" ? "Push " : "Pull ") + m[2] : n;
+}
+const dayFull = dk => DAYS[dk].full || DAYS[dk].name;
 // Sunday first
 const DAYMAP = ["legsA", "chestA", "backA", "legsB", "chestB", "backB", null];
 const DAY_KEYS = ["legsA", "chestA", "backA", "legsB", "chestB", "backB"];

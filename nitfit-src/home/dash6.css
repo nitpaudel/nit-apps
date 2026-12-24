@@ -100,15 +100,24 @@
 @keyframes n6sn2{to{transform:translateY(150px)}}
 @keyframes n6sw{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
 @keyframes n6fl{0%,62%{opacity:0}62.6%{opacity:.8}63.6%{opacity:.12}64.6%{opacity:.6}68%,100%{opacity:0}}
-/* behind clouds the sun and the moon stay to be seen, only softer: full = weighed today, also in the rain */
-.n6w-cloud .n6-sun,.n6w-rain .n6-sun,.n6w-storm .n6-sun,.n6w-snow .n6-sun{opacity:calc(var(--so)*.62)}
-.n6w-fog .n6-sun{opacity:calc(var(--so)*.7)}
+/* by day (15.49): thin high cloud. Two big soft veils that slide very slowly, and the light of the sun spread out in them (gw). The sun
+   has no sharp edge there. Full = weighed today, a ring = not yet, also in the rain */
+.n6-wx > div{position:absolute;inset:0}
+.n6-wx .vl{opacity:calc((1 - var(--nt))*var(--vo,1))}
+.n6-wx .vl i{left:0;top:0;width:calc(100% + 900px);height:352px;background:linear-gradient(var(--ca),color-mix(in srgb,var(--ca) 45%,var(--cb)));opacity:.30;-webkit-mask:url(r6/veil1.webp) 0 0/900px 100% repeat-x;mask:url(r6/veil1.webp) 0 0/900px 100% repeat-x;will-change:transform;animation:n6vl 900s steps(1800) infinite}
+.n6-wx .vl i + i{height:320px;opacity:.17;-webkit-mask-image:url(r6/veil2.webp);mask-image:url(r6/veil2.webp);animation-duration:560s}
+.n6-wx .gw{left:var(--x);top:var(--y);width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--a) 30%,transparent),color-mix(in srgb,var(--z) 13%,transparent) 30%,color-mix(in srgb,var(--z) 4%,transparent) 62%,transparent);opacity:calc(var(--so)*(1 - var(--nt))*.8)}
+@keyframes n6vl{to{transform:translateX(-900px)}}
+.n6-wx .nc{opacity:var(--nt)}
+.n6w-part{--vo:.55}.n6-wx .vl i:only-child{opacity:.38;animation:none;will-change:auto}.n6w-rain,.n6w-storm{--vo:.92}.n6w-fog{--vo:.7}
+.n6w-part .gw{opacity:calc(var(--so)*(1 - var(--nt))*.55)}
+.n6w-cloud .n6-sun::before,.n6w-rain .n6-sun::before,.n6w-storm .n6-sun::before,.n6w-snow .n6-sun::before,.n6w-fog .n6-sun::before{inset:-14%;background:radial-gradient(closest-side,var(--a) 42%,color-mix(in srgb,var(--z) 62%,transparent) 68%,color-mix(in srgb,var(--z) 16%,transparent) 88%,transparent);box-shadow:none}
+.n6w-cloud .n6-sun,.n6w-snow .n6-sun{opacity:calc(var(--so)*.8)}
+.n6w-rain .n6-sun,.n6w-storm .n6-sun,.n6w-fog .n6-sun{opacity:calc(var(--so)*.6)}
 .n6w-cloud .n6-mo,.n6w-rain .n6-mo,.n6w-storm .n6-mo,.n6w-snow .n6-mo,.n6w-fog .n6-mo{opacity:calc(var(--nt)*.66)}
 .n6w .n6-air > b{opacity:0}.n6w-part .n6-air > b{opacity:calc(var(--nt)*.4)}
 .n6w-cloud .n6-air u,.n6w-rain .n6-air u,.n6w-storm .n6-air u,.n6w-snow .n6-air u{opacity:.4}
-/* the small card */
-.n6-scard .c1{width:112px;height:50px;left:-44px;top:98px}.n6-scard .c2{width:92px;height:39px;right:-30px;top:84px}
-.n6-scard .ov{top:0;height:130px;opacity:.5}.n6-scard .fg{height:96px;bottom:-18px}.n6-scard .fg.b{bottom:20px}
+.n6-spage .n6-wx .fg{opacity:calc(.24 + .18*var(--nt))}.n6-spage .n6-wx .fg.b{opacity:calc(.12 + .08*var(--nt))}
 /* nobody looks: nothing moves */
 .n6-idle .n6-wx *{animation-play-state:paused!important}
 html.n4calm .n6-wx *{animation:none!important}

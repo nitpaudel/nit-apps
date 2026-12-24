@@ -1140,7 +1140,7 @@ ACT.closePage = () => ACT.pageBack();
 ACT.start = el => {
   if (activeSession()) return ACT.resume();
   const dk = el.dataset.day, d = today();
-  addEvent("session.started", { v2: 1, dayKey: dk, name: DAYS[dk].name, items: itemsForDay(dk, d) });
+  addEvent("session.started", { v2: 1, dayKey: dk, name: dayFull(dk), items: itemsForDay(dk, d) });
   haptic(); closeSheet(); STACK = []; PAGE = { kind: "log" }; LOGI = -1; $("#page").scrollTop = 0; renderPage();
 };
 ACT.emptyWorkout = () => {

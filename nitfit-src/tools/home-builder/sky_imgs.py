@@ -46,3 +46,9 @@ def flake(a, W, H):
     for yy in range(int(cy - 7), int(cy + 8)):
         for xx in range(int(cx - 7), int(cx + 8)): a[yy % H, xx % W] = max(a[yy % H, xx % W], v * np.exp(-((xx - cx) ** 2 + (yy - cy) ** 2) / (r * r)))
 tile(480, 640, 74, drop, 'rain'); tile(480, 480, 58, flake, 'snow')
+# 15.49 (Nit: "the cloudy weather is looking very bad ... a realism kind of a thing"): by day no cloud shapes. Two very soft veils of high, thin
+# cloud: only big slow differences in light, no edges, and a little grain so a dark sky never shows steps
+def veil(gx, gy, amt, lo, hi, n, foot):
+    w, h = 600, 267; a = fbm(w, h, gx, gy, 4, .42); a = warp(a, fbm(w, h, 3, 2, 3) * 60, fbm(w, h, 3, 2, 3) * 27); y = np.mgrid[0:h, 0:w][0] / h
+    a = (a - a.min()) / (a.max() - a.min()); v = (1 - amt + amt * sm(lo, hi, a)) * (1 - sm(foot, 1, y)); v = v + rng.normal(0, .010, v.shape) * (v > .02); save(v, n, 78)
+veil(2, 3, .62, .12, .90, 'veil1', .30); veil(3, 7, .92, .30, .95, 'veil2', .42)

@@ -1,5 +1,5 @@
 // =====================================================================================
-// weather.js (15.47, Nit, 24 Dec 2026): the real weather in the sky of Weigh-in, on its card and its page.
+// weather.js (15.47, Nit, 24 Dec 2026): the real weather in the sky of the Weigh-in page (15.49: not on its card).
 // A web app can't read the iPhone's Weather app, so it asks Open-Meteo.com (free, no key, CC BY 4.0). It starts only when he taps for it
 // and the iPhone's own question about his location gets a yes. The place is rounded to 1 decimal (about 10 km) before it is sent, and
 // it stays on this phone only (N6WK): never in the log, a backup, an export or the code. At most one look every 30 minutes, never while
@@ -37,15 +37,17 @@ async function n6wget(now) {
   } catch (_) {} finally { clearTimeout(to); N6WB = 0; }
 }
 // ---- the drawing. The clouds are masks (assets/r6, tools/home-builder/sky_imgs.py), their color comes from the hour (n6skyVars) ----
-function n6wx(w, kind) {
-  if (!w || w.k === "clear") return ""; const over = '<i class="ov"></i>', q = ' style="opacity:' + (.25 + .75 * w.q).toFixed(2) + '"';
+// 15.49: by day no cloud shapes any more, only a soft hazy sky with the sun behind it (vl, gw). At night the clouds stay as they were (nc). Around
+// sunset one goes over into the other with --nt, and what can't be seen isn't there at all
+function n6wx(w) {
+  if (!w || w.k === "clear") return ""; const alt = n6sun().alt, day = alt > -9, nt = alt < -3, k = w.k, q = ' style="opacity:' + (.25 + .75 * w.q).toFixed(2) + '"';
+  const sky = (day ? '<div class="vl"><i></i>' + (/rain|storm|snow/.test(k) ? "" : "<i></i>") + '</div><i class="gw"></i>' : "") + (nt && k !== "fog" ? '<div class="nc">' + (k !== "part" ? '<i class="ov"></i>' : "") + (k === "part" || k === "cloud" ? '<i class="c1"></i><i class="c2"></i>' : "") + "</div>" : "");
   const rain = '<span class="rn"' + q + "><i></i>" + (w.q > .4 ? "<i></i>" : "") + "</span>";
-  return w.k === "part" ? '<i class="c1"></i><i class="c2"></i>' : w.k === "cloud" ? over + '<i class="c1"></i><i class="c2"></i>' : w.k === "fog" ? '<i class="fg"></i><i class="fg b"></i>'
-    : w.k === "snow" ? over + '<span class="sn"' + q + "><i></i><i></i></span>" : w.k === "storm" ? '<i class="fl"></i>' + over + rain : over + rain;
+  return (k === "storm" ? '<i class="fl"></i>' : "") + sky + (k === "fog" ? '<i class="fg"></i><i class="fg b"></i>' : k === "snow" ? '<span class="sn"' + q + "><i></i><i></i></span>" : k === "rain" || k === "storm" ? rain : "");
 }
 const n6wcls = w => w && w.k !== "clear" ? " n6w n6w-" + w.k : "";
-function n6wshow() {   // the skies on screen change in place, nothing else is drawn again
-  const w = n6wnow(); document.querySelectorAll(".n6-sky").forEach(e => { e.className = e.className.replace(/ n6w(-\w+)?(?= |$)/g, "") + n6wcls(w); const x = e.querySelector(".n6-wx"), h = n6wx(w); if (x && x.innerHTML !== h) x.innerHTML = h; });
+function n6wshow() {   // the sky on the page changes in place, nothing else is drawn again. The card on Home never shows weather (15.49)
+  const w = n6wnow(); document.querySelectorAll(".n6-spage").forEach(e => { e.className = e.className.replace(/ n6w(-\w+)?(?= |$)/g, "") + n6wcls(w); const x = e.querySelector(".n6-wx"), h = n6wx(w); if (x && x.innerHTML !== h) x.innerHTML = h; });
   if (typeof n6sunTick === "function") n6sunTick(); const l = $("#page .n6-wl"), t = n6wlab(); if (l && l.textContent !== t) l.textContent = t; n6wrow();
 }
 const n6wlab = () => { const w = n6wnow(); return w ? " · " + w.n : ""; };

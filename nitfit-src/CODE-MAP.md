@@ -408,3 +408,17 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
   `n4at`). M is 30 days in five columns of six (`n4five`). `lvRangeDays("6M")` follows the same months.
 - One workout: set boxes all one size, three to a row; more than three = the first ones plus the best one, and "+2 sets" opens the rest (`wlSets`, `wlShown`).
 - Calories on the Training score page: one soft light at 7%, before it was two that added up to 28%.
+
+## 15.49 (24 Dec 2026): Average back, one circle a day, a hazy sky by day, clear exercise numbers, short names
+
+- Average: the button and the bar line have the page's own color again, with a soft light behind the line. On a line graph the average is white and the page's line
+  steps back to 62%. Only the silver Scale weight page (opened from Weigh-in) keeps its rose average (`--av`). On an exercise page the average number stands inside the button (`n4pillT`).
+- Weigh-in, December card: `n4wmonth()` draws one small circle a day, eight to a row (28 to 31): silver = weighed, a clear ring = today, a thin ring = missed, faint = to come.
+- Weather is only on the Weigh-in page, never on the Home card (`n6sky("card")`). By day there are no cloud shapes: `.vl` = two soft veils (`r6/veil1.webp`, `veil2.webp`, from
+  `sky_imgs.py`; one in rain, snow and storm, that is quicker) and `.gw` = the sun's light spread in them. At night the clouds are as they were (`.nc`). `--nt` turns one into the other.
+- Exercise pages: `n4exhead()` in dash4.js. Left "Estimated max", right the real set it was worked out from ("Best set", or "Set 2" under a finger on D), one plain line under both;
+  a gliding finger turns that line into the date. The data is `ex` on each range (iw.js). Bodyweight: "Most reps", no second number.
+- Names: `DAYS[k].name` is the short name (Legs A, Push A, Pull A, Legs B, Push B, Upper), `full` the long one. `dayShort()` shortens old names from the log when it is read.
+  Only for the eye: the log, new workouts (`dayFull`) and the CSV export keep the long names, day keys are the same, and the brain never reads names.
+- D and W lists of workouts, and one opened week, run oldest first like the graph. A long unit stands above its number ("Workouts 6", "Exercises 24"), time is 3H 33M.
+- Training score calendar: digits 16.5 px, today's circle 24 px, a row every 74 px, measured from Apple. The rings were not touched.

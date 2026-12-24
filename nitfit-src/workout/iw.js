@@ -1270,7 +1270,8 @@ function iwN4Build(key) {
   const hist = iwDays(H).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
   const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-glow n4-hx3' + (k === "p" ? " n4-k-rec" : "") + '" style="--c:' + C[0] + ";--c2:" + C[1] + '"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(ex.n) + "</h1>");
   const RK = ["D", "W", "M", "6M", "Y"];
-  if (!hist.length) { const e = { kind: "bars", line: true, label: bw ? "Most reps" : "Estimated max", value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: "No workouts yet" };
+  const X = { bw, t: bw ? "Most reps" : "Estimated max", s: bw ? "The most reps you did in one set" : "The most you could lift one time" };   // the head: n4exhead in home/dash4.js
+  if (!hist.length) { const e = { ex: Object.assign({ sets: [], days: [] }, X), kind: "bars", line: true, label: bw ? "Most reps" : "Estimated max", value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: "No workouts yet" };
     N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: { D: e, W: e, M: e, "6M": e, Y: e }, avgRanges: [], below: {}, def: "M", rk: RK } }; return; }
   const ev = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(iwE1v));
   const best = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : iwE1v(z) > iwE1v(b)) ? z : b);
@@ -1300,10 +1301,11 @@ function iwN4Build(key) {
     const list = hist.filter(x => x.d >= days[0][0] && x.d <= days[days.length - 1][days[days.length - 1].length - 1]);
     // 15.37: the date shown while a finger glides is the day of that point's best workout
     const tips = days.map((g, i) => { let t = "", v = 0; g.forEach(d => { if (by[d] && ev(by[d]) > v) { v = ev(by[d]); t = d; } }); return t ? fmtD(t) : ""; });
-    return lineOf(vals, { xl, vl, tips, _list: list }); };
+    const sets = days.map(g => { let q = null; g.forEach(d => { if (by[d] && (!q || ev(by[d]) > ev(q))) q = by[d]; }); return q ? best(q) : null; });
+    return lineOf(vals, { xl, vl, tips, ex: Object.assign({ sets, days: tips }, X), _list: list }); };
   const day = d => [d], wk0 = n4mon0(T), R = {};
   const last = hist[hist.length - 1], ls = last.sets;
-  R.D = lineOf(ls.map(z => bw ? z.reps : Math.round(iwE1v(z) * 10) / 10), { nodots: false, tips: ls.map((z, i) => "Set " + (i + 1) + " · " + setTxt(z)), label: last.d === T ? "Today" : fmtD(last.d), xl: ls.map((z, i) => ({ x: (i + .5) / ls.length, t: "Set " + (i + 1), c: 1 })), vl: [], avg: undefined, _list: [last] });
+  R.D = lineOf(ls.map(z => bw ? z.reps : Math.round(iwE1v(z) * 10) / 10), { ex: Object.assign({ by: 1 }, X), nodots: false, tips: ls.map((z, i) => "Set " + (i + 1) + " · " + setTxt(z)), label: last.d === T ? "Today" : fmtD(last.d), xl: ls.map((z, i) => ({ x: (i + .5) / ls.length, t: "Set " + (i + 1), c: 1 })), vl: [], avg: undefined, _list: [last] });
   const wd = [...Array(7)].map((_, i) => n4add(wk0, i)), wdn = wd.map(d => N4WD[n4dt(d).getDay()].slice(0, 3));
   R.W = slot(wd.map(day), wd.map((d, i) => ({ x: i / 7, t: wdn[i], on: d === T })), [...Array(8)].map((_, i) => i / 7));
   R.W._list = hist.filter(x => x.d >= n4add(T, -6));   // 15.37: the graph is the last 7 days (block below), so its list is too
@@ -1419,11 +1421,13 @@ const iwCentre = V => V.map((v, k) => { const w = V.slice(Math.max(0, k - 1), k 
   // D: the last workout with two or more sets (today once you have logged two)
   const full = hist.slice().reverse().find(x => x.sets.length >= 2) || hist[hist.length - 1], ls = full.sets, dv = ls.map(z => bw ? z.reps : Math.round(iwE1v(z) * 10) / 10);
   const [dlo, dhi] = nice(Math.min(...dv), Math.max(...dv));
+  const dn = full.d === T ? "Today" : fmtD(full.d); Object.assign(R.D.ex, { sets: ls, days: ls.map((z, i) => dn + (bw ? " · Set " + (i + 1) : "")), when: dn });
   Object.assign(R.D, { tips: ls.map((z, i) => "Set " + (i + 1) + " · " + (bw ? z.reps + " reps" : n4fmt(z.kg || 0) + " kg × " + z.reps)), bars: dv, av: iwCentre(dv), min: dlo, max: dhi, ticks: [dlo, (dlo + dhi) / 2, dhi], nodots: false, label: full.d === T ? "Today" : fmtD(full.d), value: fv(Math.max(...dv)),
     xl: ls.map((z, i) => ({ x: (i + .5) / ls.length, t: "Set " + (i + 1), c: 1 })) });
   // W: the last 7 days, today at the right
   const by = {}; hist.forEach(x => { by[x.d] = x; });
   const wd = [...Array(7)].map((_, i) => n4add(T, i - 6)), wv = wd.map(d => by[d] ? Math.round(ev(by[d]) * 10) / 10 : 0), got = wv.filter(v => v);
+  const bz = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : iwE1v(z) > iwE1v(b)) ? z : b); Object.assign(R.W.ex, { sets: wd.map(d => by[d] ? bz(by[d]) : null), days: wd.map(fmtD) });
   if (got.length) { let [lo, hi] = nice(Math.min(...got), Math.max(...got)); const idx = [], vals = []; wv.forEach((v, i) => { if (v) { idx.push(i); vals.push(v); } }); const c = iwCentre(vals), av = wv.map(() => 0); idx.forEach((i, j) => { av[i] = c[j]; });
     // 15.37: one workout of this exercise in the week: its Average is that one with the 3 before it, so the button always works
     if (got.length === 1) { const L = hist.filter(x => x.d < wd[0]).slice(-3).map(ev).concat(got); av[idx[0]] = Math.round(L.reduce((a, b) => a + b) / L.length * 10) / 10; [lo, hi] = nice(Math.min(got[0], av[idx[0]]), Math.max(got[0], av[idx[0]])); }

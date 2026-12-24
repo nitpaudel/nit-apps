@@ -1,5 +1,5 @@
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.48";
+const APP_VERSION = "15.49";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -61,7 +61,7 @@ function removeRef(id) {
 function applyEvent(e) {
   const p = e.p || {};
   switch (e.type) {
-    case "session.started": if (!p.v2) break; S.sessions[e.id] = { id: e.id, d: e.d, startTs: e.ts, endTs: null, dayKey: p.dayKey, name: p.name || "", items: p.items || [], seed: p.src === "seed" };   // 15.35: seed = the fake year S.bySession[e.id] = S.bySession[e.id] || []; break;
+    case "session.started": if (!p.v2) break; S.sessions[e.id] = { id: e.id, d: e.d, startTs: e.ts, endTs: null, dayKey: p.dayKey, name: dayShort(p.name), full: p.name || "", items: p.items || [], seed: p.src === "seed" };   // 15.35: seed = the fake year S.bySession[e.id] = S.bySession[e.id] || []; break;
     case "session.edited": if (S.sessions[p.sessionId]) S.sessions[p.sessionId].items = p.items; break;
     case "session.finished": if (S.sessions[p.sessionId]) S.sessions[p.sessionId].endTs = p.endTs || e.ts; break;
     case "set.logged": if (!S.sessions[p.sessionId]) break; S.sets[e.id] = { id: e.id, d: e.d, ts: e.ts, sessionId: p.sessionId, exId: p.exId, idx: p.idx, kg: p.kg || 0, reps: p.reps, p: p.p || 0, note: p.note || "", rir: p.rir == null ? null : p.rir, w: !!p.w, q: p.q || "clean", tKg: p.tKg, tReps: p.tReps, tRir: p.tRir };
@@ -258,7 +258,7 @@ async function nfSeed() {
     const day = last ? .5 + R() * .5 : R(), short = day < .1, low = day < .28, easy = day > .9;
     const items = DAYS[dk].items.map(it => Object.assign({}, it, { n: it.p5 && p > .55 ? it.p5 : it.sets }));
     const evening = R() < .06, t0 = at(d, evening ? 18 : 7 + Math.floor(R() * 2), Math.floor(R() * 50));
-    const ses = ev("session.started", d, t0, { v2: 1, dayKey: dk, name: DAYS[dk].name, items: items.map(it => Object.assign({}, it)) });
+    const ses = ev("session.started", d, t0, { v2: 1, dayKey: dk, name: dayFull(dk), items: items.map(it => Object.assign({}, it)) });
     let t = t0.getTime() + (5 + R() * 5) * 60000, done = 0;
     const stopAt = short ? 2 + Math.floor(R() * 3) : 99;
     items.forEach((it, ii) => {

@@ -96,12 +96,24 @@ function n4head(cfg, r, i, avgOn) {
   let u = r.unit === undefined ? cfg.unit : r.unit, lbl = r.label, val = r.value; const f = r.fv || n4fmt;
   if (i != null) { lbl = r.tips[i]; val = f(r.bars[i]); if (r.pu) u = r.pu;   // 14.5: Workouts bars are minutes (or hours), the heading counts workouts
   }
+  if (r.ex) return n4exhead(r, i, u, f);
+  if (u === "workouts" || u === "exercises") { lbl = u[0].toUpperCase() + u.slice(1) + (lbl === "Total" || lbl === "Today" ? "" : ", " + lbl); u = ""; }   // 15.49 (Nit: "it's just too long"): the long word stands small above the number
   if (val === "1" && u && /s$/.test(u)) u = u.slice(0, -1);
   const la = avgOn && r.line && r.av ? r.av.filter(Boolean).pop() : 0;   // 15.48: with Average on, its number stands on the right in the colour of its line
   if (la) return "<div class=\"n4-hd2 n4-hda\"><span>Average</span><b>" + f(i != null && r.av[i] ? r.av[i] : la) + (u ? "<small>" + u + "</small>" : "") + "</b></div><span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
   const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : "";   // 15.46: what the bars show, when that is not what is counted
   return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
+// 15.49: the head of an exercise page. The big number is what he could lift one time, worked out from a set, so it always says so, and the real
+// set stands next to it. Both follow the finger; the date takes the place of the one plain line about the graph. ex: { t, s, sets, days, when, by }
+function n4exhead(r, i, u, f) {
+  const x = r.ex, j = i != null ? i : r.bars.reduce((b, v, k) => v > (b < 0 ? 0 : r.bars[b]) ? k : b, -1), z = x.sets[j];
+  return (z && !x.bw ? '<div class="n4-hd2 n4-hxs"><span>' + (i != null && x.by ? "Set " + (i + 1) : "Best set") + "</span><b>" + n4fmt(z.kg) + "<small>kg</small><u>×</u>" + z.reps + "</b></div>" : "")
+    + "<span>" + x.t + "</span><b>" + (j < 0 ? "0" : f(r.bars[j])) + (u ? "<small>" + (x.bw && j >= 0 && r.bars[j] === 1 ? "rep" : u) + "</small>" : "") + "</b>"
+    + "<p>" + (i != null ? x.days[i] : (x.when ? x.when + " · " : "") + x.s) + "</p>";
+}
+// with Average on, an exercise page writes the average number inside the button, at the end of it
+const n4pillT = (r, on, i) => { const L = on && r.ex && r.av ? r.av.filter(Boolean) : []; return "Average" + (L.length ? "<em>" + (r.fv || n4fmt)(i != null && r.av[i] ? r.av[i] : L[L.length - 1]) + "<small>" + (r.ex.bw ? "reps" : "kg") + "</small></em>" : ""); };
 // the part of an inside page under the D W M 6M Y switch
 function n4inner(k) {
   const cfg = N4P[k].i, st = n4st(k), r = n4rng(k, st);
@@ -109,7 +121,7 @@ function n4inner(k) {
   if (st.avg || st.pick == null || !n4can(r) || !r.bars[st.pick]) st.pick = null;
   let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + n4head(cfg, r, st.pick, st.avg) + "</div>";
   h += '<div id="n4viz">' + (r.kind === "html" ? r.html : n4bars(r, st.avg, st.pick)) + "</div>";
-  h += '<div id="n4pill">' + (canAvg ? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">Average</button>'
+  h += '<div id="n4pill">' + (canAvg ? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">' + n4pillT(r, st.avg) + "</button>"
     : (r.pill !== undefined ? r.pill : (cfg.avgRanges && cfg.avgRanges.length ? '<div class="n4-pill n4-off">Average</div>' : ""))) + "</div>";
   h += '<div id="n4below">' + (st.r === "D" && n4pday(k) ? cfg.dayBelow(n4pday(k)) : (cfg.below && (cfg.below[st.r] !== undefined ? cfg.below[st.r] : cfg.below.all)) || "") + "</div>";
   return h;
@@ -174,7 +186,7 @@ ACT.n4avg = () => {
   const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); st.avg = !st.avg; haptic();
   const ch = $("#n4in .n4-ch"), pill = $("#n4in .n4-pill"), hadPick = st.pick != null; st.pick = null;
   if (!ch || !pill || hadPick) return n4redraw();
-  ch.classList.toggle("n4-avg", st.avg); pill.classList.toggle("n4-on", st.avg); const hd = $("#n4in .n4-hd"); if (hd) hd.innerHTML = n4head(N4P[k].i, n4rng(k, st), null, st.avg);
+  ch.classList.toggle("n4-avg", st.avg); pill.classList.toggle("n4-on", st.avg); const hd = $("#n4in .n4-hd"); if (hd) hd.innerHTML = n4head(N4P[k].i, n4rng(k, st), null, st.avg); pill.innerHTML = n4pillT(n4rng(k, st), st.avg);
 };
 // 15.37 (Nit, 23 Dec): glide a finger along any graph, the same feel as the Strength graph. The number and the date follow
 // the finger live, jumping between days that have something (empty days are skipped); let go and the total comes back.
@@ -187,7 +199,7 @@ function n4gAt(pl, r, x) {
 function n4gShow(i) {
   const box = $("#n4in"), k = PAGE && PAGE.kind; if (!N4G || !box || N4G.k !== k || !N4P[k] || !N4P[k].i) return;
   const cfg = N4P[k].i, st = n4st(k), r = n4rng(k, st), hd = $(".n4-hd", box), mk = $(".n4-mk", box), ch = $(".n4-ch", box); if (!hd || !mk || !ch) return;
-  hd.classList.toggle("n4-pick", i != null); hd.innerHTML = n4head(cfg, r, i, st.avg);
+  hd.classList.toggle("n4-pick", i != null); hd.innerHTML = n4head(cfg, r, i, st.avg); const pb = $(".n4-pill.n4-on", box); if (pb && r.ex) pb.innerHTML = n4pillT(r, true, i);
   mk.innerHTML = i != null ? n4marks(r, i, st.avg) : ""; ch.classList.toggle("n4-gon", i != null);
   $$(".n4-bars [data-i]", ch).forEach(b => b.classList.toggle("n4-sel", i != null && b.dataset.i === String(i)));
 }
@@ -585,11 +597,11 @@ function n4wfill(all) {
   const st = $("#n4wks"); if (!st) return; const n = st.children.length, k = n4wwk();
   [...st.children].forEach((s, i) => { const w = n - 1 - i, near = Math.abs(w - k) < 3; if (near && (all || !s.firstChild)) s.innerHTML = n4wweek(w); else if (!near && s.firstChild) s.textContent = ""; });
 }
-// ----- the month: one mark a day -----
+// ----- the month: one small circle a day, eight to a row (15.49, Nit: "31, like circles"): filled = weighed, a clear ring = today, faint = still to come -----
 function n4wmonth() {
   const m = n4wmap(), sel = n4wsel0(), k = n4wwk(), mon = (n4wwin(sel) === k ? sel : n4wdays(k)[6]).slice(0, 7), n = new Date(+mon.slice(0, 4), +mon.slice(5), 0).getDate();
-  let got = 0, past = 0, h = ""; for (let i = 1; i <= n; i++) { const d = mon + "-" + String(i).padStart(2, "0"), fu = d > N4TODAY, y = m[d] != null && !fu; if (!fu) past++; if (y) got++; h += '<i class="' + (y ? "n4-y" : fu ? "n4-fu" : "") + '"></i>'; }
-  return '<a class="n4-card n4-wca" data-a="n4wcal">' + N4WGO + '<b class="n4-ct">' + N4MON[+mon.slice(5) - 1] + '</b><span class="n4-cs">Days weighed</span><b class="n4-big">' + got + "<small>of " + past + '</small></b><div class="n4-wmo">' + h + '</div><div class="n4-wmx"><span>1</span><span>' + n + "</span></div></a>";
+  let got = 0, past = 0, h = ""; for (let i = 1; i <= n; i++) { const d = mon + "-" + String(i).padStart(2, "0"), fu = d > N4TODAY, y = m[d] != null && !fu; if (!fu) past++; if (y) got++; h += '<circle class="' + (y ? "n4-y" : fu ? "n4-fu" : "n4-no") + '" cx="' + ((i - 1) % 8 / .07).toFixed(2) + '%" cy="' + (6.5 + ((i - 1) >> 3) * 17) + '" r="' + (y || fu ? 5.9 : 5.3) + '"/>' + (d === N4TODAY ? '<circle class="n4-td" cx="' + ((i - 1) % 8 / .07).toFixed(2) + '%" cy="' + (6.5 + ((i - 1) >> 3) * 17) + '" r="' + (y ? 7.7 : 5.3) + '"/>' : ""); }
+  return '<a class="n4-card n4-wca" data-a="n4wcal">' + N4WGO + '<b class="n4-ct">' + N4MON[+mon.slice(5) - 1] + '</b><span class="n4-cs">Days weighed</span><b class="n4-big">' + got + "<small>of " + past + '</small></b><svg class="n4-wmo" aria-hidden="true"><defs><linearGradient id="n4wmg" x1=".3" y1="0" x2=".7" y2="1"><stop offset=".05" stop-color="#F3F5F8"/><stop offset=".5" stop-color="#C9CED9"/><stop offset="1" stop-color="#8D95A4"/></linearGradient></defs>' + h + "</svg></a>";
 }
 const N4WGO = '<span class="n4-chev"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 1.8L6.8 5L3.6 8.2"/></svg></span>';
 function n4wscale() {   // the way to Scale weight, with its last 30 days as a line in its own colour
