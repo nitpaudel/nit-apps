@@ -1,7 +1,7 @@
 // The warm-up and cool-down pages.
 
 // Warm-up page before the first exercise, Cool-down page after the last
-const IWPH = {
+const PHASES = {
   w: {
     title: "Warm-up",
     eyebrow: "Before you lift",
@@ -92,22 +92,22 @@ const IWPH = {
     },
   },
 };
-const iwPhList = (s, w) => {
-  const k = iwKind(s, w === "w" ? 0 : s.items.length - 1);
-  return (/B$/.test(s.dayKey || "") && IWPH[w].list[k + "B"]) || IWPH[w].list[k] || IWPH[w].list.legs;
+const phaseMoves = (s, w) => {
+  const k = exerciseKind(s, w === "w" ? 0 : s.items.length - 1);
+  return (/B$/.test(s.dayKey || "") && PHASES[w].list[k + "B"]) || PHASES[w].list[k] || PHASES[w].list.legs;
 };
-const iwPhDone = (s, w) => {
-  const L = iwPhList(s, w);
+const phaseIsDone = (s, w) => {
+  const L = phaseMoves(s, w);
   return fixDone(s, w, L.length).every(Boolean);
 };
 
 // Apple Workout style figures: a solid round head, a thick torso and rounded limbs. Where a limb passes over
 // another part there is a thin gap, like Apple's pictograms; where it joins the body it flows in with no gap.
-let IWFIGN = 0;
-const iwFigOf = n => iwIco(IWICN[n]);
+let gradientCount = 0;
+const moveFigure = n => figureSvg(FIGURE_OF_MOVE[n]);
 
 // each day shows its own header figure, taken from that day's own moves (never the runner)
-const IWHDF = {
+const HEAD_MOVES = {
   w: {
     chest: "Push-ups",
     chestB: "Band dislocates",
@@ -125,32 +125,32 @@ const IWHDF = {
     legsB: "Pigeon stretch",
   },
 };
-const iwPhKey = (s, w) => {
-  const k = iwKind(s, w === "w" ? 0 : s.items.length - 1);
+const phaseHeadKey = (s, w) => {
+  const k = exerciseKind(s, w === "w" ? 0 : s.items.length - 1);
   return k + (/B$/.test(s.dayKey || "") ? "B" : "");
 };
-const iwHdFig = (w, s) => {
+const headFigure = (w, s) => {
   s = s || activeSession();
-  const k = s ? iwPhKey(s, w) : "chest";
-  return iwIco(IWICN[IWHDF[w][k] || IWHDF[w][k.replace(/B$/, "")]]);
+  const k = s ? phaseHeadKey(s, w) : "chest";
+  return figureSvg(FIGURE_OF_MOVE[HEAD_MOVES[w][k] || HEAD_MOVES[w][k.replace(/B$/, "")]]);
 };
-const iwCoolHd = s => iwHdFig("c", s);
-const iwWarmFig = s => iwHdFig("w", s);
+const coolDownFigure = s => headFigure("c", s);
+const warmUpFigure = s => headFigure("w", s);
 
 // warm-up and cool-down pages: every move has its own figure, in the day colour
-function iwPhase(s, w, kind) {
-  const P = IWPH[w],
-    L = iwPhList(s, w),
+function phaseHtml(s, w, kind) {
+  const P = PHASES[w],
+    L = phaseMoves(s, w),
     done = fixDone(s, w, L.length),
     n = done.filter(Boolean).length,
     cool = w === "c";
   let h =
     '<div class="iw-mc kd-' +
-    (kind || iwKind(s, 0)) +
+    (kind || exerciseKind(s, 0)) +
     " iw-ph" +
     (cool ? " cool" : "") +
     '"><div class="phic">' +
-    (cool ? iwCoolHd(s) : iwWarmFig(s)) +
+    (cool ? coolDownFigure(s) : warmUpFigure(s)) +
     '</div><div class="tx">' +
     '<button class="no" data-a="iwList">' +
     P.eyebrow +
@@ -161,7 +161,7 @@ function iwPhase(s, w, kind) {
     "</span></div></div>";
   h += '<div class="iw-pages one" id="iwpages"><section class="iw-page"><div class="iw-list">';
   L.forEach((m, k) => {
-    const f = iwFigOf(m[0]);
+    const f = moveFigure(m[0]);
     h +=
       '<div class="iw-row ph' +
       (f ? " fig" : "") +
@@ -199,16 +199,17 @@ ACT.fix = el => {
   haptic();
   renderPage(true);
   const b = document.querySelector('.iw-row.ph .ck[data-k="' + k + '"]');
-  if (b && b.closest(".iw-row").classList.contains("done")) iwPop(b);
-  if (k[0] === "w" && LOGI === -1 && iwPhDone(s, "w"))
+  if (b && b.closest(".iw-row").classList.contains("done")) popTick(b);
+  if (k[0] === "w" && openExercise === -1 && phaseIsDone(s, "w"))
     setTimeout(() => {
-      if (LOGI === -1 && PAGE && PAGE.kind === "log") iwFlip(1);
+      if (openExercise === -1 && PAGE && PAGE.kind === "log") flipExercise(1);
     }, 650);
   // the last move of the cool-down: the workout finishes by itself a few seconds later
-  if (k[0] === "c" && LOGI === s.items.length && iwPhDone(s, "c"))
+  if (k[0] === "c" && openExercise === s.items.length && phaseIsDone(s, "c"))
     setTimeout(() => {
       const t = activeSession();
-      if (!t || t.id !== s.id || LOGI !== t.items.length || !iwPhDone(t, "c") || SHEET || !PAGE || PAGE.kind !== "log") return;
+      if (!t || t.id !== s.id || openExercise !== t.items.length || !phaseIsDone(t, "c") || openSheetName || !PAGE || PAGE.kind !== "log")
+        return;
       toast("Cool-down done. Workout finished.");
       ACT.finish();
     }, 2600);
@@ -216,7 +217,7 @@ ACT.fix = el => {
 ACT.warm = el => {
   const s = activeSession(),
     k = s.id + ":" + el.dataset.i;
-  WARM[k] = !WARM[k];
+  warmTicks[k] = !warmTicks[k];
   renderPage(true);
 };
 ACT.warmTick = el => {

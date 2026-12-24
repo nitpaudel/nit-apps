@@ -3,27 +3,27 @@
 // one workout from a list, drawn new. The page is a picture first: the front and back of the body with
 // only the muscles this workout trained lit up, the name, three numbers, then one quiet row per exercise.
 // The sets are behind a tap: a row opens and shows each set's weight and reps side by side.
-const WLLOW = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
-function wlBodies(s) {
+const LOWER_BODY = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
+function litBodies(s) {
   const lit = {};
   sessionSets(s.id).forEach(x => {
     const m = (FOCUS[x.exId] || tagsOf(x.exId))[0],
-      k = LV_W5M[m] || m;
+      k = BODY_MASK_OF[m] || m;
     lit[k] = 1;
   });
-  const on = Object.keys(lit).filter(m => W5VIEW.front.includes(m) || W5VIEW.back.includes(m));
+  const on = Object.keys(lit).filter(m => BODY_VIEWS.front.includes(m) || BODY_VIEWS.back.includes(m));
   if (!on.length) return { h: "", c: "none" };
   // legs only: from the waist down; upper body only: from the head to the hips; both: the whole body
-  const low = on.some(m => WLLOW.includes(m)),
-    up = on.some(m => !WLLOW.includes(m) && m !== "Abs" && m !== "Obliques" && m !== "Lower Back" && m !== "Neck");
+  const low = on.some(m => LOWER_BODY.includes(m)),
+    up = on.some(m => !LOWER_BODY.includes(m) && m !== "Abs" && m !== "Obliques" && m !== "Lower Back" && m !== "Neck");
   const view = v =>
     '<div class="wl-b"><img alt="" decoding="sync" src="pictures/body/' +
     v +
     '-dark.webp">' +
-    W5VIEW[v]
+    BODY_VIEWS[v]
       .filter(m => lit[m])
       .map(m => {
-        const u = "url(" + w5mk(v, m) + ")";
+        const u = "url(" + bodyMaskSrc(v, m) + ")";
         return '<i style="background-image:url(pictures/body/' + v + "-lit.webp);-webkit-mask-image:" + u + ";mask-image:" + u + '"></i>';
       })
       .join("") +
@@ -36,13 +36,13 @@ function wlBodies(s) {
 // arrow, opens that exercise.
 // every box has the same size and stands under the one above it, three to a row. With more than three sets three show, his best
 // one always among them, and the small "+2 sets" beside the name opens the others in place
-function wlShown(L, x) {
+function shownSets(L, x) {
   if (L.length <= 3) return L.map(() => true);
   const b = L.findIndex(z => z.id === x.top.id);
   return L.map((_, i) => (b > 2 ? i < 2 || i === b : i < 3));
 }
-function wlSets(L, e, x) {
-  const on = wlShown(L, x);
+function setBoxes(L, e, x) {
+  const on = shownSets(L, x);
   return (
     '<span class="wl-ss">' +
     L.map((z, i) => {
@@ -67,12 +67,12 @@ function wlSets(L, e, x) {
 // behind the muscles stands the sun or the moon of the hour he trained, large, like on
 // the Weigh-in card. Before noon on the left, later on the right, the higher the sun the higher it stands; around noon, over an upper body,
 // between the two figures. Never behind a head, never between the legs. Its light ends close to it, the page stays plain black.
-function wlSky(t, c) {
-  const q = n6sun(t),
-    v = n6skyVars(N6SKY.page, q),
+function workoutSky(t, c) {
+  const q = sunNow(t),
+    v = skyVars(SKY_COLORS.page, q),
     up = c === "up",
     night = q.alt < -4,
-    h = night ? 0 : n6cl(Math.sin((Math.max(0, q.alt) * Math.PI) / 180) / Math.sin((q.top * Math.PI) / 180));
+    h = night ? 0 : clamp(Math.sin((Math.max(0, q.alt) * Math.PI) / 180) / Math.sin((q.top * Math.PI) / 180));
   const right = night ? q.n > 0.5 : q.pm,
     mid = up && !night && h > 0.8,
     lo = up ? 214 : 306,
@@ -91,21 +91,21 @@ function wlSky(t, c) {
   });
   return (
     '<div class="n6-sky n6-fix n6-swl n6-on" style="' +
-    n6st(v) +
+    skyStyle(v) +
     '"><div class="n6-air"><u></u><b>' +
-    N6STARS.page.map(p => '<i style="left:' + p[0] + "%;top:" + p[1] + "%;width:" + p[2] + "px;height:" + p[2] + 'px"></i>').join("") +
+    STARS_HTML.page.map(p => '<i style="left:' + p[0] + "%;top:" + p[1] + "%;width:" + p[2] + "px;height:" + p[2] + 'px"></i>').join("") +
     '</b><i class="n6-ml" style="--lt:' +
-    n6halo(q, 26) +
+    moonHalo(q, 26) +
     '"></i><i class="n6-sun"></i>' +
-    n6moon(26, q.moon, q.south) +
+    moonSvg(26, q.moon, q.south) +
     "</div></div>"
   );
 }
-const wlStage = (s, B) =>
+const workoutStage = (s, B) =>
   !B.h
     ? '<div class="wl-bs none"></div>'
     : '<div class="wl-st">' +
-      wlSky(new Date(sesTime(s).a || s.d + "T08:00:00").getTime(), B.c) +
+      workoutSky(new Date(sesTime(s).a || s.d + "T08:00:00").getTime(), B.c) +
       '<div class="wl-bs sh ' +
       B.c +
       '" aria-hidden="true">' +
@@ -115,31 +115,31 @@ const wlStage = (s, B) =>
       '">' +
       B.h +
       "</div></div>";
-const wlMoreT = n => "+" + n + (n === 1 ? " set" : " sets"),
-  wlMore = L =>
+const moreSetsText = n => "+" + n + (n === 1 ? " set" : " sets"),
+  moreSetsButton = L =>
     L.length > 3
-      ? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + wlMoreT(L.length - 3) + "</span>"
+      ? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + moreSetsText(L.length - 3) + "</span>"
       : "";
 ACT.wlmore = el => {
   const x = el.closest(".wl-x"),
     o = x.classList.toggle("op");
   haptic();
-  el.textContent = o ? "Less" : wlMoreT(+el.dataset.n);
+  el.textContent = o ? "Less" : moreSetsText(+el.dataset.n);
 };
-function vWLog(id) {
+function workoutPageHtml(id) {
   const s = S.sessions[id];
   if (!s) return "";
-  const kind = iwKindDk(s.dayKey) || iwKind(s, 0),
-    C = IWC[kind] || IWTEAL,
-    D = iwSumData(s),
-    dt = iwDT(s.d),
-    B = wlBodies(s),
+  const kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
+    C = KIND_COLORS[kind] || AQUA,
+    D = summaryData(s),
+    dt = noonOf(s.d),
+    B = litBodies(s),
     by = {};
   sessionSets(s.id).forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
   const T = sesTime(s),
     ap = t => String(t || "").replace(/\s*([ap]m)$/i, (_, q) => " " + q.toUpperCase()),
-    t1 = ap(iwTime(T.a)),
-    t2 = ap(iwTime(T.b)),
+    t1 = ap(timeText(T.a)),
+    t2 = ap(timeText(T.b)),
     when = t1 && t2 && t1 !== t2 ? (t1.slice(-2) === t2.slice(-2) ? t1.slice(0, -2).trim() : t1) + " to " + t2 : t1 || "";
   const num = (l, v, u) => "<div><span>" + l + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>",
     list = D.ex.filter(x => (by[x.id] || []).length);
@@ -153,13 +153,13 @@ function vWLog(id) {
     '"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' +
     ICON.back +
     "</button><b>" +
-    N4WD[dt.getDay()] +
+    WEEKDAY_NAMES[dt.getDay()] +
     " " +
     dt.getDate() +
     " " +
-    N4MON[dt.getMonth()].slice(0, 3) +
+    MONTHS[dt.getMonth()].slice(0, 3) +
     "</b></div>" +
-    wlStage(s, B) +
+    workoutStage(s, B) +
     '<div class="wl-hd"><h1>' +
     esc(
       (s.name || "Workout")
@@ -168,16 +168,16 @@ function vWLog(id) {
         .join("\u00a0+ ")
     ) +
     "</h1><span>" +
-    N4WD[dt.getDay()] +
+    WEEKDAY_NAMES[dt.getDay()] +
     " " +
     dt.getDate() +
     " " +
-    N4MON[dt.getMonth()] +
+    MONTHS[dt.getMonth()] +
     (when ? "<br>" + when : "") +
     "</span></div>" +
     '<div class="wl-n">' +
     num("Workout time", sesMins(s), "min") +
-    (D.vol ? num("Volume", iwNum(D.vol), "kg") : num("Reps", iwNum(D.reps), "")) +
+    (D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +
     num("Sets", D.sets, "") +
     num("Exercises", list.length, "") +
     '</div><h2 class="wl-h2">Exercises</h2><div class="wl-l">';
@@ -196,18 +196,18 @@ function vWLog(id) {
       '"><b>' +
       esc(x.n) +
       "</b>" +
-      wlMore(L) +
-      N4CHV +
+      moreSetsButton(L) +
+      CARD_ARROW +
       "</span>" +
-      wlSets(L, e, x) +
+      setBoxes(L, e, x) +
       "</button>";
   });
-  return n6dye(h + '</div><div class="w23-end"></div></div>', PAGE);
+  return dyeCard(h + '</div><div class="w23-end"></div></div>', PAGE);
 }
 
 // once the page moves, the list goes under a dark bar, so the back button never sits on a number; the day shows in it
 // when the big title has gone
-function wlNav() {
+function updateWorkoutNav() {
   const pg = $("#page"),
     n = $("#page .wl-nav"),
     h = $("#page .wl-hd");
@@ -219,7 +219,7 @@ function wlNav() {
 document.addEventListener(
   "scroll",
   e => {
-    if (PAGE && PAGE.kind === "wlog" && e.target === $("#page")) wlNav();
+    if (PAGE && PAGE.kind === "wlog" && e.target === $("#page")) updateWorkoutNav();
   },
   { passive: true, capture: true }
 );

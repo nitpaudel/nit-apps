@@ -3,17 +3,17 @@ const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
 const ACT = {};
 let TAB = "dashboard",
 PAGE = null,
-LOGI = null;
-const SCROLL = {},
-WARM = {},
-PENDRIR = {},
-DRAFT = {};
-let STACK = [],
-INFOTAB = "Instructions",
-INFO_ID = null,
-TED = null,
-ENTRY_D = null;
-const CALM2 = {};
+openExercise = null;
+const tabScroll = {},
+warmTicks = {},
+pendingRir = {},
+typedSets = {};
+let pageStack = [],
+infoTab = "Instructions",
+infoExercise = null,
+targetsDraft = null,
+entryDay = null;
+const shownMonth = {};
 const setOn = (k, def) => {
 const v = S.settings[k];
 return v == null ? (def == null ? true : def) : v !== false;
@@ -45,36 +45,36 @@ const MONTHS_LONG = [
 "November",
 "December",
 ];
-function n4fmt(v) {
+function fmtNumber(v) {
 if (v == null) return "";
 const p = (Math.round(v * 10) / 10).toString().split(".");
 p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 return p.join(".");
 }
-const N4MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-const N4WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const n4dt = s => {
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const WEEKDAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const dateOf = s => {
 const p = s.split("-").map(Number);
 return new Date(p[0], p[1] - 1, p[2]);
 };
-const n4iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-const n4add = (s, n) => {
-const d = n4dt(s);
+const isoOf = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const shiftDay = (s, n) => {
+const d = dateOf(s);
 d.setDate(d.getDate() + n);
-return n4iso(d);
+return isoOf(d);
 };
-const n4wsd = () => {
+const weekStartDay = () => {
 try {
 return S.settings.n4 && S.settings.n4.wkStart === "mon" ? 1 : 0;
 } catch (_) {
 return 0;
 }
 };
-const n4wl = () => (n4wsd() ? "MTWTFSS" : "SMTWTFS");
-const n4mon0 = s => {
-const d = n4dt(s);
-d.setDate(d.getDate() - ((d.getDay() + 7 - n4wsd()) % 7));
-return n4iso(d);
+const weekLetters = () => (weekStartDay() ? "MTWTFSS" : "SMTWTFS");
+const weekStartOf = s => {
+const d = dateOf(s);
+d.setDate(d.getDate() - ((d.getDay() + 7 - weekStartDay()) % 7));
+return isoOf(d);
 }; // first day of that week
 const dShort = d => +d.slice(8) + " " + MONTHS_LONG[+d.slice(5, 7) - 1].slice(0, 3);
 function toast() {}
@@ -355,10 +355,10 @@ const ALL_MUSCLES = ["Chest", "Upper Back", "Lats", "Traps", "Front Delts", "Sid
 "Abs", "Obliques", "Lower Back", "Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 const HOWTO = {"squat":{"how":"Set the bar in the rack at about chest height. Step under it and rest it on the meaty part of your upper back, not on your neck. Grip the bar a bit wider than your shoulders. Stand up, take two steps back, and set your feet about shoulder width apart with your toes turned out a little. Take a big breath into your belly and brace. Sit down and back, knees moving out over your toes, until your thighs are at least level with your knees. Drive up through your whole foot and breathe out near the top.","tips":"You should feel this mostly in the front of your thighs, with your glutes working hard out of the bottom. Think chest up, knees out, and push the floor away. A common mistake is letting your knees cave in, so push them out in line with your toes. Another is your heels lifting, so keep your weight in the middle of your foot. Do not let your lower back round at the bottom. Start light, and always squat inside a rack with the safety bars set just below your lowest point."},"smith_squat":{"how":"Set the bar at shoulder height and step under it so it rests on your upper back. Place your feet about shoulder width apart and a small step in front of the bar. Grip the bar just wider than your shoulders. Stand up and twist the bar to unhook it. Breathe in and brace your stomach. Bend your knees and sit down until your thighs are level with the floor or a little lower. Push up through your whole foot and breathe out as you stand. Twist the bar back onto the hooks when you finish.","tips":"You should feel this in the front of your thighs, with less work for your lower back than a free squat. Keep your chest up and push your knees out over your toes. If your heels lift, your feet are too close to the bar, so move them a little forward. If your lower back hurts, you may be going too deep or leaning too far back. Do not lock your knees hard at the top. Before you start, set the safety stops just below your lowest point so the bar cannot trap you."},"leg_press":{"how":"Sit in the machine with your back and hips flat against the pad. Place your feet in the middle of the plate, about shoulder width apart, toes pointing slightly out. Hold the side handles. Push the plate up and unlock the safety handles. Breathe in and slowly lower the plate by bending your knees toward your chest. Go down until your knees are at about a right angle or a bit deeper, as long as your lower back stays on the pad. Push the plate back up through your whole foot and breathe out.","tips":"You should feel this in the front of your thighs, with some glute work at the bottom. Think slow on the way down and strong on the way up. The most common mistake is going so deep that your hips curl up and your lower back peels off the pad, so stop just before that happens. Another mistake is letting your knees fall inward, so keep them in line with your toes. Never lock your knees straight at the top. Always lock the safety handles back in place before you get out."},"leg_press_high":{"how":"Sit in the machine with your back and hips flat against the pad. Place your feet high on the plate, wider than your shoulders, with your toes turned out a little. Hold the side handles, push the plate up and unlock the safety handles. Breathe in and lower the plate slowly, letting your knees move out and toward your chest. Go as deep as you can while your lower back stays on the pad. Drive the plate back up through your heels and breathe out as you push.","tips":"You should feel this in your glutes and the back of your thighs much more than in the front. Think push through the heels and squeeze your glutes as you press. If you feel it mostly in your quads, move your feet a little higher. If your toes lift or your heels come off, slow down and press through the heels. Do not let your lower back round off the pad at the bottom. Never lock your knees at the top, and always lock the safety handles before you get out."},"bulgarian":{"how":"Stand about two steps in front of a flat bench, facing away from it. Hold a dumbbell in each hand at your sides. Reach one foot back and rest the top of it on the bench. Your front foot should be far enough forward that your knee stays roughly over your foot at the bottom. Breathe in and lower straight down until your back knee is just above the floor. Push up through your front heel and breathe out. Do all your reps on one leg, then switch.","tips":"You should feel this mostly in the front thigh and glute of your front leg. Think straight down and straight up, like an elevator. If you wobble, start with lighter dumbbells and fix your eyes on one spot ahead. If your front heel lifts, step your front foot further out. If the back leg does the work, keep most of your weight on the front foot. Remember the weight logged is per dumbbell and the reps are per leg. Use a weight you can control, because falling sideways is the main risk."},"leg_ext":{"how":"Sit in the machine and adjust the back pad so your knees line up with the machine's pivot point. Set the lower pad so it rests on the front of your ankles, just above your feet. Hold the side handles and sit tall with your back against the pad. Breathe out and straighten your legs by lifting the pad up until your knees are almost fully straight. Pause and squeeze at the top for one second. Breathe in and lower the pad slowly back down until your knees are bent at about a right angle.","tips":"You should feel this only in the front of your thighs, with a strong squeeze at the top. Think lift with your thighs, not your hips. A common mistake is swinging the weight up fast, so use a weight you can pause with at the top. Another is your hips lifting off the seat, so hold the handles and stay seated. Lower slowly, taking about two to three seconds. Do not let the weight stack slam between reps. If your knees ache, check that they line up with the pivot point."},"leg_curl":{"how":"Lie face down on the machine, or sit in it if it is a seated version. Line your knees up with the machine's pivot point. Set the pad so it sits on the back of your lower legs, just above your heels. Hold the handles and press your hips into the pad. Breathe out and curl your heels toward your glutes as far as you can. Squeeze for a moment at the top. Breathe in and slowly lower the pad until your legs are almost straight.","tips":"You should feel this in the back of your thighs, with a strong squeeze near the top. Think heels to glutes and hips glued down. The most common mistake is your hips lifting off the pad to help the weight up, so lower the weight and press your hips down. Another is dropping the weight fast, so take about three seconds on the way back. Point your toes up toward your shins to get a stronger curl. Do not let your legs lock out hard at the bottom, keep a tiny bend."},"rdl":{"how":"Hold the bar with both hands just outside your thighs, palms facing you. Stand tall with your feet about hip width apart and a soft bend in your knees. Pull your shoulders back and brace your stomach. Breathe in and push your hips straight back, letting the bar slide down close to your thighs and shins. Keep your back flat. Go down until you feel a strong stretch in the back of your thighs, usually around knee height or a little lower. Drive your hips forward to stand tall and breathe out.","tips":"You should feel a deep stretch and pull in the back of your thighs, and your glutes squeezing as you stand. Think hips back, bar close, and keep your back flat. The biggest mistake is rounding your back to reach lower, so stop as soon as your back wants to round. Another is bending your knees too much, which turns it into a squat. Do not let the bar drift away from your legs. Keep your neck in line with your back by looking at the floor a little ahead of you."},"good_morning":{"how":"Sit on the end of a flat bench with your feet flat on the floor, a little wider than your hips. Rest a light bar on your upper back, the same spot as a squat, and hold it with both hands. Sit tall and brace your stomach. Breathe in and lean your upper body forward from your hips, keeping your back flat. Go down as far as you can without your back rounding, often until your chest is close to your thighs. Breathe out and sit back up tall.","tips":"You should feel this in your lower back muscles, with a light stretch through the glutes. Think long, flat back and hinge from your hips. The biggest mistake is rounding your back as you lean, so only go as low as you can stay flat. Another is using too much weight, so start with an empty bar or even a broomstick. Keep your chest proud and your eyes looking a little ahead. Move slowly both ways, no bouncing at the bottom. This is a light exercise, never chase heavy weight here."},"hip_thrust":{"how":"Sit on the machine with your upper back against the pad, just below your shoulder blades. Place your feet flat on the platform, about hip width apart. At the top, your shins should be close to straight up and down. Set the hip pad or belt across the crease of your hips. Tuck your chin and keep your ribs down. Breathe out and drive your hips up through your heels until your body is flat from knees to shoulders. Squeeze hard at the top for one second. Breathe in and lower slowly.","tips":"You should feel this mainly in your glutes, with the hardest squeeze at the top. Think push through your heels and squeeze your glutes together. A common mistake is arching your lower back at the top, so keep your chin tucked and ribs down. If you feel it in the front of your thighs, move your feet a little further out. If you feel it in your hamstrings, move them a little closer. Do not bounce off the bottom. Keep the movement smooth so your lower back stays safe."},"abductor":{"how":"Sit in the machine with your back against the pad. Place the outside of your knees against the pads and your feet on the foot rests. Set the start width so your legs begin close together. Hold the side handles and lean your upper body forward a little. Breathe out and push your knees out to the sides as far as you can. Pause for a moment at the widest point. Breathe in and let your legs come back in slowly until the weights almost touch.","tips":"You should feel this on the side and top of your hips, in the upper glute area. Think knees out and squeeze the side of your hips. Leaning forward a little helps the glutes do more of the work. A common mistake is letting the legs snap back in fast, so take two or three seconds on the way in. Another is using so much weight that you only move a few centimetres, so pick a weight you can push wide. Do not let the stack slam between reps."},"calf_standing":{"how":"Step onto the machine with the balls of your feet on the edge of the platform and your heels hanging off. Place your shoulders under the pads and stand tall with your knees straight but not locked. Feet should be about hip width apart, toes pointing forward. Breathe in and lower your heels slowly as far down as you can for a full stretch. Breathe out and push up onto your toes as high as you can. Hold at the top for two seconds, then lower slowly.","tips":"You should feel this in the back of your lower legs, burning near the top of each rep. Think full stretch at the bottom and a tall, hard squeeze at the top. The most common mistake is bouncing quickly through short reps, so slow down and pause at both ends. Another is bending your knees to help push, so keep your legs straight. Push through your big toe, not the outside of your foot. Keep a firm grip on the handles so you do not slip off the platform."},"calf_seated":{"how":"Sit on the machine with the balls of your feet on the foot plate and your heels hanging off. Set the knee pad so it rests firmly on top of your thighs, just above your knees. Release the safety lever. Breathe in and lower your heels slowly as far as they will go. Breathe out and push up onto your toes as high as you can. Pause at the top for a second. Lower back down slowly all the way on every rep.","tips":"You should feel this low in your calves, closer to your ankles than standing raises. Because your knees are bent, this works the lower calf muscle more. Think all the way down, all the way up. A common mistake is doing fast, short bounces, so slow down and use the full range. Another is lifting your heels only halfway, so push until you are high on your toes. Keep your feet pointing straight ahead. Always put the safety lever back on before you take your feet off the plate."},"back_ext":{"how":"Set the hip pad so the top of it sits just below your hip bones, letting you bend freely at the hips. Hook your heels under the foot pads. Cross your arms over your chest or lightly behind your head. Start with your body in a straight line. Breathe in and lower your upper body forward slowly by bending at the hips. Go down until you feel a stretch in your lower back and hamstrings. Breathe out and rise back up until your body is straight again.","tips":"You should feel this in your lower back, glutes and the back of your thighs. Think rise up until straight, then stop. The most common mistake is swinging up past straight and arching your back, which squeezes your spine, so stop when your body forms a line. Another is moving fast with momentum, so go slow both ways. Keep your chin tucked and your neck in line with your back. When body weight gets easy, hold a light plate against your chest instead of going faster."},"lunge":{"how":"Stand tall with a dumbbell in each hand at your sides and your feet about hip width apart. Take a long step forward with one leg. Breathe in and lower your body until both knees are bent at about a right angle and your back knee is just above the floor. Keep your chest up. Breathe out and push through your front heel to stand, bringing your back foot forward into the next step. Keep walking, switching legs each step, until you finish the reps for each leg.","tips":"You should feel this in the front of your thighs and your glutes, on the front leg. Think long step, chest up, drop straight down. If you lean forward a lot or your front heel lifts, take a longer step. If you feel wobbly, slow down and keep your feet a little wider apart, like walking on train tracks, not a tightrope. Do not let your front knee cave inward. Reps are per leg. Make sure you have a clear path with nothing to trip over."},"neck_flex":{"how":"Lie face up on a flat bench with your head and neck just off the end. Fold a towel and place it on your forehead, then rest a light plate on the towel. Hold the plate gently with both hands to keep it in place. Let your head lower back slowly a short way, only as far as feels comfortable. Breathe out and bring your chin up toward your chest by curling your neck forward. Breathe in and lower back slowly. Keep the movement small and smooth.","tips":"You should feel this in the front of your neck. Think slow, small nods, chin toward chest. The biggest mistake is using a heavy plate or jerking your head, so start very light, even just a towel or no weight at all. Another is dropping your head back too far, so only go a short way past level. Keep your shoulders flat on the bench so your neck does the work. Your neck is delicate, so stop right away if you feel sharp pain or dizziness."},"neck_side":{"how":"Lie on your side on a flat bench with your head and neck just off the end. Fold a towel and place it on the side of your head, then rest a light plate on the towel. Hold the plate gently with your top hand. Let your head lower slowly toward the floor a short way. Breathe out and lift your ear up toward your top shoulder. Breathe in and lower back slowly. Finish your reps, then turn over and do the other side.","tips":"You should feel this along the side of your neck. Think slow, small lifts, ear toward shoulder. The most common mistake is using too much weight or moving fast, so start with a very light plate or just a towel. Another is rolling your body to help, so keep your shoulders still and stacked. Do the same reps on each side. Your neck is delicate, so move gently and stop right away if you feel sharp pain, tingling or dizziness."},"inc_smith_press":{"how":"Set an adjustable bench to about 30 degrees and place it under the Smith bar. Lie back so the bar is above your upper chest, just below your collarbone. Plant your feet flat on the floor. Grip the bar a little wider than your shoulders and pull your shoulder blades back and down. Twist the bar to unhook it. Breathe in and lower the bar slowly until it lightly touches just below your collarbone. Breathe out and press the bar back up until your arms are almost straight.","tips":"You should feel this in the upper part of your chest, with some front shoulder and triceps help. Think shoulder blades pinned back, chest up, and press up. A common mistake is bouncing the bar off your chest, so touch lightly and pause. Another is letting your elbows flare straight out to the sides, so keep them about 45 degrees from your body. If you feel it mostly in your shoulders, lower the bench angle a little. Set the safety stops just above your chest before you start."},"inc_db_press":{"how":"Set an adjustable bench to about 30 degrees. Sit down with a dumbbell resting on each thigh. Lie back and use your knees to help lift the dumbbells up beside your chest. Plant your feet flat on the floor and pull your shoulder blades back and down. Start with your arms pressed up above your upper chest. Breathe in and lower the dumbbells slowly, elbows about 45 degrees from your body, until they are level with your chest. Breathe out and press them back up.","tips":"You should feel this in your upper chest, with some help from your front shoulders and triceps. Think lower slowly, deep stretch, then press up and slightly in. A common mistake is flaring your elbows straight out, which strains the shoulders, so keep them tucked at about 45 degrees. Another is cutting the range short, so lower until you feel a good stretch. Do not clank the dumbbells together at the top. The weight logged is per dumbbell. When done, bring them to your chest and sit up with them on your thighs."},"flat_db_press":{"how":"Sit on a flat bench with a dumbbell resting on each thigh. Lie back and use your knees to help lift the dumbbells beside your chest. Plant your feet flat on the floor. Pull your shoulder blades back and down into the bench, and keep them there the whole set. Press the dumbbells up above your chest. Breathe in and lower them slowly, elbows about 45 degrees from your body, until they are level with your chest. Breathe out and press them back up.","tips":"You should feel this across the middle of your chest, with your triceps helping. Think shoulder blades squeezed down into the bench, then push the dumbbells up and slightly together. A common mistake is letting your shoulders roll forward at the top, so keep your shoulder blades pinned. Another is flaring your elbows wide, so keep them at about 45 degrees. Lower slowly, taking about two seconds. Do not drop the dumbbells to the sides at the end. Bring them to your chest and sit up with them."},"mach_inc_press":{"how":"Adjust the seat so the handles start level with your upper chest. Sit with your back flat against the pad and your feet flat on the floor. Grip the handles with your palms facing down or in, depending on the machine. Pull your shoulder blades back and down. Breathe out and press the handles forward until your arms are almost straight. Breathe in and let the handles come back slowly until you feel a stretch across your chest.","tips":"You should feel this in your upper chest, with your front shoulders and triceps helping. Think chest up, shoulders down, and push through your palms. If you feel it mostly in your shoulders, the seat is likely too low, so raise it so the handles start at upper chest height. A common mistake is letting your shoulders lift off the pad, so keep your back flat. Another is letting the weight snap back, so control the return for about two seconds. Do not lock your elbows hard at the end."},"mach_inc_fly":{"how":"Adjust the seat so the handles line up with your upper chest. Sit with your back flat against the pad and your feet on the floor. Grab the handles with a slight bend in your elbows, and keep that same bend the whole time. Pull your shoulder blades back. Breathe out and bring your hands together in a wide hugging motion, moving them up and in. Squeeze for one second where your hands meet. Breathe in and let your arms open back out slowly until you feel a stretch.","tips":"You should feel this in your upper chest, with a strong squeeze when your hands come together. Think hug a big tree and squeeze your chest. Keep soft elbows, but do not let them bend more and more, or it turns into a press. A common mistake is opening too far back at the stretch, which strains the front of the shoulder, so stop when your hands are level with your body. Another is rushing, so take two seconds on the way back. Keep your back on the pad."},"cable_fly_low":{"how":"Set both cable pulleys to the lowest position and attach a handle to each. Grab one handle in each hand and step forward into the middle so there is tension on the cables. Stand with one foot slightly in front of the other and lean forward just a little. Start with your arms down and out to the sides, palms facing forward, elbows slightly bent. Breathe out and sweep your hands up and in until they meet in front of you at about chin height. Breathe in and lower slowly.","tips":"You should feel this in the upper part of your chest, near your collarbones. Think scoop up and in, hands finishing at chin height. Keep a slight bend in your elbows the whole time. A common mistake is pulling with your arms and turning it into a curl, so keep the elbow angle fixed. Another is shrugging your shoulders up as your hands rise, so keep your shoulders down and back. Lower slowly and feel the stretch. Stand steady with a split stance so the cables do not pull you off balance."},"pec_deck":{"how":"Adjust the seat so the handles are level with the middle of your chest. Sit with your back flat against the pad and feet on the floor. Grab the handles, or place your forearms on the pads, with a slight bend in your elbows. Pull your shoulder blades back. Breathe out and bring the handles together in front of your chest in a hugging motion. Squeeze for a full second in the middle. Breathe in and let your arms open back out slowly until you feel a stretch.","tips":"You should feel this across your chest, strongest when your hands meet. Think squeeze your chest together, not push with your arms. A common mistake is slamming the pads together, so bring them in under control and pause. Another is letting your shoulders roll forward, so keep your back on the pad and chest up. Do not let your arms swing too far back at the stretch, stop when your hands are level with your body. Control the return for about two seconds so the weight stack does not crash."},"flat_smith":{"how":"Place a flat bench under the Smith bar. Lie back so the bar is right above the nipple line of your chest. Plant your feet flat on the floor. Grip the bar a little wider than your shoulders. Squeeze your shoulder blades back and down into the bench. Twist the bar to unhook it. Breathe in and lower the bar slowly until it lightly touches your chest at the nipple line. Breathe out and press it back up until your arms are almost straight.","tips":"You should feel this across the middle of your chest, with your triceps and front shoulders helping. Think shoulder blades squeezed back, chest up, and press the bar away. A common mistake is letting the bar touch too high near your neck, so check the bench position before you start. Another is flaring your elbows straight out, so keep them about 45 degrees from your body. Do not bounce the bar off your chest. Always set the safety stops just above your chest so the bar cannot pin you."},"dip":{"how":"Grab the parallel bars and jump or step up so your arms are straight and holding your body up. Bend your knees and cross your ankles behind you. Lean your upper body forward a little to put the work on your chest. Breathe in and lower yourself slowly by bending your elbows, letting them go back and slightly out. Stop when your upper arms are level with the floor. Breathe out and push yourself back up until your arms are straight again.","tips":"You should feel this in your lower chest, with your triceps and front shoulders helping. Think lean forward, lower slowly, then push the bars down and away. The most common mistake is going too deep, which can strain the front of your shoulders, so stop when your upper arms are level. Another is swinging or kicking, so keep your body still. If you cannot do clean reps yet, use an assisted dip machine. Keep your shoulders down away from your ears, not shrugged up."},"pushup":{"how":"Place your hands on the floor a little wider than your shoulders, fingers pointing forward. Step your feet back so your body forms one straight line from your head to your heels. Squeeze your glutes and brace your stomach. Breathe in and lower your chest toward the floor, elbows going back at about 45 degrees from your body. Go down until your chest is just above the floor. Breathe out and push the floor away until your arms are straight again.","tips":"You should feel this in your chest, with your triceps and front shoulders helping. Think one straight plank, chest to the floor, then push the floor away. The most common mistake is letting your hips sag, so squeeze your glutes and stomach the whole time. Another is sticking your hips up high, so keep a straight line. Do not flare your elbows straight out to the sides. If full reps are too hard, put your hands on a bench. Keep your neck in line, looking at the floor."},"preacher_curl":{"how":"Adjust the seat so your armpits rest on the top of the angled pad. Sit down and lay the back of your upper arm flat on the pad. Hold a dumbbell with your palm facing up. Start with your arm almost straight but not fully locked. Breathe out and curl the dumbbell up toward your shoulder, keeping your upper arm flat on the pad. Squeeze at the top. Breathe in and lower the dumbbell slowly until your arm is almost straight again.","tips":"You should feel this in the front of your upper arm, especially near the bottom of each rep. Think upper arm glued to the pad, only the forearm moves. The most common mistake is lifting your elbow or shoulders off the pad to swing the weight, so pick a lighter dumbbell. Another is dropping fast at the bottom, so lower slowly for about three seconds. Do not fully lock out at the bottom, because the stretched position puts strain on the elbow. Stop just before your arm goes straight."},"incline_curl":{"how":"Set an incline bench to about 45 degrees. Sit back with your head and upper back on the pad and a dumbbell in each hand. Let your arms hang straight down behind your body, palms facing forward. Keep your upper arms still. Breathe out and curl both weights up by bending only at the elbows. Stop when your forearms are close to straight up and down. Breathe in and lower slowly until your arms are fully straight again, with a deep stretch at the bottom.","tips":"You should feel a big stretch in the front of your upper arm at the bottom and a hard squeeze in your biceps at the top. Think elbows stay behind you, curl with your pinkies slightly higher, and take three seconds on the way down. A common mistake is letting your elbows swing forward to finish the rep. Fix it by going lighter. Another mistake is lifting your head and shoulders off the pad. Start light, because the stretch puts a lot of load on the elbow and shoulder."},"db_curl":{"how":"Stand tall with your feet about hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing forward. Pin your elbows to your sides and brace your stomach. Breathe out and curl the weights up toward your shoulders, bending only at the elbows. Squeeze at the top for a moment. Breathe in and lower the weights slowly until your arms are fully straight. You can curl both arms together or one at a time.","tips":"You should feel your biceps working hard, not your shoulders or lower back. Keep your elbows still at your sides, turn your little finger up a little at the top, and lower slowly, because the lowering half builds the arm. The most common mistake is swinging your body to get the weight up. Fix it by standing against a wall or using lighter dumbbells. Another mistake is cutting the bottom short, so straighten your arms fully. Keep your wrists straight to protect them."},"rope_hammer":{"how":"Attach a rope to the low pulley of a cable machine. Stand facing the machine, about half a step back, feet hip-width apart. Hold one end of the rope in each hand with your thumbs pointing up and your palms facing each other. Pin your elbows to your sides. Breathe out and curl the rope up toward your shoulders, keeping your thumbs up the whole way. Squeeze at the top. Breathe in and lower slowly until your arms are straight.","tips":"You should feel the outer side of your upper arm and the top of your forearm working, which builds arm thickness. Keep your thumbs pointing up, elbows glued to your sides, and pull the rope ends apart slightly at the top. A common mistake is leaning back to lift more weight. Fix it by standing tall and choosing a lighter weight. Another mistake is letting the weight stack slam at the bottom, so control the lowering. Keep your wrists straight so they do not bend back."},"cable_curl":{"how":"Attach a straight or EZ bar to the low pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the bar with your palms facing up, hands about shoulder-width apart. Step back slightly so the cable is tight. Pin your elbows to your sides. Breathe out and curl the bar up toward your chest. Stop just short of the top, where the pull is still on. Breathe in and lower slowly until your arms are straight.","tips":"You should feel steady pull on your biceps the whole set, because the cable never lets the tension drop. Keep your elbows still, stop just before the top so the muscle keeps working, and lower slowly for two to three seconds. A common mistake is letting your elbows drift forward at the top, which takes work off the biceps. Fix it by keeping your upper arms by your sides. Another mistake is rocking your hips. Brace your stomach and keep your wrists straight to protect them."},"hammer_curl":{"how":"Stand tall with your feet hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing your legs and your thumbs pointing forward. Pin your elbows to your sides and brace your stomach. Breathe out and curl the weights up toward your shoulders, keeping your thumbs up the whole way. Squeeze at the top. Breathe in and lower slowly until your arms are fully straight. You can lift both arms together or one at a time.","tips":"You should feel the outer part of your upper arm and the top of your forearm working. Keep your thumbs pointing up the whole time, elbows still, and lower slowly. A common mistake is swinging the weights up with your body. Fix it by standing tall and going a little lighter. Another mistake is letting the dumbbells cross over your body, so curl them straight up beside you. Keep your wrists in line with your forearms so they do not bend."},"tri_overhead":{"how":"Attach a rope to a cable set at about head height or lower. Hold the rope ends, turn around so you face away from the machine, and step forward into a split stance. Lean forward slightly. Bring your hands behind your head with your elbows bent and pointing forward. Breathe out and straighten your arms forward and up until they are almost locked. Breathe in and bend your elbows slowly, letting your hands go back behind your head for a full stretch.","tips":"You should feel a deep stretch along the back of your upper arm at the bottom, which is what makes this move so good. Keep your elbows pointing forward and close to your head, move only at the elbow, and pause in the stretch. A common mistake is letting your elbows flare out wide. Fix it by using a lighter weight. Another mistake is arching your lower back, so brace your stomach and keep your ribs down. Ease into the stretch to protect your elbows."},"tri_pushdown":{"how":"Attach a straight or V-shaped bar to the high pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the bar with your palms facing down. Lean forward just a little. Pin your elbows to your sides with your forearms about level with the floor. Breathe out and push the bar down until your arms are fully straight. Squeeze for a moment. Breathe in and let the bar come back up slowly until your forearms are level again.","tips":"You should feel the back of your upper arms doing all the work. Keep your elbows pinned to your sides, move only your forearms, and lock your arms out fully at the bottom. The most common mistake is letting your elbows move forward and back, which turns it into a shoulder move. Fix it by using less weight. Another mistake is leaning over the bar and pushing with your body. Stand tall with your stomach braced. Keep your wrists straight so they stay safe."},"rope_pushdown":{"how":"Attach a rope to the high pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the rope ends with your thumbs on top. Lean forward slightly. Pin your elbows to your sides with your forearms about level with the floor. Breathe out and push the rope down, spreading the two ends apart at the bottom as your arms straighten fully. Squeeze hard. Breathe in and let the rope rise slowly until your forearms are level again.","tips":"You should feel a strong squeeze on the outer back of your upper arms at the bottom. Keep your elbows pinned, push down then out, and hold the squeeze for a second. A common mistake is letting your elbows drift forward or flare as you push. Fix it by going lighter and keeping your upper arms still. Another mistake is cutting the bottom short, so straighten your arms fully every rep. Control the way up so the stack does not yank your arms."},"skullcrusher":{"how":"Lie on a flat bench with your feet flat on the floor and a dumbbell in each hand. Press the weights straight up over your chest with your palms facing each other. Now tilt your upper arms back a little so your elbows point up and slightly back. Breathe in and bend your elbows slowly, lowering the dumbbells down beside and behind your head. Stop when you feel a good stretch. Breathe out and straighten your arms back to the start.","tips":"You should feel the back of your upper arms stretching at the bottom and working hard on the way up. Lower behind your head, not to your face, keep your elbows pointing up, and move only at the elbow. A common mistake is letting your elbows flare out to the sides. Fix it by keeping them shoulder-width apart and using lighter weights. Another mistake is moving your upper arms back and forth. Lower slowly and stay in control so the weights stay well away from your face."},"reverse_curl":{"how":"Stand tall with your feet hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing behind you, so your grip is palms down. Pin your elbows to your sides. Breathe out and curl the weights up toward your shoulders, keeping your palms facing down and your wrists straight. Squeeze at the top. Breathe in and lower slowly until your arms are fully straight.","tips":"You should feel the top of your forearms and the outer part of your upper arm working. Go lighter than you think, keep your wrists flat and in line with your forearms, and keep your elbows still. A common mistake is letting your wrists bend down as you lift. Fix it by using less weight and squeezing the handle firmly. Another mistake is swinging your body. Stand tall and move slowly. Stop if you feel sharp pain in your wrist or elbow."},"wrist_curl":{"how":"Sit on the end of a bench with your feet flat. Hold a dumbbell in each hand with your palms facing up. Rest your forearms on your thighs so your wrists hang just past your knees. Breathe in and let the weights roll down slowly as your wrists bend toward the floor. Breathe out and curl your wrists up as high as you can, keeping your forearms flat on your legs. Squeeze at the top, then lower again. This is a small movement.","tips":"You should feel a burn in the inside of your forearms. Keep your forearms glued to your thighs, move only at the wrist, and use the full small range from fully down to fully up. A common mistake is lifting your forearms off your legs to help the weight up. Fix it by going lighter. Another mistake is moving too fast. Use slow, smooth reps. Start light, because wrists are small joints and do not like heavy jerks."},"pullup":{"how":"Grab the bar with your palms facing away from you, hands a bit wider than your shoulders. Hang with your arms fully straight in a dead hang. Squeeze your stomach and keep your legs still, crossed or straight. Breathe out and pull yourself up by driving your elbows down toward your ribs. Keep going until your chin is clearly over the bar. Breathe in and lower yourself slowly all the way back to a full dead hang before the next rep.","tips":"You should feel your lats, the big muscles down the sides of your back, doing most of the work. Start each rep by pulling your shoulders down, think elbows to your back pockets, and lower slowly. A common mistake is half reps that stop short of the bar or the bottom. Fix it by doing fewer full reps. Another mistake is kicking or swinging. If you swung to get up, count that set as a cheat set. Never drop fast into the bottom, so your shoulders stay safe."},"chinup":{"how":"Grab the bar with your palms facing you, hands about shoulder-width apart. Hang with your arms fully straight in a dead hang. Squeeze your stomach and keep your legs still. Breathe out and pull yourself up by driving your elbows down toward your sides. Keep going until your chin is clearly over the bar. Breathe in and lower yourself slowly back down to a full dead hang before the next rep.","tips":"You should feel your lats along the sides of your back and your biceps working together. Pull your shoulders down before you bend your arms, keep your chest up toward the bar, and lower slowly for two to three seconds. A common mistake is stopping halfway down. Fix it by returning to a full dead hang each rep. Another mistake is swinging your legs to get up. Keep your body still and do fewer clean reps. Avoid dropping fast at the bottom to protect your elbows and shoulders."},"pulldown":{"how":"Sit at the lat pulldown machine and set the thigh pad so your legs are locked in snugly. Grab the bar with your palms facing away, hands a bit wider than your shoulders. Sit tall with your chest up and lean back just slightly. Breathe out and pull the bar down to the top of your chest by driving your elbows down toward your sides. Squeeze for a moment. Breathe in and let the bar rise slowly until your arms are fully straight.","tips":"You should feel your lats, along the sides of your back, pulling the weight. Think about driving your elbows down, not back, keep your chest up, and let your arms stretch fully at the top. A common mistake is leaning way back and turning it into a row. Fix it by staying almost upright. Another mistake is pulling the bar behind your neck, so always pull to the front. Do not let the weight yank you up, so control every rep on the way up."},"pulldown_close":{"how":"Attach a close neutral-grip handle, where your palms face each other, to the lat pulldown. Sit down and set the thigh pad so your legs are held snugly. Grab the handle and sit tall with your chest up. Lean back just a touch. Breathe out and pull the handle down to the bottom of your chest, driving your elbows down and close to your sides. Squeeze. Breathe in and let it rise slowly until your arms are fully straight and you feel a stretch.","tips":"You should feel your lats working low down near your waist and a stretch under your armpits at the top. Lead with your elbows, keep your chest up to meet the handle, and pause for a second at the bottom. A common mistake is rocking your body back and forth to move the weight. Fix it by using less weight and staying still. Another mistake is shrugging your shoulders up at the top. Keep them down and away from your ears to protect your shoulders."},"rope_pullover":{"how":"Attach a rope to the high pulley of a cable machine. Hold the rope ends, step back a couple of steps and hinge forward at your hips with a flat back. Start with your arms out in front of you at about head height, almost straight with a soft bend in your elbows. Breathe out and sweep the rope down in an arc until your hands reach your thighs. Squeeze. Breathe in and let your arms rise back up slowly until you feel a stretch.","tips":"You should feel your lats doing the work, not your triceps or chest. Keep your elbows soft but fixed, sweep in a big arc, and control the way up. This is not a heavy move, so pick a weight you can move smoothly. A common mistake is bending your elbows and turning it into a pushdown. Fix it by using less weight. Another mistake is rounding your back. Keep your back flat and your stomach braced so your lower back stays safe."},"chest_sup_row":{"how":"Set an incline bench to about 30 to 45 degrees. Lie face down with your chest on the pad and your feet on the floor. Hold a dumbbell in each hand with your arms hanging straight down. Breathe out and row the weights up by pulling your elbows back past your body. Squeeze your shoulder blades together at the top. Breathe in and lower slowly until your arms are straight and your shoulders stretch forward.","tips":"You should feel your upper and middle back working, between and around your shoulder blades. Keep your chest on the pad, pull with your elbows, and pause for a second at the top. Because the bench holds you, there is zero strain on your lower back. A common mistake is lifting your chest off the pad to jerk the weight up. Fix it by going lighter. Another mistake is shrugging your shoulders up. Keep your neck relaxed and your shoulders down."},"cable_row":{"how":"Sit at the seated cable row machine with your feet on the footplate and your knees slightly bent. Hold the neutral-grip handle, palms facing each other. Sit tall with your chest up and your arms straight in front of you. Breathe out and pull the handle to your belly button, driving your elbows back close to your body. Squeeze your shoulder blades together. Breathe in and let your arms straighten slowly, letting your shoulders reach forward a little for a stretch.","tips":"You should feel your middle and upper back squeezing at the end of each pull. Keep your chest up, pull with your elbows, and pause for a second when the handle touches your stomach. A common mistake is rocking your whole body back and forth. Fix it by using less weight and keeping your body still. Another mistake is rounding your lower back at the front. Stay tall from your hips. Keep your stomach braced so your lower back stays safe."},"db_row":{"how":"Put your left knee and left hand on a flat bench. Plant your right foot on the floor beside the bench. Keep your back flat, about level with the floor. Hold a dumbbell in your right hand with your arm hanging straight down. Breathe out and pull the dumbbell up toward your hip, keeping your elbow close to your body. Squeeze at the top. Breathe in and lower it slowly until your arm is straight. Finish all reps, then switch sides.","tips":"You should feel your upper back and the side of your back working. Pull toward your hip, not your chest, think elbow to back pocket, and keep your shoulders level. A common mistake is twisting your body open to heave the weight up. Fix it by going lighter and keeping your hips and shoulders square to the floor. Another mistake is rounding your back. Keep it flat with your stomach braced. Let the bench take your weight so your lower back stays safe."},"straight_arm":{"how":"Attach a straight bar or rope to the high pulley of a cable machine. Stand facing it, step back, and hinge forward a little at your hips. Hold the bar with your palms facing down and your arms almost locked out in front of you at head height. Breathe out and sweep the bar down in an arc until it touches your thighs. Squeeze. Breathe in and let the bar rise slowly back up until you feel a stretch under your arms.","tips":"You should feel your lats, along the sides of your back, doing all the work. Keep your arms almost locked, push down with your palms, and squeeze hard when the bar reaches your thighs. A common mistake is bending your elbows, which turns it into a triceps pushdown. Fix it by going lighter. Another mistake is bending far forward and using your body weight. Keep your torso still and your stomach braced. Control the way up so your shoulders stay safe."},"y_raise":{"how":"Set an incline bench to about 30 to 45 degrees. Lie face down with your chest on the pad. Hold a light dumbbell in each hand with your arms hanging straight down and your thumbs pointing up. Breathe out and raise your arms up and out in front of you in a Y shape, until they are in line with your body. Hold for a moment. Breathe in and lower them slowly back down.","tips":"You should feel the middle of your back and the lower part of your traps working, not the top of your shoulders. Keep your thumbs up, pull your shoulder blades down and back, and pause at the top. Use light dumbbells, even 2 to 5 kg is plenty. A common mistake is shrugging your shoulders up to your ears. Fix it by going lighter and thinking shoulders down. Another mistake is swinging. Move slowly so your shoulders stay healthy."},"shrug":{"how":"Stand tall with your feet hip-width apart and a heavy dumbbell in each hand. Let your arms hang straight by your sides with your palms facing your legs. Keep your chest up and your arms straight. Breathe out and lift your shoulders straight up toward your ears as high as you can. Hold the squeeze for a second. Breathe in and lower your shoulders slowly all the way down for a full stretch.","tips":"You should feel the traps, the muscles between your neck and shoulders, squeezing hard at the top. Go straight up and down, hold each rep at the top, and let your shoulders drop fully at the bottom. A common mistake is rolling your shoulders in circles. Fix it by moving only up and down. Another mistake is bending your elbows to pull the weight. Keep your arms straight like hooks. Keep your head still and looking forward to protect your neck."},"cable_ohp_1arm":{"how":"Set a cable to the low pulley and attach a single handle. Stand side-on or facing away, feet about shoulder-width apart, and bring the handle up to your shoulder with your palm facing forward or in. Brace your stomach and squeeze your bum. Breathe out and press the handle straight up until your arm is straight above you. Breathe in and lower it slowly back to your shoulder. Finish all reps, then switch arms.","tips":"You should feel the front and side of your shoulder working, with your stomach working to keep you steady. Press straight up, keep your wrist stacked over your elbow, and stand tall without leaning. A common mistake is leaning your body away from the working arm. Fix it by using less weight and bracing harder. Another mistake is arching your lower back. Keep your ribs down and your bum squeezed. Do the same reps on both arms so they stay even."},"bb_ohp":{"how":"Set the bar in a rack at about shoulder height. Grab it with your hands just outside your shoulders, palms facing forward. Unrack it so it rests on the front of your shoulders, elbows slightly in front of the bar. Stand with your feet hip-width apart. Squeeze your bum, brace your stomach, and keep your ribs down. Take a big breath, then press the bar straight up, moving your head back slightly so the bar passes your face. Lock out overhead and breathe out. Lower it slowly back to your shoulders.","tips":"You should feel your shoulders and triceps pushing, with your whole body tight. Squeeze your bum and keep your ribs down so your lower back does not arch, push your head through once the bar passes your face, and keep the bar path straight. A common mistake is leaning back to push. Fix it by using less weight. Another mistake is pressing the bar out in front of you. Keep it over your middle foot. Always use a rack so you never have to lift the bar from the floor."},"db_ohp":{"how":"Set a bench upright, at or just below straight up. Sit with your back flat against the pad and your feet flat on the floor. Hold a dumbbell in each hand at shoulder height, palms facing forward, elbows slightly in front of your body. Breathe out and press the weights straight up until your arms are almost locked above your head. Breathe in and lower them slowly back down to shoulder height. The weight you log is per dumbbell.","tips":"You should feel your shoulders working, mostly the front and sides, with your triceps helping. Keep your back flat on the bench, press up and slightly in, and lower to about chin height for a full range. A common mistake is arching your back off the pad to push more weight. Fix it by going lighter. Another mistake is flaring your elbows straight out to the sides. Keep them a little forward. Get the weights to your shoulders carefully before you start."},"cable_lat_raise":{"how":"Attach an ankle cuff to the low pulley and wrap it around your wrist. Stand side-on to the machine with the cable running behind your body. Step away so the cable is tight. Hold the machine with your free hand for balance. With a slight bend in your elbow, breathe out and raise your arm out to the side, leading with your elbow, until it reaches shoulder height. Breathe in and lower it slowly. Finish all reps, then switch arms.","tips":"You should feel the side of your shoulder burning, not your traps or neck. Lead with your elbow, think about reaching out wide, not up, and stop at shoulder height. The cuff takes your grip out of it so your shoulder does all the work. A common mistake is shrugging as you lift. Fix it by keeping your shoulder down and using less weight. Another mistake is leaning away to swing it up. Stay still and move slowly to keep your shoulder joint safe."},"db_lat_raise":{"how":"Stand tall with your feet hip-width apart and a light dumbbell in each hand. Let your arms hang by your sides with a slight bend in your elbows. Lean forward just a little. Breathe out and raise your arms out to the sides, leading with your elbows, until they reach shoulder height. Pause for a moment. Breathe in and lower the weights slowly back down to your sides.","tips":"You should feel the side of your shoulders burning. Lead with your elbows, keep your little finger level with your thumb or a touch higher, and stop at shoulder height. The most common mistake is swinging the weights up with your body. Fix it by picking lighter dumbbells and moving slowly. Another mistake is shrugging your shoulders up to your ears. Keep them down. Lifting much higher than shoulder height or swinging hard can strain your shoulder, so stay controlled."},"rev_pec_deck":{"how":"Sit facing the pec deck machine with your chest against the pad. Set the seat so the handles are at shoulder height. Set the arms to the reverse position. Grab the handles with your palms facing in or down and your arms almost straight in front of you. Breathe out and push your arms out and back in a wide arc until they are in line with your body. Pause. Breathe in and let your arms return slowly to the front.","tips":"You should feel the back of your shoulders working, not the middle of your back. Push out with the back of your shoulder, not by squeezing your shoulder blades together, keep your arms almost straight, and pause at the end. A common mistake is pinching your shoulder blades, which moves the work to your upper back. Fix it by using less weight and thinking about reaching wide. Another mistake is jerking the handles. Keep your chest on the pad and move slowly to protect your shoulders."},"face_pull":{"how":"Set a cable pulley at about head height and clip on a rope. Grab the rope ends with your palms facing down. Step back until your arms are straight and the weight lifts off the stack. Stand tall with a soft bend in your knees. Breathe out as you pull the rope toward your forehead, splitting the ends apart and driving your elbows high and wide. Finish with your knuckles pointing up at the ceiling. Hold for one second, then breathe in as you let your arms go straight again.","tips":"You should feel this in the back of your shoulders and between your shoulder blades. Think about pulling the rope apart, not just back. Keep your elbows at least as high as your hands. Turn your knuckles to the ceiling at the end, which keeps your shoulders back. A common mistake is leaning back and using your body to yank the weight. Fix it by going lighter and standing still. Another mistake is shrugging up to your ears, so keep your neck long. Use a light weight and smooth reps to protect your shoulders."},"plank":{"how":"Lie face down on the floor. Put your forearms on the ground with your elbows right under your shoulders. Stretch your legs back and rest on your toes, feet about hip width apart. Lift your body off the floor so you make one straight line from your head to your heels. Squeeze your glutes and pull your ribs down toward your hips. Look at the floor just in front of your hands. Breathe slowly and steadily the whole time. Hold for the full time, then lower your knees to rest.","tips":"You should feel your stomach working hard, with some work in your glutes and shoulders too. Squeeze your glutes like you are holding a coin. Tuck your ribs down so your lower back stays flat. Push the floor away with your forearms. The most common mistake is letting your hips sag, which puts stress on your lower back. Another is pushing your hips up high, which makes it too easy. Use a mirror or a video to check your line. Stop the set if your lower back starts to ache."},"hang_leg_raise":{"how":"Grab a pull-up bar with an overhand grip, hands about shoulder width apart. Hang with your arms straight and your feet off the floor. Pull your shoulders down a little so you are not hanging loose. Breathe out and curl your hips up as you lift your legs. Bend your knees if straight legs are too hard. Bring your knees or feet up until your hips roll forward and your lower back rounds. Pause for a second. Breathe in as you lower your legs slowly until they hang straight again, without swinging.","tips":"You should feel this deep in your lower stomach, not mostly in the front of your hips. Think about curling your hips up toward your chest, not just lifting your legs. Lower your legs slowly, taking two to three seconds. The most common mistake is swinging. Fix it by pausing at the bottom of each rep until your body is still. Another mistake is only lifting your legs to hip height, which works the hip muscles more than the abs. Use straps if your grip gives out first. Get down from the bar carefully."},"cable_crunch":{"how":"Set a cable pulley up high and clip on a rope. Kneel facing the machine, about a step away. Hold the rope ends beside your head. Sit your hips back a little so they stay above your knees. Breathe out hard as you round your spine and bring your elbows down toward your knees. Keep your hips still the whole time. Squeeze your stomach at the bottom for one second. Breathe in as you slowly uncurl and let the cable pull you back up to the start.","tips":"You should feel a strong squeeze in your stomach, from just under your chest down to your belly button. Think about bringing your ribs toward your hips. Keep your hands locked by your head so your arms do not pull the weight. The most common mistake is rocking your hips back and forth, which turns it into a hip move. Fix it by keeping your hips frozen in place. Another mistake is going too heavy and pulling with your arms. Pick a weight you can control. Put a mat under your knees for comfort."},"bb_bench":{"how":"Lie on a flat bench with your eyes under the bar. Plant your feet flat on the floor. Grab the bar a bit wider than shoulder width. Pinch your shoulder blades together and down, and keep a small arch in your upper back. Lift the bar off the rack and hold it over your shoulders with straight arms. Breathe in and lower the bar slowly until it touches your mid chest. Keep your elbows angled slightly in toward your body. Breathe out as you press the bar back up to straight arms.","tips":"You should feel this in your chest, with help from the front of your shoulders and your triceps. Push your feet into the floor to stay tight. Keep your shoulder blades pinched the whole set. Press the bar up and slightly back over your shoulders. A common mistake is flaring your elbows straight out to the sides, which can hurt your shoulders. Tuck them in a little. Another is bouncing the bar off your chest, so touch softly. Always use a spotter or set the safety bars just under chest height."},"inc_bb_bench":{"how":"Set the bench at about 30 degrees. Lie back with your eyes under the bar and plant your feet flat on the floor. Grab the bar a bit wider than shoulder width. Pinch your shoulder blades back and down. Lift the bar off the rack and hold it over your upper chest with straight arms. Breathe in and lower the bar slowly until it touches just under your collarbone. Keep your forearms straight up and down. Breathe out as you press the bar back up to straight arms.","tips":"You should feel this in your upper chest, near your collarbone, with some front shoulder and triceps. Keep the bench low, about 30 degrees, since a steeper bench turns it into a shoulder press. Keep your shoulder blades pinched and your chest up. The most common mistake is lowering the bar too low on your chest. Fix it by aiming just under the collarbone. Another mistake is lifting your hips off the bench to push more weight. Keep your glutes down. Use a spotter or safety bars on every heavy set."},"mach_chest_press":{"how":"Set the seat so the handles line up with your mid chest. Sit with your back flat on the pad and your feet flat on the floor. Grab the handles with the grip the machine gives you. Pinch your shoulder blades back. Breathe out as you push the handles forward until your arms are almost straight. Do not lock your elbows hard. Breathe in as you let the handles come all the way back slowly, until you feel a full stretch across your chest. Then press again.","tips":"You should feel your chest working, especially the stretch at the back of each rep. Keep your back and head on the pad the whole time. Think about squeezing your arms together as you push. Let the handles come all the way back for a full stretch, but stay in control. A common mistake is cutting the reps short. Another is letting your shoulders roll forward at the front. Keep them pinned back. Set the seat height right before your first set, since a bad height can strain your shoulders."},"cable_fly_mid":{"how":"Set both cable pulleys at shoulder height and attach single handles. Grab one handle in each hand and take a step forward so the cables pull your arms back. Stand with one foot in front of the other for balance. Keep a soft bend in your elbows. Breathe out as you bring your hands together in front of your chest in a wide hugging arc. Squeeze where your hands meet for one second. Breathe in as you open your arms slowly until you feel a stretch across your chest.","tips":"You should feel your chest squeezing as your hands come together and stretching as they open. Picture hugging a big tree. Keep the bend in your elbows the same the whole rep, so your arms move like one piece. Squeeze hard where your hands meet. A common mistake is bending and straightening your elbows, which turns it into a press. Another is going so heavy that your shoulders roll forward. Use a weight you can hold for a pause. Do not let the cables yank your arms back too far."},"cable_fly_high":{"how":"Set both cable pulleys up high and attach single handles. Grab one in each hand and step forward so your arms are pulled up and back. Stand with one foot in front of the other and lean forward a little. Keep a soft bend in your elbows. Breathe out as you sweep your hands down and together in a wide arc. Finish with your hands in front of your belly button. Squeeze for one second. Breathe in as you let your arms rise back up slowly until you feel a stretch.","tips":"You should feel this in the lower part of your chest. Think about pulling your hands down and in, toward your belly button. Keep the bend in your elbows the same from start to finish. Keep your chest up and proud. A common mistake is letting your shoulders round forward, which takes the work off your chest. Another is using your body weight to pull the cables down. Stand steady and use a weight you can control. Do not let the cables pull your arms too far back at the top."},"landmine_press":{"how":"Put one end of a barbell in a landmine holder or a corner. Stand facing the other end in a split stance, feet about hip width apart. Hold the bar end in one hand at the front of your chest, with your elbow tucked in. Brace your stomach. Breathe out as you press the bar up and across toward the middle of your body, until your arm is almost straight. Breathe in as you lower it back to your chest slowly. Do all your reps on one arm, then switch.","tips":"You should feel this in your upper chest and the front of your shoulder. Press up and across, so your hand ends near the middle of your body. Reach a little at the top to squeeze your chest. Keep your body still and your stomach braced. A common mistake is twisting your hips to move the bar. Fix it by squeezing your glutes and staying square. Another is pressing straight up instead of across, which works your shoulder more. Make sure the bar end is locked in place so it cannot slide."},"tbar_row":{"how":"Load the T-bar or a landmine bar and stand over it with your feet about shoulder width apart. Hinge at your hips with a slight bend in your knees until your chest leans forward. Grab the handle with both hands. Keep your chest up and your back flat. Let your arms hang straight. Breathe out as you pull the handle up to your stomach, squeezing your shoulder blades together. Pause for a second. Breathe in as you lower the weight slowly until your arms are straight again.","tips":"You should feel this in the middle of your back, between your shoulder blades, and in your lats. Think about pulling with your elbows, not your hands. Squeeze your shoulder blades together at the top. Keep your chest up so your back stays flat. A common mistake is standing up more and more as you pull, which turns it into a shrug. Stay in the same hinge. Another is rounding your lower back. Use less weight and keep a flat back. Stop if you feel any pain in your lower back."},"bb_row":{"how":"Stand with your feet about hip width apart and the bar over your mid foot. Grab it with an overhand grip, a bit wider than shoulder width. Hinge at your hips with soft knees until your body leans forward to about 45 degrees. Keep your back flat and let the bar hang at arm's length. Brace your stomach. Breathe out as you pull the bar to your belly button, driving your elbows back. Pause for a second. Breathe in as you lower the bar slowly until your arms are straight.","tips":"You should feel this across your upper back and lats, with some work in your biceps. Lead with your elbows and squeeze your shoulder blades at the top. Keep your body angle the same on every rep. The most common mistake is jerking the bar up with your hips and back. Fix it by lowering the weight and using a smooth pull. Another is rounding your back. Keep your chest up and your stomach tight. If your lower back gets tired before your upper back, rest or switch to a supported row."},"seal_row":{"how":"Set a flat bench up high on blocks, or use a seal row bench. Put a barbell under it. Lie face down on the bench with your chin just past the end. Reach down and grab the bar with an overhand grip, a bit wider than shoulder width. Let your arms hang straight. Breathe out as you pull the bar up toward the bench, driving your elbows back. Squeeze your shoulder blades together at the top. Breathe in as you lower the bar slowly until your arms are straight again.","tips":"You should feel this in your upper back, between your shoulder blades, and in your rear shoulders. Since your chest is on the bench, all the work goes into your back. Keep your chest pressed into the pad the whole time. Think about pulling your elbows up to the ceiling. A common mistake is lifting your chest off the bench to get the bar higher. Fix it by using less weight. Another is cutting the reps short at the bottom. Let your arms go fully straight. Get on and off the high bench carefully."},"meadows_row":{"how":"Put one end of a barbell in a landmine holder or a corner and load the other end. Stand side on to the bar in a split stance, with your front foot near the plates. Hinge forward and rest your free forearm on your front knee. Grab the fat end of the bar with an overhand grip. Keep your back flat. Breathe out as you pull your elbow high and back, past your body. Breathe in as you lower the bar slowly until your arm is straight. Finish one arm, then switch.","tips":"You should feel this in your lats and upper back on the side that is pulling. Let the weight stretch your back at the bottom of each rep. Drive your elbow up and back, toward the ceiling. Keep your hips and shoulders square to the floor. A common mistake is twisting your body to swing the bar up. Fix it by bracing on your knee and using less weight. Another is gripping hard with a bent wrist. Use straps if your grip fails. Keep your back flat to protect it."},"mach_row":{"how":"Set the seat so the handles are at about chest height when your arms are straight. Sit down and press your chest firmly against the pad. Plant your feet. Grab the handles and let your arms reach out fully. Breathe out as you pull your elbows back, squeezing your shoulder blades together. Hold the squeeze for one second. Breathe in as you let the handles go forward slowly, until your arms are straight and you feel a stretch across your back.","tips":"You should feel this in the middle of your back and your lats. Keep your chest on the pad the whole time. Think about pulling with your elbows and squeezing your shoulder blades. Go slow on the way out, about two to three seconds. A common mistake is leaning back off the pad to move more weight. Fix it by lowering the weight. Another is shrugging your shoulders up to your ears. Keep your neck long and your shoulders down. Adjust the seat and chest pad before your first set so you fit the machine."},"wide_cable_row":{"how":"Clip a wide straight bar to a seated cable row. Sit down and put your feet on the footplate with your knees slightly bent. Grab the bar with an overhand grip, hands wider than your shoulders. Sit tall with your chest up and your arms straight. Breathe out as you pull the bar to the bottom of your chest, keeping your elbows out wide. Squeeze your shoulder blades together for one second. Breathe in as you let the bar go forward slowly until your arms are straight again.","tips":"You should feel this across your upper back and in the back of your shoulders. Keep your elbows out to the sides, about level with your chest. Think about pulling your elbows back and apart. Sit tall and keep your body still. A common mistake is rocking your body back and forth to move the weight. Fix it by locking your upper body in place. Another is pulling the bar to your belly, which works your lats more. Aim for the bottom of your chest. Keep your lower back flat, not rounded."},"sa_pulldown":{"how":"Clip a single handle to a high cable. Sit at the pulldown seat with the knee pad snug on your legs, or kneel facing the cable. Grab the handle with one hand and let your arm reach up fully, so you feel a big stretch along your side. Breathe out as you pull your elbow down toward your hip. Keep your chest up. Squeeze for one second at the bottom. Breathe in as you let the handle rise slowly until your arm is straight. Finish one side, then switch.","tips":"You should feel this along the side of your back, from your armpit down toward your waist. Think about pulling your elbow down to your back pocket. Let your shoulder rise at the top to get a big stretch. Keep your chest up and your body still. A common mistake is leaning to the side to pull the weight. Fix it by sitting tall and using less weight. Another is pulling with your biceps. Hold the handle loosely, like a hook. Control the weight on the way up."},"deadlift":{"how":"Stand with your feet about hip width apart and the bar over your mid foot. Hinge at your hips and bend your knees to grab the bar just outside your legs. Drop your hips until your shins touch the bar. Flatten your back and lift your chest. Take a big breath into your stomach and brace hard. Push the floor away with your legs and stand up tall, keeping the bar close. Breathe out at the top. Then push your hips back and lower the bar along your legs to the floor.","tips":"You should feel this in your glutes, hamstrings and the muscles along your spine. Keep the bar touching or close to your legs the whole way. Think about pushing the floor away, not pulling with your back. Squeeze your glutes at the top. The biggest mistake is rounding your lower back. Fix it by bracing harder and lowering the weight. Another is leaning back at the top, so just stand up straight. Start light and build up over many weeks. Stop if you feel sharp pain."},"bb_shrug":{"how":"Set a barbell in a rack at about thigh height. Stand close and grab it with an overhand grip, just outside your thighs. Lift it out and stand tall with your arms straight and your feet about hip width apart. Breathe out as you shrug your shoulders straight up toward your ears. Hold at the top for one second. Breathe in as you lower your shoulders slowly until you feel a stretch in your neck and upper back. Keep your arms straight the whole time.","tips":"You should feel this in your traps, the muscles between your neck and shoulders. Think about lifting your shoulders straight up to your ears. Hold the squeeze for a full second at the top. Keep your arms long, like ropes. A common mistake is rolling your shoulders in a circle, which adds risk and no benefit. Just go up and down. Another is bending your elbows to help lift. Keep them straight. Use straps if your grip fails first. Keep your chin level, not pushed forward."},"mach_shoulder_press":{"how":"Set the seat so the handles sit just under your shoulder height. Sit with your back flat on the pad and your feet flat on the floor. Grab the handles with your palms facing forward or facing in. Brace your stomach. Breathe out as you press the handles up until your arms are almost straight. Do not lock your elbows hard. Breathe in as you lower the handles slowly back to just under shoulder height. Keep your back on the pad the whole time.","tips":"You should feel this mainly in the front and sides of your shoulders, with some triceps. Press straight up and keep your wrists over your elbows. Lower slowly, taking about two to three seconds. Keep your head and back against the pad. A common mistake is arching your lower back off the pad to push more weight. Fix it by bracing your stomach and lowering the weight. Another is cutting the reps short. Bring the handles all the way down to shoulder height. Set the seat height right to protect your shoulders."},"arnold_press":{"how":"Sit on a bench with the back set upright. Hold a dumbbell in each hand at shoulder height, with your palms facing you and your elbows in front. Plant your feet flat on the floor. Brace your stomach. Breathe out as you press the dumbbells up, turning your palms out to face forward as you go. Finish with your arms almost straight over your head. Breathe in as you lower the dumbbells slowly, turning your palms back to face you at the bottom.","tips":"You should feel this all around your shoulders, front and sides, with some triceps. Make the turn smooth and do it during the press, not before or after. Press up in a straight line over your shoulders. Keep your back against the bench. A common mistake is turning your palms first and then pressing, which turns it into a normal press. Another is arching your lower back. Brace your stomach and use lighter dumbbells. Lower the dumbbells under control, and do not drop them at the end of the set."},"landmine_ohp":{"how":"Put one end of a barbell in a landmine holder or a corner. Kneel on one knee facing the bar. If you press with your right arm, put your right knee down. Hold the bar end in one hand at your shoulder. Squeeze your glutes and brace your stomach. Breathe out as you press the bar up and forward until your arm is straight. Breathe in as you lower it back to your shoulder slowly. Do all your reps on one arm, then switch sides and knees.","tips":"You should feel this in the front of your shoulder and your upper chest, with your core keeping you steady. The angled path is easy on your shoulders. Press up and forward, reaching at the top. Keep your body tall and still. A common mistake is leaning back to push the bar. Fix it by squeezing the glute on your down knee. Another is letting your elbow flare out wide. Keep it a little in front of your body. Put a pad under your knee and make sure the bar end cannot slide."},"mach_lat_raise":{"how":"Set the seat so your shoulders line up with the machine's pivot point. Sit down with your chest against the pad if it has one. Put the pads on the outside of your upper arms, just above your elbows. Grab the handles lightly. Breathe out as you lift your elbows out to the sides until your arms are level with your shoulders. Pause for a second. Breathe in as you lower your arms slowly, taking two to three seconds, until the weight almost touches the stack.","tips":"You should feel this in the side of your shoulders. Think about pushing your elbows out to the walls, not lifting with your hands. Lower the weight slowly, since that is where a lot of the work happens. Keep your shoulders down, away from your ears. A common mistake is shrugging up to move the weight, which works your traps. Fix it by using less weight. Another is lifting too high above your shoulders. Stop at shoulder level. Line the seat up with the pivot so your shoulders move freely."},"db_rear_fly":{"how":"Set a bench to a low incline. Lie face down with your chest on the pad and your feet on the floor. Hold a light dumbbell in each hand with your arms hanging straight down and your palms facing each other. Keep a soft bend in your elbows. Breathe out as you sweep your arms out wide to the sides, until they are about level with your body. Pause for a second. Breathe in as you lower the dumbbells slowly back down until your arms hang straight again.","tips":"You should feel this in the back of your shoulders. Think about pushing the dumbbells out to the walls, not up to the ceiling. Keep the same small bend in your elbows the whole time. Use light weights, since this is a small muscle. A common mistake is squeezing your shoulder blades hard together, which turns it into an upper back move. Keep them still. Another is going too heavy and swinging. Keep your chest on the pad. Lower slowly and do not let the dumbbells crash together."},"upright_row":{"how":"Clip a straight bar to a low cable. Stand facing the machine with your feet about hip width apart. Grab the bar with an overhand grip, hands wider than your shoulders. Stand tall with your arms hanging straight. Breathe out as you pull your elbows up and out to the sides, leading with your elbows. Stop when your elbows reach shoulder height. Pause for a second. Breathe in as you lower the bar slowly until your arms are straight again.","tips":"You should feel this in the side of your shoulders, with some work in your traps. Lead with your elbows and keep them higher than your hands. Use a wide grip, which is kinder on your shoulders. Stand tall and keep your body still. A common mistake is pulling your elbows higher than your shoulders, which can pinch your shoulder joint. Stop at shoulder height. Another is using a narrow grip. Keep your hands wide. If you feel pinching in your shoulder, pull lower or skip it that day."},"ez_curl":{"how":"Grab an EZ bar on the angled parts of the handle, about shoulder width apart, with your palms facing up. Stand tall with your feet about hip width apart and your arms straight. Keep your elbows at your sides. Breathe out as you curl the bar up toward your shoulders, bending only at your elbows. Squeeze your biceps at the top. Breathe in as you lower the bar slowly until your arms are fully straight again. Keep your upper body still on every rep.","tips":"You should feel this in the front of your upper arms. Keep your elbows still at your sides, like they are pinned there. Lower the bar slowly, taking about two to three seconds. Squeeze hard at the top. The bent bar is easier on your wrists than a straight bar. A common mistake is swinging your body to lift the weight. Fix it by standing tall and using less weight. Another is not straightening your arms at the bottom. Go all the way down. Keep your wrists straight, not bent back."},"bayesian_curl":{"how":"Set a cable pulley at the lowest point and clip on a single handle. Grab it with one hand, palm facing forward. Turn away from the machine and step forward until your arm is pulled behind your body. Stand in a split stance. Keep your elbow pointing down and a little behind you. Breathe out as you curl the handle up toward your shoulder, keeping your elbow still. Squeeze at the top. Breathe in as you lower it slowly until your arm is straight and stretched behind you. Finish one arm, then switch.","tips":"You should feel this in the front of your upper arm, with a big stretch at the bottom. Let your arm go fully straight behind you on every rep. Keep your elbow pinned in place, a little behind your body. Squeeze hard at the top. A common mistake is letting your elbow swing forward as you curl, which takes away the stretch. Fix it by using less weight. Another is leaning forward to help. Stand tall and steady. Control the weight on the way down so it does not yank your arm."},"spider_curl":{"how":"Set a bench to about 45 degrees. Lie face down with your chest on the top of the pad and your feet on the floor. Hold a dumbbell in each hand with your arms hanging straight down and your palms facing forward. Breathe out as you curl the dumbbells up toward your shoulders, keeping your upper arms still and pointing at the floor. Squeeze hard at the top. Breathe in as you lower the dumbbells slowly until your arms are fully straight again.","tips":"You should feel a strong squeeze in your biceps, mostly at the top. Your arms hang in front of your body, so you cannot swing. Keep your upper arms still and pointing straight down. Squeeze hard at the top for one second. A common mistake is moving your elbows forward or back to help lift. Fix it by using lighter dumbbells. Another is cutting the reps short at the bottom. Let your arms go fully straight. Keep your chest on the pad and your wrists straight."},"conc_curl":{"how":"Sit on the end of a bench with your feet wide and flat on the floor. Hold one dumbbell with your palm facing up. Rest the back of your upper arm on your inner thigh, just above the knee. Let the arm hang almost straight. Breathe out as you curl the dumbbell up toward your shoulder. Squeeze at the top for a second. Breathe in as you lower it slowly until your arm is nearly straight again. Do all your reps, then switch arms.","tips":"You should feel a strong squeeze in the front of your upper arm, and nothing in your back. Keep your elbow pinned to your thigh the whole time. Turn your little finger up a bit at the top for a harder squeeze. A common mistake is swinging your body or lifting the elbow off the leg. Pick a lighter dumbbell and slow down. Another mistake is cutting the bottom short, so let the arm open up fully. Do not let the weight drop fast and jerk your elbow straight."},"ez_skull":{"how":"Lie flat on a bench with your feet on the floor. Hold the EZ bar on the angled parts with a close grip, palms facing away. Press the bar straight up over your chest. Tip your arms back a little so they point toward your head. Breathe in as you bend only your elbows and lower the bar slowly behind your head. Stop when you feel a deep stretch in the back of your arms. Breathe out and straighten your arms to bring the bar back up.","tips":"You should feel this in the back of your upper arms. Keep your elbows pointing up and close together. Think of moving only at the elbow, like a hinge. A common mistake is letting the elbows flare out wide. Fix it by using a lighter weight and squeezing them in. Another mistake is moving the upper arms forward and back, which turns it into a press. Keep them still. Lower the bar with control every rep, and ask for a spotter or use light weight if you are new to it."},"jm_press":{"how":"Set a flat bench under the Smith machine so the bar lines up over your lower chest. Lie down with your feet flat. Grip the bar with your hands a bit closer than shoulder width. Unrack it and hold it with straight arms. Breathe in as you lower the bar toward your chin, letting your elbows bend and travel forward toward your feet. Stop a few centimetres above your chin and throat. Breathe out and press the bar back up to straight arms.","tips":"You should feel this mostly in the back of your arms, with a little chest. Keep your elbows pointing toward your feet, not out to the sides. Let the bar come down in a slight curve, half press and half skullcrusher. A common mistake is going too heavy too soon, which hurts the elbows. Start light and add weight slowly. Another mistake is letting the elbows flare, so keep them tucked. Always set the Smith safety stops just above your face height before you start."},"cg_bench":{"how":"Lie on a flat bench with your eyes under the bar and your feet flat on the floor. Grip the bar with your hands about shoulder width apart. Pull your shoulder blades back and down. Unrack the bar and hold it over your chest with straight arms. Breathe in as you lower the bar slowly to your lower chest, keeping your elbows close to your sides. Touch lightly, then breathe out and press the bar straight back up until your arms are locked.","tips":"You should feel the back of your arms working hard, plus some chest and front shoulder. Keep your elbows tucked in at about 30 to 45 degrees from your body. Push your feet into the floor and keep your upper back tight. A common mistake is gripping too narrow, which hurts the wrists. Shoulder width is enough. Another mistake is bouncing the bar off your chest, so pause lightly instead. Use a spotter or safety pins when you lift heavy, because this lift can pin you."},"db_oh_ext":{"how":"Sit on a bench with back support, or stand tall. Hold one dumbbell with both hands under the top plate, palms facing up. Press it straight up over your head. Keep your upper arms close to your ears. Breathe in as you bend your elbows and lower the dumbbell slowly behind your head. Go as low as you can for a full stretch. Breathe out and straighten your arms to push the dumbbell back up, stopping just before your elbows lock hard.","tips":"You should feel a big stretch and then a squeeze in the back of your upper arms. Keep your elbows pointing up at the ceiling and close together. Keep your ribs down so your lower back does not arch. A common mistake is letting the elbows drift out wide, so think of squeezing them in. Another mistake is only going half way down. The deep stretch is the best part, so use a weight you can control there. Hold the dumbbell firmly so it can never slip near your head."},"cable_kickback":{"how":"Set a single pulley at about knee height or lower. Hold the cable end or handle in one hand. Step back and lean forward from your hips, with a flat back and soft knees. Lift your upper arm until it is in line with your body, close to your side. Start with your elbow bent. Breathe out as you straighten your arm fully behind you. Squeeze for a second. Breathe in as you bend the elbow slowly back. Finish your reps, then switch arms.","tips":"You should feel this in the back of your upper arm, mostly at the top of each rep. Keep your upper arm totally still, only your forearm moves. Lock the arm all the way straight and squeeze hard. A common mistake is swinging the whole arm to move the weight. Lower the weight until only the elbow moves. Another mistake is rounding your back, so keep your chest proud and use your free hand for support. Stand steady so the cable cannot pull you off balance."},"rev_wrist_curl":{"how":"Sit on a bench and hold a light dumbbell in each hand with your palms facing down. Rest your forearms on your thighs so your wrists hang just past your knees. Let the backs of your hands drop down toward the floor. Breathe out as you lift the backs of your hands up as high as you can, moving only at the wrist. Hold for a second at the top. Breathe in and lower them slowly back down.","tips":"You should feel a burn on the top of your forearms. Keep your forearms flat and still on your thighs. Move slowly, the range is small. A common mistake is using too much weight and lifting with the elbows or shoulders. Go light, this muscle is small. Another mistake is rushing, so count two seconds down every rep. Grip the dumbbell firmly but do not squeeze so hard your fingers ache. Stop if you feel sharp pain in the wrist, not just a burn."},"hack_squat":{"how":"Step into the hack squat machine with your back and shoulders flat against the pads. Place your feet low on the platform, about shoulder width apart, toes turned out a little. Stand up and release the safety handles. Breathe in and bend your knees, sitting down slowly. Let your knees travel forward over your toes. Go as deep as you can while your back stays on the pad. Breathe out and push through your whole foot to stand back up, without locking your knees hard.","tips":"You should feel this mostly in the front of your thighs. Keep your back and hips pressed into the pad the whole time. Push the floor away through your whole foot, not just your toes. A common mistake is cutting the depth short, so lower the weight and go deeper. Another mistake is letting your knees cave in, so push them out in line with your toes. Do not bounce at the bottom. Always lock the safety handles back in place when you finish your set."},"pendulum_squat":{"how":"Step into the pendulum squat machine and place your shoulders under the pads with your back against the back pad. Put your feet in the middle of the platform, about hip width apart. Stand up and release the safety. Breathe in and lower yourself slowly by bending your knees. Take about two or three seconds to go down. Go as deep as you can with your heels still flat. Breathe out and push through your whole foot to stand back up.","tips":"You should feel a deep stretch and a hard push in the front of your thighs. Go down slow and in control, then drive up strong. Keep your heels flat and push through the middle of your foot. A common mistake is going too heavy and only doing half reps. Lower the weight so you can hit full depth. Another mistake is letting your hips lift off the pad, so keep them pressed back. Do not lock your knees hard at the top, and put the safety back on after your set."},"front_squat":{"how":"Set the bar in a rack at about chest height. Step under it and rest it on the front of your shoulders, close to your neck. Hold it with your fingertips just outside your shoulders and lift your elbows high. Unrack it and step back. Stand with feet about shoulder width apart. Breathe in and brace your stomach. Sit down between your knees, keeping your chest up. Go as deep as you can while staying upright. Breathe out and stand back up.","tips":"You should feel this in the front of your thighs and in your upper back and core. Keep your elbows high the whole time, this stops the bar rolling forward. Stay tall, like your back is against a wall. A common mistake is the elbows dropping, which tips you forward. Push them up as you stand. Another mistake is the knees caving in, so push them out over your toes. Squat inside a rack with safety bars set just below your lowest point, so you can drop the bar safely."},"goblet_squat":{"how":"Hold one dumbbell upright at your chest, with both hands cupping the top end. Keep your elbows pointing down. Stand with your feet a bit wider than shoulder width, toes turned out a little. Breathe in and brace your stomach. Sit down slowly between your knees, keeping your chest up. Go as deep as you can with your heels flat, until your elbows come near your knees. Breathe out and push through your whole foot to stand back up.","tips":"You should feel this in your front thighs and glutes. Keep the dumbbell close to your chest so you stay upright. Push your knees out so they follow your toes. A common mistake is leaning forward and letting the dumbbell drift away from the body. Hug it in tighter. Another mistake is lifting your heels, so keep them flat and do not go deeper than your ankles allow. Move slowly at the bottom. Do not round your lower back at the deepest point."},"seated_leg_curl":{"how":"Sit in the seated leg curl machine. Line up your knees with the machine's pivot point. Put the lower pad on the back of your legs just above your heels. Lower the thigh pad so it holds your legs down firmly. Hold the handles. Lean your chest forward a little. Breathe out as you curl your heels down and back under the seat as far as you can. Squeeze for a second. Breathe in as you let your legs come back up slowly to almost straight.","tips":"You should feel this in the back of your thighs. Leaning forward a little stretches the hamstrings more and makes them work harder. Squeeze hard when your heels are tucked under you. A common mistake is letting the weight snap back up fast. Take two to three seconds on the way back. Another mistake is lifting your hips off the seat, so keep the thigh pad tight. Set the pads right before your first rep, so your knees line up with the pivot and do not get strained."},"lying_leg_curl":{"how":"Lie face down on the lying leg curl machine. Line up your knees just past the edge of the bench. Put the pad on the back of your legs just above your heels. Hold the handles. Press your hips flat into the pad. Breathe out as you curl your heels up toward your bottom as far as you can. Squeeze at the top for a second. Breathe in as you lower your legs slowly until they are almost straight.","tips":"You should feel the back of your thighs working, with a hard squeeze at the top. Keep your hips pressed into the pad the whole time. Point your toes up toward your shins to help the hamstrings work. A common mistake is lifting your hips to swing the weight up. Lower the weight so your hips stay down. Another mistake is dropping the weight fast, so control it on the way down. Line your knees up with the pivot so the movement feels smooth and safe."},"nordic_curl":{"how":"Kneel on a soft mat or pad. Have a partner hold your ankles down, or hook them under a fixed bar or bench. Keep your body straight from your knees to your head, with your hips pushed forward. Cross your arms or hold your hands up in front of your chest. Breathe in and slowly lean forward, lowering your body toward the floor as slowly as you can. When you cannot hold it, catch yourself with your hands. Push off lightly and pull yourself back up.","tips":"You should feel a very strong pull in the back of your thighs. This is hard, so few reps are normal. Keep your hips straight, do not bend at the waist. Fight the fall for as long as you can. A common mistake is bending at the hips to make it easier. Squeeze your glutes to stay straight. Another mistake is dropping fast at the end, so keep your hands ready. Start with only a few reps, this exercise can leave you very sore for days."},"db_rdl":{"how":"Stand with your feet about hip width apart and a dumbbell in each hand in front of your thighs. Bend your knees a little and keep them that way. Breathe in and push your hips back. Let the dumbbells slide down close to your legs. Keep your back flat and your chest proud. Lower until you feel a big stretch in the back of your legs, usually around mid-shin. Breathe out and push your hips forward to stand back up tall.","tips":"You should feel a deep stretch in the back of your thighs and then your glutes working as you stand. Think of pushing your hips back to touch a wall behind you. Keep the dumbbells touching or close to your legs. A common mistake is rounding your back to reach lower. Only go as low as your back stays flat. Another mistake is bending the knees too much and turning it into a squat. Keep a slight bend only. Keep your neck in line with your back."},"bb_hip_thrust":{"how":"Sit on the floor with your upper back against the side of a bench. Roll a padded barbell over your legs until it sits on your hips. Plant your feet flat, about shoulder width apart. Hold the bar with both hands. Breathe in, then breathe out as you drive through your heels and lift your hips up. Stop when your body is flat like a table from knees to shoulders. Squeeze your glutes hard for a second. Lower your hips slowly back down.","tips":"You should feel this mostly in your glutes. Tuck your chin and look forward, not up at the ceiling. Push through your heels and squeeze hard at the top. A common mistake is arching the lower back at the top. Tuck your ribs down and stop when your hips are level. Another mistake is feet too close or too far. At the top, your shins should be straight up and down. Always use a thick pad on the bar so it does not dig into your hip bones."},"glute_kickback":{"how":"Put an ankle cuff on one ankle and clip it to a low pulley. Face the machine and hold the frame for support. Lean forward a little from your hips with a slight bend in your standing knee. Breathe out as you kick the cuffed leg back and up, keeping it fairly straight. Squeeze your glute hard at the top. Breathe in as you bring the leg slowly back forward. Do all your reps, then switch legs.","tips":"You should feel a squeeze in the glute of the leg that moves. Keep your hips square to the machine, do not twist open. Move from the hip, not the lower back. A common mistake is arching your back to kick higher. Kick only as high as your back stays flat. Another mistake is swinging the leg fast. Slow down and pause at the top. Hold the machine firmly and keep your standing knee soft so you stay balanced."},"cable_abduction":{"how":"Put an ankle cuff on your outside ankle and clip it to a low pulley. Stand side on to the machine, with the cuffed leg furthest from it. Hold the frame with your near hand. Stand tall with a slight bend in your standing knee. Breathe out as you lift the cuffed leg out to the side, away from the machine. Keep your toes pointing forward. Pause at the top. Breathe in and bring the leg slowly back. Finish your reps, then switch sides.","tips":"You should feel this on the outer side of your hip and upper glute. Keep your body upright and lead with your heel. Move slowly and pause at the top. A common mistake is leaning your body away to lift the leg higher. Stay tall and lift only as far as you can without leaning. Another mistake is turning your toes up, which uses the wrong muscle. Keep them pointing forward. Hold on to the machine firmly so you do not lose your balance."},"adductor":{"how":"Sit in the hip adductor machine with your back flat against the pad. Place your legs on the outside of the pads so the pads press on your inner knees or thighs. Set the start so your legs are spread wide, with a gentle stretch. Hold the handles. Breathe out as you squeeze your legs together until the pads meet. Hold for a second. Breathe in as you let your legs open back out slowly.","tips":"You should feel this along your inner thighs. Squeeze the pads together firmly and pause. Control the weight as your legs open. A common mistake is letting the weight snap your legs open fast. Take two to three seconds on the way out. Another mistake is setting the start too wide, which can strain the groin. Start with a smaller stretch and widen it over time. Keep your back against the pad and your hips still the whole time."},"copenhagen":{"how":"Lie on your side next to a flat bench. Rest your top leg on the bench, with the inside of your knee or foot on it. Prop yourself up on your bottom forearm, elbow under your shoulder. Your bottom leg can hang under the bench or rest on the floor. Breathe out and lift your hips up until your body is in a straight line. Hold this position, breathing slowly and steadily. Lower down with control, then switch sides.","tips":"You should feel this along the inner thigh of your top leg and in the side of your stomach. Keep your hips high and your body straight like a plank. Push down into the bench with your top leg. A common mistake is letting the hips sag toward the floor. Squeeze up and hold a shorter time if needed. Another mistake is holding your breath, so breathe slowly. Start with your knee on the bench, which is easier, before you move to your foot."},"calf_leg_press":{"how":"Sit in the leg press machine with your back flat against the pad. Place only the balls of your feet on the bottom edge of the plate, about hip width apart. Press the plate up until your legs are straight but not locked hard. Release the safety. Breathe in and let your heels drop back toward you for a full stretch in your calves. Breathe out and push through the balls of your feet to point your toes as far as you can. Pause at the top.","tips":"You should feel this in your calves, with a deep stretch at the bottom. Pause at the top for a second and squeeze. Go slow, calves love a full range. A common mistake is bouncing quick, short reps. Slow down and use the whole range. Another mistake is bending your knees to help, so keep the legs straight. Keep your feet firmly on the plate so they cannot slip off. Put the safety back on before you take your feet off the plate."},"smith_calf":{"how":"Put a weight plate on the floor under the Smith bar. Set the bar at shoulder height. Step under it and rest it on your upper back. Place the balls of your feet on the edge of the plate, heels hanging off. Stand tall and unrack the bar. Breathe in and lower your heels as far as you can for a deep stretch. Breathe out and rise up onto your toes as high as you can. Hold for one second at the top, then lower slowly.","tips":"You should feel a deep stretch at the bottom and a strong squeeze in your calves at the top. Keep your legs straight and your body tall. Hold the top for a full second every rep. A common mistake is going quick and short. Use the full range from deep stretch to high toes. Another mistake is letting your feet slide on the plate, so use a plate with a solid edge and check your footing. Set the Smith safety stops just below your lowest point."},"ab_wheel":{"how":"Kneel on a soft mat with the ab wheel on the floor in front of your knees. Hold the handles with both hands, arms straight. Tuck your ribs down and squeeze your stomach, so your back is flat. Breathe in and slowly roll the wheel forward, letting your body stretch out. Go only as far as you can keep your back flat. Breathe out and pull the wheel back toward your knees using your stomach.","tips":"You should feel your whole stomach working hard, like a moving plank. Keep your ribs tucked and your bottom squeezed. Roll out slowly and pull back with control. A common mistake is letting the lower back sag and arch. Only roll as far as you can keep it flat, even if that is short. Another mistake is pushing your hips back first on the way in. Keep the body moving as one. If your lower back hurts, shorten the range and build up slowly."},"pallof":{"how":"Set a cable handle at about chest height. Stand side on to the machine and step out until the cable is tight. Hold the handle with both hands at the middle of your chest. Stand tall with your feet about shoulder width apart and knees soft. Brace your stomach. Breathe out as you press the handle straight out in front of you. Hold for a second without letting it turn you. Breathe in as you bring it back to your chest. Finish your reps, then face the other way.","tips":"You should feel your stomach and the sides of your waist working to stop you twisting. Keep your hips and shoulders facing forward the whole time. Press the handle straight out from the middle of your chest. A common mistake is letting the cable pull you around. Step closer to the machine or use less weight. Another mistake is leaning away from the cable, so stand tall. Move slowly. Keep a solid grip so the handle cannot snap back toward you."},"woodchop":{"how":"Set a cable handle at the top of the machine. Stand side on, a big step away, with your feet a bit wider than shoulder width. Hold the handle with both hands above your shoulder nearest the machine. Brace your stomach. Breathe out as you pull the handle down and across your body toward your opposite hip. Turn your hips and pivot your back foot as you go. Breathe in and let the handle return slowly up. Finish your reps, then switch sides.","tips":"You should feel this in the sides of your waist and your stomach. Turn from your hips and let your back foot pivot. Keep your arms fairly straight, they just guide the handle. A common mistake is pulling with your arms only. Think of turning your chest and hips together. Another mistake is twisting only at the lower back, so let the hips and feet turn too. Move with control both ways. Start light, because fast twisting with heavy weight can strain your back."},"neck_ext":{"how":"Lie face down on a flat bench with your head and neck past the end. Place a folded towel on the back of your head and put a light plate on top of it. Hold the plate in place with both hands. Let your chin drop slowly toward your chest. Breathe out as you lift your head up, looking forward. Stop when your head is in line with your body, or just a little above. Breathe in and lower your head slowly back down.","tips":"You should feel this in the back of your neck and upper back. Use a very light plate, the neck is easy to strain. Move slowly with a small, smooth range. A common mistake is going too heavy or jerking the head up. Drop the weight and slow down. Another mistake is tilting the head far back at the top, so stop when it is level with your body. Hold the plate firmly. Stop right away if you feel sharp pain, tingling or dizziness."}};
 const FOCUS = {"squat":["Quads","Glutes"],"smith_squat":["Quads","Glutes"],"leg_press":["Quads"],"leg_press_high":["Glutes","Hamstrings"],"bulgarian":["Quads","Glutes"],"leg_ext":["Quads"],"leg_curl":["Hamstrings"],"rdl":["Hamstrings","Glutes"],"good_morning":["Hamstrings","Lower Back"],"hip_thrust":["Glutes"],"abductor":["Glutes"],"calf_standing":["Calves"],"calf_seated":["Calves"],"back_ext":["Lower Back"],"lunge":["Quads","Glutes"],"neck_flex":["Neck"],"neck_side":["Neck"],"neck_ext":["Neck"],"inc_smith_press":["Upper Chest"],"inc_db_press":["Upper Chest"],"mach_inc_press":["Upper Chest"],"mach_inc_fly":["Upper Chest"],"cable_fly_low":["Upper Chest"],"inc_bb_bench":["Upper Chest"],"landmine_press":["Upper Chest"],"flat_db_press":["Mid Chest"],"flat_smith":["Mid Chest"],"bb_bench":["Mid Chest"],"mach_chest_press":["Mid Chest"],"pec_deck":["Mid Chest"],"cable_fly_mid":["Mid Chest"],"pushup":["Mid Chest"],"cable_fly_high":["Lower Chest","Mid Chest"],"dip":["Lower Chest","Triceps"],"preacher_curl":["Biceps"],"incline_curl":["Biceps"],"db_curl":["Biceps"],"cable_curl":["Biceps"],"ez_curl":["Biceps"],"bayesian_curl":["Biceps"],"spider_curl":["Biceps"],"conc_curl":["Biceps"],"rope_hammer":["Biceps","Forearms"],"hammer_curl":["Biceps","Forearms"],"tri_overhead":["Triceps"],"tri_pushdown":["Triceps"],"rope_pushdown":["Triceps"],"skullcrusher":["Triceps"],"ez_skull":["Triceps"],"jm_press":["Triceps"],"cg_bench":["Triceps"],"db_oh_ext":["Triceps"],"cable_kickback":["Triceps"],"reverse_curl":["Forearms"],"wrist_curl":["Forearms"],"rev_wrist_curl":["Forearms"],"pullup":["Lats"],"chinup":["Lats"],"pulldown":["Lats"],"pulldown_close":["Lats"],"sa_pulldown":["Lats"],"rope_pullover":["Lats"],"straight_arm":["Lats"],"db_row":["Lats"],"meadows_row":["Lats"],"chest_sup_row":["Upper Back","Lats"],"cable_row":["Upper Back","Lats"],"mach_row":["Upper Back","Lats"],"tbar_row":["Upper Back","Lats"],"bb_row":["Upper Back","Lats"],"seal_row":["Upper Back","Lats"],"wide_cable_row":["Upper Back","Rear Delts"],"y_raise":["Upper Back","Traps"],"shrug":["Traps"],"bb_shrug":["Traps"],"deadlift":["Hamstrings","Glutes","Lower Back"],"cable_ohp_1arm":["Front Delts","Side Delts"],"bb_ohp":["Front Delts","Side Delts"],"db_ohp":["Front Delts","Side Delts"],"mach_shoulder_press":["Front Delts","Side Delts"],"arnold_press":["Front Delts","Side Delts"],"landmine_ohp":["Front Delts","Side Delts"],"cable_lat_raise":["Side Delts"],"db_lat_raise":["Side Delts"],"mach_lat_raise":["Side Delts"],"upright_row":["Side Delts","Traps"],"rev_pec_deck":["Rear Delts"],"db_rear_fly":["Rear Delts"],"face_pull":["Rear Delts"],"plank":["Abs"],"hang_leg_raise":["Abs"],"cable_crunch":["Abs"],"ab_wheel":["Abs"],"pallof":["Obliques"],"woodchop":["Obliques"],"copenhagen":["Adductors"],"hack_squat":["Quads"],"pendulum_squat":["Quads"],"front_squat":["Quads"],"goblet_squat":["Quads","Glutes"],"seated_leg_curl":["Hamstrings"],"lying_leg_curl":["Hamstrings"],"nordic_curl":["Hamstrings"],"db_rdl":["Hamstrings","Glutes"],"bb_hip_thrust":["Glutes"],"glute_kickback":["Glutes"],"cable_abduction":["Glutes"],"adductor":["Adductors"],"calf_leg_press":["Calves"],"smith_calf":["Calves"]};
-const IWICO = {"c-adductor-side-lunge":"<path d=\"M91.9,83.1c1.7,0.3 3.4,1.0 4.9,1.9c1.2,-0.6 2.7,-0.7 4.1,-0.2c1.7,0.6 3.0,2.2 3.2,4.1l2.1,15.4c0.2,2.0 -0.8,3.9 -2.6,4.7l-5.8,2.7l18.8,13.8l25.8,15.6l11.4,4.2c1.8,0.6 2.7,2.6 2.1,4.5c-0.6,1.8 -2.5,2.8 -4.4,2.3l-12.0,-3.5c-0.1,-0.0 -0.3,-0.1 -0.5,-0.2c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1l-27.4,-13.9c-0.0,-0.0 -0.1,-0.0 -0.1,-0.0c-0.1,-0.0 -0.3,-0.1 -0.4,-0.2l-23.5,-15.2c-0.9,0.0 -1.8,0.0 -2.7,-0.1c-0.3,-0.0 -0.7,-0.1 -1.0,-0.2l-4.0,1.9c-0.6,0.2 -1.2,0.4 -1.9,0.3l-8.2,4.5l-5.5,22.3c-0.0,0.0 -0.0,0.0 -0.0,0.0c-0.3,1.4 -1.4,2.6 -2.8,3.0l-12.1,3.5c-1.8,0.5 -3.8,-0.4 -4.4,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.5l9.6,-3.5l3.4,-22.5c0.0,-0.3 0.1,-0.6 0.1,-0.9c-0.9,-1.1 -1.2,-2.8 -0.4,-4.3l6.4,-12.2c0.0,-0.0 0.0,-0.0 0.0,-0.1c0.0,-0.0 0.0,-0.1 0.1,-0.2l12.1,-19.9c0.9,-1.6 2.7,-2.5 4.6,-2.4c1.4,0.0 2.7,0.7 3.7,1.8c1.6,-0.3 3.5,-0.2 5.2,0.0zM77.9,107.0c0.1,-0.1 0.3,-0.2 0.4,-0.2c0.4,-1.9 0.6,-4.0 0.7,-6.2l-5.4,7.9l-1.5,2.4z\"/><circle cx=\"94\" cy=\"65\" r=\"10.5\"/>","c-biceps-wall-stretch":"<path d=\"M110.5,69.2c0.1,0.0 0.2,0.0 0.4,0.1c1.7,0.1 3.2,1.0 4.1,2.5l10.8,18.8c0.0,0.0 0.0,0.0 0.0,0.0c0.4,0.8 0.6,1.8 0.5,2.8l-1.5,10.9c-0.3,2.0 -2.1,3.5 -4.2,3.3c-2.0,-0.1 -3.6,-1.9 -3.5,-4.0l0.3,-9.5l-4.3,-6.5c-2.1,5.1 -4.6,11.2 -5.7,16.8c-0.0,0.3 -0.1,0.7 -0.2,1.0l9.6,24.3c0.2,0.5 0.3,1.0 0.3,1.6l1.6,22.4l7.3,2.5c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-9.9,-2.5c-0.4,-0.1 -0.8,-0.2 -1.2,-0.5c-0.8,-0.5 -1.5,-1.4 -1.7,-2.4c-0.0,-0.1 -0.0,-0.3 -0.0,-0.4l-3.9,-23.9l-7.7,-16.7l-6.2,16.6l-4.3,21.0l5.6,2.1c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.0,-2.5c-1.9,-0.5 -3.2,-2.3 -2.9,-4.3l2.8,-25.0c0.0,-0.3 0.0,-0.6 0.1,-0.9c0.0,-0.0 0.0,-0.1 0.0,-0.2l8.4,-27.3c0.0,-1.0 0.3,-2.1 0.9,-3.3c2.4,-5.5 4.0,-12.4 5.3,-17.9l-11.5,3.5c-0.1,0.0 -0.2,0.0 -0.4,0.1l-25.1,5.4c-1.2,0.2 -2.4,-0.0 -3.3,-0.8v61c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,48c0.4,-0.3 0.9,-0.6 1.5,-0.7l24.6,-6.5l21.9,-8.0c1.5,-0.5 3.1,-0.3 4.5,0.4c0.1,0.0 0.2,0.0 0.4,0.1z\"/><circle cx=\"115\" cy=\"50\" r=\"10.5\"/>","c-calf-wall-stretch":"<path d=\"M95.8,74.4c0.7,-2.4 2.3,-4.0 4.2,-4.9c0.0,-0.0 0.0,-0.0 0.0,-0.0c1.4,-1.1 3.4,-1.4 5.1,-0.7l1.0,0.4c0.0,0 0.0,0.0 0.0,0.0c0.1,0.0 0.2,0.0 0.3,0.1c0.8,0.0 1.6,0.2 2.4,0.7l2.1,1.2l16.5,6.8l21.4,-10.5c1.0,-0.5 2.2,-0.5 3.2,-0.0v-29.4c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v113c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-67.8l-17.2,9.6c-0.2,0.1 -0.5,0.2 -0.7,0.3c-1.2,0.4 -2.6,0.3 -3.7,-0.3l-19.4,-10.1c-2,5.3 -5.3,13.2 -6.8,20.4l16.5,12.5c1.1,0.8 1.9,2.0 2.1,3.4l3.5,24.8l8.6,3.5c1.7,0.7 2.6,2.7 2.0,4.5c-0.6,1.8 -2.6,2.7 -4.4,2.2l-10.9,-3.5c-1.4,-0.3 -2.5,-1.5 -2.9,-3.0l-5.6,-24.7l-17.0,-11.3l-16.1,21.2c-0.0,0.0 -0.0,0.1 -0.1,0.1c-0.1,0.2 -0.3,0.4 -0.5,0.5l-12.9,12.5l3.6,1.2c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.1,-2.5c-1.4,-0.3 -2.5,-1.4 -2.9,-2.9c-0.3,-1.3 0.0,-2.7 0.9,-3.7l15.8,-18.4l16.7,-24.4c0.1,-0.7 0.3,-1.5 0.7,-2.4c3.5,-8.6 4.9,-20.3 6.4,-25.4zM151.6,75.1c0.3,-0.0 0.6,-0.0 0.8,0.0v-0.5z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","c-cat-cow":"<path d=\"M128.4,87.5c1.9,-0.9 3.6,-0.8 4.9,-0.1c0.4,0.1 0.9,0.3 1.3,0.6c1.5,1.0 2.4,2.8 2.2,4.7l-0.0,0.4c0.0,0.1 0.0,0.2 0.0,0.3c0.0,0.1 0.0,0.2 0.0,0.4l9.1,24.2c0.1,0.3 0.2,0.7 0.3,1.2c0.0,0.1 0.0,0.3 0.0,0.5l0.4,22.9c0.0,0.9 -0.3,1.8 -0.9,2.5h14.0c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-125c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l24.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.7,-4.3l21.4,-11.4l-0.8,-27.4c-0.0,-2.1 1.0,-4.2 2.9,-5.3c1.8,-1.1 4.2,-1.1 6.0,-0.0c0.7,0.4 1.4,1.0 1.9,1.8c10.9,3.9 22.7,-0.3 28.6,-4.3zM139.1,143.2l-1.5,-22.1l-2.6,-5.9l-0.4,5.1l-0.5,22.8c-0.0,0.9 -0.3,1.7 -0.8,2.4h7c-0.5,-0.6 -0.8,-1.3 -0.9,-2.2zM126.1,143.1l-0.5,-22.8c-0.0,-0.1 -0.0,-0.2 0,-0.4c0,-0.0 0,-0.0 0.0,-0.1l0.5,-12.8c-5.6,2.0 -13.7,2.5 -21.5,1.0l5.4,16.4c0.8,2.6 -0.4,5.4 -2.9,6.4l-25.2,11.8c-0.0,0.0 -0.1,0.0 -0.1,0.0l-6.3,2.7h51.7c-0.5,-0.6 -0.8,-1.4 -0.8,-2.4zM68.7,144.6c-0.2,-0.5 -0.4,-1.1 -0.3,-1.7l-7.2,2.5c-0.1,0.0 -0.2,0.0 -0.3,0.1h8.5c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8z\"/><circle cx=\"151\" cy=\"79\" r=\"10.5\"/>","c-childs-pose":"<path d=\"M92.3,131.1c-1.1,0.0 -2.2,-0.1 -3.1,-0.4l-0.9,0.4l-8.9,9.9c-0.6,0.7 -1.5,1.2 -2.4,1.4l-18.2,4.0h57.7l-17.7,-1.3c-1.9,-0.1 -3.5,-1.3 -4.3,-3.0c-0.7,-1.7 -0.5,-3.7 0.6,-5.3c0.5,-0.6 1.1,-1.1 1.8,-1.5l10.4,-5.1c-5.9,-0.1 -11.3,0.5 -14.8,0.9zM48.2,144.9c0,-0.0 -0.0,-0.0 -0.0,-0.0c-1.7,0.0 -3.4,-1.0 -3.9,-2.8c-0.5,-2.0 0.5,-4.1 2.5,-4.7l13.4,-4.2c2.1,3.7 6.1,6.2 10.7,6.2c6.7,0 12.3,-5.5 12.3,-12.3c0,-1.5 -0.2,-3.0 -0.8,-4.3l3.6,-4.5c0.3,-0.4 0.8,-0.8 1.3,-1.1c1.5,-1.7 3.7,-2.9 6.3,-3.1c6.4,-0.8 19.3,1.5 29.9,3.4c1.9,0.0 3.5,0.6 4.7,1.5c1.9,0.8 3.3,2.5 3.6,4.6c0.1,0.7 0.0,1.4 -0.0,2.2c0.0,0.3 0,0.6 -0.0,0.9c-0.0,0.3 -0.0,0.6 -0.1,0.9c0.0,0.3 0.0,0.6 -0.0,0.9c-0.2,2.1 -1.6,4.0 -3.6,4.9l-8.5,3.6l-0.3,0.2l14.2,2.8l9.6,0.4c1.9,0.0 3.4,1.6 3.4,3.6c0,0.9 -0.3,1.8 -1.0,2.5h5.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-116c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h14c-0.3,-0.4 -0.6,-0.9 -0.7,-1.5z\"/><circle cx=\"71\" cy=\"127\" r=\"10.5\"/>","c-cross-body-shoulder-stretch":"<path d=\"M99.2,80.8l1.0,0.0c0.2,0.3 0.4,0.7 0.8,1.0l8.1,8.1c-0.4,3.4 -0.7,7.0 -0.6,10.3c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.6 -2.0,-21.7c-0.9,-0.4 -1.7,-1.2 -2.2,-2.1c-0.8,-1.6 -0.7,-3.6 0.2,-5.2c1.0,-1.5 2.8,-2.4 4.7,-2.2l13.2,1.0c0.8,-0.6 1.8,-1.0 2.9,-1.0c1.5,-0.0 2.9,0.5 3.9,1.6l0.1,0.0l24.9,1.6c2.1,0.1 3.7,1.9 3.6,4.0c-0.0,2.1 -1.8,3.7 -3.9,3.7l-17.2,-0.2l-1.2,-2.1c-0.8,-1.3 -2.1,-2.3 -3.5,-2.8l9.0,15.0c1.2,2.0 0.6,4.7 -1.4,6.1c-1.8,1.1 -4.2,0.8 -5.6,-0.6l-14.5,-14.3c-1.5,-1.4 -1.5,-3.8 -0.1,-5.4c0.3,-0.3 0.7,-0.6 1.1,-0.8c-0.0,-0.5 -0.0,-1.1 0.1,-1.7c-0.9,0.2 -1.7,0.7 -2.4,1.5c-1.3,1.4 -1.7,3.3 -1.3,5.0l-4.6,-0.0c1.1,1.0 2.6,1.6 4.2,1.6z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","c-doorway-chest-stretch":"<path d=\"M95.8,73.7c1.1,-2.2 3.0,-3.5 5.1,-4.0c0.8,-0.4 1.7,-0.6 2.6,-0.6c1.1,0.0 2.3,0.4 3.1,1.2c0.1,0.0 0.2,0.1 0.4,0.2c0.1,0.0 0.2,0.1 0.3,0.2c0.4,0.1 0.9,0.2 1.3,0.5l10.0,5.4l1.1,-15.9c0.1,-2.1 1.9,-3.7 4.0,-3.6c0.4,0.0 0.9,0.1 1.3,0.3c0,0 0,-21.4 0,-21.4c0,-1.3 1.1,-2.5 2.5,-2.5h20c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-17.5v112.5c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-63.2c-0.1,0.0 -0.2,0.1 -0.3,0.2c-1.3,0.7 -2.9,0.7 -4.2,0l-10.3,-4.7c-3,5.3 -8.9,14.0 -12.0,22.1l14.8,22.6c0.1,0.2 0.2,0.4 0.4,0.7c0.1,0.2 0.2,0.4 0.2,0.7l8.2,24.3l8.9,2.8c1.8,0.5 2.9,2.5 2.3,4.3c-0.5,1.8 -2.4,3 -4.2,2.5l-10.8,-2.5c-0.9,-0.1 -1.8,-0.7 -2.5,-1.5c-0.2,-0.3 -0.4,-0.6 -0.5,-1.0l-10.7,-24.8l-14.1,-19.3l-9.5,19.7l-7.6,20.6l5.1,1.9c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.8,-2.5c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1c-2.0,-0.6 -3.2,-2.8 -2.6,-4.9l6.8,-25.2c0.0,-0.0 0.0,-0.1 0.0,-0.2c0.0,-0.2 0.1,-0.4 0.2,-0.6l11.6,-27.8c0.2,-1.0 0.6,-2.1 1.4,-3.2c0.1,-0.3 0.3,-0.6 0.5,-0.9l1.8,-5.3c0.0,-0.2 0.1,-0.4 0.3,-0.7c0.0,-0.0 0.0,-0.1 0.0,-0.1l4.2,-7.1c1.8,-4.3 3.2,-8.3 4.5,-10.7z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","c-easy-walk":"<path d=\"M94.8,75.0c0.5,-2.4 2.0,-4.1 3.9,-5.1c1.0,-1.0 2.5,-1.5 4.0,-1.3c0.6,0.0 1.2,0.2 1.7,0.5c0.1,0.0 0.2,0.0 0.4,0.0c0.1,0.0 0.2,0.0 0.4,0.1c1.6,-0.0 3.2,0.7 4.2,2.0l12.2,16.2l9.8,5.0c1.8,0.9 2.6,3.1 1.7,5.0c-0.8,1.8 -3.0,2.7 -4.9,2.0l-11.2,-4.4c-0.7,-0.2 -1.3,-0.7 -1.8,-1.3l-6.0,-7.0c-1.6,5.1 -3.5,11.4 -4.1,17.0c-0.0,0.4 -0.0,0.8 -0.1,1.2l10.6,22.7c0.0,0.1 0.0,0.2 0.1,0.3l10.2,24.6l8.1,2.8c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.1,-2.5c-1.1,-0.3 -2.1,-1.1 -2.6,-2.2l-12.9,-25.3l-9.6,-17.8l-10.1,18.8l-10.9,21.4l4.6,1.8c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.1,-2.5c-1.4,-0.4 -2.5,-1.5 -2.8,-3.0c-0.0,-0.1 -0.0,-0.2 -0.0,-0.4c-0.0,-0.6 0,-1.3 0.2,-2.0l10.9,-26.3c0.0,-0.1 0.0,-0.2 0.1,-0.3l12.1,-25.6c0.0,-0.8 0.2,-1.8 0.6,-2.8c0.4,-1.3 0.8,-2.8 1.2,-4.3c-0.1,0.1 -0.3,0.3 -0.5,0.4l-10.3,8.4c-1.6,1.3 -3.9,1.1 -5.3,-0.4c-1.4,-1.5 -1.3,-3.9 0.1,-5.3l9.2,-9.1l10.2,-14.5c0.0,-0.1 0.0,-0.3 0.1,-0.4z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","c-glute-stretch-seated":"<path d=\"M100.4,106.2c1.7,0.5 3.3,1.3 4.7,2.4c0.8,-0.3 1.7,-0.4 2.6,-0.3l8.6,1.2c0.7,0.0 1.5,0.3 2.2,0.8c1.3,0.9 2.0,2.5 1.8,4.2c-0.1,1.5 -1.1,2.8 -2.4,3.4c-0.1,0.0 -0.2,0.1 -0.4,0.1l-2.1,0.8c0.0,0.0 0.0,0.0 0.0,0.0c1.0,0.9 1.6,2.1 1.7,3.4l2.5,23.2l9.2,2.6c1.8,0.5 2.9,2.4 2.4,4.3c-0.1,0.6 -0.4,1.1 -0.9,1.6h9.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-87c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h69.4l-7.2,-1.5c-0.6,-0.1 -1.2,-0.4 -1.7,-0.8c-0.6,-0.5 -1.1,-1.3 -1.3,-2.2l-3.0,-15.1l-9.8,11.6c-1.4,1.6 -3.6,2.4 -5.7,2.0c-0.9,-0.1 -1.7,-0.5 -2.4,-1.0c-0.9,-0.0 -1.8,-0.1 -2.7,-0.4c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-1.7,0.1 -3.4,-0.5 -4.6,-1.7l-19.7,-20.1c-0.2,-0.2 -0.5,-0.5 -0.7,-0.8c-1.0,-1.6 -1.1,-3.6 -0.2,-5.3c0.9,-1.6 2.6,-2.7 4.6,-2.7l20.8,0.1c-1.5,0.6 -2.8,2.0 -3.2,3.8c-0.4,1.8 0.1,3.6 1.2,4.8l-6.5,0.5l6.7,6.1c0.4,-1.8 0.8,-3.7 1.1,-5.5c0.3,0.2 0.8,0.4 1.2,0.5l12.8,3.5c0.0,0 0.0,0.0 0.0,0.0c2.1,0.6 4.4,-0.0 6.0,-1.6c1.2,-1.3 1.8,-3.0 1.6,-4.8l-1.5,0.6c-0.0,1.4 -0.6,2.8 -1.9,3.6c-0.5,0.3 -1.1,0.6 -1.7,0.7c-0.6,0.1 -1.3,0.0 -2.0,-0.0l-12.8,-3.5c-2.0,-0.5 -3.2,-2.6 -2.7,-4.6c0.4,-2.0 2.4,-3.3 4.5,-2.9l1.7,0.3l-2.1,-2.8c-0.0,0.3 -0.0,0.6 0,0.9c-0.4,-0.0 -0.9,0.0 -1.3,0.1c0.1,-0.8 0.2,-1.5 0.4,-2.2l-0.5,-0.7c-1.1,-1.5 -1.3,-3.5 -0.5,-5.2c0.7,-1.7 2.4,-2.8 4.3,-3.0c1.8,-0.1 3.5,0.7 4.6,2.1c1.7,-0.1 3.5,0.0 5.2,0.5zM100.2,110.5c-0.8,-1.3 -2.1,-2.2 -3.6,-2.7l5.1,8.0l0.6,-0.2c-0.3,-0.7 -0.5,-1.6 -0.4,-2.4z\"/><circle cx=\"105\" cy=\"89\" r=\"10.5\"/>","c-hamstring-stretch":"<path d=\"M90.5,100.3c1.7,-1.8 3.8,-2.5 6,-2.4c1.6,-0.3 3.4,0.0 4.6,1.2l2.6,2.4l15.8,13.9l19.1,12.1c1.5,-0.5 3.2,0.0 4.1,1.4c1.0,1.6 0.6,3.7 -0.8,4.9l-8.7,6.3c-0.8,0.6 -1.9,0.9 -3.0,0.7l-25.7,-2.8l-28.6,-1.0c-1.7,-0.0 -3.3,-0.8 -4.3,-2.1c-0.2,-0.1 -0.4,-0.3 -0.7,-0.5c-0.2,-0.2 -0.4,-0.4 -0.6,-0.6l-11.1,-7.2l-0.0,9.4l8.9,2.5c1.8,0.5 2.9,2.4 2.4,4.3c-0.0,0.2 -0.1,0.4 -0.2,0.6h77.7c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-101c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h9.7l-2.3,-0.5c-1.7,-0.2 -3.2,-1.7 -3.3,-3.6l-2.1,-21.6c-0.1,-1.1 0.0,-2.3 0.6,-3.4c1.3,-2.2 4.2,-3.1 6.6,-2.0c0.1,0.0 0.2,0.1 0.3,0.1c0.0,0.0 0.0,0.0 0.1,0.0l15.9,8.8c7.3,-6.9 14.0,-16.7 18,-21.0zM88.6,126.2l16.7,1.5c0.0,0.0 0.1,0.0 0.2,0.0c0.1,0.0 0.3,0.0 0.4,0.0l23.2,4.6c-0.2,-0.0 -0.3,-0.2 -0.5,-0.3l-11.8,-8.0l-2.0,-1.1c-0.2,-0.1 -0.4,-0.2 -0.6,-0.4l-2.7,-2.1l-0.9,-0.6c-0.1,-0.0 -0.2,-0.1 -0.4,-0.3l-3.6,-2.9l-4.3,-3.3c-3.2,3.2 -8.6,7.9 -13.5,13.0z\"/><circle cx=\"113\" cy=\"87\" r=\"10.5\"/>","c-hip-flexor-stretch":"<path d=\"M87.8,35.3c2.0,2.5 8.3,20.1 8.6,24.2c0.1,2.2 1.4,6.2 2.9,8.7c2.3,4.0 3.0,4.5 5.4,4.0c2.3,-0.4 3.9,0.4 10.0,5.7c8.6,7.4 11.4,11.6 13.6,20.3c1.2,5.0 2.1,6.6 3.7,7.1c3.1,0.9 5.7,3.5 7.3,7.1c2.1,4.9 0.7,26.8 -1.8,29.3c-2.3,2.3 -3.3,2.3 -5.8,-0.1c-1.5,-1.5 -2,-3.3 -2.0,-7.7c0,-3.1 -0.2,-8.0 -0.6,-10.9c-0.7,-6.2 -0.2,-6.0 -18.0,-6.4l-13.2,-0.2l-6.6,8.4c-13.7,17.5 -14.8,18.1 -33.2,18.7c-14.2,0.4 -16.2,-0.0 -16.2,-4.3c0,-3.5 1.6,-4.2 14.7,-5.7c6.7,-0.8 12.9,-2.0 13.8,-2.7c0.8,-0.7 5.8,-7.4 11.0,-15.0l9.4,-13.7l-0.8,-15.3c-0.7,-13.0 -1.4,-17.9 -5.1,-32.5c-3.6,-14.3 -4.1,-17.4 -3.0,-18.7zM39.5,151c0,-1.3 1.1,-2.5 2.5,-2.5h114c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-114c-1.3,0 -2.5,-1.1 -2.5,-2.5z\"/><circle cx=\"107\" cy=\"60\" r=\"10.5\"/>","c-lat-stretch":"<path d=\"M103.2,113.6c-0.0,0 -0.0,0 -0.0,0c0.0,-0.5 0.1,-1.0 0.1,-1.6c0,-6.7 -5.5,-12.3 -12.3,-12.3c-4.6,0 -8.6,2.5 -10.7,6.3l-4.7,-0.5c-0.1,-0.0 -0.1,-0.0 -0.2,-0.0c-0.1,-0.0 -0.2,-0.0 -0.4,-0.1l-11.2,-3.3h-0.3v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2l0,-18h-19.3v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2l0,-18h-2.8c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h18.6c-0.4,-0.7 -0.6,-1.5 -0.5,-2.4c0.2,-2.0 2.0,-3.6 4.1,-3.4l18.7,1.3c0.4,0.0 0.9,0.0 1.3,0.2c0.0,0.0 0.1,0.0 0.2,0.0l15.2,5.6l8.1,0.5c1.2,-1.0 2.8,-1.7 4.7,-1.8c4.8,-0.1 15.6,1.3 24.0,0.1c1.3,-0.2 2.5,-0.2 3.5,0.0c0.8,0.0 1.6,0.2 2.3,0.6c1.9,0.9 3.2,2.9 3.2,5.1l1.1,29.1l17.2,5.9c0.0,0.0 0.0,0.0 0.0,0.0l6.8,2.4c1.7,0.6 2.7,2.5 2.2,4.3c-0.1,0.5 -0.4,1.1 -0.8,1.5h3.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-140c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h118.9l-2.6,-0.5c-0.0,-0.0 -0.0,-0.0 -0.1,-0.0l-23.2,-4.8c-1.8,-0.3 -3.3,-1.7 -3.9,-3.6c-0.3,-1.0 -0.2,-2.2 0.1,-3.2l6.7,-21.4c-7.1,0.2 -14.7,1.6 -18.5,1.8zM153.7,145.3c-0.0,0.0 -0.1,0.1 -0.1,0.1l1.0,0z\"/><circle cx=\"91\" cy=\"112\" r=\"10.5\"/>","c-neck-side-stretch":"<circle cx=\"112\" cy=\"62\" r=\"10.5\"/><path d=\"M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z\"/><circle cx=\"100\" cy=\"80\" r=\"9.5\"/><circle cx=\"100\" cy=\"112\" r=\"7\"/><path d=\"M88.5 81.4 L86.0 103.5 L94.0 104.5 L97.5 82.6Z\"/><circle cx=\"93\" cy=\"82\" r=\"4.5\"/><circle cx=\"90\" cy=\"104\" r=\"4\"/><path d=\"M86.0 103.8 L85.5 125.8 L92.5 126.2 L94.0 104.2Z\"/><circle cx=\"90\" cy=\"104\" r=\"4\"/><circle cx=\"89\" cy=\"126\" r=\"3.5\"/><path d=\"M108.5 85.3 L134.3 75.8 L131.7 68.2 L105.5 76.7Z\"/><circle cx=\"107\" cy=\"81\" r=\"4.5\"/><circle cx=\"133\" cy=\"72\" r=\"4\"/><path d=\"M136.6 70.4 L127.2 50.6 L120.8 53.4 L129.4 73.6Z\"/><circle cx=\"133\" cy=\"72\" r=\"4\"/><circle cx=\"124\" cy=\"52\" r=\"3.5\"/><path d=\"M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z\"/><circle cx=\"95\" cy=\"113\" r=\"6\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><path d=\"M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><circle cx=\"94\" cy=\"161\" r=\"4\"/><path d=\"M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z\"/><circle cx=\"105\" cy=\"113\" r=\"6\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><path d=\"M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><circle cx=\"106\" cy=\"161\" r=\"4\"/>","c-overhead-side-bend":"<path d=\"M111.0,72.4c0.8,0.4 1.7,0.8 2.4,1.4l3.0,-8.4c4.5,-1.8 7.7,-6.2 7.7,-11.4c0,-2.1 -0.5,-4.1 -1.4,-5.8l0.9,-2.5c0.1,-0.3 0.3,-0.7 0.5,-1.0l8.5,-12.6c1.1,-1.7 3.5,-2.2 5.2,-1.1c1.7,1.1 2.3,3.4 1.3,5.2l-7.2,12.8l-10.5,33.2c-0.5,1.7 -2.0,3.1 -3.8,3.5c-0.2,0.0 -0.5,0.0 -0.7,0.1c-2.7,5.2 -8.6,13.7 -12.1,21.7c0.1,0.2 0.2,0.5 0.3,0.7l7.8,24.2c0.0,0.2 0.1,0.4 0.1,0.7l4.4,21.8l6.7,2.6c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.1,-2.5c-0.6,-0.1 -1.2,-0.5 -1.7,-1.0c-0.4,-0.4 -0.8,-1.0 -1.0,-1.7l-7.0,-23.4l-8.4,-21.4l-5.6,21.0c-0.0,0.0 -0.0,0.1 -0.0,0.1l-7.0,23.6c-0.2,0.6 -0.5,1.2 -1.0,1.7c-0.4,0.4 -1.0,0.8 -1.7,1.0l-9.1,2.5c-1.8,0.5 -3.7,-0.5 -4.3,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.4l6.7,-2.6l4.4,-22.0c0.0,-0.0 0.0,-0.0 0.0,-0.1l5.8,-28.0c0.4,-2.1 2.0,-3.8 4.1,-4.5c0.0,-0.0 0.1,-0.0 0.1,-0.0c3.7,-7.9 6.1,-17.9 8.3,-23.4c-0.6,-0.8 -1.0,-1.9 -1.1,-3.0l-0.6,-30.1c-0.0,-0.4 -0.0,-0.9 0.0,-1.3c0.3,-1.6 1.4,-2.9 3.0,-3.4l25.1,-8.4c2.0,-0.6 4.1,0.3 4.9,2.3c0.7,2 -0.2,4.2 -2.2,4.9l-11.4,4.4c-0.9,-0.2 -1.9,-0.3 -2.9,-0.3c-6.7,0 -12.3,5.5 -12.3,12.3c0,4.5 2.5,8.5 6.2,10.7l0.4,6.5c1.5,0.1 3.2,0.5 4.7,1.2z\"/><circle cx=\"112\" cy=\"54\" r=\"10.5\"/>","c-overhead-triceps-stretch":"<path d=\"M91.1,77.4c0.1,-2.4 1.3,-4.3 2.9,-5.5l5.1,-9.8c3.0,-2.2 5.0,-5.7 5.1,-9.8l2.7,-5.2c0.8,-1.6 2.5,-2.5 4.2,-2.4c0.1,-0.0 0.3,-0.1 0.5,-0.2c2.0,-0.6 4.1,0.5 4.8,2.5l7.5,22.6c0.0,0.1 0.1,0.4 0.1,0.6c0.1,0.4 0.1,0.9 0.0,1.4c-0.0,0.9 -0.4,1.9 -1.1,2.6c-0.6,0.7 -1.5,1.2 -2.4,1.3l-12.3,3.2c-0.3,4.8 -2.9,15.4 -2.4,23.8c0.0,0.8 0.0,1.6 -0.0,2.3l8.0,25.5c0.1,0.4 0.2,0.9 0.2,1.4l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.0,-24.2l-4.9,-13.0l-2.8,12.6l-3.1,24.6c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0,-0.0 0,-0.0 0,-0.0c0.0,-0.2 0.0,-0.4 0.0,-0.6l4.3,-26.4c-0.1,-0.9 -0.1,-2.0 0.1,-3.2c1.5,-8.3 0.3,-19.2 0.7,-24.0zM114.3,67.4l-2.6,-9.3l-5.0,10.8z\"/><circle cx=\"92\" cy=\"52\" r=\"10.5\"/>","c-pigeon-stretch":"<path d=\"M94.5,72.6c6.2,1.7 9.1,2.9 10.6,4.3c1.7,1.6 5.2,15.2 6.6,25.8l0.8,6.1h-3.8c-2.4,0 -3.8,0.4 -3.8,1.3c0,0.9 3.7,1.7 13.0,2.8c14.1,1.7 16.9,2.9 16.9,7.8c0,4.0 -3.0,6.0 -10.6,7.0c-9.9,1.2 -11.0,1.1 -13.2,-1.2c-2.2,-2.3 -1.3,-2.3 -55.9,0.0c-24,1.0 -26.1,0.8 -26.1,-3.4c0,-3 1.9,-4.0 9,-4.9c8.1,-1.0 29.2,-4.3 39.2,-6.1l8.7,-1.5v-6.2c0,-15.5 2.4,-29.7 5.4,-31.7zM29.5,135c0,-1.3 1.1,-2.5 2.5,-2.5h136c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-136c-1.3,0 -2.5,-1.1 -2.5,-2.5z\"/><circle cx=\"98.5\" cy=\"59.5\" r=\"10.5\"/>","c-puppy-pose":"<path d=\"M82.2,128.6c-1.8,1.1 -3.7,1.4 -5.5,1.1l-4.9,2.4l-8.1,9.4c-0.7,0.9 -1.7,1.5 -2.9,1.7l-19.8,3.0l100.1,0l-10.5,-1.4c-0.0,-0.0 -0.1,-0.0 -0.2,-0.0l-24.9,-4.8c-2.5,-0.3 -4.4,-2.5 -4.4,-5.1l0.0,-19.7c-7.4,4.8 -14.3,10.7 -18.6,13.4zM34.2,143.8c-1.9,0.1 -3.6,-1.2 -4.0,-3.1c-0.4,-2.0 0.8,-4.0 2.9,-4.5l12.0,-2.7c1.4,5.1 6.2,8.8 11.8,8.8c6.7,0 12.3,-5.5 12.3,-12.3c0,-2.7 -0.9,-5.3 -2.4,-7.4l2.5,-3.3c0.3,-2 1.4,-3.8 3.4,-5.1c5.5,-3.5 17.7,-9.1 26.4,-15.9c1.0,-0.9 2.0,-1.5 3.0,-1.8c1.2,-0.6 2.8,-0.8 4.2,-0.4c1.7,0.4 3.1,1.6 3.9,3.2c0.2,0.2 0.3,0.4 0.5,0.7c0.1,0.2 0.3,0.5 0.4,0.7c0.9,1.1 1.5,2.6 1.4,4.2l-0.1,2.6l5.5,21.7l22.0,8.1c0,0 0,0 0,0l9.7,3.4c1.8,0.6 2.8,2.5 2.2,4.4c-0.1,0.5 -0.4,1.0 -0.8,1.4h6.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-133c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h11.2c-1.0,-0.5 -1.8,-1.4 -2.0,-2.6zM143.4,146.3c-0.1,0.0 -0.3,0.1 -0.5,0.2h1.3z\"/><circle cx=\"57\" cy=\"130\" r=\"10.5\"/>","c-standing-quad-stretch":"<path d=\"M95,67.2c-1.4,0.7 -5.2,5.8 -8.8,11.7c-10.1,16.8 -15.0,23.2 -16.6,21.9c-1.9,-1.6 -5.8,-0.7 -6.2,1.3c-0.1,0.9 0.9,3.2 2.5,5.0c1.6,1.8 4.6,8.0 6.8,14.0c4.4,12.1 7.1,15.6 11.9,15.6c3.9,0 7.2,-3.0 11.7,-10.9l3.2,-5.6l1.2,19.9c1.0,16.9 1.4,20.1 2.9,21.2c2.2,1.6 3.5,1.6 5.7,0c2.4,-1.8 5.6,-52.6 3.6,-58.5c-1.0,-3.2 -0.9,-4.7 0.5,-10.2c0.9,-3.5 1.8,-6.5 2.0,-6.7c0.1,-0.1 1.9,0.1 3.9,0.8c5.2,1.7 9.6,0.5 14.9,-4.1c4.9,-4.3 5.6,-7.1 2.2,-9.2c-1.4,-0.8 -2.8,-0.5 -6.7,1.6c-2.7,1.5 -5.1,2.7 -5.4,2.7c-0.2,0 -3.0,-2.1 -6.2,-4.8c-3.2,-2.6 -7.1,-5.1 -8.8,-5.6c-5.8,-1.4 -11.9,-1.6 -14.4,-0.3M85.7,97.6l-8.7,10.6l3.2,5.8c1.7,3.2 3.4,5.8 3.7,5.8c0.2,0.0 2.2,-3.6 4.3,-8c2.1,-4.4 4.9,-8.9 6.3,-9.9c2.4,-1.9 2.4,-2.0 1.2,-8.4c-0.6,-3.5 -1.3,-6.5 -1.3,-6.5c-0.0,0 -4.0,4.7 -8.8,10.6\"/><circle cx=\"105\" cy=\"51.5\" r=\"10.5\"/>","c-upper-back-hug":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.3,-1.0 3.0,-1.3 4.6,-0.8c1.7,0.5 3.1,1.9 3.5,3.8c0.2,1.1 0.1,2.2 -0.3,3.2l4.2,16.5c0.4,1.4 0.1,3.1 -1.0,4.3c-1.6,1.7 -4.4,1.9 -6.2,0.2l-10,-8.9l-1.2,1.0l9.8,8.8c-0.0,0.7 -0.0,1.4 -0.0,2.0c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-0.6 0.0,-1.3 -0.0,-2.0l3.6,-3.2c1.1,-1.0 1.8,-2.4 2.0,-3.9l-7.0,6.2c-1.8,1.6 -4.6,1.5 -6.2,-0.2c-1.1,-1.2 -1.4,-2.9 -1.0,-4.3l4.5,-17.6c0.5,-2.0 2.5,-3.3 4.6,-2.8c2.0,0.4 3.3,2.4 2.9,4.5l-0.7,4.0l1.9,-1.9l0.3,-1.8c0.5,-2.9 -1.3,-5.7 -4.2,-6.3c-2.1,-0.4 -4.2,0.3 -5.5,2.0c0.4,-1.7 1.7,-3.0 3.5,-3.5c1.6,-0.4 3.3,-0.1 4.6,0.8c1.6,-0.6 3.4,-0.9 5.2,-0.9z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","c-wall-pec-stretch":"<path d=\"M107.1,69.5c0.1,0.0 0.2,0.1 0.3,0.2c1.6,0.3 2.9,1.4 3.6,2.9l8.8,19.4c0.1,0.3 0.2,0.6 0.3,1c0.1,0.5 0.1,1.2 0.0,1.7l-1.5,9.8c-0.3,2.0 -2.1,3.4 -4.2,3.2c-2.0,-0.2 -3.5,-1.9 -3.5,-4.0l0.3,-8.8l-3.9,-7.4c-3.1,5.3 -6.9,11.8 -9.2,18.0c-0.0,0.1 -0.1,0.3 -0.1,0.4l9.6,23.8c0.2,0.6 0.3,1.3 0.3,2.0l0.7,22.1l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.6l-3.2,-27.2c-0.1,-0.9 0.0,-1.9 0.3,-2.8c0.2,-1.0 0.6,-2.1 1.4,-3.2c3.8,-6.3 6.8,-14.4 9.2,-20.4l-13.5,0.0c-0.0,0 -0.0,0 -0.0,0c-0.0,0 -0.0,0 -0.1,0l-23.9,-0.6c-0.1,0 -0.2,-0.0 -0.4,-0.0v73.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v34.1c0.1,-0.0 0.2,-0.0 0.4,-0.0l23.9,-0.6l23.3,-1.3c1.3,-0.0 2.6,0.3 3.6,1.2c0.1,0.0 0.2,0.1 0.3,0.1zM96.1,131.6c0,0.0 0,0.0 0,0.0c0.0,0.3 0,0.7 -0.0,1.0l-2.7,21.5l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3.0,-24.0l-1.8,-4.0z\"/><circle cx=\"107\" cy=\"51\" r=\"10.5\"/>","c-wrist-flexor-stretch":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.2,-1.0 2.9,-1.3 4.6,-0.9l15.8,4.4l9.6,0.2l1.4,-0.4c1.3,-0.4 2.7,-0.1 3.7,0.6l1.5,0.0l1.4,-8.6c0.3,-1.9 2.2,-3.2 4.1,-2.9c1.9,0.3 3.3,2.1 3.0,4.1l-1.7,10.6c0.0,0.2 0.0,0.4 0.0,0.7c0,2.1 -1.6,3.8 -3.7,3.9l-9.6,0.2l-22.6,8.9c-1.3,0.5 -2.9,0.5 -4.2,-0.3l-15.8,-10c0.4,1.4 1.4,2.7 2.7,3.6l12.0,7.6c0.4,0.3 0.9,0.5 1.4,0.7c-0.2,2.5 -0.4,5.1 -0.3,7.6c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.5 -2.0,-21.7l-0.4,-0.2c-1.5,-1 -2.5,-2.7 -2.3,-4.6c0.1,-1.8 1.2,-3.5 2.9,-4.3c1.6,-0.8 3.6,-0.6 5.2,0.4l0.2,0.1c1.6,-0.6 3.4,-0.9 5.1,-0.9zM102.7,73.6c-1.3,-0.9 -2.8,-1.3 -4.4,-1.1l5.5,3.9c-0.1,-0.2 -0.2,-0.5 -0.3,-0.8c-0.1,-0.5 -0.2,-1.0 -0.2,-1.5zM111.7,81.9l3.7,-1.3l-7.8,-1.5z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-90-90-hip-switch":"<path d=\"M104.3,111.2c1.7,0.5 3.3,1.3 4.7,2.3c0.2,-0.1 0.5,-0.1 0.8,-0.2c1.8,-0.4 3.7,0.2 5,1.6l12.4,14.0c0.0,0.0 0.1,0.1 0.2,0.2c0.1,0.1 0.2,0.2 0.2,0.4l11.4,19.3c1.0,1.8 0.5,4.1 -1.2,5.3c-1.7,1.1 -4.1,0.6 -5.3,-1.1l-1.0,-1.5l-8.5,10.8c-0.3,0.4 -0.7,0.7 -1.1,0.9h21.9c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-96c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h57.7c-0.1,-0.2 -0.2,-0.5 -0.2,-0.8c-0.3,-1.9 0.8,-3.7 2.7,-4.1l9.1,-2.0l1.6,-2.8l-20.1,0.7c-1.3,0.0 -2.7,-0.3 -3.8,-1.1c-0.9,-0.0 -1.8,-0.1 -2.7,-0.4c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-0.2,0.0 -0.5,0.0 -0.7,0.0l-11.3,-0.6l-0.8,3.8c-0.4,2.0 -2.4,3.3 -4.5,2.9c-2.0,-0.3 -3.4,-2.3 -3.1,-4.4l0.4,-2.8l-0.9,-0.0l-0.6,6.7c-0.0,0.4 -0.1,0.8 -0.2,1.2c-0.5,1.3 -1.8,2.3 -3.2,2.5l-13.0,1.5c-1.9,0.2 -3.6,-1.1 -3.9,-3.0c-0.2,-1.9 0.9,-3.7 2.8,-4.0l9.2,-1.7l-0.7,-8.2c-0.1,-1.9 0.7,-3.8 2.4,-4.9c0.8,-0.5 1.8,-0.8 2.8,-0.7l7.2,-0.0l1.2,-7.4c0.1,-0.9 0.5,-1.7 1.2,-2.4l17.3,-19.6c1.2,-1.4 3.1,-2.0 4.9,-1.6c1.2,0.2 2.3,1.0 3.1,2.0c1.7,-0.1 3.5,0.0 5.2,0.5zM104.3,142.4l21.4,0.3l-5.2,-7.8l-9.3,-9.2c-1.8,4.5 -4.8,10.7 -6.8,16.7zM87.1,139.6c1.2,-4.3 2.1,-9.1 2.7,-13.4l-8.8,9.0l-0.9,4.4z\"/><circle cx=\"106\" cy=\"93\" r=\"10.5\"/>","w-ankle-rocks":"<path d=\"M91,97.1c1.2,-2.1 3.2,-3.3 5.3,-3.6c0.6,-0.2 1.2,-0.4 1.9,-0.4c1.4,-0.0 2.8,0.5 3.9,1.5c0.1,0.0 0.2,0.1 0.3,0.2c0.1,0.0 0.2,0.1 0.3,0.2c0.8,0.2 1.6,0.7 2.2,1.3l14.0,14.5c0.0,0.0 0.1,0.1 0.1,0.1l6.5,7.3c1.3,1.5 1.3,3.8 -0.1,5.3c-1.4,1.4 -3.8,1.5 -5.3,0.1l-0.2,-0.1c0.0,0.6 -0.0,1.4 -0.3,2.0l-7.4,20.2l6.3,1.4c1.8,0.4 3.0,2.1 2.7,4.0h16.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-104c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l1.4,0c-0.3,-0.4 -0.6,-0.9 -0.8,-1.4c-0.5,-1.8 0.4,-3.8 2.2,-4.4l9.7,-3.4c0.1,-0.0 0.2,-0.0 0.3,-0.1l21.6,-5.5l12.5,-21.0c0.3,-1 0.8,-2.0 1.6,-3c3.8,-4.5 6.5,-12.6 8.1,-15.3zM103.0,147.9l5.3,-19.5l-19.7,-2.5c-0.0,0 -0.0,-0.0 -0.1,-0.0l-12.2,18c-0.2,0.3 -0.4,0.6 -0.7,0.8c-0.8,0.8 -1.8,1.3 -2.9,1.4l-23.8,3.8l-6.0,1.5l61.0,0c-0.7,-0.9 -1.0,-2.2 -0.7,-3.5zM98.8,115.5l6.6,1.2c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1l-3.5,-5.0c-0.9,1.2 -1.9,2.6 -2.9,4.0z\"/><circle cx=\"105\" cy=\"77\" r=\"10.5\"/>","w-band-dislocate":"<path d=\"M52 40Q100.0 28 148 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M95.3 77.0 L77.0 57.3 L71.0 62.7 L88.7 83.0Z\"/><circle cx=\"92\" cy=\"80\" r=\"4.5\"/><circle cx=\"74\" cy=\"60\" r=\"4\"/><path d=\"M76.9 57.2 L58.5 38.6 L53.5 43.4 L71.1 62.8Z\"/><circle cx=\"74\" cy=\"60\" r=\"4\"/><circle cx=\"56\" cy=\"41\" r=\"3.5\"/><path d=\"M111.3 83.0 L129.0 62.7 L123.0 57.3 L104.7 77.0Z\"/><circle cx=\"108\" cy=\"80\" r=\"4.5\"/><circle cx=\"126\" cy=\"60\" r=\"4\"/><path d=\"M128.9 62.8 L146.5 43.4 L141.5 38.6 L123.1 57.2Z\"/><circle cx=\"126\" cy=\"60\" r=\"4\"/><circle cx=\"144\" cy=\"41\" r=\"3.5\"/><circle cx=\"100\" cy=\"58\" r=\"10.5\"/><path d=\"M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z\"/><circle cx=\"100\" cy=\"80\" r=\"9.5\"/><circle cx=\"100\" cy=\"112\" r=\"7\"/><path d=\"M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z\"/><circle cx=\"95\" cy=\"113\" r=\"6\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><path d=\"M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><circle cx=\"94\" cy=\"161\" r=\"4\"/><path d=\"M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z\"/><circle cx=\"105\" cy=\"113\" r=\"6\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><path d=\"M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><circle cx=\"106\" cy=\"161\" r=\"4\"/><path d=\"M70 166L130 166\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/>","w-band-pull-apart":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.2,-0.9 2.7,-1.3 4.2,-1l21.1,4.5l21.6,1.5c2.1,0.1 3.7,1.9 3.6,4.0c-0.0,2.0 -1.8,3.7 -3.8,3.7v1.1c-14.4,6.6 -28.8,10.5 -43.2,11.6c-0.1,1.6 -0.1,3.1 -0.1,4.7c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-1.5 -0.0,-3.1 -0.1,-4.7c-14.4,-1.1 -28.8,-5.0 -43.2,-11.6l0,-1.1c-2.0,0 -3.8,-1.6 -3.8,-3.7c-0.1,-2.1 1.5,-3.9 3.6,-4.0l21.6,-1.5l21.1,-4.5c1.5,-0.3 3.0,0.0 4.2,1c1.6,-0.6 3.4,-0.9 5.2,-0.9zM130.0,82.5c-0.1,0 -0.3,-0.0 -0.4,-0.0c-0.1,-0.0 -0.2,-0.0 -0.3,-0.0l-18.5,-2.8c-0.3,3.2 -1.0,7.5 -1.5,12.0c12.1,-0.9 24.2,-3.9 36.4,-8.8zM89.3,79.5l-18.5,2.8c-0.1,0.0 -0.2,0.0 -0.3,0.0c-0.1,0.0 -0.3,0.0 -0.4,0.0l-15.5,0.2c12.1,4.9 24.2,7.8 36.4,8.8c-0.4,-4.5 -1.2,-8.8 -1.5,-12.0z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-bodyweight-squat":"<path d=\"M106.2,73.1c1.7,0.4 3.4,1.2 4.7,2.2c1.2,-0.5 2.6,-0.5 3.9,-0.0l13.5,5.4l9.7,3.5c1.9,0.7 3,2.8 2.4,4.7c-0.5,1.9 -2.6,3.1 -4.6,2.6l-10.1,-2.4c-0.0,-0.0 -0.1,-0.0 -0.2,-0.0l-11.6,-3.5c-2.0,6.3 -6.2,15.9 -8.8,25.3l23.4,-0.3c1.5,-0.1 3.1,0.5 4.2,1.7c1.2,1.4 1.6,3.4 1.0,5.2l-8.8,25.0l9.3,3.9c1.7,0.7 2.6,2.8 1.9,4.6c-0.7,1.8 -2.7,2.7 -4.5,2.1l-12.9,-4.5c-0.0,-0.0 -0.0,-0.0 -0.0,-0.0c-1.6,-0.5 -2.7,-2 -2.8,-3.6c-0.0,-0.4 0.0,-0.9 0.1,-1.4l5.9,-22.1l-22.0,1.5c-1.4,0.1 -2.7,-0.3 -3.8,-1.0c-0.9,0.0 -1.8,-0.1 -2.7,-0.3c-0.8,-0.2 -1.7,-0.5 -2.5,-1.0l-18.8,1.8l3.8,21.6c0.0,0.0 0.0,0.1 0.0,0.2c0.2,1.9 -0.9,3.7 -2.7,4.3l-10.9,4.4c-1.7,0.7 -3.8,-0.0 -4.6,-1.8c-0.8,-1.7 -0.0,-3.8 1.6,-4.7l7.8,-3.9l-6.2,-23.3c-0.0,-0.2 -0.1,-0.5 -0.1,-0.8c-0.3,-2.7 1.5,-5.3 4.3,-5.8l22.7,-3.7c2.0,-7.3 3.2,-15.6 4.2,-22.3l-4.2,3.6c-0.2,0.2 -0.5,0.4 -0.9,0.6l-6.1,3.4c-1.7,0.9 -4.0,0.4 -5.1,-1.2c-1.1,-1.6 -0.7,-3.9 0.8,-5.2l5.4,-4.3l11.2,-11.4c1.3,-1.3 3.2,-1.8 5.1,-1.3c1.1,0.3 2.0,0.9 2.7,1.8c1.7,-0.2 3.5,-0.0 5.2,0.3z\"/><circle cx=\"110\" cy=\"55\" r=\"10.5\"/>","w-cat-cow":"<path d=\"M128.7,85.6c2.7,0.8 4.9,2.5 6.3,4.5c1.4,1.0 2.2,2.8 2.0,4.6l-0.0,0.8c0,0.0 0.0,0.1 0.0,0.1c0,0.1 0,0.2 0,0.3l9.1,21.9c0.1,0.2 0.1,0.4 0.2,0.6c0.1,0.4 0.1,0.8 0.1,1.3l0.4,22.8c0.0,0.9 -0.3,1.8 -0.9,2.5h14.0c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-125c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l24.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.7,-4.3l21.4,-11.4l-0.6,-23.8c-0.0,-0.1 -0.0,-0.3 -0.0,-0.5l-0.0,-1.3c0,-0.0 0,-0.0 0,-0.1c0,-0.0 0,-0.0 0,-0.1l-0.0,-1.5c-0.0,-2.1 1.0,-4.2 2.9,-5.3c0.0,-0.0 0.1,-0.0 0.2,-0.1c1.3,-1.3 3.2,-2.2 5.6,-2.6c10.9,-4.0 24.2,-4.9 30.9,-1.7zM139.1,143.2l-1.5,-22.1l-2.6,-5.4l-0.4,4.5l-0.5,22.8c-0.0,0.9 -0.3,1.7 -0.8,2.4h7c-0.5,-0.6 -0.8,-1.3 -0.9,-2.2zM126.1,143.1l-0.6,-22.9c0,-0.0 0,-0.0 0,-0.0c0,-0.1 0,-0.3 0.0,-0.4l0.9,-17.7c-6.2,-2.2 -15.6,-3.7 -24.2,-0.7l7.7,23.2c0.8,2.6 -0.4,5.5 -3.0,6.5l-25.0,11.7c-0.0,0.0 -0.1,0.0 -0.1,0.0l-6.3,2.7h51.7c-0.5,-0.6 -0.8,-1.4 -0.8,-2.4zM68.7,144.6c-0.2,-0.5 -0.4,-1.1 -0.3,-1.7l-7.2,2.5c-0.1,0.0 -0.2,0.0 -0.3,0.1h8.5c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8z\"/><circle cx=\"151\" cy=\"91\" r=\"10.5\"/>","w-cossack-squat":"<path d=\"M92.3,84.1c1.7,0.4 3.3,1.3 4.7,2.3c1.4,-0.6 3.0,-0.5 4.4,0.2l8.8,4.8l14.0,1.5c2.0,0.2 3.6,2.0 3.4,4.1c-0.1,2.0 -1.9,3.7 -4,3.6l-14.8,-0.4c-0.5,0 -1.1,-0.1 -1.7,-0.3l-7.4,-3.0c-1.9,5.3 -5.9,13.5 -8.0,21.1l21.7,12.1l24.1,12.8l9.5,3.3c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.0,-2.5c-0.1,-0.0 -0.2,-0.0 -0.4,-0.1c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1l-25.3,-10.8c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1l-24.7,-11.9c-0.3,-0.1 -0.6,-0.3 -0.9,-0.5c-0.9,-0.0 -1.8,-0.1 -2.7,-0.3c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-0.2,0.0 -0.4,0.0 -0.6,0.0l-12.5,-0.3l-2.5,21.9c-0.0,0.1 -0.0,0.3 -0.0,0.5c-0.1,0.5 -0.3,1.0 -0.6,1.4c-0.5,0.8 -1.4,1.3 -2.3,1.6l-11.9,3.5c-1.8,0.5 -3.8,-0.4 -4.4,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.5l9.3,-3.4l0.7,-24.0c0,0 0,-0.0 0,-0.0c-0.0,-2.4 1.6,-4.5 3.9,-5.1c0.3,-0.1 0.7,-0.1 1.1,-0.1l15.2,-0.9c1.5,-5.2 2.4,-11.2 3.1,-16.2l-3.2,2.8c-0.9,0.8 -2.1,1.1 -3.3,1.0l-13.7,-0.5c-2.0,-0.0 -3.7,-1.8 -3.7,-3.9c0,-2.0 1.6,-3.8 3.7,-3.9l12.1,-0.5l9.2,-9.4c1.3,-1.3 3.2,-1.8 5.1,-1.3c1.1,0.3 2.1,1.0 2.7,1.9c1.7,-0.1 3.5,-0.0 5.2,0.4z\"/><circle cx=\"92\" cy=\"67\" r=\"10.5\"/>","w-cross-body-arm-swing":"<path d=\"M99.1,69.0c-0.1,0.0 -0.2,0.1 -0.3,0.2l6.8,0.3c0.2,-0.1 0.4,-0.2 0.6,-0.3c1.7,-0.7 3.7,-0.5 5.2,0.6l0.1,0.0l9.6,0.5c0.1,0.0 0.1,0.0 0.2,0.0l24.8,2.5c2.1,0.2 3.6,2.0 3.4,4.1c-0.1,2.1 -1.9,3.7 -4.1,3.5l-21.3,-1.1l5.0,3.8l23.5,0.5c2.1,0.0 3.8,1.7 3.8,3.9c0,2.1 -1.6,3.8 -3.8,3.9l-24.9,0.6c-0.0,0 -0.1,0 -0.2,0c-0.8,-0.0 -1.6,-0.2 -2.3,-0.7l-15.0,-10.1c-0.6,5.2 -1.8,12.4 -1.7,18.8c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.6 -2.0,-21.8c-0.9,-0.4 -1.6,-1.2 -2.1,-2.1c-0.8,-1.6 -0.8,-3.6 0.1,-5.2c1,-1.5 2.7,-2.4 4.6,-2.3l5.8,0.3c0.4,-0.0 0.9,-0.1 1.4,-0.1zM98.4,79.2c1.1,1.0 2.6,1.6 4.2,1.6l6.8,0.0l-2.4,-1.6z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-dead-hang":"<path d=\"M50 30L150 30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M96.2 78.4 L86.7 54.6 L79.3 57.4 L87.8 81.6Z\"/><circle cx=\"92\" cy=\"80\" r=\"4.5\"/><circle cx=\"83\" cy=\"56\" r=\"4\"/><path d=\"M86.7 54.5 L77.3 31.7 L70.7 34.3 L79.3 57.5Z\"/><circle cx=\"83\" cy=\"56\" r=\"4\"/><circle cx=\"74\" cy=\"33\" r=\"3.5\"/><path d=\"M112.2 81.6 L120.7 57.4 L113.3 54.6 L103.8 78.4Z\"/><circle cx=\"108\" cy=\"80\" r=\"4.5\"/><circle cx=\"117\" cy=\"56\" r=\"4\"/><path d=\"M120.7 57.5 L129.3 34.3 L122.7 31.7 L113.3 54.5Z\"/><circle cx=\"117\" cy=\"56\" r=\"4\"/><circle cx=\"126\" cy=\"33\" r=\"3.5\"/><circle cx=\"100\" cy=\"58\" r=\"10.5\"/><path d=\"M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z\"/><circle cx=\"100\" cy=\"80\" r=\"9.5\"/><circle cx=\"100\" cy=\"112\" r=\"7\"/><path d=\"M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z\"/><circle cx=\"95\" cy=\"113\" r=\"6\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><path d=\"M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><circle cx=\"94\" cy=\"161\" r=\"4\"/><path d=\"M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z\"/><circle cx=\"105\" cy=\"113\" r=\"6\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><path d=\"M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><circle cx=\"106\" cy=\"161\" r=\"4\"/>","w-face-pull-light":"<path d=\"M79.1,76.4c0.1,-2.5 1.3,-4.4 3.1,-5.6c0.6,-0.8 1.4,-1.4 2.4,-1.7l14.7,-4.8l-5.1,-2.6c-0.7,-0.3 -1.3,-0.9 -1.6,-1.6c1.6,-1.5 2.7,-3.5 3.3,-5.7c0.5,-0.0 1.0,0.0 1.6,0.3l0.4,0.1c1.2,-1.6 3.5,-1.9 5.2,-0.8l1.6,1.1l42.5,-5.1c0.5,-1.5 1.9,-2.6 3.6,-2.6c2.1,0 3.8,1.7 3.8,3.8c0,1.1 -0.5,2.1 -1.3,2.8l0,97.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5l0,-97.1c-0.2,-0.2 -0.5,-0.5 -0.7,-0.8l-38.8,4.6l9.4,6.4c1.0,0.6 1.8,1.6 2.1,2.8c0.5,2.3 -0.9,4.7 -3.2,5.3l-20.6,5.3c-0.3,5.1 -2.9,16.0 -2.5,24.8c0.0,0.5 0.0,1.1 0.0,1.6l13.5,25.3c0.3,0.7 0.6,1.4 0.6,2.3l0.7,22.3l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.2l-7.2,-26.1c-0.1,-0.4 -0.2,-0.9 -0.2,-1.4c-0.2,-1.0 -0.2,-2.2 0.1,-3.5c1.5,-8.7 0.3,-20 0.7,-25.0zM96.0,130.9c0.0,0.0 0.0,0.0 0.0,0.1c0.1,0.5 0.1,1.0 0.0,1.6l-2.7,21.7l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3,-23.7l-2,-3.3z\"/><circle cx=\"84\" cy=\"51\" r=\"10.5\"/>","w-glute-bridge":"<path d=\"M24 159L176 159\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"40\" cy=\"145\" r=\"10.5\"/><path d=\"M64.4 155.3 L104.6 129.0 L97.4 117.0 L55.6 140.7Z\"/><circle cx=\"60\" cy=\"148\" r=\"8.5\"/><circle cx=\"101\" cy=\"123\" r=\"7\"/><path d=\"M104.2 128.1 L130.7 110.2 L125.3 101.8 L97.8 117.9Z\"/><circle cx=\"101\" cy=\"123\" r=\"6\"/><circle cx=\"128\" cy=\"106\" r=\"5\"/><path d=\"M123.0 106.2 L126.0 148.2 L134.0 147.8 L133.0 105.8Z\"/><circle cx=\"128\" cy=\"106\" r=\"5\"/><circle cx=\"130\" cy=\"148\" r=\"4\"/><path d=\"M128.0 155.5 L142.0 155.5 L142.0 148.5 L128.0 148.5Z\"/><circle cx=\"128\" cy=\"152\" r=\"3.5\"/><circle cx=\"142\" cy=\"152\" r=\"3.5\"/><path d=\"M63.9 151.5 L97.9 152.0 L98.1 146.0 L64.1 144.5Z\"/><circle cx=\"64\" cy=\"148\" r=\"3.5\"/><circle cx=\"98\" cy=\"149\" r=\"3\"/>","w-hip-circles":"<path d=\"M100,69c1.8,0 3.5,0.3 5.1,0.9c0.9,-0.7 2.1,-1.1 3.3,-1.1c1.8,0.0 3.5,1.1 4.4,2.7l9.9,19.2c0.0,0.1 0.1,0.2 0.1,0.3c0.8,1.8 0.3,3.9 -1.1,5.2l-10.1,10.3c-0.2,0.2 -0.4,0.3 -0.6,0.5l3.0,24.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.0,-24.0c-0.2,-0.1 -0.4,-0.3 -0.6,-0.5l-10.1,-10.3c-1.4,-1.2 -2,-3.4 -1.1,-5.2c0.0,-0.1 0.1,-0.2 0.1,-0.3l9.9,-19.2c0.8,-1.6 2.5,-2.7 4.4,-2.7c1.2,-0.0 2.4,0.3 3.3,1.1c1.6,-0.6 3.3,-0.9 5.1,-0.9zM86.5,92.5l4.8,5.7c-0.1,-3.9 -0.6,-8.2 -1.1,-11.9zM113.5,92.5l-3.7,-6.1c-0.5,3.7 -1.0,7.9 -1.1,11.9zM122.3,99.4c0.4,-0.7 1.4,-1.0 2.1,-0.6l1.8,1.0c0.0,0.0 0.1,0.0 0.2,0.1l1.4,1.1c0.0,0.0 0.0,0.0 0.0,0.0c0.0,0.0 0.1,0.1 0.1,0.1l1,1.1c0.1,0.1 0.1,0.2 0.2,0.3l0.6,1.1c0.0,0.1 0.1,0.3 0.1,0.5l0.2,1.2c0.0,0.0 0.0,0.1 0.0,0.2c0,0.0 0,0.1 -0.0,0.2l-0.2,1.2c-0.0,0.1 -0.1,0.3 -0.1,0.5l-0.6,1.1c-0.0,0.1 -0.1,0.2 -0.2,0.3l-0.9,1.0l1.2,2.1l-4.1,-0.0l-0.8,0.4c-0.7,0.4 -1.6,0.1 -2.1,-0.5l-0.2,0l0.1,-0.2c-0.3,-0.7 -0.0,-1.6 0.6,-2.0l0.8,-0.4l2.0,-3.5l0.7,1.3l0.1,-0.2l0.4,-0.8l0.1,-0.6l-0.1,-0.6l-0.4,-0.8l-0.8,-0.9l-1.2,-0.9l-1.7,-0.9c-0.7,-0.4 -1.0,-1.4 -0.6,-2.1zM77.6,112.5c-0.4,0.7 -1.4,1.0 -2.1,0.6l-1.8,-1.0c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1l-1.4,-1.1c-0.0,-0.0 -0.0,-0.0 -0.0,-0.0c-0.0,-0.0 -0.1,-0.1 -0.1,-0.1l-1,-1.1c-0.1,-0.1 -0.1,-0.2 -0.2,-0.3l-0.6,-1.1c-0.0,-0.1 -0.1,-0.3 -0.1,-0.5l-0.2,-1.2c-0.0,-0.0 -0.0,-0.1 -0.0,-0.2c0,-0.0 0,-0.1 0.0,-0.2l0.2,-1.2c0.0,-0.1 0.1,-0.3 0.1,-0.5l0.6,-1.1c0.0,-0.1 0.1,-0.2 0.2,-0.3l0.9,-1.0l-1.2,-2.1l4.1,0.0l0.8,-0.4c0.7,-0.4 1.6,-0.1 2.1,0.5l0.2,0l-0.1,0.2c0.3,0.7 0.0,1.6 -0.6,2.0l-0.8,0.4l-2.0,3.5l-0.7,-1.3l-0.1,0.2l-0.4,0.8l-0.1,0.6l0.1,0.6l0.4,0.8l0.8,0.9l1.2,0.9l1.7,0.9c0.7,0.4 1.0,1.4 0.6,2.1z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-incline-push-up":"<path d=\"M123.4,84.5c2.2,-1.1 4.5,-1.0 6.5,-0.1c1.6,0.2 3.1,1.3 3.9,2.8c0.1,0.3 0.3,0.7 0.3,1.1c0.0,0.1 0.1,0.2 0.2,0.4c0.0,0.1 0.1,0.2 0.1,0.4c1.1,1.3 1.5,3.1 1.0,4.7l-3.4,12.0l16.8,10.7c1.1,0.7 1.8,2 1.8,3.2h15.1c1.6,0 3,1.3 3,3c0,1.6 -1.3,3 -3,3h-2.5v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2v-18h-17.9v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2v-18h-2.5c-1.6,0 -3,-1.3 -3,-3c0,-0.8 0.3,-1.6 0.9,-2.2l-15.6,-12.1c-0.2,-0.2 -0.5,-0.4 -0.7,-0.6c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8c-4.3,1.9 -8.8,4.1 -12.8,6.5c-0.9,0.6 -1.7,1.0 -2.6,1.3l-21.3,16.1c-0.1,0.0 -0.2,0.1 -0.3,0.2l-24.5,15.9c-0.0,0.0 -0.1,0.1 -0.2,0.1c-0.2,0.1 -0.4,0.2 -0.7,0.3l-10.0,3.5c-1.8,0.6 -3.8,-0.2 -4.5,-2.0c-0.0,-0.1 -0.1,-0.3 -0.1,-0.5l-1.0,0.4c-1.7,0.7 -3.8,0.0 -4.7,-1.6c-0.8,-1.7 -0.2,-3.8 1.4,-4.7l9.5,-5.2l23.0,-17.7c0.0,-0.0 0.1,-0.1 0.2,-0.1l25.7,-18.1c0.1,-0.0 0.2,-0.1 0.3,-0.2c0.8,-0.7 1.8,-1.2 3.0,-1.6c10.6,-4.2 22.0,-12.0 28.2,-15.1zM28.5,155c0,-1.3 1.1,-2.5 2.5,-2.5h143c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-143c-1.3,0 -2.5,-1.1 -2.5,-2.5z\"/><circle cx=\"145\" cy=\"79\" r=\"10.5\"/>","w-jumping-jacks":"<path d=\"M100,69c1.79,0 3.58,0.33 5.17,0.95l19.47,-18.97l15.29,-19.4c1.31,-1.66 3.71,-1.97 5.4,-0.7c1.69,1.27 2.06,3.65 0.84,5.38l-14.51,20.35c-0.09,0.13 -0.2,0.26 -0.3,0.38c-0.02,0.03 -0.05,0.05 -0.07,0.08l-19.12,20.44c-0.42,0.44 -0.9,0.8 -1.43,1.07c-0.37,5.19 -2.22,14.16 -2.09,21.8c0.39,0.33 0.74,0.7 1.05,1.13l19.25,27.04l22.82,21.47l4.68,4.32c1.39,1.28 1.55,3.42 0.37,4.89c-1.18,1.48 -3.3,1.79 -4.86,0.71l-5.26,-3.63c-0.11,-0.07 -0.21,-0.15 -0.3,-0.23l-24.63,-20.03c-0.07,-0.06 -0.15,-0.12 -0.22,-0.18c-0.26,-0.23 -0.5,-0.49 -0.71,-0.77l-19.08,-24.28c-0.59,0.1 -1.19,0.16 -1.76,0.16c-0.57,0 -1.17,-0.05 -1.76,-0.16l-19.08,24.28c-0.21,0.28 -0.45,0.54 -0.71,0.77c-0.07,0.06 -0.14,0.12 -0.22,0.18l-24.63,20.03c-0.1,0.08 -0.2,0.16 -0.3,0.23l-5.26,3.63c-1.56,1.07 -3.68,0.76 -4.86,-0.71c-1.18,-1.48 -1.02,-3.61 0.37,-4.89l4.68,-4.32l22.82,-21.47l19.25,-27.04c0.3,-0.43 0.66,-0.8 1.05,-1.13c0.12,-7.64 -1.72,-16.61 -2.09,-21.8c-0.53,-0.27 -1.01,-0.63 -1.43,-1.07l-19.12,-20.44c-0.03,-0.03 -0.05,-0.05 -0.07,-0.08c-0.11,-0.12 -0.21,-0.25 -0.3,-0.38l-14.51,-20.35c-1.22,-1.72 -0.85,-4.11 0.84,-5.38c1.69,-1.27 4.08,-0.96 5.4,0.7l15.29,19.4l19.47,18.97c1.59,-0.62 3.38,-0.95 5.17,-0.95z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-leg-swing-front":"<path d=\"M102.3,69.0c1.7,0.1 3.5,0.5 5.1,1.2c1.0,-0.7 2.4,-1.0 3.7,-0.8c1.8,0.3 3.4,1.5 4.0,3.3l7.0,19.6c0.0,0.2 0.1,0.5 0.2,0.7c0.2,1.1 -0.0,2.4 -0.8,3.4l-6.4,8.6c-0.8,1.0 -2.1,1.6 -3.3,1.5l3.9,10.8l10.0,16.0l6.6,2.9c1.7,0.7 2.6,2.7 1.9,4.5c-0.6,1.8 -2.6,2.7 -4.4,2.1l-7.9,-2.5c-0.8,-0.2 -1.5,-0.6 -2.1,-1.4l-12.9,-16.2c-0.2,-0.3 -0.4,-0.7 -0.6,-1.0l-5.0,-10.4l-0.0,20.3c0,0.0 0,0.0 0,0.0c0,0.1 -0.0,0.2 -0.0,0.4l-2.1,24.9c-0.1,1.5 -1.1,2.8 -2.4,3.4l-8.0,3.5c-1.7,0.7 -3.8,0.0 -4.6,-1.6c-0.8,-1.7 -0.2,-3.8 1.4,-4.7l5.7,-3.2l-0.1,-22.4l-1.5,-27.1c-0.1,-2.0 0.8,-4 2.4,-5.1c0.5,-6.8 -0.3,-14.7 -0.6,-20.1l-13.6,4.5c-0.2,0.0 -0.4,0.1 -0.7,0.1c-0.5,0.0 -1.0,0.0 -1.5,-0.0l-22.8,-4.5c-0.2,-0.0 -0.5,-0.1 -0.7,-0.2v71.4c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,36.4c0.6,-0.2 1.3,-0.3 2.0,-0.2l21.8,3.2l16.2,-6.6c1.7,-0.7 3.7,-0.4 5.2,0.7c0.0,0.0 0.1,0.1 0.2,0.1c1.6,-0.5 3.4,-0.7 5.2,-0.6zM112.9,93.6l-2.2,-5.3c-0.7,3.8 -1.5,8.1 -1.7,12.1z\"/><circle cx=\"102\" cy=\"51\" r=\"10.5\"/>","w-leg-swing-side":"<path d=\"M98,69c1.8,0 3.6,0.3 5.2,0.9c1.0,-0.8 2.4,-1.2 3.8,-1.0c1.8,0.2 3.4,1.4 4.1,3.2l7.9,20.1c0.4,1.0 0.4,2.2 0.0,3.3l-3.2,9.0l16.1,7.6c0.2,0.1 0.5,0.2 0.7,0.4l20.8,13.6l7.3,2.2c1.8,0.5 2.9,2.4 2.4,4.3c-0.4,1.8 -2.3,3.0 -4.1,2.6l-8.0,-1.5c-0.2,-0.0 -0.5,-0.1 -0.7,-0.2c-0.1,-0.0 -0.2,-0.1 -0.3,-0.1l-22.3,-11.8l-27.0,-11.0c-0.5,0.1 -1.0,0.2 -1.5,0.3l0,21.0c0,0.1 -0.0,0.3 -0.0,0.5l-2.1,24.7c-0.0,0.2 -0.0,0.5 -0.1,0.8c-0.3,1.1 -1.1,2.0 -2.1,2.5l-7.1,3.5c-1.7,0.8 -3.7,0.2 -4.7,-1.4c-0.9,-1.6 -0.4,-3.7 1.1,-4.8l4.8,-3.1l-0.1,-22.6l-1.5,-26.8c-0.1,-1.9 0.6,-3.7 2.1,-4.9c0.1,-6.9 -1.4,-15.0 -1.9,-20.3l-13.9,4.2c-0.7,0.2 -1.6,0.3 -2.4,0.1l-20.8,-4.5c-0.2,-0.0 -0.4,-0.1 -0.6,-0.2v71.4c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v36.4c0.6,-0.2 1.3,-0.3 2.1,-0.2l19.9,3.2l16.2,-6.1c1.7,-0.6 3.6,-0.3 5.0,0.7c1.6,-0.6 3.4,-0.9 5.2,-0.9zM106.6,100.1l2.0,0.9l1.5,-6.6l-2.7,-5.9c-0.4,3.7 -0.9,7.8 -0.8,11.6z\"/><circle cx=\"96\" cy=\"51\" r=\"10.5\"/>","w-light-curl":"<path d=\"M100,69c1.8,0 3.6,0.3 5.1,0.9c1.0,-0.8 2.4,-1.2 3.8,-1.0c1.8,0.2 3.4,1.4 4.1,3.2l6.4,16.1l2.8,-5.3c-0.5,-0.4 -0.9,-1.1 -0.9,-1.9v-10c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,3.1h0.8c1.1,-1.0 2.8,-1.3 4.3,-0.6c0.3,0.1 0.6,0.3 0.8,0.6h2.8v-3.1c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v10c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-3.1h-1.7c-0.0,0.2 -0.1,0.5 -0.2,0.7l-10.3,22.0c-0.4,1.0 -1.2,1.9 -2.4,2.4c-2.2,0.9 -4.8,-0.0 -5.8,-2.2l-5.4,-12.0c-0.4,3.7 -0.8,7.8 -0.8,11.5c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-3.7 -0.3,-7.7 -0.8,-11.5l-5.4,12.0c-1.0,2.2 -3.6,3.2 -5.8,2.2c-1.1,-0.4 -1.9,-1.3 -2.4,-2.4l-10.3,-22.0c-0.1,-0.2 -0.2,-0.5 -0.2,-0.7h-1.7v3.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-10c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v3.1h2.8c0.2,-0.2 0.5,-0.4 0.8,-0.6c1.4,-0.7 3.2,-0.4 4.3,0.6h0.8v-3.1c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v10c0,0.7 -0.3,1.4 -0.9,1.9l2.8,5.3l6.4,-16.1c0.6,-1.7 2.2,-2.9 4.1,-3.2c1.4,-0.1 2.8,0.2 3.8,1.0c1.6,-0.6 3.4,-0.9 5.1,-0.9z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-light-lat-pulldown":"<path d=\"M84.3,74.0c0.1,-0.0 0.2,-0.0 0.4,-0.0c0.1,-0.0 0.2,-0.0 0.3,-0.1c1.7,-0.5 3.7,-0.1 5.0,1.1l0.4,0.4c0.7,0.5 1.4,1.1 1.9,1.8l7.2,6.8h8.5c0.9,-0.8 2.3,-1.2 3.6,-0.8c0.0,0.0 0.1,0.0 0.2,0.0l0,-43.5c-0.4,-0.4 -0.8,-1.1 -0.8,-1.8c0,-1.3 1.1,-2.5 2.5,-2.5h36c1.3,0 2.5,1.1 2.5,2.5l0,111.5h2.5c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-83c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h16.7v-16.5h-11.7c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h25.2l-6.3,-1.7l-8.4,-1.0c-2.1,-0.2 -4.0,-1.6 -4.8,-3.7c-0.1,-0.3 -0.2,-0.6 -0.3,-1.0c-0.3,-0.9 -0.5,-2.1 -0.5,-3.4c-0.3,-7.7 -2.0,-16.3 -3.4,-23.3l-7.0,8.1c-0.4,0.5 -1.1,1.0 -1.8,1.3c-1.5,0.5 -3.3,0.2 -4.5,-0.8c-0.3,-0.2 -0.6,-0.6 -0.8,-0.9c-0.1,-0.2 -0.2,-0.4 -0.3,-0.7c-0.2,-0.5 -0.3,-1.1 -0.3,-1.7c0.0,-0.3 0.0,-0.7 0.1,-1.0l1.6,-6.9h-1.3c-1.6,0 -2.9,-1.3 -2.9,-2.9c0,-1.6 1.3,-2.9 2.9,-2.9l3.3,0c0.8,-0.7 2.0,-1.1 3.3,-0.9c0.7,0.1 1.3,0.4 1.9,0.9h0.4l6.2,-8.0c1.1,-1.4 2.8,-2.1 4.6,-1.9c0.1,-0.0 0.3,-0.0 0.4,-0.0zM147.5,40.5h-31.8v43.6h3.3c1.6,0 2.9,1.3 2.9,2.9c0,1.6 -1.3,2.9 -2.9,2.9l-4.6,0l-1.9,8.8c-0.1,0.8 -0.5,1.6 -1.1,2.2c-1.6,1.8 -4.4,1.9 -6.2,0.3l-10.1,-8.7c0.4,6.4 0.9,13.9 2.3,20.6l2.5,0.8l20.9,3.6c0.3,0.0 0.7,0.1 1.1,0.2c0.0,0.0 0.1,0.0 0.2,0.0c1.8,0.7 3.0,2.4 3.1,4.3l1.2,0.4c1.8,0.5 3.2,2.0 3.6,3.9l3.4,16.1l6.7,2.6c1.5,0.6 2.4,2.2 2.2,3.8h4.9zM127.5,149.1l-4.6,-1.3c-0.5,-0.1 -1.0,-0.4 -1.4,-0.7c-0.6,-0.5 -1.1,-1.2 -1.4,-2.1l-3.4,-13.9l-11.6,-3.2c0.6,0.5 0.9,1.3 0.9,2.2c0,1.6 -1.3,3 -3,3l-9.7,0v16.5h34.7c-0.1,-0.0 -0.3,-0.1 -0.4,-0.3z\"/><circle cx=\"84\" cy=\"57\" r=\"10.5\"/>","w-light-pushdown":"<path d=\"M81.9,75.8c0.3,-2.4 1.6,-4.3 3.4,-5.4c0.0,-0.0 0.0,-0.0 0.0,-0.0c1.2,-1.3 3.1,-2 4.9,-1.5c0.2,0.0 0.5,0.1 0.7,0.2c0.1,0.0 0.2,0.0 0.4,0.0c0.1,0.0 0.2,0.0 0.4,0.0c0.4,-0.0 0.8,-0.0 1.2,0c1.7,0.2 3.2,1.2 3.9,2.7c1.2,1.3 1.9,3 2.0,4.9l7.8,19.3c0.0,0.0 0.0,0.0 0.0,0.0l7.1,17.6l31.7,-71.5c-0.5,-0.6 -0.9,-1.5 -0.9,-2.5c0,-2.1 1.7,-3.8 3.8,-3.8c2.1,0 3.8,1.7 3.8,3.8c0,1.1 -0.5,2.1 -1.3,2.8v108.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5l0,-101.4l-30.4,68.5l0.1,0.3h4.8c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-5.0c-0.3,0.4 -0.8,0.8 -1.4,1.0c-1.6,0.7 -3.4,0.2 -4.5,-1.0h-1.0c-0.4,0.4 -0.9,0.8 -1.5,1.1c-0.7,0.2 -1.4,0.3 -2.2,0.1l2.4,4.8c0.3,0.6 0.5,1.4 0.5,2.1l0.7,22.3l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.3l-6.3,-26.3c-0.1,-0.5 -0.1,-1.1 -0.1,-1.6c-0.1,-1.0 -0.0,-2.2 0.3,-3.5c2.1,-8.6 1.6,-20.0 2.3,-25.1zM96.1,131.0c0.1,0.5 0.1,1.1 0.0,1.6l-2.7,21.6l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3.0,-23.8l-2.0,-3.5z\"/><circle cx=\"88\" cy=\"51\" r=\"10.5\"/>","w-push-up":"<path d=\"M129.18,117.16c2.44,-0.54 4.63,0.09 6.33,1.38c0.02,0.01 0.04,0.02 0.06,0.02c1.74,0.71 2.96,2.31 3.18,4.17c0.03,0.26 0.04,0.52 0.03,0.78c0.04,0.13 0.07,0.27 0.1,0.4c0.03,0.14 0.06,0.28 0.08,0.42c0.21,0.41 0.36,0.86 0.46,1.33c0.32,1.64 -0.17,3.33 -1.3,4.53c-0.91,1.75 -2.43,3.16 -4.57,3.8l-2.06,1.69l14.72,10.1c1.74,1.2 2.21,3.57 1.06,5.34c-1.15,1.77 -3.5,2.3 -5.31,1.2l-3.28,-2.02c-0.12,0.34 -0.29,0.67 -0.51,0.98c-1.24,1.71 -3.61,2.13 -5.36,0.94l-18.13,-12.36c-0.48,-0.29 -0.91,-0.66 -1.26,-1.13c-0.3,-0.39 -0.52,-0.82 -0.68,-1.26c-3.45,0.67 -6.92,1.47 -10.12,2.5c-1.1,0.44 -2.14,0.64 -3.1,0.65l-20.77,7.28c-0.08,0.03 -0.16,0.05 -0.23,0.08c-0.14,0.04 -0.29,0.08 -0.44,0.11l-24.18,5.41h103.1c1.38,0 2.5,1.12 2.5,2.5c0,1.38 -1.12,2.5 -2.5,2.5h-126c-1.38,0 -2.5,-1.12 -2.5,-2.5c0,-1.38 1.12,-2.5 2.5,-2.5h4.15c-1.2,-0.29 -2.22,-1.2 -2.6,-2.46c-0.55,-1.85 0.45,-3.8 2.27,-4.44l9.83,-3.42c0.05,-0.02 0.09,-0.03 0.14,-0.05l25.54,-8.06l25.23,-9.36c0.09,-0.03 0.19,-0.07 0.28,-0.1c0.94,-0.49 2.08,-0.81 3.41,-0.88c10.97,-1.41 23.52,-6.15 29.95,-7.58zM37.64,153.3l-0.76,0.19c-0.01,0 -0.03,0.01 -0.04,0.01h0.88c-0.03,-0.07 -0.06,-0.13 -0.09,-0.2z\"/><circle cx=\"150\" cy=\"114\" r=\"10.5\"/>","w-rowing-machine":"<path d=\"M77.6,80.1c0.1,-0.0 0.2,-0.0 0.4,-0.1c0.8,-0.4 1.7,-0.6 2.6,-0.6c1.1,0.0 2.2,0.4 3.1,1.2c1.9,0.8 3.5,2.5 4.2,4.9c0.8,3.1 1.6,8.4 2.8,14.1l2.4,0.3c1.6,0.2 2.8,1.4 3.2,2.8l1.4,0.0c1.1,0.0 2.0,0.5 2.7,1.3l61.5,6.5c0.3,-0.2 0.6,-0.3 1.0,-0.4c1.0,-0.1 1.9,0.3 2.5,1.1c0.4,0.3 0.6,0.9 0.5,1.5c-0.0,0.1 -0.0,0.2 -0.0,0.4l3.6,23.9c0.8,0.4 1.4,1.3 1.4,2.4c0,1.5 -1.2,2.7 -2.7,2.7h-123c-1.5,0 -2.7,-1.2 -2.7,-2.7c0,-1.5 1.2,-2.7 2.7,-2.7h50v-2.2h-21c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h24c1.6,0 3,1.3 3,3c0,1.3 -0.8,2.4 -2,2.8v2.4l65.2,0l-3.5,-22.8l-59.9,-6.3c-0.4,1.6 -2.0,2.8 -3.8,2.8l-4,-0.0c0.2,0.7 0.5,1.4 0.7,2.2c0.0,0.0 0.0,0.0 0.0,0.0l1.8,0.7l22.0,3.0l27.5,2.9l7.0,-3.9c1.6,-0.9 3.7,-0.3 4.8,1.2c0.8,1.4 0.6,3.1 -0.4,4.3c1.0,0.1 1.9,0.8 2.5,1.8c0.9,1.6 0.3,3.8 -1.2,4.8l-8.7,5.3c-0.5,0.3 -1.2,0.5 -1.9,0.5c-0.1,0.0 -0.2,0.0 -0.3,0l-28.9,-0.8c-0.1,0 -0.2,-0.0 -0.4,-0.0c-0.4,-0.0 -0.8,-0.1 -1.2,-0.2l-23.9,-7.8l-7.5,-0.6c-2.1,-0.1 -4.0,-1.5 -4.9,-3.5c-0.0,-0.1 -0.0,-0.2 -0.1,-0.3c-0.5,-0.9 -0.9,-2.0 -1.0,-3.4c-0.3,-2.1 -0.8,-4.3 -1.4,-6.5l-11.1,-0.1c-0.8,0.0 -1.6,-0.2 -2.4,-0.7c-1.7,-1.1 -2.4,-3.2 -1.9,-5.0l-1.9,-0.2c-1.1,-0.0 -2.2,-0.5 -3.0,-1.5c-1.6,-1.8 -1.5,-4.6 0.2,-6.2l15.9,-15.0c0.9,-0.9 2.1,-1.3 3.4,-1.4c0.1,-0.0 0.2,-0.0 0.4,-0.1z\"/><circle cx=\"75\" cy=\"63\" r=\"10.5\"/>","w-scapula-pull-up":"<path d=\"M100,78c1.5,0 3.1,0.2 4.6,0.7l6.2,-15c0.3,-0.6 0.6,-1.3 0.8,-2.0l3.1,-7.4c0,0 0,-0.0 0,-0.0l8.5,-21.3l-46.8,0l8.5,21.3c0,0 0,0.0 0,0.0l3.1,7.4c0.2,0.7 0.5,1.3 0.8,2.0l6.2,15c1.4,-0.4 3.0,-0.7 4.6,-0.7zM131.6,33.2l-8.4,24.1c-0.0,0.0 -0.0,0.1 -0.0,0.1l-9.9,27.2c-0.4,1.2 -1.3,2.2 -2.5,2.8c-0.3,5.1 -2.2,14.1 -2.0,21.8c1.3,1.1 2.1,2.7 2.1,4.5l0.4,24.8l1.6,17.0l3.2,2.3c1.5,1.0 1.9,3.1 1,4.7c-0.9,1.6 -3.0,2.2 -4.7,1.3l-5.0,-2.5c-1.1,-0.5 -2.0,-1.5 -2.3,-2.8l-4.1,-18.7c-0.0,-0.2 -0.0,-0.4 -0.1,-0.7l-0.8,-10.1l-0.8,10.1c-0.0,0.2 -0.0,0.4 -0.1,0.7l-3.5,16.1l2.5,1.8c1.5,1.0 1.9,3.1 1,4.7c-0.9,1.6 -3.0,2.2 -4.7,1.3l-5.0,-2.5c-1.5,-0.6 -2.5,-2.3 -2.4,-4.1l1.8,-18.9l0.4,-24.8c0.0,-1.7 0.8,-3.4 2.1,-4.5c0.1,-7.6 -1.7,-16.6 -2.0,-21.8c-1.1,-0.5 -2.0,-1.5 -2.5,-2.8l-9.9,-27.2c-0.0,-0.0 -0.0,-0.1 -0.0,-0.1l-8.4,-24.1c-0.0,-0.1 -0.0,-0.2 -0.1,-0.3h-17.2c-1.6,0 -2.9,-1.3 -2.9,-2.9c0,-1.6 1.3,-2.9 2.9,-2.9h98c1.6,0 2.9,1.3 2.9,2.9c0,1.6 -1.3,2.9 -2.9,2.9h-17.2c-0.0,0.1 -0.0,0.2 -0.1,0.3z\"/><circle cx=\"100\" cy=\"58\" r=\"10.5\"/>","w-scapula-push-up":"<path d=\"M126.1,96.8c2.3,-0.8 4.6,-0.5 6.4,0.5c0.8,0.1 1.5,0.5 2.2,1.1c0.9,0.8 1.5,2.0 1.7,3.3c0.0,0.1 0.1,0.2 0.1,0.3c0.0,0.1 0.1,0.2 0.1,0.4c0.3,0.5 0.6,1.0 0.7,1.7l4.7,19.4c0.0,0.0 0.0,0.1 0.0,0.2c0.0,0.3 0.1,0.7 0.1,1.0l0.4,21.7c0.0,2.1 -1.6,3.8 -3.7,3.9c-2.1,0.1 -3.9,-1.5 -4.0,-3.6l-1.5,-21.4l-1.2,-3.9l-0.8,3.5l0.3,21.4c0.0,2.1 -1.6,3.8 -3.7,3.9c-2.1,0.1 -3.9,-1.5 -4.0,-3.6l-1.5,-21.8c-0.0,-0.1 -0.0,-0.3 -0.0,-0.5c0.0,-0.2 0.0,-0.5 0.0,-0.7l1.3,-8.3c-6.5,1.9 -14.6,4.2 -21.4,7.4c-1.0,0.6 -2.0,0.9 -3.0,1.0l-20.9,10.2l-24.3,14.8c-0.0,0.0 -0.0,0.0 -0.1,0.0c-0.2,0.1 -0.5,0.2 -0.7,0.3l-4.6,1.6h102.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-119c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l3.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.4,-4.2l22.8,-16.6c0.2,-0.1 0.5,-0.3 0.8,-0.5l26.0,-13.3c0.0,-0.0 0.1,-0.0 0.1,-0.0c0.8,-0.6 1.9,-1.0 3.2,-1.3c10.8,-2.9 22.7,-9.4 29.0,-11.7zM38.6,151.3c-0.0,-0.1 -0.1,-0.2 -0.1,-0.4l-1.3,0.4c-0.1,0.0 -0.2,0.0 -0.3,0.1l1.8,0c-0.0,-0.0 -0.0,-0.1 -0.0,-0.1z\"/><circle cx=\"147\" cy=\"93\" r=\"10.5\"/>","w-shoulder-external-rotation":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.1,-0.8 2.5,-1.2 3.9,-1.0c1.8,0.2 3.4,1.5 4.0,3.3l7.9,21.3l23.9,0.5c2.1,0.0 3.8,1.7 3.8,3.9c0,2.1 -1.6,3.8 -3.8,3.9l-26.6,0.5c-1.9,0.1 -3.7,-0.8 -4.5,-2.7l-4.4,-10.4c-0.4,3.6 -0.8,7.4 -0.7,11.0c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-3.5 -0.3,-7.3 -0.7,-11.0l-4.2,10l-2.4,11.4c-0.4,2.0 -2.4,3.3 -4.4,3.0c-2.0,-0.3 -3.4,-2.2 -3.2,-4.3l1.3,-11.8c0.0,-0.4 0.1,-0.8 0.2,-1.2l8.9,-24.2c0.6,-1.7 2.2,-3.0 4.0,-3.3c1.4,-0.2 2.8,0.1 3.9,1.0c1.6,-0.6 3.4,-0.9 5.2,-0.9z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-torso-twist":"<path d=\"M108.4,70.2c1.7,0.5 3.3,1.3 4.7,2.4c1.4,-0.5 3.1,-0.4 4.5,0.3l6.9,4.1c0.9,0.1 1.8,0.6 2.4,1.4l2.7,1.6l0.2,-6.4c0.0,-2.0 1.8,-3.7 3.9,-3.7c2.0,0 3.8,1.6 3.9,3.7l0.5,13.8c0.0,0.8 -0.1,1.7 -0.5,2.5c-1.1,2.1 -3.8,2.9 -6.0,1.8l-10.2,-5.3l-11.5,6.2c-1.4,0.7 -3.2,0.7 -4.5,-0.1c-0.6,-0.4 -1.2,-1.0 -1.5,-1.7l-8,-13.4c-0.2,1.5 0,3.1 0.8,4.5l5.7,9.5c0.4,0.9 1.2,1.8 2.1,2.4c1.8,1.1 4.1,1.2 6.0,0.3c-1.2,2.8 -2.3,5.7 -3.1,8.6c0.4,0.6 0.7,1.2 0.8,2.0l5.6,25.7c0.0,0.3 0.1,0.6 0.1,1.0l0.8,24.2l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.0,-24.4l-5.5,-19.6l-2.1,19.1c0,0.0 -0.0,0.0 -0.0,0.1l-3.1,24.8c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0,-0.0 0,-0.1 0.0,-0.1l1.6,-28.4c0.1,-2.1 1.4,-4.1 3.3,-5.0c0.0,-0.0 0.1,-0.0 0.2,-0.1c2.3,-7.2 3.1,-16.3 4.2,-21.5l-0.8,-1.3c-0.9,-1.6 -0.9,-3.6 -0.0,-5.2c0.9,-1.6 2.7,-2.6 4.6,-2.5c1.6,0.0 3.1,0.8 4.0,2.2c1.7,-0.1 3.5,0.0 5.2,0.5zM110.7,81.0l-2.6,-5.1c-0.7,-1.4 -1.9,-2.5 -3.3,-3.1l5.2,10.3l2.5,-1.1c-0.5,-0.2 -1.0,-0.6 -1.4,-1.1z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","w-walking-lunge":"<path d=\"M106.8,69.0c0.1,0.0 0.2,0.0 0.4,0.0c0.2,-0.0 0.4,-0.0 0.7,0c1.8,0.1 3.5,1.2 4.3,3l0.0,0.0c0.8,1.0 1.4,2.3 1.6,3.7l6.0,13.1c0.1,0.4 0.3,0.8 0.3,1.2c0.2,1.6 -0.4,3.2 -1.7,4.2l-10.1,7.6c-0.0,0.3 -0.1,0.7 -0.1,1.1l19.3,6.7c2.2,0.7 3.6,2.9 3.4,5.2l-1.0,25.0l9.3,4.2c1.7,0.8 2.5,2.8 1.8,4.6c-0.1,0.4 -0.4,0.8 -0.7,1.1h4.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-108c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l6.1,0c-1.0,-0.2 -2.0,-1.0 -2.4,-2.1c-0.7,-1.7 0.0,-3.8 1.8,-4.6l11.6,-5.3l22.3,-12.3l15.8,-21.3c0.0,-0.6 0.2,-1.2 0.4,-1.9c1.4,-5.0 2.2,-10.9 2.7,-16.1l-7.6,5.6l4.2,6.7c1.1,1.7 0.6,4.0 -1.0,5.2c-1.7,1.1 -4.0,0.8 -5.3,-0.8l-7.4,-9.6c-1.0,-1.3 -1.2,-3.0 -0.5,-4.5c0.3,-0.6 0.7,-1.2 1.3,-1.7l19.5,-15.8c0.5,-0.5 1.0,-1 1.6,-1.3l0.6,-0.5c1.4,-1.1 3.4,-1.4 5.1,-0.7c0.0,0.0 0.1,0.0 0.2,0.1c0.1,0.0 0.2,0.0 0.4,0.0zM124.8,146.8c-1.0,-0.3 -1.9,-1.0 -2.4,-2.0c-0.2,-0.4 -0.3,-0.8 -0.4,-1.3c-0.0,-0.2 -0.0,-0.4 -0.0,-0.6l-0.9,-23.9l-20.2,-5.7l-16.6,19.9c-0.1,0.1 -0.2,0.3 -0.4,0.4c-0.5,0.5 -1.1,0.8 -1.7,1.1l-24.2,10.8c-0.0,0.0 -0.0,0.0 -0.1,0.0c-0.0,0.0 -0.1,0.0 -0.2,0.0l-12.1,4.5c-0.1,0.0 -0.2,0.1 -0.4,0.1l89.5,0z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","w-world-greatest-stretch":"<path d=\"M114.6,107.0c-0.8,0.4 -1.9,1.0 -3.1,1.6l-1.1,2.1l4.4,0.0c0.2,0 0.4,0.0 0.7,0.0c2.4,0.2 4.3,2.3 4.5,4.8l3.4,24.4l8.6,3.5c1.7,0.7 2.6,2.7 2.0,4.5c-0.1,0.4 -0.4,0.9 -0.7,1.2h15.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-123c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.2 0.9,-2.3 2.2,-2.4c-0.0,-0.1 -0.1,-0.2 -0.1,-0.3c-0.6,-1.8 0.3,-3.8 2.1,-4.4l8.4,-3.2l20.6,-13.5l21.3,-18.8c0.1,-0.1 0.3,-0.3 0.5,-0.4c0.7,-0.7 1.7,-1.3 3,-1.8c9.0,-4.0 18.6,-11.5 23.9,-14.5l-4.9,-13.6c-0.0,-0.2 -0.1,-0.5 -0.2,-0.7l-4.3,-22c-0.4,-2.0 0.8,-4.1 2.9,-4.5c2.0,-0.4 4.1,0.8 4.6,2.8l5.5,21.5l1.4,3.3c0,0.0 0,0.0 0,0.0c0,3.5 1.4,6.6 3.8,8.9l4.0,9.5c0.5,1.3 0.5,2.9 -0.1,4.2c-0.3,2.1 -1.5,4.0 -3.7,5.3zM118.9,146.9c-1.4,-0.3 -2.5,-1.5 -2.9,-3.0l-5.1,-22.5l-5.6,0.2l-2.3,21.8c-0.2,2.1 -2.1,3.6 -4.2,3.4c-2.1,-0.1 -3.6,-1.9 -3.5,-4.1l1.2,-20.8l-12.2,0.5c-1,0.0 -1.9,-0.1 -2.8,-0.5l-17.9,14.1c-0.0,0.0 -0.1,0.1 -0.2,0.1c-0.2,0.1 -0.5,0.3 -0.8,0.4l-22.3,11.8c-0.0,0.0 -0.1,0.0 -0.1,0.0c-0.2,0.1 -0.4,0.1 -0.6,0.2l-2.1,0.6h90.0z\"/><circle cx=\"123\" cy=\"79\" r=\"10.5\"/>","w-wrist-circles":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c0.6,-0.4 1.3,-0.8 2.1,-1c1.8,-0.3 3.7,0.2 4.9,1.6l12.3,14.2l9,-6.9c1.6,-1.2 4.0,-1.0 5.3,0.5c1.3,1.6 1.1,4 -0.3,5.4l-11.3,10.2c-0.0,0.0 -0.1,0.1 -0.2,0.1c-1.6,1.5 -4.1,1.5 -5.8,0.2c-0.2,-0.1 -0.4,-0.3 -0.5,-0.5l-10.4,-10.7c-0.6,5.0 -1.6,11.4 -1.5,17.1c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-5.6 -0.9,-12.0 -1.5,-17.1l-10.4,10.7c-0.1,0.1 -0.3,0.3 -0.5,0.5c-1.7,1.3 -4.1,1.2 -5.8,-0.2c-0.0,-0.0 -0.1,-0.1 -0.2,-0.1l-11.3,-10.2c-1.5,-1.4 -1.7,-3.7 -0.3,-5.4c1.3,-1.6 3.7,-1.8 5.3,-0.5l9,6.9l12.3,-14.2c1.2,-1.4 3.1,-2.0 4.9,-1.6c0.7,0.1 1.5,0.5 2.1,1c1.6,-0.6 3.4,-0.9 5.2,-0.9zM59.0,90.4c-0.3,0.8 -1.2,1.1 -2.1,0.8l-1.9,-0.8c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1c-0.0,-0.0 -0.1,-0.0 -0.1,-0.1l-1.7,-1.5c-0.0,-0.0 -0.1,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1l-1.3,-2.0c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.0,-0.2l-0.9,-2.5c-0.0,-0.1 -0.0,-0.2 -0.0,-0.3l-0.4,-2.7c-0.0,-0.1 -0.0,-0.2 -0.0,-0.3l0.0,-2.8c0,-0.1 0.0,-0.2 0.0,-0.3l0.6,-2.7c0.0,-0.0 0.0,-0.1 0.0,-0.2c0.0,-0.0 0.0,-0.0 0.0,-0.0l1.1,-2.3c0.0,-0.1 0.1,-0.2 0.2,-0.3l0.3,-0.4l-1.5,-2.1l4.1,-0.3l0.7,-0.5c0.6,-0.4 1.6,-0.3 2.1,0.2l0.2,-0.0l-0.1,0.2c0.4,0.7 0.2,1.6 -0.4,2.1l-0.7,0.5l-1.6,3.7l-0.7,-1.0l-0.7,1.6l-0.5,2.4l-0.0,2.5l0.4,2.4l0.8,2.2l1.1,1.7l1.4,1.2l1.7,0.7c0.8,0.3 1.1,1.2 0.8,2.1zM140.9,90.4c-0.3,-0.8 0.0,-1.7 0.8,-2.1l1.7,-0.7l1.4,-1.2l1.1,-1.7l0.8,-2.2l0.4,-2.4l-0.0,-2.5l-0.5,-2.4l-0.7,-1.6l-0.7,1.0l-1.6,-3.7l-0.7,-0.5c-0.6,-0.4 -0.8,-1.4 -0.4,-2.1l-0.1,-0.2l0.2,0.0c0.5,-0.6 1.4,-0.7 2.1,-0.2l0.7,0.5l4.1,0.3l-1.5,2.1l0.3,0.4c0.0,0.1 0.1,0.2 0.2,0.3l1.1,2.3c0.0,0.0 0.0,0.0 0.0,0.0c0.0,0.0 0.0,0.1 0.0,0.2l0.6,2.7c0.0,0.1 0.0,0.2 0.0,0.3l0.0,2.8c0,0.1 -0.0,0.2 -0.0,0.3l-0.4,2.7c-0.0,0.1 -0.0,0.2 -0.0,0.3l-0.9,2.5c-0.0,0.0 -0.0,0.1 -0.0,0.2c-0.0,0.0 -0.0,0.1 -0.1,0.1l-1.3,2.0c-0.0,0.0 -0.0,0.1 -0.1,0.1c-0.0,0.0 -0.1,0.1 -0.1,0.1l-1.7,1.5c-0.0,0.0 -0.1,0.1 -0.1,0.1c-0.0,0.0 -0.1,0.0 -0.2,0.1l-1.9,0.8c-0.8,0.3 -1.7,-0.0 -2.1,-0.8z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>"};
-const IWICV = {"c-adductor-side-lunge":"38 42 126 126","c-biceps-wall-stretch":"18 26 144 144","c-calf-wall-stretch":"39 28 133 133","c-cat-cow":"25 37 144 144","c-childs-pose":"25 65 136 136","c-cross-body-shoulder-stretch":"43 34 138 138","c-doorway-chest-stretch":"35 26 144 144","c-easy-walk":"33 34 137 137","c-glute-stretch-seated":"43 66 106 106","c-hamstring-stretch":"38 52 120 120","c-hip-flexor-stretch":"32 28 133 133","c-lat-stretch":"16 40 160 160","c-neck-side-stretch":"46 42 130 130","c-overhead-side-bend":"28 23 148 148","c-overhead-triceps-stretch":"34 34 137 137","c-pigeon-stretch":"22 16 156 156","c-puppy-pose":"14 47 152 152","c-standing-quad-stretch":"33 34 136 136","c-upper-back-hug":"31 34 138 138","c-wall-pec-stretch":"13 26 144 144","c-wrist-flexor-stretch":"48 34 138 138","w-90-90-hip-switch":"38 68 116 116","w-ankle-rocks":"24 50 124 124","w-band-dislocate":"25 25 150 150","w-band-pull-apart":"32 34 138 138","w-bodyweight-squat":"38 38 123 123","w-cat-cow":"25 43 144 144","w-cossack-squat":"36 45 121 121","w-cross-body-arm-swing":"51 34 138 138","w-dead-hang":"24 20 152 152","w-face-pull-light":"46 34 137 137","w-glute-bridge":"14 46 171 171","w-hip-circles":"31 34 138 138","w-incline-push-up":"22 32 162 162","w-jumping-jacks":"28 23 145 145","w-leg-swing-front":"18 26 146 146","w-leg-swing-side":"32 26 145 145","w-light-curl":"31 34 138 138","w-light-lat-pulldown":"42 28 134 134","w-light-pushdown":"44 28 142 142","w-push-up":"22 58 146 146","w-rowing-machine":"36 26 142 142","w-scapula-pull-up":"24 20 152 152","w-scapula-push-up":"22 48 142 142","w-shoulder-external-rotation":"44 34 138 138","w-torso-twist":"42 34 138 138","w-walking-lunge":"26 34 128 128","w-world-greatest-stretch":"16 32 142 142","w-wrist-circles":"31 34 138 138"};
-const IWICN = {"Arm circles":"w-cross-body-arm-swing","Band pull-aparts":"w-band-pull-apart","Scap push-ups":"w-scapula-push-up","Push-ups":"w-push-up","Wrist circles":"w-wrist-circles","Band dislocates":"w-band-dislocate","Shoulder external rotation":"w-shoulder-external-rotation","Incline push-ups":"w-incline-push-up","Cat-cow":"w-cat-cow","Dead hang":"w-dead-hang","Torso twists":"w-torso-twist","Scap pull-ups":"w-scapula-pull-up","Light face pulls":"w-face-pull-light","Light lat pulldown":"w-light-lat-pulldown","Bodyweight squats":"w-bodyweight-squat","Leg swings":"w-leg-swing-front","Hip circles":"w-hip-circles","Walking lunges":"w-walking-lunge","Ankle rocks":"w-ankle-rocks","Glute bridges":"w-glute-bridge","Cossack squats":"w-cossack-squat","World's greatest stretch":"w-world-greatest-stretch","Doorway chest stretch":"c-doorway-chest-stretch","Overhead triceps stretch":"c-overhead-triceps-stretch","Cross-body shoulder stretch":"c-cross-body-shoulder-stretch","Child's pose":"c-childs-pose","Wall pec stretch":"c-wall-pec-stretch","Biceps wall stretch":"c-biceps-wall-stretch","Wrist flexor stretch":"c-wrist-flexor-stretch","Lat stretch":"c-lat-stretch","Puppy pose":"c-puppy-pose","Upper back hug":"c-upper-back-hug","Overhead side bend":"c-overhead-side-bend","Neck side stretch":"c-neck-side-stretch","Hip flexor stretch":"c-hip-flexor-stretch","Hamstring stretch":"c-hamstring-stretch","Quad stretch":"c-standing-quad-stretch","Pigeon stretch":"c-pigeon-stretch","Adductor side lunge":"c-adductor-side-lunge","Calf wall stretch":"c-calf-wall-stretch","Seated glute stretch":"c-glute-stretch-seated"};
-const iwIco = k => IWICO[k] ? '<svg viewBox="' + IWICV[k] + '" aria-hidden="true" class="ifig"><g fill="currentColor" fill-rule="evenodd">' + IWICO[k] + "</g></svg>" : "";
+const FIGURE_PATHS = {"c-adductor-side-lunge":"<path d=\"M91.9,83.1c1.7,0.3 3.4,1.0 4.9,1.9c1.2,-0.6 2.7,-0.7 4.1,-0.2c1.7,0.6 3.0,2.2 3.2,4.1l2.1,15.4c0.2,2.0 -0.8,3.9 -2.6,4.7l-5.8,2.7l18.8,13.8l25.8,15.6l11.4,4.2c1.8,0.6 2.7,2.6 2.1,4.5c-0.6,1.8 -2.5,2.8 -4.4,2.3l-12.0,-3.5c-0.1,-0.0 -0.3,-0.1 -0.5,-0.2c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1l-27.4,-13.9c-0.0,-0.0 -0.1,-0.0 -0.1,-0.0c-0.1,-0.0 -0.3,-0.1 -0.4,-0.2l-23.5,-15.2c-0.9,0.0 -1.8,0.0 -2.7,-0.1c-0.3,-0.0 -0.7,-0.1 -1.0,-0.2l-4.0,1.9c-0.6,0.2 -1.2,0.4 -1.9,0.3l-8.2,4.5l-5.5,22.3c-0.0,0.0 -0.0,0.0 -0.0,0.0c-0.3,1.4 -1.4,2.6 -2.8,3.0l-12.1,3.5c-1.8,0.5 -3.8,-0.4 -4.4,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.5l9.6,-3.5l3.4,-22.5c0.0,-0.3 0.1,-0.6 0.1,-0.9c-0.9,-1.1 -1.2,-2.8 -0.4,-4.3l6.4,-12.2c0.0,-0.0 0.0,-0.0 0.0,-0.1c0.0,-0.0 0.0,-0.1 0.1,-0.2l12.1,-19.9c0.9,-1.6 2.7,-2.5 4.6,-2.4c1.4,0.0 2.7,0.7 3.7,1.8c1.6,-0.3 3.5,-0.2 5.2,0.0zM77.9,107.0c0.1,-0.1 0.3,-0.2 0.4,-0.2c0.4,-1.9 0.6,-4.0 0.7,-6.2l-5.4,7.9l-1.5,2.4z\"/><circle cx=\"94\" cy=\"65\" r=\"10.5\"/>","c-biceps-wall-stretch":"<path d=\"M110.5,69.2c0.1,0.0 0.2,0.0 0.4,0.1c1.7,0.1 3.2,1.0 4.1,2.5l10.8,18.8c0.0,0.0 0.0,0.0 0.0,0.0c0.4,0.8 0.6,1.8 0.5,2.8l-1.5,10.9c-0.3,2.0 -2.1,3.5 -4.2,3.3c-2.0,-0.1 -3.6,-1.9 -3.5,-4.0l0.3,-9.5l-4.3,-6.5c-2.1,5.1 -4.6,11.2 -5.7,16.8c-0.0,0.3 -0.1,0.7 -0.2,1.0l9.6,24.3c0.2,0.5 0.3,1.0 0.3,1.6l1.6,22.4l7.3,2.5c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-9.9,-2.5c-0.4,-0.1 -0.8,-0.2 -1.2,-0.5c-0.8,-0.5 -1.5,-1.4 -1.7,-2.4c-0.0,-0.1 -0.0,-0.3 -0.0,-0.4l-3.9,-23.9l-7.7,-16.7l-6.2,16.6l-4.3,21.0l5.6,2.1c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.0,-2.5c-1.9,-0.5 -3.2,-2.3 -2.9,-4.3l2.8,-25.0c0.0,-0.3 0.0,-0.6 0.1,-0.9c0.0,-0.0 0.0,-0.1 0.0,-0.2l8.4,-27.3c0.0,-1.0 0.3,-2.1 0.9,-3.3c2.4,-5.5 4.0,-12.4 5.3,-17.9l-11.5,3.5c-0.1,0.0 -0.2,0.0 -0.4,0.1l-25.1,5.4c-1.2,0.2 -2.4,-0.0 -3.3,-0.8v61c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,48c0.4,-0.3 0.9,-0.6 1.5,-0.7l24.6,-6.5l21.9,-8.0c1.5,-0.5 3.1,-0.3 4.5,0.4c0.1,0.0 0.2,0.0 0.4,0.1z\"/><circle cx=\"115\" cy=\"50\" r=\"10.5\"/>","c-calf-wall-stretch":"<path d=\"M95.8,74.4c0.7,-2.4 2.3,-4.0 4.2,-4.9c0.0,-0.0 0.0,-0.0 0.0,-0.0c1.4,-1.1 3.4,-1.4 5.1,-0.7l1.0,0.4c0.0,0 0.0,0.0 0.0,0.0c0.1,0.0 0.2,0.0 0.3,0.1c0.8,0.0 1.6,0.2 2.4,0.7l2.1,1.2l16.5,6.8l21.4,-10.5c1.0,-0.5 2.2,-0.5 3.2,-0.0v-29.4c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v113c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-67.8l-17.2,9.6c-0.2,0.1 -0.5,0.2 -0.7,0.3c-1.2,0.4 -2.6,0.3 -3.7,-0.3l-19.4,-10.1c-2,5.3 -5.3,13.2 -6.8,20.4l16.5,12.5c1.1,0.8 1.9,2.0 2.1,3.4l3.5,24.8l8.6,3.5c1.7,0.7 2.6,2.7 2.0,4.5c-0.6,1.8 -2.6,2.7 -4.4,2.2l-10.9,-3.5c-1.4,-0.3 -2.5,-1.5 -2.9,-3.0l-5.6,-24.7l-17.0,-11.3l-16.1,21.2c-0.0,0.0 -0.0,0.1 -0.1,0.1c-0.1,0.2 -0.3,0.4 -0.5,0.5l-12.9,12.5l3.6,1.2c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.1,-2.5c-1.4,-0.3 -2.5,-1.4 -2.9,-2.9c-0.3,-1.3 0.0,-2.7 0.9,-3.7l15.8,-18.4l16.7,-24.4c0.1,-0.7 0.3,-1.5 0.7,-2.4c3.5,-8.6 4.9,-20.3 6.4,-25.4zM151.6,75.1c0.3,-0.0 0.6,-0.0 0.8,0.0v-0.5z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","c-cat-cow":"<path d=\"M128.4,87.5c1.9,-0.9 3.6,-0.8 4.9,-0.1c0.4,0.1 0.9,0.3 1.3,0.6c1.5,1.0 2.4,2.8 2.2,4.7l-0.0,0.4c0.0,0.1 0.0,0.2 0.0,0.3c0.0,0.1 0.0,0.2 0.0,0.4l9.1,24.2c0.1,0.3 0.2,0.7 0.3,1.2c0.0,0.1 0.0,0.3 0.0,0.5l0.4,22.9c0.0,0.9 -0.3,1.8 -0.9,2.5h14.0c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-125c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l24.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.7,-4.3l21.4,-11.4l-0.8,-27.4c-0.0,-2.1 1.0,-4.2 2.9,-5.3c1.8,-1.1 4.2,-1.1 6.0,-0.0c0.7,0.4 1.4,1.0 1.9,1.8c10.9,3.9 22.7,-0.3 28.6,-4.3zM139.1,143.2l-1.5,-22.1l-2.6,-5.9l-0.4,5.1l-0.5,22.8c-0.0,0.9 -0.3,1.7 -0.8,2.4h7c-0.5,-0.6 -0.8,-1.3 -0.9,-2.2zM126.1,143.1l-0.5,-22.8c-0.0,-0.1 -0.0,-0.2 0,-0.4c0,-0.0 0,-0.0 0.0,-0.1l0.5,-12.8c-5.6,2.0 -13.7,2.5 -21.5,1.0l5.4,16.4c0.8,2.6 -0.4,5.4 -2.9,6.4l-25.2,11.8c-0.0,0.0 -0.1,0.0 -0.1,0.0l-6.3,2.7h51.7c-0.5,-0.6 -0.8,-1.4 -0.8,-2.4zM68.7,144.6c-0.2,-0.5 -0.4,-1.1 -0.3,-1.7l-7.2,2.5c-0.1,0.0 -0.2,0.0 -0.3,0.1h8.5c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8z\"/><circle cx=\"151\" cy=\"79\" r=\"10.5\"/>","c-childs-pose":"<path d=\"M92.3,131.1c-1.1,0.0 -2.2,-0.1 -3.1,-0.4l-0.9,0.4l-8.9,9.9c-0.6,0.7 -1.5,1.2 -2.4,1.4l-18.2,4.0h57.7l-17.7,-1.3c-1.9,-0.1 -3.5,-1.3 -4.3,-3.0c-0.7,-1.7 -0.5,-3.7 0.6,-5.3c0.5,-0.6 1.1,-1.1 1.8,-1.5l10.4,-5.1c-5.9,-0.1 -11.3,0.5 -14.8,0.9zM48.2,144.9c0,-0.0 -0.0,-0.0 -0.0,-0.0c-1.7,0.0 -3.4,-1.0 -3.9,-2.8c-0.5,-2.0 0.5,-4.1 2.5,-4.7l13.4,-4.2c2.1,3.7 6.1,6.2 10.7,6.2c6.7,0 12.3,-5.5 12.3,-12.3c0,-1.5 -0.2,-3.0 -0.8,-4.3l3.6,-4.5c0.3,-0.4 0.8,-0.8 1.3,-1.1c1.5,-1.7 3.7,-2.9 6.3,-3.1c6.4,-0.8 19.3,1.5 29.9,3.4c1.9,0.0 3.5,0.6 4.7,1.5c1.9,0.8 3.3,2.5 3.6,4.6c0.1,0.7 0.0,1.4 -0.0,2.2c0.0,0.3 0,0.6 -0.0,0.9c-0.0,0.3 -0.0,0.6 -0.1,0.9c0.0,0.3 0.0,0.6 -0.0,0.9c-0.2,2.1 -1.6,4.0 -3.6,4.9l-8.5,3.6l-0.3,0.2l14.2,2.8l9.6,0.4c1.9,0.0 3.4,1.6 3.4,3.6c0,0.9 -0.3,1.8 -1.0,2.5h5.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-116c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h14c-0.3,-0.4 -0.6,-0.9 -0.7,-1.5z\"/><circle cx=\"71\" cy=\"127\" r=\"10.5\"/>","c-cross-body-shoulder-stretch":"<path d=\"M99.2,80.8l1.0,0.0c0.2,0.3 0.4,0.7 0.8,1.0l8.1,8.1c-0.4,3.4 -0.7,7.0 -0.6,10.3c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.6 -2.0,-21.7c-0.9,-0.4 -1.7,-1.2 -2.2,-2.1c-0.8,-1.6 -0.7,-3.6 0.2,-5.2c1.0,-1.5 2.8,-2.4 4.7,-2.2l13.2,1.0c0.8,-0.6 1.8,-1.0 2.9,-1.0c1.5,-0.0 2.9,0.5 3.9,1.6l0.1,0.0l24.9,1.6c2.1,0.1 3.7,1.9 3.6,4.0c-0.0,2.1 -1.8,3.7 -3.9,3.7l-17.2,-0.2l-1.2,-2.1c-0.8,-1.3 -2.1,-2.3 -3.5,-2.8l9.0,15.0c1.2,2.0 0.6,4.7 -1.4,6.1c-1.8,1.1 -4.2,0.8 -5.6,-0.6l-14.5,-14.3c-1.5,-1.4 -1.5,-3.8 -0.1,-5.4c0.3,-0.3 0.7,-0.6 1.1,-0.8c-0.0,-0.5 -0.0,-1.1 0.1,-1.7c-0.9,0.2 -1.7,0.7 -2.4,1.5c-1.3,1.4 -1.7,3.3 -1.3,5.0l-4.6,-0.0c1.1,1.0 2.6,1.6 4.2,1.6z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","c-doorway-chest-stretch":"<path d=\"M95.8,73.7c1.1,-2.2 3.0,-3.5 5.1,-4.0c0.8,-0.4 1.7,-0.6 2.6,-0.6c1.1,0.0 2.3,0.4 3.1,1.2c0.1,0.0 0.2,0.1 0.4,0.2c0.1,0.0 0.2,0.1 0.3,0.2c0.4,0.1 0.9,0.2 1.3,0.5l10.0,5.4l1.1,-15.9c0.1,-2.1 1.9,-3.7 4.0,-3.6c0.4,0.0 0.9,0.1 1.3,0.3c0,0 0,-21.4 0,-21.4c0,-1.3 1.1,-2.5 2.5,-2.5h20c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-17.5v112.5c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-63.2c-0.1,0.0 -0.2,0.1 -0.3,0.2c-1.3,0.7 -2.9,0.7 -4.2,0l-10.3,-4.7c-3,5.3 -8.9,14.0 -12.0,22.1l14.8,22.6c0.1,0.2 0.2,0.4 0.4,0.7c0.1,0.2 0.2,0.4 0.2,0.7l8.2,24.3l8.9,2.8c1.8,0.5 2.9,2.5 2.3,4.3c-0.5,1.8 -2.4,3 -4.2,2.5l-10.8,-2.5c-0.9,-0.1 -1.8,-0.7 -2.5,-1.5c-0.2,-0.3 -0.4,-0.6 -0.5,-1.0l-10.7,-24.8l-14.1,-19.3l-9.5,19.7l-7.6,20.6l5.1,1.9c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.8,-2.5c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1c-2.0,-0.6 -3.2,-2.8 -2.6,-4.9l6.8,-25.2c0.0,-0.0 0.0,-0.1 0.0,-0.2c0.0,-0.2 0.1,-0.4 0.2,-0.6l11.6,-27.8c0.2,-1.0 0.6,-2.1 1.4,-3.2c0.1,-0.3 0.3,-0.6 0.5,-0.9l1.8,-5.3c0.0,-0.2 0.1,-0.4 0.3,-0.7c0.0,-0.0 0.0,-0.1 0.0,-0.1l4.2,-7.1c1.8,-4.3 3.2,-8.3 4.5,-10.7z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","c-easy-walk":"<path d=\"M94.8,75.0c0.5,-2.4 2.0,-4.1 3.9,-5.1c1.0,-1.0 2.5,-1.5 4.0,-1.3c0.6,0.0 1.2,0.2 1.7,0.5c0.1,0.0 0.2,0.0 0.4,0.0c0.1,0.0 0.2,0.0 0.4,0.1c1.6,-0.0 3.2,0.7 4.2,2.0l12.2,16.2l9.8,5.0c1.8,0.9 2.6,3.1 1.7,5.0c-0.8,1.8 -3.0,2.7 -4.9,2.0l-11.2,-4.4c-0.7,-0.2 -1.3,-0.7 -1.8,-1.3l-6.0,-7.0c-1.6,5.1 -3.5,11.4 -4.1,17.0c-0.0,0.4 -0.0,0.8 -0.1,1.2l10.6,22.7c0.0,0.1 0.0,0.2 0.1,0.3l10.2,24.6l8.1,2.8c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.1,-2.5c-1.1,-0.3 -2.1,-1.1 -2.6,-2.2l-12.9,-25.3l-9.6,-17.8l-10.1,18.8l-10.9,21.4l4.6,1.8c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.1,-2.5c-1.4,-0.4 -2.5,-1.5 -2.8,-3.0c-0.0,-0.1 -0.0,-0.2 -0.0,-0.4c-0.0,-0.6 0,-1.3 0.2,-2.0l10.9,-26.3c0.0,-0.1 0.0,-0.2 0.1,-0.3l12.1,-25.6c0.0,-0.8 0.2,-1.8 0.6,-2.8c0.4,-1.3 0.8,-2.8 1.2,-4.3c-0.1,0.1 -0.3,0.3 -0.5,0.4l-10.3,8.4c-1.6,1.3 -3.9,1.1 -5.3,-0.4c-1.4,-1.5 -1.3,-3.9 0.1,-5.3l9.2,-9.1l10.2,-14.5c0.0,-0.1 0.0,-0.3 0.1,-0.4z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","c-glute-stretch-seated":"<path d=\"M100.4,106.2c1.7,0.5 3.3,1.3 4.7,2.4c0.8,-0.3 1.7,-0.4 2.6,-0.3l8.6,1.2c0.7,0.0 1.5,0.3 2.2,0.8c1.3,0.9 2.0,2.5 1.8,4.2c-0.1,1.5 -1.1,2.8 -2.4,3.4c-0.1,0.0 -0.2,0.1 -0.4,0.1l-2.1,0.8c0.0,0.0 0.0,0.0 0.0,0.0c1.0,0.9 1.6,2.1 1.7,3.4l2.5,23.2l9.2,2.6c1.8,0.5 2.9,2.4 2.4,4.3c-0.1,0.6 -0.4,1.1 -0.9,1.6h9.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-87c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h69.4l-7.2,-1.5c-0.6,-0.1 -1.2,-0.4 -1.7,-0.8c-0.6,-0.5 -1.1,-1.3 -1.3,-2.2l-3.0,-15.1l-9.8,11.6c-1.4,1.6 -3.6,2.4 -5.7,2.0c-0.9,-0.1 -1.7,-0.5 -2.4,-1.0c-0.9,-0.0 -1.8,-0.1 -2.7,-0.4c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-1.7,0.1 -3.4,-0.5 -4.6,-1.7l-19.7,-20.1c-0.2,-0.2 -0.5,-0.5 -0.7,-0.8c-1.0,-1.6 -1.1,-3.6 -0.2,-5.3c0.9,-1.6 2.6,-2.7 4.6,-2.7l20.8,0.1c-1.5,0.6 -2.8,2.0 -3.2,3.8c-0.4,1.8 0.1,3.6 1.2,4.8l-6.5,0.5l6.7,6.1c0.4,-1.8 0.8,-3.7 1.1,-5.5c0.3,0.2 0.8,0.4 1.2,0.5l12.8,3.5c0.0,0 0.0,0.0 0.0,0.0c2.1,0.6 4.4,-0.0 6.0,-1.6c1.2,-1.3 1.8,-3.0 1.6,-4.8l-1.5,0.6c-0.0,1.4 -0.6,2.8 -1.9,3.6c-0.5,0.3 -1.1,0.6 -1.7,0.7c-0.6,0.1 -1.3,0.0 -2.0,-0.0l-12.8,-3.5c-2.0,-0.5 -3.2,-2.6 -2.7,-4.6c0.4,-2.0 2.4,-3.3 4.5,-2.9l1.7,0.3l-2.1,-2.8c-0.0,0.3 -0.0,0.6 0,0.9c-0.4,-0.0 -0.9,0.0 -1.3,0.1c0.1,-0.8 0.2,-1.5 0.4,-2.2l-0.5,-0.7c-1.1,-1.5 -1.3,-3.5 -0.5,-5.2c0.7,-1.7 2.4,-2.8 4.3,-3.0c1.8,-0.1 3.5,0.7 4.6,2.1c1.7,-0.1 3.5,0.0 5.2,0.5zM100.2,110.5c-0.8,-1.3 -2.1,-2.2 -3.6,-2.7l5.1,8.0l0.6,-0.2c-0.3,-0.7 -0.5,-1.6 -0.4,-2.4z\"/><circle cx=\"105\" cy=\"89\" r=\"10.5\"/>","c-hamstring-stretch":"<path d=\"M90.5,100.3c1.7,-1.8 3.8,-2.5 6,-2.4c1.6,-0.3 3.4,0.0 4.6,1.2l2.6,2.4l15.8,13.9l19.1,12.1c1.5,-0.5 3.2,0.0 4.1,1.4c1.0,1.6 0.6,3.7 -0.8,4.9l-8.7,6.3c-0.8,0.6 -1.9,0.9 -3.0,0.7l-25.7,-2.8l-28.6,-1.0c-1.7,-0.0 -3.3,-0.8 -4.3,-2.1c-0.2,-0.1 -0.4,-0.3 -0.7,-0.5c-0.2,-0.2 -0.4,-0.4 -0.6,-0.6l-11.1,-7.2l-0.0,9.4l8.9,2.5c1.8,0.5 2.9,2.4 2.4,4.3c-0.0,0.2 -0.1,0.4 -0.2,0.6h77.7c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-101c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h9.7l-2.3,-0.5c-1.7,-0.2 -3.2,-1.7 -3.3,-3.6l-2.1,-21.6c-0.1,-1.1 0.0,-2.3 0.6,-3.4c1.3,-2.2 4.2,-3.1 6.6,-2.0c0.1,0.0 0.2,0.1 0.3,0.1c0.0,0.0 0.0,0.0 0.1,0.0l15.9,8.8c7.3,-6.9 14.0,-16.7 18,-21.0zM88.6,126.2l16.7,1.5c0.0,0.0 0.1,0.0 0.2,0.0c0.1,0.0 0.3,0.0 0.4,0.0l23.2,4.6c-0.2,-0.0 -0.3,-0.2 -0.5,-0.3l-11.8,-8.0l-2.0,-1.1c-0.2,-0.1 -0.4,-0.2 -0.6,-0.4l-2.7,-2.1l-0.9,-0.6c-0.1,-0.0 -0.2,-0.1 -0.4,-0.3l-3.6,-2.9l-4.3,-3.3c-3.2,3.2 -8.6,7.9 -13.5,13.0z\"/><circle cx=\"113\" cy=\"87\" r=\"10.5\"/>","c-hip-flexor-stretch":"<path d=\"M87.8,35.3c2.0,2.5 8.3,20.1 8.6,24.2c0.1,2.2 1.4,6.2 2.9,8.7c2.3,4.0 3.0,4.5 5.4,4.0c2.3,-0.4 3.9,0.4 10.0,5.7c8.6,7.4 11.4,11.6 13.6,20.3c1.2,5.0 2.1,6.6 3.7,7.1c3.1,0.9 5.7,3.5 7.3,7.1c2.1,4.9 0.7,26.8 -1.8,29.3c-2.3,2.3 -3.3,2.3 -5.8,-0.1c-1.5,-1.5 -2,-3.3 -2.0,-7.7c0,-3.1 -0.2,-8.0 -0.6,-10.9c-0.7,-6.2 -0.2,-6.0 -18.0,-6.4l-13.2,-0.2l-6.6,8.4c-13.7,17.5 -14.8,18.1 -33.2,18.7c-14.2,0.4 -16.2,-0.0 -16.2,-4.3c0,-3.5 1.6,-4.2 14.7,-5.7c6.7,-0.8 12.9,-2.0 13.8,-2.7c0.8,-0.7 5.8,-7.4 11.0,-15.0l9.4,-13.7l-0.8,-15.3c-0.7,-13.0 -1.4,-17.9 -5.1,-32.5c-3.6,-14.3 -4.1,-17.4 -3.0,-18.7zM39.5,151c0,-1.3 1.1,-2.5 2.5,-2.5h114c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-114c-1.3,0 -2.5,-1.1 -2.5,-2.5z\"/><circle cx=\"107\" cy=\"60\" r=\"10.5\"/>","c-lat-stretch":"<path d=\"M103.2,113.6c-0.0,0 -0.0,0 -0.0,0c0.0,-0.5 0.1,-1.0 0.1,-1.6c0,-6.7 -5.5,-12.3 -12.3,-12.3c-4.6,0 -8.6,2.5 -10.7,6.3l-4.7,-0.5c-0.1,-0.0 -0.1,-0.0 -0.2,-0.0c-0.1,-0.0 -0.2,-0.0 -0.4,-0.1l-11.2,-3.3h-0.3v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2l0,-18h-19.3v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2l0,-18h-2.8c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h18.6c-0.4,-0.7 -0.6,-1.5 -0.5,-2.4c0.2,-2.0 2.0,-3.6 4.1,-3.4l18.7,1.3c0.4,0.0 0.9,0.0 1.3,0.2c0.0,0.0 0.1,0.0 0.2,0.0l15.2,5.6l8.1,0.5c1.2,-1.0 2.8,-1.7 4.7,-1.8c4.8,-0.1 15.6,1.3 24.0,0.1c1.3,-0.2 2.5,-0.2 3.5,0.0c0.8,0.0 1.6,0.2 2.3,0.6c1.9,0.9 3.2,2.9 3.2,5.1l1.1,29.1l17.2,5.9c0.0,0.0 0.0,0.0 0.0,0.0l6.8,2.4c1.7,0.6 2.7,2.5 2.2,4.3c-0.1,0.5 -0.4,1.1 -0.8,1.5h3.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-140c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h118.9l-2.6,-0.5c-0.0,-0.0 -0.0,-0.0 -0.1,-0.0l-23.2,-4.8c-1.8,-0.3 -3.3,-1.7 -3.9,-3.6c-0.3,-1.0 -0.2,-2.2 0.1,-3.2l6.7,-21.4c-7.1,0.2 -14.7,1.6 -18.5,1.8zM153.7,145.3c-0.0,0.0 -0.1,0.1 -0.1,0.1l1.0,0z\"/><circle cx=\"91\" cy=\"112\" r=\"10.5\"/>","c-neck-side-stretch":"<circle cx=\"112\" cy=\"62\" r=\"10.5\"/><path d=\"M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z\"/><circle cx=\"100\" cy=\"80\" r=\"9.5\"/><circle cx=\"100\" cy=\"112\" r=\"7\"/><path d=\"M88.5 81.4 L86.0 103.5 L94.0 104.5 L97.5 82.6Z\"/><circle cx=\"93\" cy=\"82\" r=\"4.5\"/><circle cx=\"90\" cy=\"104\" r=\"4\"/><path d=\"M86.0 103.8 L85.5 125.8 L92.5 126.2 L94.0 104.2Z\"/><circle cx=\"90\" cy=\"104\" r=\"4\"/><circle cx=\"89\" cy=\"126\" r=\"3.5\"/><path d=\"M108.5 85.3 L134.3 75.8 L131.7 68.2 L105.5 76.7Z\"/><circle cx=\"107\" cy=\"81\" r=\"4.5\"/><circle cx=\"133\" cy=\"72\" r=\"4\"/><path d=\"M136.6 70.4 L127.2 50.6 L120.8 53.4 L129.4 73.6Z\"/><circle cx=\"133\" cy=\"72\" r=\"4\"/><circle cx=\"124\" cy=\"52\" r=\"3.5\"/><path d=\"M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z\"/><circle cx=\"95\" cy=\"113\" r=\"6\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><path d=\"M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><circle cx=\"94\" cy=\"161\" r=\"4\"/><path d=\"M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z\"/><circle cx=\"105\" cy=\"113\" r=\"6\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><path d=\"M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><circle cx=\"106\" cy=\"161\" r=\"4\"/>","c-overhead-side-bend":"<path d=\"M111.0,72.4c0.8,0.4 1.7,0.8 2.4,1.4l3.0,-8.4c4.5,-1.8 7.7,-6.2 7.7,-11.4c0,-2.1 -0.5,-4.1 -1.4,-5.8l0.9,-2.5c0.1,-0.3 0.3,-0.7 0.5,-1.0l8.5,-12.6c1.1,-1.7 3.5,-2.2 5.2,-1.1c1.7,1.1 2.3,3.4 1.3,5.2l-7.2,12.8l-10.5,33.2c-0.5,1.7 -2.0,3.1 -3.8,3.5c-0.2,0.0 -0.5,0.0 -0.7,0.1c-2.7,5.2 -8.6,13.7 -12.1,21.7c0.1,0.2 0.2,0.5 0.3,0.7l7.8,24.2c0.0,0.2 0.1,0.4 0.1,0.7l4.4,21.8l6.7,2.6c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.1,-2.5c-0.6,-0.1 -1.2,-0.5 -1.7,-1.0c-0.4,-0.4 -0.8,-1.0 -1.0,-1.7l-7.0,-23.4l-8.4,-21.4l-5.6,21.0c-0.0,0.0 -0.0,0.1 -0.0,0.1l-7.0,23.6c-0.2,0.6 -0.5,1.2 -1.0,1.7c-0.4,0.4 -1.0,0.8 -1.7,1.0l-9.1,2.5c-1.8,0.5 -3.7,-0.5 -4.3,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.4l6.7,-2.6l4.4,-22.0c0.0,-0.0 0.0,-0.0 0.0,-0.1l5.8,-28.0c0.4,-2.1 2.0,-3.8 4.1,-4.5c0.0,-0.0 0.1,-0.0 0.1,-0.0c3.7,-7.9 6.1,-17.9 8.3,-23.4c-0.6,-0.8 -1.0,-1.9 -1.1,-3.0l-0.6,-30.1c-0.0,-0.4 -0.0,-0.9 0.0,-1.3c0.3,-1.6 1.4,-2.9 3.0,-3.4l25.1,-8.4c2.0,-0.6 4.1,0.3 4.9,2.3c0.7,2 -0.2,4.2 -2.2,4.9l-11.4,4.4c-0.9,-0.2 -1.9,-0.3 -2.9,-0.3c-6.7,0 -12.3,5.5 -12.3,12.3c0,4.5 2.5,8.5 6.2,10.7l0.4,6.5c1.5,0.1 3.2,0.5 4.7,1.2z\"/><circle cx=\"112\" cy=\"54\" r=\"10.5\"/>","c-overhead-triceps-stretch":"<path d=\"M91.1,77.4c0.1,-2.4 1.3,-4.3 2.9,-5.5l5.1,-9.8c3.0,-2.2 5.0,-5.7 5.1,-9.8l2.7,-5.2c0.8,-1.6 2.5,-2.5 4.2,-2.4c0.1,-0.0 0.3,-0.1 0.5,-0.2c2.0,-0.6 4.1,0.5 4.8,2.5l7.5,22.6c0.0,0.1 0.1,0.4 0.1,0.6c0.1,0.4 0.1,0.9 0.0,1.4c-0.0,0.9 -0.4,1.9 -1.1,2.6c-0.6,0.7 -1.5,1.2 -2.4,1.3l-12.3,3.2c-0.3,4.8 -2.9,15.4 -2.4,23.8c0.0,0.8 0.0,1.6 -0.0,2.3l8.0,25.5c0.1,0.4 0.2,0.9 0.2,1.4l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.0,-24.2l-4.9,-13.0l-2.8,12.6l-3.1,24.6c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0,-0.0 0,-0.0 0,-0.0c0.0,-0.2 0.0,-0.4 0.0,-0.6l4.3,-26.4c-0.1,-0.9 -0.1,-2.0 0.1,-3.2c1.5,-8.3 0.3,-19.2 0.7,-24.0zM114.3,67.4l-2.6,-9.3l-5.0,10.8z\"/><circle cx=\"92\" cy=\"52\" r=\"10.5\"/>","c-pigeon-stretch":"<path d=\"M94.5,72.6c6.2,1.7 9.1,2.9 10.6,4.3c1.7,1.6 5.2,15.2 6.6,25.8l0.8,6.1h-3.8c-2.4,0 -3.8,0.4 -3.8,1.3c0,0.9 3.7,1.7 13.0,2.8c14.1,1.7 16.9,2.9 16.9,7.8c0,4.0 -3.0,6.0 -10.6,7.0c-9.9,1.2 -11.0,1.1 -13.2,-1.2c-2.2,-2.3 -1.3,-2.3 -55.9,0.0c-24,1.0 -26.1,0.8 -26.1,-3.4c0,-3 1.9,-4.0 9,-4.9c8.1,-1.0 29.2,-4.3 39.2,-6.1l8.7,-1.5v-6.2c0,-15.5 2.4,-29.7 5.4,-31.7zM29.5,135c0,-1.3 1.1,-2.5 2.5,-2.5h136c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-136c-1.3,0 -2.5,-1.1 -2.5,-2.5z\"/><circle cx=\"98.5\" cy=\"59.5\" r=\"10.5\"/>","c-puppy-pose":"<path d=\"M82.2,128.6c-1.8,1.1 -3.7,1.4 -5.5,1.1l-4.9,2.4l-8.1,9.4c-0.7,0.9 -1.7,1.5 -2.9,1.7l-19.8,3.0l100.1,0l-10.5,-1.4c-0.0,-0.0 -0.1,-0.0 -0.2,-0.0l-24.9,-4.8c-2.5,-0.3 -4.4,-2.5 -4.4,-5.1l0.0,-19.7c-7.4,4.8 -14.3,10.7 -18.6,13.4zM34.2,143.8c-1.9,0.1 -3.6,-1.2 -4.0,-3.1c-0.4,-2.0 0.8,-4.0 2.9,-4.5l12.0,-2.7c1.4,5.1 6.2,8.8 11.8,8.8c6.7,0 12.3,-5.5 12.3,-12.3c0,-2.7 -0.9,-5.3 -2.4,-7.4l2.5,-3.3c0.3,-2 1.4,-3.8 3.4,-5.1c5.5,-3.5 17.7,-9.1 26.4,-15.9c1.0,-0.9 2.0,-1.5 3.0,-1.8c1.2,-0.6 2.8,-0.8 4.2,-0.4c1.7,0.4 3.1,1.6 3.9,3.2c0.2,0.2 0.3,0.4 0.5,0.7c0.1,0.2 0.3,0.5 0.4,0.7c0.9,1.1 1.5,2.6 1.4,4.2l-0.1,2.6l5.5,21.7l22.0,8.1c0,0 0,0 0,0l9.7,3.4c1.8,0.6 2.8,2.5 2.2,4.4c-0.1,0.5 -0.4,1.0 -0.8,1.4h6.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-133c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h11.2c-1.0,-0.5 -1.8,-1.4 -2.0,-2.6zM143.4,146.3c-0.1,0.0 -0.3,0.1 -0.5,0.2h1.3z\"/><circle cx=\"57\" cy=\"130\" r=\"10.5\"/>","c-standing-quad-stretch":"<path d=\"M95,67.2c-1.4,0.7 -5.2,5.8 -8.8,11.7c-10.1,16.8 -15.0,23.2 -16.6,21.9c-1.9,-1.6 -5.8,-0.7 -6.2,1.3c-0.1,0.9 0.9,3.2 2.5,5.0c1.6,1.8 4.6,8.0 6.8,14.0c4.4,12.1 7.1,15.6 11.9,15.6c3.9,0 7.2,-3.0 11.7,-10.9l3.2,-5.6l1.2,19.9c1.0,16.9 1.4,20.1 2.9,21.2c2.2,1.6 3.5,1.6 5.7,0c2.4,-1.8 5.6,-52.6 3.6,-58.5c-1.0,-3.2 -0.9,-4.7 0.5,-10.2c0.9,-3.5 1.8,-6.5 2.0,-6.7c0.1,-0.1 1.9,0.1 3.9,0.8c5.2,1.7 9.6,0.5 14.9,-4.1c4.9,-4.3 5.6,-7.1 2.2,-9.2c-1.4,-0.8 -2.8,-0.5 -6.7,1.6c-2.7,1.5 -5.1,2.7 -5.4,2.7c-0.2,0 -3.0,-2.1 -6.2,-4.8c-3.2,-2.6 -7.1,-5.1 -8.8,-5.6c-5.8,-1.4 -11.9,-1.6 -14.4,-0.3M85.7,97.6l-8.7,10.6l3.2,5.8c1.7,3.2 3.4,5.8 3.7,5.8c0.2,0.0 2.2,-3.6 4.3,-8c2.1,-4.4 4.9,-8.9 6.3,-9.9c2.4,-1.9 2.4,-2.0 1.2,-8.4c-0.6,-3.5 -1.3,-6.5 -1.3,-6.5c-0.0,0 -4.0,4.7 -8.8,10.6\"/><circle cx=\"105\" cy=\"51.5\" r=\"10.5\"/>","c-upper-back-hug":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.3,-1.0 3.0,-1.3 4.6,-0.8c1.7,0.5 3.1,1.9 3.5,3.8c0.2,1.1 0.1,2.2 -0.3,3.2l4.2,16.5c0.4,1.4 0.1,3.1 -1.0,4.3c-1.6,1.7 -4.4,1.9 -6.2,0.2l-10,-8.9l-1.2,1.0l9.8,8.8c-0.0,0.7 -0.0,1.4 -0.0,2.0c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-0.6 0.0,-1.3 -0.0,-2.0l3.6,-3.2c1.1,-1.0 1.8,-2.4 2.0,-3.9l-7.0,6.2c-1.8,1.6 -4.6,1.5 -6.2,-0.2c-1.1,-1.2 -1.4,-2.9 -1.0,-4.3l4.5,-17.6c0.5,-2.0 2.5,-3.3 4.6,-2.8c2.0,0.4 3.3,2.4 2.9,4.5l-0.7,4.0l1.9,-1.9l0.3,-1.8c0.5,-2.9 -1.3,-5.7 -4.2,-6.3c-2.1,-0.4 -4.2,0.3 -5.5,2.0c0.4,-1.7 1.7,-3.0 3.5,-3.5c1.6,-0.4 3.3,-0.1 4.6,0.8c1.6,-0.6 3.4,-0.9 5.2,-0.9z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","c-wall-pec-stretch":"<path d=\"M107.1,69.5c0.1,0.0 0.2,0.1 0.3,0.2c1.6,0.3 2.9,1.4 3.6,2.9l8.8,19.4c0.1,0.3 0.2,0.6 0.3,1c0.1,0.5 0.1,1.2 0.0,1.7l-1.5,9.8c-0.3,2.0 -2.1,3.4 -4.2,3.2c-2.0,-0.2 -3.5,-1.9 -3.5,-4.0l0.3,-8.8l-3.9,-7.4c-3.1,5.3 -6.9,11.8 -9.2,18.0c-0.0,0.1 -0.1,0.3 -0.1,0.4l9.6,23.8c0.2,0.6 0.3,1.3 0.3,2.0l0.7,22.1l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.6l-3.2,-27.2c-0.1,-0.9 0.0,-1.9 0.3,-2.8c0.2,-1.0 0.6,-2.1 1.4,-3.2c3.8,-6.3 6.8,-14.4 9.2,-20.4l-13.5,0.0c-0.0,0 -0.0,0 -0.0,0c-0.0,0 -0.0,0 -0.1,0l-23.9,-0.6c-0.1,0 -0.2,-0.0 -0.4,-0.0v73.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v34.1c0.1,-0.0 0.2,-0.0 0.4,-0.0l23.9,-0.6l23.3,-1.3c1.3,-0.0 2.6,0.3 3.6,1.2c0.1,0.0 0.2,0.1 0.3,0.1zM96.1,131.6c0,0.0 0,0.0 0,0.0c0.0,0.3 0,0.7 -0.0,1.0l-2.7,21.5l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3.0,-24.0l-1.8,-4.0z\"/><circle cx=\"107\" cy=\"51\" r=\"10.5\"/>","c-wrist-flexor-stretch":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.2,-1.0 2.9,-1.3 4.6,-0.9l15.8,4.4l9.6,0.2l1.4,-0.4c1.3,-0.4 2.7,-0.1 3.7,0.6l1.5,0.0l1.4,-8.6c0.3,-1.9 2.2,-3.2 4.1,-2.9c1.9,0.3 3.3,2.1 3.0,4.1l-1.7,10.6c0.0,0.2 0.0,0.4 0.0,0.7c0,2.1 -1.6,3.8 -3.7,3.9l-9.6,0.2l-22.6,8.9c-1.3,0.5 -2.9,0.5 -4.2,-0.3l-15.8,-10c0.4,1.4 1.4,2.7 2.7,3.6l12.0,7.6c0.4,0.3 0.9,0.5 1.4,0.7c-0.2,2.5 -0.4,5.1 -0.3,7.6c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.5 -2.0,-21.7l-0.4,-0.2c-1.5,-1 -2.5,-2.7 -2.3,-4.6c0.1,-1.8 1.2,-3.5 2.9,-4.3c1.6,-0.8 3.6,-0.6 5.2,0.4l0.2,0.1c1.6,-0.6 3.4,-0.9 5.1,-0.9zM102.7,73.6c-1.3,-0.9 -2.8,-1.3 -4.4,-1.1l5.5,3.9c-0.1,-0.2 -0.2,-0.5 -0.3,-0.8c-0.1,-0.5 -0.2,-1.0 -0.2,-1.5zM111.7,81.9l3.7,-1.3l-7.8,-1.5z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-90-90-hip-switch":"<path d=\"M104.3,111.2c1.7,0.5 3.3,1.3 4.7,2.3c0.2,-0.1 0.5,-0.1 0.8,-0.2c1.8,-0.4 3.7,0.2 5,1.6l12.4,14.0c0.0,0.0 0.1,0.1 0.2,0.2c0.1,0.1 0.2,0.2 0.2,0.4l11.4,19.3c1.0,1.8 0.5,4.1 -1.2,5.3c-1.7,1.1 -4.1,0.6 -5.3,-1.1l-1.0,-1.5l-8.5,10.8c-0.3,0.4 -0.7,0.7 -1.1,0.9h21.9c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-96c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h57.7c-0.1,-0.2 -0.2,-0.5 -0.2,-0.8c-0.3,-1.9 0.8,-3.7 2.7,-4.1l9.1,-2.0l1.6,-2.8l-20.1,0.7c-1.3,0.0 -2.7,-0.3 -3.8,-1.1c-0.9,-0.0 -1.8,-0.1 -2.7,-0.4c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-0.2,0.0 -0.5,0.0 -0.7,0.0l-11.3,-0.6l-0.8,3.8c-0.4,2.0 -2.4,3.3 -4.5,2.9c-2.0,-0.3 -3.4,-2.3 -3.1,-4.4l0.4,-2.8l-0.9,-0.0l-0.6,6.7c-0.0,0.4 -0.1,0.8 -0.2,1.2c-0.5,1.3 -1.8,2.3 -3.2,2.5l-13.0,1.5c-1.9,0.2 -3.6,-1.1 -3.9,-3.0c-0.2,-1.9 0.9,-3.7 2.8,-4.0l9.2,-1.7l-0.7,-8.2c-0.1,-1.9 0.7,-3.8 2.4,-4.9c0.8,-0.5 1.8,-0.8 2.8,-0.7l7.2,-0.0l1.2,-7.4c0.1,-0.9 0.5,-1.7 1.2,-2.4l17.3,-19.6c1.2,-1.4 3.1,-2.0 4.9,-1.6c1.2,0.2 2.3,1.0 3.1,2.0c1.7,-0.1 3.5,0.0 5.2,0.5zM104.3,142.4l21.4,0.3l-5.2,-7.8l-9.3,-9.2c-1.8,4.5 -4.8,10.7 -6.8,16.7zM87.1,139.6c1.2,-4.3 2.1,-9.1 2.7,-13.4l-8.8,9.0l-0.9,4.4z\"/><circle cx=\"106\" cy=\"93\" r=\"10.5\"/>","w-ankle-rocks":"<path d=\"M91,97.1c1.2,-2.1 3.2,-3.3 5.3,-3.6c0.6,-0.2 1.2,-0.4 1.9,-0.4c1.4,-0.0 2.8,0.5 3.9,1.5c0.1,0.0 0.2,0.1 0.3,0.2c0.1,0.0 0.2,0.1 0.3,0.2c0.8,0.2 1.6,0.7 2.2,1.3l14.0,14.5c0.0,0.0 0.1,0.1 0.1,0.1l6.5,7.3c1.3,1.5 1.3,3.8 -0.1,5.3c-1.4,1.4 -3.8,1.5 -5.3,0.1l-0.2,-0.1c0.0,0.6 -0.0,1.4 -0.3,2.0l-7.4,20.2l6.3,1.4c1.8,0.4 3.0,2.1 2.7,4.0h16.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-104c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l1.4,0c-0.3,-0.4 -0.6,-0.9 -0.8,-1.4c-0.5,-1.8 0.4,-3.8 2.2,-4.4l9.7,-3.4c0.1,-0.0 0.2,-0.0 0.3,-0.1l21.6,-5.5l12.5,-21.0c0.3,-1 0.8,-2.0 1.6,-3c3.8,-4.5 6.5,-12.6 8.1,-15.3zM103.0,147.9l5.3,-19.5l-19.7,-2.5c-0.0,0 -0.0,-0.0 -0.1,-0.0l-12.2,18c-0.2,0.3 -0.4,0.6 -0.7,0.8c-0.8,0.8 -1.8,1.3 -2.9,1.4l-23.8,3.8l-6.0,1.5l61.0,0c-0.7,-0.9 -1.0,-2.2 -0.7,-3.5zM98.8,115.5l6.6,1.2c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1l-3.5,-5.0c-0.9,1.2 -1.9,2.6 -2.9,4.0z\"/><circle cx=\"105\" cy=\"77\" r=\"10.5\"/>","w-band-dislocate":"<path d=\"M52 40Q100.0 28 148 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M95.3 77.0 L77.0 57.3 L71.0 62.7 L88.7 83.0Z\"/><circle cx=\"92\" cy=\"80\" r=\"4.5\"/><circle cx=\"74\" cy=\"60\" r=\"4\"/><path d=\"M76.9 57.2 L58.5 38.6 L53.5 43.4 L71.1 62.8Z\"/><circle cx=\"74\" cy=\"60\" r=\"4\"/><circle cx=\"56\" cy=\"41\" r=\"3.5\"/><path d=\"M111.3 83.0 L129.0 62.7 L123.0 57.3 L104.7 77.0Z\"/><circle cx=\"108\" cy=\"80\" r=\"4.5\"/><circle cx=\"126\" cy=\"60\" r=\"4\"/><path d=\"M128.9 62.8 L146.5 43.4 L141.5 38.6 L123.1 57.2Z\"/><circle cx=\"126\" cy=\"60\" r=\"4\"/><circle cx=\"144\" cy=\"41\" r=\"3.5\"/><circle cx=\"100\" cy=\"58\" r=\"10.5\"/><path d=\"M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z\"/><circle cx=\"100\" cy=\"80\" r=\"9.5\"/><circle cx=\"100\" cy=\"112\" r=\"7\"/><path d=\"M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z\"/><circle cx=\"95\" cy=\"113\" r=\"6\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><path d=\"M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><circle cx=\"94\" cy=\"161\" r=\"4\"/><path d=\"M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z\"/><circle cx=\"105\" cy=\"113\" r=\"6\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><path d=\"M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><circle cx=\"106\" cy=\"161\" r=\"4\"/><path d=\"M70 166L130 166\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/>","w-band-pull-apart":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.2,-0.9 2.7,-1.3 4.2,-1l21.1,4.5l21.6,1.5c2.1,0.1 3.7,1.9 3.6,4.0c-0.0,2.0 -1.8,3.7 -3.8,3.7v1.1c-14.4,6.6 -28.8,10.5 -43.2,11.6c-0.1,1.6 -0.1,3.1 -0.1,4.7c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-1.5 -0.0,-3.1 -0.1,-4.7c-14.4,-1.1 -28.8,-5.0 -43.2,-11.6l0,-1.1c-2.0,0 -3.8,-1.6 -3.8,-3.7c-0.1,-2.1 1.5,-3.9 3.6,-4.0l21.6,-1.5l21.1,-4.5c1.5,-0.3 3.0,0.0 4.2,1c1.6,-0.6 3.4,-0.9 5.2,-0.9zM130.0,82.5c-0.1,0 -0.3,-0.0 -0.4,-0.0c-0.1,-0.0 -0.2,-0.0 -0.3,-0.0l-18.5,-2.8c-0.3,3.2 -1.0,7.5 -1.5,12.0c12.1,-0.9 24.2,-3.9 36.4,-8.8zM89.3,79.5l-18.5,2.8c-0.1,0.0 -0.2,0.0 -0.3,0.0c-0.1,0.0 -0.3,0.0 -0.4,0.0l-15.5,0.2c12.1,4.9 24.2,7.8 36.4,8.8c-0.4,-4.5 -1.2,-8.8 -1.5,-12.0z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-bodyweight-squat":"<path d=\"M106.2,73.1c1.7,0.4 3.4,1.2 4.7,2.2c1.2,-0.5 2.6,-0.5 3.9,-0.0l13.5,5.4l9.7,3.5c1.9,0.7 3,2.8 2.4,4.7c-0.5,1.9 -2.6,3.1 -4.6,2.6l-10.1,-2.4c-0.0,-0.0 -0.1,-0.0 -0.2,-0.0l-11.6,-3.5c-2.0,6.3 -6.2,15.9 -8.8,25.3l23.4,-0.3c1.5,-0.1 3.1,0.5 4.2,1.7c1.2,1.4 1.6,3.4 1.0,5.2l-8.8,25.0l9.3,3.9c1.7,0.7 2.6,2.8 1.9,4.6c-0.7,1.8 -2.7,2.7 -4.5,2.1l-12.9,-4.5c-0.0,-0.0 -0.0,-0.0 -0.0,-0.0c-1.6,-0.5 -2.7,-2 -2.8,-3.6c-0.0,-0.4 0.0,-0.9 0.1,-1.4l5.9,-22.1l-22.0,1.5c-1.4,0.1 -2.7,-0.3 -3.8,-1.0c-0.9,0.0 -1.8,-0.1 -2.7,-0.3c-0.8,-0.2 -1.7,-0.5 -2.5,-1.0l-18.8,1.8l3.8,21.6c0.0,0.0 0.0,0.1 0.0,0.2c0.2,1.9 -0.9,3.7 -2.7,4.3l-10.9,4.4c-1.7,0.7 -3.8,-0.0 -4.6,-1.8c-0.8,-1.7 -0.0,-3.8 1.6,-4.7l7.8,-3.9l-6.2,-23.3c-0.0,-0.2 -0.1,-0.5 -0.1,-0.8c-0.3,-2.7 1.5,-5.3 4.3,-5.8l22.7,-3.7c2.0,-7.3 3.2,-15.6 4.2,-22.3l-4.2,3.6c-0.2,0.2 -0.5,0.4 -0.9,0.6l-6.1,3.4c-1.7,0.9 -4.0,0.4 -5.1,-1.2c-1.1,-1.6 -0.7,-3.9 0.8,-5.2l5.4,-4.3l11.2,-11.4c1.3,-1.3 3.2,-1.8 5.1,-1.3c1.1,0.3 2.0,0.9 2.7,1.8c1.7,-0.2 3.5,-0.0 5.2,0.3z\"/><circle cx=\"110\" cy=\"55\" r=\"10.5\"/>","w-cat-cow":"<path d=\"M128.7,85.6c2.7,0.8 4.9,2.5 6.3,4.5c1.4,1.0 2.2,2.8 2.0,4.6l-0.0,0.8c0,0.0 0.0,0.1 0.0,0.1c0,0.1 0,0.2 0,0.3l9.1,21.9c0.1,0.2 0.1,0.4 0.2,0.6c0.1,0.4 0.1,0.8 0.1,1.3l0.4,22.8c0.0,0.9 -0.3,1.8 -0.9,2.5h14.0c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-125c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l24.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.7,-4.3l21.4,-11.4l-0.6,-23.8c-0.0,-0.1 -0.0,-0.3 -0.0,-0.5l-0.0,-1.3c0,-0.0 0,-0.0 0,-0.1c0,-0.0 0,-0.0 0,-0.1l-0.0,-1.5c-0.0,-2.1 1.0,-4.2 2.9,-5.3c0.0,-0.0 0.1,-0.0 0.2,-0.1c1.3,-1.3 3.2,-2.2 5.6,-2.6c10.9,-4.0 24.2,-4.9 30.9,-1.7zM139.1,143.2l-1.5,-22.1l-2.6,-5.4l-0.4,4.5l-0.5,22.8c-0.0,0.9 -0.3,1.7 -0.8,2.4h7c-0.5,-0.6 -0.8,-1.3 -0.9,-2.2zM126.1,143.1l-0.6,-22.9c0,-0.0 0,-0.0 0,-0.0c0,-0.1 0,-0.3 0.0,-0.4l0.9,-17.7c-6.2,-2.2 -15.6,-3.7 -24.2,-0.7l7.7,23.2c0.8,2.6 -0.4,5.5 -3.0,6.5l-25.0,11.7c-0.0,0.0 -0.1,0.0 -0.1,0.0l-6.3,2.7h51.7c-0.5,-0.6 -0.8,-1.4 -0.8,-2.4zM68.7,144.6c-0.2,-0.5 -0.4,-1.1 -0.3,-1.7l-7.2,2.5c-0.1,0.0 -0.2,0.0 -0.3,0.1h8.5c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8z\"/><circle cx=\"151\" cy=\"91\" r=\"10.5\"/>","w-cossack-squat":"<path d=\"M92.3,84.1c1.7,0.4 3.3,1.3 4.7,2.3c1.4,-0.6 3.0,-0.5 4.4,0.2l8.8,4.8l14.0,1.5c2.0,0.2 3.6,2.0 3.4,4.1c-0.1,2.0 -1.9,3.7 -4,3.6l-14.8,-0.4c-0.5,0 -1.1,-0.1 -1.7,-0.3l-7.4,-3.0c-1.9,5.3 -5.9,13.5 -8.0,21.1l21.7,12.1l24.1,12.8l9.5,3.3c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.0,-2.5c-0.1,-0.0 -0.2,-0.0 -0.4,-0.1c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1l-25.3,-10.8c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1l-24.7,-11.9c-0.3,-0.1 -0.6,-0.3 -0.9,-0.5c-0.9,-0.0 -1.8,-0.1 -2.7,-0.3c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-0.2,0.0 -0.4,0.0 -0.6,0.0l-12.5,-0.3l-2.5,21.9c-0.0,0.1 -0.0,0.3 -0.0,0.5c-0.1,0.5 -0.3,1.0 -0.6,1.4c-0.5,0.8 -1.4,1.3 -2.3,1.6l-11.9,3.5c-1.8,0.5 -3.8,-0.4 -4.4,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.5l9.3,-3.4l0.7,-24.0c0,0 0,-0.0 0,-0.0c-0.0,-2.4 1.6,-4.5 3.9,-5.1c0.3,-0.1 0.7,-0.1 1.1,-0.1l15.2,-0.9c1.5,-5.2 2.4,-11.2 3.1,-16.2l-3.2,2.8c-0.9,0.8 -2.1,1.1 -3.3,1.0l-13.7,-0.5c-2.0,-0.0 -3.7,-1.8 -3.7,-3.9c0,-2.0 1.6,-3.8 3.7,-3.9l12.1,-0.5l9.2,-9.4c1.3,-1.3 3.2,-1.8 5.1,-1.3c1.1,0.3 2.1,1.0 2.7,1.9c1.7,-0.1 3.5,-0.0 5.2,0.4z\"/><circle cx=\"92\" cy=\"67\" r=\"10.5\"/>","w-cross-body-arm-swing":"<path d=\"M99.1,69.0c-0.1,0.0 -0.2,0.1 -0.3,0.2l6.8,0.3c0.2,-0.1 0.4,-0.2 0.6,-0.3c1.7,-0.7 3.7,-0.5 5.2,0.6l0.1,0.0l9.6,0.5c0.1,0.0 0.1,0.0 0.2,0.0l24.8,2.5c2.1,0.2 3.6,2.0 3.4,4.1c-0.1,2.1 -1.9,3.7 -4.1,3.5l-21.3,-1.1l5.0,3.8l23.5,0.5c2.1,0.0 3.8,1.7 3.8,3.9c0,2.1 -1.6,3.8 -3.8,3.9l-24.9,0.6c-0.0,0 -0.1,0 -0.2,0c-0.8,-0.0 -1.6,-0.2 -2.3,-0.7l-15.0,-10.1c-0.6,5.2 -1.8,12.4 -1.7,18.8c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.6 -2.0,-21.8c-0.9,-0.4 -1.6,-1.2 -2.1,-2.1c-0.8,-1.6 -0.8,-3.6 0.1,-5.2c1,-1.5 2.7,-2.4 4.6,-2.3l5.8,0.3c0.4,-0.0 0.9,-0.1 1.4,-0.1zM98.4,79.2c1.1,1.0 2.6,1.6 4.2,1.6l6.8,0.0l-2.4,-1.6z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-dead-hang":"<path d=\"M50 30L150 30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M96.2 78.4 L86.7 54.6 L79.3 57.4 L87.8 81.6Z\"/><circle cx=\"92\" cy=\"80\" r=\"4.5\"/><circle cx=\"83\" cy=\"56\" r=\"4\"/><path d=\"M86.7 54.5 L77.3 31.7 L70.7 34.3 L79.3 57.5Z\"/><circle cx=\"83\" cy=\"56\" r=\"4\"/><circle cx=\"74\" cy=\"33\" r=\"3.5\"/><path d=\"M112.2 81.6 L120.7 57.4 L113.3 54.6 L103.8 78.4Z\"/><circle cx=\"108\" cy=\"80\" r=\"4.5\"/><circle cx=\"117\" cy=\"56\" r=\"4\"/><path d=\"M120.7 57.5 L129.3 34.3 L122.7 31.7 L113.3 54.5Z\"/><circle cx=\"117\" cy=\"56\" r=\"4\"/><circle cx=\"126\" cy=\"33\" r=\"3.5\"/><circle cx=\"100\" cy=\"58\" r=\"10.5\"/><path d=\"M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z\"/><circle cx=\"100\" cy=\"80\" r=\"9.5\"/><circle cx=\"100\" cy=\"112\" r=\"7\"/><path d=\"M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z\"/><circle cx=\"95\" cy=\"113\" r=\"6\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><path d=\"M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><circle cx=\"94\" cy=\"161\" r=\"4\"/><path d=\"M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z\"/><circle cx=\"105\" cy=\"113\" r=\"6\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><path d=\"M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><circle cx=\"106\" cy=\"161\" r=\"4\"/>","w-face-pull-light":"<path d=\"M79.1,76.4c0.1,-2.5 1.3,-4.4 3.1,-5.6c0.6,-0.8 1.4,-1.4 2.4,-1.7l14.7,-4.8l-5.1,-2.6c-0.7,-0.3 -1.3,-0.9 -1.6,-1.6c1.6,-1.5 2.7,-3.5 3.3,-5.7c0.5,-0.0 1.0,0.0 1.6,0.3l0.4,0.1c1.2,-1.6 3.5,-1.9 5.2,-0.8l1.6,1.1l42.5,-5.1c0.5,-1.5 1.9,-2.6 3.6,-2.6c2.1,0 3.8,1.7 3.8,3.8c0,1.1 -0.5,2.1 -1.3,2.8l0,97.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5l0,-97.1c-0.2,-0.2 -0.5,-0.5 -0.7,-0.8l-38.8,4.6l9.4,6.4c1.0,0.6 1.8,1.6 2.1,2.8c0.5,2.3 -0.9,4.7 -3.2,5.3l-20.6,5.3c-0.3,5.1 -2.9,16.0 -2.5,24.8c0.0,0.5 0.0,1.1 0.0,1.6l13.5,25.3c0.3,0.7 0.6,1.4 0.6,2.3l0.7,22.3l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.2l-7.2,-26.1c-0.1,-0.4 -0.2,-0.9 -0.2,-1.4c-0.2,-1.0 -0.2,-2.2 0.1,-3.5c1.5,-8.7 0.3,-20 0.7,-25.0zM96.0,130.9c0.0,0.0 0.0,0.0 0.0,0.1c0.1,0.5 0.1,1.0 0.0,1.6l-2.7,21.7l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3,-23.7l-2,-3.3z\"/><circle cx=\"84\" cy=\"51\" r=\"10.5\"/>","w-glute-bridge":"<path d=\"M24 159L176 159\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"40\" cy=\"145\" r=\"10.5\"/><path d=\"M64.4 155.3 L104.6 129.0 L97.4 117.0 L55.6 140.7Z\"/><circle cx=\"60\" cy=\"148\" r=\"8.5\"/><circle cx=\"101\" cy=\"123\" r=\"7\"/><path d=\"M104.2 128.1 L130.7 110.2 L125.3 101.8 L97.8 117.9Z\"/><circle cx=\"101\" cy=\"123\" r=\"6\"/><circle cx=\"128\" cy=\"106\" r=\"5\"/><path d=\"M123.0 106.2 L126.0 148.2 L134.0 147.8 L133.0 105.8Z\"/><circle cx=\"128\" cy=\"106\" r=\"5\"/><circle cx=\"130\" cy=\"148\" r=\"4\"/><path d=\"M128.0 155.5 L142.0 155.5 L142.0 148.5 L128.0 148.5Z\"/><circle cx=\"128\" cy=\"152\" r=\"3.5\"/><circle cx=\"142\" cy=\"152\" r=\"3.5\"/><path d=\"M63.9 151.5 L97.9 152.0 L98.1 146.0 L64.1 144.5Z\"/><circle cx=\"64\" cy=\"148\" r=\"3.5\"/><circle cx=\"98\" cy=\"149\" r=\"3\"/>","w-hip-circles":"<path d=\"M100,69c1.8,0 3.5,0.3 5.1,0.9c0.9,-0.7 2.1,-1.1 3.3,-1.1c1.8,0.0 3.5,1.1 4.4,2.7l9.9,19.2c0.0,0.1 0.1,0.2 0.1,0.3c0.8,1.8 0.3,3.9 -1.1,5.2l-10.1,10.3c-0.2,0.2 -0.4,0.3 -0.6,0.5l3.0,24.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.0,-24.0c-0.2,-0.1 -0.4,-0.3 -0.6,-0.5l-10.1,-10.3c-1.4,-1.2 -2,-3.4 -1.1,-5.2c0.0,-0.1 0.1,-0.2 0.1,-0.3l9.9,-19.2c0.8,-1.6 2.5,-2.7 4.4,-2.7c1.2,-0.0 2.4,0.3 3.3,1.1c1.6,-0.6 3.3,-0.9 5.1,-0.9zM86.5,92.5l4.8,5.7c-0.1,-3.9 -0.6,-8.2 -1.1,-11.9zM113.5,92.5l-3.7,-6.1c-0.5,3.7 -1.0,7.9 -1.1,11.9zM122.3,99.4c0.4,-0.7 1.4,-1.0 2.1,-0.6l1.8,1.0c0.0,0.0 0.1,0.0 0.2,0.1l1.4,1.1c0.0,0.0 0.0,0.0 0.0,0.0c0.0,0.0 0.1,0.1 0.1,0.1l1,1.1c0.1,0.1 0.1,0.2 0.2,0.3l0.6,1.1c0.0,0.1 0.1,0.3 0.1,0.5l0.2,1.2c0.0,0.0 0.0,0.1 0.0,0.2c0,0.0 0,0.1 -0.0,0.2l-0.2,1.2c-0.0,0.1 -0.1,0.3 -0.1,0.5l-0.6,1.1c-0.0,0.1 -0.1,0.2 -0.2,0.3l-0.9,1.0l1.2,2.1l-4.1,-0.0l-0.8,0.4c-0.7,0.4 -1.6,0.1 -2.1,-0.5l-0.2,0l0.1,-0.2c-0.3,-0.7 -0.0,-1.6 0.6,-2.0l0.8,-0.4l2.0,-3.5l0.7,1.3l0.1,-0.2l0.4,-0.8l0.1,-0.6l-0.1,-0.6l-0.4,-0.8l-0.8,-0.9l-1.2,-0.9l-1.7,-0.9c-0.7,-0.4 -1.0,-1.4 -0.6,-2.1zM77.6,112.5c-0.4,0.7 -1.4,1.0 -2.1,0.6l-1.8,-1.0c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1l-1.4,-1.1c-0.0,-0.0 -0.0,-0.0 -0.0,-0.0c-0.0,-0.0 -0.1,-0.1 -0.1,-0.1l-1,-1.1c-0.1,-0.1 -0.1,-0.2 -0.2,-0.3l-0.6,-1.1c-0.0,-0.1 -0.1,-0.3 -0.1,-0.5l-0.2,-1.2c-0.0,-0.0 -0.0,-0.1 -0.0,-0.2c0,-0.0 0,-0.1 0.0,-0.2l0.2,-1.2c0.0,-0.1 0.1,-0.3 0.1,-0.5l0.6,-1.1c0.0,-0.1 0.1,-0.2 0.2,-0.3l0.9,-1.0l-1.2,-2.1l4.1,0.0l0.8,-0.4c0.7,-0.4 1.6,-0.1 2.1,0.5l0.2,0l-0.1,0.2c0.3,0.7 0.0,1.6 -0.6,2.0l-0.8,0.4l-2.0,3.5l-0.7,-1.3l-0.1,0.2l-0.4,0.8l-0.1,0.6l0.1,0.6l0.4,0.8l0.8,0.9l1.2,0.9l1.7,0.9c0.7,0.4 1.0,1.4 0.6,2.1z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-incline-push-up":"<path d=\"M123.4,84.5c2.2,-1.1 4.5,-1.0 6.5,-0.1c1.6,0.2 3.1,1.3 3.9,2.8c0.1,0.3 0.3,0.7 0.3,1.1c0.0,0.1 0.1,0.2 0.2,0.4c0.0,0.1 0.1,0.2 0.1,0.4c1.1,1.3 1.5,3.1 1.0,4.7l-3.4,12.0l16.8,10.7c1.1,0.7 1.8,2 1.8,3.2h15.1c1.6,0 3,1.3 3,3c0,1.6 -1.3,3 -3,3h-2.5v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2v-18h-17.9v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2v-18h-2.5c-1.6,0 -3,-1.3 -3,-3c0,-0.8 0.3,-1.6 0.9,-2.2l-15.6,-12.1c-0.2,-0.2 -0.5,-0.4 -0.7,-0.6c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8c-4.3,1.9 -8.8,4.1 -12.8,6.5c-0.9,0.6 -1.7,1.0 -2.6,1.3l-21.3,16.1c-0.1,0.0 -0.2,0.1 -0.3,0.2l-24.5,15.9c-0.0,0.0 -0.1,0.1 -0.2,0.1c-0.2,0.1 -0.4,0.2 -0.7,0.3l-10.0,3.5c-1.8,0.6 -3.8,-0.2 -4.5,-2.0c-0.0,-0.1 -0.1,-0.3 -0.1,-0.5l-1.0,0.4c-1.7,0.7 -3.8,0.0 -4.7,-1.6c-0.8,-1.7 -0.2,-3.8 1.4,-4.7l9.5,-5.2l23.0,-17.7c0.0,-0.0 0.1,-0.1 0.2,-0.1l25.7,-18.1c0.1,-0.0 0.2,-0.1 0.3,-0.2c0.8,-0.7 1.8,-1.2 3.0,-1.6c10.6,-4.2 22.0,-12.0 28.2,-15.1zM28.5,155c0,-1.3 1.1,-2.5 2.5,-2.5h143c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-143c-1.3,0 -2.5,-1.1 -2.5,-2.5z\"/><circle cx=\"145\" cy=\"79\" r=\"10.5\"/>","w-jumping-jacks":"<path d=\"M100,69c1.79,0 3.58,0.33 5.17,0.95l19.47,-18.97l15.29,-19.4c1.31,-1.66 3.71,-1.97 5.4,-0.7c1.69,1.27 2.06,3.65 0.84,5.38l-14.51,20.35c-0.09,0.13 -0.2,0.26 -0.3,0.38c-0.02,0.03 -0.05,0.05 -0.07,0.08l-19.12,20.44c-0.42,0.44 -0.9,0.8 -1.43,1.07c-0.37,5.19 -2.22,14.16 -2.09,21.8c0.39,0.33 0.74,0.7 1.05,1.13l19.25,27.04l22.82,21.47l4.68,4.32c1.39,1.28 1.55,3.42 0.37,4.89c-1.18,1.48 -3.3,1.79 -4.86,0.71l-5.26,-3.63c-0.11,-0.07 -0.21,-0.15 -0.3,-0.23l-24.63,-20.03c-0.07,-0.06 -0.15,-0.12 -0.22,-0.18c-0.26,-0.23 -0.5,-0.49 -0.71,-0.77l-19.08,-24.28c-0.59,0.1 -1.19,0.16 -1.76,0.16c-0.57,0 -1.17,-0.05 -1.76,-0.16l-19.08,24.28c-0.21,0.28 -0.45,0.54 -0.71,0.77c-0.07,0.06 -0.14,0.12 -0.22,0.18l-24.63,20.03c-0.1,0.08 -0.2,0.16 -0.3,0.23l-5.26,3.63c-1.56,1.07 -3.68,0.76 -4.86,-0.71c-1.18,-1.48 -1.02,-3.61 0.37,-4.89l4.68,-4.32l22.82,-21.47l19.25,-27.04c0.3,-0.43 0.66,-0.8 1.05,-1.13c0.12,-7.64 -1.72,-16.61 -2.09,-21.8c-0.53,-0.27 -1.01,-0.63 -1.43,-1.07l-19.12,-20.44c-0.03,-0.03 -0.05,-0.05 -0.07,-0.08c-0.11,-0.12 -0.21,-0.25 -0.3,-0.38l-14.51,-20.35c-1.22,-1.72 -0.85,-4.11 0.84,-5.38c1.69,-1.27 4.08,-0.96 5.4,0.7l15.29,19.4l19.47,18.97c1.59,-0.62 3.38,-0.95 5.17,-0.95z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-leg-swing-front":"<path d=\"M102.3,69.0c1.7,0.1 3.5,0.5 5.1,1.2c1.0,-0.7 2.4,-1.0 3.7,-0.8c1.8,0.3 3.4,1.5 4.0,3.3l7.0,19.6c0.0,0.2 0.1,0.5 0.2,0.7c0.2,1.1 -0.0,2.4 -0.8,3.4l-6.4,8.6c-0.8,1.0 -2.1,1.6 -3.3,1.5l3.9,10.8l10.0,16.0l6.6,2.9c1.7,0.7 2.6,2.7 1.9,4.5c-0.6,1.8 -2.6,2.7 -4.4,2.1l-7.9,-2.5c-0.8,-0.2 -1.5,-0.6 -2.1,-1.4l-12.9,-16.2c-0.2,-0.3 -0.4,-0.7 -0.6,-1.0l-5.0,-10.4l-0.0,20.3c0,0.0 0,0.0 0,0.0c0,0.1 -0.0,0.2 -0.0,0.4l-2.1,24.9c-0.1,1.5 -1.1,2.8 -2.4,3.4l-8.0,3.5c-1.7,0.7 -3.8,0.0 -4.6,-1.6c-0.8,-1.7 -0.2,-3.8 1.4,-4.7l5.7,-3.2l-0.1,-22.4l-1.5,-27.1c-0.1,-2.0 0.8,-4 2.4,-5.1c0.5,-6.8 -0.3,-14.7 -0.6,-20.1l-13.6,4.5c-0.2,0.0 -0.4,0.1 -0.7,0.1c-0.5,0.0 -1.0,0.0 -1.5,-0.0l-22.8,-4.5c-0.2,-0.0 -0.5,-0.1 -0.7,-0.2v71.4c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,36.4c0.6,-0.2 1.3,-0.3 2.0,-0.2l21.8,3.2l16.2,-6.6c1.7,-0.7 3.7,-0.4 5.2,0.7c0.0,0.0 0.1,0.1 0.2,0.1c1.6,-0.5 3.4,-0.7 5.2,-0.6zM112.9,93.6l-2.2,-5.3c-0.7,3.8 -1.5,8.1 -1.7,12.1z\"/><circle cx=\"102\" cy=\"51\" r=\"10.5\"/>","w-leg-swing-side":"<path d=\"M98,69c1.8,0 3.6,0.3 5.2,0.9c1.0,-0.8 2.4,-1.2 3.8,-1.0c1.8,0.2 3.4,1.4 4.1,3.2l7.9,20.1c0.4,1.0 0.4,2.2 0.0,3.3l-3.2,9.0l16.1,7.6c0.2,0.1 0.5,0.2 0.7,0.4l20.8,13.6l7.3,2.2c1.8,0.5 2.9,2.4 2.4,4.3c-0.4,1.8 -2.3,3.0 -4.1,2.6l-8.0,-1.5c-0.2,-0.0 -0.5,-0.1 -0.7,-0.2c-0.1,-0.0 -0.2,-0.1 -0.3,-0.1l-22.3,-11.8l-27.0,-11.0c-0.5,0.1 -1.0,0.2 -1.5,0.3l0,21.0c0,0.1 -0.0,0.3 -0.0,0.5l-2.1,24.7c-0.0,0.2 -0.0,0.5 -0.1,0.8c-0.3,1.1 -1.1,2.0 -2.1,2.5l-7.1,3.5c-1.7,0.8 -3.7,0.2 -4.7,-1.4c-0.9,-1.6 -0.4,-3.7 1.1,-4.8l4.8,-3.1l-0.1,-22.6l-1.5,-26.8c-0.1,-1.9 0.6,-3.7 2.1,-4.9c0.1,-6.9 -1.4,-15.0 -1.9,-20.3l-13.9,4.2c-0.7,0.2 -1.6,0.3 -2.4,0.1l-20.8,-4.5c-0.2,-0.0 -0.4,-0.1 -0.6,-0.2v71.4c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v36.4c0.6,-0.2 1.3,-0.3 2.1,-0.2l19.9,3.2l16.2,-6.1c1.7,-0.6 3.6,-0.3 5.0,0.7c1.6,-0.6 3.4,-0.9 5.2,-0.9zM106.6,100.1l2.0,0.9l1.5,-6.6l-2.7,-5.9c-0.4,3.7 -0.9,7.8 -0.8,11.6z\"/><circle cx=\"96\" cy=\"51\" r=\"10.5\"/>","w-light-curl":"<path d=\"M100,69c1.8,0 3.6,0.3 5.1,0.9c1.0,-0.8 2.4,-1.2 3.8,-1.0c1.8,0.2 3.4,1.4 4.1,3.2l6.4,16.1l2.8,-5.3c-0.5,-0.4 -0.9,-1.1 -0.9,-1.9v-10c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,3.1h0.8c1.1,-1.0 2.8,-1.3 4.3,-0.6c0.3,0.1 0.6,0.3 0.8,0.6h2.8v-3.1c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v10c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-3.1h-1.7c-0.0,0.2 -0.1,0.5 -0.2,0.7l-10.3,22.0c-0.4,1.0 -1.2,1.9 -2.4,2.4c-2.2,0.9 -4.8,-0.0 -5.8,-2.2l-5.4,-12.0c-0.4,3.7 -0.8,7.8 -0.8,11.5c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-3.7 -0.3,-7.7 -0.8,-11.5l-5.4,12.0c-1.0,2.2 -3.6,3.2 -5.8,2.2c-1.1,-0.4 -1.9,-1.3 -2.4,-2.4l-10.3,-22.0c-0.1,-0.2 -0.2,-0.5 -0.2,-0.7h-1.7v3.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-10c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v3.1h2.8c0.2,-0.2 0.5,-0.4 0.8,-0.6c1.4,-0.7 3.2,-0.4 4.3,0.6h0.8v-3.1c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v10c0,0.7 -0.3,1.4 -0.9,1.9l2.8,5.3l6.4,-16.1c0.6,-1.7 2.2,-2.9 4.1,-3.2c1.4,-0.1 2.8,0.2 3.8,1.0c1.6,-0.6 3.4,-0.9 5.1,-0.9z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-light-lat-pulldown":"<path d=\"M84.3,74.0c0.1,-0.0 0.2,-0.0 0.4,-0.0c0.1,-0.0 0.2,-0.0 0.3,-0.1c1.7,-0.5 3.7,-0.1 5.0,1.1l0.4,0.4c0.7,0.5 1.4,1.1 1.9,1.8l7.2,6.8h8.5c0.9,-0.8 2.3,-1.2 3.6,-0.8c0.0,0.0 0.1,0.0 0.2,0.0l0,-43.5c-0.4,-0.4 -0.8,-1.1 -0.8,-1.8c0,-1.3 1.1,-2.5 2.5,-2.5h36c1.3,0 2.5,1.1 2.5,2.5l0,111.5h2.5c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-83c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h16.7v-16.5h-11.7c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h25.2l-6.3,-1.7l-8.4,-1.0c-2.1,-0.2 -4.0,-1.6 -4.8,-3.7c-0.1,-0.3 -0.2,-0.6 -0.3,-1.0c-0.3,-0.9 -0.5,-2.1 -0.5,-3.4c-0.3,-7.7 -2.0,-16.3 -3.4,-23.3l-7.0,8.1c-0.4,0.5 -1.1,1.0 -1.8,1.3c-1.5,0.5 -3.3,0.2 -4.5,-0.8c-0.3,-0.2 -0.6,-0.6 -0.8,-0.9c-0.1,-0.2 -0.2,-0.4 -0.3,-0.7c-0.2,-0.5 -0.3,-1.1 -0.3,-1.7c0.0,-0.3 0.0,-0.7 0.1,-1.0l1.6,-6.9h-1.3c-1.6,0 -2.9,-1.3 -2.9,-2.9c0,-1.6 1.3,-2.9 2.9,-2.9l3.3,0c0.8,-0.7 2.0,-1.1 3.3,-0.9c0.7,0.1 1.3,0.4 1.9,0.9h0.4l6.2,-8.0c1.1,-1.4 2.8,-2.1 4.6,-1.9c0.1,-0.0 0.3,-0.0 0.4,-0.0zM147.5,40.5h-31.8v43.6h3.3c1.6,0 2.9,1.3 2.9,2.9c0,1.6 -1.3,2.9 -2.9,2.9l-4.6,0l-1.9,8.8c-0.1,0.8 -0.5,1.6 -1.1,2.2c-1.6,1.8 -4.4,1.9 -6.2,0.3l-10.1,-8.7c0.4,6.4 0.9,13.9 2.3,20.6l2.5,0.8l20.9,3.6c0.3,0.0 0.7,0.1 1.1,0.2c0.0,0.0 0.1,0.0 0.2,0.0c1.8,0.7 3.0,2.4 3.1,4.3l1.2,0.4c1.8,0.5 3.2,2.0 3.6,3.9l3.4,16.1l6.7,2.6c1.5,0.6 2.4,2.2 2.2,3.8h4.9zM127.5,149.1l-4.6,-1.3c-0.5,-0.1 -1.0,-0.4 -1.4,-0.7c-0.6,-0.5 -1.1,-1.2 -1.4,-2.1l-3.4,-13.9l-11.6,-3.2c0.6,0.5 0.9,1.3 0.9,2.2c0,1.6 -1.3,3 -3,3l-9.7,0v16.5h34.7c-0.1,-0.0 -0.3,-0.1 -0.4,-0.3z\"/><circle cx=\"84\" cy=\"57\" r=\"10.5\"/>","w-light-pushdown":"<path d=\"M81.9,75.8c0.3,-2.4 1.6,-4.3 3.4,-5.4c0.0,-0.0 0.0,-0.0 0.0,-0.0c1.2,-1.3 3.1,-2 4.9,-1.5c0.2,0.0 0.5,0.1 0.7,0.2c0.1,0.0 0.2,0.0 0.4,0.0c0.1,0.0 0.2,0.0 0.4,0.0c0.4,-0.0 0.8,-0.0 1.2,0c1.7,0.2 3.2,1.2 3.9,2.7c1.2,1.3 1.9,3 2.0,4.9l7.8,19.3c0.0,0.0 0.0,0.0 0.0,0.0l7.1,17.6l31.7,-71.5c-0.5,-0.6 -0.9,-1.5 -0.9,-2.5c0,-2.1 1.7,-3.8 3.8,-3.8c2.1,0 3.8,1.7 3.8,3.8c0,1.1 -0.5,2.1 -1.3,2.8v108.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5l0,-101.4l-30.4,68.5l0.1,0.3h4.8c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-5.0c-0.3,0.4 -0.8,0.8 -1.4,1.0c-1.6,0.7 -3.4,0.2 -4.5,-1.0h-1.0c-0.4,0.4 -0.9,0.8 -1.5,1.1c-0.7,0.2 -1.4,0.3 -2.2,0.1l2.4,4.8c0.3,0.6 0.5,1.4 0.5,2.1l0.7,22.3l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.3l-6.3,-26.3c-0.1,-0.5 -0.1,-1.1 -0.1,-1.6c-0.1,-1.0 -0.0,-2.2 0.3,-3.5c2.1,-8.6 1.6,-20.0 2.3,-25.1zM96.1,131.0c0.1,0.5 0.1,1.1 0.0,1.6l-2.7,21.6l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3.0,-23.8l-2.0,-3.5z\"/><circle cx=\"88\" cy=\"51\" r=\"10.5\"/>","w-push-up":"<path d=\"M129.18,117.16c2.44,-0.54 4.63,0.09 6.33,1.38c0.02,0.01 0.04,0.02 0.06,0.02c1.74,0.71 2.96,2.31 3.18,4.17c0.03,0.26 0.04,0.52 0.03,0.78c0.04,0.13 0.07,0.27 0.1,0.4c0.03,0.14 0.06,0.28 0.08,0.42c0.21,0.41 0.36,0.86 0.46,1.33c0.32,1.64 -0.17,3.33 -1.3,4.53c-0.91,1.75 -2.43,3.16 -4.57,3.8l-2.06,1.69l14.72,10.1c1.74,1.2 2.21,3.57 1.06,5.34c-1.15,1.77 -3.5,2.3 -5.31,1.2l-3.28,-2.02c-0.12,0.34 -0.29,0.67 -0.51,0.98c-1.24,1.71 -3.61,2.13 -5.36,0.94l-18.13,-12.36c-0.48,-0.29 -0.91,-0.66 -1.26,-1.13c-0.3,-0.39 -0.52,-0.82 -0.68,-1.26c-3.45,0.67 -6.92,1.47 -10.12,2.5c-1.1,0.44 -2.14,0.64 -3.1,0.65l-20.77,7.28c-0.08,0.03 -0.16,0.05 -0.23,0.08c-0.14,0.04 -0.29,0.08 -0.44,0.11l-24.18,5.41h103.1c1.38,0 2.5,1.12 2.5,2.5c0,1.38 -1.12,2.5 -2.5,2.5h-126c-1.38,0 -2.5,-1.12 -2.5,-2.5c0,-1.38 1.12,-2.5 2.5,-2.5h4.15c-1.2,-0.29 -2.22,-1.2 -2.6,-2.46c-0.55,-1.85 0.45,-3.8 2.27,-4.44l9.83,-3.42c0.05,-0.02 0.09,-0.03 0.14,-0.05l25.54,-8.06l25.23,-9.36c0.09,-0.03 0.19,-0.07 0.28,-0.1c0.94,-0.49 2.08,-0.81 3.41,-0.88c10.97,-1.41 23.52,-6.15 29.95,-7.58zM37.64,153.3l-0.76,0.19c-0.01,0 -0.03,0.01 -0.04,0.01h0.88c-0.03,-0.07 -0.06,-0.13 -0.09,-0.2z\"/><circle cx=\"150\" cy=\"114\" r=\"10.5\"/>","w-rowing-machine":"<path d=\"M77.6,80.1c0.1,-0.0 0.2,-0.0 0.4,-0.1c0.8,-0.4 1.7,-0.6 2.6,-0.6c1.1,0.0 2.2,0.4 3.1,1.2c1.9,0.8 3.5,2.5 4.2,4.9c0.8,3.1 1.6,8.4 2.8,14.1l2.4,0.3c1.6,0.2 2.8,1.4 3.2,2.8l1.4,0.0c1.1,0.0 2.0,0.5 2.7,1.3l61.5,6.5c0.3,-0.2 0.6,-0.3 1.0,-0.4c1.0,-0.1 1.9,0.3 2.5,1.1c0.4,0.3 0.6,0.9 0.5,1.5c-0.0,0.1 -0.0,0.2 -0.0,0.4l3.6,23.9c0.8,0.4 1.4,1.3 1.4,2.4c0,1.5 -1.2,2.7 -2.7,2.7h-123c-1.5,0 -2.7,-1.2 -2.7,-2.7c0,-1.5 1.2,-2.7 2.7,-2.7h50v-2.2h-21c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h24c1.6,0 3,1.3 3,3c0,1.3 -0.8,2.4 -2,2.8v2.4l65.2,0l-3.5,-22.8l-59.9,-6.3c-0.4,1.6 -2.0,2.8 -3.8,2.8l-4,-0.0c0.2,0.7 0.5,1.4 0.7,2.2c0.0,0.0 0.0,0.0 0.0,0.0l1.8,0.7l22.0,3.0l27.5,2.9l7.0,-3.9c1.6,-0.9 3.7,-0.3 4.8,1.2c0.8,1.4 0.6,3.1 -0.4,4.3c1.0,0.1 1.9,0.8 2.5,1.8c0.9,1.6 0.3,3.8 -1.2,4.8l-8.7,5.3c-0.5,0.3 -1.2,0.5 -1.9,0.5c-0.1,0.0 -0.2,0.0 -0.3,0l-28.9,-0.8c-0.1,0 -0.2,-0.0 -0.4,-0.0c-0.4,-0.0 -0.8,-0.1 -1.2,-0.2l-23.9,-7.8l-7.5,-0.6c-2.1,-0.1 -4.0,-1.5 -4.9,-3.5c-0.0,-0.1 -0.0,-0.2 -0.1,-0.3c-0.5,-0.9 -0.9,-2.0 -1.0,-3.4c-0.3,-2.1 -0.8,-4.3 -1.4,-6.5l-11.1,-0.1c-0.8,0.0 -1.6,-0.2 -2.4,-0.7c-1.7,-1.1 -2.4,-3.2 -1.9,-5.0l-1.9,-0.2c-1.1,-0.0 -2.2,-0.5 -3.0,-1.5c-1.6,-1.8 -1.5,-4.6 0.2,-6.2l15.9,-15.0c0.9,-0.9 2.1,-1.3 3.4,-1.4c0.1,-0.0 0.2,-0.0 0.4,-0.1z\"/><circle cx=\"75\" cy=\"63\" r=\"10.5\"/>","w-scapula-pull-up":"<path d=\"M100,78c1.5,0 3.1,0.2 4.6,0.7l6.2,-15c0.3,-0.6 0.6,-1.3 0.8,-2.0l3.1,-7.4c0,0 0,-0.0 0,-0.0l8.5,-21.3l-46.8,0l8.5,21.3c0,0 0,0.0 0,0.0l3.1,7.4c0.2,0.7 0.5,1.3 0.8,2.0l6.2,15c1.4,-0.4 3.0,-0.7 4.6,-0.7zM131.6,33.2l-8.4,24.1c-0.0,0.0 -0.0,0.1 -0.0,0.1l-9.9,27.2c-0.4,1.2 -1.3,2.2 -2.5,2.8c-0.3,5.1 -2.2,14.1 -2.0,21.8c1.3,1.1 2.1,2.7 2.1,4.5l0.4,24.8l1.6,17.0l3.2,2.3c1.5,1.0 1.9,3.1 1,4.7c-0.9,1.6 -3.0,2.2 -4.7,1.3l-5.0,-2.5c-1.1,-0.5 -2.0,-1.5 -2.3,-2.8l-4.1,-18.7c-0.0,-0.2 -0.0,-0.4 -0.1,-0.7l-0.8,-10.1l-0.8,10.1c-0.0,0.2 -0.0,0.4 -0.1,0.7l-3.5,16.1l2.5,1.8c1.5,1.0 1.9,3.1 1,4.7c-0.9,1.6 -3.0,2.2 -4.7,1.3l-5.0,-2.5c-1.5,-0.6 -2.5,-2.3 -2.4,-4.1l1.8,-18.9l0.4,-24.8c0.0,-1.7 0.8,-3.4 2.1,-4.5c0.1,-7.6 -1.7,-16.6 -2.0,-21.8c-1.1,-0.5 -2.0,-1.5 -2.5,-2.8l-9.9,-27.2c-0.0,-0.0 -0.0,-0.1 -0.0,-0.1l-8.4,-24.1c-0.0,-0.1 -0.0,-0.2 -0.1,-0.3h-17.2c-1.6,0 -2.9,-1.3 -2.9,-2.9c0,-1.6 1.3,-2.9 2.9,-2.9h98c1.6,0 2.9,1.3 2.9,2.9c0,1.6 -1.3,2.9 -2.9,2.9h-17.2c-0.0,0.1 -0.0,0.2 -0.1,0.3z\"/><circle cx=\"100\" cy=\"58\" r=\"10.5\"/>","w-scapula-push-up":"<path d=\"M126.1,96.8c2.3,-0.8 4.6,-0.5 6.4,0.5c0.8,0.1 1.5,0.5 2.2,1.1c0.9,0.8 1.5,2.0 1.7,3.3c0.0,0.1 0.1,0.2 0.1,0.3c0.0,0.1 0.1,0.2 0.1,0.4c0.3,0.5 0.6,1.0 0.7,1.7l4.7,19.4c0.0,0.0 0.0,0.1 0.0,0.2c0.0,0.3 0.1,0.7 0.1,1.0l0.4,21.7c0.0,2.1 -1.6,3.8 -3.7,3.9c-2.1,0.1 -3.9,-1.5 -4.0,-3.6l-1.5,-21.4l-1.2,-3.9l-0.8,3.5l0.3,21.4c0.0,2.1 -1.6,3.8 -3.7,3.9c-2.1,0.1 -3.9,-1.5 -4.0,-3.6l-1.5,-21.8c-0.0,-0.1 -0.0,-0.3 -0.0,-0.5c0.0,-0.2 0.0,-0.5 0.0,-0.7l1.3,-8.3c-6.5,1.9 -14.6,4.2 -21.4,7.4c-1.0,0.6 -2.0,0.9 -3.0,1.0l-20.9,10.2l-24.3,14.8c-0.0,0.0 -0.0,0.0 -0.1,0.0c-0.2,0.1 -0.5,0.2 -0.7,0.3l-4.6,1.6h102.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-119c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l3.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.4,-4.2l22.8,-16.6c0.2,-0.1 0.5,-0.3 0.8,-0.5l26.0,-13.3c0.0,-0.0 0.1,-0.0 0.1,-0.0c0.8,-0.6 1.9,-1.0 3.2,-1.3c10.8,-2.9 22.7,-9.4 29.0,-11.7zM38.6,151.3c-0.0,-0.1 -0.1,-0.2 -0.1,-0.4l-1.3,0.4c-0.1,0.0 -0.2,0.0 -0.3,0.1l1.8,0c-0.0,-0.0 -0.0,-0.1 -0.0,-0.1z\"/><circle cx=\"147\" cy=\"93\" r=\"10.5\"/>","w-shoulder-external-rotation":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.1,-0.8 2.5,-1.2 3.9,-1.0c1.8,0.2 3.4,1.5 4.0,3.3l7.9,21.3l23.9,0.5c2.1,0.0 3.8,1.7 3.8,3.9c0,2.1 -1.6,3.8 -3.8,3.9l-26.6,0.5c-1.9,0.1 -3.7,-0.8 -4.5,-2.7l-4.4,-10.4c-0.4,3.6 -0.8,7.4 -0.7,11.0c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-3.5 -0.3,-7.3 -0.7,-11.0l-4.2,10l-2.4,11.4c-0.4,2.0 -2.4,3.3 -4.4,3.0c-2.0,-0.3 -3.4,-2.2 -3.2,-4.3l1.3,-11.8c0.0,-0.4 0.1,-0.8 0.2,-1.2l8.9,-24.2c0.6,-1.7 2.2,-3.0 4.0,-3.3c1.4,-0.2 2.8,0.1 3.9,1.0c1.6,-0.6 3.4,-0.9 5.2,-0.9z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-torso-twist":"<path d=\"M108.4,70.2c1.7,0.5 3.3,1.3 4.7,2.4c1.4,-0.5 3.1,-0.4 4.5,0.3l6.9,4.1c0.9,0.1 1.8,0.6 2.4,1.4l2.7,1.6l0.2,-6.4c0.0,-2.0 1.8,-3.7 3.9,-3.7c2.0,0 3.8,1.6 3.9,3.7l0.5,13.8c0.0,0.8 -0.1,1.7 -0.5,2.5c-1.1,2.1 -3.8,2.9 -6.0,1.8l-10.2,-5.3l-11.5,6.2c-1.4,0.7 -3.2,0.7 -4.5,-0.1c-0.6,-0.4 -1.2,-1.0 -1.5,-1.7l-8,-13.4c-0.2,1.5 0,3.1 0.8,4.5l5.7,9.5c0.4,0.9 1.2,1.8 2.1,2.4c1.8,1.1 4.1,1.2 6.0,0.3c-1.2,2.8 -2.3,5.7 -3.1,8.6c0.4,0.6 0.7,1.2 0.8,2.0l5.6,25.7c0.0,0.3 0.1,0.6 0.1,1.0l0.8,24.2l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.0,-24.4l-5.5,-19.6l-2.1,19.1c0,0.0 -0.0,0.0 -0.0,0.1l-3.1,24.8c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0,-0.0 0,-0.1 0.0,-0.1l1.6,-28.4c0.1,-2.1 1.4,-4.1 3.3,-5.0c0.0,-0.0 0.1,-0.0 0.2,-0.1c2.3,-7.2 3.1,-16.3 4.2,-21.5l-0.8,-1.3c-0.9,-1.6 -0.9,-3.6 -0.0,-5.2c0.9,-1.6 2.7,-2.6 4.6,-2.5c1.6,0.0 3.1,0.8 4.0,2.2c1.7,-0.1 3.5,0.0 5.2,0.5zM110.7,81.0l-2.6,-5.1c-0.7,-1.4 -1.9,-2.5 -3.3,-3.1l5.2,10.3l2.5,-1.1c-0.5,-0.2 -1.0,-0.6 -1.4,-1.1z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","w-walking-lunge":"<path d=\"M106.8,69.0c0.1,0.0 0.2,0.0 0.4,0.0c0.2,-0.0 0.4,-0.0 0.7,0c1.8,0.1 3.5,1.2 4.3,3l0.0,0.0c0.8,1.0 1.4,2.3 1.6,3.7l6.0,13.1c0.1,0.4 0.3,0.8 0.3,1.2c0.2,1.6 -0.4,3.2 -1.7,4.2l-10.1,7.6c-0.0,0.3 -0.1,0.7 -0.1,1.1l19.3,6.7c2.2,0.7 3.6,2.9 3.4,5.2l-1.0,25.0l9.3,4.2c1.7,0.8 2.5,2.8 1.8,4.6c-0.1,0.4 -0.4,0.8 -0.7,1.1h4.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-108c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l6.1,0c-1.0,-0.2 -2.0,-1.0 -2.4,-2.1c-0.7,-1.7 0.0,-3.8 1.8,-4.6l11.6,-5.3l22.3,-12.3l15.8,-21.3c0.0,-0.6 0.2,-1.2 0.4,-1.9c1.4,-5.0 2.2,-10.9 2.7,-16.1l-7.6,5.6l4.2,6.7c1.1,1.7 0.6,4.0 -1.0,5.2c-1.7,1.1 -4.0,0.8 -5.3,-0.8l-7.4,-9.6c-1.0,-1.3 -1.2,-3.0 -0.5,-4.5c0.3,-0.6 0.7,-1.2 1.3,-1.7l19.5,-15.8c0.5,-0.5 1.0,-1 1.6,-1.3l0.6,-0.5c1.4,-1.1 3.4,-1.4 5.1,-0.7c0.0,0.0 0.1,0.0 0.2,0.1c0.1,0.0 0.2,0.0 0.4,0.0zM124.8,146.8c-1.0,-0.3 -1.9,-1.0 -2.4,-2.0c-0.2,-0.4 -0.3,-0.8 -0.4,-1.3c-0.0,-0.2 -0.0,-0.4 -0.0,-0.6l-0.9,-23.9l-20.2,-5.7l-16.6,19.9c-0.1,0.1 -0.2,0.3 -0.4,0.4c-0.5,0.5 -1.1,0.8 -1.7,1.1l-24.2,10.8c-0.0,0.0 -0.0,0.0 -0.1,0.0c-0.0,0.0 -0.1,0.0 -0.2,0.0l-12.1,4.5c-0.1,0.0 -0.2,0.1 -0.4,0.1l89.5,0z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","w-world-greatest-stretch":"<path d=\"M114.6,107.0c-0.8,0.4 -1.9,1.0 -3.1,1.6l-1.1,2.1l4.4,0.0c0.2,0 0.4,0.0 0.7,0.0c2.4,0.2 4.3,2.3 4.5,4.8l3.4,24.4l8.6,3.5c1.7,0.7 2.6,2.7 2.0,4.5c-0.1,0.4 -0.4,0.9 -0.7,1.2h15.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-123c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.2 0.9,-2.3 2.2,-2.4c-0.0,-0.1 -0.1,-0.2 -0.1,-0.3c-0.6,-1.8 0.3,-3.8 2.1,-4.4l8.4,-3.2l20.6,-13.5l21.3,-18.8c0.1,-0.1 0.3,-0.3 0.5,-0.4c0.7,-0.7 1.7,-1.3 3,-1.8c9.0,-4.0 18.6,-11.5 23.9,-14.5l-4.9,-13.6c-0.0,-0.2 -0.1,-0.5 -0.2,-0.7l-4.3,-22c-0.4,-2.0 0.8,-4.1 2.9,-4.5c2.0,-0.4 4.1,0.8 4.6,2.8l5.5,21.5l1.4,3.3c0,0.0 0,0.0 0,0.0c0,3.5 1.4,6.6 3.8,8.9l4.0,9.5c0.5,1.3 0.5,2.9 -0.1,4.2c-0.3,2.1 -1.5,4.0 -3.7,5.3zM118.9,146.9c-1.4,-0.3 -2.5,-1.5 -2.9,-3.0l-5.1,-22.5l-5.6,0.2l-2.3,21.8c-0.2,2.1 -2.1,3.6 -4.2,3.4c-2.1,-0.1 -3.6,-1.9 -3.5,-4.1l1.2,-20.8l-12.2,0.5c-1,0.0 -1.9,-0.1 -2.8,-0.5l-17.9,14.1c-0.0,0.0 -0.1,0.1 -0.2,0.1c-0.2,0.1 -0.5,0.3 -0.8,0.4l-22.3,11.8c-0.0,0.0 -0.1,0.0 -0.1,0.0c-0.2,0.1 -0.4,0.1 -0.6,0.2l-2.1,0.6h90.0z\"/><circle cx=\"123\" cy=\"79\" r=\"10.5\"/>","w-wrist-circles":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c0.6,-0.4 1.3,-0.8 2.1,-1c1.8,-0.3 3.7,0.2 4.9,1.6l12.3,14.2l9,-6.9c1.6,-1.2 4.0,-1.0 5.3,0.5c1.3,1.6 1.1,4 -0.3,5.4l-11.3,10.2c-0.0,0.0 -0.1,0.1 -0.2,0.1c-1.6,1.5 -4.1,1.5 -5.8,0.2c-0.2,-0.1 -0.4,-0.3 -0.5,-0.5l-10.4,-10.7c-0.6,5.0 -1.6,11.4 -1.5,17.1c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-5.6 -0.9,-12.0 -1.5,-17.1l-10.4,10.7c-0.1,0.1 -0.3,0.3 -0.5,0.5c-1.7,1.3 -4.1,1.2 -5.8,-0.2c-0.0,-0.0 -0.1,-0.1 -0.2,-0.1l-11.3,-10.2c-1.5,-1.4 -1.7,-3.7 -0.3,-5.4c1.3,-1.6 3.7,-1.8 5.3,-0.5l9,6.9l12.3,-14.2c1.2,-1.4 3.1,-2.0 4.9,-1.6c0.7,0.1 1.5,0.5 2.1,1c1.6,-0.6 3.4,-0.9 5.2,-0.9zM59.0,90.4c-0.3,0.8 -1.2,1.1 -2.1,0.8l-1.9,-0.8c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1c-0.0,-0.0 -0.1,-0.0 -0.1,-0.1l-1.7,-1.5c-0.0,-0.0 -0.1,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1l-1.3,-2.0c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.0,-0.2l-0.9,-2.5c-0.0,-0.1 -0.0,-0.2 -0.0,-0.3l-0.4,-2.7c-0.0,-0.1 -0.0,-0.2 -0.0,-0.3l0.0,-2.8c0,-0.1 0.0,-0.2 0.0,-0.3l0.6,-2.7c0.0,-0.0 0.0,-0.1 0.0,-0.2c0.0,-0.0 0.0,-0.0 0.0,-0.0l1.1,-2.3c0.0,-0.1 0.1,-0.2 0.2,-0.3l0.3,-0.4l-1.5,-2.1l4.1,-0.3l0.7,-0.5c0.6,-0.4 1.6,-0.3 2.1,0.2l0.2,-0.0l-0.1,0.2c0.4,0.7 0.2,1.6 -0.4,2.1l-0.7,0.5l-1.6,3.7l-0.7,-1.0l-0.7,1.6l-0.5,2.4l-0.0,2.5l0.4,2.4l0.8,2.2l1.1,1.7l1.4,1.2l1.7,0.7c0.8,0.3 1.1,1.2 0.8,2.1zM140.9,90.4c-0.3,-0.8 0.0,-1.7 0.8,-2.1l1.7,-0.7l1.4,-1.2l1.1,-1.7l0.8,-2.2l0.4,-2.4l-0.0,-2.5l-0.5,-2.4l-0.7,-1.6l-0.7,1.0l-1.6,-3.7l-0.7,-0.5c-0.6,-0.4 -0.8,-1.4 -0.4,-2.1l-0.1,-0.2l0.2,0.0c0.5,-0.6 1.4,-0.7 2.1,-0.2l0.7,0.5l4.1,0.3l-1.5,2.1l0.3,0.4c0.0,0.1 0.1,0.2 0.2,0.3l1.1,2.3c0.0,0.0 0.0,0.0 0.0,0.0c0.0,0.0 0.0,0.1 0.0,0.2l0.6,2.7c0.0,0.1 0.0,0.2 0.0,0.3l0.0,2.8c0,0.1 -0.0,0.2 -0.0,0.3l-0.4,2.7c-0.0,0.1 -0.0,0.2 -0.0,0.3l-0.9,2.5c-0.0,0.0 -0.0,0.1 -0.0,0.2c-0.0,0.0 -0.0,0.1 -0.1,0.1l-1.3,2.0c-0.0,0.0 -0.0,0.1 -0.1,0.1c-0.0,0.0 -0.1,0.1 -0.1,0.1l-1.7,1.5c-0.0,0.0 -0.1,0.1 -0.1,0.1c-0.0,0.0 -0.1,0.0 -0.2,0.1l-1.9,0.8c-0.8,0.3 -1.7,-0.0 -2.1,-0.8z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>"};
+const FIGURE_FRAMES = {"c-adductor-side-lunge":"38 42 126 126","c-biceps-wall-stretch":"18 26 144 144","c-calf-wall-stretch":"39 28 133 133","c-cat-cow":"25 37 144 144","c-childs-pose":"25 65 136 136","c-cross-body-shoulder-stretch":"43 34 138 138","c-doorway-chest-stretch":"35 26 144 144","c-easy-walk":"33 34 137 137","c-glute-stretch-seated":"43 66 106 106","c-hamstring-stretch":"38 52 120 120","c-hip-flexor-stretch":"32 28 133 133","c-lat-stretch":"16 40 160 160","c-neck-side-stretch":"46 42 130 130","c-overhead-side-bend":"28 23 148 148","c-overhead-triceps-stretch":"34 34 137 137","c-pigeon-stretch":"22 16 156 156","c-puppy-pose":"14 47 152 152","c-standing-quad-stretch":"33 34 136 136","c-upper-back-hug":"31 34 138 138","c-wall-pec-stretch":"13 26 144 144","c-wrist-flexor-stretch":"48 34 138 138","w-90-90-hip-switch":"38 68 116 116","w-ankle-rocks":"24 50 124 124","w-band-dislocate":"25 25 150 150","w-band-pull-apart":"32 34 138 138","w-bodyweight-squat":"38 38 123 123","w-cat-cow":"25 43 144 144","w-cossack-squat":"36 45 121 121","w-cross-body-arm-swing":"51 34 138 138","w-dead-hang":"24 20 152 152","w-face-pull-light":"46 34 137 137","w-glute-bridge":"14 46 171 171","w-hip-circles":"31 34 138 138","w-incline-push-up":"22 32 162 162","w-jumping-jacks":"28 23 145 145","w-leg-swing-front":"18 26 146 146","w-leg-swing-side":"32 26 145 145","w-light-curl":"31 34 138 138","w-light-lat-pulldown":"42 28 134 134","w-light-pushdown":"44 28 142 142","w-push-up":"22 58 146 146","w-rowing-machine":"36 26 142 142","w-scapula-pull-up":"24 20 152 152","w-scapula-push-up":"22 48 142 142","w-shoulder-external-rotation":"44 34 138 138","w-torso-twist":"42 34 138 138","w-walking-lunge":"26 34 128 128","w-world-greatest-stretch":"16 32 142 142","w-wrist-circles":"31 34 138 138"};
+const FIGURE_OF_MOVE = {"Arm circles":"w-cross-body-arm-swing","Band pull-aparts":"w-band-pull-apart","Scap push-ups":"w-scapula-push-up","Push-ups":"w-push-up","Wrist circles":"w-wrist-circles","Band dislocates":"w-band-dislocate","Shoulder external rotation":"w-shoulder-external-rotation","Incline push-ups":"w-incline-push-up","Cat-cow":"w-cat-cow","Dead hang":"w-dead-hang","Torso twists":"w-torso-twist","Scap pull-ups":"w-scapula-pull-up","Light face pulls":"w-face-pull-light","Light lat pulldown":"w-light-lat-pulldown","Bodyweight squats":"w-bodyweight-squat","Leg swings":"w-leg-swing-front","Hip circles":"w-hip-circles","Walking lunges":"w-walking-lunge","Ankle rocks":"w-ankle-rocks","Glute bridges":"w-glute-bridge","Cossack squats":"w-cossack-squat","World's greatest stretch":"w-world-greatest-stretch","Doorway chest stretch":"c-doorway-chest-stretch","Overhead triceps stretch":"c-overhead-triceps-stretch","Cross-body shoulder stretch":"c-cross-body-shoulder-stretch","Child's pose":"c-childs-pose","Wall pec stretch":"c-wall-pec-stretch","Biceps wall stretch":"c-biceps-wall-stretch","Wrist flexor stretch":"c-wrist-flexor-stretch","Lat stretch":"c-lat-stretch","Puppy pose":"c-puppy-pose","Upper back hug":"c-upper-back-hug","Overhead side bend":"c-overhead-side-bend","Neck side stretch":"c-neck-side-stretch","Hip flexor stretch":"c-hip-flexor-stretch","Hamstring stretch":"c-hamstring-stretch","Quad stretch":"c-standing-quad-stretch","Pigeon stretch":"c-pigeon-stretch","Adductor side lunge":"c-adductor-side-lunge","Calf wall stretch":"c-calf-wall-stretch","Seated glute stretch":"c-glute-stretch-seated"};
+const figureSvg = k => FIGURE_PATHS[k] ? '<svg viewBox="' + FIGURE_FRAMES[k] + '" aria-hidden="true" class="ifig"><g fill="currentColor" fill-rule="evenodd">' + FIGURE_PATHS[k] + "</g></svg>" : "";
 const kgTxt = k => (Math.round(k * 100) / 100).toString();
 function snap(kg, step, dir) {
 if (!step) return Math.max(0, Math.round(kg * 2) / 2);
@@ -1018,16 +1018,18 @@ return dstr(t);
 const dow = d => new Date(d + "T12:00:00").getDay();
 const daysBetween = (a, b) => Math.round((Date.parse(b + "T12:00:00") - Date.parse(a + "T12:00:00")) / 864e5);
 const dayNum = d => Math.round(Date.parse(d + "T00:00:00Z") / 864e5);
-let uidT = 0,
-uidN = 0;
+let lastUidTime = 0,
+lastUidCount = 0;
 const uid = () => {
 const t = Date.now();
-if (t === uidT) uidN++;
+if (t === lastUidTime) lastUidCount++;
 else {
-uidT = t;
-uidN = 0;
+lastUidTime = t;
+lastUidCount = 0;
 }
-return t.toString(36).padStart(9, "0") + uidN.toString(36).padStart(3, "0") + Math.random().toString(36).slice(2, 7).padEnd(5, "0");
+return (
+t.toString(36).padStart(9, "0") + lastUidCount.toString(36).padStart(3, "0") + Math.random().toString(36).slice(2, 7).padEnd(5, "0")
+);
 };
 const tzOff = () => {
 const o = -new Date().getTimezoneOffset(),
@@ -1038,7 +1040,7 @@ const clone = o => JSON.parse(JSON.stringify(o));
 const esc = s =>
 String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-let IDB = null;
+let idb = null;
 const KV = {};
 function idbOpen() {
 return new Promise((res, rej) => {
@@ -1055,7 +1057,7 @@ r.onerror = () => rej(r.error);
 }
 function idbDo(store, mode, fn) {
 return new Promise((res, rej) => {
-const t = IDB.transaction(store, mode),
+const t = idb.transaction(store, mode),
 rq = fn(t.objectStore(store));
 t.oncomplete = () => res(rq ? rq.result : undefined);
 t.onerror = () => rej(t.error);
@@ -1096,7 +1098,7 @@ showClock: true,
 dashHide: [],
 };
 let EV = [];
-const EVIDS = new Set();
+const eventIds = new Set();
 let S = null;
 function freshState() {
 return {
@@ -1158,7 +1160,9 @@ name: dayShort(p.name),
 full: p.name || "",
 items: p.items || [],
 seed: p.src === "seed",
-}; // seed = the fake year S.bySession[e.id] = S.bySession[e.id] || []; break;
+}; // seed: from the year of history, not logged by him
+S.bySession[e.id] = S.bySession[e.id] || [];
+break;
 case "session.edited":
 if (S.sessions[p.sessionId]) S.sessions[p.sessionId].items = p.items;
 break;
@@ -1234,7 +1238,7 @@ break;
 function addEvent(type, p, d) {
 const e = { id: uid(), ts: new Date().toISOString(), tz: tzOff(), d: d || today(), type, v: 1, dev: KV.dev, p };
 EV.push(e);
-EVIDS.add(e.id);
+eventIds.add(e.id);
 applyEvent(e);
 idbDo("events", "readwrite", s => {
 s.put(e);
@@ -1243,9 +1247,9 @@ markDirty(e.d.slice(0, 7));
 syncSoon();
 return e;
 }
-const DIRTYSEQ = {};
+const dirtySeq = {};
 function markDirty(m) {
-DIRTYSEQ[m] = (DIRTYSEQ[m] || 0) + 1;
+dirtySeq[m] = (dirtySeq[m] || 0) + 1;
 const a = KV.dirty || [];
 if (!a.includes(m)) {
 a.push(m);
@@ -1305,9 +1309,9 @@ return w <= 4 ? item.sets : item.p5 || item.sets;
 function planFor(dayKey) {
 return S.program[dayKey] || (DAYS[dayKey] ? DAYS[dayKey].items : []);
 }
-const GH = "https://api.github.com/repos/";
+const GITHUB_API = "https://api.github.com/repos/";
 const repoName = () => KV.repo || "nitpaudel/nitfit-data";
-const ghH = () => ({ Authorization: "Bearer " + KV.token, Accept: "application/vnd.github+json" });
+const githubHeaders = () => ({ Authorization: "Bearer " + KV.token, Accept: "application/vnd.github+json" });
 const toB64 = s => {
 const b = new TextEncoder().encode(s);
 let x = "";
@@ -1315,7 +1319,7 @@ for (let i = 0; i < b.length; i += 0x8000) x += String.fromCharCode.apply(null, 
 return btoa(x);
 };
 const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
-const ghErr = r =>
+const githubError = r =>
 Object.assign(
 new Error(
 r.status === 401
@@ -1328,24 +1332,24 @@ r.status === 401
 ),
 { status: r.status }
 );
-async function ghGet(path) {
-const r = await fetch(GH + repoName() + "/contents/" + path, { headers: ghH(), cache: "no-store" });
+async function githubGet(path) {
+const r = await fetch(GITHUB_API + repoName() + "/contents/" + path, { headers: githubHeaders(), cache: "no-store" });
 if (r.status === 404) return null;
-if (!r.ok) throw ghErr(r);
+if (!r.ok) throw githubError(r);
 const j = await r.json();
 if (Array.isArray(j)) return { list: j };
 if (j.size > 0 && !j.content) throw new Error("A data file got too big to read. Tell Claude.");
 return { text: j.content ? fromB64(j.content) : "", sha: j.sha };
 }
-async function ghPut(path, text, sha, message) {
+async function githubPut(path, text, sha, message) {
 const body = { message, content: toB64(text) };
 if (sha) body.sha = sha;
-const r = await fetch(GH + repoName() + "/contents/" + path, {
+const r = await fetch(GITHUB_API + repoName() + "/contents/" + path, {
 method: "PUT",
-headers: Object.assign({ "Content-Type": "application/json" }, ghH()),
+headers: Object.assign({ "Content-Type": "application/json" }, githubHeaders()),
 body: JSON.stringify(body),
 });
-if (!r.ok) throw ghErr(r);
+if (!r.ok) throw githubError(r);
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const monthPath = m => "log/" + m.slice(0, 4) + "/" + m + ".jsonl";
@@ -1360,7 +1364,7 @@ syncTimer = setTimeout(() => syncNow(), 4000);
 }
 async function syncMonth(m) {
 for (let attempt = 0; ; attempt++) {
-const f = await ghGet(monthPath(m)),
+const f = await githubGet(monthPath(m)),
 remote = [],
 keep = [];
 for (const line of (f ? f.text : "").split("\n")) {
@@ -1373,14 +1377,14 @@ else keep.push(line);
 keep.push(line);
 }
 }
-const fresh = remote.filter(o => !EVIDS.has(o.id));
+const fresh = remote.filter(o => !eventIds.has(o.id));
 if (fresh.length) {
 await idbDo("events", "readwrite", s => {
 fresh.forEach(o => s.put(o));
 });
 fresh.forEach(o => {
 EV.push(o);
-EVIDS.add(o.id);
+eventIds.add(o.id);
 });
 syncPulled += fresh.length;
 }
@@ -1392,7 +1396,7 @@ mid = new Set(merged.map(o => o.id));
 if (merged.length < remote.length || remote.some(o => !mid.has(o.id)))
 throw new Error("Safety stop: saving would have removed data. Nothing was changed. Tell Claude.");
 try {
-await ghPut(
+await githubPut(
 monthPath(m),
 keep.concat(merged.map(o => JSON.stringify(o))).join("\n") + "\n",
 f && f.sha,
@@ -1410,10 +1414,10 @@ throw e;
 }
 async function listMonths() {
 const out = [],
-top = await ghGet("log");
+top = await githubGet("log");
 if (!top || !top.list) return out;
 for (const y of top.list.filter(x => x.type === "dir")) {
-const l = await ghGet("log/" + y.name);
+const l = await githubGet("log/" + y.name);
 if (l && l.list)
 l.list.forEach(x => {
 const m = /^(\d{4}-\d{2})\.jsonl$/.exec(x.name);
@@ -1429,7 +1433,7 @@ if (KV.backupMonth === m || !EV.length) return;
 const path = "backup/export-" + m + ".json";
 const ex = buildExport();
 ex.events = ex.events.filter(e => !(e.p && e.p.src === "seed"));
-if (!(await ghGet(path))) await ghPut(path, JSON.stringify(ex), null, "nitfit: monthly backup " + m);
+if (!(await githubGet(path))) await githubPut(path, JSON.stringify(ex), null, "nitfit: monthly backup " + m);
 await kvSet("backupMonth", m);
 }
 async function syncNow(full) {
@@ -1447,9 +1451,9 @@ const t = today(),
 months = new Set((KV.dirty || []).concat([t.slice(0, 7), addDays(t, -31).slice(0, 7)]));
 if (full) (await listMonths()).forEach(m => months.add(m));
 for (const m of Array.from(months).sort()) {
-const seq = DIRTYSEQ[m] || 0;
+const seq = dirtySeq[m] || 0;
 await syncMonth(m);
-if ((DIRTYSEQ[m] || 0) === seq)
+if ((dirtySeq[m] || 0) === seq)
 await kvSet(
 "dirty",
 (KV.dirty || []).filter(x => x !== m)
@@ -1485,7 +1489,7 @@ return okAll;
 async function connectKey(token) {
 token = (token || "").trim();
 if (!token) throw new Error("Paste the key first.");
-const r = await fetch(GH + repoName(), {
+const r = await fetch(GITHUB_API + repoName(), {
 headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
 cache: "no-store",
 });
@@ -1531,14 +1535,14 @@ t:
 }
 async function importExport(obj) {
 if (!obj || !Array.isArray(obj.events)) throw new Error("That is not a NitFit backup file.");
-const fresh = obj.events.filter(o => o && o.id && o.type && !EVIDS.has(o.id));
+const fresh = obj.events.filter(o => o && o.id && o.type && !eventIds.has(o.id));
 if (fresh.length) {
 await idbDo("events", "readwrite", s => {
 fresh.forEach(o => s.put(o));
 });
 fresh.forEach(o => {
 EV.push(o);
-EVIDS.add(o.id);
+eventIds.add(o.id);
 if (o.d) markDirty(o.d.slice(0, 7));
 });
 rebuild();
@@ -1586,7 +1590,7 @@ ACT.syncNow = async () => {
 toast("Backing up...");
 const ok = await syncNow(true);
 toast(ok ? "Backed up" : KV.syncErr || "Could not back up");
-if (SHEET === "backup") ACT.backup();
+if (openSheetName === "backup") ACT.backup();
 };
 function syncPaint() {}
 ACT.exportFile = () => {
@@ -1599,7 +1603,7 @@ a.click();
 a.remove();
 };
 ACT.importFile = () => $("#importIn").click();
-async function nfFreshStart() {
+async function wipeOnce() {
 if (KV.wipe1528) return;
 const old = await idbDo("events", "readonly", s => s.getAll());
 const drop = ["token", "dirty", "lastSync", "syncErr", "backupMonth"];
@@ -1623,7 +1627,7 @@ s.put(Date.now(), "wipe1528");
 });
 KV.wipe1528 = Date.now();
 }
-const NF_SEED_KG = {
+const SEED_WEIGHTS = {
 squat: [40, 65],
 leg_press: [80, 140],
 bulgarian: [8, 14],
@@ -1667,7 +1671,7 @@ db_lat_raise: [4, 10],
 bb_ohp: [25, 32.5],
 cable_curl: [12.5, 22.5],
 };
-async function nfSeed() {
+async function seedHistory() {
 if (KV.seed1529) return;
 {
 await idbDo("kv", "readwrite", s => {
@@ -1738,7 +1742,7 @@ items.forEach((it, ii) => {
 if (ii >= stopAt || R() < (low ? 0.2 : 0.07)) return; // a skipped exercise, or a short day
 const ex = EXMAP[it.ex] || {},
 r = it.r || ex.r || [8, 12],
-kgR = NF_SEED_KG[it.ex] || [20, 30],
+kgR = SEED_WEIGHTS[it.ex] || [20, 30],
 bw = ex.eq === "bw";
 const c = Math.pow(p, 0.75) + (R() - 0.5) * 0.03,
 tgt = kgR[0] + (kgR[1] - kgR[0]) * Math.max(0, Math.min(1, c));
@@ -1795,18 +1799,18 @@ s.put(Date.now(), "seed1529");
 });
 KV.seed1529 = Date.now();
 }
-async function coreBoot() {
-IDB = await idbOpen();
+async function openLog() {
+idb = await idbOpen();
 await kvLoad();
-await nfFreshStart();
-await nfSeed();
+await wipeOnce();
+await seedHistory();
 if (!KV.dev) await kvSet("dev", "d" + Math.random().toString(36).slice(2, 8));
 EV = await idbDo("events", "readonly", s => s.getAll());
-EV.forEach(e => EVIDS.add(e.id));
+EV.forEach(e => eventIds.add(e.id));
 rebuild();
-if (!KV.plan3) nfPlan3();
+if (!KV.plan3) switchToPlan3();
 }
-function nfPlan3() {
+function switchToPlan3() {
 Object.keys(S.program).forEach(k => addEvent("program.upserted", { dayKey: k, reset: true }));
 Object.values(S.sessions)
 .filter(x => x.d === today() && !x.endTs && !(S.bySession[x.id] || []).length && DAYS[x.dayKey])
@@ -1815,80 +1819,80 @@ addEvent("session.edited", { sessionId: x.id, items: DAYS[x.dayKey].items.map(it
 );
 kvSet("plan3", Date.now());
 }
-let hapticEl = null,
-HAPTAP = 0;
+let hapticSwitch = null,
+lastHapticTap = 0;
 function haptic() {
 if (!setOn("vibe", true)) return;
 try {
 if (navigator.vibrate) return navigator.vibrate(8);
-if (Date.now() - HAPTAP < 250) return; // his tap has just played one
-if (!hapticEl) {
-hapticEl = document.createElement("label");
-hapticEl.setAttribute("aria-hidden", "true");
-hapticEl.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden";
-hapticEl.className = "hp0";
-hapticEl.innerHTML = '<input type="checkbox" switch tabindex="-1">';
-document.body.appendChild(hapticEl);
+if (Date.now() - lastHapticTap < 250) return; // his tap has just played one
+if (!hapticSwitch) {
+hapticSwitch = document.createElement("label");
+hapticSwitch.setAttribute("aria-hidden", "true");
+hapticSwitch.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden";
+hapticSwitch.className = "hp0";
+hapticSwitch.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+document.body.appendChild(hapticSwitch);
 }
-hapticEl.click();
+hapticSwitch.click();
 } catch (_) {}
 }
-let AC = null,
-wake = null;
+let audioContext = null,
+wakeLock = null;
 function ensureAudio() {
 try {
-if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
-if (AC.state === "suspended") AC.resume();
+if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+if (audioContext.state === "suspended") audioContext.resume();
 } catch (_) {}
 }
 async function wakeOn() {
 try {
-if ("wakeLock" in navigator && !wake) wake = await navigator.wakeLock.request("screen");
+if ("wakeLock" in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request("screen");
 } catch (_) {}
 }
 function wakeOff() {
 try {
-if (wake) wake.release();
+if (wakeLock) wakeLock.release();
 } catch (_) {}
-wake = null;
+wakeLock = null;
 }
 try {
 if (navigator.audioSession) navigator.audioSession.type = "ambient";
 } catch (_) {}
 setInterval(() => {
 try {
-if (AC && AC.state === "running") AC.suspend();
+if (audioContext && audioContext.state === "running") audioContext.suspend();
 } catch (_) {}
 }, 2500);
 try {
 localStorage.removeItem("nitfit:rest");
 } catch (_) {}
-let IWAU = false;
-function iwUnlockAudio() {
-if (IWAU) return;
-IWAU = true;
+let audioUnlocked = false;
+function unlockAudio() {
+if (audioUnlocked) return;
+audioUnlocked = true;
 try {
 if (navigator.audioSession) navigator.audioSession.type = "ambient";
 } catch (_) {}
 try {
 ensureAudio();
-if (!AC) return;
-const b = AC.createBuffer(1, 1, 22050),
-src = AC.createBufferSource();
+if (!audioContext) return;
+const b = audioContext.createBuffer(1, 1, 22050),
+src = audioContext.createBufferSource();
 src.buffer = b;
-src.connect(AC.destination);
+src.connect(audioContext.destination);
 src.start(0);
 } catch (_) {}
 }
-document.addEventListener("touchend", iwUnlockAudio, { once: true, passive: true });
-document.addEventListener("click", iwUnlockAudio, { once: true });
+document.addEventListener("touchend", unlockAudio, { once: true, passive: true });
+document.addEventListener("click", unlockAudio, { once: true });
 function beep() {
 try {
 if (navigator.audioSession) navigator.audioSession.type = "ambient";
-iwUnlockAudio();
+unlockAudio();
 ensureAudio();
-if (!AC) return;
-const now = AC.currentTime,
+if (!audioContext) return;
+const now = audioContext.currentTime,
 vol = S.settings.vol == null ? 1 : S.settings.vol;
 if (!vol) return;
 [
@@ -1897,48 +1901,48 @@ if (!vol) return;
 [0.24, 2093],
 ].forEach(([dt, f]) => {
 [1, 2].forEach(h => {
-const o = AC.createOscillator(),
-g = AC.createGain();
+const o = audioContext.createOscillator(),
+g = audioContext.createGain();
 o.type = "sine";
 o.frequency.value = f * h;
 const pk = (h === 1 ? 0.55 : 0.12) * vol;
 g.gain.setValueAtTime(0.0001, now + dt);
 g.gain.exponentialRampToValueAtTime(pk, now + dt + 0.012);
 g.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.55);
-o.connect(g).connect(AC.destination);
+o.connect(g).connect(audioContext.destination);
 o.start(now + dt);
 o.stop(now + dt + 0.6);
 });
 });
 } catch (_) {}
 }
-function cdTone(go) {
+function countdownTone(go) {
 if (!setOn("cdBeep", true)) return;
 try {
 ensureAudio();
-if (!AC) return;
+if (!audioContext) return;
 const vol = S.settings.vol == null ? 1 : S.settings.vol;
 if (!vol) return;
-const now = AC.currentTime,
+const now = audioContext.currentTime,
 f = go ? 1567.98 : 1046.5,
 len = go ? 0.42 : 0.16;
 [1, 2].forEach(h => {
-const o = AC.createOscillator(),
-g = AC.createGain();
+const o = audioContext.createOscillator(),
+g = audioContext.createGain();
 o.type = "sine";
 o.frequency.value = f * h;
 g.gain.setValueAtTime(0.0001, now);
 g.gain.exponentialRampToValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + 0.008);
 g.gain.setValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + len * 0.45);
 g.gain.exponentialRampToValueAtTime(0.0001, now + len);
-o.connect(g).connect(AC.destination);
+o.connect(g).connect(audioContext.destination);
 o.start(now);
 o.stop(now + len + 0.02);
 });
 } catch (_) {}
 }
-const HPON = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
-function hpAdd(root) {
+const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
+function addHapticLabels(root) {
 if (!root.querySelectorAll) return;
 const L = root.matches && root.matches("[data-a]") ? [root] : [];
 root.querySelectorAll("[data-a]").forEach(e => L.push(e));
@@ -1966,18 +1970,19 @@ e.classList.add("hph");
 h.insertBefore(l, (h !== e && h.querySelector(":scope > .e6-x")) || null);
 }); // in edit mode the minus stays on top of its card's label
 }
-if (HPON) {
+if (hapticsWork) {
 const de = document.documentElement,
 on = () => de.classList.toggle("hpoff", !!S && !setOn("vibe", true));
 new MutationObserver(M => {
 for (const m of M)
 if (m.target.nodeType === 1 && m.target.className !== "hp") {
-if (m.target.matches("[data-a]")) hpAdd(m.target);
+if (m.target.matches("[data-a]")) addHapticLabels(m.target);
 for (const n of m.addedNodes)
-if (n.nodeType === 1 && n.className !== "hp") hpAdd(n.parentElement && n.parentElement.matches("[data-a]") ? n.parentElement : n);
+if (n.nodeType === 1 && n.className !== "hp")
+addHapticLabels(n.parentElement && n.parentElement.matches("[data-a]") ? n.parentElement : n);
 }
 }).observe(document.body, { childList: true, subtree: true });
-hpAdd(document.body);
+addHapticLabels(document.body);
 on();
 {
 const _t = ACT.setTog;
@@ -2021,7 +2026,7 @@ break;
 }
 if (q === b && x.className !== "hp") break;
 }
-HAPTAP = Date.now();
+lastHapticTap = Date.now();
 {
 const r = b.getBoundingClientRect(),
 X = e.clientX,
@@ -2055,21 +2060,21 @@ screenY: e.screenY,
 true
 );
 }
-let SHEET = null;
+let openSheetName = null;
 function openSheet(title, sub, html, opts) {
 opts = opts || {};
 const sh = $("#sheet"),
 body = $(".sbody", sh),
 name = opts.name || title,
 wasOpen = sh.classList.contains("on"),
-goingBack = SHBACK;
-html = n6sheetTone(html);
+goingBack = sheetGoingBack;
+html = colorSheet(html);
 document.body.classList.toggle("pzgray", name === "iwpause");
 sh.classList.toggle("pz", name === "iwpause");
-if (!goingBack && wasOpen && SHCUR && SHEET && name !== SHEET) SHSTK.push(SHCUR);
-if (!wasOpen) SHSTK = [];
-SHCUR = [title, sub, html, opts];
-SHEET = name;
+if (!goingBack && wasOpen && currentSheet && openSheetName && name !== openSheetName) sheetStack.push(currentSheet);
+if (!wasOpen) sheetStack = [];
+currentSheet = [title, sub, html, opts];
+openSheetName = name;
 sh.classList.toggle("tall", !!opts.tall);
 sh.classList.toggle("ios", !!opts.ios);
 if (opts.titleHtml) $(".shd h3", sh).innerHTML = opts.titleHtml;
@@ -2083,7 +2088,7 @@ sh.style.transform = "";
 $("#scrim").classList.add("on");
 sh.classList.add("on");
 if (opts.bottom) body.scrollTop = body.scrollHeight;
-ringAnim(body);
+runRings(body);
 sh.classList.toggle("lst", name === "iwlist" && !goingBack && !wasOpen);
 if (name === "iwlist") $$("#sheet .iw-lr").forEach((b, k) => b.style.setProperty("--k", k));
 if (!wasOpen && !goingBack && opts.tall) {
@@ -2098,17 +2103,17 @@ if (name === "iwdel") sh.classList.add("pz", "pzd");
 else sh.classList.remove("pzd");
 sh.classList.toggle("ntn", name === "note");
 sh.dataset.n = opts.name || "";
-sh.classList.toggle("stk", SHSTK.length > 0 && opts.name !== "sspick"); // the back arrow; Superset has none
-sh.classList.toggle("mid", IWMID.includes(name));
+sh.classList.toggle("stk", sheetStack.length > 0 && opts.name !== "sspick"); // the back arrow; Superset has none
+sh.classList.toggle("mid", HALF_SHEETS.includes(name));
 }
 function closeSheet() {
 $("#sheet").classList.remove("mid");
 document.body.classList.remove("pzgray");
-SHSTK = [];
-SHCUR = null;
-N4WQ = null;
-SHEET = null;
-if (GP) gpClose();
+sheetStack = [];
+currentSheet = null;
+rulerSheet = null;
+openSheetName = null;
+if (numberPad) closeNumberPad();
 $("#sheet").classList.remove("on");
 $("#scrim").classList.remove("on");
 $("#sheet").style.transform = "";
@@ -2145,18 +2150,18 @@ if (dy > 110) closeSheet();
 else sh.style.transform = "";
 });
 })();
-let SHSTK = [],
-SHCUR = null,
-SHBACK = false;
+let sheetStack = [],
+currentSheet = null,
+sheetGoingBack = false;
 ACT.closeSheet = () => closeSheet();
 ACT.sheetBack = () => {
-const p = SHSTK.pop();
+const p = sheetStack.pop();
 if (!p) return closeSheet();
-SHBACK = true;
+sheetGoingBack = true;
 try {
 openSheet.apply(null, p);
 } finally {
-SHBACK = false;
+sheetGoingBack = false;
 }
 haptic();
 };
@@ -2172,35 +2177,35 @@ function closeDialog() {
 $("#dlg").classList.remove("on");
 }
 ACT.closeDialog = closeDialog;
-const N4V = {};
+const PAGE_VIEWS = {};
 function blurAll() {
 const a = document.activeElement;
 if (a && a !== document.body && a.blur && !(a.closest && a.closest("#sheet"))) a.blur();
 }
-const PANE = {};
-let PGEN = 1,
-TABSW = false,
-PWT = 0,
-PTOUCH = 0;
+const tabPanes = {};
+let drawGeneration = 1,
+tabSwitching = false,
+paneWarmTimer = 0,
+lastTouch = 0;
 ["touchstart", "touchmove", "touchend"].forEach(k =>
 document.addEventListener(
 k,
 () => {
-PTOUCH = Date.now();
+lastTouch = Date.now();
 },
 { passive: true }
 )
 );
-const paneOk = p => !!p && p.__gen === PGEN && p.__ev === EV.length && p.__day === today();
-function paneOf(t) {
-let p = PANE[t];
+const paneIsFresh = p => !!p && p.__gen === drawGeneration && p.__ev === EV.length && p.__day === today();
+function paneFor(t) {
+let p = tabPanes[t];
 if (!p) {
 p = document.createElement("div");
 p.className = "scr tpane tpark";
 p.__tab = t;
-PANE[t] = p;
+tabPanes[t] = p;
 $("#main").after(p);
-bindCompact(p);
+foldOnScroll(p);
 }
 return p;
 }
@@ -2210,11 +2215,11 @@ old = cur.__tab;
 if (old === t) return cur;
 if (!old) {
 cur.__tab = t;
-PANE[t] = cur;
+tabPanes[t] = cur;
 cur.classList.add("tpane");
 return cur;
 }
-const p = paneOf(t);
+const p = paneFor(t);
 cur.__y = cur.scrollTop;
 cur.id = "";
 cur.classList.add("tpark");
@@ -2223,27 +2228,27 @@ p.classList.remove("tpark");
 if (p.__y != null) p.scrollTop = p.__y;
 return p;
 }
-const paneHTML = t => (t === "dashboard" ? vDash4() : t === "workout" ? vWorkout5() : vProgress());
-const vProgress = () => '<div class="n4"></div>'; // the Progress tab stays in the bar, its page is empty until the new design is picked
+const paneHTML = t => (t === "dashboard" ? dashboardHtml() : t === "workout" ? workoutTabHtml() : progressTabHtml());
+const progressTabHtml = () => '<div class="n4"></div>'; // the Progress tab stays in the bar, its page is empty until the new design is picked
 function paneFill(p, t) {
 p.innerHTML = paneHTML(t);
 p.dataset.tab = t;
-p.__gen = PGEN;
+p.__gen = drawGeneration;
 p.__ev = EV.length;
 p.__day = today();
 }
 function paneWarm() {
-clearTimeout(PWT);
-PWT = setTimeout(function go() {
-if (document.hidden || Date.now() - PTOUCH < 700 || SHEET || LG.run || document.body.classList.contains("ringing")) {
-PWT = setTimeout(go, 500);
+clearTimeout(paneWarmTimer);
+paneWarmTimer = setTimeout(function go() {
+if (document.hidden || Date.now() - lastTouch < 700 || openSheetName || tabGlass.run || document.body.classList.contains("ringing")) {
+paneWarmTimer = setTimeout(go, 500);
 return;
 }
-const t = ["workout", "levels", "dashboard"].find(x => x !== TAB && !paneOk(PANE[x]) && !(PANE[x] || {}).__bad);
+const t = ["workout", "levels", "dashboard"].find(x => x !== TAB && !paneIsFresh(tabPanes[x]) && !(tabPanes[x] || {}).__bad);
 if (!t) return;
 const now = TAB,
 cur = $("#main"),
-p = paneOf(t);
+p = paneFor(t);
 try {
 cur.id = "";
 p.id = "main";
@@ -2251,7 +2256,7 @@ TAB = t;
 paneFill(p, t);
 } catch (e) {
 console.error(e);
-p.__gen = PGEN;
+p.__gen = drawGeneration;
 p.__ev = -1;
 p.__bad = 1;
 } finally {
@@ -2259,59 +2264,59 @@ TAB = now;
 p.id = "";
 cur.id = "main";
 }
-PWT = setTimeout(go, 350);
+paneWarmTimer = setTimeout(go, 350);
 }, 900);
 }
 function render() {
-if (!TABSW) PGEN++;
-PGLOOK = !PAGE || LOOKPG.test(PAGE.kind);
+if (!tabSwitching) drawGeneration++;
+homeStillSame = !PAGE || LOOK_ONLY_PAGES.test(PAGE.kind);
 blurAll();
-if (GP && !SHEET) gpClose();
+if (numberPad && !openSheetName) closeNumberPad();
 if (!isStandalone() && !/dev/.test(location.search)) {
-$("#main").innerHTML = vInstall();
+$("#main").innerHTML = installPageHtml();
 $("#tabs").hidden = true;
 return;
 }
 const m = paneShow(TAB),
-keep = m.dataset.tab === TAB ? m.scrollTop : SCROLL[TAB] || 0,
-ok = TABSW && paneOk(m);
+keep = m.dataset.tab === TAB ? m.scrollTop : tabScroll[TAB] || 0,
+ok = tabSwitching && paneIsFresh(m);
 m.classList.toggle("tseen", ok);
 if (!ok) {
 paneFill(m, TAB);
 m.scrollTop = keep;
 }
-ringAnim(m); // a tab that was already there doesn't raise its bars again, like Apple's
+runRings(m); // a tab that was already there doesn't raise its bars again, like Apple's
 m.__sc = null;
-edgeBind(m);
+watchScrollEdge(m);
 paneWarm();
-LASTY = m.scrollTop;
-ACC = 0;
-FOLDLOCK = Date.now() + 400;
+lastScrollY = m.scrollTop;
+scrollTravel = 0;
+foldLockedUntil = Date.now() + 400;
 if (keep < 40) document.body.classList.remove("tsmall");
 $$("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB));
-tabsPill();
+placeTabPill();
 renderPage();
-iwFold();
-if (TAB === "dashboard") n7warm();
+syncFoldedTab();
+if (TAB === "dashboard") warmCardPictures();
 }
 function renderPage(keepScroll) {
 if (PAGE && PAGE.kind === "log" && !activeSession()) {
 PAGE = null;
-STACK = [];
+pageStack = [];
 } // the workout is over
-IWRC++;
-if (!PAGE && N4PSRET) {
-const v = N4PSRET;
+renderCount++;
+if (!PAGE && profileToReturnTo) {
+const v = profileToReturnTo;
 setTimeout(() => {
-if (N4PSRET === v && !PAGE) N4PSRET = null;
+if (profileToReturnTo === v && !PAGE) profileToReturnTo = null;
 }, 0);
 }
 const pg = $("#page"),
 y = pg.scrollTop,
 K = PAGE && PAGE.kind;
 blurAll();
-if (KP && K !== "log") {
-KP = null;
+if (setPad && K !== "log") {
+setPad = null;
 document.body.classList.remove("kpon");
 $("#kp").classList.remove("on");
 }
@@ -2320,61 +2325,61 @@ pg.classList.toggle("on", !!PAGE);
 $("#tabs").hidden = !!PAGE;
 if (PAGE) {
 pg.innerHTML = K.startsWith("n4")
-? vPage4(K)
+? homePageHtml(K)
 : K === "preview"
-? vPreview(PAGE.dayKey)
+? dayPreviewHtml(PAGE.dayKey)
 : K === "log"
-? vLog()
+? workoutHtml()
 : K === "muscle"
-? vMuscle(PAGE.m)
+? musclePageHtml(PAGE.m)
 : K === "wsum"
-? vWSum(PAGE.id)
+? summaryPageHtml(PAGE.id)
 : K === "wlog"
-? vWLog(PAGE.id)
+? workoutPageHtml(PAGE.id)
 : "";
 pg.dataset.c = K === "muscle" ? "bd" : "";
 }
-paintMini();
+drawMiniPlayer();
 if (PAGE) {
-rsgBind(pg);
-ringAnim(pg);
-edgeBind(pg);
+bindPlainSwitch(pg);
+runRings(pg);
+watchScrollEdge(pg);
 if (keepScroll) pg.scrollTop = y;
 if (K === "log" && setOn("keepAlive")) wakeOn();
 if (K === "n4weighin") {
 PAGE.wv = null;
-n4wtop();
-n4wiMount();
+updateWeighInTop();
+mountWeighIn();
 }
 if (K === "wsum") pg.scrollTop = 0;
-if (K === "wlog") wlNav();
-} else if (!IWFALL) pg.classList.remove("vup");
-iwPortal();
-requestAnimationFrame(iwStack);
-iwClkGo();
-n6wpause();
+if (K === "wlog") updateWorkoutNav();
+} else if (!workoutFalling) pg.classList.remove("vup");
+moveBarOutside();
+requestAnimationFrame(layStacks);
+runBarClock();
+pauseHiddenSky();
 }
-const LOOKPG = /^n4(score|sets|ex|workouts|mon|scale|wgrp|m_\w+|h_.+)$|^wlog$/;
-let PGLOOK = true;
-const homeSame = () => {
-const ok = PGLOOK && paneOk($("#main")) && $("#main").dataset.tab === TAB;
-PGLOOK = true;
+const LOOK_ONLY_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|m_\w+|h_.+)$|^wlog$/;
+let homeStillSame = true;
+const homeUnchanged = () => {
+const ok = homeStillSame && paneIsFresh($("#main")) && $("#main").dataset.tab === TAB;
+homeStillSame = true;
 return ok;
 };
 function openPage(p) {
 const from = PAGE,
 pg = $("#page");
-if (from && N7KEEP.test(from.kind)) {
-from._dom = n7away(pg);
+if (from && KEPT_PAGES.test(from.kind)) {
+from._dom = putPageAside(pg);
 from._y = from._dom.y;
 } // keep the page as it stands, so back is instant
 else if (from) from.__snap = { h: pg.innerHTML, y: pg.scrollTop, c: pg.dataset.c || "" }; // a picture of it for the swipe back
-n6openTone(p);
-if (/^n4h_/.test(p.kind || "") && N4ST[p.kind]) N4ST[p.kind].avg = false;
-if (!LOOKPG.test(p.kind)) PGLOOK = false;
-if (from) STACK.push(from);
+toneWhenOpening(p);
+if (/^n4h_/.test(p.kind || "") && graphStates[p.kind]) graphStates[p.kind].avg = false;
+if (!LOOK_ONLY_PAGES.test(p.kind)) homeStillSame = false;
+if (from) pageStack.push(from);
 else {
-SCROLL[TAB] = $("#main").scrollTop;
+tabScroll[TAB] = $("#main").scrollTop;
 pg.__slideAt = Date.now();
 }
 PAGE = p;
@@ -2384,24 +2389,24 @@ renderPage();
 }
 ACT.pageBack = () => {
 const pg = $("#page");
-underHide();
-if (PAGE && PAGE._r0 && N4ST[PAGE.kind]) N4ST[PAGE.kind].r = PAGE._r0; // a page that was opened for one day goes back to its own range
-const usable = n7ok(STACK[STACK.length - 1]);
-PAGE = STACK.pop() || null;
+hidePageUnderneath();
+if (PAGE && PAGE._r0 && graphStates[PAGE.kind]) graphStates[PAGE.kind].r = PAGE._r0; // a page that was opened for one day goes back to its own range
+const usable = isKeptPage(pageStack[pageStack.length - 1]);
+PAGE = pageStack.pop() || null;
 pg.scrollTop = 0;
 const kept = PAGE && PAGE._dom;
 if (kept) PAGE._dom = null;
-if (usable) n7putBack(kept);
+if (usable) putPageBack(kept);
 else {
 if (kept) kept.h.remove();
 renderPage();
 }
-if (!PAGE && !homeSame()) {
+if (!PAGE && !homeUnchanged()) {
 const y = $("#main").scrollTop;
 render();
 $("#main").scrollTop = y;
 }
-if (!PAGE && N4PSRET) n4psOpen(N4PSRET); // back to the Profile sheet it was opened from
+if (!PAGE && profileToReturnTo) openProfile(profileToReturnTo); // back to the Profile sheet it was opened from
 if (PAGE && PAGE._y && /^n4(sets|ex|workouts|mon|scale|wgrp|m_\w+)$/.test(PAGE.kind)) {
 pg.querySelectorAll(".n4-list").forEach(l => {
 l.style.contentVisibility = "visible";
@@ -2410,7 +2415,7 @@ pg.scrollTop = PAGE._y;
 }
 if (usable) {
 pg.scrollTop = kept.y;
-if (/^n4h_/.test(PAGE.kind)) requestAnimationFrame(iwStack);
+if (/^n4h_/.test(PAGE.kind)) requestAnimationFrame(layStacks);
 }
 };
 const nav = (title, right) =>
@@ -2421,25 +2426,14 @@ esc(title) +
 "</h3>" +
 (right || '<span style="width:44px"></span>') +
 "</div>";
-function vInstall() {
+function installPageHtml() {
 return (
 '<div class="head"><div class="title">NitFit</div></div><div class="body-pad"><div class="card" style="padding:18px;margin-top:16px"><b>Open NitFit from its own icon.</b>' +
 '<ol class="ol" style="margin-top:10px"><li>Tap <b>Share</b> at the bottom of Safari.</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>NitFit</b> from the new icon.</li></ol></div></div>'
 );
 }
-function head(title, eyebrow, icons) {
-return (
-'<div class="head">' +
-(eyebrow ? '<div class="eyebrow">' + esc(eyebrow) + "</div>" : "") +
-'<div class="trow"><div class="title">' +
-esc(title) +
-'</div><div class="icons">' +
-(icons || "") +
-"</div></div>"
-);
-}
-let RINGT = 0;
-function ringAnim(root) {
+let ringTimer = 0;
+function runRings(root) {
 const list = (root || document).querySelectorAll("svg.dsv[data-f]");
 if (!list.length) return;
 let any = false;
@@ -2455,12 +2449,12 @@ if (bg) bg.style.transform = "rotate(calc(" + sv.dataset.rot + "deg * var(--rg))
 });
 if (!any) return;
 document.body.classList.add("ringing");
-clearTimeout(RINGT);
-RINGT = setTimeout(() => document.body.classList.remove("ringing"), 1050);
+clearTimeout(ringTimer);
+ringTimer = setTimeout(() => document.body.classList.remove("ringing"), 1050);
 const wait = root && root.__slideAt ? Math.max(0, 380 - (Date.now() - root.__slideAt)) : 0;
 if (wait) {
-clearTimeout(RINGT);
-RINGT = setTimeout(() => document.body.classList.remove("ringing"), 1050 + wait);
+clearTimeout(ringTimer);
+ringTimer = setTimeout(() => document.body.classList.remove("ringing"), 1050 + wait);
 }
 setTimeout(
 () =>
@@ -2478,22 +2472,22 @@ if (arc || bg) sv.style.setProperty("--rg", 1);
 wait
 );
 }
-function edgeBind(el) {
-if (el.__edge) return edgeTick(el);
+function watchScrollEdge(el) {
+if (el.__edge) return updateScrollEdge(el);
 el.__edge = 1;
-el.addEventListener("scroll", () => edgeTick(el), { passive: true });
-edgeTick(el);
+el.addEventListener("scroll", () => updateScrollEdge(el), { passive: true });
+updateScrollEdge(el);
 }
-function edgeTick(el) {
+function updateScrollEdge(el) {
 const on = el.scrollTop > 6;
 if (el.__sc === on) return; // nothing changed, so touch nothing
 el.__sc = on;
 el.classList.toggle("scrolled", on);
 document.body.classList.toggle("anyscroll", on);
 }
-const N7KEEP = /^n4(score|sets|ex|workouts|mon|scale|wgrp|steps|sleep|m_\w+|h_.+)$|^wlog$/;
-const n7ok = p => !!(p && p._dom && p._dom.ev === EV.length && p._dom.gen === PGEN && p._dom.day === today());
-function n7away(pg) {
+const KEPT_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|steps|sleep|m_\w+|h_.+)$|^wlog$/;
+const isKeptPage = p => !!(p && p._dom && p._dom.ev === EV.length && p._dom.gen === drawGeneration && p._dom.day === today());
+function putPageAside(pg) {
 const h = document.createElement("div");
 h.id = "page";
 h.className = "scr on pg-under";
@@ -2505,48 +2499,48 @@ pg.querySelectorAll(".n4-list").forEach(l => {
 l.style.contentVisibility = "visible";
 }); // real heights, so it stands at the same spot
 while (pg.firstChild) h.appendChild(pg.firstChild);
-return { h, y, ev: EV.length, gen: PGEN, day: today() };
+return { h, y, ev: EV.length, gen: drawGeneration, day: today() };
 }
-function n7putBack(D) {
+function putPageBack(D) {
 const pg = $("#page");
 pg.textContent = "";
 while (D.h.firstChild) pg.appendChild(D.h.firstChild);
 D.h.remove();
 pg.dataset.c = D.h.dataset.c;
-edgeBind(pg);
-n6wpause();
+watchScrollEdge(pg);
+pauseHiddenSky();
 }
-let UNDER = null; // the page behind the one that is being dragged away
-function underHide() {
-if (UNDER) {
-UNDER.remove();
-UNDER = null;
+let pageUnderneath = null; // the page behind the one that is being dragged away
+function hidePageUnderneath() {
+if (pageUnderneath) {
+pageUnderneath.remove();
+pageUnderneath = null;
 }
 }
 if (window.MutationObserver)
 new MutationObserver(() => {
 const pg = $("#page"),
 m = /translateX\(([\d.]+)px\)/.exec(pg.style.transform || ""),
-prev = STACK[STACK.length - 1],
-kept = n7ok(prev) && prev._dom;
-if (!m || !PAGE || !prev || !(kept || prev.__snap)) return underHide();
-if (!UNDER && kept) {
-UNDER = kept.h;
-pg.after(UNDER);
-UNDER.scrollTop = kept.y;
+prev = pageStack[pageStack.length - 1],
+kept = isKeptPage(prev) && prev._dom;
+if (!m || !PAGE || !prev || !(kept || prev.__snap)) return hidePageUnderneath();
+if (!pageUnderneath && kept) {
+pageUnderneath = kept.h;
+pg.after(pageUnderneath);
+pageUnderneath.scrollTop = kept.y;
 } // the kept page itself where there is one
-if (!UNDER) {
-UNDER = document.createElement("div");
-UNDER.className = "scr pg-under";
-UNDER.setAttribute("aria-hidden", "true");
-UNDER.dataset.c = prev.__snap.c;
-UNDER.innerHTML = prev.__snap.h.replace(/\sid="[^"]*"/g, "");
-pg.parentNode.insertBefore(UNDER, pg);
-UNDER.scrollTop = prev.__snap.y;
+if (!pageUnderneath) {
+pageUnderneath = document.createElement("div");
+pageUnderneath.className = "scr pg-under";
+pageUnderneath.setAttribute("aria-hidden", "true");
+pageUnderneath.dataset.c = prev.__snap.c;
+pageUnderneath.innerHTML = prev.__snap.h.replace(/\sid="[^"]*"/g, "");
+pg.parentNode.insertBefore(pageUnderneath, pg);
+pageUnderneath.scrollTop = prev.__snap.y;
 }
 const x = Math.min(1, +m[1] / (pg.clientWidth || innerWidth));
-UNDER.style.transform = "translateX(" + -28 * (1 - x) + "%)";
-UNDER.style.setProperty("--dim", String(0.38 * (1 - x)));
+pageUnderneath.style.transform = "translateX(" + -28 * (1 - x) + "%)";
+pageUnderneath.style.setProperty("--dim", String(0.38 * (1 - x)));
 }).observe($("#page"), { attributes: true, attributeFilter: ["style"] });
 if (/slowmo/.test(location.search)) {
 const _an = Element.prototype.animate;
@@ -2560,11 +2554,16 @@ return a;
 }
 ACT.tab = el => {
 const t = el.dataset.tab;
-if (E6) {
-if (t === TAB) return E6.s.scrollTo({ top: 0, behavior: n6still() ? "auto" : "smooth" });
+if (editing) {
+if (t === TAB) return editing.s.scrollTo({ top: 0, behavior: wantsNoMotion() ? "auto" : "smooth" });
 ACT.e6done();
-} // edit mode is open SCROLL[TAB] = $("#main").scrollTop; if (t === TAB) { $("#main").scrollTo({ top: 0, behavior: "smooth" }); return; }
-const bs = tabBtns(),
+} // edit mode is open
+tabScroll[TAB] = $("#main").scrollTop;
+if (t === TAB) {
+$("#main").scrollTo({ top: 0, behavior: "smooth" });
+return;
+}
+const bs = tabButtons(),
 from = bs.findIndex(b => b.classList.contains("on")),
 to = bs.indexOf(el),
 cen = b => b.offsetLeft + b.offsetWidth / 2;
@@ -2572,25 +2571,25 @@ TAB = t;
 if (!el._glass) haptic();
 $$("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB));
 const fade = () => {
-TABSW = true;
+tabSwitching = true;
 try {
 render();
 } finally {
-TABSW = false;
+tabSwitching = false;
 }
 };
 if (el._glass) {
 fade();
 return;
 }
-if (to >= 0 && lgOk()) {
-LG.run = true;
-LG.rid = (LG.rid || 0) + 1;
-lgMsg({ t: "fly", from: from >= 0 ? from : to, to, id: LG.rid });
+if (to >= 0 && tabGlassInPlace()) {
+tabGlass.run = true;
+tabGlass.rid = (tabGlass.rid || 0) + 1;
+tellTabGlass({ t: "fly", from: from >= 0 ? from : to, to, id: tabGlass.rid });
 fade();
 return;
 }
-tabsPill();
+placeTabPill();
 requestAnimationFrame(() => setTimeout(fade, 0));
 };
 document.addEventListener("click", e => {
@@ -2616,11 +2615,11 @@ toast(er.message || "Could not read that file");
 e.target.value = "";
 });
 });
-let MAXH = window.innerHeight;
+let tallestHeight = window.innerHeight;
 window.addEventListener("resize", () => {
-MAXH = Math.max(MAXH, window.innerHeight);
+tallestHeight = Math.max(tallestHeight, window.innerHeight);
 });
-function fixGap() {
+function fixBottomGap() {
 if (!isStandalone() || innerHeight > innerWidth * 3 || innerWidth > innerHeight) {
 document.documentElement.style.setProperty("--vgap", "0px");
 document.documentElement.classList.remove("gapfix");
@@ -2639,39 +2638,39 @@ const g = Math.round(full - vis);
 let gap = g > 10 && g < 80 ? g : 0;
 const a = document.activeElement,
 typing = a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA");
-if (!gap && (typing || g >= 80) && fixGap.last) gap = fixGap.last;
-if (gap) fixGap.last = gap;
+if (!gap && (typing || g >= 80) && fixBottomGap.last) gap = fixBottomGap.last;
+if (gap) fixBottomGap.last = gap;
 document.documentElement.style.setProperty("--vgap", gap + "px");
 document.documentElement.classList.toggle("gapfix", gap > 0);
 }
-fixGap();
-addEventListener("resize", () => setTimeout(fixGap, 60));
-addEventListener("orientationchange", () => setTimeout(fixGap, 300));
-[50, 250, 700, 1500, 3000].forEach(t => setTimeout(fixGap, t));
+fixBottomGap();
+addEventListener("resize", () => setTimeout(fixBottomGap, 60));
+addEventListener("orientationchange", () => setTimeout(fixBottomGap, 300));
+[50, 250, 700, 1500, 3000].forEach(t => setTimeout(fixBottomGap, t));
 document.documentElement.classList.add("barwait");
 setTimeout(() => {
-fixGap();
+fixBottomGap();
 requestAnimationFrame(() => {
 document.documentElement.classList.remove("barwait");
 });
 }, 320);
 addEventListener("pageshow", () => {
-fixGap();
-setTimeout(fixGap, 300);
+fixBottomGap();
+setTimeout(fixBottomGap, 300);
 });
 document.addEventListener("visibilitychange", () => {
 if (document.visibilityState === "visible") {
-fixGap();
-setTimeout(fixGap, 300);
-setTimeout(fixGap, 1000);
+fixBottomGap();
+setTimeout(fixBottomGap, 300);
+setTimeout(fixBottomGap, 1000);
 }
 });
-if (window.visualViewport) visualViewport.addEventListener("resize", () => setTimeout(fixGap, 60));
+if (window.visualViewport) visualViewport.addEventListener("resize", () => setTimeout(fixBottomGap, 60));
 function healViewport(force) {
 const a = document.activeElement;
 if (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) return;
 window.scrollTo(0, 0);
-if (!force && window.innerHeight >= MAXH - 4) return;
+if (!force && window.innerHeight >= tallestHeight - 4) return;
 const els = [$("#main"), $("#page")],
 ys = els.map(e => e.scrollTop);
 els.forEach(e => {
@@ -2693,49 +2692,49 @@ if (window.visualViewport) visualViewport.addEventListener("resize", () => setTi
 document.addEventListener("visibilitychange", () => {
 if (document.visibilityState === "visible") setTimeout(() => healViewport(true), 200);
 });
-let LASTY = 0,
-ACC = 0,
-FOLDLOCK = 0;
-function setFold(on) {
+let lastScrollY = 0,
+scrollTravel = 0,
+foldLockedUntil = 0;
+function foldTabBar(on) {
 if (document.body.classList.contains("tsmall") === on) return;
 document.body.classList.toggle("tsmall", on);
-FOLDLOCK = Date.now() + 280;
-ACC = 0;
+foldLockedUntil = Date.now() + 280;
+scrollTravel = 0;
 }
-function bindCompact(m) {
+function foldOnScroll(m) {
 m.addEventListener(
 "scroll",
 () => {
 if (m.id !== "main") return;
 const y = m.scrollTop,
 max = m.scrollHeight - m.clientHeight,
-dy = y - LASTY;
-LASTY = y;
+dy = y - lastScrollY;
+lastScrollY = y;
 if (y <= 0 || y >= max - 1) {
-ACC = 0;
-if (y <= 0) setFold(false);
+scrollTravel = 0;
+if (y <= 0) foldTabBar(false);
 return;
 }
 if (y < 40) {
-ACC = 0;
-return setFold(false);
+scrollTravel = 0;
+return foldTabBar(false);
 }
 if (Math.abs(dy) > 160) {
-ACC = 0;
+scrollTravel = 0;
 return;
 }
-if (ACC > 0 !== dy > 0 && Math.abs(dy) < 4) return;
-ACC = ACC > 0 === dy > 0 ? ACC + dy : dy;
-if (Date.now() < FOLDLOCK) return;
-if (ACC > 36 && y > 100) setFold(true);
-else if (ACC < -28) setFold(false);
+if (scrollTravel > 0 !== dy > 0 && Math.abs(dy) < 4) return;
+scrollTravel = scrollTravel > 0 === dy > 0 ? scrollTravel + dy : dy;
+if (Date.now() < foldLockedUntil) return;
+if (scrollTravel > 36 && y > 100) foldTabBar(true);
+else if (scrollTravel < -28) foldTabBar(false);
 },
 { passive: true }
 );
 }
 document.addEventListener("keydown", e => {
 if (e.key !== "f" || !/dev/.test(location.search) || (e.target.closest && e.target.closest("input,textarea"))) return;
-setFold(!document.body.classList.contains("tsmall"));
+foldTabBar(!document.body.classList.contains("tsmall"));
 });
 (() => {
 const vv = window.visualViewport;
@@ -2760,12 +2759,12 @@ sh.__kb23 = 0;
 vv.addEventListener("resize", fit);
 vv.addEventListener("scroll", fit);
 })();
-let TABDRAG = null,
-TABEATCLICK = false,
-TABX = null,
-LENST = 0;
-const tabBtns = () => $$("#tabs .tcap > button[data-tab]");
-function pillTo(b, jump) {
+let tabDrag = null,
+swallowTabClick = false,
+pillX = null,
+lensTimer = 0;
+const tabButtons = () => $$("#tabs .tcap > button[data-tab]");
+function movePill(b, jump) {
 const pill = $("#tabs .pill");
 if (!pill || !b) return;
 if (jump) pill.style.transition = "none";
@@ -2776,10 +2775,10 @@ pill.offsetWidth;
 pill.style.transition = "";
 }
 }
-function lensBuild() {
+function buildLens() {
 const row = $("#tabs .lrow");
 if (!row) return;
-row.innerHTML = tabBtns()
+row.innerHTML = tabButtons()
 .map(
 b =>
 '<span style="left:' +
@@ -2796,11 +2795,11 @@ b.innerHTML +
 )
 .join("");
 }
-function lensAt(cx) {
+function placeLens(cx) {
 const cap = $("#tabs .tcap"),
 L = $("#tabs .lens"),
 row = $("#tabs .lrow"),
-b0 = tabBtns()[0];
+b0 = tabButtons()[0];
 if (!L || !b0) return;
 const W = cap.offsetWidth,
 H = cap.offsetHeight,
@@ -2839,7 +2838,7 @@ LH / 2 +
 ) +
 '")'
 );
-tabBtns().forEach(b => {
+tabButtons().forEach(b => {
 b.style.setProperty("--ox", b.offsetLeft + "px");
 b.style.setProperty("--oy", b.offsetTop + "px");
 });
@@ -2849,47 +2848,47 @@ row.style.height = H + "px";
 row.style.transformOrigin = cx.toFixed(1) + "px " + H / 2 + "px";
 row.style.transform = "translate(" + (-left).toFixed(1) + "px," + (-top).toFixed(1) + "px) scale(1.12)";
 }
-function glassOn(on) {
+function startGlass(on) {
 $("#tabs").classList.toggle("held", on);
 }
-function tabsPill(noAnim) {
+function placeTabPill(noAnim) {
 const on = $("#tabs .tcap > button.on"),
 pill = $("#tabs .pill");
 if (!pill) return;
 pill.style.opacity = on ? "" : 0;
 if (!on) {
-TABX = null;
+pillX = null;
 return;
 }
 const c = on.offsetLeft + on.offsetWidth / 2,
-moved = TABX != null && Math.abs(TABX - c) > 2;
-TABX = c;
-if (noAnim || !moved) return pillTo(on, true);
+moved = pillX != null && Math.abs(pillX - c) > 2;
+pillX = c;
+if (noAnim || !moved) return movePill(on, true);
 pill.classList.remove("move");
 void pill.offsetWidth;
 pill.classList.add("move");
-pillTo(on);
+movePill(on);
 }
-function glassReset() {
-clearTimeout(LENST);
+function resetGlass() {
+clearTimeout(lensTimer);
 const t = $("#tabs"),
 L = $("#tabs .lens");
 if (t) t.classList.remove("held");
 if (L) L.classList.remove("on", "glide");
 }
-function tabsGlass() {
+function bindTabGlass() {
 const cap = $("#tabs .tcap");
 if (!cap || cap._glass) return;
 cap._glass = 1;
-lensWarp();
-tabsPill(true);
-lgInit();
+lensEdgeMap();
+placeTabPill(true);
+initTabGlass();
 const scale = () => cap.getBoundingClientRect().width / cap.offsetWidth;
 const local = e => (e.clientX - cap.getBoundingClientRect().left) / scale();
 const nearest = x => {
 let best = null,
 d = 1e9;
-tabBtns().forEach(b => {
+tabButtons().forEach(b => {
 const k = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
 if (k < d) {
 d = k;
@@ -2899,35 +2898,35 @@ best = b;
 return best;
 };
 const hold = () => {
-const D = TABDRAG;
+const D = tabDrag;
 if (!D || D.held) return;
 D.held = true;
-clearTimeout(LENST);
+clearTimeout(lensTimer);
 try {
 cap.setPointerCapture(D.id);
 } catch (_) {}
-lensBuild();
+buildLens();
 const L = $("#tabs .lens");
 L.classList.remove("glide");
-lensAt(D.x);
-glassOn(true);
+placeLens(D.x);
+startGlass(true);
 L.classList.add("on");
 D.hover = nearest(D.x);
 haptic();
 };
 cap.addEventListener("pointerdown", e => {
-TABDRAG = { id: e.pointerId, x0: e.clientX, x: local(e), held: false, hover: null };
-const D = TABDRAG;
-if (lgOk()) {
+tabDrag = { id: e.pointerId, x0: e.clientX, x: local(e), held: false, hover: null };
+const D = tabDrag;
+if (tabGlassInPlace()) {
 D.gl = D.held = true;
 try {
 cap.setPointerCapture(D.id);
 } catch (_) {}
-const bs = tabBtns(),
+const bs = tabButtons(),
 on = bs.findIndex(b => b.classList.contains("on"));
-LG.run = true;
-LG.rid = (LG.rid || 0) + 1;
-lgMsg({ t: "down", x: D.x, from: on >= 0 ? LG.centers[on] : D.x, on, id: LG.rid });
+tabGlass.run = true;
+tabGlass.rid = (tabGlass.rid || 0) + 1;
+tellTabGlass({ t: "down", x: D.x, from: on >= 0 ? tabGlass.centers[on] : D.x, on, id: tabGlass.rid });
 D.hover = nearest(D.x);
 haptic();
 return;
@@ -2935,11 +2934,11 @@ return;
 D.t = setTimeout(hold, 170);
 });
 cap.addEventListener("pointermove", e => {
-const D = TABDRAG;
+const D = tabDrag;
 if (!D || D.id !== e.pointerId) return;
 D.x = local(e);
 if (D.gl) {
-lgMsg({ t: "move", x: D.x });
+tellTabGlass({ t: "move", x: D.x });
 const h = nearest(D.x);
 if (h !== D.hover) {
 if (Math.abs(e.clientX - D.x0) > 6) haptic();
@@ -2953,7 +2952,7 @@ clearTimeout(D.t);
 hold();
 }
 if (!D.held) return;
-lensAt(D.x);
+placeLens(D.x);
 const h = nearest(D.x);
 if (h !== D.hover) {
 haptic();
@@ -2962,18 +2961,18 @@ D.hover = h;
 e.preventDefault();
 });
 const end = e => {
-const D = TABDRAG;
-TABDRAG = null;
+const D = tabDrag;
+tabDrag = null;
 if (!D) return;
 clearTimeout(D.t);
 if (!D.held) return;
-TABEATCLICK = true;
-setTimeout(() => (TABEATCLICK = false), 350);
+swallowTabClick = true;
+setTimeout(() => (swallowTabClick = false), 350);
 const b = nearest(D.x),
 L = $("#tabs .lens"),
 c = b.offsetLeft + b.offsetWidth / 2;
 if (D.gl) {
-lgMsg({ t: "up", idx: tabBtns().indexOf(b) });
+tellTabGlass({ t: "up", idx: tabButtons().indexOf(b) });
 if (b.dataset.tab !== TAB && !(e && e.type === "pointercancel")) {
 b._glass = 1;
 try {
@@ -2991,15 +2990,15 @@ dur = 230;
 const step = now => {
 const k = Math.min(1, (now - t0) / dur),
 e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
-lensAt(x0 + (c - x0) * e);
+placeLens(x0 + (c - x0) * e);
 if (k < 1 && $("#tabs").classList.contains("held")) requestAnimationFrame(step);
 };
 requestAnimationFrame(step);
-LENST = setTimeout(() => {
-pillTo(b, true);
-glassReset();
+lensTimer = setTimeout(() => {
+movePill(b, true);
+resetGlass();
 if (b.dataset.tab !== TAB) {
-TABX = c;
+pillX = c;
 try {
 ACT.tab(b);
 } catch (err) {
@@ -3014,37 +3013,37 @@ addEventListener(
 "pointerup",
 () =>
 setTimeout(() => {
-if (!TABDRAG) glassReset();
+if (!tabDrag) resetGlass();
 }, 400),
 true
 );
 document.addEventListener("visibilitychange", () => {
-TABDRAG = null;
-glassReset();
-if (LG.run) {
-LG.run = false;
-lgMsg({ t: "stop" });
+tabDrag = null;
+resetGlass();
+if (tabGlass.run) {
+tabGlass.run = false;
+tellTabGlass({ t: "stop" });
 $("#tabs").classList.remove("lgon");
-tabsPill(true);
+placeTabPill(true);
 }
 });
 cap.addEventListener(
 "click",
 e => {
-if (TABEATCLICK) {
+if (swallowTabClick) {
 e.stopPropagation();
 e.preventDefault();
-TABEATCLICK = false;
+swallowTabClick = false;
 }
 },
 true
 );
 window.addEventListener("resize", () => {
-lensBuild();
-tabsPill(true);
+buildLens();
+placeTabPill(true);
 });
 }
-function lensWarp() {
+function lensEdgeMap() {
 const W = 160,
 H = 100,
 c = document.createElement("canvas");
@@ -3107,8 +3106,8 @@ if (cur && e.buttons && !cur.contains(document.elementFromPoint(e.clientX, e.cli
 true
 );
 })();
-const LG = { ok: false, ready: false, run: false, M: 16 };
-function lgCore(post) {
+const tabGlass = { ok: false, ready: false, run: false, M: 16 };
+function glassEngine(post) {
 const VS =
 "attribute vec2 a;varying vec2 vP;uniform vec2 uCan;void main(){vP=(a*.5+.5)*uCan;vP.y=uCan.y-vP.y;gl_Position=vec4(a,0.,1.);}";
 const FS =
@@ -3552,11 +3551,11 @@ post({ t: "error", e: String(err) });
 }
 };
 }
-function lgSig() {
+function tabGlassSignature() {
 const cap = $("#tabs .tcap");
 if (!cap) return "";
 return (
-tabBtns()
+tabButtons()
 .map(b => {
 const i = b.querySelector(".tic"),
 l = b.querySelector(".tlb");
@@ -3569,122 +3568,122 @@ cap.offsetWidth +
 cap.offsetHeight
 );
 }
-function lgOk() {
-return !!LG.ready;
+function tabGlassInPlace() {
+return !!tabGlass.ready;
 }
-function lgCheck() {
-if (!LG.ok || LG.run || !LG.ready || document.hidden || $("#tabs").hidden) return;
-if (lgSig() !== LG.sig) lgBuild();
+function checkTabGlass() {
+if (!tabGlass.ok || tabGlass.run || !tabGlass.ready || document.hidden || $("#tabs").hidden) return;
+if (tabGlassSignature() !== tabGlass.sig) buildTabGlass();
 }
-setInterval(lgCheck, 1500);
-function lgMsg(m, transfer) {
-if (LG.worker) LG.worker.postMessage(m, transfer || []);
-else if (LG.local) LG.local(m);
+setInterval(checkTabGlass, 1500);
+function tellTabGlass(m, transfer) {
+if (tabGlass.worker) tabGlass.worker.postMessage(m, transfer || []);
+else if (tabGlass.local) tabGlass.local(m);
 }
-function lgOnMsg(m) {
+function onTabGlassMessage(m) {
 const T = $("#tabs");
-if (m.t === "ready") LG.ready = true;
+if (m.t === "ready") tabGlass.ready = true;
 else if (m.t === "shown") {
-if (LG.run && m.id === LG.rid) T.classList.add("lgon");
+if (tabGlass.run && m.id === tabGlass.rid) T.classList.add("lgon");
 } else if (m.t === "done") {
-if (m.id !== LG.rid) return;
-LG.run = false;
-const b = tabBtns().find(x => x.classList.contains("on"));
+if (m.id !== tabGlass.rid) return;
+tabGlass.run = false;
+const b = tabButtons().find(x => x.classList.contains("on"));
 if (b) {
-pillTo(b, true);
-TABX = b.offsetLeft + b.offsetWidth / 2;
+movePill(b, true);
+pillX = b.offsetLeft + b.offsetWidth / 2;
 }
 T.classList.remove("lgon");
-requestAnimationFrame(() => lgMsg({ t: "clear" }));
+requestAnimationFrame(() => tellTabGlass({ t: "clear" }));
 } else if (m.t === "error") {
 console.error("glass", m.e);
-LG.ok = LG.ready = false;
+tabGlass.ok = tabGlass.ready = false;
 T.classList.remove("lgon");
-LG.run = false;
+tabGlass.run = false;
 }
 }
-function lgInit() {
+function initTabGlass() {
 const cap = $("#tabs .tcap");
-if (!cap || LG.cv) return;
+if (!cap || tabGlass.cv) return;
 try {
 const cv = document.createElement("canvas");
 cv.className = "lgl";
 cap.appendChild(cv);
-LG.cv = cv;
+tabGlass.cv = cv;
 let done = false;
 if (cv.transferControlToOffscreen && typeof Worker === "function" && !/[?&]noworker/.test(location.search)) {
 try {
-const src = "self.LGSLOW=1;const h=(" + lgCore.toString() + ")(m=>postMessage(m));onmessage=e=>h(e.data);";
+const src = "self.LGSLOW=1;const h=(" + glassEngine.toString() + ")(m=>postMessage(m));onmessage=e=>h(e.data);";
 const w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
 const off = cv.transferControlToOffscreen();
-w.onmessage = e => lgOnMsg(e.data);
+w.onmessage = e => onTabGlassMessage(e.data);
 w.onerror = e => {
 console.error(e);
 };
 w.postMessage({ t: "init", cv: off }, [off]);
-LG.worker = w;
-LG.mode = "worker";
+tabGlass.worker = w;
+tabGlass.mode = "worker";
 done = true;
 } catch (err) {
 console.error(err);
 }
 }
 if (!done) {
-const h = lgCore(m => setTimeout(() => lgOnMsg(m), 0));
+const h = glassEngine(m => setTimeout(() => onTabGlassMessage(m), 0));
 h({ t: "init", cv });
-LG.local = h;
-LG.mode = "page";
+tabGlass.local = h;
+tabGlass.mode = "page";
 }
-LG.ok = true;
-lgBuild();
-window.addEventListener("resize", () => lgBuild());
+tabGlass.ok = true;
+buildTabGlass();
+window.addEventListener("resize", () => buildTabGlass());
 if (window.ResizeObserver)
 new ResizeObserver(() => {
-if (!LG.run && cap.offsetWidth && (!LG.ready || lgSig() !== LG.sig)) lgBuild();
+if (!tabGlass.run && cap.offsetWidth && (!tabGlass.ready || tabGlassSignature() !== tabGlass.sig)) buildTabGlass();
 }).observe(cap); // the bar goes away under every page; coming back at the same size it needs no new pictures
 document.addEventListener("visibilitychange", () => {
 if (document.visibilityState === "visible")
 setTimeout(() => {
-if (!LG.run && lgSig() !== LG.sig) lgBuild();
+if (!tabGlass.run && tabGlassSignature() !== tabGlass.sig) buildTabGlass();
 }, 400);
 });
 [600, 1800].forEach(t =>
 setTimeout(() => {
-if (!LG.run && lgSig() !== LG.sig) lgBuild();
+if (!tabGlass.run && tabGlassSignature() !== tabGlass.sig) buildTabGlass();
 }, t)
 );
 } catch (err) {
 console.error(err);
-LG.ok = false;
+tabGlass.ok = false;
 }
 }
-const LGIMG = {};
-function lgIcon(svg, color, px) {
+const glassIconCache = {};
+function loadGlassIcon(svg, color, px) {
 const c = svg.cloneNode(true);
 c.removeAttribute("class");
 c.setAttribute("color", color);
 c.setAttribute("width", px);
 c.setAttribute("height", px);
 const s = new XMLSerializer().serializeToString(c);
-if (LGIMG[s]) return LGIMG[s];
+if (glassIconCache[s]) return glassIconCache[s];
 const im = new Image();
 im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
-return (LGIMG[s] = im.decode().then(() => im));
+return (glassIconCache[s] = im.decode().then(() => im));
 }
-let LGBUILD = 0;
-async function lgBuild() {
-if (!LG.ok || LG.run) return;
-const my = ++LGBUILD;
-LG.ready = false;
+let tabGlassBuild = 0;
+async function buildTabGlass() {
+if (!tabGlass.ok || tabGlass.run) return;
+const my = ++tabGlassBuild;
+tabGlass.ready = false;
 try {
 await document.fonts.ready;
 } catch (_) {}
 const cap = $("#tabs .tcap"),
-M = LG.M,
+M = tabGlass.M,
 W0 = cap.offsetWidth,
 H0 = cap.offsetHeight;
-LG.cv.style.cssText = "left:" + -M + "px;top:" + -M + "px;width:" + (W0 + 2 * M) + "px;height:" + (H0 + 2 * M) + "px";
-const cvr = LG.cv.getBoundingClientRect(),
+tabGlass.cv.style.cssText = "left:" + -M + "px;top:" + -M + "px;width:" + (W0 + 2 * M) + "px;height:" + (H0 + 2 * M) + "px";
+const cvr = tabGlass.cv.getBoundingClientRect(),
 sc = cvr.width / (W0 + 2 * M) || 1,
 cr = { left: cvr.left + M * sc, top: cvr.top + M * sc };
 const W = W0,
@@ -3694,7 +3693,7 @@ CW = W + 2 * M,
 CH = H + 2 * M;
 const cs = getComputedStyle($("#tabs")),
 acc = cs.getPropertyValue("--gacc").trim() || "#3E9BFF";
-const btns = tabBtns(),
+const btns = tabButtons(),
 txt = cs.getPropertyValue("--gltext").trim() || "#f5f5f7";
 const rel = el => {
 const r = el.getBoundingClientRect();
@@ -3711,7 +3710,7 @@ const b = btns[i],
 svg = b.querySelector(inLens || i === onIdx ? ".tic .f" : ".tic .o") || b.querySelector(".tic svg"),
 color = inLens || (rest && i === onIdx) ? acc : txt;
 const r = rel(svg),
-im = await lgIcon(svg, color, Math.round(r.w * dpr));
+im = await loadGlassIcon(svg, color, Math.round(r.w * dpr));
 x.drawImage(im, r.x, r.y, r.w, r.h);
 const l = b.querySelector(".tlb"),
 lr = rel(l),
@@ -3742,8 +3741,8 @@ A.push(await draw(false, i));
 R.push(await draw(false, i, true));
 }
 const B = await draw(true, -1);
-if (my !== LGBUILD) return;
-LG.sig = lgSig();
+if (my !== tabGlassBuild) return;
+tabGlass.sig = tabGlassSignature();
 const pillEl = $("#tabs .pill"),
 pcs = pillEl ? getComputedStyle(pillEl).backgroundColor : "rgba(8,8,10,.62)";
 const num = s => (s.match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number),
@@ -3763,87 +3762,87 @@ tint: (v => [v[0] / 255, v[1] / 255, v[2] / 255, v.length > 3 ? v[3] : 1])(num(c
 pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
 centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2),
 };
-Object.assign(LG, d);
-lgMsg({ t: "tex", d, A, R, B }, A.concat(R, [B]));
+Object.assign(tabGlass, d);
+tellTabGlass({ t: "tex", d, A, R, B }, A.concat(R, [B]));
 }
-const LGS = { ok: false, ready: false, run: false, rid: 0, b: 0, M: 20, owner: null, sig: "", eat: 0, G: null };
-const lgsBtns = seg => [...seg.querySelectorAll(":scope > button")];
-const lgsDbg = t => {
+const switchGlass = { ok: false, ready: false, run: false, rid: 0, b: 0, M: 20, owner: null, sig: "", eat: 0, G: null };
+const switchButtons = seg => [...seg.querySelectorAll(":scope > button")];
+const switchGlassDebug = t => {
 if (/[?&]lgdbg/.test(location.search)) document.title = "LG " + t;
 }; // testing only
-function lgsMsg(m, tr) {
-if (LGS.w) LGS.w.postMessage(m, tr || []);
-else if (LGS.local) LGS.local(m);
+function tellSwitchGlass(m, tr) {
+if (switchGlass.w) switchGlass.w.postMessage(m, tr || []);
+else if (switchGlass.local) switchGlass.local(m);
 }
-function lgsInit() {
-if (LGS.cv) return LGS.ok;
+function initSwitchGlass() {
+if (switchGlass.cv) return switchGlass.ok;
 const cv = document.createElement("canvas");
 cv.className = "lgs";
 cv.setAttribute("aria-hidden", "true");
-LGS.cv = cv;
+switchGlass.cv = cv;
 try {
 let done = false;
 if (cv.transferControlToOffscreen && typeof Worker === "function" && !/[?&]noworker/.test(location.search)) {
 try {
-const src = "self.LGSLOW=1;const h=(" + lgCore.toString() + ")(m=>postMessage(m));onmessage=e=>h(e.data);";
+const src = "self.LGSLOW=1;const h=(" + glassEngine.toString() + ")(m=>postMessage(m));onmessage=e=>h(e.data);";
 const w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
 const off = cv.transferControlToOffscreen();
-w.onmessage = e => lgsOnMsg(e.data);
+w.onmessage = e => onSwitchGlassMessage(e.data);
 w.onerror = e => {
 console.error(e);
 };
 w.postMessage({ t: "init", cv: off, soft: /[?&]lgsoft/.test(location.search) }, [off]);
-LGS.w = w;
+switchGlass.w = w;
 done = true;
 } catch (err) {
 console.error(err);
 }
 }
 if (!done) {
-const h = lgCore(m => setTimeout(() => lgsOnMsg(m), 0));
+const h = glassEngine(m => setTimeout(() => onSwitchGlassMessage(m), 0));
 h({ t: "init", cv, soft: /[?&]lgsoft/.test(location.search) });
-LGS.local = h;
+switchGlass.local = h;
 }
-LGS.ok = true;
+switchGlass.ok = true;
 } catch (err) {
 console.error(err);
-LGS.ok = false;
-lgsDbg("initfail " + err);
+switchGlass.ok = false;
+switchGlassDebug("initfail " + err);
 }
-return LGS.ok;
+return switchGlass.ok;
 }
-function lgsOnMsg(m) {
-const seg = LGS.owner;
-lgsDbg(m.t + (m.e ? ":" + m.e : "") + " " + (LGS.w ? "w" : "p"));
+function onSwitchGlassMessage(m) {
+const seg = switchGlass.owner;
+switchGlassDebug(m.t + (m.e ? ":" + m.e : "") + " " + (switchGlass.w ? "w" : "p"));
 if (m.t === "ready") {
-LGS.ready = true;
-LGS.key = LGS.nkey;
+switchGlass.ready = true;
+switchGlass.key = switchGlass.nkey;
 if (seg) seg.classList.add("lgr");
 } else if (m.t === "shown") {
-if (LGS.run && m.id === LGS.rid && seg) seg.classList.add("lgon");
+if (switchGlass.run && m.id === switchGlass.rid && seg) seg.classList.add("lgon");
 } else if (m.t === "done") {
-if (m.id !== LGS.rid) return;
-lgsEnd();
+if (m.id !== switchGlass.rid) return;
+endSwitchGlass();
 } else if (m.t === "error") {
 console.error("glass switch", m.e);
-LGS.ok = LGS.ready = false;
-lgsEnd();
+switchGlass.ok = switchGlass.ready = false;
+endSwitchGlass();
 if (seg) seg.classList.remove("lgr");
 }
 }
-function lgsEnd() {
-LGS.run = false;
-clearTimeout(LGS.safe);
-const seg = LGS.owner;
+function endSwitchGlass() {
+switchGlass.run = false;
+clearTimeout(switchGlass.safe);
+const seg = switchGlass.owner;
 if (seg) seg.classList.remove("lgon");
-if (LGS.later) LGS.later(200); // anything that moved while the glass was up gets drawn again
+if (switchGlass.later) switchGlass.later(200); // anything that moved while the glass was up gets drawn again
 requestAnimationFrame(() => {
-if (!LGS.run) lgsMsg({ t: "clear" });
+if (!switchGlass.run) tellSwitchGlass({ t: "clear" });
 });
 }
-function lgsSig(seg) {
+function switchGlassSignature(seg) {
 return (
-lgsBtns(seg)
+switchButtons(seg)
 .map(b => b.offsetLeft + "," + b.offsetWidth + "," + b.offsetTop + "," + b.textContent)
 .join("|") +
 "|" +
@@ -3852,24 +3851,24 @@ seg.offsetWidth +
 seg.offsetHeight
 );
 }
-async function lgsBuild(seg) {
-if (!seg || !lgsInit() || LGS.run) return;
-const my = ++LGS.b;
-LGS.ready = false;
-if (LGS.owner && LGS.owner !== seg) LGS.owner.classList.remove("lgr", "lgon");
-LGS.owner = seg;
+async function buildSwitchGlass(seg) {
+if (!seg || !initSwitchGlass() || switchGlass.run) return;
+const my = ++switchGlass.b;
+switchGlass.ready = false;
+if (switchGlass.owner && switchGlass.owner !== seg) switchGlass.owner.classList.remove("lgr", "lgon");
+switchGlass.owner = seg;
 seg.classList.remove("lgr");
 try {
 await document.fonts.ready;
 } catch (_) {}
-if (my !== LGS.b || !seg.isConnected || LGS.run) return;
-const M = LGS.M,
+if (my !== switchGlass.b || !seg.isConnected || switchGlass.run) return;
+const M = switchGlass.M,
 W = seg.offsetWidth,
 H = seg.offsetHeight,
-btns = lgsBtns(seg),
+btns = switchButtons(seg),
 th = seg.querySelector(".n4-th");
 if (!W || !H || !btns.length) return;
-const cv = LGS.cv;
+const cv = switchGlass.cv;
 if (cv.parentNode !== seg) seg.appendChild(cv);
 cv.style.cssText = "left:" + -M + "px;top:" + -M + "px;width:" + (W + 2 * M) + "px;height:" + (H + 2 * M) + "px";
 const cvr = cv.getBoundingClientRect(),
@@ -3880,8 +3879,8 @@ CW = W + 2 * M,
 CH = H + 2 * M;
 const off = btns.find(b => !b.classList.contains("on")) || btns[0],
 txt = getComputedStyle(off).color || "#fff";
-LGS.nkey = [
-lgsSig(seg),
+switchGlass.nkey = [
+switchGlassSignature(seg),
 dpr,
 txt,
 getComputedStyle(seg).backgroundColor,
@@ -3889,14 +3888,14 @@ th && getComputedStyle(th).backgroundColor,
 th && th.offsetHeight,
 getComputedStyle(off).font,
 ].join("~");
-if (LGS.key === LGS.nkey) {
-LGS.centers = btns.map(b => b.offsetLeft + b.offsetWidth / 2);
-LGS.sig = lgsSig(seg);
-LGS.ready = true;
+if (switchGlass.key === switchGlass.nkey) {
+switchGlass.centers = btns.map(b => b.offsetLeft + b.offsetWidth / 2);
+switchGlass.sig = switchGlassSignature(seg);
+switchGlass.ready = true;
 seg.classList.add("lgr");
 return;
 }
-LGS.key = "";
+switchGlass.key = "";
 const spots = btns.map(b => {
 const rg = document.createRange();
 rg.selectNodeContents(b);
@@ -3939,7 +3938,7 @@ A.push(await draw("a", i));
 R.push(await draw("r", i));
 }
 const B = await draw("b", -1);
-if (my !== LGS.b || !seg.isConnected || LGS.run) {
+if (my !== switchGlass.b || !seg.isConnected || switchGlass.run) {
 A.concat(R, [B]).forEach(b => b.close && b.close());
 return;
 }
@@ -3971,25 +3970,25 @@ tint: (v => [v[0] / 255, v[1] / 255, v[2] / 255, 0.9])(num(getComputedStyle(seg)
 pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
 centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2),
 };
-LGS.centers = d.centers;
-LGS.sig = lgsSig(seg);
-lgsMsg({ t: "tex", d, A, R, B }, A.concat(R, [B]));
+switchGlass.centers = d.centers;
+switchGlass.sig = switchGlassSignature(seg);
+tellSwitchGlass({ t: "tex", d, A, R, B }, A.concat(R, [B]));
 const sl = /[?&]lgslow=([\d.]+)/.exec(location.search);
-if (sl) lgsMsg({ t: "slow", v: +sl[1] }); // testing only: slow motion
+if (sl) tellSwitchGlass({ t: "slow", v: +sl[1] }); // testing only: slow motion
 }
-function lgsAttach(seg) {
+function attachSwitchGlass(seg) {
 if (seg._lgs) return;
 seg._lgs = 1;
 if (window.ResizeObserver)
 new ResizeObserver(() => {
-if (seg === LGS.owner && LGS.later) LGS.later(120);
+if (seg === switchGlass.owner && switchGlass.later) switchGlass.later(120);
 }).observe(seg); // the switch changed size: draw the glass again
 const scale = () => seg.getBoundingClientRect().width / seg.offsetWidth || 1;
 const local = e => (e.clientX - seg.getBoundingClientRect().left) / scale();
 const near = x => {
 let best = 0,
 d = 1e9;
-lgsBtns(seg).forEach((b, i) => {
+switchButtons(seg).forEach((b, i) => {
 const k = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
 if (k < d) {
 d = k;
@@ -3999,31 +3998,31 @@ best = i;
 return best;
 };
 seg.addEventListener("pointerdown", e => {
-if (e.button > 0 || LGS.G) return;
-if (!LGS.ready || LGS.owner !== seg || lgsSig(seg) !== LGS.sig) {
-if (!LGS.run) lgsBuild(seg);
+if (e.button > 0 || switchGlass.G) return;
+if (!switchGlass.ready || switchGlass.owner !== seg || switchGlassSignature(seg) !== switchGlass.sig) {
+if (!switchGlass.run) buildSwitchGlass(seg);
 return;
 } // the plain switch answers this one
 const on = Math.max(
 0,
-lgsBtns(seg).findIndex(b => b.classList.contains("on"))
+switchButtons(seg).findIndex(b => b.classList.contains("on"))
 ),
 x = local(e);
-LGS.G = { id: e.pointerId, x0: e.clientX, x, hover: near(x), on };
+switchGlass.G = { id: e.pointerId, x0: e.clientX, x, hover: near(x), on };
 try {
 seg.setPointerCapture(e.pointerId);
 } catch (_) {}
-LGS.run = true;
-LGS.rid++;
-clearTimeout(LGS.safe);
-lgsMsg({ t: "down", x, from: LGS.centers[on], on, re: 1, id: LGS.rid });
+switchGlass.run = true;
+switchGlass.rid++;
+clearTimeout(switchGlass.safe);
+tellSwitchGlass({ t: "down", x, from: switchGlass.centers[on], on, re: 1, id: switchGlass.rid });
 haptic();
 });
 seg.addEventListener("pointermove", e => {
-const G = LGS.G;
+const G = switchGlass.G;
 if (!G || G.id !== e.pointerId) return;
 G.x = local(e);
-lgsMsg({ t: "move", x: G.x });
+tellSwitchGlass({ t: "move", x: G.x });
 const h = near(G.x);
 if (h !== G.hover) {
 if (Math.abs(e.clientX - G.x0) > 6) haptic();
@@ -4032,19 +4031,19 @@ G.hover = h;
 e.preventDefault();
 });
 const end = e => {
-const G = LGS.G;
+const G = switchGlass.G;
 if (!G || G.id !== e.pointerId) return;
-LGS.G = null;
+switchGlass.G = null;
 const cancel = e.type === "pointercancel",
 idx = cancel ? G.on : near(G.x),
-b = lgsBtns(seg)[idx];
-LGS.eat = Date.now() + 450;
-lgsMsg({ t: "up", idx });
-const rid = LGS.rid;
-LGS.safe = setTimeout(() => {
-if (LGS.run && LGS.rid === rid) {
-lgsMsg({ t: "stop" });
-lgsEnd();
+b = switchButtons(seg)[idx];
+switchGlass.eat = Date.now() + 450;
+tellSwitchGlass({ t: "up", idx });
+const rid = switchGlass.rid;
+switchGlass.safe = setTimeout(() => {
+if (switchGlass.run && switchGlass.rid === rid) {
+tellSwitchGlass({ t: "stop" });
+endSwitchGlass();
 }
 }, 1600);
 if (!cancel && idx !== G.on && b && ACT[b.dataset.a]) {
@@ -4058,12 +4057,12 @@ console.error(err);
 seg.addEventListener("pointerup", end);
 seg.addEventListener("pointercancel", end);
 seg.addEventListener("lostpointercapture", e => {
-if (LGS.G && LGS.G.id === e.pointerId) end({ type: "pointerup", pointerId: e.pointerId });
+if (switchGlass.G && switchGlass.G.id === e.pointerId) end({ type: "pointerup", pointerId: e.pointerId });
 });
 seg.addEventListener(
 "click",
 e => {
-if (Date.now() < LGS.eat) {
+if (Date.now() < switchGlass.eat) {
 e.stopPropagation();
 e.preventDefault();
 }
@@ -4071,61 +4070,66 @@ e.preventDefault();
 true
 );
 }
-function lgsScan() {
+function findSwitch() {
 const pg = $("#page"),
 seg = pg && pg.classList.contains("on") ? pg.querySelector(".n4-seg") : null;
-lgsDbg("scan " + !!seg);
+switchGlassDebug("scan " + !!seg);
 if (!seg) return;
-lgsAttach(seg);
-if (!LGS.run && (LGS.owner !== seg || !LGS.ready || lgsSig(seg) !== LGS.sig)) lgsBuild(seg);
+attachSwitchGlass(seg);
+if (!switchGlass.run && (switchGlass.owner !== seg || !switchGlass.ready || switchGlassSignature(seg) !== switchGlass.sig))
+buildSwitchGlass(seg);
 }
 (function lgsBoot() {
 const pg = document.getElementById("page");
 if (!pg) return setTimeout(lgsBoot, 300);
 let q = 0;
-const later = (LGS.later = ms => {
+const later = (switchGlass.later = ms => {
 clearTimeout(q);
-q = setTimeout(lgsScan, ms);
+q = setTimeout(findSwitch, ms);
 });
-new MutationObserver(() => later(LGS.key ? 60 : 520)).observe(pg, { childList: true, attributes: true, attributeFilter: ["class"] }); // the first pictures are drawn when the page has stopped sliding
+new MutationObserver(() => later(switchGlass.key ? 60 : 520)).observe(pg, {
+childList: true,
+attributes: true,
+attributeFilter: ["class"],
+}); // the first pictures are drawn when the page has stopped sliding
 if (window.ResizeObserver) new ResizeObserver(() => later(120)).observe(pg);
 addEventListener("resize", () => later(150));
 document.addEventListener("visibilitychange", () => {
-if (LGS.run || LGS.G) {
-LGS.G = null;
-lgsMsg({ t: "stop" });
-lgsEnd();
+if (switchGlass.run || switchGlass.G) {
+switchGlass.G = null;
+tellSwitchGlass({ t: "stop" });
+endSwitchGlass();
 }
 if (document.visibilityState === "visible") later(400);
 });
 later(300);
 })();
-let KP = null;
-const kpKey = () => activeSession().id + ":" + KP.i + ":" + KP.k;
-function kpCtx() {
+let setPad = null;
+const setPadKey = () => activeSession().id + ":" + setPad.i + ":" + setPad.k;
+function setPadContext() {
 const s = activeSession(),
-R = rowsFor(s, KP.i);
-return { s, R, ex: R.ex, it: s.items[KP.i], st: R.logged[KP.k], r: R.rows[KP.k] };
+R = rowsFor(s, setPad.i);
+return { s, R, ex: R.ex, it: s.items[setPad.i], st: R.logged[setPad.k], r: R.rows[setPad.k] };
 }
-function kpOpen(i, k, f) {
-if (KP) kpCommit();
+function openSetPad(i, k, f) {
+if (setPad) commitSetPad();
 const s = activeSession();
 if (!s) return;
-KP = { i, k, f: f === "kg" && (getEx(s.items[i].ex) || {}).eq === "bw" ? "reps" : f, buf: "", typed: false };
+setPad = { i, k, f: f === "kg" && (getEx(s.items[i].ex) || {}).eq === "bw" ? "reps" : f, buf: "", typed: false };
 document.body.classList.add("kpon");
 renderPage(true);
-paintKp();
-kpReveal();
+drawSetPad();
+scrollToSetPadRow();
 }
 ACT.kpOpen = el => {
 haptic();
-kpOpen(+el.dataset.i, +el.dataset.k, el.dataset.f);
+openSetPad(+el.dataset.i, +el.dataset.k, el.dataset.f);
 };
-function kpReveal() {
+function scrollToSetPadRow() {
 requestAnimationFrame(() =>
 setTimeout(() => {
-if (!KP) return;
-const row = $('.tr[data-i="' + KP.i + '"][data-k="' + KP.k + '"]'),
+if (!setPad) return;
+const row = $('.tr[data-i="' + setPad.i + '"][data-k="' + setPad.k + '"]'),
 pg = $("#page"),
 kp = $("#kp");
 if (!row) return;
@@ -4136,100 +4140,105 @@ else if (rb.top < 0) pg.scrollTo({ top: pg.scrollTop + rb.top, behavior: "smooth
 }, 60)
 );
 }
-function kpCommit() {
-if (iwKpOver()) {
-KP.typed = false;
-KP.buf = "";
+function commitSetPad() {
+if (setPadOverLimit()) {
+setPad.typed = false;
+setPad.buf = "";
 return;
 } // more than a set can have: not kept
-if (!KP || !KP.typed || KP.f === "rir") return;
-const c = kpCtx(),
-v = KP.buf;
+if (!setPad || !setPad.typed || setPad.f === "rir") return;
+const c = setPadContext(),
+v = setPad.buf;
 if (c.st) {
 const n = numIn(v);
 if (n == null) return;
 addEvent(
 "set.edited",
-KP.f === "kg" ? { ref: c.st.id, kg: n } : KP.f === "reps" ? { ref: c.st.id, reps: Math.round(n) } : { ref: c.st.id, p: Math.round(n) }
+setPad.f === "kg"
+? { ref: c.st.id, kg: n }
+: setPad.f === "reps"
+? { ref: c.st.id, reps: Math.round(n) }
+: { ref: c.st.id, p: Math.round(n) }
 );
 return;
 }
-const D = (DRAFT[kpKey()] = DRAFT[kpKey()] || {});
-D[KP.f] = v;
-if (KP.f === "kg") D.prop = false;
-if (KP.f === "kg" && setOn("propagate") && v !== "")
-for (let k2 = KP.k + 1; k2 < c.it.n; k2++) {
+const D = (typedSets[setPadKey()] = typedSets[setPadKey()] || {});
+D[setPad.f] = v;
+if (setPad.f === "kg") D.prop = false;
+if (setPad.f === "kg" && setOn("propagate") && v !== "")
+for (let k2 = setPad.k + 1; k2 < c.it.n; k2++) {
 if (c.R.logged[k2]) continue;
-const D2 = (DRAFT[activeSession().id + ":" + KP.i + ":" + k2] = DRAFT[activeSession().id + ":" + KP.i + ":" + k2] || {});
+const D2 = (typedSets[activeSession().id + ":" + setPad.i + ":" + k2] =
+typedSets[activeSession().id + ":" + setPad.i + ":" + k2] || {});
 if (!D2.kg || D2.prop) {
 D2.kg = v;
 D2.prop = true;
 }
 }
 }
-function kpClose(silent) {
-if (!KP) return;
-if (!silent) kpCommit();
-KP = null;
+function closeSetPad(silent) {
+if (!setPad) return;
+if (!silent) commitSetPad();
+setPad = null;
 document.body.classList.remove("kpon");
 $("#kp").classList.remove("on");
 if (!silent) renderPage(true);
 }
-function kpCur() {
-const c = kpCtx(),
-D = DRAFT[kpKey()] || {};
-if (KP.typed) return KP.buf;
-if (KP.f === "kg") return c.st ? fmtKg(c.st.kg) : D.kg != null && D.kg !== "" ? D.kg : c.r.kg != null ? fmtKg(c.r.kg) : "";
-if (KP.f === "p") return c.st ? String(c.st.p || 0) : String(D.p || 0);
+function setPadValue() {
+const c = setPadContext(),
+D = typedSets[setPadKey()] || {};
+if (setPad.typed) return setPad.buf;
+if (setPad.f === "kg") return c.st ? fmtKg(c.st.kg) : D.kg != null && D.kg !== "" ? D.kg : c.r.kg != null ? fmtKg(c.r.kg) : "";
+if (setPad.f === "p") return c.st ? String(c.st.p || 0) : String(D.p || 0);
 return c.st ? String(c.st.reps) : D.reps != null && D.reps !== "" ? D.reps : String(c.r.reps != null ? c.r.reps : c.r.lo);
 }
-let NOTEK = null;
+let noteKey = null;
 ACT.kpKey = el => {
-if (KP) return kpLimited(() => kpType(el.dataset.v));
+if (setPad) return withSetLimit(() => typeOnSetPad(el.dataset.v));
 };
-function kpType(v) {
+function typeOnSetPad(v) {
 haptic();
-if (KP.f === "rir") {
+if (setPad.f === "rir") {
 if (v === "del" || v === ".") return;
 return ACT.kpRir({ dataset: { v: String(Math.min(6, +v)) } });
 }
-if (!KP.typed) {
-KP.buf = v === "del" ? String(kpCur() || "") : "";
-KP.typed = true;
+if (!setPad.typed) {
+setPad.buf = v === "del" ? String(setPadValue() || "") : "";
+setPad.typed = true;
 }
-if (v === "del") KP.buf = KP.buf.slice(0, -1);
+if (v === "del") setPad.buf = setPad.buf.slice(0, -1);
 else if (v === ".") {
-if (KP.f === "kg" && !KP.buf.includes(".")) KP.buf = (KP.buf || "0") + ".";
-} else if (KP.buf.replace(".", "").length < 5) KP.buf = KP.buf === "0" ? v : KP.buf + v;
-kpShow();
-if (KP.f === "kg") paintKp();
+if (setPad.f === "kg" && !setPad.buf.includes(".")) setPad.buf = (setPad.buf || "0") + ".";
+} else if (setPad.buf.replace(".", "").length < 5) setPad.buf = setPad.buf === "0" ? v : setPad.buf + v;
+showSetPadValue();
+if (setPad.f === "kg") drawSetPad();
 }
 ACT.kpMode = el => {
-kpCommit();
+commitSetPad();
 const v = el.dataset.v;
-KP = { i: KP.i, k: KP.k, f: KP.f === v && v === "rir" ? "reps" : v, buf: "", typed: false };
-if (KP.f === "p") toast("Now typing partial reps");
-else if (KP.f === "rir") toast("Type reps in reserve, 0 to 6");
+setPad = { i: setPad.i, k: setPad.k, f: setPad.f === v && v === "rir" ? "reps" : v, buf: "", typed: false };
+if (setPad.f === "p") toast("Now typing partial reps");
+else if (setPad.f === "rir") toast("Type reps in reserve, 0 to 6");
 haptic();
-paintKp();
+drawSetPad();
 };
 ACT.kpRir = el => {
-const c = kpCtx(),
-cur = c.st ? c.st.rir : PENDRIR[kpKey()] !== undefined ? PENDRIR[kpKey()] : c.r.rir;
+const c = setPadContext(),
+cur = c.st ? c.st.rir : pendingRir[setPadKey()] !== undefined ? pendingRir[setPadKey()] : c.r.rir;
 let v = +el.dataset.v;
 if (v === cur) v = null;
 if (c.st) addEvent("set.rir", { ref: c.st.id, rir: v });
-else PENDRIR[kpKey()] = v;
+else pendingRir[setPadKey()] = v;
 haptic();
-const keep = { i: KP.i, k: KP.k, f: KP.f === "rir" ? "reps" : KP.f };
-kpCommit();
-KP = Object.assign(keep, { typed: false, buf: "" });
+const keep = { i: setPad.i, k: setPad.k, f: setPad.f === "rir" ? "reps" : setPad.f };
+commitSetPad();
+setPad = Object.assign(keep, { typed: false, buf: "" });
 renderPage(true);
-paintKp();
+drawSetPad();
 };
-const GV = {};
-let GP = null;
-function gField(k, val, unit, label, step, ph) {
+const padValues = {};
+let numberPad = null;
+function numberField(k, val, unit, label, step, ph) {
 return (
 '<button class="gfield fin" data-a="gpOpen" data-k="' +
 k +
@@ -4250,28 +4259,28 @@ esc(val || ph || "") +
 "</span></button>"
 );
 }
-function gpEl() {
-return $('[data-a="gpOpen"][data-k="' + GP.k + '"]');
+function numberFieldEl() {
+return $('[data-a="gpOpen"][data-k="' + numberPad.k + '"]');
 }
-function gpShow() {
-const el = gpEl();
+function showNumberPadValue() {
+const el = numberFieldEl();
 if (!el) return;
-const v = GP.typed ? GP.buf : GV[GP.k] != null ? GV[GP.k] : "";
+const v = numberPad.typed ? numberPad.buf : padValues[numberPad.k] != null ? padValues[numberPad.k] : "";
 const t = $(".gv", el) || el;
-t.textContent = v || (GP.typed ? "" : el.dataset.ph || (el.classList.contains("wbox") ? "kg" : ""));
+t.textContent = v || (numberPad.typed ? "" : el.dataset.ph || (el.classList.contains("wbox") ? "kg" : ""));
 t.classList.toggle("ph", !v);
 $$(".gfield.act").forEach(x => x.classList.remove("act"));
 el.classList.add("act");
 }
 ACT.gpOpen = el => {
-if (KP) kpClose();
-if (GP) gpCommit();
+if (setPad) closeSetPad();
+if (numberPad) commitNumberPad();
 const k = el.dataset.k;
 if (k.startsWith("t:")) {
 const [, rk, f] = k.split(":");
-GV[k] = String(TED.rows[+rk][f]);
+padValues[k] = String(targetsDraft.rows[+rk][f]);
 }
-GP = {
+numberPad = {
 k,
 int: el.dataset.int === "1",
 step: +(el.dataset.step || 1),
@@ -4282,29 +4291,29 @@ typed: false,
 };
 document.body.classList.add("gpon");
 haptic();
-paintGp();
+drawNumberPad();
 el.scrollIntoView({ block: "center", behavior: "smooth" });
 };
-function gpCommit() {
-if (!GP || !GP.typed) return;
-GV[GP.k] = GP.buf;
-if (GP.k.startsWith("t:") && TED) {
-const [, rk, f] = GP.k.split(":");
-TED.rows[+rk][f] = Math.max(0, Math.round(numIn(GP.buf) || 0));
+function commitNumberPad() {
+if (!numberPad || !numberPad.typed) return;
+padValues[numberPad.k] = numberPad.buf;
+if (numberPad.k.startsWith("t:") && targetsDraft) {
+const [, rk, f] = numberPad.k.split(":");
+targetsDraft.rows[+rk][f] = Math.max(0, Math.round(numIn(numberPad.buf) || 0));
 }
 }
-function gpClose() {
-if (!GP) return;
-gpCommit();
-const k = GP.k;
-GP = null;
+function closeNumberPad() {
+if (!numberPad) return;
+commitNumberPad();
+const k = numberPad.k;
+numberPad = null;
 document.body.classList.remove("gpon");
 const kp = $("#kp");
 kp.classList.remove("on", "gp");
 $$(".gfield.act").forEach(x => x.classList.remove("act"));
-if (k.startsWith("t:") && TED && SHEET === "targets") paintTargets();
+if (k.startsWith("t:") && targetsDraft && openSheetName === "targets") drawTargets();
 }
-function paintGp() {
+function drawNumberPad() {
 const el = $("#kp"),
 L = { 2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ" };
 const k = v =>
@@ -4312,65 +4321,66 @@ const k = v =>
 el.innerHTML =
 '<div class="ipad">' +
 [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k).join("") +
-(GP.int ? '<span class="ik blank"></span>' : '<button class="ik blank" data-a="gpKey" data-v=".">.</button>') +
+(numberPad.int ? '<span class="ik blank"></span>' : '<button class="ik blank" data-a="gpKey" data-v=".">.</button>') +
 k(0) +
 '<button class="ik blank" data-a="gpKey" data-v="del" aria-label="Delete"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.4 4.6h-9.1c-.56 0-1.09.23-1.46.64L4.2 11.03a1.42 1.42 0 0 0 0 1.94l5.64 5.79c.37.41.9.64 1.46.64h9.1c1.05 0 1.9-.85 1.9-1.9V6.5c0-1.05-.85-1.9-1.9-1.9z"/><path d="M12.7 9.7l5.1 4.6M17.8 9.7l-5.1 4.6"/></svg></button></div>';
 el.classList.add("on", "gp");
-gpShow();
+showNumberPadValue();
 requestAnimationFrame(() => document.body.style.setProperty("--kph", el.offsetHeight + "px"));
 }
 ACT.gpKey = el => {
-if (GP) gpLimited(() => gpType(el.dataset.v));
+if (numberPad) withNumberLimit(() => typeOnNumberPad(el.dataset.v));
 };
-function gpType(v) {
+function typeOnNumberPad(v) {
 haptic();
-if (!GP.typed) {
-GP.buf = v === "del" ? String(GV[GP.k] || "") : "";
-GP.typed = true;
+if (!numberPad.typed) {
+numberPad.buf = v === "del" ? String(padValues[numberPad.k] || "") : "";
+numberPad.typed = true;
 }
-if (v === "del") GP.buf = GP.buf.slice(0, -1);
+if (v === "del") numberPad.buf = numberPad.buf.slice(0, -1);
 else if (v === ".") {
-if (!GP.int && !GP.buf.includes(".")) GP.buf = (GP.buf || "0") + ".";
-} else if (GP.buf.replace(".", "").length < 5) GP.buf = GP.buf === "0" ? v : GP.buf + v;
-gpShow();
+if (!numberPad.int && !numberPad.buf.includes(".")) numberPad.buf = (numberPad.buf || "0") + ".";
+} else if (numberPad.buf.replace(".", "").length < 5) numberPad.buf = numberPad.buf === "0" ? v : numberPad.buf + v;
+showNumberPadValue();
 }
 document.addEventListener(
 "pointerdown",
 e => {
 if (
-GP &&
+numberPad &&
 !e.target.closest("#kp") &&
 !e.target.closest(".gfield") &&
 !e.target.closest('[data-a="entrySave"],[data-a="tSave"],[data-a="saveMeas"]')
 )
-gpClose();
+closeNumberPad();
 },
 true
 );
-function kpShow() {
-const cell = $('.tr[data-i="' + KP.i + '"][data-k="' + KP.k + '"] .cellb[data-f="' + (KP.f === "kg" ? "kg" : "reps") + '"]');
+function showSetPadValue() {
+const cell = $('.tr[data-i="' + setPad.i + '"][data-k="' + setPad.k + '"] .cellb[data-f="' + (setPad.f === "kg" ? "kg" : "reps") + '"]');
 if (!cell) return;
 const t = $(".nv", cell) || cell,
-c = kpCtx(),
-D = DRAFT[kpKey()] || {};
+c = setPadContext(),
+D = typedSets[setPadKey()] || {};
 $$(".cellb.act").forEach(x => x.classList.remove("act"));
-if (!KP.typed && KP.f !== "p") {
-t.textContent = kpCur();
+if (!setPad.typed && setPad.f !== "p") {
+t.textContent = setPadValue();
 cell.classList.add("ph", "act");
 return;
 }
-if (KP.f === "kg") {
-t.textContent = KP.buf;
+if (setPad.f === "kg") {
+t.textContent = setPad.buf;
 cell.classList.remove("ph");
 } else {
-const full = KP.f === "reps" ? (KP.typed ? KP.buf : "") : c.st ? c.st.reps : D.reps || (c.r.reps != null ? c.r.reps : c.r.lo),
-pp = KP.f === "p" ? (KP.typed ? KP.buf : "") : c.st ? c.st.p : D.p;
-t.innerHTML = esc(String(full)) + (KP.f === "p" || +pp ? '<em class="pp">+' + esc(String(pp || "")) + "</em>" : "");
+const full =
+setPad.f === "reps" ? (setPad.typed ? setPad.buf : "") : c.st ? c.st.reps : D.reps || (c.r.reps != null ? c.r.reps : c.r.lo),
+pp = setPad.f === "p" ? (setPad.typed ? setPad.buf : "") : c.st ? c.st.p : D.p;
+t.innerHTML = esc(String(full)) + (setPad.f === "p" || +pp ? '<em class="pp">+' + esc(String(pp || "")) + "</em>" : "");
 cell.classList.remove("ph");
 }
 cell.classList.add("act");
 }
-function padGrid(act, corner) {
+function padKeysHtml(act, corner) {
 const L = { 2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ" };
 const k = v =>
 '<button class="kk" data-a="' +
@@ -4393,20 +4403,20 @@ const cn = /data-v="\."/.test(corner || "")
 : '<span class="kk fn nil"></span>';
 return '<div class="kp-grid ap">' + k(1) + k(2) + k(3) + k(4) + k(5) + k(6) + k(7) + k(8) + k(9) + cn + k(0) + del + "</div>";
 }
-function paintKp() {
+function drawSetPad() {
 const el = $("#kp");
-if (!KP) {
+if (!setPad) {
 el.classList.remove("on");
 return;
 }
-const c = kpCtx(),
+const c = setPadContext(),
 rirOn = setOn("rirTrack"),
-pk = kpKey(),
-rirCur = c.st ? c.st.rir : PENDRIR[pk] !== undefined ? PENDRIR[pk] : c.r.rir,
-isKg = KP.f === "kg";
+pk = setPadKey(),
+rirCur = c.st ? c.st.rir : pendingRir[pk] !== undefined ? pendingRir[pk] : c.r.rir,
+isKg = setPad.f === "kg";
 let top = "";
 if (isKg) {
-const v = numIn(kpCur());
+const v = numIn(setPadValue());
 top =
 '<div class="kp-info">' +
 (c.ex.eq === "bb" && v
@@ -4434,7 +4444,7 @@ v +
 )
 .join("") +
 "</div>";
-const p = KP.f === "p",
+const p = setPad.f === "p",
 corner = isKg
 ? '<button class="kk" data-a="kpKey" data-v=".">.</button>'
 : '<button class="kk fn fp15" data-a="kpFP" aria-label="Full or partial reps"><b><em class="' +
@@ -4442,33 +4452,33 @@ corner = isKg
 '">F</em>/<em class="' +
 (p ? "on" : "") +
 '">P</em></b></button>';
-el.innerHTML = '<div class="kp-top">' + top + "</div>" + padGrid("kpKey", corner);
+el.innerHTML = '<div class="kp-top">' + top + "</div>" + padKeysHtml("kpKey", corner);
 el.classList.add("on");
-kpShow();
+showSetPadValue();
 }
 ACT.kpFP = () => {
-if (!KP) return;
-ACT.kpMode({ dataset: { v: KP.f === "p" ? "reps" : "p" } });
+if (!setPad) return;
+ACT.kpMode({ dataset: { v: setPad.f === "p" ? "reps" : "p" } });
 };
-let IWRC = 0;
+let renderCount = 0;
 document.addEventListener(
 "pointerdown",
 e => {
-if (!KP || e.target.closest("#kp") || e.target.closest('[data-a="kpOpen"]') || e.target.closest("#sheet")) return;
-kpCommit();
-KP = null;
+if (!setPad || e.target.closest("#kp") || e.target.closest('[data-a="kpOpen"]') || e.target.closest("#sheet")) return;
+commitSetPad();
+setPad = null;
 document.body.classList.remove("kpon");
 $("#kp").classList.remove("on");
-const n = IWRC;
+const n = renderCount;
 setTimeout(() => {
-if (!KP && IWRC === n && PAGE) renderPage(true);
+if (!setPad && renderCount === n && PAGE) renderPage(true);
 }, 360);
 },
 true
 );
-const IWLIM = { kg: [500, "Weights go up to 500 kg"], reps: [100, "Reps go up to 100"], p: [50, "Partial reps go up to 50"] };
-let IWERRT = 0;
-function iwErr(anchor, msg) {
+const SET_LIMITS = { kg: [500, "Weights go up to 500 kg"], reps: [100, "Reps go up to 100"], p: [50, "Partial reps go up to 50"] };
+let limitNoteTimer = 0;
+function showLimitNote(anchor, msg) {
 let e = document.getElementById("iwerr");
 if (!e) {
 e = document.createElement("div");
@@ -4497,76 +4507,76 @@ e.classList.remove("pop");
 void e.offsetWidth;
 e.classList.add("pop");
 if (navigator.vibrate) navigator.vibrate([8, 40, 8]);
-clearTimeout(IWERRT);
-IWERRT = setTimeout(() => {
+clearTimeout(limitNoteTimer);
+limitNoteTimer = setTimeout(() => {
 e.classList.remove("on", "pop");
-IWERRT = setTimeout(() => {
+limitNoteTimer = setTimeout(() => {
 e.style.visibility = "hidden";
 }, 320);
 }, 2400);
 }
-const iwKpOver = () => {
-if (!KP || !IWLIM[KP.f]) return false;
-const n = numIn(KP.buf);
-return n != null && n > IWLIM[KP.f][0];
+const setPadOverLimit = () => {
+if (!setPad || !SET_LIMITS[setPad.f]) return false;
+const n = numIn(setPad.buf);
+return n != null && n > SET_LIMITS[setPad.f][0];
 };
-const iwKpCell = () =>
-KP &&
-($('[data-a="kpOpen"][data-i="' + KP.i + '"][data-k="' + KP.k + '"][data-f="' + KP.f + '"]') ||
-$('.tr[data-i="' + KP.i + '"][data-k="' + KP.k + '"]'));
-function kpLimited(change) {
-const b = KP.buf,
-t = KP.typed,
-f = KP.f,
+const setPadCell = () =>
+setPad &&
+($('[data-a="kpOpen"][data-i="' + setPad.i + '"][data-k="' + setPad.k + '"][data-f="' + setPad.f + '"]') ||
+$('.tr[data-i="' + setPad.i + '"][data-k="' + setPad.k + '"]'));
+function withSetLimit(change) {
+const b = setPad.buf,
+t = setPad.typed,
+f = setPad.f,
 r = change();
-if (KP && KP.f === f && iwKpOver()) {
-KP.buf = b;
-KP.typed = t;
-kpShow();
-if (KP.f === "kg") paintKp();
-iwErr(iwKpCell(), IWLIM[KP.f][1]);
+if (setPad && setPad.f === f && setPadOverLimit()) {
+setPad.buf = b;
+setPad.typed = t;
+showSetPadValue();
+if (setPad.f === "kg") drawSetPad();
+showLimitNote(setPadCell(), SET_LIMITS[setPad.f][1]);
 }
 return r;
 }
-const iwGpLim = () => {
-if (!GP) return null;
-if (GP.k === "wIn") return [300, "Body weight goes up to 300 kg"];
-if (/:reps$|:r$/.test(GP.k) || GP.unit === "reps") return [100, "Reps go up to 100"];
-if (GP.unit === "kg") return [500, "Weights go up to 500 kg"];
-if (GP.unit === "cm") return [300, "That is more than 300 cm"];
-if (GP.unit === "%") return [75, "Body fat goes up to 75%"];
+const numberPadLimit = () => {
+if (!numberPad) return null;
+if (numberPad.k === "wIn") return [300, "Body weight goes up to 300 kg"];
+if (/:reps$|:r$/.test(numberPad.k) || numberPad.unit === "reps") return [100, "Reps go up to 100"];
+if (numberPad.unit === "kg") return [500, "Weights go up to 500 kg"];
+if (numberPad.unit === "cm") return [300, "That is more than 300 cm"];
+if (numberPad.unit === "%") return [75, "Body fat goes up to 75%"];
 return null;
 };
-function gpLimited(change) {
-const b = GP.buf,
-t = GP.typed;
+function withNumberLimit(change) {
+const b = numberPad.buf,
+t = numberPad.typed;
 change();
-const L = iwGpLim(),
-v = GP && numIn(GP.buf);
-if (GP && L && v != null && v > L[0]) {
-GP.buf = b;
-GP.typed = t;
-gpShow();
-iwErr(gpEl(), L[1]);
+const L = numberPadLimit(),
+v = numberPad && numIn(numberPad.buf);
+if (numberPad && L && v != null && v > L[0]) {
+numberPad.buf = b;
+numberPad.typed = t;
+showNumberPadValue();
+showLimitNote(numberFieldEl(), L[1]);
 }
 }
-const NRG = {}; // which range each page is on
-const NRGD = { D: 1, W: 7, M: 30, Y: 365 };
-const rngFrom = (k, def) => NRG[k] || def || "W";
+const plainRanges = {}; // which range each page is on
+const RANGE_DAYS = { D: 1, W: 7, M: 30, Y: 365 };
+const plainRangeOf = (k, def) => plainRanges[k] || def || "W";
 const rangeDates = r => {
 const d = today();
-return { from: addDays(d, -(NRGD[r] - 1)), to: d };
+return { from: addDays(d, -(RANGE_DAYS[r] - 1)), to: d };
 };
 ACT.rngSet = el => {
 const k = el.dataset.k,
 v = el.dataset.v;
-if (NRG[k] === v) return;
-NRG[k] = v;
+if (plainRanges[k] === v) return;
+plainRanges[k] = v;
 haptic();
-rsgPaint(el.closest(".rsg"), el);
+paintPlainSwitch(el.closest(".rsg"), el);
 renderPage(true);
 };
-function rsg(key, opts, cur) {
+function plainSwitchHtml(key, opts, cur) {
 return (
 '<div class="rsg" data-k="' +
 key +
@@ -4579,7 +4589,7 @@ o => '<button class="' + (o === cur ? "on" : "") + '" data-a="rngSet" data-k="' 
 "</div>"
 );
 }
-function rsgPaint(g, on, jump) {
+function paintPlainSwitch(g, on, jump) {
 if (!g) return;
 const th = $(".rth", g);
 if (!th) return;
@@ -4597,13 +4607,13 @@ void th.offsetWidth;
 th.classList.add("sq");
 }
 }
-function rsgBind(root) {
+function bindPlainSwitch(root) {
 $$(".rsg", root || document).forEach(g => {
 if (g._b) return;
 g._b = 1;
 const th = $(".rth", g),
 btns = () => $$("button", g);
-rsgPaint(g, null, true);
+paintPlainSwitch(g, null, true);
 const localX = e => e.clientX - g.getBoundingClientRect().left;
 const near = x => {
 let best = null,
@@ -4658,14 +4668,14 @@ clearTimeout(d.t);
 g.classList.remove("held");
 th.style.transition = "";
 if (!d.drag || !d.hov) {
-rsgPaint(g, null, false);
+paintPlainSwitch(g, null, false);
 return;
 }
-rsgPaint(g, d.hov);
+paintPlainSwitch(g, d.hov);
 const k = g.dataset.k,
 v = d.hov.dataset.v;
-if (NRG[k] !== v) {
-NRG[k] = v;
+if (plainRanges[k] !== v) {
+plainRanges[k] = v;
 setTimeout(() => renderPage(true), 60);
 }
 };
@@ -4683,7 +4693,7 @@ true
 );
 });
 }
-const npHead = (title, sub, right) =>
+const plainHead = (title, sub, right) =>
 '<div class="nph"><div class="nphr"><button class="nbk press" data-a="pageBack" aria-label="Back">' +
 ICON.back +
 "</button>" +
@@ -4693,7 +4703,7 @@ esc(title) +
 "</h1>" +
 (sub ? "<p>" + esc(sub) + "</p>" : "") +
 "</div>";
-const npTotal = (label, value, unit, sub, blue) =>
+const plainTotal = (label, value, unit, sub, blue) =>
 '<div class="npt"><span>' +
 label +
 '</span><div class="nptv' +
@@ -4704,8 +4714,8 @@ value +
 "</div>" +
 (sub ? "<em>" + sub + "</em>" : "") +
 "</div>";
-const npH2 = t => '<h2 class="nph2">' + esc(t) + "</h2>";
-const npRow = (act, extra, name, sub, right) =>
+const plainTitle = t => '<h2 class="nph2">' + esc(t) + "</h2>";
+const plainRow = (act, extra, name, sub, right) =>
 '<button class="nprw press" data-a="' +
 act +
 '"' +
@@ -4719,16 +4729,16 @@ right +
 "</em>" +
 ICON.chevRow +
 "</button>";
-const npCard = inner => '<div class="npc">' + inner + "</div>";
-const MUSCLE_SUB = { D: "Today", W: "Last 7 days", M: "Last 30 days", Y: "" };
-function vMuscle(m) {
+const plainCard = inner => '<div class="npc">' + inner + "</div>";
+const PLAIN_RANGE_NAMES = { D: "Today", W: "Last 7 days", M: "Last 30 days", Y: "" };
+function musclePageHtml(m) {
 const k = "p:m:" + m,
-r = rngFrom(k),
+r = plainRangeOf(k),
 { from } = rangeDates(r),
 d = today();
-const wk = muscleSets(NRGD[r], d)[m] || 0;
-let h = npHead(m, MUSCLE_SUB[r]) + rsg(k, ["D", "W", "M", "Y"], r);
-h += npTotal("Total", fmtKg(wk), "sets", dShort(from) + " – " + dShort(d) + " " + d.slice(0, 4));
+const wk = muscleSets(RANGE_DAYS[r], d)[m] || 0;
+let h = plainHead(m, PLAIN_RANGE_NAMES[r]) + plainSwitchHtml(k, ["D", "W", "M", "Y"], r);
+h += plainTotal("Total", fmtKg(wk), "sets", dShort(from) + " – " + dShort(d) + " " + d.slice(0, 4));
 h += '<div class="npc nmp">' + muscleThumb(m) + "</div>";
 const sets = setsIn(from, d, x => tagsOf(x.exId).includes(m)),
 by = {};
@@ -4739,12 +4749,12 @@ if (x.d > q.d) q.d = x.d;
 });
 const ks = Object.keys(by).sort((a, b) => by[b].n - by[a].n);
 h +=
-npH2("Worked by") +
+plainTitle("Worked by") +
 (ks.length
-? npCard(
+? plainCard(
 ks
 .map(id =>
-npRow(
+plainRow(
 "openEx",
 ' data-ex="' + id + '"',
 (getEx(id) || {}).n || id,
@@ -4754,10 +4764,10 @@ fmtKg(by[id].n) + " sets"
 )
 .join("")
 )
-: npCard('<p class="npem">Nothing logged for this muscle yet.</p>'));
-return h + npPad();
+: plainCard('<p class="npem">Nothing logged for this muscle yet.</p>'));
+return h + plainPad();
 }
-const npPad = () => '<div class="nppad"></div>';
+const plainPad = () => '<div class="nppad"></div>';
 ACT.muscle = el => openPage({ kind: "muscle", m: el.dataset.m });
 function muscleSets(days, d) {
 const from = addDays(d, -(days - 1)),
@@ -4770,7 +4780,7 @@ out[m] = (out[m] || 0) + (i === 0 ? 1 : 0.5);
 });
 return out;
 }
-const dhash = s => {
+const textHash = s => {
 let h = 2166136261;
 for (let i = 0; i < s.length; i++) {
 h ^= s.charCodeAt(i);
@@ -4778,12 +4788,12 @@ h = Math.imul(h, 16777619);
 }
 return (h >>> 0) / 4294967295;
 };
-function demoStart(exId) {
+function demoStartWeight(exId) {
 const e = getEx(exId) || {},
 eq = e.eq || "";
 if (eq === "bw") return 0;
 const band = eq === "db" ? [7.5, 22.5] : eq === "cable" ? [15, 45] : eq === "bar" ? [20, 60] : [20, 55];
-const v = band[0] + dhash(exId) * (band[1] - band[0]);
+const v = band[0] + textHash(exId) * (band[1] - band[0]);
 return Math.round(v / 2.5) * 2.5;
 }
 function demoFill() {
@@ -4795,11 +4805,11 @@ for (let back = WEEKS * 7; back >= 0; back--) {
 const x = addDays(d, -back),
 dk = dayKeyFor(x);
 if (!dk || !planFor(dk).length) continue;
-if (back && dhash(x + "skip") < 0.18) continue; // a few missed days, like real life
+if (back && textHash(x + "skip") < 0.18) continue; // a few missed days, like real life
 const week = Math.floor((WEEKS * 7 - back) / 7);
 const items = itemsForDay(dk, x),
 sid = "demo-" + x;
-const mins = 48 + Math.round(dhash(x + "t") * 28);
+const mins = 48 + Math.round(textHash(x + "t") * 28);
 S.sessions[sid] = {
 id: sid,
 d: x,
@@ -4813,14 +4823,14 @@ items: items.map(i => ({ ex: i.ex, sets: i.n, r: i.r })),
 };
 S.bySession[sid] = [];
 items.forEach((it, ii) => {
-if (dhash(x + it.ex) < 0.1) return; // the odd exercise skipped
+if (textHash(x + it.ex) < 0.1) return; // the odd exercise skipped
 const e = getEx(it.ex) || {},
 lo = (it.r || e.r || [8, 12])[0],
 hi = (it.r || e.r || [8, 12])[1];
-const kg = demoStart(it.ex) + Math.floor(week / 8) * 2.5;
-const lazy = dhash(x + "lz"); // how hard that day felt
-const drop = dhash(x + it.ex + "d") < 0.24 ? 1 + Math.round(dhash(x + it.ex + "d2")) : 0;
-const bonus = dhash(x + it.ex + "b") > 0.91 ? 1 : 0;
+const kg = demoStartWeight(it.ex) + Math.floor(week / 8) * 2.5;
+const lazy = textHash(x + "lz"); // how hard that day felt
+const drop = textHash(x + it.ex + "d") < 0.24 ? 1 + Math.round(textHash(x + it.ex + "d2")) : 0;
+const bonus = textHash(x + it.ex + "b") > 0.91 ? 1 : 0;
 const nSets = Math.max(1, it.n - drop + bonus);
 for (let s = 0; s < nSets; s++) {
 const id = sid + "-" + n++;
@@ -4832,10 +4842,10 @@ sessionId: sid,
 exId: it.ex,
 idx: s,
 kg: kg ? Math.round((kg + s * 2.5) * 2) / 2 : 0,
-reps: Math.max(4, Math.round(hi - s - dhash(id) * 2)),
+reps: Math.max(4, Math.round(hi - s - textHash(id) * 2)),
 p: 0,
 note: "",
-rir: Math.min(5, Math.round(dhash(id + "r") * 1.8 + lazy * 3.6)),
+rir: Math.min(5, Math.round(textHash(id + "r") * 1.8 + lazy * 3.6)),
 w: false,
 q: "clean",
 };
@@ -4858,7 +4868,7 @@ const spare = Object.keys(EXMAP)
 .filter(k => !planned[k])
 .slice(0, 2);
 spare.forEach(ex => {
-const kg = demoStart(ex) || 0;
+const kg = demoStartWeight(ex) || 0;
 for (let s = 0; s < 3; s++) {
 const id = tsid + "-x" + ex + s;
 S.sets[id] = {
@@ -4883,51 +4893,51 @@ S.bySession[tsid].push(id);
 }
 for (let back = WEEKS * 7; back >= 0; back--) {
 const x = addDays(d, -back);
-if (!back || dhash(x + "w") < 0.26) continue;
-const kg = 63.4 + ((WEEKS * 7 - back) / (WEEKS * 7)) * 1.9 + (dhash(x + "n") - 0.5) * 0.7;
+if (!back || textHash(x + "w") < 0.26) continue;
+const kg = 63.4 + ((WEEKS * 7 - back) / (WEEKS * 7)) * 1.9 + (textHash(x + "n") - 0.5) * 0.7;
 S.weights[x] = { id: "demo-w-" + x, d: x, kg: Math.round(kg * 10) / 10, bf: null, demo: 1 };
 if (dow(x) === 6)
 S.waists[x] = { id: "demo-t-" + x, d: x, inch: Math.round((31.6 - ((WEEKS * 7 - back) / (WEEKS * 7)) * 0.9) * 10) / 10, demo: 1 };
 }
 }
-const N4BACK =
+const BACK_ICON =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-const N4CHV =
+const CARD_ARROW =
 '<span class="n4-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>';
-const N4PLUS =
+const PLUS_ICON =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
-const n4backBtn = '<a class="n4-circ" data-a="pageBack" aria-label="Back">' + N4BACK + "</a>";
-const n4nav = (title, right) =>
-'<div class="n4-nav">' + n4backBtn + "<h1>" + title + "</h1>" + (right || '<span class="n4-sp"></span>') + "</div>";
-const n4shell = (title, cls, body, right, style) =>
+const backButton = '<a class="n4-circ" data-a="pageBack" aria-label="Back">' + BACK_ICON + "</a>";
+const pageNav = (title, right) =>
+'<div class="n4-nav">' + backButton + "<h1>" + title + "</h1>" + (right || '<span class="n4-sp"></span>') + "</div>";
+const pageShell = (title, cls, body, right, style) =>
 '<div class="n4-pg ' +
 cls +
 '"' +
 (style ? ' style="' + style + '"' : "") +
 ">" +
-n4nav(title, right) +
+pageNav(title, right) +
 (body || '<div id="app"></div>') +
 "</div>";
-const n4graph = (title, cls, unit, more, right) => ({
-h: n4shell(title, "n4-glow " + cls, "", right),
+const graphPage = (title, cls, unit, more, right) => ({
+h: pageShell(title, "n4-glow " + cls, "", right),
 i: Object.assign({ unit, def: "W", ranges: {} }, more),
 });
-const N4P = {
-n4sets: n4graph("Sets", "n4-k-sets", "sets"),
-n4ex: n4graph("Exercises", "n4-k-ex", "exercises"),
-n4workouts: n4graph("Workouts", "n4-k-work", "workouts"),
-n4scale: n4graph(
+const HOME_PAGES = {
+n4sets: graphPage("Sets", "n4-k-sets", "sets"),
+n4ex: graphPage("Exercises", "n4-k-ex", "exercises"),
+n4workouts: graphPage("Workouts", "n4-k-work", "workouts"),
+n4scale: graphPage(
 "Scale weight",
 "n4-k-scale n4-scalepg",
 "kg",
 { rk: ["W", "M", "6M", "Y"], avgRanges: ["W", "M", "6M", "Y"] },
-'<a class="n4-circ" data-a="n4wlog" aria-label="Add weight">' + N4PLUS + "</a>"
+'<a class="n4-circ" data-a="n4wlog" aria-label="Add weight">' + PLUS_ICON + "</a>"
 ),
-n4steps: n4graph("Steps", "n4-k-steps", "steps", { rk: ["W", "M", "6M", "Y"] }),
-n4sleep: n4graph("Sleep", "n4-k-sleep", "", { rk: ["W", "M", "6M", "Y"] }),
+n4steps: graphPage("Steps", "n4-k-steps", "steps", { rk: ["W", "M", "6M", "Y"] }),
+n4sleep: graphPage("Sleep", "n4-k-sleep", "", { rk: ["W", "M", "6M", "Y"] }),
 };
-const N4TODAY = today();
-const N4DAY = {"2026-10-01":{"f":0.811,"s":14,"x":[5,2,2,2,2,1],"t":"c","k":525,"kt":1390,"st":7786,"di":5.68,"el":25,"h":7,"m":38,"n":"Chest + Arms A"},
+const TODAY = today();
+const dayRecords = {"2026-10-01":{"f":0.811,"s":14,"x":[5,2,2,2,2,1],"t":"c","k":525,"kt":1390,"st":7786,"di":5.68,"el":25,"h":7,"m":38,"n":"Chest + Arms A"},
 "2026-10-02":{"f":0.772,"s":14,"x":[4,3,2,2,2,1],"t":"b","k":485,"kt":1326,"st":2488,"di":1.82,"el":20,"h":7,"m":51,"n":"Back + Shoulders A"},
 "2026-10-03":{"f":0.832,"s":14,"x":[4,3,2,2,2,1],"t":"l","k":543,"kt":1352,"st":6170,"di":4.5,"el":38,"h":7,"m":64,"n":"Legs A"},
 "2026-10-04":{"f":0.12,"s":0,"x":[],"t":"","k":222,"kt":1049,"st":2690,"di":1.96,"el":13,"h":0},
@@ -5000,7 +5010,7 @@ const N4DAY = {"2026-10-01":{"f":0.811,"s":14,"x":[5,2,2,2,2,1],"t":"c","k":525,
 "2026-12-10":{"f":0.72,"s":15,"x":[4,3,3,2,3],"t":"l","k":469,"kt":1318,"st":8736,"di":6.38,"el":4,"h":7,"m":55,"n":"Legs B"},
 "2026-12-11":{"f":0.86,"s":19,"x":[4,4,3,5,3],"t":"p","k":483,"kt":1350,"st":3238,"di":2.36,"el":34,"h":7,"m":60,"n":"Push B"},
 "2026-12-12":{"f":0.88,"s":17,"x":[5,3,3,3,3],"t":"l","k":486,"kt":1312,"st":4218,"di":3.13,"el":24,"h":7,"m":62,"n":"Legs C"}};
-const N4WT = {"2026-01-01":61.5,"2026-01-02":61.5,"2026-01-05":61.7,"2026-01-06":61.8,"2026-01-07":61.4,"2026-01-08":61.8,"2026-01-09":61.6,"2026-01-10":61.6,
+const demoWeights = {"2026-01-01":61.5,"2026-01-02":61.5,"2026-01-05":61.7,"2026-01-06":61.8,"2026-01-07":61.4,"2026-01-08":61.8,"2026-01-09":61.6,"2026-01-10":61.6,
 "2026-01-12":61.8,"2026-01-14":61.9,"2026-01-15":61.6,"2026-01-17":61.6,"2026-01-18":61.8,"2026-01-19":61.6,"2026-01-20":61.6,"2026-01-21":62,
 "2026-01-22":61.9,"2026-01-23":61.7,"2026-01-24":61.9,"2026-01-26":61.6,"2026-01-27":61.9,"2026-01-29":61.9,"2026-01-30":61.7,"2026-01-31":61.5,
 "2026-02-02":61.6,"2026-02-04":61.6,"2026-02-06":61.3,"2026-02-08":61.6,"2026-02-09":61.3,"2026-02-10":61.7,"2026-02-11":61.7,"2026-02-12":61.7,
@@ -5035,44 +5045,44 @@ const N4WT = {"2026-01-01":61.5,"2026-01-02":61.5,"2026-01-05":61.7,"2026-01-06"
 "2026-11-15":64.5,"2026-11-16":64.4,"2026-11-17":64.5,"2026-11-18":64.5,"2026-11-19":64.8,"2026-11-20":64.9,"2026-11-21":64.8,"2026-11-25":64.7,
 "2026-11-26":64.8,"2026-11-27":65,"2026-11-30":65.1,"2026-12-01":65,"2026-12-02":65.1,"2026-12-03":65,"2026-12-04":65,"2026-12-05":65.2,
 "2026-12-06":65.1,"2026-12-07":65,"2026-12-08":65.2,"2026-12-09":65.1,"2026-12-10":65.2,"2026-12-11":65.4,"2026-12-12":65.3};
-const N4XH = {};
+const setsByExercise = {};
 (function n4fill() {
 const PLAN = ["", "l", "p", "u", "l", "p", "l"], NX = { l: 5, p: 5, u: 6 }, NM = { l: "Legs", p: "Push", u: "Pull" };
-let d = Object.keys(N4DAY).sort().pop();
-while (d < N4TODAY) {
+let d = Object.keys(dayRecords).sort().pop();
+while (d < TODAY) {
 const p = d.split("-").map(Number), x = new Date(p[0], p[1] - 1, p[2] + 1);
 d = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
 let a = (+d.replace(/-/g, "")) >>> 0; const R = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
-const ty = PLAN[x.getDay()], isT = d === N4TODAY, tr = ty && !isT;
+const ty = PLAN[x.getDay()], isT = d === TODAY, tr = ty && !isT;
 const st = isT ? 245 : 1500 + Math.round(R() * 5000);
 if (tr) {
 const n = NX[ty], sets = 15 + Math.round(R() * 6), xs = Array(n).fill(1);
 for (let i = n; i < sets; i++) xs[Math.floor(R() * n)]++;
 xs.sort((u, v) => v - u);
 const k = 390 + Math.round(R() * 170);
-N4DAY[d] = { f: +(.7 + R() * .22).toFixed(3), s: sets, x: xs, t: ty, k, kt: k + 780 + Math.round(R() * 120), st, di: +(st * .00073).toFixed(2), el: 3 + Math.round(R() * 30), h: 7, m: 50 + Math.round(R() * 15), n: NM[ty] };
+dayRecords[d] = { f: +(.7 + R() * .22).toFixed(3), s: sets, x: xs, t: ty, k, kt: k + 780 + Math.round(R() * 120), st, di: +(st * .00073).toFixed(2), el: 3 + Math.round(R() * 30), h: 7, m: 50 + Math.round(R() * 15), n: NM[ty] };
 } else {
 const k = isT ? 21 : 110 + Math.round(R() * 170);
-N4DAY[d] = { f: 0, s: 0, x: [], t: "", k, kt: k + (isT ? 380 : 800), st, di: +(st * .00073).toFixed(2), el: isT ? 1 : 3 + Math.round(R() * 30), h: 0 };
-if (isT && ty) N4DAY[d].pl = { t: ty, x: NX[ty] };
+dayRecords[d] = { f: 0, s: 0, x: [], t: "", k, kt: k + (isT ? 380 : 800), st, di: +(st * .00073).toFixed(2), el: isT ? 1 : 3 + Math.round(R() * 30), h: 0 };
+if (isT && ty) dayRecords[d].pl = { t: ty, x: NX[ty] };
 }
 }
-if (N4DAY[N4TODAY] && !N4DAY[N4TODAY].s) N4DAY[N4TODAY].f = 0;   // nothing trained yet today: ring and score at 0
+if (dayRecords[TODAY] && !dayRecords[TODAY].s) dayRecords[TODAY].f = 0;   // nothing trained yet today: ring and score at 0
 })();
 if (DEMO) (function lvWeighFill() {
-const ks = Object.keys(N4WT).sort(); let d = ks[ks.length - 1], v = N4WT[d];
-while ((d = n4add(d, 1)) < N4TODAY) { let a = (+d.replace(/-/g, "") * 2654435761) >>> 0; const r = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
-if (r() < .22) continue; v = Math.round((v + .012 + (r() - .5) * .5) * 10) / 10; N4WT[d] = v; }
+const ks = Object.keys(demoWeights).sort(); let d = ks[ks.length - 1], v = demoWeights[d];
+while ((d = shiftDay(d, 1)) < TODAY) { let a = (+d.replace(/-/g, "") * 2654435761) >>> 0; const r = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
+if (r() < .22) continue; v = Math.round((v + .012 + (r() - .5) * .5) * 10) / 10; demoWeights[d] = v; }
 })();
 if (!DEMO) {
-Object.keys(N4WT).forEach(k => delete N4WT[k]);
-Object.keys(N4DAY).forEach(d => { Object.assign(N4DAY[d], { k: 0, kt: 0, st: 0, di: 0, el: 0 }); delete N4DAY[d]._kb; });
+Object.keys(demoWeights).forEach(k => delete demoWeights[k]);
+Object.keys(dayRecords).forEach(d => { Object.assign(dayRecords[d], { k: 0, kt: 0, st: 0, di: 0, el: 0 }); delete dayRecords[d]._kb; });
 }
-const N4RK = ["D", "W", "M", "6M", "Y"];
-const n4axis = v => (v >= 1000 ? v / 1000 + "k" : n4fmt(v));
-function n4months(nm, mon) {
-const T = N4TODAY,
-t = n4dt(T),
+const ALL_RANGES = ["D", "W", "M", "6M", "Y"];
+const hourAxis = v => (v >= 1000 ? v / 1000 + "k" : fmtNumber(v));
+function monthsInWeeks(nm, mon) {
+const T = TODAY,
+t = dateOf(T),
 y = t.getFullYear(),
 m = t.getMonth(),
 iso = (a, b) => {
@@ -5084,9 +5094,9 @@ first = ms[0] + "-01",
 dim = k => new Date(+k.slice(0, 4), +k.slice(5), 0).getDate(),
 g = [],
 xs = [];
-for (let w = n4add(first, -((n4dt(first).getDay() + 7 - mon) % 7)), left = []; w <= T; w = n4add(w, 7)) {
-const ds = [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d >= first),
-mid = n4add(w, 3);
+for (let w = shiftDay(first, -((dateOf(first).getDay() + 7 - mon) % 7)), left = []; w <= T; w = shiftDay(w, 7)) {
+const ds = [...Array(7)].map((_, k) => shiftDay(w, k)).filter(d => d >= first),
+mid = shiftDay(w, 3);
 if (mid < first) {
 left = ds;
 continue;
@@ -5107,22 +5117,22 @@ xs,
 ms,
 from: first,
 now: (nm - 1 + +T.slice(8) / dim(ms[nm - 1])) / nm,
-xl: ms.map((q, i) => ({ x: i / nm, t: N4MON[+q.slice(5) - 1][0] })),
+xl: ms.map((q, i) => ({ x: i / nm, t: MONTHS[+q.slice(5) - 1][0] })),
 vl: [...Array(nm + 1)].map((_, i) => i / nm),
 };
 }
-const n4five = mo => ({
+const fiveColumns = mo => ({
 vl: [0, 0.2, 0.4, 0.6, 0.8, 1],
-xl: [0, 6, 12, 18, 24].map(i => ({ x: i / 30, t: String(n4dt(mo[i]).getDate()) })),
+xl: [0, 6, 12, 18, 24].map(i => ({ x: i / 30, t: String(dateOf(mo[i]).getDate()) })),
 });
-const n4at = (r, i) => (r.xs ? r.xs[i] : (i + 0.5) / r.bars.length); // the middle of bar or point i, from 0 to 1
-const n4can = r => !!(r.tips && r.kind === "bars" && r.bars.some(v => v));
-function n4marks(r, i, avgOn) {
+const barCentre = (r, i) => (r.xs ? r.xs[i] : (i + 0.5) / r.bars.length); // the middle of bar or point i, from 0 to 1
+const canGlide = r => !!(r.tips && r.kind === "bars" && r.bars.some(v => v));
+function glideMarks(r, i, avgOn) {
 const n = r.bars.length,
 b0 = r.min || 0,
 top = r.max - b0,
 v = r.bars[i],
-x = (n4at(r, i) * 100).toFixed(3) + "%",
+x = (barCentre(r, i) * 100).toFixed(3) + "%",
 y = u => Math.max(0, ((u - b0) / top) * 100).toFixed(3) + "%";
 return (
 '<i class="n4-sl" style="left:' +
@@ -5134,7 +5144,7 @@ x +
 (r.line && avgOn && r.av && r.av[i] ? '<i class="n4-sd n4-sa" style="left:' + x + ";bottom:" + y(r.av[i]) + '"></i>' : "")
 );
 }
-function n4bars(r, avgOn, pick) {
+function barGraph(r, avgOn, pick) {
 const n = r.bars.length,
 b0 = r.min || 0,
 top = r.max - b0,
@@ -5143,18 +5153,18 @@ let h =
 '<div class="n4-ch' +
 (avgOn ? " n4-avg" : "") +
 (pick != null ? " n4-gon" : "") +
-(N4STILL ? " n4-still" : "") +
+(drawStill ? " n4-still" : "") +
 '"><div class="n4-pl' +
-(n4can(r) ? " n4-gl" : "") +
+(canGlide(r) ? " n4-gl" : "") +
 '">';
 r.ticks.forEach(t => {
-h += '<span class="n4-hl" style="bottom:' + ((t - b0) / top) * 100 + '%"><b>' + n4axis(t) + "</b></span>";
+h += '<span class="n4-hl" style="bottom:' + ((t - b0) / top) * 100 + '%"><b>' + hourAxis(t) + "</b></span>";
 });
 (r.vl || []).forEach(x => {
 h += '<span class="n4-vl" style="left:' + x * 100 + '%"></span>';
 });
 h += '<div class="n4-bars">';
-if (r.line) h += n4line(r, n, b0, top, pick);
+if (r.line) h += lineGraph(r, n, b0, top, pick);
 else if (r.dots)
 r.bars.forEach((v, i) => {
 if (!v) return;
@@ -5166,7 +5176,7 @@ i +
 '" class="n4-dot' +
 (i === pick ? " n4-sel" : "") +
 '" style="left:' +
-n4at(r, i) * 100 +
+barCentre(r, i) * 100 +
 "%;bottom:calc(" +
 ((lo - b0) / top) * 100 +
 "% - 4px);height:calc(" +
@@ -5177,7 +5187,7 @@ else
 r.bars.forEach((v, i) => {
 if (!v) return;
 const w = (bw / n) * 100,
-l = n4at(r, i) * 100 - w / 2;
+l = barCentre(r, i) * 100 - w / 2;
 h +=
 '<em data-i="' +
 i +
@@ -5194,18 +5204,18 @@ Math.max(0.6, ((v - b0) / top) * 100) +
 h += "</div>";
 if (r.avg && !r.line) {
 const f = r.avg.from || 0,
-l = (n4at(r, f) - bw / n / 2) * 100;
+l = (barCentre(r, f) - bw / n / 2) * 100;
 h += '<span class="n4-av" style="bottom:' + ((r.avg.v - b0) / top) * 100 + "%;left:" + l + '%"><b>' + r.avg.text + "</b></span>";
 }
 if (r.empty) h += '<div class="n4-empty">' + r.empty + "</div>";
-h += '<div class="n4-mk">' + (pick != null && !avgOn ? n4marks(r, pick, false) : "") + "</div>";
+h += '<div class="n4-mk">' + (pick != null && !avgOn ? glideMarks(r, pick, false) : "") + "</div>";
 h += '</div><div class="n4-xl">';
 (r.xl || []).forEach(s => {
 h += '<span class="' + (s.c ? "n4-c" : "") + (s.on ? " n4-on" : "") + '" style="left:' + s.x * 100 + '%">' + s.t + "</span>";
 });
 return h + "</div></div>";
 }
-function n4smooth(P) {
+function smoothPath(P) {
 if (P.length < 2) return P.length ? "M" + P[0][0] + " " + P[0][1] : "";
 const n = P.length,
 dx = [],
@@ -5230,11 +5240,11 @@ d +=
 }
 return d;
 }
-function n4line(r, n, b0, top, pick) {
+function lineGraph(r, n, b0, top, pick) {
 const cy = r.cy,
 now = cy ? (r.now != null ? r.now : cy.to / n) * 1000 : 0,
 X = i => {
-const x = n4at(r, i) * 1000;
+const x = barCentre(r, i) * 1000;
 return cy ? Math.min(x, now) : x;
 },
 Y = v => (1 - (v - b0) / top) * 1000;
@@ -5268,7 +5278,7 @@ h +=
 '<svg class="n4-lg n4-lf" viewBox="0 0 1000 1000" preserveAspectRatio="none"><defs><linearGradient id="n4lf" x1="0" y1="' +
 Math.min(...P.map(q => q[1])).toFixed(0) +
 '" x2="0" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--c)" stop-opacity=".28"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' +
-n4smooth(P) +
+smoothPath(P) +
 " L" +
 P[P.length - 1][0] +
 " 1000 L" +
@@ -5276,7 +5286,7 @@ P[0][0] +
 ' 1000 Z"/></svg>'; // soft fill under the line, like the graph in Apple's new Health app
 h +=
 '<svg class="n4-lg" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' +
-n4smooth(P) +
+smoothPath(P) +
 '" vector-effect="non-scaling-stroke"/></svg></div></div>';
 if (A.length === 1) {
 A[0][0] = 0;
@@ -5285,28 +5295,28 @@ A.push([1000, A[0][1]]);
 if (A.length > 1)
 h +=
 '<div class="n4-lgav"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' +
-n4smooth(A) +
+smoothPath(A) +
 '" vector-effect="non-scaling-stroke"/></svg></div>';
 return h;
 }
-const n4pday = k => (PAGE && PAGE.kind === k && PAGE.day && PAGE.day !== N4TODAY && N4P[k].i.dayR ? PAGE.day : null); // D for the day you came from
-const n4rng = (k, st) => {
-const R = N4P[k].i.ranges,
-d = st.r === "D" && n4pday(k);
-if (d) return N4P[k].i.dayR(d);
-return (n4wsd() && R[st.r + "_m"]) || R[st.r];
+const pickedDayOf = k => (PAGE && PAGE.kind === k && PAGE.day && PAGE.day !== TODAY && HOME_PAGES[k].i.dayR ? PAGE.day : null); // D for the day you came from
+const rangeData = (k, st) => {
+const R = HOME_PAGES[k].i.ranges,
+d = st.r === "D" && pickedDayOf(k);
+if (d) return HOME_PAGES[k].i.dayR(d);
+return (weekStartDay() && R[st.r + "_m"]) || R[st.r];
 };
-function n4head(cfg, r, i, avgOn) {
+function graphHead(cfg, r, i, avgOn) {
 let u = r.unit === undefined ? cfg.unit : r.unit,
 lbl = r.label,
 val = r.value;
-const f = r.fv || n4fmt;
+const f = r.fv || fmtNumber;
 if (i != null) {
 lbl = r.tips[i];
 val = f(r.bars[i]);
 if (r.pu) u = r.pu; // Workouts bars are minutes (or hours), the heading counts workouts
 }
-if (r.ex) return n4exhead(r, i, u);
+if (r.ex) return exerciseGraphHead(r, i, u);
 if (u === "workouts" || u === "exercises") {
 lbl = u[0].toUpperCase() + u.slice(1) + (lbl === "Total" || lbl === "Today" ? "" : ", " + lbl);
 u = "";
@@ -5326,10 +5336,10 @@ val +
 "</b>"
 );
 const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : ""; // what the bars show, when that is not what is counted
-if (cfg === N4P.n4sleep.i) val = val.replace(/(\d+)h (\d+)m/, "$1<small>h</small> $2<small>m</small>");
+if (cfg === HOME_PAGES.n4sleep.i) val = val.replace(/(\d+)h (\d+)m/, "$1<small>h</small> $2<small>m</small>");
 return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
-function n4exhead(r, i, u) {
+function exerciseGraphHead(r, i, u) {
 const x = r.ex,
 j =
 i != null
@@ -5344,11 +5354,11 @@ z = x.sets[j];
 return (
 (z && !x.bw
 ? '<div class="n4-hd2 n4-hxs' +
-((n4fmt(z.kg) + z.reps).length > 5 ? " n4-hxl" : "") +
+((fmtNumber(z.kg) + z.reps).length > 5 ? " n4-hxl" : "") +
 '"><span>' +
 (i != null && x.by ? "This set" : "Best set") +
 "</span><b>" +
-n4fmt(z.kg) +
+fmtNumber(z.kg) +
 "<small>kg</small><u>×</u>" +
 z.reps +
 "</b></div>"
@@ -5360,27 +5370,27 @@ z.reps +
 ? "0<small>" + u + "</small>"
 : x.bw
 ? z.reps + "<small>" + (z.reps === 1 ? "rep" : "reps") + "</small>"
-: n4fmt(z.kg) + "<small>kg</small>") +
+: fmtNumber(z.kg) + "<small>kg</small>") +
 "</b>"
 );
 }
-const n4pillT = (r, on, i) => {
+const averageButtonText = (r, on, i) => {
 const v = on && r.ex && r.av ? (i != null ? r.av[i] : r.mean) : 0;
-return "Average" + (v ? "<em>" + n4fmt(v) + "<small>" + (r.ex.bw ? "reps" : "kg") + "</small></em>" : "");
+return "Average" + (v ? "<em>" + fmtNumber(v) + "<small>" + (r.ex.bw ? "reps" : "kg") + "</small></em>" : "");
 };
-function n4inner(k) {
-const cfg = N4P[k].i,
-st = n4st(k),
-r = n4rng(k, st);
+function graphPageBody(k) {
+const cfg = HOME_PAGES[k].i,
+st = graphState(k),
+r = rangeData(k, st);
 const canAvg = !!r.avg && (cfg.avgRanges || []).indexOf(st.r) >= 0;
 if (!canAvg) st.avg = false;
-if (st.avg || st.pick == null || !n4can(r) || !r.bars[st.pick]) st.pick = null;
-let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + n4head(cfg, r, st.pick, st.avg) + "</div>";
-h += '<div id="n4viz">' + (r.kind === "html" ? r.html : n4bars(r, st.avg, st.pick)) + "</div>";
+if (st.avg || st.pick == null || !canGlide(r) || !r.bars[st.pick]) st.pick = null;
+let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + graphHead(cfg, r, st.pick, st.avg) + "</div>";
+h += '<div id="n4viz">' + (r.kind === "html" ? r.html : barGraph(r, st.avg, st.pick)) + "</div>";
 h +=
 '<div id="n4pill">' +
 (canAvg
-? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">' + n4pillT(r, st.avg) + "</button>"
+? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">' + averageButtonText(r, st.avg) + "</button>"
 : r.pill !== undefined
 ? r.pill
 : !r.ex && cfg.avgRanges && cfg.avgRanges.length
@@ -5389,16 +5399,16 @@ h +=
 "</div>";
 h +=
 '<div id="n4below">' +
-(st.r === "D" && n4pday(k)
-? cfg.dayBelow(n4pday(k))
+(st.r === "D" && pickedDayOf(k)
+? cfg.dayBelow(pickedDayOf(k))
 : (cfg.below && (cfg.below[st.r] !== undefined ? cfg.below[st.r] : cfg.below.all)) || "") +
 "</div>";
 return h;
 }
-const n4rk = k => (N4P[k] && N4P[k].i && N4P[k].i.rk) || N4RK; // a page can have fewer ranges (Scale weight: W M 6M Y)
-function n4seg(k) {
-const st = n4st(k),
-rk = n4rk(k);
+const rangesOf = k => (HOME_PAGES[k] && HOME_PAGES[k].i && HOME_PAGES[k].i.rk) || ALL_RANGES; // a page can have fewer ranges (Scale weight: W M 6M Y)
+function rangeSwitchHtml(k) {
+const st = graphState(k),
+rk = rangesOf(k);
 if (rk.indexOf(st.r) < 0) st.r = rk[0];
 const i = rk.indexOf(st.r);
 return (
@@ -5426,7 +5436,7 @@ x +
 "</div>"
 );
 }
-function n4exAxis(n) {
+function dateAxis(n) {
 const pad = "padding:0 calc(50% / " + n + ")";
 if (n < 3)
 return (
@@ -5437,7 +5447,7 @@ pad +
 '</div><div class="n4-ebx" style="' +
 pad +
 '"><span>1st</span>' +
-(n > 1 ? "<span>" + n4ord(n) + "</span>" : "") +
+(n > 1 ? "<span>" + ordinal(n) + "</span>" : "") +
 "</div>"
 );
 const m = Math.round((n - 1) / 2),
@@ -5455,58 +5465,58 @@ pad +
 '"><div><span>1st</span><span style="left:' +
 (f * 100).toFixed(2) +
 '%">' +
-n4ord(m + 1) +
+ordinal(m + 1) +
 "</span><span>" +
-n4ord(n) +
+ordinal(n) +
 "</span></div></div>"
 );
 }
-let N4STILL = false; // picking a bar redraws the graph without making it rise again
-const N4ST = {}; // per page: { r: range, avg: on/off, pick: bar index }
-const n4st = k => N4ST[k] || (N4ST[k] = { r: (N4P[k].i || {}).def || "W", avg: false, pick: null });
+let drawStill = false; // picking a bar redraws the graph without making it rise again
+const graphStates = {}; // per page: { r: range, avg: on/off, pick: bar index }
+const graphState = k => graphStates[k] || (graphStates[k] = { r: (HOME_PAGES[k].i || {}).def || "W", avg: false, pick: null });
 document.addEventListener(
 "pointerdown",
 e => {
 const t = e.target,
 in_ = sel => !!(t.closest && t.closest(sel));
-if ((N4DSEL.sets != null || N4DSEL.ex != null) && !in_(".n4-dcard,.n4-wkcard")) {
+if ((pickedCardDay.sets != null || pickedCardDay.ex != null) && !in_(".n4-dcard,.n4-wkcard")) {
 ["sets", "ex"].forEach(k => {
-if (N4DSEL[k] != null) {
-N4DSEL[k] = null;
-n4dayRedraw(k);
+if (pickedCardDay[k] != null) {
+pickedCardDay[k] = null;
+redrawDayCard(k);
 }
 });
 }
-if (N4WKSEL != null && !in_(".n4-dcard,.n4-wkcard")) {
-N4WKSEL = null;
-n4wkRedraw();
+if (pickedWorkoutDay != null && !in_(".n4-dcard,.n4-wkcard")) {
+pickedWorkoutDay = null;
+redrawWorkoutsCard();
 }
-if (N4MSEL != null && !in_(".n4-mbars")) {
+if (pickedHour != null && !in_(".n4-mbars")) {
 const b = $(".n4-mbars");
-if (b) n4mShow(b, null);
-else N4MSEL = null;
+if (b) showHour(b, null);
+else pickedHour = null;
 }
 const k = PAGE && PAGE.kind;
-if (k && N4P[k] && N4P[k].i && !in_(".n4-pl") && !in_(".n4-seg")) {
-const st = n4st(k);
+if (k && HOME_PAGES[k] && HOME_PAGES[k].i && !in_(".n4-pl") && !in_(".n4-seg")) {
+const st = graphState(k);
 if (st.pick != null) {
 st.pick = null;
-N4STILL = true;
-n4redraw();
-N4STILL = false;
+drawStill = true;
+redrawGraph();
+drawStill = false;
 }
 }
 },
 true
 );
-let N4G = null;
-function n4gAt(pl, r, x) {
+let glide = null;
+function glideIndexAt(pl, r, x) {
 const rc = pl.getBoundingClientRect(),
 p = (x - rc.left) / rc.width;
 let k = -1,
 d = 1e9;
 r.bars.forEach((v, i) => {
-const q = Math.abs(n4at(r, i) - p);
+const q = Math.abs(barCentre(r, i) - p);
 if (v && q < d) {
 d = q;
 k = i;
@@ -5514,77 +5524,77 @@ k = i;
 });
 return k;
 }
-function n4gShow(i) {
+function showGlide(i) {
 const box = $("#n4in"),
 k = PAGE && PAGE.kind;
-if (!N4G || !box || N4G.k !== k || !N4P[k] || !N4P[k].i) return;
-const cfg = N4P[k].i,
-st = n4st(k),
-r = n4rng(k, st),
+if (!glide || !box || glide.k !== k || !HOME_PAGES[k] || !HOME_PAGES[k].i) return;
+const cfg = HOME_PAGES[k].i,
+st = graphState(k),
+r = rangeData(k, st),
 hd = $(".n4-hd", box),
 mk = $(".n4-mk", box),
 ch = $(".n4-ch", box);
 if (!hd || !mk || !ch) return;
 hd.classList.toggle("n4-pick", i != null);
-hd.innerHTML = n4head(cfg, r, i, st.avg);
+hd.innerHTML = graphHead(cfg, r, i, st.avg);
 const pb = $(".n4-pill.n4-on", box);
-if (pb && r.ex) pb.innerHTML = n4pillT(r, true, i);
-mk.innerHTML = i != null ? n4marks(r, i, st.avg) : "";
+if (pb && r.ex) pb.innerHTML = averageButtonText(r, true, i);
+mk.innerHTML = i != null ? glideMarks(r, i, st.avg) : "";
 ch.classList.toggle("n4-gon", i != null);
 $$(".n4-bars [data-i]", ch).forEach(b => b.classList.toggle("n4-sel", i != null && b.dataset.i === String(i)));
 }
 document.addEventListener("pointerdown", e => {
 const pl = e.target.closest && e.target.closest(".n4-gl"),
 k = PAGE && PAGE.kind;
-if (!pl || e.button > 0 || N4G || !k || !N4P[k] || !N4P[k].i) return;
-const st = n4st(k),
-i = n4gAt(pl, n4rng(k, st), e.clientX);
+if (!pl || e.button > 0 || glide || !k || !HOME_PAGES[k] || !HOME_PAGES[k].i) return;
+const st = graphState(k),
+i = glideIndexAt(pl, rangeData(k, st), e.clientX);
 if (i < 0) return;
-N4G = { id: e.pointerId, k, x: e.clientX, t: Date.now(), i, was: st.pick, moved: false };
-n4gShow(i);
+glide = { id: e.pointerId, k, x: e.clientX, t: Date.now(), i, was: st.pick, moved: false };
+showGlide(i);
 });
 document.addEventListener("pointermove", e => {
-if (!N4G || N4G.id !== e.pointerId) return;
+if (!glide || glide.id !== e.pointerId) return;
 const pl = $("#n4in .n4-gl"),
 k = PAGE && PAGE.kind;
-if (!pl || k !== N4G.k) return;
-if (Math.abs(e.clientX - N4G.x) > 6) N4G.moved = true;
-const i = n4gAt(pl, n4rng(k, n4st(k)), e.clientX);
-if (i >= 0 && i !== N4G.i) {
-N4G.i = i;
-n4gShow(i);
+if (!pl || k !== glide.k) return;
+if (Math.abs(e.clientX - glide.x) > 6) glide.moved = true;
+const i = glideIndexAt(pl, rangeData(k, graphState(k)), e.clientX);
+if (i >= 0 && i !== glide.i) {
+glide.i = i;
+showGlide(i);
 }
 });
-const n4gEnd = e => {
-if (!N4G || N4G.id !== e.pointerId) return;
-const G = N4G,
-st = N4P[G.k] && N4P[G.k].i ? n4st(G.k) : null;
+const endGlide = e => {
+if (!glide || glide.id !== e.pointerId) return;
+const G = glide,
+st = HOME_PAGES[G.k] && HOME_PAGES[G.k].i ? graphState(G.k) : null;
 if (!st || !PAGE || PAGE.kind !== G.k) {
-N4G = null;
+glide = null;
 return;
 }
 if (e.type === "pointercancel")
 st.pick = G.was; // the finger was scrolling the page
 else st.pick = !G.moved && Date.now() - G.t < 350 && !st.avg && G.was !== G.i ? G.i : null; // a quick tap keeps the bar
-n4gShow(st.pick);
-N4G = null;
+showGlide(st.pick);
+glide = null;
 };
-document.addEventListener("pointerup", n4gEnd);
-document.addEventListener("pointercancel", n4gEnd);
-const n4wrap = (k, body, cls) => '<div class="n4' + (cls ? " " + cls : "") + '" data-n4="' + k + '">' + body + "</div>";
-function vPage4(k) {
+document.addEventListener("pointerup", endGlide);
+document.addEventListener("pointercancel", endGlide);
+const wrapHomePage = (k, body, cls) => '<div class="n4' + (cls ? " " + cls : "") + '" data-n4="' + k + '">' + body + "</div>";
+function homePageHtml(k) {
 if (k === "n4steps")
-n6page(
+fillHealthPage(
 k,
-d => (N4DAY[d] || {}).st || 0,
-v => n4n(Math.round(v)),
+d => (dayRecords[d] || {}).st || 0,
+v => settingNumber(Math.round(v)),
 "No steps yet",
 "NitFit can't read your steps yet. When that link is built, every day fills in here by itself."
 );
 if (k === "n4sleep")
-n6page(
+fillHealthPage(
 k,
-n4sleep,
+sleepHours,
 v => {
 const m = Math.round(v * 60);
 return Math.floor(m / 60) + "h " + (m % 60) + "m";
@@ -5592,42 +5602,42 @@ return Math.floor(m / 60) + "h " + (m % 60) + "m";
 "No sleep yet",
 "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself."
 );
-if (k.startsWith("n4h_")) iwN4Build(k);
-lvSync();
-return n6pageTone(k, vPage4plain(k));
+if (k.startsWith("n4h_")) buildExercisePage(k);
+syncDayRecords();
+return colorPage(k, homePageUntoned(k));
 }
-function vPage4plain(k) {
-if (N4V[k]) return N4V[k](); // Settings, Body details and their pages
-if (k === "n4score") return n4wrap(k, n4scorePage(PAGE.day || N4TODAY), "n4-quiet"); // speed: only the ring moves, once the page has stopped sliding
+function homePageUntoned(k) {
+if (PAGE_VIEWS[k]) return PAGE_VIEWS[k](); // Settings, Body details and their pages
+if (k === "n4score") return wrapHomePage(k, scorePageHtml(PAGE.day || TODAY), "n4-quiet"); // speed: only the ring moves, once the page has stopped sliding
 if (k === "n4weighin")
-return n4wrap(
+return wrapHomePage(
 k,
 '<div class="n4-pg n4-k-weigh n4-wipg"><div class="n4-snav">' +
-n4backBtn +
+backButton +
 '<div class="n4-tt">Weigh-in</div></div><div id="n4wi">' +
-n4wiBody() +
+weighInPageBody() +
 "</div></div>"
 );
-if (!N4P[k]) return "";
-N4STILL = true; // speed: a page slides in with its graph finished; only a change of range moves it
-const graph = n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>";
-N4STILL = false;
-return n4wrap(k, N4P[k].h.replace('<div id="app"></div>', graph));
+if (!HOME_PAGES[k]) return "";
+drawStill = true; // speed: a page slides in with its graph finished; only a change of range moves it
+const graph = rangeSwitchHtml(k) + '<div id="n4in">' + graphPageBody(k) + "</div>";
+drawStill = false;
+return wrapHomePage(k, HOME_PAGES[k].h.replace('<div id="app"></div>', graph));
 }
-function n4redraw() {
+function redrawGraph() {
 const k = PAGE && PAGE.kind,
 box = $("#n4in");
-if (!k || !box || !N4P[k] || !N4P[k].i) return;
-const st = n4st(k),
+if (!k || !box || !HOME_PAGES[k] || !HOME_PAGES[k].i) return;
+const st = graphState(k),
 seg = $("#page .n4-seg");
 if (seg) {
-$(".n4-th", seg).style.transform = "translateX(" + n4rk(k).indexOf(st.r) * 100 + "%)";
+$(".n4-th", seg).style.transform = "translateX(" + rangesOf(k).indexOf(st.r) * 100 + "%)";
 $$("button", seg).forEach(b => {
 b.style.fontWeight = b.dataset.r === st.r ? "600" : "500";
 b.classList.toggle("on", b.dataset.r === st.r);
 });
 }
-const h = n4inner(k),
+const h = graphPageBody(k),
 j = h.indexOf('<div id="n4below">'),
 nb = $("#n4below", box);
 if (j > 0 && nb && box._n4b === h.slice(j)) {
@@ -5637,55 +5647,55 @@ nb.insertAdjacentHTML("beforebegin", h.slice(0, j));
 box.innerHTML = h;
 box._n4b = j > 0 ? h.slice(j) : null;
 }
-requestAnimationFrame(iwStack);
+requestAnimationFrame(layStacks);
 }
 ACT.n4go = el => {
 const k = el.dataset.k;
 if (!PAGE && k === "n4body") return openPage({ kind: k, tone: "m" });
 if (PAGE && PAGE.kind === "n4score" && /^n4(sets|ex|workouts|m_\w+)$/.test(k)) {
-const st = n4st(k),
+const st = graphState(k),
 r0 = st.r;
 st.r = "D";
 st.pick = null;
-return openPage({ kind: k, day: PAGE.day || N4TODAY, _r0: r0 });
+return openPage({ kind: k, day: PAGE.day || TODAY, _r0: r0 });
 }
 openPage({ kind: k });
 };
 ACT.n4r = el => {
 const k = PAGE && PAGE.kind;
 if (!k) return;
-const st = n4st(k);
+const st = graphState(k);
 if (st.r === el.dataset.r) return;
 st.r = el.dataset.r;
 st.pick = null;
 haptic();
-n4redraw();
+redrawGraph();
 };
 ACT.n4avg = () => {
 const k = PAGE && PAGE.kind;
 if (!k) return;
-const st = n4st(k);
+const st = graphState(k);
 st.avg = !st.avg;
 haptic();
 const ch = $("#n4in .n4-ch"),
 pill = $("#n4in .n4-pill"),
 hadPick = st.pick != null;
 st.pick = null;
-if (!ch || !pill || hadPick) return n4redraw();
+if (!ch || !pill || hadPick) return redrawGraph();
 ch.classList.toggle("n4-avg", st.avg);
 pill.classList.toggle("n4-on", st.avg);
 const hd = $("#n4in .n4-hd");
-if (hd) hd.innerHTML = n4head(N4P[k].i, n4rng(k, st), null, st.avg);
-pill.innerHTML = n4pillT(n4rng(k, st), st.avg);
+if (hd) hd.innerHTML = graphHead(HOME_PAGES[k].i, rangeData(k, st), null, st.avg);
+pill.innerHTML = averageButtonText(rangeData(k, st), st.avg);
 };
-const LV_KIND = dk => (/^chest/.test(dk) ? "c" : /^back/.test(dk) ? "b" : /^legs/.test(dk) ? "l" : "");
-const LV_THUMB = {
+const dayKindOf = dk => (/^chest/.test(dk) ? "c" : /^back/.test(dk) ? "b" : /^legs/.test(dk) ? "l" : "");
+const KIND_PICTURES = {
 c: "pictures/workouts-small/chest.webp",
 b: "pictures/workouts-small/back.webp",
 l: "pictures/workouts-small/legs-front.webp",
 lB: "pictures/workouts-small/legs-back.webp",
 };
-const LV_MUS = {
+const MUSCLE_KEYS = {
 Biceps: "biceps",
 Calves: "calves",
 Chest: "chest",
@@ -5713,12 +5723,12 @@ Triceps: "triceps",
 "Upper Abs": "abs",
 Obliques: "abs",
 };
-const LV_SAB = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-LV_MAB = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-let LV_SIG = "";
-function lvDays() {
+const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+let syncedState = "";
+function trainingDays() {
 const days = {},
-T = N4TODAY;
+T = TODAY;
 Object.values(S.sets).forEach(x => {
 if (x.w || !x.d || x.d > T) return;
 const s = S.sessions[x.sessionId];
@@ -5728,18 +5738,18 @@ if (s) r.ses[s.id] = s;
 });
 return days;
 }
-const LVM = { e: null, n: -1, s: null, m: {} };
-function lvMemo(k, fn) {
-if (LVM.e !== EV || LVM.n !== EV.length || LVM.s !== S.sets) {
-LVM.e = EV;
-LVM.n = EV.length;
-LVM.s = S.sets;
-LVM.m = {};
+const memo = { e: null, n: -1, s: null, m: {} };
+function makeMemo(k, fn) {
+if (memo.e !== EV || memo.n !== EV.length || memo.s !== S.sets) {
+memo.e = EV;
+memo.n = EV.length;
+memo.s = S.sets;
+memo.m = {};
 }
-const m = LVM.m;
+const m = memo.m;
 return k in m ? m[k] : (m[k] = fn());
 }
-function lvLazy(o, k, fn) {
+function lazyField(o, k, fn) {
 Object.defineProperty(o, k, {
 configurable: true,
 enumerable: true,
@@ -5751,10 +5761,10 @@ return v;
 });
 return o;
 }
-const lvMins = s => lvMemo("min" + s.id, () => sesMins(s)); // first set to last set (sesTime in workout/plan.js)
-const lvExName = id => lvMemo("nm" + id, () => (getEx(id) || {}).n || id);
-const lvSesName = s => s.name || (DAYS[s.dayKey] || {}).name || "Workout";
-function lvSync() {
+const sessionMinutes = s => makeMemo("min" + s.id, () => sesMins(s)); // first set to last set (sesTime in workout/plan.js)
+const exerciseName = id => makeMemo("nm" + id, () => (getEx(id) || {}).n || id);
+const sessionName = s => s.name || (DAYS[s.dayKey] || {}).name || "Workout";
+function syncDayRecords() {
 const sig =
 Object.keys(S.sets).length +
 ":" +
@@ -5763,17 +5773,18 @@ Object.keys(S.sessions).length +
 Object.keys(S.weights).length +
 ":" +
 (EV.length ? EV[EV.length - 1].id : "");
-if (sig === LV_SIG) return;
-LV_SIG = sig;
-const D = lvDays(),
-T = N4TODAY;
-Object.keys(N4DAY).forEach(d => {
-const r = N4DAY[d];
+if (sig === syncedState) return;
+syncedState = sig;
+const D = trainingDays(),
+T = TODAY;
+Object.keys(dayRecords).forEach(d => {
+const r = dayRecords[d];
 Object.assign(r, { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0 });
 delete r.pl;
 });
 Object.keys(D).forEach(d => {
-const r = (N4DAY[d] = N4DAY[d] || (DEMO ? { k: 300, kt: 1100, st: 4000, di: 2.9, el: 10 } : { k: 0, kt: 0, st: 0, di: 0, el: 0 })),
+const r = (dayRecords[d] =
+dayRecords[d] || (DEMO ? { k: 300, kt: 1100, st: 4000, di: 2.9, el: 10 } : { k: 0, kt: 0, st: 0, di: 0, el: 0 })),
 day = D[d],
 ses = Object.values(day.ses);
 const per = {};
@@ -5784,10 +5795,10 @@ const main = ses.sort((a, b) => sessionSets(b.id).length - sessionSets(a.id).len
 const plan = main && main.items ? main.items.reduce((a, it) => a + (it.n || it.sets || 0), 0) : 0;
 r.s = day.sets.length;
 r.x = Object.values(per).sort((a, b) => b - a);
-r.t = main ? LV_KIND(main.dayKey || "") : "";
-r.n = main ? lvSesName(main) : "";
+r.t = main ? dayKindOf(main.dayKey || "") : "";
+r.n = main ? sessionName(main) : "";
 r.h = main ? new Date(sesTime(main).a).getHours() : 7;
-r.m = ses.reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0);
+r.m = ses.reduce((a, s) => a + sessionMinutes(s, sessionSets(s.id)), 0);
 const sc = brainDayScore(d);
 r.f = sc ? sc.total / 100 : plan ? Math.min(1, r.s / plan) : Math.min(1, r.s / 18);
 r.sc = sc;
@@ -5795,42 +5806,42 @@ r.sc = sc;
 if (!DEMO) {
 const ks = Object.keys(D).sort();
 if (ks.length)
-for (let d = ks[0]; d <= T; d = n4add(d, 1))
-if (!N4DAY[d]) N4DAY[d] = { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0, k: 0, kt: 0, st: 0, di: 0, el: 0 };
+for (let d = ks[0]; d <= T; d = shiftDay(d, 1))
+if (!dayRecords[d]) dayRecords[d] = { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0, k: 0, kt: 0, st: 0, di: 0, el: 0 };
 }
 const dk = brainQueue(T, 1)[0],
-tr = N4DAY[T];
-if (tr && !tr.s && dk && planFor(dk).length) tr.pl = { t: LV_KIND(dk), x: planFor(dk).length };
-Object.keys(N4XH).forEach(k => delete N4XH[k]);
-Object.keys(N4XMUS).forEach(k => delete N4XMUS[k]);
+tr = dayRecords[T];
+if (tr && !tr.s && dk && planFor(dk).length) tr.pl = { t: dayKindOf(dk), x: planFor(dk).length };
+Object.keys(setsByExercise).forEach(k => delete setsByExercise[k]);
+Object.keys(musclesByExercise).forEach(k => delete musclesByExercise[k]);
 const byEx = {};
 Object.keys(D)
 .sort()
 .forEach(d =>
 D[d].sets.forEach(x => {
-const nm = lvExName(x.exId);
+const nm = exerciseName(x.exId);
 ((byEx[nm] = byEx[nm] || {})[d] = byEx[nm][d] || []).push(x);
 })
 );
 Object.keys(byEx).forEach(nm => {
-N4XH[nm] = Object.keys(byEx[nm])
+setsByExercise[nm] = Object.keys(byEx[nm])
 .sort()
 .map(d => [d, byEx[nm][d].map(x => (x.kg || 0) + "x" + x.reps).join(",")]);
 const id = byEx[nm][Object.keys(byEx[nm])[0]][0].exId,
 f = FOCUS[id] || [(getEx(id) || {}).m],
 mm = {};
 f.forEach((m, i) => {
-const k = LV_MUS[m];
+const k = MUSCLE_KEYS[m];
 if (k && mm[k] == null) mm[k] = i ? 0.5 : 1;
 });
-N4XMUS[nm] = mm;
+musclesByExercise[nm] = mm;
 });
-N4HIST = null;
-W5D = null;
-lvPages(D);
-lvScale();
+exerciseHistoryCache = null;
+weekStatsCache = null;
+fillGraphPages(D);
+fillScalePage();
 }
-function lvNice(v) {
+function niceMax(v) {
 if (v <= 4) return 4;
 const p = Math.pow(10, Math.floor(Math.log10(v))),
 m = [1, 2, 2.5, 4, 5, 8, 10].find(q => q * p >= v);
@@ -5838,34 +5849,34 @@ let n = m * p;
 if (n % 2) n += 1;
 return n;
 }
-function lvRange(kind, bars, bw, vl, xl, tips, value, extra) {
-const mx = lvNice(Math.max(1, ...bars) * 1.12);
+function barRange(kind, bars, bw, vl, xl, tips, value, extra) {
+const mx = niceMax(Math.max(1, ...bars) * 1.12);
 return Object.assign(
-{ kind: "bars", label: "Total", value: n4fmt(value), bars, max: mx, ticks: [0, mx / 2, mx], bw, vl, xl, tips },
+{ kind: "bars", label: "Total", value: fmtNumber(value), bars, max: mx, ticks: [0, mx / 2, mx], bw, vl, xl, tips },
 extra || {}
 );
 }
-function lvBuckets(mon) {
-const T = N4TODAY,
-td = n4dt(T),
-w0 = n4add(T, -((td.getDay() + 7 - mon) % 7));
-const week = [...Array(7)].map((_, i) => n4add(w0, i));
-const month = [...Array(30)].map((_, i) => n4add(T, i - 29));
+function rangeBuckets(mon) {
+const T = TODAY,
+td = dateOf(T),
+w0 = shiftDay(T, -((td.getDay() + 7 - mon) % 7));
+const week = [...Array(7)].map((_, i) => shiftDay(w0, i));
+const month = [...Array(30)].map((_, i) => shiftDay(T, i - 29));
 const y = td.getFullYear(),
 yr = [...Array(12)].map((_, i) => y + "-" + String(i + 1).padStart(2, "0"));
-return lvLazy({ T, week, month, yr }, "six", () => n4months(6, mon));
+return lazyField({ T, week, month, yr }, "six", () => monthsInWeeks(6, mon));
 }
-const n4hm = m => {
+const hoursMinutesHtml = m => {
 m = Math.round(m);
 const h = Math.floor(m / 60),
 r = m % 60;
 return h >= 100
-? n4fmt(Math.round(m / 60)) + "<small>h</small>"
+? fmtNumber(Math.round(m / 60)) + "<small>h</small>"
 : (h ? h + "<small>h</small>" : "") + (r || !h ? (h ? " " : "") + r + "<small>m</small>" : "");
 };
-function lvPage(key, unit, dayV0, headOf, opts) {
-const D = LV_D,
-P = N4P[key];
+function fillGraphPage(key, unit, dayV0, headOf, opts) {
+const D = daysFromLog,
+P = HOME_PAGES[key];
 const DV = {},
 dayV = d => (d in DV ? DV[d] : (DV[d] = dayV0(d)));
 const R = {},
@@ -5873,8 +5884,8 @@ o = opts || {},
 avgT = (v, u) => (o.hours && u === "hr" ? v.toFixed(1) + " hr" : o.mins ? v.toFixed(1) + " min" : v.toFixed(1));
 const sum = ds => ds.reduce((a, d) => a + dayV(d), 0),
 heads = ds => headOf(ds);
-const tm = ds => (o.hours ? { side: ["Time", n4hm(sum(ds))] } : {}); // the bars are time, so the time stands beside the count
-const first = Object.keys(D).reduce((a, d) => (a && a < d ? a : d), "") || N4TODAY,
+const tm = ds => (o.hours ? { side: ["Time", hoursMinutesHtml(sum(ds))] } : {}); // the bars are time, so the time stands beside the count
+const first = Object.keys(D).reduce((a, d) => (a && a < d ? a : d), "") || TODAY,
 avg = (bars, label, u, f0, to0) => {
 const from =
 f0 != null
@@ -5888,10 +5899,10 @@ const v = b.length ? b.reduce((a, x) => a + x, 0) / b.length : 0;
 return { v, label, text: avgT(v, u) + " a " + (/^D/.test(label) ? "day" : /^W/.test(label) ? "week" : "month"), from };
 }; // the number says what it is, "15.7 a week"
 [0, 1].forEach(mon => {
-const B = lvBuckets(mon),
+const B = rangeBuckets(mon),
 sfx = mon ? "_m" : "",
 T = B.T,
-td = n4dt(T);
+td = dateOf(T);
 const dayR = d => {
 const hb = Array(24).fill(0);
 (D[d] ? D[d].sets : []).forEach(x => {
@@ -5899,7 +5910,7 @@ const h = new Date(x.ts).getHours();
 hb[h] += o.hourV ? o.hourV(x) : 1;
 });
 if (o.hourFix) o.hourFix(hb, d);
-return lvRange(
+return barRange(
 "D",
 hb,
 0.7,
@@ -5910,24 +5921,24 @@ hb,
 { x: 0.5, t: "12 PM" },
 { x: 0.75, t: "6 PM" },
 ],
-[...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)),
+[...Array(24)].map((_, h) => hourName(h) + " to " + hourName((h + 1) % 24)),
 heads([d]),
-Object.assign(tm([d]), d === T ? {} : { label: lvDay(d) }, o.pu ? { pu: "min" } : {})
+Object.assign(tm([d]), d === T ? {} : { label: longDayName(d) }, o.pu ? { pu: "min" } : {})
 );
 };
 if (!mon) {
-lvLazy(R, "D", () => dayR(T));
+lazyField(R, "D", () => dayR(T));
 P.i.dayR = dayR;
 }
-lvLazy(R, "W" + sfx, () => {
+lazyField(R, "W" + sfx, () => {
 const wv = B.week.map(d => (d > T ? 0 : dayV(d)));
-return lvRange(
+return barRange(
 "W",
 wv,
 0.7,
 [...Array(8)].map((_, i) => i / 7),
-B.week.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })),
-B.week.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
+B.week.map((d, i) => ({ x: i / 7, t: DAYS_SHORT[dateOf(d).getDay()], on: d === T })),
+B.week.map(d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]),
 heads(B.week.filter(d => d <= T)),
 Object.assign(
 tm(B.week.filter(d => d <= T)),
@@ -5947,34 +5958,34 @@ o.pu ? { pu: "min" } : {}
 )
 );
 }); // Average works on W too
-lvLazy(R, "M" + sfx, () => {
+lazyField(R, "M" + sfx, () => {
 const mb = B.month.map(dayV),
-five = n4five(B.month);
-return lvRange(
+five = fiveColumns(B.month);
+return barRange(
 "M",
 mb,
 0.66,
 five.vl,
 five.xl,
-B.month.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
+B.month.map(d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]),
 heads(B.month),
 Object.assign(tm(B.month), { avg: avg(mb, "Daily average", "min") }, o.pu ? { pu: "min" } : {})
 );
 });
-lvLazy(R, "6M" + sfx, () => {
+lazyField(R, "6M" + sfx, () => {
 const G = B.six,
 wb = G.g.map(q => {
 const ds = q.filter(d => d <= T);
 const v = sum(ds);
 return o.hours ? Math.round((v / 60) * 100) / 100 : v;
 });
-return lvRange(
+return barRange(
 "6M",
 wb,
 0.66,
 G.vl,
 G.xl,
-G.g.map(q => "Week of " + n4dt(q[0]).getDate() + " " + LV_MAB[n4dt(q[0]).getMonth()]),
+G.g.map(q => "Week of " + dateOf(q[0]).getDate() + " " + MONTHS_SHORT[dateOf(q[0]).getMonth()]),
 heads(G.g.flat().filter(d => d <= T)),
 Object.assign(
 tm(G.g.flat().filter(d => d <= T)),
@@ -5984,19 +5995,19 @@ o.hours ? { pu: "hr" } : {}
 );
 });
 if (!mon)
-lvLazy(R, "Y", () => {
+lazyField(R, "Y", () => {
 const yd = m => Object.keys(D).filter(d => d.slice(0, 7) === m);
 const yb = B.yr.map(m => {
 const v = sum(yd(m));
 return o.hours ? Math.round((v / 60) * 100) / 100 : v;
 });
-return lvRange(
+return barRange(
 "Y",
 yb,
 0.62,
 [...Array(13)].map((_, i) => i / 12),
-B.yr.map((m, i) => ({ x: i / 12, t: N4MON[i][0] })),
-B.yr.map((m, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()),
+B.yr.map((m, i) => ({ x: i / 12, t: MONTHS[i][0] })),
+B.yr.map((m, i) => MONTHS[i].slice(0, 3) + " " + td.getFullYear()),
 heads(B.yr.flatMap(yd)),
 Object.assign(
 tm(B.yr.flatMap(yd)),
@@ -6014,17 +6025,17 @@ P.i.below = o.below();
 P.i.dayBelow = d => o.below(d);
 }
 }
-const lvDay = d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()];
-let LV_D = {};
-function lvPages(D) {
-LV_D = D;
+const longDayName = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()];
+let daysFromLog = {};
+function fillGraphPages(D) {
+daysFromLog = D;
 const setsOf = d => (D[d] ? D[d].sets.length : 0),
 exOf = d => (D[d] ? new Set(D[d].sets.map(x => x.exId)).size : 0);
 const sesOf = d => (D[d] ? Object.values(D[d].ses) : []),
-minsOf = d => sesOf(d).reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0);
-lvPage("n4sets", "sets", setsOf, ds => ds.reduce((a, d) => a + setsOf(d), 0), { below: d => lvBelow("sets", null, d) });
-lvPage("n4ex", "exercises", exOf, ds => ds.reduce((a, d) => a + exOf(d), 0), {
-below: d => lvBelow("ex", null, d),
+minsOf = d => sesOf(d).reduce((a, s) => a + sessionMinutes(s, sessionSets(s.id)), 0);
+fillGraphPage("n4sets", "sets", setsOf, ds => ds.reduce((a, d) => a + setsOf(d), 0), { below: d => listsBelow("sets", null, d) });
+fillGraphPage("n4ex", "exercises", exOf, ds => ds.reduce((a, d) => a + exOf(d), 0), {
+below: d => listsBelow("ex", null, d),
 hourV: () => 0, // an hour's bar counts the exercises you started then, not their sets
 hourFix: (hb, d) => {
 const seen = {};
@@ -6038,35 +6049,35 @@ hb[new Date(x.ts).getHours()]++;
 });
 },
 });
-lvPage("n4workouts", "workouts", minsOf, ds => ds.reduce((a, d) => a + sesOf(d).length, 0), {
+fillGraphPage("n4workouts", "workouts", minsOf, ds => ds.reduce((a, d) => a + sesOf(d).length, 0), {
 pu: 1,
 hours: 1,
 mins: 1,
 hourV: () => 0,
 hourFix: (hb, T) =>
 sesOf(T).forEach(s => {
-hb[new Date(sesTime(s).a).getHours()] += lvMins(s, sessionSets(s.id));
+hb[new Date(sesTime(s).a).getHours()] += sessionMinutes(s, sessionSets(s.id));
 }),
-below: d => lvBelow("work", null, d),
+below: d => listsBelow("work", null, d),
 });
-const mw = x => N4XMUS[lvExName(x.exId)] || {},
+const mw = x => musclesByExercise[exerciseName(x.exId)] || {},
 r1 = v => Math.round(v * 2) / 2;
-Object.keys(N4MUS).forEach(k => {
+Object.keys(MUSCLE_NAMES).forEach(k => {
 const key = "n4m_" + k,
 of = d => r1(D[d] ? D[d].sets.reduce((a, x) => a + (brainSetCounts(x) ? mw(x)[k] || 0 : 0), 0) : 0); // hard sets only (T1)
-N4P[key] = n4graph(N4MUS[k], "n4-k-body", "sets");
-lvPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), {
+HOME_PAGES[key] = graphPage(MUSCLE_NAMES[k], "n4-k-body", "sets");
+fillGraphPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), {
 hourV: x => (brainSetCounts(x) ? mw(x)[k] || 0 : 0),
-below: d => lvBelow("mus", k, d),
+below: d => listsBelow("mus", k, d),
 });
 });
 }
-function lvScale() {
-const P = N4P.n4scale;
-const m = n4wmap(),
-T = N4TODAY,
-td = n4dt(T),
-mon = n4wsd(),
+function fillScalePage() {
+const P = HOME_PAGES.n4scale;
+const m = weightByDay(),
+T = TODAY,
+td = dateOf(T),
+mon = weekStartDay(),
 R = {};
 const keys = Object.keys(m)
 .filter(k => k <= T)
@@ -6074,7 +6085,11 @@ const keys = Object.keys(m)
 last = keys[keys.length - 1],
 lv = last ? m[last] : 0;
 const lbl =
-last === T ? "Today" : last ? LV_SAB[n4dt(last).getDay()] + " " + n4dt(last).getDate() + " " + LV_MAB[n4dt(last).getMonth()] : "Today";
+last === T
+? "Today"
+: last
+? DAYS_SHORT[dateOf(last).getDay()] + " " + dateOf(last).getDate() + " " + MONTHS_SHORT[dateOf(last).getMonth()]
+: "Today";
 const trail = vals =>
 vals.map((v, i) => {
 if (!v) return 0;
@@ -6119,32 +6134,32 @@ const mean = ds => {
 const v = ds.map(d => m[d]).filter(x => x != null);
 return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : 0;
 };
-const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)),
-wk = [...Array(7)].map((_, i) => n4add(T, i - 6)); // W is the last 7 days, so a new week never starts empty
+const w0 = shiftDay(T, -((td.getDay() + 7 - mon) % 7)),
+wk = [...Array(7)].map((_, i) => shiftDay(T, i - 6)); // W is the last 7 days, so a new week never starts empty
 const W = mk(
 wk.map(d => (d > T ? 0 : m[d] || 0)),
-wk.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })),
+wk.map((d, i) => ({ x: i / 7, t: DAYS_SHORT[dateOf(d).getDay()], on: d === T })),
 [...Array(8)].map((_, i) => i / 7),
-wk.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
+wk.map(d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]),
 wk[0],
 7
 );
-const mo = [...Array(30)].map((_, i) => n4add(T, i - 29));
+const mo = [...Array(30)].map((_, i) => shiftDay(T, i - 29));
 const M = mk(
 mo.map(d => m[d] || 0),
-n4five(mo).xl,
-n4five(mo).vl,
-mo.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
+fiveColumns(mo).xl,
+fiveColumns(mo).vl,
+mo.map(d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]),
 mo[0],
 30
 );
-const G = n4months(6, mon),
+const G = monthsInWeeks(6, mon),
 H = Object.assign(
 mk(
 G.g.map(mean),
 G.xl,
 G.vl,
-G.g.map(q => "Week of " + n4dt(q[0]).getDate() + " " + LV_MAB[n4dt(q[0]).getMonth()]),
+G.g.map(q => "Week of " + dateOf(q[0]).getDate() + " " + MONTHS_SHORT[dateOf(q[0]).getMonth()]),
 G.from,
 G.g.length
 ),
@@ -6153,9 +6168,9 @@ G.g.length
 const yr = [...Array(12)].map((_, i) => td.getFullYear() + "-" + String(i + 1).padStart(2, "0"));
 const Y = mk(
 yr.map(y => mean(keys.filter(k => k.slice(0, 7) === y))),
-yr.map((y, i) => ({ x: i / 12, t: N4MON[i][0] })),
+yr.map((y, i) => ({ x: i / 12, t: MONTHS[i][0] })),
 [...Array(13)].map((_, i) => i / 12),
-yr.map((y, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()),
+yr.map((y, i) => MONTHS[i].slice(0, 3) + " " + td.getFullYear()),
 yr[0] + "-01",
 td.getMonth() + td.getDate() / new Date(td.getFullYear(), td.getMonth() + 1, 0).getDate()
 );
@@ -6164,17 +6179,17 @@ Object.assign(R, { W, M, "6M": H, Y });
 R[k + "_m"] = R[k];
 });
 P.i.ranges = R;
-LV_SCALE = M;
+scaleMonth = M;
 const B = (P.i.below = {});
-["W", "M", "6M", "Y"].forEach(r => lvLazy(B, r, () => lvWgBelow(r, m, wk, keys)));
-lvLazy(B, "all", () => B.W);
+["W", "M", "6M", "Y"].forEach(r => lazyField(B, r, () => weighInLists(r, m, wk, keys)));
+lazyField(B, "all", () => B.W);
 }
-function lvNewDay() {
+function reloadOnNewDay() {
 if (
-today() === N4TODAY ||
-E6 ||
-H6 ||
-A6 ||
+today() === TODAY ||
+editing ||
+holdMenu ||
+cardSheet ||
 activeSession() ||
 ($("#sheet") && $("#sheet").classList.contains("on")) ||
 $("#n4cal") ||
@@ -6184,20 +6199,20 @@ return;
 location.reload();
 }
 document.addEventListener("visibilitychange", () => {
-if (document.visibilityState === "visible") lvNewDay();
+if (document.visibilityState === "visible") reloadOnNewDay();
 });
-setInterval(lvNewDay, 20000);
-const LV_W5M = { "Upper Chest": "Chest", "Mid Chest": "Chest", "Lower Chest": "Chest", "Lower Abs": "Abs", "Upper Abs": "Abs" };
-let W5D = null;
-function w5data() {
-const key = N4TODAY + n4c().wkStart + ":" + Object.keys(S.sets).length;
-if (W5D && W5D.key === key) return W5D;
-const D = lvDays(),
-first = Object.keys(D).sort()[0] || N4TODAY,
+setInterval(reloadOnNewDay, 20000);
+const BODY_MASK_OF = { "Upper Chest": "Chest", "Mid Chest": "Chest", "Lower Chest": "Chest", "Lower Abs": "Abs", "Upper Abs": "Abs" };
+let weekStatsCache = null;
+function weekStats() {
+const key = TODAY + homeSettings().wkStart + ":" + Object.keys(S.sets).length;
+if (weekStatsCache && weekStatsCache.key === key) return weekStatsCache;
+const D = trainingDays(),
+first = Object.keys(D).sort()[0] || TODAY,
 weeks = [],
 lifts = {};
-for (let ws = w5weekStart(first); ws <= N4TODAY; ws = addDays(ws, 7)) weeks.push({ s: ws, e: addDays(ws, 6), n: 0 });
-for (let d = weeks[0].s; d <= N4TODAY; d = addDays(d, 1)) {
+for (let ws = weekStartDate(first); ws <= TODAY; ws = addDays(ws, 7)) weeks.push({ s: ws, e: addDays(ws, 6), n: 0 });
+for (let d = weeks[0].s; d <= TODAY; d = addDays(d, 1)) {
 const W = weeks[Math.floor(daysBetween(weeks[0].s, d) / 7)],
 r = D[d];
 if (!W || !r) continue;
@@ -6210,13 +6225,13 @@ let streak = 0;
 const need = brainStreakNeed();
 for (let i = weeks.length - 1; i >= 0; i--) {
 if (weeks[i].n >= need) streak++;
-else if (i < weeks.length - 1 && !n7wkoff(weeks[i].s)) break;
+else if (i < weeks.length - 1 && !weekHasPause(weeks[i].s)) break;
 } // a streak week = at least 5 of 6 sessions (T73)
-return (W5D = { key, weeks, lifts, streak });
+return (weekStatsCache = { key, weeks, lifts, streak });
 }
-const N4X =
+const sampleExerciseMuscles =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-const N4XMUS = {
+const musclesByExercise = {
 "Back squat": { quads: 1, glutes: 1 },
 "Leg press": { quads: 1, glutes: 0.5 },
 "Romanian deadlift": { hams: 1, glutes: 1 },
@@ -6234,20 +6249,20 @@ const N4XMUS = {
 "Incline dumbbell curl": { biceps: 1, forearms: 0.5 },
 "Preacher curl": { biceps: 1, forearms: 0.5 },
 };
-let N4HIST = null;
-function n4hist() {
-if (N4HIST) return N4HIST;
+let exerciseHistoryCache = null;
+function exerciseHistory() {
+if (exerciseHistoryCache) return exerciseHistoryCache;
 const day = {},
 mus7 = {},
 mus26 = {},
 best = {},
 first = {},
 nSess = {};
-const t7 = n4add(N4TODAY, -6),
-t26 = n4add(N4TODAY, -181);
-for (const name in N4XH)
-for (const [d, s] of N4XH[name]) {
-if (d > N4TODAY) continue;
+const t7 = shiftDay(TODAY, -6),
+t26 = shiftDay(TODAY, -181);
+for (const name in setsByExercise)
+for (const [d, s] of setsByExercise[name]) {
+if (d > TODAY) continue;
 const sets = s.split(","),
 n = sets.length,
 kg = Math.max(...sets.map(x => +x.split("x")[0]));
@@ -6255,7 +6270,7 @@ day[d] = (day[d] || 0) + n;
 nSess[name] = (nSess[name] || 0) + 1;
 if (!first[name]) first[name] = { d, kg, r: +sets[0].split("x")[1] };
 if (!best[name] || kg > best[name].kg) best[name] = { d, kg };
-const mm = N4XMUS[name] || {};
+const mm = musclesByExercise[name] || {};
 for (const m in mm) {
 if (d >= t7) mus7[m] = (mus7[m] || 0) + n * mm[m];
 if (d >= t26) mus26[m] = (mus26[m] || 0) + n * mm[m];
@@ -6263,91 +6278,91 @@ if (d >= t26) mus26[m] = (mus26[m] || 0) + n * mm[m];
 }
 const days = Object.keys(day).sort();
 let streak = 0,
-w = n4mon0(N4TODAY); // first day of this week
-if (!days.some(d => d >= w)) w = n4add(w, -7);
-while (days.some(d => d >= w && d <= n4add(w, 6))) {
+w = weekStartOf(TODAY); // first day of this week
+if (!days.some(d => d >= w)) w = shiftDay(w, -7);
+while (days.some(d => d >= w && d <= shiftDay(w, 6))) {
 streak++;
-w = n4add(w, -7);
+w = shiftDay(w, -7);
 }
-N4HIST = { day, days, mus7, mus26, best, first, nSess, streak, sets: days.reduce((a, d) => a + day[d], 0) };
-return N4HIST;
+exerciseHistoryCache = { day, days, mus7, mus26, best, first, nSess, streak, sets: days.reduce((a, d) => a + day[d], 0) };
+return exerciseHistoryCache;
 }
-const n4recs = () => {
-const B = n4hist().best;
+const newestRecords = () => {
+const B = exerciseHistory().best;
 return Object.keys(B)
 .filter(n => B[n].kg > 0)
 .map(n => ({ n, d: B[n].d, kg: B[n].kg }))
 .sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : b.kg - a.kg));
 };
-const LV_RCH =
+const ROW_ARROW =
 '<svg class="n4-rch" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 5-5 5"/></svg>';
-function lvRangeDays(r) {
-const T = N4TODAY,
-td = n4dt(T),
-mon = n4wsd();
+function daysInRange(r) {
+const T = TODAY,
+td = dateOf(T),
+mon = weekStartDay();
 if (r === "D") return [T];
 if (r === "W") {
-const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7));
-return [...Array(7)].map((_, i) => n4add(w0, i)).filter(d => d <= T);
+const w0 = shiftDay(T, -((td.getDay() + 7 - mon) % 7));
+return [...Array(7)].map((_, i) => shiftDay(w0, i)).filter(d => d <= T);
 }
-if (r === "M") return [...Array(30)].map((_, i) => n4add(T, i - 29));
+if (r === "M") return [...Array(30)].map((_, i) => shiftDay(T, i - 29));
 if (r === "6M") {
-return n4months(6, mon)
+return monthsInWeeks(6, mon)
 .g.flat()
 .filter(d => d <= T);
 } // the same six months as the graph
-return Object.keys(LV_D).filter(d => d.slice(0, 4) === T.slice(0, 4));
+return Object.keys(daysFromLog).filter(d => d.slice(0, 4) === T.slice(0, 4));
 }
-const LV_TITLE = { D: "Today", W: "This week", M: "Last 30 days", "6M": "Last 6 months", Y: "This year" };
-const lvClock = ts => {
+const LIST_TITLES = { D: "Today", W: "This week", M: "Last 30 days", "6M": "Last 6 months", Y: "This year" };
+const clockText = ts => {
 const t = new Date(ts),
 h = t.getHours();
 return (h % 12 || 12) + ":" + String(t.getMinutes()).padStart(2, "0") + (h < 12 ? " AM" : " PM");
 };
-function lvSesRow(s) {
+function sessionRow(s) {
 const sets = sessionSets(s.id).filter(x => !x.w),
-k = LV_KIND(s.dayKey || ""),
-th = k === "l" && /B$/.test(s.dayKey) ? LV_THUMB.lB : LV_THUMB[k] || LV_THUMB.c,
-d = n4dt(s.d),
-two = LV_D[s.d] && Object.keys(LV_D[s.d].ses).length > 1;
+k = dayKindOf(s.dayKey || ""),
+th = k === "l" && /B$/.test(s.dayKey) ? KIND_PICTURES.lB : KIND_PICTURES[k] || KIND_PICTURES.c,
+d = dateOf(s.d),
+two = daysFromLog[s.d] && Object.keys(daysFromLog[s.d].ses).length > 1;
 return (
 '<button class="n4-li n4-th" data-a="wlogOpen" data-id="' +
 esc(s.id) +
 '"><span class="n4-tm"><img decoding="sync" src="' +
 th +
 '" alt=""></span><div class="n4-m"><b>' +
-N4WD[d.getDay()] +
+WEEKDAY_NAMES[d.getDay()] +
 "</b><span>" +
 d.getDate() +
 " " +
-LV_MAB[d.getMonth()] +
-(two ? ", " + lvClock(sesTime(s).a) : "") +
+MONTHS_SHORT[d.getMonth()] +
+(two ? ", " + clockText(sesTime(s).a) : "") +
 ", " +
-lvMins(s, sets) +
+sessionMinutes(s, sets) +
 " min</span></div><em>" +
 sets.length +
 (sets.length === 1 ? " set" : " sets") +
 "</em>" +
-LV_RCH +
+ROW_ARROW +
 "</button>"
 );
 }
-function lvExRows(ds, cap, mus) {
+function exerciseRows(ds, cap, mus) {
 const per = {},
 ses = {};
 ds.forEach(d =>
-(LV_D[d] ? LV_D[d].sets : []).forEach(x => {
-if (mus && !(N4XMUS[lvExName(x.exId)] || {})[mus]) return;
+(daysFromLog[d] ? daysFromLog[d].sets : []).forEach(x => {
+if (mus && !(musclesByExercise[exerciseName(x.exId)] || {})[mus]) return;
 per[x.exId] = (per[x.exId] || 0) + 1;
 const s = S.sessions[x.sessionId];
-if (s) (ses[x.exId] = ses[x.exId] || new Set()).add(lvSesName(s));
+if (s) (ses[x.exId] = ses[x.exId] || new Set()).add(sessionName(s));
 })
 );
 return Object.keys(per)
 .sort((a, b) => per[b] - per[a])
 .slice(0, cap || 40)
 .map(id => {
-const nm = lvExName(id),
+const nm = exerciseName(id),
 wh = [...(ses[id] || [])].sort().join(", ");
 return (
 '<a data-a="n4exd" data-i="' +
@@ -6364,35 +6379,35 @@ esc(wh) +
 per[id] +
 (per[id] === 1 ? " set" : " sets") +
 "</em>" +
-LV_RCH +
+ROW_ARROW +
 "</a>"
 );
 })
 .join("");
 }
-const lvSes = ds => {
+const sessionsOn = ds => {
 const all = [];
 ds.forEach(d => {
-if (LV_D[d]) Object.values(LV_D[d].ses).forEach(s => all.push(s));
+if (daysFromLog[d]) Object.values(daysFromLog[d].ses).forEach(s => all.push(s));
 });
 return all.sort((a, b) => (a.startTs < b.startTs ? 1 : -1));
 };
-const lvSesRows = ds => lvSes(ds).reverse().map(lvSesRow).join(""); // D and W run like the graph, Sunday on top and the newest day at the bottom
-const lvPl = (n, w) => n4fmt(n) + " " + w + (n === 1 ? "" : "s");
-function lvMonSum(ses) {
+const sessionRows = ds => sessionsOn(ds).reverse().map(sessionRow).join(""); // D and W run like the graph, Sunday on top and the newest day at the bottom
+const plural = (n, w) => fmtNumber(n) + " " + w + (n === 1 ? "" : "s");
+function sumSessions(ses) {
 let sets = 0,
 min = 0;
 ses.forEach(s => {
 const x = sessionSets(s.id);
 sets += x.filter(z => !z.w).length;
-min += lvMins(s, x);
+min += sessionMinutes(s, x);
 });
 return { n: ses.length, sets, time: min < 60 ? min + " min" : Math.round(min / 60) + " hr" };
 }
-const lvMonName = m => N4MON[+m.slice(5) - 1] + (m.slice(0, 4) === N4TODAY.slice(0, 4) ? "" : " " + m.slice(0, 4));
-function lvMonRows(ds, kind, r) {
+const monthName = m => MONTHS[+m.slice(5) - 1] + (m.slice(0, 4) === TODAY.slice(0, 4) ? "" : " " + m.slice(0, 4));
+function monthRows(ds, kind, r) {
 const by = {};
-lvSes(ds).forEach(s => {
+sessionsOn(ds).forEach(s => {
 const m = s.d.slice(0, 7);
 (by[m] = by[m] || []).push(s);
 });
@@ -6400,10 +6415,10 @@ return Object.keys(by)
 .sort()
 .reverse()
 .map(m => {
-const x = lvMonSum(by[m]),
+const x = sumSessions(by[m]),
 w = kind === "work",
-a = lvPl(x.n, "workout"),
-b = lvPl(x.sets, "set");
+a = plural(x.n, "workout"),
+b = plural(x.sets, "set");
 return (
 '<button class="n4-li n4-mr" data-a="lvMon" data-m="' +
 m +
@@ -6412,7 +6427,7 @@ r +
 '" data-w="' +
 (w ? 1 : 0) +
 '"><div class="n4-m"><b>' +
-lvMonName(m) +
+monthName(m) +
 "</b><span>" +
 (w ? b : a) +
 ", " +
@@ -6420,7 +6435,7 @@ x.time +
 "</span></div><em>" +
 (w ? a : b) +
 "</em>" +
-LV_RCH +
+ROW_ARROW +
 "</button>"
 );
 })
@@ -6430,35 +6445,35 @@ ACT.lvMon = el => {
 haptic();
 openPage({ kind: "n4mon", m: el.dataset.m, r: el.dataset.r, w: +el.dataset.w });
 };
-const lvWeeks = () => {
-const d = lvRangeDays("M");
+const fourWeeks = () => {
+const d = daysInRange("M");
 return [d.slice(0, 8), d.slice(8, 16), d.slice(16, 23), d.slice(23)];
 };
-function lvSpan(ds) {
-const a = n4dt(ds[0]),
-b = n4dt(ds[ds.length - 1]),
-m = x => " " + LV_MAB[x.getMonth()];
+function daySpan(ds) {
+const a = dateOf(ds[0]),
+b = dateOf(ds[ds.length - 1]),
+m = x => " " + MONTHS_SHORT[x.getMonth()];
 return a.getDate() + (a.getMonth() === b.getMonth() ? "" : m(a)) + " to " + b.getDate() + m(b);
 }
-function lvWeekRows(kind) {
-const W = lvWeeks().map(ds => ({ ds, ses: lvSes(ds) })),
+function weekRows(kind) {
+const W = fourWeeks().map(ds => ({ ds, ses: sessionsOn(ds) })),
 w = kind === "work";
 if (!W.some(x => x.ses.length)) return "";
 return W.map(({ ds, ses }, i) => {
-const x = lvMonSum(ses),
-a = lvPl(x.n, "workout"),
-b = lvPl(x.sets, "set"),
+const x = sumSessions(ses),
+a = plural(x.n, "workout"),
+b = plural(x.sets, "set"),
 t =
 '<div class="n4-m"><b>Week ' +
 (i + 1) +
 "</b><span>" +
-lvSpan(ds) +
+daySpan(ds) +
 (x.n ? ", " + (w ? b : a) : "") +
 "</span></div><em>" +
 (w ? a : b) +
 "</em>";
 return x.n
-? '<button class="n4-li n4-mr" data-a="lvWeek" data-i="' + i + '" data-w="' + (w ? 1 : 0) + '">' + t + LV_RCH + "</button>"
+? '<button class="n4-li n4-mr" data-a="lvWeek" data-i="' + i + '" data-w="' + (w ? 1 : 0) + '">' + t + ROW_ARROW + "</button>"
 : '<div class="n4-li n4-mr n4-wk0">' + t + '<i class="n4-rch"></i></div>';
 }).join("");
 }
@@ -6466,37 +6481,37 @@ ACT.lvWeek = el => {
 haptic();
 openPage({ kind: "n4mon", wk: +el.dataset.i, w: +el.dataset.w });
 };
-N4V.n4mon = () => {
+PAGE_VIEWS.n4mon = () => {
 const p = PAGE.w ? "n4workouts" : "n4sets",
 wk = PAGE.wk != null,
-ds = wk ? lvWeeks()[PAGE.wk] : lvRangeDays(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m),
-ses = wk ? lvSes(ds).reverse() : lvSes(ds),
-x = lvMonSum(ses);
+ds = wk ? fourWeeks()[PAGE.wk] : daysInRange(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m),
+ses = wk ? sessionsOn(ds).reverse() : sessionsOn(ds),
+x = sumSessions(ses);
 const v = PAGE.w ? [x.n, "workout"] : [x.sets, "set"];
-return n4wrap(
+return wrapHomePage(
 p,
-n4shell(
-lvSpanName(),
+pageShell(
+spanTitle(),
 "n4-glow " + (PAGE.w ? "n4-k-work" : "n4-k-sets"),
 '<div class="n4-hd"><span>' +
-(PAGE.w ? "Workouts" + (wk ? ", " + lvSpan(ds) : "") : wk ? lvSpan(ds) : "Total") +
+(PAGE.w ? "Workouts" + (wk ? ", " + daySpan(ds) : "") : wk ? daySpan(ds) : "Total") +
 "</span><b>" +
-n4fmt(v[0]) +
+fmtNumber(v[0]) +
 (PAGE.w ? "" : "<small>" + v[1] + (v[0] === 1 ? "" : "s") + "</small>") +
 "</b></div>" +
 '<h2 class="n4-sh">Workouts</h2><div class="n4-list">' +
-(ses.map(lvSesRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') +
+(ses.map(sessionRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') +
 '</div><div style="height:50px"></div>'
 )
 );
 };
-function lvBelow(kind, mus, day) {
+function listsBelow(kind, mus, day) {
 const out = {},
 make = r => {
-const ds = day ? [day] : lvRangeDays(r),
-t = day && day !== N4TODAY ? lvDay(day) : LV_TITLE[r],
-ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds),
-ex = lvExRows(ds, 200, mus);
+const ds = day ? [day] : daysInRange(r),
+t = day && day !== TODAY ? longDayName(day) : LIST_TITLES[r],
+ses = r === "Y" || r === "6M" ? monthRows(ds, kind, r) : r === "M" ? weekRows(kind) : sessionRows(ds),
+ex = exerciseRows(ds, 200, mus);
 const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
 if (!DEMO && !ses && !ex)
 return kind === "mus" && /^(lats|sidedelts)$/.test(mus)
@@ -6529,54 +6544,54 @@ t +
 );
 };
 if (day) return make("D");
-N4RK.forEach(r => lvLazy(out, r, () => make(r)));
-return lvLazy(out, "all", () => out.W);
+ALL_RANGES.forEach(r => lazyField(out, r, () => make(r)));
+return lazyField(out, "all", () => out.W);
 }
-const lvKg = v => (v == null ? "--" : v.toFixed(1) + " kg");
-const lvMean = (m, ds) => {
+const kgText = v => (v == null ? "--" : v.toFixed(1) + " kg");
+const meanWeight = (m, ds) => {
 const v = ds.map(d => m[d]).filter(x => x != null);
 return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
 };
-const lvWgDays = (m, ds) =>
+const weighInRows = (m, ds) =>
 ds
 .filter(d => m[d] != null)
 .sort()
 .reverse()
 .map(d => {
-const x = n4dt(d);
+const x = dateOf(d);
 return (
 '<button class="n4-li n4-mr" data-a="lvWgDay" data-d="' +
 d +
 '"><div class="n4-m"><b>' +
-N4WD[x.getDay()] +
+WEEKDAY_NAMES[x.getDay()] +
 "</b><span>" +
 x.getDate() +
 " " +
-LV_MAB[x.getMonth()] +
+MONTHS_SHORT[x.getMonth()] +
 "</span></div><em>" +
-lvKg(m[d]) +
+kgText(m[d]) +
 "</em>" +
-LV_RCH +
+ROW_ARROW +
 "</button>"
 );
 })
 .join("");
-function lvWgBelow(r, m, wk, keys) {
+function weighInLists(r, m, wk, keys) {
 let h = "";
-if (r === "W") h = lvWgDays(m, wk);
+if (r === "W") h = weighInRows(m, wk);
 else if (r === "M") {
-const W = lvWeeks();
+const W = fourWeeks();
 if (W.some(ds => ds.some(d => m[d] != null)))
 h = W.map((ds, i) => {
-const v = lvMean(m, ds),
-t = '<div class="n4-m"><b>Week ' + (i + 1) + "</b><span>" + lvSpan(ds) + "</span></div><em>" + lvKg(v) + "</em>";
+const v = meanWeight(m, ds),
+t = '<div class="n4-m"><b>Week ' + (i + 1) + "</b><span>" + daySpan(ds) + "</span></div><em>" + kgText(v) + "</em>";
 return v != null
-? '<button class="n4-li n4-mr" data-a="lvWgGrp" data-i="' + i + '">' + t + LV_RCH + "</button>"
+? '<button class="n4-li n4-mr" data-a="lvWgGrp" data-i="' + i + '">' + t + ROW_ARROW + "</button>"
 : '<div class="n4-li n4-mr n4-wk0">' + t + '<i class="n4-rch"></i></div>';
 }).join("");
 } else {
-const T = N4TODAY,
-ds = r === "Y" ? keys.filter(d => d.slice(0, 4) === T.slice(0, 4)) : lvRangeDays("6M").filter(d => m[d] != null),
+const T = TODAY,
+ds = r === "Y" ? keys.filter(d => d.slice(0, 4) === T.slice(0, 4)) : daysInRange("6M").filter(d => m[d] != null),
 by = {};
 ds.forEach(d => (by[d.slice(0, 7)] = by[d.slice(0, 7)] || []).push(d));
 h = Object.keys(by)
@@ -6589,19 +6604,19 @@ k +
 '" data-r="' +
 r +
 '"><div class="n4-m"><b>' +
-lvMonName(k) +
+monthName(k) +
 "</b><span>" +
-lvPl(by[k].length, "weigh-in") +
+plural(by[k].length, "weigh-in") +
 "</span></div><em>" +
-lvKg(lvMean(m, by[k])) +
+kgText(meanWeight(m, by[k])) +
 "</em>" +
-LV_RCH +
+ROW_ARROW +
 "</button>"
 )
 .join("");
 }
 return h
-? '<h2 class="n4-sh">Weigh-ins \u00b7 ' + (r === "W" ? "Last 7 days" : LV_TITLE[r]) + '</h2><div class="n4-list">' + h + "</div>"
+? '<h2 class="n4-sh">Weigh-ins \u00b7 ' + (r === "W" ? "Last 7 days" : LIST_TITLES[r]) + '</h2><div class="n4-list">' + h + "</div>"
 : "";
 }
 ACT.lvWgDay = el => {
@@ -6612,35 +6627,35 @@ ACT.lvWgGrp = el => {
 haptic();
 openPage(el.dataset.m ? { kind: "n4wgrp", m: el.dataset.m, r: el.dataset.r } : { kind: "n4wgrp", wk: +el.dataset.i });
 };
-N4V.n4wgrp = () => {
-const m = n4wmap(),
+PAGE_VIEWS.n4wgrp = () => {
+const m = weightByDay(),
 wk = PAGE.wk != null,
 ds = wk
-? lvWeeks()[PAGE.wk]
-: (PAGE.r === "Y" ? Object.keys(m) : lvRangeDays("6M")).filter(d => d.slice(0, 7) === PAGE.m && d <= N4TODAY),
-v = lvMean(m, ds);
-return n4wrap(
+? fourWeeks()[PAGE.wk]
+: (PAGE.r === "Y" ? Object.keys(m) : daysInRange("6M")).filter(d => d.slice(0, 7) === PAGE.m && d <= TODAY),
+v = meanWeight(m, ds);
+return wrapHomePage(
 "n4scale",
-n4shell(
-lvSpanName(),
+pageShell(
+spanTitle(),
 "n4-glow n4-k-scale n4-scalepg",
 '<div class="n4-hd"><span>' +
-(wk ? lvSpan(ds) : "Average") +
+(wk ? daySpan(ds) : "Average") +
 "</span><b>" +
 (v == null ? "--" : v.toFixed(1)) +
 "<small>kg" +
 (wk ? " average" : "") +
 '</small></b></div><h2 class="n4-sh">Weigh-ins</h2><div class="n4-list">' +
-lvWgDays(m, ds) +
+weighInRows(m, ds) +
 '</div><div style="height:50px"></div>'
 )
 );
 };
-const lvSpanName = () => (PAGE.wk != null ? "Week " + (PAGE.wk + 1) : N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4)); // the title of a page of one week or month
-const N4FIX = ["score"],
-N4DASH0 = N4FIX.concat(["sets", "ex", "work", "weighin", "m-lats", "m-sidedelts", "scale"]),
-N4LAY = 2;
-const N4KIND = [
+const spanTitle = () => (PAGE.wk != null ? "Week " + (PAGE.wk + 1) : MONTHS[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4)); // the title of a page of one week or month
+const FIXED_CARDS = ["score"],
+FIRST_CARDS = FIXED_CARDS.concat(["sets", "ex", "work", "weighin", "m-lats", "m-sidedelts", "scale"]),
+LAYOUT_VERSION = 2;
+const CARD_IDS = [
 "work",
 "ex",
 "sets",
@@ -6662,12 +6677,12 @@ const N4KIND = [
 "bedtime",
 "stages",
 ];
-function n4dash(L, meas, lay) {
-if (!Array.isArray(L)) return N4DASH0.slice();
+function readLayout(L, meas, lay) {
+if (!Array.isArray(L)) return FIRST_CARDS.slice();
 const has = L.includes("weighin"),
 ok = id =>
-N4KIND.includes(id) ||
-(id.startsWith("m-") && N4MUS[id.slice(2)]) ||
+CARD_IDS.includes(id) ||
+(id.startsWith("m-") && MUSCLE_NAMES[id.slice(2)]) ||
 (id.startsWith("b-") && (meas || []).some(m => m && "b-" + m.id === id)),
 out = [];
 L.forEach(id => {
@@ -6675,16 +6690,16 @@ if (typeof id !== "string") return;
 if (id === "weigh" && !has) id = "weighin";
 if (ok(id) && !out.includes(id)) out.push(id);
 });
-if (lay !== N4LAY) {
+if (lay !== LAYOUT_VERSION) {
 const top = ["sets", "ex", "work", "weighin"].filter(id => id === "ex" || id === "work" || out.includes(id));
-return N4FIX.concat(
+return FIXED_CARDS.concat(
 top,
 out.filter(id => !top.includes(id))
 );
 }
-return N4FIX.concat(out);
+return FIXED_CARDS.concat(out);
 }
-const N4MUS = {
+const MUSCLE_NAMES = {
 lats: "Lats",
 sidedelts: "Side Delts",
 chest: "Chest",
@@ -6701,8 +6716,8 @@ hams: "Hamstrings",
 glutes: "Glutes",
 calves: "Calves",
 };
-const n4cpic = p => "pictures/cards/" + p + ".webp";
-const N4PART = {
+const cardPicture = p => "pictures/cards/" + p + ".webp";
+const BODY_PARTS = {
 waist: "Waist",
 chest: "Chest",
 arms: "Arms",
@@ -6713,7 +6728,7 @@ neck: "Neck",
 forearms: "Forearms",
 glutes: "Hips",
 };
-const N4MEAS0 = [
+const FIRST_MEASURES = [
 { id: "waist", n: "Waist", p: "waist", v: DEMO ? 30.7 : 0 },
 { id: "chest", n: "Chest", p: "chest", v: DEMO ? 39.5 : 0 },
 { id: "arms", n: "Arms", p: "arms", v: DEMO ? 14.2 : 0 },
@@ -6721,7 +6736,7 @@ const N4MEAS0 = [
 { id: "thighs", n: "Thighs", p: "thighs", v: DEMO ? 22.4 : 0 },
 { id: "calves", n: "Calves", p: "calves", v: DEMO ? 14.6 : 0 },
 ];
-const N4CONN = [
+const CONNECTIONS = [
 ["apple", "Apple Health"],
 ["fitbit", "Fitbit"],
 ["whoop", "WHOOP"],
@@ -6731,7 +6746,7 @@ const N4CONN = [
 ["samsung", "Samsung Health"],
 ["amazfit", "Amazfit"],
 ];
-const N4NOTIF0 = {
+const FIRST_NOTIFICATIONS = {
 all: true,
 wo: true,
 woT: "6:30 AM",
@@ -6743,20 +6758,20 @@ pb: true,
 wk: true,
 wkT: "Sunday, 8:00 PM",
 };
-function n4c() {
+function homeSettings() {
 const c = (S.settings && S.settings.n4) || {};
 return {
 prof: Object.assign({ name: "Nit Paudel", user: "nit", goal: "V-taper by July 2027" }, c.prof || {}),
-dash: n4dash(c.dash, c.meas || N4MEAS0, c.lay),
-lay: N4LAY,
+dash: readLayout(c.dash, c.meas || FIRST_MEASURES, c.lay),
+lay: LAYOUT_VERSION,
 lift: c.lift || "",
 look: c.look && typeof c.look === "object" ? c.look : {},
 pause: Array.isArray(c.pause) ? c.pause : [],
 mus: c.mus || ["lats", "sidedelts"],
 musAsked: !!c.musAsked,
 body: Object.assign({ h: 176, bd: "", sex: "", w0: 0, wg: 72, unit: "in" }, c.body || {}),
-meas: c.meas || N4MEAS0.map(x => Object.assign({}, x)),
-notif: Object.assign({}, N4NOTIF0, c.notif || {}),
+meas: c.meas || FIRST_MEASURES.map(x => Object.assign({}, x)),
+notif: Object.assign({}, FIRST_NOTIFICATIONS, c.notif || {}),
 conn: c.conn || {},
 goal: c.goal || 6,
 split: c.split || 6,
@@ -6766,81 +6781,81 @@ fb: c.fb || [],
 app: Object.assign({ start: "dashboard", ask: false, recap: false, calm: false }, c.app || {}), // Settings, When NitFit opens and Less motion
 };
 }
-function n4start(c) {
+function goalStartWeight(c) {
 const b = c.body,
-m = n4wmap(),
+m = weightByDay(),
 d = Object.keys(m)
-.filter(x => x <= N4TODAY)
+.filter(x => x <= TODAY)
 .sort()[0];
 return +b.w0 > 0 && (b.w0t || +b.w0 !== 63.4) ? +b.w0 : d ? m[d] : 0;
 }
-function n4save(patch) {
-const c = n4c();
+function saveHomeSettings(patch) {
+const c = homeSettings();
 Object.assign(c, patch);
 addEvent("settings.upserted", { n4: c });
-PGLOOK = false;
+homeStillSame = false;
 }
-const n4n = v => Number(v).toLocaleString("en-US");
-function vDash4() {
-lvSync();
-const c = n4c();
-return n4wrap(
+const settingNumber = v => Number(v).toLocaleString("en-US");
+function dashboardHtml() {
+syncDayRecords();
+const c = homeSettings();
+return wrapHomePage(
 "n4dash",
 '<div class="n4-dhead"><h1 class="n4-lt">Dashboard</h1><a class="n4-avatar" data-a="n4acct" aria-label="Profile">' +
-n4face() +
+avatarFace() +
 '</a></div><div class="n4-dpad">' +
 (storageBroken ? '<div class="n4-live"><div class="d2bk"><i></i>' + esc(storageBroken) + "</div></div>" : "") +
 '<div class="n4-dg">' +
-n4cards(c.dash, c) +
+cardsHtml(c.dash, c) +
 '</div><button class="n7-ed" data-a="n4edit">Edit Dashboard</button></div>'
 ); // the button is like Apple's "Edit Summary"
 }
-function n4weekScore(t) {
-const d = n4thisWeek(t || N4TODAY).filter(
-x => x <= N4TODAY && !n7off(x) && ((N4DAY[x] || {}).s || (x === N4TODAY ? brainQueue(x, 1)[0] : dayKeyFor(x)))
+function weekScore(t) {
+const d = thisWeekDays(t || TODAY).filter(
+x => x <= TODAY && !isPausedDay(x) && ((dayRecords[x] || {}).s || (x === TODAY ? brainQueue(x, 1)[0] : dayKeyFor(x)))
 );
-return d.length ? d.reduce((a, x) => a + ((N4DAY[x] || {}).f || 0), 0) / d.length : 0;
+return d.length ? d.reduce((a, x) => a + ((dayRecords[x] || {}).f || 0), 0) / d.length : 0;
 } // rest days don't pull the week down
-function n4scoreCard() {
-const f = n4weekScore(),
-p = n7now(),
-day = p && p.b === N4TODAY; // p: the score is paused
+function scoreCard() {
+const f = weekScore(),
+p = currentPause(),
+day = p && p.b === TODAY; // p: the score is paused
 return (
 '<a class="n4-card n4-ring n4-k-score n4-w2" data-a="n4go" data-k="n4score"><b class="n4-ct">Training score</b>' +
-N4CHV +
+CARD_ARROW +
 '<div class="n4-rw"><div class="n4-rd">' +
-(p ? n7gray(108, 21) : n4dial(108, 21, f, "n4-k-score", true)) +
+(p ? grayRing(108, 21) : ringDial(108, 21, f, "n4-k-score", true)) +
 "</div>" +
 (p
 ? '<div class="n4-rm n7-pz"><span>' +
 (day ? "Paused" : "Paused until") +
 "</span><b>" +
-(day ? "Today" : n4dtxt(n7back(p))) +
+(day ? "Today" : dateText(dayAfterPause(p))) +
 "</b></div>"
 : '<div class="n4-rm"><span>This week</span><b class="n4-cc">' + Math.round(f * 100) + "<i>/100</i></b></div>") +
 "</div></a>"
 );
 }
-const N4DSEL = { sets: null, ex: null };
-function n4dayBody(kind, still) {
-const days = n4thisWeek(N4TODAY),
-recs = days.map(d => N4DAY[d]),
-sel = N4DSEL[kind];
-const val = (r, d) => (!r || d > N4TODAY ? 0 : kind === "sets" ? r.s || 0 : (r.x || []).length);
+const pickedCardDay = { sets: null, ex: null };
+function dayCardBody(kind, still) {
+const days = thisWeekDays(TODAY),
+recs = days.map(d => dayRecords[d]),
+sel = pickedCardDay[kind];
+const val = (r, d) => (!r || d > TODAY ? 0 : kind === "sets" ? r.s || 0 : (r.x || []).length);
 const vals = days.map((d, i) => val(recs[i], d)),
 mx = Math.max(1, ...vals) * 1.1,
-ti = days.indexOf(N4TODAY);
+ti = days.indexOf(TODAY);
 let top;
 if (sel == null) top = '<span class="n4-cs">This week</span><b class="n4-big n4-cc">' + vals.reduce((a, b) => a + b, 0) + "</b>";
 else {
-const d = n4dt(days[sel]);
+const d = dateOf(days[sel]);
 top =
 '<span class="n4-cs">' +
-N4WD[d.getDay()].slice(0, 3) +
+WEEKDAY_NAMES[d.getDay()].slice(0, 3) +
 " " +
 d.getDate() +
 " " +
-N4MON[d.getMonth()].slice(0, 3) +
+MONTHS[d.getMonth()].slice(0, 3) +
 '</span><b class="n4-big n4-cc">' +
 (vals[sel] || "Rest") +
 "</b>";
@@ -6859,7 +6874,7 @@ i +
 "</i>"
 )
 .join("");
-const lab = n4wl()
+const lab = weekLetters()
 .split("")
 .map(
 (l, i) => '<span class="' + (i === sel ? "n4-sel" : i === ti && sel == null ? "n4-on" : i > ti ? "n4-ft" : "") + '">' + l + "</span>"
@@ -6876,7 +6891,7 @@ lab +
 "</div></div>"
 );
 }
-function n4dayCard(kind) {
+function dayCard(kind) {
 const t = kind === "sets" ? "Sets" : "Exercises",
 k = kind === "sets" ? "n4-k-sets" : "n4-k-ex";
 return (
@@ -6887,54 +6902,54 @@ kind +
 '"><b class="n4-ct">' +
 t +
 "</b>" +
-N4CHV.replace('<span class="n4-chev">', '<span class="n4-chev" data-a="n4go" data-k="n4' + kind + '">') +
+CARD_ARROW.replace('<span class="n4-chev">', '<span class="n4-chev" data-a="n4go" data-k="n4' + kind + '">') +
 '<div class="n4-dcb">' +
-n4dayBody(kind) +
+dayCardBody(kind) +
 "</div></div>"
 );
 }
-function n4dayRedraw(kind) {
+function redrawDayCard(kind) {
 $$('.n4-dcard[data-c="' + kind + '"] .n4-dcb').forEach(b => {
-b.innerHTML = n4dayBody(kind, true);
+b.innerHTML = dayCardBody(kind, true);
 });
 } // bars rise on open, not on a tap
 ACT.n4dbar = el => {
 const k = el.dataset.c,
 i = +el.dataset.i;
-N4DSEL[k] = N4DSEL[k] === i ? null : i;
+pickedCardDay[k] = pickedCardDay[k] === i ? null : i;
 haptic();
-n4dayRedraw(k);
+redrawDayCard(k);
 };
 ACT.n4dcard = el => {
 const k = el.dataset.c;
-if (N4DSEL[k] != null) {
-N4DSEL[k] = null;
+if (pickedCardDay[k] != null) {
+pickedCardDay[k] = null;
 haptic();
-n4dayRedraw(k);
+redrawDayCard(k);
 return;
 }
 openPage({ kind: "n4" + k });
 };
-const n4cards = (ids, c) => ids.map(id => n4card(id, c).replace(/^(\s*<(?:a|div)\b)/, '$1 data-cid="' + id + '"')).join("");
-function n4wkmini(vals, ti) {
+const cardsHtml = (ids, c) => ids.map(id => cardHtml(id, c).replace(/^(\s*<(?:a|div)\b)/, '$1 data-cid="' + id + '"')).join("");
+function weekBarsMini(vals, ti) {
 const mx = Math.max(1, ...vals) * 1.1;
 return (
 '<div class="n4-wk"><div class="n4-wp">' +
 vals.map(v => "<i>" + (v ? '<em style="height:' + Math.round((v / mx) * 100) + '%"></em>' : "") + "</i>").join("") +
 '</div><div class="n4-wx">' +
-n4wl()
+weekLetters()
 .split("")
 .map((l, k) => "<span" + (k === ti ? ' class="n4-on"' : k > ti ? ' class="n4-ft"' : "") + ">" + l + "</span>")
 .join("") +
 "</div></div>"
 );
 }
-function n4thisWeek(t) {
-const m0 = n4mon0(t || N4TODAY);
-return [...Array(7)].map((_, k) => n4add(m0, k));
+function thisWeekDays(t) {
+const m0 = weekStartOf(t || TODAY);
+return [...Array(7)].map((_, k) => shiftDay(m0, k));
 }
-function n4sleep(d) {
-if (d > N4TODAY) return 0;
+function sleepHours(d) {
+if (d > TODAY) return 0;
 const gs = n4ghDay(d);
 if (gs && gs.sl) return gs.sl / 60;
 if (!DEMO) return 0; // hours; only a Fitbit knows them
@@ -6942,21 +6957,21 @@ let a = (+d.replace(/-/g, "") * 7919) >>> 0;
 a = (a * 1664525 + 1013904223) >>> 0;
 return 6.1 + (a / 4294967296) * 2.1;
 }
-function n4musWk(k) {
-const P = N4P["n4m_" + k],
+function muscleSetsThisWeek(k) {
+const P = HOME_PAGES["n4m_" + k],
 R = P && P.i.ranges;
-return R ? +(R[n4c().wkStart === "mon" ? "W_m" : "W"] || {}).value || 0 : 0;
+return R ? +(R[homeSettings().wkStart === "mon" ? "W_m" : "W"] || {}).value || 0 : 0;
 }
-const N4SIZES = { waist: 30.7, chest: 39.5, arms: 14.2, shoulders: 47, thighs: 22.4, calves: 14.6 };
-function n4card(id, c) {
-if (N6CARD[id]) return N6CARD[id](c);
+const SAMPLE_SIZES = { waist: 30.7, chest: 39.5, arms: 14.2, shoulders: 47, thighs: 22.4, calves: 14.6 };
+function cardHtml(id, c) {
+if (CARDS[id]) return CARDS[id](c);
 const card = (act, title, sub, inner) =>
 '<a class="n4-card n4-mini n4-ins n4-k-body" ' +
 act +
 '><b class="n4-ct">' +
 title +
 "</b>" +
-N4CHV +
+CARD_ARROW +
 '<span class="n4-cs">' +
 sub +
 "</span>" +
@@ -6966,27 +6981,29 @@ const pic = src => '<img class="n4-bodyc" src="' + src + '" alt="">',
 big = v => '<b class="n4-big n4-cc">' + v + "</b>";
 if (id.startsWith("m-")) {
 const k = id.slice(2),
-n = n4musWk(k);
-return card(n6go("n4m_" + k), N4MUS[k] || k, "This week", pic(n4cpic(k)) + big(!n && N6SMP ? 9 : n4fmt(n)));
+n = muscleSetsThisWeek(k);
+return card(opensPage("n4m_" + k), MUSCLE_NAMES[k] || k, "This week", pic(cardPicture(k)) + big(!n && showSamples ? 9 : fmtNumber(n)));
 }
 const m = c.meas.find(x => "b-" + x.id === id);
 if (!m) return "";
 const v = +m.v || 0,
-smp = !v && N6SMP ? N4SIZES[m.id] || 31 : 0,
+smp = !v && showSamples ? SAMPLE_SIZES[m.id] || 31 : 0,
 num = big((v ? v.toFixed(1) : smp || "--") + (v || smp ? '<small class="lo">' + c.body.unit + "</small>" : ""));
 return card(
-n6go("n4body"),
+opensPage("n4body"),
 esc(m.n),
 "Latest",
-(v || smp) && n7look(id, c) === "tape" ? num + n7tape(v || smp, c.body.unit) : pic(n4cpic(N4PART[m.p] ? m.p : "waist")) + num
+(v || smp) && cardLook(id, c) === "tape"
+? num + tapeSvg(v || smp, c.body.unit)
+: pic(cardPicture(BODY_PARTS[m.p] ? m.p : "waist")) + num
 );
 }
-let LV_SCALE = null;
-function lvScaleCard() {
-const r = LV_SCALE,
+let scaleMonth = null;
+function scaleCard() {
+const r = scaleMonth,
 card = (label, value, avg, svg) =>
 '<a class="n4-card n4-w2 n4-scw n4-k-scale" data-a="n4go" data-k="n4scale"><b class="n4-ct">Scale weight</b>' +
-N4CHV +
+CARD_ARROW +
 '<span class="n4-cs">Last 30 days</span><div class="n4-scs">' +
 '<div><span><i class="n4-dot"></i>' +
 label +
@@ -7014,8 +7031,8 @@ prev = u;
 }
 });
 if (pts.length < 2) {
-const mo0 = [...Array(30)].map((_, i) => n4add(N4TODAY, i - 29)),
-lab0 = i => n4dt(mo0[i]).getDate() + " " + LV_MAB[n4dt(mo0[i]).getMonth()];
+const mo0 = [...Array(30)].map((_, i) => shiftDay(TODAY, i - 29)),
+lab0 = i => dateOf(mo0[i]).getDate() + " " + MONTHS_SHORT[dateOf(mo0[i]).getMonth()];
 let tk0 = "";
 for (let i = 0; i < 30; i++)
 tk0 +=
@@ -7050,12 +7067,12 @@ lab0(29) +
 "</text></svg>";
 return card(pts.length ? r.label : "Today", r.value, pts.length ? r.value : "--", svg0);
 }
-const d = n4smooth(pts),
-da = n4smooth(apts),
+const d = smoothPath(pts),
+da = smoothPath(apts),
 avg = Math.round((r.bars.filter(Boolean).reduce((a, b) => a + b, 0) / Math.max(1, r.bars.filter(Boolean).length)) * 10) / 10;
 const l = pts[pts.length - 1],
-mo = [...Array(30)].map((_, i) => n4add(N4TODAY, i - 29)),
-lab = i => n4dt(mo[i]).getDate() + " " + LV_MAB[n4dt(mo[i]).getMonth()];
+mo = [...Array(30)].map((_, i) => shiftDay(TODAY, i - 29)),
+lab = i => dateOf(mo[i]).getDate() + " " + MONTHS_SHORT[dateOf(mo[i]).getMonth()];
 let tk = "";
 for (let i = 0; i < 30; i++)
 tk +=
@@ -7090,32 +7107,32 @@ lab(29) +
 "</text></svg>";
 return card(r.label, r.value, avg.toFixed(1), svg);
 }
-let N4WKSEL = null;
-function n4wkBody(still) {
-const days = [...Array(7)].map((_, i) => n4add(n4mon0(N4TODAY), i)),
-recs = days.map(d => N4DAY[d]);
-const n = lvSes(days.filter(d => d <= N4TODAY)).length,
-sel = N4WKSEL,
+let pickedWorkoutDay = null;
+function workoutsCardBody(still) {
+const days = [...Array(7)].map((_, i) => shiftDay(weekStartOf(TODAY), i)),
+recs = days.map(d => dayRecords[d]);
+const n = sessionsOn(days.filter(d => d <= TODAY)).length,
+sel = pickedWorkoutDay,
 sr = sel != null ? recs[sel] : null;
 let top;
 if (sel == null) top = '<span class="n4-cs">This week</span><b class="n4-big n4-cc">' + n + "</b>";
 else {
-const d = n4dt(days[sel]);
+const d = dateOf(days[sel]);
 top =
 '<span class="n4-cs">' +
-N4WD[d.getDay()].slice(0, 3) +
+WEEKDAY_NAMES[d.getDay()].slice(0, 3) +
 " " +
 d.getDate() +
 " " +
-N4MON[d.getMonth()].slice(0, 3) +
+MONTHS[d.getMonth()].slice(0, 3) +
 '</span><b class="n4-big n4-cc">' +
 (sr && sr.s ? Math.max(1, sr.m) + "<small>min</small>" : "Rest") +
 "</b>";
 }
-const ti = days.indexOf(N4TODAY);
+const ti = days.indexOf(TODAY);
 const cols = recs
 .map((r, i) => {
-const v = r && r.m && days[i] <= N4TODAY ? Math.round(r.f * 100) : 0; // rest day = empty
+const v = r && r.m && days[i] <= TODAY ? Math.round(r.f * 100) : 0; // rest day = empty
 return (
 '<i data-a="n4wkbar" data-i="' +
 i +
@@ -7128,7 +7145,7 @@ i +
 );
 })
 .join("");
-const lab = n4wl()
+const lab = weekLetters()
 .split("")
 .map(
 (l, i) => '<span class="' + (i === sel ? "n4-sel" : i === ti && sel == null ? "n4-on" : i > ti ? "n4-ft" : "") + '">' + l + "</span>"
@@ -7145,42 +7162,42 @@ lab +
 "</div></div>"
 );
 }
-function n4wkRedraw() {
+function redrawWorkoutsCard() {
 $$(".n4-wkcard").forEach(c => {
 const chev = c.querySelector(".n4-chev"),
 ct = c.querySelector(".n4-ct");
 c.innerHTML = "";
 c.append(ct, chev);
-c.insertAdjacentHTML("beforeend", n4wkBody(true));
+c.insertAdjacentHTML("beforeend", workoutsCardBody(true));
 });
 }
 ACT.n4wkbar = el => {
 const i = +el.dataset.i;
-N4WKSEL = N4WKSEL === i ? null : i;
+pickedWorkoutDay = pickedWorkoutDay === i ? null : i;
 haptic();
-n4wkRedraw();
+redrawWorkoutsCard();
 };
 ACT.n4wkcard = () => {
-if (N4WKSEL != null) {
-N4WKSEL = null;
+if (pickedWorkoutDay != null) {
+pickedWorkoutDay = null;
 haptic();
-n4wkRedraw();
+redrawWorkoutsCard();
 return;
 }
 openPage({ kind: "n4workouts" });
 };
-function n4boot() {
-const a = n4c().app;
-n4calm();
-if (N4STARTS.some(x => x[0] === a.start)) TAB = a.start;
-setTimeout(n4greet, 1100);
+function applyStartSettings() {
+const a = homeSettings().app;
+applyLessMotion();
+if (START_TABS.some(x => x[0] === a.start)) TAB = a.start;
+setTimeout(greetOnOpen, 1100);
 }
-function n4greet() {
+function greetOnOpen() {
 if (
 document.visibilityState !== "visible" ||
 PAGE ||
-SHEET ||
-N4PS ||
+openSheetName ||
+profileViews ||
 $("#n4cal") ||
 $("#e6") ||
 $("#e6h") ||
@@ -7188,7 +7205,7 @@ $("#e6a") ||
 activeSession()
 )
 return;
-const a = n4c().app,
+const a = homeSettings().app,
 t = today(),
 h = new Date().getHours(),
 was = k => {
@@ -7207,13 +7224,13 @@ if (a.ask && h >= 4 && h < 12 && !S.weights[t] && was("nitfit:asked") !== t) {
 now("nitfit:asked", t);
 return ACT.n4wlog();
 }
-const w = n4mon0(t);
-if (a.recap && was("nitfit:recap") !== w && n4done(lvSes(n4wkOf(1))).length) {
+const w = weekStartOf(t);
+if (a.recap && was("nitfit:recap") !== w && finishedWorkouts(sessionsOn(weekOf(1))).length) {
 now("nitfit:recap", w);
-n4psOpen(["root", "week"]);
+openProfile(["root", "week"]);
 }
 }
-const n6C = (k, act, t, sub, inner, more) =>
+const smallCard = (k, act, t, sub, inner, more) =>
 '<a class="n4-card n4-mini n4-ins ' +
 k +
 '" ' +
@@ -7221,56 +7238,57 @@ act +
 '><b class="n4-ct">' +
 t +
 "</b>" +
-N4CHV +
+CARD_ARROW +
 '<span class="n4-cs">' +
 sub +
 "</span>" +
 inner +
 (more || "") +
 "</a>";
-const n6n = (v, u) => '<b class="n4-big n4-cc">' + v + (u ? "<small>" + u + "</small>" : "") + "</b>";
-const n6hm = h => {
+const bigNumber = (v, u) => '<b class="n4-big n4-cc">' + v + (u ? "<small>" + u + "</small>" : "") + "</b>";
+const hoursMinutes = h => {
 const m = Math.round(h * 60);
 return Math.floor(m / 60) + "<small>h</small> " + (m % 60) + "<small>m</small>";
 };
-const n6no = t => n6n("--") + '<span class="n6-no">' + t + "</span>";
-const n6go = k => 'data-a="n4go" data-k="' + k + '"';
-const N6SW = [7420, 5210, 8130, 6890, 6240, 7010, 5830],
-N6SL = [7.4, 6.8, 7.9, 6.5, 7.2, 7.6, 7];
-const n6wk = f => {
-const wk = n4thisWeek(),
-ti = wk.indexOf(N4TODAY);
-return n4wkmini(
+const emptyNote = t => bigNumber("--") + '<span class="n6-no">' + t + "</span>";
+const opensPage = k => 'data-a="n4go" data-k="' + k + '"';
+const SAMPLE_WEEK = [7420, 5210, 8130, 6890, 6240, 7010, 5830],
+SAMPLE_SLEEP = [7.4, 6.8, 7.9, 6.5, 7.2, 7.6, 7];
+const weekBars = f => {
+const wk = thisWeekDays(),
+ti = wk.indexOf(TODAY);
+return weekBarsMini(
 wk.map((d, i) => (i > ti ? 0 : f(d, i))),
 ti
 );
 };
-function n6next() {
-const T = N4TODAY,
+function nextWorkout() {
+const T = TODAY,
 q = brainQueue(T, 9),
-done = (N4DAY[T] || {}).s > 0;
+done = (dayRecords[T] || {}).s > 0;
 for (let i = done ? 1 : 0; i < q.length; i++)
-if (q[i] && DAYS[q[i]]) return { dk: q[i], when: i === 0 ? "Today" : i === 1 ? "Tomorrow" : N4WD[n4dt(n4add(T, i)).getDay()] };
+if (q[i] && DAYS[q[i]])
+return { dk: q[i], when: i === 0 ? "Today" : i === 1 ? "Tomorrow" : WEEKDAY_NAMES[dateOf(shiftDay(T, i)).getDay()] };
 return null;
 }
-const n6lifts = () => {
-const L = w5data().lifts || {};
+const bestLifts = () => {
+const L = weekStats().lifts || {};
 return Object.keys(L)
 .filter(id => L[id] > 1)
 .sort((a, b) => ((getEx(b) || {}).kind === "c") - ((getEx(a) || {}).kind === "c") || L[b] - L[a]);
 }; // the big lifts first
-function n6lift(c) {
-const all = n6lifts();
+function liftPoints(c) {
+const all = bestLifts();
 return c.lift && all.includes(c.lift) ? c.lift : all[0] || null;
 }
-let N6LG = 0;
-function n6line(V) {
-const gid = "n6lg" + N6LG++;
+let lineGradientId = 0;
+function miniLine(V) {
+const gid = "n6lg" + lineGradientId++;
 const lo = Math.min(...V),
 hi = Math.max(...V),
 d = Math.max(hi - lo, hi * 0.04, 1),
 P = V.map((v, i) => [2 + (i * 134) / (V.length - 1), hi - lo < 1e-6 ? 30 : 52 - ((v - lo) / d) * 44]),
-p = n4smooth(P);
+p = smoothPath(P);
 return (
 '<svg class="n6-ln" viewBox="0 0 138 64" preserveAspectRatio="none"><defs><linearGradient id="' +
 gid +
@@ -7283,168 +7301,174 @@ p +
 '" fill="none" stroke="var(--c)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'
 );
 }
-const N6CARD = {
-score: () => n4scoreCard(),
-sets: () => n4dayCard("sets"),
-ex: () => n4dayCard("ex"),
-scale: () => lvScaleCard(),
+const CARDS = {
+score: () => scoreCard(),
+sets: () => dayCard("sets"),
+ex: () => dayCard("ex"),
+scale: () => scaleCard(),
 work: () =>
 '<div class="n4-card n4-mini n4-ins n4-k-work n4-wkcard" data-a="n4wkcard"><b class="n4-ct">Workouts</b>' +
-N4CHV.replace('">', '" data-a="n4go" data-k="n4workouts">') +
-n4wkBody(N6SMP || N6PIC) +
+CARD_ARROW.replace('">', '" data-a="n4go" data-k="n4workouts">') +
+workoutsCardBody(showSamples || drawingPictures) +
 "</div>",
 weighin() {
-const w = n4wmap()[N4TODAY],
-on = w != null || N6SMP;
+const w = weightByDay()[TODAY],
+on = w != null || showSamples;
 return (
 '<a class="n4-card n4-mini n4-ins n4-k-weigh n6-wi" data-a="n4go" data-k="n4weighin">' +
-n6sky("card", on) +
+skyHtml("card", on) +
 '<b class="n4-ct">Weigh-in</b>' +
-N4CHV +
+CARD_ARROW +
 '<span class="n4-cs">Today</span>' +
-(on ? n6n((w == null ? 60.9 : w).toFixed(1), "kg") : '<b class="n4-big n6-ny">Not yet</b>') +
+(on ? bigNumber((w == null ? 60.9 : w).toFixed(1), "kg") : '<b class="n4-big n6-ny">Not yet</b>') +
 "</a>"
 );
 },
 steps() {
-const st = d => (N4DAY[d] || {}).st || 0,
-has = Object.keys(N4DAY).some(d => N4DAY[d].st > 0),
+const st = d => (dayRecords[d] || {}).st || 0,
+has = Object.keys(dayRecords).some(d => dayRecords[d].st > 0),
 k = "n4-k-steps",
-a = n6go("n4steps");
-if (!has && N6SMP)
-return n6C(
+a = opensPage("n4steps");
+if (!has && showSamples)
+return smallCard(
 k,
 a,
 "Steps",
 "Today",
-n6n("6,240"),
-n6wk((d, i) => N6SW[i])
+bigNumber("6,240"),
+weekBars((d, i) => SAMPLE_WEEK[i])
 );
 return has
-? n6C(k, a, "Steps", "Today", n6n(n4n(st(N4TODAY))), n6wk(st))
-: n6C(k, a, "Steps", "Today", n6no("Shows up here once your steps are linked"));
+? smallCard(k, a, "Steps", "Today", bigNumber(settingNumber(st(TODAY))), weekBars(st))
+: smallCard(k, a, "Steps", "Today", emptyNote("Shows up here once your steps are linked"));
 },
 sleep() {
 const k = "n4-k-sleep",
-a = n6go("n4sleep"),
-wk = n4thisWeek(),
-v = n4sleep(N4TODAY),
-has = v > 0 || wk.some(d => n4sleep(d) > 0);
-if (!has && N6SMP)
-return n6C(
+a = opensPage("n4sleep"),
+wk = thisWeekDays(),
+v = sleepHours(TODAY),
+has = v > 0 || wk.some(d => sleepHours(d) > 0);
+if (!has && showSamples)
+return smallCard(
 k,
 a,
 "Sleep",
 "Last night",
-n6n(n6hm(7.2)),
-n6wk((d, i) => N6SL[i])
+bigNumber(hoursMinutes(7.2)),
+weekBars((d, i) => SAMPLE_SLEEP[i])
 );
 return has
-? n6C(k, a, "Sleep", "Last night", n6n(v ? n6hm(v) : "--"), n6wk(n4sleep))
-: n6C(k, a, "Sleep", "Last night", n6no("Shows up here once your Fitbit is linked"));
+? smallCard(k, a, "Sleep", "Last night", bigNumber(v ? hoursMinutes(v) : "--"), weekBars(sleepHours))
+: smallCard(k, a, "Sleep", "Last night", emptyNote("Shows up here once your Fitbit is linked"));
 },
 next() {
-const q = n6next(),
+const q = nextWorkout(),
 k = "n4-k-work";
-if (!q) return n6C(k, n6go("n4workouts"), "Next up", "Plan", n6no("Your next workout shows up here"));
+if (!q) return smallCard(k, opensPage("n4workouts"), "Next up", "Plan", emptyNote("Your next workout shows up here"));
 const P = [DAYS[q.dk].name].concat(DAYS[q.dk].full ? DAYS[q.dk].full.split(" + ").map(x => x.replace(/ [ABC]$/, "")) : []),
 it = planFor(q.dk),
 sets = it.reduce((a, x) => a + (x.n || x.sets || 0), 0),
-pic = { c: "chest", b: "lats", l: "quads" }[LV_KIND(q.dk)] || "chest";
-return n6C(
+pic = { c: "chest", b: "lats", l: "quads" }[dayKindOf(q.dk)] || "chest";
+return smallCard(
 k,
 'data-a="n6next"',
 "Next up",
 q.when,
-n6n(esc(P[0])) + (P.length > 1 ? '<span class="n6-nx">' + esc(P.slice(1).join(", ")) + "</span>" : ""),
+bigNumber(esc(P[0])) + (P.length > 1 ? '<span class="n6-nx">' + esc(P.slice(1).join(", ")) + "</span>" : ""),
 '<img class="n4-bodyc n6-nb" src="pictures/cards/' +
 pic +
 '.webp" alt=""><span class="n6-ft">' +
-lvPl(it.length, "exercise") +
+plural(it.length, "exercise") +
 "<br>" +
-lvPl(sets, "set") +
+plural(sets, "set") +
 "</span>"
 );
 },
 strength(c) {
-const id = n6lift(c),
+const id = liftPoints(c),
 k = "n4-k-rec";
 if (!id)
-return N6SMP
-? n6C(k, "", "Strength", "Back squat", n6n("92", "kg"), n6line([80, 81, 84, 84, 87, 86, 90, 92]))
-: n6C(k, n6go("n4workouts"), "Strength", "Heaviest set", n6no("Do a lift twice and its line starts here"));
-const H = iwDays(histFor(id)).filter(x => x.d <= N4TODAY && x.sets.length),
-bw = iwNoKg(getEx(id), H),
+return showSamples
+? smallCard(k, "", "Strength", "Back squat", bigNumber("92", "kg"), miniLine([80, 81, 84, 84, 87, 86, 90, 92]))
+: smallCard(k, opensPage("n4workouts"), "Strength", "Heaviest set", emptyNote("Do a lift twice and its line starts here"));
+const H = oneRowPerDay(histFor(id)).filter(x => x.d <= TODAY && x.sets.length),
+bw = hasNoWeights(getEx(id), H),
 all = H.map(x => ({ d: x.d, e: Math.max(...x.sets.map(z => (bw ? z.reps || 0 : z.kg || 0))) })),
 L = all.slice(-10),
-nm = lvExName(id);
-const R30 = all.filter(x => x.d > n4add(N4TODAY, -30)),
+nm = exerciseName(id);
+const R30 = all.filter(x => x.d > shiftDay(TODAY, -30)),
 top = Math.max(...(R30.length ? R30 : L.slice(-1)).map(x => x.e)); // the best of 30 days, the same number its page opens on
-return n6C(
+return smallCard(
 k,
 'data-a="n4exd" data-k="p" data-i="' + esc(id) + '" data-x="' + esc(nm) + '"',
 "Strength",
 esc(nm),
-bw ? n6n(Math.round(top), "reps") : n6n(n4fmt(top), "kg"),
-n6line(L.map(x => x.e))
+bw ? bigNumber(Math.round(top), "reps") : bigNumber(fmtNumber(top), "kg"),
+miniLine(L.map(x => x.e))
 );
 },
 goal(c) {
-const m = n4wmap(),
+const m = weightByDay(),
 ks = Object.keys(m)
-.filter(d => d <= N4TODAY)
+.filter(d => d <= TODAY)
 .sort(),
 now = ks.length ? m[ks[ks.length - 1]] : null,
 g = +c.body.wg,
-w0 = n4start(c),
+w0 = goalStartWeight(c),
 k = "n4-k-scale";
-if ((now == null || !g) && !N6SMP)
-return n6C(
+if ((now == null || !g) && !showSamples)
+return smallCard(
 k,
-n6go(g ? "n4scale" : "n4body"),
+opensPage(g ? "n4scale" : "n4body"),
 "Goal weight",
 "Now",
-n6no(g ? "Weigh in once and the way to " + n4fmt(g) + " kg starts" : "Set your goal in Body details")
+emptyNote(g ? "Weigh in once and the way to " + fmtNumber(g) + " kg starts" : "Set your goal in Body details")
 );
 const N = now == null ? 65.4 : now,
 G = g || 72,
 W = w0 || 63,
 f = G === W ? 1 : Math.max(0, Math.min(1, (N - W) / (G - W))),
 left = Math.abs(Math.round((G - N) * 10) / 10);
-return n6C(
+return smallCard(
 k,
-n6go("n4scale"),
+opensPage("n4scale"),
 "Goal weight",
 "Now",
-n6n(N.toFixed(1), "kg"),
+bigNumber(N.toFixed(1), "kg"),
 '<span class="n6-lf">' +
-(f >= 1 || !left ? "You made it" : n4fmt(left) + " kg to go") +
+(f >= 1 || !left ? "You made it" : fmtNumber(left) + " kg to go") +
 '</span><div class="n6-pb"><i style="width:' +
 Math.max(4, f * 100).toFixed(1) +
 '%"></i></div><div class="n6-px"><span>' +
-n4fmt(W) +
+fmtNumber(W) +
 "</span><span>" +
-n4fmt(G) +
+fmtNumber(G) +
 "</span></div>"
 );
 },
 };
 ACT.n6next = () => {
-const q = n6next();
+const q = nextWorkout();
 if (q) openPage({ kind: "preview", dayKey: q.dk, tone: "l" });
 };
-let N7LK = null; // draws cards in these looks instead of his own (the + list)
-const n7look = (id, c) => (N7LK || c.look || {})[id] || "";
-const n7hm = m =>
+let forcedLook = null; // draws cards in these looks instead of his own (the + list)
+const cardLook = (id, c) => (forcedLook || c.look || {})[id] || "";
+const shortHoursMinutes = m =>
 (m >= 60 ? Math.floor(m / 60) + "<small>h</small> " : "") + Math.round(m % 60) + "<small>" + (m >= 60 ? "m" : "min") + "</small>";
-const n7when = d =>
-d === N4TODAY ? "Today" : d === n4add(N4TODAY, -1) ? "Yesterday" : d > n4add(N4TODAY, -7) ? N4WD[n4dt(d).getDay()] : n4dtxt(d);
-const n7rows = (L, k) =>
+const whenText = d =>
+d === TODAY
+? "Today"
+: d === shiftDay(TODAY, -1)
+? "Yesterday"
+: d > shiftDay(TODAY, -7)
+? WEEKDAY_NAMES[dateOf(d).getDay()]
+: dateText(d);
+const cardRows = (L, k) =>
 '<div class="n7-rw' + (k ? " " + k : "") + '">' + L.map(x => "<span><i>" + x[0] + "</i><b>" + x[1] + "</b></span>").join("") + "</div>";
-const N7FL =
+const FLAME_ICON =
 '<svg class="n7-fl" viewBox="0 0 64 80"><defs><linearGradient id="n7f1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="color-mix(in oklab,var(--c) 70%,#fff)"/><stop offset=".45" stop-color="var(--c)"/><stop offset="1" stop-color="color-mix(in oklab,var(--c) 74%,#000)"/></linearGradient><linearGradient id="n7f2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE3B8"/><stop offset="1" stop-color="#FFB05A"/></linearGradient></defs>' +
 '<path fill="url(#n7f1)" d="M34 1.5C36 15 51 23 56.5 41C62 61.5 50.5 78.5 32 78.5C13.5 78.5 2.5 64 6.5 45.5C8.8 35 15 30 18 20.5C21.5 26 22.5 31 24.5 34.5C31.5 27 35 14 34 1.5Z"/><path fill="url(#n7f2)" d="M33.5 41C35.5 49 45 53 45 63C45 71.5 39 76 32 76C24.5 76 18.5 70.5 19.5 62C20.3 55.5 25 52.5 27 47C29 49.5 29.3 51.5 30.6 53.6C33 50 34.2 45.5 33.5 41Z"/></svg>';
-const N7PL =
+const PLATE_ICON =
 '<svg class="n7-pl" viewBox="0 0 120 120"><defs><linearGradient id="n7p1" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="color-mix(in oklab,var(--c) 70%,#fff)"/><stop offset=".5" stop-color="var(--c)"/><stop offset="1" stop-color="color-mix(in oklab,var(--c) 52%,#000)"/></linearGradient><linearGradient id="n7p2" x1=".85" y1="1" x2=".15" y2="0"><stop offset="0" stop-color="color-mix(in oklab,var(--c) 66%,#1c1408)"/><stop offset="1" stop-color="color-mix(in oklab,var(--c) 40%,#1c1408)"/></linearGradient></defs>' +
 '<circle cx="60" cy="60" r="59" fill="url(#n7p1)"/><circle cx="60" cy="60" r="49.5" fill="url(#n7p2)"/>' +
 [0, 1, 2]
@@ -7456,7 +7480,7 @@ i =>
 )
 .join("") +
 '<circle cx="60" cy="60" r="19.5" fill="url(#n7p1)"/><circle cx="60" cy="60" r="9.5" fill="#1F1F21"/></svg>';
-function n7tape(v, unit) {
+function tapeSvg(v, unit) {
 const per = unit === "cm" ? 11 : 28,
 sub = unit === "cm" ? 2 : 4,
 W = 170,
@@ -7482,7 +7506,7 @@ x.toFixed(1) +
 }
 return '<div class="n7-tp"><svg viewBox="0 0 170 44"><g stroke="currentColor">' + s + "</g></svg><i></i></div>";
 }
-const N7X = {
+const SAMPLE_ROWS = {
 wt: [0, 66, 0, 58, 71, 0, 0],
 pr: [
 ["Romanian deadlift", 42.5],
@@ -7504,10 +7528,10 @@ bed: [
 [23.1, 6.8],
 ],
 };
-Object.assign(N6CARD, {
+Object.assign(CARDS, {
 streak() {
-const w = w5data(),
-n = !w.streak && N6SMP ? 8 : w.streak,
+const w = weekStats(),
+n = !w.streak && showSamples ? 8 : w.streak,
 W = w.weeks || [];
 let st = null,
 left = w.streak;
@@ -7517,31 +7541,39 @@ st = W[i];
 left--;
 }
 const since = st
-? (n4dtxt(st.s).length > 6 ? "Since " : "Since<br>") + n4dtxt(st.s)
-: N6SMP
+? (dateText(st.s).length > 6 ? "Since " : "Since<br>") + dateText(st.s)
+: showSamples
 ? "Since<br>1 Nov"
 : "Finish your week to light it";
-return n6C("n4-k-work", n6go("n4workouts"), "Streak", "Full weeks", n6n(n), N7FL + '<span class="n6-ft n7-w">' + since + "</span>");
+return smallCard(
+"n4-k-work",
+opensPage("n4workouts"),
+"Streak",
+"Full weeks",
+bigNumber(n),
+FLAME_ICON + '<span class="n6-ft n7-w">' + since + "</span>"
+);
 },
 last() {
-const s = lvSes([...Array(120)].map((_, i) => n4add(N4TODAY, -i))).find(s => sessionSets(s.id).length),
+const s = sessionsOn([...Array(120)].map((_, i) => shiftDay(TODAY, -i))).find(s => sessionSets(s.id).length),
 k = "n4-k-work";
-if (!s && !N6SMP) return n6C(k, n6go("n4workouts"), "Last workout", "Newest", n6no("Your first workout shows up here"));
-const nm = s ? lvSesName(s) : "Push A",
-m = s ? lvMins(s, sessionSets(s.id)) : 58,
-d = s ? n7when(s.d) : "Yesterday";
+if (!s && !showSamples)
+return smallCard(k, opensPage("n4workouts"), "Last workout", "Newest", emptyNote("Your first workout shows up here"));
+const nm = s ? sessionName(s) : "Push A",
+m = s ? sessionMinutes(s, sessionSets(s.id)) : 58,
+d = s ? whenText(s.d) : "Yesterday";
 return (
 '<a class="n4-card n4-mini n4-ins ' +
 k +
 '" ' +
 (s ? 'data-a="n7last" data-id="' + esc(s.id) + '"' : "") +
 '><b class="n4-ct">Last workout</b>' +
-N4CHV +
+CARD_ARROW +
 '<span class="n4-cs n7-nm">' +
 esc(nm) +
 "</span>" +
 '<b class="n4-big n4-cc">' +
-n7hm(m || 0) +
+shortHoursMinutes(m || 0) +
 '</b><span class="n6-ft">' +
 d +
 "</span></a>"
@@ -7549,72 +7581,75 @@ d +
 },
 time() {
 const k = "n4-k-work",
-f = d => lvSes([d]).reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0),
-sum = n4thisWeek().reduce((a, d) => a + (d > N4TODAY ? 0 : f(d)), 0),
-smp = !sum && N6SMP;
-return n6C(
+f = d => sessionsOn([d]).reduce((a, s) => a + sessionMinutes(s, sessionSets(s.id)), 0),
+sum = thisWeekDays().reduce((a, d) => a + (d > TODAY ? 0 : f(d)), 0),
+smp = !sum && showSamples;
+return smallCard(
 k,
-n6go("n4workouts"),
+opensPage("n4workouts"),
 "Workout time",
 "This week",
-n6n(sum || smp ? n7hm(smp ? 195 : sum) : "0<small>min</small>"),
-n6wk((d, i) => (smp ? N7X.wt[i] : f(d)))
+bigNumber(sum || smp ? shortHoursMinutes(smp ? 195 : sum) : "0<small>min</small>"),
+weekBars((d, i) => (smp ? SAMPLE_ROWS.wt[i] : f(d)))
 );
 },
 wdays() {
-const m = n4wmap(),
-w0 = n4thisWeek()[0],
-D = [...Array(28)].map((_, i) => n4add(w0, i - 21)),
-past = D.filter(d => d <= N4TODAY),
+const m = weightByDay(),
+w0 = thisWeekDays()[0],
+D = [...Array(28)].map((_, i) => shiftDay(w0, i - 21)),
+past = D.filter(d => d <= TODAY),
 got = past.filter(d => m[d] != null).length,
-smp = !got && N6SMP,
+smp = !got && showSamples,
 on = d => (smp ? ![3, 11, 12].includes(D.indexOf(d)) : m[d] != null);
-return n6C(
+return smallCard(
 "n4-k-weigh",
-n6go("n4weighin"),
+opensPage("n4weighin"),
 "Weigh-in days",
 "Last 4 weeks",
-n6n(smp ? past.filter(on).length : got, "<q>of " + past.length + "</q>"),
+bigNumber(smp ? past.filter(on).length : got, "<q>of " + past.length + "</q>"),
 '<div class="n7-dy">' +
-D.map(d => '<i class="' + (d > N4TODAY ? "f" : on(d) ? "y" : d === N4TODAY ? "t" : "") + '"></i>').join("") +
+D.map(d => '<i class="' + (d > TODAY ? "f" : on(d) ? "y" : d === TODAY ? "t" : "") + '"></i>').join("") +
 "</div>"
 );
 },
 records(c) {
-const R = n4recs().slice(0, 3),
+const R = newestRecords().slice(0, 3),
 k = "n4-k-rec",
-list = n7look("records", c) === "list",
+list = cardLook("records", c) === "list",
 a = 'data-a="n6recs"';
-if (!R.length && !N6SMP) return n6C(k, n6go("n4workouts"), "PRs", "Newest", n6no("Your first record shows up here"));
+if (!R.length && !showSamples)
+return smallCard(k, opensPage("n4workouts"), "PRs", "Newest", emptyNote("Your first record shows up here"));
 if (list)
-return n6C(
+return smallCard(
 k,
 a,
 "PRs",
 "Newest",
-n7rows(
-R.length ? R.map(r => [esc(r.n), n4fmt(r.kg) + "<small>kg</small>"]) : N7X.pr.map(x => [x[0], n4fmt(x[1]) + "<small>kg</small>"]),
+cardRows(
+R.length
+? R.map(r => [esc(r.n), fmtNumber(r.kg) + "<small>kg</small>"])
+: SAMPLE_ROWS.pr.map(x => [x[0], fmtNumber(x[1]) + "<small>kg</small>"]),
 "l3"
 )
 );
 const r = R[0];
 let pv = 0;
 if (r)
-(N4XH[r.n] || []).forEach(([d, s]) => {
+(setsByExercise[r.n] || []).forEach(([d, s]) => {
 if (d < r.d)
 s.split(",").forEach(x => {
 pv = Math.max(pv, +x.split("x")[0]);
 });
 });
-return n6C(
+return smallCard(
 k,
 a,
 "PRs",
-r ? n7when(r.d) : "Today",
-n6n(r ? n4fmt(r.kg) : "42.5", "kg"),
-N7PL +
+r ? whenText(r.d) : "Today",
+bigNumber(r ? fmtNumber(r.kg) : "42.5", "kg"),
+PLATE_ICON +
 '<div class="n7-pt"><b>' +
-(r ? (pv && r.kg > pv ? "+" + n4fmt(r.kg - pv) + " kg" : "First one") : "+2.5 kg") +
+(r ? (pv && r.kg > pv ? "+" + fmtNumber(r.kg - pv) + " kg" : "First one") : "+2.5 kg") +
 "</b><span>" +
 esc(r ? r.n : "Romanian deadlift") +
 "</span></div>"
@@ -7624,32 +7659,32 @@ sizes(c) {
 const M = c.meas.slice(0, 4),
 k = "n4-k-body",
 smp = { waist: 30.7, chest: 39.5, arms: 14.2, shoulders: 47, thighs: 22.4, calves: 14.6 };
-if (!M.length) return n6C(k, n6go("n4body"), "Body size", "Latest", n6no("Add a body part in Body details"));
-return n6C(
+if (!M.length) return smallCard(k, opensPage("n4body"), "Body size", "Latest", emptyNote("Add a body part in Body details"));
+return smallCard(
 k,
-n6go("n4body"),
+opensPage("n4body"),
 "Body size",
 "Latest",
-n7rows(
+cardRows(
 M.map(m => [
 esc(m.n),
-(m.v ? (+m.v).toFixed(1) : N6SMP ? (smp[m.id] || 31).toFixed(1) : "--") + '<small class="lo">' + c.body.unit + "</small>",
+(m.v ? (+m.v).toFixed(1) : showSamples ? (smp[m.id] || 31).toFixed(1) : "--") + '<small class="lo">' + c.body.unit + "</small>",
 ]),
 M.length > 3 ? "l4" : ""
 )
 );
 },
 stepgoal() {
-const st = (N4DAY[N4TODAY] || {}).st || 0,
-has = Object.keys(N4DAY).some(d => N4DAY[d].st > 0),
+const st = (dayRecords[TODAY] || {}).st || 0,
+has = Object.keys(dayRecords).some(d => dayRecords[d].st > 0),
 k = "n4-k-steps",
-a = n6go("n4steps"),
+a = opensPage("n4steps"),
 G = 8000;
-if (!has && !N6SMP) return n6C(k, a, "Step goal", "Today", n6no("Shows up here once your steps are linked"));
+if (!has && !showSamples) return smallCard(k, a, "Step goal", "Today", emptyNote("Shows up here once your steps are linked"));
 const v = has ? st : 6240,
 f = Math.min(1, v / G),
 L = 2 * Math.PI * 42;
-return n6C(
+return smallCard(
 k,
 a,
 "Step goal",
@@ -7658,44 +7693,44 @@ a,
 '<div class="n7-rg"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" class="t"/>' +
 (f > 0.01 ? '<circle cx="50" cy="50" r="42" class="v" stroke-dasharray="' + (L * f).toFixed(1) + " " + L.toFixed(1) + '"/>' : "") +
 "</svg><p><b>" +
-n4n(v) +
+settingNumber(v) +
 "</b><span>of " +
-n4n(G) +
+settingNumber(G) +
 "</span></p></div>"
 );
 },
 dist() {
-const di = d => (N4DAY[d] || {}).di || 0,
-has = Object.keys(N4DAY).some(d => N4DAY[d].st > 0),
+const di = d => (dayRecords[d] || {}).di || 0,
+has = Object.keys(dayRecords).some(d => dayRecords[d].st > 0),
 k = "n4-k-steps",
-a = n6go("n4steps");
-if (!has && !N6SMP) return n6C(k, a, "Distance", "This week", n6no("Shows up here once your steps are linked"));
-const wk = n4thisWeek(),
-V = [...Array(7)].map((_, i) => (has ? di(n4add(N4TODAY, i - 6)) : [5.4, 3.8, 5.9, 5, 4.5, 5.1, 4.6][i]));
-return n6C(
+a = opensPage("n4steps");
+if (!has && !showSamples) return smallCard(k, a, "Distance", "This week", emptyNote("Shows up here once your steps are linked"));
+const wk = thisWeekDays(),
+V = [...Array(7)].map((_, i) => (has ? di(shiftDay(TODAY, i - 6)) : [5.4, 3.8, 5.9, 5, 4.5, 5.1, 4.6][i]));
+return smallCard(
 k,
 a,
 "Distance",
 "This week",
-n6n(has ? wk.reduce((s, d) => s + (d > N4TODAY ? 0 : di(d)), 0).toFixed(1) : "34.3", "km"),
-n6line(V)
+bigNumber(has ? wk.reduce((s, d) => s + (d > TODAY ? 0 : di(d)), 0).toFixed(1) : "34.3", "km"),
+miniLine(V)
 );
 },
 bedtime() {
 const k = "n4-k-sleep",
-a = n6go("n4sleep");
-if (!N6SMP) return n6C(k, a, "Bedtime", "Last night", n6no("Shows up here once your Fitbit is linked"));
+a = opensPage("n4sleep");
+if (!showSamples) return smallCard(k, a, "Bedtime", "Last night", emptyNote("Shows up here once your Fitbit is linked"));
 const lo = 22,
 hi = 32.2;
-return n6C(
+return smallCard(
 k,
 a,
 "Bedtime",
 "Last night",
 '<b class="n4-big n4-cc">11:06<small>pm</small></b>',
 '<div class="n7-bd">' +
-N7X.bed
-.map((b, i, _, ti = n4thisWeek().indexOf(N4TODAY)) =>
+SAMPLE_ROWS.bed
+.map((b, i, _, ti = thisWeekDays().indexOf(TODAY)) =>
 i > ti
 ? ""
 : '<i style="top:' +
@@ -7709,10 +7744,10 @@ i > ti
 .map(x => "<span>" + x + "</span>")
 .join("") +
 '</div><div class="n4-wk n7-wx"><div class="n4-wx">' +
-n4wl()
+weekLetters()
 .split("")
 .map((l, i) => {
-const ti = n4thisWeek().indexOf(N4TODAY);
+const ti = thisWeekDays().indexOf(TODAY);
 return '<span class="' + (i === ti ? "n4-on" : i > ti ? "n4-ft" : "") + '">' + l + "</span>";
 })
 .join("") +
@@ -7721,16 +7756,16 @@ return '<span class="' + (i === ti ? "n4-on" : i > ti ? "n4-ft" : "") + '">' + l
 },
 stages() {
 const k = "n4-k-sleep",
-a = n6go("n4sleep");
-if (!N6SMP) return n6C(k, a, "Sleep stages", "Last night", n6no("Shows up here once your Fitbit is linked"));
-return n6C(
+a = opensPage("n4sleep");
+if (!showSamples) return smallCard(k, a, "Sleep stages", "Last night", emptyNote("Shows up here once your Fitbit is linked"));
+return smallCard(
 k,
 a,
 "Sleep stages",
 "Last night",
 "",
 '<div class="n7-sg">' +
-N7X.st
+SAMPLE_ROWS.st
 .map(
 (x, i) =>
 "<span><i>" +
@@ -7751,12 +7786,12 @@ Math.floor(x[1] / 60) +
 },
 });
 ACT.n7last = el => openPage({ kind: "wlog", id: el.dataset.id, tone: "l" });
-const IWTEAL = ["#5DE0E6", "#00BFCE", "#00474D"];
-const iwKindDk = dk =>
+const AQUA = ["#5DE0E6", "#00BFCE", "#00474D"];
+const kindOfDayKey = dk =>
 (dk || "").startsWith("chest") ? "chest" : (dk || "").startsWith("back") ? "back" : (dk || "").startsWith("legs") ? "legs" : null;
-const IWFROM = { s: ["#D08FE6", "#C06ADA", "#3E1D49"], m: ["#F28AB2", "#EA5E96", "#4B1A2F"] };
-const iwHxFrom = el => n6tone(PAGE) || N6FROM || el.dataset.k || null;
-const N6T = {
+const PAGE_COLORS = { s: ["#D08FE6", "#C06ADA", "#3E1D49"], m: ["#F28AB2", "#EA5E96", "#4B1A2F"] };
+const toneForExercise = el => toneOf(PAGE) || toneFromProfile || el.dataset.k || null;
+const TONES = {
 w: ["#FF5A00", "#FF5A00", "#451D0A"],
 l: ["#FF5A00", "#FF5A00", "#451D0A"],
 s: ["#A98BFF", "#8F6BFF", "#2C2446"],
@@ -7766,9 +7801,9 @@ k: ["#FF6482", "#F4456A", "#4A1D28"],
 p: ["#E6C594", "#D2AC72", "#3F3525"],
 b: ["#C9CED9", "#9BA3B3", "#2B2E36"],
 };
-Object.assign(IWFROM, N6T);
-IWTEAL.splice(0, 3, ...N6T.x);
-function n6tone(P) {
+Object.assign(PAGE_COLORS, TONES);
+AQUA.splice(0, 3, ...TONES.x);
+function toneOf(P) {
 if (!P) return null;
 if (P.tone) return P.tone;
 const k = String(P.kind || "");
@@ -7783,45 +7818,48 @@ if (k === "n4weighin") return "b";
 const m = /^n4h_.+__([wlsxmkpb])$/.exec(k);
 return m ? m[1] : null;
 }
-function n6openTone(p) {
+function toneWhenOpening(p) {
 if (!p.tone && /^(wlog|preview|n4mon|n4wgrp|n4weighin|n4scale|n4body)$/.test(p.kind)) {
-const t = PAGE ? n6tone(PAGE) : N6FROM;
+const t = PAGE ? toneOf(PAGE) : toneFromProfile;
 if (t && (p.kind !== "n4weighin" || t === "k") && (p.kind !== "n4scale" || t === "b")) p.tone = t;
 }
-N6FROM = null;
+toneFromProfile = null;
 }
-function n6pageTone(k, h) {
+function colorPage(k, h) {
 const tone = (PAGE || {}).tone;
-if (k === "n4weighin") return n6redden(h);
+if (k === "n4weighin") return reddenWeighIn(h);
 if (k === "n4body" && tone === "m") return h.replace('class="n4 n4-spg"', 'class="n4 n4-spg" style="--c-nav:var(--c-body)"');
 if (/^n4(scale|wgrp)$/.test(k) && tone === "b")
 return h.replace(/class="([^"]*n4-k-scale[^"]*)"/g, 'class="$1" style="--c:var(--c-weigh)"'); // Scale weight opened inside Weigh-in stays silver
 return h;
 }
-function n6sheetTone(html) {
-if (typeof html !== "string" || !PAGE || !(n6red() || PAGE.tone === "m")) return html;
-return n6redden(html).replace('class="n4 n4-shc"', 'class="n4 n4-shc" style="--c-nav:var(--c-' + (n6red() ? "scale" : "body") + ')"');
+function colorSheet(html) {
+if (typeof html !== "string" || !PAGE || !(isRedWeighIn() || PAGE.tone === "m")) return html;
+return reddenWeighIn(html).replace(
+'class="n4 n4-shc"',
+'class="n4 n4-shc" style="--c-nav:var(--c-' + (isRedWeighIn() ? "scale" : "body") + ')"'
+);
 }
-let N6FROM = null; // a row on the Profile sheet says which colour its page gets
-const n4psFrom = (tone, open) => {
-N6FROM = tone;
+let toneFromProfile = null; // a row on the Profile sheet says which colour its page gets
+const withProfileTone = (tone, open) => {
+toneFromProfile = tone;
 try {
 open();
 } finally {
-N6FROM = null;
+toneFromProfile = null;
 }
 };
-const n6dye = (h, P) => {
-const t = P && N6T[P.tone];
+const dyeCard = (h, P) => {
+const t = P && TONES[P.tone];
 return t ? h.replace(/--d1:[^;"]+;--d2:[^;"]+/, "--d1:" + t[0] + ";--d2:" + t[1]).replace(/--d3:[^;"]+/, "--d3:" + t[2]) : h;
 };
-const n6red = () => {
+const isRedWeighIn = () => {
 const k = (PAGE || {}).kind;
-return n6tone(PAGE) === "k" && /^n4(scale|wgrp|weighin)$/.test(k);
+return toneOf(PAGE) === "k" && /^n4(scale|wgrp|weighin)$/.test(k);
 };
-const n6redden = h => (n6red() ? h.replace(/class="([^"]*n4-k-weigh[^"]*)"/g, 'class="$1" style="--c:var(--c-scale)"') : h);
-ACT.n6recs = () => n4psOpen(["rec"]); // PRs opens the list of records, so the card's record is its first row
-function n4dial(size, w, f, kcls, arrow, still) {
+const reddenWeighIn = h => (isRedWeighIn() ? h.replace(/class="([^"]*n4-k-weigh[^"]*)"/g, 'class="$1" style="--c:var(--c-scale)"') : h);
+ACT.n6recs = () => openProfile(["rec"]); // PRs opens the list of records, so the card's record is its first row
+function ringDial(size, w, f, kcls, arrow, still) {
 const m = size / 2,
 r = (size - w) / 2,
 c = 2 * Math.PI * r;
@@ -7898,7 +7936,7 @@ m +
 '><path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>';
 return s + "</svg>";
 }
-function n4rnd(seed) {
+function seededRandom(seed) {
 let a = seed >>> 0;
 return () => {
 a = (a + 0x6d2b79f5) >>> 0;
@@ -7908,7 +7946,7 @@ t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
 return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
 };
 }
-function n4kcal(rec, iso) {
+function caloriesOfDay(rec, iso) {
 const gd = n4ghDay(iso),
 real = gd && (gd.h || gd.k != null || gd.kt != null);
 if (!DEMO && !real) {
@@ -7916,8 +7954,8 @@ rec.k = 0;
 rec.kt = 0;
 return Array(96).fill(0);
 } // calories only come from a Fitbit
-if (rec._kb && iso !== N4TODAY && !gd) return rec._kb;
-const R = n4rnd(+iso.replace(/-/g, "") * 7 + 3),
+if (rec._kb && iso !== TODAY && !gd) return rec._kb;
+const R = seededRandom(+iso.replace(/-/g, "") * 7 + 3),
 work = !!(rec.s || rec.h),
 w = [];
 const walkL = R() < 0.75,
@@ -7940,7 +7978,7 @@ const bars = w.map(x => (x / sum) * act),
 bmr = 1640 + Math.round(R() * 170);
 let k = act,
 kt = bmr + act;
-if (iso === N4TODAY) {
+if (iso === TODAY) {
 const t = new Date(),
 q = Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15));
 for (let i = q; i < 96; i++) bars[i] = 0;
@@ -7964,11 +8002,11 @@ rec.k = Math.round(k);
 rec.kt = Math.round(kt);
 return (rec._kb = bars);
 }
-function n4move(rec, iso) {
-const v = n4kcal(rec, iso),
+function moveGraph(rec, iso) {
+const v = caloriesOfDay(rec, iso),
 mx = Math.max(...v, 1),
 pk = v.indexOf(Math.max(...v)),
-isT = iso === N4TODAY;
+isT = iso === TODAY;
 const t = new Date(),
 nowQ = isT ? Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15)) : 96;
 const rest = Math.max(0, rec.kt - rec.k),
@@ -8011,12 +8049,12 @@ g +=
 '</div><div class="n4-xl">' +
 ["12 AM", "6 AM", "12 PM", "6 PM"].map((t, i) => '<span style="left:' + i * 25 + '%">' + t + "</span>").join("") +
 "</div></div>";
-const sub = n4fmt(rec.k) + " active, " + n4fmt(rest) + " resting" + (isT ? " so far" : "");
+const sub = fmtNumber(rec.k) + " active, " + fmtNumber(rest) + " resting" + (isT ? " so far" : "");
 return (
 '<span class="n4-bl">Calories</span><b class="n4-bn n4-cc n4-kbig" data-v="' +
-n4fmt(rec.kt) +
+fmtNumber(rec.kt) +
 '">' +
-n4fmt(rec.kt) +
+fmtNumber(rec.kt) +
 "<i>KCAL</i></b>" +
 '<span class="n4-ksub" data-v="' +
 sub +
@@ -8026,14 +8064,14 @@ sub +
 g
 );
 }
-let N4MSEL = null,
-N4MDOWN = null;
-const n4hr = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
-function n4mShow(box, hr) {
+let pickedHour = null,
+hourScrub = null;
+const hourName = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+function showHour(box, hr) {
 const card = box.closest(".n4-kopen") || box.parentElement.parentElement,
 big = card.querySelector(".n4-kbig"),
 sub = card.querySelector(".n4-ksub");
-N4MSEL = hr;
+pickedHour = hr;
 box.classList.toggle("n4-scrub", hr != null);
 box.querySelectorAll("i[data-h]").forEach(i => i.classList.toggle("n4-hon", hr != null && +i.dataset.h === hr));
 if (hr == null) {
@@ -8042,15 +8080,15 @@ sub.textContent = sub.dataset.v;
 return;
 }
 const iso = box.dataset.d,
-v = n4kcal(N4DAY[iso], iso),
+v = caloriesOfDay(dayRecords[iso], iso),
 t = new Date(),
-nq = iso === N4TODAY ? Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15)) : 96;
+nq = iso === TODAY ? Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15)) : 96;
 let k = 0;
 for (let q = hr * 4; q < Math.min(hr * 4 + 4, nq); q++) k += v[q];
-big.innerHTML = n4fmt(Math.round(k)) + "<i>KCAL</i>";
-sub.textContent = n4hr(hr) + " to " + n4hr((hr + 1) % 24);
+big.innerHTML = fmtNumber(Math.round(k)) + "<i>KCAL</i>";
+sub.textContent = hourName(hr) + " to " + hourName((hr + 1) % 24);
 }
-function n4mAt(box, x) {
+function hourAt(box, x) {
 const r = box.getBoundingClientRect(),
 nh = +box.dataset.n;
 return Math.max(0, Math.min(nh - 1, Math.floor(((x - r.left) / r.width) * 24)));
@@ -8058,89 +8096,94 @@ return Math.max(0, Math.min(nh - 1, Math.floor(((x - r.left) / r.width) * 24)));
 document.addEventListener("pointerdown", e => {
 const box = e.target.closest && e.target.closest(".n4-mbars");
 if (!box) return;
-N4MDOWN = { box, x: e.clientX, y: e.clientY, was: N4MSEL, h: n4mAt(box, e.clientX), moved: false };
-n4mShow(box, N4MDOWN.h);
+hourScrub = { box, x: e.clientX, y: e.clientY, was: pickedHour, h: hourAt(box, e.clientX), moved: false };
+showHour(box, hourScrub.h);
 haptic();
 });
 document.addEventListener("pointermove", e => {
-if (!N4MDOWN) return;
-if (Math.abs(e.clientX - N4MDOWN.x) > 6) N4MDOWN.moved = true;
-const h = n4mAt(N4MDOWN.box, e.clientX);
-if (h !== N4MSEL) {
-n4mShow(N4MDOWN.box, h);
+if (!hourScrub) return;
+if (Math.abs(e.clientX - hourScrub.x) > 6) hourScrub.moved = true;
+const h = hourAt(hourScrub.box, e.clientX);
+if (h !== pickedHour) {
+showHour(hourScrub.box, h);
 if (navigator.vibrate) navigator.vibrate(3);
 }
 });
-const n4mUp = () => {
-if (!N4MDOWN) return;
-const d = N4MDOWN;
-N4MDOWN = null;
-if (!d.moved && d.was === d.h) n4mShow(d.box, null);
+const endHourScrub = () => {
+if (!hourScrub) return;
+const d = hourScrub;
+hourScrub = null;
+if (!d.moved && d.was === d.h) showHour(d.box, null);
 };
-document.addEventListener("pointerup", n4mUp);
-document.addEventListener("pointercancel", n4mUp);
-function n4week(iso) {
-const m0 = n4mon0(iso);
+document.addEventListener("pointerup", endHourScrub);
+document.addEventListener("pointercancel", endHourScrub);
+function scoreWeekStrip(iso) {
+const m0 = weekStartOf(iso);
 let h = "";
 for (let i = 0; i < 7; i++) {
-const d = n4add(m0, i),
-rec = N4DAY[d],
-fu = d > N4TODAY;
+const d = shiftDay(m0, i),
+rec = dayRecords[d],
+fu = d > TODAY;
 h +=
 '<button class="n4-swd' +
 (d === iso ? " n4-on" : "") +
-(d === N4TODAY ? " n4-td" : "") +
+(d === TODAY ? " n4-td" : "") +
 (fu || !rec ? " n4-fu" : "") +
 '"' +
 (fu || !rec ? "" : ' data-a="n4day" data-d="' + d + '"') +
 "><b>" +
-n4wl()[i] +
+weekLetters()[i] +
 "</b>" +
-n4dial(40, 8, rec && !fu ? rec.f : 0, "n4-k-score" + (n7off(d) ? " n7-gr" : "")) +
+ringDial(40, 8, rec && !fu ? rec.f : 0, "n4-k-score" + (isPausedDay(d) ? " n7-gr" : "")) +
 "</button>";
 }
 return h;
 }
-function n4ord(n) {
+function ordinal(n) {
 const s = ["th", "st", "nd", "rd"],
 v = n % 100;
 return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
-function n4dayword(iso) {
-return iso === N4TODAY
+function dayWord(iso) {
+return iso === TODAY
 ? "Today"
-: iso === n4add(N4TODAY, -1)
+: iso === shiftDay(TODAY, -1)
 ? "Yesterday"
-: n4dt(iso).getDate() + " " + N4MON[n4dt(iso).getMonth()].slice(0, 3);
+: dateOf(iso).getDate() + " " + MONTHS[dateOf(iso).getMonth()].slice(0, 3);
 }
-function n4title(iso) {
-const d = n4dt(iso);
+function dayTitle(iso) {
+const d = dateOf(iso);
 return (
-(iso === N4TODAY ? "Today " : N4WD[d.getDay()] + " ") + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + " " + d.getFullYear()
+(iso === TODAY ? "Today " : WEEKDAY_NAMES[d.getDay()] + " ") +
+d.getDate() +
+" " +
+MONTHS[d.getMonth()].slice(0, 3) +
+" " +
+d.getFullYear()
 );
 }
-const N4FIG = { c: "chest", b: "back", l: "legs" }; // the kind of a workout day and its two pictures
-function n4scorePage(iso) {
-const rec = N4DAY[iso] || N4DAY[N4TODAY];
-n4kcal(rec, iso); // sets rec.k and rec.kt for this day before they are shown
+const DAY_FIGURES = { c: "chest", b: "back", l: "legs" }; // the kind of a workout day and its two pictures
+function scorePageHtml(iso) {
+const rec = dayRecords[iso] || dayRecords[TODAY];
+caloriesOfDay(rec, iso); // sets rec.k and rec.kt for this day before they are shown
 const pl = !rec.s && rec.pl; // not trained yet, show the plan with 0 bars
 const body = pl
 ? '<div class="n4-bodyday n4-plan' +
 (pl.t === "l" ? " n4-legs" : "") +
 '"><img decoding="async" src="pictures/workouts-small/figure-' +
-N4FIG[pl.t] +
+DAY_FIGURES[pl.t] +
 '-front.webp" alt=""><img decoding="async" src="pictures/workouts-small/figure-' +
-N4FIG[pl.t] +
+DAY_FIGURES[pl.t] +
 '-back.webp" alt=""></div>'
 : rec.t
 ? '<div class="n4-bodyday' +
 (rec.t === "l" ? " n4-legs" : "") +
 '"><img decoding="async" src="pictures/workouts-small/figure-' +
-N4FIG[rec.t] +
+DAY_FIGURES[rec.t] +
 '-front.webp" alt=""><img decoding="async" src="pictures/workouts-small/figure-' +
-N4FIG[rec.t] +
+DAY_FIGURES[rec.t] +
 '-back.webp" alt=""></div>'
-: '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
+: '<div class="n4-rest">' + (iso === TODAY ? "No workout yet" : "Rest day") + "</div>";
 const mx = Math.max(5, ...rec.x);
 const exd = pl
 ? '<div class="n4-eb n4-eb0" style="grid-template-columns:repeat(' +
@@ -8148,16 +8191,16 @@ pl.x +
 ',1fr)">' +
 "<i><em></em></i>".repeat(pl.x) +
 "</div>" +
-n4exAxis(pl.x)
+dateAxis(pl.x)
 : rec.x.length
 ? '<div class="n4-eb" style="grid-template-columns:repeat(' +
 rec.x.length +
 ',1fr)">' +
 rec.x.map(v => '<i><em style="height:' + ((v / mx) * 100).toFixed(1) + '%"></em></i>').join("") +
 "</div>" +
-n4exAxis(rec.x.length)
-: '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
-const off = n7off(iso),
+dateAxis(rec.x.length)
+: '<div class="n4-rest">' + (iso === TODAY ? "No workout yet" : "Rest day") + "</div>";
+const off = isPausedDay(iso),
 card = (k, title, val, inner) =>
 '<a class="n4-card n4-mini n4-k-' +
 k +
@@ -8166,9 +8209,9 @@ k +
 '"><b class="n4-ct">' +
 title +
 "</b>" +
-N4CHV +
+CARD_ARROW +
 '<span class="n4-cs">' +
-n4dayword(iso) +
+dayWord(iso) +
 '</span><b class="n4-big n4-cc">' +
 val +
 "</b>" +
@@ -8178,18 +8221,18 @@ const line = (title, val, unit) =>
 '<span class="n4-bl">' + title + '</span><b class="n4-bn n4-q">' + val + (unit ? "<i>" + unit + "</i>" : "") + "</b>";
 return (
 '<div class="n4-snav">' +
-n4backBtn +
+backButton +
 '<div class="n4-tt">' +
-n4title(iso) +
+dayTitle(iso) +
 '</div><div class="n4-caps"><i data-a="n4cal" aria-label="Calendar">' +
-N4SI.cal +
+SCORE_ICONS.cal +
 '</i><i data-a="n4share" aria-label="Share">' +
-N4SI.share +
+SCORE_ICONS.share +
 "</i></div></div>" +
 '<div class="n4-swk n4-k-score">' +
-n4week(iso) +
+scoreWeekStrip(iso) +
 '</div><div id="n4day" class="n4-dayb"><div class="n4-sbig">' +
-(off ? n7gray(256, 50) : n4dial(256, 50, rec.f, "n4-k-score", true)) +
+(off ? grayRing(256, 50) : ringDial(256, 50, rec.f, "n4-k-score", true)) +
 "</div>" +
 '<div class="n4-two n4-scw2 n4-k-score"><div><span class="n4-bl">Training score</span><b class="n4-bn n4-cc">' +
 (off ? "Paused" : Math.round(rec.f * 100) + "/100") +
@@ -8199,10 +8242,10 @@ card("sets", "Sets", rec.s, body) +
 card("ex", "Exercises", rec.x.length, exd) +
 "</div></div>" +
 '<div class="n4-blk n4-kopen n4-k-move">' +
-n4move(rec, iso) +
+moveGraph(rec, iso) +
 "</div>" +
 '<div class="n4-two"><div class="n4-k-steps">' +
-line("Steps", n4fmt(rec.st)) +
+line("Steps", fmtNumber(rec.st)) +
 '</div><div class="n4-k-dist">' +
 line("Distance", (+rec.di).toFixed(2), "KM") +
 "</div></div>" +
@@ -8211,14 +8254,14 @@ line("Elevation gain", rec.el, "M") +
 '</div></div><div style="height:40px"></div></div>'
 );
 }
-const N4SI = {
+const SCORE_ICONS = {
 cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke-width="2"/></svg>',
 share:
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H18"/></svg>',
 };
-function n4goDay(iso, dir) {
-if (!PAGE || PAGE.kind !== "n4score" || !N4DAY[iso] || iso > N4TODAY) return;
-const cur = PAGE.day || N4TODAY;
+function goToDay(iso, dir) {
+if (!PAGE || PAGE.kind !== "n4score" || !dayRecords[iso] || iso > TODAY) return;
+const cur = PAGE.day || TODAY;
 if (iso === cur) return;
 PAGE.day = iso;
 haptic();
@@ -8226,41 +8269,41 @@ renderPage();
 const b = $("#n4day");
 if (b) b.classList.add(dir == null ? (iso < cur ? "n4-inl" : "n4-inr") : dir < 0 ? "n4-inl" : "n4-inr");
 }
-ACT.n4day = el => n4goDay(el.dataset.d);
-let N4SX = 0,
-N4SY = 0;
+ACT.n4day = el => goToDay(el.dataset.d);
+let daySwipeX = 0,
+daySwipeY = 0;
 document.addEventListener(
 "touchstart",
 e => {
 if (!PAGE || PAGE.kind !== "n4score" || !e.touches[0] || $("#n4cal") || e.touches[0].clientX < 22) return;
-N4SX = e.touches[0].clientX;
-N4SY = e.touches[0].clientY;
+daySwipeX = e.touches[0].clientX;
+daySwipeY = e.touches[0].clientY;
 },
 { passive: true }
 );
 document.addEventListener(
 "touchend",
 e => {
-if (!PAGE || PAGE.kind !== "n4score" || !N4SX || !e.changedTouches[0]) return;
-const dx = e.changedTouches[0].clientX - N4SX,
-dy = e.changedTouches[0].clientY - N4SY;
-N4SX = 0;
+if (!PAGE || PAGE.kind !== "n4score" || !daySwipeX || !e.changedTouches[0]) return;
+const dx = e.changedTouches[0].clientX - daySwipeX,
+dy = e.changedTouches[0].clientY - daySwipeY;
+daySwipeX = 0;
 if (Math.abs(dx) < 56 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
-const cur = PAGE.day || N4TODAY;
-n4goDay(n4add(cur, dx > 0 ? -1 : 1), dx > 0 ? -1 : 1);
+const cur = PAGE.day || TODAY;
+goToDay(shiftDay(cur, dx > 0 ? -1 : 1), dx > 0 ? -1 : 1);
 },
 { passive: true }
 );
-let N4EX = null,
-N4EY = 0,
-N4EDX = 0,
-N4ET = 0,
-N4EON = false;
+let backSwipeX = null,
+backSwipeY = 0,
+backSwipeDx = 0,
+backSwipeStart = 0,
+backSwiping = false;
 document.addEventListener(
 "touchstart",
 e => {
-N4EX = null;
-N4EON = false;
+backSwipeX = null;
+backSwiping = false;
 const t = e.touches[0];
 if (
 !t ||
@@ -8273,46 +8316,46 @@ $("#n4cal") ||
 (e.target.closest && e.target.closest(".n4-seg,.n4-gl,.n4-wrl,#n4wks"))
 )
 return;
-N4EX = t.clientX;
-N4EY = t.clientY;
-N4EDX = 0;
-N4ET = Date.now();
+backSwipeX = t.clientX;
+backSwipeY = t.clientY;
+backSwipeDx = 0;
+backSwipeStart = Date.now();
 },
 { passive: true }
 );
 document.addEventListener(
 "touchmove",
 e => {
-if (N4EX == null || !e.touches[0]) return;
-const dx = e.touches[0].clientX - N4EX,
-dy = e.touches[0].clientY - N4EY,
+if (backSwipeX == null || !e.touches[0]) return;
+const dx = e.touches[0].clientX - backSwipeX,
+dy = e.touches[0].clientY - backSwipeY,
 pg = $("#page");
-if (!N4EON) {
+if (!backSwiping) {
 if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
-N4EX = null;
+backSwipeX = null;
 return;
 } // scrolling
 if (dx > 10 && dx > Math.abs(dy) * 1.2) {
-N4EON = true;
+backSwiping = true;
 pg.style.transition = "none";
 } else return;
 }
 e.preventDefault();
-N4EDX = Math.max(0, dx);
-pg.style.transform = "translateX(" + N4EDX + "px)";
+backSwipeDx = Math.max(0, dx);
+pg.style.transform = "translateX(" + backSwipeDx + "px)";
 },
 { passive: false }
 );
 document.addEventListener("touchend", () => {
-if (N4EX == null) return;
-N4EX = null;
-if (!N4EON) return;
-N4EON = false;
+if (backSwipeX == null) return;
+backSwipeX = null;
+if (!backSwiping) return;
+backSwiping = false;
 const pg = $("#page"),
 w = pg.clientWidth || 390,
-fast = N4EDX > 50 && Date.now() - N4ET < 260;
+fast = backSwipeDx > 50 && Date.now() - backSwipeStart < 260;
 pg.style.transition = "transform .28s cubic-bezier(.25,1,.5,1)";
-if (N4EDX > w * 0.3 || fast) {
+if (backSwipeDx > w * 0.3 || fast) {
 pg.style.transform = "translateX(" + w + "px)";
 setTimeout(() => {
 pg.style.transition = "none";
@@ -8330,15 +8373,15 @@ pg.style.transition = "";
 }
 });
 document.addEventListener("touchcancel", () => {
-if (N4EON) {
+if (backSwiping) {
 const pg = $("#page");
 pg.style.transition = "";
 pg.style.transform = "";
 }
-N4EX = null;
-N4EON = false;
+backSwipeX = null;
+backSwiping = false;
 });
-function n4calRing(f) {
+function calendarRing(f) {
 const D = 38.8,
 w = 8.3,
 m = D / 2,
@@ -8381,44 +8424,44 @@ s += at(c * f + 0.9, "s") + at(c * f, "e");
 }
 return s + "</svg>";
 }
-function n4calHTML() {
-const first = Object.keys(N4DAY).sort()[0],
-cur = (PAGE && PAGE.day) || N4TODAY;
-let d = n4dt(first.slice(0, 8) + "01"),
-end = n4dt(N4TODAY);
+function scoreCalendarHtml() {
+const first = Object.keys(dayRecords).sort()[0],
+cur = (PAGE && PAGE.day) || TODAY;
+let d = dateOf(first.slice(0, 8) + "01"),
+end = dateOf(TODAY);
 end = new Date(end.getFullYear(), end.getMonth() + 2, 0); // through next month
 let h = "";
 while (d <= end) {
 const y = d.getFullYear(),
 mo = d.getMonth(),
 n = new Date(y, mo + 1, 0).getDate(),
-lead = (new Date(y, mo, 1).getDay() + 7 - n4wsd()) % 7;
+lead = (new Date(y, mo, 1).getDay() + 7 - weekStartDay()) % 7;
 h +=
 '<section class="n4-cm" data-t="' +
-N4MON[mo] +
+MONTHS[mo] +
 " " +
 y +
 '"><div class="n4-cmh"><span style="grid-column:' +
 (lead + 1) +
 '">' +
-N4MON[mo].slice(0, 3) +
+MONTHS[mo].slice(0, 3) +
 '</span></div><div class="n4-cg">';
 for (let i = 0; i < lead; i++) h += "<i></i>";
 for (let k = 1; k <= n; k++) {
-const iso = n4iso(new Date(y, mo, k)),
-rec = N4DAY[iso],
-fu = iso > N4TODAY;
+const iso = isoOf(new Date(y, mo, k)),
+rec = dayRecords[iso],
+fu = iso > TODAY;
 h +=
 '<button class="n4-cd' +
 (fu ? " n4-fu" : "") +
-(iso === N4TODAY ? " n4-td" : "") +
+(iso === TODAY ? " n4-td" : "") +
 (iso === cur ? " n4-cur" : "") +
 '"' +
 (rec && !fu ? ' data-a="n4calday" data-d="' + iso + '"' : "") +
 "><b>" +
 k +
 "</b>" +
-(n7off(iso) ? n4calRing(0).replace("n4-k-score", "n4-k-score n7-gr") : n4calRing(rec && !fu ? rec.f : 0)) +
+(isPausedDay(iso) ? calendarRing(0).replace("n4-k-score", "n4-k-score n7-gr") : calendarRing(rec && !fu ? rec.f : 0)) +
 "</button>";
 }
 h += "</div></section>";
@@ -8428,7 +8471,7 @@ return (
 '<div class="n4 n4-calov n4-rcal" id="n4cal"><div class="n4-calsh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">' +
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>' +
 '<div class="n4-calwk">' +
-n4wl()
+weekLetters()
 .split("")
 .map(l => "<span>" + l + "</span>")
 .join("") +
@@ -8437,7 +8480,7 @@ h +
 "</div></div></div>"
 );
 }
-function n4calTitle() {
+function updateCalendarTitle() {
 const sc = $("#n4calsc"),
 t = $("#n4calt");
 if (!sc || !t) return;
@@ -8452,10 +8495,10 @@ if (t.textContent !== name) t.textContent = name;
 ACT.n4cal = () => {
 if ($("#n4cal")) return;
 haptic();
-document.body.insertAdjacentHTML("beforeend", n4calHTML());
+document.body.insertAdjacentHTML("beforeend", scoreCalendarHtml());
 const ov = $("#n4cal"),
 sc = $("#n4calsc"),
-cur = (PAGE && PAGE.day) || N4TODAY;
+cur = (PAGE && PAGE.day) || TODAY;
 const el = sc.querySelector(".n4-cur") || sc.querySelector(".n4-td");
 if (el) {
 const mo = el.closest(".n4-cm"),
@@ -8463,8 +8506,8 @@ pv = mo.previousElementSibling,
 at = q => q.getBoundingClientRect().top - sc.getBoundingClientRect().top;
 sc.scrollTop = Math.max(0, pv ? at(pv.querySelector(".n4-cg").lastElementChild) : at(mo));
 }
-n4calTitle();
-sc.addEventListener("scroll", n4calTitle, { passive: true });
+updateCalendarTitle();
+sc.addEventListener("scroll", updateCalendarTitle, { passive: true });
 requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("n4-open")));
 };
 ACT.n4calx = () => {
@@ -8476,26 +8519,26 @@ setTimeout(() => ov.remove(), 380);
 ACT.n4calday = el => {
 const d = el.dataset.d;
 ACT.n4calx();
-if (PAGE && PAGE.kind === "n4score") n4goDay(d);
+if (PAGE && PAGE.kind === "n4score") goToDay(d);
 };
-const _w7calday = ACT.n4calday;
+const pickCalendarDay = ACT.n4calday;
 ACT.n4calday = el => {
-if (PAGE && PAGE.kind === "n4score") return _w7calday(el);
+if (PAGE && PAGE.kind === "n4score") return pickCalendarDay(el);
 const d = el.dataset.d;
 ACT.n4calx();
 openPage({ kind: "n4score", day: d });
 };
 ACT.n4share = () => {
-const c = n4c(),
-H = n4hist(),
+const c = homeSettings(),
+H = exerciseHistory(),
 t =
 c.prof.name +
 " on NitFit: " +
-lvPl(finSessions().length, "workout") +
+plural(finSessions().length, "workout") +
 ", " +
-lvPl(H.sets, "set") +
+plural(H.sets, "set") +
 ", " +
-lvPl(H.streak, "week") +
+plural(H.streak, "week") +
 " in a row.";
 if (navigator.share) navigator.share({ title: c.prof.name, text: t }).catch(() => {});
 else if (navigator.clipboard)
@@ -8504,11 +8547,11 @@ navigator.clipboard.writeText(t).then(
 () => toast(t)
 );
 };
-function n6page(key, of, fmt, what, how) {
-const P = N4P[key],
+function fillHealthPage(key, of, fmt, what, how) {
+const P = HOME_PAGES[key],
 R = {},
-T = N4TODAY,
-has = Object.keys(N4DAY).some(d => d <= T && of(d) > 0),
+T = TODAY,
+has = Object.keys(dayRecords).some(d => d <= T && of(d) > 0),
 mean = ds => {
 const v = ds
 .filter(d => d <= T)
@@ -8517,11 +8560,11 @@ const v = ds
 return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;
 };
 [0, 1].forEach(mon => {
-const B = lvBuckets(mon),
+const B = rangeBuckets(mon),
 sfx = mon ? "_m" : "",
-n = d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()];
+n = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()];
 const mk = (bars, bw, vl, xl, tips, ds) => {
-const mx = key === "n4sleep" ? 10 : lvNice(Math.max(1000, ...bars) * 1.12),
+const mx = key === "n4sleep" ? 10 : niceMax(Math.max(1000, ...bars) * 1.12),
 v = mean(ds);
 return {
 kind: "bars",
@@ -8544,11 +8587,11 @@ R["W" + sfx] = mk(
 B.week.map(d => (d > T ? 0 : of(d))),
 0.7,
 [...Array(8)].map((_, i) => i / 7),
-B.week.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })),
+B.week.map((d, i) => ({ x: i / 7, t: DAYS_SHORT[dateOf(d).getDay()], on: d === T })),
 B.week.map(n),
 B.week
 );
-R["M" + sfx] = mk(mo.map(of), 0.66, n4five(mo).vl, n4five(mo).xl, mo.map(n), mo);
+R["M" + sfx] = mk(mo.map(of), 0.66, fiveColumns(mo).vl, fiveColumns(mo).xl, mo.map(n), mo);
 const G = B.six;
 R["6M" + sfx] = Object.assign(
 mk(
@@ -8556,20 +8599,20 @@ G.g.map(mean),
 0.66,
 G.vl,
 G.xl,
-G.g.map(q => "Week of " + n4dt(q[0]).getDate() + " " + LV_MAB[n4dt(q[0]).getMonth()]),
+G.g.map(q => "Week of " + dateOf(q[0]).getDate() + " " + MONTHS_SHORT[dateOf(q[0]).getMonth()]),
 G.g.flat()
 ),
 { xs: G.xs }
 );
 if (!mon) {
-const all = Object.keys(N4DAY),
+const all = Object.keys(dayRecords),
 md = m => all.filter(d => d.slice(0, 7) === m);
 R.Y = mk(
 B.yr.map(m => mean(md(m))),
 0.62,
 [...Array(13)].map((_, i) => i / 12),
-B.yr.map((m, i) => ({ x: i / 12, t: N4MON[i][0] })),
-B.yr.map((m, i) => N4MON[i].slice(0, 3) + " " + m.slice(0, 4)),
+B.yr.map((m, i) => ({ x: i / 12, t: MONTHS[i][0] })),
+B.yr.map((m, i) => MONTHS[i].slice(0, 3) + " " + m.slice(0, 4)),
 B.yr.flatMap(md)
 );
 }
@@ -8577,10 +8620,10 @@ B.yr.flatMap(md)
 P.i.ranges = R;
 P.i.below = { all: has ? "" : '<div class="n6-hw"><b>' + what + "</b><p>" + how + "</p></div>" };
 }
-const N4RCH =
+const LINK_ARROW =
 '<svg class="n4-rch" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 5-5 5"/></svg>';
-function n4wmap() {
-const m = Object.assign({}, N4WT);
+function weightByDay() {
+const m = Object.assign({}, demoWeights);
 try {
 Object.keys(S.weights || {}).forEach(k => {
 const w = S.weights[k];
@@ -8589,8 +8632,8 @@ if (w && +w.kg && !w.demo) m[k] = Math.round(+w.kg * 10) / 10;
 } catch (e) {}
 return m;
 }
-const n4wfirst = () => Object.keys(n4wmap()).sort()[0] || N4TODAY;
-function n4wprev(m, iso) {
+const firstWeighInMonth = () => Object.keys(weightByDay()).sort()[0] || TODAY;
+function weighInBefore(m, iso) {
 if (!m.__k) Object.defineProperty(m, "__k", { value: Object.keys(m).sort() });
 const k = m.__k;
 let lo = 0,
@@ -8605,66 +8648,66 @@ lo = mid + 1;
 }
 return b;
 }
-function n4wstate(m, iso) {
-if (iso > N4TODAY) return "fu";
-if (m[iso] == null) return iso === N4TODAY ? "td" : "miss";
-const p = n4wprev(m, iso);
+function weighInState(m, iso) {
+if (iso > TODAY) return "fu";
+if (m[iso] == null) return iso === TODAY ? "td" : "miss";
+const p = weighInBefore(m, iso);
 return p && m[iso] < m[p] ? "dn" : "up";
 }
-const N4WPX = 9; // ruler: points for every 0.1 kg
-let N4WR = null; // the ruler on screen: { lo, hi, auto, raf, t }
-let N4WQ = null; // the ruler sheet's own state while it is open: { wsel, wv }
-const n4ws = () => N4WQ || PAGE || {};
-const n4wq = q => {
-const r = $(N4WQ ? "#sheet" : "#page");
+const RULER_STEP = 9; // ruler: points for every 0.1 kg
+let ruler = null; // the ruler on screen: { lo, hi, auto, raf, t }
+let rulerSheet = null; // the ruler sheet's own state while it is open: { wsel, wv }
+const weighInView = () => rulerSheet || PAGE || {};
+const weighInEl = q => {
+const r = $(rulerSheet ? "#sheet" : "#page");
 return r && r.querySelector(q);
 };
-const n4won = () => !!N4WQ || !!(PAGE && PAGE.kind === "n4weighin");
-const n4wsel0 = () => n4ws().wsel || N4TODAY;
-const n4wnear = (m, d) => {
-const p = n4wprev(m, d);
+const weighInOpen = () => !!rulerSheet || !!(PAGE && PAGE.kind === "n4weighin");
+const weighInDay = () => weighInView().wsel || TODAY;
+const nearestWeight = (m, d) => {
+const p = weighInBefore(m, d);
 return p ? m[p] : m.__k[0] ? m[m.__k[0]] : null;
 }; // the last weight before that day
-function n4winfo() {
-const m = n4wmap(),
-d = n4wsel0(),
-x = n4dt(d),
+function weighInInfo() {
+const m = weightByDay(),
+d = weighInDay(),
+x = dateOf(d),
 log = m[d] != null,
-set = n4ws().wv != null,
-near = n4wnear(m, d);
-const v = set ? n4ws().wv : log ? m[d] : near,
-pk = n4wprev(m, d),
+set = weighInView().wv != null,
+near = nearestWeight(m, d);
+const v = set ? weighInView().wv : log ? m[d] : near,
+pk = weighInBefore(m, d),
 df = pk && v != null ? Math.round((v - m[pk]) * 10) / 10 : null,
-when = pk === n4add(d, -1) ? (d === N4TODAY ? "yesterday" : "the day before") : "last time";
+when = pk === shiftDay(d, -1) ? (d === TODAY ? "yesterday" : "the day before") : "last time";
 const lab =
-d === N4TODAY
+d === TODAY
 ? "Today"
-: d === n4add(N4TODAY, -1)
+: d === shiftDay(TODAY, -1)
 ? "Yesterday"
-: N4WD[x.getDay()].slice(0, 3) +
+: WEEKDAY_NAMES[x.getDay()].slice(0, 3) +
 " " +
 x.getDate() +
 " " +
-N4MON[x.getMonth()].slice(0, 3) +
-(x.getFullYear() !== n4dt(N4TODAY).getFullYear() ? " " + x.getFullYear() : "");
+MONTHS[x.getMonth()].slice(0, 3) +
+(x.getFullYear() !== dateOf(TODAY).getFullYear() ? " " + x.getFullYear() : "");
 const mv =
 df == null
 ? v == null
 ? "Slide to your weight"
 : "Your first weigh-in"
-: !set && !log && d !== N4TODAY
+: !set && !log && d !== TODAY
 ? "No weigh-in"
 : df > 0
 ? "Up " + df.toFixed(1) + " kg from " + when
 : df < 0
 ? "Down " + (-df).toFixed(1) + " kg from " + when
 : "Same as " + when;
-return { d, v, lab, log, mv, dim: !set && !log && d !== N4TODAY, save: set || !log };
+return { d, v, lab, log, mv, dim: !set && !log && d !== TODAY, save: set || !log };
 }
-const n4whero = I =>
+const weighInNumberHtml = I =>
 "<span>" +
 I.lab +
-(I.lab === "Today" && !n6red() ? '<i class="n6-wl">' + n6wlab() + "</i>" : "") +
+(I.lab === "Today" && !isRedWeighIn() ? '<i class="n6-wl">' + weatherLabel() + "</i>" : "") +
 '</span><button class="n4-wn' +
 (I.dim ? " n4-no" : "") +
 '" data-a="n4wtype" aria-label="Type the weight"><b>' +
@@ -8672,39 +8715,39 @@ I.lab +
 "</b><small>kg</small></button><em>" +
 I.mv +
 "</em>";
-const n4wbtn = I =>
+const weighInButtonHtml = I =>
 I.save
 ? '<button class="n4-wbtn n4-go" data-a="n4wsave"' + (I.v == null ? " disabled" : "") + ">Save</button>"
 : '<button class="n4-wbtn" disabled>Saved</button>';
-function n4wruler() {
-const m = n4wmap(),
+function rulerHtml() {
+const m = weightByDay(),
 w = Object.values(m),
 lo = Math.max(35, Math.floor(w.length ? Math.min(...w) : 60) - 15),
 hi = Math.min(150, Math.ceil(w.length ? Math.max(...w) : 60) + 15);
-N4WR = { lo, hi, auto: false, raf: 0, t: 0 };
+ruler = { lo, hi, auto: false, raf: 0, t: 0 };
 let l = "";
-for (let k = lo; k <= hi; k++) l += '<b style="left:' + (k - lo) * 10 * N4WPX + 'px">' + k + "</b>";
+for (let k = lo; k <= hi; k++) l += '<b style="left:' + (k - lo) * 10 * RULER_STEP + 'px">' + k + "</b>";
 return (
 '<div class="n4-wrl"><div class="n4-wrs" data-w="rs"><div class="n4-wrt" style="width:' +
-(hi - lo) * 10 * N4WPX +
+(hi - lo) * 10 * RULER_STEP +
 'px">' +
 l +
 "</div></div><i></i></div>"
 );
 }
-const n4wwin = d => Math.floor(daysBetween(d, N4TODAY) / 7); // 0 = the last 7 days, 1 = the 7 days before them
-const n4wdays = k => {
-const end = n4add(N4TODAY, -7 * k);
-return [...Array(7)].map((_, i) => n4add(end, i - 6));
+const weekIndexOf = d => Math.floor(daysBetween(d, TODAY) / 7); // 0 = the last 7 days, 1 = the 7 days before them
+const weekDaysBack = k => {
+const end = shiftDay(TODAY, -7 * k);
+return [...Array(7)].map((_, i) => shiftDay(end, i - 6));
 };
-const n4wweeks = () => n4wwin(n4wfirst()) + 1;
-const n4wwk = () => (PAGE.wk != null ? PAGE.wk : n4wwin(n4wsel0()));
-function n4wlevel(m, k) {
-const has = n4wdays(k)
+const weighInWeekCount = () => weekIndexOf(firstWeighInMonth()) + 1;
+const shownWeek = () => (PAGE.wk != null ? PAGE.wk : weekIndexOf(weighInDay()));
+function weightLevel(m, k) {
+const has = weekDaysBack(k)
 .map(d => m[d])
 .filter(v => v != null);
 if (!has.length) {
-const v = n4wnear(m, n4wdays(k)[0]);
+const v = nearestWeight(m, weekDaysBack(k)[0]);
 has.push(v == null ? 60 : v);
 }
 const a = Math.min(...has),
@@ -8713,33 +8756,33 @@ half = Math.max(0.6, (b - a) / 2),
 mid = (a + b) / 2;
 return v => Math.max(14, Math.min(100, 58 + ((v - mid) / half) * 40)).toFixed(1) + "%";
 }
-function n4wweek(k) {
-const m = n4wmap(),
-sel = n4wsel0(),
-H = n4wlevel(m, k);
-return n4wdays(k)
+function weighInWeekHtml(k) {
+const m = weightByDay(),
+sel = weighInDay(),
+H = weightLevel(m, k);
+return weekDaysBack(k)
 .map(d => {
-const x = n4dt(d),
+const x = dateOf(d),
 on = d === sel,
-v = on && n4ws().wv != null ? n4ws().wv : m[d],
-prop = on && (n4ws().wv != null || v == null),
-w = v != null ? v : prop ? n4wnear(m, d) : null;
+v = on && weighInView().wv != null ? weighInView().wv : m[d],
+prop = on && (weighInView().wv != null || v == null),
+w = v != null ? v : prop ? nearestWeight(m, d) : null;
 return (
 '<button class="n4-wkd' +
 (on ? " n4-on" : "") +
 (m[d] != null ? " n4-has" : "") +
-(d === N4TODAY ? " n4-td" : "") +
+(d === TODAY ? " n4-td" : "") +
 '" data-a="n4wsel" data-d="' +
 d +
 '" aria-label="' +
 x.getDate() +
 " " +
-N4MON[x.getMonth()] +
+MONTHS[x.getMonth()] +
 (m[d] != null ? ", " + m[d].toFixed(1) + " kg" : ", no weigh-in") +
 '"><i>' +
 (w != null ? '<u class="' + (prop ? "n4-pr" : "") + '" style="height:' + H(w) + '"><b>' + w.toFixed(1) + "</b></u>" : "") +
 "</i><span>" +
-LV_SAB[x.getDay()] +
+DAYS_SHORT[x.getDay()] +
 "</span><em>" +
 x.getDate() +
 "</em></button>"
@@ -8747,14 +8790,14 @@ x.getDate() +
 })
 .join("");
 }
-function n4wkhead() {
-const m = n4wmap(),
-k = n4wwk(),
-ds = n4wdays(k),
+function weighInWeekHead() {
+const m = weightByDay(),
+k = shownWeek(),
+ds = weekDaysBack(k),
 has = ds.map(d => m[d]).filter(v => v != null),
-a = n4dt(ds[0]),
-b = n4dt(ds[6]),
-M = x => N4MON[x.getMonth()].slice(0, 3);
+a = dateOf(ds[0]),
+b = dateOf(ds[6]),
+M = x => MONTHS[x.getMonth()].slice(0, 3);
 return (
 '<b class="n4-ct">' +
 (k
@@ -8764,37 +8807,37 @@ return (
 b.getDate() +
 " " +
 M(b) +
-(b.getFullYear() !== n4dt(N4TODAY).getFullYear() ? " " + b.getFullYear() : "")
+(b.getFullYear() !== dateOf(TODAY).getFullYear() ? " " + b.getFullYear() : "")
 : "Last 7 days") +
 '</b><span class="n4-cs">Average</span><b class="n4-big">' +
 (has.length ? (has.reduce((x, y) => x + y, 0) / has.length).toFixed(1) : "--") +
 "<small>kg</small></b>"
 );
 }
-function n4wfill(all) {
+function fillWeighInWeeks(all) {
 const st = $("#n4wks");
 if (!st) return;
 const n = st.children.length,
-k = n4wwk();
+k = shownWeek();
 [...st.children].forEach((s, i) => {
 const w = n - 1 - i,
 near = Math.abs(w - k) < 3;
-if (near && (all || !s.firstChild)) s.innerHTML = n4wweek(w);
+if (near && (all || !s.firstChild)) s.innerHTML = weighInWeekHtml(w);
 else if (!near && s.firstChild) s.textContent = "";
 });
 }
-function n4wmonth() {
-const m = n4wmap(),
-sel = n4wsel0(),
-k = n4wwk(),
-mon = (n4wwin(sel) === k ? sel : n4wdays(k)[6]).slice(0, 7),
+function weighInMonthHtml() {
+const m = weightByDay(),
+sel = weighInDay(),
+k = shownWeek(),
+mon = (weekIndexOf(sel) === k ? sel : weekDaysBack(k)[6]).slice(0, 7),
 n = new Date(+mon.slice(0, 4), +mon.slice(5), 0).getDate();
 let got = 0,
 past = 0,
 h = "";
 for (let i = 1; i <= n; i++) {
 const d = mon + "-" + String(i).padStart(2, "0"),
-fu = d > N4TODAY,
+fu = d > TODAY,
 y = m[d] != null && !fu;
 if (!fu) past++;
 if (y) got++;
@@ -8806,7 +8849,7 @@ h +=
 '%" cy="' +
 (6.5 + ((i - 1) >> 3) * 17) +
 '" r="5.9"/>' +
-(d === N4TODAY
+(d === TODAY
 ? '<circle class="n4-td" cx="' +
 (((i - 1) % 8) / 0.07).toFixed(2) +
 '%" cy="' +
@@ -8818,9 +8861,9 @@ h +=
 }
 return (
 '<a class="n4-card n4-wca" data-a="n4wcal">' +
-N4WGO +
+GO_ARROW +
 '<b class="n4-ct">' +
-N4MON[+mon.slice(5) - 1] +
+MONTHS[+mon.slice(5) - 1] +
 '</b><span class="n4-cs">Days weighed</span><b class="n4-big">' +
 got +
 "<small>of " +
@@ -8830,12 +8873,12 @@ h +
 "</svg></a>"
 );
 }
-const N4WGO =
+const GO_ARROW =
 '<span class="n4-chev"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.6 1.8L6.8 5L3.6 8.2"/></svg></span>';
-function n4wscale() {
-const m = n4wmap(),
+function scaleLinkCard() {
+const m = weightByDay(),
 P = [],
-ds = [...Array(30)].map((_, i) => n4add(N4TODAY, i - 29)),
+ds = [...Array(30)].map((_, i) => shiftDay(TODAY, i - 29)),
 v = ds.map(d => m[d]).filter(x => x != null);
 if (v.length > 1) {
 const a = Math.min(...v),
@@ -8848,66 +8891,66 @@ const l = P[P.length - 1];
 if (l[0] < 129) P.push([130, l[1]]);
 }
 const y = Object.keys(m)
-.filter(d => d <= N4TODAY)
+.filter(d => d <= TODAY)
 .sort()
 .pop();
 return (
 '<a class="n4-card n4-wca n4-k-scale" data-a="n4go" data-k="n4scale">' +
-N4WGO +
+GO_ARROW +
 '<b class="n4-ct">Scale weight</b><span class="n4-cs">' +
-(y === N4TODAY || !y
+(y === TODAY || !y
 ? "Today"
-: y === n4add(N4TODAY, -1)
+: y === shiftDay(TODAY, -1)
 ? "Yesterday"
-: n4dt(y).getDate() + " " + N4MON[n4dt(y).getMonth()].slice(0, 3)) +
+: dateOf(y).getDate() + " " + MONTHS[dateOf(y).getMonth()].slice(0, 3)) +
 '</span><b class="n4-big">' +
 (y ? m[y].toFixed(1) : "--") +
 "<small>kg</small></b>" +
 '<svg class="n4-wsv" viewBox="0 0 130 44" preserveAspectRatio="none">' +
-(P.length ? '<path d="' + n4smooth(P) + '" vector-effect="non-scaling-stroke"/>' : "") +
+(P.length ? '<path d="' + smoothPath(P) + '" vector-effect="non-scaling-stroke"/>' : "") +
 '</svg><div class="n4-wmx"><span>' +
-n4dt(ds[0]).getDate() +
+dateOf(ds[0]).getDate() +
 " " +
-N4MON[n4dt(ds[0]).getMonth()].slice(0, 3) +
+MONTHS[dateOf(ds[0]).getMonth()].slice(0, 3) +
 "</span><span>Today</span></div></a>"
 );
 }
-const n4wset = (I, sky, ask) =>
+const rulerBlockHtml = (I, sky, ask) =>
 (sky || "") +
 '<div class="n4-wih' +
 (sky ? " n6-wh" : "") +
 '" data-w="ih">' +
-n4whero(I) +
+weighInNumberHtml(I) +
 "</div>" +
-n4wruler() +
+rulerHtml() +
 '<div data-w="ib">' +
-n4wbtn(I) +
+weighInButtonHtml(I) +
 "</div>" +
 (ask || "");
-function n4wiBody() {
-const sky = n6red() ? "" : '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 376, up: 128 }) + "</div>";
-setTimeout(n6wget, 900);
+function weighInPageBody() {
+const sky = isRedWeighIn() ? "" : '<div class="n6-hr">' + skyHtml("page", weighedInToday(), { hz: 376, up: 128 }) + "</div>";
+setTimeout(refreshWeather, 900);
 return (
-n4wset(n4winfo(), sky, sky && n6wask()) +
+rulerBlockHtml(weighInInfo(), sky, sky && weatherAskButton()) +
 '<div class="n4-card n4-wwk"><div class="n4-wkh" id="n4wkh">' +
-n4wkhead() +
+weighInWeekHead() +
 '</div><div class="n4-wks" id="n4wks">' +
-"<section></section>".repeat(n4wweeks()) +
+"<section></section>".repeat(weighInWeekCount()) +
 '</div></div><div class="n4-wtw"><div id="n4wmo">' +
-n4wmonth() +
+weighInMonthHtml() +
 "</div>" +
-n4wscale() +
+scaleLinkCard() +
 "</div>"
 );
 }
-function n4wgo(v, now) {
-const sc = n4wq("[data-w=rs]"),
-R = N4WR;
+function moveRulerTo(v, now) {
+const sc = weighInEl("[data-w=rs]"),
+R = ruler;
 if (!sc || !R) return;
 cancelAnimationFrame(R.raf);
 clearTimeout(R.t);
 R.auto = true;
-const to = Math.round(((v == null ? 60 : v) - R.lo) * 10) * N4WPX,
+const to = Math.round(((v == null ? 60 : v) - R.lo) * 10) * RULER_STEP,
 done = () => {
 sc.scrollLeft = to;
 R.t = setTimeout(() => {
@@ -8927,38 +8970,38 @@ R.raf = requestAnimationFrame(step);
 };
 R.raf = requestAnimationFrame(step);
 }
-function n4wtop() {
-const I = n4winfo(),
-h = n4wq("[data-w=ih]"),
-b = n4wq("[data-w=ib]"),
+function updateWeighInTop() {
+const I = weighInInfo(),
+h = weighInEl("[data-w=ih]"),
+b = weighInEl("[data-w=ib]"),
 sky = $("#page .n6-spage"),
-n = n4wbtn(I);
-if (h) h.innerHTML = n4whero(I);
+n = weighInButtonHtml(I);
+if (h) h.innerHTML = weighInNumberHtml(I);
 if (b && b._h !== n) {
 b.innerHTML = n;
 b._h = n;
 }
-if (sky) sky.classList.toggle("n6-on", n6lit());
+if (sky) sky.classList.toggle("n6-on", weighedInToday());
 return I;
 }
-function n4wscroll() {
-const sc = n4wq("[data-w=rs]"),
-R = N4WR;
-if (!sc || !R || R.auto || !n4won()) return;
-const v = Math.round((R.lo + Math.max(0, Math.min((R.hi - R.lo) * 10, Math.round(sc.scrollLeft / N4WPX))) / 10) * 10) / 10,
-I = n4winfo();
+function onRulerScroll() {
+const sc = weighInEl("[data-w=rs]"),
+R = ruler;
+if (!sc || !R || R.auto || !weighInOpen()) return;
+const v = Math.round((R.lo + Math.max(0, Math.min((R.hi - R.lo) * 10, Math.round(sc.scrollLeft / RULER_STEP))) / 10) * 10) / 10,
+I = weighInInfo();
 if (v !== (I.v == null ? 60 : I.v)) {
-n4ws().wv = v;
-n4wtop();
-if (!N4WQ) n4wlive(v);
+weighInView().wv = v;
+updateWeighInTop();
+if (!rulerSheet) showLiveWeight(v);
 }
 clearTimeout(R.t);
 R.t = setTimeout(() => {
-if (!R.down && !R.auto) n4wgo(v);
+if (!R.down && !R.auto) moveRulerTo(v);
 }, 160); // at rest: settle exactly on a line
 }
-function n4wlive(v) {
-const d = n4wsel0(),
+function showLiveWeight(v) {
+const d = weighInDay(),
 i = $('#n4wks [data-d="' + d + '"] i');
 if (!i) return;
 let u = i.firstChild;
@@ -8967,16 +9010,16 @@ i.innerHTML = "<u><b></b></u>";
 u = i.firstChild;
 }
 u.className = "n4-pr";
-u.style.height = n4wlevel(n4wmap(), n4wwin(d))(v);
+u.style.height = weightLevel(weightByDay(), weekIndexOf(d))(v);
 u.firstChild.textContent = v.toFixed(1);
 }
-function n4wiMount() {
-const sc = n4wq("[data-w=rs]");
+function mountWeighIn() {
+const sc = weighInEl("[data-w=rs]");
 if (!sc) return;
-n4wgo(n4winfo().v, true);
-sc.addEventListener("scroll", n4wscroll, { passive: true });
+moveRulerTo(weighInInfo().v, true);
+sc.addEventListener("scroll", onRulerScroll, { passive: true });
 const dn = () => {
-const R = N4WR;
+const R = ruler;
 if (!R) return;
 R.down = true;
 cancelAnimationFrame(R.raf);
@@ -8984,9 +9027,9 @@ clearTimeout(R.t);
 R.auto = false;
 },
 up = () => {
-if (N4WR) {
-N4WR.down = false;
-n4wscroll();
+if (ruler) {
+ruler.down = false;
+onRulerScroll();
 }
 };
 sc.addEventListener("touchstart", dn, { passive: true });
@@ -9008,10 +9051,10 @@ up();
 addEventListener("pointermove", mv);
 addEventListener("pointerup", en);
 });
-if (N4WQ) return;
+if (rulerSheet) return;
 const st = $("#n4wks");
-PAGE.wk = n4wwk();
-n4wfill(true);
+PAGE.wk = shownWeek();
+fillWeighInWeeks(true);
 st.scrollLeft = (st.children.length - 1 - PAGE.wk) * st.clientWidth;
 st.addEventListener(
 "scroll",
@@ -9021,45 +9064,45 @@ if (!w || !PAGE || PAGE.kind !== "n4weighin") return;
 const k = Math.max(0, st.children.length - 1 - Math.round(st.scrollLeft / w));
 if (k === PAGE.wk) return;
 PAGE.wk = k;
-n4wfill();
-$("#n4wkh").innerHTML = n4wkhead();
-$("#n4wmo").innerHTML = n4wmonth();
+fillWeighInWeeks();
+$("#n4wkh").innerHTML = weighInWeekHead();
+$("#n4wmo").innerHTML = weighInMonthHtml();
 },
 { passive: true }
 );
 }
-function n4wiRedraw() {
+function redrawWeighIn() {
 const box = $("#n4wi");
 if (!box) return;
-box.innerHTML = n4wiBody();
-n4wiMount();
+box.innerHTML = weighInPageBody();
+mountWeighIn();
 }
-function n4wpick(d) {
-if (!PAGE || PAGE.kind !== "n4weighin" || !d || d > N4TODAY) return;
-if (d === n4wsel0() && PAGE.wv == null) return;
+function pickWeighInDay(d) {
+if (!PAGE || PAGE.kind !== "n4weighin" || !d || d > TODAY) return;
+if (d === weighInDay() && PAGE.wv == null) return;
 PAGE.wsel = d;
 PAGE.wv = null;
-n4wgo(n4wtop().v);
-n4wfill(true);
-$("#n4wmo").innerHTML = n4wmonth();
+moveRulerTo(updateWeighInTop().v);
+fillWeighInWeeks(true);
+$("#n4wmo").innerHTML = weighInMonthHtml();
 const st = $("#n4wks"),
-k = n4wwin(d);
+k = weekIndexOf(d);
 if (st && k !== PAGE.wk)
 st.scrollTo({ left: (st.children.length - 1 - k) * st.clientWidth, behavior: Math.abs(k - PAGE.wk) < 3 ? "smooth" : "auto" });
 }
 ACT.n4wsel = el => {
 haptic();
-n4wpick(el.dataset.d);
+pickWeighInDay(el.dataset.d);
 };
 ACT.n4wtype = () => {
-const d = n4wsel0();
-N4WQ = null;
+const d = weighInDay();
+rulerSheet = null;
 haptic();
 ACT.weightSheet({ dataset: { d } });
 }; // tap the number itself: type it, or delete that day
 ACT.n4wsave = () => {
-const I = n4winfo(),
-q = N4WQ;
+const I = weighInInfo(),
+q = rulerSheet;
 if (I.v == null) return;
 addEvent("weight.logged", { kg: I.v }, I.d);
 haptic();
@@ -9071,52 +9114,54 @@ if (PAGE) renderPage(true);
 return;
 }
 PAGE.wv = null;
-PAGE.wk = n4wwin(I.d);
+PAGE.wk = weekIndexOf(I.d);
 toast("Saved");
 render();
-n4wiRedraw();
+redrawWeighIn();
 };
 ACT.n4wlog = () => {
 haptic();
-N4WQ = { wsel: N4TODAY, wv: null };
-openSheet("Morning weigh-in", "", '<div class="n4 n4-shc"><div class="n4-k-weigh n4-wsh">' + n4wset(n4winfo()) + "</div></div>", {
-ios: true,
-name: "n4wlog",
-});
-n4wiMount();
+rulerSheet = { wsel: TODAY, wv: null };
+openSheet(
+"Morning weigh-in",
+"",
+'<div class="n4 n4-shc"><div class="n4-k-weigh n4-wsh">' + rulerBlockHtml(weighInInfo()) + "</div></div>",
+{ ios: true, name: "n4wlog" }
+);
+mountWeighIn();
 };
-function n4wcalHTML() {
-const m = n4wmap(),
-first = n4wfirst(),
-cur = (PAGE && PAGE.wsel) || N4TODAY;
-let d = n4dt(first.slice(0, 8) + "01");
-const end = n4dt(N4TODAY);
+function weighInCalendarHtml() {
+const m = weightByDay(),
+first = firstWeighInMonth(),
+cur = (PAGE && PAGE.wsel) || TODAY;
+let d = dateOf(first.slice(0, 8) + "01");
+const end = dateOf(TODAY);
 let h = "";
 while (d.getFullYear() < end.getFullYear() || (d.getFullYear() === end.getFullYear() && d.getMonth() <= end.getMonth())) {
 const y = d.getFullYear(),
 mo = d.getMonth(),
 n = new Date(y, mo + 1, 0).getDate(),
-lead = (new Date(y, mo, 1).getDay() + 7 - n4wsd()) % 7;
+lead = (new Date(y, mo, 1).getDay() + 7 - weekStartDay()) % 7;
 h +=
 '<section class="n4-cm" data-t="' +
-N4MON[mo] +
+MONTHS[mo] +
 " " +
 y +
 '"><div class="n4-cmh"><span style="grid-column:' +
 (lead + 1) +
 '">' +
-N4MON[mo].slice(0, 3) +
+MONTHS[mo].slice(0, 3) +
 '</span></div><div class="n4-cg">';
 for (let i = 0; i < lead; i++) h += "<i></i>";
 for (let k = 1; k <= n; k++) {
-const iso = n4iso(new Date(y, mo, k)),
-st = n4wstate(m, iso);
+const iso = isoOf(new Date(y, mo, k)),
+st = weighInState(m, iso);
 h +=
 '<button class="n4-wcd' +
 (m[iso] != null ? " n4-has" : "") +
 (st === "fu" ? " n4-fu" : "") +
-([0, 6].includes(n4dt(iso).getDay()) ? " n4-we" : "") +
-(iso === N4TODAY ? " n4-td" : "") +
+([0, 6].includes(dateOf(iso).getDay()) ? " n4-we" : "") +
+(iso === TODAY ? " n4-td" : "") +
 (iso === cur ? " n4-on" : "") +
 '"' +
 (st === "fu" ? "" : ' data-a="n4wcalday" data-d="' + iso + '"') +
@@ -9129,11 +9174,11 @@ k +
 h += "</div></section>";
 d = new Date(y, mo + 1, 1);
 }
-return n6redden(
+return reddenWeighIn(
 '<div class="n4 n4-calov" id="n4cal"><div class="n4-calsh n4-k-weigh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">' +
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>' +
 '<div class="n4-calwk">' +
-n4wl()
+weekLetters()
 .split("")
 .map(l => "<span>" + l + "</span>")
 .join("") +
@@ -9145,13 +9190,13 @@ h +
 ACT.n4wcal = () => {
 if ($("#n4cal")) return;
 haptic();
-document.body.insertAdjacentHTML("beforeend", n4wcalHTML());
+document.body.insertAdjacentHTML("beforeend", weighInCalendarHtml());
 const ov = $("#n4cal"),
 sc = $("#n4calsc"),
 el = sc.querySelector(".n4-on") || sc.lastElementChild;
 if (el) sc.scrollTop = Math.max(0, el.offsetTop - sc.clientHeight * 0.45);
-n4calTitle();
-sc.addEventListener("scroll", n4calTitle, { passive: true });
+updateCalendarTitle();
+sc.addEventListener("scroll", updateCalendarTitle, { passive: true });
 requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("n4-open")));
 };
 ACT.n4wcalday = el => {
@@ -9168,10 +9213,10 @@ haptic();
 toast("Weight saved");
 closeSheet();
 render();
-if (PAGE && PAGE.kind === "n4weighin") n4wiRedraw();
+if (PAGE && PAGE.kind === "n4weighin") redrawWeighIn();
 }
-let N6NOW = null; // tests set a time here
-const N6ZONE = {
+let testTime = null; // tests set a time here
+const ZONE_PLACES = {
 "Asia/Kathmandu": [27.7, 85.3],
 "Asia/Katmandu": [27.7, 85.3],
 "Australia/Sydney": [-33.9, 151.2],
@@ -9200,15 +9245,15 @@ const N6ZONE = {
 "America/Los_Angeles": [34.1, -118.2],
 "America/Toronto": [43.7, -79.4],
 };
-let N6PLACE = null;
-function n6place(t) {
+let roughPlace = null;
+function placeOnEarth(t) {
 const z = Intl.DateTimeFormat().resolvedOptions().timeZone || "",
 y = new Date(t).getFullYear();
-if (N6PLACE && N6PLACE.z === z) return N6PLACE;
-if (n6won()) return (N6PLACE = { z, lat: N6W.lat, lon: N6W.lon }); // he shares his place (home/weather.js)
-const p = N6ZONE[z],
+if (roughPlace && roughPlace.z === z) return roughPlace;
+if (weatherOn()) return (roughPlace = { z, lat: weather.lat, lon: weather.lon }); // he shares his place (home/weather.js)
+const p = ZONE_PLACES[z],
 off = -Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset()) / 60;
-return (N6PLACE = p
+return (roughPlace = p
 ? { z, lat: p[0], lon: p[1] }
 : {
 z,
@@ -9217,7 +9262,7 @@ lat:
 lon: off * 15,
 });
 }
-function n6phase(t) {
+function moonPhase(t) {
 const T = (t / 864e5 + 2440587.5 + 8e-4 - 2451545) / 36525,
 R = Math.PI / 180,
 S = x => Math.sin(x * R);
@@ -9249,9 +9294,9 @@ const moon =
 const sun = (1.914602 - 0.004817 * T) * S(M) + 0.019993 * S(2 * M) + 0.000289 * S(3 * M);
 return ((((D + moon - sun - 0.0057) / 360) % 1) + 1) % 1;
 }
-function n6sun(t) {
-t = t || N6NOW || Date.now();
-const P = n6place(t),
+function sunNow(t) {
+t = t || testTime || Date.now();
+const P = placeOnEarth(t),
 R = Math.PI / 180,
 d = new Date(t),
 day = (t - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5,
@@ -9262,7 +9307,7 @@ la = P.lat * R;
 let h = (((t % 864e5) / 6e4 + 4 * P.lon + eot) / 4 - 180) % 360;
 if (h < -180) h += 360;
 if (h > 180) h -= 360;
-const W = n6won() && N6W.w;
+const W = weatherOn() && weather.w;
 let fix = null;
 if (W && W.rise && W.set > W.rise) {
 const dd = Math.round((t - (W.rise + W.set) / 2) / 864e5) * 864e5;
@@ -9282,17 +9327,17 @@ top: Math.max(8, sa(0)),
 f: (h + h0) / (2 * h0 || 1),
 n: Math.max(0, Math.min(1, (hn - h0) / (360 - 2 * h0 || 1))),
 pm: h > 0,
-moon: n6phase(t),
+moon: moonPhase(t),
 south: P.lat < 0,
 };
 }
-const n6mx = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)),
-n6cl = v => Math.max(0, Math.min(1, v)),
-n6rgb = (c, a) => "rgba(" + c.join() + "," + (+a).toFixed(3) + ")";
-function n6skyVars(g, s) {
-const low = n6cl(1 - s.alt / 24),
-tw = n6cl(1 + s.alt / 9),
-nt = n6cl((-s.alt - 3) / 6),
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)),
+clamp = v => Math.max(0, Math.min(1, v)),
+rgbText = (c, a) => "rgba(" + c.join() + "," + (+a).toFixed(3) + ")";
+function skyVars(g, s) {
+const low = clamp(1 - s.alt / 24),
+tw = clamp(1 + s.alt / 9),
+nt = clamp((-s.alt - 3) / 6),
 warm = Math.pow(low, 1.25),
 up = Math.sin((Math.max(0, s.alt) * Math.PI) / 180) / Math.sin((s.top * Math.PI) / 180);
 const at = (f, h) => {
@@ -9301,51 +9346,51 @@ if (!g.arch) return g.x0 + (g.x1 - g.x0) * f;
 const L = f < 0.5,
 a = L ? g.x0 : g.x1,
 b = L ? g.s0 : g.s1,
-y = g.hz - (g.hz - g.up) * n6cl(h);
+y = g.hz - (g.hz - g.up) * clamp(h);
 if (y > g.yb) {
-const k = n6cl(h / 0.34);
+const k = clamp(h / 0.34);
 return a + (b - a) * k * (2 - k);
 }
 return 50 + (b - 50) * Math.sqrt(Math.max(0, 1 - Math.pow((g.yb - y) / (g.yb - g.up), 2)));
 };
 const r = g.r1 + (g.r0 - g.r1) * Math.pow(low, 1.5),
 x = at(s.f, up),
-y = s.alt >= 0 ? g.hz - (g.hz - g.up) * up : g.hz + n6cl(-s.alt / 5) * (r + 6);
-const A = n6mx([255, 250, 243], s.pm ? [255, 196, 146] : [255, 222, 196], warm),
-Z = n6mx([255, 234, 216], s.pm ? [255, 112, 66] : [255, 162, 118], warm),
-G = n6mx([255, 206, 170], s.pm ? [255, 104, 52] : [255, 150, 100], warm);
-const nh = Math.sin(Math.PI * n6cl(s.n)),
+y = s.alt >= 0 ? g.hz - (g.hz - g.up) * up : g.hz + clamp(-s.alt / 5) * (r + 6);
+const A = mix([255, 250, 243], s.pm ? [255, 196, 146] : [255, 222, 196], warm),
+Z = mix([255, 234, 216], s.pm ? [255, 112, 66] : [255, 162, 118], warm),
+G = mix([255, 206, 170], s.pm ? [255, 104, 52] : [255, 150, 100], warm);
+const nh = Math.sin(Math.PI * clamp(s.n)),
 nx = at(s.n, nh),
 ny = g.hz - (g.hz - g.up) * nh;
 return {
 "--x": x.toFixed(2) + "%",
 "--y": y.toFixed(1) + "px",
 "--r": r.toFixed(1) + "px",
-"--a": n6rgb(A, 1),
-"--z": n6rgb(Z, 1),
-"--g1": n6rgb(G, (0.3 + 0.34 * warm) * tw),
-"--g2": n6rgb(G, (0.055 + 0.15 * warm) * tw),
+"--a": rgbText(A, 1),
+"--z": rgbText(Z, 1),
+"--g1": rgbText(G, (0.3 + 0.34 * warm) * tw),
+"--g2": rgbText(G, (0.055 + 0.15 * warm) * tw),
 "--gr": (g.gl * (1 - 0.12 * warm)).toFixed(0) + "px",
-"--sk": n6rgb(n6mx([255, 222, 196], G, warm), 0.075 * tw * (1 - warm * 0.4)),
-"--po": n6rgb(n6mx(n6mx([255, 226, 204], G, warm), [186, 196, 222], nt), (0.1 + 0.16 * warm) * tw + 0.05 * nt),
+"--sk": rgbText(mix([255, 222, 196], G, warm), 0.075 * tw * (1 - warm * 0.4)),
+"--po": rgbText(mix(mix([255, 226, 204], G, warm), [186, 196, 222], nt), (0.1 + 0.16 * warm) * tw + 0.05 * nt),
 "--px": (x * (1 - nt) + nx * nt).toFixed(1) + "%",
 "--so": s.alt > -5 ? 1 : 0,
 "--nt": nt.toFixed(2),
-"--ca": n6rgb(n6mx(n6mx([214, 211, 208], s.pm ? [255, 172, 124] : [255, 200, 164], warm * tw), [112, 115, 130], nt), 1),
-"--cb": n6rgb(n6mx(n6mx([112, 110, 112], s.pm ? [92, 50, 46] : [108, 78, 70], warm * tw), [46, 48, 58], nt), 1),
+"--ca": rgbText(mix(mix([214, 211, 208], s.pm ? [255, 172, 124] : [255, 200, 164], warm * tw), [112, 115, 130], nt), 1),
+"--cb": rgbText(mix(mix([112, 110, 112], s.pm ? [92, 50, 46] : [108, 78, 70], warm * tw), [46, 48, 58], nt), 1),
 "--mx": nx.toFixed(2) + "%",
 "--my": ny.toFixed(1) + "px",
 };
 }
-const N6SKY = {
+const SKY_COLORS = {
 card: { hz: 160, up: 114, x0: 20, x1: 80, r1: 10.5, r0: 16, gl: 84, m: 7.5 },
 page: { hz: 0, up: 0, x0: 14, x1: 86, s0: 7.7, s1: 92.3, yb: 158, r1: 16, r0: 28, gl: 200, m: 13, arch: 1 },
 };
-const n6st = v =>
+const skyStyle = v =>
 Object.keys(v)
 .map(k => k + ":" + v[k])
 .join(";");
-function n6moon(r, p, south) {
+function moonSvg(r, p, south) {
 const wax = p < 0.5,
 k = Math.cos(2 * Math.PI * p);
 if (k > 0.985) return ""; // new moon: nothing to see but stars
@@ -9400,7 +9445,7 @@ im +
 '"/></g></g></svg>'
 ); // a thin moon is brighter to the eye
 }
-const N6STARS = {
+const STARS_HTML = {
 card: [
 [74, 30, 1.5],
 [91, 45, 1],
@@ -9423,7 +9468,7 @@ page: [
 [30, 34, 1],
 ],
 }; // never behind the words
-function n6halo(s, r) {
+function moonHalo(s, r) {
 const f = (1 - Math.cos(2 * Math.PI * s.moon)) / 2,
 d = (s.moon < 0.5 ? 1 : -1) * r * 0.8 * (1 - f),
 a = ((s.south ? 162 : -18) * Math.PI) / 180;
@@ -9431,71 +9476,72 @@ return (
 (f < 0.02 ? 0 : 0.2 + 0.8 * f).toFixed(2) + ";--ex:" + (d * Math.cos(a)).toFixed(1) + "px;--ey:" + (d * Math.sin(a)).toFixed(1) + "px"
 );
 }
-function n6sky(kind, on, g) {
-const G = Object.assign({}, N6SKY[kind], g),
-s = n6sun(),
-w = kind === "card" ? null : n6wnow();
+function skyHtml(kind, on, g) {
+const G = Object.assign({}, SKY_COLORS[kind], g),
+s = sunNow(),
+w = kind === "card" ? null : weatherNow();
 setTimeout(() => {
-n6wpause();
-n6wlook();
+pauseHiddenSky();
+checkSkySpeed();
 }, 60);
 return (
 '<div class="n6-sky n6-s' +
 kind +
 (on ? " n6-on" : "") +
-n6wcls(w) +
+weatherClasses(w) +
 "\" data-g='" +
 JSON.stringify(G) +
 "' style=\"" +
-n6st(n6skyVars(G, s)) +
+skyStyle(skyVars(G, s)) +
 ";--h:" +
 G.hz +
 'px"><div class="n6-air"><u></u><b>' +
-N6STARS[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") +
+STARS_HTML[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") +
 '</b><i class="n6-ml" style="--lt:' +
-n6halo(s, G.m) +
+moonHalo(s, G.m) +
 '"></i><i class="n6-gr"></i><div class="n6-lo"><i class="n6-sun"></i>' +
-n6moon(G.m, s.moon, s.south) +
+moonSvg(G.m, s.moon, s.south) +
 '</div><div class="n6-wx">' +
-n6wx(w) +
+weatherLayers(w) +
 "</div></div></div>"
 );
 }
-function n6sunTick() {
+function updateSky() {
 if (document.hidden) return;
 const L = document.querySelectorAll(".n6-sky:not(.n6-fix)");
 if (!L.length) return;
-const s = n6sun();
+const s = sunNow();
 L.forEach(e => {
-const v = n6skyVars(JSON.parse(e.dataset.g), s);
+const v = skyVars(JSON.parse(e.dataset.g), s);
 for (const k in v) e.style.setProperty(k, v[k]);
 });
 }
 setInterval(() => {
-n6sunTick();
+updateSky();
 if (document.querySelector(".n6-spage")) {
-n6wget();
-if (n6won()) n6wshow();
+refreshWeather();
+if (weatherOn()) showWeather();
 }
 }, 60000);
-document.addEventListener("visibilitychange", n6sunTick);
-addEventListener("pageshow", n6sunTick);
-const n6lit = () => n4wmap()[n4wsel0()] != null && (n4ws().wv == null || n4ws().wv === n4wmap()[n4wsel0()]);
-const N6WK = "nitfit:sky",
-n6tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-let N6W = null,
-N6WX = null,
-N6WB = 0; // N6WX: tests set a sky here, like { k: "rain", q: .7 }
+document.addEventListener("visibilitychange", updateSky);
+addEventListener("pageshow", updateSky);
+const weighedInToday = () =>
+weightByDay()[weighInDay()] != null && (weighInView().wv == null || weighInView().wv === weightByDay()[weighInDay()]);
+const WEATHER_KEY = "nitfit:sky",
+timeZoneName = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+let weather = null,
+testWeather = null,
+weatherBusy = 0; // testWeather: tests set a sky here, like { k: "rain", q: .7 }
 try {
-N6W = JSON.parse(localStorage.getItem(N6WK) || "null");
+weather = JSON.parse(localStorage.getItem(WEATHER_KEY) || "null");
 } catch (_) {}
-const n6won = () => !!(N6W && N6W.on && N6W.lat != null && N6W.z === n6tz()); // another time zone = another place: he is asked again
-function n6wsave() {
+const weatherOn = () => !!(weather && weather.on && weather.lat != null && weather.z === timeZoneName()); // another time zone = another place: he is asked again
+function saveWeather() {
 try {
-localStorage.setItem(N6WK, JSON.stringify(N6W || {}));
+localStorage.setItem(WEATHER_KEY, JSON.stringify(weather || {}));
 } catch (_) {}
 }
-function n6wsky(c, cl) {
+function skyOfCode(c, cl) {
 const R = (n, q) => ({ k: "rain", q, n });
 if (c >= 95) return { k: "storm", q: 1, n: "Thunder" };
 if (c === 45 || c === 48) return { k: "fog", q: 1, n: "Fog" };
@@ -9507,52 +9553,52 @@ if (c === 3 || cl >= 80) return { k: "cloud", q: 1, n: "Cloudy" };
 if (c === 2 || cl >= 35) return { k: "part", q: 1, n: "Partly cloudy" };
 return { k: "clear", q: 0, n: "Clear" };
 }
-function n6wnow() {
-if (N6WX) return N6WX;
-if (!n6won() || !N6W.w) return null;
-const a = Date.now() - N6W.w.at;
-return a >= -6e4 && a < 2 * 36e5 ? n6wsky(N6W.w.c, N6W.w.n) : null;
+function weatherNow() {
+if (testWeather) return testWeather;
+if (!weatherOn() || !weather.w) return null;
+const a = Date.now() - weather.w.at;
+return a >= -6e4 && a < 2 * 36e5 ? skyOfCode(weather.w.c, weather.w.n) : null;
 }
-async function n6wget(now) {
-if (!n6won() || N6WB || document.hidden) return;
+async function refreshWeather(now) {
+if (!weatherOn() || weatherBusy || document.hidden) return;
 const t = Date.now();
-if (!now && (t - ((N6W.w || {}).at || 0) < 30 * 6e4 || t - (N6W.tr || 0) < 10 * 6e4)) return;
-N6WB = 1;
-N6W.tr = t;
+if (!now && (t - ((weather.w || {}).at || 0) < 30 * 6e4 || t - (weather.tr || 0) < 10 * 6e4)) return;
+weatherBusy = 1;
+weather.tr = t;
 const ac = new AbortController(),
 to = setTimeout(() => ac.abort(), 8000);
 try {
 const r = await fetch(
 "https://api.open-meteo.com/v1/forecast?latitude=" +
-N6W.lat +
+weather.lat +
 "&longitude=" +
-N6W.lon +
+weather.lon +
 "&current=weather_code,cloud_cover,is_day&daily=sunrise,sunset&timeformat=unixtime&timezone=auto&forecast_days=1",
 { signal: ac.signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" }
 );
 const j = r.ok ? await r.json() : null,
 c = j && j.current,
 d = j && j.daily;
-if (c && Number.isFinite(c.weather_code) && n6won()) {
-N6W.w = {
+if (c && Number.isFinite(c.weather_code) && weatherOn()) {
+weather.w = {
 at: t,
 c: c.weather_code,
 n: +c.cloud_cover || 0,
 rise: d && d.sunrise ? d.sunrise[0] * 1000 : 0,
 set: d && d.sunset ? d.sunset[0] * 1000 : 0,
 };
-n6wsave();
-n6wshow();
+saveWeather();
+showWeather();
 }
 } catch (_) {
 } finally {
 clearTimeout(to);
-N6WB = 0;
+weatherBusy = 0;
 }
 }
-function n6wx(w) {
+function weatherLayers(w) {
 if (!w || w.k === "clear") return "";
-const alt = n6sun().alt,
+const alt = sunNow().alt,
 day = alt > -9,
 nt = alt < -3,
 k = w.k,
@@ -9578,84 +9624,84 @@ sky +
 : "")
 );
 }
-const n6wcls = w => (w && w.k !== "clear" ? " n6w n6w-" + w.k : "");
-function n6wshow() {
-const w = n6wnow();
+const weatherClasses = w => (w && w.k !== "clear" ? " n6w n6w-" + w.k : "");
+function showWeather() {
+const w = weatherNow();
 document.querySelectorAll(".n6-spage").forEach(e => {
-e.className = e.className.replace(/ n6w(-\w+)?(?= |$)/g, "") + n6wcls(w);
+e.className = e.className.replace(/ n6w(-\w+)?(?= |$)/g, "") + weatherClasses(w);
 const x = e.querySelector(".n6-wx"),
-h = n6wx(w);
+h = weatherLayers(w);
 if (x && x.innerHTML !== h) x.innerHTML = h;
 });
-n6sunTick();
+updateSky();
 const l = $("#page .n6-wl"),
-t = n6wlab();
+t = weatherLabel();
 if (l && l.textContent !== t) l.textContent = t;
-n6wrow();
+updateWeatherRow();
 }
-const n6wlab = () => {
-const w = n6wnow();
+const weatherLabel = () => {
+const w = weatherNow();
 return w ? " · " + w.n : "";
 };
-let N6IO = null;
-function n6wpause() {
-if (!N6IO && "IntersectionObserver" in window)
-N6IO = new IntersectionObserver(L =>
+let skyObserver = null;
+function pauseHiddenSky() {
+if (!skyObserver && "IntersectionObserver" in window)
+skyObserver = new IntersectionObserver(L =>
 L.forEach(x => {
 x.target.__off = !x.isIntersecting;
-n6widle(x.target);
+isSkyIdle(x.target);
 })
 );
 document.querySelectorAll(".n6-sky").forEach(e => {
-if (!e.__io && N6IO) {
+if (!e.__io && skyObserver) {
 e.__io = 1;
-N6IO.observe(e);
+skyObserver.observe(e);
 }
-n6widle(e);
+isSkyIdle(e);
 });
 }
-const n6widle = e => e.classList.toggle("n6-idle", !!e.__off || (!!PAGE && !e.closest("#page")));
-const N6WIC =
+const isSkyIdle = e => e.classList.toggle("n6-idle", !!e.__off || (!!PAGE && !e.closest("#page")));
+const WEATHER_ICON =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.6V3.8M6.6 7.8L5.3 6.5M17.4 7.8l1.3-1.3M8.3 11.2a3.9 3.9 0 0 1 7.5-.9"/><path d="M7.6 19.5h8.9a3.4 3.4 0 0 0 .4-6.8 4.9 4.9 0 0 0-9.4-.7 3.8 3.8 0 0 0 .1 7.5z"/></svg>';
-function n6wrow() {
+function updateWeatherRow() {
 const e = $("#page .n6-wask");
 if (e) {
-const show = !n6won() && !(N6W && N6W.no) && "geolocation" in navigator;
+const show = !weatherOn() && !(weather && weather.no) && "geolocation" in navigator;
 e.hidden = !show;
 }
 }
-const n6wask = () =>
+const weatherAskButton = () =>
 '<button class="n6-wask" data-a="n6wgo"' +
-(n6won() || (N6W && N6W.no) || !("geolocation" in navigator) ? " hidden" : "") +
+(weatherOn() || (weather && weather.no) || !("geolocation" in navigator) ? " hidden" : "") +
 ">" +
-N6WIC +
+WEATHER_ICON +
 "Show the real weather</button>";
-let N6WASK = 0;
-function n6wstart() {
-if (N6WASK || !("geolocation" in navigator)) return;
-N6WASK = 1;
+let askingWeather = 0;
+function startWeather() {
+if (askingWeather || !("geolocation" in navigator)) return;
+askingWeather = 1;
 navigator.geolocation.getCurrentPosition(
 p => {
-N6WASK = 0;
+askingWeather = 0;
 const r = v => Math.round(v * 10) / 10;
-N6W = { on: 1, lat: r(p.coords.latitude), lon: r(p.coords.longitude), z: n6tz() };
-N6PLACE = null;
-n6wsave();
+weather = { on: 1, lat: r(p.coords.latitude), lon: r(p.coords.longitude), z: timeZoneName() };
+roughPlace = null;
+saveWeather();
 haptic();
-n6wshow();
-n6wtogdraw();
-n6wget(true);
+showWeather();
+drawWeatherToggle();
+refreshWeather(true);
 },
 () => {
-N6WASK = 0;
-N6W = { on: 0, no: 1 };
-n6wsave();
-n6wtogdraw();
+askingWeather = 0;
+weather = { on: 0, no: 1 };
+saveWeather();
+drawWeatherToggle();
 const e = $("#page .n6-wask");
 if (e) {
 e.textContent = "No location, so the sky follows the clock";
 e.disabled = true;
-setTimeout(n6wrow, 4000);
+setTimeout(updateWeatherRow, 4000);
 }
 },
 { enableHighAccuracy: false, maximumAge: 36e5, timeout: 20000 }
@@ -9663,30 +9709,30 @@ setTimeout(n6wrow, 4000);
 }
 ACT.n6wgo = () => {
 haptic();
-n6wstart();
+startWeather();
 };
 ACT.n6wtog = () => {
 haptic();
-if (n6won()) {
-N6W = { on: 0, no: 1 };
-N6PLACE = null;
-n6wsave();
-n6wshow();
-n6wtogdraw();
-} else n6wstart();
+if (weatherOn()) {
+weather = { on: 0, no: 1 };
+roughPlace = null;
+saveWeather();
+showWeather();
+drawWeatherToggle();
+} else startWeather();
 };
-function n6wtogdraw() {
+function drawWeatherToggle() {
 const b = $('#page [data-a="n6wtog"]');
-if (b) b.classList.toggle("n4-on", n6won());
+if (b) b.classList.toggle("n4-on", weatherOn());
 }
 document.addEventListener("visibilitychange", () => {
-if (!document.hidden) setTimeout(n6wget, 600);
+if (!document.hidden) setTimeout(refreshWeather, 600);
 });
-let N6LITE = 0,
-N6LOOK = 0;
-function n6wlook() {
-if (N6LITE || N6LOOK || !$("#page .n6w-rain,#page .n6w-snow,#page .n6w-storm") || document.hidden) return;
-N6LOOK = 1;
+let lightSky = 0,
+skyCheck = 0;
+function checkSkySpeed() {
+if (lightSky || skyCheck || !$("#page .n6w-rain,#page .n6w-snow,#page .n6w-storm") || document.hidden) return;
+skyCheck = 1;
 setTimeout(() => {
 let l = 0,
 n = 0,
@@ -9699,9 +9745,9 @@ if (t - l > 26) late++;
 }
 l = t;
 if (performance.now() - t0 < 900) return requestAnimationFrame(k);
-N6LOOK = 0;
+skyCheck = 0;
 if (n > 8 && !document.hidden && late / n > 0.2) {
-N6LITE = 1;
+lightSky = 1;
 document.documentElement.classList.add("n6lite");
 let to = 0;
 document.addEventListener(
@@ -9720,13 +9766,13 @@ to = setTimeout(() => e.classList.remove("n6-hold"), 140);
 requestAnimationFrame(k);
 }, 1000);
 }
-const N6BIG = { score: 180, scale: 370 };
-function n6pack(ids, W) {
+const WIDE_CARDS = { score: 180, scale: 370 };
+function packCards(ids, W) {
 const hw = (W - 10) / 2,
 rows = [],
 out = {};
 ids.forEach(id => {
-const h = N6BIG[id];
+const h = WIDE_CARDS[id];
 if (h) {
 rows.push({ a: 1, b: 1, h, ids: [[id, 0, W]] });
 return;
@@ -9751,12 +9797,12 @@ y += r.h + 10;
 out.H = Math.max(0, y - 10);
 return out;
 }
-const n6fix = id => N4FIX.includes(id);
-const n6still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-const n6plain = h => h.replace(/<label class="hp"[^>]*><input[^>]*><\/label>/g, "").replace(/ data-(a|k|x|c|i)="[^"]*"/g, ""); // a picture of a card: nothing in it can be tapped
-function n6name(id, c) {
-c = c || n4c();
-if (id.startsWith("m-")) return N4MUS[id.slice(2)];
+const isFixedCard = id => FIXED_CARDS.includes(id);
+const wantsNoMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const asPicture = h => h.replace(/<label class="hp"[^>]*><input[^>]*><\/label>/g, "").replace(/ data-(a|k|x|c|i)="[^"]*"/g, ""); // a picture of a card: nothing in it can be tapped
+function cardName(id, c) {
+c = c || homeSettings();
+if (id.startsWith("m-")) return MUSCLE_NAMES[id.slice(2)];
 if (id.startsWith("b-")) return (c.meas.find(m => "b-" + m.id === id) || {}).n || "Card";
 return (
 {
@@ -9784,31 +9830,32 @@ stages: "Sleep stages",
 }[id] || "Card"
 );
 }
-let N6SMP = false,
-N6PIC = false; // N6SMP: with example numbers where he has none. N6PIC: a picture of a card, nothing moves in it
-function n6cards(ids, smp) {
+let showSamples = false,
+drawingPictures = false; // showSamples: with example numbers where he has none. drawingPictures: a picture of a card, nothing moves in it
+function cardPictures(ids, smp) {
 const out = {},
 box = document.createElement("div");
-lvSync();
-N6PIC = true;
-N6SMP = !!smp;
+syncDayRecords();
+drawingPictures = true;
+showSamples = !!smp;
 try {
-box.innerHTML = n4cards(ids, n4c());
+box.innerHTML = cardsHtml(ids, homeSettings());
 } finally {
-N6PIC = N6SMP = false;
+drawingPictures = showSamples = false;
 }
 box.querySelectorAll("[data-cid]").forEach(e => {
 const id = e.dataset.cid;
-if (smp) n6sample(id, e);
-out[id] = n6plain(e.outerHTML);
+if (smp) addSample(id, e);
+out[id] = asPicture(e.outerHTML);
 });
 return out;
 }
-function n6sample(id, e) {
+function addSample(id, e) {
 const big = e.querySelector(".n4-big"),
-m = n4wmap();
+m = weightByDay();
 if (id === "sets" && big && big.textContent === "0") {
-e.querySelector(".n4-dcb").innerHTML = '<span class="n4-cs">This week</span>' + n6n(62) + n6wk((d, i) => [0, 18, 16, 0, 17, 11, 0][i]);
+e.querySelector(".n4-dcb").innerHTML =
+'<span class="n4-cs">This week</span>' + bigNumber(62) + weekBars((d, i) => [0, 18, 16, 0, 17, 11, 0][i]);
 e.dataset.smp = 1;
 }
 if (id === "weighin" && !Object.keys(m).length) e.dataset.smp = 1;
@@ -9816,33 +9863,33 @@ if (id === "scale" && Object.keys(m).length < 2) {
 const P = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => [4 + i * 34.4, [150, 138, 142, 120, 108, 112, 90, 74, 70, 48][i]]);
 e.querySelector(".n4-scg").insertAdjacentHTML(
 "afterbegin",
-'<path d="' + n4smooth(P) + '" fill="none" stroke="var(--c)" stroke-width="2.3" stroke-linecap="round"/>'
+'<path d="' + smoothPath(P) + '" fill="none" stroke="var(--c)" stroke-width="2.3" stroke-linecap="round"/>'
 );
 e.dataset.smp = 1;
 }
 }
-const n6homeCard = id => {
+const homeCardPicture = id => {
 const e = [...document.querySelectorAll("#main .n4-dg > [data-cid]")].find(x => x.dataset.cid === id);
 if (!e) return null;
 const k = e.cloneNode(true);
 k.style.visibility = "";
 k.classList.remove("n4-press", "n6-new");
-return n6plain(k.outerHTML);
+return asPicture(k.outerHTML);
 };
-const n6i = d =>
+const editIcon = d =>
 '<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="' +
 d +
 '"/></svg>';
-const N6I = {
-plus: n6i("M22 13.6v16.8M13.6 22h16.8"),
-x: n6i("M14.2 14.2l15.6 15.6M29.8 14.2L14.2 29.8"),
-back: n6i("M25.2 13.6L16.8 22l8.4 8.4"),
-tick: n6i("M13.7 23.4L19.7 30.7L30.1 14.4"),
+const EDIT_ICONS = {
+plus: editIcon("M22 13.6v16.8M13.6 22h16.8"),
+x: editIcon("M14.2 14.2l15.6 15.6M29.8 14.2L14.2 29.8"),
+back: editIcon("M25.2 13.6L16.8 22l8.4 8.4"),
+tick: editIcon("M13.7 23.4L19.7 30.7L30.1 14.4"),
 pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6.8 17.2L15.3 8.7"/><path d="M17.5 6.5l.02-.02" stroke-width="2.7"/></svg>',
 min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M8.2 12h7.6"/></svg>',
 add: '<svg viewBox="0 0 20 20"><path fill="currentColor" fill-rule="evenodd" d="M10 1a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM10 5.3a.95.95 0 0 0-.95.95v2.8h-2.8a.95.95 0 0 0 0 1.9h2.8v2.8a.95.95 0 0 0 1.9 0v-2.8h2.8a.95.95 0 0 0 0-1.9h-2.8v-2.8a.95.95 0 0 0-.95-.95z"/></svg>',
 };
-const N6K = [
+const CARD_KINDS = [
 ["sets", "Sets", () => "See how many sets and exercises you did this week, day by day.", () => ["sets", "ex"]],
 [
 "work",
@@ -9860,7 +9907,7 @@ const N6K = [
 "mus",
 "Muscles",
 () => "Count your sets of the week for one muscle, and see it on your body.",
-() => Object.keys(N4MUS).map(k => "m-" + k),
+() => Object.keys(MUSCLE_NAMES).map(k => "m-" + k),
 ],
 [
 "str",
@@ -9868,10 +9915,10 @@ const N6K = [
 () => "See your newest personal record, or follow your best on one lift.",
 () =>
 ["records", "records:list"].concat(
-n6lifts()
+bestLifts()
 .slice(0, 8)
 .map(x => "strength:" + x),
-n6lifts().length ? [] : ["strength"]
+bestLifts().length ? [] : ["strength"]
 ),
 ],
 [
@@ -9894,48 +9941,48 @@ c.meas.map(m => "b-" + m.id + ":tape")
 () => ["sleep", "bedtime", "stages"],
 ],
 ];
-const n6base = v => v.split(":")[0],
-n6lk = v => v.split(":")[1] || "",
-n6looks = b => b === "records" || b.startsWith("b-");
-const n6now = () => (E6 ? E6.ids : n4c().dash);
-function n6isOn(v, c) {
-const b = n6base(v);
-if (!n6now().includes(b)) return false;
-return b === "strength" ? !v.includes(":") || n6lift(c) === v.slice(9) : !n6looks(b) || ((c.look || {})[b] || "") === n6lk(v);
+const baseCard = v => v.split(":")[0],
+lookOf = v => v.split(":")[1] || "",
+looksOf = b => b === "records" || b.startsWith("b-");
+const cardsNow = () => (editing ? editing.ids : homeSettings().dash);
+function isOnHome(v, c) {
+const b = baseCard(v);
+if (!cardsNow().includes(b)) return false;
+return b === "strength" ? !v.includes(":") || liftPoints(c) === v.slice(9) : !looksOf(b) || ((c.look || {})[b] || "") === lookOf(v);
 }
-function n6vers(vs, smp) {
-const c = n4c(),
+function versionPictures(vs, smp) {
+const c = homeSettings(),
 out = {},
 box = [];
 vs.forEach(v => {
-const b = n6base(v);
-if (b === "strength" || n6looks(b)) {
-N6SMP = !!smp;
-N7LK = { [b]: b === "strength" ? "" : n6lk(v) };
+const b = baseCard(v);
+if (b === "strength" || looksOf(b)) {
+showSamples = !!smp;
+forcedLook = { [b]: b === "strength" ? "" : lookOf(v) };
 try {
-out[v] = n6plain(
-n4card(b, b === "strength" && v.includes(":") ? Object.assign({}, c, { lift: v.slice(9) }) : c).replace(
+out[v] = asPicture(
+cardHtml(b, b === "strength" && v.includes(":") ? Object.assign({}, c, { lift: v.slice(9) }) : c).replace(
 /^(\s*<a\b)/,
 '$1 data-cid="' + b + '"'
 )
 );
 } finally {
-N6SMP = false;
-N7LK = null;
+showSamples = false;
+forcedLook = null;
 }
 } else box.push(b);
 });
-return box.length ? Object.assign(n6cards(box, smp), out) : out;
+return box.length ? Object.assign(cardPictures(box, smp), out) : out;
 }
-const n6mus = (id, on) => {
+const muscleChange = (id, on) => {
 if (!id.startsWith("m-")) return {};
 const k = id.slice(2),
-m = n4c().mus.filter(x => x !== k);
+m = homeSettings().mus.filter(x => x !== k);
 return { mus: on ? m.concat(k) : m };
 }; // Settings, Muscles, follows the cards
-let E6 = null; // open: { ids, el, drag, W }
-function e6open() {
-if (E6) return true;
+let editing = null; // open: { ids, el, drag, W }
+function openEditMode() {
+if (editing) return true;
 const main = $("#main"),
 dg = $("#main .n4-dg");
 if (!dg || PAGE) return false;
@@ -9948,16 +9995,16 @@ root.innerHTML =
 '<div class="e6-s"><div style="height:' +
 top +
 'px"></div><div class="n4-dg e6-g"></div></div><div class="e6-b"><button class="e6-gl" data-a="e6add" aria-label="Add a card">' +
-N6I.plus +
+EDIT_ICONS.plus +
 '</button><button class="e6-gl e6-ok" data-a="e6done" aria-label="Done">' +
-N6I.tick +
+EDIT_ICONS.tick +
 "</button></div>";
 let dn = null,
 lt = null;
 root.addEventListener(
 "touchstart",
 e => {
-if (E6) E6.tt = Date.now();
+if (editing) editing.tt = Date.now();
 const x = e.touches.length === 1 && e.target.closest(".e6-x"),
 p = e.touches[0];
 dn = x ? { id: x.dataset.id, x: p.clientX, y: p.clientY } : null;
@@ -9968,7 +10015,7 @@ if (dn && lt && Date.now() - lt.t < 450 && Math.hypot(dn.x - lt.x, dn.y - lt.y) 
 root.addEventListener(
 "touchend",
 e => {
-if (E6) E6.tt = Date.now();
+if (editing) editing.tt = Date.now();
 const d = dn,
 p = e.changedTouches[0];
 dn = null;
@@ -9980,20 +10027,20 @@ ACT.e6rm({ dataset: { id: d.id } });
 { passive: false }
 );
 document.body.appendChild(root);
-E6 = { ids: n4c().dash.slice(), el: {}, drag: null, root, s: $(".e6-s", root), g: $(".e6-g", root), W: dg.clientWidth };
-e6fill();
-E6.s.scrollTop = main.scrollTop;
+editing = { ids: homeSettings().dash.slice(), el: {}, drag: null, root, s: $(".e6-s", root), g: $(".e6-g", root), W: dg.clientWidth };
+fillEditGrid();
+editing.s.scrollTop = main.scrollTop;
 void root.offsetHeight;
 root.classList.add("on");
 document.body.classList.add("e6on");
 setTimeout(() => {
-if (E6 && E6.root === root) document.body.classList.add("e6over");
+if (editing && editing.root === root) document.body.classList.add("e6over");
 }, 260); // Home is not drawn under edit mode
 setTimeout(function pic() {
-if (!E6 || A6) return;
-if (E6.drag) return void setTimeout(pic, 700);
-n6mount();
-[...new Set(n6warm().innerHTML.match(/[rn]\d\/[\w-]+\.\w+/g))].forEach(u => {
+if (!editing || cardSheet) return;
+if (editing.drag) return void setTimeout(pic, 700);
+mountCardSheet();
+[...new Set(warmCardSheet().innerHTML.match(/[rn]\d\/[\w-]+\.\w+/g))].forEach(u => {
 const i = new Image();
 i.src = u;
 if (i.decode) i.decode().catch(() => {});
@@ -10001,18 +10048,18 @@ if (i.decode) i.decode().catch(() => {});
 }, 650); // the list and its pictures are ready before he presses +
 return true;
 }
-function e6fill() {
-const need = E6.ids.filter(id => !E6.el[id]),
+function fillEditGrid() {
+const need = editing.ids.filter(id => !editing.el[id]),
 home = {};
 need.forEach(id => {
-home[id] = n6homeCard(id);
+home[id] = homeCardPicture(id);
 });
 const miss = need.filter(id => !home[id]),
-got = miss.length ? n6cards(miss) : {};
-Object.keys(E6.el).forEach(id => {
-if (!E6.ids.includes(id)) {
-const o = E6.el[id];
-delete E6.el[id];
+got = miss.length ? cardPictures(miss) : {};
+Object.keys(editing.el).forEach(id => {
+if (!editing.ids.includes(id)) {
+const o = editing.el[id];
+delete editing.el[id];
 o.classList.add("bye");
 setTimeout(() => o.classList.add("gone"), 120);
 setTimeout(() => o.remove(), 260);
@@ -10020,8 +10067,8 @@ setTimeout(() => o.remove(), 260);
 });
 need.forEach(id => {
 const o = document.createElement("div"),
-fx = n6fix(id);
-o.className = "e6-c " + (fx ? "fx" : "mv") + (N6BIG[id] ? " wd" : "");
+fx = isFixedCard(id);
+o.className = "e6-c " + (fx ? "fx" : "mv") + (WIDE_CARDS[id] ? " wd" : "");
 o.dataset.id = id;
 if (!fx) o.dataset.a = "e6tap";
 const d = Math.random();
@@ -10032,24 +10079,24 @@ o.innerHTML =
 ((d * 0.7) % 0.3).toFixed(3) +
 's">' +
 (home[id] || got[id] || "") +
-(fx ? "" : '<button class="e6-x" data-a="e6rm" data-id="' + id + '" aria-label="Hide ' + esc(n6name(id)) + '"></button>') +
+(fx ? "" : '<button class="e6-x" data-a="e6rm" data-id="' + id + '" aria-label="Hide ' + esc(cardName(id)) + '"></button>') +
 "</div>";
-E6.g.appendChild(o);
-E6.el[id] = o;
+editing.g.appendChild(o);
+editing.el[id] = o;
 });
-e6place(need);
+placeEditCards(need);
 }
-function e6place(now) {
-const L = n6pack(E6.ids, E6.W);
-E6.L = L;
-E6.g.style.height = L.H + "px";
-E6.ids.forEach(id => {
-const o = E6.el[id],
+function placeEditCards(now) {
+const L = packCards(editing.ids, editing.W);
+editing.L = L;
+editing.g.style.height = L.H + "px";
+editing.ids.forEach(id => {
+const o = editing.el[id],
 p = L[id];
 if (!o || !p) return;
 o.style.width = p.w + "px";
 o.style.height = p.h + "px";
-if (E6.drag && E6.drag.id === id) return;
+if (editing.drag && editing.drag.id === id) return;
 if (now && now.includes(id)) {
 o.style.transition = "none";
 o.style.transform = "translate3d(" + p.x + "px," + p.y + "px,0)";
@@ -10058,88 +10105,88 @@ o.style.transition = "";
 } else o.style.transform = "translate3d(" + p.x + "px," + p.y + "px,0)";
 });
 }
-function e6save(more) {
-n4save(Object.assign({ dash: E6.ids.slice() }, more || {}));
+function saveEditOrder(more) {
+saveHomeSettings(Object.assign({ dash: editing.ids.slice() }, more || {}));
 }
-function e6grab(id, x, y) {
-const o = E6 && E6.el[id];
-if (!o || n6fix(id) || E6.drag) return;
-const p = E6.L[id],
-g = E6.g.getBoundingClientRect();
-E6.drag = {
+function grabCard(id, x, y) {
+const o = editing && editing.el[id];
+if (!o || isFixedCard(id) || editing.drag) return;
+const p = editing.L[id],
+g = editing.g.getBoundingClientRect();
+editing.drag = {
 id,
 dx: Math.max(0, Math.min(p.w, x - g.left - p.x)),
 dy: Math.max(0, Math.min(p.h, y - g.top - p.y)),
 x,
 y,
-from: E6.ids.join(),
+from: editing.ids.join(),
 raf: 0,
 last: null,
 };
 o.classList.add("on");
-E6.root.classList.add("drag");
+editing.root.classList.add("drag");
 haptic();
-e6tick();
+dragTick();
 }
-function e6tick() {
-const D = E6 && E6.drag;
+function dragTick() {
+const D = editing && editing.drag;
 if (!D) return;
-const s = E6.s,
-o = E6.el[D.id],
+const s = editing.s,
+o = editing.el[D.id],
 sr = s.getBoundingClientRect(),
 t0 = sr.top + 128,
 b0 = sr.top + s.clientHeight - 104; // near the top or the bottom the page rolls along
 const v = D.y < t0 ? -Math.min(1, (t0 - D.y) / 90) : D.y > b0 ? Math.min(1, (D.y - b0) / 80) : 0;
 if (v) s.scrollTop += v * 13;
-const g = E6.g.getBoundingClientRect(),
+const g = editing.g.getBoundingClientRect(),
 px = D.x - g.left,
 py = D.y - g.top;
 o.style.transform = "translate3d(" + (px - D.dx) + "px," + (py - D.dy) + "px,0)";
-const L = E6.L,
+const L = editing.L,
 own = L[D.id],
 over = p => px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h,
-hit = E6.ids.find(q => q !== D.id && !n6fix(q) && over(L[q])) || (py > L.H + 6 ? "end" : null);
+hit = editing.ids.find(q => q !== D.id && !isFixedCard(q) && over(L[q])) || (py > L.H + 6 ? "end" : null);
 if (over(own)) D.last = null;
 else if (hit && hit !== D.last) {
 D.last = hit;
-const to = hit === "end" ? E6.ids.length - 1 : E6.ids.indexOf(hit),
-was = E6.ids.join();
-E6.ids = E6.ids.filter(q => q !== D.id);
-E6.ids.splice(to, 0, D.id);
-if (E6.ids.join() !== was) {
-e6place();
+const to = hit === "end" ? editing.ids.length - 1 : editing.ids.indexOf(hit),
+was = editing.ids.join();
+editing.ids = editing.ids.filter(q => q !== D.id);
+editing.ids.splice(to, 0, D.id);
+if (editing.ids.join() !== was) {
+placeEditCards();
 if (navigator.vibrate) navigator.vibrate(4);
 }
 }
-D.raf = requestAnimationFrame(e6tick);
+D.raf = requestAnimationFrame(dragTick);
 }
-function e6drop() {
-const D = E6 && E6.drag;
+function dropCard() {
+const D = editing && editing.drag;
 if (!D) return;
 cancelAnimationFrame(D.raf);
-E6.drag = null;
-const o = E6.el[D.id];
+editing.drag = null;
+const o = editing.el[D.id];
 o.classList.remove("on");
 o.classList.add("land");
 setTimeout(() => o.classList.remove("land"), 400);
-E6.root.classList.remove("drag");
-e6place();
-if (E6.ids.join() !== D.from) e6save();
+editing.root.classList.remove("drag");
+placeEditCards();
+if (editing.ids.join() !== D.from) saveEditOrder();
 haptic();
 }
 ACT.n4edit = () => {
-if (N4PS) n4psClose();
-N4PSRET = null;
+if (profileViews) closeProfile();
+profileToReturnTo = null;
 if (PAGE || TAB !== "dashboard") {
 PAGE = null;
-STACK = [];
+pageStack = [];
 TAB = "dashboard";
 render();
-setTimeout(e6open, 330);
-} else e6open();
+setTimeout(openEditMode, 330);
+} else openEditMode();
 haptic();
 };
-function n6quiet(f) {
+function redrawHomeStill(f) {
 const h = document.documentElement,
 was = h.classList.contains("n4calm");
 h.classList.add("n4calm");
@@ -10158,14 +10205,14 @@ if (t.iterations !== Infinity) a.finish();
 });
 }
 ACT.e6done = () => {
-if (!E6) return;
-e6drop();
-n6unmount();
-const R = E6.root,
-y = E6.s.scrollTop;
-E6 = null;
+if (!editing) return;
+dropCard();
+unmountCardSheet();
+const R = editing.root,
+y = editing.s.scrollTop;
+editing = null;
 haptic();
-n6quiet(render);
+redrawHomeStill(render);
 $("#main").scrollTop = y;
 document.body.classList.remove("e6on", "e6over");
 R.classList.remove("on");
@@ -10173,26 +10220,26 @@ R.classList.add("out");
 setTimeout(() => R.remove(), 300);
 };
 ACT.e6add = () => {
-if (!E6 || E6.drag) return;
+if (!editing || editing.drag) return;
 haptic();
-n6sheet();
+openCardSheet();
 };
 ACT.e6tap = el => {
-if (!E6 || E6.drag || A6 || Date.now() - (E6.rm || 0) < 750) return; // while the cards are still closing up, a quick next tap is meant for a minus, not for the card under it
+if (!editing || editing.drag || cardSheet || Date.now() - (editing.rm || 0) < 750) return; // while the cards are still closing up, a quick next tap is meant for a minus, not for the card under it
 haptic();
-n6sheet(el.dataset.id);
+openCardSheet(el.dataset.id);
 };
 ACT.e6rm = el => {
-if (!E6 || E6.drag || (el.nodeType && Date.now() - (E6.tt || 0) < 900)) return;
-const id = el.dataset.id; // a finger is handled in e6open, this click is only for a mouse
-if (!E6.ids.includes(id)) return;
+if (!editing || editing.drag || (el.nodeType && Date.now() - (editing.tt || 0) < 900)) return;
+const id = el.dataset.id; // a finger is handled in openEditMode, this click is only for a mouse
+if (!editing.ids.includes(id)) return;
 haptic();
-E6.rm = Date.now();
-E6.ids = E6.ids.filter(x => x !== id);
-e6save(n6mus(id, false));
-e6fill();
+editing.rm = Date.now();
+editing.ids = editing.ids.filter(x => x !== id);
+saveEditOrder(muscleChange(id, false));
+fillEditGrid();
 };
-function n6flip(f, fade) {
+function changeHomeCards(f, fade) {
 const R = {},
 all = () => [...document.querySelectorAll("#main .n4-dg > [data-cid]")];
 all().forEach(e => {
@@ -10200,7 +10247,7 @@ R[e.dataset.cid] = e.getBoundingClientRect();
 });
 f();
 render();
-if (n6still()) return;
+if (wantsNoMotion()) return;
 all().forEach(e => {
 const a = R[e.dataset.cid],
 b = e.getBoundingClientRect();
@@ -10213,10 +10260,10 @@ easing: "cubic-bezier(.32,.72,0,1)",
 });
 });
 }
-let H6 = null; // { id, card, root, live, x, y }: live = the finger that opened it is still down
-function e6hold(card, x, y) {
+let holdMenu = null; // { id, card, root, live, x, y }: live = the finger that opened it is still down
+function openHoldMenu(card, x, y) {
 const id = card.dataset.cid,
-fx = n6fix(id),
+fx = isFixedCard(id),
 r = card.getBoundingClientRect(),
 w = card.offsetWidth,
 h = card.offsetHeight,
@@ -10261,7 +10308,7 @@ ty +
 "px;--g:" +
 g.toFixed(4) +
 '"><div class="n4-dg e6-one">' +
-n6plain(k.outerHTML) +
+asPicture(k.outerHTML) +
 "</div></div>" +
 '<div class="e6-mn" style="left:' +
 (w > W * 0.7 ? left + 55 : right ? left + gw - mw : left) +
@@ -10274,30 +10321,31 @@ mw +
 ' -8px">' +
 '<i class="e6-hl"></i>' +
 (fx
-? (n7now() ? mi("n7resume", N7I.play, "Resume Score") : mi("e6hp", N7I.pause, "Pause Score")) + mi("e6hg", N7I.goal, "Change Goal")
-: mi("e6hc", N6I.pen, "Edit") + mi("e6hr", N6I.min, "Hide", 1)) +
+? (currentPause() ? mi("n7resume", PAUSE_ICONS.play, "Resume Score") : mi("e6hp", PAUSE_ICONS.pause, "Pause Score")) +
+mi("e6hg", PAUSE_ICONS.goal, "Change Goal")
+: mi("e6hc", EDIT_ICONS.pen, "Edit") + mi("e6hr", EDIT_ICONS.min, "Hide", 1)) +
 "</div>";
 document.body.appendChild(root);
 card.style.visibility = "hidden";
-H6 = { id, card, root, live: true, x, y };
-n7slide($(".e6-mn", root));
+holdMenu = { id, card, root, live: true, x, y };
+pickBySliding($(".e6-mn", root));
 void root.offsetHeight;
 root.classList.add("on");
 if (!fx)
 setTimeout(() => {
-if (H6 && H6.root === root) n6mount();
+if (holdMenu && holdMenu.root === root) mountCardSheet();
 }, 460);
 }
-function e6hEnd(then, fast) {
-const h = H6;
+function closeHoldMenu(then, fast) {
+const h = holdMenu;
 if (!h) {
 if (then) then();
 return;
 }
-H6 = null;
-if (!A6)
+holdMenu = null;
+if (!cardSheet)
 setTimeout(() => {
-if (!A6 && !E6 && !H6) n6unmount();
+if (!cardSheet && !editing && !holdMenu) unmountCardSheet();
 }, 300);
 h.root.classList.remove("on");
 const end = () => {
@@ -10313,15 +10361,15 @@ end();
 if (then) then();
 }, 200);
 }
-ACT.e6hx = () => e6hEnd();
+ACT.e6hx = () => closeHoldMenu();
 ACT.e6hc = () => {
-const id = H6 && H6.id;
+const id = holdMenu && holdMenu.id;
 if (!id) return;
 haptic();
-n6sheet(id);
-e6hEnd();
+openCardSheet(id);
+closeHoldMenu();
 }; // the list starts at once, while the menu is still going away
-function n7slide(mn) {
+function pickBySliding(mn) {
 const hl = $(".e6-hl", mn),
 B = $$("button", mn);
 let from = null,
@@ -10380,10 +10428,14 @@ at = -1;
 }); // a plain tap stays a real tap
 }
 ACT.e6hr = () => {
-const id = H6 && H6.id;
+const id = holdMenu && holdMenu.id;
 if (!id) return;
 haptic();
-e6hEnd(() => n6flip(() => n4save(Object.assign({ dash: n4c().dash.filter(x => x !== id) }, n6mus(id, false)))), true);
+closeHoldMenu(
+() =>
+changeHomeCards(() => saveHomeSettings(Object.assign({ dash: homeSettings().dash.filter(x => x !== id) }, muscleChange(id, false)))),
+true
+);
 };
 (function e6touch() {
 let t = null,
@@ -10403,38 +10455,38 @@ off();
 if (!T.closest) return;
 x0 = x;
 y0 = y;
-if (E6) {
+if (editing) {
 const c = T.closest("#e6 .e6-c.mv");
-if (!c || A6 || T.closest(".e6-x") || E6.drag) return;
+if (!c || cardSheet || T.closest(".e6-x") || editing.drag) return;
 t = setTimeout(() => {
 t = null;
-e6grab(c.dataset.id, x, y);
+grabCard(c.dataset.id, x, y);
 }, 260);
 return;
 }
 const c = T.closest("#main .n4-dg > [data-cid]");
-if (!c || H6 || A6 || PAGE || SHEET || N4PS || $("#n4cal")) return;
+if (!c || holdMenu || cardSheet || PAGE || openSheetName || profileViews || $("#n4cal")) return;
 el = c;
 c.classList.add("n4-press");
 t = setTimeout(() => {
 t = null;
 const k = el;
 off();
-if (k && k.isConnected) e6hold(k, x, y);
+if (k && k.isConnected) openHoldMenu(k, x, y);
 }, 450);
 };
 const move = (x, y, e) => {
-if (E6 && E6.drag) {
-E6.drag.x = x;
-E6.drag.y = y;
+if (editing && editing.drag) {
+editing.drag.x = x;
+editing.drag.y = y;
 if (e && e.cancelable) e.preventDefault();
 return;
 }
-if (H6 && H6.live) {
+if (holdMenu && holdMenu.live) {
 if (e && e.cancelable) e.preventDefault();
-const h = H6,
+const h = holdMenu,
 mn = $(".e6-mn", h.root);
-if (n6fix(h.id) && (h.sl || y - h.y > 14)) {
+if (isFixedCard(h.id) && (h.sl || y - h.y > 14)) {
 h.sl = 1;
 mn._at(y);
 return;
@@ -10442,8 +10494,8 @@ return;
 if (Math.hypot(x - h.x, y - h.y) > 14) {
 h.live = false;
 eat = Date.now();
-e6hEnd(null, true);
-if (e6open() && !n6fix(h.id)) e6grab(h.id, x, y);
+closeHoldMenu(null, true);
+if (openEditMode() && !isFixedCard(h.id)) grabCard(h.id, x, y);
 }
 return;
 } // hold and pull: straight into edit mode
@@ -10451,14 +10503,14 @@ if ((t || el) && Math.hypot(x - x0, y - y0) > 9) off();
 };
 const up = () => {
 off();
-if (E6 && E6.drag) {
+if (editing && editing.drag) {
 eat = Date.now();
-e6drop();
+dropCard();
 }
-if (H6 && H6.live) {
-H6.live = false;
+if (holdMenu && holdMenu.live) {
+holdMenu.live = false;
 eat = Date.now();
-if (H6.sl) $(".e6-mn", H6.root)._go();
+if (holdMenu.sl) $(".e6-mn", holdMenu.root)._go();
 }
 };
 document.addEventListener(
@@ -10511,57 +10563,66 @@ if (e.target.closest && e.target.closest("#main .n4-dg > [data-cid],#e6,#e6h,#e6
 });
 const away = () => {
 off();
-if (E6 && E6.drag) e6drop();
-if (H6) e6hEnd(null, true);
+if (editing && editing.drag) dropCard();
+if (holdMenu) closeHoldMenu(null, true);
 };
 document.addEventListener("visibilitychange", () => {
 if (document.hidden) away();
 });
 addEventListener("pagehide", away);
 addEventListener("resize", () => {
-if (!E6) return;
+if (!editing) return;
 const w = $("#main .n4-dg");
 if (w && w.clientWidth) {
-E6.W = w.clientWidth;
-e6place(E6.ids);
+editing.W = w.clientWidth;
+placeEditCards(editing.ids);
 }
 });
 })();
-let A6 = null; // A6: { root, rep, kind, vs, i }
-const n6one = (h, wd, st) => '<div class="n4-dg e6-one' + (wd ? " wd" : "") + '"' + (st ? ' style="' + st + '"' : "") + ">" + h + "</div>";
-let N7PC = null;
-function n7pics(K) {
-const c = n4c();
+let cardSheet = null; // cardSheet: { root, rep, kind, vs, i }
+const kindRow = (h, wd, st) =>
+'<div class="n4-dg e6-one' + (wd ? " wd" : "") + '"' + (st ? ' style="' + st + '"' : "") + ">" + h + "</div>";
+let cardPictureCache = null;
+function cachedPictures(K) {
+const c = homeSettings();
 let n = 0;
 for (const e of EV) if (e.type !== "settings.upserted") n++;
-const key = n + "|" + N4TODAY + "|" + JSON.stringify([c.meas, c.body, c.wkStart, S.settings.demo]);
-if (!N7PC || N7PC.key !== key) N7PC = { key, k: {} };
-return N7PC.k[K[0]] || (N7PC.k[K[0]] = n6vers(K[3](c), true));
+const key = n + "|" + TODAY + "|" + JSON.stringify([c.meas, c.body, c.wkStart, S.settings.demo]);
+if (!cardPictureCache || cardPictureCache.key !== key) cardPictureCache = { key, k: {} };
+return cardPictureCache.k[K[0]] || (cardPictureCache.k[K[0]] = versionPictures(K[3](c), true));
 }
-function n7warm() {
-clearTimeout(n7warm.t);
-n7warm.t = setTimeout(function go() {
-if (document.hidden || PAGE || TAB !== "dashboard" || H6 || A6 || (E6 && E6.drag) || Date.now() - (n7warm.at || 0) < 700) {
-n7warm.t = setTimeout(go, 900);
+function warmCardPictures() {
+clearTimeout(warmCardPictures.t);
+warmCardPictures.t = setTimeout(function go() {
+if (
+document.hidden ||
+PAGE ||
+TAB !== "dashboard" ||
+holdMenu ||
+cardSheet ||
+(editing && editing.drag) ||
+Date.now() - (warmCardPictures.at || 0) < 700
+) {
+warmCardPictures.t = setTimeout(go, 900);
 return;
 }
-const K = N6K.find(k => k[3](n4c()).length && !(N7PC && N7PC.k[k[0]]));
+const K = CARD_KINDS.find(k => k[3](homeSettings()).length && !(cardPictureCache && cardPictureCache.k[k[0]]));
 if (!K) {
-n6warm();
+warmCardSheet();
 return;
 }
-n7pics(K);
-n7warm.t = setTimeout(go, 160);
+cachedPictures(K);
+warmCardPictures.t = setTimeout(go, 160);
 }, 1200);
 }
 document.addEventListener(
 "touchstart",
 () => {
-n7warm.at = Date.now();
+warmCardPictures.at = Date.now();
 },
 { passive: true, capture: true }
 );
-function n7pose(d, n, big) {
+function carouselPose(d, n, big) {
 const a = Math.abs(d),
 sg = d < 0 ? -1 : 1,
 X = big ? 107 : 62,
@@ -10591,13 +10652,13 @@ dim: dim.toFixed(3),
 op: op.toFixed(2),
 };
 }
-const n7dist = (i, pos, n) => {
+const carouselDistance = (i, pos, n) => {
 let d = (i - pos) % n;
 if (d > n / 2) d -= n;
 if (d <= -n / 2) d += n;
 return d;
 };
-const n7circ = (vs, P, big, at) =>
+const carouselHtml = (vs, P, big, at) =>
 '<div class="e7-c' +
 (big ? " lg" : "") +
 '" data-at="' +
@@ -10605,7 +10666,7 @@ at +
 '">' +
 vs
 .map((v, i) => {
-const q = n7pose(n7dist(i, at, vs.length), vs.length, big);
+const q = carouselPose(carouselDistance(i, at, vs.length), vs.length, big);
 return (
 '<div class="e7-i" style="transform:' +
 q.t +
@@ -10615,7 +10676,7 @@ q.z +
 q.op +
 (q.op <= 0 ? ";visibility:hidden" : "") +
 '">' +
-n6one(P[v] || "", N6BIG[n6base(v)]) +
+kindRow(P[v] || "", WIDE_CARDS[baseCard(v)]) +
 '<u style="opacity:' +
 q.dim +
 '"></u></div>'
@@ -10623,10 +10684,10 @@ q.dim +
 })
 .join("") +
 "</div>";
-function n7lay(C) {
+function layCarousel(C) {
 const n = C.it.length;
 C.it.forEach((e, i) => {
-const q = n7pose(n7dist(i, C.pos, n), n, C.big),
+const q = carouselPose(carouselDistance(i, C.pos, n), n, C.big),
 st = e.style;
 if (q.op <= 0) {
 if (st.visibility !== "hidden") st.visibility = "hidden";
@@ -10646,7 +10707,7 @@ if (C.on) C.on(f);
 if (navigator.vibrate) navigator.vibrate(3);
 }
 }
-function n7spin(el, on) {
+function spinCarousel(el, on) {
 if (el._c) return el._c;
 const C = (el._c = { el, it: [...el.children], big: el.classList.contains("lg"), pos: +el.dataset.at, at: +el.dataset.at, on, raf: 0 }),
 W = C.big ? 140 : 86;
@@ -10662,9 +10723,9 @@ v = 0,
 go = false;
 C.to = (T, v0) => {
 cancelAnimationFrame(C.raf);
-if (n6still()) {
+if (wantsNoMotion()) {
 C.pos = T;
-n7lay(C);
+layCarousel(C);
 return;
 }
 const A = C.pos - T,
@@ -10676,11 +10737,11 @@ const t = Math.max(0, now - s) / 1000,
 y = (A + B * t) * Math.exp(-w * t);
 if (t > 0.2 && Math.abs(y) < 0.003) {
 C.pos = T;
-n7lay(C);
+layCarousel(C);
 return;
 }
 C.pos = T + y;
-n7lay(C);
+layCarousel(C);
 C.raf = requestAnimationFrame(f);
 };
 C.raf = requestAnimationFrame(f);
@@ -10719,7 +10780,7 @@ C.pos = p0 - (e.clientX - x0) / W;
 cancelAnimationFrame(C.raf);
 C.raf = requestAnimationFrame(() => {
 C.raf = 0;
-n7lay(C);
+layCarousel(C);
 });
 });
 const up = e => {
@@ -10748,7 +10809,7 @@ return;
 }
 if (C.big) {
 const k = C.it.indexOf(e.target.closest(".e7-i"));
-if (k >= 0 && k !== C.at) C.to(Math.round(C.pos) + Math.round(n7dist(k, Math.round(C.pos), C.it.length)));
+if (k >= 0 && k !== C.at) C.to(Math.round(C.pos) + Math.round(carouselDistance(k, Math.round(C.pos), C.it.length)));
 }
 },
 true
@@ -10760,96 +10821,97 @@ document.addEventListener(
 e => {
 const st = e.target.closest && e.target.closest(".e6-st"),
 c = st && st.querySelector(".e7-c");
-if (c && !c._c) n7spin(c);
+if (c && !c._c) spinCarousel(c);
 },
 true
 ); // the first touch makes a circle ready, then the row gets this same touch
-function n6warm() {
-if (N7PC && N7PC.v) return N7PC.v;
-const c = n4c(),
+function warmCardSheet() {
+if (cardPictureCache && cardPictureCache.v) return cardPictureCache.v;
+const c = homeSettings(),
 v = document.createElement("div");
 v.className = "e6-v";
-n7pics(N6K[0]);
+cachedPictures(CARD_KINDS[0]);
 v.innerHTML =
 "<h1>Add a Card to<br>Your Dashboard</h1>" +
-N6K.map(k => [k, k[3](c)])
+CARD_KINDS.map(k => [k, k[3](c)])
 .filter(x => x[1].length)
 .map(
 ([k, vs]) =>
 '<div class="e6-st" role="button" data-a="e6af" data-k="' +
 k[0] +
 '">' +
-n7circ(vs, n7pics(k), false, 0) +
+carouselHtml(vs, cachedPictures(k), false, 0) +
 "<p>" +
 k[2]() +
 "</p></div>"
 )
 .join("<hr>");
-return (N7PC.v = v);
+return (cardPictureCache.v = v);
 }
-let N7PRE = null;
-function n6mount() {
-if (N7PRE && N7PRE.v === (N7PC && N7PC.v) && N7PRE.root.isConnected) return N7PRE.root;
-n6unmount();
+let readyCardSheet = null;
+function mountCardSheet() {
+if (readyCardSheet && readyCardSheet.v === (cardPictureCache && cardPictureCache.v) && readyCardSheet.root.isConnected)
+return readyCardSheet.root;
+unmountCardSheet();
 const root = document.createElement("div");
 root.id = "e6a";
 root.innerHTML =
 '<div class="e6-dm" data-a="e6ax"></div><div class="n4 e6-p lst">' +
 '<div class="e6-nv"><b>Add a Card to Your Dashboard</b></div><button class="e6-gl e6-cl" data-a="e6ax" aria-label="Close">' +
-N6I.x +
+EDIT_ICONS.x +
 "</button></div>";
 const p = $(".e6-p", root),
-v = n6warm();
+v = warmCardSheet();
 p.insertBefore(v, p.firstChild);
 v.style.transform = v.style.transition = "";
 v.onscroll = () => p.classList.toggle("sc", v.scrollTop > 60);
 document.body.appendChild(root);
 v.scrollTop = 0;
-a6touch(p);
+bindCardSheetTouch(p);
 $$(".e6-st", v).forEach((e, i) => e.classList.toggle("e6-lat", i > 2));
-N7PRE = { root, v };
+readyCardSheet = { root, v };
 return root;
 }
-function n6unmount() {
-if (N7PRE) {
-N7PRE.root.remove();
-N7PRE = null;
+function unmountCardSheet() {
+if (readyCardSheet) {
+readyCardSheet.root.remove();
+readyCardSheet = null;
 }
 }
-function n6sheet(id) {
-if (A6) return;
-const root = n6mount();
-N7PRE = null;
-A6 = { root, rep: id || null };
+function openCardSheet(id) {
+if (cardSheet) return;
+const root = mountCardSheet();
+readyCardSheet = null;
+cardSheet = { root, rep: id || null };
 void root.offsetHeight;
 requestAnimationFrame(() =>
 requestAnimationFrame(() => {
-if (A6 && A6.root === root) {
+if (cardSheet && cardSheet.root === root) {
 root.classList.add("on");
 document.body.classList.add("e6dim");
 setTimeout(() => {
 $$(".e6-lat", root).forEach(e => e.classList.remove("e6-lat"));
-if (A6 && A6.root === root) a6cover(true);
+if (cardSheet && cardSheet.root === root) coverHome(true);
 }, 440); // the kinds below the screen are drawn when the sheet stands, all in one go
 }
 })
 ); // drawn first, then it moves: no dropped frame at the start
 }
-function a6cover(on) {
+function coverHome(on) {
 if (!on) {
 $$(".e6-hid").forEach(e => e.classList.remove("e6-hid"));
 return;
 }
-const top = $(".e6-p", A6.root).getBoundingClientRect().top + 44;
-$$(E6 ? "#e6 .e6-c,#tabs" : "#main .n4-dg > [data-cid],#main .n7-ed,#tabs")
+const top = $(".e6-p", cardSheet.root).getBoundingClientRect().top + 44;
+$$(editing ? "#e6 .e6-c,#tabs" : "#main .n4-dg > [data-cid],#main .n7-ed,#tabs")
 .filter(e => e.getBoundingClientRect().top > top)
 .forEach(e => e.classList.add("e6-hid"));
 }
-function a6close(then) {
-const a = A6;
+function closeCardSheet(then) {
+const a = cardSheet;
 if (!a) return;
-a6cover(false);
-A6 = null;
+coverHome(false);
+cardSheet = null;
 a.root.classList.remove("on");
 document.body.classList.remove("e6dim");
 const p = $(".e6-p", a.root);
@@ -10858,8 +10920,8 @@ p.style.transform = "";
 setTimeout(() => a.root.remove(), 520);
 if (then) setTimeout(then, 90);
 }
-function a6kind(K, front) {
-const c = n4c(),
+function openCardKind(K, front) {
+const c = homeSettings(),
 vs = K[3](c),
 at = front || 0,
 d = document.createElement("div");
@@ -10870,72 +10932,72 @@ K[1] +
 "</b><p>" +
 K[2]() +
 '</p></div><div class="e6-sw">' +
-n7circ(vs, n7pics(K), true, at) +
+carouselHtml(vs, cachedPictures(K), true, at) +
 '</div><div class="e6-pa">Previously Added</div><div class="e6-ds">' +
 (vs.length > 1 ? vs.map(() => "<i></i>").join("") : "") +
 '</div><button class="e6-go" data-a="e6put"></button>';
-Object.assign(A6, { kind: K, vs, i: at, d });
-A6.root.querySelector(".e6-p").insertBefore(d, A6.root.querySelector(".e6-cl"));
-a6sync();
-n7spin($(".e7-c", d), i => {
-if (A6 && A6.d === d) {
-A6.i = i;
-a6sync();
+Object.assign(cardSheet, { kind: K, vs, i: at, d });
+cardSheet.root.querySelector(".e6-p").insertBefore(d, cardSheet.root.querySelector(".e6-cl"));
+syncAddButton();
+spinCarousel($(".e7-c", d), i => {
+if (cardSheet && cardSheet.d === d) {
+cardSheet.i = i;
+syncAddButton();
 }
 });
 }
-function a6what() {
-const c = n4c(),
-v = A6.vs[A6.i];
-return n6isOn(v, c) ? "on" : A6.rep || n6now().includes(n6base(v)) ? "swap" : "add";
+function whatHappensToCard() {
+const c = homeSettings(),
+v = cardSheet.vs[cardSheet.i];
+return isOnHome(v, c) ? "on" : cardSheet.rep || cardsNow().includes(baseCard(v)) ? "swap" : "add";
 } // Strength is one card: another lift swaps the lift on it
-function a6sync() {
-const w = a6what(),
-b = $(".e6-go", A6.d);
-A6.d.classList.toggle("was", w === "on");
-$$(".e6-ds i", A6.d).forEach((x, i) => x.classList.toggle("on", i === A6.i));
+function syncAddButton() {
+const w = whatHappensToCard(),
+b = $(".e6-go", cardSheet.d);
+cardSheet.d.classList.toggle("was", w === "on");
+$$(".e6-ds i", cardSheet.d).forEach((x, i) => x.classList.toggle("on", i === cardSheet.i));
 b.disabled = w === "on";
-b.innerHTML = w === "swap" ? "Swap Current Card" : N6I.add + "Add Card";
+b.innerHTML = w === "swap" ? "Swap Current Card" : EDIT_ICONS.add + "Add Card";
 }
 ACT.e6ax = () => {
-if (!A6) return;
+if (!cardSheet) return;
 haptic();
-a6close();
+closeCardSheet();
 };
 ACT.e6af = el => {
-if (!A6 || A6.d) return;
+if (!cardSheet || cardSheet.d) return;
 haptic();
-const K = N6K.find(k => k[0] === el.dataset.k),
-p = $(".e6-p", A6.root);
-a6kind(K, (el.nodeType && +($(".e7-c", el) || { dataset: {} }).dataset.at) || 0);
-a6btn("back");
+const K = CARD_KINDS.find(k => k[0] === el.dataset.k),
+p = $(".e6-p", cardSheet.root);
+openCardKind(K, (el.nodeType && +($(".e7-c", el) || { dataset: {} }).dataset.at) || 0);
+setSheetButton("back");
 void p.offsetHeight;
 p.classList.add("in");
 };
 ACT.e6ab = () => {
-if (!A6 || !A6.d || A6.ps) return;
+if (!cardSheet || !cardSheet.d || cardSheet.ps) return;
 haptic();
-a6back();
+backToCardList();
 };
-function a6back() {
-const p = $(".e6-p", A6.root),
-d = A6.d;
-A6.d = null;
+function backToCardList() {
+const p = $(".e6-p", cardSheet.root),
+d = cardSheet.d;
+cardSheet.d = null;
 p.classList.remove("in");
 [p, d, $(".e6-v", p), $(".e6-nv", p)].forEach(x => {
 x.style.transition = "";
 x.style.transform = "";
 });
-a6btn("x");
+setSheetButton("x");
 setTimeout(() => d.remove(), 520);
 }
-function a6btn(k) {
-const b = $(".e6-cl", A6.root);
+function setSheetButton(k) {
+const b = $(".e6-cl", cardSheet.root);
 b.dataset.a = k === "x" ? "e6ax" : "e6ab";
 b.setAttribute("aria-label", k === "x" ? "Close" : "Back");
-b.innerHTML = N6I[k];
+b.innerHTML = EDIT_ICONS[k];
 const s = b.firstChild;
-if (s.animate && !n6still())
+if (s.animate && !wantsNoMotion())
 s.animate(
 [
 { opacity: 0, filter: "blur(5px)", transform: "scale(.7)" },
@@ -10944,7 +11006,7 @@ s.animate(
 { duration: 260, easing: "ease-out" }
 );
 }
-function a6touch(p) {
+function bindCardSheetTouch(p) {
 let tg = null,
 m = null,
 x0 = 0,
@@ -10957,7 +11019,7 @@ const wide = () => p.clientWidth;
 p.addEventListener(
 "touchstart",
 e => {
-m = e.touches.length === 1 && A6 ? "?" : null;
+m = e.touches.length === 1 && cardSheet ? "?" : null;
 tg = e.target;
 x0 = e.touches[0].clientX;
 y0 = e.touches[0].clientY;
@@ -10969,27 +11031,27 @@ lt = e.timeStamp;
 p.addEventListener(
 "touchmove",
 e => {
-if (!m || m === "no" || !A6) return;
+if (!m || m === "no" || !cardSheet) return;
 const dx = e.touches[0].clientX - x0,
 dy = e.touches[0].clientY - y0;
 if (m === "?") {
 if (Math.hypot(dx, dy) < 2) return;
 const v = $(".e6-v", p);
 m =
-A6.d && !A6.ps && x0 < 28 && dx > Math.abs(dy)
+cardSheet.d && !cardSheet.ps && x0 < 28 && dx > Math.abs(dy)
 ? "back"
 : tg && tg.closest && tg.closest(".n7-wl")
 ? "no"
-: dy > Math.abs(dx) && (A6.d || !v || v.scrollTop <= 0)
+: dy > Math.abs(dx) && (cardSheet.d || !v || v.scrollTop <= 0)
 ? "pull"
 : "no";
 if (m === "no") return;
 if (m === "back")
-[A6.d, $(".e6-v", p), $(".e6-nv", p)].forEach(q => {
+[cardSheet.d, $(".e6-v", p), $(".e6-nv", p)].forEach(q => {
 q.style.transition = "none";
 });
 else {
-a6cover(false);
+coverHome(false);
 p.style.transition = "none";
 }
 }
@@ -11000,7 +11062,7 @@ ld = d;
 lt = e.timeStamp;
 if (m === "pull") p.style.transform = "translateY(" + d + "px)";
 else {
-A6.d.style.transform = "translateX(" + d + "px)";
+cardSheet.d.style.transform = "translateX(" + d + "px)";
 const q = "translateX(" + -0.3 * (wide() - d) + "px)";
 $(".e6-v", p).style.transform = q;
 }
@@ -11010,20 +11072,20 @@ $(".e6-v", p).style.transform = q;
 const up = () => {
 const k = m;
 m = null;
-if (!A6 || (k !== "back" && k !== "pull")) return;
+if (!cardSheet || (k !== "back" && k !== "pull")) return;
 if (k === "pull") {
-if (d > p.clientHeight * 0.3 || (sp > 0.5 && d > 24)) a6close();
+if (d > p.clientHeight * 0.3 || (sp > 0.5 && d > 24)) closeCardSheet();
 else {
 p.style.transition = "";
 p.style.transform = "";
-const a = A6;
+const a = cardSheet;
 setTimeout(() => {
-if (A6 === a && !m) a6cover(true);
+if (cardSheet === a && !m) coverHome(true);
 }, 560);
 }
-} else if (d > wide() * 0.4 || sp > 0.5) a6back();
+} else if (d > wide() * 0.4 || sp > 0.5) backToCardList();
 else
-[A6.d, $(".e6-v", p), $(".e6-nv", p)].forEach(q => {
+[cardSheet.d, $(".e6-v", p), $(".e6-nv", p)].forEach(q => {
 q.style.transition = "";
 q.style.transform = "";
 });
@@ -11032,58 +11094,58 @@ p.addEventListener("touchend", up);
 p.addEventListener("touchcancel", up);
 }
 ACT.e6put = el => {
-if (!A6 || !A6.d || el.disabled) return;
-const w = a6what();
+if (!cardSheet || !cardSheet.d || el.disabled) return;
+const w = whatHappensToCard();
 if (w === "on") return;
-const v = A6.vs[A6.i],
-id = n6base(v),
-rep = A6.rep,
-c = n4c(),
-more = n6mus(id, true);
-let dash = n6now().slice();
+const v = cardSheet.vs[cardSheet.i],
+id = baseCard(v),
+rep = cardSheet.rep,
+c = homeSettings(),
+more = muscleChange(id, true);
+let dash = cardsNow().slice();
 haptic();
 if (id === "strength" && v.includes(":")) more.lift = v.slice(9);
-if (n6looks(id)) more.look = Object.assign({}, c.look, { [id]: n6lk(v) });
+if (looksOf(id)) more.look = Object.assign({}, c.look, { [id]: lookOf(v) });
 if (rep && rep !== id && dash.includes(rep)) {
 dash = dash.filter(x => x !== id).map(x => (x === rep ? id : x));
 if (rep.startsWith("m-")) more.mus = (more.mus || c.mus).filter(x => x !== rep.slice(2));
 } // it stands where the held card stood, never twice
 else if (!dash.includes(id)) dash.push(id);
 const old = w === "swap" ? rep || id : null;
-a6close(() => {
-if (E6) {
-const o = old && E6.el[old];
+closeCardSheet(() => {
+if (editing) {
+const o = old && editing.el[old];
 if (o) {
-delete E6.el[old];
+delete editing.el[old];
 o.classList.add("bye");
 setTimeout(() => o.classList.add("gone"), 120);
 setTimeout(() => o.remove(), 260);
 }
-E6.ids = dash;
-n4save(Object.assign({ dash }, more));
-if (id === "strength" || n6looks(id)) {
+editing.ids = dash;
+saveHomeSettings(Object.assign({ dash }, more));
+if (id === "strength" || looksOf(id)) {
 const h = [...document.querySelectorAll("#main .n4-dg > [data-cid]")].find(x => x.dataset.cid === id);
 if (h) h.remove();
 }
-e6fill();
-const n = E6.el[id];
-if (n && n.animate && !n6still()) n.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
-} else n6flip(() => n4save(Object.assign({ dash }, more)), id);
+fillEditGrid();
+const n = editing.el[id];
+if (n && n.animate && !wantsNoMotion()) n.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
+} else changeHomeCards(() => saveHomeSettings(Object.assign({ dash }, more)), id);
 });
 };
-const n7ps = () => {
+const pauses = () => {
 const p = (S.settings.n4 || {}).pause;
 return Array.isArray(p) ? p.filter(x => x && typeof x.a === "string" && typeof x.b === "string" && x.a <= x.b) : [];
 };
-const n7now = () => n7ps().find(x => x.a <= N4TODAY && x.b >= N4TODAY) || null; // the pause that runs today
-const n7off = d => n7ps().some(x => x.a <= d && x.b >= d) && !((N4DAY[d] || {}).s > 0); // a day that counts for nothing
-const n7wkoff = s => n7ps().some(x => x.a <= n4add(s, 6) && x.b >= s); // a week with a paused day in it
-const n7back = p => n4add(p.b, 1); // the day it goes on again
-const n7day = d => {
-const x = n4dt(d);
-return x.getDate() + " " + N4MON[x.getMonth()];
+const currentPause = () => pauses().find(x => x.a <= TODAY && x.b >= TODAY) || null; // the pause that runs today
+const isPausedDay = d => pauses().some(x => x.a <= d && x.b >= d) && !((dayRecords[d] || {}).s > 0); // a day that counts for nothing
+const weekHasPause = s => pauses().some(x => x.a <= shiftDay(s, 6) && x.b >= s); // a week with a paused day in it
+const dayAfterPause = p => shiftDay(p.b, 1); // the day it goes on again
+const dayMonthText = d => {
+const x = dateOf(d);
+return x.getDate() + " " + MONTHS[x.getMonth()];
 };
-const n7gray = (size, w) =>
+const grayRing = (size, w) =>
 '<svg class="dsv n4-k-score n7-gr" width="' +
 size +
 '" height="' +
@@ -11101,37 +11163,37 @@ size / 2 +
 '" fill="none" stroke="var(--c)" stroke-width="' +
 w +
 '"/></svg>';
-function n7set(list) {
-n4save({ pause: list.slice(-24) });
-W5D = null;
+function savePauses(list) {
+saveHomeSettings({ pause: list.slice(-24) });
+weekStatsCache = null;
 }
-const N7I = {
+const PAUSE_ICONS = {
 pause:
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M10 8.9v6.2M14 8.9v6.2" stroke-width="1.7"/></svg>',
 play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M10.4 8.9l4.8 3.1-4.8 3.1z" fill="currentColor" stroke-width="1"/></svg>',
 goal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8" stroke-width="2.2" stroke-dasharray="9.2 3.37" transform="rotate(-68 12 12)"/><path d="M8.3 12h2.6M13.2 12h2.6M14.5 10.7v2.6" stroke-width="1.3"/></svg>',
 };
-function n7sheet(html, cls) {
-if (A6) return null;
+function smallSheet(html, cls) {
+if (cardSheet) return null;
 const root = document.createElement("div");
 root.id = "e6a";
 root.className = "e7-ps";
-A6 = { root, rep: "score", ps: 1 };
+cardSheet = { root, rep: "score", ps: 1 };
 root.innerHTML =
 '<div class="e6-dm" data-a="e6ax"></div><div class="n4 e6-p ' +
 (cls || "") +
 '"><div class="e6-d">' +
 html +
 '</div><button class="e6-gl e6-cl" data-a="e6ax" aria-label="Close">' +
-N6I.x +
+EDIT_ICONS.x +
 "</button></div>";
 document.body.appendChild(root);
-A6.d = $(".e6-d", root);
-a6touch($(".e6-p", root));
+cardSheet.d = $(".e6-d", root);
+bindCardSheetTouch($(".e6-p", root));
 void root.offsetHeight;
 requestAnimationFrame(() =>
 requestAnimationFrame(() => {
-if (A6 && A6.root === root) {
+if (cardSheet && cardSheet.root === root) {
 root.classList.add("on");
 document.body.classList.add("e6dim");
 }
@@ -11139,80 +11201,80 @@ document.body.classList.add("e6dim");
 );
 return root;
 }
-const n7dt = (t, p) => '<div class="e6-dt"><b>' + t + "</b><p>" + p + "</p></div>";
-function n7pauseSheet() {
-const T = N4TODAY;
-let wk = n4add(n4mon0(T), 7);
-if (wk === n4add(T, 1)) wk = n4add(wk, 7);
-let mo = n4dt(T);
-mo = n4iso(new Date(mo.getFullYear(), mo.getMonth() + 1, 1));
-if (mo === n4add(T, 1)) {
-const x = n4dt(mo);
-mo = n4iso(new Date(x.getFullYear(), x.getMonth() + 1, 1));
+const pauseDateText = (t, p) => '<div class="e6-dt"><b>' + t + "</b><p>" + p + "</p></div>";
+function openPauseSheet() {
+const T = TODAY;
+let wk = shiftDay(weekStartOf(T), 7);
+if (wk === shiftDay(T, 1)) wk = shiftDay(wk, 7);
+let mo = dateOf(T);
+mo = isoOf(new Date(mo.getFullYear(), mo.getMonth() + 1, 1));
+if (mo === shiftDay(T, 1)) {
+const x = dateOf(mo);
+mo = isoOf(new Date(x.getFullYear(), x.getMonth() + 1, 1));
 }
 const b = (t, d) => '<button class="n7-b" data-a="n7pz" data-d="' + d + '">' + t + "</button>",
-next = n4dt(wk) - n4dt(T) > 7.5 * 864e5 ? "next " : "";
-n7sheet(
-n7dt("Pause Training Score", "Rest without losing anything. Your streak stays, and paused days don't count.") +
+next = dateOf(wk) - dateOf(T) > 7.5 * 864e5 ? "next " : "";
+smallSheet(
+pauseDateText("Pause Training Score", "Rest without losing anything. Your streak stays, and paused days don't count.") +
 '<div class="n7-big">' +
-n4dial(209, 42, 1, "n4-k-score", true, true) +
+ringDial(209, 42, 1, "n4-k-score", true, true) +
 '</div><div class="n7-bs">' +
 b("For Today", T) +
-b("Until " + next + N4WD[n4dt(wk).getDay()], n4add(wk, -1)) +
-b("Until " + N4MON[n4dt(mo).getMonth()], n4add(mo, -1)) +
+b("Until " + next + WEEKDAY_NAMES[dateOf(wk).getDay()], shiftDay(wk, -1)) +
+b("Until " + MONTHS[dateOf(mo).getMonth()], shiftDay(mo, -1)) +
 '<button class="n7-b" data-a="n7cust">Custom</button></div>'
 );
 setTimeout(() => {
-const g = A6 && A6.ps && $(".n7-big", A6.root);
+const g = cardSheet && cardSheet.ps && $(".n7-big", cardSheet.root);
 if (g) g.classList.add("off");
 }, 260); // the ring goes gray while the sheet comes up
 }
-function n7pauseTo(last) {
-const L = n7ps().filter(x => x.b < N4TODAY || x.a > N4TODAY);
-a6close(() => {
-n7set(L.concat({ a: N4TODAY, b: last }));
-n7draw();
+function pauseUntil(last) {
+const L = pauses().filter(x => x.b < TODAY || x.a > TODAY);
+closeCardSheet(() => {
+savePauses(L.concat({ a: TODAY, b: last }));
+redrawScoreCard();
 });
 }
-function n7draw() {
-n6quiet(render);
+function redrawScoreCard() {
+redrawHomeStill(render);
 const e = $('#main .n4-dg > [data-cid="score"] .n4-rw');
-if (e && e.animate && !n6still()) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
+if (e && e.animate && !wantsNoMotion()) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
 }
 ACT.n7pz = el => {
 haptic();
-n7pauseTo(el.dataset.d);
+pauseUntil(el.dataset.d);
 };
 ACT.n7resume = () => {
-const y = n4add(N4TODAY, -1);
+const y = shiftDay(TODAY, -1);
 haptic();
-e6hEnd(() => {
-n7set(
-n7ps()
-.map(x => (x.a <= N4TODAY && x.b >= N4TODAY ? { a: x.a, b: y } : x))
+closeHoldMenu(() => {
+savePauses(
+pauses()
+.map(x => (x.a <= TODAY && x.b >= TODAY ? { a: x.a, b: y } : x))
 .filter(x => x.a <= x.b)
 );
-n7draw();
+redrawScoreCard();
 });
 };
-let N7W = 1;
+let pauseWheel = 1;
 ACT.n7cust = () => {
-if (!A6 || A6.cu) return;
+if (!cardSheet || cardSheet.cu) return;
 haptic();
-const p = $(".e6-p", A6.root),
+const p = $(".e6-p", cardSheet.root),
 v = document.createElement("div");
 v.className = "e7-cu";
-N7W = 1;
+pauseWheel = 1;
 v.innerHTML =
 '<b class="n7-ct">Custom Duration</b><button class="e6-gl n7-bk" data-a="n7cb" aria-label="Back">' +
-N6I.back +
+EDIT_ICONS.back +
 '</button><button class="e6-gl n7-ok" data-a="n7cok" aria-label="Done">' +
-N6I.tick +
+EDIT_ICONS.tick +
 '</button><div class="n7-wl"><i></i><div class="n7-ws"><u></u>' +
-[...Array(90)].map((_, i) => "<span>" + lvPl(i + 1, "day") + "</span>").join("") +
+[...Array(90)].map((_, i) => "<span>" + plural(i + 1, "day") + "</span>").join("") +
 '<u></u></div></div><p class="n7-w1"></p><p class="n7-w2">You can pause for up to 90 days and resume at any time.</p>';
 p.appendChild(v);
-A6.cu = v;
+cardSheet.cu = v;
 const s = $(".n7-ws", v),
 sp = $$("span", s);
 const draw = () => {
@@ -11226,89 +11288,89 @@ e.style.transform = "translateY(" + (92 * Math.sin(f) - o).toFixed(1) + "px) rot
 e.style.opacity = Math.max(0, Math.abs(o) < 15 ? 1 : 0.62 * Math.cos(f) + 0.02).toFixed(2);
 }
 const n = Math.max(1, Math.min(90, m + 1));
-if (n !== N7W || !$(".n7-w1", v).textContent) {
-N7W = n;
-$(".n7-w1", v).textContent = "Your score will be paused starting today and will resume on " + n7day(n4add(N4TODAY, n)) + ".";
+if (n !== pauseWheel || !$(".n7-w1", v).textContent) {
+pauseWheel = n;
+$(".n7-w1", v).textContent = "Your score will be paused starting today and will resume on " + dayMonthText(shiftDay(TODAY, n)) + ".";
 if (navigator.vibrate) navigator.vibrate(3);
 }
 };
 s.addEventListener("scroll", draw, { passive: true });
 s.addEventListener("click", e => {
 const i = sp.indexOf(e.target);
-if (i >= 0) s.scrollTo({ top: i * 30, behavior: n6still() ? "auto" : "smooth" });
+if (i >= 0) s.scrollTo({ top: i * 30, behavior: wantsNoMotion() ? "auto" : "smooth" });
 });
 draw();
 void v.offsetHeight;
-A6.root.classList.add("cu");
+cardSheet.root.classList.add("cu");
 };
 ACT.n7cb = () => {
-if (!A6 || !A6.cu) return;
+if (!cardSheet || !cardSheet.cu) return;
 haptic();
-const v = A6.cu;
-A6.cu = null;
-A6.root.classList.remove("cu");
+const v = cardSheet.cu;
+cardSheet.cu = null;
+cardSheet.root.classList.remove("cu");
 setTimeout(() => v.remove(), 520);
 };
 ACT.n7cok = () => {
-if (!A6 || !A6.cu) return;
+if (!cardSheet || !cardSheet.cu) return;
 haptic();
-n7pauseTo(n4add(N4TODAY, N7W - 1));
+pauseUntil(shiftDay(TODAY, pauseWheel - 1));
 };
-let N7G = 6;
-function n7goalSheet() {
-N7G = n4c().goal;
-n7sheet(
-n7dt("Weekly Goal", "How many days you want to train each week.") +
+let goalDraft = 6;
+function openGoalSheet() {
+goalDraft = homeSettings().goal;
+smallSheet(
+pauseDateText("Weekly Goal", "How many days you want to train each week.") +
 '<div class="n7-go"><button class="n7-pm" data-a="n7gs" data-v="-1" aria-label="Less"><svg viewBox="0 0 44 44"><path d="M13.5 22h17"/></svg></button><p><b></b><span>days a week</span></p><button class="n7-pm" data-a="n7gs" data-v="1" aria-label="More"><svg viewBox="0 0 44 44"><path d="M13.5 22h17M22 13.5v17"/></svg></button></div><button class="e6-go" data-a="n7gok">Change Goal</button>',
 "e7-gl"
 );
-n7gdraw();
+drawGoal();
 }
-function n7gdraw() {
-if (!A6) return;
-const r = A6.root;
-$(".n7-go b", r).textContent = N7G;
+function drawGoal() {
+if (!cardSheet) return;
+const r = cardSheet.root;
+$(".n7-go b", r).textContent = goalDraft;
 $$(".n7-pm", r).forEach(b => {
-b.disabled = b.dataset.v < 0 ? N7G <= 3 : N7G >= 7;
+b.disabled = b.dataset.v < 0 ? goalDraft <= 3 : goalDraft >= 7;
 });
-$(".e6-go", r).disabled = N7G === n4c().goal;
+$(".e6-go", r).disabled = goalDraft === homeSettings().goal;
 }
 ACT.n7gs = el => {
-const v = Math.max(3, Math.min(7, N7G + +el.dataset.v));
-if (v === N7G) return;
-N7G = v;
+const v = Math.max(3, Math.min(7, goalDraft + +el.dataset.v));
+if (v === goalDraft) return;
+goalDraft = v;
 haptic();
-n7gdraw();
+drawGoal();
 };
 ACT.n7gok = () => {
 haptic();
-const g = N7G;
-a6close(() => {
-n4save({ goal: g });
+const g = goalDraft;
+closeCardSheet(() => {
+saveHomeSettings({ goal: g });
 });
 };
 ACT.e6hp = () => {
 haptic();
-e6hEnd(n7pauseSheet);
+closeHoldMenu(openPauseSheet);
 };
 ACT.e6hg = () => {
 haptic();
-e6hEnd(n7goalSheet);
+closeHoldMenu(openGoalSheet);
 };
-const N4CHK =
+const CHECK_ICON =
 '<svg class="n4-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-let N4PS = null; // the views on the sheet, top one last: ["root", "rec"]; null = closed
-let N4PSRET = null; // a page was opened from the sheet: Back opens the sheet again on these views
-const N4MAILK = "nitfit:email";
-const n4mail = () => {
+let profileViews = null; // the views on the sheet, top one last: ["root", "rec"]; null = closed
+let profileToReturnTo = null; // a page was opened from the sheet: Back opens the sheet again on these views
+const EMAIL_KEY = "nitfit:email";
+const savedEmail = () => {
 try {
-return localStorage.getItem(N4MAILK) || "";
+return localStorage.getItem(EMAIL_KEY) || "";
 } catch (_) {
 return "";
 }
 };
-function n4avatar(size) {
-const c = n4c(),
+function avatarHtml(size) {
+const c = homeSettings(),
 av = S.settings.avatar,
 ini = (c.prof.name.trim().slice(0, 2) || "N").toUpperCase(); // "NI", as before
 return (
@@ -11323,25 +11385,25 @@ Math.round(size * 0.4) +
 "</span>"
 );
 }
-const n4face = () => n4avatar(44).replace(/^<span class="n4-pav"[^>]*>|<\/span>$/g, ""); // the same without its round frame
-const n4dtxt = d => {
-const x = n4dt(d);
+const avatarFace = () => avatarHtml(44).replace(/^<span class="n4-pav"[^>]*>|<\/span>$/g, ""); // the same without its round frame
+const dateText = d => {
+const x = dateOf(d);
 return (
-x.getDate() + " " + N4MON[x.getMonth()].slice(0, 3) + (x.getFullYear() !== n4dt(N4TODAY).getFullYear() ? " " + x.getFullYear() : "")
+x.getDate() + " " + MONTHS[x.getMonth()].slice(0, 3) + (x.getFullYear() !== dateOf(TODAY).getFullYear() ? " " + x.getFullYear() : "")
 );
 };
-const n4wkOf = k => {
-const a = n4add(n4mon0(N4TODAY), -7 * k);
-return [...Array(7)].map((_, i) => n4add(a, i));
+const weekOf = k => {
+const a = shiftDay(weekStartOf(TODAY), -7 * k);
+return [...Array(7)].map((_, i) => shiftDay(a, i));
 }; // 0 = this week, 1 = last week
-const n4done = ses => ses.filter(s => sessionSets(s.id).length);
-const n4push = (t, val, v) => n4row(t, val, "n4psGo", { attr: ' data-v="' + v + '"' }),
-n4open = (t, val, k, r) => n4row(t, val, "n4psPage", { attr: ' data-k="' + k + '"' + (r ? ' data-r="' + r + '"' : "") });
-function n4miles() {
+const finishedWorkouts = ses => ses.filter(s => sessionSets(s.id).length);
+const opensProfileView = (t, val, v) => settingsRow(t, val, "n4psGo", { attr: ' data-v="' + v + '"' }),
+opensFromProfile = (t, val, k, r) => settingsRow(t, val, "n4psPage", { attr: ' data-k="' + k + '"' + (r ? ' data-r="' + r + '"' : "") });
+function milestones() {
 const S0 = finSessions(),
-H = n4hist(),
-W = Object.keys(n4wmap())
-.filter(d => d <= N4TODAY)
+H = exerciseHistory(),
+W = Object.keys(weightByDay())
+.filter(d => d <= TODAY)
 .sort();
 const at = (steps, list) => {
 const got = steps.filter(n => list.length >= n).map(n => [n, list[n - 1]]),
@@ -11355,8 +11417,8 @@ for (let i = 0; i < H.day[d]; i++) sets.push(d);
 let run = [],
 best = [];
 if (H.days.length)
-for (let w = n4mon0(H.days[0]); w <= N4TODAY; w = n4add(w, 7)) {
-const e = n4add(w, 6),
+for (let w = weekStartOf(H.days[0]); w <= TODAY; w = shiftDay(w, 7)) {
+const e = shiftDay(w, 6),
 l = H.days.filter(d => d >= w && d <= e);
 if (l.length) {
 run.push(l[0]);
@@ -11377,71 +11439,78 @@ S0.map(s => s.d)
 ["Weigh-ins", "weigh-ins", at([10, 50, 100, 200, 300, 365, 500, 730], W)],
 ];
 }
-const N4PSP = {
+const PROFILE_VIEWS = {
 root: [
 "Account",
 () => {
-const c = n4c(),
-H = n4hist(),
+const c = homeSettings(),
+H = exerciseHistory(),
 ses = finSessions(),
-m = n4wmap(),
+m = weightByDay(),
 lw = Object.keys(m)
-.filter(d => d <= N4TODAY)
+.filter(d => d <= TODAY)
 .sort()
 .pop(),
-wk = new Set(n4done(lvSes(n4wkOf(0))).map(s => s.d)).size,
+wk = new Set(finishedWorkouts(sessionsOn(weekOf(0))).map(s => s.d)).size,
 since = H.days[0],
-got = n4miles().reduce((a, x) => a + x[2].got.length, 0);
+got = milestones().reduce((a, x) => a + x[2].got.length, 0);
 const sub =
-n4mail() || (since ? "Lifting since " + N4MON[+since.slice(5, 7) - 1] + " " + since.slice(0, 4) : "Tap to add your details");
+savedEmail() || (since ? "Lifting since " + MONTHS[+since.slice(5, 7) - 1] + " " + since.slice(0, 4) : "Tap to add your details");
 return (
 '<div class="n4-sgp"><button class="n4-pame" data-a="n4psGo" data-v="me">' +
-n4avatar(56) +
+avatarHtml(56) +
 '<span class="n4-st">' +
 esc(c.prof.name) +
 "<small>" +
 esc(sub) +
 "</small></span>" +
-N4RCH +
+LINK_ARROW +
 "</button></div>" +
-n4grp(n4open("Settings", "", "n4set")) +
-n4grp(
-n4open("Workouts", n4n(ses.length), "n4workouts", "Y") +
-n4open("Sets", n4n(H.sets), "n4sets", "Y") +
-n4push("Personal records", n4n(n4recs().length), "rec") +
-n4push("Milestones", n4n(got), "mile"),
+settingsGroup(opensFromProfile("Settings", "", "n4set")) +
+settingsGroup(
+opensFromProfile("Workouts", settingNumber(ses.length), "n4workouts", "Y") +
+opensFromProfile("Sets", settingNumber(H.sets), "n4sets", "Y") +
+opensProfileView("Personal records", settingNumber(newestRecords().length), "rec") +
+opensProfileView("Milestones", settingNumber(got), "mile"),
 "All time"
 ) +
-n4grp(
-n4open("Weekly goal", wk + " of " + lvPl(c.goal, "day"), "n4goal") +
-n4push("Last week", lvPl(n4done(lvSes(n4wkOf(1))).length, "workout"), "week") +
-n4open("Goal weight", c.body.wg ? (lw ? m[lw].toFixed(1) + " of " : "") + n4fmt(c.body.wg) + " kg" : "Add", "n4body")
+settingsGroup(
+opensFromProfile("Weekly goal", wk + " of " + plural(c.goal, "day"), "n4goal") +
+opensProfileView("Last week", plural(finishedWorkouts(sessionsOn(weekOf(1))).length, "workout"), "week") +
+opensFromProfile(
+"Goal weight",
+c.body.wg ? (lw ? m[lw].toFixed(1) + " of " : "") + fmtNumber(c.body.wg) + " kg" : "Add",
+"n4body"
+)
 ) +
-n4grp(n4row("Share my training", "", "n4share", { blue: true }) + n4row("Save a backup file", "", "exportFile", { blue: true }))
+settingsGroup(
+settingsRow("Share my training", "", "n4share", { blue: true }) +
+settingsRow("Save a backup file", "", "exportFile", { blue: true })
+)
 );
 },
 ],
 me: [
 "Your details",
 () => {
-const p = n4c().prof;
+const p = homeSettings().prof;
 const f = (l, k, v, more) =>
 '<label class="n4-sr n4-pfl"><span>' + l + '</span><input data-pf="' + k + '" value="' + esc(v) + '" ' + more + "></label>";
 return (
 '<button class="n4-paph" data-a="pickAvatar">' +
-n4avatar(104) +
+avatarHtml(104) +
 "<span>" +
 (S.settings.avatar ? "Change photo" : "Add a photo") +
 "</span></button>" +
-n4grp(
+settingsGroup(
 f("Name", "name", p.name, 'placeholder="Your name" autocomplete="off" maxlength="40"') +
 f("Goal", "goal", p.goal, 'placeholder="What you train for" autocomplete="off" maxlength="60"')
 ) +
-n4grp(
+settingsGroup(
 f(
 "Email",
 "mail",
-n4mail(),
+savedEmail(),
 'type="email" inputmode="email" placeholder="Add" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"'
 ),
 "",
@@ -11453,10 +11522,12 @@ n4mail(),
 rec: [
 "Personal records",
 () => {
-const R = n4recs();
+const R = newestRecords();
 return R.length
 ? '<p class="n4-sgh">Newest first</p><div class="n4-sgp">' +
-R.map(x => n4row(esc(x.n), n4fmt(x.kg) + " kg", "n4psRec", { attr: ' data-x="' + esc(x.n) + '"', sub: n4dtxt(x.d) })).join("") +
+R.map(x =>
+settingsRow(esc(x.n), fmtNumber(x.kg) + " kg", "n4psRec", { attr: ' data-x="' + esc(x.n) + '"', sub: dateText(x.d) })
+).join("") +
 '</div><p class="n4-sgf">The heaviest weight you have lifted on each exercise, and the day you first did it.</p>'
 : '<p class="n4-pno">Your heaviest lift on every exercise shows up here.</p>';
 },
@@ -11464,14 +11535,16 @@ R.map(x => n4row(esc(x.n), n4fmt(x.kg) + " kg", "n4psRec", { attr: ' data-x="' +
 mile: [
 "Milestones",
 () =>
-n4miles()
+milestones()
 .map(([t, u, x]) =>
-n4grp(
-(x.nx ? n4row(x.nx === 1 ? "First workout" : n4n(x.nx) + " " + u, n4n(x.left) + " to go", null) : "") +
+settingsGroup(
+(x.nx
+? settingsRow(x.nx === 1 ? "First workout" : settingNumber(x.nx) + " " + u, settingNumber(x.left) + " to go", null)
+: "") +
 x.got
 .slice(-4)
 .reverse()
-.map(g => n4row(g[0] === 1 ? "First workout" : n4n(g[0]) + " " + u, n4dtxt(g[1]), null))
+.map(g => settingsRow(g[0] === 1 ? "First workout" : settingNumber(g[0]) + " " + u, dateText(g[1]), null))
 .join(""),
 t
 )
@@ -11481,27 +11554,27 @@ t
 week: [
 "Last week",
 () => {
-const ds = n4wkOf(1),
-pv = n4wkOf(2),
-ses = n4done(lvSes(ds)),
-x = lvMonSum(ses),
-y = lvMonSum(n4done(lvSes(pv))),
-m = n4wmap(),
-w = lvMean(m, ds),
-w0 = lvMean(m, pv),
+const ds = weekOf(1),
+pv = weekOf(2),
+ses = finishedWorkouts(sessionsOn(ds)),
+x = sumSessions(ses),
+y = sumSessions(finishedWorkouts(sessionsOn(pv))),
+m = weightByDay(),
+w = meanWeight(m, ds),
+w0 = meanWeight(m, pv),
 df = w != null && w0 != null ? Math.round((w - w0) * 10) / 10 : null;
-const nr = n4recs().filter(r => ds.includes(r.d)),
+const nr = newestRecords().filter(r => ds.includes(r.d)),
 hm = v => (v >= 60 ? Math.floor(v / 60) + " h" + (v % 60 ? " " + (v % 60) + " min" : "") : v + " min"),
 ch = (a, b, u) =>
 a === b ? "Same as the week before" : Math.abs(a - b) + " " + (u || "") + (a > b ? "more" : "less") + " than the week before";
 let h =
 '<p class="n4-sgh">' +
-lvSpan(ds) +
+daySpan(ds) +
 '</p><div class="n4-sgp">' +
-n4row("Workouts", n4n(ses.length), null, { sub: ch(ses.length, n4done(lvSes(pv)).length) }) +
-n4row("Sets", n4n(x.sets), null, { sub: ch(x.sets, y.sets) }) +
-n4row("Time trained", hm(Math.round(ses.reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0))), null) +
-n4row(
+settingsRow("Workouts", settingNumber(ses.length), null, { sub: ch(ses.length, finishedWorkouts(sessionsOn(pv)).length) }) +
+settingsRow("Sets", settingNumber(x.sets), null, { sub: ch(x.sets, y.sets) }) +
+settingsRow("Time trained", hm(Math.round(ses.reduce((a, s) => a + sessionMinutes(s, sessionSets(s.id)), 0))), null) +
+settingsRow(
 "Average weight",
 w == null ? "--" : w.toFixed(1) + " kg",
 null,
@@ -11513,7 +11586,7 @@ df == null
 if (nr.length)
 h +=
 '<p class="n4-sgh">New records</p><div class="n4-sgp">' +
-nr.map(r => n4row(esc(r.n), n4fmt(r.kg) + " kg", "n4psRec", { attr: ' data-x="' + esc(r.n) + '"' })).join("") +
+nr.map(r => settingsRow(esc(r.n), fmtNumber(r.kg) + " kg", "n4psRec", { attr: ' data-x="' + esc(r.n) + '"' })).join("") +
 "</div>";
 if (ses.length)
 h +=
@@ -11522,7 +11595,7 @@ ses
 .slice()
 .reverse()
 .map(s =>
-n4row(N4WD[n4dt(s.d).getDay()], lvPl(sessionSets(s.id).filter(z => !z.w).length, "set"), "n4psSes", {
+settingsRow(WEEKDAY_NAMES[dateOf(s.d).getDay()], plural(sessionSets(s.id).filter(z => !z.w).length, "set"), "n4psSes", {
 attr: ' data-id="' + esc(s.id) + '"',
 sub: esc(s.name || ""),
 })
@@ -11533,16 +11606,20 @@ return h;
 },
 ],
 };
-function n4psDraw(dir) {
+function drawProfile(dir) {
 const root = $("#n4ps");
-if (!root || !N4PS) return;
-const v = N4PS[N4PS.length - 1],
+if (!root || !profileViews) return;
+const v = profileViews[profileViews.length - 1],
 inn = $(".n4-psin", root),
-P = N4PSP[v];
+P = PROFILE_VIEWS[v];
 $(".n4-psh", root).innerHTML =
-N4PS.length > 1
-? '<button class="n4-circ" data-a="n4psBack" aria-label="Back">' + N4BACK + "</button><b>" + P[0] + "</b><span></span>"
-: '<button class="n4-circ" data-a="n4psClose" aria-label="Close">' + N4X + "</button><b>" + P[0] + "</b><span></span>";
+profileViews.length > 1
+? '<button class="n4-circ" data-a="n4psBack" aria-label="Back">' + BACK_ICON + "</button><b>" + P[0] + "</b><span></span>"
+: '<button class="n4-circ" data-a="n4psClose" aria-label="Close">' +
+sampleExerciseMuscles +
+"</button><b>" +
+P[0] +
+"</b><span></span>";
 inn.innerHTML = '<div class="n4-psv" data-v="' + v + '">' + P[1]() + "</div>";
 inn.scrollTop = 0;
 if (dir && inn.firstChild.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -11556,7 +11633,7 @@ e.animate(
 )
 );
 }
-function n4psOpen(views) {
+function openProfile(views) {
 let root = $("#n4ps");
 if (!root) {
 root = document.createElement("div");
@@ -11564,29 +11641,29 @@ root.id = "n4ps";
 root.innerHTML =
 '<div class="n4-psscrim" data-a="n4psClose"></div><div class="n4 n4-pssheet"><div class="n4-psh"></div><div class="n4-psin"></div></div>';
 document.body.appendChild(root);
-n4psDrag(root);
+bindProfileDrag(root);
 void root.offsetHeight;
 }
-N4PS = Array.isArray(views) ? views : ["root"];
-N4PSRET = null;
-n4psDraw(0);
+profileViews = Array.isArray(views) ? views : ["root"];
+profileToReturnTo = null;
+drawProfile(0);
 const sh = $(".n4-pssheet", root);
 sh.style.transition = "";
 sh.style.transform = "translateY(0)";
 root.classList.add("on");
 haptic();
 }
-function n4psClose() {
+function closeProfile() {
 const root = $("#n4ps");
-if (!root || !N4PS) return;
-n4psKeep();
+if (!root || !profileViews) return;
+keepTypedProfile();
 const sh = $(".n4-pssheet", root);
 sh.style.transition = "";
 sh.style.transform = "translateY(110%)";
 root.classList.remove("on");
-N4PS = null;
+profileViews = null;
 }
-function n4psKeep() {
+function keepTypedProfile() {
 const f = [...document.querySelectorAll("#n4ps [data-pf]")];
 if (!f.length) return;
 const v = {};
@@ -11594,22 +11671,22 @@ f.forEach(i => {
 v[i.dataset.pf] = i.value.trim();
 });
 try {
-v.mail ? localStorage.setItem(N4MAILK, v.mail) : localStorage.removeItem(N4MAILK);
+v.mail ? localStorage.setItem(EMAIL_KEY, v.mail) : localStorage.removeItem(EMAIL_KEY);
 } catch (_) {}
-const p = n4c().prof,
+const p = homeSettings().prof,
 name = v.name || p.name;
 if (name !== p.name || v.goal !== p.goal) {
-n4save({ prof: Object.assign({}, p, { name, goal: v.goal }) });
+saveHomeSettings({ prof: Object.assign({}, p, { name, goal: v.goal }) });
 if (!PAGE) render();
 }
 }
 document.addEventListener("change", e => {
-if (e.target.matches && e.target.matches("#n4ps [data-pf]")) n4psKeep();
+if (e.target.matches && e.target.matches("#n4ps [data-pf]")) keepTypedProfile();
 });
 document.addEventListener("keydown", e => {
 if (e.key === "Enter" && e.target.matches && e.target.matches("#n4ps [data-pf]")) e.target.blur();
 });
-function n4psDrag(root) {
+function bindProfileDrag(root) {
 const sh = $(".n4-pssheet", root),
 inn = $(".n4-psin", sh);
 let y0 = null,
@@ -11658,47 +11735,47 @@ if (y0 == null) return;
 y0 = null;
 if (!go) return;
 sh.style.transition = "";
-if (dy > 130 || (dy / Math.max(1, Date.now() - t0) > 0.8 && dy > 30)) n4psClose();
+if (dy > 130 || (dy / Math.max(1, Date.now() - t0) > 0.8 && dy > 30)) closeProfile();
 else sh.style.transform = "translateY(0)";
 };
 sh.addEventListener("touchend", up);
 sh.addEventListener("touchcancel", up);
 }
-ACT.n4acct = () => n4psOpen();
-ACT.n4psClose = () => n4psClose();
+ACT.n4acct = () => openProfile();
+ACT.n4psClose = () => closeProfile();
 ACT.n4psGo = el => {
-if (!N4PS) return;
+if (!profileViews) return;
 haptic();
-N4PS.push(el.dataset.v);
-n4psDraw(1);
+profileViews.push(el.dataset.v);
+drawProfile(1);
 };
 ACT.n4psBack = () => {
-if (!N4PS || N4PS.length < 2) return n4psClose();
+if (!profileViews || profileViews.length < 2) return closeProfile();
 haptic();
-n4psKeep();
-N4PS.pop();
-n4psDraw(-1);
+keepTypedProfile();
+profileViews.pop();
+drawProfile(-1);
 };
-const n4psLeave = f => {
-const v = N4PS;
+const leaveProfile = f => {
+const v = profileViews;
 haptic();
-n4psClose();
+closeProfile();
 f();
-N4PSRET = PAGE ? v : null;
+profileToReturnTo = PAGE ? v : null;
 }; // open a page from the sheet
 ACT.n4psPage = el =>
-n4psLeave(() => {
+leaveProfile(() => {
 const k = el.dataset.k;
-if (el.dataset.r && N4P[k]) {
-const st = n4st(k);
+if (el.dataset.r && HOME_PAGES[k]) {
+const st = graphState(k);
 st.r = el.dataset.r;
 st.pick = null;
 }
 openPage({ kind: k });
 });
-ACT.n4psRec = el => n4psFrom("p", () => n4psLeave(() => ACT.n4exd(el)));
-ACT.n4psSes = el => n4psFrom("l", () => n4psLeave(() => ACT.wlogOpen(el)));
-ACT.n4set = () => n4psLeave(() => openPage({ kind: "n4set" }));
+ACT.n4psRec = el => withProfileTone("p", () => leaveProfile(() => ACT.n4exd(el)));
+ACT.n4psSes = el => withProfileTone("l", () => leaveProfile(() => ACT.wlogOpen(el)));
+ACT.n4set = () => leaveProfile(() => openPage({ kind: "n4set" }));
 ACT.pickAvatar = () => {
 let f = $("#n4avIn");
 if (!f) {
@@ -11723,9 +11800,9 @@ c.getContext("2d").drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 
 URL.revokeObjectURL(u);
 addEvent("settings.upserted", { avatar: c.toDataURL("image/jpeg", 0.85) });
 haptic();
-n4psKeep();
+keepTypedProfile();
 render();
-n4psDraw(0); // the Dashboard picture and the profile
+drawProfile(0); // the Dashboard picture and the profile
 toast("Photo updated");
 };
 im.onerror = () => {
@@ -11737,16 +11814,16 @@ im.src = u;
 }
 f.click();
 };
-const N7PICS = {};
-function n7pic(u) {
-if (N7PICS[u]) return;
-const im = (N7PICS[u] = new Image());
+const warmedPictures = {};
+function warmPicture(u) {
+if (warmedPictures[u]) return;
+const im = (warmedPictures[u] = new Image());
 im.src = u;
 if (im.decode) im.decode().catch(() => {});
 }
 setTimeout(() => {
 try {
-["pictures/cards/lats-large.webp", "pictures/cards/sidedelts-large.webp"].forEach(n7pic);
+["pictures/cards/lats-large.webp", "pictures/cards/sidedelts-large.webp"].forEach(warmPicture);
 [
 ...new Set(
 Object.values(S.sets)
@@ -11755,18 +11832,18 @@ Object.values(S.sets)
 ),
 ]
 .slice(0, 90)
-.forEach(id => n7pic(exThumbSrc(id)));
+.forEach(id => warmPicture(exThumbSrc(id)));
 } catch (e) {
 console.error(e);
 }
 }, 1800);
-function n4openSheet(t, sub, html, opts) {
+function openPickSheet(t, sub, html, opts) {
 openSheet(t, sub, '<div class="n4 n4-shc">' + html + "</div>", opts);
 }
-function n4pg(k, title, body, right) {
-return '<div class="n4 n4-spg" data-n4="' + k + '">' + n4nav(title, right) + body + '<div style="height:50px"></div></div>';
+function settingsPage(k, title, body, right) {
+return '<div class="n4 n4-spg" data-n4="' + k + '">' + pageNav(title, right) + body + '<div style="height:50px"></div></div>';
 }
-const n4row = (t, val, act, opt) => {
+const settingsRow = (t, val, act, opt) => {
 opt = opt || {};
 return (
 "<" +
@@ -11778,132 +11855,132 @@ t +
 (opt.sub ? "<small>" + opt.sub + "</small>" : "") +
 "</span>" +
 (val != null && val !== "" ? '<em class="' + (opt.valBlue ? "n4-vb" : "") + '">' + val + "</em>" : "") +
-(opt.right || (act && !opt.blue ? N4RCH : "")) +
+(opt.right || (act && !opt.blue ? LINK_ARROW : "")) +
 "</" +
 (act ? "button" : "div") +
 ">"
 );
 };
-const n4grp = (rows, head, foot) =>
+const settingsGroup = (rows, head, foot) =>
 (head ? '<p class="n4-sgh">' + head + "</p>" : "") +
 '<div class="n4-sgp">' +
 rows +
 "</div>" +
 (foot ? '<p class="n4-sgf">' + foot + "</p>" : "");
-const n4tog = (on, act, k) =>
+const toggleHtml = (on, act, k) =>
 '<button class="n4-tg' + (on ? " n4-on" : "") + '" data-a="' + act + '" data-k="' + k + '" aria-label="Switch"></button>';
-N4V.n4set = () => {
-const c = n4c(),
+PAGE_VIEWS.n4set = () => {
+const c = homeSettings(),
 n = c.notif,
 st = syncStatus();
-let b = n4grp(
-n4row("Notifications", n.all ? "On" : "Off", "n4go", { attr: ' data-k="n4notif"', valBlue: true }) +
-n4row("Customize Dashboard", "", "n4edit")
+let b = settingsGroup(
+settingsRow("Notifications", n.all ? "On" : "Off", "n4go", { attr: ' data-k="n4notif"', valBlue: true }) +
+settingsRow("Customize Dashboard", "", "n4edit")
 );
-b += n4grp(
-n4row("Body details", c.body.h + " cm", "n4go", { attr: ' data-k="n4body"' }) +
-n4row(
+b += settingsGroup(
+settingsRow("Body details", c.body.h + " cm", "n4go", { attr: ' data-k="n4body"' }) +
+settingsRow(
 "Muscles",
 c.mus
-.map(k => N4MUS[k])
+.map(k => MUSCLE_NAMES[k])
 .slice(0, 2)
 .join(", ") + (c.mus.length > 2 ? " +" + (c.mus.length - 2) : ""),
 "n4go",
 { attr: ' data-k="n4mus"' }
 ) +
-n4row("Weekly goal", c.goal + " days", "n4go", { attr: ' data-k="n4goal"' }) +
-n4row("Training split", c.split + " days", "n4go", { attr: ' data-k="n4split"' }) +
-n4row("Rest timer", c.rest + " min", "n4go", { attr: ' data-k="n4rest"' })
+settingsRow("Weekly goal", c.goal + " days", "n4go", { attr: ' data-k="n4goal"' }) +
+settingsRow("Training split", c.split + " days", "n4go", { attr: ' data-k="n4split"' }) +
+settingsRow("Rest timer", c.rest + " min", "n4go", { attr: ' data-k="n4rest"' })
 );
-b += n4grp(
-n4row("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) +
-n4row("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") +
-n4row("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst")
+b += settingsGroup(
+settingsRow("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) +
+settingsRow("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") +
+settingsRow("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst")
 );
-const tg = (k, l, sub) => n4row(l, "", null, { sub, right: n4tog(c.app[k], "n4apptog", k) });
-b += n4grp(
-n4row("Open on", N4STARTS.find(x => x[0] === c.app.start)[1], "n4start") +
+const tg = (k, l, sub) => settingsRow(l, "", null, { sub, right: toggleHtml(c.app[k], "n4apptog", k) });
+b += settingsGroup(
+settingsRow("Open on", START_TABS.find(x => x[0] === c.app.start)[1], "n4start") +
 tg("ask", "Morning weigh-in", "The ruler comes up by itself before noon until today's weight is in") +
 tg("recap", "Weekly recap", "Last week in numbers, the first time you open NitFit in a new week"),
 "When NitFit opens"
 );
-b += n4grp(
+b += settingsGroup(
 tg("calm", "Less motion", "Pages, graphs and rings are just there, with no moving in") +
-n4row("Real weather", "", null, {
+settingsRow("Real weather", "", null, {
 sub: "Clouds, rain and snow on Weigh-in. It asks for your location once, only to about 10 km, and keeps it on this phone",
-right: '<button class="n4-tg' + (n6won() ? " n4-on" : "") + '" data-a="n6wtog" aria-label="Switch"></button>',
+right: '<button class="n4-tg' + (weatherOn() ? " n4-on" : "") + '" data-a="n6wtog" aria-label="Switch"></button>',
 }),
 "Look",
 "Weather data by Open-Meteo.com, CC BY 4.0"
 );
-c.conn.fitbit = !!n4gh().on;
-const top2 = N4CONN.filter(x => x[0] === "whoop" || x[0] === "apple"),
-more = N4CONN.filter(x => !top2.includes(x) && c.conn[x[0]]).length;
-b += n4grp(
+c.conn.fitbit = !!fitbit().on;
+const top2 = CONNECTIONS.filter(x => x[0] === "whoop" || x[0] === "apple"),
+more = CONNECTIONS.filter(x => !top2.includes(x) && c.conn[x[0]]).length;
+b += settingsGroup(
 top2
 .map(x =>
-n4row(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
+settingsRow(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
 attr: ' data-k="' + x[0] + '"',
-right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>',
+right: c.conn[x[0]] ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
 })
 )
-.join("") + n4row("More apps to connect", more ? more + " connected" : "", "n4go", { attr: ' data-k="n4conns"' }),
+.join("") + settingsRow("More apps to connect", more ? more + " connected" : "", "n4go", { attr: ' data-k="n4conns"' }),
 "Connections",
 "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
 );
-b += n4grp(
-n4row("Back up my data", "", "backup", { blue: true, sub: esc(st.t || "") }) +
-n4row("Save a backup file", "", "exportFile", { blue: true }) +
-n4row("Load a backup file", "", "importFile", { blue: true }) +
-n4row("Export to a spreadsheet", "", "n4csv", { blue: true }) +
-n4row("Storage", "", "n4go", { attr: ' data-k="n4sto"' }) +
-n4row("Delete account", "", "n4del", { blue: true }),
+b += settingsGroup(
+settingsRow("Back up my data", "", "backup", { blue: true, sub: esc(st.t || "") }) +
+settingsRow("Save a backup file", "", "exportFile", { blue: true }) +
+settingsRow("Load a backup file", "", "importFile", { blue: true }) +
+settingsRow("Export to a spreadsheet", "", "n4csv", { blue: true }) +
+settingsRow("Storage", "", "n4go", { attr: ' data-k="n4sto"' }) +
+settingsRow("Delete account", "", "n4del", { blue: true }),
 "Your data"
 );
-b += n4grp(
-n4row("Check for a new version", APP_VERSION, "n4upd", { blue: true }) +
-n4row("Send feedback", "", "n4go", { blue: true, attr: ' data-k="n4fb"' })
+b += settingsGroup(
+settingsRow("Check for a new version", APP_VERSION, "n4upd", { blue: true }) +
+settingsRow("Send feedback", "", "n4go", { blue: true, attr: ' data-k="n4fb"' })
 );
-b += n4foot();
-return n4pg("n4set", "Settings", b);
+b += settingsFooter();
+return settingsPage("n4set", "Settings", b);
 };
-const N4STARTS = [
+const START_TABS = [
 ["dashboard", "Home"],
 ["workout", "Workout"],
 ["levels", "Progress"],
 ];
 ACT.n4start = () => {
-const cur = n4c().app.start;
-n4openSheet(
+const cur = homeSettings().app.start;
+openPickSheet(
 "Open NitFit on",
 "",
 '<div class="n4-pk1">' +
-N4STARTS.map(
+START_TABS.map(
 x =>
 '<button class="n4-sr" data-a="n4startset" data-v="' +
 x[0] +
 '"><span class="n4-st">' +
 x[1] +
 "</span>" +
-(cur === x[0] ? N4CHK : "") +
+(cur === x[0] ? CHECK_ICON : "") +
 "</button>"
 ).join("") +
 "</div>"
 );
 };
 ACT.n4startset = el => {
-const c = n4c();
-n4save({ app: Object.assign(c.app, { start: el.dataset.v }) });
+const c = homeSettings();
+saveHomeSettings({ app: Object.assign(c.app, { start: el.dataset.v }) });
 haptic();
 closeSheet();
 renderPage(true);
 };
 ACT.n4apptog = el => {
-const c = n4c(),
+const c = homeSettings(),
 k = el.dataset.k;
 c.app[k] = !c.app[k];
-n4save({ app: c.app });
-n4calm();
+saveHomeSettings({ app: c.app });
+applyLessMotion();
 haptic();
 renderPage(true);
 };
@@ -11916,20 +11993,20 @@ return /prefers-reduced-motion: *reduce/.test(q) && document.documentElement.cla
 : r;
 };
 }
-function n4calm() {
-document.documentElement.classList.toggle("n4calm", !!n4c().app.calm);
+function applyLessMotion() {
+document.documentElement.classList.toggle("n4calm", !!homeSettings().app.calm);
 }
 document.addEventListener("visibilitychange", () => {
-if (document.visibilityState === "visible") setTimeout(n4greet, 700);
+if (document.visibilityState === "visible") setTimeout(greetOnOpen, 700);
 });
 ACT.n4csv = () =>
-n4openSheet(
+openPickSheet(
 "Export to a spreadsheet",
 "",
 '<div class="n4-pk1">' +
 [
-["sets", "Workouts", lvPl(n4hist().sets, "set")],
-["kg", "Weigh-ins", lvPl(Object.keys(n4wmap()).length, "day")],
+["sets", "Workouts", plural(exerciseHistory().sets, "set")],
+["kg", "Weigh-ins", plural(Object.keys(weightByDay()).length, "day")],
 ]
 .map(
 x =>
@@ -11944,7 +12021,7 @@ x[2] +
 .join("") +
 '</div><p class="hint" style="margin-top:12px">Makes a file that opens in Numbers, Excel or Google Sheets.</p>'
 );
-function n4csvText(k) {
+function csvText(k) {
 const q = v => {
 v = v == null ? "" : String(v);
 if (/^[=+@]/.test(v)) v = "'" + v;
@@ -11952,7 +12029,7 @@ return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v;
 },
 L = [];
 if (k === "kg") {
-const m = n4wmap();
+const m = weightByDay();
 L.push(["Date", "Weight (kg)"]);
 Object.keys(m)
 .sort()
@@ -11965,7 +12042,7 @@ sessionSets(s.id)
 .filter(x => !x.w)
 .forEach(x => {
 no[x.exId] = (no[x.exId] || 0) + 1;
-L.push([s.d, s.full || s.name || "", lvExName(x.exId), no[x.exId], x.kg || 0, x.reps, x.p || 0, x.rir == null ? "" : x.rir]);
+L.push([s.d, s.full || s.name || "", exerciseName(x.exId), no[x.exId], x.kg || 0, x.reps, x.p || 0, x.rir == null ? "" : x.rir]);
 });
 });
 }
@@ -11974,7 +12051,7 @@ return "\ufeff" + L.map(r => r.map(q).join(",")).join("\r\n") + "\r\n";
 ACT.n4csvgo = async el => {
 const k = el.dataset.v,
 name = "nitfit-" + (k === "kg" ? "weigh-ins" : "workouts") + "-" + today() + ".csv",
-f = new File([n4csvText(k)], name, { type: "text/csv" });
+f = new File([csvText(k)], name, { type: "text/csv" });
 haptic();
 try {
 if (navigator.canShare && navigator.canShare({ files: [f] })) {
@@ -11993,34 +12070,34 @@ a.remove();
 setTimeout(() => URL.revokeObjectURL(a.href), 20000);
 closeSheet();
 };
-let N4STO = null;
-N4V.n4sto = () => {
+let storageInfo = null;
+PAGE_VIEWS.n4sto = () => {
 const st = syncStatus(),
-o = N4STO || {},
-days = Object.keys(n4wmap()).length,
-first = n4hist().days[0];
-if (!N4STO) n4stoRead();
-return n4pg(
+o = storageInfo || {},
+days = Object.keys(weightByDay()).length,
+first = exerciseHistory().days[0];
+if (!storageInfo) readStorageInfo();
+return settingsPage(
 "n4sto",
 "Storage",
-n4grp(
-n4row("Workouts", n4n(finSessions().length), null) +
-n4row("Sets", n4n(n4hist().sets), null) +
-n4row("Weigh-ins", n4n(days), null) +
-(first ? n4row("First workout", n4dtxt(first), null) : ""),
+settingsGroup(
+settingsRow("Workouts", settingNumber(finSessions().length), null) +
+settingsRow("Sets", settingNumber(exerciseHistory().sets), null) +
+settingsRow("Weigh-ins", settingNumber(days), null) +
+(first ? settingsRow("First workout", dateText(first), null) : ""),
 "Saved on this iPhone"
 ) +
-n4grp(
-n4row("Space used", o.mb == null ? "" : o.mb < 0.1 ? "Under 0.1 MB" : o.mb.toFixed(1) + " MB", null) +
-n4row("Kept when space runs low", o.keep == null ? "" : o.keep ? "Yes" : "No", null) +
-(o.keep === false ? n4row("Ask iPhone to keep it", "", "n4stokeep", { blue: true }) : ""),
+settingsGroup(
+settingsRow("Space used", o.mb == null ? "" : o.mb < 0.1 ? "Under 0.1 MB" : o.mb.toFixed(1) + " MB", null) +
+settingsRow("Kept when space runs low", o.keep == null ? "" : o.keep ? "Yes" : "No", null) +
+(o.keep === false ? settingsRow("Ask iPhone to keep it", "", "n4stokeep", { blue: true }) : ""),
 "",
 "NitFit lives on this iPhone. Deleting the app from your Home Screen deletes this log too, so save a backup first."
 ) +
-n4grp(n4row("Backup", esc(st.t || ""), null) + n4row("Save a backup file", "", "exportFile", { blue: true }))
+settingsGroup(settingsRow("Backup", esc(st.t || ""), null) + settingsRow("Save a backup file", "", "exportFile", { blue: true }))
 );
 };
-async function n4stoRead() {
+async function readStorageInfo() {
 const o = {};
 try {
 const e = await navigator.storage.estimate();
@@ -12029,7 +12106,7 @@ o.mb = (e.usage || 0) / 1048576;
 try {
 o.keep = await navigator.storage.persisted();
 } catch (_) {}
-N4STO = o;
+storageInfo = o;
 if (PAGE && PAGE.kind === "n4sto") renderPage(true);
 }
 ACT.n4stokeep = async () => {
@@ -12039,7 +12116,7 @@ y = await navigator.storage.persist();
 } catch (_) {}
 haptic();
 toast(y ? "Your log is kept" : "iPhone said no for now. Keep a backup file");
-N4STO = null;
+storageInfo = null;
 if (PAGE && PAGE.kind === "n4sto") renderPage(true);
 };
 ACT.n4upd = async el => {
@@ -12073,7 +12150,7 @@ say(APP_VERSION);
 toast("Could not check. Are you online?");
 }
 };
-const N4SOC = [
+const SOCIAL_LINKS = [
 [
 "linkedin",
 "LinkedIn",
@@ -12093,10 +12170,10 @@ const N4SOC = [
 '<defs><radialGradient id="n4ig" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect width="24" height="24" rx="6" fill="url(#n4ig)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16.2" cy="7.8" r="1" fill="#fff"/>',
 ],
 ];
-function n4foot() {
+function settingsFooter() {
 return (
 '<div class="n4-foot"><div class="n4-soc">' +
-N4SOC.map(
+SOCIAL_LINKS.map(
 x => '<button data-a="n4link" data-u="' + x[2] + '" aria-label="' + x[1] + '"><svg viewBox="0 0 24 24">' + x[3] + "</svg></button>"
 ).join("") +
 '</div><p>Built by Nit Paudel</p><p class="n4-copy">Version ' +
@@ -12111,8 +12188,8 @@ haptic();
 window.open(el.dataset.u, "_blank", "noopener");
 };
 ACT.n4wkst = () => {
-const cur = n4c().wkStart;
-n4openSheet(
+const cur = homeSettings().wkStart;
+openPickSheet(
 "Week starts on",
 "",
 '<div class="n4-pk1">' +
@@ -12127,7 +12204,7 @@ x[0] +
 '"><span class="n4-st">' +
 x[1] +
 "</span>" +
-(cur === x[0] ? N4CHK : "") +
+(cur === x[0] ? CHECK_ICON : "") +
 "</button>"
 )
 .join("") +
@@ -12135,14 +12212,14 @@ x[1] +
 );
 };
 ACT.n4wkset = el => {
-n4save({ wkStart: el.dataset.v });
-N4HIST = null;
+saveHomeSettings({ wkStart: el.dataset.v });
+exerciseHistoryCache = null;
 haptic();
 closeSheet();
 renderPage(true);
 };
-N4V.n4fb = () => {
-const c = n4c(),
+PAGE_VIEWS.n4fb = () => {
+const c = homeSettings(),
 kinds = ["A problem", "An idea", "How it looks"],
 k = (PAGE && PAGE.fbk) || kinds[0];
 let h =
@@ -12156,7 +12233,7 @@ esc((PAGE && PAGE.fbt) || "") +
 h += '<p class="n4-sgf">Tap Send, then pick where it goes, like Messages or Mail. A copy stays here under Sent before.</p>';
 h += '<div class="n4-fbgo"><button class="n4-edsave" data-a="n4fbsend">Send feedback</button></div>';
 if (c.fb.length)
-h += n4grp(
+h += settingsGroup(
 c.fb
 .slice()
 .reverse()
@@ -12168,7 +12245,7 @@ f =>
 .join(""),
 "Sent before"
 );
-return n4pg("n4fb", "Send feedback", h);
+return settingsPage("n4fb", "Send feedback", h);
 };
 ACT.n4fbk = el => {
 if (PAGE) {
@@ -12184,10 +12261,10 @@ const t = ($("#n4fbt").value || "").trim();
 if (!t) return toast("Write a few words first");
 const k = (PAGE && PAGE.fbk) || "A problem",
 d = new Date(),
-when = d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + ", " + d.toTimeString().slice(0, 5);
-const c = n4c();
+when = d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3) + ", " + d.toTimeString().slice(0, 5);
+const c = homeSettings();
 c.fb.push({ k, t, d: when, v: APP_VERSION });
-n4save({ fb: c.fb });
+saveHomeSettings({ fb: c.fb });
 haptic();
 const msg = "NitFit feedback (" + k + ")\n\n" + t + "\n\nSent from NitFit";
 if (PAGE) PAGE.fbt = "";
@@ -12205,8 +12282,8 @@ renderPage(true);
 }
 };
 ACT.n4units = () => {
-const u = n4c().body.unit;
-n4openSheet(
+const u = homeSettings().body.unit;
+openPickSheet(
 "Units",
 "",
 '<div class="n4-pk1">' +
@@ -12221,7 +12298,7 @@ x[0] +
 '"><span class="n4-st">Body measurements in ' +
 x[1].toLowerCase() +
 "</span>" +
-(u === x[0] ? N4CHK : "") +
+(u === x[0] ? CHECK_ICON : "") +
 "</button>"
 )
 .join("") +
@@ -12229,11 +12306,11 @@ x[1].toLowerCase() +
 );
 };
 ACT.n4unit = el => {
-const c = n4c(),
+const c = homeSettings(),
 to = el.dataset.v;
 if (c.body.unit === to) return closeSheet();
 const f = to === "cm" ? 2.54 : 1 / 2.54;
-n4save({
+saveHomeSettings({
 body: Object.assign(c.body, { unit: to }),
 meas: c.meas.map(m => Object.assign(m, { v: m.v ? Math.round(m.v * f * 10) / 10 : m.v })),
 });
@@ -12241,42 +12318,45 @@ haptic();
 closeSheet();
 renderPage(true);
 };
-N4V.n4notif = () => {
-const n = n4c().notif,
-t = (k, l) => n4row(l, "", null, { right: n4tog(n[k], "n4nt", k) });
-let b = n4grp(t("all", "Allow notifications"));
+PAGE_VIEWS.n4notif = () => {
+const n = homeSettings().notif,
+t = (k, l) => settingsRow(l, "", null, { right: toggleHtml(n[k], "n4nt", k) });
+let b = settingsGroup(t("all", "Allow notifications"));
 if (n.all) {
-b += n4grp(
+b += settingsGroup(
 t("wo", "Workout reminder") +
-(n.wo ? n4row("Time", n.woT, "n4ntime", { attr: ' data-k="woT"' }) + n4row("Days", n.woD, "n4ndays") : ""),
+(n.wo ? settingsRow("Time", n.woT, "n4ntime", { attr: ' data-k="woT"' }) + settingsRow("Days", n.woD, "n4ndays") : ""),
 "Training",
 "A nudge on training days if you haven't started a workout by then."
 );
-b += n4grp(t("wi", "Morning weigh-in") + (n.wi ? n4row("Time", n.wiT, "n4ntime", { attr: ' data-k="wiT"' }) : ""), "Body");
-b += n4grp(t("rest", "Rest timer done") + t("pb", "New personal best"), "During a workout");
-b += n4grp(
-t("wk", "Weekly recap") + (n.wk ? n4row("Sent on", n.wkT, null) : ""),
+b += settingsGroup(
+t("wi", "Morning weigh-in") + (n.wi ? settingsRow("Time", n.wiT, "n4ntime", { attr: ' data-k="wiT"' }) : ""),
+"Body"
+);
+b += settingsGroup(t("rest", "Rest timer done") + t("pb", "New personal best"), "During a workout");
+b += settingsGroup(
+t("wk", "Weekly recap") + (n.wk ? settingsRow("Sent on", n.wkT, null) : ""),
 "Recaps",
 "The weekly recap sums up your sets, workouts and weigh-ins."
 );
 }
-return n4pg("n4notif", "Notifications", b);
+return settingsPage("n4notif", "Notifications", b);
 };
 ACT.n4nt = el => {
-const c = n4c();
+const c = homeSettings();
 c.notif[el.dataset.k] = !c.notif[el.dataset.k];
-n4save({ notif: c.notif });
+saveHomeSettings({ notif: c.notif });
 haptic();
 renderPage(true);
 };
 ACT.n4ntime = el => {
 const k = el.dataset.k,
-cur = n4c().notif[k],
+cur = homeSettings().notif[k],
 opts =
 k === "wiT"
 ? ["6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM"]
 : ["5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "5:00 PM", "6:00 PM"];
-n4openSheet(
+openPickSheet(
 "Time",
 "",
 '<div class="n4-pk1">' +
@@ -12290,7 +12370,7 @@ o +
 '"><span class="n4-st">' +
 o +
 "</span>" +
-(o === cur ? N4CHK : "") +
+(o === cur ? CHECK_ICON : "") +
 "</button>"
 )
 .join("") +
@@ -12298,16 +12378,16 @@ o +
 );
 };
 ACT.n4ntset = el => {
-const c = n4c();
+const c = homeSettings();
 c.notif[el.dataset.k] = el.dataset.v;
-n4save({ notif: c.notif });
+saveHomeSettings({ notif: c.notif });
 haptic();
 closeSheet();
 renderPage(true);
 };
 ACT.n4ndays = () => {
-const cur = n4c().notif.woD;
-n4openSheet(
+const cur = homeSettings().notif.woD;
+openPickSheet(
 "Days",
 "",
 '<div class="n4-pk1">' +
@@ -12319,7 +12399,7 @@ o +
 '"><span class="n4-st">' +
 o +
 "</span>" +
-(o === cur ? N4CHK : "") +
+(o === cur ? CHECK_ICON : "") +
 "</button>"
 )
 .join("") +
@@ -12328,18 +12408,18 @@ o +
 };
 ACT.n4conn = el => {
 const k = el.dataset.k,
-name = (N4CONN.find(x => x[0] === k) || [k, k])[1],
-c = n4c();
+name = (CONNECTIONS.find(x => x[0] === k) || [k, k])[1],
+c = homeSettings();
 if (k === "fitbit") return openPage({ kind: "n4fit" }); // real Fitbit Air sync
 if (!c.conn[k]) {
 c.conn[k] = true;
-n4save({ conn: c.conn });
+saveHomeSettings({ conn: c.conn });
 haptic();
 toast(name + " connected");
 renderPage(true);
 return;
 }
-n4openSheet(
+openPickSheet(
 name,
 "",
 '<div class="n4-pk1"><div class="n4-sr"><span class="n4-st">Status</span><em>Connected</em></div><div class="n4-sr"><span class="n4-st">Reads</span><em>Steps, sleep, heart rate</em></div></div>' +
@@ -12349,25 +12429,25 @@ k +
 );
 };
 ACT.n4disc = el => {
-const c = n4c();
+const c = homeSettings();
 delete c.conn[el.dataset.k];
-n4save({ conn: c.conn });
+saveHomeSettings({ conn: c.conn });
 haptic();
 closeSheet();
 renderPage(true);
 };
-N4V.n4conns = () => {
-const c = n4c();
-c.conn.fitbit = !!n4gh().on;
-return n4pg(
+PAGE_VIEWS.n4conns = () => {
+const c = homeSettings();
+c.conn.fitbit = !!fitbit().on;
+return settingsPage(
 "n4conns",
 "More apps to connect",
-n4grp(
-N4CONN.filter(x => x[0] !== "whoop" && x[0] !== "apple")
+settingsGroup(
+CONNECTIONS.filter(x => x[0] !== "whoop" && x[0] !== "apple")
 .map(x =>
-n4row(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
+settingsRow(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
 attr: ' data-k="' + x[0] + '"',
-right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>',
+right: c.conn[x[0]] ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
 })
 )
 .join(""),
@@ -12377,18 +12457,18 @@ right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>',
 );
 };
 ACT.n4del = () =>
-n4openSheet(
+openPickSheet(
 "Delete account",
 "",
 '<p class="hint">This would remove every workout, weigh-in and setting from this iPhone and from your backup. It can\'t be undone.</p>' +
 '<p class="hint" style="margin-top:10px">While NitFit is being tested, delete is switched off so your data stays safe.</p><button class="big soft" style="margin-top:14px" data-a="closeSheet">OK</button>'
 );
-function n4choice(k, title, key, list, unit, foot) {
-const cur = n4c()[key];
-return n4pg(
+function choicePage(k, title, key, list, unit, foot) {
+const cur = homeSettings()[key];
+return settingsPage(
 k,
 title,
-n4grp(
+settingsGroup(
 list
 .map(
 v =>
@@ -12401,7 +12481,7 @@ v +
 " " +
 unit +
 "</span>" +
-(v === cur ? N4CHK : "") +
+(v === cur ? CHECK_ICON : "") +
 "</button>"
 )
 .join(""),
@@ -12410,22 +12490,23 @@ foot
 )
 );
 }
-N4V.n4goal = () => n4choice("n4goal", "Weekly goal", "goal", [3, 4, 5, 6, 7], "days", "How many days you want to train each week.");
-N4V.n4split = () =>
-n4choice("n4split", "Training split", "split", [3, 4, 5, 6], "days a week", "Push, pull and legs, repeated over your training days.");
-N4V.n4rest = () => n4choice("n4rest", "Rest timer", "rest", [1, 1.5, 2, 2.5, 3], "min", "Starts by itself when you finish a set.");
+PAGE_VIEWS.n4goal = () =>
+choicePage("n4goal", "Weekly goal", "goal", [3, 4, 5, 6, 7], "days", "How many days you want to train each week.");
+PAGE_VIEWS.n4split = () =>
+choicePage("n4split", "Training split", "split", [3, 4, 5, 6], "days a week", "Push, pull and legs, repeated over your training days.");
+PAGE_VIEWS.n4rest = () => choicePage("n4rest", "Rest timer", "rest", [1, 1.5, 2, 2.5, 3], "min", "Starts by itself when you finish a set.");
 ACT.n4pickv = el => {
-n4save({ [el.dataset.key]: +el.dataset.v });
+saveHomeSettings({ [el.dataset.key]: +el.dataset.v });
 haptic();
 renderPage(true);
 };
-N4V.n4mus = () => {
-const c = n4c();
-return n4pg(
+PAGE_VIEWS.n4mus = () => {
+const c = homeSettings();
+return settingsPage(
 "n4mus",
 "Muscles you track",
-n4grp(
-Object.keys(N4MUS)
+settingsGroup(
+Object.keys(MUSCLE_NAMES)
 .map(
 k =>
 '<button class="n4-sr n4-thr" data-a="n4mtog" data-k="' +
@@ -12433,9 +12514,9 @@ k +
 '"><img src="pictures/cards/' +
 k +
 '.webp" alt=""><span class="n4-st">' +
-N4MUS[k] +
+MUSCLE_NAMES[k] +
 "</span>" +
-(c.mus.includes(k) ? N4CHK : "") +
+(c.mus.includes(k) ? CHECK_ICON : "") +
 "</button>"
 )
 .join(""),
@@ -12444,8 +12525,8 @@ N4MUS[k] +
 )
 );
 };
-function n4mtoggle(k) {
-const c = n4c(),
+function toggleMuscle(k) {
+const c = homeSettings(),
 on = c.mus.includes(k),
 id = "m-" + k;
 c.mus = on ? c.mus.filter(x => x !== k) : c.mus.concat(k);
@@ -12454,25 +12535,25 @@ else if (!c.dash.includes(id)) {
 const j = c.dash.lastIndexOf(c.dash.filter(x => x.startsWith("m-")).pop());
 c.dash.splice(j >= 0 ? j + 1 : c.dash.length, 0, id);
 }
-n4save({ mus: c.mus, dash: c.dash });
+saveHomeSettings({ mus: c.mus, dash: c.dash });
 }
 ACT.n4mtog = el => {
-n4mtoggle(el.dataset.k);
+toggleMuscle(el.dataset.k);
 haptic();
 renderPage(true);
 };
-N4V.n4wlog = () => {
+PAGE_VIEWS.n4wlog = () => {
 const row = r =>
-n4row(r[1], "", "setTog", {
+settingsRow(r[1], "", "setTog", {
 attr: ' data-k="' + r[0] + '" data-def="' + (r[4] ? 1 : 0) + '"',
 sub: r[2],
 right: '<span class="n4-tg' + (setOn(r[0], r[4]) ? " n4-on" : "") + '"></span>',
 });
-const gen = WSET.slice(
+const gen = WORKOUT_SETTINGS.slice(
 1,
-WSET.findIndex(r => r.length === 1 && r[0] === "Display")
+WORKOUT_SETTINGS.findIndex(r => r.length === 1 && r[0] === "Display")
 ),
-disp = WSET.slice(WSET.findIndex(r => r.length === 1 && r[0] === "Display") + 1);
+disp = WORKOUT_SETTINGS.slice(WORKOUT_SETTINGS.findIndex(r => r.length === 1 && r[0] === "Display") + 1);
 const vol = S.settings.vol == null ? 0.6 : S.settings.vol,
 lv = [
 ["0", "Off"],
@@ -12484,8 +12565,8 @@ i = Math.max(
 0,
 lv.findIndex(x => Math.abs(vol - +x[0]) < 0.01)
 );
-let h = n4grp(gen.map(row).join(""), "During a set", "These change how sets fill in and move while you train.");
-h += n4grp(disp.map(row).join(""), "Screen");
+let h = settingsGroup(gen.map(row).join(""), "During a set", "These change how sets fill in and move while you train.");
+h += settingsGroup(disp.map(row).join(""), "Screen");
 h +=
 '<p class="n4-sgh">Rest chime</p><div class="n4-wseg"><i style="transform:translateX(' +
 i * 100 +
@@ -12495,9 +12576,9 @@ lv
 .join("") +
 "</div>" +
 '<p class="n4-sgf">Plays when the rest timer ends.</p>';
-return n4pg("n4wlog", "Workout logging", h);
+return settingsPage("n4wlog", "Workout logging", h);
 };
-const WSET = [
+const WORKOUT_SETTINGS = [
 ["General"],
 ["restOn", "Rest Timer", "Counts down after every set", "watch", true],
 ["smart", "Smart Progression", "Changes the next sets when one was too easy or too hard", "wand", true],
@@ -12523,22 +12604,22 @@ addEvent("settings.upserted", { vol: +el.dataset.v });
 if (+el.dataset.v) beep();
 renderPage(true);
 };
-function n4askMuscles() {
-const c = n4c();
+function askMuscles() {
+const c = homeSettings();
 let seen = false;
 try {
 seen = localStorage.getItem("nitfit:musAsked") === "1";
 } catch (_) {}
-if (c.musAsked || seen || SHEET || PAGE) return;
+if (c.musAsked || seen || openSheetName || PAGE) return;
 try {
 localStorage.setItem("nitfit:musAsked", "1");
 } catch (_) {}
-n4save({ musAsked: true });
-n4openSheet(
+saveHomeSettings({ musAsked: true });
+openPickSheet(
 "Which muscles do you want to track?",
 "Each one gets a card with its sets this week. You can change this any time in Settings.",
 '<div class="n4-mgrid">' +
-Object.keys(N4MUS)
+Object.keys(MUSCLE_NAMES)
 .map(
 k =>
 '<button class="n4-mgc' +
@@ -12548,9 +12629,9 @@ k +
 '"><img src="pictures/cards/' +
 k +
 '.webp" alt=""><span>' +
-N4MUS[k] +
+MUSCLE_NAMES[k] +
 "</span>" +
-N4CHK +
+CHECK_ICON +
 "</button>"
 )
 .join("") +
@@ -12561,51 +12642,52 @@ N4CHK +
 ACT.n4mgt = el => el.classList.toggle("n4-on");
 ACT.n4mgdone = () => {
 const pick = $$("#sheet .n4-mgc.n4-on").map(b => b.dataset.k),
-c = n4c();
+c = homeSettings();
 const ids = pick.map(k => "m-" + k),
 keep = c.dash.filter(x => !x.startsWith("m-") || ids.includes(x)),
 add = ids.filter(x => !keep.includes(x));
 const at = keep.reduce((j, x, i) => (x.startsWith("m-") ? i : j), keep.indexOf("weighin"));
 keep.splice(at + 1, 0, ...add);
-n4save({ mus: pick, dash: keep, musAsked: true });
+saveHomeSettings({ mus: pick, dash: keep, musAsked: true });
 haptic();
 closeSheet();
 render();
 };
 setTimeout(() => {
 try {
-if (TAB === "dashboard") n4askMuscles();
+if (TAB === "dashboard") askMuscles();
 } catch (_) {}
 }, 1600);
-N4V.n4body = () => {
-const c = n4c(),
+PAGE_VIEWS.n4body = () => {
+const c = homeSettings(),
 b = c.body,
 u = b.unit;
-let h = n4grp(
-n4row("Height", b.h ? b.h + " cm" : "Add", "n4bset", { attr: ' data-k="h"' }) +
-n4row("Birthday", b.bd || "Add", "n4bset", { attr: ' data-k="bd"' }) +
-n4row("Sex", b.sex || "Add", "n4bset", { attr: ' data-k="sex"' })
+let h = settingsGroup(
+settingsRow("Height", b.h ? b.h + " cm" : "Add", "n4bset", { attr: ' data-k="h"' }) +
+settingsRow("Birthday", b.bd || "Add", "n4bset", { attr: ' data-k="bd"' }) +
+settingsRow("Sex", b.sex || "Add", "n4bset", { attr: ' data-k="sex"' })
 );
-h += n4grp(
-n4row("Starting weight", n4start(c) ? n4fmt(n4start(c)) + " kg" : "Add", "n4bset", { attr: ' data-k="w0"' }) +
-n4row("Goal weight", b.wg ? b.wg + " kg" : "Add", "n4bset", { attr: ' data-k="wg"' }),
+h += settingsGroup(
+settingsRow("Starting weight", goalStartWeight(c) ? fmtNumber(goalStartWeight(c)) + " kg" : "Add", "n4bset", { attr: ' data-k="w0"' }) +
+settingsRow("Goal weight", b.wg ? b.wg + " kg" : "Add", "n4bset", { attr: ' data-k="wg"' }),
 "Weight",
 "Your latest weight comes from your last weigh-in."
 );
-h += n4grp(
-c.meas.map(m => n4row(esc(m.n), m.v ? (+m.v).toFixed(1) + " " + u : "Add", "n4mset", { attr: ' data-id="' + m.id + '"' })).join("") +
-n4row("Add a measurement", "", "n4madd", { blue: true }),
+h += settingsGroup(
+c.meas
+.map(m => settingsRow(esc(m.n), m.v ? (+m.v).toFixed(1) + " " + u : "Add", "n4mset", { attr: ' data-id="' + m.id + '"' }))
+.join("") + settingsRow("Add a measurement", "", "n4madd", { blue: true }),
 "Measurements",
 "These stay on your iPhone. Each one can be a card on your Dashboard."
 );
-return n4pg("n4body", "Body details", h);
+return settingsPage("n4body", "Body details", h);
 };
 ACT.n4bset = el => {
 const k = el.dataset.k,
-b = n4c().body,
+b = homeSettings().body,
 L = { h: ["Height", "cm"], w0: ["Starting weight", "kg"], wg: ["Goal weight", "kg"] };
 if (k === "sex")
-return n4openSheet(
+return openPickSheet(
 "Sex",
 "",
 '<div class="n4-pk1">' +
@@ -12617,21 +12699,21 @@ o +
 '"><span class="n4-st">' +
 o +
 "</span>" +
-(b.sex === o ? N4CHK : "") +
+(b.sex === o ? CHECK_ICON : "") +
 "</button>"
 )
 .join("") +
 "</div>"
 );
 if (k === "bd")
-return n4openSheet(
+return openPickSheet(
 "Birthday",
 "",
 '<div class="n4-ed"><label>Birthday<input id="n4bv" type="date" value="' +
 esc(b.bdIso || "") +
 '"></label><button class="n4-edsave" data-a="n4bsave" data-k="bd">Save</button></div>'
 );
-n4openSheet(
+openPickSheet(
 L[k][0],
 "",
 '<div class="n4-ed"><label>' +
@@ -12639,7 +12721,7 @@ L[k][0] +
 " (" +
 L[k][1] +
 ')<input id="n4bv" inputmode="decimal" value="' +
-((k === "w0" ? n4start(n4c()) : b[k]) || "") +
+((k === "w0" ? goalStartWeight(homeSettings()) : b[k]) || "") +
 '"></label><button class="n4-edsave" data-a="n4bsave" data-k="' +
 k +
 '">Save</button></div>'
@@ -12650,9 +12732,9 @@ if (i) i.focus();
 }, 350);
 };
 ACT.n4bpick = el => {
-const c = n4c();
+const c = homeSettings();
 c.body[el.dataset.k] = el.dataset.v;
-n4save({ body: c.body });
+saveHomeSettings({ body: c.body });
 haptic();
 closeSheet();
 renderPage(true);
@@ -12660,28 +12742,28 @@ renderPage(true);
 ACT.n4bsave = el => {
 const k = el.dataset.k,
 v = $("#n4bv").value.trim(),
-c = n4c();
+c = homeSettings();
 if (k === "bd") {
 if (!v) return closeSheet();
 const p = v.split("-");
 c.body.bdIso = v;
-c.body.bd = +p[2] + " " + N4MON[+p[1] - 1].slice(0, 3) + " " + p[0];
+c.body.bd = +p[2] + " " + MONTHS[+p[1] - 1].slice(0, 3) + " " + p[0];
 } else {
 const x = parseFloat(v.replace(",", "."));
 if (!(x > 0)) return toast("Type a number");
 c.body[k] = Math.round(x * 10) / 10;
 if (k === "w0") c.body.w0t = 1;
 }
-n4save({ body: c.body });
+saveHomeSettings({ body: c.body });
 haptic();
 closeSheet();
 renderPage(true);
 };
 ACT.n4mset = el => {
-const c = n4c(),
+const c = homeSettings(),
 m = c.meas.find(x => x.id === el.dataset.id);
 if (!m) return;
-n4openSheet(
+openPickSheet(
 m.n,
 "",
 '<div class="n4-ed"><label>' +
@@ -12705,31 +12787,31 @@ if (i) i.focus();
 }, 350);
 };
 ACT.n4msave = el => {
-const c = n4c(),
+const c = homeSettings(),
 m = c.meas.find(x => x.id === el.dataset.id),
 x = parseFloat($("#n4mv").value.replace(",", "."));
 if (!m) return;
 if (!(x > 0)) return toast("Type a number");
 m.v = Math.round(x * 10) / 10;
-n4save({ meas: c.meas });
+saveHomeSettings({ meas: c.meas });
 haptic();
 closeSheet();
 renderPage(true);
 };
 ACT.n4mrm = el => {
-const c = n4c(),
+const c = homeSettings(),
 id = el.dataset.id;
-n4save({ meas: c.meas.filter(x => x.id !== id), dash: c.dash.filter(x => x !== "b-" + id) });
+saveHomeSettings({ meas: c.meas.filter(x => x.id !== id), dash: c.dash.filter(x => x !== "b-" + id) });
 haptic();
 closeSheet();
 renderPage(true);
 };
 ACT.n4madd = () => {
-n4openSheet(
+openPickSheet(
 "Add a measurement",
 "",
 '<div class="n4-ed"><label>Name<input id="n4mn" placeholder="For example Hips, Forearm, Neck"></label><p class="n4-edh">Body part for its picture</p><div class="n4-parts">' +
-Object.keys(N4PART)
+Object.keys(BODY_PARTS)
 .map(
 (p, i) =>
 '<button class="n4-part' +
@@ -12737,9 +12819,9 @@ Object.keys(N4PART)
 '" data-a="n4mpart" data-p="' +
 p +
 '"><img src="' +
-n4cpic(p) +
+cardPicture(p) +
 '" alt=""><span>' +
-N4PART[p] +
+BODY_PARTS[p] +
 "</span></button>"
 )
 .join("") +
@@ -12749,15 +12831,15 @@ N4PART[p] +
 ACT.n4mpart = el => {
 $$("#sheet .n4-part").forEach(b => b.classList.toggle("n4-on", b === el));
 const n = $("#n4mn");
-if (n && !n.value) n.placeholder = N4PART[el.dataset.p];
+if (n && !n.value) n.placeholder = BODY_PARTS[el.dataset.p];
 };
 ACT.n4maddsave = () => {
 const on = $("#sheet .n4-part.n4-on"),
 p = on ? on.dataset.p : "waist",
-n = $("#n4mn").value.trim() || N4PART[p],
-c = n4c();
+n = $("#n4mn").value.trim() || BODY_PARTS[p],
+c = homeSettings();
 c.meas.push({ id: "x" + Date.now().toString(36), n, p, v: 0 });
-n4save({ meas: c.meas });
+saveHomeSettings({ meas: c.meas });
 haptic();
 closeSheet();
 renderPage(true);
@@ -12766,14 +12848,14 @@ toast(n + " added");
 const ddmmyyyy = d => d.slice(8) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
 function entrySheet(d, kind) {
 kind = kind || "scale";
-ENTRY_D = d;
-ENTRY_K = kind;
+entryDay = d;
+entryKind = kind;
 const w = S.weights[d],
 wa = S.waists[d],
 fut = d > today();
-GV.eW = w ? String(WUNIT === "lb" ? Math.round(w.kg * 2.2046226 * 10) / 10 : w.kg) : "";
-GV.eBf = w && w.bf != null ? String(w.bf) : "";
-GV.eWa = wa ? String(wa.inch) : "";
+padValues.eW = w ? String(weightUnit === "lb" ? Math.round(w.kg * 2.2046226 * 10) / 10 : w.kg) : "";
+padValues.eBf = w && w.bf != null ? String(w.bf) : "";
+padValues.eWa = wa ? String(wa.inch) : "";
 const title =
 '<label class="dpick">' + ddmmyyyy(d) + " " + ICON.chevSmallDown + '<input type="date" id="entryDate" value="' + d + '"></label>';
 const has = kind === "waist" ? wa : w;
@@ -12782,11 +12864,11 @@ const body = fut
 ? '<p class="hint" style="margin-top:6px">This day has not happened yet. Pick today or an earlier day.</p>'
 : kind === "waist"
 ? '<div class="ef one"><div><label>Waist</label>' +
-gField("eWa", GV.eWa, "in", "Waist", "0.25") +
+numberField("eWa", padValues.eWa, "in", "Waist", "0.25") +
 '</div></div><button class="big" style="margin-top:14px" data-a="entrySave">Save</button>'
 : "" +
 '<div class="ef one"><div><label>Weight</label>' +
-gField("eW", GV.eW, WUNIT, "Weight", "0.1") +
+numberField("eW", padValues.eW, weightUnit, "Weight", "0.1") +
 '</div></div><button class="big" style="margin-top:14px" data-a="entrySave">Save</button>';
 openSheet("", kind === "waist" ? "Waist" : "Scale Weight", body, { titleHtml: title, right, name: "entry" });
 if (!fut && !has)
@@ -12795,8 +12877,8 @@ const f = $('[data-k="' + (kind === "waist" ? "eWa" : "eW") + '"]');
 if (f) ACT.gpOpen(f);
 }, 380);
 }
-let ENTRY_K = "scale";
-let WUNIT = (() => {
+let entryKind = "scale";
+let weightUnit = (() => {
 try {
 return localStorage.getItem("nitfit:wunit") || "kg";
 } catch (_) {
@@ -12805,13 +12887,13 @@ return "kg";
 })();
 ACT.weightSheet = el => entrySheet((el && el.dataset && el.dataset.d) || today(), "scale");
 ACT.entrySave = () => {
-gpClose();
-const d = ENTRY_D,
-raw = numIn(GV.eW),
-kg = raw == null ? null : WUNIT === "lb" ? raw / 2.2046226 : raw,
+closeNumberPad();
+const d = entryDay,
+raw = numIn(padValues.eW),
+kg = raw == null ? null : weightUnit === "lb" ? raw / 2.2046226 : raw,
 bf = null,
-inch = numIn(GV.eWa);
-if (ENTRY_K === "waist") {
+inch = numIn(padValues.eWa);
+if (entryKind === "waist") {
 if (inch == null) return toast("Type your waist");
 if (inch < 20 || inch > 50) return toast("Waist should be in inches");
 addEvent("waist.logged", { inch: Math.round(inch * 4) / 4 }, d);
@@ -12838,10 +12920,10 @@ el.classList.add("warn");
 toast("Tap the bin again to delete");
 return;
 }
-const d = ENTRY_D,
-x = ENTRY_K === "waist" ? S.waists[d] : S.weights[d];
+const d = entryDay,
+x = entryKind === "waist" ? S.waists[d] : S.weights[d];
 if (x) addEvent("entity.deleted", { ref: x.id });
-if (x && ENTRY_K !== "waist")
+if (x && entryKind !== "waist")
 EV.filter(e => e.type === "weight.logged" && e.d === d && e.id !== x.id).forEach(e => addEvent("entity.deleted", { ref: e.id })); // a weight that was edited is really gone, the older number no longer comes back
 rebuild();
 closeSheet();
@@ -12849,7 +12931,7 @@ toast("Deleted");
 render();
 if (PAGE) renderPage(true);
 };
-const MEAS = [
+const MEASURES = [
 ["armR", "Arm, relaxed"],
 ["armF", "Arm, flexed"],
 ["calf", "Calf"],
@@ -12858,10 +12940,10 @@ const MEAS = [
 ["chest", "Chest"],
 ];
 ACT.saveMeas = () => {
-gpClose();
+closeNumberPad();
 const p = {};
-MEAS.forEach(([k]) => {
-const v = numIn(GV["m:" + k]);
+MEASURES.forEach(([k]) => {
+const v = numIn(padValues["m:" + k]);
 if (v != null) p[k] = v;
 });
 if (!Object.keys(p).length) return toast("Type at least one");
@@ -12870,55 +12952,55 @@ closeSheet();
 toast("Saved");
 render();
 };
-const N4GH_KEY = "nitfit:gh",
-N4GHD_KEY = "nitfit:ghd";
-const N4GH_SCOPES = [
+const FITBIT_KEY = "nitfit:gh",
+FITBIT_DATA_KEY = "nitfit:ghd";
+const FITBIT_SCOPES = [
 "openid",
 "email",
 "https://www.googleapis.com/auth/googlehealth.activity_and_fitness.readonly",
 "https://www.googleapis.com/auth/googlehealth.sleep.readonly",
 ];
-const N4GH_API = "https://health.googleapis.com/v4/users/me/dataTypes/";
-const n4ghRedirect = () => location.origin + location.pathname.replace(/index\.html$/, "");
-function n4gh() {
+const HEALTH_API = "https://health.googleapis.com/v4/users/me/dataTypes/";
+const fitbitRedirect = () => location.origin + location.pathname.replace(/index\.html$/, "");
+function fitbit() {
 try {
-return JSON.parse(localStorage.getItem(N4GH_KEY) || "{}");
+return JSON.parse(localStorage.getItem(FITBIT_KEY) || "{}");
 } catch (_) {
 return {};
 }
 }
-function n4ghSet(p) {
-const g = Object.assign(n4gh(), p);
+function saveFitbit(p) {
+const g = Object.assign(fitbit(), p);
 try {
-localStorage.setItem(N4GH_KEY, JSON.stringify(g));
+localStorage.setItem(FITBIT_KEY, JSON.stringify(g));
 } catch (_) {}
 return g;
 }
-function n4ghData() {
+function fitbitData() {
 try {
-return JSON.parse(localStorage.getItem(N4GHD_KEY) || "{}");
+return JSON.parse(localStorage.getItem(FITBIT_DATA_KEY) || "{}");
 } catch (_) {
 return {};
 }
 }
-function n4ghOk() {
-const g = n4gh();
+function fitbitSignedIn() {
+const g = fitbit();
 return !!(g.tok && g.exp > Date.now());
 }
 function n4ghDay(iso) {
-const d = n4ghData().days;
+const d = fitbitData().days;
 return d && d[iso];
 }
-function n4ghSignIn(silent) {
-const g = n4gh();
+function fitbitSignIn(silent) {
+const g = fitbit();
 if (!g.cid) return;
 const st = Math.random().toString(36).slice(2) + Date.now().toString(36);
-n4ghSet({ state: st, silent: !!silent, tried: Date.now() });
+saveFitbit({ state: st, silent: !!silent, tried: Date.now() });
 const q = new URLSearchParams({
 client_id: g.cid,
-redirect_uri: n4ghRedirect(),
+redirect_uri: fitbitRedirect(),
 response_type: "token",
-scope: N4GH_SCOPES.join(" "),
+scope: FITBIT_SCOPES.join(" "),
 state: st,
 include_granted_scopes: "false",
 });
@@ -12932,64 +13014,70 @@ location.assign("https://accounts.google.com/o/oauth2/v2/auth?" + q.toString());
 const h = location.hash || "";
 if (!/(access_token|error)=/.test(h)) return;
 const p = new URLSearchParams(h.slice(1)),
-g = n4gh();
+g = fitbit();
 try {
 history.replaceState(null, "", location.pathname + location.search);
 } catch (_) {}
 if (!g.state || p.get("state") !== g.state) return; // not ours
-n4ghSet({ state: null });
+saveFitbit({ state: null });
 if (p.get("error")) {
-n4ghSet({ need: true, err: g.silent ? "" : p.get("error") });
+saveFitbit({ need: true, err: g.silent ? "" : p.get("error") });
 if (!g.silent) setTimeout(() => toast("Fitbit sign-in was not finished"), 900);
 return;
 }
-n4ghSet({ tok: p.get("access_token"), exp: Date.now() + (+p.get("expires_in") || 3600) * 1000 - 60000, need: false, err: "", on: true });
+saveFitbit({
+tok: p.get("access_token"),
+exp: Date.now() + (+p.get("expires_in") || 3600) * 1000 - 60000,
+need: false,
+err: "",
+on: true,
+});
 setTimeout(() => {
 if (!g.silent) {
 toast("Fitbit connected");
 openPage({ kind: "n4fit" });
 }
-n4ghSync(true);
+syncFitbit(true);
 }, 700);
 })();
-async function n4ghFetch(path, body, method) {
-const g = n4gh(),
-r = await fetch((path.startsWith("http") ? "" : N4GH_API) + path, {
+async function fitbitFetch(path, body, method) {
+const g = fitbit(),
+r = await fetch((path.startsWith("http") ? "" : HEALTH_API) + path, {
 method: method || (body ? "POST" : "GET"),
 headers: Object.assign({ Authorization: "Bearer " + g.tok }, body ? { "Content-Type": "application/json" } : {}),
 body: body ? JSON.stringify(body) : undefined,
 });
 if (r.status === 401) {
-n4ghSet({ tok: null, exp: 0 });
+saveFitbit({ tok: null, exp: 0 });
 throw new Error("signin");
 }
 if (!r.ok) throw new Error("http " + r.status + " " + (await r.text()).slice(0, 160));
 return r.json();
 }
-const n4cd = iso => {
+const googleDate = iso => {
 const p = iso.split("-").map(Number);
 return { date: { year: p[0], month: p[1], day: p[2] }, time: { hours: 0, minutes: 0, seconds: 0, nanos: 0 } };
 };
-const n4isoOf = c =>
+const isoOfGoogleDate = c =>
 c && c.date ? c.date.year + "-" + String(c.date.month).padStart(2, "0") + "-" + String(c.date.day).padStart(2, "0") : "";
-let N4GHBUSY = false;
-async function n4ghSync(force) {
-const g = n4gh();
-if (!g.on || N4GHBUSY) return;
-if (!n4ghOk()) return;
-const d0 = n4ghData();
+let fitbitBusy = false;
+async function syncFitbit(force) {
+const g = fitbit();
+if (!g.on || fitbitBusy) return;
+if (!fitbitSignedIn()) return;
+const d0 = fitbitData();
 if (!force && d0.at && Date.now() - d0.at < 10 * 60000) return;
-N4GHBUSY = true;
+fitbitBusy = true;
 try {
 if (!g.email) {
 try {
-const u = await n4ghFetch("https://openidconnect.googleapis.com/v1/userinfo");
-if (u.email) n4ghSet({ email: u.email });
+const u = await fitbitFetch("https://openidconnect.googleapis.com/v1/userinfo");
+if (u.email) saveFitbit({ email: u.email });
 } catch (_) {}
 }
-const RT = window.N4TODAY || N4TODAY,
-end = n4add(RT, 1),
-start = n4add(RT, -13),
+const RT = TODAY,
+end = shiftDay(RT, 1),
+start = shiftDay(RT, -13),
 days = {};
 const day = iso => days[iso] || (days[iso] = {});
 for (const [type, key, f] of [
@@ -12997,13 +13085,13 @@ for (const [type, key, f] of [
 ["active-energy-burned", "activeEnergyBurned", "k"],
 ]) {
 try {
-const r = await n4ghFetch(type + "/dataPoints:dailyRollUp", {
-range: { start: n4cd(start), end: n4cd(end) },
+const r = await fitbitFetch(type + "/dataPoints:dailyRollUp", {
+range: { start: googleDate(start), end: googleDate(end) },
 windowSizeDays: 1,
 pageSize: 14,
 });
 (r.rollupDataPoints || []).forEach(x => {
-const iso = n4isoOf(x.civilStartTime);
+const iso = isoOfGoogleDate(x.civilStartTime);
 if (iso && x[key] && x[key].kcalSum != null) day(iso)[f] = Math.round(x[key].kcalSum);
 });
 } catch (e) {
@@ -13011,9 +13099,9 @@ if (e.message === "signin") throw e;
 }
 }
 try {
-const s = new Date(n4dt(n4add(RT, -2))),
-e = new Date(n4dt(end));
-const r = await n4ghFetch("active-energy-burned/dataPoints:rollUp", {
+const s = new Date(dateOf(shiftDay(RT, -2))),
+e = new Date(dateOf(end));
+const r = await fitbitFetch("active-energy-burned/dataPoints:rollUp", {
 range: { startTime: s.toISOString(), endTime: e.toISOString() },
 windowSize: "3600s",
 pageSize: 100,
@@ -13021,7 +13109,7 @@ pageSize: 100,
 (r.rollupDataPoints || []).forEach(x => {
 if (!x.startTime || !x.activeEnergyBurned) return;
 const t = new Date(x.startTime),
-iso = n4iso(t);
+iso = isoOf(t);
 const dd = day(iso);
 (dd.h || (dd.h = Array(24).fill(0)))[t.getHours()] += x.activeEnergyBurned.kcalSum || 0;
 });
@@ -13030,50 +13118,50 @@ if (e.message === "signin") throw e;
 }
 try {
 const flt = 'sleep.interval.civil_end_time >= "' + start + '" AND sleep.interval.civil_end_time < "' + end + '"';
-const r = await n4ghFetch("sleep/dataPoints?pageSize=25&filter=" + encodeURIComponent(flt));
+const r = await fitbitFetch("sleep/dataPoints?pageSize=25&filter=" + encodeURIComponent(flt));
 (r.dataPoints || []).forEach(x => {
 const s = x.sleep;
 if (!s || !s.interval || !s.summary) return;
-const iso = n4isoOf(s.interval.civilEndTime) || (s.interval.endTime ? n4iso(new Date(s.interval.endTime)) : "");
+const iso = isoOfGoogleDate(s.interval.civilEndTime) || (s.interval.endTime ? isoOf(new Date(s.interval.endTime)) : "");
 if (iso) day(iso).sl = (day(iso).sl || 0) + (+s.summary.minutesAsleep || 0);
 });
 } catch (e) {
 if (e.message === "signin") throw e;
 }
 const keep = Object.assign({}, d0.days || {}, days);
-localStorage.setItem(N4GHD_KEY, JSON.stringify({ at: Date.now(), days: keep }));
+localStorage.setItem(FITBIT_DATA_KEY, JSON.stringify({ at: Date.now(), days: keep }));
 Object.keys(days).forEach(iso => {
-if (N4DAY[iso]) delete N4DAY[iso]._kb;
+if (dayRecords[iso]) delete dayRecords[iso]._kb;
 });
-n4ghSet({ err: "" });
+saveFitbit({ err: "" });
 if (PAGE && (PAGE.kind === "n4fit" || PAGE.kind === "n4score")) renderPage(true);
 else if (!PAGE) render();
 } catch (e) {
-n4ghSet({ err: e.message === "signin" ? "" : String(e.message || e).slice(0, 120), need: e.message === "signin" });
+saveFitbit({ err: e.message === "signin" ? "" : String(e.message || e).slice(0, 120), need: e.message === "signin" });
 if (PAGE && PAGE.kind === "n4fit") renderPage(true);
 } finally {
-N4GHBUSY = false;
+fitbitBusy = false;
 }
 }
 setTimeout(() => {
-const g = n4gh();
+const g = fitbit();
 if (!g.on || !g.cid) return;
-if (n4ghOk()) return n4ghSync();
+if (fitbitSignedIn()) return syncFitbit();
 const busy = activeSession();
-if (!busy && !PAGE && (!g.tried || Date.now() - g.tried > 3 * 3600000)) n4ghSignIn(true);
+if (!busy && !PAGE && (!g.tried || Date.now() - g.tried > 3 * 3600000)) fitbitSignIn(true);
 }, 2500);
 document.addEventListener("visibilitychange", () => {
-if (document.visibilityState === "visible" && n4gh().on && n4ghOk()) n4ghSync();
+if (document.visibilityState === "visible" && fitbit().on && fitbitSignedIn()) syncFitbit();
 });
-const n4ago = t => {
+const agoText = t => {
 const m = Math.round((Date.now() - t) / 60000);
 return m < 1 ? "just now" : m < 60 ? m + " min ago" : Math.round(m / 60) + " h ago";
 };
-N4V.n4fit = () => {
-const g = n4gh(),
-d = n4ghData(),
+PAGE_VIEWS.n4fit = () => {
+const g = fitbit(),
+d = fitbitData(),
 on = !!g.on,
-ok = n4ghOk();
+ok = fitbitSignedIn();
 const status = !g.cid
 ? "Not set up yet"
 : !on
@@ -13108,7 +13196,7 @@ let h =
 '">' +
 status +
 "</span>" +
-(on && d.at ? "<small>Last synced " + n4ago(d.at) + "</small>" : "") +
+(on && d.at ? "<small>Last synced " + agoText(d.at) + "</small>" : "") +
 "</div>";
 if (!g.cid) {
 h +=
@@ -13127,14 +13215,14 @@ h +=
 "</div>";
 h +=
 '<p class="n4-sgh">Addresses to add in Google Cloud</p><div class="n4-sgp n4-fbaddr">' +
-n4row("Authorized JavaScript origin", "", "n4copy", {
+settingsRow("Authorized JavaScript origin", "", "n4copy", {
 sub: esc(location.origin),
 attr: ' data-v="' + esc(location.origin) + '"',
 right: '<span class="n4-cbtn">Copy</span>',
 }) +
-n4row("Authorized redirect URI", "", "n4copy", {
-sub: esc(n4ghRedirect()),
-attr: ' data-v="' + esc(n4ghRedirect()) + '"',
+settingsRow("Authorized redirect URI", "", "n4copy", {
+sub: esc(fitbitRedirect()),
+attr: ' data-v="' + esc(fitbitRedirect()) + '"',
 right: '<span class="n4-cbtn">Copy</span>',
 }) +
 "</div>";
@@ -13149,21 +13237,23 @@ h +=
 '</button></div><p class="n4-sgf">You sign in on Google\'s own page. NitFit never sees your password.</p>';
 else
 h +=
-'<div class="n4-fbgo"><button class="n4-edsave" data-a="n4ghSyncNow">' + (N4GHBUSY ? "Syncing..." : "Sync now") + "</button></div>";
+'<div class="n4-fbgo"><button class="n4-edsave" data-a="n4ghSyncNow">' +
+(fitbitBusy ? "Syncing..." : "Sync now") +
+"</button></div>";
 if (g.err) h += '<p class="n4-sgf n4-warn">Last try did not work: ' + esc(g.err) + "</p>";
 const days = Object.keys(d.days || {})
 .sort()
 .reverse()
 .slice(0, 7);
 if (on && days.length)
-h += n4grp(
+h += settingsGroup(
 days
 .map(iso => {
 const x = d.days[iso],
-t = n4dt(iso);
-return n4row(
-N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3),
-x.kt != null ? n4n(x.kt) + " kcal" : "--",
+t = dateOf(iso);
+return settingsRow(
+WEEKDAY_NAMES[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + MONTHS[t.getMonth()].slice(0, 3),
+x.kt != null ? settingNumber(x.kt) + " kcal" : "--",
 null,
 { sub: x.sl ? Math.floor(x.sl / 60) + "h " + (x.sl % 60) + "m sleep" : "" }
 );
@@ -13171,16 +13261,17 @@ null,
 .join(""),
 "From your Fitbit Air"
 );
-h += n4grp(
-n4row("Calories", "Training page", null) + n4row("Sleep", "Sleep card", null),
+h += settingsGroup(
+settingsRow("Calories", "Training page", null) + settingsRow("Sleep", "Sleep card", null),
 "What NitFit reads",
 "NitFit only reads. It never changes anything in your Fitbit or Google account."
 );
-h += n4grp(
-n4row("Change Client ID", "", "n4ghReset", { blue: true }) + (on ? n4row("Disconnect Fitbit", "", "n4ghOff", { blue: true }) : "")
+h += settingsGroup(
+settingsRow("Change Client ID", "", "n4ghReset", { blue: true }) +
+(on ? settingsRow("Disconnect Fitbit", "", "n4ghOff", { blue: true }) : "")
 );
 }
-return n4pg("n4fit", "Fitbit Air", h);
+return settingsPage("n4fit", "Fitbit Air", h);
 };
 ACT.n4copy = el => {
 const v = el.dataset.v;
@@ -13195,34 +13286,34 @@ haptic();
 ACT.n4ghSaveCid = () => {
 const v = ($("#n4ghcid").value || "").trim();
 if (!/^[\w-]+\.apps\.googleusercontent\.com$/.test(v)) return toast("That doesn't look like a Client ID");
-n4ghSet({ cid: v });
+saveFitbit({ cid: v });
 haptic();
 renderPage(true);
 };
 ACT.n4ghConnect = () => {
 haptic();
-n4ghSignIn(false);
+fitbitSignIn(false);
 };
 ACT.n4ghSyncNow = () => {
 haptic();
-n4ghSync(true);
+syncFitbit(true);
 renderPage(true);
 };
 ACT.n4ghReset = () => {
-localStorage.removeItem(N4GH_KEY);
+localStorage.removeItem(FITBIT_KEY);
 haptic();
 renderPage(true);
 };
 ACT.n4ghOff = () => {
-const g = n4gh();
+const g = fitbit();
 if (g.tok)
 fetch("https://oauth2.googleapis.com/revoke?token=" + encodeURIComponent(g.tok), {
 method: "POST",
 headers: { "Content-Type": "application/x-www-form-urlencoded" },
 }).catch(() => {});
-n4ghSet({ tok: null, exp: 0, on: false, need: false, email: null });
-localStorage.removeItem(N4GHD_KEY);
-Object.values(N4DAY).forEach(r => {
+saveFitbit({ tok: null, exp: 0, on: false, need: false, email: null });
+localStorage.removeItem(FITBIT_DATA_KEY);
+Object.values(dayRecords).forEach(r => {
 delete r._kb;
 });
 haptic();
@@ -13266,7 +13357,7 @@ function lastFinishedBefore(d) {
 const l = sessionsSorted().filter(s => s.endTs && s.d < d);
 return l.length ? l[l.length - 1] : null;
 }
-const MPIC = [
+const MUSCLES_WITH_PICTURE = [
 "Abs",
 "Adductors",
 "Biceps",
@@ -13286,15 +13377,15 @@ const MPIC = [
 "Triceps",
 "Upper Back",
 ];
-const mThumbSrc = m =>
+const muscleThumbSrc = m =>
 m === "Neck"
 ? "pictures/muscles-small/Neck.webp"
-: MPIC.includes(m)
+: MUSCLES_WITH_PICTURE.includes(m)
 ? "pictures/muscles-small/" + encodeURIComponent(m) + ".webp"
-: MPIC.includes(MPART[m])
-? "pictures/muscles-small/" + encodeURIComponent(MPART[m]) + ".webp"
+: MUSCLES_WITH_PICTURE.includes(MUSCLE_PICTURE_OF[m])
+? "pictures/muscles-small/" + encodeURIComponent(MUSCLE_PICTURE_OF[m]) + ".webp"
 : "pictures/muscles-small/No%20muscle.webp";
-const MPART = {
+const MUSCLE_PICTURE_OF = {
 "Upper Chest": "Chest",
 "Mid Chest": "Chest",
 "Lower Chest": "Chest",
@@ -13311,19 +13402,19 @@ exId === "neck_ext"
 ? "pictures/muscles-small/Neck.webp"
 : EXMAP[exId]
 ? "pictures/exercises-small/" + exId + ".webp"
-: mThumbSrc(tagsOf(exId)[0]);
+: muscleThumbSrc(tagsOf(exId)[0]);
 function thumbFor(exId) {
 return '<img class="ti" loading="lazy" decoding="async" alt="" src="' + exThumbSrc(exId) + '">';
 }
 function muscleThumb(m) {
-return '<img class="ti" loading="lazy" decoding="async" alt="" src="' + mThumbSrc(m) + '">';
+return '<img class="ti" loading="lazy" decoding="async" alt="" src="' + muscleThumbSrc(m) + '">';
 }
 function rirFor(ex, it, week, n) {
 const d = rirTargets(ex, it, week, n);
 if (it.rirs) for (let k = 0; k < n; k++) if (it.rirs[k] != null) d[k] = it.rirs[k];
 return d;
 }
-const START = {
+const START_WEIGHTS = {
 squat: 40,
 smith_squat: 30,
 leg_press: 60,
@@ -13378,7 +13469,7 @@ rev_pec_deck: 20,
 face_pull: 15,
 cable_crunch: 25,
 };
-const TGT = {};
+const targetsCache = {};
 function rowsFor(sess, i) {
 const it = sess.items[i],
 ex0 = exFor(it);
@@ -13386,26 +13477,26 @@ if (!ex0) return null;
 const key = sess.id + ":" + i + ":" + it.ex + ":" + it.n + ":" + (it.r || ex0.r).join("-");
 const week = programWeek(sess.d),
 day = brainDay(sess.d);
-if (!TGT[key]) {
+if (!targetsCache[key]) {
 const rt0 = brainRir(rirFor(ex0, it, week, it.n), ex0, sess.d);
 const prev = lastFinishedBefore(sess.d),
 gap = prev ? daysBetween(prev.d, sess.d) : 0;
 let b = brainTargetCtx(ex0, brainHist(it.ex, sess.id), { sets: it.n, gap, light: !!it.light, rirT: rt0, d: sess.d, day });
-if (b.kg == null && ex0.eq !== "bw" && START[it.ex])
+if (b.kg == null && ex0.eq !== "bw" && START_WEIGHTS[it.ex])
 b = Object.assign({}, b, {
-kg: START[it.ex],
+kg: START_WEIGHTS[it.ex],
 guess: true,
 reason:
 (brainDayNote(sess.d) ? brainDayNote(sess.d) + " " : "") +
 "First time on this one. Start at " +
-fmtKg(START[it.ex]) +
+fmtKg(START_WEIGHTS[it.ex]) +
 " kg" +
 (ex0.eq === "db" ? " in each hand" : "") +
 " and stop with 2 to 3 reps left. If that is clearly too light or too heavy, type what you really used and the next sets fix themselves.",
 });
-TGT[key] = b;
+targetsCache[key] = b;
 }
-const base = TGT[key],
+const base = targetsCache[key],
 ex = base.r ? Object.assign({}, ex0, { r: base.r }) : ex0; // a 4-week rep range after a plateau (T18)
 const rirT = brainRir(rirFor(ex, it, week, it.n), ex, sess.d),
 logged = loggedByIdx(sess, it.ex);
@@ -13439,7 +13530,7 @@ if (st.tKg != null) r.kg = st.tKg;
 }
 return;
 }
-const D = DRAFT[sess.id + ":" + i + ":" + k] || {},
+const D = typedSets[sess.id + ":" + i + ":" + k] || {},
 typed = ex.eq === "bw" ? null : numIn(D.kg),
 own = typed != null && typed > 0 && typed !== r.kg;
 if (own) r.kg = typed;
@@ -13574,14 +13665,14 @@ return sessionsSorted().filter(s => s.endTs && sessionSets(s.id).length);
 function setsIn(from, to, filter) {
 return Object.values(S.sets).filter(x => !x.w && x.d >= from && x.d <= to && (!filter || filter(x)));
 }
-const SES_AWAY = 45 * 60000;
+const AWAY_AFTER = 45 * 60000;
 function sesTime(s) {
 const t = sessionAllSets(s.id)
 .map(x => Date.parse(x.ts))
 .filter(v => v > 0)
 .sort((a, b) => a - b);
 let ms = 0;
-for (let i = 1; i < t.length; i++) if (t[i] - t[i - 1] <= SES_AWAY) ms += t[i] - t[i - 1];
+for (let i = 1; i < t.length; i++) if (t[i] - t[i - 1] <= AWAY_AFTER) ms += t[i] - t[i - 1];
 if (t.length) ms = Math.max(60000, ms); // one set: a minute
 const a = t.length ? new Date(t[0]).toISOString() : s.startTs;
 return { ms, a, b: t.length ? new Date(t[t.length - 1]).toISOString() : a };
@@ -13613,7 +13704,7 @@ machine: "Machine",
 plate: "Plate-loaded machine",
 smith: "Smith machine",
 };
-const IWSH = [
+const SHORT_NAMES = [
 [/\bone[- ]arm\b/i, "1-arm"],
 [/\bsingle[- ]arm\b/i, "1-arm"],
 [/\bsingle[- ]leg\b/i, "1-leg"],
@@ -13627,11 +13718,11 @@ const IWSH = [
 [/\bstanding\s+/i, ""],
 [/\bseated\s+/i, ""],
 ];
-function iwNmS(n, max) {
+function shortName(n, max) {
 n = String(n || "");
 max = max || 18;
 if (n.length <= max) return n;
-for (const [re, to] of IWSH) {
+for (const [re, to] of SHORT_NAMES) {
 if (n.length <= max) break;
 n = n
 .replace(re, to)
@@ -13640,8 +13731,8 @@ n = n
 }
 return n.charAt(0).toUpperCase() + n.slice(1);
 }
-const iwSR = (z, bw) => (bw ? (z.reps || 0) + "R" : fmtKg(z.kg || 0) + " kg × " + (z.reps || 0) + "R");
-const iwKind = (s, i) => {
+const setText = (z, bw) => (bw ? (z.reps || 0) + "R" : fmtKg(z.kg || 0) + " kg × " + (z.reps || 0) + "R");
+const exerciseKind = (s, i) => {
 const dk = s.dayKey || "";
 if (dk.startsWith("chest")) return "chest";
 if (dk.startsWith("back")) return "back";
@@ -13654,8 +13745,8 @@ return ["Quads", "Hamstrings", "Glutes", "Calves", "Adductors", "Abductors"].inc
 ? "chest"
 : "back";
 };
-const w5mk = (v, m) => "pictures/body/mask-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png"; // one mask per muscle and side
-const W5VIEW = {
+const bodyMaskSrc = (v, m) => "pictures/body/mask-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png"; // one mask per muscle and side
+const BODY_VIEWS = {
 front: [
 "Chest",
 "Traps",
@@ -13687,11 +13778,11 @@ back: [
 "Calves",
 ],
 };
-function w5weekStart(d) {
-const mon = n4c().wkStart === "mon";
+function weekStartDate(d) {
+const mon = homeSettings().wkStart === "mon";
 return addDays(d, -((dow(d) + (mon ? 6 : 0)) % 7));
 }
-function w7kind(k) {
+function pictureKindOf(k) {
 if (!k || !DAYS[k]) return "rest";
 const c = DAYS[k].cool || "";
 if (c === "back" || c === "chest" || c === "legs") return c;
@@ -13707,8 +13798,8 @@ B = sum(["Lats", "Upper Back", "Rear Delts", "Traps", "Lower Back"]),
 C = sum(["Chest", "Biceps", "Triceps", "Front Delts"]);
 return L >= B && L >= C ? "legs" : B >= C ? "back" : "chest";
 }
-function w7pic(k) {
-const kind = w7kind(k);
+function dayPictureName(k) {
+const kind = pictureKindOf(k);
 if (kind === "rest") return "rest";
 let key = kind;
 if (kind === "legs") {
@@ -13720,64 +13811,64 @@ key = k === "legsA" || k === "legsB" ? k : f === "Hamstrings" || f === "Glutes" 
 const abs = planFor(k).some(it => ["Abs", "Obliques"].includes(tagsOf(it.ex)[0]));
 return key + (abs && (key === "chest" || key === "legsA") ? "-abs" : "");
 }
-const w7img = k => "pictures/workout-cards/" + w7pic(k) + ".webp";
-const W7MOON =
+const dayPictureSrc = k => "pictures/workout-cards/" + dayPictureName(k) + ".webp";
+const MOON_ICON =
 '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" fill="currentColor"/></svg>';
-const W7CAL =
+const CALENDAR_ICON =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.7" y="4.9" width="16.6" height="15.2" rx="3"/><path d="M3.7 9.6h16.6M8 3.2v3.2M16 3.2v3.2"/><g fill="currentColor" stroke="none"><circle cx="8.2" cy="13.2" r="1"/><circle cx="12" cy="13.2" r="1"/><circle cx="15.8" cy="13.2" r="1"/><circle cx="8.2" cy="16.6" r="1"/><circle cx="12" cy="16.6" r="1"/></g></svg>';
-const W7PLUS =
+const ADD_ICON =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4.8v14.4M4.8 12h14.4"/></svg>';
-const W7SUNRISE =
+const SUNRISE_ICON =
 '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.6a5 5 0 0 0-5 5h10a5 5 0 0 0-5-5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17.6h18M6 20.4h12M12 3.4v2.8M4.6 8.4l1.9 1.6M19.4 8.4l-1.9 1.6"/></g></svg>';
-const W7SUN =
+const SUN_ICON =
 '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></g></svg>';
-function w7restIcon() {
+function restDayIcon() {
 const h = new Date().getHours();
-return h >= 5 && h < 12 ? ["sunrise", W7SUNRISE] : h >= 12 && h < 18 ? ["sun", W7SUN] : ["moon", W7MOON];
+return h >= 5 && h < 12 ? ["sunrise", SUNRISE_ICON] : h >= 12 && h < 18 ? ["sun", SUN_ICON] : ["moon", MOON_ICON];
 }
-const W7AMB = { back: "98 86 255", chest: "232 40 96", legs: "236 128 28", rest: "150 150 160" };
-const W7PICS = [];
-let W7WARM = 0;
-function w7warm() {
-if (W7WARM++) return;
+const KIND_LIGHT = { back: "98 86 255", chest: "232 40 96", legs: "236 128 28", rest: "150 150 160" };
+const dayPictures = [];
+let dayPicturesWarm = 0;
+function warmDayPictures() {
+if (dayPicturesWarm++) return;
 ["back", "chest", "chest-abs", "legsA", "legsA-abs", "legsB"].forEach(n => {
 const im = new Image();
 im.src = "pictures/workout-cards/" + n + ".webp";
-W7PICS.push(im);
+dayPictures.push(im);
 if (im.decode) im.decode().catch(() => {});
 });
 }
-setTimeout(w7warm, 900);
+setTimeout(warmDayPictures, 900);
 setTimeout(() => {
 ["front", "back"].forEach(v =>
 ["dark.webp", "lit.webp"]
 .map(x => "pictures/body/" + v + "-" + x)
-.concat(W5VIEW[v].map(m => w5mk(v, m)))
+.concat(BODY_VIEWS[v].map(m => bodyMaskSrc(v, m)))
 .forEach(u => {
 const im = new Image();
 im.src = u;
-W7PICS.push(im);
+dayPictures.push(im);
 })
 );
 }, 2500);
-const W7OPEN_H = 330,
-W7PEEK = 54,
-W7SH = 104,
-W7GAP = 12;
-let W7OPEN = 0,
-W7KEY = "",
-W7T = 0,
-W7BLOCK = 0,
-W7FOLD = false,
-W7LAST = { t: 0, i: -1 },
-W7PEND = 0;
+const OPEN_CARD_HEIGHT = 330,
+CARD_PEEK = 54,
+LAST_CARD_HEIGHT = 104,
+CARD_GAP = 12;
+let openDayCard = 0,
+walletKey = "",
+dayCardTimer = 0,
+ignoreTapsUntil = 0,
+walletFolded = false,
+lastCardTap = { t: 0, i: -1 },
+pendingCardTap = 0;
 document.addEventListener(
 "click",
 e => {
 const b = e.target.closest && e.target.closest('[data-a="tab"]');
 if (b && b.dataset.tab !== "workout") {
-W7FOLD = false;
-W7OPEN = 0;
+walletFolded = false;
+openDayCard = 0;
 }
 },
 true
@@ -13785,14 +13876,14 @@ true
 document.addEventListener(
 "click",
 e => {
-if (W7BLOCK && Date.now() - W7BLOCK < 450) {
+if (ignoreTapsUntil && Date.now() - ignoreTapsUntil < 450) {
 e.stopPropagation();
 e.preventDefault();
 }
 },
 true
 );
-function w7days() {
+function walletDays() {
 const d = today(),
 act = activeSession();
 const s0 = d,
@@ -13804,14 +13895,14 @@ k = Q ? Q[i] : dayKeyFor(x);
 const when = x === d ? "Today" : x === addDays(d, 1) ? "Tomorrow" : WEEKDAYS[dow(x)];
 if (i === 0 && act) {
 const ak = act.dayKey && DAYS[act.dayKey] ? act.dayKey : null;
-out.push({ x, k: ak, kind: ak ? w7kind(ak) : "rest", when, title: act.name, eb: "In progress", live: 1 });
+out.push({ x, k: ak, kind: ak ? pictureKindOf(ak) : "rest", when, title: act.name, eb: "In progress", live: 1 });
 if (ak === k) continue;
 } // a workout from another day in progress no longer hides today's card
-out.push({ x, k, kind: w7kind(k), when, title: k ? DAYS[k].name : "Rest day", eb: when });
+out.push({ x, k, kind: pictureKindOf(k), when, title: k ? DAYS[k].name : "Rest day", eb: when });
 }
 return out;
 }
-function w7card(c, i) {
+function dayCardHtml(c, i) {
 let btn;
 const pl = '<i class="w7-pl">' + ICON.play + "</i>";
 if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + pl + "Resume</button>";
@@ -13821,14 +13912,14 @@ btn =
 '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + ICON.plus + "</i>Empty workout</button>";
 const art = c.k
 ? '<div class="w7-glow"></div><img class="w7-art' +
-(w7pic(c.k).startsWith("legs") ? " w7-artl" : "") +
+(dayPictureName(c.k).startsWith("legs") ? " w7-artl" : "") +
 '" alt="" decoding="' +
-(i === W7OPEN ? "sync" : "async") +
+(i === openDayCard ? "sync" : "async") +
 '" src="' +
-w7img(c.k) +
+dayPictureSrc(c.k) +
 '">'
 : (() => {
-const r = w7restIcon();
+const r = restDayIcon();
 return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>";
 })();
 return (
@@ -13859,34 +13950,34 @@ btn +
 "</div></div>"
 );
 }
-function vWorkout5() {
-const days = w7days(),
+function workoutTabHtml() {
+const days = walletDays(),
 key = days[0].x + days.map(c => c.k || "r").join("");
-if (key !== W7KEY) {
-W7KEY = key;
-W7OPEN = 0;
+if (key !== walletKey) {
+walletKey = key;
+openDayCard = 0;
 }
 let h =
 '<div class="n4-dhead"><h1 class="n4-lt">Workout</h1><div class="w7-hb"><button class="w5-ib press" data-a="n4cal" aria-label="Calendar">' +
-W7CAL +
+CALENDAR_ICON +
 '</button><button class="w5-ib press" data-a="w7plus" aria-label="New">' +
-W7PLUS +
+ADD_ICON +
 "</button></div></div>";
-const pos = w7pos(days.length);
+const pos = walletPositions(days.length);
 h +=
 '<div class="w7-amb" id="w7amb">' +
-Object.keys(W7AMB)
-.map(k => '<i data-k="' + k + '"' + (k === days[W7OPEN].kind ? ' class="on"' : "") + ' style="--a:' + W7AMB[k] + '"></i>')
+Object.keys(KIND_LIGHT)
+.map(k => '<i data-k="' + k + '"' + (k === days[openDayCard].kind ? ' class="on"' : "") + ' style="--a:' + KIND_LIGHT[k] + '"></i>')
 .join("") +
 "</div>";
-w7warm();
+warmDayPictures();
 h +=
 '<div class="w7-wal" id="w7wal" style="height:' +
 pos.h +
 'px">' +
 days
 .map((c, i) =>
-w7card(c, i).replace(
+dayCardHtml(c, i).replace(
 'class="w7-c ',
 'style="transform:translateY(' +
 pos.t[i] +
@@ -13895,7 +13986,7 @@ pos.hh[i] +
 "px;z-index:" +
 (i + 1) +
 '" class="w7-c ' +
-(i === W7OPEN && !W7FOLD ? "w7-open " : "") +
+(i === openDayCard && !walletFolded ? "w7-open " : "") +
 (i === days.length - 1 ? "w7-last " : "")
 )
 )
@@ -13903,90 +13994,90 @@ pos.hh[i] +
 "</div>";
 return '<div class="n4 w7x">' + h + "</div>";
 }
-function w7pos(n) {
+function walletPositions(n) {
 const t = [],
 hh = [];
 let y = 0;
 for (let i = 0; i < n; i++) {
 t.push(y);
-const open = i === W7OPEN && !W7FOLD;
-hh.push(open ? W7OPEN_H : i === n - 1 ? W7SH : Math.min(W7OPEN_H, W7PEEK * (n - 1 - i) + 60));
-y += open ? W7OPEN_H + W7GAP : W7PEEK;
+const open = i === openDayCard && !walletFolded;
+hh.push(open ? OPEN_CARD_HEIGHT : i === n - 1 ? LAST_CARD_HEIGHT : Math.min(OPEN_CARD_HEIGHT, CARD_PEEK * (n - 1 - i) + 60));
+y += open ? OPEN_CARD_HEIGHT + CARD_GAP : CARD_PEEK;
 }
 const last = n - 1;
 return { t, hh, h: t[last] + hh[last] };
 }
-function w7lay() {
+function layWallet() {
 const w = document.getElementById("w7wal");
 if (!w) return;
 const cs = [...w.querySelectorAll(".w7-c")],
-p = w7pos(cs.length);
+p = walletPositions(cs.length);
 w.classList.add("w7-anim");
 cs.forEach((c, i) => {
 c.style.transform = "translateY(" + p.t[i] + "px)";
 c.style.height = p.hh[i] + "px";
-c.classList.toggle("w7-open", i === W7OPEN && !W7FOLD);
+c.classList.toggle("w7-open", i === openDayCard && !walletFolded);
 });
-w.classList.toggle("w7-folded", W7FOLD);
+w.classList.toggle("w7-folded", walletFolded);
 w.style.height = p.h + "px";
 const a = document.getElementById("w7amb");
 if (a) {
-const k = cs[W7OPEN].className.match(/w7-(back|chest|legs|rest)/);
+const k = cs[openDayCard].className.match(/w7-(back|chest|legs|rest)/);
 a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest")));
 }
 const m = $("#main"),
 r = w.getBoundingClientRect(),
-top = r.top + p.t[W7OPEN],
-over = top + W7OPEN_H - (innerHeight - 110);
-if (m && !W7FOLD && (top < 90 || over > 0)) m.scrollTo({ top: m.scrollTop + (top < 90 ? top - 100 : over), behavior: "smooth" });
+top = r.top + p.t[openDayCard],
+over = top + OPEN_CARD_HEIGHT - (innerHeight - 110);
+if (m && !walletFolded && (top < 90 || over > 0)) m.scrollTo({ top: m.scrollTop + (top < 90 ? top - 100 : over), behavior: "smooth" });
 }
 ACT.w7tap = el => {
 const i = +el.dataset.i,
 now = Date.now();
-if (now - W7LAST.t < 380 && W7LAST.i === i) {
-clearTimeout(W7PEND);
-W7LAST = { t: 0, i: -1 };
-W7BLOCK = now;
-if (!W7FOLD) {
+if (now - lastCardTap.t < 380 && lastCardTap.i === i) {
+clearTimeout(pendingCardTap);
+lastCardTap = { t: 0, i: -1 };
+ignoreTapsUntil = now;
+if (!walletFolded) {
 haptic();
-W7FOLD = true;
-W7T = now;
-w7lay();
+walletFolded = true;
+dayCardTimer = now;
+layWallet();
 }
 return;
 }
-W7LAST = { t: now, i };
-if (W7FOLD) {
+lastCardTap = { t: now, i };
+if (walletFolded) {
 haptic();
-W7FOLD = false;
-W7OPEN = i;
-W7T = now;
-w7lay();
+walletFolded = false;
+openDayCard = i;
+dayCardTimer = now;
+layWallet();
 return;
 }
-if (i === W7OPEN && now - W7T < 420) return;
-if (i === W7OPEN) {
+if (i === openDayCard && now - dayCardTimer < 420) return;
+if (i === openDayCard) {
 if (!el.dataset.day) return;
-clearTimeout(W7PEND);
-W7BLOCK = now;
-W7LAST = { t: 0, i: -1 };
+clearTimeout(pendingCardTap);
+ignoreTapsUntil = now;
+lastCardTap = { t: 0, i: -1 };
 ACT.preview(el);
 return;
 }
 haptic();
-W7OPEN = i;
-W7T = now;
-w7lay();
+openDayCard = i;
+dayCardTimer = now;
+layWallet();
 };
 ACT.w7start = el => {
-if (Date.now() - W7T < 420) return ACT.w7tap(el.closest(".w7-c")); // the second tap of a double tap
-if (W7FOLD) return;
-W7T = W7BLOCK = Date.now();
+if (Date.now() - dayCardTimer < 420) return ACT.w7tap(el.closest(".w7-c")); // the second tap of a double tap
+if (walletFolded) return;
+dayCardTimer = ignoreTapsUntil = Date.now();
 if (el.dataset.live) return ACT.resume();
 if (el.dataset.empty) return ACT.emptyWorkout();
 ACT.w5go(el);
 };
-const w7row = (icon, title, sub, act, extra) =>
+const plusSheetRow = (icon, title, sub, act, extra) =>
 '<button class="w7s-r press" data-a="' +
 act +
 '"' +
@@ -14001,16 +14092,16 @@ title +
 ICON.chevCard +
 "</button>";
 ACT.w7plus = () => {
-const c = w7days()[W7OPEN],
-dk = c && !c.live && c.k && DAYS[c.k] && !W7FOLD ? c.k : null;
+const c = walletDays()[openDayCard],
+dk = c && !c.live && c.k && DAYS[c.k] && !walletFolded ? c.k : null;
 openSheet(
 "New",
 "",
 '<div class="w7s-g">' +
-w7row(ICON.dumbbell, "New workout", "Start empty and add exercises", "emptyWorkout") +
-(dk ? w7row(ICON.addExercise, "Add exercise", "Adds it to " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "") +
-w7row(ICON.list, "Exercises", "Everything you trained, by day, week and month", "w7exlist") +
-w7row(ICON.calendar, "Train a different day", "Pick any day from your plan", "pickDay") +
+plusSheetRow(ICON.dumbbell, "New workout", "Start empty and add exercises", "emptyWorkout") +
+(dk ? plusSheetRow(ICON.addExercise, "Add exercise", "Adds it to " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "") +
+plusSheetRow(ICON.list, "Exercises", "Everything you trained, by day, week and month", "w7exlist") +
+plusSheetRow(ICON.calendar, "Train a different day", "Pick any day from your plan", "pickDay") +
 "</div>",
 { ios: true }
 );
@@ -14025,7 +14116,7 @@ e.preventDefault();
 ACT.w7tap(e.target);
 }
 });
-const W8CD = {
+const countdown = {
 back: ["#A99BFF", "#6A58FF", "#2A2366"],
 chest: ["#FF7A9A", "#FF2D5A", "#5C1024"],
 legs: ["#FFC75A", "#FF9500", "#5E3606"],
@@ -14038,11 +14129,11 @@ if (!dk || !DAYS[dk]) return;
 if (document.querySelector(".w8-cd")) return;
 haptic();
 try {
-iwUnlockAudio();
+unlockAudio();
 ensureAudio();
 } catch (_) {}
-const kind = w7kind(dk),
-col = W8CD[kind] || W8CD.rest,
+const kind = pictureKindOf(dk),
+col = countdown[kind] || countdown.rest,
 R = 112,
 C = 2 * Math.PI * R,
 GAP = 0,
@@ -14109,7 +14200,7 @@ const FREEZE = /[?&]dev\b/.test(location.search) ? +(new URLSearchParams(locatio
 const go = () => {
 if (done) return;
 done = true;
-cdTone(true);
+countdownTone(true);
 ov.classList.add("w8-out");
 setTimeout(() => ov.remove(), 380);
 ACT.start({ dataset: { day: dk } });
@@ -14122,7 +14213,7 @@ void num.offsetWidth;
 num.textContent = String(n);
 num.classList.add("w8-in");
 haptic();
-if (!FREEZE) cdTone(false);
+if (!FREEZE) countdownTone(false);
 };
 requestAnimationFrame(() => {
 ov.classList.add("w8-on");
@@ -14152,15 +14243,15 @@ requestAnimationFrame(frame);
 };
 ACT.resume = () => {
 const m = $("#mini"),
-from = !PAGE && !iwReduce() ? iwRectOf(m) : null; // the workout grows out of the small bar
+from = !PAGE && !reducedMotion() ? rectOf(m) : null; // the workout grows out of the small bar
 if (from) $("#page").classList.add("vup");
 closeSheet();
 closeDialog();
-STACK = [];
+pageStack = [];
 PAGE = { kind: "log" };
-LOGI = null;
+openExercise = null;
 renderPage();
-if (from && PAGE) iwRise(from, m);
+if (from && PAGE) growFromMini(from, m);
 };
 ACT.start = el => {
 if (activeSession()) return ACT.resume();
@@ -14169,9 +14260,9 @@ d = today();
 addEvent("session.started", { v2: 1, dayKey: dk, name: dayFull(dk), items: itemsForDay(dk, d) });
 haptic();
 closeSheet();
-STACK = [];
+pageStack = [];
 PAGE = { kind: "log" };
-LOGI = -1;
+openExercise = -1;
 $("#page").scrollTop = 0;
 renderPage();
 };
@@ -14179,19 +14270,19 @@ ACT.emptyWorkout = () => {
 if (activeSession()) return ACT.resume();
 addEvent("session.started", { v2: 1, dayKey: null, name: "Empty Workout", items: [] });
 closeSheet();
-STACK = [];
+pageStack = [];
 PAGE = { kind: "log" };
-LOGI = 0;
+openExercise = 0;
 renderPage();
 ACT.addEx();
 };
-function vPreview(dk) {
+function dayPreviewHtml(dk) {
 const d = today(),
 items = itemsForDay(dk, d),
 lab = ssLabels(items),
 wk = programWeek(d),
-kind = iwKindDk(dk) || "chest",
-C = IWC[kind];
+kind = kindOfDayKey(dk) || "chest",
+C = KIND_COLORS[kind];
 const mus = {};
 let sets = 0;
 items.forEach(it => {
@@ -14202,7 +14293,7 @@ sets += it.n;
 const mins = 10 + Math.round(items.reduce((a, it) => a + it.n * (((getEx(it.ex) || {}).rest || 90) + 45), 0) / 60) + 5;
 const act = activeSession(),
 mine = act && act.dayKey === dk,
-art = w7img(dk);
+art = dayPictureSrc(dk);
 const wd = new Date().toLocaleDateString("en-US", { weekday: "long" });
 let h = '<div class="dp kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
 h +=
@@ -14262,7 +14353,7 @@ dk +
 '"><span class="dp-n">' +
 tag +
 '</span><span class="dp-t"><b>' +
-esc(iwNmS(ex.n, 30)) +
+esc(shortName(ex.n, 30)) +
 "</b><span>" +
 esc(tagsOf(it.ex).slice(0, 2).join(", ")) +
 "</span></span>" +
@@ -14282,11 +14373,15 @@ kind +
 : '<button class="dp-btn soft" data-a="resume">Resume ' + esc(act.name) + "</button>"
 : '<button class="dp-btn" data-a="start" data-day="' + dk + '">Start Workout</button>') +
 "</div></div>";
-return n6dye(h, PAGE);
+return dyeCard(h, PAGE);
 }
 ACT.addExDay = el => {
-PENDING = { kind: "add", i: null, day: el.dataset.day };
-openSheet("Add Exercise", "Adds it to " + DAYS[el.dataset.day].name, pickerHtml("picked"), { tall: true, ios: true, right: XP_PLUS });
+pendingPick = { kind: "add", i: null, day: el.dataset.day };
+openSheet("Add Exercise", "Adds it to " + DAYS[el.dataset.day].name, pickerHtml("picked"), {
+tall: true,
+ios: true,
+right: NEW_EXERCISE_BUTTON,
+});
 };
 ACT.prevMenu = el => {
 const dk = el.dataset.day;
@@ -14315,12 +14410,16 @@ ACT.preview = el => {
 if (!el.dataset.day) return;
 openPage({ kind: "preview", dayKey: el.dataset.day });
 };
-const IWC = { chest: ["#FF7A9A", "#FF2D5A", "#5C1024"], back: ["#A99BFF", "#6A58FF", "#2A2366"], legs: ["#FFC75A", "#FF9500", "#5E3606"] };
-const iwHero = id => (FOCUS[id] ? "pictures/exercises/" + id + ".webp" : exThumbSrc(id));
-const iwRir = v => (v == null ? "" : v <= 0 ? "F" : v >= 6 ? "6+" : String(v));
-const iwRirC = v => (v == null ? "" : v <= 1 ? "rr" : v <= 4 ? "ry" : "rg");
-const iwE1 = (kg, reps) => (kg || 0) * (1 + reps / 30);
-function iwRing(sz, w, fr, C) {
+const KIND_COLORS = {
+chest: ["#FF7A9A", "#FF2D5A", "#5C1024"],
+back: ["#A99BFF", "#6A58FF", "#2A2366"],
+legs: ["#FFC75A", "#FF9500", "#5E3606"],
+};
+const heroPicture = id => (FOCUS[id] ? "pictures/exercises/" + id + ".webp" : exThumbSrc(id));
+const rirText = v => (v == null ? "" : v <= 0 ? "F" : v >= 6 ? "6+" : String(v));
+const rirClass = v => (v == null ? "" : v <= 1 ? "rr" : v <= 4 ? "ry" : "rg");
+const estimatedMax = (kg, reps) => (kg || 0) * (1 + reps / 30);
+function smallRing(sz, w, fr, C) {
 const r = (sz - w) / 2,
 L = 2 * Math.PI * r,
 c = sz / 2;
@@ -14361,26 +14460,26 @@ c +
 ')"/></svg>'
 );
 }
-function iwScore(s) {
+function exerciseScore(s) {
 const plan = s.items.reduce((a, it) => a + (it.n || 0), 0),
 done = sessionSets(s.id).length;
 return plan ? Math.min(1, done / plan) : 0;
 }
-let IWPG = 0,
-IWTAP = { k: null, t: 0 },
-IWDIR = 0;
-function iwCur(s, i) {
+let exercisePart = 0,
+lastSetTap = { k: null, t: 0 },
+flipDirection = 0;
+function currentSet(s, i) {
 const it = s.items[i],
 R = rowsFor(s, i);
 if (!R) return null;
 for (let k = 0; k < R.rows.length; k++) {
-const pl = IWDROP[s.id + ":" + i + ":" + k];
-if (R.logged[k] && pl && pl.length) return { k, d: iwDropsLogged(s, i, k).length };
+const pl = plannedDrops[s.id + ":" + i + ":" + k];
+if (R.logged[k] && pl && pl.length) return { k, d: loggedDrops(s, i, k).length };
 }
 for (let k = 0; k < R.rows.length; k++) if (!R.logged[k]) return { k, d: -1 };
 return null;
 }
-function iwDropsLogged(s, i, k) {
+function loggedDrops(s, i, k) {
 const it = s.items[i],
 w = warmLogged(s, it.ex),
 out = [];
@@ -14390,7 +14489,7 @@ if (n >= 100 && Math.floor((n - 100) / 10) === k) out.push(w[x]);
 });
 return out.sort((a, b) => a.idx - b.idx);
 }
-function iwAst(s, i, R) {
+function bestMark(s, i, R) {
 const h = brainHist(s.items[i].ex, s.id),
 last = h[h.length - 1];
 if (!last) return null; // real workouts only, like the brain
@@ -14409,41 +14508,41 @@ why: "Beat last time: " + p.reps + " reps" + (p.kg ? " at " + fmtKg(p.kg) + " kg
 }
 return null;
 }
-function vExPage(s, i, kind) {
-kind = kind || iwKind(s, i);
+function exerciseHtml(s, i, kind) {
+kind = kind || exerciseKind(s, i);
 const it = s.items[i],
 R = rowsFor(s, i);
 if (!R) return "";
-iwAutoDrop(s, i, R);
+planDropsFromBrain(s, i, R);
 const ex = R.ex,
 bw = ex.eq === "bw",
 lab = ssLabels(s.items)[i],
 rirOn = setOn("rirTrack"),
-cur = iwCur(s, i),
-ast = iwAst(s, i, R);
+cur = currentSet(s, i),
+ast = bestMark(s, i, R);
 if (0) {
-const L = IWLOAD[it.ex],
-kind = iwLoadKind(ex);
+const L = LOADABLE_EXERCISES[it.ex],
+kind = loadKindOf(ex);
 if (L && L.sid === s.id && kind) {
-const tot = kind === "db" ? L.db : kind === "stack" ? L.st : (L.bar || 0) + iwSum(L.L) + iwSum(L.R);
+const tot = kind === "db" ? L.db : kind === "stack" ? L.st : (L.bar || 0) + sumOf(L.L) + sumOf(L.R);
 if (tot != null)
 R.rows.forEach((r, k) => {
 const key = s.id + ":" + i + ":" + k;
-if (R.logged[k] || (DRAFT[key] && DRAFT[key].kg != null && DRAFT[key].kg !== "")) return;
-(DRAFT[key] = DRAFT[key] || {}).kg = String(tot);
+if (R.logged[k] || (typedSets[key] && typedSets[key].kg != null && typedSets[key].kg !== "")) return;
+(typedSets[key] = typedSets[key] || {}).kg = String(tot);
 });
 }
 }
 const wk = s.id + ":" + i,
-warm = !!WARM[wk],
+warm = !!warmTicks[wk],
 wsets = !bw && R.rows[0] && R.rows[0].kg ? warmupSets(ex, R.rows[0].kg) : [],
 wl = warmLogged(s, it.ex);
 let h =
 '<div class="iw-mc kd-' +
 kind +
-(IWDIR ? " in" + (IWDIR > 0 ? "r" : "l") : "") +
+(flipDirection ? " in" + (flipDirection > 0 ? "r" : "l") : "") +
 '"><img src="' +
-iwHero(it.ex) +
+heroPicture(it.ex) +
 '" alt="" loading="eager" decoding="sync" fetchpriority="high" onerror="this.onerror=null;this.src=\'' +
 exThumbSrc(it.ex) +
 '\'"><div class="tx">' +
@@ -14466,7 +14565,7 @@ ICON.info +
 (wsets.length && i < 3
 ? '<button class="' + (warm ? "on" : "") + '" data-a="warm" data-i="' + i + '">' + ICON.flame + "Warm Up</button>"
 : "") +
-iwChipsMore(s, i, it) +
+chipRow(s, i, it) +
 "</div>";
 if (it.tip)
 h +=
@@ -14503,8 +14602,8 @@ if (warm && wsets.length) h += '<div class="iw-wsep"><span>Work sets</span></div
 R.rows.forEach((r, k) => {
 const st = R.logged[k],
 dk = s.id + ":" + i + ":" + k,
-dr = DRAFT[dk] || {},
-pr = PENDRIR[dk],
+dr = typedSets[dk] || {},
+pr = pendingRir[dk],
 rirShow = st ? (st.rir != null ? st.rir : r.rir) : pr !== undefined ? pr : r.rir;
 const isCur = cur && cur.k === k && cur.d < 0,
 A = f => (ast && ast.k === k && ast.f === f ? '<i class="ast" data-a="iwWhy" data-w="' + esc(ast.why) + '">*</i>' : "");
@@ -14550,7 +14649,7 @@ k +
 esc(String(rpV)) +
 A("reps") +
 "</span>" +
-(rirOn && rirShow != null ? '<span class="rir ' + iwRirC(rirShow) + '">' + iwRir(rirShow) + "</span>" : "") +
+(rirOn && rirShow != null ? '<span class="rir ' + rirClass(rirShow) + '">' + rirText(rirShow) + "</span>" : "") +
 "</button>" +
 '<button class="ck" data-a="tick" data-i="' +
 i +
@@ -14565,14 +14664,18 @@ ICON.tick +
 const nt = st ? st.note : dr.note;
 if (nt) h += '<div class="iw-note" data-a="kpOpen" data-i="' + i + '" data-k="' + k + '" data-f="reps">' + esc(nt) + "</div>";
 }
-const dl = iwDropsLogged(s, i, k),
-pl = IWDROP[dk] || [];
+const dl = loggedDrops(s, i, k),
+pl = plannedDrops[dk] || [];
 dl.concat(pl.map(x => Object.assign({ plan: 1 }, x))).forEach((x, d) => {
 const done = !x.plan,
 on = !done && st && d === dl.length,
 key = "dr:" + dk + ":" + (d - dl.length);
-const kv = done ? fmtKg(x.kg) : GV[key + ":kg"] != null && GV[key + ":kg"] !== "" ? GV[key + ":kg"] : fmtKg(x.kg),
-rv = done ? x.reps : GV[key + ":r"] != null && GV[key + ":r"] !== "" ? GV[key + ":r"] : x.reps;
+const kv = done
+? fmtKg(x.kg)
+: padValues[key + ":kg"] != null && padValues[key + ":kg"] !== ""
+? padValues[key + ":kg"]
+: fmtKg(x.kg),
+rv = done ? x.reps : padValues[key + ":r"] != null && padValues[key + ":r"] !== "" ? padValues[key + ":r"] : x.reps;
 h +=
 '<div class="iw-row drop' +
 (done ? " iwd" : "") +
@@ -14617,7 +14720,7 @@ ICON.tick +
 });
 h += '<button class="iw-add" data-a="addSet" data-i="' + i + '">' + ICON.plus + "Add Set</button>";
 h += "</div>";
-h += '</section><section class="iw-page" aria-label="Strength">' + iwStrength(s, it, ex) + "</section></div>";
+h += '</section><section class="iw-page" aria-label="Strength">' + strengthHtml(s, it, ex) + "</section></div>";
 h +=
 '<div class="iw-dots" id="iwdots">' +
 [0, 1]
@@ -14626,7 +14729,7 @@ k =>
 '<button data-a="iwPg" data-pg="' +
 k +
 '" class="' +
-(k === IWPG ? "on" : "") +
+(k === exercisePart ? "on" : "") +
 '" aria-label="' +
 (k ? "Strength" : "Sets") +
 '"><i></i></button>'
@@ -14635,18 +14738,18 @@ k +
 "</div>";
 return h;
 }
-function iwBind() {
+function bindExercisePage() {
 document.body.classList.remove("iwhide");
-IWDIR = 0;
-iwSwipe();
-iwScrubBind();
+flipDirection = 0;
+swipeExercises();
+bindStrengthGlide();
 const p = $("#iwpages");
 if (!p) return;
-p.scrollLeft = IWPG * p.clientWidth;
+p.scrollLeft = exercisePart * p.clientWidth;
 p.onscroll = () => {
 const k = Math.round(p.scrollLeft / p.clientWidth);
-if (k !== IWPG) {
-IWPG = k;
+if (k !== exercisePart) {
+exercisePart = k;
 $$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === k));
 }
 };
@@ -14655,7 +14758,7 @@ ACT.iwSkip = () => {
 const s = activeSession();
 if (!s) return;
 closeSheet();
-iwFlip(1);
+flipExercise(1);
 };
 (() => {
 let last = 0;
@@ -14674,16 +14777,16 @@ true
 );
 })();
 ACT.iwPg = el => {
-IWPG = +el.dataset.pg;
+exercisePart = +el.dataset.pg;
 const p = $("#iwpages");
-if (p) p.scrollTo({ left: p.clientWidth * IWPG, behavior: "smooth" });
-$$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === IWPG));
+if (p) p.scrollTo({ left: p.clientWidth * exercisePart, behavior: "smooth" });
+$$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === exercisePart));
 };
 ACT.iwWhy = el => {
 haptic();
 toast(el.dataset.w);
 };
-const iwHund = ms => {
+const hundredthsClock = ms => {
 const t = Math.max(0, ms),
 cs = Math.floor(t / 10) % 100,
 sec = Math.floor(t / 1000),
@@ -14691,31 +14794,31 @@ h = Math.floor(sec / 3600),
 m = Math.floor(sec / 60) % 60;
 return (h ? h + ":" + pad2(m) : pad2(m)) + ":" + pad2(sec % 60) + "." + pad2(cs);
 };
-function vLog() {
+function workoutHtml() {
 const s = activeSession();
-LOGI = pickLogi(s);
-iwPreload(s);
-const kind = iwKind(s, LOGI),
-C = IWC[kind],
+openExercise = pickOpenExercise(s);
+preloadPictures(s);
+const kind = exerciseKind(s, openExercise),
+C = KIND_COLORS[kind],
 P = pauseOf(s),
-sc = iwScore(s);
+sc = exerciseScore(s);
 let h = '<div class="iw" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
 h +=
 '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' +
 Math.round(sc * 100) +
 '">' +
-iwRing(44, 8, sc, C) +
+smallRing(44, 8, sc, C) +
 "</span>" +
 '<button class="iw-mn" data-a="iwMenu" aria-label="More">' +
 ICON.menu +
 "</button></div>";
-const dir = IWDIR;
-IWDIR = 0;
+const dir = flipDirection;
+flipDirection = 0;
 h += '<div class="iw-sw' + (dir ? " in" + (dir > 0 ? "r" : "l") : "") + '" id="iwsw">';
-if (LOGI === s.items.length || LOGI === -1) h += iwPhase(s, LOGI === -1 ? "w" : "c", kind);
-else h += vExPage(s, LOGI, kind);
+if (openExercise === s.items.length || openExercise === -1) h += phaseHtml(s, openExercise === -1 ? "w" : "c", kind);
+else h += exerciseHtml(s, openExercise, kind);
 h += "</div>";
-const endP = LOGI >= s.items.length;
+const endP = openExercise >= s.items.length;
 h +=
 '<div class="iw-bar v8' +
 (P.at ? " paused" : "") +
@@ -14725,7 +14828,7 @@ h +=
 (P.at ? ICON.play : ICON.pause) +
 "</button>" +
 '<div class="tm"><span class="clk"><span id="iwclk">' +
-iwHund(elapsed(s)) +
+hundredthsClock(elapsed(s)) +
 "</span></span></div>" +
 '<div class="rt"><button class="iwb sx" data-a="' +
 (endP ? "finish" : "iwSkip") +
@@ -14736,11 +14839,11 @@ iwHund(elapsed(s)) +
 "</button>" +
 "</div></div>";
 setTimeout(() => {
-iwBind();
+bindExercisePage();
 }, 0);
 return h + "</div>";
 }
-function iwSwipe() {
+function swipeExercises() {
 const w = $(".iw");
 if (!w || w.dataset.sw) return;
 w.dataset.sw = "1";
@@ -14757,7 +14860,7 @@ W = () => innerWidth;
 const edge = dx => {
 const s = activeSession();
 if (!s) return false;
-return (dx > 0 && LOGI <= -1) || (dx < 0 && LOGI >= s.items.length);
+return (dx > 0 && openExercise <= -1) || (dx < 0 && openExercise >= s.items.length);
 };
 const put = dx => {
 const el = sw();
@@ -14774,7 +14877,7 @@ const t = e.target;
 x0 = null;
 mv = false;
 dead = false;
-if (e.touches.length > 1 || SHEET || KP || t.closest(".iw-chips8,#sch,.iw-bar,#iwfix,input,textarea")) return;
+if (e.touches.length > 1 || openSheetName || setPad || t.closest(".iw-chips8,#sch,.iw-bar,#iwfix,input,textarea")) return;
 x0 = lx = e.touches[0].clientX;
 y0 = e.touches[0].clientY;
 t0 = lt = Date.now();
@@ -14825,17 +14928,17 @@ haptic();
 el.style.transition = "transform .2s cubic-bezier(.4,0,1,1),opacity .2s";
 el.style.transform = "translate3d(" + (dx < 0 ? -W() : W()) + "px,0,0)";
 el.style.opacity = "0";
-setTimeout(() => iwFlip(dx < 0 ? 1 : -1), 170);
+setTimeout(() => flipExercise(dx < 0 ? 1 : -1), 170);
 };
 w.addEventListener("touchend", end, { passive: true });
 w.addEventListener("touchcancel", end, { passive: true });
 }
-function iwFlip(dir) {
+function flipExercise(dir) {
 const s = activeSession();
 if (!s) return;
-const n = Math.max(-1, Math.min(s.items.length, LOGI + dir));
+const n = Math.max(-1, Math.min(s.items.length, openExercise + dir));
 const el = $("#iwsw");
-if (n === LOGI) {
+if (n === openExercise) {
 if (el) {
 el.style.transition = "transform .35s cubic-bezier(.32,.72,0,1)";
 el.style.transform = "";
@@ -14843,14 +14946,14 @@ el.style.opacity = "";
 }
 return;
 }
-iwResume(s);
-IWPG = 0;
-IWDIR = dir;
+resumeIfPaused(s);
+exercisePart = 0;
+flipDirection = dir;
 $("#page").scrollTop = 0;
 ACT.goEx({ dataset: { i: String(n) } });
-IWDIR = 0;
+flipDirection = 0;
 }
-function iwPortal() {
+function moveBarOutside() {
 let f = document.getElementById("iwfix");
 const pg = document.getElementById("page"),
 w = PAGE && PAGE.kind === "log" && pg ? pg.querySelector(".iw") : null;
@@ -14873,38 +14976,38 @@ if (bar) f.appendChild(bar);
 if (dots) f.appendChild(dots);
 }
 }
-let IWPRE = "";
-const IWPIMG = [];
-function iwPreload(s) {
-if (!s || IWPRE === s.id) return;
-IWPRE = s.id;
-IWPIMG.length = 0;
+let preloadedFor = "";
+const preloadedPictures = [];
+function preloadPictures(s) {
+if (!s || preloadedFor === s.id) return;
+preloadedFor = s.id;
+preloadedPictures.length = 0;
 s.items.forEach(it => {
 const im = new Image();
 im.decoding = "async";
 try {
 im.fetchPriority = "high";
 } catch (_) {}
-im.src = iwHero(it.ex);
-IWPIMG.push(im);
+im.src = heroPicture(it.ex);
+preloadedPictures.push(im);
 if (im.decode) im.decode().catch(() => {});
 });
 }
 ACT.goEx = el => {
-kpClose(true);
-LOGI = +el.dataset.i;
+closeSetPad(true);
+openExercise = +el.dataset.i;
 haptic();
 $("#page").scrollTop = 0;
 renderPage();
 };
 const tallThumb = id => thumbFor(id);
-const iwCkOn = r => !!r && (r.classList.contains("iwd") || r.classList.contains("done"));
+const isTicked = r => !!r && (r.classList.contains("iwd") || r.classList.contains("done"));
 document.addEventListener(
 "click",
 e => {
 const b = e.target.closest(".ck[data-a]");
 if (!b) return;
-const was = iwCkOn(b.closest(".iw-row")),
+const was = isTicked(b.closest(".iw-row")),
 sel =
 '.ck[data-a="' +
 b.dataset.a +
@@ -14917,7 +15020,7 @@ requestAnimationFrame(() =>
 requestAnimationFrame(() => {
 const nb = document.querySelector(sel);
 if (!nb) return;
-const now = iwCkOn(nb.closest(".iw-row"));
+const now = isTicked(nb.closest(".iw-row"));
 if (now === was) return;
 nb.classList.remove("pop", "unpop");
 void nb.offsetWidth;
@@ -14927,37 +15030,37 @@ nb.classList.add(now ? "pop" : "unpop");
 },
 true
 );
-function iwPop(b) {
+function popTick(b) {
 if (!b) return;
 b.classList.remove("pop");
 void b.offsetWidth;
 b.classList.add("pop");
 }
-function pickLogi(s) {
-if (LOGI != null && IWLS != null && IWLS !== s.id) LOGI = null;
-if (LOGI == null)
+function pickOpenExercise(s) {
+if (openExercise != null && OPEN_EXERCISE_KEY != null && OPEN_EXERCISE_KEY !== s.id) openExercise = null;
+if (openExercise == null)
 try {
-const v = localStorage.getItem(iwLogiKey(s));
-if (v != null && +v >= -1 && +v <= s.items.length) LOGI = +v;
+const v = localStorage.getItem(openExerciseFor(s));
+if (v != null && +v >= -1 && +v <= s.items.length) openExercise = +v;
 } catch (_) {}
-let i = LOGI;
+let i = openExercise;
 if (i == null || i < -1 || i > s.items.length) {
-if (!sessionSets(s.id).length && !iwPhDone(s, "w")) i = -1;
+if (!sessionSets(s.id).length && !phaseIsDone(s, "w")) i = -1;
 else {
 i = s.items.findIndex((_, k) => !exDone(s, k));
 if (i < 0) i = s.items.length;
 }
 }
-IWLS = s.id;
+OPEN_EXERCISE_KEY = s.id;
 try {
-if (localStorage.getItem(iwLogiKey(s)) !== String(i)) localStorage.setItem(iwLogiKey(s), String(i));
+if (localStorage.getItem(openExerciseFor(s)) !== String(i)) localStorage.setItem(openExerciseFor(s), String(i));
 } catch (_) {}
 return i;
 }
 ACT.iwGo = el => {
 closeSheet();
-iwResume(activeSession());
-IWPG = 0;
+resumeIfPaused(activeSession());
+exercisePart = 0;
 ACT.goEx(el);
 };
 function fixDone(s, pre, n) {
@@ -14968,21 +15071,21 @@ function exDone(s, i) {
 const it = s.items[i];
 if (Object.keys(loggedByIdx(s, it.ex)).length < it.n) return false;
 for (let k = 0; k < (it.n || 0); k++) {
-const pl = IWDROP[s.id + ":" + i + ":" + k];
+const pl = plannedDrops[s.id + ":" + i + ":" + k];
 if (pl && pl.length) return false;
 }
 return true;
 }
 ACT.tick = el => {
 tickSet(el);
-iwUnlockAudio();
+unlockAudio();
 const b = document.querySelector('.iw-row.tr[data-i="' + el.dataset.i + '"][data-k="' + el.dataset.k + '"] .ck');
-if (b && b.closest(".iw-row").classList.contains("done")) iwPop(b);
+if (b && b.closest(".iw-row").classList.contains("done")) popTick(b);
 };
 function goNext(s, i, p) {
 if (!setOn("autoNext") || !exDone(s, i) || (p >= 0 && !exDone(s, p))) return false;
 const n = s.items.findIndex((_, j) => !exDone(s, j));
-LOGI = n < 0 ? s.items.length : n;
+openExercise = n < 0 ? s.items.length : n;
 toast(n < 0 ? "All exercises done. Cool down next." : "Next: " + (getEx(s.items[n].ex) || {}).n);
 $("#page").scrollTop = 0;
 renderPage();
@@ -14991,7 +15094,7 @@ return true;
 function tickSet(el) {
 const s = activeSession();
 if (!s) return;
-if (KP) kpCommit();
+if (setPad) commitSetPad();
 const i = +el.dataset.i,
 k = +el.dataset.k,
 it = s.items[i],
@@ -15005,24 +15108,24 @@ renderPage(true);
 return;
 }
 const r = R.rows[k],
-D = DRAFT[s.id + ":" + i + ":" + k] || {};
+D = typedSets[s.id + ":" + i + ":" + k] || {};
 let kg = ex.eq === "bw" ? 0 : numIn(D.kg);
 if (kg == null) kg = r.kg;
 let reps = numIn(D.reps);
 if (reps == null) reps = r.reps != null ? r.reps : r.lo;
 const part = Math.max(0, Math.round(numIn(D.p) || 0));
 if (ex.eq !== "bw" && kg == null) {
-kpOpen(i, k, "kg");
+openSetPad(i, k, "kg");
 return toast("Type the weight first");
 }
 if (reps == null || reps <= 0) {
-kpOpen(i, k, "reps");
+openSetPad(i, k, "reps");
 return toast("Type your reps");
 }
 const pk = s.id + ":" + i + ":" + k,
-rir = !setOn("rirTrack") ? null : PENDRIR[pk] !== undefined ? PENDRIR[pk] : r.rir;
-delete PENDRIR[pk];
-delete DRAFT[pk];
+rir = !setOn("rirTrack") ? null : pendingRir[pk] !== undefined ? pendingRir[pk] : r.rir;
+delete pendingRir[pk];
+delete typedSets[pk];
 addEvent("set.logged", {
 sessionId: s.id,
 exId: it.ex,
@@ -15038,10 +15141,10 @@ tReps: r.reps,
 tRir: r.rir,
 q: "clean",
 });
-kpClose(true);
+closeSetPad(true);
 haptic();
 for (let k2 = k + 1; k2 < it.n; k2++) {
-const D2 = DRAFT[s.id + ":" + i + ":" + k2];
+const D2 = typedSets[s.id + ":" + i + ":" + k2];
 if (D2 && D2.prop) {
 delete D2.kg;
 D2.prop = false;
@@ -15050,13 +15153,13 @@ D2.prop = false;
 const lab = ssLabels(s.items)[i],
 p = partnerIndex(s.items, i);
 if (setOn("ssScroll") && p >= 0 && lab.endsWith("1") && !exDone(s, p)) {
-LOGI = p;
+openExercise = p;
 toast("Superset: now " + (getEx(s.items[p].ex) || {}).n);
 renderPage();
 return;
 }
 if (setOn("ssScroll") && p >= 0 && lab.endsWith("2") && !exDone(s, p)) {
-LOGI = p;
+openExercise = p;
 renderPage();
 return;
 }
@@ -15076,15 +15179,15 @@ document.addEventListener("change", e => {
 const inp = e.target;
 if (inp.id === "wIn") return saveWeight(inp.value);
 if (inp.id === "entryDate") {
-if (inp.value) entrySheet(inp.value, ENTRY_K);
+if (inp.value) entrySheet(inp.value, entryKind);
 return;
 }
 if (inp.dataset && inp.dataset.hsel) {
 const k = inp.dataset.hsel,
-cur = (CALM2[k] || today().slice(0, 7)).split("-");
+cur = (shownMonth[k] || today().slice(0, 7)).split("-");
 if (inp.dataset.part === "m") cur[1] = pad2(+inp.value);
 else cur[0] = inp.value;
-CALM2[k] = cur.join("-");
+shownMonth[k] = cur.join("-");
 renderPage(true);
 return;
 }
@@ -15108,11 +15211,11 @@ const s = activeSession(),
 i = +el.dataset.i;
 if (s) {
 const key = s.id + ":" + i + ":" + s.items[i].n;
-delete IWDROP[key];
-delete PENDRIR[key];
-delete DRAFT[key];
-Object.keys(GV).forEach(g => {
-if (g.startsWith("dr:" + key + ":")) delete GV[g];
+delete plannedDrops[key];
+delete pendingRir[key];
+delete typedSets[key];
+Object.keys(padValues).forEach(g => {
+if (g.startsWith("dr:" + key + ":")) delete padValues[g];
 });
 }
 editItems(items => {
@@ -15120,21 +15223,21 @@ items[i].n += 1;
 });
 renderPage(true);
 };
-const IWDROP = {}; // planned drop sets not logged yet, by session:item:set
-const IWDROPAUTO = {};
-function iwAutoDrop(s, i, R) {
+const plannedDrops = {}; // planned drop sets not logged yet, by session:item:set
+const dropsPlannedFor = {};
+function planDropsFromBrain(s, i, R) {
 const k = R.rows.length - 1,
 key = s.id + ":" + i + ":" + k;
-if (k < 0 || IWDROPAUTO[key]) return;
-IWDROPAUTO[key] = 1;
-if (!brainDropPlan(s).includes(i) || IWDROP[key] || iwDropsLogged(s, i, k).length) return;
+if (k < 0 || dropsPlannedFor[key]) return;
+dropsPlannedFor[key] = 1;
+if (!brainDropPlan(s).includes(i) || plannedDrops[key] || loggedDrops(s, i, k).length) return;
 const r = R.rows[k],
 st = ex => ex.step || 2.5,
 kg = R.logged[k] ? R.logged[k].kg : r.kg;
 if (!kg) return;
-IWDROP[key] = [{ kg: Math.max(st(R.ex), Math.round((kg * 0.8) / st(R.ex)) * st(R.ex)), reps: r.lo, auto: 1 }];
+plannedDrops[key] = [{ kg: Math.max(st(R.ex), Math.round((kg * 0.8) / st(R.ex)) * st(R.ex)), reps: r.lo, auto: 1 }];
 }
-function iwResume(s) {
+function resumeIfPaused(s) {
 const P = pauseOf(s);
 if (!P.at) return;
 P.total = (P.total || 0) + Date.now() - P.at;
@@ -15143,15 +15246,15 @@ try {
 localStorage.setItem(pauseKey(s), JSON.stringify(P));
 } catch (_) {}
 }
-function iwAddDrop(s, i, k) {
+function addDropSet(s, i, k) {
 const it = s.items[i],
 R = rowsFor(s, i),
 ex = R.ex,
 key = s.id + ":" + i + ":" + k,
-pl = (IWDROP[key] = IWDROP[key] || []),
-dl = iwDropsLogged(s, i, k);
+pl = (plannedDrops[key] = plannedDrops[key] || []),
+dl = loggedDrops(s, i, k);
 const st = R.logged[k],
-D = DRAFT[key] || {},
+D = typedSets[key] || {},
 prev = pl.length
 ? pl[pl.length - 1]
 : dl.length
@@ -15168,13 +15271,13 @@ toast("Drop set added. Go straight away.");
 ACT.iwDropTick = el => {
 const s = activeSession();
 if (!s) return;
-if (GP) gpClose();
+if (numberPad) closeNumberPad();
 const i = +el.dataset.i,
 k = +el.dataset.k,
 d = +el.dataset.d,
 it = s.items[i],
 dk = s.id + ":" + i + ":" + k,
-dl = iwDropsLogged(s, i, k);
+dl = loggedDrops(s, i, k);
 if (d < dl.length) {
 addEvent("entity.deleted", { ref: dl[d].id });
 rebuild();
@@ -15184,25 +15287,25 @@ return;
 }
 const R = rowsFor(s, i);
 if (!R.logged[k]) return toast("Log set " + (k + 1) + " first, then the drop");
-const pl = IWDROP[dk] || [],
+const pl = plannedDrops[dk] || [],
 j = d - dl.length,
 x = pl[j];
 if (!x) return;
 const key = "dr:" + dk + ":" + j,
-kg = numIn(GV[key + ":kg"]) != null ? numIn(GV[key + ":kg"]) : x.kg,
-reps = numIn(GV[key + ":r"]) != null ? Math.round(numIn(GV[key + ":r"])) : x.reps;
+kg = numIn(padValues[key + ":kg"]) != null ? numIn(padValues[key + ":kg"]) : x.kg,
+reps = numIn(padValues[key + ":r"]) != null ? Math.round(numIn(padValues[key + ":r"])) : x.reps;
 if (!reps) return toast("Type your reps");
 addEvent("set.logged", { sessionId: s.id, exId: it.ex, idx: 100 + k * 10 + dl.length, kg, reps, rir: 0, w: true, note: "drop" });
 pl.splice(j, 1);
-delete GV[key + ":kg"];
-delete GV[key + ":r"];
+delete padValues[key + ":kg"];
+delete padValues[key + ":r"];
 pl.forEach((p, q) => {
 const a = "dr:" + dk + ":" + (q + j + 1),
 b = "dr:" + dk + ":" + (q + j);
 ["kg", "r"].forEach(f => {
-if (GV[a + ":" + f] != null) {
-GV[b + ":" + f] = GV[a + ":" + f];
-delete GV[a + ":" + f];
+if (padValues[a + ":" + f] != null) {
+padValues[b + ":" + f] = padValues[a + ":" + f];
+delete padValues[a + ":" + f];
 }
 });
 });
@@ -15217,32 +15320,32 @@ e => {
 if (!PAGE || PAGE.kind !== "log") return;
 const row = e.target.closest(".iw-row.tr, .iw-row.drop");
 if (!row || e.target.closest(".ck,.ast")) {
-IWTAP = { k: null, t: 0 };
+lastSetTap = { k: null, t: 0 };
 return;
 } // double tap a drop set too = one more drop
 const key = row.dataset.i + ":" + row.dataset.k,
 now = Date.now();
-if (IWTAP.k === key && now - IWTAP.t < 330) {
+if (lastSetTap.k === key && now - lastSetTap.t < 330) {
 e.stopPropagation();
 e.preventDefault();
-IWTAP = { k: null, t: 0 };
-if (KP) kpClose(true);
-if (GP) gpClose();
-iwAddDrop(activeSession(), +row.dataset.i, +row.dataset.k);
+lastSetTap = { k: null, t: 0 };
+if (setPad) closeSetPad(true);
+if (numberPad) closeNumberPad();
+addDropSet(activeSession(), +row.dataset.i, +row.dataset.k);
 return;
 }
-IWTAP = { k: key, t: now };
+lastSetTap = { k: key, t: now };
 },
 true
 );
-function iwDelAsk(i, k) {
+function askDeleteSet(i, k) {
 const s = activeSession();
 if (!s) return;
 openSheet(
 "",
 "",
 '<div class="iw-sheet iw8" style="' +
-iwVars(s) +
+dayColorVars(s) +
 '"><button class="iw-sb red" data-a="iwDelSet" data-i="' +
 i +
 '" data-k="' +
@@ -15255,23 +15358,23 @@ ICON.trash +
 { ios: true, name: "iwdel" }
 );
 }
-function iwShiftSet(s, i, k) {
+function shiftDropsUp(s, i, k) {
 const it = s.items[i],
 pre = s.id + ":" + i + ":";
 for (let q = k; q < it.n + 1; q++) {
 const a = pre + q,
 b = pre + (q + 1);
-if (IWDROP[b]) IWDROP[a] = IWDROP[b];
-else delete IWDROP[a];
-if (PENDRIR[b] !== undefined) PENDRIR[a] = PENDRIR[b];
-else delete PENDRIR[a];
-Object.keys(GV).forEach(g => {
-if (g.indexOf("dr:" + a + ":") === 0) delete GV[g];
+if (plannedDrops[b]) plannedDrops[a] = plannedDrops[b];
+else delete plannedDrops[a];
+if (pendingRir[b] !== undefined) pendingRir[a] = pendingRir[b];
+else delete pendingRir[a];
+Object.keys(padValues).forEach(g => {
+if (g.indexOf("dr:" + a + ":") === 0) delete padValues[g];
 });
-Object.keys(GV).forEach(g => {
+Object.keys(padValues).forEach(g => {
 if (g.indexOf("dr:" + b + ":") === 0) {
-GV["dr:" + a + ":" + g.slice(("dr:" + b + ":").length)] = GV[g];
-delete GV[g];
+padValues["dr:" + a + ":" + g.slice(("dr:" + b + ":").length)] = padValues[g];
+delete padValues[g];
 }
 });
 }
@@ -15324,8 +15427,8 @@ t = null;
 eat = true;
 haptic();
 row.classList.add("held");
-if (KP) kpClose(true);
-iwDelAsk(+row.dataset.i, +row.dataset.k);
+if (setPad) closeSetPad(true);
+askDeleteSet(+row.dataset.i, +row.dataset.k);
 setTimeout(() => row.classList.remove("held"), 400);
 }, 480);
 },
@@ -15367,7 +15470,7 @@ k = +el.dataset.k,
 it = s.items[i],
 L = loggedByIdx(s, it.ex);
 if (L[k]) addEvent("entity.deleted", { ref: L[k].id });
-iwShiftSet(s, i, k);
+shiftDropsUp(s, i, k);
 Object.keys(L)
 .map(Number)
 .filter(n => n > k && n < 100)
@@ -15384,8 +15487,8 @@ addEvent("set.logged", e);
 for (let q = k; q < it.n; q++) {
 const a = s.id + ":" + i + ":" + q,
 b = s.id + ":" + i + ":" + (q + 1);
-if (DRAFT[b]) DRAFT[a] = DRAFT[b];
-else delete DRAFT[a];
+if (typedSets[b]) typedSets[a] = typedSets[b];
+else delete typedSets[a];
 }
 rebuild();
 if (it.n > 1)
@@ -15423,15 +15526,15 @@ t = null;
 eat = true;
 haptic();
 row.classList.add("held");
-if (GP) gpClose();
-if (KP) kpClose(true);
+if (numberPad) closeNumberPad();
+if (setPad) closeSetPad(true);
 const s = activeSession();
 if (s)
 openSheet(
 "",
 "",
 '<div class="iw-sheet iw8" style="' +
-iwVars(s) +
+dayColorVars(s) +
 '"><button class="iw-sb red" data-a="iwDelDrop" data-i="' +
 ck.dataset.i +
 '" data-k="' +
@@ -15477,8 +15580,8 @@ k = +el.dataset.k,
 d = +el.dataset.d,
 it = s.items[i],
 dk = s.id + ":" + i + ":" + k,
-dl = iwDropsLogged(s, i, k),
-pl = IWDROP[dk] || [];
+dl = loggedDrops(s, i, k),
+pl = plannedDrops[dk] || [];
 if (d < dl.length) {
 dl.forEach((x, q) => {
 if (q < d) return;
@@ -15502,8 +15605,8 @@ for (let q = j; q <= pl.length; q++) {
 const a = "dr:" + dk + ":" + q,
 b = "dr:" + dk + ":" + (q + 1);
 ["kg", "r"].forEach(f => {
-if (GV[b + ":" + f] != null) GV[a + ":" + f] = GV[b + ":" + f];
-else delete GV[a + ":" + f];
+if (padValues[b + ":" + f] != null) padValues[a + ":" + f] = padValues[b + ":" + f];
+else delete padValues[a + ":" + f];
 });
 }
 }
@@ -15513,13 +15616,13 @@ renderPage(true);
 toast("Drop set deleted");
 };
 ACT.targetsSheet = el => {
-const c = ctxOf(el),
+const c = pickContext(el),
 items = c.day ? planFor(c.day) : activeSession().items,
 it = items[c.i],
 ex = exFor(it);
 const n = c.day ? setsFor(it, today()) : it.n,
 rt = rirFor(ex, it, programWeek(today()), n);
-TED = {
+targetsDraft = {
 c,
 ex,
 rows: Array.from({ length: n }, (_, k) => ({
@@ -15531,10 +15634,10 @@ rest: it.rest || ex.rest,
 restOn: !!it.rest,
 def: rt,
 };
-paintTargets();
+drawTargets();
 };
-function paintTargets(err) {
-const T = TED;
+function drawTargets(err) {
+const T = targetsDraft;
 let h =
 '<div class="tgh"><span>Set</span><span>Rep Range</span><span>RIR</span></div>' +
 T.rows
@@ -15589,34 +15692,34 @@ h += '<button class="big" style="margin-top:18px" data-a="tSave">Save</button>';
 openSheet("Targets", T.ex.n, h, { name: "targets", keep: true });
 }
 ACT.tRir = el => {
-const r = TED.rows[+el.dataset.k];
+const r = targetsDraft.rows[+el.dataset.k];
 r.rir = (r.rir + 1) % 5;
 haptic();
-paintTargets();
+drawTargets();
 };
 ACT.tAdd = () => {
-const l = TED.rows[TED.rows.length - 1] || { lo: TED.ex.r[0], hi: TED.ex.r[1], rir: 2 };
-TED.rows.push(Object.assign({}, l));
-paintTargets();
+const l = targetsDraft.rows[targetsDraft.rows.length - 1] || { lo: targetsDraft.ex.r[0], hi: targetsDraft.ex.r[1], rir: 2 };
+targetsDraft.rows.push(Object.assign({}, l));
+drawTargets();
 };
 ACT.tDel = el => {
-if (TED.rows.length < 2) return toast("Keep at least one set");
-TED.rows.splice(+el.dataset.k, 1);
-paintTargets();
+if (targetsDraft.rows.length < 2) return toast("Keep at least one set");
+targetsDraft.rows.splice(+el.dataset.k, 1);
+drawTargets();
 };
 ACT.tRestOn = () => {
-TED.restOn = !TED.restOn;
-paintTargets();
+targetsDraft.restOn = !targetsDraft.restOn;
+drawTargets();
 };
 ACT.tRest = el => {
-TED.rest = Math.max(15, TED.rest + +el.dataset.v);
-paintTargets();
+targetsDraft.rest = Math.max(15, targetsDraft.rest + +el.dataset.v);
+drawTargets();
 };
 ACT.tSave = () => {
-gpClose();
-const T = TED,
+closeNumberPad();
+const T = targetsDraft,
 c = T.c;
-if (T.rows.some(r => r.hi < r.lo || r.lo < 1)) return paintTargets("Reps max must be the same as or higher than reps min.");
+if (T.rows.some(r => r.hi < r.lo || r.lo < 1)) return drawTargets("Reps max must be the same as or higher than reps min.");
 const n = T.rows.length,
 same = T.rows.every(r => r.lo === T.rows[0].lo && r.hi === T.rows[0].hi);
 const upd = {
@@ -15681,8 +15784,8 @@ items.splice(P.i + 1, 0, nw);
 }
 return items;
 }
-function applyOrAsk() {
-const P = PENDING;
+function applyEditOrAsk() {
+const P = pendingPick;
 if (P.day) {
 const items = applyEditTo(clone(planFor(P.day)), P).map(x => {
 const o = Object.assign({}, x);
@@ -15710,7 +15813,7 @@ esc(s.name) +
 }
 ACT.applyEdit = el => {
 const s = activeSession(),
-P = PENDING;
+P = pendingPick;
 if (!s || !P) return;
 editItems(items => applyEditTo(items, P));
 if (el.dataset.scope === "always" && s.dayKey)
@@ -15723,9 +15826,9 @@ delete o.n;
 return o;
 }),
 });
-if (P.kind === "add") LOGI = activeSession().items.length - 1;
-if (P.kind === "remove" && LOGI >= activeSession().items.length) LOGI = activeSession().items.length;
-PENDING = null;
+if (P.kind === "add") openExercise = activeSession().items.length - 1;
+if (P.kind === "remove" && openExercise >= activeSession().items.length) openExercise = activeSession().items.length;
+pendingPick = null;
 closeSheet();
 haptic();
 renderPage();
@@ -15748,9 +15851,9 @@ title +
 (cls === "chev" ? ICON.chevRow : "") +
 "</button>";
 const fmtRest = sec => (sec >= 60 ? Math.floor(sec / 60) + " min" + (sec % 60 ? " " + (sec % 60) + " s" : "") : sec + " s");
-const XP_PLUS =
+const NEW_EXERCISE_BUTTON =
 '<button class="ib xp-new" data-a="newExForm" aria-label="New exercise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button>';
-const XF_PART = {
+const MUSCLES_OF_PART = {
 "Upper body": [
 "Chest",
 "Upper Back",
@@ -15767,7 +15870,7 @@ const XF_PART = {
 "Lower body": ["Quads", "Hamstrings", "Glutes", "Adductors", "Calves", "Lower Back"],
 Core: ["Abs", "Obliques", "Lower Back"],
 };
-const XF_EQ = [
+const EQUIPMENT = [
 ["machine", "Machine"],
 ["cable", "Cable"],
 ["db", "Dumbbell"],
@@ -15775,101 +15878,103 @@ const XF_EQ = [
 ["smith", "Smith"],
 ["bw", "Body"],
 ];
-let XF = null;
-function xfChips(list, on, act) {
+let newExercise = null;
+function newExerciseChips(list, on, act) {
 return list
 .map(m => '<button class="xf-c' + (on(m) ? " on" : "") + '" data-a="' + act + '" data-v="' + esc(m) + '">' + esc(m) + "</button>")
 .join("");
 }
-function xfBody() {
-const parts = Object.keys(XF_PART),
-others = ALL_MUSCLES.filter(m => m !== XF.main);
+function newExerciseForm() {
+const parts = Object.keys(MUSCLES_OF_PART),
+others = ALL_MUSCLES.filter(m => m !== newExercise.main);
 return (
 '<div class="xf">' +
 '<div class="xf-g"><input id="xfName" class="xf-in" placeholder="Exercise name" autocomplete="off" autocorrect="off" maxlength="48" value="' +
-esc(XF.n) +
+esc(newExercise.n) +
 '"></div>' +
 '<div class="xf-l">Body part</div><div class="xf-seg">' +
-parts.map(p => '<button class="' + (XF.part === p ? "on" : "") + '" data-a="xfPart" data-v="' + p + '">' + p + "</button>").join("") +
+parts
+.map(p => '<button class="' + (newExercise.part === p ? "on" : "") + '" data-a="xfPart" data-v="' + p + '">' + p + "</button>")
+.join("") +
 "</div>" +
 '<div class="xf-l">Main muscle</div><div class="xf-cs">' +
-xfChips(XF_PART[XF.part], m => m === XF.main, "xfMain") +
+newExerciseChips(MUSCLES_OF_PART[newExercise.part], m => m === newExercise.main, "xfMain") +
 "</div>" +
 '<div class="xf-l">Also works <span>optional</span></div><div class="xf-cs">' +
-xfChips(others, m => XF.also.includes(m), "xfAlso") +
+newExerciseChips(others, m => newExercise.also.includes(m), "xfAlso") +
 "</div>" +
 '<div class="xf-l">Equipment</div><div class="xf-seg xf-seg6">' +
-XF_EQ.map(q => '<button class="' + (XF.eq === q[0] ? "on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>").join(
-""
-) +
+EQUIPMENT.map(
+q => '<button class="' + (newExercise.eq === q[0] ? "on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>"
+).join("") +
 "</div>" +
 '<button class="xf-save press" data-a="xfSave"' +
-(XF.n.trim() && XF.main ? "" : " disabled") +
+(newExercise.n.trim() && newExercise.main ? "" : " disabled") +
 ">Save and add</button></div>"
 );
 }
-function xfShow(keep) {
+function drawNewExercise(keep) {
 const t = $("#sheet .sbody"),
 y = t ? t.scrollTop : 0;
-openSheet("New Exercise", "", xfBody(), { tall: true, ios: true, keep: true });
+openSheet("New Exercise", "", newExerciseForm(), { tall: true, ios: true, keep: true });
 if (keep) $("#sheet .sbody").scrollTop = y;
 }
 ACT.newExForm = () => {
 const q = ($("#exSearch") || {}).value || "";
-XF = {
+newExercise = {
 n: q.trim() ? q.trim().charAt(0).toUpperCase() + q.trim().slice(1) : "",
 part: "Upper body",
 main: null,
 also: [],
 eq: "machine",
-back: PENDING,
+back: pendingPick,
 };
-xfShow();
+drawNewExercise();
 setTimeout(() => {
 const i = $("#xfName");
-if (i && !XF.n) i.focus();
+if (i && !newExercise.n) i.focus();
 }, 380);
 };
 document.addEventListener("input", e => {
-if (e.target.id === "xfName" && XF) {
-XF.n = e.target.value;
+if (e.target.id === "xfName" && newExercise) {
+newExercise.n = e.target.value;
 const b = $("#sheet .xf-save");
-if (b) b.disabled = !(XF.n.trim() && XF.main);
+if (b) b.disabled = !(newExercise.n.trim() && newExercise.main);
 }
 });
-const xfRe = () => {
+const redrawNewExercise = () => {
 const i = $("#xfName");
-if (i) XF.n = i.value;
-xfShow(true);
+if (i) newExercise.n = i.value;
+drawNewExercise(true);
 };
 ACT.xfPart = el => {
-XF.part = el.dataset.v;
-if (!XF_PART[XF.part].includes(XF.main)) XF.main = null;
+newExercise.part = el.dataset.v;
+if (!MUSCLES_OF_PART[newExercise.part].includes(newExercise.main)) newExercise.main = null;
 haptic();
-xfRe();
+redrawNewExercise();
 };
 ACT.xfMain = el => {
-XF.main = el.dataset.v;
-XF.also = XF.also.filter(m => m !== XF.main);
+newExercise.main = el.dataset.v;
+newExercise.also = newExercise.also.filter(m => m !== newExercise.main);
 haptic();
-xfRe();
+redrawNewExercise();
 };
 ACT.xfAlso = el => {
 const v = el.dataset.v;
-XF.also = XF.also.includes(v) ? XF.also.filter(m => m !== v) : XF.also.concat(v);
+newExercise.also = newExercise.also.includes(v) ? newExercise.also.filter(m => m !== v) : newExercise.also.concat(v);
 haptic();
-xfRe();
+redrawNewExercise();
 };
 ACT.xfEq = el => {
-XF.eq = el.dataset.v;
+newExercise.eq = el.dataset.v;
 haptic();
-xfRe();
+redrawNewExercise();
 };
 ACT.xfSave = () => {
 const i = $("#xfName");
-if (i) XF.n = i.value;
-const n = XF.n.trim().replace(/\s+/g, " ");
-if (!n || !XF.main) return;
+if (i) newExercise.n = i.value;
+const n = newExercise.n.trim().replace(/\s+/g, " ");
+if (!n || !newExercise.main) return;
 const same = allExercises().find(e => e.n.toLowerCase() === n.toLowerCase());
 if (same) {
 toast("You already have " + same.n);
@@ -15884,25 +15989,25 @@ n
 .slice(0, 24) +
 "_" +
 Date.now().toString(36);
-const big = XF.also.length > 0;
+const big = newExercise.also.length > 0;
 addEvent("exercise.upserted", {
 exId: id,
 custom: true,
 n,
-m: XF.main,
-tags: [XF.main].concat(XF.also),
-eq: XF.eq,
+m: newExercise.main,
+tags: [newExercise.main].concat(newExercise.also),
+eq: newExercise.eq,
 kind: big ? "c" : "i",
 r: big ? [8, 12] : [10, 15],
 rest: big ? 120 : 75,
 cue: "",
 });
 haptic();
-PENDING = XF.back;
-XF = null;
-if (PENDING) {
-PENDING.ex = id;
-applyOrAsk();
+pendingPick = newExercise.back;
+newExercise = null;
+if (pendingPick) {
+pendingPick.ex = id;
+applyEditOrAsk();
 } else {
 closeSheet();
 toast(n + " saved");
@@ -15965,7 +16070,7 @@ ICON.removeRed +
 '</span><div class="m"><b>Remove from workout</b></div></button>'
 );
 };
-let PENDING = null;
+let pendingPick = null;
 function pickerHtml(act, prefer) {
 const by = {};
 allExercises().forEach(e => {
@@ -16016,7 +16121,7 @@ if (tr && e.target.dataset.f && activeSession()) {
 const sid = activeSession().id,
 f = e.target.dataset.f,
 k = sid + ":" + tr.dataset.i + ":" + tr.dataset.k,
-D = (DRAFT[k] = DRAFT[k] || {});
+D = (typedSets[k] = typedSets[k] || {});
 D[f] = e.target.value;
 if (f === "kg") D.prop = false;
 if (f === "kg" && setOn("propagate")) {
@@ -16027,7 +16132,7 @@ const inp = $('input[data-f="kg"]', nx),
 k2 = sid + ":" + nx.dataset.i + ":" + nx.dataset.k;
 if (inp) {
 inp.value = e.target.value;
-const D2 = (DRAFT[k2] = DRAFT[k2] || {});
+const D2 = (typedSets[k2] = typedSets[k2] || {});
 D2.kg = e.target.value;
 D2.prop = true;
 }
@@ -16037,8 +16142,8 @@ nx = nx.nextElementSibling;
 }
 return;
 }
-if (e.target.dataset.tk != null && TED) {
-const r = TED.rows[+e.target.dataset.tk];
+if (e.target.dataset.tk != null && targetsDraft) {
+const r = targetsDraft.rows[+e.target.dataset.tk];
 if (r) r[e.target.dataset.tf] = Math.max(0, Math.round(numIn(e.target.value) || 0));
 return;
 }
@@ -16060,63 +16165,63 @@ if (l) l.hidden = !any;
 const nn = $("#sheet .xp-none");
 if (nn) nn.hidden = all;
 });
-const ctxOf = el => ({ i: el.dataset.i != null ? +el.dataset.i : null, day: el.dataset.day || null });
+const pickContext = el => ({ i: el.dataset.i != null ? +el.dataset.i : null, day: el.dataset.day || null });
 ACT.swapEx = el => {
-const c = ctxOf(el),
+const c = pickContext(el),
 items = c.day ? planFor(c.day) : activeSession().items;
-PENDING = Object.assign({ kind: "swap" }, c);
+pendingPick = Object.assign({ kind: "swap" }, c);
 openSheet("Swap", "Replace " + (getEx(items[c.i].ex) || {}).n, pickerHtml("picked", tagsOf(items[c.i].ex)[0]), {
 tall: true,
 ios: true,
-right: XP_PLUS,
+right: NEW_EXERCISE_BUTTON,
 });
 };
 ACT.addEx = () => {
-PENDING = { kind: "add", i: null, day: null };
-openSheet("Add Exercise", "", pickerHtml("picked"), { tall: true, ios: true, right: XP_PLUS });
+pendingPick = { kind: "add", i: null, day: null };
+openSheet("Add Exercise", "", pickerHtml("picked"), { tall: true, ios: true, right: NEW_EXERCISE_BUTTON });
 };
 ACT.dupEx = el => {
-PENDING = Object.assign({ kind: "dup" }, ctxOf(el));
-applyOrAsk();
+pendingPick = Object.assign({ kind: "dup" }, pickContext(el));
+applyEditOrAsk();
 };
 ACT.removeEx = el => {
-PENDING = Object.assign({ kind: "remove" }, ctxOf(el));
-applyOrAsk();
+pendingPick = Object.assign({ kind: "remove" }, pickContext(el));
+applyEditOrAsk();
 };
 ACT.picked = el => {
-PENDING.ex = el.dataset.ex;
-applyOrAsk();
+pendingPick.ex = el.dataset.ex;
+applyEditOrAsk();
 };
 ACT.ssWith = el => {
-PENDING.j = +el.dataset.j;
-applyOrAsk();
+pendingPick.j = +el.dataset.j;
+applyEditOrAsk();
 };
 ACT.ssAddEx = () => {
-if (!PENDING) return;
+if (!pendingPick) return;
 haptic();
 openSheet("Add to Superset", "", pickerHtml("ssPicked"), { tall: true, ios: true, name: "ssadd" });
 };
 ACT.ssPicked = el => {
-if (!PENDING) return;
-PENDING.kind = "ssadd";
-PENDING.ex = el.dataset.ex;
-applyOrAsk();
+if (!pendingPick) return;
+pendingPick.kind = "ssadd";
+pendingPick.ex = el.dataset.ex;
+applyEditOrAsk();
 };
 ACT.ssPick = el => {
-const c = ctxOf(el),
+const c = pickContext(el),
 items = c.day ? planFor(c.day) : activeSession().items;
-PENDING = Object.assign({ kind: "ss" }, c);
+pendingPick = Object.assign({ kind: "ss" }, c);
 const row = (it, j) =>
 '<button class="opt ss19" data-a="ssWith" data-j="' +
 j +
 '"><div class="thumb" style="width:40px;height:40px">' +
 thumbFor(it.ex) +
 '</div><div class="m"><b>' +
-esc(iwNmS((getEx(it.ex) || {}).n || "", 30)) +
+esc(shortName((getEx(it.ex) || {}).n || "", 30)) +
 "</b></div></button>";
 openSheet(
 "Superset",
-iwNmS((getEx(items[c.i].ex) || {}).n || "", 30),
+shortName((getEx(items[c.i].ex) || {}).n || "", 30),
 '<div class="ss19-l">' +
 items.map((it, j) => (j === c.i ? "" : row(it, j))).join("") +
 '<button class="opt ss19 add" data-a="ssAddEx"><span class="ss19-p">' +
@@ -16131,7 +16236,7 @@ ICON.removeRed +
 { name: "sspick" }
 );
 };
-const IWPH = {
+const PHASES = {
 w: {
 title: "Warm-up",
 eyebrow: "Before you lift",
@@ -16221,17 +16326,17 @@ legsB: [
 },
 },
 };
-const iwPhList = (s, w) => {
-const k = iwKind(s, w === "w" ? 0 : s.items.length - 1);
-return (/B$/.test(s.dayKey || "") && IWPH[w].list[k + "B"]) || IWPH[w].list[k] || IWPH[w].list.legs;
+const phaseMoves = (s, w) => {
+const k = exerciseKind(s, w === "w" ? 0 : s.items.length - 1);
+return (/B$/.test(s.dayKey || "") && PHASES[w].list[k + "B"]) || PHASES[w].list[k] || PHASES[w].list.legs;
 };
-const iwPhDone = (s, w) => {
-const L = iwPhList(s, w);
+const phaseIsDone = (s, w) => {
+const L = phaseMoves(s, w);
 return fixDone(s, w, L.length).every(Boolean);
 };
-let IWFIGN = 0;
-const iwFigOf = n => iwIco(IWICN[n]);
-const IWHDF = {
+let gradientCount = 0;
+const moveFigure = n => figureSvg(FIGURE_OF_MOVE[n]);
+const HEAD_MOVES = {
 w: {
 chest: "Push-ups",
 chestB: "Band dislocates",
@@ -16249,30 +16354,30 @@ legs: "Hamstring stretch",
 legsB: "Pigeon stretch",
 },
 };
-const iwPhKey = (s, w) => {
-const k = iwKind(s, w === "w" ? 0 : s.items.length - 1);
+const phaseHeadKey = (s, w) => {
+const k = exerciseKind(s, w === "w" ? 0 : s.items.length - 1);
 return k + (/B$/.test(s.dayKey || "") ? "B" : "");
 };
-const iwHdFig = (w, s) => {
+const headFigure = (w, s) => {
 s = s || activeSession();
-const k = s ? iwPhKey(s, w) : "chest";
-return iwIco(IWICN[IWHDF[w][k] || IWHDF[w][k.replace(/B$/, "")]]);
+const k = s ? phaseHeadKey(s, w) : "chest";
+return figureSvg(FIGURE_OF_MOVE[HEAD_MOVES[w][k] || HEAD_MOVES[w][k.replace(/B$/, "")]]);
 };
-const iwCoolHd = s => iwHdFig("c", s);
-const iwWarmFig = s => iwHdFig("w", s);
-function iwPhase(s, w, kind) {
-const P = IWPH[w],
-L = iwPhList(s, w),
+const coolDownFigure = s => headFigure("c", s);
+const warmUpFigure = s => headFigure("w", s);
+function phaseHtml(s, w, kind) {
+const P = PHASES[w],
+L = phaseMoves(s, w),
 done = fixDone(s, w, L.length),
 n = done.filter(Boolean).length,
 cool = w === "c";
 let h =
 '<div class="iw-mc kd-' +
-(kind || iwKind(s, 0)) +
+(kind || exerciseKind(s, 0)) +
 " iw-ph" +
 (cool ? " cool" : "") +
 '"><div class="phic">' +
-(cool ? iwCoolHd(s) : iwWarmFig(s)) +
+(cool ? coolDownFigure(s) : warmUpFigure(s)) +
 '</div><div class="tx">' +
 '<button class="no" data-a="iwList">' +
 P.eyebrow +
@@ -16283,7 +16388,7 @@ P.title +
 "</span></div></div>";
 h += '<div class="iw-pages one" id="iwpages"><section class="iw-page"><div class="iw-list">';
 L.forEach((m, k) => {
-const f = iwFigOf(m[0]);
+const f = moveFigure(m[0]);
 h +=
 '<div class="iw-row ph' +
 (f ? " fig" : "") +
@@ -16319,15 +16424,16 @@ addEvent("fix.done", { sessionId: s.id, done });
 haptic();
 renderPage(true);
 const b = document.querySelector('.iw-row.ph .ck[data-k="' + k + '"]');
-if (b && b.closest(".iw-row").classList.contains("done")) iwPop(b);
-if (k[0] === "w" && LOGI === -1 && iwPhDone(s, "w"))
+if (b && b.closest(".iw-row").classList.contains("done")) popTick(b);
+if (k[0] === "w" && openExercise === -1 && phaseIsDone(s, "w"))
 setTimeout(() => {
-if (LOGI === -1 && PAGE && PAGE.kind === "log") iwFlip(1);
+if (openExercise === -1 && PAGE && PAGE.kind === "log") flipExercise(1);
 }, 650);
-if (k[0] === "c" && LOGI === s.items.length && iwPhDone(s, "c"))
+if (k[0] === "c" && openExercise === s.items.length && phaseIsDone(s, "c"))
 setTimeout(() => {
 const t = activeSession();
-if (!t || t.id !== s.id || LOGI !== t.items.length || !iwPhDone(t, "c") || SHEET || !PAGE || PAGE.kind !== "log") return;
+if (!t || t.id !== s.id || openExercise !== t.items.length || !phaseIsDone(t, "c") || openSheetName || !PAGE || PAGE.kind !== "log")
+return;
 toast("Cool-down done. Workout finished.");
 ACT.finish();
 }, 2600);
@@ -16335,7 +16441,7 @@ ACT.finish();
 ACT.warm = el => {
 const s = activeSession(),
 k = s.id + ":" + el.dataset.i;
-WARM[k] = !WARM[k];
+warmTicks[k] = !warmTicks[k];
 renderPage(true);
 };
 ACT.warmTick = el => {
@@ -16350,12 +16456,12 @@ rebuild();
 haptic();
 renderPage(true);
 };
-function iwChipsMore(s, i, it) {
+function chipRow(s, i, it) {
 const d = ' data-i="' + i + '"',
 ex = getEx(it.ex) || {},
 nk = s.id + ":" + i + ":",
 R = rowsFor(s, i);
-const has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (DRAFT[nk + k] && DRAFT[nk + k].note));
+const has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (typedSets[nk + k] && typedSets[nk + k].note));
 return (
 '<button data-a="iwHist"' +
 d +
@@ -16386,23 +16492,23 @@ ICON.trophy +
 "Records</button>"
 );
 }
-const IWLOAD = (() => {
+const LOADABLE_EXERCISES = (() => {
 try {
 return JSON.parse(localStorage.getItem("nitfit:load") || "{}");
 } catch (_) {
 return {};
 }
 })();
-const IWPRESS = ["mach_inc_press", "mach_chest_press"];
-function iwLoadKind(ex) {
+const PRESS_EXERCISES = ["mach_inc_press", "mach_chest_press"];
+function loadKindOf(ex) {
 if (tagsOf(ex.id)[0] !== "Chest") return null;
 if (ex.eq === "db") return "db";
 if (ex.eq === "bb" || ex.eq === "smith") return ex.eq;
-if (ex.eq === "plate" || IWPRESS.includes(ex.id)) return "machine";
+if (ex.eq === "plate" || PRESS_EXERCISES.includes(ex.id)) return "machine";
 if (ex.eq === "machine" || ex.eq === "cable") return "stack";
 return null;
 }
-const iwSum = a => (a || []).reduce((x, y) => x + y, 0);
+const sumOf = a => (a || []).reduce((x, y) => x + y, 0);
 ["click", "touchend"].forEach(t =>
 document.addEventListener(t, () =>
 setTimeout(() => {
@@ -16411,20 +16517,25 @@ if (document.body.classList.contains("iwlift") && !$("#sheet").classList.contain
 )
 );
 ACT.infoSheet = el => {
-if (el.dataset.ex) INFO_ID = el.dataset.ex;
-INFOTAB = el.dataset.tab === "Details" ? "Details" : "Instructions";
-const id = INFO_ID,
+if (el.dataset.ex) infoExercise = el.dataset.ex;
+infoTab = el.dataset.tab === "Details" ? "Details" : "Instructions";
+const id = infoExercise,
 e = getEx(id) || { n: id, r: [8, 12], rest: 90 },
 tags = tagsOf(id),
 T = HOWTO[id];
 let h =
 '<div class="ptabs sheet-tabs">' +
 ["Instructions", "Details"]
-.map(t => '<button class="' + (t === INFOTAB ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
+.map(t => '<button class="' + (t === infoTab ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
 .join("") +
 "</div>";
-if (INFOTAB === "Instructions") {
-h += '<div class="if-pic"><img alt="" src="' + iwHero(id) + '" onerror="this.onerror=null;this.src=\'' + exThumbSrc(id) + "'\"></div>";
+if (infoTab === "Instructions") {
+h +=
+'<div class="if-pic"><img alt="" src="' +
+heroPicture(id) +
+'" onerror="this.onerror=null;this.src=\'' +
+exThumbSrc(id) +
+"'\"></div>";
 if (T)
 h +=
 '<h4 class="if-h">How to do it</h4><p class="if-p">' +
@@ -16484,7 +16595,7 @@ if (!s) return;
 const i = +el.dataset.i,
 R = rowsFor(s, i);
 if (!R) return;
-const c = iwCur(s, i);
+const c = currentSet(s, i);
 let k = c ? c.k : -1;
 if (k < 0)
 for (let q = R.rows.length - 1; q >= 0; q--)
@@ -16493,35 +16604,35 @@ k = q;
 break;
 }
 if (k < 0) k = 0;
-if (KP) kpClose(true);
-KP = { i, k, f: "reps", buf: "", typed: false };
+if (setPad) closeSetPad(true);
+setPad = { i, k, f: "reps", buf: "", typed: false };
 ACT.kpNote();
 };
 ACT.noteSave = () => {
 const t = $("#noteIn"),
 v = ((t && t.value) || "").trim();
-if (!NOTEK) return closeSheet();
-if (NOTEK.ref) addEvent("set.note", { ref: NOTEK.ref, note: v });
-else (DRAFT[NOTEK.key] = DRAFT[NOTEK.key] || {}).note = v;
-NOTEK = null;
+if (!noteKey) return closeSheet();
+if (noteKey.ref) addEvent("set.note", { ref: noteKey.ref, note: v });
+else (typedSets[noteKey.key] = typedSets[noteKey.key] || {}).note = v;
+noteKey = null;
 if (t) t.blur();
 haptic();
 closeSheet();
 renderPage(true);
 };
 ACT.kpNote = () => {
-if (!KP) return;
-kpCommit();
-const c = kpCtx(),
-key = kpKey(),
-cur = c.st ? c.st.note || "" : (DRAFT[key] || {}).note || "";
-NOTEK = { key, ref: c.st ? c.st.id : null, i: KP.i, k: KP.k };
+if (!setPad) return;
+commitSetPad();
+const c = setPadContext(),
+key = setPadKey(),
+cur = c.st ? c.st.note || "" : (typedSets[key] || {}).note || "";
+noteKey = { key, ref: c.st ? c.st.id : null, i: setPad.i, k: setPad.k };
 const now = new Date(),
 dt =
 now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) +
 " at " +
 now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-kpClose(true);
+closeSetPad(true);
 openSheet(
 "",
 "",
@@ -16535,9 +16646,9 @@ ICON.undo +
 '<p class="nt15-dt">' +
 dt +
 '</p><h3 class="nt15-h">' +
-esc(iwNmS(c.ex.n, 22)) +
+esc(shortName(c.ex.n, 22)) +
 " · Set " +
-(NOTEK.k + 1) +
+(noteKey.k + 1) +
 '</h3><textarea id="noteIn" class="nt15-tx" rows="7" placeholder="How did it feel?">' +
 esc(cur) +
 "</textarea></div>",
@@ -16545,7 +16656,7 @@ esc(cur) +
 );
 const t = $("#noteIn"),
 undo = $("#sheet .nt20-b");
-IWNTH = [];
+noteUndo = [];
 try {
 t.focus({ preventScroll: true });
 const n = t.value.length;
@@ -16555,24 +16666,24 @@ let last = t.value,
 tm = 0;
 t.addEventListener("input", () => {
 const at = Date.now();
-if (at - tm > 700 && IWNTH[IWNTH.length - 1] !== last) {
-IWNTH.push(last);
-if (IWNTH.length > 60) IWNTH.shift();
+if (at - tm > 700 && noteUndo[noteUndo.length - 1] !== last) {
+noteUndo.push(last);
+if (noteUndo.length > 60) noteUndo.shift();
 }
 tm = at;
 last = t.value;
-undo.classList.toggle("off", !IWNTH.length);
+undo.classList.toggle("off", !noteUndo.length);
 });
 t.__nt20 = v => {
 last = v;
-undo.classList.toggle("off", !IWNTH.length);
+undo.classList.toggle("off", !noteUndo.length);
 };
 };
-let IWNTH = [];
+let noteUndo = [];
 ACT.ntUndo = () => {
 const t = $("#noteIn");
-if (!t || !IWNTH.length) return;
-const v = IWNTH.pop();
+if (!t || !noteUndo.length) return;
+const v = noteUndo.pop();
 t.value = v;
 if (t.__nt20) t.__nt20(v);
 haptic();
@@ -16580,12 +16691,12 @@ try {
 t.focus({ preventScroll: true });
 } catch (_) {}
 };
-const iwLastOf = exId =>
-iwHistAll(exId)
+const lastWorkoutOf = exId =>
+workoutsOfExercise(exId)
 .filter(x => !x.today)
 .pop() || null; // the workout before today
-const iwAgo = d => {
-const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5);
+const daysAgoText = d => {
+const n = Math.round((noonOf(isoDate(new Date())) - noonOf(d)) / 864e5);
 return n <= 0
 ? "today"
 : n === 1
@@ -16596,12 +16707,12 @@ return n <= 0
 ? Math.round(n / 7) + " weeks ago"
 : Math.round(n / 30) + " months ago";
 };
-function iwDTile(d) {
-const t = iwDT(d);
-return '<span class="dt-t"><i>' + N4WD[t.getDay()].slice(0, 3).toUpperCase() + "</i><b>" + t.getDate() + "</b></span>";
+function dateTile(d) {
+const t = noonOf(d);
+return '<span class="dt-t"><i>' + WEEKDAY_NAMES[t.getDay()].slice(0, 3).toUpperCase() + "</i><b>" + t.getDate() + "</b></span>";
 }
-function iwAgoS(d) {
-const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5);
+function shortAgoText(d) {
+const n = Math.round((noonOf(isoDate(new Date())) - noonOf(d)) / 864e5);
 return n <= 0
 ? "Today"
 : n === 1
@@ -16621,19 +16732,19 @@ const i = +el.dataset.i,
 it = s.items[i],
 ex = getEx(it.ex) || {},
 bw = ex.eq === "bw",
-L = iwLastOf(it.ex),
-C = IWC[iwKind(s, i)] || IWTEAL;
+L = lastWorkoutOf(it.ex),
+C = KIND_COLORS[exerciseKind(s, i)] || AQUA;
 let h;
 if (!L)
 h =
 '<p class="lt9-empty">This is your first time doing ' +
-esc(iwNmS(ex.n || "this exercise", 30)) +
+esc(shortName(ex.n || "this exercise", 30)) +
 ". Next time, this shows what you did today.</p>";
 else {
 const now = sessionSets(s.id)
 .filter(x => x.exId === it.ex && !x.w)
 .sort((a, b) => a.idx - b.idx);
-const H = iwHistAll(it.ex),
+const H = workoutsOfExercise(it.ex),
 past = H.filter(x => !x.today && x.d < L.d),
 P = past[past.length - 1];
 const top = x =>
@@ -16644,11 +16755,11 @@ const t = top(L),
 tot = L.sets.reduce((a, z) => a + (z.reps || 0), 0);
 h =
 '<div class="lt9-hd">' +
-iwDTile(L.d) +
+dateTile(L.d) +
 '<div class="lt9-ht"><b>' +
-N4WD[iwDT(L.d).getDay()] +
+WEEKDAY_NAMES[noonOf(L.d).getDay()] +
 "</b><span>" +
-iwAgo(L.d).replace(/^./, c => c.toUpperCase()) +
+daysAgoText(L.d).replace(/^./, c => c.toUpperCase()) +
 "</span></div>" +
 "</div>";
 const cmp = "";
@@ -16670,17 +16781,17 @@ const n = now[k];
 let td = "";
 if (n) {
 const up = bw ? n.reps - z.reps : (n.kg || 0) - (z.kg || 0) || ((n.reps || 0) - (z.reps || 0)) / 100;
-td = '<span class="lt9-td ' + (up > 0 ? "up" : up < 0 ? "dn" : "eq") + '">Today ' + iwSR(n, bw) + "</span>";
+td = '<span class="lt9-td ' + (up > 0 ? "up" : up < 0 ? "dn" : "eq") + '">Today ' + setText(n, bw) + "</span>";
 }
 return (
 '<div class="lt9-r"><span class="lt9-n">Set ' +
 (k + 1) +
 '</span><span class="lt9-rv"><b>' +
-iwSR(z, bw) +
+setText(z, bw) +
 "</b>" +
 td +
 "</span>" +
-(z.rir != null ? '<span class="rir ' + iwRirC(z.rir) + '">' + iwRir(z.rir) + "</span>" : '<span class="lt9-nr"></span>') +
+(z.rir != null ? '<span class="rir ' + rirClass(z.rir) + '">' + rirText(z.rir) + "</span>" : '<span class="lt9-nr"></span>') +
 "</div>"
 );
 })
@@ -16693,11 +16804,11 @@ tot +
 (bw
 ? ""
 : '<div class="lt9-r"><span class="lt9-n">Total weight</span><span class="lt9-rv"><b>' +
-iwNum(L.sets.reduce((a, z) => a + (z.kg || 0) * (z.reps || 0), 0)) +
+niceNumber(L.sets.reduce((a, z) => a + (z.kg || 0) * (z.reps || 0), 0)) +
 " kg</b></span></div>") +
 "</div>";
 }
-openSheet("Last Time", iwNmS(ex.n || "", 30), '<div class="iw-sheet iw8 lt9">' + h + "</div>", { ios: true, name: "iwlast" });
+openSheet("Last Time", shortName(ex.n || "", 30), '<div class="iw-sheet iw8 lt9">' + h + "</div>", { ios: true, name: "iwlast" });
 };
 ACT.iwList = () => {
 const s = activeSession();
@@ -16720,30 +16831,30 @@ sub +
 "</button>";
 let h = row(
 -1,
-'<span class="iw-lt w" style="color:' + IWC[iwKind(s, 0)][0] + '">' + iwWarmFig() + "</span>",
+'<span class="iw-lt w" style="color:' + KIND_COLORS[exerciseKind(s, 0)][0] + '">' + warmUpFigure() + "</span>",
 "Warm-up",
-IWPH.w.sub,
-LOGI === -1,
-iwPhDone(s, "w")
+PHASES.w.sub,
+openExercise === -1,
+phaseIsDone(s, "w")
 );
 s.items.forEach((it, i) => {
 const n = Object.keys(loggedByIdx(s, it.ex)).length;
 h += row(
 i,
-'<img class="iw-lt" alt="" src="' + iwHero(it.ex) + '">',
+'<img class="iw-lt" alt="" src="' + heroPicture(it.ex) + '">',
 (getEx(it.ex) || {}).n || it.ex,
 (lab[i] ? lab[i] + " · " : "") + n + " of " + it.n + " sets",
-LOGI === i,
+openExercise === i,
 exDone(s, i)
 );
 });
 h += row(
 s.items.length,
-'<span class="iw-lt w" style="color:' + IWC[iwKind(s, s.items.length - 1)][0] + '">' + iwCoolHd() + "</span>",
+'<span class="iw-lt w" style="color:' + KIND_COLORS[exerciseKind(s, s.items.length - 1)][0] + '">' + coolDownFigure() + "</span>",
 "Cool-down",
-IWPH.c.sub,
-LOGI === s.items.length,
-iwPhDone(s, "c")
+PHASES.c.sub,
+openExercise === s.items.length,
+phaseIsDone(s, "c")
 );
 openSheet(
 "Exercises",
@@ -16756,31 +16867,31 @@ ICON.plus +
 { ios: true, tall: true, name: "iwlist" }
 );
 };
-const iwNum = v => Math.round(v).toLocaleString("en-US");
-let IWSTR = null;
+const niceNumber = v => Math.round(v).toLocaleString("en-US");
+let strengthGraph = null;
 document.addEventListener("keydown", e => {
-if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !SHEET && !KP && !GP) ACT.minimize();
+if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !openSheetName && !setPad && !numberPad) ACT.minimize();
 });
-const IWCH = { W: 330, T: 22, Bm: 136, Lx: 8, Rx: 322 };
-const IWSTK = "nitfit:strOpen";
-const iwStrOpen = () => {
+const STRENGTH_BOX = { W: 330, T: 22, Bm: 136, Lx: 8, Rx: 322 };
+const STRENGTH_OPEN_KEY = "nitfit:strOpen";
+const strengthIsOpen = () => {
 try {
-return localStorage.getItem(IWSTK) === "1";
+return localStorage.getItem(STRENGTH_OPEN_KEY) === "1";
 } catch (_) {
 return false;
 }
 };
-const IWEZ = t => 1 - Math.pow(1 - t, 4);
-let IWSTRAV = false;
-function iwStrength(s, it, ex) {
+const easeOut = t => 1 - Math.pow(1 - t, 4);
+let strengthAverageOn = false;
+function strengthHtml(s, it, ex) {
 let H = histFor(it.ex, s.id);
 const bw = ex.eq === "bw",
-C = IWC[iwKind(s, s.items.indexOf(it))];
+C = KIND_COLORS[exerciseKind(s, s.items.indexOf(it))];
 const from = new Date();
 from.setDate(from.getDate() - 92);
-const f = iwISO(from),
-T0 = iwISO(new Date());
-H = iwDays(H.filter(x => x.d <= T0));
+const f = isoDate(from),
+T0 = isoDate(new Date());
+H = oneRowPerDay(H.filter(x => x.d <= T0));
 const recent = H.filter(x => x.d >= f);
 H = recent.length >= 2 ? recent : H.slice(-12);
 if (H.length < 2) {
@@ -16788,28 +16899,28 @@ const one = H[0] || { d: T0, sets: [{ kg: 0, reps: 0, rir: null }] };
 H = [one, one];
 }
 const best = x =>
-iwHeavy(
+heaviestSet(
 x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })),
 bw
 ); // the heaviest set he really did
 const B = H.map(best),
 V = B.map(b => (bw ? b.reps : b.kg)),
 U = bw ? "reps" : "kg";
-const DT = H.map(x => iwDT(x.d).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
-const AV = iwCentre(V);
+const DT = H.map(x => noonOf(x.d).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
+const AV = smoothAverage(V);
 const mean = V.reduce((a, b) => a + b) / V.length,
 pr = Math.max(...V),
-fm = v => (bw ? String(Math.round(v)) : n4fmt(v));
-IWSTR = { V, AV, DT, B, U, bw, f: fm, pr, mean, C };
+fm = v => (bw ? String(Math.round(v)) : fmtNumber(v));
+strengthGraph = { V, AV, DT, B, U, bw, f: fm, pr, mean, C };
 const n = V.length,
 last = n - 1,
-open = iwStrOpen();
+open = strengthIsOpen();
 return (
 '<div class="iw-card iw-str' +
 (V.every(v => !v) ? " st0" : "") +
 " s15" +
 (open ? "" : " cl") +
-(IWSTRAV ? " av" : "") +
+(strengthAverageOn ? " av" : "") +
 '" style="--sc:' +
 C[0] +
 '"><div class="st-hd"><div class="st-ht"><span class="ct">Strength</span><span class="cs">' +
@@ -16818,7 +16929,7 @@ C[0] +
 '<button class="st-tg" data-a="iwStrTg" aria-expanded="' +
 open +
 '" aria-label="Show or hide the graph">' +
-IWEYE +
+EYE_ICON +
 "</button></div>" +
 '<div class="st-bd"><div class="st-in"><div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' +
 fm(V[last]) +
@@ -16838,12 +16949,12 @@ fm(pr) +
 U +
 "</small></b></div></div>" +
 '<div class="st-date" id="s3d" aria-live="polite"></div><div class="sch" id="sch">' +
-iwChart(V, DT, AV, C) +
+strengthChart(V, DT, AV, C) +
 '</div><button class="st-av" data-a="iwStrAv">Average</button></div></div></div>'
 );
 }
-function iwStrGeo(V, AV) {
-const { T, Bm, Lx, Rx } = IWCH,
+function strengthScale(V, AV) {
+const { T, Bm, Lx, Rx } = STRENGTH_BOX,
 n = V.length,
 all = V.concat(AV),
 lo = Math.min(...all),
@@ -16853,13 +16964,13 @@ mn = lo - pad,
 mx = hi + pad;
 return { n, X: k => Lx + (k * (Rx - Lx)) / Math.max(1, n - 1), Y: v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T) };
 }
-function iwChart(V, DT, AV, C) {
-C = C || IWC.chest;
-const { W, T, Bm, Lx, Rx } = IWCH,
+function strengthChart(V, DT, AV, C) {
+C = C || KIND_COLORS.chest;
+const { W, T, Bm, Lx, Rx } = STRENGTH_BOX,
 n = V.length,
-{ X, Y } = iwStrGeo(V, AV);
-const d = n4smooth(V.map((v, k) => [X(k), Y(v)])),
-da = n4smooth(AV.map((v, k) => [X(k), Y(v)]));
+{ X, Y } = strengthScale(V, AV);
+const d = smoothPath(V.map((v, k) => [X(k), Y(v)])),
+da = smoothPath(AV.map((v, k) => [X(k), Y(v)]));
 const lab = [];
 const add = (k, anc) => {
 if (k < 0 || k >= n) return;
@@ -16890,7 +17001,7 @@ for (let x = Lx; x <= Rx + 0.5; x += step)
 if (!lab.some(l => Math.abs(X(l.k) - x) < 5))
 tl += '<circle cx="' + x.toFixed(1) + '" cy="' + ty + '" r="1.15" fill="rgba(235,235,245,.38)"/>';
 const pr = V.lastIndexOf(Math.max(...V)); // the latest workout that reached the record
-const id = "sfv" + ++IWFIGN;
+const id = "sfv" + ++gradientCount;
 return (
 '<svg viewBox="0 0 ' +
 W +
@@ -16959,13 +17070,13 @@ Y(V[pr]).toFixed(1) +
 "</svg>"
 );
 }
-function iwScrubBind() {
+function bindStrengthGlide() {
 const box = document.getElementById("sch");
-if (!box || box._sb || !IWSTR) return;
+if (!box || box._sb || !strengthGraph) return;
 box._sb = 1;
-const D = IWSTR,
-{ n, X, Y } = iwStrGeo(D.V, D.AV),
-{ W, Lx, Rx } = IWCH,
+const D = strengthGraph,
+{ n, X, Y } = strengthScale(D.V, D.AV),
+{ W, Lx, Rx } = STRENGTH_BOX,
 svg = box.querySelector("svg"),
 line = svg.querySelector(".scrub"),
 dot = svg.querySelector(".sdot"),
@@ -16997,7 +17108,7 @@ word.textContent = "That day";
 day.textContent = D.DT[k];
 day.classList.add("on");
 val.innerHTML = D.bw ? b.reps + "<small>reps</small>" : fmtKg(b.kg || 0) + "<small>kg</small>" + reps(b);
-if (IWSTRAV) {
+if (strengthAverageOn) {
 avDot.setAttribute("cx", X(k).toFixed(1));
 avDot.setAttribute("cy", Y(D.AV[k]).toFixed(1));
 avDot.style.opacity = "1";
@@ -17027,8 +17138,8 @@ if (on || e.pointerType === "mouse") show(e);
 }
 ACT.iwStrAv = el => {
 const c = el.closest(".iw-str");
-IWSTRAV = !IWSTRAV;
-if (c) c.classList.toggle("av", IWSTRAV);
+strengthAverageOn = !strengthAverageOn;
+if (c) c.classList.toggle("av", strengthAverageOn);
 haptic();
 };
 ACT.iwStrTg = el => {
@@ -17039,7 +17150,7 @@ pg = $("#page"),
 inner = c.querySelector(".st-in");
 el.setAttribute("aria-expanded", String(opening));
 try {
-localStorage.setItem(IWSTK, opening ? "1" : "0");
+localStorage.setItem(STRENGTH_OPEN_KEY, opening ? "1" : "0");
 } catch (_) {}
 haptic();
 const ys = pg ? pg.scrollTop : 0,
@@ -17048,7 +17159,7 @@ c.classList.toggle("cl", !opening);
 const h1 = c.offsetHeight;
 c.classList.toggle("cl", opening);
 if (pg) pg.scrollTop = ys;
-if (iwReduce()) {
+if (reducedMotion()) {
 c.classList.toggle("cl", !opening);
 return;
 }
@@ -17067,7 +17178,7 @@ inner.style.transform = opening ? "translateY(-10px)" : "none";
 }
 const tick = now => {
 const t = Math.min(1, (now - t0) / D),
-e = IWEZ(t);
+e = easeOut(t);
 c.style.height = (h0 + (h1 - h0) * e).toFixed(1) + "px";
 if (inner) {
 const o = opening ? Math.min(1, Math.max(0, (t - 0.12) / 0.6)) : Math.max(0, 1 - t / 0.45);
@@ -17089,26 +17200,26 @@ inner.style.transform = "";
 };
 requestAnimationFrame(tick);
 };
-const IWEYE =
+const EYE_ICON =
 '<svg class="eo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>' +
 '<svg class="ec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M4 3.5l16 17" stroke-width="2.2"/></svg>';
-const iwCentre = V =>
+const smoothAverage = V =>
 V.map((v, k) => {
 const w = V.slice(Math.max(0, k - 1), k + 2);
 return w.reduce((a, b) => a + b) / w.length;
 });
-const iwISO = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
-const iwDT = d => new Date(d + "T12:00:00");
-function iwHistAll(exId) {
+const isoDate = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+const noonOf = d => new Date(d + "T12:00:00");
+function workoutsOfExercise(exId) {
 const s = activeSession(),
 H = histFor(exId, s ? s.id : undefined).map(x => ({ d: x.d, sets: x.sets }));
 if (s) {
 const now = sessionSets(s.id).filter(x => x.exId === exId);
-if (now.length) H.push({ d: s.d || iwISO(new Date()), sets: now, today: 1 });
+if (now.length) H.push({ d: s.d || isoDate(new Date()), sets: now, today: 1 });
 }
 return H;
 }
-function iwDays(H) {
+function oneRowPerDay(H) {
 const out = [];
 H.forEach(x => {
 const l = out[out.length - 1];
@@ -17120,26 +17231,26 @@ if (x.today) l.today = x.today;
 });
 return out;
 }
-const iwHeavy = (L, bw) => L.reduce((b, z) => ((bw ? z.reps >= b.reps : z.kg > b.kg || (z.kg === b.kg && z.reps >= b.reps)) ? z : b));
-const iwNoKg = (ex, H) => (ex || {}).eq === "bw" || !H.some(x => x.sets.some(z => z.kg > 0));
-function iwN4Build(key) {
+const heaviestSet = (L, bw) => L.reduce((b, z) => ((bw ? z.reps >= b.reps : z.kg > b.kg || (z.kg === b.kg && z.reps >= b.reps)) ? z : b));
+const hasNoWeights = (ex, H) => (ex || {}).eq === "bw" || !H.some(x => x.sets.some(z => z.kg > 0));
+function buildExercisePage(key) {
 const m = key.match(/^n4h_(.+)__(\w+)$/);
 if (!m) return;
 const exId = m[1],
 k = m[2] === "t" ? null : m[2],
 RK = ["D", "W", "M", "6M", "Y"];
 const ex = getEx(exId) || { n: exId },
-C = k ? IWFROM[k] || IWC[k] || IWTEAL : IWTEAL,
-T = iwISO(new Date());
-const H = iwDays(iwHistAll(exId))
+C = k ? PAGE_COLORS[k] || KIND_COLORS[k] || AQUA : AQUA,
+T = isoDate(new Date());
+const H = oneRowPerDay(workoutsOfExercise(exId))
 .map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) }))
 .filter(x => x.d <= T && x.sets.length),
-bw = iwNoKg(ex, H),
+bw = hasNoWeights(ex, H),
 unit = bw ? "reps" : "kg",
 X = { bw, t: bw ? "Most reps" : "Heaviest" };
-const page = n4shell(esc(iwNmS(ex.n, 22)), "n4-hx3" + (k === "p" ? " n4-k-rec" : ""), "", "", "--c:" + C[0] + ";--c2:" + C[1]);
+const page = pageShell(esc(shortName(ex.n, 22)), "n4-hx3" + (k === "p" ? " n4-k-rec" : ""), "", "", "--c:" + C[0] + ";--c2:" + C[1]);
 const put = (R, below) => {
-N4P[key] = { h: page, i: { unit, ranges: R, avgRanges: ["M", "6M", "Y"], below, def: "M", rk: RK } };
+HOME_PAGES[key] = { h: page, i: { unit, ranges: R, avgRanges: ["M", "6M", "Y"], below, def: "M", rk: RK } };
 };
 const none = t => ({
 ex: Object.assign({ sets: [], days: [] }, X),
@@ -17157,16 +17268,16 @@ if (!H.length) {
 const e = none("No workouts yet");
 return put({ D: e, W: e, M: e, "6M": e, Y: e }, {});
 }
-const best = x => iwHeavy(x.sets, bw),
+const best = x => heaviestSet(x.sets, bw),
 val = z => (bw ? z.reps : z.kg),
 day1 = d => {
-const t = iwDT(d);
+const t = noonOf(d);
 return (
-N4WD[t.getDay()].slice(0, 3) +
+WEEKDAY_NAMES[t.getDay()].slice(0, 3) +
 " " +
 t.getDate() +
 " " +
-N4MON[t.getMonth()].slice(0, 3) +
+MONTHS[t.getMonth()].slice(0, 3) +
 (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "")
 );
 };
@@ -17183,12 +17294,12 @@ let out = "",
 mon = "";
 L.forEach(x => {
 const q = x.d.slice(0, 7),
-t = iwDT(x.d);
+t = noonOf(x.d);
 if (q !== mon) {
 if (mon) out += "</div>";
 out +=
 '<h3 class="dc-mh"><b>' +
-N4MON[t.getMonth()] +
+MONTHS[t.getMonth()] +
 (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "") +
 "</b><span>" +
 n[q] +
@@ -17198,13 +17309,13 @@ mon = q;
 }
 out +=
 '<div class="dc-c">' +
-iwDTile(x.d) +
+dateTile(x.d) +
 '<div class="dc-m"><b>' +
-iwSR(best(x), bw) +
+setText(best(x), bw) +
 "<span> · " +
 cnt(x) +
 '</span></b></div><i class="dc-a">' +
-iwAgoS(x.d) +
+shortAgoText(x.d) +
 "</i></div>";
 });
 return out + (mon ? "</div>" : "");
@@ -17227,7 +17338,7 @@ const line = (L, at, o) => {
 if (!L.length) return Object.assign(none("No workouts in this time"), o);
 const B = L.map(best),
 V = B.map(val),
-av = iwCentre(V),
+av = smoothAverage(V),
 [lo, hi] = nice(Math.min(...V), Math.max(...V));
 return Object.assign(
 {
@@ -17235,7 +17346,7 @@ kind: "bars",
 line: true,
 nodots: true,
 label: X.t,
-value: n4fmt(Math.max(...V)),
+value: fmtNumber(Math.max(...V)),
 bars: V,
 xs: L.map(x => at(x.d)),
 av,
@@ -17267,7 +17378,7 @@ kind: "bars",
 line: true,
 nodots: true,
 label: X.t,
-value: n4fmt(Math.max(...V)),
+value: fmtNumber(Math.max(...V)),
 bars: V,
 min: lo,
 max: hi,
@@ -17280,20 +17391,20 @@ xl: L.map((z, i) => ({ x: (i + 0.5) / n, t: (n <= 7 ? "Set " : "") + (i + 1), c:
 };
 bl.D = below([last]);
 }
-const wd = [...Array(7)].map((_, i) => n4add(T, i - 6)),
-md = [...Array(30)].map((_, i) => n4add(T, i - 29)),
+const wd = [...Array(7)].map((_, i) => shiftDay(T, i - 6)),
+md = [...Array(30)].map((_, i) => shiftDay(T, i - 29)),
 from = d => H.filter(x => x.d >= d);
 add("W", from(wd[0]), d => (wd.indexOf(d) + 0.5) / 7, {
-xl: wd.map((d, i) => ({ x: i / 7, t: N4WD[n4dt(d).getDay()].slice(0, 3), on: d === T })),
+xl: wd.map((d, i) => ({ x: i / 7, t: WEEKDAY_NAMES[dateOf(d).getDay()].slice(0, 3), on: d === T })),
 vl: [...Array(8)].map((_, i) => i / 7),
 avg: undefined,
 });
-add("M", from(md[0]), d => (md.indexOf(d) + 0.5) / 30, { xl: n4five(md).xl, vl: n4five(md).vl });
+add("M", from(md[0]), d => (md.indexOf(d) + 0.5) / 30, { xl: fiveColumns(md).xl, vl: fiveColumns(md).vl });
 [
 ["6M", 6],
 ["Y", 12],
 ].forEach(([r, n]) => {
-const G = n4months(n, n4wsd());
+const G = monthsInWeeks(n, weekStartDay());
 add(
 r,
 from(G.from),
@@ -17309,9 +17420,9 @@ put(R, bl);
 }
 ACT.openEx = el => {
 haptic();
-openPage({ kind: iwHxKey(el.dataset.ex, iwHxFrom(el)) });
+openPage({ kind: exercisePageKind(el.dataset.ex, toneForExercise(el)) });
 };
-function iwRecStats(H, bw) {
+function recordsOf(H, bw) {
 let hv = null,
 mr = null,
 e1 = null,
@@ -17329,7 +17440,7 @@ const kg = y.kg || 0,
 r = y.reps || 0;
 if (!hv || kg > hv.kg || (kg === hv.kg && r > hv.reps)) hv = { kg, reps: r, d: x.d };
 if (!mr || r > mr.reps || (r === mr.reps && kg > mr.kg)) mr = { kg, reps: r, d: x.d };
-const e = bw ? r : iwE1(kg, r);
+const e = bw ? r : estimatedMax(kg, r);
 if (!e1 || e > e1.v) e1 = { v: e, kg, reps: r, d: x.d };
 v += kg * r;
 rw += r;
@@ -17346,7 +17457,7 @@ run = t;
 });
 return { hv, mr, e1, vol, ms, mrw, byR, tl };
 }
-const iwHxKey = (exId, k) => "n4h_" + exId + "__" + (k || "t");
+const exercisePageKind = (exId, k) => "n4h_" + exId + "__" + (k || "t");
 ACT.iwHist = el => {
 const s = activeSession();
 if (!s) return;
@@ -17354,7 +17465,7 @@ const i = +el.dataset.i,
 it = s.items[i];
 closeSheet();
 haptic();
-openPage({ kind: iwHxKey(it.ex, iwKind(s, i)) });
+openPage({ kind: exercisePageKind(it.ex, exerciseKind(s, i)) });
 };
 ACT.n4exd = el => {
 const nm = el.dataset.x,
@@ -17363,7 +17474,7 @@ el.dataset.i ||
 (allExercises().find(x => x.n === nm) || EXERCISES.find(x => x.n.toLowerCase() === String(nm).toLowerCase()) || {}).id;
 if (!id) return;
 haptic();
-openPage({ kind: iwHxKey(id, iwHxFrom(el)) });
+openPage({ kind: exercisePageKind(id, toneForExercise(el)) });
 }; // rows give the id, so any exercise in the log opens, his own ones too
 ACT.iwRec = el => {
 const s = activeSession();
@@ -17372,34 +17483,34 @@ const i = +el.dataset.i,
 it = s.items[i],
 ex = getEx(it.ex) || { n: it.ex },
 bw = ex.eq === "bw",
-C = IWC[iwKind(s, i)] || IWTEAL,
-H = iwHistAll(it.ex);
+C = KIND_COLORS[exerciseKind(s, i)] || AQUA,
+H = workoutsOfExercise(it.ex);
 let h = '<div class="iw-sheet r22" style="--c1:' + C[0] + ";--c2:" + C[1] + '">';
 if (!H.length) h += '<p class="r22-no">No PR yet. Your first workout sets it.</p>';
 else {
-const S2 = iwRecStats(H, bw),
+const S2 = recordsOf(H, bw),
 pr = bw ? S2.mr : S2.hv,
-t = iwDT(pr.d);
+t = noonOf(pr.d);
 const day =
-N4WD[t.getDay()] +
+WEEKDAY_NAMES[t.getDay()] +
 ", " +
 t.getDate() +
 " " +
-N4MON[t.getMonth()] +
+MONTHS[t.getMonth()] +
 (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "");
 h +=
 '<div class="r21-c"><span class="r21-k">PR</span><b class="r21-v">' +
 (bw ? pr.reps + "<small> reps</small>" : fmtKg(pr.kg) + "<small> kg</small><u>×</u>" + pr.reps + "<small> reps</small>") +
 "</b>" +
 '<div class="r21-d">' +
-iwDTile(pr.d) +
+dateTile(pr.d) +
 "<span><b>" +
 day +
 "</b><i>" +
-iwAgo(pr.d).replace(/^./, c => c.toUpperCase()) +
+daysAgoText(pr.d).replace(/^./, c => c.toUpperCase()) +
 "</i></span></div></div>";
 }
-openSheet("Records", iwNmS(ex.n || "", 30), h + "</div>", { ios: true, name: "iwrecs" });
+openSheet("Records", shortName(ex.n || "", 30), h + "</div>", { ios: true, name: "iwrecs" });
 };
 const pauseKey = s => "nitfit:pause:" + s.id;
 function pauseOf(s) {
@@ -17431,7 +17542,7 @@ localStorage.setItem(pauseKey(s), JSON.stringify(P));
 closeSheet();
 haptic();
 if (PAGE) renderPage(true);
-else paintMini();
+else drawMiniPlayer();
 };
 ACT.iwPause = () => {
 const s = activeSession();
@@ -17444,12 +17555,12 @@ localStorage.setItem(pauseKey(s), JSON.stringify(P));
 } catch (_) {}
 haptic();
 renderPage(true);
-iwPauseSheet();
+pauseScreenHtml();
 };
 ACT.iwMenu = () => {
 const s = activeSession();
 if (!s) return;
-const i = LOGI,
+const i = openExercise,
 inEx = i >= 0 && i < s.items.length,
 d = ' data-i="' + i + '"';
 const row = (ic, t, a, x, c) =>
@@ -17459,12 +17570,12 @@ let h =
 row(ICON.list, "All Exercises", "iwList") +
 row(ICON.plus, "Add Exercise", "addEx") +
 (inEx ? row(ICON.swap, "Swap Exercise", "swapEx", d) + row(ICON.skip, "Skip Exercise", "iwSkip") : "") +
-row(IWTRUMP, "Trump Card", "iwTrump") +
+row(TRUMP_CARD, "Trump Card", "iwTrump") +
 "</div>";
-openSheet("", "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwmenu" });
+openSheet("", "", '<div class="iw-sheet iw8" style="' + dayColorVars(s) + '">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
-const iwVars = s => {
-const C = IWC[iwKind(s, LOGI)];
+const dayColorVars = s => {
+const C = KIND_COLORS[exerciseKind(s, openExercise)];
 return "--d1:" + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2];
 };
 ACT.iwSetTog = el => {
@@ -17477,29 +17588,29 @@ ACT.iwSettings();
 };
 ACT.iwDropMenu = () => {
 const s = activeSession(),
-i = LOGI,
+i = openExercise,
 R = rowsFor(s, i);
 closeSheet();
-iwResume(s);
+resumeIfPaused(s);
 let k = -1;
 for (let q = R.rows.length - 1; q >= 0; q--)
 if (R.logged[q]) {
 k = q;
 break;
 }
-if (k < 0) k = (iwCur(s, i) || { k: 0 }).k;
-iwAddDrop(s, i, k);
+if (k < 0) k = (currentSet(s, i) || { k: 0 }).k;
+addDropSet(s, i, k);
 };
-function iwPauseSheet() {
+function pauseScreenHtml() {
 const s = activeSession();
 if (!s) return;
-const i = LOGI,
+const i = openExercise,
 inEx = i >= 0 && i < s.items.length,
 d = ' data-i="' + i + '"',
-t = iwHund(elapsed(s));
+t = hundredthsClock(elapsed(s));
 let h =
 '<div class="pz-top"><button class="gl8 pz-go" style="--pzc:' +
-(IWPZC[iwKind(s, Math.max(0, Math.min(s.items.length - 1, i)))] || "#FFCC33") +
+(PAUSE_COLORS[exerciseKind(s, Math.max(0, Math.min(s.items.length - 1, i)))] || "#FFCC33") +
 '" data-a="iwPzResume" aria-label="Resume workout">' +
 ICON.restart +
 '</button><div class="pz-t' +
@@ -17526,39 +17637,39 @@ h +=
 '<button class="iw-sb" data-a="iwSettings">' +
 ICON.gear +
 "Settings</button></div>";
-openSheet("", "", '<div class="iw-sheet iw8 pz" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwpause" });
-iwPzTick();
+openSheet("", "", '<div class="iw-sheet iw8 pz" style="' + dayColorVars(s) + '">' + h + "</div>", { ios: true, name: "iwpause" });
+tickPauseScreen();
 }
-function iwPzTick() {
+function tickPauseScreen() {
 const el = document.getElementById("pzclock"),
 s = activeSession();
-if (!el || !s || SHEET !== "iwpause") return;
-const t = iwHund(elapsed(s));
+if (!el || !s || openSheetName !== "iwpause") return;
+const t = hundredthsClock(elapsed(s));
 if (el.textContent !== t) {
 el.textContent = t;
 el.classList.toggle("lg", t.length > 8);
 }
-requestAnimationFrame(iwPzTick);
+requestAnimationFrame(tickPauseScreen);
 }
 ACT.iwPzAll = () => {
 haptic();
 ACT.iwList();
 };
-let IWPZR = 0;
+let pauseResuming = 0;
 ACT.iwPzResume = () => {
 const s = activeSession();
 if (!s) return;
 const t = Date.now();
-if (t - IWPZR < 700) return;
-IWPZR = t;
-iwResume(s);
+if (t - pauseResuming < 700) return;
+pauseResuming = t;
+resumeIfPaused(s);
 closeSheet();
 haptic();
 if (PAGE) renderPage(true);
-else paintMini();
+else drawMiniPlayer();
 };
-const IWPZC = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
-const IWSET22 = [
+const PAUSE_COLORS = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
+const WORKOUT_OPTIONS = [
 ["vibe", "Vibration", "A light tap when you tick a set", true],
 ["cdBeep", "Countdown Sound", "Three beeps, then Go, before you start", true],
 ["ssScroll", "Superset Auto-Scroll", "Go to the paired exercise after each set", true],
@@ -17584,7 +17695,7 @@ let h =
 "</div>";
 h +=
 '<div class="iw-mg">' +
-IWSET22.map(r => {
+WORKOUT_OPTIONS.map(r => {
 const on = setOn(r[0], r[3]);
 return (
 '<button class="iw-mr sw8" data-a="iwSetTog" data-k="' +
@@ -17601,19 +17712,22 @@ r[2] +
 );
 }).join("") +
 "</div>";
-openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? iwVars(s) : "") + '">' + h + "</div>", { ios: true, name: "iwset" });
+openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? dayColorVars(s) : "") + '">' + h + "</div>", {
+ios: true,
+name: "iwset",
+});
 };
 ACT.iwSetVol22 = el => {
 addEvent("settings.upserted", { vol: +el.dataset.v });
 if (+el.dataset.v) beep();
 ACT.iwSettings();
 };
-let IWCK = 0;
-function iwClk() {
+let barClockFrame = 0;
+function drawBarClock() {
 const el = document.getElementById("iwclk"),
 s = el && activeSession();
 if (!s || document.hidden) {
-IWCK = 0;
+barClockFrame = 0;
 return;
 }
 const at = performance.now(),
@@ -17621,42 +17735,42 @@ e0 = elapsed(s),
 run = !pauseOf(s).at,
 f = now => {
 if (!el.isConnected || document.hidden) {
-IWCK = 0;
-return void setTimeout(iwClkGo, 0);
+barClockFrame = 0;
+return void setTimeout(runBarClock, 0);
 }
-const t = iwHund(e0 + (run ? now - at : 0));
+const t = hundredthsClock(e0 + (run ? now - at : 0));
 if (el.textContent !== t) el.textContent = t;
-if (now - at > 400) return iwClk();
-IWCK = requestAnimationFrame(f);
+if (now - at > 400) return drawBarClock();
+barClockFrame = requestAnimationFrame(f);
 };
-IWCK = requestAnimationFrame(f);
+barClockFrame = requestAnimationFrame(f);
 }
-function iwClkGo() {
-if (!IWCK && document.getElementById("iwclk")) iwClk();
+function runBarClock() {
+if (!barClockFrame && document.getElementById("iwclk")) drawBarClock();
 }
-document.addEventListener("visibilitychange", iwClkGo);
+document.addEventListener("visibilitychange", runBarClock);
 ACT.minimize = (y0, v) => {
 const close = () => {
 closeSheet();
 PAGE = null;
-STACK = [];
+pageStack = [];
 renderPage();
 render();
 };
-if (!(PAGE && PAGE.kind === "log") || iwReduce()) return close();
-iwSlideDown(close, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0);
+if (!(PAGE && PAGE.kind === "log") || reducedMotion()) return close();
+shrinkToMini(close, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0);
 };
-const IWE = "cubic-bezier(.32,.72,0,1)";
-function iwRectOf(el) {
+const APPLE_EASE = "cubic-bezier(.32,.72,0,1)";
+function rectOf(el) {
 if (!el || el.hidden) return null;
 const r = el.getBoundingClientRect();
 return r.width ? r : null;
 }
-function iwMiniBox() {
-return iwRectOf($("#mini")) || { left: innerWidth / 2 - 140, width: 280, top: innerHeight - 150, height: 56 };
+function miniPlayerBox() {
+return rectOf($("#mini")) || { left: innerWidth / 2 - 140, width: 280, top: innerHeight - 150, height: 56 };
 }
-const iwReduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-const iwClip = (R, r) =>
+const reducedMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clipTo = (R, r) =>
 "inset(" +
 R.top.toFixed(1) +
 "px " +
@@ -17668,11 +17782,11 @@ R.left.toFixed(1) +
 "px round " +
 r +
 "px)";
-const IWFULL = "inset(0px 0px 0px 0px round 0px)";
-function iwBarFly(F, R, out) {
+const CLIP_FULL = "inset(0px 0px 0px 0px round 0px)";
+function flyBar(F, R, out) {
 if (!F) return;
 const bar = F.querySelector("#iwbar"),
-B = iwRectOf(bar);
+B = rectOf(bar);
 if (!B) return;
 const sx = R.width / B.width,
 sy = R.height / B.height,
@@ -17695,10 +17809,10 @@ out
 { opacity: 1, offset: 0.35 },
 { transform: home, opacity: 1 },
 ],
-{ duration: out ? 470 : 540, easing: IWE, fill: out ? "forwards" : "none" }
+{ duration: out ? 470 : 540, easing: APPLE_EASE, fill: out ? "forwards" : "none" }
 );
 }
-function iwRise(R, mini) {
+function growFromMini(R, mini) {
 const pg = $("#page"),
 M = $("#main"),
 F = $("#iwfix"),
@@ -17706,11 +17820,11 @@ w = pg.querySelector(".iw");
 pg.style.transformOrigin = "";
 pg.animate(
 [
-{ clipPath: iwClip(R, 28), webkitClipPath: iwClip(R, 28), backgroundColor: "#3A3A3E" },
+{ clipPath: clipTo(R, 28), webkitClipPath: clipTo(R, 28), backgroundColor: "#3A3A3E" },
 { backgroundColor: "#1C1C1E", offset: 0.4 },
-{ clipPath: IWFULL, webkitClipPath: IWFULL, backgroundColor: "#000" },
+{ clipPath: CLIP_FULL, webkitClipPath: CLIP_FULL, backgroundColor: "#000" },
 ],
-{ duration: 560, easing: IWE }
+{ duration: 560, easing: APPLE_EASE }
 );
 if (w)
 w.animate(
@@ -17719,7 +17833,7 @@ w.animate(
 { opacity: 1, offset: 0.45 },
 { transform: "none", opacity: 1 },
 ],
-{ duration: 560, easing: IWE }
+{ duration: 560, easing: APPLE_EASE }
 );
 if (M)
 M.animate(
@@ -17727,9 +17841,9 @@ M.animate(
 { transform: "none", opacity: 1 },
 { transform: "scale(.93)", opacity: 0.4 },
 ],
-{ duration: 560, easing: IWE }
+{ duration: 560, easing: APPLE_EASE }
 );
-iwBarFly(F, R, false);
+flyBar(F, R, false);
 if (mini) {
 const g = mini.cloneNode(true);
 g.removeAttribute("id");
@@ -17740,8 +17854,8 @@ document.body.appendChild(g);
 g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out" }).onfinish = () => g.remove();
 }
 }
-let IWFALL = 0;
-function iwSlideDown(close, y0, v) {
+let workoutFalling = 0;
+function shrinkToMini(close, y0, v) {
 const pg = $("#page"),
 M = $("#main"),
 F = $("#iwfix"),
@@ -17751,7 +17865,7 @@ mo = M ? M.style.opacity || ".4" : "",
 r0 = y0 > 0 ? pg.style.borderRadius || "38px" : "0px";
 const Fc = F ? F.cloneNode(true) : null;
 pg.classList.add("vup");
-IWFALL = Date.now();
+workoutFalling = Date.now();
 close();
 pg.style.transform = "";
 pg.style.borderRadius = "";
@@ -17761,7 +17875,7 @@ M.style.transform = "";
 M.style.opacity = "";
 M.style.transition = "";
 }
-const R = iwMiniBox(),
+const R = miniPlayerBox(),
 left = Math.max(80, Hh - y0);
 const dur = Math.round(Math.max(280, Math.min(480, v > 0.35 ? (left / v) * 1.3 : 330 + (150 * left) / Hh)));
 const a = pg.animate(
@@ -17774,7 +17888,7 @@ const a = pg.animate(
 );
 a.onfinish = () => {
 a.cancel();
-IWFALL = 0;
+workoutFalling = 0;
 requestAnimationFrame(() => {
 if (!PAGE || PAGE.kind !== "log") pg.classList.remove("vup");
 });
@@ -17792,7 +17906,7 @@ Fc.id = "iwfixg";
 Fc.style.pointerEvents = "none";
 Fc.style.zIndex = "46";
 document.body.appendChild(Fc);
-const fa = iwBarFly(Fc, R, true);
+const fa = flyBar(Fc, R, true);
 if (fa) fa.onfinish = () => Fc.remove();
 else Fc.remove();
 }
@@ -17857,8 +17971,8 @@ if (
 PAGE.kind !== "log" ||
 !pg ||
 pg.scrollTop > 1 ||
-SHEET ||
-KP ||
+openSheetName ||
+setPad ||
 e.touches.length > 1 ||
 e.target.closest(".iw-chips8,#sch,.iw-bar,#iwfix,input,textarea")
 )
@@ -17924,7 +18038,7 @@ pg.animate(
 { transform: t0, borderRadius: r0 },
 { transform: "none", borderRadius: "0px" },
 ],
-{ duration: 440, easing: IWE }
+{ duration: 440, easing: APPLE_EASE }
 );
 if (M && mt)
 M.animate(
@@ -17932,9 +18046,9 @@ M.animate(
 { transform: mt, opacity: mo },
 { transform: "scale(.93)", opacity: 0.4 },
 ],
-{ duration: 440, easing: IWE }
+{ duration: 440, easing: APPLE_EASE }
 );
-if (F && ft) F.animate([{ transform: ft }, { transform: "none" }], { duration: 440, easing: IWE });
+if (F && ft) F.animate([{ transform: ft }, { transform: "none" }], { duration: 440, easing: APPLE_EASE });
 };
 document.addEventListener("touchend", end, { passive: true });
 document.addEventListener("touchcancel", end, { passive: true });
@@ -17942,25 +18056,25 @@ document.addEventListener("touchcancel", end, { passive: true });
 ACT.miniSkip = () => {
 const s = activeSession();
 if (!s) return;
-const cur = pickLogi(s);
+const cur = pickOpenExercise(s);
 let n = s.items.length;
 for (let j = cur + 1; j < s.items.length; j++)
 if (!exDone(s, j)) {
 n = j;
 break;
 }
-LOGI = Math.min(s.items.length, n);
+openExercise = Math.min(s.items.length, n);
 haptic();
-paintMini();
+drawMiniPlayer();
 };
-function paintMini() {
+function drawMiniPlayer() {
 const m = $("#mini"),
 s = activeSession(),
 show = !!(s && !PAGE && (isStandalone() || /dev/.test(location.search)));
 m.hidden = !show;
 document.body.classList.toggle("hasmini", show);
 if (!show) return;
-const ci = pickLogi(s),
+const ci = pickOpenExercise(s),
 P = pauseOf(s),
 n = s.items.length,
 inEx = ci >= 0 && ci < n,
@@ -17970,12 +18084,12 @@ const R = inEx ? rowsFor(s, ci) : null,
 done = R ? R.rows.filter((r, k) => R.logged[k]).length : 0,
 tot = it ? it.n || (R ? R.rows.length : 0) : 0;
 const ph = inEx ? null : ci >= n ? "c" : "w",
-PL = ph ? iwPhList(s, ph) : null,
+PL = ph ? phaseMoves(s, ph) : null,
 pd = ph ? fixDone(s, ph, PL.length).filter(Boolean).length : 0;
-const C = IWC[inEx ? iwKind(s, ci) : iwKind(s, ph === "c" ? n - 1 : 0)] || IWTEAL,
+const C = KIND_COLORS[inEx ? exerciseKind(s, ci) : exerciseKind(s, ph === "c" ? n - 1 : 0)] || AQUA,
 p = tot ? done / tot : ph ? pd / PL.length : 0,
 L = 2 * Math.PI * 20;
-const name = inEx ? iwNmS(ex.n || "", 17) : ph === "c" ? "Cool-down" : "Warm-up",
+const name = inEx ? shortName(ex.n || "", 17) : ph === "c" ? "Cool-down" : "Warm-up",
 sub = inEx ? "Set " + Math.min(tot, done + 1) + " of " + tot : "Move " + Math.min(PL.length, pd + 1) + " of " + PL.length;
 m.style.setProperty("--mc", C[0]);
 m.innerHTML =
@@ -17993,7 +18107,7 @@ C[1] +
 ";--p2:" +
 C[2] +
 '">' +
-(ph === "c" ? iwCoolHd(s) : iwWarmFig(s)) +
+(ph === "c" ? coolDownFigure(s) : warmUpFigure(s)) +
 "</span>") +
 '</span><span class="m19-x"><b>' +
 esc(name) +
@@ -18012,7 +18126,7 @@ fmtClock(elapsed(s)) +
 ICON.skip +
 "</button>";
 }
-function iwFold() {
+function syncFoldedTab() {
 let f = document.getElementById("fold");
 const T = $("#tabs");
 if (!T) return;
@@ -18031,12 +18145,12 @@ f.dataset.tab = TAB;
 }
 ACT.iwUnfold = () => {
 haptic();
-setFold(false);
+foldTabBar(false);
 };
-let IWLS = null; // the workout LOGI belongs to
-const iwLogiKey = s => "nitfit:logi:" + s.id;
-const IWMID = ["note", "iwlast", "Swap", "iwrecs"];
-function iwOffTop(el, anc) {
+let OPEN_EXERCISE_KEY = null; // the workout openExercise belongs to
+const openExerciseFor = s => "nitfit:logi:" + s.id;
+const HALF_SHEETS = ["note", "iwlast", "Swap", "iwrecs"];
+function offsetTopIn(el, anc) {
 let y = 0,
 e = el;
 while (e && e !== anc) {
@@ -18055,23 +18169,23 @@ pg.addEventListener(
 if (q) return;
 q = requestAnimationFrame(() => {
 q = 0;
-iwStack();
+layStacks();
 });
 },
 { passive: true }
 );
-addEventListener("resize", () => requestAnimationFrame(iwStack));
+addEventListener("resize", () => requestAnimationFrame(layStacks));
 })();
-let IWNS = {},
-IWNSK = "",
-IWSA = null;
-const nsH = (n, open) => (open ? n * 74 + (n - 1) * 10 : 74 + 11 * Math.min(n - 1, 2));
-const IWNSCH =
+let openMonths = {},
+openMonthsOf = "",
+safeArea = null;
+const stackHeight = (n, open) => (open ? n * 74 + (n - 1) * 10 : 74 + 11 * Math.min(n - 1, 2));
+const STACK_ARROW =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>';
-function iwNSPrep(pg) {
-if (IWNSK !== PAGE.kind) {
-IWNS = {};
-IWNSK = PAGE.kind;
+function prepareStacks(pg) {
+if (openMonthsOf !== PAGE.kind) {
+openMonths = {};
+openMonthsOf = PAGE.kind;
 }
 pg.querySelectorAll("h3.dc-mh").forEach(hd => {
 if (hd.parentNode.classList.contains("ns-g")) return;
@@ -18088,17 +18202,17 @@ mk = (hd.querySelector("b") || hd).textContent;
 g.dataset.m = mk;
 g.dataset.n = String(n);
 C.forEach((c, k) => c.style.setProperty("--k", String(k)));
-if (n > 1) hd.insertAdjacentHTML("beforeend", '<button class="ns-less" data-a="nsLess">' + IWNSCH + "Show less</button>");
-const open = n <= 1 || !!IWNS[mk];
+if (n > 1) hd.insertAdjacentHTML("beforeend", '<button class="ns-less" data-a="nsLess">' + STACK_ARROW + "Show less</button>");
+const open = n <= 1 || !!openMonths[mk];
 g.classList.toggle("cl", !open);
-l.style.height = nsH(n, open) + "px";
+l.style.height = stackHeight(n, open) + "px";
 });
 }
-function nsToggle(g, open) {
+function toggleStack(g, open) {
 const l = g.querySelector(".dc-l"),
 n = +g.dataset.n;
 if (n < 2) return;
-IWNS[g.dataset.m] = open;
+openMonths[g.dataset.m] = open;
 g.querySelectorAll(".dc-c").forEach(c => {
 c.style.transform = "";
 c.style.opacity = "";
@@ -18110,7 +18224,7 @@ l.style.transform = "";
 l.style.opacity = "";
 l.__on = 0;
 const h0 = l.offsetHeight,
-h1 = nsH(n, open),
+h1 = stackHeight(n, open),
 after = [];
 for (let e = g.nextElementSibling; e; e = e.nextElementSibling) after.push(e);
 g.classList.add("anim");
@@ -18119,7 +18233,7 @@ void g.offsetWidth;
 g.classList.toggle("cl", !open);
 l.style.height = h1 + "px";
 haptic();
-if (!n6still())
+if (!wantsNoMotion())
 after.forEach(e => {
 if (e.animate)
 e.animate([{ transform: "translateY(" + (h0 - h1) + "px)" }, { transform: "none" }], {
@@ -18130,32 +18244,32 @@ easing: "cubic-bezier(.3,.85,.35,1)",
 clearTimeout(g.__t);
 g.__t = setTimeout(() => {
 g.classList.remove("anim", "op");
-iwStack();
+layStacks();
 }, 360);
 }
 document.addEventListener("click", e => {
 const l = e.target.closest && e.target.closest(".ns-g.cl .dc-l");
-if (l) nsToggle(l.closest(".ns-g"), true);
+if (l) toggleStack(l.closest(".ns-g"), true);
 });
 ACT.nsLess = el => {
 const g = el.closest(".ns-g");
-if (g) nsToggle(g, false);
+if (g) toggleStack(g, false);
 };
-function iwStack() {
+function layStacks() {
 const pg = $("#page");
 if (!pg || !PAGE || !String(PAGE.kind || "").startsWith("n4h_")) return;
-iwNSPrep(pg);
-if (!IWSA || IWSA.w !== innerWidth || IWSA.h !== innerHeight) {
+prepareStacks(pg);
+if (!safeArea || safeArea.w !== innerWidth || safeArea.h !== innerHeight) {
 const cs = getComputedStyle(document.documentElement);
-IWSA = {
+safeArea = {
 w: innerWidth,
 h: innerHeight,
 sab: parseFloat(cs.getPropertyValue("--sab")) || 0,
 sat: parseFloat(cs.getPropertyValue("--sat")) || 0,
 };
 } // once, not on every frame of a scroll
-const sab = IWSA.sab,
-sat = IWSA.sat,
+const sab = safeArea.sab,
+sat = safeArea.sat,
 gap = Math.max(sab, 14) + 52;
 if (pg.__nsb !== gap) {
 pg.__nsb = gap;
@@ -18180,7 +18294,7 @@ return false;
 const G = [...pg.querySelectorAll(".ns-g")].map(g => {
 const l = g.querySelector(".dc-l"),
 hd = g.querySelector(".dc-mh");
-return { g, l, hd, ly: iwOffTop(l, pg) - st + top0, lh: l.offsetHeight, hb: hd ? hd.getBoundingClientRect().bottom : 0 };
+return { g, l, hd, ly: offsetTopIn(l, pg) - st + top0, lh: l.offsetHeight, hb: hd ? hd.getBoundingClientRect().bottom : 0 };
 });
 G.forEach(({ g, l, hd, ly, lh, hb }, gi) => {
 const cl = g.classList.contains("cl"),
@@ -18243,8 +18357,8 @@ try {
 localStorage.removeItem(pauseKey(s));
 } catch (_) {}
 PAGE = null;
-STACK = [];
-LOGI = null;
+pageStack = [];
+openExercise = null;
 TAB = "dashboard";
 render();
 toast("Workout saved");
@@ -18253,12 +18367,12 @@ if (S.sessions[s.id]) openPage({ kind: "wsum", id: s.id });
 ACT.finish = () => {
 const s = activeSession();
 if (!s) return;
-if (KP) kpClose();
+if (setPad) closeSetPad();
 closeSheet();
 closeDialog();
 finishNow();
 };
-function iwSumData(s) {
+function summaryData(s) {
 const sets = sessionSets(s.id),
 by = {};
 sets.forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
@@ -18299,28 +18413,28 @@ const ms = sesTime(s).ms; // from the first set to the last
 const plan = (s.items || []).reduce((a, it) => a + (it.n || 0), 0);
 return { sets: sets.length, vol, reps, ex, prs, mus, ms, plan, score: plan ? Math.min(1, sets.length / plan) : 1 };
 }
-const iwTime = iso => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
+const timeText = iso => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
 ACT.wsDone = () => {
-if (STACK.length) return ACT.pageBack();
+if (pageStack.length) return ACT.pageBack();
 PAGE = null;
-STACK = [];
+pageStack = [];
 TAB = "dashboard";
 render();
 }; // opened from a list: back to it
-function vWSum(id) {
+function summaryPageHtml(id) {
 const s = S.sessions[id];
 if (!s) return "";
-const D = iwSumData(s),
-kind = iwKindDk(s.dayKey) || iwKind(s, 0),
-C = IWC[kind] || IWTEAL,
-art = s.dayKey ? w7img(s.dayKey) : "";
-const dt = iwDT(s.d),
-day = dt.getDate() + " " + N4MON[dt.getMonth()] + " " + dt.getFullYear();
+const D = summaryData(s),
+kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
+C = KIND_COLORS[kind] || AQUA,
+art = s.dayKey ? dayPictureSrc(s.dayKey) : "";
+const dt = noonOf(s.d),
+day = dt.getDate() + " " + MONTHS[dt.getMonth()] + " " + dt.getFullYear();
 const t = Math.max(0, Math.round(D.ms / 1000)),
 hms = Math.floor(t / 3600) + ":" + pad2(Math.floor(t / 60) % 60) + ":" + pad2(t % 60);
 const T = sesTime(s),
-w1 = iwTime(T.a),
-w2 = iwTime(T.b),
+w1 = timeText(T.a),
+w2 = timeText(T.b),
 when = w1 === w2 ? w1 : (w1.slice(-2) === w2.slice(-2) ? w1.slice(0, -2) : w1) + "–" + w2;
 const cell = (lab, v, u) => "<div><span>" + lab + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
 const legs = kind === "legs";
@@ -18355,9 +18469,9 @@ when +
 "</span>" +
 '<div class="w26-grid">' +
 cell("Workout Time", hms) +
-cell("Volume", iwNum(D.vol), "KG") +
+cell("Volume", niceNumber(D.vol), "KG") +
 cell("Sets", D.sets) +
-cell("Reps", iwNum(D.reps)) +
+cell("Reps", niceNumber(D.reps)) +
 cell("Exercises", D.ex.length) +
 cell(D.prs.length === 1 ? "New PR" : "New PRs", D.prs.length) +
 "</div></div>" +
@@ -18368,15 +18482,15 @@ ACT.wsShare = async el => {
 const s = S.sessions[el.dataset.id];
 if (!s) return;
 haptic();
-const D = iwSumData(s),
-dt = iwDT(s.d),
+const D = summaryData(s),
+dt = noonOf(s.d),
 t = Math.max(0, Math.round(D.ms / 1000));
 const tx =
 s.name +
 "\n" +
 dt.getDate() +
 " " +
-N4MON[dt.getMonth()] +
+MONTHS[dt.getMonth()] +
 " " +
 dt.getFullYear() +
 "\n" +
@@ -18387,11 +18501,11 @@ pad2(Math.floor(t / 60) % 60) +
 ":" +
 pad2(t % 60) +
 "\nVolume " +
-iwNum(D.vol) +
+niceNumber(D.vol) +
 " kg\nSets " +
 D.sets +
 "\nReps " +
-iwNum(D.reps) +
+niceNumber(D.reps) +
 "\nExercises " +
 D.ex.length +
 "\nNew PRs " +
@@ -18404,46 +18518,46 @@ toast("Copied");
 }
 } catch (_) {}
 };
-const IWTRUMP =
+const TRUMP_CARD =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><mask id="iwtrm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)" fill="#000" stroke="none"/></mask><g mask="url(#iwtrm)"><rect x="11.55" y="3.15" width="9.7" height="13.1" rx="2.6" transform="rotate(7 16.4 9.7)"/></g><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)"/></svg>';
 ACT.iwTrump = () => {
 haptic();
 closeSheet();
 toast("Trump Card is coming soon");
 };
-const WLLOW = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
-function wlBodies(s) {
+const LOWER_BODY = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
+function litBodies(s) {
 const lit = {};
 sessionSets(s.id).forEach(x => {
 const m = (FOCUS[x.exId] || tagsOf(x.exId))[0],
-k = LV_W5M[m] || m;
+k = BODY_MASK_OF[m] || m;
 lit[k] = 1;
 });
-const on = Object.keys(lit).filter(m => W5VIEW.front.includes(m) || W5VIEW.back.includes(m));
+const on = Object.keys(lit).filter(m => BODY_VIEWS.front.includes(m) || BODY_VIEWS.back.includes(m));
 if (!on.length) return { h: "", c: "none" };
-const low = on.some(m => WLLOW.includes(m)),
-up = on.some(m => !WLLOW.includes(m) && m !== "Abs" && m !== "Obliques" && m !== "Lower Back" && m !== "Neck");
+const low = on.some(m => LOWER_BODY.includes(m)),
+up = on.some(m => !LOWER_BODY.includes(m) && m !== "Abs" && m !== "Obliques" && m !== "Lower Back" && m !== "Neck");
 const view = v =>
 '<div class="wl-b"><img alt="" decoding="sync" src="pictures/body/' +
 v +
 '-dark.webp">' +
-W5VIEW[v]
+BODY_VIEWS[v]
 .filter(m => lit[m])
 .map(m => {
-const u = "url(" + w5mk(v, m) + ")";
+const u = "url(" + bodyMaskSrc(v, m) + ")";
 return '<i style="background-image:url(pictures/body/' + v + "-lit.webp);-webkit-mask-image:" + u + ";mask-image:" + u + '"></i>';
 })
 .join("") +
 "</div>";
 return { h: view("front") + view("back"), c: low && !up ? "low" : low ? "all" : "up" };
 }
-function wlShown(L, x) {
+function shownSets(L, x) {
 if (L.length <= 3) return L.map(() => true);
 const b = L.findIndex(z => z.id === x.top.id);
 return L.map((_, i) => (b > 2 ? i < 2 || i === b : i < 3));
 }
-function wlSets(L, e, x) {
-const on = wlShown(L, x);
+function setBoxes(L, e, x) {
+const on = shownSets(L, x);
 return (
 '<span class="wl-ss">' +
 L.map((z, i) => {
@@ -18464,12 +18578,12 @@ return (
 "</span>"
 );
 }
-function wlSky(t, c) {
-const q = n6sun(t),
-v = n6skyVars(N6SKY.page, q),
+function workoutSky(t, c) {
+const q = sunNow(t),
+v = skyVars(SKY_COLORS.page, q),
 up = c === "up",
 night = q.alt < -4,
-h = night ? 0 : n6cl(Math.sin((Math.max(0, q.alt) * Math.PI) / 180) / Math.sin((q.top * Math.PI) / 180));
+h = night ? 0 : clamp(Math.sin((Math.max(0, q.alt) * Math.PI) / 180) / Math.sin((q.top * Math.PI) / 180));
 const right = night ? q.n > 0.5 : q.pm,
 mid = up && !night && h > 0.8,
 lo = up ? 214 : 306,
@@ -18488,21 +18602,21 @@ Object.assign(v, {
 });
 return (
 '<div class="n6-sky n6-fix n6-swl n6-on" style="' +
-n6st(v) +
+skyStyle(v) +
 '"><div class="n6-air"><u></u><b>' +
-N6STARS.page.map(p => '<i style="left:' + p[0] + "%;top:" + p[1] + "%;width:" + p[2] + "px;height:" + p[2] + 'px"></i>').join("") +
+STARS_HTML.page.map(p => '<i style="left:' + p[0] + "%;top:" + p[1] + "%;width:" + p[2] + "px;height:" + p[2] + 'px"></i>').join("") +
 '</b><i class="n6-ml" style="--lt:' +
-n6halo(q, 26) +
+moonHalo(q, 26) +
 '"></i><i class="n6-sun"></i>' +
-n6moon(26, q.moon, q.south) +
+moonSvg(26, q.moon, q.south) +
 "</div></div>"
 );
 }
-const wlStage = (s, B) =>
+const workoutStage = (s, B) =>
 !B.h
 ? '<div class="wl-bs none"></div>'
 : '<div class="wl-st">' +
-wlSky(new Date(sesTime(s).a || s.d + "T08:00:00").getTime(), B.c) +
+workoutSky(new Date(sesTime(s).a || s.d + "T08:00:00").getTime(), B.c) +
 '<div class="wl-bs sh ' +
 B.c +
 '" aria-hidden="true">' +
@@ -18512,31 +18626,31 @@ B.c +
 '">' +
 B.h +
 "</div></div>";
-const wlMoreT = n => "+" + n + (n === 1 ? " set" : " sets"),
-wlMore = L =>
+const moreSetsText = n => "+" + n + (n === 1 ? " set" : " sets"),
+moreSetsButton = L =>
 L.length > 3
-? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + wlMoreT(L.length - 3) + "</span>"
+? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + moreSetsText(L.length - 3) + "</span>"
 : "";
 ACT.wlmore = el => {
 const x = el.closest(".wl-x"),
 o = x.classList.toggle("op");
 haptic();
-el.textContent = o ? "Less" : wlMoreT(+el.dataset.n);
+el.textContent = o ? "Less" : moreSetsText(+el.dataset.n);
 };
-function vWLog(id) {
+function workoutPageHtml(id) {
 const s = S.sessions[id];
 if (!s) return "";
-const kind = iwKindDk(s.dayKey) || iwKind(s, 0),
-C = IWC[kind] || IWTEAL,
-D = iwSumData(s),
-dt = iwDT(s.d),
-B = wlBodies(s),
+const kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
+C = KIND_COLORS[kind] || AQUA,
+D = summaryData(s),
+dt = noonOf(s.d),
+B = litBodies(s),
 by = {};
 sessionSets(s.id).forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
 const T = sesTime(s),
 ap = t => String(t || "").replace(/\s*([ap]m)$/i, (_, q) => " " + q.toUpperCase()),
-t1 = ap(iwTime(T.a)),
-t2 = ap(iwTime(T.b)),
+t1 = ap(timeText(T.a)),
+t2 = ap(timeText(T.b)),
 when = t1 && t2 && t1 !== t2 ? (t1.slice(-2) === t2.slice(-2) ? t1.slice(0, -2).trim() : t1) + " to " + t2 : t1 || "";
 const num = (l, v, u) => "<div><span>" + l + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>",
 list = D.ex.filter(x => (by[x.id] || []).length);
@@ -18550,13 +18664,13 @@ C[1] +
 '"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' +
 ICON.back +
 "</button><b>" +
-N4WD[dt.getDay()] +
+WEEKDAY_NAMES[dt.getDay()] +
 " " +
 dt.getDate() +
 " " +
-N4MON[dt.getMonth()].slice(0, 3) +
+MONTHS[dt.getMonth()].slice(0, 3) +
 "</b></div>" +
-wlStage(s, B) +
+workoutStage(s, B) +
 '<div class="wl-hd"><h1>' +
 esc(
 (s.name || "Workout")
@@ -18565,16 +18679,16 @@ esc(
 .join("\u00a0+ ")
 ) +
 "</h1><span>" +
-N4WD[dt.getDay()] +
+WEEKDAY_NAMES[dt.getDay()] +
 " " +
 dt.getDate() +
 " " +
-N4MON[dt.getMonth()] +
+MONTHS[dt.getMonth()] +
 (when ? "<br>" + when : "") +
 "</span></div>" +
 '<div class="wl-n">' +
 num("Workout time", sesMins(s), "min") +
-(D.vol ? num("Volume", iwNum(D.vol), "kg") : num("Reps", iwNum(D.reps), "")) +
+(D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +
 num("Sets", D.sets, "") +
 num("Exercises", list.length, "") +
 '</div><h2 class="wl-h2">Exercises</h2><div class="wl-l">';
@@ -18593,15 +18707,15 @@ exThumbSrc(x.id) +
 '"><b>' +
 esc(x.n) +
 "</b>" +
-wlMore(L) +
-N4CHV +
+moreSetsButton(L) +
+CARD_ARROW +
 "</span>" +
-wlSets(L, e, x) +
+setBoxes(L, e, x) +
 "</button>";
 });
-return n6dye(h + '</div><div class="w23-end"></div></div>', PAGE);
+return dyeCard(h + '</div><div class="w23-end"></div></div>', PAGE);
 }
-function wlNav() {
+function updateWorkoutNav() {
 const pg = $("#page"),
 n = $("#page .wl-nav"),
 h = $("#page .wl-hd");
@@ -18613,7 +18727,7 @@ n.classList.toggle("tt", h.getBoundingClientRect().bottom < n.firstChild.getBoun
 document.addEventListener(
 "scroll",
 e => {
-if (PAGE && PAGE.kind === "wlog" && e.target === $("#page")) wlNav();
+if (PAGE && PAGE.kind === "wlog" && e.target === $("#page")) updateWorkoutNav();
 },
 { passive: true, capture: true }
 );
@@ -18653,17 +18767,17 @@ if (m && cur && m[1] !== cur[1] && !activeSession()) location.reload();
 });
 async function boot() {
 try {
-await coreBoot();
+await openLog();
 } catch (e) {
 bootDone();
 $("#main").innerHTML =
 '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>';
 return;
 }
-n4boot();
+applyStartSettings();
 render();
-bindCompact($("#main"));
-tabsGlass();
+foldOnScroll($("#main"));
+bindTabGlass();
 requestAnimationFrame(bootDone);
 if (activeSession()) {
 PAGE = { kind: "log" };

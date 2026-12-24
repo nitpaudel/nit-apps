@@ -1,12 +1,12 @@
-// Apple's Liquid Glass, drawn on a canvas in a worker: first for the tab bar (LG), then for every D W M 6M Y switch (LGS).
+// Apple's Liquid Glass, drawn on a canvas in a worker: first for the tab bar (tabGlass), then for every D W M 6M Y switch (switchGlass).
 
 // The glass is drawn by the graphics chip on its own worker thread, so it keeps moving even while a page
 // is being drawn. It starts the moment a finger touches the bar. While it runs, one canvas draws the whole
 // row: the plain row outside the bubble, and inside it a magnified, tinted copy that bends at the rim.
-const LG = { ok: false, ready: false, run: false, M: 16 };
+const tabGlass = { ok: false, ready: false, run: false, M: 16 };
 
-// lgCore runs in the worker (or on the page if workers can't draw). It only talks through messages.
-function lgCore(post) {
+// glassEngine runs in the worker (or on the page if workers can't draw). It only talks through messages.
+function glassEngine(post) {
   const VS =
     "attribute vec2 a;varying vec2 vP;uniform vec2 uCan;void main(){vP=(a*.5+.5)*uCan;vP.y=uCan.y-vP.y;gl_Position=vec4(a,0.,1.);}";
   const FS =
@@ -458,11 +458,11 @@ function lgCore(post) {
 }
 
 // where the row sits right now, relative to the glass canvas; if it moved since the glass was drawn, redraw first
-function lgSig() {
+function tabGlassSignature() {
   const cap = $("#tabs .tcap");
   if (!cap) return "";
   return (
-    tabBtns()
+    tabButtons()
       .map(b => {
         const i = b.querySelector(".tic"),
           l = b.querySelector(".tlb");
@@ -475,122 +475,122 @@ function lgSig() {
     cap.offsetHeight
   );
 }
-function lgOk() {
-  return !!LG.ready;
+function tabGlassInPlace() {
+  return !!tabGlass.ready;
 }
-function lgCheck() {
-  if (!LG.ok || LG.run || !LG.ready || document.hidden || $("#tabs").hidden) return;
-  if (lgSig() !== LG.sig) lgBuild();
+function checkTabGlass() {
+  if (!tabGlass.ok || tabGlass.run || !tabGlass.ready || document.hidden || $("#tabs").hidden) return;
+  if (tabGlassSignature() !== tabGlass.sig) buildTabGlass();
 }
-setInterval(lgCheck, 1500);
-function lgMsg(m, transfer) {
-  if (LG.worker) LG.worker.postMessage(m, transfer || []);
-  else if (LG.local) LG.local(m);
+setInterval(checkTabGlass, 1500);
+function tellTabGlass(m, transfer) {
+  if (tabGlass.worker) tabGlass.worker.postMessage(m, transfer || []);
+  else if (tabGlass.local) tabGlass.local(m);
 }
-function lgOnMsg(m) {
+function onTabGlassMessage(m) {
   const T = $("#tabs");
-  if (m.t === "ready") LG.ready = true;
+  if (m.t === "ready") tabGlass.ready = true;
   else if (m.t === "shown") {
-    if (LG.run && m.id === LG.rid) T.classList.add("lgon");
+    if (tabGlass.run && m.id === tabGlass.rid) T.classList.add("lgon");
   } else if (m.t === "done") {
-    if (m.id !== LG.rid) return;
-    LG.run = false;
-    const b = tabBtns().find(x => x.classList.contains("on"));
+    if (m.id !== tabGlass.rid) return;
+    tabGlass.run = false;
+    const b = tabButtons().find(x => x.classList.contains("on"));
     if (b) {
-      pillTo(b, true);
-      TABX = b.offsetLeft + b.offsetWidth / 2;
+      movePill(b, true);
+      pillX = b.offsetLeft + b.offsetWidth / 2;
     }
     T.classList.remove("lgon");
-    requestAnimationFrame(() => lgMsg({ t: "clear" }));
+    requestAnimationFrame(() => tellTabGlass({ t: "clear" }));
   } else if (m.t === "error") {
     console.error("glass", m.e);
-    LG.ok = LG.ready = false;
+    tabGlass.ok = tabGlass.ready = false;
     T.classList.remove("lgon");
-    LG.run = false;
+    tabGlass.run = false;
   }
 }
-function lgInit() {
+function initTabGlass() {
   const cap = $("#tabs .tcap");
-  if (!cap || LG.cv) return;
+  if (!cap || tabGlass.cv) return;
   try {
     const cv = document.createElement("canvas");
     cv.className = "lgl";
     cap.appendChild(cv);
-    LG.cv = cv;
+    tabGlass.cv = cv;
     let done = false;
     if (cv.transferControlToOffscreen && typeof Worker === "function" && !/[?&]noworker/.test(location.search)) {
       try {
-        const src = "self.LGSLOW=1;const h=(" + lgCore.toString() + ")(m=>postMessage(m));onmessage=e=>h(e.data);";
+        const src = "self.LGSLOW=1;const h=(" + glassEngine.toString() + ")(m=>postMessage(m));onmessage=e=>h(e.data);";
         const w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
         const off = cv.transferControlToOffscreen();
-        w.onmessage = e => lgOnMsg(e.data);
+        w.onmessage = e => onTabGlassMessage(e.data);
         w.onerror = e => {
           console.error(e);
         };
         w.postMessage({ t: "init", cv: off }, [off]);
-        LG.worker = w;
-        LG.mode = "worker";
+        tabGlass.worker = w;
+        tabGlass.mode = "worker";
         done = true;
       } catch (err) {
         console.error(err);
       }
     }
     if (!done) {
-      const h = lgCore(m => setTimeout(() => lgOnMsg(m), 0));
+      const h = glassEngine(m => setTimeout(() => onTabGlassMessage(m), 0));
       h({ t: "init", cv });
-      LG.local = h;
-      LG.mode = "page";
+      tabGlass.local = h;
+      tabGlass.mode = "page";
     }
-    LG.ok = true;
-    lgBuild();
-    window.addEventListener("resize", () => lgBuild());
+    tabGlass.ok = true;
+    buildTabGlass();
+    window.addEventListener("resize", () => buildTabGlass());
     if (window.ResizeObserver)
       new ResizeObserver(() => {
-        if (!LG.run && cap.offsetWidth && (!LG.ready || lgSig() !== LG.sig)) lgBuild();
+        if (!tabGlass.run && cap.offsetWidth && (!tabGlass.ready || tabGlassSignature() !== tabGlass.sig)) buildTabGlass();
       }).observe(cap); // the bar goes away under every page; coming back at the same size it needs no new pictures
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible")
         setTimeout(() => {
-          if (!LG.run && lgSig() !== LG.sig) lgBuild();
+          if (!tabGlass.run && tabGlassSignature() !== tabGlass.sig) buildTabGlass();
         }, 400);
     });
     [600, 1800].forEach(t =>
       setTimeout(() => {
-        if (!LG.run && lgSig() !== LG.sig) lgBuild();
+        if (!tabGlass.run && tabGlassSignature() !== tabGlass.sig) buildTabGlass();
       }, t)
     );
   } catch (err) {
     console.error(err);
-    LG.ok = false;
+    tabGlass.ok = false;
   }
 }
-const LGIMG = {};
-function lgIcon(svg, color, px) {
+const glassIconCache = {};
+function loadGlassIcon(svg, color, px) {
   const c = svg.cloneNode(true);
   c.removeAttribute("class");
   c.setAttribute("color", color);
   c.setAttribute("width", px);
   c.setAttribute("height", px);
   const s = new XMLSerializer().serializeToString(c);
-  if (LGIMG[s]) return LGIMG[s];
+  if (glassIconCache[s]) return glassIconCache[s];
   const im = new Image();
   im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(s);
-  return (LGIMG[s] = im.decode().then(() => im));
+  return (glassIconCache[s] = im.decode().then(() => im));
 }
-let LGBUILD = 0;
-async function lgBuild() {
-  if (!LG.ok || LG.run) return;
-  const my = ++LGBUILD;
-  LG.ready = false;
+let tabGlassBuild = 0;
+async function buildTabGlass() {
+  if (!tabGlass.ok || tabGlass.run) return;
+  const my = ++tabGlassBuild;
+  tabGlass.ready = false;
   try {
     await document.fonts.ready;
   } catch (_) {}
   const cap = $("#tabs .tcap"),
-    M = LG.M,
+    M = tabGlass.M,
     W0 = cap.offsetWidth,
     H0 = cap.offsetHeight;
-  LG.cv.style.cssText = "left:" + -M + "px;top:" + -M + "px;width:" + (W0 + 2 * M) + "px;height:" + (H0 + 2 * M) + "px";
-  const cvr = LG.cv.getBoundingClientRect(),
+  tabGlass.cv.style.cssText = "left:" + -M + "px;top:" + -M + "px;width:" + (W0 + 2 * M) + "px;height:" + (H0 + 2 * M) + "px";
+  const cvr = tabGlass.cv.getBoundingClientRect(),
     sc = cvr.width / (W0 + 2 * M) || 1,
     cr = { left: cvr.left + M * sc, top: cvr.top + M * sc };
   const W = W0,
@@ -600,7 +600,7 @@ async function lgBuild() {
     CH = H + 2 * M;
   const cs = getComputedStyle($("#tabs")),
     acc = cs.getPropertyValue("--gacc").trim() || "#3E9BFF";
-  const btns = tabBtns(),
+  const btns = tabButtons(),
     txt = cs.getPropertyValue("--gltext").trim() || "#f5f5f7";
   const rel = el => {
     const r = el.getBoundingClientRect();
@@ -617,7 +617,7 @@ async function lgBuild() {
         svg = b.querySelector(inLens || i === onIdx ? ".tic .f" : ".tic .o") || b.querySelector(".tic svg"),
         color = inLens || (rest && i === onIdx) ? acc : txt;
       const r = rel(svg),
-        im = await lgIcon(svg, color, Math.round(r.w * dpr));
+        im = await loadGlassIcon(svg, color, Math.round(r.w * dpr));
       x.drawImage(im, r.x, r.y, r.w, r.h);
       const l = b.querySelector(".tlb"),
         lr = rel(l),
@@ -648,8 +648,8 @@ async function lgBuild() {
     R.push(await draw(false, i, true));
   }
   const B = await draw(true, -1);
-  if (my !== LGBUILD) return;
-  LG.sig = lgSig();
+  if (my !== tabGlassBuild) return;
+  tabGlass.sig = tabGlassSignature();
   const pillEl = $("#tabs .pill"),
     pcs = pillEl ? getComputedStyle(pillEl).backgroundColor : "rgba(8,8,10,.62)";
   const num = s => (s.match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number),
@@ -669,98 +669,98 @@ async function lgBuild() {
     pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
     centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2),
   };
-  Object.assign(LG, d);
-  lgMsg({ t: "tex", d, A, R, B }, A.concat(R, [B]));
+  Object.assign(tabGlass, d);
+  tellTabGlass({ t: "tex", d, A, R, B }, A.concat(R, [B]));
 }
 
 // the same Liquid Glass on every D W M 6M Y switch
-// The switch uses the tab bar's own glass (lgCore above): the same lens, the same springs, the same stretch
+// The switch uses the tab bar's own glass (glassEngine above): the same lens, the same springs, the same stretch
 // when it moves fast, drawn by the graphics chip on its own worker thread so it keeps moving while the
 // graph under it redraws. One glass canvas serves every switch: it moves into the switch on the open page.
 // Touch: the thumb swells into a clear lens at once and follows the finger. Let go (or tap): it flies to the
 // segment and settles back into the thumb. The picked label is blue (--gacc, the tab bar's blue).
-const LGS = { ok: false, ready: false, run: false, rid: 0, b: 0, M: 20, owner: null, sig: "", eat: 0, G: null };
-const lgsBtns = seg => [...seg.querySelectorAll(":scope > button")];
-const lgsDbg = t => {
+const switchGlass = { ok: false, ready: false, run: false, rid: 0, b: 0, M: 20, owner: null, sig: "", eat: 0, G: null };
+const switchButtons = seg => [...seg.querySelectorAll(":scope > button")];
+const switchGlassDebug = t => {
   if (/[?&]lgdbg/.test(location.search)) document.title = "LG " + t;
 }; // testing only
-function lgsMsg(m, tr) {
-  if (LGS.w) LGS.w.postMessage(m, tr || []);
-  else if (LGS.local) LGS.local(m);
+function tellSwitchGlass(m, tr) {
+  if (switchGlass.w) switchGlass.w.postMessage(m, tr || []);
+  else if (switchGlass.local) switchGlass.local(m);
 }
-function lgsInit() {
-  if (LGS.cv) return LGS.ok;
+function initSwitchGlass() {
+  if (switchGlass.cv) return switchGlass.ok;
   const cv = document.createElement("canvas");
   cv.className = "lgs";
   cv.setAttribute("aria-hidden", "true");
-  LGS.cv = cv;
+  switchGlass.cv = cv;
   try {
     let done = false;
     if (cv.transferControlToOffscreen && typeof Worker === "function" && !/[?&]noworker/.test(location.search)) {
       try {
-        const src = "self.LGSLOW=1;const h=(" + lgCore.toString() + ")(m=>postMessage(m));onmessage=e=>h(e.data);";
+        const src = "self.LGSLOW=1;const h=(" + glassEngine.toString() + ")(m=>postMessage(m));onmessage=e=>h(e.data);";
         const w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
         const off = cv.transferControlToOffscreen();
-        w.onmessage = e => lgsOnMsg(e.data);
+        w.onmessage = e => onSwitchGlassMessage(e.data);
         w.onerror = e => {
           console.error(e);
         };
         w.postMessage({ t: "init", cv: off, soft: /[?&]lgsoft/.test(location.search) }, [off]);
-        LGS.w = w;
+        switchGlass.w = w;
         done = true;
       } catch (err) {
         console.error(err);
       }
     }
     if (!done) {
-      const h = lgCore(m => setTimeout(() => lgsOnMsg(m), 0));
+      const h = glassEngine(m => setTimeout(() => onSwitchGlassMessage(m), 0));
       h({ t: "init", cv, soft: /[?&]lgsoft/.test(location.search) });
-      LGS.local = h;
+      switchGlass.local = h;
     }
-    LGS.ok = true;
+    switchGlass.ok = true;
   } catch (err) {
     console.error(err);
-    LGS.ok = false;
-    lgsDbg("initfail " + err);
+    switchGlass.ok = false;
+    switchGlassDebug("initfail " + err);
   }
-  return LGS.ok;
+  return switchGlass.ok;
 }
-function lgsOnMsg(m) {
-  const seg = LGS.owner;
-  lgsDbg(m.t + (m.e ? ":" + m.e : "") + " " + (LGS.w ? "w" : "p"));
+function onSwitchGlassMessage(m) {
+  const seg = switchGlass.owner;
+  switchGlassDebug(m.t + (m.e ? ":" + m.e : "") + " " + (switchGlass.w ? "w" : "p"));
   if (m.t === "ready") {
-    LGS.ready = true;
-    LGS.key = LGS.nkey;
+    switchGlass.ready = true;
+    switchGlass.key = switchGlass.nkey;
     if (seg) seg.classList.add("lgr");
   } else if (m.t === "shown") {
-    if (LGS.run && m.id === LGS.rid && seg) seg.classList.add("lgon");
+    if (switchGlass.run && m.id === switchGlass.rid && seg) seg.classList.add("lgon");
   } else if (m.t === "done") {
-    if (m.id !== LGS.rid) return;
-    lgsEnd();
+    if (m.id !== switchGlass.rid) return;
+    endSwitchGlass();
   } else if (m.t === "error") {
     console.error("glass switch", m.e);
-    LGS.ok = LGS.ready = false;
-    lgsEnd();
+    switchGlass.ok = switchGlass.ready = false;
+    endSwitchGlass();
     if (seg) seg.classList.remove("lgr");
   }
 }
 
 // the glass is put away: the real thumb and labels show again, already on the picked segment
-function lgsEnd() {
-  LGS.run = false;
-  clearTimeout(LGS.safe);
-  const seg = LGS.owner;
+function endSwitchGlass() {
+  switchGlass.run = false;
+  clearTimeout(switchGlass.safe);
+  const seg = switchGlass.owner;
   if (seg) seg.classList.remove("lgon");
-  if (LGS.later) LGS.later(200); // anything that moved while the glass was up gets drawn again
+  if (switchGlass.later) switchGlass.later(200); // anything that moved while the glass was up gets drawn again
   requestAnimationFrame(() => {
-    if (!LGS.run) lgsMsg({ t: "clear" });
+    if (!switchGlass.run) tellSwitchGlass({ t: "clear" });
   });
 }
 
 // where the labels sit right now; if this changes, the glass pictures are drawn again
-function lgsSig(seg) {
+function switchGlassSignature(seg) {
   return (
-    lgsBtns(seg)
+    switchButtons(seg)
       .map(b => b.offsetLeft + "," + b.offsetWidth + "," + b.offsetTop + "," + b.textContent)
       .join("|") +
     "|" +
@@ -769,24 +769,24 @@ function lgsSig(seg) {
     seg.offsetHeight
   );
 }
-async function lgsBuild(seg) {
-  if (!seg || !lgsInit() || LGS.run) return;
-  const my = ++LGS.b;
-  LGS.ready = false;
-  if (LGS.owner && LGS.owner !== seg) LGS.owner.classList.remove("lgr", "lgon");
-  LGS.owner = seg;
+async function buildSwitchGlass(seg) {
+  if (!seg || !initSwitchGlass() || switchGlass.run) return;
+  const my = ++switchGlass.b;
+  switchGlass.ready = false;
+  if (switchGlass.owner && switchGlass.owner !== seg) switchGlass.owner.classList.remove("lgr", "lgon");
+  switchGlass.owner = seg;
   seg.classList.remove("lgr");
   try {
     await document.fonts.ready;
   } catch (_) {}
-  if (my !== LGS.b || !seg.isConnected || LGS.run) return;
-  const M = LGS.M,
+  if (my !== switchGlass.b || !seg.isConnected || switchGlass.run) return;
+  const M = switchGlass.M,
     W = seg.offsetWidth,
     H = seg.offsetHeight,
-    btns = lgsBtns(seg),
+    btns = switchButtons(seg),
     th = seg.querySelector(".n4-th");
   if (!W || !H || !btns.length) return;
-  const cv = LGS.cv;
+  const cv = switchGlass.cv;
   if (cv.parentNode !== seg) seg.appendChild(cv);
   cv.style.cssText = "left:" + -M + "px;top:" + -M + "px;width:" + (W + 2 * M) + "px;height:" + (H + 2 * M) + "px";
   const cvr = cv.getBoundingClientRect(),
@@ -798,8 +798,8 @@ async function lgsBuild(seg) {
   const off = btns.find(b => !b.classList.contains("on")) || btns[0],
     txt = getComputedStyle(off).color || "#fff";
   // the switch of the next page mostly looks the same (D W M 6M Y). Then the pictures that are there already are used again
-  LGS.nkey = [
-    lgsSig(seg),
+  switchGlass.nkey = [
+    switchGlassSignature(seg),
     dpr,
     txt,
     getComputedStyle(seg).backgroundColor,
@@ -807,14 +807,14 @@ async function lgsBuild(seg) {
     th && th.offsetHeight,
     getComputedStyle(off).font,
   ].join("~");
-  if (LGS.key === LGS.nkey) {
-    LGS.centers = btns.map(b => b.offsetLeft + b.offsetWidth / 2);
-    LGS.sig = lgsSig(seg);
-    LGS.ready = true;
+  if (switchGlass.key === switchGlass.nkey) {
+    switchGlass.centers = btns.map(b => b.offsetLeft + b.offsetWidth / 2);
+    switchGlass.sig = switchGlassSignature(seg);
+    switchGlass.ready = true;
     seg.classList.add("lgr");
     return;
   }
-  LGS.key = "";
+  switchGlass.key = "";
   // each label's middle, read from the text itself, so the drawn copy sits exactly where the real one does
   const spots = btns.map(b => {
     const rg = document.createRange();
@@ -859,7 +859,7 @@ async function lgsBuild(seg) {
     R.push(await draw("r", i));
   }
   const B = await draw("b", -1);
-  if (my !== LGS.b || !seg.isConnected || LGS.run) {
+  if (my !== switchGlass.b || !seg.isConnected || switchGlass.run) {
     A.concat(R, [B]).forEach(b => b.close && b.close());
     return;
   }
@@ -893,25 +893,25 @@ async function lgsBuild(seg) {
     pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
     centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2),
   };
-  LGS.centers = d.centers;
-  LGS.sig = lgsSig(seg);
-  lgsMsg({ t: "tex", d, A, R, B }, A.concat(R, [B]));
+  switchGlass.centers = d.centers;
+  switchGlass.sig = switchGlassSignature(seg);
+  tellSwitchGlass({ t: "tex", d, A, R, B }, A.concat(R, [B]));
   const sl = /[?&]lgslow=([\d.]+)/.exec(location.search);
-  if (sl) lgsMsg({ t: "slow", v: +sl[1] }); // testing only: slow motion
+  if (sl) tellSwitchGlass({ t: "slow", v: +sl[1] }); // testing only: slow motion
 }
-function lgsAttach(seg) {
+function attachSwitchGlass(seg) {
   if (seg._lgs) return;
   seg._lgs = 1;
   if (window.ResizeObserver)
     new ResizeObserver(() => {
-      if (seg === LGS.owner && LGS.later) LGS.later(120);
+      if (seg === switchGlass.owner && switchGlass.later) switchGlass.later(120);
     }).observe(seg); // the switch changed size: draw the glass again
   const scale = () => seg.getBoundingClientRect().width / seg.offsetWidth || 1;
   const local = e => (e.clientX - seg.getBoundingClientRect().left) / scale();
   const near = x => {
     let best = 0,
       d = 1e9;
-    lgsBtns(seg).forEach((b, i) => {
+    switchButtons(seg).forEach((b, i) => {
       const k = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
       if (k < d) {
         d = k;
@@ -921,31 +921,31 @@ function lgsAttach(seg) {
     return best;
   };
   seg.addEventListener("pointerdown", e => {
-    if (e.button > 0 || LGS.G) return;
-    if (!LGS.ready || LGS.owner !== seg || lgsSig(seg) !== LGS.sig) {
-      if (!LGS.run) lgsBuild(seg);
+    if (e.button > 0 || switchGlass.G) return;
+    if (!switchGlass.ready || switchGlass.owner !== seg || switchGlassSignature(seg) !== switchGlass.sig) {
+      if (!switchGlass.run) buildSwitchGlass(seg);
       return;
     } // the plain switch answers this one
     const on = Math.max(
         0,
-        lgsBtns(seg).findIndex(b => b.classList.contains("on"))
+        switchButtons(seg).findIndex(b => b.classList.contains("on"))
       ),
       x = local(e);
-    LGS.G = { id: e.pointerId, x0: e.clientX, x, hover: near(x), on };
+    switchGlass.G = { id: e.pointerId, x0: e.clientX, x, hover: near(x), on };
     try {
       seg.setPointerCapture(e.pointerId);
     } catch (_) {}
-    LGS.run = true;
-    LGS.rid++;
-    clearTimeout(LGS.safe);
-    lgsMsg({ t: "down", x, from: LGS.centers[on], on, re: 1, id: LGS.rid });
+    switchGlass.run = true;
+    switchGlass.rid++;
+    clearTimeout(switchGlass.safe);
+    tellSwitchGlass({ t: "down", x, from: switchGlass.centers[on], on, re: 1, id: switchGlass.rid });
     haptic();
   });
   seg.addEventListener("pointermove", e => {
-    const G = LGS.G;
+    const G = switchGlass.G;
     if (!G || G.id !== e.pointerId) return;
     G.x = local(e);
-    lgsMsg({ t: "move", x: G.x });
+    tellSwitchGlass({ t: "move", x: G.x });
     const h = near(G.x);
     if (h !== G.hover) {
       if (Math.abs(e.clientX - G.x0) > 6) haptic();
@@ -954,19 +954,19 @@ function lgsAttach(seg) {
     e.preventDefault();
   });
   const end = e => {
-    const G = LGS.G;
+    const G = switchGlass.G;
     if (!G || G.id !== e.pointerId) return;
-    LGS.G = null;
+    switchGlass.G = null;
     const cancel = e.type === "pointercancel",
       idx = cancel ? G.on : near(G.x),
-      b = lgsBtns(seg)[idx];
-    LGS.eat = Date.now() + 450;
-    lgsMsg({ t: "up", idx });
-    const rid = LGS.rid;
-    LGS.safe = setTimeout(() => {
-      if (LGS.run && LGS.rid === rid) {
-        lgsMsg({ t: "stop" });
-        lgsEnd();
+      b = switchButtons(seg)[idx];
+    switchGlass.eat = Date.now() + 450;
+    tellSwitchGlass({ t: "up", idx });
+    const rid = switchGlass.rid;
+    switchGlass.safe = setTimeout(() => {
+      if (switchGlass.run && switchGlass.rid === rid) {
+        tellSwitchGlass({ t: "stop" });
+        endSwitchGlass();
       }
     }, 1600);
     if (!cancel && idx !== G.on && b && ACT[b.dataset.a]) {
@@ -980,13 +980,13 @@ function lgsAttach(seg) {
   seg.addEventListener("pointerup", end);
   seg.addEventListener("pointercancel", end);
   seg.addEventListener("lostpointercapture", e => {
-    if (LGS.G && LGS.G.id === e.pointerId) end({ type: "pointerup", pointerId: e.pointerId });
+    if (switchGlass.G && switchGlass.G.id === e.pointerId) end({ type: "pointerup", pointerId: e.pointerId });
   });
   // the tap was already handled on lift, so the click that follows does nothing
   seg.addEventListener(
     "click",
     e => {
-      if (Date.now() < LGS.eat) {
+      if (Date.now() < switchGlass.eat) {
         e.stopPropagation();
         e.preventDefault();
       }
@@ -996,30 +996,35 @@ function lgsAttach(seg) {
 }
 
 // find the switch on the open page, hook it up, and draw its glass pictures
-function lgsScan() {
+function findSwitch() {
   const pg = $("#page"),
     seg = pg && pg.classList.contains("on") ? pg.querySelector(".n4-seg") : null;
-  lgsDbg("scan " + !!seg);
+  switchGlassDebug("scan " + !!seg);
   if (!seg) return;
-  lgsAttach(seg);
-  if (!LGS.run && (LGS.owner !== seg || !LGS.ready || lgsSig(seg) !== LGS.sig)) lgsBuild(seg);
+  attachSwitchGlass(seg);
+  if (!switchGlass.run && (switchGlass.owner !== seg || !switchGlass.ready || switchGlassSignature(seg) !== switchGlass.sig))
+    buildSwitchGlass(seg);
 }
 (function lgsBoot() {
   const pg = document.getElementById("page");
   if (!pg) return setTimeout(lgsBoot, 300);
   let q = 0;
-  const later = (LGS.later = ms => {
+  const later = (switchGlass.later = ms => {
     clearTimeout(q);
-    q = setTimeout(lgsScan, ms);
+    q = setTimeout(findSwitch, ms);
   });
-  new MutationObserver(() => later(LGS.key ? 60 : 520)).observe(pg, { childList: true, attributes: true, attributeFilter: ["class"] }); // the first pictures are drawn when the page has stopped sliding
+  new MutationObserver(() => later(switchGlass.key ? 60 : 520)).observe(pg, {
+    childList: true,
+    attributes: true,
+    attributeFilter: ["class"],
+  }); // the first pictures are drawn when the page has stopped sliding
   if (window.ResizeObserver) new ResizeObserver(() => later(120)).observe(pg);
   addEventListener("resize", () => later(150));
   document.addEventListener("visibilitychange", () => {
-    if (LGS.run || LGS.G) {
-      LGS.G = null;
-      lgsMsg({ t: "stop" });
-      lgsEnd();
+    if (switchGlass.run || switchGlass.G) {
+      switchGlass.G = null;
+      tellSwitchGlass({ t: "stop" });
+      endSwitchGlass();
     }
     if (document.visibilityState === "visible") later(400);
   });

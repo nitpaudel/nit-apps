@@ -1,24 +1,24 @@
 // The D W M Y switch and the pieces of the plain muscle page (opened from an exercise in a workout).
 
-const NRG = {}; // which range each page is on
-const NRGD = { D: 1, W: 7, M: 30, Y: 365 };
-const rngFrom = (k, def) => NRG[k] || def || "W";
+const plainRanges = {}; // which range each page is on
+const RANGE_DAYS = { D: 1, W: 7, M: 30, Y: 365 };
+const plainRangeOf = (k, def) => plainRanges[k] || def || "W";
 const rangeDates = r => {
   const d = today();
-  return { from: addDays(d, -(NRGD[r] - 1)), to: d };
+  return { from: addDays(d, -(RANGE_DAYS[r] - 1)), to: d };
 };
 ACT.rngSet = el => {
   const k = el.dataset.k,
     v = el.dataset.v;
-  if (NRG[k] === v) return;
-  NRG[k] = v;
+  if (plainRanges[k] === v) return;
+  plainRanges[k] = v;
   haptic();
-  rsgPaint(el.closest(".rsg"), el);
+  paintPlainSwitch(el.closest(".rsg"), el);
   renderPage(true);
 };
 
 // The range switcher. Same glass thumb, same spring and squish as the bottom bar.
-function rsg(key, opts, cur) {
+function plainSwitchHtml(key, opts, cur) {
   return (
     '<div class="rsg" data-k="' +
     key +
@@ -31,7 +31,7 @@ function rsg(key, opts, cur) {
     "</div>"
   );
 }
-function rsgPaint(g, on, jump) {
+function paintPlainSwitch(g, on, jump) {
   if (!g) return;
   const th = $(".rth", g);
   if (!th) return;
@@ -51,13 +51,13 @@ function rsgPaint(g, on, jump) {
 }
 
 // Drag it like the bottom bar: the thumb swells, follows the finger, snaps home with a spring.
-function rsgBind(root) {
+function bindPlainSwitch(root) {
   $$(".rsg", root || document).forEach(g => {
     if (g._b) return;
     g._b = 1;
     const th = $(".rth", g),
       btns = () => $$("button", g);
-    rsgPaint(g, null, true);
+    paintPlainSwitch(g, null, true);
     const localX = e => e.clientX - g.getBoundingClientRect().left;
     const near = x => {
       let best = null,
@@ -112,14 +112,14 @@ function rsgBind(root) {
       g.classList.remove("held");
       th.style.transition = "";
       if (!d.drag || !d.hov) {
-        rsgPaint(g, null, false);
+        paintPlainSwitch(g, null, false);
         return;
       }
-      rsgPaint(g, d.hov);
+      paintPlainSwitch(g, d.hov);
       const k = g.dataset.k,
         v = d.hov.dataset.v;
-      if (NRG[k] !== v) {
-        NRG[k] = v;
+      if (plainRanges[k] !== v) {
+        plainRanges[k] = v;
         setTimeout(() => renderPage(true), 60);
       }
     };
@@ -138,7 +138,7 @@ function rsgBind(root) {
   });
 }
 
-const npHead = (title, sub, right) =>
+const plainHead = (title, sub, right) =>
   '<div class="nph"><div class="nphr"><button class="nbk press" data-a="pageBack" aria-label="Back">' +
   ICON.back +
   "</button>" +
@@ -148,7 +148,7 @@ const npHead = (title, sub, right) =>
   "</h1>" +
   (sub ? "<p>" + esc(sub) + "</p>" : "") +
   "</div>";
-const npTotal = (label, value, unit, sub, blue) =>
+const plainTotal = (label, value, unit, sub, blue) =>
   '<div class="npt"><span>' +
   label +
   '</span><div class="nptv' +
@@ -159,8 +159,8 @@ const npTotal = (label, value, unit, sub, blue) =>
   "</div>" +
   (sub ? "<em>" + sub + "</em>" : "") +
   "</div>";
-const npH2 = t => '<h2 class="nph2">' + esc(t) + "</h2>";
-const npRow = (act, extra, name, sub, right) =>
+const plainTitle = t => '<h2 class="nph2">' + esc(t) + "</h2>";
+const plainRow = (act, extra, name, sub, right) =>
   '<button class="nprw press" data-a="' +
   act +
   '"' +
@@ -174,17 +174,17 @@ const npRow = (act, extra, name, sub, right) =>
   "</em>" +
   ICON.chevRow +
   "</button>";
-const npCard = inner => '<div class="npc">' + inner + "</div>";
+const plainCard = inner => '<div class="npc">' + inner + "</div>";
 
-const MUSCLE_SUB = { D: "Today", W: "Last 7 days", M: "Last 30 days", Y: "" };
-function vMuscle(m) {
+const PLAIN_RANGE_NAMES = { D: "Today", W: "Last 7 days", M: "Last 30 days", Y: "" };
+function musclePageHtml(m) {
   const k = "p:m:" + m,
-    r = rngFrom(k),
+    r = plainRangeOf(k),
     { from } = rangeDates(r),
     d = today();
-  const wk = muscleSets(NRGD[r], d)[m] || 0;
-  let h = npHead(m, MUSCLE_SUB[r]) + rsg(k, ["D", "W", "M", "Y"], r);
-  h += npTotal("Total", fmtKg(wk), "sets", dShort(from) + " – " + dShort(d) + " " + d.slice(0, 4));
+  const wk = muscleSets(RANGE_DAYS[r], d)[m] || 0;
+  let h = plainHead(m, PLAIN_RANGE_NAMES[r]) + plainSwitchHtml(k, ["D", "W", "M", "Y"], r);
+  h += plainTotal("Total", fmtKg(wk), "sets", dShort(from) + " – " + dShort(d) + " " + d.slice(0, 4));
   h += '<div class="npc nmp">' + muscleThumb(m) + "</div>";
   const sets = setsIn(from, d, x => tagsOf(x.exId).includes(m)),
     by = {};
@@ -195,12 +195,12 @@ function vMuscle(m) {
   });
   const ks = Object.keys(by).sort((a, b) => by[b].n - by[a].n);
   h +=
-    npH2("Worked by") +
+    plainTitle("Worked by") +
     (ks.length
-      ? npCard(
+      ? plainCard(
           ks
             .map(id =>
-              npRow(
+              plainRow(
                 "openEx",
                 ' data-ex="' + id + '"',
                 (getEx(id) || {}).n || id,
@@ -210,10 +210,10 @@ function vMuscle(m) {
             )
             .join("")
         )
-      : npCard('<p class="npem">Nothing logged for this muscle yet.</p>'));
-  return h + npPad();
+      : plainCard('<p class="npem">Nothing logged for this muscle yet.</p>'));
+  return h + plainPad();
 }
-const npPad = () => '<div class="nppad"></div>';
+const plainPad = () => '<div class="nppad"></div>';
 ACT.muscle = el => openPage({ kind: "muscle", m: el.dataset.m });
 
 // weighted sets per muscle over the last n days (main muscle 1, others 0.5)

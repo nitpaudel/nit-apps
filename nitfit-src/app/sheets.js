@@ -1,8 +1,8 @@
 // Sheets: the panels that slide up from the bottom. openSheet(title, sub, html, options) and closeSheet.
 
-let SHEET = null;
+let openSheetName = null;
 
-// Opens the sheet. opts: name (what SHEET says is open), tall, ios (Apple look), titleHtml, right (buttons on the right),
+// Opens the sheet. opts: name (what openSheetName says is open), tall, ios (Apple look), titleHtml, right (buttons on the right),
 // keep (keep the scroll spot), bottom (open at the end: calendars open on the month you are in)
 function openSheet(title, sub, html, opts) {
   opts = opts || {};
@@ -10,15 +10,15 @@ function openSheet(title, sub, html, opts) {
     body = $(".sbody", sh),
     name = opts.name || title,
     wasOpen = sh.classList.contains("on"),
-    goingBack = SHBACK;
-  html = n6sheetTone(html);
+    goingBack = sheetGoingBack;
+  html = colorSheet(html);
   document.body.classList.toggle("pzgray", name === "iwpause");
   sh.classList.toggle("pz", name === "iwpause");
   // a sheet opened from a sheet: remember the one before, for the back arrow
-  if (!goingBack && wasOpen && SHCUR && SHEET && name !== SHEET) SHSTK.push(SHCUR);
-  if (!wasOpen) SHSTK = [];
-  SHCUR = [title, sub, html, opts];
-  SHEET = name;
+  if (!goingBack && wasOpen && currentSheet && openSheetName && name !== openSheetName) sheetStack.push(currentSheet);
+  if (!wasOpen) sheetStack = [];
+  currentSheet = [title, sub, html, opts];
+  openSheetName = name;
 
   sh.classList.toggle("tall", !!opts.tall);
   sh.classList.toggle("ios", !!opts.ios);
@@ -33,7 +33,7 @@ function openSheet(title, sub, html, opts) {
   $("#scrim").classList.add("on");
   sh.classList.add("on");
   if (opts.bottom) body.scrollTop = body.scrollHeight;
-  ringAnim(body);
+  runRings(body);
 
   sh.classList.toggle("lst", name === "iwlist" && !goingBack && !wasOpen);
   if (name === "iwlist") $$("#sheet .iw-lr").forEach((b, k) => b.style.setProperty("--k", k));
@@ -50,17 +50,17 @@ function openSheet(title, sub, html, opts) {
   else sh.classList.remove("pzd");
   sh.classList.toggle("ntn", name === "note");
   sh.dataset.n = opts.name || "";
-  sh.classList.toggle("stk", SHSTK.length > 0 && opts.name !== "sspick"); // the back arrow; Superset has none
-  sh.classList.toggle("mid", IWMID.includes(name));
+  sh.classList.toggle("stk", sheetStack.length > 0 && opts.name !== "sspick"); // the back arrow; Superset has none
+  sh.classList.toggle("mid", HALF_SHEETS.includes(name));
 }
 function closeSheet() {
   $("#sheet").classList.remove("mid");
   document.body.classList.remove("pzgray");
-  SHSTK = [];
-  SHCUR = null;
-  N4WQ = null;
-  SHEET = null;
-  if (GP) gpClose();
+  sheetStack = [];
+  currentSheet = null;
+  rulerSheet = null;
+  openSheetName = null;
+  if (numberPad) closeNumberPad();
   $("#sheet").classList.remove("on");
   $("#scrim").classList.remove("on");
   $("#sheet").style.transform = "";
@@ -99,18 +99,18 @@ function closeSheet() {
 })();
 
 // Sheets: a back arrow instead of X; back goes to the sheet you came from
-let SHSTK = [],
-  SHCUR = null,
-  SHBACK = false;
+let sheetStack = [],
+  currentSheet = null,
+  sheetGoingBack = false;
 ACT.closeSheet = () => closeSheet();
 ACT.sheetBack = () => {
-  const p = SHSTK.pop();
+  const p = sheetStack.pop();
   if (!p) return closeSheet();
-  SHBACK = true;
+  sheetGoingBack = true;
   try {
     openSheet.apply(null, p);
   } finally {
-    SHBACK = false;
+    sheetGoingBack = false;
   }
   haptic();
 };

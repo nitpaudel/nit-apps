@@ -1,45 +1,45 @@
 // Sounds, the light tap under the finger, and keeping the screen on. NitFit never stops his music: its sounds mix with it.
 
-// A light tap. iPhone: only a real finger tap on a label with a switch in it plays it (hpAdd() below puts one into everything he can tap).
+// A light tap. iPhone: only a real finger tap on a label with a switch in it plays it (addHapticLabels() below puts one into everything he can tap).
 // Up to iOS 26.4 a click from code worked too, that is this one, for moments that are not a tap (a card picked up). Newer ones stay silent there.
-let hapticEl = null,
-  HAPTAP = 0;
+let hapticSwitch = null,
+  lastHapticTap = 0;
 function haptic() {
   if (!setOn("vibe", true)) return;
   try {
     if (navigator.vibrate) return navigator.vibrate(8);
-    if (Date.now() - HAPTAP < 250) return; // his tap has just played one
+    if (Date.now() - lastHapticTap < 250) return; // his tap has just played one
     // the iPhone has no vibrate: flipping a hidden switch gives the same small tap
-    if (!hapticEl) {
-      hapticEl = document.createElement("label");
-      hapticEl.setAttribute("aria-hidden", "true");
-      hapticEl.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden";
-      hapticEl.className = "hp0";
-      hapticEl.innerHTML = '<input type="checkbox" switch tabindex="-1">';
-      document.body.appendChild(hapticEl);
+    if (!hapticSwitch) {
+      hapticSwitch = document.createElement("label");
+      hapticSwitch.setAttribute("aria-hidden", "true");
+      hapticSwitch.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden";
+      hapticSwitch.className = "hp0";
+      hapticSwitch.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+      document.body.appendChild(hapticSwitch);
     }
-    hapticEl.click();
+    hapticSwitch.click();
   } catch (_) {}
 }
 
-let AC = null,
-  wake = null;
+let audioContext = null,
+  wakeLock = null;
 function ensureAudio() {
   try {
-    if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)();
-    if (AC.state === "suspended") AC.resume();
+    if (!audioContext) audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioContext.state === "suspended") audioContext.resume();
   } catch (_) {}
 }
 async function wakeOn() {
   try {
-    if ("wakeLock" in navigator && !wake) wake = await navigator.wakeLock.request("screen");
+    if ("wakeLock" in navigator && !wakeLock) wakeLock = await navigator.wakeLock.request("screen");
   } catch (_) {}
 }
 function wakeOff() {
   try {
-    if (wake) wake.release();
+    if (wakeLock) wakeLock.release();
   } catch (_) {}
-  wake = null;
+  wakeLock = null;
 }
 
 // Sound: NitFit never stops his music. Its own sounds mix with it, and the sound part sleeps in between
@@ -48,7 +48,7 @@ try {
 } catch (_) {}
 setInterval(() => {
   try {
-    if (AC && AC.state === "running") AC.suspend();
+    if (audioContext && audioContext.state === "running") audioContext.suspend();
   } catch (_) {}
 }, 2500);
 
@@ -58,32 +58,32 @@ try {
 } catch (_) {}
 
 // Rest timer: a draining day-colour line in the bar, a loud chime when it ends
-let IWAU = false;
-function iwUnlockAudio() {
-  if (IWAU) return;
-  IWAU = true;
+let audioUnlocked = false;
+function unlockAudio() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
   try {
     if (navigator.audioSession) navigator.audioSession.type = "ambient";
   } catch (_) {}
   try {
     ensureAudio();
-    if (!AC) return;
-    const b = AC.createBuffer(1, 1, 22050),
-      src = AC.createBufferSource();
+    if (!audioContext) return;
+    const b = audioContext.createBuffer(1, 1, 22050),
+      src = audioContext.createBufferSource();
     src.buffer = b;
-    src.connect(AC.destination);
+    src.connect(audioContext.destination);
     src.start(0);
   } catch (_) {}
 }
-document.addEventListener("touchend", iwUnlockAudio, { once: true, passive: true });
-document.addEventListener("click", iwUnlockAudio, { once: true });
+document.addEventListener("touchend", unlockAudio, { once: true, passive: true });
+document.addEventListener("click", unlockAudio, { once: true });
 function beep() {
   try {
     if (navigator.audioSession) navigator.audioSession.type = "ambient";
-    iwUnlockAudio();
+    unlockAudio();
     ensureAudio();
-    if (!AC) return;
-    const now = AC.currentTime,
+    if (!audioContext) return;
+    const now = audioContext.currentTime,
       vol = S.settings.vol == null ? 1 : S.settings.vol;
     if (!vol) return;
     // three bright notes, loud enough to hear in earbuds over gym music
@@ -93,15 +93,15 @@ function beep() {
       [0.24, 2093],
     ].forEach(([dt, f]) => {
       [1, 2].forEach(h => {
-        const o = AC.createOscillator(),
-          g = AC.createGain();
+        const o = audioContext.createOscillator(),
+          g = audioContext.createGain();
         o.type = "sine";
         o.frequency.value = f * h;
         const pk = (h === 1 ? 0.55 : 0.12) * vol;
         g.gain.setValueAtTime(0.0001, now + dt);
         g.gain.exponentialRampToValueAtTime(pk, now + dt + 0.012);
         g.gain.exponentialRampToValueAtTime(0.0001, now + dt + 0.55);
-        o.connect(g).connect(AC.destination);
+        o.connect(g).connect(audioContext.destination);
         o.start(now + dt);
         o.stop(now + dt + 0.6);
       });
@@ -111,26 +111,26 @@ function beep() {
 
 // the countdown sounds like Apple Fitness: a short beep on 3, 2 and 1, then a higher, longer one at Go.
 // It follows the volume set in the workout settings and plays alongside music.
-function cdTone(go) {
+function countdownTone(go) {
   if (!setOn("cdBeep", true)) return;
   try {
     ensureAudio();
-    if (!AC) return;
+    if (!audioContext) return;
     const vol = S.settings.vol == null ? 1 : S.settings.vol;
     if (!vol) return;
-    const now = AC.currentTime,
+    const now = audioContext.currentTime,
       f = go ? 1567.98 : 1046.5,
       len = go ? 0.42 : 0.16;
     [1, 2].forEach(h => {
-      const o = AC.createOscillator(),
-        g = AC.createGain();
+      const o = audioContext.createOscillator(),
+        g = audioContext.createGain();
       o.type = "sine";
       o.frequency.value = f * h;
       g.gain.setValueAtTime(0.0001, now);
       g.gain.exponentialRampToValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + 0.008);
       g.gain.setValueAtTime((h === 1 ? 0.5 : 0.08) * vol, now + len * 0.45);
       g.gain.exponentialRampToValueAtTime(0.0001, now + len);
-      o.connect(g).connect(AC.destination);
+      o.connect(g).connect(audioContext.destination);
       o.start(now);
       o.stop(now + len + 0.02);
     });
@@ -143,8 +143,8 @@ function cdTone(go) {
 // How a tap runs: the finger hits the label; we hold that click back, the iPhone flips the switch in it (that plays the tap), and right after
 // that the button gets its normal click. So the button works in any case, also where nothing can be felt.
 // Off with Settings, Vibration (html.hpoff: the labels are out of the way). Only on phones that know the switch.
-const HPON = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
-function hpAdd(root) {
+const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
+function addHapticLabels(root) {
   if (!root.querySelectorAll) return;
   const L = root.matches && root.matches("[data-a]") ? [root] : [];
   root.querySelectorAll("[data-a]").forEach(e => L.push(e));
@@ -172,18 +172,19 @@ function hpAdd(root) {
     h.insertBefore(l, (h !== e && h.querySelector(":scope > .e6-x")) || null);
   }); // in edit mode the minus stays on top of its card's label
 }
-if (HPON) {
+if (hapticsWork) {
   const de = document.documentElement,
     on = () => de.classList.toggle("hpoff", !!S && !setOn("vibe", true));
   new MutationObserver(M => {
     for (const m of M)
       if (m.target.nodeType === 1 && m.target.className !== "hp") {
-        if (m.target.matches("[data-a]")) hpAdd(m.target);
+        if (m.target.matches("[data-a]")) addHapticLabels(m.target);
         for (const n of m.addedNodes)
-          if (n.nodeType === 1 && n.className !== "hp") hpAdd(n.parentElement && n.parentElement.matches("[data-a]") ? n.parentElement : n);
+          if (n.nodeType === 1 && n.className !== "hp")
+            addHapticLabels(n.parentElement && n.parentElement.matches("[data-a]") ? n.parentElement : n);
       }
   }).observe(document.body, { childList: true, subtree: true });
-  hpAdd(document.body);
+  addHapticLabels(document.body);
   on();
   {
     const _t = ACT.setTog;
@@ -228,7 +229,7 @@ if (HPON) {
           }
           if (q === b && x.className !== "hp") break;
         }
-      HAPTAP = Date.now();
+      lastHapticTap = Date.now();
       // a label can never answer for a place outside its own button
       {
         const r = b.getBoundingClientRect(),

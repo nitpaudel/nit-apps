@@ -5,9 +5,9 @@
 // It stands where the real sun stands now: worked out from the clock, the date and the time zone of the phone (no location, no
 // internet). Low and warm in the morning, pale and high at midday, deep and warm at sunset, then the moon in its real phase.
 // Weighed in = the sun or the moon is full of light. Not yet = only a thin ring, or the same moon but dim.
-// It costs almost nothing: plain CSS, no drawing loop. n6sunTick() moves it once a minute, and at once when the app comes back.
-let N6NOW = null; // tests set a time here
-const N6ZONE = {
+// It costs almost nothing: plain CSS, no drawing loop. updateSky() moves it once a minute, and at once when the app comes back.
+let testTime = null; // tests set a time here
+const ZONE_PLACES = {
   "Asia/Kathmandu": [27.7, 85.3],
   "Asia/Katmandu": [27.7, 85.3],
   "Australia/Sydney": [-33.9, 151.2],
@@ -36,16 +36,16 @@ const N6ZONE = {
   "America/Los_Angeles": [34.1, -118.2],
   "America/Toronto": [43.7, -79.4],
 };
-let N6PLACE = null;
-function n6place(t) {
+let roughPlace = null;
+function placeOnEarth(t) {
   // about where he is. A zone not in the list: longitude from its winter clock, latitude from its part of the world
   const z = Intl.DateTimeFormat().resolvedOptions().timeZone || "",
     y = new Date(t).getFullYear();
-  if (N6PLACE && N6PLACE.z === z) return N6PLACE;
-  if (n6won()) return (N6PLACE = { z, lat: N6W.lat, lon: N6W.lon }); // he shares his place (home/weather.js)
-  const p = N6ZONE[z],
+  if (roughPlace && roughPlace.z === z) return roughPlace;
+  if (weatherOn()) return (roughPlace = { z, lat: weather.lat, lon: weather.lon }); // he shares his place (home/weather.js)
+  const p = ZONE_PLACES[z],
     off = -Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset()) / 60;
-  return (N6PLACE = p
+  return (roughPlace = p
     ? { z, lat: p[0], lon: p[1] }
     : {
         z,
@@ -57,7 +57,7 @@ function n6place(t) {
 
 // the moon of this very moment: 0 new, .25 first half, .5 full, .75 last half. Worked out from where the moon and the sun stand in the sky
 // (Meeus, Astronomical Algorithms, chapters 25 and 47, the terms above 0.05 degree), right to within about half an hour
-function n6phase(t) {
+function moonPhase(t) {
   const T = (t / 864e5 + 2440587.5 + 8e-4 - 2451545) / 36525,
     R = Math.PI / 180,
     S = x => Math.sin(x * R);
@@ -91,9 +91,9 @@ function n6phase(t) {
 }
 
 // where the sun is: alt = its height in degrees, top = how high it gets today, f = 0 at sunrise, 1 at sunset; n = the same for the night
-function n6sun(t) {
-  t = t || N6NOW || Date.now();
-  const P = n6place(t),
+function sunNow(t) {
+  t = t || testTime || Date.now();
+  const P = placeOnEarth(t),
     R = Math.PI / 180,
     d = new Date(t),
     day = (t - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5,
@@ -105,7 +105,7 @@ function n6sun(t) {
   if (h < -180) h += 360;
   if (h > 180) h -= 360;
   // the real sunrise and sunset of today, when the weather brought them: the path runs from one to the other
-  const W = n6won() && N6W.w;
+  const W = weatherOn() && weather.w;
   let fix = null;
   if (W && W.rise && W.set > W.rise) {
     const dd = Math.round((t - (W.rise + W.set) / 2) / 864e5) * 864e5;
@@ -125,20 +125,20 @@ function n6sun(t) {
     f: (h + h0) / (2 * h0 || 1),
     n: Math.max(0, Math.min(1, (hn - h0) / (360 - 2 * h0 || 1))),
     pm: h > 0,
-    moon: n6phase(t),
+    moon: moonPhase(t),
     south: P.lat < 0,
   };
 }
-const n6mx = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)),
-  n6cl = v => Math.max(0, Math.min(1, v)),
-  n6rgb = (c, a) => "rgba(" + c.join() + "," + (+a).toFixed(3) + ")";
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)),
+  clamp = v => Math.max(0, Math.min(1, v)),
+  rgbText = (c, a) => "rgba(" + c.join() + "," + (+a).toFixed(3) + ")";
 
 // everything the drawing needs, as CSS values. g = the picture: where the horizon is (hz), the highest point (up), left and right end
 // of the path (x0, x1, in % of the width), and the size of the sun at noon and at the horizon (r1, r0)
-function n6skyVars(g, s) {
-  const low = n6cl(1 - s.alt / 24),
-    tw = n6cl(1 + s.alt / 9),
-    nt = n6cl((-s.alt - 3) / 6),
+function skyVars(g, s) {
+  const low = clamp(1 - s.alt / 24),
+    tw = clamp(1 + s.alt / 9),
+    nt = clamp((-s.alt - 3) / 6),
     warm = Math.pow(low, 1.25),
     up = Math.sin((Math.max(0, s.alt) * Math.PI) / 180) / Math.sin((s.top * Math.PI) / 180);
   // on the page the path climbs beside the big number (s0, s1 = so far out that even 100.5 kg stays clear) and then goes over it (from yb up)
@@ -148,51 +148,51 @@ function n6skyVars(g, s) {
     const L = f < 0.5,
       a = L ? g.x0 : g.x1,
       b = L ? g.s0 : g.s1,
-      y = g.hz - (g.hz - g.up) * n6cl(h);
+      y = g.hz - (g.hz - g.up) * clamp(h);
     if (y > g.yb) {
-      const k = n6cl(h / 0.34);
+      const k = clamp(h / 0.34);
       return a + (b - a) * k * (2 - k);
     }
     return 50 + (b - 50) * Math.sqrt(Math.max(0, 1 - Math.pow((g.yb - y) / (g.yb - g.up), 2)));
   };
   const r = g.r1 + (g.r0 - g.r1) * Math.pow(low, 1.5),
     x = at(s.f, up),
-    y = s.alt >= 0 ? g.hz - (g.hz - g.up) * up : g.hz + n6cl(-s.alt / 5) * (r + 6);
-  const A = n6mx([255, 250, 243], s.pm ? [255, 196, 146] : [255, 222, 196], warm),
-    Z = n6mx([255, 234, 216], s.pm ? [255, 112, 66] : [255, 162, 118], warm),
-    G = n6mx([255, 206, 170], s.pm ? [255, 104, 52] : [255, 150, 100], warm);
-  const nh = Math.sin(Math.PI * n6cl(s.n)),
+    y = s.alt >= 0 ? g.hz - (g.hz - g.up) * up : g.hz + clamp(-s.alt / 5) * (r + 6);
+  const A = mix([255, 250, 243], s.pm ? [255, 196, 146] : [255, 222, 196], warm),
+    Z = mix([255, 234, 216], s.pm ? [255, 112, 66] : [255, 162, 118], warm),
+    G = mix([255, 206, 170], s.pm ? [255, 104, 52] : [255, 150, 100], warm);
+  const nh = Math.sin(Math.PI * clamp(s.n)),
     nx = at(s.n, nh),
     ny = g.hz - (g.hz - g.up) * nh;
   return {
     "--x": x.toFixed(2) + "%",
     "--y": y.toFixed(1) + "px",
     "--r": r.toFixed(1) + "px",
-    "--a": n6rgb(A, 1),
-    "--z": n6rgb(Z, 1),
-    "--g1": n6rgb(G, (0.3 + 0.34 * warm) * tw),
-    "--g2": n6rgb(G, (0.055 + 0.15 * warm) * tw),
+    "--a": rgbText(A, 1),
+    "--z": rgbText(Z, 1),
+    "--g1": rgbText(G, (0.3 + 0.34 * warm) * tw),
+    "--g2": rgbText(G, (0.055 + 0.15 * warm) * tw),
     "--gr": (g.gl * (1 - 0.12 * warm)).toFixed(0) + "px",
-    "--sk": n6rgb(n6mx([255, 222, 196], G, warm), 0.075 * tw * (1 - warm * 0.4)),
-    "--po": n6rgb(n6mx(n6mx([255, 226, 204], G, warm), [186, 196, 222], nt), (0.1 + 0.16 * warm) * tw + 0.05 * nt),
+    "--sk": rgbText(mix([255, 222, 196], G, warm), 0.075 * tw * (1 - warm * 0.4)),
+    "--po": rgbText(mix(mix([255, 226, 204], G, warm), [186, 196, 222], nt), (0.1 + 0.16 * warm) * tw + 0.05 * nt),
     "--px": (x * (1 - nt) + nx * nt).toFixed(1) + "%",
     "--so": s.alt > -5 ? 1 : 0,
     "--nt": nt.toFixed(2),
-    "--ca": n6rgb(n6mx(n6mx([214, 211, 208], s.pm ? [255, 172, 124] : [255, 200, 164], warm * tw), [112, 115, 130], nt), 1),
-    "--cb": n6rgb(n6mx(n6mx([112, 110, 112], s.pm ? [92, 50, 46] : [108, 78, 70], warm * tw), [46, 48, 58], nt), 1),
+    "--ca": rgbText(mix(mix([214, 211, 208], s.pm ? [255, 172, 124] : [255, 200, 164], warm * tw), [112, 115, 130], nt), 1),
+    "--cb": rgbText(mix(mix([112, 110, 112], s.pm ? [92, 50, 46] : [108, 78, 70], warm * tw), [46, 48, 58], nt), 1),
     "--mx": nx.toFixed(2) + "%",
     "--my": ny.toFixed(1) + "px",
   };
 }
-const N6SKY = {
+const SKY_COLORS = {
   card: { hz: 160, up: 114, x0: 20, x1: 80, r1: 10.5, r0: 16, gl: 84, m: 7.5 },
   page: { hz: 0, up: 0, x0: 14, x1: 86, s0: 7.7, s1: 92.3, yb: 158, r1: 16, r0: 28, gl: 200, m: 13, arch: 1 },
 };
-const n6st = v =>
+const skyStyle = v =>
   Object.keys(v)
     .map(k => k + ":" + v[k])
     .join(";");
-function n6moon(r, p, south) {
+function moonSvg(r, p, south) {
   // only the lit part for p, waxing on the right: the dark side is just sky. South of the equator everything stands upside down
   const wax = p < 0.5,
     k = Math.cos(2 * Math.PI * p);
@@ -248,7 +248,7 @@ function n6moon(r, p, south) {
     '"/></g></g></svg>'
   ); // a thin moon is brighter to the eye
 }
-const N6STARS = {
+const STARS_HTML = {
   card: [
     [74, 30, 1.5],
     [91, 45, 1],
@@ -273,7 +273,7 @@ const N6STARS = {
 }; // never behind the words
 
 // the soft light around the moon: none at new moon, and for a thin moon it sits on its bright side
-function n6halo(s, r) {
+function moonHalo(s, r) {
   const f = (1 - Math.cos(2 * Math.PI * s.moon)) / 2,
     d = (s.moon < 0.5 ? 1 : -1) * r * 0.8 * (1 - f),
     a = ((s.south ? 162 : -18) * Math.PI) / 180;
@@ -281,57 +281,58 @@ function n6halo(s, r) {
     (f < 0.02 ? 0 : 0.2 + 0.8 * f).toFixed(2) + ";--ex:" + (d * Math.cos(a)).toFixed(1) + "px;--ey:" + (d * Math.sin(a)).toFixed(1) + "px"
   );
 }
-function n6sky(kind, on, g) {
-  const G = Object.assign({}, N6SKY[kind], g),
-    s = n6sun(),
-    w = kind === "card" ? null : n6wnow();
+function skyHtml(kind, on, g) {
+  const G = Object.assign({}, SKY_COLORS[kind], g),
+    s = sunNow(),
+    w = kind === "card" ? null : weatherNow();
   setTimeout(() => {
-    n6wpause();
-    n6wlook();
+    pauseHiddenSky();
+    checkSkySpeed();
   }, 60);
   return (
     '<div class="n6-sky n6-s' +
     kind +
     (on ? " n6-on" : "") +
-    n6wcls(w) +
+    weatherClasses(w) +
     "\" data-g='" +
     JSON.stringify(G) +
     "' style=\"" +
-    n6st(n6skyVars(G, s)) +
+    skyStyle(skyVars(G, s)) +
     ";--h:" +
     G.hz +
     'px"><div class="n6-air"><u></u><b>' +
-    N6STARS[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") +
+    STARS_HTML[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") +
     '</b><i class="n6-ml" style="--lt:' +
-    n6halo(s, G.m) +
+    moonHalo(s, G.m) +
     '"></i><i class="n6-gr"></i><div class="n6-lo"><i class="n6-sun"></i>' +
-    n6moon(G.m, s.moon, s.south) +
+    moonSvg(G.m, s.moon, s.south) +
     '</div><div class="n6-wx">' +
-    n6wx(w) +
+    weatherLayers(w) +
     "</div></div></div>"
   );
 }
 
 // the sky already on screen follows the clock: only CSS values change
-function n6sunTick() {
+function updateSky() {
   if (document.hidden) return;
   const L = document.querySelectorAll(".n6-sky:not(.n6-fix)");
   if (!L.length) return;
-  const s = n6sun();
+  const s = sunNow();
   L.forEach(e => {
-    const v = n6skyVars(JSON.parse(e.dataset.g), s);
+    const v = skyVars(JSON.parse(e.dataset.g), s);
     for (const k in v) e.style.setProperty(k, v[k]);
   });
 }
 setInterval(() => {
-  n6sunTick();
+  updateSky();
   if (document.querySelector(".n6-spage")) {
-    n6wget();
-    if (n6won()) n6wshow();
+    refreshWeather();
+    if (weatherOn()) showWeather();
   }
 }, 60000);
-document.addEventListener("visibilitychange", n6sunTick);
-addEventListener("pageshow", n6sunTick);
+document.addEventListener("visibilitychange", updateSky);
+addEventListener("pageshow", updateSky);
 
 // The top of the page: the ruler lies on the horizon
-const n6lit = () => n4wmap()[n4wsel0()] != null && (n4ws().wv == null || n4ws().wv === n4wmap()[n4wsel0()]);
+const weighedInToday = () =>
+  weightByDay()[weighInDay()] != null && (weighInView().wv == null || weighInView().wv === weightByDay()[weighInDay()]);

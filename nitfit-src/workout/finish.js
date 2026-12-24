@@ -12,8 +12,8 @@ function finishNow() {
     localStorage.removeItem(pauseKey(s));
   } catch (_) {}
   PAGE = null;
-  STACK = [];
-  LOGI = null;
+  pageStack = [];
+  openExercise = null;
   TAB = "dashboard";
   render();
   toast("Workout saved");
@@ -24,7 +24,7 @@ function finishNow() {
 ACT.finish = () => {
   const s = activeSession();
   if (!s) return;
-  if (KP) kpClose();
+  if (setPad) closeSetPad();
   closeSheet();
   closeDialog();
   // the end card always comes, even when no set was ticked (End Workout, the flag, finishing, after skips)
@@ -33,7 +33,7 @@ ACT.finish = () => {
 
 // workout summary: opens when a workout ends, like Apple Fitness's summary, built for lifting.
 // Also opens from any finished workout (kind "wsum"). Ring timing matches the app (0.9s).
-function iwSumData(s) {
+function summaryData(s) {
   const sets = sessionSets(s.id),
     by = {};
   sets.forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
@@ -74,11 +74,11 @@ function iwSumData(s) {
   const plan = (s.items || []).reduce((a, it) => a + (it.n || 0), 0);
   return { sets: sets.length, vol, reps, ex, prs, mus, ms, plan, score: plan ? Math.min(1, sets.length / plan) : 1 };
 }
-const iwTime = iso => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
+const timeText = iso => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
 ACT.wsDone = () => {
-  if (STACK.length) return ACT.pageBack();
+  if (pageStack.length) return ACT.pageBack();
   PAGE = null;
-  STACK = [];
+  pageStack = [];
   TAB = "dashboard";
   render();
 }; // opened from a list: back to it
@@ -86,20 +86,20 @@ ACT.wsDone = () => {
 // the end card again. The muscle picture big and whole at the top, nothing written over it.
 // Everything else sits in one glass card below the lower back: Strength Training, the day name, date and time,
 // then Workout Time, Volume, Sets, Reps, Exercises and New PRs. A share button top right. Soft edges only.
-function vWSum(id) {
+function summaryPageHtml(id) {
   const s = S.sessions[id];
   if (!s) return "";
-  const D = iwSumData(s),
-    kind = iwKindDk(s.dayKey) || iwKind(s, 0),
-    C = IWC[kind] || IWTEAL,
-    art = s.dayKey ? w7img(s.dayKey) : "";
-  const dt = iwDT(s.d),
-    day = dt.getDate() + " " + N4MON[dt.getMonth()] + " " + dt.getFullYear();
+  const D = summaryData(s),
+    kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
+    C = KIND_COLORS[kind] || AQUA,
+    art = s.dayKey ? dayPictureSrc(s.dayKey) : "";
+  const dt = noonOf(s.d),
+    day = dt.getDate() + " " + MONTHS[dt.getMonth()] + " " + dt.getFullYear();
   const t = Math.max(0, Math.round(D.ms / 1000)),
     hms = Math.floor(t / 3600) + ":" + pad2(Math.floor(t / 60) % 60) + ":" + pad2(t % 60);
   const T = sesTime(s),
-    w1 = iwTime(T.a),
-    w2 = iwTime(T.b),
+    w1 = timeText(T.a),
+    w2 = timeText(T.b),
     when = w1 === w2 ? w1 : (w1.slice(-2) === w2.slice(-2) ? w1.slice(0, -2) : w1) + "–" + w2;
   const cell = (lab, v, u) => "<div><span>" + lab + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
   const legs = kind === "legs";
@@ -134,9 +134,9 @@ function vWSum(id) {
     "</span>" +
     '<div class="w26-grid">' +
     cell("Workout Time", hms) +
-    cell("Volume", iwNum(D.vol), "KG") +
+    cell("Volume", niceNumber(D.vol), "KG") +
     cell("Sets", D.sets) +
-    cell("Reps", iwNum(D.reps)) +
+    cell("Reps", niceNumber(D.reps)) +
     cell("Exercises", D.ex.length) +
     cell(D.prs.length === 1 ? "New PR" : "New PRs", D.prs.length) +
     "</div></div>" +
@@ -147,15 +147,15 @@ ACT.wsShare = async el => {
   const s = S.sessions[el.dataset.id];
   if (!s) return;
   haptic();
-  const D = iwSumData(s),
-    dt = iwDT(s.d),
+  const D = summaryData(s),
+    dt = noonOf(s.d),
     t = Math.max(0, Math.round(D.ms / 1000));
   const tx =
     s.name +
     "\n" +
     dt.getDate() +
     " " +
-    N4MON[dt.getMonth()] +
+    MONTHS[dt.getMonth()] +
     " " +
     dt.getFullYear() +
     "\n" +
@@ -166,11 +166,11 @@ ACT.wsShare = async el => {
     ":" +
     pad2(t % 60) +
     "\nVolume " +
-    iwNum(D.vol) +
+    niceNumber(D.vol) +
     " kg\nSets " +
     D.sets +
     "\nReps " +
-    iwNum(D.reps) +
+    niceNumber(D.reps) +
     "\nExercises " +
     D.ex.length +
     "\nNew PRs " +
@@ -186,7 +186,7 @@ ACT.wsShare = async el => {
 
 // Trump Card in the three-line menu, under Skip Exercise. two tilted cards, after the picture he sent.
 // What it does comes later (Nit will say); for now a tap only says so.
-const IWTRUMP =
+const TRUMP_CARD =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><mask id="iwtrm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)" fill="#000" stroke="none"/></mask><g mask="url(#iwtrm)"><rect x="11.55" y="3.15" width="9.7" height="13.1" rx="2.6" transform="rotate(7 16.4 9.7)"/></g><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)"/></svg>';
 ACT.iwTrump = () => {
   haptic();

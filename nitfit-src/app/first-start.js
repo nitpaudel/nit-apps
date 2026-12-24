@@ -5,7 +5,7 @@
 // every localStorage key that starts with "nitfit:". Daily ("nit.daily.v1...") and Settle ("settle.v1") are not touched.
 // The GitHub key is removed first, so nothing is ever sent to the backup repo, and the old log can't be pulled back in.
 // A hidden copy of the old log stays on the phone (kv "wipedEvents-1528") in case he wants it back; the app never reads it.
-async function nfFreshStart() {
+async function wipeOnce() {
   if (KV.wipe1528) return;
   const old = await idbDo("events", "readonly", s => s.getAll());
   const drop = ["token", "dirty", "lastSync", "syncErr", "backupMonth"];
@@ -35,7 +35,7 @@ async function nfFreshStart() {
 // and it is never uploaded to the GitHub backup. Today stays empty, so his own workout today shows up everywhere.
 // Up to yesterday: his 6-day plan (Saturday rest), missed days, two short breaks, skipped exercises and sets,
 // extra sets now and then, bad days, weights that grow slowly with double progression, and morning weigh-ins.
-const NF_SEED_KG = {
+const SEED_WEIGHTS = {
   squat: [40, 65],
   leg_press: [80, 140],
   bulgarian: [8, 14],
@@ -79,7 +79,7 @@ const NF_SEED_KG = {
   bb_ohp: [25, 32.5],
   cable_curl: [12.5, 22.5],
 };
-async function nfSeed() {
+async function seedHistory() {
   if (KV.seed1529) return;
   // no new phone gets the fake year any more (friends start clean). A phone that already has it keeps it.
   {
@@ -152,7 +152,7 @@ async function nfSeed() {
       if (ii >= stopAt || R() < (low ? 0.2 : 0.07)) return; // a skipped exercise, or a short day
       const ex = EXMAP[it.ex] || {},
         r = it.r || ex.r || [8, 12],
-        kgR = NF_SEED_KG[it.ex] || [20, 30],
+        kgR = SEED_WEIGHTS[it.ex] || [20, 30],
         bw = ex.eq === "bw";
       const c = Math.pow(p, 0.75) + (R() - 0.5) * 0.03,
         tgt = kgR[0] + (kgR[1] - kgR[0]) * Math.max(0, Math.min(1, c));
@@ -209,20 +209,20 @@ async function nfSeed() {
   });
   KV.seed1529 = Date.now();
 }
-async function coreBoot() {
-  IDB = await idbOpen();
+async function openLog() {
+  idb = await idbOpen();
   await kvLoad();
-  await nfFreshStart();
-  await nfSeed();
+  await wipeOnce();
+  await seedHistory();
   if (!KV.dev) await kvSet("dev", "d" + Math.random().toString(36).slice(2, 8));
   EV = await idbDo("events", "readonly", s => s.getAll());
-  EV.forEach(e => EVIDS.add(e.id));
+  EV.forEach(e => eventIds.add(e.id));
   rebuild();
-  if (!KV.plan3) nfPlan3();
+  if (!KV.plan3) switchToPlan3();
 }
 
 // Nit Training Plan v3. Old custom day plans step aside, and today's empty workout gets the new list.
-function nfPlan3() {
+function switchToPlan3() {
   Object.keys(S.program).forEach(k => addEvent("program.upserted", { dayKey: k, reset: true }));
   Object.values(S.sessions)
     .filter(x => x.d === today() && !x.endTs && !(S.bySession[x.id] || []).length && DAYS[x.dayKey])

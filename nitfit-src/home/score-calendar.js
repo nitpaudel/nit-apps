@@ -2,7 +2,7 @@
 
 // the calendar's own ring, measured from Apple's calendar: 38.8 pt wide, 8.3 pt thick, the round start sits right on
 // 12 o'clock, and when the end comes back round to the start a small shadow shows where it stops
-function n4calRing(f) {
+function calendarRing(f) {
   const D = 38.8,
     w = 8.3,
     m = D / 2,
@@ -47,45 +47,45 @@ function n4calRing(f) {
 }
 
 // The ring calendar sheet (Apple Fitness's calendar), opened from the calendar button
-function n4calHTML() {
-  const first = Object.keys(N4DAY).sort()[0],
-    cur = (PAGE && PAGE.day) || N4TODAY;
-  let d = n4dt(first.slice(0, 8) + "01"),
-    end = n4dt(N4TODAY);
+function scoreCalendarHtml() {
+  const first = Object.keys(dayRecords).sort()[0],
+    cur = (PAGE && PAGE.day) || TODAY;
+  let d = dateOf(first.slice(0, 8) + "01"),
+    end = dateOf(TODAY);
   end = new Date(end.getFullYear(), end.getMonth() + 2, 0); // through next month
   let h = "";
   while (d <= end) {
     const y = d.getFullYear(),
       mo = d.getMonth(),
       n = new Date(y, mo + 1, 0).getDate(),
-      lead = (new Date(y, mo, 1).getDay() + 7 - n4wsd()) % 7;
+      lead = (new Date(y, mo, 1).getDay() + 7 - weekStartDay()) % 7;
     // like Apple: the month's short name on its own row, over the column of its first day
     h +=
       '<section class="n4-cm" data-t="' +
-      N4MON[mo] +
+      MONTHS[mo] +
       " " +
       y +
       '"><div class="n4-cmh"><span style="grid-column:' +
       (lead + 1) +
       '">' +
-      N4MON[mo].slice(0, 3) +
+      MONTHS[mo].slice(0, 3) +
       '</span></div><div class="n4-cg">';
     for (let i = 0; i < lead; i++) h += "<i></i>";
     for (let k = 1; k <= n; k++) {
-      const iso = n4iso(new Date(y, mo, k)),
-        rec = N4DAY[iso],
-        fu = iso > N4TODAY;
+      const iso = isoOf(new Date(y, mo, k)),
+        rec = dayRecords[iso],
+        fu = iso > TODAY;
       h +=
         '<button class="n4-cd' +
         (fu ? " n4-fu" : "") +
-        (iso === N4TODAY ? " n4-td" : "") +
+        (iso === TODAY ? " n4-td" : "") +
         (iso === cur ? " n4-cur" : "") +
         '"' +
         (rec && !fu ? ' data-a="n4calday" data-d="' + iso + '"' : "") +
         "><b>" +
         k +
         "</b>" +
-        (n7off(iso) ? n4calRing(0).replace("n4-k-score", "n4-k-score n7-gr") : n4calRing(rec && !fu ? rec.f : 0)) +
+        (isPausedDay(iso) ? calendarRing(0).replace("n4-k-score", "n4-k-score n7-gr") : calendarRing(rec && !fu ? rec.f : 0)) +
         "</button>";
     }
     h += "</div></section>";
@@ -95,7 +95,7 @@ function n4calHTML() {
     '<div class="n4 n4-calov n4-rcal" id="n4cal"><div class="n4-calsh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>' +
     '<div class="n4-calwk">' +
-    n4wl()
+    weekLetters()
       .split("")
       .map(l => "<span>" + l + "</span>")
       .join("") +
@@ -104,7 +104,7 @@ function n4calHTML() {
     "</div></div></div>"
   );
 }
-function n4calTitle() {
+function updateCalendarTitle() {
   const sc = $("#n4calsc"),
     t = $("#n4calt");
   if (!sc || !t) return;
@@ -119,10 +119,10 @@ function n4calTitle() {
 ACT.n4cal = () => {
   if ($("#n4cal")) return;
   haptic();
-  document.body.insertAdjacentHTML("beforeend", n4calHTML());
+  document.body.insertAdjacentHTML("beforeend", scoreCalendarHtml());
   const ov = $("#n4cal"),
     sc = $("#n4calsc"),
-    cur = (PAGE && PAGE.day) || N4TODAY;
+    cur = (PAGE && PAGE.day) || TODAY;
   const el = sc.querySelector(".n4-cur") || sc.querySelector(".n4-td");
   // like Apple, the month opens from its first day, with the last week of the month before it above
   if (el) {
@@ -131,8 +131,8 @@ ACT.n4cal = () => {
       at = q => q.getBoundingClientRect().top - sc.getBoundingClientRect().top;
     sc.scrollTop = Math.max(0, pv ? at(pv.querySelector(".n4-cg").lastElementChild) : at(mo));
   }
-  n4calTitle();
-  sc.addEventListener("scroll", n4calTitle, { passive: true });
+  updateCalendarTitle();
+  sc.addEventListener("scroll", updateCalendarTitle, { passive: true });
   requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("n4-open")));
 };
 ACT.n4calx = () => {
@@ -144,28 +144,28 @@ ACT.n4calx = () => {
 ACT.n4calday = el => {
   const d = el.dataset.d;
   ACT.n4calx();
-  if (PAGE && PAGE.kind === "n4score") n4goDay(d);
+  if (PAGE && PAGE.kind === "n4score") goToDay(d);
 };
 
 // a day picked on the calendar opens that day's Training score
-const _w7calday = ACT.n4calday;
+const pickCalendarDay = ACT.n4calday;
 ACT.n4calday = el => {
-  if (PAGE && PAGE.kind === "n4score") return _w7calday(el);
+  if (PAGE && PAGE.kind === "n4score") return pickCalendarDay(el);
   const d = el.dataset.d;
   ACT.n4calx();
   openPage({ kind: "n4score", day: d });
 };
 ACT.n4share = () => {
-  const c = n4c(),
-    H = n4hist(),
+  const c = homeSettings(),
+    H = exerciseHistory(),
     t =
       c.prof.name +
       " on NitFit: " +
-      lvPl(finSessions().length, "workout") +
+      plural(finSessions().length, "workout") +
       ", " +
-      lvPl(H.sets, "set") +
+      plural(H.sets, "set") +
       ", " +
-      lvPl(H.streak, "week") +
+      plural(H.streak, "week") +
       " in a row.";
   if (navigator.share) navigator.share({ title: c.prof.name, text: t }).catch(() => {});
   else if (navigator.clipboard)

@@ -1,18 +1,18 @@
 // A page keeps the colour of the card he came from, through every level.
 
-const IWTEAL = ["#5DE0E6", "#00BFCE", "#00474D"];
-const iwKindDk = dk =>
+const AQUA = ["#5DE0E6", "#00BFCE", "#00474D"];
+const kindOfDayKey = dk =>
   (dk || "").startsWith("chest") ? "chest" : (dk || "").startsWith("back") ? "back" : (dk || "").startsWith("legs") ? "legs" : null;
 
 // the page keeps the colour you came from: Sets purple, a muscle page's rose, one workout's own colour, else teal
-const IWFROM = { s: ["#D08FE6", "#C06ADA", "#3E1D49"], m: ["#F28AB2", "#EA5E96", "#4B1A2F"] };
+const PAGE_COLORS = { s: ["#D08FE6", "#C06ADA", "#3E1D49"], m: ["#F28AB2", "#EA5E96", "#4B1A2F"] };
 
 // the colour a page of one exercise gets: from the page he is on, or from the row he tapped
-const iwHxFrom = el => n6tone(PAGE) || N6FROM || el.dataset.k || null;
+const toneForExercise = el => toneOf(PAGE) || toneFromProfile || el.dataset.k || null;
 
 // A page keeps the colour of the card you came from, through every level
 // A tone is one letter on PAGE: w orange (Training score), l orange too (Workouts), s violet, x aqua, m muscles and k Scale weight (the same rose), p champagne, b peach (Weigh-in). A card tapped inside a page is a new door.
-const N6T = {
+const TONES = {
   w: ["#FF5A00", "#FF5A00", "#451D0A"],
   l: ["#FF5A00", "#FF5A00", "#451D0A"],
   s: ["#A98BFF", "#8F6BFF", "#2C2446"],
@@ -22,9 +22,9 @@ const N6T = {
   p: ["#E6C594", "#D2AC72", "#3F3525"],
   b: ["#C9CED9", "#9BA3B3", "#2B2E36"],
 };
-Object.assign(IWFROM, N6T);
-IWTEAL.splice(0, 3, ...N6T.x);
-function n6tone(P) {
+Object.assign(PAGE_COLORS, TONES);
+AQUA.splice(0, 3, ...TONES.x);
+function toneOf(P) {
   if (!P) return null;
   if (P.tone) return P.tone;
   const k = String(P.kind || "");
@@ -41,18 +41,18 @@ function n6tone(P) {
 }
 
 // a page that is about to open takes the tone of the one it is opened from
-function n6openTone(p) {
+function toneWhenOpening(p) {
   if (!p.tone && /^(wlog|preview|n4mon|n4wgrp|n4weighin|n4scale|n4body)$/.test(p.kind)) {
-    const t = PAGE ? n6tone(PAGE) : N6FROM;
+    const t = PAGE ? toneOf(PAGE) : toneFromProfile;
     if (t && (p.kind !== "n4weighin" || t === "k") && (p.kind !== "n4scale" || t === "b")) p.tone = t;
   }
-  N6FROM = null;
+  toneFromProfile = null;
 }
 
 // a finished Home page in the colour it was opened with
-function n6pageTone(k, h) {
+function colorPage(k, h) {
   const tone = (PAGE || {}).tone;
-  if (k === "n4weighin") return n6redden(h);
+  if (k === "n4weighin") return reddenWeighIn(h);
   if (k === "n4body" && tone === "m") return h.replace('class="n4 n4-spg"', 'class="n4 n4-spg" style="--c-nav:var(--c-body)"');
   if (/^n4(scale|wgrp)$/.test(k) && tone === "b")
     return h.replace(/class="([^"]*n4-k-scale[^"]*)"/g, 'class="$1" style="--c:var(--c-weigh)"'); // Scale weight opened inside Weigh-in stays silver
@@ -60,28 +60,31 @@ function n6pageTone(k, h) {
 }
 
 // the same for a sheet
-function n6sheetTone(html) {
-  if (typeof html !== "string" || !PAGE || !(n6red() || PAGE.tone === "m")) return html;
-  return n6redden(html).replace('class="n4 n4-shc"', 'class="n4 n4-shc" style="--c-nav:var(--c-' + (n6red() ? "scale" : "body") + ')"');
+function colorSheet(html) {
+  if (typeof html !== "string" || !PAGE || !(isRedWeighIn() || PAGE.tone === "m")) return html;
+  return reddenWeighIn(html).replace(
+    'class="n4 n4-shc"',
+    'class="n4 n4-shc" style="--c-nav:var(--c-' + (isRedWeighIn() ? "scale" : "body") + ')"'
+  );
 }
-let N6FROM = null; // a row on the Profile sheet says which colour its page gets
-const n4psFrom = (tone, open) => {
-  N6FROM = tone;
+let toneFromProfile = null; // a row on the Profile sheet says which colour its page gets
+const withProfileTone = (tone, open) => {
+  toneFromProfile = tone;
   try {
     open();
   } finally {
-    N6FROM = null;
+    toneFromProfile = null;
   }
 };
-const n6dye = (h, P) => {
-  const t = P && N6T[P.tone];
+const dyeCard = (h, P) => {
+  const t = P && TONES[P.tone];
   return t ? h.replace(/--d1:[^;"]+;--d2:[^;"]+/, "--d1:" + t[0] + ";--d2:" + t[1]).replace(/--d3:[^;"]+/, "--d3:" + t[2]) : h;
 };
 
 // Scale weight opens a day in Weigh-in, its + the ruler and its calendar: all stay red
-const n6red = () => {
+const isRedWeighIn = () => {
   const k = (PAGE || {}).kind;
-  return n6tone(PAGE) === "k" && /^n4(scale|wgrp|weighin)$/.test(k);
+  return toneOf(PAGE) === "k" && /^n4(scale|wgrp|weighin)$/.test(k);
 };
-const n6redden = h => (n6red() ? h.replace(/class="([^"]*n4-k-weigh[^"]*)"/g, 'class="$1" style="--c:var(--c-scale)"') : h);
-ACT.n6recs = () => n4psOpen(["rec"]); // PRs opens the list of records, so the card's record is its first row
+const reddenWeighIn = h => (isRedWeighIn() ? h.replace(/class="([^"]*n4-k-weigh[^"]*)"/g, 'class="$1" style="--c:var(--c-scale)"') : h);
+ACT.n6recs = () => openProfile(["rec"]); // PRs opens the list of records, so the card's record is its first row

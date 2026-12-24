@@ -1,12 +1,12 @@
 // Picking an exercise: add, swap, copy, remove, superset, and making a new one.
 
-const XP_PLUS =
+const NEW_EXERCISE_BUTTON =
   '<button class="ib xp-new" data-a="newExForm" aria-label="New exercise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button>';
 
 // make your own exercise (the + at the top of Add Exercise)
 // Name it, pick the body part, its main muscle and anything else it works. It is saved in your log
 // like everything else, shows in the list from then on, and is added straight to where you were adding.
-const XF_PART = {
+const MUSCLES_OF_PART = {
   "Upper body": [
     "Chest",
     "Upper Back",
@@ -23,7 +23,7 @@ const XF_PART = {
   "Lower body": ["Quads", "Hamstrings", "Glutes", "Adductors", "Calves", "Lower Back"],
   Core: ["Abs", "Obliques", "Lower Back"],
 };
-const XF_EQ = [
+const EQUIPMENT = [
   ["machine", "Machine"],
   ["cable", "Cable"],
   ["db", "Dumbbell"],
@@ -31,101 +31,103 @@ const XF_EQ = [
   ["smith", "Smith"],
   ["bw", "Body"],
 ];
-let XF = null;
-function xfChips(list, on, act) {
+let newExercise = null;
+function newExerciseChips(list, on, act) {
   return list
     .map(m => '<button class="xf-c' + (on(m) ? " on" : "") + '" data-a="' + act + '" data-v="' + esc(m) + '">' + esc(m) + "</button>")
     .join("");
 }
-function xfBody() {
-  const parts = Object.keys(XF_PART),
-    others = ALL_MUSCLES.filter(m => m !== XF.main);
+function newExerciseForm() {
+  const parts = Object.keys(MUSCLES_OF_PART),
+    others = ALL_MUSCLES.filter(m => m !== newExercise.main);
   return (
     '<div class="xf">' +
     '<div class="xf-g"><input id="xfName" class="xf-in" placeholder="Exercise name" autocomplete="off" autocorrect="off" maxlength="48" value="' +
-    esc(XF.n) +
+    esc(newExercise.n) +
     '"></div>' +
     '<div class="xf-l">Body part</div><div class="xf-seg">' +
-    parts.map(p => '<button class="' + (XF.part === p ? "on" : "") + '" data-a="xfPart" data-v="' + p + '">' + p + "</button>").join("") +
+    parts
+      .map(p => '<button class="' + (newExercise.part === p ? "on" : "") + '" data-a="xfPart" data-v="' + p + '">' + p + "</button>")
+      .join("") +
     "</div>" +
     '<div class="xf-l">Main muscle</div><div class="xf-cs">' +
-    xfChips(XF_PART[XF.part], m => m === XF.main, "xfMain") +
+    newExerciseChips(MUSCLES_OF_PART[newExercise.part], m => m === newExercise.main, "xfMain") +
     "</div>" +
     '<div class="xf-l">Also works <span>optional</span></div><div class="xf-cs">' +
-    xfChips(others, m => XF.also.includes(m), "xfAlso") +
+    newExerciseChips(others, m => newExercise.also.includes(m), "xfAlso") +
     "</div>" +
     '<div class="xf-l">Equipment</div><div class="xf-seg xf-seg6">' +
-    XF_EQ.map(q => '<button class="' + (XF.eq === q[0] ? "on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>").join(
-      ""
-    ) +
+    EQUIPMENT.map(
+      q => '<button class="' + (newExercise.eq === q[0] ? "on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>"
+    ).join("") +
     "</div>" +
     '<button class="xf-save press" data-a="xfSave"' +
-    (XF.n.trim() && XF.main ? "" : " disabled") +
+    (newExercise.n.trim() && newExercise.main ? "" : " disabled") +
     ">Save and add</button></div>"
   );
 }
-function xfShow(keep) {
+function drawNewExercise(keep) {
   const t = $("#sheet .sbody"),
     y = t ? t.scrollTop : 0;
-  openSheet("New Exercise", "", xfBody(), { tall: true, ios: true, keep: true });
+  openSheet("New Exercise", "", newExerciseForm(), { tall: true, ios: true, keep: true });
   if (keep) $("#sheet .sbody").scrollTop = y;
 }
 ACT.newExForm = () => {
   const q = ($("#exSearch") || {}).value || "";
-  XF = {
+  newExercise = {
     n: q.trim() ? q.trim().charAt(0).toUpperCase() + q.trim().slice(1) : "",
     part: "Upper body",
     main: null,
     also: [],
     eq: "machine",
-    back: PENDING,
+    back: pendingPick,
   };
-  xfShow();
+  drawNewExercise();
   setTimeout(() => {
     const i = $("#xfName");
-    if (i && !XF.n) i.focus();
+    if (i && !newExercise.n) i.focus();
   }, 380);
 };
 document.addEventListener("input", e => {
-  if (e.target.id === "xfName" && XF) {
-    XF.n = e.target.value;
+  if (e.target.id === "xfName" && newExercise) {
+    newExercise.n = e.target.value;
     const b = $("#sheet .xf-save");
-    if (b) b.disabled = !(XF.n.trim() && XF.main);
+    if (b) b.disabled = !(newExercise.n.trim() && newExercise.main);
   }
 });
-const xfRe = () => {
+const redrawNewExercise = () => {
   const i = $("#xfName");
-  if (i) XF.n = i.value;
-  xfShow(true);
+  if (i) newExercise.n = i.value;
+  drawNewExercise(true);
 };
 ACT.xfPart = el => {
-  XF.part = el.dataset.v;
-  if (!XF_PART[XF.part].includes(XF.main)) XF.main = null;
+  newExercise.part = el.dataset.v;
+  if (!MUSCLES_OF_PART[newExercise.part].includes(newExercise.main)) newExercise.main = null;
   haptic();
-  xfRe();
+  redrawNewExercise();
 };
 ACT.xfMain = el => {
-  XF.main = el.dataset.v;
-  XF.also = XF.also.filter(m => m !== XF.main);
+  newExercise.main = el.dataset.v;
+  newExercise.also = newExercise.also.filter(m => m !== newExercise.main);
   haptic();
-  xfRe();
+  redrawNewExercise();
 };
 ACT.xfAlso = el => {
   const v = el.dataset.v;
-  XF.also = XF.also.includes(v) ? XF.also.filter(m => m !== v) : XF.also.concat(v);
+  newExercise.also = newExercise.also.includes(v) ? newExercise.also.filter(m => m !== v) : newExercise.also.concat(v);
   haptic();
-  xfRe();
+  redrawNewExercise();
 };
 ACT.xfEq = el => {
-  XF.eq = el.dataset.v;
+  newExercise.eq = el.dataset.v;
   haptic();
-  xfRe();
+  redrawNewExercise();
 };
 ACT.xfSave = () => {
   const i = $("#xfName");
-  if (i) XF.n = i.value;
-  const n = XF.n.trim().replace(/\s+/g, " ");
-  if (!n || !XF.main) return;
+  if (i) newExercise.n = i.value;
+  const n = newExercise.n.trim().replace(/\s+/g, " ");
+  if (!n || !newExercise.main) return;
   const same = allExercises().find(e => e.n.toLowerCase() === n.toLowerCase());
   if (same) {
     toast("You already have " + same.n);
@@ -140,25 +142,25 @@ ACT.xfSave = () => {
       .slice(0, 24) +
     "_" +
     Date.now().toString(36);
-  const big = XF.also.length > 0;
+  const big = newExercise.also.length > 0;
   addEvent("exercise.upserted", {
     exId: id,
     custom: true,
     n,
-    m: XF.main,
-    tags: [XF.main].concat(XF.also),
-    eq: XF.eq,
+    m: newExercise.main,
+    tags: [newExercise.main].concat(newExercise.also),
+    eq: newExercise.eq,
     kind: big ? "c" : "i",
     r: big ? [8, 12] : [10, 15],
     rest: big ? 120 : 75,
     cue: "",
   });
   haptic();
-  PENDING = XF.back;
-  XF = null;
-  if (PENDING) {
-    PENDING.ex = id;
-    applyOrAsk();
+  pendingPick = newExercise.back;
+  newExercise = null;
+  if (pendingPick) {
+    pendingPick.ex = id;
+    applyEditOrAsk();
   } else {
     closeSheet();
     toast(n + " saved");
@@ -223,7 +225,7 @@ ACT.exOpts = el => {
       '</span><div class="m"><b>Remove from workout</b></div></button>'
   );
 };
-let PENDING = null;
+let pendingPick = null;
 function pickerHtml(act, prefer) {
   // Apple look, every exercise (yours too), a plain iOS search field
   const by = {};
@@ -275,7 +277,7 @@ document.addEventListener("input", e => {
     const sid = activeSession().id,
       f = e.target.dataset.f,
       k = sid + ":" + tr.dataset.i + ":" + tr.dataset.k,
-      D = (DRAFT[k] = DRAFT[k] || {});
+      D = (typedSets[k] = typedSets[k] || {});
     D[f] = e.target.value;
     if (f === "kg") D.prop = false;
     if (f === "kg" && setOn("propagate")) {
@@ -286,7 +288,7 @@ document.addEventListener("input", e => {
             k2 = sid + ":" + nx.dataset.i + ":" + nx.dataset.k;
           if (inp) {
             inp.value = e.target.value;
-            const D2 = (DRAFT[k2] = DRAFT[k2] || {});
+            const D2 = (typedSets[k2] = typedSets[k2] || {});
             D2.kg = e.target.value;
             D2.prop = true;
           }
@@ -296,8 +298,8 @@ document.addEventListener("input", e => {
     }
     return;
   }
-  if (e.target.dataset.tk != null && TED) {
-    const r = TED.rows[+e.target.dataset.tk];
+  if (e.target.dataset.tk != null && targetsDraft) {
+    const r = targetsDraft.rows[+e.target.dataset.tk];
     if (r) r[e.target.dataset.tf] = Math.max(0, Math.round(numIn(e.target.value) || 0));
     return;
   }
@@ -319,66 +321,66 @@ document.addEventListener("input", e => {
   const nn = $("#sheet .xp-none");
   if (nn) nn.hidden = all;
 });
-const ctxOf = el => ({ i: el.dataset.i != null ? +el.dataset.i : null, day: el.dataset.day || null });
+const pickContext = el => ({ i: el.dataset.i != null ? +el.dataset.i : null, day: el.dataset.day || null });
 ACT.swapEx = el => {
-  const c = ctxOf(el),
+  const c = pickContext(el),
     items = c.day ? planFor(c.day) : activeSession().items;
-  PENDING = Object.assign({ kind: "swap" }, c);
+  pendingPick = Object.assign({ kind: "swap" }, c);
   openSheet("Swap", "Replace " + (getEx(items[c.i].ex) || {}).n, pickerHtml("picked", tagsOf(items[c.i].ex)[0]), {
     tall: true,
     ios: true,
-    right: XP_PLUS,
+    right: NEW_EXERCISE_BUTTON,
   });
 };
 ACT.addEx = () => {
-  PENDING = { kind: "add", i: null, day: null };
-  openSheet("Add Exercise", "", pickerHtml("picked"), { tall: true, ios: true, right: XP_PLUS });
+  pendingPick = { kind: "add", i: null, day: null };
+  openSheet("Add Exercise", "", pickerHtml("picked"), { tall: true, ios: true, right: NEW_EXERCISE_BUTTON });
 };
 ACT.dupEx = el => {
-  PENDING = Object.assign({ kind: "dup" }, ctxOf(el));
-  applyOrAsk();
+  pendingPick = Object.assign({ kind: "dup" }, pickContext(el));
+  applyEditOrAsk();
 };
 ACT.removeEx = el => {
-  PENDING = Object.assign({ kind: "remove" }, ctxOf(el));
-  applyOrAsk();
+  pendingPick = Object.assign({ kind: "remove" }, pickContext(el));
+  applyEditOrAsk();
 };
 ACT.picked = el => {
-  PENDING.ex = el.dataset.ex;
-  applyOrAsk();
+  pendingPick.ex = el.dataset.ex;
+  applyEditOrAsk();
 };
 ACT.ssWith = el => {
-  PENDING.j = +el.dataset.j;
-  applyOrAsk();
+  pendingPick.j = +el.dataset.j;
+  applyEditOrAsk();
 };
 
 ACT.ssAddEx = () => {
-  if (!PENDING) return;
+  if (!pendingPick) return;
   haptic();
   openSheet("Add to Superset", "", pickerHtml("ssPicked"), { tall: true, ios: true, name: "ssadd" });
 };
 ACT.ssPicked = el => {
-  if (!PENDING) return;
-  PENDING.kind = "ssadd";
-  PENDING.ex = el.dataset.ex;
-  applyOrAsk();
+  if (!pendingPick) return;
+  pendingPick.kind = "ssadd";
+  pendingPick.ex = el.dataset.ex;
+  applyEditOrAsk();
 };
 
 // Superset: a plain list to pick from, then one quiet row to add any other exercise
 ACT.ssPick = el => {
-  const c = ctxOf(el),
+  const c = pickContext(el),
     items = c.day ? planFor(c.day) : activeSession().items;
-  PENDING = Object.assign({ kind: "ss" }, c);
+  pendingPick = Object.assign({ kind: "ss" }, c);
   const row = (it, j) =>
     '<button class="opt ss19" data-a="ssWith" data-j="' +
     j +
     '"><div class="thumb" style="width:40px;height:40px">' +
     thumbFor(it.ex) +
     '</div><div class="m"><b>' +
-    esc(iwNmS((getEx(it.ex) || {}).n || "", 30)) +
+    esc(shortName((getEx(it.ex) || {}).n || "", 30)) +
     "</b></div></button>";
   openSheet(
     "Superset",
-    iwNmS((getEx(items[c.i].ex) || {}).n || "", 30),
+    shortName((getEx(items[c.i].ex) || {}).n || "", 30),
     '<div class="ss19-l">' +
       items.map((it, j) => (j === c.i ? "" : row(it, j))).join("") +
       '<button class="opt ss19 add" data-a="ssAddEx"><span class="ss19-p">' +

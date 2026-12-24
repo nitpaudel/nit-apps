@@ -1,76 +1,76 @@
 // The lists under the graphs: his workouts in that range, the weeks, the months, the weigh-ins.
 
-const LV_RCH =
+const ROW_ARROW =
   '<svg class="n4-rch" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 5-5 5"/></svg>';
-function lvRangeDays(r) {
-  const T = N4TODAY,
-    td = n4dt(T),
-    mon = n4wsd();
+function daysInRange(r) {
+  const T = TODAY,
+    td = dateOf(T),
+    mon = weekStartDay();
   if (r === "D") return [T];
   if (r === "W") {
-    const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7));
-    return [...Array(7)].map((_, i) => n4add(w0, i)).filter(d => d <= T);
+    const w0 = shiftDay(T, -((td.getDay() + 7 - mon) % 7));
+    return [...Array(7)].map((_, i) => shiftDay(w0, i)).filter(d => d <= T);
   }
-  if (r === "M") return [...Array(30)].map((_, i) => n4add(T, i - 29));
+  if (r === "M") return [...Array(30)].map((_, i) => shiftDay(T, i - 29));
   if (r === "6M") {
-    return n4months(6, mon)
+    return monthsInWeeks(6, mon)
       .g.flat()
       .filter(d => d <= T);
   } // the same six months as the graph
-  return Object.keys(LV_D).filter(d => d.slice(0, 4) === T.slice(0, 4));
+  return Object.keys(daysFromLog).filter(d => d.slice(0, 4) === T.slice(0, 4));
 }
-const LV_TITLE = { D: "Today", W: "This week", M: "Last 30 days", "6M": "Last 6 months", Y: "This year" };
+const LIST_TITLES = { D: "Today", W: "This week", M: "Last 30 days", "6M": "Last 6 months", Y: "This year" };
 
 // a workout row says the weekday, the picture already shows the muscles. Two on one day also show when they started
-const lvClock = ts => {
+const clockText = ts => {
   const t = new Date(ts),
     h = t.getHours();
   return (h % 12 || 12) + ":" + String(t.getMinutes()).padStart(2, "0") + (h < 12 ? " AM" : " PM");
 };
-function lvSesRow(s) {
+function sessionRow(s) {
   const sets = sessionSets(s.id).filter(x => !x.w),
-    k = LV_KIND(s.dayKey || ""),
-    th = k === "l" && /B$/.test(s.dayKey) ? LV_THUMB.lB : LV_THUMB[k] || LV_THUMB.c,
-    d = n4dt(s.d),
-    two = LV_D[s.d] && Object.keys(LV_D[s.d].ses).length > 1;
+    k = dayKindOf(s.dayKey || ""),
+    th = k === "l" && /B$/.test(s.dayKey) ? KIND_PICTURES.lB : KIND_PICTURES[k] || KIND_PICTURES.c,
+    d = dateOf(s.d),
+    two = daysFromLog[s.d] && Object.keys(daysFromLog[s.d].ses).length > 1;
   return (
     '<button class="n4-li n4-th" data-a="wlogOpen" data-id="' +
     esc(s.id) +
     '"><span class="n4-tm"><img decoding="sync" src="' +
     th +
     '" alt=""></span><div class="n4-m"><b>' +
-    N4WD[d.getDay()] +
+    WEEKDAY_NAMES[d.getDay()] +
     "</b><span>" +
     d.getDate() +
     " " +
-    LV_MAB[d.getMonth()] +
-    (two ? ", " + lvClock(sesTime(s).a) : "") +
+    MONTHS_SHORT[d.getMonth()] +
+    (two ? ", " + clockText(sesTime(s).a) : "") +
     ", " +
-    lvMins(s, sets) +
+    sessionMinutes(s, sets) +
     " min</span></div><em>" +
     sets.length +
     (sets.length === 1 ? " set" : " sets") +
     "</em>" +
-    LV_RCH +
+    ROW_ARROW +
     "</button>"
   );
 }
-function lvExRows(ds, cap, mus) {
+function exerciseRows(ds, cap, mus) {
   const per = {},
     ses = {};
   ds.forEach(d =>
-    (LV_D[d] ? LV_D[d].sets : []).forEach(x => {
-      if (mus && !(N4XMUS[lvExName(x.exId)] || {})[mus]) return;
+    (daysFromLog[d] ? daysFromLog[d].sets : []).forEach(x => {
+      if (mus && !(musclesByExercise[exerciseName(x.exId)] || {})[mus]) return;
       per[x.exId] = (per[x.exId] || 0) + 1;
       const s = S.sessions[x.sessionId];
-      if (s) (ses[x.exId] = ses[x.exId] || new Set()).add(lvSesName(s));
+      if (s) (ses[x.exId] = ses[x.exId] || new Set()).add(sessionName(s));
     })
   );
   return Object.keys(per)
     .sort((a, b) => per[b] - per[a])
     .slice(0, cap || 40)
     .map(id => {
-      const nm = lvExName(id),
+      const nm = exerciseName(id),
         wh = [...(ses[id] || [])].sort().join(", ");
       return (
         '<a data-a="n4exd" data-i="' +
@@ -87,37 +87,37 @@ function lvExRows(ds, cap, mus) {
         per[id] +
         (per[id] === 1 ? " set" : " sets") +
         "</em>" +
-        LV_RCH +
+        ROW_ARROW +
         "</a>"
       );
     })
     .join("");
 }
-const lvSes = ds => {
+const sessionsOn = ds => {
   const all = [];
   ds.forEach(d => {
-    if (LV_D[d]) Object.values(LV_D[d].ses).forEach(s => all.push(s));
+    if (daysFromLog[d]) Object.values(daysFromLog[d].ses).forEach(s => all.push(s));
   });
   return all.sort((a, b) => (a.startTs < b.startTs ? 1 : -1));
 };
-const lvSesRows = ds => lvSes(ds).reverse().map(lvSesRow).join(""); // D and W run like the graph, Sunday on top and the newest day at the bottom
+const sessionRows = ds => sessionsOn(ds).reverse().map(sessionRow).join(""); // D and W run like the graph, Sunday on top and the newest day at the bottom
 
 // 6M and Y show one row per month; a tap opens that month's workouts on their own page
-const lvPl = (n, w) => n4fmt(n) + " " + w + (n === 1 ? "" : "s");
-function lvMonSum(ses) {
+const plural = (n, w) => fmtNumber(n) + " " + w + (n === 1 ? "" : "s");
+function sumSessions(ses) {
   let sets = 0,
     min = 0;
   ses.forEach(s => {
     const x = sessionSets(s.id);
     sets += x.filter(z => !z.w).length;
-    min += lvMins(s, x);
+    min += sessionMinutes(s, x);
   });
   return { n: ses.length, sets, time: min < 60 ? min + " min" : Math.round(min / 60) + " hr" };
 }
-const lvMonName = m => N4MON[+m.slice(5) - 1] + (m.slice(0, 4) === N4TODAY.slice(0, 4) ? "" : " " + m.slice(0, 4));
-function lvMonRows(ds, kind, r) {
+const monthName = m => MONTHS[+m.slice(5) - 1] + (m.slice(0, 4) === TODAY.slice(0, 4) ? "" : " " + m.slice(0, 4));
+function monthRows(ds, kind, r) {
   const by = {};
-  lvSes(ds).forEach(s => {
+  sessionsOn(ds).forEach(s => {
     const m = s.d.slice(0, 7);
     (by[m] = by[m] || []).push(s);
   });
@@ -125,10 +125,10 @@ function lvMonRows(ds, kind, r) {
     .sort()
     .reverse()
     .map(m => {
-      const x = lvMonSum(by[m]),
+      const x = sumSessions(by[m]),
         w = kind === "work",
-        a = lvPl(x.n, "workout"),
-        b = lvPl(x.sets, "set");
+        a = plural(x.n, "workout"),
+        b = plural(x.sets, "set");
       return (
         '<button class="n4-li n4-mr" data-a="lvMon" data-m="' +
         m +
@@ -137,7 +137,7 @@ function lvMonRows(ds, kind, r) {
         '" data-w="' +
         (w ? 1 : 0) +
         '"><div class="n4-m"><b>' +
-        lvMonName(m) +
+        monthName(m) +
         "</b><span>" +
         (w ? b : a) +
         ", " +
@@ -145,7 +145,7 @@ function lvMonRows(ds, kind, r) {
         "</span></div><em>" +
         (w ? a : b) +
         "</em>" +
-        LV_RCH +
+        ROW_ARROW +
         "</button>"
       );
     })
@@ -158,35 +158,35 @@ ACT.lvMon = el => {
 
 // M shows Week 1 to Week 4 the same way. The graph has 30 days, so the two oldest weeks have 8 days and
 // the two newest 7: every day of the graph is in exactly one week. A tap opens that week.
-const lvWeeks = () => {
-  const d = lvRangeDays("M");
+const fourWeeks = () => {
+  const d = daysInRange("M");
   return [d.slice(0, 8), d.slice(8, 16), d.slice(16, 23), d.slice(23)];
 };
-function lvSpan(ds) {
-  const a = n4dt(ds[0]),
-    b = n4dt(ds[ds.length - 1]),
-    m = x => " " + LV_MAB[x.getMonth()];
+function daySpan(ds) {
+  const a = dateOf(ds[0]),
+    b = dateOf(ds[ds.length - 1]),
+    m = x => " " + MONTHS_SHORT[x.getMonth()];
   return a.getDate() + (a.getMonth() === b.getMonth() ? "" : m(a)) + " to " + b.getDate() + m(b);
 }
-function lvWeekRows(kind) {
-  const W = lvWeeks().map(ds => ({ ds, ses: lvSes(ds) })),
+function weekRows(kind) {
+  const W = fourWeeks().map(ds => ({ ds, ses: sessionsOn(ds) })),
     w = kind === "work";
   if (!W.some(x => x.ses.length)) return "";
   return W.map(({ ds, ses }, i) => {
-    const x = lvMonSum(ses),
-      a = lvPl(x.n, "workout"),
-      b = lvPl(x.sets, "set"),
+    const x = sumSessions(ses),
+      a = plural(x.n, "workout"),
+      b = plural(x.sets, "set"),
       t =
         '<div class="n4-m"><b>Week ' +
         (i + 1) +
         "</b><span>" +
-        lvSpan(ds) +
+        daySpan(ds) +
         (x.n ? ", " + (w ? b : a) : "") +
         "</span></div><em>" +
         (w ? a : b) +
         "</em>";
     return x.n
-      ? '<button class="n4-li n4-mr" data-a="lvWeek" data-i="' + i + '" data-w="' + (w ? 1 : 0) + '">' + t + LV_RCH + "</button>"
+      ? '<button class="n4-li n4-mr" data-a="lvWeek" data-i="' + i + '" data-w="' + (w ? 1 : 0) + '">' + t + ROW_ARROW + "</button>"
       : '<div class="n4-li n4-mr n4-wk0">' + t + '<i class="n4-rch"></i></div>';
   }).join("");
 }
@@ -194,40 +194,40 @@ ACT.lvWeek = el => {
   haptic();
   openPage({ kind: "n4mon", wk: +el.dataset.i, w: +el.dataset.w });
 };
-N4V.n4mon = () => {
+PAGE_VIEWS.n4mon = () => {
   const p = PAGE.w ? "n4workouts" : "n4sets",
     wk = PAGE.wk != null,
-    ds = wk ? lvWeeks()[PAGE.wk] : lvRangeDays(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m),
-    ses = wk ? lvSes(ds).reverse() : lvSes(ds),
-    x = lvMonSum(ses);
+    ds = wk ? fourWeeks()[PAGE.wk] : daysInRange(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m),
+    ses = wk ? sessionsOn(ds).reverse() : sessionsOn(ds),
+    x = sumSessions(ses);
   const v = PAGE.w ? [x.n, "workout"] : [x.sets, "set"];
-  return n4wrap(
+  return wrapHomePage(
     p,
-    n4shell(
-      lvSpanName(),
+    pageShell(
+      spanTitle(),
       "n4-glow " + (PAGE.w ? "n4-k-work" : "n4-k-sets"),
       '<div class="n4-hd"><span>' +
-        (PAGE.w ? "Workouts" + (wk ? ", " + lvSpan(ds) : "") : wk ? lvSpan(ds) : "Total") +
+        (PAGE.w ? "Workouts" + (wk ? ", " + daySpan(ds) : "") : wk ? daySpan(ds) : "Total") +
         "</span><b>" +
-        n4fmt(v[0]) +
+        fmtNumber(v[0]) +
         (PAGE.w ? "" : "<small>" + v[1] + (v[0] === 1 ? "" : "s") + "</small>") +
         "</b></div>" +
         '<h2 class="n4-sh">Workouts</h2><div class="n4-list">' +
-        (ses.map(lvSesRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') +
+        (ses.map(sessionRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') +
         '</div><div style="height:50px"></div>'
     )
   );
 };
 
 // going back from a month or a workout lands on the same row you left, not at the top
-function lvBelow(kind, mus, day) {
+function listsBelow(kind, mus, day) {
   // day: only the D list, for that day
   const out = {},
     make = r => {
-      const ds = day ? [day] : lvRangeDays(r),
-        t = day && day !== N4TODAY ? lvDay(day) : LV_TITLE[r],
-        ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds),
-        ex = lvExRows(ds, 200, mus);
+      const ds = day ? [day] : daysInRange(r),
+        t = day && day !== TODAY ? longDayName(day) : LIST_TITLES[r],
+        ses = r === "Y" || r === "6M" ? monthRows(ds, kind, r) : r === "M" ? weekRows(kind) : sessionRows(ds),
+        ex = exerciseRows(ds, 200, mus);
       const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
       if (!DEMO && !ses && !ex)
         return kind === "mus" && /^(lats|sidedelts)$/.test(mus)
@@ -260,56 +260,56 @@ function lvBelow(kind, mus, day) {
       );
     };
   if (day) return make("D");
-  N4RK.forEach(r => lvLazy(out, r, () => make(r)));
-  return lvLazy(out, "all", () => out.W);
+  ALL_RANGES.forEach(r => lazyField(out, r, () => make(r)));
+  return lazyField(out, "all", () => out.W);
 }
 
 // The weigh-ins under the weight graph stand in rows, the way Sets does it: a row a day on W, Week 1 to 4 on M, a row a month on 6M and Y. A day opens in Weigh-in.
-const lvKg = v => (v == null ? "--" : v.toFixed(1) + " kg");
-const lvMean = (m, ds) => {
+const kgText = v => (v == null ? "--" : v.toFixed(1) + " kg");
+const meanWeight = (m, ds) => {
   const v = ds.map(d => m[d]).filter(x => x != null);
   return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null;
 };
-const lvWgDays = (m, ds) =>
+const weighInRows = (m, ds) =>
   ds
     .filter(d => m[d] != null)
     .sort()
     .reverse()
     .map(d => {
-      const x = n4dt(d);
+      const x = dateOf(d);
       return (
         '<button class="n4-li n4-mr" data-a="lvWgDay" data-d="' +
         d +
         '"><div class="n4-m"><b>' +
-        N4WD[x.getDay()] +
+        WEEKDAY_NAMES[x.getDay()] +
         "</b><span>" +
         x.getDate() +
         " " +
-        LV_MAB[x.getMonth()] +
+        MONTHS_SHORT[x.getMonth()] +
         "</span></div><em>" +
-        lvKg(m[d]) +
+        kgText(m[d]) +
         "</em>" +
-        LV_RCH +
+        ROW_ARROW +
         "</button>"
       );
     })
     .join("");
-function lvWgBelow(r, m, wk, keys) {
+function weighInLists(r, m, wk, keys) {
   let h = "";
-  if (r === "W") h = lvWgDays(m, wk);
+  if (r === "W") h = weighInRows(m, wk);
   else if (r === "M") {
-    const W = lvWeeks();
+    const W = fourWeeks();
     if (W.some(ds => ds.some(d => m[d] != null)))
       h = W.map((ds, i) => {
-        const v = lvMean(m, ds),
-          t = '<div class="n4-m"><b>Week ' + (i + 1) + "</b><span>" + lvSpan(ds) + "</span></div><em>" + lvKg(v) + "</em>";
+        const v = meanWeight(m, ds),
+          t = '<div class="n4-m"><b>Week ' + (i + 1) + "</b><span>" + daySpan(ds) + "</span></div><em>" + kgText(v) + "</em>";
         return v != null
-          ? '<button class="n4-li n4-mr" data-a="lvWgGrp" data-i="' + i + '">' + t + LV_RCH + "</button>"
+          ? '<button class="n4-li n4-mr" data-a="lvWgGrp" data-i="' + i + '">' + t + ROW_ARROW + "</button>"
           : '<div class="n4-li n4-mr n4-wk0">' + t + '<i class="n4-rch"></i></div>';
       }).join("");
   } else {
-    const T = N4TODAY,
-      ds = r === "Y" ? keys.filter(d => d.slice(0, 4) === T.slice(0, 4)) : lvRangeDays("6M").filter(d => m[d] != null),
+    const T = TODAY,
+      ds = r === "Y" ? keys.filter(d => d.slice(0, 4) === T.slice(0, 4)) : daysInRange("6M").filter(d => m[d] != null),
       by = {};
     ds.forEach(d => (by[d.slice(0, 7)] = by[d.slice(0, 7)] || []).push(d));
     h = Object.keys(by)
@@ -322,19 +322,19 @@ function lvWgBelow(r, m, wk, keys) {
           '" data-r="' +
           r +
           '"><div class="n4-m"><b>' +
-          lvMonName(k) +
+          monthName(k) +
           "</b><span>" +
-          lvPl(by[k].length, "weigh-in") +
+          plural(by[k].length, "weigh-in") +
           "</span></div><em>" +
-          lvKg(lvMean(m, by[k])) +
+          kgText(meanWeight(m, by[k])) +
           "</em>" +
-          LV_RCH +
+          ROW_ARROW +
           "</button>"
       )
       .join("");
   }
   return h
-    ? '<h2 class="n4-sh">Weigh-ins \u00b7 ' + (r === "W" ? "Last 7 days" : LV_TITLE[r]) + '</h2><div class="n4-list">' + h + "</div>"
+    ? '<h2 class="n4-sh">Weigh-ins \u00b7 ' + (r === "W" ? "Last 7 days" : LIST_TITLES[r]) + '</h2><div class="n4-list">' + h + "</div>"
     : "";
 }
 ACT.lvWgDay = el => {
@@ -345,28 +345,28 @@ ACT.lvWgGrp = el => {
   haptic();
   openPage(el.dataset.m ? { kind: "n4wgrp", m: el.dataset.m, r: el.dataset.r } : { kind: "n4wgrp", wk: +el.dataset.i });
 };
-N4V.n4wgrp = () => {
-  const m = n4wmap(),
+PAGE_VIEWS.n4wgrp = () => {
+  const m = weightByDay(),
     wk = PAGE.wk != null,
     ds = wk
-      ? lvWeeks()[PAGE.wk]
-      : (PAGE.r === "Y" ? Object.keys(m) : lvRangeDays("6M")).filter(d => d.slice(0, 7) === PAGE.m && d <= N4TODAY),
-    v = lvMean(m, ds);
-  return n4wrap(
+      ? fourWeeks()[PAGE.wk]
+      : (PAGE.r === "Y" ? Object.keys(m) : daysInRange("6M")).filter(d => d.slice(0, 7) === PAGE.m && d <= TODAY),
+    v = meanWeight(m, ds);
+  return wrapHomePage(
     "n4scale",
-    n4shell(
-      lvSpanName(),
+    pageShell(
+      spanTitle(),
       "n4-glow n4-k-scale n4-scalepg",
       '<div class="n4-hd"><span>' +
-        (wk ? lvSpan(ds) : "Average") +
+        (wk ? daySpan(ds) : "Average") +
         "</span><b>" +
         (v == null ? "--" : v.toFixed(1)) +
         "<small>kg" +
         (wk ? " average" : "") +
         '</small></b></div><h2 class="n4-sh">Weigh-ins</h2><div class="n4-list">' +
-        lvWgDays(m, ds) +
+        weighInRows(m, ds) +
         '</div><div style="height:50px"></div>'
     )
   );
 };
-const lvSpanName = () => (PAGE.wk != null ? "Week " + (PAGE.wk + 1) : N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4)); // the title of a page of one week or month
+const spanTitle = () => (PAGE.wk != null ? "Week " + (PAGE.wk + 1) : MONTHS[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4)); // the title of a page of one week or month

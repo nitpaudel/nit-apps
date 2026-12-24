@@ -1,24 +1,24 @@
 // The page of one exercise: a graph of the heaviest weight, one point per workout, with Heaviest and Best set on top. Also his
 // records of it.
 
-const iwISO = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
-const iwDT = d => new Date(d + "T12:00:00");
+const isoDate = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+const noonOf = d => new Date(d + "T12:00:00");
 
 // History (today's sets too)
 // every workout of one exercise, today's too: [{ d, sets, today }]
-function iwHistAll(exId) {
+function workoutsOfExercise(exId) {
   const s = activeSession(),
     H = histFor(exId, s ? s.id : undefined).map(x => ({ d: x.d, sets: x.sets }));
   if (s) {
     const now = sessionSets(s.id).filter(x => x.exId === exId);
-    if (now.length) H.push({ d: s.d || iwISO(new Date()), sets: now, today: 1 });
+    if (now.length) H.push({ d: s.d || isoDate(new Date()), sets: now, today: 1 });
   }
   return H;
 }
 
 // two workouts of one exercise on the same day are one point and one row: all sets of that day together, so the best set
 // counts. Before, the last workout of the day wrote over the others. n = how many workouts that were.
-function iwDays(H) {
+function oneRowPerDay(H) {
   const out = [];
   H.forEach(x => {
     const l = out[out.length - 1];
@@ -34,26 +34,26 @@ function iwDays(H) {
 // The page of one exercise (his words: "exact kilogram I have lifted"): one point for each workout = its HEAVIEST set, a weight he really
 // lifted. On a tie the set with more reps wins. Nothing here is worked out or guessed. No weight on any set (bodyweight, or his own exercise
 // without kilos): the most reps. It works for every exercise in the log, also one he made himself, in the colour of the door he came through
-const iwHeavy = (L, bw) => L.reduce((b, z) => ((bw ? z.reps >= b.reps : z.kg > b.kg || (z.kg === b.kg && z.reps >= b.reps)) ? z : b));
-const iwNoKg = (ex, H) => (ex || {}).eq === "bw" || !H.some(x => x.sets.some(z => z.kg > 0));
-function iwN4Build(key) {
+const heaviestSet = (L, bw) => L.reduce((b, z) => ((bw ? z.reps >= b.reps : z.kg > b.kg || (z.kg === b.kg && z.reps >= b.reps)) ? z : b));
+const hasNoWeights = (ex, H) => (ex || {}).eq === "bw" || !H.some(x => x.sets.some(z => z.kg > 0));
+function buildExercisePage(key) {
   const m = key.match(/^n4h_(.+)__(\w+)$/);
   if (!m) return;
   const exId = m[1],
     k = m[2] === "t" ? null : m[2],
     RK = ["D", "W", "M", "6M", "Y"];
   const ex = getEx(exId) || { n: exId },
-    C = k ? IWFROM[k] || IWC[k] || IWTEAL : IWTEAL,
-    T = iwISO(new Date());
-  const H = iwDays(iwHistAll(exId))
+    C = k ? PAGE_COLORS[k] || KIND_COLORS[k] || AQUA : AQUA,
+    T = isoDate(new Date());
+  const H = oneRowPerDay(workoutsOfExercise(exId))
       .map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) }))
       .filter(x => x.d <= T && x.sets.length),
-    bw = iwNoKg(ex, H),
+    bw = hasNoWeights(ex, H),
     unit = bw ? "reps" : "kg",
     X = { bw, t: bw ? "Most reps" : "Heaviest" };
-  const page = n4shell(esc(iwNmS(ex.n, 22)), "n4-hx3" + (k === "p" ? " n4-k-rec" : ""), "", "", "--c:" + C[0] + ";--c2:" + C[1]);
+  const page = pageShell(esc(shortName(ex.n, 22)), "n4-hx3" + (k === "p" ? " n4-k-rec" : ""), "", "", "--c:" + C[0] + ";--c2:" + C[1]);
   const put = (R, below) => {
-    N4P[key] = { h: page, i: { unit, ranges: R, avgRanges: ["M", "6M", "Y"], below, def: "M", rk: RK } };
+    HOME_PAGES[key] = { h: page, i: { unit, ranges: R, avgRanges: ["M", "6M", "Y"], below, def: "M", rk: RK } };
   };
   const none = t => ({
     ex: Object.assign({ sets: [], days: [] }, X),
@@ -71,16 +71,16 @@ function iwN4Build(key) {
     const e = none("No workouts yet");
     return put({ D: e, W: e, M: e, "6M": e, Y: e }, {});
   }
-  const best = x => iwHeavy(x.sets, bw),
+  const best = x => heaviestSet(x.sets, bw),
     val = z => (bw ? z.reps : z.kg),
     day1 = d => {
-      const t = iwDT(d);
+      const t = noonOf(d);
       return (
-        N4WD[t.getDay()].slice(0, 3) +
+        WEEKDAY_NAMES[t.getDay()].slice(0, 3) +
         " " +
         t.getDate() +
         " " +
-        N4MON[t.getMonth()].slice(0, 3) +
+        MONTHS[t.getMonth()].slice(0, 3) +
         (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "")
       );
     };
@@ -98,12 +98,12 @@ function iwN4Build(key) {
       mon = "";
     L.forEach(x => {
       const q = x.d.slice(0, 7),
-        t = iwDT(x.d);
+        t = noonOf(x.d);
       if (q !== mon) {
         if (mon) out += "</div>";
         out +=
           '<h3 class="dc-mh"><b>' +
-          N4MON[t.getMonth()] +
+          MONTHS[t.getMonth()] +
           (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "") +
           "</b><span>" +
           n[q] +
@@ -113,13 +113,13 @@ function iwN4Build(key) {
       }
       out +=
         '<div class="dc-c">' +
-        iwDTile(x.d) +
+        dateTile(x.d) +
         '<div class="dc-m"><b>' +
-        iwSR(best(x), bw) +
+        setText(best(x), bw) +
         "<span> · " +
         cnt(x) +
         '</span></b></div><i class="dc-a">' +
-        iwAgoS(x.d) +
+        shortAgoText(x.d) +
         "</i></div>";
     });
     return out + (mon ? "</div>" : "");
@@ -143,7 +143,7 @@ function iwN4Build(key) {
     if (!L.length) return Object.assign(none("No workouts in this time"), o);
     const B = L.map(best),
       V = B.map(val),
-      av = iwCentre(V),
+      av = smoothAverage(V),
       [lo, hi] = nice(Math.min(...V), Math.max(...V));
     return Object.assign(
       {
@@ -151,7 +151,7 @@ function iwN4Build(key) {
         line: true,
         nodots: true,
         label: X.t,
-        value: n4fmt(Math.max(...V)),
+        value: fmtNumber(Math.max(...V)),
         bars: V,
         xs: L.map(x => at(x.d)),
         av,
@@ -184,7 +184,7 @@ function iwN4Build(key) {
       line: true,
       nodots: true,
       label: X.t,
-      value: n4fmt(Math.max(...V)),
+      value: fmtNumber(Math.max(...V)),
       bars: V,
       min: lo,
       max: hi,
@@ -197,20 +197,20 @@ function iwN4Build(key) {
     };
     bl.D = below([last]);
   }
-  const wd = [...Array(7)].map((_, i) => n4add(T, i - 6)),
-    md = [...Array(30)].map((_, i) => n4add(T, i - 29)),
+  const wd = [...Array(7)].map((_, i) => shiftDay(T, i - 6)),
+    md = [...Array(30)].map((_, i) => shiftDay(T, i - 29)),
     from = d => H.filter(x => x.d >= d);
   add("W", from(wd[0]), d => (wd.indexOf(d) + 0.5) / 7, {
-    xl: wd.map((d, i) => ({ x: i / 7, t: N4WD[n4dt(d).getDay()].slice(0, 3), on: d === T })),
+    xl: wd.map((d, i) => ({ x: i / 7, t: WEEKDAY_NAMES[dateOf(d).getDay()].slice(0, 3), on: d === T })),
     vl: [...Array(8)].map((_, i) => i / 7),
     avg: undefined,
   });
-  add("M", from(md[0]), d => (md.indexOf(d) + 0.5) / 30, { xl: n4five(md).xl, vl: n4five(md).vl });
+  add("M", from(md[0]), d => (md.indexOf(d) + 0.5) / 30, { xl: fiveColumns(md).xl, vl: fiveColumns(md).vl });
   [
     ["6M", 6],
     ["Y", 12],
   ].forEach(([r, n]) => {
-    const G = n4months(n, n4wsd());
+    const G = monthsInWeeks(n, weekStartDay());
     add(
       r,
       from(G.from),
@@ -228,11 +228,11 @@ function iwN4Build(key) {
 // Average is off each time the page of an exercise opens
 ACT.openEx = el => {
   haptic();
-  openPage({ kind: iwHxKey(el.dataset.ex, iwHxFrom(el)) });
+  openPage({ kind: exercisePageKind(el.dataset.ex, toneForExercise(el)) });
 };
 
 // Records: its own page, in the day colour (teal from the Exercises page)
-function iwRecStats(H, bw) {
+function recordsOf(H, bw) {
   let hv = null,
     mr = null,
     e1 = null,
@@ -250,7 +250,7 @@ function iwRecStats(H, bw) {
         r = y.reps || 0;
       if (!hv || kg > hv.kg || (kg === hv.kg && r > hv.reps)) hv = { kg, reps: r, d: x.d };
       if (!mr || r > mr.reps || (r === mr.reps && kg > mr.kg)) mr = { kg, reps: r, d: x.d };
-      const e = bw ? r : iwE1(kg, r);
+      const e = bw ? r : estimatedMax(kg, r);
       if (!e1 || e > e1.v) e1 = { v: e, kg, reps: r, d: x.d };
       v += kg * r;
       rw += r;
@@ -268,7 +268,7 @@ function iwRecStats(H, bw) {
   return { hv, mr, e1, vol, ms, mrw, byR, tl };
 }
 
-const iwHxKey = (exId, k) => "n4h_" + exId + "__" + (k || "t");
+const exercisePageKind = (exId, k) => "n4h_" + exId + "__" + (k || "t");
 ACT.iwHist = el => {
   const s = activeSession();
   if (!s) return;
@@ -276,7 +276,7 @@ ACT.iwHist = el => {
     it = s.items[i];
   closeSheet();
   haptic();
-  openPage({ kind: iwHxKey(it.ex, iwKind(s, i)) });
+  openPage({ kind: exercisePageKind(it.ex, exerciseKind(s, i)) });
 };
 ACT.n4exd = el => {
   const nm = el.dataset.x,
@@ -285,7 +285,7 @@ ACT.n4exd = el => {
       (allExercises().find(x => x.n === nm) || EXERCISES.find(x => x.n.toLowerCase() === String(nm).toLowerCase()) || {}).id;
   if (!id) return;
   haptic();
-  openPage({ kind: iwHxKey(id, iwHxFrom(el)) });
+  openPage({ kind: exercisePageKind(id, toneForExercise(el)) });
 }; // rows give the id, so any exercise in the log opens, his own ones too
 
 // Records: your PR and the day you set it, on a card
@@ -296,32 +296,32 @@ ACT.iwRec = el => {
     it = s.items[i],
     ex = getEx(it.ex) || { n: it.ex },
     bw = ex.eq === "bw",
-    C = IWC[iwKind(s, i)] || IWTEAL,
-    H = iwHistAll(it.ex);
+    C = KIND_COLORS[exerciseKind(s, i)] || AQUA,
+    H = workoutsOfExercise(it.ex);
   let h = '<div class="iw-sheet r22" style="--c1:' + C[0] + ";--c2:" + C[1] + '">';
   if (!H.length) h += '<p class="r22-no">No PR yet. Your first workout sets it.</p>';
   else {
-    const S2 = iwRecStats(H, bw),
+    const S2 = recordsOf(H, bw),
       pr = bw ? S2.mr : S2.hv,
-      t = iwDT(pr.d);
+      t = noonOf(pr.d);
     const day =
-      N4WD[t.getDay()] +
+      WEEKDAY_NAMES[t.getDay()] +
       ", " +
       t.getDate() +
       " " +
-      N4MON[t.getMonth()] +
+      MONTHS[t.getMonth()] +
       (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "");
     h +=
       '<div class="r21-c"><span class="r21-k">PR</span><b class="r21-v">' +
       (bw ? pr.reps + "<small> reps</small>" : fmtKg(pr.kg) + "<small> kg</small><u>×</u>" + pr.reps + "<small> reps</small>") +
       "</b>" +
       '<div class="r21-d">' +
-      iwDTile(pr.d) +
+      dateTile(pr.d) +
       "<span><b>" +
       day +
       "</b><i>" +
-      iwAgo(pr.d).replace(/^./, c => c.toUpperCase()) +
+      daysAgoText(pr.d).replace(/^./, c => c.toUpperCase()) +
       "</i></span></div></div>";
   }
-  openSheet("Records", iwNmS(ex.n || "", 30), h + "</div>", { ios: true, name: "iwrecs" });
+  openSheet("Records", shortName(ex.n || "", 30), h + "</div>", { ios: true, name: "iwrecs" });
 };

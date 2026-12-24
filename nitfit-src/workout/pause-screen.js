@@ -30,7 +30,7 @@ ACT.pauseToggle = () => {
   closeSheet();
   haptic();
   if (PAGE) renderPage(true);
-  else paintMini();
+  else drawMiniPlayer();
 };
 
 // The pause sheet, the score, the list of exercises
@@ -45,14 +45,14 @@ ACT.iwPause = () => {
   } catch (_) {}
   haptic();
   renderPage(true);
-  iwPauseSheet();
+  pauseScreenHtml();
 };
 
 // the three-line menu: everything else
 ACT.iwMenu = () => {
   const s = activeSession();
   if (!s) return;
-  const i = LOGI,
+  const i = openExercise,
     inEx = i >= 0 && i < s.items.length,
     d = ' data-i="' + i + '"';
   const row = (ic, t, a, x, c) =>
@@ -62,12 +62,12 @@ ACT.iwMenu = () => {
     row(ICON.list, "All Exercises", "iwList") +
     row(ICON.plus, "Add Exercise", "addEx") +
     (inEx ? row(ICON.swap, "Swap Exercise", "swapEx", d) + row(ICON.skip, "Skip Exercise", "iwSkip") : "") +
-    row(IWTRUMP, "Trump Card", "iwTrump") +
+    row(TRUMP_CARD, "Trump Card", "iwTrump") +
     "</div>";
-  openSheet("", "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwmenu" });
+  openSheet("", "", '<div class="iw-sheet iw8" style="' + dayColorVars(s) + '">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
-const iwVars = s => {
-  const C = IWC[iwKind(s, LOGI)];
+const dayColorVars = s => {
+  const C = KIND_COLORS[exerciseKind(s, openExercise)];
   return "--d1:" + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2];
 };
 
@@ -82,29 +82,29 @@ ACT.iwSetTog = el => {
 };
 ACT.iwDropMenu = () => {
   const s = activeSession(),
-    i = LOGI,
+    i = openExercise,
     R = rowsFor(s, i);
   closeSheet();
-  iwResume(s);
+  resumeIfPaused(s);
   let k = -1;
   for (let q = R.rows.length - 1; q >= 0; q--)
     if (R.logged[q]) {
       k = q;
       break;
     }
-  if (k < 0) k = (iwCur(s, i) || { k: 0 }).k;
-  iwAddDrop(s, i, k);
+  if (k < 0) k = (currentSet(s, i) || { k: 0 }).k;
+  addDropSet(s, i, k);
 };
-function iwPauseSheet() {
+function pauseScreenHtml() {
   const s = activeSession();
   if (!s) return;
-  const i = LOGI,
+  const i = openExercise,
     inEx = i >= 0 && i < s.items.length,
     d = ' data-i="' + i + '"',
-    t = iwHund(elapsed(s));
+    t = hundredthsClock(elapsed(s));
   let h =
     '<div class="pz-top"><button class="gl8 pz-go" style="--pzc:' +
-    (IWPZC[iwKind(s, Math.max(0, Math.min(s.items.length - 1, i)))] || "#FFCC33") +
+    (PAUSE_COLORS[exerciseKind(s, Math.max(0, Math.min(s.items.length - 1, i)))] || "#FFCC33") +
     '" data-a="iwPzResume" aria-label="Resume workout">' +
     ICON.restart +
     '</button><div class="pz-t' +
@@ -131,19 +131,19 @@ function iwPauseSheet() {
     '<button class="iw-sb" data-a="iwSettings">' +
     ICON.gear +
     "Settings</button></div>";
-  openSheet("", "", '<div class="iw-sheet iw8 pz" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwpause" });
-  iwPzTick();
+  openSheet("", "", '<div class="iw-sheet iw8 pz" style="' + dayColorVars(s) + '">' + h + "</div>", { ios: true, name: "iwpause" });
+  tickPauseScreen();
 }
-function iwPzTick() {
+function tickPauseScreen() {
   const el = document.getElementById("pzclock"),
     s = activeSession();
-  if (!el || !s || SHEET !== "iwpause") return;
-  const t = iwHund(elapsed(s));
+  if (!el || !s || openSheetName !== "iwpause") return;
+  const t = hundredthsClock(elapsed(s));
   if (el.textContent !== t) {
     el.textContent = t;
     el.classList.toggle("lg", t.length > 8);
   }
-  requestAnimationFrame(iwPzTick);
+  requestAnimationFrame(tickPauseScreen);
 }
 ACT.iwPzAll = () => {
   haptic();
@@ -151,25 +151,25 @@ ACT.iwPzAll = () => {
 };
 
 // The pause card: the round arrow resumes the workout, every time (it never pauses again)
-let IWPZR = 0;
+let pauseResuming = 0;
 ACT.iwPzResume = () => {
   const s = activeSession();
   if (!s) return;
   const t = Date.now();
-  if (t - IWPZR < 700) return;
-  IWPZR = t;
-  iwResume(s);
+  if (t - pauseResuming < 700) return;
+  pauseResuming = t;
+  resumeIfPaused(s);
   closeSheet();
   haptic();
   if (PAGE) renderPage(true);
-  else paintMini();
+  else drawMiniPlayer();
 };
 
 // The pause card: the screen behind turns black and white; the resume arrow takes the day's colour
-const IWPZC = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
+const PAUSE_COLORS = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
 
 // Settings: things that change how a workout feels. The Reps in Reserve switch is gone (the colours always show).
-const IWSET22 = [
+const WORKOUT_OPTIONS = [
   ["vibe", "Vibration", "A light tap when you tick a set", true],
   ["cdBeep", "Countdown Sound", "Three beeps, then Go, before you start", true],
   ["ssScroll", "Superset Auto-Scroll", "Go to the paired exercise after each set", true],
@@ -195,7 +195,7 @@ ACT.iwSettings = () => {
     "</div>";
   h +=
     '<div class="iw-mg">' +
-    IWSET22.map(r => {
+    WORKOUT_OPTIONS.map(r => {
       const on = setOn(r[0], r[3]);
       return (
         '<button class="iw-mr sw8" data-a="iwSetTog" data-k="' +
@@ -212,7 +212,10 @@ ACT.iwSettings = () => {
       );
     }).join("") +
     "</div>";
-  openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? iwVars(s) : "") + '">' + h + "</div>", { ios: true, name: "iwset" });
+  openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? dayColorVars(s) : "") + '">' + h + "</div>", {
+    ios: true,
+    name: "iwset",
+  });
 };
 ACT.iwSetVol22 = el => {
   addEvent("settings.upserted", { vol: +el.dataset.v });
@@ -223,12 +226,12 @@ ACT.iwSetVol22 = el => {
 // The bar at the bottom of a workout, like Apple Fitness: a grabber, a round pause, the time with hundredths
 // this clock used to run 60 times a second on every page, also with no workout open. Now it runs only while the clock is on the page,
 // and looks the workout up a few times a second instead of on every frame.
-let IWCK = 0;
-function iwClk() {
+let barClockFrame = 0;
+function drawBarClock() {
   const el = document.getElementById("iwclk"),
     s = el && activeSession();
   if (!s || document.hidden) {
-    IWCK = 0;
+    barClockFrame = 0;
     return;
   }
   const at = performance.now(),
@@ -236,17 +239,17 @@ function iwClk() {
     run = !pauseOf(s).at,
     f = now => {
       if (!el.isConnected || document.hidden) {
-        IWCK = 0;
-        return void setTimeout(iwClkGo, 0);
+        barClockFrame = 0;
+        return void setTimeout(runBarClock, 0);
       }
-      const t = iwHund(e0 + (run ? now - at : 0));
+      const t = hundredthsClock(e0 + (run ? now - at : 0));
       if (el.textContent !== t) el.textContent = t;
-      if (now - at > 400) return iwClk();
-      IWCK = requestAnimationFrame(f);
+      if (now - at > 400) return drawBarClock();
+      barClockFrame = requestAnimationFrame(f);
     };
-  IWCK = requestAnimationFrame(f);
+  barClockFrame = requestAnimationFrame(f);
 }
-function iwClkGo() {
-  if (!IWCK && document.getElementById("iwclk")) iwClk();
+function runBarClock() {
+  if (!barClockFrame && document.getElementById("iwclk")) drawBarClock();
 }
-document.addEventListener("visibilitychange", iwClkGo);
+document.addEventListener("visibilitychange", runBarClock);

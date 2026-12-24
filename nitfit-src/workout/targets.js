@@ -1,13 +1,13 @@
 // The plan of an exercise: how many sets, how hard, changing it for today or for good.
 
 ACT.targetsSheet = el => {
-  const c = ctxOf(el),
+  const c = pickContext(el),
     items = c.day ? planFor(c.day) : activeSession().items,
     it = items[c.i],
     ex = exFor(it);
   const n = c.day ? setsFor(it, today()) : it.n,
     rt = rirFor(ex, it, programWeek(today()), n);
-  TED = {
+  targetsDraft = {
     c,
     ex,
     rows: Array.from({ length: n }, (_, k) => ({
@@ -19,10 +19,10 @@ ACT.targetsSheet = el => {
     restOn: !!it.rest,
     def: rt,
   };
-  paintTargets();
+  drawTargets();
 };
-function paintTargets(err) {
-  const T = TED;
+function drawTargets(err) {
+  const T = targetsDraft;
   let h =
     '<div class="tgh"><span>Set</span><span>Rep Range</span><span>RIR</span></div>' +
     T.rows
@@ -77,34 +77,34 @@ function paintTargets(err) {
   openSheet("Targets", T.ex.n, h, { name: "targets", keep: true });
 }
 ACT.tRir = el => {
-  const r = TED.rows[+el.dataset.k];
+  const r = targetsDraft.rows[+el.dataset.k];
   r.rir = (r.rir + 1) % 5;
   haptic();
-  paintTargets();
+  drawTargets();
 };
 ACT.tAdd = () => {
-  const l = TED.rows[TED.rows.length - 1] || { lo: TED.ex.r[0], hi: TED.ex.r[1], rir: 2 };
-  TED.rows.push(Object.assign({}, l));
-  paintTargets();
+  const l = targetsDraft.rows[targetsDraft.rows.length - 1] || { lo: targetsDraft.ex.r[0], hi: targetsDraft.ex.r[1], rir: 2 };
+  targetsDraft.rows.push(Object.assign({}, l));
+  drawTargets();
 };
 ACT.tDel = el => {
-  if (TED.rows.length < 2) return toast("Keep at least one set");
-  TED.rows.splice(+el.dataset.k, 1);
-  paintTargets();
+  if (targetsDraft.rows.length < 2) return toast("Keep at least one set");
+  targetsDraft.rows.splice(+el.dataset.k, 1);
+  drawTargets();
 };
 ACT.tRestOn = () => {
-  TED.restOn = !TED.restOn;
-  paintTargets();
+  targetsDraft.restOn = !targetsDraft.restOn;
+  drawTargets();
 };
 ACT.tRest = el => {
-  TED.rest = Math.max(15, TED.rest + +el.dataset.v);
-  paintTargets();
+  targetsDraft.rest = Math.max(15, targetsDraft.rest + +el.dataset.v);
+  drawTargets();
 };
 ACT.tSave = () => {
-  gpClose();
-  const T = TED,
+  closeNumberPad();
+  const T = targetsDraft,
     c = T.c;
-  if (T.rows.some(r => r.hi < r.lo || r.lo < 1)) return paintTargets("Reps max must be the same as or higher than reps min.");
+  if (T.rows.some(r => r.hi < r.lo || r.lo < 1)) return drawTargets("Reps max must be the same as or higher than reps min.");
   const n = T.rows.length,
     same = T.rows.every(r => r.lo === T.rows[0].lo && r.hi === T.rows[0].hi);
   const upd = {
@@ -170,8 +170,8 @@ function applyEditTo(items, P) {
   }
   return items;
 }
-function applyOrAsk() {
-  const P = PENDING;
+function applyEditOrAsk() {
+  const P = pendingPick;
   if (P.day) {
     const items = applyEditTo(clone(planFor(P.day)), P).map(x => {
       const o = Object.assign({}, x);
@@ -199,7 +199,7 @@ function applyOrAsk() {
 }
 ACT.applyEdit = el => {
   const s = activeSession(),
-    P = PENDING;
+    P = pendingPick;
   if (!s || !P) return;
   editItems(items => applyEditTo(items, P));
   if (el.dataset.scope === "always" && s.dayKey)
@@ -212,9 +212,9 @@ ACT.applyEdit = el => {
         return o;
       }),
     });
-  if (P.kind === "add") LOGI = activeSession().items.length - 1;
-  if (P.kind === "remove" && LOGI >= activeSession().items.length) LOGI = activeSession().items.length;
-  PENDING = null;
+  if (P.kind === "add") openExercise = activeSession().items.length - 1;
+  if (P.kind === "remove" && openExercise >= activeSession().items.length) openExercise = activeSession().items.length;
+  pendingPick = null;
   closeSheet();
   haptic();
   renderPage();

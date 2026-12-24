@@ -1,7 +1,7 @@
 // A list of workouts, stacked per month like iPhone notifications.
 
 // History: cards stack at the bottom like notifications on the lock screen, and fan out as you scroll
-function iwOffTop(el, anc) {
+function offsetTopIn(el, anc) {
   let y = 0,
     e = el;
   while (e && e !== anc) {
@@ -20,26 +20,26 @@ function iwOffTop(el, anc) {
       if (q) return;
       q = requestAnimationFrame(() => {
         q = 0;
-        iwStack();
+        layStacks();
       });
     },
     { passive: true }
   );
-  addEventListener("resize", () => requestAnimationFrame(iwStack));
+  addEventListener("resize", () => requestAnimationFrame(layStacks));
 })();
 
 // History: workouts stack per month like iPhone notifications. Tap a stack and it opens into the
 // full list; Show less folds it back. Scrolling, cards that reach the bottom tuck under each other.
-let IWNS = {},
-  IWNSK = "",
-  IWSA = null;
-const nsH = (n, open) => (open ? n * 74 + (n - 1) * 10 : 74 + 11 * Math.min(n - 1, 2));
-const IWNSCH =
+let openMonths = {},
+  openMonthsOf = "",
+  safeArea = null;
+const stackHeight = (n, open) => (open ? n * 74 + (n - 1) * 10 : 74 + 11 * Math.min(n - 1, 2));
+const STACK_ARROW =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>';
-function iwNSPrep(pg) {
-  if (IWNSK !== PAGE.kind) {
-    IWNS = {};
-    IWNSK = PAGE.kind;
+function prepareStacks(pg) {
+  if (openMonthsOf !== PAGE.kind) {
+    openMonths = {};
+    openMonthsOf = PAGE.kind;
   }
   pg.querySelectorAll("h3.dc-mh").forEach(hd => {
     if (hd.parentNode.classList.contains("ns-g")) return;
@@ -56,17 +56,17 @@ function iwNSPrep(pg) {
     g.dataset.m = mk;
     g.dataset.n = String(n);
     C.forEach((c, k) => c.style.setProperty("--k", String(k)));
-    if (n > 1) hd.insertAdjacentHTML("beforeend", '<button class="ns-less" data-a="nsLess">' + IWNSCH + "Show less</button>");
-    const open = n <= 1 || !!IWNS[mk];
+    if (n > 1) hd.insertAdjacentHTML("beforeend", '<button class="ns-less" data-a="nsLess">' + STACK_ARROW + "Show less</button>");
+    const open = n <= 1 || !!openMonths[mk];
     g.classList.toggle("cl", !open);
-    l.style.height = nsH(n, open) + "px";
+    l.style.height = stackHeight(n, open) + "px";
   });
 }
-function nsToggle(g, open) {
+function toggleStack(g, open) {
   const l = g.querySelector(".dc-l"),
     n = +g.dataset.n;
   if (n < 2) return;
-  IWNS[g.dataset.m] = open;
+  openMonths[g.dataset.m] = open;
   g.querySelectorAll(".dc-c").forEach(c => {
     c.style.transform = "";
     c.style.opacity = "";
@@ -80,7 +80,7 @@ function nsToggle(g, open) {
   // the list takes its new height at once and everything under it slides over from where it stood, by transform only.
   // The words of a card show once it is clear of the one in front, so no text is ever cut in half on the way.
   const h0 = l.offsetHeight,
-    h1 = nsH(n, open),
+    h1 = stackHeight(n, open),
     after = [];
   for (let e = g.nextElementSibling; e; e = e.nextElementSibling) after.push(e);
   g.classList.add("anim");
@@ -89,7 +89,7 @@ function nsToggle(g, open) {
   g.classList.toggle("cl", !open);
   l.style.height = h1 + "px";
   haptic();
-  if (!n6still())
+  if (!wantsNoMotion())
     after.forEach(e => {
       if (e.animate)
         e.animate([{ transform: "translateY(" + (h0 - h1) + "px)" }, { transform: "none" }], {
@@ -100,35 +100,35 @@ function nsToggle(g, open) {
   clearTimeout(g.__t);
   g.__t = setTimeout(() => {
     g.classList.remove("anim", "op");
-    iwStack();
+    layStacks();
   }, 360);
 }
 document.addEventListener("click", e => {
   const l = e.target.closest && e.target.closest(".ns-g.cl .dc-l");
-  if (l) nsToggle(l.closest(".ns-g"), true);
+  if (l) toggleStack(l.closest(".ns-g"), true);
 });
 ACT.nsLess = el => {
   const g = el.closest(".ns-g");
-  if (g) nsToggle(g, false);
+  if (g) toggleStack(g, false);
 };
-function iwStack() {
+function layStacks() {
   // the cards that reach the bottom now stick there with CSS (position: sticky), which the iPhone moves
   // in step with your finger. Before, the script moved them a frame late, so scrolling up made them shake.
   // The script only adds the small peek, the narrowing and the fades, which a late frame cannot make jump.
   const pg = $("#page");
   if (!pg || !PAGE || !String(PAGE.kind || "").startsWith("n4h_")) return;
-  iwNSPrep(pg);
-  if (!IWSA || IWSA.w !== innerWidth || IWSA.h !== innerHeight) {
+  prepareStacks(pg);
+  if (!safeArea || safeArea.w !== innerWidth || safeArea.h !== innerHeight) {
     const cs = getComputedStyle(document.documentElement);
-    IWSA = {
+    safeArea = {
       w: innerWidth,
       h: innerHeight,
       sab: parseFloat(cs.getPropertyValue("--sab")) || 0,
       sat: parseFloat(cs.getPropertyValue("--sat")) || 0,
     };
   } // once, not on every frame of a scroll
-  const sab = IWSA.sab,
-    sat = IWSA.sat,
+  const sab = safeArea.sab,
+    sat = safeArea.sat,
     gap = Math.max(sab, 14) + 52;
   if (pg.__nsb !== gap) {
     pg.__nsb = gap;
@@ -154,7 +154,7 @@ function iwStack() {
   const G = [...pg.querySelectorAll(".ns-g")].map(g => {
     const l = g.querySelector(".dc-l"),
       hd = g.querySelector(".dc-mh");
-    return { g, l, hd, ly: iwOffTop(l, pg) - st + top0, lh: l.offsetHeight, hb: hd ? hd.getBoundingClientRect().bottom : 0 };
+    return { g, l, hd, ly: offsetTopIn(l, pg) - st + top0, lh: l.offsetHeight, hb: hd ? hd.getBoundingClientRect().bottom : 0 };
   });
   G.forEach(({ g, l, hd, ly, lh, hb }, gi) => {
     const cl = g.classList.contains("cl"),

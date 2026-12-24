@@ -1,11 +1,11 @@
 // The row of buttons under an exercise and their sheets: Info, Last Time, the weights to load, Notes, and the list of exercises.
 
-function iwChipsMore(s, i, it) {
+function chipRow(s, i, it) {
   const d = ' data-i="' + i + '"',
     ex = getEx(it.ex) || {},
     nk = s.id + ":" + i + ":",
     R = rowsFor(s, i);
-  const has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (DRAFT[nk + k] && DRAFT[nk + k].note));
+  const has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (typedSets[nk + k] && typedSets[nk + k].note));
   return (
     '<button data-a="iwHist"' +
     d +
@@ -38,23 +38,23 @@ function iwChipsMore(s, i, it) {
 }
 
 // Tap-to-load: bar and plates, or a pair of dumbbells (chest exercises for now)
-const IWLOAD = (() => {
+const LOADABLE_EXERCISES = (() => {
   try {
     return JSON.parse(localStorage.getItem("nitfit:load") || "{}");
   } catch (_) {
     return {};
   }
 })();
-const IWPRESS = ["mach_inc_press", "mach_chest_press"];
-function iwLoadKind(ex) {
+const PRESS_EXERCISES = ["mach_inc_press", "mach_chest_press"];
+function loadKindOf(ex) {
   if (tagsOf(ex.id)[0] !== "Chest") return null;
   if (ex.eq === "db") return "db";
   if (ex.eq === "bb" || ex.eq === "smith") return ex.eq;
-  if (ex.eq === "plate" || IWPRESS.includes(ex.id)) return "machine";
+  if (ex.eq === "plate" || PRESS_EXERCISES.includes(ex.id)) return "machine";
   if (ex.eq === "machine" || ex.eq === "cable") return "stack";
   return null;
 }
-const iwSum = a => (a || []).reduce((x, y) => x + y, 0);
+const sumOf = a => (a || []).reduce((x, y) => x + y, 0);
 
 // the extra room under the picture goes once the plate sheet is closed
 ["click", "touchend"].forEach(t =>
@@ -67,20 +67,25 @@ const iwSum = a => (a || []).reduce((x, y) => x + y, 0);
 
 // Info: two tabs (History has its own page now), a full how-to for every exercise
 ACT.infoSheet = el => {
-  if (el.dataset.ex) INFO_ID = el.dataset.ex;
-  INFOTAB = el.dataset.tab === "Details" ? "Details" : "Instructions";
-  const id = INFO_ID,
+  if (el.dataset.ex) infoExercise = el.dataset.ex;
+  infoTab = el.dataset.tab === "Details" ? "Details" : "Instructions";
+  const id = infoExercise,
     e = getEx(id) || { n: id, r: [8, 12], rest: 90 },
     tags = tagsOf(id),
     T = HOWTO[id];
   let h =
     '<div class="ptabs sheet-tabs">' +
     ["Instructions", "Details"]
-      .map(t => '<button class="' + (t === INFOTAB ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
+      .map(t => '<button class="' + (t === infoTab ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
       .join("") +
     "</div>";
-  if (INFOTAB === "Instructions") {
-    h += '<div class="if-pic"><img alt="" src="' + iwHero(id) + '" onerror="this.onerror=null;this.src=\'' + exThumbSrc(id) + "'\"></div>";
+  if (infoTab === "Instructions") {
+    h +=
+      '<div class="if-pic"><img alt="" src="' +
+      heroPicture(id) +
+      '" onerror="this.onerror=null;this.src=\'' +
+      exThumbSrc(id) +
+      "'\"></div>";
     if (T)
       h +=
         '<h4 class="if-h">How to do it</h4><p class="if-p">' +
@@ -142,7 +147,7 @@ ACT.iwNoteSet = el => {
   const i = +el.dataset.i,
     R = rowsFor(s, i);
   if (!R) return;
-  const c = iwCur(s, i);
+  const c = currentSet(s, i);
   let k = c ? c.k : -1;
   if (k < 0)
     for (let q = R.rows.length - 1; q >= 0; q--)
@@ -151,8 +156,8 @@ ACT.iwNoteSet = el => {
         break;
       }
   if (k < 0) k = 0;
-  if (KP) kpClose(true);
-  KP = { i, k, f: "reps", buf: "", typed: false };
+  if (setPad) closeSetPad(true);
+  setPad = { i, k, f: "reps", buf: "", typed: false };
   ACT.kpNote();
 };
 
@@ -160,10 +165,10 @@ ACT.iwNoteSet = el => {
 ACT.noteSave = () => {
   const t = $("#noteIn"),
     v = ((t && t.value) || "").trim();
-  if (!NOTEK) return closeSheet();
-  if (NOTEK.ref) addEvent("set.note", { ref: NOTEK.ref, note: v });
-  else (DRAFT[NOTEK.key] = DRAFT[NOTEK.key] || {}).note = v;
-  NOTEK = null;
+  if (!noteKey) return closeSheet();
+  if (noteKey.ref) addEvent("set.note", { ref: noteKey.ref, note: v });
+  else (typedSets[noteKey.key] = typedSets[noteKey.key] || {}).note = v;
+  noteKey = null;
   if (t) t.blur();
   haptic();
   closeSheet();
@@ -172,18 +177,18 @@ ACT.noteSave = () => {
 
 // Apple Notes: a round glass back button on the left, a round yellow tick on the right that saves
 ACT.kpNote = () => {
-  if (!KP) return;
-  kpCommit();
-  const c = kpCtx(),
-    key = kpKey(),
-    cur = c.st ? c.st.note || "" : (DRAFT[key] || {}).note || "";
-  NOTEK = { key, ref: c.st ? c.st.id : null, i: KP.i, k: KP.k };
+  if (!setPad) return;
+  commitSetPad();
+  const c = setPadContext(),
+    key = setPadKey(),
+    cur = c.st ? c.st.note || "" : (typedSets[key] || {}).note || "";
+  noteKey = { key, ref: c.st ? c.st.id : null, i: setPad.i, k: setPad.k };
   const now = new Date(),
     dt =
       now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) +
       " at " +
       now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-  kpClose(true);
+  closeSetPad(true);
   openSheet(
     "",
     "",
@@ -197,9 +202,9 @@ ACT.kpNote = () => {
       '<p class="nt15-dt">' +
       dt +
       '</p><h3 class="nt15-h">' +
-      esc(iwNmS(c.ex.n, 22)) +
+      esc(shortName(c.ex.n, 22)) +
       " · Set " +
-      (NOTEK.k + 1) +
+      (noteKey.k + 1) +
       '</h3><textarea id="noteIn" class="nt15-tx" rows="7" placeholder="How did it feel?">' +
       esc(cur) +
       "</textarea></div>",
@@ -207,7 +212,7 @@ ACT.kpNote = () => {
   );
   const t = $("#noteIn"),
     undo = $("#sheet .nt20-b");
-  IWNTH = [];
+  noteUndo = [];
   try {
     t.focus({ preventScroll: true });
     const n = t.value.length;
@@ -218,26 +223,26 @@ ACT.kpNote = () => {
     tm = 0;
   t.addEventListener("input", () => {
     const at = Date.now();
-    if (at - tm > 700 && IWNTH[IWNTH.length - 1] !== last) {
-      IWNTH.push(last);
-      if (IWNTH.length > 60) IWNTH.shift();
+    if (at - tm > 700 && noteUndo[noteUndo.length - 1] !== last) {
+      noteUndo.push(last);
+      if (noteUndo.length > 60) noteUndo.shift();
     }
     tm = at;
     last = t.value;
-    undo.classList.toggle("off", !IWNTH.length);
+    undo.classList.toggle("off", !noteUndo.length);
   });
   t.__nt20 = v => {
     last = v;
-    undo.classList.toggle("off", !IWNTH.length);
+    undo.classList.toggle("off", !noteUndo.length);
   };
 };
 
 // Notes: the buttons sit like Apple Notes: back on the left; undo, then share and more together, then the yellow tick
-let IWNTH = [];
+let noteUndo = [];
 ACT.ntUndo = () => {
   const t = $("#noteIn");
-  if (!t || !IWNTH.length) return;
-  const v = IWNTH.pop();
+  if (!t || !noteUndo.length) return;
+  const v = noteUndo.pop();
   t.value = v;
   if (t.__nt20) t.__nt20(v);
   haptic();
@@ -246,13 +251,13 @@ ACT.ntUndo = () => {
   } catch (_) {}
 };
 
-const iwLastOf = exId =>
-  iwHistAll(exId)
+const lastWorkoutOf = exId =>
+  workoutsOfExercise(exId)
     .filter(x => !x.today)
     .pop() || null; // the workout before today
 
-const iwAgo = d => {
-  const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5);
+const daysAgoText = d => {
+  const n = Math.round((noonOf(isoDate(new Date())) - noonOf(d)) / 864e5);
   return n <= 0
     ? "today"
     : n === 1
@@ -265,12 +270,12 @@ const iwAgo = d => {
 };
 
 // an Apple Calendar style date tile: red weekday, big day number
-function iwDTile(d) {
-  const t = iwDT(d);
-  return '<span class="dt-t"><i>' + N4WD[t.getDay()].slice(0, 3).toUpperCase() + "</i><b>" + t.getDate() + "</b></span>";
+function dateTile(d) {
+  const t = noonOf(d);
+  return '<span class="dt-t"><i>' + WEEKDAY_NAMES[t.getDay()].slice(0, 3).toUpperCase() + "</i><b>" + t.getDate() + "</b></span>";
 }
-function iwAgoS(d) {
-  const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5);
+function shortAgoText(d) {
+  const n = Math.round((noonOf(isoDate(new Date())) - noonOf(d)) / 864e5);
   return n <= 0
     ? "Today"
     : n === 1
@@ -292,19 +297,19 @@ ACT.iwLast = el => {
     it = s.items[i],
     ex = getEx(it.ex) || {},
     bw = ex.eq === "bw",
-    L = iwLastOf(it.ex),
-    C = IWC[iwKind(s, i)] || IWTEAL;
+    L = lastWorkoutOf(it.ex),
+    C = KIND_COLORS[exerciseKind(s, i)] || AQUA;
   let h;
   if (!L)
     h =
       '<p class="lt9-empty">This is your first time doing ' +
-      esc(iwNmS(ex.n || "this exercise", 30)) +
+      esc(shortName(ex.n || "this exercise", 30)) +
       ". Next time, this shows what you did today.</p>";
   else {
     const now = sessionSets(s.id)
       .filter(x => x.exId === it.ex && !x.w)
       .sort((a, b) => a.idx - b.idx);
-    const H = iwHistAll(it.ex),
+    const H = workoutsOfExercise(it.ex),
       past = H.filter(x => !x.today && x.d < L.d),
       P = past[past.length - 1];
     const top = x =>
@@ -315,11 +320,11 @@ ACT.iwLast = el => {
       tot = L.sets.reduce((a, z) => a + (z.reps || 0), 0);
     h =
       '<div class="lt9-hd">' +
-      iwDTile(L.d) +
+      dateTile(L.d) +
       '<div class="lt9-ht"><b>' +
-      N4WD[iwDT(L.d).getDay()] +
+      WEEKDAY_NAMES[noonOf(L.d).getDay()] +
       "</b><span>" +
-      iwAgo(L.d).replace(/^./, c => c.toUpperCase()) +
+      daysAgoText(L.d).replace(/^./, c => c.toUpperCase()) +
       "</span></div>" +
       "</div>";
     const cmp = "";
@@ -342,17 +347,17 @@ ACT.iwLast = el => {
           let td = "";
           if (n) {
             const up = bw ? n.reps - z.reps : (n.kg || 0) - (z.kg || 0) || ((n.reps || 0) - (z.reps || 0)) / 100;
-            td = '<span class="lt9-td ' + (up > 0 ? "up" : up < 0 ? "dn" : "eq") + '">Today ' + iwSR(n, bw) + "</span>";
+            td = '<span class="lt9-td ' + (up > 0 ? "up" : up < 0 ? "dn" : "eq") + '">Today ' + setText(n, bw) + "</span>";
           }
           return (
             '<div class="lt9-r"><span class="lt9-n">Set ' +
             (k + 1) +
             '</span><span class="lt9-rv"><b>' +
-            iwSR(z, bw) +
+            setText(z, bw) +
             "</b>" +
             td +
             "</span>" +
-            (z.rir != null ? '<span class="rir ' + iwRirC(z.rir) + '">' + iwRir(z.rir) + "</span>" : '<span class="lt9-nr"></span>') +
+            (z.rir != null ? '<span class="rir ' + rirClass(z.rir) + '">' + rirText(z.rir) + "</span>" : '<span class="lt9-nr"></span>') +
             "</div>"
           );
         })
@@ -365,11 +370,11 @@ ACT.iwLast = el => {
       (bw
         ? ""
         : '<div class="lt9-r"><span class="lt9-n">Total weight</span><span class="lt9-rv"><b>' +
-          iwNum(L.sets.reduce((a, z) => a + (z.kg || 0) * (z.reps || 0), 0)) +
+          niceNumber(L.sets.reduce((a, z) => a + (z.kg || 0) * (z.reps || 0), 0)) +
           " kg</b></span></div>") +
       "</div>";
   }
-  openSheet("Last Time", iwNmS(ex.n || "", 30), '<div class="iw-sheet iw8 lt9">' + h + "</div>", { ios: true, name: "iwlast" });
+  openSheet("Last Time", shortName(ex.n || "", 30), '<div class="iw-sheet iw8 lt9">' + h + "</div>", { ios: true, name: "iwlast" });
 };
 ACT.iwList = () => {
   const s = activeSession();
@@ -392,30 +397,30 @@ ACT.iwList = () => {
     "</button>";
   let h = row(
     -1,
-    '<span class="iw-lt w" style="color:' + IWC[iwKind(s, 0)][0] + '">' + iwWarmFig() + "</span>",
+    '<span class="iw-lt w" style="color:' + KIND_COLORS[exerciseKind(s, 0)][0] + '">' + warmUpFigure() + "</span>",
     "Warm-up",
-    IWPH.w.sub,
-    LOGI === -1,
-    iwPhDone(s, "w")
+    PHASES.w.sub,
+    openExercise === -1,
+    phaseIsDone(s, "w")
   );
   s.items.forEach((it, i) => {
     const n = Object.keys(loggedByIdx(s, it.ex)).length;
     h += row(
       i,
-      '<img class="iw-lt" alt="" src="' + iwHero(it.ex) + '">',
+      '<img class="iw-lt" alt="" src="' + heroPicture(it.ex) + '">',
       (getEx(it.ex) || {}).n || it.ex,
       (lab[i] ? lab[i] + " · " : "") + n + " of " + it.n + " sets",
-      LOGI === i,
+      openExercise === i,
       exDone(s, i)
     );
   });
   h += row(
     s.items.length,
-    '<span class="iw-lt w" style="color:' + IWC[iwKind(s, s.items.length - 1)][0] + '">' + iwCoolHd() + "</span>",
+    '<span class="iw-lt w" style="color:' + KIND_COLORS[exerciseKind(s, s.items.length - 1)][0] + '">' + coolDownFigure() + "</span>",
     "Cool-down",
-    IWPH.c.sub,
-    LOGI === s.items.length,
-    iwPhDone(s, "c")
+    PHASES.c.sub,
+    openExercise === s.items.length,
+    phaseIsDone(s, "c")
   );
   openSheet(
     "Exercises",
@@ -429,4 +434,4 @@ ACT.iwList = () => {
   );
 };
 
-const iwNum = v => Math.round(v).toLocaleString("en-US");
+const niceNumber = v => Math.round(v).toLocaleString("en-US");

@@ -1,16 +1,20 @@
-// The open workout: one page per exercise with its picture, sets and buttons. vLog() draws it, vExPage() one exercise.
+// The open workout: one page per exercise with its picture, sets and buttons. workoutHtml() draws it, exerciseHtml() one exercise.
 
 // Muscle card with only the main muscle lit, sets with kg, reps and reps in reserve, drop sets joined
 // by a line, a strength page you swipe to, a training score ring, a floating bar at the bottom, and a
 // tap-to-load bar and plates for chest exercises. All saving still goes through the same events.
-const IWC = { chest: ["#FF7A9A", "#FF2D5A", "#5C1024"], back: ["#A99BFF", "#6A58FF", "#2A2366"], legs: ["#FFC75A", "#FF9500", "#5E3606"] };
+const KIND_COLORS = {
+  chest: ["#FF7A9A", "#FF2D5A", "#5C1024"],
+  back: ["#A99BFF", "#6A58FF", "#2A2366"],
+  legs: ["#FFC75A", "#FF9500", "#5E3606"],
+};
 
 // the big picture of an exercise: the muscles it hits, lit on the body
-const iwHero = id => (FOCUS[id] ? "pictures/exercises/" + id + ".webp" : exThumbSrc(id));
-const iwRir = v => (v == null ? "" : v <= 0 ? "F" : v >= 6 ? "6+" : String(v));
-const iwRirC = v => (v == null ? "" : v <= 1 ? "rr" : v <= 4 ? "ry" : "rg");
-const iwE1 = (kg, reps) => (kg || 0) * (1 + reps / 30);
-function iwRing(sz, w, fr, C) {
+const heroPicture = id => (FOCUS[id] ? "pictures/exercises/" + id + ".webp" : exThumbSrc(id));
+const rirText = v => (v == null ? "" : v <= 0 ? "F" : v >= 6 ? "6+" : String(v));
+const rirClass = v => (v == null ? "" : v <= 1 ? "rr" : v <= 4 ? "ry" : "rg");
+const estimatedMax = (kg, reps) => (kg || 0) * (1 + reps / 30);
+function smallRing(sz, w, fr, C) {
   const r = (sz - w) / 2,
     L = 2 * Math.PI * r,
     c = sz / 2;
@@ -51,28 +55,28 @@ function iwRing(sz, w, fr, C) {
     ')"/></svg>'
   );
 }
-function iwScore(s) {
+function exerciseScore(s) {
   const plan = s.items.reduce((a, it) => a + (it.n || 0), 0),
     done = sessionSets(s.id).length;
   return plan ? Math.min(1, done / plan) : 0;
 }
-let IWPG = 0,
-  IWTAP = { k: null, t: 0 },
-  IWDIR = 0;
+let exercisePart = 0,
+  lastSetTap = { k: null, t: 0 },
+  flipDirection = 0;
 
 // the set to log next: a planned drop after a logged set comes first, then the first set not logged
-function iwCur(s, i) {
+function currentSet(s, i) {
   const it = s.items[i],
     R = rowsFor(s, i);
   if (!R) return null;
   for (let k = 0; k < R.rows.length; k++) {
-    const pl = IWDROP[s.id + ":" + i + ":" + k];
-    if (R.logged[k] && pl && pl.length) return { k, d: iwDropsLogged(s, i, k).length };
+    const pl = plannedDrops[s.id + ":" + i + ":" + k];
+    if (R.logged[k] && pl && pl.length) return { k, d: loggedDrops(s, i, k).length };
   }
   for (let k = 0; k < R.rows.length; k++) if (!R.logged[k]) return { k, d: -1 };
   return null;
 }
-function iwDropsLogged(s, i, k) {
+function loggedDrops(s, i, k) {
   const it = s.items[i],
     w = warmLogged(s, it.ex),
     out = [];
@@ -84,7 +88,7 @@ function iwDropsLogged(s, i, k) {
 }
 
 // one mark on the number that matters most: beat last time's weight or reps
-function iwAst(s, i, R) {
+function bestMark(s, i, R) {
   const h = brainHist(s.items[i].ex, s.id),
     last = h[h.length - 1];
   if (!last) return null; // real workouts only, like the brain
@@ -103,41 +107,41 @@ function iwAst(s, i, R) {
   }
   return null;
 }
-function vExPage(s, i, kind) {
-  kind = kind || iwKind(s, i);
+function exerciseHtml(s, i, kind) {
+  kind = kind || exerciseKind(s, i);
   const it = s.items[i],
     R = rowsFor(s, i);
   if (!R) return "";
-  iwAutoDrop(s, i, R);
+  planDropsFromBrain(s, i, R);
   const ex = R.ex,
     bw = ex.eq === "bw",
     lab = ssLabels(s.items)[i],
     rirOn = setOn("rirTrack"),
-    cur = iwCur(s, i),
-    ast = iwAst(s, i, R);
+    cur = currentSet(s, i),
+    ast = bestMark(s, i, R);
   if (0) {
-    const L = IWLOAD[it.ex],
-      kind = iwLoadKind(ex);
+    const L = LOADABLE_EXERCISES[it.ex],
+      kind = loadKindOf(ex);
     if (L && L.sid === s.id && kind) {
-      const tot = kind === "db" ? L.db : kind === "stack" ? L.st : (L.bar || 0) + iwSum(L.L) + iwSum(L.R);
+      const tot = kind === "db" ? L.db : kind === "stack" ? L.st : (L.bar || 0) + sumOf(L.L) + sumOf(L.R);
       if (tot != null)
         R.rows.forEach((r, k) => {
           const key = s.id + ":" + i + ":" + k;
-          if (R.logged[k] || (DRAFT[key] && DRAFT[key].kg != null && DRAFT[key].kg !== "")) return;
-          (DRAFT[key] = DRAFT[key] || {}).kg = String(tot);
+          if (R.logged[k] || (typedSets[key] && typedSets[key].kg != null && typedSets[key].kg !== "")) return;
+          (typedSets[key] = typedSets[key] || {}).kg = String(tot);
         });
     }
   }
   const wk = s.id + ":" + i,
-    warm = !!WARM[wk],
+    warm = !!warmTicks[wk],
     wsets = !bw && R.rows[0] && R.rows[0].kg ? warmupSets(ex, R.rows[0].kg) : [],
     wl = warmLogged(s, it.ex);
   let h =
     '<div class="iw-mc kd-' +
     kind +
-    (IWDIR ? " in" + (IWDIR > 0 ? "r" : "l") : "") +
+    (flipDirection ? " in" + (flipDirection > 0 ? "r" : "l") : "") +
     '"><img src="' +
-    iwHero(it.ex) +
+    heroPicture(it.ex) +
     '" alt="" loading="eager" decoding="sync" fetchpriority="high" onerror="this.onerror=null;this.src=\'' +
     exThumbSrc(it.ex) +
     '\'"><div class="tx">' +
@@ -160,7 +164,7 @@ function vExPage(s, i, kind) {
     (wsets.length && i < 3
       ? '<button class="' + (warm ? "on" : "") + '" data-a="warm" data-i="' + i + '">' + ICON.flame + "Warm Up</button>"
       : "") +
-    iwChipsMore(s, i, it) +
+    chipRow(s, i, it) +
     "</div>";
   if (it.tip)
     h +=
@@ -197,8 +201,8 @@ function vExPage(s, i, kind) {
   R.rows.forEach((r, k) => {
     const st = R.logged[k],
       dk = s.id + ":" + i + ":" + k,
-      dr = DRAFT[dk] || {},
-      pr = PENDRIR[dk],
+      dr = typedSets[dk] || {},
+      pr = pendingRir[dk],
       rirShow = st ? (st.rir != null ? st.rir : r.rir) : pr !== undefined ? pr : r.rir;
     const isCur = cur && cur.k === k && cur.d < 0,
       A = f => (ast && ast.k === k && ast.f === f ? '<i class="ast" data-a="iwWhy" data-w="' + esc(ast.why) + '">*</i>' : "");
@@ -244,7 +248,7 @@ function vExPage(s, i, kind) {
       esc(String(rpV)) +
       A("reps") +
       "</span>" +
-      (rirOn && rirShow != null ? '<span class="rir ' + iwRirC(rirShow) + '">' + iwRir(rirShow) + "</span>" : "") +
+      (rirOn && rirShow != null ? '<span class="rir ' + rirClass(rirShow) + '">' + rirText(rirShow) + "</span>" : "") +
       "</button>" +
       '<button class="ck" data-a="tick" data-i="' +
       i +
@@ -260,14 +264,18 @@ function vExPage(s, i, kind) {
       if (nt) h += '<div class="iw-note" data-a="kpOpen" data-i="' + i + '" data-k="' + k + '" data-f="reps">' + esc(nt) + "</div>";
     }
     // drop sets: logged ones, then planned ones
-    const dl = iwDropsLogged(s, i, k),
-      pl = IWDROP[dk] || [];
+    const dl = loggedDrops(s, i, k),
+      pl = plannedDrops[dk] || [];
     dl.concat(pl.map(x => Object.assign({ plan: 1 }, x))).forEach((x, d) => {
       const done = !x.plan,
         on = !done && st && d === dl.length,
         key = "dr:" + dk + ":" + (d - dl.length);
-      const kv = done ? fmtKg(x.kg) : GV[key + ":kg"] != null && GV[key + ":kg"] !== "" ? GV[key + ":kg"] : fmtKg(x.kg),
-        rv = done ? x.reps : GV[key + ":r"] != null && GV[key + ":r"] !== "" ? GV[key + ":r"] : x.reps;
+      const kv = done
+          ? fmtKg(x.kg)
+          : padValues[key + ":kg"] != null && padValues[key + ":kg"] !== ""
+            ? padValues[key + ":kg"]
+            : fmtKg(x.kg),
+        rv = done ? x.reps : padValues[key + ":r"] != null && padValues[key + ":r"] !== "" ? padValues[key + ":r"] : x.reps;
       h +=
         '<div class="iw-row drop' +
         (done ? " iwd" : "") +
@@ -312,7 +320,7 @@ function vExPage(s, i, kind) {
   });
   h += '<button class="iw-add" data-a="addSet" data-i="' + i + '">' + ICON.plus + "Add Set</button>";
   h += "</div>";
-  h += '</section><section class="iw-page" aria-label="Strength">' + iwStrength(s, it, ex) + "</section></div>";
+  h += '</section><section class="iw-page" aria-label="Strength">' + strengthHtml(s, it, ex) + "</section></div>";
   h +=
     '<div class="iw-dots" id="iwdots">' +
     [0, 1]
@@ -321,7 +329,7 @@ function vExPage(s, i, kind) {
           '<button data-a="iwPg" data-pg="' +
           k +
           '" class="' +
-          (k === IWPG ? "on" : "") +
+          (k === exercisePart ? "on" : "") +
           '" aria-label="' +
           (k ? "Strength" : "Sets") +
           '"><i></i></button>'
@@ -330,18 +338,18 @@ function vExPage(s, i, kind) {
     "</div>";
   return h;
 }
-function iwBind() {
+function bindExercisePage() {
   document.body.classList.remove("iwhide");
-  IWDIR = 0;
-  iwSwipe();
-  iwScrubBind();
+  flipDirection = 0;
+  swipeExercises();
+  bindStrengthGlide();
   const p = $("#iwpages");
   if (!p) return;
-  p.scrollLeft = IWPG * p.clientWidth;
+  p.scrollLeft = exercisePart * p.clientWidth;
   p.onscroll = () => {
     const k = Math.round(p.scrollLeft / p.clientWidth);
-    if (k !== IWPG) {
-      IWPG = k;
+    if (k !== exercisePart) {
+      exercisePart = k;
       $$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === k));
     }
   };
@@ -352,7 +360,7 @@ ACT.iwSkip = () => {
   const s = activeSession();
   if (!s) return;
   closeSheet();
-  iwFlip(1);
+  flipExercise(1);
 };
 
 // the bar gets out of the way while you scroll down, and comes back when you scroll up or reach the end
@@ -373,10 +381,10 @@ ACT.iwSkip = () => {
   );
 })();
 ACT.iwPg = el => {
-  IWPG = +el.dataset.pg;
+  exercisePart = +el.dataset.pg;
   const p = $("#iwpages");
-  if (p) p.scrollTo({ left: p.clientWidth * IWPG, behavior: "smooth" });
-  $$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === IWPG));
+  if (p) p.scrollTo({ left: p.clientWidth * exercisePart, behavior: "smooth" });
+  $$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === exercisePart));
 };
 ACT.iwWhy = el => {
   haptic();
@@ -384,7 +392,7 @@ ACT.iwWhy = el => {
 };
 
 // the workout time with hundredths, like Apple: 00:32.29, and 1:01:05.23 past an hour
-const iwHund = ms => {
+const hundredthsClock = ms => {
   const t = Math.max(0, ms),
     cs = Math.floor(t / 10) % 100,
     sec = Math.floor(t / 1000),
@@ -394,31 +402,31 @@ const iwHund = ms => {
 };
 
 // the whole exercise page (card, chips, sets and graph) moves as one when you swipe anywhere on it
-function vLog() {
+function workoutHtml() {
   const s = activeSession();
-  LOGI = pickLogi(s);
-  iwPreload(s);
-  const kind = iwKind(s, LOGI),
-    C = IWC[kind],
+  openExercise = pickOpenExercise(s);
+  preloadPictures(s);
+  const kind = exerciseKind(s, openExercise),
+    C = KIND_COLORS[kind],
     P = pauseOf(s),
-    sc = iwScore(s);
+    sc = exerciseScore(s);
   let h = '<div class="iw" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
   h +=
     '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' +
     Math.round(sc * 100) +
     '">' +
-    iwRing(44, 8, sc, C) +
+    smallRing(44, 8, sc, C) +
     "</span>" +
     '<button class="iw-mn" data-a="iwMenu" aria-label="More">' +
     ICON.menu +
     "</button></div>";
-  const dir = IWDIR;
-  IWDIR = 0;
+  const dir = flipDirection;
+  flipDirection = 0;
   h += '<div class="iw-sw' + (dir ? " in" + (dir > 0 ? "r" : "l") : "") + '" id="iwsw">';
-  if (LOGI === s.items.length || LOGI === -1) h += iwPhase(s, LOGI === -1 ? "w" : "c", kind);
-  else h += vExPage(s, LOGI, kind);
+  if (openExercise === s.items.length || openExercise === -1) h += phaseHtml(s, openExercise === -1 ? "w" : "c", kind);
+  else h += exerciseHtml(s, openExercise, kind);
   h += "</div>";
-  const endP = LOGI >= s.items.length;
+  const endP = openExercise >= s.items.length;
   h +=
     '<div class="iw-bar v8' +
     (P.at ? " paused" : "") +
@@ -428,7 +436,7 @@ function vLog() {
     (P.at ? ICON.play : ICON.pause) +
     "</button>" +
     '<div class="tm"><span class="clk"><span id="iwclk">' +
-    iwHund(elapsed(s)) +
+    hundredthsClock(elapsed(s)) +
     "</span></span></div>" +
     '<div class="rt"><button class="iwb sx" data-a="' +
     (endP ? "finish" : "iwSkip") +
@@ -439,11 +447,11 @@ function vLog() {
     "</button>" +
     "</div></div>";
   setTimeout(() => {
-    iwBind();
+    bindExercisePage();
   }, 0);
   return h + "</div>";
 }
-function iwSwipe() {
+function swipeExercises() {
   const w = $(".iw");
   if (!w || w.dataset.sw) return;
   w.dataset.sw = "1";
@@ -460,7 +468,7 @@ function iwSwipe() {
   const edge = dx => {
     const s = activeSession();
     if (!s) return false;
-    return (dx > 0 && LOGI <= -1) || (dx < 0 && LOGI >= s.items.length);
+    return (dx > 0 && openExercise <= -1) || (dx < 0 && openExercise >= s.items.length);
   };
   const put = dx => {
     const el = sw();
@@ -477,7 +485,7 @@ function iwSwipe() {
       x0 = null;
       mv = false;
       dead = false;
-      if (e.touches.length > 1 || SHEET || KP || t.closest(".iw-chips8,#sch,.iw-bar,#iwfix,input,textarea")) return;
+      if (e.touches.length > 1 || openSheetName || setPad || t.closest(".iw-chips8,#sch,.iw-bar,#iwfix,input,textarea")) return;
       x0 = lx = e.touches[0].clientX;
       y0 = e.touches[0].clientY;
       t0 = lt = Date.now();
@@ -528,17 +536,17 @@ function iwSwipe() {
     el.style.transition = "transform .2s cubic-bezier(.4,0,1,1),opacity .2s";
     el.style.transform = "translate3d(" + (dx < 0 ? -W() : W()) + "px,0,0)";
     el.style.opacity = "0";
-    setTimeout(() => iwFlip(dx < 0 ? 1 : -1), 170);
+    setTimeout(() => flipExercise(dx < 0 ? 1 : -1), 170);
   };
   w.addEventListener("touchend", end, { passive: true });
   w.addEventListener("touchcancel", end, { passive: true });
 }
-function iwFlip(dir) {
+function flipExercise(dir) {
   const s = activeSession();
   if (!s) return;
-  const n = Math.max(-1, Math.min(s.items.length, LOGI + dir));
+  const n = Math.max(-1, Math.min(s.items.length, openExercise + dir));
   const el = $("#iwsw");
-  if (n === LOGI) {
+  if (n === openExercise) {
     if (el) {
       el.style.transition = "transform .35s cubic-bezier(.32,.72,0,1)";
       el.style.transform = "";
@@ -546,16 +554,16 @@ function iwFlip(dir) {
     }
     return;
   }
-  iwResume(s);
-  IWPG = 0;
-  IWDIR = dir;
+  resumeIfPaused(s);
+  exercisePart = 0;
+  flipDirection = dir;
   $("#page").scrollTop = 0;
   ACT.goEx({ dataset: { i: String(n) } });
-  IWDIR = 0;
+  flipDirection = 0;
 }
 
 // the bar and its dots live outside the page, so nothing on the page can move them off the bottom
-function iwPortal() {
+function moveBarOutside() {
   let f = document.getElementById("iwfix");
   const pg = document.getElementById("page"),
     w = PAGE && PAGE.kind === "log" && pg ? pg.querySelector(".iw") : null;
@@ -580,28 +588,28 @@ function iwPortal() {
 }
 
 // the big muscle pictures of today's workout load once, up front
-let IWPRE = "";
+let preloadedFor = "";
 
 // Pictures: keep the preloaded ones alive and decoded, so every exercise opens ready
-const IWPIMG = [];
-function iwPreload(s) {
-  if (!s || IWPRE === s.id) return;
-  IWPRE = s.id;
-  IWPIMG.length = 0;
+const preloadedPictures = [];
+function preloadPictures(s) {
+  if (!s || preloadedFor === s.id) return;
+  preloadedFor = s.id;
+  preloadedPictures.length = 0;
   s.items.forEach(it => {
     const im = new Image();
     im.decoding = "async";
     try {
       im.fetchPriority = "high";
     } catch (_) {}
-    im.src = iwHero(it.ex);
-    IWPIMG.push(im);
+    im.src = heroPicture(it.ex);
+    preloadedPictures.push(im);
     if (im.decode) im.decode().catch(() => {});
   });
 }
 ACT.goEx = el => {
-  kpClose(true);
-  LOGI = +el.dataset.i;
+  closeSetPad(true);
+  openExercise = +el.dataset.i;
   haptic();
   $("#page").scrollTop = 0;
   renderPage();
@@ -609,13 +617,13 @@ ACT.goEx = el => {
 const tallThumb = id => thumbFor(id);
 
 // Ticks: any tick or untick plays its own animation, forward or back
-const iwCkOn = r => !!r && (r.classList.contains("iwd") || r.classList.contains("done"));
+const isTicked = r => !!r && (r.classList.contains("iwd") || r.classList.contains("done"));
 document.addEventListener(
   "click",
   e => {
     const b = e.target.closest(".ck[data-a]");
     if (!b) return;
-    const was = iwCkOn(b.closest(".iw-row")),
+    const was = isTicked(b.closest(".iw-row")),
       sel =
         '.ck[data-a="' +
         b.dataset.a +
@@ -628,7 +636,7 @@ document.addEventListener(
       requestAnimationFrame(() => {
         const nb = document.querySelector(sel);
         if (!nb) return;
-        const now = iwCkOn(nb.closest(".iw-row"));
+        const now = isTicked(nb.closest(".iw-row"));
         if (now === was) return;
         nb.classList.remove("pop", "unpop");
         void nb.offsetWidth;
@@ -640,7 +648,7 @@ document.addEventListener(
 );
 
 // A set ticked: the circle pops and a ring of the day colour ripples out
-function iwPop(b) {
+function popTick(b) {
   if (!b) return;
   b.classList.remove("pop");
   void b.offsetWidth;
@@ -649,30 +657,30 @@ function iwPop(b) {
 
 // open on the warm-up until a set is logged or the warm-up is done
 // Which exercise is on screen: -1 warm-up, 0.. the exercises, items.length cool-down. Kept on the phone, so NitFit opens where he was.
-function pickLogi(s) {
-  if (LOGI != null && IWLS != null && IWLS !== s.id) LOGI = null;
-  if (LOGI == null)
+function pickOpenExercise(s) {
+  if (openExercise != null && OPEN_EXERCISE_KEY != null && OPEN_EXERCISE_KEY !== s.id) openExercise = null;
+  if (openExercise == null)
     try {
-      const v = localStorage.getItem(iwLogiKey(s));
-      if (v != null && +v >= -1 && +v <= s.items.length) LOGI = +v;
+      const v = localStorage.getItem(openExerciseFor(s));
+      if (v != null && +v >= -1 && +v <= s.items.length) openExercise = +v;
     } catch (_) {}
-  let i = LOGI;
+  let i = openExercise;
   if (i == null || i < -1 || i > s.items.length) {
-    if (!sessionSets(s.id).length && !iwPhDone(s, "w")) i = -1;
+    if (!sessionSets(s.id).length && !phaseIsDone(s, "w")) i = -1;
     else {
       i = s.items.findIndex((_, k) => !exDone(s, k));
       if (i < 0) i = s.items.length;
     }
   }
-  IWLS = s.id;
+  OPEN_EXERCISE_KEY = s.id;
   try {
-    if (localStorage.getItem(iwLogiKey(s)) !== String(i)) localStorage.setItem(iwLogiKey(s), String(i));
+    if (localStorage.getItem(openExerciseFor(s)) !== String(i)) localStorage.setItem(openExerciseFor(s), String(i));
   } catch (_) {}
   return i;
 }
 ACT.iwGo = el => {
   closeSheet();
-  iwResume(activeSession());
-  IWPG = 0;
+  resumeIfPaused(activeSession());
+  exercisePart = 0;
   ACT.goEx(el);
 };

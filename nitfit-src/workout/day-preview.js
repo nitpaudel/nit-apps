@@ -2,13 +2,13 @@
 
 // Apple Fitness style: big title, a stat grid, the muscles, then every exercise of the day in one list.
 // Text and drawn icons only, so the whole page is there the moment it opens.
-function vPreview(dk) {
+function dayPreviewHtml(dk) {
   const d = today(),
     items = itemsForDay(dk, d),
     lab = ssLabels(items),
     wk = programWeek(d),
-    kind = iwKindDk(dk) || "chest",
-    C = IWC[kind];
+    kind = kindOfDayKey(dk) || "chest",
+    C = KIND_COLORS[kind];
   const mus = {};
   let sets = 0;
   items.forEach(it => {
@@ -19,7 +19,7 @@ function vPreview(dk) {
   const mins = 10 + Math.round(items.reduce((a, it) => a + it.n * (((getEx(it.ex) || {}).rest || 90) + 45), 0) / 60) + 5;
   const act = activeSession(),
     mine = act && act.dayKey === dk,
-    art = w7img(dk);
+    art = dayPictureSrc(dk);
   const wd = new Date().toLocaleDateString("en-US", { weekday: "long" });
   let h = '<div class="dp kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
   h +=
@@ -79,7 +79,7 @@ function vPreview(dk) {
       '"><span class="dp-n">' +
       tag +
       '</span><span class="dp-t"><b>' +
-      esc(iwNmS(ex.n, 30)) +
+      esc(shortName(ex.n, 30)) +
       "</b><span>" +
       esc(tagsOf(it.ex).slice(0, 2).join(", ")) +
       "</span></span>" +
@@ -100,11 +100,15 @@ function vPreview(dk) {
         : '<button class="dp-btn soft" data-a="resume">Resume ' + esc(act.name) + "</button>"
       : '<button class="dp-btn" data-a="start" data-day="' + dk + '">Start Workout</button>') +
     "</div></div>";
-  return n6dye(h, PAGE);
+  return dyeCard(h, PAGE);
 }
 ACT.addExDay = el => {
-  PENDING = { kind: "add", i: null, day: el.dataset.day };
-  openSheet("Add Exercise", "Adds it to " + DAYS[el.dataset.day].name, pickerHtml("picked"), { tall: true, ios: true, right: XP_PLUS });
+  pendingPick = { kind: "add", i: null, day: el.dataset.day };
+  openSheet("Add Exercise", "Adds it to " + DAYS[el.dataset.day].name, pickerHtml("picked"), {
+    tall: true,
+    ios: true,
+    right: NEW_EXERCISE_BUTTON,
+  });
 };
 ACT.prevMenu = el => {
   const dk = el.dataset.day;

@@ -1,14 +1,14 @@
-// One record per day, worked out from the log (LV_D), and from it the graphs of Sets, Exercises, Workouts, every muscle and
-// Scale weight. lvSync() does it all, once per change.
+// One record per day, worked out from the log (daysFromLog), and from it the graphs of Sets, Exercises, Workouts, every muscle and
+// Scale weight. syncDayRecords() does it all, once per change.
 
-const LV_KIND = dk => (/^chest/.test(dk) ? "c" : /^back/.test(dk) ? "b" : /^legs/.test(dk) ? "l" : "");
-const LV_THUMB = {
+const dayKindOf = dk => (/^chest/.test(dk) ? "c" : /^back/.test(dk) ? "b" : /^legs/.test(dk) ? "l" : "");
+const KIND_PICTURES = {
   c: "pictures/workouts-small/chest.webp",
   b: "pictures/workouts-small/back.webp",
   l: "pictures/workouts-small/legs-front.webp",
   lB: "pictures/workouts-small/legs-back.webp",
 };
-const LV_MUS = {
+const MUSCLE_KEYS = {
   Biceps: "biceps",
   Calves: "calves",
   Chest: "chest",
@@ -36,14 +36,14 @@ const LV_MUS = {
   "Upper Abs": "abs",
   Obliques: "abs",
 };
-const LV_SAB = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
-  LV_MAB = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-let LV_SIG = "";
+const DAYS_SHORT = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+  MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+let syncedState = "";
 
 // The log, one record per day
-function lvDays() {
+function trainingDays() {
   const days = {},
-    T = N4TODAY;
+    T = TODAY;
   Object.values(S.sets).forEach(x => {
     if (x.w || !x.d || x.d > T) return;
     const s = S.sessions[x.sessionId];
@@ -54,21 +54,21 @@ function lvDays() {
   return days;
 }
 
-// what is worked out from the log is kept until the log changes. LVM.x(key, fn): one answer per key
-const LVM = { e: null, n: -1, s: null, m: {} };
-function lvMemo(k, fn) {
-  if (LVM.e !== EV || LVM.n !== EV.length || LVM.s !== S.sets) {
-    LVM.e = EV;
-    LVM.n = EV.length;
-    LVM.s = S.sets;
-    LVM.m = {};
+// what is worked out from the log is kept until the log changes. memo.x(key, fn): one answer per key
+const memo = { e: null, n: -1, s: null, m: {} };
+function makeMemo(k, fn) {
+  if (memo.e !== EV || memo.n !== EV.length || memo.s !== S.sets) {
+    memo.e = EV;
+    memo.n = EV.length;
+    memo.s = S.sets;
+    memo.m = {};
   }
-  const m = LVM.m;
+  const m = memo.m;
   return k in m ? m[k] : (m[k] = fn());
 }
 
 // an object whose fields are worked out the first time someone reads them
-function lvLazy(o, k, fn) {
+function lazyField(o, k, fn) {
   Object.defineProperty(o, k, {
     configurable: true,
     enumerable: true,
@@ -80,11 +80,11 @@ function lvLazy(o, k, fn) {
   });
   return o;
 }
-const lvMins = s => lvMemo("min" + s.id, () => sesMins(s)); // first set to last set (sesTime in workout/plan.js)
-const lvExName = id => lvMemo("nm" + id, () => (getEx(id) || {}).n || id);
-const lvSesName = s => s.name || (DAYS[s.dayKey] || {}).name || "Workout";
+const sessionMinutes = s => makeMemo("min" + s.id, () => sesMins(s)); // first set to last set (sesTime in workout/plan.js)
+const exerciseName = id => makeMemo("nm" + id, () => (getEx(id) || {}).n || id);
+const sessionName = s => s.name || (DAYS[s.dayKey] || {}).name || "Workout";
 
-function lvSync() {
+function syncDayRecords() {
   const sig =
     Object.keys(S.sets).length +
     ":" +
@@ -93,18 +93,19 @@ function lvSync() {
     Object.keys(S.weights).length +
     ":" +
     (EV.length ? EV[EV.length - 1].id : "");
-  if (sig === LV_SIG) return;
-  LV_SIG = sig;
-  const D = lvDays(),
-    T = N4TODAY;
+  if (sig === syncedState) return;
+  syncedState = sig;
+  const D = trainingDays(),
+    T = TODAY;
   // 1) training fields of each day (the steps and kcal of the sample day stay)
-  Object.keys(N4DAY).forEach(d => {
-    const r = N4DAY[d];
+  Object.keys(dayRecords).forEach(d => {
+    const r = dayRecords[d];
     Object.assign(r, { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0 });
     delete r.pl;
   });
   Object.keys(D).forEach(d => {
-    const r = (N4DAY[d] = N4DAY[d] || (DEMO ? { k: 300, kt: 1100, st: 4000, di: 2.9, el: 10 } : { k: 0, kt: 0, st: 0, di: 0, el: 0 })),
+    const r = (dayRecords[d] =
+        dayRecords[d] || (DEMO ? { k: 300, kt: 1100, st: 4000, di: 2.9, el: 10 } : { k: 0, kt: 0, st: 0, di: 0, el: 0 })),
       day = D[d],
       ses = Object.values(day.ses);
     const per = {};
@@ -115,10 +116,10 @@ function lvSync() {
     const plan = main && main.items ? main.items.reduce((a, it) => a + (it.n || it.sets || 0), 0) : 0;
     r.s = day.sets.length;
     r.x = Object.values(per).sort((a, b) => b - a);
-    r.t = main ? LV_KIND(main.dayKey || "") : "";
-    r.n = main ? lvSesName(main) : "";
+    r.t = main ? dayKindOf(main.dayKey || "") : "";
+    r.n = main ? sessionName(main) : "";
     r.h = main ? new Date(sesTime(main).a).getHours() : 7;
-    r.m = ses.reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0);
+    r.m = ses.reduce((a, s) => a + sessionMinutes(s, sessionSets(s.id)), 0);
     // the real Training score (rulebook T72): sets 45, exercises 25, effort 15, records 10, extra 5. The 95 cap is gone.
     const sc = brainDayScore(d);
     r.f = sc ? sc.total / 100 : plan ? Math.min(1, r.s / plan) : Math.min(1, r.s / 18);
@@ -128,46 +129,46 @@ function lvSync() {
   if (!DEMO) {
     const ks = Object.keys(D).sort();
     if (ks.length)
-      for (let d = ks[0]; d <= T; d = n4add(d, 1))
-        if (!N4DAY[d]) N4DAY[d] = { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0, k: 0, kt: 0, st: 0, di: 0, el: 0 };
+      for (let d = ks[0]; d <= T; d = shiftDay(d, 1))
+        if (!dayRecords[d]) dayRecords[d] = { f: 0, s: 0, x: [], t: "", n: "", h: 0, m: 0, k: 0, kt: 0, st: 0, di: 0, el: 0 };
   }
   const dk = brainQueue(T, 1)[0],
-    tr = N4DAY[T];
-  if (tr && !tr.s && dk && planFor(dk).length) tr.pl = { t: LV_KIND(dk), x: planFor(dk).length };
+    tr = dayRecords[T];
+  if (tr && !tr.s && dk && planFor(dk).length) tr.pl = { t: dayKindOf(dk), x: planFor(dk).length };
   // 2) the exercise log the muscle cards and streak read (by name, like the old sample)
-  Object.keys(N4XH).forEach(k => delete N4XH[k]);
-  Object.keys(N4XMUS).forEach(k => delete N4XMUS[k]);
+  Object.keys(setsByExercise).forEach(k => delete setsByExercise[k]);
+  Object.keys(musclesByExercise).forEach(k => delete musclesByExercise[k]);
   const byEx = {};
   Object.keys(D)
     .sort()
     .forEach(d =>
       D[d].sets.forEach(x => {
-        const nm = lvExName(x.exId);
+        const nm = exerciseName(x.exId);
         ((byEx[nm] = byEx[nm] || {})[d] = byEx[nm][d] || []).push(x);
       })
     );
   Object.keys(byEx).forEach(nm => {
-    N4XH[nm] = Object.keys(byEx[nm])
+    setsByExercise[nm] = Object.keys(byEx[nm])
       .sort()
       .map(d => [d, byEx[nm][d].map(x => (x.kg || 0) + "x" + x.reps).join(",")]);
     const id = byEx[nm][Object.keys(byEx[nm])[0]][0].exId,
       f = FOCUS[id] || [(getEx(id) || {}).m],
       mm = {};
     f.forEach((m, i) => {
-      const k = LV_MUS[m];
+      const k = MUSCLE_KEYS[m];
       if (k && mm[k] == null) mm[k] = i ? 0.5 : 1;
     });
-    N4XMUS[nm] = mm;
+    musclesByExercise[nm] = mm;
   });
-  N4HIST = null;
-  W5D = null;
+  exerciseHistoryCache = null;
+  weekStatsCache = null;
   // 3) the inside pages
-  lvPages(D);
-  lvScale();
+  fillGraphPages(D);
+  fillScalePage();
 }
 
-// D W M 6M Y ranges, the shape n4inner() draws
-function lvNice(v) {
+// D W M 6M Y ranges, the shape graphPageBody() draws
+function niceMax(v) {
   if (v <= 4) return 4;
   const p = Math.pow(10, Math.floor(Math.log10(v))),
     m = [1, 2, 2.5, 4, 5, 8, 10].find(q => q * p >= v);
@@ -175,41 +176,41 @@ function lvNice(v) {
   if (n % 2) n += 1;
   return n;
 }
-function lvRange(kind, bars, bw, vl, xl, tips, value, extra) {
-  const mx = lvNice(Math.max(1, ...bars) * 1.12);
+function barRange(kind, bars, bw, vl, xl, tips, value, extra) {
+  const mx = niceMax(Math.max(1, ...bars) * 1.12);
   return Object.assign(
-    { kind: "bars", label: "Total", value: n4fmt(value), bars, max: mx, ticks: [0, mx / 2, mx], bw, vl, xl, tips },
+    { kind: "bars", label: "Total", value: fmtNumber(value), bars, max: mx, ticks: [0, mx / 2, mx], bw, vl, xl, tips },
     extra || {}
   );
 }
-function lvBuckets(mon) {
-  const T = N4TODAY,
-    td = n4dt(T),
-    w0 = n4add(T, -((td.getDay() + 7 - mon) % 7));
-  const week = [...Array(7)].map((_, i) => n4add(w0, i));
-  const month = [...Array(30)].map((_, i) => n4add(T, i - 29));
+function rangeBuckets(mon) {
+  const T = TODAY,
+    td = dateOf(T),
+    w0 = shiftDay(T, -((td.getDay() + 7 - mon) % 7));
+  const week = [...Array(7)].map((_, i) => shiftDay(w0, i));
+  const month = [...Array(30)].map((_, i) => shiftDay(T, i - 29));
   const y = td.getFullYear(),
     yr = [...Array(12)].map((_, i) => y + "-" + String(i + 1).padStart(2, "0"));
-  return lvLazy({ T, week, month, yr }, "six", () => n4months(6, mon));
+  return lazyField({ T, week, month, yr }, "six", () => monthsInWeeks(6, mon));
 }
 
 // minutes as Apple writes them: 43MIN, 3HR 24MIN, 142HR
 // 3H 33M, short enough to stand beside the count
-const n4hm = m => {
+const hoursMinutesHtml = m => {
   m = Math.round(m);
   const h = Math.floor(m / 60),
     r = m % 60;
   return h >= 100
-    ? n4fmt(Math.round(m / 60)) + "<small>h</small>"
+    ? fmtNumber(Math.round(m / 60)) + "<small>h</small>"
     : (h ? h + "<small>h</small>" : "") + (r || !h ? (h ? " " : "") + r + "<small>m</small>" : "");
 };
 
 // per page: what a day adds (v), how the heading counts (head), the unit of a bar when you pick it (pu)
 // every range and every list under a graph is made when it is first opened. Before, all 15 pages with all their
 // lists were made again at each start and after each set, which was most of the wait when the app opened.
-function lvPage(key, unit, dayV0, headOf, opts) {
-  const D = LV_D,
-    P = N4P[key];
+function fillGraphPage(key, unit, dayV0, headOf, opts) {
+  const D = daysFromLog,
+    P = HOME_PAGES[key];
   const DV = {},
     dayV = d => (d in DV ? DV[d] : (DV[d] = dayV0(d)));
   const R = {},
@@ -217,8 +218,8 @@ function lvPage(key, unit, dayV0, headOf, opts) {
     avgT = (v, u) => (o.hours && u === "hr" ? v.toFixed(1) + " hr" : o.mins ? v.toFixed(1) + " min" : v.toFixed(1));
   const sum = ds => ds.reduce((a, d) => a + dayV(d), 0),
     heads = ds => headOf(ds);
-  const tm = ds => (o.hours ? { side: ["Time", n4hm(sum(ds))] } : {}); // the bars are time, so the time stands beside the count
-  const first = Object.keys(D).reduce((a, d) => (a && a < d ? a : d), "") || N4TODAY,
+  const tm = ds => (o.hours ? { side: ["Time", hoursMinutesHtml(sum(ds))] } : {}); // the bars are time, so the time stands beside the count
+  const first = Object.keys(D).reduce((a, d) => (a && a < d ? a : d), "") || TODAY,
     avg = (bars, label, u, f0, to0) => {
       // f0, to0: only days (or months) that have already happened count
       const from =
@@ -233,10 +234,10 @@ function lvPage(key, unit, dayV0, headOf, opts) {
       return { v, label, text: avgT(v, u) + " a " + (/^D/.test(label) ? "day" : /^W/.test(label) ? "week" : "month"), from };
     }; // the number says what it is, "15.7 a week"
   [0, 1].forEach(mon => {
-    const B = lvBuckets(mon),
+    const B = rangeBuckets(mon),
       sfx = mon ? "_m" : "",
       T = B.T,
-      td = n4dt(T);
+      td = dateOf(T);
     // D: by hour today
     const dayR = d => {
       const hb = Array(24).fill(0);
@@ -245,7 +246,7 @@ function lvPage(key, unit, dayV0, headOf, opts) {
         hb[h] += o.hourV ? o.hourV(x) : 1;
       });
       if (o.hourFix) o.hourFix(hb, d);
-      return lvRange(
+      return barRange(
         "D",
         hb,
         0.7,
@@ -256,25 +257,25 @@ function lvPage(key, unit, dayV0, headOf, opts) {
           { x: 0.5, t: "12 PM" },
           { x: 0.75, t: "6 PM" },
         ],
-        [...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)),
+        [...Array(24)].map((_, h) => hourName(h) + " to " + hourName((h + 1) % 24)),
         heads([d]),
-        Object.assign(tm([d]), d === T ? {} : { label: lvDay(d) }, o.pu ? { pu: "min" } : {})
+        Object.assign(tm([d]), d === T ? {} : { label: longDayName(d) }, o.pu ? { pu: "min" } : {})
       );
     };
     if (!mon) {
-      lvLazy(R, "D", () => dayR(T));
+      lazyField(R, "D", () => dayR(T));
       P.i.dayR = dayR;
     }
     // W
-    lvLazy(R, "W" + sfx, () => {
+    lazyField(R, "W" + sfx, () => {
       const wv = B.week.map(d => (d > T ? 0 : dayV(d)));
-      return lvRange(
+      return barRange(
         "W",
         wv,
         0.7,
         [...Array(8)].map((_, i) => i / 7),
-        B.week.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })),
-        B.week.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
+        B.week.map((d, i) => ({ x: i / 7, t: DAYS_SHORT[dateOf(d).getDay()], on: d === T })),
+        B.week.map(d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]),
         heads(B.week.filter(d => d <= T)),
         Object.assign(
           tm(B.week.filter(d => d <= T)),
@@ -295,35 +296,35 @@ function lvPage(key, unit, dayV0, headOf, opts) {
       );
     }); // Average works on W too
     // M: the last 30 days
-    lvLazy(R, "M" + sfx, () => {
+    lazyField(R, "M" + sfx, () => {
       const mb = B.month.map(dayV),
-        five = n4five(B.month);
-      return lvRange(
+        five = fiveColumns(B.month);
+      return barRange(
         "M",
         mb,
         0.66,
         five.vl,
         five.xl,
-        B.month.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
+        B.month.map(d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]),
         heads(B.month),
         Object.assign(tm(B.month), { avg: avg(mb, "Daily average", "min") }, o.pu ? { pu: "min" } : {})
       );
     });
     // 6M: this month and the five before it, week by week
-    lvLazy(R, "6M" + sfx, () => {
+    lazyField(R, "6M" + sfx, () => {
       const G = B.six,
         wb = G.g.map(q => {
           const ds = q.filter(d => d <= T);
           const v = sum(ds);
           return o.hours ? Math.round((v / 60) * 100) / 100 : v;
         });
-      return lvRange(
+      return barRange(
         "6M",
         wb,
         0.66,
         G.vl,
         G.xl,
-        G.g.map(q => "Week of " + n4dt(q[0]).getDate() + " " + LV_MAB[n4dt(q[0]).getMonth()]),
+        G.g.map(q => "Week of " + dateOf(q[0]).getDate() + " " + MONTHS_SHORT[dateOf(q[0]).getMonth()]),
         heads(G.g.flat().filter(d => d <= T)),
         Object.assign(
           tm(G.g.flat().filter(d => d <= T)),
@@ -333,19 +334,19 @@ function lvPage(key, unit, dayV0, headOf, opts) {
       );
     });
     if (!mon)
-      lvLazy(R, "Y", () => {
+      lazyField(R, "Y", () => {
         const yd = m => Object.keys(D).filter(d => d.slice(0, 7) === m);
         const yb = B.yr.map(m => {
           const v = sum(yd(m));
           return o.hours ? Math.round((v / 60) * 100) / 100 : v;
         });
-        return lvRange(
+        return barRange(
           "Y",
           yb,
           0.62,
           [...Array(13)].map((_, i) => i / 12),
-          B.yr.map((m, i) => ({ x: i / 12, t: N4MON[i][0] })),
-          B.yr.map((m, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()),
+          B.yr.map((m, i) => ({ x: i / 12, t: MONTHS[i][0] })),
+          B.yr.map((m, i) => MONTHS[i].slice(0, 3) + " " + td.getFullYear()),
           heads(B.yr.flatMap(yd)),
           Object.assign(
             tm(B.yr.flatMap(yd)),
@@ -363,17 +364,17 @@ function lvPage(key, unit, dayV0, headOf, opts) {
     P.i.dayBelow = d => o.below(d);
   }
 }
-const lvDay = d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()];
-let LV_D = {};
-function lvPages(D) {
-  LV_D = D;
+const longDayName = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()];
+let daysFromLog = {};
+function fillGraphPages(D) {
+  daysFromLog = D;
   const setsOf = d => (D[d] ? D[d].sets.length : 0),
     exOf = d => (D[d] ? new Set(D[d].sets.map(x => x.exId)).size : 0);
   const sesOf = d => (D[d] ? Object.values(D[d].ses) : []),
-    minsOf = d => sesOf(d).reduce((a, s) => a + lvMins(s, sessionSets(s.id)), 0);
-  lvPage("n4sets", "sets", setsOf, ds => ds.reduce((a, d) => a + setsOf(d), 0), { below: d => lvBelow("sets", null, d) });
-  lvPage("n4ex", "exercises", exOf, ds => ds.reduce((a, d) => a + exOf(d), 0), {
-    below: d => lvBelow("ex", null, d),
+    minsOf = d => sesOf(d).reduce((a, s) => a + sessionMinutes(s, sessionSets(s.id)), 0);
+  fillGraphPage("n4sets", "sets", setsOf, ds => ds.reduce((a, d) => a + setsOf(d), 0), { below: d => listsBelow("sets", null, d) });
+  fillGraphPage("n4ex", "exercises", exOf, ds => ds.reduce((a, d) => a + exOf(d), 0), {
+    below: d => listsBelow("ex", null, d),
     hourV: () => 0, // an hour's bar counts the exercises you started then, not their sets
     hourFix: (hb, d) => {
       const seen = {};
@@ -387,38 +388,38 @@ function lvPages(D) {
         });
     },
   });
-  lvPage("n4workouts", "workouts", minsOf, ds => ds.reduce((a, d) => a + sesOf(d).length, 0), {
+  fillGraphPage("n4workouts", "workouts", minsOf, ds => ds.reduce((a, d) => a + sesOf(d).length, 0), {
     pu: 1,
     hours: 1,
     mins: 1,
     hourV: () => 0,
     hourFix: (hb, T) =>
       sesOf(T).forEach(s => {
-        hb[new Date(sesTime(s).a).getHours()] += lvMins(s, sessionSets(s.id));
+        hb[new Date(sesTime(s).a).getHours()] += sessionMinutes(s, sessionSets(s.id));
       }),
-    below: d => lvBelow("work", null, d),
+    below: d => listsBelow("work", null, d),
   });
   // one page for each muscle you can track: sets that hit it (main muscle 1, helper muscle half)
-  const mw = x => N4XMUS[lvExName(x.exId)] || {},
+  const mw = x => musclesByExercise[exerciseName(x.exId)] || {},
     r1 = v => Math.round(v * 2) / 2;
-  Object.keys(N4MUS).forEach(k => {
+  Object.keys(MUSCLE_NAMES).forEach(k => {
     const key = "n4m_" + k,
       of = d => r1(D[d] ? D[d].sets.reduce((a, x) => a + (brainSetCounts(x) ? mw(x)[k] || 0 : 0), 0) : 0); // hard sets only (T1)
-    N4P[key] = n4graph(N4MUS[k], "n4-k-body", "sets");
-    lvPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), {
+    HOME_PAGES[key] = graphPage(MUSCLE_NAMES[k], "n4-k-body", "sets");
+    fillGraphPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), {
       hourV: x => (brainSetCounts(x) ? mw(x)[k] || 0 : 0),
-      below: d => lvBelow("mus", k, d),
+      below: d => listsBelow("mus", k, d),
     });
   });
 }
 
 // ---------- Scale weight ----------
-function lvScale() {
-  const P = N4P.n4scale;
-  const m = n4wmap(),
-    T = N4TODAY,
-    td = n4dt(T),
-    mon = n4wsd(),
+function fillScalePage() {
+  const P = HOME_PAGES.n4scale;
+  const m = weightByDay(),
+    T = TODAY,
+    td = dateOf(T),
+    mon = weekStartDay(),
     R = {};
   const keys = Object.keys(m)
       .filter(k => k <= T)
@@ -426,7 +427,11 @@ function lvScale() {
     last = keys[keys.length - 1],
     lv = last ? m[last] : 0;
   const lbl =
-    last === T ? "Today" : last ? LV_SAB[n4dt(last).getDay()] + " " + n4dt(last).getDate() + " " + LV_MAB[n4dt(last).getMonth()] : "Today";
+    last === T
+      ? "Today"
+      : last
+        ? DAYS_SHORT[dateOf(last).getDay()] + " " + dateOf(last).getDate() + " " + MONTHS_SHORT[dateOf(last).getMonth()]
+        : "Today";
   const trail = vals =>
     vals.map((v, i) => {
       if (!v) return 0;
@@ -473,32 +478,32 @@ function lvScale() {
     const v = ds.map(d => m[d]).filter(x => x != null);
     return v.length ? Math.round((v.reduce((a, b) => a + b, 0) / v.length) * 10) / 10 : 0;
   };
-  const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)),
-    wk = [...Array(7)].map((_, i) => n4add(T, i - 6)); // W is the last 7 days, so a new week never starts empty
+  const w0 = shiftDay(T, -((td.getDay() + 7 - mon) % 7)),
+    wk = [...Array(7)].map((_, i) => shiftDay(T, i - 6)); // W is the last 7 days, so a new week never starts empty
   const W = mk(
     wk.map(d => (d > T ? 0 : m[d] || 0)),
-    wk.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })),
+    wk.map((d, i) => ({ x: i / 7, t: DAYS_SHORT[dateOf(d).getDay()], on: d === T })),
     [...Array(8)].map((_, i) => i / 7),
-    wk.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
+    wk.map(d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]),
     wk[0],
     7
   );
-  const mo = [...Array(30)].map((_, i) => n4add(T, i - 29));
+  const mo = [...Array(30)].map((_, i) => shiftDay(T, i - 29));
   const M = mk(
     mo.map(d => m[d] || 0),
-    n4five(mo).xl,
-    n4five(mo).vl,
-    mo.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
+    fiveColumns(mo).xl,
+    fiveColumns(mo).vl,
+    mo.map(d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]),
     mo[0],
     30
   );
-  const G = n4months(6, mon),
+  const G = monthsInWeeks(6, mon),
     H = Object.assign(
       mk(
         G.g.map(mean),
         G.xl,
         G.vl,
-        G.g.map(q => "Week of " + n4dt(q[0]).getDate() + " " + LV_MAB[n4dt(q[0]).getMonth()]),
+        G.g.map(q => "Week of " + dateOf(q[0]).getDate() + " " + MONTHS_SHORT[dateOf(q[0]).getMonth()]),
         G.from,
         G.g.length
       ),
@@ -507,9 +512,9 @@ function lvScale() {
   const yr = [...Array(12)].map((_, i) => td.getFullYear() + "-" + String(i + 1).padStart(2, "0"));
   const Y = mk(
     yr.map(y => mean(keys.filter(k => k.slice(0, 7) === y))),
-    yr.map((y, i) => ({ x: i / 12, t: N4MON[i][0] })),
+    yr.map((y, i) => ({ x: i / 12, t: MONTHS[i][0] })),
     [...Array(13)].map((_, i) => i / 12),
-    yr.map((y, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()),
+    yr.map((y, i) => MONTHS[i].slice(0, 3) + " " + td.getFullYear()),
     yr[0] + "-01",
     td.getMonth() + td.getDate() / new Date(td.getFullYear(), td.getMonth() + 1, 0).getDate()
   );
@@ -518,20 +523,20 @@ function lvScale() {
     R[k + "_m"] = R[k];
   });
   P.i.ranges = R;
-  LV_SCALE = M;
+  scaleMonth = M;
   const B = (P.i.below = {});
-  ["W", "M", "6M", "Y"].forEach(r => lvLazy(B, r, () => lvWgBelow(r, m, wk, keys)));
-  lvLazy(B, "all", () => B.W);
+  ["W", "M", "6M", "Y"].forEach(r => lazyField(B, r, () => weighInLists(r, m, wk, keys)));
+  lazyField(B, "all", () => B.W);
 }
 
 // a new day: the app can stay open for days on a phone, so at midnight (or when it comes back to the front) it starts fresh,
 // but never in the middle of a workout or while a sheet or the keyboard is open
-function lvNewDay() {
+function reloadOnNewDay() {
   if (
-    today() === N4TODAY ||
-    E6 ||
-    H6 ||
-    A6 ||
+    today() === TODAY ||
+    editing ||
+    holdMenu ||
+    cardSheet ||
     activeSession() ||
     ($("#sheet") && $("#sheet").classList.contains("on")) ||
     $("#n4cal") ||
@@ -541,25 +546,25 @@ function lvNewDay() {
   location.reload();
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") lvNewDay();
+  if (document.visibilityState === "visible") reloadOnNewDay();
 });
-setInterval(lvNewDay, 20000);
+setInterval(reloadOnNewDay, 20000);
 
 // the big paintings know Chest and Abs only, not their parts
-const LV_W5M = { "Upper Chest": "Chest", "Mid Chest": "Chest", "Lower Chest": "Chest", "Lower Abs": "Abs", "Upper Abs": "Abs" };
+const BODY_MASK_OF = { "Upper Chest": "Chest", "Mid Chest": "Chest", "Lower Chest": "Chest", "Lower Abs": "Abs", "Upper Abs": "Abs" };
 
 // His weeks, for the Streak and Strength cards: { weeks: [{ s: first day, e: last day, n: workouts }], lifts: { exercise id: on how many days }, streak }
 // Made once and kept until a set is added or the day changes.
-let W5D = null;
-function w5data() {
-  const key = N4TODAY + n4c().wkStart + ":" + Object.keys(S.sets).length;
-  if (W5D && W5D.key === key) return W5D;
-  const D = lvDays(),
-    first = Object.keys(D).sort()[0] || N4TODAY,
+let weekStatsCache = null;
+function weekStats() {
+  const key = TODAY + homeSettings().wkStart + ":" + Object.keys(S.sets).length;
+  if (weekStatsCache && weekStatsCache.key === key) return weekStatsCache;
+  const D = trainingDays(),
+    first = Object.keys(D).sort()[0] || TODAY,
     weeks = [],
     lifts = {};
-  for (let ws = w5weekStart(first); ws <= N4TODAY; ws = addDays(ws, 7)) weeks.push({ s: ws, e: addDays(ws, 6), n: 0 });
-  for (let d = weeks[0].s; d <= N4TODAY; d = addDays(d, 1)) {
+  for (let ws = weekStartDate(first); ws <= TODAY; ws = addDays(ws, 7)) weeks.push({ s: ws, e: addDays(ws, 6), n: 0 });
+  for (let d = weeks[0].s; d <= TODAY; d = addDays(d, 1)) {
     const W = weeks[Math.floor(daysBetween(weeks[0].s, d) / 7)],
       r = D[d];
     if (!W || !r) continue;
@@ -572,16 +577,16 @@ function w5data() {
   const need = brainStreakNeed();
   for (let i = weeks.length - 1; i >= 0; i--) {
     if (weeks[i].n >= need) streak++;
-    else if (i < weeks.length - 1 && !n7wkoff(weeks[i].s)) break;
+    else if (i < weeks.length - 1 && !weekHasPause(weeks[i].s)) break;
   } // a streak week = at least 5 of 6 sessions (T73)
-  return (W5D = { key, weeks, lifts, streak });
+  return (weekStatsCache = { key, weeks, lifts, streak });
 }
 
-const N4X =
+const sampleExerciseMuscles =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 
-// The history of every exercise, by its name, read once from N4XH
-const N4XMUS = {
+// The history of every exercise, by its name, read once from setsByExercise
+const musclesByExercise = {
   "Back squat": { quads: 1, glutes: 1 },
   "Leg press": { quads: 1, glutes: 0.5 },
   "Romanian deadlift": { hams: 1, glutes: 1 },
@@ -599,20 +604,20 @@ const N4XMUS = {
   "Incline dumbbell curl": { biceps: 1, forearms: 0.5 },
   "Preacher curl": { biceps: 1, forearms: 0.5 },
 };
-let N4HIST = null;
-function n4hist() {
-  if (N4HIST) return N4HIST;
+let exerciseHistoryCache = null;
+function exerciseHistory() {
+  if (exerciseHistoryCache) return exerciseHistoryCache;
   const day = {},
     mus7 = {},
     mus26 = {},
     best = {},
     first = {},
     nSess = {};
-  const t7 = n4add(N4TODAY, -6),
-    t26 = n4add(N4TODAY, -181);
-  for (const name in N4XH)
-    for (const [d, s] of N4XH[name]) {
-      if (d > N4TODAY) continue;
+  const t7 = shiftDay(TODAY, -6),
+    t26 = shiftDay(TODAY, -181);
+  for (const name in setsByExercise)
+    for (const [d, s] of setsByExercise[name]) {
+      if (d > TODAY) continue;
       const sets = s.split(","),
         n = sets.length,
         kg = Math.max(...sets.map(x => +x.split("x")[0]));
@@ -620,7 +625,7 @@ function n4hist() {
       nSess[name] = (nSess[name] || 0) + 1;
       if (!first[name]) first[name] = { d, kg, r: +sets[0].split("x")[1] };
       if (!best[name] || kg > best[name].kg) best[name] = { d, kg };
-      const mm = N4XMUS[name] || {};
+      const mm = musclesByExercise[name] || {};
       for (const m in mm) {
         if (d >= t7) mus7[m] = (mus7[m] || 0) + n * mm[m];
         if (d >= t26) mus26[m] = (mus26[m] || 0) + n * mm[m];
@@ -628,17 +633,17 @@ function n4hist() {
     }
   const days = Object.keys(day).sort();
   let streak = 0,
-    w = n4mon0(N4TODAY); // first day of this week
-  if (!days.some(d => d >= w)) w = n4add(w, -7);
-  while (days.some(d => d >= w && d <= n4add(w, 6))) {
+    w = weekStartOf(TODAY); // first day of this week
+  if (!days.some(d => d >= w)) w = shiftDay(w, -7);
+  while (days.some(d => d >= w && d <= shiftDay(w, 6))) {
     streak++;
-    w = n4add(w, -7);
+    w = shiftDay(w, -7);
   }
-  N4HIST = { day, days, mus7, mus26, best, first, nSess, streak, sets: days.reduce((a, d) => a + day[d], 0) };
-  return N4HIST;
+  exerciseHistoryCache = { day, days, mus7, mus26, best, first, nSess, streak, sets: days.reduce((a, d) => a + day[d], 0) };
+  return exerciseHistoryCache;
 }
-const n4recs = () => {
-  const B = n4hist().best;
+const newestRecords = () => {
+  const B = exerciseHistory().best;
   return Object.keys(B)
     .filter(n => B[n].kg > 0)
     .map(n => ({ n, d: B[n].d, kg: B[n].kg }))

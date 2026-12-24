@@ -40,17 +40,17 @@ document.addEventListener("visibilitychange", async () => {
 });
 async function boot() {
   try {
-    await coreBoot();
+    await openLog();
   } catch (e) {
     bootDone();
     $("#main").innerHTML =
       '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>';
     return;
   }
-  n4boot();
+  applyStartSettings();
   render();
-  bindCompact($("#main"));
-  tabsGlass();
+  foldOnScroll($("#main"));
+  bindTabGlass();
   requestAnimationFrame(bootDone);
   if (activeSession()) {
     PAGE = { kind: "log" };

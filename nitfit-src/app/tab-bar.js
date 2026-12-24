@@ -4,12 +4,12 @@
 // Rest: a see-through glass bar, the open tab sits in a dark pill and is tinted blue.
 // Touch: the bar swells and turns lighter, the pill becomes a clear lens that magnifies and bends
 // the icons under it (and tints them). Let go: the lens settles into the dark pill on the nearest tab.
-let TABDRAG = null,
-  TABEATCLICK = false,
-  TABX = null,
-  LENST = 0;
-const tabBtns = () => $$("#tabs .tcap > button[data-tab]");
-function pillTo(b, jump) {
+let tabDrag = null,
+  swallowTabClick = false,
+  pillX = null,
+  lensTimer = 0;
+const tabButtons = () => $$("#tabs .tcap > button[data-tab]");
+function movePill(b, jump) {
   const pill = $("#tabs .pill");
   if (!pill || !b) return;
   if (jump) pill.style.transition = "none";
@@ -20,10 +20,10 @@ function pillTo(b, jump) {
     pill.style.transition = "";
   }
 }
-function lensBuild() {
+function buildLens() {
   const row = $("#tabs .lrow");
   if (!row) return;
-  row.innerHTML = tabBtns()
+  row.innerHTML = tabButtons()
     .map(
       b =>
         '<span style="left:' +
@@ -40,11 +40,11 @@ function lensBuild() {
     )
     .join("");
 }
-function lensAt(cx) {
+function placeLens(cx) {
   const cap = $("#tabs .tcap"),
     L = $("#tabs .lens"),
     row = $("#tabs .lrow"),
-    b0 = tabBtns()[0];
+    b0 = tabButtons()[0];
   if (!L || !b0) return;
   const W = cap.offsetWidth,
     H = cap.offsetHeight,
@@ -83,7 +83,7 @@ function lensAt(cx) {
         ) +
         '")'
     );
-    tabBtns().forEach(b => {
+    tabButtons().forEach(b => {
       b.style.setProperty("--ox", b.offsetLeft + "px");
       b.style.setProperty("--oy", b.offsetTop + "px");
     });
@@ -93,49 +93,49 @@ function lensAt(cx) {
   row.style.transformOrigin = cx.toFixed(1) + "px " + H / 2 + "px";
   row.style.transform = "translate(" + (-left).toFixed(1) + "px," + (-top).toFixed(1) + "px) scale(1.12)";
 }
-function glassOn(on) {
+function startGlass(on) {
   $("#tabs").classList.toggle("held", on);
 }
 
 // open tab changed by a tap: the dark pill slides over (runs on the graphics chip, so it stays smooth)
-function tabsPill(noAnim) {
+function placeTabPill(noAnim) {
   const on = $("#tabs .tcap > button.on"),
     pill = $("#tabs .pill");
   if (!pill) return;
   pill.style.opacity = on ? "" : 0;
   if (!on) {
-    TABX = null;
+    pillX = null;
     return;
   }
   const c = on.offsetLeft + on.offsetWidth / 2,
-    moved = TABX != null && Math.abs(TABX - c) > 2;
-  TABX = c;
-  if (noAnim || !moved) return pillTo(on, true);
+    moved = pillX != null && Math.abs(pillX - c) > 2;
+  pillX = c;
+  if (noAnim || !moved) return movePill(on, true);
   pill.classList.remove("move");
   void pill.offsetWidth;
   pill.classList.add("move");
-  pillTo(on);
+  movePill(on);
 }
-function glassReset() {
-  clearTimeout(LENST);
+function resetGlass() {
+  clearTimeout(lensTimer);
   const t = $("#tabs"),
     L = $("#tabs .lens");
   if (t) t.classList.remove("held");
   if (L) L.classList.remove("on", "glide");
 }
-function tabsGlass() {
+function bindTabGlass() {
   const cap = $("#tabs .tcap");
   if (!cap || cap._glass) return;
   cap._glass = 1;
-  lensWarp();
-  tabsPill(true);
-  lgInit();
+  lensEdgeMap();
+  placeTabPill(true);
+  initTabGlass();
   const scale = () => cap.getBoundingClientRect().width / cap.offsetWidth;
   const local = e => (e.clientX - cap.getBoundingClientRect().left) / scale();
   const nearest = x => {
     let best = null,
       d = 1e9;
-    tabBtns().forEach(b => {
+    tabButtons().forEach(b => {
       const k = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
       if (k < d) {
         d = k;
@@ -145,36 +145,36 @@ function tabsGlass() {
     return best;
   };
   const hold = () => {
-    const D = TABDRAG;
+    const D = tabDrag;
     if (!D || D.held) return;
     D.held = true;
-    clearTimeout(LENST);
+    clearTimeout(lensTimer);
     try {
       cap.setPointerCapture(D.id);
     } catch (_) {}
-    lensBuild();
+    buildLens();
     const L = $("#tabs .lens");
     L.classList.remove("glide");
-    lensAt(D.x);
-    glassOn(true);
+    placeLens(D.x);
+    startGlass(true);
     L.classList.add("on");
     D.hover = nearest(D.x);
     haptic();
   };
   cap.addEventListener("pointerdown", e => {
-    TABDRAG = { id: e.pointerId, x0: e.clientX, x: local(e), held: false, hover: null };
-    const D = TABDRAG;
-    if (lgOk()) {
+    tabDrag = { id: e.pointerId, x0: e.clientX, x: local(e), held: false, hover: null };
+    const D = tabDrag;
+    if (tabGlassInPlace()) {
       // the glass answers the moment the finger lands
       D.gl = D.held = true;
       try {
         cap.setPointerCapture(D.id);
       } catch (_) {}
-      const bs = tabBtns(),
+      const bs = tabButtons(),
         on = bs.findIndex(b => b.classList.contains("on"));
-      LG.run = true;
-      LG.rid = (LG.rid || 0) + 1;
-      lgMsg({ t: "down", x: D.x, from: on >= 0 ? LG.centers[on] : D.x, on, id: LG.rid });
+      tabGlass.run = true;
+      tabGlass.rid = (tabGlass.rid || 0) + 1;
+      tellTabGlass({ t: "down", x: D.x, from: on >= 0 ? tabGlass.centers[on] : D.x, on, id: tabGlass.rid });
       D.hover = nearest(D.x);
       haptic();
       return;
@@ -182,11 +182,11 @@ function tabsGlass() {
     D.t = setTimeout(hold, 170);
   });
   cap.addEventListener("pointermove", e => {
-    const D = TABDRAG;
+    const D = tabDrag;
     if (!D || D.id !== e.pointerId) return;
     D.x = local(e);
     if (D.gl) {
-      lgMsg({ t: "move", x: D.x });
+      tellTabGlass({ t: "move", x: D.x });
       const h = nearest(D.x);
       if (h !== D.hover) {
         if (Math.abs(e.clientX - D.x0) > 6) haptic();
@@ -200,7 +200,7 @@ function tabsGlass() {
       hold();
     }
     if (!D.held) return;
-    lensAt(D.x);
+    placeLens(D.x);
     const h = nearest(D.x);
     if (h !== D.hover) {
       haptic();
@@ -209,18 +209,18 @@ function tabsGlass() {
     e.preventDefault();
   });
   const end = e => {
-    const D = TABDRAG;
-    TABDRAG = null;
+    const D = tabDrag;
+    tabDrag = null;
     if (!D) return;
     clearTimeout(D.t);
     if (!D.held) return;
-    TABEATCLICK = true;
-    setTimeout(() => (TABEATCLICK = false), 350);
+    swallowTabClick = true;
+    setTimeout(() => (swallowTabClick = false), 350);
     const b = nearest(D.x),
       L = $("#tabs .lens"),
       c = b.offsetLeft + b.offsetWidth / 2;
     if (D.gl) {
-      lgMsg({ t: "up", idx: tabBtns().indexOf(b) });
+      tellTabGlass({ t: "up", idx: tabButtons().indexOf(b) });
       if (b.dataset.tab !== TAB && !(e && e.type === "pointercancel")) {
         b._glass = 1;
         try {
@@ -238,15 +238,15 @@ function tabsGlass() {
     const step = now => {
       const k = Math.min(1, (now - t0) / dur),
         e = 1 + 2.2 * Math.pow(k - 1, 3) + 1.2 * Math.pow(k - 1, 2);
-      lensAt(x0 + (c - x0) * e);
+      placeLens(x0 + (c - x0) * e);
       if (k < 1 && $("#tabs").classList.contains("held")) requestAnimationFrame(step);
     };
     requestAnimationFrame(step);
-    LENST = setTimeout(() => {
-      pillTo(b, true);
-      glassReset();
+    lensTimer = setTimeout(() => {
+      movePill(b, true);
+      resetGlass();
       if (b.dataset.tab !== TAB) {
-        TABX = c;
+        pillX = c;
         try {
           ACT.tab(b);
         } catch (err) {
@@ -262,40 +262,40 @@ function tabsGlass() {
     "pointerup",
     () =>
       setTimeout(() => {
-        if (!TABDRAG) glassReset();
+        if (!tabDrag) resetGlass();
       }, 400),
     true
   );
   document.addEventListener("visibilitychange", () => {
-    TABDRAG = null;
-    glassReset();
-    if (LG.run) {
-      LG.run = false;
-      lgMsg({ t: "stop" });
+    tabDrag = null;
+    resetGlass();
+    if (tabGlass.run) {
+      tabGlass.run = false;
+      tellTabGlass({ t: "stop" });
       $("#tabs").classList.remove("lgon");
-      tabsPill(true);
+      placeTabPill(true);
     }
   });
   cap.addEventListener(
     "click",
     e => {
-      if (TABEATCLICK) {
+      if (swallowTabClick) {
         e.stopPropagation();
         e.preventDefault();
-        TABEATCLICK = false;
+        swallowTabClick = false;
       }
     },
     true
   );
   window.addEventListener("resize", () => {
-    lensBuild();
-    tabsPill(true);
+    buildLens();
+    placeTabPill(true);
   });
 }
 
 // the bend at the lens edge: a small map that pushes what's near the rim toward the middle,
 // so icons and words curve and stretch as the lens slides over them
-function lensWarp() {
+function lensEdgeMap() {
   const W = 160,
     H = 100,
     c = document.createElement("canvas");

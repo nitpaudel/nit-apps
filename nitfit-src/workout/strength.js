@@ -1,38 +1,38 @@
 // The Strength part under the sets: his heaviest weight over time, as a line he can slide along.
 
 // Strength, one page under the sets, three numbers, a soft line you can slide along
-let IWSTR = null;
+let strengthGraph = null;
 
 // slide a finger along the graph: the three numbers show that day
 // on a computer keyboard, Escape minimizes the workout the same way a swipe down does
 document.addEventListener("keydown", e => {
-  if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !SHEET && !KP && !GP) ACT.minimize();
+  if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !openSheetName && !setPad && !numberPad) ACT.minimize();
 });
 
-const IWCH = { W: 330, T: 22, Bm: 136, Lx: 8, Rx: 322 };
+const STRENGTH_BOX = { W: 330, T: 22, Bm: 136, Lx: 8, Rx: 322 };
 
 // Strength: show or hide it, and a graph drawn like the Scale weight card
-const IWSTK = "nitfit:strOpen";
-const iwStrOpen = () => {
+const STRENGTH_OPEN_KEY = "nitfit:strOpen";
+const strengthIsOpen = () => {
   try {
-    return localStorage.getItem(IWSTK) === "1";
+    return localStorage.getItem(STRENGTH_OPEN_KEY) === "1";
   } catch (_) {
     return false;
   }
 };
 
-const IWEZ = t => 1 - Math.pow(1 - t, 4);
+const easeOut = t => 1 - Math.pow(1 - t, 4);
 
-let IWSTRAV = false;
-function iwStrength(s, it, ex) {
+let strengthAverageOn = false;
+function strengthHtml(s, it, ex) {
   let H = histFor(it.ex, s.id);
   const bw = ex.eq === "bw",
-    C = IWC[iwKind(s, s.items.indexOf(it))];
+    C = KIND_COLORS[exerciseKind(s, s.items.indexOf(it))];
   const from = new Date();
   from.setDate(from.getDate() - 92);
-  const f = iwISO(from),
-    T0 = iwISO(new Date());
-  H = iwDays(H.filter(x => x.d <= T0));
+  const f = isoDate(from),
+    T0 = isoDate(new Date());
+  H = oneRowPerDay(H.filter(x => x.d <= T0));
   const recent = H.filter(x => x.d >= f);
   H = recent.length >= 2 ? recent : H.slice(-12);
   // one workout: a flat line. None yet: an empty graph at 0
@@ -41,28 +41,28 @@ function iwStrength(s, it, ex) {
     H = [one, one];
   }
   const best = x =>
-    iwHeavy(
+    heaviestSet(
       x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })),
       bw
     ); // the heaviest set he really did
   const B = H.map(best),
     V = B.map(b => (bw ? b.reps : b.kg)),
     U = bw ? "reps" : "kg";
-  const DT = H.map(x => iwDT(x.d).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
-  const AV = iwCentre(V);
+  const DT = H.map(x => noonOf(x.d).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
+  const AV = smoothAverage(V);
   const mean = V.reduce((a, b) => a + b) / V.length,
     pr = Math.max(...V),
-    fm = v => (bw ? String(Math.round(v)) : n4fmt(v));
-  IWSTR = { V, AV, DT, B, U, bw, f: fm, pr, mean, C };
+    fm = v => (bw ? String(Math.round(v)) : fmtNumber(v));
+  strengthGraph = { V, AV, DT, B, U, bw, f: fm, pr, mean, C };
   const n = V.length,
     last = n - 1,
-    open = iwStrOpen();
+    open = strengthIsOpen();
   return (
     '<div class="iw-card iw-str' +
     (V.every(v => !v) ? " st0" : "") +
     " s15" +
     (open ? "" : " cl") +
-    (IWSTRAV ? " av" : "") +
+    (strengthAverageOn ? " av" : "") +
     '" style="--sc:' +
     C[0] +
     '"><div class="st-hd"><div class="st-ht"><span class="ct">Strength</span><span class="cs">' +
@@ -71,7 +71,7 @@ function iwStrength(s, it, ex) {
     '<button class="st-tg" data-a="iwStrTg" aria-expanded="' +
     open +
     '" aria-label="Show or hide the graph">' +
-    IWEYE +
+    EYE_ICON +
     "</button></div>" +
     '<div class="st-bd"><div class="st-in"><div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' +
     fm(V[last]) +
@@ -91,14 +91,14 @@ function iwStrength(s, it, ex) {
     U +
     "</small></b></div></div>" +
     '<div class="st-date" id="s3d" aria-live="polite"></div><div class="sch" id="sch">' +
-    iwChart(V, DT, AV, C) +
+    strengthChart(V, DT, AV, C) +
     '</div><button class="st-av" data-a="iwStrAv">Average</button></div></div></div>'
   );
 }
 
 // where a value of the Strength graph stands: X(k) of workout k, Y(v) of a weight
-function iwStrGeo(V, AV) {
-  const { T, Bm, Lx, Rx } = IWCH,
+function strengthScale(V, AV) {
+  const { T, Bm, Lx, Rx } = STRENGTH_BOX,
     n = V.length,
     all = V.concat(AV),
     lo = Math.min(...all),
@@ -108,13 +108,13 @@ function iwStrGeo(V, AV) {
     mx = hi + pad;
   return { n, X: k => Lx + (k * (Rx - Lx)) / Math.max(1, n - 1), Y: v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T) };
 }
-function iwChart(V, DT, AV, C) {
-  C = C || IWC.chest;
-  const { W, T, Bm, Lx, Rx } = IWCH,
+function strengthChart(V, DT, AV, C) {
+  C = C || KIND_COLORS.chest;
+  const { W, T, Bm, Lx, Rx } = STRENGTH_BOX,
     n = V.length,
-    { X, Y } = iwStrGeo(V, AV);
-  const d = n4smooth(V.map((v, k) => [X(k), Y(v)])),
-    da = n4smooth(AV.map((v, k) => [X(k), Y(v)]));
+    { X, Y } = strengthScale(V, AV);
+  const d = smoothPath(V.map((v, k) => [X(k), Y(v)])),
+    da = smoothPath(AV.map((v, k) => [X(k), Y(v)]));
   const lab = [];
   const add = (k, anc) => {
     if (k < 0 || k >= n) return;
@@ -145,7 +145,7 @@ function iwChart(V, DT, AV, C) {
     if (!lab.some(l => Math.abs(X(l.k) - x) < 5))
       tl += '<circle cx="' + x.toFixed(1) + '" cy="' + ty + '" r="1.15" fill="rgba(235,235,245,.38)"/>';
   const pr = V.lastIndexOf(Math.max(...V)); // the latest workout that reached the record
-  const id = "sfv" + ++IWFIGN;
+  const id = "sfv" + ++gradientCount;
   return (
     '<svg viewBox="0 0 ' +
     W +
@@ -217,13 +217,13 @@ function iwChart(V, DT, AV, C) {
 
 // sliding along the graph shows that workout's real best set
 // a finger on the Strength graph: the day, that workout's best set, and the average there
-function iwScrubBind() {
+function bindStrengthGlide() {
   const box = document.getElementById("sch");
-  if (!box || box._sb || !IWSTR) return;
+  if (!box || box._sb || !strengthGraph) return;
   box._sb = 1;
-  const D = IWSTR,
-    { n, X, Y } = iwStrGeo(D.V, D.AV),
-    { W, Lx, Rx } = IWCH,
+  const D = strengthGraph,
+    { n, X, Y } = strengthScale(D.V, D.AV),
+    { W, Lx, Rx } = STRENGTH_BOX,
     svg = box.querySelector("svg"),
     line = svg.querySelector(".scrub"),
     dot = svg.querySelector(".sdot"),
@@ -255,7 +255,7 @@ function iwScrubBind() {
     day.textContent = D.DT[k];
     day.classList.add("on");
     val.innerHTML = D.bw ? b.reps + "<small>reps</small>" : fmtKg(b.kg || 0) + "<small>kg</small>" + reps(b);
-    if (IWSTRAV) {
+    if (strengthAverageOn) {
       avDot.setAttribute("cx", X(k).toFixed(1));
       avDot.setAttribute("cy", Y(D.AV[k]).toFixed(1));
       avDot.style.opacity = "1";
@@ -285,8 +285,8 @@ function iwScrubBind() {
 }
 ACT.iwStrAv = el => {
   const c = el.closest(".iw-str");
-  IWSTRAV = !IWSTRAV;
-  if (c) c.classList.toggle("av", IWSTRAV);
+  strengthAverageOn = !strengthAverageOn;
+  if (c) c.classList.toggle("av", strengthAverageOn);
   haptic();
 };
 
@@ -299,7 +299,7 @@ ACT.iwStrTg = el => {
     inner = c.querySelector(".st-in");
   el.setAttribute("aria-expanded", String(opening));
   try {
-    localStorage.setItem(IWSTK, opening ? "1" : "0");
+    localStorage.setItem(STRENGTH_OPEN_KEY, opening ? "1" : "0");
   } catch (_) {}
   haptic();
   const ys = pg ? pg.scrollTop : 0,
@@ -308,7 +308,7 @@ ACT.iwStrTg = el => {
   const h1 = c.offsetHeight;
   c.classList.toggle("cl", opening);
   if (pg) pg.scrollTop = ys;
-  if (iwReduce()) {
+  if (reducedMotion()) {
     c.classList.toggle("cl", !opening);
     return;
   }
@@ -327,7 +327,7 @@ ACT.iwStrTg = el => {
   }
   const tick = now => {
     const t = Math.min(1, (now - t0) / D),
-      e = IWEZ(t);
+      e = easeOut(t);
     c.style.height = (h0 + (h1 - h0) * e).toFixed(1) + "px";
     if (inner) {
       const o = opening ? Math.min(1, Math.max(0, (t - 0.12) / 0.6)) : Math.max(0, 1 - t / 0.45);
@@ -351,10 +351,10 @@ ACT.iwStrTg = el => {
 };
 
 // Strength: an eye to show or hide, an average that sits on the line, a green Best
-const IWEYE =
+const EYE_ICON =
   '<svg class="eo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>' +
   '<svg class="ec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M4 3.5l16 17" stroke-width="2.2"/></svg>';
-const iwCentre = V =>
+const smoothAverage = V =>
   V.map((v, k) => {
     const w = V.slice(Math.max(0, k - 1), k + 2);
     return w.reduce((a, b) => a + b) / w.length;

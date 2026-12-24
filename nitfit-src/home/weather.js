@@ -4,25 +4,25 @@
 // The weather shows in the sky of the page, not on the card on Home.
 // A web app can't read the iPhone's Weather app, so it asks Open-Meteo.com (free, no key, CC BY 4.0). It starts only when he taps for it
 // and the iPhone's own question about his location gets a yes. The place is rounded to 1 decimal (about 10 km) before it is sent, and
-// it stays on this phone only (N6WK): never in the log, a backup, an export or the code. At most one look every 30 minutes, never while
+// it stays on this phone only (WEATHER_KEY): never in the log, a backup, an export or the code. At most one look every 30 minutes, never while
 // a page waits for it. No yes, no internet or old news: a clear sky that follows the clock, and no error text.
-const N6WK = "nitfit:sky",
-  n6tz = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-let N6W = null,
-  N6WX = null,
-  N6WB = 0; // N6WX: tests set a sky here, like { k: "rain", q: .7 }
+const WEATHER_KEY = "nitfit:sky",
+  timeZoneName = () => Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+let weather = null,
+  testWeather = null,
+  weatherBusy = 0; // testWeather: tests set a sky here, like { k: "rain", q: .7 }
 try {
-  N6W = JSON.parse(localStorage.getItem(N6WK) || "null");
+  weather = JSON.parse(localStorage.getItem(WEATHER_KEY) || "null");
 } catch (_) {}
-const n6won = () => !!(N6W && N6W.on && N6W.lat != null && N6W.z === n6tz()); // another time zone = another place: he is asked again
-function n6wsave() {
+const weatherOn = () => !!(weather && weather.on && weather.lat != null && weather.z === timeZoneName()); // another time zone = another place: he is asked again
+function saveWeather() {
   try {
-    localStorage.setItem(N6WK, JSON.stringify(N6W || {}));
+    localStorage.setItem(WEATHER_KEY, JSON.stringify(weather || {}));
   } catch (_) {}
 }
 
 // k = the kind of sky, q = how strong, n = its name. Codes: the WMO list that Open-Meteo uses
-function n6wsky(c, cl) {
+function skyOfCode(c, cl) {
   const R = (n, q) => ({ k: "rain", q, n });
   if (c >= 95) return { k: "storm", q: 1, n: "Thunder" };
   if (c === 45 || c === 48) return { k: "fog", q: 1, n: "Fog" };
@@ -34,56 +34,56 @@ function n6wsky(c, cl) {
   if (c === 2 || cl >= 35) return { k: "part", q: 1, n: "Partly cloudy" };
   return { k: "clear", q: 0, n: "Clear" };
 }
-function n6wnow() {
-  if (N6WX) return N6WX;
-  if (!n6won() || !N6W.w) return null;
-  const a = Date.now() - N6W.w.at;
-  return a >= -6e4 && a < 2 * 36e5 ? n6wsky(N6W.w.c, N6W.w.n) : null;
+function weatherNow() {
+  if (testWeather) return testWeather;
+  if (!weatherOn() || !weather.w) return null;
+  const a = Date.now() - weather.w.at;
+  return a >= -6e4 && a < 2 * 36e5 ? skyOfCode(weather.w.c, weather.w.n) : null;
 }
-async function n6wget(now) {
-  if (!n6won() || N6WB || document.hidden) return;
+async function refreshWeather(now) {
+  if (!weatherOn() || weatherBusy || document.hidden) return;
   const t = Date.now();
-  if (!now && (t - ((N6W.w || {}).at || 0) < 30 * 6e4 || t - (N6W.tr || 0) < 10 * 6e4)) return;
-  N6WB = 1;
-  N6W.tr = t;
+  if (!now && (t - ((weather.w || {}).at || 0) < 30 * 6e4 || t - (weather.tr || 0) < 10 * 6e4)) return;
+  weatherBusy = 1;
+  weather.tr = t;
   const ac = new AbortController(),
     to = setTimeout(() => ac.abort(), 8000);
   try {
     const r = await fetch(
       "https://api.open-meteo.com/v1/forecast?latitude=" +
-        N6W.lat +
+        weather.lat +
         "&longitude=" +
-        N6W.lon +
+        weather.lon +
         "&current=weather_code,cloud_cover,is_day&daily=sunrise,sunset&timeformat=unixtime&timezone=auto&forecast_days=1",
       { signal: ac.signal, credentials: "omit", referrerPolicy: "no-referrer", cache: "no-store" }
     );
     const j = r.ok ? await r.json() : null,
       c = j && j.current,
       d = j && j.daily;
-    if (c && Number.isFinite(c.weather_code) && n6won()) {
-      N6W.w = {
+    if (c && Number.isFinite(c.weather_code) && weatherOn()) {
+      weather.w = {
         at: t,
         c: c.weather_code,
         n: +c.cloud_cover || 0,
         rise: d && d.sunrise ? d.sunrise[0] * 1000 : 0,
         set: d && d.sunset ? d.sunset[0] * 1000 : 0,
       };
-      n6wsave();
-      n6wshow();
+      saveWeather();
+      showWeather();
     }
   } catch (_) {
   } finally {
     clearTimeout(to);
-    N6WB = 0;
+    weatherBusy = 0;
   }
 }
 
-// The drawing. The clouds are masks (pictures/weather, made by tools/pictures/make_weather.py), their color comes from the hour (n6skyVars)
+// The drawing. The clouds are masks (pictures/weather, made by tools/pictures/make_weather.py), their color comes from the hour (skyVars)
 // by day no cloud shapes any more, only a soft hazy sky with the sun behind it (vl, gw). At night the clouds stay as they were (nc). Around
 // sunset one goes over into the other with --nt, and what can't be seen isn't there at all
-function n6wx(w) {
+function weatherLayers(w) {
   if (!w || w.k === "clear") return "";
-  const alt = n6sun().alt,
+  const alt = sunNow().alt,
     day = alt > -9,
     nt = alt < -3,
     k = w.k,
@@ -109,89 +109,89 @@ function n6wx(w) {
           : "")
   );
 }
-const n6wcls = w => (w && w.k !== "clear" ? " n6w n6w-" + w.k : "");
-function n6wshow() {
+const weatherClasses = w => (w && w.k !== "clear" ? " n6w n6w-" + w.k : "");
+function showWeather() {
   // the sky on the page changes in place, nothing else is drawn again. The card on Home never shows weather
-  const w = n6wnow();
+  const w = weatherNow();
   document.querySelectorAll(".n6-spage").forEach(e => {
-    e.className = e.className.replace(/ n6w(-\w+)?(?= |$)/g, "") + n6wcls(w);
+    e.className = e.className.replace(/ n6w(-\w+)?(?= |$)/g, "") + weatherClasses(w);
     const x = e.querySelector(".n6-wx"),
-      h = n6wx(w);
+      h = weatherLayers(w);
     if (x && x.innerHTML !== h) x.innerHTML = h;
   });
-  n6sunTick();
+  updateSky();
   const l = $("#page .n6-wl"),
-    t = n6wlab();
+    t = weatherLabel();
   if (l && l.textContent !== t) l.textContent = t;
-  n6wrow();
+  updateWeatherRow();
 }
-const n6wlab = () => {
-  const w = n6wnow();
+const weatherLabel = () => {
+  const w = weatherNow();
   return w ? " · " + w.n : "";
 };
 
 // Off screen, or under an open page: everything stands still
-let N6IO = null;
-function n6wpause() {
-  if (!N6IO && "IntersectionObserver" in window)
-    N6IO = new IntersectionObserver(L =>
+let skyObserver = null;
+function pauseHiddenSky() {
+  if (!skyObserver && "IntersectionObserver" in window)
+    skyObserver = new IntersectionObserver(L =>
       L.forEach(x => {
         x.target.__off = !x.isIntersecting;
-        n6widle(x.target);
+        isSkyIdle(x.target);
       })
     );
   document.querySelectorAll(".n6-sky").forEach(e => {
-    if (!e.__io && N6IO) {
+    if (!e.__io && skyObserver) {
       e.__io = 1;
-      N6IO.observe(e);
+      skyObserver.observe(e);
     }
-    n6widle(e);
+    isSkyIdle(e);
   });
 }
-const n6widle = e => e.classList.toggle("n6-idle", !!e.__off || (!!PAGE && !e.closest("#page")));
+const isSkyIdle = e => e.classList.toggle("n6-idle", !!e.__off || (!!PAGE && !e.closest("#page")));
 
 // The way in: one quiet line under Save, until it is on. Also in Settings, Look
-const N6WIC =
+const WEATHER_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5.6V3.8M6.6 7.8L5.3 6.5M17.4 7.8l1.3-1.3M8.3 11.2a3.9 3.9 0 0 1 7.5-.9"/><path d="M7.6 19.5h8.9a3.4 3.4 0 0 0 .4-6.8 4.9 4.9 0 0 0-9.4-.7 3.8 3.8 0 0 0 .1 7.5z"/></svg>';
-function n6wrow() {
+function updateWeatherRow() {
   const e = $("#page .n6-wask");
   if (e) {
-    const show = !n6won() && !(N6W && N6W.no) && "geolocation" in navigator;
+    const show = !weatherOn() && !(weather && weather.no) && "geolocation" in navigator;
     e.hidden = !show;
   }
 }
-const n6wask = () =>
+const weatherAskButton = () =>
   '<button class="n6-wask" data-a="n6wgo"' +
-  (n6won() || (N6W && N6W.no) || !("geolocation" in navigator) ? " hidden" : "") +
+  (weatherOn() || (weather && weather.no) || !("geolocation" in navigator) ? " hidden" : "") +
   ">" +
-  N6WIC +
+  WEATHER_ICON +
   "Show the real weather</button>";
-let N6WASK = 0;
-function n6wstart() {
-  if (N6WASK || !("geolocation" in navigator)) return;
-  N6WASK = 1;
+let askingWeather = 0;
+function startWeather() {
+  if (askingWeather || !("geolocation" in navigator)) return;
+  askingWeather = 1;
   navigator.geolocation.getCurrentPosition(
     p => {
-      N6WASK = 0;
+      askingWeather = 0;
       const r = v => Math.round(v * 10) / 10;
-      N6W = { on: 1, lat: r(p.coords.latitude), lon: r(p.coords.longitude), z: n6tz() };
-      N6PLACE = null;
-      n6wsave();
+      weather = { on: 1, lat: r(p.coords.latitude), lon: r(p.coords.longitude), z: timeZoneName() };
+      roughPlace = null;
+      saveWeather();
       haptic();
-      n6wshow();
-      n6wtogdraw();
-      n6wget(true);
+      showWeather();
+      drawWeatherToggle();
+      refreshWeather(true);
     },
     () => {
-      N6WASK = 0;
-      N6W = { on: 0, no: 1 };
-      n6wsave();
-      n6wtogdraw();
+      askingWeather = 0;
+      weather = { on: 0, no: 1 };
+      saveWeather();
+      drawWeatherToggle();
       const e = $("#page .n6-wask");
       if (e) {
         e.textContent = "No location, so the sky follows the clock";
         e.disabled = true;
-        setTimeout(n6wrow, 4000);
+        setTimeout(updateWeatherRow, 4000);
       }
     },
     { enableHighAccuracy: false, maximumAge: 36e5, timeout: 20000 }
@@ -199,33 +199,33 @@ function n6wstart() {
 }
 ACT.n6wgo = () => {
   haptic();
-  n6wstart();
+  startWeather();
 };
 ACT.n6wtog = () => {
   haptic();
-  if (n6won()) {
-    N6W = { on: 0, no: 1 };
-    N6PLACE = null;
-    n6wsave();
-    n6wshow();
-    n6wtogdraw();
-  } else n6wstart();
+  if (weatherOn()) {
+    weather = { on: 0, no: 1 };
+    roughPlace = null;
+    saveWeather();
+    showWeather();
+    drawWeatherToggle();
+  } else startWeather();
 };
-function n6wtogdraw() {
+function drawWeatherToggle() {
   const b = $('#page [data-a="n6wtog"]');
-  if (b) b.classList.toggle("n4-on", n6won());
+  if (b) b.classList.toggle("n4-on", weatherOn());
 }
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) setTimeout(n6wget, 600);
+  if (!document.hidden) setTimeout(refreshWeather, 600);
 });
 
 // A phone that can't keep up gets a lighter sky: a short look at its frames, one second after rain or snow starts on the page.
 // Too many late ones = one layer less, and the drops wait while he scrolls or turns the ruler ----
-let N6LITE = 0,
-  N6LOOK = 0;
-function n6wlook() {
-  if (N6LITE || N6LOOK || !$("#page .n6w-rain,#page .n6w-snow,#page .n6w-storm") || document.hidden) return;
-  N6LOOK = 1;
+let lightSky = 0,
+  skyCheck = 0;
+function checkSkySpeed() {
+  if (lightSky || skyCheck || !$("#page .n6w-rain,#page .n6w-snow,#page .n6w-storm") || document.hidden) return;
+  skyCheck = 1;
   setTimeout(() => {
     let l = 0,
       n = 0,
@@ -238,9 +238,9 @@ function n6wlook() {
       }
       l = t;
       if (performance.now() - t0 < 900) return requestAnimationFrame(k);
-      N6LOOK = 0;
+      skyCheck = 0;
       if (n > 8 && !document.hidden && late / n > 0.2) {
-        N6LITE = 1;
+        lightSky = 1;
         document.documentElement.classList.add("n6lite");
         let to = 0;
         document.addEventListener(

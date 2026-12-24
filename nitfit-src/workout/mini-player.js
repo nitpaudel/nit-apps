@@ -5,28 +5,28 @@ ACT.minimize = (y0, v) => {
   const close = () => {
     closeSheet();
     PAGE = null;
-    STACK = [];
+    pageStack = [];
     renderPage();
     render();
   };
-  if (!(PAGE && PAGE.kind === "log") || iwReduce()) return close();
-  iwSlideDown(close, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0);
+  if (!(PAGE && PAGE.kind === "log") || reducedMotion()) return close();
+  shrinkToMini(close, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0);
 };
 
 // Apple Music style motion
-const IWE = "cubic-bezier(.32,.72,0,1)";
-function iwRectOf(el) {
+const APPLE_EASE = "cubic-bezier(.32,.72,0,1)";
+function rectOf(el) {
   if (!el || el.hidden) return null;
   const r = el.getBoundingClientRect();
   return r.width ? r : null;
 }
-function iwMiniBox() {
-  return iwRectOf($("#mini")) || { left: innerWidth / 2 - 140, width: 280, top: innerHeight - 150, height: 56 };
+function miniPlayerBox() {
+  return rectOf($("#mini")) || { left: innerWidth / 2 - 140, width: 280, top: innerHeight - 150, height: 56 };
 }
-const iwReduce = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // open: the workout grows up out of the mini bar; its edges open out from the bar's box
-const iwClip = (R, r) =>
+const clipTo = (R, r) =>
   "inset(" +
   R.top.toFixed(1) +
   "px " +
@@ -38,12 +38,12 @@ const iwClip = (R, r) =>
   "px round " +
   r +
   "px)";
-const IWFULL = "inset(0px 0px 0px 0px round 0px)";
-function iwBarFly(F, R, out) {
+const CLIP_FULL = "inset(0px 0px 0px 0px round 0px)";
+function flyBar(F, R, out) {
   // the floating bar and the mini bar are the same glass: one turns into the other
   if (!F) return;
   const bar = F.querySelector("#iwbar"),
-    B = iwRectOf(bar);
+    B = rectOf(bar);
   if (!B) return;
   const sx = R.width / B.width,
     sy = R.height / B.height,
@@ -66,10 +66,10 @@ function iwBarFly(F, R, out) {
           { opacity: 1, offset: 0.35 },
           { transform: home, opacity: 1 },
         ],
-    { duration: out ? 470 : 540, easing: IWE, fill: out ? "forwards" : "none" }
+    { duration: out ? 470 : 540, easing: APPLE_EASE, fill: out ? "forwards" : "none" }
   );
 }
-function iwRise(R, mini) {
+function growFromMini(R, mini) {
   const pg = $("#page"),
     M = $("#main"),
     F = $("#iwfix"),
@@ -77,11 +77,11 @@ function iwRise(R, mini) {
   pg.style.transformOrigin = "";
   pg.animate(
     [
-      { clipPath: iwClip(R, 28), webkitClipPath: iwClip(R, 28), backgroundColor: "#3A3A3E" },
+      { clipPath: clipTo(R, 28), webkitClipPath: clipTo(R, 28), backgroundColor: "#3A3A3E" },
       { backgroundColor: "#1C1C1E", offset: 0.4 },
-      { clipPath: IWFULL, webkitClipPath: IWFULL, backgroundColor: "#000" },
+      { clipPath: CLIP_FULL, webkitClipPath: CLIP_FULL, backgroundColor: "#000" },
     ],
-    { duration: 560, easing: IWE }
+    { duration: 560, easing: APPLE_EASE }
   );
   if (w)
     w.animate(
@@ -90,7 +90,7 @@ function iwRise(R, mini) {
         { opacity: 1, offset: 0.45 },
         { transform: "none", opacity: 1 },
       ],
-      { duration: 560, easing: IWE }
+      { duration: 560, easing: APPLE_EASE }
     );
   if (M)
     M.animate(
@@ -98,9 +98,9 @@ function iwRise(R, mini) {
         { transform: "none", opacity: 1 },
         { transform: "scale(.93)", opacity: 0.4 },
       ],
-      { duration: 560, easing: IWE }
+      { duration: 560, easing: APPLE_EASE }
     );
-  iwBarFly(F, R, false);
+  flyBar(F, R, false);
   if (mini) {
     const g = mini.cloneNode(true);
     g.removeAttribute("id");
@@ -111,11 +111,11 @@ function iwRise(R, mini) {
     g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out" }).onfinish = () => g.remove();
   }
 }
-let IWFALL = 0;
+let workoutFalling = 0;
 
 // close, like Apple Music: the whole page slides down off the screen, the app behind comes forward,
 // and the floating bar flies into the mini bar. The pull-down and the minimize button do the same thing.
-function iwSlideDown(close, y0, v) {
+function shrinkToMini(close, y0, v) {
   const pg = $("#page"),
     M = $("#main"),
     F = $("#iwfix"),
@@ -125,7 +125,7 @@ function iwSlideDown(close, y0, v) {
     r0 = y0 > 0 ? pg.style.borderRadius || "38px" : "0px";
   const Fc = F ? F.cloneNode(true) : null;
   pg.classList.add("vup");
-  IWFALL = Date.now();
+  workoutFalling = Date.now();
   close();
   pg.style.transform = "";
   pg.style.borderRadius = "";
@@ -135,7 +135,7 @@ function iwSlideDown(close, y0, v) {
     M.style.opacity = "";
     M.style.transition = "";
   }
-  const R = iwMiniBox(),
+  const R = miniPlayerBox(),
     left = Math.max(80, Hh - y0);
   const dur = Math.round(Math.max(280, Math.min(480, v > 0.35 ? (left / v) * 1.3 : 330 + (150 * left) / Hh)));
   const a = pg.animate(
@@ -148,7 +148,7 @@ function iwSlideDown(close, y0, v) {
   );
   a.onfinish = () => {
     a.cancel();
-    IWFALL = 0;
+    workoutFalling = 0;
     requestAnimationFrame(() => {
       if (!PAGE || PAGE.kind !== "log") pg.classList.remove("vup");
     });
@@ -166,7 +166,7 @@ function iwSlideDown(close, y0, v) {
     Fc.style.pointerEvents = "none";
     Fc.style.zIndex = "46";
     document.body.appendChild(Fc);
-    const fa = iwBarFly(Fc, R, true);
+    const fa = flyBar(Fc, R, true);
     if (fa) fa.onfinish = () => Fc.remove();
     else Fc.remove();
   }
@@ -234,8 +234,8 @@ function iwSlideDown(close, y0, v) {
         PAGE.kind !== "log" ||
         !pg ||
         pg.scrollTop > 1 ||
-        SHEET ||
-        KP ||
+        openSheetName ||
+        setPad ||
         e.touches.length > 1 ||
         e.target.closest(".iw-chips8,#sch,.iw-bar,#iwfix,input,textarea")
       )
@@ -301,7 +301,7 @@ function iwSlideDown(close, y0, v) {
         { transform: t0, borderRadius: r0 },
         { transform: "none", borderRadius: "0px" },
       ],
-      { duration: 440, easing: IWE }
+      { duration: 440, easing: APPLE_EASE }
     );
     if (M && mt)
       M.animate(
@@ -309,9 +309,9 @@ function iwSlideDown(close, y0, v) {
           { transform: mt, opacity: mo },
           { transform: "scale(.93)", opacity: 0.4 },
         ],
-        { duration: 440, easing: IWE }
+        { duration: 440, easing: APPLE_EASE }
       );
-    if (F && ft) F.animate([{ transform: ft }, { transform: "none" }], { duration: 440, easing: IWE });
+    if (F && ft) F.animate([{ transform: ft }, { transform: "none" }], { duration: 440, easing: APPLE_EASE });
   };
   document.addEventListener("touchend", end, { passive: true });
   document.addEventListener("touchcancel", end, { passive: true });
@@ -321,30 +321,30 @@ function iwSlideDown(close, y0, v) {
 ACT.miniSkip = () => {
   const s = activeSession();
   if (!s) return;
-  const cur = pickLogi(s);
+  const cur = pickOpenExercise(s);
   let n = s.items.length;
   for (let j = cur + 1; j < s.items.length; j++)
     if (!exDone(s, j)) {
       n = j;
       break;
     }
-  LOGI = Math.min(s.items.length, n);
+  openExercise = Math.min(s.items.length, n);
   haptic();
-  paintMini();
+  drawMiniPlayer();
 };
 
 // The mini player, like Apple Music on iOS 26
 // At rest: one glass bar above the tab bar with the exercise, the set you are on, the time, pause and next.
 // Scroll down: the tab bar shrinks into one round button on the left, and the player slides into the
 // same row next to it. Scroll up, or tap the round button, and the tab bar comes back.
-function paintMini() {
+function drawMiniPlayer() {
   const m = $("#mini"),
     s = activeSession(),
     show = !!(s && !PAGE && (isStandalone() || /dev/.test(location.search)));
   m.hidden = !show;
   document.body.classList.toggle("hasmini", show);
   if (!show) return;
-  const ci = pickLogi(s),
+  const ci = pickOpenExercise(s),
     P = pauseOf(s),
     n = s.items.length,
     inEx = ci >= 0 && ci < n,
@@ -355,12 +355,12 @@ function paintMini() {
     tot = it ? it.n || (R ? R.rows.length : 0) : 0;
   // warm-up and cool-down show their real progress (moves ticked) like an exercise shows its sets
   const ph = inEx ? null : ci >= n ? "c" : "w",
-    PL = ph ? iwPhList(s, ph) : null,
+    PL = ph ? phaseMoves(s, ph) : null,
     pd = ph ? fixDone(s, ph, PL.length).filter(Boolean).length : 0;
-  const C = IWC[inEx ? iwKind(s, ci) : iwKind(s, ph === "c" ? n - 1 : 0)] || IWTEAL,
+  const C = KIND_COLORS[inEx ? exerciseKind(s, ci) : exerciseKind(s, ph === "c" ? n - 1 : 0)] || AQUA,
     p = tot ? done / tot : ph ? pd / PL.length : 0,
     L = 2 * Math.PI * 20;
-  const name = inEx ? iwNmS(ex.n || "", 17) : ph === "c" ? "Cool-down" : "Warm-up",
+  const name = inEx ? shortName(ex.n || "", 17) : ph === "c" ? "Cool-down" : "Warm-up",
     sub = inEx ? "Set " + Math.min(tot, done + 1) + " of " + tot : "Move " + Math.min(PL.length, pd + 1) + " of " + PL.length;
   m.style.setProperty("--mc", C[0]);
   m.innerHTML =
@@ -378,7 +378,7 @@ function paintMini() {
         ";--p2:" +
         C[2] +
         '">' +
-        (ph === "c" ? iwCoolHd(s) : iwWarmFig(s)) +
+        (ph === "c" ? coolDownFigure(s) : warmUpFigure(s)) +
         "</span>") +
     '</span><span class="m19-x"><b>' +
     esc(name) +
@@ -397,7 +397,7 @@ function paintMini() {
     ICON.skip +
     "</button>";
 }
-function iwFold() {
+function syncFoldedTab() {
   let f = document.getElementById("fold");
   const T = $("#tabs");
   if (!T) return;
@@ -416,11 +416,11 @@ function iwFold() {
 }
 ACT.iwUnfold = () => {
   haptic();
-  setFold(false);
+  foldTabBar(false);
 };
 
 // The mini player opens the exact exercise you left, and remembers it even after the app closes
-let IWLS = null; // the workout LOGI belongs to
-const iwLogiKey = s => "nitfit:logi:" + s.id;
+let OPEN_EXERCISE_KEY = null; // the workout openExercise belongs to
+const openExerciseFor = s => "nitfit:logi:" + s.id;
 
-const IWMID = ["note", "iwlast", "Swap", "iwrecs"];
+const HALF_SHEETS = ["note", "iwlast", "Swap", "iwrecs"];

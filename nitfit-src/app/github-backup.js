@@ -1,9 +1,9 @@
 // The backup to his own private GitHub repository. Off until he pastes a key in Settings. Also: importing and exporting the log
 // as a file.
 
-const GH = "https://api.github.com/repos/";
+const GITHUB_API = "https://api.github.com/repos/";
 const repoName = () => KV.repo || "nitpaudel/nitfit-data";
-const ghH = () => ({ Authorization: "Bearer " + KV.token, Accept: "application/vnd.github+json" });
+const githubHeaders = () => ({ Authorization: "Bearer " + KV.token, Accept: "application/vnd.github+json" });
 const toB64 = s => {
   const b = new TextEncoder().encode(s);
   let x = "";
@@ -11,7 +11,7 @@ const toB64 = s => {
   return btoa(x);
 };
 const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g, "")), c => c.charCodeAt(0)));
-const ghErr = r =>
+const githubError = r =>
   Object.assign(
     new Error(
       r.status === 401
@@ -24,24 +24,24 @@ const ghErr = r =>
     ),
     { status: r.status }
   );
-async function ghGet(path) {
-  const r = await fetch(GH + repoName() + "/contents/" + path, { headers: ghH(), cache: "no-store" });
+async function githubGet(path) {
+  const r = await fetch(GITHUB_API + repoName() + "/contents/" + path, { headers: githubHeaders(), cache: "no-store" });
   if (r.status === 404) return null;
-  if (!r.ok) throw ghErr(r);
+  if (!r.ok) throw githubError(r);
   const j = await r.json();
   if (Array.isArray(j)) return { list: j };
   if (j.size > 0 && !j.content) throw new Error("A data file got too big to read. Tell Claude.");
   return { text: j.content ? fromB64(j.content) : "", sha: j.sha };
 }
-async function ghPut(path, text, sha, message) {
+async function githubPut(path, text, sha, message) {
   const body = { message, content: toB64(text) };
   if (sha) body.sha = sha;
-  const r = await fetch(GH + repoName() + "/contents/" + path, {
+  const r = await fetch(GITHUB_API + repoName() + "/contents/" + path, {
     method: "PUT",
-    headers: Object.assign({ "Content-Type": "application/json" }, ghH()),
+    headers: Object.assign({ "Content-Type": "application/json" }, githubHeaders()),
     body: JSON.stringify(body),
   });
-  if (!r.ok) throw ghErr(r);
+  if (!r.ok) throw githubError(r);
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const monthPath = m => "log/" + m.slice(0, 4) + "/" + m + ".jsonl";
@@ -56,7 +56,7 @@ function syncSoon() {
 }
 async function syncMonth(m) {
   for (let attempt = 0; ; attempt++) {
-    const f = await ghGet(monthPath(m)),
+    const f = await githubGet(monthPath(m)),
       remote = [],
       keep = [];
     for (const line of (f ? f.text : "").split("\n")) {
@@ -69,14 +69,14 @@ async function syncMonth(m) {
         keep.push(line);
       }
     }
-    const fresh = remote.filter(o => !EVIDS.has(o.id));
+    const fresh = remote.filter(o => !eventIds.has(o.id));
     if (fresh.length) {
       await idbDo("events", "readwrite", s => {
         fresh.forEach(o => s.put(o));
       });
       fresh.forEach(o => {
         EV.push(o);
-        EVIDS.add(o.id);
+        eventIds.add(o.id);
       });
       syncPulled += fresh.length;
     }
@@ -88,7 +88,7 @@ async function syncMonth(m) {
     if (merged.length < remote.length || remote.some(o => !mid.has(o.id)))
       throw new Error("Safety stop: saving would have removed data. Nothing was changed. Tell Claude.");
     try {
-      await ghPut(
+      await githubPut(
         monthPath(m),
         keep.concat(merged.map(o => JSON.stringify(o))).join("\n") + "\n",
         f && f.sha,
@@ -106,10 +106,10 @@ async function syncMonth(m) {
 }
 async function listMonths() {
   const out = [],
-    top = await ghGet("log");
+    top = await githubGet("log");
   if (!top || !top.list) return out;
   for (const y of top.list.filter(x => x.type === "dir")) {
-    const l = await ghGet("log/" + y.name);
+    const l = await githubGet("log/" + y.name);
     if (l && l.list)
       l.list.forEach(x => {
         const m = /^(\d{4}-\d{2})\.jsonl$/.exec(x.name);
@@ -125,7 +125,7 @@ async function monthlyBackup() {
   const path = "backup/export-" + m + ".json";
   const ex = buildExport();
   ex.events = ex.events.filter(e => !(e.p && e.p.src === "seed"));
-  if (!(await ghGet(path))) await ghPut(path, JSON.stringify(ex), null, "nitfit: monthly backup " + m);
+  if (!(await githubGet(path))) await githubPut(path, JSON.stringify(ex), null, "nitfit: monthly backup " + m);
   await kvSet("backupMonth", m);
 }
 async function syncNow(full) {
@@ -143,9 +143,9 @@ async function syncNow(full) {
       months = new Set((KV.dirty || []).concat([t.slice(0, 7), addDays(t, -31).slice(0, 7)]));
     if (full) (await listMonths()).forEach(m => months.add(m));
     for (const m of Array.from(months).sort()) {
-      const seq = DIRTYSEQ[m] || 0;
+      const seq = dirtySeq[m] || 0;
       await syncMonth(m);
-      if ((DIRTYSEQ[m] || 0) === seq)
+      if ((dirtySeq[m] || 0) === seq)
         await kvSet(
           "dirty",
           (KV.dirty || []).filter(x => x !== m)
@@ -181,7 +181,7 @@ async function syncNow(full) {
 async function connectKey(token) {
   token = (token || "").trim();
   if (!token) throw new Error("Paste the key first.");
-  const r = await fetch(GH + repoName(), {
+  const r = await fetch(GITHUB_API + repoName(), {
     headers: { Authorization: "Bearer " + token, Accept: "application/vnd.github+json" },
     cache: "no-store",
   });
@@ -228,14 +228,14 @@ function syncStatus() {
 }
 async function importExport(obj) {
   if (!obj || !Array.isArray(obj.events)) throw new Error("That is not a NitFit backup file.");
-  const fresh = obj.events.filter(o => o && o.id && o.type && !EVIDS.has(o.id));
+  const fresh = obj.events.filter(o => o && o.id && o.type && !eventIds.has(o.id));
   if (fresh.length) {
     await idbDo("events", "readwrite", s => {
       fresh.forEach(o => s.put(o));
     });
     fresh.forEach(o => {
       EV.push(o);
-      EVIDS.add(o.id);
+      eventIds.add(o.id);
       if (o.d) markDirty(o.d.slice(0, 7));
     });
     rebuild();
@@ -284,7 +284,7 @@ ACT.syncNow = async () => {
   toast("Backing up...");
   const ok = await syncNow(true);
   toast(ok ? "Backed up" : KV.syncErr || "Could not back up");
-  if (SHEET === "backup") ACT.backup();
+  if (openSheetName === "backup") ACT.backup();
 };
 function syncPaint() {}
 ACT.exportFile = () => {

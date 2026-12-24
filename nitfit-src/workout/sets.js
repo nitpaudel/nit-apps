@@ -10,23 +10,23 @@ function exDone(s, i) {
   const it = s.items[i];
   if (Object.keys(loggedByIdx(s, it.ex)).length < it.n) return false;
   for (let k = 0; k < (it.n || 0); k++) {
-    const pl = IWDROP[s.id + ":" + i + ":" + k];
+    const pl = plannedDrops[s.id + ":" + i + ":" + k];
     if (pl && pl.length) return false;
   }
   return true;
 }
 ACT.tick = el => {
   tickSet(el);
-  iwUnlockAudio();
+  unlockAudio();
   const b = document.querySelector('.iw-row.tr[data-i="' + el.dataset.i + '"][data-k="' + el.dataset.k + '"] .ck');
-  if (b && b.closest(".iw-row").classList.contains("done")) iwPop(b);
+  if (b && b.closest(".iw-row").classList.contains("done")) popTick(b);
 };
 
 // every set of exercise i (and of its superset partner p) is done: go to the next one that is not
 function goNext(s, i, p) {
   if (!setOn("autoNext") || !exDone(s, i) || (p >= 0 && !exDone(s, p))) return false;
   const n = s.items.findIndex((_, j) => !exDone(s, j));
-  LOGI = n < 0 ? s.items.length : n;
+  openExercise = n < 0 ? s.items.length : n;
   toast(n < 0 ? "All exercises done. Cool down next." : "Next: " + (getEx(s.items[n].ex) || {}).n);
   $("#page").scrollTop = 0;
   renderPage();
@@ -35,7 +35,7 @@ function goNext(s, i, p) {
 function tickSet(el) {
   const s = activeSession();
   if (!s) return;
-  if (KP) kpCommit();
+  if (setPad) commitSetPad();
   const i = +el.dataset.i,
     k = +el.dataset.k,
     it = s.items[i],
@@ -49,24 +49,24 @@ function tickSet(el) {
     return;
   }
   const r = R.rows[k],
-    D = DRAFT[s.id + ":" + i + ":" + k] || {};
+    D = typedSets[s.id + ":" + i + ":" + k] || {};
   let kg = ex.eq === "bw" ? 0 : numIn(D.kg);
   if (kg == null) kg = r.kg;
   let reps = numIn(D.reps);
   if (reps == null) reps = r.reps != null ? r.reps : r.lo;
   const part = Math.max(0, Math.round(numIn(D.p) || 0));
   if (ex.eq !== "bw" && kg == null) {
-    kpOpen(i, k, "kg");
+    openSetPad(i, k, "kg");
     return toast("Type the weight first");
   }
   if (reps == null || reps <= 0) {
-    kpOpen(i, k, "reps");
+    openSetPad(i, k, "reps");
     return toast("Type your reps");
   }
   const pk = s.id + ":" + i + ":" + k,
-    rir = !setOn("rirTrack") ? null : PENDRIR[pk] !== undefined ? PENDRIR[pk] : r.rir;
-  delete PENDRIR[pk];
-  delete DRAFT[pk];
+    rir = !setOn("rirTrack") ? null : pendingRir[pk] !== undefined ? pendingRir[pk] : r.rir;
+  delete pendingRir[pk];
+  delete typedSets[pk];
   addEvent("set.logged", {
     sessionId: s.id,
     exId: it.ex,
@@ -82,11 +82,11 @@ function tickSet(el) {
     tRir: r.rir,
     q: "clean",
   });
-  kpClose(true);
+  closeSetPad(true);
   haptic();
   // copied weights below this set give way to whatever Smart Progression picks next
   for (let k2 = k + 1; k2 < it.n; k2++) {
-    const D2 = DRAFT[s.id + ":" + i + ":" + k2];
+    const D2 = typedSets[s.id + ":" + i + ":" + k2];
     if (D2 && D2.prop) {
       delete D2.kg;
       D2.prop = false;
@@ -95,13 +95,13 @@ function tickSet(el) {
   const lab = ssLabels(s.items)[i],
     p = partnerIndex(s.items, i);
   if (setOn("ssScroll") && p >= 0 && lab.endsWith("1") && !exDone(s, p)) {
-    LOGI = p;
+    openExercise = p;
     toast("Superset: now " + (getEx(s.items[p].ex) || {}).n);
     renderPage();
     return;
   }
   if (setOn("ssScroll") && p >= 0 && lab.endsWith("2") && !exDone(s, p)) {
-    LOGI = p;
+    openExercise = p;
     renderPage();
     return;
   }
@@ -121,15 +121,15 @@ document.addEventListener("change", e => {
   const inp = e.target;
   if (inp.id === "wIn") return saveWeight(inp.value);
   if (inp.id === "entryDate") {
-    if (inp.value) entrySheet(inp.value, ENTRY_K);
+    if (inp.value) entrySheet(inp.value, entryKind);
     return;
   }
   if (inp.dataset && inp.dataset.hsel) {
     const k = inp.dataset.hsel,
-      cur = (CALM2[k] || today().slice(0, 7)).split("-");
+      cur = (shownMonth[k] || today().slice(0, 7)).split("-");
     if (inp.dataset.part === "m") cur[1] = pad2(+inp.value);
     else cur[0] = inp.value;
-    CALM2[k] = cur.join("-");
+    shownMonth[k] = cur.join("-");
     renderPage(true);
     return;
   }
@@ -154,11 +154,11 @@ ACT.addSet = el => {
   if (s) {
     // a new set starts empty, whatever was typed for a set that was here before
     const key = s.id + ":" + i + ":" + s.items[i].n;
-    delete IWDROP[key];
-    delete PENDRIR[key];
-    delete DRAFT[key];
-    Object.keys(GV).forEach(g => {
-      if (g.startsWith("dr:" + key + ":")) delete GV[g];
+    delete plannedDrops[key];
+    delete pendingRir[key];
+    delete typedSets[key];
+    Object.keys(padValues).forEach(g => {
+      if (g.startsWith("dr:" + key + ":")) delete padValues[g];
     });
   }
   editItems(items => {
@@ -166,24 +166,24 @@ ACT.addSet = el => {
   });
   renderPage(true);
 };
-const IWDROP = {}; // planned drop sets not logged yet, by session:item:set
+const plannedDrops = {}; // planned drop sets not logged yet, by session:item:set
 
 // the brain picks up to 3 exercises a workout that get a drop set on their last set (rulebook T39, T44). You can still delete it or add more.
-const IWDROPAUTO = {};
-function iwAutoDrop(s, i, R) {
+const dropsPlannedFor = {};
+function planDropsFromBrain(s, i, R) {
   const k = R.rows.length - 1,
     key = s.id + ":" + i + ":" + k;
-  if (k < 0 || IWDROPAUTO[key]) return;
-  IWDROPAUTO[key] = 1;
-  if (!brainDropPlan(s).includes(i) || IWDROP[key] || iwDropsLogged(s, i, k).length) return;
+  if (k < 0 || dropsPlannedFor[key]) return;
+  dropsPlannedFor[key] = 1;
+  if (!brainDropPlan(s).includes(i) || plannedDrops[key] || loggedDrops(s, i, k).length) return;
   const r = R.rows[k],
     st = ex => ex.step || 2.5,
     kg = R.logged[k] ? R.logged[k].kg : r.kg;
   if (!kg) return;
-  IWDROP[key] = [{ kg: Math.max(st(R.ex), Math.round((kg * 0.8) / st(R.ex)) * st(R.ex)), reps: r.lo, auto: 1 }];
+  plannedDrops[key] = [{ kg: Math.max(st(R.ex), Math.round((kg * 0.8) / st(R.ex)) * st(R.ex)), reps: r.lo, auto: 1 }];
 }
 
-function iwResume(s) {
+function resumeIfPaused(s) {
   const P = pauseOf(s);
   if (!P.at) return;
   P.total = (P.total || 0) + Date.now() - P.at;
@@ -192,15 +192,15 @@ function iwResume(s) {
     localStorage.setItem(pauseKey(s), JSON.stringify(P));
   } catch (_) {}
 }
-function iwAddDrop(s, i, k) {
+function addDropSet(s, i, k) {
   const it = s.items[i],
     R = rowsFor(s, i),
     ex = R.ex,
     key = s.id + ":" + i + ":" + k,
-    pl = (IWDROP[key] = IWDROP[key] || []),
-    dl = iwDropsLogged(s, i, k);
+    pl = (plannedDrops[key] = plannedDrops[key] || []),
+    dl = loggedDrops(s, i, k);
   const st = R.logged[k],
-    D = DRAFT[key] || {},
+    D = typedSets[key] || {},
     prev = pl.length
       ? pl[pl.length - 1]
       : dl.length
@@ -217,13 +217,13 @@ function iwAddDrop(s, i, k) {
 ACT.iwDropTick = el => {
   const s = activeSession();
   if (!s) return;
-  if (GP) gpClose();
+  if (numberPad) closeNumberPad();
   const i = +el.dataset.i,
     k = +el.dataset.k,
     d = +el.dataset.d,
     it = s.items[i],
     dk = s.id + ":" + i + ":" + k,
-    dl = iwDropsLogged(s, i, k);
+    dl = loggedDrops(s, i, k);
   if (d < dl.length) {
     addEvent("entity.deleted", { ref: dl[d].id });
     rebuild();
@@ -233,27 +233,27 @@ ACT.iwDropTick = el => {
   }
   const R = rowsFor(s, i);
   if (!R.logged[k]) return toast("Log set " + (k + 1) + " first, then the drop");
-  const pl = IWDROP[dk] || [],
+  const pl = plannedDrops[dk] || [],
     j = d - dl.length,
     x = pl[j];
   if (!x) return;
   const key = "dr:" + dk + ":" + j,
-    kg = numIn(GV[key + ":kg"]) != null ? numIn(GV[key + ":kg"]) : x.kg,
-    reps = numIn(GV[key + ":r"]) != null ? Math.round(numIn(GV[key + ":r"])) : x.reps;
+    kg = numIn(padValues[key + ":kg"]) != null ? numIn(padValues[key + ":kg"]) : x.kg,
+    reps = numIn(padValues[key + ":r"]) != null ? Math.round(numIn(padValues[key + ":r"])) : x.reps;
   if (!reps) return toast("Type your reps");
   // drop sets are saved like warm-up sets (their own numbers, kept out of scores and history for now)
   addEvent("set.logged", { sessionId: s.id, exId: it.ex, idx: 100 + k * 10 + dl.length, kg, reps, rir: 0, w: true, note: "drop" });
   pl.splice(j, 1);
-  delete GV[key + ":kg"];
-  delete GV[key + ":r"];
+  delete padValues[key + ":kg"];
+  delete padValues[key + ":r"];
   // the planned drops after this one shift up a slot
   pl.forEach((p, q) => {
     const a = "dr:" + dk + ":" + (q + j + 1),
       b = "dr:" + dk + ":" + (q + j);
     ["kg", "r"].forEach(f => {
-      if (GV[a + ":" + f] != null) {
-        GV[b + ":" + f] = GV[a + ":" + f];
-        delete GV[a + ":" + f];
+      if (padValues[a + ":" + f] != null) {
+        padValues[b + ":" + f] = padValues[a + ":" + f];
+        delete padValues[a + ":" + f];
       }
     });
   });
@@ -270,32 +270,32 @@ document.addEventListener(
     if (!PAGE || PAGE.kind !== "log") return;
     const row = e.target.closest(".iw-row.tr, .iw-row.drop");
     if (!row || e.target.closest(".ck,.ast")) {
-      IWTAP = { k: null, t: 0 };
+      lastSetTap = { k: null, t: 0 };
       return;
     } // double tap a drop set too = one more drop
     const key = row.dataset.i + ":" + row.dataset.k,
       now = Date.now();
-    if (IWTAP.k === key && now - IWTAP.t < 330) {
+    if (lastSetTap.k === key && now - lastSetTap.t < 330) {
       e.stopPropagation();
       e.preventDefault();
-      IWTAP = { k: null, t: 0 };
-      if (KP) kpClose(true);
-      if (GP) gpClose();
-      iwAddDrop(activeSession(), +row.dataset.i, +row.dataset.k);
+      lastSetTap = { k: null, t: 0 };
+      if (setPad) closeSetPad(true);
+      if (numberPad) closeNumberPad();
+      addDropSet(activeSession(), +row.dataset.i, +row.dataset.k);
       return;
     }
-    IWTAP = { k: key, t: now };
+    lastSetTap = { k: key, t: now };
   },
   true
 );
-function iwDelAsk(i, k) {
+function askDeleteSet(i, k) {
   const s = activeSession();
   if (!s) return;
   openSheet(
     "",
     "",
     '<div class="iw-sheet iw8" style="' +
-      iwVars(s) +
+      dayColorVars(s) +
       '"><button class="iw-sb red" data-a="iwDelSet" data-i="' +
       i +
       '" data-k="' +
@@ -311,23 +311,23 @@ function iwDelAsk(i, k) {
 
 // Deleting a set also takes its drop sets with it, and the sets after it carry their drops up one place.
 // Before, a planned drop stayed parked on the old set number, so Add Set brought the deleted set back.
-function iwShiftSet(s, i, k) {
+function shiftDropsUp(s, i, k) {
   const it = s.items[i],
     pre = s.id + ":" + i + ":";
   for (let q = k; q < it.n + 1; q++) {
     const a = pre + q,
       b = pre + (q + 1);
-    if (IWDROP[b]) IWDROP[a] = IWDROP[b];
-    else delete IWDROP[a];
-    if (PENDRIR[b] !== undefined) PENDRIR[a] = PENDRIR[b];
-    else delete PENDRIR[a];
-    Object.keys(GV).forEach(g => {
-      if (g.indexOf("dr:" + a + ":") === 0) delete GV[g];
+    if (plannedDrops[b]) plannedDrops[a] = plannedDrops[b];
+    else delete plannedDrops[a];
+    if (pendingRir[b] !== undefined) pendingRir[a] = pendingRir[b];
+    else delete pendingRir[a];
+    Object.keys(padValues).forEach(g => {
+      if (g.indexOf("dr:" + a + ":") === 0) delete padValues[g];
     });
-    Object.keys(GV).forEach(g => {
+    Object.keys(padValues).forEach(g => {
       if (g.indexOf("dr:" + b + ":") === 0) {
-        GV["dr:" + a + ":" + g.slice(("dr:" + b + ":").length)] = GV[g];
-        delete GV[g];
+        padValues["dr:" + a + ":" + g.slice(("dr:" + b + ":").length)] = padValues[g];
+        delete padValues[g];
       }
     });
   }
@@ -383,8 +383,8 @@ function iwShiftSet(s, i, k) {
         eat = true;
         haptic();
         row.classList.add("held");
-        if (KP) kpClose(true);
-        iwDelAsk(+row.dataset.i, +row.dataset.k);
+        if (setPad) closeSetPad(true);
+        askDeleteSet(+row.dataset.i, +row.dataset.k);
         setTimeout(() => row.classList.remove("held"), 400);
       }, 480);
     },
@@ -426,7 +426,7 @@ ACT.iwDelSet = el => {
     it = s.items[i],
     L = loggedByIdx(s, it.ex);
   if (L[k]) addEvent("entity.deleted", { ref: L[k].id });
-  iwShiftSet(s, i, k);
+  shiftDropsUp(s, i, k);
   // the sets after it move up one place
   Object.keys(L)
     .map(Number)
@@ -444,8 +444,8 @@ ACT.iwDelSet = el => {
   for (let q = k; q < it.n; q++) {
     const a = s.id + ":" + i + ":" + q,
       b = s.id + ":" + i + ":" + (q + 1);
-    if (DRAFT[b]) DRAFT[a] = DRAFT[b];
-    else delete DRAFT[a];
+    if (typedSets[b]) typedSets[a] = typedSets[b];
+    else delete typedSets[a];
   }
   rebuild();
   if (it.n > 1)
@@ -486,15 +486,15 @@ ACT.iwDelSet = el => {
         eat = true;
         haptic();
         row.classList.add("held");
-        if (GP) gpClose();
-        if (KP) kpClose(true);
+        if (numberPad) closeNumberPad();
+        if (setPad) closeSetPad(true);
         const s = activeSession();
         if (s)
           openSheet(
             "",
             "",
             '<div class="iw-sheet iw8" style="' +
-              iwVars(s) +
+              dayColorVars(s) +
               '"><button class="iw-sb red" data-a="iwDelDrop" data-i="' +
               ck.dataset.i +
               '" data-k="' +
@@ -540,8 +540,8 @@ ACT.iwDelDrop = el => {
     d = +el.dataset.d,
     it = s.items[i],
     dk = s.id + ":" + i + ":" + k,
-    dl = iwDropsLogged(s, i, k),
-    pl = IWDROP[dk] || [];
+    dl = loggedDrops(s, i, k),
+    pl = plannedDrops[dk] || [];
   if (d < dl.length) {
     // logged drops after it move up so the numbers stay in a row
     dl.forEach((x, q) => {
@@ -566,8 +566,8 @@ ACT.iwDelDrop = el => {
       const a = "dr:" + dk + ":" + q,
         b = "dr:" + dk + ":" + (q + 1);
       ["kg", "r"].forEach(f => {
-        if (GV[b + ":" + f] != null) GV[a + ":" + f] = GV[b + ":" + f];
-        else delete GV[a + ":" + f];
+        if (padValues[b + ":" + f] != null) padValues[a + ":" + f] = padValues[b + ":" + f];
+        else delete padValues[a + ":" + f];
       });
     }
   }

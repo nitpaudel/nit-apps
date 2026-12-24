@@ -1,12 +1,12 @@
 // Settings and its pages: app, units, notifications, storage, feedback, goal, split.
 
-function n4openSheet(t, sub, html, opts) {
+function openPickSheet(t, sub, html, opts) {
   openSheet(t, sub, '<div class="n4 n4-shc">' + html + "</div>", opts);
 }
-function n4pg(k, title, body, right) {
-  return '<div class="n4 n4-spg" data-n4="' + k + '">' + n4nav(title, right) + body + '<div style="height:50px"></div></div>';
+function settingsPage(k, title, body, right) {
+  return '<div class="n4 n4-spg" data-n4="' + k + '">' + pageNav(title, right) + body + '<div style="height:50px"></div></div>';
 }
-const n4row = (t, val, act, opt) => {
+const settingsRow = (t, val, act, opt) => {
   opt = opt || {};
   return (
     "<" +
@@ -18,137 +18,137 @@ const n4row = (t, val, act, opt) => {
     (opt.sub ? "<small>" + opt.sub + "</small>" : "") +
     "</span>" +
     (val != null && val !== "" ? '<em class="' + (opt.valBlue ? "n4-vb" : "") + '">' + val + "</em>" : "") +
-    (opt.right || (act && !opt.blue ? N4RCH : "")) +
+    (opt.right || (act && !opt.blue ? LINK_ARROW : "")) +
     "</" +
     (act ? "button" : "div") +
     ">"
   );
 };
-const n4grp = (rows, head, foot) =>
+const settingsGroup = (rows, head, foot) =>
   (head ? '<p class="n4-sgh">' + head + "</p>" : "") +
   '<div class="n4-sgp">' +
   rows +
   "</div>" +
   (foot ? '<p class="n4-sgf">' + foot + "</p>" : "");
-const n4tog = (on, act, k) =>
+const toggleHtml = (on, act, k) =>
   '<button class="n4-tg' + (on ? " n4-on" : "") + '" data-a="' + act + '" data-k="' + k + '" aria-label="Switch"></button>';
 
-N4V.n4set = () => {
-  const c = n4c(),
+PAGE_VIEWS.n4set = () => {
+  const c = homeSettings(),
     n = c.notif,
     st = syncStatus();
-  let b = n4grp(
-    n4row("Notifications", n.all ? "On" : "Off", "n4go", { attr: ' data-k="n4notif"', valBlue: true }) +
-      n4row("Customize Dashboard", "", "n4edit")
+  let b = settingsGroup(
+    settingsRow("Notifications", n.all ? "On" : "Off", "n4go", { attr: ' data-k="n4notif"', valBlue: true }) +
+      settingsRow("Customize Dashboard", "", "n4edit")
   );
-  b += n4grp(
-    n4row("Body details", c.body.h + " cm", "n4go", { attr: ' data-k="n4body"' }) +
-      n4row(
+  b += settingsGroup(
+    settingsRow("Body details", c.body.h + " cm", "n4go", { attr: ' data-k="n4body"' }) +
+      settingsRow(
         "Muscles",
         c.mus
-          .map(k => N4MUS[k])
+          .map(k => MUSCLE_NAMES[k])
           .slice(0, 2)
           .join(", ") + (c.mus.length > 2 ? " +" + (c.mus.length - 2) : ""),
         "n4go",
         { attr: ' data-k="n4mus"' }
       ) +
-      n4row("Weekly goal", c.goal + " days", "n4go", { attr: ' data-k="n4goal"' }) +
-      n4row("Training split", c.split + " days", "n4go", { attr: ' data-k="n4split"' }) +
-      n4row("Rest timer", c.rest + " min", "n4go", { attr: ' data-k="n4rest"' })
+      settingsRow("Weekly goal", c.goal + " days", "n4go", { attr: ' data-k="n4goal"' }) +
+      settingsRow("Training split", c.split + " days", "n4go", { attr: ' data-k="n4split"' }) +
+      settingsRow("Rest timer", c.rest + " min", "n4go", { attr: ' data-k="n4rest"' })
   );
-  b += n4grp(
-    n4row("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) +
-      n4row("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") +
-      n4row("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst")
+  b += settingsGroup(
+    settingsRow("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) +
+      settingsRow("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") +
+      settingsRow("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst")
   );
-  const tg = (k, l, sub) => n4row(l, "", null, { sub, right: n4tog(c.app[k], "n4apptog", k) });
-  b += n4grp(
-    n4row("Open on", N4STARTS.find(x => x[0] === c.app.start)[1], "n4start") +
+  const tg = (k, l, sub) => settingsRow(l, "", null, { sub, right: toggleHtml(c.app[k], "n4apptog", k) });
+  b += settingsGroup(
+    settingsRow("Open on", START_TABS.find(x => x[0] === c.app.start)[1], "n4start") +
       tg("ask", "Morning weigh-in", "The ruler comes up by itself before noon until today's weight is in") +
       tg("recap", "Weekly recap", "Last week in numbers, the first time you open NitFit in a new week"),
     "When NitFit opens"
   );
-  b += n4grp(
+  b += settingsGroup(
     tg("calm", "Less motion", "Pages, graphs and rings are just there, with no moving in") +
-      n4row("Real weather", "", null, {
+      settingsRow("Real weather", "", null, {
         sub: "Clouds, rain and snow on Weigh-in. It asks for your location once, only to about 10 km, and keeps it on this phone",
-        right: '<button class="n4-tg' + (n6won() ? " n4-on" : "") + '" data-a="n6wtog" aria-label="Switch"></button>',
+        right: '<button class="n4-tg' + (weatherOn() ? " n4-on" : "") + '" data-a="n6wtog" aria-label="Switch"></button>',
       }),
     "Look",
     "Weather data by Open-Meteo.com, CC BY 4.0"
   );
   // only WHOOP and Apple Health here, the rest one tap deeper
-  c.conn.fitbit = !!n4gh().on;
-  const top2 = N4CONN.filter(x => x[0] === "whoop" || x[0] === "apple"),
-    more = N4CONN.filter(x => !top2.includes(x) && c.conn[x[0]]).length;
-  b += n4grp(
+  c.conn.fitbit = !!fitbit().on;
+  const top2 = CONNECTIONS.filter(x => x[0] === "whoop" || x[0] === "apple"),
+    more = CONNECTIONS.filter(x => !top2.includes(x) && c.conn[x[0]]).length;
+  b += settingsGroup(
     top2
       .map(x =>
-        n4row(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
+        settingsRow(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
           attr: ' data-k="' + x[0] + '"',
-          right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>',
+          right: c.conn[x[0]] ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
         })
       )
-      .join("") + n4row("More apps to connect", more ? more + " connected" : "", "n4go", { attr: ' data-k="n4conns"' }),
+      .join("") + settingsRow("More apps to connect", more ? more + " connected" : "", "n4go", { attr: ' data-k="n4conns"' }),
     "Connections",
     "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
   );
-  b += n4grp(
-    n4row("Back up my data", "", "backup", { blue: true, sub: esc(st.t || "") }) +
-      n4row("Save a backup file", "", "exportFile", { blue: true }) +
-      n4row("Load a backup file", "", "importFile", { blue: true }) +
-      n4row("Export to a spreadsheet", "", "n4csv", { blue: true }) +
-      n4row("Storage", "", "n4go", { attr: ' data-k="n4sto"' }) +
-      n4row("Delete account", "", "n4del", { blue: true }),
+  b += settingsGroup(
+    settingsRow("Back up my data", "", "backup", { blue: true, sub: esc(st.t || "") }) +
+      settingsRow("Save a backup file", "", "exportFile", { blue: true }) +
+      settingsRow("Load a backup file", "", "importFile", { blue: true }) +
+      settingsRow("Export to a spreadsheet", "", "n4csv", { blue: true }) +
+      settingsRow("Storage", "", "n4go", { attr: ' data-k="n4sto"' }) +
+      settingsRow("Delete account", "", "n4del", { blue: true }),
     "Your data"
   );
-  b += n4grp(
-    n4row("Check for a new version", APP_VERSION, "n4upd", { blue: true }) +
-      n4row("Send feedback", "", "n4go", { blue: true, attr: ' data-k="n4fb"' })
+  b += settingsGroup(
+    settingsRow("Check for a new version", APP_VERSION, "n4upd", { blue: true }) +
+      settingsRow("Send feedback", "", "n4go", { blue: true, attr: ' data-k="n4fb"' })
   );
-  b += n4foot();
-  return n4pg("n4set", "Settings", b);
+  b += settingsFooter();
+  return settingsPage("n4set", "Settings", b);
 };
 
 // new in Settings (Nit: "add more features"). Each one works on its own in the home-screen app, and all of
 // them start off, so nothing looks different until he switches it on ----------
-const N4STARTS = [
+const START_TABS = [
   ["dashboard", "Home"],
   ["workout", "Workout"],
   ["levels", "Progress"],
 ];
 ACT.n4start = () => {
-  const cur = n4c().app.start;
-  n4openSheet(
+  const cur = homeSettings().app.start;
+  openPickSheet(
     "Open NitFit on",
     "",
     '<div class="n4-pk1">' +
-      N4STARTS.map(
+      START_TABS.map(
         x =>
           '<button class="n4-sr" data-a="n4startset" data-v="' +
           x[0] +
           '"><span class="n4-st">' +
           x[1] +
           "</span>" +
-          (cur === x[0] ? N4CHK : "") +
+          (cur === x[0] ? CHECK_ICON : "") +
           "</button>"
       ).join("") +
       "</div>"
   );
 };
 ACT.n4startset = el => {
-  const c = n4c();
-  n4save({ app: Object.assign(c.app, { start: el.dataset.v }) });
+  const c = homeSettings();
+  saveHomeSettings({ app: Object.assign(c.app, { start: el.dataset.v }) });
   haptic();
   closeSheet();
   renderPage(true);
 };
 ACT.n4apptog = el => {
-  const c = n4c(),
+  const c = homeSettings(),
     k = el.dataset.k;
   c.app[k] = !c.app[k];
-  n4save({ app: c.app });
-  n4calm();
+  saveHomeSettings({ app: c.app });
+  applyLessMotion();
   haptic();
   renderPage(true);
 };
@@ -164,22 +164,22 @@ ACT.n4apptog = el => {
       : r;
   };
 }
-function n4calm() {
-  document.documentElement.classList.toggle("n4calm", !!n4c().app.calm);
+function applyLessMotion() {
+  document.documentElement.classList.toggle("n4calm", !!homeSettings().app.calm);
 }
 document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "visible") setTimeout(n4greet, 700);
+  if (document.visibilityState === "visible") setTimeout(greetOnOpen, 700);
 });
 
 // a spreadsheet file: one row a set, or one row a weigh-in. Opens in Numbers, Excel and Google Sheets
 ACT.n4csv = () =>
-  n4openSheet(
+  openPickSheet(
     "Export to a spreadsheet",
     "",
     '<div class="n4-pk1">' +
       [
-        ["sets", "Workouts", lvPl(n4hist().sets, "set")],
-        ["kg", "Weigh-ins", lvPl(Object.keys(n4wmap()).length, "day")],
+        ["sets", "Workouts", plural(exerciseHistory().sets, "set")],
+        ["kg", "Weigh-ins", plural(Object.keys(weightByDay()).length, "day")],
       ]
         .map(
           x =>
@@ -194,7 +194,7 @@ ACT.n4csv = () =>
         .join("") +
       '</div><p class="hint" style="margin-top:12px">Makes a file that opens in Numbers, Excel or Google Sheets.</p>'
   );
-function n4csvText(k) {
+function csvText(k) {
   const q = v => {
       v = v == null ? "" : String(v);
       if (/^[=+@]/.test(v)) v = "'" + v;
@@ -202,7 +202,7 @@ function n4csvText(k) {
     },
     L = [];
   if (k === "kg") {
-    const m = n4wmap();
+    const m = weightByDay();
     L.push(["Date", "Weight (kg)"]);
     Object.keys(m)
       .sort()
@@ -215,7 +215,7 @@ function n4csvText(k) {
         .filter(x => !x.w)
         .forEach(x => {
           no[x.exId] = (no[x.exId] || 0) + 1;
-          L.push([s.d, s.full || s.name || "", lvExName(x.exId), no[x.exId], x.kg || 0, x.reps, x.p || 0, x.rir == null ? "" : x.rir]);
+          L.push([s.d, s.full || s.name || "", exerciseName(x.exId), no[x.exId], x.kg || 0, x.reps, x.p || 0, x.rir == null ? "" : x.rir]);
         });
     });
   }
@@ -224,7 +224,7 @@ function n4csvText(k) {
 ACT.n4csvgo = async el => {
   const k = el.dataset.v,
     name = "nitfit-" + (k === "kg" ? "weigh-ins" : "workouts") + "-" + today() + ".csv",
-    f = new File([n4csvText(k)], name, { type: "text/csv" });
+    f = new File([csvText(k)], name, { type: "text/csv" });
   haptic();
   try {
     if (navigator.canShare && navigator.canShare({ files: [f] })) {
@@ -245,34 +245,34 @@ ACT.n4csvgo = async el => {
 };
 
 // what is saved on this iPhone, and how safe it is
-let N4STO = null;
-N4V.n4sto = () => {
+let storageInfo = null;
+PAGE_VIEWS.n4sto = () => {
   const st = syncStatus(),
-    o = N4STO || {},
-    days = Object.keys(n4wmap()).length,
-    first = n4hist().days[0];
-  if (!N4STO) n4stoRead();
-  return n4pg(
+    o = storageInfo || {},
+    days = Object.keys(weightByDay()).length,
+    first = exerciseHistory().days[0];
+  if (!storageInfo) readStorageInfo();
+  return settingsPage(
     "n4sto",
     "Storage",
-    n4grp(
-      n4row("Workouts", n4n(finSessions().length), null) +
-        n4row("Sets", n4n(n4hist().sets), null) +
-        n4row("Weigh-ins", n4n(days), null) +
-        (first ? n4row("First workout", n4dtxt(first), null) : ""),
+    settingsGroup(
+      settingsRow("Workouts", settingNumber(finSessions().length), null) +
+        settingsRow("Sets", settingNumber(exerciseHistory().sets), null) +
+        settingsRow("Weigh-ins", settingNumber(days), null) +
+        (first ? settingsRow("First workout", dateText(first), null) : ""),
       "Saved on this iPhone"
     ) +
-      n4grp(
-        n4row("Space used", o.mb == null ? "" : o.mb < 0.1 ? "Under 0.1 MB" : o.mb.toFixed(1) + " MB", null) +
-          n4row("Kept when space runs low", o.keep == null ? "" : o.keep ? "Yes" : "No", null) +
-          (o.keep === false ? n4row("Ask iPhone to keep it", "", "n4stokeep", { blue: true }) : ""),
+      settingsGroup(
+        settingsRow("Space used", o.mb == null ? "" : o.mb < 0.1 ? "Under 0.1 MB" : o.mb.toFixed(1) + " MB", null) +
+          settingsRow("Kept when space runs low", o.keep == null ? "" : o.keep ? "Yes" : "No", null) +
+          (o.keep === false ? settingsRow("Ask iPhone to keep it", "", "n4stokeep", { blue: true }) : ""),
         "",
         "NitFit lives on this iPhone. Deleting the app from your Home Screen deletes this log too, so save a backup first."
       ) +
-      n4grp(n4row("Backup", esc(st.t || ""), null) + n4row("Save a backup file", "", "exportFile", { blue: true }))
+      settingsGroup(settingsRow("Backup", esc(st.t || ""), null) + settingsRow("Save a backup file", "", "exportFile", { blue: true }))
   );
 };
-async function n4stoRead() {
+async function readStorageInfo() {
   const o = {};
   try {
     const e = await navigator.storage.estimate();
@@ -281,7 +281,7 @@ async function n4stoRead() {
   try {
     o.keep = await navigator.storage.persisted();
   } catch (_) {}
-  N4STO = o;
+  storageInfo = o;
   if (PAGE && PAGE.kind === "n4sto") renderPage(true);
 }
 ACT.n4stokeep = async () => {
@@ -291,7 +291,7 @@ ACT.n4stokeep = async () => {
   } catch (_) {}
   haptic();
   toast(y ? "Your log is kept" : "iPhone said no for now. Keep a backup file");
-  N4STO = null;
+  storageInfo = null;
   if (PAGE && PAGE.kind === "n4sto") renderPage(true);
 };
 
@@ -329,7 +329,7 @@ ACT.n4upd = async el => {
 };
 
 // footer, a copyright line, who built it, and Nit's links (LinkedIn, X, Instagram)
-const N4SOC = [
+const SOCIAL_LINKS = [
   [
     "linkedin",
     "LinkedIn",
@@ -349,10 +349,10 @@ const N4SOC = [
     '<defs><radialGradient id="n4ig" cx="30%" cy="107%" r="150%"><stop offset="0" stop-color="#fdf497"/><stop offset=".05" stop-color="#fdf497"/><stop offset=".45" stop-color="#fd5949"/><stop offset=".6" stop-color="#d6249f"/><stop offset=".9" stop-color="#285AEB"/></radialGradient></defs><rect width="24" height="24" rx="6" fill="url(#n4ig)"/><rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4.2" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.7"/><circle cx="16.2" cy="7.8" r="1" fill="#fff"/>',
   ],
 ];
-function n4foot() {
+function settingsFooter() {
   return (
     '<div class="n4-foot"><div class="n4-soc">' +
-    N4SOC.map(
+    SOCIAL_LINKS.map(
       x => '<button data-a="n4link" data-u="' + x[2] + '" aria-label="' + x[1] + '"><svg viewBox="0 0 24 24">' + x[3] + "</svg></button>"
     ).join("") +
     '</div><p>Built by Nit Paudel</p><p class="n4-copy">Version ' +
@@ -367,8 +367,8 @@ ACT.n4link = el => {
   window.open(el.dataset.u, "_blank", "noopener");
 };
 ACT.n4wkst = () => {
-  const cur = n4c().wkStart;
-  n4openSheet(
+  const cur = homeSettings().wkStart;
+  openPickSheet(
     "Week starts on",
     "",
     '<div class="n4-pk1">' +
@@ -383,7 +383,7 @@ ACT.n4wkst = () => {
             '"><span class="n4-st">' +
             x[1] +
             "</span>" +
-            (cur === x[0] ? N4CHK : "") +
+            (cur === x[0] ? CHECK_ICON : "") +
             "</button>"
         )
         .join("") +
@@ -391,16 +391,16 @@ ACT.n4wkst = () => {
   );
 };
 ACT.n4wkset = el => {
-  n4save({ wkStart: el.dataset.v });
-  N4HIST = null;
+  saveHomeSettings({ wkStart: el.dataset.v });
+  exerciseHistoryCache = null;
   haptic();
   closeSheet();
   renderPage(true);
 };
 
 // Send feedback, a real page. What you write is kept in NitFit (it goes into your backups too), and you can share it.
-N4V.n4fb = () => {
-  const c = n4c(),
+PAGE_VIEWS.n4fb = () => {
+  const c = homeSettings(),
     kinds = ["A problem", "An idea", "How it looks"],
     k = (PAGE && PAGE.fbk) || kinds[0];
   let h =
@@ -414,7 +414,7 @@ N4V.n4fb = () => {
   h += '<p class="n4-sgf">Tap Send, then pick where it goes, like Messages or Mail. A copy stays here under Sent before.</p>';
   h += '<div class="n4-fbgo"><button class="n4-edsave" data-a="n4fbsend">Send feedback</button></div>';
   if (c.fb.length)
-    h += n4grp(
+    h += settingsGroup(
       c.fb
         .slice()
         .reverse()
@@ -426,7 +426,7 @@ N4V.n4fb = () => {
         .join(""),
       "Sent before"
     );
-  return n4pg("n4fb", "Send feedback", h);
+  return settingsPage("n4fb", "Send feedback", h);
 };
 ACT.n4fbk = el => {
   if (PAGE) {
@@ -442,10 +442,10 @@ ACT.n4fbsend = () => {
   if (!t) return toast("Write a few words first");
   const k = (PAGE && PAGE.fbk) || "A problem",
     d = new Date(),
-    when = d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + ", " + d.toTimeString().slice(0, 5);
-  const c = n4c();
+    when = d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3) + ", " + d.toTimeString().slice(0, 5);
+  const c = homeSettings();
   c.fb.push({ k, t, d: when, v: APP_VERSION });
-  n4save({ fb: c.fb });
+  saveHomeSettings({ fb: c.fb });
   haptic();
   const msg = "NitFit feedback (" + k + ")\n\n" + t + "\n\nSent from NitFit";
   if (PAGE) PAGE.fbt = "";
@@ -463,8 +463,8 @@ ACT.n4fbsend = () => {
   }
 };
 ACT.n4units = () => {
-  const u = n4c().body.unit;
-  n4openSheet(
+  const u = homeSettings().body.unit;
+  openPickSheet(
     "Units",
     "",
     '<div class="n4-pk1">' +
@@ -479,7 +479,7 @@ ACT.n4units = () => {
             '"><span class="n4-st">Body measurements in ' +
             x[1].toLowerCase() +
             "</span>" +
-            (u === x[0] ? N4CHK : "") +
+            (u === x[0] ? CHECK_ICON : "") +
             "</button>"
         )
         .join("") +
@@ -487,11 +487,11 @@ ACT.n4units = () => {
   );
 };
 ACT.n4unit = el => {
-  const c = n4c(),
+  const c = homeSettings(),
     to = el.dataset.v;
   if (c.body.unit === to) return closeSheet();
   const f = to === "cm" ? 2.54 : 1 / 2.54;
-  n4save({
+  saveHomeSettings({
     body: Object.assign(c.body, { unit: to }),
     meas: c.meas.map(m => Object.assign(m, { v: m.v ? Math.round(m.v * f * 10) / 10 : m.v })),
   });
@@ -501,42 +501,45 @@ ACT.n4unit = el => {
 };
 
 // Notifications
-N4V.n4notif = () => {
-  const n = n4c().notif,
-    t = (k, l) => n4row(l, "", null, { right: n4tog(n[k], "n4nt", k) });
-  let b = n4grp(t("all", "Allow notifications"));
+PAGE_VIEWS.n4notif = () => {
+  const n = homeSettings().notif,
+    t = (k, l) => settingsRow(l, "", null, { right: toggleHtml(n[k], "n4nt", k) });
+  let b = settingsGroup(t("all", "Allow notifications"));
   if (n.all) {
-    b += n4grp(
+    b += settingsGroup(
       t("wo", "Workout reminder") +
-        (n.wo ? n4row("Time", n.woT, "n4ntime", { attr: ' data-k="woT"' }) + n4row("Days", n.woD, "n4ndays") : ""),
+        (n.wo ? settingsRow("Time", n.woT, "n4ntime", { attr: ' data-k="woT"' }) + settingsRow("Days", n.woD, "n4ndays") : ""),
       "Training",
       "A nudge on training days if you haven't started a workout by then."
     );
-    b += n4grp(t("wi", "Morning weigh-in") + (n.wi ? n4row("Time", n.wiT, "n4ntime", { attr: ' data-k="wiT"' }) : ""), "Body");
-    b += n4grp(t("rest", "Rest timer done") + t("pb", "New personal best"), "During a workout");
-    b += n4grp(
-      t("wk", "Weekly recap") + (n.wk ? n4row("Sent on", n.wkT, null) : ""),
+    b += settingsGroup(
+      t("wi", "Morning weigh-in") + (n.wi ? settingsRow("Time", n.wiT, "n4ntime", { attr: ' data-k="wiT"' }) : ""),
+      "Body"
+    );
+    b += settingsGroup(t("rest", "Rest timer done") + t("pb", "New personal best"), "During a workout");
+    b += settingsGroup(
+      t("wk", "Weekly recap") + (n.wk ? settingsRow("Sent on", n.wkT, null) : ""),
       "Recaps",
       "The weekly recap sums up your sets, workouts and weigh-ins."
     );
   }
-  return n4pg("n4notif", "Notifications", b);
+  return settingsPage("n4notif", "Notifications", b);
 };
 ACT.n4nt = el => {
-  const c = n4c();
+  const c = homeSettings();
   c.notif[el.dataset.k] = !c.notif[el.dataset.k];
-  n4save({ notif: c.notif });
+  saveHomeSettings({ notif: c.notif });
   haptic();
   renderPage(true);
 };
 ACT.n4ntime = el => {
   const k = el.dataset.k,
-    cur = n4c().notif[k],
+    cur = homeSettings().notif[k],
     opts =
       k === "wiT"
         ? ["6:00 AM", "6:30 AM", "7:00 AM", "7:30 AM", "8:00 AM"]
         : ["5:30 AM", "6:00 AM", "6:30 AM", "7:00 AM", "5:00 PM", "6:00 PM"];
-  n4openSheet(
+  openPickSheet(
     "Time",
     "",
     '<div class="n4-pk1">' +
@@ -550,7 +553,7 @@ ACT.n4ntime = el => {
             '"><span class="n4-st">' +
             o +
             "</span>" +
-            (o === cur ? N4CHK : "") +
+            (o === cur ? CHECK_ICON : "") +
             "</button>"
         )
         .join("") +
@@ -558,16 +561,16 @@ ACT.n4ntime = el => {
   );
 };
 ACT.n4ntset = el => {
-  const c = n4c();
+  const c = homeSettings();
   c.notif[el.dataset.k] = el.dataset.v;
-  n4save({ notif: c.notif });
+  saveHomeSettings({ notif: c.notif });
   haptic();
   closeSheet();
   renderPage(true);
 };
 ACT.n4ndays = () => {
-  const cur = n4c().notif.woD;
-  n4openSheet(
+  const cur = homeSettings().notif.woD;
+  openPickSheet(
     "Days",
     "",
     '<div class="n4-pk1">' +
@@ -579,7 +582,7 @@ ACT.n4ndays = () => {
             '"><span class="n4-st">' +
             o +
             "</span>" +
-            (o === cur ? N4CHK : "") +
+            (o === cur ? CHECK_ICON : "") +
             "</button>"
         )
         .join("") +
@@ -590,18 +593,18 @@ ACT.n4ndays = () => {
 // Connections: one tap to connect (the real link to each service comes later)
 ACT.n4conn = el => {
   const k = el.dataset.k,
-    name = (N4CONN.find(x => x[0] === k) || [k, k])[1],
-    c = n4c();
+    name = (CONNECTIONS.find(x => x[0] === k) || [k, k])[1],
+    c = homeSettings();
   if (k === "fitbit") return openPage({ kind: "n4fit" }); // real Fitbit Air sync
   if (!c.conn[k]) {
     c.conn[k] = true;
-    n4save({ conn: c.conn });
+    saveHomeSettings({ conn: c.conn });
     haptic();
     toast(name + " connected");
     renderPage(true);
     return;
   }
-  n4openSheet(
+  openPickSheet(
     name,
     "",
     '<div class="n4-pk1"><div class="n4-sr"><span class="n4-st">Status</span><em>Connected</em></div><div class="n4-sr"><span class="n4-st">Reads</span><em>Steps, sleep, heart rate</em></div></div>' +
@@ -611,25 +614,25 @@ ACT.n4conn = el => {
   );
 };
 ACT.n4disc = el => {
-  const c = n4c();
+  const c = homeSettings();
   delete c.conn[el.dataset.k];
-  n4save({ conn: c.conn });
+  saveHomeSettings({ conn: c.conn });
   haptic();
   closeSheet();
   renderPage(true);
 };
-N4V.n4conns = () => {
-  const c = n4c();
-  c.conn.fitbit = !!n4gh().on;
-  return n4pg(
+PAGE_VIEWS.n4conns = () => {
+  const c = homeSettings();
+  c.conn.fitbit = !!fitbit().on;
+  return settingsPage(
     "n4conns",
     "More apps to connect",
-    n4grp(
-      N4CONN.filter(x => x[0] !== "whoop" && x[0] !== "apple")
+    settingsGroup(
+      CONNECTIONS.filter(x => x[0] !== "whoop" && x[0] !== "apple")
         .map(x =>
-          n4row(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
+          settingsRow(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
             attr: ' data-k="' + x[0] + '"',
-            right: c.conn[x[0]] ? N4RCH : '<span class="n4-cbtn">Connect</span>',
+            right: c.conn[x[0]] ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
           })
         )
         .join(""),
@@ -641,7 +644,7 @@ N4V.n4conns = () => {
 
 // Delete account: switched off while NitFit is in testing, so nothing real can be lost by one tap
 ACT.n4del = () =>
-  n4openSheet(
+  openPickSheet(
     "Delete account",
     "",
     '<p class="hint">This would remove every workout, weigh-in and setting from this iPhone and from your backup. It can\'t be undone.</p>' +
@@ -649,12 +652,12 @@ ACT.n4del = () =>
   );
 
 // simple choice pages
-function n4choice(k, title, key, list, unit, foot) {
-  const cur = n4c()[key];
-  return n4pg(
+function choicePage(k, title, key, list, unit, foot) {
+  const cur = homeSettings()[key];
+  return settingsPage(
     k,
     title,
-    n4grp(
+    settingsGroup(
       list
         .map(
           v =>
@@ -667,7 +670,7 @@ function n4choice(k, title, key, list, unit, foot) {
             " " +
             unit +
             "</span>" +
-            (v === cur ? N4CHK : "") +
+            (v === cur ? CHECK_ICON : "") +
             "</button>"
         )
         .join(""),
@@ -676,24 +679,25 @@ function n4choice(k, title, key, list, unit, foot) {
     )
   );
 }
-N4V.n4goal = () => n4choice("n4goal", "Weekly goal", "goal", [3, 4, 5, 6, 7], "days", "How many days you want to train each week.");
-N4V.n4split = () =>
-  n4choice("n4split", "Training split", "split", [3, 4, 5, 6], "days a week", "Push, pull and legs, repeated over your training days.");
-N4V.n4rest = () => n4choice("n4rest", "Rest timer", "rest", [1, 1.5, 2, 2.5, 3], "min", "Starts by itself when you finish a set.");
+PAGE_VIEWS.n4goal = () =>
+  choicePage("n4goal", "Weekly goal", "goal", [3, 4, 5, 6, 7], "days", "How many days you want to train each week.");
+PAGE_VIEWS.n4split = () =>
+  choicePage("n4split", "Training split", "split", [3, 4, 5, 6], "days a week", "Push, pull and legs, repeated over your training days.");
+PAGE_VIEWS.n4rest = () => choicePage("n4rest", "Rest timer", "rest", [1, 1.5, 2, 2.5, 3], "min", "Starts by itself when you finish a set.");
 ACT.n4pickv = el => {
-  n4save({ [el.dataset.key]: +el.dataset.v });
+  saveHomeSettings({ [el.dataset.key]: +el.dataset.v });
   haptic();
   renderPage(true);
 };
 
 // Muscles you track (each one is a card you can put on the Dashboard)
-N4V.n4mus = () => {
-  const c = n4c();
-  return n4pg(
+PAGE_VIEWS.n4mus = () => {
+  const c = homeSettings();
+  return settingsPage(
     "n4mus",
     "Muscles you track",
-    n4grp(
-      Object.keys(N4MUS)
+    settingsGroup(
+      Object.keys(MUSCLE_NAMES)
         .map(
           k =>
             '<button class="n4-sr n4-thr" data-a="n4mtog" data-k="' +
@@ -701,9 +705,9 @@ N4V.n4mus = () => {
             '"><img src="pictures/cards/' +
             k +
             '.webp" alt=""><span class="n4-st">' +
-            N4MUS[k] +
+            MUSCLE_NAMES[k] +
             "</span>" +
-            (c.mus.includes(k) ? N4CHK : "") +
+            (c.mus.includes(k) ? CHECK_ICON : "") +
             "</button>"
         )
         .join(""),
@@ -712,8 +716,8 @@ N4V.n4mus = () => {
     )
   );
 };
-function n4mtoggle(k) {
-  const c = n4c(),
+function toggleMuscle(k) {
+  const c = homeSettings(),
     on = c.mus.includes(k),
     id = "m-" + k;
   c.mus = on ? c.mus.filter(x => x !== k) : c.mus.concat(k);
@@ -722,27 +726,27 @@ function n4mtoggle(k) {
     const j = c.dash.lastIndexOf(c.dash.filter(x => x.startsWith("m-")).pop());
     c.dash.splice(j >= 0 ? j + 1 : c.dash.length, 0, id);
   }
-  n4save({ mus: c.mus, dash: c.dash });
+  saveHomeSettings({ mus: c.mus, dash: c.dash });
 }
 ACT.n4mtog = el => {
-  n4mtoggle(el.dataset.k);
+  toggleMuscle(el.dataset.k);
   haptic();
   renderPage(true);
 };
 
 // Workout logging, redrawn in Apple's settings style (same options as before)
-N4V.n4wlog = () => {
+PAGE_VIEWS.n4wlog = () => {
   const row = r =>
-    n4row(r[1], "", "setTog", {
+    settingsRow(r[1], "", "setTog", {
       attr: ' data-k="' + r[0] + '" data-def="' + (r[4] ? 1 : 0) + '"',
       sub: r[2],
       right: '<span class="n4-tg' + (setOn(r[0], r[4]) ? " n4-on" : "") + '"></span>',
     });
-  const gen = WSET.slice(
+  const gen = WORKOUT_SETTINGS.slice(
       1,
-      WSET.findIndex(r => r.length === 1 && r[0] === "Display")
+      WORKOUT_SETTINGS.findIndex(r => r.length === 1 && r[0] === "Display")
     ),
-    disp = WSET.slice(WSET.findIndex(r => r.length === 1 && r[0] === "Display") + 1);
+    disp = WORKOUT_SETTINGS.slice(WORKOUT_SETTINGS.findIndex(r => r.length === 1 && r[0] === "Display") + 1);
   const vol = S.settings.vol == null ? 0.6 : S.settings.vol,
     lv = [
       ["0", "Off"],
@@ -754,8 +758,8 @@ N4V.n4wlog = () => {
       0,
       lv.findIndex(x => Math.abs(vol - +x[0]) < 0.01)
     );
-  let h = n4grp(gen.map(row).join(""), "During a set", "These change how sets fill in and move while you train.");
-  h += n4grp(disp.map(row).join(""), "Screen");
+  let h = settingsGroup(gen.map(row).join(""), "During a set", "These change how sets fill in and move while you train.");
+  h += settingsGroup(disp.map(row).join(""), "Screen");
   h +=
     '<p class="n4-sgh">Rest chime</p><div class="n4-wseg"><i style="transform:translateX(' +
     i * 100 +
@@ -765,11 +769,11 @@ N4V.n4wlog = () => {
       .join("") +
     "</div>" +
     '<p class="n4-sgf">Plays when the rest timer ends.</p>';
-  return n4pg("n4wlog", "Workout logging", h);
+  return settingsPage("n4wlog", "Workout logging", h);
 };
 
 // ===== workout settings =====
-const WSET = [
+const WORKOUT_SETTINGS = [
   ["General"],
   ["restOn", "Rest Timer", "Counts down after every set", "watch", true],
   ["smart", "Smart Progression", "Changes the next sets when one was too easy or too hard", "wand", true],
@@ -797,23 +801,23 @@ ACT.setVol = el => {
 };
 
 // ---------- First time: which muscles do you want to track? ----------
-function n4askMuscles() {
-  const c = n4c();
+function askMuscles() {
+  const c = homeSettings();
   let seen = false;
   try {
     seen = localStorage.getItem("nitfit:musAsked") === "1";
   } catch (_) {}
-  if (c.musAsked || seen || SHEET || PAGE) return;
+  if (c.musAsked || seen || openSheetName || PAGE) return;
   // once only, even if it is closed with the X
   try {
     localStorage.setItem("nitfit:musAsked", "1");
   } catch (_) {}
-  n4save({ musAsked: true });
-  n4openSheet(
+  saveHomeSettings({ musAsked: true });
+  openPickSheet(
     "Which muscles do you want to track?",
     "Each one gets a card with its sets this week. You can change this any time in Settings.",
     '<div class="n4-mgrid">' +
-      Object.keys(N4MUS)
+      Object.keys(MUSCLE_NAMES)
         .map(
           k =>
             '<button class="n4-mgc' +
@@ -823,9 +827,9 @@ function n4askMuscles() {
             '"><img src="pictures/cards/' +
             k +
             '.webp" alt=""><span>' +
-            N4MUS[k] +
+            MUSCLE_NAMES[k] +
             "</span>" +
-            N4CHK +
+            CHECK_ICON +
             "</button>"
         )
         .join("") +
@@ -836,19 +840,19 @@ function n4askMuscles() {
 ACT.n4mgt = el => el.classList.toggle("n4-on");
 ACT.n4mgdone = () => {
   const pick = $$("#sheet .n4-mgc.n4-on").map(b => b.dataset.k),
-    c = n4c();
+    c = homeSettings();
   const ids = pick.map(k => "m-" + k),
     keep = c.dash.filter(x => !x.startsWith("m-") || ids.includes(x)),
     add = ids.filter(x => !keep.includes(x));
   const at = keep.reduce((j, x, i) => (x.startsWith("m-") ? i : j), keep.indexOf("weighin"));
   keep.splice(at + 1, 0, ...add);
-  n4save({ mus: pick, dash: keep, musAsked: true });
+  saveHomeSettings({ mus: pick, dash: keep, musAsked: true });
   haptic();
   closeSheet();
   render();
 };
 setTimeout(() => {
   try {
-    if (TAB === "dashboard") n4askMuscles();
+    if (TAB === "dashboard") askMuscles();
   } catch (_) {}
 }, 1600);

@@ -41,7 +41,7 @@ function lastFinishedBefore(d) {
 // thumbnails: the body map, cropped, with the exercise's muscles lit up
 // exercises you made yourself have no painting of their own: they use the painting of their main muscle
 // the neck has its own pictures, only the neck is lit; and an exercise with no muscle, or one we have no picture for, shows the plain body
-const MPIC = [
+const MUSCLES_WITH_PICTURE = [
   "Abs",
   "Adductors",
   "Biceps",
@@ -61,15 +61,15 @@ const MPIC = [
   "Triceps",
   "Upper Back",
 ];
-const mThumbSrc = m =>
+const muscleThumbSrc = m =>
   m === "Neck"
     ? "pictures/muscles-small/Neck.webp"
-    : MPIC.includes(m)
+    : MUSCLES_WITH_PICTURE.includes(m)
       ? "pictures/muscles-small/" + encodeURIComponent(m) + ".webp"
-      : MPIC.includes(MPART[m])
-        ? "pictures/muscles-small/" + encodeURIComponent(MPART[m]) + ".webp"
+      : MUSCLES_WITH_PICTURE.includes(MUSCLE_PICTURE_OF[m])
+        ? "pictures/muscles-small/" + encodeURIComponent(MUSCLE_PICTURE_OF[m]) + ".webp"
         : "pictures/muscles-small/No%20muscle.webp";
-const MPART = {
+const MUSCLE_PICTURE_OF = {
   "Upper Chest": "Chest",
   "Mid Chest": "Chest",
   "Lower Chest": "Chest",
@@ -86,12 +86,12 @@ const exThumbSrc = exId =>
       ? "pictures/muscles-small/Neck.webp"
       : EXMAP[exId]
         ? "pictures/exercises-small/" + exId + ".webp"
-        : mThumbSrc(tagsOf(exId)[0]);
+        : muscleThumbSrc(tagsOf(exId)[0]);
 function thumbFor(exId) {
   return '<img class="ti" loading="lazy" decoding="async" alt="" src="' + exThumbSrc(exId) + '">';
 }
 function muscleThumb(m) {
-  return '<img class="ti" loading="lazy" decoding="async" alt="" src="' + mThumbSrc(m) + '">';
+  return '<img class="ti" loading="lazy" decoding="async" alt="" src="' + muscleThumbSrc(m) + '">';
 }
 
 function rirFor(ex, it, week, n) {
@@ -101,7 +101,7 @@ function rirFor(ex, it, week, n) {
 }
 
 // first-time starting weights (kg; dumbbells are per hand). Light on purpose: week 1 and 2 stop with 3 reps left.
-const START = {
+const START_WEIGHTS = {
   squat: 40,
   smith_squat: 30,
   leg_press: 60,
@@ -158,7 +158,7 @@ const START = {
 };
 
 // Targets for the live workout
-const TGT = {};
+const targetsCache = {};
 function rowsFor(sess, i) {
   const it = sess.items[i],
     ex0 = exFor(it);
@@ -166,27 +166,27 @@ function rowsFor(sess, i) {
   const key = sess.id + ":" + i + ":" + it.ex + ":" + it.n + ":" + (it.r || ex0.r).join("-");
   const week = programWeek(sess.d),
     day = brainDay(sess.d);
-  if (!TGT[key]) {
+  if (!targetsCache[key]) {
     const rt0 = brainRir(rirFor(ex0, it, week, it.n), ex0, sess.d);
     const prev = lastFinishedBefore(sess.d),
       gap = prev ? daysBetween(prev.d, sess.d) : 0;
     // the brain (app/brain.js) picks the weight and reps
     let b = brainTargetCtx(ex0, brainHist(it.ex, sess.id), { sets: it.n, gap, light: !!it.light, rirT: rt0, d: sess.d, day });
-    if (b.kg == null && ex0.eq !== "bw" && START[it.ex])
+    if (b.kg == null && ex0.eq !== "bw" && START_WEIGHTS[it.ex])
       b = Object.assign({}, b, {
-        kg: START[it.ex],
+        kg: START_WEIGHTS[it.ex],
         guess: true,
         reason:
           (brainDayNote(sess.d) ? brainDayNote(sess.d) + " " : "") +
           "First time on this one. Start at " +
-          fmtKg(START[it.ex]) +
+          fmtKg(START_WEIGHTS[it.ex]) +
           " kg" +
           (ex0.eq === "db" ? " in each hand" : "") +
           " and stop with 2 to 3 reps left. If that is clearly too light or too heavy, type what you really used and the next sets fix themselves.",
       });
-    TGT[key] = b;
+    targetsCache[key] = b;
   }
-  const base = TGT[key],
+  const base = targetsCache[key],
     ex = base.r ? Object.assign({}, ex0, { r: base.r }) : ex0; // a 4-week rep range after a plateau (T18)
   const rirT = brainRir(rirFor(ex, it, week, it.n), ex, sess.d),
     logged = loggedByIdx(sess, it.ex);
@@ -221,7 +221,7 @@ function rowsFor(sess, i) {
       }
       return;
     }
-    const D = DRAFT[sess.id + ":" + i + ":" + k] || {},
+    const D = typedSets[sess.id + ":" + i + ":" + k] || {},
       typed = ex.eq === "bw" ? null : numIn(D.kg),
       own = typed != null && typed > 0 && typed !== r.kg;
     if (own) r.kg = typed;
@@ -365,14 +365,14 @@ function setsIn(from, to, filter) {
 // the time of a workout, one answer for the whole app. It counts from the first set to the last set you
 // ticked, so a workout left open can't grow. A gap of more than 45 minutes between two sets is time away and isn't counted.
 // Worked out from the log each time; nothing saved is changed. ms = the time, a and b = when the first and last set were done.
-const SES_AWAY = 45 * 60000;
+const AWAY_AFTER = 45 * 60000;
 function sesTime(s) {
   const t = sessionAllSets(s.id)
     .map(x => Date.parse(x.ts))
     .filter(v => v > 0)
     .sort((a, b) => a - b);
   let ms = 0;
-  for (let i = 1; i < t.length; i++) if (t[i] - t[i - 1] <= SES_AWAY) ms += t[i] - t[i - 1];
+  for (let i = 1; i < t.length; i++) if (t[i] - t[i - 1] <= AWAY_AFTER) ms += t[i] - t[i - 1];
   if (t.length) ms = Math.max(60000, ms); // one set: a minute
   const a = t.length ? new Date(t[0]).toISOString() : s.startTs;
   return { ms, a, b: t.length ? new Date(t[t.length - 1]).toISOString() : a };
@@ -408,7 +408,7 @@ const EQ_NAME = {
 };
 
 // Short names when a long one does not fit: One-arm cable shoulder press reads 1-arm cable OHP
-const IWSH = [
+const SHORT_NAMES = [
   [/\bone[- ]arm\b/i, "1-arm"],
   [/\bsingle[- ]arm\b/i, "1-arm"],
   [/\bsingle[- ]leg\b/i, "1-leg"],
@@ -422,11 +422,11 @@ const IWSH = [
   [/\bstanding\s+/i, ""],
   [/\bseated\s+/i, ""],
 ];
-function iwNmS(n, max) {
+function shortName(n, max) {
   n = String(n || "");
   max = max || 18;
   if (n.length <= max) return n;
-  for (const [re, to] of IWSH) {
+  for (const [re, to] of SHORT_NAMES) {
     if (n.length <= max) break;
     n = n
       .replace(re, to)
@@ -437,8 +437,8 @@ function iwNmS(n, max) {
 }
 
 // sets written one way everywhere: 37.5 kg × 5R
-const iwSR = (z, bw) => (bw ? (z.reps || 0) + "R" : fmtKg(z.kg || 0) + " kg × " + (z.reps || 0) + "R");
-const iwKind = (s, i) => {
+const setText = (z, bw) => (bw ? (z.reps || 0) + "R" : fmtKg(z.kg || 0) + " kg × " + (z.reps || 0) + "R");
+const exerciseKind = (s, i) => {
   const dk = s.dayKey || "";
   if (dk.startsWith("chest")) return "chest";
   if (dk.startsWith("back")) return "back";

@@ -3,7 +3,7 @@
 // Apple Fitness style. A ring draws in with "Ready", then 3, 2, 1 while the ring runs
 // down, with the workout's name under it, then the workout opens. About 4.5 seconds. Taps do not
 // skip it (a double tap used to cut it short).
-const W8CD = {
+const countdown = {
   back: ["#A99BFF", "#6A58FF", "#2A2366"],
   chest: ["#FF7A9A", "#FF2D5A", "#5C1024"],
   legs: ["#FFC75A", "#FF9500", "#5E3606"],
@@ -16,11 +16,11 @@ ACT.w5go = el => {
   if (document.querySelector(".w8-cd")) return;
   haptic();
   try {
-    iwUnlockAudio();
+    unlockAudio();
     ensureAudio();
   } catch (_) {}
-  const kind = w7kind(dk),
-    col = W8CD[kind] || W8CD.rest,
+  const kind = pictureKindOf(dk),
+    col = countdown[kind] || countdown.rest,
     R = 112,
     C = 2 * Math.PI * R,
     GAP = 0,
@@ -88,7 +88,7 @@ ACT.w5go = el => {
   const go = () => {
     if (done) return;
     done = true;
-    cdTone(true);
+    countdownTone(true);
     ov.classList.add("w8-out");
     setTimeout(() => ov.remove(), 380);
     ACT.start({ dataset: { day: dk } });
@@ -101,7 +101,7 @@ ACT.w5go = el => {
     num.textContent = String(n);
     num.classList.add("w8-in");
     haptic();
-    if (!FREEZE) cdTone(false);
+    if (!FREEZE) countdownTone(false);
   };
   requestAnimationFrame(() => {
     ov.classList.add("w8-on");
@@ -132,15 +132,15 @@ ACT.w5go = el => {
 
 ACT.resume = () => {
   const m = $("#mini"),
-    from = !PAGE && !iwReduce() ? iwRectOf(m) : null; // the workout grows out of the small bar
+    from = !PAGE && !reducedMotion() ? rectOf(m) : null; // the workout grows out of the small bar
   if (from) $("#page").classList.add("vup");
   closeSheet();
   closeDialog();
-  STACK = [];
+  pageStack = [];
   PAGE = { kind: "log" };
-  LOGI = null;
+  openExercise = null;
   renderPage();
-  if (from && PAGE) iwRise(from, m);
+  if (from && PAGE) growFromMini(from, m);
 };
 ACT.start = el => {
   if (activeSession()) return ACT.resume();
@@ -149,9 +149,9 @@ ACT.start = el => {
   addEvent("session.started", { v2: 1, dayKey: dk, name: dayFull(dk), items: itemsForDay(dk, d) });
   haptic();
   closeSheet();
-  STACK = [];
+  pageStack = [];
   PAGE = { kind: "log" };
-  LOGI = -1;
+  openExercise = -1;
   $("#page").scrollTop = 0;
   renderPage();
 };
@@ -159,9 +159,9 @@ ACT.emptyWorkout = () => {
   if (activeSession()) return ACT.resume();
   addEvent("session.started", { v2: 1, dayKey: null, name: "Empty Workout", items: [] });
   closeSheet();
-  STACK = [];
+  pageStack = [];
   PAGE = { kind: "log" };
-  LOGI = 0;
+  openExercise = 0;
   renderPage();
   ACT.addEx();
 };

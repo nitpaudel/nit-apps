@@ -1,9 +1,9 @@
-// The day the app was opened. When midnight passes, lvNewDay reloads the app, so it is always today
-const N4TODAY = today();
+// The day the app was opened. When midnight passes, reloadOnNewDay reloads the app, so it is always today
+const TODAY = today();
 
-// Example days for the hidden test address ?demo=1: steps, distance, floors and calories per day (N4DAY) and weigh-ins (N4WT).
-// Without ?demo=1 every number in here is thrown away at once, and lvSync() fills N4DAY from the real log.
-const N4DAY = {"2026-10-01":{"f":0.811,"s":14,"x":[5,2,2,2,2,1],"t":"c","k":525,"kt":1390,"st":7786,"di":5.68,"el":25,"h":7,"m":38,"n":"Chest + Arms A"},
+// Example days for the hidden test address ?demo=1: steps, distance, floors and calories per day (dayRecords) and weigh-ins (demoWeights).
+// Without ?demo=1 every number in here is thrown away at once, and syncDayRecords() fills dayRecords from the real log.
+const dayRecords = {"2026-10-01":{"f":0.811,"s":14,"x":[5,2,2,2,2,1],"t":"c","k":525,"kt":1390,"st":7786,"di":5.68,"el":25,"h":7,"m":38,"n":"Chest + Arms A"},
   "2026-10-02":{"f":0.772,"s":14,"x":[4,3,2,2,2,1],"t":"b","k":485,"kt":1326,"st":2488,"di":1.82,"el":20,"h":7,"m":51,"n":"Back + Shoulders A"},
   "2026-10-03":{"f":0.832,"s":14,"x":[4,3,2,2,2,1],"t":"l","k":543,"kt":1352,"st":6170,"di":4.5,"el":38,"h":7,"m":64,"n":"Legs A"},
   "2026-10-04":{"f":0.12,"s":0,"x":[],"t":"","k":222,"kt":1049,"st":2690,"di":1.96,"el":13,"h":0},
@@ -76,7 +76,7 @@ const N4DAY = {"2026-10-01":{"f":0.811,"s":14,"x":[5,2,2,2,2,1],"t":"c","k":525,
   "2026-12-10":{"f":0.72,"s":15,"x":[4,3,3,2,3],"t":"l","k":469,"kt":1318,"st":8736,"di":6.38,"el":4,"h":7,"m":55,"n":"Legs B"},
   "2026-12-11":{"f":0.86,"s":19,"x":[4,4,3,5,3],"t":"p","k":483,"kt":1350,"st":3238,"di":2.36,"el":34,"h":7,"m":60,"n":"Push B"},
   "2026-12-12":{"f":0.88,"s":17,"x":[5,3,3,3,3],"t":"l","k":486,"kt":1312,"st":4218,"di":3.13,"el":24,"h":7,"m":62,"n":"Legs C"}};
-const N4WT = {"2026-01-01":61.5,"2026-01-02":61.5,"2026-01-05":61.7,"2026-01-06":61.8,"2026-01-07":61.4,"2026-01-08":61.8,"2026-01-09":61.6,"2026-01-10":61.6,
+const demoWeights = {"2026-01-01":61.5,"2026-01-02":61.5,"2026-01-05":61.7,"2026-01-06":61.8,"2026-01-07":61.4,"2026-01-08":61.8,"2026-01-09":61.6,"2026-01-10":61.6,
   "2026-01-12":61.8,"2026-01-14":61.9,"2026-01-15":61.6,"2026-01-17":61.6,"2026-01-18":61.8,"2026-01-19":61.6,"2026-01-20":61.6,"2026-01-21":62,
   "2026-01-22":61.9,"2026-01-23":61.7,"2026-01-24":61.9,"2026-01-26":61.6,"2026-01-27":61.9,"2026-01-29":61.9,"2026-01-30":61.7,"2026-01-31":61.5,
   "2026-02-02":61.6,"2026-02-04":61.6,"2026-02-06":61.3,"2026-02-08":61.6,"2026-02-09":61.3,"2026-02-10":61.7,"2026-02-11":61.7,"2026-02-12":61.7,
@@ -111,42 +111,42 @@ const N4WT = {"2026-01-01":61.5,"2026-01-02":61.5,"2026-01-05":61.7,"2026-01-06"
   "2026-11-15":64.5,"2026-11-16":64.4,"2026-11-17":64.5,"2026-11-18":64.5,"2026-11-19":64.8,"2026-11-20":64.9,"2026-11-21":64.8,"2026-11-25":64.7,
   "2026-11-26":64.8,"2026-11-27":65,"2026-11-30":65.1,"2026-12-01":65,"2026-12-02":65.1,"2026-12-03":65,"2026-12-04":65,"2026-12-05":65.2,
   "2026-12-06":65.1,"2026-12-07":65,"2026-12-08":65.2,"2026-12-09":65.1,"2026-12-10":65.2,"2026-12-11":65.4,"2026-12-12":65.3};
-// Sets per exercise name: { "Leg press": [["2026-12-20", "40x12,45x10"], ...] }. Built from the log by lvSync.
-const N4XH = {};
+// Sets per exercise name: { "Leg press": [["2026-12-20", "40x12,45x10"], ...] }. Built from the log by syncDayRecords.
+const setsByExercise = {};
 
 // the example days stop on 12 December: fill them up to today, in the same push, pull, legs week
 (function n4fill() {
   const PLAN = ["", "l", "p", "u", "l", "p", "l"], NX = { l: 5, p: 5, u: 6 }, NM = { l: "Legs", p: "Push", u: "Pull" };
-  let d = Object.keys(N4DAY).sort().pop();
-  while (d < N4TODAY) {
+  let d = Object.keys(dayRecords).sort().pop();
+  while (d < TODAY) {
     const p = d.split("-").map(Number), x = new Date(p[0], p[1] - 1, p[2] + 1);
     d = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
     let a = (+d.replace(/-/g, "")) >>> 0; const R = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
-    const ty = PLAN[x.getDay()], isT = d === N4TODAY, tr = ty && !isT;
+    const ty = PLAN[x.getDay()], isT = d === TODAY, tr = ty && !isT;
     const st = isT ? 245 : 1500 + Math.round(R() * 5000);
     if (tr) {
       const n = NX[ty], sets = 15 + Math.round(R() * 6), xs = Array(n).fill(1);
       for (let i = n; i < sets; i++) xs[Math.floor(R() * n)]++;
       xs.sort((u, v) => v - u);
       const k = 390 + Math.round(R() * 170);
-      N4DAY[d] = { f: +(.7 + R() * .22).toFixed(3), s: sets, x: xs, t: ty, k, kt: k + 780 + Math.round(R() * 120), st, di: +(st * .00073).toFixed(2), el: 3 + Math.round(R() * 30), h: 7, m: 50 + Math.round(R() * 15), n: NM[ty] };
+      dayRecords[d] = { f: +(.7 + R() * .22).toFixed(3), s: sets, x: xs, t: ty, k, kt: k + 780 + Math.round(R() * 120), st, di: +(st * .00073).toFixed(2), el: 3 + Math.round(R() * 30), h: 7, m: 50 + Math.round(R() * 15), n: NM[ty] };
     } else {
       const k = isT ? 21 : 110 + Math.round(R() * 170);
-      N4DAY[d] = { f: 0, s: 0, x: [], t: "", k, kt: k + (isT ? 380 : 800), st, di: +(st * .00073).toFixed(2), el: isT ? 1 : 3 + Math.round(R() * 30), h: 0 };
-      if (isT && ty) N4DAY[d].pl = { t: ty, x: NX[ty] };
+      dayRecords[d] = { f: 0, s: 0, x: [], t: "", k, kt: k + (isT ? 380 : 800), st, di: +(st * .00073).toFixed(2), el: isT ? 1 : 3 + Math.round(R() * 30), h: 0 };
+      if (isT && ty) dayRecords[d].pl = { t: ty, x: NX[ty] };
     }
   }
-  if (N4DAY[N4TODAY] && !N4DAY[N4TODAY].s) N4DAY[N4TODAY].f = 0;   // nothing trained yet today: ring and score at 0
+  if (dayRecords[TODAY] && !dayRecords[TODAY].s) dayRecords[TODAY].f = 0;   // nothing trained yet today: ring and score at 0
 })();
 
 if (DEMO) (function lvWeighFill() {
-  const ks = Object.keys(N4WT).sort(); let d = ks[ks.length - 1], v = N4WT[d];
-  while ((d = n4add(d, 1)) < N4TODAY) { let a = (+d.replace(/-/g, "") * 2654435761) >>> 0; const r = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
-    if (r() < .22) continue; v = Math.round((v + .012 + (r() - .5) * .5) * 10) / 10; N4WT[d] = v; }
+  const ks = Object.keys(demoWeights).sort(); let d = ks[ks.length - 1], v = demoWeights[d];
+  while ((d = shiftDay(d, 1)) < TODAY) { let a = (+d.replace(/-/g, "") * 2654435761) >>> 0; const r = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
+    if (r() < .22) continue; v = Math.round((v + .012 + (r() - .5) * .5) * 10) / 10; demoWeights[d] = v; }
 })();
 
 // a plain app for everybody else: no example weigh-ins, and days with nothing in them
 if (!DEMO) {
-  Object.keys(N4WT).forEach(k => delete N4WT[k]);
-  Object.keys(N4DAY).forEach(d => { Object.assign(N4DAY[d], { k: 0, kt: 0, st: 0, di: 0, el: 0 }); delete N4DAY[d]._kb; });
+  Object.keys(demoWeights).forEach(k => delete demoWeights[k]);
+  Object.keys(dayRecords).forEach(d => { Object.assign(dayRecords[d], { k: 0, kt: 0, st: 0, di: 0, el: 0 }); delete dayRecords[d]._kb; });
 }

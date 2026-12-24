@@ -1,17 +1,17 @@
 // The graphs of the inside pages: bars or a line, the D W M 6M Y switch, the big number on top, and the finger that slides along
-// them. n4inner() draws one from N4P[page].i.
+// them. graphPageBody() draws one from HOME_PAGES[page].i.
 
-const N4RK = ["D", "W", "M", "6M", "Y"];
-const n4axis = v => (v >= 1000 ? v / 1000 + "k" : n4fmt(v));
+const ALL_RANGES = ["D", "W", "M", "6M", "Y"];
+const hourAxis = v => (v >= 1000 ? v / 1000 + "k" : fmtNumber(v));
 
 // what a graph needs before a finger can glide on it, and the marks under the finger, like the Strength graph:
 // a thin line through the picked point (it stops on top of a bar), a dot on a line graph, and a grey dot on the Average line
 // (Nit: "some is bigger, some is smaller") every column of a graph is the same width. 6M and Y are whole calendar months up to
 // this one, side by side, and a week stands at its real place inside its month: g = the weeks (their days), xs = where each one stands (0 to 1),
 // xl and vl = the letters and lines, now = where today is. M is 30 days in five columns of six days.
-function n4months(nm, mon) {
-  const T = N4TODAY,
-    t = n4dt(T),
+function monthsInWeeks(nm, mon) {
+  const T = TODAY,
+    t = dateOf(T),
     y = t.getFullYear(),
     m = t.getMonth(),
     iso = (a, b) => {
@@ -23,9 +23,9 @@ function n4months(nm, mon) {
     dim = k => new Date(+k.slice(0, 4), +k.slice(5), 0).getDate(),
     g = [],
     xs = [];
-  for (let w = n4add(first, -((n4dt(first).getDay() + 7 - mon) % 7)), left = []; w <= T; w = n4add(w, 7)) {
-    const ds = [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d >= first),
-      mid = n4add(w, 3);
+  for (let w = shiftDay(first, -((dateOf(first).getDay() + 7 - mon) % 7)), left = []; w <= T; w = shiftDay(w, 7)) {
+    const ds = [...Array(7)].map((_, k) => shiftDay(w, k)).filter(d => d >= first),
+      mid = shiftDay(w, 3);
     if (mid < first) {
       left = ds;
       continue;
@@ -46,22 +46,22 @@ function n4months(nm, mon) {
     ms,
     from: first,
     now: (nm - 1 + +T.slice(8) / dim(ms[nm - 1])) / nm,
-    xl: ms.map((q, i) => ({ x: i / nm, t: N4MON[+q.slice(5) - 1][0] })),
+    xl: ms.map((q, i) => ({ x: i / nm, t: MONTHS[+q.slice(5) - 1][0] })),
     vl: [...Array(nm + 1)].map((_, i) => i / nm),
   };
 }
-const n4five = mo => ({
+const fiveColumns = mo => ({
   vl: [0, 0.2, 0.4, 0.6, 0.8, 1],
-  xl: [0, 6, 12, 18, 24].map(i => ({ x: i / 30, t: String(n4dt(mo[i]).getDate()) })),
+  xl: [0, 6, 12, 18, 24].map(i => ({ x: i / 30, t: String(dateOf(mo[i]).getDate()) })),
 });
-const n4at = (r, i) => (r.xs ? r.xs[i] : (i + 0.5) / r.bars.length); // the middle of bar or point i, from 0 to 1
-const n4can = r => !!(r.tips && r.kind === "bars" && r.bars.some(v => v));
-function n4marks(r, i, avgOn) {
+const barCentre = (r, i) => (r.xs ? r.xs[i] : (i + 0.5) / r.bars.length); // the middle of bar or point i, from 0 to 1
+const canGlide = r => !!(r.tips && r.kind === "bars" && r.bars.some(v => v));
+function glideMarks(r, i, avgOn) {
   const n = r.bars.length,
     b0 = r.min || 0,
     top = r.max - b0,
     v = r.bars[i],
-    x = (n4at(r, i) * 100).toFixed(3) + "%",
+    x = (barCentre(r, i) * 100).toFixed(3) + "%",
     y = u => Math.max(0, ((u - b0) / top) * 100).toFixed(3) + "%";
   return (
     '<i class="n4-sl" style="left:' +
@@ -73,7 +73,7 @@ function n4marks(r, i, avgOn) {
     (r.line && avgOn && r.av && r.av[i] ? '<i class="n4-sd n4-sa" style="left:' + x + ";bottom:" + y(r.av[i]) + '"></i>' : "")
   );
 }
-function n4bars(r, avgOn, pick) {
+function barGraph(r, avgOn, pick) {
   // drawn like Apple's Steps chart. Grid lines stop where the numbers start, bars have a soft
   // light top, the Average line only covers the time that has data and fades in over grey bars.
   const n = r.bars.length,
@@ -84,18 +84,18 @@ function n4bars(r, avgOn, pick) {
     '<div class="n4-ch' +
     (avgOn ? " n4-avg" : "") +
     (pick != null ? " n4-gon" : "") +
-    (N4STILL ? " n4-still" : "") +
+    (drawStill ? " n4-still" : "") +
     '"><div class="n4-pl' +
-    (n4can(r) ? " n4-gl" : "") +
+    (canGlide(r) ? " n4-gl" : "") +
     '">';
   r.ticks.forEach(t => {
-    h += '<span class="n4-hl" style="bottom:' + ((t - b0) / top) * 100 + '%"><b>' + n4axis(t) + "</b></span>";
+    h += '<span class="n4-hl" style="bottom:' + ((t - b0) / top) * 100 + '%"><b>' + hourAxis(t) + "</b></span>";
   });
   (r.vl || []).forEach(x => {
     h += '<span class="n4-vl" style="left:' + x * 100 + '%"></span>';
   });
   h += '<div class="n4-bars">';
-  if (r.line) h += n4line(r, n, b0, top, pick);
+  if (r.line) h += lineGraph(r, n, b0, top, pick);
   else if (r.dots)
     r.bars.forEach((v, i) => {
       if (!v) return;
@@ -108,7 +108,7 @@ function n4bars(r, avgOn, pick) {
         '" class="n4-dot' +
         (i === pick ? " n4-sel" : "") +
         '" style="left:' +
-        n4at(r, i) * 100 +
+        barCentre(r, i) * 100 +
         "%;bottom:calc(" +
         ((lo - b0) / top) * 100 +
         "% - 4px);height:calc(" +
@@ -119,7 +119,7 @@ function n4bars(r, avgOn, pick) {
     r.bars.forEach((v, i) => {
       if (!v) return;
       const w = (bw / n) * 100,
-        l = n4at(r, i) * 100 - w / 2;
+        l = barCentre(r, i) * 100 - w / 2;
       h +=
         '<em data-i="' +
         i +
@@ -136,11 +136,11 @@ function n4bars(r, avgOn, pick) {
   h += "</div>";
   if (r.avg && !r.line) {
     const f = r.avg.from || 0,
-      l = (n4at(r, f) - bw / n / 2) * 100;
+      l = (barCentre(r, f) - bw / n / 2) * 100;
     h += '<span class="n4-av" style="bottom:' + ((r.avg.v - b0) / top) * 100 + "%;left:" + l + '%"><b>' + r.avg.text + "</b></span>";
   }
   if (r.empty) h += '<div class="n4-empty">' + r.empty + "</div>";
-  h += '<div class="n4-mk">' + (pick != null && !avgOn ? n4marks(r, pick, false) : "") + "</div>";
+  h += '<div class="n4-mk">' + (pick != null && !avgOn ? glideMarks(r, pick, false) : "") + "</div>";
   h += '</div><div class="n4-xl">';
   (r.xl || []).forEach(s => {
     h += '<span class="' + (s.c ? "n4-c" : "") + (s.on ? " n4-on" : "") + '" style="left:' + s.x * 100 + '%">' + s.t + "</span>";
@@ -149,7 +149,7 @@ function n4bars(r, avgOn, pick) {
 }
 
 // smooth curve through points (Catmull-Rom as cubic curves), like the dashboard Scale weight card
-function n4smooth(P) {
+function smoothPath(P) {
   // a monotone curve (Fritsch-Carlson): smooth, but it never dips below or rises above the
   // points it joins, so a flat run that then climbs looks flat and then climbs, with no fake dip
   if (P.length < 2) return P.length ? "M" + P[0][0] + " " + P[0][1] : "";
@@ -178,11 +178,11 @@ function n4smooth(P) {
 }
 
 // a real line graph, no dots or rings on it ; the Average curve draws in from the left
-function n4line(r, n, b0, top, pick) {
+function lineGraph(r, n, b0, top, pick) {
   const cy = r.cy,
     now = cy ? (r.now != null ? r.now : cy.to / n) * 1000 : 0,
     X = i => {
-      const x = n4at(r, i) * 1000;
+      const x = barCentre(r, i) * 1000;
       return cy ? Math.min(x, now) : x;
     },
     Y = v => (1 - (v - b0) / top) * 1000;
@@ -217,7 +217,7 @@ function n4line(r, n, b0, top, pick) {
       '<svg class="n4-lg n4-lf" viewBox="0 0 1000 1000" preserveAspectRatio="none"><defs><linearGradient id="n4lf" x1="0" y1="' +
       Math.min(...P.map(q => q[1])).toFixed(0) +
       '" x2="0" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--c)" stop-opacity=".28"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' +
-      n4smooth(P) +
+      smoothPath(P) +
       " L" +
       P[P.length - 1][0] +
       " 1000 L" +
@@ -225,7 +225,7 @@ function n4line(r, n, b0, top, pick) {
       ' 1000 Z"/></svg>'; // soft fill under the line, like the graph in Apple's new Health app
   h +=
     '<svg class="n4-lg" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' +
-    n4smooth(P) +
+    smoothPath(P) +
     '" vector-effect="non-scaling-stroke"/></svg></div></div>';
   if (A.length === 1) {
     A[0][0] = 0;
@@ -234,30 +234,30 @@ function n4line(r, n, b0, top, pick) {
   if (A.length > 1)
     h +=
       '<div class="n4-lgav"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' +
-      n4smooth(A) +
+      smoothPath(A) +
       '" vector-effect="non-scaling-stroke"/></svg></div>';
   return h;
 }
-const n4pday = k => (PAGE && PAGE.kind === k && PAGE.day && PAGE.day !== N4TODAY && N4P[k].i.dayR ? PAGE.day : null); // D for the day you came from
-const n4rng = (k, st) => {
-  const R = N4P[k].i.ranges,
-    d = st.r === "D" && n4pday(k);
-  if (d) return N4P[k].i.dayR(d);
-  return (n4wsd() && R[st.r + "_m"]) || R[st.r];
+const pickedDayOf = k => (PAGE && PAGE.kind === k && PAGE.day && PAGE.day !== TODAY && HOME_PAGES[k].i.dayR ? PAGE.day : null); // D for the day you came from
+const rangeData = (k, st) => {
+  const R = HOME_PAGES[k].i.ranges,
+    d = st.r === "D" && pickedDayOf(k);
+  if (d) return HOME_PAGES[k].i.dayR(d);
+  return (weekStartDay() && R[st.r + "_m"]) || R[st.r];
 };
 
 // the heading over a graph: the range's own total, or the bar or point i with its date
-function n4head(cfg, r, i, avgOn) {
+function graphHead(cfg, r, i, avgOn) {
   let u = r.unit === undefined ? cfg.unit : r.unit,
     lbl = r.label,
     val = r.value;
-  const f = r.fv || n4fmt;
+  const f = r.fv || fmtNumber;
   if (i != null) {
     lbl = r.tips[i];
     val = f(r.bars[i]);
     if (r.pu) u = r.pu; // Workouts bars are minutes (or hours), the heading counts workouts
   }
-  if (r.ex) return n4exhead(r, i, u);
+  if (r.ex) return exerciseGraphHead(r, i, u);
   if (u === "workouts" || u === "exercises") {
     lbl = u[0].toUpperCase() + u.slice(1) + (lbl === "Total" || lbl === "Today" ? "" : ", " + lbl);
     u = "";
@@ -277,14 +277,14 @@ function n4head(cfg, r, i, avgOn) {
       "</b>"
     );
   const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : ""; // what the bars show, when that is not what is counted
-  if (cfg === N4P.n4sleep.i) val = val.replace(/(\d+)h (\d+)m/, "$1<small>h</small> $2<small>m</small>");
+  if (cfg === HOME_PAGES.n4sleep.i) val = val.replace(/(\d+)h (\d+)m/, "$1<small>h</small> $2<small>m</small>");
   return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
 
 // (Nit: "keep heaviest and best sets, that's it") the head of an exercise page has two fields. Left the heaviest weight in the page's colour, right that
 // whole set in white. Under a finger the left word is the day (or the set) and both show what he lifted there. Bodyweight: only the most reps.
 // ex: { t: the word on the left, bw, sets, by: every point is one set, j: the set that counts }
-function n4exhead(r, i, u) {
+function exerciseGraphHead(r, i, u) {
   const x = r.ex,
     j =
       i != null
@@ -299,11 +299,11 @@ function n4exhead(r, i, u) {
   return (
     (z && !x.bw
       ? '<div class="n4-hd2 n4-hxs' +
-        ((n4fmt(z.kg) + z.reps).length > 5 ? " n4-hxl" : "") +
+        ((fmtNumber(z.kg) + z.reps).length > 5 ? " n4-hxl" : "") +
         '"><span>' +
         (i != null && x.by ? "This set" : "Best set") +
         "</span><b>" +
-        n4fmt(z.kg) +
+        fmtNumber(z.kg) +
         "<small>kg</small><u>×</u>" +
         z.reps +
         "</b></div>"
@@ -315,31 +315,31 @@ function n4exhead(r, i, u) {
       ? "0<small>" + u + "</small>"
       : x.bw
         ? z.reps + "<small>" + (z.reps === 1 ? "rep" : "reps") + "</small>"
-        : n4fmt(z.kg) + "<small>kg</small>") +
+        : fmtNumber(z.kg) + "<small>kg</small>") +
     "</b>"
   );
 }
 
 // with Average on, an exercise page writes the average number inside the button, at the end of it: of all points, or the one under the finger
-const n4pillT = (r, on, i) => {
+const averageButtonText = (r, on, i) => {
   const v = on && r.ex && r.av ? (i != null ? r.av[i] : r.mean) : 0;
-  return "Average" + (v ? "<em>" + n4fmt(v) + "<small>" + (r.ex.bw ? "reps" : "kg") + "</small></em>" : "");
+  return "Average" + (v ? "<em>" + fmtNumber(v) + "<small>" + (r.ex.bw ? "reps" : "kg") + "</small></em>" : "");
 };
 
 // the part of an inside page under the D W M 6M Y switch
-function n4inner(k) {
-  const cfg = N4P[k].i,
-    st = n4st(k),
-    r = n4rng(k, st);
+function graphPageBody(k) {
+  const cfg = HOME_PAGES[k].i,
+    st = graphState(k),
+    r = rangeData(k, st);
   const canAvg = !!r.avg && (cfg.avgRanges || []).indexOf(st.r) >= 0;
   if (!canAvg) st.avg = false;
-  if (st.avg || st.pick == null || !n4can(r) || !r.bars[st.pick]) st.pick = null;
-  let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + n4head(cfg, r, st.pick, st.avg) + "</div>";
-  h += '<div id="n4viz">' + (r.kind === "html" ? r.html : n4bars(r, st.avg, st.pick)) + "</div>";
+  if (st.avg || st.pick == null || !canGlide(r) || !r.bars[st.pick]) st.pick = null;
+  let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + graphHead(cfg, r, st.pick, st.avg) + "</div>";
+  h += '<div id="n4viz">' + (r.kind === "html" ? r.html : barGraph(r, st.avg, st.pick)) + "</div>";
   h +=
     '<div id="n4pill">' +
     (canAvg
-      ? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">' + n4pillT(r, st.avg) + "</button>"
+      ? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">' + averageButtonText(r, st.avg) + "</button>"
       : r.pill !== undefined
         ? r.pill
         : !r.ex && cfg.avgRanges && cfg.avgRanges.length
@@ -348,16 +348,16 @@ function n4inner(k) {
     "</div>";
   h +=
     '<div id="n4below">' +
-    (st.r === "D" && n4pday(k)
-      ? cfg.dayBelow(n4pday(k))
+    (st.r === "D" && pickedDayOf(k)
+      ? cfg.dayBelow(pickedDayOf(k))
       : (cfg.below && (cfg.below[st.r] !== undefined ? cfg.below[st.r] : cfg.below.all)) || "") +
     "</div>";
   return h;
 }
-const n4rk = k => (N4P[k] && N4P[k].i && N4P[k].i.rk) || N4RK; // a page can have fewer ranges (Scale weight: W M 6M Y)
-function n4seg(k) {
-  const st = n4st(k),
-    rk = n4rk(k);
+const rangesOf = k => (HOME_PAGES[k] && HOME_PAGES[k].i && HOME_PAGES[k].i.rk) || ALL_RANGES; // a page can have fewer ranges (Scale weight: W M 6M Y)
+function rangeSwitchHtml(k) {
+  const st = graphState(k),
+    rk = rangesOf(k);
   if (rk.indexOf(st.r) < 0) st.r = rk[0];
   const i = rk.indexOf(st.r);
   return (
@@ -388,7 +388,7 @@ function n4seg(k) {
 
 // date axes like the Scale weight card: a tall tick at the start, the middle and
 // the end, each with its label, and calm, evenly spaced small dots between them (never crowded).
-function n4exAxis(n) {
+function dateAxis(n) {
   const pad = "padding:0 calc(50% / " + n + ")";
   if (n < 3)
     return (
@@ -399,7 +399,7 @@ function n4exAxis(n) {
       '</div><div class="n4-ebx" style="' +
       pad +
       '"><span>1st</span>' +
-      (n > 1 ? "<span>" + n4ord(n) + "</span>" : "") +
+      (n > 1 ? "<span>" + ordinal(n) + "</span>" : "") +
       "</div>"
     );
   const m = Math.round((n - 1) / 2),
@@ -417,15 +417,15 @@ function n4exAxis(n) {
     '"><div><span>1st</span><span style="left:' +
     (f * 100).toFixed(2) +
     '%">' +
-    n4ord(m + 1) +
+    ordinal(m + 1) +
     "</span><span>" +
-    n4ord(n) +
+    ordinal(n) +
     "</span></div></div>"
   );
 }
-let N4STILL = false; // picking a bar redraws the graph without making it rise again
-const N4ST = {}; // per page: { r: range, avg: on/off, pick: bar index }
-const n4st = k => N4ST[k] || (N4ST[k] = { r: (N4P[k].i || {}).def || "W", avg: false, pick: null });
+let drawStill = false; // picking a bar redraws the graph without making it rise again
+const graphStates = {}; // per page: { r: range, avg: on/off, pick: bar index }
+const graphState = k => graphStates[k] || (graphStates[k] = { r: (HOME_PAGES[k].i || {}).def || "W", avg: false, pick: null });
 
 // tap anywhere else and a picked bar or day lets go (Nit: everywhere)
 document.addEventListener(
@@ -433,31 +433,31 @@ document.addEventListener(
   e => {
     const t = e.target,
       in_ = sel => !!(t.closest && t.closest(sel));
-    if ((N4DSEL.sets != null || N4DSEL.ex != null) && !in_(".n4-dcard,.n4-wkcard")) {
+    if ((pickedCardDay.sets != null || pickedCardDay.ex != null) && !in_(".n4-dcard,.n4-wkcard")) {
       ["sets", "ex"].forEach(k => {
-        if (N4DSEL[k] != null) {
-          N4DSEL[k] = null;
-          n4dayRedraw(k);
+        if (pickedCardDay[k] != null) {
+          pickedCardDay[k] = null;
+          redrawDayCard(k);
         }
       });
     }
-    if (N4WKSEL != null && !in_(".n4-dcard,.n4-wkcard")) {
-      N4WKSEL = null;
-      n4wkRedraw();
+    if (pickedWorkoutDay != null && !in_(".n4-dcard,.n4-wkcard")) {
+      pickedWorkoutDay = null;
+      redrawWorkoutsCard();
     }
-    if (N4MSEL != null && !in_(".n4-mbars")) {
+    if (pickedHour != null && !in_(".n4-mbars")) {
       const b = $(".n4-mbars");
-      if (b) n4mShow(b, null);
-      else N4MSEL = null;
+      if (b) showHour(b, null);
+      else pickedHour = null;
     }
     const k = PAGE && PAGE.kind;
-    if (k && N4P[k] && N4P[k].i && !in_(".n4-pl") && !in_(".n4-seg")) {
-      const st = n4st(k);
+    if (k && HOME_PAGES[k] && HOME_PAGES[k].i && !in_(".n4-pl") && !in_(".n4-seg")) {
+      const st = graphState(k);
       if (st.pick != null) {
         st.pick = null;
-        N4STILL = true;
-        n4redraw();
-        N4STILL = false;
+        drawStill = true;
+        redrawGraph();
+        drawStill = false;
       }
     }
   },
@@ -468,14 +468,14 @@ document.addEventListener(
 // glide a finger along any graph, the same feel as the Strength graph. The number and the date follow
 // the finger live, jumping between days that have something (empty days are skipped); let go and the total comes back.
 // It works with Average on too. A quick tap still picks a bar and keeps it. Up and down still scrolls the page (pan-y).
-let N4G = null;
-function n4gAt(pl, r, x) {
+let glide = null;
+function glideIndexAt(pl, r, x) {
   const rc = pl.getBoundingClientRect(),
     p = (x - rc.left) / rc.width;
   let k = -1,
     d = 1e9;
   r.bars.forEach((v, i) => {
-    const q = Math.abs(n4at(r, i) - p);
+    const q = Math.abs(barCentre(r, i) - p);
     if (v && q < d) {
       d = q;
       k = i;
@@ -483,81 +483,81 @@ function n4gAt(pl, r, x) {
   });
   return k;
 }
-function n4gShow(i) {
+function showGlide(i) {
   const box = $("#n4in"),
     k = PAGE && PAGE.kind;
-  if (!N4G || !box || N4G.k !== k || !N4P[k] || !N4P[k].i) return;
-  const cfg = N4P[k].i,
-    st = n4st(k),
-    r = n4rng(k, st),
+  if (!glide || !box || glide.k !== k || !HOME_PAGES[k] || !HOME_PAGES[k].i) return;
+  const cfg = HOME_PAGES[k].i,
+    st = graphState(k),
+    r = rangeData(k, st),
     hd = $(".n4-hd", box),
     mk = $(".n4-mk", box),
     ch = $(".n4-ch", box);
   if (!hd || !mk || !ch) return;
   hd.classList.toggle("n4-pick", i != null);
-  hd.innerHTML = n4head(cfg, r, i, st.avg);
+  hd.innerHTML = graphHead(cfg, r, i, st.avg);
   const pb = $(".n4-pill.n4-on", box);
-  if (pb && r.ex) pb.innerHTML = n4pillT(r, true, i);
-  mk.innerHTML = i != null ? n4marks(r, i, st.avg) : "";
+  if (pb && r.ex) pb.innerHTML = averageButtonText(r, true, i);
+  mk.innerHTML = i != null ? glideMarks(r, i, st.avg) : "";
   ch.classList.toggle("n4-gon", i != null);
   $$(".n4-bars [data-i]", ch).forEach(b => b.classList.toggle("n4-sel", i != null && b.dataset.i === String(i)));
 }
 document.addEventListener("pointerdown", e => {
   const pl = e.target.closest && e.target.closest(".n4-gl"),
     k = PAGE && PAGE.kind;
-  if (!pl || e.button > 0 || N4G || !k || !N4P[k] || !N4P[k].i) return;
-  const st = n4st(k),
-    i = n4gAt(pl, n4rng(k, st), e.clientX);
+  if (!pl || e.button > 0 || glide || !k || !HOME_PAGES[k] || !HOME_PAGES[k].i) return;
+  const st = graphState(k),
+    i = glideIndexAt(pl, rangeData(k, st), e.clientX);
   if (i < 0) return;
-  N4G = { id: e.pointerId, k, x: e.clientX, t: Date.now(), i, was: st.pick, moved: false };
-  n4gShow(i);
+  glide = { id: e.pointerId, k, x: e.clientX, t: Date.now(), i, was: st.pick, moved: false };
+  showGlide(i);
 });
 document.addEventListener("pointermove", e => {
-  if (!N4G || N4G.id !== e.pointerId) return;
+  if (!glide || glide.id !== e.pointerId) return;
   const pl = $("#n4in .n4-gl"),
     k = PAGE && PAGE.kind;
-  if (!pl || k !== N4G.k) return;
-  if (Math.abs(e.clientX - N4G.x) > 6) N4G.moved = true;
-  const i = n4gAt(pl, n4rng(k, n4st(k)), e.clientX);
-  if (i >= 0 && i !== N4G.i) {
-    N4G.i = i;
-    n4gShow(i);
+  if (!pl || k !== glide.k) return;
+  if (Math.abs(e.clientX - glide.x) > 6) glide.moved = true;
+  const i = glideIndexAt(pl, rangeData(k, graphState(k)), e.clientX);
+  if (i >= 0 && i !== glide.i) {
+    glide.i = i;
+    showGlide(i);
   }
 });
-const n4gEnd = e => {
-  if (!N4G || N4G.id !== e.pointerId) return;
-  const G = N4G,
-    st = N4P[G.k] && N4P[G.k].i ? n4st(G.k) : null;
+const endGlide = e => {
+  if (!glide || glide.id !== e.pointerId) return;
+  const G = glide,
+    st = HOME_PAGES[G.k] && HOME_PAGES[G.k].i ? graphState(G.k) : null;
   if (!st || !PAGE || PAGE.kind !== G.k) {
-    N4G = null;
+    glide = null;
     return;
   }
   if (e.type === "pointercancel")
     st.pick = G.was; // the finger was scrolling the page
   else st.pick = !G.moved && Date.now() - G.t < 350 && !st.avg && G.was !== G.i ? G.i : null; // a quick tap keeps the bar
-  n4gShow(st.pick);
-  N4G = null;
+  showGlide(st.pick);
+  glide = null;
 };
-document.addEventListener("pointerup", n4gEnd);
-document.addEventListener("pointercancel", n4gEnd);
+document.addEventListener("pointerup", endGlide);
+document.addEventListener("pointercancel", endGlide);
 
 // ---------- The pages themselves ----------
-const n4wrap = (k, body, cls) => '<div class="n4' + (cls ? " " + cls : "") + '" data-n4="' + k + '">' + body + "</div>";
+const wrapHomePage = (k, body, cls) => '<div class="n4' + (cls ? " " + cls : "") + '" data-n4="' + k + '">' + body + "</div>";
 
 // The HTML of a page opened from the Home tab, by its name
-function vPage4(k) {
+function homePageHtml(k) {
   if (k === "n4steps")
-    n6page(
+    fillHealthPage(
       k,
-      d => (N4DAY[d] || {}).st || 0,
-      v => n4n(Math.round(v)),
+      d => (dayRecords[d] || {}).st || 0,
+      v => settingNumber(Math.round(v)),
       "No steps yet",
       "NitFit can't read your steps yet. When that link is built, every day fills in here by itself."
     );
   if (k === "n4sleep")
-    n6page(
+    fillHealthPage(
       k,
-      n4sleep,
+      sleepHours,
       v => {
         const m = Math.round(v * 60);
         return Math.floor(m / 60) + "h " + (m % 60) + "m";
@@ -565,38 +565,38 @@ function vPage4(k) {
       "No sleep yet",
       "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself."
     );
-  if (k.startsWith("n4h_")) iwN4Build(k);
-  lvSync();
-  return n6pageTone(k, vPage4plain(k));
+  if (k.startsWith("n4h_")) buildExercisePage(k);
+  syncDayRecords();
+  return colorPage(k, homePageUntoned(k));
 }
-function vPage4plain(k) {
-  if (N4V[k]) return N4V[k](); // Settings, Body details and their pages
-  if (k === "n4score") return n4wrap(k, n4scorePage(PAGE.day || N4TODAY), "n4-quiet"); // speed: only the ring moves, once the page has stopped sliding
+function homePageUntoned(k) {
+  if (PAGE_VIEWS[k]) return PAGE_VIEWS[k](); // Settings, Body details and their pages
+  if (k === "n4score") return wrapHomePage(k, scorePageHtml(PAGE.day || TODAY), "n4-quiet"); // speed: only the ring moves, once the page has stopped sliding
   if (k === "n4weighin")
-    return n4wrap(
+    return wrapHomePage(
       k,
       '<div class="n4-pg n4-k-weigh n4-wipg"><div class="n4-snav">' +
-        n4backBtn +
+        backButton +
         '<div class="n4-tt">Weigh-in</div></div><div id="n4wi">' +
-        n4wiBody() +
+        weighInPageBody() +
         "</div></div>"
     );
-  if (!N4P[k]) return "";
-  N4STILL = true; // speed: a page slides in with its graph finished; only a change of range moves it
-  const graph = n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>";
-  N4STILL = false;
-  return n4wrap(k, N4P[k].h.replace('<div id="app"></div>', graph));
+  if (!HOME_PAGES[k]) return "";
+  drawStill = true; // speed: a page slides in with its graph finished; only a change of range moves it
+  const graph = rangeSwitchHtml(k) + '<div id="n4in">' + graphPageBody(k) + "</div>";
+  drawStill = false;
+  return wrapHomePage(k, HOME_PAGES[k].h.replace('<div id="app"></div>', graph));
 }
 
 // redraw only the part under the switch, so the switch can slide
-function n4redraw() {
+function redrawGraph() {
   const k = PAGE && PAGE.kind,
     box = $("#n4in");
-  if (!k || !box || !N4P[k] || !N4P[k].i) return;
-  const st = n4st(k),
+  if (!k || !box || !HOME_PAGES[k] || !HOME_PAGES[k].i) return;
+  const st = graphState(k),
     seg = $("#page .n4-seg");
   if (seg) {
-    $(".n4-th", seg).style.transform = "translateX(" + n4rk(k).indexOf(st.r) * 100 + "%)";
+    $(".n4-th", seg).style.transform = "translateX(" + rangesOf(k).indexOf(st.r) * 100 + "%)";
     $$("button", seg).forEach(b => {
       b.style.fontWeight = b.dataset.r === st.r ? "600" : "500";
       b.classList.toggle("on", b.dataset.r === st.r);
@@ -604,7 +604,7 @@ function n4redraw() {
   }
   // Speed: the lists under the chart often stay the same when only the range or a bar changes.
   // Keep them and redraw only the chart part above them.
-  const h = n4inner(k),
+  const h = graphPageBody(k),
     j = h.indexOf('<div id="n4below">'),
     nb = $("#n4below", box);
   if (j > 0 && nb && box._n4b === h.slice(j)) {
@@ -614,7 +614,7 @@ function n4redraw() {
     box.innerHTML = h;
     box._n4b = j > 0 ? h.slice(j) : null;
   }
-  requestAnimationFrame(iwStack);
+  requestAnimationFrame(layStacks);
 }
 
 // Opens a page of the Home tab: data-k is its name
@@ -623,38 +623,38 @@ ACT.n4go = el => {
   if (!PAGE && k === "n4body") return openPage({ kind: k, tone: "m" });
   if (PAGE && PAGE.kind === "n4score" && /^n4(sets|ex|workouts|m_\w+)$/.test(k)) {
     // from a day of Training score: open on that day
-    const st = n4st(k),
+    const st = graphState(k),
       r0 = st.r;
     st.r = "D";
     st.pick = null;
-    return openPage({ kind: k, day: PAGE.day || N4TODAY, _r0: r0 });
+    return openPage({ kind: k, day: PAGE.day || TODAY, _r0: r0 });
   }
   openPage({ kind: k });
 };
 ACT.n4r = el => {
   const k = PAGE && PAGE.kind;
   if (!k) return;
-  const st = n4st(k);
+  const st = graphState(k);
   if (st.r === el.dataset.r) return;
   st.r = el.dataset.r;
   st.pick = null;
   haptic();
-  n4redraw();
+  redrawGraph();
 };
 ACT.n4avg = () => {
   const k = PAGE && PAGE.kind;
   if (!k) return;
-  const st = n4st(k);
+  const st = graphState(k);
   st.avg = !st.avg;
   haptic();
   const ch = $("#n4in .n4-ch"),
     pill = $("#n4in .n4-pill"),
     hadPick = st.pick != null;
   st.pick = null;
-  if (!ch || !pill || hadPick) return n4redraw();
+  if (!ch || !pill || hadPick) return redrawGraph();
   ch.classList.toggle("n4-avg", st.avg);
   pill.classList.toggle("n4-on", st.avg);
   const hd = $("#n4in .n4-hd");
-  if (hd) hd.innerHTML = n4head(N4P[k].i, n4rng(k, st), null, st.avg);
-  pill.innerHTML = n4pillT(n4rng(k, st), st.avg);
+  if (hd) hd.innerHTML = graphHead(HOME_PAGES[k].i, rangeData(k, st), null, st.avg);
+  pill.innerHTML = averageButtonText(rangeData(k, st), st.avg);
 };

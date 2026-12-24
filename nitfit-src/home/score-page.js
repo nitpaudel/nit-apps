@@ -1,7 +1,7 @@
 // The Training score page: the ring, the week, and the day under it.
 
 // a ring. still: drawn finished, with no animation
-function n4dial(size, w, f, kcls, arrow, still) {
+function ringDial(size, w, f, kcls, arrow, still) {
   const m = size / 2,
     r = (size - w) / 2,
     c = 2 * Math.PI * r;
@@ -79,7 +79,7 @@ function n4dial(size, w, f, kcls, arrow, still) {
       '><path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g>';
   return s + "</svg>";
 }
-function n4rnd(seed) {
+function seededRandom(seed) {
   let a = seed >>> 0;
   return () => {
     a = (a + 0x6d2b79f5) >>> 0;
@@ -93,7 +93,7 @@ function n4rnd(seed) {
 // calories through the day: Apple's thin Move graph. real-looking days, about 2,000
 // to 3,000 kcal in all, the workout as the big block in the morning, walks at lunch and after work.
 // Today only counts up to now. The day's numbers (rec.k active, rec.kt total) are made here, once.
-function n4kcal(rec, iso) {
+function caloriesOfDay(rec, iso) {
   const gd = n4ghDay(iso),
     real = gd && (gd.h || gd.k != null || gd.kt != null);
   if (!DEMO && !real) {
@@ -101,8 +101,8 @@ function n4kcal(rec, iso) {
     rec.kt = 0;
     return Array(96).fill(0);
   } // calories only come from a Fitbit
-  if (rec._kb && iso !== N4TODAY && !gd) return rec._kb;
-  const R = n4rnd(+iso.replace(/-/g, "") * 7 + 3),
+  if (rec._kb && iso !== TODAY && !gd) return rec._kb;
+  const R = seededRandom(+iso.replace(/-/g, "") * 7 + 3),
     work = !!(rec.s || rec.h),
     w = [];
   const walkL = R() < 0.75,
@@ -125,7 +125,7 @@ function n4kcal(rec, iso) {
     bmr = 1640 + Math.round(R() * 170);
   let k = act,
     kt = bmr + act;
-  if (iso === N4TODAY) {
+  if (iso === TODAY) {
     // only the part of today that has happened
     const t = new Date(),
       q = Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15));
@@ -155,11 +155,11 @@ function n4kcal(rec, iso) {
 // Calories: no card, an open section like Steps and Distance. Hair-thin bars, one per
 // quarter hour, brighter the more you burned. NitFit's own touches: the workout window glows softly behind
 // its bars with its name, the busiest moment carries its number, and today shows where "now" is.
-function n4move(rec, iso) {
-  const v = n4kcal(rec, iso),
+function moveGraph(rec, iso) {
+  const v = caloriesOfDay(rec, iso),
     mx = Math.max(...v, 1),
     pk = v.indexOf(Math.max(...v)),
-    isT = iso === N4TODAY;
+    isT = iso === TODAY;
   const t = new Date(),
     nowQ = isT ? Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15)) : 96;
   const rest = Math.max(0, rec.kt - rec.k),
@@ -206,12 +206,12 @@ function n4move(rec, iso) {
     '</div><div class="n4-xl">' +
     ["12 AM", "6 AM", "12 PM", "6 PM"].map((t, i) => '<span style="left:' + i * 25 + '%">' + t + "</span>").join("") +
     "</div></div>";
-  const sub = n4fmt(rec.k) + " active, " + n4fmt(rest) + " resting" + (isT ? " so far" : "");
+  const sub = fmtNumber(rec.k) + " active, " + fmtNumber(rest) + " resting" + (isT ? " so far" : "");
   return (
     '<span class="n4-bl">Calories</span><b class="n4-bn n4-cc n4-kbig" data-v="' +
-    n4fmt(rec.kt) +
+    fmtNumber(rec.kt) +
     '">' +
-    n4fmt(rec.kt) +
+    fmtNumber(rec.kt) +
     "<i>KCAL</i></b>" +
     '<span class="n4-ksub" data-v="' +
     sub +
@@ -223,14 +223,14 @@ function n4move(rec, iso) {
 }
 
 // scrub the calories graph. The hour under your finger lights up and the number shows that hour's kcal.
-let N4MSEL = null,
-  N4MDOWN = null;
-const n4hr = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
-function n4mShow(box, hr) {
+let pickedHour = null,
+  hourScrub = null;
+const hourName = h => (h % 12 || 12) + (h < 12 ? " AM" : " PM");
+function showHour(box, hr) {
   const card = box.closest(".n4-kopen") || box.parentElement.parentElement,
     big = card.querySelector(".n4-kbig"),
     sub = card.querySelector(".n4-ksub");
-  N4MSEL = hr;
+  pickedHour = hr;
   box.classList.toggle("n4-scrub", hr != null);
   box.querySelectorAll("i[data-h]").forEach(i => i.classList.toggle("n4-hon", hr != null && +i.dataset.h === hr));
   if (hr == null) {
@@ -239,15 +239,15 @@ function n4mShow(box, hr) {
     return;
   }
   const iso = box.dataset.d,
-    v = n4kcal(N4DAY[iso], iso),
+    v = caloriesOfDay(dayRecords[iso], iso),
     t = new Date(),
-    nq = iso === N4TODAY ? Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15)) : 96;
+    nq = iso === TODAY ? Math.min(96, Math.floor((t.getHours() * 60 + t.getMinutes()) / 15)) : 96;
   let k = 0;
   for (let q = hr * 4; q < Math.min(hr * 4 + 4, nq); q++) k += v[q];
-  big.innerHTML = n4fmt(Math.round(k)) + "<i>KCAL</i>";
-  sub.textContent = n4hr(hr) + " to " + n4hr((hr + 1) % 24);
+  big.innerHTML = fmtNumber(Math.round(k)) + "<i>KCAL</i>";
+  sub.textContent = hourName(hr) + " to " + hourName((hr + 1) % 24);
 }
-function n4mAt(box, x) {
+function hourAt(box, x) {
   const r = box.getBoundingClientRect(),
     nh = +box.dataset.n;
   return Math.max(0, Math.min(nh - 1, Math.floor(((x - r.left) / r.width) * 24)));
@@ -255,91 +255,96 @@ function n4mAt(box, x) {
 document.addEventListener("pointerdown", e => {
   const box = e.target.closest && e.target.closest(".n4-mbars");
   if (!box) return;
-  N4MDOWN = { box, x: e.clientX, y: e.clientY, was: N4MSEL, h: n4mAt(box, e.clientX), moved: false };
-  n4mShow(box, N4MDOWN.h);
+  hourScrub = { box, x: e.clientX, y: e.clientY, was: pickedHour, h: hourAt(box, e.clientX), moved: false };
+  showHour(box, hourScrub.h);
   haptic();
 });
 document.addEventListener("pointermove", e => {
-  if (!N4MDOWN) return;
-  if (Math.abs(e.clientX - N4MDOWN.x) > 6) N4MDOWN.moved = true;
-  const h = n4mAt(N4MDOWN.box, e.clientX);
-  if (h !== N4MSEL) {
-    n4mShow(N4MDOWN.box, h);
+  if (!hourScrub) return;
+  if (Math.abs(e.clientX - hourScrub.x) > 6) hourScrub.moved = true;
+  const h = hourAt(hourScrub.box, e.clientX);
+  if (h !== pickedHour) {
+    showHour(hourScrub.box, h);
     if (navigator.vibrate) navigator.vibrate(3);
   }
 });
-const n4mUp = () => {
-  if (!N4MDOWN) return;
-  const d = N4MDOWN;
-  N4MDOWN = null;
-  if (!d.moved && d.was === d.h) n4mShow(d.box, null);
+const endHourScrub = () => {
+  if (!hourScrub) return;
+  const d = hourScrub;
+  hourScrub = null;
+  if (!d.moved && d.was === d.h) showHour(d.box, null);
 };
-document.addEventListener("pointerup", n4mUp);
-document.addEventListener("pointercancel", n4mUp);
+document.addEventListener("pointerup", endHourScrub);
+document.addEventListener("pointercancel", endHourScrub);
 
 // week strip: M to S, a small ring per day; the day you are looking at sits in a grey circle, today's letter is orange
-function n4week(iso) {
-  const m0 = n4mon0(iso);
+function scoreWeekStrip(iso) {
+  const m0 = weekStartOf(iso);
   let h = "";
   for (let i = 0; i < 7; i++) {
-    const d = n4add(m0, i),
-      rec = N4DAY[d],
-      fu = d > N4TODAY;
+    const d = shiftDay(m0, i),
+      rec = dayRecords[d],
+      fu = d > TODAY;
     h +=
       '<button class="n4-swd' +
       (d === iso ? " n4-on" : "") +
-      (d === N4TODAY ? " n4-td" : "") +
+      (d === TODAY ? " n4-td" : "") +
       (fu || !rec ? " n4-fu" : "") +
       '"' +
       (fu || !rec ? "" : ' data-a="n4day" data-d="' + d + '"') +
       "><b>" +
-      n4wl()[i] +
+      weekLetters()[i] +
       "</b>" +
-      n4dial(40, 8, rec && !fu ? rec.f : 0, "n4-k-score" + (n7off(d) ? " n7-gr" : "")) +
+      ringDial(40, 8, rec && !fu ? rec.f : 0, "n4-k-score" + (isPausedDay(d) ? " n7-gr" : "")) +
       "</button>";
   }
   return h;
 }
-function n4ord(n) {
+function ordinal(n) {
   const s = ["th", "st", "nd", "rd"],
     v = n % 100;
   return n + (s[(v - 20) % 10] || s[v] || s[0]);
 }
-function n4dayword(iso) {
-  return iso === N4TODAY
+function dayWord(iso) {
+  return iso === TODAY
     ? "Today"
-    : iso === n4add(N4TODAY, -1)
+    : iso === shiftDay(TODAY, -1)
       ? "Yesterday"
-      : n4dt(iso).getDate() + " " + N4MON[n4dt(iso).getMonth()].slice(0, 3);
+      : dateOf(iso).getDate() + " " + MONTHS[dateOf(iso).getMonth()].slice(0, 3);
 }
-function n4title(iso) {
-  const d = n4dt(iso);
+function dayTitle(iso) {
+  const d = dateOf(iso);
   return (
-    (iso === N4TODAY ? "Today " : N4WD[d.getDay()] + " ") + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + " " + d.getFullYear()
+    (iso === TODAY ? "Today " : WEEKDAY_NAMES[d.getDay()] + " ") +
+    d.getDate() +
+    " " +
+    MONTHS[d.getMonth()].slice(0, 3) +
+    " " +
+    d.getFullYear()
   );
 }
-const N4FIG = { c: "chest", b: "back", l: "legs" }; // the kind of a workout day and its two pictures
-function n4scorePage(iso) {
-  const rec = N4DAY[iso] || N4DAY[N4TODAY];
-  n4kcal(rec, iso); // sets rec.k and rec.kt for this day before they are shown
+const DAY_FIGURES = { c: "chest", b: "back", l: "legs" }; // the kind of a workout day and its two pictures
+function scorePageHtml(iso) {
+  const rec = dayRecords[iso] || dayRecords[TODAY];
+  caloriesOfDay(rec, iso); // sets rec.k and rec.kt for this day before they are shown
   const pl = !rec.s && rec.pl; // not trained yet, show the plan with 0 bars
   const body = pl
     ? '<div class="n4-bodyday n4-plan' +
       (pl.t === "l" ? " n4-legs" : "") +
       '"><img decoding="async" src="pictures/workouts-small/figure-' +
-      N4FIG[pl.t] +
+      DAY_FIGURES[pl.t] +
       '-front.webp" alt=""><img decoding="async" src="pictures/workouts-small/figure-' +
-      N4FIG[pl.t] +
+      DAY_FIGURES[pl.t] +
       '-back.webp" alt=""></div>'
     : rec.t
       ? '<div class="n4-bodyday' +
         (rec.t === "l" ? " n4-legs" : "") +
         '"><img decoding="async" src="pictures/workouts-small/figure-' +
-        N4FIG[rec.t] +
+        DAY_FIGURES[rec.t] +
         '-front.webp" alt=""><img decoding="async" src="pictures/workouts-small/figure-' +
-        N4FIG[rec.t] +
+        DAY_FIGURES[rec.t] +
         '-back.webp" alt=""></div>'
-      : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
+      : '<div class="n4-rest">' + (iso === TODAY ? "No workout yet" : "Rest day") + "</div>";
   const mx = Math.max(5, ...rec.x);
   const exd = pl
     ? '<div class="n4-eb n4-eb0" style="grid-template-columns:repeat(' +
@@ -347,16 +352,16 @@ function n4scorePage(iso) {
       ',1fr)">' +
       "<i><em></em></i>".repeat(pl.x) +
       "</div>" +
-      n4exAxis(pl.x)
+      dateAxis(pl.x)
     : rec.x.length
       ? '<div class="n4-eb" style="grid-template-columns:repeat(' +
         rec.x.length +
         ',1fr)">' +
         rec.x.map(v => '<i><em style="height:' + ((v / mx) * 100).toFixed(1) + '%"></em></i>').join("") +
         "</div>" +
-        n4exAxis(rec.x.length)
-      : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
-  const off = n7off(iso),
+        dateAxis(rec.x.length)
+      : '<div class="n4-rest">' + (iso === TODAY ? "No workout yet" : "Rest day") + "</div>";
+  const off = isPausedDay(iso),
     card = (k, title, val, inner) =>
       '<a class="n4-card n4-mini n4-k-' +
       k +
@@ -365,9 +370,9 @@ function n4scorePage(iso) {
       '"><b class="n4-ct">' +
       title +
       "</b>" +
-      N4CHV +
+      CARD_ARROW +
       '<span class="n4-cs">' +
-      n4dayword(iso) +
+      dayWord(iso) +
       '</span><b class="n4-big n4-cc">' +
       val +
       "</b>" +
@@ -377,18 +382,18 @@ function n4scorePage(iso) {
     '<span class="n4-bl">' + title + '</span><b class="n4-bn n4-q">' + val + (unit ? "<i>" + unit + "</i>" : "") + "</b>";
   return (
     '<div class="n4-snav">' +
-    n4backBtn +
+    backButton +
     '<div class="n4-tt">' +
-    n4title(iso) +
+    dayTitle(iso) +
     '</div><div class="n4-caps"><i data-a="n4cal" aria-label="Calendar">' +
-    N4SI.cal +
+    SCORE_ICONS.cal +
     '</i><i data-a="n4share" aria-label="Share">' +
-    N4SI.share +
+    SCORE_ICONS.share +
     "</i></div></div>" +
     '<div class="n4-swk n4-k-score">' +
-    n4week(iso) +
+    scoreWeekStrip(iso) +
     '</div><div id="n4day" class="n4-dayb"><div class="n4-sbig">' +
-    (off ? n7gray(256, 50) : n4dial(256, 50, rec.f, "n4-k-score", true)) +
+    (off ? grayRing(256, 50) : ringDial(256, 50, rec.f, "n4-k-score", true)) +
     "</div>" +
     '<div class="n4-two n4-scw2 n4-k-score"><div><span class="n4-bl">Training score</span><b class="n4-bn n4-cc">' +
     (off ? "Paused" : Math.round(rec.f * 100) + "/100") +
@@ -398,10 +403,10 @@ function n4scorePage(iso) {
     card("ex", "Exercises", rec.x.length, exd) +
     "</div></div>" +
     '<div class="n4-blk n4-kopen n4-k-move">' +
-    n4move(rec, iso) +
+    moveGraph(rec, iso) +
     "</div>" +
     '<div class="n4-two"><div class="n4-k-steps">' +
-    line("Steps", n4fmt(rec.st)) +
+    line("Steps", fmtNumber(rec.st)) +
     '</div><div class="n4-k-dist">' +
     line("Distance", (+rec.di).toFixed(2), "KM") +
     "</div></div>" +
@@ -410,16 +415,16 @@ function n4scorePage(iso) {
     '</div></div><div style="height:40px"></div></div>'
   );
 }
-const N4SI = {
+const SCORE_ICONS = {
   cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke-width="2"/></svg>',
   share:
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H18"/></svg>',
 };
 
 // go to another day. dir: -1 = an earlier day (slides in from the left), 1 = a later day
-function n4goDay(iso, dir) {
-  if (!PAGE || PAGE.kind !== "n4score" || !N4DAY[iso] || iso > N4TODAY) return;
-  const cur = PAGE.day || N4TODAY;
+function goToDay(iso, dir) {
+  if (!PAGE || PAGE.kind !== "n4score" || !dayRecords[iso] || iso > TODAY) return;
+  const cur = PAGE.day || TODAY;
   if (iso === cur) return;
   PAGE.day = iso;
   haptic();
@@ -427,30 +432,30 @@ function n4goDay(iso, dir) {
   const b = $("#n4day");
   if (b) b.classList.add(dir == null ? (iso < cur ? "n4-inl" : "n4-inr") : dir < 0 ? "n4-inl" : "n4-inr");
 }
-ACT.n4day = el => n4goDay(el.dataset.d);
+ACT.n4day = el => goToDay(el.dataset.d);
 
 // swipe like Apple's day page: finger left to right = yesterday, right to left = the next day
-let N4SX = 0,
-  N4SY = 0;
+let daySwipeX = 0,
+  daySwipeY = 0;
 document.addEventListener(
   "touchstart",
   e => {
     if (!PAGE || PAGE.kind !== "n4score" || !e.touches[0] || $("#n4cal") || e.touches[0].clientX < 22) return;
-    N4SX = e.touches[0].clientX;
-    N4SY = e.touches[0].clientY;
+    daySwipeX = e.touches[0].clientX;
+    daySwipeY = e.touches[0].clientY;
   },
   { passive: true }
 );
 document.addEventListener(
   "touchend",
   e => {
-    if (!PAGE || PAGE.kind !== "n4score" || !N4SX || !e.changedTouches[0]) return;
-    const dx = e.changedTouches[0].clientX - N4SX,
-      dy = e.changedTouches[0].clientY - N4SY;
-    N4SX = 0;
+    if (!PAGE || PAGE.kind !== "n4score" || !daySwipeX || !e.changedTouches[0]) return;
+    const dx = e.changedTouches[0].clientX - daySwipeX,
+      dy = e.changedTouches[0].clientY - daySwipeY;
+    daySwipeX = 0;
     if (Math.abs(dx) < 56 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
-    const cur = PAGE.day || N4TODAY;
-    n4goDay(n4add(cur, dx > 0 ? -1 : 1), dx > 0 ? -1 : 1);
+    const cur = PAGE.day || TODAY;
+    goToDay(shiftDay(cur, dx > 0 ? -1 : 1), dx > 0 ? -1 : 1);
   },
   { passive: true }
 );
@@ -459,16 +464,16 @@ document.addEventListener(
 // back swipe on the inside pages, like iOS: a finger moving left to right from anywhere on the
 // page (the middle too, either thumb) drags the page and lets go back. Up-and-down scrolling still wins
 // when the finger moves more up or down. Not on the Training score page, where a swipe changes the day.
-let N4EX = null,
-  N4EY = 0,
-  N4EDX = 0,
-  N4ET = 0,
-  N4EON = false;
+let backSwipeX = null,
+  backSwipeY = 0,
+  backSwipeDx = 0,
+  backSwipeStart = 0,
+  backSwiping = false;
 document.addEventListener(
   "touchstart",
   e => {
-    N4EX = null;
-    N4EON = false;
+    backSwipeX = null;
+    backSwiping = false;
     const t = e.touches[0];
     if (
       !t ||
@@ -481,46 +486,46 @@ document.addEventListener(
       (e.target.closest && e.target.closest(".n4-seg,.n4-gl,.n4-wrl,#n4wks"))
     )
       return;
-    N4EX = t.clientX;
-    N4EY = t.clientY;
-    N4EDX = 0;
-    N4ET = Date.now();
+    backSwipeX = t.clientX;
+    backSwipeY = t.clientY;
+    backSwipeDx = 0;
+    backSwipeStart = Date.now();
   },
   { passive: true }
 );
 document.addEventListener(
   "touchmove",
   e => {
-    if (N4EX == null || !e.touches[0]) return;
-    const dx = e.touches[0].clientX - N4EX,
-      dy = e.touches[0].clientY - N4EY,
+    if (backSwipeX == null || !e.touches[0]) return;
+    const dx = e.touches[0].clientX - backSwipeX,
+      dy = e.touches[0].clientY - backSwipeY,
       pg = $("#page");
-    if (!N4EON) {
+    if (!backSwiping) {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) {
-        N4EX = null;
+        backSwipeX = null;
         return;
       } // scrolling
       if (dx > 10 && dx > Math.abs(dy) * 1.2) {
-        N4EON = true;
+        backSwiping = true;
         pg.style.transition = "none";
       } else return;
     }
     e.preventDefault();
-    N4EDX = Math.max(0, dx);
-    pg.style.transform = "translateX(" + N4EDX + "px)";
+    backSwipeDx = Math.max(0, dx);
+    pg.style.transform = "translateX(" + backSwipeDx + "px)";
   },
   { passive: false }
 );
 document.addEventListener("touchend", () => {
-  if (N4EX == null) return;
-  N4EX = null;
-  if (!N4EON) return;
-  N4EON = false;
+  if (backSwipeX == null) return;
+  backSwipeX = null;
+  if (!backSwiping) return;
+  backSwiping = false;
   const pg = $("#page"),
     w = pg.clientWidth || 390,
-    fast = N4EDX > 50 && Date.now() - N4ET < 260;
+    fast = backSwipeDx > 50 && Date.now() - backSwipeStart < 260;
   pg.style.transition = "transform .28s cubic-bezier(.25,1,.5,1)";
-  if (N4EDX > w * 0.3 || fast) {
+  if (backSwipeDx > w * 0.3 || fast) {
     pg.style.transform = "translateX(" + w + "px)";
     setTimeout(() => {
       pg.style.transition = "none";
@@ -538,11 +543,11 @@ document.addEventListener("touchend", () => {
   }
 });
 document.addEventListener("touchcancel", () => {
-  if (N4EON) {
+  if (backSwiping) {
     const pg = $("#page");
     pg.style.transition = "";
     pg.style.transform = "";
   }
-  N4EX = null;
-  N4EON = false;
+  backSwipeX = null;
+  backSwiping = false;
 });

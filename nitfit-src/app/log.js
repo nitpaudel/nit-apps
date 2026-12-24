@@ -14,16 +14,18 @@ const addDays = (d, n) => {
 const dow = d => new Date(d + "T12:00:00").getDay();
 const daysBetween = (a, b) => Math.round((Date.parse(b + "T12:00:00") - Date.parse(a + "T12:00:00")) / 864e5);
 const dayNum = d => Math.round(Date.parse(d + "T00:00:00Z") / 864e5);
-let uidT = 0,
-  uidN = 0;
+let lastUidTime = 0,
+  lastUidCount = 0;
 const uid = () => {
   const t = Date.now();
-  if (t === uidT) uidN++;
+  if (t === lastUidTime) lastUidCount++;
   else {
-    uidT = t;
-    uidN = 0;
+    lastUidTime = t;
+    lastUidCount = 0;
   }
-  return t.toString(36).padStart(9, "0") + uidN.toString(36).padStart(3, "0") + Math.random().toString(36).slice(2, 7).padEnd(5, "0");
+  return (
+    t.toString(36).padStart(9, "0") + lastUidCount.toString(36).padStart(3, "0") + Math.random().toString(36).slice(2, 7).padEnd(5, "0")
+  );
 };
 const tzOff = () => {
   const o = -new Date().getTimezoneOffset(),
@@ -36,7 +38,7 @@ const esc = s =>
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 // Phone storage (IndexedDB)
-let IDB = null;
+let idb = null;
 const KV = {};
 function idbOpen() {
   return new Promise((res, rej) => {
@@ -53,7 +55,7 @@ function idbOpen() {
 }
 function idbDo(store, mode, fn) {
   return new Promise((res, rej) => {
-    const t = IDB.transaction(store, mode),
+    const t = idb.transaction(store, mode),
       rq = fn(t.objectStore(store));
     t.oncomplete = () => res(rq ? rq.result : undefined);
     t.onerror = () => rej(t.error);
@@ -96,7 +98,7 @@ const DEFAULT_SETTINGS = {
   dashHide: [],
 };
 let EV = [];
-const EVIDS = new Set();
+const eventIds = new Set();
 let S = null;
 function freshState() {
   return {
@@ -158,7 +160,9 @@ function applyEvent(e) {
         full: p.name || "",
         items: p.items || [],
         seed: p.src === "seed",
-      }; // seed = the fake year S.bySession[e.id] = S.bySession[e.id] || []; break;
+      }; // seed: from the year of history, not logged by him
+      S.bySession[e.id] = S.bySession[e.id] || [];
+      break;
     case "session.edited":
       if (S.sessions[p.sessionId]) S.sessions[p.sessionId].items = p.items;
       break;
@@ -234,7 +238,7 @@ function applyEvent(e) {
 function addEvent(type, p, d) {
   const e = { id: uid(), ts: new Date().toISOString(), tz: tzOff(), d: d || today(), type, v: 1, dev: KV.dev, p };
   EV.push(e);
-  EVIDS.add(e.id);
+  eventIds.add(e.id);
   applyEvent(e);
   idbDo("events", "readwrite", s => {
     s.put(e);
@@ -243,9 +247,9 @@ function addEvent(type, p, d) {
   syncSoon();
   return e;
 }
-const DIRTYSEQ = {};
+const dirtySeq = {};
 function markDirty(m) {
-  DIRTYSEQ[m] = (DIRTYSEQ[m] || 0) + 1;
+  dirtySeq[m] = (dirtySeq[m] || 0) + 1;
   const a = KV.dirty || [];
   if (!a.includes(m)) {
     a.push(m);

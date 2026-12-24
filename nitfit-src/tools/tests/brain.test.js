@@ -5,11 +5,7 @@ const path = require("path"), fs = require("fs"), vm = require("vm");
 const ctx = { location: { search: "" }, ACT: {}, console, Math, Date, JSON, Object, Array, String, Number, Set, Map, isFinite, parseFloat, structuredClone };
 vm.createContext(ctx);
 const load = f => vm.runInContext(fs.readFileSync(path.join(__dirname, "../..", f), "utf8").replace(/^if \(typeof module.*$/mg, "").replace("const today = () =>", "let today = () =>"), ctx, { filename: f });
-["app/data.js", "workout/focus.data.js", "app/coach.js", "app/brain.js", "app/log.js", "app/github-backup.js", "app/first-start.js"].forEach(load);
-{ const ui = fs.readFileSync(path.join(__dirname, "../..", "workout/plan.js"), "utf8").split("\n");   // the few pieces of the plan the brain needs
-  const pick = [/^function rirFor/, /^const START = /, /^function itemsForDay/, /^const exFor = /, /^const dayKeyFor = /, /^function lastFinishedBefore/];
-  let code = ""; for (let i = 0; i < ui.length; i++) if (pick.some(r => r.test(ui[i]))) { code += ui[i] + "\n"; let j = i + 1; while (/^\s/.test(ui[j] || "") && !/^function|^const/.test(ui[j])) code += ui[j++] + "\n"; }
-  vm.runInContext(code, ctx, { filename: "plan-pieces.js" }); }
+["app/data.js", "workout/focus.data.js", "app/coach.js", "app/brain.js", "app/log.js", "app/github-backup.js", "app/first-start.js", "workout/plan.js"].forEach(load);
 const R = s => vm.runInContext(s, ctx);
 let pass = 0, fail = 0;
 const ok = (name, cond, got) => { if (cond) pass++; else { fail++; console.log("FAIL:", name, got !== undefined ? JSON.stringify(got).slice(0, 400) : ""); } };
@@ -80,7 +76,7 @@ R("EV = []; S = freshState(); KV.profile = undefined;");
 let tsN = 0; const ev = (type, d, p, ts) => { tsN++; const e = { id: id(), ts: ts || (d + "T06:" + String(Math.floor(tsN / 60) % 60).padStart(2, "0") + ":" + String(tsN % 60).padStart(2, "0") + ".000Z"), d, type, v: 1, p }; ctx.__e = e; R("EV.push(__e)"); return e; };
 const rebuild = () => R("rebuild()");
 // truth: what the person can really lift (estimated max) per exercise, growing each week
-const truth = {}, START = R("START");
+const truth = {}, START_WEIGHTS = R("START_WEIGHTS");
 let rnd = 12345; const rand = () => { rnd = (rnd * 1103515245 + 12345) % 2147483648; return rnd / 2147483648; };
 const DAYS = R("DAYS"), DAYMAP = R("DAYMAP");
 const days0 = "2026-11-01";   // a Sunday, so 20 weeks stay inside the bulk
@@ -104,11 +100,11 @@ for (let i = 0; i < weeks * 7; i++) {
   items.forEach((it, ii) => {
     const ex = Object.assign({}, R("getEx")(it.ex), it.r ? { r: it.r } : {});
     if (ex.eq === "bw" || ex.t) return;
-    const bar = R("barOf")(ex), T = truth[it.ex] = truth[it.ex] || ((START[it.ex] || 20) + bar) * (1 + (ex.r[1] + 3) / 30) * (0.9 + rand() * 0.3);   // the person's real max, bar included
+    const bar = R("barOf")(ex), T = truth[it.ex] = truth[it.ex] || ((START_WEIGHTS[it.ex] || 20) + bar) * (1 + (ex.r[1] + 3) / 30) * (0.9 + rand() * 0.3);   // the person's real max, bar included
     const hist = R("histFor")(it.ex, ses.id);
     const day = R("brainDay")(d), rirT = R("brainRir")(R("rirFor")(ex, it, R("programWeek")(d), it.n), ex, d);
     let tg = R("brainTargetCtx")(ex, hist, { sets: it.n, gap: 0, light: !!it.light, rirT, d, day });
-    if (tg.kg == null) tg = Object.assign({}, tg, { kg: START[it.ex] || 10, reps: Array(it.n).fill(ex.r[1]) });
+    if (tg.kg == null) tg = Object.assign({}, tg, { kg: START_WEIGHTS[it.ex] || 10, reps: Array(it.n).fill(ex.r[1]) });
     const lo = (tg.r || ex.r)[0], hi = (tg.r || ex.r)[1];
     // checks on the suggestion
     if (tg.reps.some(r => r < 1 || r > hi + 5)) issues.push(d + " " + it.ex + " reps out of range " + tg.reps.join("/") + " [" + lo + "," + hi + "]");
