@@ -20,7 +20,7 @@ function n6next() {
   for (let i = done ? 1 : 0; i < q.length; i++) if (q[i] && DAYS[q[i]]) return { dk: q[i], when: i === 0 ? "Today" : i === 1 ? "Tomorrow" : N4WD[n4dt(n4add(T, i)).getDay()] };
   return null;
 }
-// one lift's estimated max, workout by workout: the same numbers as Strength on the Progress tab
+// one lift's heaviest set, workout by workout: the same numbers as Strength on the Progress tab
 const n6lifts = () => { const L = w5data().lifts || {}; return Object.keys(L).filter(id => L[id].length > 1).sort((a, b) => ((getEx(b) || {}).kind === "c") - ((getEx(a) || {}).kind === "c") || L[b].length - L[a].length); };   // the big lifts first
 function n6lift(c) { const all = n6lifts(); return c.lift && all.includes(c.lift) ? c.lift : all[0] || null; }
 const n6half = v => (Math.round(v * 2) / 2).toString();
@@ -57,10 +57,10 @@ const N6CARD = {
     return n6C("n4-k-work", 'data-a="n6streak"', "Streak", "Full weeks in a row", n6n(!n && N6SMP ? 8 : n), '<div class="n6-bx">' + L.map(x => '<i class="' + (x ? "n6-" + x : "") + '"></i>').join("") + "</div>");
   },
   strength(c) {
-    const id = n6lift(c), k = "n4-k-rec"; if (!id) return N6SMP ? n6C(k, "", "Strength", "Back squat", n6n("92", "kg"), n6line([80, 81, 84, 84, 87, 86, 90, 92])) : n6C(k, n6go("n4workouts"), "Strength", "Estimated max", n6no("Do a lift twice and its line starts here"));
-    const bw = (getEx(id) || {}).eq === "bw", all = iwDays(histFor(id)).filter(x => x.d <= N4TODAY && x.sets.length).map(x => ({ d: x.d, e: Math.max(...x.sets.map(z => bw ? z.reps || 0 : iwE1v({ kg: z.kg || 0, reps: z.reps || 0 }))) })), L = all.slice(-10), nm = lvExName(id);
+    const id = n6lift(c), k = "n4-k-rec"; if (!id) return N6SMP ? n6C(k, "", "Strength", "Back squat", n6n("92", "kg"), n6line([80, 81, 84, 84, 87, 86, 90, 92])) : n6C(k, n6go("n4workouts"), "Strength", "Heaviest set", n6no("Do a lift twice and its line starts here"));
+    const H = iwDays(histFor(id)).filter(x => x.d <= N4TODAY && x.sets.length), bw = iwNoKg(getEx(id), H), all = H.map(x => ({ d: x.d, e: Math.max(...x.sets.map(z => bw ? z.reps || 0 : z.kg || 0)) })), L = all.slice(-10), nm = lvExName(id);
     const R30 = all.filter(x => x.d > n4add(N4TODAY, -30)), top = Math.max(...(R30.length ? R30 : L.slice(-1)).map(x => x.e));   // the best of 30 days, the same number its page opens on
-    return n6C(k, 'data-a="n4exd" data-k="p" data-x="' + esc(nm) + '"', "Strength", esc(nm), bw ? n6n(Math.round(top), "reps") : n6n(iwHalf(top), "kg"), n6line(L.map(x => x.e)));
+    return n6C(k, 'data-a="n4exd" data-k="p" data-i="' + esc(id) + '" data-x="' + esc(nm) + '"', "Strength", esc(nm), bw ? n6n(Math.round(top), "reps") : n6n(n4fmt(top), "kg"), n6line(L.map(x => x.e)));
   },
   goal(c) {
     const m = n4wmap(), ks = Object.keys(m).filter(d => d <= N4TODAY).sort(), now = ks.length ? m[ks[ks.length - 1]] : null, g = +c.body.wg, w0 = n4start(c), k = "n4-k-scale";

@@ -92,13 +92,13 @@ function lvPage(key, unit, dayV, headOf, opts) {
   const sum = ds => ds.reduce((a, d) => a + dayV(d), 0), heads = ds => headOf(ds);
   const tm = ds => o.hours ? { side: ["Time", n4hm(sum(ds))] } : {};   // 15.46: the bars are time, so the time stands beside the count
   const first = Object.keys(D).sort()[0] || N4REAL, avg = (bars, label, u, f0, to0) => {   // f0, to0: only days (or months) that have already happened count
-     const from = f0 != null ? f0 : Math.max(0, bars.findIndex(v => v > 0)); const b = bars.slice(from, to0); const v = b.length ? b.reduce((a, x) => a + x, 0) / b.length : 0; return { v, label, text: avgT(v, u), from }; };
+     const from = f0 != null ? f0 : Math.max(0, bars.findIndex(v => v > 0)); const b = bars.slice(from, to0); const v = b.length ? b.reduce((a, x) => a + x, 0) / b.length : 0; return { v, label, text: avgT(v, u) + " a " + (/^D/.test(label) ? "day" : /^W/.test(label) ? "week" : "month"), from }; };   // 15.52: the number says what it is, "15.7 a week"
   [0, 1].forEach(mon => {
     const B = lvBuckets(mon), sfx = mon ? "_m" : "", T = B.T, td = n4dt(T);
     // D: by hour today
     const dayR = d => { const hb = Array(24).fill(0); (D[d] ? D[d].sets : []).forEach(x => { const h = new Date(x.ts).getHours(); hb[h] += o.hourV ? o.hourV(x) : 1; });
       if (o.hourFix) o.hourFix(hb, d);
-      return lvRange("D", hb, .7, [0, .25, .5, .75, 1], [{ x: 0, t: "12 am" }, { x: .25, t: "6 am" }, { x: .5, t: "12 pm" }, { x: .75, t: "6 pm" }],
+      return lvRange("D", hb, .7, [0, .25, .5, .75, 1], [{ x: 0, t: "12 AM" }, { x: .25, t: "6 AM" }, { x: .5, t: "12 PM" }, { x: .75, t: "6 PM" }],
       [...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)), heads([d]), Object.assign(tm([d]), d === T ? {} : { label: lvDay(d) }, o.pu ? { pu: "min" } : {})); };
     if (!mon) { R.D = dayR(T); P.i.dayR = dayR; }
     // W
@@ -162,7 +162,7 @@ const LV_TITLE = { D: "Today", W: "This week", M: "Last 30 days", "6M": "Last 6 
 const lvClock = ts => { const t = new Date(ts), h = t.getHours(); return (h % 12 || 12) + ":" + String(t.getMinutes()).padStart(2, "0") + (h < 12 ? " AM" : " PM"); };
 function lvSesRow(s) {
   const sets = sessionSets(s.id).filter(x => !x.w), k = LV_KIND(s.dayKey || ""), th = k === "l" && /B$/.test(s.dayKey) ? LV_THUMB.lB : LV_THUMB[k] || LV_THUMB.c, d = n4dt(s.d), two = LV_D[s.d] && Object.keys(LV_D[s.d].ses).length > 1;
-  return '<button class="n4-li n4-th" data-a="wlogOpen" data-id="' + esc(s.id) + '"><span class="n4-tm"><img decoding="async" src="' + th + '" alt=""></span><div class="n4-m"><b>' + N4WD[d.getDay()] + "</b><span>"
+  return '<button class="n4-li n4-th" data-a="wlogOpen" data-id="' + esc(s.id) + '"><span class="n4-tm"><img decoding="sync" src="' + th + '" alt=""></span><div class="n4-m"><b>' + N4WD[d.getDay()] + "</b><span>"
     + d.getDate() + " " + LV_MAB[d.getMonth()] + (two ? ", " + lvClock(sesTime(s).a) : "") + ", " + lvMins(s, sets) + " min</span></div><em>" + sets.length + (sets.length === 1 ? " set" : " sets") + "</em>" + LV_RCH + "</button>";
 }
 function lvExRows(ds, cap, mus) {
@@ -170,7 +170,7 @@ function lvExRows(ds, cap, mus) {
   ds.forEach(d => (LV_D[d] ? LV_D[d].sets : []).forEach(x => { if (mus && !(N4XMUS[lvExName(x.exId)] || {})[mus]) return; per[x.exId] = (per[x.exId] || 0) + 1; const s = S.sessions[x.sessionId]; if (s) (ses[x.exId] = ses[x.exId] || new Set()).add(lvSesName(s)); }));
   return Object.keys(per).sort((a, b) => per[b] - per[a]).slice(0, cap || 40).map(id => {
     const nm = lvExName(id), wh = [...(ses[id] || [])].sort().join(", ");
-    return '<a data-a="n4exd" data-x="' + esc(nm) + '" class="n4-li n4-th"><span class="n4-tm"><img decoding="async" loading="lazy" src="' + exThumbSrc(id) + '" alt=""></span><div class="n4-m"><b>' + esc(nm) + "</b><span>" + esc(wh) + "</span></div><em>"
+    return '<a data-a="n4exd" data-i="' + esc(id) + '" data-x="' + esc(nm) + '" class="n4-li n4-th"><span class="n4-tm"><img decoding="sync" loading="lazy" src="' + exThumbSrc(id) + '" alt=""></span><div class="n4-m"><b>' + esc(nm) + "</b><span>" + esc(wh) + "</span></div><em>"
       + per[id] + (per[id] === 1 ? " set" : " sets") + "</em>" + LV_RCH + "</a>";
   }).join("");
 }
@@ -220,8 +220,8 @@ function lvBelow(kind, mus, day) {   // day: only the D list, for that day
   (day ? ["D"] : N4RK).forEach(r => {
     const ds = day ? [day] : lvRangeDays(r), t = day && day !== N4REAL ? lvDay(day) : LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
     const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
-    if (!NF_DEMO && !ses && !ex) { out[r] = kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r6/m-' + mus + '.webp" alt=""></div>' : ""; return; }   // 15.27: nothing logged, no list
-    if (kind === "mus") out[r] = (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r6/m-' + mus + '.webp" alt=""></div>' : "")
+    if (!NF_DEMO && !ses && !ex) { out[r] = kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="r6/m-' + mus + '.webp" alt=""></div>' : ""; return; }   // 15.27: nothing logged, no list
+    if (kind === "mus") out[r] = (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="r6/m-' + mus + '.webp" alt=""></div>' : "")
       + '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
     else if (kind === "work") out[r] = '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>";
     else if (kind === "ex") out[r] = '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
@@ -401,12 +401,12 @@ w5data = function () {
     r.sets.forEach(x => {
       const f = (typeof FOCUS !== "undefined" && FOCUS[x.exId]) || [(getEx(x.exId) || {}).m]; const seen = {};
       if (brainSetCounts(x)) f.forEach((m, i) => { const k = LV_W5M[m] || m; if (!k || seen[k] != null) return; seen[k] = 1; W.m[k] = (W.m[k] || 0) + (i ? .5 : 1); });   // 15.32: hard sets only (T1)
-      if (x.kg > 0) { const e = brainSetE1(x).show; /* 15.32: reps you had left count (T13) */ if (!best[x.exId] || e > best[x.exId].e) best[x.exId] = { d, kg: x.kg, reps: x.reps, e }; }
+      if (x.kg > 0) { const b = best[x.exId]; if (!b || x.kg > b.kg || (x.kg === b.kg && x.reps >= b.reps)) best[x.exId] = { d, kg: x.kg, reps: x.reps, e: x.kg }; }   // 15.52: the heaviest set, no guess
     });
     Object.keys(best).forEach(id => (lifts[id] = lifts[id] || []).push(best[id]));
   }
   const prs = [];
-  Object.keys(lifts).forEach(id => { let b = 0; lifts[id].forEach(s => { if (s.e > b + 0.01) { if (b) prs.push(Object.assign({ id }, s)); b = s.e; } }); });
+  Object.keys(lifts).forEach(id => { let b = null; lifts[id].forEach(s => { if (!b || s.kg > b.kg || (s.kg === b.kg && s.reps > b.reps)) { if (b) prs.push(Object.assign({ id }, s)); b = s; } }); });
   prs.sort((x, y) => x.d < y.d ? 1 : -1);
   let streak = 0; const need = brainStreakNeed(); for (let i = weeks.length - 1; i >= 0; i--) { if (weeks[i].n >= need) streak++; else if (i < weeks.length - 1) break; }   // 15.32: a streak week = at least 5 of 6 sessions (T73)
   const total = weeks.reduce((x, w) => x + w.n, 0);

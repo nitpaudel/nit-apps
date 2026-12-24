@@ -22,6 +22,7 @@ function n4dash(L, meas, lay) {
 const N4MUS = { lats: "Lats", sidedelts: "Side Delts", chest: "Chest", biceps: "Biceps", triceps: "Triceps", frontdelts: "Front Delts", reardelts: "Rear Delts",
   upperback: "Upper Back", traps: "Traps", abs: "Abs", forearms: "Forearms", quads: "Quads", hams: "Hamstrings", glutes: "Glutes", calves: "Calves" };
 // body parts a measurement card can show (its picture)
+const n4cpic = p => p === "neck" ? "n1/c-neck.webp" : "r6/c-" + p + ".webp";
 const N4PART = { waist: "Waist", chest: "Chest", arms: "Arms", shoulders: "Shoulders", thighs: "Thighs", calves: "Calves", neck: "Neck", forearms: "Forearms", glutes: "Hips" };
 const N4MEAS0 = [{ id: "waist", n: "Waist", p: "waist", v: 30.7 }, { id: "chest", n: "Chest", p: "chest", v: 39.5 }, { id: "arms", n: "Arms", p: "arms", v: 14.2 },
   { id: "shoulders", n: "Shoulders", p: "shoulders", v: 47 }, { id: "thighs", n: "Thighs", p: "thighs", v: 22.4 }, { id: "calves", n: "Calves", p: "calves", v: 14.6 }];
@@ -138,7 +139,7 @@ function n4card(id, c) {
   }
   if (id.startsWith("b-")) {
     const m = c.meas.find(x => x.id === id.slice(2)); if (!m) return "";
-    return card("n4-k-body", 'data-a="n4go" data-k="n4body"', esc(m.n), "Latest", '<img class="n4-bodyc" src="r6/c-' + (N4PART[m.p] ? m.p : "waist") + '.webp" alt=""><b class="n4-big n4-cc">'
+    return card("n4-k-body", 'data-a="n4go" data-k="n4body"', esc(m.n), "Latest", '<img class="n4-bodyc" src="' + n4cpic(N4PART[m.p] ? m.p : "waist") + '" alt=""><b class="n4-big n4-cc">'
       + (m.v ? (+m.v).toFixed(1) : "--") + (m.v ? "<small>" + c.body.unit + "</small>" : "") + "</b>");
   }
   return "";
@@ -490,7 +491,7 @@ ACT.n4msave = el => { const c = n4c(), m = c.meas.find(x => x.id === el.dataset.
 ACT.n4mrm = el => { const c = n4c(), id = el.dataset.id; n4save({ meas: c.meas.filter(x => x.id !== id), dash: c.dash.filter(x => x !== "b-" + id) }); haptic(); closeSheet(); renderPage(true); };
 ACT.n4madd = () => {
   n4openSheet("Add a measurement", "", '<div class="n4-ed"><label>Name<input id="n4mn" placeholder="For example Hips, Forearm, Neck"></label><p class="n4-edh">Body part for its picture</p><div class="n4-parts">'
-    + Object.keys(N4PART).map((p, i) => '<button class="n4-part' + (i ? "" : " n4-on") + '" data-a="n4mpart" data-p="' + p + '"><img src="r6/c-' + p + '.webp" alt=""><span>' + N4PART[p] + "</span></button>").join("")
+    + Object.keys(N4PART).map((p, i) => '<button class="n4-part' + (i ? "" : " n4-on") + '" data-a="n4mpart" data-p="' + p + '"><img src="' + n4cpic(p) + '" alt=""><span>' + N4PART[p] + "</span></button>").join("")
     + '</div><button class="n4-edsave" data-a="n4maddsave">Add</button></div>');
 };
 ACT.n4mpart = el => { $$("#sheet .n4-part").forEach(b => b.classList.toggle("n4-on", b === el)); const n = $("#n4mn"); if (n && !n.value) n.placeholder = N4PART[el.dataset.p]; };

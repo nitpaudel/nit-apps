@@ -73,7 +73,7 @@ function n6sky(kind, on, g) {
 }
 // the sky already on screen follows the clock: only CSS values change
 function n6sunTick() {
-  if (document.hidden) return; const L = document.querySelectorAll(".n6-sky"); if (!L.length) return; const s = n6sun();
+  if (document.hidden) return; const L = document.querySelectorAll(".n6-sky:not(.n6-fix)"); if (!L.length) return; const s = n6sun();
   L.forEach(e => { const v = n6skyVars(JSON.parse(e.dataset.g), s); for (const k in v) e.style.setProperty(k, v[k]); });
 }
 setInterval(() => { n6sunTick(); if (document.querySelector(".n6-spage")) { n6wget(); if (n6won()) n6wshow(); } }, 60000);

@@ -61,7 +61,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .ct{display:block;font:600 17px/22px var(--t);color:#fff;padding-right:22px}
 .cs{display:block;font:400 13px/18px var(--t);color:#fff}
 /* ---------- dashboard ---------- */
-.dhead{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 1px) 16px 20px 20px;height:111px}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 1px) 16px 20px 20px;height:calc(111px + var(--nf,0px))}
 .lt{font:700 34px/41px var(--t);color:var(--title);letter-spacing:.011em}
 @supports not (font:-apple-system-body){.lt{letter-spacing:-.018em}}
 .avatar{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,#8297A0 0%,#56707B 100%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.28);font:600 19px/1 var(--r);color:#F4FAFB;letter-spacing:.02em}
@@ -314,7 +314,7 @@ body.shbody{background:#000;padding-top:40px}
 .glow::before{height:820px;background:radial-gradient(95% 34% at 50% 44%,color-mix(in oklab,var(--c) 12%,#0B0B0E) 0%,color-mix(in oklab,var(--c) 5%,#050506) 48%,#000 80%)}
 /* Average button = Apple's Trend button: just the word, filled with the colour when on */
 .pill{justify-content:flex-start;transition:background .35s ease,color .35s ease}
-.pill.on{background:color-mix(in oklab,var(--c) 24%,#1C1C1E);color:color-mix(in oklab,var(--c) 78%,#fff);font-weight:600}   /* 15.41: soft and a little faded, never a bright slab */
+.pill.on{background:color-mix(in oklab,var(--c) 40%,#1C1C1E);color:#fff;font-weight:600}   /* 15.52 (Nit: "too faded"): the word is full white and the colour is clear, still never a bright slab */
 .pill.off{opacity:.5}
 /* dashboard Sets and Exercises: thinner, lighter bars (Nit: far too thick) */
 .wk .wp i::before{background:rgba(235,235,245,.09)}
@@ -340,7 +340,7 @@ body.shbody{background:#000;padding-top:40px}
 .ebx{font:400 10px/12px var(--t);color:var(--l2);margin-top:4px;display:flex;justify-content:space-between}
 .rest{position:absolute;left:16px;bottom:14px;font:400 13px/18px var(--t);color:var(--l2)}
 /* ring calendar sheet (Apple Fitness calendar) */
-.calsh{position:absolute;left:0;right:0;top:max(12px,calc(var(--sat) + 8px));bottom:0;background:#1C1C1E;border-radius:38px 38px 0 0;display:flex;flex-direction:column;overflow:hidden;transform:translateY(100%);transition:transform .38s cubic-bezier(.25,1,.5,1)}
+.calsh{position:absolute;left:0;right:0;top:max(12px,calc(var(--sat0) + 8px));bottom:0;background:#1C1C1E;border-radius:38px 38px 0 0;display:flex;flex-direction:column;overflow:hidden;transform:translateY(100%);transition:transform .38s cubic-bezier(.25,1,.5,1)}
 .calhd{position:relative;height:72px;display:flex;align-items:center;padding:0 16px}
 .calx{position:relative;z-index:1;background:#3A3A3C}
 .calx svg{width:18px;height:18px}
@@ -408,7 +408,7 @@ body.shbody{background:#000;padding-top:40px}
 .glow.k-score::before,.glow.k-body::before,.glow.k-scale::before{opacity:.8}   /* strong warm colours read louder than Apple's lavender */
 .glow.k-steps::before,.glow.k-rec::before{opacity:.6}   /* lime and gold over black turn olive when they are too strong */
 /* 15.45 (Nit, 24 Dec): the calories graph gets the same soft light behind it as every other graph */
-.blk.k-move::before{display:block;z-index:0;top:-70px;bottom:-64px;background:radial-gradient(74% 50% at 50% 54%,color-mix(in srgb,var(--c) 7%,transparent) 0%,color-mix(in srgb,var(--c) 6.4%,transparent) 26%,color-mix(in srgb,var(--c) 4.4%,transparent) 48%,color-mix(in srgb,var(--c) 2.2%,transparent) 68%,transparent 100%)}   /* 15.48 (Nit: "too much"): one very soft light, no second one on the graph */
+.blk.k-move::before{display:block;z-index:0;top:-70px;bottom:-64px;background:radial-gradient(74% 50% at 50% 60%,color-mix(in srgb,var(--c) 7.70%,transparent) 0%,color-mix(in srgb,var(--c) 7.04%,transparent) 26%,color-mix(in srgb,var(--c) 4.84%,transparent) 48%,color-mix(in srgb,var(--c) 2.42%,transparent) 68%,transparent 100%)}   /* 15.48 (Nit: "too much"): one very soft light, no second one on the graph */   /* 15.52: a little lower, a tenth stronger (Nit) */
 .blk.k-move > *{position:relative;z-index:1}
 .ch .pl > *{position:absolute}
 .ch .bars{z-index:1}
@@ -938,14 +938,15 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .hda span{color:rgba(235,235,245,.6)!important}
 .pg[style*="c-weigh"],.pg[style*="C9CED9"]{--av:var(--c-scale)}
 .pg[style*="c-weigh"] .ch.avg .lg,.pg[style*="C9CED9"] .ch.avg .lg{opacity:1}
-.pg[style*="c-weigh"] .pill.on,.pg[style*="C9CED9"] .pill.on{background:color-mix(in oklab,var(--av) 20%,#1C1C1E);color:var(--av)}
-/* 15.49: the head of an exercise page: what the big number is, the real set next to it, and one plain line under both */
+.pg[style*="c-weigh"] .pill.on,.pg[style*="C9CED9"] .pill.on{background:color-mix(in oklab,var(--av) 38%,#1C1C1E);color:#fff}
+/* 15.52: the head of an exercise page: one real set, and one plain line under it */
 .hd p{margin:3px 0 0;font:400 13px/17px var(--t);color:var(--l2)}
-.hx3 .hd span,.hx3 .hd.pick span{color:var(--c)}
-.hx3 .hd .hxs span{color:var(--l2)}
-.hx3 .hd .hxs{min-width:47%}
-.hxs b{color:#F2F3F7!important;white-space:nowrap}
-.hxs b u{text-decoration:none;font-size:.72em;font-weight:500;color:var(--l2);margin:0 5px 0 6px}
+.hx3 .hd b u{text-decoration:none;font-size:.72em;font-weight:500;color:var(--l2);margin:0 5px 0 6px}
+.rps{position:absolute;inset:0;pointer-events:none;transition:opacity .2s}
+.rp{position:absolute;transform:translateX(-50%);font:500 11px/16px var(--r);font-style:normal;font-variant-numeric:tabular-nums;color:rgba(235,235,245,.72);white-space:nowrap}
+.rp1{text-align:center;font-size:12px}
+.rp1 b{display:block;font:600 15px/17px var(--r);color:#fff}
+.ch.gon .rps,.ch.avg .rps{opacity:0}
 .pill.on em{margin-left:auto;font:550 19px/22px var(--r);color:#F2F3F7;font-variant-numeric:tabular-nums}
 .pill.on em small{font:550 .64em/1 var(--r);text-transform:uppercase;margin-left:1.5px}
 /* 15.50: Weigh-in page bars, light on top and darker below like the bars on Home, 5 px wide. Days of the month: flat circles */

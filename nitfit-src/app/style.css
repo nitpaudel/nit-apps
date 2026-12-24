@@ -4,7 +4,7 @@
   --text:#f2f2f2; --text2:#a1a1a6; --text3:#6b6b70; --inv:#ffffff; --invtext:#111111;
   --blue:#3A8DEC; --blue2:#3A8DEC; --red:#e8453c; --gold:#e3b53b; --goldtext:#4a3600; --orange:#f0884a; --acc:#3A8DEC; --teal:#4cc3c9; --green:#5dbb73; --purple:#9b8cff;
   --skin:#3a3a3c; --off:#505054;
-  --sat:env(safe-area-inset-top); --sab:env(safe-area-inset-bottom);
+  --sat0:env(safe-area-inset-top); --sat:calc(var(--sat0) + var(--nf,0px)); --sab:env(safe-area-inset-bottom);
   --ease:cubic-bezier(.2,.9,.25,1);
   --title:"NF Title",system-ui,sans-serif; --sans:"NF Sans",-apple-system,system-ui,sans-serif;
 }
@@ -13,6 +13,12 @@ html[data-theme="light"]{
   --text:#1d2033; --text2:#77798a; --text3:#a7a9b3; --inv:#111111; --invtext:#ffffff;
   --goldtext:#4a3600; --skin:#d9d9de; --off:#c3c3ca;
 }
+/* 15.52: since iOS 26 the iPhone lays its own fade and blur over the top of every app on the Home Screen, down to about 33 pt
+   under the clock (measured on Nit's own screenshots: 47% there at 51 pt, 84% at 69, clear at 80). A page can't switch it off, so our
+   titles and buttons start 18 pt lower and stay sharp. n26 is set in index.tpl.html, only on an iPhone Home Screen with iOS 26 or later.
+   --sat0 is the plain inset, for sheets that start at the clock */
+@property --sat{syntax:"<length>";inherits:true;initial-value:0px}
+html.n26{--nf:18px}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
 html,body{height:100%;background:var(--bg);color:var(--text);overflow:hidden;overscroll-behavior:none}
 body{font:16px/1.35 var(--sans);-webkit-font-smoothing:antialiased;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -250,10 +256,10 @@ h2{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:26px 4px 12px}
 /* ===== sheets ===== */
 .scrim{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.on{opacity:1;pointer-events:auto}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-height:calc(100% - var(--sat) - 40px);background:var(--top);border-radius:22px 22px 0 0;display:flex;flex-direction:column;
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:51;max-height:calc(100% - var(--sat0) - 40px);background:var(--top);border-radius:22px 22px 0 0;display:flex;flex-direction:column;
   transform:translateY(105%);transition:transform .42s var(--ease)}
 .sheet.on{transform:none}
-.sheet.tall{height:calc(100% - var(--sat) - 40px)}
+.sheet.tall{height:calc(100% - var(--sat0) - 40px)}
 .grab{height:20px;display:grid;place-items:center;flex:none;touch-action:none}
 .grab i{width:40px;height:5px;border-radius:3px;background:var(--text3);opacity:.5}
 .shd{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:0 10px 12px;border-bottom:1px solid var(--line);flex:none;touch-action:none}
@@ -546,7 +552,7 @@ body.hasmini :is(#main,.tpane),body.hasmini .rfm{padding-bottom:calc(var(--sab) 
 .dlg .big+.big{margin-top:10px}
 
 /* ===== v3.2: app keypad, status bar cover, countdown ===== */
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--sat);background:var(--top);z-index:40;pointer-events:none}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:var(--sat0);background:var(--top);z-index:40;pointer-events:none}
 body.pageon::before{background:var(--bg)}
 html,body{height:100%;min-height:-webkit-fill-available}
 .cellb{width:100%;height:46px;border-radius:10px;background:var(--chip);font-size:18px;font-weight:500;text-align:center;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center;gap:1px;color:var(--text)}

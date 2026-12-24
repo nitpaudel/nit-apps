@@ -35,6 +35,16 @@ function n4marks(r, i, avgOn) {
     + (r.line ? '<i class="n4-sd" style="left:' + x + ";bottom:" + y(v) + '"></i>' : "")
     + (r.line && avgOn && r.av && r.av[i] ? '<i class="n4-sd n4-sa" style="left:' + x + ";bottom:" + y(r.av[i]) + '"></i>' : "");
 }
+// 15.52: the reps of a workout stand small at its point (× 9), where they fit; on D over each bar, under its weight
+function n4reps(r, b0, top) {
+  let h = "", lx = 2; const n = r.bars.length;
+  for (let i = n - 1; i >= 0; i--) { const v = r.bars[i], x = n4at(r, i), y = (v - b0) / top * 100;
+    if (r.bars1) { h += '<i class="n4-rp n4-rp1" style="left:' + (x * 100).toFixed(2) + "%;bottom:calc(" + y.toFixed(2) + '% + 5px)">' + (r.ex.bw ? "<b>" + v + "</b>" : "<b>" + n4fmt(v) + "</b>× " + r.rp[i]) + "</i>"; continue; }
+    if (lx - x < .095) continue; lx = x;
+    const up = [i - 1, i + 1].filter(k => k >= 0 && k < n && Math.abs(n4at(r, k) - x) < .22), low = up.length && up.every(k => r.bars[k] > v);   // in a dip the reps stand under the line
+    h += '<i class="n4-rp" style="left:clamp(13px,' + ((x - (n === 1 ? .035 : 0)) * 100).toFixed(2) + "%,calc(100% - 13px));bottom:calc(" + y.toFixed(2) + "% " + (low ? "- 24px" : "+ 8px") + ')">× ' + r.rp[i] + "</i>"; }
+  return '<div class="n4-rps">' + h + "</div>";
+}
 function n4bars(r, avgOn, pick) {
   // 14.2: drawn like Apple's Steps chart. Grid lines stop where the numbers start, bars have a soft
   // light top, the Average line only covers the time that has data and fades in over grey bars.
@@ -53,6 +63,7 @@ function n4bars(r, avgOn, pick) {
   if (r.avg && !r.line) { const f = r.avg.from || 0, l = (n4at(r, f) - bw / n / 2) * 100;
     h += '<span class="n4-av" style="bottom:' + ((r.avg.v - b0) / top * 100) + "%;left:" + l + '%"><b>' + r.avg.text + "</b></span>"; }
   if (r.empty) h += '<div class="n4-empty">' + r.empty + "</div>";
+  if (r.rp) h += n4reps(r, b0, top);
   h += '<div class="n4-mk">' + (pick != null && !avgOn ? n4marks(r, pick, false) : "") + "</div>";
   h += '</div><div class="n4-xl">';
   (r.xl || []).forEach(s => { h += '<span class="' + (s.c ? "n4-c" : "") + (s.on ? " n4-on" : "") + '" style="left:' + (s.x * 100) + '%">' + s.t + "</span>"; });
@@ -96,7 +107,7 @@ function n4head(cfg, r, i, avgOn) {
   let u = r.unit === undefined ? cfg.unit : r.unit, lbl = r.label, val = r.value; const f = r.fv || n4fmt;
   if (i != null) { lbl = r.tips[i]; val = f(r.bars[i]); if (r.pu) u = r.pu;   // 14.5: Workouts bars are minutes (or hours), the heading counts workouts
   }
-  if (r.ex) return n4exhead(r, i, u, f);
+  if (r.ex) return n4exhead(r, i, u);
   if (u === "workouts" || u === "exercises") { lbl = u[0].toUpperCase() + u.slice(1) + (lbl === "Total" || lbl === "Today" ? "" : ", " + lbl); u = ""; }   // 15.49 (Nit: "it's just too long"): the long word stands small above the number
   if (val === "1" && u && /s$/.test(u)) u = u.slice(0, -1);
   const la = avgOn && r.line && r.av ? r.av.filter(Boolean).pop() : 0;   // 15.48: with Average on, its number stands on the right in the colour of its line
@@ -104,16 +115,15 @@ function n4head(cfg, r, i, avgOn) {
   const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : "";   // 15.46: what the bars show, when that is not what is counted
   return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
-// 15.49: the head of an exercise page. The big number is what he could lift one time, worked out from a set, so it always says so, and the real
-// set stands next to it. Both follow the finger; the date takes the place of the one plain line about the graph. ex: { t, s, sets, days, when, by }
-function n4exhead(r, i, u, f) {
-  const x = r.ex, j = i != null ? i : r.bars.reduce((b, v, k) => v > (b < 0 ? 0 : r.bars[b]) ? k : b, -1), z = x.sets[j];
-  return (z && !x.bw ? '<div class="n4-hd2 n4-hxs"><span>' + (i != null && x.by ? "Set " + (i + 1) : "Best set") + "</span><b>" + n4fmt(z.kg) + "<small>kg</small><u>×</u>" + z.reps + "</b></div>" : "")
-    + "<span>" + x.t + "</span><b>" + (j < 0 ? "0" : f(r.bars[j])) + (u ? "<small>" + (x.bw && j >= 0 && r.bars[j] === 1 ? "rep" : u) + "</small>" : "") + "</b>"
-    + "<p>" + (i != null ? x.days[i] : (x.when ? x.when + " · " : "") + x.s) + "</p>";
+// 15.52: the head of an exercise page is one real set, 62.5 kg × 9, and one plain line. Under a finger: the day (or the set) and what he lifted there.
+// ex: { t: the small word on top, bw, sets, days: the line for each point, when: the line when nothing is picked, by: every set has its own bar, j: the set that counts }
+function n4exhead(r, i, u) {
+  const x = r.ex, j = i != null ? i : x.j != null ? x.j : r.bars.reduce((b, v, k) => v && (b < 0 || v > r.bars[b] || (v === r.bars[b] && x.sets[k].reps >= x.sets[b].reps)) ? k : b, -1), z = x.sets[j];
+  return "<span>" + (i != null ? r.tips[i] : x.t) + "</span><b>" + (!z ? "0<small>" + u + "</small>" : x.bw ? z.reps + "<small>" + (z.reps === 1 ? "rep" : "reps") + "</small>" : n4fmt(z.kg) + "<small>kg</small><u>×</u>" + z.reps) + "</b>"
+    + "<p>" + ((i != null ? x.days[i] : x.when) || "&nbsp;") + "</p>";
 }
-// with Average on, an exercise page writes the average number inside the button, at the end of it
-const n4pillT = (r, on, i) => { const L = on && r.ex && r.av ? r.av.filter(Boolean) : []; return "Average" + (L.length ? "<em>" + (r.fv || n4fmt)(i != null && r.av[i] ? r.av[i] : L[L.length - 1]) + "<small>" + (r.ex.bw ? "reps" : "kg") + "</small></em>" : ""); };
+// with Average on, an exercise page writes the average number inside the button, at the end of it: of all points, or the one under the finger
+const n4pillT = (r, on, i) => { const v = on && r.ex && r.av ? (i != null ? r.av[i] : r.mean) : 0; return "Average" + (v ? "<em>" + n4fmt(v) + "<small>" + (r.ex.bw ? "reps" : "kg") + "</small></em>" : ""); };
 // the part of an inside page under the D W M 6M Y switch
 function n4inner(k) {
   const cfg = N4P[k].i, st = n4st(k), r = n4rng(k, st);
@@ -122,7 +132,7 @@ function n4inner(k) {
   let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + n4head(cfg, r, st.pick, st.avg) + "</div>";
   h += '<div id="n4viz">' + (r.kind === "html" ? r.html : n4bars(r, st.avg, st.pick)) + "</div>";
   h += '<div id="n4pill">' + (canAvg ? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">' + n4pillT(r, st.avg) + "</button>"
-    : (r.pill !== undefined ? r.pill : (cfg.avgRanges && cfg.avgRanges.length ? '<div class="n4-pill n4-off">Average</div>' : ""))) + "</div>";
+    : (r.pill !== undefined ? r.pill : (!r.ex && cfg.avgRanges && cfg.avgRanges.length ? '<div class="n4-pill n4-off">Average</div>' : ""))) + "</div>";
   h += '<div id="n4below">' + (st.r === "D" && n4pday(k) ? cfg.dayBelow(n4pday(k)) : (cfg.below && (cfg.below[st.r] !== undefined ? cfg.below[st.r] : cfg.below.all)) || "") + "</div>";
   return h;
 }
@@ -335,12 +345,14 @@ function n4move(rec, iso) {
   // 14.9.1 (Nit): one bar per hour so every bar is clear, no number over the tallest bar, and dotted lines
   // behind with a kcal scale on the right, the same graph style as the Sets inside page. Scrub to read an hour.
   const nh = Math.ceil(nowQ / 4), hv = [...Array(24)].map((_, hr) => { let k = 0; for (let q = hr * 4; q < Math.min(hr * 4 + 4, nowQ); q++) k += v[q]; return k; });
-  const pkv = Math.max(...hv, 1), step = [25, 50, 100, 150, 200, 250, 300, 400, 500].find(x => x * 2 >= pkv * 1.06) || 500, top = step * 2;
+  // 15.52 (Nit): the scale grows with the calories: 25 and 50 slide down and higher numbers come in on top, always 2 to 4 lines, the graph
+  // itself never changes its size
+  const pkv = Math.max(...hv, 1) * 1.04, step = [25, 50, 100, 150, 200, 250, 500, 1000].find(x => pkv <= x * 4) || Math.ceil(pkv / 4000) * 1000, top = step * Math.max(2, Math.ceil(pkv / step));
   let g = '<div class="n4-ch n4-kch"><div class="n4-pl n4-mbars" data-d="' + iso + '" data-n="' + nh + '">';
-  [0, step, top].forEach(t => { g += '<span class="n4-hl' + (t ? "" : " n4-z") + '" style="bottom:' + (t / top * 100) + '%"><b>' + t + "</b></span>"; });   // 14.9.2: numbers only
+  Array.from({ length: Math.round(top / step) + 1 }, (_, i) => i * step).forEach(t => { g += '<span class="n4-hl' + (t ? "" : " n4-z") + '" style="bottom:' + (t / top * 100) + '%"><b>' + t + "</b></span>"; });   // 14.9.2: numbers only
   [0, 25, 50, 75, 100].forEach(x => { g += '<span class="n4-vl" style="left:' + x + '%"></span>'; });   // 15.40: Nit's drawing
   g += '<div class="n4-bars">' + hv.map((k, hr) => hr >= nh ? "" : '<i data-h="' + hr + '" style="left:' + (hr / 24 * 100) + "%;width:" + (100 / 24) + '%">' + (k ? '<em style="height:' + Math.max(1.5, k / top * 100).toFixed(1) + '%"></em>' : "") + "</i>").join("") + "</div>";
-  g += '</div><div class="n4-xl">' + ["12", "6", "12", "6"].map((t, i) => '<span style="left:' + (i * 25) + '%">' + t + "</span>").join("") + "</div></div>";
+  g += '</div><div class="n4-xl">' + ["12 AM", "6 AM", "12 PM", "6 PM"].map((t, i) => '<span style="left:' + (i * 25) + '%">' + t + "</span>").join("") + "</div></div>";
   const sub = n4fmt(rec.k) + " active, " + n4fmt(rest) + " resting" + (isT ? " so far" : "");
   return '<span class="n4-bl">Calories</span><b class="n4-bn n4-cc n4-kbig" data-v="' + n4fmt(rec.kt) + '">' + n4fmt(rec.kt) + "<i>KCAL</i></b>"
     + '<span class="n4-ksub" data-v="' + sub + '">' + sub + "</span>" + g;
@@ -388,7 +400,7 @@ function n4scorePage(iso) {
     : rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")
     + '</div>' + n4exAxis(rec.x.length) : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   return N4P.n4score.h.replace("@TITLE@", n4title(iso)).replace("@WEEK@", n4week(iso)).replace("@DIAL@", n4dial(256, 50, rec.f, "n4-k-score", true))
-    .replace("@SCORE@", Math.round(rec.f * 100)).replace("@WSCORE@", Math.round(n4weekScore(iso) * 100)).replace("@WWEEK@", n4mon0(iso) === n4mon0(N4TODAY) ? "This week" : "That week").replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
+    .replace("@SCORE@", Math.round(rec.f * 100)).replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
     .replace("@EXN@", rec.x.length).replace("@EXD@", exd).replace("@KCAL@", n4fmt(rec.k)).replace("@MOVE@", n4move(rec, iso))
     .replace("@STEPS@", n4fmt(rec.st)).replace("@DIST@", (+rec.di).toFixed(2)).replace("@ELEV@", rec.el);
 }
@@ -442,7 +454,7 @@ function n4calHTML() {
     h += "</div></section>"; d = new Date(y, mo + 1, 1);
   }
   return '<div class="n4 n4-calov n4-rcal" id="n4cal"><div class="n4-calsh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
-    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
     + '<div class="n4-calwk">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>";
 }
 function n4calTitle() {
@@ -758,7 +770,7 @@ function n4wcalHTML() {
     h += "</div></section>"; d = new Date(y, mo + 1, 1);
   }
   return '<div class="n4 n4-calov" id="n4cal"><div class="n4-calsh n4-k-weigh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
-    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
     + '<div class="n4-calwk">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>";
 }
 ACT.n4wcal = () => {
@@ -770,30 +782,6 @@ ACT.n4wcal = () => {
   requestAnimationFrame(() => requestAnimationFrame(() => ov.classList.add("n4-open")));
 };
 ACT.n4wcalday = el => { const d = el.dataset.d; ACT.n4calx(); if (PAGE && PAGE.kind === "n4weighin") ACT.n4wsel({ dataset: { d } }); };
-ACT.n4wshare = async () => {
-  const m = n4wmap(), iso = (PAGE && PAGE.wsel) || N4TODAY, kg = m[iso], d = n4dt(iso);
-  const long = d.getDate() + " " + N4MON[d.getMonth()] + " " + d.getFullYear(), short = d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3);
-  if (kg == null) return toast("No weigh-in on " + short);
-  const text = "My weigh-in on " + short + ": " + kg.toFixed(1) + " kg";
-  let file = null;
-  try {
-    const S = 720, cv = document.createElement("canvas"); cv.width = S; cv.height = S;
-    let g; try { g = cv.getContext("2d", { colorSpace: "display-p3" }); } catch (e) { g = null; } if (!g) g = cv.getContext("2d");
-    const col = getComputedStyle($("#page .n4")).getPropertyValue("--c-weigh").trim() || "#fff";   // the page's own colour
-    g.fillStyle = "#000"; g.fillRect(0, 0, S, S); g.textAlign = "center";
-    g.fillStyle = "rgba(235,235,245,.6)"; g.font = "600 34px -apple-system, system-ui, sans-serif"; g.fillText("WEIGH-IN", S / 2, S * .33);
-    g.fillStyle = col; g.font = "600 150px ui-rounded, -apple-system, system-ui, sans-serif"; g.fillText(kg.toFixed(1), S / 2, S * .56);
-    g.fillStyle = "rgba(235,235,245,.6)"; g.font = "500 48px -apple-system, system-ui, sans-serif"; g.fillText("kg", S / 2, S * .66);
-    g.font = "400 40px -apple-system, system-ui, sans-serif"; g.fillText(long, S / 2, S * .8);
-    const blob = await new Promise(res => cv.toBlob(res, "image/png")); if (blob) file = new File([blob], "Weigh-in.png", { type: "image/png" });
-  } catch (e) { file = null; }
-  try {
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file], title: text, text });
-    else if (navigator.share) await navigator.share({ text });
-    else toast(text);
-  } catch (e) { /* closed the share sheet */ }
-};
-
 // ---------------------------------------------------------------------------
 // 14.7 dashboard Workouts card (Nit, 14 Dec): "Workouts this week". A bar per day, Monday to Sunday;
 // a full bar is 100 and each bar is that day's Training score. Tap a day: how long you trained that day.

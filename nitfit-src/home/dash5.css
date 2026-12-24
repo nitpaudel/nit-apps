@@ -303,16 +303,17 @@ img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
 #n4cal .n4-cm{padding-top:28px}
 /* 15.37 (Nit, 23 Dec): the ring calendar at Apple's own sizes (measured from Apple's calendar at 3x): rings 38.8 pt wide and
    8.3 pt thick, a row every 74 pt, a ring on every day (coming days too). Only the ring calendar; the weigh-in calendar keeps its look */
-.n4.n4-rcal .n4-calsh{top:max(12px,var(--sat))}
-.n4.n4-rcal .n4-calhd{height:71px;padding:5px 16px 0}
-.n4.n4-rcal .n4-calhd h2{top:5px;bottom:0;margin:0;display:grid;place-items:center}
-.n4.n4-rcal .n4-calwk{padding:0 5px 6px;font:400 13px/18px var(--t)}   /* 15.42: the same letters and numbers as the Weigh-in calendar (Nit, 24 Dec) */
+.n4.n4-rcal .n4-calsh{top:max(12px,var(--sat0))}
+.n4.n4-rcal .n4-calhd{height:calc(71px + var(--nf,0px)*.25);padding:calc(5px + var(--nf,0px)*.25) 16px 0}
+.n4.n4-rcal .n4-calhd h2{top:calc(5px + var(--nf,0px)*.25);bottom:0;margin:0;display:grid;place-items:center}
+.n4.n4-rcal .n4-calwk{padding:0 5px 4px;font:600 11px/18px var(--t)}
+.n4.n4-rcal .n4-calx svg{width:30px;height:30px}   /* 15.52, measured again: Apple's letters are smaller and bolder, its X is 17 pt wide and thin */   /* 15.42: the same letters and numbers as the Weigh-in calendar (Nit, 24 Dec) */
 .n4.n4-rcal .n4-calsc{padding:0 5px 60px}
-#n4cal.n4-rcal .n4-cm{padding-top:30px}
-.n4.n4-rcal .n4-cmh{font:700 22px/28px var(--t);margin-bottom:8px}
+#n4cal.n4-rcal .n4-cm{padding-top:29px}
+.n4.n4-rcal .n4-cmh{font:600 22px/28px var(--t);margin-bottom:3.5px}
 #n4cal.n4-rcal .n4-cg{row-gap:7.8px}
 #n4cal.n4-rcal .n4-cd{gap:3.4px}
-#n4cal.n4-rcal .n4-cd b{width:24px;height:24px;font:400 16.5px/1 var(--t);color:#fff}   /* 15.49: measured from Apple: 11.7 px high digits, today's circle 24 px, a row every 74 px. The rings stay as they are */
+#n4cal.n4-rcal .n4-cd b{width:24px;height:24px;font:400 16px/1 var(--t);color:#fff}   /* 15.49: measured from Apple: 11.7 px high digits, today's circle 24 px, a row every 74 px. The rings stay as they are */
 #n4cal.n4-rcal .n4-cd svg{width:38.8px;height:38.8px;display:block;overflow:visible;visibility:visible;opacity:1}
 .n4-crg circle{fill:none}
 .n4-crg .t{stroke:color-mix(in srgb,var(--c-score) 15%,#1c1c1e)}

@@ -1329,13 +1329,22 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .w23-end{height:calc(var(--sab) + 44px)}
 /* ===== 15.39 one workout from a list: a picture first, three numbers, one row per exercise, sets behind a tap ===== */
 .wl{position:relative;isolation:isolate;display:flow-root;min-height:100%;background:#000;color:#fff;font-family:var(--sans);padding:0 16px}
-/* 15.41: the workout's own colour, soft, behind the whole page. It stays still while the page moves over it */
-.wl-bg{position:sticky;top:0;z-index:-1;height:0}
-.wl-bg::before{content:"";position:absolute;left:-16px;right:-16px;top:0;height:100vh;height:100lvh;pointer-events:none;background:
-  radial-gradient(110% 380px at 50% 270px,color-mix(in oklab,var(--d2) 26%,transparent),color-mix(in oklab,var(--d2) 13%,transparent) 52%,transparent 100%),
-  linear-gradient(180deg,#000,color-mix(in oklab,var(--d2) 24%,#000) 42%,color-mix(in oklab,var(--d2) 20%,#000) 74%,color-mix(in oklab,var(--d2) 12%,#000))}
+/* 15.52: no coloured light behind the page any more (Nit). TEST: a = the sky of the hour he trained, b = a dark gym floor, c = plain */
+.wl-st{position:relative;margin:0 -16px}.wl-st .wl-bs{margin-left:0;margin-right:0}
+.n6-swl{height:330px}
+.n6-swl .n6-mo{width:30px;height:30px}
+.n6-swl .n6-air{-webkit-mask:linear-gradient(#000 74%,transparent 100%);mask:linear-gradient(#000 74%,transparent 100%)}
+.n6-swl .n6-gr{display:none}
+.wl-fl{position:absolute;left:0;right:0;top:0;bottom:-30px;pointer-events:none;background:
+  radial-gradient(58% 26px at 50% calc(100% - 66px),rgba(255,255,255,.17),rgba(255,255,255,.06) 50%,transparent 100%),
+  radial-gradient(75% 200px at 50% calc(100% - 96px),rgba(255,255,255,.10),rgba(255,255,255,.045) 45%,transparent 100%);
+  -webkit-mask:linear-gradient(#000,#000 calc(100% - 96px),rgba(0,0,0,.72) calc(100% - 84px),transparent);mask:linear-gradient(#000,#000 calc(100% - 96px),rgba(0,0,0,.72) calc(100% - 84px),transparent)}
+.wl-st.fl .wl-bs{height:auto;margin-top:0;padding:calc(var(--sat) + 14px) 0 44px;overflow:hidden;gap:0;-webkit-mask-image:none;mask-image:none}
+.wl-st.fl .wl-b{height:300px;margin:0 -4px;-webkit-box-reflect:below -19px linear-gradient(transparent 85%,rgba(0,0,0,.5))}
+.wl-st.fl .wl-bs.low{padding-top:calc(var(--sat) + 6px);-webkit-mask-image:linear-gradient(180deg,transparent 15%,#000 34%);mask-image:linear-gradient(180deg,transparent 15%,#000 34%)}
+.wl-st.fl .wl-bs.low .wl-b{height:480px;margin:-184px -32px 0;-webkit-clip-path:inset(0 20% -90px);clip-path:inset(0 20% -90px)}
 .wl-nav{position:sticky;top:0;z-index:5;height:0}
-.wl-nav::before{content:"";position:absolute;left:-16px;right:-16px;top:0;height:calc(var(--sat) + 104px);--nb:color-mix(in oklab,var(--d2) 12%,#000);background:linear-gradient(var(--nb) calc(100% - 62px),color-mix(in srgb,var(--nb) 82%,transparent) calc(100% - 42px),color-mix(in srgb,var(--nb) 34%,transparent) calc(100% - 20px),transparent);opacity:0;transition:opacity .2s;pointer-events:none}
+.wl-nav::before{content:"";position:absolute;left:-16px;right:-16px;top:0;height:calc(var(--sat) + 104px);--nb:#000;background:linear-gradient(var(--nb) calc(100% - 62px),color-mix(in srgb,var(--nb) 82%,transparent) calc(100% - 42px),color-mix(in srgb,var(--nb) 34%,transparent) calc(100% - 20px),transparent);opacity:0;transition:opacity .2s;pointer-events:none}
 .wl-nav.sc::before{opacity:1}
 .wl-nav b{position:absolute;left:56px;right:56px;top:calc(var(--sat) + 8px);font:600 17px/44px var(--sans);text-align:center;opacity:0;transition:opacity .2s;pointer-events:none}
 .wl-nav.tt b{opacity:1}
@@ -1375,11 +1384,12 @@ body.pzgray #scrim.on{background:rgba(0,0,0,.1)!important;-webkit-backdrop-filte
 .wl-mo{position:relative;flex:none;height:28px;margin-right:2px;padding:0 11px;border-radius:14px;background:rgba(255,255,255,.09);font:500 13px/28px var(--sans);color:rgba(235,235,245,.75);white-space:nowrap}
 .wl-mo::after{content:"";position:absolute;inset:-9px -6px}
 .wl-ss i{min-width:0;padding:8px 2px 9px;border-radius:13px;text-align:center;font-style:normal;background:rgba(255,255,255,.07)}
-.wl-ss i.t{background:color-mix(in srgb,var(--d1) 20%,transparent)}
+.wl-ss i.t{background:color-mix(in srgb,var(--d1) 13%,#1A1A1C)}
 .wl-ss b{display:block;font:600 19px/23px var(--iwr);font-variant-numeric:tabular-nums;white-space:nowrap}
 .wl-ss small{margin-left:1px;font:600 12px var(--iwr);color:rgba(235,235,245,.6)}
 .wl-ss span{display:block;font:400 13px/17px var(--sans);color:rgba(235,235,245,.6);white-space:nowrap}
-.wl-ss .t b,.wl-ss .t small,.wl-ss .t span{color:var(--d1)}
+.wl-ss .t b,.wl-ss .t small,.wl-ss .t span{color:color-mix(in oklab,var(--d1) 90%,#fff)}   /* 15.52 (Nit: "faded"): the full colour, on a much darker box, so the words stand out */
+.wl-ss .t b{font-weight:700}.wl-ss .t span{font-weight:600}
 
 /* 15.23: room under the last month so it is not tucked when you reach the end */
 .n4[data-n4^="n4h_"] .n4-pg{padding-bottom:calc(var(--sab) + 120px)}

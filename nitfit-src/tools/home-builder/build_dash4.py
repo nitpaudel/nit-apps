@@ -317,7 +317,7 @@ score = ('<div class="snav"><a class="circ" href="a-dash.html" data-back="a-dash
   '<div class="swk k-score">@WEEK@</div>'
   '<div id="n4day" class="dayb">'
   '<div class="sbig">@DIAL@</div>'
-  '<div class="two scw2 k-score"><div><span class="bl">Training score</span><b class="bn cc">@SCORE@/100</b></div><div><span class="bl">@WWEEK@</span><b class="bn cc">@WSCORE@/100</b></div></div>'
+  '<div class="two scw2 k-score"><div><span class="bl">Training score</span><b class="bn cc">@SCORE@/100</b></div></div>'
   '<div class="sg"><div class="g2">'
   '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">@DAYW@</span><b class="big cc">@SETS@</b>@BODY@</a>'
   '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">@DAYW@</span><b class="big cc">@EXN@</b>@EXD@</a>'
@@ -455,7 +455,7 @@ doc('a-scale', '<div class="pg glow k-scale scalepg">' + nav('Scale weight', '<a
 # --- Weigh-in (14.5: rebuilt in Apple's style, drawn live by dash4.js from N4WT so a tap on a day works)
 # 14.6: calendar and share buttons like the Training score page (Nit, 13 Dec: on the Weigh-in page only)
 wnav = ('<div class="snav"><a class="circ" href="a-dash.html" data-back="a-dash.html" aria-label="Back">' + BACK + '</a><div class="tt">Weigh-in</div>'
-        '<div class="caps"><i data-a="n4wcal" aria-label="Calendar">' + CAL + '</i><i data-a="n4wshare" aria-label="Share">' + SHARE + '</i></div></div>')
+        '</div>')   # 15.52 (Nit): no calendar and no share button here
 doc('a-weighin', '<div class="pg k-weigh wipg">' + wnav + '<div id="n4wi"></div></div>')
 EXTRA_JS = globals().get('EXTRA_JS', '') + 'const N4WT = ' + json.dumps({d.isoformat(): v for d, v in sorted(wt.items())}, separators=(',', ':')) + ';\n'
 

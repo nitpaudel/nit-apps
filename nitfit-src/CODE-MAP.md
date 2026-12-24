@@ -409,6 +409,15 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
 - One workout: set boxes all one size, three to a row; more than three = the first ones plus the best one, and "+2 sets" opens the rest (`wlSets`, `wlShown`).
 - Calories on the Training score page: one soft light at 7%, before it was two that added up to 28%.
 
+## 15.52 (24 Dec 2026, the final round, part 1: the pages)
+- **No estimated max anywhere he can see.** Exercise pages (`iwN4Build` in workout/iw.js, now one function, not three layers): one point per workout = the heaviest set of that day (more reps wins a tie), real kilos only. D = every set of the last workout side by side. Bodyweight, or an exercise with no kilos logged: most reps. Head = one real set and one plain line (`n4exhead`, `step1`). Reps stand on the graph where they fit (`n4reps`). Average only on M, 6M, Y and off when the page opens. The Strength card and the card inside a workout use the heaviest set too. The brain still does its own maths in app/.
+- **Any exercise he adds** opens the same page, found by its id (`data-i`), in the colour of the door. No muscle set: the plain body (`mThumbSrc`).
+- **`--sat` starts 18 px lower on an iPhone Home Screen with iOS 26 or later** (`html.n26`, set in index.tpl.html): the phone itself lays a fade and blur over the top of every Home Screen app, down to about 33 px under the clock, and no page can switch that off (`black-translucent` is read once, when the icon is added). `--sat0` is the plain inset for sheets.
+- **Going back puts the same page back** (home/stack.js), it is not drawn again: no blinking pictures, no jump. The page under the finger is that same page. If something was logged in between, it is drawn new.
+- **Neck**: its own pictures in assets/n1 (tools/home-builder/neck_imgs.py), only the neck is lit.
+- Training score page: no week number inside, the calories scale grows (`n4move`), 12 AM to 6 PM, calendar sizes measured again. Weigh-in page: no calendar and share button. Averages say their unit ("15.7 a week").
+- One workout (`vWLog`): no coloured light behind the page.
+
 ## 15.51 (24 Dec 2026, the sky is back on Home)
 - **KEEP THE SKY ON THE HOME WEIGH-IN CARD.** Sun by day, sunset, then the real moon phase and stars at night (`N6CARD.weighin`, `n6sky("card")`). It is Nit's wish ("unique selling point of our app") and must stay: 15.50 took it off and he asked for it back the same day. No weather and no week bars on this card. The code is the 15.49 code, unchanged.
 - Everything else of 15.50 stays.

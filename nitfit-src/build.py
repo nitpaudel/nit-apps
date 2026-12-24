@@ -3,7 +3,7 @@ import sys, os, re, json
 src, out = sys.argv[1], sys.argv[2]
 rd = lambda f: open(os.path.join(src, f), encoding="utf-8").read()
 
-js = "const HANDOVER_TEXT = " + json.dumps(rd("handover.md"), ensure_ascii=False) + ";\n" + "\n".join(rd(f) for f in ["app/data.js", "app/bodymap.js", "app/coach.js", "app/brain.js", "app/core.js", "app/ui.js", "home/dash4data.js", "home/dash4.js", "home/dash4p.js", "home/dash4g.js", "home/dash5.js", "home/live.js", "workout/iw.data.js", "workout/iw.howto.js", "workout/iw.js", "home/dash6.js", "home/edit.js", "home/weather.js", "home/sun.js"])
+js = "const HANDOVER_TEXT = " + json.dumps(rd("handover.md"), ensure_ascii=False) + ";\n" + "\n".join(rd(f) for f in ["app/data.js", "app/bodymap.js", "app/coach.js", "app/brain.js", "app/core.js", "app/ui.js", "home/dash4data.js", "home/dash4.js", "home/dash4p.js", "home/dash4g.js", "home/dash5.js", "home/live.js", "workout/iw.data.js", "workout/iw.howto.js", "workout/iw.js", "home/dash6.js", "home/edit.js", "home/weather.js", "home/sun.js", "home/stack.js"])
 js = re.sub(r'^if \(typeof module !== "undefined"\).*$', "", js, flags=re.M)
 
 import base64

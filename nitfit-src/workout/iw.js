@@ -1113,7 +1113,7 @@ const iwWarmHd = kind => iwWarmFig();
 const iwHxKey = (exId, k) => "n4h_" + exId + "__" + (k || "t");
 { const _vp4 = vPage4; vPage4 = function (k) { if (typeof k === "string" && k.startsWith("n4h_")) iwN4Build(k); return _vp4.apply(this, arguments); }; }
 ACT.iwHist = el => { const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i]; closeSheet(); haptic(); openPage({ kind: iwHxKey(it.ex, iwKind(s, i)) }); };
-ACT.n4exd = el => { const nm = el.dataset.x, e = allExercises().find(x => x.n === nm) || EXERCISES.find(x => x.n.toLowerCase() === String(nm).toLowerCase()); if (!e) return; haptic(); openPage({ kind: iwHxKey(e.id, iwHxFrom(el)) }); };
+ACT.n4exd = el => { const nm = el.dataset.x, id = el.dataset.i || (allExercises().find(x => x.n === nm) || EXERCISES.find(x => x.n.toLowerCase() === String(nm).toLowerCase()) || {}).id; if (!id) return; haptic(); openPage({ kind: iwHxKey(id, iwHxFrom(el)) }); };   // 15.52: rows give the id, so any exercise in the log opens, his own ones too
 // 15.40 (Nit, 24 Dec): the page keeps the colour you came from: Sets purple, a muscle page's rose, one workout's own colour, else teal
 const IWFROM = { s: ["#D08FE6", "#C06ADA", "#3E1D49"], m: ["#F28AB2", "#EA5E96", "#4B1A2F"] };
 function iwHxFrom(el) { const k = (PAGE && PAGE.kind) || ""; return el.dataset.k || (k === "n4sets" ? "s" : /^n4(m_|lats|sdelts)/.test(k) ? "m" : null); }
@@ -1125,8 +1125,6 @@ function iwHxFrom(el) { const k = (PAGE && PAGE.kind) || ""; return el.dataset.k
 // cleaner Records and Plates, and Plates on every lift you load with plates.
 // =====================================================================================
 const IWEZ = t => 1 - Math.pow(1 - t, 4);
-const iwE1v = z => typeof brainSetE1 === "function" ? brainSetE1(z).show : iwE1(z.kg || 0, z.reps || 0);   // 15.32: reps you had left count (T13)
-const iwHalf = v => fmtKg(Math.round(v * 2) / 2);
 
 // ----- the rest timer is gone everywhere -----
 function startRest() { REST = null; try { localStorage.removeItem("nitfit:rest"); } catch (_) {} }
@@ -1156,16 +1154,16 @@ function iwStrength(s, it, ex) {
   // before his first workout of this exercise are filled from the sample history, so the shape reads over 3 months.
   if (H.length && H[0].d > iwISO(new Date(from.getTime() + 21 * 864e5))) { const f0 = H[0].d; H = iwLong(it.ex).filter(x => x.d >= f && x.d < f0).concat(H); }
   if (H.length < 2) { H = iwSample(s, it, ex); demo = true; }
-  const best = x => x.sets.reduce((a, b) => (bw ? b.reps > a.reps : iwE1v(b) > iwE1v(a)) ? b : a);
-  const B = H.map(best), V = B.map(b => bw ? b.reps : Math.round(iwE1v(b) * 10) / 10), U = bw ? "reps" : "kg";
+  const best = x => iwHeavy(x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })), bw);   // 15.52: the heaviest set he really did
+  const B = H.map(best), V = B.map(b => bw ? b.reps : b.kg), U = bw ? "reps" : "kg";
   const DT = H.map(x => iwDT(x.d).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
   const AV = V.map((v, k) => { const w = V.slice(Math.max(0, k - 3), k + 1); return w.reduce((a, b) => a + b) / w.length; });
-  const mean = V.reduce((a, b) => a + b) / V.length, pr = Math.max(...V), fm = v => bw ? String(Math.round(v)) : iwHalf(v);
+  const mean = V.reduce((a, b) => a + b) / V.length, pr = Math.max(...V), fm = v => bw ? String(Math.round(v)) : n4fmt(v);
   IWSTR = { V, AV, DT, B, U, bw, f: fm, pr, mean, C };
   const n = V.length, last = n - 1, open = iwStrOpen();
-  return '<div class="iw-card iw-str s15' + (open ? "" : " cl") + (IWSTRAV ? " av" : "") + '" style="--sc:' + C[0] + '"><div class="st-hd"><div class="st-ht"><span class="ct">Strength' + "" + '</span><span class="cs">' + (bw ? "Most reps each workout" : "Estimated max each workout") + ", last 3 months</span></div>"
+  return '<div class="iw-card iw-str s15' + (open ? "" : " cl") + (IWSTRAV ? " av" : "") + '" style="--sc:' + C[0] + '"><div class="st-hd"><div class="st-ht"><span class="ct">Strength' + "" + '</span><span class="cs">' + (bw ? "Most reps each workout" : "Heaviest set each workout") + ", last 3 months</span></div>"
     + '<button class="st-tg" data-a="iwStrTg" aria-expanded="' + open + '" aria-label="Show or hide the graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg></button></div>'
-    + '<div class="st-bd"><div class="st-in"><div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' + fm(V[last]) + "<small>" + U + '</small></b></div>'
+    + '<div class="st-bd"><div class="st-in"><div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' + fm(V[last]) + "<small>" + U + "</small>" + (bw ? "" : '<small class="rp">× ' + B[last].reps + "</small>") + '</b></div>'
     + '<div><span><i class="g"></i>Average</span><b id="s3b">' + fm(mean) + "<small>" + U + "</small></b></div>"
     + '<div><span><i class="y"></i>PR</span><b id="s3c">' + fm(pr) + "<small>" + U + "</small></b></div></div>"
     + '<div class="sch" id="sch">' + iwChart(V, DT, AV, C) + '</div><button class="st-av" data-a="iwStrAv">Average</button></div></div></div>';
@@ -1205,7 +1203,7 @@ function iwScrubBind() {
     g.style.opacity = "1"; dot.style.opacity = "0"; g.querySelector(".sl").setAttribute("x1", X(k)); g.querySelector(".sl").setAttribute("x2", X(k));
     const sp = g.querySelector(".sp"); sp.setAttribute("cx", X(k)); sp.setAttribute("cy", Y(S2.V[k]));
     const bs = S2.B[k]; l.textContent = S2.DT[k]; a.innerHTML = S2.bw ? bs.reps + "<small>reps</small>" : fmtKg(bs.kg || 0) + "<small>kg</small>" + '<small class="rp">× ' + bs.reps + "</small>"; };
-  const done = () => { on = false; lastK = -1; g.style.opacity = "0"; dot.style.opacity = "1"; l.textContent = "Last time"; a.innerHTML = S2.f(S2.V[n - 1]) + u; };
+  const done = () => { on = false; lastK = -1; g.style.opacity = "0"; dot.style.opacity = "1"; l.textContent = "Last time"; a.innerHTML = S2.f(S2.V[n - 1]) + u + (S2.bw ? "" : '<small class="rp">× ' + S2.B[n - 1].reps + "</small>"); };
   box.addEventListener("pointerdown", e => { on = true; lastK = -1; show(e); });
   box.addEventListener("pointermove", e => { if (on || e.pointerType === "mouse") show(e); });
   ["pointerup", "pointercancel", "pointerleave"].forEach(ev => box.addEventListener(ev, done));
@@ -1263,59 +1261,53 @@ function iwDays(H) {
   return out;
 }
 
-// ----- History: clean, a curvy line like Scale weight, Average with no glow, workouts by month -----
+// ----- The page of one exercise (15.52, Nit: "exact kilogram I have lifted"): one point for each workout = its HEAVIEST set, a weight he really
+// lifted. On a tie the set with more reps wins. Nothing here is worked out or guessed. No weight on any set (bodyweight, or his own exercise
+// without kilos): the most reps. It works for every exercise in the log, also one he made himself, in the colour of the door he came through -----
+const iwHeavy = (L, bw) => L.reduce((b, z) => (bw ? z.reps >= b.reps : z.kg > b.kg || (z.kg === b.kg && z.reps >= b.reps)) ? z : b);
+const iwKgT = z => n4fmt(z.kg) + " kg × " + z.reps;
+const iwNoKg = (ex, H) => (ex || {}).eq === "bw" || !H.some(x => x.sets.some(z => z.kg > 0));
 function iwN4Build(key) {
-  const m = key.match(/^n4h_(.+)__(\w+)$/); if (!m) return; const exId = m[1], k = m[2] === "t" ? null : m[2];
-  const ex = getEx(exId) || { n: exId }, bw = ex.eq === "bw", unit = bw ? "reps" : "kg", C = k ? IWFROM[k] || IWC[k] : IWTEAL, { H, demo } = iwHistAll(exId), T = iwISO(new Date());
-  const hist = iwDays(H).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
-  const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-glow n4-hx3' + (k === "p" ? " n4-k-rec" : "") + '" style="--c:' + C[0] + ";--c2:" + C[1] + '"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(ex.n) + "</h1>");
-  const RK = ["D", "W", "M", "6M", "Y"];
-  const X = { bw, t: bw ? "Most reps" : "Estimated max", s: bw ? "The most reps you did in one set" : "The most you could lift one time" };   // the head: n4exhead in home/dash4.js
-  if (!hist.length) { const e = { ex: Object.assign({ sets: [], days: [] }, X), kind: "bars", line: true, label: bw ? "Most reps" : "Estimated max", value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: "No workouts yet" };
-    N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: { D: e, W: e, M: e, "6M": e, Y: e }, avgRanges: [], below: {}, def: "M", rk: RK } }; return; }
-  const ev = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(iwE1v));
-  const best = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : iwE1v(z) > iwE1v(b)) ? z : b);
-  const by = {}; hist.forEach(x => { by[x.d] = x; });
-  const fmtD = d => { const t = iwDT(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };
-  const setTxt = z => bw ? z.reps + " reps" : n4fmt(z.kg) + " kg × " + z.reps;
-  const fv = v => bw ? String(Math.round(v)) : iwHalf(v);
-  let run = -1; const isPB = {}; hist.forEach(x => { const t = ev(x); if (t > run && run >= 0) isPB[x.d] = 1; run = Math.max(run, t); });
+  const m = key.match(/^n4h_(.+)__(\w+)$/); if (!m) return; const exId = m[1], k = m[2] === "t" ? null : m[2], RK = ["D", "W", "M", "6M", "Y"];
+  const ex = getEx(exId) || { n: exId }, C = k ? IWFROM[k] || IWC[k] || IWTEAL : IWTEAL, T = iwISO(new Date());
+  const H = iwDays(iwHistAll(exId).H).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length), bw = iwNoKg(ex, H), unit = bw ? "reps" : "kg", X = { bw, t: bw ? "Most reps" : "Heaviest" };
+  const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-hx3' + (k === "p" ? " n4-k-rec" : "") + '" style="--c:' + C[0] + ";--c2:" + C[1] + '"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(iwNmS(ex.n, 22)) + "</h1>");
+  const put = (R, below) => { N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: ["M", "6M", "Y"], below, def: "M", rk: RK } }; };
+  const none = t => ({ ex: Object.assign({ sets: [], days: [] }, X), kind: "bars", line: true, label: X.t, value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: t });
+  if (!H.length) { const e = none("No workouts yet"); return put({ D: e, W: e, M: e, "6M": e, Y: e }, {}); }
+  const best = x => iwHeavy(x.sets, bw), val = z => bw ? z.reps : z.kg, day1 = d => { const t = iwDT(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };
+  const last = H[H.length - 1], prev = H[H.length - 2], cnt = x => x.sets.length + (x.sets.length === 1 ? " set" : " sets");
+  // the one plain line under the number: how the last workout moved, or when the best one was
+  const step1 = () => { if (!prev) return "Your first time"; const a = best(last), b = best(prev), dk = Math.round((a.kg - b.kg) * 100) / 100, dr = a.reps - b.reps;
+    return dk && !bw ? n4fmt(Math.abs(dk)) + " kg " + (dk > 0 ? "more" : "less") + " than last time" : dr ? Math.abs(dr) + (dr > 0 ? " more" : " fewer") + (Math.abs(dr) === 1 ? " rep" : " reps") + " than last time" : "Same as last time"; };
+  const note = L => { let q = L[0]; L.forEach(x => { if (iwHeavy([best(q), best(x)], bw) === best(x) || (val(best(x)) === val(best(q)) && best(x).reps >= best(q).reps)) q = x; }); return q === last ? step1() : "On " + day1(q.d).slice(4) + ". Last time " + (bw ? lvPl(best(last).reps, "rep") : iwKgT(best(last))); };
   // the workouts under the graph, in month groups
-  const rows = list => { const L = list.slice().reverse().slice(0, 14), cnt = {}; L.forEach(x => { const t = iwDT(x.d), k = t.getMonth() + "-" + t.getFullYear(); cnt[k] = (cnt[k] || 0) + x.n; });
-    let out = "", mon = ""; L.forEach(x => { const t = iwDT(x.d), k = t.getMonth() + "-" + t.getFullYear();
-      if (k !== mon) { if (mon) out += "</div>"; out += '<h3 class="dc-mh"><b>' + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "") + "</b><span>" + cnt[k] + (cnt[k] === 1 ? " workout" : " workouts") + '</span></h3><div class="dc-l">'; mon = k; }
-      const b = best(x); out += '<div class="dc-c">' + iwDTile(x.d) + '<div class="dc-m"><b>' + iwSR(b, bw) + '<span> · ' + x.sets.length + (x.sets.length === 1 ? " set" : " sets") + '</span></b></div><i class="dc-a">' + iwAgoS(x.d) + "</i></div>"; });
+  const rows = list => { const L = list.slice().reverse().slice(0, 14), n = {}; L.forEach(x => { const q = x.d.slice(0, 7); n[q] = (n[q] || 0) + x.n; });
+    let out = "", mon = ""; L.forEach(x => { const q = x.d.slice(0, 7), t = iwDT(x.d);
+      if (q !== mon) { if (mon) out += "</div>"; out += '<h3 class="dc-mh"><b>' + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "") + "</b><span>" + n[q] + (n[q] === 1 ? " workout" : " workouts") + '</span></h3><div class="dc-l">'; mon = q; }
+      out += '<div class="dc-c">' + iwDTile(x.d) + '<div class="dc-m"><b>' + iwSR(best(x), bw) + "<span> · " + cnt(x) + '</span></b></div><i class="dc-a">' + iwAgoS(x.d) + "</i></div>"; });
     return out + (mon ? "</div>" : ""); };
-  const below = list => '<h2 class="n4-sh">Workouts</h2>' + (list.length ? rows(list) : '<p class="hx3-no">No workouts in this time.</p>')
-    + '<div style="height:calc(var(--sab) + 30px)"></div>';
-  const step = bw ? 1 : 2.5;
-  const nice = (lo, hi) => { const pad = Math.max(step, (hi - lo) * .3); let a = Math.floor((lo - pad) / step) * step, b = Math.ceil((hi + pad) / step) * step; if (a < 0) a = 0; if (b - a < 2 * step) b = a + 2 * step; if (((b - a) / step) % 2) b += step; return [a, b]; };
-  const lineOf = (vals, extra) => {
-    const got = vals.filter(v => v), av = []; let seen = [];
-    vals.forEach(v => { if (v) { seen.push(v); if (seen.length > 4) seen.shift(); } av.push(v ? seen.reduce((a, b) => a + b) / seen.length : 0); });
-    const all = got.concat(av.filter(v => v)), [lo, hi] = got.length ? nice(Math.min(...all), Math.max(...all)) : [0, 10];
-    return Object.assign({ kind: "bars", line: true, nodots: got.length >= 5, label: bw ? "Most reps" : "Estimated max", value: got.length ? fv(Math.max(...got)) : "0", fv, bars: vals, av, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6,
-      avg: got.length > 1 ? { v: 0, label: "Average", text: "" } : undefined, empty: got.length ? undefined : "No workouts in this time" }, extra);
-  };
-  const slot = (days, xl, vl) => { const vals = days.map(g => { let v = 0; g.forEach(d => { if (by[d]) v = Math.max(v, ev(by[d])); }); return Math.round(v * 10) / 10; });
-    const list = hist.filter(x => x.d >= days[0][0] && x.d <= days[days.length - 1][days[days.length - 1].length - 1]);
-    // 15.37: the date shown while a finger glides is the day of that point's best workout
-    const tips = days.map((g, i) => { let t = "", v = 0; g.forEach(d => { if (by[d] && ev(by[d]) > v) { v = ev(by[d]); t = d; } }); return t ? fmtD(t) : ""; });
-    const sets = days.map(g => { let q = null; g.forEach(d => { if (by[d] && (!q || ev(by[d]) > ev(q))) q = by[d]; }); return q ? best(q) : null; });
-    return lineOf(vals, { xl, vl, tips, ex: Object.assign({ sets, days: tips }, X), _list: list }); };
-  const day = d => [d], wk0 = n4mon0(T), R = {};
-  const last = hist[hist.length - 1], ls = last.sets;
-  R.D = lineOf(ls.map(z => bw ? z.reps : Math.round(iwE1v(z) * 10) / 10), { ex: Object.assign({ by: 1 }, X), nodots: false, tips: ls.map((z, i) => "Set " + (i + 1) + " · " + setTxt(z)), label: last.d === T ? "Today" : fmtD(last.d), xl: ls.map((z, i) => ({ x: (i + .5) / ls.length, t: "Set " + (i + 1), c: 1 })), vl: [], avg: undefined, _list: [last] });
-  const wd = [...Array(7)].map((_, i) => n4add(wk0, i)), wdn = wd.map(d => N4WD[n4dt(d).getDay()].slice(0, 3));
-  R.W = slot(wd.map(day), wd.map((d, i) => ({ x: i / 7, t: wdn[i], on: d === T })), [...Array(8)].map((_, i) => i / 7));
-  R.W._list = hist.filter(x => x.d >= n4add(T, -6));   // 15.37: the graph is the last 7 days (block below), so its list is too
-  const md = [...Array(30)].map((_, i) => n4add(T, i - 29));
-  R.M = slot(md.map(day), n4five(md).xl, n4five(md).vl);
-  const s6 = n4months(6, n4wsd()), s12 = n4months(12, n4wsd());   // 15.48: whole months, all the same width
-  R["6M"] = Object.assign(slot(s6.g, s6.xl, s6.vl), { xs: s6.xs }); R.Y = Object.assign(slot(s12.g, s12.xl, s12.vl), { xs: s12.xs });
-  const bl = {}; RK.forEach(r => { bl[r] = below(R[r]._list); delete R[r]._list; });
-  N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: ["W", "M", "6M", "Y"], below: bl, def: "M", rk: RK } };
+  const below = L => '<h2 class="n4-sh">Workouts</h2>' + (L.length ? rows(L) : '<p class="hx3-no">No workouts in this time.</p>') + '<div style="height:calc(var(--sab) + 30px)"></div>';
+  const st = bw ? 1 : 2.5, nice = (lo, hi) => { const pad = Math.max(st, (hi - lo) * .3); let a = Math.floor((lo - pad) / st) * st, b = Math.ceil((hi + pad) / st) * st; if (a < 0) a = 0; if (b - a < 2 * st) b = a + 2 * st; if (((b - a) / st) % 2) b += st; return [a, b]; };
+  // a range: every workout stands at its own day. at = where a day is, from 0 to 1
+  const line = (L, at, o) => { if (!L.length) return Object.assign(none("No workouts in this time"), o);
+    const B = L.map(best), V = B.map(val), av = iwCentre(V), [lo, hi] = nice(Math.min(...V), Math.max(...V));
+    return Object.assign({ kind: "bars", line: true, nodots: true, label: X.t, value: n4fmt(Math.max(...V)), bars: V, xs: L.map(x => at(x.d)), av, mean: V.reduce((a, b) => a + b, 0) / V.length, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6, tips: L.map(x => day1(x.d)),
+      rp: !bw && L.length <= 10 ? B.map(z => z.reps) : null, ex: Object.assign({ sets: B, days: L.map(x => cnt(x) + " that day"), when: note(L) }, X), avg: L.length > 1 ? { v: 0, label: "Average", text: "" } : undefined }, o); };
+  const R = {}, bl = {}, add = (r, L, at, o) => { R[r] = line(L, at, o); bl[r] = below(L); };
+  // D: every set of the last workout, side by side
+  { const L = last.sets, V = L.map(val), j = L.lastIndexOf(best(last)), mx = [4, 6, 10, 16, 20, 30, 40, 50, 60, 80, 100, 120, 140, 160, 200, 240, 300, 400, 500].find(q => q >= Math.max(...V) * 1.2) || Math.ceil(Math.max(...V) / 100) * 120, when = (last.d === T ? "Today" : day1(last.d)) + ", " + cnt(last);
+    R.D = { kind: "bars", label: X.t, value: n4fmt(Math.max(...V)), bars: V, max: mx, ticks: [0, mx / 2, mx], bw: Math.min(.62, L.length * .14), vl: [], tips: L.map((z, i) => "Set " + (i + 1)), rp: L.length <= 7 ? L.map(z => z.reps) : null, bars1: 1, ex: Object.assign({ sets: L, days: L.map(() => when), when, by: 1, j }, X),
+      xl: L.length <= 7 ? L.map((z, i) => ({ x: (i + .5) / L.length, t: "Set " + (i + 1), c: 1 })) : L.map((z, i) => ({ x: (i + .5) / L.length, t: String(i + 1), c: 1 })) }; bl.D = below([last]); }
+  const wd = [...Array(7)].map((_, i) => n4add(T, i - 6)), md = [...Array(30)].map((_, i) => n4add(T, i - 29)), from = d => H.filter(x => x.d >= d);
+  add("W", from(wd[0]), d => (wd.indexOf(d) + .5) / 7, { xl: wd.map((d, i) => ({ x: i / 7, t: N4WD[n4dt(d).getDay()].slice(0, 3), on: d === T })), vl: [...Array(8)].map((_, i) => i / 7), avg: undefined });
+  add("M", from(md[0]), d => (md.indexOf(d) + .5) / 30, { xl: n4five(md).xl, vl: n4five(md).vl });
+  [["6M", 6], ["Y", 12]].forEach(([r, n]) => { const G = n4months(n, n4wsd()); add(r, from(G.from), d => { const q = d.slice(0, 7), i = G.ms.indexOf(q); return (i + (+d.slice(8) - .5) / new Date(+q.slice(0, 4), +q.slice(5), 0).getDate()) / n; }, { xl: G.xl, vl: G.vl }); });
+  put(R, bl);
 }
+// Average is off each time the page of an exercise opens
+{ const _op = openPage; openPage = function (p) { if (p && /^n4h_/.test(p.kind || "") && N4ST[p.kind]) N4ST[p.kind].avg = false; return _op.apply(this, arguments); }; }
+ACT.openEx = el => { haptic(); openPage({ kind: iwHxKey(el.dataset.ex, iwHxFrom(el)) }); };
 
 // ----- Last Time: a picture of what you did, set by set -----
 
@@ -1403,41 +1395,6 @@ const iwCentre = V => V.map((v, k) => { const w = V.slice(Math.max(0, k - 1), k 
     h = h.replace(/<div class="sch" id="sch">[\s\S]*?<\/svg>/, '<div class="sch" id="sch">' + iwChart(IWSTR.V, IWSTR.DT, AV, C)); void old; }
   return h; }; }
 
-// ----- History: D is the last full workout, W is the last 7 days, M has a month calendar -----
-{ const _nb16 = iwN4Build; iwN4Build = function (key) {
-  _nb16.apply(this, arguments);
-  const P = N4P[key]; if (!P || !P.i || !P.i.ranges) return;
-  const m = key.match(/^n4h_(.+)__(\w+)$/), exId = m[1], ex = getEx(exId) || {}, bw = ex.eq === "bw", { H } = iwHistAll(exId), T = iwISO(new Date());
-  const hist = iwDays(H).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
-  if (!hist.length) return;
-  const ev = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(iwE1v));
-  const fv = v => bw ? String(Math.round(v)) : iwHalf(v), step = bw ? 1 : 2.5;
-  const nice = (lo, hi) => { const pad = Math.max(step, (hi - lo) * .3); let a = Math.floor((lo - pad) / step) * step, b = Math.ceil((hi + pad) / step) * step; if (a < 0) a = 0; if (b - a < 2 * step) b = a + 2 * step; if (((b - a) / step) % 2) b += step; return [a, b]; };
-  const fmtD = d => { const t = iwDT(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3); };
-  const R = P.i.ranges;
-  // averages that sit on the line: each point with its neighbours
-  Object.keys(R).forEach(r => { const g = R[r]; if (!g.line || !g.bars) return; const idx = [], vals = []; g.bars.forEach((v, i) => { if (v) { idx.push(i); vals.push(v); } });
-    const c = iwCentre(vals), av = g.bars.map(() => 0); idx.forEach((i, j) => { av[i] = c[j]; }); g.av = av; });
-  // D: the last workout with two or more sets (today once you have logged two)
-  const full = hist.slice().reverse().find(x => x.sets.length >= 2) || hist[hist.length - 1], ls = full.sets, dv = ls.map(z => bw ? z.reps : Math.round(iwE1v(z) * 10) / 10);
-  const [dlo, dhi] = nice(Math.min(...dv), Math.max(...dv));
-  const dn = full.d === T ? "Today" : fmtD(full.d); Object.assign(R.D.ex, { sets: ls, days: ls.map((z, i) => dn + (bw ? " · Set " + (i + 1) : "")), when: dn });
-  Object.assign(R.D, { tips: ls.map((z, i) => "Set " + (i + 1) + " · " + (bw ? z.reps + " reps" : n4fmt(z.kg || 0) + " kg × " + z.reps)), bars: dv, av: iwCentre(dv), min: dlo, max: dhi, ticks: [dlo, (dlo + dhi) / 2, dhi], nodots: false, label: full.d === T ? "Today" : fmtD(full.d), value: fv(Math.max(...dv)),
-    xl: ls.map((z, i) => ({ x: (i + .5) / ls.length, t: "Set " + (i + 1), c: 1 })) });
-  // W: the last 7 days, today at the right
-  const by = {}; hist.forEach(x => { by[x.d] = x; });
-  const wd = [...Array(7)].map((_, i) => n4add(T, i - 6)), wv = wd.map(d => by[d] ? Math.round(ev(by[d]) * 10) / 10 : 0), got = wv.filter(v => v);
-  const bz = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : iwE1v(z) > iwE1v(b)) ? z : b); Object.assign(R.W.ex, { sets: wd.map(d => by[d] ? bz(by[d]) : null), days: wd.map(fmtD) });
-  if (got.length) { let [lo, hi] = nice(Math.min(...got), Math.max(...got)); const idx = [], vals = []; wv.forEach((v, i) => { if (v) { idx.push(i); vals.push(v); } }); const c = iwCentre(vals), av = wv.map(() => 0); idx.forEach((i, j) => { av[i] = c[j]; });
-    // 15.37: one workout of this exercise in the week: its Average is that one with the 3 before it, so the button always works
-    if (got.length === 1) { const L = hist.filter(x => x.d < wd[0]).slice(-3).map(ev).concat(got); av[idx[0]] = Math.round(L.reduce((a, b) => a + b) / L.length * 10) / 10; [lo, hi] = nice(Math.min(got[0], av[idx[0]]), Math.max(got[0], av[idx[0]])); }
-    Object.assign(R.W, { tips: wd.map(fmtD), bars: wv, av, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], nodots: false, value: fv(Math.max(...got)), empty: undefined, avg: { v: 0, label: "Average", text: "" },
-      xl: wd.map((d, i) => ({ x: i / 7, t: N4WD[n4dt(d).getDay()].slice(0, 3), on: d === T })), vl: [...Array(8)].map((_, i) => i / 7) }); }
-  else Object.assign(R.W, { bars: wv, av: wv, avg: undefined, empty: "No workouts in the last 7 days" });
-  // M: a real month calendar under the graph, workout days filled in
-  const cal = iwHxCal(hist, T);
-  P.i.below.M = cal + P.i.below.M;
-}; }
 
 // ----- Plates: what goes on each side, and one plain line that adds it up -----
 
@@ -1450,7 +1407,6 @@ function iwDTile(d) { const t = iwDT(d); return '<span class="dt-t"><i>' + N4WD[
 function iwAgoS(d) { const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5);
   return n <= 0 ? "Today" : n === 1 ? "Yesterday" : n < 7 ? n + "d ago" : n < 30 ? Math.floor(n / 7) + "w ago" : n < 365 ? Math.floor(n / 30) + "mo ago" : Math.floor(n / 365) + "y ago"; }
 // no month grid on History any more
-function iwHxCal() { return ""; }
 
 // (15.19: Last Time and Records are drawn again from nothing at the end of this file)
 
@@ -1589,13 +1545,14 @@ const iwGpLim = () => { if (!GP) return null; if (GP.k === "wIn") return [300, "
 
 // ----- back swipe: the page you came from shows behind the one you drag away -----
 { const _op19 = openPage; openPage = function (p) {
-  const pg = $("#page"); if (PAGE && pg) { PAGE.__snap = { h: pg.innerHTML, y: pg.scrollTop, c: pg.dataset.c || "" }; }
+  const pg = $("#page"); if (PAGE && pg && !PAGE._dom) { PAGE.__snap = { h: pg.innerHTML, y: pg.scrollTop, c: pg.dataset.c || "" }; }
   return _op19.apply(this, arguments); }; }
 (() => { const pg = document.getElementById("page"); if (!pg || !window.MutationObserver) return; let un = null;
   const hide = () => { if (un) { un.remove(); un = null; } };
   new MutationObserver(() => {
-    const m = /translateX\(([\d.]+)px\)/.exec(pg.style.transform || ""), prev = STACK[STACK.length - 1];
-    if (!m || !PAGE || !prev || !prev.__snap) return hide();
+    const m = /translateX\(([\d.]+)px\)/.exec(pg.style.transform || ""), prev = STACK[STACK.length - 1], D = n7ok(prev) && prev._dom;   // 15.52: the kept page itself where there is one (home/stack.js)
+    if (!m || !PAGE || !prev || !(D || prev.__snap)) return hide();
+    if (!un && D) { un = D.h; pg.after(un); un.scrollTop = D.y; }
     if (!un) { un = document.createElement("div"); un.className = "scr pg-under"; un.setAttribute("aria-hidden", "true"); un.dataset.c = prev.__snap.c;
       un.innerHTML = prev.__snap.h.replace(/\sid="[^"]*"/g, ""); pg.parentNode.insertBefore(un, pg); un.scrollTop = prev.__snap.y; }
     const w = pg.clientWidth || innerWidth, x = Math.min(1, +m[1] / w);
@@ -1650,11 +1607,9 @@ document.addEventListener("click", e => {
   const v = $("#r9rv"); if (v) v.innerHTML = fmtKg(+kg[k]) + "<small>kg</small><u>×</u>" + rp[k] + "<small>R</small>"; haptic();
 });
 
-// ----- long exercise names get their short form on the exercise card and on History -----
+// ----- long exercise names get their short form on the exercise card -----
 { const _vl19 = vLog; vLog = function () { const h = _vl19.apply(this, arguments);
   return typeof h === "string" ? h.replace(/(<div class="iw-mc[^>]*>[\s\S]*?<h2>)([^<]*)(<\/h2>)/, (m, a, n, b) => a + iwNmS(n, 21) + b) : h; }; }
-{ const _nb19 = iwN4Build; iwN4Build = function (key) { const r = _nb19.apply(this, arguments);
-  if (N4P[key] && N4P[key].h) N4P[key].h = N4P[key].h.replace(/<h1>([^<]*)<\/h1>/, (m, n) => "<h1>" + iwNmS(n, 22) + "</h1>"); return r; }; }
 
 // ----- the mini player, like Apple Music on iOS 26 -----
 // At rest: one glass bar above the tab bar with the exercise, the set you are on, the time, pause and next.
@@ -2079,7 +2034,7 @@ function wlBodies(s) {
   const on = Object.keys(lit).filter(m => W5VIEW.front.includes(m) || W5VIEW.back.includes(m)); if (!on.length) return { h: "", c: "none" };
   // legs only: from the waist down; upper body only: from the head to the hips; both: the whole body
   const low = on.some(m => WLLOW.includes(m)), up = on.some(m => !WLLOW.includes(m) && m !== "Abs" && m !== "Obliques" && m !== "Lower Back" && m !== "Neck");
-  const view = v => '<div class="wl-b"><img alt="" decoding="sync" src="w5/' + v + '-d.webp">' + W5VIEW[v].filter(m => lit[m]).map(m => { const u = "url(w5/mk-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png)";
+  const view = v => '<div class="wl-b"><img alt="" decoding="sync" src="w5/' + v + '-d.webp">' + W5VIEW[v].filter(m => lit[m]).map(m => { const u = "url(" + w5mk(v, m) + ")";
     return '<i style="background-image:url(w5/' + v + "-p.webp);-webkit-mask-image:" + u + ";mask-image:" + u + '"></i>'; }).join("") + "</div>";
   return { h: view("front") + view("back"), c: low && !up ? "low" : low ? "all" : "up" };
 }
@@ -2095,6 +2050,15 @@ function wlSets(L, e, x) {
     const r = (z.reps || 0) + (z.p ? "+" + z.p : ""), kg = z.kg && e.eq !== "bw", t = z.id === x.top.id && (L.length > 1 || x.pr), c = (t ? "t" : "") + (on[i] ? "" : " h");
     return "<i" + (c ? ' class="' + c.trim() + '"' : "") + "><b>" + (kg ? fmtKg(z.kg) + "<small>kg</small>" : r) + "</b><span>" + (kg ? r + (e.t ? " sec" : r === "1" ? " rep" : " reps") : e.t ? "sec" : r === "1" ? "rep" : "reps") + "</span></i>"; }).join("") + "</span>";
 }
+// 15.52: what stands behind the muscles. TEST: WLBG picks one of the three ideas
+let WLBG = "c";
+function wlStage(s, B) {
+  const box = '<div class="wl-bs ' + B.c + '">' + B.h + "</div>";
+  if (WLBG === "a" && B.h) { const t = new Date(sesTime(s).a || s.d + "T08:00:00").getTime(), q = n6sun(t), G = { hz: B.c === "up" ? 228 : 262, up: 104, x0: 46, x1: 54, r1: 17, r0: 27, gl: 190, m: 15 };
+    return '<div class="wl-st"><div class="n6-sky n6-fix n6-swl n6-on" style="' + n6st(n6skyVars(G, q)) + ";--h:" + G.hz + 'px"><div class="n6-air"><u></u><b>' + N6STARS.page.map(p => '<i style="left:' + p[0] + "%;top:" + p[1] + "%;width:" + p[2] + "px;height:" + p[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + n6halo(q, G.m) + '"></i><i class="n6-gr"></i><div class="n6-lo"><i class="n6-sun"></i>' + n6moon(G.m, q.moon, q.south) + "</div></div></div>" + box + "</div>"; }
+  if (WLBG === "b" && B.h) return '<div class="wl-st fl"><div class="wl-fl"></div>' + box + "</div>";
+  return box;
+}
 const wlMoreT = n => "+" + n + (n === 1 ? " set" : " sets"), wlMore = L => L.length > 3 ? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + wlMoreT(L.length - 3) + "</span>" : "";
 ACT.wlmore = el => { const x = el.closest(".wl-x"), o = x.classList.toggle("op"); haptic(); el.textContent = o ? "Less" : wlMoreT(+el.dataset.n); };
 function vWLog(id) {
@@ -2103,13 +2067,13 @@ function vWLog(id) {
   sessionSets(s.id).forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
   const T = sesTime(s), ap = t => String(t || "").replace(/\s*([ap]m)$/i, (_, q) => " " + q.toUpperCase()), t1 = ap(iwTime(T.a)), t2 = ap(iwTime(T.b)), when = t1 && t2 && t1 !== t2 ? (t1.slice(-2) === t2.slice(-2) ? t1.slice(0, -2).trim() : t1) + " to " + t2 : t1 || "";
   const num = (l, v, u) => "<div><span>" + l + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>", list = D.ex.filter(x => (by[x.id] || []).length);
-  let h = '<div class="wl kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + '"><div class="wl-bg"></div><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + SF.back + '</button><b>' + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()].slice(0, 3) + "</b></div>"
-    + '<div class="wl-bs ' + B.c + '">' + B.h + "</div>"
+  let h = '<div class="wl kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + '"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + SF.back + '</button><b>' + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()].slice(0, 3) + "</b></div>"
+    + wlStage(s, B)
     + '<div class="wl-hd"><h1>' + esc((s.name || "Workout").split(" + ").map(p => p.replace(/ /g, "\u00a0")).join("\u00a0+ ")) + "</h1><span>" + N4WD[dt.getDay()] + " " + dt.getDate() + " " + N4MON[dt.getMonth()] + (when ? "<br>" + when : "") + "</span></div>"
     + '<div class="wl-n">' + num("Workout time", sesMins(s), "min") + (D.vol ? num("Volume", iwNum(D.vol), "kg") : num("Reps", iwNum(D.reps), "")) + num("Sets", D.sets, "") + num("Exercises", list.length, "") + '</div><h2 class="wl-h2">Exercises</h2><div class="wl-l">';
   list.forEach(x => {
     const L = by[x.id].sort((a, b) => a.idx - b.idx), e = getEx(x.id) || {};
-    h += '<button class="wl-x" data-a="n4exd" data-k="' + kind + '" data-x="' + esc(x.n) + '"><span class="wl-r"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + wlMore(L) + N4CHV + "</span>" + wlSets(L, e, x) + "</button>";
+    h += '<button class="wl-x" data-a="n4exd" data-k="' + kind + '" data-i="' + esc(x.id) + '" data-x="' + esc(x.n) + '"><span class="wl-r"><img alt="" decoding="sync" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + wlMore(L) + N4CHV + "</span>" + wlSets(L, e, x) + "</button>";
   });
   return h + '</div><div class="w23-end"></div></div>';
 }

@@ -4,6 +4,7 @@
 // Progress reads the same sample weeks as Home until real data takes over Home too.
 
 const W5MUS = ["Chest", "Upper Back", "Lats", "Traps", "Front Delts", "Side Delts", "Rear Delts", "Biceps", "Triceps", "Forearms", "Neck", "Abs", "Obliques", "Lower Back", "Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
+const w5mk = (v, m) => m === "Neck" ? "n1/mk-" + v + "-neck.png" : "w5/mk-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png";   // one mask per muscle and side; the neck has a new one (15.52)
 const W5VIEW = {
   front: ["Chest", "Traps", "Front Delts", "Side Delts", "Biceps", "Forearms", "Neck", "Abs", "Obliques", "Glutes", "Quads", "Adductors", "Calves"],
   back: ["Upper Back", "Lats", "Traps", "Side Delts", "Rear Delts", "Triceps", "Forearms", "Neck", "Lower Back", "Glutes", "Hamstrings", "Adductors", "Calves"],
@@ -67,7 +68,7 @@ let W7WARM = 0;
 function w7warm() { if (W7WARM++) return; ["back", "chest", "chest-abs", "legsA", "legsA-abs", "legsB"].forEach(n => { const im = new Image(); im.src = "w8/card-" + n + ".webp"; W7PICS.push(im); if (im.decode) im.decode().catch(() => {}); }); }
 setTimeout(w7warm, 900);
 // the body and its muscle shapes for the page of one workout (and Progress), kept on the phone after the first time
-setTimeout(() => { ["front", "back"].forEach(v => ["d.webp", "p.webp"].map(x => "w5/" + v + "-" + x).concat(W5VIEW[v].map(m => "w5/mk-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png")).forEach(u => { const im = new Image(); im.src = u; W7PICS.push(im); })); }, 2500);
+setTimeout(() => { ["front", "back"].forEach(v => ["d.webp", "p.webp"].map(x => "w5/" + v + "-" + x).concat(W5VIEW[v].map(m => w5mk(v, m))).forEach(u => { const im = new Image(); im.src = u; W7PICS.push(im); })); }, 2500);
 const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
 let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 0, i: -1 }, W7PEND = 0;
 // leaving the tab puts the wallet back to normal
@@ -272,12 +273,12 @@ function w5data() {
       const k = cnt[id] = (cnt[id] || 0) + 1;
       const kg = kg0 + step * Math.floor((k - 1) / 2) - (k % 7 === 0 ? step : 0);
       const reps = rr[0] + Math.floor(rnd() * (rr[1] - rr[0] + 1));
-      (lifts[id] = lifts[id] || []).push({ d: x, kg, reps, e: kg * (1 + reps / 30) });
+      (lifts[id] = lifts[id] || []).push({ d: x, kg, reps, e: kg });
     });
   });
   // personal records: a session that beats every earlier one for that lift
   const prs = [];
-  Object.keys(lifts).forEach(id => { let best = 0; lifts[id].forEach(s => { if (s.e > best + 0.01) { if (best) prs.push(Object.assign({ id }, s)); best = s.e; } }); });
+  Object.keys(lifts).forEach(id => { let best = null; lifts[id].forEach(s => { if (!best || s.kg > best.kg || (s.kg === best.kg && s.reps > best.reps)) { if (best) prs.push(Object.assign({ id }, s)); best = s; } }); });
   prs.sort((a, b) => a.d < b.d ? 1 : -1);
   // week streak: weeks in a row, up to this one, with at least one workout
   let streak = 0; for (let i = weeks.length - 1; i >= 0; i--) { if (weeks[i].n) streak++; else break; }
@@ -293,7 +294,7 @@ function vProgress5() {
 
   // 1. YOUR BODY, painted by how much you trained each muscle, with a week scrubber under it
   const view = v => '<div class="w5-bv" data-v="' + v + '"><img class="w5-bd" alt="" decoding="async" src="w5/' + v + '-d.webp">'
-    + W5VIEW[v].map(m => '<i class="w5-ml" data-m="' + esc(m) + '" style="background-image:url(w5/' + v + "-p.webp);-webkit-mask-image:url(w5/mk-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png);mask-image:url(w5/mk-" + v + "-" + m.toLowerCase().replace(/ /g, "") + '.png)"></i>').join("") + "</div>";
+    + W5VIEW[v].map(m => '<i class="w5-ml" data-m="' + esc(m) + '" style="background-image:url(w5/' + v + "-p.webp);-webkit-mask-image:url(" + w5mk(v, m) + ");mask-image:url(" + w5mk(v, m) + ')"></i>').join("") + "</div>";
   h += '<div class="w5-map"><div class="w5-bodies">' + view("front") + view("back") + '</div>'
     + '<div class="w5-sum"><b class="n" id="w5cnt">0</b><span id="w5cntl">muscles trained</span></div><div class="w5-sub" id="w5wk"></div></div>';
   const mx = Math.max(...D.weeks.map(w => w.sets), 1);
@@ -304,17 +305,17 @@ function vProgress5() {
   h += '<div class="n4-card w5-spm"><div class="w5-spmh"><b class="n4-ct">Sets per muscle</b><div class="w5-seg2">' + ["Upper", "Lower"].map(g => '<button class="' + (W5HALF === g ? "on" : "") + '" data-a="w5half" data-v="' + g + '">' + g + "</button>").join("") + '</div></div><div id="w5spm"></div>'
     + '<div class="w5-band"><i></i>10 to 20 sets a week is the growth zone</div></div>';
 
-  // 3. STRENGTH: your main lifts, best estimated one-rep max and how far it moved
+  // 3. STRENGTH: your main lifts, the heaviest weight you lifted lately and how far it moved (15.52: real kilos only)
   const main = ["squat", "inc_smith_press", "pulldown", "rdl"].filter(id => D.lifts[id]);
   h += '<div class="w5-sh"><b>Strength</b></div><div class="w5-g2">' + main.map(id => {
     const L = D.lifts[id], cur = Math.max(...L.slice(-4).map(s => s.e)), st = Math.max(...L.slice(0, 2).map(s => s.e)), pc = Math.round((cur / st - 1) * 100);
     const v = L.map(s => s.e), lo = Math.min(...v), hi = Math.max(...v), n = v.length;
     const pts = v.map((e, i) => (i / (n - 1) * 100).toFixed(1) + "," + (30 - (e - lo) / ((hi - lo) || 1) * 26 - 2).toFixed(1)).join(" ");
-    return '<a class="n4-card w5-st press" data-a="infoSheet" data-ex="' + id + '" data-tab="History"><b class="w5-stn">' + esc(W5SHORT[id] || (getEx(id) || {}).n || id) + '</b><b class="n w5-stv">' + Math.round(cur) + "<small>kg</small></b>"
-      + '<span class="w5-stp">' + (pc >= 0 ? "Up " : "Down ") + Math.abs(pc) + "% since " + MONTHS[+D.first.slice(5, 7) - 1] + "</span>"
+    return '<a class="n4-card w5-st press" data-a="infoSheet" data-ex="' + id + '" data-tab="History"><b class="w5-stn">' + esc(W5SHORT[id] || (getEx(id) || {}).n || id) + '</b><b class="n w5-stv">' + n4fmt(cur) + "<small>kg</small></b>"
+      + '<span class="w5-stp">' + (pc ? (pc > 0 ? "Up " : "Down ") + Math.abs(pc) + "%" : "Same") + " since " + MONTHS[+D.first.slice(5, 7) - 1] + "</span>"
       + '<svg class="w5-sl" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="' + pts + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></a>';
   }).join("") + "</div>";
-  h += '<p class="w5-foot">Best estimated one-rep max in the last 2 weeks.</p>';
+  h += '<p class="w5-foot">Your heaviest set in the last 4 workouts of each lift.</p>';
 
   // 4. RECORDS
   const recent = D.prs.slice(0, 4);
