@@ -41,17 +41,22 @@
 .n6-air > b{inset:0;opacity:calc(var(--nt)*.8)}
 .n6-air > b i{position:absolute;border-radius:50%;background:#E9ECF4}
 .n6-mo{left:var(--mx);top:var(--my);opacity:var(--nt);transform:translate(-50%,-50%) rotate(var(--tl));overflow:visible}
+.n6-scard .n6-mo{width:16px;height:16px}
 .n6-spage .n6-mo{width:26px;height:26px}
 .n6-mo .l{opacity:.42;transition:opacity .9s ease}   /* not weighed yet: the same shape, only dim */
 .n6-on .n6-mo .l{opacity:1}
 .n6-ml{left:var(--mx);top:var(--my);width:90px;height:90px;margin:-45px 0 0 -45px;transform:translate(var(--ex,0),var(--ey,0));border-radius:50%;background:radial-gradient(closest-side,rgba(226,230,240,.26),rgba(226,230,240,.07) 45%,transparent);opacity:0;transition:opacity .9s ease}
+.n6-scard .n6-ml{width:56px;height:56px;margin:-28px 0 0 -28px}
 .n6-on .n6-ml{opacity:calc(var(--nt)*var(--lt))}
 /* 15.48: no horizon line and no dark strip. The sky runs to the bottom edge. Down there its light lies on the ground under the sun
    (--po, --px) and goes over into a soft shadow; a low sun or moon sinks into that shadow little by little */
 .n6-lo{inset:0;-webkit-mask:linear-gradient(#000 calc(var(--h) - 17px),transparent calc(var(--h) + 8px));mask:linear-gradient(#000 calc(var(--h) - 17px),transparent calc(var(--h) + 8px))}
 .n6-lo > *{position:absolute}
 .n6-gr{left:0;right:0;bottom:0;height:104px;background:radial-gradient(74% 62% at var(--px) 74%,var(--po),transparent),linear-gradient(transparent 22%,rgba(0,0,0,.13) 58%,rgba(0,0,0,.42))}
-.n4 .n4-k-weigh .n6-ny{color:var(--l2);font-size:22px}
+.n4 .n6-wi{overflow:hidden}
+.n6-scard{bottom:0;border-radius:inherit}
+.n4 .n6-wi > .n4-ct,.n4 .n6-wi > .n4-cs,.n4 .n6-wi > .n4-big{position:relative}
+.n4 .n6-wi .n6-ny{color:var(--l2);font-size:22px}
 .n6-hr{position:absolute!important;left:0;right:0;top:-113px;height:400px}
 .n4 .n4-wipg .n4-snav{z-index:2}
 .n6-spage{bottom:0}
@@ -63,8 +68,8 @@
 
 /* ---- 15.46 moon silver on Weigh-in: cool metal, light on top and darker below ---- */
 .n4{--mtl:linear-gradient(180deg,#F4F6FA 10%,#B3BAC8 58%,#8D95A6 92%)}
-.n4 .n4-wipg .n4-wn:not(.n4-no) b,.n4 .n4-wsh .n4-wn:not(.n4-no) b,.n4 .n4-wipg .n4-big{background:var(--mtl);-webkit-background-clip:text;background-clip:text;color:transparent}
-.n4 .n4-wipg .n4-big *{color:inherit}
+.n4 .n4-wipg .n4-wn:not(.n4-no) b,.n4 .n4-wsh .n4-wn:not(.n4-no) b,.n4 .n4-wipg .n4-big,.n4 .n6-wi .n4-big:not(.n6-ny){background:var(--mtl);-webkit-background-clip:text;background-clip:text;color:transparent}
+.n4 .n4-wipg .n4-big *,.n4 .n6-wi .n4-big *{color:inherit}
 .n4 [style*="c-scale"] .n4-wn:not(.n4-no) b,.n4 [style*="c-scale"] .n4-big,.n4 [style*="c-scale"].n4-wipg .n4-wn:not(.n4-no) b,.n4 [style*="c-scale"].n4-wipg .n4-big{background:none!important;color:var(--c)!important}   /* opened from Scale weight: all in its red */
 /* Save, until he picks its look: quiet dark glass, white words */
 .n4 .n4-wbtn.n4-go{background:linear-gradient(180deg,#34353B,#232429);color:#fff;box-shadow:inset 0 .75px 0 rgba(255,255,255,.22),inset 0 0 0 .75px rgba(255,255,255,.10)}
@@ -123,4 +128,5 @@ html.n4calm .n6-wx *{animation:none!important}
 .n6w-cloud .n6-sun,.n6w-rain .n6-sun,.n6w-storm .n6-sun,.n6w-snow .n6-sun,.n6w-fog .n6-sun{filter:blur(2.2px)}   /* a veil in front of it */
 .n6w-cloud .n6-mo,.n6w-rain .n6-mo,.n6w-storm .n6-mo,.n6w-snow .n6-mo,.n6w-fog .n6-mo{filter:blur(.7px)}
 .n6w-rain .ov,.n6w-storm .ov,.n6w-snow .ov{animation:none!important;will-change:auto!important}   /* under rain and snow the clouds stand: two things moving at once cost the phone too much */
+.n6-scard .rn i + i,.n6-scard .sn i + i{display:none}
 .n6lite .rn i + i,.n6lite .sn i + i{display:none}.n6-hold .n6-wx *{animation-play-state:paused!important}

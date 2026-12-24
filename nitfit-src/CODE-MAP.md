@@ -409,8 +409,12 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
 - One workout: set boxes all one size, three to a row; more than three = the first ones plus the best one, and "+2 sets" opens the rest (`wlSets`, `wlShown`).
 - Calories on the Training score page: one soft light at 7%, before it was two that added up to 28%.
 
+## 15.51 (24 Dec 2026, the sky is back on Home)
+- **KEEP THE SKY ON THE HOME WEIGH-IN CARD.** Sun by day, sunset, then the real moon phase and stars at night (`N6CARD.weighin`, `n6sky("card")`). It is Nit's wish ("unique selling point of our app") and must stay: 15.50 took it off and he asked for it back the same day. No weather and no week bars on this card. The code is the 15.49 code, unchanged.
+- Everything else of 15.50 stays.
+
 ## 15.50 (24 Dec 2026, "keep it normal")
-- **Weigh-in card on Home**: a plain card like Sets and Workouts (`N6CARD.weighin` in home/sun.js), no sun, moon or stars. `n6wk(f, top)` can take what a full bar stands for; the card shows the difference between the days (62% is the middle of the week, at least 0.5 kg each way), so small changes show. The sky lives only inside the Weigh-in page.
+- **Weigh-in card on Home**: was a plain card with week bars in 15.50 only, undone in 15.51 (see above).
 - **Weigh-in page**: Last 7 days bars are 5 px with a light top; the month circles are flat (`.wmo`): filled, dark (missed), fainter (to come), one ring for today.
 - **Average**: no glow anywhere. Bars go grey, the line draws from today backwards, all in the page's color. The old glow rules of the 15.14 History page (`.n4-hxp`) are gone from workout/iw.css; to see them: commit 6296a6e.
 

@@ -948,8 +948,7 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .hxs b u{text-decoration:none;font-size:.72em;font-weight:500;color:var(--l2);margin:0 5px 0 6px}
 .pill.on em{margin-left:auto;font:550 19px/22px var(--r);color:#F2F3F7;font-variant-numeric:tabular-nums}
 .pill.on em small{font:550 .64em/1 var(--r);text-transform:uppercase;margin-left:1.5px}
-/* 15.50: Weigh-in bars, light on top and darker below like the bars on Home, 5 px wide on the page. Days of the month: flat circles */
-.k-weigh .wk .wp em{width:2.667px;margin-left:-1.333px;background:linear-gradient(to bottom,color-mix(in srgb,var(--c) 40%,#fff),var(--c) 48%,color-mix(in srgb,var(--c) 74%,#000))}
+/* 15.50: Weigh-in page bars, light on top and darker below like the bars on Home, 5 px wide. Days of the month: flat circles */
 .wkd u{width:5px;margin-left:-2.5px;border-radius:2.5px;background:linear-gradient(to bottom,color-mix(in srgb,var(--c) 88%,#fff),color-mix(in srgb,var(--c) 82%,#1C1C1E) 48%,color-mix(in srgb,var(--c) 58%,#1C1C1E))}
 .wkd.on u{background:linear-gradient(to bottom,#fff,color-mix(in srgb,var(--c) 62%,#fff) 46%,color-mix(in srgb,var(--c) 86%,#000))}
 .wkd.on u.pr{background:color-mix(in srgb,var(--c) 34%,#1C1C1E)}

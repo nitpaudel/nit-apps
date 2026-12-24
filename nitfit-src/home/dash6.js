@@ -13,7 +13,7 @@ const n6hm = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + "<
 const n6no = t => n6n("--") + '<span class="n6-no">' + t + "</span>";
 const n6go = k => 'data-a="n4go" data-k="' + k + '"';
 const N6SW = [7420, 5210, 8130, 6890, 6240, 7010, 5830], N6SL = [7.4, 6.8, 7.9, 6.5, 7.2, 7.6, 7];
-const n6wk = (f, top) => { const wk = n4thisWeek(), ti = wk.indexOf(N4TODAY); return n4wkmini(wk.map((d, i) => i > ti ? 0 : f(d, i)), ti, top); };
+const n6wk = f => { const wk = n4thisWeek(), ti = wk.indexOf(N4TODAY); return n4wkmini(wk.map((d, i) => i > ti ? 0 : f(d, i)), ti); };
 // the workout that comes next, and when: today until it is done
 function n6next() {
   const T = N4REAL, q = typeof brainQueue === "function" ? brainQueue(T, 9) : [], done = (N4DAY[T] || {}).s > 0;
