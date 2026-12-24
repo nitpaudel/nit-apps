@@ -272,7 +272,7 @@ function renderPage(keepScroll) {
   document.body.classList.toggle("pageon", !!PAGE); pg.classList.toggle("on", !!PAGE); $("#tabs").hidden = !!PAGE;
   if (PAGE) {
     pg.innerHTML = K.startsWith("n4") ? vPage4(K) : K === "preview" ? vPreview(PAGE.dayKey) : K === "log" ? vLog() : K === "muscle" ? vMuscle(PAGE.m)
-      : K === "iwhx" ? vIwHist() : K === "iwrec" ? vIwRec() : K === "wsum" ? vWSum(PAGE.id) : K === "wlog" ? vWLog(PAGE.id) : "";
+      : K === "wsum" ? vWSum(PAGE.id) : K === "wlog" ? vWLog(PAGE.id) : "";
     pg.dataset.c = PGC[K] || "";
   }
   paintMini();
@@ -281,8 +281,6 @@ function renderPage(keepScroll) {
     if (keepScroll) pg.scrollTop = y;
     if (K === "log" && setOn("keepAlive")) wakeOn();
     if (K === "n4weighin") { PAGE.wv = null; n4wtop(); n4wiMount(); }
-    if (K === "iwhx") iwHxBind();
-    if (K === "iwrec") requestAnimationFrame(iwRecGlow);
     if (K === "wsum") pg.scrollTop = 0;
     if (K === "wlog") wlNav();
   } else if (!IWFALL) pg.classList.remove("vup");
@@ -593,23 +591,6 @@ function demoFill() {
     if (dow(x) === 6) S.waists[x] = { id: "demo-t-" + x, d: x, inch: Math.round((31.6 - (WEEKS * 7 - back) / (WEEKS * 7) * 0.9) * 10) / 10, demo: 1 };
   }
 }
-let DC = null;
-// drag the two-line handle to reorder tiles inside a section
-document.addEventListener("pointerdown", e => {
-  const hd = e.target.closest(".dcr .hdl"); if (!hd || !DC) return; e.preventDefault();
-  const row = hd.closest(".dcr"), list = row.parentElement, si = +list.dataset.sec, y0 = e.clientY; let from = +row.dataset.t, cur = from;
-  row.classList.add("drag"); hd.setPointerCapture(e.pointerId);
-  const rows = () => $$(".dcr", list), H = row.offsetHeight;
-  const mv = ev => {
-    const dy = ev.clientY - y0, to = Math.max(0, Math.min(rows().length - 1, from + Math.round(dy / H)));
-    row.style.transform = "translateY(" + dy + "px)";
-    rows().forEach((r, k) => { if (r === row) return; const shift = (k > from && k <= to) ? -H : (k < from && k >= to) ? H : 0; r.style.transform = shift ? "translateY(" + shift + "px)" : ""; });
-    if (to !== cur) { cur = to; haptic(); }
-  };
-  const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); hd.removeEventListener("pointercancel", up);
-    const t = DC.secs[si].tiles; const [x] = t.splice(from, 1); t.splice(cur, 0, x); renderPage(true); };
-  hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", up); hd.addEventListener("pointercancel", up);
-});
 ACT.muscle = el => openPage({ kind: "muscle", m: el.dataset.m });
 const dShort = d => +d.slice(8) + " " + MONTHS_LONG[+d.slice(5, 7) - 1].slice(0, 3);
 // weighted sets per muscle over the last n days (main muscle 1, others 0.5)
@@ -618,9 +599,7 @@ function muscleSets(days, d) {
   Object.values(S.sets).forEach(x => { if (x.w || x.d < from || x.d > d) return; tagsOf(x.exId).forEach((m, i) => { out[m] = (out[m] || 0) + (i === 0 ? 1 : 0.5); }); });
   return out;
 }
-// Rule 7: the score has to show its working.
 
-// ===== Workout tab: dash5.js (15.0) =====
 ACT.resume = () => {
   const m = $("#mini"), from = !PAGE && !iwReduce() ? iwRectOf(m) : null;   // the workout grows out of the small bar
   if (from) $("#page").classList.add("vup");
@@ -711,7 +690,7 @@ ACT.fix = el => {
     toast("Cool-down done. Workout finished."); ACT.finish();
   }, 2600);
 };
-ACT.goEx = el => { kpClose(true); LOGI = +el.dataset.i; haptic(); $("#page").scrollTop = 0; renderPage(); const on = $("#strip .st.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); };
+ACT.goEx = el => { kpClose(true); LOGI = +el.dataset.i; haptic(); $("#page").scrollTop = 0; renderPage(); };
 ACT.warm = el => { const s = activeSession(), k = s.id + ":" + el.dataset.i; WARM[k] = !WARM[k]; renderPage(true); };
 ACT.warmTick = el => {
   const s = activeSession(), i = +el.dataset.i, k = +el.dataset.k, it = s.items[i], st = warmLogged(s, it.ex)[k];
@@ -998,9 +977,9 @@ function kpOpen(i, k, f) {
 ACT.kpOpen = el => { haptic(); kpOpen(+el.dataset.i, +el.dataset.k, el.dataset.f); };
 function kpReveal() {
   requestAnimationFrame(() => setTimeout(() => {
-    if (!KP) return; const row = $('.tr[data-i="' + KP.i + '"][data-k="' + KP.k + '"]'), pg = $("#page"), kp = $("#kp"), top = $(".lg-top"); if (!row) return;
-    const rb = row.getBoundingClientRect(), limit = window.innerHeight - kp.offsetHeight - 12, head = top ? top.getBoundingClientRect().bottom + 8 : 0;
-    if (rb.bottom > limit) pg.scrollTo({ top: pg.scrollTop + rb.bottom - limit, behavior: "smooth" }); else if (rb.top < head) pg.scrollTo({ top: pg.scrollTop - (head - rb.top), behavior: "smooth" });
+    if (!KP) return; const row = $('.tr[data-i="' + KP.i + '"][data-k="' + KP.k + '"]'), pg = $("#page"), kp = $("#kp"); if (!row) return;
+    const rb = row.getBoundingClientRect(), limit = window.innerHeight - kp.offsetHeight - 12;
+    if (rb.bottom > limit) pg.scrollTo({ top: pg.scrollTop + rb.bottom - limit, behavior: "smooth" }); else if (rb.top < 0) pg.scrollTo({ top: pg.scrollTop + rb.top, behavior: "smooth" });
   }, 60));
 }
 function kpCommit() {
@@ -1012,7 +991,6 @@ function kpCommit() {
   if (KP.f === "kg" && setOn("propagate") && v !== "") for (let k2 = KP.k + 1; k2 < c.it.n; k2++) { if (c.R.logged[k2]) continue; const D2 = (DRAFT[activeSession().id + ":" + KP.i + ":" + k2] = DRAFT[activeSession().id + ":" + KP.i + ":" + k2] || {}); if (!D2.kg || D2.prop) { D2.kg = v; D2.prop = true; } }
 }
 function kpClose(silent) { if (!KP) return; if (!silent) kpCommit(); KP = null; document.body.classList.remove("kpon"); $("#kp").classList.remove("on"); if (!silent) renderPage(true); }
-ACT.kpHide = () => { haptic(); kpClose(); };
 function kpCur() {
   const c = kpCtx(), D = DRAFT[kpKey()] || {};
   if (KP.typed) return KP.buf;
@@ -1114,11 +1092,6 @@ ACT.setTog = el => { const k = el.dataset.k, cur = setOn(k, el.dataset.def === "
 ACT.setVol = el => { addEvent("settings.upserted", { vol: +el.dataset.v }); if (+el.dataset.v) beep(); renderPage(true); };
 
 // ===== charts and metric pages =====
-function tip(id, title, text) {
-  try { if (localStorage.getItem("nitfit:tip:" + id)) return ""; } catch (_) {}
-  return '<div class="tipc"><b>' + I.info + title + "</b><p>" + text + '</p><button data-a="tipOff" data-id="' + id + '">Got it</button></div>';
-}
-ACT.tipOff = el => { try { localStorage.setItem("nitfit:tip:" + el.dataset.id, "1"); } catch (_) {} renderPage(true); };
 
 // iPhone sometimes reports the screen size late (right after opening, or when coming back to the app)
 // without any resize event, so check again a few times and on every return. This stops the page

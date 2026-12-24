@@ -493,7 +493,7 @@ ACT.n4calday = el => { const d = el.dataset.d; ACT.n4calx(); if (PAGE && PAGE.ki
 let N4EX = null, N4EY = 0, N4EDX = 0, N4ET = 0, N4EON = false;
 document.addEventListener("touchstart", e => {
   N4EX = null; N4EON = false; const t = e.touches[0];
-  if (!t || e.touches.length > 1 || !PAGE || !PAGE.kind || !(PAGE.kind.startsWith("n4") || PAGE.kind === "iwrec" || PAGE.kind === "wlog") || PAGE.kind === "n4score" || $("#n4cal") || (e.target.closest && e.target.closest(".r20-ch,.n4-seg,.n4-gl,.n4-wrl,#n4wks"))) return;
+  if (!t || e.touches.length > 1 || !PAGE || !PAGE.kind || !(PAGE.kind.startsWith("n4") || PAGE.kind === "wlog") || PAGE.kind === "n4score" || $("#n4cal") || (e.target.closest && e.target.closest(".n4-seg,.n4-gl,.n4-wrl,#n4wks"))) return;
   N4EX = t.clientX; N4EY = t.clientY; N4EDX = 0; N4ET = Date.now();
 }, { passive: true });
 document.addEventListener("touchmove", e => {

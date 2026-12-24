@@ -1485,7 +1485,7 @@ if (KP && K !== "log") { KP = null; document.body.classList.remove("kpon"); $("#
 document.body.classList.toggle("pageon", !!PAGE); pg.classList.toggle("on", !!PAGE); $("#tabs").hidden = !!PAGE;
 if (PAGE) {
 pg.innerHTML = K.startsWith("n4") ? vPage4(K) : K === "preview" ? vPreview(PAGE.dayKey) : K === "log" ? vLog() : K === "muscle" ? vMuscle(PAGE.m)
-: K === "iwhx" ? vIwHist() : K === "iwrec" ? vIwRec() : K === "wsum" ? vWSum(PAGE.id) : K === "wlog" ? vWLog(PAGE.id) : "";
+: K === "wsum" ? vWSum(PAGE.id) : K === "wlog" ? vWLog(PAGE.id) : "";
 pg.dataset.c = PGC[K] || "";
 }
 paintMini();
@@ -1494,8 +1494,6 @@ rsgBind(pg); ringAnim(pg); edgeBind(pg);
 if (keepScroll) pg.scrollTop = y;
 if (K === "log" && setOn("keepAlive")) wakeOn();
 if (K === "n4weighin") { PAGE.wv = null; n4wtop(); n4wiMount(); }
-if (K === "iwhx") iwHxBind();
-if (K === "iwrec") requestAnimationFrame(iwRecGlow);
 if (K === "wsum") pg.scrollTop = 0;
 if (K === "wlog") wlNav();
 } else if (!IWFALL) pg.classList.remove("vup");
@@ -1760,22 +1758,6 @@ S.weights[x] = { id: "demo-w-" + x, d: x, kg: Math.round(kg * 10) / 10, bf: null
 if (dow(x) === 6) S.waists[x] = { id: "demo-t-" + x, d: x, inch: Math.round((31.6 - (WEEKS * 7 - back) / (WEEKS * 7) * 0.9) * 10) / 10, demo: 1 };
 }
 }
-let DC = null;
-document.addEventListener("pointerdown", e => {
-const hd = e.target.closest(".dcr .hdl"); if (!hd || !DC) return; e.preventDefault();
-const row = hd.closest(".dcr"), list = row.parentElement, si = +list.dataset.sec, y0 = e.clientY; let from = +row.dataset.t, cur = from;
-row.classList.add("drag"); hd.setPointerCapture(e.pointerId);
-const rows = () => $$(".dcr", list), H = row.offsetHeight;
-const mv = ev => {
-const dy = ev.clientY - y0, to = Math.max(0, Math.min(rows().length - 1, from + Math.round(dy / H)));
-row.style.transform = "translateY(" + dy + "px)";
-rows().forEach((r, k) => { if (r === row) return; const shift = (k > from && k <= to) ? -H : (k < from && k >= to) ? H : 0; r.style.transform = shift ? "translateY(" + shift + "px)" : ""; });
-if (to !== cur) { cur = to; haptic(); }
-};
-const up = () => { hd.removeEventListener("pointermove", mv); hd.removeEventListener("pointerup", up); hd.removeEventListener("pointercancel", up);
-const t = DC.secs[si].tiles; const [x] = t.splice(from, 1); t.splice(cur, 0, x); renderPage(true); };
-hd.addEventListener("pointermove", mv); hd.addEventListener("pointerup", up); hd.addEventListener("pointercancel", up);
-});
 ACT.muscle = el => openPage({ kind: "muscle", m: el.dataset.m });
 const dShort = d => +d.slice(8) + " " + MONTHS_LONG[+d.slice(5, 7) - 1].slice(0, 3);
 function muscleSets(days, d) {
@@ -1862,7 +1844,7 @@ const t = activeSession(); if (!t || t.id !== s.id || LOGI !== t.items.length ||
 toast("Cool-down done. Workout finished."); ACT.finish();
 }, 2600);
 };
-ACT.goEx = el => { kpClose(true); LOGI = +el.dataset.i; haptic(); $("#page").scrollTop = 0; renderPage(); const on = $("#strip .st.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); };
+ACT.goEx = el => { kpClose(true); LOGI = +el.dataset.i; haptic(); $("#page").scrollTop = 0; renderPage(); };
 ACT.warm = el => { const s = activeSession(), k = s.id + ":" + el.dataset.i; WARM[k] = !WARM[k]; renderPage(true); };
 ACT.warmTick = el => {
 const s = activeSession(), i = +el.dataset.i, k = +el.dataset.k, it = s.items[i], st = warmLogged(s, it.ex)[k];
@@ -2122,9 +2104,9 @@ document.body.classList.add("kpon"); renderPage(true); paintKp(); kpReveal();
 ACT.kpOpen = el => { haptic(); kpOpen(+el.dataset.i, +el.dataset.k, el.dataset.f); };
 function kpReveal() {
 requestAnimationFrame(() => setTimeout(() => {
-if (!KP) return; const row = $('.tr[data-i="' + KP.i + '"][data-k="' + KP.k + '"]'), pg = $("#page"), kp = $("#kp"), top = $(".lg-top"); if (!row) return;
-const rb = row.getBoundingClientRect(), limit = window.innerHeight - kp.offsetHeight - 12, head = top ? top.getBoundingClientRect().bottom + 8 : 0;
-if (rb.bottom > limit) pg.scrollTo({ top: pg.scrollTop + rb.bottom - limit, behavior: "smooth" }); else if (rb.top < head) pg.scrollTo({ top: pg.scrollTop - (head - rb.top), behavior: "smooth" });
+if (!KP) return; const row = $('.tr[data-i="' + KP.i + '"][data-k="' + KP.k + '"]'), pg = $("#page"), kp = $("#kp"); if (!row) return;
+const rb = row.getBoundingClientRect(), limit = window.innerHeight - kp.offsetHeight - 12;
+if (rb.bottom > limit) pg.scrollTo({ top: pg.scrollTop + rb.bottom - limit, behavior: "smooth" }); else if (rb.top < 0) pg.scrollTo({ top: pg.scrollTop + rb.top, behavior: "smooth" });
 }, 60));
 }
 function kpCommit() {
@@ -2136,7 +2118,6 @@ const D = (DRAFT[kpKey()] = DRAFT[kpKey()] || {}); D[KP.f] = v; if (KP.f === "kg
 if (KP.f === "kg" && setOn("propagate") && v !== "") for (let k2 = KP.k + 1; k2 < c.it.n; k2++) { if (c.R.logged[k2]) continue; const D2 = (DRAFT[activeSession().id + ":" + KP.i + ":" + k2] = DRAFT[activeSession().id + ":" + KP.i + ":" + k2] || {}); if (!D2.kg || D2.prop) { D2.kg = v; D2.prop = true; } }
 }
 function kpClose(silent) { if (!KP) return; if (!silent) kpCommit(); KP = null; document.body.classList.remove("kpon"); $("#kp").classList.remove("on"); if (!silent) renderPage(true); }
-ACT.kpHide = () => { haptic(); kpClose(); };
 function kpCur() {
 const c = kpCtx(), D = DRAFT[kpKey()] || {};
 if (KP.typed) return KP.buf;
@@ -2229,11 +2210,6 @@ const WSET = [["General"],
 ["showClock", "Workout Timer", "Show the time since you started", "clock", true]];
 ACT.setTog = el => { const k = el.dataset.k, cur = setOn(k, el.dataset.def === "1"); addEvent("settings.upserted", { [k]: !cur }); haptic(); if (k === "keepAlive" && cur) wakeOff(); renderPage(true); };
 ACT.setVol = el => { addEvent("settings.upserted", { vol: +el.dataset.v }); if (+el.dataset.v) beep(); renderPage(true); };
-function tip(id, title, text) {
-try { if (localStorage.getItem("nitfit:tip:" + id)) return ""; } catch (_) {}
-return '<div class="tipc"><b>' + I.info + title + "</b><p>" + text + '</p><button data-a="tipOff" data-id="' + id + '">Got it</button></div>';
-}
-ACT.tipOff = el => { try { localStorage.setItem("nitfit:tip:" + el.dataset.id, "1"); } catch (_) {} renderPage(true); };
 fixGap(); addEventListener("resize", () => setTimeout(fixGap, 60)); addEventListener("orientationchange", () => setTimeout(fixGap, 300));
 [50, 250, 700, 1500, 3000].forEach(t => setTimeout(fixGap, t));
 document.documentElement.classList.add("barwait"); setTimeout(() => { fixGap(); requestAnimationFrame(() => { document.documentElement.classList.remove("barwait"); }); }, 320);
@@ -3398,7 +3374,7 @@ ACT.n4calday = el => { const d = el.dataset.d; ACT.n4calx(); if (PAGE && PAGE.ki
 let N4EX = null, N4EY = 0, N4EDX = 0, N4ET = 0, N4EON = false;
 document.addEventListener("touchstart", e => {
 N4EX = null; N4EON = false; const t = e.touches[0];
-if (!t || e.touches.length > 1 || !PAGE || !PAGE.kind || !(PAGE.kind.startsWith("n4") || PAGE.kind === "iwrec" || PAGE.kind === "wlog") || PAGE.kind === "n4score" || $("#n4cal") || (e.target.closest && e.target.closest(".r20-ch,.n4-seg,.n4-gl,.n4-wrl,#n4wks"))) return;
+if (!t || e.touches.length > 1 || !PAGE || !PAGE.kind || !(PAGE.kind.startsWith("n4") || PAGE.kind === "wlog") || PAGE.kind === "n4score" || $("#n4cal") || (e.target.closest && e.target.closest(".n4-seg,.n4-gl,.n4-wrl,#n4wks"))) return;
 N4EX = t.clientX; N4EY = t.clientY; N4EDX = 0; N4ET = Date.now();
 }, { passive: true });
 document.addEventListener("touchmove", e => {
@@ -4333,7 +4309,7 @@ setTimeout(() => { ["front", "back"].forEach(v => ["dark.webp", "lit.webp"].map(
 const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
 let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 0, i: -1 }, W7PEND = 0;
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="tab"]'); if (b && b.dataset.tab !== "workout") { W7FOLD = false; W7OPEN = 0; } }, true);
-document.addEventListener("click", e => { if (W7BLOCK && Date.now() - W7BLOCK < 450 && !(e.target.closest && e.target.closest(".w7-cd"))) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener("click", e => { if (W7BLOCK && Date.now() - W7BLOCK < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
 function w7days() {
 const d = today(), act = activeSession();
 const s0 = d, out = [];   // 15.26 (Nit): today is always the first card and says Today, even after a workout today
@@ -4981,9 +4957,6 @@ let h = '<div class="iw-mg">' + row(IWI.list, "All Exercises", "iwList") + row(I
 openSheet("", "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
 const iwVars = s => { const C = IWC[iwKind(s, LOGI)]; return "--d1:" + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2]; };
-const IWSET = [["rirTrack", "Reps in Reserve", "Show the colour badge on each set", true],
-["ssScroll", "Superset Auto-Scroll", "Go to the paired exercise after each set", true], ["autoNext", "Auto Next", "Move on when every set is done", true],
-["keepAlive", "Keep Screen On", "During a workout", true]];
 ACT.iwSetTog = el => { const k = el.dataset.k, cur = setOn(k, el.dataset.def === "1"); addEvent("settings.upserted", { [k]: !cur }); haptic(); if (k === "keepAlive" && cur) wakeOff(); ACT.iwSettings(); };
 ACT.iwDropMenu = () => {
 const s = activeSession(), i = LOGI, R = rowsFor(s, i); closeSheet(); iwResume(s);
@@ -5182,7 +5155,6 @@ pg.animate([{ transform: t0, borderRadius: r0 }, { transform: "none", borderRadi
 if (M && mt) M.animate([{ transform: mt, opacity: mo }, { transform: "scale(.93)", opacity: .4 }], { duration: 440, easing: IWE });
 if (F && ft) F.animate([{ transform: ft }, { transform: "none" }], { duration: 440, easing: IWE }); };
 document.addEventListener("touchend", end, { passive: true }); document.addEventListener("touchcancel", end, { passive: true }); })();
-function iwSeed(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; }; }
 let IWSTR = null;
 document.addEventListener("keydown", e => { if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !SHEET && !KP && !GP) ACT.minimize(); });
 function toast() {}
@@ -5338,147 +5310,12 @@ iwResume(s); IWPG = 0; IWDIR = dir; $("#page").scrollTop = 0; ACT.goEx({ dataset
 }
 const iwISO = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const iwDT = d => new Date(d + "T12:00:00");
-const iwStepOf = (ex, top) => ex.eq === "bw" ? 1 : top && top < 30 ? (ex.eq === "db" ? 1 : 1.25) : (ex.step || 2.5);
-function iwTopFor(exId) {
-const ex = getEx(exId) || {}; if (ex.eq === "bw") return 0;
-const s = activeSession();
-if (s) { const i = s.items.findIndex(it => it.ex === exId); if (i >= 0) { const R = rowsFor(s, i); if (R && R.rows[0] && R.rows[0].kg) return R.rows[0].kg; } }
-const H = histFor(exId); for (let k = H.length - 1; k >= 0; k--) { const m = Math.max(...H[k].sets.map(x => x.kg || 0)); if (m) return m; }
-return { bb: 60, smith: 50, db: 20, machine: 50, plate: 80, cable: 30 }[ex.eq] || 30;
-}
-const IWLONG = {};
 function iwHistAll(exId) {
 const s = activeSession(), H = histFor(exId, s ? s.id : undefined).map(x => ({ d: x.d, sets: x.sets }));
 if (s) { const now = sessionSets(s.id).filter(x => x.exId === exId); if (now.length) H.push({ d: s.d || iwISO(new Date()), sets: now, today: 1 }); }
 return H;
 }
-const IWHXR = ["D", "W", "M", "6M", "Y", "All"];
-let IWHX = null;
-const iwLong2 = d => iwDT(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
-const iwShort = d => iwDT(d).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const iwNum = v => Math.round(v).toLocaleString("en-US");
-function iwNice(lo, hi, bw) {
-if (lo === hi) { lo -= bw ? 2 : 5; hi += bw ? 2 : 5; }
-const span = hi - lo, raw = span / 2, mag = Math.pow(10, Math.floor(Math.log10(raw))), st = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= raw) || raw;
-let a = Math.floor(lo / st) * st, b = Math.ceil(hi / st) * st; if (b - a < 2 * st) b = a + 2 * st; if (a < 0) a = 0;
-return [a, (a + b) / 2, b];
-}
-function iwHxChart(list, R, from, C, avgOn, bw) {
-const W = 340, T = 14, Bm = 172, Lx = 4, Rx = 300, Hh = 196;
-if (!list.length) return '<div class="hx-empty">No workouts in this time.</div>';
-const top = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(z => z.kg || 0));
-if (R === "D") {
-const ss = list[0].sets, mx = Math.max(8, ...ss.map(z => z.reps)), [, , hi] = iwNice(0, mx, true), bwid = Math.min(46, (Rx - Lx) / ss.length * .56);
-let g = ""; [0, hi / 2, hi].forEach(v => { const y = Bm - v / hi * (Bm - T); g += '<line x1="' + Lx + '" x2="' + Rx + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="hx-gl"/><text x="' + (Rx + 8) + '" y="' + (y + 4).toFixed(1) + '" class="hx-yt">' + v + "</text>"; });
-ss.forEach((z, k) => { const cx = Lx + (k + .5) * (Rx - Lx) / ss.length, y = Bm - z.reps / hi * (Bm - T);
-g += '<rect x="' + (cx - bwid / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bwid.toFixed(1) + '" height="' + (Bm - y).toFixed(1) + '" rx="7" fill="url(#hxb)"/>'
-+ '<text x="' + cx.toFixed(1) + '" y="' + (y - 8).toFixed(1) + '" class="hx-bt" text-anchor="middle">' + (bw ? z.reps : fmtKg(z.kg || 0) + " kg") + "</text>"
-+ '<text x="' + cx.toFixed(1) + '" y="' + (Bm + 20) + '" class="hx-xt" text-anchor="middle">Set ' + (k + 1) + "</text>"; });
-IWHX = null;
-return '<svg class="hx-svg" viewBox="0 0 ' + W + " " + Hh + '"><defs><linearGradient id="hxb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[0] + '"/><stop offset="1" stop-color="' + C[1] + '"/></linearGradient></defs>' + g + "</svg>";
-}
-const t0 = iwDT(R === "All" ? list[0].d : from).getTime(), t1 = iwDT(iwISO(new Date())).getTime() + (R === "W" ? 864e5 : 0), span = Math.max(864e5, t1 - t0);
-const V = list.map(top), [lo, md, hi] = iwNice(Math.min(...V), Math.max(...V), bw);
-const X = d => Lx + (iwDT(d).getTime() - t0) / span * (Rx - Lx), Y = v => T + (1 - (v - lo) / (hi - lo)) * (Bm - T);
-let g = "";
-[lo, md, hi].forEach(v => { const y = Y(v); g += '<line x1="' + Lx + '" x2="' + Rx + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" class="hx-gl"/><text x="' + (Rx + 8) + '" y="' + (y + 4).toFixed(1) + '" class="hx-yt">' + (bw ? v : fmtKg(v)) + "</text>"; });
-const ticks = []; const s0 = new Date(t0), s1 = new Date(t1);
-if (R === "W") { for (let k = 0; k < 7; k++) { const dt = new Date(t0 + k * 864e5); ticks.push([dt.getTime() + 432e5, "SMTWTFS"[dt.getDay()]]); } }
-else if (R === "M") { for (let k = 0; k < 30; k += 7) { const dt = new Date(t0 + k * 864e5); ticks.push([dt.getTime(), iwShort(iwISO(dt))]); } }
-else if (R === "All" && span > 400 * 864e5) { for (let y = s0.getFullYear() + 1; y <= s1.getFullYear(); y++) ticks.push([new Date(y, 0, 1, 12).getTime(), String(y)]); }
-else { const dt = new Date(s0.getFullYear(), s0.getMonth() + 1, 1, 12); const step = R === "Y" || R === "All" ? 1 : 1;
-while (dt.getTime() < t1) { ticks.push([dt.getTime(), R === "6M" ? dt.toLocaleDateString("en-US", { month: "short" }) : dt.toLocaleDateString("en-US", { month: "short" })[0]]); dt.setMonth(dt.getMonth() + step); } }
-ticks.forEach(([t, lab]) => { const x = Lx + (t - t0) / span * (Rx - Lx); if (x < Lx - 1 || x > Rx + 1) return;
-g += '<line x1="' + x.toFixed(1) + '" x2="' + x.toFixed(1) + '" y1="' + T + '" y2="' + (Bm + 6) + '" class="hx-vl"/><text x="' + (x + (R === "W" ? 0 : 3)).toFixed(1) + '" y="' + (Bm + 20) + '" class="hx-xt"' + (R === "W" ? ' text-anchor="middle"' : "") + ">" + lab + "</text>"; });
-const P = list.map((x, k) => [X(x.d), Y(V[k])]);
-let d = "M" + P[0][0].toFixed(1) + " " + P[0][1].toFixed(1);
-if (P.length > 2) for (let k = 0; k < P.length - 1; k++) { const a = P[k - 1] || P[k], b = P[k], c = P[k + 1], e = P[k + 2] || c;
-d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + " " + (b[1] + (c[1] - a[1]) / 6).toFixed(1) + " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + " " + (c[1] - (e[1] - b[1]) / 6).toFixed(1) + " " + c[0].toFixed(1) + " " + c[1].toFixed(1); }
-else for (let k = 1; k < P.length; k++) d += " L" + P[k][0].toFixed(1) + " " + P[k][1].toFixed(1);
-const pr = Math.max(...V), pk = V.lastIndexOf(pr), mean = V.reduce((a, b) => a + b, 0) / V.length;
-g += (P.length > 1 ? '<path d="' + d + " L" + P[P.length - 1][0].toFixed(1) + " " + Bm + " L" + P[0][0].toFixed(1) + " " + Bm + ' Z" fill="url(#hxf)"/>' : "")
-+ '<path d="' + d + '" fill="none" stroke="' + C[0] + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
-if (P.length <= 18) P.forEach((p, k) => { if (k !== pk && k !== P.length - 1) g += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="3.2" fill="' + C[0] + '" stroke="#000" stroke-width="1.6"/>'; });
-if (avgOn) { const y = Y(mean); g += '<line x1="' + Lx + '" x2="' + Rx + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="rgba(235,235,245,.75)" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round"/>'; }
-const L = P[P.length - 1];
-g += '<circle cx="' + L[0].toFixed(1) + '" cy="' + L[1].toFixed(1) + '" r="4.8" fill="' + C[0] + '" stroke="#000" stroke-width="2.2"/>';
-{ const p = P[pk]; g += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="#E6C594" stroke="#000" stroke-width="2.2"/>'; }
-g += '<g class="hx-scrub" style="opacity:0"><line class="hx-sl" y1="' + (T - 6) + '" y2="' + Bm + '" stroke="rgba(235,235,245,.5)" stroke-width="1"/><circle class="hx-sp" r="5.5" fill="' + C[0] + '" stroke="#000" stroke-width="2.2"/></g>';
-IWHX = { P, list, V, bw, W };
-return '<svg class="hx-svg" id="hxsvg" viewBox="0 0 ' + W + " " + Hh + '"><defs><linearGradient id="hxf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[1] + '" stop-opacity=".38"/><stop offset="1" stop-color="' + C[1] + '" stop-opacity="0"/></linearGradient></defs>' + g + "</svg>";
-}
-function vIwHist() {
-const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, R = P.r || "M";
-const H = iwDays(iwHistAll(P.ex)), U = bw ? "reps" : "kg", f = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 100) / 100);
-const top = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(z => z.kg || 0));
-const better = (z, b) => bw ? z.reps > b.reps : (z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps);
-const best = x => x.sets.reduce((a, z) => better(z, a) ? z : a);
-const today = iwDT(iwISO(new Date())), days = { W: 7, M: 30, "6M": 182, Y: 365 }[R];
-let list, from = null;
-if (R === "D") list = H.slice(-1);
-else if (R === "All") list = H.slice();
-else { const fd = new Date(today); fd.setDate(fd.getDate() - days + 1); from = iwISO(fd); list = H.filter(x => x.d >= from); }
-let run = -1; const isPB = {}; H.forEach(x => { const t = top(x); if (t > run && run >= 0) isPB[x.d] = 1; run = Math.max(run, t); });
-const back = '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button>";
-let h = '<div class="hx" style="--h1:' + C[0] + ";--h2:" + C[1] + ";--h3:" + C[2] + '"><div class="hx-nav">' + back + "<h1>" + esc(ex.n) + "</h1><span></span></div>";
-h += '<div class="hx-seg">' + IWHXR.map(r => '<button class="' + (r === R ? "on" : "") + '" data-a="iwHxR" data-r="' + r + '">' + r + "</button>").join("") + "</div>";
-const vals = list.map(top), mx = vals.length ? Math.max(...vals) : 0;
-const lab = R === "D" ? (list[0] ? (list[0].today ? "Today" : "Last workout") : "Last workout") : bw ? "Most reps" : "Top weight";
-const sub = !list.length ? "No workouts in this time" : R === "D" ? iwLong2(list[0].d) : (R === "All" ? iwShort(list[0].d) + ", " + list[0].d.slice(0, 4) : iwShort(from)) + " to today";
-h += '<div class="hx-hd"><span>' + lab + "" + "</span><b>" + (list.length ? f(mx) : "0") + "<small>" + U + "</small></b><i>" + sub + "</i></div>";
-h += '<div class="hx-ch" id="hxch">' + iwHxChart(list, R, from, C, !!P.avg, bw) + '<div class="hx-tip" id="hxtip" hidden></div></div>';
-if (R !== "D" && list.length) {
-const mean = vals.reduce((a, b) => a + b, 0) / vals.length;
-h += '<button class="hx-avg' + (P.avg ? " on" : "") + '" data-a="iwHxAvg"><span>Average</span>' + (P.avg ? "<b>" + f(mean) + " " + U + "</b>" : "<em>Show</em>") + "</button>";
-}
-if (list.length) {
-const all = list.flatMap(x => x.sets), bs = all.reduce((a, z) => better(z, a) ? z : a), e1 = bw ? 0 : Math.max(...all.map(z => iwE1(z.kg || 0, z.reps)));
-const sets = all.length, reps = all.reduce((a, z) => a + z.reps, 0), vol = all.reduce((a, z) => a + (z.kg || 0) * z.reps, 0);
-const spanD = R === "All" ? Math.max(7, (today - iwDT(list[0].d)) / 864e5) : R === "D" ? 7 : days, perW = list.length / (spanD / 7);
-const ch = list.length > 1 ? top(list[list.length - 1]) - top(list[0]) : 0;
-const tile = (t, v, c, s2) => '<div class="hx-t' + (c ? " c" : "") + '"><span>' + t + "</span><b>" + v + "</b>" + (s2 ? "<i>" + s2 + "</i>" : "") + "</div>";
-h += '<div class="hx-tiles">'
-+ tile("Top set", (bw ? "" : f(bs.kg || 0) + " kg × ") + bs.reps + (bw ? " reps" : ""), 1)
-+ (bw ? tile("Total reps", iwNum(reps), 1) : tile("Strongest 1 rep", "≈ " + fmtKg(Math.round(e1 * 2) / 2) + " kg", 1, "Worked out from your best set"))
-+ tile("Workouts", String(list.length), 0, R === "D" ? "" : (perW >= .95 ? perW.toFixed(1) + " a week" : "About " + Math.max(1, Math.round(perW * 4.3)) + " a month"))
-+ tile("Sets", String(sets), 0, (sets / list.length).toFixed(1) + " per workout")
-+ (bw ? tile("Reps per set", (reps / sets).toFixed(1), 0) : tile("Weight lifted", iwNum(vol) + " kg", 0, iwNum(vol / list.length) + " kg per workout"))
-+ tile(R === "D" ? "Reps" : "Change", R === "D" ? String(reps) : (list.length < 2 ? "First workout" : (ch ? (ch > 0 ? "+" : "−") + f(Math.abs(ch)) + " " + U : "No change")), 0, R === "D" || list.length < 2 ? "" : "Top set, first to last")
-+ "</div>";
-if (!bw) {
-const B = [[1, 3, "1 to 3 reps"], [4, 6, "4 to 6 reps"], [7, 9, "7 to 9 reps"], [10, 12, "10 to 12 reps"], [13, 999, "13 reps or more"]];
-const rows = B.map(([a, b, t]) => { let m = null, dd = null; list.forEach(x => x.sets.forEach(z => { if (z.reps >= a && z.reps <= b && (!m || (z.kg || 0) > (m.kg || 0) || ((z.kg || 0) === (m.kg || 0) && z.reps > m.reps))) { m = z; dd = x.d; } })); return m ? '<div class="hx-rr"><span>' + t + "</span><b>" + f(m.kg || 0) + " kg × " + m.reps + "</b><i>" + iwShort(dd) + (dd.slice(0, 4) !== String(new Date().getFullYear()) ? ", " + dd.slice(0, 4) : "") + "</i></div>" : ""; }).join("");
-if (rows) h += '<h2 class="hx-h">Heaviest for each rep range</h2><div class="hx-box">' + rows + "</div>";
-}
-const shown = (P.more || 1) * 12, L = list.slice().reverse();
-h += '<h2 class="hx-h">Workouts<span>' + list.length + "</span></h2>";
-h += L.slice(0, shown).map(x => {
-const v = x.sets.reduce((a, z) => a + (z.kg || 0) * z.reps, 0), b = best(x);
-return '<div class="hx-s"><div class="hx-sh"><b>' + iwLong2(x.d) + "</b>" + (isPB[x.d] ? "<em>New best</em>" : "") + "<span>" + x.sets.length + (x.sets.length === 1 ? " set" : " sets") + (bw ? "" : " · " + iwNum(v) + " kg") + "</span></div>"
-+ x.sets.map((z, k) => '<div class="hx-sr' + (z === b ? " top" : "") + '"><i>' + (k + 1) + "</i><b>" + (bw ? "Body weight" : f(z.kg || 0) + "<small>kg</small>") + "</b><span>" + z.reps + (z.p ? " + " + z.p + " partial" : "") + " reps</span>"
-+ (z.rir != null && !x.sample ? '<em class="rir ' + iwRirC(z.rir) + '">' + iwRir(z.rir) + "</em>" : "") + "</div>").join("") + "</div>";
-}).join("");
-if (L.length > shown) h += '<button class="hx-more" data-a="iwHxMore">Show ' + Math.min(12, L.length - shown) + " more</button>";
-}
-return h + '<div style="height:calc(var(--sab) + 40px)"></div></div>';
-}
-function iwHxBind() {
-const svg = document.getElementById("hxsvg"), tip = document.getElementById("hxtip"); if (!svg || !IWHX || svg._b) return; svg._b = 1;
-const D = IWHX, g = svg.querySelector(".hx-scrub"), u = D.bw ? " reps" : " kg";
-const show = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * D.W; let k = 0, bd = 1e9;
-D.P.forEach((p, q) => { const dd = Math.abs(p[0] - x); if (dd < bd) { bd = dd; k = q; } });
-const p = D.P[k]; g.style.opacity = "1"; g.querySelector(".hx-sl").setAttribute("x1", p[0]); g.querySelector(".hx-sl").setAttribute("x2", p[0]);
-const sp = g.querySelector(".hx-sp"); sp.setAttribute("cx", p[0]); sp.setAttribute("cy", p[1]);
-const x0 = D.list[k], b = x0.sets.reduce((a, z) => (D.bw ? z.reps > a.reps : (z.kg || 0) > (a.kg || 0) || ((z.kg || 0) === (a.kg || 0) && z.reps > a.reps)) ? z : a);
-tip.innerHTML = "<span>" + iwLong2(x0.d) + "</span><b>" + (D.bw ? b.reps + " reps" : fmtKg(b.kg || 0) + " kg × " + b.reps) + "</b>"; tip.hidden = false;
-const px = p[0] / D.W * r.width; tip.style.left = Math.max(6, Math.min(r.width - tip.offsetWidth - 6, px - tip.offsetWidth / 2)) + "px"; };
-const done = () => { g.style.opacity = "0"; tip.hidden = true; };
-svg.addEventListener("pointerdown", show); svg.addEventListener("pointermove", e => { if (e.buttons || e.pointerType !== "mouse") show(e); });
-["pointerup", "pointercancel", "pointerleave"].forEach(ev => svg.addEventListener(ev, done));
-}
-ACT.iwHxR = el => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.r = el.dataset.r; PAGE.more = 1; haptic(); renderPage(true); };
-ACT.iwHxAvg = () => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.avg = !PAGE.avg; haptic(); renderPage(true); };
-ACT.iwHxMore = () => { if (!PAGE || PAGE.kind !== "iwhx") return; PAGE.more = (PAGE.more || 1) + 1; renderPage(true); };
 const iwAgo = d => { const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5); return n <= 0 ? "today" : n === 1 ? "yesterday" : n < 14 ? n + " days ago" : n < 60 ? Math.round(n / 7) + " weeks ago" : Math.round(n / 30) + " months ago"; };
 ACT.infoSheet = el => {
 if (el.dataset.ex) INFO_ID = el.dataset.ex; INFOTAB = el.dataset.tab === "Details" ? "Details" : "Instructions";
@@ -5557,7 +5394,6 @@ h += "</div></section></div>";
 return h;
 }
 const iwLastOf = exId => iwHistAll(exId).filter(x => !x.today).pop() || null;   // the workout before today
-const IWSAMP = "";   // 15.22: sample data looks real, so it carries no label
 function iwRecStats(H, bw) {
 let hv = null, mr = null, e1 = null, vol = null, ms = null, mrw = null, run = -1; const byR = {}, tl = [];
 H.forEach(x => { let v = 0, rw = 0;
@@ -5893,12 +5729,6 @@ const IWI19 = {
 up: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5.5M6 11l6-6 6 6"/></svg>',
 dn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13.5M6 13l6 6 6-6"/></svg>'
 };
-document.addEventListener("click", e => {
-const b = e.target.closest && e.target.closest(".r9-rb"); if (!b) return; const bp = b.querySelector(".r9-bp"), I = [...bp.children], r = bp.getBoundingClientRect();
-const k = Math.max(0, Math.min(I.length - 1, Math.floor((e.clientX - r.left) / r.width * I.length))), kg = b.dataset.kg.split(","), rp = b.dataset.r.split(",");
-I.forEach((x, j) => x.classList.toggle("on", j === k)); [...b.querySelectorAll(".r9-bx span")].forEach((x, j) => x.classList.toggle("on", j === k));
-const v = $("#r9rv"); if (v) v.innerHTML = fmtKg(+kg[k]) + "<small>kg</small><u>×</u>" + rp[k] + "<small>R</small>"; haptic();
-});
 function paintMini() {
 const m = $("#mini"), s = activeSession(), show = !!(s && !PAGE && (isStandalone() || /dev/.test(location.search)));
 m.hidden = !show; document.body.classList.toggle("hasmini", show);
@@ -5942,28 +5772,6 @@ iwResume(s); closeSheet(); haptic(); if (PAGE) renderPage(true); else paintMini(
 };
 let IWLS = null;                                   // the workout LOGI belongs to
 const iwLogiKey = s => "nitfit:logi:" + s.id;
-const R20D = {};
-function iwR20Glow(ch, k) { const I = ch.querySelectorAll(".r20-bp i"), b = I[k], g = ch.querySelector(".r20-gl"); if (!b || !g) return;
-g.style.setProperty("--x", (b.offsetLeft + b.offsetWidth / 2) + "px"); g.classList.add("on"); }
-const iwRecGlow = () => document.querySelectorAll("#page .r20-ch").forEach(ch => { const g = ch.querySelector(".r20-gl"); ch.__k = +g.dataset.k; iwR20Glow(ch, +g.dataset.k); });
-function iwR20Pick(ch, k) {
-const D = R20D[ch.dataset.id]; if (!D) return; const I = [...ch.querySelectorAll(".r20-bp i")]; k = Math.max(0, Math.min(I.length - 1, k));
-if (ch.__k === k) return; ch.__k = k;
-I.forEach((x, j) => x.classList.toggle("on", j === k)); iwR20Glow(ch, k);
-const card = ch.closest(".r20-c"), p = D.pts[k];
-const v = card.querySelector(".r20-v"), s = card.querySelector(".r20-s"), kk = card.querySelector(".r20-k");
-if (v) v.innerHTML = p.big; if (s) s.textContent = p.s; if (kk && p.k) kk.textContent = p.k;
-card.classList.toggle("isrec", k === D.rec); haptic();
-}
-(() => { let on = null;
-const at = (ch, x) => { const r = ch.querySelector(".r20-bp").getBoundingClientRect(); return Math.floor((x - r.left) / r.width * ch.querySelectorAll(".r20-bp i").length); };
-document.addEventListener("pointerdown", e => { const ch = e.target.closest && e.target.closest(".r20-ch"); if (!ch) return; on = ch; ch.__x0 = e.clientX; ch.__y0 = e.clientY; ch.__sc = false; iwR20Pick(ch, at(ch, e.clientX)); });
-document.addEventListener("pointermove", e => { if (!on) return; if (e.pointerType === "touch" && !on.__sc && Math.abs(e.clientY - on.__y0) > 12 && Math.abs(e.clientY - on.__y0) > Math.abs(e.clientX - on.__x0)) { on = null; return; }
-on.__sc = true; iwR20Pick(on, at(on, e.clientX)); });
-const up = () => { on = null; }; document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
-document.addEventListener("touchmove", e => { if (!on || !e.touches[0]) return; const dx = Math.abs(e.touches[0].clientX - on.__x0), dy = Math.abs(e.touches[0].clientY - on.__y0);
-if (dx > dy && e.cancelable) { e.preventDefault(); iwR20Pick(on, at(on, e.touches[0].clientX)); } }, { passive: false });
-})();
 let IWNS = {}, IWNSK = "", IWSA = null;
 const nsH = (n, open) => open ? n * 74 + (n - 1) * 10 : 74 + 11 * Math.min(n - 1, 2);
 const IWNSCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>';
@@ -6017,7 +5825,6 @@ undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="
 };
 let IWNTH = [];
 ACT.ntUndo = () => { const t = $("#noteIn"); if (!t || !IWNTH.length) return; const v = IWNTH.pop(); t.value = v; if (t.__nt20) t.__nt20(v); haptic(); try { t.focus({ preventScroll: true }); } catch (_) {} };
-document.addEventListener("pointerdown", e => { const m = document.getElementById("nt20m"); if (m && !e.target.closest("#nt20m,[data-a=\"ntMore\"]")) m.remove(); }, true);
 const sfS = (d, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.9) + '" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
 const sfF = d => '<svg viewBox="0 0 24 24" fill="currentColor">' + d + "</svg>";
 const SF = {
@@ -6080,17 +5887,6 @@ const t = iwHund(e0 + (run ? now - at : 0)); if (el.textContent !== t) el.textCo
 function iwClkGo() { if (!IWCK && document.getElementById("iwclk")) iwClk(); }
 document.addEventListener("visibilitychange", iwClkGo);
 const IWPZC = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
-function vIwRec() {
-const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, H = iwHistAll(P.ex);
-let h = '<div class="r9 r21" style="--c1:' + C[0] + ";--c2:" + C[1] + '"><div class="r9-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button><h1>" + esc(iwNmS(ex.n, 22)) + "</h1><span></span></div>";
-h += '<h2 class="r9-tt">Records</h2>';
-if (!H.length) return h + '<p class="r9-no">No PR yet. Your first workout sets it.</p></div>';
-const S = iwRecStats(H, bw), pr = bw ? S.mr : S.hv, t = iwDT(pr.d);
-const day = N4WD[t.getDay()] + ", " + t.getDate() + " " + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "");
-h += '<div class="r21-c"><span class="r21-k">PR</span><b class="r21-v">' + (bw ? pr.reps + "<small> reps</small>" : fmtKg(pr.kg) + "<small> kg</small><u>×</u>" + pr.reps + "<small> reps</small>") + "</b>"
-+ '<div class="r21-d">' + iwDTile(pr.d) + '<span><b>' + day + "</b><i>" + iwAgo(pr.d).replace(/^./, c => c.toUpperCase()) + "</i></span></div></div>";
-return h + "</div>";
-}
 const IWMID = ["note", "iwlast", "Swap", "iwrecs"];
 ACT.iwRec = el => {
 const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || { n: it.ex }, bw = ex.eq === "bw", C = IWC[iwKind(s, i)] || IWTEAL, H = iwHistAll(it.ex);

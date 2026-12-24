@@ -71,7 +71,7 @@ let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 
 // leaving the tab puts the wallet back to normal
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="tab"]'); if (b && b.dataset.tab !== "workout") { W7FOLD = false; W7OPEN = 0; } }, true);
 // the second tap of a double tap must not land on whatever the first tap opened
-document.addEventListener("click", e => { if (W7BLOCK && Date.now() - W7BLOCK < 450 && !(e.target.closest && e.target.closest(".w7-cd"))) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener("click", e => { if (W7BLOCK && Date.now() - W7BLOCK < 450) { e.stopPropagation(); e.preventDefault(); } }, true);
 
 function w7days() {
   const d = today(), act = activeSession();
