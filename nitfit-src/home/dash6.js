@@ -23,7 +23,6 @@ function n6next() {
 // one lift's heaviest set, workout by workout: the same numbers as Strength on the Progress tab
 const n6lifts = () => { const L = w5data().lifts || {}; return Object.keys(L).filter(id => L[id] > 1).sort((a, b) => ((getEx(b) || {}).kind === "c") - ((getEx(a) || {}).kind === "c") || L[b] - L[a]); };   // the big lifts first
 function n6lift(c) { const all = n6lifts(); return c.lift && all.includes(c.lift) ? c.lift : all[0] || null; }
-const n6half = v => (Math.round(v * 2) / 2).toString();
 let N6LG = 0;
 function n6line(V) {
   const gid = "n6lg" + N6LG++;

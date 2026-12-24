@@ -69,7 +69,7 @@ setTimeout(() => { ["front", "back"].forEach(v => ["d.webp", "p.webp"].map(x => 
 const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
 let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 0, i: -1 }, W7PEND = 0;
 // leaving the tab puts the wallet back to normal
-document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="tab"],[data-a="tabTo"]'); if (b && b.dataset.tab !== "workout") { W7FOLD = false; W7OPEN = 0; } }, true);
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest('[data-a="tab"]'); if (b && b.dataset.tab !== "workout") { W7FOLD = false; W7OPEN = 0; } }, true);
 // the second tap of a double tap must not land on whatever the first tap opened
 document.addEventListener("click", e => { if (W7BLOCK && Date.now() - W7BLOCK < 450 && !(e.target.closest && e.target.closest(".w7-cd"))) { e.stopPropagation(); e.preventDefault(); } }, true);
 
@@ -172,7 +172,6 @@ const _w7calday = ACT.n4calday;
 ACT.n4calday = el => { if (PAGE && PAGE.kind === "n4score") return _w7calday(el); const d = el.dataset.d; ACT.n4calx(); openPage({ kind: "n4score", day: d }); };
 document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.classList && e.target.classList.contains("w7-c")) { e.preventDefault(); ACT.w7tap(e.target); } });
 
-ACT.w5rest = () => toast("Rest day. Recovery is part of the plan.");
 
 // Start (15.5): Apple Fitness style. A ring draws in with "Ready", then 3, 2, 1 while the ring runs
 // down, with the workout's name under it, then the workout opens. About 4.5 seconds. Taps do not

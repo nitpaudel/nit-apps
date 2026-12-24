@@ -131,7 +131,6 @@ def hours(spec):
 SBAR = ''
 CHEV = '<span class="chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>'
 RCH = '<svg class="rch" viewBox="0 0 8 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l5 5-5 5"/></svg>'
-SCH = '<svg viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>'
 BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>'
 PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>'
 CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke-width="2"/></svg>'
@@ -249,12 +248,10 @@ dash = ('<div class="dhead"><h1 class="lt">Dashboard</h1><a class="avatar" href=
   + C('sets', '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_sets)) + '</b>' + weekmini(wv_sets, ti) + '</a>')
   + C('ex', '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">This week</span><b class="big cc">' + str(sum(wv_ex)) + '</b>' + weekmini(wv_ex, ti) + '</a>')
   + C('weigh', '<a class="card row wrow k-weigh w2" data-a="n4wlog"><span class="wl"><b class="ct">Morning weigh-in</b><span class="wsub">@WSUB@</span></span><span class="rv">@WRV@</span></a>')
-  + C('h-ins', '<a class="sech w2" href="a-insights.html">Insights &amp; analytics' + SCH + '</a>')
   + C('work', '<div class="card mini ins k-work wkcard" data-a="n4wkcard"><b class="ct">Workouts</b>' + CHEV.replace('<span class="chev">', '<span class="chev" data-a="n4go" data-k="n4workouts">') + '@WKCARD@</div>')
   + C('weighin', '<a class="card mini ins k-weigh" href="a-weighin.html"><b class="ct">Weigh-in</b>' + CHEV + '<span class="cs">Last 5 weeks</span><div class="cal35">' + c35 + '</div></a>')
   + C('m-lats', '<a class="card mini ins k-body" href="a-lats.html"><b class="ct">Lats</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-lats.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(lat7))
   + C('m-sidedelts', '<a class="card mini ins k-body" href="a-sdelts.html"><b class="ct">Side Delts</b>' + CHEV + '<span class="cs">Last 7 days</span><img class="bodyc" src="img/c-sidedelts.webp" alt=""><b class="big cc lo">%d<small>sets</small></b></a>' % round(sd7))
-  + C('h-body', '<h2 class="sech nolink w2">Body metrics</h2>')
   + C('scale', scale_card().replace('class="card ', 'class="card w2 ', 1))
   + '<!--end--></div></div>'
   '<nav class="tabs"><a class="on" href="a-dash.html">' + ICON_HOME + 'Home</a><a href="#">' + ICON_RUN + 'Workout</a><a href="#">' + ICON_BARS + 'Progress</a></nav>')
@@ -460,25 +457,6 @@ doc('a-weighin', '<div class="pg k-weigh wipg">' + wnav + '<div id="n4wi"></div>
 EXTRA_JS = globals().get('EXTRA_JS', '') + 'const N4WT = ' + json.dumps({d.isoformat(): v for d, v in sorted(wt.items())}, separators=(',', ':')) + ';\n'
 
 
-# --- Account sheet (opens from the round NI picture), like Apple Fitness Account
-XC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'
-def arow(t, sub=None, accent=False, val=None):
-    return '<a class="arw%s" href="#"><span class="at">%s%s</span>%s%s</a>' % (' acc' if accent else '', t, ('<small>' + sub + '</small>') if sub else '', ('<em>' + val + '</em>') if val else '', '' if accent else RCH)
-acc = ('<div class="sheet"><div class="shn"><a class="circ" href="a-dash.html" data-back="a-dash.html" aria-label="Close">' + XC + '</a><h1>Account</h1><span class="sp"></span></div>'
-  '<div class="agrp"><a class="arw prof" href="#"><span class="avatar big">NI</span><span class="at">Nit<small>you@example.com</small></span>' + RCH + '</a></div>'
-  '<div class="agrp">' + arow('Notifications') + arow('Customise dashboard') + '</div>'
-  '<div class="agrp">' + arow('Body details', val='176 cm') + arow('Weekly sets goal', val='120 sets') + arow('Training split', val='6 days') + arow('Rest timer', val='2 min') + arow('Units of measurement', val='kg, km') + '</div>'
-  '<div class="agrp">' + arow('Fitbit', val='Not connected') + arow('Apple Health', val='Not connected') + arow('Privacy') + '</div>'
-  '<div class="agrp">' + arow('Export my data', accent=True) + arow('Back up to iCloud', accent=True) + '</div>'
-  '<div class="agrp">' + arow('Send feedback', accent=True) + '</div>'
-  '<p class="afoot">NitFit @VER@</p></div>')
-doc('a-account', acc, 'shbody')
-
-# --- Insights & analytics page (simple)
-ins = ('<div class="pg">' + nav('Insights') + '<div class="dpad" style="padding-top:12px"><div class="dg">'
-       + dash.split('<!--c:h-ins-->')[1].split('<!--/c-->', 1)[1].split('<!--end-->')[0] +
-       '</div><div style="height:40px"></div></div></div>')
-doc('a-insights', ins)
 # ---------------- 14.6: every exercise's history, for its detail page (progressive overload) ----------------
 # Sample data that climbs the way real training does: the weight goes up a step once the reps reach the
 # top of the range, then the reps drop back and build again. Each session keeps every set: kg x reps.

@@ -377,12 +377,6 @@ if (!NF_DEMO) {
   // sleep: 0 unless his Fitbit has it
   { const _sl = n4sleep; n4sleep = function (d) { const gs = typeof n4ghDay === "function" && n4ghDay(d); return gs && gs.sl ? _sl.apply(this, arguments) : 0; }; }
 }
-// the Insights page has its own copy of the cards: same live muscle numbers, weigh-in dots and Scale weight
-{ const _vp2 = vPage4; vPage4 = function (k) { let h = _vp2.apply(this, arguments); if (k !== "n4insights") return h;
-  const c = n4c();
-  h = h.replace(/<!--c:(m-[\w-]+)-->[\s\S]*?<!--\/c-->/g, (_, id) => n4card(id, c)).replace(/(<!--c:scale-->)([\s\S]*?)(<!--\/c-->)/, (_, a, b, e) => a + lvScaleCard(b) + e);
-  return lvCal35(h); }; }
-
 // the big paintings know Chest and Abs only, not their parts
 const LV_W5M = { "Upper Chest": "Chest", "Mid Chest": "Chest", "Lower Chest": "Chest", "Lower Abs": "Abs", "Upper Abs": "Abs" };
 
