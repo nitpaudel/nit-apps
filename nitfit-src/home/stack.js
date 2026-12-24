@@ -21,4 +21,4 @@ function n7away(pg) {   // the page's own nodes, moved into a layer that looks j
     const pg = $("#page"); pg.scrollTop = D.y; if (/^n4h_/.test(P.kind)) requestAnimationFrame(iwStack); return r; }; }
 // the pictures of the pages you may open next are unpacked while nothing is going on, and kept
 const N7PICS = {}; function n7pic(u) { if (N7PICS[u]) return; const im = N7PICS[u] = new Image(); im.src = u; if (im.decode) im.decode().catch(() => {}); }
-setTimeout(() => { try { ["r6/m-lats.webp", "r6/m-sidedelts.webp"].forEach(n7pic); [...new Set(Object.values(S.sets).slice(-1200).map(x => x.exId))].slice(0, 90).forEach(id => n7pic(exThumbSrc(id))); } catch (e) { console.error(e); } }, 1800);
+setTimeout(() => { try { ["pictures/cards/lats-large.webp", "pictures/cards/sidedelts-large.webp"].forEach(n7pic); [...new Set(Object.values(S.sets).slice(-1200).map(x => x.exId))].slice(0, 90).forEach(id => n7pic(exThumbSrc(id))); } catch (e) { console.error(e); } }, 1800);

@@ -379,12 +379,13 @@ function n4week(iso) {
 function n4ord(n) { const s = ["th", "st", "nd", "rd"], v = n % 100; return n + (s[(v - 20) % 10] || s[v] || s[0]); }
 function n4dayword(iso) { return iso === N4TODAY ? "Today" : iso === n4add(N4TODAY, -1) ? "Yesterday" : n4dt(iso).getDate() + " " + N4MON[n4dt(iso).getMonth()].slice(0, 3); }
 function n4title(iso) { const d = n4dt(iso); return (iso === N4TODAY ? "Today " : N4WD[d.getDay()] + " ") + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + " " + d.getFullYear(); }
+const N4FIG = { c: "chest", b: "back", l: "legs" };   // the kind of a workout day and its two pictures
 function n4scorePage(iso) {
   const rec = N4DAY[iso] || N4DAY[N4TODAY];
   n4kcal(rec, iso);   // 14.6: sets rec.k and rec.kt for this day before they are shown
   const pl = !rec.s && rec.pl;   // 14.9.2: not trained yet, show the plan with 0 bars
-  const body = pl ? '<div class="n4-bodyday n4-plan' + (pl.t === "l" ? " n4-legs" : "") + '"><img decoding="async" src="r4/day-' + pl.t + '-front.webp" alt=""><img decoding="async" src="r4/day-' + pl.t + '-back.webp" alt=""></div>'
-    : rec.t ? '<div class="n4-bodyday' + (rec.t === "l" ? " n4-legs" : "") + '"><img decoding="async" src="r4/day-' + rec.t + '-front.webp" alt=""><img decoding="async" src="r4/day-' + rec.t + '-back.webp" alt=""></div>' : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
+  const body = pl ? '<div class="n4-bodyday n4-plan' + (pl.t === "l" ? " n4-legs" : "") + '"><img decoding="async" src="pictures/workouts-small/figure-' + N4FIG[pl.t] + '-front.webp" alt=""><img decoding="async" src="pictures/workouts-small/figure-' + N4FIG[pl.t] + '-back.webp" alt=""></div>'
+    : rec.t ? '<div class="n4-bodyday' + (rec.t === "l" ? " n4-legs" : "") + '"><img decoding="async" src="pictures/workouts-small/figure-' + N4FIG[rec.t] + '-front.webp" alt=""><img decoding="async" src="pictures/workouts-small/figure-' + N4FIG[rec.t] + '-back.webp" alt=""></div>' : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   const mx = Math.max(5, ...rec.x);
   const exd = pl ? '<div class="n4-eb n4-eb0" style="grid-template-columns:repeat(' + pl.x + ',1fr)">' + "<i><em></em></i>".repeat(pl.x) + "</div>" + n4exAxis(pl.x)
     : rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")

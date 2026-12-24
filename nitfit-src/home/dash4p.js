@@ -22,7 +22,7 @@ function n4dash(L, meas, lay) {
 const N4MUS = { lats: "Lats", sidedelts: "Side Delts", chest: "Chest", biceps: "Biceps", triceps: "Triceps", frontdelts: "Front Delts", reardelts: "Rear Delts",
   upperback: "Upper Back", traps: "Traps", abs: "Abs", forearms: "Forearms", quads: "Quads", hams: "Hamstrings", glutes: "Glutes", calves: "Calves" };
 // body parts a measurement card can show (its picture)
-const n4cpic = p => p === "neck" ? "n1/c-neck.webp" : "r6/c-" + p + ".webp";
+const n4cpic = p => "pictures/cards/" + p + ".webp";
 const N4PART = { waist: "Waist", chest: "Chest", arms: "Arms", shoulders: "Shoulders", thighs: "Thighs", calves: "Calves", neck: "Neck", forearms: "Forearms", glutes: "Hips" };
 const N4MEAS0 = [{ id: "waist", n: "Waist", p: "waist", v: 30.7 }, { id: "chest", n: "Chest", p: "chest", v: 39.5 }, { id: "arms", n: "Arms", p: "arms", v: 14.2 },
   { id: "shoulders", n: "Shoulders", p: "shoulders", v: 47 }, { id: "thighs", n: "Thighs", p: "thighs", v: 22.4 }, { id: "calves", n: "Calves", p: "calves", v: 14.6 }];
@@ -136,7 +136,7 @@ function n4card(id, c) {
   const card = (k, act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + (sub ? '<span class="n4-cs">' + sub + "</span>" : "") + inner + "</a>";
   if (id.startsWith("m-")) {
     const k = id.slice(2), n = n4fmt(n4musWk(k));
-    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "This week", '<img class="n4-bodyc" src="r6/c-' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
+    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "This week", '<img class="n4-bodyc" src="pictures/cards/' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
   }
   if (id.startsWith("b-")) {
     const m = c.meas.find(x => x.id === id.slice(2)); if (!m) return "";
@@ -447,7 +447,7 @@ ACT.n4pickv = el => { n4save({ [el.dataset.key]: +el.dataset.v }); haptic(); ren
 
 // Muscles you track (each one is a card you can put on the Dashboard)
 N4V.n4mus = () => { const c = n4c();
-  return n4pg("n4mus", "Muscles you track", n4grp(Object.keys(N4MUS).map(k => '<button class="n4-sr n4-thr" data-a="n4mtog" data-k="' + k + '"><img src="r6/c-' + k + '.webp" alt=""><span class="n4-st">' + N4MUS[k] + "</span>" + (c.mus.includes(k) ? N4CHK : "") + "</button>").join(""), "",
+  return n4pg("n4mus", "Muscles you track", n4grp(Object.keys(N4MUS).map(k => '<button class="n4-sr n4-thr" data-a="n4mtog" data-k="' + k + '"><img src="pictures/cards/' + k + '.webp" alt=""><span class="n4-st">' + N4MUS[k] + "</span>" + (c.mus.includes(k) ? N4CHK : "") + "</button>").join(""), "",
     "Each muscle you track gets a card on your Dashboard with its sets this week.")); };
 function n4mtoggle(k) {
   const c = n4c(), on = c.mus.includes(k), id = "m-" + k;
@@ -509,7 +509,7 @@ function n4askMuscles() {
   try { localStorage.setItem("nitfit:musAsked", "1"); } catch (_) {}
   n4save({ musAsked: true });
   n4openSheet("Which muscles do you want to track?", "Each one gets a card with its sets this week. You can change this any time in Settings.",
-    '<div class="n4-mgrid">' + Object.keys(N4MUS).map(k => '<button class="n4-mgc' + (c.mus.includes(k) ? " n4-on" : "") + '" data-a="n4mgt" data-k="' + k + '"><img src="r6/c-' + k + '.webp" alt=""><span>' + N4MUS[k] + "</span>" + N4CHK + "</button>").join("")
+    '<div class="n4-mgrid">' + Object.keys(N4MUS).map(k => '<button class="n4-mgc' + (c.mus.includes(k) ? " n4-on" : "") + '" data-a="n4mgt" data-k="' + k + '"><img src="pictures/cards/' + k + '.webp" alt=""><span>' + N4MUS[k] + "</span>" + N4CHK + "</button>").join("")
     + '</div><button class="big" style="margin-top:16px" data-a="n4mgdone">Done</button>', { tall: true, name: "n4mus" });
 }
 ACT.n4mgt = el => el.classList.toggle("n4-on");

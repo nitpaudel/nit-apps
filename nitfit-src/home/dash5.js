@@ -1,7 +1,7 @@
 // ===== The Workout tab (15.0, Dec 15 2026): one big card on top, our own muscle paintings, very few words. =====
 // It reads the real plan and the real log. Start opens the logging screen (workout/iw.js).
 
-const w5mk = (v, m) => m === "Neck" ? "n1/mk-" + v + "-neck.png" : "w5/mk-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png";   // one mask per muscle and side; the neck has a new one (15.52)
+const w5mk = (v, m) => "pictures/body/mask-" + v + "-" + m.toLowerCase().replace(/ /g, "") + ".png";   // one mask per muscle and side
 const W5VIEW = {
   front: ["Chest", "Traps", "Front Delts", "Side Delts", "Biceps", "Forearms", "Neck", "Abs", "Obliques", "Glutes", "Quads", "Adductors", "Calves"],
   back: ["Upper Back", "Lats", "Traps", "Side Delts", "Rear Delts", "Triceps", "Forearms", "Neck", "Lower Back", "Glutes", "Hamstrings", "Adductors", "Calves"],
@@ -42,7 +42,7 @@ function w7pic(k) {
   const abs = planFor(k).some(it => ["Abs", "Obliques"].includes(tagsOf(it.ex)[0]));
   return key + (abs && (key === "chest" || key === "legsA") ? "-abs" : "");
 }
-const w7img = k => "w8/card-" + w7pic(k) + ".webp";
+const w7img = k => "pictures/workout-cards/" + w7pic(k) + ".webp";
 const W7MOON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" fill="currentColor"/></svg>';
 // 15.5: Apple style (SF Symbols look) icons: calendar, plus, and the + menu
 const W7CAL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.7" y="4.9" width="16.6" height="15.2" rx="3"/><path d="M3.7 9.6h16.6M8 3.2v3.2M16 3.2v3.2"/><g fill="currentColor" stroke="none"><circle cx="8.2" cy="13.2" r="1"/><circle cx="12" cy="13.2" r="1"/><circle cx="15.8" cy="13.2" r="1"/><circle cx="8.2" cy="16.6" r="1"/><circle cx="12" cy="16.6" r="1"/></g></svg>';
@@ -62,10 +62,10 @@ const W7AMB = { back: "98 86 255", chest: "232 40 96", legs: "236 128 28", rest:
 // 15.39: the pictures are unpacked ahead of time, so a card and its day page never wait for them
 const W7PICS = [];
 let W7WARM = 0;
-function w7warm() { if (W7WARM++) return; ["back", "chest", "chest-abs", "legsA", "legsA-abs", "legsB"].forEach(n => { const im = new Image(); im.src = "w8/card-" + n + ".webp"; W7PICS.push(im); if (im.decode) im.decode().catch(() => {}); }); }
+function w7warm() { if (W7WARM++) return; ["back", "chest", "chest-abs", "legsA", "legsA-abs", "legsB"].forEach(n => { const im = new Image(); im.src = "pictures/workout-cards/" + n + ".webp"; W7PICS.push(im); if (im.decode) im.decode().catch(() => {}); }); }
 setTimeout(w7warm, 900);
 // the body and its muscle shapes for the page of one workout kept on the phone after the first time
-setTimeout(() => { ["front", "back"].forEach(v => ["d.webp", "p.webp"].map(x => "w5/" + v + "-" + x).concat(W5VIEW[v].map(m => w5mk(v, m))).forEach(u => { const im = new Image(); im.src = u; W7PICS.push(im); })); }, 2500);
+setTimeout(() => { ["front", "back"].forEach(v => ["dark.webp", "lit.webp"].map(x => "pictures/body/" + v + "-" + x).concat(W5VIEW[v].map(m => w5mk(v, m))).forEach(u => { const im = new Image(); im.src = u; W7PICS.push(im); })); }, 2500);
 const W7OPEN_H = 330, W7PEEK = 54, W7SH = 104, W7GAP = 12;
 let W7OPEN = 0, W7KEY = "", W7T = 0, W7BLOCK = 0, W7FOLD = false, W7LAST = { t: 0, i: -1 }, W7PEND = 0;
 // leaving the tab puts the wallet back to normal

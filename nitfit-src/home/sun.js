@@ -59,7 +59,7 @@ const n6st = v => Object.keys(v).map(k => k + ":" + v[k]).join(";");
 function n6moon(r, p, south) {   // only the lit part for p, waxing on the right: the dark side is just sky. South of the equator everything stands upside down
   const wax = p < .5, k = Math.cos(2 * Math.PI * p); if (k > .985) return "";   // new moon: nothing to see but stars
   const rx = Math.abs(k) * r, s1 = wax ? 1 : 0, s2 = (k > 0) === wax ? 0 : 1, id = "n6m" + r * 10;
-  const lit = "M" + r + " 0A" + r + " " + r + " 0 0 " + s1 + " " + r + " " + 2 * r + "A" + rx.toFixed(2) + " " + r + " 0 0 " + s2 + " " + r + " 0Z", im = '<image href="r6/moon46.webp" width="' + 2 * r + '" height="' + 2 * r + '"';
+  const lit = "M" + r + " 0A" + r + " " + r + " 0 0 " + s1 + " " + r + " " + 2 * r + "A" + rx.toFixed(2) + " " + r + " 0 0 " + s2 + " " + r + " 0Z", im = '<image href="pictures/weather/moon.webp" width="' + 2 * r + '" height="' + 2 * r + '"';
   return '<svg class="n6-mo" viewBox="0 0 ' + 2 * r + " " + 2 * r + '" style="--tl:' + (south ? 162 : -18) + 'deg"><defs><clipPath id="' + id + 'c"><circle cx="' + r + '" cy="' + r + '" r="' + r + '"/></clipPath><filter id="' + id + 'f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="' + r * .05 + '"/></filter>'
     + '<mask id="' + id + 'm"><path d="' + lit + '" fill="#fff" stroke="#fff" stroke-width="' + r * .03 + '" filter="url(#' + id + 'f)"/></mask></defs>'
     + '<g clip-path="url(#' + id + 'c)"><g class="l" mask="url(#' + id + 'm)">' + im + '/><rect width="' + 2 * r + '" height="' + 2 * r + '" fill="#FFFAF0" opacity="' + (.5 * Math.pow((1 + k) / 2, 1.5)).toFixed(2) + '"/></g></g></svg>';   // a thin moon is brighter to the eye

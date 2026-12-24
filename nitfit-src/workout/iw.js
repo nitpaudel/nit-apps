@@ -32,7 +32,8 @@ const iwKind = (s, i) => {
   const it = s.items[Math.max(0, Math.min(s.items.length - 1, i))], m = it ? tagsOf(it.ex)[0] : "Chest";
   return ["Quads", "Hamstrings", "Glutes", "Calves", "Adductors", "Abductors"].includes(m) ? "legs" : ["Chest", "Biceps", "Triceps", "Abs", "Obliques"].includes(m) ? "chest" : "back";
 };
-const iwHero = id => FOCUS[id] ? "f1/e" + (/^(cable_crunch|hang_leg_raise)$/.test(id) ? "6-" : "-") + id + ".webp" : exThumbSrc(id);   // 15.45: new name for the two new abs pictures, so a phone never shows its old copy
+// the big picture of an exercise: the muscles it hits, lit on the body
+const iwHero = id => FOCUS[id] ? "pictures/exercises/" + id + ".webp" : exThumbSrc(id);
 const iwRir = v => v == null ? "" : v <= 0 ? "F" : v >= 6 ? "6+" : String(v);
 const iwRirC = v => v == null ? "" : v <= 1 ? "rr" : v <= 4 ? "ry" : "rg";
 const iwE1 = (kg, reps) => (kg || 0) * (1 + reps / 30);
@@ -1879,8 +1880,8 @@ function wlBodies(s) {
   const on = Object.keys(lit).filter(m => W5VIEW.front.includes(m) || W5VIEW.back.includes(m)); if (!on.length) return { h: "", c: "none" };
   // legs only: from the waist down; upper body only: from the head to the hips; both: the whole body
   const low = on.some(m => WLLOW.includes(m)), up = on.some(m => !WLLOW.includes(m) && m !== "Abs" && m !== "Obliques" && m !== "Lower Back" && m !== "Neck");
-  const view = v => '<div class="wl-b"><img alt="" decoding="sync" src="w5/' + v + '-d.webp">' + W5VIEW[v].filter(m => lit[m]).map(m => { const u = "url(" + w5mk(v, m) + ")";
-    return '<i style="background-image:url(w5/' + v + "-p.webp);-webkit-mask-image:" + u + ";mask-image:" + u + '"></i>'; }).join("") + "</div>";
+  const view = v => '<div class="wl-b"><img alt="" decoding="sync" src="pictures/body/' + v + '-dark.webp">' + W5VIEW[v].filter(m => lit[m]).map(m => { const u = "url(" + w5mk(v, m) + ")";
+    return '<i style="background-image:url(pictures/body/' + v + "-lit.webp);-webkit-mask-image:" + u + ";mask-image:" + u + '"></i>'; }).join("") + "</div>";
   return { h: view("front") + view("back"), c: low && !up ? "low" : low ? "all" : "up" };
 }
 // 15.45 (Nit, 24 Dec: "since I know that I need to click, I can click... could have been way more better"): nothing hides behind a tap any

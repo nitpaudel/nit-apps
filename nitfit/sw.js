@@ -37,12 +37,12 @@ self.addEventListener("fetch", e => {
     })());
     return;
   }
-  // the app's code and style (their names carry a hash), the muscle pictures and the 3D body files:
+  // the app's code and style (their names carry a hash), and the pictures:
   // keep them after the first download, so opening NitFit and its pages needs no internet at all
   e.respondWith(caches.open(CACHE).then(async c => {
     const hit = await c.match(e.request, { ignoreSearch: true }); if (hit) return hit;
     const res = await fetch(e.request);
-    if (res.ok && /(anatomy|body|thumbs)-v\d|\/app\.[0-9a-f]{10}\.(js|css)$|\/r4\/|\/r5\/|\/r6\/|\/w5\/|\/w8\/|\/f1\/|\/n1\//.test(e.request.url)) c.put(e.request, res.clone());
+    if (res.ok && /\/pictures\/|\/app\.[0-9a-f]{10}\.(js|css)$/.test(e.request.url)) c.put(e.request, res.clone());
     return res;
   }));
 });

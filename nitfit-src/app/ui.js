@@ -123,9 +123,9 @@ function lastFinishedBefore(d) { const l = sessionsSorted().filter(s => s.endTs 
 // exercises you made yourself have no painting of their own: they use the painting of their main muscle
 // 15.52: the neck has its own pictures (n1), only the neck is lit; and an exercise with no muscle, or one we have no picture for, shows the plain body
 const MPIC = ["Abs", "Adductors", "Biceps", "Calves", "Chest", "Forearms", "Front Delts", "Glutes", "Hamstrings", "Lats", "Lower Back", "Obliques", "Quads", "Rear Delts", "Side Delts", "Traps", "Triceps", "Upper Back"];
-const mThumbSrc = m => m === "Neck" ? "n1/m-neck.webp" : MPIC.includes(m) ? "thumbs-v3/m-" + encodeURIComponent(m) + ".webp" : MPIC.includes(MPART[m]) ? "thumbs-v3/m-" + encodeURIComponent(MPART[m]) + ".webp" : "n1/m-body.webp";
+const mThumbSrc = m => m === "Neck" ? "pictures/muscles-small/Neck.webp" : MPIC.includes(m) ? "pictures/muscles-small/" + encodeURIComponent(m) + ".webp" : MPIC.includes(MPART[m]) ? "pictures/muscles-small/" + encodeURIComponent(MPART[m]) + ".webp" : "pictures/muscles-small/No%20muscle.webp";
 const MPART = { "Upper Chest": "Chest", "Mid Chest": "Chest", "Lower Chest": "Chest", "Upper Abs": "Abs", "Lower Abs": "Abs", Abductors: "Glutes", "Outer Calf": "Calves", "Inner Calf": "Calves" };
-const exThumbSrc = exId => exId === "neck_ext" ? "n1/m-neckb.webp" : /^neck_/.test(exId) ? "n1/m-neck.webp" : EXMAP[exId] ? "thumbs-v3/e-" + exId + ".webp" : mThumbSrc(tagsOf(exId)[0]);
+const exThumbSrc = exId => exId === "neck_ext" ? "pictures/muscles-small/Neck%20back.webp" : /^neck_/.test(exId) ? "pictures/muscles-small/Neck.webp" : EXMAP[exId] ? "pictures/exercises-small/" + exId + ".webp" : mThumbSrc(tagsOf(exId)[0]);
 function thumbFor(exId) { return '<img class="ti" loading="lazy" decoding="async" alt="" src="' + exThumbSrc(exId) + '">'; }
 function muscleThumb(m) { return '<img class="ti" loading="lazy" decoding="async" alt="" src="' + mThumbSrc(m) + '">'; }
 

@@ -7,7 +7,7 @@
 // Runs again whenever the log changes. Steps, distance and kcal still come from the sample day.
 // =====================================================================================
 const LV_KIND = dk => /^chest/.test(dk) ? "c" : /^back/.test(dk) ? "b" : /^legs/.test(dk) ? "l" : "";
-const LV_THUMB = { c: "r4/t-schest.webp", b: "r4/t-sback.webp", l: "r4/t-slegs.webp", lB: "r4/t-slegs-b.webp" };
+const LV_THUMB = { c: "pictures/workouts-small/chest.webp", b: "pictures/workouts-small/back.webp", l: "pictures/workouts-small/legs-front.webp", lB: "pictures/workouts-small/legs-back.webp" };
 const LV_MUS = { Biceps: "biceps", Calves: "calves", Chest: "chest", Core: "abs", Abs: "abs", Forearms: "forearms", Glutes: "glutes", Hamstrings: "hams", Lats: "lats",
   Quads: "quads", "Rear delts": "reardelts", "Rear Delts": "reardelts", Shoulders: "frontdelts", "Front Delts": "frontdelts", "Side delts": "sidedelts", "Side Delts": "sidedelts",
   Traps: "traps", Triceps: "triceps", "Upper back": "upperback", "Upper Back": "upperback", "Upper Chest": "chest", "Mid Chest": "chest", "Lower Chest": "chest",
@@ -226,8 +226,8 @@ function lvBelow(kind, mus, day) {   // day: only the D list, for that day
   const out = {}, make = r => {
     const ds = day ? [day] : lvRangeDays(r), t = day && day !== N4REAL ? lvDay(day) : LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
     const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
-    if (!NF_DEMO && !ses && !ex) return kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="r6/m-' + mus + '.webp" alt=""></div>' : "";   // 15.27: nothing logged, no list
-    if (kind === "mus") return (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="r6/m-' + mus + '.webp" alt=""></div>' : "")
+    if (!NF_DEMO && !ses && !ex) return kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="pictures/cards/' + mus + '-large.webp" alt=""></div>' : "";   // 15.27: nothing logged, no list
+    if (kind === "mus") return (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="pictures/cards/' + mus + '-large.webp" alt=""></div>' : "")
       + '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
     if (kind === "work") return '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>";
     if (kind === "ex") return '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
