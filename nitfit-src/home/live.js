@@ -26,8 +26,13 @@ function lvDays() {
   });
   return days;
 }
-const lvMins = s => sesMins(s);   // 15.39: first set to last set (sesTime in app/ui.js)
-const lvExName = id => (getEx(id) || {}).n || id;
+// 15.53 (speed): what is worked out from the log is kept until the log changes. LVM.x(key, fn): one answer per key
+const LVM = { e: null, n: -1, s: null, m: {} };
+function lvMemo(k, fn) { if (LVM.e !== EV || LVM.n !== EV.length || LVM.s !== S.sets) { LVM.e = EV; LVM.n = EV.length; LVM.s = S.sets; LVM.m = {}; } const m = LVM.m; return k in m ? m[k] : (m[k] = fn()); }
+// an object whose fields are worked out the first time someone reads them
+function lvLazy(o, k, fn) { Object.defineProperty(o, k, { configurable: true, enumerable: true, get() { const v = fn(); Object.defineProperty(o, k, { configurable: true, enumerable: true, writable: true, value: v }); return v; } }); return o; }
+const lvMins = s => lvMemo("min" + s.id, () => sesMins(s));   // 15.39: first set to last set (sesTime in app/ui.js)
+const lvExName = id => lvMemo("nm" + id, () => (getEx(id) || {}).n || id);
 const lvSesName = s => s.name || (DAYS[s.dayKey] || {}).name || "Workout";
 
 function lvSync() {
@@ -78,20 +83,22 @@ function lvBuckets(mon) {
   const T = N4REAL, td = n4dt(T), w0 = n4add(T, -((td.getDay() + 7 - mon) % 7));
   const week = [...Array(7)].map((_, i) => n4add(w0, i));
   const month = [...Array(30)].map((_, i) => n4add(T, i - 29));
-  const six = n4months(6, mon);
   const y = td.getFullYear(), yr = [...Array(12)].map((_, i) => y + "-" + String(i + 1).padStart(2, "0"));
-  return { T, week, month, six, yr };
+  return lvLazy({ T, week, month, yr }, "six", () => n4months(6, mon));
 }
 // minutes as Apple writes them: 43MIN, 3HR 24MIN, 142HR
 // 15.49: 3H 33M, short enough to stand beside the count
 const n4hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h >= 100 ? n4fmt(Math.round(m / 60)) + "<small>h</small>" : (h ? h + "<small>h</small>" : "") + (r || !h ? (h ? " " : "") + r + "<small>m</small>" : ""); };
 // per page: what a day adds (v), how the heading counts (head), the unit of a bar when you pick it (pu)
-function lvPage(key, unit, dayV, headOf, opts) {
+// 15.53 (speed): every range and every list under a graph is made when it is first opened. Before, all 15 pages with all their
+// lists were made again at each start and after each set, which was most of the wait when the app opened.
+function lvPage(key, unit, dayV0, headOf, opts) {
   const D = LV_D, P = N4P[key]; if (!P || !P.i) return;
+  const DV = {}, dayV = d => d in DV ? DV[d] : (DV[d] = dayV0(d));
   const R = {}, o = opts || {}, avgT = (v, u) => (o.hours && u === "hr" ? v.toFixed(1) + " hr" : o.mins ? v.toFixed(1) + " min" : v.toFixed(1));
   const sum = ds => ds.reduce((a, d) => a + dayV(d), 0), heads = ds => headOf(ds);
   const tm = ds => o.hours ? { side: ["Time", n4hm(sum(ds))] } : {};   // 15.46: the bars are time, so the time stands beside the count
-  const first = Object.keys(D).sort()[0] || N4REAL, avg = (bars, label, u, f0, to0) => {   // f0, to0: only days (or months) that have already happened count
+  const first = Object.keys(D).reduce((a, d) => a && a < d ? a : d, "") || N4REAL, avg = (bars, label, u, f0, to0) => {   // f0, to0: only days (or months) that have already happened count
      const from = f0 != null ? f0 : Math.max(0, bars.findIndex(v => v > 0)); const b = bars.slice(from, to0); const v = b.length ? b.reduce((a, x) => a + x, 0) / b.length : 0; return { v, label, text: avgT(v, u) + " a " + (/^D/.test(label) ? "day" : /^W/.test(label) ? "week" : "month"), from }; };   // 15.52: the number says what it is, "15.7 a week"
   [0, 1].forEach(mon => {
     const B = lvBuckets(mon), sfx = mon ? "_m" : "", T = B.T, td = n4dt(T);
@@ -100,29 +107,29 @@ function lvPage(key, unit, dayV, headOf, opts) {
       if (o.hourFix) o.hourFix(hb, d);
       return lvRange("D", hb, .7, [0, .25, .5, .75, 1], [{ x: 0, t: "12 AM" }, { x: .25, t: "6 AM" }, { x: .5, t: "12 PM" }, { x: .75, t: "6 PM" }],
       [...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)), heads([d]), Object.assign(tm([d]), d === T ? {} : { label: lvDay(d) }, o.pu ? { pu: "min" } : {})); };
-    if (!mon) { R.D = dayR(T); P.i.dayR = dayR; }
+    if (!mon) { lvLazy(R, "D", () => dayR(T)); P.i.dayR = dayR; }
     // W
-    const wv = B.week.map(d => d > T ? 0 : dayV(d));
-    R["W" + sfx] = lvRange("W", wv, .7, [...Array(8)].map((_, i) => i / 7),
+    lvLazy(R, "W" + sfx, () => { const wv = B.week.map(d => d > T ? 0 : dayV(d));
+    return lvRange("W", wv, .7, [...Array(8)].map((_, i) => i / 7),
       B.week.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), B.week.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
       heads(B.week.filter(d => d <= T)),
-      Object.assign(tm(B.week.filter(d => d <= T)), { avg: avg(wv, "Daily average", "min", Math.max(0, B.week.findIndex(d => d >= first)), B.week.indexOf(T) + 1) }, o.pu ? { pu: "min" } : {}));   // 15.37: Average works on W too
+      Object.assign(tm(B.week.filter(d => d <= T)), { avg: avg(wv, "Daily average", "min", Math.max(0, B.week.findIndex(d => d >= first)), B.week.indexOf(T) + 1) }, o.pu ? { pu: "min" } : {})); });   // 15.37: Average works on W too
     // M: the last 30 days
-    const mb = B.month.map(dayV), five = n4five(B.month);
-    R["M" + sfx] = lvRange("M", mb, .66, five.vl, five.xl,
+    lvLazy(R, "M" + sfx, () => { const mb = B.month.map(dayV), five = n4five(B.month);
+    return lvRange("M", mb, .66, five.vl, five.xl,
       B.month.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), heads(B.month),
-      Object.assign(tm(B.month), { avg: avg(mb, "Daily average", "min") }, o.pu ? { pu: "min" } : {}));
+      Object.assign(tm(B.month), { avg: avg(mb, "Daily average", "min") }, o.pu ? { pu: "min" } : {})); });
     // 6M: this month and the five before it, week by week
-    const G = B.six, wb = G.g.map(q => { const ds = q.filter(d => d <= T); const v = sum(ds); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
-    R["6M" + sfx] = lvRange("6M", wb, .66, G.vl, G.xl,
+    lvLazy(R, "6M" + sfx, () => { const G = B.six, wb = G.g.map(q => { const ds = q.filter(d => d <= T); const v = sum(ds); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
+    return lvRange("6M", wb, .66, G.vl, G.xl,
       G.g.map(q => "Week of " + n4dt(q[0]).getDate() + " " + LV_MAB[n4dt(q[0]).getMonth()]), heads(G.g.flat().filter(d => d <= T)),
-      Object.assign(tm(G.g.flat().filter(d => d <= T)), { xs: G.xs, avg: avg(wb, "Weekly average", o.hours ? "hr" : "") }, o.hours ? { pu: "hr" } : {}));
-    if (!mon) {
+      Object.assign(tm(G.g.flat().filter(d => d <= T)), { xs: G.xs, avg: avg(wb, "Weekly average", o.hours ? "hr" : "") }, o.hours ? { pu: "hr" } : {})); });
+    if (!mon) lvLazy(R, "Y", () => {
       const yd = m => Object.keys(D).filter(d => d.slice(0, 7) === m);
       const yb = B.yr.map(m => { const v = sum(yd(m)); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
-      R.Y = lvRange("Y", yb, .62, [...Array(13)].map((_, i) => i / 12), B.yr.map((m, i) => ({ x: i / 12, t: N4MON[i][0] })), B.yr.map((m, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()),
+      return lvRange("Y", yb, .62, [...Array(13)].map((_, i) => i / 12), B.yr.map((m, i) => ({ x: i / 12, t: N4MON[i][0] })), B.yr.map((m, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()),
         heads(B.yr.flatMap(yd)), Object.assign(tm(B.yr.flatMap(yd)), { avg: avg(yb, "Monthly average", o.hours ? "hr" : "", null, td.getMonth() + 1) }, o.hours ? { pu: "hr" } : {}));
-    }
+    });
   });
   P.i.ranges = R; P.i.unit = unit; P.i.avgRanges = ["W", "M", "6M", "Y"];
   if (o.below) { P.i.below = o.below(); P.i.dayBelow = d => o.below(d); }
@@ -216,19 +223,18 @@ N4V.n4mon = () => {
   const _pb = ACT.pageBack; ACT.pageBack = function () { const r = _pb.apply(this, arguments), pg = $("#page");
     if (PAGE && PAGE._y && back(PAGE.kind)) { pg.querySelectorAll(".n4-list").forEach(l => { l.style.contentVisibility = "visible"; }); pg.scrollTop = PAGE._y; } return r; }; }
 function lvBelow(kind, mus, day) {   // day: only the D list, for that day
-  const out = {};
-  (day ? ["D"] : N4RK).forEach(r => {
+  const out = {}, make = r => {
     const ds = day ? [day] : lvRangeDays(r), t = day && day !== N4REAL ? lvDay(day) : LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
     const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
-    if (!NF_DEMO && !ses && !ex) { out[r] = kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="r6/m-' + mus + '.webp" alt=""></div>' : ""; return; }   // 15.27: nothing logged, no list
-    if (kind === "mus") out[r] = (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="r6/m-' + mus + '.webp" alt=""></div>' : "")
+    if (!NF_DEMO && !ses && !ex) return kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="r6/m-' + mus + '.webp" alt=""></div>' : "";   // 15.27: nothing logged, no list
+    if (kind === "mus") return (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="sync" src="r6/m-' + mus + '.webp" alt=""></div>' : "")
       + '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
-    else if (kind === "work") out[r] = '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>";
-    else if (kind === "ex") out[r] = '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
-    else out[r] = '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>" + (ex ? '<h2 class="n4-sh">Sets by exercise</h2><div class="n4-list">' + ex + "</div>" : "");
-  });
-  if (day) return out.D;
-  out.all = out.W; return out;
+    if (kind === "work") return '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>";
+    if (kind === "ex") return '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
+    return '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>" + (ex ? '<h2 class="n4-sh">Sets by exercise</h2><div class="n4-list">' + ex + "</div>" : "");
+  };
+  if (day) return make("D");
+  N4RK.forEach(r => lvLazy(out, r, () => make(r))); return lvLazy(out, "all", () => out.W);
 }
 // 15.39 (Nit, 23 Dec): Sets, Exercises and Workouts opened from a day's Training score page show that day on D, not today.
 // From Home, D is today: what you logged stays until midnight, then it's empty until you train again.
@@ -274,7 +280,7 @@ function lvScale() {
   const Y = mk(yr.map(y => mean(keys.filter(k => k.slice(0, 7) === y))), yr.map((y, i) => ({ x: i / 12, t: N4MON[i][0] })), [...Array(13)].map((_, i) => i / 12), yr.map((y, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()), yr[0] + "-01", td.getMonth() + td.getDate() / new Date(td.getFullYear(), td.getMonth() + 1, 0).getDate());
   Object.assign(R, { W, M, "6M": H, Y }); ["W", "M", "6M"].forEach(k => { R[k + "_m"] = R[k]; });
   P.i.ranges = R; LV_SCALE = M;
-  P.i.below = {}; ["W", "M", "6M", "Y"].forEach(r => { P.i.below[r] = lvWgBelow(r, m, wk, keys); }); P.i.below.all = P.i.below.W;
+  const B = P.i.below = {}; ["W", "M", "6M", "Y"].forEach(r => lvLazy(B, r, () => lvWgBelow(r, m, wk, keys))); lvLazy(B, "all", () => B.W);
 }
 // 15.41 (Nit, 24 Dec): the Change tile and the Food card are gone. Under Average the weigh-ins stand in rows, grouped to fit the
 // range the way Sets does it: a row a day on W, Week 1 to 4 on M, a row a month on 6M and Y. A day opens in Weigh-in.
@@ -408,7 +414,7 @@ w5data = function () {
   const prs = [];
   Object.keys(lifts).forEach(id => { let b = null; lifts[id].forEach(s => { if (!b || s.kg > b.kg || (s.kg === b.kg && s.reps > b.reps)) { if (b) prs.push(Object.assign({ id }, s)); b = s; } }); });
   prs.sort((x, y) => x.d < y.d ? 1 : -1);
-  let streak = 0; const need = brainStreakNeed(); for (let i = weeks.length - 1; i >= 0; i--) { if (weeks[i].n >= need) streak++; else if (i < weeks.length - 1) break; }   // 15.32: a streak week = at least 5 of 6 sessions (T73)
+  let streak = 0; const need = brainStreakNeed(); for (let i = weeks.length - 1; i >= 0; i--) { if (weeks[i].n >= need) streak++; else if (i < weeks.length - 1 && !n7wkoff(weeks[i].s)) break; }   // 15.32: a streak week = at least 5 of 6 sessions (T73)
   const total = weeks.reduce((x, w) => x + w.n, 0);
   return W5D = { key, weeks, lifts, prs, streak, total, first };
 };

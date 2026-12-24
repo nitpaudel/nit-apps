@@ -36,7 +36,7 @@ svg{display:block}
 /* 15.45: every tab keeps its own screen, built and ready, so a tap on the tab bar only swaps them (panes in app/ui.js) */
 .tpark{display:none}
 .tseen .n4-wkb em,.tseen .n4-khr em,.tseen .n4-wkw .n4-wp em{animation:none!important}
-#page{z-index:30;transform:translateX(100%);transition:transform .38s var(--ease);box-shadow:-10px 0 30px rgba(0,0,0,.25)}
+#page{z-index:30;transform:translateX(100%);transition:transform .38s var(--ease);}
 #page.on{transform:none}
 .head{background:var(--top);padding:calc(var(--sat) + 18px) 20px 18px}
 .eyebrow{font-size:12px;letter-spacing:.06em;color:var(--text2);text-transform:uppercase;font-weight:500;margin-bottom:6px}
@@ -621,6 +621,8 @@ body.gpon :is(#main,.tpane),body.gpon .rfm{padding-bottom:420px}
 .kp{transform:translateY(calc(100% + 60px))}
 .kp:not(.on){visibility:hidden;transition:transform .28s var(--ease),visibility 0s .28s}
 .sheet{transform:translateY(calc(100% + 60px))}
+/* 15.53 speed: a closed sheet is not there at all, so its blur is never worked out behind the pages. */
+.sheet:not(.on){visibility:hidden;transition:transform .42s var(--ease),visibility 0s linear .42s}
 .sheet:not(.on){visibility:hidden;transition:transform .42s var(--ease),visibility 0s .42s}
 /* header same colour as the status bar: no second band at the top */
 .head{background:var(--bg)}

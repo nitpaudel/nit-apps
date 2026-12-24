@@ -35,15 +35,6 @@ function n4marks(r, i, avgOn) {
     + (r.line ? '<i class="n4-sd" style="left:' + x + ";bottom:" + y(v) + '"></i>' : "")
     + (r.line && avgOn && r.av && r.av[i] ? '<i class="n4-sd n4-sa" style="left:' + x + ";bottom:" + y(r.av[i]) + '"></i>' : "");
 }
-// 15.52: the reps stand small at their point (× 9), where they fit
-function n4reps(r, b0, top) {
-  let h = "", lx = 2; const n = r.bars.length;
-  for (let i = n - 1; i >= 0; i--) { const v = r.bars[i], x = n4at(r, i), y = (v - b0) / top * 100;
-    if (lx - x < .095) continue; lx = x;
-    const up = [i - 1, i + 1].filter(k => k >= 0 && k < n && Math.abs(n4at(r, k) - x) < .22), low = up.length && up.every(k => r.bars[k] > v);   // in a dip the reps stand under the line
-    h += '<i class="n4-rp" style="left:clamp(13px,' + ((x - (n === 1 ? .035 : 0)) * 100).toFixed(2) + "%,calc(100% - 13px));bottom:calc(" + y.toFixed(2) + "% " + (low ? "- 24px" : "+ 8px") + ')">× ' + r.rp[i] + "</i>"; }
-  return '<div class="n4-rps">' + h + "</div>";
-}
 function n4bars(r, avgOn, pick) {
   // 14.2: drawn like Apple's Steps chart. Grid lines stop where the numbers start, bars have a soft
   // light top, the Average line only covers the time that has data and fades in over grey bars.
@@ -62,7 +53,6 @@ function n4bars(r, avgOn, pick) {
   if (r.avg && !r.line) { const f = r.avg.from || 0, l = (n4at(r, f) - bw / n / 2) * 100;
     h += '<span class="n4-av" style="bottom:' + ((r.avg.v - b0) / top * 100) + "%;left:" + l + '%"><b>' + r.avg.text + "</b></span>"; }
   if (r.empty) h += '<div class="n4-empty">' + r.empty + "</div>";
-  if (r.rp) h += n4reps(r, b0, top);
   h += '<div class="n4-mk">' + (pick != null && !avgOn ? n4marks(r, pick, false) : "") + "</div>";
   h += '</div><div class="n4-xl">';
   (r.xl || []).forEach(s => { h += '<span class="' + (s.c ? "n4-c" : "") + (s.on ? " n4-on" : "") + '" style="left:' + (s.x * 100) + '%">' + s.t + "</span>"; });
@@ -92,9 +82,9 @@ function n4line(r, n, b0, top, pick) {
   if (cy && cy.v && (!at.length || at[0] > 0) && cy.pre) { const q = [X(0), Y(cy.pre)]; P.unshift(q); if (A.length) A.unshift([q[0], A[0][1]]); }
   if (cy && cy.v && P.length && now - P[P.length - 1][0] > 1) { P.push([now, P[P.length - 1][1]]); if (A.length) A.push([now, A[A.length - 1][1]]); }
   const one = P.length === 1; if (one) { const [x, y] = P[0]; P.unshift([Math.max(0, x - 70), y]); }   // 15.40: a single value is a short flat line
-  let h = "";
+  let h = '<div class="n4-lw n4-lm"><div>';
   if (r.fill && at.length > 1) h += '<svg class="n4-lg n4-lf" viewBox="0 0 1000 1000" preserveAspectRatio="none"><defs><linearGradient id="n4lf" x1="0" y1="' + Math.min(...P.map(q => q[1])).toFixed(0) + '" x2="0" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--c)" stop-opacity=".28"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' + n4smooth(P) + " L" + P[P.length - 1][0] + " 1000 L" + P[0][0] + ' 1000 Z"/></svg>';   // 15.38: soft fill under the line, like the graph in Apple's new Health app
-  h += '<svg class="n4-lg" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(P) + '" vector-effect="non-scaling-stroke"/></svg>';
+  h += '<svg class="n4-lg" viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(P) + '" vector-effect="non-scaling-stroke"/></svg></div></div>';
   if (A.length === 1) { A[0][0] = 0; A.push([1000, A[0][1]]); }   // 15.37: one workout in the range still gets its Average line
   if (A.length > 1) h += '<div class="n4-lgav"><svg viewBox="0 0 1000 1000" preserveAspectRatio="none"><path d="' + n4smooth(A) + '" vector-effect="non-scaling-stroke"/></svg></div>';
   return h;
@@ -119,7 +109,7 @@ function n4head(cfg, r, i, avgOn) {
 // ex: { t: the word on the left, bw, sets, by: every point is one set, j: the set that counts }
 function n4exhead(r, i, u) {
   const x = r.ex, j = i != null ? i : x.j != null ? x.j : r.bars.reduce((b, v, k) => v && (b < 0 || v > r.bars[b] || (v === r.bars[b] && x.sets[k].reps >= x.sets[b].reps)) ? k : b, -1), z = x.sets[j];
-  return (z && !x.bw ? '<div class="n4-hd2 n4-hxs"><span>' + (i != null && x.by ? "This set" : "Best set") + "</span><b>" + n4fmt(z.kg) + "<small>kg</small><u>×</u>" + z.reps + "</b></div>" : "")
+  return (z && !x.bw ? '<div class="n4-hd2 n4-hxs' + ((n4fmt(z.kg) + z.reps).length > 5 ? " n4-hxl" : "") + '"><span>' + (i != null && x.by ? "This set" : "Best set") + "</span><b>" + n4fmt(z.kg) + "<small>kg</small><u>×</u>" + z.reps + "</b></div>" : "")
     + "<span>" + (i != null ? r.tips[i] : x.t) + "</span><b>" + (!z ? "0<small>" + u + "</small>" : x.bw ? z.reps + "<small>" + (z.reps === 1 ? "rep" : "reps") + "</small>" : n4fmt(z.kg) + "<small>kg</small>") + "</b>";
 }
 // with Average on, an exercise page writes the average number inside the button, at the end of it: of all points, or the one under the finger
@@ -169,11 +159,12 @@ function vPage4(k) {
   if (k.startsWith("n4x") && !N4P[k]) n4xBuild(k);
   if (N4V[k]) return N4V[k]();   // 14.8: Settings, Customize Dashboard, Body details and their pages
   const P = N4P[k]; if (!P) return "";
-  if (k === "n4score") return n4wrap(k, n4scorePage((PAGE && PAGE.day) || N4TODAY));
+  if (k === "n4score") return n4wrap(k, n4scorePage((PAGE && PAGE.day) || N4TODAY)).replace('class="n4 ', 'class="n4 n4-quiet ');   // 15.53 speed: only the ring moves, once the page has stopped sliding
   if (k === "n4weighin") return n4wrap(k, P.h.replace('<div id="n4wi"></div>', '<div id="n4wi">' + n4wiBody() + "</div>"));
+  N4STILL = true;   // 15.53 speed: a page slides in with its graph finished; only a change of range moves it
   let h = P.h.replace(/NitFit @VER@/g, "NitFit " + APP_VERSION).replace("@WKCARD@", n4wkBody());
   if (P.i) h = h.replace('<div id="app"></div>', n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>");
-  return n4wrap(k, h);
+  N4STILL = false; return n4wrap(k, h);
 }
 // redraw only the part under the switch, so the switch can slide
 function n4redraw() {
@@ -382,7 +373,7 @@ function n4week(iso) {
   for (let i = 0; i < 7; i++) {
     const d = n4add(m0, i), rec = N4DAY[d], fu = d > N4TODAY;
     h += '<button class="n4-swd' + (d === iso ? " n4-on" : "") + (d === N4TODAY ? " n4-td" : "") + (fu || !rec ? " n4-fu" : "") + '"' + (fu || !rec ? "" : ' data-a="n4day" data-d="' + d + '"') + "><b>" + n4wl()[i] + "</b>"
-      + n4dial(40, 8, rec && !fu ? rec.f : 0, "n4-k-score") + "</button>";
+      + n4dial(40, 8, rec && !fu ? rec.f : 0, "n4-k-score" + (n7off(d) ? " n7-gr" : "")) + "</button>";
   }
   return h;
 }
@@ -399,8 +390,8 @@ function n4scorePage(iso) {
   const exd = pl ? '<div class="n4-eb n4-eb0" style="grid-template-columns:repeat(' + pl.x + ',1fr)">' + "<i><em></em></i>".repeat(pl.x) + "</div>" + n4exAxis(pl.x)
     : rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")
     + '</div>' + n4exAxis(rec.x.length) : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
-  return N4P.n4score.h.replace("@TITLE@", n4title(iso)).replace("@WEEK@", n4week(iso)).replace("@DIAL@", n4dial(256, 50, rec.f, "n4-k-score", true))
-    .replace("@SCORE@", Math.round(rec.f * 100)).replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
+  return N4P.n4score.h.replace("@TITLE@", n4title(iso)).replace("@WEEK@", n4week(iso)).replace("@DIAL@", n7off(iso) ? n7gray(256, 50) : n4dial(256, 50, rec.f, "n4-k-score", true))
+    .replace("@SCORE@/100", n7off(iso) ? "Paused" : Math.round(rec.f * 100) + "/100").replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
     .replace("@EXN@", rec.x.length).replace("@EXD@", exd).replace("@KCAL@", n4fmt(rec.k)).replace("@MOVE@", n4move(rec, iso))
     .replace("@STEPS@", n4fmt(rec.st)).replace("@DIST@", (+rec.di).toFixed(2)).replace("@ELEV@", rec.el);
 }
@@ -449,7 +440,7 @@ function n4calHTML() {
     for (let k = 1; k <= n; k++) {
       const iso = n4iso(new Date(y, mo, k)), rec = N4DAY[iso], fu = iso > N4TODAY;
       h += '<button class="n4-cd' + (fu ? " n4-fu" : "") + (iso === N4TODAY ? " n4-td" : "") + (iso === cur ? " n4-cur" : "") + '"' + (rec && !fu ? ' data-a="n4calday" data-d="' + iso + '"' : "")
-        + "><b>" + k + "</b>" + n4calRing(rec && !fu ? rec.f : 0) + "</button>";
+        + "><b>" + k + "</b>" + (n7off(iso) ? n4calRing(0).replace("n4-k-score", "n4-k-score n7-gr") : n4calRing(rec && !fu ? rec.f : 0)) + "</button>";
     }
     h += "</div></section>"; d = new Date(y, mo + 1, 1);
   }

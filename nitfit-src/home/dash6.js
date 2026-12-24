@@ -24,9 +24,11 @@ function n6next() {
 const n6lifts = () => { const L = w5data().lifts || {}; return Object.keys(L).filter(id => L[id].length > 1).sort((a, b) => ((getEx(b) || {}).kind === "c") - ((getEx(a) || {}).kind === "c") || L[b].length - L[a].length); };   // the big lifts first
 function n6lift(c) { const all = n6lifts(); return c.lift && all.includes(c.lift) ? c.lift : all[0] || null; }
 const n6half = v => (Math.round(v * 2) / 2).toString();
+let N6LG = 0;
 function n6line(V) {
+  const gid = "n6lg" + N6LG++;
   const lo = Math.min(...V), hi = Math.max(...V), d = Math.max(hi - lo, hi * .04, 1), P = V.map((v, i) => [2 + i * 134 / (V.length - 1), hi - lo < 1e-6 ? 30 : 52 - (v - lo) / d * 44]), p = n4smooth(P);
-  return '<svg class="n6-ln" viewBox="0 0 138 64" preserveAspectRatio="none"><defs><linearGradient id="n6lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".26"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' + p + ' L136 64 L2 64 Z" fill="url(#n6lg)"/><path d="' + p + '" fill="none" stroke="var(--c)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
+  return '<svg class="n6-ln" viewBox="0 0 138 64" preserveAspectRatio="none"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".26"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' + p + ' L136 64 L2 64 Z" fill="url(#' + gid + ')"/><path d="' + p + '" fill="none" stroke="var(--c)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
 }
 const N6CARD = {
   steps() {

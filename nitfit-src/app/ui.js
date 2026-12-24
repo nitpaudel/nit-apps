@@ -70,12 +70,15 @@ const I = {
 };
 
 // ----- small things -----
-let hapticEl = null;
+// A light tap. iPhone: only a real finger tap on a label with a switch in it plays it (home/haptic.js puts one into everything he can tap).
+// Up to iOS 26.4 a click from code worked too, that is this one, for moments that are not a tap (a card picked up). Newer ones stay silent there.
+let hapticEl = null, HAPTAP = 0;
 function haptic() {
   try {
     if (navigator.vibrate) return navigator.vibrate(8);
-    if (!hapticEl) { hapticEl = document.createElement("input"); hapticEl.type = "checkbox"; hapticEl.setAttribute("switch", ""); hapticEl.style.cssText = "position:absolute;opacity:0;pointer-events:none"; document.body.appendChild(hapticEl); }
-    hapticEl.checked = !hapticEl.checked;
+    if (Date.now() - HAPTAP < 250) return;   // his tap has just played one
+    if (!hapticEl) { hapticEl = document.createElement("label"); hapticEl.setAttribute("aria-hidden", "true"); hapticEl.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden"; hapticEl.className = "hp0"; hapticEl.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(hapticEl); }
+    hapticEl.click();
   } catch (_) {}
 }
 function applyTheme() {
@@ -226,7 +229,7 @@ function paneWarm() {   // build the tabs he is not looking at, one at a time, o
   }, 900);
 }
 function render() {
-  if (!TABSW) PGEN++;
+  if (!TABSW) PGEN++; PGLOOK = !PAGE || LOOKPG.test(PAGE.kind);
   clearWeekCache(); clearDayCache(); blurAll(); if (GP && !SHEET) gpClose();
   if (!isStandalone() && !/dev/.test(location.search)) { $("#main").innerHTML = vInstall(); $("#tabs").hidden = true; return; }
   const m = paneShow(TAB), keep = m.dataset.tab === TAB ? m.scrollTop : (SCROLL[TAB] || 0), ok = TABSW && paneOk(m);
@@ -254,8 +257,12 @@ function renderPage(keepScroll) {
   const on = $("#strip .st.on"); if (on) { const st = $("#strip"); st.scrollLeft = Math.max(0, on.offsetLeft - st.clientWidth / 2 + on.clientWidth / 2); }
   if (K === "log" && setOn("keepAlive")) wakeOn();
 }
-function openPage(p) { if (PAGE) STACK.push(PAGE); else { SCROLL[TAB] = $("#main").scrollTop; $("#page").__slideAt = Date.now(); } PAGE = p; closeSheet(); $("#page").scrollTop = 0; renderPage(); }
-ACT.pageBack = () => { PAGE = STACK.pop() || null; $("#page").scrollTop = 0; renderPage(); if (!PAGE) { const y = $("#main").scrollTop; render(); $("#main").scrollTop = y; } };
+// 15.53 speed: going back to a tab nothing has changed on shows it as it stood, not a new drawing of it (that was the heavy "back": every ring and
+// bar rose again, and all the other tabs were built again too). Only after pages that just show things; settings, plans and the like draw it new.
+const LOOKPG = /^n4(score|sets|ex|workouts|mon|scale|wgrp|lats|sdelts|m_\w+|h_.+)$|^wlog$/; let PGLOOK = true;
+const homeSame = () => { const ok = PGLOOK && paneOk($("#main")) && $("#main").dataset.tab === TAB; PGLOOK = true; return ok; };
+function openPage(p) { if (!LOOKPG.test(p.kind)) PGLOOK = false; if (PAGE) STACK.push(PAGE); else { SCROLL[TAB] = $("#main").scrollTop; $("#page").__slideAt = Date.now(); } PAGE = p; closeSheet(); $("#page").scrollTop = 0; renderPage(); }
+ACT.pageBack = () => { PAGE = STACK.pop() || null; $("#page").scrollTop = 0; renderPage(); if (!PAGE && !homeSame()) { const y = $("#main").scrollTop; render(); $("#main").scrollTop = y; } };
 const nav = (title, right) => '<div class="nav"><button class="back" data-a="pageBack">' + I.back + "</button><h3>" + esc(title) + "</h3>" + (right || '<span style="width:44px"></span>') + "</div>";
 function vInstall() {
   return '<div class="head"><div class="title">NitFit</div></div><div class="body-pad"><div class="card" style="padding:18px;margin-top:16px"><b>Open NitFit from its own icon.</b>'
@@ -2153,7 +2160,7 @@ function lgCore(post) {
 // where the row sits right now, relative to the glass canvas; if it moved since the glass was drawn, redraw first
 function lgSig() { const cap = $("#tabs .tcap"); if (!cap) return ""; return tabBtns().map(b => { const i = b.querySelector(".tic"), l = b.querySelector(".tlb"); return [b.offsetLeft, b.offsetWidth, i.offsetTop, i.offsetLeft, l.offsetTop, l.offsetHeight].join(","); }).join("|") + "|" + cap.offsetWidth + "x" + cap.offsetHeight; }
 function lgOk() { return !!LG.ready; }
-function lgCheck() { if (!LG.ok || LG.run || !LG.ready) return; if (lgSig() !== LG.sig) lgBuild(); }
+function lgCheck() { if (!LG.ok || LG.run || !LG.ready || document.hidden || $("#tabs").hidden) return; if (lgSig() !== LG.sig) lgBuild(); }
 setInterval(lgCheck, 1500);
 function lgMsg(m, transfer) { if (LG.worker) LG.worker.postMessage(m, transfer || []); else if (LG.local) LG.local(m); }
 function lgOnMsg(m) {
@@ -2181,7 +2188,7 @@ function lgInit() {
     if (!done) { const h = lgCore(m => setTimeout(() => lgOnMsg(m), 0)); h({ t: "init", cv }); LG.local = h; LG.mode = "page"; }
     LG.ok = true; lgBuild();
     window.addEventListener("resize", () => lgBuild());
-    if (window.ResizeObserver) new ResizeObserver(() => { if (!LG.run) lgBuild(); }).observe(cap);
+    if (window.ResizeObserver) new ResizeObserver(() => { if (!LG.run && cap.offsetWidth && (!LG.ready || lgSig() !== LG.sig)) lgBuild(); }).observe(cap);   // 15.53 speed: the bar goes away under every page; coming back at the same size it needs no new pictures
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(() => { if (!LG.run && lgSig() !== LG.sig) lgBuild(); }, 400); });
     [600, 1800].forEach(t => setTimeout(() => { if (!LG.run && lgSig() !== LG.sig) lgBuild(); }, t));
     new MutationObserver(() => lgBuild()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
@@ -2262,7 +2269,7 @@ function lgsInit() {
 function lgsOnMsg(m) {
   const seg = LGS.owner;
   lgsDbg(m.t + (m.e ? ":" + m.e : "") + " " + (LGS.w ? "w" : "p"));
-  if (m.t === "ready") { LGS.ready = true; if (seg) seg.classList.add("lgr"); }
+  if (m.t === "ready") { LGS.ready = true; LGS.key = LGS.nkey; if (seg) seg.classList.add("lgr"); }
   else if (m.t === "shown") { if (LGS.run && m.id === LGS.rid && seg) seg.classList.add("lgon"); }
   else if (m.t === "done") { if (m.id !== LGS.rid) return; lgsEnd(); }
   else if (m.t === "error") { console.error("glass switch", m.e); LGS.ok = LGS.ready = false; lgsEnd(); if (seg) seg.classList.remove("lgr"); }
@@ -2288,6 +2295,10 @@ async function lgsBuild(seg) {
   const cvr = cv.getBoundingClientRect(), sc = cvr.width / (W + 2 * M) || 1, cr = { left: cvr.left + M * sc, top: cvr.top + M * sc };
   const dpr = Math.min(3, devicePixelRatio || 1), CW = W + 2 * M, CH = H + 2 * M;
   const off = btns.find(b => !b.classList.contains("on")) || btns[0], txt = getComputedStyle(off).color || "#fff";
+  // 15.53 speed: the switch of the next page mostly looks the same (D W M 6M Y). Then the pictures that are there already are used again
+  LGS.nkey = [lgsSig(seg), dpr, txt, getComputedStyle(seg).backgroundColor, th && getComputedStyle(th).backgroundColor, th && th.offsetHeight, getComputedStyle(off).font].join("~");
+  if (LGS.key === LGS.nkey) { LGS.centers = btns.map(b => b.offsetLeft + b.offsetWidth / 2); LGS.sig = lgsSig(seg); LGS.ready = true; seg.classList.add("lgr"); return; }
+  LGS.key = "";
   // each label's middle, read from the text itself, so the drawn copy sits exactly where the real one does
   const spots = btns.map(b => {
     const rg = document.createRange(); rg.selectNodeContents(b); const r = rg.getBoundingClientRect(), cs = getComputedStyle(b);
@@ -2362,7 +2373,7 @@ function lgsScan() {
 (function lgsBoot() {
   const pg = document.getElementById("page"); if (!pg) return setTimeout(lgsBoot, 300);
   let q = 0; const later = LGS.later = ms => { clearTimeout(q); q = setTimeout(lgsScan, ms); };
-  new MutationObserver(() => later(60)).observe(pg, { childList: true, attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => later(LGS.key ? 60 : 520)).observe(pg, { childList: true, attributes: true, attributeFilter: ["class"] });   // the first pictures are drawn when the page has stopped sliding
   if (window.ResizeObserver) new ResizeObserver(() => later(120)).observe(pg);
   addEventListener("resize", () => later(150));
   new MutationObserver(() => { LGS.sig = ""; later(60); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

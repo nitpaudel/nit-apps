@@ -409,6 +409,19 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
 - One workout: set boxes all one size, three to a row; more than three = the first ones plus the best one, and "+2 sets" opens the rest (`wlSets`, `wlShown`).
 - Calories on the Training score page: one soft light at 7%, before it was two that added up to 28%.
 
+## 15.53 (24 Dec 2026, the final round, part 2: speed, edit like Apple, new cards)
+- **SPEED BEFORE EFFECTS** (Nit: "very, very, very lagging" on his iPhone 13). Rules that must stay: nothing moves inside a page while it slides; slides, lines and stacks move by `transform` and `opacity` only;
+  nothing may run when it can't be seen; read positions first, then write. What was fixed: inside pages, their ranges and lists are made when first opened (`lvLazy`, `lvMemo` in home/live.js, before all 15 were made at every start and after every set);
+  the graph line no longer draws itself for 1.1 s, a page arrives with its graph finished (`N4STILL` in `vPage4`), only a change of range moves it, .34 s (`.n4-lw`, two boxes that slide against each other);
+  going back to Home shows it as it stood (`homeSame()`, `LOOKPG` in app/ui.js); the hundredths clock ran 60 times a second on every page, now only while it is on the page (`iwClk`); a closed sheet is hidden, so its blur costs nothing;
+  the glass pictures of the tab bar and of the D W M 6M Y switch are used again (`LG.sig`, `LGS.key`); `iwStack` reads once and then writes.
+- **Exercise graphs**: no reps on the line in any range, only the line. "Best set" shows kilos and reps of the workout or set under the finger. Workout stack: the words of a card are gone before the card above reaches them.
+- **Hold a card** (home/edit.js): Edit and Hide. Edit opens that kind's own screen at once; a swipe turns the cards round, in 3D and without an end; the card he has says "Previously Added", any other "Swap Current Card". The list behind plus has a circle in every row. "Edit Dashboard" at the end of Home does the same as holding.
+- **Hold Training score** (home/pause.js): Pause Score (For Today, Until Sunday, Until January, Custom up to 90 days) and Change Goal (3 to 7 days a week). Paused days don't count and don't break the streak. Kept in the dashboard settings (`n4.pause`, `n4.goal`), never in the log.
+- **New cards** (home/cards.js, cards.css): Last workout, Workout time, Streak as bars or as the flame, This week's change, weigh-in days, PRs as a gold plate or a list, set sizes, tape for body parts, step goal, distance, bedtime, sleep stages. Steps and sleep cards wait for data. Goal weight and Next up are no longer offered, a card already on Home stays.
+- **Haptics** (home/haptic.js): iPhones only play a tap when a finger touches a real `<label>` with a switch in it, so every button carries a clear one (`.hp`). A label never answers outside its own button. Off with Settings, Vibration.
+- Wobble measured frame by frame from Apple: turn .93 degrees at 3.9 Hz, up and down and sideways about .5 px at 3.5 and 3.8 Hz.
+
 ## 15.52 (24 Dec 2026, the final round, part 1: the pages)
 - **No estimated max anywhere he can see.** Exercise pages (`iwN4Build` in workout/iw.js, now one function, not three layers): one point per workout = the heaviest set of that day (more reps wins a tie), real kilos only. D = the last workout set by set, as the same kind of line (Nit: "a graph, not a bar"). Bodyweight, or an exercise with no kilos logged: most reps. Head = two fields only, Heaviest (page colour) and Best set (white), `n4exhead`; no other words (Nit: "that's it"). Reps stand on the graph where they fit (`n4reps`). Average only on M, 6M, Y and off when the page opens. The Strength card and the card inside a workout use the heaviest set too. The brain still does its own maths in app/.
 - **Any exercise he adds** opens the same page, found by its id (`data-i`), in the colour of the door. No muscle set: the plain body (`mThumbSrc`).

@@ -5,7 +5,7 @@
 // open something from it and put back as it was, at the same spot, with its pictures. While your finger pulls a page away, that same
 // list stands under it (iw.js, "back swipe"; before, that was a third drawing). If something was logged in between, the page is drawn new, as before.
 // =====================================================================================
-const N7KEEP = /^n4(sets|ex|workouts|mon|scale|wgrp|lats|sdelts|steps|sleep|m_\w+|h_.+)$|^wlog$/;
+const N7KEEP = /^n4(score|sets|ex|workouts|mon|scale|wgrp|lats|sdelts|steps|sleep|m_\w+|h_.+)$|^wlog$/;
 const n7ok = p => !!(p && p._dom && p._dom.ev === EV.length && p._dom.gen === PGEN && p._dom.day === today());
 function n7away(pg) {   // the page's own nodes, moved into a layer that looks just like #page
   const h = document.createElement("div"); h.id = "page"; h.className = "scr on pg-under"; h.dataset.c = pg.dataset.c || ""; h.setAttribute("aria-hidden", "true"); h.style.cssText = "z-index:29;box-shadow:none;transition:none";

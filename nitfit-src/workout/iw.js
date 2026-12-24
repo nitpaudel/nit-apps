@@ -1289,11 +1289,11 @@ function iwN4Build(key) {
   const line = (L, at, o) => { if (!L.length) return Object.assign(none("No workouts in this time"), o);
     const B = L.map(best), V = B.map(val), av = iwCentre(V), [lo, hi] = nice(Math.min(...V), Math.max(...V));
     return Object.assign({ kind: "bars", line: true, nodots: true, label: X.t, value: n4fmt(Math.max(...V)), bars: V, xs: L.map(x => at(x.d)), av, mean: V.reduce((a, b) => a + b, 0) / V.length, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6, tips: L.map(x => day1(x.d)),
-      rp: !bw && L.length <= 10 ? B.map(z => z.reps) : null, ex: Object.assign({ sets: B }, X), avg: L.length > 1 ? { v: 0, label: "Average", text: "" } : undefined }, o); };
+      ex: Object.assign({ sets: B }, X), avg: L.length > 1 ? { v: 0, label: "Average", text: "" } : undefined }, o); };
   const R = {}, bl = {}, add = (r, L, at, o) => { R[r] = line(L, at, o); bl[r] = below(L); };
   // D: the last workout, set by set, as the same kind of line (Nit, 24 Dec: "a graph, not a bar"), real kilos only
   { const L = last.sets, V = L.map(val), n = L.length, [lo, hi] = nice(Math.min(...V.filter(Boolean).concat(Math.max(...V))), Math.max(...V));
-    R.D = { kind: "bars", line: true, nodots: true, label: X.t, value: n4fmt(Math.max(...V)), bars: V, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6, vl: [], tips: L.map((z, i) => "Set " + (i + 1)), rp: !bw && n <= 10 ? L.map(z => z.reps) : null, ex: Object.assign({ sets: L, by: 1, j: L.lastIndexOf(best(last)) }, X),
+    R.D = { kind: "bars", line: true, nodots: true, label: X.t, value: n4fmt(Math.max(...V)), bars: V, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi], bw: .6, vl: [], tips: L.map((z, i) => "Set " + (i + 1)), ex: Object.assign({ sets: L, by: 1, j: L.lastIndexOf(best(last)) }, X),
       xl: L.map((z, i) => ({ x: (i + .5) / n, t: (n <= 7 ? "Set " : "") + (i + 1), c: 1 })) }; bl.D = below([last]); }
   const wd = [...Array(7)].map((_, i) => n4add(T, i - 6)), md = [...Array(30)].map((_, i) => n4add(T, i - 29)), from = d => H.filter(x => x.d >= d);
   add("W", from(wd[0]), d => (wd.indexOf(d) + .5) / 7, { xl: wd.map((d, i) => ({ x: i / 7, t: N4WD[n4dt(d).getDay()].slice(0, 3), on: d === T })), vl: [...Array(8)].map((_, i) => i / 7), avg: undefined });
@@ -1708,7 +1708,7 @@ function iwR20Pick(ch, k) {
 
 // ----- History: workouts stack per month like iPhone notifications. Tap a stack and it opens into the
 // full list; Show less folds it back. Scrolling, cards that reach the bottom tuck under each other. -----
-let IWNS = {}, IWNSK = "";
+let IWNS = {}, IWNSK = "", IWSA = null;
 const nsH = (n, open) => open ? n * 74 + (n - 1) * 10 : 74 + 11 * Math.min(n - 1, 2);
 const IWNSCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg>';
 function iwNSPrep(pg) {
@@ -1727,9 +1727,12 @@ function nsToggle(g, open) {
   const l = g.querySelector(".dc-l"), n = +g.dataset.n; if (n < 2) return; IWNS[g.dataset.m] = open;
   g.querySelectorAll(".dc-c").forEach(c => { c.style.transform = ""; c.style.opacity = ""; c.style.zIndex = ""; c.style.removeProperty("--tk"); c.__on = 0; });
   l.style.transform = ""; l.style.opacity = ""; l.__on = 0;
-  g.classList.add("anim"); void g.offsetWidth; g.classList.toggle("cl", !open); l.style.height = nsH(n, open) + "px"; haptic();
-  const t0 = Date.now(), run = () => { iwStack(); if (Date.now() - t0 < 560) requestAnimationFrame(run); }; requestAnimationFrame(run);
-  clearTimeout(g.__t); g.__t = setTimeout(() => { g.classList.remove("anim"); iwStack(); }, 560);
+  // 15.53 speed: the list takes its new height at once and everything under it slides over from where it stood, by transform only.
+  // The words of a card show once it is clear of the one in front, so no text is ever cut in half on the way.
+  const h0 = l.offsetHeight, h1 = nsH(n, open), after = []; for (let e = g.nextElementSibling; e; e = e.nextElementSibling) after.push(e);
+  g.classList.add("anim"); g.classList.toggle("op", open); void g.offsetWidth; g.classList.toggle("cl", !open); l.style.height = h1 + "px"; haptic();
+  if (!n6still()) after.forEach(e => { if (e.animate) e.animate([{ transform: "translateY(" + (h0 - h1) + "px)" }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.3,.85,.35,1)" }); });
+  clearTimeout(g.__t); g.__t = setTimeout(() => { g.classList.remove("anim", "op"); iwStack(); }, 360);
 }
 document.addEventListener("click", e => { const l = e.target.closest && e.target.closest(".ns-g.cl .dc-l"); if (l) nsToggle(l.closest(".ns-g"), true); });
 ACT.nsLess = el => { const g = el.closest(".ns-g"); if (g) nsToggle(g, false); };
@@ -1739,23 +1742,24 @@ function iwStack() {
   // The script only adds the small peek, the narrowing and the fades, which a late frame cannot make jump.
   const pg = $("#page"); if (!pg || !PAGE || !String(PAGE.kind || "").startsWith("n4h_")) return;
   iwNSPrep(pg);
-  const cs = getComputedStyle(document.documentElement), sab = parseFloat(cs.getPropertyValue("--sab")) || 0, sat = parseFloat(cs.getPropertyValue("--sat")) || 0;
-  const gap = Math.max(sab, 14) + 52; pg.style.setProperty("--nsb", gap + "px");
+  if (!IWSA || IWSA.w !== innerWidth || IWSA.h !== innerHeight) { const cs = getComputedStyle(document.documentElement); IWSA = { w: innerWidth, h: innerHeight, sab: parseFloat(cs.getPropertyValue("--sab")) || 0, sat: parseFloat(cs.getPropertyValue("--sat")) || 0 }; }   // 15.53 speed: once, not on every frame of a scroll
+  const sab = IWSA.sab, sat = IWSA.sat, gap = Math.max(sab, 14) + 52; if (pg.__nsb !== gap) { pg.__nsb = gap; pg.style.setProperty("--nsb", gap + "px"); }
   const B = pg.getBoundingClientRect().bottom - gap, top0 = pg.getBoundingClientRect().top, st = pg.scrollTop, P = 84, H = 74; let z = 600;
   const T = top0 + sat + 6;
   const fadeTop = (u, y, h) => { const tp = T - y; if (tp > 0) { u.style.opacity = Math.max(0, 1 - tp / h).toFixed(2); u.__on = 1; return true; } return false; };
-  pg.querySelectorAll(".ns-g").forEach(g => {
-    const cl = g.classList.contains("cl"), anim = g.classList.contains("anim"), l = g.querySelector(".dc-l");
-    const ly = iwOffTop(l, pg) - st + top0;
-    if (cl) { l.style.zIndex = String(z--); if (anim) return; l.style.transform = ""; if (!fadeTop(l, ly, l.offsetHeight) && l.__on) { l.style.opacity = ""; l.__on = 0; } }
+  // 15.53 speed: first read where every list stands, then write. Reading and writing in turns made the phone lay the page out again for each month
+  const G = [...pg.querySelectorAll(".ns-g")].map(g => { const l = g.querySelector(".dc-l"), hd = g.querySelector(".dc-mh"); return { g, l, hd, ly: iwOffTop(l, pg) - st + top0, lh: l.offsetHeight, hb: hd ? hd.getBoundingClientRect().bottom : 0 }; });
+  G.forEach(({ g, l, hd, ly, lh, hb }, gi) => {
+    const cl = g.classList.contains("cl"), anim = g.classList.contains("anim");
+    if (cl) { l.style.zIndex = String(z--); if (anim) return; l.style.transform = ""; if (!fadeTop(l, ly, lh) && l.__on) { l.style.opacity = ""; l.__on = 0; } }
     else [...l.querySelectorAll(".dc-c")].forEach((u, k) => { u.style.zIndex = String(z--); if (anim) return;
       const y = ly + k * P, o = y + H - B;   // where the card would be if it did not stick
       if (o <= 0) { if (fadeTop(u, y, H)) { u.style.transform = ""; u.style.removeProperty("--tk"); return; }
         if (u.__on) { u.style.transform = ""; u.style.opacity = ""; u.style.removeProperty("--tk"); u.__on = 0; } return; }
       const a = Math.min(o / P, 1), b = Math.max(0, Math.min((o - P) / P, 1)), c = Math.max(0, Math.min((o - 2 * P) / (P * .6), 1));
       u.style.transform = "translateY(" + (22 * a + 16 * b).toFixed(1) + "px) scale(" + (1 - .045 * a - .045 * b).toFixed(3) + ")";
-      u.style.opacity = c ? (1 - c).toFixed(2) : ""; u.style.setProperty("--tk", a.toFixed(2)); u.__on = 1; });
-    const hd = g.querySelector(".dc-mh"); if (hd) { const r = hd.getBoundingClientRect(), op = Math.max(0, Math.min(1, (B - 30 - r.bottom) / 30)); hd.style.opacity = op < 1 ? op.toFixed(2) : ""; }
+      u.style.opacity = c ? (1 - c).toFixed(2) : ""; const tk = (gi || k ? Math.round(Math.max(0, Math.min(1, (a - .03) / .22)) * 16) / 16 : 0).toFixed(3);   /* its words are gone before the card above reaches them */ if (u.__tk !== tk || !u.__on) { u.__tk = tk; u.style.setProperty("--tk", tk); } u.__on = 1; });
+    if (hd) { const op = Math.max(0, Math.min(1, (B - 30 - hb) / 30)), o = op < 1 ? op.toFixed(2) : ""; if (hd.style.opacity !== o) hd.style.opacity = o; }
   });
 }
 
@@ -1864,8 +1868,15 @@ Object.assign(I, { more: SF.dots, plus: SF.plus, cal: SF.cal, back: SF.back, x: 
   if (typeof h !== "string") return h; const s = activeSession();
   h = h.replace(/<span id="clock">[^<]*<\/span>/, '<span id="iwclk">' + (s ? iwHund(elapsed(s)) : "00:00.00") + "</span>");
   return h; }; }
-(function iwClk() { const el = document.getElementById("iwclk"); if (el) { const s = activeSession(); if (s) { const t = iwHund(elapsed(s)); if (el.textContent !== t) el.textContent = t; } }
-  requestAnimationFrame(iwClk); })();
+// 15.53 speed: this clock used to run 60 times a second on every page, also with no workout open. Now it runs only while the clock is on the page,
+// and looks the workout up a few times a second instead of on every frame.
+let IWCK = 0;
+function iwClk() { const el = document.getElementById("iwclk"), s = el && activeSession(); if (!s || document.hidden) { IWCK = 0; return; }
+  const at = performance.now(), e0 = elapsed(s), run = !pauseOf(s).at, f = now => { if (!el.isConnected || document.hidden) { IWCK = 0; return void setTimeout(iwClkGo, 0); }
+    const t = iwHund(e0 + (run ? now - at : 0)); if (el.textContent !== t) el.textContent = t; if (now - at > 400) return iwClk(); IWCK = requestAnimationFrame(f); }; IWCK = requestAnimationFrame(f); }
+function iwClkGo() { if (!IWCK && document.getElementById("iwclk")) iwClk(); }
+{ const _rp = renderPage; renderPage = function () { const r = _rp.apply(this, arguments); iwClkGo(); return r; }; }
+document.addEventListener("visibilitychange", iwClkGo);
 
 // ----- the pause card: the screen behind turns black and white; the resume arrow takes the day's colour -----
 const IWPZC = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };

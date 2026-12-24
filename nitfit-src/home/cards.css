@@ -1,0 +1,66 @@
+/* =====================================================================================
+   cards.css (15.53, Nit, 24 Dec 2026): the parts of the new cards (home/cards.js)
+   ===================================================================================== */
+.n4 .n4-dg .n4-big small.lo{text-transform:none;font:500 15px/1 var(--r);margin-left:2.5px;letter-spacing:0}
+.n4 .n7-bar{position:absolute;left:16px;right:16px;bottom:13px;width:calc(100% - 32px);height:auto;overflow:visible}
+.n4 .n7-fl{position:absolute;right:13px;bottom:14px;width:74px;height:auto}
+.n4 .n7-w{width:66px}
+.n4 .n7-ic{display:block;width:44px;height:44px;margin-top:9px;border-radius:50%;background:color-mix(in srgb,var(--c) 20%,#1C1C1E);color:var(--c)}
+.n4 .n7-ic svg{display:block;width:44px;height:44px;padding:4px;box-sizing:border-box}
+.n4 .n7-nm{display:block;margin-top:8px;font:400 16px/20px var(--t);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n4 .n7-ic ~ .n6-t3{margin-top:0}
+/* up and down from the middle: more on top, less below */
+.n4 .n7-ud{position:relative;display:grid;grid-template-columns:repeat(8,1fr);height:68px;margin-top:13px}
+.n4 .n7-ud::before{content:"";position:absolute;left:0;right:0;top:50%;height:.67px;background:#48484A}
+.n4 .n7-ud i{position:relative}
+.n4 .n7-ud em{position:absolute;left:50%;width:8px;margin-left:-4px;border-radius:2.5px;background:var(--c);opacity:.42}
+.n4 .n7-ud .on em{opacity:1}
+/* four weeks of small circles, flat */
+.n4 .n7-dy{display:grid;grid-template-columns:repeat(7,1fr);gap:6.5px 0;margin-top:11px}
+.n4 .n7-dy i{width:12px;height:12px;margin:0 auto;border-radius:50%;box-sizing:border-box;border:1.3px solid rgba(235,235,245,.26)}
+.n4 .n7-dy .y{border:0;background:var(--c)}
+.n4 .n7-dy .t{border:1.6px solid #fff}
+.n4 .n7-dy .f{border:0;background:rgba(235,235,245,.09)}
+.n4 [data-cid="wdays"] .n4-big{color:var(--c)}
+/* rows: a name and its number */
+.n4 .n7-rw{margin-top:11px}
+.n4 .n7-rw span{display:flex;align-items:baseline;justify-content:space-between;gap:6px;height:29px;border-top:.67px solid rgba(235,235,245,.12)}
+.n4 .n7-rw span:first-child{border:0}
+.n4 .n7-rw i{font:400 13px/29px var(--t);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.n4 .n7-rw b{flex:none;font:550 17px/29px var(--r);font-variant-numeric:tabular-nums;color:var(--c)}
+.n4 .n7-rw b small{font:550 .68em/1 var(--r);text-transform:uppercase;margin-left:1px;color:inherit}
+.n4 .n7-rw b small.lo{text-transform:none;font-weight:500;font-size:.74em;margin-left:2px}
+.n4 .n7-rw.l4{margin-top:4px}.n4 .n7-rw.l4 span{height:24px}.n4 .n7-rw.l4 i,.n4 .n7-rw.l4 b{line-height:24px}
+.n4 .n7-rw.l3{margin-top:6px}.n4 .n7-rw.l3 span{height:33px;align-items:center}.n4 .n7-rw.l3 i{font:400 12px/14px var(--t);white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.n4 .n4-dg .n4-big q{quotes:none;text-transform:none;font:400 13px/1 var(--t);color:var(--l2);margin-left:3px;letter-spacing:0;-webkit-text-fill-color:var(--l2)}
+/* the gold plate */
+.n4 .n4-card:has(> .n7-pl){overflow:hidden}
+.n4 .n7-pl{position:absolute;right:-37px;bottom:-37px;width:114px;height:114px}
+.n4 .n7-pt{position:absolute;left:16px;bottom:14px;width:78px}
+.n4 .n7-pt b{display:block;font:600 13px/18px var(--t);color:var(--c)}
+.n4 .n7-pt span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font:400 13px/17px var(--t);color:#fff}
+/* the measuring tape */
+.n4 .n4-card:has(> .n7-tp){overflow:hidden}
+.n4 .n7-tp{position:absolute;left:0;right:0;bottom:24px;height:46px;background:linear-gradient(90deg,color-mix(in oklab,var(--c) 62%,#000),var(--c) 28%,var(--c) 72%,color-mix(in oklab,var(--c) 62%,#000));color:rgba(20,6,10,.88)}
+.n4 .n7-tp svg{position:absolute;left:0;top:0;width:100%;height:44px;overflow:hidden}
+.n4 .n7-tp text{font:650 11.5px var(--r);text-anchor:middle;fill:currentColor}
+.n4 .n7-tp i{position:absolute;left:50%;top:-8px;bottom:-8px;width:2.5px;margin-left:-1.25px;border-radius:2px;background:#fff}
+/* a ring with the number in it */
+.n4 .n7-rg{position:relative;width:100px;height:100px;margin:5px auto 0}
+.n4 .n7-rg svg{width:100px;height:100px;transform:rotate(-90deg)}
+.n4 .n7-rg circle{fill:none;stroke-width:12.5;stroke:color-mix(in srgb,var(--c) 20%,#1C1C1E)}
+.n4 .n7-rg .v{stroke:var(--c);stroke-linecap:round}
+.n4 .n7-rg p{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0}
+.n4 .n7-rg b{font:600 19px/21px var(--r);font-variant-numeric:tabular-nums;color:var(--c)}
+.n4 .n7-rg span{font:400 10.5px/13px var(--t);color:var(--l2)}
+/* from bed to getting up, night by night */
+.n4 .n7-bd{display:grid;grid-template-columns:repeat(7,1fr);height:46px;margin-top:12px}
+.n4 .n7-bd span{position:relative}
+.n4 .n7-bd i{position:absolute;left:50%;width:8px;margin-left:-4px;border-radius:4px;background:var(--c);opacity:.45}
+.n4 .n7-bd .on{opacity:1}
+.n4 .n4-dg .n7-wx{margin-top:0}
+.n4 .n7-sg{margin-top:7px}
+.n4 .n7-sg span{display:grid;grid-template-columns:1fr auto;height:35px;align-content:start}
+.n4 .n7-sg i{font:400 13px/16px var(--t);color:#fff}
+.n4 .n7-sg b{font:550 14px/16px var(--r);font-variant-numeric:tabular-nums;color:var(--c)}
+.n4 .n7-sg em{grid-column:1/3;height:6px;margin-top:5px;max-width:100%;border-radius:3px;background:var(--c);animation:none}

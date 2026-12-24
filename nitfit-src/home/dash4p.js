@@ -5,7 +5,7 @@
 
 // 15.45 (Nit, 24 Dec): only Training score is fixed on top. Under it Sets and Exercises, then Workouts and Weigh-in, and every one of them moves.
 const N4FIX = ["score"], N4DASH0 = N4FIX.concat(["sets", "ex", "work", "weighin", "m-lats", "m-sidedelts", "scale"]), N4LAY = 2;
-const N4KIND = ["work", "ex", "sets", "weighin", "scale", "steps", "sleep", "records", "next", "streak", "strength", "goal"];
+const N4KIND = ["work", "ex", "sets", "weighin", "scale", "steps", "sleep", "records", "next", "streak", "strength", "goal", "last", "time", "wchange", "wdays", "sizes", "stepgoal", "dist", "bedtime", "stages"];
 // Any saved layout, also one from 15.42 or a broken one, becomes a good one when it is read: the fixed cards on top, then his own cards
 // in his own order, each once. The old Morning weigh-in row and the section titles are gone; if the row was his only way to log
 // a weight, the Weigh-in card takes its place.
@@ -33,7 +33,7 @@ function n4c() {   // everything 14.8 keeps, with defaults filled in
   const c = (S.settings && S.settings.n4) || {};
   return {
     prof: Object.assign({ name: "Nit Paudel", user: "nit", goal: "V-taper by July 2027" }, c.prof || {}),
-    dash: n4dash(c.dash, c.meas || N4MEAS0, c.lay), lay: N4LAY, lift: c.lift || "",
+    dash: n4dash(c.dash, c.meas || N4MEAS0, c.lay), lay: N4LAY, lift: c.lift || "", look: c.look && typeof c.look === "object" ? c.look : {}, pause: Array.isArray(c.pause) ? c.pause : [],
     mus: c.mus || ["lats", "sidedelts"], musAsked: !!c.musAsked,
     body: Object.assign({ h: 176, bd: "", sex: "", w0: 0, wg: 72, unit: "in" }, c.body || {}),
     meas: c.meas || N4MEAS0.map(x => Object.assign({}, x)),
@@ -46,7 +46,7 @@ function n4c() {   // everything 14.8 keeps, with defaults filled in
 // 15.44: where the way to the goal starts. Up to 15.43 the app put 63.4 in here by itself, a number he never picked, and saved it
 // together with other settings. So 63.4 only counts when he typed it (w0t). Otherwise it's his first weigh-in. Nothing saved is changed.
 function n4start(c) { const b = c.body, m = n4wmap(), d = Object.keys(m).filter(x => x <= N4TODAY).sort()[0]; return +b.w0 > 0 && (b.w0t || +b.w0 !== 63.4) ? +b.w0 : d ? m[d] : 0; }
-function n4save(patch) { const c = n4c(); Object.assign(c, patch); addEvent("settings.upserted", { n4: c }); }
+function n4save(patch) { const c = n4c(); Object.assign(c, patch); addEvent("settings.upserted", { n4: c }); PGLOOK = false; }
 const n4n = v => Number(v).toLocaleString("en-US");
 const N4BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const N4X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
@@ -84,7 +84,7 @@ function n4hist() {
 
 // ---------- the dashboard, in your order ----------
 // 14.9.2 (Nit): the Training score card follows this week's real days, so on a day with no training yet it reads 0
-function n4weekScore(t) { const d = n4thisWeek(t || N4TODAY).filter(x => x <= N4TODAY && ((N4DAY[x] || {}).s || (x === N4TODAY ? (typeof brainQueue === "function" ? brainQueue(x, 1)[0] : dayKeyFor(x)) : dayKeyFor(x)))); return d.length ? d.reduce((a, x) => a + ((N4DAY[x] || {}).f || 0), 0) / d.length : 0; }   // 15.32: rest days don't pull the week down
+function n4weekScore(t) { const d = n4thisWeek(t || N4TODAY).filter(x => x <= N4TODAY && !n7off(x) && ((N4DAY[x] || {}).s || (x === N4TODAY ? (typeof brainQueue === "function" ? brainQueue(x, 1)[0] : dayKeyFor(x)) : dayKeyFor(x)))); return d.length ? d.reduce((a, x) => a + ((N4DAY[x] || {}).f || 0), 0) / d.length : 0; }   // 15.32: rest days don't pull the week down
 function n4scoreCard(h) {
   const f = n4weekScore();
   return h.replace(/<svg class="dsv[\s\S]*?<\/svg>/, n4dial(108, 21, f, "n4-k-score", true)).replace(/(<b class="n4-cc">)\d+(<i>)/, "$1" + Math.round(f * 100) + "$2");
@@ -120,7 +120,9 @@ function n4layout(h) {
   N4STOCK = stock;
   (typeof N6IDS !== "undefined" && N6IDS || c.dash).forEach(id => { const html = id === "sets" || id === "ex" ? n4dayCard(id) : id === "score" && stock.score ? n4scoreCard(stock.score) : id === "weighin" ? N6CARD.weighin() : stock[id] != null ? stock[id] : n4card(id, c);
     out += html.replace(/^(\s*<(?:a|div|h2)\b)/, '$1 data-cid="' + id + '"'); });
-  return h.slice(0, i + 19) + out + h.slice(j);
+  // 15.53: like Apple's "Edit Summary", at the very end of Home: the door to edit mode, now that holding Training score shows Pause Score and Change Goal
+  let t = h.slice(j); if (typeof N6IDS === "undefined" || !N6IDS) t = t.replace("</div>", '</div><button class="n7-ed" data-a="n4edit">Edit Dashboard</button>');
+  return h.slice(0, i + 19) + out + t;
 }
 function n4wkmini(vals, ti) {
   const mx = Math.max(1, ...vals) * 1.1;
