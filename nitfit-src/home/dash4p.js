@@ -237,8 +237,8 @@ ACT.n4psGo = el => { if (!N4PS) return; haptic(); N4PS.push(el.dataset.v); n4psD
 ACT.n4psBack = () => { if (!N4PS || N4PS.length < 2) return n4psClose(); haptic(); n4psKeep(); N4PS.pop(); n4psDraw(-1); };
 const n4psLeave = f => { const v = N4PS; haptic(); n4psClose(); f(); N4PSRET = PAGE ? v : null; };   // open a page from the sheet
 ACT.n4psPage = el => n4psLeave(() => { const k = el.dataset.k; if (el.dataset.r && N4P[k]) { const st = n4st(k); st.r = el.dataset.r; st.pick = null; } openPage({ kind: k }); });
-ACT.n4psRec = el => n4psLeave(() => ACT.n4exd(el));
-ACT.n4psSes = el => n4psLeave(() => ACT.wlogOpen(el));
+ACT.n4psRec = el => n4psFrom("p", () => n4psLeave(() => ACT.n4exd(el)));
+ACT.n4psSes = el => n4psFrom("l", () => n4psLeave(() => ACT.wlogOpen(el)));
 ACT.n4set = () => n4psLeave(() => openPage({ kind: "n4set" }));
 ACT.n4share = () => {
   const c = n4c(), H = n4hist(), t = c.prof.name + " on NitFit: " + lvPl(finSessions().length, "workout") + ", " + lvPl(H.sets, "set") + ", " + lvPl(H.streak, "week") + " in a row.";

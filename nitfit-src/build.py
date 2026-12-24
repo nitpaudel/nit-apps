@@ -14,7 +14,7 @@ import base64, hashlib, json, os, re, shutil, sys
 src, out = sys.argv[1], sys.argv[2]
 
 # The files share one scope and run from top to bottom, so the order matters.
-SCRIPTS = ["app/data.js", "app/coach.js", "app/brain.js", "app/core.js", "app/ui.js",
+SCRIPTS = ["app/icons.js", "app/data.js", "app/coach.js", "app/brain.js", "app/core.js", "app/ui.js",
            "home/page-shells.js", "home/demo-days.js", "home/dash4.js", "home/dash4p.js", "home/dash4g.js", "home/dash5.js", "home/live.js",
            "workout/iw.data.js", "workout/iw.howto.js", "workout/iw.js",
            "home/dash6.js", "home/cards.js", "home/edit.js", "home/pause.js", "home/weather.js", "home/sun.js", "home/stack.js", "home/haptic.js"]

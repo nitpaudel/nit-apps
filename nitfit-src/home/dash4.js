@@ -688,11 +688,6 @@ ACT.n4wlog = () => {
   haptic(); N4WQ = { wsel: N4TODAY, wv: null };
   openSheet("Morning weigh-in", "", '<div class="n4 n4-shc"><div class="n4-k-weigh n4-wsh">' + n4wset(n4winfo()) + "</div></div>", { ios: true, name: "n4wlog" }); n4wiMount();
 };
-// after a weight is saved, the Weigh-in page shows it straight away
-(function () {
-  const sw = saveWeight; saveWeight = function (v) { const r = sw.apply(this, arguments); if (PAGE && PAGE.kind === "n4weighin") n4wiRedraw(); return r; };
-  const sv = ACT.saveW; if (sv) ACT.saveW = function () { const r = sv.apply(this, arguments); if (PAGE && PAGE.kind === "n4weighin") n4wiRedraw(); return r; };
-})();
 
 // ---------------------------------------------------------------------------
 // 14.6 Exercise detail page (Nit, 13 Dec: progressive overload). Tap an exercise row on the Sets or
