@@ -11,8 +11,6 @@ const n7back = p => n4add(p.b, 1);                                              
 const n7day = d => { const x = n4dt(d); return x.getDate() + " " + N4MON[x.getMonth()]; };
 const n7gray = (size, w) => '<svg class="dsv n4-k-score n7-gr" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + (size - w) / 2 + '" fill="none" stroke="var(--c)" stroke-width="' + w + '"/></svg>';
 function n7set(list) { n4save({ pause: list.slice(-24) }); W5D = null; }
-{ const _sc = n4scoreCard; n4scoreCard = function (h) { const p = n7now(); if (!p) return _sc.apply(this, arguments); const one = p.b === N4REAL;
-  return h.replace(/<svg class="dsv[\s\S]*?<\/svg>/, n7gray(108, 21)).replace(/<div class="n4-rm">[\s\S]*?<\/div>/, '<div class="n4-rm n7-pz"><span>' + (one ? "Paused" : "Paused until") + "</span><b>" + (one ? "Today" : n4dtxt(n7back(p))) + "</b></div>"); }; }
 
 // ---------- the sheet ----------
 const N7I = {

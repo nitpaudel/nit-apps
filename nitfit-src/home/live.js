@@ -14,7 +14,6 @@ const LV_MUS = { Biceps: "biceps", Calves: "calves", Chest: "chest", Core: "abs"
   "Lower Abs": "abs", "Upper Abs": "abs", Obliques: "abs" };
 const LV_SAB = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], LV_MAB = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 let LV_SIG = "";
-const N4PL = { n4lats: N4P.n4lats, n4sdelts: N4P.n4sdelts };
 
 // ---------- the log, one record per day ----------
 function lvDays() {
@@ -66,8 +65,6 @@ function lvSync() {
     const id = byEx[nm][Object.keys(byEx[nm])[0]][0].exId, f = (typeof FOCUS !== "undefined" && FOCUS[id]) || [(getEx(id) || {}).m], mm = {};
     f.forEach((m, i) => { const k = LV_MUS[m]; if (k && mm[k] == null) mm[k] = i ? .5 : 1; }); N4XMUS[nm] = mm;
   });
-  N4XN.length = 0; Object.keys(N4XH).forEach(k => N4XN.push(k));
-  Object.keys(N4P).forEach(k => { if (/^n4x\d/.test(k)) delete N4P[k]; });
   N4HIST = null; W5D = null;
   // 3) the inside pages
   lvPages(D); lvScale();
@@ -93,7 +90,7 @@ const n4hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60;
 // 15.53 (speed): every range and every list under a graph is made when it is first opened. Before, all 15 pages with all their
 // lists were made again at each start and after each set, which was most of the wait when the app opened.
 function lvPage(key, unit, dayV0, headOf, opts) {
-  const D = LV_D, P = N4P[key]; if (!P || !P.i) return;
+  const D = LV_D, P = N4P[key]; 
   const DV = {}, dayV = d => d in DV ? DV[d] : (DV[d] = dayV0(d));
   const R = {}, o = opts || {}, avgT = (v, u) => (o.hours && u === "hr" ? v.toFixed(1) + " hr" : o.mins ? v.toFixed(1) + " min" : v.toFixed(1));
   const sum = ds => ds.reduce((a, d) => a + dayV(d), 0), heads = ds => headOf(ds);
@@ -149,7 +146,7 @@ function lvPages(D) {
   const mw = x => (N4XMUS[lvExName(x.exId)] || {}), r1 = v => Math.round(v * 2) / 2;
   Object.keys(N4MUS).forEach(k => {
     const key = "n4m_" + k, of = d => r1(D[d] ? D[d].sets.reduce((a, x) => a + (brainSetCounts(x) ? (mw(x)[k] || 0) : 0), 0) : 0);   // 15.32: hard sets only (T1)
-    N4P[key] = { h: N4PL.n4lats.h.replace("<h1>Lats</h1>", "<h1>" + N4MUS[k] + "</h1>"), c: N4PL.n4lats.c, i: { unit: "sets", def: "W" } };
+    N4P[key] = n4graph(N4MUS[k], "n4-k-body", "sets");
     lvPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), { hourV: x => brainSetCounts(x) ? (mw(x)[k] || 0) : 0, below: d => lvBelow("mus", k, d) });
   });
 }
@@ -213,7 +210,7 @@ ACT.lvWeek = el => { haptic(); openPage({ kind: "n4mon", wk: +el.dataset.i, w: +
 N4V.n4mon = () => {
   const p = PAGE.w ? "n4workouts" : "n4sets", wk = PAGE.wk != null, ds = wk ? lvWeeks()[PAGE.wk] : lvRangeDays(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m), ses = wk ? lvSes(ds).reverse() : lvSes(ds), x = lvMonSum(ses);
   const v = PAGE.w ? [x.n, "workout"] : [x.sets, "set"];
-  return n4wrap(p, N4P[p].h.replace(/<h1>[^<]*<\/h1>/, "<h1>" + (wk ? "Week " + (PAGE.wk + 1) : N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4)) + "</h1>").replace('<div id="app"></div>',
+  return n4wrap(p, n4shell(lvSpanName(), "n4-glow " + (PAGE.w ? "n4-k-work" : "n4-k-sets"),
     '<div class="n4-hd"><span>' + (PAGE.w ? "Workouts" + (wk ? ", " + lvSpan(ds) : "") : wk ? lvSpan(ds) : "Total") + "</span><b>" + n4fmt(v[0]) + (PAGE.w ? "" : "<small>" + v[1] + (v[0] === 1 ? "" : "s") + "</small>") + "</b></div>"
     + '<h2 class="n4-sh">Workouts</h2><div class="n4-list">' + (ses.map(lvSesRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') + '</div><div style="height:50px"></div>'));
 };
@@ -252,7 +249,7 @@ setInterval(lvNewDay, 20000);
     if (r() < .22) continue; v = Math.round((v + .012 + (r() - .5) * .5) * 10) / 10; N4WT[d] = v; }
 })();
 function lvScale() {
-  const P = N4P.n4scale; if (!P || !P.i) return; const m = n4wmap(), T = N4REAL, td = n4dt(T), mon = n4wsd(), R = {};
+  const P = N4P.n4scale; const m = n4wmap(), T = N4REAL, td = n4dt(T), mon = n4wsd(), R = {};
   const keys = Object.keys(m).filter(k => k <= T).sort(), last = keys[keys.length - 1], lv = last ? m[last] : 0;
   const lbl = last === T ? "Today" : last ? LV_SAB[n4dt(last).getDay()] + " " + n4dt(last).getDate() + " " + LV_MAB[n4dt(last).getMonth()] : "Today";
   const trail = vals => vals.map((v, i) => { if (!v) return 0; const w = vals.slice(Math.max(0, i - 6), i + 1).filter(Boolean); return Math.round(w.reduce((a, b) => a + b, 0) / w.length * 1000) / 1000; });
@@ -293,15 +290,17 @@ ACT.lvWgDay = el => { haptic(); openPage({ kind: "n4weighin", wsel: el.dataset.d
 ACT.lvWgGrp = el => { haptic(); openPage(el.dataset.m ? { kind: "n4wgrp", m: el.dataset.m, r: el.dataset.r } : { kind: "n4wgrp", wk: +el.dataset.i }); };
 N4V.n4wgrp = () => {
   const m = n4wmap(), wk = PAGE.wk != null, ds = wk ? lvWeeks()[PAGE.wk] : (PAGE.r === "Y" ? Object.keys(m) : lvRangeDays("6M")).filter(d => d.slice(0, 7) === PAGE.m && d <= N4REAL), v = lvMean(m, ds);
-  return n4wrap("n4scale", N4P.n4scale.h.replace(/<h1>[^<]*<\/h1>/, "<h1>" + (wk ? "Week " + (PAGE.wk + 1) : N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4)) + "</h1>").replace(/<a class="n4-circ" data-a="n4wlog"[\s\S]*?<\/a>/, '<span class="n4-sp"></span>').replace('<div id="app"></div>',
+  return n4wrap("n4scale", n4shell(lvSpanName(), "n4-glow n4-k-scale n4-scalepg",
     '<div class="n4-hd"><span>' + (wk ? lvSpan(ds) : "Average") + "</span><b>" + (v == null ? "--" : v.toFixed(1)) + "<small>kg" + (wk ? " average" : "") + '</small></b></div><h2 class="n4-sh">Weigh-ins</h2><div class="n4-list">' + lvWgDays(m, ds) + '</div><div style="height:50px"></div>'));
 };
+const lvSpanName = () => PAGE.wk != null ? "Week " + (PAGE.wk + 1) : N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4);   // the title of a page of one week or month
 
 let LV_SCALE = null;
 // the Scale weight card on Home: the last 30 days, drawn from the same numbers as its page
 // 15.43: two small cards and the gap high (370), so the graph is drawn 220 high, not stretched
-function lvScaleCard(html) {
-  const r = LV_SCALE; if (!r) return html;
+function lvScaleCard() {
+  const r = LV_SCALE, card = (label, value, avg, svg) => '<a class="n4-card n4-w2 n4-scw n4-k-scale" data-a="n4go" data-k="n4scale"><b class="n4-ct">Scale weight</b>' + N4CHV + '<span class="n4-cs">Last 30 days</span><div class="n4-scs">'
+    + '<div><span><i class="n4-dot"></i>' + label + '</span><b class="n4-cc">' + value + '<small>kg</small></b></div><div><span><i class="n4-dot n4-g"></i>Average</span><b>' + avg + "<small>kg</small></b></div></div>" + svg + "</a>";
   const nz = r.bars.concat(r.av || []).filter(Boolean), mid = nz.length ? (Math.min(...nz) + Math.max(...nz)) / 2 : 60, half = nz.length ? Math.max(.6, (Math.max(...nz) - Math.min(...nz)) / 2) * 1.12 : 1;   // 15.43: the line uses the whole card
   const X = i => 4 + i * 310 / 29, Y = v => 96 - (v - mid) / half * 84, pts = [], apts = [];
   let prev = null; r.bars.forEach((v, i) => { const u = v || prev; if (u) { pts.push([X(i), Y(u)]); apts.push([X(i), Y(r.av[i] || u)]); prev = u; } });
@@ -311,10 +310,7 @@ function lvScaleCard(html) {
     const one = pts.length ? '<line x1="' + Math.max(4, pts[0][0] - 12).toFixed(1) + '" x2="' + pts[0][0].toFixed(1) + '" y1="' + pts[0][1].toFixed(1) + '" y2="' + pts[0][1].toFixed(1) + '" stroke="var(--c)" stroke-width="2.3" stroke-linecap="round"/>' : "";
     const svg0 = '<svg class="n4-scg" viewBox="0 0 318 220" preserveAspectRatio="none" width="100%" height="220">' + one + tk0
       + '<text x="3.0" y="215" class="n4-sct">' + lab0(0) + '</text><text x="164.3" y="215" class="n4-sct" text-anchor="middle">' + lab0(15) + '</text><text x="315.0" y="215" class="n4-sct" text-anchor="end">' + lab0(29) + "</text></svg>";
-    const av0 = pts.length ? r.value : "--";
-    return html.replace(/<svg class="n4-scg"[\s\S]*?<\/svg>/, svg0)
-      .replace(/(<i class="n4-dot"><\/i>)[^<]*(<\/span><b class="n4-cc">)[\d.-]+/, "$1" + (pts.length ? r.label : "Today") + "$2" + r.value)
-      .replace(/(<i class="n4-dot n4-g"><\/i>Average<\/span><b>)[\d.-]+/, "$1" + av0);
+    return card(pts.length ? r.label : "Today", r.value, pts.length ? r.value : "--", svg0);
   }
   const d = n4smooth(pts), da = n4smooth(apts), avg = Math.round(r.bars.filter(Boolean).reduce((a, b) => a + b, 0) / Math.max(1, r.bars.filter(Boolean).length) * 10) / 10;
   const l = pts[pts.length - 1], mo = [...Array(30)].map((_, i) => n4add(N4REAL, i - 29)), lab = i => n4dt(mo[i]).getDate() + " " + LV_MAB[n4dt(mo[i]).getMonth()];
@@ -323,20 +319,13 @@ function lvScaleCard(html) {
     + '<path d="' + d + " L" + l[0].toFixed(1) + " 192 L" + pts[0][0].toFixed(1) + ' 192 Z" fill="url(#n4scf)"/><path d="' + da + '" fill="none" stroke="rgba(235,235,245,.42)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
     + '<path d="' + d + '" fill="none" stroke="var(--c)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>' + tk
     + '<text x="3.0" y="215" class="n4-sct">' + lab(0) + '</text><text x="164.3" y="215" class="n4-sct" text-anchor="middle">' + lab(15) + '</text><text x="315.0" y="215" class="n4-sct" text-anchor="end">' + lab(29) + "</text></svg>";
-  return html.replace(/<svg class="n4-scg"[\s\S]*?<\/svg>/, svg)
-    .replace(/(<i class="n4-dot"><\/i>)[^<]*(<\/span><b class="n4-cc">)[\d.]+/, "$1" + r.label + "$2" + r.value)
-    .replace(/(<i class="n4-dot n4-g"><\/i>Average<\/span><b>)[\d.]+/, "$1" + avg.toFixed(1));
+  return card(r.label, r.value, avg.toFixed(1), svg);
 }
 
 // ---------- muscle cards: live numbers, and a tap opens that muscle's page ----------
-{ const _ly = n4layout; n4layout = function (h) { h = h.replace(/<!--c:m-[\w-]+-->[\s\S]*?<!--\/c-->/g, "").replace(/(<!--c:scale-->)([\s\S]*?)(<!--\/c-->)/, (_, a, b, c) => a + lvScaleCard(b) + c); return _ly.call(this, lvCal35(h)); }; }
-{ const _cd = n4card; n4card = function (id) { let h = _cd.apply(this, arguments);
-  if (id.startsWith("m-")) h = h.replace('data-a="n4soon"', 'data-a="n4go" data-k="n4m_' + id.slice(2) + '"'); return h; }; }
 // the old sample pages for Lats and Side Delts follow the new ones
-["lats", "sidedelts"].forEach(k => { const o = k === "lats" ? "n4lats" : "n4sdelts"; Object.defineProperty(N4P, o, { configurable: true, enumerable: true, get: () => N4P["n4m_" + k] || N4PL[o], set: v => { N4PL[o] = v; } }); });
 
 // ---------- every Home screen syncs first ----------
-{ const _vd = vDash4; vDash4 = function () { lvSync(); return _vd.apply(this, arguments); }; }
 
 // test only: ?dev&demo=1 shows the sample weeks even on a phone or browser that has real workouts
 // (the log itself is not touched; a normal open always shows the real log)
@@ -347,11 +336,6 @@ function lvScaleCard(html) {
 // The hidden test switch ?demo=1 brings all the samples back. His own saved log is never touched.
 // =====================================================================================
 // the Weigh-in card's 5 weeks of dots, from the real weigh-ins (the builder baked sample dots in)
-function lvCal35(h) {
-  const m = n4wmap(); let c = "";
-  for (let i = 34; i >= 0; i--) { const d = n4add(N4REAL, -i), st = n4wstate(m, d); c += '<i class="' + (st === "up" ? "n4-y" : st === "dn" ? "n4-dn" : st === "td" ? "n4-t" : "") + '"></i>'; }
-  return h.replace(/(<div class="n4-cal35">)[\s\S]*?(<\/div>)/g, "$1" + c + "$2");
-}
 if (!NF_DEMO) {
   Object.keys(N4WT).forEach(k => delete N4WT[k]);
   Object.keys(N4DAY).forEach(d => { Object.assign(N4DAY[d], { k: 0, kt: 0, st: 0, di: 0, el: 0 }); delete N4DAY[d]._kb; });

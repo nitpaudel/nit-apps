@@ -48,9 +48,7 @@ function n4c() {   // everything 14.8 keeps, with defaults filled in
 function n4start(c) { const b = c.body, m = n4wmap(), d = Object.keys(m).filter(x => x <= N4TODAY).sort()[0]; return +b.w0 > 0 && (b.w0t || +b.w0 !== 63.4) ? +b.w0 : d ? m[d] : 0; }
 function n4save(patch) { const c = n4c(); Object.assign(c, patch); addEvent("settings.upserted", { n4: c }); PGLOOK = false; }
 const n4n = v => Number(v).toLocaleString("en-US");
-const N4BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const N4X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-const N4CHV = '<span class="n4-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>';
 const N4CHK = '<svg class="n4-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 // ---------- sample history, read once from the exercise log (N4XH) ----------
@@ -84,11 +82,12 @@ function n4hist() {
 // ---------- the dashboard, in your order ----------
 // 14.9.2 (Nit): the Training score card follows this week's real days, so on a day with no training yet it reads 0
 function n4weekScore(t) { const d = n4thisWeek(t || N4TODAY).filter(x => x <= N4TODAY && !n7off(x) && ((N4DAY[x] || {}).s || (x === N4TODAY ? (typeof brainQueue === "function" ? brainQueue(x, 1)[0] : dayKeyFor(x)) : dayKeyFor(x)))); return d.length ? d.reduce((a, x) => a + ((N4DAY[x] || {}).f || 0), 0) / d.length : 0; }   // 15.32: rest days don't pull the week down
-function n4scoreCard(h) {
-  const f = n4weekScore();
-  return h.replace(/<svg class="dsv[\s\S]*?<\/svg>/, n4dial(108, 21, f, "n4-k-score", true)).replace(/(<b class="n4-cc">)\d+(<i>)/, "$1" + Math.round(f * 100) + "$2");
+function n4scoreCard() {
+  const f = n4weekScore(), p = n7now(), day = p && p.b === N4REAL;   // p: the score is paused
+  return '<a class="n4-card n4-ring n4-k-score n4-w2" data-a="n4go" data-k="n4score"><b class="n4-ct">Training score</b>' + N4CHV + '<div class="n4-rw"><div class="n4-rd">' + (p ? n7gray(108, 21) : n4dial(108, 21, f, "n4-k-score", true)) + "</div>"
+    + (p ? '<div class="n4-rm n7-pz"><span>' + (day ? "Paused" : "Paused until") + "</span><b>" + (day ? "Today" : n4dtxt(n7back(p))) + "</b></div>"
+      : '<div class="n4-rm"><span>This week</span><b class="n4-cc">' + Math.round(f * 100) + "<i>/100</i></b></div>") + "</div></a>";
 }
-let N4STOCK = {};
 // 14.9: Sets and Exercises cards are drawn live, so the week follows "Week starts on" and a tap on a day shows that day
 const N4DSEL = { sets: null, ex: null };
 function n4dayBody(kind, still) {
@@ -111,18 +110,8 @@ function n4dayRedraw(kind) { $$('.n4-dcard[data-c="' + kind + '"] .n4-dcb').forE
 ACT.n4dbar = el => { const k = el.dataset.c, i = +el.dataset.i; N4DSEL[k] = N4DSEL[k] === i ? null : i; haptic(); n4dayRedraw(k); };
 ACT.n4dcard = el => { const k = el.dataset.c; if (N4DSEL[k] != null) { N4DSEL[k] = null; haptic(); n4dayRedraw(k); return; } openPage({ kind: "n4" + k }); };
 
-function n4layout(h) {
-  const i = h.indexOf('<div class="n4-dg">'), j = h.indexOf("<!--end-->"); if (i < 0 || j < 0) return h;
-  const inner = h.slice(i + 19, j), stock = {};
-  inner.replace(/<!--c:([\w-]+)-->([\s\S]*?)<!--\/c-->/g, (_, id, html) => { stock[id] = html; return ""; });
-  const c = n4c(); let out = "";
-  N4STOCK = stock;
-  (typeof N6IDS !== "undefined" && N6IDS || c.dash).forEach(id => { const html = id === "sets" || id === "ex" ? n4dayCard(id) : id === "score" && stock.score ? n4scoreCard(stock.score) : id === "weighin" ? N6CARD.weighin() : stock[id] != null ? stock[id] : n4card(id, c);
-    out += html.replace(/^(\s*<(?:a|div|h2)\b)/, '$1 data-cid="' + id + '"'); });
-  // 15.53: like Apple's "Edit Summary", at the very end of Home: the door to edit mode, now that holding Training score shows Pause Score and Change Goal
-  let t = h.slice(j); if (typeof N6IDS === "undefined" || !N6IDS) t = t.replace("</div>", '</div><button class="n7-ed" data-a="n4edit">Edit Dashboard</button>');
-  return h.slice(0, i + 19) + out + t;
-}
+// the cards of Home, in his order. n4dash() makes that order from what is saved
+const n4cards = (ids, c) => ids.map(id => n4card(id, c).replace(/^(\s*<(?:a|div)\b)/, '$1 data-cid="' + id + '"')).join("");
 function n4wkmini(vals, ti) {
   const mx = Math.max(1, ...vals) * 1.1;
   return '<div class="n4-wk"><div class="n4-wp">' + vals.map(v => "<i>" + (v ? '<em style="height:' + Math.round(v / mx * 100) + '%"></em>' : "") + "</i>").join("")
@@ -132,18 +121,20 @@ function n4thisWeek(t) { const m0 = n4mon0(t || N4TODAY); return [...Array(7)].m
 function n4sleep(d) { if (d > N4TODAY) return 0; const gs = typeof n4ghDay === "function" && n4ghDay(d); if (gs && gs.sl) return gs.sl / 60; let a = (+d.replace(/-/g, "") * 7919) >>> 0; a = (a * 1664525 + 1013904223) >>> 0; return 6.1 + (a / 4294967296) * 2.1; }
 // 15.44: the card's number is read from the page it opens, so the two can't differ
 function n4musWk(k) { const P = N4P["n4m_" + k], R = P && P.i.ranges; return R ? +((R[n4c().wkStart === "mon" ? "W_m" : "W"] || {}).value) || 0 : 0; }
+// One card, by its id: "m-lats" sets for a muscle, "b-waist" a body size, anything else is drawn by N6CARD (home/dash6.js, cards.js).
+// N6SMP: on the add screens a card without data shows an example number
+const N4SIZES = { waist: 30.7, chest: 39.5, arms: 14.2, shoulders: 47, thighs: 22.4, calves: 14.6 };
 function n4card(id, c) {
-  const card = (k, act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + (sub ? '<span class="n4-cs">' + sub + "</span>" : "") + inner + "</a>";
+  if (N6CARD[id]) return N6CARD[id](c);
+  const card = (act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins n4-k-body" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + '<span class="n4-cs">' + sub + "</span>" + inner + "</a>";
+  const pic = src => '<img class="n4-bodyc" src="' + src + '" alt="">', big = v => '<b class="n4-big n4-cc">' + v + "</b>";
   if (id.startsWith("m-")) {
-    const k = id.slice(2), n = n4fmt(n4musWk(k));
-    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "This week", '<img class="n4-bodyc" src="pictures/cards/' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
+    const k = id.slice(2), n = n4musWk(k);
+    return card(n6go("n4m_" + k), N4MUS[k] || k, "This week", pic(n4cpic(k)) + big(!n && N6SMP ? 9 : n4fmt(n)));
   }
-  if (id.startsWith("b-")) {
-    const m = c.meas.find(x => x.id === id.slice(2)); if (!m) return "";
-    return card("n4-k-body", 'data-a="n4go" data-k="n4body"', esc(m.n), "Latest", '<img class="n4-bodyc" src="' + n4cpic(N4PART[m.p] ? m.p : "waist") + '" alt=""><b class="n4-big n4-cc">'
-      + (m.v ? (+m.v).toFixed(1) : "--") + (m.v ? "<small>" + c.body.unit + "</small>" : "") + "</b>");
-  }
-  return "";
+  const m = c.meas.find(x => "b-" + x.id === id); if (!m) return "";
+  const v = +m.v || 0, smp = !v && N6SMP ? N4SIZES[m.id] || 31 : 0, num = big((v ? v.toFixed(1) : smp || "--") + (v || smp ? '<small class="lo">' + c.body.unit + "</small>" : ""));
+  return card(n6go("n4body"), esc(m.n), "Latest", (v || smp) && n7look(id, c) === "tape" ? num + n7tape(v || smp, c.body.unit) : pic(n4cpic(N4PART[m.p] ? m.p : "waist")) + num);
 }
 
 // ---------- 15.42 Profile (Nit, 24 Dec: "completely new, like Apple's"): Apple's Account sheet ----------
@@ -158,6 +149,7 @@ function n4avatar(size) {
   const c = n4c(), av = S.settings.avatar, ini = (c.prof.name.trim().slice(0, 2) || "N").toUpperCase();   // "NI", as before
   return '<span class="n4-pav" style="width:' + size + "px;height:" + size + "px;font-size:" + Math.round(size * .4) + 'px">' + (av ? '<img src="' + av + '" alt="">' : esc(ini)) + "</span>";
 }
+const n4face = () => n4avatar(44).replace(/^<span class="n4-pav"[^>]*>|<\/span>$/g, "");   // the same without its round frame
 const n4dtxt = d => { const x = n4dt(d); return x.getDate() + " " + N4MON[x.getMonth()].slice(0, 3) + (x.getFullYear() !== n4dt(N4TODAY).getFullYear() ? " " + x.getFullYear() : ""); };
 const n4wkOf = k => { const a = n4add(n4mon0(N4TODAY), -7 * k); return [...Array(7)].map((_, i) => n4add(a, i)); };   // 0 = this week, 1 = last week
 const n4done = ses => ses.filter(s => sessionSets(s.id).length);
@@ -258,7 +250,7 @@ ACT.n4share = () => {
 const N4V = {};
 function n4openSheet(t, sub, html, opts) { openSheet(t, sub, '<div class="n4 n4-shc">' + html + "</div>", opts); }
 function n4pg(k, title, body, right) {
-  return '<div class="n4 n4-spg" data-n4="' + k + '"><div class="n4-nav"><a class="n4-circ" data-a="pageBack" aria-label="Back">' + N4BACK + "</a><h1>" + title + "</h1>" + (right || '<span class="n4-sp"></span>') + "</div>" + body + '<div style="height:50px"></div></div>';
+  return '<div class="n4 n4-spg" data-n4="' + k + '">' + n4nav(title, right) + body + '<div style="height:50px"></div></div>';
 }
 const n4row = (t, val, act, opt) => { opt = opt || {};
   return "<" + (act ? 'button data-a="' + act + '"' + (opt.attr || "") : "div") + ' class="n4-sr' + (opt.blue ? " n4-blue" : "") + '"><span class="n4-st">' + t + (opt.sub ? "<small>" + opt.sub + "</small>" : "") + "</span>"

@@ -6,7 +6,6 @@
 // =====================================================================================
 
 // ---------- 1) the new cards ----------
-let N6IDS = null, N6SMP = false;                   // draw these cards instead of his own, with example numbers where he has none
 const n6C = (k, act, t, sub, inner, more) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + t + "</b>" + N4CHV + '<span class="n4-cs">' + sub + "</span>" + inner + (more || "") + "</a>";
 const n6n = (v, u) => '<b class="n4-big n4-cc">' + v + (u ? "<small>" + u + "</small>" : "") + "</b>";
 const n6hm = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + "<small>h</small> " + m % 60 + "<small>m</small>"; };
@@ -30,6 +29,12 @@ function n6line(V) {
   return '<svg class="n6-ln" viewBox="0 0 138 64" preserveAspectRatio="none"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".26"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' + p + ' L136 64 L2 64 Z" fill="url(#' + gid + ')"/><path d="' + p + '" fill="none" stroke="var(--c)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
 }
 const N6CARD = {
+  score: () => n4scoreCard(), sets: () => n4dayCard("sets"), ex: () => n4dayCard("ex"), scale: () => lvScaleCard(),
+  work: () => '<div class="n4-card n4-mini n4-ins n4-k-work n4-wkcard" data-a="n4wkcard"><b class="n4-ct">Workouts</b>' + N4CHV.replace('">', '" data-a="n4go" data-k="n4workouts">') + n4wkBody(N6SMP || N6PIC) + "</div>",
+  weighin() {   // the sky is drawn in home/sun.js
+    const w = n4wmap()[N4TODAY], on = w != null || N6SMP;
+    return '<a class="n4-card n4-mini n4-ins n4-k-weigh n6-wi" data-a="n4go" data-k="n4weighin">' + n6sky("card", on) + '<b class="n4-ct">Weigh-in</b>' + N4CHV + '<span class="n4-cs">Today</span>' + (on ? n6n((w == null ? 60.9 : w).toFixed(1), "kg") : '<b class="n4-big n6-ny">Not yet</b>') + "</a>";
+  },
   steps() {
     const st = d => (N4DAY[d] || {}).st || 0, has = Object.keys(N4DAY).some(d => N4DAY[d].st > 0), k = "n4-k-steps", a = n6go("n4steps");
     if (!has && N6SMP) return n6C(k, a, "Steps", "Today", n6n("6,240"), n6wk((d, i) => N6SW[i]));
@@ -40,22 +45,11 @@ const N6CARD = {
     if (!has && N6SMP) return n6C(k, a, "Sleep", "Last night", n6n(n6hm(7.2)), n6wk((d, i) => N6SL[i]));
     return has ? n6C(k, a, "Sleep", "Last night", n6n(v ? n6hm(v) : "--"), n6wk(n4sleep)) : n6C(k, a, "Sleep", "Last night", n6no("Shows up here once your Fitbit is linked"));
   },
-  records() {
-    const r = n4recs()[0], k = "n4-k-rec", card = (kg, n, d) => n6n(kg, "kg") + '<span class="n6-t2">' + n + '</span><span class="n6-t3">' + d + "</span>";
-    if (!r) return N6SMP ? n6C(k, "", "PRs", "Newest", card("42.5", "Romanian deadlift", "Today, +2.5 kg")) : n6C(k, n6go("n4workouts"), "PRs", "Newest", n6no("Your first record shows up here"));
-    let pv = 0; (N4XH[r.n] || []).forEach(([d, s]) => { if (d < r.d) s.split(",").forEach(x => { pv = Math.max(pv, +x.split("x")[0]); }); });
-    return n6C(k, 'data-a="n6recs"', "PRs", "Newest", card(n4fmt(r.kg), esc(r.n), (r.d === N4TODAY ? "Today" : n4dtxt(r.d)) + (pv ? ", +" + n4fmt(r.kg - pv) + " kg" : "")));
-  },
   next() {
     const q = n6next(), k = "n4-k-work"; if (!q) return n6C(k, n6go("n4workouts"), "Next up", "Plan", n6no("Your next workout shows up here"));
     const P = [DAYS[q.dk].name].concat(DAYS[q.dk].full ? DAYS[q.dk].full.split(" + ").map(x => x.replace(/ [ABC]$/, "")) : []), it = planFor(q.dk), sets = it.reduce((a, x) => a + (x.n || x.sets || 0), 0), pic = { c: "chest", b: "lats", l: "quads" }[LV_KIND(q.dk)] || "chest";
     return n6C(k, 'data-a="n6next"', "Next up", q.when, n6n(esc(P[0])) + (P.length > 1 ? '<span class="n6-nx">' + esc(P.slice(1).join(", ")) + "</span>" : ""),
       '<img class="n4-bodyc n6-nb" src="pictures/cards/' + pic + '.webp" alt=""><span class="n6-ft">' + lvPl(it.length, "exercise") + "<br>" + lvPl(sets, "set") + "</span>");
-  },
-  streak() {
-    const w = w5data(), need = brainStreakNeed(), W = (w.weeks || []).slice(-12), n = w.streak, box = [...Array(12 - W.length)].map(() => "").concat(W.map((x, i) => x.n >= need ? "y" : i === W.length - 1 ? "t" : ""));
-    const L = !n && N6SMP ? ["", "", "", "y", "y", "y", "y", "y", "y", "y", "y", "t"] : box;
-    return n6C("n4-k-work", n6go("n4workouts"), "Streak", "Full weeks in a row", n6n(!n && N6SMP ? 8 : n), '<div class="n6-bx">' + L.map(x => '<i class="' + (x ? "n6-" + x : "") + '"></i>').join("") + "</div>");
   },
   strength(c) {
     const id = n6lift(c), k = "n4-k-rec"; if (!id) return N6SMP ? n6C(k, "", "Strength", "Back squat", n6n("92", "kg"), n6line([80, 81, 84, 84, 87, 86, 90, 92])) : n6C(k, n6go("n4workouts"), "Strength", "Heaviest set", n6no("Do a lift twice and its line starts here"));
@@ -70,8 +64,6 @@ const N6CARD = {
     return n6C(k, n6go("n4scale"), "Goal weight", "Now", n6n(N.toFixed(1), "kg"), '<span class="n6-lf">' + (f >= 1 || !left ? "You made it" : n4fmt(left) + " kg to go") + '</span><div class="n6-pb"><i style="width:' + Math.max(4, f * 100).toFixed(1) + '%"></i></div><div class="n6-px"><span>' + n4fmt(W) + "</span><span>" + n4fmt(G) + "</span></div>");
   },
 };
-{ const _cd = n4card; n4card = function (id, c) { if (N6CARD[id]) return N6CARD[id](c || n4c()); let h = _cd.apply(this, arguments);
-  if (N6SMP) h = h.replace(/(<b class="n4-big n4-cc">)(0|--)(<small|<\/b>)/, "$1" + (id.startsWith("m-") ? 9 : { waist: 30.7, chest: 39.5, arms: 14.2, shoulders: 47, thighs: 22.4, calves: 14.6 }[id.slice(2)] || 31) + "$3"); return h; }; }
 ACT.n6next = () => { const q = n6next(); if (q) openPage({ kind: "preview", dayKey: q.dk, tone: "l" }); };
 // Weigh-in: its card is drawn in home/sun.js
 
@@ -82,7 +74,7 @@ Object.assign(IWFROM, N6T); IWTEAL.splice(0, 3, ...N6T.x);
 function n6tone(P) {
   if (!P) return null; if (P.tone) return P.tone; const k = String(P.kind || "");
   if (k === "n4sets") return "s"; if (k === "n4ex") return "x"; if (k === "n4workouts") return "l"; if (k === "n4score") return "w"; if (k === "n4mon") return P.w ? "l" : "s";
-  if (/^n4(m_|lats|sdelts)/.test(k)) return "m"; if (/^n4(scale|wgrp)/.test(k)) return "k"; if (k === "n4weighin") return "b";
+  if (/^n4m_/.test(k)) return "m"; if (/^n4(scale|wgrp)/.test(k)) return "k"; if (k === "n4weighin") return "b";
   const m = /^n4h_.+__([wlsxmkpb])$/.exec(k); return m ? m[1] : null;
 }
 // a page that is about to open takes the tone of the one it is opened from
@@ -112,12 +104,9 @@ const n6dye = (h, P) => { const t = P && N6T[P.tone]; return t ? h.replace(/--d1
 // Scale weight opens a day in Weigh-in, its + the ruler and its calendar: all stay red
 const n6red = () => { const k = (PAGE || {}).kind; return n6tone(PAGE) === "k" && /^n4(scale|wgrp|weighin)$/.test(k); };
 const n6redden = h => n6red() ? h.replace(/class="([^"]*n4-k-weigh[^"]*)"/g, 'class="$1" style="--c:var(--c-scale)"') : h;
-{ const _wc = n4wcalHTML; n4wcalHTML = function () { return n6redden(_wc.apply(this, arguments)); }; }
 ACT.n6recs = () => n4psOpen(["rec"]);   // PRs opens the list of records, so the card's record is its first row
 
 // ---------- 3) Steps and Sleep get their own pages, in their own colour ----------
-N4P.n4steps = { h: N4P.n4ex.h.replace("n4-k-ex", "n4-k-steps").replace("<h1>Exercises</h1>", "<h1>Steps</h1>"), c: N4P.n4ex.c, i: { unit: "steps", def: "W", rk: ["W", "M", "6M", "Y"], ranges: {} } };
-N4P.n4sleep = { h: N4P.n4ex.h.replace("n4-k-ex", "n4-k-sleep").replace("<h1>Exercises</h1>", "<h1>Sleep</h1>"), c: N4P.n4ex.c, i: { unit: "", def: "W", rk: ["W", "M", "6M", "Y"], ranges: {} } };
 function n6page(key, of, fmt, what, how) {
   const P = N4P[key], R = {}, T = N4REAL, has = Object.keys(N4DAY).some(d => d <= T && of(d) > 0), mean = ds => { const v = ds.filter(d => d <= T).map(of).filter(x => x > 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
   [0, 1].forEach(mon => {
@@ -132,5 +121,4 @@ function n6page(key, of, fmt, what, how) {
   });
   P.i.ranges = R; P.i.below = { all: has ? "" : '<div class="n6-hw"><b>' + what + "</b><p>" + how + "</p></div>" };
 }
-if (typeof LV_TITLE !== "undefined") { const _hd = n4head; n4head = function () { return _hd.apply(this, arguments).replace(/(\d+)h (\d+)m/, "$1<small>h</small> $2<small>m</small>"); }; }
 // Weigh-in: home/sun.js. Press and hold, edit mode, the Edit sheet and Add a Card: home/edit.js (15.48).

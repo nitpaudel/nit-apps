@@ -102,6 +102,7 @@ function n4head(cfg, r, i, avgOn) {
   const la = avgOn && r.line && r.av ? r.av.filter(Boolean).pop() : 0;   // 15.48: with Average on, its number stands on the right in the colour of its line
   if (la) return "<div class=\"n4-hd2 n4-hda\"><span>Average</span><b>" + f(i != null && r.av[i] ? r.av[i] : la) + (u ? "<small>" + u + "</small>" : "") + "</b></div><span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
   const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : "";   // 15.46: what the bars show, when that is not what is counted
+  if (cfg === N4P.n4sleep.i) val = val.replace(/(\d+)h (\d+)m/, "$1<small>h</small> $2<small>m</small>");
   return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
 // 15.52 (Nit: "keep heaviest and best sets, that's it"): the head of an exercise page has two fields. Left the heaviest weight in the page's colour, right that
@@ -132,28 +133,15 @@ function n4seg(k) {
   return '<div class="n4-seg" style="grid-template-columns:repeat(' + rk.length + ',1fr)"><i class="n4-th" style="width:calc((100% - 4px) / ' + rk.length + ');transform:translateX(' + (i * 100) + '%)"></i>'
     + rk.map(x => '<button data-a="n4r" data-r="' + x + '"' + (x === st.r ? ' class="on"' : "") + ' style="font-weight:' + (x === st.r ? 600 : 500) + '">' + x + "</button>").join("") + "</div>";
 }
-function n4wrap(k, body) { return '<div class="n4 ' + (N4P[k].c || "") + '" data-n4="' + k + '">' + body + "</div>"; }
 // Home tab
+// ---------- the Home tab ----------
 function vDash4() {
-  let h = n4layout(N4P.n4dash.h);   // 14.8: your card order from Customize Dashboard
-  h = h.replace(/(<a class="n4-avatar"[^>]*>)NI<\/a>/, (_, a) => a + n4avatar(44).replace(/^<span class="n4-pav"[^>]*>|<\/span>$/g, "") + "</a>");
-  // 14.5 Morning weigh-in row: today's weight and how it moved, or a Log button when it is not in yet
-  const t = today(), w = S.weights[t];
-  let sub, rv;
-  if (w) {
-    const m = n4wmap(), pk = n4wprev(m, t), kg = +w.kg, df = pk ? Math.round((kg - m[pk]) * 10) / 10 : null;
-    const when = pk === n4add(t, -1) ? "yesterday" : "last time";
-    sub = df == null ? "Logged today" : df > 0 ? "Up " + df.toFixed(1) + " kg from " + when : df < 0 ? "Down " + (-df).toFixed(1) + " kg from " + when : "Same as " + when;
-    rv = '<b class="n4-cc">' + kg.toFixed(1) + "<small>kg</small></b>" + N4RCH;
-  } else { sub = "Not logged yet today"; rv = '<span class="n4-wlog">Log</span>'; }
-  h = h.replace("@WSUB@", sub).replace("@WRV@", rv).replace("@WKCARD@", n4wkBody());
-  // real things that still have to work: a workout in progress, and a storage warning
-  let live = "";
-  if (storageBroken) live += '<div class="d2bk"><i></i>' + esc(storageBroken) + "</div>";
-  if (0 && activeSession()) live += '<button class="d2p press" data-a="resume"><div class="m"><b>' + esc(activeSession().name) + "</b><span>Workout in progress</span></div><em>Resume</em></button>";
-  if (live) h = h.replace('<div class="n4-dpad">', '<div class="n4-dpad"><div class="n4-live">' + live + "</div>");
-  return n4wrap("n4dash", h);
+  lvSync(); const c = n4c();
+  return n4wrap("n4dash", '<div class="n4-dhead"><h1 class="n4-lt">Dashboard</h1><a class="n4-avatar" data-a="n4acct" aria-label="Profile">' + n4face() + '</a></div><div class="n4-dpad">'
+    + (storageBroken ? '<div class="n4-live"><div class="d2bk"><i></i>' + esc(storageBroken) + "</div></div>" : "")
+    + '<div class="n4-dg">' + n4cards(c.dash, c) + '</div><button class="n7-ed" data-a="n4edit">Edit Dashboard</button></div>');   // the button is like Apple's "Edit Summary"
 }
+const n4wrap = (k, body, cls) => '<div class="n4' + (cls ? " " + cls : "") + '" data-n4="' + k + '">' + body + "</div>";
 // pages opened from the Home tab
 // The HTML of a page opened from the Home tab, by its name
 function vPage4(k) {
@@ -161,17 +149,16 @@ function vPage4(k) {
   if (k === "n4sleep") n6page(k, n4sleep, v => { const m = Math.round(v * 60); return Math.floor(m / 60) + "h " + m % 60 + "m"; }, "No sleep yet", "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself.");
   if (k.startsWith("n4h_")) iwN4Build(k);
   lvSync();
-  if (k.startsWith("n4x") && !N4P[k]) n4xBuild(k);
   return n6pageTone(k, vPage4plain(k));
 }
 function vPage4plain(k) {
   if (N4V[k]) return N4V[k]();   // Settings, Body details and their pages
-  const P = N4P[k]; if (!P) return "";
-  if (k === "n4score") return n4wrap(k, n4scorePage(PAGE.day || N4TODAY)).replace('class="n4 ', 'class="n4 n4-quiet ');   // speed: only the ring moves, once the page has stopped sliding
-  if (k === "n4weighin") return n4wrap(k, P.h.replace('<div id="n4wi"></div>', '<div id="n4wi">' + n4wiBody() + "</div>"));
+  if (k === "n4score") return n4wrap(k, n4scorePage(PAGE.day || N4TODAY), "n4-quiet");   // speed: only the ring moves, once the page has stopped sliding
+  if (k === "n4weighin") return n4wrap(k, '<div class="n4-pg n4-k-weigh n4-wipg"><div class="n4-snav">' + n4backBtn + '<div class="n4-tt">Weigh-in</div></div><div id="n4wi">' + n4wiBody() + "</div></div>");
+  if (!N4P[k]) return "";
   N4STILL = true;   // speed: a page slides in with its graph finished; only a change of range moves it
-  const h = P.i ? P.h.replace('<div id="app"></div>', n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>") : P.h;
-  N4STILL = false; return n4wrap(k, h);
+  const graph = n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>";
+  N4STILL = false; return n4wrap(k, N4P[k].h.replace('<div id="app"></div>', graph));
 }
 // redraw only the part under the switch, so the switch can slide
 function n4redraw() {
@@ -191,7 +178,7 @@ function n4redraw() {
 ACT.n4go = el => {
   const k = el.dataset.k;
   if (!PAGE && k === "n4body") return openPage({ kind: k, tone: "m" });
-  if (PAGE && PAGE.kind === "n4score" && /^n4(sets|ex|workouts|m_\w+|lats|sdelts)$/.test(k)) {   // from a day of Training score: open on that day
+  if (PAGE && PAGE.kind === "n4score" && /^n4(sets|ex|workouts|m_\w+)$/.test(k)) {   // from a day of Training score: open on that day
     const st = n4st(k), r0 = st.r; st.r = "D"; st.pick = null; return openPage({ kind: k, day: PAGE.day || N4REAL, _r0: r0 });
   }
   openPage({ kind: k });
@@ -406,11 +393,20 @@ function n4scorePage(iso) {
   const exd = pl ? '<div class="n4-eb n4-eb0" style="grid-template-columns:repeat(' + pl.x + ',1fr)">' + "<i><em></em></i>".repeat(pl.x) + "</div>" + n4exAxis(pl.x)
     : rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")
     + '</div>' + n4exAxis(rec.x.length) : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
-  return N4P.n4score.h.replace("@TITLE@", n4title(iso)).replace("@WEEK@", n4week(iso)).replace("@DIAL@", n7off(iso) ? n7gray(256, 50) : n4dial(256, 50, rec.f, "n4-k-score", true))
-    .replace("@SCORE@/100", n7off(iso) ? "Paused" : Math.round(rec.f * 100) + "/100").replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
-    .replace("@EXN@", rec.x.length).replace("@EXD@", exd).replace("@KCAL@", n4fmt(rec.k)).replace("@MOVE@", n4move(rec, iso))
-    .replace("@STEPS@", n4fmt(rec.st)).replace("@DIST@", (+rec.di).toFixed(2)).replace("@ELEV@", rec.el);
+  const off = n7off(iso), card = (k, title, val, inner) => '<a class="n4-card n4-mini n4-k-' + k + '" data-a="n4go" data-k="n4' + k + '"><b class="n4-ct">' + title + "</b>" + N4CHV + '<span class="n4-cs">' + n4dayword(iso) + '</span><b class="n4-big n4-cc">' + val + "</b>" + inner + "</a>";
+  const line = (title, val, unit) => '<span class="n4-bl">' + title + '</span><b class="n4-bn n4-q">' + val + (unit ? "<i>" + unit + "</i>" : "") + "</b>";
+  return '<div class="n4-snav">' + n4backBtn + '<div class="n4-tt">' + n4title(iso) + '</div><div class="n4-caps"><i data-a="n4cal" aria-label="Calendar">' + N4SI.cal + '</i><i data-a="n4share" aria-label="Share">' + N4SI.share + "</i></div></div>"
+    + '<div class="n4-swk n4-k-score">' + n4week(iso) + '</div><div id="n4day" class="n4-dayb"><div class="n4-sbig">' + (off ? n7gray(256, 50) : n4dial(256, 50, rec.f, "n4-k-score", true)) + "</div>"
+    + '<div class="n4-two n4-scw2 n4-k-score"><div><span class="n4-bl">Training score</span><b class="n4-bn n4-cc">' + (off ? "Paused" : Math.round(rec.f * 100) + "/100") + "</b></div></div>"
+    + '<div class="n4-sg"><div class="n4-g2">' + card("sets", "Sets", rec.s, body) + card("ex", "Exercises", rec.x.length, exd) + "</div></div>"
+    + '<div class="n4-blk n4-kopen n4-k-move">' + n4move(rec, iso) + "</div>"
+    + '<div class="n4-two"><div class="n4-k-steps">' + line("Steps", n4fmt(rec.st)) + '</div><div class="n4-k-dist">' + line("Distance", (+rec.di).toFixed(2), "KM") + "</div></div>"
+    + '<div class="n4-two n4-one n4-k-elev"><div>' + line("Elevation gain", rec.el, "M") + '</div></div><div style="height:40px"></div></div>';
 }
+const N4SI = {
+  cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke-width="2"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H18"/></svg>',
+};
 // go to another day. dir: -1 = an earlier day (slides in from the left), 1 = a later day
 function n4goDay(iso, dir) {
   if (!PAGE || PAGE.kind !== "n4score" || !N4DAY[iso] || iso > N4TODAY) return;
@@ -630,9 +626,12 @@ function n4wscale() {   // the way to Scale weight, with its last 30 days as a l
   return '<a class="n4-card n4-wca n4-k-scale" data-a="n4go" data-k="n4scale">' + N4WGO + '<b class="n4-ct">Scale weight</b><span class="n4-cs">' + (y === N4TODAY || !y ? "Today" : y === n4add(N4TODAY, -1) ? "Yesterday" : n4dt(y).getDate() + " " + N4MON[n4dt(y).getMonth()].slice(0, 3)) + '</span><b class="n4-big">' + (y ? m[y].toFixed(1) : "--") + "<small>kg</small></b>"
     + '<svg class="n4-wsv" viewBox="0 0 130 44" preserveAspectRatio="none">' + (P.length ? '<path d="' + n4smooth(P) + '" vector-effect="non-scaling-stroke"/>' : "") + '</svg><div class="n4-wmx"><span>' + n4dt(ds[0]).getDate() + " " + N4MON[n4dt(ds[0]).getMonth()].slice(0, 3) + "</span><span>Today</span></div></a>";
 }
-const n4wset = I => '<div class="n4-wih" data-w="ih">' + n4whero(I) + "</div>" + n4wruler() + '<div data-w="ib">' + n4wbtn(I) + "</div>";
+const n4wset = (I, sky, ask) => (sky || "") + '<div class="n4-wih' + (sky ? " n6-wh" : "") + '" data-w="ih">' + n4whero(I) + "</div>" + n4wruler() + '<div data-w="ib">' + n4wbtn(I) + "</div>" + (ask || "");
+// the Weigh-in page: the sky with the weight on it, the ruler and Save, the week, the month. Opened from Scale weight it is red and has no sky
 function n4wiBody() {
-  return n4wset(n4winfo()) + '<div class="n4-card n4-wwk"><div class="n4-wkh" id="n4wkh">' + n4wkhead() + '</div><div class="n4-wks" id="n4wks">' + "<section></section>".repeat(n4wweeks()) + '</div></div><div class="n4-wtw"><div id="n4wmo">' + n4wmonth() + "</div>" + n4wscale() + "</div>";
+  const sky = n6red() ? "" : '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 376, up: 128 }) + "</div>";
+  setTimeout(n6wget, 900);
+  return n4wset(n4winfo(), sky, sky && n6wask()) + '<div class="n4-card n4-wwk"><div class="n4-wkh" id="n4wkh">' + n4wkhead() + '</div><div class="n4-wks" id="n4wks">' + "<section></section>".repeat(n4wweeks()) + '</div></div><div class="n4-wtw"><div id="n4wmo">' + n4wmonth() + "</div>" + n4wscale() + "</div>";
 }
 // put the ruler on a weight: at once, or gliding there (fast, then a soft settle, no bounce)
 function n4wgo(v, now) {
@@ -643,7 +642,12 @@ function n4wgo(v, now) {
   const step = t => { const dt = t0 ? Math.min(48, t - t0) : 16; t0 = t; x += (to - x) * (1 - Math.exp(-dt / 85)); if (Math.abs(to - x) < .6) return done(); sc.scrollLeft = x; R.raf = requestAnimationFrame(step); };
   R.raf = requestAnimationFrame(step);
 }
-function n4wtop() { const I = n4winfo(), h = n4wq("[data-w=ih]"), b = n4wq("[data-w=ib]"); if (h) h.innerHTML = n4whero(I); const n = n4wbtn(I); if (b && b._h !== n) { b.innerHTML = n; b._h = n; } return I; }
+function n4wtop() {
+  const I = n4winfo(), h = n4wq("[data-w=ih]"), b = n4wq("[data-w=ib]"), sky = $("#page .n6-spage"), n = n4wbtn(I);
+  if (h) h.innerHTML = n4whero(I); if (b && b._h !== n) { b.innerHTML = n; b._h = n; }
+  if (sky) sky.classList.toggle("n6-on", n6lit());
+  return I;
+}
 // the ruler moved under his finger: the number and the picked day's level follow live, nothing is saved until he taps Save
 function n4wscroll() {
   const sc = n4wq("[data-w=rs]"), R = N4WR; if (!sc || !R || R.auto || !n4won()) return;
@@ -696,65 +700,6 @@ ACT.n4wlog = () => {
 // Exercises page: a graph of the heaviest weight each session (reps for body-weight moves), with
 // D W M 6M Y, and every session below with each set's weight and reps. Sample data: N4XH.
 // ---------------------------------------------------------------------------
-const N4XN = Object.keys(N4XH);
-const n4xSets = str => str.split(",").map(x => { const p = x.split("x"); return { kg: +p[0], r: +p[1] }; });
-function n4xNice(lo, hi, step) {
-  const span = hi - lo, pad = Math.max(step, span * .2); let a = Math.floor((lo - pad) / step) * step, b = Math.ceil((hi + pad) / step) * step;
-  if (a < 0) a = 0; if (((b - a) / step) % 2) b += step; return [a, b];
-}
-function n4xBuild(k) {
-  const name = N4XN[+k.slice(3)]; if (!name) return;
-  const hist = N4XH[name].map(([d, s]) => ({ d, sets: n4xSets(s) })).filter(x => x.d <= N4TODAY);
-  const bw = hist.every(x => x.sets.every(z => !z.kg)), unit = bw ? "reps" : "kg";
-  const top = x => bw ? Math.max(...x.sets.map(z => z.r)) : Math.max(...x.sets.map(z => z.kg));
-  const best = x => { let b = x.sets[0]; x.sets.forEach(z => { if (bw ? z.r > b.r : z.kg > b.kg || z.kg === b.kg && z.r > b.r) b = z; }); return b; };
-  const step = bw ? 1 : Math.min(...hist.map(top).map((v, i, a) => i ? Math.abs(v - a[i - 1]) : 99).filter(v => v > 0).concat([2.5]));
-  const by = {}; hist.forEach(x => { by[x.d] = x; });
-  const fmtD = d => { const t = n4dt(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3); };
-  const setTxt = z => (bw ? "Body weight" : n4fmt(z.kg) + " kg") + " × " + z.r;
-  // every session; "New best" when it beat every session before it
-  let run = -1; const isPB = {}; hist.forEach(x => { const t = top(x); if (t > run && run >= 0) isPB[x.d] = true; run = Math.max(run, t); });
-  const sessRows = list => list.slice().reverse().slice(0, 12).map(x => {
-    const vol = x.sets.reduce((a, z) => a + z.kg * z.r, 0);
-    return '<div class="n4-xs"><div class="n4-xsh"><b>' + fmtD(x.d) + "</b>" + (isPB[x.d] ? '<em>New PR</em>' : "") + "<span>" + x.sets.length + " sets" + (bw ? "" : " · " + n4fmt(vol) + " kg") + "</span></div>"
-      + x.sets.map((z, i) => '<div class="n4-xsr"><i>' + (i + 1) + "</i><b>" + (bw ? "Body weight" : n4fmt(z.kg) + "<small>kg</small>") + "</b><span>" + z.r + " reps</span></div>").join("") + "</div>";
-  }).join("");
-  const tiles = (a, b) => '<div class="n4-xtl"><div><span>' + a[0] + "</span><b>" + a[1] + "</b></div><div><span>" + b[0] + "</span><b>" + b[1] + "</b></div></div>";
-  const below = (list, shown) => {
-    if (!list.length) return '<h2 class="n4-sh">Sessions</h2><p class="n4-xno">No sessions in this time.</p>';
-    const f = list[0], l = list[list.length - 1], ch = top(l) - top(f), bs = list.map(best).reduce((a, z) => (bw ? z.r > a.r : z.kg > a.kg || z.kg === a.kg && z.r > a.r) ? z : a);
-    const chTxt = list.length < 2 ? "First session" : ch > 0 ? "+" + n4fmt(ch) + " " + unit : ch < 0 ? "−" + n4fmt(-ch) + " " + unit : "Same";
-    return tiles(["Top set", setTxt(bs)], [list.length < 2 ? "Progress" : "Since " + fmtD(f.d).slice(4), chTxt]) + '<h2 class="n4-sh">Sessions</h2>' + sessRows(shown || list);
-  };
-  // the graph for each range
-  const slot = (days, tips, xl, vl, bwid) => {
-    const bars = days.map(g => { let m = 0; g.forEach(d => { if (by[d]) m = Math.max(m, top(by[d])); }); return m; });
-    const got = bars.filter(v => v), [lo, hi] = got.length ? n4xNice(Math.min(...got), Math.max(...got), step) : [0, 10];
-    const list = hist.filter(x => x.d >= days[0][0] && x.d <= days[days.length - 1][days[days.length - 1].length - 1]);
-    return { kind: "bars", line: true, label: "Heaviest", value: got.length ? n4fmt(Math.max(...got)) : "0", bars, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi],
-      bw: bwid, xl, vl, tips, empty: got.length ? undefined : "No sessions in this time", _list: list };
-  };
-  const day = d => [d], wk0 = n4mon0(N4TODAY), R = {};
-  // D: the last session, one bar per set (its reps), the weight on the tip
-  const last = hist[hist.length - 1], ls = last.sets, mr = Math.max(...ls.map(z => z.r)), mx = mr <= 8 ? 8 : mr <= 12 ? 12 : 16;
-  R.D = { kind: "bars", label: last.d === N4TODAY ? "Today" : "Last session, " + fmtD(last.d), value: bw ? String(mr) : n4fmt(top(last)), bars: ls.map(z => z.r), max: mx, ticks: [0, mx / 2, mx], bw: .5, pu: "reps",
-    tips: ls.map((z, i) => "Set " + (i + 1) + (bw ? "" : ", " + n4fmt(z.kg) + " kg")), xl: ls.map((z, i) => ({ x: i / ls.length, t: "Set " + (i + 1) })), vl: ls.map((z, i) => i / ls.length).concat([1]), _list: [last] };
-  const wd = [...Array(7)].map((_, i) => n4add(wk0, i));
-  R.W = slot(wd.map(day), wd.map(fmtD), wd.map((d, i) => ({ x: i / 7, t: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i], on: d === N4TODAY })), [...Array(8)].map((_, i) => i / 7), .62);
-  const md = [...Array(30)].map((_, i) => n4add(N4TODAY, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === n4wsd() ? i : -1).filter(i => i >= 0);
-  R.M = slot(md.map(day), md.map(fmtD), n4five(md).xl, n4five(md).vl, .66);
-  const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));
-  const w6 = weeks(26, wk0), f6 = w6.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w6[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0);
-  R["6M"] = slot(w6, w6.map(w => "Week of " + fmtD(w[0]).slice(4)), f6.map(i => ({ x: i / 26, t: N4MON[n4dt(w6[i][6]).getMonth()][0] })), f6.map(i => i / 26).concat([1]), .66);
-  const wy = weeks(53, wk0), fy = wy.map((w, i) => i === 0 || n4dt(w[6]).getMonth() !== n4dt(wy[i - 1][6]).getMonth() ? i : -1).filter(i => i > 0);
-  R.Y = slot(wy, wy.map(w => "Week of " + fmtD(w[0]).slice(4)), fy.map(i => ({ x: i / 53, t: N4MON[n4dt(wy[i][6]).getMonth()][0] })), fy.map(i => i / 53).concat([1]), .66);
-  R["6M"].nodots = R.Y.nodots = true;
-  const bl = {}; N4RK.forEach(r => { bl[r] = below(R[r]._list); delete R[r]._list; });
-  // D: the last session against the one before it
-  if (hist.length > 1) bl.D = below([hist[hist.length - 2], last], [last]);
-  const h = N4P.n4ex.h.replace("n4-k-ex", "n4-k-ex n4-xpg").replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(name) + "</h1>");
-  N4P[k] = { h, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: [], below: bl, def: "M" } };
-}
 
 // ---------------------------------------------------------------------------
 // 14.6 Weigh-in page: the calendar and share buttons, like the Training score page.
@@ -774,9 +719,9 @@ function n4wcalHTML() {
     }
     h += "</div></section>"; d = new Date(y, mo + 1, 1);
   }
-  return '<div class="n4 n4-calov" id="n4cal"><div class="n4-calsh n4-k-weigh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
+  return n6redden('<div class="n4 n4-calov" id="n4cal"><div class="n4-calsh n4-k-weigh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
-    + '<div class="n4-calwk">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>";
+    + '<div class="n4-calwk">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>");
 }
 ACT.n4wcal = () => {
   if ($("#n4cal")) return; haptic();

@@ -2741,116 +2741,20 @@ let lastDay = today();
 document.addEventListener("visibilitychange", () => { if (document.visibilityState !== "visible") return; if (today() !== lastDay) { lastDay = today(); render(); } if (KV.token) syncNow(); if (REST) paintRest(); });
 }
 boot();
+const N4BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const N4CHV = '<span class="n4-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>';
+const N4PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+const n4backBtn = '<a class="n4-circ" data-a="pageBack" aria-label="Back">' + N4BACK + "</a>";
+const n4nav = (title, right) => '<div class="n4-nav">' + n4backBtn + "<h1>" + title + "</h1>" + (right || '<span class="n4-sp"></span>') + "</div>";
+const n4shell = (title, cls, body, right, style) => '<div class="n4-pg ' + cls + '"' + (style ? ' style="' + style + '"' : "") + ">" + n4nav(title, right) + (body || '<div id="app"></div>') + "</div>";
+const n4graph = (title, cls, unit, more, right) => ({ h: n4shell(title, "n4-glow " + cls, "", right), i: Object.assign({ unit, def: "W", ranges: {} }, more) });
 const N4P = {
-n4dash: {
-c: "",
-i: null,
-h: '<div class="n4-dhead"><h1 class="n4-lt">Dashboard</h1><a class="n4-avatar" data-a="n4acct" aria-label="Profile">NI</a></div><div class="n4-dpad">' +
-'<div class="n4-dg"><!--c:score-->' +
-'<a class="n4-card n4-ring n4-k-score n4-w2" data-a="n4go" data-k="n4score"><b class="n4-ct">Training score</b><span class="n4-chev">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>' +
-'<div class="n4-rw"><div class="n4-rd">' +
-'<svg class="dsv n4-k-score" data-f="0.80000" data-off="75.664" data-rot="274.170" width="108" height="108" viewBox="0 0 108 108"><circle cx="54" cy="54" r="43.50" fill="none" stroke="var(--trk)" stroke-width="21"/><circle class="arc" cx="54" cy="54" r="43.50" fill="none" stroke="var(--c)" stroke-width="21" stroke-linecap="round" stroke-dasharray="273.319" stroke-dashoffset="273.319" transform="rotate(-76.1700 54 54)" style="transition:stroke-dashoffset .9s cubic-bezier(.25,.46,.2,1)"/><g class="dbg" style="transform-origin:54px 54px;transition:transform .9s cubic-bezier(.25,.46,.2,1)"><g transform="translate(54 10.50) scale(1.105)"><g class="n4-pop"><path d="M-4.4 0h7.6M0.2 -3.4L3.6 0L0.2 3.4" fill="none" stroke="#000" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/></g></g></g></svg></div>' +
-'<div class="n4-rm"><span>This week</span><b class="n4-cc">80<i>/100</i></b></div></div></a><!--/c--><!--c:sets-->' +
-'<a class="n4-card n4-mini n4-k-sets" data-a="n4go" data-k="n4sets"><b class="n4-ct">Sets</b><span class="n4-chev">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span><span class="n4-cs">This week</span><b class="n4-big n4-cc">119</b>' +
-'<div class="n4-wk">' +
-'<div class="n4-wp"><i><em style="height:64%"></em></i><i><em style="height:73%"></em></i><i><em style="height:82%"></em></i><i><em style="height:91%"></em></i><i><em style="height:68%"></em></i><i><em style="height:86%"></em></i><i><em style="height:77%"></em></i></div>' +
-'<div class="n4-wx"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span class="n4-on">S</span><span>S</span></div></div></a><!--/c-->' +
-'<!--c:ex--><a class="n4-card n4-mini n4-k-ex" data-a="n4go" data-k="n4ex"><b class="n4-ct">Exercises</b><span class="n4-chev">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span><span class="n4-cs">This week</span><b class="n4-big n4-cc">37</b>' +
-'<div class="n4-wk">' +
-'<div class="n4-wp"><i><em style="height:91%"></em></i><i><em style="height:76%"></em></i><i><em style="height:76%"></em></i><i><em style="height:91%"></em></i><i><em style="height:76%"></em></i><i><em style="height:76%"></em></i><i><em style="height:76%"></em></i></div>' +
-'<div class="n4-wx"><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span class="n4-on">S</span><span>S</span></div></div></a><!--/c-->' +
-'<!--c:weigh-->' +
-'<a class="n4-card n4-row n4-wrow n4-k-weigh n4-w2" data-a="n4wlog"><span class="n4-wl"><b class="n4-ct">Morning weigh-in</b><span class="n4-wsub">@WSUB@</span></span><span class="n4-rv">@WRV@</span></a><!--/c-->' +
-'<!--c:work-->' +
-'<div class="n4-card n4-mini n4-ins n4-k-work n4-wkcard" data-a="n4wkcard"><b class="n4-ct">Workouts</b><span class="n4-chev" data-a="n4go" data-k="n4workouts">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>@WKCARD@</div><!--/c-->' +
-'<!--c:weighin--><a class="n4-card n4-mini n4-ins n4-k-weigh" data-a="n4go" data-k="n4weighin"><b class="n4-ct">Weigh-in</b><span class="n4-chev">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span><span class="n4-cs">Last 5 weeks</span>' +
-'<div class="n4-cal35"><i class="n4-y"></i><i class="n4-dn"></i><i class="n4-dn"></i><i class="n4-y"></i><i class="n4-dn"></i><i class="n4-y"></i><i class="n4-y"></i><i class="n4-dn"></i><i class="n4-dn"></i><i class="n4-y"></i><i class="n4-y"></i><i class="n4-y"></i><i class="n4-y"></i><i class="n4-dn"></i><i class=""></i><i class=""></i><i class=""></i><i class="n4-dn"></i><i class="n4-y"></i><i class="n4-y"></i><i class=""></i><i class=""></i><i class="n4-y"></i><i class="n4-dn"></i><i class="n4-y"></i><i class="n4-dn"></i><i class="n4-y"></i><i class="n4-y"></i><i class="n4-dn"></i><i class="n4-dn"></i><i class="n4-y"></i><i class="n4-dn"></i><i class="n4-y"></i><i class="n4-y"></i><i class="n4-dn"></i></div></a><!--/c-->' +
-'<!--c:m-lats--><a class="n4-card n4-mini n4-ins n4-k-body" data-a="n4go" data-k="n4lats"><b class="n4-ct">Lats</b><span class="n4-chev">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span><span class="n4-cs">Last 7 days</span><img class="n4-bodyc" src="pictures/cards/lats.webp" alt=""><b class="n4-big n4-cc n4-lo">8<small>sets</small></b></a><!--/c-->' +
-'<!--c:m-sidedelts--><a class="n4-card n4-mini n4-ins n4-k-body" data-a="n4go" data-k="n4sdelts"><b class="n4-ct">Side Delts</b><span class="n4-chev">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span><span class="n4-cs">Last 7 days</span><img class="n4-bodyc" src="pictures/cards/sidedelts.webp" alt=""><b class="n4-big n4-cc n4-lo">9<small>sets</small></b></a><!--/c-->' +
-'<!--c:scale--><a class="n4-card n4-w2 n4-scw n4-k-scale" data-a="n4go" data-k="n4scale"><b class="n4-ct">Scale weight</b><span class="n4-chev">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span><span class="n4-cs">Last 30 days</span>' +
-'<div class="n4-scs"><div><span><i class="n4-dot"></i>Today</span><b class="n4-cc">65.3<small>kg</small></b></div>' +
-'<div><span><i class="n4-dot n4-g"></i>Average</span><b>64.9<small>kg</small></b></div></div>' +
-'<svg class="n4-scg" viewBox="0 0 318 188" preserveAspectRatio="none" width="100%" height="188"><defs><linearGradient id="n4scf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".26"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="M4.0 112.9 C5.8 111.6 11.1 104.7 14.7 104.7 C18.3 104.7 21.8 110.2 25.4 112.9 C28.9 115.7 32.5 121.2 36.1 121.2 C39.6 121.2 43.2 114.3 46.8 112.9 C50.3 111.6 53.9 117.1 57.4 112.9 C61.0 108.8 64.6 93.7 68.1 88.2 C71.7 82.7 75.3 80.0 78.8 80.0 C82.4 80.0 80.6 85.5 89.5 88.2 C98.4 91.0 123.4 96.5 132.3 96.5 C141.2 96.5 139.4 92.4 143.0 88.2 C146.5 84.1 146.5 75.9 153.7 71.8 C160.8 67.6 178.6 63.5 185.7 63.5 C192.9 63.5 192.9 71.8 196.4 71.8 C200.0 71.8 203.5 63.5 207.1 63.5 C210.7 63.5 214.2 70.4 217.8 71.8 C221.4 73.1 224.9 74.5 228.5 71.8 C232.0 69.0 235.6 56.7 239.2 55.3 C242.7 53.9 246.3 60.8 249.9 63.5 C253.4 66.3 257.0 73.1 260.6 71.8 C264.1 70.4 267.7 56.7 271.2 55.3 C274.8 53.9 278.4 63.5 281.9 63.5 C285.5 63.5 289.1 59.4 292.6 55.3 C296.2 51.2 299.7 40.2 303.3 38.8 C306.9 37.5 312.2 45.7 314.0 47.1 L314.0 160 L4.0 160 Z" fill="url(#n4scf)"/><path d="M4.0 112.9 C5.8 112.3 11.1 109.3 14.7 108.8 C18.3 108.4 21.8 109.5 25.4 110.2 C28.9 110.9 32.5 112.5 36.1 112.9 C39.6 113.4 43.2 112.9 46.8 112.9 C50.3 112.9 53.9 113.5 57.4 112.9 C61.0 112.4 64.6 110.8 68.1 109.4 C71.7 108.0 75.3 105.9 78.8 104.7 C82.4 103.5 80.6 103.1 89.5 102.4 C98.4 101.6 123.4 101.2 132.3 100.0 C141.2 98.8 139.4 97.1 143.0 95.3 C146.5 93.5 146.5 91.6 153.7 89.4 C160.8 87.3 178.6 83.9 185.7 82.4 C192.9 80.8 192.9 80.8 196.4 80.0 C200.0 79.2 203.5 78.4 207.1 77.6 C210.7 76.9 214.2 76.3 217.8 75.3 C221.4 74.3 224.9 73.1 228.5 71.8 C232.0 70.4 235.6 68.0 239.2 67.1 C242.7 66.1 246.3 65.9 249.9 65.9 C253.4 65.9 257.0 67.3 260.6 67.1 C264.1 66.9 267.7 65.1 271.2 64.7 C274.8 64.3 278.4 65.1 281.9 64.7 C285.5 64.3 289.1 63.5 292.6 62.4 C296.2 61.2 299.7 58.6 303.3 57.6 C306.9 56.7 312.2 56.7 314.0 56.5" fill="none" stroke="rgba(235,235,245,.42)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.0 112.9 C5.8 111.6 11.1 104.7 14.7 104.7 C18.3 104.7 21.8 110.2 25.4 112.9 C28.9 115.7 32.5 121.2 36.1 121.2 C39.6 121.2 43.2 114.3 46.8 112.9 C50.3 111.6 53.9 117.1 57.4 112.9 C61.0 108.8 64.6 93.7 68.1 88.2 C71.7 82.7 75.3 80.0 78.8 80.0 C82.4 80.0 80.6 85.5 89.5 88.2 C98.4 91.0 123.4 96.5 132.3 96.5 C141.2 96.5 139.4 92.4 143.0 88.2 C146.5 84.1 146.5 75.9 153.7 71.8 C160.8 67.6 178.6 63.5 185.7 63.5 C192.9 63.5 192.9 71.8 196.4 71.8 C200.0 71.8 203.5 63.5 207.1 63.5 C210.7 63.5 214.2 70.4 217.8 71.8 C221.4 73.1 224.9 74.5 228.5 71.8 C232.0 69.0 235.6 56.7 239.2 55.3 C242.7 53.9 246.3 60.8 249.9 63.5 C253.4 66.3 257.0 73.1 260.6 71.8 C264.1 70.4 267.7 56.7 271.2 55.3 C274.8 53.9 278.4 63.5 281.9 63.5 C285.5 63.5 289.1 59.4 292.6 55.3 C296.2 51.2 299.7 40.2 303.3 38.8 C306.9 37.5 312.2 45.7 314.0 47.1" fill="none" stroke="var(--c)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="314.0" cy="56.5" r="3.6" fill="#8E8E93" stroke="#1C1C1E" stroke-width="2"/><circle cx="314.0" cy="47.1" r="4.6" fill="var(--c)" stroke="#1C1C1E" stroke-width="2"/><line x1="4.0" x2="4.0" y1="161.0" y2="169.0" stroke="rgba(235,235,245,.45)" stroke-width="1.6" stroke-linecap="round"/><circle cx="14.7" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="25.4" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="36.1" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="46.8" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="57.4" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="68.1" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="78.8" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="89.5" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="100.2" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="110.9" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="121.6" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="132.3" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="143.0" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="153.7" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><line x1="164.3" x2="164.3" y1="161.0" y2="169.0" stroke="rgba(235,235,245,.45)" stroke-width="1.6" stroke-linecap="round"/><circle cx="175.0" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="185.7" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="196.4" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="207.1" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="217.8" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="228.5" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="239.2" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="249.9" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="260.6" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="271.2" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="281.9" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="292.6" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><circle cx="303.3" cy="165.0" r=".9" fill="rgba(235,235,245,.32)"/><line x1="314.0" x2="314.0" y1="161.0" y2="169.0" stroke="rgba(235,235,245,.45)" stroke-width="1.6" stroke-linecap="round"/><text x="3.0" y="183" class="n4-sct">13 Nov</text><text x="164.3" y="183" class="n4-sct" text-anchor="middle">28 Nov</text><text x="315.0" y="183" class="n4-sct" text-anchor="end">12 Dec</text></svg></a><!--/c-->' +
-'<!--end--></div></div>',
-},
-n4score: {
-c: "",
-i: null,
-h: '<div class="n4-snav"><a class="n4-circ" data-a="pageBack" aria-label="Back">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>' +
-'<div class="n4-tt">@TITLE@</div><div class="n4-caps"><i data-a="n4cal" aria-label="Calendar">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke-width="2"/></svg></i><i data-a="n4share" aria-label="Share">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H18"/></svg></i></div></div>' +
-'<div class="n4-swk n4-k-score">@WEEK@</div><div id="n4day" class="n4-dayb"><div class="n4-sbig">@DIAL@</div><div class="n4-two n4-scw2 n4-k-score">' +
-'<div><span class="n4-bl">Training score</span><b class="n4-bn n4-cc">@SCORE@/100</b></div></div><div class="n4-sg"><div class="n4-g2">' +
-'<a class="n4-card n4-mini n4-k-sets" data-a="n4go" data-k="n4sets"><b class="n4-ct">Sets</b><span class="n4-chev">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span><span class="n4-cs">@DAYW@</span><b class="n4-big n4-cc">@SETS@</b>@BODY@</a>' +
-'<a class="n4-card n4-mini n4-k-ex" data-a="n4go" data-k="n4ex"><b class="n4-ct">Exercises</b><span class="n4-chev">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span><span class="n4-cs">@DAYW@</span><b class="n4-big n4-cc">@EXN@</b>@EXD@</a></div></div>' +
-'<div class="n4-blk n4-kopen n4-k-move">@MOVE@</div><div class="n4-two">' +
-'<div class="n4-k-steps"><span class="n4-bl">Steps</span><b class="n4-bn n4-q">@STEPS@</b></div>' +
-'<div class="n4-k-dist"><span class="n4-bl">Distance</span><b class="n4-bn n4-q">@DIST@<i>KM</i></b></div></div><div class="n4-two n4-one n4-k-elev">' +
-'<div><span class="n4-bl">Elevation gain</span><b class="n4-bn n4-q">@ELEV@<i>M</i></b></div></div><div style="height:40px"></div></div>',
-},
-n4sets: {
-c: "",
-i: {"unit":"sets","def_":"W","ranges":{},"avgRanges":["M","6M","Y"],"below":"","def":"W"},
-h: '<div class="n4-pg n4-glow n4-k-sets"><div class="n4-nav"><a class="n4-circ" data-a="pageBack" aria-label="Back">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>' +
-'<h1>Sets</h1><span class="n4-sp"></span></div><div id="app"></div></div>',
-},
-n4ex: {
-c: "",
-i: {"unit":"exercises","ranges":{},"avgRanges":["M","6M","Y"],"below":"","def":"W"},
-h: '<div class="n4-pg n4-glow n4-k-ex"><div class="n4-nav"><a class="n4-circ" data-a="pageBack" aria-label="Back">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>' +
-'<h1>Exercises</h1><span class="n4-sp"></span></div><div id="app"></div></div>',
-},
-n4workouts: {
-c: "",
-i: {"unit":"workouts","ranges":{},"avgRanges":["M","6M","Y"],"below":"","def":"W"},
-h: '<div class="n4-pg n4-glow n4-k-work"><div class="n4-nav"><a class="n4-circ" data-a="pageBack" aria-label="Back">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>' +
-'<h1>Workouts</h1><span class="n4-sp"></span></div><div id="app"></div></div>',
-},
-n4lats: {
-c: "",
-i: {"unit":"sets","ranges":{},"avgRanges":["M","6M","Y"],"below":"","def":"W"},
-h: '<div class="n4-pg n4-glow n4-k-body"><div class="n4-nav"><a class="n4-circ" data-a="pageBack" aria-label="Back">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>' +
-'<h1>Lats</h1><span class="n4-sp"></span></div><div id="app"></div></div>',
-},
-n4sdelts: {
-c: "",
-i: {"unit":"sets","ranges":{},"avgRanges":["M","6M","Y"],"below":"","def":"W"},
-h: '<div class="n4-pg n4-glow n4-k-body"><div class="n4-nav"><a class="n4-circ" data-a="pageBack" aria-label="Back">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>' +
-'<h1>Side Delts</h1><span class="n4-sp"></span></div><div id="app"></div></div>',
-},
-n4scale: {
-c: "",
-i: {"unit":"kg","ranges":{},"avgRanges":["W","M","6M","Y"],"below":"","rk":["W","M","6M","Y"],"def":"W"},
-h: '<div class="n4-pg n4-glow n4-k-scale n4-scalepg"><div class="n4-nav"><a class="n4-circ" data-a="pageBack" aria-label="Back">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>' +
-'<h1>Scale weight</h1><a class="n4-circ" data-a="n4wlog" aria-label="Add weight">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></a></div>' +
-'<div id="app"></div></div>',
-},
-n4weighin: {
-c: "",
-i: null,
-h: '<div class="n4-pg n4-k-weigh n4-wipg"><div class="n4-snav"><a class="n4-circ" data-a="pageBack" aria-label="Back">' +
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>' +
-'<div class="n4-tt">Weigh-in</div></div><div id="n4wi"></div></div>',
-},
+n4sets: n4graph("Sets", "n4-k-sets", "sets"),
+n4ex: n4graph("Exercises", "n4-k-ex", "exercises"),
+n4workouts: n4graph("Workouts", "n4-k-work", "workouts"),
+n4scale: n4graph("Scale weight", "n4-k-scale n4-scalepg", "kg", { rk: ["W", "M", "6M", "Y"], avgRanges: ["W", "M", "6M", "Y"] }, '<a class="n4-circ" data-a="n4wlog" aria-label="Add weight">' + N4PLUS + "</a>"),
+n4steps: n4graph("Steps", "n4-k-steps", "steps", { rk: ["W", "M", "6M", "Y"] }),
+n4sleep: n4graph("Sleep", "n4-k-sleep", "", { rk: ["W", "M", "6M", "Y"] }),
 };
 const N4DAY = {"2026-10-01":{"f":0.811,"s":14,"x":[5,2,2,2,2,1],"t":"c","k":525,"kt":1390,"st":7786,"di":5.68,"el":25,"h":7,"m":38,"n":"Chest + Arms A"},
 "2026-10-02":{"f":0.772,"s":14,"x":[4,3,2,2,2,1],"t":"b","k":485,"kt":1326,"st":2488,"di":1.82,"el":20,"h":7,"m":51,"n":"Back + Shoulders A"},
@@ -3044,6 +2948,7 @@ if (val === "1" && u && /s$/.test(u)) u = u.slice(0, -1);
 const la = avgOn && r.line && r.av ? r.av.filter(Boolean).pop() : 0;   // 15.48: with Average on, its number stands on the right in the colour of its line
 if (la) return "<div class=\"n4-hd2 n4-hda\"><span>Average</span><b>" + f(i != null && r.av[i] ? r.av[i] : la) + (u ? "<small>" + u + "</small>" : "") + "</b></div><span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : "";   // 15.46: what the bars show, when that is not what is counted
+if (cfg === N4P.n4sleep.i) val = val.replace(/(\d+)h (\d+)m/, "$1<small>h</small> $2<small>m</small>");
 return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
 function n4exhead(r, i, u) {
@@ -3069,41 +2974,28 @@ const st = n4st(k), rk = n4rk(k); if (rk.indexOf(st.r) < 0) st.r = rk[0]; const 
 return '<div class="n4-seg" style="grid-template-columns:repeat(' + rk.length + ',1fr)"><i class="n4-th" style="width:calc((100% - 4px) / ' + rk.length + ');transform:translateX(' + (i * 100) + '%)"></i>'
 + rk.map(x => '<button data-a="n4r" data-r="' + x + '"' + (x === st.r ? ' class="on"' : "") + ' style="font-weight:' + (x === st.r ? 600 : 500) + '">' + x + "</button>").join("") + "</div>";
 }
-function n4wrap(k, body) { return '<div class="n4 ' + (N4P[k].c || "") + '" data-n4="' + k + '">' + body + "</div>"; }
 function vDash4() {
-let h = n4layout(N4P.n4dash.h);   // 14.8: your card order from Customize Dashboard
-h = h.replace(/(<a class="n4-avatar"[^>]*>)NI<\/a>/, (_, a) => a + n4avatar(44).replace(/^<span class="n4-pav"[^>]*>|<\/span>$/g, "") + "</a>");
-const t = today(), w = S.weights[t];
-let sub, rv;
-if (w) {
-const m = n4wmap(), pk = n4wprev(m, t), kg = +w.kg, df = pk ? Math.round((kg - m[pk]) * 10) / 10 : null;
-const when = pk === n4add(t, -1) ? "yesterday" : "last time";
-sub = df == null ? "Logged today" : df > 0 ? "Up " + df.toFixed(1) + " kg from " + when : df < 0 ? "Down " + (-df).toFixed(1) + " kg from " + when : "Same as " + when;
-rv = '<b class="n4-cc">' + kg.toFixed(1) + "<small>kg</small></b>" + N4RCH;
-} else { sub = "Not logged yet today"; rv = '<span class="n4-wlog">Log</span>'; }
-h = h.replace("@WSUB@", sub).replace("@WRV@", rv).replace("@WKCARD@", n4wkBody());
-let live = "";
-if (storageBroken) live += '<div class="d2bk"><i></i>' + esc(storageBroken) + "</div>";
-if (0 && activeSession()) live += '<button class="d2p press" data-a="resume"><div class="m"><b>' + esc(activeSession().name) + "</b><span>Workout in progress</span></div><em>Resume</em></button>";
-if (live) h = h.replace('<div class="n4-dpad">', '<div class="n4-dpad"><div class="n4-live">' + live + "</div>");
-return n4wrap("n4dash", h);
+lvSync(); const c = n4c();
+return n4wrap("n4dash", '<div class="n4-dhead"><h1 class="n4-lt">Dashboard</h1><a class="n4-avatar" data-a="n4acct" aria-label="Profile">' + n4face() + '</a></div><div class="n4-dpad">'
++ (storageBroken ? '<div class="n4-live"><div class="d2bk"><i></i>' + esc(storageBroken) + "</div></div>" : "")
++ '<div class="n4-dg">' + n4cards(c.dash, c) + '</div><button class="n7-ed" data-a="n4edit">Edit Dashboard</button></div>');   // the button is like Apple's "Edit Summary"
 }
+const n4wrap = (k, body, cls) => '<div class="n4' + (cls ? " " + cls : "") + '" data-n4="' + k + '">' + body + "</div>";
 function vPage4(k) {
 if (k === "n4steps") n6page(k, d => (N4DAY[d] || {}).st || 0, v => n4n(Math.round(v)), "No steps yet", "NitFit can't read your steps yet. When that link is built, every day fills in here by itself.");
 if (k === "n4sleep") n6page(k, n4sleep, v => { const m = Math.round(v * 60); return Math.floor(m / 60) + "h " + m % 60 + "m"; }, "No sleep yet", "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself.");
 if (k.startsWith("n4h_")) iwN4Build(k);
 lvSync();
-if (k.startsWith("n4x") && !N4P[k]) n4xBuild(k);
 return n6pageTone(k, vPage4plain(k));
 }
 function vPage4plain(k) {
 if (N4V[k]) return N4V[k]();   // Settings, Body details and their pages
-const P = N4P[k]; if (!P) return "";
-if (k === "n4score") return n4wrap(k, n4scorePage(PAGE.day || N4TODAY)).replace('class="n4 ', 'class="n4 n4-quiet ');   // speed: only the ring moves, once the page has stopped sliding
-if (k === "n4weighin") return n4wrap(k, P.h.replace('<div id="n4wi"></div>', '<div id="n4wi">' + n4wiBody() + "</div>"));
+if (k === "n4score") return n4wrap(k, n4scorePage(PAGE.day || N4TODAY), "n4-quiet");   // speed: only the ring moves, once the page has stopped sliding
+if (k === "n4weighin") return n4wrap(k, '<div class="n4-pg n4-k-weigh n4-wipg"><div class="n4-snav">' + n4backBtn + '<div class="n4-tt">Weigh-in</div></div><div id="n4wi">' + n4wiBody() + "</div></div>");
+if (!N4P[k]) return "";
 N4STILL = true;   // speed: a page slides in with its graph finished; only a change of range moves it
-const h = P.i ? P.h.replace('<div id="app"></div>', n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>") : P.h;
-N4STILL = false; return n4wrap(k, h);
+const graph = n4seg(k) + '<div id="n4in">' + n4inner(k) + "</div>";
+N4STILL = false; return n4wrap(k, N4P[k].h.replace('<div id="app"></div>', graph));
 }
 function n4redraw() {
 const k = PAGE && PAGE.kind, box = $("#n4in"); if (!k || !box || !N4P[k] || !N4P[k].i) return;
@@ -3119,7 +3011,7 @@ requestAnimationFrame(iwStack);
 ACT.n4go = el => {
 const k = el.dataset.k;
 if (!PAGE && k === "n4body") return openPage({ kind: k, tone: "m" });
-if (PAGE && PAGE.kind === "n4score" && /^n4(sets|ex|workouts|m_\w+|lats|sdelts)$/.test(k)) {   // from a day of Training score: open on that day
+if (PAGE && PAGE.kind === "n4score" && /^n4(sets|ex|workouts|m_\w+)$/.test(k)) {   // from a day of Training score: open on that day
 const st = n4st(k), r0 = st.r; st.r = "D"; st.pick = null; return openPage({ kind: k, day: PAGE.day || N4REAL, _r0: r0 });
 }
 openPage({ kind: k });
@@ -3301,11 +3193,20 @@ const mx = Math.max(5, ...rec.x);
 const exd = pl ? '<div class="n4-eb n4-eb0" style="grid-template-columns:repeat(' + pl.x + ',1fr)">' + "<i><em></em></i>".repeat(pl.x) + "</div>" + n4exAxis(pl.x)
 : rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")
 + '</div>' + n4exAxis(rec.x.length) : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
-return N4P.n4score.h.replace("@TITLE@", n4title(iso)).replace("@WEEK@", n4week(iso)).replace("@DIAL@", n7off(iso) ? n7gray(256, 50) : n4dial(256, 50, rec.f, "n4-k-score", true))
-.replace("@SCORE@/100", n7off(iso) ? "Paused" : Math.round(rec.f * 100) + "/100").replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
-.replace("@EXN@", rec.x.length).replace("@EXD@", exd).replace("@KCAL@", n4fmt(rec.k)).replace("@MOVE@", n4move(rec, iso))
-.replace("@STEPS@", n4fmt(rec.st)).replace("@DIST@", (+rec.di).toFixed(2)).replace("@ELEV@", rec.el);
+const off = n7off(iso), card = (k, title, val, inner) => '<a class="n4-card n4-mini n4-k-' + k + '" data-a="n4go" data-k="n4' + k + '"><b class="n4-ct">' + title + "</b>" + N4CHV + '<span class="n4-cs">' + n4dayword(iso) + '</span><b class="n4-big n4-cc">' + val + "</b>" + inner + "</a>";
+const line = (title, val, unit) => '<span class="n4-bl">' + title + '</span><b class="n4-bn n4-q">' + val + (unit ? "<i>" + unit + "</i>" : "") + "</b>";
+return '<div class="n4-snav">' + n4backBtn + '<div class="n4-tt">' + n4title(iso) + '</div><div class="n4-caps"><i data-a="n4cal" aria-label="Calendar">' + N4SI.cal + '</i><i data-a="n4share" aria-label="Share">' + N4SI.share + "</i></div></div>"
++ '<div class="n4-swk n4-k-score">' + n4week(iso) + '</div><div id="n4day" class="n4-dayb"><div class="n4-sbig">' + (off ? n7gray(256, 50) : n4dial(256, 50, rec.f, "n4-k-score", true)) + "</div>"
++ '<div class="n4-two n4-scw2 n4-k-score"><div><span class="n4-bl">Training score</span><b class="n4-bn n4-cc">' + (off ? "Paused" : Math.round(rec.f * 100) + "/100") + "</b></div></div>"
++ '<div class="n4-sg"><div class="n4-g2">' + card("sets", "Sets", rec.s, body) + card("ex", "Exercises", rec.x.length, exd) + "</div></div>"
++ '<div class="n4-blk n4-kopen n4-k-move">' + n4move(rec, iso) + "</div>"
++ '<div class="n4-two"><div class="n4-k-steps">' + line("Steps", n4fmt(rec.st)) + '</div><div class="n4-k-dist">' + line("Distance", (+rec.di).toFixed(2), "KM") + "</div></div>"
++ '<div class="n4-two n4-one n4-k-elev"><div>' + line("Elevation gain", rec.el, "M") + '</div></div><div style="height:40px"></div></div>';
 }
+const N4SI = {
+cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 9.5h17M8 3v4M16 3v4"/><path d="M7.5 13h1M11.5 13h1M15.5 13h1M7.5 16.5h1M11.5 16.5h1" stroke-width="2"/></svg>',
+share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M8 7l4-4 4 4"/><path d="M6 11H5.5A1.5 1.5 0 0 0 4 12.5v7A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H18"/></svg>',
+};
 function n4goDay(iso, dir) {
 if (!PAGE || PAGE.kind !== "n4score" || !N4DAY[iso] || iso > N4TODAY) return;
 const cur = PAGE.day || N4TODAY; if (iso === cur) return;
@@ -3483,9 +3384,11 @@ const y = Object.keys(m).filter(d => d <= N4TODAY).sort().pop();
 return '<a class="n4-card n4-wca n4-k-scale" data-a="n4go" data-k="n4scale">' + N4WGO + '<b class="n4-ct">Scale weight</b><span class="n4-cs">' + (y === N4TODAY || !y ? "Today" : y === n4add(N4TODAY, -1) ? "Yesterday" : n4dt(y).getDate() + " " + N4MON[n4dt(y).getMonth()].slice(0, 3)) + '</span><b class="n4-big">' + (y ? m[y].toFixed(1) : "--") + "<small>kg</small></b>"
 + '<svg class="n4-wsv" viewBox="0 0 130 44" preserveAspectRatio="none">' + (P.length ? '<path d="' + n4smooth(P) + '" vector-effect="non-scaling-stroke"/>' : "") + '</svg><div class="n4-wmx"><span>' + n4dt(ds[0]).getDate() + " " + N4MON[n4dt(ds[0]).getMonth()].slice(0, 3) + "</span><span>Today</span></div></a>";
 }
-const n4wset = I => '<div class="n4-wih" data-w="ih">' + n4whero(I) + "</div>" + n4wruler() + '<div data-w="ib">' + n4wbtn(I) + "</div>";
+const n4wset = (I, sky, ask) => (sky || "") + '<div class="n4-wih' + (sky ? " n6-wh" : "") + '" data-w="ih">' + n4whero(I) + "</div>" + n4wruler() + '<div data-w="ib">' + n4wbtn(I) + "</div>" + (ask || "");
 function n4wiBody() {
-return n4wset(n4winfo()) + '<div class="n4-card n4-wwk"><div class="n4-wkh" id="n4wkh">' + n4wkhead() + '</div><div class="n4-wks" id="n4wks">' + "<section></section>".repeat(n4wweeks()) + '</div></div><div class="n4-wtw"><div id="n4wmo">' + n4wmonth() + "</div>" + n4wscale() + "</div>";
+const sky = n6red() ? "" : '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 376, up: 128 }) + "</div>";
+setTimeout(n6wget, 900);
+return n4wset(n4winfo(), sky, sky && n6wask()) + '<div class="n4-card n4-wwk"><div class="n4-wkh" id="n4wkh">' + n4wkhead() + '</div><div class="n4-wks" id="n4wks">' + "<section></section>".repeat(n4wweeks()) + '</div></div><div class="n4-wtw"><div id="n4wmo">' + n4wmonth() + "</div>" + n4wscale() + "</div>";
 }
 function n4wgo(v, now) {
 const sc = n4wq("[data-w=rs]"), R = N4WR; if (!sc || !R) return; cancelAnimationFrame(R.raf); clearTimeout(R.t); R.auto = true;
@@ -3495,7 +3398,12 @@ let x = sc.scrollLeft, t0 = 0;
 const step = t => { const dt = t0 ? Math.min(48, t - t0) : 16; t0 = t; x += (to - x) * (1 - Math.exp(-dt / 85)); if (Math.abs(to - x) < .6) return done(); sc.scrollLeft = x; R.raf = requestAnimationFrame(step); };
 R.raf = requestAnimationFrame(step);
 }
-function n4wtop() { const I = n4winfo(), h = n4wq("[data-w=ih]"), b = n4wq("[data-w=ib]"); if (h) h.innerHTML = n4whero(I); const n = n4wbtn(I); if (b && b._h !== n) { b.innerHTML = n; b._h = n; } return I; }
+function n4wtop() {
+const I = n4winfo(), h = n4wq("[data-w=ih]"), b = n4wq("[data-w=ib]"), sky = $("#page .n6-spage"), n = n4wbtn(I);
+if (h) h.innerHTML = n4whero(I); if (b && b._h !== n) { b.innerHTML = n; b._h = n; }
+if (sky) sky.classList.toggle("n6-on", n6lit());
+return I;
+}
 function n4wscroll() {
 const sc = n4wq("[data-w=rs]"), R = N4WR; if (!sc || !R || R.auto || !n4won()) return;
 const v = Math.round((R.lo + Math.max(0, Math.min((R.hi - R.lo) * 10, Math.round(sc.scrollLeft / N4WPX))) / 10) * 10) / 10, I = n4winfo();
@@ -3537,61 +3445,6 @@ openSheet("Morning weigh-in", "", '<div class="n4 n4-shc"><div class="n4-k-weigh
 const sw = saveWeight; saveWeight = function (v) { const r = sw.apply(this, arguments); if (PAGE && PAGE.kind === "n4weighin") n4wiRedraw(); return r; };
 const sv = ACT.saveW; if (sv) ACT.saveW = function () { const r = sv.apply(this, arguments); if (PAGE && PAGE.kind === "n4weighin") n4wiRedraw(); return r; };
 })();
-const N4XN = Object.keys(N4XH);
-const n4xSets = str => str.split(",").map(x => { const p = x.split("x"); return { kg: +p[0], r: +p[1] }; });
-function n4xNice(lo, hi, step) {
-const span = hi - lo, pad = Math.max(step, span * .2); let a = Math.floor((lo - pad) / step) * step, b = Math.ceil((hi + pad) / step) * step;
-if (a < 0) a = 0; if (((b - a) / step) % 2) b += step; return [a, b];
-}
-function n4xBuild(k) {
-const name = N4XN[+k.slice(3)]; if (!name) return;
-const hist = N4XH[name].map(([d, s]) => ({ d, sets: n4xSets(s) })).filter(x => x.d <= N4TODAY);
-const bw = hist.every(x => x.sets.every(z => !z.kg)), unit = bw ? "reps" : "kg";
-const top = x => bw ? Math.max(...x.sets.map(z => z.r)) : Math.max(...x.sets.map(z => z.kg));
-const best = x => { let b = x.sets[0]; x.sets.forEach(z => { if (bw ? z.r > b.r : z.kg > b.kg || z.kg === b.kg && z.r > b.r) b = z; }); return b; };
-const step = bw ? 1 : Math.min(...hist.map(top).map((v, i, a) => i ? Math.abs(v - a[i - 1]) : 99).filter(v => v > 0).concat([2.5]));
-const by = {}; hist.forEach(x => { by[x.d] = x; });
-const fmtD = d => { const t = n4dt(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3); };
-const setTxt = z => (bw ? "Body weight" : n4fmt(z.kg) + " kg") + " × " + z.r;
-let run = -1; const isPB = {}; hist.forEach(x => { const t = top(x); if (t > run && run >= 0) isPB[x.d] = true; run = Math.max(run, t); });
-const sessRows = list => list.slice().reverse().slice(0, 12).map(x => {
-const vol = x.sets.reduce((a, z) => a + z.kg * z.r, 0);
-return '<div class="n4-xs"><div class="n4-xsh"><b>' + fmtD(x.d) + "</b>" + (isPB[x.d] ? '<em>New PR</em>' : "") + "<span>" + x.sets.length + " sets" + (bw ? "" : " · " + n4fmt(vol) + " kg") + "</span></div>"
-+ x.sets.map((z, i) => '<div class="n4-xsr"><i>' + (i + 1) + "</i><b>" + (bw ? "Body weight" : n4fmt(z.kg) + "<small>kg</small>") + "</b><span>" + z.r + " reps</span></div>").join("") + "</div>";
-}).join("");
-const tiles = (a, b) => '<div class="n4-xtl"><div><span>' + a[0] + "</span><b>" + a[1] + "</b></div><div><span>" + b[0] + "</span><b>" + b[1] + "</b></div></div>";
-const below = (list, shown) => {
-if (!list.length) return '<h2 class="n4-sh">Sessions</h2><p class="n4-xno">No sessions in this time.</p>';
-const f = list[0], l = list[list.length - 1], ch = top(l) - top(f), bs = list.map(best).reduce((a, z) => (bw ? z.r > a.r : z.kg > a.kg || z.kg === a.kg && z.r > a.r) ? z : a);
-const chTxt = list.length < 2 ? "First session" : ch > 0 ? "+" + n4fmt(ch) + " " + unit : ch < 0 ? "−" + n4fmt(-ch) + " " + unit : "Same";
-return tiles(["Top set", setTxt(bs)], [list.length < 2 ? "Progress" : "Since " + fmtD(f.d).slice(4), chTxt]) + '<h2 class="n4-sh">Sessions</h2>' + sessRows(shown || list);
-};
-const slot = (days, tips, xl, vl, bwid) => {
-const bars = days.map(g => { let m = 0; g.forEach(d => { if (by[d]) m = Math.max(m, top(by[d])); }); return m; });
-const got = bars.filter(v => v), [lo, hi] = got.length ? n4xNice(Math.min(...got), Math.max(...got), step) : [0, 10];
-const list = hist.filter(x => x.d >= days[0][0] && x.d <= days[days.length - 1][days[days.length - 1].length - 1]);
-return { kind: "bars", line: true, label: "Heaviest", value: got.length ? n4fmt(Math.max(...got)) : "0", bars, min: lo, max: hi, ticks: [lo, (lo + hi) / 2, hi],
-bw: bwid, xl, vl, tips, empty: got.length ? undefined : "No sessions in this time", _list: list };
-};
-const day = d => [d], wk0 = n4mon0(N4TODAY), R = {};
-const last = hist[hist.length - 1], ls = last.sets, mr = Math.max(...ls.map(z => z.r)), mx = mr <= 8 ? 8 : mr <= 12 ? 12 : 16;
-R.D = { kind: "bars", label: last.d === N4TODAY ? "Today" : "Last session, " + fmtD(last.d), value: bw ? String(mr) : n4fmt(top(last)), bars: ls.map(z => z.r), max: mx, ticks: [0, mx / 2, mx], bw: .5, pu: "reps",
-tips: ls.map((z, i) => "Set " + (i + 1) + (bw ? "" : ", " + n4fmt(z.kg) + " kg")), xl: ls.map((z, i) => ({ x: i / ls.length, t: "Set " + (i + 1) })), vl: ls.map((z, i) => i / ls.length).concat([1]), _list: [last] };
-const wd = [...Array(7)].map((_, i) => n4add(wk0, i));
-R.W = slot(wd.map(day), wd.map(fmtD), wd.map((d, i) => ({ x: i / 7, t: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i], on: d === N4TODAY })), [...Array(8)].map((_, i) => i / 7), .62);
-const md = [...Array(30)].map((_, i) => n4add(N4TODAY, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === n4wsd() ? i : -1).filter(i => i >= 0);
-R.M = slot(md.map(day), md.map(fmtD), n4five(md).xl, n4five(md).vl, .66);
-const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));
-const w6 = weeks(26, wk0), f6 = w6.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w6[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0);
-R["6M"] = slot(w6, w6.map(w => "Week of " + fmtD(w[0]).slice(4)), f6.map(i => ({ x: i / 26, t: N4MON[n4dt(w6[i][6]).getMonth()][0] })), f6.map(i => i / 26).concat([1]), .66);
-const wy = weeks(53, wk0), fy = wy.map((w, i) => i === 0 || n4dt(w[6]).getMonth() !== n4dt(wy[i - 1][6]).getMonth() ? i : -1).filter(i => i > 0);
-R.Y = slot(wy, wy.map(w => "Week of " + fmtD(w[0]).slice(4)), fy.map(i => ({ x: i / 53, t: N4MON[n4dt(wy[i][6]).getMonth()][0] })), fy.map(i => i / 53).concat([1]), .66);
-R["6M"].nodots = R.Y.nodots = true;
-const bl = {}; N4RK.forEach(r => { bl[r] = below(R[r]._list); delete R[r]._list; });
-if (hist.length > 1) bl.D = below([hist[hist.length - 2], last], [last]);
-const h = N4P.n4ex.h.replace("n4-k-ex", "n4-k-ex n4-xpg").replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(name) + "</h1>");
-N4P[k] = { h, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: [], below: bl, def: "M" } };
-}
 function n4wcalHTML() {
 const m = n4wmap(), first = n4wfirst(), cur = (PAGE && PAGE.wsel) || N4TODAY;
 let d = n4dt(first.slice(0, 8) + "01"); const end = n4dt(N4TODAY); let h = "";
@@ -3605,9 +3458,9 @@ h += '<button class="n4-wcd' + (m[iso] != null ? " n4-has" : "") + (st === "fu" 
 }
 h += "</div></section>"; d = new Date(y, mo + 1, 1);
 }
-return '<div class="n4 n4-calov" id="n4cal"><div class="n4-calsh n4-k-weigh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
+return n6redden('<div class="n4 n4-calov" id="n4cal"><div class="n4-calsh n4-k-weigh"><div class="n4-calhd"><button class="n4-circ n4-calx" data-a="n4calx" aria-label="Close">'
 + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2 id="n4calt"></h2></div>'
-+ '<div class="n4-calwk">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>";
++ '<div class="n4-calwk">' + n4wl().split("").map(l => "<span>" + l + "</span>").join("") + '</div><div class="n4-calsc" id="n4calsc">' + h + "</div></div></div>");
 }
 ACT.n4wcal = () => {
 if ($("#n4cal")) return; haptic();
@@ -3668,9 +3521,7 @@ app: Object.assign({ start: "dashboard", ask: false, recap: false, calm: false }
 function n4start(c) { const b = c.body, m = n4wmap(), d = Object.keys(m).filter(x => x <= N4TODAY).sort()[0]; return +b.w0 > 0 && (b.w0t || +b.w0 !== 63.4) ? +b.w0 : d ? m[d] : 0; }
 function n4save(patch) { const c = n4c(); Object.assign(c, patch); addEvent("settings.upserted", { n4: c }); PGLOOK = false; }
 const n4n = v => Number(v).toLocaleString("en-US");
-const N4BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const N4X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-const N4CHV = '<span class="n4-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span>';
 const N4CHK = '<svg class="n4-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 const N4XMUS = { "Back squat": { quads: 1, glutes: 1 }, "Leg press": { quads: 1, glutes: .5 }, "Romanian deadlift": { hams: 1, glutes: 1 }, "Lying leg curl": { hams: 1 },
 "Standing calf raise": { calves: 1 }, "Incline dumbbell press": { chest: 1, frontdelts: .5 }, "Flat bench press": { chest: 1, triceps: .5 },
@@ -3699,11 +3550,12 @@ N4HIST = { day, days, mus7, mus26, best, first, nSess, streak, sets: days.reduce
 return N4HIST;
 }
 function n4weekScore(t) { const d = n4thisWeek(t || N4TODAY).filter(x => x <= N4TODAY && !n7off(x) && ((N4DAY[x] || {}).s || (x === N4TODAY ? (typeof brainQueue === "function" ? brainQueue(x, 1)[0] : dayKeyFor(x)) : dayKeyFor(x)))); return d.length ? d.reduce((a, x) => a + ((N4DAY[x] || {}).f || 0), 0) / d.length : 0; }   // 15.32: rest days don't pull the week down
-function n4scoreCard(h) {
-const f = n4weekScore();
-return h.replace(/<svg class="dsv[\s\S]*?<\/svg>/, n4dial(108, 21, f, "n4-k-score", true)).replace(/(<b class="n4-cc">)\d+(<i>)/, "$1" + Math.round(f * 100) + "$2");
+function n4scoreCard() {
+const f = n4weekScore(), p = n7now(), day = p && p.b === N4REAL;   // p: the score is paused
+return '<a class="n4-card n4-ring n4-k-score n4-w2" data-a="n4go" data-k="n4score"><b class="n4-ct">Training score</b>' + N4CHV + '<div class="n4-rw"><div class="n4-rd">' + (p ? n7gray(108, 21) : n4dial(108, 21, f, "n4-k-score", true)) + "</div>"
++ (p ? '<div class="n4-rm n7-pz"><span>' + (day ? "Paused" : "Paused until") + "</span><b>" + (day ? "Today" : n4dtxt(n7back(p))) + "</b></div>"
+: '<div class="n4-rm"><span>This week</span><b class="n4-cc">' + Math.round(f * 100) + "<i>/100</i></b></div>") + "</div></a>";
 }
-let N4STOCK = {};
 const N4DSEL = { sets: null, ex: null };
 function n4dayBody(kind, still) {
 const days = n4thisWeek(N4TODAY), recs = days.map(d => N4DAY[d]), sel = N4DSEL[kind];
@@ -3724,17 +3576,7 @@ return '<div class="n4-card n4-mini ' + k + ' n4-dcard" data-a="n4dcard" data-c=
 function n4dayRedraw(kind) { $$('.n4-dcard[data-c="' + kind + '"] .n4-dcb').forEach(b => { b.innerHTML = n4dayBody(kind, true); }); }   // 14.9.1: bars rise on open, not on a tap
 ACT.n4dbar = el => { const k = el.dataset.c, i = +el.dataset.i; N4DSEL[k] = N4DSEL[k] === i ? null : i; haptic(); n4dayRedraw(k); };
 ACT.n4dcard = el => { const k = el.dataset.c; if (N4DSEL[k] != null) { N4DSEL[k] = null; haptic(); n4dayRedraw(k); return; } openPage({ kind: "n4" + k }); };
-function n4layout(h) {
-const i = h.indexOf('<div class="n4-dg">'), j = h.indexOf("<!--end-->"); if (i < 0 || j < 0) return h;
-const inner = h.slice(i + 19, j), stock = {};
-inner.replace(/<!--c:([\w-]+)-->([\s\S]*?)<!--\/c-->/g, (_, id, html) => { stock[id] = html; return ""; });
-const c = n4c(); let out = "";
-N4STOCK = stock;
-(typeof N6IDS !== "undefined" && N6IDS || c.dash).forEach(id => { const html = id === "sets" || id === "ex" ? n4dayCard(id) : id === "score" && stock.score ? n4scoreCard(stock.score) : id === "weighin" ? N6CARD.weighin() : stock[id] != null ? stock[id] : n4card(id, c);
-out += html.replace(/^(\s*<(?:a|div|h2)\b)/, '$1 data-cid="' + id + '"'); });
-let t = h.slice(j); if (typeof N6IDS === "undefined" || !N6IDS) t = t.replace("</div>", '</div><button class="n7-ed" data-a="n4edit">Edit Dashboard</button>');
-return h.slice(0, i + 19) + out + t;
-}
+const n4cards = (ids, c) => ids.map(id => n4card(id, c).replace(/^(\s*<(?:a|div)\b)/, '$1 data-cid="' + id + '"')).join("");
 function n4wkmini(vals, ti) {
 const mx = Math.max(1, ...vals) * 1.1;
 return '<div class="n4-wk"><div class="n4-wp">' + vals.map(v => "<i>" + (v ? '<em style="height:' + Math.round(v / mx * 100) + '%"></em>' : "") + "</i>").join("")
@@ -3743,18 +3585,18 @@ return '<div class="n4-wk"><div class="n4-wp">' + vals.map(v => "<i>" + (v ? '<e
 function n4thisWeek(t) { const m0 = n4mon0(t || N4TODAY); return [...Array(7)].map((_, k) => n4add(m0, k)); }
 function n4sleep(d) { if (d > N4TODAY) return 0; const gs = typeof n4ghDay === "function" && n4ghDay(d); if (gs && gs.sl) return gs.sl / 60; let a = (+d.replace(/-/g, "") * 7919) >>> 0; a = (a * 1664525 + 1013904223) >>> 0; return 6.1 + (a / 4294967296) * 2.1; }
 function n4musWk(k) { const P = N4P["n4m_" + k], R = P && P.i.ranges; return R ? +((R[n4c().wkStart === "mon" ? "W_m" : "W"] || {}).value) || 0 : 0; }
+const N4SIZES = { waist: 30.7, chest: 39.5, arms: 14.2, shoulders: 47, thighs: 22.4, calves: 14.6 };
 function n4card(id, c) {
-const card = (k, act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + (sub ? '<span class="n4-cs">' + sub + "</span>" : "") + inner + "</a>";
+if (N6CARD[id]) return N6CARD[id](c);
+const card = (act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins n4-k-body" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + '<span class="n4-cs">' + sub + "</span>" + inner + "</a>";
+const pic = src => '<img class="n4-bodyc" src="' + src + '" alt="">', big = v => '<b class="n4-big n4-cc">' + v + "</b>";
 if (id.startsWith("m-")) {
-const k = id.slice(2), n = n4fmt(n4musWk(k));
-return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "This week", '<img class="n4-bodyc" src="pictures/cards/' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
+const k = id.slice(2), n = n4musWk(k);
+return card(n6go("n4m_" + k), N4MUS[k] || k, "This week", pic(n4cpic(k)) + big(!n && N6SMP ? 9 : n4fmt(n)));
 }
-if (id.startsWith("b-")) {
-const m = c.meas.find(x => x.id === id.slice(2)); if (!m) return "";
-return card("n4-k-body", 'data-a="n4go" data-k="n4body"', esc(m.n), "Latest", '<img class="n4-bodyc" src="' + n4cpic(N4PART[m.p] ? m.p : "waist") + '" alt=""><b class="n4-big n4-cc">'
-+ (m.v ? (+m.v).toFixed(1) : "--") + (m.v ? "<small>" + c.body.unit + "</small>" : "") + "</b>");
-}
-return "";
+const m = c.meas.find(x => "b-" + x.id === id); if (!m) return "";
+const v = +m.v || 0, smp = !v && N6SMP ? N4SIZES[m.id] || 31 : 0, num = big((v ? v.toFixed(1) : smp || "--") + (v || smp ? '<small class="lo">' + c.body.unit + "</small>" : ""));
+return card(n6go("n4body"), esc(m.n), "Latest", (v || smp) && n7look(id, c) === "tape" ? num + n7tape(v || smp, c.body.unit) : pic(n4cpic(N4PART[m.p] ? m.p : "waist")) + num);
 }
 let N4PS = null;                                   // the views on the sheet, top one last: ["root", "rec"]; null = closed
 let N4PSRET = null;                                // a page was opened from the sheet: Back opens the sheet again on these views
@@ -3764,6 +3606,7 @@ function n4avatar(size) {
 const c = n4c(), av = S.settings.avatar, ini = (c.prof.name.trim().slice(0, 2) || "N").toUpperCase();   // "NI", as before
 return '<span class="n4-pav" style="width:' + size + "px;height:" + size + "px;font-size:" + Math.round(size * .4) + 'px">' + (av ? '<img src="' + av + '" alt="">' : esc(ini)) + "</span>";
 }
+const n4face = () => n4avatar(44).replace(/^<span class="n4-pav"[^>]*>|<\/span>$/g, "");   // the same without its round frame
 const n4dtxt = d => { const x = n4dt(d); return x.getDate() + " " + N4MON[x.getMonth()].slice(0, 3) + (x.getFullYear() !== n4dt(N4TODAY).getFullYear() ? " " + x.getFullYear() : ""); };
 const n4wkOf = k => { const a = n4add(n4mon0(N4TODAY), -7 * k); return [...Array(7)].map((_, i) => n4add(a, i)); };   // 0 = this week, 1 = last week
 const n4done = ses => ses.filter(s => sessionSets(s.id).length);
@@ -3858,7 +3701,7 @@ else if (navigator.clipboard) navigator.clipboard.writeText(t).then(() => toast(
 const N4V = {};
 function n4openSheet(t, sub, html, opts) { openSheet(t, sub, '<div class="n4 n4-shc">' + html + "</div>", opts); }
 function n4pg(k, title, body, right) {
-return '<div class="n4 n4-spg" data-n4="' + k + '"><div class="n4-nav"><a class="n4-circ" data-a="pageBack" aria-label="Back">' + N4BACK + "</a><h1>" + title + "</h1>" + (right || '<span class="n4-sp"></span>') + "</div>" + body + '<div style="height:50px"></div></div>';
+return '<div class="n4 n4-spg" data-n4="' + k + '">' + n4nav(title, right) + body + '<div style="height:50px"></div></div>';
 }
 const n4row = (t, val, act, opt) => { opt = opt || {};
 return "<" + (act ? 'button data-a="' + act + '"' + (opt.attr || "") : "div") + ' class="n4-sr' + (opt.blue ? " n4-blue" : "") + '"><span class="n4-st">' + t + (opt.sub ? "<small>" + opt.sub + "</small>" : "") + "</span>"
@@ -4464,7 +4307,6 @@ Traps: "traps", Triceps: "triceps", "Upper back": "upperback", "Upper Back": "up
 "Lower Abs": "abs", "Upper Abs": "abs", Obliques: "abs" };
 const LV_SAB = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], LV_MAB = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 let LV_SIG = "";
-const N4PL = { n4lats: N4P.n4lats, n4sdelts: N4P.n4sdelts };
 function lvDays() {
 const days = {}, T = N4REAL;
 Object.values(S.sets).forEach(x => {
@@ -4507,8 +4349,6 @@ N4XH[nm] = Object.keys(byEx[nm]).sort().map(d => [d, byEx[nm][d].map(x => (x.kg 
 const id = byEx[nm][Object.keys(byEx[nm])[0]][0].exId, f = (typeof FOCUS !== "undefined" && FOCUS[id]) || [(getEx(id) || {}).m], mm = {};
 f.forEach((m, i) => { const k = LV_MUS[m]; if (k && mm[k] == null) mm[k] = i ? .5 : 1; }); N4XMUS[nm] = mm;
 });
-N4XN.length = 0; Object.keys(N4XH).forEach(k => N4XN.push(k));
-Object.keys(N4P).forEach(k => { if (/^n4x\d/.test(k)) delete N4P[k]; });
 N4HIST = null; W5D = null;
 lvPages(D); lvScale();
 }
@@ -4526,7 +4366,7 @@ return lvLazy({ T, week, month, yr }, "six", () => n4months(6, mon));
 }
 const n4hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h >= 100 ? n4fmt(Math.round(m / 60)) + "<small>h</small>" : (h ? h + "<small>h</small>" : "") + (r || !h ? (h ? " " : "") + r + "<small>m</small>" : ""); };
 function lvPage(key, unit, dayV0, headOf, opts) {
-const D = LV_D, P = N4P[key]; if (!P || !P.i) return;
+const D = LV_D, P = N4P[key];
 const DV = {}, dayV = d => d in DV ? DV[d] : (DV[d] = dayV0(d));
 const R = {}, o = opts || {}, avgT = (v, u) => (o.hours && u === "hr" ? v.toFixed(1) + " hr" : o.mins ? v.toFixed(1) + " min" : v.toFixed(1));
 const sum = ds => ds.reduce((a, d) => a + dayV(d), 0), heads = ds => headOf(ds);
@@ -4577,7 +4417,7 @@ lvPage("n4workouts", "workouts", minsOf, ds => ds.reduce((a, d) => a + sesOf(d).
 const mw = x => (N4XMUS[lvExName(x.exId)] || {}), r1 = v => Math.round(v * 2) / 2;
 Object.keys(N4MUS).forEach(k => {
 const key = "n4m_" + k, of = d => r1(D[d] ? D[d].sets.reduce((a, x) => a + (brainSetCounts(x) ? (mw(x)[k] || 0) : 0), 0) : 0);   // 15.32: hard sets only (T1)
-N4P[key] = { h: N4PL.n4lats.h.replace("<h1>Lats</h1>", "<h1>" + N4MUS[k] + "</h1>"), c: N4PL.n4lats.c, i: { unit: "sets", def: "W" } };
+N4P[key] = n4graph(N4MUS[k], "n4-k-body", "sets");
 lvPage(key, "sets", of, ds => r1(ds.reduce((a, d) => a + of(d), 0)), { hourV: x => brainSetCounts(x) ? (mw(x)[k] || 0) : 0, below: d => lvBelow("mus", k, d) });
 });
 }
@@ -4635,7 +4475,7 @@ ACT.lvWeek = el => { haptic(); openPage({ kind: "n4mon", wk: +el.dataset.i, w: +
 N4V.n4mon = () => {
 const p = PAGE.w ? "n4workouts" : "n4sets", wk = PAGE.wk != null, ds = wk ? lvWeeks()[PAGE.wk] : lvRangeDays(PAGE.r).filter(d => d.slice(0, 7) === PAGE.m), ses = wk ? lvSes(ds).reverse() : lvSes(ds), x = lvMonSum(ses);
 const v = PAGE.w ? [x.n, "workout"] : [x.sets, "set"];
-return n4wrap(p, N4P[p].h.replace(/<h1>[^<]*<\/h1>/, "<h1>" + (wk ? "Week " + (PAGE.wk + 1) : N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4)) + "</h1>").replace('<div id="app"></div>',
+return n4wrap(p, n4shell(lvSpanName(), "n4-glow " + (PAGE.w ? "n4-k-work" : "n4-k-sets"),
 '<div class="n4-hd"><span>' + (PAGE.w ? "Workouts" + (wk ? ", " + lvSpan(ds) : "") : wk ? lvSpan(ds) : "Total") + "</span><b>" + n4fmt(v[0]) + (PAGE.w ? "" : "<small>" + v[1] + (v[0] === 1 ? "" : "s") + "</small>") + "</b></div>"
 + '<h2 class="n4-sh">Workouts</h2><div class="n4-list">' + (ses.map(lvSesRow).join("") || '<p class="n4-none">Nothing logged in this time.</p>') + '</div><div style="height:50px"></div>'));
 };
@@ -4666,7 +4506,7 @@ while ((d = n4add(d, 1)) < T) { let a = (+d.replace(/-/g, "") * 2654435761) >>> 
 if (r() < .22) continue; v = Math.round((v + .012 + (r() - .5) * .5) * 10) / 10; N4WT[d] = v; }
 })();
 function lvScale() {
-const P = N4P.n4scale; if (!P || !P.i) return; const m = n4wmap(), T = N4REAL, td = n4dt(T), mon = n4wsd(), R = {};
+const P = N4P.n4scale; const m = n4wmap(), T = N4REAL, td = n4dt(T), mon = n4wsd(), R = {};
 const keys = Object.keys(m).filter(k => k <= T).sort(), last = keys[keys.length - 1], lv = last ? m[last] : 0;
 const lbl = last === T ? "Today" : last ? LV_SAB[n4dt(last).getDay()] + " " + n4dt(last).getDate() + " " + LV_MAB[n4dt(last).getMonth()] : "Today";
 const trail = vals => vals.map((v, i) => { if (!v) return 0; const w = vals.slice(Math.max(0, i - 6), i + 1).filter(Boolean); return Math.round(w.reduce((a, b) => a + b, 0) / w.length * 1000) / 1000; });
@@ -4703,12 +4543,14 @@ ACT.lvWgDay = el => { haptic(); openPage({ kind: "n4weighin", wsel: el.dataset.d
 ACT.lvWgGrp = el => { haptic(); openPage(el.dataset.m ? { kind: "n4wgrp", m: el.dataset.m, r: el.dataset.r } : { kind: "n4wgrp", wk: +el.dataset.i }); };
 N4V.n4wgrp = () => {
 const m = n4wmap(), wk = PAGE.wk != null, ds = wk ? lvWeeks()[PAGE.wk] : (PAGE.r === "Y" ? Object.keys(m) : lvRangeDays("6M")).filter(d => d.slice(0, 7) === PAGE.m && d <= N4REAL), v = lvMean(m, ds);
-return n4wrap("n4scale", N4P.n4scale.h.replace(/<h1>[^<]*<\/h1>/, "<h1>" + (wk ? "Week " + (PAGE.wk + 1) : N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4)) + "</h1>").replace(/<a class="n4-circ" data-a="n4wlog"[\s\S]*?<\/a>/, '<span class="n4-sp"></span>').replace('<div id="app"></div>',
+return n4wrap("n4scale", n4shell(lvSpanName(), "n4-glow n4-k-scale n4-scalepg",
 '<div class="n4-hd"><span>' + (wk ? lvSpan(ds) : "Average") + "</span><b>" + (v == null ? "--" : v.toFixed(1)) + "<small>kg" + (wk ? " average" : "") + '</small></b></div><h2 class="n4-sh">Weigh-ins</h2><div class="n4-list">' + lvWgDays(m, ds) + '</div><div style="height:50px"></div>'));
 };
+const lvSpanName = () => PAGE.wk != null ? "Week " + (PAGE.wk + 1) : N4MON[+PAGE.m.slice(5) - 1] + " " + PAGE.m.slice(0, 4);   // the title of a page of one week or month
 let LV_SCALE = null;
-function lvScaleCard(html) {
-const r = LV_SCALE; if (!r) return html;
+function lvScaleCard() {
+const r = LV_SCALE, card = (label, value, avg, svg) => '<a class="n4-card n4-w2 n4-scw n4-k-scale" data-a="n4go" data-k="n4scale"><b class="n4-ct">Scale weight</b>' + N4CHV + '<span class="n4-cs">Last 30 days</span><div class="n4-scs">'
++ '<div><span><i class="n4-dot"></i>' + label + '</span><b class="n4-cc">' + value + '<small>kg</small></b></div><div><span><i class="n4-dot n4-g"></i>Average</span><b>' + avg + "<small>kg</small></b></div></div>" + svg + "</a>";
 const nz = r.bars.concat(r.av || []).filter(Boolean), mid = nz.length ? (Math.min(...nz) + Math.max(...nz)) / 2 : 60, half = nz.length ? Math.max(.6, (Math.max(...nz) - Math.min(...nz)) / 2) * 1.12 : 1;   // 15.43: the line uses the whole card
 const X = i => 4 + i * 310 / 29, Y = v => 96 - (v - mid) / half * 84, pts = [], apts = [];
 let prev = null; r.bars.forEach((v, i) => { const u = v || prev; if (u) { pts.push([X(i), Y(u)]); apts.push([X(i), Y(r.av[i] || u)]); prev = u; } });
@@ -4718,10 +4560,7 @@ let tk0 = ""; for (let i = 0; i < 30; i++) tk0 += i === 0 || i === 15 || i === 2
 const one = pts.length ? '<line x1="' + Math.max(4, pts[0][0] - 12).toFixed(1) + '" x2="' + pts[0][0].toFixed(1) + '" y1="' + pts[0][1].toFixed(1) + '" y2="' + pts[0][1].toFixed(1) + '" stroke="var(--c)" stroke-width="2.3" stroke-linecap="round"/>' : "";
 const svg0 = '<svg class="n4-scg" viewBox="0 0 318 220" preserveAspectRatio="none" width="100%" height="220">' + one + tk0
 + '<text x="3.0" y="215" class="n4-sct">' + lab0(0) + '</text><text x="164.3" y="215" class="n4-sct" text-anchor="middle">' + lab0(15) + '</text><text x="315.0" y="215" class="n4-sct" text-anchor="end">' + lab0(29) + "</text></svg>";
-const av0 = pts.length ? r.value : "--";
-return html.replace(/<svg class="n4-scg"[\s\S]*?<\/svg>/, svg0)
-.replace(/(<i class="n4-dot"><\/i>)[^<]*(<\/span><b class="n4-cc">)[\d.-]+/, "$1" + (pts.length ? r.label : "Today") + "$2" + r.value)
-.replace(/(<i class="n4-dot n4-g"><\/i>Average<\/span><b>)[\d.-]+/, "$1" + av0);
+return card(pts.length ? r.label : "Today", r.value, pts.length ? r.value : "--", svg0);
 }
 const d = n4smooth(pts), da = n4smooth(apts), avg = Math.round(r.bars.filter(Boolean).reduce((a, b) => a + b, 0) / Math.max(1, r.bars.filter(Boolean).length) * 10) / 10;
 const l = pts[pts.length - 1], mo = [...Array(30)].map((_, i) => n4add(N4REAL, i - 29)), lab = i => n4dt(mo[i]).getDate() + " " + LV_MAB[n4dt(mo[i]).getMonth()];
@@ -4730,19 +4569,7 @@ const svg = '<svg class="n4-scg" viewBox="0 0 318 220" preserveAspectRatio="none
 + '<path d="' + d + " L" + l[0].toFixed(1) + " 192 L" + pts[0][0].toFixed(1) + ' 192 Z" fill="url(#n4scf)"/><path d="' + da + '" fill="none" stroke="rgba(235,235,245,.42)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
 + '<path d="' + d + '" fill="none" stroke="var(--c)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>' + tk
 + '<text x="3.0" y="215" class="n4-sct">' + lab(0) + '</text><text x="164.3" y="215" class="n4-sct" text-anchor="middle">' + lab(15) + '</text><text x="315.0" y="215" class="n4-sct" text-anchor="end">' + lab(29) + "</text></svg>";
-return html.replace(/<svg class="n4-scg"[\s\S]*?<\/svg>/, svg)
-.replace(/(<i class="n4-dot"><\/i>)[^<]*(<\/span><b class="n4-cc">)[\d.]+/, "$1" + r.label + "$2" + r.value)
-.replace(/(<i class="n4-dot n4-g"><\/i>Average<\/span><b>)[\d.]+/, "$1" + avg.toFixed(1));
-}
-{ const _ly = n4layout; n4layout = function (h) { h = h.replace(/<!--c:m-[\w-]+-->[\s\S]*?<!--\/c-->/g, "").replace(/(<!--c:scale-->)([\s\S]*?)(<!--\/c-->)/, (_, a, b, c) => a + lvScaleCard(b) + c); return _ly.call(this, lvCal35(h)); }; }
-{ const _cd = n4card; n4card = function (id) { let h = _cd.apply(this, arguments);
-if (id.startsWith("m-")) h = h.replace('data-a="n4soon"', 'data-a="n4go" data-k="n4m_' + id.slice(2) + '"'); return h; }; }
-["lats", "sidedelts"].forEach(k => { const o = k === "lats" ? "n4lats" : "n4sdelts"; Object.defineProperty(N4P, o, { configurable: true, enumerable: true, get: () => N4P["n4m_" + k] || N4PL[o], set: v => { N4PL[o] = v; } }); });
-{ const _vd = vDash4; vDash4 = function () { lvSync(); return _vd.apply(this, arguments); }; }
-function lvCal35(h) {
-const m = n4wmap(); let c = "";
-for (let i = 34; i >= 0; i--) { const d = n4add(N4REAL, -i), st = n4wstate(m, d); c += '<i class="' + (st === "up" ? "n4-y" : st === "dn" ? "n4-dn" : st === "td" ? "n4-t" : "") + '"></i>'; }
-return h.replace(/(<div class="n4-cal35">)[\s\S]*?(<\/div>)/g, "$1" + c + "$2");
+return card(r.label, r.value, avg.toFixed(1), svg);
 }
 if (!NF_DEMO) {
 Object.keys(N4WT).forEach(k => delete N4WT[k]);
@@ -5526,8 +5353,8 @@ function iwN4Build(key) {
 const m = key.match(/^n4h_(.+)__(\w+)$/); if (!m) return; const exId = m[1], k = m[2] === "t" ? null : m[2], RK = ["D", "W", "M", "6M", "Y"];
 const ex = getEx(exId) || { n: exId }, C = k ? IWFROM[k] || IWC[k] || IWTEAL : IWTEAL, T = iwISO(new Date());
 const H = iwDays(iwHistAll(exId)).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length), bw = iwNoKg(ex, H), unit = bw ? "reps" : "kg", X = { bw, t: bw ? "Most reps" : "Heaviest" };
-const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-hx3' + (k === "p" ? " n4-k-rec" : "") + '" style="--c:' + C[0] + ";--c2:" + C[1] + '"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(iwNmS(ex.n, 22)) + "</h1>");
-const put = (R, below) => { N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: ["M", "6M", "Y"], below, def: "M", rk: RK } }; };
+const page = n4shell(esc(iwNmS(ex.n, 22)), "n4-hx3" + (k === "p" ? " n4-k-rec" : ""), "", "", "--c:" + C[0] + ";--c2:" + C[1]);
+const put = (R, below) => { N4P[key] = { h: page, i: { unit, ranges: R, avgRanges: ["M", "6M", "Y"], below, def: "M", rk: RK } }; };
 const none = t => ({ ex: Object.assign({ sets: [], days: [] }, X), kind: "bars", line: true, label: X.t, value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: t });
 if (!H.length) { const e = none("No workouts yet"); return put({ D: e, W: e, M: e, "6M": e, Y: e }, {}); }
 const best = x => iwHeavy(x.sets, bw), val = z => bw ? z.reps : z.kg, day1 = d => { const t = iwDT(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };
@@ -6005,7 +5832,6 @@ try { if (navigator.share) await navigator.share({ title: s.name, text: tx }); e
 };
 const IWTRUMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><mask id="iwtrm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)" fill="#000" stroke="none"/></mask><g mask="url(#iwtrm)"><rect x="11.55" y="3.15" width="9.7" height="13.1" rx="2.6" transform="rotate(7 16.4 9.7)"/></g><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)"/></svg>';
 ACT.iwTrump = () => { haptic(); closeSheet(); toast("Trump Card is coming soon"); };
-let N6IDS = null, N6SMP = false;                   // draw these cards instead of his own, with example numbers where he has none
 const n6C = (k, act, t, sub, inner, more) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + t + "</b>" + N4CHV + '<span class="n4-cs">' + sub + "</span>" + inner + (more || "") + "</a>";
 const n6n = (v, u) => '<b class="n4-big n4-cc">' + v + (u ? "<small>" + u + "</small>" : "") + "</b>";
 const n6hm = h => { const m = Math.round(h * 60); return Math.floor(m / 60) + "<small>h</small> " + m % 60 + "<small>m</small>"; };
@@ -6027,6 +5853,12 @@ const lo = Math.min(...V), hi = Math.max(...V), d = Math.max(hi - lo, hi * .04, 
 return '<svg class="n6-ln" viewBox="0 0 138 64" preserveAspectRatio="none"><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".26"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' + p + ' L136 64 L2 64 Z" fill="url(#' + gid + ')"/><path d="' + p + '" fill="none" stroke="var(--c)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>';
 }
 const N6CARD = {
+score: () => n4scoreCard(), sets: () => n4dayCard("sets"), ex: () => n4dayCard("ex"), scale: () => lvScaleCard(),
+work: () => '<div class="n4-card n4-mini n4-ins n4-k-work n4-wkcard" data-a="n4wkcard"><b class="n4-ct">Workouts</b>' + N4CHV.replace('">', '" data-a="n4go" data-k="n4workouts">') + n4wkBody(N6SMP || N6PIC) + "</div>",
+weighin() {   // the sky is drawn in home/sun.js
+const w = n4wmap()[N4TODAY], on = w != null || N6SMP;
+return '<a class="n4-card n4-mini n4-ins n4-k-weigh n6-wi" data-a="n4go" data-k="n4weighin">' + n6sky("card", on) + '<b class="n4-ct">Weigh-in</b>' + N4CHV + '<span class="n4-cs">Today</span>' + (on ? n6n((w == null ? 60.9 : w).toFixed(1), "kg") : '<b class="n4-big n6-ny">Not yet</b>') + "</a>";
+},
 steps() {
 const st = d => (N4DAY[d] || {}).st || 0, has = Object.keys(N4DAY).some(d => N4DAY[d].st > 0), k = "n4-k-steps", a = n6go("n4steps");
 if (!has && N6SMP) return n6C(k, a, "Steps", "Today", n6n("6,240"), n6wk((d, i) => N6SW[i]));
@@ -6037,22 +5869,11 @@ const k = "n4-k-sleep", a = n6go("n4sleep"), wk = n4thisWeek(), v = n4sleep(N4TO
 if (!has && N6SMP) return n6C(k, a, "Sleep", "Last night", n6n(n6hm(7.2)), n6wk((d, i) => N6SL[i]));
 return has ? n6C(k, a, "Sleep", "Last night", n6n(v ? n6hm(v) : "--"), n6wk(n4sleep)) : n6C(k, a, "Sleep", "Last night", n6no("Shows up here once your Fitbit is linked"));
 },
-records() {
-const r = n4recs()[0], k = "n4-k-rec", card = (kg, n, d) => n6n(kg, "kg") + '<span class="n6-t2">' + n + '</span><span class="n6-t3">' + d + "</span>";
-if (!r) return N6SMP ? n6C(k, "", "PRs", "Newest", card("42.5", "Romanian deadlift", "Today, +2.5 kg")) : n6C(k, n6go("n4workouts"), "PRs", "Newest", n6no("Your first record shows up here"));
-let pv = 0; (N4XH[r.n] || []).forEach(([d, s]) => { if (d < r.d) s.split(",").forEach(x => { pv = Math.max(pv, +x.split("x")[0]); }); });
-return n6C(k, 'data-a="n6recs"', "PRs", "Newest", card(n4fmt(r.kg), esc(r.n), (r.d === N4TODAY ? "Today" : n4dtxt(r.d)) + (pv ? ", +" + n4fmt(r.kg - pv) + " kg" : "")));
-},
 next() {
 const q = n6next(), k = "n4-k-work"; if (!q) return n6C(k, n6go("n4workouts"), "Next up", "Plan", n6no("Your next workout shows up here"));
 const P = [DAYS[q.dk].name].concat(DAYS[q.dk].full ? DAYS[q.dk].full.split(" + ").map(x => x.replace(/ [ABC]$/, "")) : []), it = planFor(q.dk), sets = it.reduce((a, x) => a + (x.n || x.sets || 0), 0), pic = { c: "chest", b: "lats", l: "quads" }[LV_KIND(q.dk)] || "chest";
 return n6C(k, 'data-a="n6next"', "Next up", q.when, n6n(esc(P[0])) + (P.length > 1 ? '<span class="n6-nx">' + esc(P.slice(1).join(", ")) + "</span>" : ""),
 '<img class="n4-bodyc n6-nb" src="pictures/cards/' + pic + '.webp" alt=""><span class="n6-ft">' + lvPl(it.length, "exercise") + "<br>" + lvPl(sets, "set") + "</span>");
-},
-streak() {
-const w = w5data(), need = brainStreakNeed(), W = (w.weeks || []).slice(-12), n = w.streak, box = [...Array(12 - W.length)].map(() => "").concat(W.map((x, i) => x.n >= need ? "y" : i === W.length - 1 ? "t" : ""));
-const L = !n && N6SMP ? ["", "", "", "y", "y", "y", "y", "y", "y", "y", "y", "t"] : box;
-return n6C("n4-k-work", n6go("n4workouts"), "Streak", "Full weeks in a row", n6n(!n && N6SMP ? 8 : n), '<div class="n6-bx">' + L.map(x => '<i class="' + (x ? "n6-" + x : "") + '"></i>').join("") + "</div>");
 },
 strength(c) {
 const id = n6lift(c), k = "n4-k-rec"; if (!id) return N6SMP ? n6C(k, "", "Strength", "Back squat", n6n("92", "kg"), n6line([80, 81, 84, 84, 87, 86, 90, 92])) : n6C(k, n6go("n4workouts"), "Strength", "Heaviest set", n6no("Do a lift twice and its line starts here"));
@@ -6067,15 +5888,13 @@ const N = now == null ? 65.4 : now, G = g || 72, W = w0 || 63, f = G === W ? 1 :
 return n6C(k, n6go("n4scale"), "Goal weight", "Now", n6n(N.toFixed(1), "kg"), '<span class="n6-lf">' + (f >= 1 || !left ? "You made it" : n4fmt(left) + " kg to go") + '</span><div class="n6-pb"><i style="width:' + Math.max(4, f * 100).toFixed(1) + '%"></i></div><div class="n6-px"><span>' + n4fmt(W) + "</span><span>" + n4fmt(G) + "</span></div>");
 },
 };
-{ const _cd = n4card; n4card = function (id, c) { if (N6CARD[id]) return N6CARD[id](c || n4c()); let h = _cd.apply(this, arguments);
-if (N6SMP) h = h.replace(/(<b class="n4-big n4-cc">)(0|--)(<small|<\/b>)/, "$1" + (id.startsWith("m-") ? 9 : { waist: 30.7, chest: 39.5, arms: 14.2, shoulders: 47, thighs: 22.4, calves: 14.6 }[id.slice(2)] || 31) + "$3"); return h; }; }
 ACT.n6next = () => { const q = n6next(); if (q) openPage({ kind: "preview", dayKey: q.dk, tone: "l" }); };
 const N6T = { w: ["#FF5A00", "#FF5A00", "#451D0A"], l: ["#FF5A00", "#FF5A00", "#451D0A"], s: ["#A98BFF", "#8F6BFF", "#2C2446"], x: ["#35D0E6", "#1FB9D0", "#0F3A41"], m: ["#FF6482", "#F4456A", "#4A1D28"], k: ["#FF6482", "#F4456A", "#4A1D28"], p: ["#E6C594", "#D2AC72", "#3F3525"], b: ["#C9CED9", "#9BA3B3", "#2B2E36"] };
 Object.assign(IWFROM, N6T); IWTEAL.splice(0, 3, ...N6T.x);
 function n6tone(P) {
 if (!P) return null; if (P.tone) return P.tone; const k = String(P.kind || "");
 if (k === "n4sets") return "s"; if (k === "n4ex") return "x"; if (k === "n4workouts") return "l"; if (k === "n4score") return "w"; if (k === "n4mon") return P.w ? "l" : "s";
-if (/^n4(m_|lats|sdelts)/.test(k)) return "m"; if (/^n4(scale|wgrp)/.test(k)) return "k"; if (k === "n4weighin") return "b";
+if (/^n4m_/.test(k)) return "m"; if (/^n4(scale|wgrp)/.test(k)) return "k"; if (k === "n4weighin") return "b";
 const m = /^n4h_.+__([wlsxmkpb])$/.exec(k); return m ? m[1] : null;
 }
 function n6openTone(p) {
@@ -6101,10 +5920,7 @@ let N6FROM = null;                                 // a row on the Profile sheet
 const n6dye = (h, P) => { const t = P && N6T[P.tone]; return t ? h.replace(/--d1:[^;"]+;--d2:[^;"]+/, "--d1:" + t[0] + ";--d2:" + t[1]).replace(/--d3:[^;"]+/, "--d3:" + t[2]) : h; };
 const n6red = () => { const k = (PAGE || {}).kind; return n6tone(PAGE) === "k" && /^n4(scale|wgrp|weighin)$/.test(k); };
 const n6redden = h => n6red() ? h.replace(/class="([^"]*n4-k-weigh[^"]*)"/g, 'class="$1" style="--c:var(--c-scale)"') : h;
-{ const _wc = n4wcalHTML; n4wcalHTML = function () { return n6redden(_wc.apply(this, arguments)); }; }
 ACT.n6recs = () => n4psOpen(["rec"]);   // PRs opens the list of records, so the card's record is its first row
-N4P.n4steps = { h: N4P.n4ex.h.replace("n4-k-ex", "n4-k-steps").replace("<h1>Exercises</h1>", "<h1>Steps</h1>"), c: N4P.n4ex.c, i: { unit: "steps", def: "W", rk: ["W", "M", "6M", "Y"], ranges: {} } };
-N4P.n4sleep = { h: N4P.n4ex.h.replace("n4-k-ex", "n4-k-sleep").replace("<h1>Exercises</h1>", "<h1>Sleep</h1>"), c: N4P.n4ex.c, i: { unit: "", def: "W", rk: ["W", "M", "6M", "Y"], ranges: {} } };
 function n6page(key, of, fmt, what, how) {
 const P = N4P[key], R = {}, T = N4REAL, has = Object.keys(N4DAY).some(d => d <= T && of(d) > 0), mean = ds => { const v = ds.filter(d => d <= T).map(of).filter(x => x > 0); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0; };
 [0, 1].forEach(mon => {
@@ -6119,7 +5935,6 @@ if (!mon) { const all = Object.keys(N4DAY), md = m => all.filter(d => d.slice(0,
 });
 P.i.ranges = R; P.i.below = { all: has ? "" : '<div class="n6-hw"><b>' + what + "</b><p>" + how + "</p></div>" };
 }
-if (typeof LV_TITLE !== "undefined") { const _hd = n4head; n4head = function () { return _hd.apply(this, arguments).replace(/(\d+)h (\d+)m/, "$1<small>h</small> $2<small>m</small>"); }; }
 let N7LK = null;                                   // draws cards in these looks instead of his own (the + list)
 const n7look = (id, c) => (N7LK || c.look || {})[id] || "";
 const n7hm = m => (m >= 60 ? Math.floor(m / 60) + "<small>h</small> " : "") + Math.round(m % 60) + "<small>" + (m >= 60 ? "m" : "min") + "</small>";
@@ -6188,11 +6003,6 @@ const k = "n4-k-sleep", a = n6go("n4sleep"); if (!N6SMP) return n6C(k, a, "Sleep
 return n6C(k, a, "Sleep stages", "Last night", "", '<div class="n7-sg">' + N7X.st.map((x, i) => "<span><i>" + x[0] + "</i><b>" + Math.floor(x[1] / 60) + "h " + x[1] % 60 + 'm</b><em style="width:' + (x[2] * 160).toFixed(0) + "%;opacity:" + [1, .68, .42][i] + '"></em></span>').join("") + "</div>");
 },
 });
-{ const _cd = n4card; n4card = function (id, c) {
-c = c || n4c(); let h = _cd.apply(this, arguments); if (!id.startsWith("b-") || !h) return h;
-if (n7look(id, c) === "tape") { const m = c.meas.find(x => x.id === id.slice(2)), v = +m.v || (N6SMP ? { waist: 30.7, chest: 39.5, arms: 14.2, shoulders: 47, thighs: 22.4, calves: 14.6 }[m.id] || 31 : 0); if (v) h = h.replace(/<img[^>]*>/, "").replace(/<\/a>\s*$/, n7tape(v, c.body.unit) + "</a>"); }
-if (N6SMP && !/<small/.test(h)) h = h.replace(/(<b class="n4-big n4-cc">[^<]+)(<\/b>)/, "$1<small>" + c.body.unit + "</small>$2");
-return h.replace("<small>", '<small class="lo">'); }; }
 ACT.n7last = el => openPage({ kind: "wlog", id: el.dataset.id, tone: "l" });
 const N6BIG = { score: 180, scale: 370 };
 function n6pack(ids, W) {
@@ -6207,8 +6017,9 @@ const n6still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const n6plain = h => h.replace(/<label class="hp"[^>]*><input[^>]*><\/label>/g, "").replace(/ data-(a|k|x|c|i)="[^"]*"/g, "");   // a picture of a card: nothing in it can be tapped
 function n6name(id, c) { c = c || n4c(); if (id.startsWith("m-")) return N4MUS[id.slice(2)]; if (id.startsWith("b-")) return (c.meas.find(m => "b-" + m.id === id) || {}).n || "Card";
 return { score: "Training score", work: "Workouts", ex: "Exercises", sets: "Sets", weighin: "Weigh-in", scale: "Scale weight", steps: "Steps", sleep: "Sleep", records: "PRs", next: "Next up", streak: "Streak", strength: "Strength", goal: "Goal weight", last: "Last workout", time: "Workout time", wdays: "Weigh-in days", sizes: "Body size", stepgoal: "Step goal", dist: "Distance", bedtime: "Bedtime", stages: "Sleep stages" }[id] || "Card"; }
+let N6SMP = false, N6PIC = false;                  // N6SMP: with example numbers where he has none. N6PIC: a picture of a card, nothing moves in it
 function n6cards(ids, smp) {
-const out = {}, box = document.createElement("div"); lvSync(); N6IDS = ids; N6SMP = !!smp; try { box.innerHTML = n4layout(N4P.n4dash.h).replace("@WKCARD@", n4wkBody(true)); } finally { N6IDS = null; N6SMP = false; }
+const out = {}, box = document.createElement("div"); lvSync(); N6PIC = true; N6SMP = !!smp; try { box.innerHTML = n4cards(ids, n4c()); } finally { N6PIC = N6SMP = false; }
 box.querySelectorAll("[data-cid]").forEach(e => { const id = e.dataset.cid; if (smp) n6sample(id, e); out[id] = n6plain(e.outerHTML); }); return out;
 }
 function n6sample(id, e) {
@@ -6458,8 +6269,6 @@ const n7back = p => n4add(p.b, 1);                                              
 const n7day = d => { const x = n4dt(d); return x.getDate() + " " + N4MON[x.getMonth()]; };
 const n7gray = (size, w) => '<svg class="dsv n4-k-score n7-gr" width="' + size + '" height="' + size + '" viewBox="0 0 ' + size + " " + size + '"><circle cx="' + size / 2 + '" cy="' + size / 2 + '" r="' + (size - w) / 2 + '" fill="none" stroke="var(--c)" stroke-width="' + w + '"/></svg>';
 function n7set(list) { n4save({ pause: list.slice(-24) }); W5D = null; }
-{ const _sc = n4scoreCard; n4scoreCard = function (h) { const p = n7now(); if (!p) return _sc.apply(this, arguments); const one = p.b === N4REAL;
-return h.replace(/<svg class="dsv[\s\S]*?<\/svg>/, n7gray(108, 21)).replace(/<div class="n4-rm">[\s\S]*?<\/div>/, '<div class="n4-rm n7-pz"><span>' + (one ? "Paused" : "Paused until") + "</span><b>" + (one ? "Today" : n4dtxt(n7back(p))) + "</b></div>"); }; }
 const N7I = {
 pause: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M10 8.9v6.2M14 8.9v6.2" stroke-width="1.7"/></svg>',
 play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><circle cx="12" cy="12" r="8.2"/><path d="M10.4 8.9l4.8 3.1-4.8 3.1z" fill="currentColor" stroke-width="1"/></svg>',
@@ -6638,15 +6447,8 @@ L.forEach(e => { const v = n6skyVars(JSON.parse(e.dataset.g), s); for (const k i
 }
 setInterval(() => { n6sunTick(); if (document.querySelector(".n6-spage")) { n6wget(); if (n6won()) n6wshow(); } }, 60000);
 document.addEventListener("visibilitychange", n6sunTick); addEventListener("pageshow", n6sunTick);
-N6CARD.weighin = () => {
-const w = n4wmap()[N4TODAY], on = w != null || N6SMP;
-return '<a class="n4-card n4-mini n4-ins n4-k-weigh n6-wi" data-a="n4go" data-k="n4weighin">' + n6sky("card", on) + '<b class="n4-ct">Weigh-in</b>' + N4CHV + '<span class="n4-cs">Today</span>' + (on ? n6n((w == null ? 60.9 : w).toFixed(1), "kg") : '<b class="n4-big n6-ny">Not yet</b>') + "</a>";
-};
 const n6lit = () => n4wmap()[n4wsel0()] != null && (n4ws().wv == null || n4ws().wv === n4wmap()[n4wsel0()]);
-{ const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); return n6red() ? h : h.replace('<div class="n4-wih"', '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 376, up: 128 }) + '</div><div class="n4-wih n6-wh"'); }; }
-{ const _t = n4wtop; n4wtop = function () { const r = _t.apply(this, arguments), e = $("#page .n6-spage"); if (e) e.classList.toggle("n6-on", n6lit()); return r; }; }
-{ const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); setTimeout(n6wget, 900); return n6red() ? h : h.replace(/(<div[^>]*data-w="?ib"?[^>]*>(?:<button[^>]*>[^<]*<\/button>)?<\/div>)/, "$1" + n6wask()); }; }
-const N7KEEP = /^n4(score|sets|ex|workouts|mon|scale|wgrp|lats|sdelts|steps|sleep|m_\w+|h_.+)$|^wlog$/;
+const N7KEEP = /^n4(score|sets|ex|workouts|mon|scale|wgrp|steps|sleep|m_\w+|h_.+)$|^wlog$/;
 const n7ok = p => !!(p && p._dom && p._dom.ev === EV.length && p._dom.gen === PGEN && p._dom.day === today());
 function n7away(pg) {   // the page's own nodes, moved into a layer that looks just like #page
 const h = document.createElement("div"); h.id = "page"; h.className = "scr on pg-under"; h.dataset.c = pg.dataset.c || ""; h.setAttribute("aria-hidden", "true"); h.style.cssText = "z-index:29;box-shadow:none;transition:none";

@@ -74,9 +74,4 @@ Object.assign(N6CARD, {
   },
 });
 // a body part: the figure (the number clear of it, a small "in") or the tape
-{ const _cd = n4card; n4card = function (id, c) {
-  c = c || n4c(); let h = _cd.apply(this, arguments); if (!id.startsWith("b-") || !h) return h;
-  if (n7look(id, c) === "tape") { const m = c.meas.find(x => x.id === id.slice(2)), v = +m.v || (N6SMP ? { waist: 30.7, chest: 39.5, arms: 14.2, shoulders: 47, thighs: 22.4, calves: 14.6 }[m.id] || 31 : 0); if (v) h = h.replace(/<img[^>]*>/, "").replace(/<\/a>\s*$/, n7tape(v, c.body.unit) + "</a>"); }
-  if (N6SMP && !/<small/.test(h)) h = h.replace(/(<b class="n4-big n4-cc">[^<]+)(<\/b>)/, "$1<small>" + c.body.unit + "</small>$2");
-  return h.replace("<small>", '<small class="lo">'); }; }
 ACT.n7last = el => openPage({ kind: "wlog", id: el.dataset.id, tone: "l" });

@@ -922,8 +922,8 @@ function iwN4Build(key) {
   const m = key.match(/^n4h_(.+)__(\w+)$/); if (!m) return; const exId = m[1], k = m[2] === "t" ? null : m[2], RK = ["D", "W", "M", "6M", "Y"];
   const ex = getEx(exId) || { n: exId }, C = k ? IWFROM[k] || IWC[k] || IWTEAL : IWTEAL, T = iwISO(new Date());
   const H = iwDays(iwHistAll(exId)).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length), bw = iwNoKg(ex, H), unit = bw ? "reps" : "kg", X = { bw, t: bw ? "Most reps" : "Heaviest" };
-  const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-hx3' + (k === "p" ? " n4-k-rec" : "") + '" style="--c:' + C[0] + ";--c2:" + C[1] + '"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(iwNmS(ex.n, 22)) + "</h1>");
-  const put = (R, below) => { N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: ["M", "6M", "Y"], below, def: "M", rk: RK } }; };
+  const page = n4shell(esc(iwNmS(ex.n, 22)), "n4-hx3" + (k === "p" ? " n4-k-rec" : ""), "", "", "--c:" + C[0] + ";--c2:" + C[1]);
+  const put = (R, below) => { N4P[key] = { h: page, i: { unit, ranges: R, avgRanges: ["M", "6M", "Y"], below, def: "M", rk: RK } }; };
   const none = t => ({ ex: Object.assign({ sets: [], days: [] }, X), kind: "bars", line: true, label: X.t, value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: t });
   if (!H.length) { const e = none("No workouts yet"); return put({ D: e, W: e, M: e, "6M": e, Y: e }, {}); }
   const best = x => iwHeavy(x.sets, bw), val = z => bw ? z.reps : z.kg, day1 = d => { const t = iwDT(d); return N4WD[t.getDay()].slice(0, 3) + " " + t.getDate() + " " + N4MON[t.getMonth()].slice(0, 3) + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : ""); };

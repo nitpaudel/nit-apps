@@ -19,8 +19,9 @@ const n6plain = h => h.replace(/<label class="hp"[^>]*><input[^>]*><\/label>/g, 
 function n6name(id, c) { c = c || n4c(); if (id.startsWith("m-")) return N4MUS[id.slice(2)]; if (id.startsWith("b-")) return (c.meas.find(m => "b-" + m.id === id) || {}).n || "Card";
   return { score: "Training score", work: "Workouts", ex: "Exercises", sets: "Sets", weighin: "Weigh-in", scale: "Scale weight", steps: "Steps", sleep: "Sleep", records: "PRs", next: "Next up", streak: "Streak", strength: "Strength", goal: "Goal weight", last: "Last workout", time: "Workout time", wdays: "Weigh-in days", sizes: "Body size", stepgoal: "Step goal", dist: "Distance", bedtime: "Bedtime", stages: "Sleep stages" }[id] || "Card"; }
 // the real cards as pictures. smp: with example numbers where he has none (only on the add screens)
+let N6SMP = false, N6PIC = false;                  // N6SMP: with example numbers where he has none. N6PIC: a picture of a card, nothing moves in it
 function n6cards(ids, smp) {
-  const out = {}, box = document.createElement("div"); lvSync(); N6IDS = ids; N6SMP = !!smp; try { box.innerHTML = n4layout(N4P.n4dash.h).replace("@WKCARD@", n4wkBody(true)); } finally { N6IDS = null; N6SMP = false; }
+  const out = {}, box = document.createElement("div"); lvSync(); N6PIC = true; N6SMP = !!smp; try { box.innerHTML = n4cards(ids, n4c()); } finally { N6PIC = N6SMP = false; }
   box.querySelectorAll("[data-cid]").forEach(e => { const id = e.dataset.cid; if (smp) n6sample(id, e); out[id] = n6plain(e.outerHTML); }); return out;
 }
 function n6sample(id, e) {

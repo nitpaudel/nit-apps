@@ -81,13 +81,6 @@ document.addEventListener("visibilitychange", n6sunTick); addEventListener("page
 
 // ---- the card on Home. KEEP THE SKY HERE (Nit, 24 Dec, 15.51): sun by day, moon and stars by night, "unique selling point of our app".
 // It was taken off once in 15.50 and he asked for it back the same day. No weather and no week bars on this card ----
-N6CARD.weighin = () => {
-  const w = n4wmap()[N4TODAY], on = w != null || N6SMP;
-  return '<a class="n4-card n4-mini n4-ins n4-k-weigh n6-wi" data-a="n4go" data-k="n4weighin">' + n6sky("card", on) + '<b class="n4-ct">Weigh-in</b>' + N4CHV + '<span class="n4-cs">Today</span>' + (on ? n6n((w == null ? 60.9 : w).toFixed(1), "kg") : '<b class="n4-big n6-ny">Not yet</b>') + "</a>";
-};
 // ---- the top of the page: the ruler lies on the horizon ----
 const n6lit = () => n4wmap()[n4wsel0()] != null && (n4ws().wv == null || n4ws().wv === n4wmap()[n4wsel0()]);
-{ const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); return n6red() ? h : h.replace('<div class="n4-wih"', '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 376, up: 128 }) + '</div><div class="n4-wih n6-wh"'); }; }
-{ const _t = n4wtop; n4wtop = function () { const r = _t.apply(this, arguments), e = $("#page .n6-spage"); if (e) e.classList.toggle("n6-on", n6lit()); return r; }; }
 // the weather: asked for once the screen stands, and the quiet line under Save
-{ const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); setTimeout(n6wget, 900); return n6red() ? h : h.replace(/(<div[^>]*data-w="?ib"?[^>]*>(?:<button[^>]*>[^<]*<\/button>)?<\/div>)/, "$1" + n6wask()); }; }
