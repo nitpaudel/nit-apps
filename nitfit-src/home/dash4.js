@@ -358,7 +358,7 @@ function n4scorePage(iso) {
     : rec.x.length ? '<div class="n4-eb" style="grid-template-columns:repeat(' + rec.x.length + ',1fr)">' + rec.x.map(v => '<i><em style="height:' + (v / mx * 100).toFixed(1) + '%"></em></i>').join("")
     + '</div>' + n4exAxis(rec.x.length) : '<div class="n4-rest">' + (iso === N4TODAY ? "No workout yet" : "Rest day") + "</div>";
   return N4P.n4score.h.replace("@TITLE@", n4title(iso)).replace("@WEEK@", n4week(iso)).replace("@DIAL@", n4dial(256, 50, rec.f, "n4-k-score", true))
-    .replace("@SCORE@", Math.round(rec.f * 100)).replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
+    .replace("@SCORE@", Math.round(rec.f * 100)).replace("@WSCORE@", Math.round(n4weekScore(iso) * 100)).replace("@WWEEK@", n4mon0(iso) === n4mon0(N4TODAY) ? "This week" : "That week").replace(/@DAYW@/g, n4dayword(iso)).replace("@SETS@", rec.s).replace("@BODY@", body)
     .replace("@EXN@", rec.x.length).replace("@EXD@", exd).replace("@KCAL@", n4fmt(rec.k)).replace("@MOVE@", n4move(rec, iso))
     .replace("@STEPS@", n4fmt(rec.st)).replace("@DIST@", (+rec.di).toFixed(2)).replace("@ELEV@", rec.el);
 }
@@ -775,11 +775,11 @@ function n4wkBody(still) {
   // 14.7.1 (Nit): the same thin bars as the Sets and Exercises cards, no average line, the normal card size.
   // The number sits on one line with "this week" (or the day's time with the day), so the bars keep their full length.
   const days = [...Array(7)].map((_, i) => n4add(n4mon0(N4TODAY), i)), recs = days.map(d => N4DAY[d]);
-  const n = recs.filter(r => r && r.m).length, sel = N4WKSEL, sr = sel != null ? recs[sel] : null;
+  const n = lvSes(days.filter(d => d <= N4TODAY)).length, sel = N4WKSEL, sr = sel != null ? recs[sel] : null;
   let top;
-  // 15.43: the same order as every other card: a white label, then the number
+  // 15.43: the same order as every other card: a white label, then the number. 15.44: saved workouts, not days, the same count as the page behind it
   if (sel == null) top = '<span class="n4-cs">This week</span><b class="n4-big n4-cc">' + n + "</b>";
-  else { const d = n4dt(days[sel]); top = '<span class="n4-cs">' + N4WD[d.getDay()].slice(0, 3) + " " + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + '</span><b class="n4-big n4-cc">' + (sr && sr.m ? sr.m + "<small>min</small>" : "Rest") + "</b>"; }
+  else { const d = n4dt(days[sel]); top = '<span class="n4-cs">' + N4WD[d.getDay()].slice(0, 3) + " " + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + '</span><b class="n4-big n4-cc">' + (sr && sr.s ? Math.max(1, sr.m) + "<small>min</small>" : "Rest") + "</b>"; }
   const ti = days.indexOf(N4TODAY);
   const cols = recs.map((r, i) => { const v = r && r.m && days[i] <= N4TODAY ? Math.round(r.f * 100) : 0;   // 14.9: rest day = empty
     return '<i data-a="n4wkbar" data-i="' + i + '" class="' + (sel != null && sel !== i ? "n4-dim" : "") + (sel === i ? " n4-on" : "") + '">' + (v ? '<em style="height:' + v + '%"></em>' : "") + "</i>"; }).join("");

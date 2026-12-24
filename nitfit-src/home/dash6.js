@@ -43,18 +43,18 @@ const N6CARD = {
     const r = n4recs()[0], k = "n4-k-rec", card = (kg, n, d) => n6n(kg, "kg") + '<span class="n6-t2">' + n + '</span><span class="n6-t3">' + d + "</span>";
     if (!r) return N6SMP ? n6C(k, "", "PRs", "Newest", card("42.5", "Romanian deadlift", "Today, +2.5 kg")) : n6C(k, n6go("n4workouts"), "PRs", "Newest", n6no("Your first record shows up here"));
     let pv = 0; (N4XH[r.n] || []).forEach(([d, s]) => { if (d < r.d) s.split(",").forEach(x => { pv = Math.max(pv, +x.split("x")[0]); }); });
-    return n6C(k, 'data-a="n4exd" data-k="p" data-x="' + esc(r.n) + '"', "PRs", "Newest", card(n4fmt(r.kg), esc(r.n), (r.d === N4TODAY ? "Today" : n4dtxt(r.d)) + (pv ? ", +" + n4fmt(r.kg - pv) + " kg" : "")));
+    return n6C(k, 'data-a="n6recs"', "PRs", "Newest", card(n4fmt(r.kg), esc(r.n), (r.d === N4TODAY ? "Today" : n4dtxt(r.d)) + (pv ? ", +" + n4fmt(r.kg - pv) + " kg" : "")));
   },
   next() {
     const q = n6next(), k = "n4-k-work"; if (!q) return n6C(k, n6go("n4workouts"), "Next up", "Plan", n6no("Your next workout shows up here"));
     const P = String(DAYS[q.dk].name).split(" + "), it = planFor(q.dk), sets = it.reduce((a, x) => a + (x.n || x.sets || 0), 0), pic = { c: "chest", b: "lats", l: "quads" }[LV_KIND(q.dk)] || "chest";
     return n6C(k, 'data-a="n6next"', "Next up", q.when, n6n(esc(P[0])) + (P.length > 1 ? '<span class="n6-nx">' + esc(P.slice(1).join(", ")) + "</span>" : ""),
-      '<img class="n4-bodyc n6-nb n6-or" src="r4/c-' + pic + '.webp" alt=""><span class="n6-ft">' + lvPl(it.length, "exercise") + "<br>" + lvPl(sets, "set") + "</span>");
+      '<img class="n4-bodyc n6-nb" src="r5/c-' + pic + '.webp" alt=""><span class="n6-ft">' + lvPl(it.length, "exercise") + "<br>" + lvPl(sets, "set") + "</span>");
   },
   streak() {
     const w = w5data(), need = brainStreakNeed(), W = (w.weeks || []).slice(-12), n = w.streak, box = [...Array(12 - W.length)].map(() => "").concat(W.map((x, i) => x.n >= need ? "y" : i === W.length - 1 ? "t" : ""));
     const L = !n && N6SMP ? ["", "", "", "y", "y", "y", "y", "y", "y", "y", "y", "t"] : box;
-    return n6C("n4-k-work", n6go("n4workouts"), "Streak", "Full weeks in a row", n6n(!n && N6SMP ? 8 : n), '<div class="n6-bx">' + L.map(x => '<i class="' + (x ? "n6-" + x : "") + '"></i>').join("") + "</div>");
+    return n6C("n4-k-work", 'data-a="n6streak"', "Streak", "Full weeks in a row", n6n(!n && N6SMP ? 8 : n), '<div class="n6-bx">' + L.map(x => '<i class="' + (x ? "n6-" + x : "") + '"></i>').join("") + "</div>");
   },
   strength(c) {
     const id = n6lift(c), k = "n4-k-rec"; if (!id) return N6SMP ? n6C(k, "", "Strength", "Back squat", n6n("92", "kg"), n6line([80, 81, 84, 84, 87, 86, 90, 92])) : n6C(k, n6go("n4workouts"), "Strength", "Estimated max", n6no("Do a lift twice and its line starts here"));
@@ -63,10 +63,10 @@ const N6CARD = {
     return n6C(k, 'data-a="n4exd" data-k="p" data-x="' + esc(nm) + '"', "Strength", esc(nm), bw ? n6n(Math.round(top), "reps") : n6n(iwHalf(top), "kg"), n6line(L.map(x => x.e)));
   },
   goal(c) {
-    const m = n4wmap(), ks = Object.keys(m).filter(d => d <= N4TODAY).sort(), now = ks.length ? m[ks[ks.length - 1]] : null, g = +c.body.wg, w0 = +c.body.w0 || (ks.length ? m[ks[0]] : 0), k = "n4-k-scale";
+    const m = n4wmap(), ks = Object.keys(m).filter(d => d <= N4TODAY).sort(), now = ks.length ? m[ks[ks.length - 1]] : null, g = +c.body.wg, w0 = n4start(c), k = "n4-k-scale";
     if ((now == null || !g) && !N6SMP) return n6C(k, n6go(g ? "n4scale" : "n4body"), "Goal weight", "Now", n6no(g ? "Weigh in once and the way to " + n4fmt(g) + " kg starts" : "Set your goal in Body details"));
     const N = now == null ? 65.4 : now, G = g || 72, W = w0 || 63, f = G === W ? 1 : Math.max(0, Math.min(1, (N - W) / (G - W))), left = Math.abs(Math.round((G - N) * 10) / 10);
-    return n6C(k, n6go("n4scale"), "Goal weight", "Now", n6n(N.toFixed(1), "kg"), '<span class="n6-lf">' + (f >= 1 || !left ? "You made it" : n4fmt(left) + " kg to go") + '</span><div class="n6-pb"><i style="width:' + Math.max(5, f * 100).toFixed(1) + '%"></i></div><div class="n6-px"><span>' + n4fmt(W) + "</span><span>" + n4fmt(G) + "</span></div>");
+    return n6C(k, n6go("n4scale"), "Goal weight", "Now", n6n(N.toFixed(1), "kg"), '<span class="n6-lf">' + (f >= 1 || !left ? "You made it" : n4fmt(left) + " kg to go") + '</span><div class="n6-pb"><i style="width:' + Math.max(4, f * 100).toFixed(1) + '%"></i></div><div class="n6-px"><span>' + n4fmt(W) + "</span><span>" + n4fmt(G) + "</span></div>");
   },
 };
 { const _cd = n4card; n4card = function (id, c) { if (N6CARD[id]) return N6CARD[id](c || n4c()); let h = _cd.apply(this, arguments);
@@ -103,6 +103,11 @@ const n6redden = h => n6red() ? h.replace(/class="([^"]*n4-k-weigh[^"]*)"/g, 'cl
 { const _vp = vPage4; vPage4 = function (k) { const h = _vp.apply(this, arguments); return k === "n4weighin" ? n6redden(h) : k === "n4body" && (PAGE || {}).tone === "m" ? h.replace('class="n4 n4-spg"', 'class="n4 n4-spg" style="--c-nav:var(--c-scale)"') : h; }; }
 { const _wc = n4wcalHTML; n4wcalHTML = function () { return n6redden(_wc.apply(this, arguments)); }; }
 { const _os = openSheet; openSheet = function (t, s, html, o) { return _os.call(this, t, s, typeof html === "string" && PAGE && (n6red() || PAGE.tone === "m") ? n6redden(html).replace('class="n4 n4-shc"', 'class="n4 n4-shc" style="--c-nav:var(--c-scale)"') : html, o); }; }
+ACT.n6streak = () => {   // the streak lives in Progress, under Consistency
+  const b = $('#tabs [data-tab="progress"]') || tabBtns()[2]; if (!b) return; ACT.tab(b); let n = 0;
+  const go = () => { const m = $("#main"), e = m.querySelector(".w5-con2"); if (!e) { if (n++ < 40) setTimeout(go, 50); return; } const h = e.previousElementSibling || e; m.scrollTo({ top: Math.max(0, h.getBoundingClientRect().top - m.getBoundingClientRect().top + m.scrollTop - 110), behavior: n6still() ? "auto" : "smooth" }); }; setTimeout(go, 220);
+};
+ACT.n6recs = () => n4psOpen(["rec"]);   // PRs opens the list of records, so the card's record is its first row
 ACT.n4body6 = () => openPage({ kind: "n4body", tone: "m" });
 { const _go = ACT.n4go; ACT.n4go = function (el) { if (!PAGE && el.dataset.k === "n4body") return ACT.n4body6(); return _go.apply(this, arguments); }; }
 
@@ -168,6 +173,11 @@ function e6open() {
   const top = dg.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop, root = document.createElement("div"); root.id = "e6"; root.className = "n4";
   root.innerHTML = '<div class="e6-s"><div style="height:' + top + 'px"></div><div class="n4-dg e6-g"><div class="e6-slot"></div></div><button class="e6-rs" data-a="e6reset">Back to the standard cards</button></div>'
     + '<div class="e6-b"><button class="n4-circ" data-a="e6add" aria-label="Add a card">' + N6I.plus + "</button><b>Edit Home</b><button class=\"n4-circ e6-ok\" data-a=\"e6done\" aria-label=\"Done\">" + N6I.tick + "</button></div>";
+  // the minus he puts his finger on is the one that counts, also when the cards are still sliding; a double tap never takes the next card
+  let dn = null, lt = null;
+  root.addEventListener("touchstart", e => { if (E6) E6.tt = Date.now(); const x = e.touches.length === 1 && e.target.closest(".e6-x"), p = e.touches[0]; dn = x ? { id: x.dataset.id, x: p.clientX, y: p.clientY } : null;
+    if (dn && lt && Date.now() - lt.t < 350 && Math.hypot(dn.x - lt.x, dn.y - lt.y) < 24) dn.id = null; }, { passive: true });
+  root.addEventListener("touchend", e => { if (E6) E6.tt = Date.now(); const d = dn, p = e.changedTouches[0]; dn = null; if (!d) return; if (e.cancelable) e.preventDefault(); if (!d.id || Math.hypot(p.clientX - d.x, p.clientY - d.y) > 14) return; lt = { x: d.x, y: d.y, t: Date.now() }; ACT.e6rm({ dataset: { id: d.id } }); }, { passive: false });
   document.body.appendChild(root); E6 = { ids: n4c().dash.slice(), el: {}, drag: null, root, s: $(".e6-s", root), g: $(".e6-g", root), slot: $(".e6-slot", root), W: dg.clientWidth };
   e6fill(); E6.s.scrollTop = main.scrollTop; void root.offsetHeight; root.classList.add("on");
   setTimeout(() => ["c-chest", "c-waist", "d-front", "d-back"].forEach(n => { const i = new Image(); i.src = "r5/" + n + ".webp"; if (i.decode) i.decode().catch(() => {}); }), 500);   // the add screen's pictures are ready before he presses +
@@ -210,7 +220,8 @@ function e6drop() {
 ACT.n4edit = () => { if (N4PS) n4psClose(); N4PSRET = null; if (PAGE || TAB !== "dashboard") { PAGE = null; STACK = []; TAB = "dashboard"; render(); setTimeout(e6open, 330); } else e6open(); haptic(); };
 ACT.e6done = () => { if (!E6) return; e6drop(); const R = E6.root, y = E6.s.scrollTop; E6 = null; n6undoOff(); haptic(); render(); $("#main").scrollTop = y; R.classList.remove("on"); R.classList.add("out"); setTimeout(() => R.remove(), 300); };
 ACT.e6add = () => { if (!E6 || E6.drag) return; haptic(); n6add(); };
-ACT.e6rm = el => { if (!E6 || E6.drag) return; const id = el.dataset.id; if (!E6.ids.includes(id)) return; haptic(); n6undoOn(id); E6.ids = E6.ids.filter(x => x !== id); e6save(n6mus(id, false)); e6fill(); };
+ACT.e6rm = el => { if (!E6 || E6.drag || el.nodeType && Date.now() - (E6.tt || 0) < 900) return; const id = el.dataset.id;   // a finger is handled in e6open, this click is only for a mouse
+  if (!E6.ids.includes(id)) return; haptic(); n6undoOn(id); E6.ids = E6.ids.filter(x => x !== id); e6save(n6mus(id, false)); e6fill(); };
 ACT.e6reset = () => { if (!E6 || E6.drag) return; haptic(); n6undoOn(null, "Standard cards are back"); E6.ids = N4DASH0.slice(); e6save(); e6fill(); };
 const n6mus = (id, on) => { if (!id.startsWith("m-")) return {}; const k = id.slice(2), m = n4c().mus.filter(x => x !== k); return { mus: on ? m.concat(k) : m }; };   // Settings, Muscles, follows the cards
 
@@ -363,9 +374,9 @@ function a6mus(w) {
 }
 ACT.e6side = el => { if (!A6 || A6.side === el.dataset.v) return; A6.side = el.dataset.v; if (A6.m && !N6HIT[A6.side + "6"][n6mi(A6.m)]) A6.m = null; haptic(); a6msync(); };
 function a6msync(pop) {
-  const w = $(".e6-mu", A6.root); if (!w) return; const v = A6.side, k = A6.m, c = n4c(), dash = E6 ? E6.ids : c.dash, l = $(".e6-bo .l", w), d = $(".e6-bo .d", w), n = k ? Math.round(n4hist().mus7[k] || 0) : 0, on = k && dash.includes("m-" + k);
+  const w = $(".e6-mu", A6.root); if (!w) return; const v = A6.side, k = A6.m, c = n4c(), dash = E6 ? E6.ids : c.dash, l = $(".e6-bo .l", w), d = $(".e6-bo .d", w), n = k ? n4musWk(k) : 0, on = k && dash.includes("m-" + k);
   $(".e6-sg i", w).style.transform = "translateX(" + (v === "back" ? 100 : 0) + "%)"; $$(".e6-sg button", w).forEach(b => b.classList.toggle("on", b.dataset.v === v)); if (d.getAttribute("src") !== "r5/d-" + v + ".webp") d.src = "r5/d-" + v + ".webp";
   l.style.opacity = k ? 1 : 0; if (k) { const m = "url(r5/k-" + v + "-" + k + ".png)"; l.style.backgroundImage = "url(r5/b-" + v + ".webp)"; l.style.webkitMaskImage = m; l.style.maskImage = m; if (pop && l.animate && !n6still()) l.animate([{ opacity: 0, filter: "brightness(1.7)" }, { opacity: 1, filter: "none" }], { duration: 320, easing: "ease-out" }); }
-  $(".e6-mc", w).innerHTML = k ? "<div><b>" + N4MUS[k] + "</b><span>" + (n ? "Sets, 7 days" : "No sets in the last 7 days") + "</span></div>" + (n ? "<strong>" + n + "</strong>" : "") : "<div><b>Pick a muscle</b><span>Its card counts your sets for 7 days</span></div>";
+  $(".e6-mc", w).innerHTML = k ? "<div><b>" + N4MUS[k] + "</b><span>" + (n ? "Sets this week" : "No sets this week yet") + "</span></div>" + (n ? "<strong>" + n4fmt(n) + "</strong>" : "") : "<div><b>Pick a muscle</b><span>Its card counts your sets this week</span></div>";
   const b = $(".e6-go", w); b.disabled = !k || on; b.textContent = !k ? "Tap a muscle on the body" : on ? "On your Home" : (A6.rep ? "Change to " : "Add ") + N4MUS[k];
 }

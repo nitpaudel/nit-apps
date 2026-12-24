@@ -341,3 +341,11 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
 - An inside page keeps the color of the card it was opened from (`N6T`, `n6tone`); going back brings the old color back.
 - Steps and Sleep have their own pages (`n4steps`, `n4sleep`). Fitbit does not send steps yet, so that page says so.
 - The old Insights & analytics page (`n4insights`) is still in the code but nothing opens it now.
+
+## 15.44 (24 Dec 2026): a card's number is the number on the page it opens
+
+- Workouts = saved workouts everywhere (card, page, Progress, Account), so two on one day count as two. The weekly goal counts days and says "days".
+- Muscle cards say "Sets this week" and read their number from the page they open (`n4musWk`). They were the last 7 days, the page was this week.
+- The Training score page shows the week's score next to the day's (`.scw2`). PRs opens the list of records, Streak opens Consistency in Progress.
+- Goal weight starts at the start weight he typed, or else his first weigh-in (`n4start`). 63.4 was a default the app had saved by itself.
+- Check with `audit` in the working notes: every card against its page, with several workouts on one day, week from Sunday and from Monday.

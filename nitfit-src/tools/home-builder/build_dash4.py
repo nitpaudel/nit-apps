@@ -317,7 +317,7 @@ score = ('<div class="snav"><a class="circ" href="a-dash.html" data-back="a-dash
   '<div class="swk k-score">@WEEK@</div>'
   '<div id="n4day" class="dayb">'
   '<div class="sbig">@DIAL@</div>'
-  '<div class="blk k-score"><span class="bl">Training score</span><b class="bn cc">@SCORE@/100</b></div>'
+  '<div class="two scw2 k-score"><div><span class="bl">Training score</span><b class="bn cc">@SCORE@/100</b></div><div><span class="bl">@WWEEK@</span><b class="bn cc">@WSCORE@/100</b></div></div>'
   '<div class="sg"><div class="g2">'
   '<a class="card mini k-sets" href="a-sets.html"><b class="ct">Sets</b>' + CHEV + '<span class="cs">@DAYW@</span><b class="big cc">@SETS@</b>@BODY@</a>'
   '<a class="card mini k-ex" href="a-ex.html"><b class="ct">Exercises</b>' + CHEV + '<span class="cs">@DAYW@</span><b class="big cc">@EXN@</b>@EXD@</a>'

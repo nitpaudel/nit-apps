@@ -15,7 +15,7 @@ function n4dash(L, meas) {
   L.forEach(id => { if (typeof id !== "string") return; if (id === "weigh" && !has) id = "weighin"; if (ok(id) && !out.includes(id)) out.push(id); });
   return N4FIX.concat(out);
 }
-// muscles you can track with a "sets in the last 7 days" card
+// muscles you can track with a "sets this week" card
 const N4MUS = { lats: "Lats", sidedelts: "Side Delts", chest: "Chest", biceps: "Biceps", triceps: "Triceps", frontdelts: "Front Delts", reardelts: "Rear Delts",
   upperback: "Upper Back", traps: "Traps", abs: "Abs", forearms: "Forearms", quads: "Quads", hams: "Hamstrings", glutes: "Glutes", calves: "Calves" };
 // body parts a measurement card can show (its picture)
@@ -31,7 +31,7 @@ function n4c() {   // everything 14.8 keeps, with defaults filled in
     prof: Object.assign({ name: "Nit Paudel", user: "nit", goal: "V-taper by July 2027" }, c.prof || {}),
     dash: n4dash(c.dash, c.meas || N4MEAS0), lift: c.lift || "",
     mus: c.mus || ["lats", "sidedelts"], musAsked: !!c.musAsked,
-    body: Object.assign({ h: 176, bd: "", sex: "", w0: 63.4, wg: 72, unit: "in" }, c.body || {}),
+    body: Object.assign({ h: 176, bd: "", sex: "", w0: 0, wg: 72, unit: "in" }, c.body || {}),
     meas: c.meas || N4MEAS0.map(x => Object.assign({}, x)),
     notif: Object.assign({}, N4NOTIF0, c.notif || {}),
     conn: c.conn || {},
@@ -39,6 +39,9 @@ function n4c() {   // everything 14.8 keeps, with defaults filled in
     app: Object.assign({ start: "dashboard", ask: false, recap: false, calm: false }, c.app || {}),   // 15.42: Settings, When NitFit opens and Less motion
   };
 }
+// 15.44: where the way to the goal starts. Up to 15.43 the app put 63.4 in here by itself, a number he never picked, and saved it
+// together with other settings. So 63.4 only counts when he typed it (w0t). Otherwise it's his first weigh-in. Nothing saved is changed.
+function n4start(c) { const b = c.body, m = n4wmap(), d = Object.keys(m).filter(x => x <= N4TODAY).sort()[0]; return +b.w0 > 0 && (b.w0t || +b.w0 !== 63.4) ? +b.w0 : d ? m[d] : 0; }
 function n4save(patch) { const c = n4c(); Object.assign(c, patch); addEvent("settings.upserted", { n4: c }); }
 const n4n = v => Number(v).toLocaleString("en-US");
 const N4BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
@@ -77,7 +80,7 @@ function n4hist() {
 
 // ---------- the dashboard, in your order ----------
 // 14.9.2 (Nit): the Training score card follows this week's real days, so on a day with no training yet it reads 0
-function n4weekScore() { const d = n4thisWeek(N4TODAY).filter(x => x <= N4TODAY && ((N4DAY[x] || {}).s || (x === N4TODAY ? (typeof brainQueue === "function" ? brainQueue(x, 1)[0] : dayKeyFor(x)) : dayKeyFor(x)))); return d.length ? d.reduce((a, x) => a + ((N4DAY[x] || {}).f || 0), 0) / d.length : 0; }   // 15.32: rest days don't pull the week down
+function n4weekScore(t) { const d = n4thisWeek(t || N4TODAY).filter(x => x <= N4TODAY && ((N4DAY[x] || {}).s || (x === N4TODAY ? (typeof brainQueue === "function" ? brainQueue(x, 1)[0] : dayKeyFor(x)) : dayKeyFor(x)))); return d.length ? d.reduce((a, x) => a + ((N4DAY[x] || {}).f || 0), 0) / d.length : 0; }   // 15.32: rest days don't pull the week down
 function n4scoreCard(h) {
   const f = n4weekScore();
   return h.replace(/<svg class="dsv[\s\S]*?<\/svg>/, n4dial(108, 21, f, "n4-k-score", true)).replace(/(<b class="n4-cc">)\d+(<i>)/, "$1" + Math.round(f * 100) + "$2");
@@ -122,11 +125,13 @@ function n4wkmini(vals, ti) {
 }
 function n4thisWeek(t) { const m0 = n4mon0(t || N4TODAY); return [...Array(7)].map((_, k) => n4add(m0, k)); }
 function n4sleep(d) { if (d > N4TODAY) return 0; const gs = typeof n4ghDay === "function" && n4ghDay(d); if (gs && gs.sl) return gs.sl / 60; let a = (+d.replace(/-/g, "") * 7919) >>> 0; a = (a * 1664525 + 1013904223) >>> 0; return 6.1 + (a / 4294967296) * 2.1; }
+// 15.44: the card's number is read from the page it opens, so the two can't differ
+function n4musWk(k) { const P = N4P["n4m_" + k], R = P && P.i.ranges; return R ? +((R[n4c().wkStart === "mon" ? "W_m" : "W"] || {}).value) || 0 : 0; }
 function n4card(id, c) {
   const card = (k, act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + (sub ? '<span class="n4-cs">' + sub + "</span>" : "") + inner + "</a>";
   if (id.startsWith("m-")) {
-    const k = id.slice(2), n = Math.round(n4hist().mus7[k] || 0);
-    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "Sets, 7 days", '<img class="n4-bodyc" src="r5/c-' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
+    const k = id.slice(2), n = n4fmt(n4musWk(k));
+    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "Sets this week", '<img class="n4-bodyc" src="r5/c-' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
   }
   if (id.startsWith("b-")) {
     const m = c.meas.find(x => x.id === id.slice(2)); if (!m) return "";
@@ -160,7 +165,7 @@ function n4miles() {
   const sets = []; H.days.forEach(d => { for (let i = 0; i < H.day[d]; i++) sets.push(d); });
   let run = [], best = []; if (H.days.length) for (let w = n4mon0(H.days[0]); w <= N4TODAY; w = n4add(w, 7)) { const e = n4add(w, 6), l = H.days.filter(d => d >= w && d <= e); if (l.length) { run.push(l[0]); if (run.length > best.length) best = run.slice(); } else run = []; }
   return [["Workouts", "workouts", at([1, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000], S0.map(s => s.d))], ["Sets", "sets", at([100, 500, 1000, 2500, 5000, 7500, 10000, 15000, 20000], sets)],
-    ["Weeks in a row", "weeks", at([4, 8, 12, 26, 39, 52, 78, 104], best)], ["Weigh-ins", "weigh-ins", at([10, 50, 100, 200, 300, 365, 500, 730], W)]];
+    ["Weeks in a row with a workout", "weeks", at([4, 8, 12, 26, 39, 52, 78, 104], best)], ["Weigh-ins", "weigh-ins", at([10, 50, 100, 200, 300, 365, 500, 730], W)]];
 }
 const N4PSP = {
   root: ["Account", () => {
@@ -168,8 +173,8 @@ const N4PSP = {
     const sub = n4mail() || (since ? "Lifting since " + N4MON[+since.slice(5, 7) - 1] + " " + since.slice(0, 4) : "Tap to add your details");
     return '<div class="n4-sgp"><button class="n4-pame" data-a="n4psGo" data-v="me">' + n4avatar(56) + '<span class="n4-st">' + esc(c.prof.name) + "<small>" + esc(sub) + "</small></span>" + N4RCH + "</button></div>"
       + n4grp(n4open("Settings", "", "n4set"))
-      + n4grp(n4open("Workouts", n4n(ses.length), "n4workouts", "Y") + n4open("Sets", n4n(H.sets), "n4sets", "Y") + n4push("Personal records", n4n(n4recs().length), "rec") + n4push("Milestones", n4n(got), "mile"))
-      + n4grp(n4open("Weekly goal", wk + " of " + c.goal, "n4goal") + n4push("Last week", lvPl(n4done(lvSes(n4wkOf(1))).length, "workout"), "week") + n4open("Goal weight", c.body.wg ? (lw ? m[lw].toFixed(1) + " of " : "") + n4fmt(c.body.wg) + " kg" : "Add", "n4body"))
+      + n4grp(n4open("Workouts", n4n(ses.length), "n4workouts", "Y") + n4open("Sets", n4n(H.sets), "n4sets", "Y") + n4push("Personal records", n4n(n4recs().length), "rec") + n4push("Milestones", n4n(got), "mile"), "All time")
+      + n4grp(n4open("Weekly goal", wk + " of " + lvPl(c.goal, "day"), "n4goal") + n4push("Last week", lvPl(n4done(lvSes(n4wkOf(1))).length, "workout"), "week") + n4open("Goal weight", c.body.wg ? (lw ? m[lw].toFixed(1) + " of " : "") + n4fmt(c.body.wg) + " kg" : "Add", "n4body"))
       + n4grp(n4row("Share my training", "", "n4share", { blue: true }) + n4row("Save a backup file", "", "exportFile", { blue: true }));
   }],
   me: ["Your details", () => { const p = n4c().prof;
@@ -262,7 +267,7 @@ N4V.n4set = () => {
   const c = n4c(), n = c.notif, st = typeof syncStatus === "function" ? syncStatus() : { t: "" };
   let b = n4grp(n4row("Notifications", n.all ? "On" : "Off", "n4go", { attr: ' data-k="n4notif"', valBlue: true }) + n4row("Customize Dashboard", "", "n4edit"));
   b += n4grp(n4row("Body details", c.body.h + " cm", "n4go", { attr: ' data-k="n4body"' }) + n4row("Muscles", c.mus.map(k => N4MUS[k]).slice(0, 2).join(", ") + (c.mus.length > 2 ? " +" + (c.mus.length - 2) : ""), "n4go", { attr: ' data-k="n4mus"' })
-    + n4row("Weekly goal", c.goal + " workouts", "n4go", { attr: ' data-k="n4goal"' }) + n4row("Training split", c.split + " days", "n4go", { attr: ' data-k="n4split"' }) + n4row("Rest timer", c.rest + " min", "n4go", { attr: ' data-k="n4rest"' }));
+    + n4row("Weekly goal", c.goal + " days", "n4go", { attr: ' data-k="n4goal"' }) + n4row("Training split", c.split + " days", "n4go", { attr: ' data-k="n4split"' }) + n4row("Rest timer", c.rest + " min", "n4go", { attr: ' data-k="n4rest"' }));
   b += n4grp(n4row("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) + n4row("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") + n4row("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst"));
   const tg = (k, l, sub) => n4row(l, "", null, { sub, right: n4tog(c.app[k], "n4apptog", k) });
   b += n4grp(n4row("Open on", N4STARTS.find(x => x[0] === c.app.start)[1], "n4start") + tg("ask", "Morning weigh-in", "The ruler comes up by itself before noon until today's weight is in") + tg("recap", "Weekly recap", "Last week in numbers, the first time you open NitFit in a new week"), "When NitFit opens");
@@ -430,7 +435,7 @@ function n4choice(k, title, key, list, unit, foot) {
   const cur = n4c()[key];
   return n4pg(k, title, n4grp(list.map(v => '<button class="n4-sr" data-a="n4pickv" data-key="' + key + '" data-v="' + v + '"><span class="n4-st">' + v + " " + unit + "</span>" + (v === cur ? N4CHK : "") + "</button>").join(""), "", foot));
 }
-N4V.n4goal = () => n4choice("n4goal", "Weekly goal", "goal", [3, 4, 5, 6, 7], "workouts", "Your Training score counts this many workouts as a full week.");
+N4V.n4goal = () => n4choice("n4goal", "Weekly goal", "goal", [3, 4, 5, 6, 7], "days", "How many days you want to train each week.");
 N4V.n4split = () => n4choice("n4split", "Training split", "split", [3, 4, 5, 6], "days a week", "Push, pull and legs, repeated over your training days.");
 N4V.n4rest = () => n4choice("n4rest", "Rest timer", "rest", [1, 1.5, 2, 2.5, 3], "min", "Starts by itself when you finish a set.");
 ACT.n4pickv = el => { n4save({ [el.dataset.key]: +el.dataset.v }); haptic(); renderPage(true); };
@@ -438,7 +443,7 @@ ACT.n4pickv = el => { n4save({ [el.dataset.key]: +el.dataset.v }); haptic(); ren
 // Muscles you track (each one is a card you can put on the Dashboard)
 N4V.n4mus = () => { const c = n4c();
   return n4pg("n4mus", "Muscles you track", n4grp(Object.keys(N4MUS).map(k => '<button class="n4-sr n4-thr" data-a="n4mtog" data-k="' + k + '"><img src="r5/c-' + k + '.webp" alt=""><span class="n4-st">' + N4MUS[k] + "</span>" + (c.mus.includes(k) ? N4CHK : "") + "</button>").join(""), "",
-    "Each muscle you track gets a card on your Dashboard with its sets for the last 7 days.")); };
+    "Each muscle you track gets a card on your Dashboard with its sets this week.")); };
 function n4mtoggle(k) {
   const c = n4c(), on = c.mus.includes(k), id = "m-" + k;
   c.mus = on ? c.mus.filter(x => x !== k) : c.mus.concat(k);
@@ -452,7 +457,7 @@ ACT.n4mtog = el => { n4mtoggle(el.dataset.k); haptic(); renderPage(true); };
 N4V.n4body = () => {
   const c = n4c(), b = c.body, u = b.unit;
   let h = n4grp(n4row("Height", b.h ? b.h + " cm" : "Add", "n4bset", { attr: ' data-k="h"' }) + n4row("Birthday", b.bd || "Add", "n4bset", { attr: ' data-k="bd"' }) + n4row("Sex", b.sex || "Add", "n4bset", { attr: ' data-k="sex"' }));
-  h += n4grp(n4row("Starting weight", b.w0 ? b.w0 + " kg" : "Add", "n4bset", { attr: ' data-k="w0"' }) + n4row("Goal weight", b.wg ? b.wg + " kg" : "Add", "n4bset", { attr: ' data-k="wg"' }), "Weight", "Your latest weight comes from your last weigh-in.");
+  h += n4grp(n4row("Starting weight", n4start(c) ? n4fmt(n4start(c)) + " kg" : "Add", "n4bset", { attr: ' data-k="w0"' }) + n4row("Goal weight", b.wg ? b.wg + " kg" : "Add", "n4bset", { attr: ' data-k="wg"' }), "Weight", "Your latest weight comes from your last weigh-in.");
   h += n4grp(c.meas.map(m => n4row(esc(m.n), m.v ? (+m.v).toFixed(1) + " " + u : "Add", "n4mset", { attr: ' data-id="' + m.id + '"' })).join("") + n4row("Add a measurement", "", "n4madd", { blue: true }), "Measurements",
     "These stay on your iPhone. Each one can be a card on your Dashboard.");
   return n4pg("n4body", "Body details", h);
@@ -461,14 +466,14 @@ ACT.n4bset = el => {
   const k = el.dataset.k, b = n4c().body, L = { h: ["Height", "cm"], w0: ["Starting weight", "kg"], wg: ["Goal weight", "kg"] };
   if (k === "sex") return n4openSheet("Sex", "", '<div class="n4-pk1">' + ["Male", "Female", "Prefer not to say"].map(o => '<button class="n4-sr" data-a="n4bpick" data-k="sex" data-v="' + o + '"><span class="n4-st">' + o + "</span>" + (b.sex === o ? N4CHK : "") + "</button>").join("") + "</div>");
   if (k === "bd") return n4openSheet("Birthday", "", '<div class="n4-ed"><label>Birthday<input id="n4bv" type="date" value="' + esc(b.bdIso || "") + '"></label><button class="n4-edsave" data-a="n4bsave" data-k="bd">Save</button></div>');
-  n4openSheet(L[k][0], "", '<div class="n4-ed"><label>' + L[k][0] + " (" + L[k][1] + ')<input id="n4bv" inputmode="decimal" value="' + (b[k] || "") + '"></label><button class="n4-edsave" data-a="n4bsave" data-k="' + k + '">Save</button></div>');
+  n4openSheet(L[k][0], "", '<div class="n4-ed"><label>' + L[k][0] + " (" + L[k][1] + ')<input id="n4bv" inputmode="decimal" value="' + ((k === "w0" ? n4start(n4c()) : b[k]) || "") + '"></label><button class="n4-edsave" data-a="n4bsave" data-k="' + k + '">Save</button></div>');
   setTimeout(() => { const i = $("#n4bv"); if (i) i.focus(); }, 350);
 };
 ACT.n4bpick = el => { const c = n4c(); c.body[el.dataset.k] = el.dataset.v; n4save({ body: c.body }); haptic(); closeSheet(); renderPage(true); };
 ACT.n4bsave = el => {
   const k = el.dataset.k, v = $("#n4bv").value.trim(), c = n4c();
   if (k === "bd") { if (!v) return closeSheet(); const p = v.split("-"); c.body.bdIso = v; c.body.bd = +p[2] + " " + N4MON[+p[1] - 1].slice(0, 3) + " " + p[0]; }
-  else { const x = parseFloat(v.replace(",", ".")); if (!(x > 0)) return toast("Type a number"); c.body[k] = Math.round(x * 10) / 10; }
+  else { const x = parseFloat(v.replace(",", ".")); if (!(x > 0)) return toast("Type a number"); c.body[k] = Math.round(x * 10) / 10; if (k === "w0") c.body.w0t = 1; }
   n4save({ body: c.body }); haptic(); closeSheet(); renderPage(true);
 };
 ACT.n4mset = el => {
@@ -498,7 +503,7 @@ function n4askMuscles() {
   // 14.9 (Nit): once only, even if it is closed with the X
   try { localStorage.setItem("nitfit:musAsked", "1"); } catch (_) {}
   n4save({ musAsked: true });
-  n4openSheet("Which muscles do you want to track?", "Each one gets a card with its sets for the last 7 days. You can change this any time in Settings.",
+  n4openSheet("Which muscles do you want to track?", "Each one gets a card with its sets this week. You can change this any time in Settings.",
     '<div class="n4-mgrid">' + Object.keys(N4MUS).map(k => '<button class="n4-mgc' + (c.mus.includes(k) ? " n4-on" : "") + '" data-a="n4mgt" data-k="' + k + '"><img src="r5/c-' + k + '.webp" alt=""><span>' + N4MUS[k] + "</span>" + N4CHK + "</button>").join("")
     + '</div><button class="big" style="margin-top:16px" data-a="n4mgdone">Done</button>', { tall: true, name: "n4mus" });
 }
