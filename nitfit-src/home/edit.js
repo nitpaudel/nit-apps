@@ -123,7 +123,6 @@ ACT.e6tap = el => { if (!E6 || E6.drag || A6 || Date.now() - (E6.rm || 0) < 750)
 ACT.e6rm = el => { if (!E6 || E6.drag || el.nodeType && Date.now() - (E6.tt || 0) < 900) return; const id = el.dataset.id;   // a finger is handled in e6open, this click is only for a mouse
   if (!E6.ids.includes(id)) return; haptic(); E6.rm = Date.now(); E6.ids = E6.ids.filter(x => x !== id); e6save(n6mus(id, false)); e6fill(); };
 // another tab ends edit mode; Home again rolls to the top
-{ const _t = ACT.tab; ACT.tab = function (el) { if (E6) { if (el.dataset.tab === TAB) { E6.s.scrollTo({ top: 0, behavior: n6still() ? "auto" : "smooth" }); return; } ACT.e6done(); } return _t.apply(this, arguments); }; }
 
 // change Home without edit mode: the cards slide to their new places
 function n6flip(f, fade) {   // fade = the card that was swapped in place: it only comes up softly
@@ -189,7 +188,6 @@ ACT.e6hr = () => { const id = H6 && H6.id; if (!id) return; haptic(); e6hEnd(() 
   const away = () => { off(); if (E6 && E6.drag) e6drop(); if (H6) e6hEnd(null, true); }; document.addEventListener("visibilitychange", () => { if (document.hidden) away(); }); addEventListener("pagehide", away);
   addEventListener("resize", () => { if (!E6) return; const w = $("#main .n4-dg"); if (w && w.clientWidth) { E6.W = w.clientWidth; e6place(E6.ids); } });
 })();
-{ const _nd = lvNewDay; lvNewDay = function () { if (E6 || H6 || A6) return; return _nd.apply(this, arguments); }; }
 
 // ---------- the sheet: the whole list of cards, and a kind slides in from the right. n6sheet(id) = Edit (15.54, Nit): the card he picks
 // takes the place of the card he held. n6sheet() = plus: it comes at the end ----------

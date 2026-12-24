@@ -226,6 +226,7 @@ ACT.w5go = el => {
 // 15.22: the countdown sounds like Apple Fitness: a short beep on 3, 2 and 1, then a higher, longer one at Go.
 // It follows the volume set in the workout settings and plays alongside music.
 function cdTone(go) {
+  if (!setOn("cdBeep", true)) return;
   try { ensureAudio(); if (!AC) return; const vol = S.settings.vol == null ? 1 : S.settings.vol; if (!vol) return;
     const now = AC.currentTime, f = go ? 1567.98 : 1046.5, len = go ? 0.42 : 0.16;
     [1, 2].forEach(h => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = f * h;

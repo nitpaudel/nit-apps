@@ -237,7 +237,7 @@ function lvBelow(kind, mus, day) {   // day: only the D list, for that day
 // a new day: the app can stay open for days on a phone, so at midnight (or when it comes back to the front) it starts fresh,
 // but never in the middle of a workout or while a sheet or the keyboard is open
 function lvNewDay() {
-  if (today() === N4REAL || activeSession() || ($("#sheet") && $("#sheet").classList.contains("on")) || $("#n4cal") || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return;
+  if (today() === N4REAL || E6 || H6 || A6 || activeSession() || ($("#sheet") && $("#sheet").classList.contains("on")) || $("#n4cal") || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return;
   location.reload();
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lvNewDay(); });
@@ -340,9 +340,6 @@ function lvScaleCard(html) {
 
 // test only: ?dev&demo=1 shows the sample weeks even on a phone or browser that has real workouts
 // (the log itself is not touched; a normal open always shows the real log)
-{ const _rb = rebuild; rebuild = function () {
-  if (!/[?&]demo=1/.test(location.search)) return _rb.apply(this, arguments);
-  const ev = EV; EV = []; try { return _rb.apply(this, arguments); } finally { EV = ev; } }; }
 
 // =====================================================================================
 // 15.27 (Nit, 21 Dec): a plain app with zero data, like a brand new user. No sample steps, calories,

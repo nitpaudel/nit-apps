@@ -46,9 +46,9 @@ function freshState() {
 const evSort = (a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 function rebuild() {
   EV.sort(evSort); S = freshState();
+  if (DEMO) return demoFill();                     // ?demo=1: example weeks instead of the log. The log itself is not touched
   const dead = new Set(); for (const e of EV) if (e.type === "entity.deleted" && e.p) dead.add(e.p.ref);
   for (const e of EV) if (!dead.has(e.id)) applyEvent(e);
-  if (typeof demoFill === "function") demoFill();
 }
 function removeRef(id) {
   const st = S.sets[id];

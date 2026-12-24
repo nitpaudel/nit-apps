@@ -185,6 +185,7 @@ function n4redraw() {
     while (box.firstChild && box.firstChild !== nb) box.removeChild(box.firstChild);
     nb.insertAdjacentHTML("beforebegin", h.slice(0, j));
   } else { box.innerHTML = h; box._n4b = j > 0 ? h.slice(j) : null; }
+  requestAnimationFrame(iwStack);
 }
 // Opens a page of the Home tab: data-k is its name
 ACT.n4go = el => {

@@ -72,9 +72,11 @@ const I = {
 // Up to iOS 26.4 a click from code worked too, that is this one, for moments that are not a tap (a card picked up). Newer ones stay silent there.
 let hapticEl = null, HAPTAP = 0;
 function haptic() {
+  if (!setOn("vibe", true)) return;
   try {
     if (navigator.vibrate) return navigator.vibrate(8);
     if (Date.now() - HAPTAP < 250) return;   // his tap has just played one
+    // the iPhone has no vibrate(): flipping a hidden switch gives the same small tap
     if (!hapticEl) { hapticEl = document.createElement("label"); hapticEl.setAttribute("aria-hidden", "true"); hapticEl.style.cssText = "position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden"; hapticEl.className = "hp0"; hapticEl.innerHTML = '<input type="checkbox" switch tabindex="-1">'; document.body.appendChild(hapticEl); }
     hapticEl.click();
   } catch (_) {}
@@ -619,7 +621,12 @@ function muscleSets(days, d) {
 // Rule 7: the score has to show its working.
 
 // ===== Workout tab: dash5.js (15.0) =====
-ACT.resume = () => { closeSheet(); closeDialog(); STACK = []; PAGE = { kind: "log" }; LOGI = null; renderPage(); };
+ACT.resume = () => {
+  const m = $("#mini"), from = !PAGE && !iwReduce() ? iwRectOf(m) : null;   // the workout grows out of the small bar
+  if (from) $("#page").classList.add("vup");
+  closeSheet(); closeDialog(); STACK = []; PAGE = { kind: "log" }; LOGI = null; renderPage();
+  if (from && PAGE) iwRise(from, m);
+};
 
 // ===== Workout preview =====
 const XP_PLUS = '<button class="ib xp-new" data-a="newExForm" aria-label="New exercise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button>';
@@ -683,13 +690,26 @@ ACT.emptyWorkout = () => {
 
 // ===== Logging screen =====
 function fixDone(s, pre, n) { const done = S.fixDone[s.id] || []; return Array.from({ length: n }, (_, i) => done.includes(pre + i)); }
-function exDone(s, i) { const it = s.items[i]; return Object.keys(loggedByIdx(s, it.ex)).length >= it.n; }
+// every set of exercise i is ticked, planned drop sets too
+function exDone(s, i) {
+  const it = s.items[i]; if (Object.keys(loggedByIdx(s, it.ex)).length < it.n) return false;
+  for (let k = 0; k < (it.n || 0); k++) { const pl = IWDROP[s.id + ":" + i + ":" + k]; if (pl && pl.length) return false; }
+  return true;
+}
 const tallThumb = id => thumbFor(id);
+// a move of the warm-up (key w...) or the cool-down (c...) is ticked
 ACT.fix = el => {
   const s = activeSession(); if (!s) return;
   const done = (S.fixDone[s.id] || []).slice(), k = el.dataset.k, i = done.indexOf(k);
   if (i >= 0) done.splice(i, 1); else done.push(k);
   addEvent("fix.done", { sessionId: s.id, done }); haptic(); renderPage(true);
+  const b = document.querySelector('.iw-row.ph .ck[data-k="' + k + '"]'); if (b && b.closest(".iw-row").classList.contains("done")) iwPop(b);
+  if (k[0] === "w" && LOGI === -1 && iwPhDone(s, "w")) setTimeout(() => { if (LOGI === -1 && PAGE && PAGE.kind === "log") iwFlip(1); }, 650);
+  // the last move of the cool-down: the workout finishes by itself a few seconds later
+  if (k[0] === "c" && LOGI === s.items.length && iwPhDone(s, "c")) setTimeout(() => {
+    const t = activeSession(); if (!t || t.id !== s.id || LOGI !== t.items.length || !iwPhDone(t, "c") || SHEET || !PAGE || PAGE.kind !== "log") return;
+    toast("Cool-down done. Workout finished."); ACT.finish();
+  }, 2600);
 };
 ACT.goEx = el => { kpClose(true); LOGI = +el.dataset.i; haptic(); $("#page").scrollTop = 0; renderPage(); const on = $("#strip .st.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); };
 ACT.warm = el => { const s = activeSession(), k = s.id + ":" + el.dataset.i; WARM[k] = !WARM[k]; renderPage(true); };
@@ -699,6 +719,17 @@ ACT.warmTick = el => {
   rebuild(); haptic(); renderPage(true);
 };
 ACT.tick = el => {
+  tickSet(el); iwUnlockAudio();
+  const b = document.querySelector('.iw-row.tr[data-i="' + el.dataset.i + '"][data-k="' + el.dataset.k + '"] .ck'); if (b && b.closest(".iw-row").classList.contains("done")) iwPop(b);
+};
+// every set of exercise i (and of its superset partner p) is done: go to the next one that is not
+function goNext(s, i, p) {
+  if (!setOn("autoNext") || !exDone(s, i) || (p >= 0 && !exDone(s, p))) return false;
+  const n = s.items.findIndex((_, j) => !exDone(s, j)); LOGI = n < 0 ? s.items.length : n;
+  toast(n < 0 ? "All exercises done. Cool down next." : "Next: " + (getEx(s.items[n].ex) || {}).n);
+  $("#page").scrollTop = 0; renderPage(); return true;
+}
+function tickSet(el) {
   const s = activeSession(); if (!s) return; if (KP) kpCommit();
   const i = +el.dataset.i, k = +el.dataset.k, it = s.items[i], R = rowsFor(s, i), ex = R.ex;
   if (R.logged[k]) { addEvent("entity.deleted", { ref: R.logged[k].id }); rebuild(); haptic(); renderPage(true); return; }
@@ -717,13 +748,9 @@ ACT.tick = el => {
   if (setOn("ssScroll") && p >= 0 && lab.endsWith("1") && !exDone(s, p)) { LOGI = p; toast("Superset: now " + (getEx(s.items[p].ex) || {}).n); renderPage(); return; }
   if (setOn("ssScroll") && p >= 0 && lab.endsWith("2") && !exDone(s, p)) { if (setOn("restOn")) startRest(rest); LOGI = p; renderPage(); return; }
   if (setOn("restOn")) startRest(rest);
-  if (setOn("autoNext") && exDone(s, i) && (p < 0 || exDone(s, p))) {
-    let n = -1; for (let j = 0; j < s.items.length; j++) if (!exDone(s, j)) { n = j; break; }
-    LOGI = n < 0 ? s.items.length : n; toast(n < 0 ? "All exercises done. Cool down next." : "Next: " + (getEx(s.items[n].ex) || {}).n);
-    $("#page").scrollTop = 0; renderPage(); return;
-  }
+  if (goNext(s, i, p)) return;
   renderPage(true); nextToast(s, i, k);
-};
+}
 function nextToast(s, i, k) {
   const R2 = rowsFor(s, i), nx = R2.rows.find(r => !r.done), ev = R2.events[R2.events.length - 1]; if (!nx) return;
   const what = (nx.kg ? fmtKg(nx.kg) + " kg × " : "") + nx.reps + (nx.kg ? "" : " reps") + ", " + nx.rir + " left in the tank";
@@ -738,7 +765,14 @@ document.addEventListener("change", e => {
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur(); });
 ACT.q = el => { addEvent("set.q", { ref: el.dataset.id, q: el.dataset.v }); haptic(); renderPage(true); };
 function editItems(fn) { const s = activeSession(), items = clone(s.items); fn(items); addEvent("session.edited", { sessionId: s.id, items }); }
-ACT.addSet = el => { const i = +el.dataset.i; editItems(items => { items[i].n += 1; }); renderPage(true); };
+ACT.addSet = el => {
+  const s = activeSession(), i = +el.dataset.i;
+  if (s) {   // a new set starts empty, whatever was typed for a set that was here before
+    const key = s.id + ":" + i + ":" + s.items[i].n;
+    delete IWDROP[key]; delete PENDRIR[key]; delete DRAFT[key]; Object.keys(GV).forEach(g => { if (g.startsWith("dr:" + key + ":")) delete GV[g]; });
+  }
+  editItems(items => { items[i].n += 1; }); renderPage(true);
+};
 ACT.targetsSheet = el => {
   const c = ctxOf(el), items = c.day ? planFor(c.day) : activeSession().items, it = items[c.i], ex = exFor(it);
   const n = c.day ? setsFor(it, today()) : it.n, rt = rirFor(ex, it, programWeek(today()), n);
@@ -823,6 +857,11 @@ function applyEditTo(items, P) {
     const old = items[P.i].ss; if (old) items.forEach(x => { if (x.ss === old) x.ss = null; });
     if (P.j >= 0) { const used = new Set(items.map(x => x.ss).filter(Boolean)); const L = "ABCDEFGH".split("").find(c => !used.has(c)); if (items[P.j].ss) { const o2 = items[P.j].ss; items.forEach(x => { if (x.ss === o2) x.ss = null; }); } items[P.i].ss = L; items[P.j].ss = L; }
   }
+  if (P.kind === "ssadd" && items[P.i] && P.ex) {   // a new exercise, as a superset with exercise i
+    const a = items[P.i], old = a.ss; if (old) items.forEach(x => { if (x.ss === old) x.ss = null; });
+    const used = new Set(items.map(x => x.ss).filter(Boolean)), L = "ABCDEFGH".split("").find(c => !used.has(c)) || "A";
+    const nw = { ex: P.ex, sets: a.sets || a.n || 3, ss: L }; if (a.n != null) nw.n = a.n; a.ss = L; items.splice(P.i + 1, 0, nw);
+  }
   return items;
 }
 function applyOrAsk() {
@@ -845,7 +884,12 @@ ACT.applyEdit = el => {
 
 // menu, finish, discard
 const optRow = (icon, title, sub, act, extra, cls) => '<button class="opt' + (cls ? " o-" + cls : "") + '" data-a="' + act + '"' + (extra || "") + '><span class="oi">' + icon + '</span><div class="m"><b>' + title + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>" + (cls === "chev" ? I.chev : "") + "</button>";
-ACT.minimize = () => { closeSheet(); PAGE = null; STACK = []; renderPage(); render(); };
+// y0, v: where the finger let go and how fast it went
+ACT.minimize = (y0, v) => {
+  const close = () => { closeSheet(); PAGE = null; STACK = []; renderPage(); render(); };
+  if (!(PAGE && PAGE.kind === "log") || iwReduce()) return close();
+  iwSlideDown(close, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0);
+};
 
 // info sheet
 const EQ_NAME = { bb: "Barbell", bw: "Body weight", cable: "Cable", db: "Dumbbells", machine: "Machine", plate: "Plate-loaded machine", smith: "Smith machine" };
@@ -926,7 +970,8 @@ ACT.importFile = () => $("#importIn").click();
 // ----- charts -----
 
 // ----- tabs and taps -----
-ACT.tab = el => { const t = el.dataset.tab; SCROLL[TAB] = $("#main").scrollTop; if (t === TAB) { $("#main").scrollTo({ top: 0, behavior: "smooth" }); return; }
+ACT.tab = el => { const t = el.dataset.tab;
+  if (E6) { if (t === TAB) return E6.s.scrollTo({ top: 0, behavior: n6still() ? "auto" : "smooth" }); ACT.e6done(); }   // edit mode is open SCROLL[TAB] = $("#main").scrollTop; if (t === TAB) { $("#main").scrollTo({ top: 0, behavior: "smooth" }); return; }
   const bs = tabBtns(), from = bs.findIndex(b => b.classList.contains("on")), to = bs.indexOf(el), cen = b => b.offsetLeft + b.offsetWidth / 2;
   TAB = t; if (!el._glass) haptic(); $$("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB));
   const fade = () => { TABSW = true; try { render(); } finally { TABSW = false; } };
@@ -959,6 +1004,7 @@ function kpReveal() {
   }, 60));
 }
 function kpCommit() {
+  if (iwKpOver()) { KP.typed = false; KP.buf = ""; return; }   // more than a set can have: not kept
   if (!KP || !KP.typed || KP.f === "rir") return;
   const c = kpCtx(), v = KP.buf;
   if (c.st) { const n = numIn(v); if (n == null) return; addEvent("set.edited", KP.f === "kg" ? { ref: c.st.id, kg: n } : KP.f === "reps" ? { ref: c.st.id, reps: Math.round(n) } : { ref: c.st.id, p: Math.round(n) }); return; }

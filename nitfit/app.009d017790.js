@@ -1011,9 +1011,9 @@ return { sessions: {}, sets: {}, bySession: {}, byEx: {}, weights: {}, waists: {
 const evSort = (a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 function rebuild() {
 EV.sort(evSort); S = freshState();
+if (DEMO) return demoFill();                     // ?demo=1: example weeks instead of the log. The log itself is not touched
 const dead = new Set(); for (const e of EV) if (e.type === "entity.deleted" && e.p) dead.add(e.p.ref);
 for (const e of EV) if (!dead.has(e.id)) applyEvent(e);
-if (typeof demoFill === "function") demoFill();
 }
 function removeRef(id) {
 const st = S.sets[id];
@@ -1315,6 +1315,7 @@ book: ico('<path d="M5 4.5h10a3 3 0 013 3V20H8a3 3 0 01-3-3z"/><path d="M5 17a3 
 };
 let hapticEl = null, HAPTAP = 0;
 function haptic() {
+if (!setOn("vibe", true)) return;
 try {
 if (navigator.vibrate) return navigator.vibrate(8);
 if (Date.now() - HAPTAP < 250) return;   // his tap has just played one
@@ -1782,7 +1783,12 @@ const from = addDays(d, -(days - 1)), out = {};
 Object.values(S.sets).forEach(x => { if (x.w || x.d < from || x.d > d) return; tagsOf(x.exId).forEach((m, i) => { out[m] = (out[m] || 0) + (i === 0 ? 1 : 0.5); }); });
 return out;
 }
-ACT.resume = () => { closeSheet(); closeDialog(); STACK = []; PAGE = { kind: "log" }; LOGI = null; renderPage(); };
+ACT.resume = () => {
+const m = $("#mini"), from = !PAGE && !iwReduce() ? iwRectOf(m) : null;   // the workout grows out of the small bar
+if (from) $("#page").classList.add("vup");
+closeSheet(); closeDialog(); STACK = []; PAGE = { kind: "log" }; LOGI = null; renderPage();
+if (from && PAGE) iwRise(from, m);
+};
 const XP_PLUS = '<button class="ib xp-new" data-a="newExForm" aria-label="New exercise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 5.5v13M5.5 12h13"/></svg></button>';
 const XF_PART = { "Upper body": ["Chest", "Upper Back", "Lats", "Traps", "Front Delts", "Side Delts", "Rear Delts", "Biceps", "Triceps", "Forearms", "Neck"],
 "Lower body": ["Quads", "Hamstrings", "Glutes", "Adductors", "Calves", "Lower Back"], "Core": ["Abs", "Obliques", "Lower Back"] };
@@ -1838,13 +1844,23 @@ addEvent("session.started", { v2: 1, dayKey: null, name: "Empty Workout", items:
 closeSheet(); STACK = []; PAGE = { kind: "log" }; LOGI = 0; renderPage(); ACT.addEx();
 };
 function fixDone(s, pre, n) { const done = S.fixDone[s.id] || []; return Array.from({ length: n }, (_, i) => done.includes(pre + i)); }
-function exDone(s, i) { const it = s.items[i]; return Object.keys(loggedByIdx(s, it.ex)).length >= it.n; }
+function exDone(s, i) {
+const it = s.items[i]; if (Object.keys(loggedByIdx(s, it.ex)).length < it.n) return false;
+for (let k = 0; k < (it.n || 0); k++) { const pl = IWDROP[s.id + ":" + i + ":" + k]; if (pl && pl.length) return false; }
+return true;
+}
 const tallThumb = id => thumbFor(id);
 ACT.fix = el => {
 const s = activeSession(); if (!s) return;
 const done = (S.fixDone[s.id] || []).slice(), k = el.dataset.k, i = done.indexOf(k);
 if (i >= 0) done.splice(i, 1); else done.push(k);
 addEvent("fix.done", { sessionId: s.id, done }); haptic(); renderPage(true);
+const b = document.querySelector('.iw-row.ph .ck[data-k="' + k + '"]'); if (b && b.closest(".iw-row").classList.contains("done")) iwPop(b);
+if (k[0] === "w" && LOGI === -1 && iwPhDone(s, "w")) setTimeout(() => { if (LOGI === -1 && PAGE && PAGE.kind === "log") iwFlip(1); }, 650);
+if (k[0] === "c" && LOGI === s.items.length && iwPhDone(s, "c")) setTimeout(() => {
+const t = activeSession(); if (!t || t.id !== s.id || LOGI !== t.items.length || !iwPhDone(t, "c") || SHEET || !PAGE || PAGE.kind !== "log") return;
+toast("Cool-down done. Workout finished."); ACT.finish();
+}, 2600);
 };
 ACT.goEx = el => { kpClose(true); LOGI = +el.dataset.i; haptic(); $("#page").scrollTop = 0; renderPage(); const on = $("#strip .st.on"); if (on) on.scrollIntoView({ inline: "center", block: "nearest" }); };
 ACT.warm = el => { const s = activeSession(), k = s.id + ":" + el.dataset.i; WARM[k] = !WARM[k]; renderPage(true); };
@@ -1854,6 +1870,16 @@ if (st) addEvent("entity.deleted", { ref: st.id }); else addEvent("set.logged", 
 rebuild(); haptic(); renderPage(true);
 };
 ACT.tick = el => {
+tickSet(el); iwUnlockAudio();
+const b = document.querySelector('.iw-row.tr[data-i="' + el.dataset.i + '"][data-k="' + el.dataset.k + '"] .ck'); if (b && b.closest(".iw-row").classList.contains("done")) iwPop(b);
+};
+function goNext(s, i, p) {
+if (!setOn("autoNext") || !exDone(s, i) || (p >= 0 && !exDone(s, p))) return false;
+const n = s.items.findIndex((_, j) => !exDone(s, j)); LOGI = n < 0 ? s.items.length : n;
+toast(n < 0 ? "All exercises done. Cool down next." : "Next: " + (getEx(s.items[n].ex) || {}).n);
+$("#page").scrollTop = 0; renderPage(); return true;
+}
+function tickSet(el) {
 const s = activeSession(); if (!s) return; if (KP) kpCommit();
 const i = +el.dataset.i, k = +el.dataset.k, it = s.items[i], R = rowsFor(s, i), ex = R.ex;
 if (R.logged[k]) { addEvent("entity.deleted", { ref: R.logged[k].id }); rebuild(); haptic(); renderPage(true); return; }
@@ -1871,13 +1897,9 @@ const lab = ssLabels(s.items)[i], p = partnerIndex(s.items, i), rest = it.light 
 if (setOn("ssScroll") && p >= 0 && lab.endsWith("1") && !exDone(s, p)) { LOGI = p; toast("Superset: now " + (getEx(s.items[p].ex) || {}).n); renderPage(); return; }
 if (setOn("ssScroll") && p >= 0 && lab.endsWith("2") && !exDone(s, p)) { if (setOn("restOn")) startRest(rest); LOGI = p; renderPage(); return; }
 if (setOn("restOn")) startRest(rest);
-if (setOn("autoNext") && exDone(s, i) && (p < 0 || exDone(s, p))) {
-let n = -1; for (let j = 0; j < s.items.length; j++) if (!exDone(s, j)) { n = j; break; }
-LOGI = n < 0 ? s.items.length : n; toast(n < 0 ? "All exercises done. Cool down next." : "Next: " + (getEx(s.items[n].ex) || {}).n);
-$("#page").scrollTop = 0; renderPage(); return;
-}
+if (goNext(s, i, p)) return;
 renderPage(true); nextToast(s, i, k);
-};
+}
 function nextToast(s, i, k) {
 const R2 = rowsFor(s, i), nx = R2.rows.find(r => !r.done), ev = R2.events[R2.events.length - 1]; if (!nx) return;
 const what = (nx.kg ? fmtKg(nx.kg) + " kg × " : "") + nx.reps + (nx.kg ? "" : " reps") + ", " + nx.rir + " left in the tank";
@@ -1892,7 +1914,14 @@ if (inp.dataset && inp.dataset.hsel) { const k = inp.dataset.hsel, cur = (CALM2[
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur(); });
 ACT.q = el => { addEvent("set.q", { ref: el.dataset.id, q: el.dataset.v }); haptic(); renderPage(true); };
 function editItems(fn) { const s = activeSession(), items = clone(s.items); fn(items); addEvent("session.edited", { sessionId: s.id, items }); }
-ACT.addSet = el => { const i = +el.dataset.i; editItems(items => { items[i].n += 1; }); renderPage(true); };
+ACT.addSet = el => {
+const s = activeSession(), i = +el.dataset.i;
+if (s) {   // a new set starts empty, whatever was typed for a set that was here before
+const key = s.id + ":" + i + ":" + s.items[i].n;
+delete IWDROP[key]; delete PENDRIR[key]; delete DRAFT[key]; Object.keys(GV).forEach(g => { if (g.startsWith("dr:" + key + ":")) delete GV[g]; });
+}
+editItems(items => { items[i].n += 1; }); renderPage(true);
+};
 ACT.targetsSheet = el => {
 const c = ctxOf(el), items = c.day ? planFor(c.day) : activeSession().items, it = items[c.i], ex = exFor(it);
 const n = c.day ? setsFor(it, today()) : it.n, rt = rirFor(ex, it, programWeek(today()), n);
@@ -1974,6 +2003,11 @@ if (P.kind === "ss") {
 const old = items[P.i].ss; if (old) items.forEach(x => { if (x.ss === old) x.ss = null; });
 if (P.j >= 0) { const used = new Set(items.map(x => x.ss).filter(Boolean)); const L = "ABCDEFGH".split("").find(c => !used.has(c)); if (items[P.j].ss) { const o2 = items[P.j].ss; items.forEach(x => { if (x.ss === o2) x.ss = null; }); } items[P.i].ss = L; items[P.j].ss = L; }
 }
+if (P.kind === "ssadd" && items[P.i] && P.ex) {   // a new exercise, as a superset with exercise i
+const a = items[P.i], old = a.ss; if (old) items.forEach(x => { if (x.ss === old) x.ss = null; });
+const used = new Set(items.map(x => x.ss).filter(Boolean)), L = "ABCDEFGH".split("").find(c => !used.has(c)) || "A";
+const nw = { ex: P.ex, sets: a.sets || a.n || 3, ss: L }; if (a.n != null) nw.n = a.n; a.ss = L; items.splice(P.i + 1, 0, nw);
+}
 return items;
 }
 function applyOrAsk() {
@@ -1994,7 +2028,11 @@ if (P.kind === "remove" && LOGI >= activeSession().items.length) LOGI = activeSe
 PENDING = null; closeSheet(); haptic(); renderPage(); toast(el.dataset.scope === "always" ? "Plan updated" : "Changed for this workout");
 };
 const optRow = (icon, title, sub, act, extra, cls) => '<button class="opt' + (cls ? " o-" + cls : "") + '" data-a="' + act + '"' + (extra || "") + '><span class="oi">' + icon + '</span><div class="m"><b>' + title + "</b>" + (sub ? "<span>" + sub + "</span>" : "") + "</div>" + (cls === "chev" ? I.chev : "") + "</button>";
-ACT.minimize = () => { closeSheet(); PAGE = null; STACK = []; renderPage(); render(); };
+ACT.minimize = (y0, v) => {
+const close = () => { closeSheet(); PAGE = null; STACK = []; renderPage(); render(); };
+if (!(PAGE && PAGE.kind === "log") || iwReduce()) return close();
+iwSlideDown(close, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0);
+};
 const EQ_NAME = { bb: "Barbell", bw: "Body weight", cable: "Cable", db: "Dumbbells", machine: "Machine", plate: "Plate-loaded machine", smith: "Smith machine" };
 const fmtRest = sec => sec >= 60 ? Math.floor(sec / 60) + " min" + (sec % 60 ? " " + sec % 60 + " s" : "") : sec + " s";
 let REST = null, restIv = null, AC = null, wake = null;
@@ -2060,7 +2098,8 @@ ACT.syncNow = async () => { toast("Backing up..."); const ok = await syncNow(tru
 function syncPaint() {}
 ACT.exportFile = () => { const blob = new Blob([JSON.stringify(buildExport())], { type: "application/json" }), a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "nitfit-" + today() + ".json"; document.body.appendChild(a); a.click(); a.remove(); };
 ACT.importFile = () => $("#importIn").click();
-ACT.tab = el => { const t = el.dataset.tab; SCROLL[TAB] = $("#main").scrollTop; if (t === TAB) { $("#main").scrollTo({ top: 0, behavior: "smooth" }); return; }
+ACT.tab = el => { const t = el.dataset.tab;
+if (E6) { if (t === TAB) return E6.s.scrollTo({ top: 0, behavior: n6still() ? "auto" : "smooth" }); ACT.e6done(); }   // edit mode is open SCROLL[TAB] = $("#main").scrollTop; if (t === TAB) { $("#main").scrollTo({ top: 0, behavior: "smooth" }); return; }
 const bs = tabBtns(), from = bs.findIndex(b => b.classList.contains("on")), to = bs.indexOf(el), cen = b => b.offsetLeft + b.offsetWidth / 2;
 TAB = t; if (!el._glass) haptic(); $$("#tabs [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === TAB));
 const fade = () => { TABSW = true; try { render(); } finally { TABSW = false; } };
@@ -2089,6 +2128,7 @@ if (rb.bottom > limit) pg.scrollTo({ top: pg.scrollTop + rb.bottom - limit, beha
 }, 60));
 }
 function kpCommit() {
+if (iwKpOver()) { KP.typed = false; KP.buf = ""; return; }   // more than a set can have: not kept
 if (!KP || !KP.typed || KP.f === "rir") return;
 const c = kpCtx(), v = KP.buf;
 if (c.st) { const n = numIn(v); if (n == null) return; addEvent("set.edited", KP.f === "kg" ? { ref: c.st.id, kg: n } : KP.f === "reps" ? { ref: c.st.id, reps: Math.round(n) } : { ref: c.st.id, p: Math.round(n) }); return; }
@@ -3098,6 +3138,7 @@ if (j > 0 && nb && box._n4b === h.slice(j)) {
 while (box.firstChild && box.firstChild !== nb) box.removeChild(box.firstChild);
 nb.insertAdjacentHTML("beforebegin", h.slice(0, j));
 } else { box.innerHTML = h; box._n4b = j > 0 ? h.slice(j) : null; }
+requestAnimationFrame(iwStack);
 }
 ACT.n4go = el => {
 const k = el.dataset.k;
@@ -4430,6 +4471,7 @@ requestAnimationFrame(frame);
 requestAnimationFrame(frame);
 };
 function cdTone(go) {
+if (!setOn("cdBeep", true)) return;
 try { ensureAudio(); if (!AC) return; const vol = S.settings.vol == null ? 1 : S.settings.vol; if (!vol) return;
 const now = AC.currentTime, f = go ? 1567.98 : 1046.5, len = go ? 0.42 : 0.16;
 [1, 2].forEach(h => { const o = AC.createOscillator(), g = AC.createGain(); o.type = "sine"; o.frequency.value = f * h;
@@ -4636,7 +4678,7 @@ if (day) return make("D");
 N4RK.forEach(r => lvLazy(out, r, () => make(r))); return lvLazy(out, "all", () => out.W);
 }
 function lvNewDay() {
-if (today() === N4REAL || activeSession() || ($("#sheet") && $("#sheet").classList.contains("on")) || $("#n4cal") || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return;
+if (today() === N4REAL || E6 || H6 || A6 || activeSession() || ($("#sheet") && $("#sheet").classList.contains("on")) || $("#n4cal") || /^(INPUT|TEXTAREA)$/.test((document.activeElement || {}).tagName || "")) return;
 location.reload();
 }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") lvNewDay(); });
@@ -4721,9 +4763,6 @@ return html.replace(/<svg class="n4-scg"[\s\S]*?<\/svg>/, svg)
 if (id.startsWith("m-")) h = h.replace('data-a="n4soon"', 'data-a="n4go" data-k="n4m_' + id.slice(2) + '"'); return h; }; }
 ["lats", "sidedelts"].forEach(k => { const o = k === "lats" ? "n4lats" : "n4sdelts"; Object.defineProperty(N4P, o, { configurable: true, enumerable: true, get: () => N4P["n4m_" + k] || N4PL[o], set: v => { N4PL[o] = v; } }); });
 { const _vd = vDash4; vDash4 = function () { lvSync(); return _vd.apply(this, arguments); }; }
-{ const _rb = rebuild; rebuild = function () {
-if (!/[?&]demo=1/.test(location.search)) return _rb.apply(this, arguments);
-const ev = EV; EV = []; try { return _rb.apply(this, arguments); } finally { EV = ev; } }; }
 function lvCal35(h) {
 const m = n4wmap(); let c = "";
 for (let i = 34; i >= 0; i--) { const d = n4add(N4REAL, -i), st = n4wstate(m, d); c += '<i class="' + (st === "up" ? "n4-y" : st === "dn" ? "n4-dn" : st === "td" ? "n4-t" : "") + '"></i>'; }
@@ -4879,7 +4918,7 @@ h += '<div class="iw-dots" id="iwdots">' + [0, 1].map(k => '<button data-a="iwPg
 return h;
 }
 function iwBind() {
-document.body.classList.remove("iwhide"); IWDIR = 0; iwSwipe();
+document.body.classList.remove("iwhide"); IWDIR = 0; iwSwipe(); iwScrubBind();
 const p = $("#iwpages"); if (!p) return;
 p.scrollLeft = IWPG * p.clientWidth;
 p.onscroll = () => { const k = Math.round(p.scrollLeft / p.clientWidth); if (k !== IWPG) { IWPG = k; $$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === k)); } };
@@ -4915,7 +4954,7 @@ pl.splice(j, 1); delete GV[key + ":kg"]; delete GV[key + ":r"];
 pl.forEach((p, q) => { const a = "dr:" + dk + ":" + (q + j + 1), b = "dr:" + dk + ":" + (q + j); ["kg", "r"].forEach(f => { if (GV[a + ":" + f] != null) { GV[b + ":" + f] = GV[a + ":" + f]; delete GV[a + ":" + f]; } }); });
 rebuild(); haptic();
 if (!pl.length && setOn("restOn")) startRest(it.rest || R.ex.rest || 90);
-renderPage(true);
+renderPage(true); goNext(s, i, partnerIndex(s.items, i));
 };
 document.addEventListener("click", e => {
 if (!PAGE || PAGE.kind !== "log") return;
@@ -4942,7 +4981,7 @@ let h = '<div class="iw-mg">' + row(IWI.list, "All Exercises", "iwList") + row(I
 openSheet("", "", '<div class="iw-sheet iw8" style="' + iwVars(s) + '">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
 const iwVars = s => { const C = IWC[iwKind(s, LOGI)]; return "--d1:" + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2]; };
-const IWSET = [["restOn", "Rest Timer", "Counts down after every set", true], ["rirTrack", "Reps in Reserve", "Show the colour badge on each set", true],
+const IWSET = [["rirTrack", "Reps in Reserve", "Show the colour badge on each set", true],
 ["ssScroll", "Superset Auto-Scroll", "Go to the paired exercise after each set", true], ["autoNext", "Auto Next", "Move on when every set is done", true],
 ["keepAlive", "Keep Screen On", "During a workout", true]];
 ACT.iwSetTog = el => { const k = el.dataset.k, cur = setOn(k, el.dataset.def === "1"); addEvent("settings.upserted", { [k]: !cur }); haptic(); if (k === "keepAlive" && cur) wakeOff(); ACT.iwSettings(); };
@@ -4955,9 +4994,9 @@ iwAddDrop(s, i, k);
 ACT.iwList = () => {
 const s = activeSession(); if (!s) return; const lab = ssLabels(s.items), fixAll = fixDone(s, "f", BACK_FIX.length).every(Boolean);
 const row = (i, img, name, sub, on, done) => '<button class="iw-lr' + (on ? " on" : "") + '" data-a="iwGo" data-i="' + i + '">' + img + '<span class="m"><b>' + esc(name) + "</b><span>" + sub + "</span></span>" + (done ? '<span class="okc">' + IWI.check + "</span>" : "") + "</button>";
-let h = row(-1, '<span class="iw-lt w">' + iwWarmFig() + "</span>", "Warm-up", IWPH.w.sub, LOGI === -1, iwPhDone(s, "w"));
+let h = row(-1, '<span class="iw-lt w" style="color:' + IWC[iwKind(s, 0)][0] + '">' + iwWarmFig() + "</span>", "Warm-up", IWPH.w.sub, LOGI === -1, iwPhDone(s, "w"));
 s.items.forEach((it, i) => { const n = Object.keys(loggedByIdx(s, it.ex)).length; h += row(i, '<img class="iw-lt" alt="" src="' + iwHero(it.ex) + '">', (getEx(it.ex) || {}).n || it.ex, (lab[i] ? lab[i] + " · " : "") + n + " of " + it.n + " sets", LOGI === i, exDone(s, i)); });
-h += row(s.items.length, '<span class="iw-lt w">' + IWI.flag + "</span>", "Cool-down", IWPH.c.sub, LOGI === s.items.length, iwPhDone(s, "c"));
+h += row(s.items.length, '<span class="iw-lt w" style="color:' + IWC[iwKind(s, s.items.length - 1)][0] + '">' + iwCoolHd() + "</span>", "Cool-down", IWPH.c.sub, LOGI === s.items.length, iwPhDone(s, "c"));
 openSheet("Exercises", s.name || "", '<div class="iw-sheet">' + h + '<button class="iw-sb" data-a="addEx" style="margin-top:10px">' + IWI.plus + "Add Exercise</button></div>", { ios: true, tall: true, name: "iwlist" });
 };
 ACT.iwGo = el => { closeSheet(); iwResume(activeSession()); IWPG = 0; ACT.goEx(el); };
@@ -4987,6 +5026,7 @@ const s = activeSession(); if (!s) return;
 addEvent("session.finished", { sessionId: s.id }); stopRest(); wakeOff(); haptic(); syncNow();
 try { localStorage.removeItem(pauseKey(s)); } catch (_) {}
 PAGE = null; STACK = []; LOGI = null; TAB = "dashboard"; render(); toast("Workout saved");
+if (S.sessions[s.id]) openPage({ kind: "wsum", id: s.id });
 }
 ACT.finish = () => {
 const s = activeSession(); if (!s) return; if (KP) kpClose(); closeSheet(); closeDialog();
@@ -5002,7 +5042,6 @@ const bar = pg.querySelector("#iwbar"), dots = pg.querySelector("#iwdots");
 if (bar || dots) { f.innerHTML = ""; if (bar) f.appendChild(bar); if (dots) f.appendChild(dots); }
 }
 let IWPRE = "";
-{ const _v = vLog; vLog = function () { const h = _v.apply(this, arguments); try { iwPreload(activeSession()); } catch (_) {} return h; }; }
 (() => { let t = null, x0 = 0, y0 = 0, eat = false;
 const stop = () => { if (t) { clearTimeout(t); t = null; } };
 document.addEventListener("pointerdown", e => {
@@ -5023,6 +5062,7 @@ ACT.iwDelSet = el => {
 const s = activeSession(); if (!s) return; closeSheet();
 const i = +el.dataset.i, k = +el.dataset.k, it = s.items[i], L = loggedByIdx(s, it.ex);
 if (L[k]) addEvent("entity.deleted", { ref: L[k].id });
+iwShiftSet(s, i, k);
 Object.keys(L).map(Number).filter(n => n > k && n < 100).sort((a, b) => a - b).forEach(n => {
 const x = L[n]; addEvent("entity.deleted", { ref: x.id });
 const e = { sessionId: s.id, exId: it.ex, idx: n - 1, kg: x.kg, reps: x.reps }; ["rir", "p", "note", "q"].forEach(f => { if (x[f] != null) e[f] = x[f]; });
@@ -5052,12 +5092,6 @@ const e = { sessionId: s.id, exId: it.ex, idx: n - 10, kg: x.kg, reps: x.reps, r
 addEvent("set.logged", e);
 });
 }
-{ const _del = ACT.iwDelSet; ACT.iwDelSet = el => { const s = activeSession(); if (s) { const i = +el.dataset.i, k = +el.dataset.k; iwShiftSet(s, i, k); } return _del(el); }; }
-{ const _add = ACT.addSet; ACT.addSet = el => {
-const s = activeSession(); if (s) { const i = +el.dataset.i, it = s.items[i], key = s.id + ":" + i + ":" + it.n;
-delete IWDROP[key]; delete PENDRIR[key]; delete DRAFT[key]; Object.keys(GV).forEach(g => { if (g.indexOf("dr:" + key + ":") === 0) delete GV[g]; });
-}
-return _add(el); }; }
 (() => { let t = null, x0 = 0, y0 = 0, eat = false;
 const stop = () => { if (t) { clearTimeout(t); t = null; } };
 document.addEventListener("pointerdown", e => {
@@ -5110,18 +5144,12 @@ document.body.appendChild(g);
 g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out" }).onfinish = () => g.remove(); }
 }
 let IWFALL = 0;
-{ const _res = ACT.resume; ACT.resume = function () {
-const m = $("#mini"), R = !PAGE && !iwReduce() ? iwRectOf(m) : null;
-if (R) $("#page").classList.add("vup");
-const out = _res.apply(this, arguments);
-if (R && PAGE && PAGE.kind === "log") iwRise(R, m);
-return out; }; }
-function iwSlideDown(_min, y0, v) {
+function iwSlideDown(close, y0, v) {
 const pg = $("#page"), M = $("#main"), F = $("#iwfix"), Hh = innerHeight;
 const mt = M ? (M.style.transform || "scale(.93)") : "", mo = M ? (M.style.opacity || ".4") : "", r0 = y0 > 0 ? (pg.style.borderRadius || "38px") : "0px";
 const Fc = F ? F.cloneNode(true) : null;
 pg.classList.add("vup"); IWFALL = Date.now();
-const out = _min.call(ACT);
+close();
 pg.style.transform = ""; pg.style.borderRadius = ""; pg.style.transformOrigin = ""; if (M) { M.style.transform = ""; M.style.opacity = ""; M.style.transition = ""; }
 const R = iwMiniBox(), left = Math.max(80, Hh - y0);
 const dur = Math.round(Math.max(280, Math.min(480, v > .35 ? left / v * 1.3 : 330 + 150 * left / Hh)));
@@ -5132,11 +5160,7 @@ if (M) M.animate([{ transform: mt, opacity: mo }, { transform: "none", opacity: 
 if (Fc) { Fc.id = "iwfixg"; Fc.style.pointerEvents = "none"; Fc.style.zIndex = "46"; document.body.appendChild(Fc); const fa = iwBarFly(Fc, R, true); if (fa) fa.onfinish = () => Fc.remove(); else Fc.remove(); }
 const m = $("#mini"); if (m && !m.hidden) m.animate([{ opacity: 0, transform: "translateY(10px)" }, { opacity: 0, transform: "translateY(10px)", offset: .35 }, { opacity: 1, transform: "none" }], { duration: dur + 60, easing: "ease-out", fill: "backwards" });
 const T = $("#tabs"); if (T && !T.hidden) T.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: Math.round(dur * .4), fill: "backwards" });
-return out;
 }
-{ const _min = ACT.minimize; ACT.minimize = function (y0, v) {
-if (!(PAGE && PAGE.kind === "log") || iwReduce()) return _min.apply(this, arguments);
-return iwSlideDown(_min, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0); }; }
 (() => { let y0 = null, x0 = 0, on = false, dy = 0, lt = 0, ly = 0, v = 0;
 const rad = d => Math.min(38, d * .6);
 const paint = d => { const pg = $("#page"), M = $("#main"), F = $("#iwfix"), p = Math.min(1, d / (innerHeight * .8));
@@ -5160,7 +5184,6 @@ if (F && ft) F.animate([{ transform: ft }, { transform: "none" }], { duration: 4
 document.addEventListener("touchend", end, { passive: true }); document.addEventListener("touchcancel", end, { passive: true }); })();
 function iwSeed(str) { let h = 2166136261; for (let k = 0; k < str.length; k++) { h ^= str.charCodeAt(k); h = Math.imul(h, 16777619); } return () => { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return ((h >>> 0) % 1000) / 1000; }; }
 let IWSTR = null;
-{ const _ib = iwBind; iwBind = function () { const r = _ib.apply(this, arguments); try { iwScrubBind(); } catch (_) {} return r; }; }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !SHEET && !KP && !GP) ACT.minimize(); });
 function toast() {}
 const IWI2 = {
@@ -5190,18 +5213,18 @@ legsB: [["Pigeon stretch", "45 sec each side"], ["Adductor side lunge", "30 sec 
 const iwPhList = (s, w) => { const k = iwKind(s, w === "w" ? 0 : s.items.length - 1); return (/B$/.test(s.dayKey || "") && IWPH[w].list[k + "B"]) || IWPH[w].list[k] || IWPH[w].list.legs; };
 const iwPhDone = (s, w) => { const L = iwPhList(s, w); return fixDone(s, w, L.length).every(Boolean); };
 function pickLogi(s) {
-if (LOGI != null && LOGI >= -1 && LOGI <= s.items.length) return LOGI;
-if (!sessionSets(s.id).length && !iwPhDone(s, "w")) return -1;
-for (let i = 0; i < s.items.length; i++) if (!exDone(s, i)) return i;
-return s.items.length;
+if (LOGI != null && IWLS != null && IWLS !== s.id) LOGI = null;
+if (LOGI == null) try { const v = localStorage.getItem(iwLogiKey(s)); if (v != null && +v >= -1 && +v <= s.items.length) LOGI = +v; } catch (_) {}
+let i = LOGI;
+if (i == null || i < -1 || i > s.items.length) {
+if (!sessionSets(s.id).length && !iwPhDone(s, "w")) i = -1;
+else { i = s.items.findIndex((_, k) => !exDone(s, k)); if (i < 0) i = s.items.length; }
 }
-{ const _fix = ACT.fix; ACT.fix = el => { _fix(el); const s = activeSession(); if (!s) return;
-const b = document.querySelector('.iw-row.ph .ck[data-k="' + el.dataset.k + '"]'); if (b && b.closest(".iw-row").classList.contains("done")) iwPop(b);
-if (el.dataset.k[0] === "w" && LOGI === -1 && iwPhDone(s, "w")) setTimeout(() => { if (LOGI === -1 && PAGE && PAGE.kind === "log") iwFlip(1); }, 650); }; }
+IWLS = s.id;
+try { if (localStorage.getItem(iwLogiKey(s)) !== String(i)) localStorage.setItem(iwLogiKey(s), String(i)); } catch (_) {}
+return i;
+}
 function iwPop(b) { if (!b) return; b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop"); }
-{ const _tick = ACT.tick; ACT.tick = function (el) { const i = el.dataset.i, k = el.dataset.k; const r = _tick.apply(this, arguments);
-try { iwUnlockAudio(); const b = document.querySelector('.iw-row.tr[data-i="' + i + '"][data-k="' + k + '"] .ck'); if (b && b.closest(".iw-row").classList.contains("done")) iwPop(b); } catch (_) {}
-return r; }; }
 let IWAU = false;
 function iwUnlockAudio() { if (IWAU) return; IWAU = true; try { if (navigator.audioSession) navigator.audioSession.type = "ambient"; } catch (_) {}
 try { ensureAudio(); if (!AC) return; const b = AC.createBuffer(1, 1, 22050), src = AC.createBufferSource(); src.buffer = b; src.connect(AC.destination); src.start(0); } catch (_) {} }
@@ -5248,7 +5271,7 @@ const iwHund = ms => { const t = Math.max(0, ms), cs = Math.floor(t / 10) % 100,
 return (h ? h + ":" + pad2(m) : pad2(m)) + ":" + pad2(sec % 60) + "." + pad2(cs); };
 function iwPauseSheet() {
 const s = activeSession(); if (!s) return; const i = LOGI, inEx = i >= 0 && i < s.items.length, d = ' data-i="' + i + '"', t = iwHund(elapsed(s));
-let h = '<div class="pz-top"><button class="gl8 pz-go" data-a="pauseToggle" aria-label="Resume">' + IWI3.resume + '</button><div class="pz-t' + (t.length > 8 ? " lg" : "") + '" id="pzclock">' + t + '</div>'
+let h = '<div class="pz-top"><button class="gl8 pz-go" style="--pzc:' + (IWPZC[iwKind(s, Math.max(0, Math.min(s.items.length - 1, i)))] || "#FFCC33") + '" data-a="iwPzResume" aria-label="Resume workout">' + IWI3.resume + '</button><div class="pz-t' + (t.length > 8 ? " lg" : "") + '" id="pzclock">' + t + '</div>'
 + '<button class="gl8" data-a="iwPzAll" aria-label="All exercises">' + IWI3.all + "</button></div>";
 h += '<button class="iw-sb red" data-a="finish">' + IWI3.end + "End Workout</button>";
 if (inEx) h += '<div class="iw-half"><button class="iw-sb" data-a="iwDropMenu">' + IWI.drop + 'Drop Set</button><button class="iw-sb" data-a="ssPick"' + d + ">" + IWI.ss + "Superset</button></div>";
@@ -5263,7 +5286,7 @@ requestAnimationFrame(iwPzTick);
 }
 ACT.iwPzAll = () => { haptic(); ACT.iwList(); };
 function vLog() {
-const s = activeSession(); LOGI = pickLogi(s);
+const s = activeSession(); LOGI = pickLogi(s); iwPreload(s);
 const kind = iwKind(s, LOGI), C = IWC[kind], P = pauseOf(s), sc = iwScore(s);
 let h = '<div class="iw" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
 h += '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' + Math.round(sc * 100) + '">' + iwRing(44, 8, sc, C) + "</span>"
@@ -5275,7 +5298,7 @@ else h += vExPage(s, LOGI, kind);
 h += "</div>";
 const endP = LOGI >= s.items.length;
 h += '<div class="iw-bar v8' + (P.at ? " paused" : "") + '" id="iwbar"><button class="iwb" data-a="iwPause" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? IWI.play : IWI.pause) + "</button>"
-+ '<div class="tm"><span class="clk"><span id="clock">' + fmtClock(elapsed(s)) + '</span></span><span class="rst"><small>REST</small><b id="restt">0:00</b></span></div>'
++ '<div class="tm"><span class="clk"><span id="iwclk">' + iwHund(elapsed(s)) + '</span></span><span class="rst"><small>REST</small><b id="restt">0:00</b></span></div>'
 + '<div class="rt"><button class="iwb sx" data-a="' + (endP ? "finish" : "iwSkip") + '" aria-label="' + (endP ? "Finish workout" : "Skip exercise") + '">' + (endP ? IWI.flag : IWI.skip) + "</button>"
 + '<button class="iwb sk" data-a="restSkip" aria-label="Skip rest">' + IWI.skip + "</button></div></div>";
 setTimeout(() => { paintRest(); iwBind(); }, 0);
@@ -5327,12 +5350,8 @@ const IWLONG = {};
 function iwHistAll(exId) {
 const s = activeSession(), H = histFor(exId, s ? s.id : undefined).map(x => ({ d: x.d, sets: x.sets }));
 if (s) { const now = sessionSets(s.id).filter(x => x.exId === exId); if (now.length) H.push({ d: s.d || iwISO(new Date()), sets: now, today: 1 }); }
-const past = H.filter(x => !x.today).length;
-if (past >= 2) return { H, demo: false };
-const t = H.find(x => x.today), L = iwLong(exId).filter(x => !t || x.d < t.d);
-return { H: t ? L.concat([t]) : L, demo: true };
+return H;
 }
-function iwSample(s, it, ex) { const L = iwLong(it.ex), from = new Date(); from.setDate(from.getDate() - 92); const f = iwISO(from); return L.filter(x => x.d >= f); }
 const IWHXR = ["D", "W", "M", "6M", "Y", "All"];
 let IWHX = null;
 const iwLong2 = d => iwDT(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
@@ -5390,7 +5409,7 @@ return '<svg class="hx-svg" id="hxsvg" viewBox="0 0 ' + W + " " + Hh + '"><defs>
 }
 function vIwHist() {
 const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, R = P.r || "M";
-const { H: H0, demo } = iwHistAll(P.ex), H = iwDays(H0), U = bw ? "reps" : "kg", f = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 100) / 100);
+const H = iwDays(iwHistAll(P.ex)), U = bw ? "reps" : "kg", f = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 100) / 100);
 const top = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(z => z.kg || 0));
 const better = (z, b) => bw ? z.reps > b.reps : (z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps);
 const best = x => x.sets.reduce((a, z) => better(z, a) ? z : a);
@@ -5484,8 +5503,6 @@ h += '<div class="sl">About this exercise</div>'
 }
 openSheet(e.n, "", h, { tall: true, name: "info" });
 };
-const IWCOOLHD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 12L12.00 2.50M12.00 6.30L14.14 3.92M12.00 6.30L9.86 3.92M12 12L3.77 7.25M7.06 9.15L6.07 6.11M7.06 9.15L3.93 9.82M12 12L3.77 16.75M7.06 14.85L3.93 14.18M7.06 14.85L6.07 17.89M12 12L12.00 21.50M12.00 17.70L9.86 20.08M12.00 17.70L14.14 20.08M12 12L20.23 16.75M16.94 14.85L17.93 17.89M16.94 14.85L20.07 14.18M12 12L20.23 7.25M16.94 9.15L20.07 9.82M16.94 9.15L17.93 6.11"/></svg>';
-{ const _il = ACT.iwList; ACT.iwList = function () { const r = _il.apply(this, arguments); const rows = $$("#sheet .iw-lr"); const last = rows[rows.length - 1]; if (last) { const t = last.querySelector(".iw-lt.w"); if (t) t.innerHTML = IWCOOLHD; } return r; }; }
 function vPreview(dk) {
 const d = today(), items = itemsForDay(dk, d), lab = ssLabels(items), wk = programWeek(d), kind = iwKindDk(dk) || "chest", C = IWC[kind];
 const mus = {}; let sets = 0;
@@ -5514,7 +5531,7 @@ h += '<button class="dp-r' + (ssTop ? " ss1" : ssEnd ? " ss2" : "") + '" data-a=
 h += "</div>";
 h += '<div class="dp-go kd-' + kind + '">' + (act ? (mine ? '<button class="dp-btn" data-a="resume">Resume Workout</button>' : '<button class="dp-btn soft" data-a="resume">Resume ' + esc(act.name) + "</button>")
 : '<button class="dp-btn" data-a="start" data-day="' + dk + '">Start Workout</button>') + "</div></div>";
-return h;
+return n6dye(h, PAGE);
 }
 if (/slowmo/.test(location.search)) { const _an = Element.prototype.animate; Element.prototype.animate = function () { const a = _an.apply(this, arguments); try { a.playbackRate = .12; } catch (_) {} return a; }; }
 let IWFIGN = 0;
@@ -5539,8 +5556,7 @@ L.forEach((m, k) => { const f = iwFigOf(m[0]); h += '<div class="iw-row ph' + (f
 h += "</div></section></div>";
 return h;
 }
-{ const _il2 = ACT.iwList; ACT.iwList = function () { const r = _il2.apply(this, arguments); const rows = $$("#sheet .iw-lr"); const last = rows[rows.length - 1]; if (last) { const t = last.querySelector(".iw-lt.w"); if (t) t.innerHTML = iwCoolHd(); } return r; }; }
-function iwLastOf(exId) { const { H, demo } = iwHistAll(exId), P = H.filter(x => !x.today); return { L: P[P.length - 1] || null, demo }; }
+const iwLastOf = exId => iwHistAll(exId).filter(x => !x.today).pop() || null;   // the workout before today
 const IWSAMP = "";   // 15.22: sample data looks real, so it carries no label
 function iwRecStats(H, bw) {
 let hv = null, mr = null, e1 = null, vol = null, ms = null, mrw = null, run = -1; const byR = {}, tl = [];
@@ -5560,53 +5576,44 @@ return { hv, mr, e1, vol, ms, mrw, byR, tl };
 }
 ACT.ssAddEx = () => { if (!PENDING) return; haptic(); openSheet("Add to Superset", "", pickerHtml("ssPicked"), { tall: true, ios: true, name: "ssadd" }); };
 ACT.ssPicked = el => { if (!PENDING) return; PENDING.kind = "ssadd"; PENDING.ex = el.dataset.ex; applyOrAsk(); };
-{ const _ae = applyEditTo; applyEditTo = function (items, P) {
-if (P && P.kind === "ssadd") { const a = items[P.i]; if (!a || !P.ex) return items;
-const old = a.ss; if (old) items.forEach(x => { if (x.ss === old) x.ss = null; });
-const used = new Set(items.map(x => x.ss).filter(Boolean)), L = "ABCDEFGH".split("").find(c => !used.has(c)) || "A";
-const nw = { ex: P.ex, sets: a.sets || a.n || 3, ss: L }; if (a.n != null) nw.n = a.n; a.ss = L; items.splice(P.i + 1, 0, nw); return items; }
-return _ae.apply(this, arguments); }; }
 const IWSTK = "nitfit:strOpen";
 const iwStrOpen = () => { try { return localStorage.getItem(IWSTK) === "1"; } catch (_) { return false; } };
-const iwWarmHd = kind => iwWarmFig();
-{ const _il3 = ACT.iwList; ACT.iwList = function () { const r = _il3.apply(this, arguments); const s = activeSession(), rows = $$("#sheet .iw-lr"); if (s && rows[0]) { const t = rows[0].querySelector(".iw-lt.w"); if (t) { t.innerHTML = iwWarmHd(iwKind(s, 0)); t.style.color = IWC[iwKind(s, 0)][0]; } }
-const lt = rows.length > 1 && s ? rows[rows.length - 1].querySelector(".iw-lt.w") : null; if (lt) lt.style.color = IWC[iwKind(s, s.items.length - 1)][0];
-return r; }; }
 const iwHxKey = (exId, k) => "n4h_" + exId + "__" + (k || "t");
 ACT.iwHist = el => { const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i]; closeSheet(); haptic(); openPage({ kind: iwHxKey(it.ex, iwKind(s, i)) }); };
 ACT.n4exd = el => { const nm = el.dataset.x, id = el.dataset.i || (allExercises().find(x => x.n === nm) || EXERCISES.find(x => x.n.toLowerCase() === String(nm).toLowerCase()) || {}).id; if (!id) return; haptic(); openPage({ kind: iwHxKey(id, iwHxFrom(el)) }); };   // 15.52: rows give the id, so any exercise in the log opens, his own ones too
 const IWFROM = { s: ["#D08FE6", "#C06ADA", "#3E1D49"], m: ["#F28AB2", "#EA5E96", "#4B1A2F"] };
-function iwHxFrom(el) { const k = (PAGE && PAGE.kind) || ""; return el.dataset.k || (k === "n4sets" ? "s" : /^n4(m_|lats|sdelts)/.test(k) ? "m" : null); }
+const iwHxFrom = el => n6tone(PAGE) || N6FROM || el.dataset.k || null;
 const IWEZ = t => 1 - Math.pow(1 - t, 4);
 function startRest() { REST = null; try { localStorage.removeItem("nitfit:rest"); } catch (_) {} }
 try { localStorage.removeItem("nitfit:rest"); } catch (_) {}
 try { if (REST) stopRest(); } catch (_) {}
-{ const j = IWSET.findIndex(r => r[0] === "restOn"); if (j >= 0) IWSET.splice(j, 1); }
 IWI.check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.2 12.7l3.9 3.8 7.7-8.4"/></svg>';
 let IWSTRAV = false;
 function iwStrength(s, it, ex) {
-let H = histFor(it.ex, s.id), demo = false; const bw = ex.eq === "bw", C = IWC[iwKind(s, s.items.indexOf(it))];
+let H = histFor(it.ex, s.id); const bw = ex.eq === "bw", C = IWC[iwKind(s, s.items.indexOf(it))];
 const from = new Date(); from.setDate(from.getDate() - 92); const f = iwISO(from), T0 = iwISO(new Date()); H = iwDays(H.filter(x => x.d <= T0)); const recent = H.filter(x => x.d >= f);
 H = recent.length >= 2 ? recent : H.slice(-12);
-if (H.length && H[0].d > iwISO(new Date(from.getTime() + 21 * 864e5))) { const f0 = H[0].d; H = iwLong(it.ex).filter(x => x.d >= f && x.d < f0).concat(H); }
-if (H.length < 2) { H = iwSample(s, it, ex); demo = true; }
+if (H.length < 2) { const one = H[0] || { d: T0, sets: [{ kg: 0, reps: 0, rir: null }] }; H = [one, one]; }
 const best = x => iwHeavy(x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })), bw);   // 15.52: the heaviest set he really did
 const B = H.map(best), V = B.map(b => bw ? b.reps : b.kg), U = bw ? "reps" : "kg";
 const DT = H.map(x => iwDT(x.d).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
-const AV = V.map((v, k) => { const w = V.slice(Math.max(0, k - 3), k + 1); return w.reduce((a, b) => a + b) / w.length; });
+const AV = iwCentre(V);
 const mean = V.reduce((a, b) => a + b) / V.length, pr = Math.max(...V), fm = v => bw ? String(Math.round(v)) : n4fmt(v);
 IWSTR = { V, AV, DT, B, U, bw, f: fm, pr, mean, C };
 const n = V.length, last = n - 1, open = iwStrOpen();
-return '<div class="iw-card iw-str s15' + (open ? "" : " cl") + (IWSTRAV ? " av" : "") + '" style="--sc:' + C[0] + '"><div class="st-hd"><div class="st-ht"><span class="ct">Strength' + "" + '</span><span class="cs">' + (bw ? "Most reps each workout" : "Heaviest set each workout") + ", last 3 months</span></div>"
-+ '<button class="st-tg" data-a="iwStrTg" aria-expanded="' + open + '" aria-label="Show or hide the graph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5l5.5 5.5 5.5-5.5"/></svg></button></div>'
+return '<div class="iw-card iw-str' + (V.every(v => !v) ? " st0" : "") + ' s15' + (open ? "" : " cl") + (IWSTRAV ? " av" : "") + '" style="--sc:' + C[0] + '"><div class="st-hd"><div class="st-ht"><span class="ct">Strength</span><span class="cs">' + (bw ? "Most reps each workout" : "Heaviest set each workout") + ", last 3 months</span></div>"
++ '<button class="st-tg" data-a="iwStrTg" aria-expanded="' + open + '" aria-label="Show or hide the graph">' + IWEYE + "</button></div>"
 + '<div class="st-bd"><div class="st-in"><div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' + fm(V[last]) + "<small>" + U + "</small>" + (bw ? "" : '<small class="rp">× ' + B[last].reps + "</small>") + '</b></div>'
 + '<div><span><i class="g"></i>Average</span><b id="s3b">' + fm(mean) + "<small>" + U + "</small></b></div>"
 + '<div><span><i class="y"></i>PR</span><b id="s3c">' + fm(pr) + "<small>" + U + "</small></b></div></div>"
-+ '<div class="sch" id="sch">' + iwChart(V, DT, AV, C) + '</div><button class="st-av" data-a="iwStrAv">Average</button></div></div></div>';
++ '<div class="st-date" id="s3d" aria-live="polite"></div><div class="sch" id="sch">' + iwChart(V, DT, AV, C) + '</div><button class="st-av" data-a="iwStrAv">Average</button></div></div></div>';
+}
+function iwStrGeo(V, AV) {
+const { T, Bm, Lx, Rx } = IWCH, n = V.length, all = V.concat(AV), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
+return { n, X: k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y: v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T) };
 }
 function iwChart(V, DT, AV, C) {
-C = C || IWC.chest; const { W, T, Bm, Lx, Rx } = IWCH, n = V.length, all = V.concat(AV || []), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
-const X = k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y = v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T);
+C = C || IWC.chest; const { W, T, Bm, Lx, Rx } = IWCH, n = V.length, { X, Y } = iwStrGeo(V, AV);
 const d = n4smooth(V.map((v, k) => [X(k), Y(v)])), da = n4smooth(AV.map((v, k) => [X(k), Y(v)]));
 const lab = []; const add = (k, anc) => { if (k < 0 || k >= n) return; if (lab.some(l => DT[l.k] === DT[k] || Math.abs(X(l.k) - X(k)) < 70)) return; lab.push({ k, anc }); };
 add(0, "start"); add(n - 1, "end"); if (n >= 5) add(Math.round((n - 1) / 2), "middle");
@@ -5614,6 +5621,7 @@ const ty = Bm + 11, tx = l => l.anc === "start" ? Lx - 1 : l.anc === "end" ? Rx 
 let tl = lab.map(l => '<line x1="' + X(l.k).toFixed(1) + '" x2="' + X(l.k).toFixed(1) + '" y1="' + (ty - 5) + '" y2="' + (ty + 5) + '" stroke="rgba(235,235,245,.6)" stroke-width="1.6" stroke-linecap="round"/>').join("");
 const step = (Rx - Lx) / Math.max(8, Math.round((Rx - Lx) / 12));
 for (let x = Lx; x <= Rx + .5; x += step) if (!lab.some(l => Math.abs(X(l.k) - x) < 5)) tl += '<circle cx="' + x.toFixed(1) + '" cy="' + ty + '" r="1.15" fill="rgba(235,235,245,.38)"/>';
+const pr = V.lastIndexOf(Math.max(...V));   // the latest workout that reached the record
 const id = "sfv" + (++IWFIGN);
 return '<svg viewBox="0 0 ' + W + " " + (Bm + 36) + '" width="100%" style="display:block;margin-top:6px;overflow:visible">'
 + '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[1] + '" stop-opacity=".34"/><stop offset=".75" stop-color="' + C[1] + '" stop-opacity=".07"/><stop offset="1" stop-color="' + C[1] + '" stop-opacity="0"/></linearGradient></defs>'
@@ -5624,22 +5632,29 @@ return '<svg viewBox="0 0 ' + W + " " + (Bm + 36) + '" width="100%" style="displ
 + '<g class="scrub" style="opacity:0"><line class="sl" x1="0" x2="0" y1="' + (T - 10) + '" y2="' + Bm + '" stroke="rgba(235,235,245,.45)" stroke-width="1"/>'
 + '<circle class="sp" r="5" fill="' + C[0] + '" stroke="#1C1C1E" stroke-width="2.5"/></g>'
 + tl + lab.map(l => '<text x="' + tx(l).toFixed(1) + '" y="' + (ty + 21) + '" class="sct" text-anchor="' + l.anc + '">' + DT[l.k] + "</text>").join("")
++ '<circle class="sprd" cx="' + X(pr).toFixed(1) + '" cy="' + Y(V[pr]).toFixed(1) + '" r="3.4" fill="#30D158" stroke="#1C1C1E" stroke-width="1.6"/>'
++ '<circle class="savd" r="4.2" fill="#E5E5EA" stroke="#1C1C1E" stroke-width="2" style="opacity:0"/>'
 + "</svg>";
 }
 function iwScrubBind() {
 const box = document.getElementById("sch"); if (!box || box._sb || !IWSTR) return; box._sb = 1;
-const S2 = IWSTR, n = S2.V.length, svg = box.querySelector("svg"), g = svg.querySelector(".scrub"), dot = svg.querySelector(".sdot");
-const { W, T, Bm, Lx, Rx } = IWCH, all = S2.V.concat(S2.AV), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
-const X = k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y = v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T);
-const l = $("#s3l"), a = $("#s3a"), u = "<small>" + S2.U + "</small>";
-let on = false, lastK = -1;
-const show = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, k = Math.max(0, Math.min(n - 1, Math.round((x - Lx) / ((Rx - Lx) / Math.max(1, n - 1)))));
-if (k === lastK) return; lastK = k;
-g.style.opacity = "1"; dot.style.opacity = "0"; g.querySelector(".sl").setAttribute("x1", X(k)); g.querySelector(".sl").setAttribute("x2", X(k));
-const sp = g.querySelector(".sp"); sp.setAttribute("cx", X(k)); sp.setAttribute("cy", Y(S2.V[k]));
-const bs = S2.B[k]; l.textContent = S2.DT[k]; a.innerHTML = S2.bw ? bs.reps + "<small>reps</small>" : fmtKg(bs.kg || 0) + "<small>kg</small>" + '<small class="rp">× ' + bs.reps + "</small>"; };
-const done = () => { on = false; lastK = -1; g.style.opacity = "0"; dot.style.opacity = "1"; l.textContent = "Last time"; a.innerHTML = S2.f(S2.V[n - 1]) + u + (S2.bw ? "" : '<small class="rp">× ' + S2.B[n - 1].reps + "</small>"); };
-box.addEventListener("pointerdown", e => { on = true; lastK = -1; show(e); });
+const D = IWSTR, { n, X, Y } = iwStrGeo(D.V, D.AV), { W, Lx, Rx } = IWCH, svg = box.querySelector("svg"), line = svg.querySelector(".scrub"), dot = svg.querySelector(".sdot"), avDot = svg.querySelector(".savd");
+const word = $("#s3l"), val = $("#s3a"), avg = $("#s3b"), day = $("#s3d"), u = "<small>" + D.U + "</small>", reps = b => D.bw ? "" : '<small class="rp">× ' + b.reps + "</small>";
+let on = false, last = -1;
+const show = e => {
+const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, k = Math.max(0, Math.min(n - 1, Math.round((x - Lx) / ((Rx - Lx) / Math.max(1, n - 1)))));
+if (k === last) return; last = k;
+const sl = line.querySelector(".sl"), sp = line.querySelector(".sp"), b = D.B[k];
+line.style.opacity = "1"; dot.style.opacity = "0"; sl.setAttribute("x1", X(k)); sl.setAttribute("x2", X(k)); sp.setAttribute("cx", X(k)); sp.setAttribute("cy", Y(D.V[k]));
+word.textContent = "That day"; day.textContent = D.DT[k]; day.classList.add("on");
+val.innerHTML = D.bw ? b.reps + "<small>reps</small>" : fmtKg(b.kg || 0) + "<small>kg</small>" + reps(b);
+if (IWSTRAV) { avDot.setAttribute("cx", X(k).toFixed(1)); avDot.setAttribute("cy", Y(D.AV[k]).toFixed(1)); avDot.style.opacity = "1"; avg.innerHTML = D.f(D.AV[k]) + u; }
+};
+const done = () => {
+on = false; last = -1; line.style.opacity = "0"; dot.style.opacity = "1"; avDot.style.opacity = "0"; day.classList.remove("on");
+word.textContent = "Last time"; val.innerHTML = D.f(D.V[n - 1]) + u + reps(D.B[n - 1]); avg.innerHTML = D.f(D.mean) + u;
+};
+box.addEventListener("pointerdown", e => { on = true; last = -1; show(e); });
 box.addEventListener("pointermove", e => { if (on || e.pointerType === "mouse") show(e); });
 ["pointerup", "pointercancel", "pointerleave"].forEach(ev => box.addEventListener(ev, done));
 }
@@ -5665,26 +5680,6 @@ else { c._run = 0; c.classList.remove("anim"); c.style.height = ""; if (!opening
 };
 requestAnimationFrame(tick);
 };
-function iwLong(exId) {
-const ex = getEx(exId) || {}, bw = ex.eq === "bw", top = iwTopFor(exId), key = exId + ":" + top + ":v2";
-if (IWLONG[key]) return IWLONG[key];
-const rnd = iwSeed("long:" + exId), st = iwStepOf(ex, top), r = ex.r || [8, 12], out = [];
-const end = iwDT(iwISO(new Date())), start = new Date(end); start.setDate(end.getDate() - 7 * 130);
-const wd = Math.floor(rnd() * 6); let brk = -1;
-for (let wk = 0; wk < 130; wk++) {
-if (brk < 0 && wk > 30 && wk < 90 && rnd() < .025) brk = wk + 2 + Math.floor(rnd() * 2);
-if (brk >= wk || (wk < 128 && rnd() < .12)) continue;
-const dt = new Date(start); dt.setDate(start.getDate() + wk * 7 + wd + (rnd() < .3 ? 1 : 0)); if (dt > end) continue;
-const p = wk / 129, wob = Math.sin(wk * .7 + rnd()) * .012 + (rnd() - .5) * .014;
-let fr = Math.min(.975, (wk >= 117 ? .86 + .11 * (wk - 117) / 12 : .5 + .36 * wk / 117) + wob * 1.4);
-if (wk < 128 && rnd() < .22) fr -= st / Math.max(top, 1);   // a lighter day now and then
-const kg = bw ? null : Math.max(st, Math.round(top * fr / st) * st), n = 3 + (rnd() < .35 ? 1 : 0);
-const span = Math.max(2, r[1] - r[0] + 2), base = r[0] - 1 + Math.floor(rnd() * span);
-const sets = []; for (let k = 0; k < n; k++) sets.push({ kg, reps: bw ? Math.max(3, Math.round(5 + 9 * p + wob * 20) - k) : Math.max(r[0] - 2, base - Math.floor(k * .8) + (rnd() < .25 ? 1 : 0)), rir: Math.max(0, 3 - k) });
-out.push({ d: iwISO(dt), sets, sample: 1 });
-}
-return (IWLONG[key] = out);
-}
 function iwDays(H) {
 const out = []; H.forEach(x => { const l = out[out.length - 1]; if (l && l.d === x.d) { l.sets = l.sets.concat(x.sets); l.n++; if (x.today) l.today = x.today; } else out.push(Object.assign({}, x, { n: 1 })); });
 return out;
@@ -5694,7 +5689,7 @@ const iwNoKg = (ex, H) => (ex || {}).eq === "bw" || !H.some(x => x.sets.some(z =
 function iwN4Build(key) {
 const m = key.match(/^n4h_(.+)__(\w+)$/); if (!m) return; const exId = m[1], k = m[2] === "t" ? null : m[2], RK = ["D", "W", "M", "6M", "Y"];
 const ex = getEx(exId) || { n: exId }, C = k ? IWFROM[k] || IWC[k] || IWTEAL : IWTEAL, T = iwISO(new Date());
-const H = iwDays(iwHistAll(exId).H).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length), bw = iwNoKg(ex, H), unit = bw ? "reps" : "kg", X = { bw, t: bw ? "Most reps" : "Heaviest" };
+const H = iwDays(iwHistAll(exId)).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length), bw = iwNoKg(ex, H), unit = bw ? "reps" : "kg", X = { bw, t: bw ? "Most reps" : "Heaviest" };
 const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-hx3' + (k === "p" ? " n4-k-rec" : "") + '" style="--c:' + C[0] + ";--c2:" + C[1] + '"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(iwNmS(ex.n, 22)) + "</h1>");
 const put = (R, below) => { N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: ["M", "6M", "Y"], below, def: "M", rk: RK } }; };
 const none = t => ({ ex: Object.assign({ sets: [], days: [] }, X), kind: "bars", line: true, label: X.t, value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: t });
@@ -5728,13 +5723,12 @@ const t = $("#noteIn"), v = ((t && t.value) || "").trim(); if (!NOTEK) return cl
 if (NOTEK.ref) addEvent("set.note", { ref: NOTEK.ref, note: v }); else (DRAFT[NOTEK.key] = DRAFT[NOTEK.key] || {}).note = v;
 NOTEK = null; if (t) t.blur(); haptic(); closeSheet(); renderPage(true);
 };
-function padGrid(act, hideAct, extra, corner, go, note) {
+function padGrid(act, corner) {
 const L = { 2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ" };
 const k = v => '<button class="kk" data-a="' + act + '" data-v="' + v + '"><b>' + v + "</b>" + (L[v] ? "<small>" + L[v] + "</small>" : "") + "</button>";
 const del = '<button class="kk fn del" data-a="' + act + '" data-v="del" aria-label="Delete"><svg viewBox="0 0 28 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M9 1.5h15a2.5 2.5 0 0 1 2.5 2.5v12a2.5 2.5 0 0 1-2.5 2.5H9L1.5 10z"/><path d="M13 6.5l7 7M20 6.5l-7 7"/></svg></button>';
 const cn = /data-v="\."/.test(corner || "") ? '<button class="kk fn" data-a="' + act + '" data-v="."><b>.</b></button>' : /kpFP/.test(corner || "") ? corner : '<span class="kk fn nil"></span>';
-const nt = /kpNote/.test(note || "") ? '<button class="kp-ac nt" data-a="kpNote"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3.5" width="16" height="17" rx="3.5"/><path d="M4 8.5h16" stroke-width="1.5"/><path d="M8 12.5h8M8 16h5"/></svg>Notes</button>' : "";
-return '<div class="kp-acc">' + nt + '</div><div class="kp-grid ap">' + k(1) + k(2) + k(3) + k(4) + k(5) + k(6) + k(7) + k(8) + k(9) + cn + k(0) + del + "</div>";
+return '<div class="kp-grid ap">' + k(1) + k(2) + k(3) + k(4) + k(5) + k(6) + k(7) + k(8) + k(9) + cn + k(0) + del + "</div>";
 }
 function paintKp() {
 const el = $("#kp"); if (!KP) { el.classList.remove("on"); return; }
@@ -5745,7 +5739,7 @@ top = '<div class="kp-info">' + (c.ex.eq === "bb" && v ? (v >= 20 ? fmtKg((v - 2
 else if (rirOn) top = '<div class="kp-rir r15">' + [0, 1, 2, 3, 4, 5, 6].map(v => '<button class="rir r' + v + ((rirCur === v || (v === 6 && rirCur > 6)) ? " sel" : "") + '" data-a="kpRir" data-v="' + v + '">' + (v === 0 ? "F" : v === 6 ? "6+" : v) + "</button>").join("") + "</div>";
 const p = KP.f === "p", corner = isKg ? '<button class="kk" data-a="kpKey" data-v=".">.</button>'
 : '<button class="kk fn fp15" data-a="kpFP" aria-label="Full or partial reps"><b><em class="' + (p ? "" : "on") + '">F</em>/<em class="' + (p ? "on" : "") + '">P</em></b></button>';
-el.innerHTML = '<div class="kp-top">' + top + "</div>" + padGrid("kpKey", "kpHide", "", corner, "", '<button data-a="kpNote"></button>');
+el.innerHTML = '<div class="kp-top">' + top + "</div>" + padGrid("kpKey", corner);
 el.classList.add("on"); kpShow();
 }
 ACT.kpFP = () => { if (!KP) return; ACT.kpMode({ dataset: { v: KP.f === "p" ? "reps" : "p" } }); };
@@ -5768,12 +5762,6 @@ s.items.forEach(it => { const im = new Image(); im.decoding = "async"; try { im.
 const IWEYE = '<svg class="eo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>'
 + '<svg class="ec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M4 3.5l16 17" stroke-width="2.2"/></svg>';
 const iwCentre = V => V.map((v, k) => { const w = V.slice(Math.max(0, k - 1), k + 2); return w.reduce((a, b) => a + b) / w.length; });
-{ const _st16 = iwStrength; iwStrength = function (s, it, ex) {
-let h = _st16.apply(this, arguments);
-h = h.replace(/(<button class="st-tg"[^>]*>)<svg[\s\S]*?<\/svg>(<\/button>)/, "$1" + IWEYE + "$2");
-if (IWSTR) { const AV = iwCentre(IWSTR.V), old = IWSTR.AV; IWSTR.AV = AV; const C = IWSTR.C;
-h = h.replace(/<div class="sch" id="sch">[\s\S]*?<\/svg>/, '<div class="sch" id="sch">' + iwChart(IWSTR.V, IWSTR.DT, AV, C)); void old; }
-return h; }; }
 function iwDTile(d) { const t = iwDT(d); return '<span class="dt-t"><i>' + N4WD[t.getDay()].slice(0, 3).toUpperCase() + "</i><b>" + t.getDate() + "</b></span>"; }
 function iwAgoS(d) { const n = Math.round((iwDT(iwISO(new Date())) - iwDT(d)) / 864e5);
 return n <= 0 ? "Today" : n === 1 ? "Yesterday" : n < 7 ? n + "d ago" : n < 30 ? Math.floor(n / 7) + "w ago" : n < 365 ? Math.floor(n / 30) + "mo ago" : Math.floor(n / 365) + "y ago"; }
@@ -5822,12 +5810,19 @@ if (!KP) return; kpCommit(); const c = kpCtx(), key = kpKey(), cur = c.st ? (c.s
 NOTEK = { key, ref: c.st ? c.st.id : null, i: KP.i, k: KP.k };
 const now = new Date(), dt = now.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }) + " at " + now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 kpClose(true);
-openSheet("", "", '<div class="nt15 nt19"><div class="nt19-bar"><button class="nt19-bk" data-a="closeSheet" aria-label="Back">' + IWI2.back + '</button>'
+openSheet("", "", '<div class="nt15 nt19"><div class="nt19-bar"><button class="nt19-bk" data-a="closeSheet" aria-label="Back">' + IWI2.back + "</button>"
++ '<span class="nt20-sp"></span><button class="nt20-b off" data-a="ntUndo" aria-label="Undo">' + IWNT.undo + "</button>"
 + '<button class="nt19-ok" data-a="noteSave" aria-label="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg></button></div>'
 + '<p class="nt15-dt">' + dt + '</p><h3 class="nt15-h">' + esc(iwNmS(c.ex.n, 22)) + " · Set " + (NOTEK.k + 1) + '</h3><textarea id="noteIn" class="nt15-tx" rows="7" placeholder="How did it feel?">' + esc(cur) + "</textarea></div>", { name: "note", ios: true, tall: true });
-const t = $("#noteIn"); if (t) { try { t.focus({ preventScroll: true }); const n = t.value.length; t.setSelectionRange(n, n); } catch (_) {} }
+const t = $("#noteIn"), undo = $("#sheet .nt20-b"); IWNTH = [];
+try { t.focus({ preventScroll: true }); const n = t.value.length; t.setSelectionRange(n, n); } catch (_) {}
+let last = t.value, tm = 0;
+t.addEventListener("input", () => {
+const at = Date.now(); if (at - tm > 700 && IWNTH[IWNTH.length - 1] !== last) { IWNTH.push(last); if (IWNTH.length > 60) IWNTH.shift(); }
+tm = at; last = t.value; undo.classList.toggle("off", !IWNTH.length);
+});
+t.__nt20 = v => { last = v; undo.classList.toggle("off", !IWNTH.length); };
 };
-{ const _pg19 = padGrid; padGrid = function (act, hideAct, extra, corner, go, note) { return _pg19.call(this, act, hideAct, extra, corner, go, "").replace('<div class="kp-acc"></div>', ""); }; }
 const IWLIM = { kg: [500, "Weights go up to 500 kg"], reps: [100, "Reps go up to 100"], p: [50, "Partial reps go up to 50"] };
 let IWERRT = 0;
 function iwErr(anchor, msg) {
@@ -5848,7 +5843,6 @@ if (!KP) return _f.apply(this, arguments); const b = KP.buf, t = KP.typed, f = K
 const r = _f.apply(this, arguments);
 if (KP && KP.f === f && iwKpOver()) { KP.buf = b; KP.typed = t; kpShow(); if (KP.f === "kg") paintKp(); iwErr(iwKpCell(), IWLIM[KP.f][1]); }
 return r; }; });
-{ const _kc19 = kpCommit; kpCommit = function () { if (iwKpOver()) { KP.typed = false; KP.buf = ""; return; } return _kc19.apply(this, arguments); }; }
 const iwGpLim = () => { if (!GP) return null; if (GP.k === "wIn") return [300, "Body weight goes up to 300 kg"];
 if (/:reps$|:r$/.test(GP.k) || GP.unit === "reps") return [100, "Reps go up to 100"];
 if (GP.unit === "kg") return [500, "Weights go up to 500 kg"]; if (GP.unit === "cm") return [300, "That is more than 300 cm"]; if (GP.unit === "%") return [75, "Body fat goes up to 75%"]; return null; };
@@ -5856,23 +5850,6 @@ if (GP.unit === "kg") return [500, "Weights go up to 500 kg"]; if (GP.unit === "
 if (!GP) return _f.apply(this, arguments); const b = GP.buf, t = GP.typed, r = _f.apply(this, arguments), L = iwGpLim(), v = GP && numIn(GP.buf);
 if (GP && L && v != null && v > L[0]) { GP.buf = b; GP.typed = t; gpShow(); iwErr(gpEl(), L[1]); }
 return r; }; });
-{ const _ed19 = exDone; exDone = function (s, i) { if (!_ed19.apply(this, arguments)) return false; const it = s.items[i];
-for (let k = 0; k < (it.n || 0); k++) { const pl = IWDROP[s.id + ":" + i + ":" + k]; if (pl && pl.length) return false; } return true; }; }
-{ const _dt19 = ACT.iwDropTick; ACT.iwDropTick = function (el) {
-const s = activeSession(); if (!s) return _dt19.apply(this, arguments);
-const i = +el.dataset.i, k = +el.dataset.k, d = +el.dataset.d, was = iwDropsLogged(s, i, k).length, r = _dt19.apply(this, arguments);
-if (d < was || iwDropsLogged(s, i, k).length <= was) return r;              // an untick, or nothing was logged
-const p = partnerIndex(s.items, i);
-if (setOn("autoNext") && exDone(s, i) && (p < 0 || exDone(s, p))) {
-let n = -1; for (let j = 0; j < s.items.length; j++) if (!exDone(s, j)) { n = j; break; }
-LOGI = n < 0 ? s.items.length : n; toast(n < 0 ? "All exercises done. Cool down next." : "Next: " + (getEx(s.items[n].ex) || {}).n);
-$("#page").scrollTop = 0; renderPage();
-}
-return r; }; }
-{ const _fx19 = ACT.fix; ACT.fix = el => { _fx19(el); const s = activeSession(); if (!s) return;
-if (String(el.dataset.k || "")[0] !== "c" || LOGI !== s.items.length || !iwPhDone(s, "c")) return;
-const id = s.id; setTimeout(() => { const t = activeSession(); if (!t || t.id !== id || LOGI !== t.items.length || !iwPhDone(t, "c") || SHEET || !PAGE || PAGE.kind !== "log") return;
-toast("Cool-down done. Workout finished."); ACT.finish(); }, 2600); }; }
 let UNDER = null;                                  // the page behind the one that is being dragged away
 function underHide() { if (UNDER) { UNDER.remove(); UNDER = null; } }
 if (window.MutationObserver) new MutationObserver(() => {
@@ -5890,14 +5867,13 @@ function iwOffTop(el, anc) { let y = 0, e = el; while (e && e !== anc) { y += e.
 (() => { const pg = document.getElementById("page"); if (!pg) return; let q = 0;
 pg.addEventListener("scroll", () => { if (q) return; q = requestAnimationFrame(() => { q = 0; iwStack(); }); }, { passive: true });
 addEventListener("resize", () => requestAnimationFrame(iwStack)); })();
-{ const _nr19 = n4redraw; n4redraw = function () { const r = _nr19.apply(this, arguments); requestAnimationFrame(iwStack); return r; }; }
 ACT.iwLast = el => {
-const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", { L, demo } = iwLastOf(it.ex), C = IWC[iwKind(s, i)] || IWTEAL;
+const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || {}, bw = ex.eq === "bw", L = iwLastOf(it.ex), C = IWC[iwKind(s, i)] || IWTEAL;
 let h;
 if (!L) h = '<p class="lt9-empty">This is your first time doing ' + esc(iwNmS(ex.n || "this exercise", 30)) + ". Next time, this shows what you did today.</p>";
 else {
 const now = sessionSets(s.id).filter(x => x.exId === it.ex && !x.w).sort((a, b) => a.idx - b.idx);
-const { H } = iwHistAll(it.ex), past = H.filter(x => !x.today && x.d < L.d), P = past[past.length - 1];
+const H = iwHistAll(it.ex), past = H.filter(x => !x.today && x.d < L.d), P = past[past.length - 1];
 const top = x => x.sets.reduce((b, z) => (bw ? z.reps > b.reps : ((z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps))) ? z : b);
 const t = top(L), tot = L.sets.reduce((a, z) => a + (z.reps || 0), 0);
 h = '<div class="lt9-hd">' + iwDTile(L.d) + '<div class="lt9-ht"><b>' + N4WD[iwDT(L.d).getDay()] + "</b><span>" + iwAgo(L.d).replace(/^./, c => c.toUpperCase()) + "</span></div>" + "</div>";
@@ -5923,8 +5899,6 @@ const k = Math.max(0, Math.min(I.length - 1, Math.floor((e.clientX - r.left) / r
 I.forEach((x, j) => x.classList.toggle("on", j === k)); [...b.querySelectorAll(".r9-bx span")].forEach((x, j) => x.classList.toggle("on", j === k));
 const v = $("#r9rv"); if (v) v.innerHTML = fmtKg(+kg[k]) + "<small>kg</small><u>×</u>" + rp[k] + "<small>R</small>"; haptic();
 });
-{ const _vl19 = vLog; vLog = function () { const h = _vl19.apply(this, arguments);
-return typeof h === "string" ? h.replace(/(<div class="iw-mc[^>]*>[\s\S]*?<h2>)([^<]*)(<\/h2>)/, (m, a, n, b) => a + iwNmS(n, 21) + b) : h; }; }
 function paintMini() {
 const m = $("#mini"), s = activeSession(), show = !!(s && !PAGE && (isStandalone() || /dev/.test(location.search)));
 m.hidden = !show; document.body.classList.toggle("hasmini", show);
@@ -5936,7 +5910,7 @@ const C = IWC[inEx ? iwKind(s, ci) : iwKind(s, ph === "c" ? n - 1 : 0)] || IWTEA
 const name = inEx ? iwNmS(ex.n || "", 17) : ph === "c" ? "Cool-down" : "Warm-up", sub = inEx ? "Set " + Math.min(tot, done + 1) + " of " + tot : "Move " + Math.min(PL.length, pd + 1) + " of " + PL.length;
 m.style.setProperty("--mc", C[0]);
 m.innerHTML = '<button class="m19" data-a="resume" aria-label="Open workout"><span class="m19-t"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" class="tr"/><circle cx="23" cy="23" r="20" class="pr" stroke-dasharray="' + L.toFixed(1) + '" stroke-dashoffset="' + (L * (1 - p)).toFixed(1) + '"/></svg>'
-+ (it ? '<span class="m19-i">' + tallThumb(it.ex) + "</span>" : '<span class="m19-i e">' + IWI.flag + "</span>") + '</span><span class="m19-x"><b>' + esc(name) + "</b><small>" + sub + ' · <span class="clock' + (P.at ? " paused" : "") + '" id="mclock">' + fmtClock(elapsed(s)) + "</span></small></span></button>"
++ (it ? '<span class="m19-i">' + tallThumb(it.ex) + "</span>" : '<span class="m19-i e' + (ph === "c" ? " cool" : "") + '" style="--p1:' + C[1] + ";--p2:" + C[2] + '">' + (ph === "c" ? iwCoolHd(s) : iwWarmFig(s)) + "</span>") + '</span><span class="m19-x"><b>' + esc(name) + "</b><small>" + sub + ' · <span class="clock' + (P.at ? " paused" : "") + '" id="mclock">' + fmtClock(elapsed(s)) + "</span></small></span></button>"
 + '<button class="mb" data-a="pauseToggle" aria-label="' + (P.at ? "Resume" : "Pause") + '">' + (P.at ? I.play : I.pause) + '</button><button class="mb m19n" data-a="miniSkip" aria-label="Next exercise">' + IWI.skip + "</button>";
 }
 function iwFold() {
@@ -5966,17 +5940,8 @@ ACT.iwPzResume = () => {
 const s = activeSession(); if (!s) return; const t = Date.now(); if (t - IWPZR < 700) return; IWPZR = t;
 iwResume(s); closeSheet(); haptic(); if (PAGE) renderPage(true); else paintMini();
 };
-{ const _ps20 = iwPauseSheet; iwPauseSheet = function () { const r = _ps20.apply(this, arguments);
-const b = document.querySelector("#sheet .pz-go"); if (b) { b.dataset.a = "iwPzResume"; b.setAttribute("aria-label", "Resume workout"); } return r; }; }
-let IWLS = null;
+let IWLS = null;                                   // the workout LOGI belongs to
 const iwLogiKey = s => "nitfit:logi:" + s.id;
-{ const _pl20 = pickLogi; pickLogi = function (s) {
-if (!s) return _pl20.apply(this, arguments);
-if (LOGI != null && IWLS != null && IWLS !== s.id) LOGI = null;
-if (LOGI == null) { try { const v = localStorage.getItem(iwLogiKey(s)); if (v != null && +v >= -1 && +v <= s.items.length) LOGI = +v; } catch (_) {} }
-const r = _pl20.call(this, s); IWLS = s.id;
-try { if (localStorage.getItem(iwLogiKey(s)) !== String(r)) localStorage.setItem(iwLogiKey(s), String(r)); } catch (_) {}
-return r; }; }
 const R20D = {};
 function iwR20Glow(ch, k) { const I = ch.querySelectorAll(".r20-bp i"), b = I[k], g = ch.querySelector(".r20-gl"); if (!b || !g) return;
 g.style.setProperty("--x", (b.offsetLeft + b.offsetWidth / 2) + "px"); g.classList.add("on"); }
@@ -6048,36 +6013,11 @@ if (hd) { const op = Math.max(0, Math.min(1, (B - 30 - hb) / 30)), o = op < 1 ? 
 });
 }
 const IWNT = {
-undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.5L4.5 10 9 5.5"/><path d="M4.5 10h9.2a5.8 5.8 0 0 1 0 11.6H10"/></svg>',
-share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14.5V3.2M8 7l4-4 4 4"/><path d="M8.5 10H7a2 2 0 0 0-2 2v7.5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V12a2 2 0 0 0-2-2h-1.5"/></svg>',
-more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5.5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="18.5" cy="12" r="1.9"/></svg>'
+undo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14.5L4.5 10 9 5.5"/><path d="M4.5 10h9.2a5.8 5.8 0 0 1 0 11.6H10"/></svg>'
 };
 let IWNTH = [];
-{ const _kn20 = ACT.kpNote; ACT.kpNote = function () { const r = _kn20.apply(this, arguments);
-const bar = document.querySelector("#sheet .nt19-bar"), t = $("#noteIn"); if (!bar) return r;
-const ok = bar.querySelector(".nt19-ok"), bk = bar.querySelector(".nt19-bk");
-bar.innerHTML = ""; bar.appendChild(bk);
-bar.insertAdjacentHTML("beforeend", '<span class="nt20-sp"></span><button class="nt20-b" data-a="ntUndo" aria-label="Undo">' + IWNT.undo + '</button><span class="nt20-p"><button data-a="ntShare" aria-label="Share">' + IWNT.share + '</button><button data-a="ntMore" aria-label="More">' + IWNT.more + "</button></span>");
-bar.appendChild(ok);
-IWNTH = []; if (t) { let last = t.value, tm = 0; const und = bar.querySelector(".nt20-b"); und.classList.add("off");
-t.addEventListener("input", () => { const now = Date.now(); if (now - tm > 700 && IWNTH[IWNTH.length - 1] !== last) { IWNTH.push(last); if (IWNTH.length > 60) IWNTH.shift(); }
-tm = now; last = t.value; und.classList.toggle("off", !IWNTH.length); });
-t.__nt20 = v => { last = v; und.classList.toggle("off", !IWNTH.length); }; }
-return r; }; }
 ACT.ntUndo = () => { const t = $("#noteIn"); if (!t || !IWNTH.length) return; const v = IWNTH.pop(); t.value = v; if (t.__nt20) t.__nt20(v); haptic(); try { t.focus({ preventScroll: true }); } catch (_) {} };
-ACT.ntShare = async () => { const t = $("#noteIn"), tx = ((document.querySelector("#sheet .nt15-h") || {}).textContent || "") + (t && t.value ? "\n" + t.value : "");
-try { if (navigator.share) await navigator.share({ text: tx }); else if (navigator.clipboard) { await navigator.clipboard.writeText(tx); toast("Note copied"); } } catch (_) {} };
-ACT.ntMore = el => {
-let m = document.getElementById("nt20m"); if (m) { m.remove(); return; }
-m = document.createElement("div"); m.id = "nt20m"; m.className = "nt20-m";
-m.innerHTML = '<button data-a="ntCopy">Copy note</button><button class="red" data-a="ntClear">Clear note</button>';
-const sh = $("#sheet"), r = el.getBoundingClientRect(), R = sh.getBoundingClientRect(); sh.appendChild(m);
-m.style.top = (r.bottom - R.top + 8) + "px"; m.style.right = Math.max(10, R.right - r.right - 40) + "px"; haptic();
-};
 document.addEventListener("pointerdown", e => { const m = document.getElementById("nt20m"); if (m && !e.target.closest("#nt20m,[data-a=\"ntMore\"]")) m.remove(); }, true);
-ACT.ntCopy = async () => { const t = $("#noteIn"), m = document.getElementById("nt20m"); if (m) m.remove(); try { await navigator.clipboard.writeText(t ? t.value : ""); toast("Note copied"); } catch (_) {} };
-ACT.ntClear = () => { const t = $("#noteIn"), m = document.getElementById("nt20m"); if (m) m.remove(); if (!t || !t.value) return;
-IWNTH.push(t.value); t.value = ""; if (t.__nt20) t.__nt20(""); haptic(); try { t.focus({ preventScroll: true }); } catch (_) {} };
 const sfS = (d, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.9) + '" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
 const sfF = d => '<svg viewBox="0 0 24 24" fill="currentColor">' + d + "</svg>";
 const SF = {
@@ -6133,10 +6073,6 @@ Object.assign(W7SF, { dumbbell: SF.dumbbell, addc: SF.addEx, list: SF.list, cycl
 Object.assign(I, { more: SF.dots, plus: SF.plus, cal: SF.cal, back: SF.back, x: SF.x, tick: SF.check, menu: SF.menu, trash: SF.trash, pause: SF.pause, play: SF.play,
 info: SF.info, hist: SF.hist, swap: SF.swap, ss: SF.link, dup: SF.dup, flag: SF.flag, gear: SF.gear, pencil: SF.note, fire: SF.flame, clock: SF.stopwatch });
 (() => { const b = document.querySelector("#sheet .shd .ib"); if (b && b.dataset.a === "sheetBack") b.innerHTML = SF.back; })();
-{ const _vl21 = vLog; vLog = function () { let h = _vl21.apply(this, arguments);
-if (typeof h !== "string") return h; const s = activeSession();
-h = h.replace(/<span id="clock">[^<]*<\/span>/, '<span id="iwclk">' + (s ? iwHund(elapsed(s)) : "00:00.00") + "</span>");
-return h; }; }
 let IWCK = 0;
 function iwClk() { const el = document.getElementById("iwclk"), s = el && activeSession(); if (!s || document.hidden) { IWCK = 0; return; }
 const at = performance.now(), e0 = elapsed(s), run = !pauseOf(s).at, f = now => { if (!el.isConnected || document.hidden) { IWCK = 0; return void setTimeout(iwClkGo, 0); }
@@ -6144,13 +6080,10 @@ const t = iwHund(e0 + (run ? now - at : 0)); if (el.textContent !== t) el.textCo
 function iwClkGo() { if (!IWCK && document.getElementById("iwclk")) iwClk(); }
 document.addEventListener("visibilitychange", iwClkGo);
 const IWPZC = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
-{ const _ps21 = iwPauseSheet; iwPauseSheet = function () { const r = _ps21.apply(this, arguments); const s = activeSession();
-const b = document.querySelector("#sheet .pz-go"); if (b && s) b.style.setProperty("--pzc", IWPZC[iwKind(s, Math.max(0, Math.min(s.items.length - 1, LOGI)))] || "#FFCC33");
-return r; }; }
 function vIwRec() {
-const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, { H, demo } = iwHistAll(P.ex);
+const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, H = iwHistAll(P.ex);
 let h = '<div class="r9 r21" style="--c1:' + C[0] + ";--c2:" + C[1] + '"><div class="r9-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' + IWI2.back + "</button><h1>" + esc(iwNmS(ex.n, 22)) + "</h1><span></span></div>";
-h += '<h2 class="r9-tt">Records' + (demo ? IWSAMP : "") + "</h2>";
+h += '<h2 class="r9-tt">Records</h2>';
 if (!H.length) return h + '<p class="r9-no">No PR yet. Your first workout sets it.</p></div>';
 const S = iwRecStats(H, bw), pr = bw ? S.mr : S.hv, t = iwDT(pr.d);
 const day = N4WD[t.getDay()] + ", " + t.getDate() + " " + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "");
@@ -6158,14 +6091,9 @@ h += '<div class="r21-c"><span class="r21-k">PR</span><b class="r21-v">' + (bw ?
 + '<div class="r21-d">' + iwDTile(pr.d) + '<span><b>' + day + "</b><i>" + iwAgo(pr.d).replace(/^./, c => c.toUpperCase()) + "</i></span></div></div>";
 return h + "</div>";
 }
-{ const _pm21 = paintMini; paintMini = function () { const r = _pm21.apply(this, arguments);
-const e = document.querySelector("#mini .m19-i.e"), s = activeSession(); if (e && s) { const cool = pickLogi(s) >= s.items.length; e.innerHTML = cool ? iwCoolHd(s) : iwWarmFig(s); e.classList.toggle("cool", cool);
-const k = iwKind(s, cool ? s.items.length - 1 : 0), C = IWC[k] || IWTEAL; e.style.setProperty("--p1", C[1]); e.style.setProperty("--p2", C[2]); }
-return r; }; }
 const IWMID = ["note", "iwlast", "Swap", "iwrecs"];
-{ const _kn22 = ACT.kpNote; ACT.kpNote = function () { const r = _kn22.apply(this, arguments); const p = document.querySelector("#sheet .nt20-p"); if (p) p.remove(); return r; }; }
 ACT.iwRec = el => {
-const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || { n: it.ex }, bw = ex.eq === "bw", C = IWC[iwKind(s, i)] || IWTEAL, { H } = iwHistAll(it.ex);
+const s = activeSession(); if (!s) return; const i = +el.dataset.i, it = s.items[i], ex = getEx(it.ex) || { n: it.ex }, bw = ex.eq === "bw", C = IWC[iwKind(s, i)] || IWTEAL, H = iwHistAll(it.ex);
 let h = '<div class="iw-sheet r22" style="--c1:' + C[0] + ";--c2:" + C[1] + '">';
 if (!H.length) h += '<p class="r22-no">No PR yet. Your first workout sets it.</p>';
 else { const S2 = iwRecStats(H, bw), pr = bw ? S2.mr : S2.hv, t = iwDT(pr.d);
@@ -6184,37 +6112,12 @@ h += '<div class="iw-mg">' + IWSET22.map(r => { const on = setOn(r[0], r[3]); re
 openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? iwVars(s) : "") + '">' + h + "</div>", { ios: true, name: "iwset" });
 };
 ACT.iwSetVol22 = el => { addEvent("settings.upserted", { vol: +el.dataset.v }); if (+el.dataset.v) beep(); ACT.iwSettings(); };
-{ const _hp22 = haptic; haptic = function () { if (!setOn("vibe", true)) return; return _hp22.apply(this, arguments); }; }
-{ const _cd22 = cdTone; cdTone = function () { if (!setOn("cdBeep", true)) return; return _cd22.apply(this, arguments); }; }
 (() => { const vv = window.visualViewport; if (!vv) return;
 const fit = () => { const sh = $("#sheet"); if (!sh) return; const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
 const up = sh.classList.contains("mid") && kb > 80; sh.style.bottom = up ? kb + "px" : "";
 if (up) { const h = Math.max(170, Math.min(innerHeight * .75 - kb, vv.height - 16)) + "px"; sh.style.setProperty("height", h, "important"); sh.style.setProperty("max-height", h, "important"); sh.__kb23 = 1; }
 else if (sh.__kb23) { sh.style.removeProperty("height"); sh.style.removeProperty("max-height"); sh.__kb23 = 0; } };
 vv.addEventListener("resize", fit); vv.addEventListener("scroll", fit); })();
-function iwStrGeo(S2) { const { T, Bm, Lx, Rx } = IWCH, n = S2.V.length, all = S2.V.concat(S2.AV), lo = Math.min(...all), hi = Math.max(...all), pad = Math.max(1, (hi - lo) * .18), mn = lo - pad, mx = hi + pad;
-return { n, X: k => Lx + k * (Rx - Lx) / Math.max(1, n - 1), Y: v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T) }; }
-{ const _st22 = iwStrength; iwStrength = function () {
-let h = _st22.apply(this, arguments); const S2 = IWSTR; if (!S2) return h;
-const G = iwStrGeo(S2); let pk = 0; S2.V.forEach((v, k) => { if (v >= S2.V[pk]) pk = k; });     // the latest workout that reached the PR
-const prDot = '<circle class="sprd" cx="' + G.X(pk).toFixed(1) + '" cy="' + G.Y(S2.V[pk]).toFixed(1) + '" r="3.4" fill="#30D158" stroke="#1C1C1E" stroke-width="1.6"/>';
-const avDot = '<circle class="savd" r="4.2" fill="#E5E5EA" stroke="#1C1C1E" stroke-width="2" style="opacity:0"/>';
-h = h.replace(/(<div class="sch" id="sch">[\s\S]*?)<\/svg>/, "$1" + prDot + avDot + "</svg>");
-h = h.replace('<div class="sch" id="sch">', '<div class="st-date" id="s3d" aria-live="polite"></div><div class="sch" id="sch">');
-return h; }; }
-{ const _sb22 = iwScrubBind; iwScrubBind = function () {
-const box = document.getElementById("sch"), fresh = box && !box._sb; _sb22.apply(this, arguments); if (!fresh || !IWSTR) return;
-const S2 = IWSTR, G = iwStrGeo(S2), svg = box.querySelector("svg"), avd = svg.querySelector(".savd"), d = $("#s3d"), b = $("#s3b"), u = "<small>" + S2.U + "</small>";
-const at = e => { const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * IWCH.W; return Math.max(0, Math.min(G.n - 1, Math.round((x - IWCH.Lx) / ((IWCH.Rx - IWCH.Lx) / Math.max(1, G.n - 1))))); };
-let on = false;
-const show = e => { const k = at(e); if (d) { d.textContent = S2.DT[k]; d.classList.add("on"); }
-const l = $("#s3l"); if (l) l.textContent = "That day";
-if (IWSTRAV) { avd.setAttribute("cx", G.X(k).toFixed(1)); avd.setAttribute("cy", G.Y(S2.AV[k]).toFixed(1)); avd.style.opacity = "1"; if (b) b.innerHTML = S2.f(S2.AV[k]) + u; } };
-const end = () => { on = false; if (d) d.classList.remove("on"); avd.style.opacity = "0"; if (b) b.innerHTML = S2.f(S2.mean) + u; };
-box.addEventListener("pointerdown", e => { on = true; show(e); });
-box.addEventListener("pointermove", e => { if (on || e.pointerType === "mouse") show(e); });
-["pointerup", "pointercancel", "pointerleave"].forEach(ev => box.addEventListener(ev, end));
-}; }
 function iwSumData(s) {
 const sets = sessionSets(s.id), by = {}; sets.forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
 const order = s.items ? s.items.map(it => it.ex).filter(x => by[x]) : []; Object.keys(by).forEach(x => { if (!order.includes(x)) order.push(x); });
@@ -6233,7 +6136,6 @@ return { sets: sets.length, vol, reps, ex, prs, mus, ms, plan, score: plan ? Mat
 }
 const iwTime = iso => new Date(iso).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
 ACT.wsDone = () => { if (STACK.length) return ACT.pageBack(); PAGE = null; STACK = []; TAB = "dashboard"; render(); };   // opened from a list: back to it
-{ const _fn22 = finishNow; finishNow = function () { const s = activeSession(); const id = s && s.id; _fn22.apply(this, arguments); if (id && S.sessions[id]) { PAGE = null; STACK = []; openPage({ kind: "wsum", id }); } }; }
 const WLLOW = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 function wlBodies(s) {
 const lit = {}; sessionSets(s.id).forEach(x => { const m = ((typeof FOCUS !== "undefined" && FOCUS[x.exId]) || tagsOf(x.exId))[0], k = LV_W5M[m] || m; lit[k] = 1; });
@@ -6273,7 +6175,7 @@ list.forEach(x => {
 const L = by[x.id].sort((a, b) => a.idx - b.idx), e = getEx(x.id) || {};
 h += '<button class="wl-x" data-a="n4exd" data-k="' + kind + '" data-i="' + esc(x.id) + '" data-x="' + esc(x.n) + '"><span class="wl-r"><img alt="" decoding="sync" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + wlMore(L) + N4CHV + "</span>" + wlSets(L, e, x) + "</button>";
 });
-return h + '</div><div class="w23-end"></div></div>';
+return n6dye(h + '</div><div class="w23-end"></div></div>', PAGE);
 }
 function wlNav() {
 const pg = $("#page"), n = $("#page .wl-nav"), h = $("#page .wl-hd"); if (!n || !h) return;
@@ -6307,21 +6209,6 @@ try { if (navigator.share) await navigator.share({ title: s.name, text: tx }); e
 };
 const IWTRUMP = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><mask id="iwtrm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)" fill="#000" stroke="none"/></mask><g mask="url(#iwtrm)"><rect x="11.55" y="3.15" width="9.7" height="13.1" rx="2.6" transform="rotate(7 16.4 9.7)"/></g><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)"/></svg>';
 ACT.iwTrump = () => { haptic(); closeSheet(); toast("Trump Card is coming soon"); };
-if (!NF_DEMO) {
-iwLong = function () { return []; };
-iwHistAll = function (exId) {
-const s = activeSession(), H = histFor(exId, s ? s.id : undefined).map(x => ({ d: x.d, sets: x.sets }));
-if (s) { const now = sessionSets(s.id).filter(x => x.exId === exId); if (now.length) H.push({ d: s.d || iwISO(new Date()), sets: now, today: 1 }); }
-return { H, demo: false };
-};
-iwSample = function (s, it) {
-const T0 = iwISO(new Date()), H = histFor(it.ex, s.id).filter(x => x.d <= T0), r = H[H.length - 1];
-if (r) return [{ d: r.d, sets: r.sets }, { d: r.d, sets: r.sets }];
-const z = { d: T0, sets: [{ kg: 0, reps: 0, rir: null }] }; return [z, z];
-};
-{ const _st27 = iwStrength; iwStrength = function () { const h = _st27.apply(this, arguments);
-return IWSTR && IWSTR.V.every(v => !v) ? h.replace('class="iw-card iw-str', 'class="iw-card iw-str st0') : h; }; }
-}
 let N6IDS = null, N6SMP = false;                   // draw these cards instead of his own, with example numbers where he has none
 const n6C = (k, act, t, sub, inner, more) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + t + "</b>" + N4CHV + '<span class="n4-cs">' + sub + "</span>" + inner + (more || "") + "</a>";
 const n6n = (v, u) => '<b class="n4-big n4-cc">' + v + (u ? "<small>" + u + "</small>" : "") + "</b>";
@@ -6414,11 +6301,8 @@ if (typeof html !== "string" || !PAGE || !(n6red() || PAGE.tone === "m")) return
 return n6redden(html).replace('class="n4 n4-shc"', 'class="n4 n4-shc" style="--c-nav:var(--c-' + (n6red() ? "scale" : "body") + ')"');
 }
 let N6FROM = null;                                 // a row on the Profile sheet says which colour its page gets
-{ const _hx = iwHxFrom; iwHxFrom = function (el) { return n6tone(PAGE) || N6FROM || _hx.apply(this, arguments); }; }
 ["n4psRec", "n4psSes"].forEach((a, i) => { const _a = ACT[a]; ACT[a] = function () { N6FROM = i ? "l" : "p"; try { return _a.apply(this, arguments); } finally { N6FROM = null; } }; });
 const n6dye = (h, P) => { const t = P && N6T[P.tone]; return t ? h.replace(/--d1:[^;"]+;--d2:[^;"]+/, "--d1:" + t[0] + ";--d2:" + t[1]).replace(/--d3:[^;"]+/, "--d3:" + t[2]) : h; };
-{ const _wl = vWLog; vWLog = function () { return n6dye(_wl.apply(this, arguments), PAGE); }; }
-{ const _pv = vPreview; vPreview = function () { return n6dye(_pv.apply(this, arguments), PAGE); }; }
 const n6red = () => { const k = (PAGE || {}).kind; return n6tone(PAGE) === "k" && /^n4(scale|wgrp|weighin)$/.test(k); };
 const n6redden = h => n6red() ? h.replace(/class="([^"]*n4-k-weigh[^"]*)"/g, 'class="$1" style="--c:var(--c-scale)"') : h;
 { const _wc = n4wcalHTML; n4wcalHTML = function () { return n6redden(_wc.apply(this, arguments)); }; }
@@ -6618,7 +6502,6 @@ ACT.e6tap = el => { if (!E6 || E6.drag || A6 || Date.now() - (E6.rm || 0) < 750)
 haptic(); n6sheet(el.dataset.id); };
 ACT.e6rm = el => { if (!E6 || E6.drag || el.nodeType && Date.now() - (E6.tt || 0) < 900) return; const id = el.dataset.id;   // a finger is handled in e6open, this click is only for a mouse
 if (!E6.ids.includes(id)) return; haptic(); E6.rm = Date.now(); E6.ids = E6.ids.filter(x => x !== id); e6save(n6mus(id, false)); e6fill(); };
-{ const _t = ACT.tab; ACT.tab = function (el) { if (E6) { if (el.dataset.tab === TAB) { E6.s.scrollTo({ top: 0, behavior: n6still() ? "auto" : "smooth" }); return; } ACT.e6done(); } return _t.apply(this, arguments); }; }
 function n6flip(f, fade) {   // fade = the card that was swapped in place: it only comes up softly
 const R = {}, all = () => [...document.querySelectorAll("#main .n4-dg > [data-cid]")]; all().forEach(e => { R[e.dataset.cid] = e.getBoundingClientRect(); });
 f(); render(); if (n6still()) return; all().forEach(e => { const a = R[e.dataset.cid], b = e.getBoundingClientRect(); if (!e.animate) return;
@@ -6675,7 +6558,6 @@ document.addEventListener("contextmenu", e => { if (e.target.closest && e.target
 const away = () => { off(); if (E6 && E6.drag) e6drop(); if (H6) e6hEnd(null, true); }; document.addEventListener("visibilitychange", () => { if (document.hidden) away(); }); addEventListener("pagehide", away);
 addEventListener("resize", () => { if (!E6) return; const w = $("#main .n4-dg"); if (w && w.clientWidth) { E6.W = w.clientWidth; e6place(E6.ids); } });
 })();
-{ const _nd = lvNewDay; lvNewDay = function () { if (E6 || H6 || A6) return; return _nd.apply(this, arguments); }; }
 let A6 = null;                                     // A6: { root, rep, kind, vs, i }
 const n6one = (h, wd, st) => '<div class="n4-dg e6-one' + (wd ? " wd" : "") + '"' + (st ? ' style="' + st + '"' : "") + ">" + h + "</div>";
 let N7PC = null;
