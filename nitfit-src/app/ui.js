@@ -488,7 +488,10 @@ function ringAnim(root) {
   const list = (root || document).querySelectorAll("svg.dsv[data-f]");
   if (!list.length) return;
   let any = false;
-  list.forEach(sv => { if (sv.__ran) return; sv.__ran = 1; any = true; });
+  list.forEach(sv => { if (sv.__ran) return; sv.__ran = 1; any = true;
+    const arc = sv.querySelector(".arc"), bg = sv.querySelector(".dbg"), c = arc && parseFloat(arc.getAttribute("stroke-dasharray"));
+    if (c) arc.style.strokeDashoffset = "calc(" + c + "px - " + (c - sv.dataset.off).toFixed(3) + "px * var(--rg))";
+    if (bg) bg.style.transform = "rotate(calc(" + sv.dataset.rot + "deg * var(--rg)))"; });
   if (!any) return;
   document.body.classList.add("ringing");
   clearTimeout(RINGT); RINGT = setTimeout(() => document.body.classList.remove("ringing"), 1050);
@@ -500,8 +503,7 @@ function ringAnim(root) {
     list.forEach(sv => {
       if (sv.__set) return; sv.__set = 1;
       const arc = sv.querySelector(".arc"), bg = sv.querySelector(".dbg");
-      if (arc) arc.style.strokeDashoffset = sv.dataset.off;
-      if (bg) bg.style.transform = "rotate(" + sv.dataset.rot + "deg)";
+      if (arc || bg) sv.style.setProperty("--rg", 1);
     });
   })), wait);
 }

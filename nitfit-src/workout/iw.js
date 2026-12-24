@@ -844,7 +844,7 @@ function iwHxChart(list, R, from, C, avgOn, bw) {
 }
 function vIwHist() {
   const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, R = P.r || "M";
-  const { H, demo } = iwHistAll(P.ex), U = bw ? "reps" : "kg", f = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 100) / 100);
+  const { H: H0, demo } = iwHistAll(P.ex), H = iwDays(H0), U = bw ? "reps" : "kg", f = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 100) / 100);
   const top = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(z => z.kg || 0));
   const better = (z, b) => bw ? z.reps > b.reps : (z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps);
   const best = x => x.sets.reduce((a, z) => better(z, a) ? z : a);
@@ -1150,7 +1150,7 @@ IWI.check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 let IWSTRAV = false;
 function iwStrength(s, it, ex) {
   let H = histFor(it.ex, s.id), demo = false; const bw = ex.eq === "bw", C = IWC[iwKind(s, s.items.indexOf(it))];
-  const from = new Date(); from.setDate(from.getDate() - 92); const f = iwISO(from), T0 = iwISO(new Date()); H = H.filter(x => x.d <= T0); const recent = H.filter(x => x.d >= f);
+  const from = new Date(); from.setDate(from.getDate() - 92); const f = iwISO(from), T0 = iwISO(new Date()); H = iwDays(H.filter(x => x.d <= T0)); const recent = H.filter(x => x.d >= f);
   H = recent.length >= 2 ? recent : H.slice(-12);
   // 15.26 (Nit): the graph always covers the last 90 days. While his own log is shorter than that, the weeks
   // before his first workout of this exercise are filled from the sample history, so the shape reads over 3 months.
@@ -1256,11 +1256,18 @@ function iwLong(exId) {
   return (IWLONG[key] = out);
 }
 
+// 15.46: two workouts of one exercise on the same day are one point and one row: all sets of that day together, so the best set
+// counts. Before, the last workout of the day wrote over the others. n = how many workouts that were.
+function iwDays(H) {
+  const out = []; H.forEach(x => { const l = out[out.length - 1]; if (l && l.d === x.d) { l.sets = l.sets.concat(x.sets); l.n++; if (x.today) l.today = x.today; } else out.push(Object.assign({}, x, { n: 1 })); });
+  return out;
+}
+
 // ----- History: clean, a curvy line like Scale weight, Average with no glow, workouts by month -----
 function iwN4Build(key) {
   const m = key.match(/^n4h_(.+)__(\w+)$/); if (!m) return; const exId = m[1], k = m[2] === "t" ? null : m[2];
   const ex = getEx(exId) || { n: exId }, bw = ex.eq === "bw", unit = bw ? "reps" : "kg", C = k ? IWFROM[k] || IWC[k] : IWTEAL, { H, demo } = iwHistAll(exId), T = iwISO(new Date());
-  const hist = H.map(x => ({ d: x.d, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
+  const hist = iwDays(H).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
   const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-glow n4-hx3' + (k === "p" ? " n4-k-rec" : "") + '" style="--c:' + C[0] + ";--c2:" + C[1] + '"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(ex.n) + "</h1>");
   const RK = ["D", "W", "M", "6M", "Y"];
   if (!hist.length) { const e = { kind: "bars", line: true, label: bw ? "Most reps" : "Estimated max", value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: "No workouts yet" };
@@ -1273,7 +1280,7 @@ function iwN4Build(key) {
   const fv = v => bw ? String(Math.round(v)) : iwHalf(v);
   let run = -1; const isPB = {}; hist.forEach(x => { const t = ev(x); if (t > run && run >= 0) isPB[x.d] = 1; run = Math.max(run, t); });
   // the workouts under the graph, in month groups
-  const rows = list => { const L = list.slice().reverse().slice(0, 14), cnt = {}; L.forEach(x => { const t = iwDT(x.d), k = t.getMonth() + "-" + t.getFullYear(); cnt[k] = (cnt[k] || 0) + 1; });
+  const rows = list => { const L = list.slice().reverse().slice(0, 14), cnt = {}; L.forEach(x => { const t = iwDT(x.d), k = t.getMonth() + "-" + t.getFullYear(); cnt[k] = (cnt[k] || 0) + x.n; });
     let out = "", mon = ""; L.forEach(x => { const t = iwDT(x.d), k = t.getMonth() + "-" + t.getFullYear();
       if (k !== mon) { if (mon) out += "</div>"; out += '<h3 class="dc-mh"><b>' + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "") + "</b><span>" + cnt[k] + (cnt[k] === 1 ? " workout" : " workouts") + '</span></h3><div class="dc-l">'; mon = k; }
       const b = best(x); out += '<div class="dc-c">' + iwDTile(x.d) + '<div class="dc-m"><b>' + iwSR(b, bw) + '<span> · ' + x.sets.length + (x.sets.length === 1 ? " set" : " sets") + '</span></b></div><i class="dc-a">' + iwAgoS(x.d) + "</i></div>"; });
@@ -1403,7 +1410,7 @@ const iwCentre = V => V.map((v, k) => { const w = V.slice(Math.max(0, k - 1), k 
   _nb16.apply(this, arguments);
   const P = N4P[key]; if (!P || !P.i || !P.i.ranges) return;
   const m = key.match(/^n4h_(.+)__(\w+)$/), exId = m[1], ex = getEx(exId) || {}, bw = ex.eq === "bw", { H } = iwHistAll(exId), T = iwISO(new Date());
-  const hist = H.map(x => ({ d: x.d, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
+  const hist = iwDays(H).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
   if (!hist.length) return;
   const ev = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(iwE1v));
   const fv = v => bw ? String(Math.round(v)) : iwHalf(v), step = bw ? 1 : 2.5;

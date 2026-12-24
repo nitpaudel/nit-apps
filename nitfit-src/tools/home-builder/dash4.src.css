@@ -13,7 +13,7 @@
   --c-steps:#7FD8A0;   /* Steps: soft fresh green (15.45: Workouts and the app are lime now) */
   --c-dist:#7FD8A0;    /* Distance and elevation are part of the steps */
   --c-elev:#7FD8A0;
-  --c-weigh:#FFB088;   /* Weigh-in (page, ruler, calendar, Save): the peach of a sunrise (15.45, his pick A) */
+  --c-weigh:#C9CED9;   /* Weigh-in (page, ruler, calendar): moon silver (15.46, his pick B). The big numbers run from light to dark silver, see dash6.css */
   --c-weigh-up:var(--c-weigh);   /* weigh-in dot, weight went up or same */
   --c-weigh-dn:color-mix(in oklab,var(--c-weigh) 40%,#1C1C1E);   /* weigh-in dot, weight went down */
   --c-scale:#FF6482;   /* Scale weight and goal weight: red */
@@ -129,6 +129,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .hd b{display:block;margin-top:1px;font:600 30px/36px var(--r);font-variant-numeric:tabular-nums;color:#fff}
 .hd b small{font:500 17px/1 var(--r);color:var(--l2);margin-left:4px;letter-spacing:0}
 .hd.pick span{color:var(--c)}
+.hd2{float:right;min-width:45%}
 /* the big chart */
 .ch{position:relative;height:265px;margin:12px 16px 0}
 .ch .pl{position:absolute;left:0;right:34px;top:0;bottom:20px}

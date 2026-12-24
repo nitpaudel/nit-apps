@@ -58,7 +58,7 @@ const N6CARD = {
   },
   strength(c) {
     const id = n6lift(c), k = "n4-k-rec"; if (!id) return N6SMP ? n6C(k, "", "Strength", "Back squat", n6n("92", "kg"), n6line([80, 81, 84, 84, 87, 86, 90, 92])) : n6C(k, n6go("n4workouts"), "Strength", "Estimated max", n6no("Do a lift twice and its line starts here"));
-    const bw = (getEx(id) || {}).eq === "bw", all = histFor(id).filter(x => x.d <= N4TODAY && x.sets.length).map(x => ({ d: x.d, e: Math.max(...x.sets.map(z => bw ? z.reps || 0 : iwE1v({ kg: z.kg || 0, reps: z.reps || 0 }))) })), L = all.slice(-10), nm = lvExName(id);
+    const bw = (getEx(id) || {}).eq === "bw", all = iwDays(histFor(id)).filter(x => x.d <= N4TODAY && x.sets.length).map(x => ({ d: x.d, e: Math.max(...x.sets.map(z => bw ? z.reps || 0 : iwE1v({ kg: z.kg || 0, reps: z.reps || 0 }))) })), L = all.slice(-10), nm = lvExName(id);
     const R30 = all.filter(x => x.d > n4add(N4TODAY, -30)), top = Math.max(...(R30.length ? R30 : L.slice(-1)).map(x => x.e));   // the best of 30 days, the same number its page opens on
     return n6C(k, 'data-a="n4exd" data-k="p" data-x="' + esc(nm) + '"', "Strength", esc(nm), bw ? n6n(Math.round(top), "reps") : n6n(iwHalf(top), "kg"), n6line(L.map(x => x.e)));
   },
@@ -76,7 +76,7 @@ ACT.n6next = () => { const q = n6next(); if (q) openPage({ kind: "preview", dayK
 
 // ---------- 2) a page keeps the colour of the card you came from, through every level (chapter 04 of the book) ----------
 // A tone is one letter on PAGE: w orange (Training score), l lime (Workouts), s violet, x aqua, m muscle red, k Scale weight, p champagne, b peach (Weigh-in). A card tapped inside a page is a new door.
-const N6T = { w: ["#FF5A00", "#FF5A00", "#451D0A"], l: ["#A9EC3A", "#6BA32A", "#2F3D16"], s: ["#A98BFF", "#8F6BFF", "#2C2446"], x: ["#35D0E6", "#1FB9D0", "#0F3A41"], m: ["#F4452F", "#DD3420", "#431811"], k: ["#FF6482", "#F4456A", "#4A1D28"], p: ["#E6C594", "#D2AC72", "#3F3525"], b: ["#FFB088", "#F2946A", "#46291C"] };
+const N6T = { w: ["#FF5A00", "#FF5A00", "#451D0A"], l: ["#A9EC3A", "#6BA32A", "#2F3D16"], s: ["#A98BFF", "#8F6BFF", "#2C2446"], x: ["#35D0E6", "#1FB9D0", "#0F3A41"], m: ["#F4452F", "#DD3420", "#431811"], k: ["#FF6482", "#F4456A", "#4A1D28"], p: ["#E6C594", "#D2AC72", "#3F3525"], b: ["#C9CED9", "#9BA3B3", "#2B2E36"] };
 Object.assign(IWFROM, N6T); IWTEAL.splice(0, 3, ...N6T.x);
 function n6tone(P) {
   if (!P) return null; if (P.tone) return P.tone; const k = String(P.kind || "");

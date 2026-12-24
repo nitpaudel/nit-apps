@@ -367,3 +367,13 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
   there for a phone that is still on 15.44, it can go later. When a picture changes, give it a new name, and always raise the cache number in `sw.js`.
 - Speed test in Safari's own engine on Linux (WebKitGTK + WebKitWebDriver): `wk.mjs` and `wk9.mjs` in the working notes. Longest frame, 15.44 to 15.45:
   Workout tab 385 to 140 ms, Home tab 78 to 56, exercise page 40 to 34, Progress 94 to 93, one workout 111 to 119 (more on it now).
+
+## 15.46 (24 Dec 2026): moon silver, the real moon, and four fixes
+
+- Weigh-in is moon silver `--c-weigh` #C9CED9 (his pick B). Its big numbers use the metal gradient `--mtl` in `dash6.css`. Save is quiet dark glass until he picks its look.
+- `n6phase(t)` in `home/sun.js` works out the moon's phase for any moment (Meeus). Checked against the U.S. Naval Observatory list for Jan to Apr 2027: within 4 minutes.
+  `n6moon()` draws the lit part from that number, upside down south of the equator. Not weighed yet = the same moon, dim. Sun and moon are smaller and never touch the number (`s0`, `s1`, `yb` in `N6SKY`).
+- Two workouts of one exercise on one day are one point and one row (`iwDays` in `iw.js`), so the best set of the day counts. Before, the last workout of the day wrote over the others.
+  `histFor` now puts two workouts of one day in the order they were done.
+- Workouts page: the bars are time, so Time stands next to the count (`side` in `lvPage`). Progress shows half sets, the same number as Home.
+- The ring: line and arrow both follow one number, `--rg`, so the arrow can't run ahead.

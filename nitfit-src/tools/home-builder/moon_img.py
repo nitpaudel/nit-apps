@@ -21,5 +21,5 @@ def ray(la, lo, core, reach, n, amt):   # a bright young crater with its rays
     s = sum(np.maximum(0, np.cos(t * k + p)) ** 10 for k, p in zip(n, ph)); L = L + amt * np.exp(-(r / core) ** 2) + amt * .5 * s * np.exp(-r / reach) * (r > core * .6)
 ray(-43, -11, .045, .32, (5, 7, 3), .17); ray(10, -20, .05, .10, (6, 5), .15); ray(8, -38, .028, .07, (6, 5), .12); ray(24, -47, .022, .05, (5,), .16)
 L *= .80 + .20 * np.sqrt(np.clip(1 - R ** 2, 0, 1)) ** .6
-L = np.clip(L, 0, 1); a, b = np.array([92, 74, 66.]), np.array([255, 238, 223.]); im = a + (b - a) * L[..., None] ** 1.25
+L = np.clip(L, 0, 1); a, b = np.array([80, 75, 73.]), np.array([252, 246, 236.]); im = a + (b - a) * L[..., None] ** 1.25
 Image.fromarray(np.clip(im, 0, 255).astype("uint8")).resize((120, 120), Image.LANCZOS).save(sys.argv[1], quality=82, method=6)

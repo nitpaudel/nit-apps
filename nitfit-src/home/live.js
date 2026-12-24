@@ -83,11 +83,14 @@ function lvBuckets(mon) {
   const y = td.getFullYear(), yr = [...Array(12)].map((_, i) => y + "-" + String(i + 1).padStart(2, "0"));
   return { T, week, month, wk26, yr };
 }
+// minutes as Apple writes them: 43MIN, 3HR 24MIN, 142HR
+const n4hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h >= 100 ? n4fmt(Math.round(m / 60)) + "<small>hr</small>" : (h ? h + "<small>hr</small>" : "") + (r || !h ? (h ? " " : "") + r + "<small>min</small>" : ""); };
 // per page: what a day adds (v), how the heading counts (head), the unit of a bar when you pick it (pu)
 function lvPage(key, unit, dayV, headOf, opts) {
   const D = LV_D, P = N4P[key]; if (!P || !P.i) return;
   const R = {}, o = opts || {}, avgT = (v, u) => (o.hours && u === "hr" ? v.toFixed(1) + " hr" : o.mins ? v.toFixed(1) + " min" : v.toFixed(1));
   const sum = ds => ds.reduce((a, d) => a + dayV(d), 0), heads = ds => headOf(ds);
+  const tm = ds => o.hours ? { side: ["Time", n4hm(sum(ds))] } : {};   // 15.46: the bars are time, so the time stands beside the count
   const first = Object.keys(D).sort()[0] || N4REAL, avg = (bars, label, u, f0, to0) => {   // f0, to0: only days (or months) that have already happened count
      const from = f0 != null ? f0 : Math.max(0, bars.findIndex(v => v > 0)); const b = bars.slice(from, to0); const v = b.length ? b.reduce((a, x) => a + x, 0) / b.length : 0; return { v, label, text: avgT(v, u), from }; };
   [0, 1].forEach(mon => {
@@ -96,30 +99,30 @@ function lvPage(key, unit, dayV, headOf, opts) {
     const dayR = d => { const hb = Array(24).fill(0); (D[d] ? D[d].sets : []).forEach(x => { const h = new Date(x.ts).getHours(); hb[h] += o.hourV ? o.hourV(x) : 1; });
       if (o.hourFix) o.hourFix(hb, d);
       return lvRange("D", hb, .7, [0, .25, .5, .75, 1], [{ x: 0, t: "12 am" }, { x: .25, t: "6 am" }, { x: .5, t: "12 pm" }, { x: .75, t: "6 pm" }],
-      [...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)), heads([d]), Object.assign(d === T ? {} : { label: lvDay(d) }, o.pu ? { pu: "min" } : {})); };
+      [...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)), heads([d]), Object.assign(tm([d]), d === T ? {} : { label: lvDay(d) }, o.pu ? { pu: "min" } : {})); };
     if (!mon) { R.D = dayR(T); P.i.dayR = dayR; }
     // W
     const wv = B.week.map(d => d > T ? 0 : dayV(d));
     R["W" + sfx] = lvRange("W", wv, .7, [...Array(8)].map((_, i) => i / 7),
       B.week.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), B.week.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
       heads(B.week.filter(d => d <= T)),
-      Object.assign({ avg: avg(wv, "Daily average", "min", Math.max(0, B.week.findIndex(d => d >= first)), B.week.indexOf(T) + 1) }, o.pu ? { pu: "min" } : {}));   // 15.37: Average works on W too
+      Object.assign(tm(B.week.filter(d => d <= T)), { avg: avg(wv, "Daily average", "min", Math.max(0, B.week.findIndex(d => d >= first)), B.week.indexOf(T) + 1) }, o.pu ? { pu: "min" } : {}));   // 15.37: Average works on W too
     // M: the last 30 days, a line at the start of each week
     const mb = B.month.map(dayV), ws = B.month.map((d, i) => n4dt(d).getDay() === mon ? i : -1).filter(i => i >= 0);
     R["M" + sfx] = lvRange("M", mb, .66, ws.map(i => i / 30).concat([1]), ws.map(i => ({ x: i / 30, t: String(n4dt(B.month[i]).getDate()) })),
       B.month.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), heads(B.month),
-      Object.assign({ avg: avg(mb, "Daily average", "min") }, o.pu ? { pu: "min" } : {}));
+      Object.assign(tm(B.month), { avg: avg(mb, "Daily average", "min") }, o.pu ? { pu: "min" } : {}));
     // 6M: 26 weeks
     const wb = B.wk26.map(w => { const ds = [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d <= T); const v = sum(ds); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
     const mStart = B.wk26.map((w, i) => (i === 0 || n4dt(w).getMonth() !== n4dt(B.wk26[i - 1]).getMonth()) ? i : -1).filter(i => i >= 0).filter(lvThin);
     R["6M" + sfx] = lvRange("6M", wb, .66, mStart.map(i => i / 26).concat([1]), mStart.map(i => ({ x: i / 26, t: N4MON[n4dt(B.wk26[i]).getMonth()][0] })),
       B.wk26.map(w => "Week of " + n4dt(w).getDate() + " " + LV_MAB[n4dt(w).getMonth()]), heads(B.wk26.flatMap(w => [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d <= T))),
-      Object.assign({ avg: avg(wb, "Weekly average", o.hours ? "hr" : "") }, o.hours ? { pu: "hr" } : {}));
+      Object.assign(tm(B.wk26.flatMap(w => [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d <= T))), { avg: avg(wb, "Weekly average", o.hours ? "hr" : "") }, o.hours ? { pu: "hr" } : {}));
     if (!mon) {
       const yd = m => Object.keys(D).filter(d => d.slice(0, 7) === m);
       const yb = B.yr.map(m => { const v = sum(yd(m)); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
       R.Y = lvRange("Y", yb, .62, [...Array(13)].map((_, i) => i / 12), B.yr.map((m, i) => ({ x: i / 12, t: N4MON[i][0] })), B.yr.map((m, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()),
-        heads(B.yr.flatMap(yd)), Object.assign({ avg: avg(yb, "Monthly average", o.hours ? "hr" : "", null, td.getMonth() + 1) }, o.hours ? { pu: "hr" } : {}));
+        heads(B.yr.flatMap(yd)), Object.assign(tm(B.yr.flatMap(yd)), { avg: avg(yb, "Monthly average", o.hours ? "hr" : "", null, td.getMonth() + 1) }, o.hours ? { pu: "hr" } : {}));
     }
   });
   P.i.ranges = R; P.i.unit = unit; P.i.avgRanges = ["W", "M", "6M", "Y"];

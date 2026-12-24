@@ -181,14 +181,15 @@ body:not(.pageon) #tabs:not([hidden]) ~ #n6u{bottom:calc(env(safe-area-inset-bot
 .n6-on .n6-sun::after{opacity:0}
 /* night: the moon in its real phase, a few still stars */
 .n6-air > b{inset:0;opacity:calc(var(--nt)*.8)}
-.n6-air > b i{position:absolute;border-radius:50%;background:#FFE9D8}
-.n6-mo{left:var(--mx);top:var(--my);opacity:var(--nt);transform:translate(-50%,-50%) rotate(-18deg);overflow:visible;border-radius:50%}
-.n6-scard .n6-mo{width:18px;height:18px}
-.n6-spage .n6-mo{width:34px;height:34px}
-.n6-mo .d{fill:#2A2522}.n6-mo .l{opacity:0;transition:opacity .9s ease}
-.n6-mo .o{fill:none;stroke:#FFB088;stroke-width:1.5;opacity:.75;transition:opacity .9s ease}
-.n6-on .n6-mo .l{opacity:1}.n6-on .n6-mo .o{opacity:0}
-.n6-on .n6-mo{box-shadow:0 0 20px 4px rgba(255,214,186,.2)}
+.n6-air > b i{position:absolute;border-radius:50%;background:#E9ECF4}
+.n6-mo{left:var(--mx);top:var(--my);opacity:var(--nt);transform:translate(-50%,-50%) rotate(var(--tl));overflow:visible}
+.n6-scard .n6-mo{width:16px;height:16px}
+.n6-spage .n6-mo{width:26px;height:26px}
+.n6-mo .d{fill:#101012}.n6-mo .l{opacity:.42;transition:opacity .9s ease}   /* not weighed yet: the same shape, only dim */
+.n6-on .n6-mo .l{opacity:1}
+.n6-ml{left:var(--mx);top:var(--my);width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:radial-gradient(closest-side,rgba(226,230,240,.26),rgba(226,230,240,.07) 45%,transparent);opacity:0;transition:opacity .9s ease}
+.n6-scard .n6-ml{width:56px;height:56px;margin:-28px 0 0 -28px}
+.n6-on .n6-ml{opacity:calc(var(--nt)*var(--lt))}
 /* the horizon, and the light on the water under a low sun */
 .n6-sky s{position:absolute;left:0;right:0;top:var(--h);height:1.5px;margin-top:-.75px;background:var(--hz)}
 .n6-sky em{position:absolute;left:var(--x);top:calc(var(--h) + 5px);width:60px;height:21px;margin-left:-30px;background:repeating-linear-gradient(var(--z) 0 1.5px,transparent 1.5px 6px);-webkit-mask:radial-gradient(50% 100% at 50% 0,#000,transparent);mask:radial-gradient(50% 100% at 50% 0,#000,transparent);opacity:0;transition:opacity .9s ease}
@@ -207,3 +208,11 @@ body:not(.pageon) #tabs:not([hidden]) ~ #n6u{bottom:calc(env(safe-area-inset-bot
 .n4 .n4-wih.n6-wh{padding-top:52px}
 .n4 .n4-wipg .n4-wtw .n4-k-scale{--c:inherit}   /* one colour on the whole page, the Scale weight card too */
 @media (prefers-reduced-motion:reduce){.n6-sky *,.n6-sky *::before,.n6-sky *::after{transition:none!important}}
+
+/* ---- 15.46 moon silver on Weigh-in: cool metal, light on top and darker below ---- */
+.n4{--mtl:linear-gradient(180deg,#F4F6FA 10%,#B3BAC8 58%,#8D95A6 92%)}
+.n4 .n4-wipg .n4-wn:not(.n4-no) b,.n4 .n4-wsh .n4-wn:not(.n4-no) b,.n4 .n4-wipg .n4-big,.n4 .n6-wi .n4-big:not(.n6-ny){background:var(--mtl);-webkit-background-clip:text;background-clip:text;color:transparent}
+.n4 .n4-wipg .n4-big *,.n4 .n6-wi .n4-big *{color:inherit}
+.n4 [style*="c-scale"] .n4-wn:not(.n4-no) b,.n4 [style*="c-scale"] .n4-big,.n4 [style*="c-scale"].n4-wipg .n4-wn:not(.n4-no) b,.n4 [style*="c-scale"].n4-wipg .n4-big{background:none!important;color:var(--c)!important}   /* opened from Scale weight: all in its red */
+/* Save, until he picks its look: quiet dark glass, white words */
+.n4 .n4-wbtn.n4-go{background:linear-gradient(180deg,#34353B,#232429);color:#fff;box-shadow:inset 0 .75px 0 rgba(255,255,255,.22),inset 0 0 0 .75px rgba(255,255,255,.10)}

@@ -1120,7 +1120,7 @@ function brainTrump(items, minutes, weak) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.45";
+const APP_VERSION = "15.46";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -1215,9 +1215,9 @@ const allExercises = () => EXERCISES.map(e => getEx(e.id)).concat(Object.values(
 
 // history of one exercise: finished sets grouped by workout, oldest first
 function histFor(exId, skipSid) {
-  const by = {};
+  const by = {}, ts = x => S.sessions[x.sid].startTs || "";
   for (const id of S.byEx[exId] || []) { const st = S.sets[id]; if (!st || st.w || st.sessionId === skipSid || !S.sessions[st.sessionId]) continue; (by[st.sessionId] = by[st.sessionId] || []).push(st); }
-  return Object.keys(by).map(sid => ({ sid, d: S.sessions[sid].d, seed: !!S.sessions[sid].seed, sets: by[sid].sort((a, b) => a.idx - b.idx) })).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.sid < b.sid ? -1 : 1);
+  return Object.keys(by).map(sid => ({ sid, d: S.sessions[sid].d, seed: !!S.sessions[sid].seed, sets: by[sid].sort((a, b) => a.idx - b.idx) })).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : ts(a) < ts(b) ? -1 : ts(a) > ts(b) ? 1 : a.sid < b.sid ? -1 : 1);   // 15.46: two workouts on one day stand in the order they were done
 }
 const sessionSets = sid => (S.bySession[sid] || []).map(id => S.sets[id]).filter(x => x && !x.w);
 const sessionAllSets = sid => (S.bySession[sid] || []).map(id => S.sets[id]).filter(Boolean);
@@ -1918,7 +1918,10 @@ function ringAnim(root) {
   const list = (root || document).querySelectorAll("svg.dsv[data-f]");
   if (!list.length) return;
   let any = false;
-  list.forEach(sv => { if (sv.__ran) return; sv.__ran = 1; any = true; });
+  list.forEach(sv => { if (sv.__ran) return; sv.__ran = 1; any = true;
+    const arc = sv.querySelector(".arc"), bg = sv.querySelector(".dbg"), c = arc && parseFloat(arc.getAttribute("stroke-dasharray"));
+    if (c) arc.style.strokeDashoffset = "calc(" + c + "px - " + (c - sv.dataset.off).toFixed(3) + "px * var(--rg))";
+    if (bg) bg.style.transform = "rotate(calc(" + sv.dataset.rot + "deg * var(--rg)))"; });
   if (!any) return;
   document.body.classList.add("ringing");
   clearTimeout(RINGT); RINGT = setTimeout(() => document.body.classList.remove("ringing"), 1050);
@@ -1930,8 +1933,7 @@ function ringAnim(root) {
     list.forEach(sv => {
       if (sv.__set) return; sv.__set = 1;
       const arc = sv.querySelector(".arc"), bg = sv.querySelector(".dbg");
-      if (arc) arc.style.strokeDashoffset = sv.dataset.off;
-      if (bg) bg.style.transform = "rotate(" + sv.dataset.rot + "deg)";
+      if (arc || bg) sv.style.setProperty("--rg", 1);
     });
   })), wait);
 }
@@ -3923,7 +3925,8 @@ function n4head(cfg, r, i, avgOn) {
   if (i != null) { lbl = r.tips[i]; val = f(r.bars[i]); if (r.pu) u = r.pu;   // 14.5: Workouts bars are minutes (or hours), the heading counts workouts
     if (avgOn && r.line && r.av && r.av[i]) lbl += " · Average " + f(r.av[i]); }
   if (val === "1" && u && /s$/.test(u)) u = u.slice(0, -1);
-  return "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
+  const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : "";   // 15.46: what the bars show, when that is not what is counted
+  return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
 // the part of an inside page under the D W M 6M Y switch
 function n4inner(k) {
@@ -5686,7 +5689,7 @@ function w5paint(first) {
   root.querySelectorAll("#w5scrub i").forEach(b => b.classList.toggle("on", +b.dataset.i === W5SEL));
   const list = MUSCLE_GROUPS[W5HALF], on = list.filter(x => (m[x] || 0) >= 2).sort((a, b) => m[b] - m[a]), off = list.filter(x => !((m[x] || 0) >= 2));
   const MAXS = 24;
-  $("#w5spm").innerHTML = on.map(x => { const v = m[x]; return '<button class="w5-sm press" data-a="muscle" data-m="' + esc(x) + '"><span class="w5-smn">' + esc(x) + '</span><span class="w5-smt"><i class="w5-smz" style="left:' + (10 / MAXS * 100) + "%;width:" + (10 / MAXS * 100) + '%"></i><i class="w5-smb" style="width:' + Math.min(100, v / MAXS * 100).toFixed(1) + '%"></i></span><b class="n w5-smv">' + Math.round(v) + "</b></button>"; }).join("")
+  $("#w5spm").innerHTML = on.map(x => { const v = m[x]; return '<button class="w5-sm press" data-a="muscle" data-m="' + esc(x) + '"><span class="w5-smn">' + esc(x) + '</span><span class="w5-smt"><i class="w5-smz" style="left:' + (10 / MAXS * 100) + "%;width:" + (10 / MAXS * 100) + '%"></i><i class="w5-smb" style="width:' + Math.min(100, v / MAXS * 100).toFixed(1) + '%"></i></span><b class="n w5-smv">' + n4fmt(Math.round(v * 2) / 2) + "</b></button>"; }).join("")
     + (off.length ? '<div class="w5-off">Not trained: ' + off.map(esc).join(", ") + "</div>" : "");
 }
 function w5attach() {
@@ -5789,11 +5792,14 @@ function lvBuckets(mon) {
   const y = td.getFullYear(), yr = [...Array(12)].map((_, i) => y + "-" + String(i + 1).padStart(2, "0"));
   return { T, week, month, wk26, yr };
 }
+// minutes as Apple writes them: 43MIN, 3HR 24MIN, 142HR
+const n4hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h >= 100 ? n4fmt(Math.round(m / 60)) + "<small>hr</small>" : (h ? h + "<small>hr</small>" : "") + (r || !h ? (h ? " " : "") + r + "<small>min</small>" : ""); };
 // per page: what a day adds (v), how the heading counts (head), the unit of a bar when you pick it (pu)
 function lvPage(key, unit, dayV, headOf, opts) {
   const D = LV_D, P = N4P[key]; if (!P || !P.i) return;
   const R = {}, o = opts || {}, avgT = (v, u) => (o.hours && u === "hr" ? v.toFixed(1) + " hr" : o.mins ? v.toFixed(1) + " min" : v.toFixed(1));
   const sum = ds => ds.reduce((a, d) => a + dayV(d), 0), heads = ds => headOf(ds);
+  const tm = ds => o.hours ? { side: ["Time", n4hm(sum(ds))] } : {};   // 15.46: the bars are time, so the time stands beside the count
   const first = Object.keys(D).sort()[0] || N4REAL, avg = (bars, label, u, f0, to0) => {   // f0, to0: only days (or months) that have already happened count
      const from = f0 != null ? f0 : Math.max(0, bars.findIndex(v => v > 0)); const b = bars.slice(from, to0); const v = b.length ? b.reduce((a, x) => a + x, 0) / b.length : 0; return { v, label, text: avgT(v, u), from }; };
   [0, 1].forEach(mon => {
@@ -5802,30 +5808,30 @@ function lvPage(key, unit, dayV, headOf, opts) {
     const dayR = d => { const hb = Array(24).fill(0); (D[d] ? D[d].sets : []).forEach(x => { const h = new Date(x.ts).getHours(); hb[h] += o.hourV ? o.hourV(x) : 1; });
       if (o.hourFix) o.hourFix(hb, d);
       return lvRange("D", hb, .7, [0, .25, .5, .75, 1], [{ x: 0, t: "12 am" }, { x: .25, t: "6 am" }, { x: .5, t: "12 pm" }, { x: .75, t: "6 pm" }],
-      [...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)), heads([d]), Object.assign(d === T ? {} : { label: lvDay(d) }, o.pu ? { pu: "min" } : {})); };
+      [...Array(24)].map((_, h) => n4hr(h) + " to " + n4hr((h + 1) % 24)), heads([d]), Object.assign(tm([d]), d === T ? {} : { label: lvDay(d) }, o.pu ? { pu: "min" } : {})); };
     if (!mon) { R.D = dayR(T); P.i.dayR = dayR; }
     // W
     const wv = B.week.map(d => d > T ? 0 : dayV(d));
     R["W" + sfx] = lvRange("W", wv, .7, [...Array(8)].map((_, i) => i / 7),
       B.week.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), B.week.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
       heads(B.week.filter(d => d <= T)),
-      Object.assign({ avg: avg(wv, "Daily average", "min", Math.max(0, B.week.findIndex(d => d >= first)), B.week.indexOf(T) + 1) }, o.pu ? { pu: "min" } : {}));   // 15.37: Average works on W too
+      Object.assign(tm(B.week.filter(d => d <= T)), { avg: avg(wv, "Daily average", "min", Math.max(0, B.week.findIndex(d => d >= first)), B.week.indexOf(T) + 1) }, o.pu ? { pu: "min" } : {}));   // 15.37: Average works on W too
     // M: the last 30 days, a line at the start of each week
     const mb = B.month.map(dayV), ws = B.month.map((d, i) => n4dt(d).getDay() === mon ? i : -1).filter(i => i >= 0);
     R["M" + sfx] = lvRange("M", mb, .66, ws.map(i => i / 30).concat([1]), ws.map(i => ({ x: i / 30, t: String(n4dt(B.month[i]).getDate()) })),
       B.month.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), heads(B.month),
-      Object.assign({ avg: avg(mb, "Daily average", "min") }, o.pu ? { pu: "min" } : {}));
+      Object.assign(tm(B.month), { avg: avg(mb, "Daily average", "min") }, o.pu ? { pu: "min" } : {}));
     // 6M: 26 weeks
     const wb = B.wk26.map(w => { const ds = [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d <= T); const v = sum(ds); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
     const mStart = B.wk26.map((w, i) => (i === 0 || n4dt(w).getMonth() !== n4dt(B.wk26[i - 1]).getMonth()) ? i : -1).filter(i => i >= 0).filter(lvThin);
     R["6M" + sfx] = lvRange("6M", wb, .66, mStart.map(i => i / 26).concat([1]), mStart.map(i => ({ x: i / 26, t: N4MON[n4dt(B.wk26[i]).getMonth()][0] })),
       B.wk26.map(w => "Week of " + n4dt(w).getDate() + " " + LV_MAB[n4dt(w).getMonth()]), heads(B.wk26.flatMap(w => [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d <= T))),
-      Object.assign({ avg: avg(wb, "Weekly average", o.hours ? "hr" : "") }, o.hours ? { pu: "hr" } : {}));
+      Object.assign(tm(B.wk26.flatMap(w => [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d <= T))), { avg: avg(wb, "Weekly average", o.hours ? "hr" : "") }, o.hours ? { pu: "hr" } : {}));
     if (!mon) {
       const yd = m => Object.keys(D).filter(d => d.slice(0, 7) === m);
       const yb = B.yr.map(m => { const v = sum(yd(m)); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
       R.Y = lvRange("Y", yb, .62, [...Array(13)].map((_, i) => i / 12), B.yr.map((m, i) => ({ x: i / 12, t: N4MON[i][0] })), B.yr.map((m, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()),
-        heads(B.yr.flatMap(yd)), Object.assign({ avg: avg(yb, "Monthly average", o.hours ? "hr" : "", null, td.getMonth() + 1) }, o.hours ? { pu: "hr" } : {}));
+        heads(B.yr.flatMap(yd)), Object.assign(tm(B.yr.flatMap(yd)), { avg: avg(yb, "Monthly average", o.hours ? "hr" : "", null, td.getMonth() + 1) }, o.hours ? { pu: "hr" } : {}));
     }
   });
   P.i.ranges = R; P.i.unit = unit; P.i.avgRanges = ["W", "M", "6M", "Y"];
@@ -6970,7 +6976,7 @@ function iwHxChart(list, R, from, C, avgOn, bw) {
 }
 function vIwHist() {
   const P = PAGE, ex = getEx(P.ex) || { n: P.ex }, bw = ex.eq === "bw", C = P.k ? IWC[P.k] : IWTEAL, R = P.r || "M";
-  const { H, demo } = iwHistAll(P.ex), U = bw ? "reps" : "kg", f = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 100) / 100);
+  const { H: H0, demo } = iwHistAll(P.ex), H = iwDays(H0), U = bw ? "reps" : "kg", f = v => bw ? String(Math.round(v)) : fmtKg(Math.round(v * 100) / 100);
   const top = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(z => z.kg || 0));
   const better = (z, b) => bw ? z.reps > b.reps : (z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps);
   const best = x => x.sets.reduce((a, z) => better(z, a) ? z : a);
@@ -7276,7 +7282,7 @@ IWI.check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 let IWSTRAV = false;
 function iwStrength(s, it, ex) {
   let H = histFor(it.ex, s.id), demo = false; const bw = ex.eq === "bw", C = IWC[iwKind(s, s.items.indexOf(it))];
-  const from = new Date(); from.setDate(from.getDate() - 92); const f = iwISO(from), T0 = iwISO(new Date()); H = H.filter(x => x.d <= T0); const recent = H.filter(x => x.d >= f);
+  const from = new Date(); from.setDate(from.getDate() - 92); const f = iwISO(from), T0 = iwISO(new Date()); H = iwDays(H.filter(x => x.d <= T0)); const recent = H.filter(x => x.d >= f);
   H = recent.length >= 2 ? recent : H.slice(-12);
   // 15.26 (Nit): the graph always covers the last 90 days. While his own log is shorter than that, the weeks
   // before his first workout of this exercise are filled from the sample history, so the shape reads over 3 months.
@@ -7382,11 +7388,18 @@ function iwLong(exId) {
   return (IWLONG[key] = out);
 }
 
+// 15.46: two workouts of one exercise on the same day are one point and one row: all sets of that day together, so the best set
+// counts. Before, the last workout of the day wrote over the others. n = how many workouts that were.
+function iwDays(H) {
+  const out = []; H.forEach(x => { const l = out[out.length - 1]; if (l && l.d === x.d) { l.sets = l.sets.concat(x.sets); l.n++; if (x.today) l.today = x.today; } else out.push(Object.assign({}, x, { n: 1 })); });
+  return out;
+}
+
 // ----- History: clean, a curvy line like Scale weight, Average with no glow, workouts by month -----
 function iwN4Build(key) {
   const m = key.match(/^n4h_(.+)__(\w+)$/); if (!m) return; const exId = m[1], k = m[2] === "t" ? null : m[2];
   const ex = getEx(exId) || { n: exId }, bw = ex.eq === "bw", unit = bw ? "reps" : "kg", C = k ? IWFROM[k] || IWC[k] : IWTEAL, { H, demo } = iwHistAll(exId), T = iwISO(new Date());
-  const hist = H.map(x => ({ d: x.d, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
+  const hist = iwDays(H).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
   const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-glow n4-hx3' + (k === "p" ? " n4-k-rec" : "") + '" style="--c:' + C[0] + ";--c2:" + C[1] + '"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(ex.n) + "</h1>");
   const RK = ["D", "W", "M", "6M", "Y"];
   if (!hist.length) { const e = { kind: "bars", line: true, label: bw ? "Most reps" : "Estimated max", value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: "No workouts yet" };
@@ -7399,7 +7412,7 @@ function iwN4Build(key) {
   const fv = v => bw ? String(Math.round(v)) : iwHalf(v);
   let run = -1; const isPB = {}; hist.forEach(x => { const t = ev(x); if (t > run && run >= 0) isPB[x.d] = 1; run = Math.max(run, t); });
   // the workouts under the graph, in month groups
-  const rows = list => { const L = list.slice().reverse().slice(0, 14), cnt = {}; L.forEach(x => { const t = iwDT(x.d), k = t.getMonth() + "-" + t.getFullYear(); cnt[k] = (cnt[k] || 0) + 1; });
+  const rows = list => { const L = list.slice().reverse().slice(0, 14), cnt = {}; L.forEach(x => { const t = iwDT(x.d), k = t.getMonth() + "-" + t.getFullYear(); cnt[k] = (cnt[k] || 0) + x.n; });
     let out = "", mon = ""; L.forEach(x => { const t = iwDT(x.d), k = t.getMonth() + "-" + t.getFullYear();
       if (k !== mon) { if (mon) out += "</div>"; out += '<h3 class="dc-mh"><b>' + N4MON[t.getMonth()] + (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "") + "</b><span>" + cnt[k] + (cnt[k] === 1 ? " workout" : " workouts") + '</span></h3><div class="dc-l">'; mon = k; }
       const b = best(x); out += '<div class="dc-c">' + iwDTile(x.d) + '<div class="dc-m"><b>' + iwSR(b, bw) + '<span> · ' + x.sets.length + (x.sets.length === 1 ? " set" : " sets") + '</span></b></div><i class="dc-a">' + iwAgoS(x.d) + "</i></div>"; });
@@ -7529,7 +7542,7 @@ const iwCentre = V => V.map((v, k) => { const w = V.slice(Math.max(0, k - 1), k 
   _nb16.apply(this, arguments);
   const P = N4P[key]; if (!P || !P.i || !P.i.ranges) return;
   const m = key.match(/^n4h_(.+)__(\w+)$/), exId = m[1], ex = getEx(exId) || {}, bw = ex.eq === "bw", { H } = iwHistAll(exId), T = iwISO(new Date());
-  const hist = H.map(x => ({ d: x.d, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
+  const hist = iwDays(H).map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
   if (!hist.length) return;
   const ev = x => bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(iwE1v));
   const fv = v => bw ? String(Math.round(v)) : iwHalf(v), step = bw ? 1 : 2.5;
@@ -8357,7 +8370,7 @@ const N6CARD = {
   },
   strength(c) {
     const id = n6lift(c), k = "n4-k-rec"; if (!id) return N6SMP ? n6C(k, "", "Strength", "Back squat", n6n("92", "kg"), n6line([80, 81, 84, 84, 87, 86, 90, 92])) : n6C(k, n6go("n4workouts"), "Strength", "Estimated max", n6no("Do a lift twice and its line starts here"));
-    const bw = (getEx(id) || {}).eq === "bw", all = histFor(id).filter(x => x.d <= N4TODAY && x.sets.length).map(x => ({ d: x.d, e: Math.max(...x.sets.map(z => bw ? z.reps || 0 : iwE1v({ kg: z.kg || 0, reps: z.reps || 0 }))) })), L = all.slice(-10), nm = lvExName(id);
+    const bw = (getEx(id) || {}).eq === "bw", all = iwDays(histFor(id)).filter(x => x.d <= N4TODAY && x.sets.length).map(x => ({ d: x.d, e: Math.max(...x.sets.map(z => bw ? z.reps || 0 : iwE1v({ kg: z.kg || 0, reps: z.reps || 0 }))) })), L = all.slice(-10), nm = lvExName(id);
     const R30 = all.filter(x => x.d > n4add(N4TODAY, -30)), top = Math.max(...(R30.length ? R30 : L.slice(-1)).map(x => x.e));   // the best of 30 days, the same number its page opens on
     return n6C(k, 'data-a="n4exd" data-k="p" data-x="' + esc(nm) + '"', "Strength", esc(nm), bw ? n6n(Math.round(top), "reps") : n6n(iwHalf(top), "kg"), n6line(L.map(x => x.e)));
   },
@@ -8375,7 +8388,7 @@ ACT.n6next = () => { const q = n6next(); if (q) openPage({ kind: "preview", dayK
 
 // ---------- 2) a page keeps the colour of the card you came from, through every level (chapter 04 of the book) ----------
 // A tone is one letter on PAGE: w orange (Training score), l lime (Workouts), s violet, x aqua, m muscle red, k Scale weight, p champagne, b peach (Weigh-in). A card tapped inside a page is a new door.
-const N6T = { w: ["#FF5A00", "#FF5A00", "#451D0A"], l: ["#A9EC3A", "#6BA32A", "#2F3D16"], s: ["#A98BFF", "#8F6BFF", "#2C2446"], x: ["#35D0E6", "#1FB9D0", "#0F3A41"], m: ["#F4452F", "#DD3420", "#431811"], k: ["#FF6482", "#F4456A", "#4A1D28"], p: ["#E6C594", "#D2AC72", "#3F3525"], b: ["#FFB088", "#F2946A", "#46291C"] };
+const N6T = { w: ["#FF5A00", "#FF5A00", "#451D0A"], l: ["#A9EC3A", "#6BA32A", "#2F3D16"], s: ["#A98BFF", "#8F6BFF", "#2C2446"], x: ["#35D0E6", "#1FB9D0", "#0F3A41"], m: ["#F4452F", "#DD3420", "#431811"], k: ["#FF6482", "#F4456A", "#4A1D28"], p: ["#E6C594", "#D2AC72", "#3F3525"], b: ["#C9CED9", "#9BA3B3", "#2B2E36"] };
 Object.assign(IWFROM, N6T); IWTEAL.splice(0, 3, ...N6T.x);
 function n6tone(P) {
   if (!P) return null; if (P.tone) return P.tone; const k = String(P.kind || "");
@@ -8679,8 +8692,8 @@ function a6msync(pop) {
 // =====================================================================================
 // sun.js (15.45, Nit, 24 Dec 2026): the living sun of Weigh-in, on its card and on top of its page.
 // It stands where the real sun stands now: worked out from the clock, the date and the time zone of the phone (no location, no
-// internet). Low and peach in the morning, pale and high at midday, deep and warm at sunset, then the moon in its real phase.
-// Weighed in = the sun (or the moon) is full of light. Not yet = only a thin ring. That reads the same at every hour.
+// internet). Low and warm in the morning, pale and high at midday, deep and warm at sunset, then the moon in its real phase.
+// Weighed in = the sun or the moon is full of light. Not yet = only a thin ring, or the same moon but dim.
 // It costs almost nothing: plain CSS, no drawing loop. n6sunTick() moves it once a minute, and at once when the app comes back.
 // =====================================================================================
 let N6NOW = null;                                  // tests set a time here
@@ -8694,6 +8707,16 @@ function n6place(t) {   // about where he is. A zone not in the list: longitude 
   const p = N6ZONE[z], off = -Math.max(new Date(y, 0, 1).getTimezoneOffset(), new Date(y, 6, 1).getTimezoneOffset()) / 60;
   return N6PLACE = p ? { z, lat: p[0], lon: p[1] } : { z, lat: { Europe: 48, America: 35, Australia: -33, Pacific: -18, Africa: 5, Asia: 25, Atlantic: 35, Indian: -10 }[z.split("/")[0]] || 25, lon: off * 15 };
 }
+// the moon of this very moment: 0 new, .25 first half, .5 full, .75 last half. Worked out from where the moon and the sun stand in the sky
+// (Meeus, Astronomical Algorithms, chapters 25 and 47, the terms above 0.05 degree), right to within about half an hour
+function n6phase(t) {
+  const T = (t / 864e5 + 2440587.5 + 8e-4 - 2451545) / 36525, R = Math.PI / 180, S = x => Math.sin(x * R);
+  const D = 297.8501921 + 445267.1114034 * T - .0018819 * T * T, M = 357.5291092 + 35999.0502909 * T, m = 134.9633964 + 477198.8675055 * T + .0087414 * T * T, F = 93.272095 + 483202.0175233 * T, E = 1 - .002516 * T;
+  const moon = 6.288774 * S(m) + 1.274027 * S(2 * D - m) + .658314 * S(2 * D) + .213618 * S(2 * m) - .185116 * E * S(M) - .114332 * S(2 * F) + .058793 * S(2 * D - 2 * m) + .057066 * E * S(2 * D - M - m) + .053322 * S(2 * D + m) + .045758 * E * S(2 * D - M)
+    - .040923 * E * S(M - m) - .03472 * S(D) - .030383 * E * S(M + m) + .015327 * S(2 * D - 2 * F) - .012528 * S(m + 2 * F) + .01098 * S(m - 2 * F) + .010675 * S(4 * D - m) + .010034 * S(3 * m) + .008548 * S(4 * D - 2 * m);
+  const sun = (1.914602 - .004817 * T) * S(M) + .019993 * S(2 * M) + .000289 * S(3 * M);
+  return (((D + moon - sun - .0057) / 360) % 1 + 1) % 1;
+}
 // where the sun is: alt = its height in degrees, top = how high it gets today, f = 0 at sunrise, 1 at sunset; n = the same for the night
 function n6sun(t) {
   t = t || N6NOW || Date.now(); const P = n6place(t), R = Math.PI / 180, d = new Date(t), day = (t - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5, B = 2 * Math.PI * (day - 81) / 364;
@@ -8701,32 +8724,35 @@ function n6sun(t) {
   let h = (((t % 864e5) / 6e4 + 4 * P.lon + eot) / 4 - 180) % 360; if (h < -180) h += 360; if (h > 180) h -= 360;
   const sa = h => Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(h * R)) / R;
   const h0 = Math.acos(Math.max(-1, Math.min(1, (Math.sin(-.833 * R) - Math.sin(la) * Math.sin(dec)) / (Math.cos(la) * Math.cos(dec))))) / R, hn = h > 0 ? h : h + 360;
-  return { alt: sa(h), top: Math.max(8, sa(0)), f: (h + h0) / (2 * h0 || 1), n: Math.max(0, Math.min(1, (hn - h0) / (360 - 2 * h0 || 1))), pm: h > 0, moon: ((t - Date.UTC(2000, 0, 6, 18, 14)) / 864e5 / 29.530588853 % 1 + 1) % 1 };
+  return { alt: sa(h), top: Math.max(8, sa(0)), f: (h + h0) / (2 * h0 || 1), n: Math.max(0, Math.min(1, (hn - h0) / (360 - 2 * h0 || 1))), pm: h > 0, moon: n6phase(t), south: P.lat < 0 };
 }
 const n6mx = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k)), n6cl = v => Math.max(0, Math.min(1, v)), n6rgb = (c, a) => "rgba(" + c.join() + "," + (+a).toFixed(3) + ")";
 // everything the drawing needs, as CSS values. g = the picture: where the horizon is (hz), the highest point (up), left and right end
 // of the path (x0, x1, in % of the width), and the size of the sun at noon and at the horizon (r1, r0)
 function n6skyVars(g, s) {
   const low = n6cl(1 - s.alt / 24), tw = n6cl(1 + s.alt / 9), nt = n6cl((-s.alt - 3) / 6), warm = Math.pow(low, 1.25), up = Math.sin(Math.max(0, s.alt) * Math.PI / 180) / Math.sin(s.top * Math.PI / 180);
-  // on the page the path goes up beside the big number and over it, never through it
-  const at = (f, h) => { f = Math.max(-.02, Math.min(1.02, f)); if (!g.arch) return g.x0 + (g.x1 - g.x0) * f; const k = 1 - Math.sqrt(1 - Math.pow(n6cl(h), 4)), m = (g.x0 + g.x1) / 2; return f < .5 ? g.x0 + (m - g.x0) * k : g.x1 - (g.x1 - m) * k; };
+  // on the page the path climbs beside the big number (s0, s1 = so far out that even 100.5 kg stays clear) and then goes over it (from yb up)
+  const at = (f, h) => { f = Math.max(-.02, Math.min(1.02, f)); if (!g.arch) return g.x0 + (g.x1 - g.x0) * f; const L = f < .5, a = L ? g.x0 : g.x1, b = L ? g.s0 : g.s1, y = g.hz - (g.hz - g.up) * n6cl(h);
+    if (y > g.yb) { const k = n6cl(h / .34); return a + (b - a) * k * (2 - k); } return 50 + (b - 50) * Math.sqrt(Math.max(0, 1 - Math.pow((g.yb - y) / (g.yb - g.up), 2))); };
   const r = g.r1 + (g.r0 - g.r1) * Math.pow(low, 1.5), x = at(s.f, up), y = s.alt >= 0 ? g.hz - (g.hz - g.up) * up : g.hz + n6cl(-s.alt / 5) * (r + 6);
   const A = n6mx([255, 250, 243], s.pm ? [255, 196, 146] : [255, 222, 196], warm), Z = n6mx([255, 234, 216], s.pm ? [255, 112, 66] : [255, 162, 118], warm), G = n6mx([255, 206, 170], s.pm ? [255, 104, 52] : [255, 150, 100], warm);
   const nh = Math.sin(Math.PI * n6cl(s.n)), nx = at(s.n, nh), ny = g.hz - (g.hz - g.up) * nh;
   return { "--x": x.toFixed(2) + "%", "--y": y.toFixed(1) + "px", "--r": r.toFixed(1) + "px", "--a": n6rgb(A, 1), "--z": n6rgb(Z, 1), "--g1": n6rgb(G, (.30 + .34 * warm) * tw), "--g2": n6rgb(G, (.055 + .15 * warm) * tw), "--gr": (g.gl * (1 - .12 * warm)).toFixed(0) + "px",
-    "--sk": n6rgb(n6mx([255, 222, 196], G, warm), .075 * tw * (1 - warm * .4)), "--hz": n6rgb(n6mx([255, 214, 186], G, warm), .22 + .5 * warm * tw), "--rf": (.75 * warm * tw).toFixed(2), "--so": s.alt > -5 ? 1 : 0, "--nt": nt.toFixed(2), "--mx": nx.toFixed(2) + "%", "--my": ny.toFixed(1) + "px" };
+    "--sk": n6rgb(n6mx([255, 222, 196], G, warm), .075 * tw * (1 - warm * .4)), "--hz": n6rgb(n6mx(n6mx([255, 214, 186], G, warm), [196, 202, 216], nt), (.22 + .5 * warm * tw) * (1 - nt * .25)), "--rf": (.75 * warm * tw).toFixed(2), "--so": s.alt > -5 ? 1 : 0, "--nt": nt.toFixed(2), "--mx": nx.toFixed(2) + "%", "--my": ny.toFixed(1) + "px" };
 }
-const N6SKY = { card: { hz: 154, up: 114, x0: 20, x1: 80, r1: 13, r0: 21, gl: 92, m: 9 }, page: { hz: 0, up: 0, x0: 12.5, x1: 87.5, r1: 21, r0: 46, gl: 230, m: 17, arch: 1 } };
+const N6SKY = { card: { hz: 154, up: 114, x0: 20, x1: 80, r1: 10.5, r0: 16, gl: 84, m: 7.5 }, page: { hz: 0, up: 0, x0: 14, x1: 86, s0: 7.7, s1: 92.3, yb: 158, r1: 16, r0: 28, gl: 200, m: 13, arch: 1 } };
 const n6st = v => Object.keys(v).map(k => k + ":" + v[k]).join(";");
-function n6moon(r, p) {   // the lit part, with its soft edge: p = 0 new, .5 full
-  p = Math.max(.07, Math.min(.93, p)); const wax = p < .5, k = Math.cos(2 * Math.PI * p), rx = Math.abs(k) * r, c = r, s1 = wax ? 1 : 0, s2 = (k > 0) === wax ? 0 : 1;
-  const lit = "M" + c + " 0A" + r + " " + r + " 0 0 " + s1 + " " + c + " " + 2 * r + "A" + rx.toFixed(2) + " " + r + " 0 0 " + s2 + " " + c + " 0Z";
-  return '<svg class="n6-mo" viewBox="0 0 ' + 2 * r + " " + 2 * r + '"><clipPath id="n6mc' + r + '"><path d="' + lit + '"/></clipPath><circle class="d" cx="' + c + '" cy="' + c + '" r="' + r + '"/><g class="l" clip-path="url(#n6mc' + r + ')"><image href="r6/moon.webp" width="' + 2 * r + '" height="' + 2 * r + '"/></g><circle class="o" cx="' + c + '" cy="' + c + '" r="' + (r - .75) + '"/></svg>';
+function n6moon(r, p, south) {   // the lit part for p, waxing on the right. South of the equator everything stands upside down
+  const wax = p < .5, k = Math.cos(2 * Math.PI * p), rx = Math.abs(k) * r, s1 = wax ? 1 : 0, s2 = (k > 0) === wax ? 0 : 1, id = "n6m" + r * 10;
+  const lit = "M" + r + " 0A" + r + " " + r + " 0 0 " + s1 + " " + r + " " + 2 * r + "A" + rx.toFixed(2) + " " + r + " 0 0 " + s2 + " " + r + " 0Z", im = '<image href="r6/moon46.webp" width="' + 2 * r + '" height="' + 2 * r + '"';
+  return '<svg class="n6-mo" viewBox="0 0 ' + 2 * r + " " + 2 * r + '" style="--tl:' + (south ? 162 : -18) + 'deg"><defs><clipPath id="' + id + 'c"><circle cx="' + r + '" cy="' + r + '" r="' + r + '"/></clipPath><filter id="' + id + 'f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="' + r * .05 + '"/></filter>'
+    + '<mask id="' + id + 'm"><path d="' + lit + '" fill="#fff" stroke="#fff" stroke-width="' + r * .03 + '" filter="url(#' + id + 'f)"/></mask></defs>'
+    + '<g clip-path="url(#' + id + 'c)"><rect class="d" width="' + 2 * r + '" height="' + 2 * r + '"/>' + im + ' opacity=".08"/><g class="l" mask="url(#' + id + 'm)">' + im + '/><rect width="' + 2 * r + '" height="' + 2 * r + '" fill="#FFFAF0" opacity="' + (.5 * Math.pow((1 + k) / 2, 1.5)).toFixed(2) + '"/></g></g></svg>';   // a thin moon is brighter to the eye
 }
 const N6STARS = { card: [[74, 30, 1.5], [91, 45, 1], [83, 59, 1], [9, 76, 1], [62, 84, 1], [93, 80, 1.5], [33, 91, 1]], page: [[9, 38, 1.5], [21, 47, 1], [92, 36, 1], [84, 45, 1.5], [6, 66, 1], [16, 80, 1.5], [94, 71, 1], [83, 84, 1], [60, 31, 1], [30, 34, 1]] };   // never behind the words
 function n6sky(kind, on, g) {
   const G = Object.assign({}, N6SKY[kind], g), s = n6sun();
-  return '<div class="n6-sky n6-s' + kind + (on ? " n6-on" : "") + '" data-g=\'' + JSON.stringify(G) + "' style=\"" + n6st(n6skyVars(G, s)) + ";--h:" + G.hz + 'px"><div class="n6-air"><u></u><b>' + N6STARS[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") + '</b><i class="n6-sun"></i>' + n6moon(G.m, s.moon) + '</div><s></s><em></em></div>';
+  return '<div class="n6-sky n6-s' + kind + (on ? " n6-on" : "") + '" data-g=\'' + JSON.stringify(G) + "' style=\"" + n6st(n6skyVars(G, s)) + ";--h:" + G.hz + 'px"><div class="n6-air"><u></u><b>' + N6STARS[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + (.25 + .75 * (1 - Math.cos(2 * Math.PI * s.moon)) / 2).toFixed(2) + '"></i><i class="n6-sun"></i>' + n6moon(G.m, s.moon, s.south) + '</div><s></s><em></em></div>';
 }
 // the sky already on screen follows the clock: only CSS values change
 function n6sunTick() {
@@ -8743,5 +8769,5 @@ N6CARD.weighin = () => {
 };
 // ---- the top of the page: the ruler lies on the horizon ----
 const n6lit = () => n4wmap()[n4wsel0()] != null && (n4ws().wv == null || n4ws().wv === n4wmap()[n4wsel0()]);
-{ const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); return n6red() ? h : h.replace('<div class="n4-wih"', '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 389, up: 132 }) + '</div><div class="n4-wih n6-wh"'); }; }
+{ const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); return n6red() ? h : h.replace('<div class="n4-wih"', '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 389, up: 128 }) + '</div><div class="n4-wih n6-wh"'); }; }
 { const _t = n4wtop; n4wtop = function () { const r = _t.apply(this, arguments), e = $("#page .n6-spage"); if (e) e.classList.toggle("n6-on", n6lit()); return r; }; }

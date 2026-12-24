@@ -82,7 +82,8 @@ function n4head(cfg, r, i, avgOn) {
   if (i != null) { lbl = r.tips[i]; val = f(r.bars[i]); if (r.pu) u = r.pu;   // 14.5: Workouts bars are minutes (or hours), the heading counts workouts
     if (avgOn && r.line && r.av && r.av[i]) lbl += " · Average " + f(r.av[i]); }
   if (val === "1" && u && /s$/.test(u)) u = u.slice(0, -1);
-  return "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
+  const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : "";   // 15.46: what the bars show, when that is not what is counted
+  return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
 // the part of an inside page under the D W M 6M Y switch
 function n4inner(k) {

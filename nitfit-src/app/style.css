@@ -2031,13 +2031,14 @@ body.anyscroll .topfade{display:block!important;opacity:1}
    Ring: 0 to score in 0.28s. Arrow: holds at the top for 0.28s, then travels. */
 /* Measured off Nit's Apple Fitness recording: one fixed duration whatever the value,
    medium at the start then a long slow settle. Smooth beats fast. */
-svg.dsv .arc{transition:stroke-dashoffset .9s cubic-bezier(.25,.46,.2,1)!important}
-/* same duration, same curve, no delay: the arrow is welded to the ring's tip */
-svg.dsv .dbg{transform-box:view-box;transform-origin:50% 50%;transform:rotate(0deg);
-  transition:transform .9s cubic-bezier(.25,.46,.2,1)}
-body.ringing svg.dsv .dbg{will-change:transform}
+/* 15.46: one number, --rg, runs from 0 to 1 and both the line and the arrow are worked out from it. So the arrow can never
+   run ahead of the line, not even when the phone is busy (before, the phone could move the arrow alone). */
+@property --rg{syntax:"<number>";inherits:true;initial-value:0}
+svg.dsv{transition:--rg .9s cubic-bezier(.25,.46,.2,1)}
+svg.dsv .arc,svg.dsv .dbg{transition:none!important}
+svg.dsv .dbg{transform-box:view-box;transform-origin:50% 50%}
 @media (prefers-reduced-motion:reduce){
-  svg.dsv .arc,svg.dsv .dbg{transition:none!important}
+  svg.dsv{transition:none}
 }
 /* the calendar sheet is a tall one and lands on the month you are in */
 #sheet.tall .sbody{max-height:82vh}
