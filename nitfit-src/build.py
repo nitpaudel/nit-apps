@@ -3,7 +3,7 @@ import sys, os, re, json
 src, out = sys.argv[1], sys.argv[2]
 rd = lambda f: open(os.path.join(src, f), encoding="utf-8").read()
 
-js = "const HANDOVER_TEXT = " + json.dumps(rd("handover.md"), ensure_ascii=False) + ";\n" + "\n".join(rd(f) for f in ["app/data.js", "app/bodymap.js", "app/coach.js", "app/brain.js", "app/core.js", "app/ui.js", "home/dash4data.js", "home/dash4.js", "home/dash4p.js", "home/dash4g.js", "home/dash5.js", "home/live.js", "workout/iw.data.js", "workout/iw.howto.js", "workout/iw.js"])
+js = "const HANDOVER_TEXT = " + json.dumps(rd("handover.md"), ensure_ascii=False) + ";\n" + "\n".join(rd(f) for f in ["app/data.js", "app/bodymap.js", "app/coach.js", "app/brain.js", "app/core.js", "app/ui.js", "home/dash4data.js", "home/dash4.js", "home/dash4p.js", "home/dash4g.js", "home/dash5.js", "home/live.js", "workout/iw.data.js", "workout/iw.howto.js", "workout/iw.js", "home/dash6map.js", "home/dash6.js"])
 js = re.sub(r'^if \(typeof module !== "undefined"\).*$', "", js, flags=re.M)
 
 import base64
@@ -18,7 +18,7 @@ def fpath(name, alt):
 fonts = ff("NF Title", fpath("unbounded-800.woff2", FD + "unbounded/files/unbounded-latin-800-normal.woff2"), 800)
 for w in (400, 500, 600, 700):
     fonts += ff("NF Sans", fpath("dmsans-%d.woff2" % w, FD + "dm-sans/files/dm-sans-latin-%d-normal.woff2" % w), w)
-css = (rd("app/style.css") + "\n" + rd("home/dash4.css") + "\n" + rd("home/dash5.css") + "\n" + rd("workout/iw.css")).replace("/*FONTS*/", fonts)
+css = (rd("app/style.css") + "\n" + rd("home/dash4.css") + "\n" + rd("home/dash5.css") + "\n" + rd("workout/iw.css") + "\n" + rd("home/dash6.css")).replace("/*FONTS*/", fonts)
 # 14.6: the page is tiny and paints the grey spinner at once; the app's style and code load right
 # after it from their own files (names carry a hash, so a new version is always a new file)
 import hashlib

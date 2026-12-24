@@ -92,7 +92,7 @@ function vExPage(s, i, kind) {
   h += '<div class="iw-chips8"><button data-a="infoSheet" data-ex="' + it.ex + '">' + IWI.info + "Info</button>"
     + (wsets.length && i < 3 ? '<button class="' + (warm ? "on" : "") + '" data-a="warm" data-i="' + i + '">' + IWI.fire + "Warm Up</button>" : "")
     + iwChipsMore(s, i, it) + "</div>";
-  if (it.tip) h += '<div class="iw-tip" style="margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:rgba(47,107,255,.14);font-size:14px;line-height:1.35">' + esc(it.tip) + "</div>";
+  if (it.tip) h += '<div class="iw-tip" style="margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:#1C1C1E;font-size:14px;line-height:1.35">' + esc(it.tip) + "</div>";
   h += '<div class="iw-pages" id="iwpages"><section class="iw-page" aria-label="Sets"><div class="iw-list">';
   if (warm && wsets.length) h += '<div class="iw-wsep top"><span>Warm-up</span></div>';
   if (warm) wsets.forEach((w, k) => {
@@ -837,7 +837,7 @@ function iwHxChart(list, R, from, C, avgOn, bw) {
   if (avgOn) { const y = Y(mean); g += '<line x1="' + Lx + '" x2="' + Rx + '" y1="' + y.toFixed(1) + '" y2="' + y.toFixed(1) + '" stroke="rgba(235,235,245,.75)" stroke-width="1.6" stroke-dasharray="2 5" stroke-linecap="round"/>'; }
   const L = P[P.length - 1];
   g += '<circle cx="' + L[0].toFixed(1) + '" cy="' + L[1].toFixed(1) + '" r="4.8" fill="' + C[0] + '" stroke="#000" stroke-width="2.2"/>';
-  { const p = P[pk]; g += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="#FFD60A" stroke="#000" stroke-width="2.2"/>'; }
+  { const p = P[pk]; g += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="#E6C594" stroke="#000" stroke-width="2.2"/>'; }
   g += '<g class="hx-scrub" style="opacity:0"><line class="hx-sl" y1="' + (T - 6) + '" y2="' + Bm + '" stroke="rgba(235,235,245,.5)" stroke-width="1"/><circle class="hx-sp" r="5.5" fill="' + C[0] + '" stroke="#000" stroke-width="2.2"/></g>';
   IWHX = { P, list, V, bw, W };
   return '<svg class="hx-svg" id="hxsvg" viewBox="0 0 ' + W + " " + Hh + '"><defs><linearGradient id="hxf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + C[1] + '" stop-opacity=".38"/><stop offset="1" stop-color="' + C[1] + '" stop-opacity="0"/></linearGradient></defs>' + g + "</svg>";
@@ -1261,7 +1261,7 @@ function iwN4Build(key) {
   const m = key.match(/^n4h_(.+)__(\w+)$/); if (!m) return; const exId = m[1], k = m[2] === "t" ? null : m[2];
   const ex = getEx(exId) || { n: exId }, bw = ex.eq === "bw", unit = bw ? "reps" : "kg", C = k ? IWFROM[k] || IWC[k] : IWTEAL, { H, demo } = iwHistAll(exId), T = iwISO(new Date());
   const hist = H.map(x => ({ d: x.d, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) })).filter(x => x.d <= T && x.sets.length);
-  const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-glow n4-hx3" style="--c:' + C[0] + ";--c2:" + C[1] + '"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(ex.n) + "</h1>");
+  const page = N4P.n4ex.h.replace('class="n4-pg n4-glow n4-k-ex"', 'class="n4-pg n4-glow n4-hx3' + (k === "p" ? " n4-k-rec" : "") + '" style="--c:' + C[0] + ";--c2:" + C[1] + '"').replace(/<h1>[^<]*<\/h1>/, "<h1>" + esc(ex.n) + "</h1>");
   const RK = ["D", "W", "M", "6M", "Y"];
   if (!hist.length) { const e = { kind: "bars", line: true, label: bw ? "Most reps" : "Estimated max", value: "0", bars: [0], max: 10, ticks: [0, 5, 10], bw: .6, empty: "No workouts yet" };
     N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: { D: e, W: e, M: e, "6M": e, Y: e }, avgRanges: [], below: {}, def: "M", rk: RK } }; return; }

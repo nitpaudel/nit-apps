@@ -320,3 +320,24 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
   opens History). `wlNav`: a dark bar under the back button once you scroll, with the day in it.
 - Calories (`n4move`, `.kch`): 134 pt tall (was 178), a base line, a dashed line every 6 hours, 12 6 12 6 0.
 - The line graphs' draw-in (`n4wipe`) runs past the end in 1.1 s, so the end never hangs there cut off.
+
+## 15.43 (24 Dec 2026): the final dashboard
+
+From his 37-page color book and his answers to it. New files: `home/dash6.js`, `home/dash6.css`, `home/dash6map.js` (loaded last),
+`tools/home-builder/red_imgs.py` (makes `assets/r5/`: every lit muscle in the Scale weight red, plus the masks and the tap map).
+
+- Colors live in ONE place, the block at the top of `tools/home-builder/dash4.src.css` (`--c-*`, tracks `--t-*`, and a P3 block under it).
+  Score, Workouts, tab bar, buttons and links #FF5A00 (ring track #451D0A) / Sets #A98BFF / Exercises #35D0E6 / Weigh-in #5AADFF /
+  Scale weight, goal, every muscle and body size #FF6482 / Steps #A5DB55 / Sleep #B4C2E6 / PRs and Strength #E6C594.
+  Gone for good: yellow, ember #FF7430, orchid. The Workout tab keeps its own day colors (chest, back, legs).
+- Depth: `15.43` block at the end of dash4.src.css. Every small card 180 high, Scale weight 370 (two cards plus the gap), title at 12, label at 42,
+  number at 60, graph at 104. Light from the top right corner, 2.5 px bars, 0.67 px guide lines, days to come dimmed.
+- Home cards: `N4FIX` (score, work, ex) are always first. `n4dash()` in dash4p.js reads any saved list, old or broken: keeps his cards and their
+  order, drops the old Morning weigh-in row (it becomes the Weigh-in card if that was missing) and the old Insights heading.
+- Weigh-in card: a blue Log pill until today is in, then today's weight. The whole card opens the ruler page.
+- New cards (`N6CARD`): PRs, Strength, Next up, Streak, Goal weight, Steps, Sleep, any muscle, any body size. None is on Home from day one.
+- Edit Home (`e6*`): the button under the cards, Settings > Customize Dashboard, or hold any card. Drag, minus, undo for 5 seconds, back to standard.
+  Each change is saved at once, so closing the app halfway loses nothing. Add a card (`a6*`): six stacks, swipe inside one, tap a muscle on the body.
+- An inside page keeps the color of the card it was opened from (`N6T`, `n6tone`); going back brings the old color back.
+- Steps and Sleep have their own pages (`n4steps`, `n4sleep`). Fitbit does not send steps yet, so that page says so.
+- The old Insights & analytics page (`n4insights`) is still in the code but nothing opens it now.

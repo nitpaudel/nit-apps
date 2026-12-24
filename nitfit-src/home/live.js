@@ -218,8 +218,8 @@ function lvBelow(kind, mus, day) {   // day: only the D list, for that day
   (day ? ["D"] : N4RK).forEach(r => {
     const ds = day ? [day] : lvRangeDays(r), t = day && day !== N4REAL ? lvDay(day) : LV_TITLE[r], ses = r === "Y" || r === "6M" ? lvMonRows(ds, kind, r) : r === "M" ? lvWeekRows(kind) : lvSesRows(ds), ex = lvExRows(ds, 200, mus);
     const none = '<p class="n4-none">' + (r === "D" ? "Nothing logged yet today." : "Nothing logged in this time.") + "</p>";
-    if (!NF_DEMO && !ses && !ex) { out[r] = kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r4/m-' + mus + '.webp" alt=""></div>' : ""; return; }   // 15.27: nothing logged, no list
-    if (kind === "mus") out[r] = (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r4/m-' + mus + '.webp" alt=""></div>' : "")
+    if (!NF_DEMO && !ses && !ex) { out[r] = kind === "mus" && /^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r5/m-' + mus + '.webp" alt=""></div>' : ""; return; }   // 15.27: nothing logged, no list
+    if (kind === "mus") out[r] = (/^(lats|sidedelts)$/.test(mus) ? '<h2 class="n4-sh">Where it is</h2><div class="n4-mpic"><img decoding="async" src="r5/m-' + mus + '.webp" alt=""></div>' : "")
       + '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
     else if (kind === "work") out[r] = '<h2 class="n4-sh">Workouts · ' + t + '</h2><div class="n4-list">' + (ses || none) + "</div>";
     else if (kind === "ex") out[r] = '<h2 class="n4-sh">Exercises · ' + t + '</h2><div class="n4-list">' + (ex || none) + "</div>";
@@ -300,16 +300,18 @@ N4V.n4wgrp = () => {
 
 let LV_SCALE = null;
 // the Scale weight card on Home: the last 30 days, drawn from the same numbers as its page
+// 15.43: two small cards and the gap high (370), so the graph is drawn 220 high, not stretched
 function lvScaleCard(html) {
   const r = LV_SCALE; if (!r) return html;
-  const X = i => 4 + i * 310 / 29, Y = v => 160 - (v - r.min) / (r.max - r.min) * 150, pts = [], apts = [];
+  const nz = r.bars.concat(r.av || []).filter(Boolean), mid = nz.length ? (Math.min(...nz) + Math.max(...nz)) / 2 : 60, half = nz.length ? Math.max(.6, (Math.max(...nz) - Math.min(...nz)) / 2) * 1.12 : 1;   // 15.43: the line uses the whole card
+  const X = i => 4 + i * 310 / 29, Y = v => 96 - (v - mid) / half * 84, pts = [], apts = [];
   let prev = null; r.bars.forEach((v, i) => { const u = v || prev; if (u) { pts.push([X(i), Y(u)]); apts.push([X(i), Y(r.av[i] || u)]); prev = u; } });
   if (pts.length < 2) {   // 15.27: fewer than two weigh-ins, an empty graph with only the date axis
     const mo0 = [...Array(30)].map((_, i) => n4add(N4REAL, i - 29)), lab0 = i => n4dt(mo0[i]).getDate() + " " + LV_MAB[n4dt(mo0[i]).getMonth()];
-    let tk0 = ""; for (let i = 0; i < 30; i++) tk0 += i === 0 || i === 15 || i === 29 ? '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="161" y2="169" stroke="rgba(235,235,245,.45)" stroke-width="1.6" stroke-linecap="round"/>' : '<circle cx="' + X(i).toFixed(1) + '" cy="165" r=".9" fill="rgba(235,235,245,.32)"/>';
-    const one = pts.length ? '<line x1="' + Math.max(4, pts[0][0] - 12).toFixed(1) + '" x2="' + pts[0][0].toFixed(1) + '" y1="' + pts[0][1].toFixed(1) + '" y2="' + pts[0][1].toFixed(1) + '" stroke="var(--c)" stroke-width="2.6" stroke-linecap="round"/>' : "";
-    const svg0 = '<svg class="n4-scg" viewBox="0 0 318 188" preserveAspectRatio="none" width="100%" height="188">' + one + tk0
-      + '<text x="3.0" y="183" class="n4-sct">' + lab0(0) + '</text><text x="164.3" y="183" class="n4-sct" text-anchor="middle">' + lab0(15) + '</text><text x="315.0" y="183" class="n4-sct" text-anchor="end">' + lab0(29) + "</text></svg>";
+    let tk0 = ""; for (let i = 0; i < 30; i++) tk0 += i === 0 || i === 15 || i === 29 ? '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="193" y2="200" stroke="rgba(235,235,245,.45)" stroke-width="1" stroke-linecap="round"/>' : '<circle cx="' + X(i).toFixed(1) + '" cy="196.5" r=".9" fill="rgba(235,235,245,.32)"/>';
+    const one = pts.length ? '<line x1="' + Math.max(4, pts[0][0] - 12).toFixed(1) + '" x2="' + pts[0][0].toFixed(1) + '" y1="' + pts[0][1].toFixed(1) + '" y2="' + pts[0][1].toFixed(1) + '" stroke="var(--c)" stroke-width="2.3" stroke-linecap="round"/>' : "";
+    const svg0 = '<svg class="n4-scg" viewBox="0 0 318 220" preserveAspectRatio="none" width="100%" height="220">' + one + tk0
+      + '<text x="3.0" y="215" class="n4-sct">' + lab0(0) + '</text><text x="164.3" y="215" class="n4-sct" text-anchor="middle">' + lab0(15) + '</text><text x="315.0" y="215" class="n4-sct" text-anchor="end">' + lab0(29) + "</text></svg>";
     const av0 = pts.length ? r.value : "--";
     return html.replace(/<svg class="n4-scg"[\s\S]*?<\/svg>/, svg0)
       .replace(/(<i class="n4-dot"><\/i>)[^<]*(<\/span><b class="n4-cc">)[\d.-]+/, "$1" + (pts.length ? r.label : "Today") + "$2" + r.value)
@@ -317,11 +319,11 @@ function lvScaleCard(html) {
   }
   const d = n4smooth(pts), da = n4smooth(apts), avg = Math.round(r.bars.filter(Boolean).reduce((a, b) => a + b, 0) / Math.max(1, r.bars.filter(Boolean).length) * 10) / 10;
   const l = pts[pts.length - 1], mo = [...Array(30)].map((_, i) => n4add(N4REAL, i - 29)), lab = i => n4dt(mo[i]).getDate() + " " + LV_MAB[n4dt(mo[i]).getMonth()];
-  let tk = ""; for (let i = 0; i < 30; i++) tk += i === 0 || i === 15 || i === 29 ? '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="161" y2="169" stroke="rgba(235,235,245,.45)" stroke-width="1.6" stroke-linecap="round"/>' : '<circle cx="' + X(i).toFixed(1) + '" cy="165" r=".9" fill="rgba(235,235,245,.32)"/>';
-  const svg = '<svg class="n4-scg" viewBox="0 0 318 188" preserveAspectRatio="none" width="100%" height="188"><defs><linearGradient id="n4scf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".26"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>'
-    + '<path d="' + d + " L" + l[0].toFixed(1) + " 160 L" + pts[0][0].toFixed(1) + ' 160 Z" fill="url(#n4scf)"/><path d="' + da + '" fill="none" stroke="rgba(235,235,245,.42)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
-    + '<path d="' + d + '" fill="none" stroke="var(--c)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' + tk
-    + '<text x="3.0" y="183" class="n4-sct">' + lab(0) + '</text><text x="164.3" y="183" class="n4-sct" text-anchor="middle">' + lab(15) + '</text><text x="315.0" y="183" class="n4-sct" text-anchor="end">' + lab(29) + "</text></svg>";
+  let tk = ""; for (let i = 0; i < 30; i++) tk += i === 0 || i === 15 || i === 29 ? '<line x1="' + X(i).toFixed(1) + '" x2="' + X(i).toFixed(1) + '" y1="193" y2="200" stroke="rgba(235,235,245,.45)" stroke-width="1" stroke-linecap="round"/>' : '<circle cx="' + X(i).toFixed(1) + '" cy="196.5" r=".9" fill="rgba(235,235,245,.32)"/>';
+  const svg = '<svg class="n4-scg" viewBox="0 0 318 220" preserveAspectRatio="none" width="100%" height="220"><defs><linearGradient id="n4scf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".26"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>'
+    + '<path d="' + d + " L" + l[0].toFixed(1) + " 192 L" + pts[0][0].toFixed(1) + ' 192 Z" fill="url(#n4scf)"/><path d="' + da + '" fill="none" stroke="rgba(235,235,245,.42)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path d="' + d + '" fill="none" stroke="var(--c)" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>' + tk
+    + '<text x="3.0" y="215" class="n4-sct">' + lab(0) + '</text><text x="164.3" y="215" class="n4-sct" text-anchor="middle">' + lab(15) + '</text><text x="315.0" y="215" class="n4-sct" text-anchor="end">' + lab(29) + "</text></svg>";
   return html.replace(/<svg class="n4-scg"[\s\S]*?<\/svg>/, svg)
     .replace(/(<i class="n4-dot"><\/i>)[^<]*(<\/span><b class="n4-cc">)[\d.]+/, "$1" + r.label + "$2" + r.value)
     .replace(/(<i class="n4-dot n4-g"><\/i>Average<\/span><b>)[\d.]+/, "$1" + avg.toFixed(1));

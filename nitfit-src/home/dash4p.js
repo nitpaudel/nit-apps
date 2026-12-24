@@ -3,7 +3,18 @@
 // Settings, Customize Dashboard and Body details are pages. Everything you change is saved with the
 // rest of your data (settings.upserted, key "n4"), so backups carry it too. Numbers are sample data.
 
-const N4DASH0 = ["score", "sets", "ex", "weigh", "h-ins", "work", "weighin", "m-lats", "m-sidedelts", "scale"];   // 14.9: no "Body metrics" heading on the Dashboard
+// 15.43 (Nit, 24 Dec): three cards are fixed on top, Training score, then Workouts and Exercises side by side. Every other card moves.
+const N4FIX = ["score", "work", "ex"], N4DASH0 = N4FIX.concat(["sets", "weighin", "m-lats", "m-sidedelts", "scale"]);
+const N4KIND = ["sets", "weighin", "scale", "steps", "sleep", "records", "next", "streak", "strength", "goal"];
+// Any saved layout, also one from 15.42 or a broken one, becomes a good one when it is read: the fixed cards on top, then his own cards
+// in his own order, each once. The old Morning weigh-in row and the section titles are gone; if the row was his only way to log
+// a weight, the Weigh-in card takes its place.
+function n4dash(L, meas) {
+  if (!Array.isArray(L)) return N4DASH0.slice();
+  const has = L.includes("weighin"), ok = id => N4KIND.includes(id) || id.startsWith("m-") && N4MUS[id.slice(2)] || id.startsWith("b-") && (meas || []).some(m => m && "b-" + m.id === id), out = [];
+  L.forEach(id => { if (typeof id !== "string") return; if (id === "weigh" && !has) id = "weighin"; if (ok(id) && !out.includes(id)) out.push(id); });
+  return N4FIX.concat(out);
+}
 // muscles you can track with a "sets in the last 7 days" card
 const N4MUS = { lats: "Lats", sidedelts: "Side Delts", chest: "Chest", biceps: "Biceps", triceps: "Triceps", frontdelts: "Front Delts", reardelts: "Rear Delts",
   upperback: "Upper Back", traps: "Traps", abs: "Abs", forearms: "Forearms", quads: "Quads", hams: "Hamstrings", glutes: "Glutes", calves: "Calves" };
@@ -18,7 +29,7 @@ function n4c() {   // everything 14.8 keeps, with defaults filled in
   const c = (S.settings && S.settings.n4) || {};
   return {
     prof: Object.assign({ name: "Nit Paudel", user: "nit", goal: "V-taper by July 2027" }, c.prof || {}),
-    dash: (c.dash || N4DASH0).filter(x => x !== "h-body"),
+    dash: n4dash(c.dash, c.meas || N4MEAS0), lift: c.lift || "",
     mus: c.mus || ["lats", "sidedelts"], musAsked: !!c.musAsked,
     body: Object.assign({ h: 176, bd: "", sex: "", w0: 63.4, wg: 72, unit: "in" }, c.body || {}),
     meas: c.meas || N4MEAS0.map(x => Object.assign({}, x)),
@@ -82,7 +93,7 @@ function n4dayBody(kind, still) {
   if (sel == null) top = '<span class="n4-cs">This week</span><b class="n4-big n4-cc">' + vals.reduce((a, b) => a + b, 0) + "</b>";
   else { const d = n4dt(days[sel]); top = '<span class="n4-cs">' + N4WD[d.getDay()].slice(0, 3) + " " + d.getDate() + " " + N4MON[d.getMonth()].slice(0, 3) + '</span><b class="n4-big n4-cc">' + (vals[sel] || "Rest") + "</b>"; }
   const cols = vals.map((v, i) => '<i data-a="n4dbar" data-c="' + kind + '" data-i="' + i + '" class="' + (sel != null && sel !== i ? "n4-dim" : "") + '">' + (v ? '<em style="height:' + Math.round(v / mx * 100) + '%"></em>' : "") + "</i>").join("");
-  const lab = n4wl().split("").map((l, i) => '<span class="' + (i === sel ? "n4-sel" : i === ti && sel == null ? "n4-on" : "") + '">' + l + "</span>").join("");
+  const lab = n4wl().split("").map((l, i) => '<span class="' + (i === sel ? "n4-sel" : i === ti && sel == null ? "n4-on" : i > ti ? "n4-ft" : "") + '">' + l + "</span>").join("");
   return top + '<div class="n4-wk n4-wkw' + (still ? " n4-still" : "") + '"><div class="n4-wp">' + cols + '</div><div class="n4-wx">' + lab + "</div></div>";
 }
 function n4dayCard(kind) {
@@ -100,41 +111,27 @@ function n4layout(h) {
   inner.replace(/<!--c:([\w-]+)-->([\s\S]*?)<!--\/c-->/g, (_, id, html) => { stock[id] = html; return ""; });
   const c = n4c(); let out = "";
   N4STOCK = stock;
-  c.dash.forEach(id => { const html = id === "sets" || id === "ex" ? n4dayCard(id) : id === "score" && stock.score ? n4scoreCard(stock.score) : stock[id] != null ? stock[id] : n4card(id, c);
+  (typeof N6IDS !== "undefined" && N6IDS || c.dash).forEach(id => { const html = id === "sets" || id === "ex" ? n4dayCard(id) : id === "score" && stock.score ? n4scoreCard(stock.score) : stock[id] != null ? stock[id] : n4card(id, c);
     out += html.replace(/^(\s*<(?:a|div|h2)\b)/, '$1 data-cid="' + id + '"'); });
   return h.slice(0, i + 19) + out + h.slice(j);
 }
 function n4wkmini(vals, ti) {
   const mx = Math.max(1, ...vals) * 1.1;
   return '<div class="n4-wk"><div class="n4-wp">' + vals.map(v => "<i>" + (v ? '<em style="height:' + Math.round(v / mx * 100) + '%"></em>' : "") + "</i>").join("")
-    + '</div><div class="n4-wx">' + "MTWTFSS".split("").map((l, k) => "<span" + (k === ti ? ' class="n4-on"' : "") + ">" + l + "</span>").join("") + "</div></div>";
+    + '</div><div class="n4-wx">' + n4wl().split("").map((l, k) => "<span" + (k === ti ? ' class="n4-on"' : k > ti ? ' class="n4-ft"' : "") + ">" + l + "</span>").join("") + "</div></div>";
 }
 function n4thisWeek(t) { const m0 = n4mon0(t || N4TODAY); return [...Array(7)].map((_, k) => n4add(m0, k)); }
 function n4sleep(d) { if (d > N4TODAY) return 0; const gs = typeof n4ghDay === "function" && n4ghDay(d); if (gs && gs.sl) return gs.sl / 60; let a = (+d.replace(/-/g, "") * 7919) >>> 0; a = (a * 1664525 + 1013904223) >>> 0; return 6.1 + (a / 4294967296) * 2.1; }
 function n4card(id, c) {
   const card = (k, act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + (sub ? '<span class="n4-cs">' + sub + "</span>" : "") + inner + "</a>";
-  if (id === "h-ins") return '<a class="n4-sech n4-w2" data-a="n4go" data-k="n4insights">Insights &amp; analytics</a>';
-  if (id === "h-body") return '<h2 class="n4-sech n4-nolink n4-w2">Body metrics</h2>';
   if (id.startsWith("m-")) {
     const k = id.slice(2), n = Math.round(n4hist().mus7[k] || 0);
-    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "Last 7 days", '<img class="n4-bodyc" src="r4/c-' + k + '.webp" alt=""><b class="n4-big n4-cc n4-lo">' + n + "<small>sets</small></b>");
+    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "Sets, 7 days", '<img class="n4-bodyc" src="r5/c-' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
   }
   if (id.startsWith("b-")) {
     const m = c.meas.find(x => x.id === id.slice(2)); if (!m) return "";
-    return card("n4-k-body", 'data-a="n4go" data-k="n4body"', esc(m.n), "Latest", '<img class="n4-bodyc" src="r4/c-' + (N4PART[m.p] ? m.p : "waist") + '.webp" alt=""><b class="n4-big n4-cc n4-lo">'
-      + (m.v ? (+m.v).toFixed(1) : "--") + "<small>" + c.body.unit + "</small></b>");
-  }
-  const wk = n4thisWeek(), ti = wk.indexOf(N4TODAY);
-  if (id === "steps") return card("n4-k-steps", 'data-a="n4go" data-k="n4score"', "Steps", "",
-    '<b class="n4-big n4-cc n4-wkn">' + n4n((N4DAY[N4TODAY] || {}).st || 0) + "<small>today</small></b>" + n4wkmini(wk.map(d => (N4DAY[d] || {}).st || 0), ti));
-  if (id === "sleep") { const v = n4sleep(N4TODAY), hh = Math.floor(v), mm = Math.round((v - hh) * 60);
-    return card("n4-k-sleep", 'data-a="n4soon"', "Sleep", "", '<b class="n4-big n4-cc n4-wkn">' + hh + "<small>h</small> " + mm + "<small>m</small></b>" + n4wkmini(wk.map(n4sleep), ti)); }
-  if (id === "records") {
-    const H = n4hist(), names = Object.keys(H.best).filter(n => H.best[n].kg > 0).sort((a, b) => H.best[a].d < H.best[b].d ? 1 : -1), n = names[0];
-    if (!n) return "";
-    const b = H.best[n], p = b.d.split("-");
-    return card("n4-k-rec", 'data-a="n4exd" data-x="' + esc(n) + '"', "Records", "Newest", '<span class="n4-recn">' + esc(n) + '</span><span class="n4-recd">' + +p[2] + " " + N4MON[+p[1] - 1].slice(0, 3)
-      + '</span><b class="n4-big n4-cc n4-lo">' + b.kg + "<small>kg</small></b>");
+    return card("n4-k-body", 'data-a="n4go" data-k="n4body"', esc(m.n), "Latest", '<img class="n4-bodyc" src="r5/c-' + (N4PART[m.p] ? m.p : "waist") + '.webp" alt=""><b class="n4-big n4-cc">'
+      + (m.v ? (+m.v).toFixed(1) : "--") + (m.v ? "<small>" + c.body.unit + "</small>" : "") + "</b>");
   }
   return "";
 }
@@ -263,7 +260,7 @@ const n4tog = (on, act, k) => '<button class="n4-tg' + (on ? " n4-on" : "") + '"
 
 N4V.n4set = () => {
   const c = n4c(), n = c.notif, st = typeof syncStatus === "function" ? syncStatus() : { t: "" };
-  let b = n4grp(n4row("Notifications", n.all ? "On" : "Off", "n4go", { attr: ' data-k="n4notif"', valBlue: true }) + n4row("Customize Dashboard", "", "n4go", { attr: ' data-k="n4cust"' }));
+  let b = n4grp(n4row("Notifications", n.all ? "On" : "Off", "n4go", { attr: ' data-k="n4notif"', valBlue: true }) + n4row("Customize Dashboard", "", "n4edit"));
   b += n4grp(n4row("Body details", c.body.h + " cm", "n4go", { attr: ' data-k="n4body"' }) + n4row("Muscles", c.mus.map(k => N4MUS[k]).slice(0, 2).join(", ") + (c.mus.length > 2 ? " +" + (c.mus.length - 2) : ""), "n4go", { attr: ' data-k="n4mus"' })
     + n4row("Weekly goal", c.goal + " workouts", "n4go", { attr: ' data-k="n4goal"' }) + n4row("Training split", c.split + " days", "n4go", { attr: ' data-k="n4split"' }) + n4row("Rest timer", c.rest + " min", "n4go", { attr: ' data-k="n4rest"' }));
   b += n4grp(n4row("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) + n4row("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") + n4row("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst"));
@@ -299,7 +296,7 @@ function n4boot() { const a = n4c().app; n4calm(); if (N4STARTS.some(x => x[0] =
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(n4greet, 700); });
 // the ruler in the morning, or last week's recap, each at most once
 function n4greet() {
-  if (document.visibilityState !== "visible" || PAGE || SHEET || N4PS || $("#n4cal") || $("#n4lp") || activeSession()) return;
+  if (document.visibilityState !== "visible" || PAGE || SHEET || N4PS || $("#n4cal") || $("#e6") || $("#e6h") || $("#e6a") || activeSession()) return;
   const a = n4c().app, t = today(), h = new Date().getHours(), was = k => { try { return localStorage.getItem(k); } catch (_) { return t; } }, now = (k, v) => { try { localStorage.setItem(k, v); } catch (_) {} };
   if (a.ask && h >= 4 && h < 12 && !S.weights[t] && was("nitfit:asked") !== t) { now("nitfit:asked", t); return ACT.n4wlog(); }
   const w = n4mon0(t); if (a.recap && was("nitfit:recap") !== w && n4done(lvSes(n4wkOf(1))).length) { now("nitfit:recap", w); n4psOpen(["root", "week"]); }
@@ -440,7 +437,7 @@ ACT.n4pickv = el => { n4save({ [el.dataset.key]: +el.dataset.v }); haptic(); ren
 
 // Muscles you track (each one is a card you can put on the Dashboard)
 N4V.n4mus = () => { const c = n4c();
-  return n4pg("n4mus", "Muscles you track", n4grp(Object.keys(N4MUS).map(k => '<button class="n4-sr n4-thr" data-a="n4mtog" data-k="' + k + '"><img src="r4/c-' + k + '.webp" alt=""><span class="n4-st">' + N4MUS[k] + "</span>" + (c.mus.includes(k) ? N4CHK : "") + "</button>").join(""), "",
+  return n4pg("n4mus", "Muscles you track", n4grp(Object.keys(N4MUS).map(k => '<button class="n4-sr n4-thr" data-a="n4mtog" data-k="' + k + '"><img src="r5/c-' + k + '.webp" alt=""><span class="n4-st">' + N4MUS[k] + "</span>" + (c.mus.includes(k) ? N4CHK : "") + "</button>").join(""), "",
     "Each muscle you track gets a card on your Dashboard with its sets for the last 7 days.")); };
 function n4mtoggle(k) {
   const c = n4c(), on = c.mus.includes(k), id = "m-" + k;
@@ -455,7 +452,7 @@ ACT.n4mtog = el => { n4mtoggle(el.dataset.k); haptic(); renderPage(true); };
 N4V.n4body = () => {
   const c = n4c(), b = c.body, u = b.unit;
   let h = n4grp(n4row("Height", b.h ? b.h + " cm" : "Add", "n4bset", { attr: ' data-k="h"' }) + n4row("Birthday", b.bd || "Add", "n4bset", { attr: ' data-k="bd"' }) + n4row("Sex", b.sex || "Add", "n4bset", { attr: ' data-k="sex"' }));
-  h += n4grp(n4row("Starting weight", b.w0 ? b.w0 + " kg" : "Add", "n4bset", { attr: ' data-k="w0"' }) + n4row("Goal weight", b.wg ? b.wg + " kg" : "Add", "n4bset", { attr: ' data-k="wg"' }), "Weight", "Your latest weight comes from your morning weigh-in.");
+  h += n4grp(n4row("Starting weight", b.w0 ? b.w0 + " kg" : "Add", "n4bset", { attr: ' data-k="w0"' }) + n4row("Goal weight", b.wg ? b.wg + " kg" : "Add", "n4bset", { attr: ' data-k="wg"' }), "Weight", "Your latest weight comes from your last weigh-in.");
   h += n4grp(c.meas.map(m => n4row(esc(m.n), m.v ? (+m.v).toFixed(1) + " " + u : "Add", "n4mset", { attr: ' data-id="' + m.id + '"' })).join("") + n4row("Add a measurement", "", "n4madd", { blue: true }), "Measurements",
     "These stay on your iPhone. Each one can be a card on your Dashboard.");
   return n4pg("n4body", "Body details", h);
@@ -485,7 +482,7 @@ ACT.n4msave = el => { const c = n4c(), m = c.meas.find(x => x.id === el.dataset.
 ACT.n4mrm = el => { const c = n4c(), id = el.dataset.id; n4save({ meas: c.meas.filter(x => x.id !== id), dash: c.dash.filter(x => x !== "b-" + id) }); haptic(); closeSheet(); renderPage(true); };
 ACT.n4madd = () => {
   n4openSheet("Add a measurement", "", '<div class="n4-ed"><label>Name<input id="n4mn" placeholder="For example Hips, Forearm, Neck"></label><p class="n4-edh">Body part for its picture</p><div class="n4-parts">'
-    + Object.keys(N4PART).map((p, i) => '<button class="n4-part' + (i ? "" : " n4-on") + '" data-a="n4mpart" data-p="' + p + '"><img src="r4/c-' + p + '.webp" alt=""><span>' + N4PART[p] + "</span></button>").join("")
+    + Object.keys(N4PART).map((p, i) => '<button class="n4-part' + (i ? "" : " n4-on") + '" data-a="n4mpart" data-p="' + p + '"><img src="r5/c-' + p + '.webp" alt=""><span>' + N4PART[p] + "</span></button>").join("")
     + '</div><button class="n4-edsave" data-a="n4maddsave">Add</button></div>');
 };
 ACT.n4mpart = el => { $$("#sheet .n4-part").forEach(b => b.classList.toggle("n4-on", b === el)); const n = $("#n4mn"); if (n && !n.value) n.placeholder = N4PART[el.dataset.p]; };
@@ -493,76 +490,6 @@ ACT.n4maddsave = () => {
   const on = $("#sheet .n4-part.n4-on"), p = on ? on.dataset.p : "waist", n = $("#n4mn").value.trim() || N4PART[p], c = n4c();
   c.meas.push({ id: "x" + Date.now().toString(36), n, p, v: 0 }); n4save({ meas: c.meas }); haptic(); closeSheet(); renderPage(true); toast(n + " added");
 };
-
-// ---------- Customize Dashboard: nothing fixed, drag to move, minus to remove, plus to add ----------
-function n4catalog(c) {
-  const L = {
-    score: ["Training score", "n4-k-score", "ring"], sets: ["Sets", "n4-k-sets", "bars"], ex: ["Exercises", "n4-k-ex", "bars"], weigh: ["Morning weigh-in", "n4-k-weigh", "dot"],
-    work: ["Workouts", "n4-k-work", "bars"], weighin: ["Weigh-in", "n4-k-weigh", "cal"], scale: ["Scale weight", "n4-k-scale", "line"],
-    steps: ["Steps", "n4-k-steps", "bars"], sleep: ["Sleep", "n4-k-sleep", "moon"], records: ["Records", "n4-k-rec", "cup"],
-    "h-ins": ["Insights & analytics", "n4-k-quiet", "title"], "h-body": ["Body metrics", "n4-k-quiet", "title"] };
-  Object.keys(N4MUS).forEach(k => { L["m-" + k] = [N4MUS[k], "n4-k-body", "img:" + k, "Sets for one muscle"]; });
-  c.meas.forEach(m => { L["b-" + m.id] = [m.n, "n4-k-body", "img:" + (N4PART[m.p] ? m.p : "waist"), "Body measurement"]; });
-  return L;
-}
-const N4WIDE = { score: 1, weigh: 1, scale: 1, "h-ins": 1, "h-body": 1 };
-function n4glyph(g) {
-  if (g.startsWith("img:")) return '<img src="r4/c-' + g.slice(4) + '.webp" alt="">';
-  const s = { ring: '<circle cx="12" cy="12" r="7" fill="none" stroke="var(--c)" stroke-width="3"/>', bars: '<path d="M6 18v-6M10 18V8M14 18v-8M18 18V6" stroke="var(--c)" stroke-width="2.4" stroke-linecap="round"/>',
-    dot: '<circle cx="12" cy="12" r="4.5" fill="var(--c)"/>', cal: '<g fill="var(--c)"><circle cx="7" cy="9" r="1.8"/><circle cx="12" cy="9" r="1.8"/><circle cx="17" cy="9" r="1.8"/><circle cx="7" cy="15" r="1.8"/><circle cx="12" cy="15" r="1.8" opacity=".4"/><circle cx="17" cy="15" r="1.8"/></g>',
-    line: '<path d="M4 15l5-4 4 3 7-6" fill="none" stroke="var(--c)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>', moon: '<path d="M16 15.5A6.5 6.5 0 0 1 9.5 6a6.5 6.5 0 1 0 6.5 9.5z" fill="var(--c)"/>',
-    cup: '<path d="M8 5h8v4a4 4 0 0 1-8 0zM12 13v4M9 19h6M8 7H5a3 3 0 0 0 3 3M16 7h3a3 3 0 0 1-3 3" fill="none" stroke="var(--c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-    title: '<path d="M6 9h12M6 13h8" stroke="var(--l2)" stroke-width="2.2" stroke-linecap="round"/>' }[g] || "";
-  return '<svg viewBox="0 0 24 24">' + s + "</svg>";
-}
-N4V.n4cust = () => {
-  const c = n4c(), L = n4catalog(c), on = c.dash.filter(id => L[id]);
-  const prev = '<div class="n4-cpv">' + on.map(id => '<i class="' + L[id][1] + (N4WIDE[id] ? " n4-pw" : "") + (L[id][2] === "title" ? " n4-pt" : "") + '"><span>' + n4glyph(L[id][2]) + "</span>" + esc(L[id][0]) + "</i>").join("") + "</div>";
-  let h = '<div class="n4-cpvw">' + prev + '</div><p class="n4-sgf">Hold the lines on the right and drag to move a card. Nothing is fixed.</p>';
-  h += '<p class="n4-sgh">On your Dashboard</p><div class="n4-sgp n4-cl" id="n4cl">' + on.map(id => '<div class="n4-cr ' + L[id][1] + '" data-id="' + id + '"><button class="n4-crm" data-a="n4crm" data-id="' + id + '" aria-label="Remove"></button><span class="n4-cic">' + n4glyph(L[id][2]) + '</span><span class="n4-st">' + esc(L[id][0]) + (L[id][3] ? "<small>" + L[id][3] + "</small>" : "") + '</span><span class="n4-chd" aria-label="Move"><i></i><i></i><i></i></span></div>').join("") + "</div>";
-  const groups = [["Activity", ["score", "sets", "ex", "weigh", "work", "weighin", "scale", "steps", "sleep", "records"]], ["Muscles", Object.keys(N4MUS).map(k => "m-" + k)],
-    ["Body measurements", c.meas.map(m => "b-" + m.id)], ["Section titles", ["h-ins"]]];
-  groups.forEach(([g, ids]) => {
-    const rest = ids.filter(id => L[id] && !c.dash.includes(id)); if (!rest.length && g !== "Body measurements") return;
-    h += '<p class="n4-sgh">' + g + '</p><div class="n4-sgp">' + rest.map(id => '<button class="n4-cr ' + L[id][1] + '" data-a="n4cadd" data-id="' + id + '"><span class="n4-cp"></span><span class="n4-cic">' + n4glyph(L[id][2]) + '</span><span class="n4-st">' + esc(L[id][0]) + "</span></button>").join("")
-      + (g === "Body measurements" ? '<button class="n4-sr n4-blue" data-a="n4madd"><span class="n4-st">Add a measurement</span></button>' : "") + "</div>";
-  });
-  h += n4grp(n4row("Reset to the standard layout", "", "n4creset", { blue: true }));
-  return n4pg("n4cust", "Customize Dashboard", h, '<a class="n4-done" data-a="pageBack">Done</a>');
-};
-ACT.n4crm = el => { const c = n4c(), id = el.dataset.id, row = el.closest(".n4-cr");
-  const go = () => { n4save({ dash: c.dash.filter(x => x !== id) }); renderPage(true); };
-  haptic(); if (row) { row.classList.add("n4-out"); setTimeout(go, 220); } else go(); };
-ACT.n4cadd = el => { const c = n4c(), id = el.dataset.id; if (!c.dash.includes(id)) c.dash.push(id);
-  if (id.startsWith("m-") && !c.mus.includes(id.slice(2))) c.mus.push(id.slice(2)); n4save({ dash: c.dash, mus: c.mus }); haptic(); renderPage(true); };
-ACT.n4creset = () => { n4save({ dash: N4DASH0.slice(), mus: ["lats", "sidedelts"] }); haptic(); renderPage(true); toast("Back to the standard layout"); };
-// drag by the handle (touch and mouse)
-(function n4cdrag() {
-  let row = null, list = null, y0 = 0, ph = null, rows = [], H = 0, top0 = 0;
-  const down = e => {
-    const hd = e.target.closest && e.target.closest(".n4-chd"); if (!hd) return;
-    row = hd.closest(".n4-cr"); list = row.parentElement; e.preventDefault();
-    const y = (e.touches ? e.touches[0] : e).clientY, r = row.getBoundingClientRect(); y0 = y; H = r.height; top0 = r.top;
-    ph = document.createElement("div"); ph.className = "n4-cph"; ph.style.height = H + "px"; list.insertBefore(ph, row);
-    row.classList.add("n4-lift"); row.style.width = r.width + "px"; row.style.top = r.top + "px"; row.style.left = r.left + "px";
-    document.body.appendChild(row); row.style.position = "fixed"; haptic();
-  };
-  const move = e => {
-    if (!row) return; if (e.cancelable) e.preventDefault();
-    const y = (e.touches ? e.touches[0] : e).clientY; row.style.top = (top0 + y - y0) + "px";
-    const mid = top0 + y - y0 + H / 2; rows = [...list.children].filter(x => x !== ph);
-    let before = null; for (const r of rows) { const b = r.getBoundingClientRect(); if (mid < b.top + b.height / 2) { before = r; break; } }
-    if (before !== ph.nextSibling) { list.insertBefore(ph, before); haptic && navigator.vibrate && navigator.vibrate(4); }
-  };
-  const up = () => {
-    if (!row) return; row.classList.remove("n4-lift"); row.style.cssText = ""; list.insertBefore(row, ph); ph.remove();
-    const ids = [...list.querySelectorAll(".n4-cr")].map(x => x.dataset.id); row = null;
-    n4save({ dash: ids }); renderPage(true);
-  };
-  document.addEventListener("touchstart", down, { passive: false }); document.addEventListener("mousedown", down);
-  document.addEventListener("touchmove", move, { passive: false }); document.addEventListener("mousemove", move);
-  document.addEventListener("touchend", up); document.addEventListener("mouseup", up);
-})();
 
 // ---------- first time: which muscles do you want to track? ----------
 function n4askMuscles() {
@@ -572,7 +499,7 @@ function n4askMuscles() {
   try { localStorage.setItem("nitfit:musAsked", "1"); } catch (_) {}
   n4save({ musAsked: true });
   n4openSheet("Which muscles do you want to track?", "Each one gets a card with its sets for the last 7 days. You can change this any time in Settings.",
-    '<div class="n4-mgrid">' + Object.keys(N4MUS).map(k => '<button class="n4-mgc' + (c.mus.includes(k) ? " n4-on" : "") + '" data-a="n4mgt" data-k="' + k + '"><img src="r4/c-' + k + '.webp" alt=""><span>' + N4MUS[k] + "</span>" + N4CHK + "</button>").join("")
+    '<div class="n4-mgrid">' + Object.keys(N4MUS).map(k => '<button class="n4-mgc' + (c.mus.includes(k) ? " n4-on" : "") + '" data-a="n4mgt" data-k="' + k + '"><img src="r5/c-' + k + '.webp" alt=""><span>' + N4MUS[k] + "</span>" + N4CHK + "</button>").join("")
     + '</div><button class="big" style="margin-top:16px" data-a="n4mgdone">Done</button>', { tall: true, name: "n4mus" });
 }
 ACT.n4mgt = el => el.classList.toggle("n4-on");
@@ -583,95 +510,6 @@ ACT.n4mgdone = () => {
   n4save({ mus: pick, dash: keep, musAsked: true }); haptic(); closeSheet(); render();
 };
 setTimeout(() => { try { if (TAB === "dashboard") n4askMuscles(); } catch (_) {} }, 1600);
-
-// ---------- 14.9: press and hold a Dashboard card: it lifts, the rest blurs, and a menu offers Edit and Hide (like Apple Fitness) ----------
-let N4LP = null, N4LPAT = 0;
-const N4PEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19l-4 1z"/></svg>';
-const N4MIN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>';
-function n4fam(id) {
-  if (id.startsWith("m-")) return "muscles";
-  if (id.startsWith("b-")) return "body";
-  if (id.startsWith("h-")) return null;
-  return "activity";
-}
-function n4lpOpen(card) {
-  const id = card.dataset.cid; if (!id) return;
-  const r = card.getBoundingClientRect(), fam = n4fam(id);
-  N4LP = { id, card }; N4LPAT = Date.now(); haptic(); if (navigator.vibrate) navigator.vibrate(12);
-  const root = document.createElement("div"); root.id = "n4lp";
-  const M = $("#main").getBoundingClientRect(), mw = 250, below = r.bottom + 130 < window.innerHeight - 20;
-  const right = r.left + r.width / 2 > M.left + M.width / 2, left = Math.min(Math.max(right ? r.right - mw : r.left, M.left + 12), M.right - mw - 12);
-  const mTop = below ? r.bottom + 10 : r.top - 10 - (fam ? 112 : 58);
-  root.innerHTML = '<div class="n4-lpbg" data-a="n4lpClose"></div><div class="n4 n4-shc n4-lpc" style="left:' + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + 'px"></div>'
-    + '<div class="n4 n4-shc n4-lpm" style="left:' + left + "px;top:" + mTop + "px;width:" + mw + "px;transform-origin:" + (right ? "100%" : "0%") + (below ? " 0" : " 100%") + '"><div class="n4-lpmi">'
-    + (fam ? '<button data-a="n4lpEdit">' + N4PEN + "<span>Edit</span></button>" : "") + '<button class="n4-red" data-a="n4lpHide">' + N4MIN + "<span>Hide</span></button></div></div>";
-  const clone = card.cloneNode(true); clone.removeAttribute("data-a"); clone.querySelectorAll("[data-a]").forEach(x => x.removeAttribute("data-a"));
-  clone.style.width = "100%"; clone.style.height = "100%"; clone.style.margin = "0";
-  root.querySelector(".n4-lpc").appendChild(clone);
-  document.body.appendChild(root); card.style.visibility = "hidden";
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add("on")));
-}
-function n4lpClose(after) {
-  const root = $("#n4lp"); if (!root) { if (after) after(); return; }
-  root.classList.remove("on"); const c = N4LP && N4LP.card;
-  setTimeout(() => { root.remove(); if (c) c.style.visibility = ""; N4LP = null; if (after) after(); }, 260);
-}
-ACT.n4lpClose = () => n4lpClose();
-ACT.n4lpHide = () => { const id = N4LP && N4LP.id; if (!id) return; haptic();
-  n4lpClose(() => { const c = n4c(); n4save({ dash: c.dash.filter(x => x !== id) }); render(); toast("Hidden. Add it back in Customize Dashboard"); }); };
-ACT.n4lpEdit = () => { const id = N4LP && N4LP.id; if (!id) return; haptic(); n4lpClose(() => n4addCard(n4fam(id), id)); };
-(function n4lpBind() {
-  let t = null, x0 = 0, y0 = 0, el = null;
-  const start = (e, x, y) => {
-    const c = e.target.closest && e.target.closest("#main .n4-dg > [data-cid]"); if (!c || $("#n4lp")) return;
-    el = c; x0 = x; y0 = y; clearTimeout(t); el.classList.add("n4-press");
-    t = setTimeout(() => { if (el) { el.classList.remove("n4-press"); n4lpOpen(el); el = null; } }, 480);
-  };
-  const move = (x, y) => { if (el && Math.hypot(x - x0, y - y0) > 9) { clearTimeout(t); el.classList.remove("n4-press"); el = null; } };
-  const end = () => { clearTimeout(t); if (el) el.classList.remove("n4-press"); el = null; };
-  document.addEventListener("touchstart", e => start(e, e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-  document.addEventListener("touchmove", e => move(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
-  document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
-  document.addEventListener("mousedown", e => { if (e.button === 0) start(e, e.clientX, e.clientY); });
-  document.addEventListener("mousemove", e => move(e.clientX, e.clientY)); document.addEventListener("mouseup", end);
-  // the tap that ends a long press does not also open the card
-  document.addEventListener("click", e => { if (Date.now() - N4LPAT < 700 && !(e.target.closest && e.target.closest("#n4lp"))) { e.stopPropagation(); e.preventDefault(); } }, true);
-  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("#main .n4-dg > [data-cid]")) e.preventDefault(); });
-})();
-
-// ---------- 14.9: Add Card sheet (Edit opens it on that card's kind): swipe through the cards, then Add Card ----------
-const N4FAM = {
-  activity: ["Activity", "Cards for your training, weigh-ins, steps and sleep.", () => ["score", "sets", "ex", "weigh", "work", "weighin", "scale", "steps", "sleep", "records"]],
-  muscles: ["Muscles", "Sets for one muscle over the last 7 days, with the muscle lit up.", () => Object.keys(N4MUS).map(k => "m-" + k)],
-  body: ["Body measurements", "Your latest measurement, with that part of the body lit up.", c => c.meas.map(m => "b-" + m.id)] };
-let N4AC = null;
-function n4cardHtml(id, c) {
-  const h = id === "sets" || id === "ex" ? n4dayCard(id) : N4STOCK[id] != null ? N4STOCK[id] : n4card(id, c);
-  return h.replace("@WKCARD@", n4wkBody(true)).replace("@WSUB@", "Your weight this morning").replace("@WRV@", '<span class="n4-wlog">Log</span>')
-    .replace(/ data-a="[^"]*"/g, "").replace(/ data-k="[^"]*"/g, "");
-}
-function n4addCard(fam, startId) {
-  const F = N4FAM[fam]; if (!F) return; const c = n4c(), ids = F[2](c).filter(id => n4cardHtml(id, c)), i0 = Math.max(0, ids.indexOf(startId));
-  N4AC = { fam, ids, i: i0, from: startId };
-  const pages = ids.map(id => '<div class="n4-acpg"><div class="n4-acv' + (N4WIDE[id] ? " n4-acw" : "") + '"><div class="n4-dg">' + n4cardHtml(id, c).replace(/^(\s*<(?:a|div|h2)\b)/, "$1 data-pv") + "</div></div></div>").join("");
-  n4openSheet(F[0], F[1], '<div class="n4-ac"><div class="n4-acs" id="n4acs">' + pages + '</div><div class="n4-acd" id="n4acd">' + ids.map((_, i) => "<i" + (i === i0 ? ' class="n4-on"' : "") + "></i>").join("")
-    + '</div><p class="n4-acp" id="n4acp"></p><button class="n4-edsave" id="n4acb" data-a="n4acAdd">Add Card</button></div>', { tall: true, name: "n4ac" });
-  const sc = $("#n4acs"); sc.scrollLeft = i0 * sc.clientWidth; n4acSync();
-  sc.addEventListener("scroll", () => { const i = Math.round(sc.scrollLeft / Math.max(1, sc.clientWidth)); if (i !== N4AC.i) { N4AC.i = i; n4acSync(); } }, { passive: true });
-  ringAnim($("#sheet"));
-}
-function n4acSync() {
-  if (!N4AC) return; const id = N4AC.ids[N4AC.i], on = n4c().dash.includes(id);
-  $$("#n4acd i").forEach((d, k) => d.classList.toggle("n4-on", k === N4AC.i));
-  const p = $("#n4acp"), b = $("#n4acb"); if (p) p.textContent = on ? "Previously Added" : ""; if (b) { b.textContent = on ? "Added" : "Add Card"; b.classList.toggle("n4-dis", on); }
-}
-ACT.n4acAdd = () => {
-  if (!N4AC) return; const id = N4AC.ids[N4AC.i], c = n4c(); if (c.dash.includes(id)) return;
-  const at = c.dash.indexOf(N4AC.from); c.dash.splice(at >= 0 ? at + 1 : c.dash.length, 0, id);
-  if (id.startsWith("m-") && !c.mus.includes(id.slice(2))) c.mus.push(id.slice(2));
-  n4save({ dash: c.dash, mus: c.mus }); haptic(); closeSheet(); N4AC = null; render(); toast("Card added");
-};
-
 
 // ---------- 14.9.2: Workout logging, redrawn in Apple's settings style (same options as before) ----------
 N4V.n4wlog = () => {

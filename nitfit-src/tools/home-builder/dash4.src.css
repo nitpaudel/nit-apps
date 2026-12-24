@@ -3,36 +3,39 @@
 @font-face{font-family:NFText;src:url(fonts/nf-text.woff2) format('woff2');font-weight:400 700;font-display:swap}
 @font-face{font-family:NFRound;src:url(fonts/nf-round.woff2) format('woff2');font-weight:400 700;font-display:swap}
 :root{
-  /* data colours, 14.1: measured against Apple Fitness (numbers sit at OKLCH lightness .66 to .77, softness .11 to .14;
-     the hero ring is deeper and richer). Hues are NitFit's own, one colour one meaning. */
-  --c-score:#FA5F00;   /* Training score: deep orange (the hero, like Apple's ring) */
-  --c-work:#FA5F00;    /* Workouts: same family as the score */
-  --c-sets:#C06ADA;    /* Sets: orchid */
-  --c-ex:#00BFCE;      /* Exercises: teal */
-  --c-steps:#8E8FEF;   /* Steps: soft indigo */
-  --c-dist:#55AAFB;    /* Distance: soft sky */
-  --c-elev:#DCAC36;    /* Elevation gain: soft sand */
-  --c-weigh:#FEE51F;   /* 15.42: Weigh-in (page, ruler, calendar, Home dots, Log): Apple's yellow, measured on the Cycling card (Nit, 24 Dec: red like Scale weight rejected). Text on it is black */
-  --c-weigh-up:var(--c-weigh);   /* weigh-in dot, weight went up or same: full green (13.x logic) */
-  --c-weigh-dn:color-mix(in oklab,var(--c-weigh) 40%,#1C1C1E);   /* weigh-in dot, weight went down: faded green (about .4 over the card) */
-  --c-body:#EA5E96;    /* Muscles: rose */
-  --c-move:#FF8A2B;    /* Calories through the day: orange (Nit, 13 Dec) */
-  --c-scale:#FF6482;   /* 15.40: Scale weight (page and Home card): back to Nit's red */
+  /* 15.43 (Nit, 24 Dec 2026, his picks from the dashboard book): one card, one colour, and the page inside keeps it.
+     Orange was picked beside Apple's own ring: full and deep, never the soft ember that looked faded. */
+  --c-score:#FF5A00;   /* Training score, Workouts, Next up, Streak, buttons and the tab bar: full orange */
+  --c-work:var(--c-score);
+  --c-sets:#A98BFF;    /* Sets: violet */
+  --c-ex:#35D0E6;      /* Exercises: aqua */
+  --c-steps:#A5DB55;   /* Steps: soft lime */
+  --c-dist:#A5DB55;    /* Distance and elevation are part of the steps */
+  --c-elev:#A5DB55;
+  --c-weigh:#5AADFF;   /* Weigh-in (page, ruler, calendar, Save): sky blue */
+  --c-weigh-up:var(--c-weigh);   /* weigh-in dot, weight went up or same */
+  --c-weigh-dn:color-mix(in oklab,var(--c-weigh) 40%,#1C1C1E);   /* weigh-in dot, weight went down */
+  --c-scale:#FF6482;   /* Scale weight and goal weight: red */
+  --c-body:var(--c-scale);   /* muscles and body sizes: the same red, on the number and on the lit muscle (assets/r5) */
+  --c-move:var(--c-score);   /* Calories: part of the Training score page */
+  --c-pr:#E6C594;      /* PRs and Strength: champagne */
   --c-quiet:#AEB3BE;
-  --c-tab:#0A84FF;     /* tab bar only */
-  --c-accent:var(--c-score);  /* text buttons on the Account sheet */
-  /* ring tracks: 17% of the colour over the card grey, like Apple's */
-  --t-score:color-mix(in oklab,var(--c-score) 22%,#1C1C1E);--t-sets:color-mix(in oklab,var(--c-sets) 22%,#1C1C1E);--t-ex:color-mix(in oklab,var(--c-ex) 22%,#1C1C1E);--t-steps:color-mix(in oklab,var(--c-steps) 22%,#1C1C1E);--t-dist:color-mix(in oklab,var(--c-dist) 22%,#1C1C1E);--t-elev:color-mix(in oklab,var(--c-elev) 22%,#1C1C1E);--t-weigh:color-mix(in oklab,var(--c-weigh) 22%,#1C1C1E);--t-body:color-mix(in oklab,var(--c-body) 22%,#1C1C1E);--t-move:color-mix(in oklab,var(--c-move) 22%,#1C1C1E);
+  --c-tab:var(--c-score);
+  --c-accent:var(--c-score);
+  /* ring tracks: 15% of the colour over the card grey, measured on Apple's ring (#3D1B25 under #F9114E). The orange one is a
+     deep dark orange, because a plain mix of orange and grey turns brown and looks faded */
+  --t-score:#451D0A;--t-sets:color-mix(in srgb,var(--c-sets) 15%,#1C1C1E);--t-ex:color-mix(in srgb,var(--c-ex) 15%,#1C1C1E);--t-steps:color-mix(in srgb,var(--c-steps) 15%,#1C1C1E);--t-dist:var(--t-steps);--t-elev:var(--t-steps);--t-weigh:color-mix(in srgb,var(--c-weigh) 15%,#1C1C1E);--t-body:color-mix(in srgb,var(--c-body) 16%,#1C1C1E);--t-move:var(--t-score);
   /* greys */
   --bg:#000;--card:#1C1C1E;--card2:#2C2C2E;--fill:#3A3A3C;
-  --l1:#fff;--title:rgba(255,255,255,.88);--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);
+  --l1:#fff;--title:#fff;--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);
   --sep:rgba(84,84,88,.6);--grid:rgba(235,235,245,.2);--gridv:rgba(235,235,245,.24);
   /* type: Apple's own font on iPhone and Mac; the closest free match elsewhere */
   --t:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro",NFText,system-ui,sans-serif;
   --r:ui-rounded,"SF Pro Rounded",NFRound,-apple-system,BlinkMacSystemFont,NFText,sans-serif;
   --sat:47px;
 }
-@supports (color:color(display-p3 1 1 1)){:root{--c-weigh:color(display-p3 .98 .902 .325)}}
+/* the same colours, a touch fuller on screens that can show it (every iPhone he uses) */
+@supports (color:color(display-p3 1 1 1)){:root{--c-score:color(display-p3 .98 .37 .03);--c-sets:color(display-p3 .645 .54 1);--c-ex:color(display-p3 .353 .811 .908);--c-weigh:color(display-p3 .412 .67 1)}}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#000}
 body{width:390px;min-height:844px;position:relative;font-family:var(--t);color:var(--l1);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.008em;overflow-x:hidden}
@@ -56,14 +59,14 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webki
 .ct{display:block;font:600 17px/22px var(--t);color:#fff;padding-right:22px}
 .cs{display:block;font:400 13px/18px var(--t);color:#fff}
 /* ---------- dashboard ---------- */
-.dhead{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 1px) 16px 0 20px;height:111px}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:calc(var(--sat) + 1px) 16px 20px 20px;height:111px}
 .lt{font:700 34px/41px var(--t);color:var(--title);letter-spacing:.011em}
 @supports not (font:-apple-system-body){.lt{letter-spacing:-.018em}}
 .avatar{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;background:linear-gradient(180deg,#8297A0 0%,#56707B 100%);box-shadow:inset 0 .5px 0 rgba(255,255,255,.28);font:600 19px/1 var(--r);color:#F4FAFB;letter-spacing:.02em}
 .dpad{padding:0 20px 0}
 .ring{height:168px;padding:10px 16px 0}
 .ring .rw{display:flex;align-items:center;margin-top:8px}
-.ring .rd{width:108px;height:108px;margin-left:22px;flex:none}
+.ring .rd{width:110px;height:110px;margin-left:24px;flex:none}
 .ring .rm{margin-left:46px}
 .ring .rm span{display:block;font:400 13px/18px var(--t);color:#fff}
 .ring .rm b{display:block;font:600 22px/26px var(--r);font-variant-numeric:tabular-nums}
@@ -399,6 +402,7 @@ body.shbody{background:#000;padding-top:40px}
    data colour at its brightest, centred on the graph, a wide flat middle, gone 287 pt above and below it */
 .glow::before{height:720px;background:radial-gradient(72% 287px at 54% calc(var(--sat) + 316px),color-mix(in srgb,var(--c) 14.7%,#000) 0%,color-mix(in srgb,var(--c) 14.7%,#000) 22%,color-mix(in srgb,var(--c) 13.4%,#000) 40%,color-mix(in srgb,var(--c) 11.6%,#000) 50%,color-mix(in srgb,var(--c) 9%,#000) 60%,color-mix(in srgb,var(--c) 6%,#000) 70%,color-mix(in srgb,var(--c) 3.4%,#000) 80%,color-mix(in srgb,var(--c) 1.4%,#000) 90%,#000 100%)}
 .glow.k-work::before,.glow.k-score::before,.glow.k-body::before,.glow.k-scale::before{opacity:.8}   /* strong warm colours read louder than Apple's lavender */
+.glow.k-steps::before,.glow.k-rec::before{opacity:.6}   /* lime and gold over black turn olive when they are too strong */
 .blk.k-move::before{display:none}
 .ch .pl > *{position:absolute}
 .ch .bars{z-index:1}
@@ -662,7 +666,7 @@ body.shbody{background:#000;padding-top:40px}
 .mkey{display:flex;align-items:center;gap:7px;margin-top:10px;font:400 13px/18px var(--t);color:var(--l2)}
 .mkey i{width:14px;height:8px;border-radius:2px;background:color-mix(in oklab,var(--c) 30%,transparent);box-shadow:inset 0 0 0 1px color-mix(in oklab,var(--c) 45%,transparent)}
 /* ===== 14.8 (Nit, 14 Dec): one movable dashboard grid; Profile; Settings in navigation blue ===== */
-:root{--c-nav:#0A84FF;--c-sleep:#7D7AFF;--c-rec:#0A84FF;--grpbg:#1C1C1E}
+:root{--c-nav:var(--c-score);--c-sleep:#B4C2E6;--c-rec:var(--c-pr);--grpbg:#1C1C1E}
 .k-sleep{--c:var(--c-sleep);--trk:color-mix(in oklab,var(--c-sleep) 22%,#1C1C1E)}.k-rec{--c:var(--c-rec)}
 .dg{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-auto-flow:row dense;align-items:start}
 .dg > *{margin:0!important}
@@ -755,7 +759,7 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .ed input{height:46px;border-radius:12px;border:0;background:#2C2C2E;color:#fff;font:400 17px/22px var(--t);padding:0 14px;outline:none;width:100%}
 .ed input:focus{box-shadow:inset 0 0 0 2px var(--c-nav)}
 .edav{display:flex;flex-direction:column;align-items:center;gap:8px;margin:2px auto 4px;font:400 15px/20px var(--t);color:var(--c-nav)}
-.edsave{height:50px;border-radius:25px;background:var(--c-nav);color:#fff;font:600 17px/1 var(--t);margin-top:4px}
+.edsave{height:50px;border-radius:25px;background:var(--c-nav);color:#000;font:600 17px/1 var(--t);margin-top:4px}
 .edrm{height:44px;font:400 17px/1 var(--t);color:var(--c-nav)}
 .edh{font:400 13px/18px var(--t);color:var(--l2);margin-top:2px}
 .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -860,3 +864,59 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .warn{color:#FF6961}
 .fbaddr .st small{word-break:break-all}
 .fbbox .cid{min-height:66px}
+
+/* =====================================================================================
+   15.43 (Nit, 24 Dec 2026): the final dashboard, from the book. Chapter 01, Apple's depth, measured from Apple's Summary at 3x:
+   a card is #1C1C1E at its bottom left and #242424 at its top right; every small card is 180 high, a big one is two of them and
+   the gap (370); 30 from the title's line to the label's; numbers a little lighter; a unit is small capitals in the number's
+   own colour; guide lines .67; days still to come are dim.
+   ===================================================================================== */
+.card,.xtl div,.tile,.calc,.kcard,.wipg .card{background:radial-gradient(130% 130% at 100% 0,#262628 0%,#212123 34%,#1C1C1E 72%)}
+.xs,.list,.sgp{background:linear-gradient(205deg,#232325 0,#1F1F21 90px,#1C1C1E 220px)}
+.lt{color:#fff}
+/* ---- Home: one height, one order: title, label, number, graph ---- */
+.dg .mini,.dg .ring{height:180px;padding-top:12px}
+.dg .chev{top:14px}
+.dg .ring .rw{margin-top:17px}
+.dg .mini .cs{margin-top:8px}
+.dg .mini .big,.ring .rm b{font-weight:550}
+.dg .mini .big{margin-top:0}
+.big small,.dg .mini .big small,.scs b small,.scs b.cc small,.ring .rm b small,.wca .big small,.wkh .big small{color:inherit;font:550 .7em/1 var(--r);text-transform:uppercase;letter-spacing:.01em;margin-left:1.5px}
+.dg .wk{margin-top:12px}
+.dg .wk .wp{height:46px}
+.wk .wp i::before,.eb i::before,.wkd i::before{width:.67px;margin-left:-.33px;background:#2D2D2F}
+.dg .wk .wp em{width:2.5px;margin-left:-1.25px;border-radius:1.25px}
+.dg .wk .wx{margin-top:5px;color:#fff}
+.dg .wk .wx .on{font-weight:700}
+.dg .wk .wx .ft{color:rgba(235,235,245,.32)}
+.dg .wk .wx .sel{color:var(--c)}
+.dg .bodyc{height:124px;right:8px}
+.dg .mini .big.lo{bottom:14px}
+.dg .cal35{margin-top:10px;gap:5px 0}
+.dg .cal35 i{width:9px;height:9px}
+.dg .cal35 i.t{box-shadow:inset 0 0 0 1.5px var(--c)}
+/* Scale weight: two small cards and the gap */
+.dg .scw{height:370px;padding:12px 16px 0}
+.scw .cs{margin-top:8px}
+.scs{margin-top:12px}
+.scs span{font:400 13px/18px var(--t);color:#fff}
+.scs b,.scs b.cc{font-weight:550;line-height:32px;margin-top:0}
+.scg{height:220px;margin-top:16px}
+/* ---- inside pages: the same light, the same lines; the big number carries the page's colour, like Apple's ---- */
+.hd b{font-weight:550;color:var(--c)}
+.hd b small{color:inherit;font:550 .62em/1 var(--r);text-transform:uppercase;letter-spacing:.01em;margin-left:2px}
+.ch .hl{border:0;height:.67px;background:rgba(235,235,245,.2)}
+.ch .vl{width:.67px;background:repeating-linear-gradient(to bottom,rgba(235,235,245,.28) 0 2px,transparent 2px 4px)}
+.ch .lg path{stroke-width:2.2}
+.ch .lgav path{stroke-width:2}
+.ch .lf path{stroke:none}
+.sg .mini{height:180px;padding-top:12px}
+.sg .chev,.wca .chev{top:14px}
+.sg .mini .cs,.wca .cs{margin-top:8px}
+.sg .mini .big{font-weight:550;margin-top:0}
+.wca{height:180px}
+.wkh .big,.wca .big,.xtl b,.blk .bn,.two .bn{font-weight:550}
+.xsh em{color:#000}
+.pill.c{color:var(--c)}
+/* a page opened from another card keeps that card's colour (home/dash6.js): exercise pictures on a red page are lit in the same red */
+.k-body .li .tm img,.k-scale .li .tm img{filter:hue-rotate(-20deg) saturate(.65) brightness(1.3)}

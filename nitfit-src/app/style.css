@@ -2,7 +2,7 @@
 :root,html[data-theme="dark"]{
   --bg:#181818; --top:#212121; --card:#252525; --card2:#2f2f2f; --chip:#333333; --line:#333336; --hair:rgba(255,255,255,.08);
   --text:#f2f2f2; --text2:#a1a1a6; --text3:#6b6b70; --inv:#ffffff; --invtext:#111111;
-  --blue:#3b7bff; --blue2:#2a5fd6; --red:#e8453c; --gold:#e3b53b; --goldtext:#4a3600; --orange:#f0884a; --acc:#0A84FF; --teal:#4cc3c9; --green:#5dbb73; --purple:#9b8cff;
+  --blue:#FF5A00; --blue2:#FF5A00; --red:#e8453c; --gold:#e3b53b; --goldtext:#4a3600; --orange:#f0884a; --acc:#FF5A00; --teal:#4cc3c9; --green:#5dbb73; --purple:#9b8cff;
   --skin:#3a3a3c; --off:#505054;
   --sat:env(safe-area-inset-top); --sab:env(safe-area-inset-bottom);
   --ease:cubic-bezier(.2,.9,.25,1);
@@ -270,7 +270,7 @@ h2{font-size:21px;font-weight:600;letter-spacing:-.01em;margin:26px 4px 12px}
 .opt.red .oi,.opt.o-red .oi{color:var(--red)}
 .field{width:100%;height:50px;border-radius:12px;border:0;outline:0;padding:0 14px;background:var(--chip);font-size:16px}
 .field::placeholder{color:var(--text3)}
-.info{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:rgba(59,123,255,.13);margin-top:12px;font-size:15px;line-height:1.4}
+.info{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:rgba(255,90,0,.13);margin-top:12px;font-size:15px;line-height:1.4}
 .info svg{width:22px;height:22px;flex:none;color:var(--blue);margin-top:1px}
 .elog{margin-top:22px}
 .elog h4{font-size:19px;font-weight:600;margin-bottom:4px}
@@ -820,7 +820,7 @@ html[data-theme="light"] .b3w{background:radial-gradient(120% 80% at 50% 40%,#3a
 .b2name{position:absolute;left:16px;top:12px;z-index:2;display:flex;align-items:center;gap:6px;height:32px;padding:0 12px 0 14px;border-radius:16px;font-size:15px;font-weight:600;color:#fff;background:rgba(40,40,44,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .b2name .chev{width:7px;height:12px;opacity:.7}
 /* v4.5 Dashboard, Apple style (dashboard only) */
-#main[data-tab="dashboard"],.rfm[data-tab="dashboard"]{background:var(--dbg);--dacc:#0A84FF;--sf:-apple-system,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",sans-serif;--sfr:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
+#main[data-tab="dashboard"],.rfm[data-tab="dashboard"]{background:var(--dbg);--dacc:#FF5A00;--sf:-apple-system,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",sans-serif;--sfr:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
 .d2{font-family:var(--sf);-webkit-font-smoothing:antialiased}
 .d2 .head{background:var(--dbg);padding:calc(var(--sat) + 14px) 16px 4px}
 .d2 .head .title{font:700 34px/1.12 var(--sf);letter-spacing:.012em;text-transform:none;transform:none}
@@ -906,7 +906,7 @@ html[data-theme="light"] .b3w{background:radial-gradient(120% 80% at 50% 40%,#3a
 .d2 .d2seg button,.d2 .d2seg button.on{color:var(--dt)!important}
 .d2 .d2seg button:not(.on){color:var(--ds2)!important}
 /* v4.7 tab bar: Instagram size, shrinks on scroll, liquid glass pill and lens */
-#main[data-tab="profile"],.rfm[data-tab="profile"]{background:var(--dbg);--dacc:#0A84FF;--sf:-apple-system,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",sans-serif;--sfr:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
+#main[data-tab="profile"],.rfm[data-tab="profile"]{background:var(--dbg);--dacc:#FF5A00;--sf:-apple-system,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",sans-serif;--sfr:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif}
 #tabs{left:18px;right:18px;height:60px;border-radius:30px;padding:0 6px;display:flex;align-items:center;justify-content:space-between;transform-origin:50% 100%;transition:transform .42s cubic-bezier(.32,.72,0,1);touch-action:none;overflow:visible;-webkit-user-select:none;user-select:none}
 #tabs .tbg{border-radius:30px;clip-path:none!important;background:var(--dglass);-webkit-backdrop-filter:blur(24px) saturate(180%);backdrop-filter:blur(24px) saturate(180%);
   box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),inset 0 1px 0 rgba(255,255,255,.07),0 10px 30px rgba(0,0,0,.45)}
@@ -959,9 +959,9 @@ body.tsmall #mini{transform:translateY(14px)}
 .pf .rec span{font:400 14px var(--sf);color:var(--ds)}
 /* v4.8: true black everywhere, no orange, WhatsApp-style glass tab bar with real icons */
 :root,html[data-theme="dark"]{--bg:var(--dbg);--top:var(--dbg);--card:var(--dcard);--card2:var(--dfill);--chip:var(--dfill)}
-#main[data-tab="dashboard"],#main[data-tab="profile"],.rfm[data-tab="dashboard"],.rfm[data-tab="profile"]{--dacc:#0A84FF}
+#main[data-tab="dashboard"],#main[data-tab="profile"],.rfm[data-tab="dashboard"],.rfm[data-tab="profile"]{--dacc:#FF5A00}
 .d2cal i.on{background:var(--dacc)}
-.d2cal i.today{box-shadow:0 0 0 1.5px #0A84FF}
+.d2cal i.today{box-shadow:0 0 0 1.5px #FF5A00}
 #tabs{left:26px;right:26px;height:56px;border-radius:28px;padding:0 6px}
 #tabs .tbg{border-radius:28px;background:var(--dglass);-webkit-backdrop-filter:blur(26px) saturate(190%);backdrop-filter:blur(26px) saturate(190%);
   box-shadow:inset 0 0 0 .5px rgba(255,255,255,.18),inset 0 1px 1px rgba(255,255,255,.08),0 8px 28px rgba(0,0,0,.5)}
@@ -1154,10 +1154,10 @@ body.gapfix{transform:none;height:100%!important}
 .mce em{font-style:normal;color:var(--ds);font-weight:400}
 .mc0{margin:10px 2px 2px;font:400 14px -apple-system,system-ui,sans-serif;color:var(--ds)}
 /* ===== v6.0 Liquid Glass, measured from Apple Fitness and Health (iOS 26) ===== */
-:root{--gacc:#3E9BFF;
+:root{--gacc:#FF5A00;
   --gl:rgba(30,30,33,.6);--glblur:blur(5px) saturate(185%);--glrim:inset 0 0 0 .5px rgba(255,255,255,.15),inset 0 1px 0 rgba(255,255,255,.13),inset 0 -.5px 0 rgba(255,255,255,.06);--glshadow:0 8px 24px rgba(0,0,0,.35);
   --glhi:rgba(120,120,126,.5);--glpill:rgba(8,8,10,.62);--gltext:#f5f5f7}
-html[data-theme="light"]{--gacc:#007AFF;--gl:rgba(250,250,252,.62);--glrim:inset 0 0 0 .5px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -.5px 0 rgba(255,255,255,.5);--glshadow:0 8px 24px rgba(0,0,0,.12);
+html[data-theme="light"]{--gacc:#F04E00;--gl:rgba(250,250,252,.62);--glrim:inset 0 0 0 .5px rgba(0,0,0,.08),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -.5px 0 rgba(255,255,255,.5);--glshadow:0 8px 24px rgba(0,0,0,.12);
   --glhi:rgba(255,255,255,.7);--glpill:rgba(0,0,0,.07);--gltext:#1d1d1f}
 /* bar at rest */
 #tabs .tbg{background:var(--gl)!important;-webkit-backdrop-filter:var(--glblur)!important;backdrop-filter:var(--glblur)!important;box-shadow:var(--glrim),var(--glshadow)!important;transition:background .3s,box-shadow .3s}
@@ -1327,11 +1327,11 @@ html.barwait #tabs{opacity:0!important;transition:none!important}
 /* v10.0 Nit's dashboard, built from his own design. True black, Apple type, one gutter. */
 :root{--sf:-apple-system,"SF Pro Text","SF Pro Display",system-ui,"Helvetica Neue",sans-serif;
   --sfr:ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif;
-  --dacc:#0A84FF;--dring:rgba(10,132,255,.22);--dband:#5C2B2B}
+  --dacc:#FF5A00;--dring:rgba(255,90,0,.22);--dband:#5C2B2B}
 :root,html[data-theme="dark"]{--bg:#000;--top:#000;--card:#1C1C1E;--card2:#2C2C2E;--chip:#2C2C2E;--line:#2C2C2E;
   --dbg:#000;--dcard:#1C1C1E;--dfill:#2C2C2E;--dt:#fff;--ds:#8E8E93;--ds2:#AEAEB2;--dinact:#9B9BA1;--dmute:#48484A;
   --dsep:rgba(84,84,88,.5);--dthumb:#636366;--dglass:rgba(44,44,46,.64);--dpill:rgba(0,0,0,.42);--dtrk:rgba(229,229,234,.14)}
-html[data-theme="light"]{--dring:rgba(10,132,255,.18);--dband:#E7C7C7}
+html[data-theme="light"]{--dring:rgba(255,90,0,.18);--dband:#E7C7C7}
 
 /* one gutter, everything lines up */
 .d2 .head{padding:calc(var(--sat) + 12px) 20px 2px}
@@ -1426,7 +1426,7 @@ html[data-theme="light"]{--dring:rgba(10,132,255,.18);--dband:#E7C7C7}
 .spf{padding:2px 16px 4px}
 .spfr{display:flex;align-items:center;gap:13px;padding:15px 0;border-bottom:.5px solid var(--dsep)}
 .spfr:last-child{border-bottom:0}
-.spfi{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(10,132,255,.16);display:grid;place-items:center;color:var(--dacc)}
+.spfi{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,90,0,.16);display:grid;place-items:center;color:var(--dacc)}
 .spfi svg{width:19px;height:19px}
 .spfm{flex:1;min-width:0}
 .spft{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
@@ -1570,7 +1570,7 @@ html[data-theme="light"] .rsg .rth{background:#fff;box-shadow:0 2px 6px rgba(0,0
 .nwr i{justify-self:center;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:transparent;box-shadow:inset 0 0 0 2px var(--dring)}
 .nwr i.on{background:var(--dacc);box-shadow:none;color:#fff}
 .nwr i.on svg{width:16px;height:16px}
-.nwr i.pl{box-shadow:inset 0 0 0 2px rgba(10,132,255,.45)}
+.nwr i.pl{box-shadow:inset 0 0 0 2px rgba(255,90,0,.45)}
 /* three and two up stat strips */
 .n3s,.n2s{display:grid;padding:16px 0}
 .n3s{grid-template-columns:repeat(3,1fr)}
@@ -1595,12 +1595,12 @@ html[data-theme="light"] .rsg .rth{background:#fff;box-shadow:0 2px 6px rgba(0,0
 .nmp .ti{height:210px;width:auto;object-fit:contain}
 .mgs{margin-top:16px}
 .mtk{position:relative;height:8px;border-radius:4px;background:var(--dfill)}
-.mtk i{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(10,132,255,.55)}
+.mtk i{position:absolute;top:0;bottom:0;border-radius:4px;background:rgba(255,90,0,.55)}
 .mtk em{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:var(--dacc);box-shadow:0 0 0 3px var(--dcard)}
 .mgl{display:flex;justify-content:space-between;margin-top:9px;font:400 14px var(--sf);color:var(--ds)}
 /* score page tweaks */
-.spband{background:rgba(10,132,255,.18);color:var(--dacc)}
-.spbands i{background:rgba(10,132,255,.22)}
+.spband{background:rgba(255,90,0,.18);color:var(--dacc)}
+.spbands i{background:rgba(255,90,0,.22)}
 .spbands .on i{background:var(--dacc)}
 .spg{margin:16px 20px 0;width:auto}
 .sp .d2grid{width:auto}

@@ -397,7 +397,7 @@ function tileIcon(id) {
   return thumbFor(id.slice(2));
 }
 // ===== Dashboard (Apple style) =====
-const D2A = "#0A84FF", D2OFF = "currentColor";
+const D2A = "#FF5A00", D2OFF = "currentColor";
 const d2num = (v, unit) => '<div class="d2n">' + v + (unit ? "<small>" + unit + "</small>" : "") + "</div>";
 const d2sign = v => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
 // weekly score out of 100: sets count for half, exercises and muscles a quarter each

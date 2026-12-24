@@ -17,7 +17,7 @@ def post(h):
     h = h.replace('href="a-account.html"', 'data-a="n4acct"')
     h = re.sub(r'href="a-([a-z0-9]+)\.html"', r'data-a="n4go" data-k="n4\1"', h)
     h = h.replace('href="#"', 'data-a="n4soon"')
-    h = h.replace('src="img/', 'src="r4/')
+    h = re.sub(r'src="img/([cm]-)', r'src="r5/\1', h); h = h.replace('src="img/', 'src="r4/')   # 15.43: muscle cards in red
     h = re.sub(r'class="([^"]*)"', lambda m: 'class="' + ' '.join(c if c in KEEP else 'n4-' + c for c in m.group(1).split()) + '"', h)
     assert '"' not in ''.join(re.findall(r'style="([^"]*)"', h)), 'quote inside style'
     assert 'href=' not in h, re.findall(r'.{40}href=.{40}', h)[:3]
