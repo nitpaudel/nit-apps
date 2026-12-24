@@ -217,7 +217,7 @@ function paneShow(t) {
   const cur = $("#main"), old = cur.__tab; if (old === t) return cur; if (!old) { cur.__tab = t; PANE[t] = cur; cur.classList.add("tpane"); return cur; }
   const p = paneOf(t); cur.__y = cur.scrollTop; cur.id = ""; cur.classList.add("tpark"); p.id = "main"; p.classList.remove("tpark"); if (p.__y != null) p.scrollTop = p.__y; return p;
 }
-const paneHTML = t => t === "dashboard" ? vDash4() : t === "workout" ? vWorkout5() : t === "levels" ? vProgress5() : vProfile();
+const paneHTML = t => t === "dashboard" ? vDash4() : t === "workout" ? vWorkout5() : vProgress5();
 function paneFill(p, t) { p.innerHTML = paneHTML(t); p.dataset.tab = t; p.__gen = PGEN; p.__ev = EV.length; p.__day = today(); if (t === "levels") w5attach(); }
 function paneWarm() {   // build the tabs he is not looking at, one at a time, only when nothing is going on
   clearTimeout(PWT); PWT = setTimeout(function go() {
@@ -1500,12 +1500,6 @@ function vProfile() {
   return h + "</div></div>";
 }
 ACT.settings = () => openPage({ kind: "settings" });
-// profile photo: picked from the phone, cut to a square, made small, saved with the rest of your data
-function paintAvatar() {
-  const b = $("#tabs .tyou"); if (!b) return;
-  b.innerHTML = '<span class="tbg"></span><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><clipPath id="tuc"><circle cx="12" cy="12" r="8.4"/></clipPath></defs><circle cx="12" cy="12" r="9.3" fill="none" stroke="currentColor" stroke-width="1.8"/><g clip-path="url(#tuc)" fill="currentColor"><circle cx="12" cy="9.6" r="3.3"/><ellipse cx="12" cy="19.6" rx="6.4" ry="4.6"/></g></svg></span>';
-  b.setAttribute("aria-label", "Profile");
-}
 function vSettings() {
   const st = syncStatus(), t = S.settings.theme || "dark";
   let h = nav("Settings") + "<div class='body-pad'>";
@@ -1754,7 +1748,7 @@ ACT.tipOff = el => { try { localStorage.setItem("nitfit:tip:" + el.dataset.id, "
 fixGap(); addEventListener("resize", () => setTimeout(fixGap, 60)); addEventListener("orientationchange", () => setTimeout(fixGap, 300));
 [50, 250, 700, 1500, 3000].forEach(t => setTimeout(fixGap, t));
 // the bar waits until the screen size has settled, then fades in already in its final place (no jump on open)
-document.documentElement.classList.add("barwait"); setTimeout(() => { fixGap(); requestAnimationFrame(() => { document.documentElement.classList.remove("barwait"); if (window.rfPos) rfPos(); }); }, 320);
+document.documentElement.classList.add("barwait"); setTimeout(() => { fixGap(); requestAnimationFrame(() => { document.documentElement.classList.remove("barwait"); }); }, 320);
 addEventListener("pageshow", () => { fixGap(); setTimeout(fixGap, 300); });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { fixGap(); setTimeout(fixGap, 300); setTimeout(fixGap, 1000); } });
 if (window.visualViewport) visualViewport.addEventListener("resize", () => setTimeout(fixGap, 60));
@@ -1833,7 +1827,7 @@ function tabsPill(noAnim) {
 function glassReset() { clearTimeout(LENST); const t = $("#tabs"), L = $("#tabs .lens"); if (t) t.classList.remove("held"); if (L) L.classList.remove("on", "glide"); }
 function tabsGlass() {
   const cap = $("#tabs .tcap"); if (!cap || cap._glass) return; cap._glass = 1;
-  lensWarp(); tabsPill(true); lgInit(); rfInit();
+  lensWarp(); tabsPill(true); lgInit();
   const scale = () => cap.getBoundingClientRect().width / cap.offsetWidth;
   const local = e => (e.clientX - cap.getBoundingClientRect().left) / scale();
   const nearest = x => { let best = null, d = 1e9; tabBtns().forEach(b => { const k = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x); if (k < d) { d = k; best = b; } }); return best; };
@@ -1900,94 +1894,9 @@ function lensWarp() {
   const fe = document.getElementById("lgwImg"); if (fe) { fe.setAttribute("href", c.toDataURL()); fe.setAttributeNS("http://www.w3.org/1999/xlink", "href", c.toDataURL()); }
 }
 
-// ----- Clear glass lens for the bar -----
-// Apple's bar does not blur. You see the page through it, sharp. Near the top and bottom edge the page
-// bends: first it gets squeezed toward the edge, then right at the edge it shows up flipped.
-// Safari can't bend what is behind an element, so the bar draws its own copy of the page in thin strips,
-// each strip moved and stretched with the scroll. Nothing is blurred.
-const RF = { k: 1.6, M: 10, R: 22, last: 0 };
-function rfZones(H) {
-  // droop, never a flip: the page behind the top and bottom edge stretches toward the edge. Middle stays straight.
-  const Z = Math.round(H * .3), b = .64, a = Z - b * Z;
-  return [[0, Z, a, b], [Z, H - Z, 0, 1], [H - Z, H, H - a - b * H, b]];
-}
-function rfInit() {
-  return; // scroll droop removed (glitchy on iPhone)
-  if (RF.els) return; RF.els = [];
-  const css = [...document.querySelectorAll("style")].map(x => x.textContent).join("\n");
-  [["#tabs .tcap", ".tbg"], ["#tabs .tyou", ".tbg"]].forEach(([sel, before]) => {
-    const el = $(sel); if (!el) return;
-    const w = document.createElement("div"); w.className = "rfw"; w.setAttribute("aria-hidden", "true");
-    el.insertBefore(w, el.querySelector(before));
-    // sealed box: the bar's own styles can't reach the copied page, the page's styles come with it
-    const root = w.attachShadow({ mode: "open" }), st = document.createElement("style"), box = document.createElement("div"), tint = document.createElement("div");
-    st.textContent = css + "\n.rfbox{position:absolute;inset:0;overflow:hidden;border-radius:inherit}.rfs{position:absolute;left:0;right:0;overflow:hidden}.rfo{position:absolute;left:0;right:0;height:0}.rftint{position:absolute;inset:0;border-radius:inherit;background:var(--gl);box-shadow:var(--glrim);pointer-events:none}";
-    box.className = "rfbox"; root.append(st, box);
-    RF.els.push({ el, w, box });
-  });
-  const m = $("#main"); m.addEventListener("scroll", rfMove, { passive: true });
-  let mv = 0; m.addEventListener("scroll", () => {
-    const T = $("#tabs"); if (T.classList.contains("rfstale") && !LG.run) { clearTimeout(RFT); rfSync(); }
-    T.classList.add("rfmov"); clearTimeout(mv); mv = setTimeout(() => T.classList.remove("rfmov"), 160);
-  }, { passive: true });
-  let hx = 0; m.addEventListener("scroll", e => { if (e.target !== m) { clearTimeout(hx); hx = setTimeout(rfSync, 160); } }, { passive: true, capture: true });
-  new MutationObserver(() => rfLater(600)).observe(m, { childList: true, subtree: true, characterData: true });
-  setInterval(rfPos, 400);
-  addEventListener("resize", () => rfLater(150));
-  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { rfPos(); rfLater(400); } });
-  rfSync();
-}
-let RFT = 0;
-function rfLater(ms) { if (!RF.els) return; clearTimeout(RFT); $("#tabs").classList.add("rfstale"); RFT = setTimeout(function go() { if (LG.run) { RFT = setTimeout(go, 200); return; } (window.requestIdleCallback || setTimeout)(rfSync, { timeout: 300 }); }, ms); }
-function rfRect(el) { const t = $("#tabs").getBoundingClientRect(); let x = 0, y = 0, e = el; while (e && e.id !== "tabs") { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return { left: t.left + x, top: t.top + y }; }
-function rfPos() {
-  if (!RF.els) return; let moved = false;
-  RF.els.forEach(o => { const r = rfRect(o.el); if (o.top == null || Math.abs(r.top - o.top) > .5 || Math.abs(r.left - (o.left || 0)) > .5) { o.top = r.top; o.left = r.left; moved = true; } });
-  if (moved) rfMove();
-}
-function rfSync() {
-  if (!RF.els) return; RF.last = Date.now(); const m = $("#main"); if (!m) return;
-  const mr = m.getBoundingClientRect(), cs = getComputedStyle(m);
-  RF.m = { top: mr.top, left: mr.left };
-  const bs = getComputedStyle(document.body); RF.els.forEach(o => { o.box.style.cssText = "font-family:" + bs.fontFamily + ";font-size:" + bs.fontSize + ";line-height:" + bs.lineHeight + ";color:" + bs.color + ";letter-spacing:" + bs.letterSpacing + ";font-weight:" + bs.fontWeight + ";-webkit-font-smoothing:antialiased;text-align:left;white-space:normal"; });
-  const sx = []; m.querySelectorAll("*").forEach(e => { if (e.scrollLeft > 0) { e.dataset.rfx = sx.length; sx.push(e.scrollLeft); } });
-  const src = document.createElement("div"); src.className = m.className + " rfm"; src.dataset.tab = m.dataset.tab || ""; src.innerHTML = m.innerHTML;
-  src.querySelectorAll("[id]").forEach(e => e.removeAttribute("id")); src.querySelectorAll("script").forEach(e => e.remove());
-  // keep every box at its real size so the copy lines up exactly with the page
-  src.querySelectorAll("video,iframe").forEach(e => { e.style.visibility = "hidden"; e.removeAttribute("src"); });
-  src.querySelectorAll("input,textarea,select,button,a").forEach(e => { e.tabIndex = -1; });
-  src.querySelectorAll("img").forEach(e => { e.loading = "eager"; e.decoding = "sync"; });
-  src.style.cssText = "position:absolute;top:0;width:" + m.clientWidth + "px;padding:" + cs.padding + ";box-sizing:border-box;margin:0;height:auto;max-height:none;overflow:visible;transform-origin:0 0";
-  RF.els.forEach(o => {
-    const r = rfRect(o.el), H = o.el.offsetHeight; o.top = r.top; o.left = r.left; o.H = H; o.zones = rfZones(H);
-    const frag = document.createDocumentFragment(); o.clones = [];
-    o.zones.forEach(([y0, y1]) => {
-      const st = document.createElement("div"); st.className = "rfs"; st.style.cssText = "top:" + y0 + "px;height:" + (y1 - y0) + "px";
-      const off = document.createElement("div"); off.className = "rfo"; off.style.top = -y0 + "px";
-      const c = src.cloneNode(true); c.style.left = (mr.left - r.left) + "px"; off.appendChild(c); st.appendChild(off); frag.appendChild(st); o.clones.push(c);
-    });
-    o.box.replaceChildren(frag);
-    o.box.querySelectorAll("[data-rfx]").forEach(e => { e.scrollLeft = sx[+e.dataset.rfx] || 0; });
-    const oc = m.querySelectorAll("canvas"), cc = o.box.querySelectorAll(".rfm canvas");
-    cc.forEach((c, i) => { const s0 = oc[i % (oc.length || 1)]; if (!s0 || !s0.width) return; try { c.getContext("2d").drawImage(s0, 0, 0); } catch (_) {} });
-  });
-  m.querySelectorAll("[data-rfx]").forEach(e => e.removeAttribute("data-rfx"));
-  $("#tabs").classList.remove("rfstale");
-  rfMove();
-}
-function rfMove() {
-  if (!RF.m || !RF.els) return; if (RF.chk !== 1) { RF.chk = 1; requestAnimationFrame(() => { RF.chk = 0; rfPos(); }); } const y = $("#main").scrollTop;
-  RF.els.forEach(o => {
-    if (!o.clones) return;
-    o.zones.forEach(([, , a, b], i) => {
-      const T = (RF.m.top - y - o.top - a) / b;
-      o.clones[i].style.transform = "translate(0," + T.toFixed(2) + "px) scale(1," + (1 / b).toFixed(4) + ")";
-    });
-  });
-}
 // glass buttons swell the moment a finger lands, and spring back when it lifts
 (function glassPress() {
-  const SEL = ".head .ib,.navr .ib,.b3home,#tabs .tyou"; let cur = null;
+  const SEL = ".head .ib,.navr .ib,.b3home"; let cur = null;
   const off = () => { if (cur) { const c = cur; cur = null; setTimeout(() => c.classList.remove("pr"), 90); } };
   document.addEventListener("pointerdown", e => { const b = e.target.closest && e.target.closest(SEL); if (!b || b.disabled) return; off(); cur = b; b.classList.add("pr"); }, true);
   ["pointerup", "pointercancel"].forEach(t => document.addEventListener(t, off, true));
@@ -2406,7 +2315,7 @@ document.addEventListener("visibilitychange", async () => {
 });
 async function boot() {
   try { await coreBoot(); } catch (e) { bootDone(); $("#main").innerHTML = '<div class="head"><div class="title">NitFit</div></div><p class="hint" style="padding:20px">NitFit could not open its storage. Close it and open it again.</p>'; return; }
-  applyTheme(); paintAvatar(); if (typeof n4boot === "function") n4boot(); render(); bindCompact($("#main")); tabsGlass();
+  applyTheme(); if (typeof n4boot === "function") n4boot(); render(); bindCompact($("#main")); tabsGlass();
   requestAnimationFrame(bootDone);
   try { const r = JSON.parse(localStorage.getItem("nitfit:rest") || "null"); if (r && r.end > Date.now()) { REST = r; restIv = setInterval(paintRest, 250); } } catch (_) {}
   if (activeSession()) { PAGE = { kind: "log" }; renderPage(); }
