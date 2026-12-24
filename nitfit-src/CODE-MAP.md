@@ -416,7 +416,7 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
 - **Going back puts the same page back** (home/stack.js), it is not drawn again: no blinking pictures, no jump. The page under the finger is that same page. If something was logged in between, it is drawn new.
 - **Neck**: its own pictures in assets/n1 (tools/home-builder/neck_imgs.py), only the neck is lit.
 - Training score page: no week number inside, the calories scale grows (`n4move`), 12 AM to 6 PM, calendar sizes measured again. Weigh-in page: no calendar and share button. Averages say their unit ("15.7 a week").
-- One workout (`vWLog`): no coloured light behind the page.
+- One workout (`vWLog`): no coloured light behind the page. The sun or the moon of the hour he trained stands behind the body (`wlSky`): left before noon, right after, between the two figures around noon on upper body days. Never behind a head or between the legs, its light ends close to it.
 
 ## 15.51 (24 Dec 2026, the sky is back on Home)
 - **KEEP THE SKY ON THE HOME WEIGH-IN CARD.** Sun by day, sunset, then the real moon phase and stars at night (`N6CARD.weighin`, `n6sky("card")`). It is Nit's wish ("unique selling point of our app") and must stay: 15.50 took it off and he asked for it back the same day. No weather and no week bars on this card. The code is the 15.49 code, unchanged.
