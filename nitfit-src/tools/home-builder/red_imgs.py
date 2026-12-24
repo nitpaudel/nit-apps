@@ -35,5 +35,4 @@ if __name__ == '__main__':
             s = np.asarray(im.resize((75, 154), Image.BOX)).astype(float); w = s > np.maximum(best, 40); hit[w] = n + 1; best[w] = s[w]
         out[v] = '/'.join(''.join('.' if c == 0 else string.ascii_lowercase[c - 1] for c in r) for r in hit)
     rle = lambda s: __import__('re').sub(r'(.)\1{2,}', lambda m: m.group(1) + str(len(m.group(0))), s)
-    open('home/dash6map.js', 'w').write('// made by tools/home-builder/red_imgs.py: which muscle is under a finger, 75 x 154 squares a side ("a7" = a seven times)\n'
-        + 'const N6HIT = ' + __import__('json').dumps(dict(k=list(K), front=rle(out['front']), back=rle(out['back'])), separators=(',', ':')) + ';\n')
+    # 15.48: the touch map (home/dash6map.js) is gone, nobody taps a muscle on the body any more

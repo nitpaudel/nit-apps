@@ -329,7 +329,7 @@ img.w7-art.w7-artl{right:-20px;top:-30px;height:560px;
 .n4 .n4-ch .n4-mk{inset:0;z-index:3;pointer-events:none}
 .n4 .n4-ch .n4-sl{position:absolute;top:0;width:1px;margin-left:-.5px;background:rgba(235,235,245,.45)}
 .n4 .n4-ch .n4-sd{position:absolute;width:13px;height:13px;margin:0 0 -6.5px -6.5px;box-sizing:border-box;border-radius:50%;background:var(--c);border:2.5px solid #000}
-.n4 .n4-ch .n4-sa{width:11px;height:11px;margin:0 0 -5.5px -5.5px;background:#E5E5EA;border-width:2px}
+.n4 .n4-ch .n4-sa{width:11px;height:11px;margin:0 0 -5.5px -5.5px;background:var(--av,#F2F3F7);border-width:2px}
 .n4 .n4-ch.n4-avg .n4-bars em.n4-sel{background:linear-gradient(to bottom,color-mix(in oklab,var(--c) 70%,var(--hi,#fff)) 0%,var(--c) 72%);transition:background 0s}
 .n4 .n4-ch.n4-avg .n4-bars em.n4-sel::after{opacity:0;transition:none}
 .n4 a.n4-li .n4-m span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}

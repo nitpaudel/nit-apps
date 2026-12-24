@@ -1120,7 +1120,7 @@ function brainTrump(items, minutes, weak) {
 
 
 // ---------- NitFit core: storage, events, state, GitHub sync ----------
-const APP_VERSION = "15.47";
+const APP_VERSION = "15.48";
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
 const today = () => dstr(new Date());
@@ -3856,9 +3856,24 @@ function n4fmt(v) { if (v == null) return ""; const p = (Math.round(v * 10) / 10
 const n4axis = v => v >= 1000 ? (v / 1000) + "k" : n4fmt(v);
 // 15.37: what a graph needs before a finger can glide on it, and the marks under the finger, like the Strength graph:
 // a thin line through the picked point (it stops on top of a bar), a dot on a line graph, and a grey dot on the Average line
+// 15.48 (Nit: "some is bigger, some is smaller"): every column of a graph is the same width. 6M and Y are whole calendar months up to
+// this one, side by side, and a week stands at its real place inside its month: g = the weeks (their days), xs = where each one stands (0 to 1),
+// xl and vl = the letters and lines, now = where today is. M is 30 days in five columns of six days.
+function n4months(nm, mon) {
+  const T = typeof N4REAL === "string" ? N4REAL : N4TODAY, t = n4dt(T), y = t.getFullYear(), m = t.getMonth(), iso = (a, b) => { const d = new Date(a, b, 1, 12); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+  const ms = [...Array(nm)].map((_, i) => iso(y, m - nm + 1 + i)), first = ms[0] + "-01", dim = k => new Date(+k.slice(0, 4), +k.slice(5), 0).getDate(), g = [], xs = [];
+  for (let w = n4add(first, -((n4dt(first).getDay() + 7 - mon) % 7)), left = []; w <= T; w = n4add(w, 7)) {
+    const ds = [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d >= first), mid = n4add(w, 3); if (mid < first) { left = ds; continue; }
+    const mi = Math.min(nm - 1, Math.max(0, ms.indexOf(mid.slice(0, 7)) < 0 ? nm - 1 : ms.indexOf(mid.slice(0, 7)))), inM = mid.slice(0, 7) === ms[mi], day = inM ? +mid.slice(8) : dim(ms[mi]), j = Math.ceil(day / 7) - 1, d0 = (day - 1) % 7 + 1, k = Math.floor((dim(ms[mi]) - d0) / 7) + 1;
+    g.push(left.concat(ds)); xs.push((mi + (Math.min(j, k - 1) + .5) / k) / nm); left = [];
+  }
+  return { g, xs, ms, from: first, now: (nm - 1 + +T.slice(8) / dim(ms[nm - 1])) / nm, xl: ms.map((q, i) => ({ x: i / nm, t: N4MON[+q.slice(5) - 1][0] })), vl: [...Array(nm + 1)].map((_, i) => i / nm) };
+}
+const n4five = mo => ({ vl: [0, .2, .4, .6, .8, 1], xl: [0, 6, 12, 18, 24].map(i => ({ x: i / 30, t: String(n4dt(mo[i]).getDate()) })) });
+const n4at = (r, i) => r.xs ? r.xs[i] : (i + .5) / r.bars.length;   // the middle of bar or point i, from 0 to 1
 const n4can = r => !!(r.tips && r.kind === "bars" && r.bars.some(v => v));
 function n4marks(r, i, avgOn) {
-  const n = r.bars.length, b0 = r.min || 0, top = r.max - b0, v = r.bars[i], x = ((i + .5) / n * 100).toFixed(3) + "%", y = u => Math.max(0, (u - b0) / top * 100).toFixed(3) + "%";
+  const n = r.bars.length, b0 = r.min || 0, top = r.max - b0, v = r.bars[i], x = (n4at(r, i) * 100).toFixed(3) + "%", y = u => Math.max(0, (u - b0) / top * 100).toFixed(3) + "%";
   return '<i class="n4-sl" style="left:' + x + ";bottom:" + (r.line ? "0" : y(v)) + '"></i>'
     + (r.line ? '<i class="n4-sd" style="left:' + x + ";bottom:" + y(v) + '"></i>' : "")
     + (r.line && avgOn && r.av && r.av[i] ? '<i class="n4-sd n4-sa" style="left:' + x + ";bottom:" + y(r.av[i]) + '"></i>' : "");
@@ -3874,11 +3889,11 @@ function n4bars(r, avgOn, pick) {
   if (r.line) h += n4line(r, n, b0, top, pick);
   else if (r.dots) r.bars.forEach((v, i) => { if (!v) return; const lo = r.lo[i], hi = r.hi[i];
     // weight, like Apple Health: a dot for one weigh-in, a soft capsule from lowest to highest for many
-    h += '<em data-i="' + i + '" class="n4-dot' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:calc(" + ((lo - b0) / top * 100) + "% - 4px);height:calc(" + ((hi - lo) / top * 100) + '% + 8px)"></em>'; });
-  else r.bars.forEach((v, i) => { if (!v) return; const w = bw / n * 100, l = (i + (1 - bw) / 2) / n * 100;
+    h += '<em data-i="' + i + '" class="n4-dot' + (i === pick ? " n4-sel" : "") + '" style="left:' + (n4at(r, i) * 100) + "%;bottom:calc(" + ((lo - b0) / top * 100) + "% - 4px);height:calc(" + ((hi - lo) / top * 100) + '% + 8px)"></em>'; });
+  else r.bars.forEach((v, i) => { if (!v) return; const w = bw / n * 100, l = n4at(r, i) * 100 - w / 2;
     h += '<em data-i="' + i + '"' + (i === pick ? ' class="n4-sel"' : "") + ' style="left:' + l + "%;width:" + w + "%;height:" + Math.max(.6, (v - b0) / top * 100) + '%"></em>'; });
   h += "</div>";
-  if (r.avg && !r.line) { const f = r.avg.from || 0, l = (f + (1 - bw) / 2) / n * 100;
+  if (r.avg && !r.line) { const f = r.avg.from || 0, l = (n4at(r, f) - bw / n / 2) * 100;
     h += '<span class="n4-av" style="bottom:' + ((r.avg.v - b0) / top * 100) + "%;left:" + l + '%"><b>' + r.avg.text + "</b></span>"; }
   if (r.empty) h += '<div class="n4-empty">' + r.empty + "</div>";
   h += '<div class="n4-mk">' + (pick != null && !avgOn ? n4marks(r, pick, false) : "") + "</div>";
@@ -3904,11 +3919,11 @@ function n4smooth(P) {
 }
 // a real line graph, no dots or rings on it (15.40, Nit); the Average curve draws in from the left
 function n4line(r, n, b0, top, pick) {
-  const X = i => i / n * 1000, Y = v => (1 - (v - b0) / top) * 1000, cy = r.cy;
-  const P = [], A = [], at = []; r.bars.forEach((v, i) => { if (v) { P.push([X(cy ? Math.min(i + .5, cy.to) : i + .5), Y(v)]); at.push(i); if (r.av) A.push([P[P.length - 1][0], Y(r.av[i])]); } });
+  const cy = r.cy, now = cy ? (r.now != null ? r.now : cy.to / n) * 1000 : 0, X = i => { const x = n4at(r, i) * 1000; return cy ? Math.min(x, now) : x; }, Y = v => (1 - (v - b0) / top) * 1000;
+  const P = [], A = [], at = []; r.bars.forEach((v, i) => { if (v) { P.push([X(i), Y(v)]); at.push(i); if (r.av) A.push([P[P.length - 1][0], Y(r.av[i])]); } });
   // 15.42 (Nit, 24 Dec): Scale weight runs to today on every range as one solid line. Over days with no weigh-in the last weight simply carries on
-  if (cy && cy.v && (!at.length || at[0] > 0) && cy.pre) { const q = [X(Math.min(.5, cy.to)), Y(cy.pre)]; P.unshift(q); if (A.length) A.unshift([q[0], A[0][1]]); }
-  if (cy && cy.v && P.length && X(cy.to) - P[P.length - 1][0] > 1) { P.push([X(cy.to), P[P.length - 1][1]]); if (A.length) A.push([X(cy.to), A[A.length - 1][1]]); }
+  if (cy && cy.v && (!at.length || at[0] > 0) && cy.pre) { const q = [X(0), Y(cy.pre)]; P.unshift(q); if (A.length) A.unshift([q[0], A[0][1]]); }
+  if (cy && cy.v && P.length && now - P[P.length - 1][0] > 1) { P.push([now, P[P.length - 1][1]]); if (A.length) A.push([now, A[A.length - 1][1]]); }
   const one = P.length === 1; if (one) { const [x, y] = P[0]; P.unshift([Math.max(0, x - 70), y]); }   // 15.40: a single value is a short flat line
   let h = "";
   if (r.fill && at.length > 1) h += '<svg class="n4-lg n4-lf" viewBox="0 0 1000 1000" preserveAspectRatio="none"><defs><linearGradient id="n4lf" x1="0" y1="' + Math.min(...P.map(q => q[1])).toFixed(0) + '" x2="0" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--c)" stop-opacity=".28"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' + n4smooth(P) + " L" + P[P.length - 1][0] + " 1000 L" + P[0][0] + ' 1000 Z"/></svg>';   // 15.38: soft fill under the line, like the graph in Apple's new Health app
@@ -3923,8 +3938,10 @@ const n4rng = (k, st) => { const R = N4P[k].i.ranges, d = st.r === "D" && n4pday
 function n4head(cfg, r, i, avgOn) {
   let u = r.unit === undefined ? cfg.unit : r.unit, lbl = r.label, val = r.value; const f = r.fv || n4fmt;
   if (i != null) { lbl = r.tips[i]; val = f(r.bars[i]); if (r.pu) u = r.pu;   // 14.5: Workouts bars are minutes (or hours), the heading counts workouts
-    if (avgOn && r.line && r.av && r.av[i]) lbl += " · Average " + f(r.av[i]); }
+  }
   if (val === "1" && u && /s$/.test(u)) u = u.slice(0, -1);
+  const la = avgOn && r.line && r.av ? r.av.filter(Boolean).pop() : 0;   // 15.48: with Average on, its number stands on the right in the colour of its line
+  if (la) return "<div class=\"n4-hd2 n4-hda\"><span>Average</span><b>" + f(i != null && r.av[i] ? r.av[i] : la) + (u ? "<small>" + u + "</small>" : "") + "</b></div><span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
   const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : "";   // 15.46: what the bars show, when that is not what is counted
   return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
@@ -3933,7 +3950,7 @@ function n4inner(k) {
   const cfg = N4P[k].i, st = n4st(k), r = n4rng(k, st);
   const canAvg = !!r.avg && (cfg.avgRanges || []).indexOf(st.r) >= 0; if (!canAvg) st.avg = false;
   if (st.avg || st.pick == null || !n4can(r) || !r.bars[st.pick]) st.pick = null;
-  let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + n4head(cfg, r, st.pick, false) + "</div>";
+  let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + n4head(cfg, r, st.pick, st.avg) + "</div>";
   h += '<div id="n4viz">' + (r.kind === "html" ? r.html : n4bars(r, st.avg, st.pick)) + "</div>";
   h += '<div id="n4pill">' + (canAvg ? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">Average</button>'
     : (r.pill !== undefined ? r.pill : (cfg.avgRanges && cfg.avgRanges.length ? '<div class="n4-pill n4-off">Average</div>' : ""))) + "</div>";
@@ -4000,15 +4017,15 @@ ACT.n4avg = () => {
   const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); st.avg = !st.avg; haptic();
   const ch = $("#n4in .n4-ch"), pill = $("#n4in .n4-pill"), hadPick = st.pick != null; st.pick = null;
   if (!ch || !pill || hadPick) return n4redraw();
-  ch.classList.toggle("n4-avg", st.avg); pill.classList.toggle("n4-on", st.avg);
+  ch.classList.toggle("n4-avg", st.avg); pill.classList.toggle("n4-on", st.avg); const hd = $("#n4in .n4-hd"); if (hd) hd.innerHTML = n4head(N4P[k].i, n4rng(k, st), null, st.avg);
 };
 // 15.37 (Nit, 23 Dec): glide a finger along any graph, the same feel as the Strength graph. The number and the date follow
 // the finger live, jumping between days that have something (empty days are skipped); let go and the total comes back.
 // It works with Average on too. A quick tap still picks a bar and keeps it. Up and down still scrolls the page (pan-y).
 let N4G = null;
 function n4gAt(pl, r, x) {
-  const rc = pl.getBoundingClientRect(), p = (x - rc.left) / rc.width * r.bars.length; let k = -1, d = 1e9;
-  r.bars.forEach((v, i) => { const q = Math.abs(i + .5 - p); if (v && q < d) { d = q; k = i; } }); return k;
+  const rc = pl.getBoundingClientRect(), p = (x - rc.left) / rc.width; let k = -1, d = 1e9;
+  r.bars.forEach((v, i) => { const q = Math.abs(n4at(r, i) - p); if (v && q < d) { d = q; k = i; } }); return k;
 }
 function n4gShow(i) {
   const box = $("#n4in"), k = PAGE && PAGE.kind; if (!N4G || !box || N4G.k !== k || !N4P[k] || !N4P[k].i) return;
@@ -4539,7 +4556,7 @@ function n4xBuild(k) {
   const wd = [...Array(7)].map((_, i) => n4add(wk0, i));
   R.W = slot(wd.map(day), wd.map(fmtD), wd.map((d, i) => ({ x: i / 7, t: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i], on: d === N4TODAY })), [...Array(8)].map((_, i) => i / 7), .62);
   const md = [...Array(30)].map((_, i) => n4add(N4TODAY, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === n4wsd() ? i : -1).filter(i => i >= 0);
-  R.M = slot(md.map(day), md.map(fmtD), mon.map(i => ({ x: i / 30, t: String(n4dt(md[i]).getDate()) })), mon.map(i => i / 30).concat([1]), .66);
+  R.M = slot(md.map(day), md.map(fmtD), n4five(md).xl, n4five(md).vl, .66);
   const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));
   const w6 = weeks(26, wk0), f6 = w6.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w6[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0);
   R["6M"] = slot(w6, w6.map(w => "Week of " + fmtD(w[0]).slice(4)), f6.map(i => ({ x: i / 26, t: N4MON[n4dt(w6[i][6]).getMonth()][0] })), f6.map(i => i / 26).concat([1]), .66);
@@ -4770,7 +4787,7 @@ function n4card(id, c) {
   const card = (k, act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + (sub ? '<span class="n4-cs">' + sub + "</span>" : "") + inner + "</a>";
   if (id.startsWith("m-")) {
     const k = id.slice(2), n = n4fmt(n4musWk(k));
-    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "Sets this week", '<img class="n4-bodyc" src="r6/c-' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
+    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "This week", '<img class="n4-bodyc" src="r6/c-' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
   }
   if (id.startsWith("b-")) {
     const m = c.meas.find(x => x.id === id.slice(2)); if (!m) return "";
@@ -5783,14 +5800,13 @@ function lvRange(kind, bars, bw, vl, xl, tips, value, extra) {
   const mx = lvNice(Math.max(1, ...bars) * 1.12);
   return Object.assign({ kind: "bars", label: "Total", value: n4fmt(value), bars, max: mx, ticks: [0, mx / 2, mx], bw, vl, xl, tips }, extra || {});
 }
-const lvThin = (v, j, a) => !(j === 0 && a[1] != null && a[1] - v < 3);   // 15.40: 6M, a month with under 3 weeks at the left edge gets no letter, or two letters touch
 function lvBuckets(mon) {
   const T = N4REAL, td = n4dt(T), w0 = n4add(T, -((td.getDay() + 7 - mon) % 7));
   const week = [...Array(7)].map((_, i) => n4add(w0, i));
   const month = [...Array(30)].map((_, i) => n4add(T, i - 29));
-  const wk26 = [...Array(26)].map((_, i) => n4add(w0, (i - 25) * 7));
+  const six = n4months(6, mon);
   const y = td.getFullYear(), yr = [...Array(12)].map((_, i) => y + "-" + String(i + 1).padStart(2, "0"));
-  return { T, week, month, wk26, yr };
+  return { T, week, month, six, yr };
 }
 // minutes as Apple writes them: 43MIN, 3HR 24MIN, 142HR
 const n4hm = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h >= 100 ? n4fmt(Math.round(m / 60)) + "<small>hr</small>" : (h ? h + "<small>hr</small>" : "") + (r || !h ? (h ? " " : "") + r + "<small>min</small>" : ""); };
@@ -5816,17 +5832,16 @@ function lvPage(key, unit, dayV, headOf, opts) {
       B.week.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), B.week.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]),
       heads(B.week.filter(d => d <= T)),
       Object.assign(tm(B.week.filter(d => d <= T)), { avg: avg(wv, "Daily average", "min", Math.max(0, B.week.findIndex(d => d >= first)), B.week.indexOf(T) + 1) }, o.pu ? { pu: "min" } : {}));   // 15.37: Average works on W too
-    // M: the last 30 days, a line at the start of each week
-    const mb = B.month.map(dayV), ws = B.month.map((d, i) => n4dt(d).getDay() === mon ? i : -1).filter(i => i >= 0);
-    R["M" + sfx] = lvRange("M", mb, .66, ws.map(i => i / 30).concat([1]), ws.map(i => ({ x: i / 30, t: String(n4dt(B.month[i]).getDate()) })),
+    // M: the last 30 days
+    const mb = B.month.map(dayV), five = n4five(B.month);
+    R["M" + sfx] = lvRange("M", mb, .66, five.vl, five.xl,
       B.month.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), heads(B.month),
       Object.assign(tm(B.month), { avg: avg(mb, "Daily average", "min") }, o.pu ? { pu: "min" } : {}));
-    // 6M: 26 weeks
-    const wb = B.wk26.map(w => { const ds = [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d <= T); const v = sum(ds); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
-    const mStart = B.wk26.map((w, i) => (i === 0 || n4dt(w).getMonth() !== n4dt(B.wk26[i - 1]).getMonth()) ? i : -1).filter(i => i >= 0).filter(lvThin);
-    R["6M" + sfx] = lvRange("6M", wb, .66, mStart.map(i => i / 26).concat([1]), mStart.map(i => ({ x: i / 26, t: N4MON[n4dt(B.wk26[i]).getMonth()][0] })),
-      B.wk26.map(w => "Week of " + n4dt(w).getDate() + " " + LV_MAB[n4dt(w).getMonth()]), heads(B.wk26.flatMap(w => [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d <= T))),
-      Object.assign(tm(B.wk26.flatMap(w => [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d <= T))), { avg: avg(wb, "Weekly average", o.hours ? "hr" : "") }, o.hours ? { pu: "hr" } : {}));
+    // 6M: this month and the five before it, week by week
+    const G = B.six, wb = G.g.map(q => { const ds = q.filter(d => d <= T); const v = sum(ds); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
+    R["6M" + sfx] = lvRange("6M", wb, .66, G.vl, G.xl,
+      G.g.map(q => "Week of " + n4dt(q[0]).getDate() + " " + LV_MAB[n4dt(q[0]).getMonth()]), heads(G.g.flat().filter(d => d <= T)),
+      Object.assign(tm(G.g.flat().filter(d => d <= T)), { xs: G.xs, avg: avg(wb, "Weekly average", o.hours ? "hr" : "") }, o.hours ? { pu: "hr" } : {}));
     if (!mon) {
       const yd = m => Object.keys(D).filter(d => d.slice(0, 7) === m);
       const yb = B.yr.map(m => { const v = sum(yd(m)); return o.hours ? Math.round(v / 60 * 100) / 100 : v; });
@@ -5864,7 +5879,7 @@ function lvRangeDays(r) {
   if (r === "D") return [T];
   if (r === "W") { const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)); return [...Array(7)].map((_, i) => n4add(w0, i)).filter(d => d <= T); }
   if (r === "M") return [...Array(30)].map((_, i) => n4add(T, i - 29));
-  if (r === "6M") { const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)), out = []; for (let d = n4add(w0, -175); d <= T; d = n4add(d, 1)) out.push(d); return out; }   // the same 26 weeks as the graph
+  if (r === "6M") { return n4months(6, mon).g.flat().filter(d => d <= T); }   // the same six months as the graph
   return Object.keys(LV_D).filter(d => d.slice(0, 4) === T.slice(0, 4));
 }
 const LV_TITLE = { D: "Today", W: "This week", M: "Last 30 days", "6M": "Last 6 months", Y: "This year" };
@@ -5977,10 +5992,9 @@ function lvScale() {
   const mean = ds => { const v = ds.map(d => m[d]).filter(x => x != null); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : 0; };
   const w0 = n4add(T, -((td.getDay() + 7 - mon) % 7)), wk = [...Array(7)].map((_, i) => n4add(T, i - 6));   // 15.38: W is the last 7 days, so a new week never starts empty
   const W = mk(wk.map(d => d > T ? 0 : (m[d] || 0)), wk.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), [...Array(8)].map((_, i) => i / 7), wk.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), wk[0], 7);
-  const mo = [...Array(30)].map((_, i) => n4add(T, i - 29)), ws = mo.map((d, i) => n4dt(d).getDay() === mon ? i : -1).filter(i => i >= 0);
-  const M = mk(mo.map(d => m[d] || 0), ws.map(i => ({ x: i / 30, t: String(n4dt(mo[i]).getDate()) })), ws.map(i => i / 30).concat([1]), mo.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), mo[0], 30);
-  const wk26 = [...Array(26)].map((_, i) => n4add(w0, (i - 25) * 7)), ms = wk26.map((w, i) => (i === 0 || n4dt(w).getMonth() !== n4dt(wk26[i - 1]).getMonth()) ? i : -1).filter(i => i >= 0).filter(lvThin);
-  const H = mk(wk26.map(w => mean([...Array(7)].map((_, k) => n4add(w, k)))), ms.map(i => ({ x: i / 26, t: N4MON[n4dt(wk26[i]).getMonth()][0] })), ms.map(i => i / 26).concat([1]), wk26.map(w => "Week of " + n4dt(w).getDate() + " " + LV_MAB[n4dt(w).getMonth()]), wk26[0], 25 + (daysBetween(w0, T) + 1) / 7);
+  const mo = [...Array(30)].map((_, i) => n4add(T, i - 29));
+  const M = mk(mo.map(d => m[d] || 0), n4five(mo).xl, n4five(mo).vl, mo.map(d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()]), mo[0], 30);
+  const G = n4months(6, mon), H = Object.assign(mk(G.g.map(mean), G.xl, G.vl, G.g.map(q => "Week of " + n4dt(q[0]).getDate() + " " + LV_MAB[n4dt(q[0]).getMonth()]), G.from, G.g.length), { xs: G.xs, now: G.now });
   const yr = [...Array(12)].map((_, i) => td.getFullYear() + "-" + String(i + 1).padStart(2, "0"));
   const Y = mk(yr.map(y => mean(keys.filter(k => k.slice(0, 7) === y))), yr.map((y, i) => ({ x: i / 12, t: N4MON[i][0] })), [...Array(13)].map((_, i) => i / 12), yr.map((y, i) => N4MON[i].slice(0, 3) + " " + td.getFullYear()), yr[0] + "-01", td.getMonth() + td.getDate() / new Date(td.getFullYear(), td.getMonth() + 1, 0).getDate());
   Object.assign(R, { W, M, "6M": H, Y }); ["W", "M", "6M"].forEach(k => { R[k + "_m"] = R[k]; });
@@ -7439,14 +7453,10 @@ function iwN4Build(key) {
   const wd = [...Array(7)].map((_, i) => n4add(wk0, i)), wdn = wd.map(d => N4WD[n4dt(d).getDay()].slice(0, 3));
   R.W = slot(wd.map(day), wd.map((d, i) => ({ x: i / 7, t: wdn[i], on: d === T })), [...Array(8)].map((_, i) => i / 7));
   R.W._list = hist.filter(x => x.d >= n4add(T, -6));   // 15.37: the graph is the last 7 days (block below), so its list is too
-  const md = [...Array(30)].map((_, i) => n4add(T, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === n4wsd() ? i : -1).filter(i => i >= 0);
-  R.M = slot(md.map(day), mon.map(i => ({ x: i / 30, t: String(n4dt(md[i]).getDate()) })), mon.map(i => i / 30).concat([1]));
-  const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));
-  const w6 = weeks(26, wk0), f6 = w6.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w6[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0).filter((v, j, a) => !(j === 0 && a[1] != null && a[1] - v < 2));
-  R["6M"] = slot(w6, f6.map(i => ({ x: i / 26, t: N4MON[n4dt(w6[i][6]).getMonth()][0] })), f6.map(i => i / 26).concat([1]));
-  const thin = a => a.filter((v, j) => !(j === 0 && a[1] != null && a[1] - v < 3));
-  const y0 = iwDT(T), w52 = weeks(52, wk0), fy = thin(w52.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w52[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0));
-  R.Y = slot(w52, fy.map(i => ({ x: i / 52, t: N4MON[n4dt(w52[i][6]).getMonth()][0] })), fy.map(i => i / 52).concat([1]));
+  const md = [...Array(30)].map((_, i) => n4add(T, i - 29));
+  R.M = slot(md.map(day), n4five(md).xl, n4five(md).vl);
+  const s6 = n4months(6, n4wsd()), s12 = n4months(12, n4wsd());   // 15.48: whole months, all the same width
+  R["6M"] = Object.assign(slot(s6.g, s6.xl, s6.vl), { xs: s6.xs }); R.Y = Object.assign(slot(s12.g, s12.xl, s12.vl), { xs: s12.xs });
   const bl = {}; RK.forEach(r => { bl[r] = below(R[r]._list); delete R[r]._list; });
   N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: ["W", "M", "6M", "Y"], below: bl, def: "M", rk: RK } };
 }
@@ -8218,11 +8228,17 @@ function wlBodies(s) {
 // 15.45 (Nit, 24 Dec: "since I know that I need to click, I can click... could have been way more better"): nothing hides behind a tap any
 // more. Every set stands there with its weight and reps, the best one in the page's colour. The whole card, with Apple's round
 // arrow, opens that exercise.
+// 15.48 (Nit): every box has the same size and stands under the one above it, three to a row. With more than three sets three show, his best
+// one always among them, and the small "+2 sets" beside the name opens the others in place
+function wlShown(L, x) { if (L.length <= 3) return L.map(() => true); const b = L.findIndex(z => z.id === x.top.id); return L.map((_, i) => b > 2 ? i < 2 || i === b : i < 3); }
 function wlSets(L, e, x) {
-  return '<span class="wl-ss' + (L.length > 4 ? " mn" : "") + '">' + L.map(z => {
-    const r = (z.reps || 0) + (z.p ? "+" + z.p : ""), kg = z.kg && e.eq !== "bw", t = z.id === x.top.id && (L.length > 1 || x.pr);
-    return "<i" + (t ? ' class="t"' : "") + "><b>" + (kg ? fmtKg(z.kg) + "<small>kg</small>" : r) + "</b><span>" + (kg ? r + (e.t ? " sec" : r === "1" ? " rep" : " reps") : e.t ? "sec" : r === "1" ? "rep" : "reps") + "</span></i>"; }).join("") + "</span>";
+  const on = wlShown(L, x);
+  return '<span class="wl-ss">' + L.map((z, i) => {
+    const r = (z.reps || 0) + (z.p ? "+" + z.p : ""), kg = z.kg && e.eq !== "bw", t = z.id === x.top.id && (L.length > 1 || x.pr), c = (t ? "t" : "") + (on[i] ? "" : " h");
+    return "<i" + (c ? ' class="' + c.trim() + '"' : "") + "><b>" + (kg ? fmtKg(z.kg) + "<small>kg</small>" : r) + "</b><span>" + (kg ? r + (e.t ? " sec" : r === "1" ? " rep" : " reps") : e.t ? "sec" : r === "1" ? "rep" : "reps") + "</span></i>"; }).join("") + "</span>";
 }
+const wlMoreT = n => "+" + n + (n === 1 ? " set" : " sets"), wlMore = L => L.length > 3 ? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + wlMoreT(L.length - 3) + "</span>" : "";
+ACT.wlmore = el => { const x = el.closest(".wl-x"), o = x.classList.toggle("op"); haptic(); el.textContent = o ? "Less" : wlMoreT(+el.dataset.n); };
 function vWLog(id) {
   const s = S.sessions[id]; if (!s) return "";
   const kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, D = iwSumData(s), dt = iwDT(s.d), B = wlBodies(s), by = {};
@@ -8235,7 +8251,7 @@ function vWLog(id) {
     + '<div class="wl-n">' + num("Workout time", sesMins(s), "min") + (D.vol ? num("Volume", iwNum(D.vol), "kg") : num("Reps", iwNum(D.reps), "")) + num("Sets", D.sets, "") + num("Exercises", list.length, "") + '</div><h2 class="wl-h2">Exercises</h2><div class="wl-l">';
   list.forEach(x => {
     const L = by[x.id].sort((a, b) => a.idx - b.idx), e = getEx(x.id) || {};
-    h += '<button class="wl-x" data-a="n4exd" data-k="' + kind + '" data-x="' + esc(x.n) + '"><span class="wl-r"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + N4CHV + "</span>" + wlSets(L, e, x) + "</button>";
+    h += '<button class="wl-x" data-a="n4exd" data-k="' + kind + '" data-x="' + esc(x.n) + '"><span class="wl-r"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + wlMore(L) + N4CHV + "</span>" + wlSets(L, e, x) + "</button>";
   });
   return h + '</div><div class="w23-end"></div></div>';
 }
@@ -8307,14 +8323,11 @@ if (!NF_DEMO) {
     return IWSTR && IWSTR.V.every(v => !v) ? h.replace('class="iw-card iw-str', 'class="iw-card iw-str st0') : h; }; }
 }
 
-// made by tools/home-builder/red_imgs.py: which muscle is under a finger, 75 x 154 squares a side ("a7" = a seven times)
-const N6HIT = {"k":["chest","biceps","triceps","frontdelts","sidedelts","reardelts","lats","upperback","traps","abs","forearms","quads","hams","glutes","calves"],"front":".75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.32i.8ii.32/.31ii.8i3.31/.29i5.6i5.30/.27i7.6i7.28/.25i10.5i9.26/.24i11.4i11.25/.23i12.4i12.24/.19e3d5a10.a9d6ee.20/.18e3d6a21d6ee.19/.18e3d5a22d6e3.18/.17e4d4a24d5e3.18/.17e4d4a25d4e4.17/.16e5d3a26d4e4.17/.16e5d3a26d4e4.17/.16e5d3a26d4e4.17/.16e6dda26d3e5.17/.16e6b3a26bbe5.17/.16e5b4a26b4e3.17/.17e3b5a12.a12b5e3.17/.17eeb6a11jja11.b5e3.17/.17eeb6..a5j8a8.b7e.18/.18b7.4aj14aa.4b6e.18/.18b7.5j15.4b8.18/.17b8.5j15.4b8.18/.17b8.5j15.4b8.18/.17b7.6j15.5b7.18/.17b7.6j14.6b7.18/.15kkb7.6j14.7b6.k.16/.15kkb6.7j14.7b6kk.16/.15k3b5.7j14.8b5k3.15/.14k4b4.9j13.8b4k4.15/.13k6bkk.9j13.9kbk6.14/.13k9.8j14.9k8.14/.12k10.9j13.9k9.13/.12k10.9j13.9k9.13/.12k9.10j13.9k10.12/.11k10.10j13.9k10.12/.11k10.10j13.9k10.12/.11k10.10j12.11k9.12/.11k10.10j12.11k9.12/.11k9.11j12.11k9.12/.11k8.12j12.12k8.12/.11k8.8l.4j11.3ll.8k7.12/.11k7.9ll.3j11..l3.8k7.12/.11k6.9l4..j11..l3.9k7.11/.10k7.9l5.j11l6.9k6.11/.10k6.10l5.j10.l6.9k6.11/.10k6.10l5..j9.l6.10k6.10/.9k6.10l6..j8..l6.10k6.10/.10k5.10l6.3j6.3l7.10k5.10/.24l8.3j5.3l8.24/.23l9.3j4.3l9.24/.23l9.4j3.3l9.24/.23l9.5j.4l10.23/.22l10.10l10.23/.22l10.10l10.23/.22l11.9l10.23/.22l11.9l10.23/.22l11.9l11.22/.22l11.8l12.22/.22l11.8l12.22/.22l11.8l12.22/.21l13.7l12.22/.21l13.7l12.22/.21l13.7l12.22/.21l13.6l13.22/.21l14.5l13.22/.22l13.5l13.22/.22l13.4l14.22/.22l13.4l14.22/.22l13.4l13.23/.22l13.4l13.23/.23l12.4l13.23/.23l12.4l13.23/.23l12.5l11.24/.24l11.5l11.24/.24l10.6l11.24/.24l10.6l10.25/.24l10.6l10.25/.24l4.l5.6l5..l3.25/.24ll.5l3.7l3.4ll.25/.24ll.5l3.7l3.4ll.25/.24ll.5ll.9l.6ll.24/.75/.75/.75/.75/.29o.45/.29oo.13o3.28/.28o4.11o4.28/.28o4.11o4.28/.28o4.10o5.28/.28o5.9o5.28/.28o5.9o5.28/.28o5.8o6.28/.28o5.8o6.28/.28o5.8o6.28/.28o5.8o6.28/.28o5.8o6.28/.28o5.8o6.28/.28o5.9o5.28/.28o4.10o5.28/.28o4.11o4.28/.28o3.12o4.28/.28o3.12o3.29/.28o3.12o3.29/.28o3.13oo.29/.28o3.13oo.29/.28oo.14oo.29/.28oo.14oo.29/.28oo.14oo.29/.29o.15o.29/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75","back":".75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.32i11.32/.32i11.32/.31i13.31/.30i15.30/.28i19.28/.26i23.26/.25i25.25/.22i31.22/.20eei31fee.19/.18e4f3i25f4e3.18/.17e4f6i21f8ee.17/.17eef8h3i15h4f7ee.17/.16e3f7h4i15h5f7ee.16/.16eef7h6i14h5f7ee.16/.16eef7h6i13h6f7ee.16/.16eef7h7i12h7f6ee.16/.16eef6h8i11h8f6ee.16/.16ee.fc4h8i11h8.c3f.ee.16/.16c8h9i9h9c8.16/.16c8h9i9h9c8.16/.16c9h9i7h10c8.16/.16c9h9i7h10c8.16/.16c9h10i6h10c8.16/.15c9g11i5g12c8.15/.15c9g12i4g12c8.15/.15c9g12i4g12c8.15/.15c9g13iig12c9.15/.15c3.c5g27.c5.cc.15/.15cc..c4..g12.g13.c4..cc.15/.15cc..c4..g12.g12..c4..cc.15/.14c3..c3.3g11.3g11.3c3.3cc.14/.14kcc.3cc.4g10.3g10.4c3.3cc.14/.13k3.4cc.4g10.4g9.5cc.4kk.13/.12k4.4c.5g9.5g9.5c.4k4.12/.12k5.3c.5g9.6g8.5kc.3k4.12/.12k9.6g7.7g7.6k10.11/.11k10.6g7.8g7.5k10.11/.11k9.6g7.9g7.5k10.11/.11k9.6g7.10g6.6k10.10/.10k10.6g6.11g6.6k10.10/.10k10.6g5.13g5.6k10.10/.10k10.6g5.13g5.6k10.10/.10k9.7g4.15g4.7k9.10/.10k9.7g3nn.14ng3.7k9.10/.10k8.9n10..n9.9k8.10/.9k8.10n21.10k8.9/.9k7.11n21.11k7.9/.9k7.11n21.11k7.9/.8k7.12n21.12k7.8/.8k6.13n21.13k6.8/.8k6.13n21.13k6.8/.7k6.14n21.14k6.7/.27n21.27/.27n21.27/.27n21.27/.27n21.27/.27n21.27/.27n21.27/.27n21.27/.27n21.27/.27n10.n10.27/.26m8nn.3nnm8.26/.25m10.5m11.24/.24m11.5m11.24/.24m11.5m11.24/.24m11.5m11.24/.24m12.4m11.24/.24m12.3m12.24/.24m13..m13.23/.24m13..m13.23/.23m14..m13.23/.23m13.3m13.23/.23m13.3m13.23/.24m12.3m13.23/.24m11.5m12.23/.24m11.5m12.23/.24m11.5m11.24/.24m11.5m11.24/.24m11.5m11.24/.24m11.5m11.24/.24m11.6m10.24/.25m10.6m10.24/.25m9.7m9.25/.25m9.7m9.25/.26m8.7m9.25/.26m8.7m8.26/.27m7.7m7.27/.28m6.8m5.28/.75/.75/.75/.26oo..o.13o..o3.25/.24o8.11o8.24/.24o8.11o8.24/.23o9.11o9.23/.23o9.11o9.23/.22o11.9o11.22/.22o11.9o11.22/.22o11.9o11.22/.22o11.9o11.22/.22o11.9o12.21/.21o13.7o13.21/.21o13.7o13.21/.21o13.7o13.21/.22o12.7o13.21/.22o12.7o12.22/.22o11.9o11.22/.22o11.9o11.22/.22o11.9o11.22/.23o5.o3.11o3.o6.22/.23o3.3o3.11o3.3o3.23/.23oo.4o3.11o3.4oo.23/.29oo.13oo.29/.29oo.13oo.29/.30o.13oo.29/.44oo.29/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75/.75"};
-
 // =====================================================================================
 // dash6.js (15.43, Nit, 24 Dec 2026): the final dashboard, from the dashboard book.
 // 1) the new cards  2) every page keeps the colour of the card it was opened from  3) Steps and Sleep pages
-// 4) press and hold, Edit Home  5) Add a card. Sizes and colours live in tools/home-builder/dash4.src.css, the look of
-// the edit screens in home/dash6.css. Fixed and movable cards, and reading an old layout: n4dash() in home/dash4p.js.
+// Press and hold, edit mode and Add a Card live in home/edit.js. Sizes and colours live in tools/home-builder/dash4.src.css.
+// Fixed and movable cards, and reading an old layout: n4dash() in home/dash4p.js.
 // =====================================================================================
 
 // ---------- 1) the new cards ----------
@@ -8387,8 +8400,8 @@ ACT.n6next = () => { const q = n6next(); if (q) openPage({ kind: "preview", dayK
 // Weigh-in: its card is drawn in home/sun.js
 
 // ---------- 2) a page keeps the colour of the card you came from, through every level (chapter 04 of the book) ----------
-// A tone is one letter on PAGE: w orange (Training score), l lime (Workouts), s violet, x aqua, m muscle red, k Scale weight, p champagne, b peach (Weigh-in). A card tapped inside a page is a new door.
-const N6T = { w: ["#FF5A00", "#FF5A00", "#451D0A"], l: ["#A9EC3A", "#6BA32A", "#2F3D16"], s: ["#A98BFF", "#8F6BFF", "#2C2446"], x: ["#35D0E6", "#1FB9D0", "#0F3A41"], m: ["#F4452F", "#DD3420", "#431811"], k: ["#FF6482", "#F4456A", "#4A1D28"], p: ["#E6C594", "#D2AC72", "#3F3525"], b: ["#C9CED9", "#9BA3B3", "#2B2E36"] };
+// A tone is one letter on PAGE: w orange (Training score), l orange too (Workouts), s violet, x aqua, m muscles and k Scale weight (the same rose), p champagne, b peach (Weigh-in). A card tapped inside a page is a new door.
+const N6T = { w: ["#FF5A00", "#FF5A00", "#451D0A"], l: ["#FF5A00", "#FF5A00", "#451D0A"], s: ["#A98BFF", "#8F6BFF", "#2C2446"], x: ["#35D0E6", "#1FB9D0", "#0F3A41"], m: ["#FF6482", "#F4456A", "#4A1D28"], k: ["#FF6482", "#F4456A", "#4A1D28"], p: ["#E6C594", "#D2AC72", "#3F3525"], b: ["#C9CED9", "#9BA3B3", "#2B2E36"] };
 Object.assign(IWFROM, N6T); IWTEAL.splice(0, 3, ...N6T.x);
 function n6tone(P) {
   if (!P) return null; if (P.tone) return P.tone; const k = String(P.kind || "");
@@ -8429,11 +8442,10 @@ function n6page(key, of, fmt, what, how) {
     const B = lvBuckets(mon), sfx = mon ? "_m" : "", n = d => LV_SAB[n4dt(d).getDay()] + " " + n4dt(d).getDate() + " " + LV_MAB[n4dt(d).getMonth()];
     const mk = (bars, bw, vl, xl, tips, ds) => { const mx = key === "n4sleep" ? 10 : lvNice(Math.max(1000, ...bars) * 1.12), v = mean(ds);
       return { kind: "bars", label: "Daily average", value: v ? fmt(v) : "--", unit: v ? undefined : "", fv: fmt, bars, max: mx, ticks: [0, mx / 2, mx], bw, vl, xl, tips, empty: has ? undefined : "" }; };
-    const mo = B.month, ws = mo.map((d, i) => n4dt(d).getDay() === mon ? i : -1).filter(i => i >= 0);
+    const mo = B.month;
     R["W" + sfx] = mk(B.week.map(d => d > T ? 0 : of(d)), .7, [...Array(8)].map((_, i) => i / 7), B.week.map((d, i) => ({ x: i / 7, t: LV_SAB[n4dt(d).getDay()], on: d === T })), B.week.map(n), B.week);
-    R["M" + sfx] = mk(mo.map(of), .66, ws.map(i => i / 30).concat([1]), ws.map(i => ({ x: i / 30, t: String(n4dt(mo[i]).getDate()) })), mo.map(n), mo);
-    const w7 = w => [...Array(7)].map((_, k) => n4add(w, k)), ms = B.wk26.map((w, i) => (i === 0 || n4dt(w).getMonth() !== n4dt(B.wk26[i - 1]).getMonth()) ? i : -1).filter(i => i >= 0).filter(lvThin);
-    R["6M" + sfx] = mk(B.wk26.map(w => mean(w7(w))), .66, ms.map(i => i / 26).concat([1]), ms.map(i => ({ x: i / 26, t: N4MON[n4dt(B.wk26[i]).getMonth()][0] })), B.wk26.map(w => "Week of " + n4dt(w).getDate() + " " + LV_MAB[n4dt(w).getMonth()]), B.wk26.flatMap(w7));
+    R["M" + sfx] = mk(mo.map(of), .66, n4five(mo).vl, n4five(mo).xl, mo.map(n), mo);
+    const G = B.six; R["6M" + sfx] = Object.assign(mk(G.g.map(mean), .66, G.vl, G.xl, G.g.map(q => "Week of " + n4dt(q[0]).getDate() + " " + LV_MAB[n4dt(q[0]).getMonth()]), G.g.flat()), { xs: G.xs });
     if (!mon) { const all = Object.keys(N4DAY), md = m => all.filter(d => d.slice(0, 7) === m); R.Y = mk(B.yr.map(m => mean(md(m))), .62, [...Array(13)].map((_, i) => i / 12), B.yr.map((m, i) => ({ x: i / 12, t: N4MON[i][0] })), B.yr.map((m, i) => N4MON[i].slice(0, 3) + " " + m.slice(0, 4)), B.yr.flatMap(md)); }
   });
   P.i.ranges = R; P.i.below = { all: has ? "" : '<div class="n6-hw"><b>' + what + "</b><p>" + how + "</p></div>" };
@@ -8443,8 +8455,14 @@ function n6page(key, of, fmt, what, how) {
   if (k === "n4sleep") n6page(k, n4sleep, v => { const m = Math.round(v * 60); return Math.floor(m / 60) + "h " + m % 60 + "m"; }, "No sleep yet", "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself.");
   return _vp.apply(this, arguments); }; }
 if (typeof LV_TITLE !== "undefined") { const _hd = n4head; n4head = function () { return _hd.apply(this, arguments).replace(/(\d+)h (\d+)m/, "$1<small>h</small> $2<small>m</small>"); }; }
+// Weigh-in: home/sun.js. Press and hold, edit mode, the Edit sheet and Add a Card: home/edit.js (15.48).
 
-// ---------- 4) Edit Home ----------
+// =====================================================================================
+// edit.js (15.48, Nit, 24 Dec 2026): changing Home, exactly like Apple Fitness. Sizes, springs and timing are measured from
+// his own screen recording (24 Dec, 11:35), so please don't invent here: hold a card = Edit and Hide; Edit = a sheet with the
+// versions of that card; hold and pull = edit mode (+ on the left, tick on the right, wobbling cards with a minus);
+// + = one long list, "Add a Card to Your Dashboard". The look: home/edit.css. Reading a saved layout: n4dash() in home/dash4p.js.
+// =====================================================================================
 // The grid by numbers: two columns, 180 high, 10 between; Scale weight is two rows high. The first free half is always filled.
 const N6BIG = { score: 180, scale: 370 };
 function n6pack(ids, W) {
@@ -8455,9 +8473,6 @@ function n6pack(ids, W) {
   let y = 0; rows.forEach(r => { r.ids.forEach(([id, x, w]) => { out[id] = { x, y, w, h: r.h }; }); y += r.h + 10; }); out.H = Math.max(0, y - 10); return out;
 }
 const n6fix = id => N4FIX.includes(id);
-const N6I = { plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>', tick: '<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M13.7 23.4L19.7 30.7L30.1 14.4"/></svg>',   // measured from Apple's Edit Home
-  swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.500" y="6.500" width="12" height="14" rx="3"/><path d="M8.500 3.500h8a4 4 0 0 1 4 4v9"/></svg>', move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/></svg>',
-  min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.900" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>' };
 const n6still = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const n6plain = h => h.replace(/ data-(a|k|x|c|i)="[^"]*"/g, "");   // a picture of a card: nothing in it can be tapped
 function n6name(id, c) { c = c || n4c(); if (id.startsWith("m-")) return N4MUS[id.slice(2)]; if (id.startsWith("b-")) return (c.meas.find(m => "b-" + m.id === id) || {}).n || "Card";
@@ -8475,28 +8490,58 @@ function n6sample(id, e) {
 }
 const n6homeCard = id => { const e = [...document.querySelectorAll("#main .n4-dg > [data-cid]")].find(x => x.dataset.cid === id); if (!e) return null; const k = e.cloneNode(true); k.style.visibility = ""; k.classList.remove("n4-press", "n6-new"); return n6plain(k.outerHTML); };
 
-let E6 = null;                                     // Edit Home while it is open: { ids, el, drag, W }
+// icons, drawn in a 44 box like Apple's glass buttons. The tick is measured from Apple's edit mode
+const n6i = d => '<svg viewBox="0 0 44 44" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+const N6I = { plus: n6i("M22 13.6v16.8M13.6 22h16.8"), x: n6i("M14.2 14.2l15.6 15.6M29.8 14.2L14.2 29.8"), back: n6i("M25.2 13.6L16.8 22l8.4 8.4"), tick: n6i("M13.7 23.4L19.7 30.7L30.1 14.4"),
+  pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6.8 17.2L15.3 8.7"/><path d="M17.5 6.5l.02-.02" stroke-width="2.7"/></svg>',
+  min: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><circle cx="12" cy="12" r="8.2"/><path d="M8.2 12h7.6"/></svg>',
+  add: '<svg viewBox="0 0 20 20"><path fill="currentColor" fill-rule="evenodd" d="M10 1a9 9 0 1 1 0 18a9 9 0 0 1 0-18zM10 5.3a.95.95 0 0 0-.95.95v2.8h-2.8a.95.95 0 0 0 0 1.9h2.8v2.8a.95.95 0 0 0 1.9 0v-2.8h2.8a.95.95 0 0 0 0-1.9h-2.8v-2.8a.95.95 0 0 0-.95-.95z"/></svg>' };
+
+// ---------- the kinds of cards, each with its versions, in the order of the + list ----------
+// A version is a card id; "strength:<exercise>" is the Strength card of one lift.
+const N6K = [
+  ["sets", "Sets", () => "See how many sets and exercises you did this week, day by day.", () => ["sets", "ex"]],
+  ["work", "Workouts", () => "See this week's workouts, the one that comes next, or your streak.", () => ["work", "next", "streak"]],
+  ["wt", "Weight", () => "See today's weight, your last 30 days as one line, or how far you are from your goal.", () => ["weighin", "goal", "scale"]],
+  ["mus", "Muscles", () => "Count your sets of the week for one muscle, and see it on your body.", () => Object.keys(N4MUS).map(k => "m-" + k)],
+  ["str", "Strength", () => "See your newest personal record, or follow your best on one lift.", () => ["records"].concat(n6lifts().slice(0, 8).map(x => "strength:" + x), n6lifts().length ? [] : ["strength"])],
+  ["body", "Body Size", () => "Keep an eye on the parts of your body you measure with a tape.", c => c.meas.map(m => "b-" + m.id)],
+  ["steps", "Steps", () => "A quick glance at your steps. It fills in once NitFit can read them.", () => ["steps"]],
+  ["sleep", "Sleep", () => "See how long you slept last night. It fills in once your Fitbit is linked.", () => ["sleep"]],
+];
+const n6base = v => v.split(":")[0];
+const n6kindOf = (id, c) => N6K.find(k => k[3](c).some(v => n6base(v) === id)) || N6K[0];
+const n6now = () => E6 ? E6.ids : n4c().dash;
+function n6isOn(v, c) { const b = n6base(v), on = n6now().includes(b); return on && (b !== "strength" || !v.includes(":") || n6lift(c) === v.slice(9)); }
+// pictures of many versions at once
+function n6vers(vs, smp) {
+  const c = n4c(), out = n6cards([...new Set(vs.map(n6base))].filter(b => b !== "strength" || vs.includes("strength")), smp);
+  vs.forEach(v => { if (!v.startsWith("strength:")) return; N6SMP = !!smp; try { out[v] = n6plain(N6CARD.strength(Object.assign({}, c, { lift: v.slice(9) }))); } finally { N6SMP = false; } }); return out;
+}
+const n6mus = (id, on) => { if (!id.startsWith("m-")) return {}; const k = id.slice(2), m = n4c().mus.filter(x => x !== k); return { mus: on ? m.concat(k) : m }; };   // Settings, Muscles, follows the cards
+
+// ---------- edit mode ----------
+let E6 = null;                                     // open: { ids, el, drag, W }
 function e6open() {
-  if (E6) return true; const main = $("#main"), dg = $("#main .n4-dg"); if (!dg || PAGE) return false; closeSheet(); n6undoOff();
+  if (E6) return true; const main = $("#main"), dg = $("#main .n4-dg"); if (!dg || PAGE) return false; closeSheet();
   const top = dg.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop, root = document.createElement("div"); root.id = "e6"; root.className = "n4";
-  root.innerHTML = '<div class="e6-s"><div style="height:' + top + 'px"></div><div class="n4-dg e6-g"><div class="e6-slot"></div></div><button class="e6-rs" data-a="e6reset">Back to the standard cards</button></div>'
-    + '<div class="e6-b"><button class="n4-circ" data-a="e6add" aria-label="Add a card">' + N6I.plus + "</button><b>Edit Home</b><button class=\"n4-circ e6-ok\" data-a=\"e6done\" aria-label=\"Done\">" + N6I.tick + "</button></div>";
+  root.innerHTML = '<div class="e6-s"><div style="height:' + top + 'px"></div><div class="n4-dg e6-g"></div></div><div class="e6-b"><button class="e6-gl" data-a="e6add" aria-label="Add a card">' + N6I.plus + '</button><button class="e6-gl e6-ok" data-a="e6done" aria-label="Done">' + N6I.tick + "</button></div>";
   // the minus he puts his finger on is the one that counts, also when the cards are still sliding; a double tap never takes the next card
   let dn = null, lt = null;
   root.addEventListener("touchstart", e => { if (E6) E6.tt = Date.now(); const x = e.touches.length === 1 && e.target.closest(".e6-x"), p = e.touches[0]; dn = x ? { id: x.dataset.id, x: p.clientX, y: p.clientY } : null;
-    if (dn && lt && Date.now() - lt.t < 350 && Math.hypot(dn.x - lt.x, dn.y - lt.y) < 24) dn.id = null; }, { passive: true });
+    if (dn && lt && Date.now() - lt.t < 450 && Math.hypot(dn.x - lt.x, dn.y - lt.y) < 24) dn.id = null; }, { passive: true });
   root.addEventListener("touchend", e => { if (E6) E6.tt = Date.now(); const d = dn, p = e.changedTouches[0]; dn = null; if (!d) return; if (e.cancelable) e.preventDefault(); if (!d.id || Math.hypot(p.clientX - d.x, p.clientY - d.y) > 14) return; lt = { x: d.x, y: d.y, t: Date.now() }; ACT.e6rm({ dataset: { id: d.id } }); }, { passive: false });
-  document.body.appendChild(root); E6 = { ids: n4c().dash.slice(), el: {}, drag: null, root, s: $(".e6-s", root), g: $(".e6-g", root), slot: $(".e6-slot", root), W: dg.clientWidth };
-  e6fill(); E6.s.scrollTop = main.scrollTop; void root.offsetHeight; root.classList.add("on");
-  setTimeout(() => ["c-chest", "c-waist", "d-front", "d-back"].forEach(n => { const i = new Image(); i.src = "r6/" + n + ".webp"; if (i.decode) i.decode().catch(() => {}); }), 500);   // the add screen's pictures are ready before he presses +
+  document.body.appendChild(root); E6 = { ids: n4c().dash.slice(), el: {}, drag: null, root, s: $(".e6-s", root), g: $(".e6-g", root), W: dg.clientWidth };
+  e6fill(); E6.s.scrollTop = main.scrollTop; void root.offsetHeight; root.classList.add("on"); document.body.classList.add("e6on");
+  setTimeout(() => { if (E6 && !A6) [...new Set(n6warm().match(/r6\/[\w-]+\.\w+/g))].forEach(u => { const i = new Image(); i.src = u; if (i.decode) i.decode().catch(() => {}); }); }, 650);   // the list and its pictures are ready before he presses +
   return true;
 }
 // one box per card. Boxes never change place in the page, they only slide, so a finger on one is never lost
 function e6fill() {
   const need = E6.ids.filter(id => !E6.el[id]), got = need.length ? n6cards(need) : {};
   Object.keys(E6.el).forEach(id => { if (!E6.ids.includes(id)) { const o = E6.el[id]; delete E6.el[id]; o.classList.add("bye"); setTimeout(() => o.remove(), 260); } });
-  need.forEach(id => { const o = document.createElement("div"), fx = n6fix(id); o.className = "e6-c " + (fx ? "fx" : "mv") + (N6BIG[id] ? " wd" : ""); o.dataset.id = id;
-    o.innerHTML = '<div class="e6-in" style="animation-delay:-' + (Math.random() * .3).toFixed(2) + 's">' + (n6homeCard(id) || got[id] || "") + (fx ? "" : '<button class="e6-x" data-a="e6rm" data-id="' + id + '" aria-label="Remove ' + esc(n6name(id)) + '"></button>') + "</div>";
+  need.forEach(id => { const o = document.createElement("div"), fx = n6fix(id); o.className = "e6-c " + (fx ? "fx" : "mv") + (N6BIG[id] ? " wd" : ""); o.dataset.id = id; if (!fx) o.dataset.a = "e6tap"; const d = Math.random();
+    o.innerHTML = '<div class="e6-in" style="animation-delay:-' + (d * .25).toFixed(3) + "s,-" + (d * .7 % .3).toFixed(3) + 's">' + (n6homeCard(id) || got[id] || "") + (fx ? "" : '<button class="e6-x" data-a="e6rm" data-id="' + id + '" aria-label="Hide ' + esc(n6name(id)) + '"></button>') + "</div>";
     E6.g.appendChild(o); E6.el[id] = o; });
   e6place(need);
 }
@@ -8504,83 +8549,80 @@ function e6place(now) {
   const L = n6pack(E6.ids, E6.W); E6.L = L; E6.g.style.height = L.H + "px";
   E6.ids.forEach(id => { const o = E6.el[id], p = L[id]; if (!o || !p) return; o.style.width = p.w + "px"; o.style.height = p.h + "px"; if (E6.drag && E6.drag.id === id) return;
     if (now && now.includes(id)) { o.style.transition = "none"; o.style.transform = "translate3d(" + p.x + "px," + p.y + "px,0)"; void o.offsetWidth; o.style.transition = ""; } else o.style.transform = "translate3d(" + p.x + "px," + p.y + "px,0)"; });
-  if (E6.drag) { const p = L[E6.drag.id]; Object.assign(E6.slot.style, { width: p.w + "px", height: p.h + "px", transform: "translate3d(" + p.x + "px," + p.y + "px,0)" }); }
 }
 function e6save(more) { n4save(Object.assign({ dash: E6.ids.slice() }, more || {})); }
 function e6grab(id, x, y) {
-  const o = E6 && E6.el[id]; if (!o || n6fix(id) || E6.drag) return; const r = o.getBoundingClientRect(); n6undoOff();
-  E6.drag = { id, dx: x - r.left, dy: y - r.top, x, y, from: E6.ids.join(), raf: 0 }; o.classList.add("on"); E6.slot.style.transition = "none"; e6place(); void E6.slot.offsetWidth; E6.slot.style.transition = ""; E6.root.classList.add("drag"); haptic(); e6tick();
+  const o = E6 && E6.el[id]; if (!o || n6fix(id) || E6.drag) return; const p = E6.L[id], g = E6.g.getBoundingClientRect();
+  E6.drag = { id, dx: Math.max(0, Math.min(p.w, x - g.left - p.x)), dy: Math.max(0, Math.min(p.h, y - g.top - p.y)), x, y, from: E6.ids.join(), raf: 0, last: null }; o.classList.add("on"); E6.root.classList.add("drag"); haptic(); e6tick();
 }
 function e6tick() {
-  const D = E6 && E6.drag; if (!D) return; const s = E6.s, o = E6.el[D.id], vh = s.clientHeight, sr = s.getBoundingClientRect(), t0 = sr.top + 128, b0 = sr.top + vh - 96;   // near the top or the bottom the page rolls along
+  const D = E6 && E6.drag; if (!D) return; const s = E6.s, o = E6.el[D.id], sr = s.getBoundingClientRect(), t0 = sr.top + 128, b0 = sr.top + s.clientHeight - 104;   // near the top or the bottom the page rolls along
   const v = D.y < t0 ? -Math.min(1, (t0 - D.y) / 90) : D.y > b0 ? Math.min(1, (D.y - b0) / 80) : 0; if (v) s.scrollTop += v * 13;
-  const g = E6.g.getBoundingClientRect(), p = E6.L[D.id], X = D.x - g.left - D.dx, Y = D.y - g.top - D.dy; o.style.transform = "translate3d(" + X + "px," + Y + "px,0)";
-  // the spot whose middle is nearest to the middle of the card in his hand
-  const cx = X + p.w / 2, cy = Y + p.h / 2, far = q => Math.hypot(q.x + q.w / 2 - cx, q.y + q.h / 2 - cy), rest = E6.ids.filter(q => q !== D.id), at = E6.ids.indexOf(D.id); let best = at, bd = far(p) - 14;
-  for (let i = N4FIX.length; i <= rest.length; i++) { if (i === at) continue; const q = n6pack(rest.slice(0, i).concat(D.id, rest.slice(i)), E6.W)[D.id], d = far(q); if (d < bd - .5) { bd = d; best = i; } }
-  if (best !== at) { E6.ids = rest.slice(0, best).concat(D.id, rest.slice(best)); e6place(); if (navigator.vibrate) navigator.vibrate(4); }
+  const g = E6.g.getBoundingClientRect(), px = D.x - g.left, py = D.y - g.top; o.style.transform = "translate3d(" + (px - D.dx) + "px," + (py - D.dy) + "px,0)";
+  // like Apple: the card his finger comes over makes room, and the others close up behind it
+  const L = E6.L, own = L[D.id], over = p => px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h, hit = E6.ids.find(q => q !== D.id && !n6fix(q) && over(L[q])) || (py > L.H + 6 ? "end" : null);
+  if (over(own)) D.last = null;
+  else if (hit && hit !== D.last) { D.last = hit; const to = hit === "end" ? E6.ids.length - 1 : E6.ids.indexOf(hit), was = E6.ids.join(); E6.ids = E6.ids.filter(q => q !== D.id); E6.ids.splice(to, 0, D.id); if (E6.ids.join() !== was) { e6place(); if (navigator.vibrate) navigator.vibrate(4); } }
   D.raf = requestAnimationFrame(e6tick);
 }
 function e6drop() {
-  const D = E6 && E6.drag; if (!D) return; cancelAnimationFrame(D.raf); E6.drag = null; const o = E6.el[D.id]; o.classList.remove("on"); o.classList.add("land"); setTimeout(() => o.classList.remove("land"), 380);
+  const D = E6 && E6.drag; if (!D) return; cancelAnimationFrame(D.raf); E6.drag = null; const o = E6.el[D.id]; o.classList.remove("on"); o.classList.add("land"); setTimeout(() => o.classList.remove("land"), 400);
   E6.root.classList.remove("drag"); e6place(); if (E6.ids.join() !== D.from) e6save(); haptic();
 }
 ACT.n4edit = () => { if (N4PS) n4psClose(); N4PSRET = null; if (PAGE || TAB !== "dashboard") { PAGE = null; STACK = []; TAB = "dashboard"; render(); setTimeout(e6open, 330); } else e6open(); haptic(); };
-ACT.e6done = () => { if (!E6) return; e6drop(); const R = E6.root, y = E6.s.scrollTop; E6 = null; n6undoOff(); haptic(); render(); $("#main").scrollTop = y; R.classList.remove("on"); R.classList.add("out"); setTimeout(() => R.remove(), 300); };
-ACT.e6add = () => { if (!E6 || E6.drag) return; haptic(); n6add(); };
-ACT.e6rm = el => { if (!E6 || E6.drag || el.nodeType && Date.now() - (E6.tt || 0) < 900) return; const id = el.dataset.id;   // a finger is handled in e6open, this click is only for a mouse
-  if (!E6.ids.includes(id)) return; haptic(); n6undoOn(id); E6.ids = E6.ids.filter(x => x !== id); e6save(n6mus(id, false)); e6fill(); };
-ACT.e6reset = () => { if (!E6 || E6.drag) return; haptic(); n6undoOn(null, "Standard cards are back"); E6.ids = N4DASH0.slice(); e6save(); e6fill(); };
-const n6mus = (id, on) => { if (!id.startsWith("m-")) return {}; const k = id.slice(2), m = n4c().mus.filter(x => x !== k); return { mus: on ? m.concat(k) : m }; };   // Settings, Muscles, follows the cards
-
-// ----- a removed card comes back with one tap for 5 seconds -----
-let N6U = null;
-function n6undoOn(id, txt) {
-  const c = n4c(), live = N6U && !txt && !N6U.txt; if (!live) { n6undoOff(true); N6U = { dash: c.dash.slice(), mus: c.mus.slice(), n: 0, txt }; } clearTimeout(N6U.t); N6U.n++;
-  let p = $("#n6u"); if (!p) { p = document.createElement("div"); p.id = "n6u"; document.body.appendChild(p); }
-  p.innerHTML = "<span>" + esc(txt || (N6U.n > 1 ? N6U.n + " cards removed" : n6name(id) + " removed")) + '</span><button data-a="n6undo">Undo</button>'; void p.offsetWidth; p.classList.add("on"); N6U.t = setTimeout(n6undoOff, 5000);
+// Home is drawn again under edit mode: its rings and bars stand still, they don't grow a second time (Apple's don't)
+function n6quiet(f) {
+  const h = document.documentElement, was = h.classList.contains("n4calm"); h.classList.add("n4calm"); try { f(); } finally { if (!was) h.classList.remove("n4calm"); }
+  const m = $("#main"); if (m && m.getAnimations) m.getAnimations({ subtree: true }).forEach(a => { try { const t = a.effect.getComputedTiming(); if (t.iterations !== Infinity) a.finish(); } catch (e) { } });
 }
-function n6undoOff(now) { if (N6U) clearTimeout(N6U.t); N6U = null; const p = $("#n6u"); if (!p) return; if (now === true) { p.remove(); return; } p.classList.remove("on"); setTimeout(() => { if (!N6U && p.isConnected) p.remove(); }, 300); }
-ACT.n6undo = () => { const u = N6U; if (!u) return; n6undoOff(); haptic(); if (E6) { E6.ids = n4dash(u.dash, n4c().meas, N4LAY); e6save({ mus: u.mus }); e6fill(); } else n6flip(() => n4save({ dash: u.dash, mus: u.mus })); };
+ACT.e6done = () => { if (!E6) return; e6drop(); const R = E6.root, y = E6.s.scrollTop; E6 = null; N6PRE = null; haptic(); n6quiet(render); $("#main").scrollTop = y; document.body.classList.remove("e6on"); R.classList.remove("on"); R.classList.add("out"); setTimeout(() => R.remove(), 300); };
+ACT.e6add = () => { if (!E6 || E6.drag) return; haptic(); n6sheet(); };
+ACT.e6tap = el => { if (!E6 || E6.drag || A6 || Date.now() - (E6.rm || 0) < 750) return;   // while the cards are still closing up, a quick next tap is meant for a minus, not for the card under it
+  haptic(); n6sheet(el.dataset.id); };
+ACT.e6rm = el => { if (!E6 || E6.drag || el.nodeType && Date.now() - (E6.tt || 0) < 900) return; const id = el.dataset.id;   // a finger is handled in e6open, this click is only for a mouse
+  if (!E6.ids.includes(id)) return; haptic(); E6.rm = Date.now(); E6.ids = E6.ids.filter(x => x !== id); e6save(n6mus(id, false)); e6fill(); };
+// another tab ends edit mode; Home again rolls to the top
+{ const _t = ACT.tab; ACT.tab = function (el) { if (E6) { if (el.dataset.tab === TAB) { E6.s.scrollTo({ top: 0, behavior: n6still() ? "auto" : "smooth" }); return; } ACT.e6done(); } return _t.apply(this, arguments); }; }
+
 // change Home without edit mode: the cards slide to their new places
-function n6flip(f) {
+function n6flip(f, fade) {   // fade = the card that was swapped in place: it only comes up softly
   const R = {}, all = () => [...document.querySelectorAll("#main .n4-dg > [data-cid]")]; all().forEach(e => { R[e.dataset.cid] = e.getBoundingClientRect(); });
   f(); render(); if (n6still()) return; all().forEach(e => { const a = R[e.dataset.cid], b = e.getBoundingClientRect(); if (!e.animate) return;
-    if (!a) e.animate([{ transform: "scale(.86)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 360, easing: "cubic-bezier(.32,.72,0,1)" });
+    if (!a || e.dataset.cid === fade) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
     else if (Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 1) e.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.32,.72,0,1)" }); });
 }
 
-// ----- press and hold a card: it lifts, the rest goes dark, and a small menu opens under it -----
+// ---------- press and hold a card: it lifts, the rest goes dark, and Apple's small glass menu opens under it ----------
 let H6 = null;                                     // { id, card, root, live, x, y }: live = the finger that opened it is still down
 function e6hold(card, x, y) {
-  const id = card.dataset.cid, fx = n6fix(id), r = card.getBoundingClientRect(), vh = innerHeight, W = Math.min(innerWidth, 600), L0 = (innerWidth - W) / 2, mw = 236, n = fx ? 1 : 3, mh = n * 48 + 14;
-  haptic(); if (navigator.vibrate) navigator.vibrate(12); n6undoOff();
-  const grow = N6BIG[id] ? 1.03 : 1.07, gy = r.height * (grow - 1) / 2, dy = Math.min(0, vh - 24 - mh - 14 - gy - r.bottom), right = !N6BIG[id] && r.left + r.width / 2 > innerWidth / 2;
-  const mi = (a, ic, t, red) => '<button data-a="' + a + '"' + (red ? ' class="red"' : "") + ">" + ic + "<span>" + t + "</span></button>", root = document.createElement("div"); root.id = "e6h";
-  root.innerHTML = '<div class="e6-dm" data-a="e6hx"></div><div class="n4 n4-shc e6-hc" style="left:' + r.left + "px;top:" + r.top + "px;width:" + r.width + "px;height:" + r.height + "px;--dy:" + dy + "px;--g:" + grow + '"><div class="n4-dg" style="display:block">' + n6homeCard(id) + "</div></div>"
-    + '<div class="e6-mn" style="left:' + Math.max(L0 + 14, Math.min(L0 + W - mw - 14, right ? r.right - mw + 5 : r.left - 5)) + "px;top:" + (r.bottom + dy + gy + 12) + "px;width:" + mw + "px;transform-origin:" + (right ? "82%" : "18%") + ' 0">'
-    + (fx ? mi("e6hm", N6I.move, "Edit Home") : mi("e6hc", N6I.swap, "Change this card") + mi("e6hm", N6I.move, "Move") + mi("e6hr", N6I.min, "Remove", 1)) + "</div>";
+  const id = card.dataset.cid, fx = n6fix(id), r = card.getBoundingClientRect(), w = card.offsetWidth, h = card.offsetHeight, vh = innerHeight, W = Math.min(innerWidth, 600), L0 = (innerWidth - W) / 2, sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 47;
+  const mw = 248, mh = fx ? 62 : 104, cx = r.left + r.width / 2, cy = r.top + r.height / 2, g = Math.min(1.145, (W - 33) / w, (vh - sat - mh - 60) / h), gw = w * g, gh = h * g, M = 16.5;
+  haptic(); if (navigator.vibrate) navigator.vibrate(12);
+  const tx = Math.max(L0 + M, Math.min(L0 + W - M - gw, cx - gw / 2)) + gw / 2 - cx, ty = Math.max(sat + 8, Math.min(vh - 30 - mh - 16 - gh, cy - gh / 2)) + gh / 2 - cy;
+  const left = cx + tx - gw / 2, bot = cy + ty + gh / 2, right = cx > innerWidth / 2 + 20 && w < W * .7, root = document.createElement("div"), mi = (a, ic, t, red) => '<button data-a="' + a + '"' + (red ? ' class="red"' : "") + ">" + ic + "<span>" + t + "</span></button>"; root.id = "e6h";
+  const k = card.cloneNode(true); k.classList.remove("n4-press", "n6-new"); k.style.cssText = "";
+  root.innerHTML = '<div class="e6-dm" data-a="e6hx"></div><div class="n4 n4-shc e6-hc" style="left:' + (cx - w / 2) + "px;top:" + (cy - h / 2) + "px;width:" + w + "px;height:" + h + "px;--dx:" + tx + "px;--dy:" + ty + "px;--g:" + g.toFixed(4) + '"><div class="n4-dg e6-one">' + n6plain(k.outerHTML) + "</div></div>"
+    + '<div class="e6-mn" style="left:' + (right ? left + gw - mw : left) + "px;top:" + (bot + 16) + "px;width:" + mw + "px;transform-origin:" + (right ? "70%" : "30%") + ' -8px">' + mi("e6hc", N6I.pen, "Edit") + (fx ? "" : mi("e6hr", N6I.min, "Hide", 1)) + "</div>";
   document.body.appendChild(root); card.style.visibility = "hidden"; H6 = { id, card, root, live: true, x, y }; void root.offsetHeight; root.classList.add("on");
 }
-function e6hEnd(then, fast) { const h = H6; if (!h) { if (then) then(); return; } H6 = null; h.root.classList.remove("on"); const end = () => { h.card.style.visibility = ""; h.root.remove(); }; if (fast) { end(); if (then) then(); } else setTimeout(() => { end(); if (then) then(); }, 230); }
+function e6hEnd(then, fast) { const h = H6; if (!h) { if (then) then(); return; } H6 = null; h.root.classList.remove("on"); const end = () => { h.card.style.visibility = ""; h.root.remove(); }; if (fast) { end(); if (then) then(); } else setTimeout(() => { end(); if (then) then(); }, 200); }
 ACT.e6hx = () => e6hEnd();
-ACT.e6hm = () => { haptic(); e6hEnd(e6open, true); };
-ACT.e6hc = () => { const id = H6 && H6.id; if (!id) return; haptic(); e6hEnd(() => n6add(id)); };
-ACT.e6hr = () => { const id = H6 && H6.id; if (!id) return; haptic(); e6hEnd(() => { n6undoOn(id); n6flip(() => n4save(Object.assign({ dash: n4c().dash.filter(x => x !== id) }, n6mus(id, false)))); }, true); };
+ACT.e6hc = () => { const id = H6 && H6.id; if (!id) return; haptic(); if (n6fix(id)) e6hEnd(e6open, true); else e6hEnd(() => n6sheet(id)); };   // Training score can't be swapped: its Edit opens edit mode
+ACT.e6hr = () => { const id = H6 && H6.id; if (!id) return; haptic(); e6hEnd(() => n6flip(() => n4save(Object.assign({ dash: n4c().dash.filter(x => x !== id) }, n6mus(id, false)))), true); };
 
-// ----- one finger for all of it: hold on Home, short hold then drag in Edit Home -----
+// ---------- one finger for all of it: hold on Home, hold and drag in edit mode ----------
 (function e6touch() {
   let t = null, x0 = 0, y0 = 0, el = null, eat = 0, last = 0;
   const off = () => { clearTimeout(t); t = null; if (el) el.classList.remove("n4-press"); el = null; };
   const down = (T, x, y) => {
     off(); if (!T.closest) return; x0 = x; y0 = y;
-    if (E6) { const c = T.closest("#e6 .e6-c.mv"); if (!c || T.closest(".e6-x") || E6.drag) return; t = setTimeout(() => { t = null; e6grab(c.dataset.id, x, y); }, 150); return; }
-    const c = T.closest("#main .n4-dg > [data-cid]"); if (!c || H6 || PAGE || SHEET || N4PS || $("#e6a") || $("#n4cal")) return;
-    el = c; c.classList.add("n4-press"); t = setTimeout(() => { t = null; const k = el; off(); if (k && k.isConnected) e6hold(k, x, y); }, 480);
+    if (E6) { const c = T.closest("#e6 .e6-c.mv"); if (!c || A6 || T.closest(".e6-x") || E6.drag) return; t = setTimeout(() => { t = null; e6grab(c.dataset.id, x, y); }, 260); return; }
+    const c = T.closest("#main .n4-dg > [data-cid]"); if (!c || H6 || A6 || PAGE || SHEET || N4PS || $("#n4cal")) return;
+    el = c; c.classList.add("n4-press"); t = setTimeout(() => { t = null; const k = el; off(); if (k && k.isConnected) e6hold(k, x, y); }, 500);
   };
   const move = (x, y, e) => {
     if (E6 && E6.drag) { E6.drag.x = x; E6.drag.y = y; if (e && e.cancelable) e.preventDefault(); return; }
-    if (H6 && H6.live) { if (e && e.cancelable) e.preventDefault(); const h = H6; if (Math.hypot(x - h.x, y - h.y) > 14 && !n6fix(h.id)) { h.live = false; eat = Date.now(); e6hEnd(null, true); if (e6open()) e6grab(h.id, x, y); } return; }   // hold and pull: straight into moving
+    if (H6 && H6.live) { if (e && e.cancelable) e.preventDefault(); const h = H6; if (Math.hypot(x - h.x, y - h.y) > 14) { h.live = false; eat = Date.now(); e6hEnd(null, true); if (e6open() && !n6fix(h.id)) e6grab(h.id, x, y); } return; }   // hold and pull: straight into edit mode
     if ((t || el) && Math.hypot(x - x0, y - y0) > 9) off();
   };
   const up = () => { off(); if (E6 && E6.drag) { eat = Date.now(); e6drop(); } if (H6 && H6.live) { H6.live = false; eat = Date.now(); } };
@@ -8592,102 +8634,70 @@ ACT.e6hr = () => { const id = H6 && H6.id; if (!id) return; haptic(); e6hEnd(() 
   document.addEventListener("mouseup", () => { if (Date.now() - last > 900) up(); });
   // letting go after a hold or a drag is not a tap
   document.addEventListener("click", e => { if (Date.now() - eat < 450 && e.target.closest && e.target.closest("#main,#e6 .e6-g,#e6h .e6-dm")) { e.stopPropagation(); e.preventDefault(); } }, true);
-  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("#main .n4-dg > [data-cid],#e6,#e6h")) e.preventDefault(); });
+  document.addEventListener("contextmenu", e => { if (e.target.closest && e.target.closest("#main .n4-dg > [data-cid],#e6,#e6h,#e6a")) e.preventDefault(); });
   // the app is closed or put away in the middle: the card in his hand lands where it is, so nothing is ever half done
   const away = () => { off(); if (E6 && E6.drag) e6drop(); if (H6) e6hEnd(null, true); }; document.addEventListener("visibilitychange", () => { if (document.hidden) away(); }); addEventListener("pagehide", away);
   addEventListener("resize", () => { if (!E6) return; const w = $("#main .n4-dg"); if (w && w.clientWidth) { E6.W = w.clientWidth; e6place(E6.ids); } });
 })();
 { const _nd = lvNewDay; lvNewDay = function () { if (E6 || H6 || A6) return; return _nd.apply(this, arguments); }; }
 
-// ---------- 5) Add a card ----------
-// Six stacks by colour, then the card shown right where it will live, between his own cards. A muscle is picked on the body itself.
-let A6 = null;                                     // { views, rep, fam, ids, i, cards, m, side, lift }
-const N6F = [["train", "Training", "--c-app", () => ["work", "sets", "ex", "next", "streak"], "work"], ["str", "Strength", "--c-pr", () => ["records", "strength"], "records"], ["wt", "Weight", "--c-weigh", () => ["weighin", "goal", "scale"], "weighin"],
-  ["mus", "Muscles", "--c-body", () => Object.keys(N4MUS).map(k => "m-" + k), "m-chest"], ["hl", "Health", "--c-steps", () => ["steps", "sleep"], "steps"], ["body", "Body size", "--c-body", c => c.meas.map(m => "b-" + m.id), null]];
-const n6famOf = id => id.startsWith("m-") ? "mus" : id.startsWith("b-") ? "body" : (N6F.find(f => /^(train|str|wt|hl)$/.test(f[0]) && f[3]().includes(id)) || N6F[0])[0];
-const n6desc = (id, c) => id.startsWith("b-") ? "Your latest size, from the tape" : { next: "Your next workout, from your plan", streak: "Weeks with " + brainStreakNeed() + " workouts or more", sets: "Your sets this week, day by day", work: "Your workouts this week", ex: "Your exercises this week, day by day", records: "Your newest best lift", strength: "Your best on one lift, last 30 days", weighin: "This morning's weight, with the sun of the hour", goal: "How far it is to your goal", scale: "Your last 30 days as one line", steps: "Today and this week", sleep: "Last night and this week" }[id] || "";
-function n6add(rep) {
-  if (A6) return; const root = document.createElement("div"); root.id = "e6a"; root.innerHTML = '<div class="e6-dm" data-a="e6ax"></div><div class="n4 e6-p"><div class="e6-h"></div><div class="e6-v"></div></div>'; document.body.appendChild(root);
-  A6 = { root, views: ["gal"], rep: rep || null, m: null, side: "front" }; if (rep) { const f = n6famOf(rep); A6.views = [f]; if (f === "mus") { A6.m = rep.slice(2); if (!N6HIT.front6[n6mi(A6.m)]) A6.side = "back"; } } a6draw(0); void root.offsetHeight; root.classList.add("on"); a6pull(root);
+// ---------- the sheet. n6sheet(id) = Edit: the versions of the card he holds. n6sheet() = +: the list, and a kind slides in from the right ----------
+let A6 = null, N6PRE = null;                       // A6: { root, rep, kind, vs, i }. N6PRE: the pictures of the + list, made while edit mode stands still
+const n6one = (h, wd, st) => '<div class="n4-dg e6-one' + (wd ? " wd" : "") + '"' + (st ? ' style="' + st + '"' : "") + ">" + h + "</div>";
+function n6warm() {   // three pictures per kind are enough for the stacks
+  if (N6PRE) return N6PRE; const c = n4c(), K = N6K.map(k => ({ k, vs: k[3](c) })).filter(x => x.vs.length); K.forEach(x => { x.top = [x.vs[0]].concat(x.vs.slice(1).filter(v => !N6BIG[v]).slice(0, 2)); });
+  const P = n6vers(K.flatMap(x => x.top), true);
+  return N6PRE = '<h1>Add a Card to<br>Your Dashboard</h1>' + K.map(x => { const [a, b, d] = x.top, two = b && !d;
+    return '<button class="e6-st" data-a="e6af" data-k="' + x.k[0] + '"><span class="e6-pl' + (two ? " two" : "") + '">' + (b ? n6one(P[b]) : "") + (d ? n6one(P[d]) : "") + n6one(P[a]) + "</span><p>" + x.k[2]() + "</p></button>"; }).join("<hr>");
 }
-function a6close(then) { const a = A6; if (!a) return; A6 = null; a.root.classList.remove("on"); $(".e6-p", a.root).style.transform = ""; setTimeout(() => a.root.remove(), 420); if (then) setTimeout(then, 160); }
-ACT.e6ax = () => { haptic(); a6close(); };
-ACT.e6ab = () => { if (!A6 || A6.views.length < 2) return ACT.e6ax(); haptic(); A6.views.pop(); A6.m = null; a6draw(-1); };
-ACT.e6af = el => { if (!A6) return; haptic(); A6.views.push(el.dataset.f); a6draw(1); };
-function a6pull(root) {   // pull the top of the panel down to close it
-  const p = $(".e6-p", root); let y0 = null, dy = 0;
-  p.addEventListener("touchstart", e => { y0 = e.target.closest(".e6-h") ? e.touches[0].clientY : null; dy = 0; }, { passive: true });
-  p.addEventListener("touchmove", e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); p.style.transition = "none"; p.style.transform = "translateY(" + dy + "px)"; }, { passive: true });
-  const up = () => { if (y0 == null) return; y0 = null; p.style.transition = ""; if (dy > 120) a6close(); else p.style.transform = ""; }; p.addEventListener("touchend", up); p.addEventListener("touchcancel", up);
+function n6sheet(id) {
+  if (A6) return; const root = document.createElement("div"); root.id = "e6a"; A6 = { root, rep: id || null };
+  root.innerHTML = '<div class="e6-dm" data-a="e6ax"></div><div class="n4 e6-p' + (id ? "" : " lst") + '">' + (id ? "" : '<div class="e6-v">' + n6warm() + "</div>") + '<div class="e6-nv"><b>Add a Card to Your Dashboard</b></div><button class="e6-gl e6-cl" data-a="e6ax" aria-label="Close">' + N6I.x + "</button></div>";
+  document.body.appendChild(root); const p = $(".e6-p", root), v = $(".e6-v", root); if (v) v.addEventListener("scroll", () => p.classList.toggle("sc", v.scrollTop > 60), { passive: true });
+  if (id) a6kind(n6kindOf(id, n4c())); a6touch(p); void root.offsetHeight; requestAnimationFrame(() => requestAnimationFrame(() => { if (A6 && A6.root === root) { root.classList.add("on"); document.body.classList.add("e6dim"); } }));   // drawn first, then it moves: no dropped frame at the start
 }
-function a6draw(dir) {
-  const v = A6.views[A6.views.length - 1], h = $(".e6-h", A6.root), b = $(".e6-v", A6.root), F = N6F.find(f => f[0] === v), up = A6.views.length > 1;
-  h.innerHTML = '<button class="n4-circ" data-a="' + (up ? "e6ab" : "e6ax") + '" aria-label="' + (up ? "Back" : "Close") + '">' + (up ? N4BACK : N4X) + "</button><b>" + (v === "gal" ? "Add a card" : v === "mus" ? "Tap a muscle" : A6.rep ? "Change this card" : F[1]) + "</b>";
-  b.innerHTML = '<div class="e6-w e6-' + (v === "gal" ? "gal" : v === "mus" ? "mu" : "fam") + '"></div>'; const w = b.firstChild; b.scrollTop = 0;
-  if (v === "gal") a6gal(w); else if (v === "mus") a6mus(w); else a6fam(w, F);
-  if (dir && w.animate && !n6still()) w.animate([{ transform: "translateX(" + dir * 70 + "px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 360, easing: "cubic-bezier(.32,.72,0,1)" });
+function a6close(then) { const a = A6; if (!a) return; A6 = null; a.root.classList.remove("on"); document.body.classList.remove("e6dim"); const p = $(".e6-p", a.root); p.style.transition = ""; p.style.transform = ""; setTimeout(() => a.root.remove(), 520); if (then) setTimeout(then, 90); }
+// one kind: its name, what it shows, and its versions side by side
+function a6kind(K) {
+  const c = n4c(), vs = K[3](c), rep = A6.rep, d = document.createElement("div"); d.className = "e6-d"; let at = rep ? vs.findIndex(v => n6base(v) === rep && n6isOn(v, c)) : 0; if (at < 0) at = Math.max(0, vs.findIndex(v => n6base(v) === rep));
+  const P = n6vers(vs, !rep); if (rep && !E6) { const q = [...document.querySelectorAll("#main .n4-dg > [data-cid]")].find(x => x.dataset.cid === rep); if (q) P[vs[at]] = n6homeCard(rep); }   // the very card he held, also when he has no numbers yet
+  d.innerHTML = '<div class="e6-dt"><b>' + K[1] + "</b><p>" + K[2]() + '</p></div><div class="e6-sw">' + vs.map(v => '<div class="e6-pg">' + n6one(P[v] || "", N6BIG[v]) + "</div>").join("") + '</div><div class="e6-pa">Previously Added</div><div class="e6-ds">' + (vs.length > 1 ? vs.map(() => "<i></i>").join("") : "") + '</div><button class="e6-go" data-a="e6put"></button>';
+  Object.assign(A6, { kind: K, vs, i: at, d }); A6.root.querySelector(".e6-p").insertBefore(d, A6.root.querySelector(".e6-cl")); const sw = $(".e6-sw", d); sw.scrollLeft = at * sw.clientWidth; a6sync();
+  sw.addEventListener("scroll", () => { if (!A6 || A6.d !== d) return; const i = Math.max(0, Math.min(vs.length - 1, Math.round(sw.scrollLeft / Math.max(1, sw.clientWidth)))); if (i !== A6.i) { A6.i = i; a6sync(); if (navigator.vibrate) navigator.vibrate(3); } }, { passive: true });
 }
-function a6gal(w) {
-  const c = n4c(), dash = E6 ? E6.ids : c.dash, F = N6F.map(f => { const ids = f[3](c); return { f, ids, top: f[4] && ids.includes(f[4]) ? f[4] : ids[0], left: ids.filter(x => !dash.includes(x)).length }; }).filter(x => x.ids.length), P = n6cards(F.map(x => x.top), true);
-  w.innerHTML = F.map(x => '<button class="e6-st" data-a="e6af" data-f="' + x.f[0] + '"><span class="e6-pl"><i></i><i></i><span class="n4-dg">' + P[x.top] + '</span></span><b><em style="background:var(' + x.f[2] + ')"></em>' + x.f[1] + "</b><small>" + (x.f[0] === "mus" ? x.ids.length + " muscles" : x.left ? x.left + (x.left === 1 ? " card to add" : " cards to add") : "All on your Home") + "</small></button>").join("")
-    + "<p>Training score always stays on top.</p>";
-}
-// ----- one family: swipe through its cards, each in the place it will get -----
-function a6fam(w, F) {
-  const c = n4c(), dash = E6 ? E6.ids : c.dash, ids = F[3](c), i0 = A6.rep ? ids.indexOf(A6.rep) : ids.findIndex(x => !dash.includes(x)); Object.assign(A6, { fam: F, ids, i: Math.max(0, i0), cards: n6cards(ids, true), key: "", lift: null });
-  w.innerHTML = '<div class="e6-ar"><div class="e6-bg"></div><div class="e6-sw"></div></div><div class="e6-tx"></div><div class="e6-ds">' + (ids.length > 1 ? ids.map(() => "<i></i>").join("") : "") + '</div><div class="e6-lf' + (F[0] === "str" ? " str" : "") + '"></div><button class="e6-go" data-a="e6put"></button>';
-  a6strip(w); const sw = $(".e6-sw", w); sw.scrollLeft = A6.i * sw.clientWidth; a6sync();
-  sw.addEventListener("scroll", () => { if (!A6) return; const i = Math.max(0, Math.min(ids.length - 1, Math.round(sw.scrollLeft / Math.max(1, sw.clientWidth)))); if (i !== A6.i) { A6.i = i; a6sync(); if (navigator.vibrate) navigator.vibrate(3); } }, { passive: true });
-}
-function a6list(id) { const dash = E6 ? E6.ids : n4c().dash; return dash.includes(id) ? dash : A6.rep && dash.includes(A6.rep) ? dash.map(x => x === A6.rep ? id : x) : dash.concat(id); }
-const a6top = (P, id, H) => { const p = P[id], t = (H - p.h) / 2, hole = H - (t + P.H - p.y) - 34; return t + (p.h < H - 60 ? Math.max(0, Math.min(hole, t - 24)) : 0); };   // the last card sits low, with his cards above it, not over a hole
-function a6strip(w) {
-  const ar = $(".e6-ar", w), W = Math.min(ar.clientWidth, 600) - 40, H = ar.clientHeight; A6.W = W;
-  $(".e6-sw", w).innerHTML = A6.ids.map(id => { const P = n6pack(a6list(id), W), p = P[id]; return '<div class="e6-pg"><div class="e6-pc n4-dg" style="left:calc(50% - ' + (W / 2 - p.x) + "px);top:" + a6top(P, id, H) + "px;width:" + p.w + "px;height:" + p.h + 'px">' + A6.cards[id] + "</div></div>"; }).join("");
-}
+// is this version on Home already ("Previously Added"), does it take the place of a card (swap), or does it come at the end (add)
+function a6what() { const c = n4c(), v = A6.vs[A6.i], b = n6base(v); return n6isOn(v, c) ? "on" : n6now().includes(b) ? (!A6.rep || A6.rep === b ? "swap" : "on") : A6.rep ? "swap" : "add"; }   // Strength is one card: another lift swaps the lift on it
 function a6sync() {
-  const w = $(".e6-fam", A6.root); if (!w) return; const c = n4c(), id = A6.ids[A6.i], L = a6list(id), P = n6pack(L, A6.W), p = P[id], key = p.x + ":" + p.y + ":" + p.h + (L === (E6 ? E6.ids : c.dash) ? id : ""), H = $(".e6-ar", w).clientHeight, dash = E6 ? E6.ids : c.dash, sty = getComputedStyle(A6.root.querySelector(".e6-p"));
-  if (key !== A6.key) { A6.key = key; const bg = $(".e6-bg", w), dy = a6top(P, id, H) - p.y; if (!A6.nb) A6.nb = Object.assign({}, n6cards(dash)); dash.forEach(x => { const q = n6homeCard(x); if (q) A6.nb[x] = q; });
-    bg.innerHTML = '<div class="n4-dg" style="transform:translateY(' + dy + 'px)">' + L.filter(x => x !== id && P[x].y + P[x].h + dy > -10 && P[x].y + dy < H + 10).map(x => '<div style="left:calc(50% - ' + (A6.W / 2 - P[x].x) + "px);top:" + P[x].y + "px;width:" + P[x].w + "px;height:" + P[x].h + 'px">' + (A6.nb[x] || "") + "</div>").join("") + "</div>";
-    if (bg.animate && !n6still()) bg.animate([{ opacity: .2 }, { opacity: 1 }], { duration: 260 }); }
-  const cur0 = A6.lift || n6lift(c), card = $$(".e6-pc", w)[A6.i], col = getComputedStyle(card.firstElementChild).getPropertyValue("--c") || sty.getPropertyValue("--c-app"), on = dash.includes(id) && !(id === "strength" && A6.lift && A6.lift !== n6lift(c)), smp = card.querySelector("[data-smp]") || id === "records" && !n4recs().length || id === "strength" && !cur0 || id === "goal" && (!Object.keys(n4wmap()).length || !+c.body.wg) || id === "streak" && !w5data().streak || (id === "steps" || id === "sleep") && !/No |once/.test(card.textContent) && !(id === "steps" ? Object.keys(N4DAY).some(d => N4DAY[d].st > 0) : n4sleep(N4TODAY) > 0) || id.startsWith("b-") && !+(c.meas.find(m => "b-" + m.id === id) || {}).v;
-  w.style.setProperty("--c", col); $$(".e6-ds i", w).forEach((d, i) => d.classList.toggle("on", i === A6.i)); $$(".e6-pc", w).forEach((d, i) => d.classList.toggle("on", i === A6.i));
-  $(".e6-tx", w).innerHTML = "<b>" + esc(n6name(id, c)) + "</b><span>" + n6desc(id, c) + "</span>" + (smp ? "<em>" + ({ steps: "Example numbers. NitFit can't read your steps yet.", sleep: "Example numbers. It fills in once your Fitbit is linked in Settings." }[id] || "Example numbers. Yours show up after you log.") + "</em>" : "");
-  const lf = $(".e6-lf", w), cur = A6.lift || n6lift(c); lf.innerHTML = id === "strength" ? n6lifts().slice(0, 8).map(x => '<button data-a="e6lift" data-id="' + esc(x) + '"' + (x === cur ? ' class="on"' : "") + ">" + esc(lvExName(x)) + "</button>").join("") : "";
-  const b = $(".e6-go", w); b.disabled = on; b.textContent = on ? "On your Home" : dash.includes(id) ? "Save" : A6.rep ? "Change to this" : "Put it here";
+  const w = a6what(), b = $(".e6-go", A6.d); A6.d.classList.toggle("was", w === "on"); $$(".e6-ds i", A6.d).forEach((x, i) => x.classList.toggle("on", i === A6.i));
+  b.disabled = w === "on"; b.innerHTML = w === "swap" ? "Swap Current Card" : N6I.add + "Add Card";
 }
-ACT.e6lift = el => { if (!A6) return; A6.lift = el.dataset.id; haptic(); const c = n4c(), w = $(".e6-fam", A6.root), x = $(".e6-lf", w).scrollLeft; N6SMP = true; const h = n6plain(N6CARD.strength(Object.assign(c, { lift: A6.lift }))); N6SMP = false; A6.cards.strength = h; $$(".e6-pc", w)[A6.i].innerHTML = h; a6sync(); $(".e6-lf", w).scrollLeft = x; };
+ACT.e6ax = () => { if (!A6) return; haptic(); a6close(); };
+ACT.e6af = el => { if (!A6 || A6.d) return; haptic(); const K = N6K.find(k => k[0] === el.dataset.k), p = $(".e6-p", A6.root); a6kind(K); a6btn("back"); void p.offsetHeight; p.classList.add("in"); };
+ACT.e6ab = () => { if (!A6 || !A6.d || A6.rep) return; haptic(); a6back(); };
+function a6back() { const p = $(".e6-p", A6.root), d = A6.d; A6.d = null; p.classList.remove("in"); [p, d, $(".e6-v", p), $(".e6-nv", p)].forEach(x => { x.style.transition = ""; x.style.transform = ""; }); a6btn("x"); setTimeout(() => d.remove(), 520); }
+function a6btn(k) { const b = $(".e6-cl", A6.root); b.dataset.a = k === "x" ? "e6ax" : "e6ab"; b.setAttribute("aria-label", k === "x" ? "Close" : "Back"); b.innerHTML = N6I[k]; const s = b.firstChild; if (s.animate && !n6still()) s.animate([{ opacity: 0, filter: "blur(5px)", transform: "scale(.7)" }, { opacity: 1, filter: "blur(0)", transform: "none" }], { duration: 260, easing: "ease-out" }); }
+// pull the sheet down to close it; from the left edge, pull a kind back to the list
+function a6touch(p) {
+  let m = null, x0 = 0, y0 = 0, d = 0, lt = 0, ld = 0, sp = 0; const wide = () => p.clientWidth;
+  p.addEventListener("touchstart", e => { m = e.touches.length === 1 && A6 ? "?" : null; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; d = sp = ld = 0; lt = e.timeStamp; }, { passive: true });
+  p.addEventListener("touchmove", e => {
+    if (!m || m === "no" || !A6) return; const dx = e.touches[0].clientX - x0, dy = e.touches[0].clientY - y0;
+    if (m === "?") { if (Math.hypot(dx, dy) < 2) return; const v = $(".e6-v", p); m = A6.d && !A6.rep && x0 < 28 && dx > Math.abs(dy) ? "back" : dy > Math.abs(dx) && (A6.d || !v || v.scrollTop <= 0) ? "pull" : "no"; if (m === "no") return; if (m === "back") [A6.d, $(".e6-v", p), $(".e6-nv", p)].forEach(q => { q.style.transition = "none"; }); else p.style.transition = "none"; }
+    if (e.cancelable) e.preventDefault(); d = Math.max(0, m === "back" ? dx : dy); sp = (d - ld) / Math.max(1, e.timeStamp - lt); ld = d; lt = e.timeStamp;
+    if (m === "pull") p.style.transform = "translateY(" + d + "px)"; else { A6.d.style.transform = "translateX(" + d + "px)"; const q = "translateX(" + (-.3 * (wide() - d)) + "px)"; $(".e6-v", p).style.transform = q; }
+  }, { passive: false });
+  const up = () => { const k = m; m = null; if (!A6 || k !== "back" && k !== "pull") return; if (k === "pull") { if (d > p.clientHeight * .3 || sp > .5 && d > 24) a6close(); else { p.style.transition = ""; p.style.transform = ""; } }
+    else if (d > wide() * .4 || sp > .5) a6back(); else [A6.d, $(".e6-v", p), $(".e6-nv", p)].forEach(q => { q.style.transition = ""; q.style.transform = ""; }); };
+  p.addEventListener("touchend", up); p.addEventListener("touchcancel", up);
+}
 ACT.e6put = el => {
-  if (!A6 || el.disabled) return; const v = A6.views[A6.views.length - 1], id = v === "mus" ? "m-" + A6.m : A6.ids[A6.i], c = n4c(), dash = (E6 ? E6.ids : c.dash).slice(), rep = A6.rep, at = dash.indexOf(rep), more = n6mus(id, true); if (v === "mus" && !A6.m) return;
-  if (!dash.includes(id)) { if (rep && at >= 0) { dash.splice(at, 1, id); if (rep.startsWith("m-") && more.mus) more.mus = more.mus.filter(x => x !== rep.slice(2)); else if (rep.startsWith("m-")) Object.assign(more, n6mus(rep, false)); } else dash.push(id); }
-  if (id === "strength" && A6.lift) more.lift = A6.lift; haptic(); n6undoOff();
-  a6close(() => { if (E6) { E6.ids = dash; if (id === "strength" && E6.el[id]) { E6.el[id].remove(); delete E6.el[id]; } n4save(Object.assign({ dash }, more)); if (id === "strength") { const h = $('#main [data-cid="strength"]'); if (h) h.remove(); } e6fill(); n6show(id); } else { n6flip(() => n4save(Object.assign({ dash }, more))); n6show(id); } });
+  if (!A6 || !A6.d || el.disabled) return; const w = a6what(); if (w === "on") return; const v = A6.vs[A6.i], id = n6base(v), rep = A6.rep, c = n4c(), more = n6mus(id, true); let dash = n6now().slice(); haptic();
+  if (v.includes(":")) more.lift = v.slice(9);
+  if (!dash.includes(id)) { if (w === "swap") { dash = dash.map(x => x === rep ? id : x); if (rep.startsWith("m-")) more.mus = (more.mus || c.mus).filter(x => x !== rep.slice(2)); } else dash.push(id); }
+  N6PRE = null; const old = w === "swap" ? id === rep || dash.includes(id) && !rep ? id : rep : null;
+  a6close(() => { if (E6) { const o = old && E6.el[old]; if (o) { delete E6.el[old]; o.classList.add("bye"); setTimeout(() => o.remove(), 260); } E6.ids = dash; n4save(Object.assign({ dash }, more)); if (id === "strength") { const h = $('#main [data-cid="strength"]'); if (h) h.remove(); } e6fill(); const n = E6.el[id]; if (n && n.animate && !n6still()) n.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" }); }
+    else n6flip(() => n4save(Object.assign({ dash }, more)), id); });
 };
-// the page rolls to the card and it lights up once
-function n6show(id) {
-  const s = E6 ? E6.s : $("#main"), e = E6 ? E6.el[id] : $('#main [data-cid="' + id + '"]'); if (!e) return; const p = E6 ? E6.L[id] : null, g = (E6 ? E6.g : $("#main .n4-dg")).getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop, y = p ? g + p.y : e.getBoundingClientRect().top - s.getBoundingClientRect().top + s.scrollTop, h = p ? p.h : e.offsetHeight;
-  s.scrollTo({ top: Math.max(0, y - (s.clientHeight - h) / 2), behavior: n6still() ? "auto" : "smooth" }); const k = E6 ? e.querySelector(".n4-card") : e; k.classList.remove("n6-new"); void k.offsetWidth; k.classList.add("n6-new"); setTimeout(() => k.classList.remove("n6-new"), 1700);
-}
-// ----- the body: tap the muscle you want -----
-const n6mi = k => N6HIT.k.indexOf(k);
-["front", "back"].forEach(v => { const R = N6HIT[v].split("/").map(r => r.replace(/([a-z.])(\d+)/g, (_, q, n) => q.repeat(+n))); N6HIT[v] = R; N6HIT[v + "6"] = N6HIT.k.map((_, i) => R.some(r => r.includes(String.fromCharCode(97 + i)))); });
-function n6hit(v, x, y) {   // x and y from 0 to 1 on the picture; a near miss counts, a finger is not a needle
-  const R = N6HIT[v], gx = x * 75, gy = y * 154; let b = null, bd = 4.2;
-  for (let j = Math.max(0, Math.floor(gy - 5)); j <= Math.min(153, gy + 5); j++) for (let i = Math.max(0, Math.floor(gx - 5)); i <= Math.min(74, gx + 5); i++) { const q = R[j][i]; if (q === ".") continue; const d = Math.hypot(i + .5 - gx, j + .5 - gy); if (d < bd) { bd = d; b = q; } }
-  return b ? N6HIT.k[b.charCodeAt(0) - 97] : null;
-}
-function a6mus(w) {
-  w.innerHTML = '<div class="e6-sg"><i></i><button data-a="e6side" data-v="front">Front</button><button data-a="e6side" data-v="back">Back</button></div><div class="e6-bw"><div class="e6-bo"><img class="d" alt=""><div class="l"></div></div></div><div class="e6-mc"></div><button class="e6-go" data-a="e6put"></button>';
-  $(".e6-bo", w).addEventListener("click", e => { if (!A6) return; const r = e.currentTarget.getBoundingClientRect(), k = n6hit(A6.side, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); if (!k) return; A6.m = k; haptic(); a6msync(true); }); a6msync();
-}
-ACT.e6side = el => { if (!A6 || A6.side === el.dataset.v) return; A6.side = el.dataset.v; if (A6.m && !N6HIT[A6.side + "6"][n6mi(A6.m)]) A6.m = null; haptic(); a6msync(); };
-function a6msync(pop) {
-  const w = $(".e6-mu", A6.root); if (!w) return; const v = A6.side, k = A6.m, c = n4c(), dash = E6 ? E6.ids : c.dash, l = $(".e6-bo .l", w), d = $(".e6-bo .d", w), n = k ? n4musWk(k) : 0, on = k && dash.includes("m-" + k);
-  $(".e6-sg i", w).style.transform = "translateX(" + (v === "back" ? 100 : 0) + "%)"; $$(".e6-sg button", w).forEach(b => b.classList.toggle("on", b.dataset.v === v)); if (d.getAttribute("src") !== "r6/d-" + v + ".webp") d.src = "r6/d-" + v + ".webp";
-  l.style.opacity = k ? 1 : 0; if (k) { const m = "url(r6/k-" + v + "-" + k + ".png)"; l.style.backgroundImage = "url(r6/b-" + v + ".webp)"; l.style.webkitMaskImage = m; l.style.maskImage = m; if (pop && l.animate && !n6still()) l.animate([{ opacity: 0, filter: "brightness(1.7)" }, { opacity: 1, filter: "none" }], { duration: 320, easing: "ease-out" }); }
-  $(".e6-mc", w).innerHTML = k ? "<div><b>" + N4MUS[k] + "</b><span>" + (n ? "Sets this week" : "No sets this week yet") + "</span></div>" + (n ? "<strong>" + n4fmt(n) + "</strong>" : "") : "<div><b>Pick a muscle</b><span>Its card counts your sets this week</span></div>";
-  const b = $(".e6-go", w); b.disabled = !k || on; b.textContent = !k ? "Tap a muscle on the body" : on ? "On your Home" : (A6.rep ? "Change to " : "Add ") + N4MUS[k];
-}
 
 // =====================================================================================
 // weather.js (15.47, Nit, 24 Dec 2026): the real weather in the sky of Weigh-in, on its card and its page.
@@ -8825,21 +8835,24 @@ function n6skyVars(g, s) {
   const A = n6mx([255, 250, 243], s.pm ? [255, 196, 146] : [255, 222, 196], warm), Z = n6mx([255, 234, 216], s.pm ? [255, 112, 66] : [255, 162, 118], warm), G = n6mx([255, 206, 170], s.pm ? [255, 104, 52] : [255, 150, 100], warm);
   const nh = Math.sin(Math.PI * n6cl(s.n)), nx = at(s.n, nh), ny = g.hz - (g.hz - g.up) * nh;
   return { "--x": x.toFixed(2) + "%", "--y": y.toFixed(1) + "px", "--r": r.toFixed(1) + "px", "--a": n6rgb(A, 1), "--z": n6rgb(Z, 1), "--g1": n6rgb(G, (.30 + .34 * warm) * tw), "--g2": n6rgb(G, (.055 + .15 * warm) * tw), "--gr": (g.gl * (1 - .12 * warm)).toFixed(0) + "px",
-    "--sk": n6rgb(n6mx([255, 222, 196], G, warm), .075 * tw * (1 - warm * .4)), "--hz": n6rgb(n6mx(n6mx([255, 214, 186], G, warm), [196, 202, 216], nt), (.22 + .5 * warm * tw) * (1 - nt * .25)), "--rf": (.75 * warm * tw).toFixed(2), "--so": s.alt > -5 ? 1 : 0, "--nt": nt.toFixed(2), "--ca": n6rgb(n6mx(n6mx([214, 211, 208], s.pm ? [255, 172, 124] : [255, 200, 164], warm * tw), [112, 115, 130], nt), 1), "--cb": n6rgb(n6mx(n6mx([112, 110, 112], s.pm ? [92, 50, 46] : [108, 78, 70], warm * tw), [46, 48, 58], nt), 1), "--mx": nx.toFixed(2) + "%", "--my": ny.toFixed(1) + "px" };
+    "--sk": n6rgb(n6mx([255, 222, 196], G, warm), .075 * tw * (1 - warm * .4)), "--po": n6rgb(n6mx(n6mx([255, 226, 204], G, warm), [186, 196, 222], nt), (.10 + .16 * warm) * tw + .05 * nt), "--px": (x * (1 - nt) + nx * nt).toFixed(1) + "%", "--so": s.alt > -5 ? 1 : 0, "--nt": nt.toFixed(2), "--ca": n6rgb(n6mx(n6mx([214, 211, 208], s.pm ? [255, 172, 124] : [255, 200, 164], warm * tw), [112, 115, 130], nt), 1), "--cb": n6rgb(n6mx(n6mx([112, 110, 112], s.pm ? [92, 50, 46] : [108, 78, 70], warm * tw), [46, 48, 58], nt), 1), "--mx": nx.toFixed(2) + "%", "--my": ny.toFixed(1) + "px" };
 }
-const N6SKY = { card: { hz: 154, up: 114, x0: 20, x1: 80, r1: 10.5, r0: 16, gl: 84, m: 7.5 }, page: { hz: 0, up: 0, x0: 14, x1: 86, s0: 7.7, s1: 92.3, yb: 158, r1: 16, r0: 28, gl: 200, m: 13, arch: 1 } };
+const N6SKY = { card: { hz: 160, up: 114, x0: 20, x1: 80, r1: 10.5, r0: 16, gl: 84, m: 7.5 }, page: { hz: 0, up: 0, x0: 14, x1: 86, s0: 7.7, s1: 92.3, yb: 158, r1: 16, r0: 28, gl: 200, m: 13, arch: 1 } };
 const n6st = v => Object.keys(v).map(k => k + ":" + v[k]).join(";");
-function n6moon(r, p, south) {   // the lit part for p, waxing on the right. South of the equator everything stands upside down
-  const wax = p < .5, k = Math.cos(2 * Math.PI * p), rx = Math.abs(k) * r, s1 = wax ? 1 : 0, s2 = (k > 0) === wax ? 0 : 1, id = "n6m" + r * 10;
+function n6moon(r, p, south) {   // only the lit part for p, waxing on the right: the dark side is just sky. South of the equator everything stands upside down
+  const wax = p < .5, k = Math.cos(2 * Math.PI * p); if (k > .985) return "";   // new moon: nothing to see but stars
+  const rx = Math.abs(k) * r, s1 = wax ? 1 : 0, s2 = (k > 0) === wax ? 0 : 1, id = "n6m" + r * 10;
   const lit = "M" + r + " 0A" + r + " " + r + " 0 0 " + s1 + " " + r + " " + 2 * r + "A" + rx.toFixed(2) + " " + r + " 0 0 " + s2 + " " + r + " 0Z", im = '<image href="r6/moon46.webp" width="' + 2 * r + '" height="' + 2 * r + '"';
   return '<svg class="n6-mo" viewBox="0 0 ' + 2 * r + " " + 2 * r + '" style="--tl:' + (south ? 162 : -18) + 'deg"><defs><clipPath id="' + id + 'c"><circle cx="' + r + '" cy="' + r + '" r="' + r + '"/></clipPath><filter id="' + id + 'f" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="' + r * .05 + '"/></filter>'
     + '<mask id="' + id + 'm"><path d="' + lit + '" fill="#fff" stroke="#fff" stroke-width="' + r * .03 + '" filter="url(#' + id + 'f)"/></mask></defs>'
-    + '<g clip-path="url(#' + id + 'c)"><rect class="d" width="' + 2 * r + '" height="' + 2 * r + '"/>' + im + ' opacity=".08"/><g class="l" mask="url(#' + id + 'm)">' + im + '/><rect width="' + 2 * r + '" height="' + 2 * r + '" fill="#FFFAF0" opacity="' + (.5 * Math.pow((1 + k) / 2, 1.5)).toFixed(2) + '"/></g></g></svg>';   // a thin moon is brighter to the eye
+    + '<g clip-path="url(#' + id + 'c)"><g class="l" mask="url(#' + id + 'm)">' + im + '/><rect width="' + 2 * r + '" height="' + 2 * r + '" fill="#FFFAF0" opacity="' + (.5 * Math.pow((1 + k) / 2, 1.5)).toFixed(2) + '"/></g></g></svg>';   // a thin moon is brighter to the eye
 }
 const N6STARS = { card: [[74, 30, 1.5], [91, 45, 1], [83, 59, 1], [9, 76, 1], [62, 84, 1], [93, 80, 1.5], [33, 91, 1]], page: [[9, 38, 1.5], [21, 47, 1], [92, 36, 1], [84, 45, 1.5], [6, 66, 1], [16, 80, 1.5], [94, 71, 1], [83, 84, 1], [60, 31, 1], [30, 34, 1]] };   // never behind the words
+// the soft light around the moon: none at new moon, and for a thin moon it sits on its bright side
+function n6halo(s, r) { const f = (1 - Math.cos(2 * Math.PI * s.moon)) / 2, d = (s.moon < .5 ? 1 : -1) * r * .8 * (1 - f), a = (s.south ? 162 : -18) * Math.PI / 180; return (f < .02 ? 0 : .2 + .8 * f).toFixed(2) + ";--ex:" + (d * Math.cos(a)).toFixed(1) + "px;--ey:" + (d * Math.sin(a)).toFixed(1) + "px"; }
 function n6sky(kind, on, g) {
   const G = Object.assign({}, N6SKY[kind], g), s = n6sun(), w = n6wnow(); setTimeout(() => { n6wpause(); n6wlook(); }, 60);
-  return '<div class="n6-sky n6-s' + kind + (on ? " n6-on" : "") + n6wcls(w) + '" data-g=\'' + JSON.stringify(G) + "' style=\"" + n6st(n6skyVars(G, s)) + ";--h:" + G.hz + 'px"><div class="n6-air"><u></u><b>' + N6STARS[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + (.25 + .75 * (1 - Math.cos(2 * Math.PI * s.moon)) / 2).toFixed(2) + '"></i><i class="n6-sun"></i>' + n6moon(G.m, s.moon, s.south) + '<div class="n6-wx">' + n6wx(w) + '</div></div><s></s><em></em></div>';
+  return '<div class="n6-sky n6-s' + kind + (on ? " n6-on" : "") + n6wcls(w) + '" data-g=\'' + JSON.stringify(G) + "' style=\"" + n6st(n6skyVars(G, s)) + ";--h:" + G.hz + 'px"><div class="n6-air"><u></u><b>' + N6STARS[kind].map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "%;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") + '</b><i class="n6-ml" style="--lt:' + n6halo(s, G.m) + '"></i><i class="n6-gr"></i><div class="n6-lo"><i class="n6-sun"></i>' + n6moon(G.m, s.moon, s.south) + '</div><div class="n6-wx">' + n6wx(w) + '</div></div></div>';
 }
 // the sky already on screen follows the clock: only CSS values change
 function n6sunTick() {
@@ -8856,7 +8869,7 @@ N6CARD.weighin = () => {
 };
 // ---- the top of the page: the ruler lies on the horizon ----
 const n6lit = () => n4wmap()[n4wsel0()] != null && (n4ws().wv == null || n4ws().wv === n4wmap()[n4wsel0()]);
-{ const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); return n6red() ? h : h.replace('<div class="n4-wih"', '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 389, up: 128 }) + '</div><div class="n4-wih n6-wh"'); }; }
+{ const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); return n6red() ? h : h.replace('<div class="n4-wih"', '<div class="n6-hr">' + n6sky("page", n6lit(), { hz: 376, up: 128 }) + '</div><div class="n4-wih n6-wh"'); }; }
 { const _t = n4wtop; n4wtop = function () { const r = _t.apply(this, arguments), e = $("#page .n6-spage"); if (e) e.classList.toggle("n6-on", n6lit()); return r; }; }
 // the weather: asked for once the screen stands, and the quiet line under Save
 { const _b = n4wiBody; n4wiBody = function () { const h = _b.apply(this, arguments); setTimeout(n6wget, 900); return n6red() ? h : h.replace(/(<div[^>]*data-w="?ib"?[^>]*>(?:<button[^>]*>[^<]*<\/button>)?<\/div>)/, "$1" + n6wask()); }; }

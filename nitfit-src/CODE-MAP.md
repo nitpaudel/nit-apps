@@ -323,7 +323,7 @@ values in `brainProfile()` (KV.profile from onboarding later; until then Nit's c
 
 ## 15.43 (24 Dec 2026): the final dashboard
 
-From his 37-page color book and his answers to it. New files: `home/dash6.js`, `home/dash6.css`, `home/dash6map.js` (loaded last),
+From his 37-page color book and his answers to it. New files: `home/dash6.js`, `home/dash6.css` (loaded last),
 `tools/home-builder/red_imgs.py` (makes `assets/r5/`: every lit muscle in the Scale weight red, plus the masks and the tap map).
 
 - Colors live in ONE place, the block at the top of `tools/home-builder/dash4.src.css` (`--c-*`, tracks `--t-*`, and a P3 block under it).
@@ -388,3 +388,23 @@ From his 37-page color book and his answers to it. New files: `home/dash6.js`, `
   Clouds are masks from `tools/home-builder/sky_imgs.py`, colored by the hour (`--ca`, `--cb` in `n6skyVars`). Not weighed yet = still a ring or a dim moon behind them.
 - Cost: clouds and fog step half a pixel now and then; rain and snow slide on the graphics chip. All of it stands still off screen, under an open page and with Less motion.
   `n6wlook()` checks the phone's own frames and takes a layer away when it can't keep up.
+
+## 15.48 (24 Dec 2026): changing Home exactly like Apple Fitness, blue app, orange Workouts, even graphs
+
+- `home/edit.js` + `home/edit.css` (new; sections 4 and 5 of dash6.js and dash6map.js are gone). Everything is measured from his own recording of Apple Fitness
+  (24 Dec, 60 frames a second). "Don't do your own creativity": check the recording before changing a size or a speed. What it does:
+  hold 0.5 s = the card lifts 1.145 times, glass menu with Edit and Hide (`e6hold`); Edit = a sheet with the versions of that card (`n6sheet(id)`, `N6K` = the kinds
+  and their versions), "Previously Added" or "Swap Current Card"; hold and pull, or Edit on Training score, or Settings > Customize Dashboard = edit mode (`e6open`):
+  plus, tick, cards that rock 0.94 degrees at 4 Hz, a minus, tap a card = its sheet, drag = the card under the finger makes room (`e6tick`);
+  plus = the list "Add a Card to Your Dashboard", a kind slides in, "Add Card" puts it last. No undo pill, no title, no reset button: Apple has none.
+- `--spr` is Apple's sheet spring as a `linear()` curve (critically damped, w = 18.2 per second), `--pop` the menu's. Both have a plain curve for old phones.
+- Strength is one card with a lift on it: "strength:<exercise>" in `N6K` is that card with that lift (`c.lift`).
+- Colors: the app is blue `--c-app` #3A8DEC = the old lime with only the hue moved (83 to 212 degrees), `--on-app` white on it. Workouts, Next up, Streak and one
+  workout opened from there = Training score orange (`--c-work`, tone `l`). Muscles and body size `--c-body` = Scale weight #FF6482; the muscles in the pictures stay red.
+- Weigh-in: no horizon line and no dark strip. The sky runs to the bottom of the card, light lies under the sun and goes into a soft shadow (`.n6-gr`), a low sun or
+  moon sinks into it (`.n6-lo`). On the page the sky fades out behind the ruler. The moon is only its lit part; new moon = stars (`n6moon` gives nothing).
+- Average (`--av`): white on strong colors, Scale weight rose on silver and champagne. The page's own line stays full, and the average number stands on the right.
+- Graphs: `n4months(nm, mon)` in dash4.js: 6M and Y are whole calendar months, all the same width, a week stands at its real place in its month (`r.xs`, read with
+  `n4at`). M is 30 days in five columns of six (`n4five`). `lvRangeDays("6M")` follows the same months.
+- One workout: set boxes all one size, three to a row; more than three = the first ones plus the best one, and "+2 sets" opens the rest (`wlSets`, `wlShown`).
+- Calories on the Training score page: one soft light at 7%, before it was two that added up to 28%.

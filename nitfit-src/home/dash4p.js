@@ -134,7 +134,7 @@ function n4card(id, c) {
   const card = (k, act, title, sub, inner) => '<a class="n4-card n4-mini n4-ins ' + k + '" ' + act + '><b class="n4-ct">' + title + "</b>" + N4CHV + (sub ? '<span class="n4-cs">' + sub + "</span>" : "") + inner + "</a>";
   if (id.startsWith("m-")) {
     const k = id.slice(2), n = n4fmt(n4musWk(k));
-    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "Sets this week", '<img class="n4-bodyc" src="r6/c-' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
+    return card("n4-k-body", 'data-a="n4soon"', N4MUS[k] || k, "This week", '<img class="n4-bodyc" src="r6/c-' + k + '.webp" alt=""><b class="n4-big n4-cc">' + n + "</b>");
   }
   if (id.startsWith("b-")) {
     const m = c.meas.find(x => x.id === id.slice(2)); if (!m) return "";

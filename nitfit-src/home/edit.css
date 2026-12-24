@@ -1,0 +1,132 @@
+/* =====================================================================================
+   edit.css (15.48, Nit, 24 Dec 2026): hold a card, edit mode, the Edit sheet and Add a Card (home/edit.js).
+   Every size and every speed here is measured from his recording of Apple Fitness. --spr is Apple's sheet spring
+   (critically damped, response .345 s), --pop the livelier one of the menu.
+   ===================================================================================== */
+:root{--spr:cubic-bezier(.32,.72,0,1);--pop:cubic-bezier(.2,1.12,.4,1)}
+@supports (transition-timing-function:linear(0,1)){:root{
+  --spr:linear(0,.052,.166,.298,.427,.543,.642,.722,.787,.839,.878,.909,.932,.95,.963,.973,.98,.985,.989,.992,.994,.996,.997,.998,.998,.999,1);
+  --pop:linear(0,.045,.152,.286,.426,.558,.674,.77,.847,.906,.95,.98,.999,1.011,1.018,1.02,1.02,1.018,1.015,1.012,1.01,1.007,1.005,1.004,1.002,1.001,1.001,1,1,1,1)}}
+
+/* ---- one real card outside its grid ---- */
+.n4 .n4-dg.e6-one{display:block;width:170px;height:180px;flex:none}
+.n4 .n4-dg.e6-one.wd{width:350px;height:370px}
+.e6-one > .n4-card,.e6-in > .n4-card{height:100%!important;margin:0!important;transform:none!important;pointer-events:none}
+.e6-one em,.e6-in em{animation:none!important}
+
+/* ---- hold: the card grows a little, then lifts; all else goes dark; a glass menu grows out of it ---- */
+.n4 .n4-dg > .n4-press{transform:scale(1.03);transition:transform .42s cubic-bezier(.4,0,.6,1) .08s}
+#e6h{position:fixed;inset:0;z-index:60;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.e6-dm{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:opacity .22s ease}
+.on > .e6-dm{opacity:1}
+.e6-hc{position:fixed;transform:scale(1.03);transition:transform .2s cubic-bezier(.3,.7,.3,1)}
+#e6h.on .e6-hc{transform:translate(var(--dx),var(--dy)) scale(var(--g));transition:transform .5s var(--pop)}
+.n4.e6-hc .n4-dg.e6-one{width:100%;height:100%}
+.n4.e6-hc .e6-one > .n4-card{background:radial-gradient(130% 130% at 100% 0,#3C3C3E 0%,#343436 40%,#2C2C2E 78%)}
+.e6-mn{position:fixed;box-sizing:border-box;padding:10px 0;border-radius:27px;background:rgba(42,42,44,.62);-webkit-backdrop-filter:blur(13px) saturate(1.5);backdrop-filter:blur(13px) saturate(1.5);box-shadow:inset 0 0 0 .75px rgba(255,255,255,.12),inset 0 1px .5px rgba(255,255,255,.13),0 12px 34px rgba(0,0,0,.35);opacity:0;transform:scale(.4);transition:opacity .14s,transform .2s cubic-bezier(.3,.7,.3,1);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",NFText,system-ui,sans-serif}
+#e6h.on .e6-mn{opacity:1;transform:none;transition:opacity .16s .03s,transform .5s var(--pop)}
+.e6-mn button{display:flex;align-items:center;width:100%;height:42px;padding:0 27px;border:0;background:none;color:#fff;font-family:inherit;font-size:17px;line-height:22px;text-align:left}
+.e6-mn button svg{width:24px;height:24px;margin-right:12px;flex:none}
+.e6-mn button.red{color:#FF5257}
+.e6-mn button:active{opacity:.55;transform:none}
+
+/* ---- edit mode: it lies exactly over Home, so nothing jumps. The tab bar stays ---- */
+.n4#e6{position:fixed;inset:0;z-index:40;min-height:0;background:#000;opacity:0;transition:opacity .2s ease;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.n4#e6.on{opacity:1}
+.n4#e6.out{opacity:0;pointer-events:none}
+body.e6on #tabs{z-index:41}body.e6on #fold{z-index:42}
+@media (min-width:600px){.n4#e6{left:calc(50% - 300px);right:calc(50% - 300px)}}
+.e6-s{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain;padding-bottom:calc(env(safe-area-inset-bottom) + 120px)}
+#e6.drag .e6-s{overscroll-behavior:none}
+.n4 .e6-g{display:block;position:relative;margin:0 20px;transition:height .3s}
+.e6-c{position:absolute;left:0;top:0;transition:transform .5s var(--spr);will-change:transform;touch-action:pan-y}
+.e6-in{position:relative;width:100%;height:100%;transition:transform .3s cubic-bezier(.25,1,.35,1),opacity .2s}
+.e6-in .n4-chev{opacity:0}
+/* a small card rocks 0.94 degrees each way in a quarter of a second, a wide one half a degree, and both bob half a pixel */
+@keyframes e6rock{from{rotate:-.94deg}to{rotate:.94deg}}
+@keyframes e6rockw{from{rotate:-.49deg}to{rotate:.49deg}}
+@keyframes e6bob{from{translate:0 -.45px}to{translate:0 .45px}}
+#e6.on .e6-c.mv .e6-in{animation:e6rock .125s ease-in-out infinite alternate,e6bob .15s ease-in-out infinite alternate}
+#e6.on .e6-c.mv.wd .e6-in{animation-name:e6rockw,e6bob}
+#e6 .e6-c.on .e6-in,#e6.out .e6-c .e6-in{animation:none!important}
+.e6-c.fx > .e6-in > .n4-card{opacity:1;transition:opacity .25s}
+#e6.on .e6-c.fx > .e6-in > .n4-card{opacity:.48}
+.e6-x{position:absolute!important;left:-16.5px;top:-19px;width:46px;height:46px;border-radius:50%;background:none!important;opacity:0;transition:opacity .18s}
+#e6.on .e6-x{opacity:1}
+.e6-x::before{content:"";position:absolute;left:13px;top:13px;width:20px;height:20px;border-radius:50%;background:#5E5E61}
+.e6-x::after{content:"";position:absolute;left:18.4px;top:21.7px;width:9.2px;height:2.6px;border-radius:1.3px;background:#000}
+#e6 .e6-x:active::before{background:#87878B}
+.e6-c.on{z-index:5;transition:none}
+.e6-c.on .e6-in{transform:scale(1.045);opacity:.74}
+.e6-c.on .e6-x{opacity:0!important;transition:opacity .1s}
+.e6-c.land{z-index:4}
+.e6-c.bye{z-index:0;pointer-events:none}
+.e6-c.bye .e6-in{opacity:0}
+/* Apple's round glass buttons */
+.e6-b{position:absolute;left:0;right:0;top:0;z-index:8;height:calc(var(--sat) + 62px);pointer-events:none;background:linear-gradient(rgba(0,0,0,.94) 0,rgba(0,0,0,.72) var(--sat),rgba(0,0,0,0) 100%)}
+.n4 .e6-gl{position:absolute;left:16px;top:16px;width:44px;height:44px;border-radius:50%;background:rgba(46,46,49,.86);color:#fff;box-shadow:inset 0 0 0 .75px rgba(255,255,255,.12),inset 0 1px .5px rgba(255,255,255,.14);transition:transform .3s var(--pop),background .2s,filter .25s;pointer-events:auto}
+.n4 .e6-gl svg{display:block;width:44px;height:44px}
+.n4 .e6-gl:active{transform:scale(1.16);background:rgba(150,150,156,.9)}
+.n4 .e6-b .e6-gl{top:calc(var(--sat));background:rgba(30,30,32,.9)}
+.n4 .e6-b .e6-ok{left:auto;right:16px;background:var(--c-app);color:var(--on-app);box-shadow:none}
+.n4 .e6-b .e6-ok svg{stroke-width:2.3}
+.n4 .e6-b .e6-ok:active{background:color-mix(in srgb,var(--c-app) 80%,#fff)}
+body.e6dim .e6-b .e6-ok{filter:grayscale(1)}
+
+/* ---- the sheet ---- */
+#e6a{position:fixed;inset:0;z-index:58;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#e6a.on{pointer-events:auto}
+#e6a .e6-dm{transition:opacity .4s ease}
+.n4.e6-p{position:absolute;left:0;right:0;top:max(var(--sat),14px);bottom:0;min-height:0;background:#1C1C1E;border-radius:38px 38px 0 0;overflow:hidden;transform:translateY(101%);transition:transform .52s var(--spr);will-change:transform}
+#e6a.on .e6-p{transform:none}
+@media (min-width:600px){.n4.e6-p{left:calc(50% - 300px);right:calc(50% - 300px)}}
+.e6-p .n4-card{background:radial-gradient(130% 130% at 100% 0,#333335 0%,#2C2C2E 38%,#272729 76%)}
+.e6-p.lst .n4-chev{opacity:0}
+body.e6on .e6-p .n4-chev{opacity:0}
+.n4 .e6-cl{z-index:6}
+/* the list: a big title that becomes a small one in a blurred bar */
+.e6-v,.e6-nv{transition:transform .52s var(--spr),filter .4s}
+.e6-v{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:70px 0 calc(env(safe-area-inset-bottom) + 34px)}
+.e6-v h1{margin:0 0 29px;text-align:center;font:700 28px/32px var(--t);letter-spacing:-.012em;color:#fff}
+.e6-v hr{height:0;margin:28px 16px 31px;border:0;border-top:.75px solid rgba(255,255,255,.075)}
+.n4 .e6-st{content-visibility:auto;contain-intrinsic-size:auto 250px;display:block;width:100%;text-align:center;transition:opacity .2s}
+.n4 .e6-st:active{opacity:.6}
+.e6-st p{width:270px;margin:14px auto 0;font:400 13px/18px var(--t);color:var(--l2)}
+.e6-pl{position:relative;display:block;height:180px;text-align:left}
+.n4 .e6-pl .e6-one{position:absolute;left:calc(50% - 85px);top:0}
+.e6-pl .e6-one:last-child::before{content:"";position:absolute;inset:8px 6px 4px;border-radius:26px;box-shadow:0 5px 18px 5px rgba(0,0,0,.26)}
+.e6-pl .e6-one > .n4-card{position:relative}
+.n4 .e6-pl .e6-one:not(:last-child){transform:translateX(62px) scale(.7)}
+.n4 .e6-pl .e6-one:nth-child(2):not(:last-child){transform:translateX(-62px) scale(.7)}
+.e6-pl .e6-one:not(:last-child) > *{opacity:.42}
+.n4 .e6-pl.two .e6-one:last-child{transform:translateX(-30px)}
+.n4 .e6-pl.two .e6-one:first-child{transform:translateX(39px) scale(.7)}
+.e6-nv{position:absolute;left:0;right:0;top:0;z-index:5;height:70px;pointer-events:none}
+.e6-nv::before{content:"";position:absolute;inset:0;background:rgba(32,32,34,.74);box-shadow:inset 0 -.75px 0 rgba(255,255,255,.09);opacity:0;transition:opacity .22s}
+.e6-nv b{position:absolute;left:60px;right:60px;top:27px;text-align:center;font:600 17px/22px var(--t);color:#fff;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .3s var(--spr)}
+.sc .e6-nv::before{opacity:1;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4)}.sc .e6-nv b{opacity:1;transform:none}
+/* one kind. From the list it slides in from the right and the list moves a third to the left */
+.e6-d{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;background:#1C1C1E}
+.lst .e6-d{z-index:5;border-radius:38px 0 0 0;transform:translateX(100%);transition:transform .52s var(--spr);box-shadow:-10px 0 34px rgba(0,0,0,.3)}
+.lst.in .e6-d{transform:none}
+.lst.in .e6-v,.lst.in .e6-nv{transform:translateX(-30%)}
+.e6-dt{flex:none;padding:70px 34px 0 38px}
+.e6-dt b{display:block;font:700 22px/26px var(--t);letter-spacing:-.01em;color:#fff}
+.e6-dt p{margin:0;font:400 20.5px/26px var(--t);letter-spacing:-.012em;color:#98989E}
+.e6-sw{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;overscroll-behavior-x:contain}
+.e6-sw::-webkit-scrollbar{display:none}
+.e6-pg{flex:0 0 100%;display:grid;place-items:center;scroll-snap-align:center;scroll-snap-stop:always;overflow:hidden}
+.n4 .e6-pg .e6-one.wd{transform:scale(.897)}
+.e6-pa{flex:none;height:18px;text-align:center;font:400 13px/18px var(--t);color:#98989E;opacity:0;transition:opacity .2s}
+.was .e6-pa{opacity:1}
+.e6-ds{flex:none;display:flex;justify-content:center;gap:9px;height:8px;margin:7px 0 21px}
+.e6-ds i{width:8px;height:8px;border-radius:50%;background:rgba(235,235,245,.3);transition:background .2s}
+.e6-ds i.on{background:#fff}
+.n4 .e6-go{flex:none;display:flex;align-items:center;justify-content:center;gap:9px;height:50px;margin:0 38px max(env(safe-area-inset-bottom),35px);border-radius:25px;background:var(--c-app);color:var(--on-app);font:600 17px/22px var(--t);transition:background .25s,color .25s,opacity .15s}
+.n4 .e6-go svg{width:18px;height:18px}
+.n4 .e6-go:active{background:color-mix(in srgb,var(--c-app) 82%,#fff)}
+.n4 .e6-go:disabled{background:#333336;color:#717176}
+@media (max-height:720px){.n4 .e6-pg .e6-one.wd{transform:scale(.74)}}
+@media (prefers-reduced-motion:reduce){#e6.on .e6-c.mv .e6-in{animation:none!important}.e6-p,.e6-d,.e6-v,.e6-nv,.e6-c,.e6-hc,.e6-mn{transition-duration:.01s!important}}
+body.e6dim #e6 .e6-in{animation-play-state:paused!important}   /* under the sheet nothing moves */
+.e6-pl .n6-wx *{animation:none!important}

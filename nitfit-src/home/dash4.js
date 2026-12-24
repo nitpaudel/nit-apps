@@ -13,9 +13,24 @@ function n4fmt(v) { if (v == null) return ""; const p = (Math.round(v * 10) / 10
 const n4axis = v => v >= 1000 ? (v / 1000) + "k" : n4fmt(v);
 // 15.37: what a graph needs before a finger can glide on it, and the marks under the finger, like the Strength graph:
 // a thin line through the picked point (it stops on top of a bar), a dot on a line graph, and a grey dot on the Average line
+// 15.48 (Nit: "some is bigger, some is smaller"): every column of a graph is the same width. 6M and Y are whole calendar months up to
+// this one, side by side, and a week stands at its real place inside its month: g = the weeks (their days), xs = where each one stands (0 to 1),
+// xl and vl = the letters and lines, now = where today is. M is 30 days in five columns of six days.
+function n4months(nm, mon) {
+  const T = typeof N4REAL === "string" ? N4REAL : N4TODAY, t = n4dt(T), y = t.getFullYear(), m = t.getMonth(), iso = (a, b) => { const d = new Date(a, b, 1, 12); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+  const ms = [...Array(nm)].map((_, i) => iso(y, m - nm + 1 + i)), first = ms[0] + "-01", dim = k => new Date(+k.slice(0, 4), +k.slice(5), 0).getDate(), g = [], xs = [];
+  for (let w = n4add(first, -((n4dt(first).getDay() + 7 - mon) % 7)), left = []; w <= T; w = n4add(w, 7)) {
+    const ds = [...Array(7)].map((_, k) => n4add(w, k)).filter(d => d >= first), mid = n4add(w, 3); if (mid < first) { left = ds; continue; }
+    const mi = Math.min(nm - 1, Math.max(0, ms.indexOf(mid.slice(0, 7)) < 0 ? nm - 1 : ms.indexOf(mid.slice(0, 7)))), inM = mid.slice(0, 7) === ms[mi], day = inM ? +mid.slice(8) : dim(ms[mi]), j = Math.ceil(day / 7) - 1, d0 = (day - 1) % 7 + 1, k = Math.floor((dim(ms[mi]) - d0) / 7) + 1;
+    g.push(left.concat(ds)); xs.push((mi + (Math.min(j, k - 1) + .5) / k) / nm); left = [];
+  }
+  return { g, xs, ms, from: first, now: (nm - 1 + +T.slice(8) / dim(ms[nm - 1])) / nm, xl: ms.map((q, i) => ({ x: i / nm, t: N4MON[+q.slice(5) - 1][0] })), vl: [...Array(nm + 1)].map((_, i) => i / nm) };
+}
+const n4five = mo => ({ vl: [0, .2, .4, .6, .8, 1], xl: [0, 6, 12, 18, 24].map(i => ({ x: i / 30, t: String(n4dt(mo[i]).getDate()) })) });
+const n4at = (r, i) => r.xs ? r.xs[i] : (i + .5) / r.bars.length;   // the middle of bar or point i, from 0 to 1
 const n4can = r => !!(r.tips && r.kind === "bars" && r.bars.some(v => v));
 function n4marks(r, i, avgOn) {
-  const n = r.bars.length, b0 = r.min || 0, top = r.max - b0, v = r.bars[i], x = ((i + .5) / n * 100).toFixed(3) + "%", y = u => Math.max(0, (u - b0) / top * 100).toFixed(3) + "%";
+  const n = r.bars.length, b0 = r.min || 0, top = r.max - b0, v = r.bars[i], x = (n4at(r, i) * 100).toFixed(3) + "%", y = u => Math.max(0, (u - b0) / top * 100).toFixed(3) + "%";
   return '<i class="n4-sl" style="left:' + x + ";bottom:" + (r.line ? "0" : y(v)) + '"></i>'
     + (r.line ? '<i class="n4-sd" style="left:' + x + ";bottom:" + y(v) + '"></i>' : "")
     + (r.line && avgOn && r.av && r.av[i] ? '<i class="n4-sd n4-sa" style="left:' + x + ";bottom:" + y(r.av[i]) + '"></i>' : "");
@@ -31,11 +46,11 @@ function n4bars(r, avgOn, pick) {
   if (r.line) h += n4line(r, n, b0, top, pick);
   else if (r.dots) r.bars.forEach((v, i) => { if (!v) return; const lo = r.lo[i], hi = r.hi[i];
     // weight, like Apple Health: a dot for one weigh-in, a soft capsule from lowest to highest for many
-    h += '<em data-i="' + i + '" class="n4-dot' + (i === pick ? " n4-sel" : "") + '" style="left:' + ((i + .5) / n * 100) + "%;bottom:calc(" + ((lo - b0) / top * 100) + "% - 4px);height:calc(" + ((hi - lo) / top * 100) + '% + 8px)"></em>'; });
-  else r.bars.forEach((v, i) => { if (!v) return; const w = bw / n * 100, l = (i + (1 - bw) / 2) / n * 100;
+    h += '<em data-i="' + i + '" class="n4-dot' + (i === pick ? " n4-sel" : "") + '" style="left:' + (n4at(r, i) * 100) + "%;bottom:calc(" + ((lo - b0) / top * 100) + "% - 4px);height:calc(" + ((hi - lo) / top * 100) + '% + 8px)"></em>'; });
+  else r.bars.forEach((v, i) => { if (!v) return; const w = bw / n * 100, l = n4at(r, i) * 100 - w / 2;
     h += '<em data-i="' + i + '"' + (i === pick ? ' class="n4-sel"' : "") + ' style="left:' + l + "%;width:" + w + "%;height:" + Math.max(.6, (v - b0) / top * 100) + '%"></em>'; });
   h += "</div>";
-  if (r.avg && !r.line) { const f = r.avg.from || 0, l = (f + (1 - bw) / 2) / n * 100;
+  if (r.avg && !r.line) { const f = r.avg.from || 0, l = (n4at(r, f) - bw / n / 2) * 100;
     h += '<span class="n4-av" style="bottom:' + ((r.avg.v - b0) / top * 100) + "%;left:" + l + '%"><b>' + r.avg.text + "</b></span>"; }
   if (r.empty) h += '<div class="n4-empty">' + r.empty + "</div>";
   h += '<div class="n4-mk">' + (pick != null && !avgOn ? n4marks(r, pick, false) : "") + "</div>";
@@ -61,11 +76,11 @@ function n4smooth(P) {
 }
 // a real line graph, no dots or rings on it (15.40, Nit); the Average curve draws in from the left
 function n4line(r, n, b0, top, pick) {
-  const X = i => i / n * 1000, Y = v => (1 - (v - b0) / top) * 1000, cy = r.cy;
-  const P = [], A = [], at = []; r.bars.forEach((v, i) => { if (v) { P.push([X(cy ? Math.min(i + .5, cy.to) : i + .5), Y(v)]); at.push(i); if (r.av) A.push([P[P.length - 1][0], Y(r.av[i])]); } });
+  const cy = r.cy, now = cy ? (r.now != null ? r.now : cy.to / n) * 1000 : 0, X = i => { const x = n4at(r, i) * 1000; return cy ? Math.min(x, now) : x; }, Y = v => (1 - (v - b0) / top) * 1000;
+  const P = [], A = [], at = []; r.bars.forEach((v, i) => { if (v) { P.push([X(i), Y(v)]); at.push(i); if (r.av) A.push([P[P.length - 1][0], Y(r.av[i])]); } });
   // 15.42 (Nit, 24 Dec): Scale weight runs to today on every range as one solid line. Over days with no weigh-in the last weight simply carries on
-  if (cy && cy.v && (!at.length || at[0] > 0) && cy.pre) { const q = [X(Math.min(.5, cy.to)), Y(cy.pre)]; P.unshift(q); if (A.length) A.unshift([q[0], A[0][1]]); }
-  if (cy && cy.v && P.length && X(cy.to) - P[P.length - 1][0] > 1) { P.push([X(cy.to), P[P.length - 1][1]]); if (A.length) A.push([X(cy.to), A[A.length - 1][1]]); }
+  if (cy && cy.v && (!at.length || at[0] > 0) && cy.pre) { const q = [X(0), Y(cy.pre)]; P.unshift(q); if (A.length) A.unshift([q[0], A[0][1]]); }
+  if (cy && cy.v && P.length && now - P[P.length - 1][0] > 1) { P.push([now, P[P.length - 1][1]]); if (A.length) A.push([now, A[A.length - 1][1]]); }
   const one = P.length === 1; if (one) { const [x, y] = P[0]; P.unshift([Math.max(0, x - 70), y]); }   // 15.40: a single value is a short flat line
   let h = "";
   if (r.fill && at.length > 1) h += '<svg class="n4-lg n4-lf" viewBox="0 0 1000 1000" preserveAspectRatio="none"><defs><linearGradient id="n4lf" x1="0" y1="' + Math.min(...P.map(q => q[1])).toFixed(0) + '" x2="0" y2="1000" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="var(--c)" stop-opacity=".28"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' + n4smooth(P) + " L" + P[P.length - 1][0] + " 1000 L" + P[0][0] + ' 1000 Z"/></svg>';   // 15.38: soft fill under the line, like the graph in Apple's new Health app
@@ -80,8 +95,10 @@ const n4rng = (k, st) => { const R = N4P[k].i.ranges, d = st.r === "D" && n4pday
 function n4head(cfg, r, i, avgOn) {
   let u = r.unit === undefined ? cfg.unit : r.unit, lbl = r.label, val = r.value; const f = r.fv || n4fmt;
   if (i != null) { lbl = r.tips[i]; val = f(r.bars[i]); if (r.pu) u = r.pu;   // 14.5: Workouts bars are minutes (or hours), the heading counts workouts
-    if (avgOn && r.line && r.av && r.av[i]) lbl += " · Average " + f(r.av[i]); }
+  }
   if (val === "1" && u && /s$/.test(u)) u = u.slice(0, -1);
+  const la = avgOn && r.line && r.av ? r.av.filter(Boolean).pop() : 0;   // 15.48: with Average on, its number stands on the right in the colour of its line
+  if (la) return "<div class=\"n4-hd2 n4-hda\"><span>Average</span><b>" + f(i != null && r.av[i] ? r.av[i] : la) + (u ? "<small>" + u + "</small>" : "") + "</b></div><span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
   const sd = i == null && r.side ? '<div class="n4-hd2"><span>' + r.side[0] + "</span><b>" + r.side[1] + "</b></div>" : "";   // 15.46: what the bars show, when that is not what is counted
   return sd + "<span>" + lbl + "</span><b>" + val + (u ? "<small>" + u + "</small>" : "") + "</b>";
 }
@@ -90,7 +107,7 @@ function n4inner(k) {
   const cfg = N4P[k].i, st = n4st(k), r = n4rng(k, st);
   const canAvg = !!r.avg && (cfg.avgRanges || []).indexOf(st.r) >= 0; if (!canAvg) st.avg = false;
   if (st.avg || st.pick == null || !n4can(r) || !r.bars[st.pick]) st.pick = null;
-  let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + n4head(cfg, r, st.pick, false) + "</div>";
+  let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + n4head(cfg, r, st.pick, st.avg) + "</div>";
   h += '<div id="n4viz">' + (r.kind === "html" ? r.html : n4bars(r, st.avg, st.pick)) + "</div>";
   h += '<div id="n4pill">' + (canAvg ? '<button class="n4-pill' + (st.avg ? " n4-on" : "") + '" data-a="n4avg">Average</button>'
     : (r.pill !== undefined ? r.pill : (cfg.avgRanges && cfg.avgRanges.length ? '<div class="n4-pill n4-off">Average</div>' : ""))) + "</div>";
@@ -157,15 +174,15 @@ ACT.n4avg = () => {
   const k = PAGE && PAGE.kind; if (!k) return; const st = n4st(k); st.avg = !st.avg; haptic();
   const ch = $("#n4in .n4-ch"), pill = $("#n4in .n4-pill"), hadPick = st.pick != null; st.pick = null;
   if (!ch || !pill || hadPick) return n4redraw();
-  ch.classList.toggle("n4-avg", st.avg); pill.classList.toggle("n4-on", st.avg);
+  ch.classList.toggle("n4-avg", st.avg); pill.classList.toggle("n4-on", st.avg); const hd = $("#n4in .n4-hd"); if (hd) hd.innerHTML = n4head(N4P[k].i, n4rng(k, st), null, st.avg);
 };
 // 15.37 (Nit, 23 Dec): glide a finger along any graph, the same feel as the Strength graph. The number and the date follow
 // the finger live, jumping between days that have something (empty days are skipped); let go and the total comes back.
 // It works with Average on too. A quick tap still picks a bar and keeps it. Up and down still scrolls the page (pan-y).
 let N4G = null;
 function n4gAt(pl, r, x) {
-  const rc = pl.getBoundingClientRect(), p = (x - rc.left) / rc.width * r.bars.length; let k = -1, d = 1e9;
-  r.bars.forEach((v, i) => { const q = Math.abs(i + .5 - p); if (v && q < d) { d = q; k = i; } }); return k;
+  const rc = pl.getBoundingClientRect(), p = (x - rc.left) / rc.width; let k = -1, d = 1e9;
+  r.bars.forEach((v, i) => { const q = Math.abs(n4at(r, i) - p); if (v && q < d) { d = q; k = i; } }); return k;
 }
 function n4gShow(i) {
   const box = $("#n4in"), k = PAGE && PAGE.kind; if (!N4G || !box || N4G.k !== k || !N4P[k] || !N4P[k].i) return;
@@ -696,7 +713,7 @@ function n4xBuild(k) {
   const wd = [...Array(7)].map((_, i) => n4add(wk0, i));
   R.W = slot(wd.map(day), wd.map(fmtD), wd.map((d, i) => ({ x: i / 7, t: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"][i], on: d === N4TODAY })), [...Array(8)].map((_, i) => i / 7), .62);
   const md = [...Array(30)].map((_, i) => n4add(N4TODAY, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === n4wsd() ? i : -1).filter(i => i >= 0);
-  R.M = slot(md.map(day), md.map(fmtD), mon.map(i => ({ x: i / 30, t: String(n4dt(md[i]).getDate()) })), mon.map(i => i / 30).concat([1]), .66);
+  R.M = slot(md.map(day), md.map(fmtD), n4five(md).xl, n4five(md).vl, .66);
   const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));
   const w6 = weeks(26, wk0), f6 = w6.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w6[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0);
   R["6M"] = slot(w6, w6.map(w => "Week of " + fmtD(w[0]).slice(4)), f6.map(i => ({ x: i / 26, t: N4MON[n4dt(w6[i][6]).getMonth()][0] })), f6.map(i => i / 26).concat([1]), .66);

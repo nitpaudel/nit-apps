@@ -1307,14 +1307,10 @@ function iwN4Build(key) {
   const wd = [...Array(7)].map((_, i) => n4add(wk0, i)), wdn = wd.map(d => N4WD[n4dt(d).getDay()].slice(0, 3));
   R.W = slot(wd.map(day), wd.map((d, i) => ({ x: i / 7, t: wdn[i], on: d === T })), [...Array(8)].map((_, i) => i / 7));
   R.W._list = hist.filter(x => x.d >= n4add(T, -6));   // 15.37: the graph is the last 7 days (block below), so its list is too
-  const md = [...Array(30)].map((_, i) => n4add(T, i - 29)), mon = md.map((d, i) => n4dt(d).getDay() === n4wsd() ? i : -1).filter(i => i >= 0);
-  R.M = slot(md.map(day), mon.map(i => ({ x: i / 30, t: String(n4dt(md[i]).getDate()) })), mon.map(i => i / 30).concat([1]));
-  const weeks = (n, end) => [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => n4add(end, (i - n + 1) * 7 + j)));
-  const w6 = weeks(26, wk0), f6 = w6.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w6[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0).filter((v, j, a) => !(j === 0 && a[1] != null && a[1] - v < 2));
-  R["6M"] = slot(w6, f6.map(i => ({ x: i / 26, t: N4MON[n4dt(w6[i][6]).getMonth()][0] })), f6.map(i => i / 26).concat([1]));
-  const thin = a => a.filter((v, j) => !(j === 0 && a[1] != null && a[1] - v < 3));
-  const y0 = iwDT(T), w52 = weeks(52, wk0), fy = thin(w52.map((w, i) => i === 0 || n4dt(w[0]).getMonth() !== n4dt(w52[i - 1][0]).getMonth() ? i : -1).filter(i => i >= 0));
-  R.Y = slot(w52, fy.map(i => ({ x: i / 52, t: N4MON[n4dt(w52[i][6]).getMonth()][0] })), fy.map(i => i / 52).concat([1]));
+  const md = [...Array(30)].map((_, i) => n4add(T, i - 29));
+  R.M = slot(md.map(day), n4five(md).xl, n4five(md).vl);
+  const s6 = n4months(6, n4wsd()), s12 = n4months(12, n4wsd());   // 15.48: whole months, all the same width
+  R["6M"] = Object.assign(slot(s6.g, s6.xl, s6.vl), { xs: s6.xs }); R.Y = Object.assign(slot(s12.g, s12.xl, s12.vl), { xs: s12.xs });
   const bl = {}; RK.forEach(r => { bl[r] = below(R[r]._list); delete R[r]._list; });
   N4P[key] = { h: page, c: N4P.n4ex.c, i: { unit, ranges: R, avgRanges: ["W", "M", "6M", "Y"], below: bl, def: "M", rk: RK } };
 }
@@ -2086,11 +2082,17 @@ function wlBodies(s) {
 // 15.45 (Nit, 24 Dec: "since I know that I need to click, I can click... could have been way more better"): nothing hides behind a tap any
 // more. Every set stands there with its weight and reps, the best one in the page's colour. The whole card, with Apple's round
 // arrow, opens that exercise.
+// 15.48 (Nit): every box has the same size and stands under the one above it, three to a row. With more than three sets three show, his best
+// one always among them, and the small "+2 sets" beside the name opens the others in place
+function wlShown(L, x) { if (L.length <= 3) return L.map(() => true); const b = L.findIndex(z => z.id === x.top.id); return L.map((_, i) => b > 2 ? i < 2 || i === b : i < 3); }
 function wlSets(L, e, x) {
-  return '<span class="wl-ss' + (L.length > 4 ? " mn" : "") + '">' + L.map(z => {
-    const r = (z.reps || 0) + (z.p ? "+" + z.p : ""), kg = z.kg && e.eq !== "bw", t = z.id === x.top.id && (L.length > 1 || x.pr);
-    return "<i" + (t ? ' class="t"' : "") + "><b>" + (kg ? fmtKg(z.kg) + "<small>kg</small>" : r) + "</b><span>" + (kg ? r + (e.t ? " sec" : r === "1" ? " rep" : " reps") : e.t ? "sec" : r === "1" ? "rep" : "reps") + "</span></i>"; }).join("") + "</span>";
+  const on = wlShown(L, x);
+  return '<span class="wl-ss">' + L.map((z, i) => {
+    const r = (z.reps || 0) + (z.p ? "+" + z.p : ""), kg = z.kg && e.eq !== "bw", t = z.id === x.top.id && (L.length > 1 || x.pr), c = (t ? "t" : "") + (on[i] ? "" : " h");
+    return "<i" + (c ? ' class="' + c.trim() + '"' : "") + "><b>" + (kg ? fmtKg(z.kg) + "<small>kg</small>" : r) + "</b><span>" + (kg ? r + (e.t ? " sec" : r === "1" ? " rep" : " reps") : e.t ? "sec" : r === "1" ? "rep" : "reps") + "</span></i>"; }).join("") + "</span>";
 }
+const wlMoreT = n => "+" + n + (n === 1 ? " set" : " sets"), wlMore = L => L.length > 3 ? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + wlMoreT(L.length - 3) + "</span>" : "";
+ACT.wlmore = el => { const x = el.closest(".wl-x"), o = x.classList.toggle("op"); haptic(); el.textContent = o ? "Less" : wlMoreT(+el.dataset.n); };
 function vWLog(id) {
   const s = S.sessions[id]; if (!s) return "";
   const kind = iwKindDk(s.dayKey) || iwKind(s, 0), C = IWC[kind] || IWTEAL, D = iwSumData(s), dt = iwDT(s.d), B = wlBodies(s), by = {};
@@ -2103,7 +2105,7 @@ function vWLog(id) {
     + '<div class="wl-n">' + num("Workout time", sesMins(s), "min") + (D.vol ? num("Volume", iwNum(D.vol), "kg") : num("Reps", iwNum(D.reps), "")) + num("Sets", D.sets, "") + num("Exercises", list.length, "") + '</div><h2 class="wl-h2">Exercises</h2><div class="wl-l">';
   list.forEach(x => {
     const L = by[x.id].sort((a, b) => a.idx - b.idx), e = getEx(x.id) || {};
-    h += '<button class="wl-x" data-a="n4exd" data-k="' + kind + '" data-x="' + esc(x.n) + '"><span class="wl-r"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + N4CHV + "</span>" + wlSets(L, e, x) + "</button>";
+    h += '<button class="wl-x" data-a="n4exd" data-k="' + kind + '" data-x="' + esc(x.n) + '"><span class="wl-r"><img alt="" decoding="async" src="' + exThumbSrc(x.id) + '"><b>' + esc(x.n) + "</b>" + wlMore(L) + N4CHV + "</span>" + wlSets(L, e, x) + "</button>";
   });
   return h + '</div><div class="w23-end"></div></div>';
 }

@@ -5,9 +5,10 @@
 :root{
   /* 15.43 (Nit, 24 Dec 2026, his picks from the dashboard book): one card, one colour, and the page inside keeps it.
      Orange was picked beside Apple's own ring: full and deep, never the soft ember that looked faded. */
-  --c-score:#FF5A00;   /* only the Training score and what belongs to it: full orange */
-  --c-app:#A9EC3A;     /* 15.45 (Nit, 24 Dec): the app itself, tab bar, buttons, tick. Apple's own is #9EFE03, this one is a little calmer */
-  --c-work:var(--c-app);   /* Workouts, Next up, Streak: lime, like Apple's Sessions */
+  --c-score:#FF5A00;   /* Training score and Workouts: full orange */
+  --c-app:#3A8DEC;     /* 15.48 (Nit, 24 Dec): the app itself, tab bar, buttons, tick: the lime of 15.45 (#A9EC3A) with only the hue moved to blue, 83 to 212 degrees, same strength and brightness */
+  --on-app:#fff;       /* words and ticks on that blue */
+  --c-work:var(--c-score);   /* Workouts, Next up, Streak and one workout: the same orange as Training score (15.48) */
   --c-sets:#A98BFF;    /* Sets: violet */
   --c-ex:#35D0E6;      /* Exercises: aqua */
   --c-steps:#7FD8A0;   /* Steps: soft fresh green (15.45: Workouts and the app are lime now) */
@@ -17,7 +18,7 @@
   --c-weigh-up:var(--c-weigh);   /* weigh-in dot, weight went up or same */
   --c-weigh-dn:color-mix(in oklab,var(--c-weigh) 40%,#1C1C1E);   /* weigh-in dot, weight went down */
   --c-scale:#FF6482;   /* Scale weight and goal weight: red */
-  --c-body:#F4452F;   /* muscles and body sizes: the real muscle red of the workout pictures (15.45: "I don't like pink at all") */
+  --c-body:var(--c-scale);   /* muscles and body sizes: exactly the Scale weight colour (15.48). The muscles in the pictures stay real red */
   --c-move:var(--c-score);   /* Calories: part of the Training score page */
   --c-pr:#E6C594;      /* PRs and Strength: champagne */
   --c-quiet:#AEB3BE;
@@ -25,7 +26,7 @@
   --c-accent:var(--c-app);
   /* ring tracks: 15% of the colour over the card grey, measured on Apple's ring (#3D1B25 under #F9114E). The orange one is a
      deep dark orange, because a plain mix of orange and grey turns brown and looks faded */
-  --t-score:#451D0A;--t-work:color-mix(in srgb,var(--c-app) 15%,#1C1C1E);--t-sets:color-mix(in srgb,var(--c-sets) 15%,#1C1C1E);--t-ex:color-mix(in srgb,var(--c-ex) 15%,#1C1C1E);--t-steps:color-mix(in srgb,var(--c-steps) 15%,#1C1C1E);--t-dist:var(--t-steps);--t-elev:var(--t-steps);--t-weigh:color-mix(in srgb,var(--c-weigh) 15%,#1C1C1E);--t-body:color-mix(in srgb,var(--c-body) 16%,#1C1C1E);--t-move:var(--t-score);
+  --t-score:#451D0A;--t-work:var(--t-score);--t-sets:color-mix(in srgb,var(--c-sets) 15%,#1C1C1E);--t-ex:color-mix(in srgb,var(--c-ex) 15%,#1C1C1E);--t-steps:color-mix(in srgb,var(--c-steps) 15%,#1C1C1E);--t-dist:var(--t-steps);--t-elev:var(--t-steps);--t-weigh:color-mix(in srgb,var(--c-weigh) 15%,#1C1C1E);--t-body:color-mix(in srgb,var(--c-body) 16%,#1C1C1E);--t-move:var(--t-score);
   /* greys */
   --bg:#000;--card:#1C1C1E;--card2:#2C2C2E;--fill:#3A3A3C;
   --l1:#fff;--title:#fff;--l2:rgba(235,235,245,.6);--l3:rgba(235,235,245,.3);
@@ -36,7 +37,7 @@
   --sat:47px;
 }
 /* the same colours, a touch fuller on screens that can show it (every iPhone he uses) */
-@supports (color:color(display-p3 1 1 1)){:root{--c-score:color(display-p3 .98 .37 .03);--c-app:color(display-p3 .71 .92 .34);--c-body:color(display-p3 .90 .315 .225);--c-sets:color(display-p3 .645 .54 1);--c-ex:color(display-p3 .353 .811 .908)}}
+@supports (color:color(display-p3 1 1 1)){:root{--c-score:color(display-p3 .98 .37 .03);--c-app:color(display-p3 .29 .55 .925);--c-sets:color(display-p3 .645 .54 1);--c-ex:color(display-p3 .353 .811 .908)}}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{background:#000}
 body{width:390px;min-height:844px;position:relative;font-family:var(--t);color:var(--l1);-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;letter-spacing:-.008em;overflow-x:hidden}
@@ -45,7 +46,7 @@ a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .n{font-family:var(--r);font-variant-numeric:tabular-nums;font-weight:600}
 .k-score{--c:var(--c-score);--trk:var(--t-score)}.k-work{--c:var(--c-work);--trk:var(--t-work)}.k-sets{--c:var(--c-sets);--trk:var(--t-sets)}.k-ex{--c:var(--c-ex);--trk:var(--t-ex)}
-.k-body{--hi:#FFA060;--c:var(--c-body);--trk:var(--t-body)}.k-weigh{--c:var(--c-weigh);--trk:var(--t-weigh)}.k-move{--c:var(--c-move);--trk:var(--t-move)}.k-quiet{--c:var(--c-quiet)}
+.k-body{--c:var(--c-body);--trk:var(--t-body)}.k-weigh{--c:var(--c-weigh);--trk:var(--t-weigh)}.k-move{--c:var(--c-move);--trk:var(--t-move)}.k-quiet{--c:var(--c-quiet)}
 .k-scale{--c:var(--c-scale);--trk:color-mix(in oklab,var(--c-scale) 22%,#1C1C1E)}.k-steps{--c:var(--c-steps)}.k-dist{--c:var(--c-dist)}.k-elev{--c:var(--c-elev)}
 .cc{color:var(--c)}
 /* status bar */
@@ -407,7 +408,7 @@ body.shbody{background:#000;padding-top:40px}
 .glow.k-score::before,.glow.k-body::before,.glow.k-scale::before{opacity:.8}   /* strong warm colours read louder than Apple's lavender */
 .glow.k-steps::before,.glow.k-rec::before{opacity:.6}   /* lime and gold over black turn olive when they are too strong */
 /* 15.45 (Nit, 24 Dec): the calories graph gets the same soft light behind it as every other graph */
-.blk.k-move::before{display:block;z-index:0;top:-96px;bottom:-84px;background:radial-gradient(74% 50% at 50% 53%,color-mix(in srgb,var(--c) 17%,transparent) 0%,color-mix(in srgb,var(--c) 16.4%,transparent) 24%,color-mix(in srgb,var(--c) 13.5%,transparent) 44%,color-mix(in srgb,var(--c) 8.6%,transparent) 62%,color-mix(in srgb,var(--c) 3.2%,transparent) 80%,transparent 100%)}
+.blk.k-move::before{display:block;z-index:0;top:-70px;bottom:-64px;background:radial-gradient(74% 50% at 50% 54%,color-mix(in srgb,var(--c) 7%,transparent) 0%,color-mix(in srgb,var(--c) 6.4%,transparent) 26%,color-mix(in srgb,var(--c) 4.4%,transparent) 48%,color-mix(in srgb,var(--c) 2.2%,transparent) 68%,transparent 100%)}   /* 15.48 (Nit: "too much"): one very soft light, no second one on the graph */
 .blk.k-move > *{position:relative;z-index:1}
 .ch .pl > *{position:absolute}
 .ch .bars{z-index:1}
@@ -764,7 +765,7 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 .ed input{height:46px;border-radius:12px;border:0;background:#2C2C2E;color:#fff;font:400 17px/22px var(--t);padding:0 14px;outline:none;width:100%}
 .ed input:focus{box-shadow:inset 0 0 0 2px var(--c-nav)}
 .edav{display:flex;flex-direction:column;align-items:center;gap:8px;margin:2px auto 4px;font:400 15px/20px var(--t);color:var(--c-nav)}
-.edsave{height:50px;border-radius:25px;background:var(--c-nav);color:#000;font:600 17px/1 var(--t);margin-top:4px}
+.edsave{height:50px;border-radius:25px;background:var(--c-nav);color:var(--on-app);font:600 17px/1 var(--t);margin-top:4px}
 .edrm{height:44px;font:400 17px/1 var(--t);color:var(--c-nav)}
 .edh{font:400 13px/18px var(--t);color:var(--l2);margin-top:2px}
 .parts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -830,7 +831,6 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
    12 6 12 6 and the scale's 0 on one row under it. Hair-thin bars, one per hour */
 .kch{height:134px;margin:18px 0 0}
 .kch .pl{right:38px;bottom:24px;touch-action:pan-y;cursor:pointer}
-.kch .pl::before{content:"";position:absolute;left:-16px;right:-54px;top:-44px;bottom:-40px;pointer-events:none;background:radial-gradient(56% 50% at 48% 50%,color-mix(in srgb,var(--c) 11%,transparent) 0%,color-mix(in srgb,var(--c) 10%,transparent) 25%,color-mix(in srgb,var(--c) 6%,transparent) 55%,color-mix(in srgb,var(--c) 2%,transparent) 80%,transparent 100%)}
 /* 15.41: the lines measured from Apple's Steps page: three thin solid lines across (.67 pt), and half point dashes down (2 on, 2 off)
    that run on beside the hours */
 .kch .hl{border:0;height:.67px;background:rgba(235,235,245,.22)}
@@ -928,3 +928,12 @@ button.sr:active,button.cr:active{background:rgba(255,255,255,.06)}
 
 /* 15.44: the Training score page also shows the week's score, the number on the Home card */
 .two.scw2{margin:26px 0 0 16px;padding:0 16px 0 0;border-bottom:0}
+/* 15.48 (Nit: "I can't see which one is the average"): the Average line never has the page's own colour and the page's line stays full.
+   White on a strong colour, Scale weight rose on the pale pages (Weigh-in silver, PR champagne). Its number stands on the right in the same colour */
+.pg{--av:#F2F3F7}.pg.k-weigh,.pg.k-rec,.pg[style*="c-weigh"],.pg[style*="E6C594"],.pg[style*="C9CED9"]{--av:var(--c-scale)}
+.ch.avg .lg{opacity:1}
+.ch .lgav path{stroke:var(--av,#F2F3F7);stroke-width:2.2}
+.ch .av{background:var(--av,var(--c))}.ch .av b{color:var(--av,var(--c))}
+.sd.sa{background:var(--av,#F2F3F7)}
+.hda b,.hda b small{color:var(--av)!important}
+.pill.on{background:color-mix(in oklab,var(--av,var(--c)) 20%,#1C1C1E);color:var(--av,#fff)}
