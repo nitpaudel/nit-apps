@@ -177,8 +177,8 @@
 }
 .w7-rest {
   --day-light: 150 156 172;
-  --day-card: radial-gradient(480px 410px at 100% 0, #7d828f 0%, #626773 24%, #4a4e58 50%, #373a42 76%, #282a30 100%);
-  --day-end: #282a30;
+  --day-card: radial-gradient(480px 410px at 100% 0, #636a7c 0%, #4a5060 24%, #333846 50%, #222631 76%, #161922 100%);
+  --day-end: #161922;
 }
 
 /* EVERY COLOUR OF A CARD IS SET HERE, in the --c- lines. A page inside takes the colour of its card */

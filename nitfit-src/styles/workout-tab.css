@@ -127,6 +127,7 @@
 /* The body, the title and the button fade away at the start of closing, before the next card reaches them, so a head is
    never seen cut. 0.01 and not 0: the phone keeps them drawn, and the card opens without a wait */
 .w7-c .w7-glow,
+.w7-c .w7-night,
 .w7-c img.w7-art,
 .w7-c .w7-t,
 .w7-c .w7-sub,
@@ -136,6 +137,7 @@
   transition: opacity 0.13s ease-out;
 }
 .w7-c.w7-open .w7-glow,
+.w7-c.w7-open .w7-night,
 .w7-c.w7-open img.w7-art,
 .w7-c.w7-open .w7-t,
 .w7-c.w7-open .w7-sub,
@@ -219,6 +221,117 @@ img.w7-art.w7-artl {
   height: 330px;
   background: linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 46%);
   pointer-events: none;
+}
+
+/* the evening sky of a rest day. Everything stands where it ends up; .w7-dusk plays the way there, once */
+.w7-stars,
+.w7-night {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 330px;
+  pointer-events: none;
+}
+.w7-stars i {
+  position: absolute;
+  border-radius: 50%;
+  background: #e9ecf4;
+  opacity: 0.62;
+}
+.w7-night > * {
+  position: absolute;
+}
+/* what is left of the sun: a warm light low over the ground */
+.w7-dawn {
+  left: 66%;
+  top: 236px;
+  width: 420px;
+  height: 250px;
+  margin: -125px 0 0 -210px;
+  background: radial-gradient(closest-side, rgba(255, 128, 78, 0.62), rgba(255, 112, 66, 0.2) 48%, transparent);
+  opacity: 0.4;
+}
+.w7-sun {
+  left: 66%;
+  top: 118px;
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  border-radius: 50%;
+  background: linear-gradient(#ffd0a4, #ff7a4a);
+  box-shadow: 0 0 34px rgba(255, 122, 70, 0.55);
+  opacity: 0;
+}
+.w7-moon {
+  left: 80%;
+  top: 104px;
+  width: 200px;
+  height: 200px;
+  margin: -100px 0 0 -100px;
+  background: radial-gradient(closest-side, rgba(226, 230, 240, 0.34), rgba(226, 230, 240, 0.09) 52%, transparent);
+  --nt: 1;
+  --mx: 50%;
+  --my: 50%;
+}
+.w7-moon .n6-mo {
+  position: absolute;
+  width: 72px;
+  height: 72px;
+}
+/* the ground: the sun sinks into it and the moon comes out of it */
+.w7-land {
+  inset: 206px 0 0;
+  background: linear-gradient(180deg, transparent, rgba(16, 18, 26, 0.72) 44%, #12141c 82%);
+}
+.w7-dusk .w7-sun {
+  animation: w7-sundown 1.5s cubic-bezier(0.45, 0, 0.7, 0.6) 0.1s both;
+}
+.w7-dusk .w7-dawn {
+  animation: w7-afterglow 2.1s ease-in-out 0.1s both;
+}
+.w7-dusk .w7-moon {
+  animation: w7-moonrise 1.7s cubic-bezier(0.22, 0.7, 0.2, 1) 0.8s both;
+}
+@keyframes w7-sundown {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(170px);
+    opacity: 0;
+  }
+}
+@keyframes w7-afterglow {
+  from {
+    opacity: 0.75;
+  }
+  55% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+@keyframes w7-moonrise {
+  from {
+    transform: translateY(190px);
+    opacity: 0;
+  }
+  25% {
+    opacity: 1;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .w7-dusk .w7-night > * {
+    animation: none;
+  }
 }
 
 .w7-top {
