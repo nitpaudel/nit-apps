@@ -20,6 +20,7 @@ function openSheet(title, sub, html, opts) {
   currentSheet = [title, sub, html, opts];
   openSheetName = name;
 
+  sh.dataset.n = opts.name || "";
   sh.classList.toggle("tall", !!opts.tall);
   sh.classList.toggle("ios", !!opts.ios);
   if (opts.titleHtml) $(".shd h3", sh).innerHTML = opts.titleHtml;
@@ -34,6 +35,15 @@ function openSheet(title, sub, html, opts) {
   sh.classList.add("on");
   if (opts.bottom) body.scrollTop = body.scrollHeight;
   runRings(body);
+  // the menu of a workout grows out of its button instead of sliding up
+  if (name === "iwmenu" && !wasOpen && sh.animate)
+    sh.animate(
+      [
+        { opacity: 0, transform: "scale(.5)" },
+        { opacity: 1, transform: "none" },
+      ],
+      { duration: 260, easing: "cubic-bezier(.25,1.2,.4,1)" }
+    );
 
   sh.classList.toggle("lst", name === "iwlist" && !goingBack && !wasOpen);
   if (name === "iwlist") $$("#sheet .iw-lr").forEach((b, k) => b.style.setProperty("--k", k));
@@ -49,7 +59,6 @@ function openSheet(title, sub, html, opts) {
   if (name === "iwdel") sh.classList.add("pz", "pzd");
   else sh.classList.remove("pzd");
   sh.classList.toggle("ntn", name === "note");
-  sh.dataset.n = opts.name || "";
   sh.classList.toggle("stk", sheetStack.length > 0 && opts.name !== "sspick"); // the back arrow; Superset has none
   sh.classList.toggle("mid", HALF_SHEETS.includes(name));
 }

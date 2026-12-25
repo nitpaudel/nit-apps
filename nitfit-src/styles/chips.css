@@ -148,7 +148,7 @@
 
 .nt15-h {
   margin: 16px 2px 6px;
-  font: 700 28px/1.15 var(--sans);
+  font: 700 22px/28px var(--sans);
   color: #fff;
   letter-spacing: -0.01em;
 }
@@ -163,11 +163,25 @@
   padding: 2px;
   font: 400 17px/1.45 var(--sans);
   color: #fff;
-  caret-color: #ffd60a;
+  caret-color: var(--work);
   -webkit-appearance: none;
 }
 .nt15-tx::placeholder {
   color: rgba(235, 235, 245, 0.3);
+}
+
+.nt-w {
+  display: flex;
+  gap: 8px;
+  padding: 8px 2px 4px;
+}
+.nt-w button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 17px;
+  background: rgba(118, 118, 128, 0.24);
+  font: 400 15px/20px var(--sans);
+  color: #fff;
 }
 
 .ss19-l {
@@ -261,8 +275,8 @@
 }
 .nt19-ok {
   box-shadow: none !important;
-  background: #e8b10c !important;
-  color: #fff;
+  background: var(--work) !important;
+  color: var(--on-work);
 }
 
 .nt20-sp {

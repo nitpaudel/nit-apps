@@ -266,7 +266,6 @@ body:not(.tsmall) #fold .fb {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 14px;
 }
 .m19-x small {
   font: 400 13px var(--sans);
@@ -274,7 +273,6 @@ body:not(.tsmall) #fold .fb {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-size: 12px;
 }
 .m19-x .clock {
   font: inherit;

@@ -31,8 +31,7 @@ ACT.finish = () => {
   finishNow();
 };
 
-// workout summary: opens when a workout ends, like Apple Fitness's summary, built for lifting.
-// Also opens from any finished workout (kind "wsum"). Ring timing matches the app (0.9s).
+// The numbers of one workout, for its page (workout/workout-page.js), which also opens when a workout ends (kind "wsum")
 function summaryData(s) {
   const sets = sessionSets(s.id),
     by = {};
@@ -83,57 +82,6 @@ ACT.wsDone = () => {
   render();
 }; // opened from a list: back to it
 
-// the end card again. The muscle picture big and whole at the top, nothing written over it.
-// Everything else sits in one glass card below the lower back: Strength Training, the day name, date and time,
-// then Workout Time, Volume, Sets, Reps, Exercises and New PRs. A share button top right. Soft edges only.
-function summaryPageHtml(id) {
-  const s = S.sessions[id];
-  if (!s) return "";
-  const D = summaryData(s),
-    kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
-    art = s.dayKey ? dayPictureSrc(s.dayKey) : "";
-  const dt = noonOf(s.d),
-    day = dt.getDate() + " " + MONTHS[dt.getMonth()] + " " + dt.getFullYear();
-  const t = Math.max(0, Math.round(D.ms / 1000)),
-    hms = Math.floor(t / 3600) + ":" + pad2(Math.floor(t / 60) % 60) + ":" + pad2(t % 60);
-  const T = sesTime(s),
-    w1 = timeText(T.a),
-    w2 = timeText(T.b),
-    when = w1 === w2 ? w1 : (w1.slice(-2) === w2.slice(-2) ? w1.slice(0, -2) : w1) + "–" + w2;
-  const cell = (lab, v, u) => "<div><span>" + lab + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
-  const legs = kind === "legs";
-  return (
-    '<div class="w26">' +
-    '<div class="w26-bar"><button class="w26-b" data-a="wsDone" aria-label="Close">' +
-    ICON.close +
-    '</button><button class="w26-b" data-a="wsShare" data-id="' +
-    s.id +
-    '" aria-label="Share">' +
-    ICON.share +
-    "</button></div>" +
-    '<div class="w26-hero' +
-    (legs ? " l" : "") +
-    '">' +
-    (art ? '<img class="w26-art" alt="" src="' + art + '" decoding="sync">' : "") +
-    "</div>" +
-    '<div class="w26-card"><span class="w26-k">Strength Training</span><h1>' +
-    esc(s.name) +
-    '</h1><span class="w26-when">' +
-    day +
-    ", " +
-    when +
-    "</span>" +
-    '<div class="w26-grid">' +
-    cell("Workout Time", hms) +
-    cell("Volume", niceNumber(D.vol), "KG") +
-    cell("Sets", D.sets) +
-    cell("Reps", niceNumber(D.reps)) +
-    cell("Exercises", D.ex.length) +
-    cell(D.prs.length === 1 ? "New PR" : "New PRs", D.prs.length) +
-    "</div></div>" +
-    '<div class="w23-end"></div></div>'
-  );
-}
 ACT.wsShare = async el => {
   const s = S.sessions[el.dataset.id];
   if (!s) return;
@@ -164,7 +112,7 @@ ACT.wsShare = async el => {
     niceNumber(D.reps) +
     "\nExercises " +
     D.ex.length +
-    "\nNew PRs " +
+    "\nNew bests " +
     D.prs.length;
   try {
     if (navigator.share) await navigator.share({ title: s.name, text: tx });

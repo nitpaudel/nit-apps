@@ -15,82 +15,78 @@ function chipRow(s, i, it) {
   );
 }
 
-// Info: two tabs (History has its own page now), a full how-to for every exercise
+// "Set the bar. Step under it." becomes a list, one line for each sentence
+const sentencesOf = t => (t.match(/[^.!?]+[.!?]+(\s+|$)/g) || [t]).map(x => x.trim());
+
+// Info: the picture with reps and rest beside it, the steps, the common mistakes. The second part says what the exercise is
 ACT.infoSheet = el => {
   if (el.dataset.ex) infoExercise = el.dataset.ex;
-  infoTab = el.dataset.tab === "Details" ? "Details" : "Instructions";
+  infoTab = el.dataset.tab === "Details" ? "Details" : "How to";
   const id = infoExercise,
     e = getEx(id) || { n: id, r: [8, 12], rest: 90 },
-    tags = tagsOf(id),
     T = HOWTO[id],
     now = activeSession(),
-    plan = now && now.items.find(it => it.ex === id && it.tip); // what his plan says about it today
+    plan = now && now.items.find(it => it.ex === id && it.tip), // what his plan says about it today
+    list = (tag, L) => "<" + tag + ' class="if-l">' + L.map(x => "<li>" + esc(x) + "</li>").join("") + "</" + tag + ">";
   let h =
-    '<div class="ptabs sheet-tabs">' +
-    ["Instructions", "Details"]
+    '<div class="iw-seg if-t">' +
+    ["How to", "Details"]
       .map(t => '<button class="' + (t === infoTab ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
       .join("") +
     "</div>";
-  if (infoTab === "Instructions") {
+  if (infoTab === "How to") {
     h +=
-      '<div class="if-pic"><img alt="" src="' +
-      heroPicture(id) +
-      '" onerror="this.onerror=null;this.src=\'' +
-      exThumbSrc(id) +
-      "'\"></div>";
-    if (plan) h += '<h4 class="if-h">Today</h4><p class="if-p">' + esc(plan.tip) + "</p>";
-    if (T)
-      h +=
-        '<h4 class="if-h">How to do it</h4><p class="if-p">' +
-        esc(T.how) +
-        '</p><h4 class="if-h">Do it better</h4><p class="if-p">' +
-        esc(T.tips) +
-        "</p>";
-    else
-      h +=
-        '<h4 class="if-h">How to do it</h4><p class="if-p">' +
-        esc(e.cue || "Move slowly and with control through the full range. Stop the set when your form starts to slip.") +
-        "</p>";
-    h +=
-      '<div class="if-kv"><div><span>Reps</span><b>' +
+      '<div class="if-pic"><span><b>' +
       e.r[0] +
       " to " +
       e.r[1] +
-      (e.t ? " seconds" : "") +
-      (e.each ? ", each side" : "") +
-      "</b></div><div><span>Rest</span><b>" +
+      "</b>" +
+      (e.t ? "Seconds" : "Reps") +
+      (e.each ? "<br>each side" : "") +
+      '</span><img alt="" src="' +
+      heroPicture(id) +
+      '" onerror="this.onerror=null;this.src=\'' +
+      exThumbSrc(id) +
+      "'\"><span><b>" +
       fmtRest(e.rest || 90) +
-      "</b></div></div>";
+      "</b>Rest</span></div>";
+    if (plan) h += '<h4 class="if-h">Today</h4><p class="if-p">' + esc(plan.tip) + "</p>";
+    h += '<h4 class="if-h">Steps</h4>';
+    if (T) h += list("ol", sentencesOf(T.how)) + '<h4 class="if-h">Do it better</h4>' + list("ul", sentencesOf(T.tips));
+    else
+      h += list(
+        "ol",
+        sentencesOf(e.cue || "Move slowly and with control through the full range. Stop the set when your form starts to slip.")
+      );
   } else {
+    const row = (a, b) => '<div class="if-r"><span>' + a + "</span><b>" + b + "</b></div>";
     h +=
-      '<div class="tm" style="margin-top:12px">' +
-      tags
+      '<div class="if-g">' +
+      tagsOf(id)
         .map(
           (m, k) =>
-            '<button class="tmc press" data-a="muscle" data-m="' +
+            '<button class="if-r m" data-a="muscle" data-m="' +
             esc(m) +
-            '"><div class="thumb">' +
+            '"><i class="thumb">' +
             muscleThumb(m) +
-            "</div><div><b>" +
+            "</i><span>" +
             esc(m) +
-            "</b><span>" +
+            "</span><b" +
+            (k ? "" : ' class="on"') +
+            ">" +
             (k ? "Helps" : "Main muscle") +
-            "</span></div></button>"
+            "</b></button>"
         )
         .join("") +
-      "</div>";
-    const row = (a, b) => '<div class="kv"><span>' + a + "</span><b>" + b + "</b></div>";
-    h +=
-      '<div class="sl">About this exercise</div>' +
-      row("Type", e.kind === "c" ? "Big lift (many muscles)" : e.kind === "core" ? "Core" : "Single muscle") +
+      '</div><div class="if-g">' +
+      row("Type", e.kind === "c" ? "Big lift, many muscles" : e.kind === "core" ? "Core" : "Single muscle") +
       row("Equipment", EQ_NAME[e.eq] || e.eq || "None") +
-      row("Sides", e.each ? "One side at a time" : "Both sides at once") +
+      row("Sides", e.each ? "One at a time" : "Both at once") +
       row("You log", e.t ? "Time" : e.eq === "bw" ? "Reps" : "Weight and reps") +
-      row("Weight jumps", e.eq === "bw" ? "Body weight only" : fmtKg(e.step || 2.5) + " kg") +
-      row("Rep range", e.r[0] + " to " + e.r[1] + (e.t ? " seconds" : " reps")) +
-      row("Rest between sets", fmtRest(e.rest || 90));
+      row("Weight steps", e.eq === "bw" ? "Body weight only" : fmtKg(e.step || 2.5) + " kg") +
+      "</div>";
   }
-  openSheet(e.n, "", h, { tall: true, name: "info" });
+  openSheet(e.n, "", h, { tall: true, ios: true, name: "info" });
 };
 
 // Notes, opened from the chip: the set you are on (or the last one you did)
@@ -114,7 +110,7 @@ ACT.iwNoteSet = el => {
   ACT.kpNote();
 };
 
-// Notes, the way Apple Notes looks: Done in yellow, the date, a big title, then your words
+// Notes, the way Apple Notes looks: the date, a big title, then your words
 ACT.noteSave = () => {
   const t = $("#noteIn"),
     v = ((t && t.value) || "").trim();
@@ -128,7 +124,7 @@ ACT.noteSave = () => {
   renderPage(true);
 };
 
-// Apple Notes: a round glass back button on the left, a round yellow tick on the right that saves
+// Apple Notes: a round glass back button on the left, a round orange tick on the right that saves
 ACT.kpNote = () => {
   if (!setPad) return;
   commitSetPad();
@@ -156,11 +152,13 @@ ACT.kpNote = () => {
       dt +
       '</p><h3 class="nt15-h">' +
       esc(shortName(c.ex.n, 22)) +
-      " · Set " +
+      ", set " +
       (noteKey.k + 1) +
       '</h3><textarea id="noteIn" class="nt15-tx" rows="7" placeholder="How did it feel?">' +
       esc(cur) +
-      "</textarea></div>",
+      '</textarea><div class="nt-w">' +
+      ["Easy", "Just right", "Hard", "Pain"].map(w => '<button class="press" data-a="noteWord">' + w + "</button>").join("") +
+      "</div></div>",
     { name: "note", ios: true, tall: true }
   );
   const t = $("#noteIn"),
@@ -190,7 +188,17 @@ ACT.kpNote = () => {
   };
 };
 
-// Notes: the buttons sit like Apple Notes: back on the left; undo, then share and more together, then the yellow tick
+// the four words under a note: a tap writes the word behind what is there
+ACT.noteWord = el => {
+  const t = $("#noteIn");
+  if (!t) return;
+  const v = t.value.trimEnd();
+  t.value = v ? v + (/[.,!?]$/.test(v) ? " " : ", ") + el.textContent.toLowerCase() : el.textContent;
+  t.dispatchEvent(new Event("input"));
+  haptic();
+};
+
+// Notes: the buttons sit like Apple Notes: back on the left; undo, then the orange tick
 let noteUndo = [];
 ACT.ntUndo = () => {
   const t = $("#noteIn");

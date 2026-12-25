@@ -370,10 +370,10 @@ ACT.w7plus = () => {
     "New",
     "",
     '<div class="w7s-g">' +
-      plusSheetRow(ICON.dumbbell, "New workout", "Start empty and add exercises", "emptyWorkout") +
-      (dk ? plusSheetRow(ICON.addExercise, "Add exercise", "Adds it to " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "") +
-      plusSheetRow(ICON.list, "Exercises", "Everything you trained, by day, week and month", "w7exlist") +
-      plusSheetRow(ICON.calendar, "Train a different day", "Pick any day from your plan", "pickDay") +
+      plusSheetRow(ICON.dumbbell, "New workout", "Start empty", "emptyWorkout") +
+      (dk ? plusSheetRow(ICON.addExercise, "Add exercise", "Goes into " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "") +
+      plusSheetRow(ICON.list, "Exercises", "Everything you trained", "w7exlist") +
+      plusSheetRow(ICON.calendar, "Train another day", "Pick any day of your plan", "pickDay") +
       "</div>",
     { ios: true }
   );

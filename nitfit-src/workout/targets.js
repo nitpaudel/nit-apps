@@ -73,7 +73,7 @@ function drawTargets(err) {
       ":" +
       pad2(T.rest % 60) +
       '</button><button data-a="tRest" data-v="15">+ 15 s</button></div>';
-  h += '<button class="big" style="margin-top:18px" data-a="tSave">Save</button>';
+  h += '<button class="xf-save" data-a="tSave">Save</button>';
   openSheet("Targets", T.ex.n, h, { name: "targets", keep: true });
 }
 ACT.tRir = el => {

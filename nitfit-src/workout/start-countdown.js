@@ -43,7 +43,7 @@ ACT.w5go = el => {
     '<b class="w8-txt w8-ready">Ready</b><b class="w8-txt w8-num" aria-live="polite"></b></div>' +
     '<div class="w8-name">' +
     esc(DAYS[dk].name) +
-    "</div>";
+    "<span>First: warm-up, 4 moves</span></div>";
   ov.addEventListener(
     "click",
     e => {

@@ -1,0 +1,18 @@
+<!DOCTYPE html><meta charset=utf-8><title>NitFit test frames</title><body style="margin:0;background:#444;color:#fff;font:12px monospace">
+<div id=wrap style="display:flex;gap:10px"></div><pre id=o></pre>
+<script>
+// Side branch only. ?s=<steps ;>|<steps ;> one phone per group. Steps: eval:<js>  click:<css>  wait:<ms>  scroll:<px>
+const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n");
+async function run(steps){
+  const f=document.createElement("iframe");f.style.cssText="border:0;flex:none;width:390px;height:"+(P.get("h")||844)+"px";
+  f.src="../nitfit/index.html?dev&"+(P.get("q")||"demo=1");wrap.append(f);await new Promise(r=>(f.onload=r));
+  const w=f.contentWindow,d=w.document;w.addEventListener("error",e=>log("ERR "+e.message));
+  for(let i=0;i<150&&!d.querySelector("#main .n4");i++)await zz(100);await zz(500);
+  const y=d.createElement("style");y.textContent="::-webkit-scrollbar{display:none}";d.head.append(y);
+  for(const st of steps.split(";")){const i=st.indexOf(":"),c=st.slice(0,i),v=st.slice(i+1);
+    try{if(c=="eval"){const r=w.eval(v);if(r!==undefined&&typeof r!="object")log(String(r))}
+      else if(c=="click")d.querySelector(v).click();else if(c=="wait")await zz(+v);else if(c=="scroll")d.querySelector("#page").scrollTop=+v}catch(e){log("ERR "+st+" "+e.message)}
+    await zz(120)}
+}
+(async()=>{for(const s of (P.get("s")||"").split("|"))await run(s);log("DONE")})();
+</script>

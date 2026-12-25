@@ -53,16 +53,15 @@ ACT.iwMenu = () => {
   const s = activeSession();
   if (!s) return;
   const i = openExercise,
-    inEx = i >= 0 && i < s.items.length,
-    d = ' data-i="' + i + '"';
-  const row = (ic, t, a, x, c) =>
-    '<button class="iw-mr' + (c ? " " + c : "") + '" data-a="' + a + '"' + (x || "") + ">" + ic + "<b>" + t + "</b></button>";
+    inEx = i >= 0 && i < s.items.length;
+  const row = (ic, t, a) => '<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b></button>";
   let h =
     '<div class="iw-mg">' +
-    row(ICON.list, "All Exercises", "iwList") +
-    row(ICON.plus, "Add Exercise", "addEx") +
-    (inEx ? row(ICON.swap, "Swap Exercise", "swapEx", d) + row(ICON.skip, "Skip Exercise", "iwSkip") : "") +
+    row(ICON.list, "All exercises", "iwList") +
+    row(ICON.plus, "Add exercise", "addEx") +
+    (inEx ? row(ICON.skip, "Skip exercise", "iwSkip") : "") +
     row(TRUMP_CARD, "Trump Card", "iwTrump") +
+    row(ICON.gear, "Settings", "iwSettings") +
     "</div>";
   openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
@@ -108,12 +107,12 @@ function pauseScreenHtml() {
     '<button class="gl8" data-a="iwPzAll" aria-label="All exercises">' +
     ICON.list +
     "</button></div>";
-  h += '<button class="iw-sb red" data-a="finish">' + ICON.close + "End Workout</button>";
+  h += '<button class="iw-sb red" data-a="finish">' + ICON.close + "End workout</button>";
   if (inEx)
     h +=
       '<div class="iw-half"><button class="iw-sb" data-a="iwDropMenu">' +
       ICON.arrowDown +
-      'Drop Set</button><button class="iw-sb" data-a="ssPick"' +
+      'Drop set</button><button class="iw-sb" data-a="ssPick"' +
       d +
       ">" +
       ICON.superset +
@@ -160,11 +159,11 @@ ACT.iwPzResume = () => {
 
 // Settings: things that change how a workout feels. The Reps in Reserve switch is gone (the colours always show).
 const WORKOUT_OPTIONS = [
-  ["vibe", "Vibration", "A light tap when you tick a set", true],
-  ["cdBeep", "Countdown Sound", "Three beeps, then Go, before you start", true],
-  ["ssScroll", "Superset Auto-Scroll", "Go to the paired exercise after each set", true],
-  ["autoNext", "Auto Next", "Move on when every set is done", true],
-  ["keepAlive", "Keep Screen On", "During a workout", true],
+  ["vibe", "Vibration", "When you finish a set", true],
+  ["cdBeep", "Countdown sound", "3, 2, 1, go", true],
+  ["ssScroll", "Jump to the partner exercise", "For supersets", true],
+  ["autoNext", "Next exercise by itself", "When every set is done", true],
+  ["keepAlive", "Keep the screen on", "During a workout", true],
 ];
 ACT.iwSettings = () => {
   const s = activeSession(),

@@ -506,43 +506,6 @@ body.hasmini.tsmall:not(.pageon) #tabs {
   }
 }
 
-.ptabs {
-  display: flex;
-  position: sticky;
-  top: calc(var(--sat) + 60px);
-  z-index: 4;
-  background: var(--bg);
-  border-bottom: 1px solid var(--line);
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.ptabs::-webkit-scrollbar {
-  display: none;
-}
-.ptabs button {
-  flex: 1 0 auto;
-  height: 44px;
-  padding: 0 14px;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--text2);
-  text-align: center;
-  position: relative;
-  white-space: nowrap;
-}
-.ptabs button.on {
-  color: var(--text);
-}
-.ptabs button.on::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
-  height: 3px;
-  background: var(--text);
-}
-
 body.tsmall #mini {
   transform: none;
 }

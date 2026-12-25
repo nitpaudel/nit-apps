@@ -120,13 +120,30 @@ const moreSetsText = n => "+" + n + (n === 1 ? " set" : " sets"),
     L.length > 3
       ? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + moreSetsText(L.length - 3) + "</span>"
       : "";
+// the sets that beat every one before, three at most: the page shows them all again further down
+const newBestsHtml = L =>
+  L.length
+    ? '<div class="wl-nb">' +
+      L.slice(0, 3)
+        .map(
+          x =>
+            "<div><span>New best<i>" +
+            esc(x.n) +
+            "</i></span><b>" +
+            (x.bw || !x.top.kg ? x.top.reps + "<small>reps</small>" : fmtKg(x.top.kg) + "<small>kg</small> × " + x.top.reps) +
+            "</b></div>"
+        )
+        .join("") +
+      "</div>"
+    : "";
 ACT.wlmore = el => {
   const x = el.closest(".wl-x"),
     o = x.classList.toggle("op");
   haptic();
   el.textContent = o ? "Less" : moreSetsText(+el.dataset.n);
 };
-function workoutPageHtml(id) {
+// just: the workout has only just ended, so a cross closes the page, and a share button and the new bests come with it
+function workoutPageHtml(id, just) {
   const s = S.sessions[id];
   if (!s) return "";
   const kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
@@ -148,15 +165,19 @@ function workoutPageHtml(id) {
     C[0] +
     ";--d2:" +
     C[1] +
-    '"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' +
-    ICON.back +
-    "</button><b>" +
+    '"><div class="wl-nav">' +
+    (just
+      ? '<button class="gl8 sm" data-a="wsDone" aria-label="Close">' + ICON.close + "</button>"
+      : '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + ICON.back + "</button>") +
+    "<b>" +
     WEEKDAY_NAMES[dt.getDay()] +
     " " +
     dt.getDate() +
     " " +
     MONTHS[dt.getMonth()].slice(0, 3) +
-    "</b></div>" +
+    "</b>" +
+    (just ? '<button class="gl8 sm r" data-a="wsShare" data-id="' + s.id + '" aria-label="Share">' + ICON.share + "</button>" : "") +
+    "</div>" +
     workoutStage(s, B) +
     '<div class="wl-hd"><h1>' +
     esc(
@@ -178,7 +199,9 @@ function workoutPageHtml(id) {
     (D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +
     num("Sets", D.sets, "") +
     num("Exercises", list.length, "") +
-    '</div><h2 class="wl-h2">Exercises</h2><div class="wl-l">';
+    "</div>" +
+    (just ? newBestsHtml(D.prs) : "") +
+    '<h2 class="wl-h2">Exercises</h2><div class="wl-l">';
   list.forEach(x => {
     const L = by[x.id].sort((a, b) => a.idx - b.idx),
       e = getEx(x.id) || {};
@@ -215,7 +238,7 @@ function updateWorkoutNav() {
 document.addEventListener(
   "scroll",
   e => {
-    if (PAGE && PAGE.kind === "wlog" && e.target === $("#page")) updateWorkoutNav();
+    if (PAGE && /^w(log|sum)$/.test(PAGE.kind) && e.target === $("#page")) updateWorkoutNav();
   },
   { passive: true, capture: true }
 );

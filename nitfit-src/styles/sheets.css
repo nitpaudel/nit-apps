@@ -358,14 +358,6 @@
   display: none;
 }
 
-/* the tabs stay at the top while the words scroll */
-#sheet .sheet-tabs {
-  position: sticky;
-  top: -6px;
-  z-index: 3;
-  background: #1c1c1e;
-}
-
 /* Superset: about 70% tall, so the page shows above it */
 #sheet[data-n="sspick"] {
   max-height: 70vh;

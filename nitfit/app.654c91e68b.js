@@ -9,7 +9,7 @@ warmTicks = {},
 pendingRir = {},
 typedSets = {};
 let pageStack = [],
-infoTab = "Instructions",
+infoTab = "How to",
 infoExercise = null,
 targetsDraft = null,
 entryDay = null;
@@ -2075,6 +2075,7 @@ if (!goingBack && wasOpen && currentSheet && openSheetName && name !== openSheet
 if (!wasOpen) sheetStack = [];
 currentSheet = [title, sub, html, opts];
 openSheetName = name;
+sh.dataset.n = opts.name || "";
 sh.classList.toggle("tall", !!opts.tall);
 sh.classList.toggle("ios", !!opts.ios);
 if (opts.titleHtml) $(".shd h3", sh).innerHTML = opts.titleHtml;
@@ -2089,6 +2090,14 @@ $("#scrim").classList.add("on");
 sh.classList.add("on");
 if (opts.bottom) body.scrollTop = body.scrollHeight;
 runRings(body);
+if (name === "iwmenu" && !wasOpen && sh.animate)
+sh.animate(
+[
+{ opacity: 0, transform: "scale(.5)" },
+{ opacity: 1, transform: "none" },
+],
+{ duration: 260, easing: "cubic-bezier(.25,1.2,.4,1)" }
+);
 sh.classList.toggle("lst", name === "iwlist" && !goingBack && !wasOpen);
 if (name === "iwlist") $$("#sheet .iw-lr").forEach((b, k) => b.style.setProperty("--k", k));
 if (!wasOpen && !goingBack && opts.tall) {
@@ -2102,7 +2111,6 @@ $$(".sbody .iw-lr, .sbody .xp-r", sh)
 if (name === "iwdel") sh.classList.add("pz", "pzd");
 else sh.classList.remove("pzd");
 sh.classList.toggle("ntn", name === "note");
-sh.dataset.n = opts.name || "";
 sh.classList.toggle("stk", sheetStack.length > 0 && opts.name !== "sspick"); // the back arrow; Superset has none
 sh.classList.toggle("mid", HALF_SHEETS.includes(name));
 }
@@ -2333,7 +2341,7 @@ pg.innerHTML = K.startsWith("n4")
 : K === "muscle"
 ? musclePageHtml(PAGE.m)
 : K === "wsum"
-? summaryPageHtml(PAGE.id)
+? workoutPageHtml(PAGE.id, true)
 : K === "wlog"
 ? workoutPageHtml(PAGE.id)
 : "";
@@ -2352,14 +2360,14 @@ updateWeighInTop();
 mountWeighIn();
 }
 if (K === "wsum") pg.scrollTop = 0;
-if (K === "wlog") updateWorkoutNav();
+if (K === "wlog" || K === "wsum") updateWorkoutNav();
 } else if (!workoutFalling) pg.classList.remove("vup");
 moveBarOutside();
 requestAnimationFrame(layStacks);
 runBarClock();
 pauseHiddenSky();
 }
-const LOOK_ONLY_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|m_\w+|h_.+)$|^wlog$/;
+const LOOK_ONLY_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|m_\w+|h_.+)$|^w(log|sum)$/;
 let homeStillSame = true;
 const homeUnchanged = () => {
 const ok = homeStillSame && paneIsFresh($("#main")) && $("#main").dataset.tab === TAB;
@@ -2477,7 +2485,7 @@ el.__sc = on;
 el.classList.toggle("scrolled", on);
 document.body.classList.toggle("anyscroll", on);
 }
-const KEPT_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|steps|sleep|m_\w+|h_.+)$|^wlog$/;
+const KEPT_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|steps|sleep|m_\w+|h_.+)$|^w(log|sum)$/;
 const isKeptPage = p => !!(p && p._dom && p._dom.ev === EV.length && p._dom.gen === drawGeneration && p._dom.day === today());
 function putPageAside(pg) {
 const h = document.createElement("div");
@@ -14080,10 +14088,10 @@ openSheet(
 "New",
 "",
 '<div class="w7s-g">' +
-plusSheetRow(ICON.dumbbell, "New workout", "Start empty and add exercises", "emptyWorkout") +
-(dk ? plusSheetRow(ICON.addExercise, "Add exercise", "Adds it to " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "") +
-plusSheetRow(ICON.list, "Exercises", "Everything you trained, by day, week and month", "w7exlist") +
-plusSheetRow(ICON.calendar, "Train a different day", "Pick any day from your plan", "pickDay") +
+plusSheetRow(ICON.dumbbell, "New workout", "Start empty", "emptyWorkout") +
+(dk ? plusSheetRow(ICON.addExercise, "Add exercise", "Goes into " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "") +
+plusSheetRow(ICON.list, "Exercises", "Everything you trained", "w7exlist") +
+plusSheetRow(ICON.calendar, "Train another day", "Pick any day of your plan", "pickDay") +
 "</div>",
 { ios: true }
 );
@@ -14137,7 +14145,7 @@ C.toFixed(1) +
 '<b class="w8-txt w8-ready">Ready</b><b class="w8-txt w8-num" aria-live="polite"></b></div>' +
 '<div class="w8-name">' +
 esc(DAYS[dk].name) +
-"</div>";
+"<span>First: warm-up, 4 moves</span></div>";
 ov.addEventListener(
 "click",
 e => {
@@ -14276,7 +14284,7 @@ h +=
 '<div class="dp-hd">' +
 (art ? '<img class="dp-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '" decoding="sync">' : "") +
 '<span class="dp-ey">' +
-(mine ? "In progress" : (brainQueue(d, 1)[0] === dk ? "Today · " : "") + "Week " + wk) +
+(mine ? "In progress" : (brainQueue(d, 1)[0] === dk ? "Today, week " : "Week ") + wk) +
 "</span><h1>" +
 esc(DAYS[dk].name).replace(/ (\S+ \S)$/, ' <span class="nw">$1</span>') +
 "</h1></div>";
@@ -14335,9 +14343,9 @@ h +=
 '<div class="dp-go">' +
 (act
 ? mine
-? '<button class="dp-btn" data-a="resume">Resume Workout</button>'
+? '<button class="dp-btn" data-a="resume">Resume workout</button>'
 : '<button class="dp-btn soft" data-a="resume">Resume ' + esc(act.name) + "</button>"
-: '<button class="dp-btn" data-a="start" data-day="' + dk + '">Start Workout</button>') +
+: '<button class="dp-btn" data-a="start" data-day="' + dk + '">Start workout</button>') +
 "</div></div>";
 return dyeCard(h, PAGE);
 }
@@ -15603,7 +15611,7 @@ Math.floor(T.rest / 60) +
 ":" +
 pad2(T.rest % 60) +
 '</button><button data-a="tRest" data-v="15">+ 15 s</button></div>';
-h += '<button class="big" style="margin-top:18px" data-a="tSave">Save</button>';
+h += '<button class="xf-save" data-a="tSave">Save</button>';
 openSheet("Targets", T.ex.n, h, { name: "targets", keep: true });
 }
 ACT.tRir = el => {
@@ -16383,81 +16391,75 @@ chip("swapEx", ICON.swap, "Swap") +
 "</div>"
 );
 }
+const sentencesOf = t => (t.match(/[^.!?]+[.!?]+(\s+|$)/g) || [t]).map(x => x.trim());
 ACT.infoSheet = el => {
 if (el.dataset.ex) infoExercise = el.dataset.ex;
-infoTab = el.dataset.tab === "Details" ? "Details" : "Instructions";
+infoTab = el.dataset.tab === "Details" ? "Details" : "How to";
 const id = infoExercise,
 e = getEx(id) || { n: id, r: [8, 12], rest: 90 },
-tags = tagsOf(id),
 T = HOWTO[id],
 now = activeSession(),
-plan = now && now.items.find(it => it.ex === id && it.tip); // what his plan says about it today
+plan = now && now.items.find(it => it.ex === id && it.tip), // what his plan says about it today
+list = (tag, L) => "<" + tag + ' class="if-l">' + L.map(x => "<li>" + esc(x) + "</li>").join("") + "</" + tag + ">";
 let h =
-'<div class="ptabs sheet-tabs">' +
-["Instructions", "Details"]
+'<div class="iw-seg if-t">' +
+["How to", "Details"]
 .map(t => '<button class="' + (t === infoTab ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
 .join("") +
 "</div>";
-if (infoTab === "Instructions") {
+if (infoTab === "How to") {
 h +=
-'<div class="if-pic"><img alt="" src="' +
-heroPicture(id) +
-'" onerror="this.onerror=null;this.src=\'' +
-exThumbSrc(id) +
-"'\"></div>";
-if (plan) h += '<h4 class="if-h">Today</h4><p class="if-p">' + esc(plan.tip) + "</p>";
-if (T)
-h +=
-'<h4 class="if-h">How to do it</h4><p class="if-p">' +
-esc(T.how) +
-'</p><h4 class="if-h">Do it better</h4><p class="if-p">' +
-esc(T.tips) +
-"</p>";
-else
-h +=
-'<h4 class="if-h">How to do it</h4><p class="if-p">' +
-esc(e.cue || "Move slowly and with control through the full range. Stop the set when your form starts to slip.") +
-"</p>";
-h +=
-'<div class="if-kv"><div><span>Reps</span><b>' +
+'<div class="if-pic"><span><b>' +
 e.r[0] +
 " to " +
 e.r[1] +
-(e.t ? " seconds" : "") +
-(e.each ? ", each side" : "") +
-"</b></div><div><span>Rest</span><b>" +
+"</b>" +
+(e.t ? "Seconds" : "Reps") +
+(e.each ? "<br>each side" : "") +
+'</span><img alt="" src="' +
+heroPicture(id) +
+'" onerror="this.onerror=null;this.src=\'' +
+exThumbSrc(id) +
+"'\"><span><b>" +
 fmtRest(e.rest || 90) +
-"</b></div></div>";
+"</b>Rest</span></div>";
+if (plan) h += '<h4 class="if-h">Today</h4><p class="if-p">' + esc(plan.tip) + "</p>";
+h += '<h4 class="if-h">Steps</h4>';
+if (T) h += list("ol", sentencesOf(T.how)) + '<h4 class="if-h">Do it better</h4>' + list("ul", sentencesOf(T.tips));
+else
+h += list(
+"ol",
+sentencesOf(e.cue || "Move slowly and with control through the full range. Stop the set when your form starts to slip.")
+);
 } else {
+const row = (a, b) => '<div class="if-r"><span>' + a + "</span><b>" + b + "</b></div>";
 h +=
-'<div class="tm" style="margin-top:12px">' +
-tags
+'<div class="if-g">' +
+tagsOf(id)
 .map(
 (m, k) =>
-'<button class="tmc press" data-a="muscle" data-m="' +
+'<button class="if-r m" data-a="muscle" data-m="' +
 esc(m) +
-'"><div class="thumb">' +
+'"><i class="thumb">' +
 muscleThumb(m) +
-"</div><div><b>" +
+"</i><span>" +
 esc(m) +
-"</b><span>" +
+"</span><b" +
+(k ? "" : ' class="on"') +
+">" +
 (k ? "Helps" : "Main muscle") +
-"</span></div></button>"
+"</b></button>"
 )
 .join("") +
-"</div>";
-const row = (a, b) => '<div class="kv"><span>' + a + "</span><b>" + b + "</b></div>";
-h +=
-'<div class="sl">About this exercise</div>' +
-row("Type", e.kind === "c" ? "Big lift (many muscles)" : e.kind === "core" ? "Core" : "Single muscle") +
+'</div><div class="if-g">' +
+row("Type", e.kind === "c" ? "Big lift, many muscles" : e.kind === "core" ? "Core" : "Single muscle") +
 row("Equipment", EQ_NAME[e.eq] || e.eq || "None") +
-row("Sides", e.each ? "One side at a time" : "Both sides at once") +
+row("Sides", e.each ? "One at a time" : "Both at once") +
 row("You log", e.t ? "Time" : e.eq === "bw" ? "Reps" : "Weight and reps") +
-row("Weight jumps", e.eq === "bw" ? "Body weight only" : fmtKg(e.step || 2.5) + " kg") +
-row("Rep range", e.r[0] + " to " + e.r[1] + (e.t ? " seconds" : " reps")) +
-row("Rest between sets", fmtRest(e.rest || 90));
+row("Weight steps", e.eq === "bw" ? "Body weight only" : fmtKg(e.step || 2.5) + " kg") +
+"</div>";
 }
-openSheet(e.n, "", h, { tall: true, name: "info" });
+openSheet(e.n, "", h, { tall: true, ios: true, name: "info" });
 };
 ACT.iwNoteSet = el => {
 const s = activeSession();
@@ -16517,11 +16519,13 @@ ICON.undo +
 dt +
 '</p><h3 class="nt15-h">' +
 esc(shortName(c.ex.n, 22)) +
-" · Set " +
+", set " +
 (noteKey.k + 1) +
 '</h3><textarea id="noteIn" class="nt15-tx" rows="7" placeholder="How did it feel?">' +
 esc(cur) +
-"</textarea></div>",
+'</textarea><div class="nt-w">' +
+["Easy", "Just right", "Hard", "Pain"].map(w => '<button class="press" data-a="noteWord">' + w + "</button>").join("") +
+"</div></div>",
 { name: "note", ios: true, tall: true }
 );
 const t = $("#noteIn"),
@@ -16548,6 +16552,14 @@ t.__nt20 = v => {
 last = v;
 undo.classList.toggle("off", !noteUndo.length);
 };
+};
+ACT.noteWord = el => {
+const t = $("#noteIn");
+if (!t) return;
+const v = t.value.trimEnd();
+t.value = v ? v + (/[.,!?]$/.test(v) ? " " : ", ") + el.textContent.toLowerCase() : el.textContent;
+t.dispatchEvent(new Event("input"));
+haptic();
 };
 let noteUndo = [];
 ACT.ntUndo = () => {
@@ -17113,16 +17125,15 @@ ACT.iwMenu = () => {
 const s = activeSession();
 if (!s) return;
 const i = openExercise,
-inEx = i >= 0 && i < s.items.length,
-d = ' data-i="' + i + '"';
-const row = (ic, t, a, x, c) =>
-'<button class="iw-mr' + (c ? " " + c : "") + '" data-a="' + a + '"' + (x || "") + ">" + ic + "<b>" + t + "</b></button>";
+inEx = i >= 0 && i < s.items.length;
+const row = (ic, t, a) => '<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b></button>";
 let h =
 '<div class="iw-mg">' +
-row(ICON.list, "All Exercises", "iwList") +
-row(ICON.plus, "Add Exercise", "addEx") +
-(inEx ? row(ICON.swap, "Swap Exercise", "swapEx", d) + row(ICON.skip, "Skip Exercise", "iwSkip") : "") +
+row(ICON.list, "All exercises", "iwList") +
+row(ICON.plus, "Add exercise", "addEx") +
+(inEx ? row(ICON.skip, "Skip exercise", "iwSkip") : "") +
 row(TRUMP_CARD, "Trump Card", "iwTrump") +
+row(ICON.gear, "Settings", "iwSettings") +
 "</div>";
 openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
@@ -17167,12 +17178,12 @@ t +
 '<button class="gl8" data-a="iwPzAll" aria-label="All exercises">' +
 ICON.list +
 "</button></div>";
-h += '<button class="iw-sb red" data-a="finish">' + ICON.close + "End Workout</button>";
+h += '<button class="iw-sb red" data-a="finish">' + ICON.close + "End workout</button>";
 if (inEx)
 h +=
 '<div class="iw-half"><button class="iw-sb" data-a="iwDropMenu">' +
 ICON.arrowDown +
-'Drop Set</button><button class="iw-sb" data-a="ssPick"' +
+'Drop set</button><button class="iw-sb" data-a="ssPick"' +
 d +
 ">" +
 ICON.superset +
@@ -17215,11 +17226,11 @@ if (PAGE) renderPage(true);
 else drawMiniPlayer();
 };
 const WORKOUT_OPTIONS = [
-["vibe", "Vibration", "A light tap when you tick a set", true],
-["cdBeep", "Countdown Sound", "Three beeps, then Go, before you start", true],
-["ssScroll", "Superset Auto-Scroll", "Go to the paired exercise after each set", true],
-["autoNext", "Auto Next", "Move on when every set is done", true],
-["keepAlive", "Keep Screen On", "During a workout", true],
+["vibe", "Vibration", "When you finish a set", true],
+["cdBeep", "Countdown sound", "3, 2, 1, go", true],
+["ssScroll", "Jump to the partner exercise", "For supersets", true],
+["autoNext", "Next exercise by itself", "When every set is done", true],
+["keepAlive", "Keep the screen on", "During a workout", true],
 ];
 ACT.iwSettings = () => {
 const s = activeSession(),
@@ -17953,54 +17964,6 @@ pageStack = [];
 TAB = "dashboard";
 render();
 }; // opened from a list: back to it
-function summaryPageHtml(id) {
-const s = S.sessions[id];
-if (!s) return "";
-const D = summaryData(s),
-kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
-art = s.dayKey ? dayPictureSrc(s.dayKey) : "";
-const dt = noonOf(s.d),
-day = dt.getDate() + " " + MONTHS[dt.getMonth()] + " " + dt.getFullYear();
-const t = Math.max(0, Math.round(D.ms / 1000)),
-hms = Math.floor(t / 3600) + ":" + pad2(Math.floor(t / 60) % 60) + ":" + pad2(t % 60);
-const T = sesTime(s),
-w1 = timeText(T.a),
-w2 = timeText(T.b),
-when = w1 === w2 ? w1 : (w1.slice(-2) === w2.slice(-2) ? w1.slice(0, -2) : w1) + "–" + w2;
-const cell = (lab, v, u) => "<div><span>" + lab + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
-const legs = kind === "legs";
-return (
-'<div class="w26">' +
-'<div class="w26-bar"><button class="w26-b" data-a="wsDone" aria-label="Close">' +
-ICON.close +
-'</button><button class="w26-b" data-a="wsShare" data-id="' +
-s.id +
-'" aria-label="Share">' +
-ICON.share +
-"</button></div>" +
-'<div class="w26-hero' +
-(legs ? " l" : "") +
-'">' +
-(art ? '<img class="w26-art" alt="" src="' + art + '" decoding="sync">' : "") +
-"</div>" +
-'<div class="w26-card"><span class="w26-k">Strength Training</span><h1>' +
-esc(s.name) +
-'</h1><span class="w26-when">' +
-day +
-", " +
-when +
-"</span>" +
-'<div class="w26-grid">' +
-cell("Workout Time", hms) +
-cell("Volume", niceNumber(D.vol), "KG") +
-cell("Sets", D.sets) +
-cell("Reps", niceNumber(D.reps)) +
-cell("Exercises", D.ex.length) +
-cell(D.prs.length === 1 ? "New PR" : "New PRs", D.prs.length) +
-"</div></div>" +
-'<div class="w23-end"></div></div>'
-);
-}
 ACT.wsShare = async el => {
 const s = S.sessions[el.dataset.id];
 if (!s) return;
@@ -18031,7 +17994,7 @@ D.sets +
 niceNumber(D.reps) +
 "\nExercises " +
 D.ex.length +
-"\nNew PRs " +
+"\nNew bests " +
 D.prs.length;
 try {
 if (navigator.share) await navigator.share({ title: s.name, text: tx });
@@ -18154,13 +18117,28 @@ moreSetsButton = L =>
 L.length > 3
 ? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + moreSetsText(L.length - 3) + "</span>"
 : "";
+const newBestsHtml = L =>
+L.length
+? '<div class="wl-nb">' +
+L.slice(0, 3)
+.map(
+x =>
+"<div><span>New best<i>" +
+esc(x.n) +
+"</i></span><b>" +
+(x.bw || !x.top.kg ? x.top.reps + "<small>reps</small>" : fmtKg(x.top.kg) + "<small>kg</small> × " + x.top.reps) +
+"</b></div>"
+)
+.join("") +
+"</div>"
+: "";
 ACT.wlmore = el => {
 const x = el.closest(".wl-x"),
 o = x.classList.toggle("op");
 haptic();
 el.textContent = o ? "Less" : moreSetsText(+el.dataset.n);
 };
-function workoutPageHtml(id) {
+function workoutPageHtml(id, just) {
 const s = S.sessions[id];
 if (!s) return "";
 const kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
@@ -18182,15 +18160,19 @@ let h =
 C[0] +
 ";--d2:" +
 C[1] +
-'"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' +
-ICON.back +
-"</button><b>" +
+'"><div class="wl-nav">' +
+(just
+? '<button class="gl8 sm" data-a="wsDone" aria-label="Close">' + ICON.close + "</button>"
+: '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + ICON.back + "</button>") +
+"<b>" +
 WEEKDAY_NAMES[dt.getDay()] +
 " " +
 dt.getDate() +
 " " +
 MONTHS[dt.getMonth()].slice(0, 3) +
-"</b></div>" +
+"</b>" +
+(just ? '<button class="gl8 sm r" data-a="wsShare" data-id="' + s.id + '" aria-label="Share">' + ICON.share + "</button>" : "") +
+"</div>" +
 workoutStage(s, B) +
 '<div class="wl-hd"><h1>' +
 esc(
@@ -18212,7 +18194,9 @@ num("Workout time", sesMins(s), "min") +
 (D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +
 num("Sets", D.sets, "") +
 num("Exercises", list.length, "") +
-'</div><h2 class="wl-h2">Exercises</h2><div class="wl-l">';
+"</div>" +
+(just ? newBestsHtml(D.prs) : "") +
+'<h2 class="wl-h2">Exercises</h2><div class="wl-l">';
 list.forEach(x => {
 const L = by[x.id].sort((a, b) => a.idx - b.idx),
 e = getEx(x.id) || {};
@@ -18246,7 +18230,7 @@ n.classList.toggle("tt", h.getBoundingClientRect().bottom < n.firstChild.getBoun
 document.addEventListener(
 "scroll",
 e => {
-if (PAGE && PAGE.kind === "wlog" && e.target === $("#page")) updateWorkoutNav();
+if (PAGE && /^w(log|sum)$/.test(PAGE.kind) && e.target === $("#page")) updateWorkoutNav();
 },
 { passive: true, capture: true }
 );

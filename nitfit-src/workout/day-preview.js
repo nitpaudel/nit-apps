@@ -34,7 +34,7 @@ function dayPreviewHtml(dk) {
     '<div class="dp-hd">' +
     (art ? '<img class="dp-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '" decoding="sync">' : "") +
     '<span class="dp-ey">' +
-    (mine ? "In progress" : (brainQueue(d, 1)[0] === dk ? "Today · " : "") + "Week " + wk) +
+    (mine ? "In progress" : (brainQueue(d, 1)[0] === dk ? "Today, week " : "Week ") + wk) +
     "</span><h1>" +
     esc(DAYS[dk].name).replace(/ (\S+ \S)$/, ' <span class="nw">$1</span>') +
     "</h1></div>";
@@ -94,9 +94,9 @@ function dayPreviewHtml(dk) {
     '<div class="dp-go">' +
     (act
       ? mine
-        ? '<button class="dp-btn" data-a="resume">Resume Workout</button>'
+        ? '<button class="dp-btn" data-a="resume">Resume workout</button>'
         : '<button class="dp-btn soft" data-a="resume">Resume ' + esc(act.name) + "</button>"
-      : '<button class="dp-btn" data-a="start" data-day="' + dk + '">Start Workout</button>') +
+      : '<button class="dp-btn" data-a="start" data-day="' + dk + '">Start workout</button>') +
     "</div></div>";
   return dyeCard(h, PAGE);
 }

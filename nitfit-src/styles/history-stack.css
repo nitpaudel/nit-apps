@@ -37,7 +37,7 @@
   color: #fff;
 }
 .dc-mh span {
-  font: 400 16px var(--sans);
+  font: 400 15px/20px var(--sans);
   color: rgba(235, 235, 245, 0.5);
 }
 
@@ -67,7 +67,7 @@
 }
 .dc-c .dc-a {
   padding-top: 0;
-  font-size: 14px;
+  font-size: 13px;
 }
 .dc-c > * {
   transition: opacity 0.2s;
@@ -95,7 +95,7 @@
   color: rgba(235, 235, 245, 0.6);
 }
 .dc-m em {
-  font: 600 14px var(--sans);
+  font: 600 13px var(--sans);
   font-style: normal;
   color: #30d158;
 }
@@ -207,7 +207,7 @@
   height: 30px;
   padding: 0 12px 0 9px;
   border-radius: 15px;
-  font: 600 14px var(--sans);
+  font: 600 13px var(--sans);
   color: #fff;
   background: #212124;
   transition:

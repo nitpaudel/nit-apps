@@ -78,7 +78,7 @@
 
 .w8-ready {
   font-size: clamp(46px, 14.5vw, 60px);
-  color: rgba(235, 235, 245, 0.62);
+  color: #fff;
   letter-spacing: -0.01em;
   transform: scale(0.84);
   transition:
@@ -121,13 +121,21 @@
   right: 24px;
   top: calc(46% + min(34vw, 136px) + 26px);
   text-align: center;
-  font-size: 24px;
-  line-height: 30px;
-  font-weight: 500;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 600;
   letter-spacing: -0.01em;
   color: #fff;
   opacity: 0;
   transition: opacity 0.4s ease 0.15s;
+}
+
+.w8-name span {
+  display: block;
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 400;
+  color: rgba(235, 235, 245, 0.6);
 }
 
 .w8-on .w8-name {
