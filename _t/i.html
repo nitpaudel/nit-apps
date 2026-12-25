@@ -14,5 +14,13 @@ async function run(steps){
       else if(c=="click")d.querySelector(v).click();else if(c=="wait")await zz(+v);else if(c=="scroll")d.querySelector("#page").scrollTop=+v}catch(e){log("ERR "+st+" "+e.message)}
     await zz(120)}
 }
-(async()=>{for(const s of (P.get("s")||"").split("|"))await run(s);log("DONE")})();
+const A='eval:ACT.start({dataset:{day:"legsA"}});wait:700;eval:ACT.goEx({dataset:{i:"0"}});wait:500',W='eval:TAB="workout",PAGE=null,render();wait:500',
+SETS={
+ a:[A,A+";click:.iw-row .ck;wait:900;scroll:330",A+";click:.iw-row .fd;wait:500",A+";click:.iw-mn;wait:500"],
+ b:[A+";click:.iw-mc .nm;wait:600",A+";click:.iw-mc .nm;wait:500;click:.if-t button:nth-child(2);wait:300",A+';eval:ACT.iwNoteSet({dataset:{i:"0"}});wait:600',A+";eval:ACT.iwPause();wait:600"],
+ c:[A+";eval:ACT.iwSettings();wait:600",A+";eval:ACT.iwList();wait:900",A+';eval:ACT.swapEx({dataset:{i:"0"}});wait:900',A+';eval:ACT.iwHist({dataset:{i:"0",id:"squat"}});wait:900'],
+ d:[W,W+";click:[data-a=w7plus];wait:600",W+';eval:openPage({kind:"preview",dayKey:"legsA"});wait:600',W+";click:.w7-open [data-a=w7start];wait:700"],
+ e:[A+";eval:openExercise=-1,renderPage();wait:500",A+";click:.iw-wu;wait:500",A+";click:.iw-row .ck;wait:300;click:.iw-row:nth-child(2) .ck;wait:300;eval:ACT.minimize();wait:900",A+";click:.iw-row .ck;wait:300;click:.iw-row:nth-child(2) .ck;wait:300;eval:ACT.finish();wait:1200"],
+ f:[W+";eval:ACT.n4cal();wait:700",W+";eval:ACT.pickDay();wait:600",A+';eval:ACT.targetsSheet({dataset:{i:"0"}});wait:600',A+";eval:ACT.ssPick({dataset:{i:'0'}});wait:900"]};
+(async()=>{for(const s of (SETS[P.get("p")]||(P.get("s")||"").split("|")))await run(s);log("DONE")})();
 </script>
