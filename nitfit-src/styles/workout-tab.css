@@ -122,7 +122,7 @@
 .w7-c.w7-open::after,
 .w7-c.w7-last::after {
   opacity: 0;
-  transition: opacity 0.12s linear;
+  transition: none;
 }
 /* The body, the title and the button fade away at the start of closing, before the next card reaches them, so a head is
    never seen cut. 0.01 and not 0: the phone keeps them drawn, and the card opens without a wait */

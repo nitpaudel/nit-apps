@@ -21,6 +21,8 @@ SETS={
  s:[W,W+";click:.w7-c[data-i='1'];wait:900",W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900"],
  u:["wait:1200",W,W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900"],
  v:[300,1000,1500,3000].map(ms=>W+";eval:FRZ("+ms+",1);wait:200"),
+ w:[[4,0,90],[3,6,90],[6,3,90],[1,2,90]].map(q=>W+";click:.w7-c[data-i='"+q[0]+"'];wait:900;eval:FRZ("+q[2]+","+q[1]+");wait:200"),
+ x:["wait:1200",W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900",W+";click:.w7-c[data-i='1'];wait:3300"],
  t:[60,120,180,280].map(ms=>W+";click:.w7-c[data-i='"+(P.get("a")||3)+"'];wait:900;eval:FRZ("+ms+","+(P.get("b")||4)+");wait:200"),
  q:[X("chestA")+";scroll:400;click:.st-av;wait:1200",X("backA")+";scroll:400;click:.st-av;wait:1200",W+';wait:400','eval:openPage({kind:"n4sets"});wait:900;click:.n4-seg button[data-r=M];wait:700;click:.n4-pill;wait:1300'],
  k:["wait:1500;"+W,W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900",W+";click:.w7-c[data-i='5'];wait:900"],
