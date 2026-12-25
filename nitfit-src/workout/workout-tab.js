@@ -75,24 +75,12 @@ function dayPictureName(k) {
   return key + (abs && (key === "chest" || key === "legsA") ? "-abs" : "");
 }
 const dayPictureSrc = k => "pictures/workout-cards/" + dayPictureName(k) + ".webp";
-const MOON_ICON =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" fill="currentColor"/></svg>';
 
 // Apple style (SF Symbols look) icons: calendar, plus, and the + menu
 const CALENDAR_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.7" y="4.9" width="16.6" height="15.2" rx="3"/><path d="M3.7 9.6h16.6M8 3.2v3.2M16 3.2v3.2"/><g fill="currentColor" stroke="none"><circle cx="8.2" cy="13.2" r="1"/><circle cx="12" cy="13.2" r="1"/><circle cx="15.8" cy="13.2" r="1"/><circle cx="8.2" cy="16.6" r="1"/><circle cx="12" cy="16.6" r="1"/></g></svg>';
 const ADD_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4.8v14.4M4.8 12h14.4"/></svg>';
-
-// rest day picture follows the clock: sunrise in the morning, sun in the day, moon at night
-const SUNRISE_ICON =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.6a5 5 0 0 0-5 5h10a5 5 0 0 0-5-5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17.6h18M6 20.4h12M12 3.4v2.8M4.6 8.4l1.9 1.6M19.4 8.4l-1.9 1.6"/></g></svg>';
-const SUN_ICON =
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></g></svg>';
-function restDayIcon() {
-  const h = new Date().getHours();
-  return h >= 5 && h < 12 ? ["sunrise", SUNRISE_ICON] : h >= 12 && h < 18 ? ["sun", SUN_ICON] : ["moon", MOON_ICON];
-}
 
 // the pictures are unpacked ahead of time, so a card and its day page never wait for them
 const dayPictures = [];
@@ -141,6 +129,7 @@ document.addEventListener(
     if (b && b.dataset.tab !== "workout") {
       walletFolded = false;
       openDayCard = 0;
+      duskPlayed = false;
     }
   },
   true
@@ -177,6 +166,26 @@ function walletDays() {
   }
   return out;
 }
+// The card of a rest day: the evening sky of Weigh-in. When the card opens the sun goes down and the moon comes up, once, and
+// then everything stands still. The moon is always nearly full here, so there is always one to see
+let duskPlayed = false; // once per visit of the tab, not at every redraw
+const REST_STARS = [
+  [31, 22, 1.5],
+  [46, 13, 1],
+  [57, 38, 1],
+  [66, 20, 1],
+  [40, 78, 1],
+  [58, 104, 1.5],
+  [50, 150, 1],
+  [93, 172, 1],
+  [68, 178, 1],
+];
+const restSkyHtml = () =>
+  '<div class="w7-stars">' +
+  REST_STARS.map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "px;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") +
+  '</div><div class="w7-night"><i class="w7-dawn"></i><i class="w7-sun"></i><div class="w7-moon n6-on">' +
+  moonSvg(28, 0.45, false) +
+  '</div><i class="w7-land"></i></div>';
 function dayCardHtml(c, i) {
   let btn;
   const pl = '<i class="w7-pl">' + ICON.play + "</i>";
@@ -193,10 +202,7 @@ function dayCardHtml(c, i) {
       '" src="' +
       dayPictureSrc(c.k) +
       '">'
-    : (() => {
-        const r = restDayIcon();
-        return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>";
-      })();
+    : restSkyHtml();
   return (
     '<div class="w7-c w7-' +
     c.kind +
@@ -207,7 +213,6 @@ function dayCardHtml(c, i) {
     ' role="button" tabindex="0" aria-label="' +
     esc(c.title + ", " + c.when) +
     '">' +
-    '<div class="w7-sheen"></div>' +
     art +
     '<div class="w7-fade"></div>' +
     '<div class="w7-top"><span class="w7-name">' +
@@ -239,6 +244,8 @@ function workoutTabHtml() {
     ADD_ICON +
     "</button></div></div>";
   const pos = walletPositions(days.length);
+  const dusk = days[openDayCard].kind === "rest" && !walletFolded && !duskPlayed ? openDayCard : -1;
+  duskPlayed = true;
   h +=
     '<div class="w7-amb" id="w7amb">' +
     ["back", "chest", "legs", "rest"]
@@ -262,6 +269,7 @@ function workoutTabHtml() {
             (i + 1) +
             '" class="w7-c ' +
             (i === openDayCard && !walletFolded ? "w7-open " : "") +
+            (i === dusk ? "w7-dusk " : "") +
             (i === days.length - 1 ? "w7-last " : "")
         )
       )
@@ -295,6 +303,7 @@ function layWallet() {
     c.style.transform = "translateY(" + p.t[i] + "px)";
     c.style.height = p.hh[i] + "px";
     c.classList.toggle("w7-open", i === openDayCard && !walletFolded);
+    c.classList.toggle("w7-dusk", i === openDayCard && !walletFolded && c.classList.contains("w7-rest"));
   });
   w.classList.toggle("w7-folded", walletFolded);
   w.style.height = p.h + "px";
