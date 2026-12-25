@@ -151,8 +151,8 @@
   --on-work: #000;
   --work-track: #262048;
   --day-light: 98 86 255;
-  --day-card: radial-gradient(480px 410px at 100% 0, #6a60ee 0%, #5148c4 24%, #3b3499 50%, #2a2574 76%, #1d1955 100%);
-  --day-end: #1d1955;
+  --day-card: radial-gradient(480px 410px at 100% 0, #5b51d2 0%, #473fb2 24%, #352e8f 50%, #28226e 76%, #1c1851 100%);
+  --day-end: #1c1851;
   --work-card: linear-gradient(200deg, #5f55ea 0%, #4139a8 25%, #28236f 50%, #15123f 75%, #080618 100%);
 }
 .w7-chest,
@@ -161,8 +161,8 @@
   --on-work: #fff;
   --work-track: #45131d;
   --day-light: 232 40 96;
-  --day-card: radial-gradient(480px 410px at 100% 0, #c93463 0%, #a02850 24%, #7a1c3d 50%, #59132c 76%, #3f0c1e 100%);
-  --day-end: #3f0c1e;
+  --day-card: radial-gradient(480px 410px at 100% 0, #a3264c 0%, #83203f 24%, #681a34 50%, #4f1328 76%, #390c1c 100%);
+  --day-end: #390c1c;
   --work-card: linear-gradient(200deg, #bd2b59 0%, #851b3e 25%, #571028 50%, #2f0815 75%, #120207 100%);
 }
 .w7-legs,
@@ -171,13 +171,13 @@
   --on-work: #000;
   --work-track: #40300a;
   --day-light: 240 176 30;
-  --day-card: radial-gradient(480px 410px at 100% 0, #ffc83a 0%, #eeb021 24%, #d39512 50%, #b57b0a 76%, #946206 100%);
-  --day-end: #946206;
+  --day-card: radial-gradient(480px 410px at 100% 0, #e8ab22 0%, #d2950f 24%, #b67c08 50%, #966205 76%, #774b04 100%);
+  --day-end: #774b04;
   --work-card: linear-gradient(200deg, #f4b01c 0%, #b67c0e 25%, #784f07 50%, #402903 75%, #170f01 100%);
 }
 .w7-rest {
   --day-light: 150 156 172;
-  --day-card: radial-gradient(480px 410px at 100% 0, #8b909d 0%, #6b707c 24%, #4e525c 50%, #383b43 76%, #282a30 100%);
+  --day-card: radial-gradient(480px 410px at 100% 0, #7d828f 0%, #626773 24%, #4a4e58 50%, #373a42 76%, #282a30 100%);
   --day-end: #282a30;
 }
 
