@@ -11,13 +11,15 @@ async function one(v){
   const time=async(k,n,js,back)=>{for(let i=0;i<n;i++){const t=performance.now();w.eval(js);const a=performance.now();await raf(w);await raf(w);add(v,k+" (code)",a-t);add(v,k+" (on screen)",performance.now()-t);await zz(60);if(back){w.eval(back);await zz(60)}}};
   const scroll=async(k,el)=>{const max=Math.min(el.scrollHeight-el.clientHeight,700);if(max<20)return log(v+" "+k+" too short "+max);let last=await raf(w);const fr=[];for(let i=1;i<=120;i++){el.scrollTop=max*(.5-.5*Math.cos(i/120*4*Math.PI));const t=await raf(w);fr.push(t-last);last=t}add(v,k+" frame",med(fr));add(v,k+" slowest 5%",p95(fr))};
   const sc=()=>[...d.querySelectorAll("#page,#main,html")].find(e=>w.getComputedStyle(e).visibility!=="hidden"&&(e.id!=="page"||w.eval("!!PAGE"))&&e.scrollHeight-e.clientHeight>20)||d.scrollingElement;
+  if(!/tick/.test(location.search)){
   await time("Workout tab",12,'TAB="workout",PAGE=null,render()','TAB="dashboard",render()');w.eval('TAB="workout",PAGE=null,render()');await zz(500);
   for(let i=0;i<3;i++)await scroll("Workout tab scroll",sc());
   await time("other card opens",8,'(()=>{const c=document.querySelectorAll(".w7-c:not(.w7-open):not(.w7-rest)");c[2].click()})()');
+}
   w.eval('ACT.start({dataset:{day:"legsA"}})');await zz(900);w.eval('ACT.goEx({dataset:{i:"0"}})');await zz(600);
-  await time("exercise page",12,'renderPage()');await time("next exercise",10,'ACT.goEx({dataset:{i:String((openExercise+1)%6)}})');w.eval('ACT.goEx({dataset:{i:"0"}})');await zz(500);
-  const pg=d.querySelector("#page");for(let i=0;i<3;i++)await scroll("exercise page scroll",pg);
-  for(let q=0;q<6;q++){w.eval('ACT.goEx({dataset:{i:"'+q+'"}})');await zz(250);await time("tick a set",1,'document.querySelector("[data-a=tick]").click()')}
+  if(!/tick/.test(location.search)){await time("exercise page",12,'renderPage()');await time("next exercise",10,'ACT.goEx({dataset:{i:String((openExercise+1)%6)}})');w.eval('ACT.goEx({dataset:{i:"0"}})');await zz(500);
+  const pg=d.querySelector("#page");for(let i=0;i<3;i++)await scroll("exercise page scroll",pg);}
+  for(let z=0;z<(/tick/.test(location.search)?3:1);z++)for(let q=0;q<6;q++){w.eval('ACT.goEx({dataset:{i:"'+q+'"}})');await zz(250);await time("tick a set",1,'document.querySelector("[data-a=tick]").click()')}
 }
 (async()=>{for(const v of ["old","now","now","old","old","now"])await one(v);log("what".padEnd(34)+"15.57".padStart(8)+"new".padStart(8));for(const k in R.old)log(k.padEnd(34)+med(R.old[k]).toFixed(1).padStart(8)+(R.now[k]?med(R.now[k]).toFixed(1):"-").padStart(8));log("DONE")})().catch(e=>log("ERR "+e.message));
 </script>

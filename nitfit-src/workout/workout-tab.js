@@ -303,7 +303,8 @@ function layWallet() {
     const k = cs[openDayCard].className.match(/w7-(back|chest|legs|rest)/);
     a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest")));
   }
-  colorTheDay();
+  // SPEED: only a sheet opened from here needs it, so it waits until the cards stand still
+  setTimeout(colorTheDay, 480);
   // the page only moves when the open card would be cut off, and only as far as it needs
   const m = $("#main"),
     r = w.getBoundingClientRect(),

@@ -14049,7 +14049,7 @@ if (a) {
 const k = cs[openDayCard].className.match(/w7-(back|chest|legs|rest)/);
 a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest")));
 }
-colorTheDay();
+setTimeout(colorTheDay, 480);
 const m = $("#main"),
 r = w.getBoundingClientRect(),
 top = r.top + p.t[openDayCard],
