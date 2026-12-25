@@ -231,7 +231,7 @@ ACT.openEx = el => {
   openPage({ kind: exercisePageKind(el.dataset.ex, toneForExercise(el)) });
 };
 
-// Records: its own page, in the day colour (teal from the Exercises page)
+// History from a workout: in the colour of the day (teal from the Exercises page)
 const exercisePageKind = (exId, k) => "n4h_" + exId + "__" + (k || "t");
 ACT.iwHist = el => {
   const s = activeSession();
@@ -240,7 +240,7 @@ ACT.iwHist = el => {
     it = s.items[i];
   closeSheet();
   haptic();
-  openPage({ kind: exercisePageKind(it.ex, "l") });
+  openPage({ kind: exercisePageKind(it.ex, "d") });
 };
 ACT.n4exd = el => {
   const nm = el.dataset.x,

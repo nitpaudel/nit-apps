@@ -353,7 +353,7 @@ function coverHome(on) {
     return;
   }
   const top = $(".e6-p", cardSheet.root).getBoundingClientRect().top + 44;
-  $$(editing ? "#e6 .e6-c,#tabs" : "#main .n4-dg > [data-cid],#main .n7-ed,#tabs")
+  $$(editing ? "#e6 .e6-c,#tabs" : "#main .n4-dg > [data-cid],#tabs")
     .filter(e => e.getBoundingClientRect().top > top)
     .forEach(e => e.classList.add("e6-hid"));
 }

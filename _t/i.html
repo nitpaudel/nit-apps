@@ -15,7 +15,12 @@ async function run(steps){
     await zz(120)}
 }
 const A='eval:ACT.start({dataset:{day:"legsA"}});wait:700;eval:ACT.goEx({dataset:{i:"0"}});wait:500',W='eval:TAB="workout",PAGE=null,render();wait:500',
+X=(d,i)=>'eval:ACT.start({dataset:{day:"'+d+'"}});wait:700;eval:ACT.goEx({dataset:{i:"'+(i||0)+'"}});wait:600',H=';eval:ACT.iwHist({dataset:{i:"0"}});wait:900',
 SETS={
+ k:[W,W+";click:.w7-c[data-i='1'];wait:900",W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900"],
+ l:[X("legsA")+";scroll:0",X("chestA"),X("backA"),X("legsA")+";click:.iw-wu;wait:600"],
+ m:[X("legsA")+";scroll:400;click:.st-av;wait:1200",X("legsA")+H,X("chestA")+H,X("backA")+H],
+ n:['eval:openPage({kind:"n4sets"});wait:900;click:.n4-seg button:nth-child(3);wait:700;click:.n4-pill;wait:1200','eval:openPage({kind:"n4sets"});wait:900;click:.n4-seg button:nth-child(3);wait:700;eval:getComputedStyle(document.querySelector(".n4-av"),"::before").transform;click:.n4-pill;wait:150;eval:getComputedStyle(document.querySelector(".n4-av"),"::before").transform;wait:200;eval:getComputedStyle(document.querySelector(".n4-av"),"::before").transform;wait:900;eval:getComputedStyle(document.querySelector(".n4-av"),"::before").transform',"wait:300;eval:(TAB='dashboard',render(),document.querySelector('#main').scrollTop=9999);wait:500",X("legsA")+";eval:ACT.iwPause();wait:600"],
  a:[A,A+";click:.iw-row .ck;wait:900;scroll:330",A+";click:.iw-row .fd;wait:500",A+";click:.iw-mn;wait:500"],
  b:[A+";click:.iw-mc .nm;wait:600",A+";click:.iw-mc .nm;wait:500;click:.if-t button:nth-child(2);wait:300",A+';eval:ACT.iwNoteSet({dataset:{i:"0"}});wait:600',A+";eval:ACT.iwPause();wait:600"],
  c:[A+";eval:ACT.iwSettings();wait:600",A+";eval:ACT.iwList();wait:900",A+';eval:ACT.swapEx({dataset:{i:"0"}});wait:900',A+';eval:ACT.iwHist({dataset:{i:"0",id:"squat"}});wait:900'],

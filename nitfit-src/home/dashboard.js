@@ -173,8 +173,8 @@ function dashboardHtml() {
       (storageBroken ? '<div class="n4-live"><div class="d2bk"><i></i>' + esc(storageBroken) + "</div></div>" : "") +
       '<div class="n4-dg">' +
       cardsHtml(c.dash, c) +
-      '</div><button class="n7-ed" data-a="n4edit">Edit Dashboard</button></div>'
-  ); // the button is like Apple's "Edit Summary"
+      "</div></div>"
+  ); // hold a card to move, add or remove cards
 }
 
 // the Training score card follows this week's real days, so on a day with no training yet it reads 0

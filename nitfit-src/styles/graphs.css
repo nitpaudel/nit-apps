@@ -263,22 +263,25 @@ html .n4 .n4-seg.lgr .n4-th {
   transform-origin: 50% 100%;
   animation: n4grow 0.32s cubic-bezier(0.25, 0.6, 0.3, 1) backwards;
 }
-/* the Average line = Apple's Trend line: plain, round ends, the number above its right end */
-/* Average off: the line runs back the way it came */
+/* the Average line = Apple's Trend line: plain, round ends, the number above its right end. A tap on Average draws it from left to
+   right while the bars turn grey, then its number comes up. Off, it runs back the way it came */
 .n4 .n4-ch .n4-av {
   left: -2px;
-  border-top: 3px solid var(--c);
   position: absolute;
   right: 0;
   height: 3px;
   margin-bottom: -1.5px;
-  border: 0;
+  z-index: 2;
+}
+.n4 .n4-ch .n4-av::before {
+  content: "";
+  position: absolute;
+  inset: 0;
   border-radius: 2px;
   background: var(--c);
-  opacity: 0;
-  z-index: 2;
-  clip-path: none !important;
-  transition: opacity 0.25s ease !important;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
 /* the number stands on its own small dark ground, never on the bars */
 .n4 .n4-ch .n4-xl {
@@ -319,10 +322,9 @@ html .n4 .n4-seg.lgr .n4-th {
 .n4 .n4-ch.n4-gon:not(.n4-avg) .n4-bars em:not(.n4-sel) {
   opacity: 0.5;
 }
-/* the Average line draws from today backwards (right to left) */
-.n4 .n4-ch.n4-avg .n4-av {
-  opacity: 1;
-  clip-path: inset(-32px -2px -2px -2px);
+.n4 .n4-ch.n4-avg .n4-av::before {
+  transform: none;
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .n4 .n4-ch .n4-av b {
   position: absolute;
@@ -334,6 +336,18 @@ html .n4 .n4-seg.lgr .n4-th {
   font: 600 13px/16px var(--r);
   color: var(--c);
   white-space: nowrap;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.n4 .n4-ch.n4-avg .n4-av b {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.3s ease 0.45s,
+    transform 0.4s cubic-bezier(0.2, 0.9, 0.25, 1) 0.45s;
 }
 .n4 .n4-ch .n4-bars em.n4-dot {
   width: 8px;

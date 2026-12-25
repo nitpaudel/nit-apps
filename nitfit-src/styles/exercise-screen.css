@@ -220,7 +220,7 @@ span.iw-ring {
   border-radius: 24px;
 }
 .iw-list {
-  padding: 4px 0;
+  padding: 8px 0;
 }
 
 .iw-row {
@@ -229,7 +229,7 @@ span.iw-ring {
   grid-template-columns: 30px minmax(0, 1.15fr) 12px minmax(0, 1fr) 40px;
   align-items: center;
   gap: 8px;
-  padding: 8px 12px;
+  padding: 11px 12px;
   min-height: 0;
 }
 .iw-row.sep:before {
@@ -596,15 +596,16 @@ span.iw-ring {
   stroke-dashoffset: 1.2;
 }
 
-/* the last row of the sets card: Add set, and Warm-up when this exercise has warm-up sets */
-.iw-foot {
+/* the first row of the sets card: Warm-up, when this exercise has warm-up sets. The last one: Add set */
+.iw-foot,
+.iw-wu {
   position: relative;
-  display: grid;
-  grid-template-columns: 50px 1fr 1fr;
-  height: 48px;
+  width: 100%;
+  height: 56px;
   font: 400 17px/22px var(--sans);
 }
-.iw-foot::before {
+.iw-foot::before,
+.iw-wu::before {
   content: "";
   position: absolute;
   left: 50px;
@@ -614,43 +615,39 @@ span.iw-ring {
   background: var(--sep);
   transform: scaleY(0.5);
 }
+.iw-wu::before {
+  top: auto;
+  bottom: 0;
+}
 .iw-add,
 .iw-wu {
   display: flex;
   align-items: center;
+  gap: 15px;
+  padding: 0 17px;
 }
 .iw-add {
-  grid-column: 1/3;
-  gap: 10px;
-  padding-left: 17px;
+  width: 100%;
+  height: 100%;
   color: var(--work);
 }
-.iw-add:last-child {
-  grid-column: 1/4;
-}
-.iw-add svg {
-  width: 18px;
-  height: 18px;
-  margin-right: 5px;
-}
 .iw-wu {
-  position: relative;
-  justify-content: center;
-  gap: 7px;
   color: #fff;
 }
-.iw-wu::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 13px;
-  bottom: 13px;
-  width: 0.5px;
-  background: rgba(84, 84, 88, 0.9);
-}
+.iw-add svg,
 .iw-wu svg {
-  width: 17px;
-  height: 17px;
+  width: 18px;
+  height: 18px;
+}
+.iw-wu svg:last-child {
+  margin-left: auto;
+  width: 14px;
+  height: 14px;
+  color: var(--l3);
+  transition: transform 0.3s ease;
+}
+.iw-wu.on svg:last-child {
+  transform: rotate(90deg);
 }
 .iw-wu.on {
   color: var(--work);

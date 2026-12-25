@@ -122,7 +122,7 @@ setTimeout(() => {
   );
 }, 2500);
 const OPEN_CARD_HEIGHT = 330,
-  CARD_PEEK = 58,
+  CARD_PEEK = 54,
   LAST_CARD_HEIGHT = 104,
   CARD_GAP = 12;
 let openDayCard = 0,
@@ -186,7 +186,7 @@ function dayCardHtml(c, i) {
     btn =
       '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + ICON.plus + "</i>Empty workout</button>";
   const art = c.k
-    ? '<img class="w7-art' +
+    ? '<div class="w7-glow"></div><img class="w7-art' +
       (dayPictureName(c.k).startsWith("legs") ? " w7-artl" : "") +
       '" alt="" decoding="' +
       (i === openDayCard ? "sync" : "async") +
@@ -198,8 +198,8 @@ function dayCardHtml(c, i) {
         return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>";
       })();
   return (
-    '<div class="w7-c' +
-    (c.k ? "" : " w7-rest") +
+    '<div class="w7-c w7-' +
+    c.kind +
     '" data-i="' +
     i +
     '" data-a="w7tap"' +
@@ -207,10 +207,10 @@ function dayCardHtml(c, i) {
     ' role="button" tabindex="0" aria-label="' +
     esc(c.title + ", " + c.when) +
     '">' +
+    '<div class="w7-sheen"></div>' +
     art +
-    '<div class="w7-top">' +
-    (c.k ? '<img class="w7-th" alt="" src="pictures/workout-cards/small-' + dayPictureName(c.k).replace("-abs", "") + '.webp">' : "") +
-    '<span class="w7-name">' +
+    '<div class="w7-fade"></div>' +
+    '<div class="w7-top"><span class="w7-name">' +
     esc(c.title) +
     '</span><span class="w7-eb">' +
     esc(c.eb) +
@@ -239,6 +239,12 @@ function workoutTabHtml() {
     ADD_ICON +
     "</button></div></div>";
   const pos = walletPositions(days.length);
+  h +=
+    '<div class="w7-amb" id="w7amb">' +
+    ["back", "chest", "legs", "rest"]
+      .map(k => '<i data-k="' + k + '" class="w7-' + k + (k === days[openDayCard].kind ? " on" : "") + '"></i>')
+      .join("") +
+    "</div>";
   warmDayPictures();
   h +=
     '<div class="w7-wal" id="w7wal" style="height:' +
@@ -247,16 +253,16 @@ function workoutTabHtml() {
     days
       .map((c, i) =>
         dayCardHtml(c, i).replace(
-          'class="w7-c',
+          'class="w7-c ',
           'style="transform:translateY(' +
             pos.t[i] +
             "px);height:" +
             pos.hh[i] +
             "px;z-index:" +
             (i + 1) +
-            '" class="w7-c' +
-            (i === openDayCard && !walletFolded ? " w7-open" : "") +
-            (i === days.length - 1 ? " w7-last" : "")
+            '" class="w7-c ' +
+            (i === openDayCard && !walletFolded ? "w7-open " : "") +
+            (i === days.length - 1 ? "w7-last " : "")
         )
       )
       .join("") +
@@ -292,6 +298,12 @@ function layWallet() {
   });
   w.classList.toggle("w7-folded", walletFolded);
   w.style.height = p.h + "px";
+  const a = document.getElementById("w7amb");
+  if (a) {
+    const k = cs[openDayCard].className.match(/w7-(back|chest|legs|rest)/);
+    a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest")));
+  }
+  colorTheDay();
   // the page only moves when the open card would be cut off, and only as far as it needs
   const m = $("#main"),
     r = w.getBoundingClientRect(),

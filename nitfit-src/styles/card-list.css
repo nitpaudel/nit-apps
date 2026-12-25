@@ -444,29 +444,3 @@
 .n4 .n7-pm:disabled {
   opacity: 0.3;
 }
-
-/* like Apple's "Edit Summary": as wide as the cards, a thin line above it, 20 above and under the line, 30 to the tab bar */
-.n4 .n7-ed {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 50px;
-  margin: 41px 0 24px;
-  border-radius: 25px;
-  background: #1c1c1e;
-  color: var(--c-app);
-  font: 600 17px/50px var(--t);
-  text-align: center;
-}
-.n4 .n7-ed::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -21px;
-  height: 0.67px;
-  background: #38383a;
-}
-.n4 .n7-ed:active {
-  background: #2c2c2e;
-}

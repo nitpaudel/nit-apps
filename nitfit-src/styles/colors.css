@@ -2,37 +2,14 @@
 /* glass on every floating button: clear (almost no blur), a light rim at the top left, and it swells when touched */
 /* Speeds measured from Apple Fitness. --spr is Apple's sheet spring (critically damped, response .345 s), --pop the livelier one of the menu */
 :root {
-  /* THE ORANGE OF THE WORKOUT PART. Everything orange in the app comes from these lines and nowhere else */
-  --work: #ff5a00; /* ring, clock, ticks, buttons, graph, Training score */
-  --on-work: #000; /* a tick or a word on that orange */
-  --work-track: #451d0a; /* the empty part of a ring: a deep dark orange, because a plain mix with grey turns brown */
-  /* a workout card: one even light over the whole card, from orange at the top to almost black at the bottom. The steps are
-     this close because a plain fade from orange to black goes through brown. -low is the same light turned down, for the
-     days that wait */
-  --work-card: linear-gradient(
-    200deg,
-    #df5100 0%,
-    #bd4100 12%,
-    #9f3500 25%,
-    #842900 38%,
-    #6b1f00 50%,
-    #531500 62%,
-    #3d0c00 75%,
-    #280500 88%,
-    #160100 100%
-  );
-  --work-card-low: linear-gradient(
-    200deg,
-    #8d3000 0%,
-    #7c2800 12%,
-    #6c2100 25%,
-    #5c1b00 38%,
-    #4d1400 50%,
-    #3e0e00 62%,
-    #300800 75%,
-    #220400 88%,
-    #150200 100%
-  );
+  /* THE ORANGE OF THE APP: Training score, Workouts and everything on Home that belongs to them */
+  --orange: #ff5a00;
+  --orange-track: #451d0a; /* the empty part of a ring: a deep dark orange, because a plain mix with grey turns brown */
+  /* THE COLOUR OF THE WORKOUT PART is the colour of the day, see the blocks under this one. Orange when there is no day */
+  --work: var(--orange); /* ring, clock, ticks, buttons, graph */
+  --on-work: #000; /* a tick or a word on that colour */
+  --work-track: var(--orange-track);
+  --work-card: linear-gradient(200deg, #df5100 0%, #9f3500 25%, #6b1f00 50%, #3d0c00 75%, #160100 100%);
   --grey-card: radial-gradient(130% 130% at 100% 0, #262628 0%, #212123 34%, #1c1c1e 72%);
   --text: #f2f2f2;
   --text2: #a1a1a6;
@@ -162,9 +139,49 @@
   }
 }
 
+/* THE THREE DAYS: purple for the back, maroon for the chest, yellow for the legs. A day card has the class, everything inside a
+   workout gets it from <body data-work>, set by colorTheDay() in home/page-colors.js.
+   --day-shut and --day-open are the day card closed and open, --day-light the light behind the cards, --work-card the card of an
+   exercise. Those four have many steps, because a plain fade from a colour to black turns brown or grey */
+.w7-back,
+[data-work="back"] {
+  --work: #a192ff;
+  --on-work: #000;
+  --work-track: #262048;
+  --day-light: 98 86 255;
+  --day-shut: linear-gradient(160deg, #3a3394 0%, #15113f 100%);
+  --day-open: radial-gradient(130% 110% at 0% 0%, #5a50e6 0%, #3a3394 38%, #1a1650 72%, #0e0b30 100%);
+  --work-card: linear-gradient(200deg, #5f55ea 0%, #4139a8 25%, #28236f 50%, #15123f 75%, #080618 100%);
+}
+.w7-chest,
+[data-work="chest"] {
+  --work: #ec4a70;
+  --on-work: #fff;
+  --work-track: #451420;
+  --day-light: 232 40 96;
+  --day-shut: linear-gradient(160deg, #6e1634 0%, #2a0612 100%);
+  --day-open: radial-gradient(130% 110% at 0% 0%, #b82a57 0%, #741636 40%, #360919 74%, #1c040c 100%);
+  --work-card: linear-gradient(200deg, #bd2b59 0%, #851b3e 25%, #571028 50%, #2f0815 75%, #120207 100%);
+}
+.w7-legs,
+[data-work="legs"] {
+  --work: #ffc02e;
+  --on-work: #000;
+  --work-track: #40300a;
+  --day-light: 240 176 30;
+  --day-shut: linear-gradient(160deg, #b07c10 0%, #4a3204 100%);
+  --day-open: radial-gradient(130% 110% at 0% 0%, #f2b824 0%, #c18a12 38%, #6e4c08 72%, #382603 100%);
+  --work-card: linear-gradient(200deg, #eeb01e 0%, #ae7d10 25%, #725108 50%, #3e2b04 75%, #171001 100%);
+}
+.w7-rest {
+  --day-light: 150 150 160;
+  --day-shut: linear-gradient(160deg, #38383c 0%, #1c1c1f 100%);
+  --day-open: radial-gradient(130% 110% at 0% 0%, #56565e 0%, #38383c 40%, #222225 74%, #131315 100%);
+}
+
 /* EVERY COLOUR OF A CARD IS SET HERE, in the --c- lines. A page inside takes the colour of its card */
 .n4 {
-  --c-score: var(--work); /* Training score and Workouts */
+  --c-score: var(--orange); /* Training score and Workouts */
   --c-app: #3a8dec; /* the app itself: tab bar, buttons, ticks */
   --on-app: #fff; /* words and ticks on that blue */
   --c-work: var(--c-score); /* Workouts, Streak and one workout */
@@ -180,7 +197,7 @@
   --c-pr: #e6c594; /* records and Strength */
   --c-quiet: #aeb3be;
   /* ring tracks: 15% of the colour over the card grey, measured on Apple's ring */
-  --t-score: var(--work-track);
+  --t-score: var(--orange-track);
   --t-work: var(--t-score);
   --t-sets: color-mix(in srgb, var(--c-sets) 15%, #1c1c1e);
   --t-ex: color-mix(in srgb, var(--c-ex) 15%, #1c1c1e);
@@ -205,7 +222,7 @@
 /* the same colours, a touch fuller on screens that can show it (every iPhone since 2016) */
 @supports (color: color(display-p3 1 1 1)) {
   :root {
-    --work: color(display-p3 0.98 0.37 0.03);
+    --orange: color(display-p3 0.98 0.37 0.03);
   }
   .n4 {
     --c-app: color(display-p3 0.29 0.55 0.925);

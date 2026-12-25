@@ -645,13 +645,19 @@ ACT.n4avg = () => {
   const k = PAGE && PAGE.kind;
   if (!k) return;
   const st = graphState(k);
-  st.avg = !st.avg;
   haptic();
+  // a picked bar is let go first, on a graph that stands still, so Average moves the same way as without one
+  if (st.pick != null) {
+    st.pick = null;
+    drawStill = true;
+    redrawGraph();
+    drawStill = false;
+  }
+  st.avg = !st.avg;
   const ch = $("#n4in .n4-ch"),
-    pill = $("#n4in .n4-pill"),
-    hadPick = st.pick != null;
-  st.pick = null;
-  if (!ch || !pill || hadPick) return redrawGraph();
+    pill = $("#n4in .n4-pill");
+  if (!ch || !pill) return redrawGraph();
+  void ch.offsetWidth;
   ch.classList.toggle("n4-avg", st.avg);
   pill.classList.toggle("n4-on", st.avg);
   const hd = $("#n4in .n4-hd");

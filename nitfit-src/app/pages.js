@@ -118,6 +118,7 @@ function render() {
     paneFill(m, TAB);
     m.scrollTop = keep;
   }
+  colorTheDay();
   runRings(m); // a tab that was already there doesn't raise its bars again, like Apple's
   m.__sc = null;
   watchScrollEdge(m);
@@ -150,6 +151,7 @@ function renderPage(keepScroll) {
     y = pg.scrollTop,
     K = PAGE && PAGE.kind;
   blurAll();
+  colorTheDay();
   if (setPad && K !== "log") {
     setPad = null;
     document.body.classList.remove("kpon");
