@@ -289,8 +289,9 @@
   display: none;
 }
 
+/* a tall sheet scrolls down to its very edge */
 #sheet.tall .sbody {
-  max-height: 82vh;
+  min-height: 0;
   padding-bottom: calc(var(--sab) + 16px);
 }
 
