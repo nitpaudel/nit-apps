@@ -21,6 +21,8 @@ SETS={
  c:[A+";eval:ACT.iwSettings();wait:600",A+";eval:ACT.iwList();wait:900",A+';eval:ACT.swapEx({dataset:{i:"0"}});wait:900',A+';eval:ACT.iwHist({dataset:{i:"0",id:"squat"}});wait:900'],
  d:[W,W+";click:[data-a=w7plus];wait:600",W+';eval:openPage({kind:"preview",dayKey:"legsA"});wait:600',W+";click:.w7-open [data-a=w7start];wait:700"],
  e:[A+";eval:openExercise=-1,renderPage();wait:500",A+";click:.iw-wu;wait:500",A+";click:.iw-row .ck;wait:300;click:.iw-row:nth-child(2) .ck;wait:300;eval:ACT.minimize();wait:900",A+";click:.iw-row .ck;wait:300;click:.iw-row:nth-child(2) .ck;wait:300;eval:ACT.finish();wait:1200"],
+ g:[W,W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900",W+";click:.w7-c[data-i='4'];wait:900"],
+ h:[W+";click:.w7-c[data-i='5'];wait:900",W+";click:.w7-c[data-i='6'];wait:900",A+";click:.iw-mc .nm;wait:600",'eval:openPage({kind:"wlog",id:S.workouts[S.workouts.length-1].id});wait:900'],
  f:[W+";eval:ACT.n4cal();wait:700",W+";eval:ACT.pickDay();wait:600",A+';eval:ACT.targetsSheet({dataset:{i:"0"}});wait:600',A+";eval:ACT.ssPick({dataset:{i:'0'}});wait:900"]};
 (async()=>{for(const s of (SETS[P.get("p")]||(P.get("s")||"").split("|")))await run(s);log("DONE")})();
 </script>

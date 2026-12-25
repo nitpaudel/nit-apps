@@ -16163,7 +16163,7 @@ const PHASES = {
 w: {
 title: "Warm-up",
 eyebrow: "Before you lift",
-sub: "4 moves · about 5 min",
+sub: "4 moves, about 5 min",
 pre: "w",
 list: {
 chest: [
@@ -16207,7 +16207,7 @@ legsB: [
 c: {
 title: "Cool-down",
 eyebrow: "After you lift",
-sub: "4 moves · about 5 min",
+sub: "4 moves, about 5 min",
 pre: "c",
 list: {
 chest: [
