@@ -43,6 +43,35 @@
   gap: 10px;
 }
 
+/* the light behind the cards: one ready-made soft light per colour. A live blur made the phone work hard */
+.w7-amb {
+  position: absolute;
+  left: -50%;
+  top: -80px;
+  width: 200%;
+  height: 760px;
+  pointer-events: none;
+  z-index: 0;
+}
+.w7-amb i {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s ease-out;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--day-light) / 0.2) 0%,
+    rgb(var(--day-light) / 0.17) 30%,
+    rgb(var(--day-light) / 0.09) 58%,
+    rgb(var(--day-light) / 0.03) 80%,
+    transparent 100%
+  );
+}
+.w7-amb i.on {
+  opacity: 1;
+  transition-duration: 0.12s;
+}
+
 .w7-wal {
   position: relative;
   z-index: 1;
@@ -57,67 +86,90 @@
   left: 0;
   right: 0;
   top: 0;
-  border-radius: 24px;
+  border-radius: 22px;
   overflow: hidden;
   cursor: pointer;
   color: #fff;
   -webkit-tap-highlight-color: transparent;
   will-change: transform;
-  background: var(--work-card);
-}
-.w7-c.w7-rest {
-  background: var(--grey-card);
+  background-color: #1c1c1e;
+  background-image: var(--day-shut);
+  background-size: 100% 104px;
+  background-repeat: no-repeat;
 }
 /* SPEED: the shadow a card throws on the one under it is a plain fade. Live shadows made the tab slow to open */
 .w7-c:not(.w7-open):not(.w7-last)::after {
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 34px, rgba(0, 0, 0, 0.1) 46px, rgba(0, 0, 0, 0.34) 58px);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0 1px,
+    rgba(255, 255, 255, 0.06) 1px,
+    rgba(255, 255, 255, 0) 26px,
+    transparent calc(54px - 20px),
+    rgba(0, 0, 0, 0.12) calc(54px - 11px),
+    rgba(0, 0, 0, 0.42) 54px
+  );
 }
 .w7-c:focus-visible {
   outline: 2px solid var(--work);
   outline-offset: 2px;
 }
-/* the days that wait are the same orange with the light turned down, so today stands out */
-.w7-c:not(.w7-rest)::before {
+.w7-c::before {
   content: "";
+  background: var(--day-open);
   position: absolute;
-  inset: 0;
+  inset: 0 0 auto;
+  height: 330px;
   border-radius: inherit;
-  background: var(--work-card-low);
-  transition: opacity 0.42s ease;
+  opacity: 0;
+  transition: opacity 0.24s ease 0.18s;
+  pointer-events: none;
 }
 .w7-c.w7-open::before {
-  opacity: 0;
+  opacity: 1;
+  transition: opacity 0.08s linear;
 }
-/* a thin light edge on top, so cards of one colour stay apart */
 .w7-c::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.3);
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.2) 0 1px,
+    rgba(255, 255, 255, 0.06) 1px,
+    rgba(255, 255, 255, 0) 30%,
+    rgba(0, 0, 0, 0) 70%,
+    rgba(0, 0, 0, 0.22)
+  );
   pointer-events: none;
 }
 /* a card under another one keeps its picture, title and button until it is covered; the last card has none on top */
+.w7-c .w7-glow,
 .w7-c img.w7-art,
 .w7-c .w7-moon,
 .w7-c .w7-t,
 .w7-c .w7-sub,
-.w7-c .w7-btns {
+.w7-c .w7-btns,
+.w7-c .w7-fade {
   opacity: 0.01;
   transition: opacity 0s 0.42s;
 }
+.w7-c.w7-last .w7-glow,
 .w7-c.w7-last img.w7-art,
 .w7-c.w7-last .w7-moon,
 .w7-c.w7-last .w7-t,
 .w7-c.w7-last .w7-sub,
-.w7-c.w7-last .w7-btns {
+.w7-c.w7-last .w7-btns,
+.w7-c.w7-last .w7-fade {
   transition: opacity 0.2s ease;
 }
+.w7-c.w7-open .w7-glow,
 .w7-c.w7-open img.w7-art,
 .w7-c.w7-open .w7-moon,
 .w7-c.w7-open .w7-t,
 .w7-c.w7-open .w7-sub,
-.w7-c.w7-open .w7-btns {
+.w7-c.w7-open .w7-btns,
+.w7-c.w7-open .w7-fade {
   opacity: 1;
   transition: none;
 }
@@ -149,17 +201,22 @@
   top: 264px;
 }
 
-/* closed: the muscle of the day, its name and when. Open: only the day, the name stands big over the button */
-.w7-th {
-  flex: none;
-  width: 52px;
-  height: 40px;
-  margin-left: -4px;
-  object-fit: contain;
+.w7-sheen {
+  position: absolute;
+  left: -60px;
+  top: -110px;
+  width: 320px;
+  height: 240px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
+  pointer-events: none;
+}
+
+.w7-open .w7-sheen {
+  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0));
 }
 .w7-open .w7-name,
-.w7-open .w7-when,
-.w7-open .w7-th {
+.w7-open .w7-when {
   opacity: 0;
   transition: opacity 0.06s linear;
 }
@@ -168,8 +225,18 @@
   transition-delay: 0.05s;
 }
 
-/* the body stands big and runs off the right edge of the card, on purpose. It fades out softly at the bottom (the leg
-   pictures carry their own soft waist) */
+.w7-glow {
+  position: absolute;
+  right: -80px;
+  top: 20px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 70, 50, 0.42), rgba(255, 70, 50, 0.12) 55%, rgba(255, 70, 50, 0));
+  pointer-events: none;
+}
+
+/* the body fades out softly, never a hard edge (the leg pictures carry their own soft waist) */
 img.w7-art {
   position: absolute;
   right: -128px;
@@ -186,6 +253,13 @@ img.w7-art.w7-artl {
   height: 560px;
   -webkit-mask-image: linear-gradient(180deg, transparent 5%, #000 23%, #000 46%, transparent 62%);
   mask-image: linear-gradient(180deg, transparent 5%, #000 23%, #000 46%, transparent 62%);
+}
+
+.w7-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 58%);
+  pointer-events: none;
 }
 
 .w7-moon {
@@ -210,13 +284,13 @@ img.w7-art.w7-artl {
 
 .w7-top {
   position: absolute;
-  left: 16px;
+  left: 20px;
   right: 20px;
-  top: 8px;
-  height: 42px;
+  top: 16px;
+  height: 24px;
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 8px;
   z-index: 2;
 }
 
@@ -228,24 +302,25 @@ img.w7-art.w7-artl {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
 }
 /* the small name (closed) and the day (open) sit in the same place and swap */
 .w7-name,
-.w7-when,
-.w7-th {
+.w7-when {
   transition: opacity 0.14s ease 0.16s;
 }
 
 .w7-when {
-  font: 400 15px/20px var(--t);
-  color: rgba(255, 255, 255, 0.72);
+  font: 500 14px/22px var(--t);
+  color: rgba(255, 255, 255, 0.55);
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
 .w7-eb {
   position: absolute;
-  left: 8px;
-  top: 14px;
-  font: 400 15px/20px var(--t);
+  left: 4px;
+  top: 8px;
+  font: 600 15px/20px var(--t);
   color: rgba(255, 255, 255, 0.72);
   opacity: 0;
   transition: opacity 0.1s linear;
@@ -256,16 +331,17 @@ img.w7-art.w7-artl {
   left: 24px;
   bottom: calc(100% - 238px);
   max-width: 200px;
-  font: 700 34px/37px var(--t);
-  letter-spacing: -0.02em;
+  font: 700 32px/35px var(--t);
+  letter-spacing: -0.03em;
   z-index: 2;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
 }
 
 .w7-sub {
   position: absolute;
   left: 24px;
   top: 234px;
-  font: 400 15px/20px var(--t);
+  font: 500 15px/20px var(--t);
   color: rgba(255, 255, 255, 0.62);
   z-index: 2;
 }
@@ -288,7 +364,7 @@ img.w7-art.w7-artl {
   box-sizing: border-box;
   border-radius: 22px;
   color: #fff;
-  font: 600 17px/1 var(--t);
+  font: 600 16px/1 var(--t);
   letter-spacing: -0.005em;
   display: flex;
   align-items: center;
@@ -332,7 +408,7 @@ img.w7-art.w7-artl {
   width: 28px;
   height: 28px;
   background: none !important;
-  color: var(--work);
+  color: #fff;
 }
 .w7s-g .w7s-i svg {
   width: 24px;

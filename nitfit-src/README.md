@@ -49,7 +49,7 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | hold a card, edit mode, add a card | `home/edit-mode.js`, `home/card-list.js` |
 | the stack of day cards | `workout/workout-tab.js` |
 | the open workout, its sets | `workout/exercise-screen.js`, `workout/sets.js` |
-| the orange of the Workout part, its light and its grey cards | `styles/colors.css`, the `--work...` lines. No other file names an orange of its own |
+| the three day colors (purple, maroon, yellow), and the orange of the app | `styles/colors.css`, the `--work...` and `--day...` lines, and `--orange`. `colorTheDay` in `home/page-colors.js` says which day it is |
 | the page of a finished workout | `workout/workout-page.js` |
 | the Progress tab | it is empty on purpose. `progressTabHtml` in `app/pages.js` |
 

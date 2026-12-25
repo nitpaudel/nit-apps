@@ -147,7 +147,7 @@ function workoutPageHtml(id, just) {
   const s = S.sessions[id];
   if (!s) return "";
   const kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
-    C = WORK,
+    C = just ? WORK : ORANGE,
     D = summaryData(s),
     dt = noonOf(s.d),
     B = litBodies(s),

@@ -146,7 +146,20 @@ function exerciseHtml(s, i) {
     "</div></div>" +
     chipRow(s, i, it);
   h += '<section class="iw-page" aria-label="Sets"><div class="iw-list">';
-  if (warm && wsets.length) h += '<div class="iw-wsep top"><span>Warm-up</span></div>';
+  // Warm-up stands over the first set, because it is what he does first. A tap shows its sets under it
+  if (hasWarm)
+    h +=
+      '<button class="iw-wu' +
+      (warm ? " on" : "") +
+      '" data-a="warm" data-i="' +
+      i +
+      '" aria-pressed="' +
+      warm +
+      '">' +
+      ICON.flame +
+      "Warm-up" +
+      ICON.chevRow +
+      "</button>";
   if (warm)
     wsets.forEach((w, k) => {
       const st = wl[k];
@@ -297,19 +310,7 @@ function exerciseHtml(s, i) {
     i +
     '">' +
     ICON.plus +
-    "Add set</button>" +
-    (hasWarm
-      ? '<button class="iw-wu' +
-        (warm ? " on" : "") +
-        '" data-a="warm" data-i="' +
-        i +
-        '" aria-pressed="' +
-        warm +
-        '">' +
-        ICON.flame +
-        "Warm-up</button>"
-      : "") +
-    "</div></div></section>" +
+    "Add set</button></div></div></section>" +
     '<section class="iw-page" aria-label="Strength">' +
     strengthHtml(s, it, ex) +
     "</section>";

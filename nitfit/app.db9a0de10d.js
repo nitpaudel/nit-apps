@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.57";
+const APP_VERSION = "15.58";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -2292,6 +2292,7 @@ if (!ok) {
 paneFill(m, TAB);
 m.scrollTop = keep;
 }
+colorTheDay();
 runRings(m); // a tab that was already there doesn't raise its bars again, like Apple's
 m.__sc = null;
 watchScrollEdge(m);
@@ -2322,6 +2323,7 @@ const pg = $("#page"),
 y = pg.scrollTop,
 K = PAGE && PAGE.kind;
 blurAll();
+colorTheDay();
 if (setPad && K !== "log") {
 setPad = null;
 document.body.classList.remove("kpon");
@@ -5674,13 +5676,18 @@ ACT.n4avg = () => {
 const k = PAGE && PAGE.kind;
 if (!k) return;
 const st = graphState(k);
-st.avg = !st.avg;
 haptic();
-const ch = $("#n4in .n4-ch"),
-pill = $("#n4in .n4-pill"),
-hadPick = st.pick != null;
+if (st.pick != null) {
 st.pick = null;
-if (!ch || !pill || hadPick) return redrawGraph();
+drawStill = true;
+redrawGraph();
+drawStill = false;
+}
+st.avg = !st.avg;
+const ch = $("#n4in .n4-ch"),
+pill = $("#n4in .n4-pill");
+if (!ch || !pill) return redrawGraph();
+void ch.offsetWidth;
 ch.classList.toggle("n4-avg", st.avg);
 pill.classList.toggle("n4-on", st.avg);
 const hd = $("#n4in .n4-hd");
@@ -6806,8 +6813,8 @@ avatarFace() +
 (storageBroken ? '<div class="n4-live"><div class="d2bk"><i></i>' + esc(storageBroken) + "</div></div>" : "") +
 '<div class="n4-dg">' +
 cardsHtml(c.dash, c) +
-'</div><button class="n7-ed" data-a="n4edit">Edit Dashboard</button></div>'
-); // the button is like Apple's "Edit Summary"
+"</div></div>"
+); // hold a card to move, add or remove cards
 }
 function weekScore(t) {
 const d = thisWeekDays(t || TODAY).filter(
@@ -7783,15 +7790,32 @@ bed: [
 ],
 };
 ACT.n7last = el => openPage({ kind: "wlog", id: el.dataset.id, tone: "l" });
+const ORANGE = ["var(--orange)", "var(--orange)", "var(--orange-track)"];
 const WORK = ["var(--work)", "var(--work)", "var(--work-track)"];
 const AQUA = ["#5DE0E6", "#00BFCE", "#00474D"];
 const kindOfDayKey = dk =>
 (dk || "").startsWith("chest") ? "chest" : (dk || "").startsWith("back") ? "back" : (dk || "").startsWith("legs") ? "legs" : null;
+function colorTheDay() {
+const p = PAGE || {},
+s = p.kind === "wsum" ? S.sessions[p.id] : p.kind === "preview" ? null : activeSession(),
+card = !s && !PAGE && $("#w7wal .w7-open");
+const kind = s
+? s.items.length || s.dayKey
+? exerciseKind(s, 0)
+: ""
+: p.kind === "preview"
+? pictureKindOf(p.dayKey)
+: card
+? (card.className.match(/w7-(back|chest|legs)/) || [])[1]
+: document.body.dataset.work;
+if ((kind || "") !== (document.body.dataset.work || "")) document.body.dataset.work = kind || "";
+}
 const PAGE_COLORS = { s: ["#D08FE6", "#C06ADA", "#3E1D49"], m: ["#F28AB2", "#EA5E96", "#4B1A2F"] };
 const toneForExercise = el => toneOf(PAGE) || toneFromProfile || el.dataset.k || null;
 const TONES = {
-w: WORK,
-l: WORK,
+w: ORANGE,
+l: ORANGE,
+d: WORK,
 s: ["#A98BFF", "#8F6BFF", "#2C2446"],
 x: ["#35D0E6", "#1FB9D0", "#0F3A41"],
 m: ["#FF6482", "#F4456A", "#4A1D28"],
@@ -7813,7 +7837,7 @@ if (k === "n4mon") return P.w ? "l" : "s";
 if (/^n4m_/.test(k)) return "m";
 if (/^n4(scale|wgrp)/.test(k)) return "k";
 if (k === "n4weighin") return "b";
-const m = /^n4h_.+__([wlsxmkpb])$/.exec(k);
+const m = /^n4h_.+__([wldsxmkpb])$/.exec(k);
 return m ? m[1] : null;
 }
 function toneWhenOpening(p) {
@@ -10904,7 +10928,7 @@ $$(".e6-hid").forEach(e => e.classList.remove("e6-hid"));
 return;
 }
 const top = $(".e6-p", cardSheet.root).getBoundingClientRect().top + 44;
-$$(editing ? "#e6 .e6-c,#tabs" : "#main .n4-dg > [data-cid],#main .n7-ed,#tabs")
+$$(editing ? "#e6 .e6-c,#tabs" : "#main .n4-dg > [data-cid],#tabs")
 .filter(e => e.getBoundingClientRect().top > top)
 .forEach(e => e.classList.add("e6-hid"));
 }
@@ -13852,7 +13876,7 @@ dayPictures.push(im);
 );
 }, 2500);
 const OPEN_CARD_HEIGHT = 330,
-CARD_PEEK = 58,
+CARD_PEEK = 54,
 LAST_CARD_HEIGHT = 104,
 CARD_GAP = 12;
 let openDayCard = 0,
@@ -13911,7 +13935,7 @@ else
 btn =
 '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + ICON.plus + "</i>Empty workout</button>";
 const art = c.k
-? '<img class="w7-art' +
+? '<div class="w7-glow"></div><img class="w7-art' +
 (dayPictureName(c.k).startsWith("legs") ? " w7-artl" : "") +
 '" alt="" decoding="' +
 (i === openDayCard ? "sync" : "async") +
@@ -13923,8 +13947,8 @@ const r = restDayIcon();
 return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>";
 })();
 return (
-'<div class="w7-c' +
-(c.k ? "" : " w7-rest") +
+'<div class="w7-c w7-' +
+c.kind +
 '" data-i="' +
 i +
 '" data-a="w7tap"' +
@@ -13932,10 +13956,10 @@ i +
 ' role="button" tabindex="0" aria-label="' +
 esc(c.title + ", " + c.when) +
 '">' +
+'<div class="w7-sheen"></div>' +
 art +
-'<div class="w7-top">' +
-(c.k ? '<img class="w7-th" alt="" src="pictures/workout-cards/small-' + dayPictureName(c.k).replace("-abs", "") + '.webp">' : "") +
-'<span class="w7-name">' +
+'<div class="w7-fade"></div>' +
+'<div class="w7-top"><span class="w7-name">' +
 esc(c.title) +
 '</span><span class="w7-eb">' +
 esc(c.eb) +
@@ -13964,6 +13988,12 @@ CALENDAR_ICON +
 ADD_ICON +
 "</button></div></div>";
 const pos = walletPositions(days.length);
+h +=
+'<div class="w7-amb" id="w7amb">' +
+["back", "chest", "legs", "rest"]
+.map(k => '<i data-k="' + k + '" class="w7-' + k + (k === days[openDayCard].kind ? " on" : "") + '"></i>')
+.join("") +
+"</div>";
 warmDayPictures();
 h +=
 '<div class="w7-wal" id="w7wal" style="height:' +
@@ -13972,16 +14002,16 @@ pos.h +
 days
 .map((c, i) =>
 dayCardHtml(c, i).replace(
-'class="w7-c',
+'class="w7-c ',
 'style="transform:translateY(' +
 pos.t[i] +
 "px);height:" +
 pos.hh[i] +
 "px;z-index:" +
 (i + 1) +
-'" class="w7-c' +
-(i === openDayCard && !walletFolded ? " w7-open" : "") +
-(i === days.length - 1 ? " w7-last" : "")
+'" class="w7-c ' +
+(i === openDayCard && !walletFolded ? "w7-open " : "") +
+(i === days.length - 1 ? "w7-last " : "")
 )
 )
 .join("") +
@@ -14014,6 +14044,12 @@ c.classList.toggle("w7-open", i === openDayCard && !walletFolded);
 });
 w.classList.toggle("w7-folded", walletFolded);
 w.style.height = p.h + "px";
+const a = document.getElementById("w7amb");
+if (a) {
+const k = cs[openDayCard].className.match(/w7-(back|chest|legs|rest)/);
+a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest")));
+}
+setTimeout(colorTheDay, 480);
 const m = $("#main"),
 r = w.getBoundingClientRect(),
 top = r.top + p.t[openDayCard],
@@ -14521,7 +14557,19 @@ best.reps +
 "</div></div>" +
 chipRow(s, i, it);
 h += '<section class="iw-page" aria-label="Sets"><div class="iw-list">';
-if (warm && wsets.length) h += '<div class="iw-wsep top"><span>Warm-up</span></div>';
+if (hasWarm)
+h +=
+'<button class="iw-wu' +
+(warm ? " on" : "") +
+'" data-a="warm" data-i="' +
+i +
+'" aria-pressed="' +
+warm +
+'">' +
+ICON.flame +
+"Warm-up" +
+ICON.chevRow +
+"</button>";
 if (warm)
 wsets.forEach((w, k) => {
 const st = wl[k];
@@ -14671,19 +14719,7 @@ h +=
 i +
 '">' +
 ICON.plus +
-"Add set</button>" +
-(hasWarm
-? '<button class="iw-wu' +
-(warm ? " on" : "") +
-'" data-a="warm" data-i="' +
-i +
-'" aria-pressed="' +
-warm +
-'">' +
-ICON.flame +
-"Warm-up</button>"
-: "") +
-"</div></div></section>" +
+"Add set</button></div></div></section>" +
 '<section class="iw-page" aria-label="Strength">' +
 strengthHtml(s, it, ex) +
 "</section>";
@@ -16650,7 +16686,7 @@ if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !openSheetName && !setP
 });
 const strengthBox = () => {
 const W = Math.max(240, Math.min(innerWidth, 500) - 64);
-return { W, H: 150, T: 14, Bm: 112, Lx: 2, Rx: W - 2 };
+return { W, H: 172, T: 14, Bm: 132, Lx: 2, Rx: W - 2 };
 };
 let strengthAverageOn = false;
 function strengthHtml(s, it, ex) {
@@ -16685,17 +16721,17 @@ return (
 (V.every(v => !v) ? " st0" : "") +
 (strengthAverageOn ? " av" : "") +
 '"><div class="st-hd"><div class="st-ht"><b>Strength</b><span id="stday" aria-live="polite">Last 3 months</span></div>' +
-'<button class="st-n" data-a="iwStrAv" aria-pressed="' +
-strengthAverageOn +
-'"><b id="stavg">' +
+'<div class="st-n"><b id="stavg">' +
 f1(mean) +
-'</b><span>Average</span></button><div class="st-n"><b id="stval">' +
+'</b><span>Average</span></div><div class="st-n"><b id="stval">' +
 f1(strengthGraph.top) +
 '</b><span id="stlab">' +
 (bw ? "Most reps" : "Heaviest") +
 '</span></div></div><div class="sch" id="sch">' +
 strengthChart(V, DT, AV) +
-"</div></div>"
+'</div></div><button class="st-av" data-a="iwStrAv" aria-pressed="' +
+strengthAverageOn +
+'">Average</button>'
 );
 }
 function strengthScale(V, AV) {
@@ -16833,7 +16869,7 @@ if (on || e.pointerType === "mouse") show(e);
 ACT.iwStrAv = el => {
 strengthAverageOn = !strengthAverageOn;
 el.setAttribute("aria-pressed", strengthAverageOn);
-el.closest(".iw-str").classList.toggle("av", strengthAverageOn);
+el.previousElementSibling.classList.toggle("av", strengthAverageOn);
 haptic();
 };
 const smoothAverage = V =>
@@ -17063,7 +17099,7 @@ const i = +el.dataset.i,
 it = s.items[i];
 closeSheet();
 haptic();
-openPage({ kind: exercisePageKind(it.ex, "l") });
+openPage({ kind: exercisePageKind(it.ex, "d") });
 };
 ACT.n4exd = el => {
 const nm = el.dataset.x,
@@ -18140,7 +18176,7 @@ function workoutPageHtml(id, just) {
 const s = S.sessions[id];
 if (!s) return "";
 const kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
-C = WORK,
+C = just ? WORK : ORANGE,
 D = summaryData(s),
 dt = noonOf(s.d),
 B = litBodies(s),

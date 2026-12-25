@@ -1,5 +1,6 @@
 // The Strength card under the sets: the heaviest weight of each workout, as a line he can slide a finger along.
-// It is always as big as the card of a three-set exercise (230 high), so the page keeps one rhythm.
+// It is always as big as the card of a three-set exercise (264 high), so the page keeps one rhythm. The Average button stands under
+// it, the same button as under the graphs of Home.
 
 let strengthGraph = null;
 
@@ -11,7 +12,7 @@ document.addEventListener("keydown", e => {
 // the drawing: as wide as the card inside its edges, the line between T and Bm, the days under it
 const strengthBox = () => {
   const W = Math.max(240, Math.min(innerWidth, 500) - 64);
-  return { W, H: 150, T: 14, Bm: 112, Lx: 2, Rx: W - 2 };
+  return { W, H: 172, T: 14, Bm: 132, Lx: 2, Rx: W - 2 };
 };
 
 let strengthAverageOn = false;
@@ -48,17 +49,17 @@ function strengthHtml(s, it, ex) {
     (V.every(v => !v) ? " st0" : "") +
     (strengthAverageOn ? " av" : "") +
     '"><div class="st-hd"><div class="st-ht"><b>Strength</b><span id="stday" aria-live="polite">Last 3 months</span></div>' +
-    '<button class="st-n" data-a="iwStrAv" aria-pressed="' +
-    strengthAverageOn +
-    '"><b id="stavg">' +
+    '<div class="st-n"><b id="stavg">' +
     f1(mean) +
-    '</b><span>Average</span></button><div class="st-n"><b id="stval">' +
+    '</b><span>Average</span></div><div class="st-n"><b id="stval">' +
     f1(strengthGraph.top) +
     '</b><span id="stlab">' +
     (bw ? "Most reps" : "Heaviest") +
     '</span></div></div><div class="sch" id="sch">' +
     strengthChart(V, DT, AV) +
-    "</div></div>"
+    '</div></div><button class="st-av" data-a="iwStrAv" aria-pressed="' +
+    strengthAverageOn +
+    '">Average</button>'
   );
 }
 
@@ -203,7 +204,7 @@ function bindStrengthGlide() {
 ACT.iwStrAv = el => {
   strengthAverageOn = !strengthAverageOn;
   el.setAttribute("aria-pressed", strengthAverageOn);
-  el.closest(".iw-str").classList.toggle("av", strengthAverageOn);
+  el.previousElementSibling.classList.toggle("av", strengthAverageOn);
   haptic();
 };
 const smoothAverage = V =>

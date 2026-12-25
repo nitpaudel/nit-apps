@@ -1,10 +1,28 @@
 // A page keeps the colour of the card he came from, through every level.
 
-// the workout orange, set in styles/colors.css
+// both set in styles/colors.css: the orange of the app, and the colour of the day of the workout he is in
+const ORANGE = ["var(--orange)", "var(--orange)", "var(--orange-track)"];
 const WORK = ["var(--work)", "var(--work)", "var(--work-track)"];
 const AQUA = ["#5DE0E6", "#00BFCE", "#00474D"];
 const kindOfDayKey = dk =>
   (dk || "").startsWith("chest") ? "chest" : (dk || "").startsWith("back") ? "back" : (dk || "").startsWith("legs") ? "legs" : null;
+
+// purple, maroon or yellow: the day of the page he looks at, of the workout that runs, or of the open day card
+function colorTheDay() {
+  const p = PAGE || {},
+    s = p.kind === "wsum" ? S.sessions[p.id] : p.kind === "preview" ? null : activeSession(),
+    card = !s && !PAGE && $("#w7wal .w7-open");
+  const kind = s
+    ? s.items.length || s.dayKey
+      ? exerciseKind(s, 0)
+      : ""
+    : p.kind === "preview"
+      ? pictureKindOf(p.dayKey)
+      : card
+        ? (card.className.match(/w7-(back|chest|legs)/) || [])[1]
+        : document.body.dataset.work;
+  if ((kind || "") !== (document.body.dataset.work || "")) document.body.dataset.work = kind || "";
+}
 
 // the page keeps the colour you came from: Sets purple, a muscle page's rose, one workout's own colour, else teal
 const PAGE_COLORS = { s: ["#D08FE6", "#C06ADA", "#3E1D49"], m: ["#F28AB2", "#EA5E96", "#4B1A2F"] };
@@ -13,10 +31,11 @@ const PAGE_COLORS = { s: ["#D08FE6", "#C06ADA", "#3E1D49"], m: ["#F28AB2", "#EA5
 const toneForExercise = el => toneOf(PAGE) || toneFromProfile || el.dataset.k || null;
 
 // A page keeps the colour of the card you came from, through every level
-// A tone is one letter on PAGE: w orange (Training score), l orange too (Workouts), s violet, x aqua, m muscles and k Scale weight (the same rose), p champagne, b peach (Weigh-in). A card tapped inside a page is a new door.
+// A tone is one letter on PAGE: w orange (Training score), l orange too (Workouts), d the day of the workout he is in, s violet, x aqua, m muscles and k Scale weight (the same rose), p champagne, b peach (Weigh-in). A card tapped inside a page is a new door.
 const TONES = {
-  w: WORK,
-  l: WORK,
+  w: ORANGE,
+  l: ORANGE,
+  d: WORK,
   s: ["#A98BFF", "#8F6BFF", "#2C2446"],
   x: ["#35D0E6", "#1FB9D0", "#0F3A41"],
   m: ["#FF6482", "#F4456A", "#4A1D28"],
@@ -38,7 +57,7 @@ function toneOf(P) {
   if (/^n4m_/.test(k)) return "m";
   if (/^n4(scale|wgrp)/.test(k)) return "k";
   if (k === "n4weighin") return "b";
-  const m = /^n4h_.+__([wlsxmkpb])$/.exec(k);
+  const m = /^n4h_.+__([wldsxmkpb])$/.exec(k);
   return m ? m[1] : null;
 }
 
