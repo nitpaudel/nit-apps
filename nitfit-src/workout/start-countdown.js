@@ -3,12 +3,6 @@
 // Apple Fitness style. A ring draws in with "Ready", then 3, 2, 1 while the ring runs
 // down, with the workout's name under it, then the workout opens. About 4.5 seconds. Taps do not
 // skip it (a double tap used to cut it short).
-const countdown = {
-  back: ["#A99BFF", "#6A58FF", "#2A2366"],
-  chest: ["#FF7A9A", "#FF2D5A", "#5C1024"],
-  legs: ["#FFC75A", "#FF9500", "#5E3606"],
-  rest: ["#D8D8DE", "#9A9AA2", "#3A3A3E"],
-};
 ACT.w5go = el => {
   if (activeSession()) return ACT.resume();
   const dk = el.dataset.day;
@@ -19,37 +13,29 @@ ACT.w5go = el => {
     unlockAudio();
     ensureAudio();
   } catch (_) {}
-  const kind = pictureKindOf(dk),
-    col = countdown[kind] || countdown.rest,
-    R = 112,
+  const R = 112,
     C = 2 * Math.PI * R,
     GAP = 0,
     LR = (C * (360 - GAP)) / 360;
   // rings drawn as paths so they always run clockwise: Ready starts at the bottom, the countdown at the top
   const ringD = top => (top ? "M130 18A112 112 0 1 1 130 242A112 112 0 1 1 130 18" : "M130 242A112 112 0 1 1 130 18A112 112 0 1 1 130 242");
   const ov = document.createElement("div");
-  ov.className = "w8-cd w8-" + kind;
+  ov.className = "w8-cd";
   ov.innerHTML =
-    '<div class="w8-mid"><svg class="w8-ring" viewBox="0 0 260 260" aria-hidden="true"><defs><linearGradient id="w8g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' +
-    col[1] +
-    '"/><stop offset="1" stop-color="' +
-    col[0] +
-    '"/></linearGradient></defs>' +
+    '<div class="w8-mid"><svg class="w8-ring" viewBox="0 0 260 260" aria-hidden="true">' +
     '<circle class="w8-trk" cx="130" cy="130" r="' +
     R +
-    '" stroke="' +
-    col[2] +
     '"/>' +
     '<path class="w8-rdy" d="' +
     ringD(false) +
-    '" stroke="url(#w8g)" stroke-dasharray="0 ' +
+    '" stroke-dasharray="0 ' +
     C.toFixed(1) +
     '" transform="rotate(' +
     GAP / 2 +
     ' 130 130)"/>' +
     '<path class="w8-arc" d="' +
     ringD(true) +
-    '" stroke="url(#w8g)" stroke-dasharray="' +
+    '" stroke-dasharray="' +
     C.toFixed(1) +
     " " +
     C.toFixed(1) +
@@ -57,7 +43,7 @@ ACT.w5go = el => {
     '<b class="w8-txt w8-ready">Ready</b><b class="w8-txt w8-num" aria-live="polite"></b></div>' +
     '<div class="w8-name">' +
     esc(DAYS[dk].name) +
-    "</div>";
+    "<span>First: warm-up, 4 moves</span></div>";
   ov.addEventListener(
     "click",
     e => {

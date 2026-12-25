@@ -9,7 +9,7 @@ warmTicks = {},
 pendingRir = {},
 typedSets = {};
 let pageStack = [],
-infoTab = "Instructions",
+infoTab = "How to",
 infoExercise = null,
 targetsDraft = null,
 entryDay = null;
@@ -91,7 +91,6 @@ history: iconLine('<path d="M4.1 12a7.9 7.9 0 1 0 2.3-5.6"/><path d="M6.5 3.4v3.
 note: iconLine('<path d="M11.2 4.6H7.1a2.6 2.6 0 0 0-2.6 2.6v9.7a2.6 2.6 0 0 0 2.6 2.6h9.7a2.6 2.6 0 0 0 2.6-2.6v-4.1"/><path d="M17.3 4.1a1.7 1.7 0 0 1 2.5 2.5l-7.7 7.7-3.3.8.8-3.3z"/>', 1.8),
 calendar: iconLine('<rect x="3.7" y="4.9" width="16.6" height="15.2" rx="3"/><path d="M3.7 9.6h16.6M8 3.2v3.2M16 3.2v3.2"/>', 1.8).replace("</svg>", '<g fill="currentColor" stroke="none"><circle cx="8.2" cy="13.2" r="1"/><circle cx="12" cy="13.2" r="1"/><circle cx="15.8" cy="13.2" r="1"/><circle cx="8.2" cy="16.6" r="1"/><circle cx="12" cy="16.6" r="1"/></g></svg>'),
 swap: iconLine('<path d="M4.9 11.2a7.2 7.2 0 0 1 12.5-4.4"/><path d="M19.1 12.8a7.2 7.2 0 0 1-12.5 4.4"/>', 1.85).replace("</svg>", '<g fill="currentColor"><path d="M19.4 4.4v4.6h-4.6z"/><path d="M4.6 19.6V15h4.6z"/></g></svg>'),
-trophy: iconLine('<path d="M7.6 4h8.8v5.4a4.4 4.4 0 0 1-8.8 0z"/><path d="M7.6 5.9H5.2v1.3a3.3 3.3 0 0 0 3 3.3M16.4 5.9h2.4v1.3a3.3 3.3 0 0 1-3 3.3"/><path d="M12 13.8v3.4M8.7 20.2h6.6M9.6 17.2h4.8v3H9.6z"/>', 1.8),
 flame: iconLine('<path d="M12 20.8c-3.6 0-6.3-2.5-6.3-6 0-2.9 1.9-4.9 3.4-6.6.3 1.5 1.2 2.6 2.4 3-.4-3.1 1.1-5.8 3.3-7.6.3 2.5 1.6 4.2 2.9 5.8 1 1.2 1.5 2.5 1.5 4.3 0 4.1-3 7.1-7.2 7.1z"/>', 1.8),
 dots: iconFilled('<circle cx="5.4" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.6" cy="12" r="1.75"/>'),
 menu: iconLine('<path d="M4.4 7h15.2M4.4 12h15.2M4.4 17h15.2"/>', 1.9),
@@ -1005,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.56";
+const APP_VERSION = "15.57";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -2075,6 +2074,7 @@ if (!goingBack && wasOpen && currentSheet && openSheetName && name !== openSheet
 if (!wasOpen) sheetStack = [];
 currentSheet = [title, sub, html, opts];
 openSheetName = name;
+sh.dataset.n = opts.name || "";
 sh.classList.toggle("tall", !!opts.tall);
 sh.classList.toggle("ios", !!opts.ios);
 if (opts.titleHtml) $(".shd h3", sh).innerHTML = opts.titleHtml;
@@ -2089,6 +2089,14 @@ $("#scrim").classList.add("on");
 sh.classList.add("on");
 if (opts.bottom) body.scrollTop = body.scrollHeight;
 runRings(body);
+if (name === "iwmenu" && !wasOpen && sh.animate)
+sh.animate(
+[
+{ opacity: 0, transform: "scale(.5)" },
+{ opacity: 1, transform: "none" },
+],
+{ duration: 260, easing: "cubic-bezier(.25,1.2,.4,1)" }
+);
 sh.classList.toggle("lst", name === "iwlist" && !goingBack && !wasOpen);
 if (name === "iwlist") $$("#sheet .iw-lr").forEach((b, k) => b.style.setProperty("--k", k));
 if (!wasOpen && !goingBack && opts.tall) {
@@ -2102,7 +2110,6 @@ $$(".sbody .iw-lr, .sbody .xp-r", sh)
 if (name === "iwdel") sh.classList.add("pz", "pzd");
 else sh.classList.remove("pzd");
 sh.classList.toggle("ntn", name === "note");
-sh.dataset.n = opts.name || "";
 sh.classList.toggle("stk", sheetStack.length > 0 && opts.name !== "sspick"); // the back arrow; Superset has none
 sh.classList.toggle("mid", HALF_SHEETS.includes(name));
 }
@@ -2333,7 +2340,7 @@ pg.innerHTML = K.startsWith("n4")
 : K === "muscle"
 ? musclePageHtml(PAGE.m)
 : K === "wsum"
-? summaryPageHtml(PAGE.id)
+? workoutPageHtml(PAGE.id, true)
 : K === "wlog"
 ? workoutPageHtml(PAGE.id)
 : "";
@@ -2352,14 +2359,14 @@ updateWeighInTop();
 mountWeighIn();
 }
 if (K === "wsum") pg.scrollTop = 0;
-if (K === "wlog") updateWorkoutNav();
+if (K === "wlog" || K === "wsum") updateWorkoutNav();
 } else if (!workoutFalling) pg.classList.remove("vup");
 moveBarOutside();
 requestAnimationFrame(layStacks);
 runBarClock();
 pauseHiddenSky();
 }
-const LOOK_ONLY_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|m_\w+|h_.+)$|^wlog$/;
+const LOOK_ONLY_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|m_\w+|h_.+)$|^w(log|sum)$/;
 let homeStillSame = true;
 const homeUnchanged = () => {
 const ok = homeStillSame && paneIsFresh($("#main")) && $("#main").dataset.tab === TAB;
@@ -2477,7 +2484,7 @@ el.__sc = on;
 el.classList.toggle("scrolled", on);
 document.body.classList.toggle("anyscroll", on);
 }
-const KEPT_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|steps|sleep|m_\w+|h_.+)$|^wlog$/;
+const KEPT_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|steps|sleep|m_\w+|h_.+)$|^w(log|sum)$/;
 const isKeptPage = p => !!(p && p._dom && p._dom.ev === EV.length && p._dom.gen === drawGeneration && p._dom.day === today());
 function putPageAside(pg) {
 const h = document.createElement("div");
@@ -7776,14 +7783,15 @@ bed: [
 ],
 };
 ACT.n7last = el => openPage({ kind: "wlog", id: el.dataset.id, tone: "l" });
+const WORK = ["var(--work)", "var(--work)", "var(--work-track)"];
 const AQUA = ["#5DE0E6", "#00BFCE", "#00474D"];
 const kindOfDayKey = dk =>
 (dk || "").startsWith("chest") ? "chest" : (dk || "").startsWith("back") ? "back" : (dk || "").startsWith("legs") ? "legs" : null;
 const PAGE_COLORS = { s: ["#D08FE6", "#C06ADA", "#3E1D49"], m: ["#F28AB2", "#EA5E96", "#4B1A2F"] };
 const toneForExercise = el => toneOf(PAGE) || toneFromProfile || el.dataset.k || null;
 const TONES = {
-w: ["#FF5A00", "#FF5A00", "#451D0A"],
-l: ["#FF5A00", "#FF5A00", "#451D0A"],
+w: WORK,
+l: WORK,
 s: ["#A98BFF", "#8F6BFF", "#2C2446"],
 x: ["#35D0E6", "#1FB9D0", "#0F3A41"],
 m: ["#FF6482", "#F4456A", "#4A1D28"],
@@ -13819,7 +13827,6 @@ function restDayIcon() {
 const h = new Date().getHours();
 return h >= 5 && h < 12 ? ["sunrise", SUNRISE_ICON] : h >= 12 && h < 18 ? ["sun", SUN_ICON] : ["moon", MOON_ICON];
 }
-const KIND_LIGHT = { back: "98 86 255", chest: "232 40 96", legs: "236 128 28", rest: "150 150 160" };
 const dayPictures = [];
 let dayPicturesWarm = 0;
 function warmDayPictures() {
@@ -13845,7 +13852,7 @@ dayPictures.push(im);
 );
 }, 2500);
 const OPEN_CARD_HEIGHT = 330,
-CARD_PEEK = 54,
+CARD_PEEK = 58,
 LAST_CARD_HEIGHT = 104,
 CARD_GAP = 12;
 let openDayCard = 0,
@@ -13904,7 +13911,7 @@ else
 btn =
 '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + ICON.plus + "</i>Empty workout</button>";
 const art = c.k
-? '<div class="w7-glow"></div><img class="w7-art' +
+? '<img class="w7-art' +
 (dayPictureName(c.k).startsWith("legs") ? " w7-artl" : "") +
 '" alt="" decoding="' +
 (i === openDayCard ? "sync" : "async") +
@@ -13916,8 +13923,8 @@ const r = restDayIcon();
 return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>";
 })();
 return (
-'<div class="w7-c w7-' +
-c.kind +
+'<div class="w7-c' +
+(c.k ? "" : " w7-rest") +
 '" data-i="' +
 i +
 '" data-a="w7tap"' +
@@ -13925,10 +13932,10 @@ i +
 ' role="button" tabindex="0" aria-label="' +
 esc(c.title + ", " + c.when) +
 '">' +
-'<div class="w7-sheen"></div>' +
 art +
-'<div class="w7-fade"></div>' +
-'<div class="w7-top"><span class="w7-name">' +
+'<div class="w7-top">' +
+(c.k ? '<img class="w7-th" alt="" src="pictures/workout-cards/small-' + dayPictureName(c.k).replace("-abs", "") + '.webp">' : "") +
+'<span class="w7-name">' +
 esc(c.title) +
 '</span><span class="w7-eb">' +
 esc(c.eb) +
@@ -13957,12 +13964,6 @@ CALENDAR_ICON +
 ADD_ICON +
 "</button></div></div>";
 const pos = walletPositions(days.length);
-h +=
-'<div class="w7-amb" id="w7amb">' +
-Object.keys(KIND_LIGHT)
-.map(k => '<i data-k="' + k + '"' + (k === days[openDayCard].kind ? ' class="on"' : "") + ' style="--a:' + KIND_LIGHT[k] + '"></i>')
-.join("") +
-"</div>";
 warmDayPictures();
 h +=
 '<div class="w7-wal" id="w7wal" style="height:' +
@@ -13971,16 +13972,16 @@ pos.h +
 days
 .map((c, i) =>
 dayCardHtml(c, i).replace(
-'class="w7-c ',
+'class="w7-c',
 'style="transform:translateY(' +
 pos.t[i] +
 "px);height:" +
 pos.hh[i] +
 "px;z-index:" +
 (i + 1) +
-'" class="w7-c ' +
-(i === openDayCard && !walletFolded ? "w7-open " : "") +
-(i === days.length - 1 ? "w7-last " : "")
+'" class="w7-c' +
+(i === openDayCard && !walletFolded ? " w7-open" : "") +
+(i === days.length - 1 ? " w7-last" : "")
 )
 )
 .join("") +
@@ -14013,11 +14014,6 @@ c.classList.toggle("w7-open", i === openDayCard && !walletFolded);
 });
 w.classList.toggle("w7-folded", walletFolded);
 w.style.height = p.h + "px";
-const a = document.getElementById("w7amb");
-if (a) {
-const k = cs[openDayCard].className.match(/w7-(back|chest|legs|rest)/);
-a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest")));
-}
 const m = $("#main"),
 r = w.getBoundingClientRect(),
 top = r.top + p.t[openDayCard],
@@ -14091,10 +14087,10 @@ openSheet(
 "New",
 "",
 '<div class="w7s-g">' +
-plusSheetRow(ICON.dumbbell, "New workout", "Start empty and add exercises", "emptyWorkout") +
-(dk ? plusSheetRow(ICON.addExercise, "Add exercise", "Adds it to " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "") +
-plusSheetRow(ICON.list, "Exercises", "Everything you trained, by day, week and month", "w7exlist") +
-plusSheetRow(ICON.calendar, "Train a different day", "Pick any day from your plan", "pickDay") +
+plusSheetRow(ICON.dumbbell, "New workout", "Start empty", "emptyWorkout") +
+(dk ? plusSheetRow(ICON.addExercise, "Add exercise", "Goes into " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "") +
+plusSheetRow(ICON.list, "Exercises", "Everything you trained", "w7exlist") +
+plusSheetRow(ICON.calendar, "Train another day", "Pick any day of your plan", "pickDay") +
 "</div>",
 { ios: true }
 );
@@ -14109,12 +14105,6 @@ e.preventDefault();
 ACT.w7tap(e.target);
 }
 });
-const countdown = {
-back: ["#A99BFF", "#6A58FF", "#2A2366"],
-chest: ["#FF7A9A", "#FF2D5A", "#5C1024"],
-legs: ["#FFC75A", "#FF9500", "#5E3606"],
-rest: ["#D8D8DE", "#9A9AA2", "#3A3A3E"],
-};
 ACT.w5go = el => {
 if (activeSession()) return ACT.resume();
 const dk = el.dataset.day;
@@ -14125,36 +14115,28 @@ try {
 unlockAudio();
 ensureAudio();
 } catch (_) {}
-const kind = pictureKindOf(dk),
-col = countdown[kind] || countdown.rest,
-R = 112,
+const R = 112,
 C = 2 * Math.PI * R,
 GAP = 0,
 LR = (C * (360 - GAP)) / 360;
 const ringD = top => (top ? "M130 18A112 112 0 1 1 130 242A112 112 0 1 1 130 18" : "M130 242A112 112 0 1 1 130 18A112 112 0 1 1 130 242");
 const ov = document.createElement("div");
-ov.className = "w8-cd w8-" + kind;
+ov.className = "w8-cd";
 ov.innerHTML =
-'<div class="w8-mid"><svg class="w8-ring" viewBox="0 0 260 260" aria-hidden="true"><defs><linearGradient id="w8g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' +
-col[1] +
-'"/><stop offset="1" stop-color="' +
-col[0] +
-'"/></linearGradient></defs>' +
+'<div class="w8-mid"><svg class="w8-ring" viewBox="0 0 260 260" aria-hidden="true">' +
 '<circle class="w8-trk" cx="130" cy="130" r="' +
 R +
-'" stroke="' +
-col[2] +
 '"/>' +
 '<path class="w8-rdy" d="' +
 ringD(false) +
-'" stroke="url(#w8g)" stroke-dasharray="0 ' +
+'" stroke-dasharray="0 ' +
 C.toFixed(1) +
 '" transform="rotate(' +
 GAP / 2 +
 ' 130 130)"/>' +
 '<path class="w8-arc" d="' +
 ringD(true) +
-'" stroke="url(#w8g)" stroke-dasharray="' +
+'" stroke-dasharray="' +
 C.toFixed(1) +
 " " +
 C.toFixed(1) +
@@ -14162,7 +14144,7 @@ C.toFixed(1) +
 '<b class="w8-txt w8-ready">Ready</b><b class="w8-txt w8-num" aria-live="polite"></b></div>' +
 '<div class="w8-name">' +
 esc(DAYS[dk].name) +
-"</div>";
+"<span>First: warm-up, 4 moves</span></div>";
 ov.addEventListener(
 "click",
 e => {
@@ -14275,7 +14257,7 @@ items = itemsForDay(dk, d),
 lab = ssLabels(items),
 wk = programWeek(d),
 kind = kindOfDayKey(dk) || "chest",
-C = KIND_COLORS[kind];
+C = WORK;
 const mus = {};
 let sets = 0;
 items.forEach(it => {
@@ -14288,7 +14270,7 @@ const act = activeSession(),
 mine = act && act.dayKey === dk,
 art = dayPictureSrc(dk);
 const wd = new Date().toLocaleDateString("en-US", { weekday: "long" });
-let h = '<div class="dp kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
+let h = '<div class="dp" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
 h +=
 '<div class="dp-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' +
 ICON.back +
@@ -14301,7 +14283,7 @@ h +=
 '<div class="dp-hd">' +
 (art ? '<img class="dp-art' + (kind === "legs" ? " l" : "") + '" alt="" src="' + art + '" decoding="sync">' : "") +
 '<span class="dp-ey">' +
-(mine ? "In progress" : (brainQueue(d, 1)[0] === dk ? "Today · " : "") + "Week " + wk) +
+(mine ? "In progress" : (brainQueue(d, 1)[0] === dk ? "Today, week " : "Week ") + wk) +
 "</span><h1>" +
 esc(DAYS[dk].name).replace(/ (\S+ \S)$/, ' <span class="nw">$1</span>') +
 "</h1></div>";
@@ -14357,14 +14339,12 @@ it.n +
 });
 h += "</div>";
 h +=
-'<div class="dp-go kd-' +
-kind +
-'">' +
+'<div class="dp-go">' +
 (act
 ? mine
-? '<button class="dp-btn" data-a="resume">Resume Workout</button>'
+? '<button class="dp-btn" data-a="resume">Resume workout</button>'
 : '<button class="dp-btn soft" data-a="resume">Resume ' + esc(act.name) + "</button>"
-: '<button class="dp-btn" data-a="start" data-day="' + dk + '">Start Workout</button>') +
+: '<button class="dp-btn" data-a="start" data-day="' + dk + '">Start workout</button>') +
 "</div></div>";
 return dyeCard(h, PAGE);
 }
@@ -14403,16 +14383,10 @@ ACT.preview = el => {
 if (!el.dataset.day) return;
 openPage({ kind: "preview", dayKey: el.dataset.day });
 };
-const KIND_COLORS = {
-chest: ["#FF7A9A", "#FF2D5A", "#5C1024"],
-back: ["#A99BFF", "#6A58FF", "#2A2366"],
-legs: ["#FFC75A", "#FF9500", "#5E3606"],
-};
 const heroPicture = id => (FOCUS[id] ? "pictures/exercises/" + id + ".webp" : exThumbSrc(id));
 const rirText = v => (v == null ? "" : v <= 0 ? "F" : v >= 6 ? "6+" : String(v));
 const rirClass = v => (v == null ? "" : v <= 1 ? "rr" : v <= 4 ? "ry" : "rg");
-const estimatedMax = (kg, reps) => (kg || 0) * (1 + reps / 30);
-function smallRing(sz, w, fr, C) {
+function smallRing(sz, w, fr) {
 const r = (sz - w) / 2,
 L = 2 * Math.PI * r,
 c = sz / 2;
@@ -14428,7 +14402,7 @@ c +
 '" r="' +
 r +
 '" fill="none" stroke="' +
-C[2] +
+"var(--work-track)" +
 '" stroke-width="' +
 w +
 '"/>' +
@@ -14439,7 +14413,7 @@ c +
 '" r="' +
 r +
 '" fill="none" stroke="' +
-C[1] +
+"var(--work)" +
 '" stroke-width="' +
 w +
 '" stroke-linecap="round" stroke-dasharray="' +
@@ -14458,8 +14432,7 @@ const plan = s.items.reduce((a, it) => a + (it.n || 0), 0),
 done = sessionSets(s.id).length;
 return plan ? Math.min(1, done / plan) : 0;
 }
-let exercisePart = 0,
-lastSetTap = { k: null, t: 0 },
+let lastSetTap = { k: null, t: 0 },
 flipDirection = 0;
 function currentSet(s, i) {
 const it = s.items[i],
@@ -14501,8 +14474,7 @@ why: "Beat last time: " + p.reps + " reps" + (p.kg ? " at " + fmtKg(p.kg) + " kg
 }
 return null;
 }
-function exerciseHtml(s, i, kind) {
-kind = kind || exerciseKind(s, i);
+function exerciseHtml(s, i) {
 const it = s.items[i],
 R = rowsFor(s, i);
 if (!R) return "";
@@ -14513,59 +14485,42 @@ lab = ssLabels(s.items)[i],
 rirOn = setOn("rirTrack"),
 cur = currentSet(s, i),
 ast = bestMark(s, i, R);
-if (0) {
-const L = LOADABLE_EXERCISES[it.ex],
-kind = loadKindOf(ex);
-if (L && L.sid === s.id && kind) {
-const tot = kind === "db" ? L.db : kind === "stack" ? L.st : (L.bar || 0) + sumOf(L.L) + sumOf(L.R);
-if (tot != null)
-R.rows.forEach((r, k) => {
-const key = s.id + ":" + i + ":" + k;
-if (R.logged[k] || (typedSets[key] && typedSets[key].kg != null && typedSets[key].kg !== "")) return;
-(typedSets[key] = typedSets[key] || {}).kg = String(tot);
-});
-}
-}
 const wk = s.id + ":" + i,
 warm = !!warmTicks[wk],
 wsets = !bw && R.rows[0] && R.rows[0].kg ? warmupSets(ex, R.rows[0].kg) : [],
 wl = warmLogged(s, it.ex);
+const hasWarm = !!wsets.length && i < 3,
+lt = lastWorkoutOf(it.ex),
+best =
+lt &&
+heaviestSet(
+lt.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })),
+bw
+);
 let h =
-'<div class="iw-mc kd-' +
-kind +
-(flipDirection ? " in" + (flipDirection > 0 ? "r" : "l") : "") +
-'"><img src="' +
+'<div class="iw-mc"><img src="' +
 heroPicture(it.ex) +
 '" alt="" loading="eager" decoding="sync" fetchpriority="high" onerror="this.onerror=null;this.src=\'' +
 exThumbSrc(it.ex) +
-'\'"><div class="tx">' +
-'<button class="no" data-a="iwList">' +
+'\'"><div class="tx"><button class="no" data-a="iwList">' +
 (lab ? "<b>" + lab + "</b>Superset" : i + 1 + " of " + s.items.length) +
-"</button>" +
-"<h2>" +
-esc(ex.n) +
-'</h2><span class="ps">' +
-it.n +
-" set" +
-(it.n === 1 ? "" : "s") +
-"</span></div></div>";
-h +=
-'<div class="iw-chips8"><button data-a="infoSheet" data-ex="' +
+'</button><button class="nm" data-a="infoSheet" data-ex="' +
 it.ex +
-'">' +
-ICON.info +
-"Info</button>" +
-(wsets.length && i < 3
-? '<button class="' + (warm ? "on" : "") + '" data-a="warm" data-i="' + i + '">' + ICON.flame + "Warm Up</button>"
-: "") +
-chipRow(s, i, it) +
-"</div>";
-if (it.tip)
-h +=
-'<div class="iw-tip" style="margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:#1C1C1E;font-size:14px;line-height:1.35">' +
-esc(it.tip) +
-"</div>";
-h += '<div class="iw-pages" id="iwpages"><section class="iw-page" aria-label="Sets"><div class="iw-list">';
+'" aria-label="Info: ' +
+esc(ex.n) +
+'"><h2>' +
+esc(ex.n) +
+"</h2></button>" +
+(best
+? '<span class="ps">Last time</span><b class="lt">' +
+(bw ? "" : fmtKg(best.kg) + "<small>kg</small> × ") +
+best.reps +
+(bw ? "<small>reps</small>" : "") +
+"</b>"
+: '<span class="ps">First time</span><b class="lt">' + it.n + " set" + (it.n === 1 ? "" : "s") + "</b>") +
+"</div></div>" +
+chipRow(s, i, it);
+h += '<section class="iw-page" aria-label="Sets"><div class="iw-list">';
 if (warm && wsets.length) h += '<div class="iw-wsep top"><span>Warm-up</span></div>';
 if (warm)
 wsets.forEach((w, k) => {
@@ -14711,24 +14666,27 @@ ICON.tick +
 "</span></button></div>";
 });
 });
-h += '<button class="iw-add" data-a="addSet" data-i="' + i + '">' + ICON.plus + "Add Set</button>";
-h += "</div>";
-h += '</section><section class="iw-page" aria-label="Strength">' + strengthHtml(s, it, ex) + "</section></div>";
 h +=
-'<div class="iw-dots" id="iwdots">' +
-[0, 1]
-.map(
-k =>
-'<button data-a="iwPg" data-pg="' +
-k +
-'" class="' +
-(k === exercisePart ? "on" : "") +
-'" aria-label="' +
-(k ? "Strength" : "Sets") +
-'"><i></i></button>'
-)
-.join("") +
-"</div>";
+'<div class="iw-foot"><button class="iw-add" data-a="addSet" data-i="' +
+i +
+'">' +
+ICON.plus +
+"Add set</button>" +
+(hasWarm
+? '<button class="iw-wu' +
+(warm ? " on" : "") +
+'" data-a="warm" data-i="' +
+i +
+'" aria-pressed="' +
+warm +
+'">' +
+ICON.flame +
+"Warm-up</button>"
+: "") +
+"</div></div></section>" +
+'<section class="iw-page" aria-label="Strength">' +
+strengthHtml(s, it, ex) +
+"</section>";
 return h;
 }
 function bindExercisePage() {
@@ -14736,16 +14694,6 @@ document.body.classList.remove("iwhide");
 flipDirection = 0;
 swipeExercises();
 bindStrengthGlide();
-const p = $("#iwpages");
-if (!p) return;
-p.scrollLeft = exercisePart * p.clientWidth;
-p.onscroll = () => {
-const k = Math.round(p.scrollLeft / p.clientWidth);
-if (k !== exercisePart) {
-exercisePart = k;
-$$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === k));
-}
-};
 }
 ACT.iwSkip = () => {
 const s = activeSession();
@@ -14769,12 +14717,6 @@ last = y;
 true
 );
 })();
-ACT.iwPg = el => {
-exercisePart = +el.dataset.pg;
-const p = $("#iwpages");
-if (p) p.scrollTo({ left: p.clientWidth * exercisePart, behavior: "smooth" });
-$$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === exercisePart));
-};
 ACT.iwWhy = el => {
 haptic();
 toast(el.dataset.w);
@@ -14791,16 +14733,14 @@ function workoutHtml() {
 const s = activeSession();
 openExercise = pickOpenExercise(s);
 preloadPictures(s);
-const kind = exerciseKind(s, openExercise),
-C = KIND_COLORS[kind],
-P = pauseOf(s),
+const P = pauseOf(s),
 sc = exerciseScore(s);
-let h = '<div class="iw" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
+let h = '<div class="iw">';
 h +=
 '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' +
 Math.round(sc * 100) +
 '">' +
-smallRing(44, 8, sc, C) +
+smallRing(44, 9.6, sc) +
 "</span>" +
 '<button class="iw-mn" data-a="iwMenu" aria-label="More">' +
 ICON.menu +
@@ -14808,8 +14748,8 @@ ICON.menu +
 const dir = flipDirection;
 flipDirection = 0;
 h += '<div class="iw-sw' + (dir ? " in" + (dir > 0 ? "r" : "l") : "") + '" id="iwsw">';
-if (openExercise === s.items.length || openExercise === -1) h += phaseHtml(s, openExercise === -1 ? "w" : "c", kind);
-else h += exerciseHtml(s, openExercise, kind);
+if (openExercise === s.items.length || openExercise === -1) h += phaseHtml(s, openExercise === -1 ? "w" : "c");
+else h += exerciseHtml(s, openExercise);
 h += "</div>";
 const endP = openExercise >= s.items.length;
 h +=
@@ -14870,7 +14810,7 @@ const t = e.target;
 x0 = null;
 mv = false;
 dead = false;
-if (e.touches.length > 1 || openSheetName || setPad || t.closest(".iw-chips8,#sch,.iw-bar,#iwfix,input,textarea")) return;
+if (e.touches.length > 1 || openSheetName || setPad || t.closest("#sch,.iw-bar,#iwfix,input,textarea")) return;
 x0 = lx = e.touches[0].clientX;
 y0 = e.touches[0].clientY;
 t0 = lt = Date.now();
@@ -14940,7 +14880,6 @@ el.style.opacity = "";
 return;
 }
 resumeIfPaused(s);
-exercisePart = 0;
 flipDirection = dir;
 $("#page").scrollTop = 0;
 ACT.goEx({ dataset: { i: String(n) } });
@@ -14960,14 +14899,8 @@ f = document.createElement("div");
 f.id = "iwfix";
 document.body.appendChild(f);
 }
-f.setAttribute("style", w.getAttribute("style") || "");
-const bar = pg.querySelector("#iwbar"),
-dots = pg.querySelector("#iwdots");
-if (bar || dots) {
-f.innerHTML = "";
-if (bar) f.appendChild(bar);
-if (dots) f.appendChild(dots);
-}
+const bar = pg.querySelector("#iwbar");
+if (bar) f.replaceChildren(bar);
 }
 let preloadedFor = "";
 const preloadedPictures = [];
@@ -15053,7 +14986,6 @@ return i;
 ACT.iwGo = el => {
 closeSheet();
 resumeIfPaused(activeSession());
-exercisePart = 0;
 ACT.goEx(el);
 };
 function fixDone(s, pre, n) {
@@ -15337,9 +15269,7 @@ if (!s) return;
 openSheet(
 "",
 "",
-'<div class="iw-sheet iw8" style="' +
-dayColorVars(s) +
-'"><button class="iw-sb red" data-a="iwDelSet" data-i="' +
+'<div class="iw-sheet iw8"><button class="iw-sb red" data-a="iwDelSet" data-i="' +
 i +
 '" data-k="' +
 k +
@@ -15526,9 +15456,7 @@ if (s)
 openSheet(
 "",
 "",
-'<div class="iw-sheet iw8" style="' +
-dayColorVars(s) +
-'"><button class="iw-sb red" data-a="iwDelDrop" data-i="' +
+'<div class="iw-sheet iw8"><button class="iw-sb red" data-a="iwDelDrop" data-i="' +
 ck.dataset.i +
 '" data-k="' +
 ck.dataset.k +
@@ -15681,7 +15609,7 @@ Math.floor(T.rest / 60) +
 ":" +
 pad2(T.rest % 60) +
 '</button><button data-a="tRest" data-v="15">+ 15 s</button></div>';
-h += '<button class="big" style="margin-top:18px" data-a="tSave">Save</button>';
+h += '<button class="xf-save" data-a="tSave">Save</button>';
 openSheet("Targets", T.ex.n, h, { name: "targets", keep: true });
 }
 ACT.tRir = el => {
@@ -16233,7 +16161,7 @@ const PHASES = {
 w: {
 title: "Warm-up",
 eyebrow: "Before you lift",
-sub: "4 moves · about 5 min",
+sub: "4 moves, about 5 min",
 pre: "w",
 list: {
 chest: [
@@ -16277,7 +16205,7 @@ legsB: [
 c: {
 title: "Cool-down",
 eyebrow: "After you lift",
-sub: "4 moves · about 5 min",
+sub: "4 moves, about 5 min",
 pre: "c",
 list: {
 chest: [
@@ -16358,16 +16286,14 @@ return figureSvg(FIGURE_OF_MOVE[HEAD_MOVES[w][k] || HEAD_MOVES[w][k.replace(/B$/
 };
 const coolDownFigure = s => headFigure("c", s);
 const warmUpFigure = s => headFigure("w", s);
-function phaseHtml(s, w, kind) {
+function phaseHtml(s, w) {
 const P = PHASES[w],
 L = phaseMoves(s, w),
 done = fixDone(s, w, L.length),
 n = done.filter(Boolean).length,
 cool = w === "c";
 let h =
-'<div class="iw-mc kd-' +
-(kind || exerciseKind(s, 0)) +
-" iw-ph" +
+'<div class="iw-mc iw-ph' +
 (cool ? " cool" : "") +
 '"><div class="phic">' +
 (cool ? coolDownFigure(s) : warmUpFigure(s)) +
@@ -16379,7 +16305,7 @@ P.title +
 '</h2><span class="ps">' +
 (n ? n + " of " + L.length + " done" : P.sub) +
 "</span></div></div>";
-h += '<div class="iw-pages one" id="iwpages"><section class="iw-page"><div class="iw-list">';
+h += '<section class="iw-page"><div class="iw-list">';
 L.forEach((m, k) => {
 const f = moveFigure(m[0]);
 h +=
@@ -16402,7 +16328,7 @@ k +
 ICON.tick +
 "</span></button></div>";
 });
-h += "</div></section></div>";
+h += "</div></section>";
 return h;
 }
 ACT.fix = el => {
@@ -16450,137 +16376,88 @@ haptic();
 renderPage(true);
 };
 function chipRow(s, i, it) {
-const d = ' data-i="' + i + '"',
-ex = getEx(it.ex) || {},
-nk = s.id + ":" + i + ":",
-R = rowsFor(s, i);
-const has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (typedSets[nk + k] && typedSets[nk + k].note));
+const nk = s.id + ":" + i + ":",
+R = rowsFor(s, i),
+has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (typedSets[nk + k] && typedSets[nk + k].note)),
+chip = (act, icon, word, on) =>
+'<button class="press' + (on ? " has" : "") + '" data-a="' + act + '" data-i="' + i + '">' + icon + word + "</button>";
 return (
-'<button data-a="iwHist"' +
-d +
-">" +
-ICON.history +
-"History</button>" +
-'<button class="' +
-(has ? "has" : "") +
-'" data-a="iwNoteSet"' +
-d +
-">" +
-ICON.note +
-"Notes</button>" +
-'<button data-a="iwLast"' +
-d +
-">" +
-ICON.calendar +
-"Last Time</button>" +
-'<button data-a="swapEx"' +
-d +
-">" +
-ICON.swap +
-"Swap</button>" +
-'<button data-a="iwRec"' +
-d +
-">" +
-ICON.trophy +
-"Records</button>"
+'<div class="iw-chips8">' +
+chip("iwHist", ICON.history, "History") +
+chip("iwNoteSet", ICON.note, "Notes", has) +
+chip("swapEx", ICON.swap, "Swap") +
+"</div>"
 );
 }
-const LOADABLE_EXERCISES = (() => {
-try {
-return JSON.parse(localStorage.getItem("nitfit:load") || "{}");
-} catch (_) {
-return {};
-}
-})();
-const PRESS_EXERCISES = ["mach_inc_press", "mach_chest_press"];
-function loadKindOf(ex) {
-if (tagsOf(ex.id)[0] !== "Chest") return null;
-if (ex.eq === "db") return "db";
-if (ex.eq === "bb" || ex.eq === "smith") return ex.eq;
-if (ex.eq === "plate" || PRESS_EXERCISES.includes(ex.id)) return "machine";
-if (ex.eq === "machine" || ex.eq === "cable") return "stack";
-return null;
-}
-const sumOf = a => (a || []).reduce((x, y) => x + y, 0);
-["click", "touchend"].forEach(t =>
-document.addEventListener(t, () =>
-setTimeout(() => {
-if (document.body.classList.contains("iwlift") && !$("#sheet").classList.contains("on")) document.body.classList.remove("iwlift");
-}, 450)
-)
-);
+const sentencesOf = t => (t.match(/[^.!?]+[.!?]+(\s+|$)/g) || [t]).map(x => x.trim());
 ACT.infoSheet = el => {
 if (el.dataset.ex) infoExercise = el.dataset.ex;
-infoTab = el.dataset.tab === "Details" ? "Details" : "Instructions";
+infoTab = el.dataset.tab === "Details" ? "Details" : "How to";
 const id = infoExercise,
 e = getEx(id) || { n: id, r: [8, 12], rest: 90 },
-tags = tagsOf(id),
-T = HOWTO[id];
+T = HOWTO[id],
+now = activeSession(),
+plan = now && now.items.find(it => it.ex === id && it.tip), // what his plan says about it today
+list = (tag, L) => "<" + tag + ' class="if-l">' + L.map(x => "<li>" + esc(x) + "</li>").join("") + "</" + tag + ">";
 let h =
-'<div class="ptabs sheet-tabs">' +
-["Instructions", "Details"]
+'<div class="iw-seg if-t">' +
+["How to", "Details"]
 .map(t => '<button class="' + (t === infoTab ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
 .join("") +
 "</div>";
-if (infoTab === "Instructions") {
+if (infoTab === "How to") {
 h +=
-'<div class="if-pic"><img alt="" src="' +
-heroPicture(id) +
-'" onerror="this.onerror=null;this.src=\'' +
-exThumbSrc(id) +
-"'\"></div>";
-if (T)
-h +=
-'<h4 class="if-h">How to do it</h4><p class="if-p">' +
-esc(T.how) +
-'</p><h4 class="if-h">Do it better</h4><p class="if-p">' +
-esc(T.tips) +
-"</p>";
-else
-h +=
-'<h4 class="if-h">How to do it</h4><p class="if-p">' +
-esc(e.cue || "Move slowly and with control through the full range. Stop the set when your form starts to slip.") +
-"</p>";
-h +=
-'<div class="if-kv"><div><span>Reps</span><b>' +
+'<div class="if-pic"><span><b>' +
 e.r[0] +
 " to " +
 e.r[1] +
-(e.t ? " seconds" : "") +
-(e.each ? ", each side" : "") +
-"</b></div><div><span>Rest</span><b>" +
+"</b>" +
+(e.t ? "Seconds" : "Reps") +
+(e.each ? "<br>each side" : "") +
+'</span><img alt="" src="' +
+heroPicture(id) +
+'" onerror="this.onerror=null;this.src=\'' +
+exThumbSrc(id) +
+"'\"><span><b>" +
 fmtRest(e.rest || 90) +
-"</b></div></div>";
+"</b>Rest</span></div>";
+if (plan) h += '<h4 class="if-h">Today</h4><p class="if-p">' + esc(plan.tip) + "</p>";
+h += '<h4 class="if-h">Steps</h4>';
+if (T) h += list("ol", sentencesOf(T.how)) + '<h4 class="if-h">Do it better</h4>' + list("ul", sentencesOf(T.tips));
+else
+h += list(
+"ol",
+sentencesOf(e.cue || "Move slowly and with control through the full range. Stop the set when your form starts to slip.")
+);
 } else {
+const row = (a, b) => '<div class="if-r"><span>' + a + "</span><b>" + b + "</b></div>";
 h +=
-'<div class="tm" style="margin-top:12px">' +
-tags
+'<div class="if-g">' +
+tagsOf(id)
 .map(
 (m, k) =>
-'<button class="tmc press" data-a="muscle" data-m="' +
+'<button class="if-r m" data-a="muscle" data-m="' +
 esc(m) +
-'"><div class="thumb">' +
+'"><i class="thumb">' +
 muscleThumb(m) +
-"</div><div><b>" +
+"</i><span>" +
 esc(m) +
-"</b><span>" +
+"</span><b" +
+(k ? "" : ' class="on"') +
+">" +
 (k ? "Helps" : "Main muscle") +
-"</span></div></button>"
+"</b></button>"
 )
 .join("") +
-"</div>";
-const row = (a, b) => '<div class="kv"><span>' + a + "</span><b>" + b + "</b></div>";
-h +=
-'<div class="sl">About this exercise</div>' +
-row("Type", e.kind === "c" ? "Big lift (many muscles)" : e.kind === "core" ? "Core" : "Single muscle") +
+'</div><div class="if-g">' +
+row("Type", e.kind === "c" ? "Big lift, many muscles" : e.kind === "core" ? "Core" : "Single muscle") +
 row("Equipment", EQ_NAME[e.eq] || e.eq || "None") +
-row("Sides", e.each ? "One side at a time" : "Both sides at once") +
+row("Sides", e.each ? "One at a time" : "Both at once") +
 row("You log", e.t ? "Time" : e.eq === "bw" ? "Reps" : "Weight and reps") +
-row("Weight jumps", e.eq === "bw" ? "Body weight only" : fmtKg(e.step || 2.5) + " kg") +
-row("Rep range", e.r[0] + " to " + e.r[1] + (e.t ? " seconds" : " reps")) +
-row("Rest between sets", fmtRest(e.rest || 90));
+row("Weight steps", e.eq === "bw" ? "Body weight only" : fmtKg(e.step || 2.5) + " kg") +
+"</div>";
 }
-openSheet(e.n, "", h, { tall: true, name: "info" });
+openSheet(e.n, "", h, { tall: true, ios: true, name: "info" });
 };
 ACT.iwNoteSet = el => {
 const s = activeSession();
@@ -16640,11 +16517,13 @@ ICON.undo +
 dt +
 '</p><h3 class="nt15-h">' +
 esc(shortName(c.ex.n, 22)) +
-" · Set " +
+", set " +
 (noteKey.k + 1) +
 '</h3><textarea id="noteIn" class="nt15-tx" rows="7" placeholder="How did it feel?">' +
 esc(cur) +
-"</textarea></div>",
+'</textarea><div class="nt-w">' +
+["Easy", "Just right", "Hard", "Pain"].map(w => '<button class="press" data-a="noteWord">' + w + "</button>").join("") +
+"</div></div>",
 { name: "note", ios: true, tall: true }
 );
 const t = $("#noteIn"),
@@ -16672,6 +16551,14 @@ last = v;
 undo.classList.toggle("off", !noteUndo.length);
 };
 };
+ACT.noteWord = el => {
+const t = $("#noteIn");
+if (!t) return;
+const v = t.value.trimEnd();
+t.value = v ? v + (/[.,!?]$/.test(v) ? " " : ", ") + el.textContent.toLowerCase() : el.textContent;
+t.dispatchEvent(new Event("input"));
+haptic();
+};
 let noteUndo = [];
 ACT.ntUndo = () => {
 const t = $("#noteIn");
@@ -16688,18 +16575,6 @@ const lastWorkoutOf = exId =>
 workoutsOfExercise(exId)
 .filter(x => !x.today)
 .pop() || null; // the workout before today
-const daysAgoText = d => {
-const n = Math.round((noonOf(isoDate(new Date())) - noonOf(d)) / 864e5);
-return n <= 0
-? "today"
-: n === 1
-? "yesterday"
-: n < 14
-? n + " days ago"
-: n < 60
-? Math.round(n / 7) + " weeks ago"
-: Math.round(n / 30) + " months ago";
-};
 function dateTile(d) {
 const t = noonOf(d);
 return '<span class="dt-t"><i>' + WEEKDAY_NAMES[t.getDay()].slice(0, 3).toUpperCase() + "</i><b>" + t.getDate() + "</b></span>";
@@ -16718,91 +16593,6 @@ return n <= 0
 ? Math.floor(n / 30) + "mo ago"
 : Math.floor(n / 365) + "y ago";
 }
-ACT.iwLast = el => {
-const s = activeSession();
-if (!s) return;
-const i = +el.dataset.i,
-it = s.items[i],
-ex = getEx(it.ex) || {},
-bw = ex.eq === "bw",
-L = lastWorkoutOf(it.ex),
-C = KIND_COLORS[exerciseKind(s, i)] || AQUA;
-let h;
-if (!L)
-h =
-'<p class="lt9-empty">This is your first time doing ' +
-esc(shortName(ex.n || "this exercise", 30)) +
-". Next time, this shows what you did today.</p>";
-else {
-const now = sessionSets(s.id)
-.filter(x => x.exId === it.ex && !x.w)
-.sort((a, b) => a.idx - b.idx);
-const H = workoutsOfExercise(it.ex),
-past = H.filter(x => !x.today && x.d < L.d),
-P = past[past.length - 1];
-const top = x =>
-x.sets.reduce((b, z) =>
-(bw ? z.reps > b.reps : (z.kg || 0) > (b.kg || 0) || ((z.kg || 0) === (b.kg || 0) && z.reps > b.reps)) ? z : b
-);
-const t = top(L),
-tot = L.sets.reduce((a, z) => a + (z.reps || 0), 0);
-h =
-'<div class="lt9-hd">' +
-dateTile(L.d) +
-'<div class="lt9-ht"><b>' +
-WEEKDAY_NAMES[noonOf(L.d).getDay()] +
-"</b><span>" +
-daysAgoText(L.d).replace(/^./, c => c.toUpperCase()) +
-"</span></div>" +
-"</div>";
-const cmp = "";
-h +=
-'<div class="lt9-top" style="--c1:' +
-C[0] +
-";--c2:" +
-C[1] +
-'"><span class="lt9-l">Top set</span><b class="lt9-v">' +
-(bw ? t.reps + "<small>R</small>" : fmtKg(t.kg || 0) + "<small>kg</small><u>×</u>" + t.reps + "<small>R</small>") +
-"</b>" +
-cmp +
-"</div>";
-h +=
-'<div class="lt9-g">' +
-L.sets
-.map((z, k) => {
-const n = now[k];
-let td = "";
-if (n) {
-const up = bw ? n.reps - z.reps : (n.kg || 0) - (z.kg || 0) || ((n.reps || 0) - (z.reps || 0)) / 100;
-td = '<span class="lt9-td ' + (up > 0 ? "up" : up < 0 ? "dn" : "eq") + '">Today ' + setText(n, bw) + "</span>";
-}
-return (
-'<div class="lt9-r"><span class="lt9-n">Set ' +
-(k + 1) +
-'</span><span class="lt9-rv"><b>' +
-setText(z, bw) +
-"</b>" +
-td +
-"</span>" +
-(z.rir != null ? '<span class="rir ' + rirClass(z.rir) + '">' + rirText(z.rir) + "</span>" : '<span class="lt9-nr"></span>') +
-"</div>"
-);
-})
-.join("") +
-"</div>";
-h +=
-'<div class="lt9-g lt9-s"><div class="lt9-r"><span class="lt9-n">Total reps</span><span class="lt9-rv"><b>' +
-tot +
-"R</b></span></div>" +
-(bw
-? ""
-: '<div class="lt9-r"><span class="lt9-n">Total weight</span><span class="lt9-rv"><b>' +
-niceNumber(L.sets.reduce((a, z) => a + (z.kg || 0) * (z.reps || 0), 0)) +
-" kg</b></span></div>") +
-"</div>";
-}
-openSheet("Last Time", shortName(ex.n || "", 30), '<div class="iw-sheet iw8 lt9">' + h + "</div>", { ios: true, name: "iwlast" });
-};
 ACT.iwList = () => {
 const s = activeSession();
 if (!s) return;
@@ -16822,14 +16612,7 @@ sub +
 "</span></span>" +
 (done ? '<span class="okc">' + ICON.tick + "</span>" : "") +
 "</button>";
-let h = row(
--1,
-'<span class="iw-lt w" style="color:' + KIND_COLORS[exerciseKind(s, 0)][0] + '">' + warmUpFigure() + "</span>",
-"Warm-up",
-PHASES.w.sub,
-openExercise === -1,
-phaseIsDone(s, "w")
-);
+let h = row(-1, '<span class="iw-lt w">' + warmUpFigure() + "</span>", "Warm-up", PHASES.w.sub, openExercise === -1, phaseIsDone(s, "w"));
 s.items.forEach((it, i) => {
 const n = Object.keys(loggedByIdx(s, it.ex)).length;
 h += row(
@@ -16843,7 +16626,7 @@ exDone(s, i)
 });
 h += row(
 s.items.length,
-'<span class="iw-lt w" style="color:' + KIND_COLORS[exerciseKind(s, s.items.length - 1)][0] + '">' + coolDownFigure() + "</span>",
+'<span class="iw-lt w">' + coolDownFigure() + "</span>",
 "Cool-down",
 PHASES.c.sub,
 openExercise === s.items.length,
@@ -16865,21 +16648,14 @@ let strengthGraph = null;
 document.addEventListener("keydown", e => {
 if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !openSheetName && !setPad && !numberPad) ACT.minimize();
 });
-const STRENGTH_BOX = { W: 330, T: 22, Bm: 136, Lx: 8, Rx: 322 };
-const STRENGTH_OPEN_KEY = "nitfit:strOpen";
-const strengthIsOpen = () => {
-try {
-return localStorage.getItem(STRENGTH_OPEN_KEY) === "1";
-} catch (_) {
-return false;
-}
+const strengthBox = () => {
+const W = Math.max(240, Math.min(innerWidth, 500) - 64);
+return { W, H: 150, T: 14, Bm: 112, Lx: 2, Rx: W - 2 };
 };
-const easeOut = t => 1 - Math.pow(1 - t, 4);
 let strengthAverageOn = false;
 function strengthHtml(s, it, ex) {
 let H = histFor(it.ex, s.id);
-const bw = ex.eq === "bw",
-C = KIND_COLORS[exerciseKind(s, s.items.indexOf(it))];
+const bw = ex.eq === "bw";
 const from = new Date();
 from.setDate(from.getDate() - 92);
 const f = isoDate(from),
@@ -16891,175 +16667,115 @@ if (H.length < 2) {
 const one = H[0] || { d: T0, sets: [{ kg: 0, reps: 0, rir: null }] };
 H = [one, one];
 }
-const best = x =>
+const B = H.map(x =>
 heaviestSet(
 x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })),
 bw
-); // the heaviest set he really did
-const B = H.map(best),
+)
+), // the heaviest set he really did
 V = B.map(b => (bw ? b.reps : b.kg)),
-U = bw ? "reps" : "kg";
-const DT = H.map(x => noonOf(x.d).toLocaleDateString("en-US", { month: "short", day: "numeric" }));
-const AV = smoothAverage(V);
-const mean = V.reduce((a, b) => a + b) / V.length,
-pr = Math.max(...V),
-fm = v => (bw ? String(Math.round(v)) : fmtNumber(v));
-strengthGraph = { V, AV, DT, B, U, bw, f: fm, pr, mean, C };
-const n = V.length,
-last = n - 1,
-open = strengthIsOpen();
+U = bw ? "reps" : "kg",
+DT = H.map(x => noonOf(x.d).toLocaleDateString("en-US", { month: "short", day: "numeric" })),
+AV = smoothAverage(V),
+mean = V.reduce((a, b) => a + b) / V.length,
+f1 = v => (bw ? String(Math.round(v)) : fmtNumber(v)) + "<small>" + U + "</small>";
+strengthGraph = { V, AV, DT, B, bw, f: f1, top: Math.max(...V), mean };
 return (
 '<div class="iw-card iw-str' +
 (V.every(v => !v) ? " st0" : "") +
-" s15" +
-(open ? "" : " cl") +
 (strengthAverageOn ? " av" : "") +
-'" style="--sc:' +
-C[0] +
-'"><div class="st-hd"><div class="st-ht"><span class="ct">Strength</span><span class="cs">' +
-(bw ? "Most reps each workout" : "Heaviest set each workout") +
-", last 3 months</span></div>" +
-'<button class="st-tg" data-a="iwStrTg" aria-expanded="' +
-open +
-'" aria-label="Show or hide the graph">' +
-EYE_ICON +
-"</button></div>" +
-'<div class="st-bd"><div class="st-in"><div class="sc3"><div><span><i></i><em id="s3l">Last time</em></span><b class="pk" id="s3a">' +
-fm(V[last]) +
-"<small>" +
-U +
-"</small>" +
-(bw ? "" : '<small class="rp">× ' + B[last].reps + "</small>") +
-"</b></div>" +
-'<div><span><i class="g"></i>Average</span><b id="s3b">' +
-fm(mean) +
-"<small>" +
-U +
-"</small></b></div>" +
-'<div><span><i class="y"></i>PR</span><b id="s3c">' +
-fm(pr) +
-"<small>" +
-U +
-"</small></b></div></div>" +
-'<div class="st-date" id="s3d" aria-live="polite"></div><div class="sch" id="sch">' +
-strengthChart(V, DT, AV, C) +
-'</div><button class="st-av" data-a="iwStrAv">Average</button></div></div></div>'
+'"><div class="st-hd"><div class="st-ht"><b>Strength</b><span id="stday" aria-live="polite">Last 3 months</span></div>' +
+'<button class="st-n" data-a="iwStrAv" aria-pressed="' +
+strengthAverageOn +
+'"><b id="stavg">' +
+f1(mean) +
+'</b><span>Average</span></button><div class="st-n"><b id="stval">' +
+f1(strengthGraph.top) +
+'</b><span id="stlab">' +
+(bw ? "Most reps" : "Heaviest") +
+'</span></div></div><div class="sch" id="sch">' +
+strengthChart(V, DT, AV) +
+"</div></div>"
 );
 }
 function strengthScale(V, AV) {
-const { T, Bm, Lx, Rx } = STRENGTH_BOX,
+const { T, Bm, Lx, Rx } = strengthBox(),
 n = V.length,
 all = V.concat(AV),
 lo = Math.min(...all),
 hi = Math.max(...all),
-pad = Math.max(1, (hi - lo) * 0.18),
+pad = Math.max(1, (hi - lo) * 0.5),
 mn = lo - pad,
-mx = hi + pad;
-return { n, X: k => Lx + (k * (Rx - Lx)) / Math.max(1, n - 1), Y: v => T + (1 - (v - mn) / (mx - mn)) * (Bm - T) };
+mx = hi;
+return { n, X: k => Lx + (k * (Rx - Lx)) / Math.max(1, n - 1), Y: v => T + (1 - (v - mn) / (mx - mn || 1)) * (Bm - T) };
 }
-function strengthChart(V, DT, AV, C) {
-C = C || KIND_COLORS.chest;
-const { W, T, Bm, Lx, Rx } = STRENGTH_BOX,
-n = V.length,
-{ X, Y } = strengthScale(V, AV);
-const d = smoothPath(V.map((v, k) => [X(k), Y(v)])),
+function strengthChart(V, DT, AV) {
+const { W, H, Bm, Lx, Rx } = strengthBox(),
+{ n, X, Y } = strengthScale(V, AV),
+d = smoothPath(V.map((v, k) => [X(k), Y(v)])),
 da = smoothPath(AV.map((v, k) => [X(k), Y(v)]));
 const lab = [];
-const add = (k, anc) => {
-if (k < 0 || k >= n) return;
-if (lab.some(l => DT[l.k] === DT[k] || Math.abs(X(l.k) - X(k)) < 70)) return;
-lab.push({ k, anc });
-};
-add(0, "start");
-add(n - 1, "end");
-if (n >= 5) add(Math.round((n - 1) / 2), "middle");
-const ty = Bm + 11,
-tx = l => (l.anc === "start" ? Lx - 1 : l.anc === "end" ? Rx + 1 : X(l.k));
-let tl = lab
-.map(
-l =>
-'<line x1="' +
-X(l.k).toFixed(1) +
-'" x2="' +
-X(l.k).toFixed(1) +
-'" y1="' +
-(ty - 5) +
-'" y2="' +
-(ty + 5) +
-'" stroke="rgba(235,235,245,.6)" stroke-width="1.6" stroke-linecap="round"/>'
-)
-.join("");
-const step = (Rx - Lx) / Math.max(8, Math.round((Rx - Lx) / 12));
-for (let x = Lx; x <= Rx + 0.5; x += step)
-if (!lab.some(l => Math.abs(X(l.k) - x) < 5))
-tl += '<circle cx="' + x.toFixed(1) + '" cy="' + ty + '" r="1.15" fill="rgba(235,235,245,.38)"/>';
-const pr = V.lastIndexOf(Math.max(...V)); // the latest workout that reached the record
-const id = "sfv" + ++gradientCount;
+[
+[0, "start"],
+[n - 1, "end"],
+[n >= 5 ? Math.round((n - 1) / 2) : -1, "middle"],
+].forEach(([k, anc]) => {
+if (k >= 0 && !lab.some(l => DT[l.k] === DT[k] || Math.abs(X(l.k) - X(k)) < 70)) lab.push({ k, anc });
+});
+const id = "sfv" + ++gradientCount,
+line = (x, a, b, c) => '<path class="' + c + '" d="M' + x.toFixed(1) + " " + a + "V" + b + '"/>';
+let ticks = "";
+const step = (Rx - Lx) / 14;
+for (let q = 0; q <= 14; q++) {
+const x = Lx + q * step;
+if (!lab.some(l => Math.abs(X(l.k) - x) < 5)) ticks += line(x, Bm + 9, Bm + 12, "stt");
+}
+lab.forEach(l => {
+const x = l.anc === "start" ? 0 : l.anc === "end" ? W : X(l.k);
+ticks +=
+line(X(l.k), Bm + 6, Bm + 14, "stt on") +
+'<text x="' +
+x.toFixed(1) +
+'" y="' +
+(Bm + 32) +
+'" class="sct" text-anchor="' +
+l.anc +
+'">' +
+DT[l.k] +
+"</text>";
+});
 return (
-'<svg viewBox="0 0 ' +
+'<svg width="' +
+W +
+'" height="' +
+H +
+'" viewBox="0 0 ' +
 W +
 " " +
-(Bm + 36) +
-'" width="100%" style="display:block;margin-top:6px;overflow:visible">' +
-'<defs><linearGradient id="' +
+H +
+'"><defs><linearGradient id="' +
 id +
-'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' +
-C[1] +
-'" stop-opacity=".34"/><stop offset=".75" stop-color="' +
-C[1] +
-'" stop-opacity=".07"/><stop offset="1" stop-color="' +
-C[1] +
-'" stop-opacity="0"/></linearGradient></defs>' +
+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="sg1"/><stop offset="1" class="sg2"/></linearGradient></defs>' +
 '<path class="sar" d="' +
 d +
-" L" +
+"L" +
 X(n - 1).toFixed(1) +
 " " +
 Bm +
-" L" +
+"L" +
 Lx +
 " " +
 Bm +
-' Z" fill="url(#' +
+'Z" fill="url(#' +
 id +
-')"/>' +
-'<path class="sln" d="' +
+')"/><path class="sln" d="' +
 d +
-'" fill="none" stroke="' +
-C[0] +
-'" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>' +
-'<g class="sav"><path pathLength="1" d="' +
+'"/><path class="sav" pathLength="1" d="' +
 da +
-'" fill="none" stroke="rgba(235,235,245,.66)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="' +
-X(n - 1).toFixed(1) +
-'" cy="' +
-Y(AV[n - 1]).toFixed(1) +
-'" r="3.6" fill="#8E8E93" stroke="#1C1C1E" stroke-width="2"/></g>' +
-'<circle class="sdot" cx="' +
-X(n - 1).toFixed(1) +
-'" cy="' +
-Y(V[n - 1]).toFixed(1) +
-'" r="4.5" fill="' +
-C[0] +
-'" stroke="#1C1C1E" stroke-width="2.5"/>' +
-'<g class="scrub" style="opacity:0"><line class="sl" x1="0" x2="0" y1="' +
-(T - 10) +
-'" y2="' +
-Bm +
-'" stroke="rgba(235,235,245,.45)" stroke-width="1"/>' +
-'<circle class="sp" r="5" fill="' +
-C[0] +
-'" stroke="#1C1C1E" stroke-width="2.5"/></g>' +
-tl +
-lab
-.map(l => '<text x="' + tx(l).toFixed(1) + '" y="' + (ty + 21) + '" class="sct" text-anchor="' + l.anc + '">' + DT[l.k] + "</text>")
-.join("") +
-'<circle class="sprd" cx="' +
-X(pr).toFixed(1) +
-'" cy="' +
-Y(V[pr]).toFixed(1) +
-'" r="3.4" fill="#30D158" stroke="#1C1C1E" stroke-width="1.6"/>' +
-'<circle class="savd" r="4.2" fill="#E5E5EA" stroke="#1C1C1E" stroke-width="2" style="opacity:0"/>' +
+'"/><g class="scrub">' +
+line(0, 0, Bm, "sl") +
+'<circle class="sp" r="5"/></g>' +
+ticks +
 "</svg>"
 );
 }
@@ -17069,59 +16785,44 @@ if (!box || box._sb || !strengthGraph) return;
 box._sb = 1;
 const D = strengthGraph,
 { n, X, Y } = strengthScale(D.V, D.AV),
-{ W, Lx, Rx } = STRENGTH_BOX,
+{ Lx, Rx } = strengthBox(),
 svg = box.querySelector("svg"),
-line = svg.querySelector(".scrub"),
-dot = svg.querySelector(".sdot"),
-avDot = svg.querySelector(".savd");
-const word = $("#s3l"),
-val = $("#s3a"),
-avg = $("#s3b"),
-day = $("#s3d"),
-u = "<small>" + D.U + "</small>",
-reps = b => (D.bw ? "" : '<small class="rp">× ' + b.reps + "</small>");
+mark = svg.querySelector(".scrub"),
+dot = svg.querySelector(".sp"),
+day = $("#stday"),
+val = $("#stval"),
+lab = $("#stlab"),
+avg = $("#stavg"),
+word = lab.textContent;
 let on = false,
 last = -1;
 const show = e => {
-const r = svg.getBoundingClientRect(),
-x = ((e.clientX - r.left) / r.width) * W,
-k = Math.max(0, Math.min(n - 1, Math.round((x - Lx) / ((Rx - Lx) / Math.max(1, n - 1)))));
+const k = Math.max(
+0,
+Math.min(n - 1, Math.round((e.clientX - svg.getBoundingClientRect().left - Lx) / ((Rx - Lx) / Math.max(1, n - 1))))
+);
 if (k === last) return;
+if (last >= 0) haptic();
 last = k;
-const sl = line.querySelector(".sl"),
-sp = line.querySelector(".sp"),
-b = D.B[k];
-line.style.opacity = "1";
-dot.style.opacity = "0";
-sl.setAttribute("x1", X(k));
-sl.setAttribute("x2", X(k));
-sp.setAttribute("cx", X(k));
-sp.setAttribute("cy", Y(D.V[k]));
-word.textContent = "That day";
+mark.style.opacity = "1";
+mark.style.transform = "translateX(" + X(k).toFixed(1) + "px)";
+dot.setAttribute("cy", Y(D.V[k]).toFixed(1));
 day.textContent = D.DT[k];
-day.classList.add("on");
-val.innerHTML = D.bw ? b.reps + "<small>reps</small>" : fmtKg(b.kg || 0) + "<small>kg</small>" + reps(b);
-if (strengthAverageOn) {
-avDot.setAttribute("cx", X(k).toFixed(1));
-avDot.setAttribute("cy", Y(D.AV[k]).toFixed(1));
-avDot.style.opacity = "1";
-avg.innerHTML = D.f(D.AV[k]) + u;
-}
+val.innerHTML = D.f(D.V[k]);
+lab.textContent = D.bw ? word : D.B[k].reps + " reps";
+if (strengthAverageOn) avg.innerHTML = D.f(D.AV[k]);
 };
 const done = () => {
 on = false;
 last = -1;
-line.style.opacity = "0";
-dot.style.opacity = "1";
-avDot.style.opacity = "0";
-day.classList.remove("on");
-word.textContent = "Last time";
-val.innerHTML = D.f(D.V[n - 1]) + u + reps(D.B[n - 1]);
-avg.innerHTML = D.f(D.mean) + u;
+mark.style.opacity = "0";
+day.textContent = "Last 3 months";
+val.innerHTML = D.f(D.top);
+lab.textContent = word;
+avg.innerHTML = D.f(D.mean);
 };
 box.addEventListener("pointerdown", e => {
 on = true;
-last = -1;
 show(e);
 });
 box.addEventListener("pointermove", e => {
@@ -17130,72 +16831,11 @@ if (on || e.pointerType === "mouse") show(e);
 ["pointerup", "pointercancel", "pointerleave"].forEach(ev => box.addEventListener(ev, done));
 }
 ACT.iwStrAv = el => {
-const c = el.closest(".iw-str");
 strengthAverageOn = !strengthAverageOn;
-if (c) c.classList.toggle("av", strengthAverageOn);
+el.setAttribute("aria-pressed", strengthAverageOn);
+el.closest(".iw-str").classList.toggle("av", strengthAverageOn);
 haptic();
 };
-ACT.iwStrTg = el => {
-const c = el.closest(".iw-str");
-if (!c || c._run) return;
-const opening = c.classList.contains("cl"),
-pg = $("#page"),
-inner = c.querySelector(".st-in");
-el.setAttribute("aria-expanded", String(opening));
-try {
-localStorage.setItem(STRENGTH_OPEN_KEY, opening ? "1" : "0");
-} catch (_) {}
-haptic();
-const ys = pg ? pg.scrollTop : 0,
-h0 = c.offsetHeight;
-c.classList.toggle("cl", !opening);
-const h1 = c.offsetHeight;
-c.classList.toggle("cl", opening);
-if (pg) pg.scrollTop = ys;
-if (reducedMotion()) {
-c.classList.toggle("cl", !opening);
-return;
-}
-if (opening) c.classList.remove("cl");
-c.classList.add("anim");
-c._run = 1;
-c.style.height = h0 + "px";
-const y0 = pg ? pg.scrollTop : 0,
-r = c.getBoundingClientRect(),
-over = opening ? Math.max(0, r.top + h1 - (innerHeight - 110)) : 0;
-const D = opening ? 520 : 420,
-t0 = performance.now();
-if (inner) {
-inner.style.opacity = opening ? "0" : "1";
-inner.style.transform = opening ? "translateY(-10px)" : "none";
-}
-const tick = now => {
-const t = Math.min(1, (now - t0) / D),
-e = easeOut(t);
-c.style.height = (h0 + (h1 - h0) * e).toFixed(1) + "px";
-if (inner) {
-const o = opening ? Math.min(1, Math.max(0, (t - 0.12) / 0.6)) : Math.max(0, 1 - t / 0.45);
-inner.style.opacity = o.toFixed(3);
-inner.style.transform = "translateY(" + ((opening ? 1 - e : e) * -10).toFixed(1) + "px)";
-}
-if (over && pg) pg.scrollTop = y0 + over * e;
-if (t < 1) requestAnimationFrame(tick);
-else {
-c._run = 0;
-c.classList.remove("anim");
-c.style.height = "";
-if (!opening) c.classList.add("cl");
-if (inner) {
-inner.style.opacity = "";
-inner.style.transform = "";
-}
-}
-};
-requestAnimationFrame(tick);
-};
-const EYE_ICON =
-'<svg class="eo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg>' +
-'<svg class="ec" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/><path d="M4 3.5l16 17" stroke-width="2.2"/></svg>';
 const smoothAverage = V =>
 V.map((v, k) => {
 const w = V.slice(Math.max(0, k - 1), k + 2);
@@ -17233,7 +16873,7 @@ const exId = m[1],
 k = m[2] === "t" ? null : m[2],
 RK = ["D", "W", "M", "6M", "Y"];
 const ex = getEx(exId) || { n: exId },
-C = k ? PAGE_COLORS[k] || KIND_COLORS[k] || AQUA : AQUA,
+C = k ? PAGE_COLORS[k] || AQUA : AQUA,
 T = isoDate(new Date());
 const H = oneRowPerDay(workoutsOfExercise(exId))
 .map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) }))
@@ -17415,41 +17055,6 @@ ACT.openEx = el => {
 haptic();
 openPage({ kind: exercisePageKind(el.dataset.ex, toneForExercise(el)) });
 };
-function recordsOf(H, bw) {
-let hv = null,
-mr = null,
-e1 = null,
-vol = null,
-ms = null,
-mrw = null,
-run = -1;
-const byR = {},
-tl = [];
-H.forEach(x => {
-let v = 0,
-rw = 0;
-x.sets.forEach(y => {
-const kg = y.kg || 0,
-r = y.reps || 0;
-if (!hv || kg > hv.kg || (kg === hv.kg && r > hv.reps)) hv = { kg, reps: r, d: x.d };
-if (!mr || r > mr.reps || (r === mr.reps && kg > mr.kg)) mr = { kg, reps: r, d: x.d };
-const e = bw ? r : estimatedMax(kg, r);
-if (!e1 || e > e1.v) e1 = { v: e, kg, reps: r, d: x.d };
-v += kg * r;
-rw += r;
-if (r >= 1 && r <= 20 && (!byR[r] || kg > byR[r].kg)) byR[r] = { kg, d: x.d };
-});
-if (!vol || v > vol.v) vol = { v, d: x.d };
-if (!ms || x.sets.length > ms.v) ms = { v: x.sets.length, d: x.d };
-if (!mrw || rw > mrw.v) mrw = { v: rw, d: x.d };
-const t = bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(z => z.kg || 0));
-if (t > run) {
-tl.push({ d: x.d, v: t, up: run < 0 ? null : t - run });
-run = t;
-}
-});
-return { hv, mr, e1, vol, ms, mrw, byR, tl };
-}
 const exercisePageKind = (exId, k) => "n4h_" + exId + "__" + (k || "t");
 ACT.iwHist = el => {
 const s = activeSession();
@@ -17458,7 +17063,7 @@ const i = +el.dataset.i,
 it = s.items[i];
 closeSheet();
 haptic();
-openPage({ kind: exercisePageKind(it.ex, exerciseKind(s, i)) });
+openPage({ kind: exercisePageKind(it.ex, "l") });
 };
 ACT.n4exd = el => {
 const nm = el.dataset.x,
@@ -17469,42 +17074,6 @@ if (!id) return;
 haptic();
 openPage({ kind: exercisePageKind(id, toneForExercise(el)) });
 }; // rows give the id, so any exercise in the log opens, his own ones too
-ACT.iwRec = el => {
-const s = activeSession();
-if (!s) return;
-const i = +el.dataset.i,
-it = s.items[i],
-ex = getEx(it.ex) || { n: it.ex },
-bw = ex.eq === "bw",
-C = KIND_COLORS[exerciseKind(s, i)] || AQUA,
-H = workoutsOfExercise(it.ex);
-let h = '<div class="iw-sheet r22" style="--c1:' + C[0] + ";--c2:" + C[1] + '">';
-if (!H.length) h += '<p class="r22-no">No PR yet. Your first workout sets it.</p>';
-else {
-const S2 = recordsOf(H, bw),
-pr = bw ? S2.mr : S2.hv,
-t = noonOf(pr.d);
-const day =
-WEEKDAY_NAMES[t.getDay()] +
-", " +
-t.getDate() +
-" " +
-MONTHS[t.getMonth()] +
-(t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "");
-h +=
-'<div class="r21-c"><span class="r21-k">PR</span><b class="r21-v">' +
-(bw ? pr.reps + "<small> reps</small>" : fmtKg(pr.kg) + "<small> kg</small><u>×</u>" + pr.reps + "<small> reps</small>") +
-"</b>" +
-'<div class="r21-d">' +
-dateTile(pr.d) +
-"<span><b>" +
-day +
-"</b><i>" +
-daysAgoText(pr.d).replace(/^./, c => c.toUpperCase()) +
-"</i></span></div></div>";
-}
-openSheet("Records", shortName(ex.n || "", 30), h + "</div>", { ios: true, name: "iwrecs" });
-};
 const pauseKey = s => "nitfit:pause:" + s.id;
 function pauseOf(s) {
 try {
@@ -17554,22 +17123,17 @@ ACT.iwMenu = () => {
 const s = activeSession();
 if (!s) return;
 const i = openExercise,
-inEx = i >= 0 && i < s.items.length,
-d = ' data-i="' + i + '"';
-const row = (ic, t, a, x, c) =>
-'<button class="iw-mr' + (c ? " " + c : "") + '" data-a="' + a + '"' + (x || "") + ">" + ic + "<b>" + t + "</b></button>";
+inEx = i >= 0 && i < s.items.length;
+const row = (ic, t, a) => '<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b></button>";
 let h =
 '<div class="iw-mg">' +
-row(ICON.list, "All Exercises", "iwList") +
-row(ICON.plus, "Add Exercise", "addEx") +
-(inEx ? row(ICON.swap, "Swap Exercise", "swapEx", d) + row(ICON.skip, "Skip Exercise", "iwSkip") : "") +
+row(ICON.list, "All exercises", "iwList") +
+row(ICON.plus, "Add exercise", "addEx") +
+(inEx ? row(ICON.skip, "Skip exercise", "iwSkip") : "") +
 row(TRUMP_CARD, "Trump Card", "iwTrump") +
+row(ICON.gear, "Settings", "iwSettings") +
 "</div>";
-openSheet("", "", '<div class="iw-sheet iw8" style="' + dayColorVars(s) + '">' + h + "</div>", { ios: true, name: "iwmenu" });
-};
-const dayColorVars = s => {
-const C = KIND_COLORS[exerciseKind(s, openExercise)];
-return "--d1:" + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2];
+openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
 ACT.iwSetTog = el => {
 const k = el.dataset.k,
@@ -17602,9 +17166,7 @@ inEx = i >= 0 && i < s.items.length,
 d = ' data-i="' + i + '"',
 t = hundredthsClock(elapsed(s));
 let h =
-'<div class="pz-top"><button class="gl8 pz-go" style="--pzc:' +
-(PAUSE_COLORS[exerciseKind(s, Math.max(0, Math.min(s.items.length - 1, i)))] || "#FFCC33") +
-'" data-a="iwPzResume" aria-label="Resume workout">' +
+'<div class="pz-top"><button class="gl8 pz-go" data-a="iwPzResume" aria-label="Resume workout">' +
 ICON.restart +
 '</button><div class="pz-t' +
 (t.length > 8 ? " lg" : "") +
@@ -17614,12 +17176,12 @@ t +
 '<button class="gl8" data-a="iwPzAll" aria-label="All exercises">' +
 ICON.list +
 "</button></div>";
-h += '<button class="iw-sb red" data-a="finish">' + ICON.close + "End Workout</button>";
+h += '<button class="iw-sb red" data-a="finish">' + ICON.close + "End workout</button>";
 if (inEx)
 h +=
 '<div class="iw-half"><button class="iw-sb" data-a="iwDropMenu">' +
 ICON.arrowDown +
-'Drop Set</button><button class="iw-sb" data-a="ssPick"' +
+'Drop set</button><button class="iw-sb" data-a="ssPick"' +
 d +
 ">" +
 ICON.superset +
@@ -17630,7 +17192,7 @@ h +=
 '<button class="iw-sb" data-a="iwSettings">' +
 ICON.gear +
 "Settings</button></div>";
-openSheet("", "", '<div class="iw-sheet iw8 pz" style="' + dayColorVars(s) + '">' + h + "</div>", { ios: true, name: "iwpause" });
+openSheet("", "", '<div class="iw-sheet iw8 pz">' + h + "</div>", { ios: true, name: "iwpause" });
 tickPauseScreen();
 }
 function tickPauseScreen() {
@@ -17661,13 +17223,12 @@ haptic();
 if (PAGE) renderPage(true);
 else drawMiniPlayer();
 };
-const PAUSE_COLORS = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
 const WORKOUT_OPTIONS = [
-["vibe", "Vibration", "A light tap when you tick a set", true],
-["cdBeep", "Countdown Sound", "Three beeps, then Go, before you start", true],
-["ssScroll", "Superset Auto-Scroll", "Go to the paired exercise after each set", true],
-["autoNext", "Auto Next", "Move on when every set is done", true],
-["keepAlive", "Keep Screen On", "During a workout", true],
+["vibe", "Vibration", "When you finish a set", true],
+["cdBeep", "Countdown sound", "3, 2, 1, go", true],
+["ssScroll", "Jump to the partner exercise", "For supersets", true],
+["autoNext", "Next exercise by itself", "When every set is done", true],
+["keepAlive", "Keep the screen on", "During a workout", true],
 ];
 ACT.iwSettings = () => {
 const s = activeSession(),
@@ -17705,10 +17266,7 @@ r[2] +
 );
 }).join("") +
 "</div>";
-openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? dayColorVars(s) : "") + '">' + h + "</div>", {
-ios: true,
-name: "iwset",
-});
+openSheet("Settings", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwset" });
 };
 ACT.iwSetVol22 = el => {
 addEvent("settings.upserted", { vol: +el.dataset.v });
@@ -18079,12 +17637,10 @@ tot = it ? it.n || (R ? R.rows.length : 0) : 0;
 const ph = inEx ? null : ci >= n ? "c" : "w",
 PL = ph ? phaseMoves(s, ph) : null,
 pd = ph ? fixDone(s, ph, PL.length).filter(Boolean).length : 0;
-const C = KIND_COLORS[inEx ? exerciseKind(s, ci) : exerciseKind(s, ph === "c" ? n - 1 : 0)] || AQUA,
-p = tot ? done / tot : ph ? pd / PL.length : 0,
+const p = tot ? done / tot : ph ? pd / PL.length : 0,
 L = 2 * Math.PI * 20;
 const name = inEx ? shortName(ex.n || "", 17) : ph === "c" ? "Cool-down" : "Warm-up",
 sub = inEx ? "Set " + Math.min(tot, done + 1) + " of " + tot : "Move " + Math.min(PL.length, pd + 1) + " of " + PL.length;
-m.style.setProperty("--mc", C[0]);
 m.innerHTML =
 '<button class="m19" data-a="resume" aria-label="Open workout"><span class="m19-t"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" class="tr"/><circle cx="23" cy="23" r="20" class="pr" stroke-dasharray="' +
 L.toFixed(1) +
@@ -18093,15 +17649,7 @@ L.toFixed(1) +
 '"/></svg>' +
 (it
 ? '<span class="m19-i">' + tallThumb(it.ex) + "</span>"
-: '<span class="m19-i e' +
-(ph === "c" ? " cool" : "") +
-'" style="--p1:' +
-C[1] +
-";--p2:" +
-C[2] +
-'">' +
-(ph === "c" ? coolDownFigure(s) : warmUpFigure(s)) +
-"</span>") +
+: '<span class="m19-i e' + (ph === "c" ? " cool" : "") + '">' + (ph === "c" ? coolDownFigure(s) : warmUpFigure(s)) + "</span>") +
 '</span><span class="m19-x"><b>' +
 esc(name) +
 "</b><small>" +
@@ -18142,7 +17690,7 @@ foldTabBar(false);
 };
 let OPEN_EXERCISE_KEY = null; // the workout openExercise belongs to
 const openExerciseFor = s => "nitfit:logi:" + s.id;
-const HALF_SHEETS = ["note", "iwlast", "Swap", "iwrecs"];
+const HALF_SHEETS = ["note", "Swap"];
 function offsetTopIn(el, anc) {
 let y = 0,
 e = el;
@@ -18414,63 +17962,6 @@ pageStack = [];
 TAB = "dashboard";
 render();
 }; // opened from a list: back to it
-function summaryPageHtml(id) {
-const s = S.sessions[id];
-if (!s) return "";
-const D = summaryData(s),
-kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
-C = KIND_COLORS[kind] || AQUA,
-art = s.dayKey ? dayPictureSrc(s.dayKey) : "";
-const dt = noonOf(s.d),
-day = dt.getDate() + " " + MONTHS[dt.getMonth()] + " " + dt.getFullYear();
-const t = Math.max(0, Math.round(D.ms / 1000)),
-hms = Math.floor(t / 3600) + ":" + pad2(Math.floor(t / 60) % 60) + ":" + pad2(t % 60);
-const T = sesTime(s),
-w1 = timeText(T.a),
-w2 = timeText(T.b),
-when = w1 === w2 ? w1 : (w1.slice(-2) === w2.slice(-2) ? w1.slice(0, -2) : w1) + "–" + w2;
-const cell = (lab, v, u) => "<div><span>" + lab + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
-const legs = kind === "legs";
-return (
-'<div class="w26 kd-' +
-kind +
-'" style="--d1:' +
-C[0] +
-";--d2:" +
-C[1] +
-";--d3:" +
-C[2] +
-'">' +
-'<div class="w26-bar"><button class="w26-b" data-a="wsDone" aria-label="Close">' +
-ICON.close +
-'</button><button class="w26-b" data-a="wsShare" data-id="' +
-s.id +
-'" aria-label="Share">' +
-ICON.share +
-"</button></div>" +
-'<div class="w26-hero' +
-(legs ? " l" : "") +
-'">' +
-(art ? '<img class="w26-art" alt="" src="' + art + '" decoding="sync">' : "") +
-"</div>" +
-'<div class="w26-card"><span class="w26-k">Strength Training</span><h1>' +
-esc(s.name) +
-'</h1><span class="w26-when">' +
-day +
-", " +
-when +
-"</span>" +
-'<div class="w26-grid">' +
-cell("Workout Time", hms) +
-cell("Volume", niceNumber(D.vol), "KG") +
-cell("Sets", D.sets) +
-cell("Reps", niceNumber(D.reps)) +
-cell("Exercises", D.ex.length) +
-cell(D.prs.length === 1 ? "New PR" : "New PRs", D.prs.length) +
-"</div></div>" +
-'<div class="w23-end"></div></div>'
-);
-}
 ACT.wsShare = async el => {
 const s = S.sessions[el.dataset.id];
 if (!s) return;
@@ -18501,7 +17992,7 @@ D.sets +
 niceNumber(D.reps) +
 "\nExercises " +
 D.ex.length +
-"\nNew PRs " +
+"\nNew bests " +
 D.prs.length;
 try {
 if (navigator.share) await navigator.share({ title: s.name, text: tx });
@@ -18624,17 +18115,32 @@ moreSetsButton = L =>
 L.length > 3
 ? '<span class="wl-mo" role="button" data-a="wlmore" data-n="' + (L.length - 3) + '">' + moreSetsText(L.length - 3) + "</span>"
 : "";
+const newBestsHtml = L =>
+L.length
+? '<div class="wl-nb">' +
+L.slice(0, 3)
+.map(
+x =>
+"<div><span>New best<i>" +
+esc(x.n) +
+"</i></span><b>" +
+(x.bw || !x.top.kg ? x.top.reps + "<small>reps</small>" : fmtKg(x.top.kg) + "<small>kg</small> × " + x.top.reps) +
+"</b></div>"
+)
+.join("") +
+"</div>"
+: "";
 ACT.wlmore = el => {
 const x = el.closest(".wl-x"),
 o = x.classList.toggle("op");
 haptic();
 el.textContent = o ? "Less" : moreSetsText(+el.dataset.n);
 };
-function workoutPageHtml(id) {
+function workoutPageHtml(id, just) {
 const s = S.sessions[id];
 if (!s) return "";
 const kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
-C = KIND_COLORS[kind] || AQUA,
+C = WORK,
 D = summaryData(s),
 dt = noonOf(s.d),
 B = litBodies(s),
@@ -18648,21 +18154,23 @@ when = t1 && t2 && t1 !== t2 ? (t1.slice(-2) === t2.slice(-2) ? t1.slice(0, -2).
 const num = (l, v, u) => "<div><span>" + l + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>",
 list = D.ex.filter(x => (by[x.id] || []).length);
 let h =
-'<div class="wl kd-' +
-kind +
-'" style="--d1:' +
+'<div class="wl" style="--d1:' +
 C[0] +
 ";--d2:" +
 C[1] +
-'"><div class="wl-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' +
-ICON.back +
-"</button><b>" +
+'"><div class="wl-nav">' +
+(just
+? '<button class="gl8 sm" data-a="wsDone" aria-label="Close">' + ICON.close + "</button>"
+: '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + ICON.back + "</button>") +
+"<b>" +
 WEEKDAY_NAMES[dt.getDay()] +
 " " +
 dt.getDate() +
 " " +
 MONTHS[dt.getMonth()].slice(0, 3) +
-"</b></div>" +
+"</b>" +
+(just ? '<button class="gl8 sm r" data-a="wsShare" data-id="' + s.id + '" aria-label="Share">' + ICON.share + "</button>" : "") +
+"</div>" +
 workoutStage(s, B) +
 '<div class="wl-hd"><h1>' +
 esc(
@@ -18684,14 +18192,14 @@ num("Workout time", sesMins(s), "min") +
 (D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +
 num("Sets", D.sets, "") +
 num("Exercises", list.length, "") +
-'</div><h2 class="wl-h2">Exercises</h2><div class="wl-l">';
+"</div>" +
+(just ? newBestsHtml(D.prs) : "") +
+'<h2 class="wl-h2">Exercises</h2><div class="wl-l">';
 list.forEach(x => {
 const L = by[x.id].sort((a, b) => a.idx - b.idx),
 e = getEx(x.id) || {};
 h +=
-'<button class="wl-x" data-a="n4exd" data-k="' +
-kind +
-'" data-i="' +
+'<button class="wl-x" data-a="n4exd" data-k="l" data-i="' +
 esc(x.id) +
 '" data-x="' +
 esc(x.n) +
@@ -18720,7 +18228,7 @@ n.classList.toggle("tt", h.getBoundingClientRect().bottom < n.firstChild.getBoun
 document.addEventListener(
 "scroll",
 e => {
-if (PAGE && PAGE.kind === "wlog" && e.target === $("#page")) updateWorkoutNav();
+if (PAGE && /^w(log|sum)$/.test(PAGE.kind) && e.target === $("#page")) updateWorkoutNav();
 },
 { passive: true, capture: true }
 );

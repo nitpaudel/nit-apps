@@ -93,7 +93,6 @@ function restDayIcon() {
   const h = new Date().getHours();
   return h >= 5 && h < 12 ? ["sunrise", SUNRISE_ICON] : h >= 12 && h < 18 ? ["sun", SUN_ICON] : ["moon", MOON_ICON];
 }
-const KIND_LIGHT = { back: "98 86 255", chest: "232 40 96", legs: "236 128 28", rest: "150 150 160" };
 
 // the pictures are unpacked ahead of time, so a card and its day page never wait for them
 const dayPictures = [];
@@ -123,7 +122,7 @@ setTimeout(() => {
   );
 }, 2500);
 const OPEN_CARD_HEIGHT = 330,
-  CARD_PEEK = 54,
+  CARD_PEEK = 58,
   LAST_CARD_HEIGHT = 104,
   CARD_GAP = 12;
 let openDayCard = 0,
@@ -187,7 +186,7 @@ function dayCardHtml(c, i) {
     btn =
       '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + ICON.plus + "</i>Empty workout</button>";
   const art = c.k
-    ? '<div class="w7-glow"></div><img class="w7-art' +
+    ? '<img class="w7-art' +
       (dayPictureName(c.k).startsWith("legs") ? " w7-artl" : "") +
       '" alt="" decoding="' +
       (i === openDayCard ? "sync" : "async") +
@@ -199,8 +198,8 @@ function dayCardHtml(c, i) {
         return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>";
       })();
   return (
-    '<div class="w7-c w7-' +
-    c.kind +
+    '<div class="w7-c' +
+    (c.k ? "" : " w7-rest") +
     '" data-i="' +
     i +
     '" data-a="w7tap"' +
@@ -208,10 +207,10 @@ function dayCardHtml(c, i) {
     ' role="button" tabindex="0" aria-label="' +
     esc(c.title + ", " + c.when) +
     '">' +
-    '<div class="w7-sheen"></div>' +
     art +
-    '<div class="w7-fade"></div>' +
-    '<div class="w7-top"><span class="w7-name">' +
+    '<div class="w7-top">' +
+    (c.k ? '<img class="w7-th" alt="" src="pictures/workout-cards/small-' + dayPictureName(c.k).replace("-abs", "") + '.webp">' : "") +
+    '<span class="w7-name">' +
     esc(c.title) +
     '</span><span class="w7-eb">' +
     esc(c.eb) +
@@ -240,12 +239,6 @@ function workoutTabHtml() {
     ADD_ICON +
     "</button></div></div>";
   const pos = walletPositions(days.length);
-  h +=
-    '<div class="w7-amb" id="w7amb">' +
-    Object.keys(KIND_LIGHT)
-      .map(k => '<i data-k="' + k + '"' + (k === days[openDayCard].kind ? ' class="on"' : "") + ' style="--a:' + KIND_LIGHT[k] + '"></i>')
-      .join("") +
-    "</div>";
   warmDayPictures();
   h +=
     '<div class="w7-wal" id="w7wal" style="height:' +
@@ -254,16 +247,16 @@ function workoutTabHtml() {
     days
       .map((c, i) =>
         dayCardHtml(c, i).replace(
-          'class="w7-c ',
+          'class="w7-c',
           'style="transform:translateY(' +
             pos.t[i] +
             "px);height:" +
             pos.hh[i] +
             "px;z-index:" +
             (i + 1) +
-            '" class="w7-c ' +
-            (i === openDayCard && !walletFolded ? "w7-open " : "") +
-            (i === days.length - 1 ? "w7-last " : "")
+            '" class="w7-c' +
+            (i === openDayCard && !walletFolded ? " w7-open" : "") +
+            (i === days.length - 1 ? " w7-last" : "")
         )
       )
       .join("") +
@@ -299,11 +292,6 @@ function layWallet() {
   });
   w.classList.toggle("w7-folded", walletFolded);
   w.style.height = p.h + "px";
-  const a = document.getElementById("w7amb");
-  if (a) {
-    const k = cs[openDayCard].className.match(/w7-(back|chest|legs|rest)/);
-    a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest")));
-  }
   // the page only moves when the open card would be cut off, and only as far as it needs
   const m = $("#main"),
     r = w.getBoundingClientRect(),
@@ -382,10 +370,10 @@ ACT.w7plus = () => {
     "New",
     "",
     '<div class="w7s-g">' +
-      plusSheetRow(ICON.dumbbell, "New workout", "Start empty and add exercises", "emptyWorkout") +
-      (dk ? plusSheetRow(ICON.addExercise, "Add exercise", "Adds it to " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "") +
-      plusSheetRow(ICON.list, "Exercises", "Everything you trained, by day, week and month", "w7exlist") +
-      plusSheetRow(ICON.calendar, "Train a different day", "Pick any day from your plan", "pickDay") +
+      plusSheetRow(ICON.dumbbell, "New workout", "Start empty", "emptyWorkout") +
+      (dk ? plusSheetRow(ICON.addExercise, "Add exercise", "Goes into " + esc(DAYS[dk].name), "addExDay", ' data-day="' + dk + '"') : "") +
+      plusSheetRow(ICON.list, "Exercises", "Everything you trained", "w7exlist") +
+      plusSheetRow(ICON.calendar, "Train another day", "Pick any day of your plan", "pickDay") +
       "</div>",
     { ios: true }
   );

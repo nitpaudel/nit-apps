@@ -176,8 +176,7 @@
 .opt.red b {
   color: var(--red);
 }
-.opt.red .oi,
-.opt.o-red .oi {
+.opt.red .oi {
   color: var(--red);
 }
 .opt .pill-btn,
@@ -194,9 +193,6 @@
 }
 .opt .chev {
   margin-left: auto;
-}
-.opt.o-red b {
-  color: var(--red);
 }
 
 .card .opt {
@@ -289,8 +285,9 @@
   display: none;
 }
 
+/* a tall sheet scrolls down to its very edge */
 #sheet.tall .sbody {
-  max-height: 82vh;
+  min-height: 0;
   padding-bottom: calc(var(--sab) + 16px);
 }
 
@@ -356,14 +353,6 @@
 }
 #sheet:not(.stk) .shd:has(h3:empty):has(.shr:empty) > * {
   display: none;
-}
-
-/* the tabs stay at the top while the words scroll */
-#sheet .sheet-tabs {
-  position: sticky;
-  top: -6px;
-  z-index: 3;
-  background: #1c1c1e;
 }
 
 /* Superset: about 70% tall, so the page shows above it */

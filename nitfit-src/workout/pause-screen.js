@@ -53,24 +53,18 @@ ACT.iwMenu = () => {
   const s = activeSession();
   if (!s) return;
   const i = openExercise,
-    inEx = i >= 0 && i < s.items.length,
-    d = ' data-i="' + i + '"';
-  const row = (ic, t, a, x, c) =>
-    '<button class="iw-mr' + (c ? " " + c : "") + '" data-a="' + a + '"' + (x || "") + ">" + ic + "<b>" + t + "</b></button>";
+    inEx = i >= 0 && i < s.items.length;
+  const row = (ic, t, a) => '<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b></button>";
   let h =
     '<div class="iw-mg">' +
-    row(ICON.list, "All Exercises", "iwList") +
-    row(ICON.plus, "Add Exercise", "addEx") +
-    (inEx ? row(ICON.swap, "Swap Exercise", "swapEx", d) + row(ICON.skip, "Skip Exercise", "iwSkip") : "") +
+    row(ICON.list, "All exercises", "iwList") +
+    row(ICON.plus, "Add exercise", "addEx") +
+    (inEx ? row(ICON.skip, "Skip exercise", "iwSkip") : "") +
     row(TRUMP_CARD, "Trump Card", "iwTrump") +
+    row(ICON.gear, "Settings", "iwSettings") +
     "</div>";
-  openSheet("", "", '<div class="iw-sheet iw8" style="' + dayColorVars(s) + '">' + h + "</div>", { ios: true, name: "iwmenu" });
+  openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
-const dayColorVars = s => {
-  const C = KIND_COLORS[exerciseKind(s, openExercise)];
-  return "--d1:" + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2];
-};
-
 // settings, in the same Apple style as the rest of the workout
 ACT.iwSetTog = el => {
   const k = el.dataset.k,
@@ -103,9 +97,7 @@ function pauseScreenHtml() {
     d = ' data-i="' + i + '"',
     t = hundredthsClock(elapsed(s));
   let h =
-    '<div class="pz-top"><button class="gl8 pz-go" style="--pzc:' +
-    (PAUSE_COLORS[exerciseKind(s, Math.max(0, Math.min(s.items.length - 1, i)))] || "#FFCC33") +
-    '" data-a="iwPzResume" aria-label="Resume workout">' +
+    '<div class="pz-top"><button class="gl8 pz-go" data-a="iwPzResume" aria-label="Resume workout">' +
     ICON.restart +
     '</button><div class="pz-t' +
     (t.length > 8 ? " lg" : "") +
@@ -115,12 +107,12 @@ function pauseScreenHtml() {
     '<button class="gl8" data-a="iwPzAll" aria-label="All exercises">' +
     ICON.list +
     "</button></div>";
-  h += '<button class="iw-sb red" data-a="finish">' + ICON.close + "End Workout</button>";
+  h += '<button class="iw-sb red" data-a="finish">' + ICON.close + "End workout</button>";
   if (inEx)
     h +=
       '<div class="iw-half"><button class="iw-sb" data-a="iwDropMenu">' +
       ICON.arrowDown +
-      'Drop Set</button><button class="iw-sb" data-a="ssPick"' +
+      'Drop set</button><button class="iw-sb" data-a="ssPick"' +
       d +
       ">" +
       ICON.superset +
@@ -131,7 +123,7 @@ function pauseScreenHtml() {
     '<button class="iw-sb" data-a="iwSettings">' +
     ICON.gear +
     "Settings</button></div>";
-  openSheet("", "", '<div class="iw-sheet iw8 pz" style="' + dayColorVars(s) + '">' + h + "</div>", { ios: true, name: "iwpause" });
+  openSheet("", "", '<div class="iw-sheet iw8 pz">' + h + "</div>", { ios: true, name: "iwpause" });
   tickPauseScreen();
 }
 function tickPauseScreen() {
@@ -165,16 +157,13 @@ ACT.iwPzResume = () => {
   else drawMiniPlayer();
 };
 
-// The pause card: the screen behind turns black and white; the resume arrow takes the day's colour
-const PAUSE_COLORS = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
-
 // Settings: things that change how a workout feels. The Reps in Reserve switch is gone (the colours always show).
 const WORKOUT_OPTIONS = [
-  ["vibe", "Vibration", "A light tap when you tick a set", true],
-  ["cdBeep", "Countdown Sound", "Three beeps, then Go, before you start", true],
-  ["ssScroll", "Superset Auto-Scroll", "Go to the paired exercise after each set", true],
-  ["autoNext", "Auto Next", "Move on when every set is done", true],
-  ["keepAlive", "Keep Screen On", "During a workout", true],
+  ["vibe", "Vibration", "When you finish a set", true],
+  ["cdBeep", "Countdown sound", "3, 2, 1, go", true],
+  ["ssScroll", "Jump to the partner exercise", "For supersets", true],
+  ["autoNext", "Next exercise by itself", "When every set is done", true],
+  ["keepAlive", "Keep the screen on", "During a workout", true],
 ];
 ACT.iwSettings = () => {
   const s = activeSession(),
@@ -212,10 +201,7 @@ ACT.iwSettings = () => {
       );
     }).join("") +
     "</div>";
-  openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? dayColorVars(s) : "") + '">' + h + "</div>", {
-    ios: true,
-    name: "iwset",
-  });
+  openSheet("Settings", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwset" });
 };
 ACT.iwSetVol22 = el => {
   addEvent("settings.upserted", { vol: +el.dataset.v });

@@ -1,28 +1,4 @@
 /* The sheet with the goal of an exercise (sets, reps, rest) and the start page. Drawn by workout/targets.js */
-.tmc {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 8px 16px 8px 8px;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 1.5px var(--line);
-}
-.tmc .thumb {
-  width: 64px;
-  height: 64px;
-  border-radius: 10px;
-}
-.tmc b {
-  display: block;
-  font-size: 16px;
-  font-weight: 500;
-}
-.tmc span {
-  display: block;
-  font-size: 13px;
-  color: var(--text2);
-}
 
 .sb {
   width: 32px;
@@ -31,7 +7,7 @@
   background: var(--chip);
   display: grid;
   place-items: center;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -123,7 +99,7 @@
   align-items: center;
 }
 .tgh {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text2);
   margin: 6px 0 8px;
 }
@@ -145,7 +121,7 @@
   background: var(--chip);
   display: grid;
   place-items: center;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
 }
 .tgr .rir {
@@ -188,15 +164,10 @@
 }
 .trest span {
   display: block;
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text2);
 }
 .trest,
 .trest + .tg {
   display: none !important;
-}
-
-.sheet-tabs {
-  position: static;
-  margin: -6px -16px 6px;
 }

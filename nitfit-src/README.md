@@ -49,6 +49,7 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | hold a card, edit mode, add a card | `home/edit-mode.js`, `home/card-list.js` |
 | the stack of day cards | `workout/workout-tab.js` |
 | the open workout, its sets | `workout/exercise-screen.js`, `workout/sets.js` |
+| the orange of the Workout part, its light and its grey cards | `styles/colors.css`, the `--work...` lines. No other file names an orange of its own |
 | the page of a finished workout | `workout/workout-page.js` |
 | the Progress tab | it is empty on purpose. `progressTabHtml` in `app/pages.js` |
 
@@ -93,7 +94,7 @@ So to find what a button does: read its `data-a` in the browser and search for `
 | `e6`, `e7` | edit mode, and the circle of cards |
 | `w7`, `w8`, `dp` | the day cards, 3 2 1, the page of a day |
 | `iw`, `kp` | the open workout, its number pad |
-| `wl`, `w26` | a finished workout, the summary at the end |
+| `wl` | a finished workout, also the page that opens when a workout ends |
 
 **Speed.** Every lag is felt on the phone. Move things with `transform` and `opacity` only, draw nothing that is off the screen, and don't add blur to what moves.
 Comments that begin with `SPEED` mark places where this was measured.

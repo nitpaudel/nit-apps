@@ -294,9 +294,7 @@ function askDeleteSet(i, k) {
   openSheet(
     "",
     "",
-    '<div class="iw-sheet iw8" style="' +
-      dayColorVars(s) +
-      '"><button class="iw-sb red" data-a="iwDelSet" data-i="' +
+    '<div class="iw-sheet iw8"><button class="iw-sb red" data-a="iwDelSet" data-i="' +
       i +
       '" data-k="' +
       k +
@@ -493,9 +491,7 @@ ACT.iwDelSet = el => {
           openSheet(
             "",
             "",
-            '<div class="iw-sheet iw8" style="' +
-              dayColorVars(s) +
-              '"><button class="iw-sb red" data-a="iwDelDrop" data-i="' +
+            '<div class="iw-sheet iw8"><button class="iw-sb red" data-a="iwDelDrop" data-i="' +
               ck.dataset.i +
               '" data-k="' +
               ck.dataset.k +

@@ -71,6 +71,11 @@
   top: calc(var(--sat) + 1px);
 }
 
+.wl-nav .gl8.r {
+  left: auto;
+  right: 0;
+}
+
 .wl-bs {
   position: relative;
   margin: 0 -16px;
@@ -186,7 +191,7 @@
 .wl-x {
   position: relative;
   border-radius: 24px;
-  background: radial-gradient(130% 130% at 100% 0, #262628 0%, #212123 34%, #1c1c1e 72%);
+  background: var(--grey-card);
 }
 .wl-n {
   display: grid;
@@ -208,6 +213,44 @@
   color: var(--d1);
 }
 .wl-n small {
+  margin-left: 1.5px;
+  font: 550 0.7em/1 var(--iwr);
+  text-transform: uppercase;
+}
+
+.wl-nb {
+  margin-top: 10px;
+  padding: 4px 18px;
+  border-radius: 24px;
+  background: var(--grey-card);
+}
+.wl-nb div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 0;
+}
+.wl-nb div + div {
+  border-top: 0.5px solid rgba(84, 84, 88, 0.6);
+}
+.wl-nb span {
+  min-width: 0;
+  font: 400 15px/20px var(--sans);
+  color: #fff;
+}
+.wl-nb i {
+  display: block;
+  font: 400 13px/18px var(--sans);
+  color: rgba(235, 235, 245, 0.6);
+}
+.wl-nb b {
+  flex: none;
+  font: 550 22px/28px var(--iwr);
+  font-variant-numeric: tabular-nums;
+  color: var(--d1);
+}
+.wl-nb small {
   margin-left: 1.5px;
   font: 550 0.7em/1 var(--iwr);
   text-transform: uppercase;
@@ -311,6 +354,7 @@
   margin-left: 1px;
   font: 600 12px var(--iwr);
   color: rgba(235, 235, 245, 0.6);
+  text-transform: uppercase;
 }
 .wl-ss span {
   display: block;

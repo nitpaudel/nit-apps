@@ -168,7 +168,7 @@ function renderPage(keepScroll) {
           : K === "muscle"
             ? musclePageHtml(PAGE.m)
             : K === "wsum"
-              ? summaryPageHtml(PAGE.id)
+              ? workoutPageHtml(PAGE.id, true)
               : K === "wlog"
                 ? workoutPageHtml(PAGE.id)
                 : "";
@@ -187,7 +187,7 @@ function renderPage(keepScroll) {
       mountWeighIn();
     }
     if (K === "wsum") pg.scrollTop = 0;
-    if (K === "wlog") updateWorkoutNav();
+    if (K === "wlog" || K === "wsum") updateWorkoutNav();
   } else if (!workoutFalling) pg.classList.remove("vup");
   moveBarOutside();
   requestAnimationFrame(layStacks);
@@ -197,7 +197,7 @@ function renderPage(keepScroll) {
 
 // going back to a tab nothing has changed on shows it as it stood, not a new drawing of it (that was the heavy "back": every ring and
 // bar rose again, and all the other tabs were built again too). Only after pages that just show things; settings, plans and the like draw it new.
-const LOOK_ONLY_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|m_\w+|h_.+)$|^wlog$/;
+const LOOK_ONLY_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|m_\w+|h_.+)$|^w(log|sum)$/;
 let homeStillSame = true;
 const homeUnchanged = () => {
   const ok = homeStillSame && paneIsFresh($("#main")) && $("#main").dataset.tab === TAB;
@@ -330,7 +330,7 @@ function updateScrollEdge(el) {
 // Why it works this way: a list that is thrown away and built again blinks. New <img> tags stay empty until their picture is unpacked again, so for a moment all of them were black at once. Now the list is only put aside when you
 // open something from it and put back as it was, at the same spot, with its pictures. While your finger pulls a page away, that same
 // list stands under it. If something was logged in between, the page is drawn new, as before.
-const KEPT_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|steps|sleep|m_\w+|h_.+)$|^wlog$/;
+const KEPT_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|steps|sleep|m_\w+|h_.+)$|^w(log|sum)$/;
 const isKeptPage = p => !!(p && p._dom && p._dom.ev === EV.length && p._dom.gen === drawGeneration && p._dom.day === today());
 function putPageAside(pg) {
   // the page's own nodes, moved into a layer that looks just like #page

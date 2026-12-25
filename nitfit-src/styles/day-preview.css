@@ -24,9 +24,9 @@
 .dp-hd h1 {
   position: relative;
   z-index: 1;
-  font: 700 34px/1.08 var(--sans);
-  letter-spacing: -0.5px;
-  margin: 4px 0 0;
+  font: 700 34px/41px var(--sans);
+  letter-spacing: -0.02em;
+  margin: 2px 0 0;
   max-width: 62%;
 }
 .dp-hd h1 .nw {
@@ -61,9 +61,7 @@
   z-index: 1;
   display: block;
   margin-top: 34px;
-  font: 600 13px var(--sans);
-  letter-spacing: 0.3px;
-  text-transform: uppercase;
+  font: 400 15px/20px var(--sans);
   color: rgba(235, 235, 245, 0.6);
 }
 
@@ -71,33 +69,27 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
   margin-top: 18px;
-  padding: 14px 0 14px;
-  border-radius: 20px;
-  background: #1c1c1e;
-}
-.dp-grid div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 0 16px;
-}
-.dp-grid div + div {
-  border-left: 0.5px solid rgba(84, 84, 88, 0.65);
+  padding: 15px 18px 16px;
+  border-radius: 24px;
+  background: var(--grey-card);
 }
 .dp-grid span {
-  font: 500 14px var(--sans);
-  color: rgba(235, 235, 245, 0.62);
-}
-.dp-grid b {
-  font: 600 30px/1.1 var(--iwr);
-  font-variant-numeric: tabular-nums;
+  display: block;
+  font: 400 15px/20px var(--sans);
   color: #fff;
 }
+.dp-grid b {
+  display: block;
+  font: 550 28px/33px var(--iwr);
+  font-variant-numeric: tabular-nums;
+  color: var(--work);
+}
 .dp-grid small {
-  font: 700 15px var(--iwr);
-  margin-left: 2px;
+  margin-left: 1.5px;
+  font: 550 0.7em/1 var(--iwr);
 }
 
 .dp-mus {
@@ -120,11 +112,11 @@
   height: 34px;
   padding: 0 12px 0 14px;
   border-radius: 17px;
-  background: #1c1c1e;
+  background: var(--grey-card);
   color: #fff;
 }
 .dp-m b {
-  font: 600 15px var(--sans);
+  font: 400 15px/20px var(--sans);
 }
 .dp-m span {
   font: 600 13px var(--iwr);
@@ -143,8 +135,8 @@
 }
 
 .dp-list {
-  background: #1c1c1e;
-  border-radius: 20px;
+  background: var(--grey-card);
+  border-radius: 24px;
   overflow: hidden;
 }
 
@@ -194,7 +186,6 @@
 .dp-r.ss2 .dp-n {
   position: relative;
   z-index: 1;
-  font-size: 12px;
   background: #1c1c1e;
   color: #fff;
   box-shadow: inset 0 0 0 1.5px rgba(235, 235, 245, 0.35);
@@ -207,7 +198,7 @@
   border-radius: 16px;
   display: grid;
   place-items: center;
-  font: 700 14px var(--iwr);
+  font: 600 13px var(--iwr);
   color: #fff;
   background: rgba(118, 118, 128, 0.24);
 }
@@ -234,13 +225,13 @@
   gap: 1px;
 }
 .dp-t b {
-  font: 600 16px var(--sans);
+  font: 600 17px/22px var(--sans);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .dp-t span {
-  font: 400 13px var(--sans);
+  font: 400 13px/18px var(--sans);
   color: rgba(235, 235, 245, 0.6);
   white-space: nowrap;
   overflow: hidden;
@@ -270,11 +261,11 @@
   display: grid;
   place-items: center;
   width: 100%;
-  height: 54px;
-  border-radius: 27px;
-  font: 600 18px var(--sans);
-  background: #fff;
-  color: #000;
+  height: 50px;
+  border-radius: 25px;
+  font: 600 17px var(--sans);
+  background: var(--work);
+  color: var(--on-work);
 }
 .dp-btn:active {
   opacity: 0.8;
@@ -282,8 +273,4 @@
 .dp-btn.soft {
   background: rgba(118, 118, 128, 0.28);
   color: #fff;
-}
-
-.kd-legs .dp-btn:not(.soft) {
-  color: #000;
 }
