@@ -274,8 +274,8 @@ img.w7-art.w7-artl {
 }
 .w7-moon .n6-mo {
   position: absolute;
-  width: 72px;
-  height: 72px;
+  width: 56px;
+  height: 56px;
 }
 /* the ground: the sun sinks into it and the moon comes out of it */
 .w7-land {
@@ -283,24 +283,24 @@ img.w7-art.w7-artl {
   background: linear-gradient(180deg, transparent, rgba(16, 18, 26, 0.72) 44%, #12141c 82%);
 }
 .w7-dusk .w7-sun {
-  animation: w7-sundown 1.5s cubic-bezier(0.45, 0, 0.7, 0.6) 0.1s both;
+  animation: w7-sundown 1.4s cubic-bezier(0.45, 0, 0.7, 0.6) 0.1s both;
 }
 .w7-dusk .w7-dawn {
   animation: w7-afterglow 2.1s ease-in-out 0.1s both;
 }
 .w7-dusk .w7-moon {
-  animation: w7-moonrise 1.7s cubic-bezier(0.22, 0.7, 0.2, 1) 0.8s both;
+  animation: w7-moonrise 1.7s cubic-bezier(0.22, 0.7, 0.2, 1) 1.15s both;
 }
 @keyframes w7-sundown {
   from {
     transform: none;
     opacity: 1;
   }
-  80% {
+  62% {
     opacity: 1;
   }
   to {
-    transform: translateY(170px);
+    transform: translateY(132px);
     opacity: 0;
   }
 }

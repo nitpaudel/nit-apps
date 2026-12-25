@@ -184,7 +184,7 @@ const restSkyHtml = () =>
   '<div class="w7-stars">' +
   REST_STARS.map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "px;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") +
   '</div><div class="w7-night"><i class="w7-dawn"></i><i class="w7-sun"></i><div class="w7-moon n6-on">' +
-  moonSvg(36, 0.45, false) +
+  moonSvg(28, 0.45, false) +
   '</div><i class="w7-land"></i></div>';
 function dayCardHtml(c, i) {
   let btn;
