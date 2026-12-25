@@ -45,6 +45,12 @@
   stroke-linecap: round;
 }
 
+.w8-ring path {
+  stroke: var(--work);
+}
+.w8-trk {
+  stroke: var(--work-track);
+}
 .w8-trk,
 .w8-arc {
   opacity: 0;

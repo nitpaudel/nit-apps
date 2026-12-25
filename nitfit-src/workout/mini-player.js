@@ -357,12 +357,10 @@ function drawMiniPlayer() {
   const ph = inEx ? null : ci >= n ? "c" : "w",
     PL = ph ? phaseMoves(s, ph) : null,
     pd = ph ? fixDone(s, ph, PL.length).filter(Boolean).length : 0;
-  const C = KIND_COLORS[inEx ? exerciseKind(s, ci) : exerciseKind(s, ph === "c" ? n - 1 : 0)] || AQUA,
-    p = tot ? done / tot : ph ? pd / PL.length : 0,
+  const p = tot ? done / tot : ph ? pd / PL.length : 0,
     L = 2 * Math.PI * 20;
   const name = inEx ? shortName(ex.n || "", 17) : ph === "c" ? "Cool-down" : "Warm-up",
     sub = inEx ? "Set " + Math.min(tot, done + 1) + " of " + tot : "Move " + Math.min(PL.length, pd + 1) + " of " + PL.length;
-  m.style.setProperty("--mc", C[0]);
   m.innerHTML =
     '<button class="m19" data-a="resume" aria-label="Open workout"><span class="m19-t"><svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="20" class="tr"/><circle cx="23" cy="23" r="20" class="pr" stroke-dasharray="' +
     L.toFixed(1) +
@@ -371,15 +369,7 @@ function drawMiniPlayer() {
     '"/></svg>' +
     (it
       ? '<span class="m19-i">' + tallThumb(it.ex) + "</span>"
-      : '<span class="m19-i e' +
-        (ph === "c" ? " cool" : "") +
-        '" style="--p1:' +
-        C[1] +
-        ";--p2:" +
-        C[2] +
-        '">' +
-        (ph === "c" ? coolDownFigure(s) : warmUpFigure(s)) +
-        "</span>") +
+      : '<span class="m19-i e' + (ph === "c" ? " cool" : "") + '">' + (ph === "c" ? coolDownFigure(s) : warmUpFigure(s)) + "</span>") +
     '</span><span class="m19-x"><b>' +
     esc(name) +
     "</b><small>" +
@@ -423,4 +413,4 @@ ACT.iwUnfold = () => {
 let OPEN_EXERCISE_KEY = null; // the workout openExercise belongs to
 const openExerciseFor = s => "nitfit:logi:" + s.id;
 
-const HALF_SHEETS = ["note", "iwlast", "Swap", "iwrecs"];
+const HALF_SHEETS = ["note", "Swap"];

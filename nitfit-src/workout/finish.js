@@ -91,7 +91,6 @@ function summaryPageHtml(id) {
   if (!s) return "";
   const D = summaryData(s),
     kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
-    C = KIND_COLORS[kind] || AQUA,
     art = s.dayKey ? dayPictureSrc(s.dayKey) : "";
   const dt = noonOf(s.d),
     day = dt.getDate() + " " + MONTHS[dt.getMonth()] + " " + dt.getFullYear();
@@ -104,15 +103,7 @@ function summaryPageHtml(id) {
   const cell = (lab, v, u) => "<div><span>" + lab + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
   const legs = kind === "legs";
   return (
-    '<div class="w26 kd-' +
-    kind +
-    '" style="--d1:' +
-    C[0] +
-    ";--d2:" +
-    C[1] +
-    ";--d3:" +
-    C[2] +
-    '">' +
+    '<div class="w26">' +
     '<div class="w26-bar"><button class="w26-b" data-a="wsDone" aria-label="Close">' +
     ICON.close +
     '</button><button class="w26-b" data-a="wsShare" data-id="' +

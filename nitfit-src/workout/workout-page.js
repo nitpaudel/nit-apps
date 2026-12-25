@@ -130,7 +130,7 @@ function workoutPageHtml(id) {
   const s = S.sessions[id];
   if (!s) return "";
   const kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
-    C = KIND_COLORS[kind] || AQUA,
+    C = WORK,
     D = summaryData(s),
     dt = noonOf(s.d),
     B = litBodies(s),
@@ -144,9 +144,7 @@ function workoutPageHtml(id) {
   const num = (l, v, u) => "<div><span>" + l + "</span><b>" + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>",
     list = D.ex.filter(x => (by[x.id] || []).length);
   let h =
-    '<div class="wl kd-' +
-    kind +
-    '" style="--d1:' +
+    '<div class="wl" style="--d1:' +
     C[0] +
     ";--d2:" +
     C[1] +
@@ -185,9 +183,7 @@ function workoutPageHtml(id) {
     const L = by[x.id].sort((a, b) => a.idx - b.idx),
       e = getEx(x.id) || {};
     h +=
-      '<button class="wl-x" data-a="n4exd" data-k="' +
-      kind +
-      '" data-i="' +
+      '<button class="wl-x" data-a="n4exd" data-k="l" data-i="' +
       esc(x.id) +
       '" data-x="' +
       esc(x.n) +

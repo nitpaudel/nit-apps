@@ -8,7 +8,7 @@ function dayPreviewHtml(dk) {
     lab = ssLabels(items),
     wk = programWeek(d),
     kind = kindOfDayKey(dk) || "chest",
-    C = KIND_COLORS[kind];
+    C = WORK;
   const mus = {};
   let sets = 0;
   items.forEach(it => {
@@ -21,7 +21,7 @@ function dayPreviewHtml(dk) {
     mine = act && act.dayKey === dk,
     art = dayPictureSrc(dk);
   const wd = new Date().toLocaleDateString("en-US", { weekday: "long" });
-  let h = '<div class="dp kd-' + kind + '" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
+  let h = '<div class="dp" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
   h +=
     '<div class="dp-nav"><button class="gl8 sm" data-a="pageBack" aria-label="Back">' +
     ICON.back +
@@ -91,9 +91,7 @@ function dayPreviewHtml(dk) {
   h += "</div>";
   // the button sits in the page (sticky), so it can never float up the middle of the page while scrolling
   h +=
-    '<div class="dp-go kd-' +
-    kind +
-    '">' +
+    '<div class="dp-go">' +
     (act
       ? mine
         ? '<button class="dp-btn" data-a="resume">Resume Workout</button>'

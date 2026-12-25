@@ -64,13 +64,8 @@ ACT.iwMenu = () => {
     (inEx ? row(ICON.swap, "Swap Exercise", "swapEx", d) + row(ICON.skip, "Skip Exercise", "iwSkip") : "") +
     row(TRUMP_CARD, "Trump Card", "iwTrump") +
     "</div>";
-  openSheet("", "", '<div class="iw-sheet iw8" style="' + dayColorVars(s) + '">' + h + "</div>", { ios: true, name: "iwmenu" });
+  openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
-const dayColorVars = s => {
-  const C = KIND_COLORS[exerciseKind(s, openExercise)];
-  return "--d1:" + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2];
-};
-
 // settings, in the same Apple style as the rest of the workout
 ACT.iwSetTog = el => {
   const k = el.dataset.k,
@@ -103,9 +98,7 @@ function pauseScreenHtml() {
     d = ' data-i="' + i + '"',
     t = hundredthsClock(elapsed(s));
   let h =
-    '<div class="pz-top"><button class="gl8 pz-go" style="--pzc:' +
-    (PAUSE_COLORS[exerciseKind(s, Math.max(0, Math.min(s.items.length - 1, i)))] || "#FFCC33") +
-    '" data-a="iwPzResume" aria-label="Resume workout">' +
+    '<div class="pz-top"><button class="gl8 pz-go" data-a="iwPzResume" aria-label="Resume workout">' +
     ICON.restart +
     '</button><div class="pz-t' +
     (t.length > 8 ? " lg" : "") +
@@ -131,7 +124,7 @@ function pauseScreenHtml() {
     '<button class="iw-sb" data-a="iwSettings">' +
     ICON.gear +
     "Settings</button></div>";
-  openSheet("", "", '<div class="iw-sheet iw8 pz" style="' + dayColorVars(s) + '">' + h + "</div>", { ios: true, name: "iwpause" });
+  openSheet("", "", '<div class="iw-sheet iw8 pz">' + h + "</div>", { ios: true, name: "iwpause" });
   tickPauseScreen();
 }
 function tickPauseScreen() {
@@ -164,9 +157,6 @@ ACT.iwPzResume = () => {
   if (PAGE) renderPage(true);
   else drawMiniPlayer();
 };
-
-// The pause card: the screen behind turns black and white; the resume arrow takes the day's colour
-const PAUSE_COLORS = { chest: "#FF375F", back: "#7D86FF", legs: "#FFCC33" };
 
 // Settings: things that change how a workout feels. The Reps in Reserve switch is gone (the colours always show).
 const WORKOUT_OPTIONS = [
@@ -212,10 +202,7 @@ ACT.iwSettings = () => {
       );
     }).join("") +
     "</div>";
-  openSheet("Settings", "", '<div class="iw-sheet iw8" style="' + (s ? dayColorVars(s) : "") + '">' + h + "</div>", {
-    ios: true,
-    name: "iwset",
-  });
+  openSheet("Settings", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwset" });
 };
 ACT.iwSetVol22 = el => {
   addEvent("settings.upserted", { vol: +el.dataset.v });

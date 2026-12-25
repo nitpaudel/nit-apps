@@ -43,7 +43,7 @@ function buildExercisePage(key) {
     k = m[2] === "t" ? null : m[2],
     RK = ["D", "W", "M", "6M", "Y"];
   const ex = getEx(exId) || { n: exId },
-    C = k ? PAGE_COLORS[k] || KIND_COLORS[k] || AQUA : AQUA,
+    C = k ? PAGE_COLORS[k] || AQUA : AQUA,
     T = isoDate(new Date());
   const H = oneRowPerDay(workoutsOfExercise(exId))
       .map(x => ({ d: x.d, n: x.n, sets: x.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })) }))
@@ -232,42 +232,6 @@ ACT.openEx = el => {
 };
 
 // Records: its own page, in the day colour (teal from the Exercises page)
-function recordsOf(H, bw) {
-  let hv = null,
-    mr = null,
-    e1 = null,
-    vol = null,
-    ms = null,
-    mrw = null,
-    run = -1;
-  const byR = {},
-    tl = [];
-  H.forEach(x => {
-    let v = 0,
-      rw = 0;
-    x.sets.forEach(y => {
-      const kg = y.kg || 0,
-        r = y.reps || 0;
-      if (!hv || kg > hv.kg || (kg === hv.kg && r > hv.reps)) hv = { kg, reps: r, d: x.d };
-      if (!mr || r > mr.reps || (r === mr.reps && kg > mr.kg)) mr = { kg, reps: r, d: x.d };
-      const e = bw ? r : estimatedMax(kg, r);
-      if (!e1 || e > e1.v) e1 = { v: e, kg, reps: r, d: x.d };
-      v += kg * r;
-      rw += r;
-      if (r >= 1 && r <= 20 && (!byR[r] || kg > byR[r].kg)) byR[r] = { kg, d: x.d };
-    });
-    if (!vol || v > vol.v) vol = { v, d: x.d };
-    if (!ms || x.sets.length > ms.v) ms = { v: x.sets.length, d: x.d };
-    if (!mrw || rw > mrw.v) mrw = { v: rw, d: x.d };
-    const t = bw ? Math.max(...x.sets.map(z => z.reps)) : Math.max(...x.sets.map(z => z.kg || 0));
-    if (t > run) {
-      tl.push({ d: x.d, v: t, up: run < 0 ? null : t - run });
-      run = t;
-    }
-  });
-  return { hv, mr, e1, vol, ms, mrw, byR, tl };
-}
-
 const exercisePageKind = (exId, k) => "n4h_" + exId + "__" + (k || "t");
 ACT.iwHist = el => {
   const s = activeSession();
@@ -276,7 +240,7 @@ ACT.iwHist = el => {
     it = s.items[i];
   closeSheet();
   haptic();
-  openPage({ kind: exercisePageKind(it.ex, exerciseKind(s, i)) });
+  openPage({ kind: exercisePageKind(it.ex, "l") });
 };
 ACT.n4exd = el => {
   const nm = el.dataset.x,
@@ -287,41 +251,3 @@ ACT.n4exd = el => {
   haptic();
   openPage({ kind: exercisePageKind(id, toneForExercise(el)) });
 }; // rows give the id, so any exercise in the log opens, his own ones too
-
-// Records: your PR and the day you set it, on a card
-ACT.iwRec = el => {
-  const s = activeSession();
-  if (!s) return;
-  const i = +el.dataset.i,
-    it = s.items[i],
-    ex = getEx(it.ex) || { n: it.ex },
-    bw = ex.eq === "bw",
-    C = KIND_COLORS[exerciseKind(s, i)] || AQUA,
-    H = workoutsOfExercise(it.ex);
-  let h = '<div class="iw-sheet r22" style="--c1:' + C[0] + ";--c2:" + C[1] + '">';
-  if (!H.length) h += '<p class="r22-no">No PR yet. Your first workout sets it.</p>';
-  else {
-    const S2 = recordsOf(H, bw),
-      pr = bw ? S2.mr : S2.hv,
-      t = noonOf(pr.d);
-    const day =
-      WEEKDAY_NAMES[t.getDay()] +
-      ", " +
-      t.getDate() +
-      " " +
-      MONTHS[t.getMonth()] +
-      (t.getFullYear() !== new Date().getFullYear() ? " " + t.getFullYear() : "");
-    h +=
-      '<div class="r21-c"><span class="r21-k">PR</span><b class="r21-v">' +
-      (bw ? pr.reps + "<small> reps</small>" : fmtKg(pr.kg) + "<small> kg</small><u>×</u>" + pr.reps + "<small> reps</small>") +
-      "</b>" +
-      '<div class="r21-d">' +
-      dateTile(pr.d) +
-      "<span><b>" +
-      day +
-      "</b><i>" +
-      daysAgoText(pr.d).replace(/^./, c => c.toUpperCase()) +
-      "</i></span></div></div>";
-  }
-  openSheet("Records", shortName(ex.n || "", 30), h + "</div>", { ios: true, name: "iwrecs" });
-};

@@ -46,7 +46,7 @@
   width: 22px;
   height: 22px;
   flex: none;
-  color: var(--d1, #fff);
+  color: var(--work);
 }
 .iw-mr b {
   font-weight: 400;
@@ -93,7 +93,7 @@
   transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.2, 1);
 }
 .tg8.on {
-  background: var(--d2, #30d158);
+  background: var(--work);
 }
 .tg8.on i {
   transform: translateX(20px);
@@ -256,7 +256,7 @@ body.pzgray #scrim.on {
 }
 
 .pz-go {
-  color: var(--pzc, #ffcc33) !important;
+  color: var(--work) !important;
 }
 .pz-go svg {
   width: 27px !important;

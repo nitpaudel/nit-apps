@@ -137,17 +137,15 @@ const headFigure = (w, s) => {
 const coolDownFigure = s => headFigure("c", s);
 const warmUpFigure = s => headFigure("w", s);
 
-// warm-up and cool-down pages: every move has its own figure, in the day colour
-function phaseHtml(s, w, kind) {
+// warm-up and cool-down pages: every move has its own figure
+function phaseHtml(s, w) {
   const P = PHASES[w],
     L = phaseMoves(s, w),
     done = fixDone(s, w, L.length),
     n = done.filter(Boolean).length,
     cool = w === "c";
   let h =
-    '<div class="iw-mc kd-' +
-    (kind || exerciseKind(s, 0)) +
-    " iw-ph" +
+    '<div class="iw-mc iw-ph' +
     (cool ? " cool" : "") +
     '"><div class="phic">' +
     (cool ? coolDownFigure(s) : warmUpFigure(s)) +
@@ -159,7 +157,7 @@ function phaseHtml(s, w, kind) {
     '</h2><span class="ps">' +
     (n ? n + " of " + L.length + " done" : P.sub) +
     "</span></div></div>";
-  h += '<div class="iw-pages one" id="iwpages"><section class="iw-page"><div class="iw-list">';
+  h += '<section class="iw-page"><div class="iw-list">';
   L.forEach((m, k) => {
     const f = moveFigure(m[0]);
     h +=
@@ -182,7 +180,7 @@ function phaseHtml(s, w, kind) {
       ICON.tick +
       "</span></button></div>";
   });
-  h += "</div></section></div>";
+  h += "</div></section>";
   return h;
 }
 

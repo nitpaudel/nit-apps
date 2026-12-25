@@ -552,7 +552,7 @@
   border-radius: 0;
   background: none !important;
   box-shadow: none !important;
-  color: var(--d1);
+  color: #fff;
 }
 .iw-row.ph.done .pf {
   opacity: 0.45;

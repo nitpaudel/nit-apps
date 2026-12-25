@@ -1,5 +1,7 @@
 // A page keeps the colour of the card he came from, through every level.
 
+// the workout orange, set in styles/colors.css
+const WORK = ["var(--work)", "var(--work)", "var(--work-track)"];
 const AQUA = ["#5DE0E6", "#00BFCE", "#00474D"];
 const kindOfDayKey = dk =>
   (dk || "").startsWith("chest") ? "chest" : (dk || "").startsWith("back") ? "back" : (dk || "").startsWith("legs") ? "legs" : null;
@@ -13,8 +15,8 @@ const toneForExercise = el => toneOf(PAGE) || toneFromProfile || el.dataset.k ||
 // A page keeps the colour of the card you came from, through every level
 // A tone is one letter on PAGE: w orange (Training score), l orange too (Workouts), s violet, x aqua, m muscles and k Scale weight (the same rose), p champagne, b peach (Weigh-in). A card tapped inside a page is a new door.
 const TONES = {
-  w: ["#FF5A00", "#FF5A00", "#451D0A"],
-  l: ["#FF5A00", "#FF5A00", "#451D0A"],
+  w: WORK,
+  l: WORK,
   s: ["#A98BFF", "#8F6BFF", "#2C2446"],
   x: ["#35D0E6", "#1FB9D0", "#0F3A41"],
   m: ["#FF6482", "#F4456A", "#4A1D28"],

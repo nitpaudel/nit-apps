@@ -1,20 +1,13 @@
 // The open workout: one page per exercise with its picture, sets and buttons. workoutHtml() draws it, exerciseHtml() one exercise.
 
-// Muscle card with only the main muscle lit, sets with kg, reps and reps in reserve, drop sets joined
-// by a line, a strength page you swipe to, a training score ring, a floating bar at the bottom, and a
-// tap-to-load bar and plates for chest exercises. All saving still goes through the same events.
-const KIND_COLORS = {
-  chest: ["#FF7A9A", "#FF2D5A", "#5C1024"],
-  back: ["#A99BFF", "#6A58FF", "#2A2366"],
-  legs: ["#FFC75A", "#FF9500", "#5E3606"],
-};
+// All saving goes through the same events as everything else (addEvent).
 
 // the big picture of an exercise: the muscles it hits, lit on the body
 const heroPicture = id => (FOCUS[id] ? "pictures/exercises/" + id + ".webp" : exThumbSrc(id));
 const rirText = v => (v == null ? "" : v <= 0 ? "F" : v >= 6 ? "6+" : String(v));
 const rirClass = v => (v == null ? "" : v <= 1 ? "rr" : v <= 4 ? "ry" : "rg");
 const estimatedMax = (kg, reps) => (kg || 0) * (1 + reps / 30);
-function smallRing(sz, w, fr, C) {
+function smallRing(sz, w, fr) {
   const r = (sz - w) / 2,
     L = 2 * Math.PI * r,
     c = sz / 2;
@@ -30,7 +23,7 @@ function smallRing(sz, w, fr, C) {
     '" r="' +
     r +
     '" fill="none" stroke="' +
-    C[2] +
+    "var(--work-track)" +
     '" stroke-width="' +
     w +
     '"/>' +
@@ -41,7 +34,7 @@ function smallRing(sz, w, fr, C) {
     '" r="' +
     r +
     '" fill="none" stroke="' +
-    C[1] +
+    "var(--work)" +
     '" stroke-width="' +
     w +
     '" stroke-linecap="round" stroke-dasharray="' +
@@ -60,8 +53,7 @@ function exerciseScore(s) {
     done = sessionSets(s.id).length;
   return plan ? Math.min(1, done / plan) : 0;
 }
-let exercisePart = 0,
-  lastSetTap = { k: null, t: 0 },
+let lastSetTap = { k: null, t: 0 },
   flipDirection = 0;
 
 // the set to log next: a planned drop after a logged set comes first, then the first set not logged
@@ -107,8 +99,7 @@ function bestMark(s, i, R) {
   }
   return null;
 }
-function exerciseHtml(s, i, kind) {
-  kind = kind || exerciseKind(s, i);
+function exerciseHtml(s, i) {
   const it = s.items[i],
     R = rowsFor(s, i);
   if (!R) return "";
@@ -119,59 +110,43 @@ function exerciseHtml(s, i, kind) {
     rirOn = setOn("rirTrack"),
     cur = currentSet(s, i),
     ast = bestMark(s, i, R);
-  if (0) {
-    const L = LOADABLE_EXERCISES[it.ex],
-      kind = loadKindOf(ex);
-    if (L && L.sid === s.id && kind) {
-      const tot = kind === "db" ? L.db : kind === "stack" ? L.st : (L.bar || 0) + sumOf(L.L) + sumOf(L.R);
-      if (tot != null)
-        R.rows.forEach((r, k) => {
-          const key = s.id + ":" + i + ":" + k;
-          if (R.logged[k] || (typedSets[key] && typedSets[key].kg != null && typedSets[key].kg !== "")) return;
-          (typedSets[key] = typedSets[key] || {}).kg = String(tot);
-        });
-    }
-  }
   const wk = s.id + ":" + i,
     warm = !!warmTicks[wk],
     wsets = !bw && R.rows[0] && R.rows[0].kg ? warmupSets(ex, R.rows[0].kg) : [],
     wl = warmLogged(s, it.ex);
+  const hasWarm = !!wsets.length && i < 3,
+    lt = lastWorkoutOf(it.ex),
+    best =
+      lt &&
+      heaviestSet(
+        lt.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })),
+        bw
+      );
+  // the card: where he is, the name (a tap opens Info), and what he did last time
   let h =
-    '<div class="iw-mc kd-' +
-    kind +
-    (flipDirection ? " in" + (flipDirection > 0 ? "r" : "l") : "") +
-    '"><img src="' +
+    '<div class="iw-mc"><img src="' +
     heroPicture(it.ex) +
     '" alt="" loading="eager" decoding="sync" fetchpriority="high" onerror="this.onerror=null;this.src=\'' +
     exThumbSrc(it.ex) +
-    '\'"><div class="tx">' +
-    '<button class="no" data-a="iwList">' +
+    '\'"><div class="tx"><button class="no" data-a="iwList">' +
     (lab ? "<b>" + lab + "</b>Superset" : i + 1 + " of " + s.items.length) +
-    "</button>" +
-    "<h2>" +
-    esc(ex.n) +
-    '</h2><span class="ps">' +
-    it.n +
-    " set" +
-    (it.n === 1 ? "" : "s") +
-    "</span></div></div>";
-  h +=
-    '<div class="iw-chips8"><button data-a="infoSheet" data-ex="' +
+    '</button><button class="nm" data-a="infoSheet" data-ex="' +
     it.ex +
-    '">' +
-    ICON.info +
-    "Info</button>" +
-    (wsets.length && i < 3
-      ? '<button class="' + (warm ? "on" : "") + '" data-a="warm" data-i="' + i + '">' + ICON.flame + "Warm Up</button>"
-      : "") +
-    chipRow(s, i, it) +
-    "</div>";
-  if (it.tip)
-    h +=
-      '<div class="iw-tip" style="margin:10px 16px 0;padding:10px 12px;border-radius:12px;background:#1C1C1E;font-size:14px;line-height:1.35">' +
-      esc(it.tip) +
-      "</div>";
-  h += '<div class="iw-pages" id="iwpages"><section class="iw-page" aria-label="Sets"><div class="iw-list">';
+    '" aria-label="Info: ' +
+    esc(ex.n) +
+    '"><h2>' +
+    esc(ex.n) +
+    "</h2></button>" +
+    (best
+      ? '<span class="ps">Last time</span><b class="lt">' +
+        (bw ? "" : fmtKg(best.kg) + "<small>kg</small> × ") +
+        best.reps +
+        (bw ? "<small>reps</small>" : "") +
+        "</b>"
+      : '<span class="ps">First time</span><b class="lt">' + it.n + " set" + (it.n === 1 ? "" : "s") + "</b>") +
+    "</div></div>" +
+    chipRow(s, i, it);
+  h += '<section class="iw-page" aria-label="Sets"><div class="iw-list">';
   if (warm && wsets.length) h += '<div class="iw-wsep top"><span>Warm-up</span></div>';
   if (warm)
     wsets.forEach((w, k) => {
@@ -318,24 +293,27 @@ function exerciseHtml(s, i, kind) {
         "</span></button></div>";
     });
   });
-  h += '<button class="iw-add" data-a="addSet" data-i="' + i + '">' + ICON.plus + "Add Set</button>";
-  h += "</div>";
-  h += '</section><section class="iw-page" aria-label="Strength">' + strengthHtml(s, it, ex) + "</section></div>";
   h +=
-    '<div class="iw-dots" id="iwdots">' +
-    [0, 1]
-      .map(
-        k =>
-          '<button data-a="iwPg" data-pg="' +
-          k +
-          '" class="' +
-          (k === exercisePart ? "on" : "") +
-          '" aria-label="' +
-          (k ? "Strength" : "Sets") +
-          '"><i></i></button>'
-      )
-      .join("") +
-    "</div>";
+    '<div class="iw-foot"><button class="iw-add" data-a="addSet" data-i="' +
+    i +
+    '">' +
+    ICON.plus +
+    "Add set</button>" +
+    (hasWarm
+      ? '<button class="iw-wu' +
+        (warm ? " on" : "") +
+        '" data-a="warm" data-i="' +
+        i +
+        '" aria-pressed="' +
+        warm +
+        '">' +
+        ICON.flame +
+        "Warm-up</button>"
+      : "") +
+    "</div></div></section>" +
+    '<section class="iw-page" aria-label="Strength">' +
+    strengthHtml(s, it, ex) +
+    "</section>";
   return h;
 }
 function bindExercisePage() {
@@ -343,16 +321,6 @@ function bindExercisePage() {
   flipDirection = 0;
   swipeExercises();
   bindStrengthGlide();
-  const p = $("#iwpages");
-  if (!p) return;
-  p.scrollLeft = exercisePart * p.clientWidth;
-  p.onscroll = () => {
-    const k = Math.round(p.scrollLeft / p.clientWidth);
-    if (k !== exercisePart) {
-      exercisePart = k;
-      $$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === k));
-    }
-  };
 }
 
 // swipe left or right anywhere outside the sets to flip to the next or the last exercise, any time
@@ -380,12 +348,6 @@ ACT.iwSkip = () => {
     true
   );
 })();
-ACT.iwPg = el => {
-  exercisePart = +el.dataset.pg;
-  const p = $("#iwpages");
-  if (p) p.scrollTo({ left: p.clientWidth * exercisePart, behavior: "smooth" });
-  $$("#iwdots [data-pg]").forEach(b => b.classList.toggle("on", +b.dataset.pg === exercisePart));
-};
 ACT.iwWhy = el => {
   haptic();
   toast(el.dataset.w);
@@ -406,16 +368,14 @@ function workoutHtml() {
   const s = activeSession();
   openExercise = pickOpenExercise(s);
   preloadPictures(s);
-  const kind = exerciseKind(s, openExercise),
-    C = KIND_COLORS[kind],
-    P = pauseOf(s),
+  const P = pauseOf(s),
     sc = exerciseScore(s);
-  let h = '<div class="iw" style="--d1:' + C[0] + ";--d2:" + C[1] + ";--d3:" + C[2] + '">';
+  let h = '<div class="iw">';
   h +=
     '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' +
     Math.round(sc * 100) +
     '">' +
-    smallRing(44, 8, sc, C) +
+    smallRing(44, 9.6, sc) +
     "</span>" +
     '<button class="iw-mn" data-a="iwMenu" aria-label="More">' +
     ICON.menu +
@@ -423,8 +383,8 @@ function workoutHtml() {
   const dir = flipDirection;
   flipDirection = 0;
   h += '<div class="iw-sw' + (dir ? " in" + (dir > 0 ? "r" : "l") : "") + '" id="iwsw">';
-  if (openExercise === s.items.length || openExercise === -1) h += phaseHtml(s, openExercise === -1 ? "w" : "c", kind);
-  else h += exerciseHtml(s, openExercise, kind);
+  if (openExercise === s.items.length || openExercise === -1) h += phaseHtml(s, openExercise === -1 ? "w" : "c");
+  else h += exerciseHtml(s, openExercise);
   h += "</div>";
   const endP = openExercise >= s.items.length;
   h +=
@@ -485,7 +445,7 @@ function swipeExercises() {
       x0 = null;
       mv = false;
       dead = false;
-      if (e.touches.length > 1 || openSheetName || setPad || t.closest(".iw-chips8,#sch,.iw-bar,#iwfix,input,textarea")) return;
+      if (e.touches.length > 1 || openSheetName || setPad || t.closest("#sch,.iw-bar,#iwfix,input,textarea")) return;
       x0 = lx = e.touches[0].clientX;
       y0 = e.touches[0].clientY;
       t0 = lt = Date.now();
@@ -555,14 +515,13 @@ function flipExercise(dir) {
     return;
   }
   resumeIfPaused(s);
-  exercisePart = 0;
   flipDirection = dir;
   $("#page").scrollTop = 0;
   ACT.goEx({ dataset: { i: String(n) } });
   flipDirection = 0;
 }
 
-// the bar and its dots live outside the page, so nothing on the page can move them off the bottom
+// the bar lives outside the page, so nothing on the page can move it off the bottom
 function moveBarOutside() {
   let f = document.getElementById("iwfix");
   const pg = document.getElementById("page"),
@@ -577,14 +536,8 @@ function moveBarOutside() {
     f.id = "iwfix";
     document.body.appendChild(f);
   }
-  f.setAttribute("style", w.getAttribute("style") || "");
-  const bar = pg.querySelector("#iwbar"),
-    dots = pg.querySelector("#iwdots");
-  if (bar || dots) {
-    f.innerHTML = "";
-    if (bar) f.appendChild(bar);
-    if (dots) f.appendChild(dots);
-  }
+  const bar = pg.querySelector("#iwbar");
+  if (bar) f.replaceChildren(bar);
 }
 
 // the big muscle pictures of today's workout load once, up front
@@ -647,7 +600,7 @@ document.addEventListener(
   true
 );
 
-// A set ticked: the circle pops and a ring of the day colour ripples out
+// A set ticked: the circle pops and a ring ripples out
 function popTick(b) {
   if (!b) return;
   b.classList.remove("pop");
@@ -681,6 +634,5 @@ function pickOpenExercise(s) {
 ACT.iwGo = el => {
   closeSheet();
   resumeIfPaused(activeSession());
-  exercisePart = 0;
   ACT.goEx(el);
 };
