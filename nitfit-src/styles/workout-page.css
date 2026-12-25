@@ -354,6 +354,7 @@
   margin-left: 1px;
   font: 600 12px var(--iwr);
   color: rgba(235, 235, 245, 0.6);
+  text-transform: uppercase;
 }
 .wl-ss span {
   display: block;
