@@ -77,6 +77,18 @@
   outline: 2px solid var(--work);
   outline-offset: 2px;
 }
+/* the days that wait are the same orange with the light turned down, so today stands out */
+.w7-c:not(.w7-rest)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--work-card-low);
+  transition: opacity 0.42s ease;
+}
+.w7-c.w7-open::before {
+  opacity: 0;
+}
 /* a thin light edge on top, so cards of one colour stay apart */
 .w7-c::after {
   content: "";
@@ -157,19 +169,20 @@
   transition-delay: 0.05s;
 }
 
-/* the body fades out softly, never a hard edge (the leg pictures carry their own soft waist) */
+/* the whole body, both arms, inside the card: it only fades out at the bottom, never a hard edge (the leg pictures
+   carry their own soft waist) */
 img.w7-art {
   position: absolute;
-  right: -128px;
-  top: -10px;
-  height: 555px;
+  right: 8px;
+  top: -4px;
+  height: 388px;
   width: auto;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 43%, transparent 59%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 43%, transparent 59%);
+  -webkit-mask-image: linear-gradient(180deg, #000 58%, transparent 79%);
+  mask-image: linear-gradient(180deg, #000 58%, transparent 79%);
 }
 img.w7-art.w7-artl {
-  right: -20px;
+  right: 6px;
   top: -30px;
   height: 560px;
   -webkit-mask-image: linear-gradient(180deg, transparent 5%, #000 23%, #000 46%, transparent 62%);

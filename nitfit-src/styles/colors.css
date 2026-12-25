@@ -2,12 +2,37 @@
 /* glass on every floating button: clear (almost no blur), a light rim at the top left, and it swells when touched */
 /* Speeds measured from Apple Fitness. --spr is Apple's sheet spring (critically damped, response .345 s), --pop the livelier one of the menu */
 :root {
-  /* THE ORANGE OF THE WORKOUT PART. Everything orange in the app comes from these four lines and nowhere else */
+  /* THE ORANGE OF THE WORKOUT PART. Everything orange in the app comes from these lines and nowhere else */
   --work: #ff5a00; /* ring, clock, ticks, buttons, graph, Training score */
   --on-work: #000; /* a tick or a word on that orange */
   --work-track: #451d0a; /* the empty part of a ring: a deep dark orange, because a plain mix with grey turns brown */
-  /* a workout card: the same soft light as the cards on Home (more-cards and dashboard use it in grey), only in orange */
-  --work-card: radial-gradient(130% 130% at 100% 0, #c2500b 0%, #a24106 34%, #803003 72%);
+  /* a workout card: one even light over the whole card, from orange at the top to almost black at the bottom. The steps are
+     this close because a plain fade from orange to black goes through brown. -low is the same light turned down, for the
+     days that wait */
+  --work-card: linear-gradient(
+    200deg,
+    #df5100 0%,
+    #bd4100 12%,
+    #9f3500 25%,
+    #842900 38%,
+    #6b1f00 50%,
+    #531500 62%,
+    #3d0c00 75%,
+    #280500 88%,
+    #160100 100%
+  );
+  --work-card-low: linear-gradient(
+    200deg,
+    #8d3000 0%,
+    #7c2800 12%,
+    #6c2100 25%,
+    #5c1b00 38%,
+    #4d1400 50%,
+    #3e0e00 62%,
+    #300800 75%,
+    #220400 88%,
+    #150200 100%
+  );
   --grey-card: radial-gradient(130% 130% at 100% 0, #262628 0%, #212123 34%, #1c1c1e 72%);
   --text: #f2f2f2;
   --text2: #a1a1a6;
