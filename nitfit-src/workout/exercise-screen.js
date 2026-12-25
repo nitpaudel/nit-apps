@@ -6,7 +6,6 @@
 const heroPicture = id => (FOCUS[id] ? "pictures/exercises/" + id + ".webp" : exThumbSrc(id));
 const rirText = v => (v == null ? "" : v <= 0 ? "F" : v >= 6 ? "6+" : String(v));
 const rirClass = v => (v == null ? "" : v <= 1 ? "rr" : v <= 4 ? "ry" : "rg");
-const estimatedMax = (kg, reps) => (kg || 0) * (1 + reps / 30);
 function smallRing(sz, w, fr) {
   const r = (sz - w) / 2,
     L = 2 * Math.PI * r,

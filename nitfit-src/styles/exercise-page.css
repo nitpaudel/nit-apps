@@ -129,7 +129,7 @@
 }
 
 .gl8,
-.ib:not(.plain):not(.inv):not(.kebab),
+.ib:not(.plain),
 .n4-circ,
 #sheet .shd .ib,
 .iw-mn,

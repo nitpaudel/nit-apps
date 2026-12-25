@@ -1,7 +1,6 @@
 /* The Workout tab: the wallet of day cards. Drawn by workout/workout-tab.js */
 /* the wallet: seven day cards; the open one shows whole, the rest peek */
 .w7x {
-  --blue: var(--work);
   padding-bottom: 128px;
   position: relative;
   overflow: hidden;

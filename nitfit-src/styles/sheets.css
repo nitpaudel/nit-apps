@@ -176,8 +176,7 @@
 .opt.red b {
   color: var(--red);
 }
-.opt.red .oi,
-.opt.o-red .oi {
+.opt.red .oi {
   color: var(--red);
 }
 .opt .pill-btn,
@@ -194,9 +193,6 @@
 }
 .opt .chev {
   margin-left: auto;
-}
-.opt.o-red b {
-  color: var(--red);
 }
 
 .card .opt {

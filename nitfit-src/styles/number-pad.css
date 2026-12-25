@@ -342,9 +342,7 @@ body.gpon .sheet .sbody {
 }
 
 body.kpon .iw-bar,
-body.kpon .iw-dots,
-body.gpon .iw-bar,
-body.gpon .iw-dots {
+body.gpon .iw-bar {
   display: none;
 }
 

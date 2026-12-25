@@ -112,15 +112,6 @@
   padding-top: 1px;
 }
 
-.lt9-hd .dt-t {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
-}
-.lt9-hd .dt-t b {
-  font-size: 26px;
-}
-
 /* stacks like iPhone notifications */
 .ns-g {
   position: relative;
@@ -217,10 +208,4 @@
 .ns-less svg {
   width: 15px;
   height: 15px;
-}
-
-.r21-d .dt-t {
-  width: 46px;
-  height: 46px;
-  flex: none;
 }
