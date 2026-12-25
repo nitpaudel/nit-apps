@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.59";
+const APP_VERSION = "15.60";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -20300,11 +20300,11 @@ BAND_GIVES.length +
 "</small></b></div>" +
 '<div class="n6-hw b-say"><p>' +
 [
-"Google lets NitFit read these straight from your account after you sign in. That link still has to be finished and tried with a real band.",
+"Google lets NitFit read these from your account after you sign in. You sign in again often, about once an hour while you use the page. That link still has to be finished and tried with a real band.",
 "Garmin gives you a personal key for your own numbers. NitFit needs a small helper on the internet to use it, and that still has to be built. The key runs out after a year at the latest.",
 ][g] +
 "</p></div>" +
-group("Can come in by themselves", "in") +
+group("Can come in", "in") +
 group("NitFit works these out", "own") +
 group("Not sure yet", "ask") +
 group("Stay in the band's own app", "app") +
