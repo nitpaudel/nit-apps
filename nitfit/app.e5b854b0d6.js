@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.58";
+const APP_VERSION = "15.59";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -13837,25 +13837,15 @@ const abs = planFor(k).some(it => ["Abs", "Obliques"].includes(tagsOf(it.ex)[0])
 return key + (abs && (key === "chest" || key === "legsA") ? "-abs" : "");
 }
 const dayPictureSrc = k => "pictures/workout-cards/" + dayPictureName(k) + ".webp";
-const MOON_ICON =
-'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 14.6A8 8 0 1 1 9.4 4.5a6.4 6.4 0 0 0 10.1 10.1z" fill="currentColor"/></svg>';
 const CALENDAR_ICON =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.7" y="4.9" width="16.6" height="15.2" rx="3"/><path d="M3.7 9.6h16.6M8 3.2v3.2M16 3.2v3.2"/><g fill="currentColor" stroke="none"><circle cx="8.2" cy="13.2" r="1"/><circle cx="12" cy="13.2" r="1"/><circle cx="15.8" cy="13.2" r="1"/><circle cx="8.2" cy="16.6" r="1"/><circle cx="12" cy="16.6" r="1"/></g></svg>';
 const ADD_ICON =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 4.8v14.4M4.8 12h14.4"/></svg>';
-const SUNRISE_ICON =
-'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 9.6a5 5 0 0 0-5 5h10a5 5 0 0 0-5-5z" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 17.6h18M6 20.4h12M12 3.4v2.8M4.6 8.4l1.9 1.6M19.4 8.4l-1.9 1.6"/></g></svg>';
-const SUN_ICON =
-'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="currentColor"/><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 2.6v2.4M12 19v2.4M2.6 12H5M19 12h2.4M5.4 5.4l1.7 1.7M16.9 16.9l1.7 1.7M5.4 18.6l1.7-1.7M16.9 7.1l1.7-1.7"/></g></svg>';
-function restDayIcon() {
-const h = new Date().getHours();
-return h >= 5 && h < 12 ? ["sunrise", SUNRISE_ICON] : h >= 12 && h < 18 ? ["sun", SUN_ICON] : ["moon", MOON_ICON];
-}
 const dayPictures = [];
 let dayPicturesWarm = 0;
 function warmDayPictures() {
 if (dayPicturesWarm++) return;
-["back", "chest", "chest-abs", "legsA", "legsA-abs", "legsB"].forEach(n => {
+["back", "chest", "chest-abs", "legsA", "legsA-abs", "legsB", "rest"].forEach(n => {
 const im = new Image();
 im.src = "pictures/workout-cards/" + n + ".webp";
 dayPictures.push(im);
@@ -13934,18 +13924,15 @@ else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + 
 else
 btn =
 '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + ICON.plus + "</i>Empty workout</button>";
-const art = c.k
-? '<div class="w7-glow"></div><img class="w7-art' +
+const art =
+(c.k ? '<div class="w7-glow"></div>' : "") +
+'<img class="w7-art' +
 (dayPictureName(c.k).startsWith("legs") ? " w7-artl" : "") +
 '" alt="" decoding="' +
 (i === openDayCard ? "sync" : "async") +
 '" src="' +
 dayPictureSrc(c.k) +
-'">'
-: (() => {
-const r = restDayIcon();
-return '<i class="w7-moon w7-' + r[0] + '">' + r[1] + "</i>";
-})();
+'">';
 return (
 '<div class="w7-c w7-' +
 c.kind +
@@ -13956,7 +13943,6 @@ i +
 ' role="button" tabindex="0" aria-label="' +
 esc(c.title + ", " + c.when) +
 '">' +
-'<div class="w7-sheen"></div>' +
 art +
 '<div class="w7-fade"></div>' +
 '<div class="w7-top"><span class="w7-name">' +

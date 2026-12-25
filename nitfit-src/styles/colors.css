@@ -141,16 +141,18 @@
 
 /* THE THREE DAYS: purple for the back, maroon for the chest, yellow for the legs. A day card has the class, everything inside a
    workout gets it from <body data-work>, set by colorTheDay() in home/page-colors.js.
-   --day-shut and --day-open are the day card closed and open, --day-light the light behind the cards, --work-card the card of an
-   exercise. Those four have many steps, because a plain fade from a colour to black turns brown or grey */
+   --day-card is the day card, open and closed alike, --day-light the light behind the cards, --work-card the card of an
+   exercise. The light of the day cards comes softly from the top
+   right, like on the cards of Home: the day's own colour, only lighter. Never white (it washes the colour out) and never down to
+   black (yellow turns brown) */
 .w7-back,
 [data-work="back"] {
   --work: #a192ff;
   --on-work: #000;
   --work-track: #262048;
   --day-light: 98 86 255;
-  --day-shut: linear-gradient(160deg, #3a3394 0%, #15113f 100%);
-  --day-open: radial-gradient(130% 110% at 0% 0%, #5a50e6 0%, #3a3394 38%, #1a1650 72%, #0e0b30 100%);
+  --day-card: radial-gradient(480px 410px at 100% 0, #6a60ee 0%, #5148c4 24%, #3b3499 50%, #2a2574 76%, #1d1955 100%);
+  --day-end: #1d1955;
   --work-card: linear-gradient(200deg, #5f55ea 0%, #4139a8 25%, #28236f 50%, #15123f 75%, #080618 100%);
 }
 .w7-chest,
@@ -159,8 +161,8 @@
   --on-work: #fff;
   --work-track: #45131d;
   --day-light: 232 40 96;
-  --day-shut: linear-gradient(160deg, #6e1634 0%, #2a0612 100%);
-  --day-open: radial-gradient(130% 110% at 0% 0%, #b82a57 0%, #741636 40%, #360919 74%, #1c040c 100%);
+  --day-card: radial-gradient(480px 410px at 100% 0, #c93463 0%, #a02850 24%, #7a1c3d 50%, #59132c 76%, #3f0c1e 100%);
+  --day-end: #3f0c1e;
   --work-card: linear-gradient(200deg, #bd2b59 0%, #851b3e 25%, #571028 50%, #2f0815 75%, #120207 100%);
 }
 .w7-legs,
@@ -169,14 +171,14 @@
   --on-work: #000;
   --work-track: #40300a;
   --day-light: 240 176 30;
-  --day-shut: linear-gradient(160deg, #ba7f10 0%, #4e3004 100%);
-  --day-open: radial-gradient(130% 110% at 0% 0%, #f8ba22 0%, #cc8a10 38%, #764906 72%, #3a2203 100%);
+  --day-card: radial-gradient(480px 410px at 100% 0, #ffc83a 0%, #eeb021 24%, #d39512 50%, #b57b0a 76%, #946206 100%);
+  --day-end: #946206;
   --work-card: linear-gradient(200deg, #f4b01c 0%, #b67c0e 25%, #784f07 50%, #402903 75%, #170f01 100%);
 }
 .w7-rest {
-  --day-light: 150 150 160;
-  --day-shut: linear-gradient(160deg, #38383c 0%, #1c1c1f 100%);
-  --day-open: radial-gradient(130% 110% at 0% 0%, #56565e 0%, #38383c 40%, #222225 74%, #131315 100%);
+  --day-light: 150 156 172;
+  --day-card: radial-gradient(480px 410px at 100% 0, #8b909d 0%, #6b707c 24%, #4e525c 50%, #383b43 76%, #282a30 100%);
+  --day-end: #282a30;
 }
 
 /* EVERY COLOUR OF A CARD IS SET HERE, in the --c- lines. A page inside takes the colour of its card */

@@ -92,86 +92,57 @@
   color: #fff;
   -webkit-tap-highlight-color: transparent;
   will-change: transform;
-  background-color: #1c1c1e;
-  background-image: var(--day-shut);
-  background-size: 100% 104px;
-  background-repeat: no-repeat;
-}
-/* SPEED: the shadow a card throws on the one under it is a plain fade. Live shadows made the tab slow to open */
-.w7-c:not(.w7-open):not(.w7-last)::after {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.2) 0 1px,
-    rgba(255, 255, 255, 0.06) 1px,
-    rgba(255, 255, 255, 0) 26px,
-    transparent calc(54px - 20px),
-    rgba(0, 0, 0, 0.12) calc(54px - 11px),
-    rgba(0, 0, 0, 0.42) 54px
-  );
+  /* one light for the card, open and closed: nothing has to change colour while the cards move */
+  background: var(--day-card) 0 0 / 100% 330px no-repeat var(--day-end);
 }
 .w7-c:focus-visible {
   outline: 2px solid var(--work);
   outline-offset: 2px;
 }
+/* the top edge catches the light, most at the right where it comes from */
 .w7-c::before {
   content: "";
-  background: var(--day-open);
   position: absolute;
-  inset: 0 0 auto;
-  height: 330px;
+  inset: 0;
   border-radius: inherit;
-  opacity: 0;
-  transition: opacity 0.24s ease 0.18s;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.24)) 0 0 / 100% 1px no-repeat;
   pointer-events: none;
 }
-.w7-c.w7-open::before {
-  opacity: 1;
-  transition: opacity 0.08s linear;
-}
+/* SPEED: the shadow a card throws on the one under it is a plain fade. Live shadows made the tab slow to open.
+   On a card that closes it comes once the cards have met, or it would draw a dark line across the open part */
 .w7-c::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.2) 0 1px,
-    rgba(255, 255, 255, 0.06) 1px,
-    rgba(255, 255, 255, 0) 30%,
-    rgba(0, 0, 0, 0) 70%,
-    rgba(0, 0, 0, 0.22)
-  );
+  background: linear-gradient(180deg, transparent 36px, rgba(0, 0, 0, 0.1) 45px, rgba(0, 0, 0, 0.34) 54px);
+  transition: opacity 0.2s ease 0.24s;
   pointer-events: none;
 }
-/* a card under another one keeps its picture, title and button until it is covered; the last card has none on top */
+.w7-c.w7-open::after,
+.w7-c.w7-last::after {
+  opacity: 0;
+  transition: opacity 0.12s linear;
+}
+/* The body, the title and the button fade away at the start of closing, before the next card reaches them, so a head is
+   never seen cut. 0.01 and not 0: the phone keeps them drawn, and the card opens without a wait */
 .w7-c .w7-glow,
 .w7-c img.w7-art,
-.w7-c .w7-moon,
 .w7-c .w7-t,
 .w7-c .w7-sub,
 .w7-c .w7-btns,
 .w7-c .w7-fade {
   opacity: 0.01;
-  transition: opacity 0s 0.42s;
-}
-.w7-c.w7-last .w7-glow,
-.w7-c.w7-last img.w7-art,
-.w7-c.w7-last .w7-moon,
-.w7-c.w7-last .w7-t,
-.w7-c.w7-last .w7-sub,
-.w7-c.w7-last .w7-btns,
-.w7-c.w7-last .w7-fade {
-  transition: opacity 0.2s ease;
+  transition: opacity 0.13s ease-out;
 }
 .w7-c.w7-open .w7-glow,
 .w7-c.w7-open img.w7-art,
-.w7-c.w7-open .w7-moon,
 .w7-c.w7-open .w7-t,
 .w7-c.w7-open .w7-sub,
 .w7-c.w7-open .w7-btns,
 .w7-c.w7-open .w7-fade {
   opacity: 1;
-  transition: none;
+  transition: opacity 0.26s ease-out 0.05s;
 }
 .w7-c:not(.w7-open) .w7-btns {
   pointer-events: none;
@@ -201,20 +172,6 @@
   top: 264px;
 }
 
-.w7-sheen {
-  position: absolute;
-  left: -60px;
-  top: -110px;
-  width: 320px;
-  height: 240px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0));
-  pointer-events: none;
-}
-
-.w7-open .w7-sheen {
-  background: radial-gradient(closest-side, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0));
-}
 .w7-open .w7-name,
 .w7-open .w7-when {
   opacity: 0;
@@ -232,7 +189,7 @@
   width: 340px;
   height: 340px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 70, 50, 0.42), rgba(255, 70, 50, 0.12) 55%, rgba(255, 70, 50, 0));
+  background: radial-gradient(closest-side, rgba(255, 70, 50, 0.24), rgba(255, 70, 50, 0.07) 55%, rgba(255, 70, 50, 0));
   pointer-events: none;
 }
 
@@ -255,31 +212,13 @@ img.w7-art.w7-artl {
   mask-image: linear-gradient(180deg, transparent 5%, #000 23%, #000 46%, transparent 62%);
 }
 
+/* a little shade behind the title and Start */
 .w7-fade {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 58%);
+  inset: 0 0 auto;
+  height: 330px;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 46%);
   pointer-events: none;
-}
-
-.w7-moon {
-  position: absolute;
-  right: 30px;
-  top: 50px;
-  width: 120px;
-  height: 120px;
-  color: rgba(255, 255, 255, 0.12);
-}
-.w7-moon svg {
-  width: 100%;
-  height: 100%;
-}
-/* rest day: sunrise in the morning, sun in the day, moon at night */
-.w7-moon.w7-sunrise {
-  color: rgba(255, 196, 110, 0.3);
-}
-.w7-moon.w7-sun {
-  color: rgba(255, 206, 92, 0.26);
 }
 
 .w7-top {
@@ -307,7 +246,7 @@ img.w7-art.w7-artl {
 /* the small name (closed) and the day (open) sit in the same place and swap */
 .w7-name,
 .w7-when {
-  transition: opacity 0.14s ease 0.16s;
+  transition: opacity 0.18s ease 0.08s;
 }
 
 .w7-when {
