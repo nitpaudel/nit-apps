@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.56";
+const APP_VERSION = "15.57";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
