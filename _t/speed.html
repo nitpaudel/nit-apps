@@ -16,10 +16,11 @@ async function one(v){
   for(let i=0;i<3;i++)await scroll("Workout tab scroll",sc());
   await time("other card opens",8,'(()=>{const c=document.querySelectorAll(".w7-c:not(.w7-open):not(.w7-rest)");c[2].click()})()');
 }
+  if(/cards/.test(location.search)){const fr=[];let last;for(let r=0;r<2;r++)for(const i of [3,4,1,6,2,0,5,1]){last=await raf(w);d.querySelector(".w7-c[data-i='"+i+"']").click();const e=performance.now()+650;while(performance.now()<e){const t=await raf(w);fr.push(t-last);last=t}await zz(150)}add(v,"cards moving: frame",med(fr.slice()));add(v,"cards moving: slowest 5%",p95(fr));add(v,"cards moving: worst",Math.max(...fr));return}
   w.eval('ACT.start({dataset:{day:"legsA"}})');await zz(900);w.eval('ACT.goEx({dataset:{i:"0"}})');await zz(600);
   if(!/tick/.test(location.search)){await time("exercise page",12,'renderPage()');await time("next exercise",10,'ACT.goEx({dataset:{i:String((openExercise+1)%6)}})');w.eval('ACT.goEx({dataset:{i:"0"}})');await zz(500);
   const pg=d.querySelector("#page");for(let i=0;i<3;i++)await scroll("exercise page scroll",pg);}
   for(let z=0;z<(/tick/.test(location.search)?3:1);z++)for(let q=0;q<6;q++){w.eval('ACT.goEx({dataset:{i:"'+q+'"}})');await zz(250);await time("tick a set",1,'document.querySelector("[data-a=tick]").click()')}
 }
-(async()=>{for(const v of ["old","now","now","old","old","now"])await one(v);log("what".padEnd(34)+"15.57".padStart(8)+"new".padStart(8));for(const k in R.old)log(k.padEnd(34)+med(R.old[k]).toFixed(1).padStart(8)+(R.now[k]?med(R.now[k]).toFixed(1):"-").padStart(8));log("DONE")})().catch(e=>log("ERR "+e.message));
+(async()=>{for(const v of ["old","now","now","old","old","now"])await one(v);log("what".padEnd(34)+"15.58".padStart(8)+"new".padStart(8));for(const k in R.old)log(k.padEnd(34)+med(R.old[k]).toFixed(1).padStart(8)+(R.now[k]?med(R.now[k]).toFixed(1):"-").padStart(8));log("DONE")})().catch(e=>log("ERR "+e.message));
 </script>
