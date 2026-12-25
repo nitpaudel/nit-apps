@@ -169,9 +169,9 @@
   --on-work: #000;
   --work-track: #40300a;
   --day-light: 240 176 30;
-  --day-shut: linear-gradient(160deg, #b07c10 0%, #4a3204 100%);
-  --day-open: radial-gradient(130% 110% at 0% 0%, #f2b824 0%, #c18a12 38%, #6e4c08 72%, #382603 100%);
-  --work-card: linear-gradient(200deg, #eeb01e 0%, #ae7d10 25%, #725108 50%, #3e2b04 75%, #171001 100%);
+  --day-shut: linear-gradient(160deg, #ba7f10 0%, #4e3004 100%);
+  --day-open: radial-gradient(130% 110% at 0% 0%, #f8ba22 0%, #cc8a10 38%, #764906 72%, #3a2203 100%);
+  --work-card: linear-gradient(200deg, #f4b01c 0%, #b67c0e 25%, #784f07 50%, #402903 75%, #170f01 100%);
 }
 .w7-rest {
   --day-light: 150 150 160;

@@ -3,7 +3,7 @@
 <script>
 // Side branch only: 15.56 beside this build, one after the other, three times each. Milliseconds, middle value of many runs.
 const o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n"),raf=w=>new Promise(r=>w.requestAnimationFrame(r));
-const med=a=>a.sort((x,y)=>x-y)[a.length>>1],p95=a=>a.sort((x,y)=>x-y)[Math.floor(a.length*.95)],V={old:"/nitpaudel/nit-apps/8554f76dfe23327a8f68b50ad3bf4ec3279e5006/nitfit/index.html",now:"../nitfit/index.html"},R={old:{},now:{}};
+const med=a=>a.sort((x,y)=>x-y)[a.length>>1],p95=a=>a.sort((x,y)=>x-y)[Math.floor(a.length*.95)],V={old:"/nitpaudel/nit-apps/22353ed63bb0db07d8477abda55c3a9429654cf9/nitfit/index.html",now:"../nitfit/index.html"},R={old:{},now:{}};
 const add=(v,k,x)=>(R[v][k]=R[v][k]||[]).push(x);
 async function one(v){
   wrap.textContent="";const f=document.createElement("iframe");f.style.cssText="border:0;width:390px;height:844px";const t0=performance.now();f.src=V[v]+"?dev&demo=1";wrap.append(f);
@@ -19,5 +19,5 @@ async function one(v){
   const pg=d.querySelector("#page");for(let i=0;i<3;i++)await scroll("exercise page scroll",pg);
   for(let q=0;q<6;q++){w.eval('ACT.goEx({dataset:{i:"'+q+'"}})');await zz(250);await time("tick a set",1,'document.querySelector("[data-a=tick]").click()')}
 }
-(async()=>{for(const v of ["old","now","now","old","old","now"])await one(v);log("what".padEnd(34)+"15.56".padStart(8)+"new".padStart(8));for(const k in R.old)log(k.padEnd(34)+med(R.old[k]).toFixed(1).padStart(8)+(R.now[k]?med(R.now[k]).toFixed(1):"-").padStart(8));log("DONE")})().catch(e=>log("ERR "+e.message));
+(async()=>{for(const v of ["old","now","now","old","old","now"])await one(v);log("what".padEnd(34)+"15.57".padStart(8)+"new".padStart(8));for(const k in R.old)log(k.padEnd(34)+med(R.old[k]).toFixed(1).padStart(8)+(R.now[k]?med(R.now[k]).toFixed(1):"-").padStart(8));log("DONE")})().catch(e=>log("ERR "+e.message));
 </script>

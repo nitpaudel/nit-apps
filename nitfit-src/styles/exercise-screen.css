@@ -165,7 +165,7 @@ span.iw-ring {
   left: 20px;
   top: 14px;
   bottom: 14px;
-  width: calc(52% - 24px);
+  width: calc(58% - 24px);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
