@@ -483,7 +483,7 @@ document.addEventListener(
       !(PAGE.kind.startsWith("n4") || PAGE.kind === "wlog") ||
       PAGE.kind === "n4score" ||
       $("#n4cal") ||
-      (e.target.closest && e.target.closest(".n4-seg,.n4-gl,.n4-wrl,#n4wks"))
+      (e.target.closest && e.target.closest(".n4-seg,.n4-gl,.b-night,.n4-wrl,#n4wks"))
     )
       return;
     backSwipeX = t.clientX;

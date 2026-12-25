@@ -76,6 +76,7 @@ const nightAxis = n =>
   hourClock(n.bed).join(" ") +
   "</span>" +
   nightHours(n)
+    .filter(x => x[0] > 0.2 && x[0] < 0.8) // the two clock times at the ends need their room
     .map(x => '<span class="c" style="left:' + (x[0] * 100).toFixed(2) + '%">' + (((x[1] % 12) + 12) % 12 || 12) + "</span>")
     .join("") +
   '<span class="e">' +

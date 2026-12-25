@@ -45,7 +45,10 @@ const sleepField = d => {
   const next = d < TODAY && bandDay(shiftDay(d, 1));
   if (next && next.night.bed < 24) part.push([next.night.bed, 24]);
   return part
-    .map(p => '<i class="b-sl" style="left:' + ((p[0] / 24) * 100).toFixed(2) + "%;width:" + (((p[1] - p[0]) / 24) * 100).toFixed(2) + '%"></i>')
+    .map(
+      p =>
+        '<i class="b-sl" style="left:' + ((p[0] / 24) * 100).toFixed(2) + "%;width:" + (((p[1] - p[0]) / 24) * 100).toFixed(2) + '%"></i>'
+    )
     .join("");
 };
 // the graph of one day or one night from a row of numbers
@@ -55,7 +58,18 @@ function dayCurve(d, V, o) {
     n = o.n || V.length,
     bars = [...Array(n)].map((_, i) => V[i] || 0);
   return Object.assign(
-    { kind: "bars", line: !o.bars, fill: !o.bars, bars, bw: 0.62, fv: o.f, unit: o.u, pill: "", tips: bars.map((_, i) => o.tip(i)), back: o.night ? "" : sleepField(d) },
+    {
+      kind: "bars",
+      line: !o.bars,
+      fill: !o.bars,
+      bars,
+      bw: 0.62,
+      fv: o.f,
+      unit: o.u,
+      pill: "",
+      tips: bars.map((_, i) => o.tip(i)),
+      back: o.night ? "" : sleepField(d),
+    },
     DAY_AXIS,
     sc,
     o.head
@@ -64,16 +78,17 @@ function dayCurve(d, V, o) {
 const nightCurve = (d, key, o) => {
   const n = bandDay(d).night,
     V = n.curves[key];
-  return Object.assign(
-    dayCurve(d, V, Object.assign({ night: 1, tip: i => hourClock(n.bed + ((i + 0.5) * 5) / 60).join(" ") }, o)),
-    {
-      vl: nightHours(n).map(x => x[0]),
-      xl: [{ x: 0, t: hourClock(n.bed).join(" ") }].concat(nightHours(n).map(x => ({ x: x[0], c: 1, t: String((((x[1] % 12) + 12) % 12) || 12) }))),
-    }
-  );
+  return Object.assign(dayCurve(d, V, Object.assign({ night: 1, tip: i => hourClock(n.bed + ((i + 0.5) * 5) / 60).join(" ") }, o)), {
+    vl: nightHours(n).map(x => x[0]),
+    xl: [{ x: 0, t: hourClock(n.bed).join(" ") }].concat(
+      nightHours(n)
+        .filter(x => x[0] > 0.2)
+        .map(x => ({ x: x[0], c: 1, t: String(((x[1] % 12) + 12) % 12 || 12) }))
+    ),
+  });
 };
 const dayTip = step => i => minuteClock(i * step);
-const spanText = (a, b) => a + '<q>to</q>' + b;
+const spanText = (a, b) => a + "<q>to</q>" + b;
 
 const BAND_MEASURES = {
   ready: {
@@ -99,14 +114,23 @@ const BAND_MEASURES = {
     how: "line",
     day: d => {
       const n = bandDay(d).night;
-      return nightCurve(d, "hrv", { f: round0, u: "ms", head: { label: "Average of the night", value: round0(n.hrv), side: usualSide("hrv", d) } });
+      return nightCurve(d, "hrv", {
+        f: round0,
+        u: "ms",
+        head: { label: "Average of the night", value: round0(n.hrv), side: usualSide("hrv", d) },
+      });
     },
     dayRows: d => {
       const n = bandDay(d).night,
         V = n.curves.hrv,
         u = usualOf("hrv", d);
       return statList([
-        ["Last 7 nights", round0(bandMean(daysBefore(shiftDay(d, 1), 7), BAND_MEASURES.hrv.of)), "ms", u ? againstUsual(bandMean(daysBefore(shiftDay(d, 1), 7), BAND_MEASURES.hrv.of), u) : ""],
+        [
+          "Last 7 nights",
+          round0(bandMean(daysBefore(shiftDay(d, 1), 7), BAND_MEASURES.hrv.of)),
+          "ms",
+          u ? againstUsual(bandMean(daysBefore(shiftDay(d, 1), 7), BAND_MEASURES.hrv.of), u) : "",
+        ],
         ["In deep sleep", n.hrvDeep, "ms", "The calmest part of the night"],
         ["Highest", round0(Math.max(...V)), "ms"],
         ["Lowest", round0(Math.min(...V)), "ms"],
@@ -190,7 +214,13 @@ const BAND_MEASURES = {
       const S = bandDay(d).day.stressSplit,
         all = S.reduce((a, b) => a + b, 0) || 1;
       return partList(
-        ["Resting", "Low", "Medium", "High"].map((n, i) => [n, S[i], S[i] / all, ["0 to 25", "26 to 50", "51 to 75", "76 to 100"][i], [0.38, 0.6, 0.8, 1][i]]),
+        ["Resting", "Low", "Medium", "High"].map((n, i) => [
+          n,
+          S[i],
+          S[i] / all,
+          ["0 to 25", "26 to 50", "51 to 75", "76 to 100"][i],
+          [0.38, 0.6, 0.8, 1][i],
+        ]),
         "Where your day went"
       );
     },
@@ -325,7 +355,11 @@ const BAND_MEASURES = {
         f: round0,
         u: "bpm",
         tip: dayTip(5),
-        head: { label: d === TODAY ? "Range today" : "Range", value: spanText(Math.min(...V), Math.max(...V)), side: ["Resting", round0(bandDay(d).day.rest) + "<small>bpm</small>"] },
+        head: {
+          label: d === TODAY ? "Range today" : "Range",
+          value: spanText(Math.min(...V), Math.max(...V)),
+          side: ["Resting", round0(bandDay(d).day.rest) + "<small>bpm</small>"],
+        },
       });
     },
     dayRows: d => heartRows(d),
@@ -357,7 +391,11 @@ const BAND_MEASURES = {
     tf: v => (v ? v + "m" : "0"),
     sum: 1,
     def: "W",
-    more: () => zoneRows(thisWeekDays().filter(d => d <= TODAY), "This week"),
+    more: () =>
+      zoneRows(
+        thisWeekDays().filter(d => d <= TODAY),
+        "This week"
+      ),
     say: "The zones are parts of your highest heart rate. Most lifting sits in 2 and 3. Running fast gets you to 4 and 5.",
     gives: "zones",
   },
@@ -477,7 +515,14 @@ const BAND_MEASURES = {
     how: "bars",
     sum: 1,
     def: "D",
-    day: d => hourGraph(d, r => r.day.hours, v => settingNumber(Math.round(v)), "", settingNumber(bandDay(d).day.steps)),
+    day: d =>
+      hourGraph(
+        d,
+        r => r.day.hours,
+        v => settingNumber(Math.round(v)),
+        "",
+        settingNumber(bandDay(d).day.steps)
+      ),
     dayRows: d => {
       const D = bandDay(d).day,
         b = D.hours.indexOf(Math.max(...D.hours));
@@ -556,7 +601,11 @@ function bodyRange(id, r, mon) {
     six = r === "6M" ? B.six : null,
     days = r === "W" ? B.week.map(d => [d]) : r === "M" ? B.month.map(d => [d]) : six ? six.g : B.yr.map(m => monthDays(m)),
     dn = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()],
-    tips = six ? days.map(q => "Week of " + dateOf(q[0]).getDate() + " " + MONTHS_SHORT[dateOf(q[0]).getMonth()]) : r === "Y" ? B.yr.map((m, i) => MONTHS[i].slice(0, 3) + " " + m.slice(0, 4)) : days.map(q => dn(q[0])),
+    tips = six
+      ? days.map(q => "Week of " + dateOf(q[0]).getDate() + " " + MONTHS_SHORT[dateOf(q[0]).getMonth()])
+      : r === "Y"
+        ? B.yr.map((m, i) => MONTHS[i].slice(0, 3) + " " + m.slice(0, 4))
+        : days.map(q => dn(q[0])),
     all = days.flat().filter(d => d <= TODAY),
     last = newestBandDay(),
     vals = days.map(q => bandMean(q, M.of)),
@@ -576,7 +625,11 @@ function bodyRange(id, r, mon) {
   };
   if (mean == null) o.unit = "";
   if (M.latest && mean != null) Object.assign(o, { label: M.latest, value: M.f(bandValue(last, M.of)) });
-  if (r === "W") Object.assign(o, { vl: [...Array(8)].map((_, i) => i / 7), xl: B.week.map((d, i) => ({ x: i / 7, t: DAYS_SHORT[dateOf(d).getDay()], on: d === TODAY })) });
+  if (r === "W")
+    Object.assign(o, {
+      vl: [...Array(8)].map((_, i) => i / 7),
+      xl: B.week.map((d, i) => ({ x: i / 7, t: DAYS_SHORT[dateOf(d).getDay()], on: d === TODAY })),
+    });
   if (r === "M") Object.assign(o, fiveColumns(B.month));
   if (six) Object.assign(o, { vl: six.vl, xl: six.xl, xs: six.xs });
   if (r === "Y") Object.assign(o, { vl: [...Array(13)].map((_, i) => i / 12), xl: B.yr.map((m, i) => ({ x: i / 12, t: MONTHS[i][0] })) });
@@ -598,7 +651,7 @@ function bodyRange(id, r, mon) {
       min: 48 - b,
       max: 48 - a,
       ticks: [...Array(Math.floor((b - a) / st) + 1)].map((_, i) => 48 - a - i * st),
-      tf: v => hourName(((48 - v) % 24 + 24) % 24),
+      tf: v => hourName((((48 - v) % 24) + 24) % 24),
       vt: L.map(x => (x[0] == null ? "" : clockHtml(x[0]) + "<q>to</q>" + clockHtml(x[1]))),
       label: "In bed at",
       side: ["Up at", clockHtml(up)],
@@ -632,7 +685,9 @@ function bodyRange(id, r, mon) {
       line: 1,
       fill: !M.signed,
       back: usualField(u, sc),
-      av: days.map((q, i) => (vals[i] == null ? 0 : bandMean(daysBefore(shiftDay(q[q.length - 1] > TODAY ? TODAY : q[q.length - 1], 1), n), M.of) || 0.001)),
+      av: days.map((q, i) =>
+        vals[i] == null ? 0 : bandMean(daysBefore(shiftDay(q[q.length - 1] > TODAY ? TODAY : q[q.length - 1], 1), n), M.of) || 0.001
+      ),
       avg: { v: mean },
       side: usualSide(id, last),
     });
@@ -650,18 +705,50 @@ function bodyRange(id, r, mon) {
     o.cls += " b-stack";
     top = Math.max(...o.bars);
   }
-  const sc = M.scale || (M.max ? { min: 0, max: M.max, ticks: [0, M.max / 2, M.max] } : M.hours || id === "sleep" ? hourScale(top) : fairScale(0, top, true));
+  const sc =
+    M.scale ||
+    (M.max ? { min: 0, max: M.max, ticks: [0, M.max / 2, M.max] } : M.hours || id === "sleep" ? hourScale(top) : fairScale(0, top, true));
   Object.assign(o, sc);
   if ((M.hours || id === "sleep") && !M.tf) o.tf = v => (v ? fmtNumber(v) + "h" : "0");
-  if (M.sum && r === "W") o.side = ["This week", M.f(all.reduce((a, d) => a + (bandValue(d, M.of) || 0), 0)) + (M.u ? "<small>" + M.u + "</small>" : "")];
-  if (id !== "breaks") o.avg = { v: M.how === "stack" ? meanOf(o.bars.filter(Boolean)) : mean, text: (M.f(mean) + (M.u ? " " + M.u : "")).replace(/<small>|<\/small>/g, "") };
+  if (M.sum && r === "W")
+    o.side = ["This week", M.f(all.reduce((a, d) => a + (bandValue(d, M.of) || 0), 0)) + (M.u ? "<small>" + M.u + "</small>" : "")];
+  if (id !== "breaks")
+    o.avg = {
+      v: M.how === "stack" ? meanOf(o.bars.filter(Boolean)) : mean,
+      text: (M.f(mean) + (M.u ? " " + M.u : "")).replace(/<small>|<\/small>/g, ""),
+    };
   return o;
 }
-const NIGHTLY = new Set(["hrv", "rest", "sleep", "sscore", "need", "deep", "rem", "light", "awake", "bed", "breath", "ox", "breaks", "temp"]);
-const monthDays = m => [...Array(new Date(+m.slice(0, 4), +m.slice(5), 0).getDate())].map((_, i) => m + "-" + String(i + 1).padStart(2, "0"));
+const NIGHTLY = new Set([
+  "hrv",
+  "rest",
+  "sleep",
+  "sscore",
+  "need",
+  "deep",
+  "rem",
+  "light",
+  "awake",
+  "bed",
+  "breath",
+  "ox",
+  "breaks",
+  "temp",
+]);
+const monthDays = m =>
+  [...Array(new Date(+m.slice(0, 4), +m.slice(5), 0).getDate())].map((_, i) => m + "-" + String(i + 1).padStart(2, "0"));
 const hourGraph = (d, of, f, u, total) =>
   Object.assign(
-    dayCurve(d, of(bandDay(d)), { n: 24, bars: 1, night: 1, zero: 1, f, u, tip: i => hourName(i) + " to " + hourName((i + 1) % 24), head: { label: "Total", value: total } }),
+    dayCurve(d, of(bandDay(d)), {
+      n: 24,
+      bars: 1,
+      night: 1,
+      zero: 1,
+      f,
+      u,
+      tip: i => hourName(i) + " to " + hourName((i + 1) % 24),
+      head: { label: "Total", value: total },
+    }),
     { bw: 0.7 }
   );
 

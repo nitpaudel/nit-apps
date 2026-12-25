@@ -338,7 +338,13 @@ function graphPageBody(k) {
   const canAvg = !!r.avg && (cfg.avgRanges || []).indexOf(st.r) >= 0;
   if (!canAvg) st.avg = false;
   if (st.avg || st.pick == null || !canGlide(r) || !r.bars[st.pick]) st.pick = null;
-  let h = (cfg.top ? cfg.top(k, st.r) : "") + '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + graphHead(cfg, r, st.pick, st.avg) + "</div>";
+  let h =
+    (cfg.top ? cfg.top(k, st.r) : "") +
+    '<div class="n4-hd' +
+    (st.pick != null ? " n4-pick" : "") +
+    '">' +
+    graphHead(cfg, r, st.pick, st.avg) +
+    "</div>";
   h += '<div id="n4viz">' + (r.kind === "html" ? r.html : barGraph(r, st.avg, st.pick)) + "</div>";
   h +=
     '<div id="n4pill">' +

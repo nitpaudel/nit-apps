@@ -93,7 +93,8 @@ function readiness(d) {
   if (!rec) return (readyCache[d] = null);
   const L = READY_PARTS.map(p => Object.assign({ part: p }, readyPart(p, d))).filter(x => x.p != null),
     w = L.reduce((a, x) => a + x.part.w, 0);
-  return (readyCache[d] = L.length < 3 ? null : { score: Math.round(between(L.reduce((a, x) => a + x.p * x.part.w, 0) / w, 1, 100)), parts: L });
+  return (readyCache[d] =
+    L.length < 3 ? null : { score: Math.round(between(L.reduce((a, x) => a + x.p * x.part.w, 0) / w, 1, 100)), parts: L });
 }
 const readyWord = s => (s >= 65 ? "High" : s >= 30 ? "Moderate" : "Low");
 

@@ -13,7 +13,7 @@ function statList(L, title) {
     L.filter(Boolean)
       .map(x => {
         const go = x[4],
-          c = go ? ' bk-' + BAND_MEASURES[go].c : "";
+          c = go ? " bk-" + BAND_MEASURES[go].c : "";
         return (
           (go ? '<button class="n4-li b-li' + c + '" data-a="bodyGo" data-k="' + go + '">' : '<div class="n4-li b-li">') +
           '<div class="n4-m"><b>' +
@@ -59,7 +59,8 @@ function partList(L, title) {
   );
 }
 const plainMinutes = m => (m >= 60 ? Math.floor(m / 60) + "h " : "") + Math.round(m % 60) + "m";
-const dayWordOf = d => (d === TODAY ? "Today" : d === shiftDay(TODAY, -1) ? "Yesterday" : DAYS_SHORT[dateOf(d).getDay()] + " " + dateText(d));
+const dayWordOf = d =>
+  d === TODAY ? "Today" : d === shiftDay(TODAY, -1) ? "Yesterday" : DAYS_SHORT[dateOf(d).getDay()] + " " + dateText(d);
 const nightWord = d => (d === TODAY ? "Last night" : d === shiftDay(TODAY, -1) ? "The night before" : "That night");
 const dateLine = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()];
 
@@ -77,12 +78,29 @@ ACT.bodyGo = el => {
 };
 
 // one day back or on, over the graph of a day
-const STEP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const STEP_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const dayStepper = d => {
   const on = (n, w) =>
-    '<button data-a="bodyDay" data-d="' + shiftDay(d, n) + '" aria-label="' + w + '"' + (bandDay(shiftDay(d, n)) ? "" : " disabled") + ">" + STEP_ICON + "</button>";
+    '<button data-a="bodyDay" data-d="' +
+    shiftDay(d, n) +
+    '" aria-label="' +
+    w +
+    '"' +
+    (bandDay(shiftDay(d, n)) ? "" : " disabled") +
+    ">" +
+    STEP_ICON +
+    "</button>";
   return (
-    '<div class="b-day">' + on(-1, "The day before") + "<b>" + (d === TODAY || d === shiftDay(TODAY, -1) ? dayWordOf(d) + ", " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()] : dateLine(d)) + "</b>" + on(1, "The next day") + "</div>"
+    '<div class="b-day">' +
+    on(-1, "The day before") +
+    "<b>" +
+    (d === TODAY || d === shiftDay(TODAY, -1)
+      ? dayWordOf(d) + ", " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]
+      : dateLine(d)) +
+    "</b>" +
+    on(1, "The next day") +
+    "</div>"
   );
 };
 ACT.bodyDay = el => {
@@ -105,7 +123,14 @@ function aboutMeasure(id) {
       ["Fitbit Air", g[2]],
       ["Garmin CIRQA", g[3]],
     ]
-      .map(x => '<button class="n4-li b-li" data-a="bandInfo"><div class="n4-m"><b>' + x[0] + "</b></div><em>" + GIVES_WORDS[x[1]] + "</em></button>")
+      .map(
+        x =>
+          '<button class="n4-li b-li" data-a="bandInfo"><div class="n4-m"><b>' +
+          x[0] +
+          "</b></div><em>" +
+          GIVES_WORDS[x[1]] +
+          "</em></button>"
+      )
       .join("") +
     "</div>"
   );
@@ -147,10 +172,23 @@ function rangeRows(id, r) {
         .reverse()
         .map(d => row(d === TODAY ? "Today" : WEEKDAY_NAMES[dateOf(d).getDay()], "", [d], M.day && d))
     );
-  if (r === "M") return listOf("Week by week", fourWeeks().map((ds, i) => row("Week " + (i + 1), daySpan(ds), past(ds))));
+  if (r === "M")
+    return listOf(
+      "Week by week",
+      fourWeeks().map((ds, i) => row("Week " + (i + 1), daySpan(ds), past(ds)))
+    );
   const T = dateOf(TODAY),
     ms = [...Array(r === "Y" ? T.getMonth() + 1 : 6)].map((_, i) => dstr(new Date(T.getFullYear(), T.getMonth() - i, 1, 12)).slice(0, 7));
-  return listOf("Month by month", ms.map(m => row(MONTHS[+m.slice(5) - 1], M.how === "span" || id === "vo2" ? "" : NIGHTLY.has(id) ? "Average a night" : "Average a day", past(monthDays(m)))));
+  return listOf(
+    "Month by month",
+    ms.map(m =>
+      row(
+        MONTHS[+m.slice(5) - 1],
+        M.how === "span" || id === "vo2" ? "" : NIGHTLY.has(id) ? "Average a night" : "Average a day",
+        past(monthDays(m))
+      )
+    )
+  );
 }
 const listOf = (t, L) => (L.join("") ? bodyHeading(t) + '<div class="n4-list">' + L.join("") + "</div>" : "");
 
@@ -162,7 +200,10 @@ function readyDayGraph(d) {
     label: "Out of 100",
     value: s ? String(s.score) : "--",
     unit: "",
-    side: ["Your body looks", s ? '<span class="b-word">' + { High: "Ready", Moderate: "All right", Low: "Tired" }[readyWord(s.score)] + "</span>" : ""],
+    side: [
+      "Your body looks",
+      s ? '<span class="b-word">' + { High: "Ready", Moderate: "All right", Low: "Tired" }[readyWord(s.score)] + "</span>" : "",
+    ],
     pill: "",
     html: '<div class="b-dial">' + ringDial(226, 44, s ? s.score / 100 : 0, "bk-ready", true) + "</div>",
   };
@@ -202,7 +243,10 @@ function readyRows(d) {
           N[2](x.v) +
           "</b><span>" +
           (x.part.id === "sleep" || x.part.id === "sleep3" ? "Need " : "Usual ") +
-          N[2](x.usual).replace(/<small>(?=[hm]<)/g, "").replace(/<small>/g, " ").replace(/<\/small>/g, "") +
+          N[2](x.usual)
+            .replace(/<small>(?=[hm]<)/g, "")
+            .replace(/<small>/g, " ")
+            .replace(/<\/small>/g, "") +
           "</span></em>" +
           ROW_ARROW +
           "</button>"
@@ -216,7 +260,15 @@ function readyRows(d) {
 // ---------- Sleep ----------
 function sleepDayGraph(d) {
   const n = bandDay(d).night;
-  return { kind: "html", label: "Asleep", value: hoursMinutesHtml(n.asleep), unit: "", side: ["Sleep score", n.score + "<small>/100</small>"], pill: "", html: nightGraph(d) };
+  return {
+    kind: "html",
+    label: "Asleep",
+    value: hoursMinutesHtml(n.asleep),
+    unit: "",
+    side: ["Sleep score", n.score + "<small>/100</small>"],
+    pill: "",
+    html: nightGraph(d),
+  };
 }
 function sleepRows(d) {
   const n = bandDay(d).night,
@@ -248,9 +300,20 @@ function sleepRows(d) {
     statList(
       [
         ["In bed", hoursMinutesHtml(n.inBed), "", minuteClock(n.bed * 60) + " to " + minuteClock(n.up * 60), "bed"],
-        ["Sleep need", hoursMinutesHtml(n.need), "", n.asleep >= n.need ? "You got it" : plainMinutes(n.need - n.asleep) + " short", "need"],
+        [
+          "Sleep need",
+          hoursMinutesHtml(n.need),
+          "",
+          n.asleep >= n.need ? "You got it" : plainMinutes(n.need - n.asleep) + " short",
+          "need",
+        ],
         ["Fell asleep in", n.fall, "min"],
-        ["Woke up", n.wakes, n.wakes === 1 ? "time" : "times", n.longWakes ? n.longWakes + " of them 5 minutes or more" : "All of them short"],
+        [
+          "Woke up",
+          n.wakes,
+          n.wakes === 1 ? "time" : "times",
+          n.longWakes ? n.longWakes + " of them 5 minutes or more" : "All of them short",
+        ],
         ["Small moves", n.stir, "", "Turning over without waking up"],
         ["Asleep while in bed", Math.round((n.asleep / n.inBed) * 100), "%", "85 and up is good"],
         n.nap ? ["Nap", n.nap, "min", "During the day"] : null,
@@ -274,9 +337,22 @@ const shareOfNight = (id, r) => {
     ds = daysInRangeOf(r),
     v = bandMean(ds, x => (x.night.min[s] / x.night.inBed) * 100),
     u = bandMean(daysBefore(shiftDay(TODAY, 1), 90), x => (x.night.min[s] / x.night.inBed) * 100);
-  return v == null ? "" : statList([["Part of the night", round0(v), "%", LIST_TITLES[r]], ["Your last 3 months", round0(u), "%"]]);
+  return v == null
+    ? ""
+    : statList([
+        ["Part of the night", round0(v), "%", LIST_TITLES[r]],
+        ["Your last 3 months", round0(u), "%"],
+      ]);
 };
-const daysInRangeOf = r => (r === "W" ? thisWeekDays() : r === "M" ? rangeBuckets(0).month : r === "6M" ? rangeBuckets(0).six.g.flat() : rangeBuckets(0).yr.flatMap(monthDays)).filter(d => d <= TODAY);
+const daysInRangeOf = r =>
+  (r === "W"
+    ? thisWeekDays()
+    : r === "M"
+      ? rangeBuckets(0).month
+      : r === "6M"
+        ? rangeBuckets(0).six.g.flat()
+        : rangeBuckets(0).yr.flatMap(monthDays)
+  ).filter(d => d <= TODAY);
 function sleepBank() {
   const ds = daysBefore(shiftDay(newestBandDay(), 1), 7),
     got = bandMean(ds, r => r.night.asleep) * 7,
@@ -301,7 +377,13 @@ function zoneList(Z, max, title) {
 }
 const zoneRows = (ds, title) => {
   const L = ds.map(d => bandDay(d)).filter(Boolean);
-  return L.length ? zoneList([0, 1, 2, 3, 4].map(i => L.reduce((a, r) => a + r.day.zones[i], 0)), L[L.length - 1].day.maxHeart, title) : "";
+  return L.length
+    ? zoneList(
+        [0, 1, 2, 3, 4].map(i => L.reduce((a, r) => a + r.day.zones[i], 0)),
+        L[L.length - 1].day.maxHeart,
+        title
+      )
+    : "";
 };
 function heartRows(d) {
   const r = bandDay(d),
@@ -318,7 +400,12 @@ function heartRows(d) {
       ["Lowest", Math.min(...V), "bpm", "At " + minuteClock(V.indexOf(Math.min(...V)) * 5)],
     ]) +
     zoneList(r.day.zones, r.day.maxHeart, "Time in each zone") +
-    (r.day.workouts.length ? bodyHeading("Workouts that day") + '<div class="n4-list">' + r.day.workouts.map((w, i) => bandWorkoutRow(d, i, w)).join("") + "</div>" : "")
+    (r.day.workouts.length
+      ? bodyHeading("Workouts that day") +
+        '<div class="n4-list">' +
+        r.day.workouts.map((w, i) => bandWorkoutRow(d, i, w)).join("") +
+        "</div>"
+      : "")
   );
 }
 const ZONE_GOAL = 150;
@@ -403,7 +490,17 @@ function loadRows() {
     ]
       .map(
         x =>
-          '<div class="n4-li b-li"><div class="n4-m"><b>' + x[0] + "<q>" + x[2] + '</q></b><div class="b-tr"><i style="opacity:' + x[3] + ";width:" + ((x[1] / Math.max(...F)) * 100).toFixed(1) + '%"></i></div></div><em>' + Math.round((x[1] / all) * 100) + "<small>%</small></em></div>"
+          '<div class="n4-li b-li"><div class="n4-m"><b>' +
+          x[0] +
+          "<q>" +
+          x[2] +
+          '</q></b><div class="b-tr"><i style="opacity:' +
+          x[3] +
+          ";width:" +
+          ((x[1] / Math.max(...F)) * 100).toFixed(1) +
+          '%"></i></div></div><em>' +
+          Math.round((x[1] / all) * 100) +
+          "<small>%</small></em></div>"
       )
       .join("") +
     "</div>"
@@ -423,7 +520,8 @@ function movedHours(d) {
 
 // ---------- Workouts the band saw. They never go into his log ----------
 const WORKOUT_ICONS = {
-  Strength: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M10 14h8M7.5 8.5v11M4 11v6M20.500 8.500v11M24 11v6"/></svg>',
+  Strength:
+    '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M10 14h8M7.5 8.5v11M4 11v6M20.500 8.500v11M24 11v6"/></svg>',
   Run: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.500" cy="5.200" r="2.100" fill="currentColor" stroke="none"/><path d="M9 11.500l4-2.500 3.500 2-3 5 3.500 3-1 5.500M13.500 16l-2 3.500H7M16.500 11l2 2.500h3.500"/></svg>',
   Walk: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.500" cy="4.800" r="2.100" fill="currentColor" stroke="none"/><path d="M14 9.500l-1 7 3.500 3 1 5M13 16.500l-1.500 4-2.500 4M10 14.500l.8-3.500 3.200-1.500 2.500 3.500 2.500 1"/></svg>',
 };
@@ -456,7 +554,11 @@ function bandWorkouts(n) {
   return L;
 }
 ACT.bandWorkout = el => openPage({ kind: "n4b_one", day: el.dataset.d, i: +el.dataset.i });
-const bodyPage = (k, title, cls, body) => wrapHomePage(k, pageShell(title, "n4-glow b-pg bk-" + cls, body + '<div style="height:50px"></div>', bandIsExample() ? EXAMPLE_PILL : NO_PILL));
+const bodyPage = (k, title, cls, body) =>
+  wrapHomePage(
+    k,
+    pageShell(title, "n4-glow b-pg bk-" + cls, body + '<div style="height:50px"></div>', bandIsExample() ? EXAMPLE_PILL : NO_PILL)
+  );
 PAGE_VIEWS.n4b_wos = () => {
   const L = bandWorkouts(60),
     by = {};
@@ -472,7 +574,13 @@ PAGE_VIEWS.n4b_wos = () => {
       wk.length +
       '</b></div><p class="hx3-no b-note">What your band saw. It stays apart from the workouts you log in NitFit.</p>' +
       Object.keys(by)
-        .map(m => bodyHeading(MONTHS[+m.slice(5) - 1]) + '<div class="n4-list">' + by[m].map(x => bandWorkoutRow(x.d, x.i, x.w, 1)).join("") + "</div>")
+        .map(
+          m =>
+            bodyHeading(MONTHS[+m.slice(5) - 1]) +
+            '<div class="n4-list">' +
+            by[m].map(x => bandWorkoutRow(x.d, x.i, x.w, 1)).join("") +
+            "</div>"
+        )
         .join("")
   );
 };
@@ -512,7 +620,9 @@ PAGE_VIEWS.n4b_one = () => {
         ["Highest heart rate", w.max, "bpm"],
         ["Calories", w.kcal, "kcal"],
         w.km ? ["Distance", w.km.toFixed(1), "km"] : null,
-        w.km && w.kind === "Run" ? ["Pace", Math.floor(w.min / w.km) + ":" + pad2(Math.round(((w.min / w.km) % 1) * 60) % 60), "a km"] : null,
+        w.km && w.kind === "Run"
+          ? ["Pace", Math.floor(w.min / w.km) + ":" + pad2(Math.round(((w.min / w.km) % 1) * 60) % 60), "a km"]
+          : null,
         w.reps ? ["Reps it counted", w.reps, "", "Garmin only, and it can miss some"] : null,
         ["Training load", w.load, "", "What it added to your week", "load"],
       ]) +
@@ -549,7 +659,12 @@ PAGE_VIEWS.n4b_alerts = () => {
       (n || "None") +
       "</b></div>" +
       statList(
-        ALERT_KINDS.map((x, i) => [x[0], ds.reduce((a, d) => a + bandDay(d).day.alerts.filter(z => z === i).length, 0) || "None", "", x[1]]),
+        ALERT_KINDS.map((x, i) => [
+          x[0],
+          ds.reduce((a, d) => a + bandDay(d).day.alerts.filter(z => z === i).length, 0) || "None",
+          "",
+          x[1],
+        ]),
         "What the band watches for"
       ) +
       bodyHeading("What it means") +
@@ -560,7 +675,13 @@ PAGE_VIEWS.n4b_alerts = () => {
 // ---------- Which band gives what ----------
 // [id, name, Fitbit Air, Garmin CIRQA]. in: NitFit can read it. own: NitFit works it out from the rest. app: it stays in the band's own app.
 // ask: not sure yet. no: the band doesn't measure it. Checked on 25 Dec 2026 on the makers' pages: notes/progress-bands.md in the project folder
-const GIVES_WORDS = { in: "Can come in", own: "NitFit works it out", app: "Only in its own app", ask: "Not sure yet", no: "Doesn't measure it" };
+const GIVES_WORDS = {
+  in: "Can come in",
+  own: "NitFit works it out",
+  app: "Only in its own app",
+  ask: "Not sure yet",
+  no: "Doesn't measure it",
+};
 const BAND_GIVES = [
   ["sleep", "Sleep and its stages", "in", "in"],
   ["bed", "Bedtime and naps", "in", "in"],
@@ -592,7 +713,12 @@ PAGE_VIEWS.n4b_band = () => {
     c = w => BAND_GIVES.filter(x => x[2 + g] === w),
     group = (t, w) => {
       const L = c(w);
-      return L.length ? bodyHeading(t) + '<div class="n4-list">' + L.map(x => '<div class="n4-li b-li"><div class="n4-m"><b>' + x[1] + "</b></div></div>").join("") + "</div>" : "";
+      return L.length
+        ? bodyHeading(t) +
+            '<div class="n4-list">' +
+            L.map(x => '<div class="n4-li b-li"><div class="n4-m"><b>' + x[1] + "</b></div></div>").join("") +
+            "</div>"
+        : "";
     };
   return wrapHomePage(
     "n4b_band",
@@ -602,7 +728,9 @@ PAGE_VIEWS.n4b_band = () => {
       '<div class="n4-seg" style="grid-template-columns:1fr 1fr"><i class="n4-th" style="width:calc((100% - 4px) / 2);transform:translateX(' +
         g * 100 +
         '%)"></i>' +
-        ["Fitbit Air", "Garmin CIRQA"].map((n, i) => '<button data-a="bandPick" data-i="' + i + '" class="' + (i === g ? "on" : "") + '">' + n + "</button>").join("") +
+        ["Fitbit Air", "Garmin CIRQA"]
+          .map((n, i) => '<button data-a="bandPick" data-i="' + i + '" class="' + (i === g ? "on" : "") + '">' + n + "</button>")
+          .join("") +
         '</div><div class="n4-hd"><span>NitFit can fill</span><b>' +
         (c("in").length + c("own").length) +
         "<small>of " +
@@ -634,7 +762,7 @@ ACT.bandInfo = () =>
   openSheet(
     "Example numbers",
     "",
-    '<div class="n4 n4-shc b-sheet"><p>These numbers are made up, so you can see how the page looks. They are not yours.</p><p>They are never saved, and they never touch your workouts, your weight or your Training score.</p><p>When you have a band, its numbers take their place.</p><button class="n4-pill n4-c" data-a="bandPage">What each band can fill</button></div>',
+    '<div class="n4 n4-shc b-sheet"><p>These numbers are made up, so you can see how the page looks. They are not yours.</p><p>They are never saved, and they never touch your workouts, your weight or your Training score.</p><p>Once your band is linked, its numbers take their place.</p><button class="n4-pill n4-c" data-a="bandPage">What each band can fill</button></div>',
     { name: "bandinfo" }
   );
 ACT.bandPage = () => {

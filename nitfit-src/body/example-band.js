@@ -198,7 +198,10 @@ function exampleDayPart(d, night) {
   const hours = [...Array(24)].map((_, h) => {
       if (h * 60 >= now) return 0;
       const part = Math.min(1, (now - h * 60) / 60);
-      const s = h * 60 + 60 <= (night.up % 24) * 60 || h > 22 ? 0 : (110 + R() * 420 + ([8, 12, 13, 17, 18].includes(h) ? 700 + R() * 900 : 0)) * part;
+      const s =
+        h * 60 + 60 <= (night.up % 24) * 60 || h > 22
+          ? 0
+          : (110 + R() * 420 + ([8, 12, 13, 17, 18].includes(h) ? 700 + R() * 900 : 0)) * part;
       return Math.round(s + (W && Math.floor(W.at / 60) === h ? (W.kind === "Strength" ? 500 : 3200) : 0));
     }),
     steps = hours.reduce((a, b) => a + b, 0),
@@ -218,7 +221,9 @@ function exampleDayPart(d, night) {
       asleep = t < wake,
       hard = W && t + 30 > W.at && t < W.at + W.min;
     s0 = s0 * 0.6 + (R() - 0.5) * 20;
-    stress.push(hard ? 0 : Math.round(Math.max(5, Math.min(92, asleep ? 13 + s0 * 0.4 : 37 - w * 7 + busy + 13 * Math.sin(t / 150) + s0 * 1.35))));
+    stress.push(
+      hard ? 0 : Math.round(Math.max(5, Math.min(92, asleep ? 13 + s0 * 0.4 : 37 - w * 7 + busy + 13 * Math.sin(t / 150) + s0 * 1.35)))
+    );
     e += asleep ? (gain * 30) / Math.max(60, wake) : hard ? -7 : t > 1380 ? 1.5 : -1.35 - Math.max(0, stress[i] - 30) * 0.03;
     e = Math.max(6, Math.min(98, e));
     energy.push(Math.round(e));

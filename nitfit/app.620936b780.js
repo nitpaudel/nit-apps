@@ -5389,7 +5389,13 @@ r = rangeData(k, st);
 const canAvg = !!r.avg && (cfg.avgRanges || []).indexOf(st.r) >= 0;
 if (!canAvg) st.avg = false;
 if (st.avg || st.pick == null || !canGlide(r) || !r.bars[st.pick]) st.pick = null;
-let h = (cfg.top ? cfg.top(k, st.r) : "") + '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + graphHead(cfg, r, st.pick, st.avg) + "</div>";
+let h =
+(cfg.top ? cfg.top(k, st.r) : "") +
+'<div class="n4-hd' +
+(st.pick != null ? " n4-pick" : "") +
+'">' +
+graphHead(cfg, r, st.pick, st.avg) +
+"</div>";
 h += '<div id="n4viz">' + (r.kind === "html" ? r.html : barGraph(r, st.avg, st.pick)) + "</div>";
 h +=
 '<div id="n4pill">' +
@@ -8339,7 +8345,7 @@ e.touches.length > 1 ||
 !(PAGE.kind.startsWith("n4") || PAGE.kind === "wlog") ||
 PAGE.kind === "n4score" ||
 $("#n4cal") ||
-(e.target.closest && e.target.closest(".n4-seg,.n4-gl,.n4-wrl,#n4wks"))
+(e.target.closest && e.target.closest(".n4-seg,.n4-gl,.b-night,.n4-wrl,#n4wks"))
 )
 return;
 backSwipeX = t.clientX;
@@ -18466,7 +18472,10 @@ const load = z => z.reduce((s, m, i) => s + m * [0.35, 0.75, 1.5, 2.6, 4][i], 0)
 const hours = [...Array(24)].map((_, h) => {
 if (h * 60 >= now) return 0;
 const part = Math.min(1, (now - h * 60) / 60);
-const s = h * 60 + 60 <= (night.up % 24) * 60 || h > 22 ? 0 : (110 + R() * 420 + ([8, 12, 13, 17, 18].includes(h) ? 700 + R() * 900 : 0)) * part;
+const s =
+h * 60 + 60 <= (night.up % 24) * 60 || h > 22
+? 0
+: (110 + R() * 420 + ([8, 12, 13, 17, 18].includes(h) ? 700 + R() * 900 : 0)) * part;
 return Math.round(s + (W && Math.floor(W.at / 60) === h ? (W.kind === "Strength" ? 500 : 3200) : 0));
 }),
 steps = hours.reduce((a, b) => a + b, 0),
@@ -18485,7 +18494,9 @@ const t = i * 30,
 asleep = t < wake,
 hard = W && t + 30 > W.at && t < W.at + W.min;
 s0 = s0 * 0.6 + (R() - 0.5) * 20;
-stress.push(hard ? 0 : Math.round(Math.max(5, Math.min(92, asleep ? 13 + s0 * 0.4 : 37 - w * 7 + busy + 13 * Math.sin(t / 150) + s0 * 1.35))));
+stress.push(
+hard ? 0 : Math.round(Math.max(5, Math.min(92, asleep ? 13 + s0 * 0.4 : 37 - w * 7 + busy + 13 * Math.sin(t / 150) + s0 * 1.35)))
+);
 e += asleep ? (gain * 30) / Math.max(60, wake) : hard ? -7 : t > 1380 ? 1.5 : -1.35 - Math.max(0, stress[i] - 30) * 0.03;
 e = Math.max(6, Math.min(98, e));
 energy.push(Math.round(e));
@@ -18626,7 +18637,8 @@ if (d in readyCache) return readyCache[d];
 if (!rec) return (readyCache[d] = null);
 const L = READY_PARTS.map(p => Object.assign({ part: p }, readyPart(p, d))).filter(x => x.p != null),
 w = L.reduce((a, x) => a + x.part.w, 0);
-return (readyCache[d] = L.length < 3 ? null : { score: Math.round(between(L.reduce((a, x) => a + x.p * x.part.w, 0) / w, 1, 100)), parts: L });
+return (readyCache[d] =
+L.length < 3 ? null : { score: Math.round(between(L.reduce((a, x) => a + x.p * x.part.w, 0) / w, 1, 100)), parts: L });
 }
 const readyWord = s => (s >= 65 ? "High" : s >= 30 ? "Moderate" : "Low");
 const againstUsual = (v, u) => (!u ? "" : v > u.hi ? "Above your usual" : v < u.lo ? "Below your usual" : "In your usual range");
@@ -18707,6 +18719,7 @@ const nightAxis = n =>
 hourClock(n.bed).join(" ") +
 "</span>" +
 nightHours(n)
+.filter(x => x[0] > 0.2 && x[0] < 0.8) // the two clock times at the ends need their room
 .map(x => '<span class="c" style="left:' + (x[0] * 100).toFixed(2) + '%">' + (((x[1] % 12) + 12) % 12 || 12) + "</span>")
 .join("") +
 '<span class="e">' +
@@ -18846,7 +18859,10 @@ part.push([n.bed > 24 ? n.bed - 24 : 0, n.up - 24]);
 const next = d < TODAY && bandDay(shiftDay(d, 1));
 if (next && next.night.bed < 24) part.push([next.night.bed, 24]);
 return part
-.map(p => '<i class="b-sl" style="left:' + ((p[0] / 24) * 100).toFixed(2) + "%;width:" + (((p[1] - p[0]) / 24) * 100).toFixed(2) + '%"></i>')
+.map(
+p =>
+'<i class="b-sl" style="left:' + ((p[0] / 24) * 100).toFixed(2) + "%;width:" + (((p[1] - p[0]) / 24) * 100).toFixed(2) + '%"></i>'
+)
 .join("");
 };
 function dayCurve(d, V, o) {
@@ -18855,7 +18871,18 @@ sc = o.scale || fairScale(Math.min(...good), Math.max(...good), o.zero),
 n = o.n || V.length,
 bars = [...Array(n)].map((_, i) => V[i] || 0);
 return Object.assign(
-{ kind: "bars", line: !o.bars, fill: !o.bars, bars, bw: 0.62, fv: o.f, unit: o.u, pill: "", tips: bars.map((_, i) => o.tip(i)), back: o.night ? "" : sleepField(d) },
+{
+kind: "bars",
+line: !o.bars,
+fill: !o.bars,
+bars,
+bw: 0.62,
+fv: o.f,
+unit: o.u,
+pill: "",
+tips: bars.map((_, i) => o.tip(i)),
+back: o.night ? "" : sleepField(d),
+},
 DAY_AXIS,
 sc,
 o.head
@@ -18864,16 +18891,17 @@ o.head
 const nightCurve = (d, key, o) => {
 const n = bandDay(d).night,
 V = n.curves[key];
-return Object.assign(
-dayCurve(d, V, Object.assign({ night: 1, tip: i => hourClock(n.bed + ((i + 0.5) * 5) / 60).join(" ") }, o)),
-{
+return Object.assign(dayCurve(d, V, Object.assign({ night: 1, tip: i => hourClock(n.bed + ((i + 0.5) * 5) / 60).join(" ") }, o)), {
 vl: nightHours(n).map(x => x[0]),
-xl: [{ x: 0, t: hourClock(n.bed).join(" ") }].concat(nightHours(n).map(x => ({ x: x[0], c: 1, t: String((((x[1] % 12) + 12) % 12) || 12) }))),
-}
-);
+xl: [{ x: 0, t: hourClock(n.bed).join(" ") }].concat(
+nightHours(n)
+.filter(x => x[0] > 0.2)
+.map(x => ({ x: x[0], c: 1, t: String(((x[1] % 12) + 12) % 12 || 12) }))
+),
+});
 };
 const dayTip = step => i => minuteClock(i * step);
-const spanText = (a, b) => a + '<q>to</q>' + b;
+const spanText = (a, b) => a + "<q>to</q>" + b;
 const BAND_MEASURES = {
 ready: {
 t: "Readiness",
@@ -18898,14 +18926,23 @@ u: "ms",
 how: "line",
 day: d => {
 const n = bandDay(d).night;
-return nightCurve(d, "hrv", { f: round0, u: "ms", head: { label: "Average of the night", value: round0(n.hrv), side: usualSide("hrv", d) } });
+return nightCurve(d, "hrv", {
+f: round0,
+u: "ms",
+head: { label: "Average of the night", value: round0(n.hrv), side: usualSide("hrv", d) },
+});
 },
 dayRows: d => {
 const n = bandDay(d).night,
 V = n.curves.hrv,
 u = usualOf("hrv", d);
 return statList([
-["Last 7 nights", round0(bandMean(daysBefore(shiftDay(d, 1), 7), BAND_MEASURES.hrv.of)), "ms", u ? againstUsual(bandMean(daysBefore(shiftDay(d, 1), 7), BAND_MEASURES.hrv.of), u) : ""],
+[
+"Last 7 nights",
+round0(bandMean(daysBefore(shiftDay(d, 1), 7), BAND_MEASURES.hrv.of)),
+"ms",
+u ? againstUsual(bandMean(daysBefore(shiftDay(d, 1), 7), BAND_MEASURES.hrv.of), u) : "",
+],
 ["In deep sleep", n.hrvDeep, "ms", "The calmest part of the night"],
 ["Highest", round0(Math.max(...V)), "ms"],
 ["Lowest", round0(Math.min(...V)), "ms"],
@@ -18989,7 +19026,13 @@ dayRows: d => {
 const S = bandDay(d).day.stressSplit,
 all = S.reduce((a, b) => a + b, 0) || 1;
 return partList(
-["Resting", "Low", "Medium", "High"].map((n, i) => [n, S[i], S[i] / all, ["0 to 25", "26 to 50", "51 to 75", "76 to 100"][i], [0.38, 0.6, 0.8, 1][i]]),
+["Resting", "Low", "Medium", "High"].map((n, i) => [
+n,
+S[i],
+S[i] / all,
+["0 to 25", "26 to 50", "51 to 75", "76 to 100"][i],
+[0.38, 0.6, 0.8, 1][i],
+]),
 "Where your day went"
 );
 },
@@ -19124,7 +19167,11 @@ n: 288,
 f: round0,
 u: "bpm",
 tip: dayTip(5),
-head: { label: d === TODAY ? "Range today" : "Range", value: spanText(Math.min(...V), Math.max(...V)), side: ["Resting", round0(bandDay(d).day.rest) + "<small>bpm</small>"] },
+head: {
+label: d === TODAY ? "Range today" : "Range",
+value: spanText(Math.min(...V), Math.max(...V)),
+side: ["Resting", round0(bandDay(d).day.rest) + "<small>bpm</small>"],
+},
 });
 },
 dayRows: d => heartRows(d),
@@ -19156,7 +19203,11 @@ partNames: ["z1", "z2", "z3", "z4", "z5"],
 tf: v => (v ? v + "m" : "0"),
 sum: 1,
 def: "W",
-more: () => zoneRows(thisWeekDays().filter(d => d <= TODAY), "This week"),
+more: () =>
+zoneRows(
+thisWeekDays().filter(d => d <= TODAY),
+"This week"
+),
 say: "The zones are parts of your highest heart rate. Most lifting sits in 2 and 3. Running fast gets you to 4 and 5.",
 gives: "zones",
 },
@@ -19276,7 +19327,14 @@ u: "",
 how: "bars",
 sum: 1,
 def: "D",
-day: d => hourGraph(d, r => r.day.hours, v => settingNumber(Math.round(v)), "", settingNumber(bandDay(d).day.steps)),
+day: d =>
+hourGraph(
+d,
+r => r.day.hours,
+v => settingNumber(Math.round(v)),
+"",
+settingNumber(bandDay(d).day.steps)
+),
 dayRows: d => {
 const D = bandDay(d).day,
 b = D.hours.indexOf(Math.max(...D.hours));
@@ -19353,7 +19411,11 @@ B = rangeBuckets(mon),
 six = r === "6M" ? B.six : null,
 days = r === "W" ? B.week.map(d => [d]) : r === "M" ? B.month.map(d => [d]) : six ? six.g : B.yr.map(m => monthDays(m)),
 dn = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()],
-tips = six ? days.map(q => "Week of " + dateOf(q[0]).getDate() + " " + MONTHS_SHORT[dateOf(q[0]).getMonth()]) : r === "Y" ? B.yr.map((m, i) => MONTHS[i].slice(0, 3) + " " + m.slice(0, 4)) : days.map(q => dn(q[0])),
+tips = six
+? days.map(q => "Week of " + dateOf(q[0]).getDate() + " " + MONTHS_SHORT[dateOf(q[0]).getMonth()])
+: r === "Y"
+? B.yr.map((m, i) => MONTHS[i].slice(0, 3) + " " + m.slice(0, 4))
+: days.map(q => dn(q[0])),
 all = days.flat().filter(d => d <= TODAY),
 last = newestBandDay(),
 vals = days.map(q => bandMean(q, M.of)),
@@ -19373,7 +19435,11 @@ empty: mean == null ? "Nothing yet" : undefined,
 };
 if (mean == null) o.unit = "";
 if (M.latest && mean != null) Object.assign(o, { label: M.latest, value: M.f(bandValue(last, M.of)) });
-if (r === "W") Object.assign(o, { vl: [...Array(8)].map((_, i) => i / 7), xl: B.week.map((d, i) => ({ x: i / 7, t: DAYS_SHORT[dateOf(d).getDay()], on: d === TODAY })) });
+if (r === "W")
+Object.assign(o, {
+vl: [...Array(8)].map((_, i) => i / 7),
+xl: B.week.map((d, i) => ({ x: i / 7, t: DAYS_SHORT[dateOf(d).getDay()], on: d === TODAY })),
+});
 if (r === "M") Object.assign(o, fiveColumns(B.month));
 if (six) Object.assign(o, { vl: six.vl, xl: six.xl, xs: six.xs });
 if (r === "Y") Object.assign(o, { vl: [...Array(13)].map((_, i) => i / 12), xl: B.yr.map((m, i) => ({ x: i / 12, t: MONTHS[i][0] })) });
@@ -19394,7 +19460,7 @@ lo: L.map(x => 48 - x[1]),
 min: 48 - b,
 max: 48 - a,
 ticks: [...Array(Math.floor((b - a) / st) + 1)].map((_, i) => 48 - a - i * st),
-tf: v => hourName(((48 - v) % 24 + 24) % 24),
+tf: v => hourName((((48 - v) % 24) + 24) % 24),
 vt: L.map(x => (x[0] == null ? "" : clockHtml(x[0]) + "<q>to</q>" + clockHtml(x[1]))),
 label: "In bed at",
 side: ["Up at", clockHtml(up)],
@@ -19428,7 +19494,9 @@ return Object.assign(o, sc, {
 line: 1,
 fill: !M.signed,
 back: usualField(u, sc),
-av: days.map((q, i) => (vals[i] == null ? 0 : bandMean(daysBefore(shiftDay(q[q.length - 1] > TODAY ? TODAY : q[q.length - 1], 1), n), M.of) || 0.001)),
+av: days.map((q, i) =>
+vals[i] == null ? 0 : bandMean(daysBefore(shiftDay(q[q.length - 1] > TODAY ? TODAY : q[q.length - 1], 1), n), M.of) || 0.001
+),
 avg: { v: mean },
 side: usualSide(id, last),
 });
@@ -19445,18 +19513,50 @@ o.inner = i => M.partNames.map((n, j) => '<u class="s-' + n + '" style="flex:' +
 o.cls += " b-stack";
 top = Math.max(...o.bars);
 }
-const sc = M.scale || (M.max ? { min: 0, max: M.max, ticks: [0, M.max / 2, M.max] } : M.hours || id === "sleep" ? hourScale(top) : fairScale(0, top, true));
+const sc =
+M.scale ||
+(M.max ? { min: 0, max: M.max, ticks: [0, M.max / 2, M.max] } : M.hours || id === "sleep" ? hourScale(top) : fairScale(0, top, true));
 Object.assign(o, sc);
 if ((M.hours || id === "sleep") && !M.tf) o.tf = v => (v ? fmtNumber(v) + "h" : "0");
-if (M.sum && r === "W") o.side = ["This week", M.f(all.reduce((a, d) => a + (bandValue(d, M.of) || 0), 0)) + (M.u ? "<small>" + M.u + "</small>" : "")];
-if (id !== "breaks") o.avg = { v: M.how === "stack" ? meanOf(o.bars.filter(Boolean)) : mean, text: (M.f(mean) + (M.u ? " " + M.u : "")).replace(/<small>|<\/small>/g, "") };
+if (M.sum && r === "W")
+o.side = ["This week", M.f(all.reduce((a, d) => a + (bandValue(d, M.of) || 0), 0)) + (M.u ? "<small>" + M.u + "</small>" : "")];
+if (id !== "breaks")
+o.avg = {
+v: M.how === "stack" ? meanOf(o.bars.filter(Boolean)) : mean,
+text: (M.f(mean) + (M.u ? " " + M.u : "")).replace(/<small>|<\/small>/g, ""),
+};
 return o;
 }
-const NIGHTLY = new Set(["hrv", "rest", "sleep", "sscore", "need", "deep", "rem", "light", "awake", "bed", "breath", "ox", "breaks", "temp"]);
-const monthDays = m => [...Array(new Date(+m.slice(0, 4), +m.slice(5), 0).getDate())].map((_, i) => m + "-" + String(i + 1).padStart(2, "0"));
+const NIGHTLY = new Set([
+"hrv",
+"rest",
+"sleep",
+"sscore",
+"need",
+"deep",
+"rem",
+"light",
+"awake",
+"bed",
+"breath",
+"ox",
+"breaks",
+"temp",
+]);
+const monthDays = m =>
+[...Array(new Date(+m.slice(0, 4), +m.slice(5), 0).getDate())].map((_, i) => m + "-" + String(i + 1).padStart(2, "0"));
 const hourGraph = (d, of, f, u, total) =>
 Object.assign(
-dayCurve(d, of(bandDay(d)), { n: 24, bars: 1, night: 1, zero: 1, f, u, tip: i => hourName(i) + " to " + hourName((i + 1) % 24), head: { label: "Total", value: total } }),
+dayCurve(d, of(bandDay(d)), {
+n: 24,
+bars: 1,
+night: 1,
+zero: 1,
+f,
+u,
+tip: i => hourName(i) + " to " + hourName((i + 1) % 24),
+head: { label: "Total", value: total },
+}),
 { bw: 0.7 }
 );
 const EXAMPLE_PILL = '<button class="b-ex" data-a="bandInfo">Example</button>';
@@ -19498,7 +19598,7 @@ bodyHeading(title || "In detail") +
 L.filter(Boolean)
 .map(x => {
 const go = x[4],
-c = go ? ' bk-' + BAND_MEASURES[go].c : "";
+c = go ? " bk-" + BAND_MEASURES[go].c : "";
 return (
 (go ? '<button class="n4-li b-li' + c + '" data-a="bodyGo" data-k="' + go + '">' : '<div class="n4-li b-li">') +
 '<div class="n4-m"><b>' +
@@ -19543,7 +19643,8 @@ x[3] +
 );
 }
 const plainMinutes = m => (m >= 60 ? Math.floor(m / 60) + "h " : "") + Math.round(m % 60) + "m";
-const dayWordOf = d => (d === TODAY ? "Today" : d === shiftDay(TODAY, -1) ? "Yesterday" : DAYS_SHORT[dateOf(d).getDay()] + " " + dateText(d));
+const dayWordOf = d =>
+d === TODAY ? "Today" : d === shiftDay(TODAY, -1) ? "Yesterday" : DAYS_SHORT[dateOf(d).getDay()] + " " + dateText(d);
 const nightWord = d => (d === TODAY ? "Last night" : d === shiftDay(TODAY, -1) ? "The night before" : "That night");
 const dateLine = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()];
 ACT.bodyGo = el => {
@@ -19557,12 +19658,29 @@ st.r = "D";
 st.pick = null;
 openPage({ kind: k, day: d, _r0: r0 });
 };
-const STEP_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+const STEP_ICON =
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
 const dayStepper = d => {
 const on = (n, w) =>
-'<button data-a="bodyDay" data-d="' + shiftDay(d, n) + '" aria-label="' + w + '"' + (bandDay(shiftDay(d, n)) ? "" : " disabled") + ">" + STEP_ICON + "</button>";
+'<button data-a="bodyDay" data-d="' +
+shiftDay(d, n) +
+'" aria-label="' +
+w +
+'"' +
+(bandDay(shiftDay(d, n)) ? "" : " disabled") +
+">" +
+STEP_ICON +
+"</button>";
 return (
-'<div class="b-day">' + on(-1, "The day before") + "<b>" + (d === TODAY || d === shiftDay(TODAY, -1) ? dayWordOf(d) + ", " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()] : dateLine(d)) + "</b>" + on(1, "The next day") + "</div>"
+'<div class="b-day">' +
+on(-1, "The day before") +
+"<b>" +
+(d === TODAY || d === shiftDay(TODAY, -1)
+? dayWordOf(d) + ", " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]
+: dateLine(d)) +
+"</b>" +
+on(1, "The next day") +
+"</div>"
 );
 };
 ACT.bodyDay = el => {
@@ -19583,7 +19701,14 @@ M.say +
 ["Fitbit Air", g[2]],
 ["Garmin CIRQA", g[3]],
 ]
-.map(x => '<button class="n4-li b-li" data-a="bandInfo"><div class="n4-m"><b>' + x[0] + "</b></div><em>" + GIVES_WORDS[x[1]] + "</em></button>")
+.map(
+x =>
+'<button class="n4-li b-li" data-a="bandInfo"><div class="n4-m"><b>' +
+x[0] +
+"</b></div><em>" +
+GIVES_WORDS[x[1]] +
+"</em></button>"
+)
 .join("") +
 "</div>"
 );
@@ -19624,10 +19749,23 @@ past(thisWeekDays())
 .reverse()
 .map(d => row(d === TODAY ? "Today" : WEEKDAY_NAMES[dateOf(d).getDay()], "", [d], M.day && d))
 );
-if (r === "M") return listOf("Week by week", fourWeeks().map((ds, i) => row("Week " + (i + 1), daySpan(ds), past(ds))));
+if (r === "M")
+return listOf(
+"Week by week",
+fourWeeks().map((ds, i) => row("Week " + (i + 1), daySpan(ds), past(ds)))
+);
 const T = dateOf(TODAY),
 ms = [...Array(r === "Y" ? T.getMonth() + 1 : 6)].map((_, i) => dstr(new Date(T.getFullYear(), T.getMonth() - i, 1, 12)).slice(0, 7));
-return listOf("Month by month", ms.map(m => row(MONTHS[+m.slice(5) - 1], M.how === "span" || id === "vo2" ? "" : NIGHTLY.has(id) ? "Average a night" : "Average a day", past(monthDays(m)))));
+return listOf(
+"Month by month",
+ms.map(m =>
+row(
+MONTHS[+m.slice(5) - 1],
+M.how === "span" || id === "vo2" ? "" : NIGHTLY.has(id) ? "Average a night" : "Average a day",
+past(monthDays(m))
+)
+)
+);
 }
 const listOf = (t, L) => (L.join("") ? bodyHeading(t) + '<div class="n4-list">' + L.join("") + "</div>" : "");
 function readyDayGraph(d) {
@@ -19637,7 +19775,10 @@ kind: "html",
 label: "Out of 100",
 value: s ? String(s.score) : "--",
 unit: "",
-side: ["Your body looks", s ? '<span class="b-word">' + { High: "Ready", Moderate: "All right", Low: "Tired" }[readyWord(s.score)] + "</span>" : ""],
+side: [
+"Your body looks",
+s ? '<span class="b-word">' + { High: "Ready", Moderate: "All right", Low: "Tired" }[readyWord(s.score)] + "</span>" : "",
+],
 pill: "",
 html: '<div class="b-dial">' + ringDial(226, 44, s ? s.score / 100 : 0, "bk-ready", true) + "</div>",
 };
@@ -19677,7 +19818,10 @@ say(x.p) +
 N[2](x.v) +
 "</b><span>" +
 (x.part.id === "sleep" || x.part.id === "sleep3" ? "Need " : "Usual ") +
-N[2](x.usual).replace(/<small>(?=[hm]<)/g, "").replace(/<small>/g, " ").replace(/<\/small>/g, "") +
+N[2](x.usual)
+.replace(/<small>(?=[hm]<)/g, "")
+.replace(/<small>/g, " ")
+.replace(/<\/small>/g, "") +
 "</span></em>" +
 ROW_ARROW +
 "</button>"
@@ -19689,7 +19833,15 @@ ROW_ARROW +
 }
 function sleepDayGraph(d) {
 const n = bandDay(d).night;
-return { kind: "html", label: "Asleep", value: hoursMinutesHtml(n.asleep), unit: "", side: ["Sleep score", n.score + "<small>/100</small>"], pill: "", html: nightGraph(d) };
+return {
+kind: "html",
+label: "Asleep",
+value: hoursMinutesHtml(n.asleep),
+unit: "",
+side: ["Sleep score", n.score + "<small>/100</small>"],
+pill: "",
+html: nightGraph(d),
+};
 }
 function sleepRows(d) {
 const n = bandDay(d).night,
@@ -19721,9 +19873,20 @@ ROW_ARROW +
 statList(
 [
 ["In bed", hoursMinutesHtml(n.inBed), "", minuteClock(n.bed * 60) + " to " + minuteClock(n.up * 60), "bed"],
-["Sleep need", hoursMinutesHtml(n.need), "", n.asleep >= n.need ? "You got it" : plainMinutes(n.need - n.asleep) + " short", "need"],
+[
+"Sleep need",
+hoursMinutesHtml(n.need),
+"",
+n.asleep >= n.need ? "You got it" : plainMinutes(n.need - n.asleep) + " short",
+"need",
+],
 ["Fell asleep in", n.fall, "min"],
-["Woke up", n.wakes, n.wakes === 1 ? "time" : "times", n.longWakes ? n.longWakes + " of them 5 minutes or more" : "All of them short"],
+[
+"Woke up",
+n.wakes,
+n.wakes === 1 ? "time" : "times",
+n.longWakes ? n.longWakes + " of them 5 minutes or more" : "All of them short",
+],
 ["Small moves", n.stir, "", "Turning over without waking up"],
 ["Asleep while in bed", Math.round((n.asleep / n.inBed) * 100), "%", "85 and up is good"],
 n.nap ? ["Nap", n.nap, "min", "During the day"] : null,
@@ -19747,9 +19910,22 @@ const s = BAND_MEASURES[id].share,
 ds = daysInRangeOf(r),
 v = bandMean(ds, x => (x.night.min[s] / x.night.inBed) * 100),
 u = bandMean(daysBefore(shiftDay(TODAY, 1), 90), x => (x.night.min[s] / x.night.inBed) * 100);
-return v == null ? "" : statList([["Part of the night", round0(v), "%", LIST_TITLES[r]], ["Your last 3 months", round0(u), "%"]]);
+return v == null
+? ""
+: statList([
+["Part of the night", round0(v), "%", LIST_TITLES[r]],
+["Your last 3 months", round0(u), "%"],
+]);
 };
-const daysInRangeOf = r => (r === "W" ? thisWeekDays() : r === "M" ? rangeBuckets(0).month : r === "6M" ? rangeBuckets(0).six.g.flat() : rangeBuckets(0).yr.flatMap(monthDays)).filter(d => d <= TODAY);
+const daysInRangeOf = r =>
+(r === "W"
+? thisWeekDays()
+: r === "M"
+? rangeBuckets(0).month
+: r === "6M"
+? rangeBuckets(0).six.g.flat()
+: rangeBuckets(0).yr.flatMap(monthDays)
+).filter(d => d <= TODAY);
 function sleepBank() {
 const ds = daysBefore(shiftDay(newestBandDay(), 1), 7),
 got = bandMean(ds, r => r.night.asleep) * 7,
@@ -19772,7 +19948,13 @@ return partList(ZONE_NAMES.map((n, i) => [n, Z[i], Z[i] / all, zoneText(max, i),
 }
 const zoneRows = (ds, title) => {
 const L = ds.map(d => bandDay(d)).filter(Boolean);
-return L.length ? zoneList([0, 1, 2, 3, 4].map(i => L.reduce((a, r) => a + r.day.zones[i], 0)), L[L.length - 1].day.maxHeart, title) : "";
+return L.length
+? zoneList(
+[0, 1, 2, 3, 4].map(i => L.reduce((a, r) => a + r.day.zones[i], 0)),
+L[L.length - 1].day.maxHeart,
+title
+)
+: "";
 };
 function heartRows(d) {
 const r = bandDay(d),
@@ -19789,7 +19971,12 @@ awake.length ? ["Awake", round0(meanOf(awake)), "bpm", "Average of the day"] : n
 ["Lowest", Math.min(...V), "bpm", "At " + minuteClock(V.indexOf(Math.min(...V)) * 5)],
 ]) +
 zoneList(r.day.zones, r.day.maxHeart, "Time in each zone") +
-(r.day.workouts.length ? bodyHeading("Workouts that day") + '<div class="n4-list">' + r.day.workouts.map((w, i) => bandWorkoutRow(d, i, w)).join("") + "</div>" : "")
+(r.day.workouts.length
+? bodyHeading("Workouts that day") +
+'<div class="n4-list">' +
+r.day.workouts.map((w, i) => bandWorkoutRow(d, i, w)).join("") +
+"</div>"
+: "")
 );
 }
 const ZONE_GOAL = 150;
@@ -19873,7 +20060,17 @@ bodyHeading("What kind, last 4 weeks") +
 ]
 .map(
 x =>
-'<div class="n4-li b-li"><div class="n4-m"><b>' + x[0] + "<q>" + x[2] + '</q></b><div class="b-tr"><i style="opacity:' + x[3] + ";width:" + ((x[1] / Math.max(...F)) * 100).toFixed(1) + '%"></i></div></div><em>' + Math.round((x[1] / all) * 100) + "<small>%</small></em></div>"
+'<div class="n4-li b-li"><div class="n4-m"><b>' +
+x[0] +
+"<q>" +
+x[2] +
+'</q></b><div class="b-tr"><i style="opacity:' +
+x[3] +
+";width:" +
+((x[1] / Math.max(...F)) * 100).toFixed(1) +
+'%"></i></div></div><em>' +
+Math.round((x[1] / all) * 100) +
+"<small>%</small></em></div>"
 )
 .join("") +
 "</div>"
@@ -19891,7 +20088,8 @@ H.map((v, h) => '<i class="' + (h < a ? "z" : v >= 250 ? "y" : "") + '"></i>').j
 );
 }
 const WORKOUT_ICONS = {
-Strength: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M10 14h8M7.5 8.5v11M4 11v6M20.500 8.500v11M24 11v6"/></svg>',
+Strength:
+'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M10 14h8M7.5 8.5v11M4 11v6M20.500 8.500v11M24 11v6"/></svg>',
 Run: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.500" cy="5.200" r="2.100" fill="currentColor" stroke="none"/><path d="M9 11.500l4-2.500 3.500 2-3 5 3.500 3-1 5.500M13.500 16l-2 3.500H7M16.500 11l2 2.500h3.500"/></svg>',
 Walk: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.500" cy="4.800" r="2.100" fill="currentColor" stroke="none"/><path d="M14 9.500l-1 7 3.500 3 1 5M13 16.500l-1.500 4-2.500 4M10 14.500l.8-3.500 3.200-1.500 2.500 3.500 2.500 1"/></svg>',
 };
@@ -19924,7 +20122,11 @@ if (r) r.day.workouts.forEach((w, j) => L.push({ d, i: j, w }));
 return L;
 }
 ACT.bandWorkout = el => openPage({ kind: "n4b_one", day: el.dataset.d, i: +el.dataset.i });
-const bodyPage = (k, title, cls, body) => wrapHomePage(k, pageShell(title, "n4-glow b-pg bk-" + cls, body + '<div style="height:50px"></div>', bandIsExample() ? EXAMPLE_PILL : NO_PILL));
+const bodyPage = (k, title, cls, body) =>
+wrapHomePage(
+k,
+pageShell(title, "n4-glow b-pg bk-" + cls, body + '<div style="height:50px"></div>', bandIsExample() ? EXAMPLE_PILL : NO_PILL)
+);
 PAGE_VIEWS.n4b_wos = () => {
 const L = bandWorkouts(60),
 by = {};
@@ -19940,7 +20142,13 @@ hoursMinutesHtml(wk.reduce((a, x) => a + x.w.min, 0)) +
 wk.length +
 '</b></div><p class="hx3-no b-note">What your band saw. It stays apart from the workouts you log in NitFit.</p>' +
 Object.keys(by)
-.map(m => bodyHeading(MONTHS[+m.slice(5) - 1]) + '<div class="n4-list">' + by[m].map(x => bandWorkoutRow(x.d, x.i, x.w, 1)).join("") + "</div>")
+.map(
+m =>
+bodyHeading(MONTHS[+m.slice(5) - 1]) +
+'<div class="n4-list">' +
+by[m].map(x => bandWorkoutRow(x.d, x.i, x.w, 1)).join("") +
+"</div>"
+)
 .join("")
 );
 };
@@ -19980,7 +20188,9 @@ statList([
 ["Highest heart rate", w.max, "bpm"],
 ["Calories", w.kcal, "kcal"],
 w.km ? ["Distance", w.km.toFixed(1), "km"] : null,
-w.km && w.kind === "Run" ? ["Pace", Math.floor(w.min / w.km) + ":" + pad2(Math.round(((w.min / w.km) % 1) * 60) % 60), "a km"] : null,
+w.km && w.kind === "Run"
+? ["Pace", Math.floor(w.min / w.km) + ":" + pad2(Math.round(((w.min / w.km) % 1) * 60) % 60), "a km"]
+: null,
 w.reps ? ["Reps it counted", w.reps, "", "Garmin only, and it can miss some"] : null,
 ["Training load", w.load, "", "What it added to your week", "load"],
 ]) +
@@ -20015,14 +20225,25 @@ ds.length +
 (n || "None") +
 "</b></div>" +
 statList(
-ALERT_KINDS.map((x, i) => [x[0], ds.reduce((a, d) => a + bandDay(d).day.alerts.filter(z => z === i).length, 0) || "None", "", x[1]]),
+ALERT_KINDS.map((x, i) => [
+x[0],
+ds.reduce((a, d) => a + bandDay(d).day.alerts.filter(z => z === i).length, 0) || "None",
+"",
+x[1],
+]),
 "What the band watches for"
 ) +
 bodyHeading("What it means") +
 '<div class="n6-hw b-say"><p>No alert does not mean that everything is fine. A band can miss things, and it can be wrong. If your chest hurts, you faint or your heart races for no reason, get medical help. Don\'t wait for the band.</p></div>'
 );
 };
-const GIVES_WORDS = { in: "Can come in", own: "NitFit works it out", app: "Only in its own app", ask: "Not sure yet", no: "Doesn't measure it" };
+const GIVES_WORDS = {
+in: "Can come in",
+own: "NitFit works it out",
+app: "Only in its own app",
+ask: "Not sure yet",
+no: "Doesn't measure it",
+};
 const BAND_GIVES = [
 ["sleep", "Sleep and its stages", "in", "in"],
 ["bed", "Bedtime and naps", "in", "in"],
@@ -20054,7 +20275,12 @@ const g = PAGE.g || 0,
 c = w => BAND_GIVES.filter(x => x[2 + g] === w),
 group = (t, w) => {
 const L = c(w);
-return L.length ? bodyHeading(t) + '<div class="n4-list">' + L.map(x => '<div class="n4-li b-li"><div class="n4-m"><b>' + x[1] + "</b></div></div>").join("") + "</div>" : "";
+return L.length
+? bodyHeading(t) +
+'<div class="n4-list">' +
+L.map(x => '<div class="n4-li b-li"><div class="n4-m"><b>' + x[1] + "</b></div></div>").join("") +
+"</div>"
+: "";
 };
 return wrapHomePage(
 "n4b_band",
@@ -20064,7 +20290,9 @@ pageShell(
 '<div class="n4-seg" style="grid-template-columns:1fr 1fr"><i class="n4-th" style="width:calc((100% - 4px) / 2);transform:translateX(' +
 g * 100 +
 '%)"></i>' +
-["Fitbit Air", "Garmin CIRQA"].map((n, i) => '<button data-a="bandPick" data-i="' + i + '" class="' + (i === g ? "on" : "") + '">' + n + "</button>").join("") +
+["Fitbit Air", "Garmin CIRQA"]
+.map((n, i) => '<button data-a="bandPick" data-i="' + i + '" class="' + (i === g ? "on" : "") + '">' + n + "</button>")
+.join("") +
 '</div><div class="n4-hd"><span>NitFit can fill</span><b>' +
 (c("in").length + c("own").length) +
 "<small>of " +
@@ -20096,14 +20324,15 @@ ACT.bandInfo = () =>
 openSheet(
 "Example numbers",
 "",
-'<div class="n4 n4-shc b-sheet"><p>These numbers are made up, so you can see how the page looks. They are not yours.</p><p>They are never saved, and they never touch your workouts, your weight or your Training score.</p><p>When you have a band, its numbers take their place.</p><button class="n4-pill n4-c" data-a="bandPage">What each band can fill</button></div>',
+'<div class="n4 n4-shc b-sheet"><p>These numbers are made up, so you can see how the page looks. They are not yours.</p><p>They are never saved, and they never touch your workouts, your weight or your Training score.</p><p>Once your band is linked, its numbers take their place.</p><button class="n4-pill n4-c" data-a="bandPage">What each band can fill</button></div>',
 { name: "bandinfo" }
 );
 ACT.bandPage = () => {
 closeSheet();
 openPage({ kind: "n4b_band" });
 };
-const bodyCard = (id, sub, inner) => smallCard("bk-" + BAND_MEASURES[id].c, opensPage("n4b_" + id), CARD_TITLES[id] || BAND_MEASURES[id].t, sub, inner);
+const bodyCard = (id, sub, inner) =>
+smallCard("bk-" + BAND_MEASURES[id].c, opensPage("n4b_" + id), CARD_TITLES[id] || BAND_MEASURES[id].t, sub, inner);
 const CARD_TITLES = { rest: "Resting heart", breath: "Breathing", breaks: "Breath shifts", temp: "Skin temp" }; // the long names don't fit a small card
 const bodyNumber = (v, u) => '<b class="n4-big n4-cc">' + v + unitHtml(u) + "</b>";
 let bodyLineId = 0;
@@ -20118,9 +20347,25 @@ p = smoothPath(P),
 g = "bln" + bodyLineId++;
 return (
 '<svg class="n6-ln" viewBox="0 0 138 64" preserveAspectRatio="none">' +
-(u ? '<rect x="0" width="138" y="' + Y(u.hi).toFixed(1) + '" height="' + (Y(u.lo) - Y(u.hi)).toFixed(1) + '" rx="3" fill="var(--c)" opacity=".13"/>' : "") +
+(u
+? '<rect x="0" width="138" y="' +
+Y(u.hi).toFixed(1) +
+'" height="' +
+(Y(u.lo) - Y(u.hi)).toFixed(1) +
+'" rx="3" fill="var(--c)" opacity=".13"/>'
+: "") +
 (o && o.fill
-? '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".3"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' + p + " L" + P[P.length - 1][0].toFixed(1) + " 64 L" + P[0][0].toFixed(1) + ' 64 Z" fill="url(#' + g + ')"/>'
+? '<defs><linearGradient id="' +
+g +
+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".3"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' +
+p +
+" L" +
+P[P.length - 1][0].toFixed(1) +
+" 64 L" +
+P[0][0].toFixed(1) +
+' 64 Z" fill="url(#' +
+g +
+')"/>'
 : "") +
 '<path d="' +
 p +
@@ -20128,7 +20373,12 @@ p +
 );
 }
 const lastDays = (d, n) => daysBefore(shiftDay(d, 1), n);
-const lineOf = (id, d, n, o) => bodyLine(lastDays(d, n || 14).map(x => bandValue(x, BAND_MEASURES[id].of)), usualOf(id, d), o);
+const lineOf = (id, d, n, o) =>
+bodyLine(
+lastDays(d, n || 14).map(x => bandValue(x, BAND_MEASURES[id].of)),
+usualOf(id, d),
+o
+);
 const cardDays = () => lastDays(newestBandDay(), 7);
 const cardLetters = () =>
 '<div class="n4-wx">' +
@@ -20140,7 +20390,13 @@ const cardLettersRow = () => '<div class="n4-wk n7-wx">' + cardLetters() + "</di
 function cardBars(f) {
 const V = cardDays().map(f),
 top = Math.max(1, ...V) * 1.1;
-return '<div class="n4-wk"><div class="n4-wp">' + V.map(v => "<i>" + (v ? '<em style="height:' + Math.round((v / top) * 100) + '%"></em>' : "") + "</i>").join("") + "</div>" + cardLetters() + "</div>";
+return (
+'<div class="n4-wk"><div class="n4-wp">' +
+V.map(v => "<i>" + (v ? '<em style="height:' + Math.round((v / top) * 100) + '%"></em>' : "") + "</i>").join("") +
+"</div>" +
+cardLetters() +
+"</div>"
+);
 }
 const weekOf7 = id => cardBars(x => bandValue(x, BAND_MEASURES[id].of) || 0);
 function weekSpans(of, a, b) {
@@ -20150,7 +20406,19 @@ return (
 cardDays()
 .map(d => {
 const v = bandValue(d, of);
-return "<span>" + (v ? '<i style="bottom:' + y(v[0]).toFixed(1) + "%;height:" + Math.max(7, y(v[1]) - y(v[0])).toFixed(1) + '%"' + (d === newestBandDay() ? ' class="on"' : "") + "></i>" : "") + "</span>";
+return (
+"<span>" +
+(v
+? '<i style="bottom:' +
+y(v[0]).toFixed(1) +
+"%;height:" +
+Math.max(7, y(v[1]) - y(v[0])).toFixed(1) +
+'%"' +
+(d === newestBandDay() ? ' class="on"' : "") +
+"></i>"
+: "") +
+"</span>"
+);
 })
 .join("") +
 "</div>" +
@@ -20173,7 +20441,9 @@ dayWordOf(d) +
 '</span><b class="n4-cc">' +
 (s ? s.score + "<i>/100</i>" : "--") +
 '</b><span class="b-rw">' +
-(s ? { High: "Ready for a hard day", Moderate: "A normal day is fine", Low: "Your body wants rest" }[readyWord(s.score)] : "Needs a few nights first") +
+(s
+? { High: "Ready for a hard day", Moderate: "A normal day is fine", Low: "Your body wants rest" }[readyWord(s.score)]
+: "Needs a few nights first") +
 "</span></div></div></a>"
 );
 },
@@ -20181,14 +20451,30 @@ hrv: d => bodyCard("hrv", nightWord(d), bodyNumber(bandDay(d).night.hrv, "ms") +
 rest: d => bodyCard("rest", dayWordOf(d), bodyNumber(bandDay(d).day.rest, "bpm") + lineOf("rest", d)),
 energy(d) {
 const V = bandDay(d).day.energy;
-return bodyCard("energy", d === TODAY ? "Now" : dayWordOf(d), bodyNumber(V[V.length - 1]) + '<div class="b-half">' + bodyLine([...Array(48)].map((_, i) => (V[i] == null ? null : V[i])), null, { fill: 1 }) + "</div>" + dayAxisRow);
+return bodyCard(
+"energy",
+d === TODAY ? "Now" : dayWordOf(d),
+bodyNumber(V[V.length - 1]) +
+'<div class="b-half">' +
+bodyLine(
+[...Array(48)].map((_, i) => (V[i] == null ? null : V[i])),
+null,
+{ fill: 1 }
+) +
+"</div>" +
+dayAxisRow
+);
 },
 stress(d) {
 const V = bandDay(d).day.stress;
 return bodyCard(
 "stress",
 dayWordOf(d),
-bodyNumber(bandDay(d).day.stressAvg) + '<div class="b-st">' + [...Array(48)].map((_, i) => (V[i] ? '<i style="height:' + V[i] + '%"></i>' : "<i></i>")).join("") + "</div>" + dayAxisRow
+bodyNumber(bandDay(d).day.stressAvg) +
+'<div class="b-st">' +
+[...Array(48)].map((_, i) => (V[i] ? '<i style="height:' + V[i] + '%"></i>' : "<i></i>")).join("") +
+"</div>" +
+dayAxisRow
 );
 },
 sleep(d) {
@@ -20208,23 +20494,43 @@ hoursMinutesHtml(n.need) +
 nightSteps(n, 21, 11) +
 nightAxis(n) +
 '<div class="b-legend">' +
-["deep", "rem", "light", "awake"].map(s => '<span><i class="s-' + s + '"></i>' + stageName(s) + "<b>" + plainMinutes(n.min[s]) + "</b></span>").join("") +
+["deep", "rem", "light", "awake"]
+.map(s => '<span><i class="s-' + s + '"></i>' + stageName(s) + "<b>" + plainMinutes(n.min[s]) + "</b></span>")
+.join("") +
 "</div></a>"
 );
 },
-sscore: d => bodyCard("sscore", nightWord(d), bodyNumber(bandDay(d).night.score) + cardBars(x => Math.max(0, (bandValue(x, BAND_MEASURES.sscore.of) || 0) - 40))),
+sscore: d =>
+bodyCard(
+"sscore",
+nightWord(d),
+bodyNumber(bandDay(d).night.score) + cardBars(x => Math.max(0, (bandValue(x, BAND_MEASURES.sscore.of) || 0) - 40))
+),
 bank(d) {
 const ds = lastDays(d, 7),
 got = bandMean(ds, r => r.night.asleep) * 7,
 need = bandMean(ds, r => r.night.need) * 7,
 x = need - got,
-bar = (t, v, c) => "<p><span>" + t + "</span><b>" + Math.round(v / 60) + "h</b></p><em><i" + c + ' style="width:' + ((v / Math.max(need, got)) * 100).toFixed(1) + '%"></i></em>';
+bar = (t, v, c) =>
+"<p><span>" +
+t +
+"</span><b>" +
+Math.round(v / 60) +
+"h</b></p><em><i" +
+c +
+' style="width:' +
+((v / Math.max(need, got)) * 100).toFixed(1) +
+'%"></i></em>';
 return smallCard(
 "bk-sleep",
 opensPage("n4b_need"),
 x > 0 ? "Sleep missing" : "Sleep need",
 "Last 7 nights",
-bodyNumber(hoursMinutesHtml(Math.abs(x))) + '<div class="b-bank">' + bar("Slept", got, "") + bar("Needed", need, ' class="q"') + "</div>"
+bodyNumber(hoursMinutesHtml(Math.abs(x))) +
+'<div class="b-bank">' +
+bar("Slept", got, "") +
+bar("Needed", need, ' class="q"') +
+"</div>"
 );
 },
 deep: d => bodyCard("deep", nightWord(d), bodyNumber(hoursMinutesHtml(bandDay(d).night.min.deep)) + weekOf7("deep")),
@@ -20238,7 +20544,20 @@ return bodyCard(
 nightWord(d),
 bodyNumber(clockHtml(bandDay(d).night.bed)) +
 '<div class="b-sp">' +
-L.map((n, i) => "<span>" + (n ? '<i style="top:' + (((n.bed - a) / (b - a)) * 100).toFixed(1) + "%;height:" + (((n.up - n.bed) / (b - a)) * 100).toFixed(1) + '%"' + (cardDays()[i] === d ? ' class="on"' : "") + "></i>" : "") + "</span>").join("") +
+L.map(
+(n, i) =>
+"<span>" +
+(n
+? '<i style="top:' +
+(((n.bed - a) / (b - a)) * 100).toFixed(1) +
+"%;height:" +
+(((n.up - n.bed) / (b - a)) * 100).toFixed(1) +
+'%"' +
+(cardDays()[i] === d ? ' class="on"' : "") +
+"></i>"
+: "") +
+"</span>"
+).join("") +
 "</div>" +
 cardLettersRow()
 );
@@ -20261,7 +20580,7 @@ CARD_ARROW +
 dayWordOf(d) +
 '</span><div class="n4-scs"><div><span>Lowest to highest</span><b class="n4-cc">' +
 spanText(Math.min(...V), Math.max(...V)) +
-'</b></div><div><span>Resting</span><b>' +
+"</b></div><div><span>Resting</span><b>" +
 r.day.rest +
 "<small>bpm</small></b></div></div>" +
 '<svg class="n4-scg b-hrg" viewBox="0 0 318 220" preserveAspectRatio="none" width="100%" height="220"><defs><linearGradient id="bhrf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".34"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>' +
@@ -20280,7 +20599,11 @@ p +
 [...Array(25)]
 .map((_, i) =>
 i % 6 === 0
-? '<line x1="' + (1 + (i * 316) / 24).toFixed(1) + '" x2="' + (1 + (i * 316) / 24).toFixed(1) + '" y1="196" y2="203" stroke="rgba(235,235,245,.45)" stroke-width="1" stroke-linecap="round"/>'
+? '<line x1="' +
+(1 + (i * 316) / 24).toFixed(1) +
+'" x2="' +
+(1 + (i * 316) / 24).toFixed(1) +
+'" y1="196" y2="203" stroke="rgba(235,235,245,.45)" stroke-width="1" stroke-linecap="round"/>'
 : '<circle cx="' + (1 + (i * 316) / 24).toFixed(1) + '" cy="199.500" r=".9" fill="rgba(235,235,245,.32)"/>'
 )
 .join("") +
@@ -20309,10 +20632,35 @@ top = Math.max(5, ...Z);
 return bodyCard(
 "zones",
 dayWordOf(d),
-'<div class="b-zn">' + [4, 3, 2, 1, 0].map(i => "<p><span>" + (i + 1) + '</span><em><i class="s-z' + (i + 1) + '" style="width:' + (Z[i] ? Math.max(4, (Z[i] / top) * 100) : 0).toFixed(1) + '%"></i></em><b>' + (Z[i] ? plainMinutes(Z[i]) : "0m") + "</b></p>").join("") + "</div>"
+'<div class="b-zn">' +
+[4, 3, 2, 1, 0]
+.map(
+i =>
+"<p><span>" +
+(i + 1) +
+'</span><em><i class="s-z' +
+(i + 1) +
+'" style="width:' +
+(Z[i] ? Math.max(4, (Z[i] / top) * 100) : 0).toFixed(1) +
+'%"></i></em><b>' +
+(Z[i] ? plainMinutes(Z[i]) : "0m") +
+"</b></p>"
+)
+.join("") +
+"</div>"
 );
 },
-vo2: d => bodyCard("vo2", "Latest", bodyNumber(round1(bandDay(d).day.vo2)) + bodyLine([...Array(13)].map((_, i) => bandMean(lastDays(shiftDay(d, (i - 12) * 14), 7), BAND_MEASURES.vo2.of)), null, { fill: 1 }) ),
+vo2: d =>
+bodyCard(
+"vo2",
+"Latest",
+bodyNumber(round1(bandDay(d).day.vo2)) +
+bodyLine(
+[...Array(13)].map((_, i) => bandMean(lastDays(shiftDay(d, (i - 12) * 14), 7), BAND_MEASURES.vo2.of)),
+null,
+{ fill: 1 }
+)
+),
 alerts() {
 const ds = rangeBuckets(0).month,
 n = ds.reduce((a, d) => a + (bandDay(d) ? bandDay(d).day.alerts.length : 0), 0);
@@ -20321,11 +20669,23 @@ return smallCard(
 opensPage("n4b_alerts"),
 "Heart alerts",
 "Last 30 days",
-'<b class="n4-big ' + (n ? "n4-cc" : "b-none") + '">' + (n || "None") + '</b><div class="b-dots">' + ds.map(d => "<i" + (bandDay(d) ? (bandDay(d).day.alerts.length ? ' class="a"' : ' class="y"') : "") + "></i>").join("") + "</div>"
+'<b class="n4-big ' +
+(n ? "n4-cc" : "b-none") +
+'">' +
+(n || "None") +
+'</b><div class="b-dots">' +
+ds.map(d => "<i" + (bandDay(d) ? (bandDay(d).day.alerts.length ? ' class="a"' : ' class="y"') : "") + "></i>").join("") +
+"</div>"
 );
 },
 breath: d => bodyCard("breath", nightWord(d), bodyNumber(round1(bandDay(d).night.br), "a min") + lineOf("breath", d)),
-ox: d => bodyCard("ox", nightWord(d), bodyNumber(round0(bandDay(d).night.ox), "%") + weekSpans(r => [Math.min(...r.night.curves.ox), Math.max(...r.night.curves.ox)], 89, 100)),
+ox: d =>
+bodyCard(
+"ox",
+nightWord(d),
+bodyNumber(round0(bandDay(d).night.ox), "%") +
+weekSpans(r => [Math.min(...r.night.curves.ox), Math.max(...r.night.curves.ox)], 89, 100)
+),
 breaks(d) {
 return bodyCard(
 "breaks",
@@ -20363,7 +20723,7 @@ opensPage("n4b_load") +
 CARD_ARROW +
 '<span class="n4-cs">Last 7 days</span><b class="n4-big n4-cc">' +
 round0(L.wk) +
-'<q>' +
+"<q>" +
 loadWord(L) +
 "</q></b>" +
 loadLine(L) +
@@ -20376,10 +20736,24 @@ top = Math.max(1, ...H);
 return bodyCard(
 "steps",
 dayWordOf(d),
-bodyNumber(settingNumber(bandDay(d).day.steps)) + '<div class="b-st b-h24">' + H.map(v => (v ? '<i style="height:' + Math.max(4, (v / top) * 100).toFixed(0) + '%"></i>' : "<i></i>")).join("") + "</div>" + dayAxisRow
+bodyNumber(settingNumber(bandDay(d).day.steps)) +
+'<div class="b-st b-h24">' +
+H.map(v => (v ? '<i style="height:' + Math.max(4, (v / top) * 100).toFixed(0) + '%"></i>' : "<i></i>")).join("") +
+"</div>" +
+dayAxisRow
 );
 },
-km: () => bodyCard("km", "Last 7 days", bodyNumber(cardDays().reduce((a, d) => a + (bandValue(d, BAND_MEASURES.km.of) || 0), 0).toFixed(1), "km") + weekOf7("km")),
+km: () =>
+bodyCard(
+"km",
+"Last 7 days",
+bodyNumber(
+cardDays()
+.reduce((a, d) => a + (bandValue(d, BAND_MEASURES.km.of) || 0), 0)
+.toFixed(1),
+"km"
+) + weekOf7("km")
+),
 kcal(d) {
 const L = cardDays().map(x => bandDay(x) && bandDay(x).day),
 top = Math.max(1, ...L.map(x => (x ? x.kcal : 0)));
@@ -20388,7 +20762,18 @@ return bodyCard(
 dayWordOf(d),
 bodyNumber(settingNumber(bandDay(d).day.kcal), "kcal") +
 '<div class="b-kc">' +
-L.map(x => "<span>" + (x ? '<i style="height:' + ((x.active / top) * 100).toFixed(1) + '%"></i><i class="q" style="height:' + (((x.kcal - x.active) / top) * 100).toFixed(1) + '%"></i>' : "") + "</span>").join("") +
+L.map(
+x =>
+"<span>" +
+(x
+? '<i style="height:' +
+((x.active / top) * 100).toFixed(1) +
+'%"></i><i class="q" style="height:' +
+(((x.kcal - x.active) / top) * 100).toFixed(1) +
+'%"></i>'
+: "") +
+"</span>"
+).join("") +
 "</div>" +
 cardLettersRow()
 );
@@ -20398,7 +20783,17 @@ const r = bandDay(d),
 a = Math.floor(r.night.up % 24),
 H = r.day.hours,
 now = d === TODAY ? new Date().getHours() : 23;
-return bodyCard("still", dayWordOf(d), bodyNumber(hoursMinutesHtml(r.day.still)) + '<div class="b-mv">' + H.map((v, h) => '<i class="' + (h < a || h > now ? "z" : v >= 250 ? "y" : "") + '"></i>').join("") + "</div>" + '<span class="n6-ft">' + H.filter(v => v >= 250).length + " hours moved</span>");
+return bodyCard(
+"still",
+dayWordOf(d),
+bodyNumber(hoursMinutesHtml(r.day.still)) +
+'<div class="b-mv">' +
+H.map((v, h) => '<i class="' + (h < a || h > now ? "z" : v >= 250 ? "y" : "") + '"></i>').join("") +
+"</div>" +
+'<span class="n6-ft">' +
+H.filter(v => v >= 250).length +
+" hours moved</span>"
+);
 },
 workout() {
 const x = bandWorkouts(1)[0];

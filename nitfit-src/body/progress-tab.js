@@ -1,7 +1,8 @@
 // The Progress tab: what his band sees, in five groups. Every card opens its own page (body/measures.js, body/pages.js).
 // All numbers come from bandDay() in body/band.js. Until he has a band they are examples, and every group says so.
 
-const bodyCard = (id, sub, inner) => smallCard("bk-" + BAND_MEASURES[id].c, opensPage("n4b_" + id), CARD_TITLES[id] || BAND_MEASURES[id].t, sub, inner);
+const bodyCard = (id, sub, inner) =>
+  smallCard("bk-" + BAND_MEASURES[id].c, opensPage("n4b_" + id), CARD_TITLES[id] || BAND_MEASURES[id].t, sub, inner);
 const CARD_TITLES = { rest: "Resting heart", breath: "Breathing", breaks: "Breath shifts", temp: "Skin temp" }; // the long names don't fit a small card
 const bodyNumber = (v, u) => '<b class="n4-big n4-cc">' + v + unitHtml(u) + "</b>";
 
@@ -18,9 +19,25 @@ function bodyLine(L, u, o) {
     g = "bln" + bodyLineId++;
   return (
     '<svg class="n6-ln" viewBox="0 0 138 64" preserveAspectRatio="none">' +
-    (u ? '<rect x="0" width="138" y="' + Y(u.hi).toFixed(1) + '" height="' + (Y(u.lo) - Y(u.hi)).toFixed(1) + '" rx="3" fill="var(--c)" opacity=".13"/>' : "") +
+    (u
+      ? '<rect x="0" width="138" y="' +
+        Y(u.hi).toFixed(1) +
+        '" height="' +
+        (Y(u.lo) - Y(u.hi)).toFixed(1) +
+        '" rx="3" fill="var(--c)" opacity=".13"/>'
+      : "") +
     (o && o.fill
-      ? '<defs><linearGradient id="' + g + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".3"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' + p + " L" + P[P.length - 1][0].toFixed(1) + " 64 L" + P[0][0].toFixed(1) + ' 64 Z" fill="url(#' + g + ')"/>'
+      ? '<defs><linearGradient id="' +
+        g +
+        '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".3"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' +
+        p +
+        " L" +
+        P[P.length - 1][0].toFixed(1) +
+        " 64 L" +
+        P[0][0].toFixed(1) +
+        ' 64 Z" fill="url(#' +
+        g +
+        ')"/>'
       : "") +
     '<path d="' +
     p +
@@ -28,7 +45,12 @@ function bodyLine(L, u, o) {
   );
 }
 const lastDays = (d, n) => daysBefore(shiftDay(d, 1), n);
-const lineOf = (id, d, n, o) => bodyLine(lastDays(d, n || 14).map(x => bandValue(x, BAND_MEASURES[id].of)), usualOf(id, d), o);
+const lineOf = (id, d, n, o) =>
+  bodyLine(
+    lastDays(d, n || 14).map(x => bandValue(x, BAND_MEASURES[id].of)),
+    usualOf(id, d),
+    o
+  );
 // the small graphs show the last 7 days, not the calendar week: that way no card stands empty on the first morning of a week
 const cardDays = () => lastDays(newestBandDay(), 7);
 const cardLetters = () =>
@@ -41,7 +63,13 @@ const cardLettersRow = () => '<div class="n4-wk n7-wx">' + cardLetters() + "</di
 function cardBars(f) {
   const V = cardDays().map(f),
     top = Math.max(1, ...V) * 1.1;
-  return '<div class="n4-wk"><div class="n4-wp">' + V.map(v => "<i>" + (v ? '<em style="height:' + Math.round((v / top) * 100) + '%"></em>' : "") + "</i>").join("") + "</div>" + cardLetters() + "</div>";
+  return (
+    '<div class="n4-wk"><div class="n4-wp">' +
+    V.map(v => "<i>" + (v ? '<em style="height:' + Math.round((v / top) * 100) + '%"></em>' : "") + "</i>").join("") +
+    "</div>" +
+    cardLetters() +
+    "</div>"
+  );
 }
 const weekOf7 = id => cardBars(x => bandValue(x, BAND_MEASURES[id].of) || 0);
 // one soft pill a day, from its lowest to its highest number
@@ -52,7 +80,19 @@ function weekSpans(of, a, b) {
     cardDays()
       .map(d => {
         const v = bandValue(d, of);
-        return "<span>" + (v ? '<i style="bottom:' + y(v[0]).toFixed(1) + "%;height:" + Math.max(7, y(v[1]) - y(v[0])).toFixed(1) + '%"' + (d === newestBandDay() ? ' class="on"' : "") + "></i>" : "") + "</span>";
+        return (
+          "<span>" +
+          (v
+            ? '<i style="bottom:' +
+              y(v[0]).toFixed(1) +
+              "%;height:" +
+              Math.max(7, y(v[1]) - y(v[0])).toFixed(1) +
+              '%"' +
+              (d === newestBandDay() ? ' class="on"' : "") +
+              "></i>"
+            : "") +
+          "</span>"
+        );
       })
       .join("") +
     "</div>" +
@@ -76,7 +116,9 @@ const BODY_CARDS = {
       '</span><b class="n4-cc">' +
       (s ? s.score + "<i>/100</i>" : "--") +
       '</b><span class="b-rw">' +
-      (s ? { High: "Ready for a hard day", Moderate: "A normal day is fine", Low: "Your body wants rest" }[readyWord(s.score)] : "Needs a few nights first") +
+      (s
+        ? { High: "Ready for a hard day", Moderate: "A normal day is fine", Low: "Your body wants rest" }[readyWord(s.score)]
+        : "Needs a few nights first") +
       "</span></div></div></a>"
     );
   },
@@ -84,14 +126,30 @@ const BODY_CARDS = {
   rest: d => bodyCard("rest", dayWordOf(d), bodyNumber(bandDay(d).day.rest, "bpm") + lineOf("rest", d)),
   energy(d) {
     const V = bandDay(d).day.energy;
-    return bodyCard("energy", d === TODAY ? "Now" : dayWordOf(d), bodyNumber(V[V.length - 1]) + '<div class="b-half">' + bodyLine([...Array(48)].map((_, i) => (V[i] == null ? null : V[i])), null, { fill: 1 }) + "</div>" + dayAxisRow);
+    return bodyCard(
+      "energy",
+      d === TODAY ? "Now" : dayWordOf(d),
+      bodyNumber(V[V.length - 1]) +
+        '<div class="b-half">' +
+        bodyLine(
+          [...Array(48)].map((_, i) => (V[i] == null ? null : V[i])),
+          null,
+          { fill: 1 }
+        ) +
+        "</div>" +
+        dayAxisRow
+    );
   },
   stress(d) {
     const V = bandDay(d).day.stress;
     return bodyCard(
       "stress",
       dayWordOf(d),
-      bodyNumber(bandDay(d).day.stressAvg) + '<div class="b-st">' + [...Array(48)].map((_, i) => (V[i] ? '<i style="height:' + V[i] + '%"></i>' : "<i></i>")).join("") + "</div>" + dayAxisRow
+      bodyNumber(bandDay(d).day.stressAvg) +
+        '<div class="b-st">' +
+        [...Array(48)].map((_, i) => (V[i] ? '<i style="height:' + V[i] + '%"></i>' : "<i></i>")).join("") +
+        "</div>" +
+        dayAxisRow
     );
   },
   sleep(d) {
@@ -111,23 +169,43 @@ const BODY_CARDS = {
       nightSteps(n, 21, 11) +
       nightAxis(n) +
       '<div class="b-legend">' +
-      ["deep", "rem", "light", "awake"].map(s => '<span><i class="s-' + s + '"></i>' + stageName(s) + "<b>" + plainMinutes(n.min[s]) + "</b></span>").join("") +
+      ["deep", "rem", "light", "awake"]
+        .map(s => '<span><i class="s-' + s + '"></i>' + stageName(s) + "<b>" + plainMinutes(n.min[s]) + "</b></span>")
+        .join("") +
       "</div></a>"
     );
   },
-  sscore: d => bodyCard("sscore", nightWord(d), bodyNumber(bandDay(d).night.score) + cardBars(x => Math.max(0, (bandValue(x, BAND_MEASURES.sscore.of) || 0) - 40))),
+  sscore: d =>
+    bodyCard(
+      "sscore",
+      nightWord(d),
+      bodyNumber(bandDay(d).night.score) + cardBars(x => Math.max(0, (bandValue(x, BAND_MEASURES.sscore.of) || 0) - 40))
+    ),
   bank(d) {
     const ds = lastDays(d, 7),
       got = bandMean(ds, r => r.night.asleep) * 7,
       need = bandMean(ds, r => r.night.need) * 7,
       x = need - got,
-      bar = (t, v, c) => "<p><span>" + t + "</span><b>" + Math.round(v / 60) + "h</b></p><em><i" + c + ' style="width:' + ((v / Math.max(need, got)) * 100).toFixed(1) + '%"></i></em>';
+      bar = (t, v, c) =>
+        "<p><span>" +
+        t +
+        "</span><b>" +
+        Math.round(v / 60) +
+        "h</b></p><em><i" +
+        c +
+        ' style="width:' +
+        ((v / Math.max(need, got)) * 100).toFixed(1) +
+        '%"></i></em>';
     return smallCard(
       "bk-sleep",
       opensPage("n4b_need"),
       x > 0 ? "Sleep missing" : "Sleep need",
       "Last 7 nights",
-      bodyNumber(hoursMinutesHtml(Math.abs(x))) + '<div class="b-bank">' + bar("Slept", got, "") + bar("Needed", need, ' class="q"') + "</div>"
+      bodyNumber(hoursMinutesHtml(Math.abs(x))) +
+        '<div class="b-bank">' +
+        bar("Slept", got, "") +
+        bar("Needed", need, ' class="q"') +
+        "</div>"
     );
   },
   deep: d => bodyCard("deep", nightWord(d), bodyNumber(hoursMinutesHtml(bandDay(d).night.min.deep)) + weekOf7("deep")),
@@ -141,7 +219,20 @@ const BODY_CARDS = {
       nightWord(d),
       bodyNumber(clockHtml(bandDay(d).night.bed)) +
         '<div class="b-sp">' +
-        L.map((n, i) => "<span>" + (n ? '<i style="top:' + (((n.bed - a) / (b - a)) * 100).toFixed(1) + "%;height:" + (((n.up - n.bed) / (b - a)) * 100).toFixed(1) + '%"' + (cardDays()[i] === d ? ' class="on"' : "") + "></i>" : "") + "</span>").join("") +
+        L.map(
+          (n, i) =>
+            "<span>" +
+            (n
+              ? '<i style="top:' +
+                (((n.bed - a) / (b - a)) * 100).toFixed(1) +
+                "%;height:" +
+                (((n.up - n.bed) / (b - a)) * 100).toFixed(1) +
+                '%"' +
+                (cardDays()[i] === d ? ' class="on"' : "") +
+                "></i>"
+              : "") +
+            "</span>"
+        ).join("") +
         "</div>" +
         cardLettersRow()
     );
@@ -164,7 +255,7 @@ const BODY_CARDS = {
       dayWordOf(d) +
       '</span><div class="n4-scs"><div><span>Lowest to highest</span><b class="n4-cc">' +
       spanText(Math.min(...V), Math.max(...V)) +
-      '</b></div><div><span>Resting</span><b>' +
+      "</b></div><div><span>Resting</span><b>" +
       r.day.rest +
       "<small>bpm</small></b></div></div>" +
       '<svg class="n4-scg b-hrg" viewBox="0 0 318 220" preserveAspectRatio="none" width="100%" height="220"><defs><linearGradient id="bhrf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".34"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>' +
@@ -183,7 +274,11 @@ const BODY_CARDS = {
       [...Array(25)]
         .map((_, i) =>
           i % 6 === 0
-            ? '<line x1="' + (1 + (i * 316) / 24).toFixed(1) + '" x2="' + (1 + (i * 316) / 24).toFixed(1) + '" y1="196" y2="203" stroke="rgba(235,235,245,.45)" stroke-width="1" stroke-linecap="round"/>'
+            ? '<line x1="' +
+              (1 + (i * 316) / 24).toFixed(1) +
+              '" x2="' +
+              (1 + (i * 316) / 24).toFixed(1) +
+              '" y1="196" y2="203" stroke="rgba(235,235,245,.45)" stroke-width="1" stroke-linecap="round"/>'
             : '<circle cx="' + (1 + (i * 316) / 24).toFixed(1) + '" cy="199.500" r=".9" fill="rgba(235,235,245,.32)"/>'
         )
         .join("") +
@@ -212,10 +307,35 @@ const BODY_CARDS = {
     return bodyCard(
       "zones",
       dayWordOf(d),
-      '<div class="b-zn">' + [4, 3, 2, 1, 0].map(i => "<p><span>" + (i + 1) + '</span><em><i class="s-z' + (i + 1) + '" style="width:' + (Z[i] ? Math.max(4, (Z[i] / top) * 100) : 0).toFixed(1) + '%"></i></em><b>' + (Z[i] ? plainMinutes(Z[i]) : "0m") + "</b></p>").join("") + "</div>"
+      '<div class="b-zn">' +
+        [4, 3, 2, 1, 0]
+          .map(
+            i =>
+              "<p><span>" +
+              (i + 1) +
+              '</span><em><i class="s-z' +
+              (i + 1) +
+              '" style="width:' +
+              (Z[i] ? Math.max(4, (Z[i] / top) * 100) : 0).toFixed(1) +
+              '%"></i></em><b>' +
+              (Z[i] ? plainMinutes(Z[i]) : "0m") +
+              "</b></p>"
+          )
+          .join("") +
+        "</div>"
     );
   },
-  vo2: d => bodyCard("vo2", "Latest", bodyNumber(round1(bandDay(d).day.vo2)) + bodyLine([...Array(13)].map((_, i) => bandMean(lastDays(shiftDay(d, (i - 12) * 14), 7), BAND_MEASURES.vo2.of)), null, { fill: 1 }) ),
+  vo2: d =>
+    bodyCard(
+      "vo2",
+      "Latest",
+      bodyNumber(round1(bandDay(d).day.vo2)) +
+        bodyLine(
+          [...Array(13)].map((_, i) => bandMean(lastDays(shiftDay(d, (i - 12) * 14), 7), BAND_MEASURES.vo2.of)),
+          null,
+          { fill: 1 }
+        )
+    ),
   alerts() {
     const ds = rangeBuckets(0).month,
       n = ds.reduce((a, d) => a + (bandDay(d) ? bandDay(d).day.alerts.length : 0), 0);
@@ -224,11 +344,23 @@ const BODY_CARDS = {
       opensPage("n4b_alerts"),
       "Heart alerts",
       "Last 30 days",
-      '<b class="n4-big ' + (n ? "n4-cc" : "b-none") + '">' + (n || "None") + '</b><div class="b-dots">' + ds.map(d => "<i" + (bandDay(d) ? (bandDay(d).day.alerts.length ? ' class="a"' : ' class="y"') : "") + "></i>").join("") + "</div>"
+      '<b class="n4-big ' +
+        (n ? "n4-cc" : "b-none") +
+        '">' +
+        (n || "None") +
+        '</b><div class="b-dots">' +
+        ds.map(d => "<i" + (bandDay(d) ? (bandDay(d).day.alerts.length ? ' class="a"' : ' class="y"') : "") + "></i>").join("") +
+        "</div>"
     );
   },
   breath: d => bodyCard("breath", nightWord(d), bodyNumber(round1(bandDay(d).night.br), "a min") + lineOf("breath", d)),
-  ox: d => bodyCard("ox", nightWord(d), bodyNumber(round0(bandDay(d).night.ox), "%") + weekSpans(r => [Math.min(...r.night.curves.ox), Math.max(...r.night.curves.ox)], 89, 100)),
+  ox: d =>
+    bodyCard(
+      "ox",
+      nightWord(d),
+      bodyNumber(round0(bandDay(d).night.ox), "%") +
+        weekSpans(r => [Math.min(...r.night.curves.ox), Math.max(...r.night.curves.ox)], 89, 100)
+    ),
   breaks(d) {
     return bodyCard(
       "breaks",
@@ -267,7 +399,7 @@ const BODY_CARDS = {
       CARD_ARROW +
       '<span class="n4-cs">Last 7 days</span><b class="n4-big n4-cc">' +
       round0(L.wk) +
-      '<q>' +
+      "<q>" +
       loadWord(L) +
       "</q></b>" +
       loadLine(L) +
@@ -280,10 +412,24 @@ const BODY_CARDS = {
     return bodyCard(
       "steps",
       dayWordOf(d),
-      bodyNumber(settingNumber(bandDay(d).day.steps)) + '<div class="b-st b-h24">' + H.map(v => (v ? '<i style="height:' + Math.max(4, (v / top) * 100).toFixed(0) + '%"></i>' : "<i></i>")).join("") + "</div>" + dayAxisRow
+      bodyNumber(settingNumber(bandDay(d).day.steps)) +
+        '<div class="b-st b-h24">' +
+        H.map(v => (v ? '<i style="height:' + Math.max(4, (v / top) * 100).toFixed(0) + '%"></i>' : "<i></i>")).join("") +
+        "</div>" +
+        dayAxisRow
     );
   },
-  km: () => bodyCard("km", "Last 7 days", bodyNumber(cardDays().reduce((a, d) => a + (bandValue(d, BAND_MEASURES.km.of) || 0), 0).toFixed(1), "km") + weekOf7("km")),
+  km: () =>
+    bodyCard(
+      "km",
+      "Last 7 days",
+      bodyNumber(
+        cardDays()
+          .reduce((a, d) => a + (bandValue(d, BAND_MEASURES.km.of) || 0), 0)
+          .toFixed(1),
+        "km"
+      ) + weekOf7("km")
+    ),
   kcal(d) {
     // the dim part is what the body burns anyway, the bright part is what he moved
     const L = cardDays().map(x => bandDay(x) && bandDay(x).day),
@@ -293,7 +439,18 @@ const BODY_CARDS = {
       dayWordOf(d),
       bodyNumber(settingNumber(bandDay(d).day.kcal), "kcal") +
         '<div class="b-kc">' +
-        L.map(x => "<span>" + (x ? '<i style="height:' + ((x.active / top) * 100).toFixed(1) + '%"></i><i class="q" style="height:' + (((x.kcal - x.active) / top) * 100).toFixed(1) + '%"></i>' : "") + "</span>").join("") +
+        L.map(
+          x =>
+            "<span>" +
+            (x
+              ? '<i style="height:' +
+                ((x.active / top) * 100).toFixed(1) +
+                '%"></i><i class="q" style="height:' +
+                (((x.kcal - x.active) / top) * 100).toFixed(1) +
+                '%"></i>'
+              : "") +
+            "</span>"
+        ).join("") +
         "</div>" +
         cardLettersRow()
     );
@@ -303,7 +460,17 @@ const BODY_CARDS = {
       a = Math.floor(r.night.up % 24),
       H = r.day.hours,
       now = d === TODAY ? new Date().getHours() : 23;
-    return bodyCard("still", dayWordOf(d), bodyNumber(hoursMinutesHtml(r.day.still)) + '<div class="b-mv">' + H.map((v, h) => '<i class="' + (h < a || h > now ? "z" : v >= 250 ? "y" : "") + '"></i>').join("") + "</div>" + '<span class="n6-ft">' + H.filter(v => v >= 250).length + " hours moved</span>");
+    return bodyCard(
+      "still",
+      dayWordOf(d),
+      bodyNumber(hoursMinutesHtml(r.day.still)) +
+        '<div class="b-mv">' +
+        H.map((v, h) => '<i class="' + (h < a || h > now ? "z" : v >= 250 ? "y" : "") + '"></i>').join("") +
+        "</div>" +
+        '<span class="n6-ft">' +
+        H.filter(v => v >= 250).length +
+        " hours moved</span>"
+    );
   },
   workout() {
     const x = bandWorkouts(1)[0];
