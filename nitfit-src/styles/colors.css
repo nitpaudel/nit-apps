@@ -155,9 +155,9 @@
 }
 .w7-chest,
 [data-work="chest"] {
-  --work: #ec4a70;
+  --work: #e6405c;
   --on-work: #fff;
-  --work-track: #451420;
+  --work-track: #45131d;
   --day-light: 232 40 96;
   --day-shut: linear-gradient(160deg, #6e1634 0%, #2a0612 100%);
   --day-open: radial-gradient(130% 110% at 0% 0%, #b82a57 0%, #741636 40%, #360919 74%, #1c040c 100%);
