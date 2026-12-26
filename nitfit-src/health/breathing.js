@@ -3,17 +3,17 @@
 const breathOf = r => r.night.br;
 const AIR = "#e8fff4",
   AIR_LOW = "#7fc7b0";
+// one breath from 0 to 1 and back: in goes quicker than out, like in sleep
+const breathWave = q => {
+  const f = q - Math.floor(q);
+  return f < 0.4 ? (1 - Math.cos((Math.PI * f) / 0.4)) / 2 : (1 + Math.cos((Math.PI * (f - 0.4)) / 0.6)) / 2;
+};
 function breathMinute(n, w, h, key) {
-  // in goes quicker than out, like a sleeping breath
-  const wave = q => {
-      const f = q - Math.floor(q);
-      return f < 0.4 ? (1 - Math.cos((Math.PI * f) / 0.4)) / 2 : (1 + Math.cos((Math.PI * (f - 0.4)) / 0.6)) / 2;
-    },
-    line = (part, more) => {
-      const P = [];
-      for (let x = 0; x <= w + 0.01; x += 1.5) P.push([x, h - 3 - wave((x / w) * n) * (h - 8) * part]);
-      return strokePath(linePath(P), "url(#" + key + ")", 'opacity="' + more + '"');
-    };
+  const line = (part, more) => {
+    const P = [];
+    for (let x = 0; x <= w + 0.01; x += 1.5) P.push([x, h - 3 - breathWave((x / w) * n) * (h - 8) * part]);
+    return strokePath(linePath(P), "url(#" + key + ")", 'opacity="' + more + '"');
+  };
   return (
     "<defs>" +
     upDownColour(key, h, [
@@ -67,62 +67,55 @@ addHealthPage("breath", {
       ]),
     };
   },
+  // many nights: every line is a minute of one of them, with as many waves as he took breaths. All start together, so a night with more
+  // breaths runs ahead of the others towards the right, and by no more than it really did
   range(r) {
-    return measureRange("breath", r, {
-      of: breathOf,
-      show: v => v.toFixed(1),
-      markText: v => String(v),
-      pad: [1.1, 0.3],
-      months: "Y",
-      // leaves: they stand as high as the number and open wider with it
-      draw(P, F) {
-        const room = F.w / Math.max(P.length, 7);
-        return (
-          "<defs>" +
-          upDownColour(F.key, F.h, [
-            [0, AIR, 0.5],
-            [F.h, AIR_LOW, 0.08],
-          ]) +
-          upDownColour(F.key + "l", F.h, [
-            [0, AIR],
-            [F.h, AIR_LOW, 0.5],
-          ]) +
-          "</defs>" +
-          P.map((p, i) => {
-            const half = Math.min(17, room * 0.42) * (0.55 + 0.45 * between(1 - p.y / F.h, 0, 1)) * 2,
-              m = (p.y + F.h) / 2;
-            return (
-              '<path data-i="' +
-              i +
-              '" d="M' +
-              twoDigits(p.x) +
-              " " +
-              twoDigits(p.y) +
-              "Q" +
-              twoDigits(p.x + half) +
-              " " +
-              twoDigits(m) +
-              " " +
-              twoDigits(p.x) +
-              " " +
-              F.h +
-              "Q" +
-              twoDigits(p.x - half) +
-              " " +
-              twoDigits(m) +
-              " " +
-              twoDigits(p.x) +
-              " " +
-              twoDigits(p.y) +
-              'Z" fill="url(#' +
-              F.key +
-              ')" stroke="url(#' +
-              F.key +
-              'l)" stroke-width="1.25" stroke-linejoin="round"/>'
+    const M = measureRange("breath", r, { of: breathOf, show: v => v.toFixed(1), months: "Y", draw: () => "" }),
+      Q = r === "Y" ? monthPieces(12) : rangePieces(r),
+      w = pageGraphWidth() - 46,
+      h = r === "W" ? 300 : r === "Y" ? 336 : 340,
+      L = Q.g.map((ds, i) => ({ ds, v: bandMean(ds, breathOf), y: Q.xs[i] * h })).filter(q => q.v != null),
+      room = h / (r === "6M" ? Q.g.length / Q.end : Q.g.length),
+      tall = Math.min(24, room * 0.66),
+      key = "breath" + r;
+    healthGlides[key] = {
+      pick: (x, y) => L.reduce((best, q, i) => (Math.abs(q.y - y) < Math.abs(L[best].y - y) ? i : best), 0),
+      head: i => headOf(pieceName(L[i].ds, r === "Y" ? "months" : r), L[i].v.toFixed(1), "a minute"),
+    };
+    if (!L.length) return M;
+    M.html =
+      '<div class="h-plot h-ridge h-names">' +
+      glideBox(
+        key,
+        graphSvg(
+          w,
+          h,
+          L.map((q, i) => {
+            const P = [],
+              n = Math.round(q.v * 12);
+            for (let k = 0; k <= n; k++) P.push([(k / n) * w, q.y + tall / 2 - breathWave((k / n) * q.v) * tall]);
+            return strokePath(
+              smoothLine(P),
+              mixColour(
+                [
+                  [0, [62, 118, 104]],
+                  [0.6, [127, 199, 176]],
+                  [1, [232, 255, 244]],
+                ],
+                (i + 1) / L.length
+              ),
+              'data-i="' + i + '" style="stroke-width:' + (r === "W" || r === "Y" ? 1.75 : 1.25) + '"'
             );
           }).join("")
-        );
-      },
-    });
+        )
+      ) +
+      '<div class="h-side">' +
+      (r === "Y" ? monthPieces(12).g.map((ds, i) => [(i + 0.5) / 12, MONTHS_SHORT[dateOf(ds[0]).getMonth()]]) : Q.words)
+        .map(x => '<span style="top:' + twoDigits(x[0] * h) + 'px">' + x[1] + "</span>")
+        .join("") +
+      "</div>" +
+      axisWords(MINUTE_WORDS) +
+      "</div>";
+    return M;
   },
 });

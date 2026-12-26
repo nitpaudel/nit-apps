@@ -13,11 +13,12 @@ function braid(L, x0, x1, h, key) {
         s = (1 - Math.cos(Math.PI * (q - i))) / 2;
       return n < 2 ? L[0] : L[i] + (L[i + 1] - L[i]) * s;
     },
-    step = Math.max(1.5, Math.min(4, loop / 8)),
+    step = Math.max(0.75, loop / 26),
     A = [],
     B = [];
   for (let x = x0; x <= x1 + 0.01; x += step) {
-    const s = Math.sin((Math.PI * (x - x0)) / loop) * wide(x) * (mid - 2);
+    const v = Math.sin((Math.PI * (x - x0)) / loop),
+      s = v * (1.36 - 0.36 * v * v) * wide(x) * (mid - 2); // rounder than a plain wave, so no loop has a point
     A.push([x, mid - s]);
     B.push([x, mid + s]);
   }
@@ -50,13 +51,23 @@ const loopsOf = (V, least) => {
 };
 const inGroups = (V, n) =>
   [...Array(n)].map((_, i) => meanOf(V.slice(Math.floor((i * V.length) / n), Math.floor(((i + 1) * V.length) / n))));
+// pieces that keep the real highest and lowest reading, so the graph and the numbers under it say the same
+const truePieces = (C, n) => {
+  const hi = C.indexOf(Math.max(...C)),
+    lo = C.indexOf(Math.min(...C)),
+    V = inGroups(C, n),
+    of = i => [...Array(n)].findIndex((_, k) => i < Math.floor(((k + 1) * C.length) / n));
+  V[of(hi)] = C[hi];
+  V[of(lo)] = C[lo];
+  return V;
+};
 const hrvOf = r => r.night.hrv;
 const hrvUsual = d => usualFor("hrv", hrvOf, d);
 // the night in pieces, or the last two weeks when the band sends one number a night
 function hrvDay(d) {
   const n = bandDay(d).night,
     C = n.curves && n.curves.hrv;
-  if (C) return { V: inGroups(C, 16), night: n };
+  if (C) return { V: truePieces(C, 11), night: n };
   const ds = daysBefore(shiftDay(d, 1), 14).filter(x => bandValue(x, hrvOf) != null);
   return { V: ds.map(x => bandValue(x, hrvOf)), ds };
 }

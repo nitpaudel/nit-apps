@@ -39,9 +39,24 @@ function heartLine(V, all, w, h, key, o) {
       2
     ),
     y = v => h - ((v - o.a) / (o.b - o.a)) * h,
+    // the calm edge still reaches the one highest and the one lowest beat, as the numbers under the graph say
+    // (a week: of every day)
+    reach = (E, k, f) => {
+      const day = Math.round(288 / o.n);
+      for (let s = 0; s < B.length; s += day) {
+        const q = B.slice(s, s + day).map(b => b[k]),
+          v = f(...q),
+          at = s + q.indexOf(v);
+        [-1, 0, 1].forEach(j => {
+          if (E[at + j] != null) E[at + j] = f(E[at + j], j ? (E[at + j] + v) / 2 : v);
+        });
+      }
+    },
     x = i => Math.min(((i + 0.5) * o.n) / all, V.length / all) * w,
     P = mid.map((v, i) => [i ? x(i) : 0, y(v)]),
     stops = beatStops(y);
+  reach(hi, 2, Math.max);
+  reach(lo, 1, Math.min);
   const soft = softEnd(key + "m", (V.length / all) * w, w, h);
   return {
     y,

@@ -10,13 +10,12 @@ const ENERGY_STOPS = h => [
 // V: every half hour, all: how many the whole day has
 function energyLines(V, all, w, h, key) {
   const top = 100,
-    L = calmed(V, 1),
+    L = V,
     X = L.map((_, i) => (Math.min(i + (i === 0 ? 0 : i === L.length - 1 ? 1 : 0.5), all) / all) * w),
     gap = Math.max(3, Math.round((top * 6.2) / h)),
     now = X[X.length - 1],
     done = L.length >= all;
-  let d = "",
-    still = "";
+  let d = "";
   for (let v = gap; v < top; v += gap) {
     const y = twoDigits(h - (v / top) * h);
     let from = L[0] >= v ? 0 : null;
@@ -29,9 +28,8 @@ function energyLines(V, all, w, h, key) {
         from = null;
       }
     }
-    if (from != null) {
+    if (from != null && now - from > 12) {
       d += "M" + twoDigits(from + 1) + " " + y + "H" + twoDigits(now - (done ? 1 : 0));
-      if (!done) still += "M" + twoDigits(now) + " " + y + "H" + twoDigits(Math.min(w, now + 44)); // what is still there fades into the coming hours
     }
   }
   const line = (p, c) =>
@@ -42,10 +40,10 @@ function energyLines(V, all, w, h, key) {
     '<linearGradient id="' +
     key +
     'f" gradientUnits="userSpaceOnUse" x1="' +
-    twoDigits(now) +
+    twoDigits(now - 40) +
     '" y1="0" x2="' +
-    twoDigits(now + 44) +
-    '" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="' +
+    twoDigits(now) +
+    '" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="' +
     key +
     'm" maskUnits="userSpaceOnUse" x="0" y="0" width="' +
     w +
@@ -58,8 +56,8 @@ function energyLines(V, all, w, h, key) {
     '" fill="url(#' +
     key +
     'f)"/></mask></defs>' +
-    line(d, "") +
-    (still ? '<g mask="url(#' + key + 'm)">' + line(still, "") + "</g>" : "")
+    // the day is not over: the lines end softly at the present time
+    (done ? line(d, "") : '<g mask="url(#' + key + 'm)">' + line(d, "") + "</g>")
   );
 }
 const energyNow = r => (r.day.energy && r.day.energy.length ? r.day.energy[r.day.energy.length - 1] : null);
@@ -86,8 +84,8 @@ addHealthPage("energy", {
       h = 300,
       y = v => h - (v / 100) * h,
       hi = Math.max(...V),
-      lo = Math.min(...V.slice(V.indexOf(hi))),
-      when = v => minuteClock(V.lastIndexOf(v) * 30);
+      lo = Math.min(...V),
+      when = v => minuteClock(V.indexOf(v) * 30);
     healthGlides.energyD = { xs: V.map((_, i) => (i + 0.5) / 48), head: i => headOf(minuteClock(i * 30), V[i]) };
     return {
       label: d === TODAY ? "Now" : "At the end of the day",
@@ -111,10 +109,10 @@ addHealthPage("energy", {
     return measureRange("energy", r, {
       of: energyTop,
       show: v => String(Math.round(v)),
-      label: "Highest",
+      label: "Average high",
       from: 0,
       to: 100,
-      beside: ds => ["Lowest", Math.round(bandMean(ds, energyLow))],
+      beside: ds => ["Average low", Math.round(bandMean(ds, energyLow))],
       draw(P, F) {
         const lines = d => '<path d="' + d + '" fill="none" stroke="url(#' + F.key + ')" stroke-width="1.75" stroke-linecap="round"/>',
           defs = "<defs>" + upDownColour(F.key, F.h, ENERGY_STOPS(F.h)) + "</defs>";

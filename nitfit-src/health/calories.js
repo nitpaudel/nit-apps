@@ -82,44 +82,72 @@ addHealthPage("kcal", {
       ]),
     };
   },
+  // many days: a row of thin candles. The stick is what he burned at rest, the flame on it what moving burned
   range(r) {
+    const whole = ds => (r === "W" ? ds : ds.filter(d => d < TODAY)),
+      atRest = ds => bandMean(whole(ds), x => (x.day.kcal == null || x.day.active == null ? null : x.day.kcal - x.day.active));
     return measureRange("kcal", r, {
       of: kcalOf,
+      also: atRest,
       show: v => settingNumber(Math.round(v)),
       label: "Average a day",
-      from: lo => (r === "W" ? 0 : lo * (r === "M" ? 0.6 : 0.8)),
-      pad: [0, 0.35],
+      beside: ds => {
+        const m = bandMean(whole(ds), x => x.day.active);
+        return m == null ? null : ["By moving", '<span style="color:' + FIRE + '">' + settingNumber(Math.round(m)) + "</span>"];
+      },
+      from: lo => (r === "W" ? 0 : lo * 0.55),
+      pad: [0, 0.12],
       months: "6M Y",
       grows: true,
-      // flames: broad at the foot, a thin tip
       draw(P, F) {
-        const half = Math.min(13, (F.w / Math.max(7, P.length)) * 0.4);
+        const half = Math.min(9, (F.w / Math.max(7, P.length)) * 0.3);
         return (
           '<defs><linearGradient id="' +
           F.key +
-          '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe27a"/><stop offset=".3" stop-color="#ff7a5c"/><stop offset=".75" stop-color="' +
-          EMBER +
-          '"/><stop offset="1" stop-color="#6d1226"/></linearGradient></defs>' +
+          '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".45" stop-color="' +
+          FIRE +
+          '"/><stop offset=".72" stop-color="#ffc04a"/><stop offset="1" stop-color="#e8304a"/></linearGradient>' +
+          upDownColour(F.key + "s", F.h, [
+            [0, EMBER],
+            [F.h * 0.55, EMBER],
+            [F.h, EMBER, 0.12],
+          ]) +
+          "</defs>" +
           P.map((p, i) => {
-            const H = F.h - p.y,
-              lean = half * 0.5 * (i % 2 ? 1 : -1),
-              q = (x, k) => twoDigits(p.x + x) + " " + twoDigits(F.h - H * k);
+            const rest = atRest(p.ds),
+              foot = rest == null ? p.y : F.y(rest),
+              H = foot - p.y,
+              lean = half * 0.5 * Math.sin(i * 2.1 + 0.8),
+              flame = (size, more) => {
+                const q = (x, k) => twoDigits(p.x + x * size) + " " + twoDigits(foot - 2 - (H - 2) * k * size);
+                return (
+                  '<path d="M' +
+                  [q(0, 0) + "C" + q(-half * 1.75, 0.1), q(-half * 0.95, 0.52), q(lean, 1)].join(" ") +
+                  "C" +
+                  [q(lean * 0.4 + half * 0.35, 0.62), q(half * 1.8, 0.3), q(0, 0)].join(" ") +
+                  'Z" fill="' +
+                  FIRE +
+                  '" fill-opacity=".07" stroke="url(#' +
+                  F.key +
+                  ')" stroke-width="1.5" stroke-linejoin="round" ' +
+                  more +
+                  "/>"
+                );
+              };
             return (
-              '<path data-i="' +
+              '<g data-i="' +
               i +
-              '" d="M' +
-              q(0, 0) +
-              "C" +
-              [q(-half * 1.5, 0), q(-half * 1.1, 0.34), q(-half * 0.45, 0.56)].join(" ") +
-              "C" +
-              [q(-half * 0.1, 0.72), q(lean * 0.6, 0.86), q(lean, 1)].join(" ") +
-              "C" +
-              [q(lean * 0.6 + half * 0.35, 0.84), q(half * 0.5, 0.72), q(half * 0.7, 0.54)].join(" ") +
-              "C" +
-              [q(half * 1.15, 0.32), q(half * 1.5, 0), q(0, 0)].join(" ") +
-              'Z" fill="url(#' +
+              '"><path d="M' +
+              twoDigits(p.x) +
+              " " +
+              F.h +
+              "V" +
+              twoDigits(foot) +
+              'h.01" stroke="url(#' +
               F.key +
-              ')"/>'
+              's)" stroke-width="1.75" fill="none"/>' +
+              (H > 6 ? flame(1, "") + (half > 5 ? flame(0.5, 'opacity=".6"') : "") : "") +
+              "</g>"
             );
           }).join("")
         );

@@ -1,7 +1,7 @@
 // The log: everything he ever did, kept as a list of events that only grows. The state S (sets, weights, settings) is worked out
 // from it by rebuild. Also here: dates, ids and the phone's storage. To save something: addEvent("kind", { ... }).
 
-const APP_VERSION = "15.61";
+const APP_VERSION = "15.62";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());

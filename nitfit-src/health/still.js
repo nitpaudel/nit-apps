@@ -6,7 +6,8 @@ const HOP = "#c4f25a",
 const MOVED = 250; // steps in an hour that count as moving
 const movedHours = r => (r.day.hours ? r.day.hours.filter(s => s >= MOVED).length : null);
 // V: how high each piece hops, 0 is flat. all: how many pieces the whole width has
-function hops(V, all, w, h, tick) {
+// awake: [from, to] in pieces, only there the flat line is drawn
+function hops(V, all, w, h, tick, awake) {
   const s = w / all,
     y = h - 2;
   let flat = "",
@@ -16,7 +17,9 @@ function hops(V, all, w, h, tick) {
     let e = i + 1;
     if (!V[i]) {
       while (e < V.length && !V[e]) e++;
-      flat += "M" + twoDigits(i * s + 2) + " " + y + "H" + twoDigits(e * s - 2);
+      const a = Math.max(i, awake ? awake[0] : 0),
+        b = Math.min(e, awake ? awake[1] : all);
+      if ((b - a) * s > 5) flat += "M" + twoDigits(a * s + 2) + " " + y + "H" + twoDigits(b * s - 2);
     } else {
       // hours in a row are one long hop
       while (!tick && e < V.length && V[e]) e++;
@@ -56,6 +59,12 @@ const hopsOfDay = (r, d) => {
   const past = Math.ceil(dayPart(d) * 24);
   return r.day.hours.slice(0, past).map(s => (s >= MOVED ? between(0.24 + 0.76 * Math.sqrt(s / 3200), 0, 1) : 0));
 };
+// from when he got up until he went to bed again, or until now
+const awakeHours = (r, d) => {
+  const n = d < TODAY && bandDay(shiftDay(d, 1)),
+    bed = n && n.night.bed != null ? n.night.bed : 24;
+  return [(r.night.up || 0) % 24, Math.min(d === TODAY ? dayPart(d) * 24 : 24, bed)];
+};
 const stillCard = d => {
   const r = bandDay(d);
   if (r.day.still == null || !r.day.hours) return "";
@@ -65,7 +74,7 @@ const stillCard = d => {
     "Sitting still",
     hoursMinutesHtml(r.day.still),
     "",
-    '<div class="h-in">' + graphSvg(w, 78, hops(hopsOfDay(r, d), 24, w, 78)) + axisWords(DAY_WORDS) + "</div>"
+    '<div class="h-in">' + graphSvg(w, 78, hops(hopsOfDay(r, d), 24, w, 78, false, awakeHours(r, d))) + axisWords(DAY_WORDS) + "</div>"
   );
 };
 addHealthPage("still", {
@@ -73,10 +82,14 @@ addHealthPage("still", {
   day(d) {
     const r = bandDay(d),
       w = pageGraphWidth(),
-      V = hopsOfDay(r, d);
+      V = hopsOfDay(r, d),
+      up = awakeHours(r, d);
     healthGlides.stillD = {
       xs: V.map((_, i) => (i + 0.5) / 24),
-      head: i => headOf(minuteClock(i * 60) + " to " + minuteClock(i * 60 + 60), settingNumber(r.day.hours[i]), "steps"),
+      head: i =>
+        i + 1 <= up[0] || i >= up[1]
+          ? headOf(minuteClock(i * 60) + " to " + minuteClock(i * 60 + 60), "Asleep")
+          : headOf(minuteClock(i * 60) + " to " + minuteClock(i * 60 + 60), settingNumber(r.day.hours[i]), "steps"),
     };
     return {
       label: "Sitting still",
@@ -86,7 +99,10 @@ addHealthPage("still", {
         '<span style="color:' + HOP + '">' + movedHours(r) + smallUnit(movedHours(r) === 1 ? "hour" : "hours") + "</span>",
       ],
       html:
-        '<div class="h-plot h-whole h-low">' + glideBox("stillD", graphSvg(w, 170, hops(V, 24, w, 170))) + axisWords(DAY_WORDS) + "</div>",
+        '<div class="h-plot h-whole h-low">' +
+        glideBox("stillD", graphSvg(w, 170, hops(V, 24, w, 170, false, awakeHours(r, d)))) +
+        axisWords(DAY_WORDS) +
+        "</div>",
       below: "",
     };
   },

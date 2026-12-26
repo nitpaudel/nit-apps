@@ -140,7 +140,7 @@ addHealthPage("load", {
       M = measureRange("load", r, {
         of: now,
         show: v => String(Math.round(v)),
-        label: "Seven days",
+        label: "Average, 7 days",
         edge: true,
         pad: [0.5, 0.35],
         also: ds => bandMean(ds, (x, d) => loadUsual(d)),
@@ -177,6 +177,7 @@ addHealthPage("load", {
           );
         },
       });
+    if (M.side) M.side = ["Average, usual week", M.side[1]];
     return M;
   },
 });

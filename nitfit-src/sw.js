@@ -2,7 +2,7 @@
 // The app opens straight from the copy saved on the phone (no waiting on the internet), then this file looks for a
 // newer version in the background. When there is one, the open app is told, and it reloads itself if it has only just opened.
 // With every release: count CACHE up by one, together with APP_VERSION in the app.
-const CACHE = "nitfit-v181";
+const CACHE = "nitfit-v182";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/nitfit-180.png", "./icons/nitfit-192.png", "./icons/nitfit-512.png", "./icons/launch-1170x2532.png"];
 const ownCaches = async () => (await caches.keys()).filter(k => /^nitfit-v\d+$/.test(k)).sort((a, b) => a.slice(8) - b.slice(8));
 

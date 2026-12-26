@@ -17,13 +17,13 @@ function auroraRays(P, w, h, key) {
         s = (1 - Math.cos(Math.PI * f)) / 2;
       return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * s;
     },
-    foot = x => h - 9 - 7 * Math.sin(x / 31) - 4 * Math.sin(x / 13 + 1),
+    foot = x => h - 7 - 4 * Math.sin(x / 31) - 2 * Math.sin(x / 13 + 1),
     layer = (part, more) => {
       let d = "";
       for (let x = x0 + 1.5, i = 0; x < x1; x += 3.5, i++) {
         const y = foot(x),
-          wave = 0.86 + 0.14 * Math.sin(i * 1.7) * Math.sin(i * 0.43);
-        d += "M" + twoDigits(x) + " " + twoDigits(y) + "V" + twoDigits(y - (8 + at(x) * (h - 26)) * wave * part);
+          wave = 0.97 + 0.03 * Math.sin(i * 1.7);
+        d += "M" + twoDigits(x) + " " + twoDigits(y) + "V" + twoDigits(y - (8 + at(x) * (h - 22)) * wave * part);
       }
       return '<path d="' + d + '" stroke="url(#' + key + ')" stroke-width="2" stroke-linecap="round" opacity="' + more + '"/>';
     };
@@ -33,10 +33,6 @@ function auroraRays(P, w, h, key) {
 const stressPoints = (V, w, all) => {
   const L = V.map((v, i) => [((i + 0.5) / all) * w, v]).filter(p => p[1]);
   if (!L.length) return [];
-  calmed(
-    L.map(p => p[1]),
-    1
-  ).forEach((v, i) => (L[i][1] = v));
   L.unshift([0, L[0][1]]);
   L.push([(V.length / all) * w, L[L.length - 1][1]]);
   const top = Math.max(58, ...L.map(p => p[1]));

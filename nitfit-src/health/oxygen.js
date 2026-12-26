@@ -43,7 +43,7 @@ function bubbles(P, h, key, size) {
 function oxygenDay(d) {
   const n = bandDay(d).night,
     C = n.curves && n.curves.ox;
-  if (C) return { V: inGroups(C, 34), night: n };
+  if (C) return { V: truePieces(C, 34), night: n };
   const ds = daysBefore(shiftDay(d, 1), 14).filter(x => bandValue(x, oxOf) != null);
   return { V: ds.map(x => bandValue(x, oxOf)), ds };
 }

@@ -96,24 +96,35 @@ function riverGraph(P, F) {
     edge = k => P.map((q, i) => [q.x, F.y(Z.slice(0, k).reduce((a, z) => a + z[i], 0))]);
   return Z.map((z, k) => {
     if (Math.max(...z) < 0.4) return "";
-    const top = edge(k + 1).map(q => [q[0], q[1] + 1.4]), // a hair of dark between two streams
+    const top = edge(k + 1).map(q => [q[0], q[1] + 2]), // a little dark between two streams
       low = edge(k).reverse(),
       col = FLOWS[ids[k]][1],
       g = F.key + k;
-    return (
+    const side = (id, from, to) =>
       '<linearGradient id="' +
-      g +
-      '" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="' +
+      id +
+      '" gradientUnits="userSpaceOnUse" x1="0" x2="' +
+      F.w +
+      '" y1="0" y2="0"><stop offset="0" stop-color="' +
       col +
-      '" stop-opacity=".28"/><stop offset="1" stop-color="' +
+      '" stop-opacity="' +
+      from +
+      '"/><stop offset="1" stop-color="' +
       col +
-      '" stop-opacity=".95"/></linearGradient><path fill="url(#' +
+      '" stop-opacity="' +
+      to +
+      '"/></linearGradient>';
+    return (
+      side(g, 0.04, 0.24) +
+      side(g + "l", 0.4, 1) +
+      '<path fill="url(#' +
       g +
       ')" d="' +
       smoothLine(top) +
       "L" +
       smoothLine(low).slice(1) +
-      'Z"/>'
+      'Z"/>' +
+      strokePath(smoothLine(top), "url(#" + g + "l)", 'style="stroke-width:1.75"')
     );
   }).join("");
 }

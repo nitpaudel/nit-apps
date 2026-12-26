@@ -547,7 +547,9 @@
   padding: 0 16px;
 }
 .n4 .h-sides.h-six {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
   gap: 8px 18px;
   margin-top: 18px;
 }
