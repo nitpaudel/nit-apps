@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.62";
+const APP_VERSION = "15.63";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -20628,7 +20628,7 @@ V = P.g.map(q => bandMean(q, restOf)),
 keep = V.map((_, i) => i).filter(i => V[i] != null),
 L = calmed(
 keep.map(i => V[i]),
-r === "Y" ? 2 : r === "6M" ? 1 : 0
+r === "Y" ? 6 : r === "6M" ? 2 : 0
 ),
 mid = meanOf(L),
 far = Math.max(1.2, ...L.map(v => Math.abs(v - mid))),
@@ -21128,7 +21128,7 @@ gap = Math.min(size * 0.1, (c - r0 - 5) / turns),
 thick = Math.max(3, gap * 0.42),
 piece = (from, to) => {
 const P = [];
-for (let k = from; k < to; k += 12) P.push(k);
+for (let k = from; k < to; k += 4) P.push(k);
 P.push(to);
 return linePath(
 P.map(k => {

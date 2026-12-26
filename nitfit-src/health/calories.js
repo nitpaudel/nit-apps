@@ -12,7 +12,7 @@ function burnCoil(all, moving, usual, size, key) {
     thick = Math.max(3, gap * 0.42),
     piece = (from, to) => {
       const P = [];
-      for (let k = from; k < to; k += 12) P.push(k);
+      for (let k = from; k < to; k += 4) P.push(k);
       P.push(to);
       return linePath(
         P.map(k => {
