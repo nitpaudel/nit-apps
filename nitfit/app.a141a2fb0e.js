@@ -20451,24 +20451,32 @@ F.key
 const HRV_MINT = "#5ff2c2",
 HRV_VIOLET = "#9b86ff";
 function braid(L, x0, x1, h, key) {
-const n = L.length,
-loop = (x1 - x0) / n,
+const loop = (x1 - x0) / L.length,
 mid = h / 2,
-wide = x => {
-const q = between((x - x0) / loop - 0.5, 0, n - 1),
-i = Math.min(n - 2, Math.floor(q)),
-s = (1 - Math.cos(Math.PI * (q - i))) / 2;
-return n < 2 ? L[0] : L[i] + (L[i + 1] - L[i]) * s;
-},
-step = Math.max(0.75, loop / 26),
-A = [],
-B = [];
-for (let x = x0; x <= x1 + 0.01; x += step) {
-const v = Math.sin((Math.PI * (x - x0)) / loop),
-s = v * (1.36 - 0.36 * v * v) * wide(x) * (mid - 2); // rounder than a plain wave, so no loop has a point
-A.push([x, mid - s]);
-B.push([x, mid + s]);
-}
+A = L.map(v => v * (mid - 2)),
+steep = [...Array(L.length + 1)].map((_, i) => {
+const a = A[Math.max(0, i - 1)],
+b = A[Math.min(L.length - 1, i)];
+return (Math.sqrt(a * b) / loop) * 3.4;
+}),
+strand = side =>
+A.map((a, i) => {
+const x = x0 + i * loop,
+up = (i % 2 ? -1 : 1) * side,
+top = mid - up * a,
+foot = m => Math.min(loop * 0.2, (a * 0.55) / m), // the handle at a crossing
+l = foot(steep[i]),
+r = foot(steep[i + 1]);
+return (
+"C" +
+[x + l, mid - up * steep[i] * l, x + loop * 0.24, top, x + loop / 2, top].map(twoDigits).join(" ") +
+"C" +
+[x + loop * 0.76, top, x + loop - r, mid - up * steep[i + 1] * r, x + loop, mid].map(twoDigits).join(" ")
+);
+}).join(""),
+from = "M" + twoDigits(x0) + " " + twoDigits(mid),
+one = from + strand(1),
+two = from + strand(-1);
 return (
 '<defs><linearGradient id="' +
 key +
@@ -20481,14 +20489,13 @@ HRV_VIOLET +
 '" stop-opacity=".05"/><stop offset="1" stop-color="' +
 HRV_VIOLET +
 '" stop-opacity=".36"/></linearGradient></defs><path d="' +
-linePath(A) +
-"L" +
-linePath(B.slice().reverse()).slice(1) +
-'Z" fill="url(#' +
+one +
+two +
+'" fill="url(#' +
 key +
-')" fill-rule="evenodd"/>' +
-strokePath(linePath(B), HRV_VIOLET) +
-strokePath(linePath(A), HRV_MINT)
+')"/>' +
+strokePath(two, HRV_VIOLET) +
+strokePath(one, HRV_MINT)
 );
 }
 const loopsOf = (V, least) => {
