@@ -1,4 +1,4 @@
-// The bar at the bottom with Dashboard, Workout and Progress: the glass pill, and dragging it to another tab.
+// The bar at the bottom with Home, Workout and Body: the glass pill, and dragging it to another tab.
 
 // Liquid Glass tab bar (copied from Apple Fitness and Health on iOS 26)
 // Rest: a see-through glass bar, the open tab sits in a dark pill and is tinted blue.

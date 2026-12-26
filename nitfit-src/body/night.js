@@ -38,6 +38,22 @@ function nightSteps(n, row, gap) {
   return '<div class="b-steps" style="height:' + (row * 4 + gap * 3) + 'px">' + h + "</div>";
 }
 
+// a band that doesn't send the stages by the clock: the same night as one bar, with its parts side by side
+function plainNight(n, h) {
+  const P = n.min ? ["deep", "light", "rem", "awake"].map(s => [s, n.min[s]]) : [["whole", n.asleep]];
+  return (
+    '<div class="b-nbar" style="height:' +
+    h +
+    'px">' +
+    P.map(p => '<i class="s-' + p[0] + '" style="flex:' + p[1] + '"></i>').join("") +
+    '</div><div class="b-nx"><span>' +
+    hourClock(n.bed).join(" ") +
+    "</span><span>" +
+    hourClock(n.up).join(" ") +
+    "</span></div>"
+  );
+}
+
 const NIGHT_LANES = [
   ["hr", "Heart rate", "bpm", "heart", v => Math.round(v), n => n.hr],
   ["hrv", "HRV", "ms", "hrv", v => Math.round(v), n => n.hrv],

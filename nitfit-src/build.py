@@ -29,7 +29,7 @@ SCRIPTS = [
     "workout/sets.js", "workout/targets.js", "workout/exercise-picker.js", "workout/warm-up.js", "workout/chips.js", "workout/strength.js",
     "workout/exercise-page.js", "workout/pause-screen.js", "workout/mini-player.js", "workout/history-stack.js", "workout/finish.js",
     "workout/workout-page.js",
-    "body/example-band.js", "body/band.js", "body/night.js", "body/measures.js", "body/pages.js", "body/progress-tab.js",
+    "body/example-band.js", "body/band.js", "body/night.js", "body/measures.js", "body/pages.js", "body/body-tab.js",
     "app/boot.js",
 ]
 # Where two rules are equally strong the later file wins, so the order matters here too.

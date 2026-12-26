@@ -58,7 +58,7 @@ function paneShow(t) {
   if (p.__y != null) p.scrollTop = p.__y;
   return p;
 }
-const paneHTML = t => (t === "dashboard" ? dashboardHtml() : t === "workout" ? workoutTabHtml() : progressTabHtml());
+const paneHTML = t => (t === "dashboard" ? dashboardHtml() : t === "workout" ? workoutTabHtml() : bodyTabHtml());
 function paneFill(p, t) {
   p.innerHTML = paneHTML(t);
   p.dataset.tab = t;

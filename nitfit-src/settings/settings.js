@@ -115,7 +115,7 @@ PAGE_VIEWS.n4set = () => {
 const START_TABS = [
   ["dashboard", "Home"],
   ["workout", "Workout"],
-  ["levels", "Progress"],
+  ["levels", "Body"],
 ];
 ACT.n4start = () => {
   const cur = homeSettings().app.start;
