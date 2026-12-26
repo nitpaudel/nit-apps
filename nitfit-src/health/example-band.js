@@ -1,12 +1,16 @@
-// EXAMPLE NUMBERS for the Body tab, until he has a band. All of them are made in this file and nowhere
+// EXAMPLE NUMBERS for the Health tab, until he has a band. All of them are made in this file and nowhere
 // else. They are worked out when a page asks for them, never saved, and never mixed with his log, his weight or his Training score.
-// exampleDay(d) gives one day in the shape that body/band.js describes. The same day always gets the same numbers.
+// exampleDay(d) gives one day in the shape that health/band.js describes. The same day always gets the same numbers.
 
 const EXAMPLE_DAYS = 400; // how far back they go
 
 // a slow wave between -1 and 1 that is the same every time: good weeks and bad weeks
 const slowWave = (n, len, seed) =>
-  Math.sin((n / len) * 2 * Math.PI + seed) * 0.6 + Math.sin((n / (len * 0.37)) * 2 * Math.PI + seed * 2.3) * 0.4;
+  // waves that never meet at the same place again, so a year doesn't look like a pattern
+  Math.sin((n / len) * 2 * Math.PI + seed) * 0.32 +
+  Math.sin((n / (len * 0.37)) * 2 * Math.PI + seed * 2.3) * 0.24 +
+  Math.sin((n / (len * 2.83)) * 2 * Math.PI + seed * 1.7) * 0.4 +
+  Math.sin((n / (len * 0.61)) * 2 * Math.PI + seed * 3.1) * 0.2;
 
 // the stages of a night: about 90 minutes a round, deep sleep early, REM late. Gives [stage, start, minutes], in minutes from falling into bed
 function exampleStages(R, inBed, fall) {
@@ -148,17 +152,23 @@ function exampleWorkoutHeart(R, W) {
 function exampleHeart(R, n, W, now) {
   const H = [],
     up = (n.up % 24) * 60,
-    walks = [up + 45 + R() * 40, 760 + R() * 60, 1060 + R() * 80];
-  let a = 0;
+    // every bit of moving is a soft hill: when, how long, how high. Three real walks and many small ones
+    hills = [up + 45 + R() * 40, 760 + R() * 60, 1060 + R() * 80]
+      .map(x => [x, 38 + R() * 26, 24 + R() * 12])
+      .concat([...Array(11)].map(() => [up + R() * (1380 - up), 18 + R() * 34, 4 + R() * 12]));
+  let a = 0,
+    slow = 0;
   for (let t = 0; t < now; t += 5) {
-    a = a * 0.75 + (R() - 0.5) * 5;
+    a = a * 0.7 + (R() - 0.5) * 3.6;
+    slow = slow * 0.95 + (R() - 0.5) * 2.2;
     if (t < up) {
       H.push(Math.round(n.curves.hr[Math.min(n.curves.hr.length - 1, Math.max(0, Math.round((t + (24 - n.bed) * 60) / 5)))]));
       continue;
     }
-    let v = 70 + 5 * Math.sin((t - 420) / 190) + a;
-    walks.forEach(x => {
-      if (t >= x && t < x + 28) v += 24;
+    let v = 67 + 5 * Math.sin((t - 420) / 190) + slow + a;
+    hills.forEach(h => {
+      const q = (t - h[0]) / h[1];
+      if (q > 0 && q < 1) v += h[2] * Math.pow(Math.sin(Math.PI * Math.pow(q, 0.8)), 1.4);
     });
     if (W && t >= W.at && t < W.at + W.min) {
       const part = W.heart.slice(Math.floor(t - W.at), Math.floor(t - W.at) + 5);
@@ -169,6 +179,18 @@ function exampleHeart(R, n, W, now) {
     H.push(Math.round(Math.max(48, v)));
   }
   return H;
+}
+
+// the steps of every quarter hour: they come in bursts, and four quarters are always exactly their hour
+function exampleQuarters(hours, now, d) {
+  const R = seededRandom(+d.replace(/-/g, "") * 17 + 9);
+  return hours.flatMap((s, h) => {
+    const open = [0, 1, 2, 3].map(q => (h * 60 + q * 15 < now ? Math.pow(R(), 2.2) + 0.03 : 0)),
+      sum = open.reduce((a, b) => a + b, 0) || 1,
+      L = open.map(v => Math.floor((s * v) / sum));
+    L[open.indexOf(Math.max(...open))] += s - L.reduce((a, b) => a + b, 0);
+    return L;
+  });
 }
 
 const EXAMPLE_MAX_HEART = 196;
@@ -207,6 +229,7 @@ function exampleDayPart(d, night) {
       return Math.round(s + (W && Math.floor(W.at / 60) === h ? (W.kind === "Strength" ? 500 : 3200) : 0));
     }),
     steps = hours.reduce((a, b) => a + b, 0),
+    quarters = exampleQuarters(hours, now, d),
     active = Math.round(steps * 0.042 + zoneEffort(zones) * 2.6),
     base = Math.round((1610 * now) / 1440);
   // stress and energy, every half hour. No stress number while he moves a lot
@@ -238,6 +261,7 @@ function exampleDayPart(d, night) {
     heart,
     zones,
     hours,
+    quarters,
     steps,
     active,
     energy,
@@ -324,7 +348,22 @@ const EXAMPLE_LACKS = {
   },
   whoop: {
     night: ["seg", "breaks", "fall", "stir", "hrvDeep", "brBy", "curves"],
-    day: ["heart", "energy", "stress", "stressAvg", "stressSplit", "hours", "km", "vo2", "vo2Word", "fitAge", "still", "brAwake", "alerts"],
+    day: [
+      "heart",
+      "energy",
+      "stress",
+      "stressAvg",
+      "stressSplit",
+      "hours",
+      "km",
+      "vo2",
+      "vo2Word",
+      "fitAge",
+      "still",
+      "brAwake",
+      "alerts",
+      "quarters",
+    ],
     workouts: ["heart", "recover", "reps", "aerobic", "anaerobic", "km"],
     own: [],
   },

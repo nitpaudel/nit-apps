@@ -1,0 +1,431 @@
+/* The Health tab and its pages. Drawn by health/ */
+
+/* ---------- The page ---------- */
+/* a very soft light behind the title, in the colours of the three circles, that is gone before the first card */
+.h-sky {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 460px;
+  pointer-events: none;
+  background:
+    radial-gradient(90% 70% at 8% 0, rgba(74, 82, 214, 0.62) 0, rgba(60, 68, 190, 0.3) 42%, transparent 78%),
+    radial-gradient(85% 66% at 96% 4%, rgba(20, 148, 120, 0.56) 0, rgba(16, 122, 104, 0.26) 44%, transparent 80%),
+    radial-gradient(70% 40% at 52% 0, rgba(196, 128, 44, 0.24) 0, transparent 100%);
+  -webkit-mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.86) 30%, rgba(0, 0, 0, 0.36) 62%, transparent 100%);
+  mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.86) 30%, rgba(0, 0, 0, 0.36) 62%, transparent 100%);
+}
+.n4[data-n4="n4health"] {
+  position: relative;
+}
+.n4[data-n4="n4health"] .n4-dhead {
+  position: relative;
+}
+.n4 .h-tab {
+  position: relative;
+  display: grid;
+  gap: 14px;
+}
+
+/* ---------- The three circles ---------- */
+@property --hq {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+.n4 .n4-card.h-rings {
+  display: flex;
+  justify-content: space-between;
+  padding: 24px 20px 20px;
+}
+.n4 .n4-card.h-rings:active {
+  transform: none;
+}
+.n4 .h-r {
+  text-align: center;
+}
+.n4 .h-r span {
+  display: block;
+  margin-top: 12px;
+  font: 600 15px/20px var(--t);
+  color: #fff;
+}
+.h-ring {
+  --w: 17px;
+  --hq: var(--p);
+  position: relative;
+  width: 94px;
+  height: 94px;
+  animation: h-fill 1s cubic-bezier(0.25, 0.46, 0.2, 1);
+}
+.still .h-ring {
+  animation: none;
+}
+@keyframes h-fill {
+  from {
+    --hq: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-ring {
+    animation: none;
+  }
+}
+.h-r-sleep {
+  --a: #4338d8;
+  --b: #8f9bff;
+  --d: #1d1b45;
+}
+.h-r-ready {
+  --a: #00a07a;
+  --b: #4df0a8;
+  --d: #0b3429;
+}
+.h-r-strain {
+  --a: #e08a00;
+  --b: #ffd657;
+  --d: #3d2a08;
+}
+.h-ring .t,
+.h-ring .a {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.h-ring .t {
+  border: var(--w) solid var(--d);
+}
+.h-ring .a {
+  background: conic-gradient(var(--a) 0, var(--b) calc(var(--hq) * 1%), transparent calc(var(--hq) * 1%));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--w) - 0.4px), #000 calc(100% - var(--w) + 0.4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--w) - 0.4px), #000 calc(100% - var(--w) + 0.4px));
+}
+.h-ring .s,
+.h-ring .e {
+  position: absolute;
+  inset: 0;
+}
+.h-ring .e {
+  transform: rotate(calc(var(--hq) * 3.6deg));
+}
+.h-ring .s::before,
+.h-ring .e::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - var(--w) / 2);
+  top: 0;
+  width: var(--w);
+  height: var(--w);
+  border-radius: 50%;
+}
+.h-ring .s::before {
+  background: var(--a);
+  clip-path: inset(0 calc(50% - 1px) 0 0); /* one pixel over the middle, or a hairline shows */
+}
+.h-ring .e::before {
+  background: var(--b);
+  box-shadow: 3px 0 5px -1px rgba(0, 0, 0, 0.45);
+}
+.h-ring b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font: 600 27px/1 var(--r);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+/* ---------- A card ---------- */
+.n4 .n4-card.h-card {
+  padding: 14px 16px 16px;
+}
+/* a little of the graph's own light on the card, from below */
+.n4 .n4-card.h-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 74% at 50% 108%, var(--g, transparent), transparent 100%);
+}
+.n4 .n4-card.h-card > * {
+  position: relative;
+}
+.n4 .n4-card.h-card > .n4-chev {
+  position: absolute;
+}
+.h-c-sleep {
+  --g: rgba(48, 92, 230, 0.24);
+}
+.h-c-heart {
+  --g: rgba(190, 50, 90, 0.12);
+}
+.h-c-steps {
+  --g: rgba(16, 150, 100, 0.12);
+}
+.n4 .h-n {
+  display: block;
+  margin-top: 6px;
+  font: 600 40px/46px var(--r);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+.n4 .h-n small {
+  margin-left: 3px;
+  font: 600 20px/1 var(--r);
+  letter-spacing: 0;
+  color: var(--l2);
+}
+.n4 .h-in {
+  position: relative;
+  margin-top: 18px;
+}
+.h-g {
+  display: block;
+  overflow: visible;
+}
+.h-hair {
+  fill: none;
+  stroke: rgba(235, 235, 245, 0.13);
+  stroke-width: 0.5;
+}
+.n4 .h-ax {
+  position: relative;
+  height: 16px;
+  margin-top: 8px;
+}
+.n4 .h-ax span {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  font: 500 11px/16px var(--t);
+  white-space: nowrap;
+  color: var(--l2);
+}
+.n4 .h-ax .a {
+  transform: none;
+}
+.n4 .h-ax .z {
+  transform: translateX(-100%);
+}
+
+/* the four parts of a night */
+.n4 .h-st {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+.n4 .h-st span {
+  display: block;
+  font: 600 13px/17px var(--t);
+}
+.n4 .h-st b {
+  display: block;
+  margin-top: 1px;
+  font: 600 17px/22px var(--r);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.n4 .h-st b small,
+.n4 .h-four b small {
+  margin: 0 1px 0 1px;
+  font: 600 0.72em/1 var(--r);
+  color: var(--l2);
+}
+.n4 .h-st.h-big {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 16px;
+  padding: 0 16px;
+  margin-top: 30px;
+}
+.n4 .h-st.h-big span,
+.n4 .h-four span {
+  font: 600 15px/20px var(--t);
+}
+.n4 .h-st.h-big b,
+.n4 .h-four b {
+  display: block;
+  margin-top: 1px;
+  font: 600 28px/34px var(--r);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+/* the highest and lowest beat, written on the line */
+.n4 .h-hr {
+  margin-top: 26px;
+}
+.n4 .h-hr > b {
+  position: absolute;
+  transform: translate(-50%, -22px);
+  font: 600 13px/16px var(--r);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.n4 .h-hr > b.lo {
+  transform: translate(-50%, 5px);
+}
+
+/* ---------- The inside pages ---------- */
+.n4 .h-pg {
+  --c: #fff;
+}
+.n4 .h-pg .n4-hd b {
+  font-size: 34px;
+  line-height: 40px;
+}
+.n4 .h-pg .n4-hd b small {
+  color: var(--l2);
+}
+.n4 .h-pg .n4-hd.n4-pick span,
+.n4 .h-pg .n4-hd span {
+  color: var(--l2);
+}
+.n4 .h-pg .n4-hd b span {
+  display: inline;
+  font: inherit;
+}
+.n4 .h-pg .n4-hd .h-calm,
+.n4 .h-pg .n4-hd b .h-calm {
+  color: #4a9dff;
+}
+.n4 .h-pg .n4-hd b .h-red {
+  color: #ff5a5f;
+}
+.n4 .h-pg q {
+  quotes: none;
+  margin: 0 0.25em;
+  font: 500 0.6em/1 var(--t);
+  color: var(--l2);
+}
+.n4 .h-day {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  margin: 8px 6px -6px;
+}
+.n4 .h-day b {
+  font: 600 15px/20px var(--t);
+  color: #fff;
+}
+.n4 .h-day button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: #fff;
+}
+.n4 .h-day button:last-child {
+  transform: scaleX(-1);
+}
+.n4 .h-day button:disabled {
+  opacity: 0.22;
+}
+.n4 .h-day svg {
+  width: 18px;
+  height: 18px;
+}
+.n4 .h-plot {
+  position: relative;
+  margin: 22px 50px 0 16px;
+}
+.n4 .h-plot.h-whole {
+  margin-right: 16px;
+}
+.n4 .h-side {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  width: 42px;
+}
+.n4 .h-side span {
+  position: absolute;
+  left: 7px;
+  transform: translateY(-50%);
+  font: 500 11px/14px var(--t);
+  white-space: nowrap;
+  color: var(--l2);
+}
+.h-gl {
+  position: relative;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.h-cur {
+  position: absolute;
+  left: -0.5px;
+  top: -6px;
+  bottom: 0;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.7);
+  opacity: 0;
+}
+.h-gl.on .h-cur {
+  opacity: 1;
+}
+.h-gl:has([data-i]) .h-cur {
+  display: none;
+}
+.h-gl [data-i] {
+  transition: opacity 0.15s;
+}
+.h-gl.on [data-i]:not(.sel) {
+  opacity: 0.28;
+}
+.n4 .h-four {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px 16px;
+  padding: 0 16px;
+  margin-top: 30px;
+}
+.n4 .h-four span {
+  display: block;
+  color: #fff;
+}
+.n4 .h-four b {
+  color: #fff;
+}
+.n4 .h-four i {
+  display: block;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
+.n4 .n4-list.h-rows {
+  margin-top: 30px;
+}
+.n4 .h-li {
+  width: 100%;
+  min-height: 52px;
+  text-align: left;
+}
+.n4 .h-li em {
+  font: 600 17px/22px var(--r);
+  font-variant-numeric: tabular-nums;
+  font-style: normal;
+  color: #fff;
+}
+.n4 .h-li em small {
+  margin: 0 1px;
+  font: 600 0.74em/1 var(--r);
+  color: var(--l2);
+}
+/* the light of a page: two colours of its own graph, far away */
+.n4 .h-pg.n4-glow::before {
+  background:
+    radial-gradient(80% 330px at 24% 330px, var(--g1), transparent 100%),
+    radial-gradient(80% 330px at 86% 300px, var(--g2), transparent 100%);
+}
+.n4 .h-sleep {
+  --g1: rgba(88, 70, 230, 0.2);
+  --g2: rgba(40, 130, 220, 0.14);
+}
+.n4 .h-heart {
+  --g1: rgba(40, 110, 230, 0.13);
+  --g2: rgba(235, 60, 60, 0.15);
+}

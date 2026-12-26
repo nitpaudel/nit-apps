@@ -28,7 +28,7 @@ cd .. && python3 -m http.server 8000           # then open the address below
 | `app/` | what every screen uses: the log, pages, sheets, tab bar, number pad, sounds |
 | `home/` | the Dashboard tab, its cards, and the pages behind them |
 | `workout/` | the Workout tab and everything in a workout |
-| `body/` | the Body tab: what his fitness band sees, on example numbers until a band is linked |
+| `health/` | the Health tab: what his fitness band sees, on example numbers until a band is linked |
 | `settings/` | profile, settings, body details, Fitbit |
 | `styles/` | one style file per part, with the same name as the script that draws it where there is one |
 | `pictures/`, `icons/`, `fonts/` | copied into the app as they are (the font goes into the style file) |
@@ -52,10 +52,11 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the open workout, its sets | `workout/exercise-screen.js`, `workout/sets.js` |
 | the three day colors (purple, maroon, yellow), and the orange of the app | `styles/colors.css`, the `--work...` and `--day...` lines, and `--orange`. `colorTheDay` in `home/page-colors.js` says which day it is |
 | the page of a finished workout | `workout/workout-page.js` |
-| the cards of the Body tab | `body/body-tab.js` |
-| the pages behind them | `body/measures.js` (one block per measure; `how` picks the form of its graph), `body/pages.js` (the lists under it), `body/night.js` (the graph of a night) |
-| real band numbers instead of the examples | `bandSource` in `body/band.js`. The shape of a day is written down there. Which band sends what: `BAND_GIVES` in `body/pages.js`. The examples are `body/example-band.js`, they are worked out each time and never saved |
-| NitFit's own recovery and strain | `READY_PARTS` and `effortParts` in `body/band.js` |
+| the Health tab: its circles and the order of its cards | `health/summary.js` |
+| a card of the Health tab and the page behind it | one file for each: `health/sleep.js`, `health/heart.js`, `health/steps.js` |
+| how the lines, soft lights and grids of Health are drawn, the finger on a graph, its five ranges | `health/drawing.js` |
+| real band numbers instead of the examples | `bandSource` in `health/band.js`. The shape of a day is written down there. The examples are `health/example-band.js`, they are worked out each time and never saved |
+| NitFit's own recovery and strain | `READY_PARTS` and `effortParts` in `health/band.js` |
 
 ## How it works
 

@@ -2235,7 +2235,7 @@ p.classList.remove("tpark");
 if (p.__y != null) p.scrollTop = p.__y;
 return p;
 }
-const paneHTML = t => (t === "dashboard" ? dashboardHtml() : t === "workout" ? workoutTabHtml() : bodyTabHtml());
+const paneHTML = t => (t === "dashboard" ? dashboardHtml() : t === "workout" ? workoutTabHtml() : healthTabHtml());
 function paneFill(p, t) {
 p.innerHTML = paneHTML(t);
 p.dataset.tab = t;
@@ -5148,11 +5148,9 @@ function barGraph(r, avgOn, pick) {
 const n = r.bars.length,
 b0 = r.min || 0,
 top = r.max - b0,
-bw = r.bw || 0.6,
-pad = r.pad == null ? 4 : r.pad;
+bw = r.bw || 0.6;
 let h =
 '<div class="n4-ch' +
-(r.cls ? " " + r.cls : "") + // cls, tf, back, inner, bc, pad, wpx, note and vt are only used by the pages of the Body tab (body/)
 (avgOn ? " n4-avg" : "") +
 (pick != null ? " n4-gon" : "") +
 (drawStill ? " n4-still" : "") +
@@ -5160,12 +5158,11 @@ let h =
 (canGlide(r) ? " n4-gl" : "") +
 '">';
 r.ticks.forEach(t => {
-h += '<span class="n4-hl" style="bottom:' + ((t - b0) / top) * 100 + '%"><b>' + (r.tf || hourAxis)(t) + "</b></span>";
+h += '<span class="n4-hl" style="bottom:' + ((t - b0) / top) * 100 + '%"><b>' + hourAxis(t) + "</b></span>";
 });
 (r.vl || []).forEach(x => {
 h += '<span class="n4-vl" style="left:' + x * 100 + '%"></span>';
 });
-if (r.back) h += r.back;
 h += '<div class="n4-bars">';
 if (r.line) h += lineGraph(r, n, b0, top, pick);
 else if (r.dots)
@@ -5178,20 +5175,13 @@ h +=
 i +
 '" class="n4-dot' +
 (i === pick ? " n4-sel" : "") +
-(r.bc ? " " + r.bc(i) : "") +
 '" style="left:' +
 barCentre(r, i) * 100 +
 "%;bottom:calc(" +
 ((lo - b0) / top) * 100 +
-"% - " +
-pad +
-"px);height:calc(" +
+"% - 4px);height:calc(" +
 ((hi - lo) / top) * 100 +
-"% + " +
-pad * 2 +
-'px)">' +
-(r.inner ? r.inner(i) : "") +
-"</em>";
+'% + 8px)"></em>';
 });
 else
 r.bars.forEach((v, i) => {
@@ -5201,16 +5191,15 @@ l = barCentre(r, i) * 100 - w / 2;
 h +=
 '<em data-i="' +
 i +
-'" class="' +
-(i === pick ? "n4-sel" : "") +
-(r.bc ? " " + r.bc(i) : "") +
-'" style="left:' +
-(r.wpx ? "calc(" + (l + w / 2) + "% - " + r.wpx / 2 + "px);width:" + r.wpx + "px" : l + "%;width:" + w + "%") +
-";height:" +
+'"' +
+(i === pick ? ' class="n4-sel"' : "") +
+' style="left:' +
+l +
+"%;width:" +
+w +
+"%;height:" +
 Math.max(0.6, ((v - b0) / top) * 100) +
-'%">' +
-(r.inner ? r.inner(i) : "") +
-"</em>";
+'%"></em>';
 });
 h += "</div>";
 if (r.avg && !r.line) {
@@ -5324,7 +5313,7 @@ val = r.value;
 const f = r.fv || fmtNumber;
 if (i != null) {
 lbl = r.tips[i];
-val = r.vt ? r.vt[i] : f(r.bars[i]);
+val = f(r.bars[i]);
 if (r.pu) u = r.pu; // Workouts bars are minutes (or hours), the heading counts workouts
 }
 if (r.ex) return exerciseGraphHead(r, i, u);
@@ -5397,13 +5386,13 @@ const canAvg = !!r.avg && (cfg.avgRanges || []).indexOf(st.r) >= 0;
 if (!canAvg) st.avg = false;
 if (st.avg || st.pick == null || !canGlide(r) || !r.bars[st.pick]) st.pick = null;
 let h =
-(cfg.top ? cfg.top(k, st.r) : "") +
+(cfg.top ? cfg.top(st.r) : "") +
 '<div class="n4-hd' +
 (st.pick != null ? " n4-pick" : "") +
 '">' +
 graphHead(cfg, r, st.pick, st.avg) +
 "</div>";
-h += '<div id="n4viz">' + (r.kind === "html" ? r.html : barGraph(r, st.avg, st.pick)) + (r.note || "") + "</div>";
+h += '<div id="n4viz">' + (r.kind === "html" ? r.html : barGraph(r, st.avg, st.pick)) + "</div>";
 h +=
 '<div id="n4pill">' +
 (canAvg
@@ -5620,7 +5609,7 @@ return Math.floor(m / 60) + "h " + (m % 60) + "m";
 "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself."
 );
 if (k.startsWith("n4h_")) buildExercisePage(k);
-if (k.startsWith("n4b_") && HOME_PAGES[k]) fillBodyPage(k);
+if (k.startsWith("n4b_") && HOME_PAGES[k]) fillBandPage(k); // the pages of the Health tab (health/)
 syncDayRecords();
 return colorPage(k, homePageUntoned(k));
 }
@@ -8352,7 +8341,7 @@ e.touches.length > 1 ||
 !(PAGE.kind.startsWith("n4") || PAGE.kind === "wlog") ||
 PAGE.kind === "n4score" ||
 $("#n4cal") ||
-(e.target.closest && e.target.closest(".n4-seg,.n4-gl,.b-night,.n4-wrl,#n4wks"))
+(e.target.closest && e.target.closest(".n4-seg,.n4-gl,.h-gl,.n4-wrl,#n4wks"))
 )
 return;
 backSwipeX = t.clientX;
@@ -11989,7 +11978,7 @@ return settingsPage("n4set", "Settings", b);
 const START_TABS = [
 ["dashboard", "Home"],
 ["workout", "Workout"],
-["levels", "Body"],
+["levels", "Health"],
 ];
 ACT.n4start = () => {
 const cur = homeSettings().app.start;
@@ -18300,7 +18289,10 @@ openPage({ kind: "wlog", id: el.dataset.id });
 };
 const EXAMPLE_DAYS = 400; // how far back they go
 const slowWave = (n, len, seed) =>
-Math.sin((n / len) * 2 * Math.PI + seed) * 0.6 + Math.sin((n / (len * 0.37)) * 2 * Math.PI + seed * 2.3) * 0.4;
+Math.sin((n / len) * 2 * Math.PI + seed) * 0.32 +
+Math.sin((n / (len * 0.37)) * 2 * Math.PI + seed * 2.3) * 0.24 +
+Math.sin((n / (len * 2.83)) * 2 * Math.PI + seed * 1.7) * 0.4 +
+Math.sin((n / (len * 0.61)) * 2 * Math.PI + seed * 3.1) * 0.2;
 function exampleStages(R, inBed, fall) {
 const L = [["awake", 0, fall]];
 let t = fall,
@@ -18431,17 +18423,22 @@ return L;
 function exampleHeart(R, n, W, now) {
 const H = [],
 up = (n.up % 24) * 60,
-walks = [up + 45 + R() * 40, 760 + R() * 60, 1060 + R() * 80];
-let a = 0;
+hills = [up + 45 + R() * 40, 760 + R() * 60, 1060 + R() * 80]
+.map(x => [x, 38 + R() * 26, 24 + R() * 12])
+.concat([...Array(11)].map(() => [up + R() * (1380 - up), 18 + R() * 34, 4 + R() * 12]));
+let a = 0,
+slow = 0;
 for (let t = 0; t < now; t += 5) {
-a = a * 0.75 + (R() - 0.5) * 5;
+a = a * 0.7 + (R() - 0.5) * 3.6;
+slow = slow * 0.95 + (R() - 0.5) * 2.2;
 if (t < up) {
 H.push(Math.round(n.curves.hr[Math.min(n.curves.hr.length - 1, Math.max(0, Math.round((t + (24 - n.bed) * 60) / 5)))]));
 continue;
 }
-let v = 70 + 5 * Math.sin((t - 420) / 190) + a;
-walks.forEach(x => {
-if (t >= x && t < x + 28) v += 24;
+let v = 67 + 5 * Math.sin((t - 420) / 190) + slow + a;
+hills.forEach(h => {
+const q = (t - h[0]) / h[1];
+if (q > 0 && q < 1) v += h[2] * Math.pow(Math.sin(Math.PI * Math.pow(q, 0.8)), 1.4);
 });
 if (W && t >= W.at && t < W.at + W.min) {
 const part = W.heart.slice(Math.floor(t - W.at), Math.floor(t - W.at) + 5);
@@ -18452,6 +18449,16 @@ if (t < up + 20) v = n.hr + ((v - n.hr) * (t - up + 5)) / 25; // waking up takes
 H.push(Math.round(Math.max(48, v)));
 }
 return H;
+}
+function exampleQuarters(hours, now, d) {
+const R = seededRandom(+d.replace(/-/g, "") * 17 + 9);
+return hours.flatMap((s, h) => {
+const open = [0, 1, 2, 3].map(q => (h * 60 + q * 15 < now ? Math.pow(R(), 2.2) + 0.03 : 0)),
+sum = open.reduce((a, b) => a + b, 0) || 1,
+L = open.map(v => Math.floor((s * v) / sum));
+L[open.indexOf(Math.max(...open))] += s - L.reduce((a, b) => a + b, 0);
+return L;
+});
 }
 const EXAMPLE_MAX_HEART = 196;
 function exampleDayPart(d, night) {
@@ -18488,6 +18495,7 @@ h * 60 + 60 <= (night.up % 24) * 60 || h > 22
 return Math.round(s + (W && Math.floor(W.at / 60) === h ? (W.kind === "Strength" ? 500 : 3200) : 0));
 }),
 steps = hours.reduce((a, b) => a + b, 0),
+quarters = exampleQuarters(hours, now, d),
 active = Math.round(steps * 0.042 + zoneEffort(zones) * 2.6),
 base = Math.round((1610 * now) / 1440);
 const half = Math.ceil(now / 30),
@@ -18518,6 +18526,7 @@ const D = {
 heart,
 zones,
 hours,
+quarters,
 steps,
 active,
 energy,
@@ -18598,7 +18607,22 @@ own: ["recovery", "strain"],
 },
 whoop: {
 night: ["seg", "breaks", "fall", "stir", "hrvDeep", "brBy", "curves"],
-day: ["heart", "energy", "stress", "stressAvg", "stressSplit", "hours", "km", "vo2", "vo2Word", "fitAge", "still", "brAwake", "alerts"],
+day: [
+"heart",
+"energy",
+"stress",
+"stressAvg",
+"stressSplit",
+"hours",
+"km",
+"vo2",
+"vo2Word",
+"fitAge",
+"still",
+"brAwake",
+"alerts",
+"quarters",
+],
 workouts: ["heart", "recover", "reps", "aerobic", "anaerobic", "km"],
 own: [],
 },
@@ -18840,1354 +18864,269 @@ return [(H % 12 || 12) + ":" + String(m % 60).padStart(2, "0"), H < 12 ? "AM" : 
 };
 const clockHtml = h => hourClock(h)[0] + "<small>" + hourClock(h)[1] + "</small>";
 const minuteClock = m => hourClock(m / 60).join(" ");
-const STAGES = [
-["awake", "Awake"],
-["rem", "REM"],
-["light", "Light"],
-["deep", "Deep"],
-];
-const stageName = s => (STAGES.find(x => x[0] === s) || ["", ""])[1];
-function nightSteps(n, row, gap) {
-const y = s => STAGES.findIndex(x => x[0] === s) * (row + gap),
-X = m => ((m / n.inBed) * 100).toFixed(2);
-let h = "";
-n.seg.forEach((s, i) => {
-const p = n.seg[i - 1];
-if (p) {
-const a = y(p[0]) + row / 2,
-b = y(s[0]) + row / 2,
-down = b > a;
-h +=
-'<u style="left:' +
-X(s[1]) +
-"%;top:" +
-Math.min(a, b) +
-"px;height:" +
-Math.abs(b - a) +
-"px;--a:var(--s-" +
-(down ? p[0] : s[0]) +
-");--b:var(--s-" +
-(down ? s[0] : p[0]) +
-')"></u>';
-}
-h += '<i class="s-' + s[0] + '" style="left:' + X(s[1]) + "%;width:" + X(s[2]) + "%;top:" + y(s[0]) + "px;height:" + row + 'px"></i>';
-});
-return '<div class="b-steps" style="height:' + (row * 4 + gap * 3) + 'px">' + h + "</div>";
-}
-function plainNight(n, h) {
-const P = n.min ? ["deep", "light", "rem", "awake"].map(s => [s, n.min[s]]) : [["whole", n.asleep]];
+const twoDigits = v => Math.round(v * 100) / 100;
+const healthWidth = () => Math.min(($("#main") && $("#main").clientWidth) || innerWidth, 640);
+const cardGraphWidth = () => healthWidth() - 72; // a card stands 20 from the edge and its graph 16 inside of it
+const pageGraphWidth = () => healthWidth() - 32;
+function smoothLine(P, start) {
+const n = P.length;
+if (!n) return "";
+let h = (start || "M") + twoDigits(P[0][0]) + " " + twoDigits(P[0][1]);
+if (n < 3)
 return (
-'<div class="b-nbar" style="height:' +
 h +
-'px">' +
-P.map(p => '<i class="s-' + p[0] + '" style="flex:' + p[1] + '"></i>').join("") +
-'</div><div class="b-nx"><span>' +
-hourClock(n.bed).join(" ") +
-"</span><span>" +
-hourClock(n.up).join(" ") +
-"</span></div>"
+P.slice(1)
+.map(p => "L" + twoDigits(p[0]) + " " + twoDigits(p[1]))
+.join("")
 );
+const s = [],
+m = [];
+for (let i = 0; i < n - 1; i++) s.push((P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0] || 1));
+for (let i = 0; i < n; i++) {
+const a = s[i - 1],
+b = s[i];
+m.push(a == null ? b : b == null ? a : a * b <= 0 ? 0 : (2 * a * b) / (a + b));
 }
-const NIGHT_LANES = [
-["hr", "Heart rate", "bpm", "heart", v => Math.round(v), n => n.hr],
-["hrv", "HRV", "ms", "hrv", v => Math.round(v), n => n.hrv],
-["br", "Breathing", "a min", "breath", v => v.toFixed(1), n => n.br],
-["ox", "Blood oxygen", "%", "breath", v => Math.round(v), n => n.ox],
-["move", "Movement", "", "sleep", v => (v > 0.4 ? "A lot" : v > 0.1 ? "A little" : "Still"), null],
-];
-const laneValue = (L, v) => L[4](v) + (L[2] ? "<small" + (L[2] === "a min" ? ' class="lo"' : "") + ">" + L[2] + "</small>" : "");
-function laneSvg(id, V) {
-const n = V.length;
-if (id === "move")
-return (
-'<svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path class="bars" d="' +
-V.map((v, i) => "M" + (((i + 0.5) / n) * 1000).toFixed(0) + " 100V" + (100 - Math.max(5, v * 96)).toFixed(0)).join("") +
-'"/></svg>'
-);
-const lo = Math.min(...V),
-hi = Math.max(...V),
-d = Math.max(hi - lo, 1);
-return (
-'<svg viewBox="0 0 1000 100" preserveAspectRatio="none"><path d="' +
-smoothPath(V.map((v, i) => [((i + 0.5) / n) * 1000, 92 - ((v - lo) / d) * 84])) +
-'"/></svg>'
-);
+for (let i = 0; i < n - 1; i++) {
+const d = (P[i + 1][0] - P[i][0]) / 3;
+h +=
+"C" +
+[P[i][0] + d, P[i][1] + m[i] * d, P[i + 1][0] - d, P[i + 1][1] - m[i + 1] * d, P[i + 1][0], P[i + 1][1]].map(twoDigits).join(" ");
 }
-function nightHours(n) {
-const h = [],
-len = n.up - n.bed;
-for (let t = Math.ceil(n.bed); t < n.up; t++) if (t % 2 === 0 && t - n.bed > 0.8 && n.up - t > 0.8) h.push([(t - n.bed) / len, t]);
 return h;
 }
-const nightAxis = n =>
-'<div class="b-nx"><span>' +
-hourClock(n.bed).join(" ") +
-"</span>" +
-nightHours(n)
-.filter(x => x[0] > 0.2 && x[0] < 0.8) // the two clock times at the ends need their room
-.map(x => '<span class="c" style="left:' + (x[0] * 100).toFixed(2) + '%">' + (((x[1] % 12) + 12) % 12 || 12) + "</span>")
-.join("") +
-'<span class="e">' +
-hourClock(n.up).join(" ") +
-"</span></div>";
-function nightGraph(d) {
-const n = bandDay(d).night,
-C = n.curves;
-return (
-'<div class="b-night" data-d="' +
-d +
-'"><div class="b-nb"><div class="b-nl">' +
-STAGES.map(s => "<span>" + s[1] + "</span>").join("") +
-'</div><div class="b-np">' +
-nightHours(n)
-.map(x => '<s style="left:' + (x[0] * 100).toFixed(2) + '%"></s>')
-.join("") +
-nightSteps(n, 32, 16) +
-"</div></div>" +
-nightAxis(n) +
-NIGHT_LANES.filter(L => C[L[0]])
-.map(
-L =>
-'<div class="b-lane bk-' +
-L[3] +
-'"><p><span>' +
-L[1] +
-'</span><b data-l="' +
-L[0] +
+const areaUnder = (P, floor) =>
+smoothLine(P) + "L" + twoDigits(P[P.length - 1][0]) + " " + floor + "L" + twoDigits(P[0][0]) + " " + floor + "Z";
+const areaBetween = (A, B) => smoothLine(A) + smoothLine(B.slice().reverse(), "L") + "Z";
+function calmed(V, times) {
+for (let t = 0; t < (times || 1); t++) V = V.map((v, i) => (i && i < V.length - 1 ? (V[i - 1] + 2 * v + V[i + 1]) / 4 : v));
+return V;
+}
+const upDownColour = (id, h, stops) =>
+'<linearGradient id="' +
+id +
+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' +
+h +
 '">' +
-(L[5] ? laneValue(L, L[5](n)) : "") +
-'</b></p><div class="b-np">' +
-laneSvg(L[0], C[L[0]]) +
-"</div></div>"
+stops
+.slice()
+.sort((a, b) => a[0] - b[0])
+.map(
+s =>
+'<stop offset="' +
+twoDigits(between(s[0] / h, 0, 1) * 100) +
+'%" stop-color="' +
+s[1] +
+'"' +
+(s[2] == null ? "" : ' stop-opacity="' + twoDigits(s[2]) + '"') +
+"/>"
 )
 .join("") +
-'<em class="b-cur"></em></div>'
+"</linearGradient>";
+const lightUnder = (id, h, stops, y1, strong) => {
+const at = y => strong * Math.pow(1 - between((y - y1) / (h - y1), 0, 1), 1.35),
+colourAt = y => {
+const S = stops.slice().sort((a, b) => a[0] - b[0]);
+return (S.find(s => s[0] >= y) || S[S.length - 1])[1];
+},
+ys = [...new Set(stops.map(s => s[0]).concat([0.25, 0.5, 0.75, 1].map(f => y1 + (h - y1) * f)))].filter(y => y >= 0 && y <= h);
+return upDownColour(
+id,
+h,
+ys.map(y => [y, colourAt(y), at(y)])
 );
-}
-let nightGlide = null;
-function showNight(box, x) {
-const n = bandDay(box.dataset.d).night,
-pl = $(".b-np", box).getBoundingClientRect(),
-hd = $("#n4in .n4-hd"),
-cur = $(".b-cur", box);
-if (x == null) {
-box.classList.remove("on");
-hd.classList.remove("n4-pick");
-hd.innerHTML = box.__hd;
-NIGHT_LANES.forEach(L => {
-const b = $('[data-l="' + L[0] + '"]', box);
-if (b) b.innerHTML = L[5] ? laneValue(L, L[5](n)) : "";
-});
-return;
-}
-const f = Math.max(0, Math.min(0.999, (x - pl.left) / pl.width)),
-m = f * n.inBed,
-s = n.seg.filter(q => q[1] <= m).pop() || n.seg[0];
-cur.style.transform = "translateX(" + (pl.left - box.getBoundingClientRect().left + f * pl.width).toFixed(1) + "px)";
-box.classList.add("on");
-hd.classList.add("n4-pick");
-hd.innerHTML =
-'<div class="n4-hd2"><span>In this piece</span><b>' +
-s[2] +
-"<small>min</small></b></div><span>" +
-hourClock(n.bed + m / 60).join(" ") +
-'</span><b class="t-' +
-s[0] +
-'">' +
-stageName(s[0]) +
-"</b>";
-NIGHT_LANES.forEach(L => {
-const b = $('[data-l="' + L[0] + '"]', box),
-V = n.curves[L[0]];
-if (b && V) b.innerHTML = laneValue(L, V[Math.floor(f * V.length)]);
-});
-}
-document.addEventListener("pointerdown", e => {
-const box = e.target.closest && e.target.closest(".b-night");
-if (!box || e.button > 0 || nightGlide) return;
-if (!box.classList.contains("on")) box.__hd = $("#n4in .n4-hd").innerHTML;
-nightGlide = { id: e.pointerId, box, f: 0 };
-showNight(box, e.clientX);
-});
-document.addEventListener("pointermove", e => {
-const G = nightGlide;
-if (!G || G.id !== e.pointerId) return;
-G.x = e.clientX;
-if (G.f) return; // at most once for every picture on the screen
-G.f = requestAnimationFrame(() => {
-G.f = 0;
-if (nightGlide === G && G.box.isConnected) showNight(G.box, G.x);
-});
-});
-const endNightGlide = e => {
-const G = nightGlide;
-if (!G || G.id !== e.pointerId) return;
-nightGlide = null;
-if (G.box.isConnected) showNight(G.box, null);
 };
-document.addEventListener("pointerup", endNightGlide);
-document.addEventListener("pointercancel", endNightGlide);
-const round0 = v => String(Math.round(v)),
-round1 = v => (Math.round(v * 10) / 10).toFixed(1),
-fx = (v, f) => (v == null ? null : f(v)), // a row without a number is not drawn
-signed1 = v => (Math.abs(v) < 0.05 ? "0.0" : (v > 0 ? "+" : "-") + Math.abs(v).toFixed(1)),
-inHours = v => hoursMinutesHtml(v * 60);
-const DAY_AXIS = {
-vl: [0, 0.25, 0.5, 0.75, 1],
-xl: [
-{ x: 0, t: "12 AM" },
-{ x: 0.25, t: "6 AM" },
-{ x: 0.5, t: "12 PM" },
-{ x: 0.75, t: "6 PM" },
-],
-};
-function fairScale(lo, hi, zero) {
-if (zero) lo = 0;
-const d = Math.max(hi - lo, 0.4),
-st = [0.1, 0.2, 0.5, 1, 2, 4, 5, 10, 15, 20, 25, 40, 50, 100, 200, 250, 500, 1000, 2000, 2500, 4000, 5000, 10000, 20000].find(
-s => Math.ceil((hi + d * 0.04) / s) - Math.floor((lo - (zero ? 0 : d * 0.04)) / s) <= 4
-),
-a = zero ? 0 : Math.floor((lo - d * 0.04) / st) * st,
-b = Math.ceil((hi + d * 0.04) / st) * st,
-n = Math.round((b - a) / st);
-return { min: a, max: b, ticks: [...Array(n + 1)].map((_, i) => Math.round((a + i * st) * 100) / 100) };
-}
-const hourScale = top => (top > 5.8 && top <= 9 ? { min: 0, max: 9, ticks: [0, 3, 6, 9] } : fairScale(0, top, true));
-const screenWidth = () => ($("#main") && $("#main").clientWidth) || innerWidth;
-const toDots = v => {
-const q = Math.min(3, window.devicePixelRatio || 2);
-return Math.max(1, Math.round(v * q)) / q;
-};
-const barWidth = (n, part) => Math.max(1, Math.round(((screenWidth() - 70) / n) * part));
-const field = (lo, hi, sc) => {
-const y = v => between((v - sc.min) / (sc.max - sc.min), 0, 1) * 100;
-return '<i class="b-us" style="bottom:' + y(lo).toFixed(2) + "%;height:" + (y(hi) - y(lo)).toFixed(2) + '%"></i>';
-};
-const usualField = (u, sc) => {
-return u ? field(u.lo, u.hi, sc) : "";
-};
-const sleepField = d => {
-const n = bandDay(d).night,
-part = [];
-part.push([n.bed > 24 ? n.bed - 24 : 0, n.up - 24]);
-const next = d < TODAY && bandDay(shiftDay(d, 1));
-if (next && next.night.bed < 24) part.push([next.night.bed, 24]);
-return part
-.map(
-p =>
-'<i class="b-sl" style="left:' + ((p[0] / 24) * 100).toFixed(2) + "%;width:" + (((p[1] - p[0]) / 24) * 100).toFixed(2) + '%"></i>'
-)
-.join("");
-};
-function dayCurve(d, V, o) {
-const good = V.filter(Boolean),
-sc = o.scale || fairScale(Math.min(...good), Math.max(...good), o.zero),
-n = o.n || V.length,
-bars = [...Array(n)].map((_, i) => V[i] || 0);
-return Object.assign(
-{
-kind: "bars",
-line: !o.bars,
-fill: !o.bars,
-bars,
-wpx: barWidth(n, 0.62),
-bc: o.level ? i => "lv" + o.level(bars[i]) : null,
-fv: o.f,
-unit: o.u,
-pill: "",
-tips: bars.map((_, i) => o.tip(i)),
-back: o.night ? "" : sleepField(d),
-},
-DAY_AXIS,
-sc,
-o.head
-);
-}
-const nightCurve = (d, key, o) => {
-const n = bandDay(d).night,
-V = n.curves[key];
-return Object.assign(dayCurve(d, V, Object.assign({ night: 1, tip: i => hourClock(n.bed + ((i + 0.5) * 5) / 60).join(" ") }, o)), {
-vl: nightHours(n).map(x => x[0]),
-xl: [{ x: 0, t: hourClock(n.bed).join(" ") }].concat(
-nightHours(n)
-.filter(x => x[0] > 0.2)
-.map(x => ({ x: x[0], c: 1, t: String(((x[1] % 12) + 12) % 12 || 12) }))
-),
-});
-};
-const dayTip = step => i => minuteClock(i * step);
-const spanText = (a, b) => a + "<q>to</q>" + b;
-const dialGraph = (v, cls, label, side) => ({
-kind: "html",
-label: label || "Out of 100",
-value: v == null ? "--" : String(v),
-unit: "",
-side,
-pill: "",
-html: '<div class="b-dial">' + ringDial(226, 30, (v || 0) / 100, cls) + "</div>",
-});
-const wordSide = (t, w) => [t, '<span class="b-word">' + w + "</span>"];
-const nightHas = k => r => !!(r.night.curves && r.night.curves[k]);
-const stageOf = s => r => (r.night.min ? r.night.min[s] / 60 : null);
-const BAND_MEASURES = {
-ready: {
-t: "Recovery",
-c: "ready",
-of: (r, d) => (readiness(d) || {}).score,
-f: round0,
-u: "",
-how: "bars",
-max: 100,
-def: "D",
-day: d => {
-const s = readiness(d);
-return dialGraph(
-s && s.score,
-"bk-ready",
-"",
-s ? wordSide("Your body looks", { High: "Ready", Normal: "All right", Low: "Tired" }[readyWord(s.score)]) : ["", ""]
-);
-},
-dayRows: d => readyRows(d) + ownRows(d, "recovery"),
-say: "How well your body has come back from the days before, from 1 to 100. NitFit works it out itself from your sleep, your heart and your last week. It is a guess, so your own feeling counts too.",
-gives: "ready",
-},
-strain: {
-t: "Strain",
-c: "load",
-of: r => strainOf(r),
-f: round0,
-u: "",
-how: "marks",
-max: 100,
-goal: d => strainGoal(d),
-key: r =>
-r === "W"
-? [
-["s-w2", "Your strain"],
-["s-w0", "What fitted your recovery"],
-]
-: null,
-def: "D",
-day: d => {
-const v = strainOf(bandDay(d)),
-g = strainGoal(d);
-return dialGraph(
-v,
-"bk-load",
-d === TODAY ? "So far today" : "Out of 100",
-g ? ["Good for this day", spanText(g[0], g[1])] : ["", ""]
-);
-},
-dayRows: d => strainRows(d) + ownRows(d, "strain"),
-say: "How hard your day was for your body, from 0 to 100. NitFit adds up your workouts, your heart and your steps. The last points are the hardest to get. It is NitFit's own scale, so it is not the same as the number in your band's app.",
-gives: "strain",
-},
-sscore: {
-t: "Sleep score",
-c: "sleep",
-of: (r, d) => sleepScore(r, d),
-f: round0,
-u: "",
-how: "marks",
-max: 100,
-good: [80, 100],
-def: "D",
-day: d => {
-const r = bandDay(d),
-v = sleepScore(r, d);
-return dialGraph(v, "bk-sleep", "Out of 100", wordSide("Your night was", sleepWord(v)));
-},
-dayRows: d => {
-const r = bandDay(d),
-n = r.night;
-return statList(
-[
-["Time asleep", hoursMinutesHtml(n.asleep), "", "You needed " + plainMinutes(needOf(r)), "sleep"],
-n.min ? ["Deep sleep", hoursMinutesHtml(n.min.deep), "", "", "deep"] : null,
-n.min ? ["REM sleep", hoursMinutesHtml(n.min.rem), "", "", "rem"] : null,
-["Asleep while in bed", fx(asleepPart(r), round0), "%", "85 and up is good", "eff"],
-rhythmOf(d) == null ? null : ["Same hours every night", rhythmOf(d), "%", "", "rhythm"],
-n.stir == null ? null : ["Small moves", n.stir, "", "Turning over, under 5 minutes"],
-],
-"What it looks at"
-);
-},
-say: "One number for the night, from 1 to 100. 90 and up is excellent, 80 good, 60 fair. If your band sends a score, you see that one, exactly as the band gives it. If it doesn't, NitFit makes its own.",
-gives: "sscore",
-},
-hrv: {
-t: "HRV",
-c: "hrv",
-of: r => r.night.hrv,
-f: round0,
-u: "ms",
-how: "line",
-ifDay: nightHas("hrv"),
-day: d => {
-const n = bandDay(d).night;
-return nightCurve(d, "hrv", {
-f: round0,
-u: "ms",
-head: { label: "Average of the night", value: round0(n.hrv), side: usualSide("hrv", d) },
-});
-},
-dayRows: d => {
-const n = bandDay(d).night,
-V = n.curves.hrv,
-u = usualOf("hrv", d),
-wk = bandMean(daysBefore(shiftDay(d, 1), 7), BAND_MEASURES.hrv.of);
-return statList([
-["Last 7 nights", round0(wk), "ms", u ? againstUsual(wk, u) : ""],
-n.hrvDeep == null ? null : ["In deep sleep", n.hrvDeep, "ms", "The calmest part of the night"],
-["Highest", round0(Math.max(...V)), "ms"],
-["Lowest", round0(Math.min(...V)), "ms"],
-]);
-},
-say: "HRV is the tiny change in time between your heartbeats. Higher than your normal usually means rested. Only compare it with yourself, never with a friend.",
-gives: "hrv",
-},
-rest: {
-t: "Resting heart rate",
-c: "heart",
-of: r => r.day.rest,
-f: round0,
-u: "bpm",
-how: "line",
-say: "Your heartbeats in one minute when you are fully at rest. It often goes up after bad sleep, a very hard day or when you get sick, and slowly down as you get fitter.",
-gives: "rest",
-},
-energy: {
-t: "Energy",
-c: "energy",
-of: r => r.day.energy && Math.max(...r.day.energy),
-span: r => r.day.energy && [Math.min(...r.day.energy), Math.max(...r.day.energy)],
-f: round0,
-u: "",
-how: "span",
-side: "Highest, average",
-scale: { min: 0, max: 100, ticks: [0, 50, 100] },
-def: "D",
-day: d => {
-const V = bandDay(d).day.energy;
-return dayCurve(d, V, {
-n: 48,
-f: round0,
-u: "",
-scale: { min: 0, max: 100, ticks: [0, 50, 100] },
-tip: dayTip(30),
-head: { label: d === TODAY ? "Now" : "End of the day", value: round0(V[V.length - 1]), side: ["Highest", round0(Math.max(...V))] },
-});
-},
-dayRows: d => {
-const V = bandDay(d).day.energy;
-let up = 0,
-down = 0;
-V.forEach((v, i) => {
-const x = i ? v - V[i - 1] : 0;
-if (x > 0) up += x;
-else down -= x;
-});
-return statList([
-["Charged", "+" + round0(up), "", "Mostly while you slept"],
-["Used", "-" + round0(down), "", "By moving, training and stress"],
-["Highest", round0(Math.max(...V)), ""],
-["Lowest", round0(Math.min(...V)), ""],
-]);
-},
-say: "Like the battery of your phone, from 5 to 100. Sleep fills it, your day empties it. Garmin calls it Body Battery. It is a guess by the band.",
-gives: "energy",
-},
-stress: {
-t: "Stress",
-c: "stress",
-of: r => r.day.stressAvg,
-f: round0,
-u: "",
-how: "stack",
-parts: r => r.day.stressSplit && r.day.stressSplit.map(m => m / 60),
-partNames: ["x1", "x2", "x3", "x4"],
-scale: { min: 0, max: 24, ticks: [0, 6, 12, 18, 24] },
-tf: v => (v ? fmtNumber(v) + "h" : "0"),
-noAvg: 1,
-key: [
-["s-x1", "Resting"],
-["s-x2", "Low"],
-["s-x3", "Medium"],
-["s-x4", "High"],
-],
-def: "D",
-day: d => {
-const D = bandDay(d).day;
-return dayCurve(d, D.stress, {
-n: 48,
-bars: 1,
-f: round0,
-u: "",
-scale: Math.max(...D.stress) > 70 ? { min: 0, max: 100, ticks: [0, 25, 50, 75, 100] } : { min: 0, max: 75, ticks: [0, 25, 50, 75] },
-tip: dayTip(30),
-level: v => (v > 75 ? 4 : v > 50 ? 3 : v > 25 ? 2 : 1),
-head: { label: "Average", value: round0(D.stressAvg), side: usualSide("stress", d) },
-});
-},
-dayRows: d => {
-const S = bandDay(d).day.stressSplit;
-if (!S) return "";
-const all = S.reduce((a, b) => a + b, 0) || 1;
-return partList(
-["Resting", "Low", "Medium", "High"].map((n, i) => [
-n,
-S[i],
-S[i] / all,
-["0 to 25", "26 to 50", "51 to 75", "76 to 100"][i],
-0,
-"s-x" + (i + 1),
-]),
-"Where your day went"
-);
-},
-say: "How hard your body is working while you sit still, from 0 to 100. The band reads it from your heartbeat, so coffee, heat or a hard workout can push it up too.",
-sayDay: "The gaps are times you moved too much to measure.",
-gives: "stress",
-},
-sleep: {
-t: "Sleep",
-c: "sleep",
-of: r => r.night.asleep / 60,
-f: inHours,
-u: "",
-how: "stack",
-parts: r => r.night.min && [r.night.min.deep, r.night.min.light, r.night.min.rem, r.night.min.awake].map(m => m / 60),
-partNames: ["deep", "light", "rem", "awake"],
-hours: 1,
-def: "D",
-day: d => sleepDayGraph(d),
-dayRows: d => sleepRows(d),
-say: "The band guesses your stages from your heartbeat and how you move. The total is usually close, the stages less so.",
-gives: "sleep",
-},
-need: {
-t: "Sleep need",
-c: "sleep",
-of: r => needOf(r) / 60,
-f: inHours,
-u: "",
-how: "need",
-hours: 1,
-key: [
-["s-w2", "Asleep"],
-["b-kl", "Needed"],
-],
-def: "W",
-more: () => needRows(),
-say: "How much sleep your body asks for. It goes up after short nights and hard days. If your band doesn't send it, NitFit takes 8 hours.",
-gives: "need",
-},
-debt: {
-t: "Sleep missing",
-c: "sleep",
-of: r => (r.night.asleep - needOf(r)) / 60,
-f: v => (v < 0 ? "-" : "+") + inHours(Math.abs(v)),
-u: "",
-how: "apart",
-tf: v => (v ? (v > 0 ? "+" : "-") + fmtNumber(Math.abs(v)) + "h" : "0"),
-label: ["A night, on average", "Under what you needed", "Over what you needed"],
-noUsual: 1,
-def: "W",
-more: () => sleepBank(),
-say: "Under the middle line you slept less than you needed, over it more. One short night is no problem. Many in a row add up.",
-gives: "debt",
-},
-deep: {
-t: "Deep sleep",
-c: "deep",
-of: stageOf("deep"),
-f: inHours,
-u: "",
-how: "part",
-hours: 1,
-key: [
-["s-w2", "Deep"],
-["s-w9", "Rest of the night"],
-],
-share: "deep",
-say: "The sleep that repairs muscle. Most of it comes in the first half of the night. The dim part of a bar is the rest of that night.",
-gives: "stages",
-},
-rem: {
-t: "REM sleep",
-c: "rem",
-of: stageOf("rem"),
-f: inHours,
-u: "",
-how: "part",
-hours: 1,
-key: [
-["s-w2", "REM"],
-["s-w9", "Rest of the night"],
-],
-share: "rem",
-say: "The sleep you dream in. It helps you learn and remember, and most of it comes near the morning. The dim part of a bar is the rest of that night.",
-gives: "stages",
-},
-light: {
-t: "Light sleep",
-c: "light",
-of: stageOf("light"),
-f: inHours,
-u: "",
-how: "part",
-hours: 1,
-key: [
-["s-w2", "Light"],
-["s-w9", "Rest of the night"],
-],
-share: "light",
-say: "About half of a normal night. It is the way in and out of the deeper stages. The dim part of a bar is the rest of that night.",
-gives: "stages",
-},
-awake: {
-t: "Time awake",
-c: "awake",
-of: r => (r.night.min ? r.night.min.awake : null),
-f: round0,
-u: "min",
-how: "bars",
-share: "awake",
-say: "Falling asleep and every time you woke up. A few short ones each night are normal, and you won't remember most of them.",
-gives: "stages",
-},
-wakes: {
-t: "Woke up",
-c: "awake",
-of: r => r.night.wakes,
-f: v => (v % 1 ? round1(v) : String(v)),
-u: "times",
-how: "blocks",
-def: "W",
-say: "How many times you were awake in the night. Most of them last a minute or two, and you forget them.",
-gives: "wakes",
-},
-eff: {
-t: "Asleep in bed",
-c: "sleep",
-of: r => asleepPart(r),
-f: round0,
-u: "%",
-how: "line",
-good: [85, 100],
-scale: { min: 70, max: 100, ticks: [70, 80, 90, 100] },
-noUsual: 1,
-def: "M",
-say: "The part of your time in bed that you really slept. The soft field is where it is good: 85 and up.",
-gives: "eff",
-},
-rhythm: {
-t: "Same hours",
-c: "sleep",
-of: (r, d) => rhythmOf(d),
-f: round0,
-u: "%",
-how: "line",
-good: [80, 100],
-scale: { min: 50, max: 100, ticks: [50, 60, 70, 80, 90, 100] },
-max: 100,
-noUsual: 1,
-def: "M",
-more: () => rhythmRows(),
-say: "How close your last seven nights were in time. 100 means to bed and up at the same minute every day. Every minute you move away takes a point.",
-gives: "rhythm",
-},
-bed: {
-t: "Bedtime",
-c: "sleep",
-of: r => r.night.bed,
-how: "bed",
-f: v => clockHtml(v),
-u: "",
-def: "W",
-say: "When you went to bed and when you got up. The same times every day help your sleep more than one long night.",
-gives: "bed",
-},
-heart: {
-t: "Heart rate",
-c: "heart",
-of: r => (r.day.heart ? meanOf(r.day.heart) : r.day.heartAvg),
-span: r => r.day.heart && [Math.min(...r.day.heart), Math.max(...r.day.heart)],
-f: round0,
-u: "bpm",
-how: "span",
-def: "D",
-ifDay: r => !!r.day.heart,
-day: d => {
-const V = bandDay(d).day.heart,
-rest = bandDay(d).day.rest;
-return dayCurve(d, V, {
-n: 288,
-f: round0,
-u: "bpm",
-tip: dayTip(5),
-head: {
-label: d === TODAY ? "Range today" : "Range",
-value: spanText(Math.min(...V), Math.max(...V)),
-side: rest ? ["Resting", rest + "<small>bpm</small>"] : ["Average", round0(meanOf(V)) + "<small>bpm</small>"],
-},
-});
-},
-dayRows: d => heartRows(d),
-say: "Your heartbeats in one minute, from the calmest moment to the hardest one. Training pushes the top up, good sleep brings the bottom down.",
-sayDay: "The dark part is when you slept.",
-gives: "heart",
-givesRange: "top",
-},
-zmin: {
-t: "Hard minutes",
-c: "load",
-of: r => r.day.zoneMin,
-f: round0,
-u: "min",
-how: "stack",
-parts: r => r.day.zones && [r.day.zones[1] + r.day.zones[2], 2 * (r.day.zones[3] + r.day.zones[4])],
-partNames: ["w1", "w2"],
-key: [
-["s-w1", "Medium"],
-["s-w2", "Hard, counted twice"],
-],
-sum: 1,
-def: "W",
-more: () => zoneGoal(),
-say: "Minutes with your heart working. Hard minutes count twice. 150 a week is what health experts ask from adults.",
-gives: "zmin",
-},
-zones: {
-t: "Heart zones",
-c: "zones",
-of: r => r.day.zones && r.day.zones.reduce((a, b) => a + b, 0),
-f: v => hoursMinutesHtml(v),
-u: "",
-how: "stack",
-parts: r => r.day.zones,
-partNames: ["z1", "z2", "z3", "z4", "z5"],
-tf: v => (v ? v + "m" : "0"),
-sum: 1,
-def: "W",
-more: () =>
-zoneRows(
-thisWeekDays().filter(d => d <= TODAY),
-"This week"
-),
-say: "The zones are parts of your highest heart rate. Most lifting sits in 2 and 3. Running fast gets you to 4 and 5.",
-gives: "zones",
-},
-vo2: {
-t: "VO2 max",
-c: "load",
-of: r => r.day.vo2,
-f: round1,
-u: "",
-how: "line",
-latest: "Latest",
-noUsual: 1,
-def: "6M",
-more: d => {
-const D = bandDay(d).day;
-return statList(
-[
-D.vo2Word ? ["Your level", D.vo2Word, "", "The band's own word for it"] : null,
-D.fitAge ? ["Fitness age", D.fitAge, "", "The age your fitness fits to. Only Garmin sends it"] : null,
-],
-"Where you stand"
-);
-},
-say: "How much oxygen your body can use when you go all out. It is the best single number for fitness. The band needs a run or a fast walk of about 15 minutes to guess it.",
-gives: "vo2",
-},
-breath: {
-t: "Breathing rate",
-c: "breath",
-of: r => r.night.br,
-f: round1,
-u: "a min",
-how: "line",
-ifDay: nightHas("br"),
-day: d => {
-const n = bandDay(d).night;
-return nightCurve(d, "br", { f: round1, u: "a min", head: { label: "Asleep", value: round1(n.br), side: usualSide("breath", d) } });
-},
-dayRows: d => {
-const r = bandDay(d),
-n = r.night,
-V = n.curves.br,
-B = n.brBy || {};
-return statList([
-["In deep sleep", fx(B.deep, round1), "a min"],
-["In REM sleep", fx(B.rem, round1), "a min"],
-["In light sleep", fx(B.light, round1), "a min"],
-["Awake", fx(r.day.brAwake, round1), "a min"],
-["Highest and lowest", round1(Math.max(...V)) + "<q>and</q>" + round1(Math.min(...V)), ""],
-]);
-},
-say: "Breaths in one minute while you sleep. It hardly moves from night to night, so a clear jump can mean your body is fighting something.",
-gives: "breath",
-},
-ox: {
-t: "Blood oxygen",
-c: "breath",
-of: r => r.night.ox,
-span: r => r.night.curves && r.night.curves.ox && [Math.min(...r.night.curves.ox), Math.max(...r.night.curves.ox)],
-f: round0,
-u: "%",
-how: "span",
-scale: { min: 85, max: 100, ticks: [85, 90, 95, 100] },
-ifDay: nightHas("ox"),
-day: d => {
-const n = bandDay(d).night;
-return nightCurve(d, "ox", {
-f: round0,
-u: "%",
-scale: { min: 85, max: 100, ticks: [85, 90, 95, 100] },
-head: { label: "Average of the night", value: round0(n.ox), side: ["Lowest", Math.min(...n.curves.ox) + "<small>%</small>"] },
-});
-},
-dayRows: d => {
-const V = bandDay(d).night.curves.ox;
-return statList([
-["Highest", Math.max(...V), "%"],
-["Lowest", Math.min(...V), "%", "One low point is often just the arm you slept on"],
-["Time under 95", V.filter(v => v < 95).length * 5, "min"],
-]);
-},
-say: "How much oxygen your blood carries at night. The band shines light through your skin, so it can be off. It is not a medical test.",
-gives: "ox",
-},
-breaks: {
-t: "Breathing shifts",
-c: "breath",
-of: r => r.night.breaks,
-f: v => ["None", "Few", "Some", "Many"][Math.round(v)] || "",
-u: "",
-how: "blocks",
-scale: { min: 0, max: 3, ticks: [0, 1, 2, 3] },
-tf: v => ["", "Few", "Some", "Many"][v] || "",
-noUsual: 1,
-def: "W",
-say: "How often your breathing shifted while you slept. Garmin says it in words. It can't find or rule out a sleep problem. If you snore a lot or wake up tired, a doctor can check.",
-gives: "breaks",
-},
-temp: {
-t: "Skin temperature",
-c: "temp",
-of: r => r.night.temp,
-f: signed1,
-u: "°C",
-how: "apart",
-latest: "Last night",
-noUsual: 1,
-def: "W",
-say: "How much warmer or cooler your skin was at night than your normal, which is the middle line. A warm room, a hard day or getting sick can move it. It is not your body temperature.",
-gives: "temp",
-},
-load: {
-t: "Training balance",
-c: "load",
-of: r => dayEffort(r),
-f: round0,
-u: "",
-how: "bars",
-sum: 1,
-def: "W",
-more: () => loadRows(),
-say: "Your training of the last 7 days against your last 4 weeks. NitFit adds up your workouts, your heart and your steps. A lot more than usual for weeks is how people get hurt. A lot less, and you slowly lose what you built.",
-gives: "load",
-},
-steps: {
-t: "Steps",
-c: "steps",
-of: r => r.day.steps,
-f: v => settingNumber(Math.round(v)),
-u: "",
-how: "bars",
-sum: 1,
-def: "D",
-ifDay: r => !!r.day.hours,
-day: d =>
-hourGraph(
-d,
-r => r.day.hours,
-v => settingNumber(Math.round(v)),
-"",
-settingNumber(bandDay(d).day.steps)
-),
-dayRows: d => {
-const D = bandDay(d).day,
-b = D.hours.indexOf(Math.max(...D.hours));
-return statList([
-["Distance", fx(D.km, v => v.toFixed(2)), "km", "", "km"],
-["Busiest hour", hourName(b), "", settingNumber(D.hours[b]) + " steps"],
-["Hours with 250 steps or more", D.hours.filter(v => v >= 250).length, ""],
-]);
-},
-say: "Counted from how your arm moves.",
-gives: "steps",
-},
-km: {
-t: "Distance",
-c: "steps",
-of: r => r.day.km,
-f: v => v.toFixed(1),
-u: "km",
-how: "bars",
-sum: 1,
-def: "W",
-say: "Worked out from your steps and your height. Outside, your phone's GPS makes it more exact.",
-gives: "km",
-},
-kcal: {
-t: "Calories",
-c: "kcal",
-of: r => r.day.kcal,
-f: v => settingNumber(Math.round(v)),
-u: "kcal",
-how: "stack",
-parts: r => (r.day.active == null ? null : [r.day.kcal - r.day.active, r.day.active]),
-partNames: ["k1", "k2"],
-key: [
-["s-k1", "Just being alive"],
-["s-k2", "Moving"],
-],
-sum: 1,
-def: "W",
-more: d => {
-const D = bandDay(d).day;
-return D.active == null
-? ""
-: statList(
-[
-["Just being alive", settingNumber(D.kcal - D.active), "kcal", "Heart, brain and keeping warm"],
-["Moving", settingNumber(D.active), "kcal", "Steps, training and the rest"],
-],
-dayWordOf(d)
-);
-},
-say: "Everything you burned in a day. Bands are often off by a lot here, so use it to compare your days, not to count your food.",
-gives: "kcal",
-},
-still: {
-t: "Sitting still",
-c: "still",
-of: r => fx(r.day.still, v => v / 60),
-f: inHours,
-u: "",
-how: "bars",
-hours: 1,
-week: () => stillWeek(),
-def: "W",
-say: "Time awake without moving much. Standing up for two minutes every hour already helps.",
-gives: "still",
-},
-};
-const measureOfPage = k => BAND_MEASURES[k.slice(4)];
-function usualOf(id, d) {
-const M = BAND_MEASURES[id];
-return M.noUsual || M.how === "bed" ? null : usualFor("m-" + id, M.of, d);
-}
-const usualSide = (id, d) => {
-const u = usualOf(id, d),
-M = BAND_MEASURES[id];
-return u ? ["Your usual", spanText(M.f(u.lo), M.f(u.hi))] : undefined;
-};
-const graphKey = L =>
-L ? '<p class="b-key">' + L.map(x => '<span><i class="' + x[0] + '"></i>' + x[1] + "</span>").join("") + "</p>" : "";
-function bodyRange(id, r, mon) {
-const M = BAND_MEASURES[id],
-B = rangeBuckets(mon),
-six = r === "6M" ? B.six : null,
-days = r === "W" ? B.week.map(d => [d]) : r === "M" ? B.month.map(d => [d]) : six ? six.g : B.yr.map(m => monthDays(m)),
-dn = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()],
-tips = six
-? days.map(q => "Week of " + dateOf(q[0]).getDate() + " " + MONTHS_SHORT[dateOf(q[0]).getMonth()])
-: r === "Y"
-? B.yr.map((m, i) => MONTHS[i].slice(0, 3) + " " + m.slice(0, 4))
-: days.map(q => dn(q[0])),
-all = days.flat().filter(d => d <= TODAY),
-last = newestBandDay(),
-vals = days.map(q => bandMean(q, M.of)),
-mean = bandMean(all, M.of);
-const o = {
-kind: "bars",
-bars: vals.map(v => (v == null ? 0 : v || (M.how === "apart" ? 0.001 : 0))), // 0 means no bar
-fv: M.f,
-unit: M.u,
-tips,
-wpx: barWidth(days.length, r === "W" ? 0.5 : 0.6),
-label: r === "W" || r === "M" ? "Average a " + (NIGHTLY.has(id) ? "night" : "day") : "Average",
-value: mean == null ? "--" : M.f(mean),
-tf: M.tf,
-cls: "b-r" + r,
-note: graphKey(typeof M.key === "function" ? M.key(r) : M.key),
-empty: mean == null ? "Nothing yet" : undefined,
-};
-if (mean == null) o.unit = "";
-if (M.label && mean != null) o.label = M.label[mean < 0 ? 1 : 2];
-if (M.how === "apart" && M.label) o.value = M.f(Math.abs(mean || 0)).slice(1);
-if (M.latest && mean != null) Object.assign(o, { label: M.latest, value: M.f(bandValue(last, M.of)) });
-if (r === "W")
-Object.assign(o, {
-vl: [...Array(8)].map((_, i) => i / 7),
-xl: B.week.map((d, i) => ({ x: i / 7, t: DAYS_SHORT[dateOf(d).getDay()], on: d === TODAY })),
-});
-if (r === "M") Object.assign(o, fiveColumns(B.month));
-if (six) Object.assign(o, { vl: six.vl, xl: six.xl, xs: six.xs });
-if (r === "Y") Object.assign(o, { vl: [...Array(13)].map((_, i) => i / 12), xl: B.yr.map((m, i) => ({ x: i / 12, t: MONTHS[i][0] })) });
-const some = vals.filter(v => v != null),
-u = usualOf(id, last);
-if (!some.length) return Object.assign(o, { max: 1, ticks: [] });
-if (M.how === "bed") {
-const L = days.map(q => [bandMean(q, x => x.night.bed), bandMean(q, x => x.night.up)]),
-a = Math.floor(Math.min(...L.filter(x => x[0] != null).map(x => x[0]))),
-b = Math.ceil(Math.max(...L.filter(x => x[0] != null).map(x => x[1]))),
-up = bandMean(all, x => x.night.up),
-st = b - a > 9 ? 3 : 2;
-Object.assign(o, {
-dots: 1,
-bars: L.map(x => (x[0] == null ? 0 : 48 - x[0])),
-hi: L.map(x => 48 - x[0]),
-lo: L.map(x => 48 - x[1]),
-min: 48 - b,
-max: 48 - a,
-ticks: [...Array(Math.floor((b - a) / st) + 1)].map((_, i) => 48 - a - i * st),
-tf: v => hourName((((48 - v) % 24) + 24) % 24),
-vt: L.map(x => (x[0] == null ? "" : clockHtml(x[0]) + "<q>to</q>" + clockHtml(x[1]))),
-label: "In bed at",
-side: ["Up at", clockHtml(up)],
-});
-return o;
-}
-if (M.how === "span" && some.length) {
-const L = days.map(q => q.map(d => bandValue(d, M.span)).filter(Boolean)),
-lo = L.map(q => (q.length ? Math.min(...q.map(x => x[0])) : 0)),
-hi = L.map(q => (q.length ? Math.max(...q.map(x => x[1])) : 0)),
-A = Math.min(...lo.filter(Boolean)),
-Z = Math.max(...hi);
-if (Z)
-return Object.assign(o, M.scale || fairScale(A, Z), {
-label: "Lowest to highest",
-dots: 1,
-bars: hi,
-lo,
-hi,
-vt: hi.map((h, i) => (h ? spanText(lo[i], h) : "")),
-value: spanText(A, Z),
-side: [M.side || "Average", M.f(mean) + (M.u ? "<small>" + M.u + "</small>" : "")],
-});
-}
-if (M.how === "line" || M.how === "span") {
-const n = { W: 7, M: 7, "6M": 28, Y: 90 }[r],
-G = M.good,
-sc = M.scale
-? Object.assign({}, M.scale)
-: fairScale(Math.min(...some, u ? u.lo : Infinity), Math.max(...some, u ? u.hi : -Infinity));
-if (M.max) {
-sc.max = Math.min(sc.max, M.max);
-sc.ticks = sc.ticks.filter(t => t <= M.max);
-}
-if (G && sc.min > Math.min(...some)) Object.assign(sc, fairScale(Math.min(...some), 100), { max: 100 });
-return Object.assign(o, sc, {
-line: 1,
-fill: !G && !u, // with a field behind it the line stands alone
-back: G ? field(Math.max(G[0], sc.min), G[1], sc) : usualField(u, sc),
-av: days.map((q, i) =>
-vals[i] == null ? 0 : bandMean(daysBefore(shiftDay(q[q.length - 1] > TODAY ? TODAY : q[q.length - 1], 1), n), M.of) || 0.001
-),
-avg: { v: mean },
-side: usualSide(id, last),
-});
-}
-if (M.how === "apart") {
-const m = Math.max(...some.map(Math.abs)),
-top = [0.5, 1, 2, 3, 4, 6].find(x => m <= x) || Math.ceil(m);
-return Object.assign(o, {
-dots: 1,
-pad: 0,
-min: -top,
-max: top,
-ticks: top % 1 || top === 3 ? [-top, 0, top] : [-top, -top / 2, 0, top / 2, top],
-lo: o.bars.map(v => Math.min(0, v)),
-hi: o.bars.map(v => Math.max(0, v)),
-bc: i => (o.bars[i] < 0 ? "dn" : "up"),
-vt: vals.map(v => (v == null ? "" : M.f(v))),
-cls: o.cls + " b-apart",
-tf: M.tf || (v => (v ? signed1(v) : "0")),
-back: '<i class="b-mid"></i>',
-});
-}
-if (M.how === "part") {
-const nights = all,
-whole = days.map(q => bandMean(q, x => (x.night.min ? x.night.inBed / 60 : null)));
-return Object.assign(o, hourScale(Math.max(...whole.map(v => v || 0))), {
-bars: whole.map(v => v || 0),
-vt: vals.map(v => (v == null ? "" : M.f(v))),
-inner: i => '<u style="height:' + ((vals[i] / whole[i]) * 100).toFixed(1) + '%"></u>',
-cls: o.cls + " b-part",
-tf: v => (v ? fmtNumber(v) + "h" : "0"),
-side: [
-"Part of the night",
-round0(bandMean(nights, x => (x.night.min ? (x.night.min[id] / x.night.inBed) * 100 : null))) + "<small>%</small>",
-],
-});
-}
-if (M.how === "need") {
-const got = days.map(q => bandMean(q, x => x.night.asleep / 60)),
-bars = vals.map((v, i) => (v == null ? 0 : Math.max(v, got[i])));
-return Object.assign(o, hourScale(Math.max(...bars)), {
-bars,
-vt: vals.map(v => (v == null ? "" : M.f(v))),
-inner: i =>
-'<u style="height:' +
-((got[i] / bars[i]) * 100).toFixed(1) +
-'%"></u><s style="bottom:' +
-((vals[i] / bars[i]) * 100).toFixed(1) +
-'%"></s>',
-cls: o.cls + " b-full",
-tf: v => (v ? fmtNumber(v) + "h" : "0"),
-side: ["You slept", inHours(meanOf(got.filter(v => v != null)))],
-});
-}
-if (M.how === "blocks") {
-const top = Math.max(4, Math.ceil(Math.max(...some))),
-sc = M.scale || {
-min: 0,
-max: top,
-ticks: top > 6 ? [0, 2, 4, 6, 8, 10, 12].filter(t => t <= top + 1) : [...Array(top + 1)].map((_, i) => i),
-};
-return Object.assign(o, sc, {
-inner: i => [...Array(Math.max(1, Math.round(o.bars[i])))].map(() => "<u></u>").join(""),
-cls: o.cls + " b-blocks",
-vt: vals.map(v => (v == null ? "" : M.f(v))),
-});
-}
-if (M.how === "marks") {
-const lo = Math.min(...some),
-min = M.goal ? 0 : lo >= 60 ? 50 : lo >= 40 ? 30 : 0,
-sc = { min, max: 100, ticks: min === 50 ? [50, 60, 80, 90, 100] : min ? [30, 60, 80, 100] : [0, 25, 50, 75, 100] },
-n = days.length;
-let back = M.good ? field(M.good[0], M.good[1], sc) : "";
-if (M.goal)
-days.forEach((q, i) => {
-const g = r === "W" && q[0] <= TODAY && bandDay(q[0]) && M.goal(q[0]);
-if (g)
-back +=
-'<i class="b-gf" style="left:calc(' +
-(((i + 0.5) / n) * 100).toFixed(3) +
-"% - " +
-o.wpx / 2 +
-"px);width:" +
-o.wpx +
-"px;bottom:" +
-g[0] +
-"%;height:" +
-(g[1] - g[0]) +
-'%"></i>';
-});
-return Object.assign(o, sc, {
-cls: o.cls + " b-marks",
-back,
-side: M.goal ? undefined : usualSide(id, last),
-avg: { v: mean, text: M.f(mean) },
-});
-}
-let top = Math.max(...some);
-if (M.how === "stack") {
-const P = days.map(q => {
-const L = q.map(d => bandValue(d, M.parts)).filter(Boolean);
-return L.length ? M.partNames.map((_, i) => meanOf(L.map(x => x[i]))) : null;
-});
-if (P.some(Boolean)) {
-o.bars = P.map(p => (p ? p.reduce((a, b) => a + b, 0) : 0));
-o.vt = vals.map(v => (v == null ? "" : M.f(v)));
-o.inner = i =>
-M.partNames.map((n, j) => (P[i][j] ? '<u class="s-' + n + '" style="flex:' + P[i][j].toFixed(3) + '"></u>' : "")).join("");
-o.cls += " b-stack";
-top = Math.max(...o.bars);
-} else if (id === "stress") Object.assign(o, { tf: null, note: "", min: 0, max: 100, ticks: [0, 25, 50, 75, 100] });
-else o.note = "";
-}
-const sc =
-(o.max && o) ||
-M.scale ||
-(M.max ? { min: 0, max: M.max, ticks: [0, M.max / 2, M.max] } : M.hours ? hourScale(top) : fairScale(0, top, true));
-if (sc !== o) Object.assign(o, sc);
-if (M.hours && !M.tf) o.tf = v => (v ? fmtNumber(v) + "h" : "0");
-if (M.sum && r === "W")
-o.side = ["This week", M.f(all.reduce((a, d) => a + (bandValue(d, M.of) || 0), 0)) + (M.u ? "<small>" + M.u + "</small>" : "")];
-if (!M.noAvg)
-o.avg = {
-v: o.inner ? meanOf(o.bars.filter(Boolean)) : mean,
-text: (M.f(mean) + (M.u ? " " + M.u : "")).replace(/<small>|<\/small>/g, ""),
-};
-return o;
-}
-const NIGHTLY = new Set([
-"hrv",
-"rest",
-"sleep",
-"sscore",
-"need",
-"deep",
-"rem",
-"light",
-"awake",
-"bed",
-"debt",
-"eff",
-"rhythm",
-"wakes",
-"breath",
-"ox",
-"breaks",
-"temp",
-]);
-const monthDays = m =>
-[...Array(new Date(+m.slice(0, 4), +m.slice(5), 0).getDate())].map((_, i) => m + "-" + String(i + 1).padStart(2, "0"));
-const hourGraph = (d, of, f, u, total) =>
-Object.assign(
-dayCurve(d, of(bandDay(d)), {
-n: 24,
-bars: 1,
-night: 1,
-zero: 1,
-f,
-u,
-tip: i => hourName(i) + " to " + hourName((i + 1) % 24),
-head: { label: "Total", value: total },
-}),
-{ wpx: barWidth(24, 0.6) }
-);
-const examplePill = () => '<button class="b-ex" data-a="bandInfo">' + (bandName().split(" ")[0] || "Example") + "</button>";
-const bandPill = () => (bandIsExample() ? examplePill() : '<span class="n4-sp"></span>');
-const NO_AVERAGE = new Set(["span", "bed", "apart", "part", "need", "blocks"]);
-Object.keys(BAND_MEASURES).forEach(id => {
-const M = BAND_MEASURES[id],
-P = (HOME_PAGES["n4b_" + id] = graphPage(M.t, "b-pg bk-" + M.c, M.u, {
-dayR: M.day && (d => M.day(d)),
-dayBelow: d => dayBelow(id, d),
-avgRanges: [],
-top: (k, r) => (r === "D" ? dayStepper(PAGE.day || newestBandDay()) : ""),
-}));
-P.shell = right => pageShell(M.t, "n4-glow b-pg bk-" + M.c, "", right);
-});
-function fillBodyPage(k) {
-const id = k.slice(4),
-M = BAND_MEASURES[id],
-i = HOME_PAGES[k].i,
-d = newestBandDay(),
-rec = bandDay(d),
-oneDay = !!(M.day && rec && (!M.ifDay || M.ifDay(rec)) && bandValue(d, M.of) != null);
-HOME_PAGES[k].h = HOME_PAGES[k].shell(bandPill());
-i.rk = oneDay ? ALL_RANGES : ALL_RANGES.slice(1); // D only where there is something to see in one day
-i.def = !oneDay && (M.def || "W") === "D" ? "W" : M.def || "W";
-const st = graphState(k);
-if (i.rk.indexOf(st.r) < 0) st.r = i.def;
-i.avgRanges = NO_AVERAGE.has(M.how) || M.noAvg ? [] : ALL_RANGES.slice(1);
-i.ranges = {};
-i.below = {};
-if (!rec) {
-const none = {
-kind: "html",
-label: "Average",
-value: "--",
-unit: "",
-pill: "",
-html: '<div class="n4-ch"><div class="n4-empty">Nothing yet</div></div>',
-};
-["W", "M", "6M", "Y"].forEach(r => (i.ranges[r] = i.ranges[r + "_m"] = none));
-return;
-}
-if (oneDay) {
-lazyField(i.ranges, "D", () => M.day(d));
-lazyField(i.below, "D", () => dayBelow(id, d));
-}
-[0, 1].forEach(mon =>
-["W", "M", "6M", "Y"].forEach(r =>
-lazyField(i.ranges, r + (mon ? "_m" : ""), () => (r === "W" && M.week && M.week()) || bodyRange(id, r, mon))
-)
-);
-["W", "M", "6M", "Y"].forEach(r => lazyField(i.below, r, () => rangeBelow(id, r)));
-}
-const unitHtml = u => (u ? "<small" + (/ |hours|time/.test(u) ? ' class="lo"' : "") + ">" + u + "</small>" : "");
-const bodyHeading = t => '<h2 class="n4-sh">' + t + "</h2>";
-function statList(L, title) {
-L = L.filter(x => x && x[1] != null);
-if (!L.length) return "";
-return (
-bodyHeading(title || "In detail") +
-'<div class="n4-list">' +
-L.map(x => {
-const go = x[4],
-c = go ? " bk-" + BAND_MEASURES[go].c : "";
-return (
-(go ? '<button class="n4-li b-li' + c + '" data-a="bodyGo" data-k="' + go + '">' : '<div class="n4-li b-li">') +
-'<div class="n4-m"><b>' +
-x[0] +
-"</b>" +
-(x[3] ? "<span>" + x[3] + "</span>" : "") +
-"</div><em" +
-(go ? ' class="n4-cc"' : "") +
-">" +
-x[1] +
-unitHtml(x[2]) +
-"</em>" +
-(go ? ROW_ARROW + "</button>" : "</div>")
-);
-}).join("") +
-"</div>"
-);
-}
-function partList(L, title) {
-const top = Math.max(0.01, ...L.map(x => x[2]));
-return (
-bodyHeading(title) +
-'<div class="n4-list b-parts">' +
+const graphSvg = (w, h, body, cls) =>
+'<svg class="h-g' +
+(cls ? " " + cls : "") +
+'" width="' +
+w +
+'" height="' +
+h +
+'" viewBox="0 0 ' +
+w +
+" " +
+h +
+'" aria-hidden="true">' +
+body +
+"</svg>";
+const hairlines = (w, h, X, Y) =>
+'<path class="h-hair" d="' +
+X.filter(x => x === 0 || x === 1 || (x * w > 14 && x * w < w - 14))
+.map(x => "M" + twoDigits(between(x * w, 0.25, w - 0.25)) + " 0V" + h)
+.join("") +
+(Y || []).map(y => "M0 " + twoDigits(y) + "H" + w).join("") +
+'"/>';
+const axisWords = L =>
+'<div class="h-ax">' +
 L.map(
 x =>
-'<div class="n4-li b-li"><div class="n4-m"><b>' +
-x[0] +
-"<q>" +
-x[3] +
-'</q></b><div class="b-tr"><i class="' +
-(x[5] || "") +
-'" style="width:' +
-(x[1] ? Math.max(1.5, (x[2] / top) * 100) : 0).toFixed(1) +
-"%" +
-(x[4] ? ";opacity:" + x[4] : "") +
-'"></i></div></div><em>' +
-(x[1] ? hoursMinutesHtml(x[1]) : "0<small>m</small>") +
-"</em></div>"
+'<span class="' + (x[0] <= 0.03 ? "a" : x[0] >= 0.97 ? "z" : "") + '" style="left:' + twoDigits(x[0] * 100) + '%">' + x[1] + "</span>"
 ).join("") +
-"</div>"
-);
+"</div>";
+const DAY_WORDS = [
+[0, "12 AM"],
+[0.25, "6 AM"],
+[0.5, "12 PM"],
+[0.75, "6 PM"],
+[1, "12 AM"],
+];
+const DAY_LINES = [0, 0.25, 0.5, 0.75, 1];
+const headOf = (label, value, unit, right) =>
+(right
+? '<div class="n4-hd2"><span>' + right[0] + "</span><b" + (right[2] ? ' class="' + right[2] + '"' : "") + ">" + right[1] + "</b></div>"
+: "") +
+"<span>" +
+label +
+"</span><b>" +
+value +
+(unit ? "<small>" + unit + "</small>" : "") +
+"</b>";
+const healthGlides = {};
+const glideBox = (key, html) => '<div class="h-gl" data-g="' + key + '">' + html + '<i class="h-cur"></i></div>';
+let healthGlide = null;
+function showHealthPoint(box, i) {
+const G = healthGlides[box.dataset.g],
+hd = $("#n4in .n4-hd"),
+cur = $(".h-cur", box);
+if (!G || !hd) return;
+if (box.__hd == null) box.__hd = hd.innerHTML;
+box.classList.toggle("on", i != null);
+hd.innerHTML = i == null ? box.__hd : G.head(i);
+if (i != null) cur.style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
+$$("[data-i]", box).forEach(e => e.classList.toggle("sel", i != null && +e.dataset.i === i));
 }
-const plainMinutes = m => (m >= 60 ? Math.floor(m / 60) + "h " : "") + Math.round(m % 60) + "m";
-const dayWordOf = d =>
-d === TODAY ? "Today" : d === shiftDay(TODAY, -1) ? "Yesterday" : DAYS_SHORT[dateOf(d).getDay()] + " " + dateText(d);
-const nightWord = d => (d === TODAY ? "Last night" : d === shiftDay(TODAY, -1) ? "The night before" : "That night");
-const dateLine = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()];
-ACT.bodyGo = el => {
-const id = el.dataset.k,
-k = "n4b_" + id,
-d = el.dataset.d;
-if (!d) return openPage({ kind: k });
-const st = graphState(k),
-r0 = st.r;
+const healthPointAt = (box, x) => {
+const G = healthGlides[box.dataset.g],
+r = box.getBoundingClientRect(),
+p = (x - r.left) / r.width;
+let k = 0;
+G.xs.forEach((q, i) => {
+if (Math.abs(q - p) < Math.abs(G.xs[k] - p)) k = i;
+});
+return k;
+};
+document.addEventListener("pointerdown", e => {
+const box = e.target.closest && e.target.closest(".h-gl"),
+held = $(".h-gl.on");
+if (held && held !== box && !(e.target.closest && e.target.closest(".n4-seg"))) showHealthPoint(held, null);
+if (!box || e.button > 0 || healthGlide || !healthGlides[box.dataset.g]) return;
+const i = healthPointAt(box, e.clientX);
+healthGlide = { id: e.pointerId, box, i, x: e.clientX, t: Date.now(), was: box.classList.contains("on") ? box.__i : null };
+showHealthPoint(box, i);
+});
+document.addEventListener("pointermove", e => {
+const G = healthGlide;
+if (!G || G.id !== e.pointerId || !G.box.isConnected) return;
+if (Math.abs(e.clientX - G.x) > 6) G.moved = true;
+const i = healthPointAt(G.box, e.clientX);
+if (i !== G.i) showHealthPoint(G.box, (G.i = i));
+});
+const endHealthGlide = e => {
+const G = healthGlide;
+if (!G || G.id !== e.pointerId) return;
+healthGlide = null;
+if (!G.box.isConnected) return;
+const keep = e.type === "pointerup" && !G.moved && Date.now() - G.t < 350 && G.was !== G.i;
+G.box.__i = keep ? G.i : null;
+if (!keep) showHealthPoint(G.box, null);
+};
+document.addEventListener("pointerup", endHealthGlide);
+document.addEventListener("pointercancel", endHealthGlide);
+const plainMinutes = m => (m >= 60 ? Math.floor(Math.round(m) / 60) + "h " : "") + (Math.round(m) % 60) + "m";
+const shortDay = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()];
+const dayName = d => (d === TODAY ? "Today" : d === shiftDay(TODAY, -1) ? "Yesterday" : shortDay(d));
+function rangePieces(r) {
+if (r === "W") {
+const D = thisWeekDays();
+return {
+g: D.map(d => [d]),
+xs: D.map((_, i) => (i + 0.5) / 7),
+lines: [...Array(8)].map((_, i) => i / 7),
+words: D.map((d, i) => [(i + 0.5) / 7, DAYS_SHORT[dateOf(d).getDay()]]),
+};
+}
+if (r === "M") {
+const D = daysBefore(shiftDay(TODAY, 1), 30);
+return {
+g: D.map(d => [d]),
+xs: D.map((_, i) => (i + 0.5) / 30),
+lines: [0, 0.2, 0.4, 0.6, 0.8, 1],
+words: [0, 6, 12, 18, 24].map(i => [
+(i + 0.5) / 30,
+dateOf(D[i]).getDate() + (i === 0 || dateOf(D[i]).getDate() < 7 ? " " + MONTHS_SHORT[dateOf(D[i]).getMonth()] : ""),
+]),
+};
+}
+const n = r === "Y" ? 52 : 26,
+first = shiftDay(TODAY, 1 - n * 7),
+g = [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => shiftDay(first, i * 7 + j))),
+words = [],
+lines = [0, 1];
+g.flat().forEach((d, i) => {
+if (dateOf(d).getDate() !== 1) return;
+const x = i / (n * 7),
+m = MONTHS_SHORT[dateOf(d).getMonth()];
+lines.push(x);
+words.push([x + (r === "Y" ? 0.5 / 12 : 0.5 / 6), r === "Y" ? m[0] : m]);
+});
+return { g, xs: g.map((_, i) => (i + 0.5) / n), lines, words: words.filter(w => w[0] < 0.985) };
+}
+const pieceName = (q, r) =>
+r === "W" || r === "M"
+? dayName(q[0])
+: dateOf(q[0]).getDate() +
+" " +
+MONTHS_SHORT[dateOf(q[0]).getMonth()] +
+" to " +
+dateOf(q[6]).getDate() +
+" " +
+MONTHS_SHORT[dateOf(q[6]).getMonth()];
+function pieceRows(id, r, text) {
+const row = (name, ds, go) => {
+const t = text(ds.filter(d => d <= TODAY));
+if (!t) return "";
+const h = '<div class="n4-m"><b>' + name + "</b></div><em>" + t + "</em>";
+return go
+? '<button class="n4-li h-li" data-a="healthDay" data-k="' + id + '" data-d="' + go + '">' + h + ROW_ARROW + "</button>"
+: '<div class="n4-li h-li">' + h + "</div>";
+};
+let L;
+if (r === "W")
+L = thisWeekDays()
+.filter(d => d <= TODAY)
+.reverse()
+.map(d => row(d === TODAY ? "Today" : WEEKDAY_NAMES[dateOf(d).getDay()], [d], d));
+else if (r === "M") L = fourWeeks().map((ds, i) => row("Week " + (i + 1), ds));
+else {
+const T = dateOf(TODAY);
+L = [...Array(r === "Y" ? 12 : 6)].map((_, i) => {
+const a = new Date(T.getFullYear(), T.getMonth() - i, 1, 12),
+ds = [...Array(new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate())].map((_, j) => shiftDay(dstr(a), j));
+return row(MONTHS[a.getMonth()], ds);
+});
+}
+return L.join("") ? '<div class="n4-list h-rows">' + L.join("") + "</div>" : "";
+}
+ACT.healthDay = el => {
+const k = "n4b_" + el.dataset.k,
+st = graphState(k);
+haptic();
 st.r = "D";
-st.pick = null;
-openPage({ kind: k, day: d, _r0: r0 });
+if (PAGE && PAGE.kind === k) {
+PAGE.day = el.dataset.d;
+$("#page").scrollTop = 0;
+return redrawGraph();
+}
+openPage({ kind: k, day: el.dataset.d });
 };
 const STEP_ICON =
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-const dayStepper = d => {
-const on = (n, w) =>
-'<button data-a="bodyDay" data-d="' +
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
+function dayStepper(id, d) {
+const step = (n, w) =>
+'<button data-a="healthDay" data-k="' +
+id +
+'" data-d="' +
 shiftDay(d, n) +
 '" aria-label="' +
 w +
@@ -20196,1858 +19135,711 @@ w +
 ">" +
 STEP_ICON +
 "</button>";
-return (
-'<div class="b-day">' +
-on(-1, "The day before") +
-"<b>" +
-(d === TODAY || d === shiftDay(TODAY, -1)
-? dayWordOf(d) + ", " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]
-: dateLine(d)) +
-"</b>" +
-on(1, "The next day") +
-"</div>"
-);
-};
-ACT.bodyDay = el => {
-if (!PAGE || el.disabled) return;
-PAGE.day = el.dataset.d;
-haptic();
-redrawGraph();
-};
-function aboutMeasure(id, day) {
-const M = BAND_MEASURES[id],
-g = BAND_GIVES.find(x => x[0] === ((!day && M.givesRange) || M.gives)) || [];
-return (
-bodyHeading("What it means") +
-'<div class="n6-hw b-say"><p>' +
-M.say +
-(day && M.sayDay ? " " + M.sayDay : "") +
-"</p></div>" +
-bodyHeading("Which band sends it") +
-'<div class="n4-list b-from">' +
-Object.keys(BANDS)
-.map(
-(b, i) =>
-'<button class="n4-li b-li" data-a="bandPage" data-b="' +
-b +
-'"><i class="g-' +
-g[2 + i] +
-'"></i><div class="n4-m"><b>' +
-BANDS[b] +
-"</b></div><em>" +
-GIVES_WORDS[g[2 + i]] +
-"</em></button>"
-)
-.join("") +
-"</div>"
-);
+return '<div class="h-day">' + step(-1, "The day before") + "<b>" + dayName(d) + "</b>" + step(1, "The next day") + "</div>";
 }
-const dayBelow = (id, d) => BAND_MEASURES[id].dayRows(d) + aboutMeasure(id, true);
-function rangeBelow(id, r) {
-const M = BAND_MEASURES[id],
-d = newestBandDay();
-return (M.more ? M.more(d) : "") + (M.share ? shareOfNight(id, r) : "") + rangeRows(id, r) + aboutMeasure(id);
-}
-function rangeRows(id, r) {
-const M = BAND_MEASURES[id],
-row = (name, sub, ds, go) => {
-const v = bandMean(ds, M.of);
-if (v == null) return "";
-const L = M.how === "span" && ds.map(d => bandValue(d, M.span)).filter(Boolean),
-t =
-'<div class="n4-m"><b>' +
-name +
-"</b>" +
-(sub ? "<span>" + sub + "</span>" : "") +
-"</div><em>" +
-(M.how === "bed"
-? clockHtml(v) + "<q>to</q>" + clockHtml(bandMean(ds, x => x.night.up))
-: L && L.length
-? spanText(Math.min(...L.map(x => x[0])), Math.max(...L.map(x => x[1])))
-: M.f(v) + unitHtml(M.u === "times" && v === 1 ? "time" : M.u)) +
-"</em>";
-return go
-? '<button class="n4-li b-li" data-a="bodyGo" data-k="' + id + '" data-d="' + go + '">' + t + ROW_ARROW + "</button>"
-: '<div class="n4-li b-li">' + t + "</div>";
-};
-const past = ds => ds.filter(d => d <= TODAY);
-if (r === "W")
-return listOf(
-"Day by day",
-past(thisWeekDays())
-.reverse()
-.map(d => row(d === TODAY ? "Today" : WEEKDAY_NAMES[dateOf(d).getDay()], "", [d], M.day && d))
-);
-if (r === "M")
-return listOf(
-"Week by week",
-fourWeeks().map((ds, i) => row("Week " + (i + 1), daySpan(ds), past(ds)))
-);
-const T = dateOf(TODAY),
-ms = [...Array(r === "Y" ? T.getMonth() + 1 : 6)].map((_, i) => dstr(new Date(T.getFullYear(), T.getMonth() - i, 1, 12)).slice(0, 7));
-return listOf(
-"Month by month",
-ms.map(m =>
-row(
-MONTHS[+m.slice(5) - 1],
-M.how === "span" || id === "vo2" ? "" : NIGHTLY.has(id) ? "Average a night" : "Average a day",
-past(monthDays(m))
-)
-)
-);
-}
-const listOf = (t, L) => (L.join("") ? bodyHeading(t) + '<div class="n4-list">' + L.join("") + "</div>" : "");
-const OWN_NAMES = {
-recovery: ["Recovery", v => v + "<small>%</small>", "ready"],
-strain: ["Strain", (v, o) => v.toFixed(1) + "<q>of</q>" + o.strainMax, "strain"],
-};
-const ownTitle = () => (bandName() ? "From " + bandName() : "From your band");
-function ownRows(d, what) {
-const o = bandDay(d).own || {};
-return o[what] == null
-? ""
-: statList([[OWN_NAMES[what][0] + " in the band's app", OWN_NAMES[what][1](o[what], o), "", "Only WHOOP sends it"]], ownTitle());
-}
-const READY_NAMES = {
-hrv: ["HRV", "hrv", v => round0(v) + "<small>ms</small>"],
-rest: ["Resting heart rate", "rest", v => round0(v) + "<small>bpm</small>"],
-sleep: ["Sleep", "sleep", v => hoursMinutesHtml(v)],
-sleep3: ["Sleep, last 3 nights", "debt", v => hoursMinutesHtml(v)],
-load: ["Training, last 7 days", "load", v => round0(v)],
-stress: ["Stress, the day before", "stress", v => round0(v)],
-};
-function readyRows(d) {
-const s = readiness(d);
-if (!s) return "";
-const say = p => (p >= 72 ? "Helps a lot" : p >= 50 ? "Normal" : p >= 30 ? "Pulls it down" : "Pulls it down a lot"),
-g = strainGoal(d);
-return (
-bodyHeading("What made this number") +
-'<div class="n4-list b-ready">' +
-s.parts
-.map(x => {
-const N = READY_NAMES[x.part.id],
-M = BAND_MEASURES[N[1]],
-one = M.day && (!M.ifDay || M.ifDay(bandDay(d))) && x.part.id !== "stress";
-return (
-'<button class="n4-li b-li bk-' +
-M.c +
-'" data-a="bodyGo" data-k="' +
-N[1] +
-'"' +
-(one ? ' data-d="' + d + '"' : "") +
-'><div class="n4-m"><b>' +
-N[0] +
-'</b><i class="b-meter"><u style="width:' +
-Math.max(3, x.p).toFixed(0) +
-'%"></u></i><span>' +
-say(x.p) +
-'</span></div><em class="b-two"><b class="n4-cc">' +
-N[2](x.v) +
-"</b><span>" +
-(x.part.id === "sleep" || x.part.id === "sleep3" ? "Need " : "Usual ") +
-plainText(N[2](x.usual)) +
-"</span></em>" +
-ROW_ARROW +
-"</button>"
-);
-})
-.join("") +
-"</div>" +
-statList([["Strain that fits this day", spanText(g[0], g[1]), "", "More recovery, more room", "strain"]], "How hard to go")
-);
-}
-const plainText = h =>
-h
-.replace(/<small>(?=[hm]<)/g, "")
-.replace(/<small>/g, " ")
-.replace(/<\/small>/g, "");
-function strainRows(d) {
-const r = bandDay(d),
-P = effortParts(r),
-all = P.workouts + P.heart + P.steps || 1,
-row = (n, t, v, c) =>
-'<div class="n4-li b-li"><div class="n4-m"><b>' +
-n +
-"<q>" +
-t +
-'</q></b><div class="b-tr"><i class="' +
-c +
-'" style="width:' +
-((v / all) * 100).toFixed(1) +
-'%"></i></div></div><em>' +
-Math.round((v / all) * 100) +
-"<small>%</small></em></div>";
-return (
-bodyHeading("Where it came from") +
-'<div class="n4-list b-parts">' +
-row("Workouts", "", P.workouts, "") +
-row("Your heart", "Outside workouts", P.heart, "s-w1") +
-row("Steps", r.day.steps == null ? "" : settingNumber(r.day.steps), P.steps, "s-w0") +
-"</div>" +
-(r.day.workouts.length
-? bodyHeading("Workouts that day") +
-'<div class="n4-list">' +
-r.day.workouts.map((w, i) => bandWorkoutRow(d, i, w)).join("") +
-"</div>"
-: "")
-);
-}
-const CHECK_NAMES = { hrv: "HRV", rest: "Resting heart", breath: "Breathing", ox: "Oxygen", temp: "Skin temp" };
-const checkWord = x => (x.off > 0 ? "High" : x.off < 0 ? "Low" : "Normal");
-PAGE_VIEWS.n4b_check = () => {
-const d = PAGE.day || newestBandDay(),
-L = bandDay(d) ? bodyCheck(d) : [],
-ds = lastDays(newestBandDay(), 14),
-H = ds.map(x => (bandDay(x) ? bodyCheck(x) : []));
-return bodyPage(
-"n4b_check",
-"Body check",
-"ready",
-'<div class="n4-hd"><span>' +
-nightWord(d) +
-'</span><b class="b-none">' +
-(L.length ? checkTitle(L) : "Still learning") +
-"</b></div>" +
-(L.length
-? '<div class="n4-list b-ready">' +
-L.map(x => {
-const M = BAND_MEASURES[x.id],
-a = x.mid == null ? x.lo - (x.hi - x.lo) * 0.45 : 0,
-w = (x.hi - x.lo) * 1.9,
-p = v => (between((v - a) / w, 0.02, 0.98) * 100).toFixed(1);
-return (
-'<button class="n4-li b-li bk-' +
-M.c +
-'" data-a="bodyGo" data-k="' +
-x.id +
-'"><div class="n4-m"><b>' +
-M.t +
-'</b><i class="b-gauge"><u style="left:' +
-p(x.lo) +
-"%;right:" +
-(100 - p(x.hi)).toFixed(1) +
-'%"></u><s style="left:' +
-p(x.v) +
-'%"></s></i><span>' +
-checkWord(x) +
-'</span></div><em class="b-two"><b class="n4-cc">' +
-M.f(x.v) +
-unitHtml(M.u) +
-"</b><span>" +
-(x.id === "ox" ? "Over " + M.f(x.lo) : plainText(spanText(M.f(x.lo), M.f(x.hi)).replace(/<q>to<\/q>/, " to "))) +
-"</span></em>" +
-ROW_ARROW +
-"</button>"
-);
-}).join("") +
-"</div>" +
-bodyHeading("Last 14 nights") +
-'<div class="n6-hw b-grid"><div class="b-gr">' +
-L.map(
-x =>
-'<p class="bk-' +
-BAND_MEASURES[x.id].c +
-'"><span>' +
-CHECK_NAMES[x.id] +
-"</span>" +
-H.map(q => {
-const z = q.find(y => y.id === x.id);
-return '<i class="' + (z ? (z.off ? "o" : "y") : "") + '"></i>';
-}).join("") +
-"</p>"
-).join("") +
-'</div><p class="b-grx"><span></span>' +
-ds.map((x, i) => "<u" + (i === 13 ? ' class="on"' : "") + ">" + "SMTWTFS"[dateOf(x).getDay()] + "</u>").join("") +
-'</p></div><p class="hx3-no">A bright square is a night outside his normal.</p>'.replace("his", "your")
-: "") +
-bodyHeading("What it means") +
-'<div class="n6-hw b-say"><p>Normal is where most of your last four weeks were. One number outside it is common: a late meal, alcohol, a warm room or a hard day can do it. Several at once can mean your body is fighting something, so take it easy. It is not a medical check.</p></div>'
-);
-};
-function sleepDayGraph(d) {
-const r = bandDay(d),
-n = r.night;
-return {
-kind: "html",
-label: "Asleep",
-value: hoursMinutesHtml(n.asleep),
-unit: "",
-side: ["Sleep score", sleepScore(r, d) + "<small>/100</small>"],
-pill: "",
-html: n.seg ? nightGraph(d) : '<div class="b-plain">' + plainNight(n, 64) + "</div>",
-};
-}
-function sleepRows(d) {
-const r = bandDay(d),
-n = r.night,
-all = n.inBed,
-need = needOf(r);
-return (
-(n.min ? bodyHeading("Stages") + '<div class="n4-list b-parts">' : "") +
-(n.min ? ["deep", "rem", "light", "awake"] : [])
-.map(
-s =>
-'<button class="n4-li b-li" data-a="bodyGo" data-k="' +
-s +
-'"><div class="n4-m"><b>' +
-stageName(s) +
-"<q>" +
-Math.round((n.min[s] / all) * 100) +
-'%</q></b><div class="b-tr"><i class="s-' +
-s +
-'" style="width:' +
-((n.min[s] / Math.max(...Object.values(n.min))) * 100).toFixed(1) +
-'%"></i></div></div><em>' +
-hoursMinutesHtml(n.min[s]) +
-"</em>" +
-ROW_ARROW +
-"</button>"
-)
-.join("") +
-(n.min ? "</div>" : "") +
-statList(
-[
-["In bed", fx(n.inBed, hoursMinutesHtml), "", minuteClock(n.bed * 60) + " to " + minuteClock(n.up * 60), "bed"],
-["Sleep need", hoursMinutesHtml(need), "", n.asleep >= need ? "You got it" : plainMinutes(need - n.asleep) + " short", "need"],
-["Fell asleep in", n.fall, "min"],
-[
-"Woke up",
-n.wakes,
-n.wakes === 1 ? "time" : "times",
-n.longWakes ? n.longWakes + " of them 5 minutes or more" : "All of them short",
-"wakes",
-],
-["Small moves", n.stir, "", "Turning over without waking up"],
-["Asleep while in bed", fx(asleepPart(r), round0), "%", "85 and up is good", "eff"],
-["Same hours every night", rhythmOf(d), "%", "", "rhythm"],
-n.nap ? ["Nap", n.nap, "min", "During the day"] : null,
-],
-"The night in numbers"
-) +
-statList(
-[
-["Resting heart rate", bandDay(d).day.rest, "bpm", "", "rest"],
-["HRV", n.hrv, "ms", "", "hrv"],
-["Breathing rate", fx(n.br, round1), "a min", "", "breath"],
-["Blood oxygen", fx(n.ox, round0), "%", "", "ox"],
-["Skin temperature", fx(n.temp, signed1), "°C", "", "temp"],
-],
-"Your body that night"
-)
-);
-}
-const shareOfNight = (id, r) => {
-const s = BAND_MEASURES[id].share,
-ds = daysInRangeOf(r),
-part = x => (x.night.min ? (x.night.min[s] / x.night.inBed) * 100 : null),
-v = bandMean(ds, part),
-u = bandMean(daysBefore(shiftDay(TODAY, 1), 90), part);
-return v == null
-? ""
-: statList([
-["Part of the night", round0(v), "%", LIST_TITLES[r]],
-["Your last 3 months", round0(u), "%"],
-]);
-};
-const daysInRangeOf = r =>
-(r === "W"
-? thisWeekDays()
-: r === "M"
-? rangeBuckets(0).month
-: r === "6M"
-? rangeBuckets(0).six.g.flat()
-: rangeBuckets(0).yr.flatMap(monthDays)
-).filter(d => d <= TODAY);
-function sleepBank() {
-const ds = daysBefore(shiftDay(newestBandDay(), 1), 7),
-got = bandMean(ds, r => r.night.asleep) * 7,
-need = bandMean(ds, needOf) * 7,
-x = need - got;
-return statList(
-[
-["You needed", hoursMinutesHtml(need), "", "", "need"],
-["You slept", hoursMinutesHtml(got), "", "", "sleep"],
-[x > 0 ? "Missing" : "More than you needed", hoursMinutesHtml(Math.abs(x)), ""],
-],
-"Last 7 nights"
-);
-}
-function needRows() {
-const d = newestBandDay(),
-T = tonight(d),
-B = T.by;
-return (
-statList(
-[
-["Be in bed at", clockHtml(T.bed), "", "You usually get up at " + hourClock(T.up).join(" "), "bed"],
-["You need", hoursMinutesHtml(T.need), ""],
-],
-"Tonight"
-) +
-(B
-? statList(
-[
-["Your normal night", hoursMinutesHtml(B.base), ""],
-["For sleep you missed", "+" + hoursMinutesHtml(B.debt), "", "", "debt"],
-["For a hard day", "+" + hoursMinutesHtml(B.strain), "", "", "strain"],
-],
-"What it is made of"
-)
-: "")
-);
-}
-function rhythmRows() {
-const ds = daysBefore(shiftDay(newestBandDay(), 1), 7),
-of = f => {
-const L = ds.map(d => bandValue(d, f)).filter(v => v != null),
-m = meanOf(L);
-return [m, Math.round(meanOf(L.map(v => Math.abs(v - m))) * 60)];
-},
-a = of(r => r.night.bed),
-b = of(r => r.night.up);
-return statList(
-[
-["To bed", clockHtml(a[0]), "", "Moves about " + a[1] + " minutes", "bed"],
-["Up", clockHtml(b[0]), "", "Moves about " + b[1] + " minutes", "bed"],
-],
-"Last 7 nights"
-);
-}
-const zoneText = (max, i) => Math.round(max * (0.5 + i * 0.1)) + " to " + (i === 4 ? max : Math.round(max * (0.6 + i * 0.1)) - 1) + " bpm";
-const ZONE_NAMES = ["Zone 1, very easy", "Zone 2, easy", "Zone 3, medium", "Zone 4, hard", "Zone 5, all out"];
-function zoneList(Z, max, title) {
-const all = Z.reduce((a, b) => a + b, 0) || 1;
-return partList(ZONE_NAMES.map((n, i) => [n, Z[i], Z[i] / all, zoneText(max, i), 0, "s-z" + (i + 1)]).reverse(), title);
-}
-const zoneRows = (ds, title) => {
-const L = ds.map(d => bandDay(d)).filter(Boolean);
-return L.length
-? zoneList(
-[0, 1, 2, 3, 4].map(i => L.reduce((a, r) => a + r.day.zones[i], 0)),
-L[L.length - 1].day.maxHeart,
-title
-)
-: "";
-};
-function heartRows(d) {
-const r = bandDay(d),
-V = r.day.heart,
-i0 = Math.round(((r.night.up % 24) * 60) / 5),
-awake = V.slice(i0),
-top = V.indexOf(Math.max(...V));
-return (
-statList([
-["Resting", r.day.rest, "bpm", "", "rest"],
-["Asleep", fx(r.night.hr, round0), "bpm", "Average of the night"],
-awake.length ? ["Awake", round0(meanOf(awake)), "bpm", "Average of the day"] : null,
-["Highest", V[top], "bpm", "At " + minuteClock(top * 5)],
-["Lowest", Math.min(...V), "bpm", "At " + minuteClock(V.indexOf(Math.min(...V)) * 5)],
-]) +
-zoneList(r.day.zones, r.day.maxHeart, "Time in each zone") +
-(r.day.workouts.length
-? bodyHeading("Workouts that day") +
-'<div class="n4-list">' +
-r.day.workouts.map((w, i) => bandWorkoutRow(d, i, w)).join("") +
-"</div>"
-: "")
-);
-}
-const ZONE_GOAL = 150;
-function zoneGoal() {
-const ds = thisWeekDays().filter(d => d <= TODAY && bandDay(d)),
-v = ds.reduce((a, d) => a + (bandValue(d, r => r.day.zoneMin) || 0), 0),
-hard = ds.reduce((a, d) => a + (bandValue(d, r => r.day.zones && r.day.zones[3] + r.day.zones[4]) || 0), 0),
-f = Math.min(1, v / ZONE_GOAL);
-return (
-bodyHeading("This week's goal") +
-'<div class="n6-hw b-goal"><p><b class="n4-cc">' +
-v +
-"</b><q>of " +
-ZONE_GOAL +
-' minutes</q></p><div class="n6-pb"><i style="width:' +
-(f * 100).toFixed(1) +
-'%"></i></div><div class="n6-px"><span>' +
-(v >= ZONE_GOAL ? "Done" : ZONE_GOAL - v + " to go") +
-"</span><span>" +
-hard +
-" hard minutes, counted twice</span></div></div>"
-);
-}
-function loadNumbers(d) {
-const of = BAND_MEASURES.load.of,
-wk = (bandMean(daysBefore(shiftDay(d, 1), 7), of) || 0) * 7,
-mo = (bandMean(daysBefore(shiftDay(d, 1), 28), of) || 0) * 7;
-return { wk, mo, lo: mo * 0.8, hi: mo * 1.3, q: mo ? wk / mo : 1 };
-}
-const loadWord = L => (L.wk > L.hi ? "A lot more than usual" : L.wk < L.lo ? "Less than usual" : "In your usual range");
-const loadLine = L => {
-const top = Math.max(L.hi * 1.35, L.wk * 1.08),
-x = v => ((v / top) * 100).toFixed(1);
-return (
-'<div class="b-load"><i style="left:' +
-x(L.lo) +
-"%;width:" +
-x(L.hi - L.lo) +
-'%"></i><b style="left:' +
-x(L.wk) +
-'%"></b></div><div class="b-loadx"><span style="left:' +
-x(L.lo) +
-'%">' +
-round0(L.lo) +
-'</span><span style="left:' +
-x(L.hi) +
-'%">' +
-round0(L.hi) +
-"</span></div>"
-);
-};
-function loadRows() {
-const d = newestBandDay(),
-L = loadNumbers(d),
-F = [0, 0, 0],
-ds = daysBefore(shiftDay(d, 1), 28);
-ds.forEach(x => {
-const r = bandDay(x);
-if (!r) return;
-const z = r.day.zones;
-F[0] += z[0] * 0.35 + z[1] * 0.75 + z[2] * 0.7 + ((r.day.steps || 0) / 1000) * 1.3;
-F[1] += z[2] * 0.8 + z[3] * 2.6 + z[4] * 4;
-F[2] += r.day.workouts.reduce((a, w) => a + (w.kind === "Strength" ? w.min * 0.9 : 0), 0);
+const HEALTH_PAGES = {};
+function addHealthPage(id, P) {
+HEALTH_PAGES[id] = P;
+HOME_PAGES["n4b_" + id] = graphPage(P.title, "h-pg h-" + id, "", {
+def: "D",
+dayR: d => healthRange(id, "D", d),
+dayBelow: d => healthRange(id, "D", d).below,
+top: r => (r === "D" ? dayStepper(id, (PAGE && PAGE.day) || newestBandDay()) : ""),
 });
-const all = F[0] + F[1] + F[2] || 1;
-return (
-bodyHeading("Last 7 days") +
-'<div class="n6-hw b-goal"><p><b class="n4-cc">' +
-round0(L.wk) +
-"</b><q>" +
-loadWord(L) +
-"</q></p>" +
-loadLine(L) +
-"</div>" +
-bodyHeading("What kind, last 4 weeks") +
-'<div class="n4-list b-parts">' +
-[
-["Easy", F[0], "Walking and easy training", 0.45],
-["Hard", F[1], "Out of breath", 0.72],
-["Lifting", F[2], "Your strength workouts", 1],
-]
-.map(
-x =>
-'<div class="n4-li b-li"><div class="n4-m"><b>' +
-x[0] +
-"<q>" +
-x[2] +
-'</q></b><div class="b-tr"><i style="opacity:' +
-x[3] +
-";width:" +
-((x[1] / Math.max(...F)) * 100).toFixed(1) +
-'%"></i></div></div><em>' +
-Math.round((x[1] / all) * 100) +
-"<small>%</small></em></div>"
-)
-.join("") +
-"</div>"
-);
 }
-function stillWeek() {
-const ds = rangeBuckets(weekStartDay() ? 1 : 0).week,
-now = new Date().getHours();
-if (!ds.some(d => bandDay(d) && bandDay(d).day.hours)) return null;
-const rows = ds.map(d => {
-const r = d <= TODAY && bandDay(d),
-a = r ? Math.floor(r.night.up % 24) : 0;
-return [d, [...Array(24)].map((_, h) => (!r || h < a || (d === TODAY && h > now) ? "z" : r.day.hours[h] >= 250 ? "y" : ""))];
-}),
-n = rows.reduce((t, x) => t + x[1].filter(c => c === "y").length, 0),
-v = bandMean(
-ds.filter(d => d <= TODAY),
-BAND_MEASURES.still.of
-);
-return {
-kind: "html",
-label: "Average a day",
-value: v == null ? "--" : inHours(v),
-unit: "",
-side: ["Hours you moved", String(n)],
-pill: "",
-html:
-'<div class="b-week">' +
-rows
-.map(
-x =>
-"<p" +
-(x[0] === TODAY ? ' class="on"' : "") +
-"><span>" +
-DAYS_SHORT[dateOf(x[0]).getDay()] +
-"</span>" +
-x[1].map(c => '<i class="' + c + '"></i>').join("") +
-"</p>"
-)
-.join("") +
-'<div><span></span><b>12 AM</b><b>6 AM</b><b>12 PM</b><b>6 PM</b></div><p class="hx3-no">An hour is lit when you took 250 steps or more in it.</p></div>',
+const healthRange = (id, r, d) => {
+const P = HEALTH_PAGES[id];
+return Object.assign({ kind: "html", unit: "" }, r === "D" ? P.day(d || newestBandDay()) : P.range(r));
 };
+function fillBandPage(k) {
+const id = k.slice(4),
+i = HOME_PAGES[k].i;
+if (!HEALTH_PAGES[id]) return;
+i.ranges = {};
+i.below = {};
+["D", "W", "M", "6M", "Y"].forEach(r => {
+lazyField(i.ranges, r, () => healthRange(id, r));
+lazyField(i.below, r, () => i.ranges[r].below || "");
+});
 }
-const WORKOUT_ICONS = {
-Strength:
-'<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M10 14h8M7.5 8.5v11M4 11v6M20.500 8.500v11M24 11v6"/></svg>',
-Run: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="17.500" cy="5.200" r="2.100" fill="currentColor" stroke="none"/><path d="M9 11.500l4-2.500 3.500 2-3 5 3.500 3-1 5.500M13.500 16l-2 3.500H7M16.500 11l2 2.500h3.500"/></svg>',
-Walk: '<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="14.500" cy="4.800" r="2.100" fill="currentColor" stroke="none"/><path d="M14 9.500l-1 7 3.500 3 1 5M13 16.500l-1.500 4-2.500 4M10 14.500l.8-3.500 3.200-1.500 2.500 3.500 2.500 1"/></svg>',
-};
-const bandWorkoutRow = (d, i, w, long) =>
-'<button class="n4-li b-li b-wo bk-load" data-a="bandWorkout" data-d="' +
-d +
-'" data-i="' +
-i +
-'"><span class="b-ic">' +
-WORKOUT_ICONS[w.kind] +
-'</span><div class="n4-m"><b>' +
-w.kind +
-"</b><span>" +
-(long ? dateLine(d) + ", " : "") +
-minuteClock(w.at) +
-", " +
-w.avg +
-' bpm</span></div><em class="n4-cc">' +
-w.min +
-"<small>min</small></em>" +
-ROW_ARROW +
-"</button>";
-function bandWorkouts(n) {
+const STAGES = [
+["awake", "Awake", "#ffdc7c"],
+["rem", "Dream", "#54d5ff"],
+["light", "Light", "#4f8dff"],
+["deep", "Deep", "#7a5cff"],
+];
+const STAGE_AT = { awake: 0.07, rem: 0.36, light: 0.63, deep: 0.9 };
+const stageColour = id => STAGES.find(s => s[0] === id)[2];
+const hoursAsleep = r => r.night.asleep;
+function nightHours(n, step) {
 const L = [];
-for (let i = 0; i < 120 && L.length < n; i++) {
-const d = shiftDay(TODAY, -i),
-r = bandDay(d);
-if (r) r.day.workouts.forEach((w, j) => L.push({ d, i: j, w }));
-}
+for (let h = Math.ceil(n.bed); h < n.up; h++) if (h % (step || 2) === 0) L.push([(h - n.bed) / (n.up - n.bed), h]);
 return L;
 }
-ACT.bandWorkout = el => openPage({ kind: "n4b_one", day: el.dataset.d, i: +el.dataset.i });
-const bodyPage = (k, title, cls, body) =>
-wrapHomePage(k, pageShell(title, "n4-glow b-pg bk-" + cls, body + '<div style="height:50px"></div>', bandPill()));
-PAGE_VIEWS.n4b_wos = () => {
-const L = bandWorkouts(60),
-by = {};
-L.forEach(x => (by[x.d.slice(0, 7)] = by[x.d.slice(0, 7)] || []).push(x));
-const wk = L.filter(x => x.d >= weekStartOf(TODAY));
-return bodyPage(
-"n4b_wos",
-"Workouts",
-"load",
-'<div class="n4-hd"><div class="n4-hd2"><span>Time</span><b>' +
-hoursMinutesHtml(wk.reduce((a, x) => a + x.w.min, 0)) +
-"</b></div><span>This week</span><b>" +
-wk.length +
-'</b></div><p class="hx3-no b-note">What your band saw. It stays apart from the workouts you log in NitFit.</p>' +
-Object.keys(by)
-.map(
-m =>
-bodyHeading(MONTHS[+m.slice(5) - 1]) +
-'<div class="n4-list">' +
-by[m].map(x => bandWorkoutRow(x.d, x.i, x.w, 1)).join("") +
-"</div>"
+const nightWords = n =>
+axisWords(
+[[0, hourClock(n.bed).join(" ")]]
+.concat(
+nightHours(n)
+.filter(x => x[0] > 0.2 && x[0] < 0.8)
+.map(x => [x[0], String(((x[1] + 11) % 12) + 1)])
 )
-.join("")
+.concat([[1, hourClock(n.up).join(" ")]])
 );
-};
-PAGE_VIEWS.n4b_one = () => {
-const r = bandDay(PAGE.day),
-w = r && r.day.workouts[PAGE.i];
-if (!w) return bodyPage("n4b_one", "Workout", "load", "");
-const V = w.heart || [],
-n = V.length,
-sc = n && fairScale(Math.min(...V), w.max),
-g = n && {
-line: 1,
-fill: 1,
-bars: V,
-min: sc.min,
-max: sc.max,
-ticks: sc.ticks,
-vl: [0, 0.25, 0.5, 0.75, 1],
-xl: [0, 0.25, 0.5, 0.75].map(x => ({ x, t: minuteClock(w.at + x * w.min) })),
-xs: V.map((_, i) => (n > 1 ? i / (n - 1) : 0)),
-cls: "b-one",
-};
-return bodyPage(
-"n4b_one",
-w.kind,
-"load",
-'<div class="n4-hd"><div class="n4-hd2"><span>Average heart rate</span><b>' +
-w.avg +
-"<small>bpm</small></b></div><span>" +
-dateLine(PAGE.day) +
-", " +
-minuteClock(w.at) +
-"</span><b>" +
-w.min +
-"<small>min</small></b></div>" +
-(n ? barGraph(g, false, null) : "") +
-statList([
-["Highest heart rate", w.max, "bpm"],
-["Calories", w.kcal, "kcal"],
-w.km ? ["Distance", w.km.toFixed(1), "km"] : null,
-w.km && w.kind === "Run"
-? ["Pace", Math.floor(w.min / w.km) + ":" + pad2(Math.round(((w.min / w.km) % 1) * 60) % 60), "a km"]
-: null,
-w.reps ? ["Reps it counted", w.reps, "", "It can miss some"] : null,
-["Added to your week", w.load, "", "NitFit's own number for the work", "load"],
-]) +
-zoneList(w.zones, r.day.maxHeart, "Time in each zone") +
-statList(
-[
-["For your stamina", fx(w.aerobic, round1), "of 5"],
-["For short, hard efforts", fx(w.anaerobic, round1), "of 5"],
-["Rest before the next hard one", w.recover, "hours", "A guess by the band"],
-],
-"What it did for you"
+function nightPieces(n, w) {
+const W = n.seg.map(s => (s[2] / n.inBed) * w),
+least = Math.min(13, (w / W.length) * 0.8),
+more = W.map(v => Math.max(0, least - v)),
+give = W.map(v => Math.max(0, v - least)),
+part = more.reduce((q, v) => q + v, 0) / (give.reduce((q, v) => q + v, 0) || 1);
+let x = 0;
+return W.map((v, i) => {
+const from = x;
+x += v + more[i] - give[i] * part;
+return [from, x];
+});
+}
+function nightLine(n, w, h, key) {
+const y = s => STAGE_AT[s] * h,
+S = nightPieces(n, w).map((q, i) => ({ y: y(n.seg[i][0]), a: q[0], b: q[1] }));
+let p = "M0 " + twoDigits(S[0].y);
+S.forEach((s, i) => {
+const t = S[i + 1];
+if (!t) {
+p += "L" + w + " " + twoDigits(s.y);
+return;
+}
+const ra = Math.min(15, (s.b - s.a) / 2),
+rb = Math.min(15, (t.b - t.a) / 2);
+p +=
+"L" +
+[s.b - ra, s.y].map(twoDigits).join(" ") +
+"C" +
+[s.b - ra * 0.1, s.y, s.b + rb * 0.1, t.y, s.b + rb, t.y].map(twoDigits).join(" ");
+});
+const stops = STAGES.flatMap(s => [
+[y(s[0]) - h * 0.03, s[2]],
+[y(s[0]) + h * 0.03, s[2]],
+]);
+return graphSvg(
+w,
+h,
+"<defs>" +
+upDownColour(key + "l", h, stops) +
+lightUnder(key + "f", h, stops, 0, 0.5) +
+"</defs>" +
+hairlines(
+w,
+h,
+[0].concat(
+nightHours(n).map(x => x[0]),
+[1]
 )
-);
-};
-const ALERT_KINDS = [
-["High heart rate", "While you sat still for 10 minutes"],
-["Low heart rate", "While you sat still for 10 minutes"],
-["Uneven heartbeat", "Fitbit only, for people of 22 and up"],
-];
-PAGE_VIEWS.n4b_alerts = () => {
-const ds = rangeBuckets(0).month.filter(d => bandDay(d)),
-n = ds.reduce((a, d) => a + (bandDay(d).day.alerts || []).length, 0);
-return bodyPage(
-"n4b_alerts",
-"Heart alerts",
-"heart",
-'<div class="n4-hd"><div class="n4-hd2"><span>Days worn</span><b>' +
-ds.length +
-"<q>of 30</q></b></div><span>Last 30 days</span><b" +
-(n ? "" : ' class="b-none"') +
-">" +
-(n || "None") +
-"</b></div>" +
-statList(
-ALERT_KINDS.map((x, i) => [
-x[0],
-ds.reduce((a, d) => a + (bandDay(d).day.alerts || []).filter(z => z === i).length, 0) || "None",
-"",
-x[1],
-]),
-"What the band watches for"
 ) +
-bodyHeading("What it means") +
-'<div class="n6-hw b-say"><p>No alert does not mean that everything is fine. A band can miss things, and it can be wrong. If your chest hurts, you faint or your heart races for no reason, get medical help. Don\'t wait for the band.</p></div>'
+'<path d="' +
+p +
+"L" +
+w +
+" " +
+h +
+"L0 " +
+h +
+'Z" fill="url(#' +
+key +
+'f)"/><path d="' +
+p +
+'" fill="none" stroke="url(#' +
+key +
+'l)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
 );
-};
-const GIVES_WORDS = { in: "Sends it", both: "Sends its own too", own: "NitFit works it out", ask: "Not sure yet", no: "Doesn't send it" };
-const BAND_GIVES = [
-["ready", "Recovery", "own", "own", "both", "own"],
-["strain", "Strain", "own", "own", "both", "own"],
-["sscore", "Sleep score", "in", "own", "in", "own"],
-["check", "Body check", "own", "own", "own", "own"],
-["learn", "Learning your normal", "own", "own", "in", "own"],
-["energy", "Energy", "in", "no", "no", "ask"],
-["stress", "Stress", "in", "no", "no", "ask"],
-["levels", "Stress by level", "ask", "no", "no", "no"],
-["sleep", "Time asleep", "in", "in", "in", "in"],
-["stages", "Deep, REM, light, awake", "in", "in", "in", "ask"],
-["chart", "Stages through the night", "ask", "in", "no", "ask"],
-["need", "Sleep need", "in", "own", "in", "own"],
-["debt", "Sleep missing", "own", "own", "in", "own"],
-["bed", "To bed and up", "in", "in", "in", "in"],
-["nap", "Naps", "in", "in", "in", "ask"],
-["rhythm", "Same hours every night", "own", "own", "in", "own"],
-["eff", "Asleep while in bed", "own", "own", "in", "ask"],
-["wakes", "Times you woke up", "ask", "own", "in", "no"],
-["hrv", "HRV", "in", "in", "in", "in"],
-["normal", "HRV against your normal", "in", "own", "own", "own"],
-["rest", "Resting heart rate", "in", "in", "in", "ask"],
-["heart", "Heart rate all day", "in", "in", "no", "in"],
-["top", "Highest and lowest heart", "in", "own", "in", "own"],
-["zones", "Time in heart zones", "in", "own", "in", "own"],
-["limits", "Where each zone starts", "in", "own", "own", "own"],
-["alerts", "Heart alerts", "no", "in", "no", "no"],
-["breath", "Breathing rate", "ask", "in", "in", "no"],
-["breaks", "Breathing shifts", "ask", "no", "no", "no"],
-["ox", "Blood oxygen", "in", "in", "in", "in"],
-["temp", "Skin temperature", "ask", "in", "in", "ask"],
-["steps", "Steps", "in", "in", "in", "in"],
-["km", "Distance", "in", "in", "no", "ask"],
-["kcal", "Calories", "in", "in", "in", "in"],
-["still", "Sitting still", "ask", "in", "no", "no"],
-["load", "Training balance", "own", "own", "own", "own"],
-["zmin", "Hard minutes", "in", "in", "own", "own"],
-["vo2", "VO2 max", "in", "in", "no", "ask"],
-["fitage", "Fitness age", "in", "no", "no", "no"],
-["wos", "Workouts", "in", "in", "in", "in"],
-["effect", "What a workout did for you", "in", "no", "no", "ask"],
-["recover", "Hours of rest you need", "ask", "no", "no", "ask"],
-["route", "Map of a run", "in", "ask", "no", "ask"],
-["reps", "Reps the band counted", "ask", "no", "no", "ask"],
-["swim", "Swim lengths", "ask", "in", "no", "no"],
-["floors", "Floors", "no", "ask", "no", "no"],
-["weight", "Weight", "in", "in", "in", "no"],
-["water", "Water", "in", "in", "no", "no"],
-["food", "Food", "in", "in", "no", "no"],
-["period", "Period", "in", "no", "no", "no"],
-["profile", "Age, height, top heart rate", "in", "ask", "in", "no"],
-];
-const BAND_ABOUT = {
-garmin:
-"Garmin gives you a personal key for your own numbers. It is only for you, so your friends can't use it, and it has to be made new at least once a year.",
-fitbit: "Google lets NitFit read these after you sign in. Up to 100 people can use it, so your friends can too.",
-whoop:
-"WHOOP lets NitFit read these after you sign in, for up to 10 people. It sends the average and the top of your heart, not the whole day. Its own recovery and strain come in too, and stand apart from NitFit's.",
-helio:
-"Its app hands only a few numbers to Apple Health, and NitFit can't read Apple Health by itself. A paid extra app has to pass them on.",
-};
-PAGE_VIEWS.n4b_band = () => {
-const ids = Object.keys(BANDS),
-g = PAGE.g || 0,
-c = w => BAND_GIVES.filter(x => x[2 + g] === w || (w === "in" && x[2 + g] === "both")),
-sends = c("in").length,
-group = (t, w) => {
-const L = c(w);
-return L.length
-? bodyHeading(t) +
-'<div class="n4-list b-gives">' +
-L.map(x => '<div class="n4-li b-li"><i class="g-' + w + '"></i><div class="n4-m"><b>' + x[1] + "</b></div></div>").join("") +
-"</div>"
-: "";
-};
-return wrapHomePage(
-"n4b_band",
-pageShell(
-"Your band",
-"b-pg bk-app",
-'<div class="n4-seg" style="grid-template-columns:repeat(4,1fr)"><i class="n4-th" style="width:calc((100% - 4px) / 4);transform:translateX(' +
-g * 100 +
-'%)"></i>' +
-["Garmin", "Fitbit", "WHOOP", "Helio"]
-.map((n, i) => '<button data-a="bandPick" data-i="' + i + '" class="' + (i === g ? "on" : "") + '">' + n + "</button>")
+}
+const stageTimes = (M, cls) =>
+'<div class="h-st ' +
+(cls || "") +
+'">' +
+STAGES.slice()
+.reverse()
+.map(s => '<div><span style="color:' + s[2] + '">' + s[1] + "</span><b>" + hoursMinutesHtml(M[s[0]]) + "</b></div>")
 .join("") +
-'</div><div class="n4-hd"><div class="n4-hd2"><span>With NitFit\'s work</span><b>' +
-(sends + c("own").length) +
-"</b></div><span>The band sends</span><b>" +
-sends +
-"<q>of</q>" +
-BAND_GIVES.length +
-'</b></div><div class="n6-hw b-say"><p>' +
-BAND_ABOUT[ids[g]] +
-"</p><p>No band is linked yet. NitFit shows examples until then.</p></div>" +
-(bandIsExample()
-? '<button class="n4-pill b-try" data-a="bandTry" data-b="' + ids[g] + '">See the page with this band</button>'
-: "") +
-group("The band sends these", "in") +
-group("NitFit works these out", "own") +
-group("Not sure yet", "ask") +
-group("The band doesn't send these", "no") +
-'<div style="height:50px"></div>',
-'<span class="n4-sp"></span>'
-)
-);
-};
-ACT.bandPick = el => {
-if ((PAGE.g || 0) === +el.dataset.i) return;
-PAGE.g = +el.dataset.i;
-haptic();
-renderPage();
-};
-ACT.bandInfo = () => {
-const b = bandName();
-openSheet(
-"Example numbers",
+"</div>";
+const sleepCard = d => {
+const n = bandDay(d).night,
+w = cardGraphWidth();
+return healthCard(
+"sleep",
+"Sleep",
+hoursMinutesHtml(n.asleep),
 "",
-'<div class="n4 n4-shc b-sheet"><p>These numbers are made up, so you can see how the page looks. They are not yours.</p><p>They are never saved, and they never touch your workouts, your weight or your Training score. Once your band is linked, its numbers take their place.</p>' +
-(b ? "<p>You see only what a " + b + " can fill.</p>" : "") +
-'<button class="n4-pill n4-c" data-a="' +
-(b ? 'bandTry" data-b="">Show every number again' : 'bandPage">What each band can fill') +
-"</button></div>",
-{ name: "bandinfo" }
+n.seg ? '<div class="h-in">' + nightLine(n, w, 196, "hsc") + nightWords(n) + "</div>" + stageTimes(n.min) : ""
 );
 };
-ACT.bandPage = el => {
-closeSheet();
-openPage({ kind: "n4b_band", g: Math.max(0, Object.keys(BANDS).indexOf((el && el.dataset.b) || bandSource().band)) });
+function nightThread(n, x, w, y, id, i, calm) {
+const a = y(n.bed),
+b = y(n.up),
+stops =
+n.seg && !calm
+? n.seg.flatMap(s => {
+const c = stageColour(s[0]),
+p = s[1] / n.inBed,
+q = (s[1] + s[2]) / n.inBed,
+soft = Math.min(0.012, (q - p) / 3);
+return [
+[p + soft, c],
+[q - soft, c],
+];
+})
+: [
+[0, stageColour("deep")],
+[0.55, stageColour("light")],
+[1, stageColour("rem")],
+];
+return (
+'<linearGradient id="' +
+id +
+'" x1="0" y1="0" x2="0" y2="1">' +
+stops.map(s => '<stop offset="' + twoDigits(s[0] * 100) + '%" stop-color="' + s[1] + '"/>').join("") +
+'</linearGradient><rect data-i="' +
+i +
+'" x="' +
+twoDigits(x - w / 2) +
+'" y="' +
+twoDigits(a) +
+'" width="' +
+w +
+'" height="' +
+twoDigits(b - a) +
+'" rx="' +
+w / 2 +
+'" fill="url(#' +
+id +
+')"/>'
+);
+}
+const clockSide = (H, y) =>
+'<div class="h-side">' +
+H.map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + hourClock(v)[0].replace(":00", "") + " " + hourClock(v)[1] + "</span>").join(
+""
+) +
+"</div>";
+const nightHeadOf = (d, name) => {
+const n = bandDay(d).night;
+return headOf(name, hoursMinutesHtml(n.asleep), "", ["In bed", hourClock(n.bed)[0] + "<q>to</q>" + hourClock(n.up)[0]]);
 };
-ACT.bandTry = el => {
-closeSheet();
-exampleSource.band = el.dataset.b || "";
-haptic();
-PAGE = null;
-pageStack = [];
-TAB = "levels";
-tabScroll.levels = 0;
-render();
-$("#main").scrollTop = 0;
+function sleepThreads(r) {
+const P = rangePieces(r),
+w = pageGraphWidth() - 34,
+h = 300,
+N = P.g.map(q => bandDay(q[0]) && bandDay(q[0]).night),
+L = N.filter(Boolean),
+a = Math.floor(Math.min(...L.map(n => n.bed)) - 0.2),
+b = Math.ceil(Math.max(...L.map(n => n.up)) + 0.2),
+y = v => ((v - a) / (b - a)) * h,
+hours = [...Array(b - a + 1)].map((_, i) => a + i).filter(v => v % 2 === 0),
+keep = P.g.map((_, i) => i).filter(i => N[i]);
+healthGlides["sleep" + r] = { xs: keep.map(i => P.xs[i]), head: i => nightHeadOf(P.g[keep[i]][0], dayName(P.g[keep[i]][0])) };
+return (
+'<div class="h-plot">' +
+glideBox(
+"sleep" + r,
+graphSvg(
+w,
+h,
+hairlines(w, h, P.lines, hours.map(y)) +
+keep.map((i, j) => nightThread(N[i], P.xs[i] * w, r === "W" ? 7 : 4, y, "hsn" + r + i, j, r !== "W")).join("")
+)
+) +
+clockSide(hours, y) +
+axisWords(P.words) +
+"</div>"
+);
+}
+function sleepWeeks(r) {
+const P = rangePieces(r),
+w = pageGraphWidth() - 34,
+h = 300,
+W = P.g.map(q => q.map(d => bandValue(d, hoursAsleep)).filter(v => v != null)),
+keep = W.map((_, i) => i).filter(i => W[i].length),
+of = (f, k) =>
+calmed(
+keep.map(i => f(W[i]) / 60),
+r === "Y" ? k + 1 : k
+),
+mid = of(meanOf, 1),
+lo = of(L => Math.min(...L), 2),
+hi = of(L => Math.max(...L), 2),
+a = Math.min(...lo) - 0.35,
+b = Math.max(...hi) + 0.35,
+y = v => h - ((v - a) / (b - a)) * h,
+X = keep.map((i, j) => (j === 0 ? 0 : j === keep.length - 1 ? w : P.xs[i] * w)),
+line = V => V.map((v, j) => [X[j], y(v)]),
+marks = [...Array(24)].map((_, i) => (i + 1) / 2).filter(v => v > a + 0.1 && v < b - 0.1 && (b - a < 2 || v % 1 === 0)),
+y0 = y(Math.max(...hi)),
+y1 = y(Math.min(...lo)),
+path = (d, more) => '<path d="' + d + '" ' + more + "/>";
+healthGlides["sleep" + r] = {
+xs: X.map(x => x / w),
+head: j => {
+const q = W[keep[j]];
+return headOf(pieceName(P.g[keep[j]], r), hoursMinutesHtml(meanOf(q)), "", ["Longest night", hoursMinutesHtml(Math.max(...q))]);
+},
 };
-const CARD_TITLES = { rest: "Resting heart", breath: "Breathing", breaks: "Breath shifts", temp: "Skin temp", ox: "Blood oxygen" }; // the long names don't fit a small card
-const bodyCard = (id, sub, inner) =>
-smallCard("bk-" + BAND_MEASURES[id].c, opensPage("n4b_" + id), CARD_TITLES[id] || BAND_MEASURES[id].t, sub, inner);
-const wideCard = (c, page, title, sub, inner) =>
-'<a class="n4-card n4-w2 b-w bk-' +
+return (
+'<div class="h-plot">' +
+glideBox(
+"sleep" + r,
+graphSvg(
+w,
+h,
+"<defs>" +
+upDownColour("hsw" + r, h, [
+[y0, stageColour("rem"), 0.42],
+[(y0 + y1) / 2, stageColour("light"), 0.3],
+[y1, stageColour("deep"), 0.12],
+]) +
+upDownColour("hsl" + r, h, [
+[y(Math.max(...mid)), "#7fe0ff"],
+[y(Math.min(...mid)), "#7d8cff"],
+]) +
+"</defs>" +
+hairlines(w, h, P.lines, marks.map(y)) +
+path(areaBetween(line(hi), line(lo)), 'fill="url(#hsw' + r + ')"') +
+path(
+smoothLine(line(mid)),
+'fill="none" stroke="url(#hsl' + r + ')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
+)
+)
+) +
+'<div class="h-side">' +
+marks.map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + v + "h</span>").join("") +
+"</div>" +
+axisWords(P.words) +
+"</div>"
+);
+}
+const simpleRows = L =>
+'<div class="n4-list h-rows">' +
+L.filter(Boolean)
+.map(x => '<div class="n4-li h-li"><div class="n4-m"><b>' + x[0] + "</b></div><em>" + x[1] + "</em></div>")
+.join("") +
+"</div>";
+addHealthPage("sleep", {
+title: "Sleep",
+day(d) {
+const n = bandDay(d).night,
+w = pageGraphWidth(),
+at = m => (n.seg.filter(s => s[1] <= m).pop() || n.seg[0])[0],
+N = Math.floor(n.inBed / 3);
+healthGlides.sleepD = {
+xs: nightPieces(n, w).map(q => (q[0] + q[1]) / 2 / w),
+head: i => {
+const q = n.seg[i],
+c = m => hourClock(n.bed + m / 60)[0];
+return headOf(
+c(q[1]) + " to " + c(q[1] + q[2]),
+'<span style="color:' + stageColour(q[0]) + '">' + STAGES.find(z => z[0] === q[0])[1] + "</span>",
+"",
+["For", hoursMinutesHtml(q[2])]
+);
+},
+};
+return {
+label: "Asleep",
+value: hoursMinutesHtml(n.asleep),
+html: '<div class="h-plot h-whole">' + glideBox("sleepD", nightLine(n, w, 300, "hsp")) + nightWords(n) + "</div>",
+below:
+stageTimes(n.min, "h-big") +
+simpleRows([
+["Went to bed", clockHtml(n.bed)],
+n.fall != null && ["Fell asleep", clockHtml(n.bed + n.fall / 60)],
+["Got up", clockHtml(n.up)],
+n.wakes != null && ["Woke up in the night", n.wakes + '<small class="lo">' + (n.wakes === 1 ? "time" : "times") + "</small>"],
+n.nap ? ["Nap", hoursMinutesHtml(n.nap)] : null,
+]),
+};
+},
+range(r) {
+const days = rangePieces(r).g.flat(),
+few = r === "W" || r === "M";
+return {
+label: "Average night",
+value: hoursMinutesHtml(bandMean(days, hoursAsleep)),
+html: few ? sleepThreads(r) : sleepWeeks(r),
+below:
+stageTimes(Object.fromEntries(STAGES.map(s => [s[0], bandMean(days, x => x.night.min && x.night.min[s[0]])])), "h-big") +
+pieceRows("sleep", r, ds => {
+const v = bandMean(ds, hoursAsleep);
+return v == null ? "" : hoursMinutesHtml(v);
+}),
+};
+},
+});
+const BEAT_COLOURS = [
+[48, "#3f9bff"],
+[62, "#7d86ff"],
+[78, "#ff5b67"],
+[110, "#ff3b3f"],
+[170, "#ff2338"],
+];
+const beatStops = y => BEAT_COLOURS.map(c => [y(c[0]), c[1]]);
+const AWAKE_RED = "#ff4f55",
+ASLEEP_BLUE = "#4a9dff";
+const awakeBeats = r => {
+if (!r.day.heart) return r.day.heartAvg;
+const V = r.day.heart.slice(Math.ceil((r.night.up % 24) * 12));
+return V.length ? meanOf(V) : null;
+};
+const asleepBeats = r => (r.night.hr != null ? r.night.hr : r.day.rest);
+const inPieces = (V, n) =>
+[...Array(Math.ceil(V.length / n))].map((_, i) => {
+const q = V.slice(i * n, i * n + n);
+return [meanOf(q), Math.min(...q), Math.max(...q)];
+});
+function heartLine(V, all, w, h, key, o) {
+const B = inPieces(V, o.n),
+mid = calmed(
+B.map(b => b[0]),
+2
+),
+lo = calmed(
+B.map(b => b[1]),
+2
+),
+hi = calmed(
+B.map(b => b[2]),
+2
+),
+y = v => h - ((v - o.a) / (o.b - o.a)) * h,
+x = i => Math.min(((i + 0.5) * o.n) / all, V.length / all) * w,
+P = mid.map((v, i) => [i ? x(i) : 0, y(v)]),
+stops = beatStops(y);
+return {
+y,
+P,
+hi: hi.map(y),
+lo: lo.map(y),
+svg: graphSvg(
+w,
+h,
+"<defs>" +
+upDownColour(key + "l", h, stops) +
+lightUnder(key + "f", h, stops, Math.min(...P.map(p => p[1])), 0.34) +
+"</defs>" +
+hairlines(w, h, o.lines, (o.marks || []).map(y)) +
+'<path d="' +
+areaUnder(P, h) +
+'" fill="url(#' +
+key +
+'f)"/><path d="' +
+areaBetween(
+hi.map((v, i) => [P[i][0], y(v)]),
+lo.map((v, i) => [P[i][0], y(v)])
+) +
+'" fill="url(#' +
+key +
+'l)" opacity=".2"/><path d="' +
+smoothLine(P) +
+'" fill="none" stroke="url(#' +
+key +
+'l)" stroke-width="' +
+(o.thick || 2) +
+'" stroke-linecap="round" stroke-linejoin="round"/>'
+),
+};
+}
+function beatWords(V, w, G, n) {
+const at = v => V.indexOf(v),
+hi = Math.max(...V),
+lo = Math.min(...V),
+word = (v, cls, Y, end) =>
+'<b class="' +
+cls +
+'" style="left:' +
+twoDigits(between((at(v) / 288) * w, 14, w - 14)) +
+"px;top:" +
+twoDigits(end(...Y.slice(Math.max(0, Math.floor(at(v) / n) - 2), Math.floor(at(v) / n) + 3))) +
+'px">' +
+v +
+"</b>";
+return word(hi, "hi", G.hi, Math.min) + word(lo, "lo", G.lo, Math.max);
+}
+const beatScale = V => {
+const a = Math.min(...V),
+b = Math.max(...V);
+return { a: Math.floor((a - 8) / 10) * 10, b: Math.max(110, Math.ceil((b + 4) / 10) * 10) };
+};
+const heartCard = d => {
+const D = bandDay(d).day,
+V = D.heart;
+if (!V) return healthCard("heart", "Heart rate", D.heartAvg, "bpm", "");
+const w = cardGraphWidth(),
+L = heartLine(V, 288, w, 210, "hhc", Object.assign({ n: 3, lines: DAY_LINES }, beatScale(V)));
+return healthCard(
+"heart",
+"Heart rate",
+d === TODAY ? V[V.length - 1] : Math.round(meanOf(V)),
+"bpm",
+'<div class="h-in h-hr">' + L.svg + beatWords(V, w, L, 3) + axisWords(DAY_WORDS) + "</div>"
+);
+};
+const sideNumbers = (marks, y) =>
+'<div class="h-side">' + marks.map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + v + "</span>").join("") + "</div>";
+const marksIn = (a, b, step) => {
+const L = [];
+for (let v = Math.ceil((a + 1) / step) * step; v < b; v += step) L.push(v);
+return L;
+};
+function heartWeek() {
+const D = thisWeekDays(),
+past = D.filter(d => d <= TODAY && bandDay(d) && bandDay(d).day.heart),
+w = pageGraphWidth() - 34,
+h = 300,
+V = past.flatMap(d => bandDay(d).day.heart),
+S = beatScale(V),
+marks = marksIn(S.a, S.b, 30),
+P = rangePieces("W"),
+L = heartLine(V, 288 * 7, w, h, "hhw", Object.assign({ n: 18, lines: P.lines, marks, thick: 1.75 }, S));
+healthGlides.heartW = {
+xs: L.P.map(p => p[0] / w),
+head: i => {
+const at = Math.min(i * 18 + 9, V.length - 1),
+q = V.slice(i * 18, i * 18 + 18);
+return headOf(
+shortDay(D[Math.floor(at / 288)]) + ", " + hourClock(Math.floor((i * 18) % 288) / 12).join(" "),
+Math.round(meanOf(q)),
+"bpm"
+);
+},
+};
+return '<div class="h-plot">' + glideBox("heartW", L.svg) + sideNumbers(marks, L.y) + axisWords(P.words) + "</div>";
+}
+function heartTwoLines(r) {
+const P = rangePieces(r),
+w = pageGraphWidth() - 34,
+h = 300,
+A = P.g.map(q => bandMean(q, awakeBeats)),
+S = P.g.map(q => bandMean(q, asleepBeats)),
+keep = A.map((_, i) => i).filter(i => A[i] != null && S[i] != null),
+X = keep.map((i, j) => (j === 0 ? 0 : j === keep.length - 1 ? w : P.xs[i] * w)),
+half = (V, c, id, y0, y1) => {
+const L = calmed(
+keep.map(i => V[i]),
+r === "Y" ? 2 : r === "6M" ? 1 : 0
+),
+lo = Math.min(...L),
+hi = Math.max(...L),
+step = hi - lo > 9 ? 5 : 2,
+a = Math.floor(lo - 1.5),
+b = Math.ceil(hi + 1),
+y = v => y1 - ((v - a) / (b - a)) * (y1 - y0),
+Q = L.map((v, j) => [X[j], y(v)]);
+return {
+y,
+marks: marksIn(a, b, step),
+svg:
+"<defs>" +
+upDownColour(id, h, [
+[Math.min(...Q.map(p => p[1])), c, 0.42],
+[y1, c, 0],
+]) +
+'</defs><path d="' +
+areaUnder(Q, y1) +
+'" fill="url(#' +
+id +
+')"/><path d="' +
+smoothLine(Q) +
+'" fill="none" stroke="' +
 c +
-'" ' +
-opensPage("n4b_" + page) +
-'><b class="n4-ct">' +
+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+};
+},
+up = half(A, AWAKE_RED, "hhu" + r, 0, 142),
+down = half(S, ASLEEP_BLUE, "hhd" + r, 158, h);
+healthGlides["heart" + r] = { xs: X.map(x => x / w), head: j => twoBeats(pieceName(P.g[keep[j]], r), A[keep[j]], S[keep[j]]) };
+return (
+'<div class="h-plot">' +
+glideBox("heart" + r, graphSvg(w, h, hairlines(w, h, P.lines, up.marks.map(up.y).concat(down.marks.map(down.y))) + up.svg + down.svg)) +
+sideNumbers(up.marks, up.y) +
+sideNumbers(down.marks, down.y) +
+axisWords(P.words) +
+"</div>"
+);
+}
+const beats = v => Math.round(v) + "<small>bpm</small>";
+const twoBeats = (name, a, s) => headOf(name, '<span class="h-red">' + beats(a) + "</span>", "", ["Asleep", beats(s), "h-calm"]);
+const fourNumbers = L =>
+'<div class="h-four">' +
+L.filter(Boolean)
+.map(
+x =>
+"<div><span>" +
+x[0] +
+"</span><b" +
+(x[2] ? ' style="color:' + x[2] + '"' : "") +
+">" +
+x[1] +
+"</b>" +
+(x[3] ? "<i>" + x[3] + "</i>" : "") +
+"</div>"
+)
+.join("") +
+"</div>";
+addHealthPage("heart", {
+title: "Heart rate",
+day(d) {
+const R = bandDay(d),
+V = R.day.heart,
+w = pageGraphWidth() - 34,
+S = beatScale(V),
+marks = marksIn(S.a, S.b, 20),
+L = heartLine(V, 288, w, 300, "hhp", Object.assign({ n: 3, lines: DAY_LINES, marks }, S)),
+when = v => minuteClock(V.indexOf(v) * 5),
+hi = Math.max(...V),
+lo = Math.min(...V);
+healthGlides.heartD = { xs: V.map((_, i) => (i + 0.5) / 288), head: i => headOf(minuteClock(i * 5), V[i], "bpm") };
+return {
+label: d === TODAY ? "Now" : "Average",
+value: String(d === TODAY ? V[V.length - 1] : Math.round(meanOf(V))),
+unit: "bpm",
+html: '<div class="h-plot">' + glideBox("heartD", L.svg) + sideNumbers(marks, L.y) + axisWords(DAY_WORDS) + "</div>",
+below: fourNumbers([
+["Highest", beats(hi), AWAKE_RED, when(hi)],
+["Lowest", beats(lo), ASLEEP_BLUE, when(lo)],
+["Awake", beats(awakeBeats(R))],
+["Asleep", beats(asleepBeats(R))],
+]),
+};
+},
+range(r) {
+const days = rangePieces(r).g.flat(),
+a = bandMean(days, awakeBeats),
+s = bandMean(days, asleepBeats),
+rows = pieceRows("heart", r, ds => {
+const L = ds.map(d => bandValue(d, x => x.day.heart && [Math.min(...x.day.heart), Math.max(...x.day.heart)])).filter(Boolean);
+return L.length ? Math.min(...L.map(x => x[0])) + "<q>to</q>" + Math.max(...L.map(x => x[1])) : "";
+});
+return {
+label: "Awake",
+value: '<span class="h-red">' + beats(a) + "</span>",
+side: ["Asleep", '<span class="h-calm">' + beats(s) + "</span>"],
+html: r === "W" ? heartWeek() : heartTwoLines(r),
+below: rows,
+};
+},
+});
+const STEP_LOW = "#0fae6e",
+STEP_HIGH = "#c4ff57";
+function stepsLine(V, w, h) {
+const n = V.length,
+top = Math.max(300, ...V) * 1.06,
+y = v => h - (v / top) * h,
+bar = 2;
+return graphSvg(
+w,
+h,
+"<defs>" +
+upDownColour("hstl", h, [
+[0, STEP_HIGH],
+[h * 0.55, "#4fe07a"],
+[h, STEP_LOW],
+]) +
+"</defs>" +
+hairlines(w, h, DAY_LINES, [h - 0.25]) +
+'<path d="' +
+V.map((v, i) => (v ? "M" + twoDigits(((i + 0.5) / n) * w) + " " + h + "V" + twoDigits(Math.min(h - 2, y(v))) : "")).join("") +
+'" fill="none" stroke="url(#hstl)" stroke-width="' +
+bar +
+'" stroke-linecap="round"/>'
+);
+}
+const stepsCard = d => {
+const D = bandDay(d).day,
+V = D.quarters || D.hours;
+return healthCard(
+"steps",
+"Steps",
+settingNumber(D.steps),
+"",
+V ? '<div class="h-in">' + stepsLine(V, cardGraphWidth(), 196) + axisWords(DAY_WORDS) + "</div>" : ""
+);
+};
+const healthRing = (id, v, name) =>
+'<div class="h-r h-r-' +
+id +
+'"><div class="h-ring" style="--p:' +
+between(v, 1, 100) +
+'"><i class="t"></i><i class="a"></i><i class="s"></i><i class="e"></i><b>' +
+v +
+"</b></div><span>" +
+name +
+"</span></div>";
+const ringsCard = d => {
+const r = bandDay(d),
+s = readiness(d);
+return (
+'<div class="n4-card h-rings">' +
+healthRing("sleep", sleepScore(r, d), "Sleep") +
+(s ? healthRing("ready", s.score, "Recovery") : "") +
+healthRing("strain", strainOf(r), "Strain") +
+"</div>"
+);
+};
+const healthCard = (id, title, value, unit, body) =>
+'<a class="n4-card h-card h-c-' +
+id +
+'" data-a="healthOpen" data-k="' +
+id +
+'"><b class="n4-ct">' +
 title +
 "</b>" +
 CARD_ARROW +
-(sub ? '<span class="n4-cs">' + sub + "</span>" : "") +
-inner +
+'<strong class="h-n">' +
+value +
+(unit ? "<small>" + unit + "</small>" : "") +
+"</strong>" +
+body +
 "</a>";
-const bodyNumber = (v, u) => '<b class="n4-big n4-cc">' + v + unitHtml(u) + "</b>";
-const twoNumbers = (a, b) =>
-'<div class="n4-scs"><div><span>' +
-a[0] +
-'</span><b class="n4-cc">' +
-a[1] +
-"</b></div>" +
-(b && b[1] != null ? "<div><span>" + b[0] + "</span><b>" + b[1] + "</b></div>" : "") +
-"</div>";
-let loneCard = false; // true while a small card without a neighbour is drawn: it takes the whole row
-const insideCard = wide => (wide || loneCard ? screenWidth() - 72 : (screenWidth() - 50) / 2 - 32);
-const barStep = (w, n) => {
-const q = Math.min(3, window.devicePixelRatio || 2);
-return Math.floor((w / n) * q) / q;
+ACT.healthOpen = el => {
+const k = "n4b_" + el.dataset.k;
+if (!HOME_PAGES[k]) return;
+const st = graphState(k);
+st.r = "D"; // a page opens on its newest day
+st.pick = null;
+openPage({ kind: k });
 };
-function thinBars(V, o) {
-const n = V.length,
-P = barStep(o.w, n),
-b = toDots(o.bar),
-H = o.h || 46,
-lines = {},
-y = v => H - (v / o.top) * H;
-V.forEach((v, i) => {
-if (v == null || (!v && !o.lo)) return;
-let a, z;
-if (o.mid) {
-a = H / 2;
-z = H / 2 - (v / o.top) * (H / 2);
-if (Math.abs(a - z) < b) z = a + (v < 0 ? b : -b);
-} else {
-a = o.lo ? y(o.lo[i]) : H;
-z = Math.min(y(v), a - b); // never flatter than a dot
-}
-const s = a > z ? 1 : -1,
-c = o.cls ? o.cls(i) || "" : "";
-lines[c] =
-(lines[c] || "") +
-"M" +
-(Math.round((i * P + P / 2) * 3) / 3).toFixed(2) +
-" " +
-(a - (s * b) / 2).toFixed(1) +
-"V" +
-(z + (s * b) / 2).toFixed(1);
-});
-const W = (P * n).toFixed(2);
-return (
-'<svg class="b-bars" width="' +
-W +
-'" height="' +
-H +
-'" viewBox="0 0 ' +
-W +
-" " +
-H +
-'" stroke-width="' +
-b +
-'">' +
-(o.mid ? '<line x1="0" x2="' + W + '" y1="' + H / 2 + '" y2="' + H / 2 + '" class="mid"/>' : "") +
-Object.keys(lines)
-.map(c => '<path class="' + c + '" d="' + lines[c] + '"/>')
-.join("") +
-"</svg>"
-);
-}
-const cardDays = () => lastDays(newestBandDay(), 7);
-const lastDays = (d, n) => daysBefore(shiftDay(d, 1), n);
-const cardLetters = wide =>
-'<div class="b-lt" style="grid-template-columns:repeat(7,' +
-barStep(insideCard(wide), 7).toFixed(3) +
-'px)">' +
-cardDays()
-.map((d, i) => "<span" + (i === 6 ? ' class="on"' : "") + ">" + "SMTWTFS"[dateOf(d).getDay()] + "</span>")
-.join("") +
-"</div>";
-const todayBright = i => (i === 6 ? "" : "q");
-const dayAxisRow = '<div class="b-hx"><span>12 AM</span><span>12 PM</span><span></span></div>';
-function bodyLine(L, u, o) {
-const V = L.filter(v => v != null),
-a = Math.min(...V, u ? u.lo : Infinity),
-b = Math.max(...V, u ? u.hi : -Infinity),
-d = Math.max(b - a, 0.5),
-Y = v => 58 - ((v - a) / d) * 50,
-P = L.map((v, i) => (v == null ? null : [2 + (i * 134) / (L.length - 1), Y(v)])).filter(Boolean);
-if (!P.length) return '<svg class="n6-ln" viewBox="0 0 138 64"></svg>';
-const p = smoothPath(P);
-return (
-'<svg class="n6-ln" viewBox="0 0 138 64" preserveAspectRatio="none">' +
-(u
-? '<rect x="0" width="138" y="' +
-Y(u.hi).toFixed(1) +
-'" height="' +
-(Y(u.lo) - Y(u.hi)).toFixed(1) +
-'" rx="3" fill="var(--c)" opacity=".13"/>'
-: "") +
-(o && o.fill
-? '<defs><linearGradient id="bf-' +
-o.fill +
-'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".3"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs><path d="' +
-p +
-" L" +
-P[P.length - 1][0].toFixed(1) +
-" 64 L" +
-P[0][0].toFixed(1) +
-' 64 Z" fill="url(#bf-' +
-o.fill +
-')"/>'
-: "") +
-'<path d="' +
-p +
-'" fill="none" stroke="var(--c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'
-);
-}
-const lineOf = (id, d) =>
-bodyLine(
-lastDays(d, 14).map(x => bandValue(x, BAND_MEASURES[id].of)),
-usualOf(id, d)
-);
-const normalScale = x => {
-const w = (x.hi - x.lo) * 1.9,
-a = x.id === "ox" ? 100 - w : x.lo - (x.hi - x.lo) * 0.45, // oxygen ends at 100
-p = v => (between((v - a) / w, 0.03, 0.97) * 100).toFixed(1);
-return { lo: p(x.lo), hi: x.id === "ox" ? 100 : p(x.hi), v: p(x.v) };
-};
-const normalLine = (x, f) => {
-const p = normalScale(x);
-return (
-'<div class="b-norm"><i style="left:' +
-p.lo +
-"%;right:" +
-(100 - p.hi).toFixed(1) +
-'%"></i><b style="left:' +
-p.v +
-'%"></b></div><p class="b-normx"><span style="left:' +
-p.lo +
-'%">' +
-f(x.lo) +
-"</span><span" +
-(p.hi === 100 ? ' class="end"' : "") +
-' style="left:' +
-p.hi +
-'%">' +
-f(x.hi) +
-"</span></p>"
-);
-};
-let bodyStill = false; // true while numbers are swapped in place: nothing moves then
-function topCircles(d) {
-const r = bandDay(d),
-s = readiness(d),
-k = Math.min(1.12, (screenWidth() - 40) / 350),
-one = (id, c, size, v, name, word) =>
-'<a class="b-c bk-' +
-c +
-'" ' +
-opensPage("n4b_" + id) +
-'><span class="b-cr">' +
-ringDial(Math.round(size * k), size > 100 ? 12 : 9.5, (v || 0) / 100, "bk-" + c, false, bodyStill) +
-"<b>" +
-(v == null ? "--" : v) +
-"</b></span><b>" +
-name +
-"</b><span>" +
-word +
-"</span></a>",
-sl = sleepScore(r, d),
-st = strainOf(r);
-return (
-'<div class="b-top">' +
-one("sscore", "sleep", 96, sl, "Sleep", sleepWord(sl)) +
-one(
-"ready",
-"ready",
-128,
-s && s.score,
-"Recovery",
-s ? { High: "Ready", Normal: "All right", Low: "Tired" }[readyWord(s.score)] : "Learning"
-) +
-one("strain", "load", 96, st, "Strain", strainWord(st)) +
-"</div>" +
-'<p class="b-line">' +
-dayLine(d, s, st) +
-'</p><p class="b-foot"><span>' +
-(sleepScoreIsOwn(r) ? "All three are NitFit's own numbers" : "Recovery and strain are NitFit's own") +
-"</span><span>Updated " +
-minuteClock((bandSource().at() - new Date(new Date().setHours(0, 0, 0, 0))) / 60000) +
-"</span></p>"
-);
-}
-function dayLine(d, s, st) {
-const g = strainGoal(d);
-if (!s) return "NitFit needs a week of nights to know your normal.";
-if (d !== TODAY) return "Today starts here when your night is over.";
-if (st > g[1]) return "You did more today than your recovery asked for. Take the evening easy.";
-if (st >= g[0]) return "You did what fits your recovery today. More is a bonus, not a must.";
-return s.score >= 65
-? "You are ready for a hard workout today."
-: s.score >= 40
-? "A normal workout fits today. Leave the records for another day."
-: "Your body wants rest today. A walk is enough.";
-}
-const has = of => r => {
-const v = of(r);
-return v != null && v !== false;
-};
-const BODY_CARDS = {
-check: {
-has: (r, d) => bodyCheck(d).length > 1,
-html(d) {
-const L = bodyCheck(d),
-far = L.filter(x => x.off);
-return wideCard(
-"ready",
-"check",
-"Body check",
-nightWord(d),
-'<b class="n4-big">' +
-checkTitle(L) +
-'</b><div class="b-chk" style="grid-template-columns:repeat(' +
-L.length +
-',1fr)">' +
-L.map(x => {
-const M = BAND_MEASURES[x.id],
-p = normalScale(x);
-return (
-'<div class="bk-' +
-M.c +
-(x.off ? " o" : "") +
-'"><em><i style="bottom:' +
-p.lo +
-"%;top:" +
-(100 - p.hi).toFixed(1) +
-'%"></i><u style="bottom:' +
-p.v +
-'%"></u></em><b>' +
-M.f(x.v) +
-"</b><span>" +
-CHECK_NAMES[x.id].replace("Resting heart", "Resting").replace("Skin temp", "Skin") +
-"</span></div>"
-);
-}).join("") +
-"</div>" +
-(far.length
-? '<p class="b-tx">' +
-far.map(x => CHECK_NAMES[x.id] + " is " + (x.off > 0 ? "above" : "under") + " your normal").join(". ") +
-".</p>"
-: "")
-);
-},
-},
-energy: {
-has: has(r => r.day.energy),
-html(d) {
-const V = bandDay(d).day.energy;
-return bodyCard(
-"energy",
-d === TODAY ? "Now" : dayWordOf(d),
-bodyNumber(V[V.length - 1]) +
-'<div class="b-half">' +
-bodyLine(
-[...Array(48)].map((_, i) => (V[i] == null ? null : V[i])),
-null,
-{ fill: "energy" }
-) +
-"</div>" +
-dayAxisRow
-);
-},
-},
-stress: {
-has: has(r => r.day.stressAvg),
-html(d) {
-const S = bandDay(d).day.stress || [],
-V = [...Array(24)].map((_, h) => {
-const L = [S[h * 2], S[h * 2 + 1]].filter(Boolean);
-return L.length ? meanOf(L) : null;
-});
-return bodyCard(
-"stress",
-dayWordOf(d),
-bodyNumber(bandDay(d).day.stressAvg) +
-thinBars(V, { w: insideCard(), bar: 3, top: 100, cls: i => "lv" + (V[i] > 75 ? 4 : V[i] > 50 ? 3 : V[i] > 25 ? 2 : 1) }) +
-dayAxisRow
-);
-},
-},
-steps: {
-has: has(r => r.day.steps),
-html(d) {
-const D = bandDay(d).day,
-H = D.hours;
-return wideCard(
-"steps",
-"steps",
-"Steps",
-"",
-twoNumbers([dayWordOf(d), settingNumber(D.steps)], ["Distance", fx(D.km, v => v.toFixed(1) + "<small>km</small>")]) +
-(H
-? thinBars(
-H.map(v => v || null),
-{ w: insideCard(1), h: 60, bar: 6, top: Math.max(1, ...H) }
-) + '<div class="b-hx b-hx4"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>'
-: thinBars(
-cardDays().map(x => bandValue(x, r => r.day.steps)),
-{
-w: insideCard(1),
-h: 60,
-bar: 6,
-top: Math.max(...cardDays().map(x => bandValue(x, r => r.day.steps) || 1)),
-cls: todayBright,
-}
-) + cardLetters(1))
-);
-},
-},
-kcal: {
-has: has(r => r.day.kcal),
-html(d) {
-const L = cardDays().map(x => (bandDay(x) || { day: {} }).day),
-top = Math.max(1, ...L.map(x => x.kcal || 0)),
-o = { w: insideCard(), bar: 6, top };
-return bodyCard(
-"kcal",
-dayWordOf(d),
-bodyNumber(settingNumber(bandDay(d).day.kcal), "kcal") +
-'<div class="b-over">' +
-thinBars(
-L.map(x => x.kcal || null),
-o
-) +
-thinBars(
-L.map(x => (x.kcal ? x.kcal - (x.active || 0) : null)),
-Object.assign({ cls: () => "dk" }, o)
-) +
-"</div>" +
-cardLetters()
-);
-},
-},
-still: {
-has: has(r => r.day.still),
-html(d) {
-const r = bandDay(d),
-a = Math.floor(r.night.up % 24),
-H = r.day.hours || [],
-now = d === TODAY ? new Date().getHours() : 23;
-return bodyCard(
-"still",
-dayWordOf(d),
-bodyNumber(hoursMinutesHtml(r.day.still)) +
-'<div class="b-mv">' +
-H.map((v, h) => '<i class="' + (h < a || h > now ? "z" : v >= 250 ? "y" : "") + '"></i>').join("") +
-"</div>" +
-'<span class="n6-ft">' +
-H.filter(v => v >= 250).length +
-" hours moved</span>"
-);
-},
-},
-own: {
-has: has(r => r.own && r.own.recovery != null),
-html(d) {
-const o = bandDay(d).own;
-return wideCard(
-"app",
-"ready",
-bandName() ? bandName() + "'s own scores" : "Your band's own scores",
-"Shown as the band sends them, apart from NitFit's",
-'<div class="n4-scs">' +
-["recovery", "strain"]
-.filter(k => o[k] != null)
-.map(k => "<div><span>" + OWN_NAMES[k][0] + "</span><b>" + OWN_NAMES[k][1](o[k], o) + "</b></div>")
-.join("") +
-"</div>"
-);
-},
-},
-sleep: {
-has: has(r => r.night.asleep),
-html(d) {
-const r = bandDay(d),
-n = r.night;
-return wideCard(
-"sleep",
-"sleep",
-nightWord(d),
-"",
-twoNumbers(["Asleep", hoursMinutesHtml(n.asleep)], ["You needed", hoursMinutesHtml(needOf(r))]) +
-(n.seg ? nightSteps(n, 21, 11) + nightAxis(n) : plainNight(n, 34)) +
-(n.min
-? '<div class="b-legend">' +
-["deep", "rem", "light", "awake"]
-.map(s => '<span><i class="s-' + s + '"></i>' + stageName(s) + "<b>" + plainMinutes(n.min[s]) + "</b></span>")
-.join("") +
-"</div>"
-: "")
-);
-},
-},
-tonight: {
-has: has(r => r.night.asleep),
-html(d) {
-const T = tonight(d),
-B = T.by,
-P = B
-? [
-["Normal night", B.base, "n1"],
-["Sleep missing", B.debt, "n2"],
-["Hard day", B.strain, "n3"],
-]
-: [["Your need", T.need, "n1"]];
-return wideCard(
-"sleep",
-"need",
-"Tonight",
-"",
-twoNumbers(["Be in bed at", clockHtml(T.bed)], ["You need", hoursMinutesHtml(T.need)]) +
-'<div class="b-need">' +
-P.map(p => (p[1] ? '<i class="s-' + p[2] + '" style="flex:' + p[1] + '"></i>' : "")).join("") +
-"</div>" +
-(B
-? '<div class="b-legend b-l3">' +
-P.map(
-(p, i) => '<span><i class="s-' + p[2] + '"></i>' + p[0] + "<b>" + (i ? "+" : "") + plainMinutes(p[1]) + "</b></span>"
-).join("") +
-"</div>"
-: "")
-);
-},
-},
-debt: {
-has: has(r => r.night.asleep),
-html() {
-const V = cardDays().map(x => bandValue(x, r => r.night.asleep - needOf(r))),
-x = V.reduce((a, v) => a + (v || 0), 0);
-return smallCard(
-"bk-sleep",
-opensPage("n4b_debt"),
-x < 0 ? "Sleep missing" : "Extra sleep",
-"Last 7 nights",
-bodyNumber(hoursMinutesHtml(Math.abs(x))) +
-thinBars(V, {
-w: insideCard(),
-bar: 6,
-mid: true,
-top: Math.max(30, ...V.map(v => Math.abs(v || 0))),
-cls: i => (V[i] < 0 ? "" : "q"),
-}) +
-cardLetters()
-);
-},
-},
-bed: {
-has: has(r => r.night.up),
-html(d) {
-const L = cardDays().map(x => (bandDay(x) || {}).night),
-all = L.filter(Boolean),
-a = Math.min(...all.map(n => n.bed)) - 0.2,
-b = Math.max(...all.map(n => n.up)) + 0.2;
-return bodyCard(
-"bed",
-nightWord(d),
-bodyNumber(clockHtml(bandDay(d).night.bed)) +
-thinBars(
-L.map(n => (n ? b - n.bed : null)),
-{ w: insideCard(), bar: 6, top: b - a, lo: L.map(n => (n ? b - n.up : 0)), cls: todayBright }
-) +
-cardLetters()
-);
-},
-},
-night: {
-has: has(r => r.night.asleep),
-html(d) {
-const r = bandDay(d),
-n = r.night,
-R = rhythmOf(d),
-row = (id, name, v, text, f) =>
-v == null
-? ""
-: "<a " +
-opensPage("n4b_" + id) +
-"><span>" +
-name +
-'</span><em><i style="width:' +
-(between(f, 0.04, 1) * 100).toFixed(1) +
-'%"></i></em><b>' +
-text +
-"</b>" +
-ROW_ARROW +
-"</a>",
-eff = asleepPart(r),
-m = n.min || {},
-part = s => (m[s] == null ? null : (m[s] / n.asleep) * 100);
-return (
-'<div class="n4-card n4-w2 b-w b-rows bk-sleep">' +
-row("eff", "Asleep in bed", eff, round0(eff) + "<small>%</small>", (eff - 60) / 40) +
-row("rhythm", "Same hours", R, R + "<small>%</small>", (R - 40) / 60) +
-row("deep", "Deep sleep", part("deep"), round0(part("deep")) + "<small>%</small>", part("deep") / 35).replace(
-"<a ",
-'<a class="bk-deep" '
-) +
-row("rem", "REM sleep", part("rem"), round0(part("rem")) + "<small>%</small>", part("rem") / 35).replace(
-"<a ",
-'<a class="bk-rem" '
-) +
-row("wakes", "Woke up", n.wakes, n.wakes + "<small>x</small>", n.wakes / 10).replace("<a ", '<a class="bk-awake" ') +
-(n.nap ? row("sleep", "Nap", n.nap, n.nap + "<small>min</small>", n.nap / 90) : "") +
-"</div>"
-);
-},
-},
-heart: {
-has: has(r => r.day.heart || r.day.heartAvg),
-html(d) {
-const r = bandDay(d),
-V = r.day.heart;
-if (!V)
-return wideCard(
-"heart",
-"heart",
-"Heart rate",
-dayWordOf(d),
-twoNumbers(["Average", r.day.heartAvg + "<small>bpm</small>"], ["Highest", r.day.heartTop + "<small>bpm</small>"]) +
-thinBars(
-cardDays().map(x =>
-fx(
-bandValue(x, q => q.day.heartTop),
-v => v - 40
-)
-),
-{
-w: insideCard(1),
-h: 60,
-bar: 8,
-top: Math.max(...cardDays().map(x => bandValue(x, q => q.day.heartTop) || 41)) - 40,
-lo: cardDays().map(x => (bandValue(x, q => q.day.heartAvg) || 40) - 40),
-cls: todayBright,
-}
-) +
-cardLetters(1)
-);
-const lo = 40,
-hi = Math.max(104, ...V) + 6,
-P = V.map((v, i) => [(i / 287) * 318, 150 - ((v - lo) / (hi - lo)) * 142]),
-p = smoothPath(P.filter((_, i) => i % 2 === 0)), // every ten minutes is enough for the card
-e = P[(V.length - 1) & ~1][0],
-up = ((r.night.up % 24) / 24) * 318;
-return wideCard(
-"heart",
-"heart",
-"Heart rate",
-dayWordOf(d),
-twoNumbers(
-["Lowest to highest", spanText(Math.min(...V), Math.max(...V))],
-["Resting", fx(r.day.rest, v => v + "<small>bpm</small>")]
-) +
-'<svg class="b-hrg" viewBox="0 0 318 176" preserveAspectRatio="none"><defs><linearGradient id="bhrf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c)" stop-opacity=".34"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></linearGradient></defs>' +
-'<rect x="0" y="0" width="' +
-up.toFixed(1) +
-'" height="174" rx="8" fill="#8fa2ff" opacity=".075"/><path d="' +
-p +
-" L" +
-e.toFixed(1) +
-' 174 L0 174 Z" fill="url(#bhrf)"/><path d="' +
-p +
-'" fill="none" stroke="var(--c)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg><span class="b-zz" style="width:' +
-((up / 318) * 100).toFixed(1) +
-'%">Asleep</span><div class="b-hx b-hx4"><span>12 AM</span><span>6 AM</span><span>12 PM</span><span>6 PM</span></div>'
-);
-},
-},
-hrv: { has: has(r => r.night.hrv), html: d => bodyCard("hrv", nightWord(d), bodyNumber(bandDay(d).night.hrv, "ms") + lineOf("hrv", d)) },
-rest: {
-has: has(r => r.day.rest),
-html: d => bodyCard("rest", dayWordOf(d), bodyNumber(bandDay(d).day.rest, "bpm") + lineOf("rest", d)),
-},
-zones: {
-has: has(r => r.day.zones),
-html(d) {
-const ds = cardDays().filter(x => bandDay(x)),
-Z = [0, 1, 2, 3, 4].map(i => ds.reduce((a, x) => a + bandDay(x).day.zones[i], 0)),
-top = Math.max(1, ...Z),
-max = bandDay(d).day.maxHeart;
-return wideCard(
-"zones",
-"zones",
-"Heart zones",
-"Last 7 days",
-'<div class="b-zn">' +
-Z.map(
-(v, i) =>
-"<div><b>" +
-(v ? plainMinutes(v) : "0m") +
-'</b><em><i class="s-z' +
-(i + 1) +
-(v ? "" : " no") +
-'" style="height:' +
-Math.max(v ? 7 : 3, (v / top) * 100).toFixed(1) +
-'%"></i></em><span>Zone ' +
-(i + 1) +
-"</span><small>" +
-Math.round(max * (0.5 + i * 0.1)) +
-"+</small></div>"
-).join("") +
-"</div>"
-);
-},
-},
-breath: {
-has: has(r => r.night.br),
-html(d) {
-const x = bodyCheck(d).find(q => q.id === "breath");
-return bodyCard(
-"breath",
-nightWord(d),
-bodyNumber(round1(bandDay(d).night.br), "a min") + (x ? normalLine(x, round1) : lineOf("breath", d))
-);
-},
-},
-ox: {
-has: has(r => r.night.ox),
-html(d) {
-const L = cardDays().map(x => bandValue(x, BAND_MEASURES.ox.span)),
-x = bodyCheck(d).find(q => q.id === "ox");
-return bodyCard(
-"ox",
-nightWord(d),
-bodyNumber(round0(bandDay(d).night.ox), "%") +
-(L.some(Boolean)
-? thinBars(
-L.map(v => (v ? v[1] - 88 : null)),
-{ w: insideCard(), bar: 6, top: 12, lo: L.map(v => (v ? Math.max(0, v[0] - 88) : 0)), cls: todayBright }
-) + cardLetters()
-: x
-? normalLine(x, round0) // a band that sends one number a night
-: lineOf("ox", d))
-);
-},
-},
-temp: {
-has: has(r => r.night.temp),
-html(d) {
-const V = lastDays(d, 14).map(x => bandValue(x, r => r.night.temp));
-return bodyCard(
-"temp",
-nightWord(d),
-bodyNumber(signed1(bandDay(d).night.temp), "°C") +
-thinBars(V, {
-w: insideCard(),
-h: 46,
-bar: 4,
-mid: true,
-top: Math.max(0.4, ...V.map(v => Math.abs(v || 0))),
-cls: i => (V[i] < 0 ? "cool" : ""),
-}) +
-'<p class="b-ends"><span>2 weeks ago</span><span>Now</span></p>'
-);
-},
-},
-breaks: {
-has: has(r => r.night.breaks),
-html: d =>
-bodyCard(
-"breaks",
-nightWord(d),
-bodyNumber(BAND_MEASURES.breaks.f(bandDay(d).night.breaks)) +
-'<div class="b-lv" style="grid-template-columns:repeat(7,' +
-barStep(insideCard(), 7).toFixed(3) +
-'px)">' +
-cardDays()
-.map(x => {
-const v = bandValue(x, r => r.night.breaks) || 0;
-return "<span>" + [3, 2, 1].map(i => "<i" + (v >= i ? ' class="y"' : "") + "></i>").join("") + "</span>";
-})
-.join("") +
-"</div>" +
-cardLetters()
-),
-},
-alerts: {
-has: has(r => r.day.alerts),
-html() {
-const ds = rangeBuckets(0).month,
-n = ds.reduce((a, d) => a + (bandValue(d, r => (r.day.alerts || []).length) || 0), 0);
-return wideCard(
-"heart",
-"alerts",
-"Heart alerts",
-"Last 30 days",
-'<b class="n4-big ' +
-(n ? "n4-cc" : "") +
-'">' +
-(n || "No alerts") +
-'</b><div class="b-dots">' +
-ds.map(d => "<i" + (bandDay(d) ? (bandDay(d).day.alerts.length ? ' class="a"' : ' class="y"') : "") + "></i>").join("") +
-"</div>"
-);
-},
-},
-load: {
-has: () => true,
-html(d) {
-const L = loadNumbers(d);
-return wideCard(
-"load",
-"load",
-"Training balance",
-"Last 7 days",
-'<b class="n4-big">' + loadWord(L) + "</b>" + loadLine(L) + '<p class="b-tx">The lit part is your usual week.</p>'
-);
-},
-},
-strain: {
-has: () => true,
-html(d) {
-const V = cardDays().map(x => bandValue(x, strainOf)),
-o = { w: insideCard(), bar: 8, top: 100 };
-return bodyCard(
-"strain",
-dayWordOf(d),
-bodyNumber(strainOf(bandDay(d))) +
-'<div class="b-over">' +
-thinBars(
-V.map(() => 100),
-Object.assign({ cls: () => "tr" }, o)
-) +
-thinBars(V, o) +
-"</div>" +
-cardLetters()
-);
-},
-},
-rested: {
-has: (r, d) => !!restLeft(d),
-html(d) {
-const x = restLeft(d),
-f = between(1 - x.left / x.of, 0, 1);
-return smallCard(
-"bk-load",
-'data-a="bandWorkout" data-d="' + x.from.d + '" data-i="' + bandDay(x.from.d).day.workouts.indexOf(x.from.w) + '"',
-"Rest needed",
-{ Strength: "After lifting", Run: "After your run", Walk: "After your walk" }[x.from.w.kind] || "After your workout",
-(x.left ? bodyNumber(x.left, "hours") : '<b class="n4-big">Rested</b>') +
-'<div class="b-count"><i style="width:' +
-(f * 100).toFixed(1) +
-'%"></i></div><p class="b-countx"><span>0</span><span>' +
-x.of +
-"h</span></p>"
-);
-},
-},
-zmin: {
-has: has(r => r.day.zoneMin),
-html() {
-const W = thisWeekDays().map(d => (d > TODAY ? 0 : bandValue(d, r => r.day.zoneMin) || 0)),
-v = W.reduce((a, b) => a + b, 0),
-top = Math.max(ZONE_GOAL, v);
-return wideCard(
-"load",
-"zmin",
-"Hard minutes",
-"This week",
-'<b class="n4-big n4-cc">' +
-v +
-"<q>of " +
-ZONE_GOAL +
-'</q></b><div class="b-seg">' +
-W.map((m, i) =>
-m
-? '<i style="width:' +
-((m / top) * 100).toFixed(2) +
-'%"><span>' +
-(m / top > 0.05 ? "SMTWTFS"[dateOf(thisWeekDays()[i]).getDay()] : "") +
-"</span></i>"
-: ""
-).join("") +
-(v > ZONE_GOAL ? '<b style="left:' + ((ZONE_GOAL / top) * 100).toFixed(1) + '%"></b>' : "") +
-"</div>"
-);
-},
-},
-vo2: {
-has: has(r => r.day.vo2),
-html(d) {
-const D = bandDay(d).day;
-return wideCard(
-"load",
-"vo2",
-"VO2 max",
-"Last 6 months",
-twoNumbers([D.vo2Word || "Latest", round1(D.vo2)], ["Fitness age", D.fitAge]) +
-'<div class="b-long">' +
-bodyLine(
-[...Array(14)].map((_, i) => bandMean(lastDays(shiftDay(d, (i - 13) * 14), 7), BAND_MEASURES.vo2.of)),
-null,
-{ fill: "vo2" }
-) +
-"</div>"
-);
-},
-},
-workout: {
-has: () => bandWorkouts(1).length > 0,
-html() {
-const L = bandWorkouts(3);
-return (
-'<div class="n4-card n4-w2 b-w b-wos bk-load"><a ' +
-opensPage("n4b_wos") +
-'><b class="n4-ct">Workouts your band saw</b>' +
-CARD_ARROW +
-"</a>" +
-L.map(
-x =>
-'<button data-a="bandWorkout" data-d="' +
-x.d +
-'" data-i="' +
-x.i +
-'"><span class="b-ic">' +
-WORKOUT_ICONS[x.w.kind] +
-"</span><div><b>" +
-x.w.kind +
-"</b><span>" +
-(x.d === TODAY ? "Today" : x.d === shiftDay(TODAY, -1) ? "Yesterday" : dateLine(x.d)) +
-", " +
-x.w.avg +
-' bpm</span></div><em class="n4-cc">' +
-x.w.min +
-"<small>min</small></em>" +
-ROW_ARROW +
-"</button>"
-).join("") +
-"</div>"
-);
-},
-},
-};
-const inWords = (v, u) => (!u ? "" : v > u.hi ? "above your usual" : v < u.lo ? "under your usual" : "your usual");
-const BODY_SECTIONS = [
-[
-"Today",
-d =>
-bodyCheck(d).length
-? bodyCheck(d).some(x => x.off)
-? "One look at what is different"
-: "Your night numbers are all normal"
-: "NitFit is still learning your normal",
-["check", "energy", "stress", "steps", "kcal", "still", "own"],
-],
-[
-"Sleep",
-d => {
-const r = bandDay(d),
-x = needOf(r) - r.night.asleep;
-return x > 5
-? plainMinutes(x) + " less than you needed"
-: x < -5
-? plainMinutes(-x) + " more than you needed"
-: "Just what you needed";
-},
-["sleep", "tonight", "debt", "bed", "night"],
-],
-[
-"Heart",
-d => {
-const v = bandValue(d, r => r.day.rest);
-return v == null
-? "From your heart rate and your nights"
-: "Resting at " + v + ", " + (inWords(v, usualOf("rest", d)) || "still learning your usual");
-},
-["heart", "hrv", "rest", "zones", "breath", "ox", "temp", "breaks", "alerts"],
-],
-[
-"Training",
-d => {
-const g = strainGoal(d);
-return g ? "A strain of " + g[0] + " to " + g[1] + " fits your recovery" : "Against your own last weeks";
-},
-["load", "strain", "rested", "zmin", "vo2", "workout"],
-],
+const HEALTH_CARDS = [
+["rings", ringsCard],
+["sleep", sleepCard],
+["heart", heartCard],
+["steps", stepsCard],
 ];
-function bodyPieces(d) {
-const r = bandDay(d);
-if (!r) return [["top", '<p class="b-line">Wear your band tonight. Your first numbers stand here in the morning.</p>']];
-const L = [["top", topCircles(d)]];
-BODY_SECTIONS.forEach(([t, line, cards]) => {
-L.push(["h-" + t, '<h2 class="b-h">' + t + "<span>" + line(d) + "</span></h2>"]);
-const S = cards.filter(c => BODY_CARDS[c].has(r, d)).map(c => [c, BODY_CARDS[c].html(d)]);
-const wide = h => /^<\w+ class="[^"]*n4-w2/.test(h);
-for (let i = 0; i < S.length; i++) {
-if (wide(S[i][1])) continue;
-if (S[i + 1] && !wide(S[i + 1][1])) i++;
-else {
-loneCard = true;
-S[i][1] = BODY_CARDS[S[i][0]].html(d).replace('class="n4-card', 'class="n4-w2 n4-card');
-loneCard = false;
-}
-}
-L.push(...S);
-});
-return L;
-}
-let bodyShown = {}; // what stands on the page, by name
-const bodyPiece = x => '<div class="b-p" data-bp="' + x[0] + '">' + x[1] + "</div>";
-function bodyTabHtml() {
-const L = bodyPieces(newestBandDay());
-bodyShown = {};
-L.forEach(x => (bodyShown[x[0]] = x[1]));
+let healthShown = {}; // what stands on the page, by name
+function healthTabHtml() {
+const d = newestBandDay();
+healthShown = {};
 return wrapHomePage(
-"n4body2",
-'<div class="n4-dhead"><h1 class="n4-lt">Body</h1>' +
-(bandIsExample()
-? '<button class="b-ex" data-a="bandInfo">' + (bandName() ? "Example, " + bandName() : "Example numbers") + "</button>"
-: "") +
-'</div><div class="n4-dpad b-tab"><div class="n4-dg">' +
-L.map(bodyPiece).join("") +
-'</div><button class="n4-card b-band" data-a="bandPage"><b class="n4-ct">Your band</b>' +
-CARD_ARROW +
-'<span class="n4-cs">What Garmin, Fitbit, WHOOP and Helio can fill</span></button></div>'
+"n4health",
+'<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1></div><div class="n4-dpad h-tab">' +
+(bandDay(d)
+? HEALTH_CARDS.map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>").join("")
+: '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
+"</div>"
 );
 }
-function freshenBody() {
-if (document.hidden || Date.now() - lastTouch < 1500 || openSheetName || glide || nightGlide) return;
-const pane = TAB === "levels" ? $("#main") : null;
-if (pane && $(".b-tab", pane)) {
-bodyStill = true;
-const L = bodyPieces(newestBandDay());
-bodyStill = false;
-if (L.length !== Object.keys(bodyShown).length || L.some(x => !(x[0] in bodyShown))) {
-if (!PAGE) render(); // a card came or went, like in the morning when the night is in
-} else
-L.forEach(x => {
-if (bodyShown[x[0]] === x[1]) return;
-const el = $('[data-bp="' + x[0] + '"]', pane);
-if (!el) return;
-el.innerHTML = x[1];
-bodyShown[x[0]] = x[1];
+function freshenHealth() {
+const box = TAB === "levels" && !PAGE && $("#main .h-tab");
+if (!box || document.hidden || openSheetName || healthGlide || Date.now() - lastTouch < 1500) return;
+const d = newestBandDay();
+HEALTH_CARDS.forEach(c => {
+const h = bandDay(d) ? c[1](d) : "",
+el = $('[data-hp="' + c[0] + '"]', box);
+if (!el || h === healthShown[c[0]]) return;
+el.classList.add("still");
+el.innerHTML = healthShown[c[0]] = h;
 });
 }
-const k = PAGE && PAGE.kind;
-if (k && k.startsWith("n4b_") && BAND_MEASURES[k.slice(4)] && (!PAGE.day || PAGE.day === TODAY)) {
-const st = graphState(k),
-box = $(".b-night");
-if (st.r !== "D" || st.pick != null || st.avg || (box && box.classList.contains("on"))) return;
-fillBodyPage(k);
-drawStill = bodyStill = true;
-redrawGraph();
-drawStill = bodyStill = false;
-}
-}
-setInterval(freshenBody, 60000);
+setInterval(freshenHealth, 60000);
 document.addEventListener("visibilitychange", () => {
-if (!document.hidden) setTimeout(freshenBody, 1600);
-});
-document.addEventListener("pointerup", e => {
-if (e.target.closest && e.target.closest('[data-tab="levels"]')) setTimeout(freshenBody, 1700);
+if (!document.hidden) setTimeout(freshenHealth, 1600);
 });
 function bootDone() {
 const b = document.getElementById("nfboot");

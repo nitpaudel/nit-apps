@@ -79,11 +79,9 @@ function barGraph(r, avgOn, pick) {
   const n = r.bars.length,
     b0 = r.min || 0,
     top = r.max - b0,
-    bw = r.bw || 0.6,
-    pad = r.pad == null ? 4 : r.pad;
+    bw = r.bw || 0.6;
   let h =
     '<div class="n4-ch' +
-    (r.cls ? " " + r.cls : "") + // cls, tf, back, inner, bc, pad, wpx, note and vt are only used by the pages of the Body tab (body/)
     (avgOn ? " n4-avg" : "") +
     (pick != null ? " n4-gon" : "") +
     (drawStill ? " n4-still" : "") +
@@ -91,12 +89,11 @@ function barGraph(r, avgOn, pick) {
     (canGlide(r) ? " n4-gl" : "") +
     '">';
   r.ticks.forEach(t => {
-    h += '<span class="n4-hl" style="bottom:' + ((t - b0) / top) * 100 + '%"><b>' + (r.tf || hourAxis)(t) + "</b></span>";
+    h += '<span class="n4-hl" style="bottom:' + ((t - b0) / top) * 100 + '%"><b>' + hourAxis(t) + "</b></span>";
   });
   (r.vl || []).forEach(x => {
     h += '<span class="n4-vl" style="left:' + x * 100 + '%"></span>';
   });
-  if (r.back) h += r.back;
   h += '<div class="n4-bars">';
   if (r.line) h += lineGraph(r, n, b0, top, pick);
   else if (r.dots)
@@ -110,20 +107,13 @@ function barGraph(r, avgOn, pick) {
         i +
         '" class="n4-dot' +
         (i === pick ? " n4-sel" : "") +
-        (r.bc ? " " + r.bc(i) : "") +
         '" style="left:' +
         barCentre(r, i) * 100 +
         "%;bottom:calc(" +
         ((lo - b0) / top) * 100 +
-        "% - " +
-        pad +
-        "px);height:calc(" +
+        "% - 4px);height:calc(" +
         ((hi - lo) / top) * 100 +
-        "% + " +
-        pad * 2 +
-        'px)">' +
-        (r.inner ? r.inner(i) : "") +
-        "</em>";
+        '% + 8px)"></em>';
     });
   else
     r.bars.forEach((v, i) => {
@@ -133,16 +123,15 @@ function barGraph(r, avgOn, pick) {
       h +=
         '<em data-i="' +
         i +
-        '" class="' +
-        (i === pick ? "n4-sel" : "") +
-        (r.bc ? " " + r.bc(i) : "") +
-        '" style="left:' +
-        (r.wpx ? "calc(" + (l + w / 2) + "% - " + r.wpx / 2 + "px);width:" + r.wpx + "px" : l + "%;width:" + w + "%") +
-        ";height:" +
+        '"' +
+        (i === pick ? ' class="n4-sel"' : "") +
+        ' style="left:' +
+        l +
+        "%;width:" +
+        w +
+        "%;height:" +
         Math.max(0.6, ((v - b0) / top) * 100) +
-        '%">' +
-        (r.inner ? r.inner(i) : "") +
-        "</em>";
+        '%"></em>';
     });
   h += "</div>";
   if (r.avg && !r.line) {
@@ -265,7 +254,7 @@ function graphHead(cfg, r, i, avgOn) {
   const f = r.fv || fmtNumber;
   if (i != null) {
     lbl = r.tips[i];
-    val = r.vt ? r.vt[i] : f(r.bars[i]);
+    val = f(r.bars[i]);
     if (r.pu) u = r.pu; // Workouts bars are minutes (or hours), the heading counts workouts
   }
   if (r.ex) return exerciseGraphHead(r, i, u);
@@ -346,13 +335,13 @@ function graphPageBody(k) {
   if (!canAvg) st.avg = false;
   if (st.avg || st.pick == null || !canGlide(r) || !r.bars[st.pick]) st.pick = null;
   let h =
-    (cfg.top ? cfg.top(k, st.r) : "") +
+    (cfg.top ? cfg.top(st.r) : "") +
     '<div class="n4-hd' +
     (st.pick != null ? " n4-pick" : "") +
     '">' +
     graphHead(cfg, r, st.pick, st.avg) +
     "</div>";
-  h += '<div id="n4viz">' + (r.kind === "html" ? r.html : barGraph(r, st.avg, st.pick)) + (r.note || "") + "</div>";
+  h += '<div id="n4viz">' + (r.kind === "html" ? r.html : barGraph(r, st.avg, st.pick)) + "</div>";
   h +=
     '<div id="n4pill">' +
     (canAvg
@@ -583,7 +572,7 @@ function homePageHtml(k) {
       "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself."
     );
   if (k.startsWith("n4h_")) buildExercisePage(k);
-  if (k.startsWith("n4b_") && HOME_PAGES[k]) fillBodyPage(k);
+  if (k.startsWith("n4b_") && HOME_PAGES[k]) fillBandPage(k); // the pages of the Health tab (health/)
   syncDayRecords();
   return colorPage(k, homePageUntoned(k));
 }

@@ -1,6 +1,6 @@
-// The numbers of his band, for the Body tab. Every card and page there asks bandDay(date), and only that.
+// The numbers of his band, for the Health tab. Every card and page there asks bandDay(date), and only that.
 //
-// TO PUT REAL NUMBERS IN: make a source like exampleSource (body/example-band.js) and return it from bandSource(). Nothing else changes.
+// TO PUT REAL NUMBERS IN: make a source like exampleSource (health/example-band.js) and return it from bandSource(). Nothing else changes.
 //   band        "garmin", "fitbit", "whoop" or "helio", or "" when it is not one of them
 //   example     true while the numbers are made up
 //   at()        when the newest number came in, as a time. The page looks once a minute, and when this moved it swaps the numbers quietly
@@ -9,11 +9,11 @@
 //            min { deep rem light awake }, seg [[stage, start, minutes]], score, wakes, longWakes, stir, hr, hrv, hrvDeep, br, brBy, ox,
 //            temp (against his normal), breaks 1 to 3, eff and rhythm (percent, only when the band sends them), curves { hr hrv br ox move }, one point every 5 minutes
 //     day:   heart (every 5 minutes, or heartTop and heartAvg), rest, maxHeart, zones [5 x minutes], zoneMin, energy and stress (every
-//            30 minutes), stressAvg, stressSplit, hours (steps by hour), steps, km, kcal, active, still (minutes), vo2, vo2Word, fitAge,
+//            30 minutes), stressAvg, stressSplit, hours (steps by hour), quarters (steps by quarter hour), steps, km, kcal, active, still (minutes), vo2, vo2Word, fitAge,
 //            brAwake, alerts, workouts
 //     own:   what the band's company worked out itself: recovery, strain, strainMax
 // A number of the band is shown as the band gives it and never worked out again. Recovery and Strain are NitFit's own, from all the
-// other numbers; the band's own ones stand next to them on their pages, with the band's name. Which band gives what: BAND_GIVES in body/pages.js.
+// other numbers; the band's own ones are kept apart from them.
 
 const BANDS = { garmin: "Garmin CIRQA", fitbit: "Fitbit Air", whoop: "WHOOP", helio: "Helio Strap" };
 const bandSource = () => exampleSource;
