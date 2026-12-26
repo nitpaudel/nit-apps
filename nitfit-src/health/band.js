@@ -1,21 +1,20 @@
 // The numbers of his band, for the Health tab. Every card and page there asks bandDay(date), and only that.
 //
 // TO PUT REAL NUMBERS IN: make a source like exampleSource (health/example-band.js) and return it from bandSource(). Nothing else changes.
-//   band        "garmin", "fitbit", "whoop" or "helio", or "" when it is not one of them
+//   band        "garmin", the only band Health is made for
 //   example     true while the numbers are made up
 //   at()        when the newest number came in, as a time. The page looks once a minute, and when this moved it swaps the numbers quietly
 //   day(date)   one day in the shape below. What the band doesn't send is left out (undefined), then its card and its rows are not drawn
-//     night: bed and up (hours, 22.5 is half past ten, 25 is one at night), inBed asleep fall need nap (minutes), needBy { base debt strain },
+//     night: bed and up (hours, 22.5 is half past ten, 25 is one at night), inBed asleep fall need nap (minutes), napAt (hour), needBy { base debt strain },
 //            min { deep rem light awake }, seg [[stage, start, minutes]], score, wakes, longWakes, stir, hr, hrv, hrvDeep, br, brBy, ox,
-//            temp (against his normal), breaks 1 to 3, eff and rhythm (percent, only when the band sends them), curves { hr hrv br ox move }, one point every 5 minutes
+//            temp (against his normal), breaks 1 to 3, curves { hr hrv br ox move }, one point every 5 minutes
 //     day:   heart (every 5 minutes, or heartTop and heartAvg), rest, maxHeart, zones [5 x minutes], zoneMin, energy and stress (every
-//            30 minutes), stressAvg, stressSplit, hours (steps by hour), quarters (steps by quarter hour), steps, km, kcal, active, still (minutes), vo2, vo2Word, fitAge,
-//            brAwake, alerts, workouts
-//     own:   what the band's company worked out itself: recovery, strain, strainMax
-// A number of the band is shown as the band gives it and never worked out again. Recovery and Strain are NitFit's own, from all the
-// other numbers; the band's own ones are kept apart from them.
+//            30 minutes), stressAvg, stressSplit, hours (steps by hour), quarters (steps by quarter hour), steps, km, kcal, active, vo2, vo2Word, fitAge,
+//            burn (calories by moving, hour by hour), brAwake, alerts, workouts
+// A number of the band is shown as the band gives it and never worked out again. Recovery, Strain and the time he sat still are NitFit's
+// own, from all the other numbers.
 
-const BANDS = { garmin: "Garmin CIRQA", fitbit: "Fitbit Air", whoop: "WHOOP", helio: "Helio Strap" };
+const BANDS = { garmin: "Garmin CIRQA" };
 const bandSource = () => exampleSource;
 const bandIsExample = () => !!bandSource().example;
 const bandName = () => BANDS[bandSource().band] || "";
@@ -73,7 +72,7 @@ function usualFor(id, of, d) {
   return (usualCache[k] = { mid: m, lo: m - sd * 1.5, hi: m + sd * 1.5, sd: sd || 1 });
 }
 
-// RECOVERY is NitFit's own number, worked out the same way for every band. Each part goes from 0 to 100, where 60 is a normal day for
+// RECOVERY is NitFit's own number, worked out Each part goes from 0 to 100, where 60 is a normal day for
 // him, and counts as much as its weight. A part the band doesn't have is left out and the others count more.
 const READY_PARTS = [
   { id: "hrv", w: 30, of: r => r.night.hrv, up: 1 },
@@ -115,7 +114,7 @@ function readiness(d) {
 const readyWord = s => (s >= 65 ? "High" : s >= 40 ? "Normal" : "Low");
 
 // How hard a day was. EFFORT is a plain sum with no top: the heart's minutes in every zone (a hard minute counts for more), the minutes of
-// lifting (the heart alone misses most of that work) and the steps. STRAIN puts it on 0 to 100, where the last points are the hardest.
+// lifting (the heart alone misses most of that work) and the steps. STRAIN puts it on a scale where 100 is a very full day.
 // It is NitFit's own scale, not the one of any band.
 const ZONE_WEIGHT = [0.35, 0.75, 1.5, 2.6, 4];
 const zoneEffort = z => (z || []).reduce((a, m, i) => a + m * ZONE_WEIGHT[i], 0);
@@ -129,7 +128,12 @@ const dayEffort = r => {
   const P = effortParts(r);
   return Math.round(P.workouts + P.heart + P.steps);
 };
-const strainOf = r => Math.round(100 * (1 - Math.exp(-dayEffort(r) / 95)));
+// Up to 80 it bends; from there it goes on straight. So 100 is a very full day and not a wall: a day with even more goes over it
+const strainOf = r => {
+  const e = dayEffort(r),
+    bend = 95 * Math.log(5);
+  return Math.round(e <= bend ? 100 * (1 - Math.exp(-e / 95)) : 80 + ((e - bend) * 20) / 95);
+};
 const strainWord = s => (s >= 67 ? "Hard" : s >= 34 ? "Medium" : "Light");
 // how much strain fits the recovery of that morning
 function strainGoal(d) {
@@ -151,12 +155,8 @@ const ownSleepScore = (r, d) => {
 const sleepScore = (r, d) => (r.night.score != null ? r.night.score : ownSleepScore(r, d));
 const sleepScoreIsOwn = r => r.night.score == null;
 const sleepWord = s => (s >= 90 ? "Excellent" : s >= 80 ? "Good" : s >= 60 ? "Fair" : "Poor");
-// the part of the time in bed that he slept, in percent: the band's own, or worked out
-const asleepPart = r => (r.night.eff != null ? r.night.eff : r.night.inBed ? (r.night.asleep / r.night.inBed) * 100 : null);
-// the same hours every night, the band's own or: 100 is to the minute, every minute it moves on average takes a point
+// the same hours every night: 100 is to the minute, every minute it moves on average takes a point
 function rhythmOf(d) {
-  const sent = bandValue(d, r => r.night.rhythm);
-  if (sent != null) return sent;
   const L = daysBefore(shiftDay(d, 1), 7)
     .map(x => bandDay(x))
     .filter(Boolean);

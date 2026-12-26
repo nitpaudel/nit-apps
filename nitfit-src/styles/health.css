@@ -16,8 +16,26 @@
   -webkit-mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.86) 30%, rgba(0, 0, 0, 0.36) 62%, transparent 100%);
   mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.86) 30%, rgba(0, 0, 0, 0.36) 62%, transparent 100%);
 }
+/* Pulled down past its top, the page shows what is behind it: the first row of that light, drawn on down, so there is no edge and no
+   black. (--far: how much higher the same light stands. The page itself is black, and near the bottom there is nothing behind it) */
+:is(#main, .tpane)[data-tab="levels"] {
+  --far: 40000px;
+  background:
+    radial-gradient(90% var(--far) at 8% 0, rgba(74, 82, 214, 0.62) 0, rgba(60, 68, 190, 0.3) 42%, transparent 78%) 0 0 / 100% 60% no-repeat,
+    radial-gradient(
+        85% var(--far) at 96% calc(var(--far) * -0.0606),
+        rgba(20, 148, 120, 0.56) 0,
+        rgba(16, 122, 104, 0.26) 44%,
+        transparent 80%
+      )
+      0 0 / 100% 60% no-repeat,
+    radial-gradient(70% var(--far) at 52% 0, rgba(196, 128, 44, 0.24) 0, transparent 100%) 0 0 / 100% 60% no-repeat,
+    #000;
+}
 .n4[data-n4="n4health"] {
   position: relative;
+  min-height: 100%;
+  background: #000;
 }
 .n4[data-n4="n4health"] .n4-dhead {
   position: relative;
@@ -100,6 +118,18 @@
   background: conic-gradient(var(--a) 0, var(--b) calc(var(--hq) * 1%), transparent calc(var(--hq) * 1%));
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--w) - 0.4px), #000 calc(100% - var(--w) + 0.4px));
   mask: radial-gradient(farthest-side, transparent calc(100% - var(--w) - 0.4px), #000 calc(100% - var(--w) + 0.4px));
+}
+/* the second lap */
+.h-ring .o {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--a) -100%, var(--b) calc((var(--hq) - 100) * 1%), transparent calc((var(--hq) - 100) * 1%));
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - var(--w) - 0.4px), #000 calc(100% - var(--w) + 0.4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - var(--w) - 0.4px), #000 calc(100% - var(--w) + 0.4px));
+}
+.h-ring .s {
+  opacity: calc(100 - var(--hq)); /* the round start is under the second lap */
 }
 .h-ring .s,
 .h-ring .e {
@@ -329,6 +359,15 @@
   width: 18px;
   height: 18px;
 }
+/* the day beside this one, while a finger or a tap turns the page */
+.n4 .n4-pg.h-pg {
+  position: relative;
+}
+.n4 .h-next {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
 .n4 .h-plot {
   position: relative;
   margin: 22px 50px 0 16px;
@@ -439,6 +478,13 @@
   right: 42px;
   top: 18px;
 }
+.n4 .n4-card.h-c-bed > .h-right {
+  right: 22px;
+  top: 32px;
+}
+.n4 .n4-card.h-card.h-c-bed {
+  min-height: 216px;
+}
 .n4 .h-two {
   margin-top: 8px;
   font: 500 15px/20px var(--t);
@@ -535,6 +581,106 @@
   font-size: 14px;
   line-height: 19px;
 }
+/* a small line under a graph that follows the finger */
+.n4 .h-foot {
+  margin: 12px -34px 0 0;
+  text-align: center;
+  font: 500 13px/18px var(--t);
+  font-variant-numeric: tabular-nums;
+  color: var(--l2);
+}
+/* a picture in a card of its own, under the graph of a page */
+.n4 .n4-card.h-box {
+  display: block;
+  width: auto;
+  height: auto;
+  margin: 30px 16px 0;
+  padding: 16px;
+}
+.n4 .n4-card.h-box:active {
+  transform: none;
+}
+.n4 .h-label,
+.n4 .h-duo span {
+  display: block;
+  font: 500 13px/18px var(--t);
+  color: var(--l2);
+}
+.n4 .h-duo {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.n4 .h-duo b {
+  font: 600 22px/28px var(--r);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.n4 .h-duo b small {
+  margin: 0 1px;
+  font: 600 0.72em/1 var(--r);
+  color: var(--l2);
+}
+.n4 .h-duo q {
+  margin: 0 0 0 0.3em;
+}
+.n4 .h-st.h-facts {
+  margin: 22px 0 0;
+  padding: 0 16px;
+}
+.n4 .h-st.h-facts span {
+  font: 500 12px/16px var(--t);
+  color: var(--l2);
+}
+.n4 .h-st.h-facts b {
+  font-size: 15px;
+  line-height: 20px;
+}
+.n4 .h-st.h-coil {
+  margin-top: 26px;
+  padding: 0 16px;
+}
+.n4 .h-st.h-coil b {
+  font-size: 22px;
+  line-height: 28px;
+}
+.n4 .h-stems > div {
+  display: flex;
+  margin-top: 10px;
+}
+.n4 .h-stems p {
+  flex: 1;
+  text-align: center;
+}
+.n4 .h-stems p span {
+  display: block;
+  font: 600 12px/16px var(--t);
+}
+.n4 .h-stems p b {
+  font: 600 15px/20px var(--r);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.n4 .h-li .n4-m b i {
+  margin-left: 8px;
+  font: 400 13px/18px var(--t);
+  font-style: normal;
+  color: var(--l2);
+}
+/* the mountain: up and down still scrolls the page, sideways turns it */
+.n4 .h-hang {
+  margin-top: 14px;
+}
+.n4 .h-turn {
+  position: relative;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.n4 .h-turn canvas {
+  position: absolute;
+  left: 0;
+}
 .n4 .h-sides {
   display: flex;
   justify-content: space-between;
@@ -570,23 +716,36 @@
 .n4 .h-pg > #app > .h-heat {
   margin: 16px 16px 0;
 }
-.n4 .h-prints {
-  display: flex;
-  justify-content: space-between;
+/* the last workouts on their card */
+.n4 .h-waves {
+  display: grid;
+  gap: 18px;
   margin-top: 18px;
-  text-align: center;
 }
-.n4 .h-prints b,
-.n4 .h-prints span {
-  display: block;
-  font: 600 14px/19px var(--t);
+.n4 .h-waves p {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
 }
-.n4 .h-prints b {
-  margin-top: 8px;
+.n4 .h-waves b {
+  font: 600 15px/20px var(--t);
+  color: #fff;
 }
-.n4 .h-prints span {
-  font-weight: 400;
-  font-size: 13px;
+.n4 .h-waves span {
+  flex: 1;
+}
+.n4 .h-waves em {
+  font: 600 17px/20px var(--r);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.n4 .h-waves em small {
+  margin: 0 1px;
+  font: 600 0.74em/1 var(--r);
   color: var(--l2);
 }
 
@@ -618,23 +777,6 @@ circle.h-spk {
 }
 .h-gl.on .h-spk.sel {
   opacity: 1;
-}
-.n4 .h-under {
-  margin-top: 12px;
-  text-align: center;
-  font: 600 17px/22px var(--t);
-}
-.n4 .h-versus em,
-.n4 .h-versus i {
-  width: 84px;
-  text-align: right;
-}
-.n4 .h-versus i {
-  font: 500 13px/18px var(--t);
-  color: var(--l2);
-}
-.n4 .h-versus em:last-child {
-  color: var(--l2);
 }
 .n4 .h-wo {
   min-height: 66px;
@@ -668,10 +810,6 @@ circle.h-spk {
   font: 400 15px/21px var(--t);
   color: var(--l2);
 }
-.n4 .h-try {
-  margin: 22px 16px 0;
-  width: calc(100% - 32px);
-}
 .n4 .h-note.h-quiet {
   margin-top: 16px;
   font-size: 13px;
@@ -697,8 +835,10 @@ circle.h-spk {
 }
 
 /* the light on each card and behind each page, in the colours of its own graph */
-.h-c-bed {
-  --g: rgba(120, 140, 200, 0.1);
+.n4 .n4-card.h-c-bed::before {
+  background:
+    radial-gradient(70% 90% at 104% 70%, rgba(70, 130, 255, 0.26), transparent 100%),
+    radial-gradient(60% 80% at 48% 0, rgba(255, 196, 110, 0.1), transparent 100%);
 }
 .h-c-energy {
   --g: rgba(40, 170, 130, 0.12);

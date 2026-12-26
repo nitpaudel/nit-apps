@@ -54,7 +54,17 @@ const stressCard = d => {
     P && P.length ? '<div class="h-in">' + graphSvg(w, h, auroraRays(P, w, h, "hac")) + axisWords(DAY_WORDS) + "</div>" : ""
   );
 };
-const STRESS_LEVELS = ["Calm", "A little", "Tense", "Very tense"];
+// Garmin's own four words for stress, each with the numbers it stands for
+const STRESS_LEVELS = [
+  ["Rest", "0 to 25", 25, "#2ee58f"],
+  ["Low", "26 to 50", 50, "#33d6c0"],
+  ["Medium", "51 to 75", 75, "#8d88ff"],
+  ["High", "76 to 100", 100, "#c06bff"],
+];
+const stressLevel = v => STRESS_LEVELS.find(s => v <= s[2]) || STRESS_LEVELS[3];
+const stressWord = v => '<span style="color:' + stressLevel(v)[3] + '">' + stressLevel(v)[0] + "</span>";
+// how long he was on each level: the band's own times, or counted from its half hours
+const stressTimes = D => D.stressSplit || STRESS_LEVELS.map(s => D.stress.filter(v => v && stressLevel(v) === s).length * 30);
 addHealthPage("stress", {
   title: "Stress",
   day(d) {
@@ -63,11 +73,16 @@ addHealthPage("stress", {
       w = pageGraphWidth(),
       h = 280,
       hi = Math.max(...V),
-      lo = Math.min(...V.filter(Boolean));
-    healthGlides.stressD = { xs: V.map((_, i) => (i + 0.5) / 48), head: i => headOf(minuteClock(i * 30), V[i] ? String(V[i]) : "Moving") };
+      lo = Math.min(...V.filter(Boolean)),
+      T = stressTimes(D);
+    healthGlides.stressD = {
+      xs: V.map((_, i) => (i + 0.5) / 48),
+      head: i => headOf(minuteClock(i * 30), V[i] ? String(V[i]) : "Moving", "", V[i] && ["Stress", stressWord(V[i])]),
+    };
     return {
       label: "Average",
       value: String(D.stressAvg),
+      side: ["Mostly", stressWord(STRESS_LEVELS[T.indexOf(Math.max(...T))][2])],
       html:
         '<div class="h-plot h-whole">' +
         glideBox("stressD", graphSvg(w, h, auroraRays(stressPoints(V, w, 48), w, h, "hap"))) +
@@ -77,7 +92,13 @@ addHealthPage("stress", {
         fourNumbers([
           ["Highest", hi, "#c06bff", minuteClock(V.indexOf(hi) * 30)],
           ["Lowest", lo, "#2ee58f", minuteClock(V.indexOf(lo) * 30)],
-        ]) + (D.stressSplit ? simpleRows(D.stressSplit.map((m, i) => [STRESS_LEVELS[i], hoursMinutesHtml(m)])) : ""),
+        ]) +
+        simpleRows(
+          T.map((m, i) => [
+            '<span style="color:' + STRESS_LEVELS[i][3] + '">' + STRESS_LEVELS[i][0] + "</span><i>" + STRESS_LEVELS[i][1] + "</i>",
+            hoursMinutesHtml(m),
+          ])
+        ),
     };
   },
   range(r) {

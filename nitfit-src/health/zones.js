@@ -62,8 +62,19 @@ const zoneWords = V =>
   '<div class="h-st h-five">' +
   ZONES.map((z, i) => '<div><span style="color:' + z[1] + '">' + z[0] + "</span><b>" + hoursMinutesHtml(V[i]) + "</b></div>").join("") +
   "</div>";
-const zoneRows = V =>
-  simpleRows(ZONES.map((z, i) => ['<span style="color:' + z[1] + '">' + z[0] + "</span>", hoursMinutesHtml(V[i])]).reverse());
+// top: how high his heart can go, then each zone says from which beat to which it is
+const zoneRows = (V, top) =>
+  simpleRows(
+    ZONES.map((z, i) => [
+      '<span style="color:' +
+        z[1] +
+        '">' +
+        z[0] +
+        "</span>" +
+        (top ? "<i>" + Math.ceil(top * (0.5 + i / 10)) + " to " + (i === 4 ? top : Math.ceil(top * (0.6 + i / 10)) - 1) + " bpm</i>" : ""),
+      hoursMinutesHtml(V[i]),
+    ]).reverse()
+  );
 const zoneSum = ds => ZONES.map((_, i) => ds.reduce((a, d) => a + (bandValue(d, r => r.day.zones && r.day.zones[i]) || 0), 0));
 const zonesCard = d => {
   if (!bandDay(d).day.zones) return "";
@@ -92,14 +103,15 @@ addHealthPage("zones", {
     return {
       label: "Heart at work",
       value: hoursMinutesHtml(zoneTime(r)),
-      html:
-        '<div class="h-plot h-whole">' +
-        graphSvg(w, 250, rock(V, w, 250).svg) +
-        '<p class="h-each">One line is ' +
-        rock(V, w, 250).each +
-        " min</p></div>",
+      html: !zoneTime(r)
+        ? ""
+        : '<div class="h-plot h-whole">' +
+          graphSvg(w, 250, rock(V, w, 250).svg) +
+          '<p class="h-each">One line is ' +
+          rock(V, w, 250).each +
+          " min</p></div>",
       below:
-        zoneRows(V) +
+        zoneRows(V, top) +
         simpleRows([
           ["Hard minutes, 7 days", weekSum(daysBefore(shiftDay(d, 1), 7), hardMinutes) + smallUnit("min")],
           top && ["Highest your heart can go", beats(top)],

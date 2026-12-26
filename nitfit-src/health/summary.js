@@ -8,8 +8,10 @@ const healthRing = (id, v, name) =>
   '" data-a="healthOpen" data-k="' +
   id +
   '"><div class="h-ring" style="--p:' +
-  between(v, 1, 100) +
-  '"><i class="t"></i><i class="a"></i><i class="s"></i><i class="e"></i><b>' +
+  Math.max(v, 1) +
+  '"><i class="t"></i><i class="a"></i><i class="s"></i>' +
+  (v > 100 ? '<i class="o"></i>' : "") + // over 100 it goes on over its own start
+  '<i class="e"></i><b>' +
   v +
   "</b></div><span>" +
   name +
@@ -76,8 +78,20 @@ const HEALTH_CARDS = [
   ["band", bandRow],
 ];
 let healthShown = {}; // what stands on the page, by name
+// a year of days takes a moment to make: a few at a time in quiet moments, so the first tap on Y is as quick as the next
+let yearReady = false;
+function readyTheYear(i) {
+  if (i > 400) return;
+  const busy = TAB !== "levels" || document.hidden || healthGlide || Date.now() - lastTouch < 400;
+  if (!busy) for (let j = 0; j < 4; j++) bandDay(shiftDay(TODAY, -i - j));
+  setTimeout(() => readyTheYear(busy ? i : i + 4), busy ? 500 : 24);
+}
 function healthTabHtml() {
   const d = newestBandDay();
+  if (!yearReady) {
+    yearReady = true;
+    setTimeout(() => readyTheYear(28), 1200);
+  }
   healthShown = {};
   return wrapHomePage(
     "n4health",
@@ -102,7 +116,29 @@ function freshenHealth() {
     el.innerHTML = healthShown[c[0]] = h;
   });
 }
-setInterval(freshenHealth, 60000);
+
+// ---------- The icon in the bar ----------
+// It lives: the ring round the heart is his energy. Full in the morning, it runs out through the day, and the heart gets a little smaller with
+// it. Without a number for energy it stays full
+let energyShown = null;
+function showEnergyOnTab() {
+  const d = bandDay(newestBandDay()),
+    e = d && energyNow(d),
+    v = e == null ? 100 : Math.round(between(e, 3, 100) / 3) * 3; // small steps: the bar makes new pictures of its icons for each one
+  if (v === energyShown || healthGlide || tabGlass.run) return;
+  energyShown = v;
+  $$("#tabs .en-r").forEach(c => c.setAttribute("stroke-dasharray", twoDigits(Math.min(59.7, (v / 100) * 59.7)) + " 99"));
+  $$("#tabs .en-h").forEach(g =>
+    g.setAttribute("transform", "translate(12 12.3) scale(" + twoDigits(0.78 + 0.22 * (v / 100)) + ") translate(-12 -12.3)")
+  );
+  $$('#tabs [data-tab="levels"]').forEach(b => (b.dataset.look = v)); // tells the glass bar that this icon changed (app/liquid-glass.js)
+}
+const lookAgain = () => {
+  freshenHealth();
+  showEnergyOnTab();
+};
+setTimeout(showEnergyOnTab, 350);
+setInterval(lookAgain, 60000);
 document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) setTimeout(freshenHealth, 1600);
+  if (!document.hidden) setTimeout(lookAgain, 1600);
 });

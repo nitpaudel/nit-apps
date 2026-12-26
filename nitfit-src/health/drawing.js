@@ -41,7 +41,8 @@ const areaUnder = (P, floor) =>
 const areaBetween = (A, B) => smoothLine(A) + smoothLine(B.slice().reverse(), "L") + "Z";
 // a calmer row of numbers: each one with a little of its neighbours. times: how often
 function calmed(V, times) {
-  for (let t = 0; t < (times || 1); t++) V = V.map((v, i) => (i && i < V.length - 1 ? (V[i - 1] + 2 * v + V[i + 1]) / 4 : v));
+  for (let t = 0; t < (times == null ? 1 : times); t++)
+    V = V.map((v, i) => (i && i < V.length - 1 ? (V[i - 1] + 2 * v + V[i + 1]) / 4 : v));
   return V;
 }
 
@@ -172,17 +173,29 @@ const headOf = (label, value, unit, right) =>
 
 // ---------- A finger along a graph ----------
 // A graph that can be read with a finger puts this in healthGlides: { xs: where each point is (0 to 1), head(i): the number over the graph }
+// Every box keeps the one it was drawn with, so a page he comes back to still reads its own days
 const healthGlides = {};
-const glideBox = (key, html) => '<div class="h-gl" data-g="' + key + '">' + html + '<i class="h-cur"></i></div>';
+let glideCount = 0;
+const glideBox = (key, html) => {
+  const id = "#" + ++glideCount;
+  healthGlides[id] = healthGlides[key];
+  delete healthGlides["#" + (glideCount - 60)];
+  return '<div class="h-gl" data-g="' + id + '">' + html + '<i class="h-cur"></i></div>';
+};
 let healthGlide = null;
 function showHealthPoint(box, i) {
   const G = healthGlides[box.dataset.g],
     hd = $("#n4in .n4-hd"),
     cur = $(".h-cur", box);
   if (!G || !hd) return;
-  if (box.__hd == null) box.__hd = hd.innerHTML;
+  const foot = G.foot && $(".h-foot", box.parentNode); // a small line under the graph that follows the finger too
+  if (box.__hd == null) {
+    box.__hd = hd.innerHTML;
+    if (foot) box.__ft = foot.innerHTML;
+  }
   box.classList.toggle("on", i != null);
   hd.innerHTML = i == null ? box.__hd : G.head(i);
+  if (foot) foot.innerHTML = i == null ? box.__ft : G.foot(i);
   if (i != null && G.xs) cur.style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
   $$("[data-i]", box).forEach(e => e.classList.toggle("sel", i != null && +e.dataset.i === i));
 }
@@ -190,7 +203,7 @@ const healthPointAt = (box, x, cy) => {
   const G = healthGlides[box.dataset.g],
     r = box.getBoundingClientRect(),
     p = (x - r.left) / r.width;
-  if (G.pick) return G.pick(x - r.left, cy - r.top); // a round graph finds its own point
+  if (G.pick) return G.pick(x - r.left, cy - r.top, healthGlide); // a round graph finds its own point
   let k = 0;
   G.xs.forEach((q, i) => {
     if (Math.abs(q - p) < Math.abs(G.xs[k] - p)) k = i;
@@ -203,13 +216,14 @@ document.addEventListener("pointerdown", e => {
   if (held && held !== box && !(e.target.closest && e.target.closest(".n4-seg"))) showHealthPoint(held, null);
   if (!box || e.button > 0 || healthGlide || !healthGlides[box.dataset.g]) return;
   const i = healthPointAt(box, e.clientX, e.clientY);
-  healthGlide = { id: e.pointerId, box, i, x: e.clientX, t: Date.now(), was: box.classList.contains("on") ? box.__i : null };
+  healthGlide = { id: e.pointerId, box, i, i0: i, dx: 0, x: e.clientX, t: Date.now(), was: box.classList.contains("on") ? box.__i : null };
   showHealthPoint(box, i);
 });
 document.addEventListener("pointermove", e => {
   const G = healthGlide;
   if (!G || G.id !== e.pointerId || !G.box.isConnected) return;
   if (Math.abs(e.clientX - G.x) > 6) G.moved = true;
+  G.dx = e.clientX - G.x;
   const i = healthPointAt(G.box, e.clientX, e.clientY);
   if (i !== G.i) showHealthPoint(G.box, (G.i = i));
 });
@@ -227,16 +241,30 @@ document.addEventListener("pointerup", endHealthGlide);
 document.addEventListener("pointercancel", endHealthGlide);
 
 // ---------- Days, weeks and months ----------
-const plainMinutes = m => (m >= 60 ? Math.floor(Math.round(m) / 60) + "h " : "") + (Math.round(m) % 60) + "m";
+const plainMinutes = m => {
+  m = Math.round(m);
+  return (m >= 60 ? Math.floor(m / 60) + "h" : "") + (m % 60 || !m ? (m >= 60 ? " " : "") + (m % 60) + "m" : "");
+};
 const shortDay = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()];
 const dayName = d => (d === TODAY ? "Today" : d === shiftDay(TODAY, -1) ? "Yesterday" : shortDay(d));
-// the days of a range in the pieces its graph shows, with where each piece stands and the words under it
-const healthWeeks = () => [3, 2, 1, 0].map(k => [...Array(7)].map((_, i) => shiftDay(TODAY, i - 6 - k * 7)));
-// the week is the last seven days, so it is never empty on a Sunday morning
-const healthWeek = () => {
-  const d = newestBandDay();
-  return [...Array(7)].map((_, i) => shiftDay(d, i - 6));
+// A week or a month that was opened from a row: PAGE.per is "W" or "M", PAGE.at the last day of the week or the first of the month.
+// Without it a week is the last seven days (never empty on a Sunday morning) and a month the last four weeks
+const onHealthPage = () => !!PAGE && /^n4b_/.test(PAGE.kind || "") && !!HEALTH_PAGES[PAGE.kind.slice(4)];
+const periodAt = r => (onHealthPage() && PAGE.per === r && PAGE.at) || null;
+const weekUpTo = d => [...Array(7)].map((_, i) => shiftDay(d, i - 6));
+const daysOfMonth = a => {
+  const m = dateOf(a);
+  return [...Array(new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate())].map((_, j) => shiftDay(a, j));
 };
+const healthWeek = () => weekUpTo(periodAt("W") || newestBandDay());
+// the weeks of a month: seven days each, the last one is what is left
+const healthWeeks = () => {
+  const at = periodAt("M");
+  if (!at) return [3, 2, 1, 0].map(k => weekUpTo(shiftDay(TODAY, -k * 7)));
+  const D = daysOfMonth(at);
+  return [0, 7, 14, 21, 28].map(k => D.slice(k, k + 7)).filter(q => q.length);
+};
+// the days of a range in the pieces its graph shows, with where each piece stands and the words under it
 function rangePieces(r) {
   if (r === "W") {
     const D = healthWeek();
@@ -249,9 +277,20 @@ function rangePieces(r) {
     };
   }
   if (r === "M") {
-    // four whole weeks, each with its middle day under it
     const W = healthWeeks(),
-      D = W.flat();
+      D = W.flat(),
+      n = D.length;
+    if (periodAt("M"))
+      return {
+        g: D.map(d => [d]),
+        xs: D.map((_, i) => (i + 0.5) / n),
+        end: 1,
+        lines: [0, 7, 14, 21, 28].map(k => k / n).concat([1]),
+        words: [1, 8, 15, 22, 29]
+          .filter(k => k <= n)
+          .map(k => [(k - 0.5) / n, k === 1 ? "1 " + MONTHS_SHORT[dateOf(D[0]).getMonth()] : String(k)]),
+      };
+    // four whole weeks, each with its middle day under it
     return {
       g: D.map(d => [d]),
       xs: D.map((_, i) => (i + 0.5) / 28),
@@ -317,13 +356,22 @@ const pieceName = (q, r) =>
 
 // the rows under a graph: every day of the week, the weeks of the month, the months of the year. text(days): what stands on the right
 function pieceRows(id, r, text) {
+  // go: what the row opens, a day or [W or M, where it stands]
   const row = (name, ds, go) => {
     const t = text(ds.filter(d => d <= TODAY));
-    if (!t) return "";
-    const h = '<div class="n4-m"><b>' + name + "</b></div><em>" + t + "</em>";
-    return go
-      ? '<button class="n4-li h-li" data-a="healthDay" data-k="' + id + '" data-d="' + go + '">' + h + ROW_ARROW + "</button>"
-      : '<div class="n4-li h-li">' + h + "</div>";
+    return t
+      ? '<button class="n4-li h-li" data-a="' +
+          (Array.isArray(go) ? 'healthSpan" data-r="' + go[0] + '" data-d="' + go[1] : 'healthDay" data-d="' + go) +
+          '" data-k="' +
+          id +
+          '"><div class="n4-m"><b>' +
+          name +
+          "</b></div><em>" +
+          t +
+          "</em>" +
+          ROW_ARROW +
+          "</button>"
+      : "";
   };
   let L;
   if (r === "W")
@@ -331,48 +379,219 @@ function pieceRows(id, r, text) {
       .filter(d => d <= TODAY)
       .reverse()
       .map(d => row(d === TODAY ? "Today" : WEEKDAY_NAMES[dateOf(d).getDay()], [d], d));
-  else if (r === "M") L = healthWeeks().map((ds, i) => row("Week " + (i + 1), ds));
+  else if (r === "M") L = healthWeeks().map((ds, i) => row("Week " + (i + 1), ds, ["W", shiftDay(ds[0], 6)]));
   else {
     const T = dateOf(TODAY);
     L = [...Array(r === "Y" ? 12 : 6)].map((_, i) => {
-      const a = new Date(T.getFullYear(), T.getMonth() - i, 1, 12),
-        ds = [...Array(new Date(a.getFullYear(), a.getMonth() + 1, 0).getDate())].map((_, j) => shiftDay(dstr(a), j));
-      return row(MONTHS[a.getMonth()], ds);
+      const a = dstr(new Date(T.getFullYear(), T.getMonth() - i, 1, 12));
+      return row(MONTHS[dateOf(a).getMonth()], daysOfMonth(a), ["M", a]);
     });
   }
   return L.join("") ? '<div class="n4-list h-rows">' + L.join("") + "</div>" : "";
 }
-ACT.healthDay = el => {
+// A row opens its day, week or month as a page of its own, so back always goes one step: day, week, month, Summary
+function openHealthSpan(el, r, more) {
   const k = "n4b_" + el.dataset.k,
-    st = graphState(k);
+    st = graphState(k),
+    r0 = st.r;
   haptic();
-  st.r = "D";
-  if (PAGE && PAGE.kind === k) {
-    PAGE.day = el.dataset.d;
-    $("#page").scrollTop = 0;
-    return redrawGraph();
+  st.r = r;
+  openPage(Object.assign({ kind: k, _r0: r0 }, more));
+}
+ACT.healthDay = el => openHealthSpan(el, "D", { day: el.dataset.d });
+ACT.healthSpan = el => openHealthSpan(el, el.dataset.r, { per: el.dataset.r, at: el.dataset.d });
+const plainRangeTap = ACT.n4r;
+ACT.n4r = el => {
+  if (onHealthPage() && graphState(PAGE.kind).r !== el.dataset.r) {
+    // the switch always shows the newest week or month
+    PAGE.per = PAGE.at = null;
+    fillBandPage(PAGE.kind);
   }
-  openPage({ kind: k, day: el.dataset.d });
+  plainRangeTap(el);
 };
 
-// ---------- The day over a graph, with a step back and on ----------
+// ---------- The day, week or month over a graph, with a step back and on ----------
 const STEP_ICON =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-function dayStepper(id, d) {
+// what stands n steps on: the change of PAGE, or null where nothing is
+function healthNeighbour(n) {
+  if (!onHealthPage()) return null;
+  const r = graphState(PAGE.kind).r,
+    at = periodAt(r);
+  if (r === "D") {
+    const d = shiftDay(PAGE.day || newestBandDay(), n);
+    return bandDay(d) ? { day: d } : null;
+  }
+  if (!at) return null;
+  const T = dateOf(at),
+    to = r === "W" ? shiftDay(at, n * 7) : dstr(new Date(T.getFullYear(), T.getMonth() + n, 1, 12)),
+    ds = r === "W" ? weekUpTo(to) : daysOfMonth(to);
+  return ds.some(d => d <= TODAY && bandDay(d)) ? { at: to } : null;
+}
+function periodStepper(r) {
+  const at = periodAt(r);
+  if (r !== "D" && !at) return "";
   const step = (n, w) =>
-    '<button data-a="healthDay" data-k="' +
-    id +
-    '" data-d="' +
-    shiftDay(d, n) +
+    '<button data-a="healthStep" data-n="' +
+    n +
     '" aria-label="' +
     w +
     '"' +
-    (bandDay(shiftDay(d, n)) ? "" : " disabled") +
+    (healthNeighbour(n) ? "" : " disabled") +
     ">" +
     STEP_ICON +
     "</button>";
-  return '<div class="h-day">' + step(-1, "The day before") + "<b>" + dayName(d) + "</b>" + step(1, "The next day") + "</div>";
+  return (
+    '<div class="h-day">' +
+    step(-1, "Before") +
+    "<b>" +
+    (r === "D"
+      ? dayName(PAGE.day || newestBandDay())
+      : r === "W"
+        ? pieceName(weekUpTo(at), "")
+        : MONTHS[dateOf(at).getMonth()] + " " + dateOf(at).getFullYear()) +
+    "</b>" +
+    step(1, "After") +
+    "</div>"
+  );
 }
+// The page beside this one, ready to come in. Its colours get names of their own, or it would borrow those of the page it stands beside
+let sideCount = 0;
+function sidePage(n) {
+  const to = healthNeighbour(n),
+    box = $("#n4in"),
+    k = PAGE.kind,
+    was = { day: PAGE.day, at: PAGE.at };
+  if (!to || !box) return null;
+  Object.assign(PAGE, to);
+  fillBandPage(k);
+  const names = new Set(),
+    more = "s" + (++sideCount % 9),
+    h = graphPageBody(k)
+      .replace(/url\(#([\w-]+)\)/g, (_, id) => (names.add(id), "url(#" + id + more + ")"))
+      .replace(/ id="([\w-]+)"/g, (t, id) => (names.has(id) ? ' id="' + id + more + '"' : t));
+  Object.assign(PAGE, was);
+  fillBandPage(k);
+  const el = document.createElement("div");
+  el.className = "h-next";
+  el.innerHTML = h;
+  el.style.top = box.offsetTop + "px";
+  el.style.transform = "translateX(" + n * 100 + "%)";
+  box.after(el);
+  wakeHealthPage(el);
+  return { n, el, to, box, page: PAGE };
+}
+let daySlide = null; // { n, el, to, box } while two pages stand side by side
+const moveSlide = (S, x, how) => {
+  S.box.style.transition = S.el.style.transition = how ? "transform " + how : "none";
+  S.box.style.transform = x ? "translateX(" + x + "px)" : "";
+  S.el.style.transform = "translateX(calc(" + S.n * 100 + "% + " + x + "px))";
+};
+function endSlide(S, go) {
+  if (S.done) return;
+  S.done = true;
+  if (daySlide === S) daySlide = null;
+  clearTimeout(S.timer);
+  S.box.style.transition = S.box.style.transform = "";
+  if (go && S.box.isConnected && PAGE === S.page) {
+    Object.assign(PAGE, S.to);
+    fillBandPage(PAGE.kind);
+    S.box.textContent = "";
+    S.box._n4b = null;
+    while (S.el.firstChild) S.box.appendChild(S.el.firstChild);
+  }
+  S.el.remove();
+}
+// lets the two pages glide to their place: on to the next one, or back
+function finishSlide(S, go, quick) {
+  const w = S.box.clientWidth,
+    ms = wantsNoMotion() ? 0 : quick ? 260 : 340;
+  if (go) haptic();
+  if (!ms) return endSlide(S, go);
+  moveSlide(S, go ? -S.n * w : 0, ms + "ms cubic-bezier(.22,.8,.3,1)");
+  S.timer = setTimeout(() => endSlide(S, go), ms + 20);
+}
+function healthStep(n, quick) {
+  if (daySlide) endSlide(daySlide, daySlide.go);
+  const S = sidePage(n);
+  if (!S) return;
+  daySlide = S;
+  S.go = true;
+  void S.el.offsetWidth;
+  finishSlide(S, true, quick);
+}
+ACT.healthStep = el => healthStep(+el.dataset.n);
+
+// ---------- Swipes ----------
+// From the left edge a page goes back (home/score-page.js). Anywhere else on a page with a step over it, the day follows the finger: to the
+// right is the day before, to the left the next one. A finger on a graph reads it; only a quick flick over it turns the day.
+let dayDrag = null;
+const EDGE = 24;
+const swipesDays = () => onHealthPage() && !!$("#n4in > .h-day");
+document.addEventListener(
+  "touchstart",
+  e => {
+    dayDrag = null;
+    const t = e.touches[0],
+      on = q => e.target.closest && e.target.closest(q);
+    if (!t || e.touches.length > 1 || t.clientX < EDGE || !swipesDays() || on(".n4-seg,.h-turn,.n4-nav")) return;
+    dayDrag = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0, graph: !!on(".h-gl") };
+  },
+  { passive: true }
+);
+document.addEventListener(
+  "touchmove",
+  e => {
+    const D = dayDrag,
+      t = e.touches[0];
+    if (!D || !t) return;
+    const dx = t.clientX - D.x,
+      dy = t.clientY - D.y;
+    D.dx = dx;
+    if (D.graph) return;
+    if (!D.on) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return (dayDrag = null); // scrolling
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      D.on = true;
+      D.x += Math.sign(dx) * 10; // it starts from where it stands, without a jump
+      if (daySlide) endSlide(daySlide, daySlide.go);
+    }
+    e.preventDefault();
+    const x = t.clientX - D.x,
+      n = x > 0 ? -1 : 1;
+    if (!D.S || (D.S.n && D.S.n !== n)) {
+      if (D.S && D.S.el) endSlide(D.S, false);
+      D.S = sidePage(n) || { n, none: true };
+    }
+    if (D.S.none)
+      $("#n4in").style.transform = "translateX(" + twoDigits(x * 0.2) + "px)"; // nothing there: it only gives a little
+    else moveSlide((daySlide = D.S), x);
+  },
+  { passive: false }
+);
+const endDayDrag = e => {
+  const D = dayDrag;
+  dayDrag = null;
+  if (!D) return;
+  const quick = Date.now() - D.t < 260 && Math.abs(D.dx) > 46;
+  if (D.graph) {
+    if (quick && Math.abs(D.dx) > 64 && e.type === "touchend") healthStep(D.dx > 0 ? -1 : 1, true);
+    return;
+  }
+  if (!D.on) return;
+  const box = $("#n4in");
+  if (D.S && !D.S.none) {
+    const x = D.dx * D.S.n < 0 ? Math.abs(D.dx) : 0;
+    D.S.go = e.type === "touchend" && (quick || x > box.clientWidth * 0.3) && x > 0;
+    finishSlide(D.S, D.S.go, quick);
+  } else if (box) {
+    box.style.transition = "transform .3s cubic-bezier(.22,.8,.3,1)";
+    box.style.transform = "";
+    setTimeout(() => (box.style.transition = ""), 320);
+  }
+};
+document.addEventListener("touchend", endDayDrag, { passive: true });
+document.addEventListener("touchcancel", endDayDrag, { passive: true });
 
 // ---------- The pages ----------
 // HEALTH_PAGES[id] = { title, day(d): the graph of one day, range(r): the graph of W M 6M Y }. Each gives { label, value, unit, side, html, below }
@@ -383,18 +602,32 @@ function addHealthPage(id, P) {
     def: "D",
     dayR: d => healthRange(id, "D", d),
     dayBelow: d => healthRange(id, "D", d).below,
-    top: r => (r === "D" ? dayStepper(id, (PAGE && PAGE.day) || newestBandDay()) : ""),
+    top: periodStepper,
   });
 }
 const healthRange = (id, r, d) => {
   const P = HEALTH_PAGES[id];
   return Object.assign({ kind: "html", unit: "" }, r === "D" ? P.day(d || newestBandDay()) : P.range(r));
 };
+// Drawings that live (a mountain he can turn, a ring that runs round) put their start here by the class of their box. They start once
+// they stand on a page
+const HEALTH_LIVE = {};
+function wakeHealthPage(root) {
+  if (!root) return;
+  Object.keys(HEALTH_LIVE).forEach(c =>
+    $$("." + c, root).forEach(el => {
+      if (el.__awake) return;
+      el.__awake = true;
+      HEALTH_LIVE[c](el);
+    })
+  );
+}
 // each range is worked out when it is opened
 function fillBandPage(k) {
   const id = k.slice(4),
     i = HOME_PAGES[k].i;
   if (!HEALTH_PAGES[id]) return;
+  requestAnimationFrame(() => wakeHealthPage($("#page")));
   i.ranges = {};
   i.below = {};
   ["D", "W", "M", "6M", "Y"].forEach(r => {
@@ -442,7 +675,7 @@ function measureRange(id, r, M) {
     keep = V.map((_, i) => i).filter(i => V[i] != null),
     L = calmed(
       keep.map(i => V[i]),
-      M.calm && r !== "W" && !P.months ? (r === "Y" ? 2 : 1) : 0
+      r === "W" || M.grows ? 0 : M.calm && r === "Y" && !P.months ? 2 : 1 // a week, and everything that adds up, stands exactly as it is
     ),
     also = M.also ? keep.map(i => M.also(P.g[i])).filter(v => v != null) : [],
     lo = Math.min(...L, ...also),

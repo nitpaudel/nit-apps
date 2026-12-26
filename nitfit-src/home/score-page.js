@@ -482,8 +482,9 @@ document.addEventListener(
       !PAGE.kind ||
       !(PAGE.kind.startsWith("n4") || PAGE.kind === "wlog") ||
       PAGE.kind === "n4score" ||
+      (t.clientX >= EDGE && swipesDays()) || // there a swipe turns the day (health/drawing.js)
       $("#n4cal") ||
-      (e.target.closest && e.target.closest(".n4-seg,.n4-gl,.h-gl,.n4-wrl,#n4wks"))
+      (e.target.closest && e.target.closest(".n4-seg,.n4-gl,.h-gl,.h-turn,.n4-wrl,#n4wks"))
     )
       return;
     backSwipeX = t.clientX;

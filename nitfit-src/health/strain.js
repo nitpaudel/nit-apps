@@ -5,75 +5,131 @@ const STRAIN_PARTS = [
   ["heart", "Heart, rest of the day", "#ff5a66"],
   ["steps", "Steps", "#3ddc97"],
 ];
-function strainRing(r, size) {
-  const P = effortParts(r),
-    sum = STRAIN_PARTS.reduce((a, p) => a + P[p[0]], 0) || 1,
-    s = strainOf(r),
-    t = size * 0.13,
+// The ring of one day. A day over 100 goes on over its own start, like a second lap. arcs: [from, how much, colour], 1 is once round.
+// upTo: how far it has run
+function strainRingBody(arcs, size, upTo) {
+  const t = size * 0.13,
     R = (size - t) / 2,
     c = size / 2,
-    C = 2 * Math.PI * R;
-  let from = 0;
-  const arcs = STRAIN_PARTS.map(p => {
-    const part = ((P[p[0]] / sum) * s) / 100,
-      a = from;
-    from += part;
-    return { a, part, col: p[2] };
-  }).filter(x => x.part > 0.004);
-  return graphSvg(
-    size,
-    size,
-    '<circle cx="' +
+    C = 2 * Math.PI * R,
+    ring = (from, part, col) =>
+      '<circle cx="' +
       c +
       '" cy="' +
       c +
       '" r="' +
       twoDigits(R) +
-      '" fill="none" stroke="#2b2412" stroke-width="' +
+      '" fill="none" stroke="' +
+      col +
+      '" stroke-width="' +
       twoDigits(t) +
-      '"/>' +
+      '" stroke-linecap="round" stroke-dasharray="' +
+      twoDigits(Math.max(0.1, part * C)) +
+      " " +
+      twoDigits(C) +
+      '" transform="rotate(' +
+      twoDigits(from * 360 - 90) +
+      " " +
+      c +
+      " " +
+      c +
+      ')"/>',
+    // the pieces between two points of the way, the last one first, so every round end lies over the next piece
+    lap = (a, b) =>
       arcs
-        .slice()
+        .map(x => [Math.max(x[0], a), Math.min(x[0] + x[1], b, upTo), x[2]])
+        .filter(x => x[1] > x[0])
         .reverse()
-        .map(
-          x =>
-            '<circle cx="' +
-            c +
-            '" cy="' +
-            c +
-            '" r="' +
-            twoDigits(R) +
-            '" fill="none" stroke="' +
-            x.col +
-            '" stroke-width="' +
-            twoDigits(t) +
-            '" stroke-linecap="round" stroke-dasharray="' +
-            twoDigits(Math.max(0.1, x.part * C)) +
-            " " +
-            twoDigits(C) +
-            '" transform="rotate(' +
-            twoDigits(x.a * 360 - 90) +
-            " " +
-            c +
-            " " +
-            c +
-            ')"/>'
-        )
-        .join("")
+        .map(x => ring(x[0], x[1] - x[0], x[2]))
+        .join(""),
+    all = Math.min(upTo, arcs.length ? arcs[arcs.length - 1][0] + arcs[arcs.length - 1][1] : 0),
+    ahead = (all + 0.016) * 2 * Math.PI; // the shadow lies a little in front of the tip
+  return (
+    '<circle cx="' +
+    c +
+    '" cy="' +
+    c +
+    '" r="' +
+    twoDigits(R) +
+    '" fill="none" stroke="#2b2412" stroke-width="' +
+    twoDigits(t) +
+    '"/>' +
+    lap(0, 1) +
+    (all > 0.95
+      ? '<defs><radialGradient id="hrt"><stop offset=".45" stop-opacity=".62"/><stop offset="1" stop-opacity="0"/></radialGradient><clipPath id="hrc"><path clip-rule="evenodd" d="M0 ' +
+        c +
+        "a" +
+        [c, c, 0, 1, 0, size, 0].join(" ") +
+        "a" +
+        [c, c, 0, 1, 0, -size, 0].join(" ") +
+        "M" +
+        twoDigits(t) +
+        " " +
+        c +
+        "a" +
+        [c - t, c - t, 0, 1, 0, size - 2 * t, 0].map(twoDigits).join(" ") +
+        "a" +
+        [c - t, c - t, 0, 1, 0, 2 * t - size, 0].map(twoDigits).join(" ") +
+        '"/></clipPath></defs><g clip-path="url(#hrc)"><circle cx="' +
+        twoDigits(c + Math.sin(ahead) * R) +
+        '" cy="' +
+        twoDigits(c - Math.cos(ahead) * R) +
+        '" r="' +
+        twoDigits(t * 0.74) +
+        '" fill="url(#hrt)"/></g>'
+      : "") +
+    lap(1, 9)
   );
 }
+function strainRing(r, size) {
+  const P = effortParts(r),
+    sum = STRAIN_PARTS.reduce((a, p) => a + P[p[0]], 0) || 1,
+    s = strainOf(r) / 100;
+  let from = 0;
+  const arcs = STRAIN_PARTS.map(p => {
+    const part = (P[p[0]] / sum) * s,
+      a = from;
+    from += part;
+    return [a, part, p[2]];
+  }).filter(x => x[1] > 0.004);
+  return (
+    '<div class="h-lap" data-size="' +
+    size +
+    '" data-arcs="' +
+    arcs.map(a => a.join(",")).join(";") +
+    '">' +
+    graphSvg(size, size, strainRingBody(arcs, size, wantsNoMotion() ? 9 : 0.001)) +
+    "</div>"
+  );
+}
+// it runs round once, when the page has come to rest
+HEALTH_LIVE["h-lap"] = box => {
+  const svg = $("svg", box),
+    size = +box.dataset.size,
+    arcs = box.dataset.arcs.split(";").map(a => a.split(",").map((v, i) => (i < 2 ? +v : v))),
+    end = arcs[arcs.length - 1],
+    all = end[0] + end[1],
+    draw = v => (svg.innerHTML = strainRingBody(arcs, size, v)),
+    ms = 700 + 500 * all;
+  if (wantsNoMotion() || !(all > 0)) return draw(9);
+  let t0 = performance.now() + Math.max(60, 380 - (Date.now() - ($("#page").__slideAt || 0)));
+  const step = now => {
+    const f = between((now - t0) / ms, 0, 1);
+    draw(f < 1 ? Math.max(0.001, all * (1 - Math.pow(1 - f, 3))) : 9);
+    if (f < 1 && box.isConnected) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+};
 const strainDay = r => strainOf(r);
 addHealthPage("strain", {
   title: "Strain",
   day(d) {
     const r = bandDay(d),
       P = effortParts(r),
-      own = r.own && r.own.strain,
       left = restLeft(d);
     return {
       label: "Strain",
       value: String(strainOf(r)),
-      side: own != null && bandName() && ["In the " + bandName() + " app", own.toFixed(1) + "<q>of</q>" + r.own.strainMax],
       html: '<div class="h-plot h-round">' + strainRing(r, 250) + "</div>",
       below:
         simpleRows(
@@ -102,6 +158,7 @@ addHealthPage("strain", {
       tall = r === "W" ? 220 : r === "Y" ? 62 : 84,
       h = tall + step * (R.length - 1) + 8,
       most = r === "W" || r === "M" ? 7 : 31,
+      top = r === "W" ? Math.max(100, ...days.map(d => (d <= TODAY && bandValue(d, strainDay)) || 0)) : 100,
       key = "strain" + r,
       flat = [],
       calm = r === "Y" ? 2 : r === "6M" ? 1 : 0,
@@ -113,9 +170,9 @@ addHealthPage("strain", {
           const v = d <= TODAY ? bandValue(d, strainDay) : null;
           if (v == null) return;
           const x = ((j + 0.5) / most) * w;
-          flat.push({ d, v, x, base, y: base - 4 - (v / 100) * (tall - 10) });
+          flat.push({ d, v, x, base, y: base - 4 - (v / top) * (tall - 10) });
           if (most === 7) P.push([x - half, base - 3]);
-          P.push([x, base - 4 - (v / 100) * (tall - 10)]);
+          P.push([x, base - 4 - (v / top) * (tall - 10)]);
         });
         if (calm)
           calmed(

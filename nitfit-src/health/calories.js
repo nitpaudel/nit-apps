@@ -66,20 +66,88 @@ const kcalCard = d => {
       "</div>"
   );
 };
+// one flame: its foot is at x, y, H is its height. half: how wide it is
+function flamePath(x, y, H, half, size, lean) {
+  const q = (a, k) => twoDigits(x + a * size) + " " + twoDigits(y - H * k * size);
+  return (
+    "M" +
+    [q(0, 0) + "C" + q(-half * 1.75, 0.1), q(-half * 0.95, 0.52), q(lean, 1)].join(" ") +
+    "C" +
+    [q(lean * 0.4 + half * 0.35, 0.62), q(half * 1.8, 0.3), q(0, 0)].join(" ") +
+    "Z"
+  );
+}
+const FLAME = key =>
+  '<linearGradient id="' +
+  key +
+  '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".45" stop-color="' +
+  FIRE +
+  '"/><stop offset=".72" stop-color="#ffc04a"/><stop offset="1" stop-color="#e8304a"/></linearGradient>';
+// the hours of a day: embers glow all day long, and in every hour he moved a flame stands on them, as high as what it burned
+function hourFlames(V, w, h, key) {
+  const s = w / 24,
+    y = h - 3,
+    top = Math.max(150, ...V);
+  return (
+    "<defs>" +
+    FLAME(key) +
+    '</defs><path d="M0 ' +
+    y +
+    "H" +
+    twoDigits(Math.max(2, (V.length / 24) * w)) +
+    '" stroke="' +
+    EMBER +
+    '" stroke-width="2.5" stroke-linecap="round"/>' +
+    V.map((v, i) => {
+      const H = Math.sqrt(v / top) * (h - 12);
+      return v < 8
+        ? ""
+        : '<path data-i="' +
+            i +
+            '" d="' +
+            flamePath((i + 0.5) * s, y - 2, H, Math.min(s * 0.36, 2.5 + H * 0.06), 1, s * 0.16 * Math.sin(i * 2.1 + 0.8)) +
+            '" fill="' +
+            FIRE +
+            '" fill-opacity=".1" stroke="url(#' +
+            key +
+            ')" stroke-width="1.5" stroke-linejoin="round"/>';
+    }).join("")
+  );
+}
 addHealthPage("kcal", {
   title: "Calories",
   day(d) {
     const D = bandDay(d).day,
-      u = usualKcal(d);
+      u = usualKcal(d),
+      w = pageGraphWidth(),
+      hour = i => minuteClock(i * 60) + " to " + minuteClock(i * 60 + 60);
+    if (D.burn)
+      healthGlides.kcalD = {
+        xs: D.burn.map((_, i) => (i + 0.5) / 24),
+        head: i => headOf(hour(i), D.burn[i] < 8 ? "At rest" : settingNumber(D.burn[i]), D.burn[i] < 8 ? "" : "by moving"),
+      };
     return {
       label: d === TODAY ? "Burned so far" : "Burned",
       value: settingNumber(D.kcal),
-      side: D.active != null && ["By moving", '<span style="color:' + FIRE + '">' + settingNumber(D.active) + "</span>"],
-      html: '<div class="h-plot h-round">' + burnCoil(D.kcal, D.active, u, Math.min(300, pageGraphWidth()), "hcp") + "</div>",
-      below: simpleRows([
-        D.active != null && ["By just being alive", settingNumber(D.kcal - D.active)],
-        u && ["Usual whole day", settingNumber(Math.round(u))],
-      ]),
+      html: '<div class="h-plot h-round">' + burnCoil(D.kcal, D.active, u, Math.min(286, w), "hcp") + "</div>",
+      // the three colours of the coil by name, then the hours in which he burned it
+      below:
+        '<div class="h-st h-coil">' +
+        [
+          D.active != null && ["At rest", EMBER, D.kcal - D.active],
+          D.active != null && ["Moving", FIRE, D.active],
+          u && ["Usual day", "#8a4a56", Math.round(u)],
+        ]
+          .filter(Boolean)
+          .map(x => '<div><span style="color:' + x[1] + '">' + x[0] + "</span><b>" + settingNumber(x[2]) + "</b></div>")
+          .join("") +
+        "</div>" +
+        (D.burn
+          ? '<div class="h-plot h-whole">' +
+            glideBox("kcalD", graphSvg(w, 130, hourFlames(D.burn, w, 130, "hch"))) +
+            axisWords(DAY_WORDS) +
+            "</div>"
+          : ""),
     };
   },
   // many days: a row of thin candles. The stick is what he burned at rest, the flame on it what moving burned
@@ -102,11 +170,8 @@ addHealthPage("kcal", {
       draw(P, F) {
         const half = Math.min(9, (F.w / Math.max(7, P.length)) * 0.3);
         return (
-          '<defs><linearGradient id="' +
-          F.key +
-          '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".45" stop-color="' +
-          FIRE +
-          '"/><stop offset=".72" stop-color="#ffc04a"/><stop offset="1" stop-color="#e8304a"/></linearGradient>' +
+          "<defs>" +
+          FLAME(F.key) +
           upDownColour(F.key + "s", F.h, [
             [0, EMBER],
             [F.h * 0.55, EMBER],
@@ -117,23 +182,19 @@ addHealthPage("kcal", {
             const rest = atRest(p.ds),
               foot = rest == null ? p.y : F.y(rest),
               H = foot - p.y,
-              lean = half * 0.5 * Math.sin(i * 2.1 + 0.8),
-              flame = (size, more) => {
-                const q = (x, k) => twoDigits(p.x + x * size) + " " + twoDigits(foot - 2 - (H - 2) * k * size);
-                return (
-                  '<path d="M' +
-                  [q(0, 0) + "C" + q(-half * 1.75, 0.1), q(-half * 0.95, 0.52), q(lean, 1)].join(" ") +
-                  "C" +
-                  [q(lean * 0.4 + half * 0.35, 0.62), q(half * 1.8, 0.3), q(0, 0)].join(" ") +
-                  'Z" fill="' +
-                  FIRE +
-                  '" fill-opacity=".07" stroke="url(#' +
-                  F.key +
-                  ')" stroke-width="1.5" stroke-linejoin="round" ' +
-                  more +
-                  "/>"
-                );
-              };
+              // a small flame is slim, a big one fills its place
+              wide = half * between(0.72 + H / 260, 0.72, 1.35),
+              lean = wide * 0.5 * Math.sin(i * 2.1 + 0.8),
+              flame = (size, more) =>
+                '<path d="' +
+                flamePath(p.x, foot - 2, H - 2, wide, size, lean) +
+                '" fill="' +
+                FIRE +
+                '" fill-opacity=".07" stroke="url(#' +
+                F.key +
+                ')" stroke-width="1.5" stroke-linejoin="round" ' +
+                more +
+                "/>";
             return (
               '<g data-i="' +
               i +

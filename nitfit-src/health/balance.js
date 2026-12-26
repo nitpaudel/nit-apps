@@ -124,8 +124,8 @@ addHealthPage("load", {
       w = pageGraphWidth(),
       P = effortParts(bandDay(d));
     return {
-      label: "Against your usual week",
-      value: signed(againstWeek(a, b)),
+      label: againstWeek(a, b) < 0 ? "Less than your usual week" : "More than your usual week",
+      value: String(Math.abs(againstWeek(a, b))),
       unit: "%",
       html: '<div class="h-plot h-whole">' + graphSvg(w, 230, seesaw(a, b, w, 230, "hsp2")) + BALANCE_WORDS + "</div>",
       below: simpleRows([

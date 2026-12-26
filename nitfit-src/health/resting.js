@@ -31,7 +31,7 @@ function restRound(id, r) {
     keep = V.map((_, i) => i).filter(i => V[i] != null),
     L = calmed(
       keep.map(i => V[i]),
-      r === "Y" ? 6 : r === "6M" ? 2 : 0
+      r === "Y" ? 6 : r === "6M" ? 2 : r === "M" ? 1 : 0
     ),
     mid = meanOf(L),
     far = Math.max(1.2, ...L.map(v => Math.abs(v - mid))),

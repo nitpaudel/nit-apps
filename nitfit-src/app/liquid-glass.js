@@ -466,7 +466,7 @@ function tabGlassSignature() {
       .map(b => {
         const i = b.querySelector(".tic"),
           l = b.querySelector(".tlb");
-        return [b.offsetLeft, b.offsetWidth, i.offsetTop, i.offsetLeft, l.offsetTop, l.offsetHeight].join(",");
+        return [b.offsetLeft, b.offsetWidth, i.offsetTop, i.offsetLeft, l.offsetTop, l.offsetHeight, b.dataset.look].join(",");
       })
       .join("|") +
     "|" +

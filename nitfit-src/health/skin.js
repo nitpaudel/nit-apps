@@ -116,7 +116,7 @@ addHealthPage("skin", {
         heatThreads(
           calmed(
             P.map(p => p.v),
-            r === "Y" || r === "6M" ? 1 : 0
+            r === "W" ? 0 : 1
           ).map((v, i) => [P[i].x, v]),
           F.w,
           F.h

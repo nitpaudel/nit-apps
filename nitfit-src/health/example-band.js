@@ -12,7 +12,8 @@ const slowWave = (n, len, seed) =>
   Math.sin((n / (len * 2.83)) * 2 * Math.PI + seed * 1.7) * 0.4 +
   Math.sin((n / (len * 0.61)) * 2 * Math.PI + seed * 3.1) * 0.2;
 
-// the stages of a night: about 90 minutes a round, deep sleep early, REM late. Gives [stage, start, minutes], in minutes from falling into bed
+// the stages of a night: about 90 minutes a round, deep sleep early, REM late. Nobody wakes up straight out of deep sleep, so there is
+// always light sleep in between. Gives [stage, start, minutes], in minutes from falling into bed
 function exampleStages(R, inBed, fall) {
   const L = [["awake", 0, fall]];
   let t = fall,
@@ -28,12 +29,17 @@ function exampleStages(R, inBed, fall) {
   while (t < inBed) {
     put("light", 14 + R() * 16);
     if (round < 4) put("deep", [38, 27, 14, 6][round] * (0.75 + R() * 0.5));
-    if (R() < 0.45) put("awake", 1 + R() * 3);
-    put("light", 18 + R() * 20);
+    const woke = R() < 0.45 ? 1 + R() * 3 : 0,
+      light = 18 + R() * 20;
+    put("light", light * 0.45);
+    if (woke) put("awake", woke);
+    put("light", light * 0.55);
     put("rem", [9, 17, 25, 31, 33][Math.min(4, round)] * (0.75 + R() * 0.5));
     if (R() < 0.4) put("awake", 1 + R() * (R() < 0.25 ? 14 : 4));
     round++;
   }
+  const last = L[L.length - 1];
+  if (last[0] === "deep") last[0] = "light"; // he gets up out of light sleep
   return L;
 }
 
@@ -111,6 +117,7 @@ function exampleNight(d) {
     wakes: wakes.length,
     longWakes: wakes.filter(s => s[2] >= 5).length,
     nap: R() < 0.13 ? 20 + Math.round(R() * 35) : 0,
+    napAt: 13 + ((n * 7) % 9) / 6, // after lunch
     hrvDeep: hrv + 7 + Math.round(R() * 4),
     brBy: { deep: br - 0.5, rem: br + 0.6, light: br },
     temp: Math.round((slowWave(n, 23, 4) * 0.22 + (R() - 0.5) * 0.3 + (bad ? 0.35 : 0)) * 10) / 10,
@@ -193,6 +200,22 @@ function exampleQuarters(hours, now, d) {
   });
 }
 
+// the calories by moving, hour by hour: from the steps, and what a workout took on top. Together exactly the number of the day
+function exampleBurn(active, hours, W, now) {
+  const L = hours
+      .map(
+        (s, h) =>
+          s * 0.042 +
+          2 +
+          (W ? (between(Math.min(W.at + W.min, h * 60 + 60) - Math.max(W.at, h * 60), 0, 60) / 60) * 420 * ((W.avg - 80) / 50) : 0)
+      )
+      .slice(0, Math.ceil(now / 60)),
+    all = L.reduce((a, b) => a + b, 0) || 1,
+    V = L.map(v => Math.floor((v / all) * active));
+  V[V.indexOf(Math.max(...V))] += active - V.reduce((a, b) => a + b, 0);
+  return V;
+}
+
 const EXAMPLE_MAX_HEART = 196;
 function exampleDayPart(d, night) {
   const R = seededRandom(+d.replace(/-/g, "") * 29 + 11),
@@ -202,8 +225,11 @@ function exampleDayPart(d, night) {
     now = d === TODAY ? clock.getHours() * 60 + clock.getMinutes() : 1440;
   const rest = dow(d) === 6 || R() < 0.12,
     q = EXAMPLE_WORKOUTS[Math.floor(R() * EXAMPLE_WORKOUTS.length)],
-    at = Math.round((R() < 0.6 ? 435 : 1050) + R() * 50),
-    W = rest || at > now ? null : { kind: q[0], at, min: Math.min(q[1] + Math.round(R() * 8), Math.max(5, now - at)), avg: q[2] };
+    at = Math.round((R() < 0.6 ? 435 : 1050) + R() * 50);
+  let W = rest || at > now ? null : { kind: q[0], at, min: Math.min(q[1] + Math.round(R() * 8), Math.max(5, now - at)), avg: q[2] };
+  // four times a year a long walk in the hills: a day that goes far over all the others
+  const hills = (n - dayNum("2026-11-21")) % 91 === 0;
+  if (hills && now > 720) W = { kind: "Hike", at: 495, min: Math.min(215, now - 495), avg: 143 };
   if (W) W.heart = exampleWorkoutHeart(R, W);
   const heart = exampleHeart(R, night, W, now),
     zoneOf = b => [0.5, 0.6, 0.7, 0.8, 0.9].filter(f => b >= EXAMPLE_MAX_HEART * f).length,
@@ -226,6 +252,8 @@ function exampleDayPart(d, night) {
         h * 60 + 60 <= (night.up % 24) * 60 || h > 22
           ? 0
           : (110 + R() * 420 + ([8, 12, 13, 17, 18].includes(h) ? 700 + R() * 900 : 0)) * part;
+      const inside = W ? between(Math.min(W.at + W.min, h * 60 + 60) - Math.max(W.at, h * 60), 0, 60) / 60 : 0; // how much of the hour
+      if (W && W.kind === "Hike") return Math.round(inside ? inside * (4900 + R() * 700) + s * (1 - inside) : s);
       return Math.round(s + (W && Math.floor(W.at / 60) === h ? (W.kind === "Strength" ? 500 : 3200) : 0));
     }),
     steps = hours.reduce((a, b) => a + b, 0),
@@ -264,6 +292,7 @@ function exampleDayPart(d, night) {
     quarters,
     steps,
     active,
+    burn: exampleBurn(active, hours, W, now),
     energy,
     stress,
     rest: Math.round(night.hr + 1.5),
@@ -274,7 +303,6 @@ function exampleDayPart(d, night) {
     stressAvg: Math.round(stress.filter(Boolean).reduce((a, b) => a + b, 0) / Math.max(1, stress.filter(Boolean).length)),
     stressSplit: split,
     brAwake: Math.round((night.br + 1.6) * 10) / 10,
-    still: Math.max(0, Math.round((Math.min(now, 1380) - wake - steps / 60 - (W ? W.min : 0)) * (0.7 + R() * 0.12))),
     vo2: Math.round((47.4 + (n - dayNum(TODAY) + 400) * 0.0052 + slowWave(n, 60, 2) * 0.5) * 10) / 10,
     fitAge: 21,
     alerts: [],
@@ -296,115 +324,30 @@ function exampleDayPart(d, night) {
       max: Math.max(...cut),
       heart: cut,
       zones: wz,
-      kcal: Math.round(W.min * (W.kind === "Run" ? 11.5 : W.kind === "Walk" ? 5 : 6.4)),
+      kcal: Math.round(W.min * { Run: 11.5, Walk: 5, Hike: 7.4, Strength: 6.4 }[W.kind]),
       load: l,
       // lifting works on short, hard efforts, a run on stamina
       aerobic: Math.round(Math.min(4.4, W.kind === "Strength" ? 1.1 + l / 130 : 0.9 + l / 24) * 10) / 10,
       anaerobic: Math.round((W.kind === "Strength" ? 2.5 + R() * 1.2 : W.kind === "Run" ? 0.6 + R() * 0.8 : 0) * 10) / 10,
       reps: W.kind === "Strength" ? 130 + Math.round(R() * 60) : 0,
-      km: W.kind === "Run" ? Math.round(W.min * 0.168 * 10) / 10 : W.kind === "Walk" ? Math.round(W.min * 0.085 * 10) / 10 : 0,
-      recover: Math.round(8 + l * 0.32),
+      km: W.kind === "Run" ? Math.round(W.min * 0.168 * 10) / 10 : W.kind === "Strength" ? 0 : Math.round(W.min * 0.085 * 10) / 10,
+      recover: Math.min(72, Math.round(8 + l * 0.32)),
     });
   }
   D.vo2Word = D.vo2 >= 51 ? "Excellent" : D.vo2 >= 45 ? "Good" : "Fair";
   return D;
 }
 
-function exampleWholeDay(d) {
+function exampleDay(d) {
   if (d > TODAY || d < shiftDay(TODAY, -EXAMPLE_DAYS)) return null;
   const night = exampleNight(d);
-  if (d === TODAY && new Date().getHours() < (night.up % 24) + 0.5) return null; // still asleep: today has no numbers yet
-  const day = exampleDayPart(d, night),
-    R = seededRandom(+d.replace(/-/g, "") * 7 + 3),
-    e = dayEffort({ day });
-  return {
-    night,
-    day,
-    // what a company's own maths might say. Made up like the rest, and only here to show where such a number stands
-    own: {
-      recovery: Math.round(between(58 + (night.hrv - 70) * 2.1 + (night.score - 84) * 0.7 + (R() - 0.5) * 9, 6, 99)),
-      strain: Math.round(21 * (1 - Math.exp(-e / 105)) * 10) / 10,
-      strainMax: 21,
-    },
-  };
-}
-
-// The same example, but only what one band sends, so he can see his page the way it would look with it. From the list of 50 body features
-// in his PDF of 26 Dec 2026: what is "not sure" there is left out here
-const EXAMPLE_LACKS = {
-  garmin: {
-    night: ["seg", "br", "brBy", "temp", "breaks", "wakes", "longWakes", "stir", "fall"],
-    day: ["still", "stressSplit", "brAwake", "alerts"],
-    curves: ["br", "ox", "move"],
-    workouts: ["recover", "reps"],
-    own: ["recovery", "strain"],
-  },
-  fitbit: {
-    night: ["score", "need", "needBy", "breaks", "stir"],
-    day: ["energy", "stress", "stressAvg", "stressSplit", "fitAge"],
-    curves: ["move"],
-    workouts: ["recover", "reps", "aerobic", "anaerobic"],
-    own: ["recovery", "strain"],
-  },
-  whoop: {
-    night: ["seg", "breaks", "fall", "stir", "hrvDeep", "brBy", "curves"],
-    day: [
-      "heart",
-      "energy",
-      "stress",
-      "stressAvg",
-      "stressSplit",
-      "hours",
-      "km",
-      "vo2",
-      "vo2Word",
-      "fitAge",
-      "still",
-      "brAwake",
-      "alerts",
-      "quarters",
-    ],
-    workouts: ["heart", "recover", "reps", "aerobic", "anaerobic", "km"],
-    own: [],
-  },
-  helio: {
-    night: "min seg score need needBy wakes longWakes stir fall nap hrvDeep br brBy temp breaks inBed curves".split(" "),
-    day: "rest energy stress stressAvg stressSplit km vo2 vo2Word fitAge still brAwake alerts".split(" "),
-    workouts: ["recover", "reps", "aerobic", "anaerobic", "km"],
-    own: ["recovery", "strain"],
-  },
-};
-function exampleDay(d) {
-  const r = exampleWholeDay(d),
-    X = EXAMPLE_LACKS[exampleSource.band];
-  if (!r || !X) return r;
-  const without = (o, L) => {
-    const c = Object.assign(Object.defineProperties({}, Object.getOwnPropertyDescriptors(o)));
-    L.forEach(k => delete c[k]);
-    return c;
-  };
-  const night = without(r.night, X.night),
-    day = without(r.day, X.day);
-  if (X.curves) {
-    delete night.curves;
-    lazyField(night, "curves", () => without(r.night.curves, X.curves));
-  }
-  if (!day.heart) {
-    day.heartTop = Math.max(...r.day.heart);
-    day.heartAvg = Math.round(meanOf(r.day.heart));
-  }
-  if (exampleSource.band === "whoop") {
-    night.eff = Math.round((night.asleep / night.inBed) * 1000) / 10;
-    night.rhythm = 70 + (dayNum(d) % 17);
-    // it sends the zones of each workout, not of the whole day
-    day.zones = [0, 1, 2, 3, 4].map(i => day.workouts.reduce((t, w) => t + w.zones[i], 0));
-    day.zoneMin = day.zones[1] + day.zones[2] + 2 * (day.zones[3] + day.zones[4]);
-  }
-  day.workouts = day.workouts.map(w => without(w, X.workouts));
-  return { night, day, own: without(r.own, X.own) };
+  const clock = new Date();
+  if (d === TODAY && clock.getHours() + clock.getMinutes() / 60 < (night.up % 24) + 0.1) return null; // still asleep: today has no numbers yet
+  if (d === TODAY && night.nap && night.napAt * 60 + night.nap > clock.getHours() * 60 + clock.getMinutes()) night.nap = 0; // still to come
+  return { night, day: exampleDayPart(d, night) };
 }
 const exampleSource = {
-  band: "", // one of BANDS while he looks at the page with only that band's numbers
+  band: "garmin",
   example: true,
   at: () => Math.floor(Date.now() / 60000) * 60000, // these grow every minute, like a band would
   day: exampleDay,

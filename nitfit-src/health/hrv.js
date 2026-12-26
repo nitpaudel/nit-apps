@@ -114,7 +114,7 @@ addHealthPage("hrv", {
       head: i => headOf(D.night ? hourClock(n.bed + ((i + 0.5) * n.inBed) / N / 60).join(" ") : dayName(D.ds[i]), Math.round(D.V[i]), "ms"),
     };
     return {
-      label: "Last night",
+      label: "Your beats vary by",
       value: String(Math.round(v)),
       unit: "ms",
       side: u && ["Usual", Math.round(u.mid) + smallUnit("ms")],

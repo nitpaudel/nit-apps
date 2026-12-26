@@ -181,10 +181,18 @@ const clockSide = (H, y) =>
     ""
   ) +
   "</div>";
-const nightHeadOf = (d, name) => {
-  const n = bandDay(d).night;
-  return headOf(name, hoursMinutesHtml(n.asleep), "", ["In bed", hourClock(n.bed)[0] + "<q>to</q>" + hourClock(n.up)[0]]);
+// when he was in bed: small, under the graph, and it follows the finger
+const inBedLine = (bed, up) => "In bed " + hourClock(bed).join(" ") + " to " + hourClock(up).join(" ");
+const inBedFoot = ds => {
+  const bed = bandMean(ds, x => x.night.bed);
+  return bed == null
+    ? ""
+    : inBedLine(
+        bed,
+        bandMean(ds, x => x.night.up)
+      );
 };
+const footLine = t => '<p class="h-foot">' + t + "</p>";
 // at: { w, h, key, still } for a card
 function sleepThreads(r, at) {
   const P = rangePieces(r),
@@ -197,7 +205,11 @@ function sleepThreads(r, at) {
     y = v => ((v - a) / (b - a)) * h,
     hours = [...Array(b - a + 1)].map((_, i) => a + i).filter(v => v % 2 === 0),
     keep = P.g.map((_, i) => i).filter(i => N[i]);
-  healthGlides["sleep" + r] = { xs: keep.map(i => P.xs[i]), head: i => nightHeadOf(P.g[keep[i]][0], dayName(P.g[keep[i]][0])) };
+  healthGlides["sleep" + r] = {
+    xs: keep.map(i => P.xs[i]),
+    head: i => headOf(dayName(P.g[keep[i]][0]), hoursMinutesHtml(N[keep[i]].asleep)),
+    foot: i => inBedFoot(P.g[keep[i]]),
+  };
   return (
     '<div class="' +
     (at ? "h-in h-part" : "h-plot") +
@@ -213,6 +225,7 @@ function sleepThreads(r, at) {
     ) +
     clockSide(hours, y) +
     axisWords(P.words) +
+    (at ? "" : footLine(inBedFoot(P.g.flat()))) +
     "</div>"
   );
 }
@@ -248,6 +261,7 @@ function sleepWeeks(r) {
       const q = W[keep[j]];
       return headOf(pieceName(P.g[keep[j]], r), hoursMinutesHtml(meanOf(q)), "", ["Longest night", hoursMinutesHtml(Math.max(...q))]);
     },
+    foot: j => inBedFoot(P.g[keep[j]]),
   };
   return (
     '<div class="h-plot">' +
@@ -280,6 +294,7 @@ function sleepWeeks(r) {
     marks.map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + v + "h</span>").join("") +
     "</div>" +
     axisWords(P.words) +
+    footLine(inBedFoot(P.g.flat())) +
     "</div>"
   );
 }
@@ -287,6 +302,60 @@ function sleepWeeks(r) {
 // how much he slept under his need in the last seven nights together
 const sleepMissing = d =>
   daysBefore(shiftDay(d, 1), 7).reduce((a, x) => a + Math.max(0, bandValue(x, r => needOf(r) - r.night.asleep) || 0), 0);
+// The last seven nights against the sleep he needs. The line across is the need; a thread goes up from it for what he slept on top, and
+// down for what was missing
+function needGraph(d, w, h, key) {
+  const D = daysBefore(shiftDay(d, 1), 7),
+    V = D.map(x => bandValue(x, r => (r.night.need ? r.night.asleep - r.night.need : null))),
+    most = Math.max(60, ...V.map(v => Math.abs(v || 0))),
+    mid = h * 0.4,
+    y = v => mid - (v / most) * (v > 0 ? mid - 6 : h - mid - 6);
+  return (
+    graphSvg(
+      w,
+      h,
+      "<defs>" +
+        upDownColour(key, h, [
+          [0, stageColour("rem")],
+          [mid, stageColour("light")],
+          [h, "#a06bff"],
+        ]) +
+        "</defs>" +
+        '<path class="h-hair" d="M0 ' +
+        mid +
+        "H" +
+        w +
+        '"/>' +
+        V.map((v, i) => {
+          if (v == null) return "";
+          const x = twoDigits(((i + 0.5) / 7) * w);
+          return (
+            '<path d="M' +
+            x +
+            " " +
+            twoDigits(mid) +
+            "V" +
+            twoDigits(Math.abs(y(v) - mid) < 2 ? mid + 0.1 : y(v)) +
+            'h.01" stroke="url(#' +
+            key +
+            ')" stroke-width="' +
+            (D[i] === d ? 7 : 5) +
+            '" stroke-linecap="round" opacity="' +
+            (D[i] === d ? 1 : 0.55) +
+            '" fill="none"/>'
+          );
+        }).join("")
+    ) + axisWords(D.map((x, i) => [(i + 0.5) / 7, DAYS_SHORT[dateOf(x).getDay()]]))
+  );
+}
+const moreOrLess = m => hoursMinutesHtml(Math.abs(m)) + "<q>" + (m < 0 ? "less" : "more") + "</q>";
+// facts in one quiet row: [name, value]
+const smallFacts = L =>
+  '<div class="h-st h-facts">' +
+  L.filter(Boolean)
+    .map(x => "<div><span>" + x[0] + "</span><b>" + x[1] + "</b></div>")
+    .join("") +
+  "</div>";
 addHealthPage("sleep", {
   title: "Sleep",
   day(d) {
@@ -316,15 +385,21 @@ addHealthPage("sleep", {
         : sleepThreads("W"),
       below:
         (n.min ? stageTimes(n.min, "h-big") : "") +
-        simpleRows([
-          ["Went to bed", clockHtml(n.bed)],
-          n.fall != null && ["Fell asleep", clockHtml(n.bed + n.fall / 60)],
-          ["Got up", clockHtml(n.up)],
-          n.wakes != null && ["Woke up in the night", n.wakes + '<small class="lo">' + (n.wakes === 1 ? "time" : "times") + "</small>"],
+        (n.need == null
+          ? ""
+          : '<div class="n4-card h-box"><div class="h-duo"><div><span>Against what you need</span><b>' +
+            moreOrLess(n.asleep - n.need) +
+            "</b></div><div><span>Missing, 7 nights</span><b>" +
+            hoursMinutesHtml(sleepMissing(d)) +
+            "</b></div></div>" +
+            needGraph(d, w - 32, 96, "hsd") +
+            "</div>") +
+        smallFacts([
+          ["In bed", clockHtml(n.bed)],
+          n.fall != null && ["Asleep", clockHtml(n.bed + n.fall / 60)],
+          ["Up", clockHtml(n.up)],
+          n.wakes != null && ["Woke up", n.wakes + "<small>" + (n.wakes === 1 ? "time" : "times") + "</small>"],
           n.nap ? ["Nap", hoursMinutesHtml(n.nap)] : null,
-          n.eff != null && ["Time in bed you slept", n.eff + smallUnit("%")],
-          n.need != null && ["Sleep you need", hoursMinutesHtml(n.need)],
-          n.need != null && ["Too little, last 7 nights", hoursMinutesHtml(sleepMissing(d))],
         ]),
     };
   },

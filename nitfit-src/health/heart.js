@@ -185,7 +185,7 @@ function heartTwoLines(r) {
     half = (V, c, id, y0, y1) => {
       const L = calmed(
           keep.map(i => V[i]),
-          r === "Y" ? 2 : r === "6M" ? 1 : 0
+          r === "Y" ? 2 : r === "W" ? 0 : 1
         ),
         lo = Math.min(...L),
         hi = Math.max(...L),

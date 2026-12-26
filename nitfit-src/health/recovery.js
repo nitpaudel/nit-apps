@@ -89,7 +89,7 @@ function riverGraph(P, F) {
   const Z = READY_PARTS.map(p =>
       calmed(
         P.map(q => bandMean(q.ds, readyShare(p.id)) || 0),
-        F.r === "W" || F.r === "Y" ? 0 : 1
+        F.r === "W" ? 0 : 1
       )
     ).reverse(),
     ids = READY_PARTS.map(p => p.id).reverse(),
@@ -128,6 +128,49 @@ function riverGraph(P, F) {
     );
   }).join("");
 }
+// Six numbers of the night beside his usual ones. The soft band is where they mostly are; a stem grows up or down from the middle as far
+// as last night was from it. L: [name, colour, { text, far: how many usual steps away }]
+function usualStems(L, w) {
+  const h = 132,
+    mid = h / 2,
+    step = 21, // one usual step
+    s = w / L.length;
+  return (
+    '<div class="h-stems">' +
+    graphSvg(
+      w,
+      h,
+      '<defs><radialGradient id="hus"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".55" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect x="-6" y="' +
+        (mid - step * 1.9) +
+        '" width="' +
+        (w + 12) +
+        '" height="' +
+        step * 3.8 +
+        '" rx="10" fill="url(#hus)"/><path class="h-hair" d="M-6 ' +
+        mid +
+        "H" +
+        (w + 6) +
+        '"/>' +
+        L.map((x, i) => {
+          const far = between(x[2].far, -2.7, 2.7) * step;
+          return (
+            '<path d="M' +
+            twoDigits(s * (i + 0.5)) +
+            " " +
+            mid +
+            "v" +
+            twoDigits(-far || 0.1) +
+            '" stroke="' +
+            x[1] +
+            '" stroke-width="6" stroke-linecap="round"/>'
+          );
+        }).join("")
+    ) +
+    "<div>" +
+    L.map(x => '<p><span style="color:' + x[1] + '">' + x[0] + "</span><b>" + x[2].text + "</b></p>").join("") +
+    "</div></div>"
+  );
+}
 const readyScore = (r, d) => {
   const s = readiness(d);
   return s ? s.score : null;
@@ -137,34 +180,30 @@ addHealthPage("ready", {
   day(d) {
     const S = readiness(d),
       w = pageGraphWidth(),
-      R = bandDay(d),
-      own = R.own && R.own.recovery;
+      R = bandDay(d);
     if (!S) return { label: dayName(d), value: "Not yet", html: "", below: "" };
     const usual = (id, of, f) => {
       const v = bandValue(d, of),
         u = v == null ? null : usualFor(id, of, d);
-      return u && [f(v), f(u.mid)];
+      return u && { text: f(v), far: (v - u.mid) / u.sd };
     };
     return {
       label: "Recovery",
       value: String(S.score),
-      side: own != null && bandName() && ["In the " + bandName() + " app", own + smallUnit("%")],
       html: '<div class="h-plot h-whole">' + graphSvg(w, 66 * S.parts.length, flowGraph(S, w, 66 * S.parts.length, "hfl")) + "</div>",
       below:
-        '<div class="n4-list h-rows h-versus"><div class="n4-li h-li"><div class="n4-m"><b></b></div><i>That night</i><i>Usual</i></div>' +
-        [
-          ["HRV", usual("hrv", hrvOf, v => Math.round(v))],
-          ["Resting heart", usual("rest", restOf, v => Math.round(v))],
-          ["Breathing", usual("c-breath", breathOf, v => v.toFixed(1))],
-          ["Blood oxygen", usual("c-ox", oxOf, v => Math.round(v))],
-          ["Skin temperature", usual("c-temp", tempOf, heatText)],
-          ["Asleep", usual("asleep", hoursAsleep, v => hoursMinutesHtml(v))],
-        ]
-          .filter(x => x[1])
-          .map(
-            x => '<div class="n4-li h-li"><div class="n4-m"><b>' + x[0] + "</b></div><em>" + x[1][0] + "</em><em>" + x[1][1] + "</em></div>"
-          )
-          .join("") +
+        '<div class="n4-card h-box"><span class="h-label">Last night against your usual</span>' +
+        usualStems(
+          [
+            ["HRV", "#7df0c8", usual("hrv", hrvOf, v => Math.round(v))],
+            ["Heart", "#ff6478", usual("rest", restOf, v => Math.round(v))],
+            ["Asleep", "#7d8bff", usual("asleep", hoursAsleep, v => plainMinutes(v))],
+            ["Breath", "#a9e6d2", usual("c-breath", breathOf, v => v.toFixed(1))],
+            ["Oxygen", "#4cc3ff", usual("c-ox", oxOf, v => Math.round(v) + "%")],
+            ["Skin", "#ff9a6b", usual("c-temp", tempOf, heatText)],
+          ].filter(x => x[2]),
+          w - 32
+        ) +
         "</div>",
     };
   },
