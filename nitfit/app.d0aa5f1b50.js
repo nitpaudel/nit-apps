@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.63";
+const APP_VERSION = "15.64";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -18865,7 +18865,7 @@ return [(H % 12 || 12) + ":" + String(m % 60).padStart(2, "0"), H < 12 ? "AM" : 
 const clockHtml = h => hourClock(h)[0] + "<small>" + hourClock(h)[1] + "</small>";
 const minuteClock = m => hourClock(m / 60).join(" ");
 const twoDigits = v => Math.round(v * 100) / 100;
-const healthWidth = () => Math.min(($("#main") && $("#main").clientWidth) || innerWidth, 640);
+const healthWidth = () => Math.min(($("#main") && $("#main").clientWidth) || innerWidth, 600);
 const cardGraphWidth = () => healthWidth() - 72; // a card stands 20 from the edge and its graph 16 inside of it
 const pageGraphWidth = () => healthWidth() - 32;
 function smoothLine(P, start) {

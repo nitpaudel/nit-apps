@@ -2,7 +2,8 @@
 // Every graph is one SVG in real pixels, so a line of 2 is 2 everywhere and nothing is stretched.
 
 const twoDigits = v => Math.round(v * 100) / 100;
-const healthWidth = () => Math.min(($("#main") && $("#main").clientWidth) || innerWidth, 640);
+// a tab that is drawn before it is shown has no width yet; the app is never wider than 600
+const healthWidth = () => Math.min(($("#main") && $("#main").clientWidth) || innerWidth, 600);
 const cardGraphWidth = () => healthWidth() - 72; // a card stands 20 from the edge and its graph 16 inside of it
 const pageGraphWidth = () => healthWidth() - 32;
 

@@ -811,3 +811,13 @@ circle.h-spk {
   font: 500 13px var(--t);
   fill: rgba(235, 235, 245, 0.6);
 }
+
+/* on a computer the scroll bar would take 15 off the width the graphs are drawn for */
+:is(#main, .tpane)[data-tab="levels"],
+#page:has(.h-pg) {
+  scrollbar-width: none;
+}
+:is(#main, .tpane)[data-tab="levels"]::-webkit-scrollbar,
+#page:has(.h-pg)::-webkit-scrollbar {
+  display: none;
+}
