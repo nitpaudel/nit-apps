@@ -429,3 +429,383 @@
   --g1: rgba(40, 110, 230, 0.13);
   --g2: rgba(235, 60, 60, 0.15);
 }
+
+/* ---------- Cards with the graph beside the number ---------- */
+.n4 .n4-card.h-card:has(> .h-right) {
+  min-height: 190px;
+}
+.n4 .n4-card.h-card > .h-right {
+  position: absolute;
+  right: 42px;
+  top: 18px;
+}
+.n4 .h-two {
+  margin-top: 8px;
+  font: 500 15px/20px var(--t);
+  color: var(--l2);
+}
+.n4 .h-two b {
+  font: 600 17px/22px var(--r);
+  color: #fff;
+}
+.n4 .h-part {
+  margin-right: 34px;
+}
+.h-tx,
+.h-tl,
+.h-tn {
+  font: 500 11px var(--t);
+  fill: rgba(235, 235, 245, 0.6);
+  text-anchor: middle;
+}
+.h-tl {
+  font: 600 15px var(--t);
+  fill: #fff;
+  text-anchor: start;
+}
+.h-tn {
+  font: 600 17px var(--r);
+  fill: #fff;
+}
+.n4 a.h-r {
+  color: inherit;
+  transition: transform 0.2s;
+}
+.n4 a.h-r:active {
+  transform: scale(0.96);
+}
+
+/* ripples of the resting heart: only size and light move, so it costs nothing */
+.h-rip {
+  position: relative;
+  margin: 0 auto;
+}
+.h-rip i,
+.h-rip u {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+.h-rip i {
+  border: 1.75px solid #ff4a62;
+  background: radial-gradient(circle, transparent 55%, rgba(255, 60, 88, 0.16));
+  animation: h-ripple var(--t) linear infinite;
+}
+.h-rip u {
+  inset: 42%;
+  background: #ff4a62;
+  animation: h-beat var(--t) ease-out infinite;
+}
+@keyframes h-ripple {
+  from {
+    transform: scale(0.14);
+    opacity: 0.95;
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+@keyframes h-beat {
+  0%,
+  100% {
+    transform: scale(0.86);
+  }
+  18% {
+    transform: scale(1.06);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .h-rip i,
+  .h-rip u {
+    animation-play-state: paused;
+  }
+}
+
+.h-rock svg {
+  border-radius: 14px;
+}
+.n4 .h-st.h-five {
+  margin-top: 14px;
+}
+.n4 .h-st.h-five span {
+  font: 600 11px/15px var(--t);
+}
+.n4 .h-st.h-five b {
+  font-size: 14px;
+  line-height: 19px;
+}
+.n4 .h-sides {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  font: 600 13px/18px var(--t);
+}
+.n4 .h-sides.h-kinds {
+  justify-content: flex-start;
+  gap: 18px;
+  padding: 0 16px;
+}
+.n4 .h-sides.h-six {
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 18px;
+}
+.n4 .h-heat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  font: 500 13px/18px var(--t);
+  color: var(--l2);
+}
+.n4 .h-heat i {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, rgb(70, 150, 255), rgb(44, 40, 66) 50%, rgb(255, 104, 84));
+}
+.n4 .h-pg > #app > .h-heat {
+  margin: 16px 16px 0;
+}
+.n4 .h-prints {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+  text-align: center;
+}
+.n4 .h-prints b,
+.n4 .h-prints span {
+  display: block;
+  font: 600 14px/19px var(--t);
+}
+.n4 .h-prints b {
+  margin-top: 8px;
+}
+.n4 .h-prints span {
+  font-weight: 400;
+  font-size: 13px;
+  color: var(--l2);
+}
+
+/* ---------- Pages ---------- */
+.n4 .h-plot.h-round {
+  display: grid;
+  justify-items: center;
+  margin-right: 16px;
+}
+.n4 .h-plot.h-low {
+  margin-top: 40px;
+}
+.n4 .h-plot.h-ridge {
+  margin-right: 60px;
+}
+.n4 .h-ridge .h-side {
+  width: 56px;
+}
+.h-gl .h-spk {
+  opacity: 0;
+  stroke: rgba(255, 255, 255, 0.75);
+  stroke-width: 1;
+}
+circle.h-spk {
+  fill: #fff;
+}
+.h-gl.on .h-spk:not(.sel) {
+  opacity: 0;
+}
+.h-gl.on .h-spk.sel {
+  opacity: 1;
+}
+.n4 .h-under {
+  margin-top: 12px;
+  text-align: center;
+  font: 600 17px/22px var(--t);
+}
+.n4 .h-versus em,
+.n4 .h-versus i {
+  width: 84px;
+  text-align: right;
+}
+.n4 .h-versus i {
+  font: 500 13px/18px var(--t);
+  color: var(--l2);
+}
+.n4 .h-versus em:last-child {
+  color: var(--l2);
+}
+.n4 .h-wo {
+  min-height: 66px;
+  gap: 12px;
+}
+.n4 .h-wo .n4-m span {
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
+.n4 .h-gives {
+  margin: 26px 16px 0;
+}
+.n4 .h-gives > b {
+  font: 600 15px/20px var(--t);
+}
+.n4 .h-gives p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+.n4 .h-gives span {
+  padding: 6px 12px;
+  border-radius: 99px;
+  background: var(--card, rgba(120, 120, 128, 0.18));
+  font: 500 14px/18px var(--t);
+  color: #fff;
+}
+.n4 .h-note {
+  margin: 28px 16px 0;
+  font: 400 15px/21px var(--t);
+  color: var(--l2);
+}
+.n4 .h-try {
+  margin: 22px 16px 0;
+  width: calc(100% - 32px);
+}
+.n4 .h-note.h-quiet {
+  margin-top: 16px;
+  font-size: 13px;
+  line-height: 18px;
+}
+.n4 .h-link {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 16px;
+  text-align: left;
+}
+.n4 .h-link b {
+  flex: 1;
+  font: 600 17px/22px var(--t);
+}
+.n4 .h-link em {
+  margin-right: 8px;
+  font: 400 15px/20px var(--t);
+  font-style: normal;
+  color: var(--l2);
+}
+
+/* the light on each card and behind each page, in the colours of its own graph */
+.h-c-bed {
+  --g: rgba(120, 140, 200, 0.1);
+}
+.h-c-energy {
+  --g: rgba(40, 170, 130, 0.12);
+}
+.h-c-hrv {
+  --g: rgba(110, 90, 220, 0.14);
+}
+.h-c-stress {
+  --g: rgba(20, 150, 110, 0.18);
+}
+.h-c-ox {
+  --g: rgba(20, 130, 190, 0.18);
+}
+.h-c-rest {
+  --g: rgba(200, 30, 60, 0.12);
+}
+.h-c-vo2 {
+  --g: rgba(120, 130, 90, 0.12);
+}
+.h-c-wos {
+  --g: rgba(130, 70, 200, 0.12);
+}
+.n4 .h-steps {
+  --g1: rgba(20, 170, 110, 0.14);
+  --g2: rgba(150, 200, 60, 0.08);
+}
+.n4 .h-bed {
+  --g1: rgba(230, 180, 90, 0.1);
+  --g2: rgba(80, 140, 240, 0.14);
+}
+.n4 .h-energy {
+  --g1: rgba(30, 170, 140, 0.14);
+  --g2: rgba(230, 200, 60, 0.1);
+}
+.n4 .h-hrv {
+  --g1: rgba(70, 220, 170, 0.1);
+  --g2: rgba(130, 100, 255, 0.16);
+}
+.n4 .h-kcal {
+  --g1: rgba(210, 40, 70, 0.14);
+  --g2: rgba(240, 200, 70, 0.07);
+}
+.n4 .h-stress {
+  --g1: rgba(40, 210, 140, 0.12);
+  --g2: rgba(170, 90, 255, 0.14);
+}
+.n4 .h-load {
+  --g1: rgba(60, 150, 255, 0.13);
+  --g2: rgba(240, 200, 80, 0.08);
+}
+.n4 .h-ox {
+  --g1: rgba(40, 170, 230, 0.16);
+  --g2: rgba(30, 90, 200, 0.14);
+}
+.n4 .h-zones {
+  --g1: rgba(60, 110, 255, 0.12);
+  --g2: rgba(50, 200, 140, 0.1);
+}
+.n4 .h-rest {
+  --g1: rgba(230, 40, 80, 0.14);
+  --g2: rgba(120, 30, 70, 0.14);
+}
+.n4 .h-still {
+  --g1: rgba(130, 140, 170, 0.1);
+  --g2: rgba(170, 220, 80, 0.08);
+}
+.n4 .h-vo2 {
+  --g1: rgba(200, 180, 120, 0.09);
+  --g2: rgba(60, 200, 190, 0.12);
+}
+.n4 .h-breath {
+  --g1: rgba(130, 200, 180, 0.1);
+  --g2: rgba(200, 230, 220, 0.06);
+}
+.n4 .h-wos {
+  --g1: rgba(90, 120, 255, 0.12);
+  --g2: rgba(200, 70, 160, 0.1);
+}
+.n4 .h-skin {
+  --g1: rgba(60, 120, 240, 0.12);
+  --g2: rgba(230, 70, 70, 0.12);
+}
+.n4 .h-ready {
+  --g1: rgba(30, 190, 130, 0.14);
+  --g2: rgba(90, 110, 240, 0.1);
+}
+.n4 .h-strain {
+  --g1: rgba(230, 170, 40, 0.1);
+  --g2: rgba(220, 70, 80, 0.08);
+}
+.n4 .h-band {
+  --g1: rgba(60, 200, 150, 0.08);
+  --g2: rgba(90, 130, 255, 0.1);
+}
+.n4 .h-each {
+  margin-top: 8px;
+  text-align: center;
+  font: 500 12px/16px var(--t);
+  color: var(--l2);
+}
+.n4 .h-n small.far {
+  margin-left: 8px;
+  font: 500 17px/1 var(--t);
+}
+.n4 .h-li .n4-m b span {
+  display: inline;
+  font: inherit;
+}
+.h-tl.h-ts {
+  font: 500 13px var(--t);
+  fill: rgba(235, 235, 245, 0.6);
+}

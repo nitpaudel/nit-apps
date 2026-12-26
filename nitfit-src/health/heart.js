@@ -42,6 +42,7 @@ function heartLine(V, all, w, h, key, o) {
     x = i => Math.min(((i + 0.5) * o.n) / all, V.length / all) * w,
     P = mid.map((v, i) => [i ? x(i) : 0, y(v)]),
     stops = beatStops(y);
+  const soft = softEnd(key + "m", (V.length / all) * w, w, h);
   return {
     y,
     P,
@@ -53,9 +54,12 @@ function heartLine(V, all, w, h, key, o) {
       "<defs>" +
         upDownColour(key + "l", h, stops) +
         lightUnder(key + "f", h, stops, Math.min(...P.map(p => p[1])), 0.34) +
+        soft[0] +
         "</defs>" +
         hairlines(w, h, o.lines, (o.marks || []).map(y)) +
-        '<path d="' +
+        "<g" +
+        soft[1] +
+        '><path d="' +
         areaUnder(P, h) +
         '" fill="url(#' +
         key +
@@ -66,7 +70,7 @@ function heartLine(V, all, w, h, key, o) {
         ) +
         '" fill="url(#' +
         key +
-        'l)" opacity=".2"/><path d="' +
+        'l)" opacity=".2"/></g><path d="' +
         smoothLine(P) +
         '" fill="none" stroke="url(#' +
         key +
@@ -102,7 +106,15 @@ const beatScale = V => {
 const heartCard = d => {
   const D = bandDay(d).day,
     V = D.heart;
-  if (!V) return healthCard("heart", "Heart rate", D.heartAvg, "bpm", "");
+  if (D.heartAvg != null && !V)
+    return healthCard(
+      "heart",
+      "Heart rate",
+      D.heartAvg,
+      "bpm",
+      '<p class="h-two">Highest <b style="color:' + AWAKE_RED + '">' + D.heartTop + "</b></p>"
+    );
+  if (!V) return "";
   const w = cardGraphWidth(),
     L = heartLine(V, 288, w, 210, "hhc", Object.assign({ n: 3, lines: DAY_LINES }, beatScale(V)));
   return healthCard(
@@ -123,7 +135,7 @@ const marksIn = (a, b, step) => {
   return L;
 };
 function heartWeek() {
-  const D = thisWeekDays(),
+  const D = healthWeek(),
     past = D.filter(d => d <= TODAY && bandDay(d) && bandDay(d).day.heart),
     w = pageGraphWidth() - 34,
     h = 300,
@@ -154,7 +166,7 @@ function heartTwoLines(r) {
     A = P.g.map(q => bandMean(q, awakeBeats)),
     S = P.g.map(q => bandMean(q, asleepBeats)),
     keep = A.map((_, i) => i).filter(i => A[i] != null && S[i] != null),
-    X = keep.map((i, j) => (j === 0 ? 0 : j === keep.length - 1 ? w : P.xs[i] * w)),
+    X = pieceXs(P, keep, w),
     half = (V, c, id, y0, y1) => {
       const L = calmed(
           keep.map(i => V[i]),
@@ -167,6 +179,7 @@ function heartTwoLines(r) {
         b = Math.ceil(hi + 1),
         y = v => y1 - ((v - a) / (b - a)) * (y1 - y0),
         Q = L.map((v, j) => [X[j], y(v)]);
+      const soft = softEnd(id + "m", X[X.length - 1], w, h);
       return {
         y,
         marks: marksIn(a, b, step),
@@ -176,7 +189,10 @@ function heartTwoLines(r) {
             [Math.min(...Q.map(p => p[1])), c, 0.42],
             [y1, c, 0],
           ]) +
-          '</defs><path d="' +
+          soft[0] +
+          "</defs><path" +
+          soft[1] +
+          ' d="' +
           areaUnder(Q, y1) +
           '" fill="url(#' +
           id +
@@ -220,12 +236,23 @@ const fourNumbers = L =>
     .join("") +
   "</div>";
 
+const heartAlerts = d => daysBefore(shiftDay(d, 1), 30).reduce((a, x) => a + (bandValue(x, r => (r.day.alerts || []).length) || 0), 0);
 addHealthPage("heart", {
   title: "Heart rate",
   day(d) {
     const R = bandDay(d),
-      V = R.day.heart,
-      w = pageGraphWidth() - 34,
+      V = R.day.heart;
+    // a band that sends only the average and the top of the day
+    if (!V)
+      return {
+        label: "Average",
+        value: String(R.day.heartAvg),
+        unit: "bpm",
+        side: ["Highest", '<span class="h-red">' + beats(R.day.heartTop) + "</span>"],
+        html: heartTwoLines("M"),
+        below: "",
+      };
+    const w = pageGraphWidth() - 34,
       S = beatScale(V),
       marks = marksIn(S.a, S.b, 20),
       L = heartLine(V, 288, w, 300, "hhp", Object.assign({ n: 3, lines: DAY_LINES, marks }, S)),
@@ -238,12 +265,13 @@ addHealthPage("heart", {
       value: String(d === TODAY ? V[V.length - 1] : Math.round(meanOf(V))),
       unit: "bpm",
       html: '<div class="h-plot">' + glideBox("heartD", L.svg) + sideNumbers(marks, L.y) + axisWords(DAY_WORDS) + "</div>",
-      below: fourNumbers([
-        ["Highest", beats(hi), AWAKE_RED, when(hi)],
-        ["Lowest", beats(lo), ASLEEP_BLUE, when(lo)],
-        ["Awake", beats(awakeBeats(R))],
-        ["Asleep", beats(asleepBeats(R))],
-      ]),
+      below:
+        fourNumbers([
+          ["Highest", beats(hi), AWAKE_RED, when(hi)],
+          ["Lowest", beats(lo), ASLEEP_BLUE, when(lo)],
+          ["Awake", beats(awakeBeats(R))],
+          ["Asleep", beats(asleepBeats(R))],
+        ]) + (R.day.alerts ? simpleRows([["Heart alerts, 30 days", heartAlerts(d)]]) : ""),
     };
   },
   range(r) {
@@ -258,7 +286,7 @@ addHealthPage("heart", {
       label: "Awake",
       value: '<span class="h-red">' + beats(a) + "</span>",
       side: ["Asleep", '<span class="h-calm">' + beats(s) + "</span>"],
-      html: r === "W" ? heartWeek() : heartTwoLines(r),
+      html: r === "W" && bandMean(days, x => x.day.heart && 1) ? heartWeek() : heartTwoLines(r),
       below: rows,
     };
   },

@@ -53,8 +53,9 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the three day colors (purple, maroon, yellow), and the orange of the app | `styles/colors.css`, the `--work...` and `--day...` lines, and `--orange`. `colorTheDay` in `home/page-colors.js` says which day it is |
 | the page of a finished workout | `workout/workout-page.js` |
 | the Health tab: its circles and the order of its cards | `health/summary.js` |
-| a card of the Health tab and the page behind it | one file for each: `health/sleep.js`, `health/heart.js`, `health/steps.js` |
+| a card of the Health tab and the page behind it | one file for each: `health/sleep.js`, `health/heart.js`, `health/stress.js` and so on. Every measure has a drawing of its own; the frame of W to Y is `measureRange` in `health/drawing.js` |
 | how the lines, soft lights and grids of Health are drawn, the finger on a graph, its five ranges | `health/drawing.js` |
+| what each of the four bands sends, the band page | `health/band-page.js` |
 | real band numbers instead of the examples | `bandSource` in `health/band.js`. The shape of a day is written down there. The examples are `health/example-band.js`, they are worked out each time and never saved |
 | NitFit's own recovery and strain | `READY_PARTS` and `effortParts` in `health/band.js` |
 

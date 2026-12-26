@@ -80,6 +80,43 @@ const lightUnder = (id, h, stops, y1, strong) => {
     ys.map(y => [y, colourAt(y), at(y)])
   );
 };
+// light that ends before the edge fades out sideways, so it has no wall. x: where it ends. Gives [what goes in defs, what goes on the light]
+const softEnd = (id, x, w, h, room) =>
+  x > w - 2 || x < 3
+    ? ["", ""]
+    : [
+        '<linearGradient id="' +
+          id +
+          'g" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' +
+          twoDigits(x) +
+          '" y2="0">' +
+          [0, 0.25, 0.5, 0.75, 1]
+            .map(f => {
+              const long = Math.min(x, room || 30);
+              return (
+                '<stop offset="' +
+                twoDigits(((x - long * (1 - f)) / x) * 100) +
+                '%" stop-color="#fff" stop-opacity="' +
+                twoDigits(0.5 + Math.cos(Math.PI * f) / 2) +
+                '"/>'
+              );
+            })
+            .join("") +
+          '</linearGradient><mask id="' +
+          id +
+          '" maskUnits="userSpaceOnUse" x="0" y="0" width="' +
+          w +
+          '" height="' +
+          h +
+          '"><rect width="' +
+          w +
+          '" height="' +
+          h +
+          '" fill="url(#' +
+          id +
+          'g)"/></mask>',
+        ' mask="url(#' + id + ')"',
+      ];
 const graphSvg = (w, h, body, cls) =>
   '<svg class="h-g' +
   (cls ? " " + cls : "") +
@@ -145,13 +182,14 @@ function showHealthPoint(box, i) {
   if (box.__hd == null) box.__hd = hd.innerHTML;
   box.classList.toggle("on", i != null);
   hd.innerHTML = i == null ? box.__hd : G.head(i);
-  if (i != null) cur.style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
+  if (i != null && G.xs) cur.style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
   $$("[data-i]", box).forEach(e => e.classList.toggle("sel", i != null && +e.dataset.i === i));
 }
-const healthPointAt = (box, x) => {
+const healthPointAt = (box, x, cy) => {
   const G = healthGlides[box.dataset.g],
     r = box.getBoundingClientRect(),
     p = (x - r.left) / r.width;
+  if (G.pick) return G.pick(x - r.left, cy - r.top); // a round graph finds its own point
   let k = 0;
   G.xs.forEach((q, i) => {
     if (Math.abs(q - p) < Math.abs(G.xs[k] - p)) k = i;
@@ -163,7 +201,7 @@ document.addEventListener("pointerdown", e => {
     held = $(".h-gl.on");
   if (held && held !== box && !(e.target.closest && e.target.closest(".n4-seg"))) showHealthPoint(held, null);
   if (!box || e.button > 0 || healthGlide || !healthGlides[box.dataset.g]) return;
-  const i = healthPointAt(box, e.clientX);
+  const i = healthPointAt(box, e.clientX, e.clientY);
   healthGlide = { id: e.pointerId, box, i, x: e.clientX, t: Date.now(), was: box.classList.contains("on") ? box.__i : null };
   showHealthPoint(box, i);
 });
@@ -171,7 +209,7 @@ document.addEventListener("pointermove", e => {
   const G = healthGlide;
   if (!G || G.id !== e.pointerId || !G.box.isConnected) return;
   if (Math.abs(e.clientX - G.x) > 6) G.moved = true;
-  const i = healthPointAt(G.box, e.clientX);
+  const i = healthPointAt(G.box, e.clientX, e.clientY);
   if (i !== G.i) showHealthPoint(G.box, (G.i = i));
 });
 const endHealthGlide = e => {
@@ -192,53 +230,89 @@ const plainMinutes = m => (m >= 60 ? Math.floor(Math.round(m) / 60) + "h " : "")
 const shortDay = d => DAYS_SHORT[dateOf(d).getDay()] + " " + dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()];
 const dayName = d => (d === TODAY ? "Today" : d === shiftDay(TODAY, -1) ? "Yesterday" : shortDay(d));
 // the days of a range in the pieces its graph shows, with where each piece stands and the words under it
+const healthWeeks = () => [3, 2, 1, 0].map(k => [...Array(7)].map((_, i) => shiftDay(TODAY, i - 6 - k * 7)));
+// the week is the last seven days, so it is never empty on a Sunday morning
+const healthWeek = () => {
+  const d = newestBandDay();
+  return [...Array(7)].map((_, i) => shiftDay(d, i - 6));
+};
 function rangePieces(r) {
   if (r === "W") {
-    const D = thisWeekDays();
+    const D = healthWeek();
     return {
       g: D.map(d => [d]),
       xs: D.map((_, i) => (i + 0.5) / 7),
+      end: 1,
       lines: [...Array(8)].map((_, i) => i / 7),
       words: D.map((d, i) => [(i + 0.5) / 7, DAYS_SHORT[dateOf(d).getDay()]]),
     };
   }
   if (r === "M") {
-    const D = daysBefore(shiftDay(TODAY, 1), 30);
+    // four whole weeks, each with its middle day under it
+    const W = healthWeeks(),
+      D = W.flat();
     return {
       g: D.map(d => [d]),
-      xs: D.map((_, i) => (i + 0.5) / 30),
-      lines: [0, 0.2, 0.4, 0.6, 0.8, 1],
-      words: [0, 6, 12, 18, 24].map(i => [
-        (i + 0.5) / 30,
-        dateOf(D[i]).getDate() + (i === 0 || dateOf(D[i]).getDate() < 7 ? " " + MONTHS_SHORT[dateOf(D[i]).getMonth()] : ""),
-      ]),
+      xs: D.map((_, i) => (i + 0.5) / 28),
+      end: 1,
+      lines: [0, 0.25, 0.5, 0.75, 1],
+      words: W.map((q, i) => [(i + 0.5) / 4, dateOf(q[3]).getDate() + " " + MONTHS_SHORT[dateOf(q[3]).getMonth()]]),
     };
   }
-  // whole weeks up to today
-  const n = r === "Y" ? 52 : 26,
-    first = shiftDay(TODAY, 1 - n * 7),
-    g = [...Array(n)].map((_, i) => [...Array(7)].map((_, j) => shiftDay(first, i * 7 + j))),
-    words = [],
-    lines = [0, 1];
-  g.flat().forEach((d, i) => {
-    if (dateOf(d).getDate() !== 1) return;
-    const x = i / (n * 7),
-      m = MONTHS_SHORT[dateOf(d).getMonth()];
-    lines.push(x);
-    words.push([x + (r === "Y" ? 0.5 / 12 : 0.5 / 6), r === "Y" ? m[0] : m]);
-  });
-  return { g, xs: g.map((_, i) => (i + 0.5) / n), lines, words: words.filter(w => w[0] < 0.985) };
+  // whole months, every month as wide as the next one. The days that are still to come stay empty, as on the graph of a day
+  const n = r === "Y" ? 12 : 6,
+    T = dateOf(TODAY),
+    months = [...Array(n)].map((_, i) => new Date(T.getFullYear(), T.getMonth() - n + 1 + i, 1, 12)),
+    at = d => {
+      const c = dateOf(d),
+        i = months.findIndex(m => m.getMonth() === c.getMonth());
+      return (i + (c.getDate() - 1) / new Date(c.getFullYear(), c.getMonth() + 1, 0).getDate()) / n;
+    },
+    g = [];
+  // pieces of seven days up to today
+  for (let d = dstr(months[0]); d <= TODAY; d = shiftDay(d, 1)) {
+    const q = g[g.length - 1];
+    if (q && q.length < 7) q.push(d);
+    else g.push([d]);
+  }
+  if (g.length > 1 && g[g.length - 1].length < 4) g[g.length - 2] = g[g.length - 2].concat(g.pop());
+  return {
+    g,
+    xs: g.map(q => (at(q[0]) + at(q[q.length - 1])) / 2),
+    end: Math.min(1, at(TODAY) + 1 / 31 / n),
+    lines: [...Array(n + 1)].map((_, i) => i / n),
+    words: months.map((m, i) => [(i + 0.5) / n, r === "Y" ? MONTHS_SHORT[m.getMonth()][0] : MONTHS_SHORT[m.getMonth()]]),
+  };
+}
+// a line goes from the edge up to today
+const pieceXs = (P, keep, w) => keep.map((i, j) => (j === 0 ? 0 : j === keep.length - 1 ? P.end * w : P.xs[i] * w));
+// the last months as pieces, for graphs that would be too fine with 52 weeks
+function monthPieces(n) {
+  const T = dateOf(TODAY),
+    M = [...Array(n)].map((_, i) => new Date(T.getFullYear(), T.getMonth() - n + 1 + i, 1, 12));
+  return {
+    g: M.map(m =>
+      [...Array(new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate())].map((_, j) => shiftDay(dstr(m), j)).filter(d => d <= TODAY)
+    ),
+    xs: M.map((_, i) => (i + 0.5) / n),
+    end: 1,
+    lines: [...Array(n + 1)].map((_, i) => i / n),
+    words: M.map((m, i) => [(i + 0.5) / n, n > 6 ? MONTHS_SHORT[m.getMonth()][0] : MONTHS_SHORT[m.getMonth()]]),
+    months: true,
+  };
 }
 const pieceName = (q, r) =>
-  r === "W" || r === "M"
-    ? dayName(q[0])
-    : dateOf(q[0]).getDate() +
-      " " +
-      MONTHS_SHORT[dateOf(q[0]).getMonth()] +
-      " to " +
-      dateOf(q[6]).getDate() +
-      " " +
-      MONTHS_SHORT[dateOf(q[6]).getMonth()];
+  r === "months"
+    ? MONTHS[dateOf(q[0]).getMonth()]
+    : r === "W" || r === "M"
+      ? dayName(q[0])
+      : dateOf(q[0]).getDate() +
+        " " +
+        MONTHS_SHORT[dateOf(q[0]).getMonth()] +
+        " to " +
+        dateOf(q[q.length - 1]).getDate() +
+        " " +
+        MONTHS_SHORT[dateOf(q[q.length - 1]).getMonth()];
 
 // the rows under a graph: every day of the week, the weeks of the month, the months of the year. text(days): what stands on the right
 function pieceRows(id, r, text) {
@@ -252,11 +326,11 @@ function pieceRows(id, r, text) {
   };
   let L;
   if (r === "W")
-    L = thisWeekDays()
+    L = healthWeek()
       .filter(d => d <= TODAY)
       .reverse()
       .map(d => row(d === TODAY ? "Today" : WEEKDAY_NAMES[dateOf(d).getDay()], [d], d));
-  else if (r === "M") L = fourWeeks().map((ds, i) => row("Week " + (i + 1), ds));
+  else if (r === "M") L = healthWeeks().map((ds, i) => row("Week " + (i + 1), ds));
   else {
     const T = dateOf(TODAY);
     L = [...Array(r === "Y" ? 12 : 6)].map((_, i) => {
@@ -327,3 +401,109 @@ function fillBandPage(k) {
     lazyField(i.below, r, () => i.ranges[r].below || "");
   });
 }
+
+// ---------- A measure over a week, a month, half a year or a year ----------
+const linePath = P => "M" + P.map(p => twoDigits(p[0]) + " " + twoDigits(p[1])).join("L");
+const strokePath = (d, colour, more) =>
+  '<path d="' +
+  d +
+  '" fill="none" stroke="' +
+  colour +
+  '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ' +
+  (more || "") +
+  "/>";
+// round numbers for the side of a graph, two to five of them
+function sideMarks(a, b) {
+  const step = [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 25, 50, 100, 200, 500, 1000, 2000].find(s => (b - a) / s <= 4.5) || 5000,
+    L = [];
+  for (let v = Math.ceil((a + (b - a) * 0.04) / step) * step; v < b - (b - a) * 0.02; v += step) L.push(Math.round(v * 10) / 10);
+  return L;
+}
+// the plain rows of a page: [name, value]
+const simpleRows = L => {
+  const H = L.filter(Boolean)
+    .map(x => '<div class="n4-li h-li"><div class="n4-m"><b>' + x[0] + "</b></div><em>" + x[1] + "</em></div>")
+    .join("");
+  return H ? '<div class="n4-list h-rows">' + H + "</div>" : "";
+};
+// The frame for every measure: the points, the scale at the side, the days below, the finger and the rows. How it looks is the measure's own:
+// M.draw(points { x, y, v }, { w, h, r, end, key, y }) gives what is inside the SVG.
+//   M.of(day) the number, M.show(v) how it is written, M.label over the big number, M.h height, M.pad room over and under in parts of the
+//   scale, M.from and M.to a fixed scale, M.also(days) another number the scale has to hold, M.edge the graph goes from edge to edge,
+//   M.calm smooths long ranges, M.mark false: no numbers at the side, M.grid false: no hairlines, M.months the ranges shown in months instead of weeks,
+//   M.grows it grows through the day, so an unfinished today counts only in the week, M.foot under the graph
+function measureRange(id, r, M) {
+  const P = (M.months || "").split(" ").includes(r) ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r),
+    w = pageGraphWidth() - (M.mark === false ? 0 : 34),
+    h = M.h || 280,
+    done = q => (M.grows && r !== "W" ? q.filter(d => d < TODAY) : q),
+    V = P.g.map(q => bandMean(done(q), M.of)),
+    keep = V.map((_, i) => i).filter(i => V[i] != null),
+    L = calmed(
+      keep.map(i => V[i]),
+      M.calm && r !== "W" && !P.months ? (r === "Y" ? 2 : 1) : 0
+    ),
+    also = M.also ? keep.map(i => M.also(P.g[i])).filter(v => v != null) : [],
+    lo = Math.min(...L, ...also),
+    hi = Math.max(...L, ...also),
+    span = hi - lo || Math.abs(hi) * 0.1 || 1,
+    a = M.from != null ? (typeof M.from === "function" ? M.from(lo) : M.from) : lo - span * (M.pad ? M.pad[0] : 0.25),
+    b = M.to != null ? (typeof M.to === "function" ? M.to(hi) : M.to) : hi + span * (M.pad ? M.pad[1] : 0.18),
+    y = v => h - ((v - a) / (b - a)) * h,
+    xs = M.edge ? pieceXs(P, keep, w) : keep.map(i => P.xs[i] * w),
+    pts = keep.map((i, j) => ({ x: xs[j], y: y(L[j]), v: V[i], ds: P.g[i] })),
+    marks = M.mark === false ? [] : sideMarks(a, b),
+    key = id + r,
+    all = bandMean(done(P.g.flat()), M.of);
+  if (pts.length === 1) pts.push(Object.assign({}, pts[0], { x: Math.min(w, pts[0].x + 14) })); // the very first day
+  healthGlides[key] = {
+    xs: xs.map(x => x / w),
+    head: j => headOf(pieceName(P.g[keep[j]], P.months ? "months" : r), M.show(V[keep[j]]), "", M.beside && M.beside(P.g[keep[j]])),
+  };
+  return {
+    label: M.label || "Average",
+    value: all == null ? "" : M.show(all),
+    side: M.beside && M.beside(P.g.flat()),
+    html: !keep.length
+      ? ""
+      : '<div class="h-plot' +
+        (M.mark === false ? " h-whole" : "") +
+        '">' +
+        glideBox(
+          key,
+          graphSvg(
+            w,
+            h,
+            (M.grid === false ? "" : hairlines(w, h, P.lines, marks.map(y))) +
+              M.draw(pts, { w, h, r, y, end: P.end == null ? 1 : P.end, key: "g" + key })
+          )
+        ) +
+        (marks.length
+          ? '<div class="h-side">' +
+            marks
+              .map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + (M.markText ? M.markText(v) : settingNumber(v)) + "</span>")
+              .join("") +
+            "</div>"
+          : "") +
+        axisWords(P.words) +
+        (M.foot || "") +
+        "</div>",
+    below: pieceRows(id, r, ds => {
+      const v = bandMean(done(ds), M.of);
+      return v == null ? "" : M.show(v);
+    }),
+  };
+}
+// a soft colour between a row of colours. stops: [value, [r, g, b]]
+function mixColour(stops, v) {
+  let i = stops.findIndex(s => s[0] >= v);
+  if (i === 0 || v == null) return "rgb(" + stops[0][1] + ")";
+  if (i < 0) return "rgb(" + stops[stops.length - 1][1] + ")";
+  const a = stops[i - 1],
+    b = stops[i],
+    f = (v - a[0]) / (b[0] - a[0]);
+  return "rgb(" + a[1].map((c, k) => Math.round(c + (b[1][k] - c) * f)) + ")";
+}
+// the day's own hours: how much of the day has passed, 0 to 1
+const dayPart = d => (d === TODAY ? (new Date().getHours() * 60 + new Date().getMinutes()) / 1440 : 1);
+const smallUnit = u => "<small>" + u + "</small>";

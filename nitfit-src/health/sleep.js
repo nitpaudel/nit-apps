@@ -45,22 +45,31 @@ function nightPieces(n, w) {
 }
 function nightLine(n, w, h, key) {
   const y = s => STAGE_AT[s] * h,
-    S = nightPieces(n, w).map((q, i) => ({ y: y(n.seg[i][0]), a: q[0], b: q[1] }));
-  let p = "M0 " + twoDigits(S[0].y);
+    S = nightPieces(n, w).map((q, i) => ({ y: y(n.seg[i][0]), a: q[0], b: q[1] })),
+    last = S.length - 1,
+    P = [[0, S[0].y]];
+  // A turn (a top or a floor) keeps the length of its piece, round at both ends. A stage that is only passed on the way up or down gets one
+  // point, put there inside its own piece where the slope before and after it is the same. So the line runs through it without a step
   S.forEach((s, i) => {
-    const t = S[i + 1];
-    if (!t) {
-      p += "L" + w + " " + twoDigits(s.y);
+    const mid = (s.a + s.b) / 2,
+      p = S[i - 1],
+      t = S[i + 1];
+    if (!p || !t) {
+      if (s.b - s.a > 26) P.push([p ? s.a + 13 : s.b - 13, s.y]);
       return;
     }
-    const ra = Math.min(15, (s.b - s.a) / 2),
-      rb = Math.min(15, (t.b - t.a) / 2);
-    p +=
-      "L" +
-      [s.b - ra, s.y].map(twoDigits).join(" ") +
-      "C" +
-      [s.b - ra * 0.1, s.y, s.b + rb * 0.1, t.y, s.b + rb, t.y].map(twoDigits).join(" ");
+    if ((s.y - p.y) * (t.y - s.y) <= 0) {
+      const flat = (s.b - s.a) / 2 - 15;
+      if (flat > 6) P.push([mid - flat, s.y], [mid + flat, s.y]);
+      else P.push([mid, s.y]);
+      return;
+    }
+    const from = P[P.length - 1],
+      to = t.b - t.a > 42 ? t.a + 15 : (t.a + t.b) / 2;
+    P.push([between(from[0] + ((to - from[0]) * (s.y - from[1])) / (t.y - from[1]), s.a + 1, s.b - 1), s.y]);
   });
+  P.push([w, S[last].y]);
+  const p = smoothLine(P);
   const stops = STAGES.flatMap(s => [
     [y(s[0]) - h * 0.03, s[2]],
     [y(s[0]) + h * 0.03, s[2]],
@@ -115,7 +124,9 @@ const sleepCard = d => {
     "Sleep",
     hoursMinutesHtml(n.asleep),
     "",
-    n.seg ? '<div class="h-in">' + nightLine(n, w, 196, "hsc") + nightWords(n) + "</div>" + stageTimes(n.min) : ""
+    n.seg
+      ? '<div class="h-in">' + nightLine(n, w, 196, "hsc") + nightWords(n) + "</div>" + stageTimes(n.min)
+      : sleepThreads("W", { w: w - 34, h: 190 }) + (n.min ? stageTimes(n.min) : "")
   );
 };
 
@@ -174,10 +185,11 @@ const nightHeadOf = (d, name) => {
   const n = bandDay(d).night;
   return headOf(name, hoursMinutesHtml(n.asleep), "", ["In bed", hourClock(n.bed)[0] + "<q>to</q>" + hourClock(n.up)[0]]);
 };
-function sleepThreads(r) {
+// at: { w, h, key, still } for a card
+function sleepThreads(r, at) {
   const P = rangePieces(r),
-    w = pageGraphWidth() - 34,
-    h = 300,
+    w = at ? at.w : pageGraphWidth() - 34,
+    h = at ? at.h : 300,
     N = P.g.map(q => bandDay(q[0]) && bandDay(q[0]).night),
     L = N.filter(Boolean),
     a = Math.floor(Math.min(...L.map(n => n.bed)) - 0.2),
@@ -187,14 +199,16 @@ function sleepThreads(r) {
     keep = P.g.map((_, i) => i).filter(i => N[i]);
   healthGlides["sleep" + r] = { xs: keep.map(i => P.xs[i]), head: i => nightHeadOf(P.g[keep[i]][0], dayName(P.g[keep[i]][0])) };
   return (
-    '<div class="h-plot">' +
-    glideBox(
+    '<div class="' +
+    (at ? "h-in h-part" : "h-plot") +
+    '">' +
+    (at ? (k, x) => x : glideBox)(
       "sleep" + r,
       graphSvg(
         w,
         h,
         hairlines(w, h, P.lines, hours.map(y)) +
-          keep.map((i, j) => nightThread(N[i], P.xs[i] * w, r === "W" ? 7 : 4, y, "hsn" + r + i, j, r !== "W")).join("")
+          keep.map((i, j) => nightThread(N[i], P.xs[i] * w, r === "W" ? 7 : 4, y, (at ? "hsk" : "hsn") + r + i, j, r !== "W")).join("")
       )
     ) +
     clockSide(hours, y) +
@@ -221,11 +235,12 @@ function sleepWeeks(r) {
     a = Math.min(...lo) - 0.35,
     b = Math.max(...hi) + 0.35,
     y = v => h - ((v - a) / (b - a)) * h,
-    X = keep.map((i, j) => (j === 0 ? 0 : j === keep.length - 1 ? w : P.xs[i] * w)),
+    X = pieceXs(P, keep, w),
     line = V => V.map((v, j) => [X[j], y(v)]),
     marks = [...Array(24)].map((_, i) => (i + 1) / 2).filter(v => v > a + 0.1 && v < b - 0.1 && (b - a < 2 || v % 1 === 0)),
     y0 = y(Math.max(...hi)),
     y1 = y(Math.min(...lo)),
+    soft = softEnd("hsm" + r, X[X.length - 1], w, h),
     path = (d, more) => '<path d="' + d + '" ' + more + "/>";
   healthGlides["sleep" + r] = {
     xs: X.map(x => x / w),
@@ -251,9 +266,10 @@ function sleepWeeks(r) {
             [y(Math.max(...mid)), "#7fe0ff"],
             [y(Math.min(...mid)), "#7d8cff"],
           ]) +
+          soft[0] +
           "</defs>" +
           hairlines(w, h, P.lines, marks.map(y)) +
-          path(areaBetween(line(hi), line(lo)), 'fill="url(#hsw' + r + ')"') +
+          path(areaBetween(line(hi), line(lo)), 'fill="url(#hsw' + r + ')"' + soft[1]) +
           path(
             smoothLine(line(mid)),
             'fill="none" stroke="url(#hsl' + r + ')" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"'
@@ -268,46 +284,47 @@ function sleepWeeks(r) {
   );
 }
 
-const simpleRows = L =>
-  '<div class="n4-list h-rows">' +
-  L.filter(Boolean)
-    .map(x => '<div class="n4-li h-li"><div class="n4-m"><b>' + x[0] + "</b></div><em>" + x[1] + "</em></div>")
-    .join("") +
-  "</div>";
-
+// how much he slept under his need in the last seven nights together
+const sleepMissing = d =>
+  daysBefore(shiftDay(d, 1), 7).reduce((a, x) => a + Math.max(0, bandValue(x, r => needOf(r) - r.night.asleep) || 0), 0);
 addHealthPage("sleep", {
   title: "Sleep",
   day(d) {
     const n = bandDay(d).night,
-      w = pageGraphWidth(),
-      at = m => (n.seg.filter(s => s[1] <= m).pop() || n.seg[0])[0],
-      N = Math.floor(n.inBed / 3);
-    // the finger steps from one piece of the night to the next
-    healthGlides.sleepD = {
-      xs: nightPieces(n, w).map(q => (q[0] + q[1]) / 2 / w),
-      head: i => {
-        const q = n.seg[i],
-          c = m => hourClock(n.bed + m / 60)[0];
-        return headOf(
-          c(q[1]) + " to " + c(q[1] + q[2]),
-          '<span style="color:' + stageColour(q[0]) + '">' + STAGES.find(z => z[0] === q[0])[1] + "</span>",
-          "",
-          ["For", hoursMinutesHtml(q[2])]
-        );
-      },
-    };
+      w = pageGraphWidth();
+    if (n.seg)
+      // the finger steps from one piece of the night to the next
+      healthGlides.sleepD = {
+        xs: nightPieces(n, w).map(q => (q[0] + q[1]) / 2 / w),
+        head: i => {
+          const q = n.seg[i],
+            c = m => hourClock(n.bed + m / 60)[0];
+          return headOf(
+            c(q[1]) + " to " + c(q[1] + q[2]),
+            '<span style="color:' + stageColour(q[0]) + '">' + STAGES.find(z => z[0] === q[0])[1] + "</span>",
+            "",
+            ["For", hoursMinutesHtml(q[2])]
+          );
+        },
+      };
     return {
       label: "Asleep",
       value: hoursMinutesHtml(n.asleep),
-      html: '<div class="h-plot h-whole">' + glideBox("sleepD", nightLine(n, w, 300, "hsp")) + nightWords(n) + "</div>",
+      side: ["Score", Math.round(sleepScore(bandDay(d), d))],
+      html: n.seg
+        ? '<div class="h-plot h-whole">' + glideBox("sleepD", nightLine(n, w, 300, "hsp")) + nightWords(n) + "</div>"
+        : sleepThreads("W"),
       below:
-        stageTimes(n.min, "h-big") +
+        (n.min ? stageTimes(n.min, "h-big") : "") +
         simpleRows([
           ["Went to bed", clockHtml(n.bed)],
           n.fall != null && ["Fell asleep", clockHtml(n.bed + n.fall / 60)],
           ["Got up", clockHtml(n.up)],
           n.wakes != null && ["Woke up in the night", n.wakes + '<small class="lo">' + (n.wakes === 1 ? "time" : "times") + "</small>"],
           n.nap ? ["Nap", hoursMinutesHtml(n.nap)] : null,
+          n.eff != null && ["Time in bed you slept", n.eff + smallUnit("%")],
+          n.need != null && ["Sleep you need", hoursMinutesHtml(n.need)],
+          n.need != null && ["Too little, last 7 nights", hoursMinutesHtml(sleepMissing(d))],
         ]),
     };
   },
@@ -319,7 +336,9 @@ addHealthPage("sleep", {
       value: hoursMinutesHtml(bandMean(days, hoursAsleep)),
       html: few ? sleepThreads(r) : sleepWeeks(r),
       below:
-        stageTimes(Object.fromEntries(STAGES.map(s => [s[0], bandMean(days, x => x.night.min && x.night.min[s[0]])])), "h-big") +
+        (bandMean(days, x => x.night.min && x.night.min.deep) == null
+          ? ""
+          : stageTimes(Object.fromEntries(STAGES.map(s => [s[0], bandMean(days, x => x.night.min && x.night.min[s[0]])])), "h-big")) +
         pieceRows("sleep", r, ds => {
           const v = bandMean(ds, hoursAsleep);
           return v == null ? "" : hoursMinutesHtml(v);

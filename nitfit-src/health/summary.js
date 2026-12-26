@@ -3,7 +3,9 @@
 // ---------- The three circles ----------
 // a thick ring with its own dark track. The colour grows along it, and its tip lies over the start with a small shadow
 const healthRing = (id, v, name) =>
-  '<div class="h-r h-r-' +
+  '<a class="h-r h-r-' +
+  id +
+  '" data-a="healthOpen" data-k="' +
   id +
   '"><div class="h-ring" style="--p:' +
   between(v, 1, 100) +
@@ -11,7 +13,7 @@ const healthRing = (id, v, name) =>
   v +
   "</b></div><span>" +
   name +
-  "</span></div>";
+  "</span></a>";
 const ringsCard = d => {
   const r = bandDay(d),
     s = readiness(d);
@@ -36,7 +38,7 @@ const healthCard = (id, title, value, unit, body) =>
   CARD_ARROW +
   '<strong class="h-n">' +
   value +
-  (unit ? "<small>" + unit + "</small>" : "") +
+  (unit ? "<small" + (unit.length > 3 ? ' class="far"' : "") + ">" + unit + "</small>" : "") +
   "</strong>" +
   body +
   "</a>";
@@ -46,14 +48,32 @@ ACT.healthOpen = el => {
   const st = graphState(k);
   st.r = "D"; // a page opens on its newest day
   st.pick = null;
-  openPage({ kind: k });
+  // workouts open on the last day with one
+  const last = el.dataset.k === "wos" && workoutsIn(daysBefore(shiftDay(TODAY, 1), 21))[0];
+  openPage(last ? { kind: k, day: last.d } : { kind: k });
 };
 
+// no two neighbours look alike
 const HEALTH_CARDS = [
   ["rings", ringsCard],
   ["sleep", sleepCard],
   ["heart", heartCard],
   ["steps", stepsCard],
+  ["bed", bedCard],
+  ["energy", energyCard],
+  ["hrv", hrvCard],
+  ["kcal", kcalCard],
+  ["stress", stressCard],
+  ["load", balanceCard],
+  ["ox", oxCard],
+  ["zones", zonesCard],
+  ["rest", restCard],
+  ["still", stillCard],
+  ["vo2", vo2Card],
+  ["breath", breathCard],
+  ["wos", wosCard],
+  ["skin", skinCard],
+  ["band", bandRow],
 ];
 let healthShown = {}; // what stands on the page, by name
 function healthTabHtml() {
