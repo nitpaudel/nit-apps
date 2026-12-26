@@ -134,7 +134,7 @@ const CARDS = {
       );
     return has
       ? smallCard(k, a, "Sleep", "Last night", bigNumber(v ? hoursMinutes(v) : "--"), weekBars(sleepHours))
-      : smallCard(k, a, "Sleep", "Last night", emptyNote("Shows up here once your Fitbit is linked"));
+      : smallCard(k, a, "Sleep", "Last night", emptyNote("Shows up here once your Garmin is linked"));
   },
   next() {
     const q = nextWorkout(),
@@ -411,7 +411,7 @@ const CARDS = {
   bedtime() {
     const k = "n4-k-sleep",
       a = opensPage("n4sleep");
-    if (!showSamples) return smallCard(k, a, "Bedtime", "Last night", emptyNote("Shows up here once your Fitbit is linked"));
+    if (!showSamples) return smallCard(k, a, "Bedtime", "Last night", emptyNote("Shows up here once your Garmin is linked"));
     const lo = 22,
       hi = 32.2;
     return smallCard(
@@ -449,7 +449,7 @@ const CARDS = {
   stages() {
     const k = "n4-k-sleep",
       a = opensPage("n4sleep");
-    if (!showSamples) return smallCard(k, a, "Sleep stages", "Last night", emptyNote("Shows up here once your Fitbit is linked"));
+    if (!showSamples) return smallCard(k, a, "Sleep stages", "Last night", emptyNote("Shows up here once your Garmin is linked"));
     return smallCard(
       k,
       a,

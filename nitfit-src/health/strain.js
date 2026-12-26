@@ -81,13 +81,25 @@ function strainRingBody(arcs, size, upTo) {
     lap(1, 9)
   );
 }
-function strainRing(r, size) {
+// what each thing gave to the number of the day, in whole numbers that add up to exactly that number
+function strainShares(r) {
   const P = effortParts(r),
+    all = strainOf(r),
     sum = STRAIN_PARTS.reduce((a, p) => a + P[p[0]], 0) || 1,
-    s = strainOf(r) / 100;
+    exact = STRAIN_PARTS.map(p => (P[p[0]] / sum) * all),
+    S = exact.map(Math.floor);
+  exact
+    .map((v, i) => [v - S[i], i])
+    .sort((a, b) => b[0] - a[0])
+    .slice(0, all - S.reduce((a, v) => a + v, 0))
+    .forEach(x => S[x[1]]++);
+  return S;
+}
+function strainRing(r, size) {
+  const S = strainShares(r);
   let from = 0;
-  const arcs = STRAIN_PARTS.map(p => {
-    const part = (P[p[0]] / sum) * s,
+  const arcs = STRAIN_PARTS.map((p, i) => {
+    const part = S[i] / 100,
       a = from;
     from += part;
     return [a, part, p[2]];
@@ -125,16 +137,14 @@ addHealthPage("strain", {
   title: "Strain",
   day(d) {
     const r = bandDay(d),
-      P = effortParts(r),
+      S = strainShares(r),
       left = restLeft(d);
     return {
       label: "Strain",
       value: String(strainOf(r)),
       html: '<div class="h-plot h-round">' + strainRing(r, 250) + "</div>",
       below:
-        simpleRows(
-          STRAIN_PARTS.map(p => ['<span style="color:' + p[2] + '">' + p[1] + "</span>", Math.round(P[p[0]]) + smallUnit("points")])
-        ) +
+        simpleRows(STRAIN_PARTS.map((p, i) => ['<span style="color:' + p[2] + '">' + p[1] + "</span>", S[i]])) +
         simpleRows([left && left.left > 0 && ["Rest left after your workout", left.left + smallUnit(left.left === 1 ? "hour" : "hours")]]),
     };
   },

@@ -77,19 +77,14 @@ PAGE_VIEWS.n4set = () => {
     "Look",
     "Weather data by Open-Meteo.com, CC BY 4.0"
   );
-  // only WHOOP and Apple Health here, the rest one tap deeper
-  c.conn.fitbit = !!fitbit().on;
-  const top2 = CONNECTIONS.filter(x => x[0] === "whoop" || x[0] === "apple"),
-    more = CONNECTIONS.filter(x => !top2.includes(x) && c.conn[x[0]]).length;
+  // made for Garmin only (Dec 26). A Fitbit that is still linked from before keeps its row, so it can be taken off
   b += settingsGroup(
-    top2
-      .map(x =>
-        settingsRow(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
-          attr: ' data-k="' + x[0] + '"',
-          right: c.conn[x[0]] ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
-        })
-      )
-      .join("") + settingsRow("More apps to connect", more ? more + " connected" : "", "n4go", { attr: ' data-k="n4conns"' }),
+    settingsRow("Apple Health", c.conn.apple ? "Connected" : "", "n4conn", {
+      attr: ' data-k="apple"',
+      right: c.conn.apple ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
+    }) +
+      settingsRow("Garmin CIRQA", bandIsExample() ? "Not linked" : "Linked", "bandPage") +
+      (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
     "Connections",
     "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
   );
@@ -621,27 +616,6 @@ ACT.n4disc = el => {
   closeSheet();
   renderPage(true);
 };
-PAGE_VIEWS.n4conns = () => {
-  const c = homeSettings();
-  c.conn.fitbit = !!fitbit().on;
-  return settingsPage(
-    "n4conns",
-    "More apps to connect",
-    settingsGroup(
-      CONNECTIONS.filter(x => x[0] !== "whoop" && x[0] !== "apple")
-        .map(x =>
-          settingsRow(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
-            attr: ' data-k="' + x[0] + '"',
-            right: c.conn[x[0]] ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
-          })
-        )
-        .join(""),
-      "",
-      "NitFit only reads. It never writes to these apps."
-    )
-  );
-};
-
 // Delete account: switched off while NitFit is in testing, so nothing real can be lost by one tap
 ACT.n4del = () =>
   openPickSheet(

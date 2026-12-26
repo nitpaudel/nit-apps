@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.64";
+const APP_VERSION = "15.65";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -5606,7 +5606,7 @@ const m = Math.round(v * 60);
 return Math.floor(m / 60) + "h " + (m % 60) + "m";
 },
 "No sleep yet",
-"Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself."
+"Once your Garmin is linked, every night fills in here by itself."
 );
 if (k.startsWith("n4h_")) buildExercisePage(k);
 if (k.startsWith("n4b_") && HOME_PAGES[k]) fillBandPage(k); // the pages of the Health tab (health/)
@@ -6751,12 +6751,6 @@ const FIRST_MEASURES = [
 const CONNECTIONS = [
 ["apple", "Apple Health"],
 ["fitbit", "Fitbit"],
-["whoop", "WHOOP"],
-["garmin", "Garmin"],
-["oura", "Oura Ring"],
-["polar", "Polar"],
-["samsung", "Samsung Health"],
-["amazfit", "Amazfit"],
 ];
 const FIRST_NOTIFICATIONS = {
 all: true,
@@ -7371,7 +7365,7 @@ weekBars((d, i) => SAMPLE_SLEEP[i])
 );
 return has
 ? smallCard(k, a, "Sleep", "Last night", bigNumber(v ? hoursMinutes(v) : "--"), weekBars(sleepHours))
-: smallCard(k, a, "Sleep", "Last night", emptyNote("Shows up here once your Fitbit is linked"));
+: smallCard(k, a, "Sleep", "Last night", emptyNote("Shows up here once your Garmin is linked"));
 },
 next() {
 const q = nextWorkout(),
@@ -7648,7 +7642,7 @@ miniLine(V)
 bedtime() {
 const k = "n4-k-sleep",
 a = opensPage("n4sleep");
-if (!showSamples) return smallCard(k, a, "Bedtime", "Last night", emptyNote("Shows up here once your Fitbit is linked"));
+if (!showSamples) return smallCard(k, a, "Bedtime", "Last night", emptyNote("Shows up here once your Garmin is linked"));
 const lo = 22,
 hi = 32.2;
 return smallCard(
@@ -7686,7 +7680,7 @@ return '<span class="' + (i === ti ? "n4-on" : i > ti ? "n4-ft" : "") + '">' + l
 stages() {
 const k = "n4-k-sleep",
 a = opensPage("n4sleep");
-if (!showSamples) return smallCard(k, a, "Sleep stages", "Last night", emptyNote("Shows up here once your Fitbit is linked"));
+if (!showSamples) return smallCard(k, a, "Sleep stages", "Last night", emptyNote("Shows up here once your Garmin is linked"));
 return smallCard(
 k,
 a,
@@ -9966,7 +9960,7 @@ c.meas.map(m => "b-" + m.id + ":tape")
 [
 "sleep",
 "Sleep",
-() => "See how long you slept last night. It fills in once your Fitbit is linked.",
+() => "See how long you slept last night. It fills in once your Garmin is linked.",
 () => ["sleep", "bedtime", "stages"],
 ],
 ];
@@ -11945,18 +11939,13 @@ right: '<button class="n4-tg' + (weatherOn() ? " n4-on" : "") + '" data-a="n6wto
 "Look",
 "Weather data by Open-Meteo.com, CC BY 4.0"
 );
-c.conn.fitbit = !!fitbit().on;
-const top2 = CONNECTIONS.filter(x => x[0] === "whoop" || x[0] === "apple"),
-more = CONNECTIONS.filter(x => !top2.includes(x) && c.conn[x[0]]).length;
 b += settingsGroup(
-top2
-.map(x =>
-settingsRow(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
-attr: ' data-k="' + x[0] + '"',
-right: c.conn[x[0]] ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
-})
-)
-.join("") + settingsRow("More apps to connect", more ? more + " connected" : "", "n4go", { attr: ' data-k="n4conns"' }),
+settingsRow("Apple Health", c.conn.apple ? "Connected" : "", "n4conn", {
+attr: ' data-k="apple"',
+right: c.conn.apple ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
+}) +
+settingsRow("Garmin CIRQA", bandIsExample() ? "Not linked" : "Linked", "bandPage") +
+(fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
 "Connections",
 "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
 );
@@ -12467,26 +12456,6 @@ saveHomeSettings({ conn: c.conn });
 haptic();
 closeSheet();
 renderPage(true);
-};
-PAGE_VIEWS.n4conns = () => {
-const c = homeSettings();
-c.conn.fitbit = !!fitbit().on;
-return settingsPage(
-"n4conns",
-"More apps to connect",
-settingsGroup(
-CONNECTIONS.filter(x => x[0] !== "whoop" && x[0] !== "apple")
-.map(x =>
-settingsRow(x[1], c.conn[x[0]] ? "Connected" : "", "n4conn", {
-attr: ' data-k="' + x[0] + '"',
-right: c.conn[x[0]] ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
-})
-)
-.join(""),
-"",
-"NitFit only reads. It never writes to these apps."
-)
-);
 };
 ACT.n4del = () =>
 openPickSheet(
@@ -21574,7 +21543,7 @@ below:
 [
 D.active != null && ["At rest", EMBER, D.kcal - D.active],
 D.active != null && ["Moving", FIRE, D.active],
-u && ["Usual day", "#8a4a56", Math.round(u)],
+u && ["Usual day", "#c2919a", Math.round(u)],
 ]
 .filter(Boolean)
 .map(x => '<div><span style="color:' + x[1] + '">' + x[0] + "</span><b>" + settingNumber(x[2]) + "</b></div>")
@@ -22805,13 +22774,24 @@ twoDigits(t * 0.74) +
 lap(1, 9)
 );
 }
-function strainRing(r, size) {
+function strainShares(r) {
 const P = effortParts(r),
+all = strainOf(r),
 sum = STRAIN_PARTS.reduce((a, p) => a + P[p[0]], 0) || 1,
-s = strainOf(r) / 100;
+exact = STRAIN_PARTS.map(p => (P[p[0]] / sum) * all),
+S = exact.map(Math.floor);
+exact
+.map((v, i) => [v - S[i], i])
+.sort((a, b) => b[0] - a[0])
+.slice(0, all - S.reduce((a, v) => a + v, 0))
+.forEach(x => S[x[1]]++);
+return S;
+}
+function strainRing(r, size) {
+const S = strainShares(r);
 let from = 0;
-const arcs = STRAIN_PARTS.map(p => {
-const part = (P[p[0]] / sum) * s,
+const arcs = STRAIN_PARTS.map((p, i) => {
+const part = S[i] / 100,
 a = from;
 from += part;
 return [a, part, p[2]];
@@ -22848,16 +22828,14 @@ addHealthPage("strain", {
 title: "Strain",
 day(d) {
 const r = bandDay(d),
-P = effortParts(r),
+S = strainShares(r),
 left = restLeft(d);
 return {
 label: "Strain",
 value: String(strainOf(r)),
 html: '<div class="h-plot h-round">' + strainRing(r, 250) + "</div>",
 below:
-simpleRows(
-STRAIN_PARTS.map(p => ['<span style="color:' + p[2] + '">' + p[1] + "</span>", Math.round(P[p[0]]) + smallUnit("points")])
-) +
+simpleRows(STRAIN_PARTS.map((p, i) => ['<span style="color:' + p[2] + '">' + p[1] + "</span>", S[i]])) +
 simpleRows([left && left.left > 0 && ["Rest left after your workout", left.left + smallUnit(left.left === 1 ? "hour" : "hours")]]),
 };
 },

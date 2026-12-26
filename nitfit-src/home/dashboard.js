@@ -99,12 +99,6 @@ const FIRST_MEASURES = [
 const CONNECTIONS = [
   ["apple", "Apple Health"],
   ["fitbit", "Fitbit"],
-  ["whoop", "WHOOP"],
-  ["garmin", "Garmin"],
-  ["oura", "Oura Ring"],
-  ["polar", "Polar"],
-  ["samsung", "Samsung Health"],
-  ["amazfit", "Amazfit"],
 ];
 const FIRST_NOTIFICATIONS = {
   all: true,

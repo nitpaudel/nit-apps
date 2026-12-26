@@ -136,7 +136,7 @@ addHealthPage("kcal", {
         [
           D.active != null && ["At rest", EMBER, D.kcal - D.active],
           D.active != null && ["Moving", FIRE, D.active],
-          u && ["Usual day", "#8a4a56", Math.round(u)],
+          u && ["Usual day", "#c2919a", Math.round(u)],
         ]
           .filter(Boolean)
           .map(x => '<div><span style="color:' + x[1] + '">' + x[0] + "</span><b>" + settingNumber(x[2]) + "</b></div>")

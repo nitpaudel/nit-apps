@@ -183,7 +183,7 @@ const CARD_KINDS = [
   [
     "sleep",
     "Sleep",
-    () => "See how long you slept last night. It fills in once your Fitbit is linked.",
+    () => "See how long you slept last night. It fills in once your Garmin is linked.",
     () => ["sleep", "bedtime", "stages"],
   ],
 ];
