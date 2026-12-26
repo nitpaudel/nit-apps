@@ -4,7 +4,7 @@
 // ---------- Rows ----------
 // rows of a name and its number: [name, number, unit, a small line under the name, the measure it opens]. No number, no row
 // units stand in small capitals like on Home (KG, KM), words stay as they are
-const unitHtml = u => (u ? "<small" + (/ |hours|times/.test(u) ? ' class="lo"' : "") + ">" + u + "</small>" : "");
+const unitHtml = u => (u ? "<small" + (/ |hours|time/.test(u) ? ' class="lo"' : "") + ">" + u + "</small>" : "");
 const bodyHeading = t => '<h2 class="n4-sh">' + t + "</h2>";
 function statList(L, title) {
   L = L.filter(x => x && x[1] != null);
@@ -111,13 +111,14 @@ ACT.bodyDay = el => {
 };
 
 // ---------- Under the graph ----------
-function aboutMeasure(id) {
+function aboutMeasure(id, day) {
   const M = BAND_MEASURES[id],
-    g = BAND_GIVES.find(x => x[0] === M.gives) || [];
+    g = BAND_GIVES.find(x => x[0] === ((!day && M.givesRange) || M.gives)) || [];
   return (
     bodyHeading("What it means") +
     '<div class="n6-hw b-say"><p>' +
     M.say +
+    (day && M.sayDay ? " " + M.sayDay : "") +
     "</p></div>" +
     bodyHeading("Which band sends it") +
     '<div class="n4-list b-from">' +
@@ -138,7 +139,7 @@ function aboutMeasure(id) {
     "</div>"
   );
 }
-const dayBelow = (id, d) => BAND_MEASURES[id].dayRows(d) + aboutMeasure(id);
+const dayBelow = (id, d) => BAND_MEASURES[id].dayRows(d) + aboutMeasure(id, true);
 function rangeBelow(id, r) {
   const M = BAND_MEASURES[id],
     d = newestBandDay();

@@ -8,8 +8,8 @@
 //     marks  a score on a scale                        apart  above or under a middle line (skin temperature, sleep missing)
 //     blocks a small count, one block each             need   how full the night was, the thin line is what he needed
 //     bed    from going to bed to getting up
-//   day(date): the graph of one day, only where ifDay(record) is true. dayRows(date): the rows under it. say: what it is
-//   gives: which line of BAND_GIVES belongs to it
+//   day(date): the graph of one day, only where ifDay(record) is true. dayRows(date): the rows under it. say: what it is, sayDay: what only the day graph shows
+//   gives: which line of BAND_GIVES belongs to it, givesRange: the line for the weeks and months where that is another one
 // A band that doesn't send a number leaves it out: of() then gives null, and nothing of it is drawn.
 
 const round0 = v => String(Math.round(v)),
@@ -131,7 +131,6 @@ const BAND_MEASURES = {
     u: "",
     how: "bars",
     max: 100,
-    level: v => (v >= 65 ? 3 : v >= 40 ? 2 : 1),
     def: "D",
     day: d => {
       const s = readiness(d);
@@ -340,7 +339,8 @@ const BAND_MEASURES = {
         "Where your day went"
       );
     },
-    say: "How hard your body is working while you sit still, from 0 to 100. The band reads it from your heartbeat, so coffee, heat or a hard workout can push it up too. The gaps are times you moved too much to measure.",
+    say: "How hard your body is working while you sit still, from 0 to 100. The band reads it from your heartbeat, so coffee, heat or a hard workout can push it up too.",
+    sayDay: "The gaps are times you moved too much to measure.",
     gives: "stress",
   },
   sleep: {
@@ -528,8 +528,10 @@ const BAND_MEASURES = {
       });
     },
     dayRows: d => heartRows(d),
-    say: "Every beat of your day. The dark part is when you slept.",
+    say: "Your heartbeats in one minute, from the calmest moment to the hardest one. Training pushes the top up, good sleep brings the bottom down.",
+    sayDay: "The dark part is when you slept.",
     gives: "heart",
+    givesRange: "top",
   },
   zmin: {
     t: "Hard minutes",
@@ -1018,7 +1020,6 @@ function bodyRange(id, r, mon) {
     M.scale ||
     (M.max ? { min: 0, max: M.max, ticks: [0, M.max / 2, M.max] } : M.hours ? hourScale(top) : fairScale(0, top, true));
   if (sc !== o) Object.assign(o, sc);
-  if (M.level) o.bc = i => "lv" + M.level(o.bars[i]);
   if (M.hours && !M.tf) o.tf = v => (v ? fmtNumber(v) + "h" : "0");
   if (M.sum && r === "W")
     o.side = ["This week", M.f(all.reduce((a, d) => a + (bandValue(d, M.of) || 0), 0)) + (M.u ? "<small>" + M.u + "</small>" : "")];

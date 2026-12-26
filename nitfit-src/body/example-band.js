@@ -274,8 +274,9 @@ function exampleDayPart(d, night) {
       zones: wz,
       kcal: Math.round(W.min * (W.kind === "Run" ? 11.5 : W.kind === "Walk" ? 5 : 6.4)),
       load: l,
-      aerobic: Math.round(Math.min(5, 0.9 + l / 24) * 10) / 10,
-      anaerobic: Math.round((W.kind === "Strength" ? 0.8 + R() * 1.1 : W.kind === "Run" ? 0.6 + R() * 0.8 : 0) * 10) / 10,
+      // lifting works on short, hard efforts, a run on stamina
+      aerobic: Math.round(Math.min(4.4, W.kind === "Strength" ? 1.1 + l / 130 : 0.9 + l / 24) * 10) / 10,
+      anaerobic: Math.round((W.kind === "Strength" ? 2.5 + R() * 1.2 : W.kind === "Run" ? 0.6 + R() * 0.8 : 0) * 10) / 10,
       reps: W.kind === "Strength" ? 130 + Math.round(R() * 60) : 0,
       km: W.kind === "Run" ? Math.round(W.min * 0.168 * 10) / 10 : W.kind === "Walk" ? Math.round(W.min * 0.085 * 10) / 10 : 0,
       recover: Math.round(8 + l * 0.32),

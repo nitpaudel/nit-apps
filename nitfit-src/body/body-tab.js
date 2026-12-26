@@ -147,9 +147,33 @@ const lineOf = (id, d) =>
 // where one number stands in his normal: the soft part is normal, the mark is last night
 const normalScale = x => {
   const w = (x.hi - x.lo) * 1.9,
-    a = x.lo - (x.hi - x.lo) * 0.45,
+    a = x.id === "ox" ? 100 - w : x.lo - (x.hi - x.lo) * 0.45, // oxygen ends at 100
     p = v => (between((v - a) / w, 0.03, 0.97) * 100).toFixed(1);
-  return { lo: p(x.lo), hi: p(x.hi), v: p(x.v) };
+  return { lo: p(x.lo), hi: x.id === "ox" ? 100 : p(x.hi), v: p(x.v) };
+};
+
+// a line with his normal lit on it, and a mark where last night was
+const normalLine = (x, f) => {
+  const p = normalScale(x);
+  return (
+    '<div class="b-norm"><i style="left:' +
+    p.lo +
+    "%;right:" +
+    (100 - p.hi).toFixed(1) +
+    '%"></i><b style="left:' +
+    p.v +
+    '%"></b></div><p class="b-normx"><span style="left:' +
+    p.lo +
+    '%">' +
+    f(x.lo) +
+    "</span><span" +
+    (p.hi === 100 ? ' class="end"' : "") +
+    ' style="left:' +
+    p.hi +
+    '%">' +
+    f(x.hi) +
+    "</span></p>"
+  );
 };
 
 // ---------- The top: three circles ----------
@@ -630,52 +654,31 @@ const BODY_CARDS = {
   breath: {
     has: has(r => r.night.br),
     html(d) {
-      const x = bodyCheck(d).find(q => q.id === "breath"),
-        p = x && normalScale(x);
+      const x = bodyCheck(d).find(q => q.id === "breath");
       return bodyCard(
         "breath",
         nightWord(d),
-        bodyNumber(round1(bandDay(d).night.br), "a min") +
-          (x
-            ? '<div class="b-norm"><i style="left:' +
-              p.lo +
-              "%;right:" +
-              (100 - p.hi).toFixed(1) +
-              '%"></i><b style="left:' +
-              p.v +
-              '%"></b></div><p class="b-normx"><span style="left:' +
-              p.lo +
-              '%">' +
-              round1(x.lo) +
-              '</span><span style="left:' +
-              p.hi +
-              '%">' +
-              round1(x.hi) +
-              "</span></p>"
-            : lineOf("breath", d))
+        bodyNumber(round1(bandDay(d).night.br), "a min") + (x ? normalLine(x, round1) : lineOf("breath", d))
       );
     },
   },
   ox: {
     has: has(r => r.night.ox),
     html(d) {
-      const L = cardDays().map(
-        x =>
-          bandValue(x, BAND_MEASURES.ox.span) ||
-          fx(
-            bandValue(x, r => r.night.ox),
-            v => [v - 0.4, v + 0.4]
-          )
-      );
+      const L = cardDays().map(x => bandValue(x, BAND_MEASURES.ox.span)),
+        x = bodyCheck(d).find(q => q.id === "ox");
       return bodyCard(
         "ox",
         nightWord(d),
         bodyNumber(round0(bandDay(d).night.ox), "%") +
-          thinBars(
-            L.map(v => (v ? v[1] - 88 : null)),
-            { w: insideCard(), bar: 6, top: 12, lo: L.map(v => (v ? Math.max(0, v[0] - 88) : 0)), cls: todayBright }
-          ) +
-          cardLetters()
+          (L.some(Boolean)
+            ? thinBars(
+                L.map(v => (v ? v[1] - 88 : null)),
+                { w: insideCard(), bar: 6, top: 12, lo: L.map(v => (v ? Math.max(0, v[0] - 88) : 0)), cls: todayBright }
+              ) + cardLetters()
+            : x
+              ? normalLine(x, round0) // a band that sends one number a night
+              : lineOf("ox", d))
       );
     },
   },

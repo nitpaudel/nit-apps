@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.60";
+const APP_VERSION = "15.61";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -18554,8 +18554,8 @@ heart: cut,
 zones: wz,
 kcal: Math.round(W.min * (W.kind === "Run" ? 11.5 : W.kind === "Walk" ? 5 : 6.4)),
 load: l,
-aerobic: Math.round(Math.min(5, 0.9 + l / 24) * 10) / 10,
-anaerobic: Math.round((W.kind === "Strength" ? 0.8 + R() * 1.1 : W.kind === "Run" ? 0.6 + R() * 0.8 : 0) * 10) / 10,
+aerobic: Math.round(Math.min(4.4, W.kind === "Strength" ? 1.1 + l / 130 : 0.9 + l / 24) * 10) / 10,
+anaerobic: Math.round((W.kind === "Strength" ? 2.5 + R() * 1.2 : W.kind === "Run" ? 0.6 + R() * 0.8 : 0) * 10) / 10,
 reps: W.kind === "Strength" ? 130 + Math.round(R() * 60) : 0,
 km: W.kind === "Run" ? Math.round(W.min * 0.168 * 10) / 10 : W.kind === "Walk" ? Math.round(W.min * 0.085 * 10) / 10 : 0,
 recover: Math.round(8 + l * 0.32),
@@ -19138,7 +19138,6 @@ f: round0,
 u: "",
 how: "bars",
 max: 100,
-level: v => (v >= 65 ? 3 : v >= 40 ? 2 : 1),
 def: "D",
 day: d => {
 const s = readiness(d);
@@ -19347,7 +19346,8 @@ S[i] / all,
 "Where your day went"
 );
 },
-say: "How hard your body is working while you sit still, from 0 to 100. The band reads it from your heartbeat, so coffee, heat or a hard workout can push it up too. The gaps are times you moved too much to measure.",
+say: "How hard your body is working while you sit still, from 0 to 100. The band reads it from your heartbeat, so coffee, heat or a hard workout can push it up too.",
+sayDay: "The gaps are times you moved too much to measure.",
 gives: "stress",
 },
 sleep: {
@@ -19535,8 +19535,10 @@ side: rest ? ["Resting", rest + "<small>bpm</small>"] : ["Average", round0(meanO
 });
 },
 dayRows: d => heartRows(d),
-say: "Every beat of your day. The dark part is when you slept.",
+say: "Your heartbeats in one minute, from the calmest moment to the hardest one. Training pushes the top up, good sleep brings the bottom down.",
+sayDay: "The dark part is when you slept.",
 gives: "heart",
+givesRange: "top",
 },
 zmin: {
 t: "Hard minutes",
@@ -20015,7 +20017,6 @@ const sc =
 M.scale ||
 (M.max ? { min: 0, max: M.max, ticks: [0, M.max / 2, M.max] } : M.hours ? hourScale(top) : fairScale(0, top, true));
 if (sc !== o) Object.assign(o, sc);
-if (M.level) o.bc = i => "lv" + M.level(o.bars[i]);
 if (M.hours && !M.tf) o.tf = v => (v ? fmtNumber(v) + "h" : "0");
 if (M.sum && r === "W")
 o.side = ["This week", M.f(all.reduce((a, d) => a + (bandValue(d, M.of) || 0), 0)) + (M.u ? "<small>" + M.u + "</small>" : "")];
@@ -20113,7 +20114,7 @@ lazyField(i.ranges, r + (mon ? "_m" : ""), () => (r === "W" && M.week && M.week(
 );
 ["W", "M", "6M", "Y"].forEach(r => lazyField(i.below, r, () => rangeBelow(id, r)));
 }
-const unitHtml = u => (u ? "<small" + (/ |hours|times/.test(u) ? ' class="lo"' : "") + ">" + u + "</small>" : "");
+const unitHtml = u => (u ? "<small" + (/ |hours|time/.test(u) ? ' class="lo"' : "") + ">" + u + "</small>" : "");
 const bodyHeading = t => '<h2 class="n4-sh">' + t + "</h2>";
 function statList(L, title) {
 L = L.filter(x => x && x[1] != null);
@@ -20213,13 +20214,14 @@ PAGE.day = el.dataset.d;
 haptic();
 redrawGraph();
 };
-function aboutMeasure(id) {
+function aboutMeasure(id, day) {
 const M = BAND_MEASURES[id],
-g = BAND_GIVES.find(x => x[0] === M.gives) || [];
+g = BAND_GIVES.find(x => x[0] === ((!day && M.givesRange) || M.gives)) || [];
 return (
 bodyHeading("What it means") +
 '<div class="n6-hw b-say"><p>' +
 M.say +
+(day && M.sayDay ? " " + M.sayDay : "") +
 "</p></div>" +
 bodyHeading("Which band sends it") +
 '<div class="n4-list b-from">' +
@@ -20240,7 +20242,7 @@ GIVES_WORDS[g[2 + i]] +
 "</div>"
 );
 }
-const dayBelow = (id, d) => BAND_MEASURES[id].dayRows(d) + aboutMeasure(id);
+const dayBelow = (id, d) => BAND_MEASURES[id].dayRows(d) + aboutMeasure(id, true);
 function rangeBelow(id, r) {
 const M = BAND_MEASURES[id],
 d = newestBandDay();
@@ -21210,9 +21212,31 @@ usualOf(id, d)
 );
 const normalScale = x => {
 const w = (x.hi - x.lo) * 1.9,
-a = x.lo - (x.hi - x.lo) * 0.45,
+a = x.id === "ox" ? 100 - w : x.lo - (x.hi - x.lo) * 0.45, // oxygen ends at 100
 p = v => (between((v - a) / w, 0.03, 0.97) * 100).toFixed(1);
-return { lo: p(x.lo), hi: p(x.hi), v: p(x.v) };
+return { lo: p(x.lo), hi: x.id === "ox" ? 100 : p(x.hi), v: p(x.v) };
+};
+const normalLine = (x, f) => {
+const p = normalScale(x);
+return (
+'<div class="b-norm"><i style="left:' +
+p.lo +
+"%;right:" +
+(100 - p.hi).toFixed(1) +
+'%"></i><b style="left:' +
+p.v +
+'%"></b></div><p class="b-normx"><span style="left:' +
+p.lo +
+'%">' +
+f(x.lo) +
+"</span><span" +
+(p.hi === 100 ? ' class="end"' : "") +
+' style="left:' +
+p.hi +
+'%">' +
+f(x.hi) +
+"</span></p>"
+);
 };
 let bodyStill = false; // true while numbers are swapped in place: nothing moves then
 function topCircles(d) {
@@ -21680,52 +21704,31 @@ Math.round(max * (0.5 + i * 0.1)) +
 breath: {
 has: has(r => r.night.br),
 html(d) {
-const x = bodyCheck(d).find(q => q.id === "breath"),
-p = x && normalScale(x);
+const x = bodyCheck(d).find(q => q.id === "breath");
 return bodyCard(
 "breath",
 nightWord(d),
-bodyNumber(round1(bandDay(d).night.br), "a min") +
-(x
-? '<div class="b-norm"><i style="left:' +
-p.lo +
-"%;right:" +
-(100 - p.hi).toFixed(1) +
-'%"></i><b style="left:' +
-p.v +
-'%"></b></div><p class="b-normx"><span style="left:' +
-p.lo +
-'%">' +
-round1(x.lo) +
-'</span><span style="left:' +
-p.hi +
-'%">' +
-round1(x.hi) +
-"</span></p>"
-: lineOf("breath", d))
+bodyNumber(round1(bandDay(d).night.br), "a min") + (x ? normalLine(x, round1) : lineOf("breath", d))
 );
 },
 },
 ox: {
 has: has(r => r.night.ox),
 html(d) {
-const L = cardDays().map(
-x =>
-bandValue(x, BAND_MEASURES.ox.span) ||
-fx(
-bandValue(x, r => r.night.ox),
-v => [v - 0.4, v + 0.4]
-)
-);
+const L = cardDays().map(x => bandValue(x, BAND_MEASURES.ox.span)),
+x = bodyCheck(d).find(q => q.id === "ox");
 return bodyCard(
 "ox",
 nightWord(d),
 bodyNumber(round0(bandDay(d).night.ox), "%") +
-thinBars(
+(L.some(Boolean)
+? thinBars(
 L.map(v => (v ? v[1] - 88 : null)),
 { w: insideCard(), bar: 6, top: 12, lo: L.map(v => (v ? Math.max(0, v[0] - 88) : 0)), cls: todayBright }
-) +
-cardLetters()
+) + cardLetters()
+: x
+? normalLine(x, round0) // a band that sends one number a night
+: lineOf("ox", d))
 );
 },
 },
