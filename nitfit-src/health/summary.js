@@ -93,7 +93,7 @@ let healthShown = {}; // what stands on the page, by name
 // a year of days takes a moment to make: a few at a time in quiet moments, so the first tap on Y is as quick as the next
 let yearReady = false;
 function readyTheYear(i) {
-  if (i > 400) return;
+  if (i > 400) return readyMenu();
   const busy = TAB !== "levels" || document.hidden || healthGlide || Date.now() - lastTouch < 400;
   if (!busy) for (let j = 0; j < 4; j++) bandDay(shiftDay(TODAY, -i - j));
   setTimeout(() => readyTheYear(busy ? i : i + 4), busy ? 500 : 24);
@@ -115,6 +115,8 @@ function healthTabHtml() {
             .map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")
             .join("")
         : '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
+      '</div><div class="h-hidden">' +
+      (bandDay(d) ? hiddenLine() : "") +
       "</div>"
   );
 }

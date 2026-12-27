@@ -61,7 +61,7 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the three lines beside Summary and the sheet behind them | `health/menu.js`. It is the same sheet as the profile on Home, with views of its own in `PROFILE_VIEWS` |
 | At a glance: Today, Yesterday and Last week | `health/glance.js`. Every line of the picture is one entry of `GLANCE_STRIPS` |
 | naps: the card on days with a nap, and the page | `health/naps.js` |
-| a small picture for each day or month (bolts, chairs, suns) | `measureCells` in `health/drawing.js` |
+| a small picture for each day or month (bodies, roots, naps) | `measureCells` in `health/drawing.js` |
 | the three times under a night, like the Scale weight ruler | `threeTimes` in `health/drawing.js` |
 | moving, hiding and bringing back the cards of Health | `HEALTH_BOARD` in `health/order.js`, saved as `health` in the settings. The moving itself is `home/edit-mode.js`, the same one Home uses |
 | what a week, a month or a swipe opens | `openHealthSpan` and `healthStep` in `health/drawing.js` |
