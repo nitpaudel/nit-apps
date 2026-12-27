@@ -1,5 +1,5 @@
 // Training balance: a star of seven rays, one for each of the last seven days. The white circle is his usual day. A ray that stays inside it
-// was an easier day, and what goes over it turns gold. So a star that fills the circle is a usual week.
+// was an easier day, and what goes over it turns gold. So a star that fills the circle is a usual week. In W the seven rays stand side by side.
 
 const WEEK_NOW = "#5cc0ff",
   WEEK_USUAL = "#ffd35c";
@@ -19,6 +19,26 @@ const againstWeek = (a, b) => Math.round((a / b - 1) * 100);
 const signed = v => (v > 0 ? "+" : "") + v;
 // How far a day reaches: the circle is a usual day. Twice as much training is not twice as long, or one hard day would fill the page
 const rayReach = q => between(Math.pow(q, 0.72), 0.14, 1.85);
+// one ray as thin lines, one inside the other. at(r, side): the point r far from its foot and side beside it, l: how long, fat: how wide
+function rayLines(at, r0, l, fat, rings, key, thick) {
+  let g = "";
+  for (let k = 1; k <= rings; k++) {
+    const s = (fat * k) / rings;
+    g +=
+      '<path d="M' +
+      at(r0, 0) +
+      "C" +
+      [at(r0 + l * 0.25, s * 0.7), at(r0 + l * 0.62, s * 1.25), at(r0 + l, 0)].join(" ") +
+      "C" +
+      [at(r0 + l * 0.62, -s * 1.25), at(r0 + l * 0.25, -s * 0.7), at(r0, 0)].join(" ") +
+      'Z"' +
+      (k === rings
+        ? ' fill="url(#' + key + ')" fill-opacity=".14" stroke-width="' + thick + '"'
+        : ' opacity="' + twoDigits(0.35 + (0.4 * k) / rings) + '"') +
+      "/>";
+  }
+  return '<g fill="none" stroke="url(#' + key + ')" stroke-width="1" stroke-linejoin="round">' + g + "</g>";
+}
 // V: the days, each against a usual day (1 is usual, null: no numbers). size: how wide the picture is, words: under each ray, rings: lines in a ray
 function weekStar(V, size, key, rings, words) {
   const c = size / 2,
@@ -32,30 +52,11 @@ function weekStar(V, size, key, rings, words) {
     const a = (i / n) * 2 * Math.PI,
       far = rayReach(q),
       l = R * far - r0;
-    let g = "";
-    for (let k = 1; k <= rings; k++) {
-      const s = fat * Math.sqrt(far) * (k / rings),
-        last = k === rings;
-      g +=
-        '<path d="M' +
-        at(a, r0, 0) +
-        "C" +
-        [at(a, r0 + l * 0.25, s * 0.7), at(a, r0 + l * 0.62, s * 1.25), at(a, r0 + l, 0)].join(" ") +
-        "C" +
-        [at(a, r0 + l * 0.62, -s * 1.25), at(a, r0 + l * 0.25, -s * 0.7), at(a, r0, 0)].join(" ") +
-        'Z"' +
-        (last
-          ? ' fill="url(#' + key + ')" fill-opacity=".14" stroke-width="' + (size > 150 ? 1.75 : 1.4) + '"'
-          : ' opacity="' + twoDigits(0.35 + (0.4 * k) / rings) + '"') +
-        "/>";
-    }
     return (
       '<g data-i="' +
       i +
-      '" fill="none" stroke="url(#' +
-      key +
-      ')" stroke-width="1" stroke-linejoin="round">' +
-      g +
+      '">' +
+      rayLines((r, side) => at(a, r, side), r0, l, fat * Math.sqrt(far), rings, key, size > 150 ? 1.75 : 1.4) +
       "</g>" +
       (words
         ? '<text class="h-tx" x="' +
@@ -185,49 +186,36 @@ addHealthPage("load", {
         const b = bandMean(ds, usual);
         return b == null ? null : ["Usual week", Math.round(b) + smallUnit("points")];
       };
-    if (r === "W")
-      return measureRange("load", r, {
-        of,
-        show,
-        label: "Average against your usual",
-        beside,
-        h: 280,
-        from: a => Math.min(-20, a - 12),
-        to: b => Math.max(20, b + 12),
-        markText: v => signed(v) + "%",
-        // every day a star, as high over or as low under his usual week as it was
-        draw(P, F) {
-          const y0 = F.y(0),
-            size = Math.min(66, F.w / 5.2);
+    if (r === "W") {
+      // seven rays side by side, and a straight white line for his usual day
+      const high = 200,
+        foot = high - 2,
+        line = 104, // how far the usual day is from the foot
+        b0 = loadUsual(newestBandDay()),
+        points = v => Math.round(v) + smallUnit("points");
+      return measureCells("load", r, {
+        of: dayEffort,
+        show: points,
+        label: "Average a day",
+        grows: true,
+        beside: () => (b0 ? ["Usual day", points(b0 / 7)] : null),
+        cells: { W: high },
+        under: w => '<path d="M0 ' + (foot - line) + "H" + w + '" stroke="#fff" stroke-opacity=".8" stroke-width="1.25"/>',
+        cell(ds, v, w, h, key) {
+          const far = b0 ? rayReach(v / (b0 / 7)) : 1;
           return (
-            '<path class="h-mid" d="M0 ' +
-            twoDigits(y0) +
-            "H" +
-            F.w +
-            '"/>' +
-            P.map(
-              (p, i) =>
-                '<g data-i="' +
-                i +
-                '"><path d="M' +
-                twoDigits(p.x) +
-                " " +
-                twoDigits(y0) +
-                "V" +
-                twoDigits(p.y) +
-                '" stroke="' +
-                (p.v > 0 ? WEEK_USUAL : WEEK_NOW) +
-                '" stroke-width="1.25" opacity=".6"/><g transform="translate(' +
-                twoDigits(p.x - size / 2) +
-                " " +
-                twoDigits(p.y - size / 2) +
-                ')">' +
-                weekStar(againstDay(starDays(p.ds[0]), loadUsual(p.ds[0])), size, F.key + i, 2).replace(/ data-i="\d+"/g, "") +
-                "</g></g>"
-            ).join("")
+            upDownColour(key, h, [
+              [0, "#fff2bd"],
+              [foot - line - 5, WEEK_USUAL],
+              [foot - line - 1, "#b5e0ff"],
+              [foot - line + 6, WEEK_NOW],
+              [h, "#3557ff"],
+            ]) +
+            rayLines((a, side) => twoDigits(w / 2 + side) + " " + twoDigits(foot - a), 0, line * far, w * 0.3 * Math.sqrt(far), 5, key, 1.5)
           );
         },
       });
+    }
     const M = measureRange("load", r, { of, show, label: "Average against your usual", beside, months: "6M Y", draw: () => "" }),
       weeks = r === "M",
       G = weeks ? healthWeeks() : monthPieces(r === "Y" ? 12 : 6).g,

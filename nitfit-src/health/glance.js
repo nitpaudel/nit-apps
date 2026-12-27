@@ -313,10 +313,20 @@ function glancePicture(t) {
           H +
           '" stroke="url(#' +
           key +
-          'w)" stroke-width="' +
+          "w" +
+          (KIND_COLOURS[q.kind] ? q.kind : "Strength") +
+          ')" stroke-width="' +
           twoDigits(b - a) +
           '"/>' +
-          (word ? '<text class="h-tx h-what" x="' + twoDigits(between(mid, 22, w - 22)) + '" y="-10">' + q.kind + "</text>" : "")
+          (word
+            ? '<text class="h-tx h-what" style="fill:' +
+              kindColour(q.kind) +
+              '" x="' +
+              twoDigits(between(mid, 22, w - 22)) +
+              '" y="-10">' +
+              q.kind +
+              "</text>"
+            : "")
         );
       })
       .join("")
@@ -361,11 +371,16 @@ function glancePicture(t) {
         graphSvg(
           w,
           H,
-          '<defs><linearGradient id="' +
-            key +
-            'w" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' +
-            H +
-            '"><stop offset="0" stop-color="#a57bff" stop-opacity=".3"/><stop offset="1" stop-color="#a57bff" stop-opacity=".02"/></linearGradient></defs><path class="h-hair" d="' +
+          "<defs>" +
+            Object.keys(KIND_COLOURS)
+              .map(k =>
+                upDownColour(key + "w" + k, H, [
+                  [0, kindColour(k), 0.3],
+                  [H, kindColour(k), 0.02],
+                ])
+              )
+              .join("") +
+            '</defs><path class="h-hair" d="' +
             (one ? DAY_LINES : [...Array(N + 1)].map((_, i) => i / N))
               .map(x => "M" + twoDigits(between(x * w, 0.25, w - 0.25)) + " 0V" + H)
               .join("") +

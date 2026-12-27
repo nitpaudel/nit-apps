@@ -19186,7 +19186,7 @@ MONTHS_SHORT[dateOf(q[0]).getMonth()] +
 dateOf(q[q.length - 1]).getDate() +
 " " +
 MONTHS_SHORT[dateOf(q[q.length - 1]).getMonth()];
-function pieceRows(id, r, text) {
+function pieceRows(id, r, text, note) {
 const row = (name, ds, go) => {
 const t = text(ds.filter(d => d <= TODAY));
 return t
@@ -19196,6 +19196,7 @@ return t
 id +
 '"><div class="n4-m"><b>' +
 name +
+(note ? "<i>" + note(ds.filter(d => d <= TODAY)) + "</i>" : "") +
 "</b></div><em>" +
 t +
 "</em>" +
@@ -19566,6 +19567,7 @@ key,
 graphSvg(
 w,
 top + rows * row - (r === "M" ? 14 : 18),
+(M.under ? M.under(w, ch) : "") +
 (r === "M" ? G.slice(0, 7).map((q, i) => words((i + 0.5) * cw, 9, DAYS_SHORT[dateOf(q[0]).getDay()])) : []).join("") +
 L.map(i => {
 const [x, y] = mid(i);
@@ -20920,10 +20922,12 @@ html: M.html.replace(
 all.L.length ? '<p class="h-each">One ray is ' + (each === 1 ? "one minute" : each + " minutes") + "</p></div>" : "</div>"
 ),
 below: long
-? pieceRows("nap", r, ds => {
-const N = napsIn(ds);
-return N.L.length ? N.L.length + "<q>in</q>" + hoursMinutesHtml(N.min) : "";
-})
+? pieceRows(
+"nap",
+r,
+ds => (napsIn(ds).min ? hoursMinutesHtml(napsIn(ds).min) : ""),
+ds => napCount(napsIn(ds).L.length)
+).replace("h-rows", "h-rows h-under")
 : napRows(all.L.slice().reverse()),
 });
 },
@@ -20938,9 +20942,8 @@ return N.L.length
 ? '<button class="n4-li h-li" data-a="napPage" data-k="nap" data-r="' +
 r +
 '"><div class="n4-m"><b>' +
-(r === "D" ? "Nap" : "Naps") +
+(r === "D" ? "Nap" : napCount(N.L.length)) +
 "</b></div><em>" +
-(r === "D" ? "" : N.L.length + "<q>in</q>") +
 hoursMinutesHtml(N.min) +
 "</em>" +
 ROW_ARROW +
@@ -22523,11 +22526,10 @@ const CHAIR = [
 [0.68, 0.42],
 [0.78, 0.48],
 [1, 1],
-],
-STOOL = CHAIR.slice(0, 4);
+];
 const chairSpace = h => ({ deep: h * 0.3, rise: h * 0.1, floor: h - 3, tall: h * 0.86 });
-function chairLine(x, s, C, back) {
-const P = (back ? CHAIR : STOOL).map(p => [x + p[0] * C.deep, C.floor - p[0] * C.rise - p[1] * s * (C.tall - C.rise)]);
+function chairLine(x, s, C) {
+const P = CHAIR.map(p => [x + p[0] * C.deep, C.floor - p[0] * C.rise - p[1] * s * (C.tall - C.rise)]);
 let d = "M" + P[0].map(twoDigits).join(" ");
 for (let j = 1; j < P.length - 1; j++) {
 const end = j === P.length - 2 ? P[j + 1] : [(P[j][0] + P[j + 1][0]) / 2, (P[j][1] + P[j + 1][1]) / 2];
@@ -22535,7 +22537,6 @@ d += "Q" + P[j].concat(end).map(twoDigits).join(" ");
 }
 return d;
 }
-const floorLine = (x, C) => "M" + twoDigits(x) + " " + twoDigits(C.floor) + "l" + twoDigits(C.deep) + " " + twoDigits(-C.rise);
 const chairColour = (key, C) =>
 "<defs>" +
 upDownColour(key, C.floor, [
@@ -22545,67 +22546,99 @@ upDownColour(key, C.floor, [
 ]) +
 "</defs>";
 const chairLook = key => ' fill="none" stroke="url(#' + key + ')" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
-const stillUntil = (L, d) => {
-const a = L[0].a,
-b = L[L.length - 1].b;
-return d === TODAY ? Math.min(96, Math.max(b + 2, a + 28)) : b;
-};
-function dayOfChairs(L, d, w, h, key) {
-const C = chairSpace(h),
-a = L[0].a,
-b = stillUntil(L, d),
-s = (w - C.deep) / (b - a),
-X = q => (q - a) * s,
-each = 1, // a line for every quarter of an hour
-most = Math.max(5, ...L.filter(p => p.sat).map(p => p.b - p.a)),
-svg = L.map((p, i) => {
+const LONG_SIT = 3;
+function longSits(L, room) {
+const S = L.map((p, i) => ({ i, a: p.a, n: p.b - p.a, sat: p.sat }))
+.filter(p => p.sat)
+.sort((a, b) => b.n - a.n || a.a - b.a),
+long = S.filter(p => p.n >= LONG_SIT).length;
+return S.slice(0, between(long, 3, room)).sort((a, b) => a.a - b.a);
+}
+function chairsOfDay(L, w, h, key) {
+const S = longSits(L, Math.min(6, Math.floor(w / 58))),
+cw = Math.min(w / Math.max(S.length, 1), 96),
+x0 = (w - cw * S.length) / 2,
+ch = h - 22, // the word stands under the chair
+C = Object.assign(chairSpace(ch), { deep: Math.min(ch * 0.27, cw * 0.46) }),
+most = Math.max(6, ...S.map(p => p.n)),
+mid = S.map((p, j) => [x0 + (j + 0.5) * cw, p.i]);
+return {
+mid,
+svg:
+chairColour(key, C) +
+S.map((p, j) => {
+const n = Math.min(p.n, 6),
+gap = Math.min(4.6, (cw * 0.42) / n),
+s = 0.34 + 0.66 * Math.pow(p.n / most, 0.8);
 let q = "";
-const n = p.b - p.a;
-for (let k = p.a + each / 2; k < p.b; k += each)
-q += p.sat ? chairLine(X(k), n > 2 ? 0.44 + 0.56 * Math.pow(n / most, 0.8) : 0.34 + n * 0.05, C, n > 2) : floorLine(X(k), C);
+for (let k = 0; k < n; k++) q += chairLine(mid[j][0] - C.deep * 0.58 + (k - (n - 1) / 2) * gap, s, C);
 return (
-'<path data-i="' +
-i +
-'" d="' +
+'<g data-i="' +
+p.i +
+'"><path d="' +
 q +
 '"' +
-(p.sat ? chairLook(key) + (n > 2 ? "" : ' opacity=".62"') : ' fill="none" stroke="rgba(235,235,245,.24)" stroke-width="1"') +
-"/>"
+chairLook(key) +
+'/><text class="h-tx" x="' +
+twoDigits(mid[j][0]) +
+'" y="' +
+(h - 4) +
+'">' +
+minuteClock(p.a * 15).replace(":00", "") +
+"</text></g>"
 );
-}).join("");
-let ahead = "";
-for (let k = L[L.length - 1].b + each / 2; k < b; k += each) ahead += floorLine(X(k), C);
-return {
-svg: chairColour(key, C) + '<path d="' + ahead + '" stroke="rgba(235,235,245,.09)" stroke-width="1"/>' + svg,
-at: x => {
-const i = L.findIndex(p => X(p.b) > x - C.deep * 0.4);
-return i < 0 ? L.length - 1 : i;
-},
-part: (w - C.deep) / w,
+}).join(""),
 };
 }
-const awakeWords = (L, d, part) => {
-const a = L[0].a / 4,
-b = stillUntil(L, d) / 4;
-return axisWords(
-(b - a > 9 ? [9, 12, 15, 18, 21] : [8, 10, 12, 14, 16, 18, 20, 22])
-.filter(v => v > a + 0.8 && v < b - 0.3)
-.map(v => [((v - a) / (b - a)) * part, hourClock(v)[0].replace(":00", "") + " " + hourClock(v)[1]])
-);
+const SIT_COLOURS = [
+[1, [47, 158, 126]],
+[4, [150, 225, 95]],
+[8, [239, 255, 166]],
+];
+const dayX = (L, w) => {
+const a = L[0].a,
+s = w / (L[L.length - 1].b - a);
+return q => (q - a) * s;
 };
+function sitBar(L, w, y, h) {
+const X = dayX(L, w);
+return L.map((p, i) => {
+const x = X(p.a) + 0.75,
+wide = Math.max(1, X(p.b) - X(p.a) - 1.5),
+up = p.sat ? 0 : (h - 2) / 2;
+return (
+'<rect data-i="' +
+i +
+'" x="' +
+twoDigits(x) +
+'" y="' +
+twoDigits(y + up) +
+'" width="' +
+twoDigits(wide) +
+'" height="' +
+twoDigits(h - 2 * up) +
+'" rx="' +
+(p.sat ? twoDigits(Math.min(3, wide / 2)) : 1) +
+'" fill="' +
+(p.sat ? mixColour(SIT_COLOURS, between(p.b - p.a, 1, 8)) : "rgba(235,235,245,.2)") +
+'"/>'
+);
+}).join("");
+}
+const dayTimes = L =>
+threeTimes(...[L[0].a, (L[0].a + L[L.length - 1].b) / 2, L[L.length - 1].b].map(q => minuteClock(Math.round(q * 15))));
 const stillCard = d => {
 const r = bandDay(d);
 if (!r.day.quarters) return "";
 const w = cardGraphWidth(),
 L = sittings(r, d);
 if (!L.length) return "";
-const G = dayOfChairs(L, d, w, 124, "hsc2");
 return healthCard(
 "still",
 "Time sitting",
 hoursMinutesHtml(stillOf(r, d)),
 "",
-'<div class="h-in">' + graphSvg(w, 124, G.svg) + awakeWords(L, d, G.part) + "</div>"
+L.some(p => p.sat) ? '<div class="h-in">' + graphSvg(w, 134, chairsOfDay(L, w, 134, "hsc2").svg) + "</div>" : ""
 );
 };
 const typicalSit = S => {
@@ -22621,9 +22654,15 @@ L = sittings(r, d),
 S = L.filter(p => p.sat),
 most = S.reduce((a, p) => (!a || p.b - p.a > a.b - a.a ? p : a), null),
 usual = bandMean(daysBefore(d, 28), stillOf),
-G = L.length && dayOfChairs(L, d, w, 210, "hsd");
+high = 196, // the chairs, and under them the bar of the day
+G = L.length && chairsOfDay(L, w, high, "hsd");
 healthGlides.stillD = {
-pick: x => G.at(x),
+pick: (x, y) => {
+if (y < high + 8 && G.mid.length) return G.mid.reduce((a, q) => (Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a))[1];
+const X = dayX(L, w),
+i = L.findIndex(p => X(p.b) > x);
+return i < 0 ? L.length - 1 : i;
+},
 head: i => {
 const p = L[i];
 return headOf(
@@ -22639,7 +22678,10 @@ label: "You sat for",
 value: hoursMinutesHtml(stillOf(r, d)),
 side: usual != null && ["Usual day", hoursMinutesHtml(usual)],
 html: L.length
-? '<div class="h-plot h-whole">' + glideBox("stillD", graphSvg(w, 210, G.svg)) + awakeWords(L, d, G.part) + "</div>"
+? '<div class="h-plot h-whole">' +
+glideBox("stillD", graphSvg(w, high + 40, G.svg + sitBar(L, w, high + 18, 20))) +
+dayTimes(L) +
+"</div>"
 : "",
 below: simpleRows([
 most && [
@@ -22673,7 +22715,7 @@ n = h > 100 ? 6 : 4,
 gap = Math.min(4.6, (w * 0.42) / n),
 s = 0.42 + 0.58 * between((v - a) / (b - a || 1), 0, 1);
 let q = "";
-for (let k = 0; k < n; k++) q += chairLine((w - C.deep * 1.16) / 2 + (k - (n - 1) / 2) * gap, s, C, true);
+for (let k = 0; k < n; k++) q += chairLine((w - C.deep * 1.16) / 2 + (k - (n - 1) / 2) * gap, s, C);
 return chairColour(key, C) + '<path d="' + q + '"' + chairLook(key) + "/>";
 },
 });
@@ -22843,6 +22885,25 @@ return L.length < 14 ? null : meanOf(L) * 7;
 const againstWeek = (a, b) => Math.round((a / b - 1) * 100);
 const signed = v => (v > 0 ? "+" : "") + v;
 const rayReach = q => between(Math.pow(q, 0.72), 0.14, 1.85);
+function rayLines(at, r0, l, fat, rings, key, thick) {
+let g = "";
+for (let k = 1; k <= rings; k++) {
+const s = (fat * k) / rings;
+g +=
+'<path d="M' +
+at(r0, 0) +
+"C" +
+[at(r0 + l * 0.25, s * 0.7), at(r0 + l * 0.62, s * 1.25), at(r0 + l, 0)].join(" ") +
+"C" +
+[at(r0 + l * 0.62, -s * 1.25), at(r0 + l * 0.25, -s * 0.7), at(r0, 0)].join(" ") +
+'Z"' +
+(k === rings
+? ' fill="url(#' + key + ')" fill-opacity=".14" stroke-width="' + thick + '"'
+: ' opacity="' + twoDigits(0.35 + (0.4 * k) / rings) + '"') +
+"/>";
+}
+return '<g fill="none" stroke="url(#' + key + ')" stroke-width="1" stroke-linejoin="round">' + g + "</g>";
+}
 function weekStar(V, size, key, rings, words) {
 const c = size / 2,
 R = c / (words ? 2.02 : 1.86), // the circle
@@ -22855,30 +22916,11 @@ if (q == null) return "";
 const a = (i / n) * 2 * Math.PI,
 far = rayReach(q),
 l = R * far - r0;
-let g = "";
-for (let k = 1; k <= rings; k++) {
-const s = fat * Math.sqrt(far) * (k / rings),
-last = k === rings;
-g +=
-'<path d="M' +
-at(a, r0, 0) +
-"C" +
-[at(a, r0 + l * 0.25, s * 0.7), at(a, r0 + l * 0.62, s * 1.25), at(a, r0 + l, 0)].join(" ") +
-"C" +
-[at(a, r0 + l * 0.62, -s * 1.25), at(a, r0 + l * 0.25, -s * 0.7), at(a, r0, 0)].join(" ") +
-'Z"' +
-(last
-? ' fill="url(#' + key + ')" fill-opacity=".14" stroke-width="' + (size > 150 ? 1.75 : 1.4) + '"'
-: ' opacity="' + twoDigits(0.35 + (0.4 * k) / rings) + '"') +
-"/>";
-}
 return (
 '<g data-i="' +
 i +
-'" fill="none" stroke="url(#' +
-key +
-')" stroke-width="1" stroke-linejoin="round">' +
-g +
+'">' +
+rayLines((r, side) => at(a, r, side), r0, l, fat * Math.sqrt(far), rings, key, size > 150 ? 1.75 : 1.4) +
 "</g>" +
 (words
 ? '<text class="h-tx" x="' +
@@ -23004,48 +23046,35 @@ beside = ds => {
 const b = bandMean(ds, usual);
 return b == null ? null : ["Usual week", Math.round(b) + smallUnit("points")];
 };
-if (r === "W")
-return measureRange("load", r, {
-of,
-show,
-label: "Average against your usual",
-beside,
-h: 280,
-from: a => Math.min(-20, a - 12),
-to: b => Math.max(20, b + 12),
-markText: v => signed(v) + "%",
-draw(P, F) {
-const y0 = F.y(0),
-size = Math.min(66, F.w / 5.2);
+if (r === "W") {
+const high = 200,
+foot = high - 2,
+line = 104, // how far the usual day is from the foot
+b0 = loadUsual(newestBandDay()),
+points = v => Math.round(v) + smallUnit("points");
+return measureCells("load", r, {
+of: dayEffort,
+show: points,
+label: "Average a day",
+grows: true,
+beside: () => (b0 ? ["Usual day", points(b0 / 7)] : null),
+cells: { W: high },
+under: w => '<path d="M0 ' + (foot - line) + "H" + w + '" stroke="#fff" stroke-opacity=".8" stroke-width="1.25"/>',
+cell(ds, v, w, h, key) {
+const far = b0 ? rayReach(v / (b0 / 7)) : 1;
 return (
-'<path class="h-mid" d="M0 ' +
-twoDigits(y0) +
-"H" +
-F.w +
-'"/>' +
-P.map(
-(p, i) =>
-'<g data-i="' +
-i +
-'"><path d="M' +
-twoDigits(p.x) +
-" " +
-twoDigits(y0) +
-"V" +
-twoDigits(p.y) +
-'" stroke="' +
-(p.v > 0 ? WEEK_USUAL : WEEK_NOW) +
-'" stroke-width="1.25" opacity=".6"/><g transform="translate(' +
-twoDigits(p.x - size / 2) +
-" " +
-twoDigits(p.y - size / 2) +
-')">' +
-weekStar(againstDay(starDays(p.ds[0]), loadUsual(p.ds[0])), size, F.key + i, 2).replace(/ data-i="\d+"/g, "") +
-"</g></g>"
-).join("")
+upDownColour(key, h, [
+[0, "#fff2bd"],
+[foot - line - 5, WEEK_USUAL],
+[foot - line - 1, "#b5e0ff"],
+[foot - line + 6, WEEK_NOW],
+[h, "#3557ff"],
+]) +
+rayLines((a, side) => twoDigits(w / 2 + side) + " " + twoDigits(foot - a), 0, line * far, w * 0.3 * Math.sqrt(far), 5, key, 1.5)
 );
 },
 });
+}
 const M = measureRange("load", r, { of, show, label: "Average against your usual", beside, months: "6M Y", draw: () => "" }),
 weeks = r === "M",
 G = weeks ? healthWeeks() : monthPieces(r === "Y" ? 12 : 6).g,
@@ -23934,6 +23963,21 @@ ds
 .sort((a, b) => (a.d === b.d ? b.w.at - a.w.at : a.d < b.d ? 1 : -1));
 const KIND_COLOURS = { Strength: "#a57bff", Run: "#ff5a6e", Walk: "#3fd0ff", Hike: "#3ddc97" };
 const kindColour = k => KIND_COLOURS[k] || "#a57bff";
+const KIND_ENDS = {
+Strength: ["#d8c8ff", "#7a5cf5"],
+Run: ["#ffb9ae", "#c93650"],
+Walk: ["#b9eeff", "#2b9fe0"],
+Hike: ["#bdf6d6", "#1f9c86"],
+};
+const kindStops = (kind, y1, y2) => {
+y1 -= (y2 - y1) * 0.3;
+const e = KIND_ENDS[kind] || KIND_ENDS.Strength;
+return [
+[y1, e[0]],
+[y1 + (y2 - y1) * 0.45, kindColour(kind)],
+[y2, e[1]],
+];
+};
 const MOST_HEART = 196; // until the band says how high his heart can go
 const mostHeart = d => bandValue(d, r => r.day.maxHeart) || MOST_HEART;
 const heartZone = (v, most) => between(Math.floor((v / most) * 10) - 5, 0, 4);
@@ -24115,11 +24159,6 @@ const L = (W.heart || []).length > 2 ? W.heart : [W.avg, W.max || W.avg, W.avg],
 k = Math.min(n, L.length);
 return k === L.length ? L.slice() : truePieces(L, k);
 }
-const zoneStops = (most, y) =>
-ZONES.flatMap((z, i) => [
-[y(most * (0.5 + i / 10) + 3), z[1]],
-[y(most * (0.6 + i / 10) - 3), z[1]],
-]).concat([[y(most * 0.4), "#4a5cff"]]);
 function workoutGraph(x, key) {
 const W = x.w,
 w = pageGraphWidth() - 34,
@@ -24130,7 +24169,7 @@ a = Math.min(most * 0.44, Math.min(...V) - 6),
 b = Math.max(most * 0.68, Math.max(...V) + 12),
 y = v => h - ((v - a) / (b - a)) * h,
 P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
-stops = zoneStops(most, y).map(s => [between(s[0], 0, h), s[1]]),
+stops = kindStops(W.kind, y(Math.max(...V)), h),
 lines = ZONES.map((_, i) => most * (0.5 + i / 10)).filter(v => v > a + 4 && v < b - 4),
 c = t => hourClock(t).join(" "),
 end = (W.at + W.min) / 60;
@@ -24153,7 +24192,7 @@ w,
 h,
 "<defs>" +
 upDownColour(key + "l", h, stops) +
-lightUnder(key + "f", h, stops, Math.min(...P.map(p => p[1])), 0.5) +
+lightUnder(key + "f", h, [[h, kindColour(W.kind)]], Math.min(...P.map(p => p[1])), 0.5) +
 "</defs>" +
 hairlines(w, h, [], lines.map(y)) +
 '<path d="' +
@@ -24181,13 +24220,12 @@ return healthCard("wos", "Workouts", restWord(d), "", "").replace('class="h-n"',
 const W = x.w,
 w = cardGraphWidth(),
 h = 120,
-most = mostHeart(d),
 V = workoutLine(W, 70),
 b = Math.max(...V) + 14,
 a = Math.min(Math.min(...V) - 10, b - 56), // a calm walk stays a calm line
 y = v => h - ((v - a) / (b - a)) * h,
 P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
-stops = zoneStops(most, y).map(s => [between(s[0], 0, h), s[1]]);
+stops = kindStops(W.kind, y(Math.max(...V)), h);
 return healthCard(
 "wos",
 "Workouts",
@@ -24199,7 +24237,7 @@ w,
 h,
 "<defs>" +
 upDownColour("hwcl", h, stops) +
-lightUnder("hwcf", h, stops, Math.min(...P.map(p => p[1])), 0.5) +
+lightUnder("hwcf", h, [[h, kindColour(W.kind)]], Math.min(...P.map(p => p[1])), 0.5) +
 '</defs><path d="' +
 areaUnder(P, h) +
 '" fill="url(#hwcf)"/>' +
@@ -24207,7 +24245,7 @@ strokePath(smoothLine(P), "url(#hwcl)")
 ) +
 threeTimes(...[W.at, W.at + W.min / 2, W.at + W.min].map(minuteClock)) +
 "</div>"
-);
+).replace("<a ", '<a style="--g:' + kindColour(W.kind) + '1c" ');
 };
 const outOfFive = v => v.toFixed(1) + smallUnit("of 5");
 function workoutBelow(x) {
@@ -24315,8 +24353,7 @@ axisWords(words) +
 "</div>" +
 kindWords(L)
 );
-},
-count = L => L.length + (L.length === 1 ? " workout" : " workouts");
+};
 if (r === "W" || r === "M") {
 const P = rangePieces(r),
 ds = P.g.flat(),
@@ -24335,16 +24372,11 @@ hourClock(L[0].w.at / 60).join(" "),
 },
 };
 return {
-label: count(all),
+label: workoutCount(all),
 value: hoursMinutesHtml(K.sum),
 side: K.usual ? [USUAL_DOTS + (r === "W" ? "Usual week" : "Usual month"), hoursMinutesHtml(K.usual)] : null,
 html: frame(K, P.words, P.lines, all),
-below:
-r === "W"
-? all.length
-? '<div class="n4-list h-rows">' + all.map(workoutRow).join("") + "</div>"
-: ""
-: pieceRows("wos", r, workoutSum),
+below: r === "W" ? (all.length ? '<div class="n4-list h-rows">' + all.map(workoutRow).join("") + "</div>" : "") : workoutRows(r),
 };
 }
 const Q = monthPieces(r === "Y" ? 12 : 6),
@@ -24360,18 +24392,20 @@ return headOf(pieceName(G[i], "months"), hoursMinutesHtml(timeOf(L)), "", ["Work
 },
 };
 return {
-label: count(all),
+label: workoutCount(all),
 value: hoursMinutesHtml(timeOf(all)),
 side: full.length ? ["Usual month", hoursMinutesHtml(meanOf(full.map(q => timeOf(workoutsIn(q)))))] : null,
 html: all.length ? frame(K, Q.words, [], all) : "",
-below: pieceRows("wos", r, workoutSum),
+below: workoutRows(r),
 };
 },
 });
 const workoutSum = ds => {
 const L = workoutsIn(ds);
-return L.length ? L.length + "<q>in</q>" + hoursMinutesHtml(timeOf(L)) : "";
+return L.length ? hoursMinutesHtml(timeOf(L)) : "";
 };
+const workoutCount = L => L.length + (L.length === 1 ? " workout" : " workouts");
+const workoutRows = r => pieceRows("wos", r, workoutSum, ds => workoutCount(workoutsIn(ds))).replace("h-rows", "h-rows h-under");
 const BAND_GIVES = [
 ["ready", "Recovery", "own"],
 ["strain", "Strain", "own"],
@@ -24964,10 +24998,20 @@ twoDigits(mid) +
 H +
 '" stroke="url(#' +
 key +
-'w)" stroke-width="' +
+"w" +
+(KIND_COLOURS[q.kind] ? q.kind : "Strength") +
+')" stroke-width="' +
 twoDigits(b - a) +
 '"/>' +
-(word ? '<text class="h-tx h-what" x="' + twoDigits(between(mid, 22, w - 22)) + '" y="-10">' + q.kind + "</text>" : "")
+(word
+? '<text class="h-tx h-what" style="fill:' +
+kindColour(q.kind) +
+'" x="' +
+twoDigits(between(mid, 22, w - 22)) +
+'" y="-10">' +
+q.kind +
+"</text>"
+: "")
 );
 })
 .join("")
@@ -25012,11 +25056,16 @@ s.value +
 graphSvg(
 w,
 H,
-'<defs><linearGradient id="' +
-key +
-'w" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' +
-H +
-'"><stop offset="0" stop-color="#a57bff" stop-opacity=".3"/><stop offset="1" stop-color="#a57bff" stop-opacity=".02"/></linearGradient></defs><path class="h-hair" d="' +
+"<defs>" +
+Object.keys(KIND_COLOURS)
+.map(k =>
+upDownColour(key + "w" + k, H, [
+[0, kindColour(k), 0.3],
+[H, kindColour(k), 0.02],
+])
+)
+.join("") +
+'</defs><path class="h-hair" d="' +
 (one ? DAY_LINES : [...Array(N + 1)].map((_, i) => i / N))
 .map(x => "M" + twoDigits(between(x * w, 0.25, w - 0.25)) + " 0V" + H)
 .join("") +

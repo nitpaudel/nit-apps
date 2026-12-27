@@ -8,8 +8,26 @@ const workoutsIn = ds =>
     .filter(d => d <= TODAY)
     .flatMap(workoutsOn)
     .sort((a, b) => (a.d === b.d ? b.w.at - a.w.at : a.d < b.d ? 1 : -1));
+// a workout has the colour of its kind everywhere: on the card, on its page, in the lists and in At a glance
 const KIND_COLOURS = { Strength: "#a57bff", Run: "#ff5a6e", Walk: "#3fd0ff", Hike: "#3ddc97" };
 const kindColour = k => KIND_COLOURS[k] || "#a57bff";
+// the same colour from light to deep, for a line that goes up and down between two heights
+const KIND_ENDS = {
+  Strength: ["#d8c8ff", "#7a5cf5"],
+  Run: ["#ffb9ae", "#c93650"],
+  Walk: ["#b9eeff", "#2b9fe0"],
+  Hike: ["#bdf6d6", "#1f9c86"],
+};
+// y1: the highest point of the line. The light end lies over it, so a calm line has the plain colour of its kind
+const kindStops = (kind, y1, y2) => {
+  y1 -= (y2 - y1) * 0.3;
+  const e = KIND_ENDS[kind] || KIND_ENDS.Strength;
+  return [
+    [y1, e[0]],
+    [y1 + (y2 - y1) * 0.45, kindColour(kind)],
+    [y2, e[1]],
+  ];
+};
 const MOST_HEART = 196; // until the band says how high his heart can go
 const mostHeart = d => bandValue(d, r => r.day.maxHeart) || MOST_HEART;
 const heartZone = (v, most) => between(Math.floor((v / most) * 10) - 5, 0, 4);
@@ -201,11 +219,6 @@ function workoutLine(W, n) {
     k = Math.min(n, L.length);
   return k === L.length ? L.slice() : truePieces(L, k);
 }
-const zoneStops = (most, y) =>
-  ZONES.flatMap((z, i) => [
-    [y(most * (0.5 + i / 10) + 3), z[1]],
-    [y(most * (0.6 + i / 10) - 3), z[1]],
-  ]).concat([[y(most * 0.4), "#4a5cff"]]);
 function workoutGraph(x, key) {
   const W = x.w,
     w = pageGraphWidth() - 34,
@@ -216,7 +229,7 @@ function workoutGraph(x, key) {
     b = Math.max(most * 0.68, Math.max(...V) + 12),
     y = v => h - ((v - a) / (b - a)) * h,
     P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
-    stops = zoneStops(most, y).map(s => [between(s[0], 0, h), s[1]]),
+    stops = kindStops(W.kind, y(Math.max(...V)), h),
     lines = ZONES.map((_, i) => most * (0.5 + i / 10)).filter(v => v > a + 4 && v < b - 4),
     c = t => hourClock(t).join(" "),
     end = (W.at + W.min) / 60;
@@ -239,7 +252,7 @@ function workoutGraph(x, key) {
         h,
         "<defs>" +
           upDownColour(key + "l", h, stops) +
-          lightUnder(key + "f", h, stops, Math.min(...P.map(p => p[1])), 0.5) +
+          lightUnder(key + "f", h, [[h, kindColour(W.kind)]], Math.min(...P.map(p => p[1])), 0.5) +
           "</defs>" +
           hairlines(w, h, [], lines.map(y)) +
           '<path d="' +
@@ -268,13 +281,12 @@ const wosCard = d => {
   const W = x.w,
     w = cardGraphWidth(),
     h = 120,
-    most = mostHeart(d),
     V = workoutLine(W, 70),
     b = Math.max(...V) + 14,
     a = Math.min(Math.min(...V) - 10, b - 56), // a calm walk stays a calm line
     y = v => h - ((v - a) / (b - a)) * h,
     P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
-    stops = zoneStops(most, y).map(s => [between(s[0], 0, h), s[1]]);
+    stops = kindStops(W.kind, y(Math.max(...V)), h);
   return healthCard(
     "wos",
     "Workouts",
@@ -286,7 +298,7 @@ const wosCard = d => {
         h,
         "<defs>" +
           upDownColour("hwcl", h, stops) +
-          lightUnder("hwcf", h, stops, Math.min(...P.map(p => p[1])), 0.5) +
+          lightUnder("hwcf", h, [[h, kindColour(W.kind)]], Math.min(...P.map(p => p[1])), 0.5) +
           '</defs><path d="' +
           areaUnder(P, h) +
           '" fill="url(#hwcf)"/>' +
@@ -294,7 +306,7 @@ const wosCard = d => {
       ) +
       threeTimes(...[W.at, W.at + W.min / 2, W.at + W.min].map(minuteClock)) +
       "</div>"
-  );
+  ).replace("<a ", '<a style="--g:' + kindColour(W.kind) + '1c" ');
 };
 const outOfFive = v => v.toFixed(1) + smallUnit("of 5");
 function workoutBelow(x) {
@@ -403,8 +415,7 @@ addHealthPage("wos", {
           "</div>" +
           kindWords(L)
         );
-      },
-      count = L => L.length + (L.length === 1 ? " workout" : " workouts");
+      };
     if (r === "W" || r === "M") {
       const P = rangePieces(r),
         ds = P.g.flat(),
@@ -423,16 +434,11 @@ addHealthPage("wos", {
         },
       };
       return {
-        label: count(all),
+        label: workoutCount(all),
         value: hoursMinutesHtml(K.sum),
         side: K.usual ? [USUAL_DOTS + (r === "W" ? "Usual week" : "Usual month"), hoursMinutesHtml(K.usual)] : null,
         html: frame(K, P.words, P.lines, all),
-        below:
-          r === "W"
-            ? all.length
-              ? '<div class="n4-list h-rows">' + all.map(workoutRow).join("") + "</div>"
-              : ""
-            : pieceRows("wos", r, workoutSum),
+        below: r === "W" ? (all.length ? '<div class="n4-list h-rows">' + all.map(workoutRow).join("") + "</div>" : "") : workoutRows(r),
       };
     }
     const Q = monthPieces(r === "Y" ? 12 : 6),
@@ -448,15 +454,17 @@ addHealthPage("wos", {
       },
     };
     return {
-      label: count(all),
+      label: workoutCount(all),
       value: hoursMinutesHtml(timeOf(all)),
       side: full.length ? ["Usual month", hoursMinutesHtml(meanOf(full.map(q => timeOf(workoutsIn(q)))))] : null,
       html: all.length ? frame(K, Q.words, [], all) : "",
-      below: pieceRows("wos", r, workoutSum),
+      below: workoutRows(r),
     };
   },
 });
 const workoutSum = ds => {
   const L = workoutsIn(ds);
-  return L.length ? L.length + "<q>in</q>" + hoursMinutesHtml(timeOf(L)) : "";
+  return L.length ? hoursMinutesHtml(timeOf(L)) : "";
 };
+const workoutCount = L => L.length + (L.length === 1 ? " workout" : " workouts");
+const workoutRows = r => pieceRows("wos", r, workoutSum, ds => workoutCount(workoutsIn(ds))).replace("h-rows", "h-rows h-under");

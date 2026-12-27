@@ -400,7 +400,8 @@ const pieceName = (q, r) =>
         MONTHS_SHORT[dateOf(q[q.length - 1]).getMonth()];
 
 // the rows under a graph: every day of the week, the weeks of the month, the months of the year. text(days): what stands on the right
-function pieceRows(id, r, text) {
+function pieceRows(id, r, text, note) {
+  // note: a second small line under the name
   // go: what the row opens, a day or [W or M, where it stands]
   const row = (name, ds, go) => {
     const t = text(ds.filter(d => d <= TODAY));
@@ -411,6 +412,7 @@ function pieceRows(id, r, text) {
           id +
           '"><div class="n4-m"><b>' +
           name +
+          (note ? "<i>" + note(ds.filter(d => d <= TODAY)) + "</i>" : "") +
           "</b></div><em>" +
           t +
           "</em>" +
@@ -710,7 +712,7 @@ const simpleRows = L => {
 //   M.of(day) the number, M.show(v) how it is written, M.label over the big number, M.h height, M.pad room over and under in parts of the
 //   scale, M.from and M.to a fixed scale, M.also(days) another number the scale has to hold, M.edge the graph goes from edge to edge,
 //   M.calm smooths long ranges, M.mark false: no numbers at the side, M.grid false: no hairlines, M.months the ranges shown in months instead of weeks,
-//   M.grows it grows through the day, so an unfinished today counts only in the week, M.foot under the graph
+//   M.under (measureCells) something behind all the pictures, M.grows it grows through the day, so an unfinished today counts only in the week, M.foot under the graph
 function measureRange(id, r, M) {
   const P = (M.months || "").split(" ").includes(r) ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r),
     w = pageGraphWidth() - (M.mark === false ? 0 : 34),
@@ -811,7 +813,8 @@ function measureCells(id, r, M) {
       graphSvg(
         w,
         top + rows * row - (r === "M" ? 14 : 18),
-        (r === "M" ? G.slice(0, 7).map((q, i) => words((i + 0.5) * cw, 9, DAYS_SHORT[dateOf(q[0]).getDay()])) : []).join("") +
+        (M.under ? M.under(w, ch) : "") +
+          (r === "M" ? G.slice(0, 7).map((q, i) => words((i + 0.5) * cw, 9, DAYS_SHORT[dateOf(q[0]).getDay()])) : []).join("") +
           L.map(i => {
             const [x, y] = mid(i);
             return (

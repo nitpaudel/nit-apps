@@ -1,6 +1,6 @@
-// Time sitting: a chair for every time he sat down. The long floor is his day from morning to evening. Where he sat, a chair stands on it, as
-// wide as the time took and higher the longer it was; a short sit is only a low stool. The band sends no sitting time: it is worked out from
-// the steps of every quarter hour.
+// Time sitting: a chair for every long sit of his day, in a row, with the time he sat down under it. A longer sit is a
+// higher and a wider chair. On the page, under them lies his whole day from getting up to now: what is filled he sat. The band sends no
+// sitting time: it is worked out from the steps of every quarter hour.
 
 const MOVED = 250, // steps in an hour that count as moving
   GOT_UP = 100; // steps in a quarter of an hour that count as getting up
@@ -34,19 +34,18 @@ const stillOf = (r, d) => (r.day.quarters ? sittings(r, d).reduce((a, p) => a + 
 // A chair seen from the side is one bent line: up from the floor, over the seat, up the back. Many of them behind each other are a chair.
 // Everything stands a little turned, so what is further away lies further right and higher
 const CHAIR = [
-    [0.16, 0],
-    [0.24, 0.42],
-    [0.32, 0.48],
-    [0.68, 0.42],
-    [0.78, 0.48],
-    [1, 1],
-  ],
-  STOOL = CHAIR.slice(0, 4);
+  [0.16, 0],
+  [0.24, 0.42],
+  [0.32, 0.48],
+  [0.68, 0.42],
+  [0.78, 0.48],
+  [1, 1],
+];
 // o: { h, tall: how high the highest chair can be }. The turn is the same for all of them
 const chairSpace = h => ({ deep: h * 0.3, rise: h * 0.1, floor: h - 3, tall: h * 0.86 });
 // one line of a chair. x: where it stands on the floor, s: how high, 0 to 1
-function chairLine(x, s, C, back) {
-  const P = (back ? CHAIR : STOOL).map(p => [x + p[0] * C.deep, C.floor - p[0] * C.rise - p[1] * s * (C.tall - C.rise)]);
+function chairLine(x, s, C) {
+  const P = CHAIR.map(p => [x + p[0] * C.deep, C.floor - p[0] * C.rise - p[1] * s * (C.tall - C.rise)]);
   let d = "M" + P[0].map(twoDigits).join(" ");
   for (let j = 1; j < P.length - 1; j++) {
     const end = j === P.length - 2 ? P[j + 1] : [(P[j][0] + P[j + 1][0]) / 2, (P[j][1] + P[j + 1][1]) / 2];
@@ -54,7 +53,6 @@ function chairLine(x, s, C, back) {
   }
   return d;
 }
-const floorLine = (x, C) => "M" + twoDigits(x) + " " + twoDigits(C.floor) + "l" + twoDigits(C.deep) + " " + twoDigits(-C.rise);
 const chairColour = (key, C) =>
   "<defs>" +
   upDownColour(key, C.floor, [
@@ -64,70 +62,103 @@ const chairColour = (key, C) =>
   ]) +
   "</defs>";
 const chairLook = key => ' fill="none" stroke="url(#' + key + ')" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
-// The day grows with him: there is always a little room ahead, never half an empty day
-const stillUntil = (L, d) => {
-  const a = L[0].a,
-    b = L[L.length - 1].b;
-  return d === TODAY ? Math.min(96, Math.max(b + 2, a + 28)) : b;
-};
-// the hours he was awake from left to right, with their chairs. Gives { svg, at(x): which piece lies there }
-function dayOfChairs(L, d, w, h, key) {
-  const C = chairSpace(h),
-    a = L[0].a,
-    b = stillUntil(L, d),
-    s = (w - C.deep) / (b - a),
-    X = q => (q - a) * s,
-    each = 1, // a line for every quarter of an hour
-    most = Math.max(5, ...L.filter(p => p.sat).map(p => p.b - p.a)),
-    svg = L.map((p, i) => {
-      let q = "";
-      const n = p.b - p.a;
-      for (let k = p.a + each / 2; k < p.b; k += each)
-        q += p.sat ? chairLine(X(k), n > 2 ? 0.44 + 0.56 * Math.pow(n / most, 0.8) : 0.34 + n * 0.05, C, n > 2) : floorLine(X(k), C);
-      return (
-        '<path data-i="' +
-        i +
-        '" d="' +
-        q +
-        '"' +
-        (p.sat ? chairLook(key) + (n > 2 ? "" : ' opacity=".62"') : ' fill="none" stroke="rgba(235,235,245,.24)" stroke-width="1"') +
-        "/>"
-      );
-    }).join("");
-  let ahead = "";
-  for (let k = L[L.length - 1].b + each / 2; k < b; k += each) ahead += floorLine(X(k), C);
+// the long sits of a day, in the order of the day: 45 minutes or more, as many as have room for their times.
+// A day of short sits shows its three longest
+const LONG_SIT = 3;
+function longSits(L, room) {
+  const S = L.map((p, i) => ({ i, a: p.a, n: p.b - p.a, sat: p.sat }))
+      .filter(p => p.sat)
+      .sort((a, b) => b.n - a.n || a.a - b.a),
+    long = S.filter(p => p.n >= LONG_SIT).length;
+  return S.slice(0, between(long, 3, room)).sort((a, b) => a.a - b.a);
+}
+// Gives { svg, mid: [[x, piece]] }
+function chairsOfDay(L, w, h, key) {
+  const S = longSits(L, Math.min(6, Math.floor(w / 58))),
+    cw = Math.min(w / Math.max(S.length, 1), 96),
+    x0 = (w - cw * S.length) / 2,
+    ch = h - 22, // the word stands under the chair
+    C = Object.assign(chairSpace(ch), { deep: Math.min(ch * 0.27, cw * 0.46) }),
+    most = Math.max(6, ...S.map(p => p.n)),
+    mid = S.map((p, j) => [x0 + (j + 0.5) * cw, p.i]);
   return {
-    // the chairs in front stand before those behind them
-    svg: chairColour(key, C) + '<path d="' + ahead + '" stroke="rgba(235,235,245,.09)" stroke-width="1"/>' + svg,
-    at: x => {
-      const i = L.findIndex(p => X(p.b) > x - C.deep * 0.4);
-      return i < 0 ? L.length - 1 : i;
-    },
-    part: (w - C.deep) / w,
+    mid,
+    svg:
+      chairColour(key, C) +
+      S.map((p, j) => {
+        const n = Math.min(p.n, 6),
+          gap = Math.min(4.6, (cw * 0.42) / n),
+          s = 0.34 + 0.66 * Math.pow(p.n / most, 0.8);
+        let q = "";
+        for (let k = 0; k < n; k++) q += chairLine(mid[j][0] - C.deep * 0.58 + (k - (n - 1) / 2) * gap, s, C);
+        return (
+          '<g data-i="' +
+          p.i +
+          '"><path d="' +
+          q +
+          '"' +
+          chairLook(key) +
+          '/><text class="h-tx" x="' +
+          twoDigits(mid[j][0]) +
+          '" y="' +
+          (h - 4) +
+          '">' +
+          minuteClock(p.a * 15).replace(":00", "") +
+          "</text></g>"
+        );
+      }).join(""),
   };
 }
-const awakeWords = (L, d, part) => {
-  const a = L[0].a / 4,
-    b = stillUntil(L, d) / 4;
-  return axisWords(
-    (b - a > 9 ? [9, 12, 15, 18, 21] : [8, 10, 12, 14, 16, 18, 20, 22])
-      .filter(v => v > a + 0.8 && v < b - 0.3)
-      .map(v => [((v - a) / (b - a)) * part, hourClock(v)[0].replace(":00", "") + " " + hourClock(v)[1]])
-  );
+// his whole day in one bar. y: where it lies, h: how high
+const SIT_COLOURS = [
+  [1, [47, 158, 126]],
+  [4, [150, 225, 95]],
+  [8, [239, 255, 166]],
+];
+const dayX = (L, w) => {
+  const a = L[0].a,
+    s = w / (L[L.length - 1].b - a);
+  return q => (q - a) * s;
 };
+function sitBar(L, w, y, h) {
+  const X = dayX(L, w);
+  return L.map((p, i) => {
+    const x = X(p.a) + 0.75,
+      wide = Math.max(1, X(p.b) - X(p.a) - 1.5),
+      up = p.sat ? 0 : (h - 2) / 2;
+    return (
+      '<rect data-i="' +
+      i +
+      '" x="' +
+      twoDigits(x) +
+      '" y="' +
+      twoDigits(y + up) +
+      '" width="' +
+      twoDigits(wide) +
+      '" height="' +
+      twoDigits(h - 2 * up) +
+      '" rx="' +
+      (p.sat ? twoDigits(Math.min(3, wide / 2)) : 1) +
+      '" fill="' +
+      (p.sat ? mixColour(SIT_COLOURS, between(p.b - p.a, 1, 8)) : "rgba(235,235,245,.2)") +
+      '"/>'
+    );
+  }).join("");
+}
+const dayTimes = L =>
+  threeTimes(...[L[0].a, (L[0].a + L[L.length - 1].b) / 2, L[L.length - 1].b].map(q => minuteClock(Math.round(q * 15))));
 const stillCard = d => {
   const r = bandDay(d);
   if (!r.day.quarters) return "";
   const w = cardGraphWidth(),
     L = sittings(r, d);
   if (!L.length) return "";
-  const G = dayOfChairs(L, d, w, 124, "hsc2");
   return healthCard(
     "still",
     "Time sitting",
     hoursMinutesHtml(stillOf(r, d)),
     "",
-    '<div class="h-in">' + graphSvg(w, 124, G.svg) + awakeWords(L, d, G.part) + "</div>"
+    L.some(p => p.sat) ? '<div class="h-in">' + graphSvg(w, 134, chairsOfDay(L, w, 134, "hsc2").svg) + "</div>" : ""
   );
 };
 // the middle one of all his sits, so one long film doesn't move it
@@ -144,10 +175,16 @@ addHealthPage("still", {
       S = L.filter(p => p.sat),
       most = S.reduce((a, p) => (!a || p.b - p.a > a.b - a.a ? p : a), null),
       usual = bandMean(daysBefore(d, 28), stillOf),
-      G = L.length && dayOfChairs(L, d, w, 210, "hsd");
-    // a finger goes from one piece of the day to the next: sitting, or up
+      high = 196, // the chairs, and under them the bar of the day
+      G = L.length && chairsOfDay(L, w, high, "hsd");
+    // on the chairs a finger goes from chair to chair, on the bar from one piece of the day to the next: sitting, or up
     healthGlides.stillD = {
-      pick: x => G.at(x),
+      pick: (x, y) => {
+        if (y < high + 8 && G.mid.length) return G.mid.reduce((a, q) => (Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a))[1];
+        const X = dayX(L, w),
+          i = L.findIndex(p => X(p.b) > x);
+        return i < 0 ? L.length - 1 : i;
+      },
       head: i => {
         const p = L[i];
         return headOf(
@@ -163,7 +200,10 @@ addHealthPage("still", {
       value: hoursMinutesHtml(stillOf(r, d)),
       side: usual != null && ["Usual day", hoursMinutesHtml(usual)],
       html: L.length
-        ? '<div class="h-plot h-whole">' + glideBox("stillD", graphSvg(w, 210, G.svg)) + awakeWords(L, d, G.part) + "</div>"
+        ? '<div class="h-plot h-whole">' +
+          glideBox("stillD", graphSvg(w, high + 40, G.svg + sitBar(L, w, high + 18, 20))) +
+          dayTimes(L) +
+          "</div>"
         : "",
       below: simpleRows([
         most && [
@@ -198,7 +238,7 @@ addHealthPage("still", {
           gap = Math.min(4.6, (w * 0.42) / n),
           s = 0.42 + 0.58 * between((v - a) / (b - a || 1), 0, 1);
         let q = "";
-        for (let k = 0; k < n; k++) q += chairLine((w - C.deep * 1.16) / 2 + (k - (n - 1) / 2) * gap, s, C, true);
+        for (let k = 0; k < n; k++) q += chairLine((w - C.deep * 1.16) / 2 + (k - (n - 1) / 2) * gap, s, C);
         return chairColour(key, C) + '<path d="' + q + '"' + chairLook(key) + "/>";
       },
     });

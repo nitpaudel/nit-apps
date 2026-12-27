@@ -190,10 +190,12 @@ addHealthPage("nap", {
         all.L.length ? '<p class="h-each">One ray is ' + (each === 1 ? "one minute" : each + " minutes") + "</p></div>" : "</div>"
       ),
       below: long
-        ? pieceRows("nap", r, ds => {
-            const N = napsIn(ds);
-            return N.L.length ? N.L.length + "<q>in</q>" + hoursMinutesHtml(N.min) : "";
-          })
+        ? pieceRows(
+            "nap",
+            r,
+            ds => (napsIn(ds).min ? hoursMinutesHtml(napsIn(ds).min) : ""),
+            ds => napCount(napsIn(ds).L.length)
+          ).replace("h-rows", "h-rows h-under")
         : napRows(all.L.slice().reverse()),
     });
   },
@@ -209,9 +211,8 @@ const napLink = (r, ds) => {
     ? '<button class="n4-li h-li" data-a="napPage" data-k="nap" data-r="' +
         r +
         '"><div class="n4-m"><b>' +
-        (r === "D" ? "Nap" : "Naps") +
+        (r === "D" ? "Nap" : napCount(N.L.length)) +
         "</b></div><em>" +
-        (r === "D" ? "" : N.L.length + "<q>in</q>") +
         hoursMinutesHtml(N.min) +
         "</em>" +
         ROW_ARROW +

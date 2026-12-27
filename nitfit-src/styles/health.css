@@ -1307,9 +1307,6 @@ circle.h-spk {
 .h-gl.on .h-hour {
   opacity: 1;
 }
-.h-gl .h-what {
-  fill: #c3a6ff;
-}
 .h-gl.on .h-what {
   opacity: 0;
 }
