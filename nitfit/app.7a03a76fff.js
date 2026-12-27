@@ -18862,6 +18862,19 @@ for (let t = 0; t < (times == null ? 1 : times); t++)
 V = V.map((v, i) => (i && i < V.length - 1 ? (V[i - 1] + 2 * v + V[i + 1]) / 4 : v));
 return V;
 }
+function smoothRun(P) {
+let d = "M" + twoDigits(P[0][0]) + " " + twoDigits(P[0][1]);
+for (let i = 0; i < P.length - 1; i++) {
+const a = P[i - 1] || P[i],
+b = P[i],
+c = P[i + 1],
+e = P[i + 2] || c;
+d +=
+(i ? "S" : "C" + twoDigits(b[0] + (c[0] - a[0]) / 6) + " " + twoDigits(b[1] + (c[1] - a[1]) / 6) + " ") +
+[c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(twoDigits).join(" ");
+}
+return d;
+}
 const upDownColour = (id, h, stops) =>
 '<linearGradient id="' +
 id +
@@ -19579,7 +19592,7 @@ twoDigits(x - cw / 2) +
 " " +
 twoDigits(y - ch / 2) +
 ')">' +
-M.cell(G[i], V[i], cw, ch, "c" + key + i) +
+(M.box ? "" : M.cell(G[i], V[i], cw, ch, "c" + key + i)) +
 "</g>" +
 (r === "M"
 ? ""
@@ -19587,7 +19600,23 @@ M.cell(G[i], V[i], cw, ch, "c" + key + i) +
 "</g>"
 );
 }).join("")
-)
+) +
+(M.box
+? L.map(i => {
+const [x, y] = mid(i);
+return (
+'<div class="h-cell" data-i="' +
+i +
+'" style="left:' +
+twoDigits(x) +
+"px;top:" +
+twoDigits(y) +
+'px">' +
+M.box(V[i], ch) +
+"</div>"
+);
+}).join("")
+: "")
 ) +
 "</div>";
 return out;
@@ -20789,19 +20818,6 @@ lines +
 "</g>"
 );
 }
-function smoothRun(P) {
-let d = "M" + twoDigits(P[0][0]) + " " + twoDigits(P[0][1]);
-for (let i = 0; i < P.length - 1; i++) {
-const a = P[i - 1] || P[i],
-b = P[i],
-c = P[i + 1],
-e = P[i + 2] || c;
-d +=
-(i ? "S" : "C" + twoDigits(b[0] + (c[0] - a[0]) / 6) + " " + twoDigits(b[1] + (c[1] - a[1]) / 6) + " ") +
-[c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(twoDigits).join(" ");
-}
-return d;
-}
 const napClocks = n => threeTimes(...[0, n.nap / 2, n.nap].map(m => minuteClock(n.napAt * 60 + m)));
 const napCard = d => {
 const r = bandDay(d);
@@ -20922,81 +20938,22 @@ const ENERGY_COLOURS = [
 [100, [255, 246, 160]],
 ];
 const energyColour = v => mixColour(ENERGY_COLOURS, between(v, 0, 100));
-const BOLT_LEFT = [
-[60, 0],
-[10, 92],
-[43, 92],
-[26, 160],
-],
-BOLT_RIGHT = [
-[80, 0],
-[52, 64],
-[92, 64],
-[26, 160],
+const BODY_LIGHT = [
+[0, "#128a78"],
+[35, "#35c487"],
+[66, "#a2e25c"],
+[90, "#ffdf45"],
+[100, "#fffbd8"],
 ];
-function boltLines(x, w, h, n) {
-let d = "";
-for (let k = 0; k < n; k++) {
-const f = n < 2 ? 0.5 : k / (n - 1);
-d +=
-"M" +
-BOLT_LEFT.map((p, i) =>
-[x + ((p[0] + (BOLT_RIGHT[i][0] - p[0]) * f) * w) / 100, ((p[1] + (BOLT_RIGHT[i][1] - p[1]) * f) * h) / 160]
-.map(twoDigits)
-.join(" ")
-).join("L");
-}
-return d;
-}
-const boltShape = (x, w, h) =>
-"M" +
-BOLT_LEFT.concat(BOLT_RIGHT.slice(0, 3).reverse())
-.map(p => [x + (p[0] * w) / 100, (p[1] * h) / 160].map(twoDigits).join(" "))
-.join("L") +
-"Z";
-function boltLight(h, low, high, top) {
-const y = v => h * (1 - v / 100),
-soft = Math.min(3, (high - low) / 3),
-look = v => {
-const shine = between((v - low + soft) / (2 * soft), 0, 1) * between((high + soft - v) / (2 * soft), 0, 1),
-faint = 0.3 * between((top + soft - v) / (2 * soft), 0, 1);
-return Math.max(shine, faint);
-},
-marks = [low - soft, low + soft, high - soft, high, high + soft, top - soft, top + soft, 0, 15, 30, 46, 62, 80, 100];
-return [...new Set(marks.map(v => Math.round(between(v, 0, 100) * 10) / 10))]
-.sort((a, b) => b - a)
-.map(v => {
-const l = look(v);
-return (
-'<stop offset="' +
-twoDigits((y(v) / h) * 100) +
-'%" stop-color="' +
-(l < 0.02 ? "#ebebf5" : energyColour(v)) +
-'" stop-opacity="' +
-twoDigits(Math.max(0.13, l)) +
-'"/>'
-);
-})
-.join("");
-}
-const boltOf = (x, w, h, key, light, n, thick, more) =>
-'<g class="h-bolt"' +
-(more || "") +
-'><linearGradient id="' +
-key +
-'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' +
-h +
-'">' +
-light +
-"</linearGradient>" +
-(n > 3 ? '<path d="' + boltShape(x, w, h) + '" fill="url(#' + key + ')" opacity=".2"/>' : "") +
-'<path d="' +
-boltLines(x, w, h, n) +
-'" fill="none" stroke="url(#' +
-key +
-')" stroke-width="' +
-thick +
-'" stroke-linejoin="round" stroke-linecap="round"/></g>';
+const bodyLight = v =>
+"linear-gradient(0deg," +
+BODY_LIGHT.map(q => q[1] + " " + twoDigits((q[0] * v) / 100) + "%").join() +
+",rgba(222,232,238,.3) " +
+twoDigits(v + 1.4) +
+"%,rgba(222,232,238,.42))";
+const BODY_WIDE = 0.474; // how wide the body is for its height
+const bodyOf = (h, v) =>
+'<i class="h-body" style="width:' + twoDigits(h * BODY_WIDE) + "px;height:" + h + "px;background:" + bodyLight(v) + '"></i>';
 const energyNow = r => (r.day.energy && r.day.energy.length ? r.day.energy[r.day.energy.length - 1] : null);
 const energyTop = r => (r.day.energy && r.day.energy.length ? Math.max(...r.day.energy) : null);
 const energyLow = r => (r.day.energy && r.day.energy.length ? Math.min(...r.day.energy) : null);
@@ -21004,18 +20961,12 @@ const energyCard = d => {
 const r = bandDay(d),
 V = r.day.energy;
 if (!V || V.length < 2) return "";
-const now = energyNow(r),
-top = energyTop(r);
 return healthCard(
 "energy",
 "Energy",
-now,
+energyNow(r),
 "",
-'<p class="h-two">Highest <b>' +
-top +
-'</b></p><div class="h-right">' +
-graphSvg(124, 190, boltOf(0, 124, 190, "hec", boltLight(190, 0, now, top), 11, 1.6)) +
-"</div>"
+'<p class="h-two">Highest <b>' + energyTop(r) + '</b></p><div class="h-right">' + bodyOf(292, energyNow(r)) + "</div>"
 );
 };
 const energyRow = (V, w) =>
@@ -21038,21 +20989,15 @@ title: "Energy",
 day(d) {
 const V = bandDay(d).day.energy,
 w = pageGraphWidth(),
-h = 300,
-wide = 194,
 now = V[V.length - 1],
 hi = Math.max(...V),
 lo = Math.min(...V),
-at = V.indexOf(hi),
 when = v => minuteClock(V.indexOf(v) * 30);
 healthGlides.energyD = {
 xs: V.map((_, i) => (i + 0.5) / 48),
 head: i => headOf(minuteClock(i * 30), V[i]),
 live(i, box) {
-const filling = i != null && i < at; // before the highest there is nothing used yet
-runTo(box, i == null ? now : V[i], now, v => {
-$(".h-bolt linearGradient", box).innerHTML = boltLight(h, 0, v, filling ? v : hi);
-});
+runTo(box, i == null ? now : V[i], now, v => ($(".h-body", box).style.background = bodyLight(v)));
 },
 };
 return {
@@ -21063,7 +21008,7 @@ html:
 glideBox(
 "energyD",
 '<div class="h-mid-box">' +
-graphSvg(wide, h, boltOf(0, wide, h, "hep", boltLight(h, 0, now, hi), 17, 1.75)) +
+bodyOf(338, now) +
 '</div><div class="h-night">' +
 energyRow(V, w) +
 '<i class="h-cur h-own"></i></div>'
@@ -21084,19 +21029,8 @@ of: energyTop,
 show: v => String(Math.round(v)),
 label: "Average high",
 beside: ds => [ds.length > 1 ? "Average low" : "Lowest", Math.round(bandMean(ds, energyLow))],
-cells: { W: 120, M: 62, "6M": 150, Y: 108 },
-cell(ds, v, w, h, key) {
-const wide = Math.min(w * 0.94, h * 0.62);
-return boltOf(
-(w - wide * 1.02) / 2,
-wide,
-h,
-key,
-boltLight(h, bandMean(ds, energyLow), v, v),
-between(Math.round(wide / 9), 4, 9),
-h > 100 ? 1.5 : 1.25
-);
-},
+cells: { W: 104, M: 66, "6M": 190, Y: 128 },
+box: (v, h) => bodyOf(h, v).replace("h-body", "h-body small"),
 });
 },
 });
@@ -21631,62 +21565,57 @@ return v == null ? "" : beats(v);
 },
 });
 const breathOf = r => r.night.br;
-const AIR_COLOURS = [
-[0, "#4fb79f"],
-[0.4, "#8fe6cf"],
-[1, "#f4fffb"],
+const CLOTH_COLOURS = [
+[0, [31, 127, 120]],
+[0.35, [54, 184, 156]],
+[0.7, [168, 245, 226]],
+[1, [255, 255, 255]],
 ];
-const FACE =
-"M70 5C44 7 27 27 25 53C24.5 61 24 67 21 74C17 83 10 91 8 96.5C6.5 100.5 10 103 17 103.500C17.5 107 16 109.5 13.5 112C16 114 18.5 115 18.5 117C17 119.5 15.5 121.5 17.5 125C20.5 129.5 18.5 133 18.5 138C19 149 30 153 43 150.5C52 149 57 154.5 59.5 164C62 174 60.5 185 56 196";
-function airFlow(n, w, h, key) {
-const s = h / 200,
-left = w - 72 * s, // where the face stands
-x0 = left + 11 * s, // the tip of the nose, a little under it
-y0 = 105 * s,
-all = Math.ceil(n - 0.02),
-part = n - Math.floor(n) || 1,
-far = x0 - 4;
-const D = ["", ""]; // the whole breaths, and the part of one
-for (let i = 0; i < all; i++) {
-const f = all > 1 ? i / (all - 1) - 0.5 : 0,
-P = [];
-for (let k = 0; k <= 26; k++) {
-const g = k / 26,
-open = 1 - Math.pow(1 - Math.min(1, g * 1.02), 2.1); // it opens quickly and then blows straight on
-P.push([x0 - 4 * s - g * far, y0 + f * open * h * 0.94 + open * h * -0.02 + Math.sin(g * 7.4 + f * 2.4) * 8 * s * g]);
+function clothThread(f, v, w, h, more) {
+const turn = x => x * v * 2 * Math.PI + f * 3.1 + 0.7 * Math.sin(x * 6 + f * 2),
+rest = x => h * (0.3 + f * 0.5 + Math.sin(x * 4.6 + f * 1.7) * 0.075),
+deep = x => ((5 + 15 * f) * (0.8 + 0.2 * Math.sin(x * 5 + 1)) * h) / 260,
+P = [],
+step = 0.004;
+let k = Math.ceil(turn(-0.09) / Math.PI - 0.5),
+x = -0.09;
+for (; x < more + 0.09; x += step) {
+const want = (k + 0.5) * Math.PI,
+b = turn(x + step);
+if (b < want) continue;
+const a = turn(x),
+at = x + (step * (want - a)) / (b - a || 1);
+P.push([at * w, rest(at) + deep(at) * (k % 2 ? -1 : 1)]);
+k++;
 }
-D[i === all - 1 && part < 0.98 ? 1 : 0] += smoothLine(P.reverse());
+let d = "M" + P[0].map(twoDigits).join(" ");
+for (let i = 1; i < P.length; i++) {
+const p = P[i - 1],
+q = P[i],
+s = (q[0] - p[0]) * 0.37;
+d += (i > 1 ? "S" : "C" + twoDigits(p[0] + s) + " " + twoDigits(p[1]) + " ") + [q[0] - s, q[1], q[0], q[1]].map(twoDigits).join(" ");
 }
+return d;
+}
+const clothOf = (v, w, h, n, more) =>
+'<g fill="none" stroke-linejoin="round">' +
+[...Array(n)]
+.map((_, k) => {
+const f = k / (n - 1);
 return (
-'<defs><linearGradient id="' +
-key +
-'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' +
-twoDigits(x0) +
-'" y2="0"><stop offset="0" stop-color="#4fb79f" stop-opacity="0"/>' +
-AIR_COLOURS.map(q => '<stop offset="' + (18 + q[0] * 82) + '%" stop-color="' + q[1] + '"/>').join("") +
-"</linearGradient></defs>" +
-D.map(
-(d, i) =>
-d &&
 '<path d="' +
-d +
-'" fill="none" stroke="url(#' +
-key +
-')" stroke-width="1.6" stroke-linecap="round"' +
-(i ? ' opacity="' + twoDigits(0.15 + part * 0.6) + '"' : "") +
-"/>"
-).join("") +
-'<path d="' +
-FACE +
-'" transform="translate(' +
-twoDigits(left) +
-" 0) scale(" +
-twoDigits(s * 1000) / 1000 +
-')" fill="none" stroke="#f2f4f8" stroke-width="' +
-twoDigits(1.9 / s) +
-'" stroke-linecap="round" stroke-linejoin="round"/>'
+clothThread(f, v, w, h, more || 1) +
+'" stroke="' +
+mixColour(CLOTH_COLOURS, f) +
+'" stroke-width="' +
+(k === n - 1 ? 2 : 0.85) +
+'" opacity="' +
+twoDigits(0.04 + 0.88 * Math.pow(f, 0.85)) +
+'"/>'
 );
-}
+})
+.join("") +
+"</g>";
 function wind(L, key, h) {
 const n = 11,
 line = f => smoothLine(L.map(p => [p.x, f < 0.5 ? p.lo + (p.mid - p.lo) * f * 2 : p.mid + (p.hi - p.mid) * (f - 0.5) * 2]));
@@ -21719,13 +21648,13 @@ key +
 const breathCard = d => {
 const v = bandValue(d, breathOf);
 if (v == null) return "";
-const w = cardGraphWidth();
+const w = cardGraphWidth() + 32;
 return healthCard(
 "breath",
 "Breathing",
 v.toFixed(1),
 "a minute",
-'<div class="h-in h-air2">' + graphSvg(w, 150, airFlow(v, w, 150, "hbm")) + "</div>"
+'<div class="h-cloth">' + graphSvg(w, 216, clothOf(v, w, 216, 44)) + "</div>"
 );
 };
 const SHIFT_WORDS = ["", "Few", "Some", "Many"];
@@ -21746,7 +21675,7 @@ title: "Breathing",
 day(d) {
 const n = bandDay(d).night,
 w = pageGraphWidth(),
-h = 250,
+h = 270,
 u = usualFor("c-breath", breathOf, d),
 C = n.curves && n.curves.br,
 V = C && calmed(truePieces(C, 30), 1);
@@ -21773,16 +21702,19 @@ healthGlides.breathD = {
 xs: V.map((_, i) => i / (V.length - 1)),
 head: i => headOf(hourClock(n.bed + (i / (V.length - 1)) * (n.inBed / 60)).join(" "), V[i].toFixed(1), "a minute"),
 live(i, box) {
-runTo(box, i == null ? n.br : V[i], n.br, v => ($(".h-face svg", box).innerHTML = airFlow(v, w, h, "hbo")));
+runTo(box, i == null ? n.br : V[i], n.br, v =>
+$(".h-cloth g", box).setAttribute("transform", "scale(" + twoDigits((n.br / v) * 100) / 100 + " 1)")
+);
 },
 };
 }
-const face = '<div class="h-face">' + graphSvg(w, h, airFlow(n.br, w, h, "hbo")) + "</div>";
+const wide = w + 32,
+cloth = '<div class="h-cloth">' + graphSvg(wide, h, clothOf(n.br, wide, h, 50, 1.3)) + "</div>";
 return {
 label: "Breaths a minute",
 value: n.br.toFixed(1),
 side: u && ["Usual", u.mid.toFixed(1)],
-html: '<div class="h-plot h-whole">' + (night ? glideBox("breathD", face + night) : face) + "</div>",
+html: '<div class="h-plot h-whole">' + (night ? glideBox("breathD", cloth + night) : cloth) + "</div>",
 below: simpleRows([
 n.brBy && ["In deep sleep", n.brBy.deep.toFixed(1)],
 n.brBy && ["In light sleep", n.brBy.light.toFixed(1)],
@@ -22482,111 +22414,176 @@ z.steps += s;
 return L;
 }
 const stillOf = (r, d) => (r.day.quarters ? sittings(r, d).reduce((a, p) => a + (p.sat ? (p.b - p.a) * 15 : 0), 0) : null);
-const CHAIR = [
-[0.16, 0],
-[0.24, 0.42],
-[0.32, 0.48],
-[0.68, 0.42],
-[0.78, 0.48],
-[1, 1],
-];
-const chairSpace = h => ({ deep: h * 0.3, rise: h * 0.1, floor: h - 3, tall: h * 0.86 });
-function chairLine(x, s, C) {
-const P = CHAIR.map(p => [x + p[0] * C.deep, C.floor - p[0] * C.rise - p[1] * s * (C.tall - C.rise)]);
-let d = "M" + P[0].map(twoDigits).join(" ");
-for (let j = 1; j < P.length - 1; j++) {
-const end = j === P.length - 2 ? P[j + 1] : [(P[j][0] + P[j + 1][0]) / 2, (P[j][1] + P[j + 1][1]) / 2];
-d += "Q" + P[j].concat(end).map(twoDigits).join(" ");
-}
-return d;
-}
-const chairColour = (key, C) =>
+const rootColours = (key, y0, h) =>
 "<defs>" +
-upDownColour(key, C.floor, [
-[C.floor - C.tall, "#efffa6"],
-[C.floor - C.tall * 0.5, "#a9e85c"],
-[C.floor, "#2f9e7e"],
+upDownColour(key, h, [
+[y0, "#fff0a8"],
+[y0 + (h - y0) * 0.2, "#d3e06a"],
+[y0 + (h - y0) * 0.55, "#46b98f"],
+[h, "#2b8fb8"],
 ]) +
 "</defs>";
-const chairLook = key => ' fill="none" stroke="url(#' + key + ')" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
-const LONG_SIT = 3;
-function longSits(L, room) {
-const S = L.map((p, i) => ({ i, a: p.a, n: p.b - p.a, sat: p.sat }))
-.filter(p => p.sat)
-.sort((a, b) => b.n - a.n || a.a - b.a),
-long = S.filter(p => p.n >= LONG_SIT).length;
-return S.slice(0, between(long, 3, room)).sort((a, b) => a.a - b.a);
+function thinning(P, a, b) {
+const last = P.length - 1,
+side = s =>
+P.map((p, i) => {
+const q = P[Math.max(0, i - 1)],
+z = P[Math.min(last, i + 1)],
+l = Math.hypot(z[0] - q[0], z[1] - q[1]) || 1,
+t = ((a + (b - a) * Math.pow(i / last, 0.8)) / 2) * s;
+return [p[0] - ((z[1] - q[1]) / l) * t, p[1] + ((z[0] - q[0]) / l) * t];
+});
+return smoothRun(side(1)) + "L" + smoothRun(side(-1).reverse()).slice(1) + "Z";
 }
-function chairsOfDay(L, w, h, key) {
-const S = longSits(L, Math.min(6, Math.floor(w / 58))),
-cw = Math.min(w / Math.max(S.length, 1), 96),
-x0 = (w - cw * S.length) / 2,
-ch = h - 22, // the word stands under the chair
-C = Object.assign(chairSpace(ch), { deep: Math.min(ch * 0.27, cw * 0.46) }),
-most = Math.max(6, ...S.map(p => p.n)),
-mid = S.map((p, j) => [x0 + (j + 0.5) * cw, p.i]);
-return {
-mid,
-svg:
-chairColour(key, C) +
-S.map((p, j) => {
-const n = Math.min(p.n, 6),
-gap = Math.min(4.6, (cw * 0.42) / n),
-s = 0.34 + 0.66 * Math.pow(p.n / most, 0.8);
-let q = "";
-for (let k = 0; k < n; k++) q += chairLine(mid[j][0] - C.deep * 0.58 + (k - (n - 1) / 2) * gap, s, C);
-return (
-'<g data-i="' +
-p.i +
-'"><path d="' +
-q +
-'"' +
-chairLook(key) +
-'/><text class="h-tx" x="' +
-twoDigits(mid[j][0]) +
-'" y="' +
-(h - 4) +
-'">' +
-minuteClock(p.a * 15).replace(":00", "") +
-"</text></g>"
-);
-}).join(""),
-};
-}
-const SIT_COLOURS = [
-[1, [47, 158, 126]],
-[4, [150, 225, 95]],
-[8, [239, 255, 166]],
+function rootsOf(x, y, half, deep, room, n, seed) {
+const R = seededRandom(seed),
+turn = R() < 0.5 ? -1 : 1,
+wide = Math.max(1, Math.min(room * 0.84, half * 0.75 + deep * 0.2, 7 * n)),
+gap = (2 * wide) / Math.max(1, n - 1), // between two roots where they are widest
+waves = [...Array(n)].map(() => R() * 6),
+sway = t => turn * Math.min(9, room * 0.16, deep * 0.07) * Math.sin(t * 4.6) * Math.sqrt(t),
+at = (u, t) => {
+const open = 1 - Math.exp((-t * deep) / (wide * 0.8 + 6)),
+k = Math.round(((u + 1) / 2) * (n - 1));
+return [
+x +
+sway(t) +
+u * (half * 0.3 + Math.max(0, wide - half * 0.3) * open) +
+Math.sin((t * deep) / 17 + waves[k]) * Math.min(2.6, gap * 0.2) * open,
+y + t * deep,
 ];
+},
+ends = [...Array(n)].map((_, k) => {
+const u = n < 2 ? 0 : (k / (n - 1)) * 2 - 1;
+return u ? (0.84 - 0.46 * Math.pow(Math.abs(u), 1.2)) * (0.8 + R() * 0.32) : 1;
+});
+let d = "";
+ends.forEach((end, k) => {
+const u = n < 2 ? 0 : (k / (n - 1)) * 2 - 1,
+m = Math.max(4, Math.round((deep * end) / 9)),
+thick = between(deep / 60, 0.55, 1) * (u ? 1.9 : 2.7);
+d += thinning(
+[...Array(m + 1)].map((_, i) => at(u, (i / m) * end)),
+thick,
+0.6
+);
+const sides = u ? [Math.sign(u)] : [-1, 1];
+sides.forEach((s, j) => {
+const next = ends[k + s],
+from = next == null ? end * 0.4 : next + 0.04;
+for (let t = from + (j ? 0.08 : 0); t < end - 0.06; t += (17 + R() * 13) / deep) {
+const p = at(u, t),
+l = Math.min((end - t) * deep * 0.7, 11 + R() * 13, Math.abs(x + s * room - p[0]) - 1);
+if (l < 5) continue;
+d += thinning(
+[0, 0.3, 0.6, 1].map(f => [p[0] + s * l * 0.9 * Math.pow(f, 0.75), p[1] + l * (0.25 * f + 1.05 * f * f)]),
+1.15,
+0.5
+);
+}
+});
+});
+return d;
+}
 const dayX = (L, w) => {
 const a = L[0].a,
 s = w / (L[L.length - 1].b - a);
 return q => (q - a) * s;
 };
-function sitBar(L, w, y, h) {
-const X = dayX(L, w);
-return L.map((p, i) => {
-const x = X(p.a) + 0.75,
-wide = Math.max(1, X(p.b) - X(p.a) - 1.5),
-up = p.sat ? 0 : (h - 2) / 2;
-return (
-'<rect data-i="' +
-i +
+function groundOf(L, w, h, key) {
+const y0 = 16, // the ground
+X = dayX(L, w),
+most = Math.max(4, ...L.map(p => (p.sat ? p.b - p.a : 0))),
+Y = q => y0 + (q / most) * (h - y0 - 3),
+S = L.map((p, i) => ({ i, p, x: X((p.a + p.b) / 2), half: Math.max(1.2, (X(p.b) - X(p.a)) / 2 - 1) })).filter(q => q.p.sat),
+step = most > 12 ? 8 : 4; // an hour, or two on a day with a very long sit
+let lines = "",
+words = "";
+for (let q = step; q <= most; q += step) {
+const free = s => !S.some(z => Y(z.p.b - z.p.a) > Y(q) - 18 && (s ? w - z.x : z.x) < 34 + z.half),
+right = !free(0) && free(1);
+lines += "M0 " + twoDigits(Y(q)) + "H" + w;
+words +=
+'<text class="h-tx" style="text-anchor:' +
+(right ? "end" : "start") +
 '" x="' +
-twoDigits(x) +
+(right ? w : 0) +
 '" y="' +
-twoDigits(y + up) +
-'" width="' +
-twoDigits(wide) +
-'" height="' +
-twoDigits(h - 2 * up) +
-'" rx="' +
-(p.sat ? twoDigits(Math.min(3, wide / 2)) : 1) +
-'" fill="' +
-(p.sat ? mixColour(SIT_COLOURS, between(p.b - p.a, 1, 8)) : "rgba(235,235,245,.2)") +
-'"/>'
+twoDigits(Y(q) - 6) +
+'">' +
+q / 4 +
+"h</text>";
+}
+const roots = S.map((q, k) => {
+const len = q.p.b - q.p.a,
+left = k ? ((q.x - S[k - 1].x) * (q.half + 4)) / (q.half + S[k - 1].half + 8) : q.x,
+right = k < S.length - 1 ? ((S[k + 1].x - q.x) * (q.half + 4)) / (q.half + S[k + 1].half + 8) : w - q.x,
+room = Math.min(left, right) - 1.5;
+return (
+'<g data-i="' +
+q.i +
+'"><path d="' +
+rootsOf(
+q.x,
+y0,
+q.half,
+Y(len) - y0,
+room,
+Math.min([1, 1, 3, 5, 5, 7, 7][len] || 9, Math.max(1, Math.floor(room / 5) * 2 + 1)),
+7 + q.p.a
+) +
+'" fill="url(#' +
+key +
+')"/><path d="M' +
+twoDigits(q.x - q.half) +
+" " +
+y0 +
+"H" +
+twoDigits(q.x + q.half) +
+'" stroke="#fff0a8" stroke-width="2.5" stroke-linecap="round"/></g>'
 );
 }).join("");
+const grass = L.map((p, i) => {
+if (p.sat) return "";
+const R = seededRandom(p.a + 3),
+a = X(p.a) + 2.5,
+b = X(p.b) - 2.5,
+n = Math.max(1, Math.round((b - a) / 4.4));
+let d = "";
+for (let k = 0; k < n; k++) {
+const x = n < 2 ? (a + b) / 2 : a + ((b - a) * k) / (n - 1),
+l = 5 + R() * 7,
+s = (R() - 0.4) * 5;
+d +=
+"M" +
+twoDigits(x) +
+" " +
+(y0 - 1) +
+"q" +
+twoDigits(s * 0.1) +
+" " +
+twoDigits(-l * 0.6) +
+" " +
+twoDigits(s) +
+" " +
+twoDigits(-l);
+}
+return '<path data-i="' + i + '" d="' + d + '" fill="none" stroke="#7fe08a" stroke-width="1.1" stroke-linecap="round"/>';
+}).join("");
+return (
+rootColours(key, y0, h) +
+'<path d="' +
+lines +
+'" class="h-hair"/>' +
+'<path d="M0 ' +
+y0 +
+"H" +
+w +
+'" stroke="#7fe08a" stroke-opacity=".35"/>' +
+roots +
+grass +
+words
+);
 }
 const dayTimes = L =>
 threeTimes(...[L[0].a, (L[0].a + L[L.length - 1].b) / 2, L[L.length - 1].b].map(q => minuteClock(Math.round(q * 15))));
@@ -22601,7 +22598,7 @@ return healthCard(
 "Time sitting",
 hoursMinutesHtml(stillOf(r, d)),
 "",
-L.some(p => p.sat) ? '<div class="h-in">' + graphSvg(w, 134, chairsOfDay(L, w, 134, "hsc2").svg) + "</div>" : ""
+'<div class="h-in">' + graphSvg(w, 176, groundOf(L, w, 176, "hsc2")) + "</div>" + dayTimes(L)
 );
 };
 const typicalSit = S => {
@@ -22617,11 +22614,9 @@ L = sittings(r, d),
 S = L.filter(p => p.sat),
 most = S.reduce((a, p) => (!a || p.b - p.a > a.b - a.a ? p : a), null),
 usual = bandMean(daysBefore(d, 28), stillOf),
-high = 196, // the chairs, and under them the bar of the day
-G = L.length && chairsOfDay(L, w, high, "hsd");
+h = 290;
 healthGlides.stillD = {
-pick: (x, y) => {
-if (y < high + 8 && G.mid.length) return G.mid.reduce((a, q) => (Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a))[1];
+pick: x => {
 const X = dayX(L, w),
 i = L.findIndex(p => X(p.b) > x);
 return i < 0 ? L.length - 1 : i;
@@ -22641,10 +22636,7 @@ label: "You sat for",
 value: hoursMinutesHtml(stillOf(r, d)),
 side: usual != null && ["Usual day", hoursMinutesHtml(usual)],
 html: L.length
-? '<div class="h-plot h-whole">' +
-glideBox("stillD", graphSvg(w, high + 40, G.svg + sitBar(L, w, high + 18, 20))) +
-dayTimes(L) +
-"</div>"
+? '<div class="h-plot h-whole">' + glideBox("stillD", graphSvg(w, h, groundOf(L, w, h, "hsd"))) + dayTimes(L) + "</div>"
 : "",
 below: simpleRows([
 most && [
@@ -22671,15 +22663,22 @@ beside: ds => {
 const m = bandMean(ds, movedHours);
 return m == null ? null : ["Hours you moved", Math.round(m) + (ds.length > 1 ? smallUnit("a day") : "")];
 },
-cells: { W: 150, M: 58, "6M": 130, Y: 90 },
+cells: { W: 170, M: 60, "6M": 150, Y: 100 },
 cell(ds, v, w, h, key) {
-const C = Object.assign(chairSpace(h), { deep: Math.min(h * 0.3, w * 0.5) }),
-n = h > 100 ? 6 : 4,
-gap = Math.min(4.6, (w * 0.42) / n),
-s = 0.42 + 0.58 * between((v - a) / (b - a || 1), 0, 1);
-let q = "";
-for (let k = 0; k < n; k++) q += chairLine((w - C.deep * 1.16) / 2 + (k - (n - 1) / 2) * gap, s, C);
-return chairColour(key, C) + '<path d="' + q + '"' + chairLook(key) + "/>";
+const deep = (h - 6) * (0.4 + 0.6 * between((v - a) / (b - a || 1), 0, 1)),
+half = w * 0.26;
+return (
+rootColours(key, 2, h) +
+'<path d="' +
+rootsOf(w / 2, 2, half, deep, w * 0.44, h > 100 ? 7 : 5, 3 + (parseInt(key.replace(/\D+/g, "").slice(-2)) || 0)) +
+'" fill="url(#' +
+key +
+')"/><path d="M' +
+twoDigits(w / 2 - half) +
+" 2H" +
+twoDigits(w / 2 + half) +
+'" stroke="#fff0a8" stroke-width="2.25" stroke-linecap="round"/>'
+);
 },
 });
 },
@@ -22831,8 +22830,6 @@ M.below = zoneRows(V) + M.below;
 return M;
 },
 });
-const WEEK_NOW = "#5cc0ff",
-WEEK_USUAL = "#ffd35c";
 const loadWeek = d => {
 const L = daysBefore(shiftDay(d, 1), 7)
 .map(x => bandValue(x, dayEffort))
@@ -22847,267 +22844,205 @@ return L.length < 14 ? null : meanOf(L) * 7;
 };
 const againstWeek = (a, b) => Math.round((a / b - 1) * 100);
 const signed = v => (v > 0 ? "+" : "") + v;
-const rayReach = q => between(Math.pow(q, 0.72), 0.14, 1.85);
-function rayLines(at, r0, l, fat, rings, key, thick) {
-let g = "";
-for (let k = 1; k <= rings; k++) {
-const s = (fat * k) / rings;
-g +=
-'<path d="M' +
-at(r0, 0) +
-"C" +
-[at(r0 + l * 0.25, s * 0.7), at(r0 + l * 0.62, s * 1.25), at(r0 + l, 0)].join(" ") +
-"C" +
-[at(r0 + l * 0.62, -s * 1.25), at(r0 + l * 0.25, -s * 0.7), at(r0, 0)].join(" ") +
-'Z"' +
-(k === rings
-? ' fill="url(#' + key + ')" fill-opacity=".14" stroke-width="' + thick + '"'
-: ' opacity="' + twoDigits(0.35 + (0.4 * k) / rings) + '"') +
-"/>";
+const TOO_FAR = 30; // so many percent over or under his usual week is a bank
+const balanceOf = (d, week, usual) => {
+const a = (week || loadWeek)(d),
+b = (usual || loadUsual)(d);
+return a == null || !b ? null : (a / b - 1) * 100;
+};
+const balanceWord = v => (v > TOO_FAR ? "Too much" : v < -TOO_FAR ? "Too little" : "Steady");
+function balanceStream(L, w, h, key) {
+const c = h / 2,
+bank = h * 0.18,
+y = v => c - between((v / TOO_FAR) * bank, -c + 14, c - 14),
+now = L[L.length - 1].v,
+big = h > 230,
+n = 13;
+let land = "";
+for (const s of [-1, 1])
+for (let k = 0; k < n; k++) {
+const f = k / (n - 1),
+P = [...Array(13)].map((_, i) => {
+const q = i * 2.25;
+return [
+(i / 12) * w,
+c +
+s *
+(bank +
+(f * f * 30 + k * 2.1 + f * (Math.sin(q * 0.52 + k * 0.16 + s * 2) * 7 + Math.sin(q * 0.21 - k * 0.1) * 6)) * (h / 190)),
+];
+});
+land +=
+'<path d="' +
+(k ? smoothRun(P) : "M0 " + twoDigits(c + s * bank) + "H" + w) +
+'" stroke-width="' +
+(k ? 0.9 : 1.5) +
+'" opacity="' +
+twoDigits(k ? 0.85 - 0.62 * f : 1) +
+'"/>';
 }
-return '<g fill="none" stroke="url(#' + key + ')" stroke-width="1" stroke-linejoin="round">' + g + "</g>";
+const wordY = s => c + s * (bank + (big ? 30 : 23)),
+word = (s, t, on) =>
+'<text x="' + w + '" y="' + twoDigits(wordY(s) + 4.5) + '" class="h-tx h-bank' + (on ? " on" : "") + '">' + t + "</text>",
+hole = s => '<ellipse cx="' + (w - 30) + '" cy="' + twoDigits(wordY(s)) + '" rx="74" ry="22" fill="url(#' + key + 'h)"/>';
+let water = "";
+for (let k = -8; k <= 8; k++) {
+const u = k / 8;
+water +=
+'<path d="' +
+smoothRun(
+L.map((p, i) => {
+const t = (i / Math.max(1, L.length - 1)) * 27;
+return [p.x, y(p.v) + (h / 190) * (15 * (1 - t / 27) + 3.2) * (u * 0.9 + (1 - u * u) * 0.55 * Math.sin(t * 0.55 + u * 2.6))];
+})
+) +
+'" stroke-width="' +
+(k ? 1 : 2) +
+'" opacity="' +
+twoDigits(k ? 0.76 - 0.3 * Math.abs(u) : 1) +
+'"/>';
 }
-function weekStar(V, size, key, rings, words) {
-const c = size / 2,
-R = c / (words ? 2.02 : 1.86), // the circle
-r0 = R * 0.1,
-n = V.length,
-fat = R * 0.33 * Math.sqrt(7 / Math.max(n, 5)),
-at = (a, r, side) => twoDigits(c + Math.sin(a) * r + Math.cos(a) * side) + " " + twoDigits(c - Math.cos(a) * r + Math.sin(a) * side);
-const rays = V.map((q, i) => {
-if (q == null) return "";
-const a = (i / n) * 2 * Math.PI,
-far = rayReach(q),
-l = R * far - r0;
+const across = (id, stops) =>
+'<linearGradient id="' +
+key +
+id +
+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' +
+w +
+'" y2="0">' +
+stops.map(q => '<stop offset="' + q[0] + '" stop-color="' + q[1] + '" stop-opacity="' + q[2] + '"/>').join("") +
+"</linearGradient>";
 return (
-'<g data-i="' +
-i +
-'">' +
-rayLines((r, side) => at(a, r, side), r0, l, fat * Math.sqrt(far), rings, key, size > 150 ? 1.75 : 1.4) +
-"</g>" +
-(words
-? '<text class="h-tx" x="' +
-twoDigits(c + Math.sin(a) * (c - 8)) +
-'" y="' +
-twoDigits(c - Math.cos(a) * (c - 8) + 4) +
-'">' +
-words[i] +
-"</text>"
-: "")
-);
-}).join("");
-return (
+"<defs>" +
+across("l", [
+[0, "#7f8bd0", 0],
+[0.14, "#7f8bd0", 1],
+[0.86, "#7f8bd0", 1],
+[1, "#7f8bd0", 0.25],
+]) +
+across("w", [
+[0, "#3557ff", 0.05],
+[0.12, "#3557ff", 0.6],
+[0.55, "#4fa3ff", 1],
+[1, "#e4faff", 1],
+]) +
 '<radialGradient id="' +
 key +
-'" gradientUnits="userSpaceOnUse" cx="' +
-c +
-'" cy="' +
-c +
-'" r="' +
-twoDigits(R * 1.85) +
-'"><stop offset="0" stop-color="#3557ff"/><stop offset=".5" stop-color="' +
-WEEK_NOW +
-'"/><stop offset=".535" stop-color="#b5e0ff"/><stop offset=".56" stop-color="' +
-WEEK_USUAL +
-'"/><stop offset="1" stop-color="#fff2bd"/></radialGradient>' +
-rays +
-'<circle cx="' +
-c +
-'" cy="' +
-c +
-'" r="' +
-twoDigits(R) +
-'" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="' +
-(size > 150 ? 1.25 : 1) +
-'"/>'
+'h"><stop offset=".62"/><stop offset="1" stop-opacity="0"/></radialGradient><mask id="' +
+key +
+'m" maskUnits="userSpaceOnUse" x="0" y="0" width="' +
+w +
+'" height="' +
+h +
+'"><rect width="' +
+w +
+'" height="' +
+h +
+'" fill="#fff"/>' +
+hole(-1) +
+hole(1) +
+'</mask></defs><g fill="none" stroke="url(#' +
+key +
+'l)" mask="url(#' +
+key +
+'m)">' +
+land +
+'</g><g fill="none" stroke="url(#' +
+key +
+'w)" stroke-linecap="round">' +
+water +
+"</g>" +
+word(-1, "Too much", now > TOO_FAR) +
+word(1, "Too little", now < -TOO_FAR)
 );
 }
-const starDays = d => weekUpTo(d);
-const againstDay = (days, usual) =>
-days.map(x => {
-const v = bandValue(x, dayEffort);
-return v == null || !usual ? null : v / (usual / 7);
-});
+function balanceWeeks(d, w) {
+const ds = daysBefore(shiftDay(d, 1), 28).filter(x => balanceOf(x) != null),
+V = calmed(
+ds.map(x => balanceOf(x)),
+1
+);
+return { ds, L: V.map((v, i) => ({ x: ds.length < 2 ? w : (i / (ds.length - 1)) * w, v })) };
+}
+const dayOfYear = d => (d === TODAY ? "Today" : dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]);
+const balanceTimes = ds => threeTimes(...[ds[0], ds[Math.floor((ds.length - 1) / 2)], ds[ds.length - 1]].map(dayOfYear));
 const balanceCard = d => {
-const a = loadWeek(d),
-b = loadUsual(d);
-if (a == null || !b) return "";
+const v = balanceOf(d);
+if (v == null) return "";
+const w = cardGraphWidth(),
+B = balanceWeeks(d, w);
+if (B.L.length < 2) return "";
 return healthCard(
 "load",
 "Training balance",
-signed(againstWeek(a, b)),
-"%",
-'<div class="h-pair"><p><span>Last 7 days</span><b>' +
-Math.round(a) +
-"</b></p><p><span>Usual</span><b>" +
-Math.round(b) +
-'</b></p></div><div class="h-right">' +
-graphSvg(196, 196, weekStar(againstDay(starDays(d), b), 196, "hsc3", 5)) +
-"</div>"
+balanceWord(v),
+"",
+'<div class="h-in">' + graphSvg(w, 190, balanceStream(B.L, w, 190, "hsb")) + "</div>" + balanceTimes(B.ds)
 );
 };
 addHealthPage("load", {
 title: "Training balance",
 day(d) {
-const a = loadWeek(d),
+const v = balanceOf(d),
+a = loadWeek(d),
 b = loadUsual(d),
-size = Math.min(344, pageGraphWidth()),
-days = starDays(d);
-if (a == null || !b) return { label: "Training balance", value: "Not yet", html: "" };
+w = pageGraphWidth(),
+B = balanceWeeks(d, w),
+points = x => Math.round(x) + smallUnit("points");
+if (v == null || B.L.length < 2) return { label: "Training balance", value: "Not yet", html: "" };
+const against = x => ["Against your usual week", signed(Math.round(x)) + smallUnit("%")];
 healthGlides.loadD = {
-pick(x, y, G) {
-const r = G && G.box ? (G.box.clientWidth - size) / 2 : (pageGraphWidth() - size) / 2,
-t = Math.atan2(x - r - size / 2, size / 2 - y);
-return Math.round((t / (2 * Math.PI)) * 7 + 7) % 7;
-},
-head: i =>
-headOf(dayName(days[i]), Math.round(bandValue(days[i], dayEffort) || 0), "points", [
-"Usual day",
-Math.round(b / 7) + smallUnit("points"),
-]),
+xs: B.L.map(p => p.x / w),
+head: i => headOf(dayName(B.ds[i]), balanceWord(balanceOf(B.ds[i])), "", against(balanceOf(B.ds[i]))),
 };
 return {
-label: againstWeek(a, b) < 0 ? "Less than your usual week" : "More than your usual week",
-value: String(Math.abs(againstWeek(a, b))),
-unit: "%",
+label: "Last 7 days",
+value: balanceWord(v),
+side: against(v),
 html:
-'<div class="h-plot h-whole h-close">' +
-glideBox(
-"loadD",
-'<div class="h-mid-box">' +
-graphSvg(
-size,
-size,
-weekStar(
-againstDay(days, b),
-size,
-"hsp3",
-7,
-days.map(x => DAYS_SHORT[dateOf(x).getDay()])
-)
-) +
-"</div>"
-) +
-'<p class="h-keys"><span><i class="ring"></i>Your usual day</span><span><i class="gold"></i>Over it</span></p></div>',
+'<div class="h-plot h-whole">' +
+glideBox("loadD", graphSvg(w, 280, balanceStream(B.L, w, 280, "hpb"))) +
+balanceTimes(B.ds) +
+"</div>",
 below: simpleRows([
-["Last 7 days", Math.round(a) + smallUnit("points")],
-["Your usual week", Math.round(b) + smallUnit("points")],
-[dayName(d), Math.round(bandValue(d, dayEffort)) + smallUnit("points")],
-]),
+["Last 7 days", points(a)],
+["Your usual week", points(b)],
+[dayName(d), points(bandValue(d, dayEffort) || 0)],
+]).replace("h-rows", "h-rows h-under"),
 };
 },
 range(r) {
 const once = f => {
 const M = {};
-return (x, d) => (d in M ? M[d] : (M[d] = f(d)));
+return d => (d in M ? M[d] : (M[d] = f(d)));
 },
 now = once(loadWeek),
 usual = once(loadUsual),
-of = (x, d) => (now(x, d) == null || !usual(x, d) ? null : (now(x, d) / usual(x, d) - 1) * 100);
-const show = v => signed(Math.round(v)) + smallUnit("%"),
-beside = ds => {
-const b = bandMean(ds, usual);
-return b == null ? null : ["Usual week", Math.round(b) + smallUnit("points")];
-};
-if (r === "W") {
-const high = 200,
-foot = high - 2,
-line = 104, // how far the usual day is from the foot
-b0 = loadUsual(newestBandDay()),
-points = v => Math.round(v) + smallUnit("points");
-return measureCells("load", r, {
-of: dayEffort,
-show: points,
-label: "Average a day",
-grows: true,
-beside: () => (b0 ? ["Usual day", points(b0 / 7)] : null),
-cells: { W: high },
-under: w => '<path d="M0 ' + (foot - line) + "H" + w + '" stroke="#fff" stroke-opacity=".8" stroke-width="1.25"/>',
-cell(ds, v, w, h, key) {
-const far = b0 ? rayReach(v / (b0 / 7)) : 1;
-return (
-upDownColour(key, h, [
-[0, "#fff2bd"],
-[foot - line - 5, WEEK_USUAL],
-[foot - line - 1, "#b5e0ff"],
-[foot - line + 6, WEEK_NOW],
-[h, "#3557ff"],
-]) +
-rayLines((a, side) => twoDigits(w / 2 + side) + " " + twoDigits(foot - a), 0, line * far, w * 0.3 * Math.sqrt(far), 5, key, 1.5)
+of = once(d => balanceOf(d, now, usual));
+return measureRange("load", r, {
+of: (x, d) => of(d),
+show: v => signed(Math.round(v)) + smallUnit("%"),
+label: "Against your usual",
+beside: ds => {
+const v = bandMean(ds, (x, d) => of(d));
+return v == null ? null : ["Your training", balanceWord(v)];
+},
+h: 280,
+mark: false,
+grid: false,
+edge: true,
+draw(P, F) {
+const V = calmed(
+P.map(p => p.v),
+r === "W" ? 0 : 1
+);
+return balanceStream(
+P.map((p, i) => ({ x: p.x, v: V[i] })),
+F.w,
+F.h,
+F.key
 );
 },
 });
-}
-const M = measureRange("load", r, { of, show, label: "Average against your usual", beside, months: "6M Y", draw: () => "" }),
-weeks = r === "M",
-G = weeks ? healthWeeks() : monthPieces(r === "Y" ? 12 : 6).g,
-cols = weeks ? 2 : r === "Y" ? 4 : 3,
-w = pageGraphWidth(),
-cw = w / cols,
-size = Math.min(cw - 4, 168),
-row = size + (weeks ? 40 : 34),
-key = "load" + r,
-L = G.map((ds, i) => {
-const D = ds.filter(x => x <= TODAY && bandDay(x));
-if (!D.length) return null;
-const b = loadUsual(D[D.length - 1]) || loadUsual(newestBandDay()),
-mean = ds2 => {
-const v = bandMean(ds2, dayEffort);
-return v == null || !b ? null : v / (b / 7);
-},
-V = weeks
-? ds.map(x => mean([x]))
-: [0, 7, 14, 21, 28]
-.map(k => D.slice(k, k + 7))
-.filter(q => q.length > 2)
-.map(mean);
-return { i, V, v: bandMean(D, of), ds: D, all: bandMean(D, dayEffort) };
-}).filter(q => q && q.v != null),
-mid = i => [((i % cols) + 0.5) * cw, Math.floor(i / cols) * row + size / 2],
-name = q => (weeks ? "Week " + (q.i + 1) : pieceName(q.ds, "months"));
-if (!L.length) return M;
-healthGlides[key] = {
-pick: (x, y) =>
-L.reduce((a, q) => {
-const far = i => Math.hypot(mid(i)[0] - x, mid(i)[1] - y);
-return far(q.i) < far(a) ? q.i : a;
-}, L[0].i),
-head: i => {
-const q = L.find(z => z.i === i);
-return headOf(name(q), show(q.v), "", ["A day", Math.round(q.all) + smallUnit("points")]);
-},
-};
-M.html =
-'<div class="h-plot h-whole">' +
-glideBox(
-key,
-graphSvg(
-w,
-Math.ceil(G.length / cols) * row - 10,
-L.map(q => {
-const [x, y] = mid(q.i);
-return (
-'<g data-i="' +
-q.i +
-'"><g transform="translate(' +
-twoDigits(x - size / 2) +
-" " +
-twoDigits(y - size / 2) +
-')">' +
-weekStar(q.V, size, "hst" + key + q.i, size > 120 ? 5 : 3).replace(/ data-i="\d+"/g, "") +
-'</g><text class="h-tx" x="' +
-twoDigits(x) +
-'" y="' +
-twoDigits(y + size / 2 + 16) +
-'">' +
-(weeks ? name(q) : MONTHS_SHORT[dateOf(q.ds[0]).getMonth()]) +
-"</text></g>"
-);
-}).join("")
-)
-) +
-"</div>";
-return M;
 },
 });
 const vo2Of = r => r.day.vo2;

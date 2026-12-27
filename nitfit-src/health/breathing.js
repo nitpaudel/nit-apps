@@ -1,65 +1,62 @@
-// Breathing: a face, and the air that flows from it. As many streams as he took breaths in a minute; half a breath is a stream half as bright.
-// Over a night, a week or a year the same air blows along as a graph: its upper edge is his quickest breathing, its lower edge the slowest.
+// Breathing: a cloth in the wind. It has as many folds as he took breaths in a minute. With a finger he goes through the night and the folds
+// get closer or wider. Over a night, a week or a year the same wind blows along as a graph: its upper edge is his quickest breathing, its
+// lower edge the slowest.
 
 const breathOf = r => r.night.br;
-const AIR_COLOURS = [
-  [0, "#4fb79f"],
-  [0.4, "#8fe6cf"],
-  [1, "#f4fffb"],
+const CLOTH_COLOURS = [
+  [0, [31, 127, 120]],
+  [0.35, [54, 184, 156]],
+  [0.7, [168, 245, 226]],
+  [1, [255, 255, 255]],
 ];
-// The side of a face that looks to the left, in a box of 80 by 200: from the forehead over the nose, the lips and the chin to the neck
-const FACE =
-  "M70 5C44 7 27 27 25 53C24.5 61 24 67 21 74C17 83 10 91 8 96.5C6.5 100.5 10 103 17 103.500C17.5 107 16 109.5 13.5 112C16 114 18.5 115 18.5 117C17 119.5 15.5 121.5 17.5 125C20.5 129.5 18.5 133 18.5 138C19 149 30 153 43 150.5C52 149 57 154.5 59.5 164C62 174 60.5 185 56 196";
-// a picture of w by h. n: breaths a minute
-function airFlow(n, w, h, key) {
-  const s = h / 200,
-    left = w - 72 * s, // where the face stands
-    x0 = left + 11 * s, // the tip of the nose, a little under it
-    y0 = 105 * s,
-    all = Math.ceil(n - 0.02),
-    part = n - Math.floor(n) || 1,
-    far = x0 - 4;
-  const D = ["", ""]; // the whole breaths, and the part of one
-  for (let i = 0; i < all; i++) {
-    const f = all > 1 ? i / (all - 1) - 0.5 : 0,
-      P = [];
-    for (let k = 0; k <= 26; k++) {
-      const g = k / 26,
-        open = 1 - Math.pow(1 - Math.min(1, g * 1.02), 2.1); // it opens quickly and then blows straight on
-      P.push([x0 - 4 * s - g * far, y0 + f * open * h * 0.94 + open * h * -0.02 + Math.sin(g * 7.4 + f * 2.4) * 8 * s * g]);
-    }
-    D[i === all - 1 && part < 0.98 ? 1 : 0] += smoothLine(P.reverse());
+// One thread of the cloth, w wide. f: 0 at the top to 1 at the lower edge, v: folds, more: how much further than w it goes.
+// Between two turns of a fold it is one curve, so a thread needs very few points
+function clothThread(f, v, w, h, more) {
+  const turn = x => x * v * 2 * Math.PI + f * 3.1 + 0.7 * Math.sin(x * 6 + f * 2),
+    rest = x => h * (0.3 + f * 0.5 + Math.sin(x * 4.6 + f * 1.7) * 0.075),
+    deep = x => ((5 + 15 * f) * (0.8 + 0.2 * Math.sin(x * 5 + 1)) * h) / 260,
+    P = [],
+    step = 0.004;
+  let k = Math.ceil(turn(-0.09) / Math.PI - 0.5),
+    x = -0.09;
+  for (; x < more + 0.09; x += step) {
+    const want = (k + 0.5) * Math.PI,
+      b = turn(x + step);
+    if (b < want) continue;
+    const a = turn(x),
+      at = x + (step * (want - a)) / (b - a || 1);
+    P.push([at * w, rest(at) + deep(at) * (k % 2 ? -1 : 1)]);
+    k++;
   }
-  return (
-    '<defs><linearGradient id="' +
-    key +
-    '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' +
-    twoDigits(x0) +
-    '" y2="0"><stop offset="0" stop-color="#4fb79f" stop-opacity="0"/>' +
-    AIR_COLOURS.map(q => '<stop offset="' + (18 + q[0] * 82) + '%" stop-color="' + q[1] + '"/>').join("") +
-    "</linearGradient></defs>" +
-    D.map(
-      (d, i) =>
-        d &&
-        '<path d="' +
-          d +
-          '" fill="none" stroke="url(#' +
-          key +
-          ')" stroke-width="1.6" stroke-linecap="round"' +
-          (i ? ' opacity="' + twoDigits(0.15 + part * 0.6) + '"' : "") +
-          "/>"
-    ).join("") +
-    '<path d="' +
-    FACE +
-    '" transform="translate(' +
-    twoDigits(left) +
-    " 0) scale(" +
-    twoDigits(s * 1000) / 1000 +
-    ')" fill="none" stroke="#f2f4f8" stroke-width="' +
-    twoDigits(1.9 / s) +
-    '" stroke-linecap="round" stroke-linejoin="round"/>'
-  );
+  let d = "M" + P[0].map(twoDigits).join(" ");
+  for (let i = 1; i < P.length; i++) {
+    const p = P[i - 1],
+      q = P[i],
+      s = (q[0] - p[0]) * 0.37;
+    d += (i > 1 ? "S" : "C" + twoDigits(p[0] + s) + " " + twoDigits(p[1]) + " ") + [q[0] - s, q[1], q[0], q[1]].map(twoDigits).join(" ");
+  }
+  return d;
 }
+// a cloth of w by h with v folds. n: threads
+const clothOf = (v, w, h, n, more) =>
+  '<g fill="none" stroke-linejoin="round">' +
+  [...Array(n)]
+    .map((_, k) => {
+      const f = k / (n - 1);
+      return (
+        '<path d="' +
+        clothThread(f, v, w, h, more || 1) +
+        '" stroke="' +
+        mixColour(CLOTH_COLOURS, f) +
+        '" stroke-width="' +
+        (k === n - 1 ? 2 : 0.85) +
+        '" opacity="' +
+        twoDigits(0.04 + 0.88 * Math.pow(f, 0.85)) +
+        '"/>'
+      );
+    })
+    .join("") +
+  "</g>";
 // the wind as a graph. L: points { x, lo, hi, mid } in pixels
 function wind(L, key, h) {
   const n = 11,
@@ -93,13 +90,13 @@ function wind(L, key, h) {
 const breathCard = d => {
   const v = bandValue(d, breathOf);
   if (v == null) return "";
-  const w = cardGraphWidth();
+  const w = cardGraphWidth() + 32;
   return healthCard(
     "breath",
     "Breathing",
     v.toFixed(1),
     "a minute",
-    '<div class="h-in h-air2">' + graphSvg(w, 150, airFlow(v, w, 150, "hbm")) + "</div>"
+    '<div class="h-cloth">' + graphSvg(w, 216, clothOf(v, w, 216, 44)) + "</div>"
   );
 };
 const SHIFT_WORDS = ["", "Few", "Some", "Many"];
@@ -121,7 +118,7 @@ addHealthPage("breath", {
   day(d) {
     const n = bandDay(d).night,
       w = pageGraphWidth(),
-      h = 250,
+      h = 270,
       u = usualFor("c-breath", breathOf, d),
       C = n.curves && n.curves.br,
       V = C && calmed(truePieces(C, 30), 1);
@@ -144,21 +141,24 @@ addHealthPage("breath", {
         ) +
         '<i class="h-cur h-own"></i></div>' +
         nightWords(n);
-      // the finger goes through the night, and the streams go with it
+      // the finger goes through the night, and the folds go with it
       healthGlides.breathD = {
         xs: V.map((_, i) => i / (V.length - 1)),
         head: i => headOf(hourClock(n.bed + (i / (V.length - 1)) * (n.inBed / 60)).join(" "), V[i].toFixed(1), "a minute"),
         live(i, box) {
-          runTo(box, i == null ? n.br : V[i], n.br, v => ($(".h-face svg", box).innerHTML = airFlow(v, w, h, "hbo")));
+          runTo(box, i == null ? n.br : V[i], n.br, v =>
+            $(".h-cloth g", box).setAttribute("transform", "scale(" + twoDigits((n.br / v) * 100) / 100 + " 1)")
+          );
         },
       };
     }
-    const face = '<div class="h-face">' + graphSvg(w, h, airFlow(n.br, w, h, "hbo")) + "</div>";
+    const wide = w + 32,
+      cloth = '<div class="h-cloth">' + graphSvg(wide, h, clothOf(n.br, wide, h, 50, 1.3)) + "</div>";
     return {
       label: "Breaths a minute",
       value: n.br.toFixed(1),
       side: u && ["Usual", u.mid.toFixed(1)],
-      html: '<div class="h-plot h-whole">' + (night ? glideBox("breathD", face + night) : face) + "</div>",
+      html: '<div class="h-plot h-whole">' + (night ? glideBox("breathD", cloth + night) : cloth) + "</div>",
       below: simpleRows([
         n.brBy && ["In deep sleep", n.brBy.deep.toFixed(1)],
         n.brBy && ["In light sleep", n.brBy.light.toFixed(1)],

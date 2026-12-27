@@ -1321,59 +1321,36 @@ circle.h-spk {
   opacity: 1;
 }
 /* two small numbers under the big one of a card, beside its picture */
-.n4 .h-pair {
-  display: grid;
-  gap: 8px;
-  margin-top: 14px;
+/* the words on the two banks of the stream */
+.h-tx.h-bank {
+  text-anchor: end;
+  font-size: 12px;
 }
-.n4 .h-pair span,
-.n4 .h-pair b {
-  display: block;
-}
-.n4 .h-pair span {
-  font: 500 13px/17px var(--t);
-  color: var(--l2);
-}
-.n4 .h-pair b {
-  font: 600 17px/22px var(--r);
-  font-variant-numeric: tabular-nums;
-  color: #fff;
-}
-.n4 .n4-card.h-c-load > .h-right {
-  right: 18px;
-  top: 16px;
-}
-.n4 .n4-card.h-card.h-c-load {
-  min-height: 224px;
+.h-tx.h-bank.on {
+  font-weight: 600;
+  fill: #fff;
 }
 .n4 .n4-card.h-c-energy > .h-right {
-  right: 46px;
-  top: 16px;
+  right: 34px;
+  top: 18px;
 }
 .n4 .n4-card.h-card.h-c-energy {
-  min-height: 222px;
+  min-height: 328px;
 }
-/* what the circle and the gold of the star mean */
-.n4 .h-keys {
-  display: flex;
-  justify-content: center;
-  gap: 24px;
-  margin-top: 12px;
-  font: 500 13px/18px var(--t);
-  color: var(--l2);
+/* a body of fine lines: a mask, with the light behind it */
+.h-body {
+  display: block;
+  -webkit-mask: url(pictures/body/energy-lines.webp) 0 0 / 100% 100% no-repeat;
+  mask: url(pictures/body/energy-lines.webp) 0 0 / 100% 100% no-repeat;
 }
-.n4 .h-keys i {
-  display: inline-block;
-  vertical-align: -1px;
-  width: 11px;
-  height: 11px;
-  margin-right: 7px;
-  border: 1.25px solid #fff;
-  border-radius: 50%;
+.h-body.small {
+  -webkit-mask-image: url(pictures/body/energy-lines-small.webp);
+  mask-image: url(pictures/body/energy-lines-small.webp);
 }
-.n4 .h-keys .gold {
-  border-color: #ffd35c;
-  background: rgba(255, 211, 92, 0.3);
+.h-gl .h-cell {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 /* a card or a day without a number leaves no gap */
 .n4 .h-tab > [data-hp]:empty {
@@ -1397,8 +1374,20 @@ circle.h-spk {
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
 }
-.n4 .h-in.h-air2 {
-  margin-top: 6px;
+/* the cloth in the wind: it runs over its card to both sides and fades out there */
+.h-cloth {
+  margin: 0 -16px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+}
+.h-cloth path {
+  vector-effect: non-scaling-stroke;
+}
+.n4 .n4-card.h-c-breath > .h-cloth {
+  margin-top: -34px;
+}
+.h-plot .h-cloth {
+  margin-top: -52px;
 }
 .h-mrings {
   flex: none;

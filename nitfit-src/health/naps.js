@@ -57,20 +57,6 @@ function napField(w, h, count, deep, key, side) {
     "</g>"
   );
 }
-// a soft line through points that stand close together, in as few letters as there are
-function smoothRun(P) {
-  let d = "M" + twoDigits(P[0][0]) + " " + twoDigits(P[0][1]);
-  for (let i = 0; i < P.length - 1; i++) {
-    const a = P[i - 1] || P[i],
-      b = P[i],
-      c = P[i + 1],
-      e = P[i + 2] || c;
-    d +=
-      (i ? "S" : "C" + twoDigits(b[0] + (c[0] - a[0]) / 6) + " " + twoDigits(b[1] + (c[1] - a[1]) / 6) + " ") +
-      [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(twoDigits).join(" ");
-  }
-  return d;
-}
 const napClocks = n => threeTimes(...[0, n.nap / 2, n.nap].map(m => minuteClock(n.napAt * 60 + m)));
 const napCard = d => {
   const r = bandDay(d);

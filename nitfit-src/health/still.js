@@ -1,6 +1,6 @@
-// Time sitting: a chair for every long sit of his day, in a row, with the time he sat down under it. A longer sit is a
-// higher and a wider chair. On the page, under them lies his whole day from getting up to now: what is filled he sat. The band sends no
-// sitting time: it is worked out from the steps of every quarter hour.
+// Time sitting: his day is the ground. Where he was up grass grows, and where he sat he put down roots: the longer he sat in one go, the
+// deeper they are. Every root is one clean curve and none crosses another. The band sends no sitting time: it is worked out from the
+// steps of every quarter hour.
 
 const MOVED = 250, // steps in an hour that count as moving
   GOT_UP = 100; // steps in a quarter of an hour that count as getting up
@@ -30,120 +30,185 @@ function sittings(r, d) {
 }
 const stillOf = (r, d) => (r.day.quarters ? sittings(r, d).reduce((a, p) => a + (p.sat ? (p.b - p.a) * 15 : 0), 0) : null);
 
-// ---------- The chairs ----------
-// A chair seen from the side is one bent line: up from the floor, over the seat, up the back. Many of them behind each other are a chair.
-// Everything stands a little turned, so what is further away lies further right and higher
-const CHAIR = [
-  [0.16, 0],
-  [0.24, 0.42],
-  [0.32, 0.48],
-  [0.68, 0.42],
-  [0.78, 0.48],
-  [1, 1],
-];
-// o: { h, tall: how high the highest chair can be }. The turn is the same for all of them
-const chairSpace = h => ({ deep: h * 0.3, rise: h * 0.1, floor: h - 3, tall: h * 0.86 });
-// one line of a chair. x: where it stands on the floor, s: how high, 0 to 1
-function chairLine(x, s, C) {
-  const P = CHAIR.map(p => [x + p[0] * C.deep, C.floor - p[0] * C.rise - p[1] * s * (C.tall - C.rise)]);
-  let d = "M" + P[0].map(twoDigits).join(" ");
-  for (let j = 1; j < P.length - 1; j++) {
-    const end = j === P.length - 2 ? P[j + 1] : [(P[j][0] + P[j + 1][0]) / 2, (P[j][1] + P[j + 1][1]) / 2];
-    d += "Q" + P[j].concat(end).map(twoDigits).join(" ");
-  }
-  return d;
-}
-const chairColour = (key, C) =>
+// ---------- The roots ----------
+const rootColours = (key, y0, h) =>
   "<defs>" +
-  upDownColour(key, C.floor, [
-    [C.floor - C.tall, "#efffa6"],
-    [C.floor - C.tall * 0.5, "#a9e85c"],
-    [C.floor, "#2f9e7e"],
+  upDownColour(key, h, [
+    [y0, "#fff0a8"],
+    [y0 + (h - y0) * 0.2, "#d3e06a"],
+    [y0 + (h - y0) * 0.55, "#46b98f"],
+    [h, "#2b8fb8"],
   ]) +
   "</defs>";
-const chairLook = key => ' fill="none" stroke="url(#' + key + ')" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
-// the long sits of a day, in the order of the day: 45 minutes or more, as many as have room for their times.
-// A day of short sits shows its three longest
-const LONG_SIT = 3;
-function longSits(L, room) {
-  const S = L.map((p, i) => ({ i, a: p.a, n: p.b - p.a, sat: p.sat }))
-      .filter(p => p.sat)
-      .sort((a, b) => b.n - a.n || a.a - b.a),
-    long = S.filter(p => p.n >= LONG_SIT).length;
-  return S.slice(0, between(long, 3, room)).sort((a, b) => a.a - b.a);
+// a line that gets thinner on its way, from a to b wide
+function thinning(P, a, b) {
+  const last = P.length - 1,
+    side = s =>
+      P.map((p, i) => {
+        const q = P[Math.max(0, i - 1)],
+          z = P[Math.min(last, i + 1)],
+          l = Math.hypot(z[0] - q[0], z[1] - q[1]) || 1,
+          t = ((a + (b - a) * Math.pow(i / last, 0.8)) / 2) * s;
+        return [p[0] - ((z[1] - q[1]) / l) * t, p[1] + ((z[0] - q[0]) / l) * t];
+      });
+  return smoothRun(side(1)) + "L" + smoothRun(side(-1).reverse()).slice(1) + "Z";
 }
-// Gives { svg, mid: [[x, piece]] }
-function chairsOfDay(L, w, h, key) {
-  const S = longSits(L, Math.min(6, Math.floor(w / 58))),
-    cw = Math.min(w / Math.max(S.length, 1), 96),
-    x0 = (w - cw * S.length) / 2,
-    ch = h - 22, // the word stands under the chair
-    C = Object.assign(chairSpace(ch), { deep: Math.min(ch * 0.27, cw * 0.46) }),
-    most = Math.max(6, ...S.map(p => p.n)),
-    mid = S.map((p, j) => [x0 + (j + 0.5) * cw, p.i]);
-  return {
-    mid,
-    svg:
-      chairColour(key, C) +
-      S.map((p, j) => {
-        const n = Math.min(p.n, 6),
-          gap = Math.min(4.6, (cw * 0.42) / n),
-          s = 0.34 + 0.66 * Math.pow(p.n / most, 0.8);
-        let q = "";
-        for (let k = 0; k < n; k++) q += chairLine(mid[j][0] - C.deep * 0.58 + (k - (n - 1) / 2) * gap, s, C);
-        return (
-          '<g data-i="' +
-          p.i +
-          '"><path d="' +
-          q +
-          '"' +
-          chairLook(key) +
-          '/><text class="h-tx" x="' +
-          twoDigits(mid[j][0]) +
-          '" y="' +
-          (h - 4) +
-          '">' +
-          minuteClock(p.a * 15).replace(":00", "") +
-          "</text></g>"
+// The roots of one sit. x, y: the middle of where it stands, half: half as wide as it stands, deep: how far down, room: how far they may
+// go to each side, n: how many. All of them flow the same way and only get further apart, so they never cross
+function rootsOf(x, y, half, deep, room, n, seed) {
+  const R = seededRandom(seed),
+    turn = R() < 0.5 ? -1 : 1,
+    wide = Math.max(1, Math.min(room * 0.84, half * 0.75 + deep * 0.2, 7 * n)),
+    gap = (2 * wide) / Math.max(1, n - 1), // between two roots where they are widest
+    waves = [...Array(n)].map(() => R() * 6),
+    sway = t => turn * Math.min(9, room * 0.16, deep * 0.07) * Math.sin(t * 4.6) * Math.sqrt(t),
+    // from the middle of the piece they bow outwards first and then go down
+    at = (u, t) => {
+      const open = 1 - Math.exp((-t * deep) / (wide * 0.8 + 6)),
+        k = Math.round(((u + 1) / 2) * (n - 1));
+      return [
+        x +
+          sway(t) +
+          u * (half * 0.3 + Math.max(0, wide - half * 0.3) * open) +
+          Math.sin((t * deep) / 17 + waves[k]) * Math.min(2.6, gap * 0.2) * open,
+        y + t * deep,
+      ];
+    },
+    ends = [...Array(n)].map((_, k) => {
+      const u = n < 2 ? 0 : (k / (n - 1)) * 2 - 1;
+      return u ? (0.84 - 0.46 * Math.pow(Math.abs(u), 1.2)) * (0.8 + R() * 0.32) : 1;
+    });
+  let d = "";
+  ends.forEach((end, k) => {
+    const u = n < 2 ? 0 : (k / (n - 1)) * 2 - 1,
+      m = Math.max(4, Math.round((deep * end) / 9)),
+      thick = between(deep / 60, 0.55, 1) * (u ? 1.9 : 2.7);
+    d += thinning(
+      [...Array(m + 1)].map((_, i) => at(u, (i / m) * end)),
+      thick,
+      0.6
+    );
+    // small ones on the outer side, only below where the root beside it has ended
+    const sides = u ? [Math.sign(u)] : [-1, 1];
+    sides.forEach((s, j) => {
+      const next = ends[k + s],
+        from = next == null ? end * 0.4 : next + 0.04;
+      for (let t = from + (j ? 0.08 : 0); t < end - 0.06; t += (17 + R() * 13) / deep) {
+        const p = at(u, t),
+          l = Math.min((end - t) * deep * 0.7, 11 + R() * 13, Math.abs(x + s * room - p[0]) - 1);
+        if (l < 5) continue;
+        d += thinning(
+          [0, 0.3, 0.6, 1].map(f => [p[0] + s * l * 0.9 * Math.pow(f, 0.75), p[1] + l * (0.25 * f + 1.05 * f * f)]),
+          1.15,
+          0.5
         );
-      }).join(""),
-  };
+      }
+    });
+  });
+  return d;
 }
-// his whole day in one bar. y: where it lies, h: how high
-const SIT_COLOURS = [
-  [1, [47, 158, 126]],
-  [4, [150, 225, 95]],
-  [8, [239, 255, 166]],
-];
 const dayX = (L, w) => {
   const a = L[0].a,
     s = w / (L[L.length - 1].b - a);
   return q => (q - a) * s;
 };
-function sitBar(L, w, y, h) {
-  const X = dayX(L, w);
-  return L.map((p, i) => {
-    const x = X(p.a) + 0.75,
-      wide = Math.max(1, X(p.b) - X(p.a) - 1.5),
-      up = p.sat ? 0 : (h - 2) / 2;
-    return (
-      '<rect data-i="' +
-      i +
+// a whole day of w by h
+function groundOf(L, w, h, key) {
+  const y0 = 16, // the ground
+    X = dayX(L, w),
+    most = Math.max(4, ...L.map(p => (p.sat ? p.b - p.a : 0))),
+    Y = q => y0 + (q / most) * (h - y0 - 3),
+    S = L.map((p, i) => ({ i, p, x: X((p.a + p.b) / 2), half: Math.max(1.2, (X(p.b) - X(p.a)) / 2 - 1) })).filter(q => q.p.sat),
+    step = most > 12 ? 8 : 4; // an hour, or two on a day with a very long sit
+  // the lines of the hours, and their words at the side where no root is
+  let lines = "",
+    words = "";
+  for (let q = step; q <= most; q += step) {
+    const free = s => !S.some(z => Y(z.p.b - z.p.a) > Y(q) - 18 && (s ? w - z.x : z.x) < 34 + z.half),
+      right = !free(0) && free(1);
+    lines += "M0 " + twoDigits(Y(q)) + "H" + w;
+    words +=
+      '<text class="h-tx" style="text-anchor:' +
+      (right ? "end" : "start") +
       '" x="' +
-      twoDigits(x) +
+      (right ? w : 0) +
       '" y="' +
-      twoDigits(y + up) +
-      '" width="' +
-      twoDigits(wide) +
-      '" height="' +
-      twoDigits(h - 2 * up) +
-      '" rx="' +
-      (p.sat ? twoDigits(Math.min(3, wide / 2)) : 1) +
-      '" fill="' +
-      (p.sat ? mixColour(SIT_COLOURS, between(p.b - p.a, 1, 8)) : "rgba(235,235,245,.2)") +
-      '"/>'
+      twoDigits(Y(q) - 6) +
+      '">' +
+      q / 4 +
+      "h</text>";
+  }
+  const roots = S.map((q, k) => {
+    const len = q.p.b - q.p.a,
+      left = k ? ((q.x - S[k - 1].x) * (q.half + 4)) / (q.half + S[k - 1].half + 8) : q.x,
+      right = k < S.length - 1 ? ((S[k + 1].x - q.x) * (q.half + 4)) / (q.half + S[k + 1].half + 8) : w - q.x,
+      room = Math.min(left, right) - 1.5;
+    return (
+      '<g data-i="' +
+      q.i +
+      '"><path d="' +
+      rootsOf(
+        q.x,
+        y0,
+        q.half,
+        Y(len) - y0,
+        room,
+        Math.min([1, 1, 3, 5, 5, 7, 7][len] || 9, Math.max(1, Math.floor(room / 5) * 2 + 1)),
+        7 + q.p.a
+      ) +
+      '" fill="url(#' +
+      key +
+      ')"/><path d="M' +
+      twoDigits(q.x - q.half) +
+      " " +
+      y0 +
+      "H" +
+      twoDigits(q.x + q.half) +
+      '" stroke="#fff0a8" stroke-width="2.5" stroke-linecap="round"/></g>'
     );
   }).join("");
+  // grass where he was up
+  const grass = L.map((p, i) => {
+    if (p.sat) return "";
+    const R = seededRandom(p.a + 3),
+      a = X(p.a) + 2.5,
+      b = X(p.b) - 2.5,
+      n = Math.max(1, Math.round((b - a) / 4.4));
+    let d = "";
+    for (let k = 0; k < n; k++) {
+      const x = n < 2 ? (a + b) / 2 : a + ((b - a) * k) / (n - 1),
+        l = 5 + R() * 7,
+        s = (R() - 0.4) * 5;
+      d +=
+        "M" +
+        twoDigits(x) +
+        " " +
+        (y0 - 1) +
+        "q" +
+        twoDigits(s * 0.1) +
+        " " +
+        twoDigits(-l * 0.6) +
+        " " +
+        twoDigits(s) +
+        " " +
+        twoDigits(-l);
+    }
+    return '<path data-i="' + i + '" d="' + d + '" fill="none" stroke="#7fe08a" stroke-width="1.1" stroke-linecap="round"/>';
+  }).join("");
+  return (
+    rootColours(key, y0, h) +
+    '<path d="' +
+    lines +
+    '" class="h-hair"/>' +
+    '<path d="M0 ' +
+    y0 +
+    "H" +
+    w +
+    '" stroke="#7fe08a" stroke-opacity=".35"/>' +
+    roots +
+    grass +
+    words
+  );
 }
 const dayTimes = L =>
   threeTimes(...[L[0].a, (L[0].a + L[L.length - 1].b) / 2, L[L.length - 1].b].map(q => minuteClock(Math.round(q * 15))));
@@ -158,7 +223,7 @@ const stillCard = d => {
     "Time sitting",
     hoursMinutesHtml(stillOf(r, d)),
     "",
-    L.some(p => p.sat) ? '<div class="h-in">' + graphSvg(w, 134, chairsOfDay(L, w, 134, "hsc2").svg) + "</div>" : ""
+    '<div class="h-in">' + graphSvg(w, 176, groundOf(L, w, 176, "hsc2")) + "</div>" + dayTimes(L)
   );
 };
 // the middle one of all his sits, so one long film doesn't move it
@@ -175,12 +240,10 @@ addHealthPage("still", {
       S = L.filter(p => p.sat),
       most = S.reduce((a, p) => (!a || p.b - p.a > a.b - a.a ? p : a), null),
       usual = bandMean(daysBefore(d, 28), stillOf),
-      high = 196, // the chairs, and under them the bar of the day
-      G = L.length && chairsOfDay(L, w, high, "hsd");
-    // on the chairs a finger goes from chair to chair, on the bar from one piece of the day to the next: sitting, or up
+      h = 290;
+    // a finger goes from one piece of the day to the next: sitting, or up
     healthGlides.stillD = {
-      pick: (x, y) => {
-        if (y < high + 8 && G.mid.length) return G.mid.reduce((a, q) => (Math.abs(q[0] - x) < Math.abs(a[0] - x) ? q : a))[1];
+      pick: x => {
         const X = dayX(L, w),
           i = L.findIndex(p => X(p.b) > x);
         return i < 0 ? L.length - 1 : i;
@@ -200,10 +263,7 @@ addHealthPage("still", {
       value: hoursMinutesHtml(stillOf(r, d)),
       side: usual != null && ["Usual day", hoursMinutesHtml(usual)],
       html: L.length
-        ? '<div class="h-plot h-whole">' +
-          glideBox("stillD", graphSvg(w, high + 40, G.svg + sitBar(L, w, high + 18, 20))) +
-          dayTimes(L) +
-          "</div>"
+        ? '<div class="h-plot h-whole">' + glideBox("stillD", graphSvg(w, h, groundOf(L, w, h, "hsd"))) + dayTimes(L) + "</div>"
         : "",
       below: simpleRows([
         most && [
@@ -216,7 +276,7 @@ addHealthPage("still", {
       ]).replace("h-rows", "h-rows h-under"),
     };
   },
-  // many days: a chair for every day or month. The more he sat, the higher it is
+  // many days: roots for every day or month. The more he sat, the deeper they are
   range(r) {
     const long = r === "6M" || r === "Y",
       V = (long ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r)).g.map(q => bandMean(q, stillOf)).filter(v => v != null),
@@ -231,15 +291,22 @@ addHealthPage("still", {
         const m = bandMean(ds, movedHours);
         return m == null ? null : ["Hours you moved", Math.round(m) + (ds.length > 1 ? smallUnit("a day") : "")];
       },
-      cells: { W: 150, M: 58, "6M": 130, Y: 90 },
+      cells: { W: 170, M: 60, "6M": 150, Y: 100 },
       cell(ds, v, w, h, key) {
-        const C = Object.assign(chairSpace(h), { deep: Math.min(h * 0.3, w * 0.5) }),
-          n = h > 100 ? 6 : 4,
-          gap = Math.min(4.6, (w * 0.42) / n),
-          s = 0.42 + 0.58 * between((v - a) / (b - a || 1), 0, 1);
-        let q = "";
-        for (let k = 0; k < n; k++) q += chairLine((w - C.deep * 1.16) / 2 + (k - (n - 1) / 2) * gap, s, C);
-        return chairColour(key, C) + '<path d="' + q + '"' + chairLook(key) + "/>";
+        const deep = (h - 6) * (0.4 + 0.6 * between((v - a) / (b - a || 1), 0, 1)),
+          half = w * 0.26;
+        return (
+          rootColours(key, 2, h) +
+          '<path d="' +
+          rootsOf(w / 2, 2, half, deep, w * 0.44, h > 100 ? 7 : 5, 3 + (parseInt(key.replace(/\D+/g, "").slice(-2)) || 0)) +
+          '" fill="url(#' +
+          key +
+          ')"/><path d="M' +
+          twoDigits(w / 2 - half) +
+          " 2H" +
+          twoDigits(w / 2 + half) +
+          '" stroke="#fff0a8" stroke-width="2.25" stroke-linecap="round"/>'
+        );
       },
     });
   },

@@ -46,6 +46,21 @@ function calmed(V, times) {
   return V;
 }
 
+// a soft line through points that stand close together, in as few letters as there are
+function smoothRun(P) {
+  let d = "M" + twoDigits(P[0][0]) + " " + twoDigits(P[0][1]);
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[i - 1] || P[i],
+      b = P[i],
+      c = P[i + 1],
+      e = P[i + 2] || c;
+    d +=
+      (i ? "S" : "C" + twoDigits(b[0] + (c[0] - a[0]) / 6) + " " + twoDigits(b[1] + (c[1] - a[1]) / 6) + " ") +
+      [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(twoDigits).join(" ");
+  }
+  return d;
+}
+
 // a colour that changes from top to bottom of a graph. stops: [y, colour, how clear]
 const upDownColour = (id, h, stops) =>
   '<linearGradient id="' +
@@ -825,7 +840,7 @@ function measureCells(id, r, M) {
               " " +
               twoDigits(y - ch / 2) +
               ')">' +
-              M.cell(G[i], V[i], cw, ch, "c" + key + i) +
+              (M.box ? "" : M.cell(G[i], V[i], cw, ch, "c" + key + i)) +
               "</g>" +
               (r === "M"
                 ? ""
@@ -833,7 +848,24 @@ function measureCells(id, r, M) {
               "</g>"
             );
           }).join("")
-      )
+      ) +
+        // pictures that are not drawn as lines stand over the words, each in its place
+        (M.box
+          ? L.map(i => {
+              const [x, y] = mid(i);
+              return (
+                '<div class="h-cell" data-i="' +
+                i +
+                '" style="left:' +
+                twoDigits(x) +
+                "px;top:" +
+                twoDigits(y) +
+                'px">' +
+                M.box(V[i], ch) +
+                "</div>"
+              );
+            }).join("")
+          : "")
     ) +
     "</div>";
   return out;
