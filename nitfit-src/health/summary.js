@@ -82,6 +82,14 @@ const healthCardsNow = () => {
   const card = id => HEALTH_CARDS.find(c => c[0] === id);
   return [card("rings")].concat(healthOrder().map(card), [card("band")]);
 };
+// the cards that take a moment the first time are worked out before the page is built, one at a time. true: there was one to do
+const SLOW_CARDS = ["rings", "ox", "vo2", "wos"];
+function readyHealth() {
+  const id = SLOW_CARDS.shift(),
+    d = newestBandDay();
+  if (id && bandDay(d)) HEALTH_CARDS.find(c => c[0] === id)[1](d);
+  return !!id;
+}
 let healthShown = {}; // what stands on the page, by name
 // a year of days takes a moment to make: a few at a time in quiet moments, so the first tap on Y is as quick as the next
 let yearReady = false;
@@ -102,7 +110,9 @@ function healthTabHtml() {
     "n4health",
     '<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1></div><div class="n4-dpad h-tab">' +
       (bandDay(d)
-        ? healthCardsNow().map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>").join("")
+        ? healthCardsNow()
+            .map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")
+            .join("")
         : '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
       "</div>"
   );
@@ -119,6 +129,7 @@ function stretchSky(e) {
   const sky = $(".h-sky", m);
   if (!sky) return;
   skyPulled = y < 0;
+  m.classList.toggle("pulled", skyPulled); // the light itself reaches the top now, nothing has to stand in for it
   sky.style.transform = skyPulled ? "translateY(" + y + "px) scaleY(" + (SKY_HIGH - y) / SKY_HIGH + ")" : "";
 }
 document.addEventListener("scroll", stretchSky, { passive: true, capture: true });

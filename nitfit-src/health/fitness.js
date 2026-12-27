@@ -50,7 +50,7 @@ function mountainPlan(v, w, h) {
   return { L, foot, low, w, h, r: w * 0.355, x: w * 0.41, y: q => low - ((q - foot) / (top - foot)) * (low - 12) };
 }
 // the lines from the foot to the top, one for every whole point, and thin ones between them that make the slopes
-function mountainRings(v, M) {
+function mountainRings(v, M, fine = 40) {
   const O = [],
     n = Math.ceil(v) - Math.ceil(M.foot);
   for (let k = 0; k < n * 3; k++) {
@@ -58,8 +58,8 @@ function mountainRings(v, M) {
     if (q < M.foot || q > v - 0.12) continue;
     const f = (v - q) / (v - M.foot), // 1 at the foot, 0 at the top
       P = [];
-    for (let i = 0; i < 40; i++) {
-      const a = (i / 40) * 2 * Math.PI,
+    for (let i = 0; i < fine; i++) {
+      const a = (i / fine) * 2 * Math.PI,
         ridge = Math.pow(0.5 + 0.5 * Math.cos(1.5 * (a - 0.5) + 0.5 * Math.sin(a)), 2), // two long arms run down to the plain
         bump = 0.8 + (0.12 + 0.34 * f) * ridge + 0.05 * f * Math.sin(5 * a + 1.4 * f) + 0.03 * Math.sin(8 * a - 2 * f),
         r = M.r * (0.42 * f + 0.58 * Math.pow(f, 1.9)) * bump;
@@ -78,8 +78,7 @@ const ringPoints = (R, M, spin, up) => {
 };
 const darkOf = c => "rgb(" + c.match(/\d+/g).map((v, i) => Math.round(v * 0.2 + [20, 22, 23][i] * 0.8)) + ")";
 // the lines of the levels behind the mountain, with their words at the side
-const levelLines = M =>
-  '<path class="h-hair" d="' + M.L.map(q => "M0 " + twoDigits(M.y(q)) + "H" + M.w).join("") + '"/>';
+const levelLines = M => '<path class="h-hair" d="' + M.L.map(q => "M0 " + twoDigits(M.y(q)) + "H" + M.w).join("") + '"/>';
 const levelWords = (M, v) =>
   '<div class="h-levels">' +
   M.L.map((q, i) => {
@@ -88,10 +87,10 @@ const levelWords = (M, v) =>
   }).join("") +
   "</div>";
 const mountain = (v, M) =>
-  mountainRings(v, M)
+  mountainRings(v, M, 24) // the card is small: fewer points, the same shape
     .map(R => {
       let d = "";
-      aroundPoints(ringPoints(R, M, 0, 1), (c, V) => (d += c + V.map(twoDigits).join(" ")));
+      aroundPoints(ringPoints(R, M, 0, 1), (c, V) => (d += c + V.map(q => Math.round(q * 10) / 10).join(" ")));
       return (
         '<path d="' +
         d +
@@ -228,18 +227,21 @@ HEALTH_LIVE["h-turn"] = box => {
   box.addEventListener("pointerup", up);
   box.addEventListener("pointercancel", up);
 };
+let cardMountain = ["", ""]; // the last one drawn for the card: his number changes about once a week
 const vo2Card = d => {
   const D = bandDay(d).day;
   if (D.vo2 == null) return "";
   const w = cardGraphWidth(),
     h = 190,
-    M = mountainPlan(D.vo2, w, h);
+    M = mountainPlan(D.vo2, w, h),
+    key = [D.vo2, w, M.L].join();
+  if (cardMountain[0] !== key) cardMountain = [key, mountain(D.vo2, M)];
   return healthCard(
     "vo2",
     "Fitness",
     D.vo2.toFixed(1),
     "VO2 max",
-    '<div class="h-in">' + graphSvg(w, h + 16, levelLines(M) + mountain(D.vo2, M)) + levelWords(M, D.vo2) + "</div>"
+    '<div class="h-in">' + graphSvg(w, h + 16, levelLines(M) + cardMountain[1]) + levelWords(M, D.vo2) + "</div>"
   );
 };
 addHealthPage("vo2", {

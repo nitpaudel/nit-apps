@@ -74,7 +74,8 @@ const HEALTH_BOARD = {
   idOf: el => el.dataset.hp,
   width: grid => grid.firstElementChild.offsetWidth,
   // only cards that stand on the page: one without a number has nothing to show or to move
-  ids: () => ["rings"].concat(
+  ids: () =>
+    ["rings"].concat(
       healthOrder().filter(id => healthCardOn(id) && healthCardOn(id).offsetHeight),
       "band"
     ),

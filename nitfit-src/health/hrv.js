@@ -105,7 +105,7 @@ const hrvDial = (v, u, size, key) =>
   graphSvg(size, size / 2 + 6, dialLines(dialPlace(v, u), size, key)) +
   '<p class="h-dw"><b>' +
   hrvWord(v, u) +
-  "</b><span>for you</span></p><p class=\"h-de\"><span>Low</span><span>High</span></p></div>";
+  '</b><span>for you</span></p><p class="h-de"><span>Low</span><span>High</span></p></div>';
 const hrvCard = d => {
   const v = bandValue(d, hrvOf),
     u = hrvUsual(d);
@@ -218,10 +218,7 @@ addHealthPage("hrv", {
         y = q => h - ((q - a) / (b - a)) * h,
         P = manyPoints(V.map((q, i) => [(i / (V.length - 1)) * w, y(q)]));
       night =
-        '<div class="h-night">' +
-        graphSvg(w, h, overUnder(P, w, h, y(u.mid), "hvn")) +
-        '<i class="h-cur h-own"></i></div>' +
-        nightWords(n);
+        '<div class="h-night">' + graphSvg(w, h, overUnder(P, w, h, y(u.mid), "hvn")) + '<i class="h-cur h-own"></i></div>' + nightWords(n);
       // the finger goes through the night, and the dial goes with it
       healthGlides.hrvD = {
         xs: V.map((_, i) => i / (V.length - 1)),
@@ -259,7 +256,7 @@ addHealthPage("hrv", {
     };
   },
   range(r) {
-    const u = hrvUsual(r === "W" || r === "M" ? periodAt(r) && periodAt(r) < TODAY ? periodAt(r) : newestBandDay() : newestBandDay());
+    const u = hrvUsual(r === "W" || r === "M" ? (periodAt(r) && periodAt(r) < TODAY ? periodAt(r) : newestBandDay()) : newestBandDay());
     return measureRange("hrv", r, {
       of: hrvOf,
       show: v => Math.round(v) + smallUnit("ms"),

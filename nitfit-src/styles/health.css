@@ -34,7 +34,7 @@
     radial-gradient(70% var(--far) at 52% 0, rgba(196, 128, 44, 0.24) 0, transparent 100%) 0 0 / 100% 60% no-repeat,
     #000;
 }
-:is(#main, .tpane)[data-tab="levels"].scrolled {
+:is(#main, .tpane)[data-tab="levels"]:is(.scrolled, .pulled) {
   background: #000;
 }
 .n4[data-n4="n4health"] {

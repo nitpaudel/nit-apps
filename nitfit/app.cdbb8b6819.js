@@ -2252,6 +2252,7 @@ return;
 }
 const t = ["workout", "levels", "dashboard"].find(x => x !== TAB && !paneIsFresh(tabPanes[x]) && !(tabPanes[x] || {}).__bad);
 if (!t) return;
+if (t === "levels" && readyHealth()) return void (paneWarmTimer = setTimeout(go, 120));
 const now = TAB,
 cur = $("#main"),
 p = paneFor(t);
@@ -10193,7 +10194,9 @@ const L = editing.L,
 own = L[D.id],
 over = p => px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h,
 end = editing.ids.length - 1 - (editing.B.last(editing.ids[editing.ids.length - 1]) ? 1 : 0), // a card that is always last stays last
-hit = editing.ids.find(q => q !== D.id && !editing.B.fixed(q) && over(L[q])) || (py > L[editing.ids[end]].y + L[editing.ids[end]].h + 6 ? "end" : null);
+hit =
+editing.ids.find(q => q !== D.id && !editing.B.fixed(q) && over(L[q])) ||
+(py > L[editing.ids[end]].y + L[editing.ids[end]].h + 6 ? "end" : null);
 if (over(own)) D.last = null;
 else if (hit && hit !== D.last) {
 D.last = hit;
@@ -20568,7 +20571,7 @@ colour +
 },
 nap = n.nap && n.napAt != null,
 A = light(key + "1", n.bed, n.up, "#8fa8ff", 0.2),
-B = nap ? light(key + "2", n.napAt, n.napAt + n.nap / 60, "#ffcf8a", 0.24) : ["", ""];
+B = nap ? light(key + "2", n.napAt, n.napAt + n.nap / 60, "#ffcf8a", 0.13) : ["", ""];
 let ticks = "";
 for (let i = 0; i < 96; i++) ticks += "M" + at(i / 4, R) + "L" + at(i / 4, R - (i % 24 ? (i % 4 ? 2.5 : 4.5) : 7));
 return graphSvg(
@@ -20635,7 +20638,7 @@ return Math.round(h * 12) % 288;
 },
 head(i) {
 const t = i / 12,
-night = t < (n.bed % 24) && n.bed >= 24 ? t + 24 : t >= n.bed ? t : t + 24, // on the scale of the night
+night = t < n.bed % 24 && n.bed >= 24 ? t + 24 : t >= n.bed ? t : t + 24, // on the scale of the night
 name = hourClock(t).join(" "),
 nap = n.nap && n.napAt != null && t >= n.napAt - 0.04 && t <= n.napAt + n.nap / 60 + 0.04;
 if (nap) return headOf(name, "Nap", "", ["Length", hoursMinutesHtml(n.nap)]);
@@ -20657,7 +20660,7 @@ if (!box.__run.on) hand.setAttribute("transform", "rotate(" + twoDigits(h * 15) 
 },
 };
 }
-const NAP = "#ffb65c";
+const NAP = "#ffcf8a";
 const bedAndUp = n => clockHtml(n.bed) + "<q>to</q>" + clockHtml(n.up);
 const lastNights = (d, k) =>
 daysBefore(shiftDay(d, 1), k)
@@ -20693,7 +20696,6 @@ below: simpleRows([
 ["Time in bed", hoursMinutesHtml(n.inBed || (n.up - n.bed) * 60)],
 n.nap &&
 n.napAt != null && ['<span style="color:' + NAP + '">Nap</span>', clockHtml(n.napAt) + "<q>for</q>" + hoursMinutesHtml(n.nap)],
-sameHoursRow(rhythmOf(d)),
 ]),
 };
 },
@@ -20719,7 +20721,9 @@ return {
 label: "Average",
 value: bedAndUp({ bed, up }),
 html: '<div class="h-plot h-round">' + glideBox("bed" + r, face + '<i class="h-own"></i>') + "</div>",
-below: pieceRows("bed", r, ds => {
+below:
+(r === "W" ? simpleRows([sameHoursRow(rhythmOf(TODAY))]) : "") +
+pieceRows("bed", r, ds => {
 const a = bandMean(ds, x => x.night.bed);
 return a == null ? "" : bedAndUp({ bed: a, up: bandMean(ds, x => x.night.up) });
 }),
@@ -21099,7 +21103,7 @@ size +
 graphSvg(size, size / 2 + 6, dialLines(dialPlace(v, u), size, key)) +
 '<p class="h-dw"><b>' +
 hrvWord(v, u) +
-"</b><span>for you</span></p><p class=\"h-de\"><span>Low</span><span>High</span></p></div>";
+'</b><span>for you</span></p><p class="h-de"><span>Low</span><span>High</span></p></div>';
 const hrvCard = d => {
 const v = bandValue(d, hrvOf),
 u = hrvUsual(d);
@@ -21210,10 +21214,7 @@ b = Math.max(...V, u.hi) + 4,
 y = q => h - ((q - a) / (b - a)) * h,
 P = manyPoints(V.map((q, i) => [(i / (V.length - 1)) * w, y(q)]));
 night =
-'<div class="h-night">' +
-graphSvg(w, h, overUnder(P, w, h, y(u.mid), "hvn")) +
-'<i class="h-cur h-own"></i></div>' +
-nightWords(n);
+'<div class="h-night">' + graphSvg(w, h, overUnder(P, w, h, y(u.mid), "hvn")) + '<i class="h-cur h-own"></i></div>' + nightWords(n);
 healthGlides.hrvD = {
 xs: V.map((_, i) => i / (V.length - 1)),
 head: i =>
@@ -21250,7 +21251,7 @@ C && ["Lowest", Math.round(Math.min(...C)) + smallUnit("ms")],
 };
 },
 range(r) {
-const u = hrvUsual(r === "W" || r === "M" ? periodAt(r) && periodAt(r) < TODAY ? periodAt(r) : newestBandDay() : newestBandDay());
+const u = hrvUsual(r === "W" || r === "M" ? (periodAt(r) && periodAt(r) < TODAY ? periodAt(r) : newestBandDay()) : newestBandDay());
 return measureRange("hrv", r, {
 of: hrvOf,
 show: v => Math.round(v) + smallUnit("ms"),
@@ -21479,7 +21480,8 @@ return {
 label: "Breaths a minute",
 value: n.br.toFixed(1),
 side: u && ["Usual", u.mid.toFixed(1)],
-html: '<div class="h-plot h-whole h-low">' +
+html:
+'<div class="h-plot h-whole h-low">' +
 glideBox("breathD", graphSvg(w, 170, breathMinute(n.br, w, 170, "hbo"))) +
 axisWords(MINUTE_WORDS) +
 "</div>",
@@ -21587,7 +21589,8 @@ for (let k = 0; k < 60; k++) {
 const x = 26 + R() * 106,
 y = 22 + R() * 200;
 if (!inside(x, y, E)) continue;
-const q = Math.min(1e9, ...P.map(p => Math.hypot(p[0] - x, p[1] - y)));
+let q = 1e9;
+for (const p of P) q = Math.min(q, (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y));
 if (q > far) {
 far = q;
 best = [x, y];
@@ -21602,8 +21605,7 @@ E.map(p => [X(M[0] + (p[0] - M[0]) * 1.13), M[1] + (p[1] - M[1]) * 1.07]),
 (c, V) => (SHAPE += c + V.map(twoDigits).join(" "))
 );
 SHAPE += "Z";
-const
-T = P.map((p, i) => ({ x: p[0], y: p[1], i: ends + i }));
+const T = P.map((p, i) => ({ x: p[0], y: p[1], i: ends + i }));
 ends += 50;
 const grow = (L, x, y, dx, dy, deep) => {
 if (L.length === 1) {
@@ -21617,7 +21619,11 @@ const f = 0.62 + j * 0.16, // along the line
 sx = x + (p.x - x) * f,
 sy = y + (p.y - y) * f,
 b = a + t + (R() - 0.5) * 0.3;
-q += "M" + [X(j === 1 ? p.x : sx), j === 1 ? p.y : sy].map(twoDigits).join(" ") + "l" + [side * Math.cos(b) * l, Math.sin(b) * l].map(twoDigits).join(" ");
+q +=
+"M" +
+[X(j === 1 ? p.x : sx), j === 1 ? p.y : sy].map(twoDigits).join(" ") +
+"l" +
+[side * Math.cos(b) * l, Math.sin(b) * l].map(twoDigits).join(" ");
 });
 LINES.push([q, [p.i], 0.9]);
 return;
@@ -21659,10 +21665,7 @@ const O = [...Array(100).keys()],
 dark = O.map(i => [i, (i * 37) % 100]).sort((a, b) => a[1] - b[1]);
 const place = {};
 dark.forEach((x, k) => (place[x[0]] = k));
-return (lungTree = {
-shape: SHAPE,
-lines: LINES.map(l => ({ d: l[0], thick: l[2], until: Math.max(...l[1].map(i => place[i])) })),
-});
+return (lungTree = { shape: SHAPE, lines: LINES.map(l => ({ d: l[0], thick: l[2], until: Math.max(...l[1].map(i => place[i])) })) });
 }
 function lungLines(lit) {
 const dark = 100 - lit,
@@ -21681,7 +21684,9 @@ by[k].join("") +
 '" stroke-width="' +
 t +
 '"' +
-(+on === 1 ? "" : ' style="stroke:rgba(120,170,220,.22)"/><path d="' + by[k].join("") + '" stroke-width="' + t + '" opacity="' + on + '"') +
+(+on === 1
+? ""
+: ' style="stroke:rgba(120,170,220,.22)"/><path d="' + by[k].join("") + '" stroke-width="' + t + '" opacity="' + on + '"') +
 "/>"
 );
 })
@@ -21749,7 +21754,9 @@ let night = "";
 if (C) {
 const k = 48,
 V = [...Array(k)].map((_, i) =>
-Math.min(...C.slice(Math.floor((i * C.length) / k), Math.max(Math.floor((i * C.length) / k) + 1, Math.floor(((i + 1) * C.length) / k))))
+Math.min(
+...C.slice(Math.floor((i * C.length) / k), Math.max(Math.floor((i * C.length) / k) + 1, Math.floor(((i + 1) * C.length) / k)))
+)
 ),
 a = Math.min(89.4, ...V.map(q => q - 0.6)),
 y = q => 4 + ((100 - q) / (100 - a)) * (h - 4),
@@ -22806,7 +22813,7 @@ top = Math.max(L[3] + 0.6, v + 2.4),
 low = h * 0.88; // under it is only the front of the foot
 return { L, foot, low, w, h, r: w * 0.355, x: w * 0.41, y: q => low - ((q - foot) / (top - foot)) * (low - 12) };
 }
-function mountainRings(v, M) {
+function mountainRings(v, M, fine = 40) {
 const O = [],
 n = Math.ceil(v) - Math.ceil(M.foot);
 for (let k = 0; k < n * 3; k++) {
@@ -22814,8 +22821,8 @@ const q = Math.ceil(M.foot) + k / 3 - 1;
 if (q < M.foot || q > v - 0.12) continue;
 const f = (v - q) / (v - M.foot), // 1 at the foot, 0 at the top
 P = [];
-for (let i = 0; i < 40; i++) {
-const a = (i / 40) * 2 * Math.PI,
+for (let i = 0; i < fine; i++) {
+const a = (i / fine) * 2 * Math.PI,
 ridge = Math.pow(0.5 + 0.5 * Math.cos(1.5 * (a - 0.5) + 0.5 * Math.sin(a)), 2), // two long arms run down to the plain
 bump = 0.8 + (0.12 + 0.34 * f) * ridge + 0.05 * f * Math.sin(5 * a + 1.4 * f) + 0.03 * Math.sin(8 * a - 2 * f),
 r = M.r * (0.42 * f + 0.58 * Math.pow(f, 1.9)) * bump;
@@ -22833,8 +22840,7 @@ y = M.low - (M.low - M.y(R.q)) * up;
 return R.P.map(p => [M.x + p[0] * cs - p[1] * ss, y + (p[0] * ss + p[1] * cs) * MOUNTAIN_FLAT]);
 };
 const darkOf = c => "rgb(" + c.match(/\d+/g).map((v, i) => Math.round(v * 0.2 + [20, 22, 23][i] * 0.8)) + ")";
-const levelLines = M =>
-'<path class="h-hair" d="' + M.L.map(q => "M0 " + twoDigits(M.y(q)) + "H" + M.w).join("") + '"/>';
+const levelLines = M => '<path class="h-hair" d="' + M.L.map(q => "M0 " + twoDigits(M.y(q)) + "H" + M.w).join("") + '"/>';
 const levelWords = (M, v) =>
 '<div class="h-levels">' +
 M.L.map((q, i) => {
@@ -22843,10 +22849,10 @@ return '<span style="top:' + twoDigits(M.y(q)) + 'px"' + (here ? ' class="on"' :
 }).join("") +
 "</div>";
 const mountain = (v, M) =>
-mountainRings(v, M)
+mountainRings(v, M, 24) // the card is small: fewer points, the same shape
 .map(R => {
 let d = "";
-aroundPoints(ringPoints(R, M, 0, 1), (c, V) => (d += c + V.map(twoDigits).join(" ")));
+aroundPoints(ringPoints(R, M, 0, 1), (c, V) => (d += c + V.map(q => Math.round(q * 10) / 10).join(" ")));
 return (
 '<path d="' +
 d +
@@ -22979,18 +22985,21 @@ run();
 box.addEventListener("pointerup", up);
 box.addEventListener("pointercancel", up);
 };
+let cardMountain = ["", ""]; // the last one drawn for the card: his number changes about once a week
 const vo2Card = d => {
 const D = bandDay(d).day;
 if (D.vo2 == null) return "";
 const w = cardGraphWidth(),
 h = 190,
-M = mountainPlan(D.vo2, w, h);
+M = mountainPlan(D.vo2, w, h),
+key = [D.vo2, w, M.L].join();
+if (cardMountain[0] !== key) cardMountain = [key, mountain(D.vo2, M)];
 return healthCard(
 "vo2",
 "Fitness",
 D.vo2.toFixed(1),
 "VO2 max",
-'<div class="h-in">' + graphSvg(w, h + 16, levelLines(M) + mountain(D.vo2, M)) + levelWords(M, D.vo2) + "</div>"
+'<div class="h-in">' + graphSvg(w, h + 16, levelLines(M) + cardMountain[1]) + levelWords(M, D.vo2) + "</div>"
 );
 };
 addHealthPage("vo2", {
@@ -23663,8 +23672,11 @@ function climbOf(ds, w, h, key, room) {
 const n = ds.length,
 now = ds.filter(d => d <= TODAY),
 L = workoutsIn(now).reverse(),
-before = (n > 7 ? [1, 2, 3] : [1, 2, 3, 4]).map(k => ds.map(d => shiftDay(d, -n * k))).filter(q => bandDay(q[0])),
-usual = before.length ? ds.map((_, i) => meanOf(before.map(q => daysClimb(q)[i]))) : null,
+before = (n > 7 ? [1, 2, 3] : [1, 2, 3, 4])
+.map(k => ds.map(d => shiftDay(d, -n * k)))
+.filter(q => bandDay(q[0]))
+.map(daysClimb),
+usual = before.length ? ds.map((_, i) => meanOf(before.map(q => q[i]))) : null,
 sum = timeOf(L),
 most = Math.max(60, sum, usual ? usual[n - 1] : 0),
 y = v => h - 2 - (v / most) * (h - room),
@@ -23676,9 +23688,7 @@ most,
 sum,
 usual: usual && usual[n - 1],
 svg:
-(usual
-? '<path class="h-usual" d="' + smoothLine(line) + '"/>'
-: "") +
+(usual ? '<path class="h-usual" d="' + smoothLine(line) + '"/>' : "") +
 climbDrawing(
 climbPoints(
 L.map(x => [(ds.indexOf(x.d) + 0.5) / n, x.w.min, x.w.kind]),
@@ -23930,9 +23940,7 @@ return (
 '<div class="h-plot">' +
 glideBox(key, graphSvg(w, h, hairlines(w, h, lines, marks.map(K.y)) + K.svg)) +
 '<div class="h-side">' +
-marks
-.map(v => '<span style="top:' + twoDigits(K.y(v)) + 'px">' + (v % 60 ? v + "m" : v / 60 + "h") + "</span>")
-.join("") +
+marks.map(v => '<span style="top:' + twoDigits(K.y(v)) + 'px">' + (v % 60 ? v + "m" : v / 60 + "h") + "</span>").join("") +
 "</div>" +
 axisWords(words) +
 "</div>" +
@@ -24162,7 +24170,8 @@ held: "#main .h-tab > [data-hp]",
 pull: 21, // the page is long, so it rolls quicker than Home while he carries a card
 idOf: el => el.dataset.hp,
 width: grid => grid.firstElementChild.offsetWidth,
-ids: () => ["rings"].concat(
+ids: () =>
+["rings"].concat(
 healthOrder().filter(id => healthCardOn(id) && healthCardOn(id).offsetHeight),
 "band"
 ),
@@ -24358,6 +24367,13 @@ const healthCardsNow = () => {
 const card = id => HEALTH_CARDS.find(c => c[0] === id);
 return [card("rings")].concat(healthOrder().map(card), [card("band")]);
 };
+const SLOW_CARDS = ["rings", "ox", "vo2", "wos"];
+function readyHealth() {
+const id = SLOW_CARDS.shift(),
+d = newestBandDay();
+if (id && bandDay(d)) HEALTH_CARDS.find(c => c[0] === id)[1](d);
+return !!id;
+}
 let healthShown = {}; // what stands on the page, by name
 let yearReady = false;
 function readyTheYear(i) {
@@ -24377,7 +24393,9 @@ return wrapHomePage(
 "n4health",
 '<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1></div><div class="n4-dpad h-tab">' +
 (bandDay(d)
-? healthCardsNow().map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>").join("")
+? healthCardsNow()
+.map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")
+.join("")
 : '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
 "</div>"
 );
@@ -24392,6 +24410,7 @@ if (y >= 0 && !skyPulled) return;
 const sky = $(".h-sky", m);
 if (!sky) return;
 skyPulled = y < 0;
+m.classList.toggle("pulled", skyPulled); // the light itself reaches the top now, nothing has to stand in for it
 sky.style.transform = skyPulled ? "translateY(" + y + "px) scaleY(" + (SKY_HIGH - y) / SKY_HIGH + ")" : "";
 }
 document.addEventListener("scroll", stretchSky, { passive: true, capture: true });

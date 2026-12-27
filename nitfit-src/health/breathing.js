@@ -68,7 +68,8 @@ addHealthPage("breath", {
       label: "Breaths a minute",
       value: n.br.toFixed(1),
       side: u && ["Usual", u.mid.toFixed(1)],
-      html: '<div class="h-plot h-whole h-low">' +
+      html:
+        '<div class="h-plot h-whole h-low">' +
         glideBox("breathD", graphSvg(w, 170, breathMinute(n.br, w, 170, "hbo"))) +
         axisWords(MINUTE_WORDS) +
         "</div>",

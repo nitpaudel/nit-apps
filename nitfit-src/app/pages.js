@@ -76,6 +76,7 @@ function paneWarm() {
     }
     const t = ["workout", "levels", "dashboard"].find(x => x !== TAB && !paneIsFresh(tabPanes[x]) && !(tabPanes[x] || {}).__bad);
     if (!t) return;
+    if (t === "levels" && readyHealth()) return void (paneWarmTimer = setTimeout(go, 120));
     const now = TAB,
       cur = $("#main"),
       p = paneFor(t);

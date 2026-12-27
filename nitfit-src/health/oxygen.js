@@ -52,7 +52,8 @@ function lungs() {
         const x = 26 + R() * 106,
           y = 22 + R() * 200;
         if (!inside(x, y, E)) continue;
-        const q = Math.min(1e9, ...P.map(p => Math.hypot(p[0] - x, p[1] - y)));
+        let q = 1e9;
+        for (const p of P) q = Math.min(q, (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y));
         if (q > far) {
           far = q;
           best = [x, y];
@@ -67,8 +68,7 @@ function lungs() {
       (c, V) => (SHAPE += c + V.map(twoDigits).join(" "))
     );
     SHAPE += "Z";
-    const
-      T = P.map((p, i) => ({ x: p[0], y: p[1], i: ends + i }));
+    const T = P.map((p, i) => ({ x: p[0], y: p[1], i: ends + i }));
     ends += 50;
     // from (x, y), where the line comes in with the direction dx, dy
     const grow = (L, x, y, dx, dy, deep) => {
@@ -84,7 +84,11 @@ function lungs() {
             sx = x + (p.x - x) * f,
             sy = y + (p.y - y) * f,
             b = a + t + (R() - 0.5) * 0.3;
-          q += "M" + [X(j === 1 ? p.x : sx), j === 1 ? p.y : sy].map(twoDigits).join(" ") + "l" + [side * Math.cos(b) * l, Math.sin(b) * l].map(twoDigits).join(" ");
+          q +=
+            "M" +
+            [X(j === 1 ? p.x : sx), j === 1 ? p.y : sy].map(twoDigits).join(" ") +
+            "l" +
+            [side * Math.cos(b) * l, Math.sin(b) * l].map(twoDigits).join(" ");
         });
         LINES.push([q, [p.i], 0.9]);
         return;
@@ -129,10 +133,7 @@ function lungs() {
     dark = O.map(i => [i, (i * 37) % 100]).sort((a, b) => a[1] - b[1]);
   const place = {};
   dark.forEach((x, k) => (place[x[0]] = k));
-  return (lungTree = {
-    shape: SHAPE,
-    lines: LINES.map(l => ({ d: l[0], thick: l[2], until: Math.max(...l[1].map(i => place[i])) })),
-  });
+  return (lungTree = { shape: SHAPE, lines: LINES.map(l => ({ d: l[0], thick: l[2], until: Math.max(...l[1].map(i => place[i])) })) });
 }
 // lit: how many of the hundred ends. A line is lit while one of the ends it feeds is
 function lungLines(lit) {
@@ -152,7 +153,9 @@ function lungLines(lit) {
         '" stroke-width="' +
         t +
         '"' +
-        (+on === 1 ? "" : ' style="stroke:rgba(120,170,220,.22)"/><path d="' + by[k].join("") + '" stroke-width="' + t + '" opacity="' + on + '"') +
+        (+on === 1
+          ? ""
+          : ' style="stroke:rgba(120,170,220,.22)"/><path d="' + by[k].join("") + '" stroke-width="' + t + '" opacity="' + on + '"') +
         "/>"
       );
     })
@@ -223,7 +226,9 @@ addHealthPage("ox", {
       // the lowest of every short while, so no dive is lost
       const k = 48,
         V = [...Array(k)].map((_, i) =>
-          Math.min(...C.slice(Math.floor((i * C.length) / k), Math.max(Math.floor((i * C.length) / k) + 1, Math.floor(((i + 1) * C.length) / k))))
+          Math.min(
+            ...C.slice(Math.floor((i * C.length) / k), Math.max(Math.floor((i * C.length) / k) + 1, Math.floor(((i + 1) * C.length) / k)))
+          )
         ),
         a = Math.min(89.4, ...V.map(q => q - 0.6)),
         y = q => 4 + ((100 - q) / (100 - a)) * (h - 4),

@@ -425,7 +425,9 @@ function dragTick() {
     own = L[D.id],
     over = p => px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h,
     end = editing.ids.length - 1 - (editing.B.last(editing.ids[editing.ids.length - 1]) ? 1 : 0), // a card that is always last stays last
-    hit = editing.ids.find(q => q !== D.id && !editing.B.fixed(q) && over(L[q])) || (py > L[editing.ids[end]].y + L[editing.ids[end]].h + 6 ? "end" : null);
+    hit =
+      editing.ids.find(q => q !== D.id && !editing.B.fixed(q) && over(L[q])) ||
+      (py > L[editing.ids[end]].y + L[editing.ids[end]].h + 6 ? "end" : null);
   if (over(own)) D.last = null;
   else if (hit && hit !== D.last) {
     D.last = hit;

@@ -250,7 +250,7 @@ function dayFace(n, size, key) {
     },
     nap = n.nap && n.napAt != null,
     A = light(key + "1", n.bed, n.up, "#8fa8ff", 0.2),
-    B = nap ? light(key + "2", n.napAt, n.napAt + n.nap / 60, "#ffcf8a", 0.24) : ["", ""];
+    B = nap ? light(key + "2", n.napAt, n.napAt + n.nap / 60, "#ffcf8a", 0.13) : ["", ""];
   let ticks = "";
   for (let i = 0; i < 96; i++) ticks += "M" + at(i / 4, R) + "L" + at(i / 4, R - (i % 24 ? (i % 4 ? 2.5 : 4.5) : 7));
   return graphSvg(
@@ -318,7 +318,7 @@ function hourOnFace(d, n, size) {
     },
     head(i) {
       const t = i / 12,
-        night = t < (n.bed % 24) && n.bed >= 24 ? t + 24 : t >= n.bed ? t : t + 24, // on the scale of the night
+        night = t < n.bed % 24 && n.bed >= 24 ? t + 24 : t >= n.bed ? t : t + 24, // on the scale of the night
         name = hourClock(t).join(" "),
         nap = n.nap && n.napAt != null && t >= n.napAt - 0.04 && t <= n.napAt + n.nap / 60 + 0.04;
       if (nap) return headOf(name, "Nap", "", ["Length", hoursMinutesHtml(n.nap)]);
@@ -340,7 +340,7 @@ function hourOnFace(d, n, size) {
     },
   };
 }
-const NAP = "#ffb65c";
+const NAP = "#ffcf8a";
 const bedAndUp = n => clockHtml(n.bed) + "<q>to</q>" + clockHtml(n.up);
 const lastNights = (d, k) =>
   daysBefore(shiftDay(d, 1), k)
@@ -376,7 +376,6 @@ addHealthPage("bed", {
         ["Time in bed", hoursMinutesHtml(n.inBed || (n.up - n.bed) * 60)],
         n.nap &&
           n.napAt != null && ['<span style="color:' + NAP + '">Nap</span>', clockHtml(n.napAt) + "<q>for</q>" + hoursMinutesHtml(n.nap)],
-        sameHoursRow(rhythmOf(d)),
       ]),
     };
   },
@@ -402,10 +401,12 @@ addHealthPage("bed", {
       label: "Average",
       value: bedAndUp({ bed, up }),
       html: '<div class="h-plot h-round">' + glideBox("bed" + r, face + '<i class="h-own"></i>') + "</div>",
-      below: pieceRows("bed", r, ds => {
-        const a = bandMean(ds, x => x.night.bed);
-        return a == null ? "" : bedAndUp({ bed: a, up: bandMean(ds, x => x.night.up) });
-      }),
+      below:
+        (r === "W" ? simpleRows([sameHoursRow(rhythmOf(TODAY))]) : "") +
+        pieceRows("bed", r, ds => {
+          const a = bandMean(ds, x => x.night.bed);
+          return a == null ? "" : bedAndUp({ bed: a, up: bandMean(ds, x => x.night.up) });
+        }),
     };
   },
 });

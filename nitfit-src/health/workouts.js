@@ -114,8 +114,11 @@ function climbOf(ds, w, h, key, room) {
   const n = ds.length,
     now = ds.filter(d => d <= TODAY),
     L = workoutsIn(now).reverse(),
-    before = (n > 7 ? [1, 2, 3] : [1, 2, 3, 4]).map(k => ds.map(d => shiftDay(d, -n * k))).filter(q => bandDay(q[0])),
-    usual = before.length ? ds.map((_, i) => meanOf(before.map(q => daysClimb(q)[i]))) : null,
+    before = (n > 7 ? [1, 2, 3] : [1, 2, 3, 4])
+      .map(k => ds.map(d => shiftDay(d, -n * k)))
+      .filter(q => bandDay(q[0]))
+      .map(daysClimb),
+    usual = before.length ? ds.map((_, i) => meanOf(before.map(q => q[i]))) : null,
     sum = timeOf(L),
     most = Math.max(60, sum, usual ? usual[n - 1] : 0),
     y = v => h - 2 - (v / most) * (h - room),
@@ -127,9 +130,7 @@ function climbOf(ds, w, h, key, room) {
     sum,
     usual: usual && usual[n - 1],
     svg:
-      (usual
-        ? '<path class="h-usual" d="' + smoothLine(line) + '"/>'
-        : "") +
+      (usual ? '<path class="h-usual" d="' + smoothLine(line) + '"/>' : "") +
       climbDrawing(
         climbPoints(
           L.map(x => [(ds.indexOf(x.d) + 0.5) / n, x.w.min, x.w.kind]),
@@ -386,9 +387,7 @@ addHealthPage("wos", {
           '<div class="h-plot">' +
           glideBox(key, graphSvg(w, h, hairlines(w, h, lines, marks.map(K.y)) + K.svg)) +
           '<div class="h-side">' +
-          marks
-            .map(v => '<span style="top:' + twoDigits(K.y(v)) + 'px">' + (v % 60 ? v + "m" : v / 60 + "h") + "</span>")
-            .join("") +
+          marks.map(v => '<span style="top:' + twoDigits(K.y(v)) + 'px">' + (v % 60 ? v + "m" : v / 60 + "h") + "</span>").join("") +
           "</div>" +
           axisWords(words) +
           "</div>" +
