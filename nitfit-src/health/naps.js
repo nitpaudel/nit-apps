@@ -1,93 +1,77 @@
-// Naps: a sleep in the daytime has a place of its own, away from the clock of the nights. The sun goes over his day from morning to evening, and
-// it stands where he napped. Every ray is one minute, so a long nap is a sun with many rays. Longer times have a sun for each day, and a year one
-// for each month. The card is only on Summary on a day with a nap.
+// Naps: a sleep in the daytime has a place of its own, away from the clock of the nights. The day is a field of golden lines, and where he napped
+// they sink into the colours of sleep and come back up. The longer the nap, the deeper they go. Longer times have such a dip for each day, and a
+// year one for each month. The card is only on Summary on a day with a nap.
 
-const NAP_GOLD = "#ffcf66",
-  NAP_FROM = 6, // the sun comes up and goes down at these hours in the picture
-  NAP_TO = 20;
+const NAP_GOLD = "#ffd884";
 const napOf = r => (r.night.nap && r.night.napAt != null ? r.night.nap : 0);
 const napTimes = n => minuteClock(n.napAt * 60) + " to " + minuteClock(n.napAt * 60 + n.nap);
-// the sun itself. n: how many rays, r: its size without them, long: how long a ray is
-function napSun(x, y, n, r, long, key) {
-  let d = "";
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * 2 * Math.PI,
-      far = r * 1.42 + long * (i % 2 ? 0.62 : 1);
-    d +=
-      "M" +
-      [x + Math.sin(a) * r * 1.42, y - Math.cos(a) * r * 1.42].map(twoDigits).join(" ") +
-      "L" +
-      [x + Math.sin(a) * far, y - Math.cos(a) * far].map(twoDigits).join(" ");
+// how deep a nap goes, 0 to 1: an hour and a quarter is all the way down
+const napDepth = min => (min ? 0.4 + 0.6 * Math.sqrt(between(min / 75, 0, 1)) : 0);
+// The field: lines from top to bottom, w wide, h high. count: how many lines, deep: 0 to 1, side: how far it runs over each edge. Every line has
+// its own height by a transform, so all of them share one colour that runs from the gold of the day down to the violet of deep sleep. The first
+// lines are nearly gone and all of them fade out at both ends (.h-dip), so there is no edge anywhere
+function napField(w, h, count, deep, key, side) {
+  side = side || 0;
+  const big = count > 12,
+    full = h * 0.52, // how far the lowest line can sink
+    room = h - full * deep - 3,
+    whole = w + side * 2,
+    points = big ? 26 : 14;
+  let lines = "";
+  for (let k = 0; k < count; k++) {
+    const f = count > 1 ? k / (count - 1) : 1,
+      y = big ? h * 0.09 + f * (h * 0.33) + f * f * h * 0.05 : 2 + f * Math.min(room, h * 0.4),
+      sink = full * deep * Math.pow(Math.sin((f * Math.PI) / 2), 0.8) * Math.min(1, 0.12 + f * 1.1),
+      wide = big ? 0.25 + 0.09 * f : 0.3,
+      P = [];
+    for (let i = 0; i <= points; i++) {
+      const t = (i / points) * 2 - 1,
+        q = (t - (big ? 0.02 * Math.sin(k * 0.3) : 0)) / wide;
+      P.push([w / 2 + (t * whole) / 2, sink * Math.exp(-0.6 * q * q) + (big ? Math.sin(t * 3.2 + k * 0.2) * 1.5 : 0)]);
+    }
+    const strong = big ? k % 6 === 1 && k > 1 : k === count - 1;
+    lines +=
+      '<path transform="translate(0 ' +
+      twoDigits(y) +
+      ')" d="' +
+      smoothRun(P) +
+      '" stroke-width="' +
+      (strong ? (big ? 1.7 : 1.5) : 0.85) +
+      '" opacity="' +
+      twoDigits((big ? Math.pow(f, 0.7) : 0.25 + 0.75 * f) * (strong ? 1 : 0.72)) +
+      '"/>';
   }
-  return (
-    '<radialGradient id="' +
-    key +
-    '" gradientUnits="userSpaceOnUse" cx="' +
-    twoDigits(x) +
-    '" cy="' +
-    twoDigits(y) +
-    '" r="' +
-    twoDigits(r * 1.42 + long) +
-    '"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="' +
-    NAP_GOLD +
-    '"/><stop offset="1" stop-color="' +
-    NAP_GOLD +
-    '" stop-opacity=".25"/></radialGradient><circle cx="' +
-    twoDigits(x) +
-    '" cy="' +
-    twoDigits(y) +
-    '" r="' +
-    twoDigits(r) +
-    '" fill="#ffe08f"/><path d="' +
-    d +
-    '" stroke="url(#' +
-    key +
-    ')" stroke-width="' +
-    (r > 9 ? 1.6 : 1.2) +
-    '" stroke-linecap="round" fill="none"/>'
-  );
-}
-// the way of the sun over his day, and the sun where the nap was
-function napSky(n, w, h, key) {
-  const base = h - 1,
-    big = h > 180,
-    r = big ? 21 : 12,
-    long = big ? 36 : 20,
-    high = h - (r * 1.42 + long + 4), // how high the way goes
-    at = f => [w / 2 - Math.cos(Math.PI * f) * (w / 2 - 1), base - Math.sin(Math.PI * f) * high],
-    way = (a, b, k) => [...Array(k + 1)].map((_, i) => at(a + ((b - a) * i) / k)),
-    part = hour => between((hour - NAP_FROM) / (NAP_TO - NAP_FROM), 0.06, 0.94),
-    all = way(0, 1, 40);
-  let nap = "";
-  if (n) {
-    const p = at(part(n.napAt + n.nap / 120)),
-      free = r * 1.42 + long + 5; // the way stops before the rays
-    nap = napSun(p[0], p[1], n.nap, r, long, key + "s");
-    all.forEach(q => (q.off = Math.hypot(q[0] - p[0], q[1] - p[1]) < free));
-  }
-  const runs = [[]];
-  all.forEach(q => (q.off ? runs.push([]) : runs[runs.length - 1].push(q)));
   return (
     "<defs>" +
-    upDownColour(key, h, [
-      [h - high, NAP_GOLD, 0.16],
-      [h, NAP_GOLD, 0],
+    upDownColour(key, full, [
+      [0, NAP_GOLD],
+      [full * 0.12, "#f3cf9a"],
+      [full * 0.34, "#62c9f2"],
+      [full * 0.66, "#4f86ff"],
+      [full, "#9a63ff"],
     ]) +
-    '</defs><path d="' +
-    areaUnder(all, base) +
-    '" fill="url(#' +
+    '</defs><g fill="none" stroke="url(#' +
     key +
-    ')"/><path d="' +
-    runs
-      .filter(q => q.length > 1)
-      .map(q => smoothLine(q))
-      .join("") +
-    '" fill="none" stroke="rgba(255,224,160,.5)" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="1 5"/>' +
-    nap
+    ')" stroke-linecap="round">' +
+    lines +
+    "</g>"
   );
 }
-const NAP_HOURS = () =>
-  threeTimes(...[NAP_FROM, (NAP_FROM + NAP_TO) / 2, NAP_TO].map(h => hourClock(h)[0].replace(":00", "") + " " + hourClock(h)[1]));
+// a soft line through points that stand close together, in as few letters as there are
+function smoothRun(P) {
+  let d = "M" + twoDigits(P[0][0]) + " " + twoDigits(P[0][1]);
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[i - 1] || P[i],
+      b = P[i],
+      c = P[i + 1],
+      e = P[i + 2] || c;
+    d +=
+      (i ? "S" : "C" + twoDigits(b[0] + (c[0] - a[0]) / 6) + " " + twoDigits(b[1] + (c[1] - a[1]) / 6) + " ") +
+      [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(twoDigits).join(" ");
+  }
+  return d;
+}
+const napClocks = n => threeTimes(...[0, n.nap / 2, n.nap].map(m => minuteClock(n.napAt * 60 + m)));
 const napCard = d => {
   const r = bandDay(d);
   if (!napOf(r)) return "";
@@ -97,12 +81,7 @@ const napCard = d => {
     "Nap",
     hoursMinutesHtml(napOf(r)),
     "",
-    '<p class="h-two">' +
-      napTimes(r.night) +
-      '</p><div class="h-in h-sun">' +
-      graphSvg(w, 126, napSky(r.night, w, 126, "hnc")) +
-      NAP_HOURS() +
-      "</div>"
+    '<div class="h-in h-dip">' + graphSvg(w, 206, napField(w, 206, 34, napDepth(napOf(r)), "hnc", 16)) + napClocks(r.night) + "</div>"
   );
 };
 // the naps of some days: how many, and how long together
@@ -130,16 +109,18 @@ addHealthPage("nap", {
     const n = bandDay(d).night,
       m = napOf(bandDay(d)),
       w = pageGraphWidth(),
-      before = napsIn(daysBefore(d, 28));
+      before = napsIn(daysBefore(d, 28)),
+      field = graphSvg(w, m ? 300 : 170, napField(w, 300, 44, napDepth(m), "hnp", 16));
+    // the finger reads the clock and how long he was asleep by then
+    if (m)
+      healthGlides.napD = {
+        xs: [...Array(m + 1)].map((_, i) => i / m),
+        head: i => headOf(minuteClock(n.napAt * 60 + i), hoursMinutesHtml(i)),
+      };
     return {
       label: m ? napTimes(n) : dayName(d),
       value: m ? hoursMinutesHtml(m) : "No nap",
-      html:
-        '<div class="h-plot h-whole">' +
-        graphSvg(w, 230, napSky(m ? n : null, w, 230, "hnp")) +
-        NAP_HOURS() +
-        (m ? '<p class="h-each">One ray is one minute</p>' : "") +
-        "</div>",
+      html: '<div class="h-plot h-whole h-dip">' + (m ? glideBox("napD", field) + napClocks(n) : field) + "</div>",
       below:
         simpleRows([
           m && n.asleep != null && ["Together with the night", hoursMinutesHtml(n.asleep + m)],
@@ -147,12 +128,11 @@ addHealthPage("nap", {
         ]) + napRows(before.L.slice().reverse().slice(0, 6)),
     };
   },
-  // a sun for every day with a nap. The other days are only a small ring
+  // a dip for every day with a nap. On the other days the lines stay level
   range(r) {
     const long = r === "6M" || r === "Y",
       G = (long ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r)).g,
       all = napsIn(G.flat()),
-      each = long ? 10 : 1, // minutes in a ray
       beside = ds => {
         const N = napsIn(ds);
         return N.L.length ? ["Naps", String(N.L.length)] : null;
@@ -162,17 +142,8 @@ addHealthPage("nap", {
         show: v => (v ? hoursMinutesHtml(v) : "No nap"),
         cells: { W: 74, M: 44, "6M": 104, Y: 76 },
         cell(ds, v, w, h, key) {
-          const N = napsIn(ds),
-            s = Math.min(w, h) / 2;
-          return N.min
-            ? napSun(w / 2, h / 2, Math.max(4, Math.round(N.min / each)), s * 0.3, s * 0.5, key)
-            : '<circle cx="' +
-                twoDigits(w / 2) +
-                '" cy="' +
-                twoDigits(h / 2) +
-                '" r="' +
-                twoDigits(s * 0.16) +
-                '" fill="none" stroke="rgba(235,235,245,.3)"/>';
+          const N = napsIn(ds);
+          return napField(w, h, 6, napDepth(N.L.length ? N.min / (long ? N.L.length : 1) : 0), key);
         },
       }),
       G2 = healthGlides["nap" + r];
@@ -185,10 +156,6 @@ addHealthPage("nap", {
       label: napCount(all.L.length),
       value: all.L.length ? hoursMinutesHtml(all.min) : "No nap",
       side: all.L.length > 1 ? ["Usual nap", hoursMinutesHtml(all.min / all.L.length)] : null,
-      html: M.html.replace(
-        /<\/div>$/,
-        all.L.length ? '<p class="h-each">One ray is ' + (each === 1 ? "one minute" : each + " minutes") + "</p></div>" : "</div>"
-      ),
       below: long
         ? pieceRows(
             "nap",

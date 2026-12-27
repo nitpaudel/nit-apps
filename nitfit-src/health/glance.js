@@ -8,88 +8,119 @@ const STAGE_WORD = { deep: "Deep", light: "Light", rem: "Dream", awake: "Awake" 
 // which days stand next to each other
 const glanceDays = t => (t === 2 ? daysBefore(TODAY, 7) : [shiftDay(TODAY, -t)]);
 
+// how deep each stage is, 0 is awake and 1 the deepest, and the colours on the way down
+const SLEEP_DEEP = { awake: 0, rem: 0.36, light: 0.68, deep: 1 };
+const SLEEP_LIGHT = [
+  [0, "#ffdf7a"],
+  [0.12, "#ffdf7a"],
+  [0.36, "#52d3f5"],
+  [0.68, "#4f8dff"],
+  [1, "#8a5cff"],
+];
+// how deep he was at a minute of a day. next: the night after it, that can begin before midnight
+function sleepDepth(r, m, next) {
+  const n = r && r.night,
+    at = (q, t) => {
+      if (!q || q.bed == null || t < 0 || t > (q.up - q.bed) * 60) return null;
+      const s = q.seg && q.seg.filter(z => z[1] <= t).pop();
+      return q.seg ? (s ? SLEEP_DEEP[s[0]] : 0.1) : SLEEP_DEEP.light;
+    };
+  let v = n && n.bed != null ? at(n, m - (n.bed - 24) * 60) : null;
+  if (v == null && n && n.nap && n.napAt != null && m >= n.napAt * 60 && m <= n.napAt * 60 + n.nap) v = 0.62;
+  if (v == null && next && next.bed != null) v = at(next, m - next.bed * 60);
+  return v || 0;
+}
+// numbers in a row, each mixed with its neighbours. wide: how far they reach
+const softened = (V, wide) => {
+  const n = Math.ceil(wide * 3);
+  return V.map((_, i) => {
+    let sum = 0,
+      all = 0;
+    for (let j = -n; j <= n; j++) {
+      const g = Math.exp((-j * j) / (2 * wide * wide));
+      sum += V[between(i + j, 0, V.length - 1)] * g;
+      all += g;
+    }
+    return sum / all;
+  });
+};
+
 // One strip is { name, colour, high, draw(G) }. G: { R: the days with their numbers (null: none), X(day, minute): where that is, one: a
 // single day, live: it is today, w, key }. draw gives { value, svg, at(day, minute): the number under a finger }
 const GLANCE_STRIPS = [
   {
-    // every sleep is one soft bar, as long as it was, in the colours of its stages. A nap is a small golden one
+    // One day: a single line that is up in the light while he is awake and dives as deep as his sleep was. A week is too narrow for that, there
+    // every night hangs down from the light as thin rays, as deep as it was long
     name: "Sleep",
     colour: "#8f9bff",
-    high: 78,
-    draw({ R, X, one, w, key, next }) {
-      const mid = this.high / 2,
-        thick = one ? 26 : 13;
-      let svg = "",
-        count = 0;
-      // high: a week is too narrow for the stages, there a longer sleep is a higher bar
-      const bar = (a, b, stops, high) => {
-        const id = key + "p" + count++,
-          x0 = Math.max(0, a),
-          wide = high ? thick : Math.max(Math.min(w, b) - x0, 15),
-          h = high || thick,
-          x = high ? (x0 + b - thick) / 2 : x0;
+    high: 100,
+    draw({ R, X, one, live, now, w, key, next }) {
+      const h = this.high,
+        y = deep => 8 + deep * (h - 16),
+        end = X(R.length - 1, live ? now : 1440),
+        stops = SLEEP_LIGHT.map(q => [y(q[0]), q[1]]),
+        value = hoursMinutesHtml(meanOf(R.filter(r => r && r.night && r.night.asleep != null).map(r => r.night.asleep)));
+      let svg = "<defs>" + upDownColour(key, h, stops);
+      if (!R.some(r => r && r.night && r.night.bed != null)) return { value: "", svg: "", at: () => "" };
+      if (one) {
+        const last = live ? now : 1440,
+          D = [...Array(Math.floor(last / 6) + 1)].map((_, i) => sleepDepth(R[0], i * 6, next)),
+          P = softened(D, 2.1)
+            .map((v, i) => [X(0, i * 6), y(Math.min(1, v * 1.08))])
+            .filter((_, i) => i % 2 === 0 || i === D.length - 1);
+        P[P.length - 1][0] = end;
         svg +=
-          '<linearGradient id="' +
-          id +
-          '" gradientUnits="userSpaceOnUse" x1="' +
-          (high ? 0 : twoDigits(a)) +
-          '" y1="' +
-          (high ? twoDigits(mid - h / 2) : 0) +
-          '" x2="' +
-          (high ? 0 : twoDigits(Math.max(b, a + 1))) +
-          '" y2="' +
-          (high ? twoDigits(mid + h / 2) : 0) +
-          '">' +
-          stops.map(q => '<stop offset="' + twoDigits(q[0] * 100) + '%" stop-color="' + q[1] + '"/>').join("") +
-          '</linearGradient><rect x="' +
-          twoDigits(x) +
-          '" y="' +
-          twoDigits(mid - h / 2) +
-          '" width="' +
-          twoDigits(wide) +
-          '" height="' +
-          twoDigits(h) +
-          '" rx="' +
-          twoDigits(Math.min(wide, h) / 2) +
-          '" fill="url(#' +
-          id +
-          ')"/>';
-      };
-      // from: where the night starts on this day, in minutes
-      const night = (i, n, from) => {
-        const long = (n.up - n.bed) * 60;
-        if (one && n.seg)
-          bar(
-            X(i, from),
-            X(i, from + long),
-            n.seg.filter(q => q[2] > 5).map(q => [(q[1] + q[2] / 2) / long, stageColour(q[0])])
-          );
-        else
-          bar(
-            X(i, from),
-            X(i, from + long),
-            [
-              [0, "#52d3f5"],
-              [0.5, "#4f8dff"],
-              [1, "#7a5cff"],
-            ],
-            one ? 0 : between(((n.asleep || long) - 240) / 5, 16, 62)
-          );
-      };
-      R.forEach((r, i) => {
-        const n = r && r.night;
-        if (!n || n.bed == null) return;
-        night(i, n, (n.bed - 24) * 60);
-        if (one && n.nap && n.napAt != null)
-          bar(X(i, n.napAt * 60), X(i, n.napAt * 60 + n.nap), [
-            [0, "#ffe9a8"],
-            [1, NAP_GOLD],
-          ]);
-      });
-      // in the evening of a past day the next night has already begun
-      if (one && next && next.bed != null && next.bed < 24) night(0, next, next.bed * 60);
+          upDownColour(key + "f", h, [
+            [8, SLEEP_LIGHT[0][1], 0],
+            [h * 0.3, "#52d3f5", 0.1],
+            [h, "#8a5cff", 0.42],
+          ]) +
+          '</defs><path d="' +
+          smoothRun(P) +
+          "L" +
+          twoDigits(end) +
+          " " +
+          y(0) +
+          "L" +
+          twoDigits(P[0][0]) +
+          " " +
+          y(0) +
+          'Z" fill="url(#' +
+          key +
+          'f)"/>' +
+          strokePath(smoothRun(P), "url(#" + key + ")");
+      } else {
+        const L = ["", ""];
+        R.forEach((r, i) => {
+          const n = r && r.night;
+          if (!n || n.bed == null) return;
+          const ray = (x, deep, k) => (L[k % 2] += "M" + twoDigits(x) + " " + y(0) + "V" + twoDigits(y(deep))),
+            hang = (a, b, deep) => {
+              const count = Math.max(1, Math.round((b - a) / 1.9)),
+                gap = (b - a) / count;
+              for (let k = 0; k < count; k++) {
+                const f = count > 1 ? k / (count - 1) : 0.5;
+                ray(a + (k + 0.5) * gap, deep * (0.8 + 0.2 * Math.sin(Math.PI * (0.12 + 0.76 * f))) * (k % 2 ? 0.94 : 1), k);
+              }
+            };
+          hang(Math.max(0.8, X(i, (n.bed - 24) * 60)), X(i, (n.up - 24) * 60), between((n.asleep || (n.up - n.bed) * 60) / 520, 0.2, 1));
+          if (n.nap && n.napAt != null) hang(X(i, n.napAt * 60) - 1, X(i, n.napAt * 60 + n.nap) + 1, 0.12 + 0.3 * Math.min(1, n.nap / 60));
+        });
+        svg +=
+          '</defs><path d="M0 ' +
+          y(0) +
+          "H" +
+          twoDigits(end) +
+          '" stroke="' +
+          SLEEP_LIGHT[0][1] +
+          '" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>' +
+          L.map(
+            (d, k) =>
+              '<path d="' + d + '" stroke="url(#' + key + ')" stroke-width="1.5" stroke-linecap="round" opacity="' + (k ? 0.5 : 1) + '"/>'
+          ).join("");
+      }
       return {
-        value: hoursMinutesHtml(meanOf(R.filter(r => r && r.night && r.night.asleep != null).map(r => r.night.asleep))),
+        value,
         svg,
         at(i, m) {
           const n = R[i] && R[i].night,
@@ -315,7 +346,7 @@ function glancePicture(t) {
   };
   return (
     '<p class="h-mean">' +
-    ["So far", "All day", "Average day"][t] +
+    ["So far", "All day", "Daily average"][t] +
     "</p>" +
     glideBox(
       "glance",

@@ -1386,8 +1386,16 @@ circle.h-spk {
 .n4 .h-three {
   margin-top: 8px;
 }
-.n4 .h-in.h-sun {
-  margin-top: 0;
+/* the field of a nap: it runs over both sides of its card and fades out there */
+.n4 .h-in.h-dip {
+  margin-top: -14px;
+}
+.h-dip .h-g {
+  margin: 0 -16px;
+  padding: 0 16px;
+  box-sizing: content-box;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
 }
 .n4 .h-in.h-air2 {
   margin-top: 6px;
@@ -1397,10 +1405,15 @@ circle.h-spk {
   width: 56px;
   height: 56px;
 }
+/* a week or a month of them fades out at its two ends too */
+.n4 .h-nap .h-plot:not(.h-dip) .h-g {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+}
 .h-c-nap {
-  --g: rgba(230, 170, 60, 0.12);
+  --g: rgba(130, 100, 240, 0.14);
 }
 .n4 .h-nap {
-  --g1: rgba(240, 180, 70, 0.13);
-  --g2: rgba(230, 120, 60, 0.08);
+  --g1: rgba(240, 190, 100, 0.09);
+  --g2: rgba(120, 90, 240, 0.15);
 }

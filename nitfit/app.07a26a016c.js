@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.69";
+const APP_VERSION = "15.70";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -20738,90 +20738,71 @@ return a == null ? "" : bedAndUp({ bed: a, up: bandMean(ds, x => x.night.up) });
 };
 },
 });
-const NAP_GOLD = "#ffcf66",
-NAP_FROM = 6, // the sun comes up and goes down at these hours in the picture
-NAP_TO = 20;
+const NAP_GOLD = "#ffd884";
 const napOf = r => (r.night.nap && r.night.napAt != null ? r.night.nap : 0);
 const napTimes = n => minuteClock(n.napAt * 60) + " to " + minuteClock(n.napAt * 60 + n.nap);
-function napSun(x, y, n, r, long, key) {
-let d = "";
-for (let i = 0; i < n; i++) {
-const a = (i / n) * 2 * Math.PI,
-far = r * 1.42 + long * (i % 2 ? 0.62 : 1);
-d +=
-"M" +
-[x + Math.sin(a) * r * 1.42, y - Math.cos(a) * r * 1.42].map(twoDigits).join(" ") +
-"L" +
-[x + Math.sin(a) * far, y - Math.cos(a) * far].map(twoDigits).join(" ");
+const napDepth = min => (min ? 0.4 + 0.6 * Math.sqrt(between(min / 75, 0, 1)) : 0);
+function napField(w, h, count, deep, key, side) {
+side = side || 0;
+const big = count > 12,
+full = h * 0.52, // how far the lowest line can sink
+room = h - full * deep - 3,
+whole = w + side * 2,
+points = big ? 26 : 14;
+let lines = "";
+for (let k = 0; k < count; k++) {
+const f = count > 1 ? k / (count - 1) : 1,
+y = big ? h * 0.09 + f * (h * 0.33) + f * f * h * 0.05 : 2 + f * Math.min(room, h * 0.4),
+sink = full * deep * Math.pow(Math.sin((f * Math.PI) / 2), 0.8) * Math.min(1, 0.12 + f * 1.1),
+wide = big ? 0.25 + 0.09 * f : 0.3,
+P = [];
+for (let i = 0; i <= points; i++) {
+const t = (i / points) * 2 - 1,
+q = (t - (big ? 0.02 * Math.sin(k * 0.3) : 0)) / wide;
+P.push([w / 2 + (t * whole) / 2, sink * Math.exp(-0.6 * q * q) + (big ? Math.sin(t * 3.2 + k * 0.2) * 1.5 : 0)]);
 }
-return (
-'<radialGradient id="' +
-key +
-'" gradientUnits="userSpaceOnUse" cx="' +
-twoDigits(x) +
-'" cy="' +
+const strong = big ? k % 6 === 1 && k > 1 : k === count - 1;
+lines +=
+'<path transform="translate(0 ' +
 twoDigits(y) +
-'" r="' +
-twoDigits(r * 1.42 + long) +
-'"><stop offset="0" stop-color="#fff3c4"/><stop offset=".45" stop-color="' +
-NAP_GOLD +
-'"/><stop offset="1" stop-color="' +
-NAP_GOLD +
-'" stop-opacity=".25"/></radialGradient><circle cx="' +
-twoDigits(x) +
-'" cy="' +
-twoDigits(y) +
-'" r="' +
-twoDigits(r) +
-'" fill="#ffe08f"/><path d="' +
-d +
-'" stroke="url(#' +
-key +
-')" stroke-width="' +
-(r > 9 ? 1.6 : 1.2) +
-'" stroke-linecap="round" fill="none"/>'
-);
+')" d="' +
+smoothRun(P) +
+'" stroke-width="' +
+(strong ? (big ? 1.7 : 1.5) : 0.85) +
+'" opacity="' +
+twoDigits((big ? Math.pow(f, 0.7) : 0.25 + 0.75 * f) * (strong ? 1 : 0.72)) +
+'"/>';
 }
-function napSky(n, w, h, key) {
-const base = h - 1,
-big = h > 180,
-r = big ? 21 : 12,
-long = big ? 36 : 20,
-high = h - (r * 1.42 + long + 4), // how high the way goes
-at = f => [w / 2 - Math.cos(Math.PI * f) * (w / 2 - 1), base - Math.sin(Math.PI * f) * high],
-way = (a, b, k) => [...Array(k + 1)].map((_, i) => at(a + ((b - a) * i) / k)),
-part = hour => between((hour - NAP_FROM) / (NAP_TO - NAP_FROM), 0.06, 0.94),
-all = way(0, 1, 40);
-let nap = "";
-if (n) {
-const p = at(part(n.napAt + n.nap / 120)),
-free = r * 1.42 + long + 5; // the way stops before the rays
-nap = napSun(p[0], p[1], n.nap, r, long, key + "s");
-all.forEach(q => (q.off = Math.hypot(q[0] - p[0], q[1] - p[1]) < free));
-}
-const runs = [[]];
-all.forEach(q => (q.off ? runs.push([]) : runs[runs.length - 1].push(q)));
 return (
 "<defs>" +
-upDownColour(key, h, [
-[h - high, NAP_GOLD, 0.16],
-[h, NAP_GOLD, 0],
+upDownColour(key, full, [
+[0, NAP_GOLD],
+[full * 0.12, "#f3cf9a"],
+[full * 0.34, "#62c9f2"],
+[full * 0.66, "#4f86ff"],
+[full, "#9a63ff"],
 ]) +
-'</defs><path d="' +
-areaUnder(all, base) +
-'" fill="url(#' +
+'</defs><g fill="none" stroke="url(#' +
 key +
-')"/><path d="' +
-runs
-.filter(q => q.length > 1)
-.map(q => smoothLine(q))
-.join("") +
-'" fill="none" stroke="rgba(255,224,160,.5)" stroke-width="1.25" stroke-linecap="round" stroke-dasharray="1 5"/>' +
-nap
+')" stroke-linecap="round">' +
+lines +
+"</g>"
 );
 }
-const NAP_HOURS = () =>
-threeTimes(...[NAP_FROM, (NAP_FROM + NAP_TO) / 2, NAP_TO].map(h => hourClock(h)[0].replace(":00", "") + " " + hourClock(h)[1]));
+function smoothRun(P) {
+let d = "M" + twoDigits(P[0][0]) + " " + twoDigits(P[0][1]);
+for (let i = 0; i < P.length - 1; i++) {
+const a = P[i - 1] || P[i],
+b = P[i],
+c = P[i + 1],
+e = P[i + 2] || c;
+d +=
+(i ? "S" : "C" + twoDigits(b[0] + (c[0] - a[0]) / 6) + " " + twoDigits(b[1] + (c[1] - a[1]) / 6) + " ") +
+[c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(twoDigits).join(" ");
+}
+return d;
+}
+const napClocks = n => threeTimes(...[0, n.nap / 2, n.nap].map(m => minuteClock(n.napAt * 60 + m)));
 const napCard = d => {
 const r = bandDay(d);
 if (!napOf(r)) return "";
@@ -20831,12 +20812,7 @@ return healthCard(
 "Nap",
 hoursMinutesHtml(napOf(r)),
 "",
-'<p class="h-two">' +
-napTimes(r.night) +
-'</p><div class="h-in h-sun">' +
-graphSvg(w, 126, napSky(r.night, w, 126, "hnc")) +
-NAP_HOURS() +
-"</div>"
+'<div class="h-in h-dip">' + graphSvg(w, 206, napField(w, 206, 34, napDepth(napOf(r)), "hnc", 16)) + napClocks(r.night) + "</div>"
 );
 };
 const napsIn = ds => {
@@ -20863,16 +20839,17 @@ day(d) {
 const n = bandDay(d).night,
 m = napOf(bandDay(d)),
 w = pageGraphWidth(),
-before = napsIn(daysBefore(d, 28));
+before = napsIn(daysBefore(d, 28)),
+field = graphSvg(w, m ? 300 : 170, napField(w, 300, 44, napDepth(m), "hnp", 16));
+if (m)
+healthGlides.napD = {
+xs: [...Array(m + 1)].map((_, i) => i / m),
+head: i => headOf(minuteClock(n.napAt * 60 + i), hoursMinutesHtml(i)),
+};
 return {
 label: m ? napTimes(n) : dayName(d),
 value: m ? hoursMinutesHtml(m) : "No nap",
-html:
-'<div class="h-plot h-whole">' +
-graphSvg(w, 230, napSky(m ? n : null, w, 230, "hnp")) +
-NAP_HOURS() +
-(m ? '<p class="h-each">One ray is one minute</p>' : "") +
-"</div>",
+html: '<div class="h-plot h-whole h-dip">' + (m ? glideBox("napD", field) + napClocks(n) : field) + "</div>",
 below:
 simpleRows([
 m && n.asleep != null && ["Together with the night", hoursMinutesHtml(n.asleep + m)],
@@ -20884,7 +20861,6 @@ range(r) {
 const long = r === "6M" || r === "Y",
 G = (long ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r)).g,
 all = napsIn(G.flat()),
-each = long ? 10 : 1, // minutes in a ray
 beside = ds => {
 const N = napsIn(ds);
 return N.L.length ? ["Naps", String(N.L.length)] : null;
@@ -20894,17 +20870,8 @@ of: x => napOf(x),
 show: v => (v ? hoursMinutesHtml(v) : "No nap"),
 cells: { W: 74, M: 44, "6M": 104, Y: 76 },
 cell(ds, v, w, h, key) {
-const N = napsIn(ds),
-s = Math.min(w, h) / 2;
-return N.min
-? napSun(w / 2, h / 2, Math.max(4, Math.round(N.min / each)), s * 0.3, s * 0.5, key)
-: '<circle cx="' +
-twoDigits(w / 2) +
-'" cy="' +
-twoDigits(h / 2) +
-'" r="' +
-twoDigits(s * 0.16) +
-'" fill="none" stroke="rgba(235,235,245,.3)"/>';
+const N = napsIn(ds);
+return napField(w, h, 6, napDepth(N.L.length ? N.min / (long ? N.L.length : 1) : 0), key);
 },
 }),
 G2 = healthGlides["nap" + r];
@@ -20917,10 +20884,6 @@ return Object.assign(M, {
 label: napCount(all.L.length),
 value: all.L.length ? hoursMinutesHtml(all.min) : "No nap",
 side: all.L.length > 1 ? ["Usual nap", hoursMinutesHtml(all.min / all.L.length)] : null,
-html: M.html.replace(
-/<\/div>$/,
-all.L.length ? '<p class="h-each">One ray is ' + (each === 1 ? "one minute" : each + " minutes") + "</p></div>" : "</div>"
-),
 below: long
 ? pieceRows(
 "nap",
@@ -24705,82 +24668,111 @@ const GLANCE_SIDE = 78, // the room on the left for the names and the numbers
 GLANCE_EDGE = 17; // and on the right, so the last hour stands right under its own line
 const STAGE_WORD = { deep: "Deep", light: "Light", rem: "Dream", awake: "Awake" };
 const glanceDays = t => (t === 2 ? daysBefore(TODAY, 7) : [shiftDay(TODAY, -t)]);
+const SLEEP_DEEP = { awake: 0, rem: 0.36, light: 0.68, deep: 1 };
+const SLEEP_LIGHT = [
+[0, "#ffdf7a"],
+[0.12, "#ffdf7a"],
+[0.36, "#52d3f5"],
+[0.68, "#4f8dff"],
+[1, "#8a5cff"],
+];
+function sleepDepth(r, m, next) {
+const n = r && r.night,
+at = (q, t) => {
+if (!q || q.bed == null || t < 0 || t > (q.up - q.bed) * 60) return null;
+const s = q.seg && q.seg.filter(z => z[1] <= t).pop();
+return q.seg ? (s ? SLEEP_DEEP[s[0]] : 0.1) : SLEEP_DEEP.light;
+};
+let v = n && n.bed != null ? at(n, m - (n.bed - 24) * 60) : null;
+if (v == null && n && n.nap && n.napAt != null && m >= n.napAt * 60 && m <= n.napAt * 60 + n.nap) v = 0.62;
+if (v == null && next && next.bed != null) v = at(next, m - next.bed * 60);
+return v || 0;
+}
+const softened = (V, wide) => {
+const n = Math.ceil(wide * 3);
+return V.map((_, i) => {
+let sum = 0,
+all = 0;
+for (let j = -n; j <= n; j++) {
+const g = Math.exp((-j * j) / (2 * wide * wide));
+sum += V[between(i + j, 0, V.length - 1)] * g;
+all += g;
+}
+return sum / all;
+});
+};
 const GLANCE_STRIPS = [
 {
 name: "Sleep",
 colour: "#8f9bff",
-high: 78,
-draw({ R, X, one, w, key, next }) {
-const mid = this.high / 2,
-thick = one ? 26 : 13;
-let svg = "",
-count = 0;
-const bar = (a, b, stops, high) => {
-const id = key + "p" + count++,
-x0 = Math.max(0, a),
-wide = high ? thick : Math.max(Math.min(w, b) - x0, 15),
-h = high || thick,
-x = high ? (x0 + b - thick) / 2 : x0;
+high: 100,
+draw({ R, X, one, live, now, w, key, next }) {
+const h = this.high,
+y = deep => 8 + deep * (h - 16),
+end = X(R.length - 1, live ? now : 1440),
+stops = SLEEP_LIGHT.map(q => [y(q[0]), q[1]]),
+value = hoursMinutesHtml(meanOf(R.filter(r => r && r.night && r.night.asleep != null).map(r => r.night.asleep)));
+let svg = "<defs>" + upDownColour(key, h, stops);
+if (!R.some(r => r && r.night && r.night.bed != null)) return { value: "", svg: "", at: () => "" };
+if (one) {
+const last = live ? now : 1440,
+D = [...Array(Math.floor(last / 6) + 1)].map((_, i) => sleepDepth(R[0], i * 6, next)),
+P = softened(D, 2.1)
+.map((v, i) => [X(0, i * 6), y(Math.min(1, v * 1.08))])
+.filter((_, i) => i % 2 === 0 || i === D.length - 1);
+P[P.length - 1][0] = end;
 svg +=
-'<linearGradient id="' +
-id +
-'" gradientUnits="userSpaceOnUse" x1="' +
-(high ? 0 : twoDigits(a)) +
-'" y1="' +
-(high ? twoDigits(mid - h / 2) : 0) +
-'" x2="' +
-(high ? 0 : twoDigits(Math.max(b, a + 1))) +
-'" y2="' +
-(high ? twoDigits(mid + h / 2) : 0) +
-'">' +
-stops.map(q => '<stop offset="' + twoDigits(q[0] * 100) + '%" stop-color="' + q[1] + '"/>').join("") +
-'</linearGradient><rect x="' +
-twoDigits(x) +
-'" y="' +
-twoDigits(mid - h / 2) +
-'" width="' +
-twoDigits(wide) +
-'" height="' +
-twoDigits(h) +
-'" rx="' +
-twoDigits(Math.min(wide, h) / 2) +
-'" fill="url(#' +
-id +
-')"/>';
-};
-const night = (i, n, from) => {
-const long = (n.up - n.bed) * 60;
-if (one && n.seg)
-bar(
-X(i, from),
-X(i, from + long),
-n.seg.filter(q => q[2] > 5).map(q => [(q[1] + q[2] / 2) / long, stageColour(q[0])])
-);
-else
-bar(
-X(i, from),
-X(i, from + long),
-[
-[0, "#52d3f5"],
-[0.5, "#4f8dff"],
-[1, "#7a5cff"],
-],
-one ? 0 : between(((n.asleep || long) - 240) / 5, 16, 62)
-);
-};
+upDownColour(key + "f", h, [
+[8, SLEEP_LIGHT[0][1], 0],
+[h * 0.3, "#52d3f5", 0.1],
+[h, "#8a5cff", 0.42],
+]) +
+'</defs><path d="' +
+smoothRun(P) +
+"L" +
+twoDigits(end) +
+" " +
+y(0) +
+"L" +
+twoDigits(P[0][0]) +
+" " +
+y(0) +
+'Z" fill="url(#' +
+key +
+'f)"/>' +
+strokePath(smoothRun(P), "url(#" + key + ")");
+} else {
+const L = ["", ""];
 R.forEach((r, i) => {
 const n = r && r.night;
 if (!n || n.bed == null) return;
-night(i, n, (n.bed - 24) * 60);
-if (one && n.nap && n.napAt != null)
-bar(X(i, n.napAt * 60), X(i, n.napAt * 60 + n.nap), [
-[0, "#ffe9a8"],
-[1, NAP_GOLD],
-]);
+const ray = (x, deep, k) => (L[k % 2] += "M" + twoDigits(x) + " " + y(0) + "V" + twoDigits(y(deep))),
+hang = (a, b, deep) => {
+const count = Math.max(1, Math.round((b - a) / 1.9)),
+gap = (b - a) / count;
+for (let k = 0; k < count; k++) {
+const f = count > 1 ? k / (count - 1) : 0.5;
+ray(a + (k + 0.5) * gap, deep * (0.8 + 0.2 * Math.sin(Math.PI * (0.12 + 0.76 * f))) * (k % 2 ? 0.94 : 1), k);
+}
+};
+hang(Math.max(0.8, X(i, (n.bed - 24) * 60)), X(i, (n.up - 24) * 60), between((n.asleep || (n.up - n.bed) * 60) / 520, 0.2, 1));
+if (n.nap && n.napAt != null) hang(X(i, n.napAt * 60) - 1, X(i, n.napAt * 60 + n.nap) + 1, 0.12 + 0.3 * Math.min(1, n.nap / 60));
 });
-if (one && next && next.bed != null && next.bed < 24) night(0, next, next.bed * 60);
+svg +=
+'</defs><path d="M0 ' +
+y(0) +
+"H" +
+twoDigits(end) +
+'" stroke="' +
+SLEEP_LIGHT[0][1] +
+'" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>' +
+L.map(
+(d, k) =>
+'<path d="' + d + '" stroke="url(#' + key + ')" stroke-width="1.5" stroke-linecap="round" opacity="' + (k ? 0.5 : 1) + '"/>'
+).join("");
+}
 return {
-value: hoursMinutesHtml(meanOf(R.filter(r => r && r.night && r.night.asleep != null).map(r => r.night.asleep))),
+value,
 svg,
 at(i, m) {
 const n = R[i] && R[i].night,
@@ -25001,7 +24993,7 @@ twoDigits(between(GLANCE_SIDE + ((i + 0.5) / n) * w, GLANCE_SIDE + 30, GLANCE_SI
 };
 return (
 '<p class="h-mean">' +
-["So far", "All day", "Average day"][t] +
+["So far", "All day", "Daily average"][t] +
 "</p>" +
 glideBox(
 "glance",
