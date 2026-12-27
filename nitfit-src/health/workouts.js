@@ -38,36 +38,60 @@ const kindTimes = L =>
     .filter(x => x[1]);
 // the dots of the usual line, for the word that says what it is
 const USUAL_DOTS = '<svg class="h-dots" viewBox="0 0 20 8" aria-hidden="true"><path class="h-usual" d="M1 4H19"/></svg>';
+// with only one kind it would say the big number again, so then there is nothing
 const kindWords = (L, usual) =>
-  '<div class="h-st h-kinds">' +
-  kindTimes(L)
-    .map(x => '<div><span style="color:' + kindColour(x[0]) + '">' + x[0] + "</span><b>" + hoursMinutesHtml(x[1]) + "</b></div>")
-    .join("") +
-  (usual ? '<div><span class="h-quiet">' + USUAL_DOTS + "Usual</span><b>" + hoursMinutesHtml(usual) + "</b></div>" : "") +
-  "</div>";
+  kindTimes(L).length < 2 && !usual
+    ? ""
+    : '<div class="h-st h-kinds">' +
+      kindTimes(L)
+        .map(x => '<div><span style="color:' + kindColour(x[0]) + '">' + x[0] + "</span><b>" + hoursMinutesHtml(x[1]) + "</b></div>")
+        .join("") +
+      (usual ? '<div><span class="h-quiet">' + USUAL_DOTS + "Usual</span><b>" + hoursMinutesHtml(usual) + "</b></div>" : "") +
+      "</div>";
 
+// when each set of a workout was done, in minutes from its start, in the order of his log. Sets he ticked in the same minute, all at the end,
+// were done before it: they get the free time up to that tick, one after the other. Only worked out, nothing in the log changes
+function setMinutes(sid, from) {
+  const L = sessionSets(sid)
+    .map(q => ({ id: q.exId, t: Date.parse(q.ts) / 60000 - from }))
+    .filter(q => q.t >= 0)
+    .sort((a, b) => a.t - b.t);
+  let last = 0;
+  for (let i = 0; i < L.length;) {
+    let n = i + 1;
+    while (n < L.length && L[n].t - L[i].t < 0.6) n++;
+    const end = L[n - 1].t,
+      step = Math.min(2.4, Math.max(0, end - last) / (n - i));
+    for (let k = i; k < n; k++) L[k].m = n - i === 1 ? L[k].t : end - (n - 1 - k) * step;
+    last = end;
+    i = n;
+  }
+  return L;
+}
 // what he did in it, from his own log: his exercises in their order, each with its sets, the minutes it ran and the heart in them.
 // Only read, and only for lifting on a day he logged
 function exercisesIn(x) {
   const W = x.w;
   if (W.kind !== "Strength" || !W.heart) return [];
-  const G = {};
+  const G = {},
+    day = dateOf(x.d).getTime() / 60000,
+    H = m => W.heart[between(Math.round(m), 0, W.heart.length - 1)];
   sessionsOn([x.d]).forEach(s =>
-    sessionSets(s.id).forEach(q => {
-      const t = new Date(q.ts),
-        m = t.getHours() * 60 + t.getMinutes() - W.at;
-      if (!(m >= 0 && m <= W.min + 1)) return;
-      const g = G[q.exId] || (G[q.exId] = { name: exerciseName(q.exId), a: m, b: m, sets: 0 });
-      g.a = Math.min(g.a, m);
-      g.b = Math.max(g.b, m);
+    setMinutes(s.id, day + W.at).forEach(q => {
+      if (q.m > W.min + 1) return;
+      const g = G[q.id] || (G[q.id] = { name: exerciseName(q.id), a: q.m, b: q.m, sets: 0, top: 0 });
+      g.a = Math.min(g.a, q.m);
+      g.b = Math.max(g.b, q.m);
+      g.top = Math.max(g.top, H(q.m), H(q.m + 0.5));
       g.sets++;
     })
   );
   return Object.values(G)
     .sort((a, b) => a.a - b.a)
     .map(g => {
-      const heart = W.heart.slice(Math.max(0, g.a - 2), g.b + 3);
-      return heart.length > 1 ? Object.assign(g, { heart, top: Math.max(...heart) }) : null;
+      // from just before its first set to just after its last one, so the next exercise is not in it
+      const heart = W.heart.slice(Math.max(0, Math.round(g.a - 1)), Math.round(g.b) + 2);
+      return heart.length > 1 ? Object.assign(g, { heart }) : null;
     })
     .filter(Boolean);
 }
@@ -357,7 +381,7 @@ const wosCard = d => {
     "wos",
     "Workouts",
     hoursMinutesHtml(W.min),
-    W.kind,
+    workoutName(x),
     '<div class="h-in">' +
       graphSvg(
         w,

@@ -272,16 +272,36 @@ function exampleNight(d) {
   return lazyField(N, "oxLow", () => Math.min(...N.curves.ox));
 }
 
+// how much a set of an exercise takes out of the heart, 0 to 1: a squat a lot, a curl a little, the neck hardly anything
+const HARD_ON_HEART = {
+  Quads: 1,
+  Glutes: 0.95,
+  Hamstrings: 0.9,
+  "Lower back": 0.9,
+  Lats: 0.8,
+  "Upper back": 0.8,
+  Chest: 0.72,
+  Shoulders: 0.7,
+  Core: 0.45,
+  Calves: 0.42,
+  Traps: 0.4,
+  "Side delts": 0.38,
+  "Rear delts": 0.36,
+  Triceps: 0.36,
+  Biceps: 0.34,
+  Forearms: 0.22,
+  Neck: 0.14,
+};
+const heartOfSet = id => {
+  const x = getEx(id) || {};
+  return (HARD_ON_HEART[x.m] || 0.5) * (x.kind === "c" || !HARD_ON_HEART[x.m] || HARD_ON_HEART[x.m] < 0.5 ? 1 : 0.68); // one joint takes less
+};
 // the heart in a workout, minute by minute: lifting goes up in a set and down in the rest, a run climbs and stays
 function exampleWorkoutHeart(R, W) {
   const L = [],
     // when he did his sets, in minutes from the start: after each one the heart is highest
-    sets = W.sid
-      ? sessionSets(W.sid)
-          .map(q => Date.parse(q.ts) / 60000 - W.from)
-          .filter(m => m >= 0 && m <= W.min)
-      : [],
-    tops = sets.map(() => 24 + R() * 34);
+    sets = W.sid ? setMinutes(W.sid, W.from).filter(q => q.m <= W.min) : [],
+    tops = sets.map(q => 9 + heartOfSet(q.id) * 46 + (R() - 0.3) * 7);
   let set = 0,
     peak = 0,
     a = 0;
@@ -289,8 +309,8 @@ function exampleWorkoutHeart(R, W) {
     const warm = Math.min(1, 0.45 + m / 12);
     a = a * 0.6 + (R() - 0.5) * 4;
     if (sets.length > 2) {
-      const up = Math.max(...sets.map((q, i) => tops[i] * (m < q ? Math.exp(-(q - m) / 0.7) : Math.exp(-(m - q) / 2.1))));
-      L.push(Math.round(94 + (W.avg - 106) * warm + up * warm * 1.1 + a));
+      const up = Math.max(...sets.map((q, i) => tops[i] * (m < q.m ? Math.exp(-(q.m - m) / 0.7) : Math.exp(-(m - q.m) / 1.9))));
+      L.push(Math.round(97 + (W.avg - 106) * warm + up * (0.7 + 0.3 * warm) + a * 0.7));
       continue;
     }
     if (W.kind === "Strength") {

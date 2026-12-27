@@ -18543,14 +18543,33 @@ breaks: R() < 0.76 - rough * 0.3 ? 1 : R() < 0.8 ? 2 : 3, // changes in breathin
 lazyField(N, "curves", () => exampleNightCurves(R, N));
 return lazyField(N, "oxLow", () => Math.min(...N.curves.ox));
 }
+const HARD_ON_HEART = {
+Quads: 1,
+Glutes: 0.95,
+Hamstrings: 0.9,
+"Lower back": 0.9,
+Lats: 0.8,
+"Upper back": 0.8,
+Chest: 0.72,
+Shoulders: 0.7,
+Core: 0.45,
+Calves: 0.42,
+Traps: 0.4,
+"Side delts": 0.38,
+"Rear delts": 0.36,
+Triceps: 0.36,
+Biceps: 0.34,
+Forearms: 0.22,
+Neck: 0.14,
+};
+const heartOfSet = id => {
+const x = getEx(id) || {};
+return (HARD_ON_HEART[x.m] || 0.5) * (x.kind === "c" || !HARD_ON_HEART[x.m] || HARD_ON_HEART[x.m] < 0.5 ? 1 : 0.68); // one joint takes less
+};
 function exampleWorkoutHeart(R, W) {
 const L = [],
-sets = W.sid
-? sessionSets(W.sid)
-.map(q => Date.parse(q.ts) / 60000 - W.from)
-.filter(m => m >= 0 && m <= W.min)
-: [],
-tops = sets.map(() => 24 + R() * 34);
+sets = W.sid ? setMinutes(W.sid, W.from).filter(q => q.m <= W.min) : [],
+tops = sets.map(q => 9 + heartOfSet(q.id) * 46 + (R() - 0.3) * 7);
 let set = 0,
 peak = 0,
 a = 0;
@@ -18558,8 +18577,8 @@ for (let m = 0; m < W.min; m++) {
 const warm = Math.min(1, 0.45 + m / 12);
 a = a * 0.6 + (R() - 0.5) * 4;
 if (sets.length > 2) {
-const up = Math.max(...sets.map((q, i) => tops[i] * (m < q ? Math.exp(-(q - m) / 0.7) : Math.exp(-(m - q) / 2.1))));
-L.push(Math.round(94 + (W.avg - 106) * warm + up * warm * 1.1 + a));
+const up = Math.max(...sets.map((q, i) => tops[i] * (m < q.m ? Math.exp(-(q.m - m) / 0.7) : Math.exp(-(m - q.m) / 1.9))));
+L.push(Math.round(97 + (W.avg - 106) * warm + up * (0.7 + 0.3 * warm) + a * 0.7));
 continue;
 }
 if (W.kind === "Strength") {
@@ -24321,32 +24340,52 @@ Object.keys(KIND_COLOURS)
 .filter(x => x[1]);
 const USUAL_DOTS = '<svg class="h-dots" viewBox="0 0 20 8" aria-hidden="true"><path class="h-usual" d="M1 4H19"/></svg>';
 const kindWords = (L, usual) =>
-'<div class="h-st h-kinds">' +
+kindTimes(L).length < 2 && !usual
+? ""
+: '<div class="h-st h-kinds">' +
 kindTimes(L)
 .map(x => '<div><span style="color:' + kindColour(x[0]) + '">' + x[0] + "</span><b>" + hoursMinutesHtml(x[1]) + "</b></div>")
 .join("") +
 (usual ? '<div><span class="h-quiet">' + USUAL_DOTS + "Usual</span><b>" + hoursMinutesHtml(usual) + "</b></div>" : "") +
 "</div>";
+function setMinutes(sid, from) {
+const L = sessionSets(sid)
+.map(q => ({ id: q.exId, t: Date.parse(q.ts) / 60000 - from }))
+.filter(q => q.t >= 0)
+.sort((a, b) => a.t - b.t);
+let last = 0;
+for (let i = 0; i < L.length;) {
+let n = i + 1;
+while (n < L.length && L[n].t - L[i].t < 0.6) n++;
+const end = L[n - 1].t,
+step = Math.min(2.4, Math.max(0, end - last) / (n - i));
+for (let k = i; k < n; k++) L[k].m = n - i === 1 ? L[k].t : end - (n - 1 - k) * step;
+last = end;
+i = n;
+}
+return L;
+}
 function exercisesIn(x) {
 const W = x.w;
 if (W.kind !== "Strength" || !W.heart) return [];
-const G = {};
+const G = {},
+day = dateOf(x.d).getTime() / 60000,
+H = m => W.heart[between(Math.round(m), 0, W.heart.length - 1)];
 sessionsOn([x.d]).forEach(s =>
-sessionSets(s.id).forEach(q => {
-const t = new Date(q.ts),
-m = t.getHours() * 60 + t.getMinutes() - W.at;
-if (!(m >= 0 && m <= W.min + 1)) return;
-const g = G[q.exId] || (G[q.exId] = { name: exerciseName(q.exId), a: m, b: m, sets: 0 });
-g.a = Math.min(g.a, m);
-g.b = Math.max(g.b, m);
+setMinutes(s.id, day + W.at).forEach(q => {
+if (q.m > W.min + 1) return;
+const g = G[q.id] || (G[q.id] = { name: exerciseName(q.id), a: q.m, b: q.m, sets: 0, top: 0 });
+g.a = Math.min(g.a, q.m);
+g.b = Math.max(g.b, q.m);
+g.top = Math.max(g.top, H(q.m), H(q.m + 0.5));
 g.sets++;
 })
 );
 return Object.values(G)
 .sort((a, b) => a.a - b.a)
 .map(g => {
-const heart = W.heart.slice(Math.max(0, g.a - 2), g.b + 3);
-return heart.length > 1 ? Object.assign(g, { heart, top: Math.max(...heart) }) : null;
+const heart = W.heart.slice(Math.max(0, Math.round(g.a - 1)), Math.round(g.b) + 2);
+return heart.length > 1 ? Object.assign(g, { heart }) : null;
 })
 .filter(Boolean);
 }
@@ -24624,7 +24663,7 @@ return healthCard(
 "wos",
 "Workouts",
 hoursMinutesHtml(W.min),
-W.kind,
+workoutName(x),
 '<div class="h-in">' +
 graphSvg(
 w,
