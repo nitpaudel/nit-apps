@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.66";
+const APP_VERSION = "15.67";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -22259,8 +22259,8 @@ const hammockWords = (L, X) =>
 L.map((p, i) => {
 const wide = X(p.b) - X(p.a),
 m = plainMinutes((p.b - p.a) * 15),
-t = wide > 104 ? m + " sitting" : m;
-return p.sat && p.b - p.a > 2 && wide > t.length * 7 + 16
+t = [m + " sitting", m].find(x => wide > x.length * 7 + 16);
+return p.sat && p.b - p.a > 2 && t
 ? '<text class="h-tl h-in-it" data-i="' + i + '" x="' + twoDigits((X(p.a) + X(p.b)) / 2) + '" y="29">' + t + "</text>"
 : "";
 }).join("");

@@ -110,8 +110,8 @@ const hammockWords = (L, X) =>
   L.map((p, i) => {
     const wide = X(p.b) - X(p.a),
       m = plainMinutes((p.b - p.a) * 15),
-      t = wide > 104 ? m + " sitting" : m;
-    return p.sat && p.b - p.a > 2 && wide > t.length * 7 + 16
+      t = [m + " sitting", m].find(x => wide > x.length * 7 + 16);
+    return p.sat && p.b - p.a > 2 && t
       ? '<text class="h-tl h-in-it" data-i="' + i + '" x="' + twoDigits((X(p.a) + X(p.b)) / 2) + '" y="29">' + t + "</text>"
       : "";
   }).join("");
