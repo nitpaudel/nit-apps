@@ -1457,7 +1457,7 @@ circle.h-spk {
 }
 /* at the end of Summary, only when a card is hidden: their names, a tap brings one back */
 .n4 .h-hidden:not(:empty) {
-  margin: 34px 20px 0;
+  margin: 34px 20px 44px;
 }
 .h-hidden p {
   margin: 0 0 12px;

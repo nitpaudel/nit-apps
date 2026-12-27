@@ -24106,14 +24106,22 @@ exact
 return S;
 }
 function strainRing(r, size) {
-const S = strainShares(r);
+const L = strainShares(r)
+.map((v, i) => ({ part: v / 100, i }))
+.filter(x => x.part > 0.004),
+longest = L.reduce((a, x) => (x.part > a.part ? x : a), { part: 0 });
+L.forEach(x => {
+const lend = Math.min(0.1 - x.part, longest.part - 0.2);
+if (x === longest || lend <= 0) return;
+x.part += lend;
+longest.part -= lend;
+});
 let from = 0;
-const arcs = STRAIN_PARTS.map((p, i) => {
-const part = S[i] / 100,
-a = from;
-from += part;
-return [a, part, i];
-}).filter(x => x[1] > 0.004);
+const arcs = L.map(x => {
+const a = from;
+from += x.part;
+return [a, x.part, x.i];
+});
 return (
 '<div class="h-lap" data-size="' +
 size +
