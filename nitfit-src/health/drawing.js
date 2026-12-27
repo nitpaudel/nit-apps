@@ -269,7 +269,17 @@ document.addEventListener("pointerdown", e => {
   if (held && held !== box && !(e.target.closest && e.target.closest(".n4-seg"))) showHealthPoint(held, null);
   if (!box || e.button > 0 || healthGlide || !healthGlides[box.dataset.g]) return;
   const i = healthPointAt(box, e.clientX, e.clientY);
-  healthGlide = { id: e.pointerId, box, i, i0: i, dx: 0, x: e.clientX, t: Date.now(), was: box.classList.contains("on") ? box.__i : null };
+  healthGlide = {
+    id: e.pointerId,
+    box,
+    i,
+    i0: i,
+    dx: 0,
+    x: e.clientX,
+    y: e.clientY,
+    t: Date.now(),
+    was: box.classList.contains("on") ? box.__i : null,
+  };
   showHealthPoint(box, i);
   flowOf(box);
 });
@@ -296,6 +306,20 @@ const endHealthGlide = e => {
   const keep = e.type === "pointerup" && !G.moved && Date.now() - G.t < 350 && G.was !== G.i;
   G.box.__i = keep ? G.i : null;
   if (!keep) showHealthPoint(G.box, null);
+};
+// A finger on a graph reads it: once it goes sideways, rests a moment or starts on a part that is only there to be read (hold), the page under
+// it stands still until he lets go. A quick push up or down is still a scroll
+const glideHolds = t => {
+  const G = healthGlide;
+  if (!G || !G.box.isConnected) return false;
+  if (!G.locked) {
+    const dx = Math.abs(t.clientX - G.x),
+      dy = Math.abs(t.clientY - G.y),
+      W = healthGlides[G.box.dataset.g],
+      r = G.box.getBoundingClientRect();
+    G.locked = Date.now() - G.t > 130 || dx > dy * 0.55 || !!(W && W.hold && W.hold(G.x - r.left, G.y - r.top));
+  }
+  return G.locked;
 };
 document.addEventListener("pointerup", endHealthGlide);
 document.addEventListener("pointercancel", endHealthGlide);
@@ -481,8 +505,12 @@ function healthNeighbour(n) {
   const r = graphState(PAGE.kind).r,
     at = periodAt(r);
   if (r === "D") {
-    const d = shiftDay(PAGE.day || newestBandDay(), n);
-    return bandDay(d) ? { day: d } : null;
+    // over days on which he didn't wear the band
+    for (let i = 1; i < 9; i++) {
+      const d = shiftDay(PAGE.day || newestBandDay(), n * i);
+      if (bandDay(d)) return { day: d };
+    }
+    return null;
   }
   if (!at) return null;
   const T = dateOf(at),
@@ -586,7 +614,7 @@ ACT.healthStep = el => healthStep(+el.dataset.n);
 
 // ---------- Swipes ----------
 // From the left edge a page goes back (home/score-page.js). Anywhere else on a page with a step over it, the day follows the finger: to the
-// right is the day before, to the left the next one. A finger on a graph reads it; only a quick flick over it turns the day.
+// right is the day before, to the left the next one. A finger on a graph only reads it, however quick it is.
 let dayDrag = null;
 const EDGE = 24;
 const swipesDays = () => onHealthPage() && !!$("#n4in > .h-day");
@@ -596,8 +624,8 @@ document.addEventListener(
     dayDrag = null;
     const t = e.touches[0],
       on = q => e.target.closest && e.target.closest(q);
-    if (!t || e.touches.length > 1 || t.clientX < EDGE || !swipesDays() || on(".n4-seg,.h-turn,.n4-nav")) return;
-    dayDrag = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0, graph: !!on(".h-gl") };
+    if (!t || e.touches.length > 1 || t.clientX < EDGE || !swipesDays() || on(".n4-seg,.h-turn,.n4-nav,.h-gl")) return;
+    dayDrag = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0 };
   },
   { passive: true }
 );
@@ -606,11 +634,11 @@ document.addEventListener(
   e => {
     const D = dayDrag,
       t = e.touches[0];
+    if (t && healthGlide && e.cancelable && glideHolds(t)) return e.preventDefault();
     if (!D || !t) return;
     const dx = t.clientX - D.x,
       dy = t.clientY - D.y;
     D.dx = dx;
-    if (D.graph) return;
     if (!D.on) {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return (dayDrag = null); // scrolling
       if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
@@ -636,10 +664,6 @@ const endDayDrag = e => {
   dayDrag = null;
   if (!D) return;
   const quick = Date.now() - D.t < 260 && Math.abs(D.dx) > 46;
-  if (D.graph) {
-    if (quick && Math.abs(D.dx) > 64 && e.type === "touchend") healthStep(D.dx > 0 ? -1 : 1, true);
-    return;
-  }
   if (!D.on) return;
   const box = $("#n4in");
   if (D.S && !D.S.none) {
@@ -669,7 +693,14 @@ function addHealthPage(id, P) {
 }
 const healthRange = (id, r, d) => {
   const P = HEALTH_PAGES[id];
-  return Object.assign({ kind: "html", unit: "" }, r === "D" ? P.day(d || newestBandDay()) : P.range(r));
+  return Object.assign(
+    { kind: "html", unit: "" },
+    r !== "D"
+      ? P.range(r)
+      : bandDay(d || newestBandDay())
+        ? P.day(d || newestBandDay())
+        : { label: dayName(d), value: "No numbers", html: "", below: "" }
+  ); // not worn
 };
 // Drawings that live (a mountain he can turn, a ring that runs round) put their start here by the class of their box. They start once
 // they stand on a page

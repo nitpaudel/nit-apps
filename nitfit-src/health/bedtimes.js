@@ -137,9 +137,11 @@ const healthClocks = {};
 const arcUnder = key => {
   const C = healthClocks[key];
   return {
+    // on the arcs a finger never scrolls the page
+    hold: (x, y) => x > C.c - C.first * 0.45 && y < C.c + C.first * 0.6 && Math.hypot(x - C.c, y - C.c) < C.first + 20,
     pick(x, y, G) {
       const f = G
-        ? (G.f0 == null ? (G.f0 = C.at) : G.f0) + G.dx / between((C.c * 1.7) / C.n, 5, 34)
+        ? (G.f0 == null ? (G.f0 = C.at) : G.f0) + G.dx / between((C.c * 1.3) / C.n, 3.5, 26)
         : x < C.c - C.first * 0.35 || y > C.c + C.first * 0.6
           ? (x / (2 * C.c)) * C.n - 0.5 // beside the lines: the old nights are left, the new ones right
           : C.n - 1 - (C.first - Math.hypot(x - C.c, y - C.c)) / C.gap;
@@ -282,6 +284,7 @@ function hourOnFace(d, n, size) {
   const c = size / 2;
   let h = 0; // 0 to 24, in small steps
   return {
+    hold: (x, y) => between(Math.hypot(x - c, y - c), c * 0.42, c) === Math.hypot(x - c, y - c), // along the round of the clock
     pick(x, y) {
       h = ((Math.atan2(x - c, c - y) / (2 * Math.PI)) * 24 + 24) % 24;
       return Math.round(h * 12) % 288;

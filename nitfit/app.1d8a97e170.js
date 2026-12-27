@@ -18296,12 +18296,143 @@ haptic();
 openPage({ kind: "wlog", id: el.dataset.id });
 };
 const EXAMPLE_DAYS = 400; // how far back they go
+const EXAMPLE_SINCE = "2026-12-27"; // the made-up things that happened once (a week in bed, days without the band) all lie before this day, so nothing moves later
 const slowWave = (n, len, seed) =>
 Math.sin((n / len) * 2 * Math.PI + seed) * 0.32 +
 Math.sin((n / (len * 0.37)) * 2 * Math.PI + seed * 2.3) * 0.24 +
 Math.sin((n / (len * 2.83)) * 2 * Math.PI + seed * 1.7) * 0.4 +
 Math.sin((n / (len * 0.61)) * 2 * Math.PI + seed * 3.1) * 0.2;
-function exampleStages(R, inBed, fall) {
+let exampleYear = { sig: "", days: {} };
+function loggedWorkouts() {
+const L = {};
+sessionsSorted().forEach(s => {
+const sets = sessionSets(s.id).length;
+if (!sets) return;
+const t = sesTime(s),
+a = new Date(t.a),
+at = a.getHours() * 60 + a.getMinutes(),
+min = Math.max(4, Math.round(t.ms / 60000) + 3); // the first set takes time too
+if (Number.isNaN(at) || (L[s.d] && L[s.d].sets > sets)) return;
+L[s.d] = { at: Math.min(at, 1380), min: Math.min(min, 1435 - Math.min(at, 1380)), sets };
+});
+return L;
+}
+function sickDays(log) {
+const S = {};
+[
+[24, 88, 7, 1],
+[130, 170, 3, 0.55],
+[225, 310, 6, 0.9],
+].forEach(([from, to, long, bad]) => {
+let best = null;
+for (let k = from; k <= to; k++) {
+const n = [...Array(long)].filter((_, i) => log[shiftDay(EXAMPLE_SINCE, -k + i)]).length;
+if (!best || n < best.n) best = { n, k };
+}
+for (let i = 0; i < long + 2; i++)
+S[shiftDay(EXAMPLE_SINCE, -best.k + i)] = bad * Math.min(1, [0.45, 1, 1][i] || Math.max(0.12, 1 - (i - 2) / (long - 1)));
+});
+return S;
+}
+const exampleSeed = (d, k) => seededRandom(+d.replace(/-/g, "") * k + 3);
+function exampleLife(d) {
+const sig = TODAY + EV.length + ":" + (EV.length ? EV[EV.length - 1].id : "");
+if (exampleYear.sig === sig) return exampleYear.days[d];
+const log = loggedWorkouts(),
+first = Object.keys(log).sort()[0] || "9",
+sick = sickDays(log),
+days = {};
+let fit = 62,
+tired = 62,
+debt = 20,
+vo2 = 45.6,
+was = { load: 60, out: 0, sick: 0, busy: 0.2 };
+for (let i = -EXAMPLE_DAYS - 30; i <= 0; i++) {
+const x = shiftDay(TODAY, i),
+n = dayNum(x),
+R = exampleSeed(x, 31),
+wd = dow(x),
+free = wd === 0 || wd === 6,
+ill = sick[x] || 0,
+far = between(1 + (n - dayNum(EXAMPLE_SINCE)) / EXAMPLE_DAYS, 0, 1.2), // how far he is in his year of training
+good = slowWave(n, 41, 1),
+busy = between((slowWave(n, 33, 5) - 0.12) * 1.9 + (R() - 0.5) * 0.3, 0, 1) * (free ? 0.35 : 1),
+eve = R(),
+out = ill > 0.4 ? 0 : wd === 5 || wd === 6 ? (eve < 0.5 ? 0.9 + R() * 1.6 : R() * 0.4) : eve < 0.06 ? 0.8 + R() * 0.9 : 0;
+let W = null;
+const pick = R(),
+long = R();
+if (log[x])
+W = { kind: "Strength", at: log[x].at, min: log[x].min, avg: Math.round(101 + log[x].sets * 0.6 + R() * 9), sets: log[x].sets };
+else if (x < first && ill < 0.3 && ![0, 3].includes(wd) && pick < 0.86)
+W = { kind: "Strength", at: Math.round(700 + R() * 50), min: Math.round(38 + R() * 24), avg: Math.round(116 + R() * 14), sets: 20 };
+else if (i < 0 && ill < 0.2) {
+if (wd === 6 && n % 63 < 7) W = { kind: "Hike", at: 495, min: Math.round(170 + long * 60), avg: 140 };
+else if (pick < 0.3)
+W = {
+kind: "Run",
+at: Math.round((free ? 500 : 1040) + long * 40),
+min: Math.round(24 + long * 16),
+avg: Math.round(154 - far * 5),
+};
+else if (pick < 0.52) W = { kind: "Walk", at: Math.round(1020 + long * 60), min: Math.round(30 + long * 25), avg: 101 };
+}
+let bed = 22.95 + good * 0.2 + (R() - 0.5) * 0.6 + was.out + was.busy * 0.35 - ill * 0.7,
+up = (free ? 7.7 : 6.9) + (R() - 0.5) * 0.5 + was.out * (free ? 0.55 : 0.2) + ill * 1.1;
+if (W && W.at / 60 < up + 0.7) up = Math.max(4.8, W.at / 60 - 0.7);
+if (up + 24 - bed < 5) bed = up + 19;
+const asleep = (up + 24 - bed) * 60 * (0.9 - ill * 0.05 - was.busy * 0.02 - was.out * 0.012);
+debt = between(debt * 0.72 + (462 - asleep), 0, 190);
+const hard = between((was.load - 62) / 70, 0, 1.6), // the day before, against a normal one
+low = between((tired - fit) / 30, 0, 1); // many hard days in a row
+days[x] = {
+W,
+sick: ill,
+out,
+late: was.out,
+busy,
+bed,
+up,
+hard,
+debt,
+far,
+fit,
+off:
+x < EXAMPLE_SINCE &&
+x > shiftDay(EXAMPLE_SINCE, -380) &&
+(exampleSeed(x, 7)() < 0.014 || between(dayNum(EXAMPLE_SINCE) - n, 171, 174) === dayNum(EXAMPLE_SINCE) - n),
+hrv: Math.round(
+62 +
+far * 9 +
+good * 3 -
+hard * 9 -
+low * 5 -
+was.out * 5.5 -
+ill * 32 -
+was.sick * 4 -
+was.busy * 4 -
+debt * 0.03 +
+(was.load < 40 ? 3 : 0) +
+(R() - 0.5) * 7
+),
+hr:
+Math.round((55.2 - far * 2.6 - good + hard * 1.8 + low * 1.2 + was.out * 1.7 + ill * 9 + was.busy * 0.8 + (R() - 0.5) * 1.6) * 10) /
+10,
+br: Math.round((14.2 - good * 0.12 + hard * 0.12 + was.out * 0.15 + ill * 1.9 + (R() - 0.5) * 0.4) * 10) / 10,
+ox: Math.round((96.8 - ill * 1.7 + (R() - 0.5) * 0.9) * 10) / 10,
+temp: Math.round((slowWave(n, 23, 4) * 0.14 + hard * 0.08 + was.out * 0.09 + ill * 1.05 + (R() - 0.5) * 0.24) * 10) / 10,
+vo2,
+};
+const load = 24 + busy * 4 + (W ? W.min * { Strength: 1.75, Run: 3.1, Walk: 0.7, Hike: 1.5 }[W.kind] : 0) - ill * 12;
+fit += (load - fit) / 42;
+tired += (load - tired) / 6;
+vo2 += (44.3 + fit * 0.035 + far * 2.1 - ill * 3 - vo2) * 0.05;
+was = { load, out, sick: ill, busy };
+}
+exampleYear = { sig, days };
+return days[d];
+}
+function exampleStages(R, inBed, fall, L0) {
 const L = [["awake", 0, fall]];
 let t = fall,
 round = 0;
@@ -18315,13 +18446,13 @@ t += m;
 };
 while (t < inBed) {
 put("light", 14 + R() * 16);
-if (round < 4) put("deep", [38, 27, 14, 6][round] * (0.75 + R() * 0.5));
-const woke = R() < 0.45 ? 1 + R() * 3 : 0,
+if (round < 4) put("deep", [38, 27, 14, 6][round] * (0.75 + R() * 0.5) * (1 + L0.hard * 0.12 - L0.late * 0.07 - L0.sick * 0.25)); // deeper after a hard day
+const woke = R() < 0.45 + L0.sick * 0.4 + L0.late * 0.08 ? 1 + R() * (3 + L0.sick * 9) : 0,
 light = 18 + R() * 20;
 put("light", light * 0.45);
 if (woke) put("awake", woke);
 put("light", light * 0.55);
-put("rem", [9, 17, 25, 31, 33][Math.min(4, round)] * (0.75 + R() * 0.5));
+put("rem", [9, 17, 25, 31, 33][Math.min(4, round)] * (0.75 + R() * 0.5) * (1 - L0.late * 0.1 - L0.sick * 0.15));
 if (R() < 0.4) put("awake", 1 + R() * (R() < 0.25 ? 14 : 4));
 round++;
 }
@@ -18359,27 +18490,23 @@ return C;
 function exampleNight(d) {
 const R = seededRandom(+d.replace(/-/g, "") * 13 + 5),
 n = dayNum(d),
-w = slowWave(n, 41, 1),
-late = [5, 6].includes(dow(shiftDay(d, -1))) ? 0.7 : 0, // later on Friday and Saturday
-bad = R() < 0.09;
-const bed = 22.9 + late + (R() - 0.5) * 0.9 + (bad ? 0.9 : 0), // hours after noon of the day before would be clumsy, so 25.5 is half past one
-inBed = Math.round((7.75 + w * 0.3 + (R() - 0.5) * 0.9 - (bad ? 1.5 : 0)) * 60),
-fall = Math.round(6 + R() * 14 + (bad ? 16 : 0)),
-seg = exampleStages(R, inBed, fall);
+L = exampleLife(d),
+rough = L.sick * 1.2 + L.late * 0.35 + L.busy * 0.4; // how badly he slept
+const bed = Math.round(L.bed * 60) / 60,
+inBed = Math.round((L.up + 24 - bed) * 60),
+fall = Math.round(6 + R() * 11 + L.busy * 12 + L.sick * 14),
+seg = exampleStages(R, inBed, fall, L);
 const min = { deep: 0, rem: 0, light: 0, awake: 0 };
 seg.forEach(s => {
 min[s[0]] += s[2];
 });
 const wakes = seg.slice(1).filter(s => s[0] === "awake"),
 asleep = inBed - min.awake,
-extra = Math.round(R() * 30 + (bad ? 8 : 0)), // on top of his normal 7 hours 40
-hard = Math.round(extra * 0.4),
+extra = Math.round(Math.min(48, L.debt * 0.22 + L.hard * 16 + L.sick * 20)), // on top of his normal 7 hours 40
+hard = Math.round(L.hard * 16 + L.sick * 20),
 need = 460 + extra,
-stir = Math.round(9 + R() * 14 + (bad ? 9 : 0)),
-hrv = Math.round(70 + w * 7 + (R() - 0.5) * 9 - (bad ? 14 : 0)),
-hr = Math.round((53 - w * 1.6 + (R() - 0.5) * 2 + (bad ? 3.5 : 0)) * 10) / 10,
-br = Math.round((14.3 - w * 0.2 + (R() - 0.5) * 0.5) * 10) / 10,
-ox = Math.round((96.7 + (R() - 0.5) * 1) * 10) / 10;
+stir = Math.round(9 + R() * 11 + rough * 11),
+{ hrv, hr, br, ox } = L;
 const score = Math.round(Math.max(38, Math.min(98, 97 - Math.max(0, need - asleep) * 0.14 - min.awake * 0.13 - stir * 0.25)));
 const N = {
 bed,
@@ -18390,7 +18517,7 @@ fall,
 seg,
 min,
 need,
-needBy: { base: 460, debt: extra - hard, strain: hard },
+needBy: { base: 460, debt: Math.max(0, extra - hard), strain: Math.min(extra, hard) },
 stir,
 score,
 hrv,
@@ -18399,23 +18526,16 @@ br,
 ox,
 wakes: wakes.length,
 longWakes: wakes.filter(s => s[2] >= 5).length,
-nap: R() < 0.13 ? 20 + Math.round(R() * 35) : 0,
+nap: R() < 0.05 + L.debt * 0.0022 + L.sick * 0.5 ? 20 + Math.round(R() * 35 + L.sick * 40) : 0, // after short nights he lies down
 napAt: 13 + ((n * 7) % 9) / 6, // after lunch
 hrvDeep: hrv + 7 + Math.round(R() * 4),
 brBy: { deep: br - 0.5, rem: br + 0.6, light: br },
-temp: Math.round((slowWave(n, 23, 4) * 0.22 + (R() - 0.5) * 0.3 + (bad ? 0.35 : 0)) * 10) / 10,
-breaks: R() < 0.72 ? 1 : R() < 0.8 ? 2 : 3, // changes in breathing: few, some, many
+temp: L.temp,
+breaks: R() < 0.76 - rough * 0.3 ? 1 : R() < 0.8 ? 2 : 3, // changes in breathing: few, some, many
 };
 lazyField(N, "curves", () => exampleNightCurves(R, N));
 return lazyField(N, "oxLow", () => Math.min(...N.curves.ox));
 }
-const EXAMPLE_WORKOUTS = [
-["Strength", 52, 124, 58],
-["Strength", 61, 130, 71],
-["Run", 31, 151, 88],
-["Strength", 47, 121, 49],
-["Walk", 38, 101, 26],
-];
 function exampleWorkoutHeart(R, W) {
 const L = [];
 let set = 0,
@@ -18431,15 +18551,20 @@ peak = 26 + R() * 34;
 }
 const q = set - m; // minutes until the next set
 L.push(Math.round(92 + (W.avg - 100) * warm + (q >= 3 ? peak : q === 2 ? peak * 0.55 : 2) * warm + a));
-} else L.push(Math.round(W.avg * (0.78 + 0.22 * warm) + (W.kind === "Run" ? 10 * (m / W.min) : 0) + a * 1.2));
+} else
+L.push(
+Math.round(
+W.avg * (0.78 + 0.22 * warm) + (W.kind === "Run" ? 10 * (m / W.min) : W.kind === "Hike" ? 9 * Math.sin(m / 21) : 0) + a * 1.2
+)
+);
 }
 return L;
 }
-function exampleHeart(R, n, W, now) {
+function exampleHeart(R, n, W, now, L) {
 const H = [],
 up = (n.up % 24) * 60,
-hills = [up + 45 + R() * 40, 760 + R() * 60, 1060 + R() * 80]
-.map(x => [x, 38 + R() * 26, 24 + R() * 12])
+hills = [up + 45 + R() * 40, 760 + R() * 60, L.out > 0.7 ? 1190 + R() * 60 : 1060 + R() * 80]
+.map(x => [x, 38 + R() * 26, (24 + R() * 12) * (1 - L.sick * 0.7)])
 .concat([...Array(11)].map(() => [up + R() * (1380 - up), 18 + R() * 34, 4 + R() * 12]));
 let a = 0,
 slow = 0;
@@ -18447,11 +18572,15 @@ for (let t = 0; t < 1440; t += 5) {
 a = a * 0.7 + (R() - 0.5) * 3.6;
 slow = slow * 0.95 + (R() - 0.5) * 2.2;
 if (t >= now) continue;
+if (t < (n.bed - 24) * 60) {
+H.push(Math.round(82 + a * 1.5 + slow * 0.5)); // a late night: midnight has passed and he is still up
+continue;
+}
 if (t < up) {
 H.push(Math.round(n.curves.hr[Math.min(n.curves.hr.length - 1, Math.max(0, Math.round((t + (24 - n.bed) * 60) / 5)))]));
 continue;
 }
-let v = 67 + 5 * Math.sin((t - 420) / 190) + slow + a;
+let v = n.hr + 13 + 5 * Math.sin((t - 420) / 190) + L.busy * 3 + slow + a;
 hills.forEach(h => {
 const q = (t - h[0]) / h[1];
 if (q > 0 && q < 1) v += h[2] * Math.pow(Math.sin(Math.PI * Math.pow(q, 0.8)), 1.4);
@@ -18460,7 +18589,8 @@ if (W && t >= W.at && t < W.at + W.min) {
 const part = W.heart.slice(Math.floor(t - W.at), Math.floor(t - W.at) + 5);
 v = part.length ? meanOf(part) : W.avg;
 } else if (W && t >= W.at + W.min && t < W.at + W.min + 25) v += 22 * (1 - (t - W.at - W.min) / 25);
-if (t > 1320) v -= 6;
+if (W && W.kind !== "Walk" && t >= W.at + W.min) v += 5 * Math.max(0, 1 - (t - W.at - W.min) / 300); // it stays a little higher for hours
+if (t > 1320) v += L.out > 0.7 ? 7 : -6;
 if (t < up + 20) v = n.hr + ((v - n.hr) * (t - up + 5)) / 25; // waking up takes a while
 H.push(Math.round(Math.max(48, v)));
 }
@@ -18496,21 +18626,17 @@ const EXAMPLE_MAX_HEART = 196;
 function exampleDayPart(d, night) {
 const R = seededRandom(+d.replace(/-/g, "") * 29 + 11),
 n = dayNum(d),
-w = slowWave(n, 41, 1),
+L = exampleLife(d),
+free = [0, 6].includes(dow(d)),
 clock = new Date(),
 now = d === TODAY ? clock.getHours() * 60 + clock.getMinutes() : 1440;
-const rest = dow(d) === 6 || R() < 0.12,
-q = EXAMPLE_WORKOUTS[Math.floor(R() * EXAMPLE_WORKOUTS.length)],
-at = Math.round((R() < 0.6 ? 435 : 1050) + R() * 50);
-let W = rest ? null : { kind: q[0], at, min: q[1] + Math.round(R() * 8), avg: q[2] };
-const hills = (n - dayNum("2026-11-21")) % 91 === 0;
-if (hills) W = { kind: "Hike", at: 495, min: 215, avg: 143 };
-if (W) W.heart = exampleWorkoutHeart(R, W);
+let W = L.W && Object.assign({}, L.W);
+if (W) W.heart = exampleWorkoutHeart(exampleSeed(d, 19), W);
 const plan = W;
 if (W && W.at + 5 > now)
 W = null; // still to come
 else if (W && W.at + W.min > now) W = Object.assign({}, W, { min: now - W.at, heart: W.heart.slice(0, now - W.at) }); // he is in the middle of it
-const heart = exampleHeart(R, night, W, now),
+const heart = exampleHeart(R, night, W, now, L),
 zoneOf = b => [0.5, 0.6, 0.7, 0.8, 0.9].filter(f => b >= EXAMPLE_MAX_HEART * f).length,
 zones = [0, 0, 0, 0, 0];
 heart.forEach((b, i) => {
@@ -18524,11 +18650,20 @@ const z = zoneOf(b);
 if (z) zones[z - 1]++;
 });
 const wholeHours = [...Array(24)].map((_, h) => {
-const s =
-h * 60 + 60 <= (night.up % 24) * 60 || h > 22 ? 0 : 110 + R() * 420 + ([8, 12, 13, 17, 18].includes(h) ? 700 + R() * 900 : 0);
+const walks = free ? [10, 11, 16, 17] : [8, 12, 13, 17, 18],
+s =
+(h * 60 + 60 <= (night.up % 24) * 60 || h > (L.out > 0.7 ? 23 : 22)
+? 0
+: 90 +
+R() * 380 +
+(walks.includes(h) ? (free ? 200 + R() * 1700 : 600 + R() * 850) : 0) +
+(L.out > 0.7 && h > 19 ? 500 + R() * 900 : 0)) *
+(1 - L.sick * 0.78);
 const inside = plan ? between(Math.min(plan.at + plan.min, h * 60 + 60) - Math.max(plan.at, h * 60), 0, 60) / 60 : 0; // how much of the hour
 if (plan && plan.kind === "Hike") return Math.round(inside ? inside * (4900 + R() * 700) + s * (1 - inside) : s);
-return Math.round(s + (plan && Math.floor(plan.at / 60) === h ? (plan.kind === "Strength" ? 500 : 3200) : 0));
+return Math.round(
+s + (plan && Math.floor(plan.at / 60) === h ? (plan.kind === "Strength" ? 500 : plan.min * (plan.kind === "Run" ? 160 : 98)) : 0)
+);
 }),
 quarters = exampleQuarters(wholeHours, now, d),
 hours = wholeHours.map((_, h) => quarters.slice(h * 4, h * 4 + 4).reduce((a, b) => a + b, 0)),
@@ -18538,21 +18673,36 @@ base = Math.round((1610 * now) / 1440);
 const half = Math.ceil(now / 30),
 stress = [],
 energy = [];
-let e = 34 + w * 5 + R() * 8,
+const fresh = between((L.hrv - 62 - L.far * 9) / 12, -2, 1); // the morning after a hard day, a late night or in a sick week he starts lower
+let e = 32 + fresh * 7 + R() * 8,
 s0 = 0;
 const wake = (night.up % 24) * 60,
-busy = R() * 14,
-gain = 22 + (night.score - 55) * 1.05 + w * 5;
+busy = R() * 8 + L.busy * 16 + L.sick * 20 - fresh * 4 - (free ? 6 : 0),
+gain = 20 + (night.score - 55) * 1.02 + fresh * 7;
 for (let i = 0; i < 48; i++) {
 const t = i * 30,
 asleep = t < wake,
-hard = W && t + 30 > W.at && t < W.at + W.min;
+hard = W && t + 30 > W.at && t < W.at + W.min,
+after = W && W.kind !== "Walk" && t >= W.at + W.min ? 16 * Math.max(0, 1 - (t - W.at - W.min) / 210) : 0; // a workout keeps the body busy for a while
 s0 = s0 * 0.6 + (R() - 0.5) * 20;
 if (i >= half) continue;
 stress.push(
-hard ? 0 : Math.round(Math.max(5, Math.min(92, asleep ? 13 + s0 * 0.4 : 37 - w * 7 + busy + 13 * Math.sin(t / 150) + s0 * 1.35)))
+hard
+? 0
+: Math.round(
+Math.max(
+5,
+Math.min(92, asleep ? 13 + L.sick * 14 + L.late * 4 + s0 * 0.4 : 32 + busy + after + 12 * Math.sin(t / 150) + s0 * 1.25)
+)
+)
 );
-e += asleep ? (gain * 30) / Math.max(60, wake) : hard ? -7 : t > 1380 ? 1.5 : -1.35 - Math.max(0, stress[i] - 30) * 0.03;
+e += asleep
+? (gain * 30) / Math.max(60, wake)
+: hard
+? -between((W.avg - 88) / 5, 1.5, 9)
+: t > 1380 && !(L.out > 0.7)
+? 1.5
+: -0.95 - Math.max(0, stress[i] - 30) * 0.025 - L.sick * 0.4;
 e = Math.max(6, Math.min(98, e));
 energy.push(Math.round(e));
 }
@@ -18578,7 +18728,7 @@ km: Math.round(steps * 0.00073 * 100) / 100,
 stressAvg: Math.round(stress.filter(Boolean).reduce((a, b) => a + b, 0) / Math.max(1, stress.filter(Boolean).length)),
 stressSplit: split,
 brAwake: Math.round((night.br + 1.6) * 10) / 10,
-vo2: Math.round((47.4 + (n - dayNum(TODAY) + 400) * 0.0052 + slowWave(n, 60, 2) * 0.5) * 10) / 10,
+vo2: Math.round(L.vo2 * 10) / 10,
 fitAge: 21,
 alerts: [],
 workouts: [],
@@ -18601,9 +18751,9 @@ heart: cut,
 zones: wz,
 kcal: Math.round(W.min * { Run: 11.5, Walk: 5, Hike: 7.4, Strength: 6.4 }[W.kind]),
 load: l,
-aerobic: Math.round(Math.min(4.4, W.kind === "Strength" ? 1.1 + l / 130 : 0.9 + l / 24) * 10) / 10,
+aerobic: Math.round(Math.min(4.6, W.kind === "Strength" ? 1.1 + l / 130 : 0.9 + l / 24) * 10) / 10,
 anaerobic: Math.round((W.kind === "Strength" ? 2.5 + R() * 1.2 : W.kind === "Run" ? 0.6 + R() * 0.8 : 0) * 10) / 10,
-reps: W.kind === "Strength" ? 130 + Math.round(R() * 60) : 0,
+reps: W.kind === "Strength" ? W.sets * 8 + Math.round(R() * W.sets * 2) : 0,
 km: W.kind === "Run" ? Math.round(W.min * 0.168 * 10) / 10 : W.kind === "Strength" ? 0 : Math.round(W.min * 0.085 * 10) / 10,
 recover: Math.min(72, Math.round(8 + l * 0.32)),
 });
@@ -18613,6 +18763,7 @@ return D;
 }
 function exampleDay(d) {
 if (d > TODAY || d < shiftDay(TODAY, -EXAMPLE_DAYS)) return null;
+if (!exampleLife(d) || exampleLife(d).off) return null; // the band lay on the table
 const night = exampleNight(d);
 const clock = new Date();
 if (d === TODAY && clock.getHours() + clock.getMinutes() / 60 < (night.up % 24) + 0.1) return null; // still asleep: today has no numbers yet
@@ -19068,7 +19219,17 @@ held = $(".h-gl.on");
 if (held && held !== box && !(e.target.closest && e.target.closest(".n4-seg"))) showHealthPoint(held, null);
 if (!box || e.button > 0 || healthGlide || !healthGlides[box.dataset.g]) return;
 const i = healthPointAt(box, e.clientX, e.clientY);
-healthGlide = { id: e.pointerId, box, i, i0: i, dx: 0, x: e.clientX, t: Date.now(), was: box.classList.contains("on") ? box.__i : null };
+healthGlide = {
+id: e.pointerId,
+box,
+i,
+i0: i,
+dx: 0,
+x: e.clientX,
+y: e.clientY,
+t: Date.now(),
+was: box.classList.contains("on") ? box.__i : null,
+};
 showHealthPoint(box, i);
 flowOf(box);
 });
@@ -19093,6 +19254,18 @@ if (!G.box.isConnected) return;
 const keep = e.type === "pointerup" && !G.moved && Date.now() - G.t < 350 && G.was !== G.i;
 G.box.__i = keep ? G.i : null;
 if (!keep) showHealthPoint(G.box, null);
+};
+const glideHolds = t => {
+const G = healthGlide;
+if (!G || !G.box.isConnected) return false;
+if (!G.locked) {
+const dx = Math.abs(t.clientX - G.x),
+dy = Math.abs(t.clientY - G.y),
+W = healthGlides[G.box.dataset.g],
+r = G.box.getBoundingClientRect();
+G.locked = Date.now() - G.t > 130 || dx > dy * 0.55 || !!(W && W.hold && W.hold(G.x - r.left, G.y - r.top));
+}
+return G.locked;
 };
 document.addEventListener("pointerup", endHealthGlide);
 document.addEventListener("pointercancel", endHealthGlide);
@@ -19258,8 +19431,11 @@ if (!onHealthPage()) return null;
 const r = graphState(PAGE.kind).r,
 at = periodAt(r);
 if (r === "D") {
-const d = shiftDay(PAGE.day || newestBandDay(), n);
-return bandDay(d) ? { day: d } : null;
+for (let i = 1; i < 9; i++) {
+const d = shiftDay(PAGE.day || newestBandDay(), n * i);
+if (bandDay(d)) return { day: d };
+}
+return null;
 }
 if (!at) return null;
 const T = dateOf(at),
@@ -19367,8 +19543,8 @@ e => {
 dayDrag = null;
 const t = e.touches[0],
 on = q => e.target.closest && e.target.closest(q);
-if (!t || e.touches.length > 1 || t.clientX < EDGE || !swipesDays() || on(".n4-seg,.h-turn,.n4-nav")) return;
-dayDrag = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0, graph: !!on(".h-gl") };
+if (!t || e.touches.length > 1 || t.clientX < EDGE || !swipesDays() || on(".n4-seg,.h-turn,.n4-nav,.h-gl")) return;
+dayDrag = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0 };
 },
 { passive: true }
 );
@@ -19377,11 +19553,11 @@ document.addEventListener(
 e => {
 const D = dayDrag,
 t = e.touches[0];
+if (t && healthGlide && e.cancelable && glideHolds(t)) return e.preventDefault();
 if (!D || !t) return;
 const dx = t.clientX - D.x,
 dy = t.clientY - D.y;
 D.dx = dx;
-if (D.graph) return;
 if (!D.on) {
 if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return (dayDrag = null); // scrolling
 if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
@@ -19407,10 +19583,6 @@ const D = dayDrag;
 dayDrag = null;
 if (!D) return;
 const quick = Date.now() - D.t < 260 && Math.abs(D.dx) > 46;
-if (D.graph) {
-if (quick && Math.abs(D.dx) > 64 && e.type === "touchend") healthStep(D.dx > 0 ? -1 : 1, true);
-return;
-}
 if (!D.on) return;
 const box = $("#n4in");
 if (D.S && !D.S.none) {
@@ -19437,7 +19609,14 @@ top: periodStepper,
 }
 const healthRange = (id, r, d) => {
 const P = HEALTH_PAGES[id];
-return Object.assign({ kind: "html", unit: "" }, r === "D" ? P.day(d || newestBandDay()) : P.range(r));
+return Object.assign(
+{ kind: "html", unit: "" },
+r !== "D"
+? P.range(r)
+: bandDay(d || newestBandDay())
+? P.day(d || newestBandDay())
+: { label: dayName(d), value: "No numbers", html: "", below: "" }
+); // not worn
 };
 const HEALTH_LIVE = {};
 function wakeHealthPage(root) {
@@ -20545,9 +20724,10 @@ const healthClocks = {};
 const arcUnder = key => {
 const C = healthClocks[key];
 return {
+hold: (x, y) => x > C.c - C.first * 0.45 && y < C.c + C.first * 0.6 && Math.hypot(x - C.c, y - C.c) < C.first + 20,
 pick(x, y, G) {
 const f = G
-? (G.f0 == null ? (G.f0 = C.at) : G.f0) + G.dx / between((C.c * 1.7) / C.n, 5, 34)
+? (G.f0 == null ? (G.f0 = C.at) : G.f0) + G.dx / between((C.c * 1.3) / C.n, 3.5, 26)
 : x < C.c - C.first * 0.35 || y > C.c + C.first * 0.6
 ? (x / (2 * C.c)) * C.n - 0.5 // beside the lines: the old nights are left, the new ones right
 : C.n - 1 - (C.first - Math.hypot(x - C.c, y - C.c)) / C.gap;
@@ -20685,6 +20865,7 @@ function hourOnFace(d, n, size) {
 const c = size / 2;
 let h = 0; // 0 to 24, in small steps
 return {
+hold: (x, y) => between(Math.hypot(x - c, y - c), c * 0.42, c) === Math.hypot(x - c, y - c), // along the round of the clock
 pick(x, y) {
 h = ((Math.atan2(x - c, c - y) / (2 * Math.PI)) * 24 + 24) % 24;
 return Math.round(h * 12) % 288;
@@ -23595,78 +23776,108 @@ const STRAIN_PARTS = [
 ["heart", "Heart, rest of the day", "#ff5a66"],
 ["steps", "Steps", "#3ddc97"],
 ];
-function strainRingBody(arcs, size, upTo) {
-const t = size * 0.13,
+const STRAIN_LIGHT = [
+[
+[226, 150, 22],
+[255, 214, 92],
+],
+[
+[222, 44, 74],
+[255, 122, 130],
+],
+[
+[18, 176, 114],
+[104, 240, 180],
+],
+];
+function drawStrainRing(cv, arcs, size, upTo) {
+const q = Math.min(upTo < 9 ? 2 : 3, devicePixelRatio || 1), // while it runs a little less fine, nobody can see it
+g = cv.getContext("2d"),
+t = size * 0.192,
 R = (size - t) / 2,
 c = size / 2,
-C = 2 * Math.PI * R,
-ring = (from, part, col) =>
-'<circle cx="' +
-c +
-'" cy="' +
-c +
-'" r="' +
-twoDigits(R) +
-'" fill="none" stroke="' +
-col +
-'" stroke-width="' +
-twoDigits(t) +
-'" stroke-linecap="round" stroke-dasharray="' +
-twoDigits(Math.max(0.1, part * C)) +
-" " +
-twoDigits(C) +
-'" transform="rotate(' +
-twoDigits(from * 360 - 90) +
-" " +
-c +
-" " +
-c +
-')"/>',
-lap = (a, b) =>
-arcs
-.map(x => [Math.max(x[0], a), Math.min(x[0] + x[1], b, upTo), x[2]])
-.filter(x => x[1] > x[0])
-.reverse()
-.map(x => ring(x[0], x[1] - x[0], x[2]))
-.join(""),
-all = Math.min(upTo, arcs.length ? arcs[arcs.length - 1][0] + arcs[arcs.length - 1][1] : 0),
-ahead = (all + 0.016) * 2 * Math.PI; // the shadow lies a little in front of the tip
-return (
-'<circle cx="' +
-c +
-'" cy="' +
-c +
-'" r="' +
-twoDigits(R) +
-'" fill="none" stroke="#2b2412" stroke-width="' +
-twoDigits(t) +
-'"/>' +
-lap(0, 1) +
-(all > 0.95
-? '<defs><radialGradient id="hrt"><stop offset=".45" stop-opacity=".62"/><stop offset="1" stop-opacity="0"/></radialGradient><clipPath id="hrc"><path clip-rule="evenodd" d="M0 ' +
-c +
-"a" +
-[c, c, 0, 1, 0, size, 0].join(" ") +
-"a" +
-[c, c, 0, 1, 0, -size, 0].join(" ") +
-"M" +
-twoDigits(t) +
-" " +
-c +
-"a" +
-[c - t, c - t, 0, 1, 0, size - 2 * t, 0].map(twoDigits).join(" ") +
-"a" +
-[c - t, c - t, 0, 1, 0, 2 * t - size, 0].map(twoDigits).join(" ") +
-'"/></clipPath></defs><g clip-path="url(#hrc)"><circle cx="' +
-twoDigits(c + Math.sin(ahead) * R) +
-'" cy="' +
-twoDigits(c - Math.cos(ahead) * R) +
-'" r="' +
-twoDigits(t * 0.74) +
-'" fill="url(#hrt)"/></g>'
-: "") +
-lap(1, 9)
+turn = f => f * 2 * Math.PI - Math.PI / 2,
+at = f => [c + Math.cos(turn(f)) * R, c + Math.sin(turn(f)) * R],
+end = arcs.length ? arcs[arcs.length - 1][0] + arcs[arcs.length - 1][1] : 0,
+all = Math.min(upTo, end);
+if (cv.width !== Math.round(size * q)) cv.width = cv.height = Math.round(size * q);
+g.setTransform(q, 0, 0, q, 0, 0);
+g.clearRect(0, 0, size, size);
+g.lineWidth = t;
+g.lineCap = "butt";
+g.strokeStyle = "#2a2213";
+g.beginPath();
+g.arc(c, c, R, 0, 2 * Math.PI);
+g.stroke();
+const inRing = f => {
+g.save();
+g.beginPath();
+g.arc(c, c, R + t / 2, 0, 2 * Math.PI);
+g.arc(c, c, R - t / 2, 0, 2 * Math.PI, true);
+g.clip();
+f();
+g.restore();
+},
+cap = (f, colour) => {
+g.fillStyle = colour;
+g.beginPath();
+g.arc(at(f)[0], at(f)[1], t / 2, 0, 2 * Math.PI);
+g.fill();
+},
+piece = (a, b, x) => {
+const [from, to] = STRAIN_LIGHT[x[2]].map(q => "rgb(" + q + ")"),
+long = Math.max(x[1], 0.05),
+tone = f =>
+mixColour(
+[0, 1].map(i => [i, STRAIN_LIGHT[x[2]][i]]),
+between((f - x[0]) / long, 0, 1)
 );
+let paint = to;
+if (g.createConicGradient) {
+paint = g.createConicGradient(turn(x[0]), c, c);
+paint.addColorStop(0, from);
+paint.addColorStop(Math.min(long, 1), to);
+}
+if (b > 0.03)
+inRing(() => {
+const [px, py] = at(b + 0.02),
+sh = g.createRadialGradient(px, py, t * 0.3, px, py, t * 0.72);
+sh.addColorStop(0, "rgba(0,0,0,.42)");
+sh.addColorStop(1, "rgba(0,0,0,0)");
+g.fillStyle = sh;
+g.fillRect(px - t, py - t, 2 * t, 2 * t);
+});
+if (a <= x[0] + 1e-6) cap(a, tone(a));
+g.strokeStyle = paint;
+g.beginPath();
+g.arc(c, c, R, turn(a), turn(b));
+g.stroke();
+cap(b, tone(b));
+},
+lap = (from, to) =>
+arcs
+.map(x => [Math.max(x[0], from), Math.min(x[0] + x[1], to, all), x])
+.filter(x => x[1] > x[0])
+.reverse() // the last one first, so every round end lies over the next piece
+.forEach(x => piece(...x));
+lap(0, 1);
+lap(1, 9);
+if (all < 0.04) return;
+g.save();
+g.translate(...at(all));
+g.rotate(all * 2 * Math.PI);
+g.scale(t / 19, t / 19);
+g.strokeStyle = "#000";
+g.lineWidth = 1.65;
+g.lineCap = g.lineJoin = "round";
+g.beginPath();
+g.moveTo(-4.4, 0);
+g.lineTo(3.2, 0);
+g.moveTo(0.2, -3.4);
+g.lineTo(3.6, 0);
+g.lineTo(0.2, 3.4);
+g.stroke();
+g.restore();
 }
 function strainShares(r) {
 const P = effortParts(r),
@@ -23688,31 +23899,34 @@ const arcs = STRAIN_PARTS.map((p, i) => {
 const part = S[i] / 100,
 a = from;
 from += part;
-return [a, part, p[2]];
+return [a, part, i];
 }).filter(x => x[1] > 0.004);
 return (
 '<div class="h-lap" data-size="' +
 size +
 '" data-arcs="' +
 arcs.map(a => a.join(",")).join(";") +
-'">' +
-graphSvg(size, size, strainRingBody(arcs, size, wantsNoMotion() ? 9 : 0.001)) +
-"</div>"
+'" style="width:' +
+size +
+"px;height:" +
+size +
+'px"><canvas></canvas></div>'
 );
 }
 HEALTH_LIVE["h-lap"] = box => {
-const svg = $("svg", box),
+const cv = $("canvas", box),
 size = +box.dataset.size,
-arcs = box.dataset.arcs.split(";").map(a => a.split(",").map((v, i) => (i < 2 ? +v : v))),
+arcs = box.dataset.arcs ? box.dataset.arcs.split(";").map(a => a.split(",").map(Number)) : [],
 end = arcs[arcs.length - 1],
-all = end[0] + end[1],
-draw = v => (svg.innerHTML = strainRingBody(arcs, size, v)),
+all = end ? end[0] + end[1] : 0,
+draw = v => drawStrainRing(cv, arcs, size, v),
 ms = 700 + 500 * all;
 if (wantsNoMotion() || !(all > 0)) return draw(9);
-let t0 = performance.now() + Math.max(60, 380 - (Date.now() - ($("#page").__slideAt || 0)));
+draw(0);
+const t0 = performance.now() + Math.max(60, 400 - (Date.now() - ($("#page").__slideAt || 0)));
 const step = now => {
 const f = between((now - t0) / ms, 0, 1);
-draw(f < 1 ? Math.max(0.001, all * (1 - Math.pow(1 - f, 3))) : 9);
+if (f > 0) draw(f < 1 ? all * (1 - Math.pow(1 - f, 3)) : 9);
 if (f < 1 && box.isConnected) requestAnimationFrame(step);
 };
 requestAnimationFrame(step);
@@ -23727,7 +23941,7 @@ left = restLeft(d);
 return {
 label: "Strain",
 value: String(strainOf(r)),
-html: '<div class="h-plot h-round">' + strainRing(r, 250) + "</div>",
+html: '<div class="h-plot h-round">' + strainRing(r, 256) + "</div>",
 below:
 simpleRows(STRAIN_PARTS.map((p, i) => ['<span style="color:' + p[2] + '">' + p[1] + "</span>", S[i]])) +
 simpleRows([left && left.left > 0 && ["Rest left after your workout", left.left + smallUnit(left.left === 1 ? "hour" : "hours")]]),

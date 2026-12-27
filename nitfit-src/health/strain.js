@@ -5,81 +5,113 @@ const STRAIN_PARTS = [
   ["heart", "Heart, rest of the day", "#ff5a66"],
   ["steps", "Steps", "#3ddc97"],
 ];
-// The ring of one day. A day over 100 goes on over its own start, like a second lap. arcs: [from, how much, colour], 1 is once round.
-// upTo: how far it has run
-function strainRingBody(arcs, size, upTo) {
-  const t = size * 0.13,
+// where the light of each piece starts and ends
+const STRAIN_LIGHT = [
+  [
+    [226, 150, 22],
+    [255, 214, 92],
+  ],
+  [
+    [222, 44, 74],
+    [255, 122, 130],
+  ],
+  [
+    [18, 176, 114],
+    [104, 240, 180],
+  ],
+];
+// The ring of one day, as thick as the one on Home. Each piece gets brighter as it goes and lies over the next one with a soft shadow. A day over
+// 100 goes on over its own start, like a second lap. arcs: [from, how much, which part], 1 is once round. upTo: how far it has run.
+// It is drawn on a canvas: running round costs the phone nothing that way
+function drawStrainRing(cv, arcs, size, upTo) {
+  const q = Math.min(upTo < 9 ? 2 : 3, devicePixelRatio || 1), // while it runs a little less fine, nobody can see it
+    g = cv.getContext("2d"),
+    t = size * 0.192,
     R = (size - t) / 2,
     c = size / 2,
-    C = 2 * Math.PI * R,
-    ring = (from, part, col) =>
-      '<circle cx="' +
-      c +
-      '" cy="' +
-      c +
-      '" r="' +
-      twoDigits(R) +
-      '" fill="none" stroke="' +
-      col +
-      '" stroke-width="' +
-      twoDigits(t) +
-      '" stroke-linecap="round" stroke-dasharray="' +
-      twoDigits(Math.max(0.1, part * C)) +
-      " " +
-      twoDigits(C) +
-      '" transform="rotate(' +
-      twoDigits(from * 360 - 90) +
-      " " +
-      c +
-      " " +
-      c +
-      ')"/>',
-    // the pieces between two points of the way, the last one first, so every round end lies over the next piece
-    lap = (a, b) =>
+    turn = f => f * 2 * Math.PI - Math.PI / 2,
+    at = f => [c + Math.cos(turn(f)) * R, c + Math.sin(turn(f)) * R],
+    end = arcs.length ? arcs[arcs.length - 1][0] + arcs[arcs.length - 1][1] : 0,
+    all = Math.min(upTo, end);
+  if (cv.width !== Math.round(size * q)) cv.width = cv.height = Math.round(size * q);
+  g.setTransform(q, 0, 0, q, 0, 0);
+  g.clearRect(0, 0, size, size);
+  g.lineWidth = t;
+  g.lineCap = "butt";
+  g.strokeStyle = "#2a2213";
+  g.beginPath();
+  g.arc(c, c, R, 0, 2 * Math.PI);
+  g.stroke();
+  const inRing = f => {
+      g.save();
+      g.beginPath();
+      g.arc(c, c, R + t / 2, 0, 2 * Math.PI);
+      g.arc(c, c, R - t / 2, 0, 2 * Math.PI, true);
+      g.clip();
+      f();
+      g.restore();
+    },
+    cap = (f, colour) => {
+      g.fillStyle = colour;
+      g.beginPath();
+      g.arc(at(f)[0], at(f)[1], t / 2, 0, 2 * Math.PI);
+      g.fill();
+    },
+    piece = (a, b, x) => {
+      const [from, to] = STRAIN_LIGHT[x[2]].map(q => "rgb(" + q + ")"),
+        long = Math.max(x[1], 0.05),
+        tone = f =>
+          mixColour(
+            [0, 1].map(i => [i, STRAIN_LIGHT[x[2]][i]]),
+            between((f - x[0]) / long, 0, 1)
+          );
+      let paint = to;
+      if (g.createConicGradient) {
+        paint = g.createConicGradient(turn(x[0]), c, c);
+        paint.addColorStop(0, from);
+        paint.addColorStop(Math.min(long, 1), to);
+      }
+      if (b > 0.03)
+        inRing(() => {
+          const [px, py] = at(b + 0.02),
+            sh = g.createRadialGradient(px, py, t * 0.3, px, py, t * 0.72);
+          sh.addColorStop(0, "rgba(0,0,0,.42)");
+          sh.addColorStop(1, "rgba(0,0,0,0)");
+          g.fillStyle = sh;
+          g.fillRect(px - t, py - t, 2 * t, 2 * t);
+        });
+      if (a <= x[0] + 1e-6) cap(a, tone(a));
+      g.strokeStyle = paint;
+      g.beginPath();
+      g.arc(c, c, R, turn(a), turn(b));
+      g.stroke();
+      cap(b, tone(b));
+    },
+    lap = (from, to) =>
       arcs
-        .map(x => [Math.max(x[0], a), Math.min(x[0] + x[1], b, upTo), x[2]])
+        .map(x => [Math.max(x[0], from), Math.min(x[0] + x[1], to, all), x])
         .filter(x => x[1] > x[0])
-        .reverse()
-        .map(x => ring(x[0], x[1] - x[0], x[2]))
-        .join(""),
-    all = Math.min(upTo, arcs.length ? arcs[arcs.length - 1][0] + arcs[arcs.length - 1][1] : 0),
-    ahead = (all + 0.016) * 2 * Math.PI; // the shadow lies a little in front of the tip
-  return (
-    '<circle cx="' +
-    c +
-    '" cy="' +
-    c +
-    '" r="' +
-    twoDigits(R) +
-    '" fill="none" stroke="#2b2412" stroke-width="' +
-    twoDigits(t) +
-    '"/>' +
-    lap(0, 1) +
-    (all > 0.95
-      ? '<defs><radialGradient id="hrt"><stop offset=".45" stop-opacity=".62"/><stop offset="1" stop-opacity="0"/></radialGradient><clipPath id="hrc"><path clip-rule="evenodd" d="M0 ' +
-        c +
-        "a" +
-        [c, c, 0, 1, 0, size, 0].join(" ") +
-        "a" +
-        [c, c, 0, 1, 0, -size, 0].join(" ") +
-        "M" +
-        twoDigits(t) +
-        " " +
-        c +
-        "a" +
-        [c - t, c - t, 0, 1, 0, size - 2 * t, 0].map(twoDigits).join(" ") +
-        "a" +
-        [c - t, c - t, 0, 1, 0, 2 * t - size, 0].map(twoDigits).join(" ") +
-        '"/></clipPath></defs><g clip-path="url(#hrc)"><circle cx="' +
-        twoDigits(c + Math.sin(ahead) * R) +
-        '" cy="' +
-        twoDigits(c - Math.cos(ahead) * R) +
-        '" r="' +
-        twoDigits(t * 0.74) +
-        '" fill="url(#hrt)"/></g>'
-      : "") +
-    lap(1, 9)
-  );
+        .reverse() // the last one first, so every round end lies over the next piece
+        .forEach(x => piece(...x));
+  lap(0, 1);
+  lap(1, 9);
+  // the small arrow on its tip, as on Home
+  if (all < 0.04) return;
+  g.save();
+  g.translate(...at(all));
+  g.rotate(all * 2 * Math.PI);
+  g.scale(t / 19, t / 19);
+  g.strokeStyle = "#000";
+  g.lineWidth = 1.65;
+  g.lineCap = g.lineJoin = "round";
+  g.beginPath();
+  g.moveTo(-4.4, 0);
+  g.lineTo(3.2, 0);
+  g.moveTo(0.2, -3.4);
+  g.lineTo(3.6, 0);
+  g.lineTo(0.2, 3.4);
+  g.stroke();
+  g.restore();
 }
 // what each thing gave to the number of the day, in whole numbers that add up to exactly that number
 function strainShares(r) {
@@ -102,32 +134,35 @@ function strainRing(r, size) {
     const part = S[i] / 100,
       a = from;
     from += part;
-    return [a, part, p[2]];
+    return [a, part, i];
   }).filter(x => x[1] > 0.004);
   return (
     '<div class="h-lap" data-size="' +
     size +
     '" data-arcs="' +
     arcs.map(a => a.join(",")).join(";") +
-    '">' +
-    graphSvg(size, size, strainRingBody(arcs, size, wantsNoMotion() ? 9 : 0.001)) +
-    "</div>"
+    '" style="width:' +
+    size +
+    "px;height:" +
+    size +
+    'px"><canvas></canvas></div>'
   );
 }
 // it runs round once, when the page has come to rest
 HEALTH_LIVE["h-lap"] = box => {
-  const svg = $("svg", box),
+  const cv = $("canvas", box),
     size = +box.dataset.size,
-    arcs = box.dataset.arcs.split(";").map(a => a.split(",").map((v, i) => (i < 2 ? +v : v))),
+    arcs = box.dataset.arcs ? box.dataset.arcs.split(";").map(a => a.split(",").map(Number)) : [],
     end = arcs[arcs.length - 1],
-    all = end[0] + end[1],
-    draw = v => (svg.innerHTML = strainRingBody(arcs, size, v)),
+    all = end ? end[0] + end[1] : 0,
+    draw = v => drawStrainRing(cv, arcs, size, v),
     ms = 700 + 500 * all;
   if (wantsNoMotion() || !(all > 0)) return draw(9);
-  let t0 = performance.now() + Math.max(60, 380 - (Date.now() - ($("#page").__slideAt || 0)));
+  draw(0);
+  const t0 = performance.now() + Math.max(60, 400 - (Date.now() - ($("#page").__slideAt || 0)));
   const step = now => {
     const f = between((now - t0) / ms, 0, 1);
-    draw(f < 1 ? Math.max(0.001, all * (1 - Math.pow(1 - f, 3))) : 9);
+    if (f > 0) draw(f < 1 ? all * (1 - Math.pow(1 - f, 3)) : 9);
     if (f < 1 && box.isConnected) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
@@ -142,7 +177,7 @@ addHealthPage("strain", {
     return {
       label: "Strain",
       value: String(strainOf(r)),
-      html: '<div class="h-plot h-round">' + strainRing(r, 250) + "</div>",
+      html: '<div class="h-plot h-round">' + strainRing(r, 256) + "</div>",
       below:
         simpleRows(STRAIN_PARTS.map((p, i) => ['<span style="color:' + p[2] + '">' + p[1] + "</span>", S[i]])) +
         simpleRows([left && left.left > 0 && ["Rest left after your workout", left.left + smallUnit(left.left === 1 ? "hour" : "hours")]]),
