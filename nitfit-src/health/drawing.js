@@ -196,8 +196,37 @@ function showHealthPoint(box, i) {
   box.classList.toggle("on", i != null);
   hd.innerHTML = i == null ? box.__hd : G.head(i);
   if (foot) foot.innerHTML = i == null ? box.__ft : G.foot(i);
-  if (i != null && G.xs) cur.style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
+  if (i == null) flowOf(box, true);
+  if (i != null && G.xs) ($(".h-own", box) || cur).style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
   $$("[data-i]", box).forEach(e => e.classList.toggle("sel", i != null && +e.dataset.i === i));
+  if (G.live) G.live(i, box); // a picture that changes with the finger. i is null when he lets go
+}
+// A number that runs softly to where it should be, and is drawn on the way: one spring for every picture that follows a finger.
+// el: what it belongs to, v: where to, from: where it stands at first, draw(number)
+function runTo(el, v, from, draw) {
+  const R = el.__run || (el.__run = { v: from, s: 0 });
+  R.to = v;
+  R.draw = draw;
+  if (R.on) return;
+  if (wantsNoMotion()) return draw((R.v = v));
+  R.on = true;
+  let last = performance.now();
+  const step = now => {
+    const dt = between((now - last) / 1000, 0.001, 0.032);
+    last = now;
+    R.s += ((R.to - R.v) * 320 - R.s * 34) * dt;
+    R.v += R.s * dt;
+    const near = Math.abs(R.to - R.v) < 0.002 * (1 + Math.abs(R.to)) && Math.abs(R.s) < 0.02 * (1 + Math.abs(R.to));
+    if (near) {
+      R.v = R.to;
+      R.s = 0;
+      R.on = false;
+    }
+    if (!el.isConnected) return (R.on = false);
+    R.draw(R.v);
+    if (!near) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 const healthPointAt = (box, x, cy) => {
   const G = healthGlides[box.dataset.g],
@@ -218,7 +247,13 @@ document.addEventListener("pointerdown", e => {
   const i = healthPointAt(box, e.clientX, e.clientY);
   healthGlide = { id: e.pointerId, box, i, i0: i, dx: 0, x: e.clientX, t: Date.now(), was: box.classList.contains("on") ? box.__i : null };
   showHealthPoint(box, i);
+  flowOf(box);
 });
+// some graphs follow every small move of the finger and not only the change from one point to the next
+const flowOf = (box, end) => {
+  const G = healthGlides[box.dataset.g];
+  if (G && G.flow) G.flow(box, end);
+};
 document.addEventListener("pointermove", e => {
   const G = healthGlide;
   if (!G || G.id !== e.pointerId || !G.box.isConnected) return;
@@ -226,6 +261,7 @@ document.addEventListener("pointermove", e => {
   G.dx = e.clientX - G.x;
   const i = healthPointAt(G.box, e.clientX, e.clientY);
   if (i !== G.i) showHealthPoint(G.box, (G.i = i));
+  flowOf(G.box);
 });
 const endHealthGlide = e => {
   const G = healthGlide;

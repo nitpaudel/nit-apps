@@ -36,7 +36,7 @@ const BAND_GIVES = [
   ["steps", "Steps", "in"],
   ["km", "Distance", "in"],
   ["kcal", "Calories", "in"],
-  ["still", "Sitting still, from your steps", "own"],
+  ["still", "Time sitting, from your steps", "own"],
   ["load", "Training balance", "own"],
   ["zmin", "Hard minutes", "in"],
   ["vo2", "Fitness (VO2 max)", "in"],

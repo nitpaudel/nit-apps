@@ -74,7 +74,7 @@ const skinCard = d => {
     "Skin temperature",
     heatText(v),
     "°C",
-    '<div class="h-in">' + graphSvg(w, 84, heatThreads(skinPoints(ds, w), w, 84)) + axisWords(HRV_WORDS) + "</div>"
+    '<div class="h-in">' + graphSvg(w, 84, heatThreads(skinPoints(ds, w), w, 84)) + axisWords(TWO_WEEKS) + "</div>"
   );
 };
 addHealthPage("skin", {

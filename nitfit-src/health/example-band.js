@@ -123,7 +123,8 @@ function exampleNight(d) {
     temp: Math.round((slowWave(n, 23, 4) * 0.22 + (R() - 0.5) * 0.3 + (bad ? 0.35 : 0)) * 10) / 10,
     breaks: R() < 0.72 ? 1 : R() < 0.8 ? 2 : 3, // changes in breathing: few, some, many
   };
-  return lazyField(N, "curves", () => exampleNightCurves(R, N));
+  lazyField(N, "curves", () => exampleNightCurves(R, N));
+  return lazyField(N, "oxLow", () => Math.min(...N.curves.ox));
 }
 
 const EXAMPLE_WORKOUTS = [

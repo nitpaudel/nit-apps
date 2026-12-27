@@ -77,6 +77,11 @@ const HEALTH_CARDS = [
   ["skin", skinCard],
   ["band", bandRow],
 ];
+// in his own order, with the circles first and his band last
+const healthCardsNow = () => {
+  const card = id => HEALTH_CARDS.find(c => c[0] === id);
+  return [card("rings")].concat(healthOrder().map(card), [card("band")]);
+};
 let healthShown = {}; // what stands on the page, by name
 // a year of days takes a moment to make: a few at a time in quiet moments, so the first tap on Y is as quick as the next
 let yearReady = false;
@@ -97,18 +102,33 @@ function healthTabHtml() {
     "n4health",
     '<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1></div><div class="n4-dpad h-tab">' +
       (bandDay(d)
-        ? HEALTH_CARDS.map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>").join("")
+        ? healthCardsNow().map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>").join("")
         : '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
       "</div>"
   );
 }
 
+// pulled down past the top: the light behind the title grows with the finger, so there is never an edge over it
+const SKY_HIGH = 460; // as in styles/health.css
+let skyPulled = false;
+function stretchSky(e) {
+  const m = e.target;
+  if (!m.dataset || m.dataset.tab !== "levels") return;
+  const y = m.scrollTop;
+  if (y >= 0 && !skyPulled) return;
+  const sky = $(".h-sky", m);
+  if (!sky) return;
+  skyPulled = y < 0;
+  sky.style.transform = skyPulled ? "translateY(" + y + "px) scaleY(" + (SKY_HIGH - y) / SKY_HIGH + ")" : "";
+}
+document.addEventListener("scroll", stretchSky, { passive: true, capture: true });
+
 // Once a minute, while the app is open and no finger is on it: is there something newer? Only what changed is swapped, where it stands
 function freshenHealth() {
   const box = TAB === "levels" && !PAGE && $("#main .h-tab");
-  if (!box || document.hidden || openSheetName || healthGlide || Date.now() - lastTouch < 1500) return;
+  if (!box || document.hidden || openSheetName || healthGlide || editing || holdMenu || Date.now() - lastTouch < 1500) return;
   const d = newestBandDay();
-  HEALTH_CARDS.forEach(c => {
+  healthCardsNow().forEach(c => {
     const h = bandDay(d) ? c[1](d) : "",
       el = $('[data-hp="' + c[0] + '"]', box);
     if (!el || h === healthShown[c[0]]) return;

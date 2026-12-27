@@ -1,4 +1,4 @@
-// Sitting still: hammocks. The straight line on top is the day. Every time he sits down it hangs through, and the longer he sits the deeper
+// Time sitting: hammocks. The straight line on top is the day. Every time he sits down it hangs through, and the longer he sits the deeper
 // it hangs; when he gets up it is tight again, with a small hop for the steps. The band sends no sitting time: it is worked out from the
 // steps of every quarter hour.
 
@@ -69,7 +69,8 @@ const stillUntil = (L, d) => {
     b = L[L.length - 1].b;
   return d === TODAY ? Math.min(96, Math.max(b + 3, a + 28)) : b;
 };
-function hammocks(L, r, d, w, h, key) {
+// say: write in the deepest one how long he sat there
+function hammocks(L, r, d, w, h, key, say) {
   const y = 12,
     a = L.length ? L[0].a : 0,
     b = stillUntil(L, d),
@@ -100,9 +101,20 @@ function hammocks(L, r, d, w, h, key) {
           hangDown(X(p.a), X(p.b), y, -between(2 + p.steps / (p.b - p.a) / 90, 2, 8)) +
           '"/>'
     ).join("") +
-    "</g>"
+    "</g>" +
+    (say ? hammockWords(L, X, w) : "")
   );
 }
+// the length of each long sit, written in its hammock where there is room for it
+const hammockWords = (L, X) =>
+  L.map((p, i) => {
+    const wide = X(p.b) - X(p.a),
+      m = plainMinutes((p.b - p.a) * 15),
+      t = wide > 104 ? m + " sitting" : m;
+    return p.sat && p.b - p.a > 2 && wide > t.length * 7 + 16
+      ? '<text class="h-tl h-in-it" data-i="' + i + '" x="' + twoDigits((X(p.a) + X(p.b)) / 2) + '" y="29">' + t + "</text>"
+      : "";
+  }).join("");
 const awakeWords = (L, d) => {
   const a = L[0].a / 4,
     b = stillUntil(L, d) / 4;
@@ -165,14 +177,19 @@ const stillCard = d => {
   if (!L.length) return "";
   return healthCard(
     "still",
-    "Sitting still",
+    "Time sitting",
     hoursMinutesHtml(stillOf(r, d)),
     "",
-    '<div class="h-in">' + graphSvg(w, 104, hammocks(L, r, d, w, 104, "hsc2")) + awakeWords(L, d) + "</div>"
+    '<div class="h-in">' + graphSvg(w, 104, hammocks(L, r, d, w, 104, "hsc2", true)) + awakeWords(L, d) + "</div>"
   );
 };
+// the middle one of all his sits, so one long film doesn't move it
+const typicalSit = S => {
+  const V = S.map(p => (p.b - p.a) * 15).sort((a, b) => a - b);
+  return V[Math.floor(V.length / 2)];
+};
 addHealthPage("still", {
-  title: "Sitting still",
+  title: "Time sitting",
   day(d) {
     const r = bandDay(d),
       w = pageGraphWidth(),
@@ -199,33 +216,33 @@ addHealthPage("still", {
           hoursMinutesHtml((p.b - p.a) * 15),
           "",
           p.sat
-            ? ["You", "Sat"]
-            : ["You were up", '<span style="color:' + HOP + '">' + settingNumber(p.steps) + smallUnit("steps") + "</span>"]
+            ? ["You were", "Sitting"]
+            : ["Up and moving", '<span style="color:' + HOP + '">' + settingNumber(p.steps) + smallUnit("steps") + "</span>"]
         );
       },
     };
     return {
-      label: "Sitting still",
+      label: "You sat for",
       value: hoursMinutesHtml(stillOf(r, d)),
-      side: [
-        "Moved in",
-        '<span style="color:' + HOP + '">' + movedHours(r) + smallUnit(movedHours(r) === 1 ? "hour" : "hours") + "</span>",
-      ],
+      side: usual != null && ["Usual day", hoursMinutesHtml(usual)],
       html: L.length
         ? '<div class="h-plot h-whole">' +
-          glideBox("stillD", graphSvg(w, 150, hammocks(L, r, d, w, 150, "hsd"))) +
+          glideBox("stillD", graphSvg(w, 150, hammocks(L, r, d, w, 150, "hsd", true))) +
           awakeWords(L, d) +
           "</div>"
         : "",
       below:
-        fourNumbers([
-          most && ["Longest", hoursMinutesHtml((most.b - most.a) * 15), "#8f9fff"],
-          ["Got up", S.length + smallUnit(S.length === 1 ? "time" : "times"), HOP],
-          S.length && ["Usually for", hoursMinutesHtml(stillOf(r, d) / S.length)],
-          usual != null && ["Usual day", hoursMinutesHtml(usual)],
-        ]) +
+        simpleRows([
+          most && [
+            "Longest without a break<i>" + minuteClock(most.a * 15) + " to " + minuteClock(most.b * 15) + "</i>",
+            hoursMinutesHtml((most.b - most.a) * 15),
+          ],
+          S.length && ["Usually you got up after", hoursMinutesHtml(typicalSit(S))],
+          ["Breaks from sitting<i>Counted from your steps</i>", String(L.filter(p => !p.sat).length)],
+          ["Hours you moved<i>250 steps or more</i>", String(movedHours(r))],
+        ]).replace("h-rows", "h-rows h-under") +
         (long.length
-          ? '<div class="n4-card h-box"><span class="h-label">Half an hour or longer</span><div class="h-hang">' +
+          ? '<div class="n4-card h-box"><span class="h-label">Every time you sat for half an hour or longer</span><div class="h-hang">' +
             graphSvg(wide, h, hangRows(long, wide, h, "hst")) +
             "</div></div>"
           : ""),
@@ -244,7 +261,7 @@ addHealthPage("still", {
       grows: true,
       beside: ds => {
         const m = bandMean(ds, movedHours);
-        return m == null ? null : ["Moved in", '<span style="color:' + HOP + '">' + Math.round(m) + smallUnit("hours") + "</span>"];
+        return m == null ? null : ["Hours you moved", '<span style="color:' + HOP + '">' + Math.round(m) + smallUnit("a day") + "</span>"];
       },
       draw(P, F) {
         const V = P.map(p => p.v),

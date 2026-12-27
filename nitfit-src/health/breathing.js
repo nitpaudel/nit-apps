@@ -53,11 +53,25 @@ addHealthPage("breath", {
     const n = bandDay(d).night,
       w = pageGraphWidth(),
       u = usualFor("c-breath", breathOf, d);
+    // the finger breathes along: which breath it is, and in or out
+    healthGlides.breathD = {
+      xs: [...Array(121)].map((_, i) => i / 120),
+      head(i) {
+        const q = Math.min((i / 120) * n.br, n.br - 0.001);
+        return headOf("Second " + Math.floor(i / 2), q % 1 < 0.4 ? "Breathing in" : "Breathing out", "", [
+          "Breath",
+          Math.floor(q) + 1 + smallUnit("of " + Math.ceil(n.br)),
+        ]);
+      },
+    };
     return {
       label: "Breaths a minute",
       value: n.br.toFixed(1),
       side: u && ["Usual", u.mid.toFixed(1)],
-      html: '<div class="h-plot h-whole h-low">' + graphSvg(w, 170, breathMinute(n.br, w, 170, "hbo")) + axisWords(MINUTE_WORDS) + "</div>",
+      html: '<div class="h-plot h-whole h-low">' +
+        glideBox("breathD", graphSvg(w, 170, breathMinute(n.br, w, 170, "hbo"))) +
+        axisWords(MINUTE_WORDS) +
+        "</div>",
       below: simpleRows([
         n.brBy && ["In deep sleep", n.brBy.deep.toFixed(1)],
         n.brBy && ["In light sleep", n.brBy.light.toFixed(1)],

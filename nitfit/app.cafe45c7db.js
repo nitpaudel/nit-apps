@@ -6784,6 +6784,7 @@ split: c.split || 6,
 rest: c.rest || 2,
 wkStart: c.wkStart || "sun",
 fb: c.fb || [],
+health: c.health && typeof c.health === "object" ? c.health : {}, // the order of the cards on Summary (health/order.js)
 app: Object.assign({ start: "dashboard", ask: false, recap: false, calm: false }, c.app || {}), // Settings, When NitFit opens and Less motion
 };
 }
@@ -10003,11 +10004,46 @@ const k = id.slice(2),
 m = homeSettings().mus.filter(x => x !== k);
 return { mus: on ? m.concat(k) : m };
 }; // Settings, Muscles, follows the cards
-let editing = null; // open: { ids, el, drag, W }
-function openEditMode() {
+const HOME_BOARD = {
+tab: "dashboard",
+grid: "#main .n4-dg",
+held: "#main .n4-dg > [data-cid]",
+pull: 13,
+idOf: el => el.dataset.cid,
+width: grid => grid.clientWidth,
+ids: () => homeSettings().dash.slice(),
+fixed: isFixedCard,
+last: () => false,
+wide: id => WIDE_CARDS[id],
+name: id => cardName(id),
+pack: packCards,
+pictures(need) {
+const home = {};
+need.forEach(id => (home[id] = homeCardPicture(id)));
+const miss = need.filter(id => !home[id]);
+return Object.assign(home, miss.length ? cardPictures(miss) : {});
+},
+save: (ids, more) => saveHomeSettings(Object.assign({ dash: ids }, more || {})),
+hide: id => muscleChange(id, false),
+add: () => openCardSheet(),
+tap: id => openCardSheet(id),
+menu: [
+["e6hc", "Edit"],
+["e6hr", "Hide", 1],
+],
+ready() {
+setTimeout(function pic() {
+if (!editing || cardSheet) return;
+if (editing.drag) return void setTimeout(pic, 700);
+mountCardSheet();
+}, 650);
+},
+};
+let editing = null; // open: { B the board, ids, el, drag, W, gone: taken off this time }
+function openEditMode(B = HOME_BOARD) {
 if (editing) return true;
 const main = $("#main"),
-dg = $("#main .n4-dg");
+dg = $(B.grid);
 if (!dg || PAGE) return false;
 closeSheet();
 const top = dg.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop,
@@ -10050,7 +10086,7 @@ ACT.e6rm({ dataset: { id: d.id } });
 { passive: false }
 );
 document.body.appendChild(root);
-editing = { ids: homeSettings().dash.slice(), el: {}, drag: null, root, s: $(".e6-s", root), g: $(".e6-g", root), W: dg.clientWidth };
+editing = { B, ids: B.ids(), el: {}, drag: null, root, s: $(".e6-s", root), g: $(".e6-g", root), W: B.width(dg), gone: [] };
 fillEditGrid();
 editing.s.scrollTop = main.scrollTop;
 void root.offsetHeight;
@@ -10059,21 +10095,13 @@ document.body.classList.add("e6on");
 setTimeout(() => {
 if (editing && editing.root === root) document.body.classList.add("e6over");
 }, 260); // Home is not drawn under edit mode
-setTimeout(function pic() {
-if (!editing || cardSheet) return;
-if (editing.drag) return void setTimeout(pic, 700);
-mountCardSheet();
-}, 650); // the list and its pictures are ready before he presses +
+B.ready();
 return true;
 }
 function fillEditGrid() {
-const need = editing.ids.filter(id => !editing.el[id]),
-home = {};
-need.forEach(id => {
-home[id] = homeCardPicture(id);
-});
-const miss = need.filter(id => !home[id]),
-got = miss.length ? cardPictures(miss) : {};
+const B = editing.B,
+need = editing.ids.filter(id => !editing.el[id]),
+got = B.pictures(need);
 Object.keys(editing.el).forEach(id => {
 if (!editing.ids.includes(id)) {
 const o = editing.el[id];
@@ -10085,10 +10113,10 @@ setTimeout(() => o.remove(), 260);
 });
 need.forEach(id => {
 const o = document.createElement("div"),
-fx = isFixedCard(id);
-o.className = "e6-c " + (fx ? "fx" : "mv") + (WIDE_CARDS[id] ? " wd" : "");
+fx = B.fixed(id);
+o.className = "e6-c " + (fx ? "fx" : "mv") + (B.wide(id) ? " wd" : "");
 o.dataset.id = id;
-if (!fx) o.dataset.a = "e6tap";
+if (!fx && B.tap) o.dataset.a = "e6tap";
 const d = Math.random();
 o.innerHTML =
 '<div class="e6-in" style="animation-delay:-' +
@@ -10096,16 +10124,17 @@ o.innerHTML =
 "s,-" +
 ((d * 0.7) % 0.3).toFixed(3) +
 's">' +
-(home[id] || got[id] || "") +
-(fx ? "" : '<button class="e6-x" data-a="e6rm" data-id="' + id + '" aria-label="Hide ' + esc(cardName(id)) + '"></button>') +
+(got[id] || "") +
+(fx ? "" : '<button class="e6-x" data-a="e6rm" data-id="' + id + '" aria-label="Hide ' + esc(B.name(id)) + '"></button>') +
 "</div>";
 editing.g.appendChild(o);
 editing.el[id] = o;
+if (B.placed) B.placed(o);
 });
 placeEditCards(need);
 }
 function placeEditCards(now) {
-const L = packCards(editing.ids, editing.W);
+const L = editing.B.pack(editing.ids, editing.W);
 editing.L = L;
 editing.g.style.height = L.H + "px";
 editing.ids.forEach(id => {
@@ -10124,11 +10153,11 @@ o.style.transition = "";
 });
 }
 function saveEditOrder(more) {
-saveHomeSettings(Object.assign({ dash: editing.ids.slice() }, more || {}));
+editing.B.save(editing.ids.slice(), more);
 }
 function grabCard(id, x, y) {
 const o = editing && editing.el[id];
-if (!o || isFixedCard(id) || editing.drag) return;
+if (!o || editing.B.fixed(id) || editing.drag) return;
 const p = editing.L[id],
 g = editing.g.getBoundingClientRect();
 editing.drag = {
@@ -10155,7 +10184,7 @@ sr = s.getBoundingClientRect(),
 t0 = sr.top + 128,
 b0 = sr.top + s.clientHeight - 104; // near the top or the bottom the page rolls along
 const v = D.y < t0 ? -Math.min(1, (t0 - D.y) / 90) : D.y > b0 ? Math.min(1, (D.y - b0) / 80) : 0;
-if (v) s.scrollTop += v * 13;
+if (v) s.scrollTop += v * editing.B.pull;
 const g = editing.g.getBoundingClientRect(),
 px = D.x - g.left,
 py = D.y - g.top;
@@ -10163,11 +10192,12 @@ o.style.transform = "translate3d(" + (px - D.dx) + "px," + (py - D.dy) + "px,0)"
 const L = editing.L,
 own = L[D.id],
 over = p => px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h,
-hit = editing.ids.find(q => q !== D.id && !isFixedCard(q) && over(L[q])) || (py > L.H + 6 ? "end" : null);
+end = editing.ids.length - 1 - (editing.B.last(editing.ids[editing.ids.length - 1]) ? 1 : 0), // a card that is always last stays last
+hit = editing.ids.find(q => q !== D.id && !editing.B.fixed(q) && over(L[q])) || (py > L[editing.ids[end]].y + L[editing.ids[end]].h + 6 ? "end" : null);
 if (over(own)) D.last = null;
 else if (hit && hit !== D.last) {
 D.last = hit;
-const to = hit === "end" ? editing.ids.length - 1 : editing.ids.indexOf(hit),
+const to = hit === "end" ? end : editing.ids.indexOf(hit),
 was = editing.ids.join();
 editing.ids = editing.ids.filter(q => q !== D.id);
 editing.ids.splice(to, 0, D.id);
@@ -10225,7 +10255,7 @@ if (t.iterations !== Infinity) a.finish();
 ACT.e6done = () => {
 if (!editing) return;
 dropCard();
-unmountCardSheet();
+if (cardSheet) unmountCardSheet();
 const R = editing.root,
 y = editing.s.scrollTop;
 editing = null;
@@ -10240,12 +10270,12 @@ setTimeout(() => R.remove(), 300);
 ACT.e6add = () => {
 if (!editing || editing.drag) return;
 haptic();
-openCardSheet();
+editing.B.add();
 };
 ACT.e6tap = el => {
 if (!editing || editing.drag || cardSheet || Date.now() - (editing.rm || 0) < 750) return; // while the cards are still closing up, a quick next tap is meant for a minus, not for the card under it
 haptic();
-openCardSheet(el.dataset.id);
+editing.B.tap(el.dataset.id);
 };
 ACT.e6rm = el => {
 if (!editing || editing.drag || (el.nodeType && Date.now() - (editing.tt || 0) < 900)) return;
@@ -10254,7 +10284,8 @@ if (!editing.ids.includes(id)) return;
 haptic();
 editing.rm = Date.now();
 editing.ids = editing.ids.filter(x => x !== id);
-saveEditOrder(muscleChange(id, false));
+editing.gone.push(id);
+saveEditOrder(editing.B.hide(id));
 fillEditGrid();
 };
 function changeHomeCards(f, fade) {
@@ -10279,9 +10310,11 @@ easing: "cubic-bezier(.32,.72,0,1)",
 });
 }
 let holdMenu = null; // { id, card, root, live, x, y }: live = the finger that opened it is still down
+const boardOf = card => (card.dataset.hp ? HEALTH_BOARD : HOME_BOARD);
 function openHoldMenu(card, x, y) {
-const id = card.dataset.cid,
-fx = isFixedCard(id),
+const B = boardOf(card),
+id = B.idOf(card),
+fx = B.fixed(id),
 r = card.getBoundingClientRect(),
 w = card.offsetWidth,
 h = card.offsetHeight,
@@ -10326,7 +10359,7 @@ ty +
 "px;--g:" +
 g.toFixed(4) +
 '"><div class="n4-dg e6-one">' +
-asPicture(k.outerHTML) +
+(B === HOME_BOARD ? asPicture(k.outerHTML) : cardCopy(k.innerHTML)) +
 "</div></div>" +
 '<div class="e6-mn" style="left:' +
 (w > W * 0.7 ? left + 55 : right ? left + gw - mw : left) +
@@ -10341,15 +10374,15 @@ mw +
 (fx
 ? (currentPause() ? mi("n7resume", PAUSE_ICONS.play, "Resume Score") : mi("e6hp", PAUSE_ICONS.pause, "Pause Score")) +
 mi("e6hg", PAUSE_ICONS.goal, "Change Goal")
-: mi("e6hc", EDIT_ICONS.pen, "Edit") + mi("e6hr", EDIT_ICONS.min, "Hide", 1)) +
+: B.menu.map(m => mi(m[0], m[0] === "e6hr" ? EDIT_ICONS.min : EDIT_ICONS.pen, m[1], m[2])).join("")) +
 "</div>";
 document.body.appendChild(root);
 card.style.visibility = "hidden";
-holdMenu = { id, card, root, live: true, x, y };
+holdMenu = { B, id, card, root, live: true, x, y };
 pickBySliding($(".e6-mn", root));
 void root.offsetHeight;
 root.classList.add("on");
-if (!fx)
+if (!fx && B === HOME_BOARD)
 setTimeout(() => {
 if (holdMenu && holdMenu.root === root) mountCardSheet();
 }, 460);
@@ -10446,6 +10479,7 @@ ACT.e6hr = () => {
 const id = holdMenu && holdMenu.id;
 if (!id) return;
 haptic();
+if (holdMenu.B !== HOME_BOARD) return closeHoldMenu(() => hideHealthCard(id), true);
 closeHoldMenu(
 () =>
 changeHomeCards(() => saveHomeSettings(Object.assign({ dash: homeSettings().dash.filter(x => x !== id) }, muscleChange(id, false)))),
@@ -10479,7 +10513,8 @@ grabCard(c.dataset.id, x, y);
 }, 260);
 return;
 }
-const c = T.closest("#main .n4-dg > [data-cid]");
+let c = T.closest(HOME_BOARD.held) || T.closest(HEALTH_BOARD.held);
+if (c && c.dataset.hp && (HEALTH_BOARD.fixed(c.dataset.hp) || daySlide)) c = null; // the circles and his band have no menu
 if (!c || holdMenu || cardSheet || PAGE || openSheetName || profileViews || $("#n4cal")) return;
 el = c;
 c.classList.add("n4-press");
@@ -10501,7 +10536,7 @@ if (holdMenu && holdMenu.live) {
 if (e && e.cancelable) e.preventDefault();
 const h = holdMenu,
 mn = $(".e6-mn", h.root);
-if (isFixedCard(h.id) && (h.sl || y - h.y > 14)) {
+if (h.B.fixed(h.id) && (h.sl || y - h.y > 14)) {
 h.sl = 1;
 mn._at(y);
 return;
@@ -10510,7 +10545,7 @@ if (Math.hypot(x - h.x, y - h.y) > 14) {
 h.live = false;
 eat = Date.now();
 closeHoldMenu(null, true);
-if (openEditMode() && !isFixedCard(h.id)) grabCard(h.id, x, y);
+if (openEditMode(h.B) && !h.B.fixed(h.id)) grabCard(h.id, x, y);
 }
 return;
 } // hold and pull: straight into edit mode
@@ -10574,7 +10609,7 @@ e.preventDefault();
 true
 );
 document.addEventListener("contextmenu", e => {
-if (e.target.closest && e.target.closest("#main .n4-dg > [data-cid],#e6,#e6h,#e6a")) e.preventDefault();
+if (e.target.closest && e.target.closest("#main .n4-dg > [data-cid],#main .h-tab > [data-hp],#e6,#e6h,#e6a")) e.preventDefault();
 });
 const away = () => {
 off();
@@ -10587,9 +10622,9 @@ if (document.hidden) away();
 addEventListener("pagehide", away);
 addEventListener("resize", () => {
 if (!editing) return;
-const w = $("#main .n4-dg");
+const w = $(editing.B.grid);
 if (w && w.clientWidth) {
-editing.W = w.clientWidth;
+editing.W = editing.B.width(w);
 placeEditCards(editing.ids);
 }
 });
@@ -18368,7 +18403,8 @@ brBy: { deep: br - 0.5, rem: br + 0.6, light: br },
 temp: Math.round((slowWave(n, 23, 4) * 0.22 + (R() - 0.5) * 0.3 + (bad ? 0.35 : 0)) * 10) / 10,
 breaks: R() < 0.72 ? 1 : R() < 0.8 ? 2 : 3, // changes in breathing: few, some, many
 };
-return lazyField(N, "curves", () => exampleNightCurves(R, N));
+lazyField(N, "curves", () => exampleNightCurves(R, N));
+return lazyField(N, "oxLow", () => Math.min(...N.curves.ox));
 }
 const EXAMPLE_WORKOUTS = [
 ["Strength", 52, 124, 58],
@@ -18956,8 +18992,35 @@ if (foot) box.__ft = foot.innerHTML;
 box.classList.toggle("on", i != null);
 hd.innerHTML = i == null ? box.__hd : G.head(i);
 if (foot) foot.innerHTML = i == null ? box.__ft : G.foot(i);
-if (i != null && G.xs) cur.style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
+if (i == null) flowOf(box, true);
+if (i != null && G.xs) ($(".h-own", box) || cur).style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
 $$("[data-i]", box).forEach(e => e.classList.toggle("sel", i != null && +e.dataset.i === i));
+if (G.live) G.live(i, box); // a picture that changes with the finger. i is null when he lets go
+}
+function runTo(el, v, from, draw) {
+const R = el.__run || (el.__run = { v: from, s: 0 });
+R.to = v;
+R.draw = draw;
+if (R.on) return;
+if (wantsNoMotion()) return draw((R.v = v));
+R.on = true;
+let last = performance.now();
+const step = now => {
+const dt = between((now - last) / 1000, 0.001, 0.032);
+last = now;
+R.s += ((R.to - R.v) * 320 - R.s * 34) * dt;
+R.v += R.s * dt;
+const near = Math.abs(R.to - R.v) < 0.002 * (1 + Math.abs(R.to)) && Math.abs(R.s) < 0.02 * (1 + Math.abs(R.to));
+if (near) {
+R.v = R.to;
+R.s = 0;
+R.on = false;
+}
+if (!el.isConnected) return (R.on = false);
+R.draw(R.v);
+if (!near) requestAnimationFrame(step);
+};
+requestAnimationFrame(step);
 }
 const healthPointAt = (box, x, cy) => {
 const G = healthGlides[box.dataset.g],
@@ -18978,7 +19041,12 @@ if (!box || e.button > 0 || healthGlide || !healthGlides[box.dataset.g]) return;
 const i = healthPointAt(box, e.clientX, e.clientY);
 healthGlide = { id: e.pointerId, box, i, i0: i, dx: 0, x: e.clientX, t: Date.now(), was: box.classList.contains("on") ? box.__i : null };
 showHealthPoint(box, i);
+flowOf(box);
 });
+const flowOf = (box, end) => {
+const G = healthGlides[box.dataset.g];
+if (G && G.flow) G.flow(box, end);
+};
 document.addEventListener("pointermove", e => {
 const G = healthGlide;
 if (!G || G.id !== e.pointerId || !G.box.isConnected) return;
@@ -18986,6 +19054,7 @@ if (Math.abs(e.clientX - G.x) > 6) G.moved = true;
 G.dx = e.clientX - G.x;
 const i = healthPointAt(G.box, e.clientX, e.clientY);
 if (i !== G.i) showHealthPoint(G.box, (G.i = i));
+flowOf(G.box);
 });
 const endHealthGlide = e => {
 const G = healthGlide;
@@ -20266,6 +20335,19 @@ const CLOCK_WORDS = [
 [12, "12 PM"],
 [18, "6 PM"],
 ];
+const arcLight = (n, i) => twoDigits(n > 8 ? 0.5 + (0.5 * (i + 1)) / n : i === n - 1 ? 1 : 0.62);
+const napColour = (id, c, r) =>
+'<linearGradient id="' +
+id +
+'" gradientUnits="userSpaceOnUse" x1="' +
+twoDigits(c + r * 0.55) +
+'" y1="' +
+twoDigits(c + r) +
+'" x2="' +
+twoDigits(c - r * 0.9) +
+'" y2="' +
+twoDigits(c + r * 0.4) +
+'"><stop offset="0" stop-color="#ffd98a"/><stop offset=".6" stop-color="#ffc9a8"/><stop offset="1" stop-color="#f6e7ff"/></linearGradient>';
 function clockFace(N, size, key, words) {
 const c = size / 2,
 R = c - (words ? 34 : 8),
@@ -20306,7 +20388,7 @@ colour +
 '" stop-opacity="0"/></radialGradient>'
 );
 };
-healthClocks[key] = { c, first, gap, n: N.length };
+healthClocks[key] = { c, first, gap, n: N.length, thick };
 return graphSvg(
 size,
 size,
@@ -20319,6 +20401,7 @@ size * 0.94 +
 '" y2="' +
 size * 0.5 +
 '"><stop offset="0" stop-color="#ffd98a"/><stop offset=".35" stop-color="#f6e7ff"/><stop offset="1" stop-color="#6fb4ff"/></linearGradient>' +
+napColour(key + "n", c, first) +
 glow(1, "#cdbcff", 0.17) +
 glow(2, "#6fb4ff", 0.2) +
 '</defs><circle cx="' +
@@ -20354,22 +20437,22 @@ twoDigits(g.r) +
 " 1 " +
 at(to + 24, g.r) +
 '" ',
-night = arc(n.bed, n.up),
-look = ' stroke-linecap="round" stroke-width="' + twoDigits(thick) + '"/>';
+look = ' stroke-linecap="round"/>';
 return (
-'<g data-i="' +
+'<g class="h-arc" data-n="' +
 g.i +
+'" stroke-width="' +
+twoDigits(thick) +
+'" opacity="' +
+arcLight(N.length, g.i) +
 '">' +
-'<g opacity="' +
-twoDigits(N.length > 8 ? 0.5 + (0.5 * (g.i + 1)) / N.length : g.i === N.length - 1 ? 1 : 0.62) +
-'">' +
-night +
+arc(n.bed, n.up) +
 'stroke="url(#' +
 key +
 ')"' +
 look +
-(n.nap && n.napAt != null ? arc(n.napAt, n.napAt + n.nap / 60) + 'stroke="' + NAP + '"' + look : "") +
-"</g></g>"
+(n.nap && n.napAt != null ? arc(n.napAt, n.napAt + n.nap / 60) + 'stroke="url(#' + key + 'n)"' + look : "") +
+"</g>"
 );
 }).join("") +
 "</g>" +
@@ -20390,13 +20473,190 @@ x[1] +
 const healthClocks = {};
 const arcUnder = key => {
 const C = healthClocks[key];
-return (x, y, G) =>
-G
-? Math.round(between(G.i0 + G.dx / between((C.c * 1.7) / C.n, 5, 34), 0, C.n - 1))
+return {
+pick(x, y, G) {
+const f = G
+? (G.f0 == null ? (G.f0 = C.at) : G.f0) + G.dx / between((C.c * 1.7) / C.n, 5, 34)
 : x < C.c - C.first * 0.35 || y > C.c + C.first * 0.6
-? Math.round(between((x / (2 * C.c)) * C.n - 0.5, 0, C.n - 1)) // beside the lines: the old nights are left, the new ones right
-: Math.round(between(C.n - 1 - (C.first - Math.hypot(x - C.c, y - C.c)) / C.gap, 0, C.n - 1));
+? (x / (2 * C.c)) * C.n - 0.5 // beside the lines: the old nights are left, the new ones right
+: C.n - 1 - (C.first - Math.hypot(x - C.c, y - C.c)) / C.gap;
+return Math.round((C.at = between(f, 0, C.n - 1)));
+},
+flow(box, end) {
+const L = $$(".h-arc", box);
+if (end) {
+box.__run = null;
+L.forEach((e, i) => {
+e.setAttribute("opacity", arcLight(C.n, i));
+e.setAttribute("stroke-width", twoDigits(C.thick));
+});
+return;
+}
+runTo(box, C.at, C.at, f => {
+if (!box.classList.contains("on")) return;
+const wide = Math.max(0.7, C.n / 26);
+L.forEach((e, i) => {
+const near = Math.exp(-Math.pow((i - f) / wide, 2));
+e.setAttribute("opacity", twoDigits(0.24 + 0.76 * near));
+e.setAttribute("stroke-width", twoDigits(C.thick * (1 + 0.55 * near)));
+});
+});
+},
 };
+};
+function dayFace(n, size, key) {
+const c = size / 2,
+R = c - 34,
+r = R - 16,
+at = (hour, q) => {
+const a = ((hour % 24) / 24) * 2 * Math.PI;
+return twoDigits(c + Math.sin(a) * q) + " " + twoDigits(c - Math.cos(a) * q);
+},
+sleep = (from, to, colour, echoes) =>
+[...Array(echoes + 1)]
+.map((_, k) => {
+const q = r - k * 8.5 - (k ? 3 : 0),
+less = Math.min(0.42, k * 0.05 + (k ? 0.02 : 0)) * (to - from), // an echo is shorter at both ends
+a = from + less,
+b = to - less;
+return (
+'<path d="M' +
+at(a + 24, q) +
+"A" +
+twoDigits(q) +
+" " +
+twoDigits(q) +
+" 0 " +
+(b - a > 12 ? 1 : 0) +
+" 1 " +
+at(b + 24, q) +
+'" stroke="url(#' +
+colour +
+')" stroke-width="' +
+(k ? 1.25 : 5) +
+'" opacity="' +
+twoDigits(k ? 0.5 * Math.pow(1 - k / (echoes + 1), 1.2) : 1) +
+'"/>'
+);
+})
+.join(""),
+light = (id, from, to, colour, strong) => {
+const [x, y] = at((from + to) / 2 + 24, r * 0.62).split(" "),
+far = twoDigits(r * between((to - from) / 8, 0.3, 0.85));
+return [
+'<radialGradient id="' +
+id +
+'" gradientUnits="userSpaceOnUse" cx="' +
+x +
+'" cy="' +
+y +
+'" r="' +
+far +
+'"><stop offset="0" stop-color="' +
+colour +
+'" stop-opacity="' +
+strong +
+'"/><stop offset=".5" stop-color="' +
+colour +
+'" stop-opacity="' +
+strong * 0.4 +
+'"/><stop offset="1" stop-color="' +
+colour +
+'" stop-opacity="0"/></radialGradient>',
+'<circle cx="' + x + '" cy="' + y + '" r="' + far + '" fill="url(#' + id + ')"/>',
+];
+},
+nap = n.nap && n.napAt != null,
+A = light(key + "1", n.bed, n.up, "#8fa8ff", 0.2),
+B = nap ? light(key + "2", n.napAt, n.napAt + n.nap / 60, "#ffcf8a", 0.24) : ["", ""];
+let ticks = "";
+for (let i = 0; i < 96; i++) ticks += "M" + at(i / 4, R) + "L" + at(i / 4, R - (i % 24 ? (i % 4 ? 2.5 : 4.5) : 7));
+return graphSvg(
+size,
+size,
+'<defs><linearGradient id="' +
+key +
+'" gradientUnits="userSpaceOnUse" x1="' +
+c * 0.72 +
+'" y1="0" x2="' +
+size * 0.94 +
+'" y2="' +
+size * 0.5 +
+'"><stop offset="0" stop-color="#ffd98a"/><stop offset=".35" stop-color="#f6e7ff"/><stop offset="1" stop-color="#6fb4ff"/></linearGradient>' +
+napColour(key + "n", c, r) +
+A[0] +
+B[0] +
+"</defs>" +
+A[1] +
+B[1] +
+'<path d="' +
+ticks +
+'" stroke="rgba(235,235,245,.28)" stroke-width="1" stroke-linecap="round"/><g fill="none" stroke-linecap="round">' +
+sleep(n.bed, n.up, key, 6) +
+(nap ? sleep(n.napAt, n.napAt + n.nap / 60, key + "n", 6) : "") +
+'</g><g class="h-hand"><path d="M' +
+c +
+" " +
+twoDigits(c - r * 0.42) +
+"V" +
+twoDigits(c - R + 1) +
+'"/></g><text class="h-tm" x="' +
+c +
+'" y="' +
+(c + (nap ? 1 : 5)) +
+'">' +
+plainMinutes(n.inBed || (n.up - n.bed) * 60) +
+'</text><text class="h-tx" x="' +
+c +
+'" y="' +
+(c + (nap ? 18 : 23)) +
+'">in bed</text>' +
+(nap ? '<text class="h-tx h-napt" x="' + c + '" y="' + (c + 38) + '">Nap ' + plainMinutes(n.nap) + "</text>" : "") +
+CLOCK_WORDS.map(
+x =>
+'<text class="h-tx" x="' +
+at(x[0], R + (x[0] % 12 ? 19 : 14)).split(" ")[0] +
+'" y="' +
+(+at(x[0], R + 14).split(" ")[1] + 4) +
+'">' +
+x[1] +
+"</text>"
+).join("")
+);
+}
+const SLEEP_WORDS = { deep: "Deep sleep", light: "Light sleep", rem: "Dreaming", awake: "Awake" };
+function hourOnFace(d, n, size) {
+const c = size / 2;
+let h = 0; // 0 to 24, in small steps
+return {
+pick(x, y) {
+h = ((Math.atan2(x - c, c - y) / (2 * Math.PI)) * 24 + 24) % 24;
+return Math.round(h * 12) % 288;
+},
+head(i) {
+const t = i / 12,
+night = t < (n.bed % 24) && n.bed >= 24 ? t + 24 : t >= n.bed ? t : t + 24, // on the scale of the night
+name = hourClock(t).join(" "),
+nap = n.nap && n.napAt != null && t >= n.napAt - 0.04 && t <= n.napAt + n.nap / 60 + 0.04;
+if (nap) return headOf(name, "Nap", "", ["Length", hoursMinutesHtml(n.nap)]);
+if (night >= n.bed && night <= n.up) {
+const m = (night - n.bed) * 60,
+s = n.seg && n.seg.filter(q => q[1] <= m).pop();
+return headOf(name, s ? SLEEP_WORDS[s[0]] : "In bed", "", ["In bed for", hoursMinutesHtml(m)]);
+}
+const later = d === TODAY && t > dayPart(d) * 24;
+return headOf(name, later ? "Not yet" : "Up", "");
+},
+flow(box, end) {
+const hand = $(".h-hand", box);
+if (end) return;
+const now = box.__run ? box.__run.v : h,
+to = h + Math.round((now - h) / 24) * 24; // the short way round
+runTo(box, to, h, v => hand.setAttribute("transform", "rotate(" + twoDigits(v * 15) + " " + c + " " + c + ")"));
+if (!box.__run.on) hand.setAttribute("transform", "rotate(" + twoDigits(h * 15) + " " + c + " " + c + ")");
+},
+};
+}
 const NAP = "#ffb65c";
 const bedAndUp = n => clockHtml(n.bed) + "<q>to</q>" + clockHtml(n.up);
 const lastNights = (d, k) =>
@@ -20423,15 +20683,12 @@ addHealthPage("bed", {
 title: "Bedtimes",
 day(d) {
 const n = bandDay(d).night,
-size = Math.min(320, pageGraphWidth()),
-ds = daysBefore(shiftDay(d, 1), 7).filter(x => bandDay(x)),
-N = ds.map(x => bandDay(x).night),
-face = clockFace(N, size, "hbp", true);
-healthGlides.bedD = { pick: arcUnder("hbp"), head: i => headOf(dayName(ds[i]), bedAndUp(N[i])) };
+size = Math.min(340, pageGraphWidth());
+healthGlides.bedD = hourOnFace(d, n, size);
 return {
 label: "In bed",
 value: bedAndUp(n),
-html: '<div class="h-plot h-round">' + glideBox("bedD", face) + "</div>",
+html: '<div class="h-plot h-round">' + glideBox("bedD", dayFace(n, size, "hbp") + '<i class="h-own"></i>') + "</div>",
 below: simpleRows([
 ["Time in bed", hoursMinutesHtml(n.inBed || (n.up - n.bed) * 60)],
 n.nap &&
@@ -20457,11 +20714,11 @@ days = P.g.flat(),
 bed = bandMean(days, x => x.night.bed),
 up = bandMean(days, x => x.night.up),
 face = clockFace(L, size, key, true);
-healthGlides["bed" + r] = { pick: arcUnder(key), head: i => headOf(pieceName(L[i].q, r), bedAndUp(L[i])) };
+healthGlides["bed" + r] = Object.assign(arcUnder(key), { head: i => headOf(pieceName(L[i].q, r), bedAndUp(L[i])) });
 return {
 label: "Average",
 value: bedAndUp({ bed, up }),
-html: '<div class="h-plot h-round">' + glideBox("bed" + r, face) + "</div>",
+html: '<div class="h-plot h-round">' + glideBox("bed" + r, face + '<i class="h-own"></i>') + "</div>",
 below: pieceRows("bed", r, ds => {
 const a = bandMean(ds, x => x.night.bed);
 return a == null ? "" : bedAndUp({ bed: a, up: bandMean(ds, x => x.night.up) });
@@ -20742,61 +20999,18 @@ F.key
 });
 },
 });
-const HRV_MINT = "#5ff2c2",
-HRV_VIOLET = "#9b86ff";
-function braid(L, x0, x1, h, key) {
-const loop = (x1 - x0) / L.length,
-mid = h / 2,
-A = L.map(v => v * (mid - 2)),
-steep = [...Array(L.length + 1)].map((_, i) => {
-const a = A[Math.max(0, i - 1)],
-b = A[Math.min(L.length - 1, i)];
-return (Math.sqrt(a * b) / loop) * 3.4;
-}),
-strand = side =>
-A.map((a, i) => {
-const x = x0 + i * loop,
-up = (i % 2 ? -1 : 1) * side,
-top = mid - up * a,
-foot = m => Math.min(loop * 0.2, (a * 0.55) / m), // the handle at a crossing
-l = foot(steep[i]),
-r = foot(steep[i + 1]);
-return (
-"C" +
-[x + l, mid - up * steep[i] * l, x + loop * 0.24, top, x + loop / 2, top].map(twoDigits).join(" ") +
-"C" +
-[x + loop * 0.76, top, x + loop - r, mid - up * steep[i + 1] * r, x + loop, mid].map(twoDigits).join(" ")
+const HRV_LOW = [139, 108, 255],
+HRV_MID = [92, 170, 255],
+HRV_HIGH = [88, 240, 190];
+const hrvColour = f =>
+mixColour(
+[
+[0, HRV_LOW],
+[0.5, HRV_MID],
+[1, HRV_HIGH],
+],
+f
 );
-}).join(""),
-from = "M" + twoDigits(x0) + " " + twoDigits(mid),
-one = from + strand(1),
-two = from + strand(-1);
-return (
-'<defs><linearGradient id="' +
-key +
-'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' +
-h +
-'"><stop offset="0" stop-color="' +
-HRV_MINT +
-'" stop-opacity=".34"/><stop offset=".5" stop-color="' +
-HRV_VIOLET +
-'" stop-opacity=".05"/><stop offset="1" stop-color="' +
-HRV_VIOLET +
-'" stop-opacity=".36"/></linearGradient></defs><path d="' +
-one +
-two +
-'" fill="url(#' +
-key +
-')"/>' +
-strokePath(two, HRV_VIOLET) +
-strokePath(one, HRV_MINT)
-);
-}
-const loopsOf = (V, least) => {
-const a = Math.min(...V),
-b = Math.max(...V);
-return V.map(v => least + (0.98 - least) * between((v - a) / (b - a || 1), 0, 1));
-};
 const inGroups = (V, n) =>
 [...Array(n)].map((_, i) => meanOf(V.slice(Math.floor((i * V.length) / n), Math.floor(((i + 1) * V.length) / n))));
 const truePieces = (C, n) => {
@@ -20810,84 +21024,243 @@ return V;
 };
 const hrvOf = r => r.night.hrv;
 const hrvUsual = d => usualFor("hrv", hrvOf, d);
-function hrvDay(d) {
-const n = bandDay(d).night,
-C = n.curves && n.curves.hrv;
-if (C) return { V: truePieces(C, 11), night: n };
-const ds = daysBefore(shiftDay(d, 1), 14).filter(x => bandValue(x, hrvOf) != null);
-return { V: ds.map(x => bandValue(x, hrvOf)), ds };
-}
-const HRV_WORDS = [
+const TWO_WEEKS = [
 [0, "2 weeks ago"],
 [1, "Last night"],
 ];
+const DIAL_ROOM = 5.2; // how many of his usual steps up and down fit on the whole dial
+const dialPlace = (v, u) => between(0.5 + (v - u.mid) / (u.sd * DIAL_ROOM), 0.02, 0.98);
+const DIAL_LINES = 72;
+function dialLines(f, size, key) {
+const c = size / 2,
+R = c - 2,
+usual = 1.5 / DIAL_ROOM,
+here = Math.round(f * DIAL_LINES);
+let h = "";
+for (let i = 0; i <= DIAL_LINES; i++) {
+const q = i / DIAL_LINES,
+a = Math.PI * (1 - q),
+near = Math.exp(-Math.pow((q - f) / 0.03, 2)),
+calm = 1 / (1 + Math.exp((Math.abs(q - 0.5) - usual) * 90)), // 1 inside of his usual range, soft at its ends
+long = size * (0.06 + 0.045 * calm + 0.13 * near),
+r0 = R - size * 0.13,
+r1 = r0 - size * 0.045 + long,
+x = Math.cos(a),
+y = -Math.sin(a);
+h +=
+'<path d="M' +
+[c + x * (r0 - size * 0.045), c + y * (r0 - size * 0.045)].map(twoDigits).join(" ") +
+"L" +
+[c + x * r1, c + y * r1].map(twoDigits).join(" ") +
+'" stroke="' +
+(i === here ? "#fff" : hrvColour(q)) +
+'" stroke-opacity="' +
+twoDigits(i === here ? 1 : Math.max(0.2 + 0.4 * calm, near * 0.8)) +
+'" stroke-width="' +
+twoDigits(size > 250 ? 2 + near : 1.75 + near * 0.75) +
+'"/>';
+}
+const a = Math.PI * (1 - f),
+lx = twoDigits(c + Math.cos(a) * R * 0.62),
+ly = twoDigits(c - Math.sin(a) * R * 0.62);
+return (
+'<defs><radialGradient id="' +
+key +
+'" gradientUnits="userSpaceOnUse" cx="' +
+lx +
+'" cy="' +
+ly +
+'" r="' +
+twoDigits(R * 0.8) +
+'"><stop offset="0" stop-color="' +
+hrvColour(f) +
+'" stop-opacity=".22"/><stop offset=".5" stop-color="' +
+hrvColour(f) +
+'" stop-opacity=".08"/><stop offset="1" stop-color="' +
+hrvColour(f) +
+'" stop-opacity="0"/></radialGradient></defs><circle cx="' +
+lx +
+'" cy="' +
+ly +
+'" r="' +
+twoDigits(R * 0.8) +
+'" fill="url(#' +
+key +
+')"/><g stroke-linecap="round">' +
+h +
+"</g>"
+);
+}
+const hrvWord = (v, u) => (v > u.hi ? "Higher" : v < u.lo ? "Lower" : "Normal");
+const hrvDial = (v, u, size, key) =>
+'<div class="h-dial" style="width:' +
+size +
+'px">' +
+graphSvg(size, size / 2 + 6, dialLines(dialPlace(v, u), size, key)) +
+'<p class="h-dw"><b>' +
+hrvWord(v, u) +
+"</b><span>for you</span></p><p class=\"h-de\"><span>Low</span><span>High</span></p></div>";
 const hrvCard = d => {
-const v = bandValue(d, hrvOf);
+const v = bandValue(d, hrvOf),
+u = hrvUsual(d);
 if (v == null) return "";
-const w = cardGraphWidth(),
-D = hrvDay(d);
 return healthCard(
 "hrv",
 "HRV",
 Math.round(v),
 "ms",
-'<div class="h-in">' +
-graphSvg(w, 120, braid(loopsOf(D.V, 0.24), 0, w, 120, "hvc")) +
-(D.night ? nightWords(D.night) : axisWords(HRV_WORDS)) +
-"</div>"
+u ? hrvDial(v, u, Math.min(300, cardGraphWidth() - 6), "hvc") : '<p class="h-two">A week more, then you see your usual</p>'
 );
 };
+const overUnder = (P, w, h, y0, key, thick) => {
+const over = P.map(p => [p[0], Math.min(p[1], y0)]),
+under = P.map(p => [p[0], Math.max(p[1], y0)]),
+rgb = c => "rgb(" + c + ")",
+top = Math.min(...P.map(p => p[1]), y0 - 8),
+low = Math.max(...P.map(p => p[1]), y0 + 8);
+return (
+"<defs>" +
+upDownColour(key, h, [
+[top, rgb(HRV_HIGH)],
+[y0, rgb(HRV_MID)],
+[low, rgb(HRV_LOW)],
+]) +
+upDownColour(key + "a", h, [
+[top, rgb(HRV_HIGH), 0.42],
+[y0, rgb(HRV_MID), 0.03],
+]) +
+upDownColour(key + "b", h, [
+[y0, rgb(HRV_MID), 0.03],
+[low, rgb(HRV_LOW), 0.5],
+]) +
+'</defs><path d="' +
+linePath(over) +
+"L" +
+twoDigits(P[P.length - 1][0]) +
+" " +
+twoDigits(y0) +
+"L" +
+twoDigits(P[0][0]) +
+" " +
+twoDigits(y0) +
+'Z" fill="url(#' +
+key +
+'a)"/><path d="' +
+linePath(under) +
+"L" +
+twoDigits(P[P.length - 1][0]) +
+" " +
+twoDigits(y0) +
+"L" +
+twoDigits(P[0][0]) +
+" " +
+twoDigits(y0) +
+'Z" fill="url(#' +
+key +
+'b)"/><path d="M0 ' +
+twoDigits(y0) +
+"H" +
+w +
+'" class="h-mid"/>' +
+strokePath(linePath(P), "url(#" + key + ")", thick ? 'style="stroke-width:' + thick + '"' : "")
+);
+};
+function manyPoints(P) {
+const O = [];
+const n = P.length,
+s = [],
+m = [];
+for (let i = 0; i < n - 1; i++) s.push((P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0] || 1));
+for (let i = 0; i < n; i++) {
+const a = s[i - 1],
+b = s[i];
+m.push(a == null ? b || 0 : b == null ? a : a * b <= 0 ? 0 : (2 * a * b) / (a + b));
+}
+for (let i = 0; i < n - 1; i++) {
+const d = P[i + 1][0] - P[i][0],
+k = Math.max(2, Math.ceil(d / 2.5));
+for (let j = 0; j < k; j++) {
+const t = j / k,
+t2 = t * t,
+t3 = t2 * t;
+O.push([
+P[i][0] + d * t,
+(2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * d * m[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * d * m[i + 1],
+]);
+}
+}
+O.push(P[n - 1]);
+return O;
+}
 addHealthPage("hrv", {
 title: "HRV",
 day(d) {
 const v = bandValue(d, hrvOf),
 n = bandDay(d).night,
 w = pageGraphWidth(),
-D = hrvDay(d),
-N = D.V.length,
-u = hrvUsual(d);
+u = hrvUsual(d),
+C = n.curves && n.curves.hrv,
+size = Math.min(w, 330),
+h = 120;
+let night = "";
+if (C && u) {
+const V = truePieces(C, 26),
+a = Math.min(...V, u.lo) - 4,
+b = Math.max(...V, u.hi) + 4,
+y = q => h - ((q - a) / (b - a)) * h,
+P = manyPoints(V.map((q, i) => [(i / (V.length - 1)) * w, y(q)]));
+night =
+'<div class="h-night">' +
+graphSvg(w, h, overUnder(P, w, h, y(u.mid), "hvn")) +
+'<i class="h-cur h-own"></i></div>' +
+nightWords(n);
 healthGlides.hrvD = {
-xs: D.V.map((_, i) => (i + 0.5) / N),
-head: i => headOf(D.night ? hourClock(n.bed + ((i + 0.5) * n.inBed) / N / 60).join(" ") : dayName(D.ds[i]), Math.round(D.V[i]), "ms"),
+xs: V.map((_, i) => i / (V.length - 1)),
+head: i =>
+headOf(hourClock(n.bed + (i / (V.length - 1)) * (n.inBed / 60)).join(" "), Math.round(V[i]), "ms", [
+"Usual",
+Math.round(u.mid) + smallUnit("ms"),
+]),
+live(i, box) {
+const g = $(".h-dial .h-g", box),
+now = i == null ? v : V[i];
+runTo(box, dialPlace(now, u), dialPlace(v, u), f => (g.innerHTML = dialLines(f, size, "hvp")));
+$(".h-dw b", box).textContent = hrvWord(now, u);
+},
 };
+}
 return {
-label: "Your beats vary by",
+label: "Last night",
 value: String(Math.round(v)),
 unit: "ms",
 side: u && ["Usual", Math.round(u.mid) + smallUnit("ms")],
-html:
-'<div class="h-plot h-whole">' +
-glideBox("hrvD", graphSvg(w, 240, braid(loopsOf(D.V, 0.2), 0, w, 240, "hvp"))) +
-(D.night ? nightWords(D.night) : axisWords(HRV_WORDS)) +
-"</div>",
-below: simpleRows([
+html: !u
+? ""
+: night
+? '<div class="h-plot h-whole">' + glideBox("hrvD", hrvDial(v, u, size, "hvp") + night) + "</div>"
+: '<div class="h-plot h-whole">' + hrvDial(v, u, size, "hvp") + "</div>",
+below:
+'<p class="h-say">How much the gaps between your heartbeats change. Rested is often higher, tired is often lower.</p>' +
+simpleRows([
+u && ["Your usual range", Math.round(u.lo) + "<q>to</q>" + Math.round(u.hi) + smallUnit("ms")],
 n.hrvDeep != null && ["In deep sleep", n.hrvDeep + smallUnit("ms")],
-D.night && ["Highest", Math.round(Math.max(...n.curves.hrv)) + smallUnit("ms")],
-D.night && ["Lowest", Math.round(Math.min(...n.curves.hrv)) + smallUnit("ms")],
+C && ["Highest", Math.round(Math.max(...C)) + smallUnit("ms")],
+C && ["Lowest", Math.round(Math.min(...C)) + smallUnit("ms")],
 ]),
 };
 },
 range(r) {
+const u = hrvUsual(r === "W" || r === "M" ? periodAt(r) && periodAt(r) < TODAY ? periodAt(r) : newestBandDay() : newestBandDay());
 return measureRange("hrv", r, {
 of: hrvOf,
 show: v => Math.round(v) + smallUnit("ms"),
-mark: false,
-grid: false,
-h: 260,
+h: 270,
 calm: true,
-months: "Y",
+edge: r !== "W",
+also: () => (u ? u.mid : null),
+beside: () => u && ["Usual", Math.round(u.mid) + smallUnit("ms")],
 draw(P, F) {
-const loop = P.length > 1 ? (P[P.length - 1].x - P[0].x) / (P.length - 1) : F.w;
-return braid(
-loopsOf(
-P.map(p => p.v),
-0.18
-),
-Math.max(0, P[0].x - loop / 2),
-Math.min(F.w, P[P.length - 1].x + loop / 2),
-F.h,
-F.key
-);
+return overUnder(manyPoints(P.map(p => [p.x, p.y])), F.w, F.h, u ? F.y(u.mid) : F.h, F.key);
 },
 });
 },
@@ -21092,11 +21465,24 @@ day(d) {
 const n = bandDay(d).night,
 w = pageGraphWidth(),
 u = usualFor("c-breath", breathOf, d);
+healthGlides.breathD = {
+xs: [...Array(121)].map((_, i) => i / 120),
+head(i) {
+const q = Math.min((i / 120) * n.br, n.br - 0.001);
+return headOf("Second " + Math.floor(i / 2), q % 1 < 0.4 ? "Breathing in" : "Breathing out", "", [
+"Breath",
+Math.floor(q) + 1 + smallUnit("of " + Math.ceil(n.br)),
+]);
+},
+};
 return {
 label: "Breaths a minute",
 value: n.br.toFixed(1),
 side: u && ["Usual", u.mid.toFixed(1)],
-html: '<div class="h-plot h-whole h-low">' + graphSvg(w, 170, breathMinute(n.br, w, 170, "hbo")) + axisWords(MINUTE_WORDS) + "</div>",
+html: '<div class="h-plot h-whole h-low">' +
+glideBox("breathD", graphSvg(w, 170, breathMinute(n.br, w, 170, "hbo"))) +
+axisWords(MINUTE_WORDS) +
+"</div>",
 below: simpleRows([
 n.brBy && ["In deep sleep", n.brBy.deep.toFixed(1)],
 n.brBy && ["In light sleep", n.brBy.light.toFixed(1)],
@@ -21156,134 +21542,292 @@ axisWords(MINUTE_WORDS) +
 return M;
 },
 });
-const OX_MARKS = a => (a > 92 ? [100, 98, 96, 94] : [100, 95, 90]).filter(v => v > a);
 const oxOf = r => r.night.ox;
-const BUBBLE = ["#d8fbff", "#4fdcf5", "#1787c9"];
-function bubbles(P, h, key, size) {
+const oxLowOf = r => (r.night.oxLow != null ? r.night.oxLow : null);
+const OX_TOP = "#b9fbff",
+OX_AIR = "#3fd6ff",
+OX_DEEP = "#2f6bff";
+let lungTree = null;
+function lungs() {
+if (lungTree) return lungTree;
+const R = seededRandom(11),
+LINES = [],
+edge = [
+[118, 22],
+[96, 24],
+[72, 48],
+[50, 88],
+[34, 136],
+[26, 186],
+[30, 222],
+[52, 222],
+[84, 206],
+[112, 200],
+[126, 188],
+[129, 150],
+[130, 104],
+[131, 60],
+[128, 32],
+],
+inside = (x, y, E) => {
+let q = false;
+for (let i = 0, j = E.length - 1; i < E.length; j = i++)
+if (E[i][1] > y !== E[j][1] > y && x < ((E[j][0] - E[i][0]) * (y - E[i][1])) / (E[j][1] - E[i][1]) + E[i][0]) q = !q;
+return q;
+};
+let ends = 0,
+SHAPE = "";
+[1, -1].forEach(side => {
+const E = edge.map(p => [p[0] + (side < 0 && p[1] > 110 && p[0] > 100 ? -11 : 0), p[1]]),
+P = [];
+while (P.length < 50) {
+let best = null,
+far = -1;
+for (let k = 0; k < 60; k++) {
+const x = 26 + R() * 106,
+y = 22 + R() * 200;
+if (!inside(x, y, E)) continue;
+const q = Math.min(1e9, ...P.map(p => Math.hypot(p[0] - x, p[1] - y)));
+if (q > far) {
+far = q;
+best = [x, y];
+}
+}
+P.push(best);
+}
+const X = x => (side > 0 ? x : 300 - x),
+M = [meanOf(E.map(p => p[0])), meanOf(E.map(p => p[1]))];
+aroundPoints(
+E.map(p => [X(M[0] + (p[0] - M[0]) * 1.13), M[1] + (p[1] - M[1]) * 1.07]),
+(c, V) => (SHAPE += c + V.map(twoDigits).join(" "))
+);
+SHAPE += "Z";
+const
+T = P.map((p, i) => ({ x: p[0], y: p[1], i: ends + i }));
+ends += 50;
+const grow = (L, x, y, dx, dy, deep) => {
+if (L.length === 1) {
+const p = L[0],
+a = Math.atan2(p.y - y, p.x - x),
+far = Math.hypot(p.x - x, p.y - y),
+l = between(far * 0.5, 4, 8.5);
+let q = bow(x, y, dx, dy, p.x, p.y);
+[-0.75, 0.1, 0.8].forEach((t, j) => {
+const f = 0.62 + j * 0.16, // along the line
+sx = x + (p.x - x) * f,
+sy = y + (p.y - y) * f,
+b = a + t + (R() - 0.5) * 0.3;
+q += "M" + [X(j === 1 ? p.x : sx), j === 1 ? p.y : sy].map(twoDigits).join(" ") + "l" + [side * Math.cos(b) * l, Math.sin(b) * l].map(twoDigits).join(" ");
+});
+LINES.push([q, [p.i], 0.9]);
+return;
+}
+const mx = meanOf(L.map(p => p.x)),
+my = meanOf(L.map(p => p.y));
+let a = 0,
+b = 0,
+c = 0;
+L.forEach(p => {
+a += (p.x - mx) * (p.x - mx);
+b += (p.y - my) * (p.y - my);
+c += (p.x - mx) * (p.y - my);
+});
+const t = Math.atan2(2 * c, a - b) / 2,
+S = L.slice().sort((p, q) => (p.x - q.x) * Math.cos(t) + (p.y - q.y) * Math.sin(t)),
+half = Math.round(S.length / 2);
+[S.slice(0, half), S.slice(half)].forEach(G => {
+if (G.length === 1) return grow(G, x, y, dx, dy, deep + 1);
+const gx = meanOf(G.map(p => p.x)),
+gy = meanOf(G.map(p => p.y)),
+k = G.length > 12 ? 0.62 : 0.56,
+nx = x + (gx - x) * k,
+ny = y + (gy - y) * k,
+len = Math.hypot(nx - x, ny - y) || 1;
+LINES.push([bow(x, y, dx, dy, nx, ny), G.map(p => p.i), 0.9 + Math.pow(G.length, 0.55) * 0.34]);
+grow(G, nx, ny, (nx - x) / len, (ny - y) / len, deep + 1);
+});
+};
+const bow = (x, y, dx, dy, tx, ty) => {
+const l = Math.hypot(tx - x, ty - y) * 0.42;
+return "M" + [X(x), y].map(twoDigits).join(" ") + "Q" + [X(x + dx * l), y + dy * l, X(tx), ty].map(twoDigits).join(" ");
+};
+LINES.push(["M" + X(150) + " 52Q" + X(149) + " 72 " + X(122) + " 88", T.map(p => p.i), 3.8]);
+grow(T, 122, 88, -0.83, 0.5, 0);
+});
+LINES.push(["M150 6V52", [...Array(100).keys()], 4.4]);
+const O = [...Array(100).keys()],
+dark = O.map(i => [i, (i * 37) % 100]).sort((a, b) => a[1] - b[1]);
+const place = {};
+dark.forEach((x, k) => (place[x[0]] = k));
+return (lungTree = {
+shape: SHAPE,
+lines: LINES.map(l => ({ d: l[0], thick: l[2], until: Math.max(...l[1].map(i => place[i])) })),
+});
+}
+function lungLines(lit) {
+const dark = 100 - lit,
+by = {};
+lungs().lines.forEach(l => {
+const on = between(l.until + 1 - dark, 0, 1),
+k = l.thick.toFixed(1) + "|" + (on > 0.98 ? 1 : on.toFixed(1));
+(by[k] = by[k] || []).push(l.d);
+});
+return Object.keys(by)
+.map(k => {
+const [t, on] = k.split("|");
 return (
-'<defs><radialGradient id="' +
-key +
-'" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="' +
-BUBBLE[0] +
-'" stop-opacity=".5"/><stop offset=".5" stop-color="' +
-BUBBLE[1] +
-'" stop-opacity=".16"/><stop offset="1" stop-color="' +
-BUBBLE[1] +
-'" stop-opacity=".34"/></radialGradient>' +
-upDownColour(key + "l", h, [
-[0, BUBBLE[0]],
-[h * 0.45, BUBBLE[1]],
-[h, BUBBLE[2]],
+'<path d="' +
+by[k].join("") +
+'" stroke-width="' +
+t +
+'"' +
+(+on === 1 ? "" : ' style="stroke:rgba(120,170,220,.22)"/><path d="' + by[k].join("") + '" stroke-width="' + t + '" opacity="' + on + '"') +
+"/>"
+);
+})
+.join("");
+}
+const lungPicture = (lit, w, h, key) =>
+'<svg class="h-g h-lungs" width="' +
+w +
+'" height="' +
+h +
+'" viewBox="16 -4 268 232" aria-hidden="true"><defs>' +
+upDownColour(key, 232, [
+[0, OX_TOP],
+[90, OX_AIR],
+[225, OX_DEEP],
 ]) +
-"</defs>" +
-P.map((p, i) => {
-const r = size * (0.62 + 0.38 * Math.abs(Math.sin(i * 2.4 + 0.6)));
-return (
-'<circle data-i="' +
-i +
-'" cx="' +
-twoDigits(p[0]) +
-'" cy="' +
-twoDigits(p[1]) +
-'" r="' +
-twoDigits(r) +
+'<radialGradient id="' +
+key +
+'g" gradientUnits="userSpaceOnUse" cx="150" cy="130" r="150"><stop offset="0" stop-color="' +
+OX_AIR +
+'" stop-opacity=".16"/><stop offset=".6" stop-color="' +
+OX_DEEP +
+'" stop-opacity=".07"/><stop offset="1" stop-color="' +
+OX_DEEP +
+'" stop-opacity="0"/></radialGradient></defs><circle cx="150" cy="130" r="150" fill="url(#' +
+key +
+'g)"/><path d="' +
+lungs().shape +
 '" fill="url(#' +
 key +
-')" stroke="url(#' +
+')" fill-opacity=".07" stroke="url(#' +
 key +
-'l)" stroke-width="1.25"/>'
-);
-}).join("")
-);
-}
-function oxygenDay(d) {
-const n = bandDay(d).night,
-C = n.curves && n.curves.ox;
-if (C) return { V: truePieces(C, 34), night: n };
-const ds = daysBefore(shiftDay(d, 1), 14).filter(x => bandValue(x, oxOf) != null);
-return { V: ds.map(x => bandValue(x, oxOf)), ds };
-}
-const oxygenPoints = (V, w, h, size) => {
-const a = Math.min(94, ...V) - 0.4;
-return V.map((v, i) => [
-size + ((w - 2 * size) * i) / Math.max(1, V.length - 1),
-size + 2 + ((100 - v) / (100 - a)) * (h - 2 * size - 4),
-]);
-};
+')" stroke-opacity=".2" stroke-width=".8"/><g class="h-air" fill="none" stroke="url(#' +
+key +
+')" stroke-linecap="round">' +
+lungLines(lit) +
+"</g></svg>";
 const oxCard = d => {
 const v = bandValue(d, oxOf);
 if (v == null) return "";
-const w = cardGraphWidth(),
-h = 120,
-D = oxygenDay(d);
 return healthCard(
 "ox",
 "Blood oxygen",
 Math.round(v),
 "%",
-'<div class="h-in">' +
-graphSvg(w, h, bubbles(oxygenPoints(D.V, w, h, 10), h, "hoc", 10)) +
-(D.night ? nightWords(D.night) : axisWords(HRV_WORDS)) +
-"</div>"
+'<div class="h-right">' + lungPicture(Math.round(v), 206, 178, "hoc") + "</div>"
 );
 };
+const oxStops = (y, b) => [
+[y(b), OX_TOP],
+[y(95), OX_AIR],
+[y(90), OX_DEEP],
+];
+const oxShow = v => (Math.round(v * 10) / 10).toFixed(1) + smallUnit("%");
 addHealthPage("ox", {
 title: "Blood oxygen",
 day(d) {
-const D = oxygenDay(d),
-w = pageGraphWidth() - 34,
-h = 280,
-size = 11,
-P = oxygenPoints(D.V, w, h, size),
-a = Math.min(94, ...D.V) - 0.4,
-y = v => size + 2 + ((100 - v) / (100 - a)) * (h - 2 * size - 4),
-C = D.night && D.night.curves.ox;
-healthGlides.oxD = {
-xs: P.map(p => p[0] / w),
-head: i =>
-headOf(
-D.night ? hourClock(D.night.bed + ((i + 0.5) * D.night.inBed) / D.V.length / 60).join(" ") : dayName(D.ds[i]),
-Math.round(D.V[i]),
-"%"
+const n = bandDay(d).night,
+v = bandValue(d, oxOf),
+C = n.curves && n.curves.ox,
+w = pageGraphWidth(),
+size = Math.min(w, 320),
+h = 110;
+let night = "";
+if (C) {
+const k = 48,
+V = [...Array(k)].map((_, i) =>
+Math.min(...C.slice(Math.floor((i * C.length) / k), Math.max(Math.floor((i * C.length) / k) + 1, Math.floor(((i + 1) * C.length) / k))))
 ),
+a = Math.min(89.4, ...V.map(q => q - 0.6)),
+y = q => 4 + ((100 - q) / (100 - a)) * (h - 4),
+P = V.map((q, i) => [(i / (k - 1)) * (w - 34), y(q)]);
+night =
+'<div class="h-night h-short">' +
+graphSvg(
+w - 34,
+h,
+"<defs>" +
+upDownColour("hoxl", h, oxStops(y, 98)) +
+lightUnder("hoxf", h, oxStops(y, 98), y(98), 0.3) +
+"</defs>" +
+hairlines(w - 34, h, [], [100, 95, 90].map(y)) +
+'<path d="' +
+areaUnder(P, h) +
+'" fill="url(#hoxf)"/>' +
+strokePath(smoothLine(P), "url(#hoxl)")
+) +
+'<div class="h-side">' +
+[100, 95, 90].map(q => '<span style="top:' + twoDigits(y(q)) + 'px">' + q + "%</span>").join("") +
+'</div><i class="h-cur h-own"></i></div><div class="h-short">' +
+nightWords(n) +
+"</div>";
+const part = (w - 34) / w;
+healthGlides.oxD = {
+xs: V.map((_, i) => (i / (k - 1)) * part),
+head: i => headOf(hourClock(n.bed + (i / (k - 1)) * (n.inBed / 60)).join(" "), V[i], "%"),
+live(i, box) {
+runTo(box, i == null ? Math.round(v) : V[i], Math.round(v), q => ($(".h-air", box).innerHTML = lungLines(q)));
+},
 };
+}
+const picture = '<div class="h-mid-box">' + lungPicture(Math.round(v), size, size * 0.866, "hop") + "</div>";
 return {
 label: "Last night",
-value: String(Math.round(bandValue(d, oxOf))),
+value: String(Math.round(v)),
 unit: "%",
-html:
-'<div class="h-plot">' +
-glideBox("oxD", graphSvg(w, h, hairlines(w, h, [], OX_MARKS(a).map(y)) + bubbles(P, h, "hop", size))) +
-'<div class="h-side">' +
-OX_MARKS(a)
-.map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + v + "%</span>")
-.join("") +
-"</div>" +
-(D.night ? nightWords(D.night) : axisWords(HRV_WORDS)) +
-"</div>",
-below: C
-? simpleRows([
-["Highest", Math.max(...C) + smallUnit("%")],
-["Lowest", Math.min(...C) + smallUnit("%")],
-])
-: "",
+side: C && ["Lowest", Math.min(...C) + smallUnit("%")],
+html: '<div class="h-plot h-whole h-close">' + (night ? glideBox("oxD", picture + night) : picture) + "</div>",
+below: '<p class="h-say">How much oxygen your blood carried. Each of the 100 branch ends is one percent.</p>',
 };
 },
 range(r) {
 return measureRange("ox", r, {
 of: oxOf,
-show: v => (Math.round(v * 10) / 10).toFixed(r === "W" ? 0 : 1) + smallUnit("%"),
+show: oxShow,
 markText: v => v + "%",
-from: lo => Math.floor(lo - 0.6),
-to: hi => Math.min(100.4, hi + 1.2),
+from: () => 88.6,
+to: () => 100,
 months: "Y",
-draw: (P, F) =>
-bubbles(
-P.map(p => [p.x, p.y]),
-F.h,
-F.key,
-r === "W" ? 17 : r === "Y" ? 13 : 10
-),
+edge: r !== "W",
+beside: ds => {
+const L = ds.map(d => bandValue(d, oxLowOf)).filter(v => v != null);
+return L.length ? ["Lowest", Math.min(...L) + smallUnit("%")] : null;
+},
+draw(P, F) {
+const up = P.map(p => [p.x, p.y]),
+low = P.map(p => {
+const L = p.ds.map(d => bandValue(d, oxLowOf)).filter(v => v != null);
+return [p.x, F.y(L.length ? meanOf(L) : p.v)];
+}),
+A = manyPoints(up),
+B = manyPoints(low),
+K = F.key;
+return (
+"<defs>" +
+upDownColour(K, F.h, oxStops(F.y, 98)) +
+"</defs>" +
+'<path d="' +
+A.map((p, i) => (i % 2 ? "" : "M" + twoDigits(p[0]) + " " + twoDigits(p[1]) + "V" + twoDigits(B[i][1]))).join("") +
+'" stroke="url(#' +
+K +
+')" stroke-width="1" opacity=".34"/>' +
+strokePath(linePath(B), "url(#" + K + ")", 'style="stroke-width:1.5"') +
+strokePath(linePath(A), "url(#" + K + ")")
+);
+},
 });
 },
 });
@@ -21360,7 +21904,7 @@ return healthCard(
 "Skin temperature",
 heatText(v),
 "°C",
-'<div class="h-in">' + graphSvg(w, 84, heatThreads(skinPoints(ds, w), w, 84)) + axisWords(HRV_WORDS) + "</div>"
+'<div class="h-in">' + graphSvg(w, 84, heatThreads(skinPoints(ds, w), w, 84)) + axisWords(TWO_WEEKS) + "</div>"
 );
 };
 addHealthPage("skin", {
@@ -21683,7 +22227,7 @@ const a = L[0].a,
 b = L[L.length - 1].b;
 return d === TODAY ? Math.min(96, Math.max(b + 3, a + 28)) : b;
 };
-function hammocks(L, r, d, w, h, key) {
+function hammocks(L, r, d, w, h, key, say) {
 const y = 12,
 a = L.length ? L[0].a : 0,
 b = stillUntil(L, d),
@@ -21714,9 +22258,19 @@ HOP +
 hangDown(X(p.a), X(p.b), y, -between(2 + p.steps / (p.b - p.a) / 90, 2, 8)) +
 '"/>'
 ).join("") +
-"</g>"
+"</g>" +
+(say ? hammockWords(L, X, w) : "")
 );
 }
+const hammockWords = (L, X) =>
+L.map((p, i) => {
+const wide = X(p.b) - X(p.a),
+m = plainMinutes((p.b - p.a) * 15),
+t = wide > 104 ? m + " sitting" : m;
+return p.sat && p.b - p.a > 2 && wide > t.length * 7 + 16
+? '<text class="h-tl h-in-it" data-i="' + i + '" x="' + twoDigits((X(p.a) + X(p.b)) / 2) + '" y="29">' + t + "</text>"
+: "";
+}).join("");
 const awakeWords = (L, d) => {
 const a = L[0].a / 4,
 b = stillUntil(L, d) / 4;
@@ -21777,14 +22331,18 @@ L = sittings(r, d);
 if (!L.length) return "";
 return healthCard(
 "still",
-"Sitting still",
+"Time sitting",
 hoursMinutesHtml(stillOf(r, d)),
 "",
-'<div class="h-in">' + graphSvg(w, 104, hammocks(L, r, d, w, 104, "hsc2")) + awakeWords(L, d) + "</div>"
+'<div class="h-in">' + graphSvg(w, 104, hammocks(L, r, d, w, 104, "hsc2", true)) + awakeWords(L, d) + "</div>"
 );
 };
+const typicalSit = S => {
+const V = S.map(p => (p.b - p.a) * 15).sort((a, b) => a - b);
+return V[Math.floor(V.length / 2)];
+};
 addHealthPage("still", {
-title: "Sitting still",
+title: "Time sitting",
 day(d) {
 const r = bandDay(d),
 w = pageGraphWidth(),
@@ -21810,33 +22368,33 @@ minuteClock(p.a * 15) + " to " + minuteClock(p.b * 15),
 hoursMinutesHtml((p.b - p.a) * 15),
 "",
 p.sat
-? ["You", "Sat"]
-: ["You were up", '<span style="color:' + HOP + '">' + settingNumber(p.steps) + smallUnit("steps") + "</span>"]
+? ["You were", "Sitting"]
+: ["Up and moving", '<span style="color:' + HOP + '">' + settingNumber(p.steps) + smallUnit("steps") + "</span>"]
 );
 },
 };
 return {
-label: "Sitting still",
+label: "You sat for",
 value: hoursMinutesHtml(stillOf(r, d)),
-side: [
-"Moved in",
-'<span style="color:' + HOP + '">' + movedHours(r) + smallUnit(movedHours(r) === 1 ? "hour" : "hours") + "</span>",
-],
+side: usual != null && ["Usual day", hoursMinutesHtml(usual)],
 html: L.length
 ? '<div class="h-plot h-whole">' +
-glideBox("stillD", graphSvg(w, 150, hammocks(L, r, d, w, 150, "hsd"))) +
+glideBox("stillD", graphSvg(w, 150, hammocks(L, r, d, w, 150, "hsd", true))) +
 awakeWords(L, d) +
 "</div>"
 : "",
 below:
-fourNumbers([
-most && ["Longest", hoursMinutesHtml((most.b - most.a) * 15), "#8f9fff"],
-["Got up", S.length + smallUnit(S.length === 1 ? "time" : "times"), HOP],
-S.length && ["Usually for", hoursMinutesHtml(stillOf(r, d) / S.length)],
-usual != null && ["Usual day", hoursMinutesHtml(usual)],
-]) +
+simpleRows([
+most && [
+"Longest without a break<i>" + minuteClock(most.a * 15) + " to " + minuteClock(most.b * 15) + "</i>",
+hoursMinutesHtml((most.b - most.a) * 15),
+],
+S.length && ["Usually you got up after", hoursMinutesHtml(typicalSit(S))],
+["Breaks from sitting<i>Counted from your steps</i>", String(L.filter(p => !p.sat).length)],
+["Hours you moved<i>250 steps or more</i>", String(movedHours(r))],
+]).replace("h-rows", "h-rows h-under") +
 (long.length
-? '<div class="n4-card h-box"><span class="h-label">Half an hour or longer</span><div class="h-hang">' +
+? '<div class="n4-card h-box"><span class="h-label">Every time you sat for half an hour or longer</span><div class="h-hang">' +
 graphSvg(wide, h, hangRows(long, wide, h, "hst")) +
 "</div></div>"
 : ""),
@@ -21854,7 +22412,7 @@ months: "Y",
 grows: true,
 beside: ds => {
 const m = bandMean(ds, movedHours);
-return m == null ? null : ["Moved in", '<span style="color:' + HOP + '">' + Math.round(m) + smallUnit("hours") + "</span>"];
+return m == null ? null : ["Hours you moved", '<span style="color:' + HOP + '">' + Math.round(m) + smallUnit("a day") + "</span>"];
 },
 draw(P, F) {
 const V = P.map(p => p.v),
@@ -22212,24 +22770,98 @@ const LAND = [
 [0.7, [120, 214, 170]],
 [1, [60, 220, 220]],
 ];
-function mountainLines(v, w, h) {
-const n = between(Math.round(v - 36), 4, 24),
-R = Math.min(w, h) / 2 - 3,
-wide = w / h;
-return [...Array(n)].map((_, k) => {
-const f = 1 - (k + (v % 1) * 0.6) / (n + 0.8), // from the foot, 1, to the top, 0
-P = [],
-cx = (1 - f) * w * 0.1,
-cy = (f - 1) * h * 0.09;
-for (let i = 0; i < 44; i++) {
-const a = (i / 44) * 2 * Math.PI,
-bump = 1 + 0.15 * Math.sin(2 * a + 0.7 + f) + 0.1 * Math.sin(3 * a - 1.1 + 1.6 * f) + 0.045 * Math.sin(5 * a + 2 * f),
-r = (R * Math.pow(f, 0.9) * bump) / 1.27;
-P.push([cx + Math.cos(a) * r * wide, cy + Math.sin(a) * r]);
+const VO2_LEVELS = {
+Male: [
+[41.7, 45.4, 51.1, 55.4],
+[40.5, 44, 48.3, 54],
+[38.5, 42.4, 46.4, 52.5],
+[35.6, 39.2, 43.4, 48.9],
+[32.3, 35.5, 39.5, 45.7],
+[29.4, 32.3, 36.7, 42.1],
+],
+Female: [
+[36.1, 39.5, 43.9, 49.6],
+[34.4, 37.8, 42.4, 47.4],
+[33, 36.3, 39.7, 45.3],
+[30.1, 33, 36.7, 41.1],
+[27.5, 30, 33, 37.8],
+[25.9, 28.1, 30.9, 36.7],
+],
+};
+const VO2_WORDS = ["Fair", "Good", "Excellent", "Superior"];
+function vo2Levels() {
+const b = homeSettings().body,
+born = b.bd ? new Date(b.bd) : null,
+age = born && !isNaN(born) ? (dateOf(TODAY) - born) / 31557600000 : 20;
+return (VO2_LEVELS[b.sex] || VO2_LEVELS.Male)[between(Math.floor(age / 10) - 2, 0, 5)];
 }
-return { P, up: 1 - f, colour: mixColour(LAND, 1 - f), thick: k % 5 ? 1 : 1.75 };
-});
+const vo2Word = v => {
+const n = vo2Levels().filter(q => v >= q).length;
+return n ? VO2_WORDS[n - 1] : "Low";
+};
+function mountainPlan(v, w, h) {
+const L = vo2Levels(),
+foot = Math.min(L[0], v) - 10,
+top = Math.max(L[3] + 0.6, v + 2.4),
+low = h * 0.88; // under it is only the front of the foot
+return { L, foot, low, w, h, r: w * 0.355, x: w * 0.41, y: q => low - ((q - foot) / (top - foot)) * (low - 12) };
 }
+function mountainRings(v, M) {
+const O = [],
+n = Math.ceil(v) - Math.ceil(M.foot);
+for (let k = 0; k < n * 3; k++) {
+const q = Math.ceil(M.foot) + k / 3 - 1;
+if (q < M.foot || q > v - 0.12) continue;
+const f = (v - q) / (v - M.foot), // 1 at the foot, 0 at the top
+P = [];
+for (let i = 0; i < 40; i++) {
+const a = (i / 40) * 2 * Math.PI,
+ridge = Math.pow(0.5 + 0.5 * Math.cos(1.5 * (a - 0.5) + 0.5 * Math.sin(a)), 2), // two long arms run down to the plain
+bump = 0.8 + (0.12 + 0.34 * f) * ridge + 0.05 * f * Math.sin(5 * a + 1.4 * f) + 0.03 * Math.sin(8 * a - 2 * f),
+r = M.r * (0.42 * f + 0.58 * Math.pow(f, 1.9)) * bump;
+P.push([Math.cos(a) * r - M.r * 0.1 * f * (1 - f), Math.sin(a) * r]);
+}
+O.push({ P, q, whole: k % 3 === 0, five: k % 3 === 0 && Math.round(q) % 5 === 0, colour: mixColour(LAND, 1 - f) });
+}
+return O;
+}
+const MOUNTAIN_FLAT = 0.34; // how much of its depth is seen: he looks at it from a little above
+const ringPoints = (R, M, spin, up) => {
+const ss = Math.sin(spin),
+cs = Math.cos(spin),
+y = M.low - (M.low - M.y(R.q)) * up;
+return R.P.map(p => [M.x + p[0] * cs - p[1] * ss, y + (p[0] * ss + p[1] * cs) * MOUNTAIN_FLAT]);
+};
+const darkOf = c => "rgb(" + c.match(/\d+/g).map((v, i) => Math.round(v * 0.2 + [20, 22, 23][i] * 0.8)) + ")";
+const levelLines = M =>
+'<path class="h-hair" d="' + M.L.map(q => "M0 " + twoDigits(M.y(q)) + "H" + M.w).join("") + '"/>';
+const levelWords = (M, v) =>
+'<div class="h-levels">' +
+M.L.map((q, i) => {
+const here = v >= q && !(v >= M.L[i + 1]);
+return '<span style="top:' + twoDigits(M.y(q)) + 'px"' + (here ? ' class="on"' : "") + ">" + VO2_WORDS[i] + "</span>";
+}).join("") +
+"</div>";
+const mountain = (v, M) =>
+mountainRings(v, M)
+.map(R => {
+let d = "";
+aroundPoints(ringPoints(R, M, 0, 1), (c, V) => (d += c + V.map(twoDigits).join(" ")));
+return (
+'<path d="' +
+d +
+'Z" fill="' +
+darkOf(R.colour) +
+'" stroke="' +
+R.colour +
+'" stroke-width="' +
+(R.whole ? (R.five ? 1.75 : 1.1) : 0.6) +
+'"' +
+(R.whole ? "" : ' stroke-opacity=".28"') +
+"/>"
+);
+})
+.join("");
 function aroundPoints(P, go) {
 const n = P.length;
 go("M", P[0]);
@@ -22241,96 +22873,48 @@ g = P[(i + 2) % n];
 go("C", [b[0] + (e[0] - a[0]) / 6, b[1] + (e[1] - a[1]) / 6, e[0] - (g[0] - b[0]) / 6, e[1] - (g[1] - b[1]) / 6, e[0], e[1]]);
 }
 }
-const mountain = (v, w, h) =>
-mountainLines(v, w, h)
-.map(L => {
-let d = "";
-aroundPoints(
-L.P.map(p => [p[0] + w / 2, p[1] + h / 2]),
-(c, V) => (d += c + V.map(twoDigits).join(" "))
-);
-return '<path d="' + d + 'Z" fill="' + L.colour + '" fill-opacity=".055" stroke="' + L.colour + '" stroke-width="' + L.thick + '"/>';
-})
-.join("");
 HEALTH_LIVE["h-turn"] = box => {
-const w = +box.dataset.w,
+const v = +box.dataset.v,
+was = +box.dataset.was,
+w = +box.dataset.w,
 h = +box.dataset.h,
-room = 46, // over and under it, for the top and the foot when it stands
 sharp = Math.min(3, devicePixelRatio || 1),
 cv = document.createElement("canvas"),
 X = cv.getContext("2d"),
-base = mountainLines(+box.dataset.v, w, h),
-tall = h * 0.46,
-rgb = c => c.match(/\d+/g).map(Number),
-S = { tilt: 0, spin: 0, vt: 0, vs: 0, held: false, lift: 0 };
-cv.width = w * sharp;
-cv.height = (h + room * 2) * sharp;
-cv.style.cssText = "width:" + w + "px;height:" + (h + room * 2) + "px;top:" + -room + "px";
-const L = base.flatMap((a, i) => {
-const b = base[i + 1],
-mid = f => ({
-P: a.P.map((p, k) => [p[0] + (b.P[k][0] - p[0]) * f, p[1] + (b.P[k][1] - p[1]) * f]),
-up: a.up + (b.up - a.up) * f,
-colour: a.colour,
-thin: true,
-});
-return b ? [a, mid(1 / 3), mid(2 / 3)] : [a];
-});
-L.forEach(q => (q.solid = "rgb(" + rgb(q.colour).map((v, i) => Math.round(v * 0.42 + [9, 12, 12][i] * 0.58)) + ")"));
-const light = X.createLinearGradient(-w * 0.42, 0, w * 0.42, 0);
-light.addColorStop(0, "rgba(6,9,9,0)");
-light.addColorStop(0.55, "rgba(6,9,9,.24)");
-light.addColorStop(1, "rgba(6,9,9,.48)");
+M = mountainPlan(v, w, h),
+L = mountainRings(v, M),
+S = { spin: 0, vs: 0, up: 1 },
+room = 40, // under it, for the front of the foot
+side = 16; // and beside it, up to the edge of the page
+cv.width = (w + side * 2) * sharp;
+cv.height = (h + room) * sharp;
+cv.style.cssText = "left:" + -side + "px;width:" + (w + side * 2) + "px;height:" + (h + room) + "px";
+L.forEach(q => (q.solid = darkOf(q.colour)));
+const old = was ? L.reduce((a, q) => (Math.abs(q.q - was) < Math.abs(a.q - was) ? q : a)) : null;
 function draw() {
-const t = S.tilt,
-st = Math.sin(t),
-ct = Math.cos(t),
-ss = Math.sin(S.spin),
-cs = Math.cos(S.spin),
-stands = between(t / 0.5, 0, 1),
-far = w * 2.6;
-X.setTransform(sharp, 0, 0, sharp, 0, 0);
-X.clearRect(0, 0, w, h + room * 2);
-X.translate(w / 2, h / 2 + room + st * tall * 0.42);
+X.setTransform(sharp, 0, 0, sharp, side * sharp, 0);
+X.clearRect(-side, 0, w + side * 2, h + room);
 X.lineJoin = "round";
 L.forEach(q => {
-if (q.thin && stands < 0.03) return;
-const z = q.up * tall,
-P = q.P.map(p => {
-const x = p[0] * cs - p[1] * ss,
-y = p[0] * ss + p[1] * cs,
-k = far / (far - (y * st + z * ct) * stands); // what is nearer is a little bigger
-return [x * k, (y * ct - z * st) * k];
-});
 X.beginPath();
-aroundPoints(P, (c, V) => (c === "M" ? X.moveTo(V[0], V[1]) : X.bezierCurveTo(V[0], V[1], V[2], V[3], V[4], V[5])));
+aroundPoints(ringPoints(q, M, S.spin, S.up), (c, V) =>
+c === "M" ? X.moveTo(V[0], V[1]) : X.bezierCurveTo(V[0], V[1], V[2], V[3], V[4], V[5])
+);
 X.closePath();
-if (stands > 0) {
-X.globalAlpha = stands;
+X.globalAlpha = 1;
 X.fillStyle = q.solid;
 X.fill();
-}
-if (!q.thin && stands < 1) {
-X.globalAlpha = 0.055;
-X.fillStyle = q.colour;
-X.fill();
-}
-X.globalAlpha = q.thin ? stands * 0.2 : 1;
-X.strokeStyle = q.colour;
-X.lineWidth = q.thin ? 0.75 : q.thick;
+X.globalAlpha = q === old ? 1 : q.whole ? 1 : 0.28;
+X.strokeStyle = q === old ? "#fff" : q.colour;
+X.lineWidth = q === old ? 2 : q.whole ? (q.five ? 1.75 : 1.1) : 0.6;
 X.stroke();
 });
-if (stands > 0) {
-X.globalCompositeOperation = "source-atop";
-X.globalAlpha = stands;
-X.fillStyle = light;
-X.fillRect(-w / 2, -h, w, h * 2);
-X.globalCompositeOperation = "source-over";
-}
 X.globalAlpha = 1;
 }
 let running = false,
-last = 0;
+last = 0,
+P = null,
+grow = 0; // when it began to grow
 function run() {
 if (running) return;
 running = true;
@@ -22339,108 +22923,123 @@ requestAnimationFrame(step);
 }
 function step(now) {
 if (!box.isConnected) return (running = false);
-const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
+const dt = between((now - last) / 1000, 0.001, 0.032);
 last = now;
-const goal = S.held ? S.lift : 0,
-full = 2 * Math.PI,
-home = Math.round(S.spin / full) * full;
-S.vt += ((goal - S.tilt) * (S.held ? 90 : 14) - S.vt * (S.held ? 17 : 7.4)) * dt;
-S.tilt += S.vt * dt;
-if (S.held) {
+if (grow) {
+const f = between((now - grow) / 1000, 0, 1);
+S.up = 1 - Math.pow(1 - f, 3.2);
+S.spin = -1.1 * Math.pow(1 - f, 3);
+if (f === 1) grow = 0;
+}
+if (P) {
 const d = S.to - S.spin;
-S.vs = d * 16;
-S.spin += d * Math.min(1, dt * 22);
-} else {
-S.vs += (-(S.spin - home) * 6 - S.vs * 3.4) * dt;
+S.vs = d * 14;
+S.spin += d * Math.min(1, dt * 24);
+} else if (S.vs) {
 S.spin += S.vs * dt;
-}
-if (!S.held && Math.abs(S.tilt) < 0.002 && Math.abs(S.vt) < 0.01 && Math.abs(S.spin - home) < 0.002 && Math.abs(S.vs) < 0.01) {
-S.tilt = S.spin = S.vt = S.vs = 0;
-draw();
-return (running = false);
+S.vs *= Math.exp(-2.2 * dt); // it runs out softly
+if (Math.abs(S.vs) < 0.02) S.vs = 0;
 }
 draw();
-if (S.held && Math.abs(goal - S.tilt) < 0.003 && Math.abs(S.vt) < 0.02 && Math.abs(S.to - S.spin) < 0.003) return (running = false);
+if (!grow && !S.vs && !P) return (running = false);
+if (!grow && P && Math.abs(S.to - S.spin) < 0.002) return (running = false); // a finger that rests holds it still
 requestAnimationFrame(step);
 }
-box.replaceChildren(cv);
+box.prepend(cv);
+$(".h-g", box).remove();
+if (!wantsNoMotion() && !document.documentElement.classList.contains("n4calm") && Date.now() - ($("#page").__slideAt || 0) < 600) {
+S.up = 0.02;
 draw();
-let P = null;
+setTimeout(() => {
+grow = performance.now();
+run();
+}, 180);
+} else draw();
 box.addEventListener("pointerdown", e => {
 if (e.button > 0 || P) return;
 try {
 box.setPointerCapture(e.pointerId);
 } catch (_) {}
-P = { id: e.pointerId, x: e.clientX, y: e.clientY, spin: S.spin, t: Date.now() };
-S.held = true;
-S.lift = 1.02;
+grow = 0;
+S.up = 1;
+P = { id: e.pointerId, x: e.clientX, spin: S.spin };
 S.to = S.spin;
 run();
 });
-const move = e => {
+box.addEventListener("pointermove", e => {
 if (!P || e.pointerId !== P.id) return;
-P.far = Math.max(P.far || 0, Math.abs(e.clientX - P.x));
 S.to = P.spin - ((e.clientX - P.x) / w) * 4.4;
-S.lift = between(1.02 - (e.clientY - P.y) / 260, 0.45, 1.3);
 run();
-};
+});
 const up = e => {
 if (!P || e.pointerId !== P.id) return;
-if (e.type === "pointerup" && !(P.far > 8) && Date.now() - P.t < 350) {
-S.vt = 5;
-S.vs = 9;
-}
 P = null;
-S.held = false;
 run();
 };
-box.addEventListener("pointermove", move);
 box.addEventListener("pointerup", up);
 box.addEventListener("pointercancel", up);
-if (!wantsNoMotion() && Date.now() - ($("#page").__slideAt || 0) < 600)
-setTimeout(() => {
-if (!box.isConnected || S.held) return;
-S.vt = 4.6;
-S.vs = -1.6;
-run();
-}, 420);
 };
 const vo2Card = d => {
 const D = bandDay(d).day;
 if (D.vo2 == null) return "";
-const w = cardGraphWidth();
+const w = cardGraphWidth(),
+h = 190,
+M = mountainPlan(D.vo2, w, h);
 return healthCard(
 "vo2",
 "Fitness",
 D.vo2.toFixed(1),
 "VO2 max",
-'<div class="h-in">' + graphSvg(w, 196, mountain(D.vo2, w, 196)) + "</div>"
+'<div class="h-in">' + graphSvg(w, h + 16, levelLines(M) + mountain(D.vo2, M)) + levelWords(M, D.vo2) + "</div>"
 );
 };
 addHealthPage("vo2", {
 title: "Fitness",
 day(d) {
 const D = bandDay(d).day,
-w = pageGraphWidth();
+w = pageGraphWidth(),
+h = 300,
+v = D.vo2,
+M = mountainPlan(v, w, h),
+was = bandValue(shiftDay(d, -365), vo2Of),
+next = M.L.findIndex(q => q > v),
+show = was != null && was < v - 0.3 && was > M.foot + 1; // only when the mountain has grown
 return {
 label: "VO2 max",
-value: D.vo2.toFixed(1),
-side: D.fitAge != null && ["As fit as at age", D.fitAge],
+value: v.toFixed(1),
+side: ["For your age", vo2Word(v)],
 html:
-'<div class="h-plot h-whole"><div class="h-turn" style="height:310px" data-w="' +
+'<div class="h-plot h-whole"><div class="h-peak">' +
+graphSvg(w, h, levelLines(M)) +
+levelWords(M, v) +
+'<div class="h-turn" style="height:' +
+h +
+'px" data-w="' +
 w +
-'" data-h="310" data-v="' +
-D.vo2 +
+'" data-h="' +
+h +
+'" data-v="' +
+v +
+'" data-was="' +
+(show ? was : "") +
 '">' +
-graphSvg(w, 310, mountain(D.vo2, w, 310)) +
-"</div></div>",
-below: simpleRows(
+graphSvg(w, h, mountain(v, M)) +
+"</div></div></div>" +
+(show ? '<p class="h-white"><i></i>A year ago ' + was.toFixed(1) + "</p>" : ""),
+below:
+'<p class="h-say">How much oxygen your body can use when you go all out. A higher top means a fitter heart and lungs.</p>' +
+simpleRows(
+[
+next >= 0 && ["To " + VO2_WORDS[next], (M.L[next] - v).toFixed(1) + smallUnit("more")],
+D.fitAge != null && ["As fit as at age", D.fitAge],
+].concat(
 [30, 90, 180, 365].map(k => {
-const v = bandValue(shiftDay(d, -k), vo2Of);
-return v == null
+const q = bandValue(shiftDay(d, -k), vo2Of);
+return q == null
 ? null
-: [{ 30: "A month before", 90: "3 months before", 180: "6 months before", 365: "A year before" }[k], v.toFixed(1)];
+: [{ 30: "A month before", 90: "3 months before", 180: "6 months before", 365: "A year before" }[k], q.toFixed(1)];
 })
+)
 ),
 };
 },
@@ -22965,110 +23564,268 @@ ds
 .filter(d => d <= TODAY)
 .flatMap(workoutsOn)
 .sort((a, b) => (a.d === b.d ? b.w.at - a.w.at : a.d < b.d ? 1 : -1));
-const KIND_COLOURS = { Strength: "#b56cf0", Run: "#ff4a5c", Walk: "#4dc3ff", Hike: "#35d58a" };
-const kindColour = k => KIND_COLOURS[k] || "#b56cf0";
+const KIND_COLOURS = { Strength: "#a57bff", Run: "#ff5a6e", Walk: "#3fd0ff", Hike: "#3ddc97" };
+const kindColour = k => KIND_COLOURS[k] || "#a57bff";
 const MOST_HEART = 196; // until the band says how high his heart can go
-const heartZone = (v, most) => between(Math.floor((v / most) * 10) - 5, 0, 4);
-function workoutBeats(W, n) {
-const L = (W.heart || []).length > 2 ? W.heart : [W.avg, W.max || W.avg, W.avg];
-n = Math.min(n, L.length > 3 ? L.length : 3);
-return [...Array(n)].map((_, i) =>
-meanOf(L.slice(Math.floor((i * L.length) / n), Math.max(Math.floor((i * L.length) / n) + 1, Math.floor(((i + 1) * L.length) / n))))
-);
-}
-const beatWidth = (v, most) => 0.07 + 0.93 * Math.pow(between((v / most - 0.4) / 0.52, 0, 1), 1.25);
-function workoutWave(W, x, y, long, wide, o) {
-const V = workoutBeats(W, Math.max(3, Math.floor(long / (o.step || 3.5)))),
-s = long / V.length,
-thick = Math.min(o.thick || 2.25, s * 0.68),
-by = [[], [], [], [], []];
-V.forEach((v, i) => {
-const at = (i + 0.5) * s,
-half = Math.max(0.1, (beatWidth(v, o.most || MOST_HEART) * wide - thick) / 2);
-by[o.col ? 0 : heartZone(v, o.most || MOST_HEART)].push(
-o.lies
-? "M" + twoDigits(x + at) + " " + twoDigits(y - wide / 2 - half) + "v" + twoDigits(half * 2)
-: "M" + twoDigits(x + wide / 2 - half) + " " + twoDigits(y - at) + "h" + twoDigits(half * 2)
-);
-});
-return by
-.map((L, k) =>
-L.length
-? '<path d="' +
-L.join("") +
-'" stroke="' +
-(o.col || ZONES[k][1]) +
-'" stroke-width="' +
-twoDigits(thick) +
-'" stroke-linecap="round"/>'
-: ""
-)
-.join("");
-}
 const mostHeart = d => bandValue(d, r => r.day.maxHeart) || MOST_HEART;
-const workoutRow = x =>
-'<button class="n4-li h-li h-wo" data-a="healthWorkout" data-d="' +
-x.d +
-'" data-i="' +
-x.i +
-'">' +
-graphSvg(52, 34, workoutWave(x.w, 0, 34, 52, 34, { lies: true, step: 4, col: kindColour(x.w.kind), most: mostHeart(x.d) })) +
-'<div class="n4-m"><b>' +
-x.w.kind +
-"</b><span>" +
-dayName(x.d) +
-"</span></div><em>" +
-hoursMinutesHtml(x.w.min) +
-"</em>" +
-ROW_ARROW +
-"</button>";
+const heartZone = (v, most) => between(Math.floor((v / most) * 10) - 5, 0, 4);
+const timeOf = L => L.reduce((t, x) => t + x.w.min, 0);
+const kindTimes = L =>
+Object.keys(KIND_COLOURS)
+.map(k => [k, timeOf(L.filter(x => x.w.kind === k))])
+.filter(x => x[1]);
+const USUAL_DOTS = '<svg class="h-dots" viewBox="0 0 20 8" aria-hidden="true"><path class="h-usual" d="M1 4H19"/></svg>';
+const kindWords = (L, usual) =>
+'<div class="h-st h-kinds">' +
+kindTimes(L)
+.map(x => '<div><span style="color:' + kindColour(x[0]) + '">' + x[0] + "</span><b>" + hoursMinutesHtml(x[1]) + "</b></div>")
+.join("") +
+(usual ? '<div><span class="h-quiet">' + USUAL_DOTS + "Usual</span><b>" + hoursMinutesHtml(usual) + "</b></div>" : "") +
+"</div>";
+function climbPoints(L, o) {
+const P = [[0, o.y(0)]],
+C = [];
+let sum = 0;
+L.forEach(q => {
+const a = Math.max(P[P.length - 1][0], o.w * q[0] - o.step / 2),
+b = Math.max(a + 1, o.w * q[0] + o.step / 2);
+for (let i = 0; i <= 10; i++) {
+const f = i / 10;
+P.push([a + (b - a) * f, o.y(sum + (q[1] * (1 - Math.cos(Math.PI * f))) / 2)]);
+}
+C.push([a, b, kindColour(q[2])]);
+sum += q[1];
+});
+if (P[P.length - 1][0] < o.w * o.far) P.push([o.w * o.far, o.y(sum)]);
+return { P, C, sum };
+}
+function climbDrawing({ P, C }, w, h, key, plain) {
+const far = P[P.length - 1][0],
+top = Math.min(...P.map(p => p[1])),
+stops = C.flatMap(c => [
+[c[0] + (c[1] - c[0]) * 0.3, c[2]],
+[c[1], c[2]],
+]),
+soft = softEnd(key + "e", far, w, h, 46);
+if (!C.length) return strokePath(linePath(P), "rgba(235,235,245,.3)");
+return (
+'<defs><linearGradient id="' +
+key +
+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' +
+w +
+'" y2="0">' +
+stops.map(s => '<stop offset="' + twoDigits(between(s[0] / w, 0, 1) * 100) + '%" stop-color="' + s[1] + '"/>').join("") +
+"</linearGradient>" +
+upDownColour(key + "v", h, [
+[top, "#fff", 0.5],
+[top + (h - top) * 0.45, "#fff", 0.17],
+[h, "#fff", 0],
+]) +
+'<mask id="' +
+key +
+'m" maskUnits="userSpaceOnUse" x="0" y="0" width="' +
+w +
+'" height="' +
+h +
+'"><rect width="' +
+w +
+'" height="' +
+h +
+'" fill="url(#' +
+key +
+'v)"/></mask>' +
+soft[0] +
+"</defs><g" +
+soft[1] +
+'><path mask="url(#' +
+key +
+'m)" fill="' +
+(plain ? kindColour() : "url(#" + key + ")") +
+'" d="' +
+linePath(P) +
+"L" +
+twoDigits(far) +
+" " +
+h +
+"L" +
+twoDigits(P[0][0]) +
+" " +
+h +
+'Z"/></g>' +
+strokePath(linePath(P), "url(#" + key + ")")
+);
+}
+const daysClimb = ds => {
+let s = 0;
+return ds.map(d => (s += timeOf(workoutsOn(d))));
+};
+function climbOf(ds, w, h, key, room) {
+const n = ds.length,
+now = ds.filter(d => d <= TODAY),
+L = workoutsIn(now).reverse(),
+before = (n > 7 ? [1, 2, 3] : [1, 2, 3, 4]).map(k => ds.map(d => shiftDay(d, -n * k))).filter(q => bandDay(q[0])),
+usual = before.length ? ds.map((_, i) => meanOf(before.map(q => daysClimb(q)[i]))) : null,
+sum = timeOf(L),
+most = Math.max(60, sum, usual ? usual[n - 1] : 0),
+y = v => h - 2 - (v / most) * (h - room),
+slot = w / n,
+line = usual && [[0, y(0)]].concat(usual.map((v, i) => [(i + 1) * slot, y(v)]));
+return {
+y,
+most,
+sum,
+usual: usual && usual[n - 1],
+svg:
+(usual
+? '<path class="h-usual" d="' + smoothLine(line) + '"/>'
+: "") +
+climbDrawing(
+climbPoints(
+L.map(x => [(ds.indexOf(x.d) + 0.5) / n, x.w.min, x.w.kind]),
+{ w, y, step: slot * (n > 7 ? 1.3 : 0.86), far: now.length / n }
+),
+w,
+h,
+key,
+n > 7 // many small steps: one light under all of them, or it looks like stripes
+),
+};
+}
+function monthHills(G, w, h, key) {
+const T = G.map(q => timeOf(workoutsIn(q))),
+most = Math.max(60, ...T),
+y = v => h - 1 - (v / most) * (h - 22),
+slot = w / G.length,
+half = slot * 0.62, // neighbours stand a little in front of each other
+hill = (x, top) => {
+const P = [];
+for (let i = -14; i <= 14; i++) P.push([x + (i / 14) * half, h - 1 - (h - 1 - top) * Math.pow(Math.cos((Math.PI * i) / 28), 2.4)]);
+return P;
+};
+return {
+y,
+most,
+svg:
+"<defs>" +
+G.map((q, i) => {
+let s = 0;
+const L = kindTimes(workoutsIn(q)),
+stops = L.flatMap(k => {
+const from = s;
+s += k[1];
+const soft = Math.min(k[1] * 0.3, most * 0.05);
+return [
+[y(from + soft), kindColour(k[0])],
+[y(s - soft), kindColour(k[0])],
+];
+});
+return stops.length ? upDownColour(key + "l" + i, h, stops) + lightUnder(key + "f" + i, h, stops, y(T[i]), 0.42) : "";
+}).join("") +
+"</defs>" +
+G.map((q, i) => {
+if (!T[i]) return "";
+const P = hill((i + 0.5) * slot, y(T[i]));
+return (
+'<g data-i="' +
+i +
+'"><path d="' +
+areaUnder(P, h - 1) +
+'" fill="url(#' +
+key +
+"f" +
+i +
+')"/>' +
+strokePath(smoothLine(P), "url(#" + key + "l" + i + ")") +
+"</g>"
+);
+}).join(""),
+};
+}
 const wosCard = d => {
-const L = workoutsIn(daysBefore(shiftDay(d, 1), 21)).slice(0, 3);
-if (!L.length) return "";
+const ds = weekUpTo(d),
+L = workoutsIn(ds);
+if (!workoutsIn(daysBefore(shiftDay(d, 1), 35)).length) return "";
 const w = cardGraphWidth(),
-long = Math.max(60, ...L.map(x => x.w.min));
+h = 150,
+K = climbOf(ds, w, h, "hwc", 16);
 return healthCard(
 "wos",
 "Workouts",
-workoutsIn(daysBefore(shiftDay(d, 1), 7)).length,
+hoursMinutesHtml(timeOf(L)),
 "in 7 days",
-'<div class="h-waves">' +
-L.map(
-x =>
-"<div><p><b>" +
-x.w.kind +
-"</b><span>" +
-dayName(x.d) +
-"</span><em>" +
-hoursMinutesHtml(x.w.min) +
-"</em></p>" +
-graphSvg(w, 40, workoutWave(x.w, 0, 40, Math.max(40, (x.w.min / long) * w), 40, { lies: true, step: 4, most: mostHeart(x.d) })) +
-"</div>"
-).join("") +
-"</div>"
+'<div class="h-in">' +
+graphSvg(
+w,
+h,
+hairlines(
+w,
+h,
+[...Array(8)].map((_, i) => i / 7),
+[]
+) + K.svg
+) +
+axisWords(ds.map((x, i) => [(i + 0.5) / 7, DAYS_SHORT[dateOf(x).getDay()]])) +
+"</div>" +
+kindWords(L, K.usual)
 );
 };
+function workoutLine(W, n) {
+const L = (W.heart || []).length > 2 ? W.heart : [W.avg, W.max || W.avg, W.avg],
+k = Math.min(n, L.length);
+return k === L.length ? L.slice() : truePieces(L, k);
+}
+const zoneStops = (most, y) =>
+ZONES.flatMap((z, i) => [
+[y(most * (0.5 + i / 10) + 3), z[1]],
+[y(most * (0.6 + i / 10) - 3), z[1]],
+]).concat([[y(most * 0.4), "#4a5cff"]]);
 function workoutGraph(x, key) {
 const W = x.w,
-w = pageGraphWidth(),
-h = 190,
+w = pageGraphWidth() - 34,
+h = 270,
 most = mostHeart(x.d),
-V = workoutBeats(W, Math.floor(w / 4.4)),
-end = (W.at + W.min) / 60,
-c = t => hourClock(t).join(" ");
+V = workoutLine(W, 90),
+a = Math.min(most * 0.44, Math.min(...V) - 6),
+b = Math.max(most * 0.68, Math.max(...V) + 12),
+y = v => h - ((v - a) / (b - a)) * h,
+P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
+stops = zoneStops(most, y).map(s => [between(s[0], 0, h), s[1]]),
+lines = ZONES.map((_, i) => most * (0.5 + i / 10)).filter(v => v > a + 4 && v < b - 4),
+c = t => hourClock(t).join(" "),
+end = (W.at + W.min) / 60;
 healthGlides[key] = {
-xs: V.map((_, i) => (i + 0.5) / V.length),
+xs: P.map(p => p[0] / w),
 head: i => {
 const z = ZONES[heartZone(V[i], most)];
-return headOf(c((W.at + ((i + 0.5) / V.length) * W.min) / 60), Math.round(V[i]), "bpm", [
-"Heart",
+return headOf(c((W.at + (i / (V.length - 1)) * W.min) / 60), Math.round(V[i]), "bpm", [
+"Zone",
 '<span style="color:' + z[1] + '">' + z[0] + "</span>",
 ]);
 },
 };
 return (
-'<div class="h-plot h-whole">' +
-glideBox(key, graphSvg(w, h, workoutWave(W, 0, h, w, h, { lies: true, step: 4.4, thick: 2.75, most }))) +
+'<div class="h-plot">' +
+glideBox(
+key,
+graphSvg(
+w,
+h,
+"<defs>" +
+upDownColour(key + "l", h, stops) +
+lightUnder(key + "f", h, stops, Math.min(...P.map(p => p[1])), 0.5) +
+"</defs>" +
+hairlines(w, h, [], lines.map(y)) +
+'<path d="' +
+areaUnder(P, h) +
+'" fill="url(#' +
+key +
+'f)"/>' +
+strokePath(smoothLine(P), "url(#" + key + "l)")
+)
+) +
+'<div class="h-side">' +
+lines.map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + Math.round(v) + "</span>").join("") +
+"</div>" +
 axisWords([[0, c(W.at / 60)]].concat(W.min > 24 ? [[0.5, c((W.at + W.min / 2) / 60)]] : [], [[1, c(end)]])) +
 "</div>"
 );
@@ -23078,21 +23835,46 @@ function workoutBelow(x) {
 const W = x.w;
 return (
 fourNumbers([
-["Average", beats(W.avg)],
-W.max && ["Highest", beats(W.max), AWAKE_RED],
-["Time", hoursMinutesHtml(W.min)],
+["Average heart", beats(W.avg)],
+W.max && ["Highest heart", beats(W.max)],
 W.kcal && ["Calories", settingNumber(W.kcal)],
+W.km ? ["Distance", W.km.toFixed(1) + smallUnit("km")] : W.reps ? ["Reps", W.reps] : null,
 ]) +
+(W.zones ? zoneRows(W.zones, mostHeart(x.d)) : "") +
 simpleRows([
-W.km ? ["Distance", W.km.toFixed(1) + smallUnit("km")] : null,
-W.reps ? ["Reps your band counted", W.reps] : null,
 W.aerobic != null && ["Good for your stamina", outOfFive(W.aerobic)],
 W.anaerobic != null && ["Good for your power", outOfFive(W.anaerobic)],
-W.recover != null && ["Rest your band asks for", W.recover + smallUnit("hours")],
-]) +
-(W.zones ? zoneRows(W.zones, mostHeart(x.d)) : "")
+W.recover != null && ["Rest until the next hard one", W.recover + smallUnit("hours")],
+])
 );
 }
+const workoutRow = x => {
+const V = workoutLine(x.w, 26),
+most = mostHeart(x.d),
+P = V.map((v, i) => [(i / (V.length - 1)) * 52, 31 - between((v / most - 0.42) / 0.5, 0, 1) * 28]),
+c = kindColour(x.w.kind);
+return (
+'<button class="n4-li h-li h-wo" data-a="healthWorkout" data-d="' +
+x.d +
+'" data-i="' +
+x.i +
+'">' +
+graphSvg(
+52,
+34,
+'<path d="' + areaUnder(P, 34) + '" fill="' + c + '" opacity=".16"/>' + strokePath(smoothLine(P), c, 'style="stroke-width:1.75"')
+) +
+'<div class="n4-m"><b>' +
+x.w.kind +
+"</b><span>" +
+dayName(x.d) +
+"</span></div><em>" +
+hoursMinutesHtml(x.w.min) +
+"</em>" +
+ROW_ARROW +
+"</button>"
+);
+};
 ACT.healthWorkout = el => {
 haptic();
 openPage({ kind: "n4b_workout", d: el.dataset.d, i: +el.dataset.i });
@@ -23120,13 +23902,15 @@ addHealthPage("wos", {
 title: "Workouts",
 day(d) {
 const L = workoutsOn(d);
-if (!L.length)
+if (!L.length) {
+const last = workoutsIn(daysBefore(d, 30)).slice(0, 6);
 return {
 label: dayName(d),
-value: "No workout",
+value: "Rest day",
 html: "",
-below: '<div class="n4-list h-rows">' + workoutsIn(daysBefore(d, 30)).slice(0, 6).map(workoutRow).join("") + "</div>",
+below: last.length ? '<div class="n4-list h-rows">' + last.map(workoutRow).join("") + "</div>" : "",
 };
+}
 const x = L[0];
 return {
 label: x.w.kind,
@@ -23136,118 +23920,81 @@ below: workoutBelow(x) + (L.length > 1 ? '<div class="n4-list h-rows">' + L.slic
 };
 },
 range(r) {
-const many = r === "6M" || r === "Y",
-P = many ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r),
-days = P.g.flat(),
-all = workoutsIn(days),
-w = pageGraphWidth() - 34,
-h = 290,
-slot = w / P.g.length,
-C = P.g.map(q => workoutsIn(q).reverse()),
-keep = C.map((_, i) => i).filter(i => C[i].length),
-time = L => L.reduce((t, x) => t + x.w.min, 0),
-kinds = Object.keys(KIND_COLOURS).filter(k => all.some(x => x.w.kind === k)),
-key = "wos" + r;
-let body, marks, y, text;
-if (many) {
-const most = Math.max(10, ...C.map(L => L.length)),
-gap = Math.min(12, (h - 12) / most),
-long = Math.max(60, ...all.map(x => Math.min(100, x.w.min))),
-room = Math.min(slot - 6, 44);
-y = v => h - 4 - (v - 0.5) * gap;
-marks = [10, 20, 30].filter(v => v <= most);
-text = String;
-body = C.map((L, i) => {
-const x = P.xs[i] * w;
+const w = pageGraphWidth() - 34,
+h = 280,
+key = "wos" + r,
+frame = (K, words, lines, L) => {
+const step = [15, 30, 60, 120, 180, 300, 600, 1200].find(v => K.most / v <= 4.2) || 2400,
+marks = [1, 2, 3, 4].map(k => k * step).filter(v => v < K.most * 0.99);
 return (
-'<g data-i="' +
-keep.indexOf(i) +
-'">' +
-L.map((q, k) => {
-const half = (Math.max(0.3, Math.min(1, q.w.min / long)) * room) / 2;
-return (
-'<path d="M' +
-twoDigits(x - half) +
-" " +
-twoDigits(y(k + 1)) +
-"h" +
-twoDigits(half * 2) +
-'" stroke="' +
-kindColour(q.w.kind) +
-'" stroke-width="' +
-twoDigits(Math.min(4.5, gap * 0.42)) +
-'" stroke-linecap="round"/>'
+'<div class="h-plot">' +
+glideBox(key, graphSvg(w, h, hairlines(w, h, lines, marks.map(K.y)) + K.svg)) +
+'<div class="h-side">' +
+marks
+.map(v => '<span style="top:' + twoDigits(K.y(v)) + 'px">' + (v % 60 ? v + "m" : v / 60 + "h") + "</span>")
+.join("") +
+"</div>" +
+axisWords(words) +
+"</div>" +
+kindWords(L)
 );
-}).join("") +
-"</g>"
-);
-}).join("");
-} else {
-const near = v => (v <= 90 ? v : 90 + (v - 90) * 0.4),
-most = near(Math.max(60, ...C.map(time))) * 1.06,
-wide = Math.min(slot * 0.9, 34);
-y = v => h - (near(v) / most) * h;
-marks = [30, 60, 90, 180, 300].filter(v => near(v) < most);
-text = v => (v % 60 ? v + "m" : v / 60 + "h");
-body = C.map((L, i) => {
-let from = 0;
-return (
-'<g data-i="' +
-keep.indexOf(i) +
-'">' +
-L.map(q => {
-const g = workoutWave(q.w, P.xs[i] * w - wide / 2, y(from), y(from) - y(from + q.w.min), wide, {
-step: r === "W" ? 4.4 : 4,
-thick: r === "W" ? 2.75 : 2.25,
-col: kindColour(q.w.kind),
-most: mostHeart(q.d),
-});
-from += q.w.min + 4;
-return g;
-}).join("") +
-"</g>"
-);
-}).join("");
-}
+},
+count = L => L.length + (L.length === 1 ? " workout" : " workouts");
+if (r === "W" || r === "M") {
+const P = rangePieces(r),
+ds = P.g.flat(),
+all = workoutsIn(ds),
+K = climbOf(ds, w, h, "hw" + key, 20);
 healthGlides[key] = {
-xs: keep.map(i => P.xs[i]),
-head: j => {
-const L = C[keep[j]],
-name = pieceName(P.g[keep[j]], many ? "months" : r);
-return many
-? headOf(name, L.length, L.length === 1 ? "workout" : "workouts", ["Time", hoursMinutesHtml(time(L))])
-: headOf(name, hoursMinutesHtml(time(L)), "", [
+xs: ds.filter(d => d <= TODAY).map((_, i) => (i + 0.5) / ds.length),
+head: i => {
+const L = workoutsOn(ds[i]);
+return L.length
+? headOf(dayName(ds[i]), hoursMinutesHtml(timeOf(L)), "", [
 hourClock(L[0].w.at / 60).join(" "),
 '<span style="color:' + kindColour(L[0].w.kind) + '">' + L[0].w.kind + "</span>",
-]);
+])
+: headOf(dayName(ds[i]), "Rest day", "");
 },
 };
 return {
-label: "Workouts",
-value: String(all.length),
-side: ["Time", hoursMinutesHtml(time(all))],
-html: !all.length
-? ""
-: '<div class="h-plot">' +
-glideBox(key, graphSvg(w, h, hairlines(w, h, P.lines, marks.map(y)) + body)) +
-'<div class="h-side">' +
-marks.map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + text(v) + "</span>").join("") +
-"</div>" +
-axisWords(P.words) +
-"</div>" +
-'<div class="h-sides h-kinds">' +
-kinds.map(k => '<span style="color:' + kindColour(k) + '">' + k + "</span>").join("") +
-"</div>",
+label: count(all),
+value: hoursMinutesHtml(K.sum),
+side: K.usual ? [USUAL_DOTS + (r === "W" ? "Usual week" : "Usual month"), hoursMinutesHtml(K.usual)] : null,
+html: frame(K, P.words, P.lines, all),
 below:
 r === "W"
+? all.length
 ? '<div class="n4-list h-rows">' + all.map(workoutRow).join("") + "</div>"
-: pieceRows("wos", r, ds => {
-const L = workoutsIn(ds);
-return L.length ? L.length + "<q>in</q>" + hoursMinutesHtml(time(L)) : "";
-}),
+: ""
+: pieceRows("wos", r, workoutSum),
+};
+}
+const Q = monthPieces(r === "Y" ? 12 : 6),
+G = Q.g,
+all = workoutsIn(G.flat()),
+full = G.filter(q => q.length === daysOfMonth(q[0]).length && workoutsIn(q).length),
+K = monthHills(G, w, h, "hw" + key);
+healthGlides[key] = {
+xs: Q.xs,
+head: i => {
+const L = workoutsIn(G[i]);
+return headOf(pieceName(G[i], "months"), hoursMinutesHtml(timeOf(L)), "", ["Workouts", L.length]);
+},
+};
+return {
+label: count(all),
+value: hoursMinutesHtml(timeOf(all)),
+side: full.length ? ["Usual month", hoursMinutesHtml(meanOf(full.map(q => timeOf(workoutsIn(q)))))] : null,
+html: all.length ? frame(K, Q.words, [], all) : "",
+below: pieceRows("wos", r, workoutSum),
 };
 },
 });
+const workoutSum = ds => {
+const L = workoutsIn(ds);
+return L.length ? L.length + "<q>in</q>" + hoursMinutesHtml(timeOf(L)) : "";
+};
 const BAND_GIVES = [
 ["ready", "Recovery", "own"],
 ["strain", "Strain", "own"],
@@ -23282,7 +24029,7 @@ const BAND_GIVES = [
 ["steps", "Steps", "in"],
 ["km", "Distance", "in"],
 ["kcal", "Calories", "in"],
-["still", "Sitting still, from your steps", "own"],
+["still", "Time sitting, from your steps", "own"],
 ["load", "Training balance", "own"],
 ["zmin", "Hard minutes", "in"],
 ["vo2", "Fitness (VO2 max)", "in"],
@@ -23347,6 +24094,196 @@ const bandRow = () =>
 "</em>" +
 ROW_ARROW +
 "</button>";
+const HEALTH_FIXED = ["rings", "band"];
+const HEALTH_NAMES = {
+sleep: "Sleep",
+heart: "Heart rate",
+steps: "Steps",
+bed: "Bedtimes",
+energy: "Energy",
+hrv: "HRV",
+kcal: "Calories",
+stress: "Stress",
+load: "Training balance",
+ox: "Blood oxygen",
+zones: "Heart zones",
+rest: "Resting heart",
+still: "Time sitting",
+vo2: "Fitness",
+breath: "Breathing",
+wos: "Workouts",
+skin: "Skin temperature",
+};
+const healthSaved = () => {
+const h = homeSettings().health,
+known = L => (Array.isArray(L) ? L.filter((x, i) => HEALTH_NAMES[x] && L.indexOf(x) === i) : []);
+return { ids: known(h.ids), off: known(h.off) };
+};
+function healthOrder() {
+const s = healthSaved(),
+all = HEALTH_CARDS.map(c => c[0]).filter(id => HEALTH_NAMES[id]);
+if (!s.ids.length && !s.off.length) return all;
+const out = s.ids.filter(id => !s.off.includes(id));
+all.forEach((id, i) => {
+if (out.includes(id) || s.off.includes(id)) return;
+const at = out.indexOf(all[i - 1]);
+out.splice(at < 0 ? out.length : at + 1, 0, id);
+});
+return out;
+}
+const healthHidden = () => {
+const on = healthOrder();
+return Object.keys(HEALTH_NAMES).filter(id => !on.includes(id));
+};
+function saveHealthOrder(ids) {
+const on = ids.filter(id => HEALTH_NAMES[id]);
+saveHomeSettings({ health: { ids: on, off: Object.keys(HEALTH_NAMES).filter(id => !on.includes(id)) } });
+}
+let copyCount = 0;
+function cardCopy(html) {
+const names = new Set(),
+more = "c" + (++copyCount % 97);
+return asPicture(
+html
+.replace(/url\((&quot;|")?#([\w-]+)(&quot;|")?\)/g, (_, a, id) => (names.add(id), "url(#" + id + more + ")"))
+.replace(/ id="([\w-]+)"/g, (t, id) => (names.has(id) ? ' id="' + id + more + '"' : t))
+);
+}
+const healthCardHtml = id => {
+const d = newestBandDay(),
+c = HEALTH_CARDS.find(x => x[0] === id);
+return c && bandDay(d) ? c[1](d) : "";
+};
+const healthCardOn = id => $('#main .h-tab > [data-hp="' + id + '"]');
+const HEALTH_BOARD = {
+tab: "levels",
+grid: "#main .h-tab",
+held: "#main .h-tab > [data-hp]",
+pull: 21, // the page is long, so it rolls quicker than Home while he carries a card
+idOf: el => el.dataset.hp,
+width: grid => grid.firstElementChild.offsetWidth,
+ids: () => ["rings"].concat(
+healthOrder().filter(id => healthCardOn(id) && healthCardOn(id).offsetHeight),
+"band"
+),
+fixed: id => HEALTH_FIXED.includes(id),
+last: id => id === "band",
+wide: () => true,
+name: id => HEALTH_NAMES[id] || "Card",
+pack(ids, W) {
+const out = {};
+let y = 0;
+ids.forEach(id => {
+const h = (HEALTH_BOARD.high[id] = (healthCardOn(id) || {}).offsetHeight || HEALTH_BOARD.high[id] || 200);
+out[id] = { x: 0, y, w: W, h };
+y += h + 14;
+});
+out.H = Math.max(0, y - 14);
+return out;
+},
+high: {},
+pictures(need) {
+const out = {};
+need.forEach(id => {
+const on = healthCardOn(id);
+out[id] = '<div class="still h-pic">' + cardCopy(on ? on.innerHTML : healthCardHtml(id)) + "</div>";
+if (!on) {
+const t = document.createElement("div");
+t.className = "n4 h-measure";
+t.style.width = editing.W + "px";
+t.innerHTML = out[id];
+document.body.appendChild(t);
+HEALTH_BOARD.high[id] = t.offsetHeight;
+t.remove();
+}
+});
+return out;
+},
+save: ids => {
+const seen = ids.filter(id => HEALTH_NAMES[id]),
+away = healthOrder().filter(id => !seen.includes(id) && !(editing && editing.gone.includes(id)) && !healthCardOn(id));
+saveHealthOrder(seen.concat(away));
+},
+hide: () => ({}),
+add: () => openHealthCards(),
+tap: null,
+menu: [
+["e6hm", "Move cards"],
+["e6hr", "Hide", 1],
+],
+ready: () => {},
+placed(o) {
+if (!editing.eye)
+editing.eye = new IntersectionObserver(L => L.forEach(e => e.target.classList.toggle("far", !e.isIntersecting)), {
+root: editing.s,
+rootMargin: "500px 0px",
+});
+editing.eye.observe(o);
+},
+};
+ACT.healthEdit = () => openEditMode(HEALTH_BOARD);
+ACT.e6hm = () => {
+if (!holdMenu) return;
+haptic();
+closeHoldMenu(() => openEditMode(HEALTH_BOARD), true);
+};
+function hideHealthCard(id) {
+const box = $("#main .h-tab"),
+at = () => {
+const o = {};
+$$("[data-hp]", box).forEach(e => (o[e.dataset.hp] = e.getBoundingClientRect().top));
+return o;
+},
+was = at();
+saveHealthOrder(healthOrder().filter(x => x !== id));
+const el = healthCardOn(id);
+if (el) el.remove();
+delete healthShown[id];
+if (wantsNoMotion()) return;
+const now = at();
+$$("[data-hp]", box).forEach(e => {
+const dy = was[e.dataset.hp] - now[e.dataset.hp];
+if (Math.abs(dy) > 1 && e.getBoundingClientRect().top < innerHeight + 60)
+e.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.32,.72,0,1)" });
+});
+}
+function openHealthCards() {
+const L = healthHidden().filter(id => healthCardHtml(id));
+openPickSheet(
+"Add a card",
+"",
+L.length
+? '<div class="h-adds">' +
+L.map(
+id =>
+'<button class="n4-card" data-a="healthAdd" data-id="' +
+id +
+'"><div class="h-mini"><div class="still">' +
+cardCopy(healthCardHtml(id)) +
+"</div></div><b>" +
+HEALTH_NAMES[id] +
+"</b><i>" +
+EDIT_ICONS.add +
+"</i></button>"
+).join("") +
+"</div>"
+: '<p class="h-allon">All your cards are on Summary</p>'
+);
+}
+ACT.healthAdd = el => {
+const id = el.dataset.id;
+if (!editing || editing.ids.includes(id)) return;
+haptic();
+closeSheet();
+editing.ids.splice(editing.ids.length - 1, 0, id);
+editing.gone = editing.gone.filter(x => x !== id);
+fillEditGrid();
+saveEditOrder();
+const p = editing.L[id];
+setTimeout(() => {
+if (editing) editing.s.scrollTo({ top: editing.g.offsetTop + p.y - innerHeight * 0.3, behavior: wantsNoMotion() ? "auto" : "smooth" });
+}, 120);
+};
 const healthRing = (id, v, name) =>
 '<a class="h-r h-r-' +
 id +
@@ -23417,6 +24354,10 @@ const HEALTH_CARDS = [
 ["skin", skinCard],
 ["band", bandRow],
 ];
+const healthCardsNow = () => {
+const card = id => HEALTH_CARDS.find(c => c[0] === id);
+return [card("rings")].concat(healthOrder().map(card), [card("band")]);
+};
 let healthShown = {}; // what stands on the page, by name
 let yearReady = false;
 function readyTheYear(i) {
@@ -23436,16 +24377,29 @@ return wrapHomePage(
 "n4health",
 '<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1></div><div class="n4-dpad h-tab">' +
 (bandDay(d)
-? HEALTH_CARDS.map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>").join("")
+? healthCardsNow().map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>").join("")
 : '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
 "</div>"
 );
 }
+const SKY_HIGH = 460; // as in styles/health.css
+let skyPulled = false;
+function stretchSky(e) {
+const m = e.target;
+if (!m.dataset || m.dataset.tab !== "levels") return;
+const y = m.scrollTop;
+if (y >= 0 && !skyPulled) return;
+const sky = $(".h-sky", m);
+if (!sky) return;
+skyPulled = y < 0;
+sky.style.transform = skyPulled ? "translateY(" + y + "px) scaleY(" + (SKY_HIGH - y) / SKY_HIGH + ")" : "";
+}
+document.addEventListener("scroll", stretchSky, { passive: true, capture: true });
 function freshenHealth() {
 const box = TAB === "levels" && !PAGE && $("#main .h-tab");
-if (!box || document.hidden || openSheetName || healthGlide || Date.now() - lastTouch < 1500) return;
+if (!box || document.hidden || openSheetName || healthGlide || editing || holdMenu || Date.now() - lastTouch < 1500) return;
 const d = newestBandDay();
-HEALTH_CARDS.forEach(c => {
+healthCardsNow().forEach(c => {
 const h = bandDay(d) ? c[1](d) : "",
 el = $('[data-hp="' + c[0] + '"]', box);
 if (!el || h === healthShown[c[0]]) return;
