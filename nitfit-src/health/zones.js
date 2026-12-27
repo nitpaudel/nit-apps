@@ -9,19 +9,110 @@ const ZONES = [
 ];
 const zonesOf = r => (r.day.zones && r.day.zones.some(Boolean) ? r.day.zones : null);
 const zoneTime = r => (r.day.zones ? r.day.zones.reduce((a, b) => a + b, 0) : null);
-// L: columns [x, five amounts 0 to 1 of the height]. Every layer is a few thin lines; they lie close where the layer is thin
-function layers(L, w, h) {
-  const edge = k => L.map(c => h - c[1].slice(0, k).reduce((a, b) => a + b, 0) * (h - 4) - 2);
-  return ZONES.map((z, k) => {
-    const low = edge(k),
-      top = edge(k + 1),
-      thick = Math.max(...low.map((v, i) => v - top[i]));
-    if (thick < 1.5) return "";
-    const n = Math.max(2, Math.round(thick / 8));
-    let d = "";
-    for (let q = 0; q < n; q++) d += smoothLine(L.map((c, i) => [c[0], low[i] + (top[i] - low[i]) * ((q + 0.5) / n)]));
-    return '<path d="' + d + '" fill="none" stroke="' + z[1] + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
-  }).join("");
+// how high each beat stands: from half of his highest heart up to a little over the highest beat of the day
+const zoneHeights = (r, h) => {
+  const top = r.day.maxHeart || 196,
+    low = top * 0.5,
+    high = Math.max(top * 0.72, Math.min(top, Math.max(...(r.day.heart || [0]), ...(r.day.workouts || []).map(x => x.max || 0)) + 6));
+  return { y: v => h - 6 - ((v - low) / (high - low)) * (h - 12), at: y => low + ((h - 6 - y) / (h - 12)) * (high - low) };
+};
+// One day as a flame: every line across it is one height of the heart, from easy at the foot to its highest beat at the tip, and as wide as the
+// time his heart was there. The colours are the five zones, running into each other
+function zoneFlame(r, w, h, key) {
+  const top = r.day.maxHeart || 196,
+    low = top * 0.5,
+    M = {},
+    add = (b, m) => (M[Math.round(b)] = (M[Math.round(b)] || 0) + m),
+    Q = r.day.workouts || [];
+  (r.day.heart || []).forEach((b, i) => {
+    if (b != null && !Q.some(x => i * 5 >= x.at && i * 5 < x.at + x.min)) add(b, 5);
+  });
+  Q.forEach(x => (x.heart || []).forEach(b => add(b, 1)));
+  const soft = v => {
+      let a = 0;
+      for (let k = -20; k <= 20; k++) a += (M[Math.round(v) + k] || 0) * Math.exp((-k * k) / 90);
+      return a / 16.8;
+    },
+    y = zoneHeights(r, h).y,
+    gap = 6.2,
+    N = Math.floor((h - 12) / gap),
+    at = [...Array(N + 1)].map((_, i) => {
+      const v = zoneHeights(r, h).at(h - 6 - i * gap);
+      return { v, y: y(v), m: soft(v) };
+    }),
+    most = Math.max(1.6, ...at.map(p => p.m)),
+    end = Math.max(...Object.keys(M).map(Number)),
+    // its foot is narrow like the foot of a flame, and it ends softly over the highest beat
+    half = p =>
+      p.v > end + 4
+        ? 0
+        : Math.pow(p.m / most, 0.6) *
+          w *
+          0.45 *
+          Math.pow(Math.sin(between((end + 5 - p.v) / 34, 0, 1) * (Math.PI / 2)), 0.9) *
+          (0.3 + 0.7 * Math.sin(between((p.v - low) / 14, 0, 1) * (Math.PI / 2))),
+    mid = p => w / 2 + Math.sin((h - p.y) / 46) * 5 * ((h - p.y) / h),
+    tone = v =>
+      mixColour(
+        ZONES.map((z, i) => [top * (0.55 + i / 10), hexParts(z[1])]),
+        v
+      ),
+    L = at.map(p => ({ p, a: half(p) })).filter(q => q.a > 0.8);
+  if (!L.length) return "";
+  const side = s => L.map(q => [mid(q.p) + s * (q.a + 1), q.p.y]),
+    outline = side(-1).concat(side(1).reverse());
+  return (
+    "<defs>" +
+    upDownColour(key, h, ZONES.map((z, i) => [y(top * (0.55 + i / 10)), z[1]]).reverse()) +
+    '</defs><path d="' +
+    linePath(outline) +
+    'Z" fill="url(#' +
+    key +
+    ')" opacity=".13"/><g stroke-width="2.4" stroke-linecap="round">' +
+    L.map(
+      q =>
+        '<path d="M' +
+        twoDigits(mid(q.p) - q.a) +
+        " " +
+        twoDigits(q.p.y) +
+        "H" +
+        twoDigits(mid(q.p) + q.a) +
+        '" stroke="' +
+        tone(q.p.v) +
+        '"/>'
+    ).join("") +
+    "</g>"
+  );
+}
+// five pieces of one line, as long as the time in each zone
+function zoneBand(V, w) {
+  const L = V.map((v, i) => [v, i]).filter(x => x[0]),
+    all = L.reduce((a, x) => a + x[0], 0) || 1,
+    gap = 3,
+    t = 12,
+    room = w - gap * (L.length - 1) - t * L.length;
+  let x = 0;
+  return graphSvg(
+    w,
+    t,
+    L.map(q => {
+      const long = t + (q[0] / all) * room,
+        s =
+          '<rect x="' +
+          twoDigits(x) +
+          '" width="' +
+          twoDigits(long) +
+          '" height="' +
+          t +
+          '" rx="' +
+          t / 2 +
+          '" fill="' +
+          ZONES[q[1]][1] +
+          '"/>';
+      x += long + gap;
+      return s;
+    }).join("")
+  );
 }
 // one time: every thin line stands for the same number of minutes, folded like old rock. Gives the lines and how many minutes one is
 function rock(V, w, h) {
@@ -98,18 +189,21 @@ addHealthPage("zones", {
   day(d) {
     const r = bandDay(d),
       V = r.day.zones,
-      top = r.day.maxHeart,
-      w = pageGraphWidth();
+      top = r.day.maxHeart;
+    const h = 320,
+      x = pageGraphWidth() - 34,
+      Y = i => zoneHeights(r, h).y((top || 196) * (0.5 + i / 10)),
+      marks = [1, 2, 3, 4].filter(i => Y(i) > 4);
     return {
       label: "Heart at work",
       value: hoursMinutesHtml(zoneTime(r)),
       html: !zoneTime(r)
         ? ""
-        : '<div class="h-plot h-whole">' +
-          graphSvg(w, 250, rock(V, w, 250).svg) +
-          '<p class="h-each">One line is ' +
-          rock(V, w, 250).each +
-          " min</p></div>",
+        : '<div class="h-plot">' +
+          graphSvg(x, h, hairlines(x, h, [], marks.map(Y)) + zoneFlame(r, x, h, "hzf")) +
+          '<div class="h-side">' +
+          marks.map(i => '<span style="top:' + twoDigits(Y(i)) + 'px">' + Math.ceil((top || 196) * (0.5 + i / 10)) + "</span>").join("") +
+          "</div></div>",
       below:
         zoneRows(V, top) +
         simpleRows([
@@ -129,7 +223,7 @@ addHealthPage("zones", {
       edge: true,
       grows: true,
       h: 260,
-      // the layers run on through the days, as thick as each day was
+      // the zones run on through the days, as thick as each day was
       draw(P, F) {
         const Z = ZONES.map((_, k) =>
             calmed(
@@ -138,11 +232,14 @@ addHealthPage("zones", {
             )
           ),
           S = P.map((_, i) => Z.reduce((a, z) => a + z[i], 0)),
-          top = Math.max(1, ...S) * 1.04;
-        return layers(
-          P.map((p, i) => [p.x, Z.map(z => z[i] / top)]),
-          F.w,
-          F.h
+          most = Math.max(1, ...S) * 1.04;
+        return layeredStreams(
+          Z,
+          ZONES.map(z => z[1]),
+          P,
+          F,
+          v => F.h - 2 - (v / most) * (F.h - 6),
+          0.42
         );
       },
     });

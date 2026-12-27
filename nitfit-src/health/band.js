@@ -1,7 +1,7 @@
 // The numbers of his band, for the Health tab. Every card and page there asks bandDay(date), and only that.
 //
 // TO PUT REAL NUMBERS IN: make a source like exampleSource (health/example-band.js) and return it from bandSource(). Nothing else changes.
-//   band        "garmin", the only band Health is made for
+//   band        a short name for where they come from; another name empties what was kept
 //   example     true while the numbers are made up
 //   at()        when the newest number came in, as a time. The page looks once a minute, and when this moved it swaps the numbers quietly
 //   day(date)   one day in the shape below. What the band doesn't send is left out (undefined), then its card and its rows are not drawn
@@ -14,10 +14,8 @@
 // A number of the band is shown as the band gives it and never worked out again. Recovery, Strain and the time he sat still are NitFit's
 // own, from all the other numbers.
 
-const BANDS = { garmin: "Garmin CIRQA" };
 const bandSource = () => exampleSource;
 const bandIsExample = () => !!bandSource().example;
-const bandName = () => BANDS[bandSource().band] || "";
 
 const bandDays = {};
 let bandDaysAt = 0,

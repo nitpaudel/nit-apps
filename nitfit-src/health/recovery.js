@@ -85,92 +85,109 @@ const readyShare = id => (r, d) => {
   return x ? (x.p * x.part.w) / S.parts.reduce((a, q) => a + q.part.w, 0) : 0;
 };
 // the same streams, running on through the days. Together they are as high as the score
-function riverGraph(P, F) {
-  const Z = READY_PARTS.map(p =>
+const riverGraph = (P, F) =>
+  layeredStreams(
+    READY_PARTS.map(p =>
       calmed(
         P.map(q => bandMean(q.ds, readyShare(p.id)) || 0),
         F.r === "W" ? 0 : 1
       )
     ).reverse(),
-    ids = READY_PARTS.map(p => p.id).reverse(),
-    edge = k => P.map((q, i) => [q.x, F.y(Z.slice(0, k).reduce((a, z) => a + z[i], 0))]);
-  return Z.map((z, k) => {
-    if (Math.max(...z) < 0.4) return "";
-    const top = edge(k + 1).map(q => [q[0], q[1] + 2]), // a little dark between two streams
-      low = edge(k).reverse(),
-      col = FLOWS[ids[k]][1],
-      g = F.key + k;
-    const side = (id, from, to) =>
-      '<linearGradient id="' +
-      id +
-      '" gradientUnits="userSpaceOnUse" x1="0" x2="' +
-      F.w +
-      '" y1="0" y2="0"><stop offset="0" stop-color="' +
-      col +
-      '" stop-opacity="' +
-      from +
-      '"/><stop offset="1" stop-color="' +
-      col +
-      '" stop-opacity="' +
-      to +
-      '"/></linearGradient>';
-    return (
-      side(g, 0.04, 0.24) +
-      side(g + "l", 0.4, 1) +
-      '<path fill="url(#' +
-      g +
-      ')" d="' +
-      smoothLine(top) +
-      "L" +
-      smoothLine(low).slice(1) +
-      'Z"/>' +
-      strokePath(smoothLine(top), "url(#" + g + "l)", 'style="stroke-width:1.75"')
-    );
-  }).join("");
-}
-// Six numbers of the night beside his usual ones. The soft band is where they mostly are; a stem grows up or down from the middle as far
-// as last night was from it. L: [name, colour, { text, far: how many usual steps away }]
-function usualStems(L, w) {
-  const h = 132,
-    mid = h / 2,
-    step = 21, // one usual step
-    s = w / L.length;
-  return (
-    '<div class="h-stems">' +
-    graphSvg(
-      w,
-      h,
-      '<defs><radialGradient id="hus"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".55" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect x="-6" y="' +
-        (mid - step * 1.9) +
-        '" width="' +
-        (w + 12) +
-        '" height="' +
-        step * 3.8 +
-        '" rx="10" fill="url(#hus)"/><path class="h-hair" d="M-6 ' +
-        mid +
-        "H" +
-        (w + 6) +
-        '"/>' +
-        L.map((x, i) => {
-          const far = between(x[2].far, -2.7, 2.7) * step;
-          return (
-            '<path d="M' +
-            twoDigits(s * (i + 0.5)) +
-            " " +
-            mid +
-            "v" +
-            twoDigits(-far || 0.1) +
-            '" stroke="' +
-            x[1] +
-            '" stroke-width="6" stroke-linecap="round"/>'
-          );
-        }).join("")
-    ) +
-    "<div>" +
-    L.map(x => '<p><span style="color:' + x[1] + '">' + x[0] + "</span><b>" + x[2].text + "</b></p>").join("") +
-    "</div></div>"
+    READY_PARTS.map(p => FLOWS[p.id][1]).reverse(),
+    P,
+    F,
+    F.y
+  );
+// Last night against his usual nights: one soft hill for each number. The hill is where his last four weeks were, high where most of them
+// lay; the bright line on it is last night. To the right is more, to the left less. L: [name, colour, text, last night, the nights before]
+function usualHills(L, w, key) {
+  const row = 66,
+    x0 = w * 0.36,
+    span = w - x0,
+    h = row * L.length;
+  return graphSvg(
+    w,
+    h,
+    L.map((q, i) => {
+      const [name, colour, text, v, before] = q,
+        mid = meanOf(before),
+        sd = Math.sqrt(meanOf(before.map(b => (b - mid) * (b - mid)))) || 1,
+        z = before.map(b => (b - mid) / sd),
+        N = 48,
+        far = 3.1,
+        high = f => z.reduce((a, b) => a + Math.exp(-Math.pow((f - b) / 0.55, 2) / 2), 0),
+        H = [...Array(N + 1)].map((_, k) => high(-far + (2 * far * k) / N)),
+        most = Math.max(...H),
+        base = row * (i + 1) - 14,
+        X = f => x0 + ((f + far) / (2 * far)) * span,
+        y = c => base - (c / most) * (row - 26),
+        P = H.map((c, k) => [X(-far + (2 * far * k) / N), y(c)]),
+        at = between((v - mid) / sd, -far + 0.15, far - 0.15),
+        k = key + i,
+        x = twoDigits(X(at));
+      return (
+        '<linearGradient id="' +
+        k +
+        '" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="' +
+        (base - row + 26) +
+        '" y2="' +
+        base +
+        '"><stop offset="0" stop-color="' +
+        colour +
+        '" stop-opacity=".5"/><stop offset="1" stop-color="' +
+        colour +
+        '" stop-opacity="0"/></linearGradient><linearGradient id="' +
+        k +
+        'l" gradientUnits="userSpaceOnUse" y1="0" y2="0" x1="' +
+        twoDigits(x0) +
+        '" x2="' +
+        w +
+        '">' +
+        [0, 0.2, 0.5, 0.8, 1]
+          .map((f, j) => '<stop offset="' + f + '" stop-color="' + colour + '" stop-opacity="' + [0, 0.35, 0.8, 0.35, 0][j] + '"/>')
+          .join("") +
+        '</linearGradient><path d="' +
+        smoothLine(P) +
+        "L" +
+        w +
+        " " +
+        base +
+        "L" +
+        twoDigits(x0) +
+        " " +
+        base +
+        'Z" fill="url(#' +
+        k +
+        ')"/>' +
+        strokePath(smoothLine(P), "url(#" + k + "l)", 'style="stroke-width:1.5"') +
+        '<path d="M' +
+        x +
+        " " +
+        twoDigits(base) +
+        "V" +
+        twoDigits(Math.min(base - 12, y(high(at)) - 5)) +
+        '" stroke="' +
+        mixColour(
+          [
+            [0, hexParts(colour)],
+            [1, [255, 255, 255]],
+          ],
+          0.45
+        ) +
+        '" stroke-width="3" stroke-linecap="round"/><text class="h-tl" x="0" y="' +
+        (base - 22) +
+        '">' +
+        name +
+        '</text><text class="h-tl h-ts" x="0" y="' +
+        (base - 4) +
+        '">' +
+        text +
+        "</text>"
+      );
+    }).join("")
   );
 }
+const hexParts = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const readyScore = (r, d) => {
   const s = readiness(d);
   return s ? s.score : null;
@@ -182,29 +199,30 @@ addHealthPage("ready", {
       w = pageGraphWidth(),
       R = bandDay(d);
     if (!S) return { label: dayName(d), value: "Not yet", html: "", below: "" };
-    const usual = (id, of, f) => {
-      const v = bandValue(d, of),
-        u = v == null ? null : usualFor(id, of, d);
-      return u && { text: f(v), far: (v - u.mid) / u.sd };
-    };
+    const usual = (name, colour, of, f) => {
+        const v = bandValue(d, of),
+          L = daysBefore(d, 28)
+            .map(x => bandValue(x, of))
+            .filter(x => x != null);
+        return v == null || L.length < 7 ? null : [name, colour, plainWords(f(v)), v, L];
+      },
+      hills = [
+        usual("HRV", FLOWS.hrv[1], hrvOf, v => Math.round(v) + smallUnit("ms")),
+        usual("Resting heart", FLOWS.rest[1], restOf, beats),
+        usual("Asleep", FLOWS.sleep[1], hoursAsleep, hoursMinutesHtml),
+        usual("Breathing", "#a9e6d2", breathOf, v => v.toFixed(1) + " a minute"),
+        usual("Blood oxygen", "#4cc3ff", oxOf, v => Math.round(v) + "%"),
+        usual("Skin", "#ff9a6b", tempOf, v => heatText(v) + "°C"),
+      ].filter(Boolean);
     return {
       label: "Recovery",
       value: String(S.score),
       html: '<div class="h-plot h-whole">' + graphSvg(w, 66 * S.parts.length, flowGraph(S, w, 66 * S.parts.length, "hfl")) + "</div>",
-      below:
-        '<div class="n4-card h-box"><span class="h-label">Last night against your usual</span>' +
-        usualStems(
-          [
-            ["HRV", "#7df0c8", usual("hrv", hrvOf, v => Math.round(v))],
-            ["Heart", "#ff6478", usual("rest", restOf, v => Math.round(v))],
-            ["Asleep", "#7d8bff", usual("asleep", hoursAsleep, v => plainMinutes(v))],
-            ["Breath", "#a9e6d2", usual("c-breath", breathOf, v => v.toFixed(1))],
-            ["Oxygen", "#4cc3ff", usual("c-ox", oxOf, v => Math.round(v) + "%")],
-            ["Skin", "#ff9a6b", usual("c-temp", tempOf, heatText)],
-          ].filter(x => x[2]),
-          w - 32
-        ) +
-        "</div>",
+      below: hills.length
+        ? '<div class="h-usuals"><div class="h-duo"><b>Last night</b><span>Less<i></i>Usual<i></i>More</span></div>' +
+          usualHills(hills, w, "huh") +
+          "</div>"
+        : "",
     };
   },
   range: r => {

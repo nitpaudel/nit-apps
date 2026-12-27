@@ -74,12 +74,11 @@ const HEALTH_CARDS = [
   ["breath", breathCard],
   ["wos", wosCard],
   ["skin", skinCard],
-  ["band", bandRow],
 ];
-// in his own order, with the circles first and his band last
+// in his own order, with the circles first
 const healthCardsNow = () => {
   const card = id => HEALTH_CARDS.find(c => c[0] === id);
-  return [card("rings")].concat(healthOrder().map(card), [card("band")]);
+  return [card("rings")].concat(healthOrder().map(card));
 };
 // the cards that take a moment the first time are worked out before the page is built, one at a time. true: there was one to do
 const SLOW_CARDS = ["rings", "ox", "vo2", "wos"];

@@ -23,7 +23,7 @@ function clockFace(N, size, key, words) {
   let ticks = "";
   for (let i = 0; i < 48; i++) ticks += "M" + at(i / 2, R) + "L" + at(i / 2, R - (i % 12 ? (i % 2 ? 2.5 : 4) : 7));
   const G = N.map((n, i) => ({ r: first - (N.length - 1 - i) * gap, i }));
-  // the nights stand in their own light: soft, with no edge anywhere. Warm where they start, blue where they end
+  // the nights stand in their own light: soft, with no edge anywhere. Violet where they start, blue where they end, the colours of Sleep
   const from = meanOf(N.map(n => n.bed)) + 24,
     to = meanOf(N.map(n => n.up)) + 24,
     glow = (k, colour, strong) => {
@@ -63,9 +63,9 @@ function clockFace(N, size, key, words) {
       size * 0.94 +
       '" y2="' +
       size * 0.5 +
-      '"><stop offset="0" stop-color="#ffd98a"/><stop offset=".35" stop-color="#f6e7ff"/><stop offset="1" stop-color="#6fb4ff"/></linearGradient>' +
-      glow(1, "#cdbcff", 0.17) +
-      glow(2, "#6fb4ff", 0.2) +
+      '"><stop offset="0" stop-color="#8a5cff"/><stop offset=".45" stop-color="#5f8bff"/><stop offset="1" stop-color="#62d6ff"/></linearGradient>' +
+      glow(1, "#7a5cff", 0.22) +
+      glow(2, "#4f8dff", 0.2) +
       '</defs><circle cx="' +
       c +
       '" cy="' +
@@ -223,7 +223,7 @@ function dayFace(n, size, key, small) {
         '<circle cx="' + x + '" cy="' + y + '" r="' + far + '" fill="url(#' + id + ')"/>',
       ];
     },
-    A = light(key + "1", n.bed, n.up, "#8fa8ff", 0.2);
+    A = light(key + "1", n.bed, n.up, "#5f7dff", 0.24);
   let ticks = "";
   for (let i = 0; i < 96; i++) ticks += "M" + at(i / 4, R) + "L" + at(i / 4, R - (i % 24 ? (i % 4 ? 2.5 : 4.5) : 7));
   return graphSvg(
@@ -237,7 +237,7 @@ function dayFace(n, size, key, small) {
       size * 0.94 +
       '" y2="' +
       size * 0.5 +
-      '"><stop offset="0" stop-color="#ffd98a"/><stop offset=".35" stop-color="#f6e7ff"/><stop offset="1" stop-color="#6fb4ff"/></linearGradient>' +
+      '"><stop offset="0" stop-color="#8a5cff"/><stop offset=".45" stop-color="#5f8bff"/><stop offset="1" stop-color="#62d6ff"/></linearGradient>' +
       A[0] +
       "</defs>" +
       A[1] +

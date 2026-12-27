@@ -1,8 +1,8 @@
 // His own order of the cards on Summary. Press and hold a card and it moves like on Home (home/edit-mode.js does the touch, the wobble and
 // the menu; HEALTH_BOARD tells it what is different here). Saved in his settings as { ids: the order, off: the hidden ones }. Home's order
-// is another setting and is never touched. The three circles stay on top, his band stays at the end.
+// is another setting and is never touched. The three circles stay on top.
 
-const HEALTH_FIXED = ["rings", "band"];
+const HEALTH_FIXED = ["rings"];
 const HEALTH_NAMES = {
   sleep: "Sleep",
   heart: "Heart rate",
@@ -79,13 +79,9 @@ const HEALTH_BOARD = {
   idOf: el => el.dataset.hp,
   width: grid => grid.firstElementChild.offsetWidth,
   // only cards that stand on the page: one without a number has nothing to show or to move
-  ids: () =>
-    ["rings"].concat(
-      healthOrder().filter(id => healthCardOn(id) && healthCardOn(id).offsetHeight),
-      "band"
-    ),
+  ids: () => ["rings"].concat(healthOrder().filter(id => healthCardOn(id) && healthCardOn(id).offsetHeight)),
   fixed: id => HEALTH_FIXED.includes(id),
-  last: id => id === "band",
+  last: () => false,
   wide: () => true,
   name: id => HEALTH_NAMES[id] || "Card",
   // one column. Each card is as high as it is on the page

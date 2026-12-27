@@ -55,7 +55,6 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the Health tab: its circles and the order of its cards | `health/summary.js` |
 | a card of the Health tab and the page behind it | one file for each: `health/sleep.js`, `health/heart.js`, `health/stress.js` and so on. Every measure has a drawing of its own; the frame of W to Y is `measureRange` in `health/drawing.js` |
 | how the lines, soft lights and grids of Health are drawn, the finger on a graph, its five ranges | `health/drawing.js` |
-| what Garmin CIRQA sends and what NitFit works out, the band page | `health/band-page.js` |
 | the ring round the heart in the bar, which follows his energy | `showEnergyOnTab` in `health/summary.js` |
 | things on a Health page that move by themselves (the mountain, the Strain ring) | `HEALTH_LIVE` in `health/drawing.js` |
 | the three lines beside Summary and the sheet behind them | `health/menu.js`. It is the same sheet as the profile on Home, with views of its own in `PROFILE_VIEWS` |

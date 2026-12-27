@@ -32,7 +32,7 @@ SCRIPTS = [
     "health/example-band.js", "health/band.js", "health/drawing.js", "health/sleep.js", "health/heart.js", "health/steps.js",
     "health/bedtimes.js", "health/naps.js", "health/energy.js", "health/stress.js", "health/hrv.js", "health/resting.js", "health/breathing.js", "health/oxygen.js",
     "health/skin.js", "health/calories.js", "health/still.js", "health/zones.js", "health/balance.js", "health/fitness.js", "health/recovery.js",
-    "health/strain.js", "health/workouts.js", "health/band-page.js",
+    "health/strain.js", "health/workouts.js",
     "health/order.js", "health/glance.js", "health/menu.js", "health/summary.js",
     "app/boot.js",
 ]

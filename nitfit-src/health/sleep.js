@@ -281,60 +281,112 @@ function sleepWeeks(r) {
 // how much he slept under his need in the last seven nights together
 const sleepMissing = d =>
   daysBefore(shiftDay(d, 1), 7).reduce((a, x) => a + Math.max(0, bandValue(x, r => needOf(r) - r.night.asleep) || 0), 0);
-// The last seven nights against the sleep he needs. The line across is the need; a thread goes up from it for what he slept on top, and
-// down for what was missing
-function needGraph(d, w, h, key) {
-  const D = daysBefore(shiftDay(d, 1), 7),
-    V = D.map(x => bandValue(x, r => (r.night.need ? r.night.asleep - r.night.need : null))),
-    most = Math.max(60, ...V.map(v => Math.abs(v || 0))),
-    mid = h * 0.4,
-    y = v => mid - (v / most) * (v > 0 ? mid - 6 : h - mid - 6);
+// How deep he is in missing sleep, over the last four weeks. The bright line on top is enough sleep; short nights pull the curve down under it
+// and good nights lift it again. Fine lines fill the depth, light blue near the top and violet far down
+const DEPTH_COLOURS = [
+  [0, [130, 218, 255]],
+  [0.5, [104, 128, 255]],
+  [1, [138, 74, 246]],
+];
+function missingDepth(d, w, h, key) {
+  const D = daysBefore(shiftDay(d, 1), 28).filter(x => bandDay(x)),
+    V = D.map(sleepMissing),
+    most = Math.max(240, ...V),
+    top = 3,
+    y = v => top + (v / most) * (h - top - 4),
+    X = D.map((_, i) => (i / Math.max(1, D.length - 1)) * w),
+    P = calmed(V, 1).map((v, i) => [X[i], y(v)]);
+  P[P.length - 1][1] = y(V[V.length - 1]); // the end is the number itself
+  const at = x => {
+    // the height of the curve at x, softly from one night to the next
+    const f = between((x / w) * (P.length - 1), 0, P.length - 1),
+      i = Math.min(P.length - 2, Math.floor(f)),
+      t = f - i,
+      [a, b, c, e] = [i - 1, i, i + 1, i + 2].map(k => P[between(k, 0, P.length - 1)][1]);
+    return Math.max(top, 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t * t * t));
+  };
+  let lines = "";
+  for (let t = top + 6.5; t < h; t += 6.5) {
+    let s = "",
+      from = null;
+    for (let x = 0; x <= w + 2; x += 2) {
+      const under = x <= w && at(x) > t + 3;
+      if (under && from == null) from = x;
+      if (!under && from != null) {
+        if (x - from > 8) s += "M" + twoDigits(from + 2) + " " + twoDigits(t) + "H" + twoDigits(Math.min(w, x) - 4);
+        from = null;
+      }
+    }
+    if (s) lines += '<path d="' + s + '" stroke="' + mixColour(DEPTH_COLOURS, (t - top) / (h - top)) + '" stroke-opacity=".62"/>';
+  }
+  const curve = [];
+  for (let x = 0; x <= w; x += 3) curve.push([x, at(x)]);
+  curve.push([w, at(w)]);
+  healthGlides[key] = {
+    xs: X.map(x => x / w),
+    live(i, box) {
+      const card = box.closest(".h-box"),
+        k = i == null ? D.length - 1 : i,
+        [a, b] = $$(".h-duo > div", card);
+      a.innerHTML = depthWords(D[k], i == null)[0];
+      b.innerHTML = depthWords(D[k], i == null)[1];
+    },
+  };
   return (
-    graphSvg(
-      w,
-      h,
-      "<defs>" +
-        upDownColour(key, h, [
-          [0, stageColour("rem")],
-          [mid, stageColour("light")],
-          [h, "#a06bff"],
-        ]) +
-        "</defs>" +
-        '<path class="h-hair" d="M0 ' +
-        mid +
-        "H" +
-        w +
-        '"/>' +
-        V.map((v, i) => {
-          if (v == null) return "";
-          const x = twoDigits(((i + 0.5) / 7) * w);
-          return (
-            '<path d="M' +
-            x +
-            " " +
-            twoDigits(mid) +
-            "V" +
-            twoDigits(Math.abs(y(v) - mid) < 2 ? mid + 0.1 : y(v)) +
-            'h.01" stroke="url(#' +
-            key +
-            ')" stroke-width="' +
-            (D[i] === d ? 7 : 5) +
-            '" stroke-linecap="round" opacity="' +
-            (D[i] === d ? 1 : 0.55) +
-            '" fill="none"/>'
-          );
-        }).join("")
-    ) + axisWords(D.map((x, i) => [(i + 0.5) / 7, DAYS_SHORT[dateOf(x).getDay()]]))
+    glideBox(
+      key,
+      graphSvg(
+        w,
+        h,
+        "<defs>" +
+          upDownColour(key + "c", h, [
+            [top, "#9be4ff"],
+            [h / 2, "#7f95ff"],
+            [h, "#9a5cff"],
+          ]) +
+          '<linearGradient id="' +
+          key +
+          'f" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="' +
+          key +
+          'm" maskUnits="userSpaceOnUse" x="0" y="-4" width="' +
+          (w + 4) +
+          '" height="' +
+          (h + 8) +
+          '"><rect x="0" y="-4" width="' +
+          (w + 4) +
+          '" height="' +
+          (h + 8) +
+          '" fill="url(#' +
+          key +
+          'f)"/></mask></defs><g mask="url(#' +
+          key +
+          'm)"><g fill="none" stroke-width="1.4" stroke-linecap="round">' +
+          lines +
+          '<path d="M0 ' +
+          top +
+          "H" +
+          (w - 1) +
+          '" stroke="#c8f0ff" stroke-width="1.5"/></g>' +
+          strokePath(linePath(curve), "url(#" + key + "c)") +
+          "</g>"
+      )
+    ) +
+    threeTimes(
+      shortDay(D[0]).replace(/^\w+ /, ""),
+      shortDay(D[Math.floor(D.length / 2)]).replace(/^\w+ /, ""),
+      D[D.length - 1] === TODAY ? "Today" : shortDay(D[D.length - 1]).replace(/^\w+ /, "")
+    )
   );
 }
+// the two numbers over it: what is missing in the seven nights up to that day, and that night alone
+const depthWords = (d, newest) => {
+  const m = bandValue(d, r => r.night.asleep - needOf(r));
+  return [
+    "<span>Missing sleep, 7 nights</span><b>" + hoursMinutesHtml(sleepMissing(d)) + "</b>",
+    "<span>" + (d === TODAY ? "Last night" : newest ? "That night" : dayName(d)) + "</span><b>" + moreOrLess(m) + "</b>",
+  ];
+};
 const moreOrLess = m => hoursMinutesHtml(Math.abs(m)) + "<q>" + (m < 0 ? "less" : "more") + "</q>";
-// facts in one quiet row: [name, value]
-const smallFacts = L =>
-  '<div class="h-st h-facts">' +
-  L.filter(Boolean)
-    .map(x => "<div><span>" + x[0] + "</span><b>" + x[1] + "</b></div>")
-    .join("") +
-  "</div>";
 addHealthPage("sleep", {
   title: "Sleep",
   day(d) {
@@ -366,18 +418,18 @@ addHealthPage("sleep", {
         (n.min ? stageTimes(n.min, "h-big") : "") +
         (n.need == null
           ? ""
-          : '<div class="n4-card h-box"><div class="h-duo"><div><span>Against what you need</span><b>' +
-            moreOrLess(n.asleep - n.need) +
-            "</b></div><div><span>Missing, 7 nights</span><b>" +
-            hoursMinutesHtml(sleepMissing(d)) +
-            "</b></div></div>" +
-            needGraph(d, w - 32, 96, "hsd") +
+          : '<div class="n4-card h-box"><div class="h-duo">' +
+            depthWords(d, true)
+              .map(x => "<div>" + x + "</div>")
+              .join("") +
+            "</div>" +
+            missingDepth(d, w - 32, 132, "hsd") +
             "</div>") +
-        smallFacts([
+        simpleRows([
           ["In bed", clockHtml(n.bed)],
-          n.fall != null && ["Asleep", clockHtml(n.bed + n.fall / 60)],
+          n.fall != null && ["Fell asleep", clockHtml(n.bed + n.fall / 60)],
           ["Up", clockHtml(n.up)],
-          n.wakes != null && ["Woke up", n.wakes + "<small>" + (n.wakes === 1 ? "time" : "times") + "</small>"],
+          n.wakes != null && ["Woke up", n.wakes + smallUnit(n.wakes === 1 ? "time" : "times")],
           n.nap ? ["Nap", hoursMinutesHtml(n.nap)] : null,
         ]),
     };

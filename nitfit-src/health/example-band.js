@@ -27,10 +27,10 @@ function loggedWorkouts() {
     if (!sets) return;
     const t = sesTime(s),
       a = new Date(t.a),
-      at = a.getHours() * 60 + a.getMinutes(),
-      min = Math.max(4, Math.round(t.ms / 60000) + 3); // the first set takes time too
+      at = a.getHours() * 60 + a.getMinutes() - 3, // the first set takes time too
+      min = Math.max(6, Math.round(t.ms / 60000) + 5);
     if (Number.isNaN(at) || (L[s.d] && L[s.d].sets > sets)) return;
-    L[s.d] = { at: Math.min(at, 1380), min: Math.min(min, 1435 - Math.min(at, 1380)), sets };
+    L[s.d] = { at: Math.min(at, 1380), min: Math.min(min, 1435 - Math.min(at, 1380)), sets, from: Date.parse(t.a) / 60000 - 3, sid: s.id };
   });
   return L;
 }
@@ -82,7 +82,15 @@ function exampleLife(d) {
     const pick = R(),
       long = R();
     if (log[x])
-      W = { kind: "Strength", at: log[x].at, min: log[x].min, avg: Math.round(101 + log[x].sets * 0.6 + R() * 9), sets: log[x].sets };
+      W = {
+        kind: "Strength",
+        at: log[x].at,
+        min: log[x].min,
+        avg: Math.round(101 + log[x].sets * 0.6 + R() * 9),
+        sets: log[x].sets,
+        from: log[x].from,
+        sid: log[x].sid,
+      };
     else if (x < first && ill < 0.3 && ![0, 3].includes(wd) && pick < 0.86)
       W = { kind: "Strength", at: Math.round(700 + R() * 50), min: Math.round(38 + R() * 24), avg: Math.round(116 + R() * 14), sets: 20 };
     else if (i < 0 && ill < 0.2) {
@@ -266,13 +274,25 @@ function exampleNight(d) {
 
 // the heart in a workout, minute by minute: lifting goes up in a set and down in the rest, a run climbs and stays
 function exampleWorkoutHeart(R, W) {
-  const L = [];
+  const L = [],
+    // when he did his sets, in minutes from the start: after each one the heart is highest
+    sets = W.sid
+      ? sessionSets(W.sid)
+          .map(q => Date.parse(q.ts) / 60000 - W.from)
+          .filter(m => m >= 0 && m <= W.min)
+      : [],
+    tops = sets.map(() => 24 + R() * 34);
   let set = 0,
     peak = 0,
     a = 0;
   for (let m = 0; m < W.min; m++) {
     const warm = Math.min(1, 0.45 + m / 12);
     a = a * 0.6 + (R() - 0.5) * 4;
+    if (sets.length > 2) {
+      const up = Math.max(...sets.map((q, i) => tops[i] * (m < q ? Math.exp(-(q - m) / 0.7) : Math.exp(-(m - q) / 2.1))));
+      L.push(Math.round(94 + (W.avg - 106) * warm + up * warm * 1.1 + a));
+      continue;
+    }
     if (W.kind === "Strength") {
       if (m >= set) {
         set = m + 3 + Math.floor(R() * 2);
@@ -513,7 +533,7 @@ function exampleDay(d) {
   return { night, day: exampleDayPart(d, night) };
 }
 const exampleSource = {
-  band: "garmin",
+  band: "example",
   example: true,
   at: () => Math.floor(Date.now() / 60000) * 60000, // these grow every minute, like a band would
   day: exampleDay,

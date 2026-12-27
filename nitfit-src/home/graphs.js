@@ -569,7 +569,7 @@ function homePageHtml(k) {
         return Math.floor(m / 60) + "h " + (m % 60) + "m";
       },
       "No sleep yet",
-      "Once your Garmin is linked, every night fills in here by itself."
+      "Once your band is linked, every night fills in here by itself."
     );
   if (k.startsWith("n4h_")) buildExercisePage(k);
   if (k.startsWith("n4b_") && HOME_PAGES[k]) fillBandPage(k); // the pages of the Health tab (health/)

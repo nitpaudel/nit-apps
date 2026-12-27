@@ -52,21 +52,15 @@ const menuTile = (name, act, body, more) =>
   body +
   "</button>";
 const viewTile = (name, v, body) => menuTile(name, "n4psGo", body, ' data-v="' + v + '"');
-const tileNumber = (v, unit) => '<b class="h-tv">' + v + "<small>" + unit + "</small></b>";
-const tileList = L =>
-  '<span class="h-tl4">' +
-  L.map(q => "<span" + (q[2] ? ' style="color:' + q[2] + '"' : "") + ">" + q[0] + "<b>" + q[1] + "</b></span>").join("") +
-  "</span>";
-const daysOfYear = () => daysBefore(shiftDay(TODAY, 1), 365);
-// what needs a whole year of days is worked out once an hour
+// what needs half a year of days is worked out once an hour
 const menuKept = {};
 const keptToday = (id, f) => {
   const key = TODAY + new Date().getHours();
   if (!menuKept[id] || menuKept[id].key !== key) menuKept[id] = { key, v: f() };
   return menuKept[id].v;
 };
-// and before he opens the menu, one thing at a time in quiet moments (health/summary.js calls it when the year is there)
-const readyMenu = () => [walked, nightsWithRecovery, thenAndNow, bestFour].forEach((f, i) => setTimeout(f, 60 + i * 120));
+// and before he opens the menu, in a quiet moment (health/summary.js calls it when the year is there)
+const readyMenu = () => setTimeout(nightsWithRecovery, 60);
 // the first three lines of At a glance, small
 function miniGlance() {
   const d = newestBandDay(),
@@ -82,7 +76,7 @@ function miniGlance() {
       ') scale(1 .42)">' +
       o.svg.replace(/stroke-width="2"/g, 'stroke-width="1.7" vector-effect="non-scaling-stroke"') +
       "</g>";
-    y += s.high * 0.42 + 5;
+    y += STRIP_HIGH * 0.42 + 9;
   });
   return graphSvg(w, Math.ceil(y), out);
 }
@@ -90,9 +84,8 @@ PROFILE_VIEWS.health = [
   "Health",
   () => {
     const d = newestBandDay();
-    if (!bandDay(d)) return settingsGroup(opensFromProfile("Garmin CIRQA", "Not linked", "n4b_band"));
-    const best = bestFour(),
-      two = (...t) => '<div class="h-two-tiles">' + t.join("") + "</div>";
+    if (!bandDay(d)) return settingsGroup(opensFromProfile("Body details", "", "n4body"));
+    const gone = healthHidden();
     return (
       '<div class="h-tiles">' +
       menuTile("At a glance", "menuGlance", miniGlance()) +
@@ -105,58 +98,18 @@ PROFILE_VIEWS.health = [
             .join("") +
           "</span>"
       ) +
-      two(
-        viewTile(
-          "Walk to Sydney",
-          "healthWalk",
-          tileNumber(settingNumber(Math.round(walked().km)), "km") +
-            walkArc(tileWidth(), 84) +
-            '<span class="h-ends"><i>Nepal</i><i>Sydney</i></span>'
-        ),
-        viewTile(
-          "Best days",
-          "healthBest",
-          !best.some(Boolean)
-            ? NO_BEST_YET
-            : tileList(
-                [
-                  ["Sleep", 0, "#8f9bff"],
-                  ["Steps", 1, "#5fe08a"],
-                  ["Recovery", 2, "#2fd69a"],
-                  ["HRV", 4, "#7fb6ff"],
-                ]
-                  .map((q, i) => best[i] && [q[0], BEST_DAYS[q[1]][2](best[i].v), q[2]])
-                  .filter(Boolean)
-              )
-        )
-      ) +
       sleepTile() +
-      two(
-        viewTile("Heartbeats", "healthBeats", tileNumber(settingNumber(beatsOf(d)), d === TODAY ? "today" : "") + beatLine(tileWidth())),
-        viewTile(
-          "Then and now",
-          "healthThen",
-          '<small class="h-ts">' +
-            (longAgo() ? "A year ago, and today" : "Your first days, and today") +
-            "</small>" +
-            '<span class="h-tl4">' +
-            thenAndNow()
-              .slice(0, 3)
-              .map(q => '<span style="color:' + q.c + '">' + q.name + "<b><i>" + q.then + "</i>" + q.now + "</b></span>")
-              .join("") +
-            "</span>"
-        )
-      ) +
       "</div>" +
       settingsGroup(
-        opensFromProfile("Body details", "", "n4body") +
-          opensFromProfile("Garmin CIRQA", bandIsExample() ? "Not linked" : "Linked", "n4b_band") +
+        settingsRow("Cards on Summary", gone.length ? gone.length + " hidden" : "", "menuCards", {
+          sub: gone.map(id => HEALTH_NAMES[id]).join(", "),
+        }) +
+          opensFromProfile("Body details", "", "n4body") +
           settingsRow("Share my day", "", "menuShare")
       )
     );
   },
 ];
-const tileWidth = () => (healthWidth() - 32 - 12) / 2 - 32;
 ACT.menuShare = () => {
   const d = newestBandDay(),
     r = bandDay(d),
@@ -205,81 +158,6 @@ PROFILE_VIEWS.healthWeek = [
       })
       .join("") +
     "</div>",
-];
-
-// ---------- Walk to Sydney ----------
-// The straight way from Kathmandu to Sydney over the globe, and the places that lie on it (within 40 km more on foot). In km
-const SYDNEY = 9745;
-const ON_THE_WAY = [
-  ["Dhaka", 668],
-  ["Yangon", 1643],
-  ["Bangkok", 2208],
-  ["Ho Chi Minh City", 2910],
-  ["Kuching", 3942],
-  ["Makassar", 5170],
-  ["Darwin", 6631],
-  ["Alice Springs", 7731],
-  ["Dubbo", 9441],
-  ["Sydney", SYDNEY],
-];
-// how far he came in the last 12 months, and on which day he passed each place
-const walked = () =>
-  keptToday("walk", () => {
-    let km = 0;
-    const when = {};
-    daysOfYear().forEach(d => {
-      km += bandValue(d, r => r.day.km) || 0;
-      ON_THE_WAY.forEach(p => {
-        if (km >= p[1] && !when[p[0]]) when[p[0]] = d;
-      });
-    });
-    return { km, when };
-  });
-function walkArc(w, h) {
-  const A = [4, h * 0.2],
-    B = [w * 0.72, 2],
-    C = [w - 6, h - 6],
-    at = t => [0, 1].map(i => (1 - t) ** 2 * A[i] + 2 * t * (1 - t) * B[i] + t * t * C[i]),
-    line = to => smoothRun([...Array(13)].map((_, i) => at((to * i) / 12)));
-  return graphSvg(
-    w,
-    h,
-    '<defs><linearGradient id="hwalk' +
-      w +
-      '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' +
-      w +
-      '" y2="' +
-      h +
-      '"><stop offset="0" stop-color="#1fae7a"/><stop offset=".5" stop-color="#7fe07a"/><stop offset="1" stop-color="#e6f56a"/></linearGradient></defs><g fill="none" stroke-linecap="round"><path d="' +
-      line(1) +
-      '" stroke="#fff" stroke-opacity=".13" stroke-width="3"/><path d="' +
-      line(between(walked().km / SYDNEY, 0.01, 1)) +
-      '" stroke="url(#hwalk' +
-      w +
-      ')" stroke-width="4"/></g>'
-  );
-}
-PROFILE_VIEWS.healthWalk = [
-  "Walk to Sydney",
-  () => {
-    const W = walked(),
-      left = Math.max(0, SYDNEY - W.km);
-    return (
-      '<div class="n4-sgp h-tile h-big">' +
-      tileNumber(settingNumber(Math.round(W.km)), "km in the last 12 months") +
-      walkArc(healthWidth() - 64, 170) +
-      '<span class="h-ends"><i>Nepal</i><i>Sydney</i></span></div>' +
-      settingsGroup(
-        ON_THE_WAY.map(p =>
-          settingsRow(p[0], settingNumber(p[1]) + " km", null, {
-            sub: W.when[p[0]] ? "You passed it on " + shortDay(W.when[p[0]]) : settingNumber(Math.round(p[1] - W.km)) + " km to go",
-          })
-        ).join(""),
-        left ? settingNumber(Math.round(left)) + " km to go" : "You made it",
-        "Counted from your steps, along the straight way from Kathmandu to Sydney."
-      )
-    );
-  },
 ];
 
 // ---------- Recovery after sleep ----------
@@ -390,190 +268,83 @@ PROFILE_VIEWS.healthAfter = [
   },
 ];
 
-// ---------- Heartbeats ----------
-// the band writes his heart rate every five minutes
-const beatsOf = d => {
-  const r = bandDay(d);
-  return r && r.day.heart ? Math.round(r.day.heart.reduce((a, b) => a + b * 5, 0) / 10) * 10 : 0;
-};
-function beatLine(w) {
-  const P = [...Array(61)].map((_, i) => {
-    const u = (i % 20) / 20,
-      up =
-        u < 0.3
-          ? 0
-          : u < 0.36
-            ? -5
-            : u < 0.42
-              ? 26
-              : u < 0.5
-                ? -12
-                : u < 0.56
-                  ? 0
-                  : u < 0.75
-                    ? 5 * Math.sin(((u - 0.56) / 0.19) * Math.PI)
-                    : 0;
-    return twoDigits((i / 60) * w) + " " + twoDigits(34 - up);
-  });
-  return graphSvg(
-    w,
-    52,
-    '<defs><linearGradient id="hbeat"><stop offset="0" stop-color="#ff5f68" stop-opacity=".1"/><stop offset="1" stop-color="#ff5f68"/></linearGradient></defs><path d="M' +
-      P.join("L") +
-      '" fill="none" stroke="url(#hbeat)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>'
-  );
-}
-PROFILE_VIEWS.healthBeats = [
-  "Heartbeats",
-  () => {
-    const L = weekUpTo(newestBandDay())
-        .reverse()
-        .map(d => [d, beatsOf(d)])
-        .filter(q => q[1]),
-      whole = L.filter(q => q[0] < TODAY),
-      most = Math.max(...L.map(q => q[1])),
-      mean = whole.length ? Math.round(meanOf(whole.map(q => q[1])) / 10) * 10 : 0;
-    return (
-      '<div class="n4-sgp">' +
-      L.map(
-        ([d, v]) =>
-          '<div class="n4-sr h-barrow"><span class="n4-st">' +
-          dayName(d) +
-          '<i style="width:' +
-          twoDigits((v / most) * 100) +
-          '%;background:#ff5f68"></i></span><b>' +
-          settingNumber(v) +
-          "</b></div>"
-      ).join("") +
-      "</div>" +
-      (mean
-        ? settingsGroup(
-            settingsRow("A usual day", settingNumber(mean), null) + settingsRow("An hour", settingNumber(Math.round(mean / 24)), null),
-            "Average"
-          )
-        : "")
-    );
-  },
-];
-
-// ---------- Then and now ----------
-// two weeks a year ago against the last two weeks. A band he hasn't worn that long starts with its first two weeks
-const thenAndNow = () =>
-  keptToday("then", () => {
-    const Y = daysOfYear().filter(d => bandDay(d)),
-      then = Y.slice(0, 14),
-      now = Y.slice(-14),
-      n = v => settingNumber(Math.round(v));
-    return [
-      ["Fitness", r => r.day.vo2, "#d9e27a", v => v.toFixed(1)],
-      ["Resting heart", r => r.day.rest, "#ff7a80", n, "bpm"],
-      ["HRV", r => r.night.hrv, "#7fb6ff", n, "ms"],
-      ["Sleep", r => r.night.asleep, "#8f9bff", plainMinutes],
-      ["Recovery", (r, d) => (readiness(d) || {}).score, "#2fd69a", n],
-      ["Steps", (r, d) => (d < TODAY ? r.day.steps : null), "#5fe08a", n],
-      ["Breathing", r => r.night.br, "#8fe6cf", v => v.toFixed(1)],
-    ]
-      .map(([name, of, c, show, unit]) => {
-        const a = bandMean(then, of),
-          b = bandMean(now, of);
-        return a == null || b == null ? null : { name, c, then: show(a), now: show(b), unit: unit || "", from: then[0] };
-      })
-      .filter(Boolean);
-  });
-const longAgo = () => (thenAndNow()[0] || { from: TODAY }).from < shiftDay(TODAY, -330);
-PROFILE_VIEWS.healthThen = [
-  "Then and now",
-  () => {
-    const L = thenAndNow();
-    return (
-      '<div class="n4-sgp h-then"><p><span></span><span>' +
-      (L.length ? MONTHS_SHORT[dateOf(L[0].from).getMonth()] + " " + dateOf(L[0].from).getFullYear() : "") +
-      "</span><span>Now</span></p>" +
-      L.map(q => '<p><span style="color:' + q.c + '">' + q.name + "</span><b>" + q.then + "</b><b>" + q.now + "</b></p>").join("") +
-      '</div><p class="n4-sgf">Averages of two weeks.</p>'
-    );
-  },
-];
-
-// ---------- Best days ----------
-// [name, the number of a day, how it is written, which page it opens, the lowest is the best]
-const BEST_DAYS = [
-  ["Longest sleep", r => r.night.asleep, v => hoursMinutesHtml(v), "sleep"],
-  ["Most steps", r => r.day.steps, v => settingNumber(v), "steps"],
-  ["Highest recovery", (r, d) => (readiness(d) || {}).score, v => v, "ready"],
-  ["Hardest day", r => strainOf(r), v => v, "strain"],
-  ["Highest HRV", r => r.night.hrv, v => v + " ms", "hrv"],
-  ["Lowest resting heart", r => r.day.rest, v => v + " bpm", "rest", 1],
-  ["Longest workout", r => Math.max(0, ...(r.day.workouts || []).map(w => w.min)) || null, v => hoursMinutesHtml(v), "wos"],
-];
-const bestDay = (of, low) => {
-  let best = null;
-  daysBefore(TODAY, 364).forEach(d => {
-    const v = bandValue(d, of);
-    if (v != null && (!best || (low ? v <= best.v : v >= best.v))) best = { d, v };
-  });
-  return best;
-};
-const NO_BEST_YET = '<small class="h-ts">From your first whole day on</small>';
-const bestFour = () => keptToday("best", () => [0, 1, 2, 4].map(i => bestDay(BEST_DAYS[i][1], BEST_DAYS[i][4])));
-PROFILE_VIEWS.healthBest = [
-  "Best days",
-  () =>
-    settingsGroup(
-      BEST_DAYS.map(([name, of, show, k, low]) => {
-        const b = bestDay(of, low);
-        return b ? settingsRow(name, show(b.v), "menuDay", { attr: ' data-k="' + k + '" data-d="' + b.d + '"', sub: dayName(b.d) }) : "";
-      }).join(""),
-      "",
-      "From the last 12 months."
-    ),
-];
 ACT.menuDay = el =>
   leaveProfile(() => {
     graphState("n4b_" + el.dataset.k).r = "D";
     openPage({ kind: "n4b_" + el.dataset.k, day: el.dataset.d });
   });
 
-// ---------- The hidden cards ----------
-// a quiet line at the very end of Summary, only when he took a card off. It opens the cards he hid, to bring them back
+// ---------- The cards on Summary ----------
+// At the very end of Summary stand the names of the cards he hid. A tap on one brings it back to its old place
 const hiddenLine = () => {
-  const n = healthHidden().length;
-  return n ? '<button data-a="menuHidden">' + plural(n, "hidden card") + "</button>" : "";
+  const L = healthHidden();
+  return L.length
+    ? "<p>Hidden cards</p><div>" +
+        L.map(
+          id =>
+            '<button data-a="menuBack" data-id="' +
+            id +
+            '"><svg viewBox="0 0 24 24" fill="none" stroke="#a7a7ad" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>' +
+            HEALTH_NAMES[id] +
+            "</button>"
+        ).join("") +
+        "</div>"
+    : "";
 };
 const showHiddenLine = () => {
   const e = $("#main .h-hidden");
   if (e) e.innerHTML = hiddenLine();
 };
-let hiddenShown = []; // a card that he switched on stays in the list until he closes it
-ACT.menuHidden = () => {
-  hiddenShown = healthHidden();
-  openProfile(["healthCards"]);
+// on: show it, else hide it. A hidden card keeps its place in his order, so it comes back where it was
+const switchHealthCard = (id, on) => {
+  const s = healthSaved();
+  saveHomeSettings({ health: { ids: s.ids.length ? s.ids : healthOrder(), off: s.off.filter(x => x !== id).concat(on ? [] : id) } });
+};
+ACT.menuBack = el => {
+  const id = el.dataset.id;
+  haptic();
+  switchHealthCard(id, true);
+  const m = $("#main"),
+    y = m.scrollTop;
+  render();
+  m.scrollTop = y;
+  const card = healthCardOn(id);
+  if (!card || !card.offsetHeight) return toast(HEALTH_NAMES[id] + (id === "nap" ? " shows on days with a nap" : " is back"));
+  // he sees where it went
+  card.scrollIntoView({ block: "center", behavior: wantsNoMotion() ? "auto" : "smooth" });
+  if (!wantsNoMotion())
+    card.animate([{ opacity: 0.2 }, { opacity: 0.2, offset: 0.4 }, { opacity: 1 }], { duration: 900, easing: "ease-out" });
+};
+// every card by its name with a switch: the hidden ones first. A card that he switches stays where it is in the list until he comes back
+let cardsListed = null;
+ACT.menuCards = () => {
+  cardsListed = null;
+  ACT.n4psGo({ dataset: { v: "healthCards" } });
 };
 PROFILE_VIEWS.healthCards = [
-  "Hidden cards",
+  "Cards on Summary",
   () => {
-    const on = healthOrder();
-    return settingsGroup(
-      hiddenShown
-        .map(id =>
-          settingsRow(HEALTH_NAMES[id], "", null, {
-            sub: id === "nap" ? "Only on days with a nap" : "",
-            right: toggleHtml(on.includes(id), "menuCard", id),
-          })
-        )
-        .join("")
-    );
+    const on = healthOrder(),
+      L = cardsListed || (cardsListed = { off: healthHidden(), on: on.slice() }),
+      rows = ids =>
+        ids
+          .map(id =>
+            settingsRow(HEALTH_NAMES[id], "", null, {
+              sub: id === "nap" ? "Only on days with a nap" : "",
+              right: toggleHtml(on.includes(id), "menuCard", id),
+            })
+          )
+          .join("");
+    return (L.off.length ? settingsGroup(rows(L.off), "Hidden") : "") + settingsGroup(rows(L.on), L.off.length ? "On Summary" : "");
   },
 ];
 let menuDraws = 0;
 ACT.menuCard = el => {
   const id = el.dataset.k,
-    s = healthSaved(),
     on = !el.classList.contains("n4-on");
   haptic();
   el.classList.toggle("n4-on", on);
-  // a hidden card keeps its place in his order, so it comes back where it was
-  saveHomeSettings({ health: { ids: s.ids.length ? s.ids : healthOrder(), off: s.off.filter(x => x !== id).concat(on ? [] : id) } });
+  switchHealthCard(id, on);
   clearTimeout(menuDraws);
   menuDraws = setTimeout(() => {
     if (PAGE || TAB !== "levels") return;

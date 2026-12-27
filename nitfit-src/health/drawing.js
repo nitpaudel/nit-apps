@@ -183,6 +183,44 @@ const DAY_WORDS = [
 ];
 const DAY_LINES = [0, 0.25, 0.5, 0.75, 1];
 
+// layers that lie on each other and run on through the days: each is soft light with one bright line on top. Z: the lowest layer first, its
+// amounts at the points P; y(amount) how high; light: how strong their light is at the right end
+function layeredStreams(Z, colours, P, F, y, light) {
+  const edge = k => P.map((q, i) => [q.x, y(Z.slice(0, k).reduce((a, z) => a + z[i], 0))]);
+  return Z.map((z, k) => {
+    if (Math.max(...z) < 0.4) return "";
+    const top = edge(k + 1).map(q => [q[0], q[1] + 2]), // a little dark between two of them
+      low = edge(k).reverse(),
+      g = F.key + k,
+      side = (id, from, to) =>
+        '<linearGradient id="' +
+        id +
+        '" gradientUnits="userSpaceOnUse" x1="0" x2="' +
+        F.w +
+        '" y1="0" y2="0"><stop offset="0" stop-color="' +
+        colours[k] +
+        '" stop-opacity="' +
+        from +
+        '"/><stop offset="1" stop-color="' +
+        colours[k] +
+        '" stop-opacity="' +
+        to +
+        '"/></linearGradient>';
+    return (
+      side(g, light ? 0.2 : 0.04, light || 0.24) +
+      side(g + "l", light ? 0.7 : 0.4, 1) +
+      '<path fill="url(#' +
+      g +
+      ')" d="' +
+      smoothLine(top) +
+      "L" +
+      smoothLine(low).slice(1) +
+      'Z"/>' +
+      strokePath(smoothLine(top), "url(#" + g + "l)", 'style="stroke-width:1.75"')
+    );
+  }).join("");
+}
+
 // ---------- The big number over a graph ----------
 const headOf = (label, value, unit, right) =>
   (right

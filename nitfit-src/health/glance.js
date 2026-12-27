@@ -45,7 +45,10 @@ const softened = (V, wide) => {
   });
 };
 
-// One strip is { name, colour, high, draw(G) }. G: { R: the days with their numbers (null: none), X(day, minute): where that is, one: a
+// All drawings are exactly as high as each other, from their highest point to their lowest, and the same room is between them
+const STRIP_HIGH = 82,
+  STRIP_ROOM = 34;
+// One strip is { name, colour, draw(G) }. G: { R: the days with their numbers (null: none), X(day, minute): where that is, one: a
 // single day, live: it is today, w, key }. draw gives { value, svg, at(day, minute): the number under a finger }
 const GLANCE_STRIPS = [
   {
@@ -53,10 +56,9 @@ const GLANCE_STRIPS = [
     // every night hangs down from the light as thin rays, as deep as it was long
     name: "Sleep",
     colour: "#8f9bff",
-    high: 100,
     draw({ R, X, one, live, now, w, key, next }) {
-      const h = this.high,
-        y = deep => 8 + deep * (h - 16),
+      const h = STRIP_HIGH,
+        y = deep => 1 + deep * (h - 2),
         end = X(R.length - 1, live ? now : 1440),
         stops = SLEEP_LIGHT.map(q => [y(q[0]), q[1]]),
         value = hoursMinutesHtml(meanOf(R.filter(r => r && r.night && r.night.asleep != null).map(r => r.night.asleep)));
@@ -65,13 +67,13 @@ const GLANCE_STRIPS = [
       if (one) {
         const last = live ? now : 1440,
           D = [...Array(Math.floor(last / 6) + 1)].map((_, i) => sleepDepth(R[0], i * 6, next)),
-          P = softened(D, 2.1)
-            .map((v, i) => [X(0, i * 6), y(Math.min(1, v * 1.08))])
-            .filter((_, i) => i % 2 === 0 || i === D.length - 1);
+          S = softened(D, 2.1),
+          deepest = Math.max(0.2, ...S),
+          P = S.map((v, i) => [X(0, i * 6), y(v / deepest)]).filter((_, i) => i % 2 === 0 || i === D.length - 1);
         P[P.length - 1][0] = end;
         svg +=
           upDownColour(key + "f", h, [
-            [8, SLEEP_LIGHT[0][1], 0],
+            [1, SLEEP_LIGHT[0][1], 0],
             [h * 0.3, "#52d3f5", 0.1],
             [h, "#8a5cff", 0.42],
           ]) +
@@ -90,7 +92,8 @@ const GLANCE_STRIPS = [
           'f)"/>' +
           strokePath(smoothRun(P), "url(#" + key + ")");
       } else {
-        const L = ["", ""];
+        const L = ["", ""],
+          share = n => (n.asleep || (n.up - n.bed) * 60) / Math.max(...R.map(r => (r && r.night && r.night.asleep) || 1));
         R.forEach((r, i) => {
           const n = r && r.night;
           if (!n || n.bed == null) return;
@@ -100,10 +103,10 @@ const GLANCE_STRIPS = [
                 gap = (b - a) / count;
               for (let k = 0; k < count; k++) {
                 const f = count > 1 ? k / (count - 1) : 0.5;
-                ray(a + (k + 0.5) * gap, deep * (0.8 + 0.2 * Math.sin(Math.PI * (0.12 + 0.76 * f))) * (k % 2 ? 0.94 : 1), k);
+                ray(a + (k + 0.5) * gap, deep * (0.8 + 0.2 * Math.sin(Math.PI * f)) * (k % 2 ? 0.94 : 1), k);
               }
             };
-          hang(Math.max(0.8, X(i, (n.bed - 24) * 60)), X(i, (n.up - 24) * 60), between((n.asleep || (n.up - n.bed) * 60) / 520, 0.2, 1));
+          hang(Math.max(0.8, X(i, (n.bed - 24) * 60)), X(i, (n.up - 24) * 60), between(Math.pow(share(n), 1.5), 0.2, 1));
           if (n.nap && n.napAt != null) hang(X(i, n.napAt * 60) - 1, X(i, n.napAt * 60 + n.nap) + 1, 0.12 + 0.3 * Math.min(1, n.nap / 60));
         });
         svg +=
@@ -141,19 +144,22 @@ const GLANCE_STRIPS = [
   {
     name: "Heart",
     colour: "#ff5f68",
-    high: 124,
     draw({ R, X, one, live, w, key }) {
-      const h = this.high,
+      const h = STRIP_HIGH,
         all = R.flatMap(r => (r ? r.day.heart : [])),
-        a = 44,
-        b = Math.max(118, ...all) + 4,
-        y = v => h - 8 - ((v - a) / (b - a)) * (h - 18),
         n = one ? 3 : 18, // points of five minutes that become one
-        L = glanceRuns(R, r => r.day.heart).map(q => {
-          const P = calmed(
+        runs = glanceRuns(R, r => r.day.heart).map(q => ({
+          q,
+          V: calmed(
             inPieces(q.V, n).map(p => p[0]),
             1
-          ).map((v, i) => [Math.min(w, X(q.i, Math.min((i + 0.5) * n, q.V.length) * 5)), y(v)]);
+          ),
+        })),
+        a = Math.min(...runs.flatMap(z => z.V)),
+        b = Math.max(a + 30, ...runs.flatMap(z => z.V)),
+        y = v => h - 1 - ((v - a) / (b - a)) * (h - 2),
+        L = runs.map(({ q, V }) => {
+          const P = V.map((v, i) => [Math.min(w, X(q.i, Math.min((i + 0.5) * n, q.V.length) * 5)), y(v)]);
           P[0][0] = X(q.i, 0);
           return P;
         }),
@@ -166,9 +172,9 @@ const GLANCE_STRIPS = [
           upDownColour(key, h, stops) +
           lightUnder(key + "f", h, stops, Math.min(...L.flat().map(p => p[1])), 0.3) +
           "</defs>" +
-          L.map(
-            P => '<path d="' + areaUnder(P, h - 4) + '" fill="url(#' + key + 'f)"/>' + strokePath(smoothLine(P), "url(#" + key + ")")
-          ).join(""),
+          L.map(P => '<path d="' + areaUnder(P, h) + '" fill="url(#' + key + 'f)"/>' + strokePath(smoothLine(P), "url(#" + key + ")")).join(
+            ""
+          ),
         at(i, m) {
           const H = R[i] ? R[i].day.heart : [];
           return H.length ? H[Math.min(H.length - 1, Math.floor(m / 5))] + smallUnit("bpm") : "";
@@ -179,12 +185,11 @@ const GLANCE_STRIPS = [
   {
     name: "Steps",
     colour: "#5fe08a",
-    high: 100,
     draw({ R, X, one, key }) {
-      const h = this.high,
+      const h = STRIP_HIGH,
         n = one ? 1 : 8, // quarter hours in one line
         L = R.flatMap((r, i) => (r ? inPieces(r.day.quarters, n).map((q, k) => [X(i, (k + 0.5) * n * 15), q[0] * n]) : [])),
-        top = Math.max(300, ...L.map(p => p[1])) * 1.05;
+        top = Math.max(300, ...L.map(p => p[1]));
       return {
         value: settingNumber(Math.round(meanOf(R.filter(Boolean).map(r => r.day.steps)))),
         svg:
@@ -196,7 +201,7 @@ const GLANCE_STRIPS = [
           ]) +
           '</defs><path d="' +
           L.filter(p => p[1])
-            .map(p => "M" + twoDigits(p[0]) + " " + (h - 8) + "V" + twoDigits(Math.min(h - 9, h - 8 - (p[1] / top) * (h - 18))))
+            .map(p => "M" + twoDigits(p[0]) + " " + (h - 1) + "V" + twoDigits(Math.min(h - 2, h - 1 - (p[1] / top) * (h - 2))))
             .join("") +
           '" stroke="url(#' +
           key +
@@ -214,12 +219,12 @@ const GLANCE_STRIPS = [
     // a beam that is as thick as he has energy, and has its colour
     name: "Energy",
     colour: "#ffd83a",
-    high: 84,
     draw({ R, X, one, live, now, key }) {
-      const mid = this.high / 2,
+      const mid = STRIP_HIGH / 2,
         all = R.flatMap(r => (r ? r.day.energy : [])),
         n = one ? 1 : 4,
-        half = v => 1.5 + (v / 100) * 25,
+        widest = { v: 1 },
+        half = v => 1.5 + (v / widest.v) * (mid - 2.5),
         L = glanceRuns(R, r => r.day.energy).map(q => {
           const V = calmed(
               inPieces(q.V, n).map(p => p[0]),
@@ -230,6 +235,7 @@ const GLANCE_STRIPS = [
           return [[X(q.i, 0), V[0]]].concat(P, [[end, V[V.length - 1]]]);
         });
       if (!L.length) return { value: "", svg: "", at: () => "" };
+      widest.v = Math.max(20, ...L.flat().map(p => p[1]));
       return {
         value: Math.round(live ? all[all.length - 1] : meanOf(all)),
         svg: L.map((P, k) => {
@@ -269,21 +275,32 @@ const GLANCE_STRIPS = [
   {
     name: "Stress",
     colour: "#a98bff",
-    high: 84,
     draw({ R, X, one, key }) {
-      const h = this.high,
+      const h = STRIP_HIGH,
         n = one ? 1 : 6, // half hours in one ray
-        rays = glanceRuns(R, r => r.day.stress)
-          .map((q, k) => {
-            // the mean of the numbers there are: while he moves a lot there is none
-            const V = inPieces(q.V, n).map((_, i) => meanOf(q.V.slice(i * n, i * n + n).filter(Boolean)) || 0),
-              wide = X(q.i, one ? 1440 : V.length * n * 30) - X(q.i, 0),
-              P = stressPoints(V, wide, one ? 48 : V.length);
-            return P.length
-              ? '<g transform="translate(' + twoDigits(X(q.i, 0)) + ' 0)">' + auroraRays(P, wide, h, key + "r" + k) + "</g>"
-              : "";
-          })
-          .join("");
+        T = glanceRuns(R, r => r.day.stress).map(q => {
+          // the mean of the numbers there are: while he moves a lot there is none
+          const V = inPieces(q.V, n).map((_, i) => meanOf(q.V.slice(i * n, i * n + n).filter(Boolean)) || 0),
+            wide = X(q.i, one ? 1440 : V.length * n * 30) - X(q.i, 0);
+          return { q, wide, P: stressPoints(V, wide, one ? 48 : V.length) };
+        }),
+        most = Math.max(0.1, ...T.flatMap(t => t.P.map(p => p[1]))),
+        // the lights of Stress stand on a foot that moves a little; here they get room for it and are cut to the height of the others
+        rays = T.map(({ q, wide, P }, k) =>
+          P.length
+            ? '<g transform="translate(' +
+              twoDigits(X(q.i, 0)) +
+              ' 0)">' +
+              auroraRays(
+                P.map(p => [p[0], p[1] / most]),
+                wide,
+                h,
+                key + "r" + k,
+                true
+              ) +
+              "</g>"
+            : ""
+        ).join("");
       return {
         value: Math.round(meanOf(R.filter(r => r && r.day.stressAvg).map(r => r.day.stressAvg))) || "",
         svg: rays,
@@ -321,12 +338,13 @@ function glancePicture(t) {
     after = !live && one && bandDay(shiftDay(ds[0], 1)),
     words = one ? DAY_WORDS : ds.map((d, i) => [(i + 0.5) / N, DAYS_SHORT[dateOf(d).getDay()]]);
   if (!R.some(Boolean)) return '<div class="h-nothing">No numbers yet</div>';
-  let H = 0;
-  const S = GLANCE_STRIPS.map((s, i) => {
-    const o = Object.assign({ s, y: H }, s.draw({ R, X, one, live, now, w, key: key + i, next: after && after.night }));
-    H += s.high;
-    return o;
-  });
+  const S = GLANCE_STRIPS.map((s, i) =>
+      Object.assign(
+        { s, y: STRIP_ROOM / 2 + i * (STRIP_HIGH + STRIP_ROOM) },
+        s.draw({ R, X, one, live, now, w, key: key + i, next: after && after.night })
+      )
+    ),
+    H = GLANCE_STRIPS.length * (STRIP_HIGH + STRIP_ROOM);
   const n = one ? 96 : N * 24, // where a finger can stand: every quarter of an hour, or every hour of the week
     whole = GLANCE_SIDE + w + GLANCE_EDGE;
   healthGlides.glance = {
@@ -354,7 +372,7 @@ function glancePicture(t) {
         S.map(
           s =>
             '<div style="top:' +
-            (s.y + s.s.high / 2 - 24) +
+            (s.y + STRIP_HIGH / 2 - 23) +
             'px"><span style="color:' +
             s.s.colour +
             '">' +

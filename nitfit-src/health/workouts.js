@@ -46,6 +46,69 @@ const kindWords = (L, usual) =>
   (usual ? '<div><span class="h-quiet">' + USUAL_DOTS + "Usual</span><b>" + hoursMinutesHtml(usual) + "</b></div>" : "") +
   "</div>";
 
+// what he did in it, from his own log: his exercises in their order, each with its sets, the minutes it ran and the heart in them.
+// Only read, and only for lifting on a day he logged
+function exercisesIn(x) {
+  const W = x.w;
+  if (W.kind !== "Strength" || !W.heart) return [];
+  const G = {};
+  sessionsOn([x.d]).forEach(s =>
+    sessionSets(s.id).forEach(q => {
+      const t = new Date(q.ts),
+        m = t.getHours() * 60 + t.getMinutes() - W.at;
+      if (!(m >= 0 && m <= W.min + 1)) return;
+      const g = G[q.exId] || (G[q.exId] = { name: exerciseName(q.exId), a: m, b: m, sets: 0 });
+      g.a = Math.min(g.a, m);
+      g.b = Math.max(g.b, m);
+      g.sets++;
+    })
+  );
+  return Object.values(G)
+    .sort((a, b) => a.a - b.a)
+    .map(g => {
+      const heart = W.heart.slice(Math.max(0, g.a - 2), g.b + 3);
+      return heart.length > 1 ? Object.assign(g, { heart, top: Math.max(...heart) }) : null;
+    })
+    .filter(Boolean);
+}
+// the name of a workout: the one from his log, or its kind
+const workoutName = x => {
+  const s = x.w.kind === "Strength" && sessionsOn([x.d]).pop();
+  return s ? sessionName(s) : x.w.kind;
+};
+// his heart in each exercise, small, and how high it went
+const exercisesDone = x => {
+  const L = exercisesIn(x);
+  if (L.length < 2) return "";
+  const most = Math.max(...L.map(g => g.top)),
+    least = Math.min(...L.map(g => Math.min(...g.heart))),
+    c = kindColour(x.w.kind);
+  return (
+    '<div class="n4-list h-rows">' +
+    L.map(g => {
+      const n = g.heart.length,
+        P = g.heart.map((v, i) => [(i / (n - 1)) * 52, 31 - ((v - least) / Math.max(1, most - least)) * 28]);
+      return (
+        '<div class="n4-li h-li h-wo">' +
+        graphSvg(
+          52,
+          34,
+          '<path d="' + areaUnder(P, 34) + '" fill="' + c + '" opacity=".16"/>' + strokePath(smoothLine(P), c, 'style="stroke-width:1.75"')
+        ) +
+        '<div class="n4-m"><b>' +
+        g.name +
+        "</b><span>" +
+        g.sets +
+        (g.sets === 1 ? " set" : " sets") +
+        "</span></div><em>" +
+        beats(g.top) +
+        "</em></div>"
+      );
+    }).join("") +
+    "</div>"
+  );
+};
+
 // ---------- The climb ----------
 // L: its workouts from first to last, each [where from 0 to 1, minutes, kind]. o: { w, y(minutes), step: how wide one step is, far: where it ends }
 function climbPoints(L, o) {
@@ -232,13 +295,16 @@ function workoutGraph(x, key) {
     stops = kindStops(W.kind, y(Math.max(...V)), h),
     lines = ZONES.map((_, i) => most * (0.5 + i / 10)).filter(v => v > a + 4 && v < b - 4),
     c = t => hourClock(t).join(" "),
+    does = exercisesIn(x),
     end = (W.at + W.min) / 60;
   healthGlides[key] = {
     xs: P.map(p => p[0] / w),
     head: i => {
-      const z = ZONES[heartZone(V[i], most)];
+      const z = ZONES[heartZone(V[i], most)],
+        m = (i / (V.length - 1)) * W.min,
+        g = does.filter(q => q.a - 2 <= m).pop();
       return headOf(c((W.at + (i / (V.length - 1)) * W.min) / 60), Math.round(V[i]), "bpm", [
-        "Zone",
+        g ? g.name : "Zone",
         '<span style="color:' + z[1] + '">' + z[0] + "</span>",
       ]);
     },
@@ -318,7 +384,14 @@ function workoutBelow(x) {
       W.kcal && ["Calories", settingNumber(W.kcal)],
       W.km ? ["Distance", W.km.toFixed(1) + smallUnit("km")] : W.reps ? ["Reps", W.reps] : null,
     ]) +
-    (W.zones ? zoneRows(W.zones, mostHeart(x.d)) : "") +
+    exercisesDone(x) +
+    (W.zones && W.zones.some(Boolean)
+      ? '<div class="n4-card h-box"><span class="h-label">Heart zones</span><div class="h-band">' +
+        zoneBand(W.zones, pageGraphWidth() - 32) +
+        "</div>" +
+        zoneWords(W.zones) +
+        "</div>"
+      : "") +
     simpleRows([
       W.aerobic != null && ["Good for your stamina", outOfFive(W.aerobic)],
       W.anaerobic != null && ["Good for your power", outOfFive(W.anaerobic)],
@@ -344,7 +417,7 @@ const workoutRow = x => {
       '<path d="' + areaUnder(P, 34) + '" fill="' + c + '" opacity=".16"/>' + strokePath(smoothLine(P), c, 'style="stroke-width:1.75"')
     ) +
     '<div class="n4-m"><b>' +
-    x.w.kind +
+    workoutName(x) +
     "</b><span>" +
     dayName(x.d) +
     "</span></div><em>" +
@@ -363,7 +436,7 @@ PAGE_VIEWS.n4b_workout = () => {
   return wrapHomePage(
     "n4b_workout",
     pageShell(
-      x.w.kind,
+      workoutName(x),
       "h-pg n4-glow h-wos",
       '<div class="n4-hd"><span>' +
         dayName(x.d) +
@@ -392,7 +465,7 @@ addHealthPage("wos", {
     }
     const x = L[0];
     return {
-      label: x.w.kind,
+      label: workoutName(x),
       value: hoursMinutesHtml(x.w.min),
       html: workoutGraph(x, "wosD"),
       below: workoutBelow(x) + (L.length > 1 ? '<div class="n4-list h-rows">' + L.slice(1).map(workoutRow).join("") + "</div>" : ""),

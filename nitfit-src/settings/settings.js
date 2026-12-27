@@ -77,13 +77,12 @@ PAGE_VIEWS.n4set = () => {
     "Look",
     "Weather data by Open-Meteo.com, CC BY 4.0"
   );
-  // made for Garmin only (Dec 26). A Fitbit that is still linked from before keeps its row, so it can be taken off
+  // a Fitbit that is still linked from before keeps its row, so it can be taken off
   b += settingsGroup(
     settingsRow("Apple Health", c.conn.apple ? "Connected" : "", "n4conn", {
       attr: ' data-k="apple"',
       right: c.conn.apple ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
     }) +
-      settingsRow("Garmin CIRQA", bandIsExample() ? "Not linked" : "Linked", "bandPage") +
       (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
     "Connections",
     "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
