@@ -24982,40 +24982,6 @@ const o = Object.assign({ s, y: H }, s.draw({ R, X, one, live, now, w, key: key 
 H += s.high;
 return o;
 });
-let before = -99;
-const bands = R.map((r, i) =>
-((r && r.day.workouts) || [])
-.map(q => {
-const a = X(i, q.at),
-b = Math.max(a + 4, X(i, q.at + q.min)),
-mid = (a + b) / 2,
-word = one && mid - before > 48;
-if (word) before = mid;
-return (
-'<path d="M' +
-twoDigits(mid) +
-" 0V" +
-H +
-'" stroke="url(#' +
-key +
-"w" +
-(KIND_COLOURS[q.kind] ? q.kind : "Strength") +
-')" stroke-width="' +
-twoDigits(b - a) +
-'"/>' +
-(word
-? '<text class="h-tx h-what" style="fill:' +
-kindColour(q.kind) +
-'" x="' +
-twoDigits(between(mid, 22, w - 22)) +
-'" y="-10">' +
-q.kind +
-"</text>"
-: "")
-);
-})
-.join("")
-).join("");
 const n = one ? 96 : N * 24, // where a finger can stand: every quarter of an hour, or every hour of the week
 whole = GLANCE_SIDE + w + GLANCE_EDGE;
 healthGlides.glance = {
@@ -25056,21 +25022,11 @@ s.value +
 graphSvg(
 w,
 H,
-"<defs>" +
-Object.keys(KIND_COLOURS)
-.map(k =>
-upDownColour(key + "w" + k, H, [
-[0, kindColour(k), 0.3],
-[H, kindColour(k), 0.02],
-])
-)
-.join("") +
-'</defs><path class="h-hair" d="' +
+'<path class="h-hair" d="' +
 (one ? DAY_LINES : [...Array(N + 1)].map((_, i) => i / N))
 .map(x => "M" + twoDigits(between(x * w, 0.25, w - 0.25)) + " 0V" + H)
 .join("") +
 '"/>' +
-bands +
 S.map(s => '<g transform="translate(0 ' + s.y + ')">' + s.svg + "</g>").join("")
 ) +
 '</div><em class="h-hour"></em>'
@@ -25351,7 +25307,7 @@ setTimeout(() => readyTheYear(28), 1200);
 healthShown = {};
 return wrapHomePage(
 "n4health",
-'<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1>' +
+'<i class="h-sky-up"></i><div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1>' +
 HEALTH_MENU_BUTTON +
 '</div><div class="n4-dpad h-tab">' +
 (bandDay(d)
@@ -25362,20 +25318,6 @@ HEALTH_MENU_BUTTON +
 "</div>"
 );
 }
-const SKY_HIGH = 460; // as in styles/health.css
-let skyPulled = false;
-function stretchSky(e) {
-const m = e.target;
-if (!m.dataset || m.dataset.tab !== "levels") return;
-const y = m.scrollTop;
-if (y >= 0 && !skyPulled) return;
-const sky = $(".h-sky", m);
-if (!sky) return;
-skyPulled = y < 0;
-m.classList.toggle("pulled", skyPulled); // the light itself reaches the top now, nothing has to stand in for it
-sky.style.transform = skyPulled ? "translateY(" + y + "px) scaleY(" + (SKY_HIGH - y) / SKY_HIGH + ")" : "";
-}
-document.addEventListener("scroll", stretchSky, { passive: true, capture: true });
 function freshenHealth() {
 const box = TAB === "levels" && !PAGE && $("#main .h-tab");
 if (!box || document.hidden || openSheetName || healthGlide || editing || holdMenu || Date.now() - lastTouch < 1500) return;

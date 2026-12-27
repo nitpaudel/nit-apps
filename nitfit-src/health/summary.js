@@ -107,7 +107,7 @@ function healthTabHtml() {
   healthShown = {};
   return wrapHomePage(
     "n4health",
-    '<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1>' +
+    '<i class="h-sky-up"></i><div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1>' +
       HEALTH_MENU_BUTTON +
       '</div><div class="n4-dpad h-tab">' +
       (bandDay(d)
@@ -118,22 +118,6 @@ function healthTabHtml() {
       "</div>"
   );
 }
-
-// pulled down past the top: the light behind the title grows with the finger, so there is never an edge over it
-const SKY_HIGH = 460; // as in styles/health.css
-let skyPulled = false;
-function stretchSky(e) {
-  const m = e.target;
-  if (!m.dataset || m.dataset.tab !== "levels") return;
-  const y = m.scrollTop;
-  if (y >= 0 && !skyPulled) return;
-  const sky = $(".h-sky", m);
-  if (!sky) return;
-  skyPulled = y < 0;
-  m.classList.toggle("pulled", skyPulled); // the light itself reaches the top now, nothing has to stand in for it
-  sky.style.transform = skyPulled ? "translateY(" + y + "px) scaleY(" + (SKY_HIGH - y) / SKY_HIGH + ")" : "";
-}
-document.addEventListener("scroll", stretchSky, { passive: true, capture: true });
 
 // Once a minute, while the app is open and no finger is on it: is there something newer? Only what changed is swapped, where it stands
 function freshenHealth() {

@@ -8,7 +8,6 @@
   right: 0;
   top: 0;
   height: 460px;
-  transform-origin: 0 0;
   pointer-events: none;
   background:
     radial-gradient(90% 70% at 8% 0, rgba(74, 82, 214, 0.62) 0, rgba(60, 68, 190, 0.3) 42%, transparent 78%),
@@ -17,12 +16,12 @@
   -webkit-mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.86) 30%, rgba(0, 0, 0, 0.36) 62%, transparent 100%);
   mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.86) 30%, rgba(0, 0, 0, 0.36) 62%, transparent 100%);
 }
-/* Pulled down past its top, the light behind the title grows with the finger (stretchSky in health/summary.js). Until it has, the page shows
-   the first row of that light, drawn on down. (--far: how much higher the same light stands.) Once he has scrolled the page is only black:
-   pulled up past its end it would show that light again, cut off in the middle */
+/* The same light goes on above the page, so however far and however fast he pulls it down there is no edge over it. It stands there all the
+   time and is part of what he pulls: nothing has to be worked out while his finger moves. Every row of it is the first row of the light above
+   (--far: how much higher that light would have to stand for this), so ten points, drawn a hundred times as high, are enough */
 :is(#main, .tpane)[data-tab="levels"] {
   --far: 40000px;
-  background:
+  --sky-up:
     radial-gradient(90% var(--far) at 8% 0, rgba(74, 82, 214, 0.62) 0, rgba(60, 68, 190, 0.3) 42%, transparent 78%) 0 0 / 100% 60% no-repeat,
     radial-gradient(
         85% var(--far) at 96% calc(var(--far) * -0.0606),
@@ -31,11 +30,25 @@
         transparent 80%
       )
       0 0 / 100% 60% no-repeat,
-    radial-gradient(70% var(--far) at 52% 0, rgba(196, 128, 44, 0.24) 0, transparent 100%) 0 0 / 100% 60% no-repeat,
-    #000;
+    radial-gradient(70% var(--far) at 52% 0, rgba(196, 128, 44, 0.24) 0, transparent 100%) 0 0 / 100% 60% no-repeat, #000;
+  background: var(--sky-up); /* and behind the page too, for a phone that draws nothing above one */
 }
-:is(#main, .tpane)[data-tab="levels"]:is(.scrolled, .pulled) {
+/* once he has scrolled there is only black behind it: pulled up past its end it would show that light, cut off in the middle */
+:is(#main, .tpane)[data-tab="levels"].scrolled {
   background: #000;
+}
+.h-sky-up {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1000px;
+  height: 10px;
+  transform: scaleY(100);
+  transform-origin: 0 0;
+  will-change: transform; /* a layer of its own, or a phone may leave out what stands above a page */
+  pointer-events: none;
+  background: var(--sky-up);
+  background-size: 100% 100%;
 }
 .n4[data-n4="n4health"] {
   position: relative;
@@ -1306,9 +1319,6 @@ circle.h-spk {
 }
 .h-gl.on .h-hour {
   opacity: 1;
-}
-.h-gl.on .h-what {
-  opacity: 0;
 }
 /* two small numbers under the big one of a card, beside its picture */
 .n4 .h-pair {
