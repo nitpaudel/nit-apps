@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.65";
+const APP_VERSION = "15.66";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -20515,36 +20515,22 @@ at = (hour, q) => {
 const a = ((hour % 24) / 24) * 2 * Math.PI;
 return twoDigits(c + Math.sin(a) * q) + " " + twoDigits(c - Math.cos(a) * q);
 },
-sleep = (from, to, colour, echoes) =>
-[...Array(echoes + 1)]
-.map((_, k) => {
-const q = r - k * 8.5 - (k ? 3 : 0),
-less = Math.min(0.42, k * 0.05 + (k ? 0.02 : 0)) * (to - from), // an echo is shorter at both ends
-a = from + less,
-b = to - less;
-return (
+sleep = (from, to, colour) =>
 '<path d="M' +
-at(a + 24, q) +
+at(from + 24, r) +
 "A" +
-twoDigits(q) +
+twoDigits(r) +
 " " +
-twoDigits(q) +
+twoDigits(r) +
 " 0 " +
-(b - a > 12 ? 1 : 0) +
+(to - from > 12 ? 1 : 0) +
 " 1 " +
-at(b + 24, q) +
+at(to + 24, r) +
 '" stroke="url(#' +
 colour +
-')" stroke-width="' +
-(k ? 1.25 : 5) +
-'" opacity="' +
-twoDigits(k ? 0.5 * Math.pow(1 - k / (echoes + 1), 1.2) : 1) +
-'"/>'
-);
-})
-.join(""),
+')" stroke-width="6"/>',
 light = (id, from, to, colour, strong) => {
-const [x, y] = at((from + to) / 2 + 24, r * 0.62).split(" "),
+const [x, y] = at((from + to) / 2 + 24, r * (to - from > 3 ? 0.62 : 0.84)).split(" "),
 far = twoDigits(r * between((to - from) / 8, 0.3, 0.85));
 return [
 '<radialGradient id="' +
@@ -20595,8 +20581,8 @@ B[1] +
 '<path d="' +
 ticks +
 '" stroke="rgba(235,235,245,.28)" stroke-width="1" stroke-linecap="round"/><g fill="none" stroke-linecap="round">' +
-sleep(n.bed, n.up, key, 6) +
-(nap ? sleep(n.napAt, n.napAt + n.nap / 60, key + "n", 6) : "") +
+sleep(n.bed, n.up, key) +
+(nap ? sleep(n.napAt, n.napAt + n.nap / 60, key + "n") : "") +
 '</g><g class="h-hand"><path d="M' +
 c +
 " " +
@@ -22796,22 +22782,24 @@ Female: [
 ],
 };
 const VO2_WORDS = ["Fair", "Good", "Excellent", "Superior"];
-function vo2Levels() {
+function vo2Table() {
 const b = homeSettings().body,
-born = b.bd ? new Date(b.bd) : null,
-age = born && !isNaN(born) ? (dateOf(TODAY) - born) / 31557600000 : 20;
-return (VO2_LEVELS[b.sex] || VO2_LEVELS.Male)[between(Math.floor(age / 10) - 2, 0, 5)];
+born = b.bd ? new Date(b.bd) : null;
+if (!born || isNaN(born) || !VO2_LEVELS[b.sex]) return null;
+const age = (dateOf(TODAY) - born) / 31557600000;
+return { L: VO2_LEVELS[b.sex][between(Math.floor(age / 10) - 2, 0, 5)], young: age < 20 };
 }
-const vo2Word = v => {
-const n = vo2Levels().filter(q => v >= q).length;
+const vo2Word = (v, L) => {
+const n = L.filter(q => v >= q).length;
 return n ? VO2_WORDS[n - 1] : "Low";
 };
 function mountainPlan(v, w, h) {
-const L = vo2Levels(),
-foot = Math.min(L[0], v) - 10,
-top = Math.max(L[3] + 0.6, v + 2.4),
+const T = vo2Table(),
+foot = (T ? Math.min(T.L[0], v) : v - 8) - 10,
+top = T ? Math.max(T.L[3] + 0.6, v + 2.4) : v + 6,
+L = T ? T.L : [0, 1, 2].map(k => Math.floor(top / 5) * 5 - 5 * (2 - k)), // without a table: plain numbers
 low = h * 0.88; // under it is only the front of the foot
-return { L, foot, low, w, h, r: w * 0.355, x: w * 0.41, y: q => low - ((q - foot) / (top - foot)) * (low - 12) };
+return { T, L, foot, low, w, h, r: w * 0.355, x: w * 0.41, y: q => low - ((q - foot) / (top - foot)) * (low - 12) };
 }
 function mountainRings(v, M, fine = 40) {
 const O = [],
@@ -22844,8 +22832,8 @@ const levelLines = M => '<path class="h-hair" d="' + M.L.map(q => "M0 " + twoDig
 const levelWords = (M, v) =>
 '<div class="h-levels">' +
 M.L.map((q, i) => {
-const here = v >= q && !(v >= M.L[i + 1]);
-return '<span style="top:' + twoDigits(M.y(q)) + 'px"' + (here ? ' class="on"' : "") + ">" + VO2_WORDS[i] + "</span>";
+const here = M.T && v >= q && !(v >= M.L[i + 1]);
+return '<span style="top:' + twoDigits(M.y(q)) + 'px"' + (here ? ' class="on"' : "") + ">" + (M.T ? VO2_WORDS[i] : q) + "</span>";
 }).join("") +
 "</div>";
 const mountain = (v, M) =>
@@ -23011,12 +22999,14 @@ h = 300,
 v = D.vo2,
 M = mountainPlan(v, w, h),
 was = bandValue(shiftDay(d, -365), vo2Of),
-next = M.L.findIndex(q => q > v),
+T = M.T,
+body = homeSettings().body,
+next = T ? T.L.findIndex(q => q > v) : -1,
 show = was != null && was < v - 0.3 && was > M.foot + 1; // only when the mountain has grown
 return {
 label: "VO2 max",
 value: v.toFixed(1),
-side: ["For your age", vo2Word(v)],
+side: T ? [T.young ? "For age 20 to 29" : "For your age", vo2Word(v, T.L)] : D.fitAge != null ? ["As fit as at age", D.fitAge] : null,
 html:
 '<div class="h-plot h-whole"><div class="h-peak">' +
 graphSvg(w, h, levelLines(M)) +
@@ -23037,10 +23027,17 @@ graphSvg(w, h, mountain(v, M)) +
 (show ? '<p class="h-white"><i></i>A year ago ' + was.toFixed(1) + "</p>" : ""),
 below:
 '<p class="h-say">How much oxygen your body can use when you go all out. A higher top means a fitter heart and lungs.</p>' +
+(T
+? ""
+: '<div class="n4-list h-rows"><button class="n4-li h-li" data-a="n4go" data-k="n4body"><div class="n4-m"><b>Your level</b></div><em class="h-word">Add ' +
+[!body.bd && "birthday", !VO2_LEVELS[body.sex] && "sex"].filter(Boolean).join(" and ") +
+"</em>" +
+ROW_ARROW +
+"</button></div>") +
 simpleRows(
 [
 next >= 0 && ["To " + VO2_WORDS[next], (M.L[next] - v).toFixed(1) + smallUnit("more")],
-D.fitAge != null && ["As fit as at age", D.fitAge],
+T && D.fitAge != null && ["As fit as at age", D.fitAge],
 ].concat(
 [30, 90, 180, 365].map(k => {
 const q = bandValue(shiftDay(d, -k), vo2Of);
@@ -23706,10 +23703,10 @@ const T = G.map(q => timeOf(workoutsIn(q))),
 most = Math.max(60, ...T),
 y = v => h - 1 - (v / most) * (h - 22),
 slot = w / G.length,
-half = slot * 0.62, // neighbours stand a little in front of each other
+half = slot * 0.5, // each one comes down to the floor before the next one starts
 hill = (x, top) => {
 const P = [];
-for (let i = -14; i <= 14; i++) P.push([x + (i / 14) * half, h - 1 - (h - 1 - top) * Math.pow(Math.cos((Math.PI * i) / 28), 2.4)]);
+for (let i = -14; i <= 14; i++) P.push([x + (i / 14) * half, h - 1 - (h - 1 - top) * Math.pow(Math.cos((Math.PI * i) / 28), 1.9)]);
 return P;
 };
 return {

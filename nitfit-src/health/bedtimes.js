@@ -184,7 +184,7 @@ const arcUnder = key => {
 };
 
 // ---------- One day ----------
-// the night, and the nap if there was one, each as one arc with thinner and thinner echoes inside of it
+// the night, and the nap if there was one, each as one arc with the light in which it lies
 function dayFace(n, size, key) {
   const c = size / 2,
     R = c - 34,
@@ -193,37 +193,23 @@ function dayFace(n, size, key) {
       const a = ((hour % 24) / 24) * 2 * Math.PI;
       return twoDigits(c + Math.sin(a) * q) + " " + twoDigits(c - Math.cos(a) * q);
     },
-    sleep = (from, to, colour, echoes) =>
-      [...Array(echoes + 1)]
-        .map((_, k) => {
-          const q = r - k * 8.5 - (k ? 3 : 0),
-            less = Math.min(0.42, k * 0.05 + (k ? 0.02 : 0)) * (to - from), // an echo is shorter at both ends
-            a = from + less,
-            b = to - less;
-          return (
-            '<path d="M' +
-            at(a + 24, q) +
-            "A" +
-            twoDigits(q) +
-            " " +
-            twoDigits(q) +
-            " 0 " +
-            (b - a > 12 ? 1 : 0) +
-            " 1 " +
-            at(b + 24, q) +
-            '" stroke="url(#' +
-            colour +
-            ')" stroke-width="' +
-            (k ? 1.25 : 5) +
-            '" opacity="' +
-            twoDigits(k ? 0.5 * Math.pow(1 - k / (echoes + 1), 1.2) : 1) +
-            '"/>'
-          );
-        })
-        .join(""),
+    sleep = (from, to, colour) =>
+      '<path d="M' +
+      at(from + 24, r) +
+      "A" +
+      twoDigits(r) +
+      " " +
+      twoDigits(r) +
+      " 0 " +
+      (to - from > 12 ? 1 : 0) +
+      " 1 " +
+      at(to + 24, r) +
+      '" stroke="url(#' +
+      colour +
+      ')" stroke-width="6"/>',
     // the light in which it lies
     light = (id, from, to, colour, strong) => {
-      const [x, y] = at((from + to) / 2 + 24, r * 0.62).split(" "),
+      const [x, y] = at((from + to) / 2 + 24, r * (to - from > 3 ? 0.62 : 0.84)).split(" "),
         far = twoDigits(r * between((to - from) / 8, 0.3, 0.85));
       return [
         '<radialGradient id="' +
@@ -274,8 +260,8 @@ function dayFace(n, size, key) {
       '<path d="' +
       ticks +
       '" stroke="rgba(235,235,245,.28)" stroke-width="1" stroke-linecap="round"/><g fill="none" stroke-linecap="round">' +
-      sleep(n.bed, n.up, key, 6) +
-      (nap ? sleep(n.napAt, n.napAt + n.nap / 60, key + "n", 6) : "") +
+      sleep(n.bed, n.up, key) +
+      (nap ? sleep(n.napAt, n.napAt + n.nap / 60, key + "n") : "") +
       '</g><g class="h-hand"><path d="M' +
       c +
       " " +

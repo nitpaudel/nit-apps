@@ -149,10 +149,10 @@ function monthHills(G, w, h, key) {
     most = Math.max(60, ...T),
     y = v => h - 1 - (v / most) * (h - 22),
     slot = w / G.length,
-    half = slot * 0.62, // neighbours stand a little in front of each other
+    half = slot * 0.5, // each one comes down to the floor before the next one starts
     hill = (x, top) => {
       const P = [];
-      for (let i = -14; i <= 14; i++) P.push([x + (i / 14) * half, h - 1 - (h - 1 - top) * Math.pow(Math.cos((Math.PI * i) / 28), 2.4)]);
+      for (let i = -14; i <= 14; i++) P.push([x + (i / 14) * half, h - 1 - (h - 1 - top) * Math.pow(Math.cos((Math.PI * i) / 28), 1.9)]);
       return P;
     };
   return {

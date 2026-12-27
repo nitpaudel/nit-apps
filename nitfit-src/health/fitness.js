@@ -9,7 +9,7 @@ const LAND = [
   [1, [60, 220, 220]],
 ];
 // Where the levels start, for men and women from 20 to 79, ten years each: Fair, Good, Excellent, Superior. From the owner's manuals of
-// Garmin, which take them from The Cooper Institute. Under 20 counts as 20, and without a sex in his body details it is the table for men
+// Garmin, which take them from The Cooper Institute. There is none for under 20: then the first one is shown, and called what it is
 const VO2_LEVELS = {
   Male: [
     [41.7, 45.4, 51.1, 55.4],
@@ -29,25 +29,28 @@ const VO2_LEVELS = {
   ],
 };
 const VO2_WORDS = ["Fair", "Good", "Excellent", "Superior"];
-function vo2Levels() {
+// his own table. null: his birthday or his sex is not in his body details, then no level is claimed
+function vo2Table() {
   const b = homeSettings().body,
-    born = b.bd ? new Date(b.bd) : null,
-    age = born && !isNaN(born) ? (dateOf(TODAY) - born) / 31557600000 : 20;
-  return (VO2_LEVELS[b.sex] || VO2_LEVELS.Male)[between(Math.floor(age / 10) - 2, 0, 5)];
+    born = b.bd ? new Date(b.bd) : null;
+  if (!born || isNaN(born) || !VO2_LEVELS[b.sex]) return null;
+  const age = (dateOf(TODAY) - born) / 31557600000;
+  return { L: VO2_LEVELS[b.sex][between(Math.floor(age / 10) - 2, 0, 5)], young: age < 20 };
 }
-const vo2Word = v => {
-  const n = vo2Levels().filter(q => v >= q).length;
+const vo2Word = (v, L) => {
+  const n = L.filter(q => v >= q).length;
   return n ? VO2_WORDS[n - 1] : "Low";
 };
 
 // ---------- The mountain ----------
 // how the picture is laid out: foot is the VO2 max at its foot, y(v) the height of a number
 function mountainPlan(v, w, h) {
-  const L = vo2Levels(),
-    foot = Math.min(L[0], v) - 10,
-    top = Math.max(L[3] + 0.6, v + 2.4),
+  const T = vo2Table(),
+    foot = (T ? Math.min(T.L[0], v) : v - 8) - 10,
+    top = T ? Math.max(T.L[3] + 0.6, v + 2.4) : v + 6,
+    L = T ? T.L : [0, 1, 2].map(k => Math.floor(top / 5) * 5 - 5 * (2 - k)), // without a table: plain numbers
     low = h * 0.88; // under it is only the front of the foot
-  return { L, foot, low, w, h, r: w * 0.355, x: w * 0.41, y: q => low - ((q - foot) / (top - foot)) * (low - 12) };
+  return { T, L, foot, low, w, h, r: w * 0.355, x: w * 0.41, y: q => low - ((q - foot) / (top - foot)) * (low - 12) };
 }
 // the lines from the foot to the top, one for every whole point, and thin ones between them that make the slopes
 function mountainRings(v, M, fine = 40) {
@@ -82,8 +85,8 @@ const levelLines = M => '<path class="h-hair" d="' + M.L.map(q => "M0 " + twoDig
 const levelWords = (M, v) =>
   '<div class="h-levels">' +
   M.L.map((q, i) => {
-    const here = v >= q && !(v >= M.L[i + 1]);
-    return '<span style="top:' + twoDigits(M.y(q)) + 'px"' + (here ? ' class="on"' : "") + ">" + VO2_WORDS[i] + "</span>";
+    const here = M.T && v >= q && !(v >= M.L[i + 1]);
+    return '<span style="top:' + twoDigits(M.y(q)) + 'px"' + (here ? ' class="on"' : "") + ">" + (M.T ? VO2_WORDS[i] : q) + "</span>";
   }).join("") +
   "</div>";
 const mountain = (v, M) =>
@@ -253,12 +256,14 @@ addHealthPage("vo2", {
       v = D.vo2,
       M = mountainPlan(v, w, h),
       was = bandValue(shiftDay(d, -365), vo2Of),
-      next = M.L.findIndex(q => q > v),
+      T = M.T,
+      body = homeSettings().body,
+      next = T ? T.L.findIndex(q => q > v) : -1,
       show = was != null && was < v - 0.3 && was > M.foot + 1; // only when the mountain has grown
     return {
       label: "VO2 max",
       value: v.toFixed(1),
-      side: ["For your age", vo2Word(v)],
+      side: T ? [T.young ? "For age 20 to 29" : "For your age", vo2Word(v, T.L)] : D.fitAge != null ? ["As fit as at age", D.fitAge] : null,
       html:
         '<div class="h-plot h-whole"><div class="h-peak">' +
         graphSvg(w, h, levelLines(M)) +
@@ -279,10 +284,17 @@ addHealthPage("vo2", {
         (show ? '<p class="h-white"><i></i>A year ago ' + was.toFixed(1) + "</p>" : ""),
       below:
         '<p class="h-say">How much oxygen your body can use when you go all out. A higher top means a fitter heart and lungs.</p>' +
+        (T
+          ? ""
+          : '<div class="n4-list h-rows"><button class="n4-li h-li" data-a="n4go" data-k="n4body"><div class="n4-m"><b>Your level</b></div><em class="h-word">Add ' +
+            [!body.bd && "birthday", !VO2_LEVELS[body.sex] && "sex"].filter(Boolean).join(" and ") +
+            "</em>" +
+            ROW_ARROW +
+            "</button></div>") +
         simpleRows(
           [
             next >= 0 && ["To " + VO2_WORDS[next], (M.L[next] - v).toFixed(1) + smallUnit("more")],
-            D.fitAge != null && ["As fit as at age", D.fitAge],
+            T && D.fitAge != null && ["As fit as at age", D.fitAge],
           ].concat(
             [30, 90, 180, 365].map(k => {
               const q = bandValue(shiftDay(d, -k), vo2Of);
