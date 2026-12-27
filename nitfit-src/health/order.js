@@ -194,7 +194,7 @@ ACT.healthAdd = el => {
   if (!editing || editing.ids.includes(id)) return;
   haptic();
   closeSheet();
-  editing.ids.splice(editing.ids.length - 1, 0, id);
+  editing.ids.push(id);
   editing.gone = editing.gone.filter(x => x !== id);
   fillEditGrid();
   saveEditOrder();
