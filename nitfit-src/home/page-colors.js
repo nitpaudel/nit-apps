@@ -74,7 +74,6 @@ function toneWhenOpening(p) {
 function colorPage(k, h) {
   const tone = (PAGE || {}).tone;
   if (k === "n4weighin") return reddenWeighIn(h);
-  if (k === "n4body" && tone === "m") return h.replace('class="n4 n4-spg"', 'class="n4 n4-spg" style="--c-nav:var(--c-body)"');
   if (/^n4(scale|wgrp)$/.test(k) && tone === "b")
     return h.replace(/class="([^"]*n4-k-scale[^"]*)"/g, 'class="$1" style="--c:var(--c-weigh)"'); // Scale weight opened inside Weigh-in stays silver
   return h;

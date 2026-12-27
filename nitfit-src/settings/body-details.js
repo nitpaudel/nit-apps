@@ -4,7 +4,22 @@ PAGE_VIEWS.n4body = () => {
   const c = homeSettings(),
     b = c.body,
     u = b.unit;
-  let h = settingsGroup(
+  const Z = shapeSizes();
+  let h =
+    Z[0] && Z[2]
+      ? '<div class="pf-hero">' +
+        graphSvg(
+          240,
+          206,
+          "<defs>" +
+            shapeInk("pfbd", 0, 240) +
+            '</defs><path fill="none" stroke="url(#pfbd)" stroke-width="1.2" stroke-linecap="round" d="' +
+            shapePaths(120, 234, 206, [Z[0], Z[1] || (Z[0] + Z[2]) / 2, Z[2]], 33) +
+            '"/>'
+        ) +
+        "</div>"
+      : "";
+  h += settingsGroup(
     settingsRow("Height", b.h ? b.h + " cm" : "Add", "n4bset", { attr: ' data-k="h"' }) +
       settingsRow("Birthday", b.bd || "Add", "n4bset", { attr: ' data-k="bd"' }) +
       settingsRow("Sex", b.sex || "Add", "n4bset", { attr: ' data-k="sex"' })
@@ -12,17 +27,25 @@ PAGE_VIEWS.n4body = () => {
   h += settingsGroup(
     settingsRow("Starting weight", goalStartWeight(c) ? fmtNumber(goalStartWeight(c)) + " kg" : "Add", "n4bset", { attr: ' data-k="w0"' }) +
       settingsRow("Goal weight", b.wg ? b.wg + " kg" : "Add", "n4bset", { attr: ' data-k="wg"' }),
-    "Weight",
-    "Your latest weight comes from your last weigh-in."
+    "Weight"
   );
   h += settingsGroup(
     c.meas
       .map(m => settingsRow(esc(m.n), m.v ? (+m.v).toFixed(1) + " " + u : "Add", "n4mset", { attr: ' data-id="' + m.id + '"' }))
       .join("") + settingsRow("Add a measurement", "", "n4madd", { blue: true }),
-    "Measurements",
-    "These stay on your iPhone. Each one can be a card on your Dashboard."
+    "Sizes"
   );
-  return settingsPage("n4body", "Body details", h);
+  h += choiceLine(
+    "Sizes in",
+    [
+      ["in", "Inches"],
+      ["cm", "Centimetres"],
+    ],
+    u,
+    picksWith("n4unit"),
+    "Weight is always in kilograms"
+  );
+  return settingsPage("n4body", "Body", h);
 };
 ACT.n4bset = el => {
   const k = el.dataset.k,

@@ -47,6 +47,8 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the page behind a card | `home/page-shells.js` (the frame), `home/graphs.js` (the graph), `home/page-lists.js` (the list) |
 | Training score | `home/score-page.js`, `home/score-calendar.js`. The number itself: `brainDayScore` in `app/brain.js` |
 | Weigh-in | `home/weigh-in.js`, the sun and moon in `home/weigh-in-sky.js`, the weather in `home/weather.js` |
+| the profile: the eye round his photo, weeks, lifts, shape, milestones | `settings/profile.js`, every drawing in `settings/drawings.js`, the look in `styles/profile.css` |
+| Settings: the six doors and the pages behind them | `settings/settings.js`, `settings/body-details.js`. A door's colour is `PAGE_INK` and the `--pt` lines in `styles/profile.css` |
 | hold a card, edit mode, add a card | `home/edit-mode.js`, `home/card-list.js` |
 | the stack of day cards | `workout/workout-tab.js` |
 | the open workout, its sets | `workout/exercise-screen.js`, `workout/sets.js` |
@@ -100,6 +102,7 @@ So to find what a button does: read its `data-a` in the browser and search for `
 | --- | --- |
 | `n4` | Home and its pages (all of them sit in an element with the class `n4`) |
 | `n6`, `n7` | the sky, and the cards from the + list |
+| `pf` | the profile and every Settings page |
 | `e6`, `e7` | edit mode, and the circle of cards |
 | `w7`, `w8`, `dp` | the day cards, 3 2 1, the page of a day |
 | `iw`, `kp` | the open workout, its number pad |

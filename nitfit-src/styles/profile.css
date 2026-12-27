@@ -1,0 +1,635 @@
+/* The look of the profile and of every Settings page: black ground, no boxes, one drawing of his own numbers on top of a page.
+   Drawn by settings/. The class is pf; pf-train, pf-logging and so on give a page and its door their colour */
+.pf {
+  --pt: var(--c-app);
+  --line: rgba(235, 235, 245, 0.13);
+}
+.pf-train {
+  --pt: #ffc02e;
+}
+.pf-logging {
+  --pt: #a192ff;
+}
+.pf-body {
+  --pt: #ee5a70;
+}
+.pf-notif {
+  --pt: #5fd3c1;
+}
+.pf-data {
+  --pt: #dfe3ea;
+}
+
+/* ---------- The sheet ---------- */
+.n4.pf.n4-pssheet {
+  background: #050506;
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.24),
+    0 -20px 50px rgba(0, 0, 0, 0.5);
+}
+.n4.pf .n4-psh {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  grid-template-columns: 44px 1fr 44px;
+  gap: 14px;
+  z-index: 2;
+  pointer-events: none;
+}
+.n4.pf .n4-psh button {
+  pointer-events: auto;
+}
+.n4.pf .n4-psh b,
+.n4.pf .n4-nav h1 {
+  text-align: left;
+  font: 700 26px/32px var(--t);
+  letter-spacing: -0.01em;
+}
+.n4.pf .n4-psh .n4-circ,
+.n4.pf .n4-nav .n4-circ {
+  background: #17171a;
+  color: #fff;
+}
+.n4.pf .n4-nav {
+  gap: 14px;
+}
+.pf i,
+.pf em {
+  font-style: normal;
+}
+/* the page runs under the buttons and fades out behind them */
+.n4.pf .n4-psin {
+  margin-top: 0;
+  padding-top: 88px;
+  -webkit-mask: none;
+  mask: none;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 44px);
+}
+.n4.pf .n4-psv {
+  padding-top: 0;
+}
+
+/* ---------- The iris ---------- */
+.n4.pf .n4-psin.run {
+  -webkit-mask: linear-gradient(#0000 46px, #000 104px);
+  mask: linear-gradient(#0000 46px, #000 104px);
+}
+.pf-iris {
+  position: relative;
+  margin: -46px auto 0;
+  display: grid;
+  place-items: center;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.pf-iris canvas {
+  position: absolute;
+  inset: 0;
+}
+.pf-iris .pf-ic {
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.pf-iris .pf-ic.in {
+  opacity: 1;
+  animation: pf-open 1s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+.pf-iris .pf-id {
+  opacity: 0;
+}
+.pf-iris.on .pf-ic.in {
+  opacity: 0.2;
+}
+.pf-iris.on .pf-id {
+  opacity: 1;
+}
+@keyframes pf-open {
+  from {
+    opacity: 0;
+    transform: scale(0.78) rotate(-24deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pf-iris .pf-ic.in {
+    animation: none;
+  }
+}
+.pf-iris button {
+  position: relative;
+  border-radius: 50%;
+}
+.pf-iris .n4-pav {
+  background: #17181c;
+  box-shadow: none;
+  font-weight: 500;
+}
+.pf [data-v="me"] .pf-iris {
+  margin-top: -14px;
+}
+
+.pf-name {
+  margin-top: 2px;
+  padding: 0 20px;
+  text-align: center;
+  min-height: 80px;
+}
+.pf-name b,
+.pf-name span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pf-name b {
+  font: 700 30px/36px var(--t);
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+.pf-name span {
+  font: 400 15px/21px var(--t);
+  color: rgba(235, 235, 245, 0.86);
+}
+.pf-name span + span {
+  color: var(--l2);
+}
+
+.pf-key {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 12px;
+  font: 500 13px/17px var(--t);
+}
+
+/* three numbers, hairlines between them */
+.pf-st {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 26px 20px 0;
+}
+.pf-st > * {
+  text-align: center;
+  padding: 2px 0;
+}
+.pf-st > * + * {
+  box-shadow: inset 0.5px 0 0 rgba(235, 235, 245, 0.2);
+}
+.pf-st b {
+  display: block;
+  font: 500 27px/32px var(--r);
+  color: #fff;
+}
+.pf-st span {
+  display: block;
+  margin-top: 2px;
+  font: 400 13px/17px var(--t);
+  color: var(--l2);
+}
+.pf button:active {
+  opacity: 0.6;
+}
+
+/* ---------- A part of the profile ---------- */
+.pf-s {
+  margin: 52px 20px 0;
+}
+.pf [data-v="mile"] .pf-s:first-child {
+  margin-top: 8px;
+}
+.pf-sh {
+  display: flex;
+  align-items: baseline;
+  width: 100%;
+  gap: 8px;
+  text-align: left;
+}
+.pf-sh b {
+  flex: 1;
+  font: 700 22px/28px var(--t);
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.pf-sh em {
+  font: 400 15px/20px var(--t);
+  color: var(--l2);
+}
+.pf-sh .n4-rch {
+  width: 7px;
+  height: 12px;
+  color: rgba(235, 235, 245, 0.35);
+}
+.pf-g {
+  margin-top: 18px;
+}
+.pf-g svg {
+  display: block;
+}
+
+/* rows: hairlines, no box */
+.pf-rows {
+  margin-top: 14px;
+}
+.n4.pf .n4-sgp {
+  margin: 10px 20px 0;
+  background: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.n4.pf .n4-sr,
+.n4.pf .n4-psin .n4-sr {
+  min-height: 56px;
+  padding: 10px 0;
+}
+.n4.pf .n4-sr::before,
+.n4.pf .n4-psin .n4-sr + .n4-sr::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 0.5px;
+  background: rgba(235, 235, 245, 0.16);
+}
+.n4.pf .n4-sr:first-child::before {
+  display: none;
+}
+.pf-g ~ .pf-rows .n4-sr:first-child::before {
+  display: none;
+}
+.n4.pf button.n4-sr:active {
+  background: none;
+}
+.n4.pf .n4-sr em {
+  color: rgba(235, 235, 245, 0.7);
+}
+.n4.pf .n4-sr .n4-st small {
+  line-height: 17px;
+}
+.n4.pf .n4-sgh,
+.n4.pf .n4-psin .n4-sgh {
+  margin: 38px 20px 0;
+  font: 700 20px/26px var(--t);
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+.n4.pf .n4-sgh + .n4-sgp {
+  margin-top: 4px;
+}
+.n4.pf .n4-sgf {
+  margin: 8px 20px 0;
+}
+.pf-was {
+  color: rgba(235, 235, 245, 0.42);
+  margin-right: 7px;
+}
+.pf-ink {
+  color: var(--ink);
+}
+
+/* ---------- Lifts ---------- */
+.pf-ls {
+  margin-top: 12px;
+}
+.pf [data-v="rec"] .pf-ls {
+  margin: 0 20px;
+}
+.pf-l {
+  display: block;
+  width: 100%;
+  padding: 11px 0 9px;
+  text-align: left;
+}
+.pf-ln {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.pf-ln b {
+  flex: 1;
+  min-width: 0;
+  font: 400 16px/21px var(--t);
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pf-ln b small {
+  margin-left: 8px;
+  font: 400 13px/18px var(--t);
+  color: var(--l3);
+}
+.pf-ln em {
+  font: 500 18px/22px var(--r);
+  color: var(--c-pr);
+}
+.pf-ln em i {
+  color: rgba(235, 235, 245, 0.42);
+  margin-right: 5px;
+}
+.pf-ln em small {
+  margin-left: 2px;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
+.pf-lt {
+  display: block;
+  position: relative;
+  height: 2px;
+  margin-top: 9px;
+  border-radius: 1px;
+  background: rgba(235, 235, 245, 0.09);
+}
+.pf-lt i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-radius: 1px;
+  background: linear-gradient(90deg, rgba(230, 197, 148, 0.12), #f0cf9c);
+}
+
+/* ---------- Shape ---------- */
+.pf-shape {
+  display: flex;
+  gap: 18px;
+  margin-top: 20px;
+}
+.pf-shape svg {
+  flex: none;
+}
+.pf-shape > div {
+  position: relative;
+  flex: 1;
+}
+.n4.pf .n4-fbbox {
+  padding: 0;
+}
+.n4.pf .n4-fbgo {
+  margin: 18px 20px 0;
+}
+.n4.pf .n4-sgp + .n4-sgp,
+.n4.pf .n4-sgf + .n4-sgp {
+  margin-top: 30px;
+}
+.pf-shape p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  transform: translateY(-9px);
+}
+.pf-shape span {
+  display: block;
+  font: 400 13px/17px var(--t);
+  color: var(--l2);
+}
+.pf-shape b {
+  font: 500 20px/24px var(--r);
+  color: #fff;
+}
+.pf-shape b small {
+  margin-left: 3px;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
+
+/* ---------- Milestones, each in one of the colours of the iris ---------- */
+.pf-m0 {
+  --ink: #ffc02e;
+  --ink0: rgba(255, 192, 46, 0.14);
+}
+.pf-m1 {
+  --ink: #e6405c;
+  --ink0: rgba(230, 64, 92, 0.16);
+}
+.pf-m2 {
+  --ink: #a192ff;
+  --ink0: rgba(161, 146, 255, 0.16);
+}
+.pf-m3 {
+  --ink: #c9ced9;
+  --ink0: rgba(201, 206, 217, 0.14);
+}
+.pf-ms {
+  margin-top: 10px;
+}
+.pf-m {
+  padding: 11px 0 9px;
+}
+.pf-m > span:first-child {
+  display: flex;
+  align-items: baseline;
+}
+.pf-m b {
+  flex: 1;
+  font: 400 16px/21px var(--t);
+  color: #fff;
+}
+.pf-m em {
+  font: 400 15px/20px var(--t);
+  color: var(--l2);
+}
+.pf-m .pf-lt i {
+  background: linear-gradient(90deg, var(--ink0), var(--ink));
+}
+
+.pf-end {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 48px 20px 0;
+}
+.pf-end button {
+  height: 50px;
+  border-radius: 25px;
+  text-align: center;
+  font: 500 15px/20px var(--t);
+  color: #fff;
+  background: #17171a;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16);
+}
+
+/* ---------- Last week and his details ---------- */
+.pf-when {
+  padding: 0 20px;
+  font: 400 15px/20px var(--t);
+  color: var(--l2);
+}
+.pf-wk {
+  display: block;
+  margin: 14px auto 0;
+}
+.pf-wd {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 6px 14px 14px;
+  text-align: center;
+  font: 500 13px/18px var(--t);
+  color: var(--l3);
+}
+.pf-wd .on {
+  color: #fff;
+}
+.pf-pic {
+  display: block;
+  margin: 0 auto 26px;
+  padding: 6px 16px;
+  font: 400 16px/21px var(--t);
+  color: var(--c-app);
+}
+
+/* ---------- Settings: the six doors ---------- */
+.pf-doors {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px 16px 0;
+}
+.pf-d {
+  padding: 18px 16px 15px;
+  border-radius: 26px;
+  text-align: left;
+  background: radial-gradient(120% 90% at 100% 0, color-mix(in srgb, var(--pt) 13%, #151517) 0, #121214 62%, #101012 100%);
+}
+.pf-d svg {
+  display: block;
+  margin-bottom: 16px;
+}
+.pf-d b {
+  display: block;
+  font: 600 16px/21px var(--t);
+  color: #fff;
+}
+.pf-d span {
+  display: block;
+  margin-top: 1px;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pf-hero {
+  margin: 22px 20px 12px;
+}
+.pf-ds {
+  overflow: visible;
+}
+.pf-hero svg {
+  display: block;
+  margin: 0 auto;
+}
+.pf-gap {
+  height: 26px;
+}
+.pf-note {
+  margin: 18px 20px 0;
+  text-align: center;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
+
+/* a choice of a few: a line lies under the answer */
+.pf-c {
+  margin: 34px 20px 0;
+}
+.pf-c > b {
+  display: block;
+  font: 600 17px/22px var(--t);
+  color: #fff;
+}
+.pf-c > p {
+  margin-top: 9px;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
+.pf-co {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  margin-top: 4px;
+  box-shadow: inset 0 -0.5px 0 rgba(235, 235, 245, 0.22);
+}
+.pf-co button {
+  height: 50px;
+  text-align: center;
+  font: 500 19px/24px var(--r);
+  color: var(--l2);
+}
+.pf-co button.on {
+  color: #fff;
+}
+.pf-co i {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(100% / var(--n));
+  height: 2px;
+  border-radius: 1px;
+  background: var(--pt);
+  transform: translateX(calc(var(--at) * 100%));
+}
+
+/* switches, ticks and links in the colour of the page */
+.n4.pf .n4-tg {
+  width: 48px;
+  height: 28px;
+  border-radius: 14px;
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(235, 235, 245, 0.32);
+}
+.n4.pf .n4-tg::after {
+  top: 5px;
+  left: 5px;
+  width: 18px;
+  height: 18px;
+  background: rgba(235, 235, 245, 0.6);
+  box-shadow: none;
+}
+.n4.pf .n4-tg.n4-on {
+  background: var(--pt);
+  box-shadow: none;
+}
+.n4.pf .n4-tg.n4-on::after {
+  background: #0b0b0c;
+}
+.pf-look .n4-tg.n4-on::after {
+  background: #fff;
+}
+.n4.pf .n4-chk {
+  color: var(--pt);
+}
+
+/* the muscles, as pictures */
+.pf-mus {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px 8px;
+  margin: 18px 16px 0;
+}
+.pf-mus button {
+  text-align: center;
+}
+.pf-mus button img {
+  filter: grayscale(1) brightness(0.62);
+}
+.pf-mus button span {
+  color: var(--l2);
+}
+.pf-mus img {
+  display: block;
+  height: 118px;
+  margin: 0 auto 8px;
+}
+.pf-mus span {
+  font: 500 14px/18px var(--t);
+  color: #fff;
+}
+.pf-mus button.on img {
+  filter: none;
+}
+.pf-mus button.on span {
+  color: var(--pt);
+}
