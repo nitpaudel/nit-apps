@@ -156,7 +156,8 @@ function exampleWorkoutHeart(R, W) {
   return L;
 }
 
-// the day: a point every five minutes. now: how many minutes of the day have passed
+// the day: a point every five minutes. now: how many minutes of the day have passed. The whole day is always thought out and then cut at now, so
+// what has been stays as it was while today goes on
 function exampleHeart(R, n, W, now) {
   const H = [],
     up = (n.up % 24) * 60,
@@ -166,9 +167,10 @@ function exampleHeart(R, n, W, now) {
       .concat([...Array(11)].map(() => [up + R() * (1380 - up), 18 + R() * 34, 4 + R() * 12]));
   let a = 0,
     slow = 0;
-  for (let t = 0; t < now; t += 5) {
+  for (let t = 0; t < 1440; t += 5) {
     a = a * 0.7 + (R() - 0.5) * 3.6;
     slow = slow * 0.95 + (R() - 0.5) * 2.2;
+    if (t >= now) continue;
     if (t < up) {
       H.push(Math.round(n.curves.hr[Math.min(n.curves.hr.length - 1, Math.max(0, Math.round((t + (24 - n.bed) * 60) / 5)))]));
       continue;
@@ -189,16 +191,18 @@ function exampleHeart(R, n, W, now) {
   return H;
 }
 
-// the steps of every quarter hour: they come in bursts, and four quarters are always exactly their hour
+// the steps of every quarter hour: they come in bursts, and four quarters are always exactly their hour. Today only up to now
 function exampleQuarters(hours, now, d) {
   const R = seededRandom(+d.replace(/-/g, "") * 17 + 9);
-  return hours.flatMap((s, h) => {
-    const open = [0, 1, 2, 3].map(q => (h * 60 + q * 15 < now ? Math.pow(R(), 2.2) + 0.03 : 0)),
-      sum = open.reduce((a, b) => a + b, 0) || 1,
-      L = open.map(v => Math.floor((s * v) / sum));
-    L[open.indexOf(Math.max(...open))] += s - L.reduce((a, b) => a + b, 0);
-    return L;
-  });
+  return hours
+    .flatMap(s => {
+      const open = [0, 1, 2, 3].map(() => Math.pow(R(), 2.2) + 0.03),
+        sum = open.reduce((a, b) => a + b, 0),
+        L = open.map(v => Math.floor((s * v) / sum));
+      L[open.indexOf(Math.max(...open))] += s - L.reduce((a, b) => a + b, 0);
+      return L;
+    })
+    .map((v, q) => Math.round(v * between((now - q * 15) / 15, 0, 1)));
 }
 
 // the calories by moving, hour by hour: from the steps, and what a workout took on top. Together exactly the number of the day
@@ -227,11 +231,15 @@ function exampleDayPart(d, night) {
   const rest = dow(d) === 6 || R() < 0.12,
     q = EXAMPLE_WORKOUTS[Math.floor(R() * EXAMPLE_WORKOUTS.length)],
     at = Math.round((R() < 0.6 ? 435 : 1050) + R() * 50);
-  let W = rest || at > now ? null : { kind: q[0], at, min: Math.min(q[1] + Math.round(R() * 8), Math.max(5, now - at)), avg: q[2] };
+  let W = rest ? null : { kind: q[0], at, min: q[1] + Math.round(R() * 8), avg: q[2] };
   // four times a year a long walk in the hills: a day that goes far over all the others
   const hills = (n - dayNum("2026-11-21")) % 91 === 0;
-  if (hills && now > 720) W = { kind: "Hike", at: 495, min: Math.min(215, now - 495), avg: 143 };
+  if (hills) W = { kind: "Hike", at: 495, min: 215, avg: 143 };
   if (W) W.heart = exampleWorkoutHeart(R, W);
+  const plan = W;
+  if (W && W.at + 5 > now)
+    W = null; // still to come
+  else if (W && W.at + W.min > now) W = Object.assign({}, W, { min: now - W.at, heart: W.heart.slice(0, now - W.at) }); // he is in the middle of it
   const heart = exampleHeart(R, night, W, now),
     zoneOf = b => [0.5, 0.6, 0.7, 0.8, 0.9].filter(f => b >= EXAMPLE_MAX_HEART * f).length,
     zones = [0, 0, 0, 0, 0];
@@ -246,19 +254,16 @@ function exampleDayPart(d, night) {
       if (z) zones[z - 1]++;
     });
   // steps, hour by hour
-  const hours = [...Array(24)].map((_, h) => {
-      if (h * 60 >= now) return 0;
-      const part = Math.min(1, (now - h * 60) / 60);
+  const wholeHours = [...Array(24)].map((_, h) => {
       const s =
-        h * 60 + 60 <= (night.up % 24) * 60 || h > 22
-          ? 0
-          : (110 + R() * 420 + ([8, 12, 13, 17, 18].includes(h) ? 700 + R() * 900 : 0)) * part;
-      const inside = W ? between(Math.min(W.at + W.min, h * 60 + 60) - Math.max(W.at, h * 60), 0, 60) / 60 : 0; // how much of the hour
-      if (W && W.kind === "Hike") return Math.round(inside ? inside * (4900 + R() * 700) + s * (1 - inside) : s);
-      return Math.round(s + (W && Math.floor(W.at / 60) === h ? (W.kind === "Strength" ? 500 : 3200) : 0));
+        h * 60 + 60 <= (night.up % 24) * 60 || h > 22 ? 0 : 110 + R() * 420 + ([8, 12, 13, 17, 18].includes(h) ? 700 + R() * 900 : 0);
+      const inside = plan ? between(Math.min(plan.at + plan.min, h * 60 + 60) - Math.max(plan.at, h * 60), 0, 60) / 60 : 0; // how much of the hour
+      if (plan && plan.kind === "Hike") return Math.round(inside ? inside * (4900 + R() * 700) + s * (1 - inside) : s);
+      return Math.round(s + (plan && Math.floor(plan.at / 60) === h ? (plan.kind === "Strength" ? 500 : 3200) : 0));
     }),
+    quarters = exampleQuarters(wholeHours, now, d),
+    hours = wholeHours.map((_, h) => quarters.slice(h * 4, h * 4 + 4).reduce((a, b) => a + b, 0)),
     steps = hours.reduce((a, b) => a + b, 0),
-    quarters = exampleQuarters(hours, now, d),
     active = Math.round(steps * 0.042 + zoneEffort(zones) * 2.6),
     base = Math.round((1610 * now) / 1440);
   // stress and energy, every half hour. No stress number while he moves a lot
@@ -270,11 +275,12 @@ function exampleDayPart(d, night) {
   const wake = (night.up % 24) * 60,
     busy = R() * 14,
     gain = 22 + (night.score - 55) * 1.05 + w * 5;
-  for (let i = 0; i < half; i++) {
+  for (let i = 0; i < 48; i++) {
     const t = i * 30,
       asleep = t < wake,
       hard = W && t + 30 > W.at && t < W.at + W.min;
     s0 = s0 * 0.6 + (R() - 0.5) * 20;
+    if (i >= half) continue;
     stress.push(
       hard ? 0 : Math.round(Math.max(5, Math.min(92, asleep ? 13 + s0 * 0.4 : 37 - w * 7 + busy + 13 * Math.sin(t / 150) + s0 * 1.35)))
     );

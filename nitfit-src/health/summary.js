@@ -108,7 +108,9 @@ function healthTabHtml() {
   healthShown = {};
   return wrapHomePage(
     "n4health",
-    '<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1></div><div class="n4-dpad h-tab">' +
+    '<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1>' +
+      GLANCE_BUTTON +
+      '</div><div class="n4-dpad h-tab">' +
       (bandDay(d)
         ? healthCardsNow()
             .map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")

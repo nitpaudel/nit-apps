@@ -185,16 +185,16 @@ const glideBox = (key, html) => {
 let healthGlide = null;
 function showHealthPoint(box, i) {
   const G = healthGlides[box.dataset.g],
-    hd = $("#n4in .n4-hd"),
+    hd = G && G.head && $("#n4in .n4-hd"), // At a glance has no number over the graph: it has them beside it
     cur = $(".h-cur", box);
-  if (!G || !hd) return;
+  if (!G || (G.head && !hd)) return;
   const foot = G.foot && $(".h-foot", box.parentNode); // a small line under the graph that follows the finger too
-  if (box.__hd == null) {
+  if (hd && box.__hd == null) {
     box.__hd = hd.innerHTML;
     if (foot) box.__ft = foot.innerHTML;
   }
   box.classList.toggle("on", i != null);
-  hd.innerHTML = i == null ? box.__hd : G.head(i);
+  if (hd) hd.innerHTML = i == null ? box.__hd : G.head(i);
   if (foot) foot.innerHTML = i == null ? box.__ft : G.foot(i);
   if (i == null) flowOf(box, true);
   if (i != null && G.xs) ($(".h-own", box) || cur).style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
