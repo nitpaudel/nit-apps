@@ -1,160 +1,193 @@
-// Energy: what is left in him. A hill of level lines: each thin line is one step of energy and lasts as long as he had that much.
-// It fills while he sleeps, and through the day the lines run out one by one.
+// Energy: what is left in him, as a bolt of lightning made of thin lines. It lights up from its tip to as high as his energy is. What he had this
+// morning and has used since stays in it as a faint light. With a finger he goes through the day and the bolt fills and empties.
 
-const ENERGY_STOPS = h => [
-  [0, "#fff27a"],
-  [h * 0.3, "#ffd83a"],
-  [h * 0.62, "#8fdc6a"],
-  [h, "#1fb39a"],
+const ENERGY_COLOURS = [
+  [0, [31, 199, 164]],
+  [30, [98, 217, 128]],
+  [62, [255, 220, 58]],
+  [100, [255, 246, 160]],
 ];
-// V: every half hour, all: how many the whole day has
-function energyLines(V, all, w, h, key) {
-  const top = 100,
-    L = V,
-    X = L.map((_, i) => (Math.min(i + (i === 0 ? 0 : i === L.length - 1 ? 1 : 0.5), all) / all) * w),
-    gap = Math.max(3, Math.round((top * 6.2) / h)),
-    now = X[X.length - 1],
-    done = L.length >= all;
+const energyColour = v => mixColour(ENERGY_COLOURS, between(v, 0, 100));
+// the corners of the bolt in a box of 100 by 160: down its left side and down its right side, both to the same tip
+const BOLT_LEFT = [
+    [60, 0],
+    [10, 92],
+    [43, 92],
+    [26, 160],
+  ],
+  BOLT_RIGHT = [
+    [80, 0],
+    [52, 64],
+    [92, 64],
+    [26, 160],
+  ];
+// Its lines: each one is a small bolt itself, somewhere between the left side and the right side. x: where it stands
+function boltLines(x, w, h, n) {
   let d = "";
-  for (let v = gap; v < top; v += gap) {
-    const y = twoDigits(h - (v / top) * h);
-    let from = L[0] >= v ? 0 : null;
-    for (let i = 1; i < L.length; i++) {
-      const cross = () => X[i - 1] + ((v - L[i - 1]) / (L[i] - L[i - 1])) * (X[i] - X[i - 1]);
-      if (from == null && L[i] >= v && L[i - 1] < v) from = cross();
-      else if (from != null && L[i] < v) {
-        const to = cross();
-        if (to - from > 2) d += "M" + twoDigits(from + 1) + " " + y + "H" + twoDigits(to - 1);
-        from = null;
-      }
-    }
-    if (from != null && now - from > 12) {
-      d += "M" + twoDigits(from + 1) + " " + y + "H" + twoDigits(now - (done ? 1 : 0));
-    }
+  for (let k = 0; k < n; k++) {
+    const f = n < 2 ? 0.5 : k / (n - 1);
+    d +=
+      "M" +
+      BOLT_LEFT.map((p, i) =>
+        [x + ((p[0] + (BOLT_RIGHT[i][0] - p[0]) * f) * w) / 100, ((p[1] + (BOLT_RIGHT[i][1] - p[1]) * f) * h) / 160]
+          .map(twoDigits)
+          .join(" ")
+      ).join("L");
   }
-  const line = (p, c) =>
-    '<path d="' + p + '" fill="none" stroke="url(#' + key + c + ')" stroke-width="1.75" stroke-linecap="' + (c ? "butt" : "round") + '"/>';
-  return (
-    "<defs>" +
-    upDownColour(key, h, ENERGY_STOPS(h)) +
-    '<linearGradient id="' +
-    key +
-    'f" gradientUnits="userSpaceOnUse" x1="' +
-    twoDigits(now - 40) +
-    '" y1="0" x2="' +
-    twoDigits(now) +
-    '" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="' +
-    key +
-    'm" maskUnits="userSpaceOnUse" x="0" y="0" width="' +
-    w +
-    '" height="' +
-    h +
-    '"><rect width="' +
-    w +
-    '" height="' +
-    h +
-    '" fill="url(#' +
-    key +
-    'f)"/></mask></defs>' +
-    // the day is not over: the lines end softly at the present time
-    (done ? line(d, "") : '<g mask="url(#' + key + 'm)">' + line(d, "") + "</g>")
-  );
+  return d;
 }
+const boltShape = (x, w, h) =>
+  "M" +
+  BOLT_LEFT.concat(BOLT_RIGHT.slice(0, 3).reverse())
+    .map(p => [x + (p[0] * w) / 100, (p[1] * h) / 160].map(twoDigits).join(" "))
+    .join("L") +
+  "Z";
+// How it is lit, from the tip up: from low to high it shines. Under low and up to top it is faint, over top it is dark
+function boltLight(h, low, high, top) {
+  const y = v => h * (1 - v / 100),
+    soft = Math.min(3, (high - low) / 3),
+    look = v => {
+      const shine = between((v - low + soft) / (2 * soft), 0, 1) * between((high + soft - v) / (2 * soft), 0, 1),
+        faint = 0.3 * between((top + soft - v) / (2 * soft), 0, 1);
+      return Math.max(shine, faint);
+    },
+    marks = [low - soft, low + soft, high - soft, high, high + soft, top - soft, top + soft, 0, 15, 30, 46, 62, 80, 100];
+  return [...new Set(marks.map(v => Math.round(between(v, 0, 100) * 10) / 10))]
+    .sort((a, b) => b - a)
+    .map(v => {
+      const l = look(v);
+      return (
+        '<stop offset="' +
+        twoDigits((y(v) / h) * 100) +
+        '%" stop-color="' +
+        (l < 0.02 ? "#ebebf5" : energyColour(v)) +
+        '" stop-opacity="' +
+        twoDigits(Math.max(0.13, l)) +
+        '"/>'
+      );
+    })
+    .join("");
+}
+// one bolt with its light. thick: of its lines
+const boltOf = (x, w, h, key, light, n, thick, more) =>
+  '<g class="h-bolt"' +
+  (more || "") +
+  '><linearGradient id="' +
+  key +
+  '" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' +
+  h +
+  '">' +
+  light +
+  "</linearGradient>" +
+  (n > 3 ? '<path d="' + boltShape(x, w, h) + '" fill="url(#' + key + ')" opacity=".2"/>' : "") +
+  '<path d="' +
+  boltLines(x, w, h, n) +
+  '" fill="none" stroke="url(#' +
+  key +
+  ')" stroke-width="' +
+  thick +
+  '" stroke-linejoin="round" stroke-linecap="round"/></g>';
 const energyNow = r => (r.day.energy && r.day.energy.length ? r.day.energy[r.day.energy.length - 1] : null);
 const energyTop = r => (r.day.energy && r.day.energy.length ? Math.max(...r.day.energy) : null);
 const energyLow = r => (r.day.energy && r.day.energy.length ? Math.min(...r.day.energy) : null);
 const energyCard = d => {
-  const V = bandDay(d).day.energy;
+  const r = bandDay(d),
+    V = r.day.energy;
   if (!V || V.length < 2) return "";
-  const w = cardGraphWidth(),
-    h = 190;
+  const now = energyNow(r),
+    top = energyTop(r);
   return healthCard(
     "energy",
     "Energy",
-    V[V.length - 1],
+    now,
     "",
-    '<div class="h-in">' + graphSvg(w, h, hairlines(w, h, DAY_LINES) + energyLines(V, 48, w, h, "hec")) + axisWords(DAY_WORDS) + "</div>"
+    '<p class="h-two">Highest <b>' +
+      top +
+      '</b></p><div class="h-right">' +
+      graphSvg(124, 190, boltOf(0, 124, 190, "hec", boltLight(190, 0, now, top), 11, 1.6)) +
+      "</div>"
   );
 };
+// the day as a row of short lines, one for every half hour, each in the colour of its energy. The hours to come are dark
+const energyRow = (V, w) =>
+  graphSvg(
+    w,
+    18,
+    [...Array(48)]
+      .map(
+        (_, i) =>
+          '<path d="M' +
+          twoDigits(((i + 0.5) / 48) * w) +
+          ' 2V16" stroke="' +
+          (i < V.length ? energyColour(V[i]) : "rgba(235,235,245,.16)") +
+          '" stroke-width="2.5" stroke-linecap="round"/>'
+      )
+      .join("")
+  );
 addHealthPage("energy", {
   title: "Energy",
   day(d) {
     const V = bandDay(d).day.energy,
-      w = pageGraphWidth() - 34,
+      w = pageGraphWidth(),
       h = 300,
-      y = v => h - (v / 100) * h,
+      wide = 194,
+      now = V[V.length - 1],
       hi = Math.max(...V),
       lo = Math.min(...V),
+      at = V.indexOf(hi),
       when = v => minuteClock(V.indexOf(v) * 30);
-    healthGlides.energyD = { xs: V.map((_, i) => (i + 0.5) / 48), head: i => headOf(minuteClock(i * 30), V[i]) };
+    healthGlides.energyD = {
+      xs: V.map((_, i) => (i + 0.5) / 48),
+      head: i => headOf(minuteClock(i * 30), V[i]),
+      live(i, box) {
+        const filling = i != null && i < at; // before the highest there is nothing used yet
+        runTo(box, i == null ? now : V[i], now, v => {
+          $(".h-bolt linearGradient", box).innerHTML = boltLight(h, 0, v, filling ? v : hi);
+        });
+      },
+    };
     return {
       label: d === TODAY ? "Now" : "At the end of the day",
-      value: String(V[V.length - 1]),
+      value: String(now),
       html:
-        '<div class="h-plot">' +
-        glideBox("energyD", graphSvg(w, h, hairlines(w, h, DAY_LINES, [25, 50, 75, 100].map(y)) + energyLines(V, 48, w, h, "hep"))) +
-        sideNumbers([25, 50, 75, 100], y) +
-        axisWords(DAY_WORDS) +
+        '<div class="h-plot h-whole">' +
+        glideBox(
+          "energyD",
+          '<div class="h-mid-box">' +
+            graphSvg(wide, h, boltOf(0, wide, h, "hep", boltLight(h, 0, now, hi), 17, 1.75)) +
+            '</div><div class="h-night">' +
+            energyRow(V, w) +
+            '<i class="h-cur h-own"></i></div>'
+        ) +
+        threeTimes("12 AM", "12 PM", "12 AM") +
         "</div>",
-      below: fourNumbers([
-        ["Highest", hi, "#ffe14a", when(hi)],
-        ["Lowest", lo, "#35c3a0", when(lo)],
+      below: simpleRows([
+        ["Highest<i>" + when(hi) + "</i>", hi],
+        ["Lowest<i>" + when(lo) + "</i>", lo],
         ["Filled in the night", "+" + Math.max(0, hi - V[0])],
-        ["Used", hi - V[V.length - 1]],
-      ]),
+        ["Used since then", Math.max(0, hi - now)],
+      ]).replace("h-rows", "h-rows h-under"),
     };
   },
+  // many days: a bolt for each day or month. It shines from where the day ended up to where the morning began
   range(r) {
-    // a week: a ladder for every day, from the lowest to the highest
-    return measureRange("energy", r, {
+    return measureCells("energy", r, {
       of: energyTop,
       show: v => String(Math.round(v)),
       label: "Average high",
-      from: 0,
-      to: 100,
-      beside: ds => ["Average low", Math.round(bandMean(ds, energyLow))],
-      draw(P, F) {
-        const lines = d => '<path d="' + d + '" fill="none" stroke="url(#' + F.key + ')" stroke-width="1.75" stroke-linecap="round"/>',
-          defs = "<defs>" + upDownColour(F.key, F.h, ENERGY_STOPS(F.h)) + "</defs>";
-        if (F.r === "W")
-          return (
-            defs +
-            P.map((p, i) => {
-              let d = "";
-              for (let v = Math.ceil(bandMean(p.ds, energyLow) / 3) * 3; v <= p.v; v += 3)
-                d += "M" + twoDigits(p.x - 11) + " " + twoDigits(F.y(v)) + "H" + twoDigits(p.x + 11);
-              return lines(d).replace("<path", '<path data-i="' + i + '"');
-            }).join("")
-          );
-        // many days: the level lines run on for as long as the days reached them
-        const hi = calmed(
-            P.map(p => p.v),
-            F.r === "Y" ? 3 : 1
-          ),
-          lo = calmed(
-            P.map(p => bandMean(p.ds, energyLow)),
-            F.r === "Y" ? 3 : 1
-          ),
-          at = (L, x) => {
-            let i = 1;
-            while (i < P.length - 1 && P[i].x < x) i++;
-            const f = between((x - P[i - 1].x) / (P[i].x - P[i - 1].x || 1), 0, 1);
-            return L[i - 1] + (L[i] - L[i - 1]) * ((1 - Math.cos(Math.PI * f)) / 2);
-          },
-          x1 = F.end * F.w;
-        let d = "";
-        for (let v = 3; v < 100; v += 3) {
-          let from = null;
-          for (let x = 1; x <= x1 + 1; x += 1) {
-            const inside = x <= x1 && at(lo, x) <= v && at(hi, x) >= v;
-            if (inside && from == null) from = x;
-            else if (!inside && from != null) {
-              if (x - from > 4) d += "M" + twoDigits(from + 1) + " " + twoDigits(F.y(v)) + "H" + twoDigits(x - 2);
-              from = null;
-            }
-          }
-        }
-        return defs + lines(d);
+      beside: ds => [ds.length > 1 ? "Average low" : "Lowest", Math.round(bandMean(ds, energyLow))],
+      cells: { W: 120, M: 62, "6M": 150, Y: 108 },
+      cell(ds, v, w, h, key) {
+        const wide = Math.min(w * 0.94, h * 0.62);
+        return boltOf(
+          (w - wide * 1.02) / 2,
+          wide,
+          h,
+          key,
+          boltLight(h, bandMean(ds, energyLow), v, v),
+          between(Math.round(wide / 9), 4, 9),
+          h > 100 ? 1.5 : 1.25
+        );
       },
     });
   },

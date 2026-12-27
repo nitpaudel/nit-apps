@@ -1,8 +1,7 @@
-// Time sitting: hammocks. The straight line on top is the day. Every time he sits down it hangs through, and the longer he sits the deeper
-// it hangs; when he gets up it is tight again, with a small hop for the steps. The band sends no sitting time: it is worked out from the
-// steps of every quarter hour.
+// Time sitting: a chair for every time he sat down. The long floor is his day from morning to evening. Where he sat, a chair stands on it, as
+// wide as the time took and higher the longer it was; a short sit is only a low stool. The band sends no sitting time: it is worked out from
+// the steps of every quarter hour.
 
-const HOP = "#c4f25a";
 const MOVED = 250, // steps in an hour that count as moving
   GOT_UP = 100; // steps in a quarter of an hour that count as getting up
 const movedHours = r => (r.day.hours ? r.day.hours.filter(s => s >= MOVED).length : null);
@@ -30,157 +29,105 @@ function sittings(r, d) {
   return L;
 }
 const stillOf = (r, d) => (r.day.quarters ? sittings(r, d).reduce((a, p) => a + (p.sat ? (p.b - p.a) * 15 : 0), 0) : null);
-const hangDown = (a, b, y, D) =>
-  "M" +
-  [a, y].map(twoDigits).join(" ") +
-  "C" +
-  [a + (b - a) * 0.24, y + D * 1.333, b - (b - a) * 0.24, y + D * 1.333, b, y].map(twoDigits).join(" ");
-const HANG_COLOURS = (y, h) => [
-  [y, HOP],
-  [y + (h - y) * 0.35, "#63d6b4"],
-  [h, "#6f86ff"],
-];
-// one hammock: its edge, three threads in it, and a little light
-const hammock = (a, b, y, D, key, i) =>
-  '<g data-i="' +
-  i +
-  '"><path d="' +
-  hangDown(a, b, y, D) +
-  'Z" fill="url(#' +
-  key +
-  ')" opacity=".12"/>' +
-  [1, 0.76, 0.52, 0.28]
-    .map(
-      (k, j) =>
-        '<path d="' +
-        hangDown(a, b, y, D * k) +
-        '" stroke-width="' +
-        (j ? 1 : 2) +
-        '" opacity="' +
-        twoDigits(j ? 0.62 - j * 0.12 : 1) +
-        '"/>'
-    )
-    .join("") +
-  "</g>";
-// The hours he was awake from left to right. A hammock is as wide as its time, so a long one hangs deep and a short one is only a dip.
-// Today grows with him: there is always a little room ahead, never half an empty day
+
+// ---------- The chairs ----------
+// A chair seen from the side is one bent line: up from the floor, over the seat, up the back. Many of them behind each other are a chair.
+// Everything stands a little turned, so what is further away lies further right and higher
+const CHAIR = [
+    [0.16, 0],
+    [0.24, 0.42],
+    [0.32, 0.48],
+    [0.68, 0.42],
+    [0.78, 0.48],
+    [1, 1],
+  ],
+  STOOL = CHAIR.slice(0, 4);
+// o: { h, tall: how high the highest chair can be }. The turn is the same for all of them
+const chairSpace = h => ({ deep: h * 0.3, rise: h * 0.1, floor: h - 3, tall: h * 0.86 });
+// one line of a chair. x: where it stands on the floor, s: how high, 0 to 1
+function chairLine(x, s, C, back) {
+  const P = (back ? CHAIR : STOOL).map(p => [x + p[0] * C.deep, C.floor - p[0] * C.rise - p[1] * s * (C.tall - C.rise)]);
+  let d = "M" + P[0].map(twoDigits).join(" ");
+  for (let j = 1; j < P.length - 1; j++) {
+    const end = j === P.length - 2 ? P[j + 1] : [(P[j][0] + P[j + 1][0]) / 2, (P[j][1] + P[j + 1][1]) / 2];
+    d += "Q" + P[j].concat(end).map(twoDigits).join(" ");
+  }
+  return d;
+}
+const floorLine = (x, C) => "M" + twoDigits(x) + " " + twoDigits(C.floor) + "l" + twoDigits(C.deep) + " " + twoDigits(-C.rise);
+const chairColour = (key, C) =>
+  "<defs>" +
+  upDownColour(key, C.floor, [
+    [C.floor - C.tall, "#efffa6"],
+    [C.floor - C.tall * 0.5, "#a9e85c"],
+    [C.floor, "#2f9e7e"],
+  ]) +
+  "</defs>";
+const chairLook = key => ' fill="none" stroke="url(#' + key + ')" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+// The day grows with him: there is always a little room ahead, never half an empty day
 const stillUntil = (L, d) => {
   const a = L[0].a,
     b = L[L.length - 1].b;
-  return d === TODAY ? Math.min(96, Math.max(b + 3, a + 28)) : b;
+  return d === TODAY ? Math.min(96, Math.max(b + 2, a + 28)) : b;
 };
-// say: write in the deepest one how long he sat there
-function hammocks(L, r, d, w, h, key, say) {
-  const y = 12,
-    a = L.length ? L[0].a : 0,
+// the hours he was awake from left to right, with their chairs. Gives { svg, at(x): which piece lies there }
+function dayOfChairs(L, d, w, h, key) {
+  const C = chairSpace(h),
+    a = L[0].a,
     b = stillUntil(L, d),
-    s = w / (b - a),
-    deep = (p, i) => {
-      const n = p.b - p.a;
-      return hammock(X(p.a), X(p.b), y, Math.min((h - y - 3) * Math.pow(n / Math.max(6, most), 0.7), n * Math.min(s * 2.6, 15)), key, i);
-    },
-    most = Math.max(...L.filter(p => p.sat).map(p => p.b - p.a), 1),
+    s = (w - C.deep) / (b - a),
     X = q => (q - a) * s,
-    end = L.length ? X(L[L.length - 1].b) : 0;
-  return (
-    "<defs>" +
-    upDownColour(key, h, HANG_COLOURS(y, h)) +
-    "</defs>" +
-    (end < w - 6 ? '<path class="h-hair" style="stroke-width:1" d="M' + twoDigits(end + 4) + " " + y + "H" + w + '"/>' : "") +
-    '<g fill="none" stroke="url(#' +
-    key +
-    ')" stroke-width="2" stroke-linecap="round">' +
-    L.map((p, i) =>
-      p.sat
-        ? deep(p, i)
-        : '<path data-i="' +
-          i +
-          '" stroke="' +
-          HOP +
-          '" d="' +
-          hangDown(X(p.a), X(p.b), y, -between(2 + p.steps / (p.b - p.a) / 90, 2, 8)) +
-          '"/>'
-    ).join("") +
-    "</g>" +
-    (say ? hammockWords(L, X, w) : "")
-  );
+    each = 1, // a line for every quarter of an hour
+    most = Math.max(5, ...L.filter(p => p.sat).map(p => p.b - p.a)),
+    svg = L.map((p, i) => {
+      let q = "";
+      const n = p.b - p.a;
+      for (let k = p.a + each / 2; k < p.b; k += each)
+        q += p.sat ? chairLine(X(k), n > 2 ? 0.44 + 0.56 * Math.pow(n / most, 0.8) : 0.34 + n * 0.05, C, n > 2) : floorLine(X(k), C);
+      return (
+        '<path data-i="' +
+        i +
+        '" d="' +
+        q +
+        '"' +
+        (p.sat ? chairLook(key) + (n > 2 ? "" : ' opacity=".62"') : ' fill="none" stroke="rgba(235,235,245,.24)" stroke-width="1"') +
+        "/>"
+      );
+    }).join("");
+  let ahead = "";
+  for (let k = L[L.length - 1].b + each / 2; k < b; k += each) ahead += floorLine(X(k), C);
+  return {
+    // the chairs in front stand before those behind them
+    svg: chairColour(key, C) + '<path d="' + ahead + '" stroke="rgba(235,235,245,.09)" stroke-width="1"/>' + svg,
+    at: x => {
+      const i = L.findIndex(p => X(p.b) > x - C.deep * 0.4);
+      return i < 0 ? L.length - 1 : i;
+    },
+    part: (w - C.deep) / w,
+  };
 }
-// the length of each long sit, written in its hammock where there is room for it
-const hammockWords = (L, X) =>
-  L.map((p, i) => {
-    const wide = X(p.b) - X(p.a),
-      m = plainMinutes((p.b - p.a) * 15),
-      t = [m + " sitting", m].find(x => wide > x.length * 7 + 16);
-    return p.sat && p.b - p.a > 2 && t
-      ? '<text class="h-tl h-in-it" data-i="' + i + '" x="' + twoDigits((X(p.a) + X(p.b)) / 2) + '" y="29">' + t + "</text>"
-      : "";
-  }).join("");
-const awakeWords = (L, d) => {
+const awakeWords = (L, d, part) => {
   const a = L[0].a / 4,
     b = stillUntil(L, d) / 4;
   return axisWords(
     (b - a > 9 ? [9, 12, 15, 18, 21] : [8, 10, 12, 14, 16, 18, 20, 22])
-      .filter(v => v > a + 0.8 && v < b - 0.8)
-      .map(v => [(v - a) / (b - a), hourClock(v)[0].replace(":00", "") + " " + hourClock(v)[1]])
+      .filter(v => v > a + 0.8 && v < b - 0.3)
+      .map(v => [((v - a) / (b - a)) * part, hourClock(v)[0].replace(":00", "") + " " + hourClock(v)[1]])
   );
 };
-// The page: one hammock for every time he sat half an hour or longer, from morning to evening, all hung on the same post. The longer, the
-// further it reaches. What he walked before the next one stands on the post
-function hangRows(S, w, h, key) {
-  const row = h / S.length,
-    x0 = 70,
-    most = Math.max(8, ...S.map(p => p.b - p.a)),
-    room = w - x0 - 62;
-  return (
-    '<defs><linearGradient id="' +
-    key +
-    '" gradientUnits="userSpaceOnUse" x1="' +
-    x0 +
-    '" y1="0" x2="' +
-    (w - 60) +
-    '" y2="0"><stop offset="0" stop-color="' +
-    HOP +
-    '"/><stop offset=".34" stop-color="#63d6b4"/><stop offset="1" stop-color="#7c8cff"/></linearGradient></defs><path d="M' +
-    x0 +
-    " 2V" +
-    h +
-    '" stroke="rgba(235,235,245,.2)" stroke-width="1"/><g fill="none" stroke="url(#' +
-    key +
-    ')" stroke-linecap="round">' +
-    S.map((p, i) => {
-      const long = ((p.b - p.a) / most) * room,
-        y = row * i + 9;
-      return hammock(x0 + 2, x0 + 2 + long, y, Math.min(row - 15, 5 + long * 0.14), key, i).replace(
-        "</g>",
-        '<text class="h-tl h-ts" stroke="none" x="0" y="' +
-          twoDigits(y + 5) +
-          '">' +
-          minuteClock(p.a * 15) +
-          "</text>" +
-          '<text class="h-tl" stroke="none" x="' +
-          twoDigits(x0 + long + 12) +
-          '" y="' +
-          twoDigits(y + 5) +
-          '">' +
-          plainMinutes((p.b - p.a) * 15) +
-          "</text></g>"
-      );
-    }).join("") +
-    "</g>"
-  );
-}
 const stillCard = d => {
   const r = bandDay(d);
   if (!r.day.quarters) return "";
   const w = cardGraphWidth(),
     L = sittings(r, d);
   if (!L.length) return "";
+  const G = dayOfChairs(L, d, w, 124, "hsc2");
   return healthCard(
     "still",
     "Time sitting",
     hoursMinutesHtml(stillOf(r, d)),
     "",
-    '<div class="h-in">' + graphSvg(w, 104, hammocks(L, r, d, w, 104, "hsc2", true)) + awakeWords(L, d) + "</div>"
+    '<div class="h-in">' + graphSvg(w, 124, G.svg) + awakeWords(L, d, G.part) + "</div>"
   );
 };
 // the middle one of all his sits, so one long film doesn't move it
@@ -195,29 +142,19 @@ addHealthPage("still", {
       w = pageGraphWidth(),
       L = sittings(r, d),
       S = L.filter(p => p.sat),
-      long = S.filter(p => p.b - p.a > 1),
-      wide = w - 32,
-      h = long.length * between(330 / Math.max(1, long.length), 34, 48),
       most = S.reduce((a, p) => (!a || p.b - p.a > a.b - a.a ? p : a), null),
       usual = bandMean(daysBefore(d, 28), stillOf),
-      from = L.length ? L[0].a : 0,
-      each = L.length ? w / (stillUntil(L, d) - from) : 1;
+      G = L.length && dayOfChairs(L, d, w, 210, "hsd");
     // a finger goes from one piece of the day to the next: sitting, or up
     healthGlides.stillD = {
-      xs: L.map(p => ((p.a + p.b) / 2 - from) / (stillUntil(L, d) - from)),
-      pick(x) {
-        const i = L.findIndex(p => from + x / each < p.b);
-        return i < 0 ? L.length - 1 : i;
-      },
+      pick: x => G.at(x),
       head: i => {
         const p = L[i];
         return headOf(
           minuteClock(p.a * 15) + " to " + minuteClock(p.b * 15),
           hoursMinutesHtml((p.b - p.a) * 15),
           "",
-          p.sat
-            ? ["You were", "Sitting"]
-            : ["Up and moving", '<span style="color:' + HOP + '">' + settingNumber(p.steps) + smallUnit("steps") + "</span>"]
+          p.sat ? ["You were", "Sitting"] : ["You were", "Up"]
         );
       },
     };
@@ -226,61 +163,43 @@ addHealthPage("still", {
       value: hoursMinutesHtml(stillOf(r, d)),
       side: usual != null && ["Usual day", hoursMinutesHtml(usual)],
       html: L.length
-        ? '<div class="h-plot h-whole">' +
-          glideBox("stillD", graphSvg(w, 150, hammocks(L, r, d, w, 150, "hsd", true))) +
-          awakeWords(L, d) +
-          "</div>"
+        ? '<div class="h-plot h-whole">' + glideBox("stillD", graphSvg(w, 210, G.svg)) + awakeWords(L, d, G.part) + "</div>"
         : "",
-      below:
-        simpleRows([
-          most && [
-            "Longest without a break<i>" + minuteClock(most.a * 15) + " to " + minuteClock(most.b * 15) + "</i>",
-            hoursMinutesHtml((most.b - most.a) * 15),
-          ],
-          S.length && ["Usually you got up after", hoursMinutesHtml(typicalSit(S))],
-          ["Breaks from sitting<i>Counted from your steps</i>", String(L.filter(p => !p.sat).length)],
-          ["Hours you moved<i>250 steps or more</i>", String(movedHours(r))],
-        ]).replace("h-rows", "h-rows h-under") +
-        (long.length
-          ? '<div class="n4-card h-box"><span class="h-label">Every time you sat for half an hour or longer</span><div class="h-hang">' +
-            graphSvg(wide, h, hangRows(long, wide, h, "hst")) +
-            "</div></div>"
-          : ""),
+      below: simpleRows([
+        most && [
+          "Longest without a break<i>" + minuteClock(most.a * 15) + " to " + minuteClock(most.b * 15) + "</i>",
+          hoursMinutesHtml((most.b - most.a) * 15),
+        ],
+        S.length && ["Usually you got up after", hoursMinutesHtml(typicalSit(S))],
+        ["Breaks from sitting<i>Counted from your steps</i>", String(L.filter(p => !p.sat).length)],
+        ["Hours you moved<i>250 steps or more</i>", String(movedHours(r))],
+      ]).replace("h-rows", "h-rows h-under"),
     };
   },
-  // many days: every day, week or month is one hammock on the same line
+  // many days: a chair for every day or month. The more he sat, the higher it is
   range(r) {
-    return measureRange("still", r, {
+    const long = r === "6M" || r === "Y",
+      V = (long ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r)).g.map(q => bandMean(q, stillOf)).filter(v => v != null),
+      a = Math.min(...V) * 0.8,
+      b = Math.max(...V);
+    return measureCells("still", r, {
       of: stillOf,
       show: v => hoursMinutesHtml(v),
       label: "Average a day",
-      mark: false,
-      grid: false,
-      h: 230,
-      months: "Y",
       grows: true,
       beside: ds => {
         const m = bandMean(ds, movedHours);
-        return m == null ? null : ["Hours you moved", '<span style="color:' + HOP + '">' + Math.round(m) + smallUnit("a day") + "</span>"];
+        return m == null ? null : ["Hours you moved", Math.round(m) + (ds.length > 1 ? smallUnit("a day") : "")];
       },
-      draw(P, F) {
-        const V = P.map(p => p.v),
-          a = Math.min(...V) * 0.72,
-          b = Math.max(...V),
-          y = 6,
-          slot = P.length > 1 ? P[1].x - P[0].x : F.w,
-          half = slot * (P.length > 14 ? 0.5 : 0.46);
-        return (
-          "<defs>" +
-          upDownColour(F.key, F.h, HANG_COLOURS(y, F.h)) +
-          '</defs><g fill="none" stroke="url(#' +
-          F.key +
-          ')" stroke-linecap="round">' +
-          P.map((p, i) =>
-            hammock(p.x - half, p.x + half, y, (0.16 + 0.84 * between((p.v - a) / (b - a || 1), 0, 1)) * (F.h - y - 4), F.key, i)
-          ).join("") +
-          "</g>"
-        );
+      cells: { W: 150, M: 58, "6M": 130, Y: 90 },
+      cell(ds, v, w, h, key) {
+        const C = Object.assign(chairSpace(h), { deep: Math.min(h * 0.3, w * 0.5) }),
+          n = h > 100 ? 6 : 4,
+          gap = Math.min(4.6, (w * 0.42) / n),
+          s = 0.42 + 0.58 * between((v - a) / (b - a || 1), 0, 1);
+        let q = "";
+        for (let k = 0; k < n; k++) q += chairLine((w - C.deep * 1.16) / 2 + (k - (n - 1) / 2) * gap, s, C, true);
+        return chairColour(key, C) + '<path d="' + q + '"' + chairLook(key) + "/>";
       },
     });
   },

@@ -50,9 +50,7 @@ ACT.healthOpen = el => {
   const st = graphState(k);
   st.r = "D"; // a page opens on its newest day
   st.pick = null;
-  // workouts open on the last day with one
-  const last = el.dataset.k === "wos" && workoutsIn(daysBefore(shiftDay(TODAY, 1), 21))[0];
-  openPage(last ? { kind: k, day: last.d } : { kind: k });
+  openPage({ kind: k });
 };
 
 // no two neighbours look alike
@@ -62,6 +60,7 @@ const HEALTH_CARDS = [
   ["heart", heartCard],
   ["steps", stepsCard],
   ["bed", bedCard],
+  ["nap", napCard],
   ["energy", energyCard],
   ["hrv", hrvCard],
   ["kcal", kcalCard],
@@ -109,7 +108,7 @@ function healthTabHtml() {
   return wrapHomePage(
     "n4health",
     '<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1>' +
-      GLANCE_BUTTON +
+      HEALTH_MENU_BUTTON +
       '</div><div class="n4-dpad h-tab">' +
       (bandDay(d)
         ? healthCardsNow()

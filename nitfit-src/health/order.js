@@ -8,6 +8,7 @@ const HEALTH_NAMES = {
   heart: "Heart rate",
   steps: "Steps",
   bed: "Bedtimes",
+  nap: "Naps",
   energy: "Energy",
   hrv: "HRV",
   kcal: "Calories",
@@ -35,8 +36,11 @@ function healthOrder() {
   const out = s.ids.filter(id => !s.off.includes(id));
   all.forEach((id, i) => {
     if (out.includes(id) || s.off.includes(id)) return;
-    const at = out.indexOf(all[i - 1]);
-    out.splice(at < 0 ? out.length : at + 1, 0, id);
+    const before = all
+      .slice(0, i)
+      .reverse()
+      .find(x => out.includes(x));
+    out.splice(before ? out.indexOf(before) + 1 : 0, 0, id);
   });
   return out;
 }

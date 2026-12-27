@@ -194,35 +194,6 @@ function monthHills(G, w, h, key) {
       }).join(""),
   };
 }
-const wosCard = d => {
-  const ds = weekUpTo(d),
-    L = workoutsIn(ds);
-  if (!workoutsIn(daysBefore(shiftDay(d, 1), 35)).length) return "";
-  const w = cardGraphWidth(),
-    h = 150,
-    K = climbOf(ds, w, h, "hwc", 16);
-  return healthCard(
-    "wos",
-    "Workouts",
-    hoursMinutesHtml(timeOf(L)),
-    "in 7 days",
-    '<div class="h-in">' +
-      graphSvg(
-        w,
-        h,
-        hairlines(
-          w,
-          h,
-          [...Array(8)].map((_, i) => i / 7),
-          []
-        ) + K.svg
-      ) +
-      axisWords(ds.map((x, i) => [(i + 0.5) / 7, DAYS_SHORT[dateOf(x).getDay()]])) +
-      "</div>" +
-      kindWords(L, K.usual)
-  );
-};
-
 // ---------- One workout ----------
 // a calm line through the heart of its minutes. n: how many points
 function workoutLine(W, n) {
@@ -282,10 +253,49 @@ function workoutGraph(x, key) {
     '<div class="h-side">' +
     lines.map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + Math.round(v) + "</span>").join("") +
     "</div>" +
-    axisWords([[0, c(W.at / 60)]].concat(W.min > 24 ? [[0.5, c((W.at + W.min / 2) / 60)]] : [], [[1, c(end)]])) +
+    threeTimes(c(W.at / 60), c((W.at + W.min / 2) / 60), c(end)) +
     "</div>"
   );
 }
+// The card: the workout of today, with the same line as on its page. Before it, and on a rest day, there is nothing to draw
+const restWord = d => (d === TODAY && dayPart(d) < 0.875 ? "Not yet" : "Rest day");
+const wosCard = d => {
+  const x = workoutsOn(d)[0];
+  if (!x) {
+    if (!workoutsIn(daysBefore(shiftDay(d, 1), 35)).length) return "";
+    return healthCard("wos", "Workouts", restWord(d), "", "").replace('class="h-n"', 'class="h-n h-none"');
+  }
+  const W = x.w,
+    w = cardGraphWidth(),
+    h = 120,
+    most = mostHeart(d),
+    V = workoutLine(W, 70),
+    b = Math.max(...V) + 14,
+    a = Math.min(Math.min(...V) - 10, b - 56), // a calm walk stays a calm line
+    y = v => h - ((v - a) / (b - a)) * h,
+    P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
+    stops = zoneStops(most, y).map(s => [between(s[0], 0, h), s[1]]);
+  return healthCard(
+    "wos",
+    "Workouts",
+    hoursMinutesHtml(W.min),
+    W.kind,
+    '<div class="h-in">' +
+      graphSvg(
+        w,
+        h,
+        "<defs>" +
+          upDownColour("hwcl", h, stops) +
+          lightUnder("hwcf", h, stops, Math.min(...P.map(p => p[1])), 0.5) +
+          '</defs><path d="' +
+          areaUnder(P, h) +
+          '" fill="url(#hwcf)"/>' +
+          strokePath(smoothLine(P), "url(#hwcl)")
+      ) +
+      threeTimes(...[W.at, W.at + W.min / 2, W.at + W.min].map(minuteClock)) +
+      "</div>"
+  );
+};
 const outOfFive = v => v.toFixed(1) + smallUnit("of 5");
 function workoutBelow(x) {
   const W = x.w;
@@ -363,7 +373,7 @@ addHealthPage("wos", {
       const last = workoutsIn(daysBefore(d, 30)).slice(0, 6);
       return {
         label: dayName(d),
-        value: "Rest day",
+        value: restWord(d),
         html: "",
         below: last.length ? '<div class="n4-list h-rows">' + last.map(workoutRow).join("") + "</div>" : "",
       };

@@ -11,22 +11,8 @@ const STAGE_AT = { awake: 0.07, rem: 0.36, light: 0.63, deep: 0.9 };
 const stageColour = id => STAGES.find(s => s[0] === id)[2];
 const hoursAsleep = r => r.night.asleep;
 
-// the hours on the clock inside a night: [part from 0 to 1, hour]
-function nightHours(n, step) {
-  const L = [];
-  for (let h = Math.ceil(n.bed); h < n.up; h++) if (h % (step || 2) === 0) L.push([(h - n.bed) / (n.up - n.bed), h]);
-  return L;
-}
-const nightWords = n =>
-  axisWords(
-    [[0, hourClock(n.bed).join(" ")]]
-      .concat(
-        nightHours(n)
-          .filter(x => x[0] > 0.2 && x[0] < 0.8)
-          .map(x => [x[0], String(((x[1] + 11) % 12) + 1)])
-      )
-      .concat([[1, hourClock(n.up).join(" ")]])
-  );
+// when he went to bed, the middle of the night and when he got up
+const nightWords = n => threeTimes(...[n.bed, (n.bed + n.up) / 2, n.up].map(h => hourClock(h).join(" ")));
 
 // the line of a night: a wave that sinks and rises. A change of stage is a soft bend, never a corner or a wall. A piece of a few minutes
 // would be thinner than the line itself, so it gets a little of the room of its neighbours; the finger still reads the real minutes
@@ -81,14 +67,7 @@ function nightLine(n, w, h, key) {
       upDownColour(key + "l", h, stops) +
       lightUnder(key + "f", h, stops, 0, 0.5) +
       "</defs>" +
-      hairlines(
-        w,
-        h,
-        [0].concat(
-          nightHours(n).map(x => x[0]),
-          [1]
-        )
-      ) +
+      hairlines(w, h, [0, 0.5, 1]) +
       '<path d="' +
       p +
       "L" +

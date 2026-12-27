@@ -150,6 +150,15 @@ const axisWords = L =>
       '<span class="' + (x[0] <= 0.03 ? "a" : x[0] >= 0.97 ? "z" : "") + '" style="left:' + twoDigits(x[0] * 100) + '%">' + x[1] + "</span>"
   ).join("") +
   "</div>";
+// three times under a graph, written like the dates of Scale weight on Home: a small ruler with a line at the start, the middle and the end
+const threeTimes = (a, b, c) =>
+  '<div class="h-three"><div class="n4-ebt"><i></i><span></span><i></i><span></span><i></i></div><div class="n4-ebx n4-ebx3"><div><span>' +
+  a +
+  '</span><span style="left:50%">' +
+  b +
+  "</span><span>" +
+  c +
+  "</span></div></div></div>";
 const DAY_WORDS = [
   [0, "12 AM"],
   [0.25, "6 AM"],
@@ -763,6 +772,68 @@ function measureRange(id, r, M) {
       return v == null ? "" : M.show(v);
     }),
   };
+}
+// A measure as a page of small pictures: a week is one row of days, a month a calendar of days, longer times a picture for each month.
+// M as in measureRange, but M.cell(days, number, wide, high, key) draws one picture in its own box, and M.cells gives the height of a picture
+// for every range, M.cols how many stand in a row
+const CELL_COLS = { W: 7, M: 7, "6M": 3, Y: 4 };
+function measureCells(id, r, M) {
+  const out = measureRange(id, r, Object.assign({}, M, { draw: () => "", mark: false, grid: false, months: "6M Y" })),
+    long = r === "6M" || r === "Y",
+    G = (long ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r)).g,
+    done = q => (M.grows && long ? q.filter(d => d < TODAY) : q),
+    V = G.map(q => bandMean(done(q), M.of)),
+    cols = (M.cols || CELL_COLS)[r],
+    w = pageGraphWidth(),
+    cw = w / cols,
+    ch = M.cells[r],
+    word = r === "M" ? 0 : 26, // the room for the word under a picture
+    top = r === "M" ? 26 : 0,
+    row = ch + word + (r === "M" ? 14 : 18),
+    rows = Math.ceil(G.length / cols),
+    key = id + r,
+    L = V.map((_, i) => i).filter(i => V[i] != null),
+    mid = i => [((i % cols) + 0.5) * cw, top + Math.floor(i / cols) * row + ch / 2];
+  if (!L.length) return out;
+  healthGlides[key] = {
+    pick: (x, y) =>
+      L.reduce((a, i) => {
+        const far = q => Math.hypot(mid(q)[0] - x, mid(q)[1] - y);
+        return far(i) < far(a) ? i : a;
+      }, L[0]),
+    head: i => headOf(pieceName(G[i], long ? "months" : r), M.show(V[i]), "", M.beside && M.beside(G[i])),
+  };
+  const words = (x, y, t) => '<text class="h-tx" x="' + twoDigits(x) + '" y="' + twoDigits(y) + '">' + t + "</text>";
+  out.html =
+    '<div class="h-plot h-whole">' +
+    glideBox(
+      key,
+      graphSvg(
+        w,
+        top + rows * row - (r === "M" ? 14 : 18),
+        (r === "M" ? G.slice(0, 7).map((q, i) => words((i + 0.5) * cw, 9, DAYS_SHORT[dateOf(q[0]).getDay()])) : []).join("") +
+          L.map(i => {
+            const [x, y] = mid(i);
+            return (
+              '<g data-i="' +
+              i +
+              '"><g transform="translate(' +
+              twoDigits(x - cw / 2) +
+              " " +
+              twoDigits(y - ch / 2) +
+              ')">' +
+              M.cell(G[i], V[i], cw, ch, "c" + key + i) +
+              "</g>" +
+              (r === "M"
+                ? ""
+                : words(x, y + ch / 2 + 20, long ? MONTHS_SHORT[dateOf(G[i][0]).getMonth()] : DAYS_SHORT[dateOf(G[i][0]).getDay()])) +
+              "</g>"
+            );
+          }).join("")
+      )
+    ) +
+    "</div>";
+  return out;
 }
 // a soft colour between a row of colours. stops: [value, [r, g, b]]
 function mixColour(stops, v) {

@@ -1,5 +1,5 @@
-// Bedtimes: a clock face for the whole day, midnight on top. A day shows its own night, and its nap in the same light, and a hand that goes
-// with the finger. Longer times have one thin arc for every night, the newest outside.
+// Bedtimes: a clock face for the whole day, midnight on top. A day shows its own night and a hand that goes with the finger. Longer times have
+// one thin arc for every night, the newest outside. Naps are not on it: they have a page of their own (health/naps.js).
 
 const CLOCK_WORDS = [
   [0, "12 AM"],
@@ -9,19 +9,6 @@ const CLOCK_WORDS = [
 ];
 // how bright each night stands when no finger is on them
 const arcLight = (n, i) => twoDigits(n > 8 ? 0.5 + (0.5 * (i + 1)) / n : i === n - 1 ? 1 : 0.62);
-// a nap has the colours of a night, only warmer, laid over the afternoon
-const napColour = (id, c, r) =>
-  '<linearGradient id="' +
-  id +
-  '" gradientUnits="userSpaceOnUse" x1="' +
-  twoDigits(c + r * 0.55) +
-  '" y1="' +
-  twoDigits(c + r) +
-  '" x2="' +
-  twoDigits(c - r * 0.9) +
-  '" y2="' +
-  twoDigits(c + r * 0.4) +
-  '"><stop offset="0" stop-color="#ffd98a"/><stop offset=".6" stop-color="#ffc9a8"/><stop offset="1" stop-color="#f6e7ff"/></linearGradient>';
 // N: nights from old to new, size: how wide the face is, words: write the hours
 function clockFace(N, size, key, words) {
   const c = size / 2,
@@ -77,7 +64,6 @@ function clockFace(N, size, key, words) {
       '" y2="' +
       size * 0.5 +
       '"><stop offset="0" stop-color="#ffd98a"/><stop offset=".35" stop-color="#f6e7ff"/><stop offset="1" stop-color="#6fb4ff"/></linearGradient>' +
-      napColour(key + "n", c, first) +
       glow(1, "#cdbcff", 0.17) +
       glow(2, "#6fb4ff", 0.2) +
       '</defs><circle cx="' +
@@ -127,7 +113,6 @@ function clockFace(N, size, key, words) {
           key +
           ')"' +
           look +
-          (n.nap && n.napAt != null ? arc(n.napAt, n.napAt + n.nap / 60) + 'stroke="url(#' + key + 'n)"' + look : "") +
           "</g>"
         );
       }).join("") +
@@ -184,11 +169,11 @@ const arcUnder = key => {
 };
 
 // ---------- One day ----------
-// the night, and the nap if there was one, each as one arc with the light in which it lies
-function dayFace(n, size, key) {
+// the night as one arc with the light in which it lies. small: on the card, without the hours
+function dayFace(n, size, key, small) {
   const c = size / 2,
-    R = c - 34,
-    r = R - 16,
+    R = c - (small ? 4 : 34),
+    r = R - (small ? 13 : 16),
     at = (hour, q) => {
       const a = ((hour % 24) / 24) * 2 * Math.PI;
       return twoDigits(c + Math.sin(a) * q) + " " + twoDigits(c - Math.cos(a) * q);
@@ -206,7 +191,9 @@ function dayFace(n, size, key) {
       at(to + 24, r) +
       '" stroke="url(#' +
       colour +
-      ')" stroke-width="6"/>',
+      ')" stroke-width="' +
+      (small ? 5 : 6) +
+      '"/>',
     // the light in which it lies
     light = (id, from, to, colour, strong) => {
       const [x, y] = at((from + to) / 2 + 24, r * (to - from > 3 ? 0.62 : 0.84)).split(" "),
@@ -234,9 +221,7 @@ function dayFace(n, size, key) {
         '<circle cx="' + x + '" cy="' + y + '" r="' + far + '" fill="url(#' + id + ')"/>',
       ];
     },
-    nap = n.nap && n.napAt != null,
-    A = light(key + "1", n.bed, n.up, "#8fa8ff", 0.2),
-    B = nap ? light(key + "2", n.napAt, n.napAt + n.nap / 60, "#ffcf8a", 0.13) : ["", ""];
+    A = light(key + "1", n.bed, n.up, "#8fa8ff", 0.2);
   let ticks = "";
   for (let i = 0; i < 96; i++) ticks += "M" + at(i / 4, R) + "L" + at(i / 4, R - (i % 24 ? (i % 4 ? 2.5 : 4.5) : 7));
   return graphSvg(
@@ -251,45 +236,44 @@ function dayFace(n, size, key) {
       '" y2="' +
       size * 0.5 +
       '"><stop offset="0" stop-color="#ffd98a"/><stop offset=".35" stop-color="#f6e7ff"/><stop offset="1" stop-color="#6fb4ff"/></linearGradient>' +
-      napColour(key + "n", c, r) +
       A[0] +
-      B[0] +
       "</defs>" +
       A[1] +
-      B[1] +
       '<path d="' +
       ticks +
       '" stroke="rgba(235,235,245,.28)" stroke-width="1" stroke-linecap="round"/><g fill="none" stroke-linecap="round">' +
       sleep(n.bed, n.up, key) +
-      (nap ? sleep(n.napAt, n.napAt + n.nap / 60, key + "n") : "") +
       '</g><g class="h-hand"><path d="M' +
       c +
       " " +
       twoDigits(c - r * 0.42) +
       "V" +
       twoDigits(c - R + 1) +
-      '"/></g><text class="h-tm" x="' +
+      '"/></g><text class="h-tm' +
+      (small ? " h-tm2" : "") +
+      '" x="' +
       c +
       '" y="' +
-      (c + (nap ? 1 : 5)) +
+      (c + (small ? 3 : 5)) +
       '">' +
       plainMinutes(n.inBed || (n.up - n.bed) * 60) +
       '</text><text class="h-tx" x="' +
       c +
       '" y="' +
-      (c + (nap ? 18 : 23)) +
+      (c + (small ? 19 : 23)) +
       '">in bed</text>' +
-      (nap ? '<text class="h-tx h-napt" x="' + c + '" y="' + (c + 38) + '">Nap ' + plainMinutes(n.nap) + "</text>" : "") +
-      CLOCK_WORDS.map(
-        x =>
-          '<text class="h-tx" x="' +
-          at(x[0], R + (x[0] % 12 ? 19 : 14)).split(" ")[0] +
-          '" y="' +
-          (+at(x[0], R + 14).split(" ")[1] + 4) +
-          '">' +
-          x[1] +
-          "</text>"
-      ).join("")
+      (small ? [] : CLOCK_WORDS)
+        .map(
+          x =>
+            '<text class="h-tx" x="' +
+            at(x[0], R + (x[0] % 12 ? 19 : 14)).split(" ")[0] +
+            '" y="' +
+            (+at(x[0], R + 14).split(" ")[1] + 4) +
+            '">' +
+            x[1] +
+            "</text>"
+        )
+        .join("")
   );
 }
 const SLEEP_WORDS = { deep: "Deep sleep", light: "Light sleep", rem: "Dreaming", awake: "Awake" };
@@ -305,9 +289,7 @@ function hourOnFace(d, n, size) {
     head(i) {
       const t = i / 12,
         night = t < n.bed % 24 && n.bed >= 24 ? t + 24 : t >= n.bed ? t : t + 24, // on the scale of the night
-        name = hourClock(t).join(" "),
-        nap = n.nap && n.napAt != null && t >= n.napAt - 0.04 && t <= n.napAt + n.nap / 60 + 0.04;
-      if (nap) return headOf(name, "Nap", "", ["Length", hoursMinutesHtml(n.nap)]);
+        name = hourClock(t).join(" ");
       if (night >= n.bed && night <= n.up) {
         const m = (night - n.bed) * 60,
           s = n.seg && n.seg.filter(q => q[1] <= m).pop();
@@ -326,12 +308,7 @@ function hourOnFace(d, n, size) {
     },
   };
 }
-const NAP = "#ffcf8a";
 const bedAndUp = n => clockHtml(n.bed) + "<q>to</q>" + clockHtml(n.up);
-const lastNights = (d, k) =>
-  daysBefore(shiftDay(d, 1), k)
-    .map(x => bandDay(x) && bandDay(x).night)
-    .filter(n => n && n.bed != null);
 const bedCard = d => {
   const n = bandDay(d).night;
   if (n.bed == null) return "";
@@ -343,7 +320,7 @@ const bedCard = d => {
     '<p class="h-two">Up at <b>' +
       hourClock(n.up).join(" ") +
       '</b></p><div class="h-right">' +
-      clockFace(lastNights(d, 7), Math.min(168, cardGraphWidth() - 156), "hbc") +
+      dayFace(n, Math.min(172, cardGraphWidth() - 152), "hbc", true) +
       "</div>"
   );
 };
@@ -358,11 +335,7 @@ addHealthPage("bed", {
       label: "In bed",
       value: bedAndUp(n),
       html: '<div class="h-plot h-round">' + glideBox("bedD", dayFace(n, size, "hbp") + '<i class="h-own"></i>') + "</div>",
-      below: simpleRows([
-        ["Time in bed", hoursMinutesHtml(n.inBed || (n.up - n.bed) * 60)],
-        n.nap &&
-          n.napAt != null && ['<span style="color:' + NAP + '">Nap</span>', clockHtml(n.napAt) + "<q>for</q>" + hoursMinutesHtml(n.nap)],
-      ]),
+      below: rowsWith(simpleRows([["Time in bed", hoursMinutesHtml(n.inBed || (n.up - n.bed) * 60)]]), napLink("D", [d])),
     };
   },
   range(r) {
@@ -371,12 +344,7 @@ addHealthPage("bed", {
       L = P.g
         .map(q => ({ q, N: q.map(d => bandDay(d) && bandDay(d).night).filter(n => n && n.bed != null) }))
         .filter(x => x.N.length)
-        .map(x =>
-          Object.assign(
-            { q: x.q, bed: meanOf(x.N.map(n => n.bed)), up: meanOf(x.N.map(n => n.up)) },
-            x.q.length === 1 && { nap: x.N[0].nap, napAt: x.N[0].napAt }
-          )
-        ),
+        .map(x => ({ q: x.q, bed: meanOf(x.N.map(n => n.bed)), up: meanOf(x.N.map(n => n.up)) })),
       key = "hb" + r,
       days = P.g.flat(),
       bed = bandMean(days, x => x.night.bed),
@@ -388,7 +356,7 @@ addHealthPage("bed", {
       value: bedAndUp({ bed, up }),
       html: '<div class="h-plot h-round">' + glideBox("bed" + r, face + '<i class="h-own"></i>') + "</div>",
       below:
-        (r === "W" ? simpleRows([sameHoursRow(rhythmOf(TODAY))]) : "") +
+        rowsWith(r === "W" ? simpleRows([sameHoursRow(rhythmOf(TODAY))]) : "", napLink(r, days)) +
         pieceRows("bed", r, ds => {
           const a = bandMean(ds, x => x.night.bed);
           return a == null ? "" : bedAndUp({ bed: a, up: bandMean(ds, x => x.night.up) });

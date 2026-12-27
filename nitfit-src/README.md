@@ -58,7 +58,11 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | what Garmin CIRQA sends and what NitFit works out, the band page | `health/band-page.js` |
 | the ring round the heart in the bar, which follows his energy | `showEnergyOnTab` in `health/summary.js` |
 | things on a Health page that move by themselves (the mountain, the Strain ring) | `HEALTH_LIVE` in `health/drawing.js` |
-| the three dots beside Summary: At a glance, and which cards are on Summary | `health/glance.js`. Every line of the picture is one entry of `GLANCE_STRIPS` |
+| the three lines beside Summary and the sheet behind them | `health/menu.js`. It is the same sheet as the profile on Home, with views of its own in `PROFILE_VIEWS` |
+| At a glance: Today, Yesterday and Last week | `health/glance.js`. Every line of the picture is one entry of `GLANCE_STRIPS` |
+| naps: the card on days with a nap, and the page | `health/naps.js` |
+| a small picture for each day or month (bolts, chairs, suns) | `measureCells` in `health/drawing.js` |
+| the three times under a night, like the Scale weight ruler | `threeTimes` in `health/drawing.js` |
 | moving, hiding and bringing back the cards of Health | `HEALTH_BOARD` in `health/order.js`, saved as `health` in the settings. The moving itself is `home/edit-mode.js`, the same one Home uses |
 | what a week, a month or a swipe opens | `openHealthSpan` and `healthStep` in `health/drawing.js` |
 | real band numbers instead of the examples | `bandSource` in `health/band.js`. The shape of a day is written down there. The examples are `health/example-band.js`, they are worked out each time and never saved |

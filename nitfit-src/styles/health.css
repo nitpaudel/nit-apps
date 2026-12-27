@@ -599,8 +599,8 @@
   fill: #fff;
   text-anchor: middle;
 }
-.h-tx.h-napt {
-  fill: #ffcf8a;
+.h-tm.h-tm2 {
+  font-size: 21px;
 }
 /* the night under a picture, with the line of the finger only on it */
 .n4 .h-night {
@@ -1217,7 +1217,7 @@ circle.h-spk {
   color: var(--l2);
 }
 
-/* ---------- The three dots, and At a glance behind them ---------- */
+/* ---------- The three lines, and At a glance ---------- */
 .n4 .h-more {
   display: grid;
   place-items: center;
@@ -1243,25 +1243,10 @@ circle.h-spk {
   --g1: rgba(74, 82, 214, 0.2);
   --g2: rgba(20, 148, 120, 0.16);
 }
-.n4 .h-when {
-  display: flex;
-  gap: 26px;
-  margin: 12px 16px 0;
-}
-.n4 .h-when button {
-  padding: 6px 0;
-  font: 600 20px/28px var(--t);
-  white-space: nowrap;
-  color: var(--l2);
-  transition: color 0.2s;
-}
-.n4 .h-when .on {
-  color: #fff;
-}
 .n4 .h-glance {
   position: relative;
   min-height: 540px;
-  margin: 38px 16px 0;
+  margin: 54px 16px 0;
 }
 .n4 .h-nothing {
   padding-top: 200px;
@@ -1270,7 +1255,11 @@ circle.h-spk {
   color: var(--l2);
 }
 .n4 .h-strips {
-  margin-left: 78px;
+  margin: 0 17px 0 78px;
+}
+/* every hour stands under its own line */
+.n4 .h-strips .h-ax span {
+  transform: translateX(-50%);
 }
 .n4 .h-reads > div {
   position: absolute;
@@ -1324,51 +1313,87 @@ circle.h-spk {
 .h-gl.on .h-what {
   opacity: 0;
 }
-.h-now {
-  fill: none;
-  stroke: rgba(255, 255, 255, 0.4);
-  stroke-width: 1;
+/* two small numbers under the big one of a card, beside its picture */
+.n4 .h-pair {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
 }
-.n4 .h-head {
-  margin: 44px 16px 0;
-  font: 700 22px/28px var(--t);
-  color: #fff;
+.n4 .h-pair span,
+.n4 .h-pair b {
+  display: block;
 }
-.n4 .h-tap {
-  margin: 2px 16px 0;
-  font: 400 15px/20px var(--t);
+.n4 .h-pair span {
+  font: 500 13px/17px var(--t);
   color: var(--l2);
 }
-.n4 .h-tinies {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px 8px;
-  margin: 14px 12px 26px;
-}
-.n4 .h-tiny {
-  padding: 8px 0;
-  text-align: center;
-  opacity: 0.28;
-  filter: grayscale(1);
-  transition: opacity 0.25s;
-}
-.n4 .h-tiny.on {
-  opacity: 1;
-  filter: none;
-}
-.n4 .h-tiny div {
-  display: grid;
-  place-items: center;
-  height: 44px;
-  overflow: hidden;
-}
-.n4 .h-tiny i {
-  display: block;
-  flex: none;
-}
-.n4 .h-tiny span {
-  display: block;
-  margin-top: 6px;
-  font: 500 13px/18px var(--t);
+.n4 .h-pair b {
+  font: 600 17px/22px var(--r);
+  font-variant-numeric: tabular-nums;
   color: #fff;
+}
+.n4 .n4-card.h-c-load > .h-right {
+  right: 18px;
+  top: 16px;
+}
+.n4 .n4-card.h-card.h-c-load {
+  min-height: 224px;
+}
+.n4 .n4-card.h-c-energy > .h-right {
+  right: 46px;
+  top: 16px;
+}
+.n4 .n4-card.h-card.h-c-energy {
+  min-height: 222px;
+}
+/* what the circle and the gold of the star mean */
+.n4 .h-keys {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 12px;
+  font: 500 13px/18px var(--t);
+  color: var(--l2);
+}
+.n4 .h-keys i {
+  display: inline-block;
+  vertical-align: -1px;
+  width: 11px;
+  height: 11px;
+  margin-right: 7px;
+  border: 1.25px solid #fff;
+  border-radius: 50%;
+}
+.n4 .h-keys .gold {
+  border-color: #ffd35c;
+  background: rgba(255, 211, 92, 0.3);
+}
+/* a card or a day without a number leaves no gap */
+.n4 .h-tab > [data-hp]:empty {
+  display: none;
+}
+.n4 .h-n.h-none {
+  color: var(--l2);
+}
+/* three times under a graph, as on Scale weight */
+.n4 .h-three {
+  margin-top: 8px;
+}
+.n4 .h-in.h-sun {
+  margin-top: 0;
+}
+.n4 .h-in.h-air2 {
+  margin-top: 6px;
+}
+.h-mrings {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+.h-c-nap {
+  --g: rgba(230, 170, 60, 0.12);
+}
+.n4 .h-nap {
+  --g1: rgba(240, 180, 70, 0.13);
+  --g2: rgba(230, 120, 60, 0.08);
 }
