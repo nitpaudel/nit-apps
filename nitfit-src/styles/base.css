@@ -485,20 +485,24 @@ body.gapfix {
   top: 0;
   z-index: 40;
   pointer-events: none;
-  height: calc(var(--sat) + 74px);
+  height: calc(var(--sat) + 38px);
   opacity: 0;
   transition: opacity 0.35s ease;
   background: linear-gradient(
-    rgba(0, 0, 0, 0.96) 0,
-    rgba(0, 0, 0, 0.94) 16%,
-    rgba(0, 0, 0, 0.88) 28%,
-    rgba(0, 0, 0, 0.77) 40%,
-    rgba(0, 0, 0, 0.6) 52%,
-    rgba(0, 0, 0, 0.41) 63%,
-    rgba(0, 0, 0, 0.24) 73%,
-    rgba(0, 0, 0, 0.11) 83%,
-    rgba(0, 0, 0, 0.03) 92%,
-    transparent
+    rgba(0, 0, 0, 0.92) 0,
+    rgba(0, 0, 0, 0.92) calc(var(--sat) - 20px),
+    rgba(0, 0, 0, 0.915) calc(var(--sat) - 15px),
+    rgba(0, 0, 0, 0.887) calc(var(--sat) - 10px),
+    rgba(0, 0, 0, 0.825) calc(var(--sat) - 6px),
+    rgba(0, 0, 0, 0.727) calc(var(--sat) - 1px),
+    rgba(0, 0, 0, 0.601) calc(var(--sat) + 4px),
+    rgba(0, 0, 0, 0.46) calc(var(--sat) + 9px),
+    rgba(0, 0, 0, 0.319) calc(var(--sat) + 14px),
+    rgba(0, 0, 0, 0.193) calc(var(--sat) + 19px),
+    rgba(0, 0, 0, 0.095) calc(var(--sat) + 24px),
+    rgba(0, 0, 0, 0.033) calc(var(--sat) + 28px),
+    rgba(0, 0, 0, 0.005) calc(var(--sat) + 33px),
+    rgba(0, 0, 0, 0) calc(var(--sat) + 38px)
   );
 }
 
