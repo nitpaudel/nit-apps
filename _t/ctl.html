@@ -1,0 +1,8 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="margin:0;background:#222"><pre id=o style="position:fixed;left:410px;top:0;color:#ff0;font:15px monospace"></pre>
+<script>
+// Side branch only: a drawing with nothing of the app in it, for a minute, to see how steady the test machine is
+(async()=>{const im=document.createElement("canvas");im.width=900;im.height=1844;const ix=im.getContext("2d");for(let i=0;i<4000;i++){ix.fillStyle="rgb("+(i*7%255)+",20,40)";ix.fillRect(i*37%900,i*91%1844,60,3)}
+const cc=document.createElement("canvas");cc.width=620;cc.height=1340;cc.style.cssText="width:393px";const cx=cc.getContext("2d");document.body.append(cc);
+for(let s=0;s<20;s++){const t=performance.now();let n=0;while(performance.now()-t<3000){await new Promise(r=>requestAnimationFrame(r));cx.globalCompositeOperation="lighter";cx.clearRect(0,0,620,1340);for(let i=0;i<+(new URLSearchParams(location.search).get("i")||3);i++)cx.drawImage(im,-200+i*30+n%50,-100,1100,2254);n++}o.textContent+=(s*3)+" s: "+(n/3).toFixed(0)+" a second\n"}
+document.title="DONE"})()
+</script>
