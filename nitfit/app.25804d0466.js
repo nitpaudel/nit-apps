@@ -20965,7 +20965,7 @@ T.from = T.hold;
 T.backAt = 0;
 T.backFor = Math.min(1.7, 0.55 + 1.3 * Math.min(1, T.hold / Math.max(6, TRUMP_HOLD * 0.6)));
 T.el.classList.remove("holding");
-T.el.classList.add("back");
+T.el.classList.add("undo");
 $("span", b).textContent = "Hold";
 if (T.hold > 1) sayTrump(T, "Nothing used", "Your plan is the same");
 else sayTrump(T);
@@ -20979,7 +20979,7 @@ if (T.same || !T.ready) return;
 e.preventDefault();
 haptic();
 T.state = "hold";
-T.el.classList.remove("back");
+T.el.classList.remove("undo");
 T.el.classList.add("holding");
 $("span", b).textContent = "Keep holding";
 trumpSoundHold(T);
@@ -21033,7 +21033,7 @@ const rest = T.from > 1 ? 1300 : 0;
 setTimeout(() => {
 if (T.state !== "rest" || T.hold) return;
 sayTrump(T);
-el.classList.remove("back");
+el.classList.remove("undo");
 }, rest);
 }
 } else if (T.state === "done") {
