@@ -21128,7 +21128,7 @@ W,
 H,
 cardH: h,
 cardY: (st.top + room * (T.play ? 0.41 : 0.5)) / H,
-wheel: { k: Math.min(1, (st.height * 0.86) / h), y: (room * 0.41 - st.height * 0.5) / H },
+wheel: { k: Math.min(1, (st.height * 0.78) / h), y: (room * 0.41 - st.height * 0.48) / H },
 sign: { x: W / 2, y: H * 0.1, h: 15 },
 };
 const day = noonOf(T.s.d).getDay();

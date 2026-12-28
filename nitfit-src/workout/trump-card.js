@@ -358,7 +358,7 @@ function startTrumpDrawing(T) {
     cardH: h,
     cardY: (st.top + room * (T.play ? 0.41 : 0.5)) / H,
     // with the wheel: as large as the place that is left
-    wheel: { k: Math.min(1, (st.height * 0.86) / h), y: (room * 0.41 - st.height * 0.5) / H },
+    wheel: { k: Math.min(1, (st.height * 0.78) / h), y: (room * 0.41 - st.height * 0.48) / H },
     sign: { x: W / 2, y: H * 0.1, h: 15 },
   };
   // the used cards: ten and eleven are their places among the muscle pictures
