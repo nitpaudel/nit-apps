@@ -81,7 +81,7 @@ function trumpCast(items) {
 
 // A card he has used: his body with everything that workout trained. body: the body of its largest part, m: its muscles
 function trumpUsedCast(items) {
-  const c = trumpCast(items.map(it => ({ ex: it.ex, n: it.n, left: it.n }))),
+  const c = trumpCast(items.map(it => ({ ex: it.ex, n: it.n || 1, left: 1 }))),
     m = {};
   c.ex.forEach(e => e.side === c.side && e.m.forEach(([k, v]) => (m[k] = Math.max(m[k] || 0, v))));
   return { side: c.side, at: c.base, m: Object.entries(m) };

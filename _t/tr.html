@@ -3,7 +3,7 @@
 <script>
 // Side branch only: phones with the Trump card stopped at one moment. ?d=<day>&k=<size>&m=<moment,moment..>&u=<used cards>&s=<seconds>&h=<height>
 // moment: r rest, c custom, h<sec> held, a<sec> after, b<sec held>:<sec back>, n none left, o on
-const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n"),K=+(P.get("k")||1),HH=+(P.get("h")||844);
+const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent.includes(s)||(o.textContent+=s+"\n")),K=+(P.get("k")||1),HH=+(P.get("h")||844);
 async function phone(m){
   const b=document.createElement("div");b.style.cssText="width:"+390*K+"px;height:"+HH*K+"px;overflow:hidden;flex:none;position:relative";wrap.append(b);
   const f=document.createElement("iframe");f.style.cssText="transform-origin:0 0;transform:scale("+K+");border:0;width:390px;height:"+HH+"px";f.src="../nitfit/index.html?dev&demo=1&tsec="+(P.get("s")||12);b.append(f);

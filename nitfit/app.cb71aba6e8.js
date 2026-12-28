@@ -19277,7 +19277,7 @@ e.at = TRUMP_BASE[b];
 return { ex, side: b % 2, base: TRUMP_BASE[b], keep: ex.map((e, i) => i).filter(i => ex[i].n) };
 }
 function trumpUsedCast(items) {
-const c = trumpCast(items.map(it => ({ ex: it.ex, n: it.n, left: it.n }))),
+const c = trumpCast(items.map(it => ({ ex: it.ex, n: it.n || 1, left: 1 }))),
 m = {};
 c.ex.forEach(e => e.side === c.side && e.m.forEach(([k, v]) => (m[k] = Math.max(m[k] || 0, v))));
 return { side: c.side, at: c.base, m: Object.entries(m) };
