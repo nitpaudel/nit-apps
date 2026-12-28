@@ -32,6 +32,7 @@ function openSheet(title, sub, html, opts) {
   $(".shd .shr", sh).innerHTML = opts.right || "";
   body.innerHTML = html;
   if (!opts.keep) body.scrollTop = 0;
+  $$(".gsw", body).forEach(b => placeThumb(b, null, true));
   sh.style.transform = "";
   $("#scrim").classList.add("on");
   sh.classList.add("on");

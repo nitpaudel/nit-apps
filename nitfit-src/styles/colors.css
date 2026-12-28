@@ -173,7 +173,7 @@
 .w7-chest,
 [data-work="chest"] {
   --work: #e6405c;
-  --trump-a: #ffb36b;
+  --trump-a: #ff6f78; /* a light red: an orange here read as yellow on the phone */
   --trump-b: #d9163c;
   --trump-c: #4a0820;
   --on-work: #fff;

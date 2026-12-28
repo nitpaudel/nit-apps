@@ -1,7 +1,6 @@
-// The buttons under an exercise (History, Warm up, Notes, Swap), and the sheets Info, Notes and the list of exercises.
+// The buttons under an exercise (History, Notes, Swap), and the sheets Info, Notes and the list of exercises.
 
-// Warm up is there for the first exercises only. After that he is warm, and the row has three buttons
-function chipRow(s, i, hasWarm, warm) {
+function chipRow(s, i) {
   const nk = s.id + ":" + i + ":",
     R = rowsFor(s, i),
     has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (typedSets[nk + k] && typedSets[nk + k].note)),
@@ -10,7 +9,6 @@ function chipRow(s, i, hasWarm, warm) {
   return (
     '<div class="iw-chips8">' +
     chip("iwHist", ICON.history, "History") +
-    (hasWarm ? chip("warm", ICON.flame, "Warm up", " wm" + (warm ? " on" : "")) : "") +
     chip("iwNoteSet", ICON.note, "Notes", has ? " has" : "") +
     chip("swapEx", ICON.swap, "Swap") +
     "</div>"
@@ -30,12 +28,12 @@ ACT.infoSheet = el => {
     now = activeSession(),
     plan = now && now.items.find(it => it.ex === id && it.tip), // what his plan says about it today
     list = (tag, L) => "<" + tag + ' class="if-l">' + L.map(x => "<li>" + esc(x) + "</li>").join("") + "</" + tag + ">";
-  let h =
-    '<div class="iw-seg if-t">' +
+  let h = glideSwitchHtml(
+    "if-t",
     ["How to", "Details"]
       .map(t => '<button class="' + (t === infoTab ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
-      .join("") +
-    "</div>";
+      .join("")
+  );
   if (infoTab === "How to") {
     h +=
       '<div class="if-pic"><span><b>' +

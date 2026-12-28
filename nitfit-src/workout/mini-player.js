@@ -344,6 +344,9 @@ function drawMiniPlayer() {
   m.hidden = !show;
   document.body.classList.toggle("hasmini", show);
   if (!show) return;
+  // while a Trump card is on, its light goes around this bar too
+  m.classList.toggle("trump", trumpOn(s));
+  m.dataset.work = s.dayKey ? pictureKindOf(s.dayKey) : "";
   const ci = pickOpenExercise(s),
     P = pauseOf(s),
     n = s.items.length,

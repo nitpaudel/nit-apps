@@ -476,27 +476,30 @@ body.gapfix {
   height: calc(var(--barb) + 72px);
 }
 
+/* what scrolls under the clock melts into black. No blur here: a blur always starts somewhere, and that start was a straight line
+   over the whole width. The steps follow a soft curve, so no end can be seen either */
 .topfade {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  display: block !important;
   position: fixed;
   left: 0;
   right: 0;
   top: 0;
   z-index: 40;
   pointer-events: none;
-  height: calc(var(--sat) + 46px);
+  height: calc(var(--sat) + 74px);
   opacity: 0;
-  transition: opacity 0.22s ease;
-  background: linear-gradient(to bottom, var(--dbg) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
-  -webkit-backdrop-filter: blur(9px);
-  backdrop-filter: blur(9px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0, 0, 0, 0.55) 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0, 0, 0, 0.55) 72%, transparent 100%);
-}
-body.pageon .topfade {
-  display: block !important;
+  transition: opacity 0.35s ease;
+  background: linear-gradient(
+    rgba(0, 0, 0, 0.96) 0,
+    rgba(0, 0, 0, 0.94) 16%,
+    rgba(0, 0, 0, 0.88) 28%,
+    rgba(0, 0, 0, 0.77) 40%,
+    rgba(0, 0, 0, 0.6) 52%,
+    rgba(0, 0, 0, 0.41) 63%,
+    rgba(0, 0, 0, 0.24) 73%,
+    rgba(0, 0, 0, 0.11) 83%,
+    rgba(0, 0, 0, 0.03) 92%,
+    transparent
+  );
 }
 
 .nptv {
@@ -524,11 +527,7 @@ h1 {
   letter-spacing: -0.37px;
 }
 
-body:not(.anyscroll) .topfade {
-  display: none !important;
-}
 body.anyscroll .topfade {
-  display: block !important;
   opacity: 1;
 }
 
