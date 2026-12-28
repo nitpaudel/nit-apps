@@ -20816,7 +20816,7 @@ function warmTrump() {
 if (warmTrump.done) return;
 warmTrump.done = true;
 setTimeout(() => {
-["front", "back"].forEach(v => trumpPicture("pictures/body/lines-" + v + ".webp"));
+["front", "back"].forEach(v => fetch("pictures/body/lines-" + v + ".webp").catch(() => 0));
 fetchTrumpSound();
 }, 600);
 }
@@ -21083,10 +21083,7 @@ if (iw) iw.classList.add("land");
 if (r && r.width) T.view.sign = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height * 0.68 };
 return;
 }
-if (T.after > 0.85 + TRUMP_LINGER) {
-sayTrump(T);
-el.classList.add("over");
-}
+if (T.after > 0.85 + TRUMP_LINGER) sayTrump(T);
 if (T.after > 1.7 + TRUMP_LINGER && !T.landed) {
 T.landed = true;
 const iw = $(".iw.trump");
@@ -21140,7 +21137,6 @@ loadTrumpBody(T.cast, T.gone)
 if (trumpPage !== T) return;
 const cv = document.createElement("canvas"),
 col = trumpColours(document.body);
-cv.className = "trp-cv";
 let P = null;
 try {
 P = trumpGlassPainter(cv, body, T.gone, col);
@@ -21149,6 +21145,7 @@ T.painter = P || trumpFlatPainter(document.createElement("canvas"), body, T.gone
 T.painter.cast(T.cast, T.minutes);
 T.cv = T.painter.canvas;
 T.cv.className = "trp-cv";
+T.cv.addEventListener("webglcontextlost", () => trumpPage === T && T.state === "rest" && closeTrumpPage());
 runTrump(T, W, H);
 })
 .catch(e => {

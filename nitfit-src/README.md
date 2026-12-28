@@ -31,7 +31,7 @@ cd .. && python3 -m http.server 8000           # then open the address below
 | `health/` | the Health tab: what his fitness band sees, on example numbers until a band is linked |
 | `settings/` | profile, settings, body details, Fitbit |
 | `styles/` | one style file per part, with the same name as the script that draws it where there is one |
-| `pictures/`, `icons/`, `fonts/` | copied into the app as they are (the font goes into the style file) |
+| `pictures/`, `icons/`, `sounds/`, `fonts/` | copied into the app as they are (the font goes into the style file) |
 | `tools/` | tests, and the scripts that drew some of the pictures. The app never loads them |
 
 Every file starts with one or two lines that say what it does. `build.py` holds the list of files in the order they run.
@@ -51,6 +51,7 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the stack of day cards | `workout/workout-tab.js` |
 | the open workout, its sets | `workout/exercise-screen.js`, `workout/sets.js` |
 | the three day colors (purple, maroon, yellow), and the orange of the app | `styles/colors.css`, the `--work...` and `--day...` lines, and `--orange`. `colorTheDay` in `home/page-colors.js` says which day it is |
+| the Trump card: the shorter plan, the page, the moments, the drawing, the sounds | `workout/trump-plan.js`, `trump-card.js`, `trump-story.js`, `trump-paint.js` (`trump-paint-2d.js` without a graphics chip), `trump-sound.js` |
 | the page of a finished workout | `workout/workout-page.js` |
 | the Health tab: its circles and the order of its cards | `health/summary.js` |
 | a card of the Health tab and the page behind it | one file for each: `health/sleep.js`, `health/heart.js`, `health/stress.js` and so on. Every measure has a drawing of its own; the frame of W to Y is `measureRange` in `health/drawing.js` |
