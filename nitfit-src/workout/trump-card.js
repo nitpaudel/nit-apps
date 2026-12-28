@@ -284,8 +284,9 @@ function trumpStep(T, dt) {
   } else if (T.state === "rest" && T.hold) {
     T.backAt += dt;
     const p = Math.min(1, T.backAt / T.backFor);
-    T.hold = p >= 1 ? 0 : T.from * Math.pow(1 - trumpEase(-0.12, 1, p), 1.25);
+    T.hold = p >= 1 ? 0 : T.from * Math.pow(Math.max(0, 1 - trumpEase(-0.12, 1, p)), 1.25);
     if (!T.hold) {
+      T.whole = T.from > 0.6 ? T.clock : -9;
       // the words stay a moment longer, then he can pick again
       const rest = T.from > 1 ? 1300 : 0;
       setTimeout(() => {
@@ -308,7 +309,7 @@ function trumpStep(T, dt) {
       if (r && r.width) T.view.sign = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height * 0.68 };
       return;
     }
-    if (T.after > 0.3 + TRUMP_LINGER) {
+    if (T.after > 0.85 + TRUMP_LINGER) {
       sayTrump(T);
       el.classList.add("over");
     }
@@ -450,10 +451,9 @@ function drawTrump(T) {
       cardY: v.cardY - (T.state === "done" ? 0 : (T.up * 52) / v.H),
       sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
     };
-  T.painter.paint(
-    T.play || T.on
-      ? trumpScene(T.cast, T.times, big, T.hold, T.after, T.clock, T.play && T.left > 1, T.play && T.gone[0])
-      : trumpUsedScene(T.gone, big, T.clock),
-    T.clock
-  );
+  let S = null;
+  if (!T.play && !T.on) S = trumpUsedScene(T.gone, big, T.clock);
+  else S = trumpScene(T.cast, T.times, big, T.hold, T.after, T.clock, T.play && T.left > 1, T.play && T.gone[0]);
+  if (T.whole > 0) trumpWhole(S, T.clock - T.whole);
+  T.painter.paint(S, T.clock);
 }

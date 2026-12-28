@@ -19571,6 +19571,19 @@ out.markAt = [gp[0], gp[1], -0.03 * gs];
 out.markScale = gs;
 return out;
 }
+function trumpWhole(scene, t) {
+if (t > 1.2) return scene;
+scene.glow.k += 0.3 * trumpStep01(0, 0.1, t) * Math.exp(-3.2 * t);
+scene.sheets.forEach(q => {
+if (q.i0 == null || !q.card) return;
+const d = (t - 0.04 - 0.42 * (q.x + 0.5)) / (t < 0.04 + 0.42 * (q.x + 0.5) ? 0.06 : 0.2),
+k = Math.exp(-d * d);
+q.flash += 0.42 * k;
+q.edge += 0.9 * k;
+q.hot += 1.1 * k;
+});
+return scene;
+}
 function trumpUsedSheet(used, pos, yaw, clock, a) {
 const rest = 0.47 - 0.34 * used.back + 0.012 * Math.sin(clock * 0.55 + used.k),
 gone = rest * trumpEase(0.35, 2.4, clock);
@@ -20713,7 +20726,7 @@ try {
 ensureAudio();
 if (!audioContext) return false;
 const out = audioContext.createGain();
-out.gain.value = vol;
+out.gain.value = vol * 0.86; // the lock and the low tone together stay under the limit
 out.connect(audioContext.destination);
 trumpNow = { out, all: [], next: 0, plan: [] };
 keepSoundAwake(3);
@@ -21042,8 +21055,9 @@ if (T.hold >= TRUMP_HOLD) finishTrumpHold(T);
 } else if (T.state === "rest" && T.hold) {
 T.backAt += dt;
 const p = Math.min(1, T.backAt / T.backFor);
-T.hold = p >= 1 ? 0 : T.from * Math.pow(1 - trumpEase(-0.12, 1, p), 1.25);
+T.hold = p >= 1 ? 0 : T.from * Math.pow(Math.max(0, 1 - trumpEase(-0.12, 1, p)), 1.25);
 if (!T.hold) {
+T.whole = T.from > 0.6 ? T.clock : -9;
 const rest = T.from > 1 ? 1300 : 0;
 setTimeout(() => {
 if (T.state !== "rest" || T.hold) return;
@@ -21064,7 +21078,7 @@ if (iw) iw.classList.add("land");
 if (r && r.width) T.view.sign = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height * 0.68 };
 return;
 }
-if (T.after > 0.3 + TRUMP_LINGER) {
+if (T.after > 0.85 + TRUMP_LINGER) {
 sayTrump(T);
 el.classList.add("over");
 }
@@ -21196,12 +21210,11 @@ cardH: v.cardH * res * small,
 cardY: v.cardY - (T.state === "done" ? 0 : (T.up * 52) / v.H),
 sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
 };
-T.painter.paint(
-T.play || T.on
-? trumpScene(T.cast, T.times, big, T.hold, T.after, T.clock, T.play && T.left > 1, T.play && T.gone[0])
-: trumpUsedScene(T.gone, big, T.clock),
-T.clock
-);
+let S = null;
+if (!T.play && !T.on) S = trumpUsedScene(T.gone, big, T.clock);
+else S = trumpScene(T.cast, T.times, big, T.hold, T.after, T.clock, T.play && T.left > 1, T.play && T.gone[0]);
+if (T.whole > 0) trumpWhole(S, T.clock - T.whole);
+T.painter.paint(S, T.clock);
 }
 const LOWER_BODY = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 function litBodies(s) {

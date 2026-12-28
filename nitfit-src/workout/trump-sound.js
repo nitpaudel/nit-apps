@@ -125,7 +125,7 @@ function openTrumpSound() {
     ensureAudio();
     if (!audioContext) return false;
     const out = audioContext.createGain();
-    out.gain.value = vol;
+    out.gain.value = vol * 0.86; // the lock and the low tone together stay under the limit
     out.connect(audioContext.destination);
     trumpNow = { out, all: [], next: 0, plan: [] };
     keepSoundAwake(3);

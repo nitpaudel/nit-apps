@@ -394,6 +394,20 @@ function trumpScene(cast, T, view, t, after, clock, two, used) {
   out.markScale = gs;
   return out;
 }
+// He let go and the card is whole again: a light runs over the blades from left to right. t: seconds since then
+function trumpWhole(scene, t) {
+  if (t > 1.2) return scene;
+  scene.glow.k += 0.3 * trumpStep01(0, 0.1, t) * Math.exp(-3.2 * t);
+  scene.sheets.forEach(q => {
+    if (q.i0 == null || !q.card) return;
+    const d = (t - 0.04 - 0.42 * (q.x + 0.5)) / (t < 0.04 + 0.42 * (q.x + 0.5) ? 0.06 : 0.2),
+      k = Math.exp(-d * d);
+    q.flash += 0.42 * k;
+    q.edge += 0.9 * k;
+    q.hot += 1.1 * k;
+  });
+  return scene;
+}
 // A used card comes back until Sunday: every day less of it is dust. used: {k the number of its picture, side, at, col, back 0 to 1}
 function trumpUsedSheet(used, pos, yaw, clock, a) {
   const rest = 0.47 - 0.34 * used.back + 0.012 * Math.sin(clock * 0.55 + used.k),
