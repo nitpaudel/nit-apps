@@ -15,10 +15,11 @@ async function phone(m){
     E("Object.values(S.sessions).forEach(s=>s.items.forEach(it=>delete it.trump))");
     if(m[0]=="n")E("(()=>{const f=addDays(TODAY,-noonOf(TODAY).getDay());const L=Object.values(S.sessions).filter(s=>s.d<TODAY&&s.items.length>2).slice(-2);L.forEach((s,i)=>{s.d=addDays(f,i);s.startTs=new Date(Date.now()+i*1000).toISOString();s.items.forEach(it=>it.trump=30+15*i)})})()");
     E('ACT.start({dataset:{day:"'+(P.get("d")||"chestA")+'"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(500);
-    if(m[0]=="o"||m[0]=="f"){E("playTrumpCard(30);renderPage()");await zz(500)}
+    if("ofp".includes(m[0])){E("playTrumpCard(30);renderPage()");await zz(500)}
     if(m[0]=="f"){
       E("(()=>{const s=activeSession();s.items.forEach(it=>{for(let k=0;k<it.n;k++)addEvent('set.logged',{sessionId:s.id,exId:it.ex,idx:k,kg:20,reps:10})});const L=Object.values(S.sets).filter(x=>x.sessionId===s.id);L.forEach((x,i)=>x.ts=new Date(Date.now()-31*6e4*(1-i/(L.length-1))).toISOString())})()");
       E("ACT.finish()");await zz(+(P.get("w")||4000));const y=+m.slice(1)||0;if(y)d.querySelector("#page").scrollTop=y;await zz(400);log(m);return}
+    if(m[0]=="p"){await zz(1200);log(m);return}
     if(m[0]=="w"){d.querySelector(".iw-mn").click();await zz(900);log(m);return}
     E("openTrumpPage()");for(let i=0;i<100&&!E("trumpPage&&trumpPage.painter");i++)await zz(100);await zz(+(P.get("w")||1500));
     if(m=="c"){d.querySelector(".trp-pick [data-m=custom]").click();await zz(1200)}

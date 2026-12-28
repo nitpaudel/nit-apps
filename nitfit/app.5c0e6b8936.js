@@ -20316,6 +20316,7 @@ x.setTransform(1, 0, 0, 1, 0, 0);
 x.globalCompositeOperation = "source-over";
 x.globalAlpha = 1;
 x.clearRect(0, 0, W, H);
+x.imageSmoothingQuality = W < 500 ? "medium" : "low";
 if (S.page < 1) {
 const gx = W / 2 + S.glow.x * H,
 gy = H * (C.cy - S.glow.y),

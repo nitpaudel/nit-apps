@@ -120,6 +120,8 @@ function trumpFlatPainter(cv, body) {
     x.globalCompositeOperation = "source-over";
     x.globalAlpha = 1;
     x.clearRect(0, 0, W, H);
+    // the small card of the finished workout: fine lines made this small need the better way of shrinking
+    x.imageSmoothingQuality = W < 500 ? "medium" : "low";
     if (S.page < 1) {
       const gx = W / 2 + S.glow.x * H,
         gy = H * (C.cy - S.glow.y),
