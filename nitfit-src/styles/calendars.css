@@ -213,10 +213,9 @@
   gap: 3.4px;
 }
 #n4cal.n4-rcal .n4-cd b {
-  width: 18px;
-  height: 18px;
-  margin: 3px 0;
-  font: 400 12px/1 var(--t);
+  width: 24px;
+  height: 24px;
+  font: 400 15px/1 var(--t);
   color: #fff;
 }
 #n4cal.n4-rcal .n4-cd svg {

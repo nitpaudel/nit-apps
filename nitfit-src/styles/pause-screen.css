@@ -20,41 +20,6 @@
   margin-top: 14px;
 }
 
-/* the menu hangs under its button, top right, and opens out of it (app/sheets.js moves it) */
-#sheet[data-n="iwmenu"] {
-  left: auto;
-  right: 16px;
-  top: calc(var(--sat) + 54px);
-  bottom: auto;
-  width: 236px;
-  border-radius: 24px;
-  transform: none;
-  transform-origin: 90% 0;
-  background: #2c2c2e !important;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: 0 16px 50px rgba(0, 0, 0, 0.55);
-  opacity: 0;
-  transition:
-    opacity 0.16s,
-    visibility 0s 0.16s !important;
-}
-#sheet[data-n="iwmenu"].on {
-  opacity: 1;
-  transition: none !important;
-}
-#sheet[data-n="iwmenu"] .grab,
-#sheet[data-n="iwmenu"] .shd {
-  display: none;
-}
-#sheet[data-n="iwmenu"] .sbody,
-#sheet[data-n="iwmenu"] .iw-sheet {
-  padding: 0;
-}
-#sheet[data-n="iwmenu"] .iw-mg {
-  background: none;
-}
-
 .iw-mr {
   display: flex;
   align-items: center;
@@ -173,42 +138,6 @@
   margin: 6px 4px 8px;
 }
 
-/* the pause card floats over the page, which goes grey behind it. Plain, not glass: glass over a moving clock costs speed */
-#sheet.pz {
-  left: 10px;
-  right: 10px;
-  border-radius: 46px;
-  background: #1c1c1e !important;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.55) !important;
-  bottom: max(8px, calc(var(--sab) * 0.25)) !important;
-}
-#sheet.pz .shd {
-  display: none;
-}
-#sheet.pz .grab i {
-  background: rgba(255, 255, 255, 0.35);
-}
-body:has(#sheet.pz.on) #scrim.on {
-  background: rgba(0, 0, 0, 0.16);
-}
-/* delete a set: a small glass card with no header */
-#sheet.pz.pzd .sbody {
-  padding: 22px 18px 18px;
-}
-#sheet.pz.pzd .iw-sb {
-  height: 54px;
-  border-radius: 27px;
-  font-size: 17px;
-}
-#sheet.pz.pzd .iw-sb:not(.red) {
-  background: rgba(118, 118, 128, 0.28);
-}
-#sheet.pz .sbody {
-  padding-bottom: 14px !important;
-}
-
 .pz-top {
   display: grid;
   grid-template-columns: 58px 1fr 58px;
@@ -229,23 +158,9 @@ body:has(#sheet.pz.on) #scrim.on {
   font-size: 28px;
 }
 
-.iw8.pz .iw-sb {
-  height: 54px;
-  border-radius: 27px;
-  background: #2c2c2e;
-}
 .iw8.pz .iw-sb svg {
   width: 21px;
   height: 21px;
-}
-.iw8.pz .iw-sb.red {
-  background: #3d1f1f;
-}
-
-body.pzgray #scrim.on {
-  background: rgba(0, 0, 0, 0.1) !important;
-  -webkit-backdrop-filter: grayscale(1) !important;
-  backdrop-filter: grayscale(1) !important;
 }
 
 .pz-go {

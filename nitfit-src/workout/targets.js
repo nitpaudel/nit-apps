@@ -185,7 +185,8 @@ function applyEditOrAsk() {
     return;
   }
   const s = activeSession();
-  if (P.kind === "add" || !s.dayKey) return ACT.applyEdit({ dataset: { scope: "today" } });
+  // a workout made short by a Trump card never becomes the plan of every week
+  if (P.kind === "add" || !s.dayKey || trumpOn(s)) return ACT.applyEdit({ dataset: { scope: "today" } });
   openSheet(
     P.kind === "swap" ? "Swap" : P.kind === "remove" ? "Remove" : P.kind === "dup" ? "Duplicate" : "Superset",
     "Where should this change go?",

@@ -48,20 +48,16 @@ ACT.iwPause = () => {
   pauseScreenHtml();
 };
 
-// the three-line menu: everything else
+// the menu: three things only. Skip is the button in the bar, Settings is on the pause card
 ACT.iwMenu = () => {
   const s = activeSession();
   if (!s) return;
-  const i = openExercise,
-    inEx = i >= 0 && i < s.items.length;
   const row = (ic, t, a) => '<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b></button>";
   let h =
     '<div class="iw-mg">' +
     row(ICON.list, "All exercises", "iwList") +
-    row(ICON.plus, "Add exercise", "addEx") +
-    (inEx ? row(ICON.skip, "Skip exercise", "iwSkip") : "") +
-    row(TRUMP_CARD, "Trump Card", "iwTrump") +
-    row(ICON.gear, "Settings", "iwSettings") +
+    row(ICON.plus, "Add exercises", "addEx") +
+    row(TRUMP_CARD, "Trump card", "iwTrump") +
     "</div>";
   openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
