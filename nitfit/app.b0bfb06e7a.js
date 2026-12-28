@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.74";
+const APP_VERSION = "15.75";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -23887,24 +23887,28 @@ return '<g data-i="' + i + '">' + g + "</g>";
 );
 }
 const HEAT_KEY = '<div class="h-heat"><span>Cooler</span><i></i><span>Warmer</span></div>';
-const NOON_WORDS = [
-[0, "12 PM"],
-[0.25, "6 PM"],
-[0.5, "12 AM"],
-[0.75, "6 AM"],
+const MORNING_WORDS = [
+[0, "12 AM"],
+[0.25, "3 AM"],
+[0.5, "6 AM"],
+[0.75, "9 AM"],
 [1, "12 PM"],
 ];
 function nightHeat(d, w) {
 const n = bandDay(d).night,
 T = n.curves.temp,
-from = ((n.bed - 12) / 24) * w,
-long = ((n.up - n.bed) / 24) * w,
-N = Math.max(3, Math.round(long / 9));
+a = Math.max(24, n.bed),
+b = Math.min(36, n.up),
+N = b > a ? Math.max(3, Math.round((((b - a) / 12) * w) / 9)) : 0;
 return Array.from({ length: N }, (_, i) => {
-const f = (i + 0.5) / N;
-return [from + long * f, T[Math.min(T.length - 1, Math.floor(f * T.length))], n.bed + (n.up - n.bed) * f];
+const t = a + ((b - a) * (i + 0.5)) / N;
+return [((t - 24) / 12) * w, T[between(Math.floor(((t - n.bed) / (n.up - n.bed)) * T.length), 0, T.length - 1)], t];
 });
 }
+const awakeWord = (d, h) => {
+const from = between((bandDay(d).night.up - 24) / 12, 0, 1);
+return from > 0.76 ? "" : '<span class="h-awake" style="left:' + twoDigits(50 + from * 50) + "%;top:" + (h / 2 - 26) + 'px">Awake</span>';
+};
 const skinNight = (P, w, h) => graphSvg(w, h, heatThreads(P, w, h));
 const skinCard = d => {
 const v = bandValue(d, tempOf);
@@ -23915,21 +23919,32 @@ return healthCard(
 "Skin temperature",
 heatText(v),
 "°C",
-'<div class="h-in">' + skinNight(nightHeat(d, w), w, CARD_PLOT.hours) + axisWords(NOON_WORDS) + "</div>"
+'<div class="h-in">' +
+skinNight(nightHeat(d, w), w, CARD_PLOT.hours) +
+awakeWord(d, CARD_PLOT.hours) +
+axisWords(MORNING_WORDS) +
+"</div>"
 );
 };
 addHealthPage("skin", {
 title: "Skin temperature",
 day(d) {
 const w = pageGraphWidth(),
-P = nightHeat(d, w);
+P = nightHeat(d, w),
+early = Math.round((Math.min(24, bandDay(d).night.up) - bandDay(d).night.bed) * 60);
 healthGlides.skinD = { xs: P.map(p => p[0] / w), head: i => headOf(hourClock(P[i][2]).join(" "), heatText(P[i][1]), "°C") };
 return {
 label: "Against your normal",
 value: heatText(bandValue(d, tempOf)),
 unit: "°C",
-html: '<div class="h-plot h-whole">' + glideBox("skinD", skinNight(P, w, 190)) + axisWords(NOON_WORDS) + HEAT_KEY + "</div>",
-below: "",
+html:
+'<div class="h-plot h-whole">' +
+glideBox("skinD", skinNight(P, w, 190)) +
+awakeWord(d, 190) +
+axisWords(MORNING_WORDS) +
+HEAT_KEY +
+"</div>",
+below: simpleRows([early > 0 && ["Asleep before midnight", plainMinutes(early) + ", not shown"]]),
 };
 },
 range(r) {

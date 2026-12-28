@@ -1534,6 +1534,13 @@ circle.h-spk {
   padding: 0 22px;
   color: #6fb7ff;
 }
+.h-awake {
+  position: absolute;
+  transform: translateX(-50%);
+  font: 500 13px/16px var(--t);
+  color: rgba(235, 235, 245, 0.45);
+  pointer-events: none;
+}
 /* Strain and Heart zones, a day */
 .h-level,
 .h-floor {

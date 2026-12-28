@@ -1,5 +1,6 @@
 // Skin temperature: a curtain of fine threads. It lifts and turns red where he was warmer than normal, sinks and turns blue where he was cooler.
-// A day goes from 12 PM to 12 PM with the night in the middle: the band only measures it while he sleeps, so the hours awake stay empty.
+// A day goes from 12 AM to 12 PM. The band only measures it while he sleeps: the hours after waking up say Awake, and sleep before midnight is
+// not drawn, the page says how much that was.
 
 const tempOf = r => r.night.temp;
 const HEAT = [
@@ -63,25 +64,30 @@ function heatThreads(P, w, h) {
   );
 }
 const HEAT_KEY = '<div class="h-heat"><span>Cooler</span><i></i><span>Warmer</span></div>';
-const NOON_WORDS = [
-  [0, "12 PM"],
-  [0.25, "6 PM"],
-  [0.5, "12 AM"],
-  [0.75, "6 AM"],
+const MORNING_WORDS = [
+  [0, "12 AM"],
+  [0.25, "3 AM"],
+  [0.5, "6 AM"],
+  [0.75, "9 AM"],
   [1, "12 PM"],
 ];
-// the threads of one night on a graph from noon to noon: a bright one about every half hour
+// the threads of one night from midnight to noon: a bright one about every 18 minutes. [where, temperature, hour]
 function nightHeat(d, w) {
   const n = bandDay(d).night,
     T = n.curves.temp,
-    from = ((n.bed - 12) / 24) * w,
-    long = ((n.up - n.bed) / 24) * w,
-    N = Math.max(3, Math.round(long / 9));
+    a = Math.max(24, n.bed),
+    b = Math.min(36, n.up),
+    N = b > a ? Math.max(3, Math.round((((b - a) / 12) * w) / 9)) : 0;
   return Array.from({ length: N }, (_, i) => {
-    const f = (i + 0.5) / N;
-    return [from + long * f, T[Math.min(T.length - 1, Math.floor(f * T.length))], n.bed + (n.up - n.bed) * f];
+    const t = a + ((b - a) * (i + 0.5)) / N;
+    return [((t - 24) / 12) * w, T[between(Math.floor(((t - n.bed) / (n.up - n.bed)) * T.length), 0, T.length - 1)], t];
   });
 }
+// the word on the hours after he woke up, when there is room for it
+const awakeWord = (d, h) => {
+  const from = between((bandDay(d).night.up - 24) / 12, 0, 1);
+  return from > 0.76 ? "" : '<span class="h-awake" style="left:' + twoDigits(50 + from * 50) + "%;top:" + (h / 2 - 26) + 'px">Awake</span>';
+};
 const skinNight = (P, w, h) => graphSvg(w, h, heatThreads(P, w, h));
 const skinCard = d => {
   const v = bandValue(d, tempOf);
@@ -92,21 +98,32 @@ const skinCard = d => {
     "Skin temperature",
     heatText(v),
     "°C",
-    '<div class="h-in">' + skinNight(nightHeat(d, w), w, CARD_PLOT.hours) + axisWords(NOON_WORDS) + "</div>"
+    '<div class="h-in">' +
+      skinNight(nightHeat(d, w), w, CARD_PLOT.hours) +
+      awakeWord(d, CARD_PLOT.hours) +
+      axisWords(MORNING_WORDS) +
+      "</div>"
   );
 };
 addHealthPage("skin", {
   title: "Skin temperature",
   day(d) {
     const w = pageGraphWidth(),
-      P = nightHeat(d, w);
+      P = nightHeat(d, w),
+      early = Math.round((Math.min(24, bandDay(d).night.up) - bandDay(d).night.bed) * 60);
     healthGlides.skinD = { xs: P.map(p => p[0] / w), head: i => headOf(hourClock(P[i][2]).join(" "), heatText(P[i][1]), "°C") };
     return {
       label: "Against your normal",
       value: heatText(bandValue(d, tempOf)),
       unit: "°C",
-      html: '<div class="h-plot h-whole">' + glideBox("skinD", skinNight(P, w, 190)) + axisWords(NOON_WORDS) + HEAT_KEY + "</div>",
-      below: "",
+      html:
+        '<div class="h-plot h-whole">' +
+        glideBox("skinD", skinNight(P, w, 190)) +
+        awakeWord(d, 190) +
+        axisWords(MORNING_WORDS) +
+        HEAT_KEY +
+        "</div>",
+      below: simpleRows([early > 0 && ["Asleep before midnight", plainMinutes(early) + ", not shown"]]),
     };
   },
   range(r) {
