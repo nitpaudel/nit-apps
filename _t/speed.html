@@ -20,8 +20,9 @@ async function one(v){
   w.eval('ACT.start({dataset:{day:"legsA"}})');await zz(900);w.eval('ACT.goEx({dataset:{i:"0"}})');await zz(600);
   if(!/tick/.test(location.search)){await time("exercise page",12,'renderPage()');await time("next exercise",10,'ACT.goEx({dataset:{i:String((openExercise+1)%6)}})');w.eval('ACT.goEx({dataset:{i:"0"}})');await zz(500);
   const pg=d.querySelector("#page");for(let i=0;i<3;i++)await scroll("exercise page scroll",pg);}
-  if(/more/.test(location.search)){await time("menu opens",6,'ACT.iwMenu()',"closeSheet()");await time("all exercises opens",6,'ACT.iwList()',"closeSheet()");await time("pause opens",6,'ACT.iwPause()',"ACT.iwPzResume(),pauseResuming=0");if(v==="now"){w.eval("playTrumpCard(30),renderPage()");await zz(500);for(let i=0;i<3;i++)await scroll("Trump workout scroll",d.querySelector("#page"));await time("Trump exercise page",8,"renderPage()")}}
+  if(/more/.test(location.search)){await time("menu opens",6,'ACT.iwMenu()',"closeSheet()");await time("all exercises opens",6,'ACT.iwList()',"closeSheet()");await time("pause opens",6,'ACT.iwPause()',"ACT.iwPzResume(),pauseResuming=0");}
   for(let z=0;z<(/tick/.test(location.search)?3:1);z++)for(let q=0;q<6;q++){w.eval('ACT.goEx({dataset:{i:"'+q+'"}})');await zz(250);await time("tick a set",1,'document.querySelector("[data-a=tick]").click()')}
+  if(/more/.test(location.search))if(v==="now"){w.eval("playTrumpCard(30),renderPage()");await zz(500);for(let i=0;i<3;i++)await scroll("Trump workout scroll",d.querySelector("#page"));await time("Trump exercise page",8,"renderPage()")}
 }
 (async()=>{for(const v of ["old","now","now","old","old","now"])await one(v);log("what".padEnd(34)+"15.73".padStart(8)+"new".padStart(8));for(const k in R.old)log(k.padEnd(34)+med(R.old[k]).toFixed(1).padStart(8)+(R.now[k]?med(R.now[k]).toFixed(1):"-").padStart(8));log("DONE")})().catch(e=>log("ERR "+e.message));
 </script>
