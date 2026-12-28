@@ -245,12 +245,12 @@
     transform 0.34s var(--ease) 0.06s;
 }
 /* the last words are big and stand on the card's light */
-.trp.done .trp-say b {
+.trp-say .last b {
   font: 700 27px/34px var(--sans);
   letter-spacing: -0.01em;
   color: color-mix(in srgb, var(--trump-a) 55%, #fff);
 }
-.trp.done .trp-say span {
+.trp-say .last span {
   margin-top: 4px;
   font: 500 19px/25px var(--sans);
   color: #fff;

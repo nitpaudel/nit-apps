@@ -62,6 +62,7 @@ ACT.iwMenu = () => {
     row(trumpIcon(cards), "Trump card", "iwTrump", trumpOn(s) ? "On" : cards) +
     "</div>";
   openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
+  warmTrump();
 };
 // settings, in the same Apple style as the rest of the workout
 ACT.iwSetTog = el => {

@@ -339,11 +339,14 @@ function trumpGlassPainter(cv, body, used, col) {
       v3("uPos", b.pos);
       f1("uScale", b.scale);
       v3("uCrop", b.crop);
-      w3("uW", b.w[0]);
+      // the same side of the body before and after: one look at it is enough
+      const same = b.sides[0] === b.sides[1],
+        w = same ? trumpMix(b.w[0], b.w[1], b.mix) : b.w[0];
+      w3("uW", w);
       w3("uV", b.w[1]);
       f1("uBk0", b.sides[0]);
       f1("uBk1", b.sides[1]);
-      f1("uMix", b.mix);
+      f1("uMix", same ? 0 : b.mix);
       f1("uAl", b.a);
       f1("uSoft", 1.6 * K);
       strip();

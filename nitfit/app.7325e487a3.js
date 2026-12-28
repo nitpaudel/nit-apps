@@ -18192,6 +18192,7 @@ row(ICON.plus, "Add exercises", "addEx") +
 row(trumpIcon(cards), "Trump card", "iwTrump", trumpOn(s) ? "On" : cards) +
 "</div>";
 openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
+warmTrump();
 };
 ACT.iwSetTog = el => {
 const k = el.dataset.k,
@@ -19637,6 +19638,7 @@ body = [
 "vec2 lod(vec2 uv){vec2 p=uv*vec2(2000.,4096.);vec2 a=dFdx(p),b=dFdy(p);return vec2(max(0.,.5*log2(max(dot(a,a),dot(b,b)))-.45),0.);}",
 "float ln(sampler2D t,vec2 uv,float soft){float l=lod(uv).x;",
 " if(soft<1.2)return textureLod(t,uv,l).r*1.28*(.92+.10*min(l,1.5))+textureLod(t,uv,l+3.2).r*.16;",
+" if(soft<2.6)return (textureLod(t,uv,l+.75).r+textureLod(t,uv+vec2(.7,.35)*fwidth(uv),l+.75).r)*.62+textureLod(t,uv,l+3.2).r*.18;",
 " float m=l+log2(soft*.75);vec2 q=vec2(length(dFdx(uv)),length(dFdy(uv)))*soft*.62;",
 " return 1.62*(.28*textureLod(t,uv,m).r+.18*(textureLod(t,uv+q*vec2(1.,.4),m).r+textureLod(t,uv+q*vec2(-.4,1.),m).r+textureLod(t,uv+q*vec2(-1.,-.4),m).r+textureLod(t,uv+q*vec2(.4,-1.),m).r));}",
 "float lit(vec2 uv,vec4 a,vec4 b,vec4 c){return min(1.,dot(a,texture(uM0,uv))+dot(b,texture(uM1,uv))+dot(c,texture(uM2,uv)));}",
@@ -19681,8 +19683,8 @@ join(colour, body, [
 "  kp=ss(0.,.17,e-(gn-.15)*.13);ed=exp(-pow((e-.03)/.055,2.))*min(1.,uGone*4.)*step(.80,gn)*1.5;}",
 "#define HR(x,off,ww) (exp(-pow(((x)+off)/sqrt(ww*ww+su*su+pxl*pxl*.35),2.))*ww/sqrt(ww*ww+su*su))",
 " float hair=HR(d,.0016,.0017)*in1,hair2=HR(d,.0125,.0016)*in1,bev=ss(-.05*min(1.,uHw/.2)-su,0.,d)*in1;",
-" vec3 E=Wl*HR(d2,.0016,.0017)*(.35+.65*LG)*.55*uEdge*kp;",
-" for(int i=1;i<5;i++){float t=float(i)/5.;E+=mix(uB,uA,.75-.5*t)*HR(D(q+st*t),.0016,.0017)*LG*.23*uEdge*kp;}",
+" vec3 E=vec3(0.);if(max(d,d2)>-.03-4.*(su+pxl)-dl){E=Wl*HR(d2,.0016,.0017)*(.35+.65*LG)*.55*uEdge*kp;",
+" for(int i=1;i<5;i++){float t=float(i)/5.;E+=mix(uB,uA,.75-.5*t)*HR(D(q+st*t),.0016,.0017)*LG*.23*uEdge*kp;}}",
 " float wall=in2*(1.-in1)+in1*(1.-in2);E+=mix(uB,uA,.4)*wall*(.05+.10*LG)*uEdge*kp;",
 " float k=ss(-.055,0.,d);vec2 b=q-g*k*k*.03;float u=clamp(q.x/uHw,-1.,1.);b.x=uX+q.x*uMag-uHw*(1.-step(1.,uMag))*.10*pow(abs(u),5.)*sign(u)+uTurn;",
 " vec3 I=vec3(0.);if(in1>.003&&uDim>0.)I=uBack>.5?flesh(uL1,b,uCrop,uW0,uW1,uW2,uHot*uLit,uDim,uSoft):flesh(uL0,b,uCrop,uW0,uW1,uW2,uHot*uLit,uDim,uSoft);",
@@ -20075,11 +20077,13 @@ pictures();
 v3("uPos", b.pos);
 f1("uScale", b.scale);
 v3("uCrop", b.crop);
-w3("uW", b.w[0]);
+const same = b.sides[0] === b.sides[1],
+w = same ? trumpMix(b.w[0], b.w[1], b.mix) : b.w[0];
+w3("uW", w);
 w3("uV", b.w[1]);
 f1("uBk0", b.sides[0]);
 f1("uBk1", b.sides[1]);
-f1("uMix", b.mix);
+f1("uMix", same ? 0 : b.mix);
 f1("uAl", b.a);
 f1("uSoft", 1.6 * K);
 strip();
@@ -20621,8 +20625,8 @@ air: [35.46, 6],
 let trumpSoundFile = null, // the file as it came
 trumpSoundData = null, // ready to play
 trumpNow = null; // what plays at the moment
-function loadTrumpSound() {
-trumpSoundFile =
+function fetchTrumpSound() {
+return (trumpSoundFile =
 trumpSoundFile ||
 fetch("sounds/trump.mp3")
 .then(r => (r.ok ? r.arrayBuffer() : null))
@@ -20630,8 +20634,10 @@ fetch("sounds/trump.mp3")
 .then(b => {
 if (!b) trumpSoundFile = null; // no internet: try again next time
 return b;
-});
-trumpSoundFile.then(b => {
+}));
+}
+function loadTrumpSound() {
+fetchTrumpSound().then(b => {
 if (!b || trumpSoundData) return;
 ensureAudio();
 if (!audioContext) return;
@@ -20788,6 +20794,14 @@ haptic();
 closeSheet();
 openTrumpPage();
 };
+function warmTrump() {
+if (warmTrump.done) return;
+warmTrump.done = true;
+setTimeout(() => {
+["front", "back"].forEach(v => trumpPicture("pictures/body/lines-" + v + ".webp"));
+fetchTrumpSound();
+}, 600);
+}
 const trumpCount = (n, one) => n + " " + one + (n === 1 ? "" : "s");
 function openTrumpPage() {
 const s = activeSession();
@@ -20992,7 +21006,7 @@ document.removeEventListener("visibilitychange", letGo);
 };
 });
 }
-function sayTrump(T, big, small) {
+function sayTrump(T, big, small, last) {
 const key = (big || "") + "|" + (small || "");
 if (T.said === key) return;
 T.said = key;
@@ -21004,6 +21018,7 @@ if (!big) return p[T.sayAt].classList.remove("on");
 p[T.sayAt].innerHTML = "<b></b><span></span>";
 $("b", p[T.sayAt]).textContent = big;
 $("span", p[T.sayAt]).textContent = small;
+p[T.sayAt].classList.toggle("last", !!last);
 p[T.sayAt].classList.add("on");
 }
 const trumpKept = T => trumpCount(T.plan.n.filter(Boolean).length, "exercise") + ", " + T.plan.minutes + " minutes";
@@ -21039,14 +21054,14 @@ el.classList.remove("undo");
 } else if (T.state === "done") {
 T.after += dt;
 playTrumpPlan(T.after);
-if (T.after > 0.12) sayTrump(T, "Trump card activated", "Good luck");
+if (T.after > 0.12) sayTrump(T, "Trump card activated", "Good luck", true);
 if (T.after > 1.25 && !T.drawn) {
 T.drawn = true;
 renderPage();
 const iw = $(".iw.trump"),
 r = iw && $(".tron svg", iw) && $(".tron svg", iw).getBoundingClientRect();
 if (iw) iw.classList.add("land");
-if (r && r.width) T.view.sign = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height * 0.74 };
+if (r && r.width) T.view.sign = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height * 0.68 };
 return;
 }
 if (T.after > 0.3 + TRUMP_LINGER) {
@@ -21126,7 +21141,7 @@ runTrump(T, W, H);
 }
 function runTrump(T, W, H) {
 const dpr = window.devicePixelRatio || 1,
-top = Math.min(dpr, 2.25);
+top = Math.min(dpr, 2);
 let res = top,
 last = 0,
 sum = 0,

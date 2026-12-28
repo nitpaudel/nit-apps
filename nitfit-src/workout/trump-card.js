@@ -19,6 +19,16 @@ ACT.iwTrump = () => {
   openTrumpPage();
 };
 
+// the menu with the Trump card in it is open: its pictures and sounds are fetched now, once, so the page is there at once later
+function warmTrump() {
+  if (warmTrump.done) return;
+  warmTrump.done = true;
+  setTimeout(() => {
+    ["front", "back"].forEach(v => trumpPicture("pictures/body/lines-" + v + ".webp"));
+    fetchTrumpSound();
+  }, 600);
+}
+
 const trumpCount = (n, one) => n + " " + one + (n === 1 ? "" : "s");
 
 function openTrumpPage() {
@@ -236,7 +246,7 @@ function bindTrumpHold() {
   });
 }
 // two lines of words above the button. The old ones go while the new ones come
-function sayTrump(T, big, small) {
+function sayTrump(T, big, small, last) {
   const key = (big || "") + "|" + (small || "");
   if (T.said === key) return;
   T.said = key;
@@ -248,6 +258,7 @@ function sayTrump(T, big, small) {
   p[T.sayAt].innerHTML = "<b></b><span></span>";
   $("b", p[T.sayAt]).textContent = big;
   $("span", p[T.sayAt]).textContent = small;
+  p[T.sayAt].classList.toggle("last", !!last);
   p[T.sayAt].classList.add("on");
 }
 const trumpKept = T => trumpCount(T.plan.n.filter(Boolean).length, "exercise") + ", " + T.plan.minutes + " minutes";
@@ -286,7 +297,7 @@ function trumpStep(T, dt) {
   } else if (T.state === "done") {
     T.after += dt;
     playTrumpPlan(T.after);
-    if (T.after > 0.12) sayTrump(T, "Trump card activated", "Good luck");
+    if (T.after > 0.12) sayTrump(T, "Trump card activated", "Good luck", true);
     // the shorter workout is drawn behind this page while the words stand still
     if (T.after > 1.25 && !T.drawn) {
       T.drawn = true;
@@ -294,7 +305,7 @@ function trumpStep(T, dt) {
       const iw = $(".iw.trump"),
         r = iw && $(".tron svg", iw) && $(".tron svg", iw).getBoundingClientRect();
       if (iw) iw.classList.add("land");
-      if (r && r.width) T.view.sign = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height * 0.74 };
+      if (r && r.width) T.view.sign = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height * 0.68 };
       return;
     }
     if (T.after > 0.3 + TRUMP_LINGER) {
@@ -380,7 +391,7 @@ function startTrumpDrawing(T) {
 }
 function runTrump(T, W, H) {
   const dpr = window.devicePixelRatio || 1,
-    top = Math.min(dpr, 2.25);
+    top = Math.min(dpr, 2);
   let res = top,
     last = 0,
     sum = 0,

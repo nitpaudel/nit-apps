@@ -30,8 +30,8 @@ let trumpSoundFile = null, // the file as it came
   trumpSoundData = null, // ready to play
   trumpNow = null; // what plays at the moment
 
-function loadTrumpSound() {
-  trumpSoundFile =
+function fetchTrumpSound() {
+  return (trumpSoundFile =
     trumpSoundFile ||
     fetch("sounds/trump.mp3")
       .then(r => (r.ok ? r.arrayBuffer() : null))
@@ -39,8 +39,10 @@ function loadTrumpSound() {
       .then(b => {
         if (!b) trumpSoundFile = null; // no internet: try again next time
         return b;
-      });
-  trumpSoundFile.then(b => {
+      }));
+}
+function loadTrumpSound() {
+  fetchTrumpSound().then(b => {
     if (!b || trumpSoundData) return;
     ensureAudio();
     if (!audioContext) return;
