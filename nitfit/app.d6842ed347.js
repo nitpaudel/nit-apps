@@ -21334,6 +21334,7 @@ if (!trumpOn(s)) return "";
 const now = sesMins(s),
 usual = trumpUsualMinutes(s),
 less = usual > now + 7,
+muscles = [...new Set(s.items.map(it => tagsOf(it.ex)[0]))].filter(m => TRUMP_LOOK[m]),
 line = (cls, part, name, min) =>
 '<div class="tfc-l ' +
 cls +
@@ -21352,13 +21353,15 @@ esc(exerciseKind(s, 0) || "") +
 '" aria-label="Turn the card"><span class="tfc-t">' +
 trumpIcon(1) +
 "Trump card played</span><b>" +
-(less ? usual - now + "<small>min</small> saved" : sets + " sets in " + now + "<small>min</small>") +
+(less ? usual - now + "<small>min</small> saved" : "Done in " + now + "<small>min</small>") +
 "</b><em>" +
-(less ? trumpCount(sets, "set") + " on " : "") +
+trumpCount(sets, "set") +
+", " +
 trumpCount(exercises, "exercise") +
-(less ? "" : " done") +
 "</em>" +
-(less ? '<div class="tfc-g">' + line("now", now / usual, "Today", now) + line("", 1, "Usually", usual) + "</div>" : "") +
+(less
+? '<div class="tfc-g">' + line("now", now / usual, "Today", now) + line("", 1, "Usually", usual) + "</div>"
+: '<div class="tfc-g"><p>' + muscles.slice(0, 4).join(", ") + "</p></div>") +
 '<canvas aria-hidden="true"></canvas></button>'
 );
 }

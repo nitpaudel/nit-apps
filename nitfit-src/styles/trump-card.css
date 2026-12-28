@@ -543,7 +543,12 @@ body.trpon > :not(.trp) {
   font: 400 15px/20px var(--sans);
   color: rgba(255, 255, 255, 0.72);
 }
-/* today against his usual day, as two fine lines */
+/* today against his usual day, as two fine lines. Too few days to compare: the muscles he trained */
+.tfc-g p {
+  margin: 0;
+  font: 500 15px/20px var(--sans);
+  color: color-mix(in srgb, var(--trump-a) 45%, #fff);
+}
 .tfc-g {
   position: absolute;
   z-index: 1;
