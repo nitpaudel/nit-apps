@@ -192,7 +192,7 @@ function renderPage(keepScroll) {
     if (K === "wsum") pg.scrollTop = 0;
     if (K === "wlog" || K === "wsum") {
       updateWorkoutNav();
-      drawTrumpFinish(PAGE.id, K === "wsum");
+      drawTrumpFinish(PAGE.id);
     }
   } else if (!workoutFalling) pg.classList.remove("vup");
   moveBarOutside();

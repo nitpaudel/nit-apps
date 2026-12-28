@@ -382,7 +382,7 @@ function trumpGlassPainter(cv, body) {
       f1("uTh", 0.05);
       f1("uScale", q.scale);
       f1("uSg", toward > 0 ? 1 : -1);
-      f1("uSoft", Math.min(3, Math.log2(1 + 1.4 * soft(trumpDepth(C, q.pos)))));
+      f1("uSoft", q.fine ? 0 : Math.min(3, Math.log2(1 + 1.4 * soft(trumpDepth(C, q.pos)))));
       f1("uX", q.x);
       f1("uCard", q.card);
       f1("uSeed", q.seed);

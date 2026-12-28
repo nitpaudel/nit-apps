@@ -482,3 +482,17 @@ function trumpUsedScene(list, view, clock) {
     );
   return { cam, hit: 0, page: 0, glow: { x: 0, y: 0.03, r: 0.5, k: 0.34 }, sheets, dust: sheets.map(q => q.dust), marks: [], big: null };
 }
+// The card as a small still picture on another page: clear glass, so the colour of that page shows through, brighter edges, and
+// lines that stay fine although they stand five times closer together
+function trumpSmall(scene) {
+  scene.page = 1;
+  scene.sheets.forEach(q => {
+    q.dark = 0.36;
+    q.edge *= 1.5;
+    q.hot *= 1.35;
+    q.dim *= 1.15;
+    q.sheen += 0.5;
+    q.fine = 1;
+  });
+  return scene;
+}

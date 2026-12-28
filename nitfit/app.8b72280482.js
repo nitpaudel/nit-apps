@@ -3117,7 +3117,7 @@ mountWeighIn();
 if (K === "wsum") pg.scrollTop = 0;
 if (K === "wlog" || K === "wsum") {
 updateWorkoutNav();
-drawTrumpFinish(PAGE.id, K === "wsum");
+drawTrumpFinish(PAGE.id);
 }
 } else if (!workoutFalling) pg.classList.remove("vup");
 moveBarOutside();
@@ -19647,6 +19647,18 @@ trumpUsedSheet(u, i, [n > 1 ? (i ? 0.57 : -0.57) : 0, 0, n > 1 ? 0.1 : 0], n > 1
 );
 return { cam, hit: 0, page: 0, glow: { x: 0, y: 0.03, r: 0.5, k: 0.34 }, sheets, dust: sheets.map(q => q.dust), marks: [], big: null };
 }
+function trumpSmall(scene) {
+scene.page = 1;
+scene.sheets.forEach(q => {
+q.dark = 0.36;
+q.edge *= 1.5;
+q.hot *= 1.35;
+q.dim *= 1.15;
+q.sheen += 0.5;
+q.fine = 1;
+});
+return scene;
+}
 const TRUMP_GL = (() => {
 const head = ["#version 300 es", "precision highp float;"],
 eye = [
@@ -20109,7 +20121,7 @@ f1("uRad", q.r);
 f1("uTh", 0.05);
 f1("uScale", q.scale);
 f1("uSg", toward > 0 ? 1 : -1);
-f1("uSoft", Math.min(3, Math.log2(1 + 1.4 * soft(trumpDepth(C, q.pos)))));
+f1("uSoft", q.fine ? 0 : Math.min(3, Math.log2(1 + 1.4 * soft(trumpDepth(C, q.pos)))));
 f1("uX", q.x);
 f1("uCard", q.card);
 f1("uSeed", q.seed);
@@ -20316,7 +20328,7 @@ x.setTransform(1, 0, 0, 1, 0, 0);
 x.globalCompositeOperation = "source-over";
 x.globalAlpha = 1;
 x.clearRect(0, 0, W, H);
-x.imageSmoothingQuality = W < 500 ? "medium" : "low";
+x.imageSmoothingQuality = S.sheets[0] && S.sheets[0].fine ? "high" : "low";
 if (S.page < 1) {
 const gx = W / 2 + S.glow.x * H,
 gy = H * (C.cy - S.glow.y),
@@ -21347,11 +21359,9 @@ name +
 min +
 "<small>min</small></span></div>";
 return (
-'<button class="tfc" data-a="trumpAgain" data-id="' +
-esc(s.id) +
-'" data-work="' +
+'<div class="tfc" data-work="' +
 esc(exerciseKind(s, 0) || "") +
-'" aria-label="Turn the card"><span class="tfc-t">' +
+'"><span class="tfc-t">' +
 trumpIcon(1) +
 "Trump card played</span><b>" +
 (less ? usual - now + "<small>min</small> saved" : "Done in " + now + "<small>min</small>") +
@@ -21363,65 +21373,38 @@ trumpCount(exercises, "exercise") +
 (less
 ? '<div class="tfc-g">' + line("now", now / usual, "Today", now) + line("", 1, "Usually", usual) + "</div>"
 : '<div class="tfc-g"><p>' + muscles.slice(0, 4).join(", ") + "</p></div>") +
-'<canvas aria-hidden="true"></canvas></button>'
+'<canvas aria-hidden="true"></canvas></div>'
 );
 }
-function drawTrumpFinish(id, just) {
+function drawTrumpFinish(id) {
 const box = $("#page .tfc"),
 s = S.sessions[id];
 if (!box || !s || !trumpOn(s)) return;
 const cv = $("canvas", box),
-dots = Math.min(window.devicePixelRatio || 1, 2),
 q = trumpCastOf(s, 0);
 makeTrumpPainter(q.cast, trumpMinutes(s)).then(
 P => {
-const col = trumpColours(box),
-frame = (turn, clock) => {
-if (!cv.isConnected || trumpPage) return false;
-const w = cv.clientWidth,
-h = cv.clientHeight;
-P.colours(col);
-P.size(Math.round(w * dots), Math.round(h * dots));
+if (!cv.isConnected || trumpPage) return;
+const dots = Math.min(window.devicePixelRatio || 1, 3),
+w = Math.round(cv.clientWidth * dots),
+h = Math.round(cv.clientHeight * dots);
+P.colours(trumpColours(box));
+P.size(w * 2, h * 2);
 const W = P.canvas.width,
 H = P.canvas.height,
 view = { W, H, cardY: 0.5, cardH: H * 0.86, sign: { x: 0, y: 0, h: 20 } },
-scene = trumpScene(q.cast, q.times, view, {
-t: 0,
-after: 0,
-clock: 0,
-turn: { at: Array.from({ length: 12 }, () => [turn, 0]) },
-});
-scene.page = 1;
-if (clock > 0.9) trumpWhole(scene, clock - 0.9);
-P.paint(scene, 0);
-cv.width = W;
-cv.height = H;
-cv.getContext("2d").drawImage(P.canvas, 0, 0);
-return true;
-};
-if (!frame(TRUMP_FINISH_TURN, 0)) return;
+turn = { at: Array.from({ length: 12 }, () => [0.12, 0]) };
+P.paint(trumpSmall(trumpScene(q.cast, q.times, view, { t: 0, after: 0, clock: 0, turn })), 0);
+cv.width = w;
+cv.height = h;
+const x = cv.getContext("2d");
+x.imageSmoothingQuality = "high";
+x.drawImage(P.canvas, 0, 0, w, h);
 cv.classList.add("on");
-cv.play = () => {
-const from = performance.now(),
-step = () => {
-const t = (performance.now() - from) / 1000;
-if (frame(TRUMP_FINISH_TURN - 2 * Math.PI * (1 - trumpQuick(0, 1.25, t)), t) && t < 2.1) cv.raf = requestAnimationFrame(step);
-};
-cancelAnimationFrame(cv.raf);
-step();
-};
-if (just) cv.play();
 },
 () => 0
 );
 }
-const TRUMP_FINISH_TURN = 0.12; // a little more from the side than on its own page
-ACT.trumpAgain = el => {
-const cv = $("canvas", el);
-if (!cv || !cv.play) return;
-haptic();
-cv.play();
-};
 const LOWER_BODY = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 function litBodies(s) {
 const lit = {};
