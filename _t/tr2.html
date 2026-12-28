@@ -10,7 +10,7 @@ async function phone(m){
   await new Promise(r=>(f.onload=r));const w=f.contentWindow,d=w.document;const cw=w.console.warn;w.console.warn=(...a)=>{log('WARN '+a.map(x=>x&&x.stack||x).join(' '));cw(...a)};w.addEventListener("error",e=>log("ERR "+m+" "+e.message+" "+e.lineno));w.addEventListener("unhandledrejection",e=>log("REJ "+m+" "+(e.reason&&e.reason.stack||e.reason)));
   for(let i=0;i<600&&!d.querySelector("#main .n4");i++)await zz(100);await zz(300);
   const y=d.createElement("style");y.textContent="::-webkit-scrollbar{display:none}:root{--sat0:47px!important;--sab:34px!important}";d.head.append(y);
-  const E=s=>w.eval(s);if(m[0]=='f')try{Object.defineProperty(w,'devicePixelRatio',{get:()=>3})}catch(e){}
+  const E=s=>w.eval(s);if(P.get('hide'))y.textContent+='.tfc canvas{visibility:hidden}';if(m[0]=='f')try{Object.defineProperty(w,'devicePixelRatio',{get:()=>3})}catch(e){}
   try{
     E("Object.values(S.sessions).forEach(s=>s.items.forEach(it=>delete it.trump))");
     if(m[0]=="n")E("(()=>{const f=addDays(TODAY,-noonOf(TODAY).getDay());const L=Object.values(S.sessions).filter(s=>s.d<TODAY&&s.items.length>2).slice(-2);L.forEach((s,i)=>{s.d=addDays(f,i);s.startTs=new Date(Date.now()+i*1000).toISOString();s.items.forEach(it=>it.trump=30+15*i)})})()");
