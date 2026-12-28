@@ -271,16 +271,16 @@
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -110px;
+  left: -70px;
   right: 0;
   background: linear-gradient(
     90deg,
     color-mix(in srgb, var(--trump-b) 78%, #000),
     var(--trump-b) 55%,
-    color-mix(in srgb, var(--trump-a) 34%, var(--trump-b)) calc(100% - 110px),
+    color-mix(in srgb, var(--trump-a) 34%, var(--trump-b)) calc(100% - 70px),
     transparent
   );
-  transform: translateX(-100%);
+  opacity: 0;
 }
 .trp-hold span {
   position: relative;

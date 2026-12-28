@@ -307,7 +307,13 @@ function trumpStep(T, dt) {
   const sec = T.state === "hold" ? Math.max(1, Math.ceil(TRUMP_HOLD - T.hold)) : "";
   if (sec !== T.sec) $("em", b).textContent = T.sec = sec;
   const f = (T.state === "done" ? 1 : T.hold / TRUMP_HOLD).toFixed(4);
-  if (f !== T.fill) $("i", b).style.transform = "translateX(" + ((T.fill = f) - 1) * 100 + "%)";
+  if (f !== T.fill) {
+    // the light is 70 wider than the button, that is its soft end. The middle of it shows how far he is
+    const i = $("i", b);
+    T.fill = f;
+    i.style.transform = "translateX(" + ((f - 1) * (T.wide = T.wide || b.clientWidth) + 35).toFixed(1) + "px)";
+    i.style.opacity = Math.min(1, f * TRUMP_HOLD * 3).toFixed(2);
+  }
 }
 function finishTrumpHold(T) {
   T.unlisten();
@@ -356,7 +362,8 @@ function startTrumpDrawing(T) {
       T.cv.className = "trp-cv";
       runTrump(T, W, H);
     })
-    .catch(() => {
+    .catch(e => {
+      console.warn("Trump card without its picture:", e);
       // the pictures are not here and there is no internet: the button still works, over a quiet light
       if (trumpPage !== T) return;
       el.classList.add("plain");
