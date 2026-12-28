@@ -21333,7 +21333,7 @@ function trumpFinishHtml(s, sets, exercises) {
 if (!trumpOn(s)) return "";
 const now = sesMins(s),
 usual = trumpUsualMinutes(s),
-less = usual > now + 7,
+less = usual > now + 7 && exercises >= s.items.length,
 muscles = [...new Set(s.items.map(it => tagsOf(it.ex)[0]))].filter(m => TRUMP_LOOK[m]),
 line = (cls, part, name, min) =>
 '<div class="tfc-l ' +

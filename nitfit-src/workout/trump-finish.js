@@ -14,7 +14,8 @@ function trumpFinishHtml(s, sets, exercises) {
   if (!trumpOn(s)) return "";
   const now = sesMins(s),
     usual = trumpUsualMinutes(s),
-    less = usual > now + 7,
+    // minutes only count as saved when he did the plan of the card, not when he left early
+    less = usual > now + 7 && exercises >= s.items.length,
     muscles = [...new Set(s.items.map(it => tagsOf(it.ex)[0]))].filter(m => TRUMP_LOOK[m]),
     line = (cls, part, name, min) =>
       '<div class="tfc-l ' +

@@ -18,7 +18,7 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
     d.querySelectorAll("[data-a=trumpTime]")[1].click();await zz(900);log("45: "+tiles());
     PE(b,"pointerdown",200,770);await zz(3000);log("45, 3 s: "+say());PE(w,"pointerup",200,770);await zz(1800);log("let go: "+say());
     d.querySelectorAll("[data-a=trumpTime]")[2].click();await zz(1100);log("custom: "+tiles());
-    const sc=[...d.querySelectorAll(".trp *")].find(e=>e.scrollHeight>e.clientHeight+60);log("wheel: "+(sc&&sc.className)+" at "+(sc&&sc.scrollTop));
+    const sc=d.querySelector(".trp-sc");log("wheel: "+(sc&&sc.className)+" at "+(sc&&sc.scrollTop));
     if(sc){sc.scrollTop+=4*(+(P.get("row")||44));await zz(900);log("wheel moved: "+tiles())}
     d.title=0;if(P.get("stop")=="wheel"){document.title="DONE";return}
     PE(b,"pointerdown",200,770);await zz(700);log("custom hold: "+say());for(let i=0;i<160&&!E("trumpPage&&trumpPage.state=='done'");i++)await zz(100);PE(w,"pointerup",200,770);await zz(4200);
