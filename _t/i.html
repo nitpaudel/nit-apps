@@ -11,12 +11,16 @@ async function run(steps){
   const y=d.createElement("style");y.textContent="::-webkit-scrollbar{display:none}";d.head.append(y);
   for(const st of steps.split(";")){const i=st.indexOf(":"),c=st.slice(0,i),v=st.slice(i+1);
     try{if(c=="eval"){const r=w.eval(v);if(r!==undefined&&typeof r!="object")log(String(r))}
-      else if(c=="click")d.querySelector(v).click();else if(c=="wait")await zz(+v);else if(c=="scroll")d.querySelector("#page").scrollTop=+v}catch(e){log("ERR "+st+" "+e.message)}
+      else if(c=="click")d.querySelector(v).click();else if(c=="load")for(const u of ["look.css","look.js"]){const x=d.createElement(u.endsWith("js")?"script":"link");if(x.tagName=="LINK"){x.rel="stylesheet";x.href="../_t/"+u}else x.src="../_t/"+u;d.head.append(x);await new Promise(r=>(x.onload=r))}else if(c=="wait")await zz(+v);else if(c=="scroll")d.querySelector("#page").scrollTop=+v}catch(e){log("ERR "+st+" "+e.message)}
     await zz(120)}
 }
 const A='eval:ACT.start({dataset:{day:"legsA"}});wait:700;eval:ACT.goEx({dataset:{i:"0"}});wait:500',W='eval:TAB="workout",PAGE=null,render();wait:500',
 X=(d,i)=>'eval:ACT.start({dataset:{day:"'+d+'"}});wait:700;eval:ACT.goEx({dataset:{i:"'+(i||0)+'"}});wait:600',H=';eval:ACT.iwHist({dataset:{i:"0"}});wait:900',
 SETS={
+ // r60 pictures: A = glass, B = the Trump card
+ A:[X("legsA")+";load:1;eval:tcMenu(2);wait:700",X("chestA",1)+";load:1;eval:tcMenu(2);wait:700",X("legsA")+";load:1;eval:ACT.iwList();wait:1100",X("legsA")+";load:1;eval:ACT.iwPause();wait:700"],
+ B:[X("legsA")+";load:1;eval:tcSheet(30,2);wait:900",X("legsA")+";load:1;eval:tcHold(11);wait:400",X("legsA")+";load:1;eval:tcDust(0.42);wait:700",X("legsA")+";load:1;eval:tcOn(30);wait:400"],
+ C:[X("legsA")+";load:1;eval:tcSign(30);wait:700",X("legsA")+";load:1;eval:tcSheet(20,1);wait:900",X("legsA")+";load:1;eval:tcEmpty();wait:900",X("backA")+";load:1;eval:tcSheet(40,2);wait:900"],
  // r50: s = open cards, t = one switch frozen at five moments (c = from, to), u = Home beside the cards
  s:[W,W+";click:.w7-c[data-i='1'];wait:900",W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900"],
  u:["wait:1200",W,W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900"],

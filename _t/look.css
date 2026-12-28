@@ -1,0 +1,320 @@
+/* Side branch only: the look of the glass menu, the glass sheets and the Trump card, drawn over the real app. Not the app itself */
+:root {
+  --lgx:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.045) 38%, rgba(255, 255, 255, 0.03) 62%, rgba(255, 255, 255, 0.1)),
+    rgba(46, 46, 52, 0.42);
+}
+.lgx,
+#sheet[data-n="iwmenu"],
+#sheet[data-n="iwlist"],
+#sheet[data-n="iwpause"],
+#sheet[data-n="iwdel"],
+#sheet[data-n="trump"] {
+  background: var(--lgx) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(190%) brightness(1.08) !important;
+  backdrop-filter: blur(16px) saturate(190%) brightness(1.08) !important;
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.26) !important;
+}
+/* the rim: light where the light comes from, almost nothing on the other two corners, like a real edge of glass */
+.lgx::before,
+#sheet[data-n="iwmenu"]::before,
+#sheet[data-n="iwlist"]::before,
+#sheet[data-n="iwpause"]::before,
+#sheet[data-n="iwdel"]::before,
+#sheet[data-n="trump"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.62), rgba(255, 255, 255, 0.1) 28%, rgba(255, 255, 255, 0.05) 66%, rgba(255, 255, 255, 0.42));
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* the page behind keeps its colours */
+#scrim.on,
+body:has(#sheet.pz.on) #scrim.on {
+  background: rgba(0, 0, 0, 0.18) !important;
+}
+body.pzgray #scrim.on {
+  background: rgba(0, 0, 0, 0.12) !important;
+  -webkit-backdrop-filter: grayscale(0.45) !important;
+  backdrop-filter: grayscale(0.45) !important;
+}
+/* sheets float a little off the edges */
+#sheet[data-n="iwlist"],
+#sheet[data-n="iwpause"],
+#sheet[data-n="iwdel"],
+#sheet[data-n="trump"] {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  border-radius: 38px;
+  overflow: hidden;
+}
+#sheet[data-n="iwlist"] {
+  height: 640px;
+}
+/* the menu */
+#sheet[data-n="iwmenu"] {
+  width: 262px;
+  border-radius: 32px;
+}
+#sheet[data-n="iwmenu"] .iw-mg {
+  padding: 8px 0;
+}
+#sheet[data-n="iwmenu"] .iw-mr {
+  min-height: 54px;
+  padding: 0 20px;
+  gap: 16px;
+}
+#sheet[data-n="iwmenu"] .iw-mr::before {
+  display: none;
+}
+#sheet[data-n="iwmenu"] .iw-mr svg {
+  color: #fff;
+}
+#sheet[data-n="iwmenu"] .iw-mr b {
+  flex: 1;
+}
+#sheet[data-n="iwmenu"] .iw-mr small {
+  font: 400 15px var(--sans);
+  color: rgba(255, 255, 255, 0.62);
+}
+/* rows and buttons inside glass are glass too: a light film, never a grey block */
+#sheet[data-n="iwlist"] .iw-lr.on {
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.18);
+  border-radius: 24px;
+}
+#sheet[data-n="iwlist"] .iw-lr .okc {
+  background: rgba(255, 255, 255, 0.2);
+  color: #fff;
+}
+#sheet[data-n="iwlist"] .iw-lt {
+  background: rgba(0, 0, 0, 0.34);
+}
+#sheet[data-n="iwlist"] .iw-lr .m span {
+  color: rgba(255, 255, 255, 0.66);
+}
+#sheet[data-n="iwlist"] .iw-sb,
+#sheet[data-n="iwdel"] .iw-sb,
+#sheet[data-n="iwpause"] .iw-sb,
+#sheet[data-n="iwpause"] .gl8 {
+  background: rgba(255, 255, 255, 0.12) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.16) !important;
+}
+#sheet[data-n="iwpause"] .iw-sb.red,
+#sheet[data-n="iwdel"] .iw-sb.red {
+  background: rgba(255, 69, 58, 0.24) !important;
+  color: #ff6a61;
+}
+
+/* the Trump card */
+.tc {
+  display: block;
+  overflow: visible;
+}
+.tc-fan {
+  position: relative;
+  height: 236px;
+}
+.tc-fan > * {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 138px;
+  height: 200px;
+}
+.tc-fan > :nth-child(1) {
+  transform: translateX(-122px) rotate(-7deg);
+}
+.tc-fan > :nth-child(2) {
+  transform: translateX(-16px) rotate(6deg);
+}
+.tc-slot {
+  border-radius: 19px;
+  box-sizing: border-box;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.035);
+}
+.tc-h {
+  text-align: center;
+  font: 600 17px/22px var(--sans);
+  margin: 0;
+}
+.tc-s {
+  text-align: center;
+  font: 400 15px/20px var(--sans);
+  color: rgba(255, 255, 255, 0.66);
+  margin: 2px 0 0;
+}
+.tc-seg.n4-seg {
+  margin: 18px 0 14px !important;
+  height: 40px !important;
+  border-radius: 20px !important;
+  grid-template-columns: repeat(4, 1fr) !important;
+  background: rgba(0, 0, 0, 0.26) !important;
+}
+.tc-seg .n4-th {
+  width: calc((100% - 4px) / 4) !important;
+  border-radius: 18px !important;
+  background: rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.2);
+}
+.tc-seg button {
+  font-size: 15px !important;
+}
+.tc-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.tc-two > div {
+  padding: 13px 16px 14px;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.1);
+}
+.tc-two > div.me {
+  background: color-mix(in srgb, var(--work) 20%, rgba(255, 255, 255, 0.05));
+  box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--work) 55%, transparent);
+}
+.tc-two h4 {
+  margin: 0 0 7px;
+  font: 600 15px/20px var(--sans);
+}
+.tc-two p {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  font: 400 15px/24px var(--sans);
+  color: rgba(255, 255, 255, 0.66);
+}
+.tc-two p b {
+  font: 500 17px/24px var(--iwr);
+  color: #fff;
+}
+.tc-two .me p b {
+  color: var(--work);
+}
+.tc-l {
+  margin: 12px 0 4px;
+}
+.tc-l > div {
+  display: flex;
+  align-items: center;
+  height: 40px;
+  font: 400 16px/20px var(--sans);
+}
+.tc-l > div + div {
+  border-top: 0.5px solid rgba(255, 255, 255, 0.1);
+}
+.tc-l b {
+  flex: 1;
+  font-weight: 500;
+}
+.tc-l span {
+  color: rgba(255, 255, 255, 0.66);
+}
+.tc-l .no {
+  opacity: 0.38;
+}
+.tc-l i {
+  font-style: normal;
+  color: rgba(255, 255, 255, 0.42);
+  margin-right: 6px;
+}
+.tc-hold {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+  color: #fff;
+}
+.tc-hold .big {
+  position: absolute;
+  left: 50%;
+  top: 190px;
+  width: 248px;
+  height: 360px;
+  margin-left: -124px;
+}
+.tc-hold .big svg {
+  width: 100%;
+  height: 100%;
+}
+.tc-hold .halo {
+  position: absolute;
+  left: 50%;
+  top: 370px;
+  width: 520px;
+  height: 520px;
+  margin: -260px;
+  border-radius: 50%;
+}
+.tc-hold .w {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 596px;
+  text-align: center;
+}
+.tc-hold .w b {
+  display: block;
+  font: 600 22px/28px var(--sans);
+}
+.tc-hold .w span {
+  display: block;
+  margin-top: 4px;
+  font: 400 16px/22px var(--sans);
+  color: rgba(255, 255, 255, 0.62);
+}
+.tc-hold canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+}
+.tc-em {
+  position: absolute;
+  left: 50%;
+  top: 214px;
+  width: 260px;
+  height: 260px;
+  margin-left: -130px;
+}
+.tc-go {
+  position: absolute;
+  left: 50%;
+  top: 700px;
+  transform: translateX(-50%);
+  height: 50px;
+  padding: 0 34px;
+  border-radius: 25px;
+  font: 600 17px var(--sans);
+  color: #fff;
+}
+/* the sign that it is on: a small pane of glass with the seal, top of every workout page and on the day card */
+.tc-on {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 40px;
+  padding: 0 16px 0 7px;
+  border-radius: 20px;
+  font: 600 15px/1 var(--sans);
+  color: #fff;
+}
+.tc-on svg {
+  width: 28px;
+  height: 28px;
+}
