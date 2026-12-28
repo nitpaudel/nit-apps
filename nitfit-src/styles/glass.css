@@ -123,7 +123,7 @@ body.pzgray #scrim.on {
 /* SPEED: this one covers most of the page, so nothing is blurred live behind it: a more solid glass */
 #sheet.gls[data-n="iwlist"] {
   background:
-    linear-gradient(165deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.05)), rgba(30, 30, 34, 0.94) !important;
+    linear-gradient(165deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.05)), #212125 !important;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   max-height: min(78%, 640px);
