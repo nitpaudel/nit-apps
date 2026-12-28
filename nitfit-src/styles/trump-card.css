@@ -494,7 +494,10 @@ body.trpon > :not(.trp) {
 /* The page of a finished workout: the card he played, and the time it saved him. Drawn by workout/trump-finish.js */
 .tfc {
   position: relative;
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
   overflow: hidden;
   width: 100%;
   height: 188px;
@@ -571,9 +574,9 @@ body.trpon > :not(.trp) {
 }
 .tfc canvas {
   position: absolute;
-  right: -34px;
+  right: 0;
   top: 0;
-  width: 218px;
+  width: 166px;
   height: 188px;
   opacity: 0;
   transition: opacity 0.3s ease;

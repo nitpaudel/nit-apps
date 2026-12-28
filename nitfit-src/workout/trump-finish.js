@@ -14,7 +14,7 @@ function trumpFinishHtml(s, sets, exercises) {
   if (!trumpOn(s)) return "";
   const now = sesMins(s),
     usual = trumpUsualMinutes(s),
-    less = usual > now + 2,
+    less = usual > now + 7,
     line = (cls, part, name, min) =>
       '<div class="tfc-l ' +
       cls +
@@ -33,11 +33,11 @@ function trumpFinishHtml(s, sets, exercises) {
     '" aria-label="Turn the card"><span class="tfc-t">' +
     trumpIcon(1) +
     "Trump card played</span><b>" +
-    (less ? usual - now + "<small>min</small> saved" : now + "<small>min</small>, all in") +
+    (less ? usual - now + "<small>min</small> saved" : sets + " sets in " + now + "<small>min</small>") +
     "</b><em>" +
-    trumpCount(sets, "set") +
-    " on " +
+    (less ? trumpCount(sets, "set") + " on " : "") +
     trumpCount(exercises, "exercise") +
+    (less ? "" : " done") +
     "</em>" +
     (less ? '<div class="tfc-g">' + line("now", now / usual, "Today", now) + line("", 1, "Usually", usual) + "</div>" : "") +
     '<canvas aria-hidden="true"></canvas></button>'
@@ -63,7 +63,7 @@ function drawTrumpFinish(id, just) {
           P.size(Math.round(w * dots), Math.round(h * dots));
           const W = P.canvas.width,
             H = P.canvas.height,
-            view = { W, H, cardY: 0.52, cardH: H * 1.16, sign: { x: 0, y: 0, h: 20 } },
+            view = { W, H, cardY: 0.5, cardH: H * 0.86, sign: { x: 0, y: 0, h: 20 } },
             scene = trumpScene(q.cast, q.times, view, {
               t: 0,
               after: 0,
