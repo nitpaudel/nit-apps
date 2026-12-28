@@ -1,0 +1,30 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="margin:0;background:#222;overflow:hidden">
+<div id=wrap></div><pre id=o style="position:fixed;left:410px;top:0;color:#ff0;font:15px monospace;margin:8px"></pre>
+<script>
+// Side branch only: a real press with real time in one phone, nothing stopped. Checks the log, the plan, the cards and the time a picture takes
+const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent.includes(s)||(o.textContent+=s+"\n"));
+(async()=>{
+  const f=document.createElement("iframe");f.style.cssText="border:0;width:390px;height:844px";f.src=(P.get("b")||"../nitfit/")+"index.html?dev&demo=1&tsec=9";wrap.append(f);await new Promise(r=>(f.onload=r));
+  const w=f.contentWindow,d=w.document,E=s=>w.eval(s);w.addEventListener("error",e=>log("ERR "+e.message+" "+e.lineno));w.addEventListener("unhandledrejection",e=>log("REJ "+(e.reason&&e.reason.stack||e.reason)));
+  for(let i=0;i<600&&!d.querySelector("#main .n4");i++)await zz(100);await zz(300);
+  const frames=async ms=>{const t=[];let on=true,l=0;const g=n=>{if(l)t.push(n-l);l=n;on&&w.requestAnimationFrame(g)};w.requestAnimationFrame(g);await zz(ms);on=false;t.sort((a,b)=>a-b);return "avg "+(t.reduce((a,b)=>a+b,0)/t.length).toFixed(1)+" ms, 95% "+t[t.length*.95|0].toFixed(1)+", worst "+t[t.length-1].toFixed(1)+", pictures "+t.length};
+  try{
+    E("window.__ev=[];const __a=addEvent;addEvent=(t,p)=>{__ev.push(t);return __a(t,p)}");
+    if(E("typeof trumpScene")=="function"){
+      E("window.__chk=()=>{let bad=0,n=0;const has=v=>typeof v=='number'?!isFinite(v):v&&typeof v=='object'?Object.values(v).some(has):false;for(const dk of DAY_KEYS)for(const len of [1,2,3,99])for(const cut of [0,1,2,3]){const it=PLAN_DAYS(dk).slice(0,len).map((x,i)=>({ex:x.ex,left:3,n:cut==0?3:cut==1?(i%2?0:2):cut==2?(i?0:3):(i>2?0:1)}));const c=trumpCast(it),T=trumpTimes(c,30);trumpSoundPlan(c,T).forEach(q=>{if(!isFinite(q.t)||!TRUMP_SOUNDS[q.name])bad++});for(let t=0;t<=30;t+=.37){n++;if(has(trumpScene(c,T,{W:780,H:1688,cardY:.38,cardH:690,sign:{x:200,y:140,h:20}},t,0,t,1)))bad++}for(let e=.02;e<3.8;e+=.1){n++;if(has(trumpScene(c,T,{W:780,H:1688,cardY:.38,cardH:690,sign:{x:200,y:140,h:20}},30,e,31,1)))bad++}}return n+' moments, broken '+bad}");
+      E("window.PLAN_DAYS=dk=>(S.plan&&S.plan[dk]&&S.plan[dk].items)||PROGRAM[dk].items");
+      try{log("story: "+E("__chk()"))}catch(e){log("story ERR "+e.message)}
+    }
+    E('ACT.start({dataset:{day:"chestA"}})');await zz(1200);E('ACT.goEx({dataset:{i:"0"}})');await zz(700);
+    const items=()=>E("JSON.stringify(activeSession().items)"),left=()=>E("trumpCardsLeft(activeSession().d)"),a=items();E("__ev.length=0");
+    d.querySelector(".iw-mn").click();await zz(900);log("menu open: "+!!d.querySelector('[data-a=iwTrump]'));d.querySelector("[data-a=iwTrump]").click();await zz(2500);
+    log("resting: "+await frames(1500));
+    const b=d.querySelector(".trp-hold"),dn=()=>b.dispatchEvent(new w.PointerEvent("pointerdown",{bubbles:true,cancelable:true})),up=()=>w.dispatchEvent(new w.PointerEvent("pointerup"));
+    dn();log("held 4 s: "+await frames(4000));up();await zz(200);log("let go says: "+(d.querySelector(".trp-say p.on")||{}).innerText);await zz(3500);
+    log("after letting go: plan same "+(items()==a)+", cards "+left()+", saved steps "+E("__ev.length")+", page back "+(w.getComputedStyle(d.querySelector(".trp-time")).opacity=="1"));
+    dn();log("held to the end: "+await frames(9000));log("the ending: "+await frames(4600));
+    log("after the end: exercises "+JSON.parse(a).length+" to "+E("activeSession().items.length")+", cards "+left()+", saved steps "+E("__ev.join()")+", page gone "+!d.querySelector(".trp")+", sign "+!!d.querySelector(".tron"));
+    E("openTrumpPage()");await zz(1500);log("open again: "+d.querySelector(".trp-top p").textContent);E("ACT.trumpClose()");await zz(600);log("closed: "+!d.querySelector(".trp"));
+  }catch(e){log("ERR "+e.stack)}
+  document.title="DONE"})();
+</script>

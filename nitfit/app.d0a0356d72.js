@@ -21210,11 +21210,11 @@ cardH: v.cardH * res * small,
 cardY: v.cardY - (T.state === "done" ? 0 : (T.up * 52) / v.H),
 sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
 };
-let S = null;
-if (!T.play && !T.on) S = trumpUsedScene(T.gone, big, T.clock);
-else S = trumpScene(T.cast, T.times, big, T.hold, T.after, T.clock, T.play && T.left > 1, T.play && T.gone[0]);
-if (T.whole > 0) trumpWhole(S, T.clock - T.whole);
-T.painter.paint(S, T.clock);
+let scene = null;
+if (!T.play && !T.on) scene = trumpUsedScene(T.gone, big, T.clock);
+else scene = trumpScene(T.cast, T.times, big, T.hold, T.after, T.clock, T.play && T.left > 1, T.play && T.gone[0]);
+if (T.whole > 0) trumpWhole(scene, T.clock - T.whole);
+T.painter.paint(scene, T.clock);
 }
 const LOWER_BODY = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 function litBodies(s) {
