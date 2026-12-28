@@ -1,0 +1,34 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="margin:0;background:#222;overflow:hidden">
+<div id=wrap></div><pre id=o style="position:fixed;left:410px;top:0;color:#ff0;font:15px monospace;margin:8px;white-space:pre-wrap"></pre>
+<script>
+// Side branch only: the same real presses in two builds with a slowed down processor. ?b=<build folder>&x=<how many times slower>&w=<ms between opening the menu and the tap>
+const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n"),X=+(P.get("x")||4);
+(async()=>{
+  const f=document.createElement("iframe");f.style.cssText="border:0;width:393px;height:852px";f.src=(P.get("b")||"../nitfit/")+"index.html?dev&demo=1&tsec=9";wrap.append(f);await new Promise(r=>(f.onload=r));
+  const w=f.contentWindow,d=w.document,E=s=>w.eval(s),N=()=>w.performance.now();
+  w.addEventListener("error",e=>log("ERR "+e.message+" "+e.lineno));w.addEventListener("unhandledrejection",e=>log("REJ "+(e.reason&&e.reason.stack||e.reason)));
+  for(let i=0;i<600&&!d.querySelector("#main .n4");i++)await zz(100);await zz(300);
+  try{Object.defineProperty(w,"devicePixelRatio",{get:()=>3})}catch(e){}
+  try{
+    log(E("APP_VERSION")+", processor "+X+" times slower");
+    E('ACT.start({dataset:{day:"'+(P.get("d")||"chestA")+'"}})');await zz(1200);E('ACT.goEx({dataset:{i:"0"}})');await zz(4000);
+    // everything the app does costs X times as much from here on
+    const slow=fn=>function(...a){const t=performance.now(),r=fn.apply(this,a),c=performance.now()-t,e=performance.now()+c*(X-1);while(performance.now()<e);return r};
+    const raf=w.requestAnimationFrame.bind(w),st=w.setTimeout.bind(w);w.requestAnimationFrame=g=>raf(slow(g));w.setTimeout=(g,ms,...a)=>st(typeof g=="function"?slow(g):g,ms,...a);
+    w.__log=[];w.__snd=[];w.__fr=[];
+    E("(()=>{const s=trumpScene;trumpScene=function(){const r=s.apply(this,arguments);window.__last=r;__log.push([performance.now(),r]);if(__log.length>3)__log.shift();return r};const q=AudioBufferSourceNode.prototype.start;AudioBufferSourceNode.prototype.start=function(when){const c=this.context;__snd.push([performance.now()+Math.max(0,(when||0)-c.currentTime)*1000,c.state]);return q.apply(this,arguments)}})()");
+    const tick=(on,ms)=>new Promise(r=>{const t0=N();const g=()=>{const v=on();if(v||N()-t0>ms)return r(v?N()-t0:-1);raf(g)};raf(g)});
+    const frames=()=>{const t=[];let on=true,l=0;const g=n=>{const z=performance.now();if(l)t.push(z-l);l=z;on&&raf(g)};raf(g);return()=>{on=false;t.sort((a,b)=>a-b);return t.length?"middle "+t[t.length>>1].toFixed(0)+" ms, 95% "+t[t.length*.95|0].toFixed(0)+", slowest "+t[t.length-1].toFixed(0)+" ("+t.length+" pictures)":"none"}};
+    d.querySelector(".iw-mn").click();await zz(+(P.get("w")||900));
+    const c0=slow(()=>d.querySelector("[data-a=iwTrump]").click()),t0=N();c0();
+    const seen=await tick(()=>{const el=d.querySelector(".trp"),cv=el&&el.querySelector("canvas");return cv&&w.__last&&+w.getComputedStyle(el).opacity*+w.getComputedStyle(cv).opacity>.5},15000);
+    log("tap to the card on the screen: "+(N()-t0).toFixed(0)+" ms");
+    await zz(3500);let fr=frames();await zz(1500);log("resting:      "+fr());
+    const b=d.querySelector(".trp-hold"),dn=slow(()=>b.dispatchEvent(new w.PointerEvent("pointerdown",{bubbles:true,cancelable:true}))),up=slow(()=>w.dispatchEvent(new w.PointerEvent("pointerup")));
+    const snap=S=>S.sheets.filter(s=>s.card!==undefined&&s.z<8).map(s=>[...s.pos,...(s.rm||[s.yaw,s.hw])]).sort((a,b)=>a[0]-b[0]).flat().concat(S.cam.eye),move=(a,b)=>a.length!=b.length||a.some((v,i)=>Math.abs(v-b[i])>.035);
+    w.__p={s:0,p:0,n:0};E("(()=>{const s=trumpScene;trumpScene=function(){const t=performance.now(),r=s.apply(this,arguments);__p.s+=performance.now()-t;return r};const P=trumpPage.painter,q=P.paint;P.paint=function(){const t=performance.now();q.apply(this,arguments);__p.p+=performance.now()-t;__p.n++}})()");
+    const burn=()=>{const t=performance.now();let z=0;for(let i=0;i<2e6;i++)z+=Math.sqrt(i);return performance.now()-t};
+    for(let r=0;r<(+(P.get("r")||3));r++){dn();let L="";const T0=N();while(N()-T0<11000){const p=w.__p;p.s=p.p=p.n=0;await zz(1000);L+=(p.p/p.n).toFixed(0)+"+"+(p.s/p.n).toFixed(1)+"/"+p.n+"b"+burn().toFixed(0)+" "}up();log("hold "+r+": "+L);await zz(2500)}
+  }catch(e){log("ERR "+e.stack)}
+  document.title="DONE"})();
+</script>
