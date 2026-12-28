@@ -20508,7 +20508,7 @@ x.lineWidth = 3.4 * k * s.scale;
 x.strokeStyle = rgb(mix(c0.b, c0.a, 0.5), 0.2 * light);
 x.stroke();
 x.lineWidth = 1.05 * k * Math.max(0.4, s.scale);
-const tall = x.createLinearGradient(0, near[3][1], 0, near[near.length - 4][1]),
+const tall = x.createLinearGradient(0, Math.min(...near.map(p => p[1])), 0, Math.max(...near.map(p => p[1]))),
 edge = mix(c0.a, c0.w, 0.5);
 tall.addColorStop(0, rgb(edge, light));
 tall.addColorStop(0.55, rgb(edge, 0.45 * light));
