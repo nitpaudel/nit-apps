@@ -21121,8 +21121,16 @@ st = $(".trp-stage", el).getBoundingClientRect(),
 W = el.clientWidth,
 H = el.clientHeight,
 cards = T.play ? 1 : T.on ? 1 : T.used.length,
-h = Math.min(st.height * (T.play ? 0.9 : 0.86), W * (cards > 1 ? 0.6 : 0.99));
-T.view = { W, H, cardH: h, cardY: (st.top + st.height * (T.play ? 0.53 : 0.5)) / H, sign: { x: W / 2, y: H * 0.1, h: 15 } };
+room = st.height + (T.play ? 118 : 0), // the switch stands lower while the wheel is away
+h = Math.min(T.play ? room * 0.7 : room * 0.86, W * (cards > 1 ? 0.6 : 0.99));
+T.view = {
+W,
+H,
+cardH: h,
+cardY: (st.top + room * (T.play ? 0.41 : 0.5)) / H,
+wheel: { k: Math.min(1, (st.height * 0.86) / h), y: (room * 0.41 - st.height * 0.5) / H },
+sign: { x: W / 2, y: H * 0.1, h: 15 },
+};
 const day = noonOf(T.s.d).getDay();
 T.gone = T.used.map((s, n) => {
 const tint = document.createElement("i");
@@ -21203,13 +21211,13 @@ if (!T.painter) return;
 const wheel = T.isCustom && T.state === "rest" && !T.hold ? 1 : 0;
 T.up = Math.abs(wheel - (T.up || 0)) < 0.002 ? wheel : T.up + (wheel - T.up) * 0.16;
 const v = T.view,
-small = T.state === "done" ? 1 : 1 - 0.22 * T.up,
+small = T.state === "done" ? 1 : 1 - (1 - v.wheel.k) * T.up,
 res = T.cv.width / v.W,
 big = {
 W: v.W * res,
 H: v.H * res,
 cardH: v.cardH * res * small,
-cardY: v.cardY - (T.state === "done" ? 0 : (T.up * 52) / v.H),
+cardY: v.cardY - (T.state === "done" ? 0 : T.up * v.wheel.y),
 sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
 };
 let scene = null;
