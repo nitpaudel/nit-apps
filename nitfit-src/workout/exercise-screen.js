@@ -374,9 +374,10 @@ function workoutHtml() {
   const s = activeSession();
   openExercise = pickOpenExercise(s);
   preloadPictures(s);
+  warmTrumpFiles();
   const P = pauseOf(s),
     sc = exerciseScore(s);
-  let h = '<div class="iw' + (trumpOn(s) ? ' trump"><div class="trl"><i></i><i></i><i></i><i></i></div>' : '">');
+  let h = '<div class="iw' + (trumpOn(s) ? " trump" : "") + '">';
   h +=
     '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' +
     Math.round(sc * 100) +

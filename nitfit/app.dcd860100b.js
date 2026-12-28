@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.78";
+const APP_VERSION = "15.79";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -15693,9 +15693,10 @@ function workoutHtml() {
 const s = activeSession();
 openExercise = pickOpenExercise(s);
 preloadPictures(s);
+warmTrumpFiles();
 const P = pauseOf(s),
 sc = exerciseScore(s);
-let h = '<div class="iw' + (trumpOn(s) ? ' trump"><div class="trl"><i></i><i></i><i></i><i></i></div>' : '">');
+let h = '<div class="iw' + (trumpOn(s) ? " trump" : "") + '">';
 h +=
 '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' +
 Math.round(sc * 100) +
@@ -19218,6 +19219,7 @@ const trumpEase = (a, b, x) => {
 const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
 return t * t * t * (t * (6 * t - 15) + 10);
 };
+const trumpQuick = (a, b, x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, (x - a) / (b - a))), 3);
 const trumpMix = (a, b, k) => (a.length ? a.map((v, i) => v * (1 - k) + b[i] * k) : a * (1 - k) + b * k);
 const TRUMP_LOOK = {
 Chest: [0, 238, 266, 241, 250, 276, 215, 352, 276, 198],
@@ -19246,27 +19248,26 @@ const TRUMP_BASE = [
 [298, 715, 345],
 [299, 700, 345],
 ];
+const TRUMP_HALF = 0.27; // half the width of the blade in front
+const TRUMP_LINGER = 1.05; // the last words stay this long before the card flies to its place
+const TRUMP_ALL = 10,
+TRUMP_KEPT = 11,
+TRUMP_ALL_BACK = 12,
+TRUMP_KEPT_BACK = 13;
 function trumpCast(items) {
 const seen = {},
 votes = [0, 0, 0, 0],
+on = (tags, side) => tags.filter(m => BODY_VIEWS[side ? "back" : "front"].includes(m)).map((m, i) => [m, i ? (i > 1 ? 0.25 : 0.4) : 1]),
 ex = items.map(it => {
 const tags = tagsOf(it.ex).filter(m => TRUMP_LOOK[m]),
 L = TRUMP_LOOK[tags[0]];
-if (!L) return { id: it.ex, side: -1, at: null, m: [], n: it.n, left: it.left };
+if (!L) return { id: it.ex, side: -1, at: null, m: [], other: [], n: it.n, left: it.left };
 const views = (L.length - 1) / 3,
 k = (seen[tags[0]] = (seen[tags[0]] || 0) + 1) - 1,
 v = 1 + (k % views) * 3,
-at = [L[v], L[v + 1], L[v + 2] * (k >= views ? 0.86 : 1)],
-name = L[0] ? "back" : "front";
+at = [L[v], L[v + 1], L[v + 2] * (k >= views ? 0.86 : 1)];
 votes[L[0] + (["Quads", "Adductors", "Glutes", "Hamstrings", "Calves"].includes(tags[0]) ? 2 : 0)] += it.n;
-return {
-id: it.ex,
-side: L[0],
-at,
-n: it.n,
-left: it.left,
-m: tags.filter(m => BODY_VIEWS[name].includes(m)).map((m, i) => [m, i ? (i > 1 ? 0.25 : 0.4) : 1]),
-};
+return { id: it.ex, side: L[0], at, n: it.n, left: it.left, m: on(tags, L[0]), other: on(tags, 1 - L[0]) };
 }),
 b = votes.indexOf(Math.max(...votes));
 ex.forEach(e => {
@@ -19275,19 +19276,30 @@ e.side = b % 2;
 e.at = TRUMP_BASE[b];
 }
 });
-return { ex, side: b % 2, base: TRUMP_BASE[b], keep: ex.map((e, i) => i).filter(i => ex[i].n) };
+const side = b % 2,
+base = TRUMP_BASE[b],
+sum = (list, s) => {
+const m = {};
+list.forEach(e => (e.side === s ? e.m : e.other).forEach(([k, v]) => (m[k] = Math.max(m[k] || 0, e.side === s ? v : v * 0.7))));
+return { side: s, m: Object.entries(m) };
+},
+kept = ex.filter(e => e.n),
+masks = ex.slice(0, 10).map(e => ({ side: e.side, m: e.m }));
+masks[TRUMP_ALL] = sum(ex, side);
+masks[TRUMP_KEPT] = sum(kept, side);
+masks[TRUMP_ALL_BACK] = sum(ex, 1 - side);
+masks[TRUMP_KEPT_BACK] = sum(kept, 1 - side);
+return { ex, side, base, behind: [598 - base[0], base[1], base[2]], masks, keep: ex.map((e, i) => i).filter(i => ex[i].n) };
 }
 function trumpUsedCast(items) {
-const c = trumpCast(items.map(it => ({ ex: it.ex, n: it.n || 1, left: 1 }))),
-m = {};
-c.ex.forEach(e => e.side === c.side && e.m.forEach(([k, v]) => (m[k] = Math.max(m[k] || 0, v))));
-return { side: c.side, at: c.base, m: Object.entries(m) };
+const c = trumpCast(items.map(it => ({ ex: it.ex, n: it.n || 1, left: 1 })));
+return { side: c.side, at: c.base, m: c.masks[TRUMP_KEPT].m };
 }
 function trumpTimes(cast, hold) {
 const N = cast.ex.length,
-open = Math.min(2.4, Math.max(1.1, hold * 0.085)),
-close = Math.min(3, Math.max(1.35, hold * 0.105)),
-from = open,
+open = Math.min(1.25, Math.max(0.85, hold * 0.05)),
+close = Math.min(2.6, Math.max(1.35, hold * 0.095)),
+from = open * 0.9,
 to = hold - close * 0.86,
 w = cast.ex.map(e => (e.n ? 1 : 0.86)),
 all = w.reduce((a, v) => a + v, 0),
@@ -19306,9 +19318,8 @@ if (t <= T.at[0]) return { w: 0, i: 0, p: 0 };
 for (let i = 0; i < N; i++)
 if (t < T.at[i + 1]) {
 const d = T.at[i + 1] - T.at[i],
-p = (t - T.at[i]) / d,
-turn = Math.min(0.6, 0.95 / d);
-return { w: i + (i < N - 1 ? 0.05 * p + 0.95 * trumpEase(1 - turn, 1, p) : 0), i, p };
+p = (t - T.at[i]) / d;
+return { w: i + (i < N - 1 ? trumpEase(1 - Math.min(0.6, 0.9 / d), 1, p) : 0), i, p };
 }
 return { w: N - 1, i: N - 1, p: 1 };
 }
@@ -19319,7 +19330,6 @@ long = Math.min(1.9, 1.08 + Math.max(0, d - 0.78) * 0.5);
 return Math.min(1, Math.max(0, (t - from) / long));
 }
 const TRUMP_TILT = [0.2, -0.13, 0.3, 0.05, -0.25, 0.15, 0.35, -0.1, 0.2, -0.18, 0.12, -0.22];
-const TRUMP_LINGER = 1.5; // the words stay this long before the card flies to its place
 function trumpEye(eye, at, F, cy, focus, ap) {
 const f = at.map((v, i) => v - eye[i]),
 l = Math.hypot(...f);
@@ -19337,63 +19347,98 @@ const d = trumpSub(p, c.eye),
 z = Math.max(0.001, trumpDot(d, c.f));
 return [(trumpDot(d, c.r) / z) * c.F + W / 2, (-trumpDot(d, c.u) / z) * c.F + c.cy * H];
 }
-function trumpScene(cast, T, view, t, after, clock, two, used) {
+function trumpTurn(side, tip) {
+const c = Math.cos(side),
+s = Math.sin(side),
+a = Math.cos(tip || 0),
+b = Math.sin(tip || 0);
+return [c, b * s, -a * s, 0, a, b, s, -b * c, a * c];
+}
+const trumpApply = (m, p) => [
+m[0] * p[0] + m[3] * p[1] + m[6] * p[2],
+m[1] * p[0] + m[4] * p[1] + m[7] * p[2],
+m[2] * p[0] + m[5] * p[1] + m[8] * p[2],
+];
+const trumpNewTurn = () => ({ want: [0, 0], speed: [0, 0], at: Array.from({ length: 12 }, () => [0, 0]), held: false });
+function trumpTurnStep(t, dt, home) {
+const s = Math.min(dt, 0.05);
+if (!t.held) {
+const half = Math.round((t.want[0] + t.speed[0] * 0.16) / Math.PI) * Math.PI,
+goal = [home ? Math.round(t.want[0] / (2 * Math.PI)) * 2 * Math.PI : half, 0],
+k = home ? 90 : 26;
+[0, 1].forEach(i => {
+t.speed[i] += ((goal[i] - t.want[i]) * k - t.speed[i] * 2 * Math.sqrt(k) * 0.82) * s;
+t.want[i] += t.speed[i] * s;
+});
+if (Math.abs(t.want[0]) > 2 * Math.PI) {
+const r = Math.trunc(t.want[0] / (2 * Math.PI)) * 2 * Math.PI;
+t.want[0] -= r;
+t.at.forEach(a => (a[0] -= r));
+}
+}
+t.at.forEach((a, i) => {
+const far = Math.abs(i - 5.5) / 5.5,
+k = 1 - Math.exp(-s * (home ? 60 : 34 - 21 * far));
+a[0] += (t.want[0] - a[0]) * k;
+a[1] += (t.want[1] - a[1]) * k;
+});
+}
+function trumpScene(cast, T, view, m) {
 const { W, H } = view,
+{ t, after, clock } = m,
 { ex, keep, base } = cast,
 N = T.N,
 K = keep.length,
 hold = T.hold,
 e = after > 0 ? after : t - hold, // seconds around the moment it locks
-o = T.open / 1.15,
+o = T.open,
 c = T.close / 1.5,
 S = trumpStep01,
 E = trumpEase,
 L = TRUMP_LINGER,
+bk = m.back == null ? 1 : m.back,
+fall = i => (bk >= 1 ? 1 : 1 - E(0, 0.72, 1 - bk - (0.28 * (N - 1 - i)) / Math.max(1, N - 1))),
+all = bk >= 1 ? 1 : 1 - E(0, 0.92, 1 - bk),
 { w, p } = trumpWalk(T, t),
-eo = E(0.08 * o, 1.4 * o, t),
-ec = E(hold - 1.6 * c, hold + 0.05, t + Math.max(0, after)),
+eo = (0.45 * trumpQuick(0, o, t) + 0.55 * E(0, o, t)) * all,
+ec = E(hold - 1.6 * c, hold + 0.05, t + Math.max(0, after)) * all,
 hit = S(-0.085, 0.03, e) * Math.exp(-Math.max(0, e - 0.03) * 4.5),
+touch = t > 0 && bk >= 1 ? Math.exp(-t * 6) * Math.min(1, t * 30) : 0,
 fl = 0.05 * Math.sin(clock * 0.8),
-push = 0.13 * S(0, 0.5, p) * (1 - S(0.62, 1, p)) * S(0.2, 1, t / T.open),
-Fw = Math.min(2.083 * W, 0.985 * H),
-zc = -3.1;
+push = 0.12 * S(0, 0.55, p) * (1 - S(0.62, 1, p)) * S(0.2, 1, t / o) * all,
+Fw = Math.min(2.083 * W, 0.985 * H);
 let eye = [-1.25 + fl, 0.28 + 0.4 * fl, -3.55],
 at = [0, 0, 0],
 F = (view.cardH * 3.774) / 1.4,
 cy = view.cardY,
-ap = 0.006,
 fo = 3.68;
-const to = (e2, a2, F2, cy2, ap2, fo2, k) => {
+const to = (e2, a2, F2, cy2, fo2, k) => {
 eye = trumpMix(eye, e2, k);
 at = trumpMix(at, a2, k);
 F = trumpMix(F, F2, k);
 cy = trumpMix(cy, cy2, k);
-ap = trumpMix(ap, ap2, k);
 fo = trumpMix(fo, fo2, k);
 };
 to(
-[-0.34 + 0.16 * Math.sin(w * 0.9) + 0.03 * Math.sin(clock * 0.6), 0.16 + 0.08 * Math.sin(w * 0.6 + 1), -2.24 + push],
+[-0.3 + 0.12 * Math.sin(w * 0.9) + 0.02 * Math.sin(clock * 0.6), 0.12 + 0.05 * Math.sin(w * 0.6 + 1), -2.24 + push],
 [0, 0.03, 0.12],
 Fw,
 0.43,
-0.018,
 2.26 - push,
 eo
 );
-to([-0.3 * (1 - E(-0.5, 0.5, e)), 0.02, zc], [0, 0.02, 0], Math.min(2.211 * W, 1.05 * H), 0.42, 0.003, 3.08, ec);
-const cam = trumpEye(eye, at, F, cy, fo, ap),
+to([-0.3 * (1 - E(-0.5, 0.5, e)), 0.02, -3.1], [0, 0.02, 0], Math.min(2.211 * W, 1.05 * H), 0.42, 3.08, ec);
+const cam = trumpEye(eye, at, F, cy, fo, 0.006 * (1 - Math.max(eo, ec))),
 on = eo * (1 - ec),
 out = {
 cam,
 hit,
-page: S(1.08 + L, 1.72 + L, e), // the real workout page comes through
-glow: { x: 0.05 * on, y: 0.03 + 0.09 * on, r: 0.46 - 0.06 * on, k: 0.44 + 0.12 * hit + 0.08 * on },
+page: S(1.08 + L, 1.62 + L, e), // the real workout page comes through
+glow: { x: 0.05 * on, y: 0.03 + 0.09 * on, r: 0.46 - 0.06 * on, k: 0.44 + 0.2 * hit + 0.08 * on + 0.22 * touch },
 sheets: [],
 dust: [],
-lines: null,
+marks: [],
 big: null,
-border:
-E(0.5, 0.95, e) * (1 + 0.9 * Math.exp(-Math.max(0, e - 0.95) * 3)) * (1 - 0.72 * S(1.2, 2.2, e)) * (1 - S(1.5 + L, 2.2 + L, e)),
 };
 const i0 = Math.floor(w),
 j0 = Math.min(N - 1, i0 + 1),
@@ -19403,35 +19448,31 @@ B = ex[j0],
 far = Math.min(1, Math.hypot(A.at[0] - B.at[0], A.at[1] - B.at[1]) / 300),
 crop = trumpMix(A.at, B.at, S(0, 1, f));
 crop[2] *= 1 - 0.16 * far * Math.sin(Math.PI * S(0, 1, f));
-const look = trumpMix(trumpMix(base, crop, E(0.1 * o, 1.4 * o, t)), base, ec),
+const look = trumpMix(trumpMix(base, crop, Math.min(1, eo * 1.04)), base, ec),
 Z = 1.55,
-r = (Z - eye[2]) / -eye[2],
+face = -0.025, // the front of the glass
+r = (Z - eye[2]) / (face - eye[2]),
 G = [eye[0] * (1 - r), eye[1] * (1 - r), Z],
-lit = (i, side) =>
-ex.map((q, n) => {
-if (q.side !== side) return 0;
-if (n === i) return q.n ? 1 : 1 - Math.min(1, Math.max(0, (trumpGone(T, n, t) - 0.12) / 0.55));
-return n < i && q.n ? 0.34 : 0;
-}),
+lit = n => (ex[n].n ? 1 : 1 - Math.min(1, Math.max(0, (trumpGone(T, n, t) - 0.12) / 0.55))),
 last = S(T.at[N] - 0.05, T.at[N] + 0.4 * c, t),
-kept = ex.map(q => (q.side === cast.side && q.n ? 1 : 0)),
-all = ex.map(q => (q.side === cast.side ? 1 : 0)),
-ga = S(0.2 * o, 1.25 * o, t) * (1 - E(-0.85 * c, -0.15 * c, e)),
-back = 1.1; // the glass makes what lies behind it a little larger
+ga = S(0.12, 0.95, eo) * (1 - E(-0.85 * c, -0.15 * c, e));
 if (ga > 0.004) {
+const turning = Math.sin(Math.PI * S(0, 1, f));
 out.big = {
 pos: G,
 scale: r,
-crop: [look[0], look[1], look[2] * back],
+crop: look,
 sides: last > 0 ? [ex[N - 1].side, cast.side] : [A.side, B.side],
-w: last > 0 ? [lit(N - 1, ex[N - 1].side), kept] : [lit(i0, A.side), lit(j0, B.side)],
+ch: last > 0 ? [N - 1, TRUMP_KEPT] : [i0, j0],
+lit: last > 0 ? [lit(N - 1), 1] : [lit(i0), lit(j0)],
 mix: last > 0 ? last : S(0.25, 0.75, f),
-a: ga,
+a: ga * (1 - 0.35 * turning * (last > 0 ? 0 : 1)),
 };
 ex.forEach((q, n) => {
-if (q.n) return;
+if (q.n || bk < 1) return;
 const g = Math.min(1, Math.max(0, trumpGone(T, n, t) * 1.04 - 0.04));
-if (g > 0 && g < 1) out.dust.push({ i: n, big: 1, pos: G, yaw: 0, scale: r / back, gone: g, a: 0.85 * ga, wind: [-0.25, 0.5, -0.4] });
+if (g > 0 && g < 1)
+out.dust.push({ key: n, big: 1, ch: n, pos: G, rm: trumpTurn(0), scale: r, gone: g, a: 0.85 * ga, wind: [-0.25, 0.5, -0.4] });
 });
 }
 const row = q => {
@@ -19446,23 +19487,31 @@ yaw: -s * 1.06 * k * (1 + 0.02 * Math.min(a, 4)),
 hw: TRUMP_HALF * (1 - k) + 0.105 * k,
 };
 },
-fly = E(1.02 + L, 1.78 + L, e),
-gs = 1 - (1 - view.sign.h / ((1.4 * cam.F) / trumpDepth(cam, [0, 0, 0]))) * fly,
+fly = E(1.02 + L, 1.68 + L, e),
 z0 = trumpDepth(cam, [0, 0, 0]),
+gs = 1 - (1 - view.sign.h / ((1.4 * cam.F) / z0)) * fly,
 gp = [((view.sign.x - W / 2) / cam.F) * z0 * fly, (0.02 - ((view.sign.y - cy * H) / cam.F) * z0) * fly, 0],
-al = 1 - S(1.66 + L, 1.86 + L, e),
+al = 1 - S(1.56 + L, 1.74 + L, e),
 Q = Math.PI / 2,
-slow = Math.min(0.09, 0.45 / N) * o;
+slow = Math.min(0.05, 0.3 / N) * o,
+turn = x => {
+if (e > 0) return [2 * Math.PI * E(0.16 + 0.1 * Math.abs(x), 1.42 + 0.12 * Math.abs(x), e), 0];
+if (!m.turn || eo >= 0.98) return [0, 0];
+const q = m.turn.at[Math.max(0, Math.min(11, Math.round((x + 0.5) * 11)))];
+return [q[0] * (1 - eo), q[1] * (1 - eo)];
+};
 ex.forEach((q, i) => {
 const d = i - w,
-gone = q.n ? 0 : trumpGone(T, i, t);
+down = fall(i),
+gone = q.n ? 0 : trumpGone(T, i, t) * (bk < 1 ? Math.min(1, down * 1.05) : 1);
 if (gone >= 1) return;
 const tilt = TRUMP_TILT[i % 12],
 xc = -0.5 + (i + 0.5) / N,
 home = [xc, 0, -0.03 * tilt],
-R = row(gone > 0 ? Math.max(d, -0.6) : d),
-k = E(0.08 * o + slow * i, 0.7 * o + slow * i, t),
-st = E(0.1 * o, 1.35 * o, t);
+R = row(gone > 0 && bk >= 1 ? Math.max(d, -0.6) : d),
+quick = trumpQuick(slow * i, 0.72 * o + slow * i, t),
+k = (0.4 * quick + 0.6 * E(slow * i, 0.72 * o + slow * i, t)) * down,
+st = E(0, o, t) * down;
 let hw = 0.5 / N - 0.0009,
 yaw = k < 0.5 ? tilt * (1 - 2 * k) - Q * 2 * k : Q * (2 - 2 * k) + R.yaw * (2 * k - 1),
 pos = trumpMix(home, [R.x, 0, R.z], st),
@@ -19470,11 +19519,11 @@ own = k >= 0.5, // it has turned: now it shows its own muscle
 x = xc,
 kk = 0,
 a = 1 - S(6.5, 7.8, Math.abs(d)) * st;
-hw += ((gone > 0 && d < 0 ? TRUMP_HALF : R.hw) - hw) * st;
+hw += ((gone > 0 && d < 0 && bk >= 1 ? TRUMP_HALF : R.hw) - hw) * st;
 if (q.n && t > hold - 2 * c) {
 const j = keep.indexOf(i),
 land = -0.12 * c * (K - 1 - j) * Math.min(1, 5 / K);
-kk = E(land - c, land, e);
+kk = E(land - c, land, e) * down;
 x = kk < 0.5 ? x : -0.5 + (j + 0.5) / K;
 yaw = kk < 0.5 ? yaw + (-Q - yaw) * 2 * kk : Q * (2 - 2 * kk);
 if (kk >= 0.5) own = false;
@@ -19485,133 +19534,104 @@ a = Math.max(a, S(0.05, 0.4, kk));
 }
 const near = Math.exp(-d * d * 4) * st * (1 - kk),
 whole = Math.min(1, 1 - st + kk),
-fin = kk * (t > hold - 2 * c ? 1 : 0);
+fin = kk * (t > hold - 2 * c ? 1 : 0),
+g = turn(own ? 0 : x),
+G3 = trumpTurn(g[0], g[1]),
+z3 = trumpApply(G3, [Math.sin(yaw), 0, Math.cos(yaw)]),
+put = trumpApply(G3, pos),
+behind = !own && Math.abs(g[0]) > 0.02 && trumpDot(trumpSub(put, eye), z3) < 0,
+done = fin > 0.5;
 out.sheets.push({
-i0: i,
-z: trumpDepth(cam, pos),
-pos: pos.map((v, n) => v * gs + gp[n]),
-yaw,
+key: i,
+i,
+z: trumpDepth(cam, put),
+pos: put.map((v, n) => v * gs + gp[n]),
+rm: g[0] || g[1] ? trumpMul(G3, trumpTurn(yaw)) : trumpTurn(yaw),
 hw,
 r: 0.014 + 0.02 * (1 - whole),
 scale: gs,
 seed: i * 0.137,
 a: a * al,
-side: own ? q.side : cast.side,
-crop: own ? q.at : base,
-w: own ? ex.map((_, n) => (n === i ? 1 : 0)) : fin > 0 ? kept : all,
+side: own ? q.side : behind ? 1 - cast.side : cast.side,
+crop: own ? q.at : behind ? cast.behind : base,
+flip: behind ? -1 : 1,
+ch: own ? i : done ? (behind ? TRUMP_KEPT_BACK : TRUMP_KEPT) : behind ? TRUMP_ALL_BACK : TRUMP_ALL,
 card: own ? 0 : 1,
 x: own ? 0 : x,
 mag: own ? 1 : 0.95 * (1 - kk) + kk,
 turn: own ? 0 : Math.tan(Math.max(-1, Math.min(1, yaw))) * 0.08 * (1 - kk),
-lit: 0.55 + 0.45 * whole + 0.75 * near,
-hot: 1.95 + 0.5 * kk + 1.2 * hit,
-dim: 1.5 * whole + 1.2 * near + 0.35 + 0.9 * fin,
-edge: 1.05 + 0.5 * near + 0.5 * hit,
-dark: 0.55 + 0.25 * near,
+hot: (1.95 + 0.5 * kk + 1.2 * hit) * (0.55 + 0.45 * whole + 0.75 * near),
+dim: 1.35 * whole + 0.82 * near + 0.3 + 0.5 * fin,
+edge: 1.05 + 0.5 * near + 0.5 * hit + 0.35 * touch,
+dark: 0.6 + 0.25 * near,
 gone,
-flash: 0.5 * hit,
+flash: 0.5 * hit + 0.05 * touch,
+sheen: 0.35 * whole,
 });
-if (gone > 0)
-out.dust.push({ i, big: 0, pos: out.sheets[out.sheets.length - 1].pos, yaw, scale: 1, gone, a: 1.25 * a, wind: [-0.3, 0.62, -0.26] });
-});
-if (two && eo < 0.9)
-for (let j = 0; j < 5; j++) {
-const yaw = 0.34,
-dx = -0.4 + 0.2 * j,
-q = [0.6 + 0.5 * eo + dx * Math.cos(yaw), 0.12, 0.95 + 0.6 * eo - dx * Math.sin(yaw)];
-out.sheets.push({
-z: trumpDepth(cam, q) + 1,
-pos: q,
-yaw,
-hw: 0.0991,
-r: 0.014,
-scale: 1,
-seed: j * 0.21,
-a: 1 - S(0.2, 0.85, eo),
-side: cast.side,
-crop: base,
-w: all,
-card: 1,
-x: dx,
-mag: 1,
-turn: 0,
-lit: 0.6,
-hot: 1.5,
-dim: 0.8,
-edge: 0.7,
-dark: 0.8,
-gone: 0,
-flash: 0,
-});
+if (gone > 0) {
+const s = out.sheets[out.sheets.length - 1];
+out.dust.push({ key: i, big: 0, ch: i, pos: s.pos, rm: s.rm, scale: 1, gone, a: 1.25 * a, wind: [-0.3, 0.62, -0.26] });
 }
-if (used && eo < 0.9) {
-const q = trumpUsedSheet(used, [0.6 + 0.5 * eo, 0.12, 0.95 + 0.6 * eo], 0.34, clock, 1 - S(0.2, 0.85, eo));
-q.z = 9;
-out.sheets.push(q);
-out.dust.push(q.dust);
-}
+});
+const mark = Math.max(1 - S(0, 0.16, eo), S(-0.25, 0, e)) * al * (t > hold / 2 && bk >= 1 ? S(-0.25, 0, e) : 1);
+if (mark > 0.004)
+[0, 1].forEach(part => {
+const g = turn(part ? 0.5 : -0.5),
+G3 = trumpTurn(g[0], g[1]),
+n = trumpApply(G3, [0, 0, 1]),
+behind = Math.abs(g[0]) > 0.02 && trumpDot(trumpSub([0, 0, 0], eye), n) < 0,
+q = trumpApply(G3, [0, 0, behind ? 0.03 : -0.03]);
+out.marks.push({ part, flip: behind ? -1 : 1, rm: G3, pos: q.map((v, i) => v * gs + gp[i]), scale: gs, a: mark });
+});
 out.sheets.sort((a, b) => b.z - a.z);
-const run = Math.min(1, Math.max(0, (e - 0.03) / 0.8)),
-off = 1 - S(0.95 + L, 1.2 + L, e);
-if (run > 0 && off > 0 && fly < 0.02) {
-const list = [];
-for (let j = 0; j <= K; j++) {
-const x = Math.max(-0.455, Math.min(0.455, -0.5 + j / K));
-[-1, 1].forEach(s => {
-const p0 = trumpOnScreen(cam, W, H, [x, s * 0.7, 0]),
-ox = Math.abs(trumpOnScreen(cam, W, H, [0.455, s * 0.7, 0])[0] - W / 2),
-y1 = s > 0 ? -6 : H + 6;
-list.push({ x0: p0[0], y0: p0[1], y1, bow: (p0[0] - W / 2) * ((W / 2 - W * 0.006) / ox - 1) });
-});
-}
-out.lines = { list, head: 1.12 * E(0, 1, run), k: off * (1 - 0.35 * run) * (1 - 0.72 * S(0.9, 1.6, e)) };
-}
-out.mark = t < hold / 2 ? 1 - S(0, 0.25, t) : S(-0.25, 0, e) * al;
-out.markAt = [gp[0], gp[1], -0.03 * gs];
-out.markScale = gs;
 return out;
 }
+const trumpMul = (a, b) => [0, 3, 6].flatMap(i => trumpApply(a, [b[i], b[i + 1], b[i + 2]]));
 function trumpWhole(scene, t) {
 if (t > 1.2) return scene;
-scene.glow.k += 0.3 * trumpStep01(0, 0.1, t) * Math.exp(-3.2 * t);
+scene.glow.k += 0.22 * trumpStep01(0, 0.08, t) * Math.exp(-3.6 * t);
 scene.sheets.forEach(q => {
-if (q.i0 == null || !q.card) return;
-const d = (t - 0.04 - 0.42 * (q.x + 0.5)) / (t < 0.04 + 0.42 * (q.x + 0.5) ? 0.06 : 0.2),
+if (!q.card) return;
+const from = 0.03 + 0.34 * (q.x + 0.5),
+d = (t - from) / (t < from ? 0.05 : 0.2),
 k = Math.exp(-d * d);
-q.flash += 0.42 * k;
-q.edge += 0.9 * k;
-q.hot += 1.1 * k;
+q.flash += 0.3 * k;
+q.edge += 0.8 * k;
+q.hot += 0.9 * k;
 });
 return scene;
 }
-function trumpUsedSheet(used, pos, yaw, clock, a) {
-const rest = 0.47 - 0.34 * used.back + 0.012 * Math.sin(clock * 0.55 + used.k),
-gone = rest * trumpEase(0.35, 2.4, clock);
+function trumpUsedSheet(used, i, pos, yaw, clock) {
+const rest = 0.47 - 0.34 * used.back + 0.012 * Math.sin(clock * 0.55 + i),
+gone = rest * trumpEase(0.1, 1.5, clock),
+rm = trumpTurn(yaw);
 return {
-i0: used.k,
+key: "used" + i,
+i: -1,
 pos,
-yaw,
+rm,
 hw: 0.5,
 r: 0.11,
 scale: 1,
-seed: used.k * 0.31,
-a,
+seed: i * 0.31,
+a: 1,
 side: used.side,
 crop: used.at,
-w: Array.from({ length: 12 }, (_, i) => (i === used.k ? 1 : 0)),
+flip: 1,
+ch: i,
 card: 0,
 x: 0,
 mag: 1,
 turn: 0,
-lit: 1,
 hot: 2.4,
 dim: 1.3,
 edge: 1.15,
 dark: 0.8,
 gone,
 flash: 0,
+sheen: 0.35,
 col: used.col,
-dust: { i: used.k, used, big: 0, pos, yaw, scale: 1, gone, a: 1.2 * a, wind: [-0.24, 0.5, -0.26], col: used.col },
+dust: { key: "used" + i, used, big: 0, ch: i, pos, rm, scale: 1, gone, a: 1.2, wind: [-0.24, 0.5, -0.26], col: used.col },
 };
 }
 function trumpUsedScene(list, view, clock) {
@@ -19619,22 +19639,10 @@ const n = list.length,
 fl = 0.05 * Math.sin(clock * 0.8),
 cam = trumpEye([-0.5 + fl, 0.24 + 0.4 * fl, -4.6], [0, 0, 0], (view.cardH * 4.63) / 1.4, view.cardY, 4.6, 0.004),
 sheets = list.map((u, i) =>
-trumpUsedSheet(u, [n > 1 ? (i ? 0.57 : -0.57) : 0, 0, n > 1 ? 0.1 : 0], n > 1 ? (i ? 0.24 : -0.24) : 0.1, clock - 0.25 * i, 1)
+trumpUsedSheet(u, i, [n > 1 ? (i ? 0.57 : -0.57) : 0, 0, n > 1 ? 0.1 : 0], n > 1 ? (i ? 0.24 : -0.24) : 0.1, clock - 0.2 * i)
 );
-return {
-cam,
-hit: 0,
-page: 0,
-glow: { x: 0, y: 0.03, r: 0.5, k: 0.34 },
-sheets,
-dust: sheets.map(q => q.dust),
-lines: null,
-big: null,
-border: 0,
-mark: 0,
-};
+return { cam, hit: 0, page: 0, glow: { x: 0, y: 0.03, r: 0.5, k: 0.34 }, sheets, dust: sheets.map(q => q.dust), marks: [], big: null };
 }
-const TRUMP_HALF = 0.27; // half the width of the blade in front
 const TRUMP_GL = (() => {
 const head = ["#version 300 es", "precision highp float;"],
 eye = [
@@ -19644,96 +19652,82 @@ eye = [
 colour = [
 "uniform vec3 uA,uB,uC,uW;",
 "float ss(float a,float b,float x){return smoothstep(a,b,x);}",
-"vec3 tone(vec3 c){return pow(1.-exp(-max(c,0.)*1.38),vec3(.94));}",
+"vec3 tone(vec3 c){return 1.-exp(c*-1.44);}",
 ],
 body = [
-"uniform sampler2D uL0,uL1,uM0,uM1,uM2;",
-"vec2 lod(vec2 uv){vec2 p=uv*vec2(2000.,4096.);vec2 a=dFdx(p),b=dFdy(p);return vec2(max(0.,.5*log2(max(dot(a,a),dot(b,b)))-.45),0.);}",
-"float ln(sampler2D t,vec2 uv,float soft){float l=lod(uv).x;",
-" if(soft<1.2)return textureLod(t,uv,l).r*1.28*(.92+.10*min(l,1.5))+textureLod(t,uv,l+3.2).r*.16;",
-" if(soft<2.6)return (textureLod(t,uv,l+.75).r+textureLod(t,uv+vec2(.7,.35)*fwidth(uv),l+.75).r)*.62+textureLod(t,uv,l+3.2).r*.18;",
-" float m=l+log2(soft*.75);vec2 q=vec2(length(dFdx(uv)),length(dFdy(uv)))*soft*.62;",
-" return 1.62*(.28*textureLod(t,uv,m).r+.18*(textureLod(t,uv+q*vec2(1.,.4),m).r+textureLod(t,uv+q*vec2(-.4,1.),m).r+textureLod(t,uv+q*vec2(-1.,-.4),m).r+textureLod(t,uv+q*vec2(.4,-1.),m).r));}",
-"float lit(vec2 uv,vec4 a,vec4 b,vec4 c){return min(1.,dot(a,texture(uM0,uv))+dot(b,texture(uM1,uv))+dot(c,texture(uM2,uv)));}",
-"vec3 calm(float l,float k){l=min(pow(min(l,1.35),.80)*1.10,1.35);return mix(uC,mix(uW,vec3(.86,.88,.96),.35)*.95,.70)*k*(.10*l+.62*pow(l,1.5));}",
-"vec3 hot(float l,float k){l=pow(min(l,1.35),.80)*1.10;float q=ss(.08,.58,l),w=ss(.62,1.08,l)*.55;return (mix(uB*.85,uA,q)*(1.-w)+w*uW)*(l*.30+1.15*pow(l,1.6))*k;}",
-"vec3 flesh(sampler2D t,vec2 b,vec3 cr,vec4 wa,vec4 wb,vec4 wc,float h,float d,float soft){",
-" vec2 uv=vec2(cr.x+b.x*cr.z,cr.y-b.y*cr.z)/vec2(600.,1229.);float l=ln(t,uv,soft);",
-" if(l<.004||uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return vec3(0.);float m=lit(uv,wa,wb,wc);return calm(l,d)*(1.-m)+hot(l,h)*m;}",
+"uniform vec3 uCalm;",
+"vec3 flesh(sampler2D t,vec2 uv,float m,float h,float d,float soft){",
+" float l=min(texture(t,uv,soft).r*1.26+texture(t,uv,3.4).r*.16,1.35);",
+" float q=ss(.05,.47,l),w=ss(.55,1.03,l)*.55;",
+" return uCalm*(l*(.67+.155*l)*d*(1.-m))+(mix(uB*.85,uA,q)*(1.-w)+uW*w)*(l*(1.3+.37*l)*h*m);}",
+"float inside(vec2 uv){vec2 a=step(abs(uv-.5),vec2(.5));return a.x*a.y;}",
 ],
-join = (...a) => head.concat(...a).join("\n"),
-flat = join("in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}");
+join = (...a) => head.concat(...a).join("\n");
 return {
 glass: [
 join(eye, [
-"in vec2 a;uniform vec3 uPos;uniform mat3 uRm;uniform float uHw,uHh,uEx,uSg,uTh,uScale,uSide;out vec3 L;out vec3 V;",
-"void main(){vec3 l=uSide==0.?vec3(a.x*(uHw+uEx),a.y*(uHh+uEx),-uSg*uTh*.5):vec3(uSide*uHw,a.y*uHh,a.x*uTh*.5);",
-" L=l;vec3 w=uPos+uRm*(l*uScale);V=(w-uEye)*uRm;gl_Position=clip(w);}",
+"in vec2 a;uniform vec3 uPos;uniform mat3 uRm;uniform float uHw,uHh,uSg,uTh,uScale,uSide,uX,uMag,uTurn,uFlip;uniform vec3 uCrop;out vec3 L;out vec3 V;out vec2 B;",
+"void main(){vec3 l=uSide==0.?vec3(a.x*uHw,a.y*uHh,-uSg*uTh*.5):vec3(uSide*uHw,a.y*uHh,a.x*uTh*.5);L=l;",
+" B=vec2(uCrop.x+(uX+l.x*uMag+uTurn)*uFlip*uCrop.z,uCrop.y-l.y*uCrop.z)/vec2(600.,1229.);",
+" vec3 w=uPos+uRm*(l*uScale);V=(w-uEye)*uRm;gl_Position=clip(w);}",
 ]),
 join(colour, body, [
-"in vec3 L;in vec3 V;out vec4 o;uniform sampler2D uN,uT;",
-"uniform float uHw,uHh,uRad,uTh,uSide,uSg,uSoft,uScale,uF,uX,uCard,uSeed,uLit,uHot,uDim,uEdge,uDark,uAl,uGone,uLa,uFlash,uMag,uTurn,uYaw,uBack,uMark;",
-"uniform vec3 uCrop;uniform vec4 uW0,uW1,uW2;",
+"in vec3 L;in vec3 V;in vec2 B;out vec4 o;uniform sampler2D uL,uN,uM0;uniform vec4 uCh;",
+"uniform float uHw,uHh,uRad,uTh,uSide,uScale,uX,uCard,uSeed,uHot,uDim,uEdge,uDark,uAl,uGone,uFlash,uLook,uSheen,uSoft;uniform vec2 uLd;",
 "float sd(vec2 p,vec2 h,float q){vec2 d=abs(p)-h+q;return length(max(d,0.))+min(max(d.x,d.y),0.)-q;}",
-"vec2 gr(vec2 p,vec2 h,float q){vec2 d=abs(p)-h+q;vec2 g=(d.x>0.&&d.y>0.)?normalize(d):(d.x>d.y?vec2(1,0):vec2(0,1));return g*sign(p);}",
-"float D(vec2 p){float d=sd(p,vec2(uHw,uHh),uRad);if(uCard>.5)d=max(d,sd(p+vec2(uX,0.),vec2(.5,.7),.11));return d;}",
-"vec2 GR(vec2 p){float d=sd(p,vec2(uHw,uHh),uRad);if(uCard>.5&&sd(p+vec2(uX,0.),vec2(.5,.7),.11)>d)return gr(p+vec2(uX,0.),vec2(.5,.7),.11);return gr(p,vec2(uHw,uHh),uRad);}",
-"void put(vec3 c,float a){o=vec4(tone(c),a);}",
+"float D(vec2 p){float d=sd(p,vec2(uHw,uHh),uRad);return uCard>.5?max(d,sd(p+vec2(uX,0.),vec2(.5,.7),.11)):d;}",
+"float bell(float x){x=x*x;return 1./(1.+x*(1.+x*.7));}",
 "void main(){",
-" vec3 ry=V/abs(V.z);float dist=length(V),pxl=max(length(dFdx(L.xy)),length(dFdy(L.xy))),su=uSoft*dist/uF/uScale;",
-" vec3 Wh=mix(uA,uW,.55),Wl=mix(uB,uA,.45);vec2 ld=vec2(cos(uLa),sin(uLa));",
 " float K=uGone*1.5-.18;",
-" if(uSide!=0.){float e=smoothstep(0.,pxl*1.2+su,uHh-uRad-abs(L.y)),x=abs(L.z)/(uTh*.5);",
-"  float h=exp(-pow((1.-x)*uTh*.5/(.0016+su+pxl*.6),2.))*.0016/(.0016+su),f=.45+.55*exp(-pow((L.y-.25)/.45,2.));",
-"  vec3 c=(mix(uB,uA,.35)*(.10+.16*x*x)*f+Wh*h*.75*f)*uEdge+uA*uFlash*.6;float k=1.;if(uGone>0.)k=ss(0.,.03,(uHh-L.y)/(2.*uHh)-K);",
-"  put(c*e*uAl*k,.55*uAl*e*k);return;}",
-" vec2 q=L.xy;float d=D(q),px=fwidth(d)*.75+su*1.1+1e-5;vec2 st=ry.xy*uTh;float dl=length(st);if(dl>.10)st*=.10/dl;float d2=D(q+st);",
-" float in1=smoothstep(px,-px,d),in2=smoothstep(px,-px,d2);if(max(in1,in2)<.003){o=vec4(0.);return;}",
-" vec2 g=GR(q);float ax=max(0.,dot(g,ld)),bx=max(0.,-dot(g,ld)),sp=exp(-pow(dot(q-ld*.8*vec2(uHw,uHh),vec2(-ld.y,ld.x))/.34,2.));",
-" float LG=.10+.85*pow(ax,2.4)*(.25+1.35*sp)+.42*bx*bx*bx+.9*uFlash;",
+" if(uSide!=0.){float x=abs(L.z)/(uTh*.5),f=.45+.55*bell((L.y-.25)/.55),k=uGone>0.?ss(0.,.03,(uHh-L.y)/(2.*uHh)-K):1.;",
+"  vec3 c=(mix(uB,uA,.35)*(.10+.16*x*x)*f+mix(uA,uW,.55)*ss(.86,1.,x)*.5*f)*uEdge+uA*uFlash*.6;k*=step(abs(L.y),uHh-(uCard>.5&&abs(uX+uSide*uHw)>.49?.11:uRad));",
+"  o=vec4(tone(c)*uAl*k,.55*uAl*k);return;}",
+" vec2 q=L.xy,st=V.xy/abs(V.z)*uTh;float dl=length(st);if(dl>.10)st*=.10/dl;",
+" float d=D(q),d2=D(q+st),px=fwidth(d)*.8+1e-5,i1=ss(px,-px,d),i2=ss(px,-px,d2);if(i1+i2<.004){o=vec4(0.);return;}",
+" vec2 g=normalize(q/vec2(uHw,uHh)*vec2(uHh,uHw)*vec2(.55,1.)+1e-4);float ax=dot(g,uLd),LG=.13+.95*max(0.,ax)*max(0.,ax)*(.55+.45*q.y/uHh)+.34*max(0.,-ax)*max(0.,-ax)+.9*uFlash;",
 " float kp=1.,ed=0.;if(uGone>0.){float gn=fract(sin(dot(floor(q*430.),vec2(12.9898,78.233)))*43758.5453);",
 "  float e=texture(uN,q*.72+vec2(.5+uSeed,.5)).r*.10+(uHh-q.y)/(2.*uHh)*.72+(q.x+uHw)/(2.*uHw)*.28-K;",
-"  kp=ss(0.,.17,e-(gn-.15)*.13);ed=exp(-pow((e-.03)/.055,2.))*min(1.,uGone*4.)*step(.80,gn)*1.5;}",
-"#define HR(x,off,ww) (exp(-pow(((x)+off)/sqrt(ww*ww+su*su+pxl*pxl*.35),2.))*ww/sqrt(ww*ww+su*su))",
-" float hair=HR(d,.0016,.0017)*in1,hair2=HR(d,.0125,.0016)*in1,bev=ss(-.05*min(1.,uHw/.2)-su,0.,d)*in1;",
-" vec3 E=vec3(0.);if(max(d,d2)>-.03-4.*(su+pxl)-dl){E=Wl*HR(d2,.0016,.0017)*(.35+.65*LG)*.55*uEdge*kp;",
-" for(int i=1;i<5;i++){float t=float(i)/5.;E+=mix(uB,uA,.75-.5*t)*HR(D(q+st*t),.0016,.0017)*LG*.23*uEdge*kp;}}",
-" float wall=in2*(1.-in1)+in1*(1.-in2);E+=mix(uB,uA,.4)*wall*(.05+.10*LG)*uEdge*kp;",
-" float k=ss(-.055,0.,d);vec2 b=q-g*k*k*.03;float u=clamp(q.x/uHw,-1.,1.);b.x=uX+q.x*uMag-uHw*(1.-step(1.,uMag))*.10*pow(abs(u),5.)*sign(u)+uTurn;",
-" vec3 I=vec3(0.);if(in1>.003&&uDim>0.)I=uBack>.5?flesh(uL1,b,uCrop,uW0,uW1,uW2,uHot*uLit,uDim,uSoft):flesh(uL0,b,uCrop,uW0,uW1,uW2,uHot*uLit,uDim,uSoft);",
-" if(uMark>0.)I+=vec3(.95)*texture(uT,vec2(q.x+uX+.5,.5-q.y/1.4)).r*uMark;",
-" E+=I*in1*kp;",
-" float sh=ss(.32,0.,abs(q.x*.8+q.y*.5-.20-uYaw*1.1))*.5+ss(.045,0.,abs(q.x*.8+q.y*.5+.24-uYaw*1.1))*.3;",
-" E+=(mix(uB,vec3(1.),.35)*(.020+.050*sh+.014*ss(-.7,.7,q.y))*in1*.55+mix(uB,uA,.5)*bev*bev*(.03+.30*LG)*uEdge*.8+Wh*(hair*(.15+1.25*LG)+hair2*LG*.22)*uEdge)*kp;",
-" E+=mix(uA,uW,.35)*ed*in1*.60+mix(uB,uA,.7)*uFlash*in1*(.05+.25*bev);",
-" float ink=exp(-pow((d+.008)/.006,2.))*in1,al=1.-(1.-in1*uDark)*(1.-ink*.27)*(1.-wall*.35);put(E*uAl,al*uAl*kp);}",
+"  kp=ss(0.,.17,e-(gn-.15)*.13);ed=bell((e-.03)/.05)*min(1.,uGone*4.)*step(.80,gn)*1.5;}",
+" float w=max(.0017,px*.9),hair=bell((d+.0016)/w)*i1*(.0017/w),hair2=bell((d+.0125)/w)*i1*(.0016/w),back=bell((d2+.0016)/w)*i2*(.0017/w);",
+" float bev=ss(-.05*min(1.,uHw/.2),0.,d)*i1,wall=i2*(1.-i1)+i1*(1.-i2);",
+" vec3 E=mix(uB,uA,.45)*(back*(.26+.46*LG)+wall*(.05+.17*LG))*uEdge;",
+" float u=q.x/uHw,m=dot(uCh,texture(uM0,B));vec2 b=B;b.x-=.0045*u*u*u*u*u;",
+" E+=flesh(uL,b,min(1.,m),uHot,uDim,uSoft)*(i1*inside(b));",
+" float sx=q.x+uX*uCard,s1=sx*.8+q.y*.5-.20-uLook,s2=sx*.8+q.y*.5+.24-uLook;",
+" E+=mix(uB,vec3(1.),.35)*((.022+.05*bell(s1/.16)+.03*bell(s2/.03))*(1.+uSheen*3.)*i1*.55)+mix(uB,uA,.5)*(bev*bev*(.03+.28*LG)*uEdge*.8);",
+" E+=mix(uA,uW,.55)*((hair*(.16+1.25*LG)+hair2*LG*.22)*uEdge);",
+" E=E*kp+mix(uA,uW,.35)*(ed*i1*.60)+mix(uB,uA,.7)*(uFlash*i1*(.05+.25*bev));",
+" float al=1.-(1.-i1*uDark)*(1.-wall*.35);o=vec4(tone(E)*uAl,al*uAl*kp);}",
 ]),
 ],
 mark: [
 join(eye, [
-"in vec2 a;uniform vec3 uPos;uniform float uScale;out vec2 q;void main(){q=a*vec2(.5,.7);gl_Position=clip(uPos+vec3(q*uScale,0.));}",
+"in vec2 a;uniform vec3 uPos;uniform mat3 uRm;uniform float uScale,uFlip,uPart;out vec2 q;",
+"void main(){vec2 p=vec2(-.40,.61)+a*vec2(.10,.05);q=(p*vec2(1.,-1.)/1.)+vec2(.5,.7);q.y/=1.4;if(uPart>.5)p=-p;p.x*=uFlip;",
+" gl_Position=clip(uPos+uRm*vec3(p*uScale,0.));}",
 ]),
-join([
-"in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl;void main(){float t=texture(uT,vec2(q.x+.5,.5-q.y/1.4)).r*.85*uAl;o=vec4(vec3(t),t);}",
-]),
+join(["in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl;void main(){float t=texture(uT,q).r*.85*uAl;o=vec4(vec3(t),t);}"]),
 ],
 big: [
 join(eye, [
-"in vec2 a;uniform vec3 uPos;uniform float uScale;out vec2 q;void main(){q=a*vec2(.80,1.30);gl_Position=clip(uPos+vec3(q*uScale,0.));}",
+"in vec2 a;uniform vec3 uPos,uCrop;uniform float uScale;out vec2 q;out vec2 B;",
+"void main(){q=a*vec2(.80,1.30);B=vec2(uCrop.x+q.x*uCrop.z,uCrop.y-q.y*uCrop.z)/vec2(600.,1229.);gl_Position=clip(uPos+vec3(q*uScale,0.));}",
 ]),
 join(colour, body, [
-"in vec2 q;out vec4 o;uniform vec3 uCrop;uniform vec4 uW0,uW1,uW2,uV0,uV1,uV2;uniform float uBk0,uBk1,uMix,uAl,uSoft;",
-"vec3 half_(float bk,vec4 a,vec4 b,vec4 c){return bk>.5?flesh(uL1,q,uCrop,a,b,c,1.45,.62,uSoft):flesh(uL0,q,uCrop,a,b,c,1.45,.62,uSoft);}",
-"void main(){vec3 I=vec3(0.);if(uMix<.999)I+=half_(uBk0,uW0,uW1,uW2)*(1.-uMix);if(uMix>.001)I+=half_(uBk1,uV0,uV1,uV2)*uMix;",
-" o=vec4(tone(I*uAl*ss(-.74,-.30,q.y)),0.);}",
+"in vec2 q;in vec2 B;out vec4 o;uniform sampler2D uL0,uL1,uM0,uM1;uniform vec4 uCh,uCh1;uniform float uMix,uSame,uAl;",
+"void main(){float k=inside(B)*ss(-.78,-.34,q.y)*uAl;if(k<.004){o=vec4(0.);return;}",
+" float a=dot(uCh,texture(uM0,B)),b=dot(uCh1,texture(uM1,B));vec3 I;",
+" if(uSame>.5)I=flesh(uL0,B,min(1.,mix(a,b,uMix)),1.45,1.,0.);",
+" else I=flesh(uL0,B,min(1.,a),1.45,1.,0.)*(1.-uMix)+flesh(uL1,B,min(1.,b),1.45,1.,0.)*uMix;",
+" o=vec4(tone(I*k),0.);}",
 ]),
 ],
 room: [
-flat,
+join(["in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"]),
 join(colour, [
 "out vec4 o;uniform vec2 uR;uniform vec4 uGl;uniform float uCy,uPage;float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
-"void main(){vec2 p=(gl_FragCoord.xy-.5*uR)/uR.y;float a=length((p-vec2(uGl.x,uGl.y+.5-uCy))*vec2(1.12,.74))/uGl.z,g=exp(-a*a*2.6);",
-" vec3 c=uC*.07*exp(-dot(p,p)*4.)+mix(uB,uA,.12)*g*g*uGl.w*.30+mix(uC,uB,.35)*exp(-a*a*.9)*uGl.w*.16;",
+"void main(){vec2 p=(gl_FragCoord.xy-.5*uR)/uR.y,v=(p-vec2(uGl.x,uGl.y+.5-uCy))*vec2(1.12,.74)/uGl.z;float a=dot(v,v),g=exp(-a*2.6);",
+" vec3 c=uC*(.07*exp(-dot(p,p)*4.))+mix(uB,uA,.12)*(g*g*uGl.w*.30)+mix(uC,uB,.35)*(exp(-a*.9)*uGl.w*.16);",
 " o=vec4(tone(c)*(1.-uPage)+(h1(gl_FragCoord.xy)-.5)/255.*1.6*(1.-uPage),1.-uPage);}",
 ]),
 ],
@@ -19751,24 +19745,7 @@ join(eye, [
 " I=al*uAmp*min(1.,2.7*uK*uK/(s*s/.86));gl_Position=clip(w);}",
 ]),
 join(colour, [
-"in float I;in float sg;out vec4 o;void main(){vec2 p=(gl_PointCoord-.5)*(ceil(sg*5.)+1.);o=vec4(tone(mix(uA,uW,.35)*exp(-dot(p,p)/(2.*sg*sg*.64))*I),0.);}",
-]),
-],
-line: [
-join([
-"in vec2 a;in vec2 s;uniform vec2 uR;out float d;out float u;uniform float uWd;void main(){d=s.x*(uWd*2.4+1.);u=s.y;gl_Position=vec4(a.x*2./uR.x-1.,1.-a.y*2./uR.y,0.,1.);}",
-]),
-join(colour, [
-"in float d;in float u;out vec4 o;uniform float uI,uHead,uWd,uTone;void main(){float g=exp(-d*d/(uWd*uWd)),k=smoothstep(uHead,uHead-.10,u);",
-" float h=exp(-pow((u-uHead+.02)/.03,2.))*step(u,uHead)*step(uHead,1.);o=vec4(tone((mix(mix(uB,uA,.6),mix(uA,uW,.45),uTone)*uI*k+uW*h*.8*uI)*g),0.);}",
-]),
-],
-border: [
-flat,
-join(colour, [
-"out vec4 o;uniform vec2 uR;uniform float uI,uK;float sd(vec2 p,vec2 h,float q){vec2 d=abs(p)-h+q;return length(max(d,0.))+min(max(d.x,d.y),0.)-q;}",
-"void main(){float d=-sd(gl_FragCoord.xy-.5*uR,uR*.5,104.*uK)/uK;",
-" vec3 c=mix(uA,uW,.4)*exp(-pow((d-1.5)/2.6,2.))*1.2+mix(uB,uA,.35)*(exp(-max(d,0.)/18.)*.42+exp(-max(d,0.)/80.)*.12);o=vec4(tone(c*uI*smoothstep(-1.2,.8,d)),0.);}",
+"in float I;in float sg;out vec4 o;void main(){vec2 p=(gl_PointCoord-.5)*(ceil(sg*5.)+1.);o=vec4(tone(mix(uA,uW,.35)*(exp(-dot(p,p)/(1.28*sg*sg))*I)),0.);}",
 ]),
 ],
 };
@@ -19799,57 +19776,53 @@ done(null);
 };
 im.src = src;
 }));
-const TRUMP_MASK = [300, 614];
-async function loadTrumpBody(cast, used) {
+const TRUMP_LINES = ["front", "back"].map(v => "pictures/body/lines-" + v + ".webp"),
+TRUMP_GRAIN_LINES = "pictures/body/lines-grains.webp", // both bodies side by side and small: where the grains of dust begin
+TRUMP_MASK = [300, 614];
+const trumpBody = { muscle: {}, small: null, lines: null };
+async function loadTrumpBody(masks) {
 const [w, h] = TRUMP_MASK,
-name = ["front", "back"],
-lines = await Promise.all(name.map(v => trumpPicture("pictures/body/lines-" + v + ".webp"))),
-muscle = {},
-cv = document.createElement("canvas");
-if (!lines[0] || !lines[1]) throw new Error("no body");
-cv.width = w;
-cv.height = h;
-const x = cv.getContext("2d", { willReadFrequently: true });
-for (const e of cast.ex.concat(used))
-for (const [m] of e.m) {
-if (muscle[e.side + m]) continue;
-const im = await trumpPicture(bodyMaskSrc(name[e.side], m));
-if (!im) continue;
-x.clearRect(0, 0, w, h);
-x.drawImage(im, 0, 0, w, h);
-const d = x.getImageData(0, 0, w, h).data,
-out = (muscle[e.side + m] = new Uint8Array(w * h));
-for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3];
+B = trumpBody,
+all = await Promise.all(TRUMP_LINES.concat(TRUMP_GRAIN_LINES).map(trumpPicture)),
+need = {};
+if (all.some(im => !im)) throw new Error("no body");
+B.lines = all.slice(0, 2);
+masks.forEach(q => q && q.m.forEach(([m]) => B.muscle[q.side + m] || (need[q.side + m] = bodyMaskSrc(q.side ? "back" : "front", m))));
+const names = Object.keys(need),
+ims = await Promise.all(names.map(k => trumpPicture(need[k])));
+let x = null;
+const read = (im, sx, iw, ih, cw, ch, from) => {
+x = x || document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+x.canvas.width = cw;
+x.canvas.height = ch;
+x.drawImage(im, sx, 0, iw, ih, 0, 0, cw, ch);
+const d = x.getImageData(0, 0, cw, ch).data,
+out = new Uint8Array(cw * ch);
+for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + from];
+return out;
+};
+for (let i = 0; i < names.length; i++) {
+if (!ims[i]) continue;
+B.muscle[names[i]] = read(ims[i], 0, ims[i].width, ims[i].height, w, h, 3);
+if (i % 3 === 2) await trumpBreath();
 }
-return { lines, muscle, small: trumpSmallLines(lines) };
+if (!B.small) {
+const one = side => read(all[2], 600 * side, 600, 1229, 600, 1229, 0),
+front = one(0);
+await trumpBreath();
+B.small = [front, one(1)];
 }
-function trumpMasks(body, cast, used) {
-const all = cast.ex.slice(0, 10);
-used.forEach(u => (all[u.k] = u));
-return Array.from(all, e => {
-if (!e) return null;
+return B;
+}
+const trumpBreath = () => new Promise(go => (document.hidden ? setTimeout(go, 20) : requestAnimationFrame(() => setTimeout(go, 0))));
+function trumpMask(body, q) {
 const out = new Uint8Array(TRUMP_MASK[0] * TRUMP_MASK[1]);
-e.m.forEach(([m, k]) => {
-const a = body.muscle[e.side + m];
+if (q)
+q.m.forEach(([m, k]) => {
+const a = body.muscle[q.side + m];
 if (a) for (let i = 0; i < out.length; i++) if (a[i]) out[i] = 255 - ((255 - out[i]) * (255 - a[i] * k)) / 255;
 });
 return out;
-});
-}
-function trumpSmallLines(lines) {
-const w = 600,
-h = 1229,
-cv = document.createElement("canvas");
-cv.width = w;
-cv.height = h;
-const x = cv.getContext("2d", { willReadFrequently: true });
-return lines.map(im => {
-x.drawImage(im, 0, 0, w, h);
-const d = x.getImageData(0, 0, w, h).data,
-out = new Uint8Array(w * h);
-for (let i = 0; i < out.length; i++) out[i] = d[i * 4];
-return out;
-});
 }
 function trumpRandom(seed) {
 let a = seed * 7919 + 17;
@@ -19868,7 +19841,7 @@ hh = big ? 0.95 : 0.7,
 out = new Float32Array(count * 8),
 [mw] = TRUMP_MASK;
 let n = 0,
-tries = count * 60;
+tries = count * 40;
 while (n < count && tries-- > 0) {
 const x = (rnd() * 2 - 1) * hw,
 y = (rnd() * 2 - 1) * hh,
@@ -19876,7 +19849,7 @@ bx = (at[0] + x * at[2]) | 0,
 by = (at[1] - y * at[2]) | 0,
 inside = bx >= 0 && bx < 600 && by >= 0 && by < 1229,
 l = inside ? lines[by * 600 + bx] / 200 : 0,
-m = inside && mask ? mask[(by >> 1) * mw + (bx >> 1)] / 255 : 0,
+m = inside && mask ? mask[Math.min(TRUMP_MASK[1] - 1, by >> 1) * mw + (bx >> 1)] / 255 : 0,
 rim = Math.max(0, 1 - Math.min(hw - Math.abs(x), hh - Math.abs(y)) / 0.008),
 much = big ? l * m : l * m * 1.3 + l * 0.12 + rim * 0.3 + 0.045;
 if (rnd() > much) continue;
@@ -19888,7 +19861,7 @@ out[o + 3] = big ? 0.9 : Math.min(1.1, much * 1.2 + 0.1);
 out[o + 4] = rnd();
 out[o + 5] = rnd();
 out[o + 6] = rnd();
-out[o + 7] = (0.0006 + rnd() * 0.0009) * (rnd() > 0.96 ? 1.9 : 1) * (big ? 1.2 : 1);
+out[o + 7] = (0.0007 + rnd() * 0.001) * (rnd() > 0.96 ? 1.9 : 1) * (big ? 1.2 : 1);
 }
 return out.subarray(0, n * 8);
 }
@@ -19903,12 +19876,9 @@ x.fillStyle = "#fff";
 x.font = "500 34px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
 x.textBaseline = "middle";
 x.fillText(minutes, 37, 48);
-x.translate(500, 700);
-x.rotate(Math.PI);
-x.fillText(minutes, 37, 48);
 return cv;
 }
-function trumpGlassPainter(cv, body, used, col) {
+function trumpGlassPainter(cv, body) {
 const gl = cv.getContext("webgl2", {
 alpha: true,
 premultipliedAlpha: true,
@@ -19919,6 +19889,8 @@ powerPreference: "high-performance",
 });
 if (!gl) return null;
 const P = {};
+let col = null,
+broken = false;
 for (const name of Object.keys(TRUMP_GL)) {
 const p = gl.createProgram();
 TRUMP_GL[name].forEach((text, i) => {
@@ -19928,11 +19900,10 @@ gl.compileShader(s);
 gl.attachShader(p, s);
 });
 gl.bindAttribLocation(p, 0, name === "dust" ? "p0" : "a");
-gl.bindAttribLocation(p, 1, name === "dust" ? "p1" : "s");
+if (name === "dust") gl.bindAttribLocation(p, 1, "p1");
 gl.linkProgram(p);
 P[name] = { p, u: {} };
 }
-for (const name of Object.keys(P)) if (!gl.getProgramParameter(P[name].p, gl.LINK_STATUS)) return null;
 let now = null;
 const use = name => {
 now = P[name];
@@ -19942,8 +19913,10 @@ at = k => (k in now.u ? now.u[k] : (now.u[k] = gl.getUniformLocation(now.p, k)))
 f1 = (k, v) => gl.uniform1f(at(k), v),
 f2 = (k, a, b) => gl.uniform2f(at(k), a, b),
 v3 = (k, v) => gl.uniform3f(at(k), v[0], v[1], v[2]),
-w3 = (k, w) => [0, 1, 2].forEach(n => gl.uniform4f(at(k + n), w[n * 4] || 0, w[n * 4 + 1] || 0, w[n * 4 + 2] || 0, w[n * 4 + 3] || 0));
-const texture = (unit, wrap, set, small) => {
+i1 = (k, v) => gl.uniform1i(at(k), v),
+pick = (k, ch, much) => gl.uniform4f(at(k), ...[0, 1, 2, 3].map(c => (c === ch % 4 ? much : 0)));
+const wide = gl.getExtension("EXT_texture_filter_anisotropic"),
+texture = (unit, wrap, set, small) => {
 const t = gl.createTexture();
 gl.activeTexture(gl.TEXTURE0 + unit);
 gl.bindTexture(gl.TEXTURE_2D, t);
@@ -19954,19 +19927,22 @@ gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, small ? gl.LINEAR_MIPMAP_
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
 gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+if (small && wide) gl.texParameterf(gl.TEXTURE_2D, wide.TEXTURE_MAX_ANISOTROPY_EXT, 4);
 return t;
-};
-body.lines.forEach((im, i) =>
-texture(i, gl.CLAMP_TO_EDGE, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im), true)
-);
-const [mw, mh] = TRUMP_MASK,
-maskTex = [];
-const setMasks = masks => {
-for (let n = 0; n < 3; n++) {
+},
+[mw, mh] = TRUMP_MASK,
+maskTex = [],
+maskKey = [],
+masks = [];
+const setMasks = c => {
+for (let n = 0; n < 4; n++) {
+const key = JSON.stringify([0, 1, 2, 3].map(k => c.masks[n * 4 + k] || 0));
+if (maskKey[n] === key) continue;
+maskKey[n] = key;
 const d = new Uint8Array(mw * mh * 4);
-for (let c = 0; c < 4; c++) {
-const m = masks[n * 4 + c];
-if (m) for (let i = 0; i < m.length; i++) d[i * 4 + c] = m[i];
+for (let k = 0; k < 4; k++) {
+const m = (masks[n * 4 + k] = trumpMask(body, c.masks[n * 4 + k]));
+if (c.masks[n * 4 + k]) for (let i = 0; i < m.length; i++) d[i * 4 + k] = m[i];
 }
 if (maskTex[n]) gl.deleteTexture(maskTex[n]);
 maskTex[n] = texture(2 + n, gl.CLAMP_TO_EDGE, () =>
@@ -19974,73 +19950,59 @@ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, 
 );
 }
 };
-texture(5, gl.REPEAT, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, trumpClouds()));
-let markTex = null;
+let markTex = null,
+marked = 0;
 const mark = minutes => {
+if (marked === minutes) return;
+marked = minutes;
 if (markTex) gl.deleteTexture(markTex);
 markTex = texture(
-6,
+7,
 gl.CLAMP_TO_EDGE,
 () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, trumpMarkPicture(minutes)),
 true
 );
 };
-const buffer = (data, parts, how) => {
+const buffer = (data, parts) => {
 const v = gl.createVertexArray(),
 b = gl.createBuffer(),
 all = parts.reduce((a, n) => a + n, 0);
 gl.bindVertexArray(v);
 gl.bindBuffer(gl.ARRAY_BUFFER, b);
-gl.bufferData(gl.ARRAY_BUFFER, data, how || gl.STATIC_DRAW);
+gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
 parts.reduce((o, n, i) => {
 gl.enableVertexAttribArray(i);
 gl.vertexAttribPointer(i, n, gl.FLOAT, false, all * 4, o * 4);
 return o + n;
 }, 0);
-return { v, b, n: data.length / all };
+return { v, n: data.length / all };
 };
 let who = null,
-masks = [];
+soon = [];
 const quad = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), [2]),
 grains = {},
 grainsOf = d => {
-const e = d.used || who.ex[d.i],
-k = d.used ? "used" + d.i : e.id + (d.big ? " big" : "");
+const e = d.used || who.ex[d.ch],
+k = (d.used ? JSON.stringify([e.side, e.m]) : e.id + d.ch) + (d.big ? " big" : "");
 return (grains[k] =
 grains[k] ||
 buffer(
-trumpGrains(body.small[e.side], masks[d.i], e.at, d.i, d.big ? 7000 : d.used ? 12000 : 9000, d.big ? 0.6 : d.used ? 0.5 : 0),
+trumpGrains(body.small[e.side], masks[d.ch], e.at, d.ch, d.big ? 3500 : d.used ? 8000 : 6000, d.big ? 0.6 : d.used ? 0.5 : 0),
 [4, 4]
 ));
 },
 rnd = trumpRandom(5),
-airData = new Float32Array(120 * 8);
-for (let i = 0; i < 120; i++)
+airData = new Float32Array(90 * 8);
+for (let i = 0; i < 90; i++)
 airData.set([rnd() * 3 - 1.5, rnd() * 3.2 - 1.6, rnd() * 4 - 1.3, Math.pow(rnd(), 3) * 0.9, rnd(), rnd(), rnd(), 0.0011], i * 8);
-const air = buffer(airData, [4, 4]),
-lines = buffer(new Float32Array(12 * 2 * 61 * 6 * 4), [2, 2], gl.DYNAMIC_DRAW);
-let soon = [];
-const cast = (c, minutes) => {
-who = c;
-const key = c.ex.map(e => e.id).join();
-if (cast.key !== key) setMasks((masks = trumpMasks(body, c, used)));
-cast.key = key;
-mark(minutes);
-soon = c.ex.flatMap((e, i) =>
-e.n
-? []
-: [
-{ i, big: 0 },
-{ i, big: 1 },
-]
-);
-};
+const air = buffer(airData, [4, 4]);
 gl.enable(gl.BLEND);
 gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-const turned = yaw => {
-const c = Math.cos(yaw),
-s = Math.sin(yaw);
-return [c, 0, -s, 0, 1, 0, s, 0, c];
+const cast = (c, minutes) => {
+who = c;
+setMasks(c);
+mark(minutes);
+soon = c.ex.flatMap((e, i) => (e.n ? [] : [() => grainsOf({ ch: i, big: 0 }), () => grainsOf({ ch: i, big: 1 })]));
 };
 const eye = c => {
 v3("uEye", c.eye);
@@ -20055,13 +20017,15 @@ v3("uB", c.b);
 v3("uC", c.c);
 v3("uW", c.w);
 };
-const pictures = () =>
-["uL0", "uL1", "uM0", "uM1", "uM2", "uN", "uT"].forEach((k, i) => {
-if (at(k)) gl.uniform1i(at(k), i);
-});
+const flesh = c => {
+colours(c);
+v3(
+"uCalm",
+c.c.map((v, i) => 0.3 * v + 0.7 * 0.95 * (0.65 * c.w[i] + 0.35 * [0.86, 0.88, 0.96][i]))
+);
+};
 const strip = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 function paint(S, clock) {
-if (soon.length) grainsOf(soon.shift());
 const C = S.cam,
 W = cv.width,
 K = W / 886,
@@ -20079,26 +20043,23 @@ f1("uPage", S.page);
 gl.uniform4f(at("uGl"), S.glow.x, S.glow.y, S.glow.r, S.glow.k);
 strip();
 }
-if (S.lines) paintLines(S.lines, K);
 if (S.big) {
 const b = S.big;
-gl.bindVertexArray(quad.v);
 use("big");
 eye(C);
-colours(col);
-pictures();
+flesh(col);
+i1("uL0", b.sides[0]);
+i1("uL1", b.sides[1]);
+i1("uM0", 2 + (b.ch[0] >> 2));
+i1("uM1", 2 + (b.ch[1] >> 2));
+pick("uCh", b.ch[0], b.lit[0]);
+pick("uCh1", b.ch[1], b.lit[1]);
 v3("uPos", b.pos);
 f1("uScale", b.scale);
 v3("uCrop", b.crop);
-const same = b.sides[0] === b.sides[1],
-w = same ? trumpMix(b.w[0], b.w[1], b.mix) : b.w[0];
-w3("uW", w);
-w3("uV", b.w[1]);
-f1("uBk0", b.sides[0]);
-f1("uBk1", b.sides[1]);
-f1("uMix", same ? 0 : b.mix);
+f1("uSame", b.sides[0] === b.sides[1] ? 1 : 0);
+f1("uMix", b.mix);
 f1("uAl", b.a);
-f1("uSoft", 1.6 * K);
 strip();
 }
 const dustOf = (d, base) => {
@@ -20108,7 +20069,7 @@ use("dust");
 eye(C);
 colours(d.col || col);
 v3("uPos", d.pos);
-gl.uniformMatrix3fv(at("uRm"), false, turned(d.yaw));
+gl.uniformMatrix3fv(at("uRm"), false, d.rm);
 f1("uScale", d.scale);
 f1("uGone", d.gone);
 f1("uFo", C.focus);
@@ -20126,12 +20087,16 @@ if (q.a < 0.004) return;
 gl.bindVertexArray(quad.v);
 use("glass");
 eye(C);
-colours(q.col || col);
-pictures();
-const R = turned(q.yaw),
+flesh(q.col || col);
+i1("uL", q.side);
+i1("uM0", 2 + (q.ch >> 2));
+i1("uN", 6);
+pick("uCh", q.ch, 1);
+const R = q.rm,
 v = trumpSub(q.pos, C.eye),
-toward = v[0] * R[6] + v[2] * R[8],
-lx = v[0] * R[0] + v[2] * R[2];
+toward = v[0] * R[6] + v[1] * R[7] + v[2] * R[8],
+lx = v[0] * R[0] + v[1] * R[1] + v[2] * R[2],
+la = 2.1 + 0.25 * Math.sin(clock * 0.7) + R[6] * 0.9;
 v3("uPos", q.pos);
 gl.uniformMatrix3fv(at("uRm"), false, R);
 f1("uHw", q.hw);
@@ -20140,104 +20105,68 @@ f1("uRad", q.r);
 f1("uTh", 0.05);
 f1("uScale", q.scale);
 f1("uSg", toward > 0 ? 1 : -1);
-f1("uSoft", soft(trumpDepth(C, q.pos)));
+f1("uSoft", Math.min(3, Math.log2(1 + 1.4 * soft(trumpDepth(C, q.pos)))));
 f1("uX", q.x);
 f1("uCard", q.card);
 f1("uSeed", q.seed);
-f1("uLit", q.lit);
 f1("uHot", q.hot);
 f1("uDim", q.dim);
 f1("uEdge", q.edge);
 f1("uDark", q.dark);
 f1("uAl", q.a);
 f1("uGone", q.gone);
-f1("uLa", 2.1 + 0.25 * Math.sin(clock * 0.7));
+f2("uLd", Math.cos(la), Math.sin(la));
 f1("uFlash", q.flash);
 f1("uMag", q.mag);
 f1("uTurn", q.turn);
-f1("uYaw", R[6]);
-f1("uBack", q.side);
-f1("uMark", 0);
+f1("uFlip", q.flip);
+f1("uLook", R[6] * 1.1 + R[7] * 0.7);
+f1("uSheen", q.sheen);
 v3("uCrop", q.crop);
-w3("uW", q.w);
-f1("uEx", 0);
 f1("uSide", lx > 0 ? -1 : 1);
 strip();
-f1("uEx", 0.004);
 f1("uSide", 0);
 strip();
-const d = S.dust.find(d => !d.big && d.i === q.i0);
+const d = S.dust.find(d => !d.big && d.key === q.key);
 if (d) dustOf(d);
 });
-if (S.mark > 0.004 && markTex) {
+S.marks.forEach(m => {
 gl.bindVertexArray(quad.v);
 use("mark");
 eye(C);
-gl.uniform1i(at("uT"), 6);
-v3("uPos", S.markAt);
-f1("uScale", S.markScale);
-f1("uAl", S.mark);
+i1("uT", 7);
+v3("uPos", m.pos);
+gl.uniformMatrix3fv(at("uRm"), false, m.rm);
+f1("uScale", m.scale);
+f1("uFlip", m.flip);
+f1("uPart", m.part);
+f1("uAl", m.a);
 strip();
-}
-if (S.page < 1) dustOf({ pos: [0, 0, 0], yaw: 0, scale: 1, gone: 0, a: 0.5 * (1 - S.page), wind: [0, 0, 0] }, air);
-if (S.border > 0.004) {
-gl.bindVertexArray(quad.v);
-use("border");
-colours(col);
-f2("uR", W, cv.height);
-f1("uI", S.border);
-f1("uK", K);
-strip();
-}
-}
-function paintLines(L, K) {
-const n = 60,
-add = (width, tone, k) => {
-const d = [];
-L.list.forEach(q => {
-let px = 0,
-py = 0,
-last = null;
-for (let i = 0; i <= n; i++) {
-const v = i / n,
-x = q.x0 + q.bow * v * v,
-y = q.y0 + (q.y1 - q.y0) * v,
-dx = i ? x - px : 0,
-dy = i ? y - py : q.y1 - q.y0,
-l = Math.hypot(dx, dy) || 1,
-w = width * 2.4 + 1,
-nx = (-dy / l) * w,
-ny = (dx / l) * w,
-two = [
-[x - nx, y - ny, -1, v],
-[x + nx, y + ny, 1, v],
-];
-if (last) d.push(...last[0], ...last[1], ...two[0], ...two[0], ...last[1], ...two[1]);
-last = two;
-px = x;
-py = y;
-}
 });
-gl.bindVertexArray(lines.v);
-gl.bindBuffer(gl.ARRAY_BUFFER, lines.b);
-gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW);
-use("line");
-colours(col);
-f2("uR", cv.width, cv.height);
-f1("uI", k * L.k);
-f1("uHead", L.head);
-f1("uWd", width);
-f1("uTone", tone);
-gl.drawArrays(gl.TRIANGLES, 0, d.length / 4);
-};
-add(1.5 * K, 1, 1.25);
-add(9 * K, 0, 0.3);
+if (S.page < 1)
+dustOf({ pos: [0, 0, 0], rm: [1, 0, 0, 0, 1, 0, 0, 0, 1], scale: 1, gone: 0, a: 0.5 * (1 - S.page), wind: [0, 0, 0] }, air);
 }
 return {
 canvas: cv,
-paint,
+paint: (S, clock) => {
+if (soon.length) soon.shift()();
+paint(S, clock);
+},
 cast,
+colours: c => (col = c),
+jobs: [
+() => texture(6, gl.REPEAT, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, trumpClouds())),
+...[0, 1].map(
+i => () => texture(i, gl.CLAMP_TO_EDGE, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, body.lines[i]), true)
+),
+() => {
+broken = Object.keys(P).some(name => !gl.getProgramParameter(P[name].p, gl.LINK_STATUS));
+},
+],
+more: () => (soon.length ? soon.shift()() || true : false),
+works: () => !broken && !gl.isContextLost(),
 size: (w, h) => {
+if (cv.width === w && cv.height === h) return;
 cv.width = w;
 cv.height = h;
 },
@@ -20274,7 +20203,7 @@ sum[y * n + x] += amp * ((q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i,
 for (let i = 0; i < out.length; i++) out[i] = Math.max(0, Math.min(255, (sum[i] - 0.2) * 425));
 return out;
 }
-function trumpFlatPainter(cv, body, used, col) {
+function trumpFlatPainter(cv, body) {
 const x = cv.getContext("2d"),
 [mw, mh] = TRUMP_MASK,
 rgb = (c, k) => "rgba(" + c.map(v => Math.round(Math.min(1, v) * 255)).join() + "," + k.toFixed(3) + ")",
@@ -20283,6 +20212,7 @@ pics = {},
 grains = {},
 lineData = {};
 let who = null,
+col = null,
 masks = [],
 number = 30;
 function tinted(key, side, box, w, h, lit, c, hot, dim) {
@@ -20305,7 +20235,7 @@ by = ((box[1] + (box[3] * y) / h) * mh) / 1229,
 at = (by | 0) * mw + (bx | 0),
 inside = bx >= 0 && bx < mw && by >= 0 && by < mh;
 let m = 0;
-if (inside) lit.forEach(n => masks[n] && (m = Math.max(m, masks[n][at] / 255)));
+if (inside && lit >= 0 && masks[lit]) m = masks[lit][at] / 255;
 const l = inside ? Math.pow(Math.min(1.35, (p[o] / 255) * 1.28), 0.8) * 1.1 : 0,
 soft = (0.1 * l + 0.62 * Math.pow(l, 1.5)) * dim * (1 - m),
 s = trumpStep01(0.08, 0.58, l),
@@ -20324,20 +20254,20 @@ const blade = i => {
 const e = who.ex[i],
 s = e.at[2];
 return tinted(
-"b" + e.id,
+"b" + e.id + i,
 e.side,
 [e.at[0] - TRUMP_HALF * s, e.at[1] - 0.7 * s, 2 * TRUMP_HALF * s, 1.4 * s],
 336,
 868,
-[i],
+i,
 col,
-2.6,
-1.7
+2.5,
+1.35
 );
 };
 const face = (key, side, at, lit, c) =>
-tinted(key, side, [at[0] - 0.5 * at[2], at[1] - 0.7 * at[2], at[2], 1.4 * at[2]], 620, 868, lit, c, 1.9, 1.5);
-const whole = (side, lit) => tinted("w" + side + lit.map(i => who.ex[i].id), side, [0, 0, 600, 1229], 900, 1844, lit, col, 1.45, 0.62);
+tinted(key + "s" + side, side, [at[0] - 0.5 * at[2], at[1] - 0.7 * at[2], at[2], 1.4 * at[2]], 620, 868, lit, c, 2.1, 1.5);
+const whole = (side, lit) => tinted("w" + side + "," + lit, side, [0, 0, 600, 1229], 900, 1844, lit, col, 1.45, 1);
 function outline(s) {
 const pts = [],
 corner = (cx, cy, r, from) => {
@@ -20399,55 +20329,40 @@ x.fillStyle = g;
 x.fillRect(0, 0, W, H);
 }
 x.globalCompositeOperation = "lighter";
-if (S.lines)
-S.lines.list.forEach(l => {
-const n = 24,
-end = Math.min(1, S.lines.head);
-[
-[7 * k, 0.13],
-[1.3 * k, 0.95],
-].forEach(([w, a]) => {
-x.beginPath();
-for (let i = 0; i <= n; i++) {
-const v = (i / n) * end;
-x[i ? "lineTo" : "moveTo"](l.x0 + l.bow * v * v, l.y0 + (l.y1 - l.y0) * v);
-}
-x.lineWidth = w;
-x.globalAlpha = a * S.lines.k;
-x.strokeStyle = rgb(mix(col.a, col.w, 0.4), 1);
-x.stroke();
-});
-});
 if (S.big) {
 const b = S.big,
 z = trumpDepth(C, b.pos),
 at = see(b.pos),
 s = (C.F * b.scale) / z / b.crop[2],
-one = (side, w, a) => {
-if (a < 0.004) return;
-const top = Math.max(...w),
-lit = w.flatMap((v, i) => (v > 0.5 * top && v > 0.4 ? [i] : [])),
 put = (im, al) => {
 if (al < 0.004) return;
-x.globalAlpha = al;
+x.globalAlpha = Math.min(1, al);
 x.drawImage(im, at[0] - b.crop[0] * s, at[1] - b.crop[1] * s, 600 * s, 1229 * s);
 };
-if (lit.length) put(whole(side, lit), a * top);
-put(whole(side, []), a * (lit.length ? 1 - top : 1));
-};
-one(b.sides[0], b.w[0], b.a * (1 - b.mix));
-one(b.sides[1], b.w[1], b.a * b.mix);
+[0, 1].forEach(n => {
+const a = b.a * (n ? b.mix : 1 - b.mix);
+put(whole(b.sides[n], b.ch[n]), a * b.lit[n]);
+put(whole(b.sides[n], -1), a * (1 - b.lit[n]));
+});
+const low = see([b.pos[0], b.pos[1] - 0.78 * b.scale, b.pos[2]])[1],
+high = see([b.pos[0], b.pos[1] - 0.34 * b.scale, b.pos[2]])[1],
+fade = x.createLinearGradient(0, high, 0, low);
+fade.addColorStop(0, "rgba(0,0,0,0)");
+fade.addColorStop(1, "#000");
+x.globalCompositeOperation = "source-over";
+x.globalAlpha = Math.min(1, b.a);
+x.fillStyle = fade;
+x.fillRect(0, high, W, H - high);
+x.globalCompositeOperation = "lighter";
 }
 S.dust.forEach(d => d.big && dustOf(d, see, C));
 S.sheets.forEach(s => {
 if (s.a < 0.01) return;
-const c = Math.cos(s.yaw),
-n = Math.sin(s.yaw),
-c0 = s.col || col,
-put = (p, z) => see([s.pos[0] + (p[0] * c + z * n) * s.scale, s.pos[1] + p[1] * s.scale, s.pos[2] + (-p[0] * n + z * c) * s.scale]),
+const c0 = s.col || col,
+put = (p, z) => see(trumpApply(s.rm, [p[0], p[1], z]).map((v, i) => s.pos[i] + v * s.scale)),
 pts = outline(s);
 if (pts.length > 2) {
-const toward = (s.pos[0] - C.eye[0]) * n + (s.pos[2] - C.eye[2]) * c > 0 ? -0.025 : 0.025,
+const toward = trumpDot(trumpSub(s.pos, C.eye), s.rm.slice(6)) > 0 ? -0.025 : 0.025,
 near = pts.map(p => put(p, toward)),
 far = pts.map(p => put(p, -toward)),
 left = put([-s.hw, 0], toward)[0],
@@ -20464,24 +20379,15 @@ trace(far, cut);
 x.lineWidth = 0.8 * k * s.scale;
 x.strokeStyle = rgb(mix(c0.b, c0.a, 0.45), 0.42 * light);
 x.stroke();
-const im = s.col
-? face("u" + s.i0, s.side, s.crop, [s.i0], c0)
-: s.card
-? face(
-"c" + s.w.map(v => (v > 0.5 ? 1 : 0)).join(""),
-s.side,
-s.crop,
-s.w.flatMap((v, i) => (v > 0.5 ? [i] : [])),
-c0
-)
-: blade(s.i0),
+const im = s.col ? face(s.key, s.side, s.crop, s.ch, c0) : s.card ? face("c" + s.ch, s.side, s.crop, s.ch, c0) : blade(s.i),
 wide = Math.abs(right - left);
 if (s.dim > 0 && wide > 1.5 * k) {
 x.save();
 trace(near);
 x.clip();
 const strips = Math.max(1, Math.min(28, Math.ceil(wide / (9 * k)))),
-half = s.card || s.col ? 0.5 : TRUMP_HALF;
+half = s.card || s.col ? 0.5 : TRUMP_HALF,
+place = u => ((s.flip * (s.x + u * s.mag + s.turn) + half) / (2 * half)) * im.width;
 x.globalAlpha = s.a * Math.min(1, 0.35 + 0.33 * s.dim);
 for (let i = 0; i < strips; i++) {
 const u0 = -s.hw + (2 * s.hw * i) / strips,
@@ -20490,8 +20396,8 @@ a = put([u0, 0.7], toward),
 b = put([u1, 0.7], toward),
 e = put([(u0 + u1) / 2, -0.7], toward),
 m = put([(u0 + u1) / 2, 0.7], toward),
-f0 = ((s.x + u0 * s.mag + s.turn + half) / (2 * half)) * im.width,
-f1 = ((s.x + u1 * s.mag + s.turn + half) / (2 * half)) * im.width,
+f0 = place(u0),
+f1 = place(u1),
 x0 = Math.min(a[0], b[0]),
 sx = Math.max(0, Math.min(f0, f1)),
 sw = Math.min(im.width - sx, Math.abs(f1 - f0));
@@ -20516,53 +20422,31 @@ tall.addColorStop(1, rgb(edge, 0.85 * light));
 x.strokeStyle = tall;
 x.stroke();
 }
-const d = S.dust.find(d => !d.big && d.i === s.i0);
+const d = S.dust.find(d => !d.big && d.key === s.key);
 if (d) dustOf(d, see, C);
 });
-if (S.mark > 0.01) {
-const m = S.markScale,
-a = see([S.markAt[0] - 0.42 * m, S.markAt[1] + 0.604 * m, S.markAt[2]]),
-b = see([S.markAt[0] + 0.42 * m, S.markAt[1] - 0.604 * m, S.markAt[2]]),
-size = ((b[1] - a[1]) / 1.208) * 0.068;
-x.globalAlpha = S.mark * 0.85;
+S.marks.forEach(m => {
+const s = m.part ? -1 : 1,
+at = (px, py) => see(trumpApply(m.rm, [px * m.flip, py, 0]).map((v, i) => m.pos[i] + v * m.scale)),
+a = at(-0.426 * s, 0.604 * s),
+b = at(-0.326 * s, 0.604 * s),
+c = at(-0.426 * s, 0.504 * s);
+x.save();
+x.setTransform((b[0] - a[0]) / 50, (b[1] - a[1]) / 50, (c[0] - a[0]) / 50, (c[1] - a[1]) / 50, a[0], a[1]);
+x.globalAlpha = m.a * 0.85;
 x.fillStyle = "#fff";
-x.font = "500 " + size.toFixed(1) + "px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+x.font = "500 34px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
 x.textBaseline = "middle";
 x.textAlign = "left";
-x.fillText(number, a[0], a[1]);
-x.save();
-x.translate(b[0], b[1]);
-x.rotate(Math.PI);
 x.fillText(number, 0, 0);
 x.restore();
-}
-if (S.border > 0.01)
-[
-[22, 0.1],
-[9, 0.22],
-[2, 1],
-].forEach(([w, a]) => {
-x.globalAlpha = Math.min(1, a * S.border);
-x.lineWidth = w * k;
-x.strokeStyle = rgb(mix(col.b, col.a, 0.6), 1);
-x.beginPath();
-const r = 46 * k;
-x.moveTo(r, 0);
-x.arcTo(W, 0, W, H, r);
-x.arcTo(W, H, 0, H, r);
-x.arcTo(0, H, 0, 0, r);
-x.arcTo(0, 0, W, 0, r);
-x.closePath();
-x.stroke();
 });
 }
 function dustOf(d, see, C) {
-const e = d.used || who.ex[d.i],
-key = d.used ? "used" + d.i : e.id + (d.big ? " big" : ""),
+const e = d.used || who.ex[d.ch],
+key = (d.used ? "used" + JSON.stringify(e.m) : e.id + d.ch) + (d.big ? " big" : ""),
 g = (grains[key] =
-grains[key] || trumpGrains(body.small[e.side], masks[d.i], e.at, d.i, d.used ? 3600 : 2200, d.big ? 0.6 : d.used ? 0.5 : 0)),
-c = Math.cos(d.yaw),
-n = Math.sin(d.yaw),
+grains[key] || trumpGrains(body.small[e.side], masks[d.ch], e.at, d.ch, d.used ? 2600 : 1400, d.big ? 0.6 : d.used ? 0.5 : 0)),
 dot = (cv.width / 390) * 0.95,
 now = d.gone * 1.5 - 0.18,
 c0 = d.col || col;
@@ -20580,33 +20464,40 @@ if (a < 0.03) continue;
 const px = (g[o] + d.wind[0] * s * (0.35 + 0.9 * v) + Math.sin(g[o + 1] * 7 + u * 5 + v * 2.2) * 0.075 * s) * d.scale,
 py = (g[o + 1] + d.wind[1] * s * (0.3 + 0.9 * r2) + Math.cos(g[o] * 8 + u * 4 + v * 2) * 0.075 * s) * d.scale,
 pz = d.wind[2] * s * (r3 * 1.3 - 0.3) * d.scale,
-p = see([d.pos[0] + px * c + pz * n, d.pos[1] + py, d.pos[2] - px * n + pz * c]);
+p = see(trumpApply(d.rm, [px, py, pz]).map((v, i) => d.pos[i] + v));
 x.globalAlpha = Math.min(1, a);
 x.fillRect(p[0], p[1], dot * (0.7 + r3 * 0.7), dot * (0.7 + r3 * 0.7));
 }
 }
-paint.soon = [];
+let soon = [];
 return {
 canvas: cv,
-paint: (S, clock) => {
-const job = paint.soon.shift();
-if (job) job();
-paint(S, clock);
+jobs: [],
+works: () => true,
+colours: c => {
+if (JSON.stringify(c) !== JSON.stringify(col)) Object.keys(pics).forEach(k => delete pics[k]);
+col = c;
 },
+more: () => (soon.length ? soon.shift()() || true : false),
+paint,
 cast: (c, minutes) => {
 number = minutes;
-const key = c.ex.map(e => e.id).join();
+const key = JSON.stringify(c.masks.map(q => q || 0))
+.split("],[")
+.join();
 who = c;
 if (paint.key !== key) {
-masks = trumpMasks(body, c, used);
-Object.keys(pics).forEach(k => k[0] === "u" || delete pics[k]);
+masks = c.masks.map(q => (q ? trumpMask(body, q) : null));
+Object.keys(pics).forEach(k => delete pics[k]);
 }
 paint.key = key;
-const all = c.ex.map((e, i) => i).filter(i => c.ex[i].side === c.side),
-stay = all.filter(i => c.ex[i].n),
-card = lit => face("c" + c.ex.map((e, i) => (lit.includes(i) ? 1 : 0)).join(""), c.side, c.base, lit, col);
-paint.soon = [() => card(all), () => card(stay), () => whole(c.side, stay), () => whole(0, []), () => whole(1, [])].concat(
-c.ex.flatMap((e, i) => [() => blade(i), () => whole(e.side, [i])])
+if (!c.ex.length) return (soon = []);
+const card = ch => face("c" + ch, ch < TRUMP_ALL_BACK ? c.side : 1 - c.side, ch < TRUMP_ALL_BACK ? c.base : c.behind, ch, col);
+soon = [TRUMP_ALL, TRUMP_KEPT, TRUMP_KEPT_BACK, TRUMP_ALL_BACK]
+.map(ch => () => card(ch))
+.concat(
+c.ex.flatMap((e, i) => [() => blade(i), () => whole(e.side, i)]),
+() => whole(c.side, TRUMP_KEPT)
 );
 },
 size: (w, h) => {
@@ -20636,9 +20527,9 @@ shut3: [18.55, 0.8],
 lock: [19.41, 3.2],
 run: [22.67, 2.2],
 fly: [24.93, 1.7],
-back: [26.69, 2.3],
-low: [29.15, 6],
-air: [35.46, 6],
+back: [26.69, 1.5],
+low: [28.35, 6],
+air: [34.66, 6],
 };
 let trumpSoundFile = null, // the file as it came
 trumpSoundData = null, // ready to play
@@ -20646,7 +20537,7 @@ trumpNow = null; // what plays at the moment
 function fetchTrumpSound() {
 return (trumpSoundFile =
 trumpSoundFile ||
-fetch("sounds/trump.mp3")
+fetch("sounds/trump-2.mp3")
 .then(r => (r.ok ? r.arrayBuffer() : null))
 .catch(() => null)
 .then(b => {
@@ -20671,16 +20562,16 @@ const out = [],
 N = T.N,
 keep = cast.keep,
 K = keep.length,
-o = T.open / 1.15,
 c = T.close / 1.5,
-slow = Math.min(0.09, 0.45 / N) * o,
+slow = Math.min(0.05, 0.3 / N) * T.open,
 add = (t, name, gain, pan) => out.push({ t, name, gain, pan: pan || 0 });
-for (let i = 0; i < N; i++) add(0.36 * o + slow * i, "tick" + (i % 3), 0.34 + 0.02 * i, -0.6 + (1.2 * i) / Math.max(1, N - 1));
-add(0.12, "turn0", 0.6, 0);
+for (let i = 0; i < N; i++)
+add(0.05 + (0.16 * T.open + slow) * i * (4 / Math.max(4, N)), "tick" + (i % 3), 0.34 + 0.02 * i, -0.6 + (1.2 * i) / Math.max(1, N - 1));
+add(0.02, "turn0", 0.55, 0);
 add(T.at[0] - 0.12, "land", 0.75);
 for (let i = 0; i < N; i++) {
 const d = T.at[i + 1] - T.at[i],
-turn = Math.min(0.6, 0.95 / d) * d;
+turn = Math.min(0.6, 0.9 / d) * d;
 if (i < N - 1) {
 add(T.at[i + 1] - turn * 0.5 - 0.5, "turn" + ((i + 1) % 4), 0.95, 0);
 add(T.at[i + 1] - turn * 0.18, "land", 0.6 + 0.05 * (i % 3), 0);
@@ -20693,14 +20584,15 @@ if (j < K - 1)
 add(land - 0.12 * c, "shut" + Math.min(3, Math.round((j * 3) / Math.max(1, K - 2))), 0.5 + (0.4 * j) / K, -0.6 + (1.2 * j) / K);
 });
 add(T.hold - 1.05 * c, "turn2", 0.7, 0);
+add(T.hold - 0.055, "lock", 1, 0);
 return out.sort((a, b) => a.t - b.t);
 }
 const TRUMP_SOUNDS_END = [
-{ t: -0.055, name: "lock", gain: 1, pan: 0 },
-{ t: 0.03, name: "run", gain: 0.85, pan: 0 },
+{ t: 0.14, name: "run", gain: 0.85, pan: 0 },
 { t: 1.05 + TRUMP_LINGER, name: "fly", gain: 0.8, pan: 0 },
 ];
-function startTrumpSource(name, gain, pan, late, rate) {
+const TRUMP_BACK_LANDS = 0.56; // in the sound "back" the card is whole again after this many seconds
+function startTrumpSource(name, gain, pan, when, late, rate) {
 const at = TRUMP_SOUNDS[name],
 x = audioContext,
 src = x.createBufferSource(),
@@ -20714,14 +20606,19 @@ const p = x.createStereoPanner();
 p.pan.value = pan;
 g.connect(p).connect(trumpNow.out);
 } else g.connect(trumpNow.out);
-if (at[1] === 6 && (name === "low" || name === "air")) {
+if (name === "low" || name === "air") {
 src.loop = true;
 src.loopStart = at[0];
 src.loopEnd = at[0] + at[1];
 src.start(0, at[0]);
-} else src.start(0, at[0] + (late || 0), at[1] - (late || 0));
+} else src.start(when || 0, at[0] + (late || 0), at[1] - (late || 0));
 trumpNow.all.push(src);
 return { src, g };
+}
+function wakeTrumpSound() {
+if (audioContext && audioContext.state === "running") return keepSoundAwake(4);
+keepSoundAwake(4);
+ensureAudio();
 }
 function openTrumpSound() {
 stopTrumpSound(0.05);
@@ -20733,8 +20630,15 @@ if (!audioContext) return false;
 const out = audioContext.createGain();
 out.gain.value = vol * 0.86; // the lock and the low tone together stay under the limit
 out.connect(audioContext.destination);
-trumpNow = { out, all: [], next: 0, plan: [] };
-keepSoundAwake(3);
+trumpNow = {
+out,
+all: [],
+next: 0,
+plan: [],
+from: audioContext.currentTime,
+wait: Math.min(0.12, audioContext.outputLatency || audioContext.baseLatency || 0),
+};
+keepSoundAwake(4);
 return true;
 } catch (_) {
 trumpNow = null;
@@ -20752,20 +20656,22 @@ N.out.gain.linearRampToValueAtTime(0, t + (sec || 0.02));
 N.all.forEach(s => s.stop(t + (sec || 0.02) + 0.02));
 } catch (_) {}
 }
-function trumpSoundHold(T) {
+function trumpSoundHold(T, late) {
 if (!openTrumpSound()) return;
+try {
 const N = trumpNow,
 t = audioContext.currentTime,
 L = TRUMP_HOLD;
+N.from = t - late;
 N.plan = trumpSoundPlan(T.cast, T.times);
 startTrumpSource("press", 0.8);
 [
 ["low", 0.1, 0.34, 1, 1.5],
 ["air", 0.05, 0.42, 0.8, 1.7],
 ].forEach(([name, a, b, r0, r1]) => {
-const q = startTrumpSource(name, 0, 0, 0, r0);
+const q = startTrumpSource(name, 0, 0, 0, 0, r0);
 q.g.gain.setValueAtTime(0, t);
-q.g.gain.linearRampToValueAtTime(a, t + Math.min(1.5, L * 0.12));
+q.g.gain.linearRampToValueAtTime(a, t + Math.min(0.9, L * 0.1));
 q.g.gain.linearRampToValueAtTime(a + (b - a) * 0.35, t + L * 0.6);
 q.g.gain.linearRampToValueAtTime(b, t + L - 0.12);
 q.g.gain.linearRampToValueAtTime(0, t + L);
@@ -20773,54 +20679,151 @@ q.src.playbackRate.setValueAtTime(r0, t);
 q.src.playbackRate.linearRampToValueAtTime(r0 + (r1 - r0) * 0.3, t + L * 0.65);
 q.src.playbackRate.linearRampToValueAtTime(r1, t + L);
 });
+playTrumpPlan(late);
+} catch (_) {}
 }
 function playTrumpPlan(at) {
 const N = trumpNow;
 if (!N) return;
-keepSoundAwake(3);
+keepSoundAwake(4);
 try {
-while (N.next < N.plan.length && N.plan[N.next].t <= at) {
+const now = audioContext.currentTime;
+while (N.next < N.plan.length && N.plan[N.next].t <= at + 0.3) {
 const q = N.plan[N.next++],
-late = at - q.t;
-if (late < 0.25) startTrumpSource(q.name, q.gain, q.pan, late > 0.03 ? late : 0);
+when = N.from + q.t - N.wait,
+late = now - when;
+if (late < 0.25) startTrumpSource(q.name, q.gain, q.pan, Math.max(0, when), late > 0.03 ? late : 0);
 }
 } catch (_) {}
 }
-const trumpSoundStep = T => playTrumpPlan(T.hold);
 function trumpSoundLock() {
-if (!trumpNow) return;
-trumpNow.plan = TRUMP_SOUNDS_END;
-trumpNow.next = 0;
+const N = trumpNow;
+if (!N) return;
+N.plan = TRUMP_SOUNDS_END;
+N.next = 0;
+N.from = audioContext.currentTime;
 playTrumpPlan(0);
 }
-function trumpSoundBack(T) {
+function trumpSoundBack(T, sec) {
 if (!openTrumpSound()) return;
 try {
-startTrumpSource("back", Math.min(0.95, 0.45 + T.hold * 0.12), 0, 0, Math.max(0.75, Math.min(1.7, 1.15 / (T.backFor * 0.93))));
+startTrumpSource("back", Math.min(0.95, 0.5 + T.hold * 0.2), 0, 0, 0, TRUMP_BACK_LANDS / sec);
 } catch (_) {}
 }
 const TRUMP_HOLD =
 /[?&]dev\b/.test(location.search) && +new URLSearchParams(location.search).get("tsec")
 ? +new URLSearchParams(location.search).get("tsec")
 : 30; // test only: a shorter hold
-const TRUMP_TIMES = [20, 30, 40, 50];
-const TRUMP_CUSTOM = { from: 10, to: 90, row: 34 };
-const TRUMP_END = 3.75; // seconds after the lock until the page is gone
+const TRUMP_TIMES = [30, 45];
+const TRUMP_CUSTOM = { from: 10, to: 90, row: 40, start: 20 };
+const TRUMP_END = 2.85; // seconds after the lock until the page is gone
 let trumpPage = null;
 ACT.iwTrump = () => {
 haptic();
 closeSheet();
 openTrumpPage();
 };
-function warmTrump() {
-if (warmTrump.done) return;
-warmTrump.done = true;
-setTimeout(() => {
-["front", "back"].forEach(v => fetch("pictures/body/lines-" + v + ".webp").catch(() => 0));
-fetchTrumpSound();
-}, 600);
-}
 const trumpCount = (n, one) => n + " " + one + (n === 1 ? "" : "s");
+const trumpStudio = { painter: null, making: null, sleep: 0, sharp: 0 };
+function warmTrumpFiles() {
+if (warmTrumpFiles.done) return;
+warmTrumpFiles.done = true;
+setTimeout(() => {
+TRUMP_LINES.concat(TRUMP_GRAIN_LINES).forEach(trumpPicture);
+fetchTrumpSound();
+}, 2500);
+}
+function warmTrump() {
+const s = activeSession();
+if (!s || trumpPage) return;
+if (trumpOn(s) || trumpCardsLeft(s.d)) makeTrumpPainter(trumpCastOf(s, trumpOn(s) ? 0 : TRUMP_TIMES[0]).cast, trumpMinutes(s));
+loadTrumpSound();
+}
+const trumpMinutes = s => (trumpOn(s) ? s.items.find(it => it.trump).trump : TRUMP_TIMES[0]);
+function makeTrumpPainter(cast, minutes) {
+const X = trumpStudio;
+clearTimeout(X.sleep);
+X.sleep = setTimeout(sleepTrump, 5 * 60000);
+X.want = { cast, minutes };
+if (X.making) return X.making;
+if (X.painter && !X.painter.works()) X.painter = null;
+X.making = (async () => {
+const body = await loadTrumpBody(cast.masks);
+if (!X.painter) {
+let P = null;
+try {
+P = trumpGlassPainter(document.createElement("canvas"), body);
+if (P) {
+P.colours(trumpColours(document.body));
+for (const job of P.jobs) {
+job();
+await trumpBreath();
+}
+if (!P.works()) P = null;
+}
+} catch (_) {
+P = null;
+}
+X.painter = P || trumpFlatPainter(document.createElement("canvas"), body);
+}
+const P = X.painter;
+P.colours(trumpColours(document.body));
+for (let was = null; was !== X.want;) {
+was = X.want;
+await loadTrumpBody(was.cast.masks);
+P.cast(was.cast, was.minutes);
+await trumpBreath();
+}
+return P;
+})();
+X.making.then(
+async P => {
+X.making = null;
+try {
+rehearseTrump(P, X.want.cast);
+} catch (_) {}
+while (!trumpPage && P.more()) await trumpBreath();
+},
+() => (X.making = null)
+);
+return X.making;
+}
+function rehearseTrump(P, cast) {
+if (trumpPage && trumpPage.painter) return;
+const T = trumpTimes(cast, TRUMP_HOLD),
+W = Math.round(innerWidth * trumpDots()),
+H = Math.round(innerHeight * trumpDots()),
+out = cast.ex.findIndex(e => !e.n),
+t = out < 0 ? T.at[0] + 0.1 : T.at[out] + 0.75;
+P.size(W, H);
+P.paint(trumpScene(cast, T, { W, H, cardY: 0.4, cardH: H * 0.4, sign: { x: W / 2, y: 0, h: 20 } }, { t, after: 0, clock: 0 }), 0);
+}
+function sleepTrump() {
+if (trumpPage) return;
+const P = trumpStudio.painter;
+trumpStudio.painter = null;
+if (P) P.end();
+}
+document.addEventListener("visibilitychange", () => document.hidden && !trumpStudio.making && sleepTrump());
+const TRUMP_SHARP = [2, 1.6, 1.3, 1.1];
+const trumpDots = () => Math.min(window.devicePixelRatio || 1, TRUMP_SHARP[trumpStudio.sharp]);
+const trumpCasts = {};
+function trumpCastOf(s, minutes) {
+const done = s.items.map(it => Object.keys(loggedByIdx(s, it.ex)).length),
+key = [s.id, minutes, s.items.map((it, i) => it.ex + it.n + "/" + done[i])].join();
+if (trumpCasts.key !== s.id) {
+Object.keys(trumpCasts).forEach(k => delete trumpCasts[k]);
+trumpCasts.key = s.id;
+}
+if (trumpCasts[key]) return trumpCasts[key];
+const plan = minutes ? trumpPlan(s, minutes) : null,
+all = s.items
+.map((it, i) => ({ ex: it.ex, left: Math.max(0, it.n - done[i]), n: plan ? plan.n[i] : it.n }))
+.filter(q => !plan || q.left),
+list = all.length > 10 ? all.filter((q, i) => all.filter((o, k) => (o.n && !q.n) || (!o.n === !q.n && k < i)).length < 10) : all,
+cast = trumpCast(list.length ? list : s.items.slice(0, 10).map(it => ({ ex: it.ex, n: it.n, left: it.n })));
+return (trumpCasts[key] = { plan, list, cast, times: trumpTimes(cast, TRUMP_HOLD), same: !!plan && (plan.same || !list.length) });
+}
 function openTrumpPage() {
 const s = activeSession();
 if (!s || trumpPage) return;
@@ -20836,30 +20839,38 @@ left,
 play,
 on,
 used,
-minutes: on ? s.items.find(it => it.trump).trump : 30,
-custom: 35,
+minutes: on ? trumpMinutes(s) : TRUMP_TIMES[0],
+custom: TRUMP_CUSTOM.start,
 isCustom: false,
 hold: 0,
+back: 1,
 up: 0,
 after: 0,
 clock: 0,
 state: "rest",
-});
+turn: trumpNewTurn(),
+}),
+tile = (m, big, small) => '<button data-a="trumpTime" data-m="' + m + '"><b>' + big + "</b><span>" + small + "</span></button>",
+keeps = m => {
+const q = trumpCastOf(s, m);
+return trumpCount(q.plan.n.filter(Boolean).length, "exercise");
+};
 el.className = "trp";
 el.innerHTML =
 '<div class="trp-low"></div><div class="trp-top"><button class="trp-x" data-a="trumpClose" aria-label="Close">' +
 ICON.close +
 "</button><h2>Trump card</h2><p>" +
-(on ? "On for this workout" : left ? left + " left this week" : "Two new cards on Sunday") +
+(on
+? "On for this workout"
+: left
+? '<i class="on"></i><i' + (left > 1 ? ' class="on"' : "") + "></i>" + left + " left this week"
+: "Two new cards on Sunday") +
 '</p></div><div class="trp-stage"></div>' +
 (play
-? '<div class="trp-time"><div class="trp-up"><h3>Pick your time</h3>' +
-glideSwitchHtml(
-"trp-seg",
-TRUMP_TIMES.map(m => '<button data-a="trumpTime" data-m="' + m + '">' + m + "</button>").join("") +
-'<button data-a="trumpTime" data-m="custom">Custom</button>'
-) +
-'</div><div class="trp-whl"><i></i><div class="trp-sc">' +
+? '<div class="trp-time"><div class="trp-up"><h3>Pick your time</h3><div class="trp-pick"><i></i>' +
+TRUMP_TIMES.map(m => tile(m, m + "<small>min</small>", keeps(m))).join("") +
+tile("custom", "Custom", T.custom + " min") +
+'</div></div><div class="trp-whl"><i></i><div class="trp-sc">' +
 Array.from({ length: TRUMP_CUSTOM.to - TRUMP_CUSTOM.from + 1 }, (_, k) => "<b>" + (TRUMP_CUSTOM.from + k) + "</b>").join("") +
 '</div><span>min</span></div></div><div class="trp-say"><p></p><p></p></div>' +
 '<button class="trp-hold"><i></i><span>Hold</span><em></em></button>'
@@ -20868,95 +20879,116 @@ Array.from({ length: TRUMP_CUSTOM.to - TRUMP_CUSTOM.from + 1 }, (_, k) => "<b>" 
 '">' +
 (on
 ? "<p><b>" + trumpCount(s.items.length, "exercise") + "</b><span>" + T.minutes + " minutes</span></p>"
-: used
-.map(u => "<p><b>" + trumpDayName(u.d) + "</b><span>" + u.items.find(it => it.trump).trump + " minutes</span></p>")
-.join("")) +
+: used.map(u => "<p><b>" + trumpDayName(u.d) + "</b><span>" + trumpMinutes(u) + " minutes</span></p>").join("")) +
 "</div>");
 document.body.appendChild(el);
+loadTrumpSound();
+wakeTrumpSound();
+setTrumpCast(T);
+T.col = trumpColours(document.body);
+setTrumpView(T);
 if (play) {
+T.btn = $(".trp-hold", el);
+T.wide = T.btn.clientWidth;
 drawTrumpTime();
-placeThumb($(".trp-seg", el), null, true);
 bindTrumpWheel();
 bindTrumpHold();
-loadTrumpSound();
-} else setTrumpCast(T);
-requestAnimationFrame(() =>
+}
+if (play || on) bindTrumpTurn();
+const X = trumpStudio;
+if (X.painter && X.painter.works() && !X.making) {
+X.painter.cast(T.cast, T.minutes);
+showTrumpCard(T, X.painter, true);
+} else
+makeTrumpPainter(T.cast, T.minutes).then(
+P => trumpPage === T && showTrumpCard(T, P),
+e => {
+console.warn("Trump card without its picture:", e);
+}
+);
+T.last = performance.now();
+T.raf = requestAnimationFrame(now => trumpFrame(T, now));
 requestAnimationFrame(() => {
 el.classList.add("in");
-setTimeout(() => trumpPage === T && startTrumpDrawing(T), 60);
-})
-);
+setTimeout(() => trumpPage === T && T.state !== "done" && document.body.classList.add("trpon"), 260);
+});
 }
 const trumpDayName = d => noonOf(d).toLocaleDateString("en-GB", { weekday: "long" });
 function closeTrumpPage(now) {
 const T = trumpPage;
 if (!T) return;
 trumpPage = null;
+document.body.classList.remove("trpon");
 if (T.unlisten) T.unlisten();
 cancelAnimationFrame(T.raf);
 stopTrumpSound(now ? 1.2 : 0.25);
-if (!now) T.el.classList.add("quick");
 T.el.classList.remove("in");
-setTimeout(
-() => {
-T.el.remove();
-if (T.painter) T.painter.end(); // gives the memory of the graphics chip back at once
-},
-now ? 0 : 320
-);
+setTimeout(() => T.el.remove(), now ? 0 : 240);
 }
 ACT.trumpClose = () => {
 if (trumpPage && (trumpPage.state !== "rest" || trumpPage.hold)) return;
 haptic();
 closeTrumpPage();
 };
+function setTrumpView(T) {
+const el = T.el,
+st = $(".trp-stage", el).getBoundingClientRect(),
+W = el.clientWidth,
+H = el.clientHeight,
+cards = T.play || T.on ? 1 : T.used.length,
+room = st.height + (T.play ? 150 : 0), // the times stand lower while the wheel is away
+h = Math.min(T.play ? room * 0.76 : room * 0.86, W * (cards > 1 ? 0.6 : 1.02));
+T.view = {
+W,
+H,
+cardH: h,
+cardY: (st.top + room * (T.play ? 0.45 : 0.5)) / H,
+wheel: { k: Math.min(1, (st.height * 0.86) / h), y: (room * 0.45 - st.height * 0.49) / H },
+sign: { x: W / 2, y: H * 0.1, h: 15 },
+};
+if (T.play || T.on) return;
+const day = noonOf(T.s.d).getDay();
+T.gone = T.used.map(s => {
+const tint = document.createElement("i");
+tint.dataset.work = exerciseKind(s, 0) || "";
+tint.hidden = true;
+el.appendChild(tint);
+return Object.assign(trumpUsedCast(s.items), { back: day / 6, col: trumpColours(tint) });
+});
+T.cast = Object.assign({}, T.cast, { ex: [], masks: T.gone.map(u => ({ side: u.side, m: u.m })) });
+}
 ACT.trumpTime = el => {
 const T = trumpPage;
-if (!T || T.state !== "rest") return;
+if (!T || T.state !== "rest" || T.hold) return;
 haptic();
 T.isCustom = el.dataset.m === "custom";
 T.minutes = T.isCustom ? T.custom : +el.dataset.m;
 drawTrumpTime();
+setTrumpCast(T);
 };
 function drawTrumpTime() {
 const T = trumpPage,
-seg = $(".trp-seg", T.el),
-pick = $$("button", seg).find(b => (T.isCustom ? b.dataset.m === "custom" : +b.dataset.m === T.minutes));
-placeThumb(seg, pick);
+all = $$(".trp-pick button", T.el),
+at = T.isCustom ? all.length - 1 : TRUMP_TIMES.indexOf(T.minutes);
+all.forEach((b, i) => b.classList.toggle("on", i === at));
+$(".trp-pick > i", T.el).style.transform = "translateX(calc(" + at + " * (100% + 8px)))";
 T.el.classList.toggle("cus", T.isCustom);
-checkTrumpPlan();
-}
-function checkTrumpPlan() {
-const T = trumpPage;
-clearTimeout(T.check);
-T.planned = false;
-T.check = setTimeout(() => trumpPage === T && setTrumpCast(T), 60);
 }
 function setTrumpCast(T) {
-const s = T.s,
-P = T.play && trumpPlan(s, T.minutes),
-all = s.items
-.map((it, i) => ({ ex: it.ex, left: Math.max(0, it.n - Object.keys(loggedByIdx(s, it.ex)).length), n: P ? P.n[i] : it.n }))
-.filter(q => !P || q.left),
-list = all.length > 10 ? all.filter((q, i) => all.filter((o, k) => (o.n && !q.n) || (!o.n === !q.n && k < i)).length < 10) : all;
+const q = trumpCastOf(T.s, T.play ? T.minutes : 0);
 clearTimeout(T.check);
-T.planned = true;
-T.plan = P;
-T.list = list;
-T.cast = trumpCast(list.length ? list : s.items.map(it => ({ ex: it.ex, n: it.n, left: it.n })));
-T.times = trumpTimes(T.cast, TRUMP_HOLD);
+Object.assign(T, { plan: q.plan, list: q.list, cast: q.cast, times: q.times, same: q.same, planned: true });
 if (T.painter) T.painter.cast(T.cast, T.minutes);
-if (!P) return;
-T.same = P.same || !list.length;
-const b = $(".trp-hold", T.el);
-b.classList.toggle("off", T.same);
-$("span", b).textContent = T.same ? "Already that short" : "Hold";
+if (!T.play || !T.btn) return;
+T.btn.classList.toggle("off", T.same);
+$("span", T.btn).textContent = T.same ? "Already that short" : "Hold";
 }
 function bindTrumpWheel() {
 const T = trumpPage,
 R = TRUMP_CUSTOM,
 sc = $(".trp-sc", T.el),
-rows = $$("b", sc);
+rows = $$("b", sc),
+small = $(".trp-pick [data-m=custom] span", T.el);
 let raf = 0,
 seen = [];
 const turn = () => {
@@ -20966,10 +20998,17 @@ mid = Math.round(at),
 now = [];
 for (let k = Math.max(0, mid - 4); k <= Math.min(rows.length - 1, mid + 4); k++) {
 const d = k - at,
-a = Math.max(-1.45, Math.min(1.45, d * 0.4)); // a drum with 2.5 rows for its radius
+a = Math.max(-1.45, Math.min(1.45, d * 0.42)), // a drum with 2.4 rows for its radius
+near = Math.max(0, 1 - Math.abs(d));
 rows[k].style.transform =
-"translateY(" + ((Math.sin(a) / 0.4 - d) * R.row).toFixed(1) + "px) rotateX(" + ((-a * 180) / Math.PI).toFixed(1) + "deg)";
-rows[k].style.opacity = (Math.pow(Math.cos(a), 1.6) * (Math.abs(d) < 0.5 ? 1 : 0.62)).toFixed(2);
+"translateY(" +
+((Math.sin(a) / 0.42 - d) * R.row).toFixed(1) +
+"px) rotateX(" +
+((-a * 180) / Math.PI).toFixed(1) +
+"deg) scale(" +
+(0.78 + 0.22 * near).toFixed(3) +
+")";
+rows[k].style.opacity = (Math.pow(Math.cos(a), 1.7) * (0.42 + 0.58 * near)).toFixed(2);
 now.push(k);
 }
 seen.forEach(k => now.includes(k) || (rows[k].style.opacity = 0));
@@ -20980,49 +21019,126 @@ T.custom = v;
 if (!T.isCustom || T.state !== "rest") return;
 haptic();
 T.minutes = v;
-checkTrumpPlan();
+small.textContent = v + " min";
+T.planned = false;
+clearTimeout(T.check);
+T.check = setTimeout(() => trumpPage === T && setTrumpCast(T), 90);
 };
 rows.forEach(b => (b.style.opacity = 0));
 sc.scrollTop = (T.custom - R.from) * R.row;
 turn();
 sc.addEventListener("scroll", () => raf || (raf = requestAnimationFrame(turn)), { passive: true });
 }
+function bindTrumpTurn() {
+const T = trumpPage,
+q = T.turn,
+st = $(".trp-stage", T.el);
+let id = null,
+x = 0,
+y = 0,
+at = 0,
+from = 0,
+way = 0;
+const side = () => Math.floor(q.want[0] / Math.PI + 0.5);
+st.addEventListener("pointerdown", e => {
+if (id != null || T.state !== "rest" || T.hold) return;
+id = e.pointerId;
+try {
+st.setPointerCapture(id);
+} catch (_) {}
+x = e.clientX;
+y = e.clientY;
+from = at = performance.now();
+way = 0;
+q.held = true;
+q.speed = [0, 0];
+});
+st.addEventListener("pointermove", e => {
+if (e.pointerId !== id) return;
+const now = performance.now(),
+dt = Math.max(4, now - at) / 1000,
+dx = e.clientX - x,
+dy = e.clientY - y,
+was = side(),
+tip = Math.max(-0.7, Math.min(0.7, q.want[1] - dy * 0.0065));
+x = e.clientX;
+y = e.clientY;
+at = now;
+way += Math.abs(dx) + Math.abs(dy);
+[-dx * 0.0112, tip - q.want[1]].forEach((d, i) => {
+q.want[i] += d;
+q.speed[i] = q.speed[i] * 0.6 + (d / dt) * 0.4;
+});
+if (side() !== was) haptic();
+});
+const end = e => {
+if (e.pointerId !== id) return;
+id = null;
+q.held = false;
+const now = performance.now();
+if (now - at > 80) q.speed = [0, 0]; // it stood still before he let go
+if (way < 8 && now - from < 300) {
+haptic();
+q.speed = [11, 0];
+}
+q.speed[0] = Math.max(-16, Math.min(16, q.speed[0]));
+q.speed[1] = Math.max(-5, Math.min(5, q.speed[1]));
+};
+["pointerup", "pointercancel"].forEach(k => st.addEventListener(k, end));
+}
 function bindTrumpHold() {
 const T = trumpPage,
-b = $(".trp-hold", T.el),
-letGo = () => {
+b = T.btn,
+off = () => {
+if (T.unlisten) T.unlisten();
+T.unlisten = null;
+T.again = false;
 if (T.state !== "hold") return;
-T.state = "rest";
-T.from = T.hold;
-T.backAt = 0;
-T.backFor = Math.min(1.7, 0.55 + 1.3 * Math.min(1, T.hold / Math.max(6, TRUMP_HOLD * 0.6)));
-T.el.classList.remove("holding");
-T.el.classList.add("undo");
-$("span", b).textContent = "Hold";
-if (T.hold > 1) sayTrump(T, "Nothing used", "Your plan is the same");
-else sayTrump(T);
-trumpSoundBack(T);
-T.unlisten();
+if ((performance.now() - T.downAt) / 1000 >= TRUMP_HOLD) return finishTrumpHold(T);
+letTrumpGo(T);
 };
 b.addEventListener("pointerdown", e => {
-if (trumpPage !== T || T.state !== "rest" || T.hold) return;
+if (trumpPage !== T || T.unlisten || T.state === "done") return;
 if (!T.planned) setTrumpCast(T);
-if (T.same || !T.ready) return;
+if (T.same) return;
 e.preventDefault();
 haptic();
+const ev = ["pointerup", "pointercancel", "blur", "pagehide"];
+ev.forEach(k => window.addEventListener(k, off));
+document.addEventListener("visibilitychange", off);
+T.unlisten = () => {
+ev.forEach(k => window.removeEventListener(k, off));
+document.removeEventListener("visibilitychange", off);
+};
+if (T.state === "rest") return startTrumpHold(T, e.timeStamp);
+T.again = true;
+const gone = performance.now() - T.upAt;
+T.backFor = Math.min(T.backFor, gone / 1000 + 0.18);
+});
+}
+function startTrumpHold(T, at) {
+const now = performance.now();
 T.state = "hold";
+T.downAt = at > now - 120 && at <= now ? at : now;
+T.hold = 0.001;
+T.back = 1;
+T.whole = -9;
+clearTimeout(T.quiet);
 T.el.classList.remove("undo");
 T.el.classList.add("holding");
-$("span", b).textContent = "Keep holding";
-trumpSoundHold(T);
-const ev = ["pointerup", "pointercancel", "blur", "pagehide"];
-ev.forEach(k => window.addEventListener(k, letGo));
-document.addEventListener("visibilitychange", letGo);
-T.unlisten = () => {
-ev.forEach(k => window.removeEventListener(k, letGo));
-document.removeEventListener("visibilitychange", letGo);
-};
-});
+$("span", T.btn).textContent = "Keep holding";
+sayTrump(T);
+trumpSoundHold(T, (now - T.downAt) / 1000);
+}
+function letTrumpGo(T) {
+T.state = "back";
+T.upAt = performance.now();
+T.backFor = T.hold < 0.35 ? 0.3 : 0.62;
+T.el.classList.remove("holding");
+T.el.classList.add("undo");
+$("span", T.btn).textContent = "Hold";
+sayTrump(T);
+trumpSoundBack(T, T.backFor * 0.94);
 }
 function sayTrump(T, big, small, last) {
 const key = (big || "") + "|" + (small || "");
@@ -21040,42 +21156,54 @@ p[T.sayAt].classList.toggle("last", !!last);
 p[T.sayAt].classList.add("on");
 }
 const trumpKept = T => trumpCount(T.plan.n.filter(Boolean).length, "exercise") + ", " + T.plan.minutes + " minutes";
-function trumpStep(T, dt) {
-const el = T.el,
-b = $(".trp-hold", el);
+function trumpStep(T, now, dt) {
+const el = T.el;
 T.clock += dt;
+if (T.play) trumpTurnStep(T.turn, dt, T.state !== "rest");
+else if (T.on) trumpTurnStep(T.turn, dt);
 if (T.state === "hold") {
-T.hold = Math.min(TRUMP_HOLD, T.hold + dt);
-const { i } = trumpWalk(T.times, T.hold),
-q = T.list[i],
+T.hold = Math.min(TRUMP_HOLD, Math.max(0.001, (now - T.downAt) / 1000));
+const { i, w } = trumpWalk(T.times, T.hold),
 N = T.times.N;
-if (T.hold < T.times.open * 0.55) sayTrump(T);
+if (T.hold < T.times.open * 0.5) sayTrump(T);
 else if (T.hold < T.times.at[N] - 0.05) {
-const next = trumpWalk(T.times, T.hold).w - i > 0.55 ? Math.min(N - 1, i + 1) : i,
-x = T.list[next] || q;
-sayTrump(T, (getEx(x.ex) || {}).n || "", x.n ? trumpCount(x.n, "set") : "Out today");
+const x = T.list[w - i > 0.55 ? Math.min(N - 1, i + 1) : i];
+if (x) sayTrump(T, (getEx(x.ex) || {}).n || "", x.n ? trumpCount(x.n, "set") : "Out today");
 } else sayTrump(T, "Your plan is closing", trumpKept(T));
-trumpSoundStep(T);
+playTrumpPlan(T.hold);
 if (T.hold >= TRUMP_HOLD) finishTrumpHold(T);
-} else if (T.state === "rest" && T.hold) {
-T.backAt += dt;
-const p = Math.min(1, T.backAt / T.backFor);
-T.hold = p >= 1 ? 0 : T.from * Math.pow(Math.max(0, 1 - trumpEase(-0.12, 1, p)), 1.25);
-if (!T.hold) {
-T.whole = T.from > 0.6 ? T.clock : -9;
-const rest = T.from > 1 ? 1300 : 0;
-setTimeout(() => {
-if (T.state !== "rest" || T.hold) return;
+} else if (T.state === "back") {
+const p = Math.min(1, (now - T.upAt) / 1000 / T.backFor);
+T.back = 1 - p;
+if (p >= 1) {
+const long = T.hold > 1;
+T.state = "rest";
+T.hold = 0;
+T.back = 1;
+T.whole = T.clock;
+if (T.again) {
+T.again = false;
+startTrumpHold(T);
+} else {
+if (long) sayTrump(T, "Nothing used", "Your plan is the same");
+T.quiet = setTimeout(
+() => {
 sayTrump(T);
 el.classList.remove("undo");
-}, rest);
+},
+long ? 1150 : 0
+);
+}
 }
 } else if (T.state === "done") {
-T.after += dt;
+T.after = (now - T.lockAt) / 1000;
 playTrumpPlan(T.after);
-if (T.after > 0.12) sayTrump(T, "Trump card activated", "Good luck", true);
-if (T.after > 1.25 && !T.drawn) {
+if (T.after > 0.1) sayTrump(T, "Trump card activated", "Good luck", true);
+if (T.after > 1.62 && !T.drawn) {
 T.drawn = true;
+if (!playTrumpCard(T.minutes)) return closeTrumpPage();
+resumeIfPaused(activeSession());
+document.body.classList.remove("trpon");
 renderPage();
 const iw = $(".iw.trump"),
 r = iw && $(".tron svg", iw) && $(".tron svg", iw).getBoundingClientRect();
@@ -21083,8 +21211,8 @@ if (iw) iw.classList.add("land");
 if (r && r.width) T.view.sign = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height * 0.68 };
 return;
 }
-if (T.after > 0.85 + TRUMP_LINGER) sayTrump(T);
-if (T.after > 1.7 + TRUMP_LINGER && !T.landed) {
+if (T.after > 0.95 + TRUMP_LINGER) sayTrump(T);
+if (T.after > 1.6 + TRUMP_LINGER && !T.landed) {
 T.landed = true;
 const iw = $(".iw.trump");
 if (iw) {
@@ -21092,138 +21220,101 @@ iw.classList.remove("land");
 iw.classList.add("flare");
 }
 }
-if (T.after > TRUMP_END) closeTrumpPage(true);
-}
+if (T.after > TRUMP_END) return closeTrumpPage(true);
+} else wakeTrumpSound();
 if (!T.play) return;
 const sec = T.state === "hold" ? Math.max(1, Math.ceil(TRUMP_HOLD - T.hold)) : "";
-if (sec !== T.sec) $("em", b).textContent = T.sec = sec;
-const f = (T.state === "done" ? 1 : T.hold / TRUMP_HOLD).toFixed(4);
+if (sec !== T.sec) $("em", T.btn).textContent = T.sec = sec;
+const f = (T.state === "done" ? 1 : (T.hold / TRUMP_HOLD) * (T.state === "back" ? 1 - trumpEase(0, 0.94, 1 - T.back) : 1)).toFixed(4);
 if (f !== T.fill) {
-const i = $("i", b);
+const i = T.bar || (T.bar = $("i", T.btn));
 T.fill = f;
-i.style.transform = "translateX(" + ((f - 1) * (T.wide = T.wide || b.clientWidth) + 35).toFixed(1) + "px)";
+i.style.transform = "translateX(" + ((f - 1) * T.wide + 35).toFixed(1) + "px)";
 i.style.opacity = Math.min(1, f * TRUMP_HOLD * 3).toFixed(2);
 }
 }
 function finishTrumpHold(T) {
-T.unlisten();
+if (T.unlisten) T.unlisten();
+T.unlisten = null;
 T.state = "done";
+T.hold = TRUMP_HOLD;
+T.lockAt = Math.max(T.downAt + TRUMP_HOLD * 1000, performance.now() - 60);
 haptic();
 trumpSoundLock();
-if (!playTrumpCard(T.minutes)) return closeTrumpPage();
 T.el.classList.remove("holding");
 T.el.classList.add("done");
-resumeIfPaused(activeSession());
 }
-function startTrumpDrawing(T) {
-const el = T.el,
-st = $(".trp-stage", el).getBoundingClientRect(),
-W = el.clientWidth,
-H = el.clientHeight,
-cards = T.play ? 1 : T.on ? 1 : T.used.length,
-room = st.height + (T.play ? 118 : 0), // the switch stands lower while the wheel is away
-h = Math.min(T.play ? room * 0.7 : room * 0.86, W * (cards > 1 ? 0.6 : 0.99));
-T.view = {
-W,
-H,
-cardH: h,
-cardY: (st.top + room * (T.play ? 0.41 : 0.5)) / H,
-wheel: { k: Math.min(1, (st.height * 0.78) / h), y: (room * 0.41 - st.height * 0.48) / H },
-sign: { x: W / 2, y: H * 0.1, h: 15 },
-};
-const day = noonOf(T.s.d).getDay();
-T.gone = T.used.map((s, n) => {
-const tint = document.createElement("i");
-tint.dataset.work = exerciseKind(s, 0) || "";
-tint.hidden = true;
-el.appendChild(tint);
-return Object.assign(trumpUsedCast(s.items), { k: 10 + n, back: day / 6, col: trumpColours(tint) });
+document.addEventListener("visibilitychange", () => {
+const T = trumpPage;
+if (!document.hidden || !T || T.state !== "done" || T.drawn) return;
+T.drawn = true;
+playTrumpCard(T.minutes);
+closeTrumpPage(true);
+renderPage();
 });
-if (!T.cast) setTrumpCast(T);
-loadTrumpBody(T.cast, T.gone)
-.then(body => {
-if (trumpPage !== T) return;
-const cv = document.createElement("canvas"),
-col = trumpColours(document.body);
-let P = null;
-try {
-P = trumpGlassPainter(cv, body, T.gone, col);
-} catch (_) {}
-T.painter = P || trumpFlatPainter(document.createElement("canvas"), body, T.gone, col);
-T.painter.cast(T.cast, T.minutes);
-T.cv = T.painter.canvas;
-T.cv.className = "trp-cv";
-T.cv.addEventListener("webglcontextlost", () => trumpPage === T && T.state === "rest" && closeTrumpPage());
-runTrump(T, W, H);
-})
-.catch(e => {
-console.warn("Trump card without its picture:", e);
-if (trumpPage !== T) return;
-el.classList.add("plain");
-runTrump(T, W, H);
-});
+function showTrumpCard(T, P, atOnce) {
+T.painter = P;
+P.colours(T.col);
+P.canvas.className = "trp-cv" + (atOnce ? "" : " late");
+T.el.insertBefore(P.canvas, T.el.firstChild);
+P.canvas.onclick = null;
+P.canvas.addEventListener("webglcontextlost", () => trumpPage === T && T.state === "rest" && closeTrumpPage(), { once: true });
+sizeTrump(T);
+T.clock = 0;
+T.whole = 0.12;
+drawTrump(T);
 }
-function runTrump(T, W, H) {
-const dpr = window.devicePixelRatio || 1,
-top = Math.min(dpr, 2);
-let res = top,
-last = 0,
-sum = 0,
-n = 0,
-was = 0;
-const size = () => T.painter && T.painter.size(Math.round(W * res), Math.round(H * res)),
-measure = ms => {
-if (ms > 90) return;
-sum += ms;
-if (++n < 30) return;
-const a = sum / n;
-sum = n = 0;
-if (was && a > was * 0.93) {
-res = Math.min(top, res / 0.82);
-was = -1;
-return size();
-}
-if (was < 0) return;
-was = 0;
-if (a > 20 && res > 1.2) {
-was = a;
-res *= 0.82;
-size();
-}
-},
-frame = now => {
+const sizeTrump = T => T.painter.size(Math.round(T.view.W * trumpDots()), Math.round(T.view.H * trumpDots()));
+function trumpFrame(T, now) {
 if (trumpPage !== T) return;
-T.raf = requestAnimationFrame(frame);
-const ms = last ? now - last : 16;
-last = now;
-if (T.state !== "done") measure(ms);
-trumpStep(T, T.state === "hold" ? Math.min(ms, 1000) / 1000 : Math.min(ms, 34) / 1000);
-if (trumpPage === T) drawTrump(T);
-};
-size();
-if (T.painter) T.el.insertBefore(T.cv, T.el.firstChild);
-T.ready = true;
-T.raf = requestAnimationFrame(frame);
-requestAnimationFrame(() => requestAnimationFrame(() => T.el.classList.add("card")));
+T.raf = requestAnimationFrame(t => trumpFrame(T, t));
+now = performance.now();
+const ms = now - T.last;
+T.last = now;
+if (T.painter && T.state !== "done") watchTrumpSpeed(T, ms);
+trumpStep(T, now, Math.min(ms, 50) / 1000);
+if (trumpPage === T && T.painter) drawTrump(T);
+}
+function watchTrumpSpeed(T, ms) {
+const q = (T.speed = T.speed || { list: [], was: 0, off: false });
+if (q.off || ms > 200) return;
+q.list.push(ms);
+if (q.list.length < 14) return;
+const a = q.list.sort((x, y) => x - y)[7];
+q.list = [];
+if (q.was) {
+if (a > q.was * 0.92) {
+trumpStudio.sharp--;
+q.off = true;
+return sizeTrump(T);
+}
+q.was = 0;
+}
+if (a > 20.5 && trumpStudio.sharp < TRUMP_SHARP.length - 1) {
+q.was = a;
+trumpStudio.sharp++;
+sizeTrump(T);
+}
 }
 function drawTrump(T) {
-if (!T.painter) return;
-const wheel = T.isCustom && T.state === "rest" && !T.hold ? 1 : 0;
-T.up = Math.abs(wheel - (T.up || 0)) < 0.002 ? wheel : T.up + (wheel - T.up) * 0.16;
+const wheel = T.isCustom && T.state === "rest" ? 1 : 0;
+T.up = Math.abs(wheel - T.up) < 0.002 ? wheel : T.up + (wheel - T.up) * 0.16;
 const v = T.view,
 small = T.state === "done" ? 1 : 1 - (1 - v.wheel.k) * T.up,
-res = T.cv.width / v.W,
+res = T.painter.canvas.width / v.W,
 big = {
 W: v.W * res,
 H: v.H * res,
 cardH: v.cardH * res * small,
 cardY: v.cardY - (T.state === "done" ? 0 : T.up * v.wheel.y),
 sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
-};
-let scene = null;
-if (!T.play && !T.on) scene = trumpUsedScene(T.gone, big, T.clock);
-else scene = trumpScene(T.cast, T.times, big, T.hold, T.after, T.clock, T.play && T.left > 1, T.play && T.gone[0]);
-if (T.whole > 0) trumpWhole(scene, T.clock - T.whole);
+},
+scene =
+T.play || T.on
+? trumpScene(T.cast, T.times, big, { t: T.hold, back: T.back, after: T.after, clock: T.clock, turn: T.turn })
+: trumpUsedScene(T.gone, big, T.clock);
+if (T.state === "rest" && T.clock > T.whole) trumpWhole(scene, T.clock - T.whole);
+if (scene.page > 0) T.el.style.setProperty("--room", (1 - scene.page).toFixed(3));
 T.painter.paint(scene, T.clock);
 }
 const LOWER_BODY = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
