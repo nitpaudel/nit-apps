@@ -92,7 +92,7 @@ const skinCard = d => {
     "Skin temperature",
     heatText(v),
     "°C",
-    '<div class="h-in">' + skinNight(nightHeat(d, w), w, 92) + axisWords(NOON_WORDS) + "</div>"
+    '<div class="h-in">' + skinNight(nightHeat(d, w), w, CARD_PLOT.hours) + axisWords(NOON_WORDS) + "</div>"
   );
 };
 addHealthPage("skin", {

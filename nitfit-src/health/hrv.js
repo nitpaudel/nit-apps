@@ -245,14 +245,12 @@ addHealthPage("hrv", {
         : night
           ? '<div class="h-plot h-whole">' + glideBox("hrvD", hrvDial(v, u, size, "hvp") + night) + "</div>"
           : '<div class="h-plot h-whole">' + hrvDial(v, u, size, "hvp") + "</div>",
-      below:
-        '<p class="h-say">How much the gaps between your heartbeats change. Rested is often higher, tired is often lower.</p>' +
-        simpleRows([
-          u && ["Your usual range", Math.round(u.lo) + "<q>to</q>" + Math.round(u.hi) + smallUnit("ms")],
-          n.hrvDeep != null && ["In deep sleep", n.hrvDeep + smallUnit("ms")],
-          C && ["Highest", Math.round(Math.max(...C)) + smallUnit("ms")],
-          C && ["Lowest", Math.round(Math.min(...C)) + smallUnit("ms")],
-        ]),
+      below: simpleRows([
+        u && ["Your usual range", Math.round(u.lo) + "<q>to</q>" + Math.round(u.hi) + smallUnit("ms")],
+        n.hrvDeep != null && ["In deep sleep", n.hrvDeep + smallUnit("ms")],
+        C && ["Highest", Math.round(Math.max(...C)) + smallUnit("ms")],
+        C && ["Lowest", Math.round(Math.min(...C)) + smallUnit("ms")],
+      ]),
     };
   },
   range(r) {
