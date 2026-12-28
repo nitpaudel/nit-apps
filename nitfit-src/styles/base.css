@@ -476,8 +476,9 @@ body.gapfix {
   height: calc(var(--barb) + 72px);
 }
 
-/* what scrolls under the clock melts into black. No blur here: a blur always starts somewhere, and that start was a straight line
-   over the whole width. The steps follow a soft curve, so no end can be seen either */
+/* what scrolls under the clock melts into black. No blur of our own. The steps follow a soft curve, so no end can be seen.
+   On iOS 26 the iPhone lays its own blur there (see the top of this file) and stops it with a straight edge at about 80 pt. A page
+   can't switch that off, but over black there is nothing to blur: --sat is 22 pt lower there, so the dark part covers that edge */
 .topfade {
   position: fixed;
   left: 0;
@@ -502,7 +503,25 @@ body.gapfix {
     rgba(0, 0, 0, 0.095) calc(var(--sat) + 24px),
     rgba(0, 0, 0, 0.033) calc(var(--sat) + 28px),
     rgba(0, 0, 0, 0.005) calc(var(--sat) + 33px),
-    rgba(0, 0, 0, 0) calc(var(--sat) + 38px)
+    transparent calc(var(--sat) + 38px)
+  );
+}
+html.n26 .topfade {
+  background: linear-gradient(
+    rgba(0, 0, 0, 0.95) 0,
+    rgba(0, 0, 0, 0.95) calc(var(--sat) - 10px),
+    rgba(0, 0, 0, 0.945) calc(var(--sat) - 6px),
+    rgba(0, 0, 0, 0.916) calc(var(--sat) - 2px),
+    rgba(0, 0, 0, 0.852) calc(var(--sat) + 2px),
+    rgba(0, 0, 0, 0.751) calc(var(--sat) + 6px),
+    rgba(0, 0, 0, 0.621) calc(var(--sat) + 10px),
+    rgba(0, 0, 0, 0.475) calc(var(--sat) + 14px),
+    rgba(0, 0, 0, 0.329) calc(var(--sat) + 18px),
+    rgba(0, 0, 0, 0.199) calc(var(--sat) + 22px),
+    rgba(0, 0, 0, 0.098) calc(var(--sat) + 26px),
+    rgba(0, 0, 0, 0.034) calc(var(--sat) + 30px),
+    rgba(0, 0, 0, 0.005) calc(var(--sat) + 34px),
+    transparent calc(var(--sat) + 38px)
   );
 }
 
