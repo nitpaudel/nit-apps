@@ -20,7 +20,7 @@ const tcDefs = (id, f) =>
 function tcCard(kind, lit, edge) {
   const id = "tcf" + ++tcN,
     f = TC_FOIL[kind],
-    T = '<path d="M14 17h14M21 17v16M17.5 33h7" stroke="url(#' + id + ')" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
+    T = '<path d="M14.5 17h13M21 17v15.5" stroke="url(#' + id + ')" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
   return (
     '<svg class="tc" viewBox="0 0 138 200" xmlns="http://www.w3.org/2000/svg"><defs>' + tcDefs(id, f) +
     '<linearGradient id="' + id + 'b" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#2b2b31"/><stop offset=".4" stop-color="#151518"/><stop offset="1" stop-color="#0a0a0c"/></linearGradient>' +
@@ -164,7 +164,7 @@ const tcOver = html => {
 const tcHalo = k => '<div class="halo" style="background:radial-gradient(closest-side,color-mix(in srgb,var(--work) ' + k + '%,transparent),transparent)"></div>';
 const tcVar = () => document.querySelector(".iw, [data-work]");
 function tcHold(sec) {
-  const d = tcOver(tcHalo(8 + sec * 0.9) + '<div class="big">' + tcCard(tcKind(), sec, sec / 30) + '</div><div class="w"><b>' + (30 - sec) + " seconds</b><span>Let go and nothing changes</span></div>");
+  const d = tcOver(tcHalo(8 + sec * 0.9) + '<div class="tc-big">' + tcCard(tcKind(), sec, sec / 30) + '</div><div class="w"><b>' + (30 - sec) + " seconds</b><span>Let go and nothing changes</span></div>");
   d.style.setProperty("--work", getComputedStyle(tcVar()).getPropertyValue("--work"));
 }
 // the card turns to dust from the top down and the dust rises. p from 0 to 1

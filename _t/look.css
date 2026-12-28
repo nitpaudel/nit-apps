@@ -11,8 +11,8 @@
 #sheet[data-n="iwdel"],
 #sheet[data-n="trump"] {
   background: var(--lgx) !important;
-  -webkit-backdrop-filter: blur(16px) saturate(190%) brightness(1.08) !important;
-  backdrop-filter: blur(16px) saturate(190%) brightness(1.08) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(190%) brightness(1.06) !important;
+  backdrop-filter: blur(12px) saturate(190%) brightness(1.06) !important;
   box-shadow: 0 10px 34px rgba(0, 0, 0, 0.26) !important;
 }
 /* the rim: light where the light comes from, almost nothing on the other two corners, like a real edge of glass */
@@ -233,12 +233,10 @@ body.pzgray #scrim.on {
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: rgba(0, 0, 0, 0.62);
-  -webkit-backdrop-filter: blur(16px) saturate(150%);
-  backdrop-filter: blur(16px) saturate(150%);
+  background: rgba(0, 0, 0, 0.9);
   color: #fff;
 }
-.tc-hold .big {
+.tc-hold .tc-big {
   position: absolute;
   left: 50%;
   top: 190px;
@@ -246,7 +244,7 @@ body.pzgray #scrim.on {
   height: 360px;
   margin-left: -124px;
 }
-.tc-hold .big svg {
+.tc-hold .tc-big svg {
   width: 100%;
   height: 100%;
 }
@@ -317,4 +315,12 @@ body.pzgray #scrim.on {
 .tc-on svg {
   width: 28px;
   height: 28px;
+}
+#sheet[data-n="trump"] .n4 {
+  background: none !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+}
+#sheet[data-n="iwmenu"] {
+  top: calc(var(--sat) + 60px);
 }

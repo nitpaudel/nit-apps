@@ -19,8 +19,9 @@ X=(d,i)=>'eval:ACT.start({dataset:{day:"'+d+'"}});wait:700;eval:ACT.goEx({datase
 SETS={
  // r60 pictures: A = glass, B = the Trump card
  A:[X("legsA")+";load:1;eval:tcMenu(2);wait:700",X("chestA",1)+";load:1;eval:tcMenu(2);wait:700",X("legsA")+";load:1;eval:ACT.iwList();wait:1100",X("legsA")+";load:1;eval:ACT.iwPause();wait:700"],
- B:[X("legsA")+";load:1;eval:tcSheet(30,2);wait:900",X("legsA")+";load:1;eval:tcHold(11);wait:400",X("legsA")+";load:1;eval:tcDust(0.42);wait:700",X("legsA")+";load:1;eval:tcOn(30);wait:400"],
- C:[X("legsA")+";load:1;eval:tcSign(30);wait:700",X("legsA")+";load:1;eval:tcSheet(20,1);wait:900",X("legsA")+";load:1;eval:tcEmpty();wait:900",X("backA")+";load:1;eval:tcSheet(40,2);wait:900"],
+ B:[X("legsA")+";load:1;eval:tcSheet(30,2);wait:900",X("legsA")+";load:1;eval:tcHold(4);wait:400",X("legsA")+";load:1;eval:tcHold(21);wait:400",X("legsA")+";load:1;eval:tcDust(0.3);wait:700"],
+ C:[X("legsA")+";load:1;eval:tcDust(0.62);wait:700",X("legsA")+";load:1;eval:tcOn(30);wait:400",X("legsA")+";load:1;eval:tcSign(30);wait:700",X("legsA")+";load:1;eval:tcSheet(20,1);wait:900"],
+ D:[X("legsA")+";load:1;eval:tcEmpty();wait:900",X("backA")+";load:1;eval:tcSheet(40,2);wait:900",X("chestA")+";load:1;eval:tcSheet(30,2);wait:900",X("legsA")+";load:1;eval:ACT.tick(document.querySelector(\"[data-a=tick]\"));wait:500;eval:addDropSet(activeSession(),0,0);wait:300;eval:askDeleteSet(0,0);wait:900"],
  // r50: s = open cards, t = one switch frozen at five moments (c = from, to), u = Home beside the cards
  s:[W,W+";click:.w7-c[data-i='1'];wait:900",W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900"],
  u:["wait:1200",W,W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900"],
