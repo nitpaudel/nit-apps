@@ -98,7 +98,7 @@ function tDust(k, p) {
         if (t >= 1) continue;
         const e = t * t, z = Q * (1 - 0.7 * t);
         c.globalAlpha = t ? (1 - t) * (0.45 + b * 0.55) : 1;
-        c.drawImage(s, x * 2, y * 2, Q * 2, Q * 2, X0 + x + e * (b - 0.35) * 130, Y0 + y - e * (60 + a * 200), t ? z : Q + 0.3, t ? z : Q + 0.3);
+        c.drawImage(s, x * 2, y * 2, Q * 2, Q * 2, X0 + x + e * (b - 0.35) * 130, Y0 + y - e * (60 + a * 200), t ? z : Q, t ? z : Q);
       }
   };
   im.src = "../_t/tc/" + k + "-legs-h2.webp";
