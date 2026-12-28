@@ -105,7 +105,8 @@ PROFILE_VIEWS.health = [
           sub: gone.map(id => HEALTH_NAMES[id]).join(", "),
         }) +
           opensFromProfile("Body details", "", "n4body") +
-          settingsRow("Share my day", "", "menuShare")
+          settingsRow("Share my day", "", "menuShare") +
+          opensProfileView("Connect with your tracker", "", "healthTracker")
       )
     );
   },
@@ -233,40 +234,195 @@ const SLEEP_GROUPS = [
   ["7½ to 8 hours", 450, 480],
   ["Over 8 hours", 480, 2000],
 ];
+// Every night of half a year is one thread. They stand side by side from the shortest night to the longest, as high as the recovery of the
+// morning after, and the white line runs through the middle of them
+function nightThreads(N, w, h) {
+  const n = N.length,
+    x = i => ((i + 0.5) / n) * w,
+    y = v => h - (v / 100) * h,
+    P = [...Array(9)].map((_, k) => {
+      const c = (k / 8) * (n - 1);
+      let all = 0,
+        sum = 0;
+      N.forEach((q, i) => {
+        const near = Math.exp((-(i - c) * (i - c)) / Math.max(12, n * 1.5));
+        all += near;
+        sum += near * q[1];
+      });
+      return [(k / 8) * w, y(sum / all)];
+    });
+  return graphSvg(
+    w,
+    h,
+    '<defs><linearGradient id="hnt" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' +
+      w +
+      '" y2="0"><stop offset="0" stop-color="#8f7dff"/><stop offset=".5" stop-color="#4fa9f0"/><stop offset="1" stop-color="#2fe0a0"/></linearGradient>' +
+      upDownColour("hntf", h, [
+        [h * 0.12, "#fff", 0.85],
+        [h, "#fff", 0.05],
+      ]) +
+      '<mask id="hntm"><rect width="' +
+      w +
+      '" height="' +
+      h +
+      '" fill="url(#hntf)"/></mask></defs><path d="' +
+      N.map((q, i) => "M" + twoDigits(x(i)) + " " + h + "V" + twoDigits(y(q[1]))).join("") +
+      '" fill="none" stroke="url(#hnt)" stroke-width="' +
+      twoDigits(between((w / n) * 0.46, 0.8, 2)) +
+      '" mask="url(#hntm)"/>' +
+      strokePath(smoothLine(P), "#fff", 'style="stroke-width:2.2"')
+  );
+}
 PROFILE_VIEWS.healthAfter = [
   "Recovery after sleep",
   () => {
-    const N = nightsWithRecovery();
+    const N = nightsWithRecovery(),
+      n = N.length,
+      part = g => N.filter(q => q[0] >= g[1] && q[0] < g[2]),
+      G = SLEEP_GROUPS.filter(g => part(g).length >= 8) // a few nights say nothing about their group yet
+        .map(g => [g[0], meanAt(part(g), 1)])
+        .sort((a, b) => b[1] - a[1]),
+      low = G[G.length - 1],
+      hours = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9]
+        .map(q => [N.filter(x => x[0] < q * 60).length / n, Math.floor(q) + (q % 1 ? "\u00bd" : "") + "h"])
+        .filter(x => x[0] > 0.04 && x[0] < 0.96)
+        .reduce((L, x) => (L.length && x[0] - L[L.length - 1][0] < 0.1 ? L.slice(0, -1).concat([x]) : L.concat([x])), []);
     return (
-      '<div class="n4-sgp">' +
-      SLEEP_GROUPS.map(([name, a, b], i) => {
-        const L = N.filter(q => q[0] >= a && q[0] < b);
-        if (!L.length) return "";
-        const v = meanAt(L, 1);
-        return (
-          '<div class="n4-sr h-barrow"><span class="n4-st">' +
-          name +
-          "<small>" +
-          plural(L.length, "night") +
-          '</small><i style="width:' +
-          v +
-          "%;background:" +
-          mixColour(
-            [
-              [0, [138, 124, 255]],
-              [5, [47, 214, 154]],
-            ],
-            i
-          ) +
-          '"></i></span><b>' +
-          v +
-          "</b></div>"
-        );
-      }).join("") +
-      '</div><p class="n4-sgf">Your average recovery on the morning after, from your last 6 months.</p>'
+      '<div class="h-after"><div class="n4-hd">' +
+      (G.length ? headOf(G[0][0], String(G[0][1]), "", G.length > 1 && [low[0], low[1]]) : "") +
+      '</div><div class="h-plot h-whole">' +
+      nightThreads(N, pageGraphWidth(), 340) +
+      axisWords(hours) +
+      '</div><p class="n4-sgf">Your last ' +
+      plural(n, "night") +
+      ", shortest to longest</p></div>"
     );
   },
 ];
+
+// ---------- Connect with your tracker ----------
+// A list of trackers, and the app goes through the steps with him, one on the screen at a time. The steps are Garmin's own (its band manual and
+// the page of its personal key). NitFit can't take the key yet, so the last step says so: nothing is asked for and nothing is kept
+const TRACKERS = ["Garmin CIRQA", "Fitbit Air", "WHOOP", "Oura", "Polar", "Amazfit", "Apple Watch"];
+const GUIDE = [
+  ["Plug in your band", "Use its own cable. The light flashes purple when it's ready to pair.", "It flashes purple"],
+  ["Pair it with your phone", "Keep the band close. Open the Garmin Connect app and follow the screen.", "It's paired"],
+  [
+    "Open your key page",
+    "Sign in to Garmin Connect on the web.",
+    "I'm signed in",
+    ["Open Garmin", "https://connect.garmin.com/app/settings/personalApiToken"],
+    "NitFit can't use a key yet, so you can wait with this one.",
+  ],
+  ["Create a key", "Tap Create Key. Read Garmin's terms, then pick how long it lasts, up to a year.", "I have a key"],
+  ["Copy the key", "Garmin shows it only once. Keep it safe, like a password.", "I copied it"],
+  ["Connect to NitFit", "This last step isn't ready yet.", "Got it"],
+];
+PROFILE_VIEWS.healthTracker = [
+  "Connect with your tracker",
+  () =>
+    settingsGroup(
+      TRACKERS.map((t, i) =>
+        i
+          ? '<div class="h-off">' + settingsRow(t, "Not available", null) + "</div>"
+          : settingsRow(t, "Available", "n4psGo", { attr: ' data-v="healthGuide0"' })
+      ).join("")
+    ),
+];
+// the band: a loop of fine threads. With every step it fills with light a little further round
+function bandLoop(k, w, h) {
+  const n = 15,
+    rx = Math.min(132, w * 0.38),
+    ry = 46,
+    all = GUIDE.length;
+  let back = "",
+    front = "",
+    lit = "";
+  for (let i = 0; i < n; i++) {
+    const y = h / 2 + (i - (n - 1) / 2) * 4.6,
+      half = up =>
+        "M" +
+        twoDigits(w / 2 - rx) +
+        " " +
+        twoDigits(y) +
+        "A" +
+        rx +
+        " " +
+        ry +
+        " 0 0 " +
+        up +
+        " " +
+        twoDigits(w / 2 + rx) +
+        " " +
+        twoDigits(y);
+    back += half(1);
+    front += half(0);
+    lit +=
+      '<path pathLength="1" stroke-dasharray="' +
+      twoDigits(Math.max(0.03, k / all - i * 0.006)) +
+      ' 2" d="' +
+      half(0) +
+      "A" +
+      rx +
+      " " +
+      ry +
+      " 0 0 0 " +
+      twoDigits(w / 2 - rx) +
+      " " +
+      twoDigits(y) +
+      '"/>';
+  }
+  return graphSvg(
+    w,
+    h,
+    '<defs><linearGradient id="hloop" gradientUnits="userSpaceOnUse" x1="' +
+      twoDigits(w / 2 - rx) +
+      '" x2="' +
+      twoDigits(w / 2 + rx) +
+      '" y1="0" y2="0"><stop offset="0" stop-color="#9a7bff"/><stop offset=".55" stop-color="#4fa9f0"/><stop offset="1" stop-color="#2fe0a0"/></linearGradient></defs><g fill="none" stroke-width="1.4" stroke-linecap="round" transform="rotate(-9 ' +
+      w / 2 +
+      " " +
+      h / 2 +
+      ')"><path d="' +
+      back +
+      '" stroke="rgba(255,255,255,.09)"/><path d="' +
+      front +
+      '" stroke="rgba(255,255,255,.2)"/><g stroke="url(#hloop)">' +
+      lit +
+      "</g></g>"
+  );
+}
+GUIDE.forEach((s, k) => {
+  const last = k === GUIDE.length - 1;
+  PROFILE_VIEWS["healthGuide" + k] = [
+    "Garmin CIRQA",
+    () =>
+      '<div class="h-guide"><div class="h-bars">' +
+      GUIDE.map((_, i) => "<i" + (i <= k ? ' class="on"' : "") + "></i>").join("") +
+      "</div>" +
+      bandLoop(k, pageGraphWidth(), 250) +
+      "<h3>" +
+      s[0] +
+      "</h3><p>" +
+      s[1] +
+      "</p>" +
+      (s[4] ? '<p class="h-wait">' + s[4] + "</p>" : "") +
+      (s[3] ? '<a class="h-more2" href="' + s[3][1] + '" target="_blank" rel="noopener">' + s[3][0] + "</a>" : "") +
+      '<button class="h-go" data-a="' +
+      (last ? "guideDone" : "n4psGo") +
+      '" data-v="healthGuide' +
+      (k + 1) +
+      '">' +
+      s[2] +
+      "</button></div>",
+  ];
+});
+// back to the list, over all the steps
+ACT.guideDone = () => {
+  haptic();
+  profileViews = profileViews.filter(v => !/^healthGuide/.test(v));
+  drawProfile(-1);
+};
 
 ACT.menuDay = el =>
   leaveProfile(() => {
@@ -280,7 +436,7 @@ const switchHealthCard = (id, on) => {
   const s = healthSaved();
   saveHomeSettings({ health: { ids: s.ids.length ? s.ids : healthOrder(), off: s.off.filter(x => x !== id).concat(on ? [] : id) } });
 };
-// every card by its name with a switch: the hidden ones first. A card that he switches stays where it is in the list until he comes back
+// every card by its name with a switch: the hidden ones last. A card that he switches stays where it is in the list until he comes back
 let cardsListed = null;
 ACT.menuCards = () => {
   cardsListed = null;
@@ -300,7 +456,7 @@ PROFILE_VIEWS.healthCards = [
             })
           )
           .join("");
-    return (L.off.length ? settingsGroup(rows(L.off), "Hidden") : "") + settingsGroup(rows(L.on), L.off.length ? "On Summary" : "");
+    return settingsGroup(rows(L.on), L.off.length ? "On Summary" : "") + (L.off.length ? settingsGroup(rows(L.off), "Hidden") : "");
   },
 ];
 let menuDraws = 0;

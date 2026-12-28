@@ -205,13 +205,6 @@
 .n4 .n4-card.h-card > .h-in + .h-st {
   margin-top: 20px;
 }
-/* the night lies in the middle of its day, so its threads have room beside the number */
-.n4 .n4-card.h-c-skin > .h-in {
-  position: absolute;
-  left: 16px;
-  right: 16px;
-  bottom: 14px;
-}
 /* no workout yet: the ground on which the line will stand */
 .n4 .h-in.h-calm {
   height: 1.5px;
@@ -648,11 +641,6 @@
   color: var(--l2);
 }
 
-.n4 .h-lap canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
 /* ripples of the resting heart: only size and light move, so it costs nothing */
 .h-rip {
   position: relative;
@@ -1458,19 +1446,147 @@ circle.h-spk {
   font: 600 14px/18px var(--r);
   color: #fff;
 }
-.n4 .n4-sr.h-barrow {
-  padding-top: 12px;
-  padding-bottom: 14px;
+.n4 .h-after .n4-hd {
+  position: relative;
 }
-.h-barrow .n4-st i {
+.n4 .h-after .n4-hd .n4-hd2 b {
+  color: #a99fff;
+}
+.h-after .h-plot {
+  margin-top: 34px;
+}
+.n4 .h-after .n4-sgf {
+  margin: 34px 16px 0;
+  padding: 0;
+}
+.h-off + .h-off,
+.n4-sr + .h-off {
+  border-top: 0.5px solid rgba(255, 255, 255, 0.1);
+  margin-left: 20px;
+}
+.n4 .h-off .n4-sr {
+  padding-left: 0;
+}
+.h-off .n4-st {
+  color: rgba(255, 255, 255, 0.45);
+}
+.h-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(100dvh - var(--sat0, 0px) - env(safe-area-inset-bottom) - 136px);
+  padding: 6px 24px 0;
+  text-align: center;
+}
+.h-bars {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 40px;
+}
+.h-bars i {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.h-bars i.on {
+  background: #fff;
+}
+.h-guide h3 {
+  margin: 34px 0 0;
+  font: 600 26px/32px var(--t);
+  letter-spacing: -0.02em;
+}
+.h-guide p {
+  max-width: 300px;
+  margin: 10px 0 0;
+  text-wrap: balance;
+  font: 400 17px/24px var(--t);
+  color: var(--l2);
+}
+.h-guide .h-wait {
+  margin-top: 16px;
+  color: #fff;
+}
+.n4 .h-guide .h-more2,
+.n4 .h-guide .h-go {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 52px;
+  border-radius: 26px;
+  font: 600 17px/22px var(--t);
+  color: #fff;
+}
+.n4 .h-guide .h-go {
+  margin-top: auto;
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
+}
+.n4 .h-guide .h-go:active {
+  background: rgba(255, 255, 255, 0.2);
+}
+.n4 .h-guide .h-more2 {
+  width: auto;
+  height: 44px;
+  margin-top: 14px;
+  padding: 0 22px;
+  color: #6fb7ff;
+}
+/* Strain and Heart zones, a day */
+.h-level,
+.h-floor {
+  position: absolute;
+  left: 0;
+  font: 500 13px/16px var(--t);
+  color: var(--l2);
+  pointer-events: none;
+}
+.h-level b {
+  font: inherit;
+  color: #fff;
+}
+.h-floor {
+  font-size: 12px;
+}
+.h-floor i {
+  font-style: normal;
+  opacity: 0.6;
+}
+.n4 .h-pg .n4-hd b .h-over {
+  color: #ff5a4d;
+}
+.h-gave {
+  display: flex;
+  justify-content: space-between;
+  margin: 40px 16px 0;
+}
+.h-gave b {
   display: block;
-  height: 5px;
-  margin-top: 7px;
-  border-radius: 3px;
-}
-.h-barrow > b {
-  min-width: 62px;
-  font: 500 20px/24px var(--r);
+  font: 500 24px/30px var(--r);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+}
+.h-gave span {
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
+.h-zlist {
+  margin: 34px 16px 0;
+}
+.h-zlist div {
+  display: flex;
+  align-items: baseline;
+  height: 38px;
+  font: 400 17px/24px var(--t);
+}
+.h-zlist span {
+  flex: 1;
+}
+.h-zlist b {
+  font: 500 19px/24px var(--r);
+  font-variant-numeric: tabular-nums;
+}
+.h-zlist .h-nil b {
+  opacity: 0.35;
 }

@@ -29,7 +29,7 @@ const ringsCard = d => {
 };
 
 // ---------- A card ----------
-const SMALL_CARDS = ["bed", "kcal", "rest", "ox", "skin"];
+const SMALL_CARDS = ["bed", "kcal", "rest", "ox"];
 const healthCard = (id, title, value, unit, body, small) =>
   '<a class="n4-card h-card h-c-' +
   id +
@@ -49,6 +49,7 @@ const healthCard = (id, title, value, unit, body, small) =>
 ACT.healthOpen = el => {
   const k = "n4b_" + el.dataset.k;
   if (!HOME_PAGES[k]) return;
+  freshCard(el.closest && el.closest("[data-hp]")); // the card says what its page says, also after he comes back
   const st = graphState(k);
   st.r = "D"; // a page opens on its newest day
   st.pick = null;
@@ -120,18 +121,20 @@ function healthTabHtml() {
   );
 }
 
+// one card with its newest numbers, swapped only if they changed
+function freshCard(el) {
+  const d = newestBandDay(),
+    c = el && HEALTH_CARDS.find(x => x[0] === el.dataset.hp),
+    h = c && bandDay(d) ? c[1](d) : "";
+  if (!c || h === healthShown[c[0]]) return;
+  el.classList.add("still");
+  el.innerHTML = healthShown[c[0]] = h;
+}
 // Once a minute, while the app is open and no finger is on it: is there something newer? Only what changed is swapped, where it stands
 function freshenHealth() {
   const box = TAB === "levels" && !PAGE && $("#main .h-tab");
   if (!box || document.hidden || openSheetName || healthGlide || editing || holdMenu || Date.now() - lastTouch < 1500) return;
-  const d = newestBandDay();
-  healthCardsNow().forEach(c => {
-    const h = bandDay(d) ? c[1](d) : "",
-      el = $('[data-hp="' + c[0] + '"]', box);
-    if (!el || h === healthShown[c[0]]) return;
-    el.classList.add("still");
-    el.innerHTML = healthShown[c[0]] = h;
-  });
+  $$("[data-hp]", box).forEach(freshCard);
 }
 
 // ---------- The icon in the bar ----------
