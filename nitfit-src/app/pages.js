@@ -190,7 +190,10 @@ function renderPage(keepScroll) {
       mountWeighIn();
     }
     if (K === "wsum") pg.scrollTop = 0;
-    if (K === "wlog" || K === "wsum") updateWorkoutNav();
+    if (K === "wlog" || K === "wsum") {
+      updateWorkoutNav();
+      drawTrumpFinish(PAGE.id);
+    }
   } else if (!workoutFalling) pg.classList.remove("vup");
   moveBarOutside();
   requestAnimationFrame(layStacks);

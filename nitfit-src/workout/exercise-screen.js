@@ -374,16 +374,17 @@ function workoutHtml() {
   const s = activeSession();
   openExercise = pickOpenExercise(s);
   preloadPictures(s);
+  warmTrumpFiles();
   const P = pauseOf(s),
     sc = exerciseScore(s);
-  let h = '<div class="iw' + (trumpOn(s) ? ' trump"><div class="trl"><i></i><i></i><i></i><i></i></div>' : '">');
+  let h = '<div class="iw' + (trumpOn(s) ? " trump" : "") + '">';
   h +=
     '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' +
     Math.round(sc * 100) +
     '">' +
     smallRing(44, 9.6, sc) +
     "</span>" +
-    (trumpOn(s) ? '<span class="tron">' + trumpIcon(1) + "Trump card activated</span>" : "") +
+    (trumpOn(s) ? '<button class="tron" data-a="iwTrump">' + trumpIcon(1) + "Trump card activated</button>" : "") +
     '<button class="iw-mn" data-a="iwMenu" aria-label="More">' +
     ICON.menu +
     "</button></div>";

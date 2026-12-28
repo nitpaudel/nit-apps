@@ -29,7 +29,7 @@ SCRIPTS = [
     "workout/sets.js", "workout/targets.js", "workout/exercise-picker.js", "workout/warm-up.js", "workout/chips.js", "workout/strength.js",
     "workout/exercise-page.js", "workout/pause-screen.js", "workout/mini-player.js", "workout/history-stack.js", "workout/finish.js",
     "workout/trump-plan.js", "workout/trump-story.js", "workout/trump-glass.data.js", "workout/trump-paint.js", "workout/trump-paint-2d.js",
-    "workout/trump-sound.js", "workout/trump-card.js",
+    "workout/trump-sound.js", "workout/trump-card.js", "workout/trump-finish.js",
     "workout/workout-page.js",
     "health/example-band.js", "health/band.js", "health/drawing.js", "health/sleep.js", "health/heart.js", "health/steps.js",
     "health/bedtimes.js", "health/naps.js", "health/energy.js", "health/stress.js", "health/hrv.js", "health/resting.js", "health/breathing.js", "health/oxygen.js",
