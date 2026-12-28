@@ -8,43 +8,56 @@
   flex-direction: column;
   padding: 0 16px calc(var(--sab) * 0.6 + 16px);
   color: #fff;
-  background: #07070a;
+  background: #000;
   font-family: var(--sans);
   opacity: 0;
-  transform: translateY(26px);
-  transition:
-    opacity 0.26s ease,
-    transform 0.42s var(--ease);
+  transition: opacity 0.3s ease;
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
 }
 .trp.in {
   opacity: 1;
-  transform: none;
 }
-.trp.quick {
-  transform: translateY(26px);
+/* the real workout page is drawn behind this one while the last words stand still, then the drawing gets clear */
+.trp.done {
+  background: none;
 }
-.trp.slow {
-  transform: none;
-  transition: opacity 0.8s ease;
+.trp.plain {
+  background: radial-gradient(75% 48% at 50% 40%, color-mix(in srgb, var(--trump-b) 40%, #000), #000);
 }
-.trp-bg {
+.trp-cv {
   position: absolute;
   inset: 0;
-  opacity: 0.86;
-  background: radial-gradient(
-    75% 48% at 50% 40%,
-    color-mix(in srgb, var(--trump-b) 66%, transparent),
-    color-mix(in srgb, var(--trump-c) 58%, transparent) 55%,
-    transparent 100%
-  );
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.trp.card .trp-cv {
+  opacity: 1;
+}
+/* the words and the button stay easy to read over the big body */
+.trp-low {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.62) 46%, rgba(0, 0, 0, 0.9) 82%);
+  transition: opacity 0.6s ease;
+}
+.trp.holding .trp-low {
+  opacity: 1;
 }
 .trp-top {
   position: relative;
   padding-top: calc(var(--sat) + 10px);
   text-align: center;
+  transition: opacity 0.25s ease;
 }
 .trp-top h2 {
   margin: 0;
@@ -82,52 +95,29 @@
 .trp-stage {
   flex: 1;
   min-height: 0;
+}
+/* no card to play: the cards of this week with their days, or what stays today */
+.trp-was {
   position: relative;
+  display: flex;
+  justify-content: space-evenly;
+  height: 150px;
+  text-align: center;
 }
-.trp-cv {
-  position: absolute;
-  z-index: 2;
-  pointer-events: none;
-  opacity: 0;
-  will-change: transform;
+.trp-was p {
+  margin: 0;
 }
-.trp.card .trp-cv {
-  opacity: 1;
+.trp-was b,
+.trp-say b {
+  display: block;
+  font: 600 20px/26px var(--sans);
 }
-.trp:not(.holding):not(.done) .trp-cv {
-  transition: opacity 0.35s ease;
-}
-/* both cards are used: only their places are left */
-.trp-slot {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(58vw, 230px);
-  aspect-ratio: 0.69;
-  border-radius: 26px;
-  border: 2px dashed rgba(255, 255, 255, 0.2);
-  background: rgba(255, 255, 255, 0.03);
-}
-.trp-slot.a {
-  transform: translate(-72%, -50%) rotate(-8deg);
-}
-.trp-slot.b {
-  transform: translate(-28%, -50%) rotate(6deg);
-  background: #14141a;
-}
-.trp-plain {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: min(58vw, 230px);
-  aspect-ratio: 0.69;
-  transform: translate(-50%, -50%);
-  border-radius: 26px;
-  display: grid;
-  place-items: center;
-  background: linear-gradient(200deg, var(--trump-a), var(--trump-b) 38%, var(--trump-c));
-  box-shadow: 0 0 60px color-mix(in srgb, var(--trump-b) 50%, transparent);
-  font: 800 26px var(--sans);
+.trp-was span,
+.trp-say span {
+  display: block;
+  margin-top: 1px;
+  font: 400 15px/20px var(--sans);
+  color: rgba(255, 255, 255, 0.72);
 }
 
 /* the time */
@@ -222,24 +212,52 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* the button he holds */
-.trp-sec {
+/* the words while he holds: the name of the exercise in front and its sets */
+.trp-say {
   position: relative;
   z-index: 3;
-  height: 22px;
-  margin: 6px 0 12px;
+  height: 0;
   text-align: center;
-  font: 500 17px/22px var(--sans);
-  font-variant-numeric: tabular-nums;
-  color: rgba(255, 255, 255, 0.85);
-  opacity: 0;
-  transition: opacity 0.25s ease;
+  pointer-events: none;
 }
+.trp-say p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 22px;
+  margin: 0;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease;
+}
+.trp-say p.on {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.26s ease 0.06s,
+    transform 0.34s var(--ease) 0.06s;
+}
+/* the last words are big and stand on the card's light */
+.trp.done .trp-say b {
+  font: 700 27px/34px var(--sans);
+  letter-spacing: -0.01em;
+  color: color-mix(in srgb, var(--trump-a) 55%, #fff);
+}
+.trp.done .trp-say span {
+  margin-top: 4px;
+  font: 500 19px/25px var(--sans);
+  color: #fff;
+}
+
+/* the button he holds */
 .trp-hold {
   position: relative;
   z-index: 3;
   flex: none;
   height: 70px;
+  margin-top: 26px;
   border-radius: 35px;
   overflow: hidden;
   font: 600 20px var(--sans);
@@ -248,16 +266,33 @@
     opacity 0.3s ease,
     transform 0.25s ease;
 }
+/* the light in the button has no hard end: it is wider than the button and its last part fades out */
 .trp-hold i {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, var(--trump-b), color-mix(in srgb, var(--trump-a) 62%, var(--trump-b)));
-  transform: scaleX(0);
-  transform-origin: 0 0;
+  top: 0;
+  bottom: 0;
+  left: -110px;
+  right: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--trump-b) 78%, #000),
+    var(--trump-b) 55%,
+    color-mix(in srgb, var(--trump-a) 34%, var(--trump-b)) calc(100% - 110px),
+    transparent
+  );
+  transform: translateX(-100%);
 }
 .trp-hold span {
   position: relative;
   text-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
+}
+.trp-hold em {
+  position: absolute;
+  right: 26px;
+  top: 0;
+  font: 500 17px/70px var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.8);
 }
 .trp-hold.off {
   opacity: 0.45;
@@ -265,47 +300,10 @@
 .trp.holding .trp-hold {
   transform: scale(0.985);
 }
-.trp.holding .trp-sec {
-  opacity: 1;
-}
-.trp.holding :is(.trp-top, .trp-time),
-.trp.done :is(.trp-top, .trp-time, .trp-sec, .trp-hold) {
+.trp:is(.holding, .back, .done) :is(.trp-top, .trp-time),
+.trp.done .trp-hold {
   opacity: 0;
   pointer-events: none;
-}
-.trp-top {
-  transition: opacity 0.25s ease;
-}
-
-/* the last moment: big and calm */
-.trp-msg {
-  position: absolute;
-  z-index: 5;
-  left: 24px;
-  right: 24px;
-  top: 50%;
-  text-align: center;
-  opacity: 0;
-  transform: translateY(calc(-50% + 14px));
-  pointer-events: none;
-  transition:
-    opacity 0.7s ease,
-    transform 0.9s var(--ease);
-}
-.trp-msg b {
-  display: block;
-  font: 700 36px/42px var(--sans);
-  letter-spacing: -0.02em;
-}
-.trp-msg span {
-  display: block;
-  margin-top: 12px;
-  font: 500 22px/28px var(--sans);
-  color: var(--trump-a);
-}
-.trp.say .trp-msg {
-  opacity: 1;
-  transform: translateY(-50%);
 }
 
 /* a workout played with a card: a thin light runs along the edge of the screen, behind everything, and breathes slowly.
@@ -390,14 +388,19 @@
   white-space: nowrap;
   color: color-mix(in srgb, var(--trump-a) 70%, #fff);
 }
-/* the sign lands right after the big words are gone */
+/* the card flies here and becomes the sign, then its words come out of it */
+.iw.trump.land .tron {
+  opacity: 0;
+}
 .iw.trump.flare .tron {
-  animation: trSign 0.75s var(--spr);
+  animation: trSign 0.7s var(--ease) both;
 }
 @keyframes trSign {
   from {
-    opacity: 0;
-    transform: translateY(14px) scale(1.18);
+    clip-path: inset(-4px 100% -4px -4px);
+  }
+  to {
+    clip-path: inset(-4px -4px -4px -4px);
   }
 }
 .tron svg {

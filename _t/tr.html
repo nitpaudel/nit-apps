@@ -1,0 +1,36 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="margin:0;background:#333;overflow:hidden">
+<div id=wrap style="display:flex;gap:6px"></div><pre id=o style="position:fixed;left:0;bottom:0;color:#ff0;font:12px monospace;z-index:9;margin:0;background:#000"></pre>
+<script>
+// Side branch only: phones with the Trump card stopped at one moment. ?d=<day>&k=<size>&m=<moment,moment..>&u=<used cards>&s=<seconds>&h=<height>
+// moment: r rest, c custom, h<sec> held, a<sec> after, b<sec held>:<sec back>, n none left, o on
+const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n"),K=+(P.get("k")||1),HH=+(P.get("h")||844);
+async function phone(m){
+  const b=document.createElement("div");b.style.cssText="width:"+390*K+"px;height:"+HH*K+"px;overflow:hidden;flex:none;position:relative";wrap.append(b);
+  const f=document.createElement("iframe");f.style.cssText="transform-origin:0 0;transform:scale("+K+");border:0;width:390px;height:"+HH+"px";f.src="../nitfit/index.html?dev&demo=1&tsec="+(P.get("s")||12);b.append(f);
+  await new Promise(r=>(f.onload=r));const w=f.contentWindow,d=w.document;w.addEventListener("error",e=>log("ERR "+m+" "+e.message+" "+e.lineno));w.addEventListener("unhandledrejection",e=>log("REJ "+m+" "+(e.reason&&e.reason.stack||e.reason)));
+  for(let i=0;i<600&&!d.querySelector("#main .n4");i++)await zz(100);await zz(300);
+  const y=d.createElement("style");y.textContent="::-webkit-scrollbar{display:none}:root{--sat0:47px!important}";d.head.append(y);
+  const E=s=>w.eval(s);
+  try{
+    E("window.__st=trumpStep;trumpStep=(T,dt)=>{if(!T.fz)__st(T,dt)}");
+    const U=+(P.get("u")||0);
+    E("Object.values(S.sessions).forEach(s=>s.items.forEach(it=>delete it.trump))");
+    if(U||m[0]=="n")E("(()=>{const f=addDays(TODAY,-noonOf(TODAY).getDay());const L=Object.values(S.sessions).filter(s=>s.d<TODAY&&s.items.length>2).slice(-2);L.slice(0,"+(m[0]=="n"?2:U)+").forEach((s,i)=>{s.d=addDays(f,i);s.startTs=new Date(Date.now()+i*1000).toISOString();s.items.forEach(it=>it.trump=30+10*i)})})()");
+    E('ACT.start({dataset:{day:"'+(P.get("d")||"chestA")+'"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(500);
+    if(m[0]=="o"){E("playTrumpCard(30);renderPage()");await zz(500)}
+    E("openTrumpPage()");for(let i=0;i<100&&!E("trumpPage&&trumpPage.ready");i++)await zz(100);await zz(+(P.get("w")||1500));
+    if(m=="c"){d.querySelector(".trp-seg [data-m=custom]").click();await zz(900)}
+    if("hab".includes(m[0])){
+      const v=m.slice(1).split(":").map(Number);
+      d.querySelector(".trp-hold").dispatchEvent(new w.PointerEvent("pointerdown",{bubbles:true,cancelable:true}));
+      E("trumpPage.fz=1");if(E("trumpPage.state")!="hold")log("not holding "+m);
+      E("trumpPage.hold="+(m[0]=="a"?"TRUMP_HOLD-.001":v[0])+";__st(trumpPage,.0011)");
+      if(m[0]=="a"){let t=0;while(t<v[0]){E("trumpPage&&__st(trumpPage,.02)");t+=.02}}
+      if(m[0]=="b"){w.dispatchEvent(new w.PointerEvent("pointerup"));let t=0;while(t<v[1]){E("__st(trumpPage,.02)");t+=.02}}
+      await zz(900);
+    }
+    log(m+" "+E("trumpPage?trumpPage.state+' '+trumpPage.hold.toFixed(2)+' '+trumpPage.after.toFixed(2)+' '+(trumpPage.cv&&trumpPage.cv.width):'closed'"));
+  }catch(e){log("ERR "+m+" "+e.message)}
+}
+(async()=>{for(const m of (P.get("m")||"r").split(","))await phone(m);document.title="DONE"})();
+</script>

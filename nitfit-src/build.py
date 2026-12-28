@@ -6,7 +6,7 @@
 What comes out (never edit these by hand):
     index.html              the page, tiny on purpose so the spinner shows at once
     app.<hash>.js / .css    everything below, joined. The name changes with the content, so a phone never keeps an old one
-    pictures/ icons/        copied as they are
+    pictures/ icons/ sounds/  copied as they are
     sw.js                   the offline copy
 """
 import base64, hashlib, json, os, re, shutil, sys
@@ -28,7 +28,8 @@ SCRIPTS = [
     "workout/plan.js", "workout/workout-tab.js", "workout/start-countdown.js", "workout/day-preview.js", "workout/exercise-screen.js",
     "workout/sets.js", "workout/targets.js", "workout/exercise-picker.js", "workout/warm-up.js", "workout/chips.js", "workout/strength.js",
     "workout/exercise-page.js", "workout/pause-screen.js", "workout/mini-player.js", "workout/history-stack.js", "workout/finish.js",
-    "workout/trump-shader.data.js", "workout/trump-plan.js", "workout/trump-card.js",
+    "workout/trump-plan.js", "workout/trump-story.js", "workout/trump-glass.data.js", "workout/trump-paint.js", "workout/trump-paint-2d.js",
+    "workout/trump-sound.js", "workout/trump-card.js",
     "workout/workout-page.js",
     "health/example-band.js", "health/band.js", "health/drawing.js", "health/sleep.js", "health/heart.js", "health/steps.js",
     "health/bedtimes.js", "health/naps.js", "health/energy.js", "health/stress.js", "health/hrv.js", "health/resting.js", "health/breathing.js", "health/oxygen.js",
@@ -106,7 +107,7 @@ write("app.%s.css" % css_hash, css)
 write("index.html", html)
 for f in ["sw.js", "manifest.webmanifest"]:
     write(f, read(f))
-for folder in ["pictures", "icons"]:
+for folder in ["pictures", "icons", "sounds"]:
     if os.path.isdir(os.path.join(out, folder)):
         shutil.rmtree(os.path.join(out, folder))
     shutil.copytree(os.path.join(src, folder), os.path.join(out, folder))

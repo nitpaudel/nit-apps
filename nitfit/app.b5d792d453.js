@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.74";
+const APP_VERSION = "15.78";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -2608,9 +2608,11 @@ wakeLock = null;
 try {
 if (navigator.audioSession) navigator.audioSession.type = "ambient";
 } catch (_) {}
+let soundAwakeUntil = 0; // a long sound (the Trump card) keeps the sound part awake
+const keepSoundAwake = sec => (soundAwakeUntil = Date.now() + sec * 1000);
 setInterval(() => {
 try {
-if (audioContext && audioContext.state === "running") audioContext.suspend();
+if (audioContext && audioContext.state === "running" && Date.now() > soundAwakeUntil) audioContext.suspend();
 } catch (_) {}
 }, 2500);
 try {
@@ -2836,6 +2838,7 @@ $(".shd p", sh).hidden = !sub;
 $(".shd .shr", sh).innerHTML = opts.right || "";
 body.innerHTML = html;
 if (!opts.keep) body.scrollTop = 0;
+$$(".gsw", body).forEach(b => placeThumb(b, null, true));
 sh.style.transform = "";
 $("#scrim").classList.add("on");
 sh.classList.add("on");
@@ -3101,6 +3104,7 @@ pg.dataset.c = K === "muscle" ? "bd" : "";
 drawMiniPlayer();
 if (PAGE) {
 bindPlainSwitch(pg);
+$$(".gsw", pg).forEach(b => placeThumb(b, null, true));
 runRings(pg);
 watchScrollEdge(pg);
 if (keepScroll) pg.scrollTop = y;
@@ -3495,6 +3499,7 @@ const sh = $("#sheet");
 if (!sh) return;
 const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
 const up = sh.classList.contains("mid") && kb > 80;
+sh.classList.toggle("kbup", up);
 sh.style.bottom = up ? kb + "px" : "";
 if (up) {
 const h = Math.max(170, Math.min(innerHeight * 0.75 - kb, vv.height - 16)) + "px";
@@ -5531,6 +5536,154 @@ out[m] = (out[m] || 0) + (i === 0 ? 1 : 0.5);
 });
 return out;
 }
+const glideSwitchHtml = (cls, buttons) => '<div class="gsw ' + cls + '"><i class="gth"></i>' + buttons + "</div>";
+const glideButtons = box => $$("button", box);
+function placeThumb(box, on, still) {
+const th = $(".gth", box);
+on = on || $("button.on", box);
+if (!th || !on) return;
+glideButtons(box).forEach(b => b.classList.toggle("on", b === on));
+if (still) th.style.transition = "none";
+th.style.width = on.offsetWidth + "px";
+th.style.setProperty("--x", on.offsetLeft + "px");
+if (still) {
+void th.offsetWidth;
+th.style.transition = "";
+}
+}
+(() => {
+let G = null,
+eat = 0;
+const nearest = (box, x) =>
+glideButtons(box).reduce((a, b) => {
+const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
+return a && a.d <= d ? a : { b, d };
+}, null).b;
+const rowAt = (box, y) =>
+$$(".iw-mr", box).find(b => {
+const r = b.getBoundingClientRect();
+return y >= r.top && y < r.bottom;
+});
+const light = (box, row) => {
+let l = $(".gmh", box);
+if (!l) {
+l = document.createElement("i");
+l.className = "gmh";
+box.prepend(l);
+}
+if (row) {
+const first = !l.classList.contains("on");
+if (first) l.style.transition = "opacity .12s";
+l.style.height = row.offsetHeight + "px";
+l.style.transform = "translateY(" + row.offsetTop + "px)";
+if (first) {
+void l.offsetWidth;
+l.style.transition = "";
+}
+}
+l.classList.toggle("on", !!row);
+};
+const hold = () => {
+if (!G || G.held) return;
+G.held = true;
+G.box.classList.add("held");
+haptic();
+};
+const startMenu = (box, e, late) => {
+G = { menu: true, box, id: e.pointerId, row: null, late };
+overMenu(e);
+};
+const overMenu = e => {
+const r = G.box.getBoundingClientRect(),
+row = e.clientX > r.left - 8 && e.clientX < r.right + 8 ? rowAt(G.box, e.clientY) : null;
+if (row === G.row) return;
+if (row && (G.row || G.late)) haptic();
+G.row = row;
+light(G.box, row);
+};
+document.addEventListener("pointerdown", e => {
+if (e.button > 0 || G || !e.target.closest) return;
+const sw = e.target.closest(".gsw");
+if (sw) {
+const on = $("button.on", sw);
+G = { box: sw, id: e.pointerId, x0: e.clientX, was: on, over: on, held: false };
+G.t = setTimeout(hold, 140);
+return;
+}
+const menu = e.target.closest('#sheet[data-n="iwmenu"] .iw-mg');
+if (menu) return startMenu(menu, e);
+const more = e.target.closest(".iw-mn");
+if (more) {
+const id = e.pointerId,
+wait = setTimeout(() => {
+if (!G || G.id !== id) return;
+haptic();
+ACT.iwMenu();
+const box = $('#sheet[data-n="iwmenu"] .iw-mg');
+if (box) G = { menu: true, box, id, row: null, late: true };
+}, 240);
+G = { wait, id };
+}
+});
+document.addEventListener(
+"pointermove",
+e => {
+if (!G || G.id !== e.pointerId || G.wait) return;
+if (G.menu) {
+overMenu(e);
+return;
+}
+if (!G.held && Math.abs(e.clientX - G.x0) > 5) hold();
+if (!G.held) return;
+const box = G.box,
+th = $(".gth", box),
+x = e.clientX - box.getBoundingClientRect().left,
+b = nearest(box, x),
+w = b.offsetWidth;
+th.style.width = w + "px";
+th.style.setProperty("--x", Math.max(2, Math.min(box.clientWidth - w - 2, x - w / 2)) + "px");
+if (b !== G.over) {
+G.over = b;
+glideButtons(box).forEach(q => q.classList.toggle("on", q === b));
+haptic();
+}
+},
+{ passive: true }
+);
+const end = e => {
+if (!G || G.id !== e.pointerId) return;
+const g = G,
+off = e.type === "pointercancel";
+G = null;
+if (g.wait) return clearTimeout(g.wait);
+if (g.menu) {
+eat = Date.now() + 400;
+if (off || !g.row) return light(g.box, null);
+const row = g.row;
+setTimeout(() => ACT[row.dataset.a] && ACT[row.dataset.a](row), 40);
+return;
+}
+clearTimeout(g.t);
+if (!g.held) return; // a plain tap: the click does the work
+g.box.classList.remove("held");
+eat = Date.now() + 400;
+const to = off ? g.was : g.over;
+placeThumb(g.box, to);
+if (to !== g.was && ACT[to.dataset.a]) ACT[to.dataset.a](to);
+};
+document.addEventListener("pointerup", end);
+document.addEventListener("pointercancel", end);
+document.addEventListener(
+"click",
+e => {
+if (Date.now() < eat && e.isTrusted !== false) {
+e.stopPropagation();
+e.preventDefault();
+}
+},
+true
+);
+})();
 const textHash = s => {
 let h = 2166136261;
 for (let i = 0; i < s.length; i++) {
@@ -12731,8 +12884,7 @@ b += settingsGroup(
 settingsRow("Apple Health", c.conn.apple ? "Connected" : "", "n4conn", {
 attr: ' data-k="apple"',
 right: c.conn.apple ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
-}) +
-(fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
+}) + (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
 "Connections",
 "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
 );
@@ -13356,13 +13508,11 @@ lv.findIndex(x => Math.abs(vol - +x[0]) < 0.01)
 let h = settingsGroup(gen.map(row).join(""), "During a set", "These change how sets fill in and move while you train.");
 h += settingsGroup(disp.map(row).join(""), "Screen");
 h +=
-'<p class="n4-sgh">Rest chime</p><div class="n4-wseg"><i style="transform:translateX(' +
-i * 100 +
-'%)"></i>' +
-lv
-.map((x, k) => '<button data-a="setVol" data-v="' + x[0] + '" class="' + (k === i ? "n4-on" : "") + '">' + x[1] + "</button>")
-.join("") +
-"</div>" +
+'<p class="n4-sgh">Rest chime</p>' +
+glideSwitchHtml(
+"n4-wseg",
+lv.map((x, k) => '<button data-a="setVol" data-v="' + x[0] + '" class="' + (k === i ? "on" : "") + '">' + x[1] + "</button>").join("")
+) +
 '<p class="n4-sgf">Plays when the rest timer ends.</p>';
 return settingsPage("n4wlog", "Workout logging", h);
 };
@@ -13390,7 +13540,7 @@ renderPage(true);
 ACT.setVol = el => {
 addEvent("settings.upserted", { vol: +el.dataset.v });
 if (+el.dataset.v) beep();
-renderPage(true);
+placeThumb(el.closest(".gsw"), el);
 };
 function askMuscles() {
 const c = homeSettings();
@@ -14693,6 +14843,7 @@ const REST_STARS = [
 [68, 178, 1],
 ];
 const restSkyHtml = () =>
+(sunNow().alt > -0.8 ? '<i class="w7-day"></i>' : "") +
 '<div class="w7-stars">' +
 REST_STARS.map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "px;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") +
 '</div><div class="w7-night"><i class="w7-dawn"></i><i class="w7-sun"></i><div class="w7-moon n6-on">' +
@@ -15325,7 +15476,7 @@ best.reps +
 "</b>"
 : '<span class="ps">First time</span><b class="lt">' + it.n + " set" + (it.n === 1 ? "" : "s") + "</b>") +
 "</div></div>" +
-chipRow(s, i, hasWarm, warm);
+chipRow(s, i);
 h += '<section class="iw-page" aria-label="Sets"><div class="iw-list">';
 if (hasWarm) {
 h += '<div class="iw-wz' + (warm ? " on" : "") + '"><div>';
@@ -15480,7 +15631,19 @@ h +=
 i +
 '">' +
 ICON.plus +
-"Add set</button></div></div></section>" +
+"Add set</button>" +
+(hasWarm
+? '<button class="iw-add wm' +
+(warm ? " on" : "") +
+'" data-a="warm" data-i="' +
+i +
+'" aria-pressed="' +
+!!warm +
+'">' +
+ICON.flame +
+"Warm up</button>"
+: "") +
+"</div></div></section>" +
 '<section class="iw-page" aria-label="Strength">' +
 strengthHtml(s, it, ex, setsHeight) +
 "</section>";
@@ -15539,7 +15702,7 @@ Math.round(sc * 100) +
 '">' +
 smallRing(44, 9.6, sc) +
 "</span>" +
-(trumpOn(s) ? '<span class="tron">' + TRUMP_CARD + "Trump card activated</span>" : "") +
+(trumpOn(s) ? '<span class="tron">' + trumpIcon(1) + "Trump card activated</span>" : "") +
 '<button class="iw-mn" data-a="iwMenu" aria-label="More">' +
 ICON.menu +
 "</button></div>";
@@ -16611,20 +16774,22 @@ return (
 '<div class="xf-g"><input id="xfName" class="xf-in" placeholder="Exercise name" autocomplete="off" autocorrect="off" maxlength="48" value="' +
 esc(newExercise.n) +
 '"></div>' +
-'<div class="xf-l">Body part</div><div class="xf-seg">' +
+'<div class="xf-l">Body part</div>' +
+glideSwitchHtml(
+"xf-seg",
 parts
 .map(p => '<button class="' + (newExercise.part === p ? "on" : "") + '" data-a="xfPart" data-v="' + p + '">' + p + "</button>")
-.join("") +
-"</div>" +
+.join("")
+) +
 '<div class="xf-l">Main muscle</div><div class="xf-cs">' +
 newExerciseChips(MUSCLES_OF_PART[newExercise.part], m => m === newExercise.main, "xfMain") +
 "</div>" +
 '<div class="xf-l">Also works <span>optional</span></div><div class="xf-cs">' +
 newExerciseChips(others, m => newExercise.also.includes(m), "xfAlso") +
 "</div>" +
-'<div class="xf-l">Equipment</div><div class="xf-seg xf-seg6">' +
+'<div class="xf-l">Equipment</div><div class="xf-cs">' +
 EQUIPMENT.map(
-q => '<button class="' + (newExercise.eq === q[0] ? "on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>"
+q => '<button class="xf-c' + (newExercise.eq === q[0] ? " on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>"
 ).join("") +
 "</div>" +
 '<button class="xf-save press" data-a="xfSave"' +
@@ -16667,10 +16832,16 @@ if (i) newExercise.n = i.value;
 drawNewExercise(true);
 };
 ACT.xfPart = el => {
+const from = Object.keys(MUSCLES_OF_PART).indexOf(newExercise.part);
 newExercise.part = el.dataset.v;
 if (!MUSCLES_OF_PART[newExercise.part].includes(newExercise.main)) newExercise.main = null;
 haptic();
 redrawNewExercise();
+const box = $("#sheet .xf-seg"),
+to = box && $("button.on", box);
+if (!to) return;
+placeThumb(box, glideButtons(box)[from], true);
+placeThumb(box, to);
 };
 ACT.xfMain = el => {
 newExercise.main = el.dataset.v;
@@ -17177,7 +17348,7 @@ rebuild();
 haptic();
 renderPage(true);
 };
-function chipRow(s, i, hasWarm, warm) {
+function chipRow(s, i) {
 const nk = s.id + ":" + i + ":",
 R = rowsFor(s, i),
 has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (typedSets[nk + k] && typedSets[nk + k].note)),
@@ -17186,7 +17357,6 @@ chip = (act, icon, word, cls) =>
 return (
 '<div class="iw-chips8">' +
 chip("iwHist", ICON.history, "History") +
-(hasWarm ? chip("warm", ICON.flame, "Warm up", " wm" + (warm ? " on" : "")) : "") +
 chip("iwNoteSet", ICON.note, "Notes", has ? " has" : "") +
 chip("swapEx", ICON.swap, "Swap") +
 "</div>"
@@ -17202,12 +17372,12 @@ T = HOWTO[id],
 now = activeSession(),
 plan = now && now.items.find(it => it.ex === id && it.tip), // what his plan says about it today
 list = (tag, L) => "<" + tag + ' class="if-l">' + L.map(x => "<li>" + esc(x) + "</li>").join("") + "</" + tag + ">";
-let h =
-'<div class="iw-seg if-t">' +
+let h = glideSwitchHtml(
+"if-t",
 ["How to", "Details"]
 .map(t => '<button class="' + (t === infoTab ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
-.join("") +
-"</div>";
+.join("")
+);
 if (infoTab === "How to") {
 h +=
 '<div class="if-pic"><span><b>' +
@@ -18012,12 +18182,14 @@ pauseScreenHtml();
 ACT.iwMenu = () => {
 const s = activeSession();
 if (!s) return;
-const row = (ic, t, a) => '<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b></button>";
+const row = (ic, t, a, end) =>
+'<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b>" + (end == null ? "" : "<em>" + end + "</em>") + "</button>",
+cards = trumpCardsLeft(s.d);
 let h =
 '<div class="iw-mg">' +
 row(ICON.list, "All exercises", "iwList") +
 row(ICON.plus, "Add exercises", "addEx") +
-row(TRUMP_CARD, "Trump card", "iwTrump") +
+row(trumpIcon(cards), "Trump card", "iwTrump", trumpOn(s) ? "On" : cards) +
 "</div>";
 openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
@@ -18120,7 +18292,9 @@ ACT.iwSettings = () => {
 const s = activeSession(),
 vol = S.settings.vol == null ? 1 : S.settings.vol;
 let h =
-'<p class="iw-cap s22">Sound</p><div class="iw-seg s22">' +
+'<p class="iw-cap s22">Sound</p>' +
+glideSwitchHtml(
+"s22",
 [
 ["0", "Off"],
 ["0.35", "Soft"],
@@ -18131,8 +18305,8 @@ let h =
 ([v, n]) =>
 '<button class="' + (Math.abs(vol - +v) < 0.01 ? "on" : "") + '" data-a="iwSetVol22" data-v="' + v + '">' + n + "</button>"
 )
-.join("") +
-"</div>";
+.join("")
+);
 h +=
 '<div class="iw-mg">' +
 WORKOUT_OPTIONS.map(r => {
@@ -18157,7 +18331,7 @@ openSheet("Settings", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: tr
 ACT.iwSetVol22 = el => {
 addEvent("settings.upserted", { vol: +el.dataset.v });
 if (+el.dataset.v) beep();
-ACT.iwSettings();
+placeThumb(el.closest(".gsw"), el); // only the thumb moves, the sheet is not drawn again
 };
 let barClockFrame = 0;
 function drawBarClock() {
@@ -18511,6 +18685,8 @@ show = !!(s && !PAGE && (isStandalone() || /dev/.test(location.search)));
 m.hidden = !show;
 document.body.classList.toggle("hasmini", show);
 if (!show) return;
+m.classList.toggle("trump", trumpOn(s));
+m.dataset.work = s.dayKey ? pictureKindOf(s.dayKey) : "";
 const ci = pickOpenExercise(s),
 P = pauseOf(s),
 n = s.items.length,
@@ -18888,80 +19064,27 @@ toast("Copied");
 }
 } catch (_) {}
 };
+const TRUMP_ONE = '<rect x="6.3" y="4.6" width="11.4" height="14.8" rx="2.8"';
+const trumpIcon = left =>
+left > 1
+? TRUMP_CARD
+: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">' +
+TRUMP_ONE +
+(left ? "" : ' stroke-dasharray="2.6 2.6" opacity=".55"') +
+"/></svg>";
 const TRUMP_CARD =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><mask id="iwtrm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)" fill="#000" stroke="none"/></mask><g mask="url(#iwtrm)"><rect x="11.55" y="3.15" width="9.7" height="13.1" rx="2.6" transform="rotate(7 16.4 9.7)"/></g><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)"/></svg>';
-const TRUMP_SHADER = [
-"precision highp float;",
-"varying vec2 vP;",
-"uniform float uT,uH,uZ;",
-"uniform vec2 uTilt;",
-"uniform vec3 uA,uB,uC;",
-"uniform sampler2D uWord;",
-"float sst(float a,float b,float x){x=clamp((x-a)/(b-a),0.,1.);return x*x*(3.-2.*x);}",
-"float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
-"float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+vec2(1.,1.)),f.x),f.y);}",
-"float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<4;i++){s+=a*ns(p);p=mat2(1.6,1.2,-1.2,1.6)*p+3.1;a*=.5;}return s;}",
-"mat2 ro(float a){float c=cos(a),s=sin(a);return mat2(c,-s,s,c);}",
-"float bx(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}",
-"float shape(vec2 p){return bx(p,vec2(.345,.5),.06);}",
-"vec3 ramp(float x){x=clamp(x,0.,1.);return x<.5?mix(uC,uB,x*2.):mix(uB,uA,x*2.-1.);}",
-"float word(vec2 p,float w){vec2 q=p/vec2(w,w*.1875);if(abs(q.x)>.5||abs(q.y)>.5)return 0.;return texture2D(uWord,vec2(q.x+.5,.5-q.y)).r;}",
-"float spark(vec2 p,float k,float t){vec2 g=floor(p*k),f=fract(p*k)-.5;float r=h21(g);vec2 o=(vec2(h21(g+7.),h21(g+3.))-.5)*.6;f-=o;float tw=pow(max(0.,sin(t*(1.+r*2.)+r*40.)),12.);float s=.0035/(abs(f.x*f.y)+.004)*exp(-dot(f,f)*60.);return s*tw*step(.72,r);}",
-"vec3 core(vec2 p,vec2 l){",
-"  vec2 c=p-vec2(0.,.055)-l*.045;float r=length(c);",
-"  vec3 col=ramp(.44-.55*(p.y*-.5+.25)+.14*fb(p*3.+l));",
-"  col*=.86+.3*sst(.55,.1,length(p-vec2(.2,.35)));",
-"  float R=.185+.045*uH+.004*sin(uT*3.);",
-"  vec2 s=ro(-1.5/(r+.16)+uT*(.55+2.6*uH))*c;",
-"  float n=fb(s*8.+fb(s*5.+uT*.3)*2.),n2=fb(ro(uT*-.5+1.1/(r+.2))*c*13.);",
-"  float rd=pow(1.-abs(n*2.-1.),4.)*1.3+pow(1.-abs(n2*2.-1.),7.);",
-"  float band=exp(-pow((r-R)/(.05+.03*uH),2.));",
-"  float hot=band*(rd*1.0+.10);",
-"  float a=atan(c.x,c.y);float tg=fb(vec2(cos(a),sin(a))*3.2+vec2(0.,-uT*.6)+r*2.);",
-"  hot+=exp(-max(0.,r-R)*(15.-8.*uH))*sst(R-.03,R+.01,r)*pow(tg*1.5,4.)*(.4+.8*uH);",
-"  col*=.62;col+=uB*exp(-max(0.,r-R)*9.)*.40;",
-"  col=mix(col,uC*.16,sst(R+.01,R-.05,r)*.93);",
-"  col+=uB*hot*1.1+uA*pow(hot,1.8)*.75+vec3(1.)*pow(hot,3.6)*.35;",
-"  col+=uA*exp(-r*r*(420.-260.*uH))*(.5+1.3*uH);",
-"  float cr=pow(1.-abs(fb(vec2(cos(a),sin(a))*2.1+vec2(3.,r*4.))*2.-1.),26.)*sst(R,R+.05,r)*sst(R+.42*uH,R,r-.02);",
-"  col+=(uA+.3)*cr*uH*2.2*sst(.0,.055,-bx(p,vec2(.345,.5),.06));",
-"  float w=sst(.47,.53,word(p-vec2(0.,-.375),.40));col=mix(col,vec3(1.),w);",
-"  return col;",
-"}",
-"void main(){",
-"  vec2 t=uTilt;vec3 Rx=vec3(cos(t.x),0.,-sin(t.x)),Ry=vec3(sin(t.x)*sin(t.y),cos(t.y),cos(t.x)*sin(t.y)),N=cross(Rx,Ry);",
-"  vec3 E=vec3(0.,0.,2.7),D=normalize(vec3(vP/uZ,0.)-E);float k=-dot(E,N)/dot(D,N);vec3 h=E+D*k;",
-"  vec2 p=vec2(dot(h,Rx),dot(h,Ry));float d=shape(p),px=.0016/uZ;",
-"  float I=sst(px,-px,d);vec3 col=vec3(0.);",
-"  if(d<.01){",
-"    col=core(p,t);",
-"    col+=(uA*.5+.5)*(spark(p+t*.12,9.,uT*(1.3+uH*2.))+spark(p*1.1+3.-t*.08,14.,uT*1.7)*.7)*(.55+uH);",
-"    float sw=dot(p,normalize(vec2(1.,.55)))+t.x*1.3-t.y*.8;",
-"    col+=.20*exp(-pow((sw-.10)*9.,2.))+.10*exp(-pow((sw+.26)*16.,2.));",
-"    vec2 e=vec2(.004,0.);vec2 g=normalize(vec2(shape(p+e.xy)-d,shape(p+e.yx)-d)+1e-5);",
-"    float li=dot(g,normalize(vec2(-.55,.85)+t*1.5)),ed=sst(-.017,-.013,d)*sst(.002,-.003,d);",
-"    vec3 me=mix(uB*.55,mix(uA,vec3(1.),.55),sst(-.35,.95,li))+sst(.75,1.,abs(li))*.35;",
-"    col=mix(col,me,ed);",
-"    float fr=sst(.0032,.0012,abs(d+.030));col=mix(col,mix(uA,vec3(1.),.3),fr*(.38+.25*li));",
-"    float an=1.-abs(atan(p.x,p.y))/3.14159;float on=(1.-sst(uH*1.16-.14,uH*1.16+.01,an))*sst(0.,.03,uH);col+=(uA+.35)*on*ed*1.3;col+=(uA+.2)*on*exp(d*60.)*.55;",
-"  }",
-"  float gl=uH*(.75+.12*sin(uT*5.));",
-"  float halo=exp(-max(d,0.)*(13.-6.*uH))*(.10+.62*gl)*(1.-I);",
-"  halo*=.72+.55*fb(normalize(p+1e-4)*2.+vec2(0.,d*6.-uT*1.4));",
-"  float edge=sst(.71,.46,abs(vP.y))*sst(.515,.36,abs(vP.x));halo*=edge;",
-"  vec3 hc=mix(uB,uA,exp(-max(d,0.)*22.));",
-"  col=pow(max(col,0.),vec3(1.13));float mx=max(col.r,max(col.g,col.b));if(mx>1.)col=mix(col/mx,vec3(1.),clamp((mx-1.)*.42,0.,.92));",
-"  gl_FragColor=vec4(col*I+hc*halo,I+halo*(1.-I)*.9);",
-"}",
-].join("\n");
-const TRUMP_WORD =
-"data:image/webp;base64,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";
 const trumpOn = s => !!(s && s.items && s.items.some(it => it.trump));
-function trumpCardsLeft(d) {
+const TRUMP_COUNTS_FROM = Date.parse("2026-12-28T09:05:00Z");
+function trumpUsed(d) {
 const from = addDays(d, -noonOf(d).getDay()),
-to = addDays(from, 6);
-return Math.max(0, 2 - Object.values(S.sessions).filter(s => s.d >= from && s.d <= to && trumpOn(s)).length);
+to = addDays(from, 6),
+counts = s => s.d >= from && s.d <= to && trumpOn(s) && !(Date.parse(s.startTs) < TRUMP_COUNTS_FROM);
+return Object.values(S.sessions)
+.filter(counts)
+.sort((a, b) => (a.startTs < b.startTs ? -1 : 1));
 }
+const trumpCardsLeft = d => Math.max(0, 2 - trumpUsed(d).length);
 function trumpSetMinutes(exId) {
 const by = {},
 gaps = [];
@@ -19086,76 +19209,1661 @@ next = now.items.findIndex((it, i) => !exDone(now, i));
 openExercise = warm ? -1 : end ? now.items.length : open != null ? open : next < 0 ? 0 : next;
 return true;
 }
+const trumpStep01 = (a, b, x) => {
+const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+return t * t * (3 - 2 * t);
+};
+const trumpEase = (a, b, x) => {
+const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+return t * t * t * (t * (6 * t - 15) + 10);
+};
+const trumpMix = (a, b, k) => (a.length ? a.map((v, i) => v * (1 - k) + b[i] * k) : a * (1 - k) + b * k);
+const TRUMP_LOOK = {
+Chest: [0, 238, 266, 241, 250, 276, 215, 352, 276, 198],
+"Front Delts": [0, 192, 262, 292, 404, 262, 240],
+"Side Delts": [0, 162, 276, 190, 435, 276, 190],
+Biceps: [0, 162, 349, 185, 433, 349, 185],
+Abs: [0, 298, 430, 284],
+Obliques: [0, 236, 420, 240],
+Neck: [0, 298, 174, 198],
+Quads: [0, 225, 664, 297, 208, 694, 178, 372, 704, 178],
+Adductors: [0, 272, 610, 215],
+Lats: [1, 240, 399, 241, 246, 414, 275, 356, 399, 260],
+"Upper Back": [1, 246, 272, 258, 356, 276, 198],
+Traps: [1, 300, 214, 258],
+"Rear Delts": [1, 172, 240, 185, 424, 238, 250],
+Triceps: [1, 156, 344, 260, 446, 344, 198],
+Forearms: [1, 116, 484, 189, 483, 484, 189],
+"Lower Back": [1, 299, 446, 240],
+Glutes: [1, 246, 559, 284, 352, 559, 236],
+Hamstrings: [1, 206, 710, 284, 392, 710, 220],
+Calves: [1, 190, 939, 284, 410, 939, 230],
+};
+const TRUMP_BASE = [
+[250, 312, 280],
+[250, 292, 280],
+[298, 715, 345],
+[299, 700, 345],
+];
+function trumpCast(items) {
+const seen = {},
+votes = [0, 0, 0, 0],
+ex = items.map(it => {
+const tags = tagsOf(it.ex).filter(m => TRUMP_LOOK[m]),
+L = TRUMP_LOOK[tags[0]];
+if (!L) return { id: it.ex, side: -1, at: null, m: [], n: it.n, left: it.left };
+const views = (L.length - 1) / 3,
+k = (seen[tags[0]] = (seen[tags[0]] || 0) + 1) - 1,
+v = 1 + (k % views) * 3,
+at = [L[v], L[v + 1], L[v + 2] * (k >= views ? 0.86 : 1)],
+name = L[0] ? "back" : "front";
+votes[L[0] + (["Quads", "Adductors", "Glutes", "Hamstrings", "Calves"].includes(tags[0]) ? 2 : 0)] += it.n;
+return {
+id: it.ex,
+side: L[0],
+at,
+n: it.n,
+left: it.left,
+m: tags.filter(m => BODY_VIEWS[name].includes(m)).map((m, i) => [m, i ? (i > 1 ? 0.25 : 0.4) : 1]),
+};
+}),
+b = votes.indexOf(Math.max(...votes));
+ex.forEach(e => {
+if (e.side < 0) {
+e.side = b % 2;
+e.at = TRUMP_BASE[b];
+}
+});
+return { ex, side: b % 2, base: TRUMP_BASE[b], keep: ex.map((e, i) => i).filter(i => ex[i].n) };
+}
+function trumpUsedCast(items) {
+const c = trumpCast(items.map(it => ({ ex: it.ex, n: it.n, left: it.n }))),
+m = {};
+c.ex.forEach(e => e.side === c.side && e.m.forEach(([k, v]) => (m[k] = Math.max(m[k] || 0, v))));
+return { side: c.side, at: c.base, m: Object.entries(m) };
+}
+function trumpTimes(cast, hold) {
+const N = cast.ex.length,
+open = Math.min(2.4, Math.max(1.1, hold * 0.085)),
+close = Math.min(3, Math.max(1.35, hold * 0.105)),
+from = open,
+to = hold - close * 0.86,
+w = cast.ex.map(e => (e.n ? 1 : 0.86)),
+all = w.reduce((a, v) => a + v, 0),
+at = [];
+let t = from;
+w.forEach(v => {
+at.push(t);
+t += (v / all) * (to - from);
+});
+at.push(to);
+return { N, hold, open, close, at };
+}
+function trumpWalk(T, t) {
+const N = T.N;
+if (t <= T.at[0]) return { w: 0, i: 0, p: 0 };
+for (let i = 0; i < N; i++)
+if (t < T.at[i + 1]) {
+const d = T.at[i + 1] - T.at[i],
+p = (t - T.at[i]) / d,
+turn = Math.min(0.6, 0.95 / d);
+return { w: i + (i < N - 1 ? 0.05 * p + 0.95 * trumpEase(1 - turn, 1, p) : 0), i, p };
+}
+return { w: N - 1, i: N - 1, p: 1 };
+}
+function trumpGone(T, i, t) {
+const d = T.at[i + 1] - T.at[i],
+from = T.at[i] + Math.min(0.34, Math.max(0, (d - 0.78) * 0.22)),
+long = Math.min(1.9, 1.08 + Math.max(0, d - 0.78) * 0.5);
+return Math.min(1, Math.max(0, (t - from) / long));
+}
+const TRUMP_TILT = [0.2, -0.13, 0.3, 0.05, -0.25, 0.15, 0.35, -0.1, 0.2, -0.18, 0.12, -0.22];
+const TRUMP_LINGER = 1.5; // the words stay this long before the card flies to its place
+function trumpEye(eye, at, F, cy, focus, ap) {
+const f = at.map((v, i) => v - eye[i]),
+l = Math.hypot(...f);
+f.forEach((v, i) => (f[i] = v / l));
+const rl = Math.hypot(f[2], f[0]),
+r = [f[2] / rl, 0, -f[0] / rl],
+u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];
+return { eye, r, u, f, F, cy, focus, ap };
+}
+const trumpSub = (p, eye) => [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]];
+const trumpDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const trumpDepth = (c, p) => trumpDot(trumpSub(p, c.eye), c.f);
+function trumpOnScreen(c, W, H, p) {
+const d = trumpSub(p, c.eye),
+z = Math.max(0.001, trumpDot(d, c.f));
+return [(trumpDot(d, c.r) / z) * c.F + W / 2, (-trumpDot(d, c.u) / z) * c.F + c.cy * H];
+}
+function trumpScene(cast, T, view, t, after, clock, two, used) {
+const { W, H } = view,
+{ ex, keep, base } = cast,
+N = T.N,
+K = keep.length,
+hold = T.hold,
+e = after > 0 ? after : t - hold, // seconds around the moment it locks
+o = T.open / 1.15,
+c = T.close / 1.5,
+S = trumpStep01,
+E = trumpEase,
+L = TRUMP_LINGER,
+{ w, p } = trumpWalk(T, t),
+eo = E(0.08 * o, 1.4 * o, t),
+ec = E(hold - 1.6 * c, hold + 0.05, t + Math.max(0, after)),
+hit = S(-0.085, 0.03, e) * Math.exp(-Math.max(0, e - 0.03) * 4.5),
+fl = 0.05 * Math.sin(clock * 0.8),
+push = 0.13 * S(0, 0.5, p) * (1 - S(0.62, 1, p)) * S(0.2, 1, t / T.open),
+Fw = Math.min(2.083 * W, 0.985 * H),
+zc = -3.1;
+let eye = [-1.25 + fl, 0.28 + 0.4 * fl, -3.55],
+at = [0, 0, 0],
+F = (view.cardH * 3.774) / 1.4,
+cy = view.cardY,
+ap = 0.006,
+fo = 3.68;
+const to = (e2, a2, F2, cy2, ap2, fo2, k) => {
+eye = trumpMix(eye, e2, k);
+at = trumpMix(at, a2, k);
+F = trumpMix(F, F2, k);
+cy = trumpMix(cy, cy2, k);
+ap = trumpMix(ap, ap2, k);
+fo = trumpMix(fo, fo2, k);
+};
+to(
+[-0.34 + 0.16 * Math.sin(w * 0.9) + 0.03 * Math.sin(clock * 0.6), 0.16 + 0.08 * Math.sin(w * 0.6 + 1), -2.24 + push],
+[0, 0.03, 0.12],
+Fw,
+0.43,
+0.018,
+2.26 - push,
+eo
+);
+to([-0.3 * (1 - E(-0.5, 0.5, e)), 0.02, zc], [0, 0.02, 0], Math.min(2.211 * W, 1.05 * H), 0.42, 0.003, 3.08, ec);
+const cam = trumpEye(eye, at, F, cy, fo, ap),
+on = eo * (1 - ec),
+out = {
+cam,
+hit,
+page: S(1.08 + L, 1.72 + L, e), // the real workout page comes through
+glow: { x: 0.05 * on, y: 0.03 + 0.09 * on, r: 0.46 - 0.06 * on, k: 0.44 + 0.12 * hit + 0.08 * on },
+sheets: [],
+dust: [],
+lines: null,
+big: null,
+border:
+E(0.5, 0.95, e) * (1 + 0.9 * Math.exp(-Math.max(0, e - 0.95) * 3)) * (1 - 0.72 * S(1.2, 2.2, e)) * (1 - S(1.5 + L, 2.2 + L, e)),
+};
+const i0 = Math.floor(w),
+j0 = Math.min(N - 1, i0 + 1),
+f = w - i0,
+A = ex[i0],
+B = ex[j0],
+far = Math.min(1, Math.hypot(A.at[0] - B.at[0], A.at[1] - B.at[1]) / 300),
+crop = trumpMix(A.at, B.at, S(0, 1, f));
+crop[2] *= 1 - 0.16 * far * Math.sin(Math.PI * S(0, 1, f));
+const look = trumpMix(trumpMix(base, crop, E(0.1 * o, 1.4 * o, t)), base, ec),
+Z = 1.55,
+r = (Z - eye[2]) / -eye[2],
+G = [eye[0] * (1 - r), eye[1] * (1 - r), Z],
+lit = (i, side) =>
+ex.map((q, n) => {
+if (q.side !== side) return 0;
+if (n === i) return q.n ? 1 : 1 - Math.min(1, Math.max(0, (trumpGone(T, n, t) - 0.12) / 0.55));
+return n < i && q.n ? 0.34 : 0;
+}),
+last = S(T.at[N] - 0.05, T.at[N] + 0.4 * c, t),
+kept = ex.map(q => (q.side === cast.side && q.n ? 1 : 0)),
+all = ex.map(q => (q.side === cast.side ? 1 : 0)),
+ga = S(0.2 * o, 1.25 * o, t) * (1 - E(-0.85 * c, -0.15 * c, e)),
+back = 1.1; // the glass makes what lies behind it a little larger
+if (ga > 0.004) {
+out.big = {
+pos: G,
+scale: r,
+crop: [look[0], look[1], look[2] * back],
+sides: last > 0 ? [ex[N - 1].side, cast.side] : [A.side, B.side],
+w: last > 0 ? [lit(N - 1, ex[N - 1].side), kept] : [lit(i0, A.side), lit(j0, B.side)],
+mix: last > 0 ? last : S(0.25, 0.75, f),
+a: ga,
+};
+ex.forEach((q, n) => {
+if (q.n) return;
+const g = Math.min(1, Math.max(0, trumpGone(T, n, t) * 1.04 - 0.04));
+if (g > 0 && g < 1) out.dust.push({ i: n, big: 1, pos: G, yaw: 0, scale: r / back, gone: g, a: 0.85 * ga, wind: [-0.25, 0.5, -0.4] });
+});
+}
+const row = q => {
+const a = Math.abs(q),
+s = q > 0 ? 1 : -1,
+k = S(0, 1, a),
+b = Math.max(0, a - 1);
+return {
+x: s * (0.352 * k + 0.088 * b),
+z: 0.17 * k + 0.115 * b,
+yaw: -s * 1.06 * k * (1 + 0.02 * Math.min(a, 4)),
+hw: TRUMP_HALF * (1 - k) + 0.105 * k,
+};
+},
+fly = E(1.02 + L, 1.78 + L, e),
+gs = 1 - (1 - view.sign.h / ((1.4 * cam.F) / trumpDepth(cam, [0, 0, 0]))) * fly,
+z0 = trumpDepth(cam, [0, 0, 0]),
+gp = [((view.sign.x - W / 2) / cam.F) * z0 * fly, (0.02 - ((view.sign.y - cy * H) / cam.F) * z0) * fly, 0],
+al = 1 - S(1.66 + L, 1.86 + L, e),
+Q = Math.PI / 2,
+slow = Math.min(0.09, 0.45 / N) * o;
+ex.forEach((q, i) => {
+const d = i - w,
+gone = q.n ? 0 : trumpGone(T, i, t);
+if (gone >= 1) return;
+const tilt = TRUMP_TILT[i % 12],
+xc = -0.5 + (i + 0.5) / N,
+home = [xc, 0, -0.03 * tilt],
+R = row(gone > 0 ? Math.max(d, -0.6) : d),
+k = E(0.08 * o + slow * i, 0.7 * o + slow * i, t),
+st = E(0.1 * o, 1.35 * o, t);
+let hw = 0.5 / N - 0.0009,
+yaw = k < 0.5 ? tilt * (1 - 2 * k) - Q * 2 * k : Q * (2 - 2 * k) + R.yaw * (2 * k - 1),
+pos = trumpMix(home, [R.x, 0, R.z], st),
+own = k >= 0.5, // it has turned: now it shows its own muscle
+x = xc,
+kk = 0,
+a = 1 - S(6.5, 7.8, Math.abs(d)) * st;
+hw += ((gone > 0 && d < 0 ? TRUMP_HALF : R.hw) - hw) * st;
+if (q.n && t > hold - 2 * c) {
+const j = keep.indexOf(i),
+land = -0.12 * c * (K - 1 - j) * Math.min(1, 5 / K);
+kk = E(land - c, land, e);
+x = kk < 0.5 ? x : -0.5 + (j + 0.5) / K;
+yaw = kk < 0.5 ? yaw + (-Q - yaw) * 2 * kk : Q * (2 - 2 * kk);
+if (kk >= 0.5) own = false;
+pos = trumpMix(pos, [-0.5 + (j + 0.5) / K, 0, 0], kk);
+pos[2] -= 0.1 * Math.sin(kk * Math.PI);
+hw = hw * (1 - kk) + (0.5 / K - 0.0018 * (1 - 0.75 * E(-0.02, 0.1, e))) * kk;
+a = Math.max(a, S(0.05, 0.4, kk));
+}
+const near = Math.exp(-d * d * 4) * st * (1 - kk),
+whole = Math.min(1, 1 - st + kk),
+fin = kk * (t > hold - 2 * c ? 1 : 0);
+out.sheets.push({
+i0: i,
+z: trumpDepth(cam, pos),
+pos: pos.map((v, n) => v * gs + gp[n]),
+yaw,
+hw,
+r: 0.014 + 0.02 * (1 - whole),
+scale: gs,
+seed: i * 0.137,
+a: a * al,
+side: own ? q.side : cast.side,
+crop: own ? q.at : base,
+w: own ? ex.map((_, n) => (n === i ? 1 : 0)) : fin > 0 ? kept : all,
+card: own ? 0 : 1,
+x: own ? 0 : x,
+mag: own ? 1 : 0.95 * (1 - kk) + kk,
+turn: own ? 0 : Math.tan(Math.max(-1, Math.min(1, yaw))) * 0.08 * (1 - kk),
+lit: 0.55 + 0.45 * whole + 0.75 * near,
+hot: 1.95 + 0.5 * kk + 1.2 * hit,
+dim: 1.5 * whole + 1.2 * near + 0.35 + 0.9 * fin,
+edge: 1.05 + 0.5 * near + 0.5 * hit,
+dark: 0.55 + 0.25 * near,
+gone,
+flash: 0.5 * hit,
+});
+if (gone > 0)
+out.dust.push({ i, big: 0, pos: out.sheets[out.sheets.length - 1].pos, yaw, scale: 1, gone, a: 1.25 * a, wind: [-0.3, 0.62, -0.26] });
+});
+if (two && eo < 0.9)
+for (let j = 0; j < 5; j++) {
+const yaw = 0.34,
+dx = -0.4 + 0.2 * j,
+q = [0.6 + 0.5 * eo + dx * Math.cos(yaw), 0.12, 0.95 + 0.6 * eo - dx * Math.sin(yaw)];
+out.sheets.push({
+z: trumpDepth(cam, q) + 1,
+pos: q,
+yaw,
+hw: 0.0991,
+r: 0.014,
+scale: 1,
+seed: j * 0.21,
+a: 1 - S(0.2, 0.85, eo),
+side: cast.side,
+crop: base,
+w: all,
+card: 1,
+x: dx,
+mag: 1,
+turn: 0,
+lit: 0.6,
+hot: 1.5,
+dim: 0.8,
+edge: 0.7,
+dark: 0.8,
+gone: 0,
+flash: 0,
+});
+}
+if (used && eo < 0.9) {
+const q = trumpUsedSheet(used, [0.6 + 0.5 * eo, 0.12, 0.95 + 0.6 * eo], 0.34, clock, 1 - S(0.2, 0.85, eo));
+q.z = 9;
+out.sheets.push(q);
+out.dust.push(q.dust);
+}
+out.sheets.sort((a, b) => b.z - a.z);
+const run = Math.min(1, Math.max(0, (e - 0.03) / 0.8)),
+off = 1 - S(0.95 + L, 1.2 + L, e);
+if (run > 0 && off > 0 && fly < 0.02) {
+const list = [];
+for (let j = 0; j <= K; j++) {
+const x = Math.max(-0.455, Math.min(0.455, -0.5 + j / K));
+[-1, 1].forEach(s => {
+const p0 = trumpOnScreen(cam, W, H, [x, s * 0.7, 0]),
+ox = Math.abs(trumpOnScreen(cam, W, H, [0.455, s * 0.7, 0])[0] - W / 2),
+y1 = s > 0 ? -6 : H + 6;
+list.push({ x0: p0[0], y0: p0[1], y1, bow: (p0[0] - W / 2) * ((W / 2 - W * 0.006) / ox - 1) });
+});
+}
+out.lines = { list, head: 1.12 * E(0, 1, run), k: off * (1 - 0.35 * run) * (1 - 0.72 * S(0.9, 1.6, e)) };
+}
+out.mark = t < hold / 2 ? 1 - S(0, 0.25, t) : S(-0.25, 0, e) * al;
+out.markAt = [gp[0], gp[1], -0.03 * gs];
+out.markScale = gs;
+return out;
+}
+function trumpUsedSheet(used, pos, yaw, clock, a) {
+const rest = 0.47 - 0.34 * used.back + 0.012 * Math.sin(clock * 0.55 + used.k),
+gone = rest * trumpEase(0.35, 2.4, clock);
+return {
+i0: used.k,
+pos,
+yaw,
+hw: 0.5,
+r: 0.11,
+scale: 1,
+seed: used.k * 0.31,
+a,
+side: used.side,
+crop: used.at,
+w: Array.from({ length: 12 }, (_, i) => (i === used.k ? 1 : 0)),
+card: 0,
+x: 0,
+mag: 1,
+turn: 0,
+lit: 1,
+hot: 2.4,
+dim: 1.3,
+edge: 1.15,
+dark: 0.8,
+gone,
+flash: 0,
+col: used.col,
+dust: { i: used.k, used, big: 0, pos, yaw, scale: 1, gone, a: 1.2 * a, wind: [-0.24, 0.5, -0.26], col: used.col },
+};
+}
+function trumpUsedScene(list, view, clock) {
+const n = list.length,
+fl = 0.05 * Math.sin(clock * 0.8),
+cam = trumpEye([-0.5 + fl, 0.24 + 0.4 * fl, -4.6], [0, 0, 0], (view.cardH * 4.63) / 1.4, view.cardY, 4.6, 0.004),
+sheets = list.map((u, i) =>
+trumpUsedSheet(u, [n > 1 ? (i ? 0.57 : -0.57) : 0, 0, n > 1 ? 0.1 : 0], n > 1 ? (i ? 0.24 : -0.24) : 0.1, clock - 0.25 * i, 1)
+);
+return {
+cam,
+hit: 0,
+page: 0,
+glow: { x: 0, y: 0.03, r: 0.5, k: 0.34 },
+sheets,
+dust: sheets.map(q => q.dust),
+lines: null,
+big: null,
+border: 0,
+mark: 0,
+};
+}
+const TRUMP_HALF = 0.27; // half the width of the blade in front
+const TRUMP_GL = (() => {
+const head = ["#version 300 es", "precision highp float;"],
+eye = [
+"uniform vec3 uEye;uniform mat3 uM;uniform float uF,uCy;uniform vec2 uR;",
+"vec4 clip(vec3 w){vec3 c=(w-uEye)*uM;return vec4(c.x*uF*2./uR.x,(1.-2.*uCy)*c.z-c.y*uF*2./uR.y,c.z*.5-.01,c.z);}",
+],
+colour = [
+"uniform vec3 uA,uB,uC,uW;",
+"float ss(float a,float b,float x){return smoothstep(a,b,x);}",
+"vec3 tone(vec3 c){return pow(1.-exp(-max(c,0.)*1.38),vec3(.94));}",
+],
+body = [
+"uniform sampler2D uL0,uL1,uM0,uM1,uM2;",
+"vec2 lod(vec2 uv){vec2 p=uv*vec2(2000.,4096.);vec2 a=dFdx(p),b=dFdy(p);return vec2(max(0.,.5*log2(max(dot(a,a),dot(b,b)))-.45),0.);}",
+"float ln(sampler2D t,vec2 uv,float soft){float l=lod(uv).x;",
+" if(soft<1.2)return textureLod(t,uv,l).r*1.28*(.92+.10*min(l,1.5))+textureLod(t,uv,l+3.2).r*.16;",
+" float m=l+log2(soft*.75);vec2 q=vec2(length(dFdx(uv)),length(dFdy(uv)))*soft*.62;",
+" return 1.62*(.28*textureLod(t,uv,m).r+.18*(textureLod(t,uv+q*vec2(1.,.4),m).r+textureLod(t,uv+q*vec2(-.4,1.),m).r+textureLod(t,uv+q*vec2(-1.,-.4),m).r+textureLod(t,uv+q*vec2(.4,-1.),m).r));}",
+"float lit(vec2 uv,vec4 a,vec4 b,vec4 c){return min(1.,dot(a,texture(uM0,uv))+dot(b,texture(uM1,uv))+dot(c,texture(uM2,uv)));}",
+"vec3 calm(float l,float k){l=min(pow(min(l,1.35),.80)*1.10,1.35);return mix(uC,mix(uW,vec3(.86,.88,.96),.35)*.95,.70)*k*(.10*l+.62*pow(l,1.5));}",
+"vec3 hot(float l,float k){l=pow(min(l,1.35),.80)*1.10;float q=ss(.08,.58,l),w=ss(.62,1.08,l)*.55;return (mix(uB*.85,uA,q)*(1.-w)+w*uW)*(l*.30+1.15*pow(l,1.6))*k;}",
+"vec3 flesh(sampler2D t,vec2 b,vec3 cr,vec4 wa,vec4 wb,vec4 wc,float h,float d,float soft){",
+" vec2 uv=vec2(cr.x+b.x*cr.z,cr.y-b.y*cr.z)/vec2(600.,1229.);float l=ln(t,uv,soft);",
+" if(l<.004||uv.x<0.||uv.x>1.||uv.y<0.||uv.y>1.)return vec3(0.);float m=lit(uv,wa,wb,wc);return calm(l,d)*(1.-m)+hot(l,h)*m;}",
+],
+join = (...a) => head.concat(...a).join("\n"),
+flat = join("in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}");
+return {
+glass: [
+join(eye, [
+"in vec2 a;uniform vec3 uPos;uniform mat3 uRm;uniform float uHw,uHh,uEx,uSg,uTh,uScale,uSide;out vec3 L;out vec3 V;",
+"void main(){vec3 l=uSide==0.?vec3(a.x*(uHw+uEx),a.y*(uHh+uEx),-uSg*uTh*.5):vec3(uSide*uHw,a.y*uHh,a.x*uTh*.5);",
+" L=l;vec3 w=uPos+uRm*(l*uScale);V=(w-uEye)*uRm;gl_Position=clip(w);}",
+]),
+join(colour, body, [
+"in vec3 L;in vec3 V;out vec4 o;uniform sampler2D uN,uT;",
+"uniform float uHw,uHh,uRad,uTh,uSide,uSg,uSoft,uScale,uF,uX,uCard,uSeed,uLit,uHot,uDim,uEdge,uDark,uAl,uGone,uLa,uFlash,uMag,uTurn,uYaw,uBack,uMark;",
+"uniform vec3 uCrop;uniform vec4 uW0,uW1,uW2;",
+"float sd(vec2 p,vec2 h,float q){vec2 d=abs(p)-h+q;return length(max(d,0.))+min(max(d.x,d.y),0.)-q;}",
+"vec2 gr(vec2 p,vec2 h,float q){vec2 d=abs(p)-h+q;vec2 g=(d.x>0.&&d.y>0.)?normalize(d):(d.x>d.y?vec2(1,0):vec2(0,1));return g*sign(p);}",
+"float D(vec2 p){float d=sd(p,vec2(uHw,uHh),uRad);if(uCard>.5)d=max(d,sd(p+vec2(uX,0.),vec2(.5,.7),.11));return d;}",
+"vec2 GR(vec2 p){float d=sd(p,vec2(uHw,uHh),uRad);if(uCard>.5&&sd(p+vec2(uX,0.),vec2(.5,.7),.11)>d)return gr(p+vec2(uX,0.),vec2(.5,.7),.11);return gr(p,vec2(uHw,uHh),uRad);}",
+"void put(vec3 c,float a){o=vec4(tone(c),a);}",
+"void main(){",
+" vec3 ry=V/abs(V.z);float dist=length(V),pxl=max(length(dFdx(L.xy)),length(dFdy(L.xy))),su=uSoft*dist/uF/uScale;",
+" vec3 Wh=mix(uA,uW,.55),Wl=mix(uB,uA,.45);vec2 ld=vec2(cos(uLa),sin(uLa));",
+" float K=uGone*1.5-.18;",
+" if(uSide!=0.){float e=smoothstep(0.,pxl*1.2+su,uHh-uRad-abs(L.y)),x=abs(L.z)/(uTh*.5);",
+"  float h=exp(-pow((1.-x)*uTh*.5/(.0016+su+pxl*.6),2.))*.0016/(.0016+su),f=.45+.55*exp(-pow((L.y-.25)/.45,2.));",
+"  vec3 c=(mix(uB,uA,.35)*(.10+.16*x*x)*f+Wh*h*.75*f)*uEdge+uA*uFlash*.6;float k=1.;if(uGone>0.)k=ss(0.,.03,(uHh-L.y)/(2.*uHh)-K);",
+"  put(c*e*uAl*k,.55*uAl*e*k);return;}",
+" vec2 q=L.xy;float d=D(q),px=fwidth(d)*.75+su*1.1+1e-5;vec2 st=ry.xy*uTh;float dl=length(st);if(dl>.10)st*=.10/dl;float d2=D(q+st);",
+" float in1=smoothstep(px,-px,d),in2=smoothstep(px,-px,d2);if(max(in1,in2)<.003){o=vec4(0.);return;}",
+" vec2 g=GR(q);float ax=max(0.,dot(g,ld)),bx=max(0.,-dot(g,ld)),sp=exp(-pow(dot(q-ld*.8*vec2(uHw,uHh),vec2(-ld.y,ld.x))/.34,2.));",
+" float LG=.10+.85*pow(ax,2.4)*(.25+1.35*sp)+.42*bx*bx*bx+.9*uFlash;",
+" float kp=1.,ed=0.;if(uGone>0.){float gn=fract(sin(dot(floor(q*430.),vec2(12.9898,78.233)))*43758.5453);",
+"  float e=texture(uN,q*.72+vec2(.5+uSeed,.5)).r*.10+(uHh-q.y)/(2.*uHh)*.72+(q.x+uHw)/(2.*uHw)*.28-K;",
+"  kp=ss(0.,.17,e-(gn-.15)*.13);ed=exp(-pow((e-.03)/.055,2.))*min(1.,uGone*4.)*step(.80,gn)*1.5;}",
+"#define HR(x,off,ww) (exp(-pow(((x)+off)/sqrt(ww*ww+su*su+pxl*pxl*.35),2.))*ww/sqrt(ww*ww+su*su))",
+" float hair=HR(d,.0016,.0017)*in1,hair2=HR(d,.0125,.0016)*in1,bev=ss(-.05*min(1.,uHw/.2)-su,0.,d)*in1;",
+" vec3 E=Wl*HR(d2,.0016,.0017)*(.35+.65*LG)*.55*uEdge*kp;",
+" for(int i=1;i<5;i++){float t=float(i)/5.;E+=mix(uB,uA,.75-.5*t)*HR(D(q+st*t),.0016,.0017)*LG*.23*uEdge*kp;}",
+" float wall=in2*(1.-in1)+in1*(1.-in2);E+=mix(uB,uA,.4)*wall*(.05+.10*LG)*uEdge*kp;",
+" float k=ss(-.055,0.,d);vec2 b=q-g*k*k*.03;float u=clamp(q.x/uHw,-1.,1.);b.x=uX+q.x*uMag-uHw*(1.-step(1.,uMag))*.10*pow(abs(u),5.)*sign(u)+uTurn;",
+" vec3 I=vec3(0.);if(in1>.003&&uDim>0.)I=uBack>.5?flesh(uL1,b,uCrop,uW0,uW1,uW2,uHot*uLit,uDim,uSoft):flesh(uL0,b,uCrop,uW0,uW1,uW2,uHot*uLit,uDim,uSoft);",
+" if(uMark>0.)I+=vec3(.95)*texture(uT,vec2(q.x+uX+.5,.5-q.y/1.4)).r*uMark;",
+" E+=I*in1*kp;",
+" float sh=ss(.32,0.,abs(q.x*.8+q.y*.5-.20-uYaw*1.1))*.5+ss(.045,0.,abs(q.x*.8+q.y*.5+.24-uYaw*1.1))*.3;",
+" E+=(mix(uB,vec3(1.),.35)*(.020+.050*sh+.014*ss(-.7,.7,q.y))*in1*.55+mix(uB,uA,.5)*bev*bev*(.03+.30*LG)*uEdge*.8+Wh*(hair*(.15+1.25*LG)+hair2*LG*.22)*uEdge)*kp;",
+" E+=mix(uA,uW,.35)*ed*in1*.60+mix(uB,uA,.7)*uFlash*in1*(.05+.25*bev);",
+" float ink=exp(-pow((d+.008)/.006,2.))*in1,al=1.-(1.-in1*uDark)*(1.-ink*.27)*(1.-wall*.35);put(E*uAl,al*uAl*kp);}",
+]),
+],
+mark: [
+join(eye, [
+"in vec2 a;uniform vec3 uPos;uniform float uScale;out vec2 q;void main(){q=a*vec2(.5,.7);gl_Position=clip(uPos+vec3(q*uScale,0.));}",
+]),
+join([
+"in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl;void main(){float t=texture(uT,vec2(q.x+.5,.5-q.y/1.4)).r*.85*uAl;o=vec4(vec3(t),t);}",
+]),
+],
+big: [
+join(eye, [
+"in vec2 a;uniform vec3 uPos;uniform float uScale;out vec2 q;void main(){q=a*vec2(.80,1.30);gl_Position=clip(uPos+vec3(q*uScale,0.));}",
+]),
+join(colour, body, [
+"in vec2 q;out vec4 o;uniform vec3 uCrop;uniform vec4 uW0,uW1,uW2,uV0,uV1,uV2;uniform float uBk0,uBk1,uMix,uAl,uSoft;",
+"vec3 half_(float bk,vec4 a,vec4 b,vec4 c){return bk>.5?flesh(uL1,q,uCrop,a,b,c,1.45,.62,uSoft):flesh(uL0,q,uCrop,a,b,c,1.45,.62,uSoft);}",
+"void main(){vec3 I=vec3(0.);if(uMix<.999)I+=half_(uBk0,uW0,uW1,uW2)*(1.-uMix);if(uMix>.001)I+=half_(uBk1,uV0,uV1,uV2)*uMix;",
+" o=vec4(tone(I*uAl*ss(-.74,-.30,q.y)),0.);}",
+]),
+],
+room: [
+flat,
+join(colour, [
+"out vec4 o;uniform vec2 uR;uniform vec4 uGl;uniform float uCy,uPage;float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
+"void main(){vec2 p=(gl_FragCoord.xy-.5*uR)/uR.y;float a=length((p-vec2(uGl.x,uGl.y+.5-uCy))*vec2(1.12,.74))/uGl.z,g=exp(-a*a*2.6);",
+" vec3 c=uC*.07*exp(-dot(p,p)*4.)+mix(uB,uA,.12)*g*g*uGl.w*.30+mix(uC,uB,.35)*exp(-a*a*.9)*uGl.w*.16;",
+" o=vec4(tone(c)*(1.-uPage)+(h1(gl_FragCoord.xy)-.5)/255.*1.6*(1.-uPage),1.-uPage);}",
+]),
+],
+dust: [
+join(eye, [
+"in vec4 p0;in vec4 p1;uniform vec3 uPos;uniform mat3 uRm;uniform float uScale,uGone,uFo,uAp,uAmp,uAir,uTime,uK;uniform vec3 uWind;out float I;out float sg;",
+"void none(){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=1.;I=0.;sg=1.;}",
+"void main(){vec3 l;float al,v=p1.x,r2=p1.y,r3=p1.z;",
+" if(uAir<.5){float u=(uGone*1.5-.18-p0.z)/.62;if(u<=0.||u>=1.){none();return;}float s=pow(u,1.1);",
+"  l=vec3(p0.x+uWind.x*s*(.35+.9*v)+sin(p0.y*7.+u*5.+v*2.2)*.075*s,p0.y+uWind.y*s*(.3+.9*r2)+cos(p0.x*8.+u*4.+v*2.)*.075*s,(v-.5)*.02+uWind.z*s*(r3*1.3-.3));",
+"  al=pow(1.-u,1.4)*(.12+.9*pow(r3,2.5))*p0.w*smoothstep(0.,.04,u);}",
+" else{l=p0.xyz+.05*vec3(sin(uTime*.35+v*40.),cos(uTime*.3+r2*40.),sin(uTime*.25+r3*40.));al=p0.w;}",
+" vec3 w=uPos+uRm*(l*uScale);vec3 c=(w-uEye)*uM;if(c.z<.06){none();return;}",
+" float s=length(vec2(p1.w*uScale*uF/c.z,abs(1./uFo-1./c.z)*uAp*uF*.8+.93*uK));sg=s;gl_PointSize=ceil(s*5.)+1.;",
+" I=al*uAmp*min(1.,2.7*uK*uK/(s*s/.86));gl_Position=clip(w);}",
+]),
+join(colour, [
+"in float I;in float sg;out vec4 o;void main(){vec2 p=(gl_PointCoord-.5)*(ceil(sg*5.)+1.);o=vec4(tone(mix(uA,uW,.35)*exp(-dot(p,p)/(2.*sg*sg*.64))*I),0.);}",
+]),
+],
+line: [
+join([
+"in vec2 a;in vec2 s;uniform vec2 uR;out float d;out float u;uniform float uWd;void main(){d=s.x*(uWd*2.4+1.);u=s.y;gl_Position=vec4(a.x*2./uR.x-1.,1.-a.y*2./uR.y,0.,1.);}",
+]),
+join(colour, [
+"in float d;in float u;out vec4 o;uniform float uI,uHead,uWd,uTone;void main(){float g=exp(-d*d/(uWd*uWd)),k=smoothstep(uHead,uHead-.10,u);",
+" float h=exp(-pow((u-uHead+.02)/.03,2.))*step(u,uHead)*step(uHead,1.);o=vec4(tone((mix(mix(uB,uA,.6),mix(uA,uW,.45),uTone)*uI*k+uW*h*.8*uI)*g),0.);}",
+]),
+],
+border: [
+flat,
+join(colour, [
+"out vec4 o;uniform vec2 uR;uniform float uI,uK;float sd(vec2 p,vec2 h,float q){vec2 d=abs(p)-h+q;return length(max(d,0.))+min(max(d.x,d.y),0.)-q;}",
+"void main(){float d=-sd(gl_FragCoord.xy-.5*uR,uR*.5,104.*uK)/uK;",
+" vec3 c=mix(uA,uW,.4)*exp(-pow((d-1.5)/2.6,2.))*1.2+mix(uB,uA,.35)*(exp(-max(d,0.)/18.)*.42+exp(-max(d,0.)/80.)*.12);o=vec4(tone(c*uI*smoothstep(-1.2,.8,d)),0.);}",
+]),
+],
+};
+})();
+const trumpHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+function trumpColours(on) {
+const c = getComputedStyle(on),
+[a, b, d] = ["--trump-a", "--trump-b", "--trump-c"].map(k => trumpHex(c.getPropertyValue(k).trim()));
+return { a, b, c: d, w: a.map(v => 0.42 + 0.58 * v) };
+}
+const trumpPictures = {};
+const trumpPicture = src =>
+(trumpPictures[src] =
+trumpPictures[src] ||
+new Promise(done => {
+const im = new Image();
+im.onload = () =>
+im.decode
+? im.decode().then(
+() => done(im),
+() => done(im)
+)
+: done(im);
+im.onerror = () => {
+delete trumpPictures[src];
+done(null);
+};
+im.src = src;
+}));
+const TRUMP_MASK = [300, 614];
+async function loadTrumpBody(cast, used) {
+const [w, h] = TRUMP_MASK,
+name = ["front", "back"],
+lines = await Promise.all(name.map(v => trumpPicture("pictures/body/lines-" + v + ".webp"))),
+muscle = {},
+cv = document.createElement("canvas");
+if (!lines[0] || !lines[1]) throw new Error("no body");
+cv.width = w;
+cv.height = h;
+const x = cv.getContext("2d", { willReadFrequently: true });
+for (const e of cast.ex.concat(used))
+for (const [m] of e.m) {
+if (muscle[e.side + m]) continue;
+const im = await trumpPicture(bodyMaskSrc(name[e.side], m));
+if (!im) continue;
+x.clearRect(0, 0, w, h);
+x.drawImage(im, 0, 0, w, h);
+const d = x.getImageData(0, 0, w, h).data,
+out = (muscle[e.side + m] = new Uint8Array(w * h));
+for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + 3];
+}
+return { lines, muscle, small: trumpSmallLines(lines) };
+}
+function trumpMasks(body, cast, used) {
+const all = cast.ex.slice(0, 10);
+used.forEach(u => (all[u.k] = u));
+return Array.from(all, e => {
+if (!e) return null;
+const out = new Uint8Array(TRUMP_MASK[0] * TRUMP_MASK[1]);
+e.m.forEach(([m, k]) => {
+const a = body.muscle[e.side + m];
+if (a) for (let i = 0; i < out.length; i++) if (a[i]) out[i] = 255 - ((255 - out[i]) * (255 - a[i] * k)) / 255;
+});
+return out;
+});
+}
+function trumpSmallLines(lines) {
+const w = 600,
+h = 1229,
+cv = document.createElement("canvas");
+cv.width = w;
+cv.height = h;
+const x = cv.getContext("2d", { willReadFrequently: true });
+return lines.map(im => {
+x.drawImage(im, 0, 0, w, h);
+const d = x.getImageData(0, 0, w, h).data,
+out = new Uint8Array(w * h);
+for (let i = 0; i < out.length; i++) out[i] = d[i * 4];
+return out;
+});
+}
+function trumpRandom(seed) {
+let a = seed * 7919 + 17;
+return () => {
+a = (a + 0x6d2b79f5) | 0;
+let t = Math.imul(a ^ (a >>> 15), 1 | a);
+t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+}
+function trumpGrains(lines, mask, at, seed, count, half) {
+const big = half === 0.6,
+rnd = trumpRandom(seed + (big ? 50 : 1)),
+hw = half || TRUMP_HALF,
+hh = big ? 0.95 : 0.7,
+out = new Float32Array(count * 8),
+[mw] = TRUMP_MASK;
+let n = 0,
+tries = count * 60;
+while (n < count && tries-- > 0) {
+const x = (rnd() * 2 - 1) * hw,
+y = (rnd() * 2 - 1) * hh,
+bx = (at[0] + x * at[2]) | 0,
+by = (at[1] - y * at[2]) | 0,
+inside = bx >= 0 && bx < 600 && by >= 0 && by < 1229,
+l = inside ? lines[by * 600 + bx] / 200 : 0,
+m = inside && mask ? mask[(by >> 1) * mw + (bx >> 1)] / 255 : 0,
+rim = Math.max(0, 1 - Math.min(hw - Math.abs(x), hh - Math.abs(y)) / 0.008),
+much = big ? l * m : l * m * 1.3 + l * 0.12 + rim * 0.3 + 0.045;
+if (rnd() > much) continue;
+const o = n++ * 8;
+out[o] = x + (rnd() - 0.5) / 600;
+out[o + 1] = y + (rnd() - 0.5) / 600;
+out[o + 2] = ((hh - y) / (2 * hh)) * 0.72 + ((x + hw) / (2 * hw)) * 0.28 + rnd() * 0.09;
+out[o + 3] = big ? 0.9 : Math.min(1.1, much * 1.2 + 0.1);
+out[o + 4] = rnd();
+out[o + 5] = rnd();
+out[o + 6] = rnd();
+out[o + 7] = (0.0006 + rnd() * 0.0009) * (rnd() > 0.96 ? 1.9 : 1) * (big ? 1.2 : 1);
+}
+return out.subarray(0, n * 8);
+}
+function trumpMarkPicture(minutes) {
+const cv = document.createElement("canvas"),
+x = cv.getContext("2d");
+cv.width = 500;
+cv.height = 700;
+x.fillStyle = "#000";
+x.fillRect(0, 0, 500, 700);
+x.fillStyle = "#fff";
+x.font = "500 34px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+x.textBaseline = "middle";
+x.fillText(minutes, 37, 48);
+x.translate(500, 700);
+x.rotate(Math.PI);
+x.fillText(minutes, 37, 48);
+return cv;
+}
+function trumpGlassPainter(cv, body, used, col) {
+const gl = cv.getContext("webgl2", {
+alpha: true,
+premultipliedAlpha: true,
+antialias: false,
+depth: false,
+stencil: false,
+powerPreference: "high-performance",
+});
+if (!gl) return null;
+const P = {};
+for (const name of Object.keys(TRUMP_GL)) {
+const p = gl.createProgram();
+TRUMP_GL[name].forEach((text, i) => {
+const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER);
+gl.shaderSource(s, text);
+gl.compileShader(s);
+gl.attachShader(p, s);
+});
+gl.bindAttribLocation(p, 0, name === "dust" ? "p0" : "a");
+gl.bindAttribLocation(p, 1, name === "dust" ? "p1" : "s");
+gl.linkProgram(p);
+P[name] = { p, u: {} };
+}
+for (const name of Object.keys(P)) if (!gl.getProgramParameter(P[name].p, gl.LINK_STATUS)) return null;
+let now = null;
+const use = name => {
+now = P[name];
+gl.useProgram(now.p);
+},
+at = k => (k in now.u ? now.u[k] : (now.u[k] = gl.getUniformLocation(now.p, k))),
+f1 = (k, v) => gl.uniform1f(at(k), v),
+f2 = (k, a, b) => gl.uniform2f(at(k), a, b),
+v3 = (k, v) => gl.uniform3f(at(k), v[0], v[1], v[2]),
+w3 = (k, w) => [0, 1, 2].forEach(n => gl.uniform4f(at(k + n), w[n * 4] || 0, w[n * 4 + 1] || 0, w[n * 4 + 2] || 0, w[n * 4 + 3] || 0));
+const texture = (unit, wrap, set, small) => {
+const t = gl.createTexture();
+gl.activeTexture(gl.TEXTURE0 + unit);
+gl.bindTexture(gl.TEXTURE_2D, t);
+gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+set();
+if (small) gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, small ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+return t;
+};
+body.lines.forEach((im, i) =>
+texture(i, gl.CLAMP_TO_EDGE, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, im), true)
+);
+const [mw, mh] = TRUMP_MASK,
+maskTex = [];
+const setMasks = masks => {
+for (let n = 0; n < 3; n++) {
+const d = new Uint8Array(mw * mh * 4);
+for (let c = 0; c < 4; c++) {
+const m = masks[n * 4 + c];
+if (m) for (let i = 0; i < m.length; i++) d[i * 4 + c] = m[i];
+}
+if (maskTex[n]) gl.deleteTexture(maskTex[n]);
+maskTex[n] = texture(2 + n, gl.CLAMP_TO_EDGE, () =>
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, d)
+);
+}
+};
+texture(5, gl.REPEAT, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, trumpClouds()));
+let markTex = null;
+const mark = minutes => {
+if (markTex) gl.deleteTexture(markTex);
+markTex = texture(
+6,
+gl.CLAMP_TO_EDGE,
+() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, trumpMarkPicture(minutes)),
+true
+);
+};
+const buffer = (data, parts, how) => {
+const v = gl.createVertexArray(),
+b = gl.createBuffer(),
+all = parts.reduce((a, n) => a + n, 0);
+gl.bindVertexArray(v);
+gl.bindBuffer(gl.ARRAY_BUFFER, b);
+gl.bufferData(gl.ARRAY_BUFFER, data, how || gl.STATIC_DRAW);
+parts.reduce((o, n, i) => {
+gl.enableVertexAttribArray(i);
+gl.vertexAttribPointer(i, n, gl.FLOAT, false, all * 4, o * 4);
+return o + n;
+}, 0);
+return { v, b, n: data.length / all };
+};
+let who = null,
+masks = [];
+const quad = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), [2]),
+grains = {},
+grainsOf = d => {
+const e = d.used || who.ex[d.i],
+k = d.used ? "used" + d.i : e.id + (d.big ? " big" : "");
+return (grains[k] =
+grains[k] ||
+buffer(
+trumpGrains(body.small[e.side], masks[d.i], e.at, d.i, d.big ? 7000 : d.used ? 12000 : 9000, d.big ? 0.6 : d.used ? 0.5 : 0),
+[4, 4]
+));
+},
+rnd = trumpRandom(5),
+airData = new Float32Array(120 * 8);
+for (let i = 0; i < 120; i++)
+airData.set([rnd() * 3 - 1.5, rnd() * 3.2 - 1.6, rnd() * 4 - 1.3, Math.pow(rnd(), 3) * 0.9, rnd(), rnd(), rnd(), 0.0011], i * 8);
+const air = buffer(airData, [4, 4]),
+lines = buffer(new Float32Array(12 * 2 * 61 * 6 * 4), [2, 2], gl.DYNAMIC_DRAW);
+let soon = [];
+const cast = (c, minutes) => {
+who = c;
+const key = c.ex.map(e => e.id).join();
+if (cast.key !== key) setMasks((masks = trumpMasks(body, c, used)));
+cast.key = key;
+mark(minutes);
+soon = c.ex.flatMap((e, i) =>
+e.n
+? []
+: [
+{ i, big: 0 },
+{ i, big: 1 },
+]
+);
+};
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+const turned = yaw => {
+const c = Math.cos(yaw),
+s = Math.sin(yaw);
+return [c, 0, -s, 0, 1, 0, s, 0, c];
+};
+const eye = c => {
+v3("uEye", c.eye);
+gl.uniformMatrix3fv(at("uM"), false, [...c.r, -c.u[0], -c.u[1], -c.u[2], ...c.f]);
+f1("uF", c.F);
+f1("uCy", c.cy);
+f2("uR", cv.width, cv.height);
+};
+const colours = c => {
+v3("uA", c.a);
+v3("uB", c.b);
+v3("uC", c.c);
+v3("uW", c.w);
+};
+const pictures = () =>
+["uL0", "uL1", "uM0", "uM1", "uM2", "uN", "uT"].forEach((k, i) => {
+if (at(k)) gl.uniform1i(at(k), i);
+});
+const strip = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+function paint(S, clock) {
+if (soon.length) grainsOf(soon.shift());
+const C = S.cam,
+W = cv.width,
+K = W / 886,
+soft = z => Math.abs(1 / C.focus - 1 / Math.max(z, 0.08)) * C.ap * C.F;
+gl.viewport(0, 0, W, cv.height);
+gl.clearColor(0, 0, 0, 0);
+gl.clear(gl.COLOR_BUFFER_BIT);
+gl.bindVertexArray(quad.v);
+if (S.page < 1) {
+use("room");
+colours(col);
+f2("uR", W, cv.height);
+f1("uCy", C.cy);
+f1("uPage", S.page);
+gl.uniform4f(at("uGl"), S.glow.x, S.glow.y, S.glow.r, S.glow.k);
+strip();
+}
+if (S.lines) paintLines(S.lines, K);
+if (S.big) {
+const b = S.big;
+gl.bindVertexArray(quad.v);
+use("big");
+eye(C);
+colours(col);
+pictures();
+v3("uPos", b.pos);
+f1("uScale", b.scale);
+v3("uCrop", b.crop);
+w3("uW", b.w[0]);
+w3("uV", b.w[1]);
+f1("uBk0", b.sides[0]);
+f1("uBk1", b.sides[1]);
+f1("uMix", b.mix);
+f1("uAl", b.a);
+f1("uSoft", 1.6 * K);
+strip();
+}
+const dustOf = (d, base) => {
+const g = base || grainsOf(d);
+gl.bindVertexArray(g.v);
+use("dust");
+eye(C);
+colours(d.col || col);
+v3("uPos", d.pos);
+gl.uniformMatrix3fv(at("uRm"), false, turned(d.yaw));
+f1("uScale", d.scale);
+f1("uGone", d.gone);
+f1("uFo", C.focus);
+f1("uAp", C.ap);
+f1("uAmp", d.a);
+f1("uAir", base ? 1 : 0);
+f1("uTime", clock);
+f1("uK", K);
+v3("uWind", d.wind);
+gl.drawArrays(gl.POINTS, 0, g.n);
+};
+S.dust.forEach(d => d.big && dustOf(d));
+S.sheets.forEach(q => {
+if (q.a < 0.004) return;
+gl.bindVertexArray(quad.v);
+use("glass");
+eye(C);
+colours(q.col || col);
+pictures();
+const R = turned(q.yaw),
+v = trumpSub(q.pos, C.eye),
+toward = v[0] * R[6] + v[2] * R[8],
+lx = v[0] * R[0] + v[2] * R[2];
+v3("uPos", q.pos);
+gl.uniformMatrix3fv(at("uRm"), false, R);
+f1("uHw", q.hw);
+f1("uHh", 0.7);
+f1("uRad", q.r);
+f1("uTh", 0.05);
+f1("uScale", q.scale);
+f1("uSg", toward > 0 ? 1 : -1);
+f1("uSoft", soft(trumpDepth(C, q.pos)));
+f1("uX", q.x);
+f1("uCard", q.card);
+f1("uSeed", q.seed);
+f1("uLit", q.lit);
+f1("uHot", q.hot);
+f1("uDim", q.dim);
+f1("uEdge", q.edge);
+f1("uDark", q.dark);
+f1("uAl", q.a);
+f1("uGone", q.gone);
+f1("uLa", 2.1 + 0.25 * Math.sin(clock * 0.7));
+f1("uFlash", q.flash);
+f1("uMag", q.mag);
+f1("uTurn", q.turn);
+f1("uYaw", R[6]);
+f1("uBack", q.side);
+f1("uMark", 0);
+v3("uCrop", q.crop);
+w3("uW", q.w);
+f1("uEx", 0);
+f1("uSide", lx > 0 ? -1 : 1);
+strip();
+f1("uEx", 0.004);
+f1("uSide", 0);
+strip();
+const d = S.dust.find(d => !d.big && d.i === q.i0);
+if (d) dustOf(d);
+});
+if (S.mark > 0.004 && markTex) {
+gl.bindVertexArray(quad.v);
+use("mark");
+eye(C);
+gl.uniform1i(at("uT"), 6);
+v3("uPos", S.markAt);
+f1("uScale", S.markScale);
+f1("uAl", S.mark);
+strip();
+}
+if (S.page < 1) dustOf({ pos: [0, 0, 0], yaw: 0, scale: 1, gone: 0, a: 0.5 * (1 - S.page), wind: [0, 0, 0] }, air);
+if (S.border > 0.004) {
+gl.bindVertexArray(quad.v);
+use("border");
+colours(col);
+f2("uR", W, cv.height);
+f1("uI", S.border);
+f1("uK", K);
+strip();
+}
+}
+function paintLines(L, K) {
+const n = 60,
+add = (width, tone, k) => {
+const d = [];
+L.list.forEach(q => {
+let px = 0,
+py = 0,
+last = null;
+for (let i = 0; i <= n; i++) {
+const v = i / n,
+x = q.x0 + q.bow * v * v,
+y = q.y0 + (q.y1 - q.y0) * v,
+dx = i ? x - px : 0,
+dy = i ? y - py : q.y1 - q.y0,
+l = Math.hypot(dx, dy) || 1,
+w = width * 2.4 + 1,
+nx = (-dy / l) * w,
+ny = (dx / l) * w,
+two = [
+[x - nx, y - ny, -1, v],
+[x + nx, y + ny, 1, v],
+];
+if (last) d.push(...last[0], ...last[1], ...two[0], ...two[0], ...last[1], ...two[1]);
+last = two;
+px = x;
+py = y;
+}
+});
+gl.bindVertexArray(lines.v);
+gl.bindBuffer(gl.ARRAY_BUFFER, lines.b);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(d), gl.DYNAMIC_DRAW);
+use("line");
+colours(col);
+f2("uR", cv.width, cv.height);
+f1("uI", k * L.k);
+f1("uHead", L.head);
+f1("uWd", width);
+f1("uTone", tone);
+gl.drawArrays(gl.TRIANGLES, 0, d.length / 4);
+};
+add(1.5 * K, 1, 1.25);
+add(9 * K, 0, 0.3);
+}
+return {
+canvas: cv,
+paint,
+cast,
+size: (w, h) => {
+cv.width = w;
+cv.height = h;
+},
+end: () => {
+const x = gl.getExtension("WEBGL_lose_context");
+if (x) x.loseContext();
+},
+};
+}
+function trumpClouds() {
+const n = 256,
+rnd = trumpRandom(3),
+out = new Uint8Array(n * n),
+sum = new Float32Array(n * n);
+[
+[8, 0.5],
+[16, 0.28],
+[32, 0.15],
+[64, 0.07],
+].forEach(([k, amp]) => {
+const g = Array.from({ length: k * k }, rnd);
+for (let y = 0; y < n; y++)
+for (let x = 0; x < n; x++) {
+const u = (x / n) * k,
+v = (y / n) * k,
+i = u | 0,
+j = v | 0,
+a = trumpStep01(0, 1, u - i),
+b = trumpStep01(0, 1, v - j),
+q = (p, r) => g[(r % k) * k + (p % k)];
+sum[y * n + x] += amp * ((q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b);
+}
+});
+for (let i = 0; i < out.length; i++) out[i] = Math.max(0, Math.min(255, (sum[i] - 0.2) * 425));
+return out;
+}
+function trumpFlatPainter(cv, body, used, col) {
+const x = cv.getContext("2d"),
+[mw, mh] = TRUMP_MASK,
+rgb = (c, k) => "rgba(" + c.map(v => Math.round(Math.min(1, v) * 255)).join() + "," + k.toFixed(3) + ")",
+mix = (a, b, k) => a.map((v, i) => v * (1 - k) + b[i] * k),
+pics = {},
+grains = {},
+lineData = {};
+let who = null,
+masks = [],
+number = 30;
+function tinted(key, side, box, w, h, lit, c, hot, dim) {
+if (pics[key]) return pics[key];
+const out = document.createElement("canvas"),
+src = lineData.x || (lineData.x = document.createElement("canvas").getContext("2d", { willReadFrequently: true })),
+calm = mix(c.c, mix(c.w, [0.86, 0.88, 0.96], 0.35), 0.7);
+src.canvas.width = out.width = w;
+src.canvas.height = out.height = h;
+const im = body.lines[side],
+kx = im.width / 600,
+ky = im.height / 1229;
+src.drawImage(im, box[0] * kx, box[1] * ky, box[2] * kx, box[3] * ky, 0, 0, w, h);
+const d = src.getImageData(0, 0, w, h),
+p = d.data;
+for (let y = 0, o = 0; y < h; y++)
+for (let i = 0; i < w; i++, o += 4) {
+const bx = ((box[0] + (box[2] * i) / w) * mw) / 600,
+by = ((box[1] + (box[3] * y) / h) * mh) / 1229,
+at = (by | 0) * mw + (bx | 0),
+inside = bx >= 0 && bx < mw && by >= 0 && by < mh;
+let m = 0;
+if (inside) lit.forEach(n => masks[n] && (m = Math.max(m, masks[n][at] / 255)));
+const l = inside ? Math.pow(Math.min(1.35, (p[o] / 255) * 1.28), 0.8) * 1.1 : 0,
+soft = (0.1 * l + 0.62 * Math.pow(l, 1.5)) * dim * (1 - m),
+s = trumpStep01(0.08, 0.58, l),
+v = trumpStep01(0.62, 1.08, l) * 0.55,
+strong = (l * 0.3 + 1.15 * Math.pow(l, 1.6)) * hot * m;
+for (let n = 0; n < 3; n++) {
+const light = calm[n] * soft + ((c.b[n] * 0.85 * (1 - s) + c.a[n] * s) * (1 - v) + v * c.w[n]) * strong;
+p[o + n] = 255 * (1 - Math.exp(-light * 1.38));
+}
+p[o + 3] = 255;
+}
+out.getContext("2d").putImageData(d, 0, 0);
+return (pics[key] = out);
+}
+const blade = i => {
+const e = who.ex[i],
+s = e.at[2];
+return tinted(
+"b" + e.id,
+e.side,
+[e.at[0] - TRUMP_HALF * s, e.at[1] - 0.7 * s, 2 * TRUMP_HALF * s, 1.4 * s],
+336,
+868,
+[i],
+col,
+2.6,
+1.7
+);
+};
+const face = (key, side, at, lit, c) =>
+tinted(key, side, [at[0] - 0.5 * at[2], at[1] - 0.7 * at[2], at[2], 1.4 * at[2]], 620, 868, lit, c, 1.9, 1.5);
+const whole = (side, lit) => tinted("w" + side + lit.map(i => who.ex[i].id), side, [0, 0, 600, 1229], 900, 1844, lit, col, 1.45, 0.62);
+function outline(s) {
+const pts = [],
+corner = (cx, cy, r, from) => {
+for (let i = 0; i <= 6; i++) {
+const a = ((from + i / 6) * Math.PI) / 2;
+pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+}
+},
+l = s.card && s.x - s.hw < -0.49 ? 0.11 : s.r,
+r = s.card && s.x + s.hw > 0.49 ? 0.11 : s.r;
+corner(s.hw - r, 0.7 - r, r, 0);
+corner(-s.hw + l, 0.7 - l, l, 1);
+corner(-s.hw + l, -0.7 + l, l, 2);
+corner(s.hw - r, -0.7 + r, r, 3);
+if (!s.gone) return pts;
+const K = s.gone * 1.5 - 0.1,
+e = p => ((0.7 - p[1]) / 1.4) * 0.72 + ((p[0] + s.hw) / (2 * s.hw)) * 0.28 - K,
+out = [];
+pts.forEach((p, i) => {
+const n = pts[(i + 1) % pts.length],
+a = e(p),
+b = e(n);
+if (a > 0) out.push(p);
+if (a > 0 !== b > 0) out.push([p[0] + ((n[0] - p[0]) * a) / (a - b), p[1] + ((n[1] - p[1]) * a) / (a - b)]);
+});
+return out;
+}
+const trace = pts => {
+x.beginPath();
+pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])));
+x.closePath();
+};
+function paint(S, clock) {
+const C = S.cam,
+W = cv.width,
+H = cv.height,
+see = p => trumpOnScreen(C, W, H, p),
+k = W / 390;
+x.setTransform(1, 0, 0, 1, 0, 0);
+x.globalCompositeOperation = "source-over";
+x.globalAlpha = 1;
+x.clearRect(0, 0, W, H);
+if (S.page < 1) {
+const gx = W / 2 + S.glow.x * H,
+gy = H * (C.cy - S.glow.y),
+g = x.createRadialGradient(gx, gy, 0, gx, gy, S.glow.r * H * 1.25);
+g.addColorStop(0, rgb(mix(col.c, col.b, 0.35), 0.3 + 0.5 * S.glow.k * 0.5));
+g.addColorStop(0.5, rgb(mix(col.c, col.b, 0.2), 0.2));
+g.addColorStop(1, rgb(col.c, 0));
+x.globalAlpha = 1 - S.page;
+x.fillStyle = "#000";
+x.fillRect(0, 0, W, H);
+x.fillStyle = g;
+x.fillRect(0, 0, W, H);
+}
+x.globalCompositeOperation = "lighter";
+if (S.lines)
+S.lines.list.forEach(l => {
+const n = 24,
+end = Math.min(1, S.lines.head);
+[
+[7 * k, 0.13],
+[1.3 * k, 0.95],
+].forEach(([w, a]) => {
+x.beginPath();
+for (let i = 0; i <= n; i++) {
+const v = (i / n) * end;
+x[i ? "lineTo" : "moveTo"](l.x0 + l.bow * v * v, l.y0 + (l.y1 - l.y0) * v);
+}
+x.lineWidth = w;
+x.globalAlpha = a * S.lines.k;
+x.strokeStyle = rgb(mix(col.a, col.w, 0.4), 1);
+x.stroke();
+});
+});
+if (S.big) {
+const b = S.big,
+z = trumpDepth(C, b.pos),
+at = see(b.pos),
+s = (C.F * b.scale) / z / b.crop[2],
+one = (side, w, a) => {
+if (a < 0.004) return;
+const top = Math.max(...w),
+lit = w.flatMap((v, i) => (v > 0.5 * top && v > 0.4 ? [i] : [])),
+put = (im, al) => {
+if (al < 0.004) return;
+x.globalAlpha = al;
+x.drawImage(im, at[0] - b.crop[0] * s, at[1] - b.crop[1] * s, 600 * s, 1229 * s);
+};
+if (lit.length) put(whole(side, lit), a * top);
+put(whole(side, []), a * (lit.length ? 1 - top : 1));
+};
+one(b.sides[0], b.w[0], b.a * (1 - b.mix));
+one(b.sides[1], b.w[1], b.a * b.mix);
+}
+S.dust.forEach(d => d.big && dustOf(d, see, C));
+S.sheets.forEach(s => {
+if (s.a < 0.01) return;
+const c = Math.cos(s.yaw),
+n = Math.sin(s.yaw),
+c0 = s.col || col,
+put = (p, z) => see([s.pos[0] + (p[0] * c + z * n) * s.scale, s.pos[1] + p[1] * s.scale, s.pos[2] + (-p[0] * n + z * c) * s.scale]),
+pts = outline(s);
+if (pts.length > 2) {
+const toward = (s.pos[0] - C.eye[0]) * n + (s.pos[2] - C.eye[2]) * c > 0 ? -0.025 : 0.025,
+near = pts.map(p => put(p, toward)),
+far = pts.map(p => put(p, -toward)),
+left = put([-s.hw, 0], toward)[0],
+right = put([s.hw, 0], toward)[0],
+light = Math.min(1, 0.5 * s.edge);
+x.globalCompositeOperation = "source-over";
+x.globalAlpha = s.a;
+trace(near);
+x.fillStyle = "rgba(0,0,0," + (s.dark * 0.92).toFixed(3) + ")";
+x.fill();
+x.globalCompositeOperation = "lighter";
+trace(far);
+x.lineWidth = 0.8 * k * s.scale;
+x.strokeStyle = rgb(mix(c0.b, c0.a, 0.45), 0.42 * light);
+x.stroke();
+const im = s.col
+? face("u" + s.i0, s.side, s.crop, [s.i0], c0)
+: s.card
+? face(
+"c" + s.w.map(v => (v > 0.5 ? 1 : 0)).join(""),
+s.side,
+s.crop,
+s.w.flatMap((v, i) => (v > 0.5 ? [i] : [])),
+c0
+)
+: blade(s.i0),
+wide = Math.abs(right - left);
+if (s.dim > 0 && wide > 1.5 * k) {
+x.save();
+trace(near);
+x.clip();
+const strips = Math.max(1, Math.min(28, Math.ceil(wide / (9 * k)))),
+half = s.card || s.col ? 0.5 : TRUMP_HALF;
+x.globalAlpha = s.a * Math.min(1, 0.35 + 0.33 * s.dim);
+for (let i = 0; i < strips; i++) {
+const u0 = -s.hw + (2 * s.hw * i) / strips,
+u1 = u0 + (2 * s.hw) / strips,
+a = put([u0, 0.7], toward),
+b = put([u1, 0.7], toward),
+e = put([(u0 + u1) / 2, -0.7], toward),
+m = put([(u0 + u1) / 2, 0.7], toward),
+f0 = ((s.x + u0 * s.mag + s.turn + half) / (2 * half)) * im.width,
+f1 = ((s.x + u1 * s.mag + s.turn + half) / (2 * half)) * im.width,
+x0 = Math.min(a[0], b[0]),
+sx = Math.max(0, Math.min(f0, f1)),
+sw = Math.min(im.width - sx, Math.abs(f1 - f0));
+if (sw > 0.2) x.drawImage(im, sx, 0, sw, im.height, x0, m[1], Math.abs(b[0] - a[0]) + 0.6, e[1] - m[1]);
+}
+x.restore();
+}
+trace(near);
+x.globalAlpha = s.a;
+x.fillStyle = rgb(c0.b, 0.035 + 0.3 * s.flash);
+x.fill();
+x.lineWidth = 3.4 * k * s.scale;
+x.strokeStyle = rgb(mix(c0.b, c0.a, 0.5), 0.2 * light);
+x.stroke();
+x.lineWidth = 1.05 * k * Math.max(0.4, s.scale);
+const tall = x.createLinearGradient(0, near[3][1], 0, near[near.length - 4][1]),
+edge = mix(c0.a, c0.w, 0.5);
+tall.addColorStop(0, rgb(edge, light));
+tall.addColorStop(0.55, rgb(edge, 0.45 * light));
+tall.addColorStop(1, rgb(edge, 0.85 * light));
+x.strokeStyle = tall;
+x.stroke();
+}
+const d = S.dust.find(d => !d.big && d.i === s.i0);
+if (d) dustOf(d, see, C);
+});
+if (S.mark > 0.01) {
+const m = S.markScale,
+a = see([S.markAt[0] - 0.42 * m, S.markAt[1] + 0.604 * m, S.markAt[2]]),
+b = see([S.markAt[0] + 0.42 * m, S.markAt[1] - 0.604 * m, S.markAt[2]]),
+size = ((b[1] - a[1]) / 1.208) * 0.068;
+x.globalAlpha = S.mark * 0.85;
+x.fillStyle = "#fff";
+x.font = "500 " + size.toFixed(1) + "px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+x.textBaseline = "middle";
+x.textAlign = "left";
+x.fillText(number, a[0], a[1]);
+x.save();
+x.translate(b[0], b[1]);
+x.rotate(Math.PI);
+x.fillText(number, 0, 0);
+x.restore();
+}
+if (S.border > 0.01)
+[
+[22, 0.1],
+[9, 0.22],
+[2, 1],
+].forEach(([w, a]) => {
+x.globalAlpha = Math.min(1, a * S.border);
+x.lineWidth = w * k;
+x.strokeStyle = rgb(mix(col.b, col.a, 0.6), 1);
+x.beginPath();
+const r = 46 * k;
+x.moveTo(r, 0);
+x.arcTo(W, 0, W, H, r);
+x.arcTo(W, H, 0, H, r);
+x.arcTo(0, H, 0, 0, r);
+x.arcTo(0, 0, W, 0, r);
+x.closePath();
+x.stroke();
+});
+}
+function dustOf(d, see, C) {
+const e = d.used || who.ex[d.i],
+key = d.used ? "used" + d.i : e.id + (d.big ? " big" : ""),
+g = (grains[key] =
+grains[key] || trumpGrains(body.small[e.side], masks[d.i], e.at, d.i, d.used ? 3600 : 2200, d.big ? 0.6 : d.used ? 0.5 : 0)),
+c = Math.cos(d.yaw),
+n = Math.sin(d.yaw),
+dot = (cv.width / 390) * 0.95,
+now = d.gone * 1.5 - 0.18,
+c0 = d.col || col;
+x.globalCompositeOperation = "lighter";
+x.fillStyle = rgb(mix(c0.a, c0.w, 0.35), 1);
+for (let o = 0; o < g.length; o += 8) {
+const u = (now - g[o + 2]) / 0.62;
+if (u <= 0 || u >= 1) continue;
+const s = Math.pow(u, 1.1),
+v = g[o + 4],
+r2 = g[o + 5],
+r3 = g[o + 6],
+a = Math.pow(1 - u, 1.4) * (0.2 + 0.9 * r3 * r3) * d.a * Math.min(1, u * 25);
+if (a < 0.03) continue;
+const px = (g[o] + d.wind[0] * s * (0.35 + 0.9 * v) + Math.sin(g[o + 1] * 7 + u * 5 + v * 2.2) * 0.075 * s) * d.scale,
+py = (g[o + 1] + d.wind[1] * s * (0.3 + 0.9 * r2) + Math.cos(g[o] * 8 + u * 4 + v * 2) * 0.075 * s) * d.scale,
+pz = d.wind[2] * s * (r3 * 1.3 - 0.3) * d.scale,
+p = see([d.pos[0] + px * c + pz * n, d.pos[1] + py, d.pos[2] - px * n + pz * c]);
+x.globalAlpha = Math.min(1, a);
+x.fillRect(p[0], p[1], dot * (0.7 + r3 * 0.7), dot * (0.7 + r3 * 0.7));
+}
+}
+paint.soon = [];
+return {
+canvas: cv,
+paint: (S, clock) => {
+const job = paint.soon.shift();
+if (job) job();
+paint(S, clock);
+},
+cast: (c, minutes) => {
+number = minutes;
+const key = c.ex.map(e => e.id).join();
+who = c;
+if (paint.key !== key) {
+masks = trumpMasks(body, c, used);
+Object.keys(pics).forEach(k => k[0] === "u" || delete pics[k]);
+}
+paint.key = key;
+paint.soon = c.ex.flatMap((e, i) => [() => blade(i), () => whole(e.side, [i])]);
+},
+size: (w, h) => {
+const k = Math.min(1, 620 / w);
+cv.width = Math.round(w * k);
+cv.height = Math.round(h * k);
+},
+end: () => (cv.width = cv.height = 1),
+};
+}
+const TRUMP_SOUNDS = {
+press: [0.06, 0.5],
+tick0: [0.62, 0.55],
+tick1: [1.23, 0.55],
+tick2: [1.84, 0.55],
+turn0: [2.45, 1.9],
+turn1: [4.41, 1.9],
+turn2: [6.37, 1.9],
+turn3: [8.33, 1.9],
+land: [10.29, 0.9],
+dust0: [11.25, 2.3],
+dust1: [13.61, 2.3],
+shut0: [15.97, 0.8],
+shut1: [16.83, 0.8],
+shut2: [17.69, 0.8],
+shut3: [18.55, 0.8],
+lock: [19.41, 3.2],
+run: [22.67, 2.2],
+fly: [24.93, 1.7],
+back: [26.69, 2.3],
+low: [29.15, 6],
+air: [35.46, 6],
+};
+let trumpSoundFile = null, // the file as it came
+trumpSoundData = null, // ready to play
+trumpNow = null; // what plays at the moment
+function loadTrumpSound() {
+trumpSoundFile =
+trumpSoundFile ||
+fetch("sounds/trump.mp3")
+.then(r => (r.ok ? r.arrayBuffer() : null))
+.catch(() => null)
+.then(b => {
+if (!b) trumpSoundFile = null; // no internet: try again next time
+return b;
+});
+trumpSoundFile.then(b => {
+if (!b || trumpSoundData) return;
+ensureAudio();
+if (!audioContext) return;
+audioContext.decodeAudioData(
+b.slice(0),
+d => (trumpSoundData = d),
+() => {}
+);
+});
+}
+function trumpSoundPlan(cast, T) {
+const out = [],
+N = T.N,
+keep = cast.keep,
+K = keep.length,
+o = T.open / 1.15,
+c = T.close / 1.5,
+slow = Math.min(0.09, 0.45 / N) * o,
+add = (t, name, gain, pan) => out.push({ t, name, gain, pan: pan || 0 });
+for (let i = 0; i < N; i++) add(0.36 * o + slow * i, "tick" + (i % 3), 0.34 + 0.02 * i, -0.6 + (1.2 * i) / Math.max(1, N - 1));
+add(0.12, "turn0", 0.6, 0);
+add(T.at[0] - 0.12, "land", 0.75);
+for (let i = 0; i < N; i++) {
+const d = T.at[i + 1] - T.at[i],
+turn = Math.min(0.6, 0.95 / d) * d;
+if (i < N - 1) {
+add(T.at[i + 1] - turn * 0.5 - 0.5, "turn" + ((i + 1) % 4), 0.95, 0);
+add(T.at[i + 1] - turn * 0.18, "land", 0.6 + 0.05 * (i % 3), 0);
+}
+if (!cast.ex[i].n) add(T.at[i] + Math.min(0.34, Math.max(0, (d - 0.78) * 0.22)) + 0.04, "dust" + (i % 2), 0.95, 0.15);
+}
+keep.forEach((e, j) => {
+const land = T.hold - 0.12 * c * (K - 1 - j) * Math.min(1, 5 / K);
+if (j < K - 1)
+add(land - 0.12 * c, "shut" + Math.min(3, Math.round((j * 3) / Math.max(1, K - 2))), 0.5 + (0.4 * j) / K, -0.6 + (1.2 * j) / K);
+});
+add(T.hold - 1.05 * c, "turn2", 0.7, 0);
+return out.sort((a, b) => a.t - b.t);
+}
+const TRUMP_SOUNDS_END = [
+{ t: -0.055, name: "lock", gain: 1, pan: 0 },
+{ t: 0.03, name: "run", gain: 0.85, pan: 0 },
+{ t: 1.05 + TRUMP_LINGER, name: "fly", gain: 0.8, pan: 0 },
+];
+function startTrumpSource(name, gain, pan, late, rate) {
+const at = TRUMP_SOUNDS[name],
+x = audioContext,
+src = x.createBufferSource(),
+g = x.createGain();
+src.buffer = trumpSoundData;
+if (rate) src.playbackRate.value = rate;
+g.gain.value = gain;
+src.connect(g);
+if (pan && x.createStereoPanner) {
+const p = x.createStereoPanner();
+p.pan.value = pan;
+g.connect(p).connect(trumpNow.out);
+} else g.connect(trumpNow.out);
+if (at[1] === 6 && (name === "low" || name === "air")) {
+src.loop = true;
+src.loopStart = at[0];
+src.loopEnd = at[0] + at[1];
+src.start(0, at[0]);
+} else src.start(0, at[0] + (late || 0), at[1] - (late || 0));
+trumpNow.all.push(src);
+return { src, g };
+}
+function openTrumpSound() {
+stopTrumpSound(0.05);
+const vol = S.settings.vol == null ? 1 : S.settings.vol;
+if (!vol || !trumpSoundData) return false;
+try {
+ensureAudio();
+if (!audioContext) return false;
+const out = audioContext.createGain();
+out.gain.value = vol;
+out.connect(audioContext.destination);
+trumpNow = { out, all: [], next: 0, plan: [] };
+keepSoundAwake(3);
+return true;
+} catch (_) {
+trumpNow = null;
+return false;
+}
+}
+function stopTrumpSound(sec) {
+const N = trumpNow;
+trumpNow = null;
+if (!N) return;
+try {
+const t = audioContext.currentTime;
+N.out.gain.setValueAtTime(N.out.gain.value, t);
+N.out.gain.linearRampToValueAtTime(0, t + (sec || 0.02));
+N.all.forEach(s => s.stop(t + (sec || 0.02) + 0.02));
+} catch (_) {}
+}
+function trumpSoundHold(T) {
+if (!openTrumpSound()) return;
+const N = trumpNow,
+t = audioContext.currentTime,
+L = TRUMP_HOLD;
+N.plan = trumpSoundPlan(T.cast, T.times);
+startTrumpSource("press", 0.8);
+[
+["low", 0.1, 0.34, 1, 1.5],
+["air", 0.05, 0.42, 0.8, 1.7],
+].forEach(([name, a, b, r0, r1]) => {
+const q = startTrumpSource(name, 0, 0, 0, r0);
+q.g.gain.setValueAtTime(0, t);
+q.g.gain.linearRampToValueAtTime(a, t + Math.min(1.5, L * 0.12));
+q.g.gain.linearRampToValueAtTime(a + (b - a) * 0.35, t + L * 0.6);
+q.g.gain.linearRampToValueAtTime(b, t + L - 0.12);
+q.g.gain.linearRampToValueAtTime(0, t + L);
+q.src.playbackRate.setValueAtTime(r0, t);
+q.src.playbackRate.linearRampToValueAtTime(r0 + (r1 - r0) * 0.3, t + L * 0.65);
+q.src.playbackRate.linearRampToValueAtTime(r1, t + L);
+});
+}
+function playTrumpPlan(at) {
+const N = trumpNow;
+if (!N) return;
+keepSoundAwake(3);
+try {
+while (N.next < N.plan.length && N.plan[N.next].t <= at) {
+const q = N.plan[N.next++],
+late = at - q.t;
+if (late < 0.25) startTrumpSource(q.name, q.gain, q.pan, late > 0.03 ? late : 0);
+}
+} catch (_) {}
+}
+const trumpSoundStep = T => playTrumpPlan(T.hold);
+function trumpSoundLock() {
+if (!trumpNow) return;
+trumpNow.plan = TRUMP_SOUNDS_END;
+trumpNow.next = 0;
+playTrumpPlan(0);
+}
+function trumpSoundBack(T) {
+if (!openTrumpSound()) return;
+try {
+startTrumpSource("back", Math.min(0.95, 0.45 + T.hold * 0.12), 0, 0, Math.max(0.75, Math.min(1.7, 1.15 / (T.backFor * 0.93))));
+} catch (_) {}
+}
 const TRUMP_HOLD =
 /[?&]dev\b/.test(location.search) && +new URLSearchParams(location.search).get("tsec")
 ? +new URLSearchParams(location.search).get("tsec")
 : 30; // test only: a shorter hold
 const TRUMP_TIMES = [20, 30, 40, 50];
-const TRUMP_CUSTOM = { from: 15, to: 90, gap: 14 };
+const TRUMP_CUSTOM = { from: 10, to: 90, row: 34 };
+const TRUMP_END = 3.75; // seconds after the lock until the page is gone
 let trumpPage = null;
 ACT.iwTrump = () => {
 haptic();
 closeSheet();
 openTrumpPage();
 };
+const trumpCount = (n, one) => n + " " + one + (n === 1 ? "" : "s");
 function openTrumpPage() {
 const s = activeSession();
 if (!s || trumpPage) return;
 const on = trumpOn(s),
 left = trumpCardsLeft(s.d),
 play = !on && left > 0,
+used = on ? [] : trumpUsed(s.d),
 el = document.createElement("div"),
-T = (trumpPage = { el, left, play, minutes: 30, custom: 35, isCustom: false, hold: 0, back: 0, time: 2, state: "rest" });
+T = (trumpPage = {
+el,
+s,
+left,
+play,
+on,
+used,
+minutes: on ? s.items.find(it => it.trump).trump : 30,
+custom: 35,
+isCustom: false,
+hold: 0,
+after: 0,
+clock: 0,
+state: "rest",
+});
 el.className = "trp";
 el.innerHTML =
-'<div class="trp-bg"></div>' +
-'<div class="trp-top"><button class="trp-x" data-a="trumpClose" aria-label="Close">' +
+'<div class="trp-low"></div><div class="trp-top"><button class="trp-x" data-a="trumpClose" aria-label="Close">' +
 ICON.close +
 "</button><h2>Trump card</h2><p>" +
 (on ? "On for this workout" : left ? left + " left this week" : "Two new cards on Sunday") +
-"</p></div>" +
-'<div class="trp-stage">' +
-(on || left > 1 ? "" : left ? "" : '<div class="trp-slot a"></div><div class="trp-slot b"></div>') +
-"</div>" +
+'</p></div><div class="trp-stage"></div>' +
 (play
-? '<div class="trp-time"><h3>Pick your time</h3><div class="trp-seg"><i></i>' +
+? '<div class="trp-time"><div class="trp-up"><h3>Pick your time</h3>' +
+glideSwitchHtml(
+"trp-seg",
 TRUMP_TIMES.map(m => '<button data-a="trumpTime" data-m="' + m + '">' + m + "</button>").join("") +
-'<button data-a="trumpTime" data-m="custom">Custom</button></div><div class="trp-rul"><b></b><div class="trp-sc"><div style="width:' +
-(TRUMP_CUSTOM.to - TRUMP_CUSTOM.from) * TRUMP_CUSTOM.gap +
-'px"></div></div><i></i></div></div><p class="trp-sec"></p><button class="trp-hold"><i></i><span>Hold</span></button>'
-: "") +
-'<div class="trp-msg"><b>Trump card activated</b><span>Good luck</span></div>';
+'<button data-a="trumpTime" data-m="custom">Custom</button>'
+) +
+'</div><div class="trp-whl"><i></i><div class="trp-sc">' +
+Array.from({ length: TRUMP_CUSTOM.to - TRUMP_CUSTOM.from + 1 }, (_, k) => "<b>" + (TRUMP_CUSTOM.from + k) + "</b>").join("") +
+'</div><span>min</span></div></div><div class="trp-say"><p></p><p></p></div>' +
+'<button class="trp-hold"><i></i><span>Hold</span><em></em></button>'
+: '<div class="trp-was">' +
+(on
+? "<p><b>" + trumpCount(s.items.length, "exercise") + "</b><span>" + T.minutes + " minutes</span></p>"
+: used
+.map(u => "<p><b>" + trumpDayName(u.d) + "</b><span>" + u.items.find(it => it.trump).trump + " minutes</span></p>")
+.join("")) +
+"</div>");
 document.body.appendChild(el);
 if (play) {
 drawTrumpTime();
-bindTrumpRuler();
+placeThumb($(".trp-seg", el), null, true);
+bindTrumpWheel();
 bindTrumpHold();
-}
+loadTrumpSound();
+} else setTrumpCast(T);
 requestAnimationFrame(() =>
 requestAnimationFrame(() => {
 el.classList.add("in");
-if (on || left) setTimeout(() => trumpPage === T && startTrumpDrawing(T), 60);
+setTimeout(() => trumpPage === T && startTrumpDrawing(T), 60);
 })
 );
 }
-function closeTrumpPage(slow) {
+const trumpDayName = d => noonOf(d).toLocaleDateString("en-GB", { weekday: "long" });
+function closeTrumpPage(now) {
 const T = trumpPage;
 if (!T) return;
 trumpPage = null;
-if (T.stop) T.stop();
-T.el.classList.add(slow ? "slow" : "quick");
+if (T.unlisten) T.unlisten();
+cancelAnimationFrame(T.raf);
+stopTrumpSound(now ? 1.2 : 0.25);
+if (!now) T.el.classList.add("quick");
 T.el.classList.remove("in");
 setTimeout(
 () => {
 T.el.remove();
-const x = T.gl && T.gl.getExtension("WEBGL_lose_context");
-if (x) x.loseContext();
+if (T.painter) T.painter.end(); // gives the memory of the graphics chip back at once
 },
-slow ? 900 : 320
+now ? 0 : 320
 );
 }
 ACT.trumpClose = () => {
-if (trumpPage && trumpPage.state !== "rest") return;
+if (trumpPage && (trumpPage.state !== "rest" || trumpPage.hold)) return;
 haptic();
 closeTrumpPage();
 };
@@ -19170,43 +20878,71 @@ drawTrumpTime();
 function drawTrumpTime() {
 const T = trumpPage,
 seg = $(".trp-seg", T.el),
-pick = $$("button", seg).find(b => (T.isCustom ? b.dataset.m === "custom" : +b.dataset.m === T.minutes)),
-thumb = $("i", seg),
-s = activeSession();
-$$("button", seg).forEach(b => b.classList.toggle("on", b === pick));
-thumb.style.width = pick.offsetWidth + "px";
-thumb.style.transform = "translateX(" + pick.offsetLeft + "px)";
+pick = $$("button", seg).find(b => (T.isCustom ? b.dataset.m === "custom" : +b.dataset.m === T.minutes));
+placeThumb(seg, pick);
 T.el.classList.toggle("cus", T.isCustom);
-$(".trp-rul b", T.el).textContent = T.custom + " min";
-checkTrumpPlan(s);
+checkTrumpPlan();
 }
-function checkTrumpPlan(s) {
+function checkTrumpPlan() {
 const T = trumpPage;
 clearTimeout(T.check);
-T.check = setTimeout(() => {
-if (trumpPage !== T) return;
-T.same = trumpPlan(s, T.minutes).same;
+T.planned = false;
+T.check = setTimeout(() => trumpPage === T && setTrumpCast(T), 60);
+}
+function setTrumpCast(T) {
+const s = T.s,
+P = T.play && trumpPlan(s, T.minutes),
+all = s.items
+.map((it, i) => ({ ex: it.ex, left: Math.max(0, it.n - Object.keys(loggedByIdx(s, it.ex)).length), n: P ? P.n[i] : it.n }))
+.filter(q => !P || q.left),
+list = all.length > 10 ? all.filter((q, i) => all.filter((o, k) => (o.n && !q.n) || (!o.n === !q.n && k < i)).length < 10) : all;
+clearTimeout(T.check);
+T.planned = true;
+T.plan = P;
+T.list = list;
+T.cast = trumpCast(list.length ? list : s.items.map(it => ({ ex: it.ex, n: it.n, left: it.n })));
+T.times = trumpTimes(T.cast, TRUMP_HOLD);
+if (T.painter) T.painter.cast(T.cast, T.minutes);
+if (!P) return;
+T.same = P.same || !list.length;
 const b = $(".trp-hold", T.el);
 b.classList.toggle("off", T.same);
 $("span", b).textContent = T.same ? "Already that short" : "Hold";
-}, 60);
 }
-function bindTrumpRuler() {
+function bindTrumpWheel() {
 const T = trumpPage,
 R = TRUMP_CUSTOM,
-sc = $(".trp-sc", T.el);
-sc.scrollLeft = (T.custom - R.from) * R.gap;
-sc.addEventListener(
-"scroll",
-() => {
-const v = Math.max(R.from, Math.min(R.to, R.from + Math.round(sc.scrollLeft / R.gap)));
-if (v === T.custom || !T.isCustom || T.state !== "rest") return;
-T.custom = T.minutes = v;
-$(".trp-rul b", T.el).textContent = v + " min";
-checkTrumpPlan(activeSession());
-},
-{ passive: true }
-);
+sc = $(".trp-sc", T.el),
+rows = $$("b", sc);
+let raf = 0,
+seen = [];
+const turn = () => {
+raf = 0;
+const at = sc.scrollTop / R.row,
+mid = Math.round(at),
+now = [];
+for (let k = Math.max(0, mid - 4); k <= Math.min(rows.length - 1, mid + 4); k++) {
+const d = k - at,
+a = Math.max(-1.45, Math.min(1.45, d * 0.4)); // a drum with 2.5 rows for its radius
+rows[k].style.transform =
+"translateY(" + ((Math.sin(a) / 0.4 - d) * R.row).toFixed(1) + "px) rotateX(" + ((-a * 180) / Math.PI).toFixed(1) + "deg)";
+rows[k].style.opacity = (Math.pow(Math.cos(a), 1.6) * (Math.abs(d) < 0.5 ? 1 : 0.62)).toFixed(2);
+now.push(k);
+}
+seen.forEach(k => now.includes(k) || (rows[k].style.opacity = 0));
+seen = now;
+const v = R.from + Math.max(0, Math.min(rows.length - 1, mid));
+if (v === T.custom) return;
+T.custom = v;
+if (!T.isCustom || T.state !== "rest") return;
+haptic();
+T.minutes = v;
+checkTrumpPlan();
+};
+rows.forEach(b => (b.style.opacity = 0));
+sc.scrollTop = (T.custom - R.from) * R.row;
+turn();
+sc.addEventListener("scroll", () => raf || (raf = requestAnimationFrame(turn)), { passive: true });
 }
 function bindTrumpHold() {
 const T = trumpPage,
@@ -19214,21 +20950,26 @@ b = $(".trp-hold", T.el),
 letGo = () => {
 if (T.state !== "hold") return;
 T.state = "rest";
-T.back = T.hold;
-T.backAt = performance.now();
+T.from = T.hold;
+T.backAt = 0;
+T.backFor = Math.min(1.7, 0.55 + 1.3 * Math.min(1, T.hold / Math.max(6, TRUMP_HOLD * 0.6)));
 T.el.classList.remove("holding");
-$("span", b).textContent = "Hold";
+if (T.hold > 1) sayTrump(T, "Nothing used", "Your plan is the same");
+else sayTrump(T);
+trumpSoundBack(T);
 T.unlisten();
 };
 b.addEventListener("pointerdown", e => {
-if (T.state !== "rest" || T.same || T.back || trumpPage !== T) return;
+if (trumpPage !== T || T.state !== "rest" || T.hold) return;
+if (!T.planned) setTrumpCast(T);
+if (T.same || !T.ready) return;
 e.preventDefault();
 haptic();
 T.state = "hold";
-T.hold = 0;
-T.at = performance.now();
+T.el.classList.remove("back");
 T.el.classList.add("holding");
 $("span", b).textContent = "Keep holding";
+trumpSoundHold(T);
 const ev = ["pointerup", "pointercancel", "blur", "pagehide"];
 ev.forEach(k => window.addEventListener(k, letGo));
 document.addEventListener("visibilitychange", letGo);
@@ -19236,289 +20977,192 @@ T.unlisten = () => {
 ev.forEach(k => window.removeEventListener(k, letGo));
 document.removeEventListener("visibilitychange", letGo);
 };
-if (!T.drawing) trumpClock(T);
 });
 }
-function trumpStep(T) {
-const now = performance.now();
-const fill = $(".trp-hold i", T.el);
-if (T.state === "hold") {
-T.hold = Math.min(1, (now - T.at) / (TRUMP_HOLD * 1000));
-const sec = Math.max(1, Math.ceil(TRUMP_HOLD * (1 - T.hold)));
-if (sec !== T.sec) $(".trp-sec", T.el).textContent = (T.sec = sec) + (sec === 1 ? " second" : " seconds");
-fill.style.transform = "scaleX(" + T.hold.toFixed(4) + ")";
-if (T.hold >= 1) finishTrumpHold(T, now);
-} else if (T.state === "rest" && T.back) {
-const p = Math.min(1, (now - T.backAt) / 450);
-T.hold = T.back * (1 - p) * (1 - p);
-if (p >= 1) T.hold = T.back = 0;
-fill.style.transform = "scaleX(" + T.hold.toFixed(4) + ")";
+function sayTrump(T, big, small) {
+const key = (big || "") + "|" + (small || "");
+if (T.said === key) return;
+T.said = key;
+const p = $$(".trp-say p", T.el);
+if (!p.length) return;
+T.sayAt = T.sayAt ? 0 : 1;
+p[1 - T.sayAt].classList.remove("on");
+if (!big) return p[T.sayAt].classList.remove("on");
+p[T.sayAt].innerHTML = "<b></b><span></span>";
+$("b", p[T.sayAt]).textContent = big;
+$("span", p[T.sayAt]).textContent = small;
+p[T.sayAt].classList.add("on");
 }
-}
-function trumpClock(T) {
-const f = () => {
-if (trumpPage !== T || T.drawing) return;
-trumpStep(T);
-if (T.state === "hold" || T.back) requestAnimationFrame(f);
-};
-requestAnimationFrame(f);
-}
-function finishTrumpHold(T, now) {
-T.unlisten();
-T.state = "dust";
-T.dustAt = now;
-haptic();
-const played = playTrumpCard(T.minutes);
-T.el.classList.add("done");
-if (!played) return closeTrumpPage();
-const s = activeSession();
-resumeIfPaused(s);
-setTimeout(() => renderPage(), 60); // the shorter workout is drawn behind this page
-setTimeout(() => T.el.classList.add("say"), 1800);
-setTimeout(() => {
-if (trumpPage === T) closeTrumpPage(true);
-const iw = $(".iw.trump");
-if (iw) iw.classList.add("flare");
-}, 4900);
-}
-const trumpColors = () => {
-const c = getComputedStyle(document.body);
-return ["--trump-a", "--trump-b", "--trump-c"].map(k => {
-const h = c.getPropertyValue(k).trim();
-return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
-});
-};
-function trumpProgram(gl, vs, fs) {
-const p = gl.createProgram();
-[
-[gl.VERTEX_SHADER, vs],
-[gl.FRAGMENT_SHADER, fs],
-].forEach(([type, text]) => {
-const x = gl.createShader(type);
-gl.shaderSource(x, text);
-gl.compileShader(x);
-gl.attachShader(p, x);
-});
-gl.linkProgram(p);
-return gl.getProgramParameter(p, gl.LINK_STATUS) ? p : null;
-}
-const TRUMP_CARD_VS = "attribute vec2 a;varying vec2 vP;void main(){vP=a*vec2(.52,.72);gl_Position=vec4(a,0.,1.);}";
-const TRUMP_DUST_VS =
-"attribute vec4 q;uniform float p,cell,dp;uniform vec2 mid,siz,res;varying vec4 v;void main(){" +
-"float t=clamp((p*1.75-clamp((q.y-.15)/.7,0.,1.)*.95-q.z*.16)/.6,0.,1.),e=t*t;" +
-"vec2 c=mid+(q.xy-.5)*siz+vec2(e*(q.w-.35)*130.+18.*sin(q.z*57.+t*6.)*e,-e*(60.+fract(q.z*13.)*230.))*dp;" +
-"gl_Position=vec4(c/res*2.-1.,0.,1.);gl_Position.y*=-1.;gl_PointSize=t>0.?max(1.,cell*(1.-.7*t)):cell;" +
-"v=vec4(q.x,1.-q.y,t,mix(1.,.5+.5*q.w,min(1.,t*5.))*(1.-t));}";
-const TRUMP_DUST_FS =
-"precision highp float;varying vec4 v;uniform sampler2D tex;uniform vec2 cz;void main(){" +
-"vec4 c=texture2D(tex,v.xy+(gl_PointCoord-.5)*vec2(1.,-1.)*cz);if(c.a<.97)c*=max(0.,1.-v.z*6.);gl_FragColor=c*v.w;}";
-function startTrumpDrawing(T) {
+const trumpKept = T => trumpCount(T.plan.n.filter(Boolean).length, "exercise") + ", " + T.plan.minutes + " minutes";
+function trumpStep(T, dt) {
 const el = T.el,
-stage = $(".trp-stage", el),
-cv = document.createElement("canvas"),
-dpr = Math.min(3, window.devicePixelRatio || 1);
-let gl = null;
-try {
-gl = cv.getContext("webgl", {
-alpha: true,
-premultipliedAlpha: true,
-antialias: false,
-depth: false,
-powerPreference: "high-performance",
-});
-} catch (_) {}
-const prog = gl && trumpProgram(gl, TRUMP_CARD_VS, TRUMP_SHADER);
-if (!prog) {
-stage.insertAdjacentHTML("beforeend", '<div class="trp-plain"><b>TRUMP</b></div>');
+b = $(".trp-hold", el);
+T.clock += dt;
+if (T.state === "hold") {
+T.hold = Math.min(TRUMP_HOLD, T.hold + dt);
+const { i } = trumpWalk(T.times, T.hold),
+q = T.list[i],
+N = T.times.N;
+if (T.hold < T.times.open * 0.55) sayTrump(T);
+else if (T.hold < T.times.at[N] - 0.05) {
+const next = trumpWalk(T.times, T.hold).w - i > 0.55 ? Math.min(N - 1, i + 1) : i,
+x = T.list[next] || q;
+sayTrump(T, (getEx(x.ex) || {}).name || "", x.n ? trumpCount(x.n, "set") : "Out today");
+} else sayTrump(T, "Your plan is closing", trumpKept(T));
+trumpSoundStep(T);
+if (T.hold >= TRUMP_HOLD) finishTrumpHold(T);
+} else if (T.state === "rest" && T.hold) {
+T.backAt += dt;
+const p = Math.min(1, T.backAt / T.backFor);
+T.hold = p >= 1 ? 0 : T.from * Math.pow(1 - trumpEase(-0.12, 1, p), 1.25);
+if (!T.hold) {
+$("span", b).textContent = "Hold";
+el.classList.add("back");
+setTimeout(() => T.state === "rest" && !T.hold && sayTrump(T), 1500);
+setTimeout(() => T.state === "rest" && !T.hold && el.classList.remove("back"), 1700);
+}
+} else if (T.state === "done") {
+T.after += dt;
+playTrumpPlan(T.after);
+if (T.after > 0.12) sayTrump(T, "Trump card activated", "Good luck");
+if (T.after > 1.25 && !T.drawn) {
+T.drawn = true;
+renderPage();
+const iw = $(".iw.trump"),
+r = iw && $(".tron svg", iw) && $(".tron svg", iw).getBoundingClientRect();
+if (iw) iw.classList.add("land");
+if (r && r.width) T.view.sign = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height * 0.74 };
 return;
 }
-T.gl = gl;
-const top = $(".trp-top", el).getBoundingClientRect().bottom,
-st = stage.getBoundingClientRect(),
-sec = $(".trp-sec", el),
-floor = sec ? sec.getBoundingClientRect().top : innerHeight - 40,
-bigH = Math.min(innerWidth * 1.77, ((floor - top) / 0.79) * 1.0),
-bigW = (bigH * 520) / 720,
-fan = T.left > 1 && T.play,
-restScale = Math.min(fan ? 0.715 : 0.82, (st.height * (fan ? 0.92 : 0.98)) / (bigH * 0.694)),
-restY = st.top + st.height / 2,
-holdY = (top + floor) / 2;
-let res = Math.min(1.7, dpr * 0.8);
-const size = () => {
-cv.width = Math.round(bigW * res);
-cv.height = Math.round(bigH * res);
-};
+if (T.after > 0.3 + TRUMP_LINGER) {
+sayTrump(T);
+el.classList.add("over");
+}
+if (T.after > 1.7 + TRUMP_LINGER && !T.landed) {
+T.landed = true;
+const iw = $(".iw.trump");
+if (iw) {
+iw.classList.remove("land");
+iw.classList.add("flare");
+}
+}
+if (T.after > TRUMP_END) closeTrumpPage(true);
+}
+if (!T.play) return;
+const sec = T.state === "hold" ? Math.max(1, Math.ceil(TRUMP_HOLD - T.hold)) : "";
+if (sec !== T.sec) $("em", b).textContent = T.sec = sec;
+const f = (T.state === "done" ? 1 : T.hold / TRUMP_HOLD).toFixed(4);
+if (f !== T.fill) $("i", b).style.transform = "translateX(" + ((T.fill = f) - 1) * 100 + "%)";
+}
+function finishTrumpHold(T) {
+T.unlisten();
+T.state = "done";
+haptic();
+trumpSoundLock();
+if (!playTrumpCard(T.minutes)) return closeTrumpPage();
+T.el.classList.remove("holding");
+T.el.classList.add("done");
+resumeIfPaused(activeSession());
+}
+function startTrumpDrawing(T) {
+const el = T.el,
+st = $(".trp-stage", el).getBoundingClientRect(),
+W = el.clientWidth,
+H = el.clientHeight,
+cards = T.play ? 1 : T.on ? 1 : T.used.length,
+h = Math.min(st.height * (T.play ? 0.96 : 0.86), W * (cards > 1 ? 0.6 : 0.99));
+T.view = { W, H, cardH: h, cardY: (st.top + st.height * (T.play ? 0.51 : 0.5)) / H, sign: { x: W / 2, y: H * 0.1, h: 15 } };
+const day = noonOf(T.s.d).getDay();
+T.gone = T.used.map((s, n) => {
+const tint = document.createElement("i");
+tint.dataset.work = exerciseKind(s, 0) || "";
+tint.hidden = true;
+el.appendChild(tint);
+return Object.assign(trumpUsedCast(s.items), { k: 10 + n, back: day / 6, col: trumpColours(tint) });
+});
+if (!T.cast) setTrumpCast(T);
+loadTrumpBody(T.cast, T.gone)
+.then(body => {
+if (trumpPage !== T) return;
+const cv = document.createElement("canvas"),
+col = trumpColours(document.body);
 cv.className = "trp-cv";
-cv.style.cssText = "width:" + bigW + "px;height:" + bigH + "px;left:" + (innerWidth - bigW) / 2 + "px;top:" + -bigH / 2 + "px";
-size();
-const quad = gl.createBuffer(),
-U = {},
-C = trumpColors();
-const useCard = () => {
-gl.useProgram(prog);
-gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-const a = gl.getAttribLocation(prog, "a");
-gl.enableVertexAttribArray(a);
-gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-};
-gl.bindBuffer(gl.ARRAY_BUFFER, quad);
-gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-useCard();
-["uT", "uH", "uZ", "uTilt", "uA", "uB", "uC", "uWord"].forEach(k => (U[k] = gl.getUniformLocation(prog, k)));
-gl.uniform1f(U.uZ, 1);
-gl.uniform1i(U.uWord, 0);
-["uA", "uB", "uC"].forEach((k, i) => gl.uniform3fv(U[k], C[i]));
-const makeTexture = () => {
-const t = gl.createTexture();
-gl.bindTexture(gl.TEXTURE_2D, t);
-[
-[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE],
-[gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE],
-[gl.TEXTURE_MIN_FILTER, gl.LINEAR],
-[gl.TEXTURE_MAG_FILTER, gl.LINEAR],
-].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
-return t;
-};
-const card = (time, h, tx, ty) => {
-gl.viewport(0, 0, cv.width, cv.height);
-gl.uniform1f(U.uT, time);
-gl.uniform1f(U.uH, h);
-gl.uniform2f(U.uTilt, tx, ty);
-gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-};
-let behind = null;
-const drawBehind = () => {
-card(5, 0, -0.1, 0.05);
-behind = document.createElement("canvas");
-behind.width = cv.width;
-behind.height = cv.height;
-behind.getContext("2d").drawImage(cv, 0, 0);
-behind.className = "trp-cv two";
-behind.style.cssText = cv.style.cssText;
-el.insertBefore(behind, cv);
-behind.style.transform = "translate(" + -innerWidth * 0.133 + "px," + restY + "px) rotate(-8deg) scale(" + restScale + ")";
-};
-let raf = 0,
+let P = null;
+try {
+P = trumpGlassPainter(cv, body, T.gone, col);
+} catch (_) {}
+T.painter = P || trumpFlatPainter(document.createElement("canvas"), body, T.gone, col);
+T.painter.cast(T.cast, T.minutes);
+T.cv = T.painter.canvas;
+T.cv.className = "trp-cv";
+runTrump(T, W, H);
+})
+.catch(() => {
+if (trumpPage !== T) return;
+el.classList.add("plain");
+runTrump(T, W, H);
+});
+}
+function runTrump(T, W, H) {
+const dpr = window.devicePixelRatio || 1,
+top = Math.min(dpr, 2.25);
+let res = top,
 last = 0,
-lift = 0,
-slow = 0,
-frames = 0,
-dust = null;
-const frame = now => {
-if (trumpPage !== T) return;
-raf = requestAnimationFrame(frame);
-const dt = Math.min(0.05, last ? (now - last) / 1000 : 0.016);
-if (last && T.state !== "dust") {
-slow += now - last;
-if (++frames === 40) {
-if (slow / frames > 21 && res > 0.7) {
-res *= 0.78;
+sum = 0,
+n = 0,
+was = 0;
+const size = () => T.painter && T.painter.size(Math.round(W * res), Math.round(H * res)),
+measure = ms => {
+if (ms > 90) return;
+sum += ms;
+if (++n < 30) return;
+const a = sum / n;
+sum = n = 0;
+if (was && a > was * 0.93) {
+res = Math.min(top, res / 0.82);
+was = -1;
+return size();
+}
+if (was < 0) return;
+was = 0;
+if (a > 20 && res > 1.2) {
+was = a;
+res *= 0.82;
 size();
 }
-slow = frames = 0;
-}
-}
-last = now;
-trumpStep(T);
-if (T.state === "dust") {
-if (!dust) dust = makeDust();
-return dust();
-}
-const h = T.hold;
-T.time += dt * (1 + 2.2 * h);
-lift += ((T.state === "hold" ? 1 : 0) - lift) * Math.min(1, dt * 7);
-const a = T.time * 1.05,
-wide = 0.11 + 0.09 * lift + 0.1 * h,
-shake = Math.max(0, h - 0.6) * 5,
-x = fan ? innerWidth * 0.1 * (1 - lift) : 0;
-T.tilt = [wide * Math.sin(a), wide * 0.5 * Math.sin(T.time * 0.8 + 1)];
-card(T.time, h, T.tilt[0], T.tilt[1]);
-T.scale = restScale + (1 - restScale) * lift + 0.08 * h;
-T.y = restY + (holdY - restY) * lift;
-cv.style.transform =
-"translate(" +
-(x + (Math.random() - 0.5) * shake).toFixed(2) +
-"px," +
-(T.y + (Math.random() - 0.5) * shake).toFixed(2) +
-"px) rotate(" +
-(fan ? 6 * (1 - lift) : 0).toFixed(2) +
-"deg) scale(" +
-T.scale.toFixed(4) +
-")";
-if (behind) behind.style.opacity = (1 - lift).toFixed(3);
-if (lift > 0.002 || T.lit) {
-T.lit = lift > 0.002;
-$(".trp-bg", el).style.opacity = (0.86 - 0.12 * lift + 0.26 * h).toFixed(3);
-}
-};
-const makeDust = () => {
-useCard();
-card(T.time, 1, T.tilt[0], T.tilt[1]);
-const tex = makeTexture(),
-r = Math.min(2, dpr),
-cell = Math.max(3, Math.round(2.4 * r)),
-w = bigW * T.scale * r,
-hh = bigH * T.scale * r,
-cols = Math.floor(w / cell),
-rows = Math.floor(hh / cell),
-grid = new Float32Array(cols * rows * 4);
-gl.copyTexImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 0, 0, cv.width, cv.height, 0);
-for (let y = 0, k = 0; y < rows; y++)
-for (let i = 0; i < cols; i++) {
-grid[k++] = ((i + 0.5) * cell) / w;
-grid[k++] = ((y + 0.5) * cell) / hh;
-grid[k++] = Math.random();
-grid[k++] = Math.random();
-}
-const D = trumpProgram(gl, TRUMP_DUST_VS, TRUMP_DUST_FS),
-u = k => gl.getUniformLocation(D, k),
-buf = gl.createBuffer(),
-a = gl.getAttribLocation(D, "q"),
-W = Math.round(innerWidth * r),
-H = Math.round(innerHeight * r);
-cv.width = W;
-cv.height = H;
-cv.style.cssText = "left:0;top:0;width:100%;height:100%;transform:none";
-gl.viewport(0, 0, W, H);
-gl.useProgram(D);
-gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-gl.bufferData(gl.ARRAY_BUFFER, grid, gl.STATIC_DRAW);
-gl.enableVertexAttribArray(a);
-gl.vertexAttribPointer(a, 4, gl.FLOAT, false, 0, 0);
-gl.enable(gl.BLEND);
-gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-gl.uniform1i(u("tex"), 0);
-gl.uniform1f(u("cell"), cell);
-gl.uniform1f(u("dp"), r);
-gl.uniform2f(u("mid"), Math.round(W / 2 - w / 2) + w / 2, Math.round(T.y * r - hh / 2) + hh / 2);
-gl.uniform2f(u("siz"), w, hh);
-gl.uniform2f(u("res"), W, H);
-gl.uniform2f(u("cz"), cell / w, cell / hh);
-const P = u("p"),
-bg = $(".trp-bg", el);
-return () => {
-const p = ((performance.now() - T.dustAt) / 2900) * 1.12;
-gl.uniform1f(P, p);
-gl.clear(gl.COLOR_BUFFER_BIT);
-if (p < 1.15) gl.drawArrays(gl.POINTS, 0, cols * rows);
-else cancelAnimationFrame(raf);
-bg.style.opacity = Math.max(0.34, 1 - p * 0.7).toFixed(3);
-};
-};
-const word = new Image();
-word.onload = () => {
+},
+frame = now => {
 if (trumpPage !== T) return;
-gl.activeTexture(gl.TEXTURE0);
-makeTexture();
-gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, word);
-el.insertBefore(cv, $(".trp-msg", el));
-if (fan) drawBehind();
-T.drawing = true;
-raf = requestAnimationFrame(frame);
-requestAnimationFrame(() => el.classList.add("card"));
+T.raf = requestAnimationFrame(frame);
+const ms = last ? now - last : 16;
+last = now;
+if (T.state !== "done") measure(ms);
+trumpStep(T, T.state === "hold" ? Math.min(ms, 1000) / 1000 : Math.min(ms, 34) / 1000);
+if (trumpPage === T) drawTrump(T);
 };
-word.src = TRUMP_WORD;
-T.stop = () => cancelAnimationFrame(raf);
+size();
+if (T.painter) T.el.insertBefore(T.cv, T.el.firstChild);
+T.ready = true;
+T.raf = requestAnimationFrame(frame);
+requestAnimationFrame(() => requestAnimationFrame(() => T.el.classList.add("card")));
+}
+function drawTrump(T) {
+if (!T.painter) return;
+const v = T.view,
+res = T.cv.width / v.W,
+big = {
+W: v.W * res,
+H: v.H * res,
+cardH: v.cardH * res,
+cardY: v.cardY,
+sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
+};
+T.painter.paint(
+T.play || T.on
+? trumpScene(T.cast, T.times, big, T.hold, T.after, T.clock, T.play && T.left > 1, T.play && T.gone[0])
+: trumpUsedScene(T.gone, big, T.clock),
+T.clock
+);
 }
 const LOWER_BODY = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 function litBodies(s) {
@@ -23887,24 +25531,28 @@ return '<g data-i="' + i + '">' + g + "</g>";
 );
 }
 const HEAT_KEY = '<div class="h-heat"><span>Cooler</span><i></i><span>Warmer</span></div>';
-const NOON_WORDS = [
-[0, "12 PM"],
-[0.25, "6 PM"],
-[0.5, "12 AM"],
-[0.75, "6 AM"],
+const MORNING_WORDS = [
+[0, "12 AM"],
+[0.25, "3 AM"],
+[0.5, "6 AM"],
+[0.75, "9 AM"],
 [1, "12 PM"],
 ];
 function nightHeat(d, w) {
 const n = bandDay(d).night,
 T = n.curves.temp,
-from = ((n.bed - 12) / 24) * w,
-long = ((n.up - n.bed) / 24) * w,
-N = Math.max(3, Math.round(long / 9));
+a = Math.max(24, n.bed),
+b = Math.min(36, n.up),
+N = b > a ? Math.max(3, Math.round((((b - a) / 12) * w) / 9)) : 0;
 return Array.from({ length: N }, (_, i) => {
-const f = (i + 0.5) / N;
-return [from + long * f, T[Math.min(T.length - 1, Math.floor(f * T.length))], n.bed + (n.up - n.bed) * f];
+const t = a + ((b - a) * (i + 0.5)) / N;
+return [((t - 24) / 12) * w, T[between(Math.floor(((t - n.bed) / (n.up - n.bed)) * T.length), 0, T.length - 1)], t];
 });
 }
+const awakeWord = (d, h) => {
+const from = between((bandDay(d).night.up - 24) / 12, 0, 1);
+return from > 0.76 ? "" : '<span class="h-awake" style="left:' + twoDigits(50 + from * 50) + "%;top:" + (h / 2 - 26) + 'px">Awake</span>';
+};
 const skinNight = (P, w, h) => graphSvg(w, h, heatThreads(P, w, h));
 const skinCard = d => {
 const v = bandValue(d, tempOf);
@@ -23915,21 +25563,32 @@ return healthCard(
 "Skin temperature",
 heatText(v),
 "°C",
-'<div class="h-in">' + skinNight(nightHeat(d, w), w, CARD_PLOT.hours) + axisWords(NOON_WORDS) + "</div>"
+'<div class="h-in">' +
+skinNight(nightHeat(d, w), w, CARD_PLOT.hours) +
+awakeWord(d, CARD_PLOT.hours) +
+axisWords(MORNING_WORDS) +
+"</div>"
 );
 };
 addHealthPage("skin", {
 title: "Skin temperature",
 day(d) {
 const w = pageGraphWidth(),
-P = nightHeat(d, w);
+P = nightHeat(d, w),
+early = Math.round((Math.min(24, bandDay(d).night.up) - bandDay(d).night.bed) * 60);
 healthGlides.skinD = { xs: P.map(p => p[0] / w), head: i => headOf(hourClock(P[i][2]).join(" "), heatText(P[i][1]), "°C") };
 return {
 label: "Against your normal",
 value: heatText(bandValue(d, tempOf)),
 unit: "°C",
-html: '<div class="h-plot h-whole">' + glideBox("skinD", skinNight(P, w, 190)) + axisWords(NOON_WORDS) + HEAT_KEY + "</div>",
-below: "",
+html:
+'<div class="h-plot h-whole">' +
+glideBox("skinD", skinNight(P, w, 190)) +
+awakeWord(d, 190) +
+axisWords(MORNING_WORDS) +
+HEAT_KEY +
+"</div>",
+below: simpleRows([early > 0 && ["Asleep before midnight", plainMinutes(early) + ", not shown"]]),
 };
 },
 range(r) {
