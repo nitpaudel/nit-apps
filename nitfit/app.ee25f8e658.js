@@ -19273,12 +19273,12 @@ if (!played) return closeTrumpPage();
 const s = activeSession();
 resumeIfPaused(s);
 setTimeout(() => renderPage(), 60); // the shorter workout is drawn behind this page
-setTimeout(() => T.el.classList.add("say"), 1500);
+setTimeout(() => T.el.classList.add("say"), 1800);
 setTimeout(() => {
 if (trumpPage === T) closeTrumpPage(true);
 const iw = $(".iw.trump");
 if (iw) iw.classList.add("flare");
-}, 4300);
+}, 4900);
 }
 const trumpColors = () => {
 const c = getComputedStyle(document.body);
@@ -19496,7 +19496,7 @@ gl.uniform2f(u("cz"), cell / w, cell / hh);
 const P = u("p"),
 bg = $(".trp-bg", el);
 return () => {
-const p = ((performance.now() - T.dustAt) / 2500) * 1.12;
+const p = ((performance.now() - T.dustAt) / 2900) * 1.12;
 gl.uniform1f(P, p);
 gl.clear(gl.COLOR_BUFFER_BIT);
 if (p < 1.15) gl.drawArrays(gl.POINTS, 0, cols * rows);
