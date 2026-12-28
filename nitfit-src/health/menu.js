@@ -312,10 +312,11 @@ const GUIDE = [
     "Sign in to Garmin Connect on the web.",
     "I'm signed in",
     ["Open Garmin", "https://connect.garmin.com/app/settings/personalApiToken"],
+    "NitFit can't use a key yet, so you can wait with this one.",
   ],
   ["Create a key", "Tap Create Key. Read Garmin's terms, then pick how long it lasts, up to a year.", "I have a key"],
   ["Copy the key", "Garmin shows it only once. Keep it safe, like a password.", "I copied it"],
-  ["Connect to NitFit", "This last step isn't ready yet. Keep your key until it is.", "Got it"],
+  ["Connect to NitFit", "This last step isn't ready yet.", "Got it"],
 ];
 PROFILE_VIEWS.healthTracker = [
   "Connect with your tracker",
@@ -405,6 +406,7 @@ GUIDE.forEach((s, k) => {
       "</h3><p>" +
       s[1] +
       "</p>" +
+      (s[4] ? '<p class="h-wait">' + s[4] + "</p>" : "") +
       (s[3] ? '<a class="h-more2" href="' + s[3][1] + '" target="_blank" rel="noopener">' + s[3][0] + "</a>" : "") +
       '<button class="h-go" data-a="' +
       (last ? "guideDone" : "n4psGo") +

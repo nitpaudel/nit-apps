@@ -1505,6 +1505,10 @@ circle.h-spk {
   font: 400 17px/24px var(--t);
   color: var(--l2);
 }
+.h-guide .h-wait {
+  margin-top: 16px;
+  color: #fff;
+}
 .n4 .h-guide .h-more2,
 .n4 .h-guide .h-go {
   display: grid;
