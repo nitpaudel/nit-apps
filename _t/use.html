@@ -1,0 +1,39 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="margin:0;background:#222;overflow:hidden">
+<div id=wrap></div><pre id=o style="position:fixed;left:410px;top:0;color:#ff0;font:15px monospace;margin:8px;white-space:pre-wrap"></pre>
+<script>
+// Side branch only: the same real presses in two builds with a slowed down processor. ?b=<build folder>&x=<how many times slower>&w=<ms between opening the menu and the tap>
+const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n"),X=+(P.get("x")||4);
+(async()=>{
+  const f=document.createElement("iframe");f.style.cssText="border:0;width:393px;height:852px";f.src=(P.get("b")||"../nitfit/")+"index.html?dev&demo=1&tsec=9";wrap.append(f);await new Promise(r=>(f.onload=r));
+  const w=f.contentWindow,d=w.document,E=s=>w.eval(s),N=()=>w.performance.now();
+  w.addEventListener("error",e=>log("ERR "+e.message+" "+e.lineno));w.addEventListener("unhandledrejection",e=>log("REJ "+(e.reason&&e.reason.stack||e.reason)));
+  for(let i=0;i<600&&!d.querySelector("#main .n4");i++)await zz(100);await zz(300);
+  try{Object.defineProperty(w,"devicePixelRatio",{get:()=>3})}catch(e){}
+  try{
+    log(E("APP_VERSION")+", processor "+X+" times slower");
+    E('ACT.start({dataset:{day:"'+(P.get("d")||"chestA")+'"}})');await zz(1200);E('ACT.goEx({dataset:{i:"0"}})');await zz(4000);
+    const PE=(el,k,x,y)=>el.dispatchEvent(new w.PointerEvent(k,{bubbles:true,cancelable:true,pointerId:5,clientX:x,clientY:y})),say=()=>((d.querySelector(".trp-say p.on")||{}).innerText||"").replace("\n",", "),tiles=()=>[...d.querySelectorAll("[data-a=trumpTime]")].map(e=>e.innerText.replace(/\n+/g," ")+(e.matches(".on")?" *":"")).join(" | ");
+    d.querySelector(".iw-mn").click();await zz(900);d.querySelector("[data-a=iwTrump]").click();await zz(1200);log("times: "+tiles());
+    const b=d.querySelector(".trp-hold");
+    d.querySelectorAll("[data-a=trumpTime]")[1].click();await zz(900);log("45: "+tiles());
+    PE(b,"pointerdown",200,770);await zz(3000);log("45, 3 s: "+say());PE(w,"pointerup",200,770);await zz(1800);log("let go: "+say());
+    d.querySelectorAll("[data-a=trumpTime]")[2].click();await zz(1100);log("custom: "+tiles());
+    const sc=[...d.querySelectorAll(".trp *")].find(e=>e.scrollHeight>e.clientHeight+60);log("wheel: "+(sc&&sc.className)+" at "+(sc&&sc.scrollTop));
+    if(sc){sc.scrollTop+=4*(+(P.get("row")||44));await zz(900);log("wheel moved: "+tiles())}
+    d.title=0;if(P.get("stop")=="wheel"){document.title="DONE";return}
+    PE(b,"pointerdown",200,770);await zz(700);log("custom hold: "+say());for(let i=0;i<160&&!E("trumpPage&&trumpPage.state=='done'");i++)await zz(100);PE(w,"pointerup",200,770);await zz(4200);
+    log("plan now "+E("activeSession().items.length")+", minutes "+E("trumpMinutes(activeSession())")+", page gone "+!d.querySelector(".trp"));
+    d.querySelector(".iw-mn").click();await zz(700);d.querySelector("[data-a=iwTrump]").click();await zz(1200);
+    const st=d.querySelector(".trp-stage"),q=()=>E("trumpPage.turn.want.map(v=>(v*57.3).toFixed(0)).join('/')");
+    log("on: "+d.querySelector(".trp-top p").textContent+", "+say()+", turned "+q());
+    PE(st,"pointerdown",300,380);for(let i=1;i<=30;i++){PE(st,"pointermove",300-i*6,380+i);await zz(16)}log("finger moved 180 to the left: "+q());PE(st,"pointerup",120,410);await zz(1600);log("let go: "+q());
+    PE(st,"pointerdown",200,380);PE(st,"pointerup",200,380);await zz(1500);log("tap: "+q());
+    PE(st,"pointerdown",200,300);for(let i=1;i<=20;i++){PE(st,"pointermove",200,300+i*12);await zz(16)}log("down 240: "+q());PE(st,"pointercancel",200,540);await zz(1500);log("let go: "+q());
+    if(P.get("stop")=="turn"){document.title="DONE";return}
+    E("ACT.trumpClose()");await zz(900);
+    for(let i=0;i<4;i++){const t=[...d.querySelectorAll("[data-a=tickSet],.iw .ck,.iw-set button")];if(!t.length)break}
+    E("(()=>{const s=activeSession();s.startTs=new Date(Date.now()-27*60000).toISOString();const it=s.items[0];for(let i=0;i<3;i++)addEvent('set.logged',{id:'x'+i,sessionId:s.id,exerciseId:it.ex,ex:it.ex,idx:i,kg:27.5,weight:27.5,reps:10})})()");
+    E("ACT.finish()");await zz(400);E("PAGE&&PAGE.kind=='wsum'||finishNow()");await zz(3000);const fc=d.querySelector(".tfc");log("finished page: "+(fc?fc.innerText.replace(/\n+/g," | "):"no card"));
+  }catch(e){log("ERR "+e.stack)}
+  document.title="DONE"})();
+</script>
