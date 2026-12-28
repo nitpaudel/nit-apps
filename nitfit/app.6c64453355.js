@@ -15532,7 +15532,7 @@ openExercise = pickOpenExercise(s);
 preloadPictures(s);
 const P = pauseOf(s),
 sc = exerciseScore(s);
-let h = '<div class="iw' + (trumpOn(s) ? " trump" : "") + '">';
+let h = '<div class="iw' + (trumpOn(s) ? ' trump"><div class="trl"><i></i><i></i><i></i><i></i></div>' : '">');
 h +=
 '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' +
 Math.round(sc * 100) +
