@@ -15706,7 +15706,7 @@ Math.round(sc * 100) +
 '">' +
 smallRing(44, 9.6, sc) +
 "</span>" +
-(trumpOn(s) ? '<span class="tron">' + trumpIcon(1) + "Trump card activated</span>" : "") +
+(trumpOn(s) ? '<button class="tron" data-a="iwTrump">' + trumpIcon(1) + "Trump card activated</button>" : "") +
 '<button class="iw-mn" data-a="iwMenu" aria-label="More">' +
 ICON.menu +
 "</button></div>";

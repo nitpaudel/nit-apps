@@ -460,8 +460,11 @@ body.trpon > :not(.trp) {
     radial-gradient(92% 300px at 50% -40px, color-mix(in srgb, var(--trump-b) 30%, transparent), transparent) no-repeat,
     #000;
 }
-/* the sign: only light and words, no pane under them */
+/* the sign: only light and words, no pane under them. A tap on it shows the card */
 .tron {
+  padding: 0;
+  border: 0;
+  background: none;
   display: flex;
   align-items: center;
   gap: 7px;

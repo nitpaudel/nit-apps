@@ -51,7 +51,8 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the stack of day cards | `workout/workout-tab.js` |
 | the open workout, its sets | `workout/exercise-screen.js`, `workout/sets.js` |
 | the three day colors (purple, maroon, yellow), and the orange of the app | `styles/colors.css`, the `--work...` and `--day...` lines, and `--orange`. `colorTheDay` in `home/page-colors.js` says which day it is |
-| the Trump card: the shorter plan, the page, the moments, the drawing, the sounds | `workout/trump-plan.js`, `trump-card.js`, `trump-story.js`, `trump-paint.js` (`trump-paint-2d.js` without a graphics chip), `trump-sound.js` |
+| the Trump card: the shorter plan, the page, the moments, the drawing, the sounds | `workout/trump-plan.js`, `trump-card.js`, `trump-story.js`, `trump-paint.js` (`trump-paint-2d.js` without a graphics chip), `trump-sound.js` with `sounds/trump-2.mp3` (a changed sound file needs a new name, phones keep the old one) |
+| the Trump card on the page of a finished workout | `workout/trump-finish.js` |
 | the page of a finished workout | `workout/workout-page.js` |
 | the Health tab: its circles and the order of its cards | `health/summary.js` |
 | a card of the Health tab and the page behind it | one file for each: `health/sleep.js`, `health/heart.js`, `health/stress.js` and so on. Every measure has a drawing of its own; the frame of W to Y is `measureRange` in `health/drawing.js` |
