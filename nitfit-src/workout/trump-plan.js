@@ -6,12 +6,16 @@ const trumpOn = s => !!(s && s.items && s.items.some(it => it.trump));
 // He used two cards while trying it out and got them back on 28 Dec 2026: workouts started before this moment don't count.
 // Their saved log stays exactly as it is
 const TRUMP_COUNTS_FROM = Date.parse("2026-12-28T09:05:00Z");
-function trumpCardsLeft(d) {
+// the workouts of this week that were played with a card, the first one first
+function trumpUsed(d) {
   const from = addDays(d, -noonOf(d).getDay()),
     to = addDays(from, 6),
     counts = s => s.d >= from && s.d <= to && trumpOn(s) && !(Date.parse(s.startTs) < TRUMP_COUNTS_FROM);
-  return Math.max(0, 2 - Object.values(S.sessions).filter(counts).length);
+  return Object.values(S.sessions)
+    .filter(counts)
+    .sort((a, b) => (a.startTs < b.startTs ? -1 : 1));
 }
+const trumpCardsLeft = d => Math.max(0, 2 - trumpUsed(d).length);
 
 // how long one set of this exercise really takes him, rest included: the middle gap between two sets of it in his log
 function trumpSetMinutes(exId) {

@@ -46,9 +46,11 @@ function wakeOff() {
 try {
   if (navigator.audioSession) navigator.audioSession.type = "ambient";
 } catch (_) {}
+let soundAwakeUntil = 0; // a long sound (the Trump card) keeps the sound part awake
+const keepSoundAwake = sec => (soundAwakeUntil = Date.now() + sec * 1000);
 setInterval(() => {
   try {
-    if (audioContext && audioContext.state === "running") audioContext.suspend();
+    if (audioContext && audioContext.state === "running" && Date.now() > soundAwakeUntil) audioContext.suspend();
   } catch (_) {}
 }, 2500);
 
