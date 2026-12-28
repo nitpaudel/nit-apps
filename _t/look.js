@@ -1,231 +1,123 @@
-// Side branch only: the look of the glass menu and the Trump card, over the real app, so he can see it before it is built.
-const TC_FOIL = {
-  legs: ["#fff0bf", "#ffc93f", "#b87f0e"],
-  chest: ["#ffd3da", "#f0566f", "#97203f"],
-  back: ["#e4e0ff", "#8f86ff", "#4338b8"],
-};
-let tcN = 0;
-// 30 thin loops, one for each second of the hold. lit = how many are bright
-const tcSeal = (id, lit, cx, cy, k) => {
-  let h = "";
-  for (let q = 0; q < 30; q++)
-    h +=
-      '<ellipse cx="' + cx + '" cy="' + cy + '" rx="' + 50 * k + '" ry="' + 19 * k + '" transform="rotate(' + (q * 6 - 90) + " " + cx + " " + cy +
-      ')" fill="none" stroke="url(#' + id + ')" stroke-width="' + (q < lit ? 0.85 : 0.5) * k + '" opacity="' + (q < lit ? 0.95 : 0.2) + '"/>';
-  return h;
-};
-const tcDefs = (id, f) =>
-  '<linearGradient id="' + id + '" x1="0" y1="0" x2="138" y2="200" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="' + f[0] +
-  '"/><stop offset=".45" stop-color="' + f[1] + '"/><stop offset=".72" stop-color="' + f[2] + '"/><stop offset="1" stop-color="' + f[1] + '"/></linearGradient>';
-function tcCard(kind, lit, edge) {
-  const id = "tcf" + ++tcN,
-    f = TC_FOIL[kind],
-    T = '<path d="M14.5 17h13M21 17v15.5" stroke="url(#' + id + ')" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
-  return (
-    '<svg class="tc" viewBox="0 0 138 200" xmlns="http://www.w3.org/2000/svg"><defs>' + tcDefs(id, f) +
-    '<linearGradient id="' + id + 'b" x1="0" y1="0" x2=".75" y2="1"><stop offset="0" stop-color="#2b2b31"/><stop offset=".4" stop-color="#151518"/><stop offset="1" stop-color="#0a0a0c"/></linearGradient>' +
-    '<linearGradient id="' + id + 's" x1="0" y1="0" x2="1" y2=".9"><stop offset=".18" stop-color="#fff" stop-opacity="0"/><stop offset=".36" stop-color="#fff" stop-opacity=".13"/><stop offset=".5" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>' +
-    '<rect x=".5" y=".5" width="137" height="199" rx="19" fill="url(#' + id + 'b)" stroke="#fff" stroke-opacity=".22" stroke-width=".7"/>' +
-    '<rect x="6.5" y="6.5" width="125" height="187" rx="13.5" fill="none" stroke="url(#' + id + ')" stroke-width=".7" opacity=".65"/>' +
-    T + '<g transform="rotate(180 69 100)">' + T + "</g>" + tcSeal(id, lit, 69, 100, 1) +
-    '<rect x=".5" y=".5" width="137" height="199" rx="19" fill="url(#' + id + 's)"/>' +
-    (edge ? '<path d="M69 .8H118A19 19 0 0 1 137.2 20V180A19 19 0 0 1 118 199.2H20A19 19 0 0 1 .8 180V20A19 19 0 0 1 20 .8H69" pathLength="1" fill="none" stroke="' + f[1] + '" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="' + edge + ' 2"/>' : "") +
-    "</svg>"
-  );
-}
-const tcEmblem = (kind, lit) => {
-  const id = "tcf" + ++tcN;
-  return '<svg class="tc" viewBox="14 45 110 110"><defs>' + tcDefs(id, TC_FOIL[kind]) + "</defs>" + tcSeal(id, lit, 69, 100, 1) + "</svg>";
-};
-
-// ----- the shorter plan: from his own log, set by set. This part is meant to go into the app as it is -----
-// how long one set of this exercise really takes him, rest included: the middle gap between two sets of it in his log
-function trumpSetMinutes(exId) {
-  const by = {};
-  Object.values(S.sets).forEach(x => {
-    if (x.exId === exId && !x.w && x.ts) (by[x.sessionId] = by[x.sessionId] || []).push(Date.parse(x.ts));
-  });
-  const gaps = [];
-  Object.values(by).slice(-8).forEach(t => {
-    t.sort((a, b) => a - b);
-    for (let i = 1; i < t.length; i++) if (t[i] - t[i - 1] > 40000 && t[i] - t[i - 1] < 420000) gaps.push((t[i] - t[i - 1]) / 60000);
-  });
-  const own = ((getEx(exId) || {}).rest || 90) / 60 + 0.7;
-  if (gaps.length < 4) return own;
-  gaps.sort((a, b) => a - b);
-  return Math.max(1.2, Math.min(4.5, gaps[gaps.length >> 1]));
-}
-function trumpPlan(s, minutes) {
-  const items = s.items,
-    N = items.length,
-    ex = items.map(it => getEx(it.ex) || {}),
-    tags = items.map(it => tagsOf(it.ex)),
-    min = items.map(it => trumpSetMinutes(it.ex)),
-    left = items.map(it => Math.max(0, it.n - Object.keys(loggedByIdx(s, it.ex)).length)),
-    week = {},
-    here = {};
-  const count = (map, ids, n) => ids.forEach((m, q) => (map[m] = (map[m] || 0) + n * (q ? 0.5 : 1)));
-  setsIn(addDays(s.d, -6), s.d).forEach(x => count(x.sessionId === s.id ? here : week, tagsOf(x.exId), 1));
-  const weak = brainProfile().weak || [],
-    need = m => ((week[m] || 0) < 4 ? 1.35 : (week[m] || 0) < 10 ? 1.1 : 0.9) * (weak.includes(m) ? 1.2 : 1) * (["Neck", "Forearms", "Abs", "Obliques"].includes(m) && !weak.includes(m) ? 0.65 : 1),
-    small = i => ex[i].kind !== "c";
-  // two small exercises for different muscles share their rest
-  const pairsOf = n => {
-    const used = {},
-      out = [];
-    for (let a = 0; a < N; a++)
-      for (let b = a + 1; b < N && !used[a]; b++)
-        if (n[a] && n[b] && !used[b] && small(a) && small(b) && !tags[a].some(m => tags[b].includes(m))) {
-          used[a] = used[b] = 1;
-          out.push([a, b]);
-        }
-    return out;
+// Side branch only: pictures of the clear glass and the Trump card over the real app.
+const TP = { legs: ["#ffe98a", "#ffa90f", "#8f3d00", "#ff5a1f"], chest: ["#ffb36b", "#d9163c", "#4a0820", "#ff6a3a"], back: ["#c9b8ff", "#6a45ff", "#1c0d6e", "#3a8dec"], own: ["#8ff0ff", "#1f6bff", "#3a0ea8", "#8a3dff"] };
+const tpVar = (el, p) => ["a", "b", "c", "d"].forEach((k, i) => el.style.setProperty("--" + k, TP[p][i]));
+// Glass that bends: the page is copied under the pane. The middle copy is a little soft, so words stay easy to read. The rim is
+// eight thin rings, each a copy pulled a bit further, so lines of the page curve at the edge. Drawn once, nothing live: no lag
+function glassUnder(el, r) {
+  el.querySelectorAll(":scope > .lg").forEach(x => x.remove());
+  const b = el.getBoundingClientRect(), page = document.querySelector("#page"), lg = document.createElement("div");
+  lg.className = "lg";
+  const copy = () => {
+    const c = page.cloneNode(true), w = page.getBoundingClientRect();
+    c.querySelectorAll("[id]").forEach(x => x.removeAttribute("id"));
+    c.removeAttribute("id");
+    c.className = "cp";
+    c.style.cssText = "overflow:visible;left:" + (w.left - b.left) + "px;top:" + (w.top - page.scrollTop - b.top) + "px;width:" + w.width + "px";
+    const s = document.createElement("div");
+    s.style.cssText = "position:absolute;inset:0";
+    s.append(c);
+    return s;
   };
-  const time = n =>
-    n.reduce((t, k, i) => t + (k ? 1.2 + k * min[i] : 0), Object.keys(here).length ? 0 : 3) -
-    pairsOf(n).reduce((t, [a, b]) => t + Math.min(n[a], n[b]) * 0.42 * (min[a] + min[b]), 0);
-  // what one more set is worth: the first sets of a muscle count most, and a muscle that is behind this week counts more
-  const worth = (n, i) => {
-    const h = Object.assign({}, here);
-    n.forEach((k, j) => count(h, tags[j], k));
-    return tags[i].reduce((t, m, q) => t + ((q ? 0.5 : 1) * need(m)) / (1 + 0.55 * (h[m] || 0)), 0);
-  };
-  const n = items.map(() => 0),
-    big = items.findIndex((it, i) => left[i] && !small(i));
-  if (big >= 0) n[big] = Math.min(2, left[big]);
-  for (;;) {
-    let best = -1,
-      step = 1,
-      top = 0;
-    const t0 = time(n);
-    for (let i = 0; i < N; i++) {
-      if (n[i] >= left[i]) continue;
-      const m = n.slice();
-      // a new exercise comes in with two sets: walking to a machine for one set is a waste of time
-      const add = n[i] ? 1 : Math.min(2, left[i]);
-      m[i] += add;
-      const t1 = time(m);
-      if (t1 > minutes) continue;
-      const v = (worth(n, i) + (add > 1 ? worth(m.map((k, j) => (j === i ? 1 : n[j])), i) : 0)) / Math.max(0.4, t1 - t0);
-      if (v > top) {
-        top = v;
-        best = i;
-        step = add;
-      }
-    }
-    if (best < 0) break;
-    n[best] += step;
+  const N = 9, W = 2.2;
+  for (let k = 0; k <= N; k++) {
+    const d = document.createElement("div"), c = copy(), q = Math.pow(1 - k / N, 2.2) * 34;
+    d.style.clipPath = "inset(" + k * W + "px round " + Math.max(4, r - k * W) + "px)";
+    c.style.transform = "scale(" + (1 + (2 * q) / b.width) + "," + (1 + (2 * q) / b.height) + ")";
+    if (k === N) c.style.filter = "blur(7px) saturate(1.5) brightness(1.12)";
+    else c.style.filter = "brightness(" + (1.25 - 0.02 * k) + ") saturate(1.3)";
+    d.append(c);
+    if (k === N) d.insertAdjacentHTML("beforeend", '<div class="tint" style="position:absolute;inset:0"></div>');
+    lg.append(d);
   }
-  const total = q => {
-    const z = items.map(() => 0);
-    let v = 0;
-    q.forEach((k, i) => {
-      for (let j = 0; j < k; j++) {
-        v += worth(z, i);
-        z[i]++;
-      }
-    });
-    return v;
-  };
-  return { n, pairs: pairsOf(n), minutes: Math.round(time(n)), full: Math.round(left.reduce((t, k, i) => t + (k ? 1.2 + k * min[i] : 0), 3)), keep: total(n) / total(left), min };
+  lg.insertAdjacentHTML("beforeend", '<div class="rim"></div>');
+  el.prepend(lg);
 }
-
-const tcKind = () => exerciseKind(activeSession(), Math.max(0, openExercise));
-function tcSheet(minutes, left) {
-  const s = activeSession(),
-    kind = tcKind(),
-    P = trumpPlan(s, minutes),
-    ex = P.n.filter(Boolean).length,
-    sum = a => a.reduce((x, y) => x + y, 0),
-    all = sum(s.items.map(x => x.n)),
-    pair = {};
-  P.pairs.forEach(([a, b], q) => ((pair[a] = "ABCD"[q] + "1"), (pair[b] = "ABCD"[q] + "2")));
-  const box = (t, a, b, c, me) => '<div class="' + (me ? "me" : "") + '"><h4>' + t + "</h4><p>Exercises<b>" + a + "</b></p><p>Sets<b>" + b + "</b></p><p>Minutes<b>" + c + "</b></p></div>";
-  const h =
-    '<div class="tc-fan">' + tcCard(kind, 30) + (left > 1 ? tcCard(kind, 30) : '<div class="tc-slot"></div>') + "</div>" +
-    '<p class="tc-h">Hold a card for 30 seconds to play it</p><p class="tc-s">' + (left > 1 ? "2 left this week" : "1 left this week, both are back on Sunday") + "</p>" +
-    '<div class="n4"><div class="n4-seg tc-seg"><i class="n4-th" style="transform:translateX(' + [20, 30, 40, 50].indexOf(minutes) * 100 + '%)"></i>' +
-    [20, 30, 40, 50].map(m => '<button class="' + (m === minutes ? "on" : "") + '">' + m + " min</button>").join("") + "</div></div>" +
-    '<div class="tc-two">' + box("Full workout", s.items.length, all, P.full) + box("Trump card", ex, sum(P.n), P.minutes, 1) + "</div>" +
-    '<div class="tc-l">' +
-    s.items.map((it, i) => '<div class="' + (P.n[i] ? "" : "no") + '"><b>' + (pair[i] ? "<i>" + pair[i] + "</i>" : "") + esc(shortName((getEx(it.ex) || {}).n, 26)) + "</b><span>" + (P.n[i] ? (P.n[i] < it.n ? P.n[i] + " of " + it.n : P.n[i]) + " sets" : "Not today") + "</span></div>").join("") + "</div>";
-  openSheet("", "", h, { ios: true, tall: true, name: "trump" });
+function gSheet(html, cls, r) {
+  openSheet("", "", html, { name: "g" });
+  const s = $("#sheet");
+  s.className = "sheet on " + (cls || "");
+  s.style.transition = "none";
+  $("#iwfix") && ($("#iwfix").style.display = cls === "menu" ? "" : "none");
+  setTimeout(() => glassUnder(s, r || 40), 350);
 }
-function tcEmpty() {
-  openSheet("", "", '<div class="tc-fan"><div class="tc-slot"></div><div class="tc-slot"></div></div><p class="tc-h">Both cards are played</p><p class="tc-s" style="margin-bottom:22px">Two new ones on Sunday</p>', { ios: true, name: "trump" });
+const gMenu = () => gSheet([[ICON.list, "All exercises"], [ICON.plus, "Add exercises"], [TRUMP_CARD, "Trump card"]].map(q => '<button class="gm">' + q[0] + q[1] + "</button>").join(""), "menu", 34);
+function gList() {
+  const s = activeSession();
+  gSheet('<p class="gt">8 exercises left</p>' + s.items.map((it, i) => '<button class="gr' + (i === openExercise ? " on" : "") + '"><img src="' + heroPicture(it.ex) + '"><b>' + esc((getEx(it.ex) || {}).n) + "</b><span>" + it.n + " sets</span></button>").join(""));
 }
-const tcOver = html => {
-  const d = document.createElement("div");
-  d.className = "tc-hold";
-  d.innerHTML = html;
-  document.body.append(d);
-  return d;
+const gPause = bw => {
+  document.body.classList.toggle("bw", !!bw);
+  gSheet('<div class="gp"><button class="gc">' + ICON.restart + "</button><b>00:42.18</b><button class=\"gc\" style=\"background:rgba(255,69,58,.85)\">" + ICON.close + '</button></div><div class="g4">' + [[ICON.arrowDown, "Drop set"], [ICON.superset, "Superset"], [ICON.trash, "Remove"], [ICON.gear, "Settings"]].map(q => '<div><button class="gc">' + q[0] + "</button>" + q[1] + "</div>").join("") + "</div>");
 };
-const tcHalo = k => '<div class="halo" style="background:radial-gradient(closest-side,color-mix(in srgb,var(--work) ' + k + '%,transparent),transparent)"></div>';
-const tcVar = () => document.querySelector(".iw, [data-work]");
-function tcHold(sec) {
-  const d = tcOver(tcHalo(8 + sec * 0.9) + '<div class="tc-big">' + tcCard(tcKind(), sec, sec / 30) + '</div><div class="w"><b>' + (30 - sec) + " seconds</b><span>Let go and nothing changes</span></div>");
-  d.style.setProperty("--work", getComputedStyle(tcVar()).getPropertyValue("--work"));
+const gDel = () => gSheet('<button class="gr" style="justify-content:center;color:#ff6a61;font-weight:600">Delete drop set</button><button class="gr" style="justify-content:center">Cancel</button>');
+const tImg = (n, w, top, dx, rot, ex) => '<img class="c" src="../_t/tc/' + n + '.webp" style="width:' + w + "px;top:" + top + "px;margin-left:" + -w / 2 + "px;transform:translateX(" + dx + "px) rotate(" + rot + 'deg);' + (ex || "") + '">';
+function tPage(k, pal, o) {
+  o = o || {};
+  const d = document.createElement("div"), left = o.left == null ? 2 : o.left, m = o.m || "30", T = ["20", "30", "40", "50", "Custom"];
+  d.className = "tp";
+  tpVar(d, pal);
+  d.innerHTML = '<div class="bg"></div><button class="x gb">' + ICON.close + "</button><h2>Trump card</h2><div class=\"sub\">" + (left ? left + " left this week" : "Two new ones on Sunday") + "</div>" +
+    (left > 1 ? tImg(k + "-" + pal, 392, 34, -46, -8) + tImg(k + "-" + pal, 392, 34, 36, 6) : left ? tImg(k + "-" + pal, 420, 20, 0, 0) : "") +
+    '<div class="q">Pick your time</div><div class="sg">' + T.map(t => '<button class="' + (t === m ? "gb" : "") + '">' + t + "</button>").join("") + "</div>" +
+    (m === "Custom" ? tRuler(o.v || 35) : '<div class="left" style="top:642px;font-weight:400;opacity:.8">' + m + " minutes</div>") + '<button class="hold gb"><span>Hold</span></button>';
+  document.body.append(d);
 }
-// the card turns to dust from the top down and the dust rises. p from 0 to 1
-function tcDust(p) {
-  const d = tcOver(tcHalo(35 * (1 - p)) + "<canvas></canvas>");
-  d.style.setProperty("--work", getComputedStyle(tcVar()).getPropertyValue("--work"));
-  const cv = d.querySelector("canvas"),
-    im = new Image(),
-    W = innerWidth,
-    X0 = W / 2 - 124,
-    Y0 = 190;
+const tRuler = v => {
+  let h = "";
+  for (let q = -13; q <= 13; q++) {
+    const n = v + q, x = 195 + q * 14, big = n % 5 === 0;
+    h += '<line x1="' + x + '" x2="' + x + '" y1="' + (big ? 30 : 36) + '" y2="52" stroke="#fff" stroke-width="' + (q ? 2 : 0) + '" stroke-linecap="round" opacity="' + (big ? 0.8 : 0.35) * (1 - Math.abs(q) / 15) + '"/>';
+  }
+  return '<svg class="ru" viewBox="0 0 390 64" width="390"><text x="195" y="17" text-anchor="middle" fill="#fff" style="font:600 20px var(--iwr)">' + v + " min</text>" + h + '<line x1="195" x2="195" y1="26" y2="56" stroke="var(--a)" stroke-width="3.4" stroke-linecap="round"/></svg>';
+};
+function tHold(k, i, sec) {
+  const d = document.createElement("div");
+  d.className = "tp";
+  tpVar(d, "legs");
+  d.innerHTML = '<div class="bg" style="opacity:' + (0.6 + sec / 75) + '"></div>' + tImg(k + "-legs-h" + i, 500 + i * 22, 10 - i * 14, 0, 0) + '<div class="left">' + (30 - sec) + ' seconds</div><button class="hold gb"><i style="width:' + (sec / 30) * 100 + '%"></i><span>Keep holding</span></button>';
+  document.body.append(d);
+}
+function tDust(k, p) {
+  const d = document.createElement("div"), W = innerWidth, w = 544, h = (w * 720) / 520, X0 = W / 2 - w / 2, Y0 = -18;
+  d.className = "tp";
+  tpVar(d, "legs");
+  d.innerHTML = '<div class="bg" style="opacity:' + (1 - p * 0.6) + '"></div><canvas></canvas>';
+  document.body.append(d);
+  const cv = d.querySelector("canvas"), im = new Image();
   cv.width = W * 2;
   cv.height = innerHeight * 2;
   im.onload = () => {
-    const c = cv.getContext("2d");
+    const c = cv.getContext("2d"), s = document.createElement("canvas"), Q = 4;
     c.scale(2, 2);
-    const src = document.createElement("canvas");
-    src.width = 496;
-    src.height = 720;
-    src.getContext("2d").drawImage(im, 0, 0, 496, 720);
-    const Q = 4;
+    s.width = w * 2;
+    s.height = h * 2;
+    s.getContext("2d").drawImage(im, 0, 0, s.width, s.height);
     let seed = 7;
     const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let y = 0; y < 360; y += Q)
-      for (let x = 0; x < 248; x += Q) {
-        const a = rnd(),
-          b = rnd(),
-          t = Math.max(0, Math.min(1, (p * 1.75 - (y / 360) * 0.95 - a * 0.16) / 0.6));
+    for (let y = 60; y < h - 60; y += Q)
+      for (let x = 40; x < w - 40; x += Q) {
+        const a = rnd(), b = rnd(), t = Math.max(0, Math.min(1, (p * 1.75 - ((y - 60) / (h - 120)) * 0.95 - a * 0.16) / 0.6));
         if (t >= 1) continue;
-        const e = t * t,
-          k = Q * (1 - 0.75 * t);
-        c.globalAlpha = t ? (1 - t) * (0.35 + b * 0.65) : 1;
-        c.drawImage(src, x * 2, y * 2, Q * 2, Q * 2, X0 + x + e * (b - 0.35) * 120, Y0 + y - e * (60 + a * 190), t ? k : Q + 0.3, t ? k : Q + 0.3);
+        const e = t * t, z = Q * (1 - 0.7 * t);
+        c.globalAlpha = t ? (1 - t) * (0.45 + b * 0.55) : 1;
+        c.drawImage(s, x * 2, y * 2, Q * 2, Q * 2, X0 + x + e * (b - 0.35) * 130, Y0 + y - e * (60 + a * 200), t ? z : Q + 0.3, t ? z : Q + 0.3);
       }
   };
-  im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(tcCard(tcKind(), 30).replace('class="tc"', 'width="496" height="720"'));
+  im.src = "../_t/tc/" + k + "-legs-h2.webp";
 }
-function tcOn(minutes) {
-  const P = trumpPlan(activeSession(), minutes),
-    d = tcOver(tcHalo(30) + '<div class="tc-em">' + tcEmblem(tcKind(), 30) + '</div><div class="w" style="top:520px"><b>Trump card is on</b><span>' + P.n.filter(Boolean).length + " exercises, about " + P.minutes + ' minutes</span></div><button class="tc-go lgx">Start</button>');
-  d.style.setProperty("--work", getComputedStyle(tcVar()).getPropertyValue("--work"));
-  d.querySelector(".halo").style.top = "344px";
-}
-// the sign on the workout page
-function tcSign(minutes) {
-  const s = activeSession(),
-    P = trumpPlan(s, minutes);
-  editItems(items => {
-    const keep = items.map((it, i) => Object.assign({}, it, { n: P.n[i], ss: undefined })).filter(it => it.n);
-    items.splice(0, items.length, ...keep);
-  });
-  openExercise = 0;
-  renderPage();
-  const m = document.querySelector(".iw-mn"),
-    b = document.createElement("div");
-  b.className = "tc-on lgx";
-  b.innerHTML = tcEmblem(tcKind(), 30) + "Trump, " + minutes + " min";
-  m.before(b);
-}
-function tcMenu(n) {
-  ACT.iwMenu();
-  const row = (ic, t, x) => '<button class="iw-mr">' + ic + "<b>" + t + "</b>" + (x || "") + "</button>";
-  document.querySelector("#sheet .iw-mg").innerHTML = row(ICON.list, "All exercises") + row(ICON.plus, "Add exercises") + row(TRUMP_CARD, "Trump card", "<small>" + n + " left</small>");
+function tOn(k, pal, day) {
+  const e = document.createElement("div");
+  e.className = "te";
+  tpVar(e, pal);
+  document.body.append(e);
+  const iw = document.querySelector(".iw"), b = document.createElement("div");
+  b.className = "tb";
+  tpVar(b, pal);
+  iw.style.position = "relative";
+  iw.prepend(b);
+  iw.querySelectorAll(":scope > :not(.tb)").forEach(x => (x.style.position = "relative"));
+  const s = document.createElement("div");
+  s.className = "ton gb";
+  s.innerHTML = '<img src="../_t/tc/' + k + "-" + pal + '.webp">Trump day';
+  document.querySelector(".iw-mn").before(s);
 }

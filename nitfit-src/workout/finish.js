@@ -123,7 +123,7 @@ ACT.wsShare = async el => {
   } catch (_) {}
 };
 
-// Trump Card in the three-line menu, under Skip Exercise. two tilted cards, after the picture he sent.
+// Trump card, the last row of the menu. two tilted cards, after the picture he sent.
 // What it does comes later (Nit will say); for now a tap only says so.
 const TRUMP_CARD =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><mask id="iwtrm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)" fill="#000" stroke="none"/></mask><g mask="url(#iwtrm)"><rect x="11.55" y="3.15" width="9.7" height="13.1" rx="2.6" transform="rotate(7 16.4 9.7)"/></g><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)"/></svg>';

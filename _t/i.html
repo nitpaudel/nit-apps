@@ -17,11 +17,13 @@ async function run(steps){
 const A='eval:ACT.start({dataset:{day:"legsA"}});wait:700;eval:ACT.goEx({dataset:{i:"0"}});wait:500',W='eval:TAB="workout",PAGE=null,render();wait:500',
 X=(d,i)=>'eval:ACT.start({dataset:{day:"'+d+'"}});wait:700;eval:ACT.goEx({dataset:{i:"'+(i||0)+'"}});wait:600',H=';eval:ACT.iwHist({dataset:{i:"0"}});wait:900',
 SETS={
- // r60 pictures: A = glass, B = the Trump card
- A:[X("legsA")+";load:1;eval:tcMenu(2);wait:700",X("chestA",1)+";load:1;eval:tcMenu(2);wait:700",X("legsA")+";load:1;eval:ACT.iwList();wait:1100",X("legsA")+";load:1;eval:ACT.iwPause();wait:700"],
- B:[X("legsA")+";load:1;eval:tcSheet(30,2);wait:900",X("legsA")+";load:1;eval:tcHold(4);wait:400",X("legsA")+";load:1;eval:tcHold(21);wait:400",X("legsA")+";load:1;eval:tcDust(0.3);wait:700"],
- C:[X("legsA")+";load:1;eval:tcDust(0.62);wait:700",X("legsA")+";load:1;eval:tcOn(30);wait:400",X("legsA")+";load:1;eval:tcSign(30);wait:700",X("legsA")+";load:1;eval:tcSheet(20,1);wait:900"],
- D:[X("legsA")+";load:1;eval:tcEmpty();wait:900",X("backA")+";load:1;eval:tcSheet(40,2);wait:900",X("chestA")+";load:1;eval:tcSheet(30,2);wait:900",X("legsA")+";load:1;eval:ACT.tick(document.querySelector(\"[data-a=tick]\"));wait:500;eval:addDropSet(activeSession(),0,0);wait:300;eval:askDeleteSet(0,0);wait:900"],
+ // r60 pictures, second round: A = clear glass, B to F = the Trump card
+ A:[X("legsA",0)+";load:1;eval:gMenu();wait:1400",X("chestA",1)+";load:1;eval:gMenu();wait:1400",X("legsA",0)+";load:1;eval:gList();wait:1400",X("legsA",0)+";load:1;eval:gPause();wait:1400"],
+ B:[X("legsA",0)+";load:1;eval:tPage(1,'legs');wait:900",X("legsA",0)+";load:1;eval:tPage(2,'legs');wait:900",X("legsA",0)+";load:1;eval:tPage(3,'legs');wait:900",X("legsA",0)+";load:1;eval:tPage(3,'own');wait:900"],
+ C:[X("chestA",0)+";load:1;eval:tPage(1,'chest');wait:900",X("backA",0)+";load:1;eval:tPage(2,'back');wait:900",X("chestA",0)+";load:1;eval:tPage(3,'chest',{m:'Custom'});wait:900",X("legsA",0)+";load:1;eval:tPage(1,'own',{left:1});wait:900"],
+ D:[X("legsA",0)+";load:1;eval:tHold(3,0,4);wait:700",X("legsA",0)+";load:1;eval:tHold(3,1,15);wait:700",X("legsA",0)+";load:1;eval:tHold(3,2,28);wait:700",X("legsA",0)+";load:1;eval:tDust(3,.42);wait:1200"],
+ E:[X("legsA",0)+";load:1;eval:tOn(3,'legs');wait:700",X("chestA",0)+";load:1;eval:tOn(3,'chest');wait:700",X("backA",0)+";load:1;eval:tOn(3,'back');wait:700",X("legsA",0)+";load:1;eval:tOn(3,'own');wait:700"],
+ F:[X("legsA",0)+";load:1;eval:tHold(1,1,16);wait:700",X("legsA",0)+";load:1;eval:tHold(2,1,16);wait:700",X("legsA",0)+";load:1;eval:gPause(1);wait:1400",X("legsA",0)+";load:1;eval:gDel();wait:1400"],
  // r50: s = open cards, t = one switch frozen at five moments (c = from, to), u = Home beside the cards
  s:[W,W+";click:.w7-c[data-i='1'];wait:900",W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900"],
  u:["wait:1200",W,W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900"],

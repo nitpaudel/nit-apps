@@ -216,7 +216,12 @@ ACT.warm = el => {
   const s = activeSession(),
     k = s.id + ":" + el.dataset.i;
   warmTicks[k] = !warmTicks[k];
-  renderPage(true);
+  haptic();
+  // only the fold moves, nothing is drawn again: that is what made it jump
+  el.classList.toggle("on", warmTicks[k]);
+  el.setAttribute("aria-pressed", warmTicks[k]);
+  const z = document.querySelector(".iw-wz");
+  if (z) z.classList.toggle("on", warmTicks[k]);
 };
 ACT.warmTick = el => {
   const s = activeSession(),

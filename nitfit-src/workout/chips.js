@@ -1,15 +1,17 @@
-// The three buttons under an exercise (History, Notes, Swap), and the sheets Info, Notes and the list of exercises.
+// The buttons under an exercise (History, Warm up, Notes, Swap), and the sheets Info, Notes and the list of exercises.
 
-function chipRow(s, i, it) {
+// Warm up is there for the first exercises only. After that he is warm, and the row has three buttons
+function chipRow(s, i, hasWarm, warm) {
   const nk = s.id + ":" + i + ":",
     R = rowsFor(s, i),
     has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (typedSets[nk + k] && typedSets[nk + k].note)),
-    chip = (act, icon, word, on) =>
-      '<button class="press' + (on ? " has" : "") + '" data-a="' + act + '" data-i="' + i + '">' + icon + word + "</button>";
+    chip = (act, icon, word, cls) =>
+      '<button class="press' + (cls || "") + '" data-a="' + act + '" data-i="' + i + '">' + icon + word + "</button>";
   return (
     '<div class="iw-chips8">' +
     chip("iwHist", ICON.history, "History") +
-    chip("iwNoteSet", ICON.note, "Notes", has) +
+    (hasWarm ? chip("warm", ICON.flame, "Warm up", " wm" + (warm ? " on" : "")) : "") +
+    chip("iwNoteSet", ICON.note, "Notes", has ? " has" : "") +
     chip("swapEx", ICON.swap, "Swap") +
     "</div>"
   );
@@ -147,7 +149,9 @@ ACT.kpNote = () => {
       '<span class="nt20-sp"></span><button class="nt20-b off" data-a="ntUndo" aria-label="Undo">' +
       ICON.undo +
       "</button>" +
-      '<button class="nt19-ok" data-a="noteSave" aria-label="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg></button></div>' +
+      '<button class="nt19-ok" data-a="noteSave" aria-label="Save">' +
+      ICON.tick +
+      "</button></div>" +
       '<p class="nt15-dt">' +
       dt +
       '</p><h3 class="nt15-h">' +

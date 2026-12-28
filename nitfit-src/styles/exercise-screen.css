@@ -153,8 +153,6 @@ span.iw-ring {
   width: 54%;
   object-fit: cover;
   object-position: 50% 30%;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 20%, #000 82%, transparent);
-  mask-image: linear-gradient(180deg, transparent, #000 20%, #000 82%, transparent);
   filter: brightness(1.14) contrast(1.06) saturate(1.05);
   -webkit-user-drag: none;
   user-select: none;
@@ -219,7 +217,11 @@ span.iw-ring {
   background: var(--grey-card);
   border-radius: 24px;
 }
+/* at least as tall as three sets, so this card and the Strength card under it are always the same size */
 .iw-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 270px;
   padding: 8px 0;
 }
 
@@ -229,7 +231,7 @@ span.iw-ring {
   grid-template-columns: 30px minmax(0, 1.15fr) 12px minmax(0, 1fr) 40px;
   align-items: center;
   gap: 8px;
-  padding: 11px 12px;
+  padding: 12px;
   min-height: 0;
 }
 .iw-row.sep:before {
@@ -316,7 +318,7 @@ span.iw-ring {
   margin: 0;
 }
 .iw-row.cur .ck span {
-  box-shadow: inset 0 0 0 2px var(--work);
+  box-shadow: inset 0 0 0 2px rgba(235, 235, 245, 0.6);
 }
 .iw-row.iwd .ck svg {
   transform: none;
@@ -352,18 +354,39 @@ span.iw-ring {
 .iw-row.ph.done .m b {
   color: rgba(235, 235, 245, 0.6);
 }
+/* a tick: the ring gives a little, grey fills it from the middle, then the tick is written in one stroke and a soft ring leaves */
 .iw-row .ck.pop span {
-  animation: iwPop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  animation: iwPop 0.56s linear;
 }
 @keyframes iwPop {
   0% {
-    transform: scale(0.6);
+    transform: scale(1);
+    animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1);
   }
-  55% {
-    transform: scale(1.18);
+  22% {
+    transform: scale(0.82);
+    animation-timing-function: cubic-bezier(0.2, 0, 0.2, 1);
+  }
+  56% {
+    transform: scale(1.13);
+    animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1);
+  }
+  80% {
+    transform: scale(0.98);
   }
   100% {
     transform: scale(1);
+  }
+}
+.iw-row .ck.pop span::before {
+  animation: iwFill 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) 0.06s both;
+}
+@keyframes iwFill {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: none;
   }
 }
 .iw-row .ck.pop {
@@ -374,21 +397,23 @@ span.iw-ring {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 30px;
-  height: 30px;
-  margin: -15px 0 0 -15px;
+  width: 28px;
+  height: 28px;
+  margin: -14px 0 0 -14px;
   border-radius: 50%;
-  animation: iwRing 0.6s ease-out forwards;
+  border: 1.5px solid rgba(235, 235, 245, 0.55);
+  box-sizing: border-box;
+  opacity: 0;
+  animation: iwRing 0.55s cubic-bezier(0.2, 0.6, 0.3, 1) 0.2s;
   pointer-events: none;
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.5) !important;
 }
 @keyframes iwRing {
   0% {
-    transform: scale(0.9);
+    transform: scale(1);
     opacity: 0.7;
   }
   100% {
-    transform: scale(1.32);
+    transform: scale(1.55);
     opacity: 0;
   }
 }
@@ -418,13 +443,17 @@ span.iw-ring {
   height: 24px;
   border-radius: 12px;
 }
-.iw-row.iwd .ck span {
-  background: var(--work);
+.iw-row.iwd .ck span,
+.iw-row.done .ck span {
   box-shadow: none;
 }
+.iw-row.iwd .ck span::before,
+.iw-row.done .ck span::before {
+  transform: none;
+}
 .iw-row.drop .ck svg {
-  width: 13px;
-  height: 13px;
+  width: 15px;
+  height: 15px;
 }
 .iw-row.iwd .ck svg,
 .iw-row.done .ck svg {
@@ -438,8 +467,9 @@ span.iw-ring {
   opacity: 1;
 }
 .iw-row .ck.pop svg path {
-  animation: iwDraw2 0.38s cubic-bezier(0.65, 0, 0.35, 1) 0.06s both;
+  animation: iwDraw2 0.34s cubic-bezier(0.5, 0, 0.2, 1) 0.2s both;
 }
+/* and back: the tick is taken off the way it was written, then the grey shrinks away */
 .iw-row .ck.unpop svg {
   animation: iwKeep 0.42s linear both;
 }
@@ -453,7 +483,7 @@ span.iw-ring {
   }
 }
 .iw-row .ck.unpop svg path {
-  animation: iwUndraw 0.32s cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: iwUndraw 0.22s cubic-bezier(0.6, 0, 0.4, 1) both;
 }
 @keyframes iwUndraw {
   from {
@@ -463,8 +493,8 @@ span.iw-ring {
     stroke-dashoffset: 1.2;
   }
 }
-.iw-row .ck.unpop span {
-  animation: iwUnfill 0.42s cubic-bezier(0.32, 0.72, 0, 1) both;
+.iw-row .ck.unpop span::before {
+  animation: iwFill 0.26s cubic-bezier(0.5, 0, 0.7, 0.4) 0.12s reverse both;
 }
 .iw-row.warm .ck span,
 .iw-row.ph .ck span {
@@ -472,29 +502,11 @@ span.iw-ring {
     background 0.25s,
     box-shadow 0.25s;
 }
-.iw-row.warm.iwd .ck span,
-.iw-row.ph.done .ck span {
-  background: var(--work);
-  box-shadow: none;
-}
 /* a done set: the row goes quiet, its tick stays lit */
 .iw .iw-row.iwd > :not(.ck),
 .iw .iw-row.done > :not(.ck) {
   opacity: 0.42;
   transition: opacity 0.35s ease;
-}
-@keyframes iwUnfill {
-  0% {
-    background: var(--work);
-    transform: scale(1);
-  }
-  45% {
-    transform: scale(0.86);
-  }
-  100% {
-    background: transparent;
-    transform: scale(1);
-  }
 }
 @keyframes iwDraw2 {
   from {
@@ -565,8 +577,18 @@ span.iw-ring {
   display: grid;
   place-items: center;
 }
-/* the set-done circle: a quiet ring, orange for the next set, filled with orange when done */
+/* the set-done circle: a quiet ring, a brighter one for the next set, filled with grey when done. The grey is a disc of its own
+   behind the tick, so it can grow out of the middle */
+.iw .ck span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--tick);
+  transform: scale(0);
+}
 .iw .ck span {
+  position: relative;
   display: grid;
   place-items: center;
   width: 28px;
@@ -583,9 +605,10 @@ span.iw-ring {
   transition:
     opacity 0.2s,
     transform 0.25s;
-  width: 16px;
-  height: 16px;
-  color: var(--on-work);
+  position: relative;
+  width: 18px;
+  height: 18px;
+  color: #fff;
   opacity: 0;
 }
 .iw .ck:active span {
@@ -596,16 +619,14 @@ span.iw-ring {
   stroke-dashoffset: 1.2;
 }
 
-/* the first row of the sets card: Warm-up, when this exercise has warm-up sets. The last one: Add set */
-.iw-foot,
-.iw-wu {
+/* the last row of the sets card: Add set */
+.iw-foot {
   position: relative;
+  flex: 1 0 56px;
   width: 100%;
-  height: 56px;
   font: 400 17px/22px var(--sans);
 }
-.iw-foot::before,
-.iw-wu::before {
+.iw-foot::before {
   content: "";
   position: absolute;
   left: 50px;
@@ -615,46 +636,53 @@ span.iw-ring {
   background: var(--sep);
   transform: scaleY(0.5);
 }
-.iw-wu::before {
-  top: auto;
-  bottom: 0;
-}
-.iw-add,
-.iw-wu {
+.iw-add {
   display: flex;
   align-items: center;
   gap: 15px;
-  padding: 0 17px;
-}
-.iw-add {
   width: 100%;
   height: 100%;
+  padding: 0 17px;
   color: var(--work);
 }
-.iw-wu {
-  color: #fff;
-}
-.iw-add svg,
-.iw-wu svg {
+.iw-add svg {
   width: 18px;
   height: 18px;
 }
-.iw-wu svg:last-child {
-  margin-left: auto;
-  width: 14px;
-  height: 14px;
-  color: var(--l3);
-  transition: transform 0.3s ease;
-}
-.iw-wu.on svg:last-child {
-  transform: rotate(90deg);
-}
-.iw-wu.on {
-  color: var(--work);
-}
-.iw-add:active,
-.iw-wu:active {
+.iw-add:active {
   opacity: 0.6;
+}
+/* the warm-up sets live at the top of the same card, folded away. Warm up in the row above opens and closes them */
+.iw-wz {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 0.44s cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s 0.44s;
+}
+.iw-wz > div {
+  min-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.44s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.iw-wz.on {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.44s cubic-bezier(0.32, 0.72, 0, 1),
+    visibility 0s;
+}
+.iw-wz.on > div {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.3s ease 0.08s,
+    transform 0.44s cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 .iw-bar {
@@ -720,12 +748,10 @@ span.iw-ring {
   border-radius: 37px !important;
   padding: 0 8px !important;
   grid-template-columns: 58px 1fr 58px !important;
-  background: rgba(28, 28, 30, 0.86) !important;
-  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
-  backdrop-filter: blur(26px) saturate(180%) !important;
-  box-shadow:
-    inset 0 0.5px 0 rgba(255, 255, 255, 0.12),
-    0 10px 30px rgba(0, 0, 0, 0.45) !important;
+  background: rgba(32, 32, 35, 0.8) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+  backdrop-filter: blur(12px) saturate(180%) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.14) !important;
 }
 .iw-bar.v8 .rt {
   gap: 0;

@@ -193,7 +193,32 @@
 body:has(#sheet.pz.on) #scrim.on {
   background: rgba(0, 0, 0, 0.16);
 }
-/* delete a set: a small glass card with no header */
+/* delete a set or a drop set: a small card of clear glass that floats over the page, with no header */
+#sheet.pz.pzd {
+  left: 8px;
+  right: 8px;
+  bottom: calc(var(--sab) * 0.5 + 8px);
+  border-radius: 38px;
+  background: var(--glass) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(190%);
+  backdrop-filter: blur(12px) saturate(190%);
+  box-shadow: none;
+}
+#sheet.pz.pzd::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: var(--glass-rim);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
 #sheet.pz.pzd .sbody {
   padding: 22px 18px 18px;
 }
@@ -202,8 +227,11 @@ body:has(#sheet.pz.on) #scrim.on {
   border-radius: 27px;
   font-size: 17px;
 }
-#sheet.pz.pzd .iw-sb:not(.red) {
-  background: rgba(118, 118, 128, 0.28);
+#sheet.pz.pzd .iw-sb {
+  background: rgba(255, 255, 255, 0.13);
+}
+#sheet.pz.pzd .iw-sb.red {
+  background: rgba(255, 69, 58, 0.26);
 }
 #sheet.pz .sbody {
   padding-bottom: 14px !important;

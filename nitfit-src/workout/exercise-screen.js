@@ -121,9 +121,11 @@ function exerciseHtml(s, i) {
         lt.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })),
         bw
       );
-  // the card: where he is, the name (a tap opens Info), and what he did last time
+  // the card: where he is, the name and what he did last time. One tap anywhere on it opens how to do it
   let h =
-    '<div class="iw-mc"><img src="' +
+    '<div class="iw-mc" data-a="infoSheet" data-ex="' +
+    it.ex +
+    '"><img src="' +
     heroPicture(it.ex) +
     '" alt="" loading="eager" decoding="sync" fetchpriority="high" onerror="this.onerror=null;this.src=\'' +
     exThumbSrc(it.ex) +
@@ -144,23 +146,11 @@ function exerciseHtml(s, i) {
         "</b>"
       : '<span class="ps">First time</span><b class="lt">' + it.n + " set" + (it.n === 1 ? "" : "s") + "</b>") +
     "</div></div>" +
-    chipRow(s, i, it);
+    chipRow(s, i, hasWarm, warm);
   h += '<section class="iw-page" aria-label="Sets"><div class="iw-list">';
-  // Warm-up stands over the first set, because it is what he does first. A tap shows its sets under it
-  if (hasWarm)
-    h +=
-      '<button class="iw-wu' +
-      (warm ? " on" : "") +
-      '" data-a="warm" data-i="' +
-      i +
-      '" aria-pressed="' +
-      warm +
-      '">' +
-      ICON.flame +
-      "Warm-up" +
-      ICON.chevRow +
-      "</button>";
-  if (warm)
+  // the warm-up sets, folded away over the first set until he taps Warm up
+  if (hasWarm) {
+    h += '<div class="iw-wz' + (warm ? " on" : "") + '"><div>';
     wsets.forEach((w, k) => {
       const st = wl[k];
       h +=
@@ -184,8 +174,11 @@ function exerciseHtml(s, i) {
         ICON.tick +
         "</span></button></div>";
     });
-  if (warm && wsets.length) h += '<div class="iw-wsep"><span>Work sets</span></div>';
+    h += '<div class="iw-wsep"><span>Work sets</span></div></div></div>';
+  }
+  let setsHeight = 72; // how tall this card is: the Strength card under it gets the same size
   R.rows.forEach((r, k) => {
+    setsHeight += 66 + 48 * (loggedDrops(s, i, k).length + (plannedDrops[s.id + ":" + i + ":" + k] || []).length);
     const st = R.logged[k],
       dk = s.id + ":" + i + ":" + k,
       dr = typedSets[dk] || {},
@@ -312,7 +305,7 @@ function exerciseHtml(s, i) {
     ICON.plus +
     "Add set</button></div></div></section>" +
     '<section class="iw-page" aria-label="Strength">' +
-    strengthHtml(s, it, ex) +
+    strengthHtml(s, it, ex, setsHeight) +
     "</section>";
   return h;
 }

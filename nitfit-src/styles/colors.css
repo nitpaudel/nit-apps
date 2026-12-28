@@ -9,7 +9,7 @@
   --work: var(--orange); /* ring, clock, ticks, buttons, graph */
   --on-work: #000; /* a tick or a word on that colour */
   --work-track: var(--orange-track);
-  --work-card: linear-gradient(200deg, #df5100 0%, #9f3500 25%, #6b1f00 50%, #3d0c00 75%, #160100 100%);
+  --work-card: linear-gradient(200deg, #df5100 0%, #b84100 32%, #933200 64%, #752600 100%);
   --grey-card: radial-gradient(130% 130% at 100% 0, #262628 0%, #212123 34%, #1c1c1e 72%);
   --text: #f2f2f2;
   --text2: #a1a1a6;
@@ -45,6 +45,24 @@
     inset 0 0 0 0.7px rgba(255, 255, 255, 0.3), inset 1.4px 1.8px 1px -1px rgba(255, 255, 255, 0.7),
     inset -1.4px -1.8px 1px -1px rgba(255, 255, 255, 0.3), inset 0 -12px 16px -12px rgba(255, 255, 255, 0.22);
   --gxsh: 0 6px 18px rgba(0, 0, 0, 0.3);
+  /* a pane of clear glass: a film of light, and a rim that shines at the two corners the light touches */
+  --glass:
+    linear-gradient(
+      150deg,
+      rgba(255, 255, 255, 0.17),
+      rgba(255, 255, 255, 0.045) 38%,
+      rgba(255, 255, 255, 0.03) 62%,
+      rgba(255, 255, 255, 0.1)
+    ),
+    rgba(46, 46, 52, 0.42);
+  --glass-rim: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.62),
+    rgba(255, 255, 255, 0.1) 28%,
+    rgba(255, 255, 255, 0.05) 66%,
+    rgba(255, 255, 255, 0.42)
+  );
+  --tick: #74747a; /* a ticked set is grey on every day */
   --gl: rgba(92, 92, 98, 0.3);
   --glblur: saturate(170%);
   --glrim:
@@ -151,9 +169,9 @@
   --on-work: #000;
   --work-track: #262048;
   --day-light: 98 86 255;
-  --day-card: radial-gradient(480px 410px at 100% 0, #5b51d2 0%, #473fb2 24%, #352e8f 50%, #28226e 76%, #1c1851 100%);
-  --day-end: #1c1851;
-  --work-card: linear-gradient(200deg, #5f55ea 0%, #4139a8 25%, #28236f 50%, #15123f 75%, #080618 100%);
+  --day-card: radial-gradient(480px 410px at 100% 0, #5f55d8 0%, #5048c2 26%, #433bab 52%, #393296 78%, #312a85 100%);
+  --day-end: #312a85;
+  --work-card: linear-gradient(200deg, #6359e4 0%, #5046c4 32%, #4239a8 64%, #372f90 100%);
 }
 .w7-chest,
 [data-work="chest"] {
@@ -161,9 +179,9 @@
   --on-work: #fff;
   --work-track: #45131d;
   --day-light: 232 40 96;
-  --day-card: radial-gradient(480px 410px at 100% 0, #a3264c 0%, #83203f 24%, #681a34 50%, #4f1328 76%, #390c1c 100%);
-  --day-end: #390c1c;
-  --work-card: linear-gradient(200deg, #bd2b59 0%, #851b3e 25%, #571028 50%, #2f0815 75%, #120207 100%);
+  --day-card: radial-gradient(480px 410px at 100% 0, #ad2a52 0%, #982447 26%, #831f3d 52%, #721a35 78%, #64162e 100%);
+  --day-end: #64162e;
+  --work-card: linear-gradient(200deg, #bd2b59 0%, #9d234a 32%, #821c3d 64%, #6b1732 100%);
 }
 .w7-legs,
 [data-work="legs"] {
@@ -171,14 +189,14 @@
   --on-work: #000;
   --work-track: #40300a;
   --day-light: 240 176 30;
-  --day-card: radial-gradient(480px 410px at 100% 0, #e8ab22 0%, #d2950f 24%, #b67c08 50%, #966205 76%, #774b04 100%);
-  --day-end: #774b04;
-  --work-card: linear-gradient(200deg, #f4b01c 0%, #b67c0e 25%, #784f07 50%, #402903 75%, #170f01 100%);
+  --day-card: radial-gradient(480px 410px at 100% 0, #f0b429 0%, #e3a41a 26%, #d4930f 52%, #c4840a 78%, #b57708 100%);
+  --day-end: #b57708;
+  --work-card: linear-gradient(200deg, #f4b01c 0%, #d99711 32%, #be800a 64%, #a56c06 100%);
 }
 .w7-rest {
   --day-light: 150 156 172;
-  --day-card: radial-gradient(480px 410px at 100% 0, #636a7c 0%, #4a5060 24%, #333846 50%, #222631 76%, #161922 100%);
-  --day-end: #161922;
+  --day-card: radial-gradient(480px 410px at 100% 0, #6a7184 0%, #565d6e 26%, #454b5a 52%, #373c49 78%, #2c303b 100%);
+  --day-end: #2c303b;
 }
 
 /* EVERY COLOUR OF A CARD IS SET HERE, in the --c- lines. A page inside takes the colour of its card */

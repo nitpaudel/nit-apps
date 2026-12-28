@@ -108,14 +108,14 @@
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.24)) 0 0 / 100% 1px no-repeat;
   pointer-events: none;
 }
-/* SPEED: the shadow a card throws on the one under it is a plain fade. Live shadows made the tab slow to open.
+/* SPEED: the shadow a card throws on the one under it is a plain, short fade: a thin line, never a dark blur. Live shadows made the tab slow to open.
    On a card that closes it comes once the cards have met, or it would draw a dark line across the open part */
 .w7-c::after {
   content: "";
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, transparent 36px, rgba(0, 0, 0, 0.1) 45px, rgba(0, 0, 0, 0.34) 54px);
+  background: linear-gradient(180deg, transparent 49px, rgba(0, 0, 0, 0.16) 54px);
   transition: opacity 0.2s ease 0.24s;
   pointer-events: none;
 }
@@ -126,23 +126,19 @@
 }
 /* The body, the title and the button fade away at the start of closing, before the next card reaches them, so a head is
    never seen cut. 0.01 and not 0: the phone keeps them drawn, and the card opens without a wait */
-.w7-c .w7-glow,
 .w7-c .w7-night,
 .w7-c img.w7-art,
 .w7-c .w7-t,
 .w7-c .w7-sub,
-.w7-c .w7-btns,
-.w7-c .w7-fade {
+.w7-c .w7-btns {
   opacity: 0.01;
   transition: opacity 0.13s ease-out;
 }
-.w7-c.w7-open .w7-glow,
 .w7-c.w7-open .w7-night,
 .w7-c.w7-open img.w7-art,
 .w7-c.w7-open .w7-t,
 .w7-c.w7-open .w7-sub,
-.w7-c.w7-open .w7-btns,
-.w7-c.w7-open .w7-fade {
+.w7-c.w7-open .w7-btns {
   opacity: 1;
   transition: opacity 0.26s ease-out 0.05s;
 }
@@ -184,18 +180,8 @@
   transition-delay: 0.05s;
 }
 
-.w7-glow {
-  position: absolute;
-  right: -80px;
-  top: 20px;
-  width: 340px;
-  height: 340px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(255, 70, 50, 0.24), rgba(255, 70, 50, 0.07) 55%, rgba(255, 70, 50, 0));
-  pointer-events: none;
-}
-
-/* the body fades out softly, never a hard edge (the leg pictures carry their own soft waist) */
+/* the body runs off the card on the right and at the bottom, cut clean by the edge of the card. It used to fade out: a dark
+   body that fades is a black smudge in the corner */
 img.w7-art {
   position: absolute;
   right: -128px;
@@ -203,24 +189,12 @@ img.w7-art {
   height: 555px;
   width: auto;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 43%, transparent 59%);
-  mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 43%, transparent 59%);
 }
+/* the legs start at the hips: their soft waist hangs over the top of the card, where nobody sees it */
 img.w7-art.w7-artl {
-  right: -20px;
-  top: -30px;
-  height: 560px;
-  -webkit-mask-image: linear-gradient(180deg, transparent 5%, #000 23%, #000 46%, transparent 62%);
-  mask-image: linear-gradient(180deg, transparent 5%, #000 23%, #000 46%, transparent 62%);
-}
-
-/* a little shade behind the title and Start */
-.w7-fade {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 330px;
-  background: linear-gradient(0deg, rgba(0, 0, 0, 0.24) 0%, rgba(0, 0, 0, 0) 46%);
-  pointer-events: none;
+  right: -22px;
+  top: -84px;
+  height: 620px;
 }
 
 /* the evening sky of a rest day. Everything stands where it ends up; .w7-dusk plays the way there, once */
@@ -354,7 +328,6 @@ img.w7-art.w7-artl {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.25);
 }
 /* the small name (closed) and the day (open) sit in the same place and swap */
 .w7-name,
@@ -365,7 +338,6 @@ img.w7-art.w7-artl {
 .w7-when {
   font: 500 14px/22px var(--t);
   color: rgba(255, 255, 255, 0.8);
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
 }
 
 .w7-eb {
@@ -386,7 +358,6 @@ img.w7-art.w7-artl {
   font: 700 32px/35px var(--t);
   letter-spacing: -0.03em;
   z-index: 2;
-  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.3);
 }
 
 .w7-sub {
@@ -409,44 +380,40 @@ img.w7-art.w7-artl {
   z-index: 3;
 }
 
-/* Start: a small pane of frosted glass with a white play disc */
+/* Start: a pane of clear glass on every day. The card behind it is one smooth colour, so there is nothing to blur (SPEED) */
 .w7-go {
-  height: 44px;
-  padding: 0 18px 0 6px;
+  position: relative;
+  height: 48px;
+  padding: 0 24px 0 19px;
   box-sizing: border-box;
-  border-radius: 22px;
+  border-radius: 24px;
   color: #fff;
-  font: 600 16px/1 var(--t);
-  letter-spacing: -0.005em;
+  font: 600 17px/1 var(--t);
+  letter-spacing: -0.01em;
   display: flex;
   align-items: center;
-  gap: 10px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.12));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 0 0 0.5px rgba(255, 255, 255, 0.22),
-    0 10px 26px -12px rgba(0, 0, 0, 0.7);
+  gap: 9px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.13) 46%, rgba(255, 255, 255, 0.2));
+  box-shadow: inset 0 -7px 12px -8px rgba(255, 255, 255, 0.34);
 }
-.w7-go.w7-soft .w7-pl svg {
-  margin-left: 0;
+.w7-go::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  background: var(--glass-rim);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+}
+.w7-go svg {
   width: 15px;
   height: 15px;
-}
-
-.w7-pl {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #fff;
-  color: #000;
-  display: grid;
-  place-items: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-}
-.w7-pl svg {
-  width: 13px;
-  height: 13px;
-  margin-left: 2px;
 }
 
 /* the + menu */

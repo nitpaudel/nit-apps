@@ -114,7 +114,7 @@ dumbbellLine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 removeRed: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e8453c"/><path d="M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
 rotate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 00-14.6-4.5M4 4v3.5h3.5M4 13a8 8 0 0014.6 4.5M20 20v-3.5h-3.5"/></svg>',
 targetFilled: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
-tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.2 12.7l3.9 3.8 7.7-8.4"/></svg>',
+tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.3 13.1l3.8 4.6L17.8 6.5"/></svg>',
 chevCard: '<svg class="w7s-ch" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>',
 };
 const EXERCISES = [
@@ -13950,14 +13950,11 @@ moonSvg(28, 0.45, false) +
 '</div><i class="w7-land"></i></div>';
 function dayCardHtml(c, i) {
 let btn;
-const pl = '<i class="w7-pl">' + ICON.play + "</i>";
-if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + pl + "Resume</button>";
-else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + c.k + '">' + pl + "Start</button>";
-else
-btn =
-'<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + ICON.plus + "</i>Empty workout</button>";
+if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + ICON.play + "Resume</button>";
+else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + c.k + '">' + ICON.play + "Start</button>";
+else btn = '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1">' + ICON.plus + "Empty workout</button>";
 const art = c.k
-? '<div class="w7-glow"></div><img class="w7-art' +
+? '<img class="w7-art' +
 (dayPictureName(c.k).startsWith("legs") ? " w7-artl" : "") +
 '" alt="" decoding="' +
 (i === openDayCard ? "sync" : "async") +
@@ -13976,7 +13973,6 @@ i +
 esc(c.title + ", " + c.when) +
 '">' +
 art +
-'<div class="w7-fade"></div>' +
 '<div class="w7-top"><span class="w7-name">' +
 esc(c.title) +
 '</span><span class="w7-eb">' +
@@ -14556,7 +14552,9 @@ lt.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })),
 bw
 );
 let h =
-'<div class="iw-mc"><img src="' +
+'<div class="iw-mc" data-a="infoSheet" data-ex="' +
+it.ex +
+'"><img src="' +
 heroPicture(it.ex) +
 '" alt="" loading="eager" decoding="sync" fetchpriority="high" onerror="this.onerror=null;this.src=\'' +
 exThumbSrc(it.ex) +
@@ -14577,22 +14575,10 @@ best.reps +
 "</b>"
 : '<span class="ps">First time</span><b class="lt">' + it.n + " set" + (it.n === 1 ? "" : "s") + "</b>") +
 "</div></div>" +
-chipRow(s, i, it);
+chipRow(s, i, hasWarm, warm);
 h += '<section class="iw-page" aria-label="Sets"><div class="iw-list">';
-if (hasWarm)
-h +=
-'<button class="iw-wu' +
-(warm ? " on" : "") +
-'" data-a="warm" data-i="' +
-i +
-'" aria-pressed="' +
-warm +
-'">' +
-ICON.flame +
-"Warm-up" +
-ICON.chevRow +
-"</button>";
-if (warm)
+if (hasWarm) {
+h += '<div class="iw-wz' + (warm ? " on" : "") + '"><div>';
 wsets.forEach((w, k) => {
 const st = wl[k];
 h +=
@@ -14616,8 +14602,11 @@ w[1] +
 ICON.tick +
 "</span></button></div>";
 });
-if (warm && wsets.length) h += '<div class="iw-wsep"><span>Work sets</span></div>';
+h += '<div class="iw-wsep"><span>Work sets</span></div></div></div>';
+}
+let setsHeight = 72; // how tall this card is: the Strength card under it gets the same size
 R.rows.forEach((r, k) => {
+setsHeight += 66 + 48 * (loggedDrops(s, i, k).length + (plannedDrops[s.id + ":" + i + ":" + k] || []).length);
 const st = R.logged[k],
 dk = s.id + ":" + i + ":" + k,
 dr = typedSets[dk] || {},
@@ -14743,7 +14732,7 @@ i +
 ICON.plus +
 "Add set</button></div></div></section>" +
 '<section class="iw-page" aria-label="Strength">' +
-strengthHtml(s, it, ex) +
+strengthHtml(s, it, ex, setsHeight) +
 "</section>";
 return h;
 }
@@ -16419,7 +16408,11 @@ ACT.warm = el => {
 const s = activeSession(),
 k = s.id + ":" + el.dataset.i;
 warmTicks[k] = !warmTicks[k];
-renderPage(true);
+haptic();
+el.classList.toggle("on", warmTicks[k]);
+el.setAttribute("aria-pressed", warmTicks[k]);
+const z = document.querySelector(".iw-wz");
+if (z) z.classList.toggle("on", warmTicks[k]);
 };
 ACT.warmTick = el => {
 const s = activeSession(),
@@ -16433,16 +16426,17 @@ rebuild();
 haptic();
 renderPage(true);
 };
-function chipRow(s, i, it) {
+function chipRow(s, i, hasWarm, warm) {
 const nk = s.id + ":" + i + ":",
 R = rowsFor(s, i),
 has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (typedSets[nk + k] && typedSets[nk + k].note)),
-chip = (act, icon, word, on) =>
-'<button class="press' + (on ? " has" : "") + '" data-a="' + act + '" data-i="' + i + '">' + icon + word + "</button>";
+chip = (act, icon, word, cls) =>
+'<button class="press' + (cls || "") + '" data-a="' + act + '" data-i="' + i + '">' + icon + word + "</button>";
 return (
 '<div class="iw-chips8">' +
 chip("iwHist", ICON.history, "History") +
-chip("iwNoteSet", ICON.note, "Notes", has) +
+(hasWarm ? chip("warm", ICON.flame, "Warm up", " wm" + (warm ? " on" : "")) : "") +
+chip("iwNoteSet", ICON.note, "Notes", has ? " has" : "") +
 chip("swapEx", ICON.swap, "Swap") +
 "</div>"
 );
@@ -16570,7 +16564,9 @@ ICON.back +
 '<span class="nt20-sp"></span><button class="nt20-b off" data-a="ntUndo" aria-label="Undo">' +
 ICON.undo +
 "</button>" +
-'<button class="nt19-ok" data-a="noteSave" aria-label="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg></button></div>' +
+'<button class="nt19-ok" data-a="noteSave" aria-label="Save">' +
+ICON.tick +
+"</button></div>" +
 '<p class="nt15-dt">' +
 dt +
 '</p><h3 class="nt15-h">' +
@@ -16706,12 +16702,15 @@ let strengthGraph = null;
 document.addEventListener("keydown", e => {
 if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !openSheetName && !setPad && !numberPad) ACT.minimize();
 });
+let strengthTall = 270;
 const strengthBox = () => {
-const W = Math.max(240, Math.min(innerWidth, 500) - 64);
-return { W, H: 172, T: 14, Bm: 132, Lx: 2, Rx: W - 2 };
+const W = Math.max(240, Math.min(innerWidth, 500) - 64),
+H = strengthTall - 92;
+return { W, H, T: 14, Bm: H - 40, Lx: 2, Rx: W - 2 };
 };
 let strengthAverageOn = false;
-function strengthHtml(s, it, ex) {
+function strengthHtml(s, it, ex, tall) {
+strengthTall = Math.max(270, tall);
 let H = histFor(it.ex, s.id);
 const bw = ex.eq === "bw";
 const from = new Date();
@@ -16742,7 +16741,9 @@ return (
 '<div class="iw-card iw-str' +
 (V.every(v => !v) ? " st0" : "") +
 (strengthAverageOn ? " av" : "") +
-'"><div class="st-hd"><div class="st-ht"><b>Strength</b><span id="stday" aria-live="polite">Last 3 months</span></div>' +
+'" style="height:' +
+strengthTall +
+'px"><div class="st-hd"><div class="st-ht"><b>Strength</b><span id="stday" aria-live="polite">Last 3 months</span></div>' +
 '<div class="st-n"><b id="stavg">' +
 f1(mean) +
 '</b><span>Average</span></div><div class="st-n"><b id="stval">' +
@@ -17180,16 +17181,12 @@ pauseScreenHtml();
 ACT.iwMenu = () => {
 const s = activeSession();
 if (!s) return;
-const i = openExercise,
-inEx = i >= 0 && i < s.items.length;
 const row = (ic, t, a) => '<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b></button>";
 let h =
 '<div class="iw-mg">' +
 row(ICON.list, "All exercises", "iwList") +
-row(ICON.plus, "Add exercise", "addEx") +
-(inEx ? row(ICON.skip, "Skip exercise", "iwSkip") : "") +
-row(TRUMP_CARD, "Trump Card", "iwTrump") +
-row(ICON.gear, "Settings", "iwSettings") +
+row(ICON.plus, "Add exercises", "addEx") +
+row(TRUMP_CARD, "Trump card", "iwTrump") +
 "</div>";
 openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
