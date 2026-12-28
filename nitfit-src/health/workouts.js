@@ -380,7 +380,7 @@ const wosCard = d => {
     y = v => h - ((v - a) / (b - a)) * h,
     P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
     stops = kindStops(W.kind, y(Math.max(...V)), h),
-    soft = softEnd("hwcm", w - 2.5, w, h, 44); // his heart is still high at the end: the light under it has no wall there
+    soft = softEnd("hwcm", w - 2.5, w, h, w * 0.6); // his heart is still high at the end: the light under it has no wall there
   return healthCard(
     "wos",
     "Workouts",

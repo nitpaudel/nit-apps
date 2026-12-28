@@ -22265,7 +22265,7 @@ return healthCard(
 "Blood oxygen",
 Math.round(v),
 "%",
-'<div class="h-right">' + lungPicture(Math.round(v), 178, 154, "hoc") + "</div>"
+'<div class="h-right">' + lungPicture(Math.round(v), 159, 138, "hoc") + "</div>"
 );
 };
 const oxStops = (y, b) => [
@@ -24681,7 +24681,7 @@ a = Math.min(Math.min(...V) - 10, b - 56), // a calm walk stays a calm line
 y = v => h - ((v - a) / (b - a)) * h,
 P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
 stops = kindStops(W.kind, y(Math.max(...V)), h),
-soft = softEnd("hwcm", w - 2.5, w, h, 44); // his heart is still high at the end: the light under it has no wall there
+soft = softEnd("hwcm", w - 2.5, w, h, w * 0.6); // his heart is still high at the end: the light under it has no wall there
 return healthCard(
 "wos",
 "Workouts",

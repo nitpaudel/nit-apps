@@ -1301,6 +1301,10 @@ circle.h-spk {
   font-weight: 600;
   fill: #fff;
 }
+/* the lungs hang low in their picture: this puts as much air under them as over them */
+.n4 .n4-card.h-c-ox > .h-right {
+  top: 86px;
+}
 .n4 .n4-card.h-c-energy > .h-right {
   top: 185px;
 }
