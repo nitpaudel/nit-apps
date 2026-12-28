@@ -255,7 +255,7 @@
   color: #fff;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03) 46%, rgba(255, 255, 255, 0.08)),
-    color-mix(in srgb, color-mix(in srgb, var(--day-end) 52%, var(--work)) 95%, transparent);
+    color-mix(in srgb, var(--day-end) 52%, var(--work)); /* solid under the shine: the row behind must not be read through it */
   box-shadow: var(--glass-rim);
 }
 .dp-btn:active {

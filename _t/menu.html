@@ -1,0 +1,21 @@
+<!DOCTYPE html><meta charset=utf-8><title>NitFit A B speed</title><body style="margin:0;background:#444;color:#fff;font:13px monospace">
+<div id=wrap aria-hidden=true style="float:left;width:400px;height:850px"></div><pre id=o></pre>
+<script>
+// Side branch only. The live version and this build are both open; they take turns every second, so a busy computer slows both the same.
+const o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),raf=w=>new Promise(r=>w.requestAnimationFrame(r)),log=s=>(o.textContent+=s+"\n");
+const med=a=>a.slice().sort((x,y)=>x-y)[a.length>>1],avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const V={old:"/nitpaudel/nit-apps/4b81b3e026090951b2622b653651936cb7c214c8/nitfit/index.html",now:"../nitfit/index.html",b9:"../nitfit/index.html",b6:"../nitfit/index.html",none:"../nitfit/index.html"},F={},R={};
+const M='#sheet.gls[data-n="iwmenu"]{',CS={b9:M+"-webkit-backdrop-filter:blur(9px)!important;backdrop-filter:blur(9px)!important}",b6:M+"-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}",none:M+"-webkit-backdrop-filter:none!important;backdrop-filter:none!important}"};
+const show=v=>{for(const k in F)F[k].style.display=k===v?"":"none"};
+async function open(v){const f=document.createElement("iframe");f.style.cssText="border:0;width:390px;height:844px";f.src=V[v]+"?dev&demo=1";F[v]=f;wrap.append(f);show(v);await new Promise(r=>(f.onload=r));while(!f.contentDocument.querySelector("#main .n4"))await zz(20);const y=f.contentDocument.createElement("style");y.textContent="::-webkit-scrollbar{display:none}"+(CS[v]||"");f.contentDocument.head.append(y);await zz(900)}
+const each=async js=>{for(const v in F){show(v);F[v].contentWindow.eval(js);await zz(900)}};
+const add=(k,v,x)=>((R[k]=R[k]||{})[v]=(R[k][v]||[])).push(x);
+async function scroll(k,v){show(v);const w=F[v].contentWindow,d=w.document,el=[...d.querySelectorAll("#page,#main")].find(e=>w.getComputedStyle(e).visibility!=="hidden"&&(e.id!=="page"||w.eval("!!PAGE"))&&e.scrollHeight-e.clientHeight>20)||d.scrollingElement;
+  await zz(120);const max=Math.min(el.scrollHeight-el.clientHeight,700);let last=await raf(w);const t0=last;let n=0;while(last-t0<900){el.scrollTop=max*(.5-.5*Math.cos((last-t0)/900*4*Math.PI));last=await raf(w);n++}add(k,v,(last-t0)/n);el.scrollTop=0}
+async function act(k,v,js,back){show(v);const w=F[v].contentWindow;await zz(80);let last=await raf(w);const t0=last;w.eval(js);let n=0,worst=0;while(last-t0<700){const t=await raf(w);worst=Math.max(worst,t-last);last=t;n++}add(k,v,(last-t0)/n);add(k+" worst",v,worst);if(back){w.eval(back);await zz(500)}}
+const turns=async(n,fn,vs)=>{for(let i=0;i<n;i++)for(const v of (i%2?vs.slice().reverse():vs))await fn(v)};
+(async()=>{for(const v in V)await open(v);const two=["old","now"],all=["old","now","trump"];
+  const vs=Object.keys(V);await each('ACT.start({dataset:{day:"legsA"}})');await each('ACT.goEx({dataset:{i:"0"}})');
+  await turns(12,v=>act("menu opens",v,'ACT.iwMenu()',"closeSheet()"),vs);all.length=0;all.push(...vs);
+  log("ms, middle (average)".padEnd(28)+all.map(v=>v.padStart(16)).join(""));for(const k in R)log(k.padEnd(28)+all.map(v=>(R[k][v]?med(R[k][v]).toFixed(1)+" ("+avg(R[k][v]).toFixed(1)+")":"-").padStart(16)).join(""));log("DONE")})().catch(e=>log("ERR "+e.message));
+</script>

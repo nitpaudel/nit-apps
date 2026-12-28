@@ -130,7 +130,8 @@ body.pzgray #scrim.on {
 }
 #sheet.gls .iw-lr {
   height: 58px;
-  padding: 0 14px 0 6px;
+  gap: 10px;
+  padding: 0 12px 0 6px;
   border-radius: 29px;
 }
 #sheet.gls .iw-lr.on {
@@ -148,13 +149,12 @@ body.pzgray #scrim.on {
   flex: 1;
   min-width: 0;
   font-size: 17px;
+  line-height: 20px;
   font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  letter-spacing: -0.015em; /* a long name fits on one line, and takes a second one on a small phone. It is never cut */
 }
 #sheet.gls .iw-lr > span {
-  font-size: 15px;
+  font-size: 14px;
   color: rgba(255, 255, 255, 0.72);
   white-space: nowrap;
 }
