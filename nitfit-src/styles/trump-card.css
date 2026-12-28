@@ -234,15 +234,15 @@
   opacity: 0;
   transform: translateY(6px);
   transition:
-    opacity 0.16s ease,
-    transform 0.16s ease;
+    opacity 0.13s ease,
+    transform 0.13s ease;
 }
 .trp-say p.on {
   opacity: 1;
   transform: none;
   transition:
-    opacity 0.26s ease 0.06s,
-    transform 0.34s var(--ease) 0.06s;
+    opacity 0.24s ease 0.14s,
+    /* the old words are gone before the new ones come */ transform 0.34s var(--ease) 0.14s;
 }
 /* the last words are big and stand on the card's light */
 .trp-say .last b {
