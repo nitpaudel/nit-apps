@@ -112,6 +112,21 @@
   width: 17px;
   height: 17px;
 }
+/* narrow phones: the four buttons still fit in one row */
+@media (max-width: 385px) {
+  .iw-chips8 {
+    gap: 5px;
+  }
+  .iw-chips8 button {
+    gap: 4px;
+    padding: 0 4px;
+    font-size: 14px;
+  }
+  .iw-chips8 button svg {
+    width: 15px;
+    height: 15px;
+  }
+}
 /* Warm up has the colour of the day; open, the whole button takes it */
 .iw-chips8 button.wm {
   color: var(--work);
