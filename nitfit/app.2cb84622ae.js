@@ -20258,7 +20258,9 @@ for (let n = 0; n < 3; n++) {
 const light = calm[n] * soft + ((c.b[n] * 0.85 * (1 - s) + c.a[n] * s) * (1 - v) + v * c.w[n]) * strong;
 p[o + n] = 255 * (1 - Math.exp(-light * 1.38));
 }
-p[o + 3] = 255;
+const top = Math.max(p[o], p[o + 1], p[o + 2], 1);
+for (let n = 0; n < 3; n++) p[o + n] *= 255 / top;
+p[o + 3] = top;
 }
 out.getContext("2d").putImageData(d, 0, 0);
 return (pics[key] = out);
@@ -20402,7 +20404,7 @@ x.clip();
 const strips = Math.max(1, Math.min(28, Math.ceil(wide / (9 * k)))),
 half = s.card || s.col ? 0.5 : TRUMP_HALF,
 place = u => ((s.flip * (s.x + u * s.mag + s.turn) + half) / (2 * half)) * im.width;
-x.globalAlpha = s.a * Math.min(1, 0.35 + 0.33 * s.dim);
+x.globalAlpha = s.a * (s.fine ? 1 : Math.min(1, 0.35 + 0.33 * s.dim));
 for (let i = 0; i < strips; i++) {
 const u0 = -s.hw + (2 * s.hw * i) / strips,
 u1 = u0 + (2 * s.hw) / strips,
