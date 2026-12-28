@@ -40,6 +40,7 @@ function openTrumpPage() {
       custom: 35,
       isCustom: false,
       hold: 0,
+      up: 0,
       after: 0,
       clock: 0,
       state: "rest",
@@ -62,7 +63,9 @@ function openTrumpPage() {
         Array.from({ length: TRUMP_CUSTOM.to - TRUMP_CUSTOM.from + 1 }, (_, k) => "<b>" + (TRUMP_CUSTOM.from + k) + "</b>").join("") +
         '</div><span>min</span></div></div><div class="trp-say"><p></p><p></p></div>' +
         '<button class="trp-hold"><i></i><span>Hold</span><em></em></button>'
-      : '<div class="trp-was">' +
+      : '<div class="trp-was' +
+        (on ? "" : " two") +
+        '">' +
         (on
           ? "<p><b>" + trumpCount(s.items.length, "exercise") + "</b><span>" + T.minutes + " minutes</span></p>"
           : used
@@ -333,8 +336,8 @@ function startTrumpDrawing(T) {
     W = el.clientWidth,
     H = el.clientHeight,
     cards = T.play ? 1 : T.on ? 1 : T.used.length,
-    h = Math.min(st.height * (T.play ? 0.96 : 0.86), W * (cards > 1 ? 0.6 : 0.99));
-  T.view = { W, H, cardH: h, cardY: (st.top + st.height * (T.play ? 0.51 : 0.5)) / H, sign: { x: W / 2, y: H * 0.1, h: 15 } };
+    h = Math.min(st.height * (T.play ? 0.9 : 0.86), W * (cards > 1 ? 0.6 : 0.99));
+  T.view = { W, H, cardH: h, cardY: (st.top + st.height * (T.play ? 0.53 : 0.5)) / H, sign: { x: W / 2, y: H * 0.1, h: 15 } };
   // the used cards: ten and eleven are their places among the muscle pictures
   const day = noonOf(T.s.d).getDay();
   T.gone = T.used.map((s, n) => {
@@ -418,13 +421,17 @@ function runTrump(T, W, H) {
 }
 function drawTrump(T) {
   if (!T.painter) return;
+  // the wheel for his own time needs room: the card goes up and gets smaller
+  const wheel = T.isCustom && T.state === "rest" && !T.hold ? 1 : 0;
+  T.up = Math.abs(wheel - (T.up || 0)) < 0.002 ? wheel : T.up + (wheel - T.up) * 0.16;
   const v = T.view,
+    small = T.state === "done" ? 1 : 1 - 0.3 * T.up,
     res = T.cv.width / v.W,
     big = {
       W: v.W * res,
       H: v.H * res,
-      cardH: v.cardH * res,
-      cardY: v.cardY,
+      cardH: v.cardH * res * small,
+      cardY: v.cardY - (T.state === "done" ? 0 : (T.up * 56) / v.H),
       sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
     };
   T.painter.paint(

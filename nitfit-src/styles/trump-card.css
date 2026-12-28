@@ -104,7 +104,12 @@
   height: 150px;
   text-align: center;
 }
+.trp-was.two {
+  height: 33%;
+  justify-content: center;
+}
 .trp-was p {
+  flex: 0 1 50%;
   margin: 0;
 }
 .trp-was b,
