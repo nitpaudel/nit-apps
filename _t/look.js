@@ -18,18 +18,16 @@ function glassUnder(el, r) {
     s.append(c);
     return s;
   };
-  const N = 9, W = 2.2;
+  const N = 10, W = 1.5;
   for (let k = 0; k <= N; k++) {
-    const d = document.createElement("div"), c = copy(), q = Math.pow(1 - k / N, 2.2) * 34;
+    const d = document.createElement("div"), c = copy(), q = Math.pow(1 - k / N, 2) * 20;
     d.style.clipPath = "inset(" + k * W + "px round " + Math.max(4, r - k * W) + "px)";
     c.style.transform = "scale(" + (1 + (2 * q) / b.width) + "," + (1 + (2 * q) / b.height) + ")";
-    if (k === N) c.style.filter = "blur(7px) saturate(1.5) brightness(1.12)";
-    else c.style.filter = "brightness(" + (1.25 - 0.02 * k) + ") saturate(1.3)";
+    c.style.filter = "blur(" + (0.6 + Math.pow(k / N, 1.6) * 8.4).toFixed(1) + "px) saturate(1.45) brightness(" + (1.45 - 0.035 * k).toFixed(2) + ")";
     d.append(c);
-    if (k === N) d.insertAdjacentHTML("beforeend", '<div class="tint" style="position:absolute;inset:0"></div>');
     lg.append(d);
   }
-  lg.insertAdjacentHTML("beforeend", '<div class="rim"></div>');
+  lg.insertAdjacentHTML("beforeend", '<div class="tint"></div><div class="rim"></div>');
   el.prepend(lg);
 }
 function gSheet(html, cls, r) {
@@ -57,9 +55,9 @@ function tPage(k, pal, o) {
   d.className = "tp";
   tpVar(d, pal);
   d.innerHTML = '<div class="bg"></div><button class="x gb">' + ICON.close + "</button><h2>Trump card</h2><div class=\"sub\">" + (left ? left + " left this week" : "Two new ones on Sunday") + "</div>" +
-    (left > 1 ? tImg(k + "-" + pal, 392, 34, -46, -8) + tImg(k + "-" + pal, 392, 34, 36, 6) : left ? tImg(k + "-" + pal, 420, 20, 0, 0) : "") +
+    (left > 1 ? tImg(k + "-" + pal, 356, 62, -52, -8) + tImg(k + "-" + pal, 356, 62, 40, 6) : left ? tImg(k + "-" + pal, 420, 20, 0, 0) : "") +
     '<div class="q">Pick your time</div><div class="sg">' + T.map(t => '<button class="' + (t === m ? "gb" : "") + '">' + t + "</button>").join("") + "</div>" +
-    (m === "Custom" ? tRuler(o.v || 35) : '<div class="left" style="top:642px;font-weight:400;opacity:.8">' + m + " minutes</div>") + '<button class="hold gb"><span>Hold</span></button>';
+    (m === "Custom" ? tRuler(o.v || 35) : "") + '<button class="hold gb"><span>Hold</span></button>';
   document.body.append(d);
 }
 const tRuler = v => {
