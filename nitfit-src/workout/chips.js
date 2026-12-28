@@ -292,4 +292,103 @@ ACT.iwList = () => {
   );
 };
 
+// Hold an exercise in the list: a small glass card next to it, with Superset.
+// Moving or scrolling before the half second is over cancels it, so the list still scrolls as always.
+(() => {
+  let timer = 0,
+    x0 = 0,
+    y0 = 0,
+    eatClick = false;
+  const stop = () => {
+    clearTimeout(timer);
+    timer = 0;
+  };
+  const closeCard = () => {
+    const m = $(".iw-hm");
+    if (!m) return;
+    $$(".iw-lr.held").forEach(b => b.classList.remove("held"));
+    m.classList.remove("in");
+    setTimeout(() => m.remove(), 180);
+  };
+  const openCard = row => {
+    const s = activeSession(),
+      i = +row.dataset.i,
+      it = s && s.items[i];
+    if (!it) return; // Warm-up and Cool-down have nothing to pair
+    haptic();
+    row.classList.add("held");
+    const sheet = $("#sheet"),
+      box = sheet.getBoundingClientRect(),
+      r = row.getBoundingClientRect(),
+      tall = it.ss ? 104 : 52,
+      below = r.bottom + 6 + tall < box.bottom - 12;
+    const line = (act, icon, words) => '<button data-a="' + act + '" data-i="' + i + '">' + icon + "<b>" + words + "</b></button>";
+    const m = document.createElement("div");
+    m.className = "iw-hm";
+    m.innerHTML = line("ssHold", ICON.superset, "Superset") + (it.ss ? line("ssOff", ICON.removeRed, "Remove from superset") : "");
+    m.style.top = (below ? r.bottom + 6 : r.top - 6 - tall) - box.top + "px";
+    m.style.transformOrigin = below ? "50% 0" : "50% 100%";
+    sheet.appendChild(m);
+    requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add("in")));
+  };
+  document.addEventListener(
+    "pointerdown",
+    e => {
+      stop();
+      eatClick = false;
+      const t = e.target;
+      if (!t.closest) return;
+      if ($(".iw-hm") && !t.closest(".iw-hm")) {
+        // a tap beside the card only closes the card
+        closeCard();
+        eatClick = true;
+        return;
+      }
+      const row = t.closest('#sheet[data-n="iwlist"] .iw-lr');
+      if (!row) return;
+      x0 = e.clientX;
+      y0 = e.clientY;
+      timer = setTimeout(() => {
+        eatClick = true;
+        openCard(row);
+      }, 450);
+    },
+    true
+  );
+  document.addEventListener(
+    "pointermove",
+    e => {
+      if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) stop();
+    },
+    true
+  );
+  ["pointerup", "pointercancel", "scroll"].forEach(ev => document.addEventListener(ev, stop, true));
+  document.addEventListener(
+    "click",
+    e => {
+      if (!eatClick) return;
+      eatClick = false;
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true
+  );
+  document.addEventListener(
+    "contextmenu",
+    e => {
+      if (e.target.closest && e.target.closest("#sheet .iw-lr")) e.preventDefault();
+    },
+    true
+  );
+  ACT.ssHold = el => {
+    closeCard();
+    ACT.ssPick(el);
+  };
+  ACT.ssOff = el => {
+    closeCard();
+    pendingPick = Object.assign({ kind: "ss" }, pickContext(el), { j: -1 });
+    applyEditOrAsk();
+  };
+})();
+
 const niceNumber = v => Math.round(v).toLocaleString("en-US");
