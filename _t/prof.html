@@ -27,8 +27,14 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
     const b=d.querySelector(".trp-hold"),dn=slow(()=>b.dispatchEvent(new w.PointerEvent("pointerdown",{bubbles:true,cancelable:true}))),up=slow(()=>w.dispatchEvent(new w.PointerEvent("pointerup")));
     const snap=S=>S.sheets.filter(s=>s.card!==undefined&&s.z<8).map(s=>[...s.pos,...(s.rm||[s.yaw,s.hw])]).sort((a,b)=>a[0]-b[0]).flat().concat(S.cam.eye),move=(a,b)=>a.length!=b.length||a.some((v,i)=>Math.abs(v-b[i])>.035);
     w.__p={s:0,p:0,n:0};E("(()=>{const s=trumpScene;trumpScene=function(){const t=performance.now(),r=s.apply(this,arguments);__p.s+=performance.now()-t;return r};const P=trumpPage.painter,q=P.paint;P.paint=function(){const t=performance.now();q.apply(this,arguments);__p.p+=performance.now()-t;__p.n++}})()");
+    // a drawing that has nothing to do with the app, to see whether the machine itself got slower
+    const im=document.createElement("canvas");im.width=900;im.height=1844;const ix=im.getContext("2d");for(let i=0;i<4000;i++){ix.fillStyle="rgb("+(i*7%255)+",20,40)";ix.fillRect(i*37%900,i*91%1844,60,3)}
+    const cc=document.createElement("canvas");cc.width=620;cc.height=1340;cc.style.cssText="position:fixed;right:0;top:0;width:393px";const cx=cc.getContext("2d");
+    const control=async ms=>{document.body.append(cc);const t=N();let n=0;while(N()-t<ms){await new Promise(r=>raf(r));cx.globalCompositeOperation="lighter";cx.clearRect(0,0,620,1340);for(let i=0;i<6;i++)cx.drawImage(im,-200+i*30+n%50,-100,1100,2254);n++}cc.remove();return (n/(N()-t)*1000).toFixed(0)};
+    log("control before: "+await control(1500)+" a second");
     const burn=()=>{const t=performance.now();let z=0;for(let i=0;i<2e6;i++)z+=Math.sqrt(i);return performance.now()-t};
     for(let r=0;r<(+(P.get("r")||3));r++){dn();let L="";const T0=N();while(N()-T0<+(P.get("len")||8000)){const p=w.__p;p.s=p.p=p.n=0;await zz(1000);L+=(p.p/p.n).toFixed(0)+"+"+(p.s/p.n).toFixed(1)+"/"+p.n+"b"+burn().toFixed(0)+" "}up();log("hold "+r+": "+L);await zz(2500)}
+    log("control while it rests: "+await control(1500));E("ACT.trumpClose()");await zz(700);log("control with the page closed: "+await control(1500));await zz(12000);log("control 12 s later: "+await control(1500));
   }catch(e){log("ERR "+e.stack)}
   document.title="DONE"})();
 </script>
