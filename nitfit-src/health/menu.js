@@ -275,45 +275,10 @@ ACT.menuDay = el =>
   });
 
 // ---------- The cards on Summary ----------
-// At the very end of Summary stand the names of the cards he hid. A tap on one brings it back to its old place
-const hiddenLine = () => {
-  const L = healthHidden();
-  return L.length
-    ? "<p>Hidden cards</p><div>" +
-        L.map(
-          id =>
-            '<button data-a="menuBack" data-id="' +
-            id +
-            '"><svg viewBox="0 0 24 24" fill="none" stroke="#a7a7ad" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>' +
-            HEALTH_NAMES[id] +
-            "</button>"
-        ).join("") +
-        "</div>"
-    : "";
-};
-const showHiddenLine = () => {
-  const e = $("#main .h-hidden");
-  if (e) e.innerHTML = hiddenLine();
-};
 // on: show it, else hide it. A hidden card keeps its place in his order, so it comes back where it was
 const switchHealthCard = (id, on) => {
   const s = healthSaved();
   saveHomeSettings({ health: { ids: s.ids.length ? s.ids : healthOrder(), off: s.off.filter(x => x !== id).concat(on ? [] : id) } });
-};
-ACT.menuBack = el => {
-  const id = el.dataset.id;
-  haptic();
-  switchHealthCard(id, true);
-  const m = $("#main"),
-    y = m.scrollTop;
-  render();
-  m.scrollTop = y;
-  const card = healthCardOn(id);
-  if (!card || !card.offsetHeight) return toast(HEALTH_NAMES[id] + (id === "nap" ? " shows on days with a nap" : " is back"));
-  // he sees where it went
-  card.scrollIntoView({ block: "center", behavior: wantsNoMotion() ? "auto" : "smooth" });
-  if (!wantsNoMotion())
-    card.animate([{ opacity: 0.2 }, { opacity: 0.2, offset: 0.4 }, { opacity: 1 }], { duration: 900, easing: "ease-out" });
 };
 // every card by its name with a switch: the hidden ones first. A card that he switches stays where it is in the list until he comes back
 let cardsListed = null;

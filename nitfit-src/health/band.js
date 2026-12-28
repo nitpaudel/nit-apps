@@ -7,7 +7,7 @@
 //   day(date)   one day in the shape below. What the band doesn't send is left out (undefined), then its card and its rows are not drawn
 //     night: bed and up (hours, 22.5 is half past ten, 25 is one at night), inBed asleep fall need nap (minutes), napAt (hour), needBy { base debt strain },
 //            min { deep rem light awake }, seg [[stage, start, minutes]], score, wakes, longWakes, stir, hr, hrv, hrvDeep, br, brBy, ox, oxLow,
-//            temp (against his normal), breaks 1 to 3, curves { hr hrv br ox move }, one point every 5 minutes
+//            temp (against his normal), breaks 1 to 3, curves { hr hrv br ox move temp }, one point every 5 minutes
 //     day:   heart (every 5 minutes, or heartTop and heartAvg), rest, maxHeart, zones [5 x minutes], zoneMin, energy and stress (every
 //            30 minutes), stressAvg, stressSplit, hours (steps by hour), quarters (steps by quarter hour), steps, km, kcal, active, vo2, vo2Word, fitAge,
 //            burn (calories by moving, hour by hour), brAwake, alerts, workouts

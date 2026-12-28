@@ -114,8 +114,6 @@ function healthTabHtml() {
             .map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")
             .join("")
         : '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
-      '</div><div class="h-hidden">' +
-      (bandDay(d) ? hiddenLine() : "") +
       "</div>"
   );
 }

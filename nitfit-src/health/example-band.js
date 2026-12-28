@@ -219,6 +219,16 @@ function exampleNightCurves(R, n) {
   fit("hrv", n.hrv);
   fit("br", n.br);
   C.ox = C.ox.map(v => Math.max(90, Math.min(99, v)));
+  // the skin warms up as he falls asleep, goes up and down in slow waves and cools before he gets up
+  const p = R() * 6,
+    q = R() * 6,
+    T = C.hr.map((_, i) => {
+      const h = i / 12,
+        left = (N - i) / 12;
+      return -0.55 * Math.exp(-h / 0.8) - 0.4 * Math.exp(-left / 0.9) + 0.17 * Math.sin(h * 3.6 + p) + 0.1 * Math.sin(h * 6.7 + q);
+    }),
+    mid = meanOf(T);
+  C.temp = T.map(v => Math.round((v - mid + n.temp) * 100) / 100);
   return C;
 }
 

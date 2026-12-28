@@ -62,6 +62,7 @@
   position: relative;
   display: grid;
   gap: 14px;
+  padding-bottom: 16px;
 }
 
 /* ---------- The three circles ---------- */
@@ -1454,33 +1455,4 @@ circle.h-spk {
   font: 500 20px/24px var(--r);
   font-variant-numeric: tabular-nums;
   text-align: right;
-}
-/* at the end of Summary, only when a card is hidden: their names, a tap brings one back */
-.n4 .h-hidden:not(:empty) {
-  margin: 34px 20px 44px;
-}
-.h-hidden p {
-  margin: 0 0 12px;
-  font: 600 13px/18px var(--t);
-  color: var(--l2);
-}
-.h-hidden div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-.h-hidden button {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  padding: 0 16px 0 12px;
-  border-radius: 22px;
-  background: #1f1f21;
-  font: 600 15px/20px var(--t);
-  color: #fff;
-}
-.h-hidden svg {
-  width: 20px;
-  height: 20px;
 }

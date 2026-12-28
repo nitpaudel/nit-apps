@@ -1004,7 +1004,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.71";
+const APP_VERSION = "15.72";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -18492,6 +18492,15 @@ fit("hr", n.hr);
 fit("hrv", n.hrv);
 fit("br", n.br);
 C.ox = C.ox.map(v => Math.max(90, Math.min(99, v)));
+const p = R() * 6,
+q = R() * 6,
+T = C.hr.map((_, i) => {
+const h = i / 12,
+left = (N - i) / 12;
+return -0.55 * Math.exp(-h / 0.8) - 0.4 * Math.exp(-left / 0.9) + 0.17 * Math.sin(h * 3.6 + p) + 0.1 * Math.sin(h * 6.7 + q);
+}),
+mid = meanOf(T);
+C.temp = T.map(v => Math.round((v - mid + n.temp) * 100) / 100);
 return C;
 }
 function exampleNight(d) {
@@ -22365,11 +22374,11 @@ const HEAT = [
 [0.45, [238, 82, 104]],
 [1, [255, 118, 88]],
 ];
-const heatText = v => (v > 0.04 ? "+" : "") + (Math.abs(v) < 0.05 ? "0.0" : v.toFixed(1));
+const heatText = v => (v >= 0.05 ? "+" : "") + (Math.abs(v) < 0.05 ? "0.0" : v.toFixed(1));
 function heatThreads(P, w, h) {
 const n = P.length,
 room = n > 1 ? (P[n - 1][0] - P[0][0]) / (n - 1) : 24,
-k = Math.max(1, Math.round(room / 9)), // fine threads on each side of a night
+k = Math.max(1, Math.round(room / 9)), // fine threads on each side of a point
 far = Math.max(0.3, ...P.map(p => Math.abs(p[1]))),
 at = q => {
 const i = between(Math.floor(q), 0, n - 1),
@@ -22418,44 +22427,48 @@ return '<g data-i="' + i + '">' + g + "</g>";
 );
 }
 const HEAT_KEY = '<div class="h-heat"><span>Cooler</span><i></i><span>Warmer</span></div>';
-const twoWeeks = (d, of) => daysBefore(shiftDay(d, 1), 14).filter(x => bandValue(x, of) != null);
-const skinPoints = (ds, w) => ds.map((x, i) => [((i + 0.5) / ds.length) * w, bandValue(x, tempOf)]);
+const NOON_WORDS = [
+[0, "12 PM"],
+[0.25, "6 PM"],
+[0.5, "12 AM"],
+[0.75, "6 AM"],
+[1, "12 PM"],
+];
+function nightHeat(d, w) {
+const n = bandDay(d).night,
+T = n.curves.temp,
+from = ((n.bed - 12) / 24) * w,
+long = ((n.up - n.bed) / 24) * w,
+N = Math.max(3, Math.round(long / 9));
+return Array.from({ length: N }, (_, i) => {
+const f = (i + 0.5) / N;
+return [from + long * f, T[Math.min(T.length - 1, Math.floor(f * T.length))], n.bed + (n.up - n.bed) * f];
+});
+}
+const skinNight = (P, w, h) => graphSvg(w, h, heatThreads(P, w, h));
 const skinCard = d => {
 const v = bandValue(d, tempOf);
 if (v == null) return "";
-const w = cardGraphWidth(),
-ds = twoWeeks(d, tempOf);
+const w = cardGraphWidth();
 return healthCard(
 "skin",
 "Skin temperature",
 heatText(v),
 "°C",
-'<div class="h-in">' + graphSvg(w, 84, heatThreads(skinPoints(ds, w), w, 84)) + axisWords(TWO_WEEKS) + "</div>"
+'<div class="h-in">' + skinNight(nightHeat(d, w), w, 84) + axisWords(NOON_WORDS) + "</div>"
 );
 };
 addHealthPage("skin", {
 title: "Skin temperature",
 day(d) {
-const ds = twoWeeks(d, tempOf),
-w = pageGraphWidth(),
-h = 190;
-healthGlides.skinD = {
-xs: ds.map((_, i) => (i + 0.5) / ds.length),
-head: i => headOf(dayName(ds[i]), heatText(bandValue(ds[i], tempOf)), "°C"),
-};
+const w = pageGraphWidth(),
+P = nightHeat(d, w);
+healthGlides.skinD = { xs: P.map(p => p[0] / w), head: i => headOf(hourClock(P[i][2]).join(" "), heatText(P[i][1]), "°C") };
 return {
 label: "Against your normal",
 value: heatText(bandValue(d, tempOf)),
 unit: "°C",
-html:
-'<div class="h-plot h-whole">' +
-glideBox("skinD", graphSvg(w, h, heatThreads(skinPoints(ds, w), w, h))) +
-axisWords([
-[0, "2 weeks before"],
-[1, dayName(d)],
-]) +
-HEAT_KEY +
-"</div>",
+html: '<div class="h-plot h-whole">' + glideBox("skinD", skinNight(P, w, 190)) + axisWords(NOON_WORDS) + HEAT_KEY + "</div>",
 below: "",
 };
 },
@@ -24894,7 +24907,6 @@ return Object.keys(HEALTH_NAMES).filter(id => !on.includes(id));
 function saveHealthOrder(ids) {
 const on = ids.filter(id => HEALTH_NAMES[id]);
 saveHomeSettings({ health: { ids: on, off: Object.keys(HEALTH_NAMES).filter(id => !on.includes(id)) } });
-showHiddenLine();
 }
 let copyCount = 0;
 function cardCopy(html) {
@@ -25720,42 +25732,9 @@ leaveProfile(() => {
 graphState("n4b_" + el.dataset.k).r = "D";
 openPage({ kind: "n4b_" + el.dataset.k, day: el.dataset.d });
 });
-const hiddenLine = () => {
-const L = healthHidden();
-return L.length
-? "<p>Hidden cards</p><div>" +
-L.map(
-id =>
-'<button data-a="menuBack" data-id="' +
-id +
-'"><svg viewBox="0 0 24 24" fill="none" stroke="#a7a7ad" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>' +
-HEALTH_NAMES[id] +
-"</button>"
-).join("") +
-"</div>"
-: "";
-};
-const showHiddenLine = () => {
-const e = $("#main .h-hidden");
-if (e) e.innerHTML = hiddenLine();
-};
 const switchHealthCard = (id, on) => {
 const s = healthSaved();
 saveHomeSettings({ health: { ids: s.ids.length ? s.ids : healthOrder(), off: s.off.filter(x => x !== id).concat(on ? [] : id) } });
-};
-ACT.menuBack = el => {
-const id = el.dataset.id;
-haptic();
-switchHealthCard(id, true);
-const m = $("#main"),
-y = m.scrollTop;
-render();
-m.scrollTop = y;
-const card = healthCardOn(id);
-if (!card || !card.offsetHeight) return toast(HEALTH_NAMES[id] + (id === "nap" ? " shows on days with a nap" : " is back"));
-card.scrollIntoView({ block: "center", behavior: wantsNoMotion() ? "auto" : "smooth" });
-if (!wantsNoMotion())
-card.animate([{ opacity: 0.2 }, { opacity: 0.2, offset: 0.4 }, { opacity: 1 }], { duration: 900, easing: "ease-out" });
 };
 let cardsListed = null;
 ACT.menuCards = () => {
@@ -25902,8 +25881,6 @@ HEALTH_MENU_BUTTON +
 .map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")
 .join("")
 : '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
-'</div><div class="h-hidden">' +
-(bandDay(d) ? hiddenLine() : "") +
 "</div>"
 );
 }

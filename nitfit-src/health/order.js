@@ -51,7 +51,6 @@ const healthHidden = () => {
 function saveHealthOrder(ids) {
   const on = ids.filter(id => HEALTH_NAMES[id]);
   saveHomeSettings({ health: { ids: on, off: Object.keys(HEALTH_NAMES).filter(id => !on.includes(id)) } });
-  showHiddenLine();
 }
 // a copy of a card whose colours have names of their own, or it would borrow them from the card it was copied from
 let copyCount = 0;
