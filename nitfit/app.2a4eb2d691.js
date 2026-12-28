@@ -2821,6 +2821,7 @@ goingBack = sheetGoingBack;
 html = colorSheet(html);
 document.body.classList.toggle("pzgray", name === "iwpause");
 sh.classList.toggle("gls", GLASS_SHEETS.includes(name)); // the small panes of a workout (styles/glass.css)
+document.body.classList.toggle("glson", GLASS_SHEETS.includes(name));
 if (!goingBack && wasOpen && currentSheet && openSheetName && name !== openSheetName) sheetStack.push(currentSheet);
 if (!wasOpen) sheetStack = [];
 currentSheet = [title, sub, html, opts];
@@ -2864,7 +2865,7 @@ sh.classList.toggle("mid", HALF_SHEETS.includes(name));
 }
 function closeSheet() {
 $("#sheet").classList.remove("mid");
-document.body.classList.remove("pzgray");
+document.body.classList.remove("pzgray", "glson");
 sheetStack = [];
 currentSheet = null;
 rulerSheet = null;

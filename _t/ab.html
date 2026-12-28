@@ -15,12 +15,12 @@ async function act(k,v,js,back){show(v);const w=F[v].contentWindow;await zz(60);
 const turns=async(n,fn,vs)=>{for(let i=0;i<n;i++)for(const v of (i%2?vs.slice().reverse():vs))await fn(v)};
 (async()=>{for(const v in V)await open(v);const two=["old","now"],all=["old","now","trump"];
   await each('TAB="workout",PAGE=null,render()');await turns(10,v=>scroll("Workout tab scroll",v),two);
-  await turns(8,v=>act("other card opens",v,'(()=>{const c=document.querySelectorAll(".w7-c:not(.w7-open):not(.w7-rest)");c[2].click()})()'),two);
+  await turns(16,v=>act("other card opens",v,'(()=>{const c=document.querySelectorAll(".w7-c:not(.w7-open):not(.w7-rest)");c[2].click()})()'),two);
   await each('ACT.start({dataset:{day:"legsA"}})');await each('ACT.goEx({dataset:{i:"0"}})');show("trump");F.trump.contentWindow.eval("playTrumpCard(30),renderPage()");await zz(600);
   await turns(12,v=>scroll("exercise page scroll",v),all);
   await turns(8,v=>act("next exercise",v,'ACT.goEx({dataset:{i:String((openExercise+1)%4)}})'),all);
   await turns(8,v=>act("menu opens",v,'ACT.iwMenu()',"closeSheet()"),two);
-  await turns(8,v=>act("all exercises opens",v,'ACT.iwList()',"closeSheet()"),two);
-  await turns(8,v=>act("pause opens",v,'ACT.iwPause()',"pauseResuming=0,ACT.iwPzResume()"),two);
+  await turns(14,v=>act("all exercises opens",v,'ACT.iwList()',"closeSheet()"),two);
+  await turns(12,v=>act("pause opens",v,'ACT.iwPause()',"pauseResuming=0,ACT.iwPzResume()"),two);
   log("ms, middle (average)".padEnd(24)+all.map(v=>v.padStart(16)).join(""));for(const k in R)log(k.padEnd(24)+all.map(v=>(R[k][v]?med(R[k][v]).toFixed(1)+" ("+avg(R[k][v]).toFixed(1)+")":"-").padStart(16)).join(""));log("DONE")})().catch(e=>log("ERR "+e.message));
 </script>

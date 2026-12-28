@@ -52,13 +52,10 @@
   /* a pane of clear glass: a soft dark tint so words always read well, and a thin rim, brighter where the light touches it */
   --glass:
     linear-gradient(165deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.03) 45%, rgba(255, 255, 255, 0.06)), rgba(34, 34, 39, 0.62);
-  --glass-rim: linear-gradient(
-    140deg,
-    rgba(255, 255, 255, 0.42),
-    rgba(255, 255, 255, 0.12) 30%,
-    rgba(255, 255, 255, 0.09) 68%,
-    rgba(255, 255, 255, 0.3)
-  );
+  /* SPEED: drawn as a shadow inside the pane. A rim cut out with a mask made day cards and sheets slow to open */
+  --glass-rim:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.2), inset 1.2px 1.2px 1px -0.8px rgba(255, 255, 255, 0.5),
+    inset -1.2px -1.2px 1px -0.8px rgba(255, 255, 255, 0.34);
   --tick: #74747a; /* a ticked set is grey on every day */
   --gl: rgba(92, 92, 98, 0.3);
   --glblur: saturate(170%);

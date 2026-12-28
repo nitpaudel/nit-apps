@@ -8,23 +8,9 @@
   background: var(--glass) !important;
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
-  box-shadow: 0 8px 26px rgba(0, 0, 0, 0.22) !important;
-}
-#sheet.gls::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: var(--glass-rim);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
+  box-shadow:
+    var(--glass-rim),
+    0 8px 26px rgba(0, 0, 0, 0.22) !important;
 }
 #sheet.gls .shd {
   display: none;
@@ -35,7 +21,7 @@
 #sheet.gls .sbody {
   padding: 2px 16px 16px !important;
 }
-body:has(#sheet.gls.on) #scrim.on {
+body.glson #scrim.on {
   background: rgba(0, 0, 0, 0.08) !important;
 }
 /* while the workout is paused the page behind loses half of its colour: a light black and white, not a dull one */
@@ -134,7 +120,12 @@ body.pzgray #scrim.on {
   font: 600 17px/24px var(--sans);
   margin-bottom: 8px;
 }
+/* SPEED: this one covers most of the page, so nothing is blurred live behind it: a more solid glass */
 #sheet.gls[data-n="iwlist"] {
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.05)), rgba(30, 30, 34, 0.94) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   max-height: min(78%, 640px);
 }
 #sheet.gls .iw-lr {

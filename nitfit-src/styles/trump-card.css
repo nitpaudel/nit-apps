@@ -314,7 +314,7 @@
 }
 
 /* a workout played with a card: a thin light runs along the edge of the screen, behind everything, and breathes slowly.
-   Only its strength moves, so the phone has nothing to redraw */
+   SPEED: it breathes three times when the workout lights up, then it stays lit and still */
 .iw.trump {
   background:
     radial-gradient(92% 300px at 50% -40px, color-mix(in srgb, var(--trump-b) 30%, transparent), transparent) no-repeat,
@@ -330,14 +330,15 @@
   box-shadow:
     inset 0 0 0 1.5px color-mix(in srgb, var(--trump-b) 78%, var(--trump-a)),
     inset 0 0 13px 0 color-mix(in srgb, var(--trump-b) 62%, transparent);
-  animation: trBreathe 3.6s ease-in-out infinite alternate;
+  opacity: 0.8;
+  will-change: opacity;
+}
+.iw.trump.flare::before {
+  animation: trBreathe 2.6s ease-in-out 3;
 }
 @keyframes trBreathe {
-  from {
-    opacity: 0.5;
-  }
-  to {
-    opacity: 0.95;
+  50% {
+    opacity: 0.35;
   }
 }
 .iw.trump .iw-top,

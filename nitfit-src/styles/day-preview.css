@@ -255,24 +255,8 @@
   color: #fff;
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03) 46%, rgba(255, 255, 255, 0.08)),
-    color-mix(in srgb, color-mix(in srgb, var(--day-end) 52%, var(--work)) 88%, transparent);
-  -webkit-backdrop-filter: blur(10px) saturate(180%);
-  backdrop-filter: blur(10px) saturate(180%);
-}
-.dp-btn::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1px;
-  pointer-events: none;
-  background: var(--glass-rim);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
+    color-mix(in srgb, color-mix(in srgb, var(--day-end) 52%, var(--work)) 95%, transparent);
+  box-shadow: var(--glass-rim);
 }
 .dp-btn:active {
   transform: scale(0.98);
