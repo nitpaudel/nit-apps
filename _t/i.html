@@ -5,8 +5,8 @@
 const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n");
 async function run(steps){
   const f=document.createElement("iframe");f.style.cssText="border:0;flex:none;width:390px;height:"+(P.get("h")||844)+"px";
-  f.src="../nitfit/index.html?dev&"+(P.get("q")||"demo=1");wrap.append(f);await new Promise(r=>(f.onload=r));
-  const w=f.contentWindow,d=w.document;w.FRZ=(ms,i)=>{d.querySelector(".w7-c[data-i='"+i+"']").click();d.body.offsetWidth;d.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=ms})};w.addEventListener("error",e=>log("ERR "+e.message));
+  f.src="../nitfit/index.html?dev&"+(P.get("q")||"demo=1&tsec=1");wrap.append(f);await new Promise(r=>(f.onload=r));
+  const w=f.contentWindow,d=w.document;w.FRZ=(ms,i)=>{d.querySelector(".w7-c[data-i='"+i+"']").click();d.body.offsetWidth;d.getAnimations({subtree:true}).forEach(a=>{a.pause();a.currentTime=ms})};w.DOWN=()=>d.querySelector(".trp-hold").dispatchEvent(new w.PointerEvent("pointerdown",{bubbles:true,cancelable:true}));w.AT=ms=>{const t=w.performance.now()+ms;w.performance.now=()=>t};w.LATE=()=>{const f=w.setTimeout.bind(w);w.setTimeout=(g,m)=>m>4000?0:f(g,m)};w.HOLD=q=>{const b=d.querySelector(q),r=b.getBoundingClientRect();b.dispatchEvent(new w.PointerEvent("pointerdown",{bubbles:true,cancelable:true,clientX:r.left+20,clientY:r.top+10}));setTimeout(()=>b.dispatchEvent(new w.PointerEvent("pointerup",{bubbles:true,cancelable:true})),700)};w.addEventListener("error",e=>log("ERR "+e.message));
   for(let i=0;i<600&&!d.querySelector("#main .n4");i++)await zz(100);await zz(500);
   const y=d.createElement("style");y.textContent="::-webkit-scrollbar{display:none}";d.head.append(y);
   for(const st of steps.split(";")){const i=st.indexOf(":"),c=st.slice(0,i),v=st.slice(i+1);
@@ -17,13 +17,12 @@ async function run(steps){
 const A='eval:ACT.start({dataset:{day:"legsA"}});wait:700;eval:ACT.goEx({dataset:{i:"0"}});wait:500',W='eval:TAB="workout",PAGE=null,render();wait:500',
 X=(d,i)=>'eval:ACT.start({dataset:{day:"'+d+'"}});wait:700;eval:ACT.goEx({dataset:{i:"'+(i||0)+'"}});wait:600',H=';eval:ACT.iwHist({dataset:{i:"0"}});wait:900',
 SETS={
- // r60 pictures, second round: A = clear glass, B to F = the Trump card
- A:[X("legsA",0)+";load:1;eval:gMenu();wait:1400",X("chestA",1)+";load:1;eval:gMenu();wait:1400",X("legsA",0)+";load:1;eval:gList();wait:1400",X("legsA",0)+";load:1;eval:gPause();wait:1400"],
- B:[X("legsA",0)+";load:1;eval:tPage(1,'legs');wait:900",X("legsA",0)+";load:1;eval:tPage(2,'legs');wait:900",X("legsA",0)+";load:1;eval:tPage(3,'legs');wait:900",X("legsA",0)+";load:1;eval:tPage(3,'own');wait:900"],
- C:[X("chestA",0)+";load:1;eval:tPage(1,'chest');wait:900",X("backA",0)+";load:1;eval:tPage(2,'back');wait:900",X("chestA",0)+";load:1;eval:tPage(3,'chest',{m:'Custom'});wait:900",X("legsA",0)+";load:1;eval:tPage(1,'own',{left:1});wait:900"],
- D:[X("legsA",0)+";load:1;eval:tHold(3,0,4);wait:700",X("legsA",0)+";load:1;eval:tHold(3,1,15);wait:700",X("legsA",0)+";load:1;eval:tHold(3,2,28);wait:700",X("legsA",0)+";load:1;eval:tDust(3,.42);wait:1200"],
- E:[X("legsA",0)+";load:1;eval:tOn(3,'legs');wait:700",X("chestA",0)+";load:1;eval:tOn(3,'chest');wait:700",X("backA",0)+";load:1;eval:tOn(3,'back');wait:700",X("legsA",0)+";load:1;eval:tOn(3,'own');wait:700"],
- F:[X("legsA",0)+";load:1;eval:tHold(1,1,16);wait:700",X("legsA",0)+";load:1;eval:tHold(2,1,16);wait:700",X("legsA",0)+";load:1;eval:gPause(1);wait:1400",X("legsA",0)+";load:1;eval:gDel();wait:1400"],
+ // r60 on the real build: G glass, H Trump page and hold, I dust, words, lit workouts, J exercise pages, K day cards, L previews
+ G:[X("legsA",0)+";click:.iw-mn;wait:700",X("legsA",0)+";eval:ACT.iwList();wait:900",X("legsA",0)+";eval:askDeleteSet(0,1);wait:900",X("legsA",0)+";eval:ACT.iwPause();wait:900"],
+ G2:[X("backA",0)+";eval:ACT.iwList();wait:900;eval:HOLD('.iw-lr[data-i=\\'2\\']');wait:900",X("chestA",1)+";click:.iw-mn;wait:700",X("chestA",0)+";eval:ACT.iwPause();wait:900",X("chestA",0)+";click:.iw-row .ck;wait:900;eval:ACT.iwDropMenu();wait:600;eval:HOLD('.iw-row.drop .ck');wait:1300"],
+ H:[X("legsA",0)+";eval:ACT.iwTrump();wait:2500",X("chestA",0)+";eval:ACT.iwTrump();wait:1500;click:.trp-seg [data-m=custom];wait:1200",X("backA",0)+";eval:ACT.iwTrump();wait:1500;eval:DOWN(),AT(450);wait:2500",X("legsA",0)+";eval:ACT.iwTrump();wait:1500;eval:DOWN(),AT(930);wait:2500"],
+ I:[X("legsA",0)+";eval:ACT.iwTrump();wait:1500;eval:LATE();eval:DOWN(),AT(1000);wait:1500;eval:AT(900);wait:1500",X("legsA",0)+";eval:ACT.iwTrump();wait:1500;eval:LATE();eval:DOWN(),AT(1000);wait:1500;eval:AT(2600);wait:3500",X("chestA",0)+";eval:playTrumpCard(30),renderPage();wait:900",X("backA",0)+";eval:playTrumpCard(30),renderPage();wait:900"],
+ J:[X("legsA",0)+";click:.iw-row .ck;wait:1200",X("chestA",0)+";eval:ACT.warm();wait:1200",X("backA",0)+";scroll:330",X("legsA",1)+";wait:300"],
  // r50: s = open cards, t = one switch frozen at five moments (c = from, to), u = Home beside the cards
  s:[W,W+";click:.w7-c[data-i='1'];wait:900",W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900"],
  u:["wait:1200",W,W+";click:.w7-c[data-i='2'];wait:900",W+";click:.w7-c[data-i='3'];wait:900"],

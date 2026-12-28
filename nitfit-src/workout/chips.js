@@ -241,54 +241,40 @@ function shortAgoText(d) {
             : Math.floor(n / 365) + "y ago";
 }
 
+// All exercises: a picture, the name, the sets. Nothing else, he goes to the warm-up with a swipe
 ACT.iwList = () => {
   const s = activeSession();
   if (!s) return;
   const lab = ssLabels(s.items),
-    fixAll = fixDone(s, "f", BACK_FIX.length).every(Boolean);
-  const row = (i, img, name, sub, on, done) =>
-    '<button class="iw-lr' +
-    (on ? " on" : "") +
-    '" data-a="iwGo" data-i="' +
-    i +
-    '">' +
-    img +
-    '<span class="m"><b>' +
-    esc(name) +
-    "</b><span>" +
-    sub +
-    "</span></span>" +
-    (done ? '<span class="okc">' + ICON.tick + "</span>" : "") +
-    "</button>";
-  let h = row(-1, '<span class="iw-lt w">' + warmUpFigure() + "</span>", "Warm-up", PHASES.w.sub, openExercise === -1, phaseIsDone(s, "w"));
-  s.items.forEach((it, i) => {
-    const n = Object.keys(loggedByIdx(s, it.ex)).length;
-    h += row(
-      i,
-      '<img class="iw-lt" alt="" src="' + heroPicture(it.ex) + '">',
-      (getEx(it.ex) || {}).n || it.ex,
-      (lab[i] ? lab[i] + " · " : "") + n + " of " + it.n + " sets",
-      openExercise === i,
-      exDone(s, i)
+    left = s.items.filter((it, i) => !exDone(s, i)).length;
+  const row = (it, i) => {
+    const n = Object.keys(loggedByIdx(s, it.ex)).length,
+      done = exDone(s, i);
+    return (
+      '<button class="iw-lr' +
+      (openExercise === i ? " on" : "") +
+      (done ? " dn" : "") +
+      '" data-a="iwGo" data-i="' +
+      i +
+      '"><img class="iw-lt" alt="" src="' +
+      heroPicture(it.ex) +
+      '"><b>' +
+      esc((getEx(it.ex) || {}).n || it.ex) +
+      "</b>" +
+      (done
+        ? ICON.tick
+        : "<span>" + (lab[i] ? lab[i] + " · " : "") + (n ? n + " of " : "") + it.n + (it.n === 1 ? " set" : " sets") + "</span>") +
+      "</button>"
     );
-  });
-  h += row(
-    s.items.length,
-    '<span class="iw-lt w">' + coolDownFigure() + "</span>",
-    "Cool-down",
-    PHASES.c.sub,
-    openExercise === s.items.length,
-    phaseIsDone(s, "c")
-  );
+  };
   openSheet(
-    "Exercises",
-    s.name || "",
-    '<div class="iw-sheet">' +
-      h +
-      '<button class="iw-sb" data-a="addEx" style="margin-top:10px">' +
-      ICON.plus +
-      "Add Exercise</button></div>",
-    { ios: true, tall: true, name: "iwlist" }
+    "",
+    "",
+    '<div class="iw-lt8">' +
+      (left ? left + (left === 1 ? " exercise left" : " exercises left") : "All done") +
+      "</div>" +
+      s.items.map(row).join(""),
+    { ios: true, name: "iwlist" }
   );
 };
 

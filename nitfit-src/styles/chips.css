@@ -18,38 +18,6 @@
 .iw-lr.on {
   background: #2c2c2e;
 }
-.iw-lr .m {
-  flex: 1;
-  min-width: 0;
-}
-.iw-lr .m b {
-  display: block;
-  font-size: 17px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.iw-lr .m span {
-  display: block;
-  font-size: 13px;
-  color: rgba(235, 235, 245, 0.6);
-  margin-top: 2px;
-}
-.iw-lr .okc {
-  width: 24px;
-  height: 24px;
-  border-radius: 12px;
-  background: #fff;
-  color: #000;
-  display: grid;
-  place-items: center;
-}
-.iw-lr .okc svg {
-  width: 14px;
-  height: 14px;
-}
-
 /* hold an exercise in the list: it lights up and a small glass card opens next to it */
 .iw-lr {
   transition: background 0.2s;
