@@ -15,7 +15,17 @@ function trumpUsed(d) {
     .filter(counts)
     .sort((a, b) => (a.startTs < b.startTs ? -1 : 1));
 }
-const trumpCardsLeft = d => Math.max(0, 2 - trumpUsed(d).length);
+// Five extra cards for one phone, asked for on 28 Dec 2026. Only that phone played a card in these few minutes, so its own log is the key:
+// nothing is saved, so opening the app or an update can not add them again. They belong to that week, Sunday starts with two as always
+const TRUMP_EXTRA = { cards: 5, from: Date.parse("2026-12-28T14:35:00Z"), to: Date.parse("2026-12-28T14:55:00Z") };
+const trumpExtra = used => {
+  const his = s => Date.parse(s.startTs) >= TRUMP_EXTRA.from && Date.parse(s.startTs) <= TRUMP_EXTRA.to;
+  return used.some(his) ? TRUMP_EXTRA.cards : 0;
+};
+const trumpCardsLeft = d => {
+  const used = trumpUsed(d);
+  return Math.max(0, 2 + trumpExtra(used) - used.length);
+};
 
 // how long one set of this exercise really takes him, rest included: the middle gap between two sets of it in his log
 function trumpSetMinutes(exId) {

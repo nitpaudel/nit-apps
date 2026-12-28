@@ -84,7 +84,7 @@ body.trpon > :not(.trp) {
   font: 400 15px/20px var(--sans);
   color: rgba(255, 255, 255, 0.72);
 }
-/* the two cards of the week: a full one is still there */
+/* the cards of the week: a full one is still there */
 .trp-top p i {
   display: inline-block;
   box-sizing: border-box;
@@ -99,7 +99,7 @@ body.trpon > :not(.trp) {
   border-color: transparent;
   background: linear-gradient(200deg, color-mix(in srgb, var(--trump-a) 70%, #fff), var(--trump-b));
 }
-.trp-top p i + i {
+.trp-top p i:last-of-type {
   margin-right: 8px;
 }
 .trp-x {

@@ -142,7 +142,7 @@ function openTrumpPage() {
   const on = trumpOn(s),
     left = trumpCardsLeft(s.d),
     play = !on && left > 0,
-    used = on ? [] : trumpUsed(s.d),
+    used = on ? [] : trumpUsed(s.d).slice(-2), // the last two, if there were more
     el = document.createElement("div"),
     T = (trumpPage = {
       el,
@@ -176,7 +176,7 @@ function openTrumpPage() {
     (on
       ? "On for this workout"
       : left
-        ? '<i class="on"></i><i' + (left > 1 ? ' class="on"' : "") + "></i>" + left + " left this week"
+        ? '<i class="on"></i>'.repeat(left) + "<i></i>".repeat(Math.max(0, 2 - left)) + left + " left this week"
         : "Two new cards on Sunday") +
     '</p></div><div class="trp-stage"></div>' +
     (play

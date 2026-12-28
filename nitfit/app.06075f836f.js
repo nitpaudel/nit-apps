@@ -19089,7 +19089,15 @@ return Object.values(S.sessions)
 .filter(counts)
 .sort((a, b) => (a.startTs < b.startTs ? -1 : 1));
 }
-const trumpCardsLeft = d => Math.max(0, 2 - trumpUsed(d).length);
+const TRUMP_EXTRA = { cards: 5, from: Date.parse("2026-12-28T14:35:00Z"), to: Date.parse("2026-12-28T14:55:00Z") };
+const trumpExtra = used => {
+const his = s => Date.parse(s.startTs) >= TRUMP_EXTRA.from && Date.parse(s.startTs) <= TRUMP_EXTRA.to;
+return used.some(his) ? TRUMP_EXTRA.cards : 0;
+};
+const trumpCardsLeft = d => {
+const used = trumpUsed(d);
+return Math.max(0, 2 + trumpExtra(used) - used.length);
+};
 function trumpSetMinutes(exId) {
 const by = {},
 gaps = [];
@@ -20846,7 +20854,7 @@ if (!s || trumpPage) return;
 const on = trumpOn(s),
 left = trumpCardsLeft(s.d),
 play = !on && left > 0,
-used = on ? [] : trumpUsed(s.d),
+used = on ? [] : trumpUsed(s.d).slice(-2), // the last two, if there were more
 el = document.createElement("div"),
 T = (trumpPage = {
 el,
@@ -20880,7 +20888,7 @@ ICON.close +
 (on
 ? "On for this workout"
 : left
-? '<i class="on"></i><i' + (left > 1 ? ' class="on"' : "") + "></i>" + left + " left this week"
+? '<i class="on"></i>'.repeat(left) + "<i></i>".repeat(Math.max(0, 2 - left)) + left + " left this week"
 : "Two new cards on Sunday") +
 '</p></div><div class="trp-stage"></div>' +
 (play

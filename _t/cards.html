@@ -1,0 +1,38 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="margin:0;background:#222;overflow:hidden">
+<div id=wrap></div><pre id=o style="position:fixed;left:410px;top:0;color:#ff0;font:15px monospace;margin:8px;white-space:pre-wrap"></pre>
+<script>
+// Side branch only: the same real presses in two builds with a slowed down processor. ?b=<build folder>&x=<how many times slower>&w=<ms between opening the menu and the tap>
+const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n"),X=+(P.get("x")||4);
+(async()=>{
+  const f=document.createElement("iframe");f.style.cssText="border:0;width:393px;height:852px";f.src=(P.get("b")||"../nitfit/")+"index.html?dev&demo=1&tsec=3";wrap.append(f);await new Promise(r=>(f.onload=r));
+  const w=f.contentWindow,d=w.document,E=s=>w.eval(s),N=()=>w.performance.now();
+  w.addEventListener("error",e=>log("ERR "+e.message+" "+e.lineno));w.addEventListener("unhandledrejection",e=>log("REJ "+(e.reason&&e.reason.stack||e.reason)));
+  for(let i=0;i<600&&!d.querySelector("#main .n4");i++)await zz(100);await zz(300);
+  try{Object.defineProperty(w,"devicePixelRatio",{get:()=>3})}catch(e){}
+  try{
+    log(E("APP_VERSION")+", processor "+X+" times slower");
+    E('ACT.start({dataset:{day:"'+(P.get("d")||"chestA")+'"}})');await zz(1200);E('ACT.goEx({dataset:{i:"0"}})');await zz(4000);
+    // how many cards: his two workouts of today are written like on his phone, then card after card is played, each in a new workout
+    const mk=(min,day,ts)=>E("(()=>{const id='h"+min+"';S.sessions[id]={id,d:'"+(P.get("day")||"2026-12-28")+"',dayKey:'"+day+"',name:'x',startTs:'"+ts+"',endTs:'"+ts+"',items:itemsForDay('"+day+"',TODAY).slice(0,4).map(it=>Object.assign({},it,{trump:"+min+"}))}})()");
+    const n=()=>E("trumpCardsLeft(activeSession()?activeSession().d:TODAY)"),D=P.get("day")||"2026-12-28";
+    log("today is "+E("TODAY")+". A friend, nothing played: "+n());
+    E("window.__keep=JSON.stringify(S.sessions)");
+    mk(21,"chestA",D+"T12:00:00.000Z");mk(31,"backA",D+"T13:00:00.000Z");log("a friend who played two today: "+n());
+    E("delete S.sessions.h21;delete S.sessions.h31");
+    mk(20,"chestA",D+"T14:44:10.000Z");mk(30,"backA",D+"T14:47:00.000Z");log("his phone, both used: "+n());
+    log("his phone next Sunday: "+E("trumpCardsLeft('2027-01-03')")+", last week: "+E("trumpCardsLeft('2026-12-22')"));
+    const PE=(el,k)=>el.dispatchEvent(new w.PointerEvent(k,{bubbles:true,cancelable:true,pointerId:5,clientX:200,clientY:770}));
+    for(let r=0;r<(+(P.get("r")||6));r++){
+      if(!E("activeSession()")){E('ACT.start({dataset:{day:"'+["legsA","chestA","backA"][r%3]+'"}})');await zz(900)}
+      d.querySelector(".iw-mn").click();await zz(700);const m=d.querySelector("[data-a=iwTrump] em").innerText;d.querySelector("[data-a=iwTrump]").click();await zz(900);
+      const pips=d.querySelectorAll(".trp-top p i.on").length;let t="menu "+m+", page: "+d.querySelector(".trp-top p").innerText+", small cards "+pips;
+      const b=d.querySelector(".trp-hold");if(!b){log(t+", used: "+[...d.querySelectorAll(".trp-was p")].map(e=>e.innerText.replace("\n"," ")).join(" and "));if(P.get("stop"))break;E("ACT.trumpClose()");await zz(700);break}
+      if(P.get("stop")){log(t);break}
+      PE(b,"pointerdown");for(let i=0;i<200&&!E("trumpPage&&trumpPage.state=='done'");i++)await zz(100);PE(w,"pointerup");await zz(3800);
+      log(t+" > played, "+E("activeSession().items.length")+" exercises, left "+n());
+      d.querySelector(".tron").click();await zz(800);log("   the sign opens: "+d.querySelector(".trp-top p").innerText+(d.querySelector(".trp-hold")?", CAN HOLD":""));E("ACT.trumpClose()");await zz(700);
+      E("ACT.finish()");await zz(900);E("PAGE=null;pageStack=[];render()");await zz(300);
+    }
+  }catch(e){log("ERR "+e.stack)}
+  document.title="DONE"})();
+</script>
