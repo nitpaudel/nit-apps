@@ -29,6 +29,7 @@ async function phone(m){
       if(m[0]=="b"){w.dispatchEvent(new w.PointerEvent("pointerup"));let t=0;while(t<v[1]){E("__st(trumpPage,.02)");t+=.02}}
       await zz(900);
     }
+    E("trumpPage&&cancelAnimationFrame(trumpPage.raf)");
     log(m+" "+E("trumpPage?trumpPage.state+' '+trumpPage.hold.toFixed(2)+' '+trumpPage.after.toFixed(2)+' '+(trumpPage.cv&&trumpPage.cv.width):'closed'"));
   }catch(e){log("ERR "+m+" "+e.message)}
 }
