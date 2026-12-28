@@ -486,42 +486,42 @@ body.gapfix {
   top: 0;
   z-index: 40;
   pointer-events: none;
-  height: calc(var(--sat) + 38px);
+  height: calc(var(--sat) + 40px);
   opacity: 0;
   transition: opacity 0.35s ease;
   background: linear-gradient(
-    rgba(0, 0, 0, 0.92) 0,
-    rgba(0, 0, 0, 0.92) calc(var(--sat) - 20px),
-    rgba(0, 0, 0, 0.915) calc(var(--sat) - 15px),
-    rgba(0, 0, 0, 0.887) calc(var(--sat) - 10px),
-    rgba(0, 0, 0, 0.825) calc(var(--sat) - 6px),
-    rgba(0, 0, 0, 0.727) calc(var(--sat) - 1px),
-    rgba(0, 0, 0, 0.601) calc(var(--sat) + 4px),
-    rgba(0, 0, 0, 0.46) calc(var(--sat) + 9px),
-    rgba(0, 0, 0, 0.319) calc(var(--sat) + 14px),
-    rgba(0, 0, 0, 0.193) calc(var(--sat) + 19px),
-    rgba(0, 0, 0, 0.095) calc(var(--sat) + 24px),
-    rgba(0, 0, 0, 0.033) calc(var(--sat) + 28px),
-    rgba(0, 0, 0, 0.005) calc(var(--sat) + 33px),
-    transparent calc(var(--sat) + 38px)
+    rgba(0, 0, 0, 0.9) 0,
+    rgba(0, 0, 0, 0.9) calc(var(--sat) - 26px),
+    rgba(0, 0, 0, 0.882) calc(var(--sat) - 20px),
+    rgba(0, 0, 0, 0.833) calc(var(--sat) - 15px),
+    rgba(0, 0, 0, 0.759) calc(var(--sat) - 10px),
+    rgba(0, 0, 0, 0.667) calc(var(--sat) - 4px),
+    rgba(0, 0, 0, 0.561) calc(var(--sat) + 2px),
+    rgba(0, 0, 0, 0.45) calc(var(--sat) + 7px),
+    rgba(0, 0, 0, 0.339) calc(var(--sat) + 12px),
+    rgba(0, 0, 0, 0.233) calc(var(--sat) + 18px),
+    rgba(0, 0, 0, 0.141) calc(var(--sat) + 24px),
+    rgba(0, 0, 0, 0.067) calc(var(--sat) + 29px),
+    rgba(0, 0, 0, 0.018) calc(var(--sat) + 34px),
+    transparent calc(var(--sat) + 40px)
   );
 }
 html.n26 .topfade {
   background: linear-gradient(
-    rgba(0, 0, 0, 0.95) 0,
-    rgba(0, 0, 0, 0.95) calc(var(--sat) - 10px),
-    rgba(0, 0, 0, 0.945) calc(var(--sat) - 6px),
-    rgba(0, 0, 0, 0.916) calc(var(--sat) - 2px),
-    rgba(0, 0, 0, 0.852) calc(var(--sat) + 2px),
-    rgba(0, 0, 0, 0.751) calc(var(--sat) + 6px),
-    rgba(0, 0, 0, 0.621) calc(var(--sat) + 10px),
-    rgba(0, 0, 0, 0.475) calc(var(--sat) + 14px),
-    rgba(0, 0, 0, 0.329) calc(var(--sat) + 18px),
-    rgba(0, 0, 0, 0.199) calc(var(--sat) + 22px),
-    rgba(0, 0, 0, 0.098) calc(var(--sat) + 26px),
-    rgba(0, 0, 0, 0.034) calc(var(--sat) + 30px),
-    rgba(0, 0, 0, 0.005) calc(var(--sat) + 34px),
-    transparent calc(var(--sat) + 38px)
+    rgba(0, 0, 0, 0.94) 0,
+    rgba(0, 0, 0, 0.94) calc(var(--sat) - 24px),
+    rgba(0, 0, 0, 0.922) calc(var(--sat) - 19px),
+    rgba(0, 0, 0, 0.87) calc(var(--sat) - 13px),
+    rgba(0, 0, 0, 0.793) calc(var(--sat) - 8px),
+    rgba(0, 0, 0, 0.696) calc(var(--sat) - 3px),
+    rgba(0, 0, 0, 0.586) calc(var(--sat) + 3px),
+    rgba(0, 0, 0, 0.47) calc(var(--sat) + 8px),
+    rgba(0, 0, 0, 0.354) calc(var(--sat) + 13px),
+    rgba(0, 0, 0, 0.244) calc(var(--sat) + 19px),
+    rgba(0, 0, 0, 0.147) calc(var(--sat) + 24px),
+    rgba(0, 0, 0, 0.07) calc(var(--sat) + 29px),
+    rgba(0, 0, 0, 0.018) calc(var(--sat) + 35px),
+    transparent calc(var(--sat) + 40px)
   );
 }
 
