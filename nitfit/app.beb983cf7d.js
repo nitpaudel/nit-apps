@@ -19770,6 +19770,7 @@ const trumpPicture = src =>
 trumpPictures[src] ||
 new Promise(done => {
 const im = new Image();
+im.crossOrigin = "anonymous"; // the dots of the picture are read, so it must be allowed also on a test address
 im.onload = () =>
 im.decode
 ? im.decode().then(
@@ -21007,7 +21008,7 @@ if (T.hold < T.times.open * 0.55) sayTrump(T);
 else if (T.hold < T.times.at[N] - 0.05) {
 const next = trumpWalk(T.times, T.hold).w - i > 0.55 ? Math.min(N - 1, i + 1) : i,
 x = T.list[next] || q;
-sayTrump(T, (getEx(x.ex) || {}).name || "", x.n ? trumpCount(x.n, "set") : "Out today");
+sayTrump(T, (getEx(x.ex) || {}).n || "", x.n ? trumpCount(x.n, "set") : "Out today");
 } else sayTrump(T, "Your plan is closing", trumpKept(T));
 trumpSoundStep(T);
 if (T.hold >= TRUMP_HOLD) finishTrumpHold(T);

@@ -261,7 +261,7 @@ function trumpStep(T, dt) {
       // the name comes with the turn of the blade, a little before it stands still
       const next = trumpWalk(T.times, T.hold).w - i > 0.55 ? Math.min(N - 1, i + 1) : i,
         x = T.list[next] || q;
-      sayTrump(T, (getEx(x.ex) || {}).name || "", x.n ? trumpCount(x.n, "set") : "Out today");
+      sayTrump(T, (getEx(x.ex) || {}).n || "", x.n ? trumpCount(x.n, "set") : "Out today");
     } else sayTrump(T, "Your plan is closing", trumpKept(T));
     trumpSoundStep(T);
     if (T.hold >= TRUMP_HOLD) finishTrumpHold(T);

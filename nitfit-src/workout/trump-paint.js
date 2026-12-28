@@ -16,6 +16,7 @@ const trumpPicture = src =>
     trumpPictures[src] ||
     new Promise(done => {
       const im = new Image();
+      im.crossOrigin = "anonymous"; // the dots of the picture are read, so it must be allowed also on a test address
       im.onload = () =>
         im.decode
           ? im.decode().then(
