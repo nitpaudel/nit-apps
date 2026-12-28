@@ -223,7 +223,7 @@ const stillCard = d => {
     "Time sitting",
     hoursMinutesHtml(stillOf(r, d)),
     "",
-    '<div class="h-in">' + graphSvg(w, 176, groundOf(L, w, 176, "hsc2")) + "</div>" + dayTimes(L)
+    '<div class="h-in">' + graphSvg(w, CARD_PLOT.ruler, groundOf(L, w, CARD_PLOT.ruler, "hsc2")) + "</div>" + dayTimes(L)
   );
 };
 // the middle one of all his sits, so one long film doesn't move it

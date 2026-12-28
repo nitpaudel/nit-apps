@@ -235,7 +235,7 @@ const vo2Card = d => {
   const D = bandDay(d).day;
   if (D.vo2 == null) return "";
   const w = cardGraphWidth(),
-    h = 190,
+    h = 226,
     M = mountainPlan(D.vo2, w, h),
     key = [D.vo2, w, M.L].join();
   if (cardMountain[0] !== key) cardMountain = [key, mountain(D.vo2, M)];

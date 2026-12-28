@@ -6,6 +6,10 @@ const twoDigits = v => Math.round(v * 100) / 100;
 const healthWidth = () => Math.min(($("#main") && $("#main").clientWidth) || innerWidth, 600);
 const cardGraphWidth = () => healthWidth() - 72; // a card stands 20 from the edge and its graph 16 inside of it
 const pageGraphWidth = () => healthWidth() - 32;
+// A card on Summary has one of the two sizes of Home: 370 high, or 180 (SMALL_CARDS in summary.js). Two small ones and the gap between them are
+// as high as a big one. In a big one every graph starts at the same height and ends where what stands under it begins:
+const CARD_PLOT = { hours: 220, ruler: 208, words: 182 }; // hours (axisWords), a ruler with three times (threeTimes), a row of words
+const CARD_PICTURE = 144; // the round picture in a small card
 
 // a smooth line through points [x, y], from left to right. It never swings over or under a point, so a hill is as high as the number is
 function smoothLine(P, start) {

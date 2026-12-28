@@ -178,7 +178,7 @@ const zonesCard = d => {
     "Heart zones",
     hoursMinutesHtml(all),
     "in 7 days",
-    '<div class="h-in">' + graphSvg(w, 190, rock(V, w, 190).svg) + "</div>" + zoneWords(V)
+    '<div class="h-in">' + graphSvg(w, CARD_PLOT.words, rock(V, w, CARD_PLOT.words).svg) + "</div>" + zoneWords(V)
   );
 };
 const hardMinutes = r => r.day.zoneMin;

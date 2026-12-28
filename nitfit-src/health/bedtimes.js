@@ -323,7 +323,7 @@ const bedCard = d => {
     '<p class="h-two">Up at <b>' +
       hourClock(n.up).join(" ") +
       '</b></p><div class="h-right">' +
-      dayFace(n, Math.min(172, cardGraphWidth() - 152), "hbc", true) +
+      dayFace(n, CARD_PICTURE, "hbc", true) +
       "</div>"
   );
 };

@@ -19022,6 +19022,8 @@ const twoDigits = v => Math.round(v * 100) / 100;
 const healthWidth = () => Math.min(($("#main") && $("#main").clientWidth) || innerWidth, 600);
 const cardGraphWidth = () => healthWidth() - 72; // a card stands 20 from the edge and its graph 16 inside of it
 const pageGraphWidth = () => healthWidth() - 32;
+const CARD_PLOT = { hours: 220, ruler: 208, words: 182 }; // hours (axisWords), a ruler with three times (threeTimes), a row of words
+const CARD_PICTURE = 144; // the round picture in a small card
 function smoothLine(P, start) {
 const n = P.length;
 if (!n) return "";
@@ -19985,8 +19987,8 @@ return healthCard(
 hoursMinutesHtml(n.asleep),
 "",
 n.seg
-? '<div class="h-in">' + nightLine(n, w, 196, "hsc") + nightWords(n) + "</div>" + stageTimes(n.min)
-: sleepThreads("W", { w: w - 34, h: 190 }) + (n.min ? stageTimes(n.min) : "")
+? '<div class="h-in">' + nightLine(n, w, CARD_PLOT.words, "hsc") + "</div>" + stageTimes(n.min)
+: sleepThreads("W", { w: w - 34, h: CARD_PLOT.words }) + (n.min ? stageTimes(n.min) : "")
 );
 };
 function nightThread(n, x, w, y, id, i, calm) {
@@ -20442,7 +20444,7 @@ D.heartAvg,
 );
 if (!V) return "";
 const w = cardGraphWidth(),
-L = heartLine(V, 288, w, 210, "hhc", Object.assign({ n: 3, lines: DAY_LINES }, beatScale(V)));
+L = heartLine(V, 288, w, CARD_PLOT.hours, "hhc", Object.assign({ n: 3, lines: DAY_LINES }, beatScale(V)));
 return healthCard(
 "heart",
 "Heart rate",
@@ -20644,7 +20646,7 @@ return healthCard(
 "Steps",
 settingNumber(D.steps),
 "",
-V ? '<div class="h-in">' + stepsLine(V, cardGraphWidth(), 196) + axisWords(DAY_WORDS) + "</div>" : ""
+V ? '<div class="h-in">' + stepsLine(V, cardGraphWidth(), CARD_PLOT.hours) + axisWords(DAY_WORDS) + "</div>" : ""
 );
 };
 const stepsOf = r => r.day.steps;
@@ -21034,7 +21036,7 @@ hourClock(n.bed)[1],
 '<p class="h-two">Up at <b>' +
 hourClock(n.up).join(" ") +
 '</b></p><div class="h-right">' +
-dayFace(n, Math.min(172, cardGraphWidth() - 152), "hbc", true) +
+dayFace(n, CARD_PICTURE, "hbc", true) +
 "</div>"
 );
 };
@@ -21139,7 +21141,10 @@ return healthCard(
 "Nap",
 hoursMinutesHtml(napOf(r)),
 "",
-'<div class="h-in h-dip">' + graphSvg(w, 206, napField(w, 206, 34, napDepth(napOf(r)), "hnc", 16)) + napClocks(r.night) + "</div>"
+'<div class="h-in h-dip">' +
+graphSvg(w, CARD_PLOT.ruler, napField(w, CARD_PLOT.ruler, 34, napDepth(napOf(r)), "hnc", 16)) +
+napClocks(r.night) +
+"</div>"
 );
 };
 const napsIn = ds => {
@@ -21277,7 +21282,7 @@ return healthCard(
 "Energy",
 energyNow(r),
 "",
-'<p class="h-two">Highest <b>' + energyTop(r) + '</b></p><div class="h-right">' + bodyOf(292, energyNow(r)) + "</div>"
+'<p class="h-two">Highest <b>' + energyTop(r) + '</b></p><div class="h-right">' + bodyOf(322, energyNow(r)) + "</div>"
 );
 };
 const energyRow = (V, w) =>
@@ -21387,7 +21392,7 @@ const D = bandDay(d).day,
 V = D.stress;
 if (D.stressAvg == null) return "";
 const w = cardGraphWidth(),
-h = 170,
+h = CARD_PLOT.hours,
 P = V && stressPoints(V, w, 48);
 return healthCard(
 "stress",
@@ -21574,7 +21579,7 @@ return healthCard(
 "HRV",
 Math.round(v),
 "ms",
-u ? hrvDial(v, u, Math.min(300, cardGraphWidth() - 6), "hvc") : '<p class="h-two">A week more, then you see your usual</p>'
+u ? hrvDial(v, u, Math.min(318, cardGraphWidth()), "hvc") : '<p class="h-two">A week more, then you see your usual</p>'
 );
 };
 const overUnder = (P, w, h, y0, key, thick) => {
@@ -21747,7 +21752,7 @@ twoDigits(beat) +
 const restCard = d => {
 const v = bandValue(d, restOf);
 if (v == null) return "";
-return healthCard("rest", "Resting heart", Math.round(v), "bpm", '<div class="h-right">' + ripples(v, 158) + "</div>");
+return healthCard("rest", "Resting heart", Math.round(v), "bpm", '<div class="h-right">' + ripples(v, CARD_PICTURE) + "</div>");
 };
 function restRound(id, r) {
 const P = rangePieces(r),
@@ -21965,7 +21970,7 @@ return healthCard(
 "Breathing",
 v.toFixed(1),
 "a minute",
-'<div class="h-cloth">' + graphSvg(w, 216, clothOf(v, w, 216, 44)) + "</div>"
+'<div class="h-cloth">' + graphSvg(w, 262, clothOf(v, w, 262, 52)) + "</div>"
 );
 };
 const SHIFT_WORDS = ["", "Few", "Some", "Many"];
@@ -22260,7 +22265,7 @@ return healthCard(
 "Blood oxygen",
 Math.round(v),
 "%",
-'<div class="h-right">' + lungPicture(Math.round(v), 206, 178, "hoc") + "</div>"
+'<div class="h-right">' + lungPicture(Math.round(v), 178, 154, "hoc") + "</div>"
 );
 };
 const oxStops = (y, b) => [
@@ -22455,7 +22460,7 @@ return healthCard(
 "Skin temperature",
 heatText(v),
 "°C",
-'<div class="h-in">' + skinNight(nightHeat(d, w), w, 84) + axisWords(NOON_WORDS) + "</div>"
+'<div class="h-in">' + skinNight(nightHeat(d, w), w, 92) + axisWords(NOON_WORDS) + "</div>"
 );
 };
 addHealthPage("skin", {
@@ -22555,7 +22560,7 @@ settingNumber(D.kcal),
 "",
 (D.active != null ? '<p class="h-two"><b style="color:' + FIRE + '">' + settingNumber(D.active) + "</b> by moving</p>" : "") +
 '<div class="h-right">' +
-burnCoil(D.kcal, D.active, usualKcal(d), 158, "hcc") +
+burnCoil(D.kcal, D.active, usualKcal(d), CARD_PICTURE, "hcc") +
 "</div>"
 );
 };
@@ -22913,7 +22918,7 @@ return healthCard(
 "Time sitting",
 hoursMinutesHtml(stillOf(r, d)),
 "",
-'<div class="h-in">' + graphSvg(w, 176, groundOf(L, w, 176, "hsc2")) + "</div>" + dayTimes(L)
+'<div class="h-in">' + graphSvg(w, CARD_PLOT.ruler, groundOf(L, w, CARD_PLOT.ruler, "hsc2")) + "</div>" + dayTimes(L)
 );
 };
 const typicalSit = S => {
@@ -23169,7 +23174,7 @@ return healthCard(
 "Heart zones",
 hoursMinutesHtml(all),
 "in 7 days",
-'<div class="h-in">' + graphSvg(w, 190, rock(V, w, 190).svg) + "</div>" + zoneWords(V)
+'<div class="h-in">' + graphSvg(w, CARD_PLOT.words, rock(V, w, CARD_PLOT.words).svg) + "</div>" + zoneWords(V)
 );
 };
 const hardMinutes = r => r.day.zoneMin;
@@ -23289,7 +23294,8 @@ land +=
 twoDigits(k ? 0.85 - 0.62 * f : 1) +
 '"/>';
 }
-const wordY = s => c + s * (bank + (big ? 30 : 23)),
+const over = s => (s < 0 ? now > TOO_FAR : now < -TOO_FAR), // the stream ends in that bank: the word makes room for it on the card
+wordY = s => c + s * (bank + (big ? 30 : over(s) ? 46 : 23)),
 word = (s, t, on) =>
 '<text x="' + w + '" y="' + twoDigits(wordY(s) + 4.5) + '" class="h-tx h-bank' + (on ? " on" : "") + '">' + t + "</text>",
 hole = s => '<ellipse cx="' + (w - 30) + '" cy="' + twoDigits(wordY(s)) + '" rx="74" ry="22" fill="url(#' + key + 'h)"/>';
@@ -23384,7 +23390,7 @@ return healthCard(
 "Training balance",
 balanceWord(v),
 "",
-'<div class="h-in">' + graphSvg(w, 190, balanceStream(B.L, w, 190, "hsb")) + "</div>" + balanceTimes(B.ds)
+'<div class="h-in">' + graphSvg(w, CARD_PLOT.ruler, balanceStream(B.L, w, CARD_PLOT.ruler, "hsb")) + "</div>" + balanceTimes(B.ds)
 );
 };
 addHealthPage("load", {
@@ -23675,7 +23681,7 @@ const vo2Card = d => {
 const D = bandDay(d).day;
 if (D.vo2 == null) return "";
 const w = cardGraphWidth(),
-h = 190,
+h = 226,
 M = mountainPlan(D.vo2, w, h),
 key = [D.vo2, w, M.L].join();
 if (cardMountain[0] !== key) cardMountain = [key, mountain(D.vo2, M)];
@@ -24661,17 +24667,21 @@ const wosCard = d => {
 const x = workoutsOn(d)[0];
 if (!x) {
 if (!workoutsIn(daysBefore(shiftDay(d, 1), 35)).length) return "";
-return healthCard("wos", "Workouts", restWord(d), "", "").replace('class="h-n"', 'class="h-n h-none"');
+return healthCard("wos", "Workouts", restWord(d), "", '<div class="h-in h-calm"></div>', true).replace(
+'class="h-n"',
+'class="h-n h-none"'
+);
 }
 const W = x.w,
 w = cardGraphWidth(),
-h = 120,
+h = CARD_PLOT.ruler,
 V = workoutLine(W, 70),
 b = Math.max(...V) + 14,
 a = Math.min(Math.min(...V) - 10, b - 56), // a calm walk stays a calm line
 y = v => h - ((v - a) / (b - a)) * h,
 P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
-stops = kindStops(W.kind, y(Math.max(...V)), h);
+stops = kindStops(W.kind, y(Math.max(...V)), h),
+soft = softEnd("hwcm", w - 2.5, w, h, 44); // his heart is still high at the end: the light under it has no wall there
 return healthCard(
 "wos",
 "Workouts",
@@ -24684,9 +24694,12 @@ h,
 "<defs>" +
 upDownColour("hwcl", h, stops) +
 lightUnder("hwcf", h, [[h, kindColour(W.kind)]], Math.min(...P.map(p => p[1])), 0.5) +
+soft[0] +
 '</defs><path d="' +
 areaUnder(P, h) +
-'" fill="url(#hwcf)"/>' +
+'" fill="url(#hwcf)"' +
+soft[1] +
+"/>" +
 strokePath(smoothLine(P), "url(#hwcl)")
 ) +
 threeTimes(...[W.at, W.at + W.min / 2, W.at + W.min].map(minuteClock)) +
@@ -24942,9 +24955,9 @@ let y = 0;
 ids.forEach(id => {
 const h = (HEALTH_BOARD.high[id] = (healthCardOn(id) || {}).offsetHeight || HEALTH_BOARD.high[id] || 200);
 out[id] = { x: 0, y, w: W, h };
-y += h + 14;
+y += h + 10; // the gap of .h-tab
 });
-out.H = Math.max(0, y - 14);
+out.H = Math.max(0, y - 10);
 return out;
 },
 high: {},
@@ -25801,9 +25814,11 @@ healthRing("strain", strainOf(r), "Strain") +
 "</div>"
 );
 };
-const healthCard = (id, title, value, unit, body) =>
+const SMALL_CARDS = ["bed", "kcal", "rest", "ox", "skin"];
+const healthCard = (id, title, value, unit, body, small) =>
 '<a class="n4-card h-card h-c-' +
 id +
+(small || SMALL_CARDS.includes(id) ? " h-small" : "") +
 '" data-a="healthOpen" data-k="' +
 id +
 '"><b class="n4-ct">' +

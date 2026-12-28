@@ -62,7 +62,7 @@ const kcalCard = d => {
     "",
     (D.active != null ? '<p class="h-two"><b style="color:' + FIRE + '">' + settingNumber(D.active) + "</b> by moving</p>" : "") +
       '<div class="h-right">' +
-      burnCoil(D.kcal, D.active, usualKcal(d), 158, "hcc") +
+      burnCoil(D.kcal, D.active, usualKcal(d), CARD_PICTURE, "hcc") +
       "</div>"
   );
 };

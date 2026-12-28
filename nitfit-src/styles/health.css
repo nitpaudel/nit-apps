@@ -61,7 +61,7 @@
 .n4 .h-tab {
   position: relative;
   display: grid;
-  gap: 14px;
+  gap: 10px; /* as on Home */
   padding-bottom: 16px;
 }
 
@@ -74,7 +74,8 @@
 .n4 .n4-card.h-rings {
   display: flex;
   justify-content: space-between;
-  padding: 24px 20px 20px;
+  height: 180px;
+  padding: 28px 20px 0;
 }
 .n4 .n4-card.h-rings:active {
   transform: none;
@@ -189,7 +190,34 @@
 
 /* ---------- A card ---------- */
 .n4 .n4-card.h-card {
-  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  height: 370px;
+  padding: 12px 16px 14px;
+}
+.n4 .n4-card.h-card.h-small {
+  height: 180px;
+}
+/* what stands under the number begins at the bottom, so hours and words are at the same height on every card */
+.n4 .n4-card.h-card > .h-in {
+  margin-top: auto;
+}
+.n4 .n4-card.h-card > .h-in + .h-st {
+  margin-top: 20px;
+}
+/* the night lies in the middle of its day, so its threads have room beside the number */
+.n4 .n4-card.h-c-skin > .h-in {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: 14px;
+}
+/* no workout yet: the ground on which the line will stand */
+.n4 .h-in.h-calm {
+  height: 1.5px;
+  margin-bottom: 26px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, rgba(150, 110, 240, 0.7), rgba(150, 110, 240, 0.12));
 }
 /* a little of the graph's own light on the card, from below */
 .n4 .n4-card.h-card::before {
@@ -200,9 +228,11 @@
 }
 .n4 .n4-card.h-card > * {
   position: relative;
+  flex-shrink: 0;
 }
 .n4 .n4-card.h-card > .n4-chev {
   position: absolute;
+  top: 14px;
 }
 .h-c-sleep {
   --g: rgba(48, 92, 230, 0.24);
@@ -489,20 +519,12 @@
 }
 
 /* ---------- Cards with the graph beside the number ---------- */
-.n4 .n4-card.h-card:has(> .h-right) {
-  min-height: 190px;
-}
+/* in a small card every picture has its middle on the same spot */
 .n4 .n4-card.h-card > .h-right {
   position: absolute;
-  right: 42px;
-  top: 18px;
-}
-.n4 .n4-card.h-c-bed > .h-right {
-  right: 22px;
-  top: 32px;
-}
-.n4 .n4-card.h-card.h-c-bed {
-  min-height: 216px;
+  right: max(90px, calc(50% - 71px));
+  top: 90px;
+  transform: translate(50%, -50%);
 }
 .n4 .h-two {
   margin-top: 8px;
@@ -544,6 +566,9 @@
 .n4 .h-dial {
   position: relative;
   margin: 8px auto 0;
+}
+.n4 .n4-card.h-card > .h-dial {
+  margin-top: auto;
 }
 .n4 .h-dw {
   position: absolute;
@@ -587,13 +612,6 @@
 }
 .n4 .h-plot.h-close {
   margin-top: 6px;
-}
-.n4 .n4-card.h-c-ox > .h-right {
-  right: 12px;
-  top: 20px;
-}
-.n4 .n4-card.h-card.h-c-ox {
-  min-height: 216px;
 }
 /* the hand on the clock of a day, only while a finger is on it */
 .h-hand {
@@ -1284,11 +1302,7 @@ circle.h-spk {
   fill: #fff;
 }
 .n4 .n4-card.h-c-energy > .h-right {
-  right: 34px;
-  top: 18px;
-}
-.n4 .n4-card.h-card.h-c-energy {
-  min-height: 328px;
+  top: 185px;
 }
 /* a body of fine lines: a mask, with the light behind it */
 .h-body {
@@ -1337,7 +1351,7 @@ circle.h-spk {
   vector-effect: non-scaling-stroke;
 }
 .n4 .n4-card.h-c-breath > .h-cloth {
-  margin-top: -34px;
+  margin-top: auto;
 }
 .h-plot .h-cloth {
   margin-top: -52px;

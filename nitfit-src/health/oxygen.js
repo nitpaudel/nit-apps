@@ -201,7 +201,7 @@ const oxCard = d => {
     "Blood oxygen",
     Math.round(v),
     "%",
-    '<div class="h-right">' + lungPicture(Math.round(v), 206, 178, "hoc") + "</div>"
+    '<div class="h-right">' + lungPicture(Math.round(v), 178, 154, "hoc") + "</div>"
   );
 };
 

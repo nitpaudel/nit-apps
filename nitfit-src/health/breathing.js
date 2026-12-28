@@ -96,7 +96,7 @@ const breathCard = d => {
     "Breathing",
     v.toFixed(1),
     "a minute",
-    '<div class="h-cloth">' + graphSvg(w, 216, clothOf(v, w, 216, 44)) + "</div>"
+    '<div class="h-cloth">' + graphSvg(w, 262, clothOf(v, w, 262, 52)) + "</div>"
   );
 };
 const SHIFT_WORDS = ["", "Few", "Some", "Many"];

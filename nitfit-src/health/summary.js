@@ -29,9 +29,11 @@ const ringsCard = d => {
 };
 
 // ---------- A card ----------
-const healthCard = (id, title, value, unit, body) =>
+const SMALL_CARDS = ["bed", "kcal", "rest", "ox", "skin"];
+const healthCard = (id, title, value, unit, body, small) =>
   '<a class="n4-card h-card h-c-' +
   id +
+  (small || SMALL_CARDS.includes(id) ? " h-small" : "") +
   '" data-a="healthOpen" data-k="' +
   id +
   '"><b class="n4-ct">' +

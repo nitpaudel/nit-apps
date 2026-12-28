@@ -44,7 +44,7 @@ const stressCard = d => {
     V = D.stress;
   if (D.stressAvg == null) return "";
   const w = cardGraphWidth(),
-    h = 170,
+    h = CARD_PLOT.hours,
     P = V && stressPoints(V, w, 48);
   return healthCard(
     "stress",

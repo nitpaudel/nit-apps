@@ -115,7 +115,7 @@ const hrvCard = d => {
     "HRV",
     Math.round(v),
     "ms",
-    u ? hrvDial(v, u, Math.min(300, cardGraphWidth() - 6), "hvc") : '<p class="h-two">A week more, then you see your usual</p>'
+    u ? hrvDial(v, u, Math.min(318, cardGraphWidth()), "hvc") : '<p class="h-two">A week more, then you see your usual</p>'
   );
 };
 // a line over and under his usual: green light over it, violet under it. y0: the height of his usual

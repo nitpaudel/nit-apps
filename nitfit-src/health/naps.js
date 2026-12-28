@@ -67,7 +67,10 @@ const napCard = d => {
     "Nap",
     hoursMinutesHtml(napOf(r)),
     "",
-    '<div class="h-in h-dip">' + graphSvg(w, 206, napField(w, 206, 34, napDepth(napOf(r)), "hnc", 16)) + napClocks(r.night) + "</div>"
+    '<div class="h-in h-dip">' +
+      graphSvg(w, CARD_PLOT.ruler, napField(w, CARD_PLOT.ruler, 34, napDepth(napOf(r)), "hnc", 16)) +
+      napClocks(r.night) +
+      "</div>"
   );
 };
 // the naps of some days: how many, and how long together

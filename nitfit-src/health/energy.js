@@ -39,7 +39,7 @@ const energyCard = d => {
     "Energy",
     energyNow(r),
     "",
-    '<p class="h-two">Highest <b>' + energyTop(r) + '</b></p><div class="h-right">' + bodyOf(292, energyNow(r)) + "</div>"
+    '<p class="h-two">Highest <b>' + energyTop(r) + '</b></p><div class="h-right">' + bodyOf(322, energyNow(r)) + "</div>"
   );
 };
 // the day as a row of short lines, one for every half hour, each in the colour of its energy. The hours to come are dark

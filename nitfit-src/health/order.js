@@ -90,9 +90,9 @@ const HEALTH_BOARD = {
     ids.forEach(id => {
       const h = (HEALTH_BOARD.high[id] = (healthCardOn(id) || {}).offsetHeight || HEALTH_BOARD.high[id] || 200);
       out[id] = { x: 0, y, w: W, h };
-      y += h + 14;
+      y += h + 10; // the gap of .h-tab
     });
-    out.H = Math.max(0, y - 14);
+    out.H = Math.max(0, y - 10);
     return out;
   },
   high: {},

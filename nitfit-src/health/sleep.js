@@ -104,8 +104,8 @@ const sleepCard = d => {
     hoursMinutesHtml(n.asleep),
     "",
     n.seg
-      ? '<div class="h-in">' + nightLine(n, w, 196, "hsc") + nightWords(n) + "</div>" + stageTimes(n.min)
-      : sleepThreads("W", { w: w - 34, h: 190 }) + (n.min ? stageTimes(n.min) : "")
+      ? '<div class="h-in">' + nightLine(n, w, CARD_PLOT.words, "hsc") + "</div>" + stageTimes(n.min)
+      : sleepThreads("W", { w: w - 34, h: CARD_PLOT.words }) + (n.min ? stageTimes(n.min) : "")
   );
 };
 

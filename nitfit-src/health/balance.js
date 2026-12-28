@@ -54,7 +54,8 @@ function balanceStream(L, w, h, key) {
         twoDigits(k ? 0.85 - 0.62 * f : 1) +
         '"/>';
     }
-  const wordY = s => c + s * (bank + (big ? 30 : 23)),
+  const over = s => (s < 0 ? now > TOO_FAR : now < -TOO_FAR), // the stream ends in that bank: the word makes room for it on the card
+    wordY = s => c + s * (bank + (big ? 30 : over(s) ? 46 : 23)),
     word = (s, t, on) =>
       '<text x="' + w + '" y="' + twoDigits(wordY(s) + 4.5) + '" class="h-tx h-bank' + (on ? " on" : "") + '">' + t + "</text>",
     hole = s => '<ellipse cx="' + (w - 30) + '" cy="' + twoDigits(wordY(s)) + '" rx="74" ry="22" fill="url(#' + key + 'h)"/>';
@@ -150,7 +151,7 @@ const balanceCard = d => {
     "Training balance",
     balanceWord(v),
     "",
-    '<div class="h-in">' + graphSvg(w, 190, balanceStream(B.L, w, 190, "hsb")) + "</div>" + balanceTimes(B.ds)
+    '<div class="h-in">' + graphSvg(w, CARD_PLOT.ruler, balanceStream(B.L, w, CARD_PLOT.ruler, "hsb")) + "</div>" + balanceTimes(B.ds)
   );
 };
 addHealthPage("load", {

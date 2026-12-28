@@ -366,17 +366,21 @@ const wosCard = d => {
   const x = workoutsOn(d)[0];
   if (!x) {
     if (!workoutsIn(daysBefore(shiftDay(d, 1), 35)).length) return "";
-    return healthCard("wos", "Workouts", restWord(d), "", "").replace('class="h-n"', 'class="h-n h-none"');
+    return healthCard("wos", "Workouts", restWord(d), "", '<div class="h-in h-calm"></div>', true).replace(
+      'class="h-n"',
+      'class="h-n h-none"'
+    );
   }
   const W = x.w,
     w = cardGraphWidth(),
-    h = 120,
+    h = CARD_PLOT.ruler,
     V = workoutLine(W, 70),
     b = Math.max(...V) + 14,
     a = Math.min(Math.min(...V) - 10, b - 56), // a calm walk stays a calm line
     y = v => h - ((v - a) / (b - a)) * h,
     P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
-    stops = kindStops(W.kind, y(Math.max(...V)), h);
+    stops = kindStops(W.kind, y(Math.max(...V)), h),
+    soft = softEnd("hwcm", w - 2.5, w, h, 44); // his heart is still high at the end: the light under it has no wall there
   return healthCard(
     "wos",
     "Workouts",
@@ -389,9 +393,12 @@ const wosCard = d => {
         "<defs>" +
           upDownColour("hwcl", h, stops) +
           lightUnder("hwcf", h, [[h, kindColour(W.kind)]], Math.min(...P.map(p => p[1])), 0.5) +
+          soft[0] +
           '</defs><path d="' +
           areaUnder(P, h) +
-          '" fill="url(#hwcf)"/>' +
+          '" fill="url(#hwcf)"' +
+          soft[1] +
+          "/>" +
           strokePath(smoothLine(P), "url(#hwcl)")
       ) +
       threeTimes(...[W.at, W.at + W.min / 2, W.at + W.min].map(minuteClock)) +

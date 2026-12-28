@@ -131,7 +131,7 @@ const heartCard = d => {
     );
   if (!V) return "";
   const w = cardGraphWidth(),
-    L = heartLine(V, 288, w, 210, "hhc", Object.assign({ n: 3, lines: DAY_LINES }, beatScale(V)));
+    L = heartLine(V, 288, w, CARD_PLOT.hours, "hhc", Object.assign({ n: 3, lines: DAY_LINES }, beatScale(V)));
   return healthCard(
     "heart",
     "Heart rate",

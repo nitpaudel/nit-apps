@@ -20,7 +20,7 @@ function ripples(bpm, size) {
 const restCard = d => {
   const v = bandValue(d, restOf);
   if (v == null) return "";
-  return healthCard("rest", "Resting heart", Math.round(v), "bpm", '<div class="h-right">' + ripples(v, 158) + "</div>");
+  return healthCard("rest", "Resting heart", Math.round(v), "bpm", '<div class="h-right">' + ripples(v, CARD_PICTURE) + "</div>");
 };
 // a range is one round line: further out is a quicker heart, the thin circle is the middle of all days
 function restRound(id, r) {
