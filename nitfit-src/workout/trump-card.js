@@ -159,6 +159,7 @@ function openTrumpPage() {
       up: 0,
       after: 0,
       clock: 0,
+      idle: 0,
       state: "rest",
       turn: trumpNewTurn(),
     }),
@@ -617,6 +618,8 @@ function trumpFrame(T, now) {
   T.last = now;
   if (T.painter && T.state !== "done") watchTrumpSpeed(T, ms);
   trumpStep(T, now, Math.min(ms, 50) / 1000);
+  // while he only looks, what is still missing for the hold gets ready, a little at a time
+  if (T.painter && T.state === "rest" && !T.turn.held && ++T.idle % 5 === 0) T.painter.more();
   if (trumpPage === T && T.painter) drawTrump(T);
 }
 // Speed before sharpness: a phone that can not keep up gets fewer dots, at once. If fewer dots do not help (the iPhone's low power mode

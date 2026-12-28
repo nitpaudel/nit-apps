@@ -426,10 +426,7 @@ function trumpGlassPainter(cv, body) {
   }
   return {
     canvas: cv,
-    paint: (S, clock) => {
-      if (soon.length) soon.shift()();
-      paint(S, clock);
-    },
+    paint,
     cast,
     colours: c => (col = c),
     jobs: [

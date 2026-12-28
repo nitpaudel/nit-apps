@@ -19400,8 +19400,9 @@ S = trumpStep01,
 E = trumpEase,
 L = TRUMP_LINGER,
 bk = m.back == null ? 1 : m.back,
-fall = i => (bk >= 1 ? 1 : 1 - E(0, 0.72, 1 - bk - (0.28 * (N - 1 - i)) / Math.max(1, N - 1))),
-all = bk >= 1 ? 1 : 1 - E(0, 0.92, 1 - bk),
+shut = x => 0.4 * trumpQuick(0, 1, x) + 0.6 * E(0, 1, x), // it moves in the very first picture
+fall = i => (bk >= 1 ? 1 : 1 - shut((1 - bk - (0.24 * (N - 1 - i)) / Math.max(1, N - 1)) / 0.7)),
+all = bk >= 1 ? 1 : 1 - shut((1 - bk) / 0.92),
 { w, p } = trumpWalk(T, t),
 eo = (0.45 * trumpQuick(0, o, t) + 0.55 * E(0, o, t)) * all,
 ec = E(hold - 1.6 * c, hold + 0.05, t + Math.max(0, after)) * all,
@@ -20151,10 +20152,7 @@ dustOf({ pos: [0, 0, 0], rm: [1, 0, 0, 0, 1, 0, 0, 0, 1], scale: 1, gone: 0, a: 
 }
 return {
 canvas: cv,
-paint: (S, clock) => {
-if (soon.length) soon.shift()();
-paint(S, clock);
-},
+paint,
 cast,
 colours: c => (col = c),
 jobs: [
@@ -20850,6 +20848,7 @@ back: 1,
 up: 0,
 after: 0,
 clock: 0,
+idle: 0,
 state: "rest",
 turn: trumpNewTurn(),
 }),
@@ -21276,6 +21275,7 @@ const ms = now - T.last;
 T.last = now;
 if (T.painter && T.state !== "done") watchTrumpSpeed(T, ms);
 trumpStep(T, now, Math.min(ms, 50) / 1000);
+if (T.painter && T.state === "rest" && !T.turn.held && ++T.idle % 5 === 0) T.painter.more();
 if (trumpPage === T && T.painter) drawTrump(T);
 }
 function watchTrumpSpeed(T, ms) {

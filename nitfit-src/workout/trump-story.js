@@ -221,8 +221,9 @@ function trumpScene(cast, T, view, m) {
     L = TRUMP_LINGER,
     bk = m.back == null ? 1 : m.back,
     // the blades fall shut one after the other, from the right to the left
-    fall = i => (bk >= 1 ? 1 : 1 - E(0, 0.72, 1 - bk - (0.28 * (N - 1 - i)) / Math.max(1, N - 1))),
-    all = bk >= 1 ? 1 : 1 - E(0, 0.92, 1 - bk),
+    shut = x => 0.4 * trumpQuick(0, 1, x) + 0.6 * E(0, 1, x), // it moves in the very first picture
+    fall = i => (bk >= 1 ? 1 : 1 - shut((1 - bk - (0.24 * (N - 1 - i)) / Math.max(1, N - 1)) / 0.7)),
+    all = bk >= 1 ? 1 : 1 - shut((1 - bk) / 0.92),
     { w, p } = trumpWalk(T, t),
     eo = (0.45 * trumpQuick(0, o, t) + 0.55 * E(0, o, t)) * all,
     ec = E(hold - 1.6 * c, hold + 0.05, t + Math.max(0, after)) * all,
