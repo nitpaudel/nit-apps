@@ -46,13 +46,13 @@
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   background: var(--chip);
-  border-radius: 12px;
+  border-radius: 21px;
   padding: 3px;
   margin-top: 10px;
 }
 .tg button {
   height: 36px;
-  border-radius: 9px;
+  border-radius: 18px;
   font-size: 15px;
   font-weight: 500;
   color: var(--text2);

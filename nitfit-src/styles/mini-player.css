@@ -18,12 +18,6 @@
     left 0.5s var(--fsp),
     width 0.5s var(--fsp) !important;
 }
-#mini.trump {
-  box-shadow:
-    inset 0 0 0 1.5px color-mix(in srgb, var(--trump-b) 78%, var(--trump-a)),
-    inset 0 0 14px color-mix(in srgb, var(--trump-b) 46%, transparent),
-    0 0 18px color-mix(in srgb, var(--trump-b) 34%, transparent) !important;
-}
 #mini .clock {
   font-size: 17px;
   font-weight: 500;
@@ -72,6 +66,13 @@ body.hasmini #mini {
   border-radius: 26px !important;
   padding: 0 4px !important;
   bottom: calc(var(--tbB) + 70px) !important;
+}
+/* the Trump card is on: the same light as around the workout page */
+body.hasmini #mini.trump {
+  box-shadow:
+    inset 0 0 0 1.5px color-mix(in srgb, var(--trump-b) 78%, var(--trump-a)),
+    inset 0 0 14px color-mix(in srgb, var(--trump-b) 46%, transparent),
+    0 0 18px color-mix(in srgb, var(--trump-b) 34%, transparent) !important;
 }
 body.hasmini #mini .m19 {
   flex: 1;

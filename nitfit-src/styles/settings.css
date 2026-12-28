@@ -599,35 +599,8 @@
 }
 
 .n4 .n4-wseg {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
   margin: 8px 16px 0;
-  height: 36px;
-  padding: 2px;
-  border-radius: 10px;
   background: rgba(118, 118, 128, 0.24);
-}
-.n4 .n4-wseg i {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  bottom: 2px;
-  width: calc((100% - 4px) / 4);
-  border-radius: 8px;
-  background: #636366;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
-  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.n4 .n4-wseg button {
-  position: relative;
-  z-index: 1;
-  font: 500 15px/1 var(--t);
-  color: #fff;
-  text-align: center;
-}
-.n4 .n4-wseg button.n4-on {
-  font-weight: 600;
 }
 
 /* the Fitbit page */

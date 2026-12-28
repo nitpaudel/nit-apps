@@ -654,9 +654,6 @@ span.iw-ring {
   height: 18px;
   flex: none;
 }
-.iw-add.wm {
-  transition: background-color 0.3s;
-}
 .iw-add.wm::before {
   content: "";
   position: absolute;
@@ -668,8 +665,9 @@ span.iw-ring {
   background: var(--sep);
   transform: scaleX(0.5);
 }
-.iw-add.wm.on {
-  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--work) 16%, transparent) 60%);
+/* open: the flame is filled in */
+.iw-add.wm.on svg {
+  fill: currentColor;
 }
 .iw-add:active {
   opacity: 0.6;

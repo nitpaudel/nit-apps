@@ -19,6 +19,7 @@ X=(d,i)=>'eval:ACT.start({dataset:{day:"'+d+'"}});wait:700;eval:ACT.goEx({datase
 SETS={
  // r60 on the real build: G glass, H Trump page and hold, I dust, words, lit workouts, J exercise pages, K day cards, L previews
  // r61: N rows and warm-up, O menu, notes, settings, P times and wheel, Q mini player, rest day, S scrolled tops
+ R:[X("chestA",0)+";eval:playTrumpCard(30),renderPage();wait:300;eval:ACT.minimize();wait:1500;eval:TAB='workout',PAGE=null,render();wait:900",W+";eval:ACT.newExForm();wait:900",'eval:openPage({kind:"n4wlog"});wait:900',X("chestA",0)+";click:[data-a=warm];wait:1200;scroll:120"],
  N:[X("legsA",0)+";wait:300",X("chestA",0)+";click:[data-a=warm];wait:900",X("legsA",0)+";eval:openExercise=-1,renderPage();wait:700",X("backA",0)+";eval:openExercise=-1,renderPage();wait:700",X("chestA",0)+";eval:openExercise=-1,renderPage();wait:700"],
  O:[X("chestA",0)+";click:.iw-mn;wait:700;eval:MENU()",X("legsA",0)+";eval:playTrumpCard(30),renderPage();wait:600;click:.iw-mn;wait:900",X("legsA",0)+";eval:ACT.iwNoteSet({dataset:{i:'0'}});wait:900",X("legsA",0)+";eval:ACT.iwNoteSet({dataset:{i:'0'}});wait:900;eval:KB(320)",X("legsA",0)+";eval:ACT.iwSettings();wait:900"],
  P:[X("legsA",0)+";eval:ACT.iwTrump();wait:1500",X("chestA",0)+";eval:ACT.iwTrump();wait:1500;click:.trp-seg [data-m=custom];wait:1200",X("backA",0)+";eval:ACT.iwTrump();wait:1500;click:.trp-seg [data-m=custom];wait:900;eval:document.querySelector('.trp-sc').scrollTop=15*34+14;wait:200",X("chestA",0)+";eval:playTrumpCard(30),renderPage();wait:900"],

@@ -5,6 +5,7 @@
   border-radius: 22px;
   display: grid;
   place-items: center;
+  touch-action: none; /* press, slide down the menu, let go */
 }
 .iw-mn svg {
   width: 22px;

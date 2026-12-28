@@ -179,6 +179,7 @@ function renderPage(keepScroll) {
   drawMiniPlayer();
   if (PAGE) {
     bindPlainSwitch(pg);
+    $$(".gsw", pg).forEach(b => placeThumb(b, null, true));
     runRings(pg);
     watchScrollEdge(pg);
     if (keepScroll) pg.scrollTop = y;

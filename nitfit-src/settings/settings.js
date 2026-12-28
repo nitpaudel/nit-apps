@@ -82,8 +82,7 @@ PAGE_VIEWS.n4set = () => {
     settingsRow("Apple Health", c.conn.apple ? "Connected" : "", "n4conn", {
       attr: ' data-k="apple"',
       right: c.conn.apple ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
-    }) +
-      (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
+    }) + (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
     "Connections",
     "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
   );
@@ -734,13 +733,11 @@ PAGE_VIEWS.n4wlog = () => {
   let h = settingsGroup(gen.map(row).join(""), "During a set", "These change how sets fill in and move while you train.");
   h += settingsGroup(disp.map(row).join(""), "Screen");
   h +=
-    '<p class="n4-sgh">Rest chime</p><div class="n4-wseg"><i style="transform:translateX(' +
-    i * 100 +
-    '%)"></i>' +
-    lv
-      .map((x, k) => '<button data-a="setVol" data-v="' + x[0] + '" class="' + (k === i ? "n4-on" : "") + '">' + x[1] + "</button>")
-      .join("") +
-    "</div>" +
+    '<p class="n4-sgh">Rest chime</p>' +
+    glideSwitchHtml(
+      "n4-wseg",
+      lv.map((x, k) => '<button data-a="setVol" data-v="' + x[0] + '" class="' + (k === i ? "on" : "") + '">' + x[1] + "</button>").join("")
+    ) +
     '<p class="n4-sgf">Plays when the rest timer ends.</p>';
   return settingsPage("n4wlog", "Workout logging", h);
 };
@@ -770,7 +767,7 @@ ACT.setTog = el => {
 ACT.setVol = el => {
   addEvent("settings.upserted", { vol: +el.dataset.v });
   if (+el.dataset.v) beep();
-  renderPage(true);
+  placeThumb(el.closest(".gsw"), el);
 };
 
 // ---------- First time: which muscles do you want to track? ----------
