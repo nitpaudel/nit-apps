@@ -334,7 +334,13 @@ function graphPageBody(k) {
   const canAvg = !!r.avg && (cfg.avgRanges || []).indexOf(st.r) >= 0;
   if (!canAvg) st.avg = false;
   if (st.avg || st.pick == null || !canGlide(r) || !r.bars[st.pick]) st.pick = null;
-  let h = '<div class="n4-hd' + (st.pick != null ? " n4-pick" : "") + '">' + graphHead(cfg, r, st.pick, st.avg) + "</div>";
+  let h =
+    (cfg.top ? cfg.top(st.r) : "") +
+    '<div class="n4-hd' +
+    (st.pick != null ? " n4-pick" : "") +
+    '">' +
+    graphHead(cfg, r, st.pick, st.avg) +
+    "</div>";
   h += '<div id="n4viz">' + (r.kind === "html" ? r.html : barGraph(r, st.avg, st.pick)) + "</div>";
   h +=
     '<div id="n4pill">' +
@@ -563,9 +569,10 @@ function homePageHtml(k) {
         return Math.floor(m / 60) + "h " + (m % 60) + "m";
       },
       "No sleep yet",
-      "Link your Fitbit in Settings, under More apps to connect. After that every night fills in here by itself."
+      "Once your band is linked, every night fills in here by itself."
     );
   if (k.startsWith("n4h_")) buildExercisePage(k);
+  if (k.startsWith("n4b_") && HOME_PAGES[k]) fillBandPage(k); // the pages of the Health tab (health/)
   syncDayRecords();
   return colorPage(k, homePageUntoned(k));
 }

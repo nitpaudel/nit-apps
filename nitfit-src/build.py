@@ -29,6 +29,11 @@ SCRIPTS = [
     "workout/sets.js", "workout/targets.js", "workout/exercise-picker.js", "workout/warm-up.js", "workout/chips.js", "workout/strength.js",
     "workout/exercise-page.js", "workout/pause-screen.js", "workout/mini-player.js", "workout/history-stack.js", "workout/finish.js",
     "workout/workout-page.js",
+    "health/example-band.js", "health/band.js", "health/drawing.js", "health/sleep.js", "health/heart.js", "health/steps.js",
+    "health/bedtimes.js", "health/naps.js", "health/energy.js", "health/stress.js", "health/hrv.js", "health/resting.js", "health/breathing.js", "health/oxygen.js",
+    "health/skin.js", "health/calories.js", "health/still.js", "health/zones.js", "health/balance.js", "health/fitness.js", "health/recovery.js",
+    "health/strain.js", "health/workouts.js",
+    "health/order.js", "health/glance.js", "health/menu.js", "health/summary.js",
     "app/boot.js",
 ]
 # Where two rules are equally strong the later file wins, so the order matters here too.
@@ -37,7 +42,7 @@ STYLES = [
         "colors", "base", "sheets", "number-pad", "tab-bar", "inside-pages", "graphs", "dashboard", "score-page", "weigh-in", "calendars",
         "settings", "targets", "workout-tab", "exercise-picker", "start-countdown", "exercise-screen", "chips", "history-stack",
         "exercise-page", "day-preview", "finish", "mini-player", "workout-page", "pause-screen", "weigh-in-sky", "more-cards", "card-list",
-        "edit-mode", "pause-and-goal",
+        "edit-mode", "pause-and-goal", "health",
     )
 ]
 FONTS = [("NF Title", 800, "unbounded-800.woff2")]   # the title of the page that asks to open the app from its icon

@@ -3,6 +3,15 @@
 .tpark {
   display: none;
 }
+/* a phone that can keeps a tab he left as it stood: worked out, only not drawn. Coming back to it costs far less */
+@supports (content-visibility: hidden) {
+  .scr.tpark {
+    display: block;
+    content-visibility: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
 
 .tm {
   display: flex;
@@ -472,10 +481,6 @@ body.tsmall #tabs {
   box-shadow: var(--glrim), var(--glshadow) !important;
 }
 #tabs [data-tab="dashboard"] .tic svg {
-  width: 27px;
-  height: 27px;
-}
-#tabs [data-tab="levels"] .tic svg {
   width: 27px;
   height: 27px;
 }

@@ -58,8 +58,7 @@ function paneShow(t) {
   if (p.__y != null) p.scrollTop = p.__y;
   return p;
 }
-const paneHTML = t => (t === "dashboard" ? dashboardHtml() : t === "workout" ? workoutTabHtml() : progressTabHtml());
-const progressTabHtml = () => '<div class="n4"></div>'; // the Progress tab stays in the bar, its page is empty until the new design is picked
+const paneHTML = t => (t === "dashboard" ? dashboardHtml() : t === "workout" ? workoutTabHtml() : healthTabHtml());
 function paneFill(p, t) {
   p.innerHTML = paneHTML(t);
   p.dataset.tab = t;
@@ -77,6 +76,7 @@ function paneWarm() {
     }
     const t = ["workout", "levels", "dashboard"].find(x => x !== TAB && !paneIsFresh(tabPanes[x]) && !(tabPanes[x] || {}).__bad);
     if (!t) return;
+    if (t === "levels" && readyHealth()) return void (paneWarmTimer = setTimeout(go, 120));
     const now = TAB,
       cur = $("#main"),
       p = paneFor(t);
@@ -199,7 +199,7 @@ function renderPage(keepScroll) {
 
 // going back to a tab nothing has changed on shows it as it stood, not a new drawing of it (that was the heavy "back": every ring and
 // bar rose again, and all the other tabs were built again too). Only after pages that just show things; settings, plans and the like draw it new.
-const LOOK_ONLY_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|m_\w+|h_.+)$|^w(log|sum)$/;
+const LOOK_ONLY_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|m_\w+|b_\w+|h_.+)$|^w(log|sum)$/;
 let homeStillSame = true;
 const homeUnchanged = () => {
   const ok = homeStillSame && paneIsFresh($("#main")) && $("#main").dataset.tab === TAB;
@@ -332,7 +332,7 @@ function updateScrollEdge(el) {
 // Why it works this way: a list that is thrown away and built again blinks. New <img> tags stay empty until their picture is unpacked again, so for a moment all of them were black at once. Now the list is only put aside when you
 // open something from it and put back as it was, at the same spot, with its pictures. While your finger pulls a page away, that same
 // list stands under it. If something was logged in between, the page is drawn new, as before.
-const KEPT_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|steps|sleep|m_\w+|h_.+)$|^w(log|sum)$/;
+const KEPT_PAGES = /^n4(score|sets|ex|workouts|mon|scale|wgrp|steps|sleep|m_\w+|b_\w+|h_.+)$|^w(log|sum)$/;
 const isKeptPage = p => !!(p && p._dom && p._dom.ev === EV.length && p._dom.gen === drawGeneration && p._dom.day === today());
 function putPageAside(pg) {
   // the page's own nodes, moved into a layer that looks just like #page

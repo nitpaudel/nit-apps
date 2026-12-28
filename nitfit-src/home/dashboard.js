@@ -99,12 +99,6 @@ const FIRST_MEASURES = [
 const CONNECTIONS = [
   ["apple", "Apple Health"],
   ["fitbit", "Fitbit"],
-  ["whoop", "WHOOP"],
-  ["garmin", "Garmin"],
-  ["oura", "Oura Ring"],
-  ["polar", "Polar"],
-  ["samsung", "Samsung Health"],
-  ["amazfit", "Amazfit"],
 ];
 const FIRST_NOTIFICATIONS = {
   all: true,
@@ -140,6 +134,7 @@ function homeSettings() {
     rest: c.rest || 2,
     wkStart: c.wkStart || "sun",
     fb: c.fb || [],
+    health: c.health && typeof c.health === "object" ? c.health : {}, // the order of the cards on Summary (health/order.js)
     app: Object.assign({ start: "dashboard", ask: false, recap: false, calm: false }, c.app || {}), // Settings, When NitFit opens and Less motion
   };
 }
