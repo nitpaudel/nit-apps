@@ -1,0 +1,13 @@
+<!doctype html><meta charset="utf-8"><title>wait</title><body style="margin:0;background:#222;color:#ff0;font:14px monospace"><iframe id="f" style="border:0;width:393px;height:852px;float:left"></iframe><pre id="o"></pre><script>
+const f=document.getElementById("f"),P=new URLSearchParams(location.search),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n");
+f.src=P.get("b")+"index.html?dev&demo=1";
+f.onload=async()=>{f.onload=null;try{const w=f.contentWindow,d=w.document,E=c=>w.eval(c);await zz(2500);log("version "+E("APP_VERSION"));
+E('ACT.start({dataset:{day:"legsA"}})');await zz(1500);log("exercises "+E("activeSession().items.length"));
+d.querySelector(".iw-mn").click();await zz(900);d.querySelector("[data-a=iwTrump]").click();await zz(1500);
+const b=d.querySelector(".trp-hold"),PE=(el,k)=>el.dispatchEvent(new w.PointerEvent(k,{bubbles:true,cancelable:true,pointerId:5,clientX:200,clientY:770}));
+const t=performance.now();let done=0;PE(b,"pointerdown");
+while(performance.now()-t<45000){await zz(50);const T=E("trumpPage");const st=E("trumpPage?trumpPage.state:'closed'");const s=((performance.now()-t)/1000).toFixed(1);if(!done&&st=="done"){done=1;log("full after "+s+" s");}if(st=="closed"){log("page closed after "+s+" s");break}
+ if(!done&&!w.__r&&s>15){w.__r=1;log("at "+s+" s the button says "+d.querySelector(".trp-hold").innerText.replace(/\n/g," "))}}
+PE(w,"pointerup");await zz(800);log("exercises "+E("activeSession().items.length")+", sign: "+(d.querySelector(".tron")||{innerText:"none"}).innerText+", cards left "+E("trumpCardsLeft(TODAY)"));
+}catch(e){log("ERR "+e.stack)}document.title="DONE"}
+</script>
