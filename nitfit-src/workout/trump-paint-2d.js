@@ -338,7 +338,12 @@ function trumpFlatPainter(cv, body, used, col) {
         Object.keys(pics).forEach(k => k[0] === "u" || delete pics[k]);
       }
       paint.key = key;
-      paint.soon = c.ex.flatMap((e, i) => [() => blade(i), () => whole(e.side, [i])]);
+      const all = c.ex.map((e, i) => i).filter(i => c.ex[i].side === c.side),
+        stay = all.filter(i => c.ex[i].n),
+        card = lit => face("c" + c.ex.map((e, i) => (lit.includes(i) ? 1 : 0)).join(""), c.side, c.base, lit, col);
+      paint.soon = [() => card(all), () => card(stay), () => whole(c.side, stay), () => whole(0, []), () => whole(1, [])].concat(
+        c.ex.flatMap((e, i) => [() => blade(i), () => whole(e.side, [i])])
+      );
     },
     size: (w, h) => {
       const k = Math.min(1, 620 / w);

@@ -12,7 +12,7 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
     E("window.__ev=[];const __a=addEvent;addEvent=(t,p)=>{__ev.push(t);return __a(t,p)}");
     if(E("typeof trumpScene")=="function"){
       E("window.__chk=()=>{let bad=0,n=0;const has=v=>typeof v=='number'?!isFinite(v):v&&typeof v=='object'?Object.values(v).some(has):false;for(const dk of DAY_KEYS)for(const len of [1,2,3,99])for(const cut of [0,1,2,3]){const it=PLAN_DAYS(dk).slice(0,len).map((x,i)=>({ex:x.ex,left:3,n:cut==0?3:cut==1?(i%2?0:2):cut==2?(i?0:3):(i>2?0:1)}));const c=trumpCast(it),T=trumpTimes(c,30);trumpSoundPlan(c,T).forEach(q=>{if(!isFinite(q.t)||!TRUMP_SOUNDS[q.name])bad++});for(let t=0;t<=30;t+=.37){n++;if(has(trumpScene(c,T,{W:780,H:1688,cardY:.38,cardH:690,sign:{x:200,y:140,h:20}},t,0,t,1)))bad++}for(let e=.02;e<3.8;e+=.1){n++;if(has(trumpScene(c,T,{W:780,H:1688,cardY:.38,cardH:690,sign:{x:200,y:140,h:20}},30,e,31,1)))bad++}}return n+' moments, broken '+bad}");
-      E("window.PLAN_DAYS=dk=>(S.plan&&S.plan[dk]&&S.plan[dk].items)||PROGRAM[dk].items");
+      E("window.PLAN_DAYS=dk=>DAYS[dk].items");
       try{log("story: "+E("__chk()"))}catch(e){log("story ERR "+e.message)}
     }
     E('ACT.start({dataset:{day:"chestA"}})');await zz(1200);E('ACT.goEx({dataset:{i:"0"}})');await zz(700);
