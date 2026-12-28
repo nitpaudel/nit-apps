@@ -28,7 +28,7 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
     const snap=S=>S.sheets.filter(s=>s.card!==undefined&&s.z<8).map(s=>[...s.pos,...(s.rm||[s.yaw,s.hw])]).sort((a,b)=>a[0]-b[0]).flat().concat(S.cam.eye),move=(a,b)=>a.length!=b.length||a.some((v,i)=>Math.abs(v-b[i])>.035);
     w.__p={s:0,p:0,n:0};E("(()=>{const s=trumpScene;trumpScene=function(){const t=performance.now(),r=s.apply(this,arguments);__p.s+=performance.now()-t;return r};const P=trumpPage.painter,q=P.paint;P.paint=function(){const t=performance.now();q.apply(this,arguments);__p.p+=performance.now()-t;__p.n++}})()");
     const burn=()=>{const t=performance.now();let z=0;for(let i=0;i<2e6;i++)z+=Math.sqrt(i);return performance.now()-t};
-    for(let r=0;r<(+(P.get("r")||3));r++){dn();let L="";const T0=N();while(N()-T0<11000){const p=w.__p;p.s=p.p=p.n=0;await zz(1000);L+=(p.p/p.n).toFixed(0)+"+"+(p.s/p.n).toFixed(1)+"/"+p.n+"b"+burn().toFixed(0)+" "}up();log("hold "+r+": "+L);await zz(2500)}
+    for(let r=0;r<(+(P.get("r")||3));r++){dn();let L="";const T0=N();while(N()-T0<+(P.get("len")||8000)){const p=w.__p;p.s=p.p=p.n=0;await zz(1000);L+=(p.p/p.n).toFixed(0)+"+"+(p.s/p.n).toFixed(1)+"/"+p.n+"b"+burn().toFixed(0)+" "}up();log("hold "+r+": "+L);await zz(2500)}
   }catch(e){log("ERR "+e.stack)}
   document.title="DONE"})();
 </script>
