@@ -92,14 +92,21 @@ function trumpFlatPainter(cv, body, used, col) {
         a = e(p),
         b = e(n);
       if (a > 0) out.push(p);
-      if (a > 0 !== b > 0) out.push([p[0] + ((n[0] - p[0]) * a) / (a - b), p[1] + ((n[1] - p[1]) * a) / (a - b)]);
+      // cut: where the glass ends and the dust begins there is no edge
+      if (a > 0 !== b > 0) out.push([p[0] + ((n[0] - p[0]) * a) / (a - b), p[1] + ((n[1] - p[1]) * a) / (a - b), a > 0]);
     });
     return out;
   }
-  const trace = pts => {
+  // cut: the point after which the outline has a gap
+  const trace = (pts, cut) => {
+    const n = pts.length,
+      from = cut >= 0 ? cut + 1 : 0;
     x.beginPath();
-    pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])));
-    x.closePath();
+    for (let i = 0; i < n; i++) {
+      const p = pts[(from + i) % n];
+      x[i ? "lineTo" : "moveTo"](p[0], p[1]);
+    }
+    if (!(cut >= 0)) x.closePath();
   };
 
   function paint(S, clock) {
@@ -179,14 +186,15 @@ function trumpFlatPainter(cv, body, used, col) {
           far = pts.map(p => put(p, -toward)),
           left = put([-s.hw, 0], toward)[0],
           right = put([s.hw, 0], toward)[0],
-          light = Math.min(1, 0.5 * s.edge);
+          light = Math.min(1, 0.5 * s.edge),
+          cut = pts.findIndex(p => p[2]);
         x.globalCompositeOperation = "source-over";
         x.globalAlpha = s.a;
         trace(near);
         x.fillStyle = "rgba(0,0,0," + (s.dark * 0.92).toFixed(3) + ")";
         x.fill();
         x.globalCompositeOperation = "lighter";
-        trace(far);
+        trace(far, cut);
         x.lineWidth = 0.8 * k * s.scale;
         x.strokeStyle = rgb(mix(c0.b, c0.a, 0.45), 0.42 * light);
         x.stroke();
@@ -230,6 +238,7 @@ function trumpFlatPainter(cv, body, used, col) {
         x.globalAlpha = s.a;
         x.fillStyle = rgb(c0.b, 0.035 + 0.3 * s.flash);
         x.fill();
+        trace(near, cut);
         x.lineWidth = 3.4 * k * s.scale;
         x.strokeStyle = rgb(mix(c0.b, c0.a, 0.5), 0.2 * light);
         x.stroke();

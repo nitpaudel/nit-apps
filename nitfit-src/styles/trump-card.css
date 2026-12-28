@@ -50,7 +50,7 @@
   background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.62) 46%, rgba(0, 0, 0, 0.9) 82%);
   transition: opacity 0.6s ease;
 }
-.trp.holding .trp-low {
+.trp:is(.holding, .back) .trp-low {
   opacity: 1;
 }
 .trp-top {

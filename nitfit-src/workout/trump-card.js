@@ -208,6 +208,8 @@ function bindTrumpHold() {
       // the longer he held, the longer it takes to run back, but never long
       T.backFor = Math.min(1.7, 0.55 + 1.3 * Math.min(1, T.hold / Math.max(6, TRUMP_HOLD * 0.6)));
       T.el.classList.remove("holding");
+      T.el.classList.add("back");
+      $("span", b).textContent = "Hold";
       if (T.hold > 1) sayTrump(T, "Nothing used", "Your plan is the same");
       else sayTrump(T);
       trumpSoundBack(T);
@@ -273,10 +275,13 @@ function trumpStep(T, dt) {
     const p = Math.min(1, T.backAt / T.backFor);
     T.hold = p >= 1 ? 0 : T.from * Math.pow(1 - trumpEase(-0.12, 1, p), 1.25);
     if (!T.hold) {
-      $("span", b).textContent = "Hold";
-      el.classList.add("back");
-      setTimeout(() => T.state === "rest" && !T.hold && sayTrump(T), 1500);
-      setTimeout(() => T.state === "rest" && !T.hold && el.classList.remove("back"), 1700);
+      // the words stay a moment longer, then he can pick again
+      const rest = T.from > 1 ? 1300 : 0;
+      setTimeout(() => {
+        if (T.state !== "rest" || T.hold) return;
+        sayTrump(T);
+        el.classList.remove("back");
+      }, rest);
     }
   } else if (T.state === "done") {
     T.after += dt;
@@ -425,13 +430,13 @@ function drawTrump(T) {
   const wheel = T.isCustom && T.state === "rest" && !T.hold ? 1 : 0;
   T.up = Math.abs(wheel - (T.up || 0)) < 0.002 ? wheel : T.up + (wheel - T.up) * 0.16;
   const v = T.view,
-    small = T.state === "done" ? 1 : 1 - 0.3 * T.up,
+    small = T.state === "done" ? 1 : 1 - 0.22 * T.up,
     res = T.cv.width / v.W,
     big = {
       W: v.W * res,
       H: v.H * res,
       cardH: v.cardH * res * small,
-      cardY: v.cardY - (T.state === "done" ? 0 : (T.up * 56) / v.H),
+      cardY: v.cardY - (T.state === "done" ? 0 : (T.up * 52) / v.H),
       sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
     };
   T.painter.paint(

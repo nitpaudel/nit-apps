@@ -20344,14 +20344,19 @@ const n = pts[(i + 1) % pts.length],
 a = e(p),
 b = e(n);
 if (a > 0) out.push(p);
-if (a > 0 !== b > 0) out.push([p[0] + ((n[0] - p[0]) * a) / (a - b), p[1] + ((n[1] - p[1]) * a) / (a - b)]);
+if (a > 0 !== b > 0) out.push([p[0] + ((n[0] - p[0]) * a) / (a - b), p[1] + ((n[1] - p[1]) * a) / (a - b), a > 0]);
 });
 return out;
 }
-const trace = pts => {
+const trace = (pts, cut) => {
+const n = pts.length,
+from = cut >= 0 ? cut + 1 : 0;
 x.beginPath();
-pts.forEach((p, i) => (i ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])));
-x.closePath();
+for (let i = 0; i < n; i++) {
+const p = pts[(from + i) % n];
+x[i ? "lineTo" : "moveTo"](p[0], p[1]);
+}
+if (!(cut >= 0)) x.closePath();
 };
 function paint(S, clock) {
 const C = S.cam,
@@ -20430,14 +20435,15 @@ near = pts.map(p => put(p, toward)),
 far = pts.map(p => put(p, -toward)),
 left = put([-s.hw, 0], toward)[0],
 right = put([s.hw, 0], toward)[0],
-light = Math.min(1, 0.5 * s.edge);
+light = Math.min(1, 0.5 * s.edge),
+cut = pts.findIndex(p => p[2]);
 x.globalCompositeOperation = "source-over";
 x.globalAlpha = s.a;
 trace(near);
 x.fillStyle = "rgba(0,0,0," + (s.dark * 0.92).toFixed(3) + ")";
 x.fill();
 x.globalCompositeOperation = "lighter";
-trace(far);
+trace(far, cut);
 x.lineWidth = 0.8 * k * s.scale;
 x.strokeStyle = rgb(mix(c0.b, c0.a, 0.45), 0.42 * light);
 x.stroke();
@@ -20480,6 +20486,7 @@ trace(near);
 x.globalAlpha = s.a;
 x.fillStyle = rgb(c0.b, 0.035 + 0.3 * s.flash);
 x.fill();
+trace(near, cut);
 x.lineWidth = 3.4 * k * s.scale;
 x.strokeStyle = rgb(mix(c0.b, c0.a, 0.5), 0.2 * light);
 x.stroke();
@@ -20958,6 +20965,8 @@ T.from = T.hold;
 T.backAt = 0;
 T.backFor = Math.min(1.7, 0.55 + 1.3 * Math.min(1, T.hold / Math.max(6, TRUMP_HOLD * 0.6)));
 T.el.classList.remove("holding");
+T.el.classList.add("back");
+$("span", b).textContent = "Hold";
 if (T.hold > 1) sayTrump(T, "Nothing used", "Your plan is the same");
 else sayTrump(T);
 trumpSoundBack(T);
@@ -21020,10 +21029,12 @@ T.backAt += dt;
 const p = Math.min(1, T.backAt / T.backFor);
 T.hold = p >= 1 ? 0 : T.from * Math.pow(1 - trumpEase(-0.12, 1, p), 1.25);
 if (!T.hold) {
-$("span", b).textContent = "Hold";
-el.classList.add("back");
-setTimeout(() => T.state === "rest" && !T.hold && sayTrump(T), 1500);
-setTimeout(() => T.state === "rest" && !T.hold && el.classList.remove("back"), 1700);
+const rest = T.from > 1 ? 1300 : 0;
+setTimeout(() => {
+if (T.state !== "rest" || T.hold) return;
+sayTrump(T);
+el.classList.remove("back");
+}, rest);
 }
 } else if (T.state === "done") {
 T.after += dt;
@@ -21161,13 +21172,13 @@ if (!T.painter) return;
 const wheel = T.isCustom && T.state === "rest" && !T.hold ? 1 : 0;
 T.up = Math.abs(wheel - (T.up || 0)) < 0.002 ? wheel : T.up + (wheel - T.up) * 0.16;
 const v = T.view,
-small = T.state === "done" ? 1 : 1 - 0.3 * T.up,
+small = T.state === "done" ? 1 : 1 - 0.22 * T.up,
 res = T.cv.width / v.W,
 big = {
 W: v.W * res,
 H: v.H * res,
 cardH: v.cardH * res * small,
-cardY: v.cardY - (T.state === "done" ? 0 : (T.up * 56) / v.H),
+cardY: v.cardY - (T.state === "done" ? 0 : (T.up * 52) / v.H),
 sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
 };
 T.painter.paint(
