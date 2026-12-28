@@ -18947,7 +18947,7 @@ const TRUMP_SHADER = [
 "  float gl=uH*(.75+.12*sin(uT*5.));",
 "  float halo=exp(-max(d,0.)*(13.-6.*uH))*(.10+.62*gl)*(1.-I);",
 "  halo*=.72+.55*fb(normalize(p+1e-4)*2.+vec2(0.,d*6.-uT*1.4));",
-"  float edge=sst(.74,.60,abs(vP.y))*sst(.56,.42,abs(vP.x));halo*=edge;",
+"  float edge=sst(.71,.46,abs(vP.y))*sst(.515,.36,abs(vP.x));halo*=edge;",
 "  vec3 hc=mix(uB,uA,exp(-max(d,0.)*22.));",
 "  col=pow(max(col,0.),vec3(1.13));float mx=max(col.r,max(col.g,col.b));if(mx>1.)col=mix(col/mx,vec3(1.),clamp((mx-1.)*.42,0.,.92));",
 "  gl_FragColor=vec4(col*I+hc*halo,I+halo*(1.-I)*.9);",

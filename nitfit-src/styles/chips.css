@@ -106,6 +106,7 @@
   background: var(--grey-card);
   color: #fff;
   font: 400 15px/20px var(--sans);
+  white-space: nowrap;
 }
 .iw-chips8 button svg {
   width: 17px;

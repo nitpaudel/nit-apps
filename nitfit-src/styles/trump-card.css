@@ -355,6 +355,16 @@
   font: 600 15px/1 var(--sans);
   white-space: nowrap;
 }
+/* the sign lands right after the big words are gone */
+.iw.trump.flare .tron {
+  animation: trSign 0.75s var(--spr);
+}
+@keyframes trSign {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(1.18);
+  }
+}
 .tron svg {
   width: 20px;
   height: 20px;
