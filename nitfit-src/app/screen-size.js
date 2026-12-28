@@ -143,6 +143,7 @@ document.addEventListener("keydown", e => {
     if (!sh) return;
     const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
     const up = sh.classList.contains("mid") && kb > 80;
+    sh.classList.toggle("kbup", up);
     sh.style.bottom = up ? kb + "px" : "";
     // the card is 75% tall now, so with the keyboard up it shrinks to fit the space above it
     // the top edge stays on the same line as when it opened (75%); the card only loses what the keyboard covers

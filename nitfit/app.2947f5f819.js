@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.75";
+const APP_VERSION = "15.76";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -2836,6 +2836,7 @@ $(".shd p", sh).hidden = !sub;
 $(".shd .shr", sh).innerHTML = opts.right || "";
 body.innerHTML = html;
 if (!opts.keep) body.scrollTop = 0;
+$$(".gsw", body).forEach(b => placeThumb(b, null, true));
 sh.style.transform = "";
 $("#scrim").classList.add("on");
 sh.classList.add("on");
@@ -3101,6 +3102,7 @@ pg.dataset.c = K === "muscle" ? "bd" : "";
 drawMiniPlayer();
 if (PAGE) {
 bindPlainSwitch(pg);
+$$(".gsw", pg).forEach(b => placeThumb(b, null, true));
 runRings(pg);
 watchScrollEdge(pg);
 if (keepScroll) pg.scrollTop = y;
@@ -3495,6 +3497,7 @@ const sh = $("#sheet");
 if (!sh) return;
 const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
 const up = sh.classList.contains("mid") && kb > 80;
+sh.classList.toggle("kbup", up);
 sh.style.bottom = up ? kb + "px" : "";
 if (up) {
 const h = Math.max(170, Math.min(innerHeight * 0.75 - kb, vv.height - 16)) + "px";
@@ -5531,6 +5534,154 @@ out[m] = (out[m] || 0) + (i === 0 ? 1 : 0.5);
 });
 return out;
 }
+const glideSwitchHtml = (cls, buttons) => '<div class="gsw ' + cls + '"><i class="gth"></i>' + buttons + "</div>";
+const glideButtons = box => $$("button", box);
+function placeThumb(box, on, still) {
+const th = $(".gth", box);
+on = on || $("button.on", box);
+if (!th || !on) return;
+glideButtons(box).forEach(b => b.classList.toggle("on", b === on));
+if (still) th.style.transition = "none";
+th.style.width = on.offsetWidth + "px";
+th.style.setProperty("--x", on.offsetLeft + "px");
+if (still) {
+void th.offsetWidth;
+th.style.transition = "";
+}
+}
+(() => {
+let G = null,
+eat = 0;
+const nearest = (box, x) =>
+glideButtons(box).reduce((a, b) => {
+const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
+return a && a.d <= d ? a : { b, d };
+}, null).b;
+const rowAt = (box, y) =>
+$$(".iw-mr", box).find(b => {
+const r = b.getBoundingClientRect();
+return y >= r.top && y < r.bottom;
+});
+const light = (box, row) => {
+let l = $(".gmh", box);
+if (!l) {
+l = document.createElement("i");
+l.className = "gmh";
+box.prepend(l);
+}
+if (row) {
+const first = !l.classList.contains("on");
+if (first) l.style.transition = "opacity .12s";
+l.style.height = row.offsetHeight + "px";
+l.style.transform = "translateY(" + row.offsetTop + "px)";
+if (first) {
+void l.offsetWidth;
+l.style.transition = "";
+}
+}
+l.classList.toggle("on", !!row);
+};
+const hold = () => {
+if (!G || G.held) return;
+G.held = true;
+G.box.classList.add("held");
+haptic();
+};
+const startMenu = (box, e, late) => {
+G = { menu: true, box, id: e.pointerId, row: null, late };
+overMenu(e);
+};
+const overMenu = e => {
+const r = G.box.getBoundingClientRect(),
+row = e.clientX > r.left - 8 && e.clientX < r.right + 8 ? rowAt(G.box, e.clientY) : null;
+if (row === G.row) return;
+if (row && (G.row || G.late)) haptic();
+G.row = row;
+light(G.box, row);
+};
+document.addEventListener("pointerdown", e => {
+if (e.button > 0 || G || !e.target.closest) return;
+const sw = e.target.closest(".gsw");
+if (sw) {
+const on = $("button.on", sw);
+G = { box: sw, id: e.pointerId, x0: e.clientX, was: on, over: on, held: false };
+G.t = setTimeout(hold, 140);
+return;
+}
+const menu = e.target.closest('#sheet[data-n="iwmenu"] .iw-mg');
+if (menu) return startMenu(menu, e);
+const more = e.target.closest(".iw-mn");
+if (more) {
+const id = e.pointerId,
+wait = setTimeout(() => {
+if (!G || G.id !== id) return;
+haptic();
+ACT.iwMenu();
+const box = $('#sheet[data-n="iwmenu"] .iw-mg');
+if (box) G = { menu: true, box, id, row: null, late: true };
+}, 240);
+G = { wait, id };
+}
+});
+document.addEventListener(
+"pointermove",
+e => {
+if (!G || G.id !== e.pointerId || G.wait) return;
+if (G.menu) {
+overMenu(e);
+return;
+}
+if (!G.held && Math.abs(e.clientX - G.x0) > 5) hold();
+if (!G.held) return;
+const box = G.box,
+th = $(".gth", box),
+x = e.clientX - box.getBoundingClientRect().left,
+b = nearest(box, x),
+w = b.offsetWidth;
+th.style.width = w + "px";
+th.style.setProperty("--x", Math.max(2, Math.min(box.clientWidth - w - 2, x - w / 2)) + "px");
+if (b !== G.over) {
+G.over = b;
+glideButtons(box).forEach(q => q.classList.toggle("on", q === b));
+haptic();
+}
+},
+{ passive: true }
+);
+const end = e => {
+if (!G || G.id !== e.pointerId) return;
+const g = G,
+off = e.type === "pointercancel";
+G = null;
+if (g.wait) return clearTimeout(g.wait);
+if (g.menu) {
+eat = Date.now() + 400;
+if (off || !g.row) return light(g.box, null);
+const row = g.row;
+setTimeout(() => ACT[row.dataset.a] && ACT[row.dataset.a](row), 40);
+return;
+}
+clearTimeout(g.t);
+if (!g.held) return; // a plain tap: the click does the work
+g.box.classList.remove("held");
+eat = Date.now() + 400;
+const to = off ? g.was : g.over;
+placeThumb(g.box, to);
+if (to !== g.was && ACT[to.dataset.a]) ACT[to.dataset.a](to);
+};
+document.addEventListener("pointerup", end);
+document.addEventListener("pointercancel", end);
+document.addEventListener(
+"click",
+e => {
+if (Date.now() < eat && e.isTrusted !== false) {
+e.stopPropagation();
+e.preventDefault();
+}
+},
+true
+);
+})();
 const textHash = s => {
 let h = 2166136261;
 for (let i = 0; i < s.length; i++) {
@@ -12731,8 +12882,7 @@ b += settingsGroup(
 settingsRow("Apple Health", c.conn.apple ? "Connected" : "", "n4conn", {
 attr: ' data-k="apple"',
 right: c.conn.apple ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
-}) +
-(fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
+}) + (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
 "Connections",
 "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
 );
@@ -13356,13 +13506,11 @@ lv.findIndex(x => Math.abs(vol - +x[0]) < 0.01)
 let h = settingsGroup(gen.map(row).join(""), "During a set", "These change how sets fill in and move while you train.");
 h += settingsGroup(disp.map(row).join(""), "Screen");
 h +=
-'<p class="n4-sgh">Rest chime</p><div class="n4-wseg"><i style="transform:translateX(' +
-i * 100 +
-'%)"></i>' +
-lv
-.map((x, k) => '<button data-a="setVol" data-v="' + x[0] + '" class="' + (k === i ? "n4-on" : "") + '">' + x[1] + "</button>")
-.join("") +
-"</div>" +
+'<p class="n4-sgh">Rest chime</p>' +
+glideSwitchHtml(
+"n4-wseg",
+lv.map((x, k) => '<button data-a="setVol" data-v="' + x[0] + '" class="' + (k === i ? "on" : "") + '">' + x[1] + "</button>").join("")
+) +
 '<p class="n4-sgf">Plays when the rest timer ends.</p>';
 return settingsPage("n4wlog", "Workout logging", h);
 };
@@ -13390,7 +13538,7 @@ renderPage(true);
 ACT.setVol = el => {
 addEvent("settings.upserted", { vol: +el.dataset.v });
 if (+el.dataset.v) beep();
-renderPage(true);
+placeThumb(el.closest(".gsw"), el);
 };
 function askMuscles() {
 const c = homeSettings();
@@ -14693,6 +14841,7 @@ const REST_STARS = [
 [68, 178, 1],
 ];
 const restSkyHtml = () =>
+(sunNow().alt > -0.8 ? '<i class="w7-day"></i>' : "") +
 '<div class="w7-stars">' +
 REST_STARS.map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "px;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") +
 '</div><div class="w7-night"><i class="w7-dawn"></i><i class="w7-sun"></i><div class="w7-moon n6-on">' +
@@ -15325,7 +15474,7 @@ best.reps +
 "</b>"
 : '<span class="ps">First time</span><b class="lt">' + it.n + " set" + (it.n === 1 ? "" : "s") + "</b>") +
 "</div></div>" +
-chipRow(s, i, hasWarm, warm);
+chipRow(s, i);
 h += '<section class="iw-page" aria-label="Sets"><div class="iw-list">';
 if (hasWarm) {
 h += '<div class="iw-wz' + (warm ? " on" : "") + '"><div>';
@@ -15480,7 +15629,19 @@ h +=
 i +
 '">' +
 ICON.plus +
-"Add set</button></div></div></section>" +
+"Add set</button>" +
+(hasWarm
+? '<button class="iw-add wm' +
+(warm ? " on" : "") +
+'" data-a="warm" data-i="' +
+i +
+'" aria-pressed="' +
+!!warm +
+'">' +
+ICON.flame +
+"Warm up</button>"
+: "") +
+"</div></div></section>" +
 '<section class="iw-page" aria-label="Strength">' +
 strengthHtml(s, it, ex, setsHeight) +
 "</section>";
@@ -15539,7 +15700,7 @@ Math.round(sc * 100) +
 '">' +
 smallRing(44, 9.6, sc) +
 "</span>" +
-(trumpOn(s) ? '<span class="tron">' + TRUMP_CARD + "Trump card activated</span>" : "") +
+(trumpOn(s) ? '<span class="tron">' + trumpIcon(1) + "Trump card activated</span>" : "") +
 '<button class="iw-mn" data-a="iwMenu" aria-label="More">' +
 ICON.menu +
 "</button></div>";
@@ -16611,20 +16772,22 @@ return (
 '<div class="xf-g"><input id="xfName" class="xf-in" placeholder="Exercise name" autocomplete="off" autocorrect="off" maxlength="48" value="' +
 esc(newExercise.n) +
 '"></div>' +
-'<div class="xf-l">Body part</div><div class="xf-seg">' +
+'<div class="xf-l">Body part</div>' +
+glideSwitchHtml(
+"xf-seg",
 parts
 .map(p => '<button class="' + (newExercise.part === p ? "on" : "") + '" data-a="xfPart" data-v="' + p + '">' + p + "</button>")
-.join("") +
-"</div>" +
+.join("")
+) +
 '<div class="xf-l">Main muscle</div><div class="xf-cs">' +
 newExerciseChips(MUSCLES_OF_PART[newExercise.part], m => m === newExercise.main, "xfMain") +
 "</div>" +
 '<div class="xf-l">Also works <span>optional</span></div><div class="xf-cs">' +
 newExerciseChips(others, m => newExercise.also.includes(m), "xfAlso") +
 "</div>" +
-'<div class="xf-l">Equipment</div><div class="xf-seg xf-seg6">' +
+'<div class="xf-l">Equipment</div><div class="xf-cs">' +
 EQUIPMENT.map(
-q => '<button class="' + (newExercise.eq === q[0] ? "on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>"
+q => '<button class="xf-c' + (newExercise.eq === q[0] ? " on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>"
 ).join("") +
 "</div>" +
 '<button class="xf-save press" data-a="xfSave"' +
@@ -16667,10 +16830,16 @@ if (i) newExercise.n = i.value;
 drawNewExercise(true);
 };
 ACT.xfPart = el => {
+const from = Object.keys(MUSCLES_OF_PART).indexOf(newExercise.part);
 newExercise.part = el.dataset.v;
 if (!MUSCLES_OF_PART[newExercise.part].includes(newExercise.main)) newExercise.main = null;
 haptic();
 redrawNewExercise();
+const box = $("#sheet .xf-seg"),
+to = box && $("button.on", box);
+if (!to) return;
+placeThumb(box, glideButtons(box)[from], true);
+placeThumb(box, to);
 };
 ACT.xfMain = el => {
 newExercise.main = el.dataset.v;
@@ -17177,7 +17346,7 @@ rebuild();
 haptic();
 renderPage(true);
 };
-function chipRow(s, i, hasWarm, warm) {
+function chipRow(s, i) {
 const nk = s.id + ":" + i + ":",
 R = rowsFor(s, i),
 has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (typedSets[nk + k] && typedSets[nk + k].note)),
@@ -17186,7 +17355,6 @@ chip = (act, icon, word, cls) =>
 return (
 '<div class="iw-chips8">' +
 chip("iwHist", ICON.history, "History") +
-(hasWarm ? chip("warm", ICON.flame, "Warm up", " wm" + (warm ? " on" : "")) : "") +
 chip("iwNoteSet", ICON.note, "Notes", has ? " has" : "") +
 chip("swapEx", ICON.swap, "Swap") +
 "</div>"
@@ -17202,12 +17370,12 @@ T = HOWTO[id],
 now = activeSession(),
 plan = now && now.items.find(it => it.ex === id && it.tip), // what his plan says about it today
 list = (tag, L) => "<" + tag + ' class="if-l">' + L.map(x => "<li>" + esc(x) + "</li>").join("") + "</" + tag + ">";
-let h =
-'<div class="iw-seg if-t">' +
+let h = glideSwitchHtml(
+"if-t",
 ["How to", "Details"]
 .map(t => '<button class="' + (t === infoTab ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
-.join("") +
-"</div>";
+.join("")
+);
 if (infoTab === "How to") {
 h +=
 '<div class="if-pic"><span><b>' +
@@ -18012,12 +18180,14 @@ pauseScreenHtml();
 ACT.iwMenu = () => {
 const s = activeSession();
 if (!s) return;
-const row = (ic, t, a) => '<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b></button>";
+const row = (ic, t, a, end) =>
+'<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b>" + (end == null ? "" : "<em>" + end + "</em>") + "</button>",
+cards = trumpCardsLeft(s.d);
 let h =
 '<div class="iw-mg">' +
 row(ICON.list, "All exercises", "iwList") +
 row(ICON.plus, "Add exercises", "addEx") +
-row(TRUMP_CARD, "Trump card", "iwTrump") +
+row(trumpIcon(cards), "Trump card", "iwTrump", trumpOn(s) ? "On" : cards) +
 "</div>";
 openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
 };
@@ -18120,7 +18290,9 @@ ACT.iwSettings = () => {
 const s = activeSession(),
 vol = S.settings.vol == null ? 1 : S.settings.vol;
 let h =
-'<p class="iw-cap s22">Sound</p><div class="iw-seg s22">' +
+'<p class="iw-cap s22">Sound</p>' +
+glideSwitchHtml(
+"s22",
 [
 ["0", "Off"],
 ["0.35", "Soft"],
@@ -18131,8 +18303,8 @@ let h =
 ([v, n]) =>
 '<button class="' + (Math.abs(vol - +v) < 0.01 ? "on" : "") + '" data-a="iwSetVol22" data-v="' + v + '">' + n + "</button>"
 )
-.join("") +
-"</div>";
+.join("")
+);
 h +=
 '<div class="iw-mg">' +
 WORKOUT_OPTIONS.map(r => {
@@ -18157,7 +18329,7 @@ openSheet("Settings", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: tr
 ACT.iwSetVol22 = el => {
 addEvent("settings.upserted", { vol: +el.dataset.v });
 if (+el.dataset.v) beep();
-ACT.iwSettings();
+placeThumb(el.closest(".gsw"), el); // only the thumb moves, the sheet is not drawn again
 };
 let barClockFrame = 0;
 function drawBarClock() {
@@ -18511,6 +18683,8 @@ show = !!(s && !PAGE && (isStandalone() || /dev/.test(location.search)));
 m.hidden = !show;
 document.body.classList.toggle("hasmini", show);
 if (!show) return;
+m.classList.toggle("trump", trumpOn(s));
+m.dataset.work = s.dayKey ? pictureKindOf(s.dayKey) : "";
 const ci = pickOpenExercise(s),
 P = pauseOf(s),
 n = s.items.length,
@@ -18888,6 +19062,14 @@ toast("Copied");
 }
 } catch (_) {}
 };
+const TRUMP_ONE = '<rect x="6.3" y="4.6" width="11.4" height="14.8" rx="2.8"';
+const trumpIcon = left =>
+left > 1
+? TRUMP_CARD
+: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">' +
+TRUMP_ONE +
+(left ? "" : ' stroke-dasharray="2.6 2.6" opacity=".55"') +
+"/></svg>";
 const TRUMP_CARD =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><mask id="iwtrm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)" fill="#000" stroke="none"/></mask><g mask="url(#iwtrm)"><rect x="11.55" y="3.15" width="9.7" height="13.1" rx="2.6" transform="rotate(7 16.4 9.7)"/></g><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)"/></svg>';
 const TRUMP_SHADER = [
@@ -19091,7 +19273,7 @@ const TRUMP_HOLD =
 ? +new URLSearchParams(location.search).get("tsec")
 : 30; // test only: a shorter hold
 const TRUMP_TIMES = [20, 30, 40, 50];
-const TRUMP_CUSTOM = { from: 15, to: 90, gap: 14 };
+const TRUMP_CUSTOM = { from: 10, to: 90, row: 34 };
 let trumpPage = null;
 ACT.iwTrump = () => {
 haptic();
@@ -19118,17 +19300,22 @@ ICON.close +
 (on || left > 1 ? "" : left ? "" : '<div class="trp-slot a"></div><div class="trp-slot b"></div>') +
 "</div>" +
 (play
-? '<div class="trp-time"><h3>Pick your time</h3><div class="trp-seg"><i></i>' +
+? '<div class="trp-time"><div class="trp-up"><h3>Pick your time</h3>' +
+glideSwitchHtml(
+"trp-seg",
 TRUMP_TIMES.map(m => '<button data-a="trumpTime" data-m="' + m + '">' + m + "</button>").join("") +
-'<button data-a="trumpTime" data-m="custom">Custom</button></div><div class="trp-rul"><b></b><div class="trp-sc"><div style="width:' +
-(TRUMP_CUSTOM.to - TRUMP_CUSTOM.from) * TRUMP_CUSTOM.gap +
-'px"></div></div><i></i></div></div><p class="trp-sec"></p><button class="trp-hold"><i></i><span>Hold</span></button>'
+'<button data-a="trumpTime" data-m="custom">Custom</button>'
+) +
+'</div><div class="trp-whl"><i></i><div class="trp-sc">' +
+Array.from({ length: TRUMP_CUSTOM.to - TRUMP_CUSTOM.from + 1 }, (_, k) => "<b>" + (TRUMP_CUSTOM.from + k) + "</b>").join("") +
+'</div><span>min</span></div></div><p class="trp-sec"></p><button class="trp-hold"><i></i><span>Hold</span></button>'
 : "") +
 '<div class="trp-msg"><b>Trump card activated</b><span>Good luck</span></div>';
 document.body.appendChild(el);
 if (play) {
 drawTrumpTime();
-bindTrumpRuler();
+placeThumb($(".trp-seg", el), null, true);
+bindTrumpWheel();
 bindTrumpHold();
 }
 requestAnimationFrame(() =>
@@ -19170,15 +19357,10 @@ drawTrumpTime();
 function drawTrumpTime() {
 const T = trumpPage,
 seg = $(".trp-seg", T.el),
-pick = $$("button", seg).find(b => (T.isCustom ? b.dataset.m === "custom" : +b.dataset.m === T.minutes)),
-thumb = $("i", seg),
-s = activeSession();
-$$("button", seg).forEach(b => b.classList.toggle("on", b === pick));
-thumb.style.width = pick.offsetWidth + "px";
-thumb.style.transform = "translateX(" + pick.offsetLeft + "px)";
+pick = $$("button", seg).find(b => (T.isCustom ? b.dataset.m === "custom" : +b.dataset.m === T.minutes));
+placeThumb(seg, pick);
 T.el.classList.toggle("cus", T.isCustom);
-$(".trp-rul b", T.el).textContent = T.custom + " min";
-checkTrumpPlan(s);
+checkTrumpPlan(activeSession());
 }
 function checkTrumpPlan(s) {
 const T = trumpPage;
@@ -19191,22 +19373,40 @@ b.classList.toggle("off", T.same);
 $("span", b).textContent = T.same ? "Already that short" : "Hold";
 }, 60);
 }
-function bindTrumpRuler() {
+function bindTrumpWheel() {
 const T = trumpPage,
 R = TRUMP_CUSTOM,
-sc = $(".trp-sc", T.el);
-sc.scrollLeft = (T.custom - R.from) * R.gap;
-sc.addEventListener(
-"scroll",
-() => {
-const v = Math.max(R.from, Math.min(R.to, R.from + Math.round(sc.scrollLeft / R.gap)));
-if (v === T.custom || !T.isCustom || T.state !== "rest") return;
-T.custom = T.minutes = v;
-$(".trp-rul b", T.el).textContent = v + " min";
+sc = $(".trp-sc", T.el),
+rows = $$("b", sc);
+let raf = 0,
+seen = [];
+const turn = () => {
+raf = 0;
+const at = sc.scrollTop / R.row,
+mid = Math.round(at),
+now = [];
+for (let k = Math.max(0, mid - 4); k <= Math.min(rows.length - 1, mid + 4); k++) {
+const d = k - at,
+a = Math.max(-1.45, Math.min(1.45, d * 0.4)); // a drum with 2.5 rows for its radius
+rows[k].style.transform =
+"translateY(" + ((Math.sin(a) / 0.4 - d) * R.row).toFixed(1) + "px) rotateX(" + ((-a * 180) / Math.PI).toFixed(1) + "deg)";
+rows[k].style.opacity = (Math.pow(Math.cos(a), 1.6) * (Math.abs(d) < 0.5 ? 1 : 0.62)).toFixed(2);
+now.push(k);
+}
+seen.forEach(k => now.includes(k) || (rows[k].style.opacity = 0));
+seen = now;
+const v = R.from + Math.max(0, Math.min(rows.length - 1, mid));
+if (v === T.custom) return;
+T.custom = v;
+if (!T.isCustom || T.state !== "rest") return;
+haptic();
+T.minutes = v;
 checkTrumpPlan(activeSession());
-},
-{ passive: true }
-);
+};
+rows.forEach(b => (b.style.opacity = 0));
+sc.scrollTop = (T.custom - R.from) * R.row;
+turn();
+sc.addEventListener("scroll", () => raf || (raf = requestAnimationFrame(turn)), { passive: true });
 }
 function bindTrumpHold() {
 const T = trumpPage,

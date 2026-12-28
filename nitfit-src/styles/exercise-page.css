@@ -266,7 +266,7 @@ ol.if-l li::before {
   color: var(--work);
 }
 
-.iw-seg.if-t {
+.gsw.if-t {
   position: sticky;
   top: 0;
   z-index: 3;

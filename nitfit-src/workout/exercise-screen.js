@@ -146,7 +146,7 @@ function exerciseHtml(s, i) {
         "</b>"
       : '<span class="ps">First time</span><b class="lt">' + it.n + " set" + (it.n === 1 ? "" : "s") + "</b>") +
     "</div></div>" +
-    chipRow(s, i, hasWarm, warm);
+    chipRow(s, i);
   h += '<section class="iw-page" aria-label="Sets"><div class="iw-list">';
   // the warm-up sets, folded away over the first set until he taps Warm up
   if (hasWarm) {
@@ -303,7 +303,20 @@ function exerciseHtml(s, i) {
     i +
     '">' +
     ICON.plus +
-    "Add set</button></div></div></section>" +
+    "Add set</button>" +
+    // Warm up stands beside it for the first exercises only. After that he is warm
+    (hasWarm
+      ? '<button class="iw-add wm' +
+        (warm ? " on" : "") +
+        '" data-a="warm" data-i="' +
+        i +
+        '" aria-pressed="' +
+        !!warm +
+        '">' +
+        ICON.flame +
+        "Warm up</button>"
+      : "") +
+    "</div></div></section>" +
     '<section class="iw-page" aria-label="Strength">' +
     strengthHtml(s, it, ex, setsHeight) +
     "</section>";
@@ -370,7 +383,7 @@ function workoutHtml() {
     '">' +
     smallRing(44, 9.6, sc) +
     "</span>" +
-    (trumpOn(s) ? '<span class="tron">' + TRUMP_CARD + "Trump card activated</span>" : "") +
+    (trumpOn(s) ? '<span class="tron">' + trumpIcon(1) + "Trump card activated</span>" : "") +
     '<button class="iw-mn" data-a="iwMenu" aria-label="More">' +
     ICON.menu +
     "</button></div>";

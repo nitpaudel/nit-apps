@@ -91,15 +91,15 @@
 /* the buttons under the exercise card, all in one row; Notes shows a dot when there is a note */
 .iw-chips8 {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   padding: 12px 16px 0;
 }
 .iw-chips8 button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  flex: 1 1 auto;
+  gap: 7px;
+  flex: 1 1 0;
   height: 42px;
   padding: 0 6px;
   border-radius: 21px;
@@ -111,31 +111,6 @@
 .iw-chips8 button svg {
   width: 17px;
   height: 17px;
-}
-/* narrow phones: the four buttons still fit in one row */
-@media (max-width: 385px) {
-  .iw-chips8 {
-    gap: 5px;
-  }
-  .iw-chips8 button {
-    gap: 4px;
-    padding: 0 4px;
-    font-size: 14px;
-  }
-  .iw-chips8 button svg {
-    width: 15px;
-    height: 15px;
-  }
-}
-/* Warm up has the colour of the day; open, the whole button takes it */
-.iw-chips8 button.wm {
-  color: var(--work);
-  transition:
-    transform 0.15s,
-    background-color 0.3s;
-}
-.iw-chips8 button.wm.on {
-  background: color-mix(in srgb, var(--work) 24%, #1c1c1e);
 }
 .iw-chips8 button.has::after {
   content: "";
@@ -214,10 +189,15 @@
   color: rgba(235, 235, 245, 0.3);
 }
 
+/* the four words rest at the bottom of the sheet and ride up with the keyboard */
 .nt-w {
+  flex: none;
   display: flex;
   gap: 8px;
-  padding: 8px 2px 4px;
+  padding: 10px 2px calc(var(--sab) * 0.6 + 14px);
+}
+#sheet.kbup .nt-w {
+  padding-bottom: 10px;
 }
 .nt-w button {
   height: 34px;
@@ -353,4 +333,18 @@
 
 #sheet.mid .nt15 {
   min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+#sheet.mid .nt15 > * {
+  flex: none;
+}
+#sheet.mid .nt15-tx {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+#sheet.ntn .sbody {
+  padding-bottom: 0;
 }

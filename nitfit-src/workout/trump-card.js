@@ -7,7 +7,7 @@ const TRUMP_HOLD =
     ? +new URLSearchParams(location.search).get("tsec")
     : 30; // test only: a shorter hold
 const TRUMP_TIMES = [20, 30, 40, 50];
-const TRUMP_CUSTOM = { from: 15, to: 90, gap: 14 };
+const TRUMP_CUSTOM = { from: 10, to: 90, row: 34 };
 let trumpPage = null;
 
 ACT.iwTrump = () => {
@@ -36,17 +36,22 @@ function openTrumpPage() {
     (on || left > 1 ? "" : left ? "" : '<div class="trp-slot a"></div><div class="trp-slot b"></div>') +
     "</div>" +
     (play
-      ? '<div class="trp-time"><h3>Pick your time</h3><div class="trp-seg"><i></i>' +
-        TRUMP_TIMES.map(m => '<button data-a="trumpTime" data-m="' + m + '">' + m + "</button>").join("") +
-        '<button data-a="trumpTime" data-m="custom">Custom</button></div><div class="trp-rul"><b></b><div class="trp-sc"><div style="width:' +
-        (TRUMP_CUSTOM.to - TRUMP_CUSTOM.from) * TRUMP_CUSTOM.gap +
-        'px"></div></div><i></i></div></div><p class="trp-sec"></p><button class="trp-hold"><i></i><span>Hold</span></button>'
+      ? '<div class="trp-time"><div class="trp-up"><h3>Pick your time</h3>' +
+        glideSwitchHtml(
+          "trp-seg",
+          TRUMP_TIMES.map(m => '<button data-a="trumpTime" data-m="' + m + '">' + m + "</button>").join("") +
+            '<button data-a="trumpTime" data-m="custom">Custom</button>'
+        ) +
+        '</div><div class="trp-whl"><i></i><div class="trp-sc">' +
+        Array.from({ length: TRUMP_CUSTOM.to - TRUMP_CUSTOM.from + 1 }, (_, k) => "<b>" + (TRUMP_CUSTOM.from + k) + "</b>").join("") +
+        '</div><span>min</span></div></div><p class="trp-sec"></p><button class="trp-hold"><i></i><span>Hold</span></button>'
       : "") +
     '<div class="trp-msg"><b>Trump card activated</b><span>Good luck</span></div>';
   document.body.appendChild(el);
   if (play) {
     drawTrumpTime();
-    bindTrumpRuler();
+    placeThumb($(".trp-seg", el), null, true);
+    bindTrumpWheel();
     bindTrumpHold();
   }
   requestAnimationFrame(() =>
@@ -92,15 +97,10 @@ ACT.trumpTime = el => {
 function drawTrumpTime() {
   const T = trumpPage,
     seg = $(".trp-seg", T.el),
-    pick = $$("button", seg).find(b => (T.isCustom ? b.dataset.m === "custom" : +b.dataset.m === T.minutes)),
-    thumb = $("i", seg),
-    s = activeSession();
-  $$("button", seg).forEach(b => b.classList.toggle("on", b === pick));
-  thumb.style.width = pick.offsetWidth + "px";
-  thumb.style.transform = "translateX(" + pick.offsetLeft + "px)";
+    pick = $$("button", seg).find(b => (T.isCustom ? b.dataset.m === "custom" : +b.dataset.m === T.minutes));
+  placeThumb(seg, pick);
   T.el.classList.toggle("cus", T.isCustom);
-  $(".trp-rul b", T.el).textContent = T.custom + " min";
-  checkTrumpPlan(s);
+  checkTrumpPlan(activeSession());
 }
 // a card is never spent on a workout that already fits in the time
 function checkTrumpPlan(s) {
@@ -114,22 +114,41 @@ function checkTrumpPlan(s) {
     $("span", b).textContent = T.same ? "Already that short" : "Hold";
   }, 60);
 }
-function bindTrumpRuler() {
+// Custom: a wheel like the iPhone's timer. A real scrolling strip, so it has the iPhone's own spin; the rows lie on a drum
+function bindTrumpWheel() {
   const T = trumpPage,
     R = TRUMP_CUSTOM,
-    sc = $(".trp-sc", T.el);
-  sc.scrollLeft = (T.custom - R.from) * R.gap;
-  sc.addEventListener(
-    "scroll",
-    () => {
-      const v = Math.max(R.from, Math.min(R.to, R.from + Math.round(sc.scrollLeft / R.gap)));
-      if (v === T.custom || !T.isCustom || T.state !== "rest") return;
-      T.custom = T.minutes = v;
-      $(".trp-rul b", T.el).textContent = v + " min";
-      checkTrumpPlan(activeSession());
-    },
-    { passive: true }
-  );
+    sc = $(".trp-sc", T.el),
+    rows = $$("b", sc);
+  let raf = 0,
+    seen = [];
+  const turn = () => {
+    raf = 0;
+    const at = sc.scrollTop / R.row,
+      mid = Math.round(at),
+      now = [];
+    for (let k = Math.max(0, mid - 4); k <= Math.min(rows.length - 1, mid + 4); k++) {
+      const d = k - at,
+        a = Math.max(-1.45, Math.min(1.45, d * 0.4)); // a drum with 2.5 rows for its radius
+      rows[k].style.transform =
+        "translateY(" + ((Math.sin(a) / 0.4 - d) * R.row).toFixed(1) + "px) rotateX(" + ((-a * 180) / Math.PI).toFixed(1) + "deg)";
+      rows[k].style.opacity = (Math.pow(Math.cos(a), 1.6) * (Math.abs(d) < 0.5 ? 1 : 0.62)).toFixed(2);
+      now.push(k);
+    }
+    seen.forEach(k => now.includes(k) || (rows[k].style.opacity = 0));
+    seen = now;
+    const v = R.from + Math.max(0, Math.min(rows.length - 1, mid));
+    if (v === T.custom) return;
+    T.custom = v;
+    if (!T.isCustom || T.state !== "rest") return;
+    haptic();
+    T.minutes = v;
+    checkTrumpPlan(activeSession());
+  };
+  rows.forEach(b => (b.style.opacity = 0));
+  sc.scrollTop = (T.custom - R.from) * R.row;
+  turn();
+  sc.addEventListener("scroll", () => raf || (raf = requestAnimationFrame(turn)), { passive: true });
 }
 
 // ----- the hold -----

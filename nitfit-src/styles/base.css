@@ -476,27 +476,53 @@ body.gapfix {
   height: calc(var(--barb) + 72px);
 }
 
+/* what scrolls under the clock melts into black. No blur of our own. The steps follow a soft curve, so no end can be seen.
+   On iOS 26 the iPhone lays its own blur there (see the top of this file) and stops it with a straight edge at about 80 pt. A page
+   can't switch that off, but over black there is nothing to blur: --sat is 22 pt lower there, so the dark part covers that edge */
 .topfade {
-  -webkit-backdrop-filter: none !important;
-  backdrop-filter: none !important;
-  display: block !important;
   position: fixed;
   left: 0;
   right: 0;
   top: 0;
   z-index: 40;
   pointer-events: none;
-  height: calc(var(--sat) + 46px);
+  height: calc(var(--sat) + 40px);
   opacity: 0;
-  transition: opacity 0.22s ease;
-  background: linear-gradient(to bottom, var(--dbg) 0%, rgba(0, 0, 0, 0.55) 55%, transparent 100%);
-  -webkit-backdrop-filter: blur(9px);
-  backdrop-filter: blur(9px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0, 0, 0, 0.55) 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 42%, rgba(0, 0, 0, 0.55) 72%, transparent 100%);
+  transition: opacity 0.35s ease;
+  background: linear-gradient(
+    rgba(0, 0, 0, 0.9) 0,
+    rgba(0, 0, 0, 0.9) calc(var(--sat) - 26px),
+    rgba(0, 0, 0, 0.882) calc(var(--sat) - 20px),
+    rgba(0, 0, 0, 0.833) calc(var(--sat) - 15px),
+    rgba(0, 0, 0, 0.759) calc(var(--sat) - 10px),
+    rgba(0, 0, 0, 0.667) calc(var(--sat) - 4px),
+    rgba(0, 0, 0, 0.561) calc(var(--sat) + 2px),
+    rgba(0, 0, 0, 0.45) calc(var(--sat) + 7px),
+    rgba(0, 0, 0, 0.339) calc(var(--sat) + 12px),
+    rgba(0, 0, 0, 0.233) calc(var(--sat) + 18px),
+    rgba(0, 0, 0, 0.141) calc(var(--sat) + 24px),
+    rgba(0, 0, 0, 0.067) calc(var(--sat) + 29px),
+    rgba(0, 0, 0, 0.018) calc(var(--sat) + 34px),
+    transparent calc(var(--sat) + 40px)
+  );
 }
-body.pageon .topfade {
-  display: block !important;
+html.n26 .topfade {
+  background: linear-gradient(
+    rgba(0, 0, 0, 0.94) 0,
+    rgba(0, 0, 0, 0.94) calc(var(--sat) - 24px),
+    rgba(0, 0, 0, 0.922) calc(var(--sat) - 19px),
+    rgba(0, 0, 0, 0.87) calc(var(--sat) - 13px),
+    rgba(0, 0, 0, 0.793) calc(var(--sat) - 8px),
+    rgba(0, 0, 0, 0.696) calc(var(--sat) - 3px),
+    rgba(0, 0, 0, 0.586) calc(var(--sat) + 3px),
+    rgba(0, 0, 0, 0.47) calc(var(--sat) + 8px),
+    rgba(0, 0, 0, 0.354) calc(var(--sat) + 13px),
+    rgba(0, 0, 0, 0.244) calc(var(--sat) + 19px),
+    rgba(0, 0, 0, 0.147) calc(var(--sat) + 24px),
+    rgba(0, 0, 0, 0.07) calc(var(--sat) + 29px),
+    rgba(0, 0, 0, 0.018) calc(var(--sat) + 35px),
+    transparent calc(var(--sat) + 40px)
+  );
 }
 
 .nptv {
@@ -524,11 +550,7 @@ h1 {
   letter-spacing: -0.37px;
 }
 
-body:not(.anyscroll) .topfade {
-  display: none !important;
-}
 body.anyscroll .topfade {
-  display: block !important;
   opacity: 1;
 }
 

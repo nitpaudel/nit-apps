@@ -5,6 +5,7 @@
   border-radius: 22px;
   display: grid;
   place-items: center;
+  touch-action: none; /* press, slide down the menu, let go */
 }
 .iw-mn svg {
   width: 22px;
@@ -99,34 +100,67 @@
   transform: translateX(20px);
 }
 
-.iw-seg {
+/* a row of choices under the finger (app/glide.js): the round bar of D W M 6M Y, with the same swelling thumb */
+.gsw {
+  position: relative;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 2px;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  height: 36px;
   margin-top: 18px;
   padding: 2px;
-  border-radius: 9px;
-  background: #2c2c2e;
+  border-radius: 18px;
+  background: #1f1e23;
+  touch-action: pan-y;
+  -webkit-user-select: none;
+  user-select: none;
 }
-.iw-seg button {
-  height: 30px;
-  border-radius: 7px;
-  color: #fff;
-  font-size: 13px;
-  font-weight: 500;
+.gsw .gth {
+  --x: 2px;
+  --s: 1;
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 0;
+  border-radius: 999px;
+  background: #56555c;
+  transform: translateX(var(--x)) scale(var(--s), calc(var(--s) * 1.03));
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1.2, 0.36, 1),
+    width 0.3s ease,
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+.gsw.held .gth {
+  --s: 1.16;
+  background: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.28),
+    0 6px 18px rgba(0, 0, 0, 0.36);
+  transition:
+    transform 0.09s linear,
+    width 0.2s ease,
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+.gsw button {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
-  text-align: center;
   padding: 0;
+  color: #fff;
+  font: 500 14px/1 var(--sans);
+  text-align: center;
 }
-.iw-seg button.on {
-  background: #636366;
+.gsw button.on {
+  font-weight: 600;
 }
-.iw-seg + .iw-sb {
-  margin-top: 14px;
-}
-.iw-seg.s22 {
+.gsw.s22 {
   margin-bottom: 16px;
+  background: rgba(118, 118, 128, 0.2);
 }
 
 .iw-cap {
