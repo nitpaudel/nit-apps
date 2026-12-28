@@ -123,6 +123,8 @@ body.pzgray #scrim.on {
 
 #sheet.gls .gl8 {
   background: rgba(255, 255, 255, 0.15) !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   box-shadow: none !important;
 }
 
