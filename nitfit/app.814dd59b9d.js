@@ -3115,7 +3115,10 @@ updateWeighInTop();
 mountWeighIn();
 }
 if (K === "wsum") pg.scrollTop = 0;
-if (K === "wlog" || K === "wsum") updateWorkoutNav();
+if (K === "wlog" || K === "wsum") {
+updateWorkoutNav();
+drawTrumpFinish(PAGE.id, K === "wsum");
+}
 } else if (!workoutFalling) pg.classList.remove("vup");
 moveBarOutside();
 requestAnimationFrame(layStacks);
@@ -21317,6 +21320,104 @@ if (T.state === "rest" && T.clock > T.whole) trumpWhole(scene, T.clock - T.whole
 if (scene.page > 0) T.el.style.setProperty("--room", (1 - scene.page).toFixed(3));
 T.painter.paint(scene, T.clock);
 }
+function trumpUsualMinutes(s) {
+const t = Object.values(S.sessions)
+.filter(o => o.id !== s.id && o.dayKey && o.dayKey === s.dayKey && o.d <= s.d && !trumpOn(o) && sessionSets(o.id).length > 5)
+.sort((a, b) => (a.d < b.d ? 1 : -1))
+.slice(0, 6)
+.map(sesMins)
+.sort((a, b) => a - b);
+return t.length > 1 ? t[t.length >> 1] : 0;
+}
+function trumpFinishHtml(s, sets, exercises) {
+if (!trumpOn(s)) return "";
+const now = sesMins(s),
+usual = trumpUsualMinutes(s),
+less = usual > now + 2,
+line = (cls, part, name, min) =>
+'<div class="tfc-l ' +
+cls +
+'"><i style="width:' +
+Math.max(6, part * 100).toFixed(1) +
+'%"></i><span>' +
+name +
+" " +
+min +
+"<small>min</small></span></div>";
+return (
+'<button class="tfc" data-a="trumpAgain" data-id="' +
+esc(s.id) +
+'" data-work="' +
+esc(exerciseKind(s, 0) || "") +
+'" aria-label="Turn the card"><span class="tfc-t">' +
+trumpIcon(1) +
+"Trump card played</span><b>" +
+(less ? usual - now + "<small>min</small> saved" : now + "<small>min</small>, all in") +
+"</b><em>" +
+trumpCount(sets, "set") +
+" on " +
+trumpCount(exercises, "exercise") +
+"</em>" +
+(less ? '<div class="tfc-g">' + line("now", now / usual, "Today", now) + line("", 1, "Usually", usual) + "</div>" : "") +
+'<canvas aria-hidden="true"></canvas></button>'
+);
+}
+function drawTrumpFinish(id, just) {
+const box = $("#page .tfc"),
+s = S.sessions[id];
+if (!box || !s || !trumpOn(s)) return;
+const cv = $("canvas", box),
+dots = Math.min(window.devicePixelRatio || 1, 2),
+q = trumpCastOf(s, 0);
+makeTrumpPainter(q.cast, trumpMinutes(s)).then(
+P => {
+const col = trumpColours(box),
+frame = (turn, clock) => {
+if (!cv.isConnected || trumpPage) return false;
+const w = cv.clientWidth,
+h = cv.clientHeight;
+P.colours(col);
+P.size(Math.round(w * dots), Math.round(h * dots));
+const W = P.canvas.width,
+H = P.canvas.height,
+view = { W, H, cardY: 0.52, cardH: H * 1.16, sign: { x: 0, y: 0, h: 20 } },
+scene = trumpScene(q.cast, q.times, view, {
+t: 0,
+after: 0,
+clock: 0,
+turn: { at: Array.from({ length: 12 }, () => [turn, 0]) },
+});
+scene.page = 1;
+if (clock > 0.9) trumpWhole(scene, clock - 0.9);
+P.paint(scene, 0);
+cv.width = W;
+cv.height = H;
+cv.getContext("2d").drawImage(P.canvas, 0, 0);
+return true;
+};
+if (!frame(TRUMP_FINISH_TURN, 0)) return;
+cv.classList.add("on");
+cv.play = () => {
+const from = performance.now(),
+step = () => {
+const t = (performance.now() - from) / 1000;
+if (frame(TRUMP_FINISH_TURN - 2 * Math.PI * (1 - trumpQuick(0, 1.25, t)), t) && t < 2.1) cv.raf = requestAnimationFrame(step);
+};
+cancelAnimationFrame(cv.raf);
+step();
+};
+if (just) cv.play();
+},
+() => 0
+);
+}
+const TRUMP_FINISH_TURN = 0.12; // a little more from the side than on its own page
+ACT.trumpAgain = el => {
+const cv = $("canvas", el);
+if (!cv || !cv.play) return;
+haptic();
+cv.play();
+};
 const LOWER_BODY = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 function litBodies(s) {
 const lit = {};
@@ -21495,6 +21596,7 @@ dt.getDate() +
 MONTHS[dt.getMonth()] +
 (when ? "<br>" + when : "") +
 "</span></div>" +
+trumpFinishHtml(s, D.sets, list.length) +
 '<div class="wl-n">' +
 num("Workout time", sesMins(s), "min") +
 (D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +

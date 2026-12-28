@@ -194,6 +194,7 @@ function workoutPageHtml(id, just) {
     MONTHS[dt.getMonth()] +
     (when ? "<br>" + when : "") +
     "</span></div>" +
+    trumpFinishHtml(s, D.sets, list.length) +
     '<div class="wl-n">' +
     num("Workout time", sesMins(s), "min") +
     (D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +

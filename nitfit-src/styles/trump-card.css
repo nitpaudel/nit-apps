@@ -302,7 +302,7 @@ body.trpon > :not(.trp) {
 }
 .trp-whl > span {
   position: absolute;
-  left: calc(50% + 24px);
+  left: calc(50% + 7px);
   top: 53px;
   font: 600 17px/49px var(--sans);
   color: color-mix(in srgb, var(--trump-a) 48%, #fff);
@@ -328,6 +328,7 @@ body.trpon > :not(.trp) {
   height: 40px;
   scroll-snap-align: center;
   text-align: center;
+  text-indent: -36px; /* the number and its "min" stand in the middle together */
   font: 600 30px/40px var(--sans);
   font-variant-numeric: tabular-nums;
 }
@@ -488,4 +489,95 @@ body.trpon > :not(.trp) {
   width: 20px;
   height: 20px;
   color: var(--trump-a);
+}
+
+/* The page of a finished workout: the card he played, and the time it saved him. Drawn by workout/trump-finish.js */
+.tfc {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  width: 100%;
+  height: 188px;
+  margin: 22px 0 -12px;
+  padding: 16px 18px;
+  border-radius: 24px;
+  color: #fff;
+  text-align: left;
+  background:
+    radial-gradient(76% 120% at 88% 46%, color-mix(in srgb, var(--trump-b) 34%, transparent), transparent),
+    color-mix(in srgb, var(--trump-c) 46%, #0b0b0d);
+}
+.tfc-t {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: -2px;
+  font: 600 15px/20px var(--sans);
+  color: color-mix(in srgb, var(--trump-a) 70%, #fff);
+}
+.tfc-t svg {
+  width: 19px;
+  height: 19px;
+}
+.tfc > b {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 8px;
+  font: 650 28px/33px var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+.tfc small {
+  margin-left: 2px;
+  font-size: 0.68em;
+  font-weight: 600;
+}
+.tfc em {
+  position: relative;
+  z-index: 1;
+  display: block;
+  margin-top: 1px;
+  font: 400 15px/20px var(--sans);
+  color: rgba(255, 255, 255, 0.72);
+}
+/* today against his usual day, as two fine lines */
+.tfc-g {
+  position: absolute;
+  z-index: 1;
+  left: 18px;
+  bottom: 15px;
+  width: 47%;
+}
+.tfc-l + .tfc-l {
+  margin-top: 7px;
+}
+.tfc-l i {
+  display: block;
+  height: 3px;
+  border-radius: 1.5px;
+  background: rgba(255, 255, 255, 0.24);
+}
+.tfc-l.now i {
+  background: linear-gradient(90deg, var(--trump-b), var(--trump-a));
+}
+.tfc-l span {
+  display: block;
+  margin-top: 3px;
+  font: 400 13px/16px var(--sans);
+  color: rgba(255, 255, 255, 0.6);
+}
+.tfc-l.now span {
+  color: #fff;
+}
+.tfc canvas {
+  position: absolute;
+  right: -34px;
+  top: 0;
+  width: 218px;
+  height: 188px;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.tfc canvas.on {
+  opacity: 1;
 }
