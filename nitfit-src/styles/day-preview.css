@@ -254,8 +254,8 @@
   font: 600 17px var(--sans);
   color: #fff;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.04) 46%, rgba(255, 255, 255, 0.12)),
-    color-mix(in srgb, var(--work) 34%, rgba(38, 38, 43, 0.62));
+    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03) 46%, rgba(255, 255, 255, 0.08)),
+    color-mix(in srgb, color-mix(in srgb, var(--day-end) 52%, var(--work)) 88%, transparent);
   -webkit-backdrop-filter: blur(10px) saturate(180%);
   backdrop-filter: blur(10px) saturate(180%);
 }
