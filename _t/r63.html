@@ -26,7 +26,7 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
   Object.assign(window,{w,d,q,qa,ev,path,line,c,tap,mid,zz,log,reset,get ticks(){return ticks}});
   try{
     log(E("APP_VERSION")+" switches: "+qa(".gbz").length);
-    E('ACT.start({dataset:{day:"chestA"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(900);
+    E('ACT.start({dataset:{day:"chestA"}})');await zz(900);if(!P.get("warm"))E('ACT.goEx({dataset:{i:"0"}})');await zz(900);
     const s=P.get("s")||"all",on=k=>s=="all"||s.split(",").includes(k);
     if(on("menu")){
       let m=c(q(".iw-mn"));log("menu button top: "+(d.elementFromPoint(...m).closest(".gbz")?"glide":"plain"));
@@ -74,6 +74,15 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
       E("ACT.trumpClose()");await zz(600);
     }
     if(P.get("stop")=="mini"){E("PAGE&&ACT.minimize()");await zz(1500);E('TAB!="workout"&&ACT.tab(document.querySelector("#tabs [data-tab=workout]"))');await zz(1200);if(P.get("fold")){q("#main").scrollTop=230;E("foldTabBar(true)");await zz(900)}return void(document.title="DONE")}
+    if(s=="pull"){
+      await zz(P.get("rest")?4000:1500);const X=+(P.get("x")||6);let busy=0;const slow=()=>{};
+      for(let n=0;n<3;n++){
+      const L=[];let run=true;const raf=w.requestAnimationFrame.bind(w);let lt=w.performance.now();const fr=t=>{L.push([Math.round(t-lt),+(q("#page").getBoundingClientRect().top).toFixed(0)]);lt=t;run&&raf(fr)};raf(fr);
+      const p0=[200,200];for(const p of line(p0,[200,460],16)){ev(p===undefined?"":(L.s?"move":(L.s=1,"start")),...p);await zz(16)}
+      const at=w.performance.now(),k=L.length;ev("end",200,460);const sync=w.performance.now()-at;await zz(1300);run=false;
+      const a=L.slice(k),first=a.findIndex(z=>z[1]>262),big=Math.max(...a.slice(0,40).map(z=>z[0]));log("let go: the app worked "+sync.toFixed(1)+" ms, page moves after "+a.slice(0,first+1).reduce((u,z)=>u+z[0],0)+" ms, longest frame while falling "+big+" ms, "+a.slice(0,14).map(z=>z.join(":")).join(" "));
+      await zz(1200);log("page closed "+!E("PAGE")+", tab fresh "+E("typeof showTabAgain")+", mini "+!q("#mini").hidden);E('ACT.resume()');await zz(P.get("rest")?4000:1500);}
+    }
     if(on("tabs")){
       E("ACT.minimize()");await zz(1500);const B=qa("#tabs .tcap > button").map(c);log("mini bar: "+!q("#mini").hidden+", tab "+E("TAB"));await tap(...B[1]);await zz(900);log("tap on the second tab: "+E("TAB"));await tap(...B[0]);await zz(900);log("tap on the first: "+E("TAB"));reset();await path([...line(B[0],B[0],14),...line(B[0],B[2],24)]);ev("end",...B[2]);await zz(900);log("slid to the third: "+E("TAB")+", ticks "+ticks);
     }
