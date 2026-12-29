@@ -18,7 +18,7 @@ SCRIPTS = [
     "app/helpers.js", "app/icons.js", "app/data.js",
     "workout/how-to.data.js", "workout/focus.data.js", "workout/figures.data.js",
     "app/coach.js", "app/brain.js",
-    "app/log.js", "app/github-backup.js", "app/first-start.js", "app/glide-haptics.js", "app/sound-and-haptics.js", "app/sheets.js",
+    "app/log.js", "app/github-backup.js", "app/first-start.js", "app/sound-and-haptics.js", "app/sheets.js",
     "app/pages.js", "app/screen-size.js", "app/tab-bar.js", "app/liquid-glass.js", "app/number-pad.js", "app/range-switch.js", "app/glide.js", "app/glass-switch.js", "app/ruler.js",
     "app/demo.js",
     "home/page-shells.js", "home/demo-days.js", "home/graphs.js", "home/log-by-day.js", "home/page-lists.js", "home/dashboard.js",

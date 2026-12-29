@@ -209,13 +209,24 @@ body.pzgray #scrim.on {
   opacity: 0.6;
 }
 
+/* the finger slides over these rows, the page keeps still under it */
+.iw-mn,
+.rul {
+  touch-action: none;
+}
+.iw-chips8,
+.nt-w,
+.kp-rir,
+.n7-bs {
+  touch-action: pan-y;
+}
 /* a button under a gliding finger, in every row of buttons (app/glide.js) */
 :is(.w7s-g, .iw-chips8, .nt-w, .pz, .kp-rir) button {
   transition:
     transform 0.32s cubic-bezier(0.22, 1.3, 0.36, 1),
     filter 0.16s;
 }
-.gbh button.gon {
+:is(.w7s-g, .iw-chips8, .nt-w, .pz, .kp-rir, .n7-bs, .iw-sheet) button.gon {
   transform: scale(1.035);
   filter: brightness(1.32);
 }

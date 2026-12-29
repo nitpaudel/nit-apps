@@ -71,14 +71,16 @@ function drawSwitch(M) {
       if (ing) {
         const u = gw / 2 - Math.abs(x - gx), // from the end of the knob
           sx = gx + (x - gx) * (1 + 0.14 * s),
-          sy = y * (1 + (0.72 + 0.61 * step01(5, 11.5, u) - 1) * s),
+          // the dark parts over and under the pill have round outer corners
+          corner = Math.min(3, 1.5 * (Math.max(0, Math.abs(y) - 14.5) / 3.3) ** 2),
+          sy = y * (1 + (0.72 + 0.61 * step01(5, 11.5, u - corner) - 1) * s),
           seen = step01(fog, -fog, pillEdge(sx - S.w / 2, sy, S.w, S.h)) * col[3],
           shade = 1.05 - 0.27 * Math.max(step01(3, -10.5, y), step01(15, 3, u) * step01(9, -4, y)) * clear;
         // the pill seen through the glass, or the lighter grey of the glass itself
         let R = Math.min(255, col[0] * shade),
           G = Math.min(255, col[1] * shade),
           B = Math.min(255, col[2] * shade),
-          A = seen + (1 - seen) * 0.07;
+          A = seen + (1 - seen) * 0.05;
         const q = seen / (A || 1);
         R = R * q + 255 * (1 - q);
         G = G * q + 255 * (1 - q);

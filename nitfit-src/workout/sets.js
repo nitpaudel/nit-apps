@@ -370,6 +370,7 @@ function shiftDropsUp(s, i, k) {
   document.addEventListener(
     "pointerdown",
     e => {
+      eat = false; // a new finger: the hold before it is over, this tap counts
       if (!PAGE || PAGE.kind !== "log") return;
       const row = e.target.closest(".iw-row.tr");
       if (!row || e.target.closest(".ck")) return;
@@ -483,6 +484,7 @@ ACT.iwDelSet = el => {
   document.addEventListener(
     "pointerdown",
     e => {
+      eat = false; // a new finger: the hold before it is over, this tap counts
       if (!PAGE || PAGE.kind !== "log") return;
       const row = e.target.closest(".iw-row.drop");
       if (!row || e.target.closest(".ck")) return;

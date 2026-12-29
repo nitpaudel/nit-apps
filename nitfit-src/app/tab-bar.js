@@ -159,9 +159,9 @@ function bindTabGlass() {
     startGlass(true);
     L.classList.add("on");
     D.hover = nearest(D.x);
-    haptic();
   };
   cap.addEventListener("pointerdown", e => {
+    swallowTabClick = false; // a new finger: its tap counts
     tabDrag = { id: e.pointerId, x0: e.clientX, x: local(e), held: false, hover: null };
     const D = tabDrag;
     if (tabGlassInPlace()) {
@@ -176,7 +176,6 @@ function bindTabGlass() {
       tabGlass.rid = (tabGlass.rid || 0) + 1;
       tellTabGlass({ t: "down", x: D.x, from: on >= 0 ? tabGlass.centers[on] : D.x, on, id: tabGlass.rid });
       D.hover = nearest(D.x);
-      haptic();
       return;
     }
     D.t = setTimeout(hold, 170);
@@ -189,7 +188,6 @@ function bindTabGlass() {
       tellTabGlass({ t: "move", x: D.x });
       const h = nearest(D.x);
       if (h !== D.hover) {
-        if (Math.abs(e.clientX - D.x0) > 6) haptic();
         D.hover = h;
       }
       e.preventDefault();
@@ -203,7 +201,6 @@ function bindTabGlass() {
     placeLens(D.x);
     const h = nearest(D.x);
     if (h !== D.hover) {
-      haptic();
       D.hover = h;
     }
     e.preventDefault();

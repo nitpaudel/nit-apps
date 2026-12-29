@@ -2,7 +2,7 @@
 
 // ---------- The three circles ----------
 // a thick ring with its own dark track. The colour grows along it, and its tip lies over the start with a small shadow
-// mark: a short line across the ring at that number (Strain: the level of today)
+// mark: a fine line in the ring at that number, and a little glow up to it (Strain: the level of today)
 const healthRing = (id, v, name, mark) =>
   '<a class="h-r h-r-' +
   id +
@@ -10,7 +10,9 @@ const healthRing = (id, v, name, mark) =>
   id +
   '"><div class="h-ring" style="--p:' +
   Math.max(v, 1) +
-  '"><i class="t"></i><i class="a"></i><i class="s"></i>' +
+  '"><i class="t"></i>' +
+  (mark ? '<i class="g" style="--m:' + mark + '"></i>' : "") +
+  '<i class="a"></i><i class="s"></i>' +
   (v > 100 ? '<i class="o"></i>' : "") + // over 100 it goes on over its own start
   '<i class="e"></i>' +
   (mark ? '<i class="m" style="--m:' + mark + '"></i>' : "") +

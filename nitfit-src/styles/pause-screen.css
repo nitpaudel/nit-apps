@@ -155,7 +155,7 @@
 
 .pz-t {
   position: relative;
-  z-index: 7; /* over the glide layer: the card can be pushed down by its clock too */
+  z-index: 7; /* the card can be pushed down by its clock too */
   touch-action: none;
   text-align: center;
   font: 500 34px/1 var(--sans);
