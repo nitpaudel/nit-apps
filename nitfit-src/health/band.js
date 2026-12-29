@@ -14,7 +14,8 @@
 // A number of the band is shown as the band gives it and never worked out again. Recovery, Strain and the time he sat still are NitFit's
 // own, from all the other numbers.
 
-const bandSource = () => exampleSource;
+// his own band as soon as one is connected (health/real-band.js), the examples until then
+const bandSource = () => (bandOn() ? realBand : exampleSource);
 const bandIsExample = () => !!bandSource().example;
 
 const bandDays = {};
