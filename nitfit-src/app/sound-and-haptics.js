@@ -7,7 +7,6 @@ let hapticSwitch = null,
 function haptic() {
   if (!setOn("vibe", true)) return;
   try {
-    if (glideTick()) return; // a finger is gliding over a row of buttons (app/glide-haptics.js)
     if (navigator.vibrate) return navigator.vibrate(8);
     if (Date.now() - lastHapticTap < 250) return; // his tap has just played one
     // the iPhone has no vibrate: flipping a hidden switch gives the same small tap
@@ -175,6 +174,11 @@ function countdownTone(go) {
 // How a tap runs: the finger hits the label; we hold that click back, the iPhone flips the switch in it (that plays the tap), and right after
 // that the button gets its normal click. So the button works in any case, also where nothing can be felt.
 // Off with Settings, Vibration (html.hpoff: the labels are out of the way). Only on phones that know the switch.
+const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
+// When a glide (app/glide.js) has done the work of this very touch: the click that still follows is not one more tap. A new finger clears it,
+// so a tap is never lost
+let glideTook = 0;
+window.addEventListener("pointerdown", () => (glideTook = 0), true);
 const clickFor = (b, e, p) =>
   b.dispatchEvent(
     new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: p.x, clientY: p.y })
@@ -183,7 +187,6 @@ function addHapticLabels(root) {
   if (!root.querySelectorAll) return;
   const L = root.matches && root.matches("[data-a]") ? [root] : [];
   root.querySelectorAll("[data-a]").forEach(e => L.push(e));
-  addGlideSwitches(root);
   L.forEach(e => {
     const t = e.tagName;
     if (
@@ -243,16 +246,6 @@ if (hapticsWork) {
     e => {
       const t = e.target;
       if (!t || !t.closest) return;
-      if (t.closest(".gbz")) {
-        // a tap on a row of buttons: the iPhone has ticked, now the button under the finger gets its click
-        e.stopImmediatePropagation();
-        t.checked = false;
-        lastHapticTap = Date.now();
-        const p = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : glidePoint,
-          b = Date.now() - glideTook > 400 && underFinger(p.x, p.y);
-        if (b && t.closest(".gbh").contains(b)) setTimeout(() => b.isConnected && clickFor(b, e, p), 0);
-        return;
-      }
       if (t.tagName === "INPUT" && t.parentNode && /^hp0?$/.test(t.parentNode.className)) {
         e.stopImmediatePropagation();
         return;
@@ -264,7 +257,7 @@ if (hapticsWork) {
       if (t.className !== "hp") return;
       let b = t.parentNode;
       e.stopImmediatePropagation();
-      if (!b) return;
+      if (!b || Date.now() - glideTook < 400) return;
       // a button that lies under the label of the card around it: the tap was meant for the button
       if (b.querySelector("[data-a]"))
         for (const x of document.elementsFromPoint(e.clientX, e.clientY)) {
