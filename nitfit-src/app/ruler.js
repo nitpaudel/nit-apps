@@ -1,5 +1,5 @@
 // A ruler of minutes he glides with his thumb: it follows the finger, runs on when he flicks it, and always comes to rest with one line in
-// the middle, under the glass. A small tock for every minute, and a tick in the hand while the finger moves (app/glide-haptics.js).
+// the middle, under the glass. A small tock for every minute.
 // Two strips of the same lines lie on each other: up to the middle in the colour of the day, after it white. Only the strips move.
 
 // box: the element that becomes the ruler. o: from, to, at, gap (between two minutes), every (where a number stands), step(n) for each

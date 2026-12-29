@@ -1,6 +1,7 @@
 // The finger glides: over a row of choices (the thumb swells and follows, like D W M 6M Y), down the rows of the workout menu, and over
 // every other row of buttons. One listener for the whole app, so a switch needs no set-up: class gsw around the buttons and
-// <i class="gth"></i> in front of them. The tick under the finger comes from app/glide-haptics.js.
+// <i class="gth"></i> in front of them. Nothing may ever lie over the buttons
+// for this (a wide switch for a tick did, and the iPhone kept taps for itself): a tap always goes straight to its button.
 
 const glideSwitchHtml = (cls, buttons) => '<div class="gsw ' + cls + '"><i class="gth"></i>' + buttons + "</div>";
 const glideButtons = box => $$("button", box);
@@ -180,6 +181,7 @@ function placeThumb(box, on, still) {
   };
 
   document.addEventListener("pointerdown", e => {
+    eat = 0; // a new finger: its tap counts
     if (e.button > 0 || G || !e.target.closest) return;
     const sw = e.target.closest(".gsw");
     if (sw) {
@@ -201,7 +203,7 @@ function placeThumb(box, on, still) {
           const box = $('#sheet[data-n="iwmenu"] .iw-mg');
           if (box) G = { menu: true, box, id, row: null, late: true };
         }, 240);
-      G = { wait, id };
+      G = { wait, id, b: more, x0: e.clientX, y0: e.clientY };
       return;
     }
     const plain = e.target.closest(PLAIN_ROWS);
@@ -227,7 +229,16 @@ function placeThumb(box, on, still) {
     const g = G,
       off = e.type === "pointercancel";
     G = null;
-    if (g.wait) return clearTimeout(g.wait);
+    if (g.wait) {
+      clearTimeout(g.wait);
+      const r = g.b.getBoundingClientRect(),
+        near = e.clientX > r.left - 14 && e.clientX < r.right + 14 && e.clientY > r.top - 14 && e.clientY < r.bottom + 14;
+      // a shaky tap: the iPhone may not send a click for it, so it is pressed from here
+      if (off || !near || Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 8) return;
+      eat = Date.now() + 400;
+      glideTook = Date.now();
+      return clickFor(g.b, e, { x: e.clientX, y: e.clientY });
+    }
     if (g.row === true) {
       if (g.over) setTimeout(() => g.over.classList.remove("gon"), 90);
       if (!g.far || off) return; // a plain tap: the click does the work
