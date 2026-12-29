@@ -1,13 +1,11 @@
 // The profile sheet behind his picture on Home: who he is and his years (settings/profile-year.js), the pencil to change it, and behind the
-// lines the list with At a glance (settings/profile-glance.js), Settings and his numbers.
+// lines all settings (settingsList) with At a glance (settings/profile-glance.js) on top.
 
 const CHECK_ICON =
   '<svg class="n4-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-// It opens at 60 % with Home behind it; pulled up it is full. Views slide in on the same sheet (PROFILE_VIEWS). A page that is opened from it
-// brings it up again on Back. Every number is read from his own log.
+// It opens at 60 % with Home behind it; pulled up it is full. Views slide in on the same sheet (PROFILE_VIEWS). Every number is read from his own log.
 let profileViews = null; // the views on the sheet, top one last: ["root", "rec"]; null = closed
-let profileToReturnTo = null; // a page was opened from the sheet: Back opens the sheet again on these views
 let profileHalf = false; // the sheet stands at 60 %
 function avatarHtml(size) {
   const c = homeSettings(),
@@ -40,47 +38,6 @@ const finishedWorkouts = ses => ses.filter(s => sessionSets(s.id).length);
 const opensProfileView = (t, val, v) => settingsRow(t, val, "n4psGo", { attr: ' data-v="' + v + '"' }),
   opensFromProfile = (t, val, k, r) => settingsRow(t, val, "n4psPage", { attr: ' data-k="' + k + '"' + (r ? ' data-r="' + r + '"' : "") });
 
-// the days a round number was reached, from his own log
-function milestones() {
-  const S0 = finSessions(),
-    H = exerciseHistory(),
-    W = Object.keys(weightByDay())
-      .filter(d => d <= TODAY)
-      .sort();
-  const at = (steps, list) => {
-    const got = steps.filter(n => list.length >= n).map(n => [n, list[n - 1]]),
-      nx = steps.find(n => list.length < n);
-    return { got, nx, left: nx ? nx - list.length : 0 };
-  };
-  const sets = [];
-  H.days.forEach(d => {
-    for (let i = 0; i < H.day[d]; i++) sets.push(d);
-  });
-  let run = [],
-    best = [];
-  if (H.days.length)
-    for (let w = weekStartOf(H.days[0]); w <= TODAY; w = shiftDay(w, 7)) {
-      const e = shiftDay(w, 6),
-        l = H.days.filter(d => d >= w && d <= e);
-      if (l.length) {
-        run.push(l[0]);
-        if (run.length > best.length) best = run.slice();
-      } else run = [];
-    }
-  return [
-    [
-      "Workouts",
-      "workouts",
-      at(
-        [1, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000],
-        S0.map(s => s.d)
-      ),
-    ],
-    ["Sets", "sets", at([100, 500, 1000, 2500, 5000, 7500, 10000, 15000, 20000], sets)],
-    ["Weeks in a row with a workout", "weeks", at([4, 8, 12, 26, 39, 52, 78, 104], best)],
-    ["Weigh-ins", "weigh-ins", at([10, 50, 100, 200, 300, 365, 500, 730], W)],
-  ];
-}
 const BIO_LONG = 150;
 // the line about him. Before there was a bio his goal stood here, so it stays until he writes his own
 const profileBio = p => (p.bio == null ? p.goal : p.bio) || "";
@@ -140,7 +97,11 @@ const PROFILE_VIEWS = {
         (S.settings.avatar ? "Change photo" : "Add a photo") +
         "</span></button>" +
         f("Name", line("name", p.name, 'placeholder="Your name" maxlength="40"')) +
-        f("Username", "<i>@</i>" + line("user", p.user, 'maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false"')) +
+        f(
+          "Username",
+          "<i>@</i>" + line("user", p.user, 'maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false"'),
+          "<small>a to z, 0 to 9 and _</small>"
+        ) +
         f(
           "Bio",
           '<textarea data-pf="bio" rows="1" maxlength="' +
@@ -153,43 +114,7 @@ const PROFILE_VIEWS = {
       );
     },
   ],
-  menu: [
-    "Settings",
-    () => {
-      const c = homeSettings(),
-        H = exerciseHistory(),
-        m = weightByDay(),
-        lw = Object.keys(m)
-          .filter(d => d <= TODAY)
-          .sort()
-          .pop(),
-        wk = new Set(finishedWorkouts(sessionsOn(weekOf(0))).map(s => s.d)).size,
-        got = milestones().reduce((a, x) => a + x[2].got.length, 0);
-      return (
-        settingsGroup(opensProfileView("At a glance", "", "glance") + opensFromProfile("App settings", "", "n4set")) +
-        settingsGroup(
-          opensFromProfile("Workouts", settingNumber(finSessions().length), "n4workouts", "Y") +
-            opensFromProfile("Sets", settingNumber(H.sets), "n4sets", "Y") +
-            opensProfileView("Personal records", settingNumber(newestRecords().length), "rec") +
-            opensProfileView("Milestones", settingNumber(got), "mile"),
-          "All time"
-        ) +
-        settingsGroup(
-          opensFromProfile("Weekly goal", wk + " of " + plural(c.goal, "day"), "n4goal") +
-            opensProfileView("Last week", plural(finishedWorkouts(sessionsOn(weekOf(1))).length, "workout"), "week") +
-            opensFromProfile(
-              "Goal weight",
-              c.body.wg ? (lw ? m[lw].toFixed(1) + " of " : "") + fmtNumber(c.body.wg) + " kg" : "Add",
-              "n4body"
-            )
-        ) +
-        settingsGroup(
-          settingsRow("Share my training", "", "n4share", { blue: true }) +
-            settingsRow("Save a backup file", "", "exportFile", { blue: true })
-        )
-      );
-    },
-  ],
+  menu: ["Settings", () => settingsList()], // settings/settings.js
   rec: [
     "Personal records",
     () => {
@@ -202,25 +127,6 @@ const PROFILE_VIEWS = {
             '</div><p class="n4-sgf">The heaviest weight you have lifted on each exercise, and the day you first did it.</p>'
         : '<p class="n4-pno">Your heaviest lift on every exercise shows up here.</p>';
     },
-  ],
-  mile: [
-    "Milestones",
-    () =>
-      milestones()
-        .map(([t, u, x]) =>
-          settingsGroup(
-            (x.nx
-              ? settingsRow(x.nx === 1 ? "First workout" : settingNumber(x.nx) + " " + u, settingNumber(x.left) + " to go", null)
-              : "") +
-              x.got
-                .slice(-4)
-                .reverse()
-                .map(g => settingsRow(g[0] === 1 ? "First workout" : settingNumber(g[0]) + " " + u, dateText(g[1]), null))
-                .join(""),
-            t
-          )
-        )
-        .join(""),
   ],
   week: [
     "Last week",
@@ -278,45 +184,68 @@ const PROFILE_VIEWS = {
   ],
 };
 
-// draw the top view; dir 1 slides it in from the right, -1 from the left, like Apple's
-function drawProfile(dir) {
-  const root = $("#n4ps");
-  if (!root || !profileViews) return;
-  const v = profileViews[profileViews.length - 1],
-    inn = $(".n4-psin", root),
-    P = PROFILE_VIEWS[v];
-  const sheet = $(".n4-pssheet", root),
+// One view of the sheet with its own top row and ground. Views lie on the sheet like Apple's pages: a new one slides in from the right over the
+// last one, and going back slides it away again, the same way as every page of the app (openPage) that is opened from here
+const onSheet = q => $("#n4ps .n4-pslay:not(.gone) " + q);
+function profileLayer(views) {
+  const v = views[views.length - 1],
+    P = PROFILE_VIEWS[v],
+    lay = document.createElement("div"),
     button = (act, icon, name) => '<button class="n4-circ" data-a="' + act + '" aria-label="' + name + '">' + icon + "</button>";
-  sheet.classList.toggle("pf", PROFILE_LIGHT.includes(v));
-  sheet.classList.toggle("top", v === "root");
-  $(".n4-psh", root).innerHTML =
-    v === "root"
+  lay.className = "n4 n4-pslay" + (PROFILE_LIGHT.includes(v) ? " pf" : "") + (v === "root" ? " top" : "");
+  lay.innerHTML =
+    '<div class="n4-psh">' +
+    (v === "root"
       ? '<button class="pf-grab" data-a="pfGrab" aria-label="Make bigger or smaller"></button>'
       : v === "me"
         ? button("pfDrop", sampleExerciseMuscles, "Close without saving") +
           "<b>" +
           P[0] +
           '</b><button class="pf-done" data-a="n4psBack">Done</button>'
-        : (profileViews.length > 1 ? button("n4psBack", BACK_ICON, "Back") : button("n4psClose", sampleExerciseMuscles, "Close")) +
+        : (views.length > 1 ? button("n4psBack", BACK_ICON, "Back") : button("n4psClose", sampleExerciseMuscles, "Close")) +
           "<b>" +
           P[0] +
-          "</b><span></span>";
-  if (v !== "root" && profileHalf) moveProfile(false);
-  inn.innerHTML = '<div class="n4-psv" data-v="' + v + '">' + P[1]() + "</div>";
+          "</b><span></span>") +
+    '</div><div class="n4-psin"><div class="n4-psv" data-v="' +
+    v +
+    '">' +
+    P[1]() +
+    "</div></div>";
+  return lay;
+}
+let profileScroll = []; // how far each view under the top one was scrolled
+const SLIDE = { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" }; // as fast as a page
+// draw the top view. dir 1 slides it in, -1 slides the last one away, 0 draws it anew where it stands
+function drawProfile(dir) {
+  const sheet = $("#n4ps .n4-pssheet");
+  if (!sheet || !profileViews) return;
+  $$(".n4-pslay.gone", sheet).forEach(e => e.remove());
+  const old = $(".n4-pslay", sheet),
+    y = old ? $(".n4-psin", old).scrollTop : 0,
+    n = profileViews.length - 1;
+  if (dir > 0) profileScroll[n - 1] = y;
+  const neu = profileLayer(profileViews);
+  if (profileViews[n] !== "root" && profileHalf) moveProfile(false);
+  if (dir < 0) sheet.insertBefore(neu, old);
+  else sheet.appendChild(neu);
+  $(".n4-psin", neu).scrollTop = dir ? (dir < 0 && profileScroll[n]) || 0 : old && old.dataset.v === profileViews[n] ? y : 0;
+  neu.dataset.v = profileViews[n];
+  if (old) old.classList.add("gone");
   growBio();
-  inn.scrollTop = 0;
-  if (dir && inn.firstChild.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-    [inn.firstChild, $(".n4-psh b", root)].forEach(
-      (e, i) =>
-        e &&
-        e.animate(
-          [
-            { transform: "translateX(" + dir * (i ? 40 : 90) + "px)", opacity: 0 },
-            { transform: "none", opacity: 1 },
-          ],
-          { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" }
-        )
-    );
+  if (!old) return;
+  if (!dir || wantsNoMotion()) return old.remove();
+  slideLayers(dir > 0 ? neu : old, dir > 0 ? old : neu, dir > 0 ? 1 : 0, dir > 0 ? 0 : 1, () => old.remove());
+}
+// from and to: 0 = it lies there, 1 = it is out at the right
+function slideLayers(over, under, from, to, done) {
+  const at = k => "translateX(" + k * 100 + "%)",
+    low = k => "translateX(" + -28 * (1 - k) + "%)";
+  over.classList.add("over");
+  under.animate([{ transform: low(from) }, { transform: low(to) }], SLIDE);
+  over.animate([{ transform: at(from) }, { transform: at(to) }], SLIDE).onfinish = () => {
+    over.classList.remove("over");
+    done();
+  };
 }
 // where the sheet stands: half shows 60 % of the screen, so Home stays in view
 const halfPlace = sh => Math.max(0, sh.offsetHeight - Math.round(innerHeight * 0.6));
@@ -337,15 +266,15 @@ function openProfile(views, half) {
   if (!root) {
     root = document.createElement("div");
     root.id = "n4ps";
-    root.innerHTML =
-      '<div class="n4-psscrim" data-a="n4psClose"></div><div class="n4 n4-pssheet"><div class="n4-psh"></div><div class="n4-psin"></div></div>';
+    root.innerHTML = '<div class="n4-psscrim" data-a="n4psClose"></div><div class="n4 n4-pssheet"></div>';
     document.body.appendChild(root);
     bindProfileDrag(root);
     void root.offsetHeight;
   }
   profileViews = Array.isArray(views) ? views : ["root"];
-  profileToReturnTo = null;
+  profileScroll = [];
   profileHalf = !!half;
+  $(".n4-pssheet", root).textContent = "";
   drawProfile(0);
   moveProfile(!!half);
   root.classList.add("on");
@@ -360,6 +289,20 @@ function closeProfile() {
   sh.style.transform = "translateY(110%)";
   root.classList.remove("on", "half");
   profileViews = null;
+  pageOnSheet = null;
+  document.body.classList.remove("psunder");
+}
+// A page that is opened from the sheet (openPage) slides in over it, and the sheet stays as it is under the page. Back slides the page away
+// and there it is again
+let pageOnSheet = null; // the first page over the sheet
+function sheetUnderPage(p) {
+  pageOnSheet = p;
+  document.body.classList.add("psunder");
+}
+function backToSheet() {
+  pageOnSheet = null;
+  drawProfile(0); // a number may be new
+  setTimeout(() => pageOnSheet || document.body.classList.remove("psunder"), 420);
 }
 
 // What he typed is kept with Done, and when he pulls the sheet away. The cross leaves everything as it was
@@ -371,7 +314,7 @@ function keepTypedProfile() {
   if (v.name == null) return;
   const p = homeSettings().prof,
     name = v.name || p.name,
-    user = v.user.toLowerCase().replace(/[^a-z0-9._]/g, "") || p.user;
+    user = v.user === p.user ? p.user : userLetters(v.user) || p.user;
   if (name === p.name && user === p.user && v.bio === profileBio(p)) return;
   saveHomeSettings({ prof: Object.assign({}, p, { name, user, bio: v.bio }) });
   if (!PAGE) render();
@@ -379,19 +322,32 @@ function keepTypedProfile() {
 ACT.pfDrop = () => {
   if (!profileViews) return;
   haptic();
+  $$("#n4ps [data-pf]").forEach(i => i.removeAttribute("data-pf")); // nothing of it is kept
   profileViews.pop();
   profileViews.length ? drawProfile(-1) : closeProfile();
 };
 // the bio box is as high as what stands in it
 function growBio() {
-  const t = $("#n4ps textarea");
+  const t = onSheet("textarea");
   if (!t) return;
   t.style.height = "auto";
   t.style.height = t.scrollHeight + "px";
   $("small", t.parentNode).textContent = t.value.length + " of " + BIO_LONG;
 }
+// a username is like Instagram's: small letters, numbers and _
+const userLetters = t => t.toLowerCase().replace(/[^a-z0-9_]/g, "");
 document.addEventListener("input", e => {
-  if (e.target.matches && e.target.matches("#n4ps textarea")) growBio();
+  if (!e.target.matches) return;
+  if (e.target.matches("#n4ps textarea")) growBio();
+  if (e.target.matches('#n4ps [data-pf="user"]')) {
+    const t = e.target,
+      v = userLetters(t.value),
+      at = userLetters(t.value.slice(0, t.selectionStart)).length;
+    if (v !== t.value) {
+      t.value = v;
+      t.setSelectionRange(at, at);
+    }
+  }
 });
 document.addEventListener("keydown", e => {
   if (e.key !== "Enter" || !e.target.matches || !e.target.matches("#n4ps [data-pf]")) return;
@@ -399,22 +355,50 @@ document.addEventListener("keydown", e => {
   e.target.blur();
 });
 
+// Swipe back on the sheet, as on every page: the view before stands under the one he slides away
+const canSlideBack = el =>
+  profileViews.length > 1 &&
+  profileViews[profileViews.length - 1] !== "me" && // there the cross and Done say what happens to his words
+  !el.closest(".n4-seg,.n4-gl,.h-gl,.h-turn,.gw,input,textarea");
+function startSlideBack(sheet) {
+  $$(".n4-pslay.gone", sheet).forEach(e => e.remove());
+  const over = $(".n4-pslay", sheet),
+    views = profileViews.slice(0, -1),
+    under = profileLayer(views);
+  under.dataset.v = views[views.length - 1];
+  under.classList.add("gone");
+  over.classList.add("over");
+  sheet.insertBefore(under, over);
+  $(".n4-psin", under).scrollTop = profileScroll[views.length - 1] || 0;
+  return { over, under, x: 0 };
+}
+function endSlideBack(B, away) {
+  B.over.style.transform = B.under.style.transform = "";
+  if (away) {
+    profileViews.pop();
+    B.over.classList.add("gone");
+    B.under.classList.remove("gone");
+  }
+  slideLayers(B.over, B.under, B.x, away ? 1 : 0, () => (away ? B.over : B.under).remove());
+}
+
 // Pull the sheet by its top, or by its content when that is at the top. The profile stops at 60 % and full, everything else is full or gone
 function bindProfileDrag(root) {
-  const sh = $(".n4-pssheet", root),
-    inn = $(".n4-psin", sh);
+  const sh = $(".n4-pssheet", root);
   let y0 = null,
     x0 = 0,
     from = 0,
     dy = 0,
     head = false,
     last = [], // where the finger was just now, for its speed
-    go = false;
+    go = false,
+    back = null; // the finger slides the view away to the right: { over, under, x }
   sh.addEventListener(
     "touchstart",
     e => {
+      if (back) return;
       head = !!e.target.closest(".n4-psh");
-      if (e.touches.length > 1 || e.target.closest("input, textarea") || (!head && !profileHalf && inn.scrollTop > 0)) {
+      if (e.touches.length > 1 || e.target.closest("input, textarea") || (!head && !profileHalf && onSheet(".n4-psin").scrollTop > 0)) {
         y0 = null;
         return;
       }
@@ -430,12 +414,28 @@ function bindProfileDrag(root) {
   sh.addEventListener(
     "touchmove",
     e => {
+      if (back) {
+        const x = e.touches[0].clientX;
+        last.push([e.timeStamp, x]);
+        if (last.length > 5) last.shift();
+        back.x = Math.max(0, x - x0) / sh.clientWidth;
+        back.over.style.transform = "translateX(" + back.x * 100 + "%)";
+        back.under.style.transform = "translateX(" + -28 * (1 - back.x) + "%)";
+        if (e.cancelable) e.preventDefault();
+        return;
+      }
       if (y0 == null) return;
       const t = e.touches[0],
         side = Math.abs(t.clientX - x0);
       dy = t.clientY - y0;
       if (!go) {
         if (healthGlide && !profileHalf && glideHolds(t)) return (y0 = null); // the finger reads the year
+        if (t.clientX - x0 > 8 && side > Math.abs(dy) * 1.2 && canSlideBack(e.target)) {
+          back = startSlideBack(sh);
+          y0 = null;
+          last = [];
+          return;
+        }
         if ((dy < -3 && !head && !profileHalf) || side > Math.abs(dy) + 4) return (y0 = null);
         if (Math.abs(dy) < 6 || (dy < 0 && !profileHalf)) return;
         go = true;
@@ -453,6 +453,14 @@ function bindProfileDrag(root) {
     { passive: false }
   );
   const up = () => {
+    if (back) {
+      const B = back,
+        a = last[0],
+        b = last[last.length - 1];
+      back = null;
+      endSlideBack(B, B.x > 0.3 || (B.x > 0.08 && b && b[0] > a[0] && (b[1] - a[1]) / (b[0] - a[0]) > 0.5));
+      return;
+    }
     if (y0 == null) return;
     y0 = null;
     if (!go) return;
@@ -490,13 +498,12 @@ ACT.n4psBack = () => {
   profileViews.pop();
   drawProfile(-1);
 };
+// open something from the sheet. A page lies over it (sheetUnderPage), for anything else it goes away
 const leaveProfile = f => {
-  const v = profileViews;
   haptic();
-  closeProfile();
   f();
-  profileToReturnTo = PAGE ? v : null;
-}; // open a page from the sheet
+  if (!PAGE) closeProfile();
+};
 ACT.n4psPage = el =>
   leaveProfile(() => {
     const k = el.dataset.k;
@@ -509,7 +516,6 @@ ACT.n4psPage = el =>
   });
 ACT.n4psRec = el => withProfileTone("p", () => leaveProfile(() => ACT.n4exd(el)));
 ACT.n4psSes = el => withProfileTone("l", () => leaveProfile(() => ACT.wlogOpen(el)));
-ACT.n4set = () => leaveProfile(() => openPage({ kind: "n4set" }));
 
 // Change photo, our own picker, so the new picture shows at once everywhere
 ACT.pickAvatar = () => {

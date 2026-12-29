@@ -19,7 +19,7 @@ SCRIPTS = [
     "workout/how-to.data.js", "workout/focus.data.js", "workout/figures.data.js",
     "app/coach.js", "app/brain.js",
     "app/log.js", "app/github-backup.js", "app/first-start.js", "app/glide-haptics.js", "app/sound-and-haptics.js", "app/sheets.js",
-    "app/pages.js", "app/screen-size.js", "app/tab-bar.js", "app/liquid-glass.js", "app/number-pad.js", "app/range-switch.js", "app/glide.js", "app/ruler.js",
+    "app/pages.js", "app/screen-size.js", "app/tab-bar.js", "app/liquid-glass.js", "app/number-pad.js", "app/range-switch.js", "app/glide.js", "app/glass-switch.js", "app/ruler.js",
     "app/demo.js",
     "home/page-shells.js", "home/demo-days.js", "home/graphs.js", "home/log-by-day.js", "home/page-lists.js", "home/dashboard.js",
     "home/more-cards.js", "home/page-colors.js", "home/score-page.js", "home/score-calendar.js", "home/steps-and-sleep.js",
@@ -44,7 +44,7 @@ STYLES = [
         "colors", "base", "sheets", "number-pad", "tab-bar", "inside-pages", "graphs", "dashboard", "score-page", "weigh-in", "calendars",
         "settings", "targets", "workout-tab", "exercise-picker", "start-countdown", "exercise-screen", "chips", "history-stack",
         "exercise-page", "day-preview", "finish", "mini-player", "workout-page", "pause-screen", "glass", "trump-card", "weigh-in-sky", "more-cards", "card-list",
-        "edit-mode", "pause-and-goal", "health", "profile",
+        "edit-mode", "pause-and-goal", "health", "profile", "glass-switch",
     )
 ]
 FONTS = [("NF Title", 800, "unbounded-800.woff2")]   # the title of the page that asks to open the app from its icon

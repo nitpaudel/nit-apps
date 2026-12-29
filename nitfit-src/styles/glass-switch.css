@@ -1,0 +1,66 @@
+/* Every on/off switch, Apple's on iOS 26: app/glass-switch.js draws it while it moves, this is how it stands still */
+.gw {
+  --on: #30d158;
+  position: relative;
+  display: block;
+  flex: none;
+  width: 63px;
+  height: 28px;
+  border-radius: 14px;
+  background: rgba(120, 120, 128, 0.55);
+}
+.gw.on {
+  background: var(--on);
+}
+.iw-sheet .gw,
+.trest .gw {
+  --on: var(--work);
+}
+.gw::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 2px;
+  width: 37px;
+  height: 24px;
+  border-radius: 12px;
+  background: #fff;
+}
+.gw.on::after {
+  left: 24px;
+}
+.gw.mv {
+  background: none;
+}
+.gw.mv::after {
+  display: none;
+}
+.gw canvas {
+  position: absolute;
+  left: -16px;
+  top: -16px;
+  width: 95px;
+  height: 60px;
+  pointer-events: none;
+}
+/* the iPhone's own switch lies over it, see-through and a little larger than what he sees */
+.gw input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: -9px;
+  width: 63px;
+  height: 46px;
+  margin: 0;
+  opacity: 0;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+label.n4-sr,
+label.iw-mr {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}

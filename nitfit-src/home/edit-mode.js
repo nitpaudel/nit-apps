@@ -490,7 +490,6 @@ function dropCard() {
 }
 ACT.n4edit = () => {
   if (profileViews) closeProfile();
-  profileToReturnTo = null;
   if (PAGE || TAB !== "dashboard") {
     PAGE = null;
     pageStack = [];
