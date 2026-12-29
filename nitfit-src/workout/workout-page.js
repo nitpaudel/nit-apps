@@ -165,7 +165,6 @@ function workoutPageHtml(id, just) {
     ";--d2:" +
     C[1] +
     '"' +
-    (just ? ' data-work="' + esc(exerciseKind(s, 0) || "") + '"' : "") +
     '><div class="wl-nav">' +
     (just
       ? '<button class="gl8 sm" data-a="wsDone" aria-label="Close">' + ICON.close + "</button>"

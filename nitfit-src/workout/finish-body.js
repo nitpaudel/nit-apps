@@ -227,7 +227,7 @@ function finishTurnText(names, by) {
   return names.length < 3 && all.length < 24 ? all : names.length + " muscles, " + finishSetsText(names.reduce((n, m) => n + by[m], 0));
 }
 const FINISH_TURN =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c2 0 3.800 .4 5.200 1"/><path d="M17.600 5.600v3.600h-3.600"/></svg>';
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c2.4 0 4.6.5 6 1.4"/><path d="M18.6 5.2v4.2h-4.2"/></svg>';
 
 function finishStageHtml(s) {
   const by = finishMuscles(sessionSets(s.id)),
@@ -358,7 +358,6 @@ function paintFinishBody(cv, lines, masks, v, box, h) {
   const B = layer();
   body(B);
   B.globalCompositeOperation = "multiply";
-  const g = B.createLinearGradient(0, y0, 0, y0 + fh);
   B.fillStyle = rgb(mix(col.a, col.b, 0.16), 1);
   B.fillRect(0, 0, W, H);
   B.globalCompositeOperation = "destination-in";
@@ -369,6 +368,29 @@ function paintFinishBody(cv, lines, masks, v, box, h) {
   cv.width = W;
   cv.height = H;
   const x = cv.getContext("2d");
+  // the light of the day behind him. Yellow is far lighter than the others and turns brown, so it goes darker
+  const legs = document.body.dataset.work === "legs",
+    deep = legs ? [0.33, 0.165, 0.02] : mix(col.c, col.b, 0.14);
+  x.setTransform(W * 1.04, 0, 0, H * 0.62, W / 2, H * 0.36);
+  const sky = x.createRadialGradient(0, 0, 0, 0, 0, 1);
+  [
+    [0, 1],
+    [0.3, 0.76],
+    [0.56, 0.42],
+    [0.88, 0.08],
+    [1, 0],
+  ].forEach(([p, k]) =>
+    sky.addColorStop(
+      p,
+      rgb(
+        deep.map(q => q * k),
+        1
+      )
+    )
+  );
+  x.fillStyle = sky;
+  x.fillRect(-1, -1, 3, 3);
+  x.setTransform(1, 0, 0, 1, 0, 0);
   x.globalCompositeOperation = "lighter";
   x.globalAlpha = 0.82;
   x.drawImage(A.canvas, 0, 0);
