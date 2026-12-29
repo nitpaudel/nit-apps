@@ -10585,9 +10585,10 @@ return 50 + (b - 50) * Math.sqrt(Math.max(0, 1 - Math.pow((g.yb - y) / (g.yb - g
 const r = g.r1 + (g.r0 - g.r1) * Math.pow(low, 1.5),
 x = at(s.f, up),
 y = s.alt >= 0 ? g.hz - (g.hz - g.up) * up : g.hz + clamp(-s.alt / 5) * (r + 6);
-const A = mix([255, 250, 243], s.pm ? [255, 196, 146] : [255, 222, 196], warm),
-Z = mix([255, 234, 216], s.pm ? [255, 112, 66] : [255, 162, 118], warm),
-G = mix([255, 206, 170], s.pm ? [255, 104, 52] : [255, 150, 100], warm);
+const gold = g.clear,
+A = mix(gold ? [255, 226, 140] : [255, 250, 243], s.pm ? [255, 196, gold ? 110 : 146] : gold ? [255, 208, 128] : [255, 222, 196], warm),
+Z = mix(gold ? [255, 148, 40] : [255, 234, 216], s.pm ? [255, 112, 66] : gold ? [255, 130, 52] : [255, 162, 118], warm),
+G = mix(gold ? [255, 158, 62] : [255, 206, 170], s.pm ? [255, 104, 52] : [255, 150, 100], warm);
 const nh = Math.sin(Math.PI * clamp(s.n)),
 nx = at(s.n, nh),
 ny = g.hz - (g.hz - g.up) * nh;
@@ -10598,7 +10599,7 @@ return {
 "--r": r.toFixed(1) + "px",
 "--a": rgbText(A, 1),
 "--z": rgbText(Z, 1),
-"--g1": rgbText(G, (0.3 + 0.34 * warm) * tw),
+"--g1": rgbText(G, ((gold ? 0.46 : 0.3) + (gold ? 0.18 : 0.34) * warm) * tw),
 "--g2": rgbText(G, (0.055 + 0.15 * warm) * tw * haze),
 "--gr": (r * 3.2 * (1 - haze) + g.gl * (1 - 0.12 * warm) * haze).toFixed(0) + "px",
 "--sk": rgbText(mix([255, 222, 196], G, warm), 0.075 * tw * (1 - warm * 0.4) * haze),
@@ -31585,7 +31586,9 @@ id +
 id +
 '"><div class="h-ring" style="--p:' +
 Math.max(v, 1) +
-'"><i class="t"></i><i class="a"></i><i class="s"></i>' +
+'"><i class="t"></i>' +
+(mark ? '<i class="g" style="--m:' + mark + '"></i>' : "") +
+'<i class="a"></i><i class="s"></i>' +
 (v > 100 ? '<i class="o"></i>' : "") + // over 100 it goes on over its own start
 '<i class="e"></i>' +
 (mark ? '<i class="m" style="--m:' + mark + '"></i>' : "") +
