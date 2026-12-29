@@ -20948,7 +20948,7 @@ join(colour, body, [
 " float sx=q.x+uX*uCard,s1=sx*.8+q.y*.5-.20-uLook,s2=sx*.8+q.y*.5+.24-uLook;",
 " E+=mix(uB,vec3(1.),.35)*((.022+.05*bell(s1/.16)+.03*bell(s2/.03))*(1.+uSheen*3.)*i1*.55)+mix(uB,uA,.5)*(bev*bev*(.03+.28*LG)*uEdge*.8);",
 " E+=mix(uA,uW,.55)*((hair*(.16+1.25*LG)+hair2*LG*.22)*uEdge);",
-" E+=(uBd*(.85+.3*q.y/uHh)+(uBd+vec3(.06))*uLit*(1.5*bell((u+1.)/.42)+.7*bell((u-1.)/.36)))*i1;",
+" E+=(uBd*(.85+.3*q.y/uHh)+(uBd+vec3(.025))*uLit*(1.5*bell((u+1.)/.42)+.7*bell((u-1.)/.36)))*i1;",
 " E=E*kp+mix(uA,uW,.35)*(ed*i1*.60)+mix(uB,uA,.7)*(uFlash*i1*(.05+.25*bev));",
 " float al=1.-(1.-i1*uDark)*(1.-wall*.35);o=vec4(tone(E)*uAl,al*uAl*kp);}",
 ]),
@@ -21979,12 +21979,12 @@ const trumpLitOf = cast => cast.ex.map(e => (e.n ? 1 : 0));
 const trumpHandGround = () => (FINISH_GROUND[document.body.dataset.work] || FINISH_GROUND.other).map(v => v * 0.62 + 0.012);
 const trumpHandCrop = cast => (cast.base[1] > 600 ? [300, cast.base[1], 345] : [cast.side ? 300 : 293, 349, 330]);
 function trumpHandLight(scene, lit, k, crop) {
-const body = trumpHandGround().map(v => v * k);
+const body = trumpHandGround().map(v => v * 0.55 * k);
 scene.sheets.forEach(q => {
 if (!q.card) return;
 const on = lit[q.i] == null ? 1 : lit[q.i],
 m = 1 - (1 - on) * k;
-q.hot *= (0.2 + 0.8 * m) * (1 + 0.45 * k);
+q.hot *= (0.2 + 0.8 * m) * (1 + 0.8 * k);
 q.dim *= 0.4 + 0.6 * m;
 q.edge *= (0.45 + 0.55 * m) * (1 + 0.15 * k);
 q.lit = on * k;

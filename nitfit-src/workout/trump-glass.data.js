@@ -62,7 +62,7 @@ const TRUMP_GL = (() => {
         " E+=mix(uB,vec3(1.),.35)*((.022+.05*bell(s1/.16)+.03*bell(s2/.03))*(1.+uSheen*3.)*i1*.55)+mix(uB,uA,.5)*(bev*bev*(.03+.28*LG)*uEdge*.8);",
         " E+=mix(uA,uW,.55)*((hair*(.16+1.25*LG)+hair2*LG*.22)*uEdge);",
         // in the hand the glass has a dark body of its own, and a lit strip shines at its two sides
-        " E+=(uBd*(.85+.3*q.y/uHh)+(uBd+vec3(.06))*uLit*(1.5*bell((u+1.)/.42)+.7*bell((u-1.)/.36)))*i1;",
+        " E+=(uBd*(.85+.3*q.y/uHh)+(uBd+vec3(.025))*uLit*(1.5*bell((u+1.)/.42)+.7*bell((u-1.)/.36)))*i1;",
         " E=E*kp+mix(uA,uW,.35)*(ed*i1*.60)+mix(uB,uA,.7)*(uFlash*i1*(.05+.25*bev));",
         " float al=1.-(1.-i1*uDark)*(1.-wall*.35);o=vec4(tone(E)*uAl,al*uAl*kp);}",
       ]),

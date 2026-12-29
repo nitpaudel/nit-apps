@@ -14,12 +14,12 @@ const trumpHandCrop = cast => (cast.base[1] > 600 ? [300, cast.base[1], 345] : [
 
 // the real card in the light of the hand. k: how much the page is at rest, 1, or already in the story, 0
 function trumpHandLight(scene, lit, k, crop) {
-  const body = trumpHandGround().map(v => v * k);
+  const body = trumpHandGround().map(v => v * 0.55 * k);
   scene.sheets.forEach(q => {
     if (!q.card) return;
     const on = lit[q.i] == null ? 1 : lit[q.i],
       m = 1 - (1 - on) * k;
-    q.hot *= (0.2 + 0.8 * m) * (1 + 0.45 * k);
+    q.hot *= (0.2 + 0.8 * m) * (1 + 0.8 * k);
     q.dim *= 0.4 + 0.6 * m;
     q.edge *= (0.45 + 0.55 * m) * (1 + 0.15 * k);
     q.lit = on * k;
