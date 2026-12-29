@@ -22925,7 +22925,7 @@ const FINISH_GROUND = { chest: [0.165, 0.036, 0.07], back: [0.082, 0.062, 0.2], 
 const finishSetsText = n => n + (n === 1 ? " set" : " sets");
 function finishTurnText(names, by) {
 const all = names.map(m => m + " " + by[m]).join(", ");
-return names.length < 3 && all.length < 24 ? all : names.length + " muscles, " + finishSetsText(names.reduce((n, m) => n + by[m], 0));
+return names.length < 3 && all.length < 21 ? all : names.length + " muscles, " + finishSetsText(names.reduce((n, m) => n + by[m], 0));
 }
 const FINISH_TURN =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c2.4 0 4.6.5 6 1.4"/><path d="M18.6 5.2v4.2h-4.2"/></svg>';
