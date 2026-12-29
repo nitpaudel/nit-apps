@@ -7,7 +7,7 @@ const one=async m=>{const f=document.createElement("iframe");f.style.cssText="bo
  const st=d.createElement("style");st.textContent="html{--sat0:47px!important;--sat:47px!important;--sab:34px!important}::-webkit-scrollbar{display:none}";d.head.append(st);
  for(let i=0;i<400&&!d.querySelector("#main .n4");i++)await zz(100);await zz(300);
  E("Object.values(S.sessions).forEach(s=>s.items.forEach(it=>delete it.trump))");
- E('ACT.start({dataset:{day:"'+(P.get("d")||"chestA")+'"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(500);
+ const D=m.split("@");m=D[0];E('ACT.start({dataset:{day:"'+(D[1]||"chestA")+'"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(500);
  const t=performance.now();E("openTrumpPage()");const t1=performance.now();
  for(let i=0;i<300&&!E("!!(trumpPage.handBody)");i++)await zz(50);await zz(1500);
  if(m=="45")E("pickTrumpHand(trumpPage,'45')");
