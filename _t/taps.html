@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>taps</title><body style="margin:0;background:#222;color:#fff;font:13px/1.35 monospace"><iframe id=f style="width:390px;height:844px;border:0;float:left"></iframe><pre id=o style="margin:0 0 0 400px;white-space:pre-wrap">running</pre><script>
+var O=[],f=document.getElementById("f"),W,D,sleep=function(t){return new Promise(function(r){setTimeout(r,t)})};
+function out(s){O.push(s);document.getElementById("o").textContent=O.join("\n")}
+f.src=(new URLSearchParams(location.search).get("b")||"../nitfit/")+"index.html?dev&demo=1&hp=1&n="+Date.now();
+// a finger as the iPhone sends it: pointer events, touch events, then a trusted-like click on what it hit first (label.click flips the switch)
+async function finger(el,ms,dx,dy,click){
+ var r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,t=D.elementFromPoint(x,y);if(!t)return "nothing there";
+ var id=7,P=function(n,X,Y){var to=n=="pointerdown"?t:(D.elementFromPoint(X,Y)||t);to=t;t.dispatchEvent(new W.PointerEvent(n,{bubbles:true,cancelable:true,pointerId:id,pointerType:"touch",isPrimary:true,clientX:X,clientY:Y,button:0}))};
+ var T=function(n,X,Y){var q=new W.Touch({identifier:id,target:t,clientX:X,clientY:Y});t.dispatchEvent(new W.TouchEvent(n,{bubbles:true,cancelable:true,touches:n=="touchend"?[]:[q],targetTouches:n=="touchend"?[]:[q],changedTouches:[q]}))};
+ P("pointerdown",x,y);T("touchstart",x,y);
+ var n=Math.max(1,Math.round(ms/30));for(var i=1;i<=n;i++){await sleep(ms/n);if(dx||dy){P("pointermove",x+dx*i/n,y+dy*i/n);T("touchmove",x+dx*i/n,y+dy*i/n)}}
+ P("pointerup",x+dx,y+dy);T("touchend",x+dx,y+dy);
+ if(click!==false){await sleep(8);var u=D.elementFromPoint(x+dx,y+dy);if(u)u.dispatchEvent(new W.MouseEvent("click",{bubbles:true,cancelable:true,view:W,detail:1,clientX:x+dx,clientY:y+dy}))}
+ await sleep(120);return ""}
+var KIND=[["quick",40,0,0,1],["slow",200,0,0,1],["long",420,0,0,1],["shaky 5",90,4,3,1],["shaky 10",120,8,6,1],["shaky 10, no click",120,8,6,0]];
+function eng(s){return (0,W.eval)(s)}
+async function each(name,set,sel,ok){for(var k of KIND){try{await set();await sleep(420);var el=sel();if(!el){out("NO BUTTON "+name);return}
+ W.__hit=[];var bad=await finger(el,k[1],k[2],k[3],!!k[4]);await sleep(260);var g=ok();out((g===true?"ok   ":"FAIL ")+name+" / "+k[0]+(g===true?"":" -> "+g+" "+bad))}catch(e){out("ERR  "+name+" / "+k[0]+" "+e.message)}}}
+var q=function(s){return D.querySelector(s)};
+f.onload=async function(){W=f.contentWindow;D=f.contentDocument;W.onerror=function(m){out("JS ERROR "+m)};await sleep(2500);
+ try{
+ // every action is counted: exactly one press per tap
+ eng('window.__n={};Object.keys(ACT).forEach(function(k){var a=ACT[k];if(typeof a!="function")return;ACT[k]=function(){__n[k]=(__n[k]||0)+1;if(__dry[k])return;return a.apply(this,arguments)}});window.__dry={finish:1}');
+ var base=(new URLSearchParams(location.search)).get("only");
+ var one=function(a){return function(){var n=W.__n[a]||0;return n===1||("pressed "+n+" "+JSON.stringify(W.__n))}},zero=function(){W.__n={}};
+ await run(one,zero,base)}catch(e){out("STOP "+e.message)}out("END")};
+</script><script src="taps-run.js"></script>

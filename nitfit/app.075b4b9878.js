@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.85";
+const APP_VERSION = "15.86";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -2568,146 +2568,11 @@ addEvent("session.edited", { sessionId: x.id, items: DAYS[x.dayKey].items.map(it
 );
 kvSet("plan3", Date.now());
 }
-const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
-const GLIDE_ROWS =
-'.gsw,.rsg,.n4-seg,#tabs .tcap,.iw-mn,#sheet[data-n="iwmenu"] .iw-mg,.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.rul';
-const GLIDE_WAIT = 215; // the iPhone starts to follow a finger on a switch after 0.2 seconds
-const GLIDE_WIDE = 4000;
-let glideFinger = null, // the finger on a row now
-glideTook = 0, // when a glide has done the work itself: the click that follows is not a tap
-glidePoint = { x: 0, y: 0 }; // where the finger was last, for a click that brings no place
-function addGlideSwitches(root) {
-const L = root.matches && root.matches(GLIDE_ROWS) ? [root] : [];
-root.querySelectorAll(GLIDE_ROWS).forEach(e => L.push(e));
-L.forEach(e => {
-if (e.querySelector(":scope > .gbz")) return;
-const s = document.createElement("span");
-s.className = "gbz";
-s.setAttribute("aria-hidden", "true");
-s.innerHTML = '<input type="checkbox" switch tabindex="-1">';
-e.classList.add("gbh");
-e.appendChild(s);
-});
-}
-const glideTick = () => !!glideFinger && (glideFinger.want = true);
-const underFinger = (x, y) =>
-document
-.elementsFromPoint(x, y)
-.filter(e => !e.closest(".gbz,.hp"))
-.map(e => e.closest("[data-a]"))
-.find(Boolean) || null;
-function placeGlideSwitch(g) {
-const r = g.host.getBoundingClientRect(),
-k = r.width / g.host.offsetWidth || 1,
-x = (g.x - r.left) / k - (g.side ? 0.75 : 0.25) * GLIDE_WIDE;
-g.sw.style.cssText = "left:" + x.toFixed(1) + "px;top:0;width:" + GLIDE_WIDE + "px;height:8px";
-void g.sw.offsetWidth; // the iPhone reads the place while it handles this very touch
-}
-(() => {
-if (!hapticsWork) return;
-const mine = e => glideFinger && [...e.changedTouches].find(t => t.identifier === glideFinger.id);
-const opt = { capture: true, passive: true };
-window.addEventListener("pointerdown", e => (glidePoint = { x: e.clientX, y: e.clientY }), true);
-window.addEventListener("pointerup", e => (glidePoint = { x: e.clientX, y: e.clientY }), true);
-window.addEventListener(
-"touchstart",
-e => {
-stopCoast();
-const host = e.target.closest && e.target.closest(".gbz");
-if (!host || glideFinger || e.targetTouches.length !== 1) return;
-const t = e.changedTouches[0],
-sw = host.firstElementChild;
-sw.checked = false;
-glideFinger = { host, sw, id: t.identifier, t0: performance.now(), x: t.clientX, x0: t.clientX, y0: t.clientY, side: 0, want: false };
-glideFinger.page = pageBehind(host);
-placeGlideSwitch(glideFinger);
-},
-opt
-);
-window.addEventListener(
-"touchmove",
-e => {
-const g = glideFinger,
-t = g && mine(e);
-if (!t) return;
-g.x = t.clientX;
-g.y1 = t.clientY;
-if (Math.hypot(g.x - g.x0, g.y1 - g.y0) > 7) g.far = true;
-if (g.page && scrollByHand(g, t)) return;
-if (g.want && performance.now() - g.t0 > GLIDE_WAIT) {
-g.want = false;
-g.side = 1 - g.side;
-}
-placeGlideSwitch(g);
-},
-opt
-);
-const end = e => {
-const g = glideFinger;
-if (!g || !mine(e)) return;
-glideFinger = null;
-if (g.moved) coast(g);
-if (g.far || e.type === "touchcancel" || !underFinger(g.x, g.y0)) g.sw.style.display = "none";
-void g.sw.offsetWidth;
-setTimeout(() => (g.sw.style.cssText = ""), Math.max(0, g.t0 + GLIDE_WAIT + 60 - performance.now()));
-};
-window.addEventListener("touchend", end, opt);
-window.addEventListener("touchcancel", end, opt);
-function pageBehind(host) {
-for (let p = host.parentElement; p && p !== document.body; p = p.parentElement)
-if (p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
-return null;
-}
-function scrollByHand(g, t) {
-const dx = Math.abs(t.clientX - g.x0),
-dy = t.clientY - g.y0,
-now = performance.now();
-if (!g.moved) {
-if (g.flat || dx + Math.abs(dy) < 9) return false;
-g.flat = Math.abs(dy) < dx * 1.3 || now - g.t0 > 260; // a finger that rested first wants to glide
-if (g.flat) return false;
-g.moved = true;
-g.top = g.page.scrollTop + dy;
-g.speed = 0;
-glideTook = Date.now();
-g.host.dispatchEvent(
-new PointerEvent("pointercancel", { bubbles: true, pointerId: lastPointer, clientX: t.clientX, clientY: t.clientY })
-);
-}
-if (g.at) g.speed = g.speed * 0.4 + ((g.y - t.clientY) / Math.max(4, now - g.at)) * 0.6;
-g.at = now;
-g.y = t.clientY;
-glideTook = Date.now();
-g.page.scrollTop = g.top - dy;
-return true;
-}
-let lastPointer = 0,
-coasting = 0;
-window.addEventListener("pointerdown", e => (lastPointer = e.pointerId), true);
-function coast(g) {
-let v = performance.now() - g.at > 60 ? 0 : g.speed,
-y = g.page.scrollTop,
-at = performance.now();
-const step = now => {
-const dt = Math.min(40, now - at);
-at = now;
-y += v * dt;
-v *= Math.pow(0.998, dt); // the iPhone's own slowing down
-g.page.scrollTop = y;
-coasting = Math.abs(v) > 0.03 ? requestAnimationFrame(step) : 0;
-};
-if (Math.abs(v) > 0.03) coasting = requestAnimationFrame(step);
-}
-function stopCoast() {
-cancelAnimationFrame(coasting);
-}
-})();
 let hapticSwitch = null,
 lastHapticTap = 0;
 function haptic() {
 if (!setOn("vibe", true)) return;
 try {
-if (glideTick()) return; // a finger is gliding over a row of buttons (app/glide-haptics.js)
 if (navigator.vibrate) return navigator.vibrate(8);
 if (Date.now() - lastHapticTap < 250) return; // his tap has just played one
 if (!hapticSwitch) {
@@ -2854,6 +2719,9 @@ o.stop(now + len + 0.02);
 });
 } catch (_) {}
 }
+const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
+let glideTook = 0;
+window.addEventListener("pointerdown", () => (glideTook = 0), true);
 const clickFor = (b, e, p) =>
 b.dispatchEvent(
 new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: p.x, clientY: p.y })
@@ -2862,7 +2730,6 @@ function addHapticLabels(root) {
 if (!root.querySelectorAll) return;
 const L = root.matches && root.matches("[data-a]") ? [root] : [];
 root.querySelectorAll("[data-a]").forEach(e => L.push(e));
-addGlideSwitches(root);
 L.forEach(e => {
 const t = e.tagName;
 if (
@@ -2922,15 +2789,6 @@ window.addEventListener(
 e => {
 const t = e.target;
 if (!t || !t.closest) return;
-if (t.closest(".gbz")) {
-e.stopImmediatePropagation();
-t.checked = false;
-lastHapticTap = Date.now();
-const p = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : glidePoint,
-b = Date.now() - glideTook > 400 && underFinger(p.x, p.y);
-if (b && t.closest(".gbh").contains(b)) setTimeout(() => b.isConnected && clickFor(b, e, p), 0);
-return;
-}
 if (t.tagName === "INPUT" && t.parentNode && /^hp0?$/.test(t.parentNode.className)) {
 e.stopImmediatePropagation();
 return;
@@ -2942,7 +2800,7 @@ return;
 if (t.className !== "hp") return;
 let b = t.parentNode;
 e.stopImmediatePropagation();
-if (!b) return;
+if (!b || Date.now() - glideTook < 400) return;
 if (b.querySelector("[data-a]"))
 for (const x of document.elementsFromPoint(e.clientX, e.clientY)) {
 const q = x.closest("[data-a]");
@@ -3887,9 +3745,9 @@ placeLens(D.x);
 startGlass(true);
 L.classList.add("on");
 D.hover = nearest(D.x);
-haptic();
 };
 cap.addEventListener("pointerdown", e => {
+swallowTabClick = false; // a new finger: its tap counts
 tabDrag = { id: e.pointerId, x0: e.clientX, x: local(e), held: false, hover: null };
 const D = tabDrag;
 if (tabGlassInPlace()) {
@@ -3903,7 +3761,6 @@ tabGlass.run = true;
 tabGlass.rid = (tabGlass.rid || 0) + 1;
 tellTabGlass({ t: "down", x: D.x, from: on >= 0 ? tabGlass.centers[on] : D.x, on, id: tabGlass.rid });
 D.hover = nearest(D.x);
-haptic();
 return;
 }
 D.t = setTimeout(hold, 170);
@@ -3916,7 +3773,6 @@ if (D.gl) {
 tellTabGlass({ t: "move", x: D.x });
 const h = nearest(D.x);
 if (h !== D.hover) {
-if (Math.abs(e.clientX - D.x0) > 6) haptic();
 D.hover = h;
 }
 e.preventDefault();
@@ -3930,7 +3786,6 @@ if (!D.held) return;
 placeLens(D.x);
 const h = nearest(D.x);
 if (h !== D.hover) {
-haptic();
 D.hover = h;
 }
 e.preventDefault();
@@ -5923,6 +5778,7 @@ if (row && (G.row || G.late)) haptic();
 G.row = row;
 };
 document.addEventListener("pointerdown", e => {
+eat = 0; // a new finger: its tap counts
 if (e.button > 0 || G || !e.target.closest) return;
 const sw = e.target.closest(".gsw");
 if (sw) {
@@ -5943,7 +5799,7 @@ ACT.iwMenu();
 const box = $('#sheet[data-n="iwmenu"] .iw-mg');
 if (box) G = { menu: true, box, id, row: null, late: true };
 }, 240);
-G = { wait, id };
+G = { wait, id, b: more, x0: e.clientX, y0: e.clientY };
 return;
 }
 const plain = e.target.closest(PLAIN_ROWS);
@@ -5969,7 +5825,15 @@ if (!G || G.id !== e.pointerId) return;
 const g = G,
 off = e.type === "pointercancel";
 G = null;
-if (g.wait) return clearTimeout(g.wait);
+if (g.wait) {
+clearTimeout(g.wait);
+const r = g.b.getBoundingClientRect(),
+near = e.clientX > r.left - 14 && e.clientX < r.right + 14 && e.clientY > r.top - 14 && e.clientY < r.bottom + 14;
+if (off || !near || Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 8) return;
+eat = Date.now() + 400;
+glideTook = Date.now();
+return clickFor(g.b, e, { x: e.clientX, y: e.clientY });
+}
 if (g.row === true) {
 if (g.over) setTimeout(() => g.over.classList.remove("gon"), 90);
 if (!g.far || off) return; // a plain tap: the click does the work
@@ -17476,6 +17340,7 @@ t = null;
 document.addEventListener(
 "pointerdown",
 e => {
+eat = false; // a new finger: the hold before it is over, this tap counts
 if (!PAGE || PAGE.kind !== "log") return;
 const row = e.target.closest(".iw-row.tr");
 if (!row || e.target.closest(".ck")) return;
@@ -17584,6 +17449,7 @@ t = null;
 document.addEventListener(
 "pointerdown",
 e => {
+eat = false; // a new finger: the hold before it is over, this tap counts
 if (!PAGE || PAGE.kind !== "log") return;
 const row = e.target.closest(".iw-row.drop");
 if (!row || e.target.closest(".ck")) return;
