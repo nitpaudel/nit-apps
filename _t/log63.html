@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="background:#222;color:#ff0;font:15px monospace"><pre id=o></pre><div id=wrap></div>
+<script>
+// Side branch only, in this test browser's own storage: a workout saved by the old version, then opened with the new one. The log must be the same, event for event
+const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n");
+const open=async b=>{wrap.innerHTML="";const f=document.createElement("iframe");f.style.cssText="border:0;width:390px;height:700px";f.src=b+"index.html?dev";wrap.append(f);await new Promise(r=>f.onload=r);for(let i=0;i<400;i++){await zz(100);try{if(f.contentWindow.eval("typeof S!='undefined'&&!!document.querySelector('#main .n4')"))break}catch(e){}}await zz(1500);return s=>f.contentWindow.eval(s)};
+(async()=>{try{
+  let E=await open(P.get("old"));log(E("APP_VERSION")+": "+E("EV.length")+" events");
+  E('ACT.start({dataset:{day:"chestA"}})');await zz(800);
+  E("(()=>{const s=activeSession();[25,27.5,27.5].forEach((kg,i)=>addEvent('set.logged',{sessionId:s.id,exId:s.items[0].ex,idx:i,kg,reps:9-i,rir:2}));addEvent('set.note',{ref:Object.keys(S.sets).pop(),note:'test'})})()");await zz(1500);
+  const a=E("JSON.stringify(EV)"),n=E("EV.length"),sets=E("Object.keys(S.sets).length");log("saved with it: "+n+" events, "+sets+" sets");
+  E=await open(P.get("b")||"../nitfit/");const b=E("JSON.stringify(EV)");log(E("APP_VERSION")+": "+E("EV.length")+" events, "+E("Object.keys(S.sets).length")+" sets, the same event for event: "+(a===b));
+  E("ACT.resume()");await zz(1200);log("workout goes on: "+E("PAGE&&PAGE.kind")+", ticked "+E("Object.values(S.sets).filter(x=>x.sessionId===activeSession().id).length"));
+  E("ACT.minimize()");await zz(1800);log("after pushing it down still the same: "+(E("JSON.stringify(EV)")===a));
+  E("ACT.resume()");await zz(900);E("ACT.finish()");await zz(1500);log("finished, page "+E("PAGE&&PAGE.kind")+", one event more: "+(E("EV.length")-n));
+}catch(e){log("ERR "+e.stack)}document.title="DONE"})();
+</script>
