@@ -18,7 +18,10 @@ A small door between NitFit and Garmin. The page can't hold Garmin's key (everyo
 
 The phone's side is `nitfit-src/health/real-band.js`.
 
-## Settings where it runs
+## Where it runs
+
+https://nitfit-band-helper.vercel.app/api/band, on Vercel's free plan. It isn't tied to this repository: a push changes nothing there, the files of
+this folder (without `test/`) are sent by hand.
 
 | Name | What |
 | --- | --- |

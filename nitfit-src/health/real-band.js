@@ -10,7 +10,7 @@
 //   When something changed, the page gets the event "bandchange" on document.
 //
 // The numbers live in a storage of their own, "nitfit-band", never in his log and never in a backup.
-const BAND_HELPER = ""; // the address of the helper. Empty: nobody can connect yet
+const BAND_HELPER = "https://nitfit-band-helper.vercel.app/api/band"; // the address of the helper (band-helper/)
 const bandHelper = () => (/[?&]dev\b/.test(location.search) && localStorage.getItem("nitfit:bandhelper")) || BAND_HELPER;
 
 const BAND_ON = "nitfit:band"; // "1" while a band is connected. It is known at once, before the storage has opened, so example numbers never flash up
