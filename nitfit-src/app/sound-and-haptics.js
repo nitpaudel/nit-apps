@@ -7,8 +7,8 @@ let hapticSwitch = null,
 function haptic() {
   if (!setOn("vibe", true)) return;
   try {
-    if (navigator.vibrate) return navigator.vibrate(8);
     if (glideTick()) return; // a finger is gliding over a row of buttons (app/glide-haptics.js)
+    if (navigator.vibrate) return navigator.vibrate(8);
     if (Date.now() - lastHapticTap < 250) return; // his tap has just played one
     // the iPhone has no vibrate: flipping a hidden switch gives the same small tap
     if (!hapticSwitch) {
