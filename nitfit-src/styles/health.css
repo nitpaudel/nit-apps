@@ -177,6 +177,23 @@
   background: var(--b);
   box-shadow: 3px 0 5px -1px rgba(0, 0, 0, 0.45);
 }
+/* today's level: a short line across the ring */
+.h-ring .m {
+  position: absolute;
+  inset: 0;
+  transform: rotate(calc(var(--m) * 3.6deg));
+}
+.h-ring .m::before {
+  content: "";
+  position: absolute;
+  left: calc(50% - 1.25px);
+  top: -1px;
+  width: 2.5px;
+  height: calc(var(--w) + 2px);
+  border-radius: 1.25px;
+  background: #fff;
+  box-shadow: 0 0 0 2px #1f1f21;
+}
 .h-ring b {
   position: absolute;
   inset: 0;
@@ -1124,69 +1141,38 @@ circle.h-spk {
   top: 0;
   visibility: hidden;
 }
-.n4.e6-hc .e6-one > .n4-card.h-card {
-  background: radial-gradient(130% 130% at 100% 0, #3c3c3e 0%, #343436 40%, #2c2c2e 78%);
-}
 #e6 .e6-c.far {
   visibility: hidden;
 }
 #e6.on .e6-c.far .e6-in {
   animation: none;
 }
-.n4 .h-adds {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.n4 .h-adds > .n4-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  justify-content: flex-start;
-  height: 172px;
-  padding: 0;
-  overflow: hidden;
-  text-align: left;
-}
-.n4 .h-mini {
-  height: 126px;
-  overflow: hidden;
+/* in the circles behind the plus */
+.e6-one > .h-pic,
+.e6-one > .h-pic > .n4-card {
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
   pointer-events: none;
 }
-.n4 .h-mini > div {
-  width: 200%;
-  transform: scale(0.5);
-  transform-origin: 0 0;
+.n4 .n4-dg.e6-one.hs {
+  height: 180px;
 }
-.n4 .h-mini .n4-card {
-  background: none;
-  box-shadow: none;
+.n4 .e7-i .e6-one.hs {
+  top: 0;
+  transform: scale(0.6);
 }
-.n4 .h-mini .n4-chev {
+.n4 .e7-c.lg .e6-one.hs {
+  transform: scale(0.8);
+}
+.n4 .e7-i:has(.hs)::before {
   display: none;
 }
-.n4 .h-adds b {
-  position: absolute;
-  left: 14px;
-  right: 44px;
-  bottom: 13px;
-  font: 600 15px/20px var(--t);
-  color: #fff;
+.n4 .e7-i:has(.hs) > u {
+  inset: 36px -20px;
 }
-.n4 .h-adds i {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  width: 22px;
-  height: 22px;
-  color: var(--c-app);
-}
-.n4 .h-allon {
-  padding: 26px 0 34px;
-  text-align: center;
-  font: 400 15px/21px var(--t);
-  color: var(--l2);
+.n4 .e7-c.lg .e7-i:has(.hs) > u {
+  inset: 18px -55px;
 }
 
 /* ---------- The three lines, and At a glance ---------- */

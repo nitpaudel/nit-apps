@@ -126,3 +126,81 @@
   width: 17px;
   height: 17px;
 }
+
+/* three layers of dark glass, one lying on the next. No blur: this page scrolls */
+.fb-bt {
+  min-height: 1px;
+}
+.fb-g {
+  position: relative;
+  height: 116px;
+  margin: 18px -4px 0;
+}
+.fb-g div {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 64%;
+  padding: 15px 0 0 16px;
+  border-radius: 26px;
+  background: linear-gradient(165deg, rgba(58, 57, 61, 0.86), rgba(24, 24, 27, 0.86) 48%, rgba(38, 37, 41, 0.86));
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    inset 1.2px 1.2px 1px -0.8px rgba(255, 255, 255, 0.5),
+    inset -1.2px -1.2px 1px -0.8px rgba(255, 255, 255, 0.24),
+    -10px 0 22px rgba(0, 0, 0, 0.42);
+}
+.fb-g div:nth-child(1) {
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    inset 1.2px 1.2px 1px -0.8px rgba(255, 255, 255, 0.5),
+    inset -1.2px -1.2px 1px -0.8px rgba(255, 255, 255, 0.24);
+}
+.fb-g div:nth-child(1) {
+  left: 0;
+  right: 66%;
+}
+.fb-g div:nth-child(2) {
+  left: 27.5%;
+  right: 30%;
+}
+.fb-g svg {
+  display: block;
+  fill: none;
+  stroke: var(--trump-a);
+  stroke-width: 1.05;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fb-g .q {
+  stroke: rgba(255, 255, 255, 0.24);
+}
+.fb-g .w {
+  stroke: #fff;
+}
+.fb-g b {
+  display: block;
+  margin-top: 9px;
+  font: 600 20px/24px var(--sans);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.fb-g small {
+  margin-left: 3px;
+  font: 500 14px var(--sans);
+  color: rgba(255, 255, 255, 0.64);
+}
+.fb-1 + .fb-g {
+  margin: 0 0 10px;
+}
+/* the Trump card stands on this page as dark as the glass */
+.fb-bt .tfc {
+  margin: 18px -4px 0;
+  width: auto;
+  background: linear-gradient(165deg, rgba(58, 57, 61, 0.86), rgba(24, 24, 27, 0.86) 48%, rgba(38, 37, 41, 0.86));
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    inset 1.2px 1.2px 1px -0.8px rgba(255, 255, 255, 0.5),
+    inset -1.2px -1.2px 1px -0.8px rgba(255, 255, 255, 0.24);
+}

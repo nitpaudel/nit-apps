@@ -114,7 +114,7 @@ const homeCardPicture = id => {
   if (!e) return null;
   const k = e.cloneNode(true);
   k.style.visibility = "";
-  k.classList.remove("n4-press", "n6-new");
+  k.classList.remove("e6-held", "n6-new");
   return asPicture(k.outerHTML);
 };
 
@@ -258,16 +258,32 @@ const HOME_BOARD = {
     ["e6hc", "Edit"],
     ["e6hr", "Hide", 1],
   ],
-  // the list and its pictures are ready before he presses +
-  ready() {
-    setTimeout(function pic() {
-      if (!editing || cardSheet) return;
-      if (editing.drag) return void setTimeout(pic, 700);
-      mountCardSheet();
-    }, 650);
-  },
+  ready: () => readyThePlus(),
 };
+// the list and its pictures are ready before he presses +
+function readyThePlus() {
+  const E = editing;
+  setTimeout(function pic() {
+    if (editing !== E || cardSheet) return;
+    if (E.drag || E.empty.length) return void setTimeout(pic, 700);
+    mountCardSheet();
+  }, 650);
+}
 let editing = null; // open: { B the board, ids, el, drag, W, gone: taken off this time }
+// how he goes from one page to the other with edit mode on (ACT.tab): the old one stays on top until the new one stands
+function carryEditMode(tab, go) {
+  const old = editing,
+    B = [HOME_BOARD, HEALTH_BOARD].find(b => b.tab === tab);
+  dropCard();
+  if (cardSheet) closeCardSheet();
+  unmountCardSheet();
+  tabScroll[TAB] = old.s.scrollTop;
+  editing = null;
+  go(() => {
+    openEditMode(B);
+    setTimeout(() => old.root.remove(), 200);
+  });
+}
 function openEditMode(B = HOME_BOARD) {
   if (editing) return true;
   const main = $("#main"),
@@ -320,6 +336,7 @@ function openEditMode(B = HOME_BOARD) {
   editing.s.scrollTop = main.scrollTop;
   void root.offsetHeight;
   root.classList.add("on");
+  fillFarCards();
   document.body.classList.add("e6on");
   setTimeout(() => {
     if (editing && editing.root === root) document.body.classList.add("e6over");
@@ -332,7 +349,11 @@ function openEditMode(B = HOME_BOARD) {
 function fillEditGrid() {
   const B = editing.B,
     need = editing.ids.filter(id => !editing.el[id]),
-    got = B.pictures(need);
+    L = B.pack(editing.ids, editing.W),
+    y = $("#main").scrollTop - (editing.s.firstChild.offsetHeight || 0),
+    seen = id => !B.slow || Object.keys(editing.el).length || (L[id].y + L[id].h > y - 60 && L[id].y < y + innerHeight + 60),
+    got = B.pictures(need.filter(seen));
+  editing.empty = need.filter(id => !seen(id));
   Object.keys(editing.el).forEach(id => {
     if (!editing.ids.includes(id)) {
       const o = editing.el[id];
@@ -363,6 +384,17 @@ function fillEditGrid() {
     if (B.placed) B.placed(o);
   });
   placeEditCards(need);
+}
+// the pictures of the cards he doesn't see yet, two at a time, so edit mode itself opens at once
+function fillFarCards() {
+  const E = editing;
+  setTimeout(function more() {
+    if (editing !== E || !E.empty.length) return;
+    const ids = E.empty.splice(0, 2),
+      got = E.B.pictures(ids);
+    ids.forEach(id => E.el[id] && E.el[id].firstChild.insertAdjacentHTML("afterbegin", got[id] || ""));
+    setTimeout(more, 16);
+  }, 60);
 }
 function placeEditCards(now) {
   const L = editing.B.pack(editing.ids, editing.W);
@@ -549,76 +581,78 @@ function changeHomeCards(f, fade) {
   });
 }
 
-// Press and hold a card: it lifts, the rest goes dark, and Apple's small glass menu opens under it
+// Press and hold a card: it stays exactly where it is, all around it goes dark, and a small glass menu opens at it. The dark is one plain pane
+// with an opening of the shape of the card, so nothing is copied, nothing moves and the menu stands at once
 let holdMenu = null; // { id, card, root, live, x, y }: live = the finger that opened it is still down
 const boardOf = card => (card.dataset.hp ? HEALTH_BOARD : HOME_BOARD);
+function openingFor(x, y, w, h) {
+  const r = 27,
+    k = 4.3; // the corner of a card, as in styles/dashboard.css
+  return (
+    "M-9-9H9999V9999H-9ZM" +
+    [x + r, y].join(" ") +
+    "H" +
+    (x + w - r) +
+    "C" +
+    [x + w - k, y, x + w, y + k, x + w, y + r].join(" ") +
+    "V" +
+    (y + h - r) +
+    "C" +
+    [x + w, y + h - k, x + w - k, y + h, x + w - r, y + h].join(" ") +
+    "H" +
+    (x + r) +
+    "C" +
+    [x + k, y + h, x, y + h - k, x, y + h - r].join(" ") +
+    "V" +
+    (y + r) +
+    "C" +
+    [x, y + k, x + k, y, x + r, y].join(" ") +
+    "Z"
+  );
+}
 function openHoldMenu(card, x, y) {
   const B = boardOf(card),
     id = B.idOf(card),
     fx = B.fixed(id),
-    r = card.getBoundingClientRect(),
-    w = card.offsetWidth,
-    h = card.offsetHeight,
     vh = innerHeight,
     W = Math.min(innerWidth, 600),
     L0 = (innerWidth - W) / 2,
-    sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 47;
-  const mw = 248,
+    sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 47,
+    mw = 248,
     mh = 104,
-    cx = r.left + r.width / 2,
-    cy = r.top + r.height / 2,
-    g = Math.min(1.145, (W - 33) / w, (vh - sat - mh - 60) / h),
-    gw = w * g,
-    gh = h * g,
-    M = 16.5;
-  haptic();
-  if (navigator.vibrate) navigator.vibrate(12);
-  const tx = Math.max(L0 + M, Math.min(L0 + W - M - gw, cx - gw / 2)) + gw / 2 - cx,
-    ty = Math.max(sat + 8, Math.min(vh - 30 - mh - 16 - gh, cy - gh / 2)) + gh / 2 - cy;
-  const left = cx + tx - gw / 2,
-    bot = cy + ty + gh / 2,
-    right = cx > innerWidth / 2 + 20 && w < W * 0.7,
     root = document.createElement("div"),
     mi = (a, ic, t, red) => '<button data-a="' + a + '"' + (red ? ' class="red"' : "") + ">" + ic + "<span>" + t + "</span></button>";
+  card.classList.add("e6-held"); // a card under a finger is pressed in a little: this one stands still
+  const r = card.getBoundingClientRect(),
+    right = r.left + r.width / 2 > innerWidth / 2 + 20 && r.width < W * 0.7,
+    left = Math.max(L0 + 16, Math.min(L0 + W - 16 - mw, right ? r.right - mw : r.width > W * 0.7 ? r.left + (r.width - mw) / 2 : r.left)),
+    low = vh - 34 - mh, // as low as the menu may stand
+    under = r.bottom + 12 <= low,
+    over = !under && r.top - 12 - mh >= sat,
+    top = under ? r.bottom + 12 : over ? r.top - 12 - mh : low;
+  haptic();
+  if (navigator.vibrate) navigator.vibrate(12);
   root.id = "e6h";
-  const k = card.cloneNode(true);
-  k.classList.remove("n4-press", "n6-new");
-  k.style.cssText = "";
   root.innerHTML =
-    '<div class="e6-dm" data-a="e6hx"></div><div class="n4 n4-shc e6-hc" style="left:' +
-    (cx - w / 2) +
+    '<div class="e6-dm" data-a="e6hx" style="clip-path:path(evenodd,\'' +
+    openingFor(r.left, r.top, r.width, r.height) +
+    '\')"></div><div class="e6-ht" data-a="e6hx"></div><div class="e6-mn" style="left:' +
+    left +
     "px;top:" +
-    (cy - h / 2) +
-    "px;width:" +
-    w +
-    "px;height:" +
-    h +
-    "px;--dx:" +
-    tx +
-    "px;--dy:" +
-    ty +
-    "px;--g:" +
-    g.toFixed(4) +
-    '"><div class="n4-dg e6-one">' +
-    (B === HOME_BOARD ? asPicture(k.outerHTML) : cardCopy(k.innerHTML)) +
-    "</div></div>" +
-    '<div class="e6-mn" style="left:' +
-    (w > W * 0.7 ? left + 55 : right ? left + gw - mw : left) +
-    "px;top:" +
-    (bot + 16) +
+    top +
     "px;width:" +
     mw +
     "px;transform-origin:" +
     (right ? "70%" : "30%") +
-    ' -8px">' +
-    '<i class="e6-hl"></i>' +
+    (over ? " 108%" : " -8%") +
+    '"><i class="e6-hl"></i>' +
     (fx
       ? (currentPause() ? mi("n7resume", PAUSE_ICONS.play, "Resume Score") : mi("e6hp", PAUSE_ICONS.pause, "Pause Score")) +
         mi("e6hg", PAUSE_ICONS.goal, "Change Goal")
       : B.menu.map(m => mi(m[0], m[0] === "e6hr" ? EDIT_ICONS.min : EDIT_ICONS.pen, m[1], m[2])).join("")) +
     "</div>";
   document.body.appendChild(root);
-  card.style.visibility = "hidden";
+  document.body.classList.add("e6hold");
   holdMenu = { B, id, card, root, live: true, x, y };
   pickBySliding($(".e6-mn", root));
   void root.offsetHeight;
@@ -626,30 +660,22 @@ function openHoldMenu(card, x, y) {
   if (!fx && B === HOME_BOARD)
     setTimeout(() => {
       if (holdMenu && holdMenu.root === root) mountCardSheet();
-    }, 460);
+    }, 220); // the list behind Edit is put together once the menu stands
 }
-// cardBack: when the held card shows on Home again. That makes the phone draw Home anew, so it waits until a sheet that slides in stands
-function closeHoldMenu(then, fast, cardBack = 200) {
+function closeHoldMenu(then) {
   const h = holdMenu;
-  if (!h) {
-    if (then) then();
-    return;
+  if (h) {
+    holdMenu = null;
+    if (!cardSheet)
+      setTimeout(() => {
+        if (!cardSheet && !editing && !holdMenu) unmountCardSheet();
+      }, 300);
+    h.root.classList.remove("on");
+    document.body.classList.remove("e6hold");
+    h.card.classList.remove("e6-held");
+    setTimeout(() => h.root.remove(), 160);
   }
-  holdMenu = null;
-  if (!cardSheet)
-    setTimeout(() => {
-      if (!cardSheet && !editing && !holdMenu) unmountCardSheet();
-    }, 300);
-  h.root.classList.remove("on");
-  const showCard = () => (h.card.style.visibility = "");
-  const end = () => {
-    h.root.remove();
-    if (fast || cardBack <= 200) showCard();
-    if (then) then();
-  };
-  if (cardBack > 200) setTimeout(showCard, cardBack);
-  if (fast) end();
-  else setTimeout(end, 200);
+  if (then) then(); // what he picked starts at once, while the menu is still going away
 }
 ACT.e6hx = () => closeHoldMenu();
 ACT.e6hc = () => {
@@ -657,8 +683,8 @@ ACT.e6hc = () => {
   if (!id) return;
   haptic();
   openCardSheet(id);
-  closeHoldMenu(null, false, holdMenu.card.getBoundingClientRect().top > 130 ? 620 : 200); // higher up, the sheet isn't there in time to cover the gap
-}; // the list starts at once, while the menu is still going away
+  closeHoldMenu();
+};
 
 // a finger that slides over the menu lights up the row under it, and letting go picks that row, like Apple's
 function pickBySliding(mn) {
@@ -723,11 +749,9 @@ ACT.e6hr = () => {
   const id = holdMenu && holdMenu.id;
   if (!id) return;
   haptic();
-  if (holdMenu.B !== HOME_BOARD) return closeHoldMenu(() => hideHealthCard(id), true);
-  closeHoldMenu(
-    () =>
-      changeHomeCards(() => saveHomeSettings(Object.assign({ dash: homeSettings().dash.filter(x => x !== id) }, muscleChange(id, false)))),
-    true
+  if (holdMenu.B !== HOME_BOARD) return closeHoldMenu(() => hideHealthCard(id));
+  closeHoldMenu(() =>
+    changeHomeCards(() => saveHomeSettings(Object.assign({ dash: homeSettings().dash.filter(x => x !== id) }, muscleChange(id, false))))
   );
 };
 
@@ -738,11 +762,11 @@ ACT.e6hr = () => {
     y0 = 0,
     el = null,
     eat = 0,
+    touched = 0,
     last = 0;
   const off = () => {
     clearTimeout(t);
     t = null;
-    if (el) el.classList.remove("n4-press");
     el = null;
   };
   const down = (T, x, y) => {
@@ -756,20 +780,19 @@ ACT.e6hr = () => {
       t = setTimeout(() => {
         t = null;
         grabCard(c.dataset.id, x, y);
-      }, 260);
+      }, 200);
       return;
     }
     let c = T.closest(HOME_BOARD.held) || T.closest(HEALTH_BOARD.held);
     if (c && c.dataset.hp && (HEALTH_BOARD.fixed(c.dataset.hp) || daySlide)) c = null; // the circles and his band have no menu
     if (!c || holdMenu || cardSheet || PAGE || openSheetName || profileViews || $("#n4cal")) return;
     el = c;
-    c.classList.add("n4-press");
     t = setTimeout(() => {
       t = null;
       const k = el;
       off();
       if (k && k.isConnected) openHoldMenu(k, x, y);
-    }, 450);
+    }, 320);
   };
   const move = (x, y, e) => {
     if (editing && editing.drag) {
@@ -782,7 +805,7 @@ ACT.e6hr = () => {
       if (e && e.cancelable) e.preventDefault();
       const h = holdMenu,
         mn = $(".e6-mn", h.root);
-      if (h.B.fixed(h.id) && (h.sl || y - h.y > 14)) {
+      if (h.B.fixed(h.id) && (h.sl || Math.abs(y - h.y) > 14)) {
         h.sl = 1;
         mn._at(y);
         return;
@@ -790,7 +813,7 @@ ACT.e6hr = () => {
       if (Math.hypot(x - h.x, y - h.y) > 14) {
         h.live = false;
         eat = Date.now();
-        closeHoldMenu(null, true);
+        closeHoldMenu();
         if (openEditMode(h.B) && !h.B.fixed(h.id)) grabCard(h.id, x, y);
       }
       return;
@@ -812,7 +835,7 @@ ACT.e6hr = () => {
   document.addEventListener(
     "touchstart",
     e => {
-      last = Date.now();
+      last = touched = Date.now();
       if (e.touches.length > 1) {
         up();
         return;
@@ -848,7 +871,9 @@ ACT.e6hr = () => {
   document.addEventListener(
     "click",
     e => {
-      if (Date.now() - eat < 450 && e.target.closest && e.target.closest("#main,#e6 .e6-g,#e6h .e6-dm")) {
+      if (Date.now() - eat > 450 || !e.target.closest) return;
+      // the menu stays when he lets go, whatever stands under his finger. A new tap on it always counts
+      if (e.target.closest("#main,#e6 .e6-g") || (e.isTrusted && eat >= touched && e.target.closest("#e6h"))) {
         e.stopPropagation();
         e.preventDefault();
       }
@@ -862,7 +887,7 @@ ACT.e6hr = () => {
   const away = () => {
     off();
     if (editing && editing.drag) dropCard();
-    if (holdMenu) closeHoldMenu(null, true);
+    if (holdMenu) closeHoldMenu();
   };
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) away();

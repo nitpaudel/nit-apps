@@ -201,7 +201,9 @@ function workoutPageHtml(id, just) {
       trumpFinishHtml(s, D.sets, list.length);
   h +=
     (just
-      ? ""
+      ? trumpOn(s)
+        ? finishNumbersHtml(s, D, list)
+        : ""
       : '<div class="wl-n">' +
         num("Workout time", sesMins(s), "min") +
         (D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +

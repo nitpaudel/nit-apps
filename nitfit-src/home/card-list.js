@@ -9,7 +9,19 @@ const kindRow = (h, wd, st) =>
 // The pictures of every card, made once and kept until his log changes. They are made in small pieces while he only looks at Home
 // (warmCardPictures), so Edit, the + list and a kind open without waiting.
 let cardPictureCache = null;
+// What the sheet shows: the cards of Home, or those of Summary (HEALTH_SHELF in health/order.js) while edit mode stands on Summary
+const HOME_SHELF = {
+  title: ["Add a Card to", "Your Dashboard"],
+  kinds: CARD_KINDS,
+  row: (v, P) => kindRow(P[v] || "", WIDE_CARDS[baseCard(v)]),
+  front: () => 0,
+  made: () => cardPictureCache && cardPictureCache.v,
+  keep: v => (cardPictureCache.v = v),
+  on: v => isOnHome(v, homeSettings()),
+};
+const shelf = () => (editing && editing.B.shelf) || HOME_SHELF;
 function cachedPictures(K) {
+  if (shelf().pictures) return shelf().pictures(K);
   const c = homeSettings();
   let n = 0;
   for (const e of EV) if (e.type !== "settings.upserted") n++;
@@ -105,7 +117,7 @@ const carouselHtml = (vs, P, big, at) =>
         q.op +
         (q.op <= 0 ? ";visibility:hidden" : "") +
         '">' +
-        kindRow(P[v] || "", WIDE_CARDS[baseCard(v)]) +
+        shelf().row(v, P) +
         '<u style="opacity:' +
         q.dim +
         '"></u></div>'
@@ -257,27 +269,31 @@ document.addEventListener(
 
 // the + list, as one ready piece of page. It is made while edit mode stands still, so plus only has to show it
 function warmCardSheet() {
-  if (cardPictureCache && cardPictureCache.v) return cardPictureCache.v;
+  const S = shelf();
+  if (S.made()) return S.made();
   const c = homeSettings(),
     v = document.createElement("div");
   v.className = "e6-v";
-  cachedPictures(CARD_KINDS[0]);
+  cachedPictures(S.kinds[0]);
   v.innerHTML =
-    "<h1>Add a Card to<br>Your Dashboard</h1>" +
-    CARD_KINDS.map(k => [k, k[3](c)])
+    "<h1>" +
+    S.title.join("<br>") +
+    "</h1>" +
+    S.kinds
+      .map(k => [k, k[3](c)])
       .filter(x => x[1].length)
       .map(
         ([k, vs]) =>
           '<div class="e6-st" role="button" data-a="e6af" data-k="' +
           k[0] +
           '">' +
-          carouselHtml(vs, cachedPictures(k), false, 0) +
+          carouselHtml(vs, cachedPictures(k), false, S.front(vs)) +
           "<p>" +
           k[2]() +
           "</p></div>"
       )
       .join("<hr>");
-  return (cardPictureCache.v = v);
+  return S.keep(v);
 }
 
 // unpacks the pictures of the list before it is seen, so none of them is unpacked while the sheet slides
@@ -292,14 +308,15 @@ const readyPictures = v =>
 // the sheet is put together while his finger still rests on a card or edit mode has just opened, so a tap only has to move it
 let readyCardSheet = null;
 function mountCardSheet() {
-  if (readyCardSheet && readyCardSheet.v === (cardPictureCache && cardPictureCache.v) && readyCardSheet.root.isConnected)
-    return readyCardSheet.root;
+  if (readyCardSheet && readyCardSheet.v === shelf().made() && readyCardSheet.root.isConnected) return readyCardSheet.root;
   unmountCardSheet();
   const root = document.createElement("div");
   root.id = "e6a";
   root.innerHTML =
     '<div class="e6-dm" data-a="e6ax"></div><div class="n4 e6-p lst">' +
-    '<div class="e6-nv"><b>Add a Card to Your Dashboard</b></div><button class="e6-gl e6-cl" data-a="e6ax" aria-label="Close">' +
+    '<div class="e6-nv"><b>' +
+    shelf().title.join(" ") +
+    '</b></div><button class="e6-gl e6-cl" data-a="e6ax" aria-label="Close">' +
     EDIT_ICONS.x +
     "</button></div>";
   const p = $(".e6-p", root),
@@ -401,9 +418,8 @@ function openCardKind(K, front) {
 
 // is this version on Home already ("Previously Added"), does it take the place of a card (swap), or does it come at the end (add)
 function whatHappensToCard() {
-  const c = homeSettings(),
-    v = cardSheet.vs[cardSheet.i];
-  return isOnHome(v, c) ? "on" : cardSheet.rep || cardsNow().includes(baseCard(v)) ? "swap" : "add";
+  const v = cardSheet.vs[cardSheet.i];
+  return shelf().on(v) ? "on" : cardSheet.rep || cardsNow().includes(baseCard(v)) ? "swap" : "add";
 } // Strength is one card: another lift swaps the lift on it
 function syncAddButton() {
   const w = whatHappensToCard(),
@@ -421,7 +437,7 @@ ACT.e6ax = () => {
 ACT.e6af = el => {
   if (!cardSheet || cardSheet.d) return;
   haptic();
-  const K = CARD_KINDS.find(k => k[0] === el.dataset.k),
+  const K = shelf().kinds.find(k => k[0] === el.dataset.k),
     p = $(".e6-p", cardSheet.root);
   openCardKind(K, (el.nodeType && +($(".e7-c", el) || { dataset: {} }).dataset.at) || 0);
   setSheetButton("back");
@@ -553,6 +569,7 @@ ACT.e6put = el => {
   if (!cardSheet || !cardSheet.d || el.disabled) return;
   const w = whatHappensToCard();
   if (w === "on") return;
+  if (shelf().put) return shelf().put(cardSheet.vs[cardSheet.i]);
   const v = cardSheet.vs[cardSheet.i],
     id = baseCard(v),
     rep = cardSheet.rep,

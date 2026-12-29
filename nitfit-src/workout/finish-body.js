@@ -220,6 +220,7 @@ function finishPlaces(view, by, box) {
   return out;
 }
 
+const FINISH_GROUND = { chest: [0.165, 0.036, 0.07], back: [0.082, 0.062, 0.2], legs: [0.165, 0.092, 0.016], other: [0.165, 0.062, 0.02] };
 const finishSetsText = n => n + (n === 1 ? " set" : " sets");
 // what the small button says: the muscles he can't see now. One or two by name, more as a number
 function finishTurnText(names, by) {
@@ -303,7 +304,7 @@ function paintFinishBody(cv, lines, masks, v, box, h) {
   const A = layer();
   body(A);
   A.globalCompositeOperation = "multiply";
-  A.fillStyle = rgb(mix(mix(col.a, [1, 1, 1], 0.4), col.b, 0.22), 1);
+  A.fillStyle = rgb(mix(col.a, [0.86, 0.86, 0.92], 0.74), 1);
   A.fillRect(0, 0, W, H);
   // where it ends: the arms beside the hips, the hands beside the legs, and the melting into the dark
   A.globalCompositeOperation = "destination-in";
@@ -363,19 +364,18 @@ function paintFinishBody(cv, lines, masks, v, box, h) {
   const B = layer();
   body(B);
   B.globalCompositeOperation = "multiply";
-  B.fillStyle = rgb(mix(col.a, col.b, 0.16), 1);
+  B.fillStyle = rgb(mix(col.a, [1, 1, 1], 0.08), 1);
   B.fillRect(0, 0, W, H);
   B.globalCompositeOperation = "destination-in";
   B.drawImage(M.canvas, 0, 0);
   M.globalCompositeOperation = "source-in";
-  M.fillStyle = rgb(mix(col.b, col.c, 0.25), 0.26);
+  M.fillStyle = rgb(mix(col.b, col.c, 0.4), 0.1);
   M.fillRect(0, 0, W, H);
   cv.width = W;
   cv.height = H;
   const x = cv.getContext("2d");
-  // the light of the day behind him. Yellow is far lighter than the others and turns brown, so it goes darker
-  const legs = document.body.dataset.work === "legs",
-    deep = legs ? [0.33, 0.165, 0.02] : mix(col.c, col.b, 0.14);
+  // almost black behind him, with only a breath of the day's colour: the trained muscles carry the colour, nothing else does
+  const deep = FINISH_GROUND[document.body.dataset.work] || FINISH_GROUND.other;
   x.setTransform(W * 1.04, 0, 0, H * 0.62, W / 2, H * 0.36);
   const sky = x.createRadialGradient(0, 0, 0, 0, 0, 1);
   [
@@ -397,15 +397,13 @@ function paintFinishBody(cv, lines, masks, v, box, h) {
   x.fillRect(-1, -1, 3, 3);
   x.setTransform(1, 0, 0, 1, 0, 0);
   x.globalCompositeOperation = "lighter";
-  x.globalAlpha = 0.82;
+  x.globalAlpha = 0.62;
   x.drawImage(A.canvas, 0, 0);
   x.globalAlpha = 1;
   x.globalCompositeOperation = "source-over";
   x.drawImage(M.canvas, 0, 0);
   x.globalCompositeOperation = "lighter";
   x.drawImage(B.canvas, 0, 0);
-  x.drawImage(B.canvas, 0, 0);
-  x.globalAlpha = 0.6;
   x.drawImage(B.canvas, 0, 0);
   [A, B, M].forEach(q => (q.canvas.width = q.canvas.height = 0)); // gives the memory back at once
 }
@@ -483,5 +481,75 @@ function finishTopHtml(s, D, dt, list) {
     "</div></div>"
   );
 }
-// SOON: he picks one of three (pictures in screenshots/workout-63)
-const finishNumbersHtml = () => "";
+// Time, weight and sets on three layers of glass, each with a small drawing of its own: every minute a stroke of the watch, every
+// exercise a hill as high as the weight he moved in it, every set a stroke, the first one of an exercise white
+function finishNumbersHtml(s, D, list) {
+  if (!D.sets) return "";
+  const mins = sesMins(s),
+    by = {},
+    draw = (w, h) => '<svg width="' + w + '" height="44" viewBox="0 0 ' + w + ' 44" aria-hidden="true">' + h + "</svg>",
+    pane = (h, v, u) => "<div>" + h + "<b>" + v + "<small>" + u + "</small></b></div>",
+    path = (d, more) => '<path d="' + d + '"' + (more || "") + "/>";
+  sessionSets(s.id).forEach(x => (by[x.exId] = (by[x.exId] || 0) + (D.vol ? (x.kg || 0) * (x.reps || 0) : x.reps || 0)));
+  let watch = "",
+    rest = "";
+  for (let i = 0; i < 60; i++) {
+    const a = (i * Math.PI) / 30,
+      on = i < mins,
+      at = r => (22 + r * Math.sin(a)).toFixed(1) + " " + (22 - r * Math.cos(a)).toFixed(1),
+      d = "M" + at(on ? 15 : 17) + "L" + at(21);
+    if (on) watch += d;
+    else rest += d;
+  }
+  const W = 96,
+    n = list.length,
+    most = Math.max(1, ...list.map(x => by[x.id] || 0)),
+    wide = Math.min(13, 40 / n + 2.2);
+  let hills = "";
+  for (let j = 0; j < 6; j++) {
+    let d = "";
+    for (let x = 0; x <= W; x += 2) {
+      let y = 0;
+      list.forEach((e, i) => {
+        const t = (x - (n > 1 ? 8 + (80 * i) / (n - 1) : W / 2)) / wide;
+        y = Math.max(y, (7 + 31 * ((by[e.id] || 0) / most)) * Math.exp(-t * t));
+      });
+      d += (x ? "L" : "M") + x + " " + (43 - y * (1 - j * 0.16)).toFixed(1);
+    }
+    hills += path(d, ' stroke-opacity="' + (1 - j * 0.16).toFixed(2) + '"');
+  }
+  const step = Math.min(6, (100 - n * 1.8) / D.sets);
+  let first = "",
+    more = "",
+    x = 1.5;
+  list.forEach(e => {
+    for (let i = 0; i < e.sets; i++) {
+      if (i) more += "M" + x.toFixed(1) + " 43V12";
+      else first += "M" + x.toFixed(1) + " 43V7";
+      x += step;
+    }
+    x += 1.8;
+  });
+  return (
+    '<div class="fb-g">' +
+    pane(draw(44, path(rest, ' class="q"') + path(watch)), mins, "min") +
+    pane(draw(98, hills), niceNumber(D.vol || D.reps), D.vol ? "kg" : "reps") +
+    pane(draw(104, path(more) + path(first, ' class="w"')), D.sets, D.sets === 1 ? "set" : "sets") +
+    "</div>"
+  );
+}
+
+// The pictures of the body come while he trains, so the last page is there at once and also without internet
+let finishWarm = "";
+function warmFinishBody(s) {
+  if (!s || finishWarm === s.id) return;
+  finishWarm = s.id;
+  setTimeout(() => {
+    const names = [...new Set(s.items.map(it => tagsOf(it.ex)[0]).map(m => BODY_MASK_OF[m] || m))];
+    ["front", "back"].forEach(side =>
+      ["pictures/body/lines-" + side + ".webp"]
+        .concat(names.filter(m => FINISH_AT[side][m]).map(m => bodyMaskSrc(side, m)))
+        .forEach(u => fetch(u).catch(() => 0))
+    );
+  }, 9000);
+}

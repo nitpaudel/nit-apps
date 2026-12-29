@@ -370,9 +370,3 @@
   height: 124px;
   right: 8px;
 }
-
-/* hold a card: it grows a little, then lifts; all else goes dark; a glass menu grows out of it */
-.n4 .n4-dg > .n4-press {
-  transform: scale(1.03);
-  transition: transform 0.42s cubic-bezier(0.4, 0, 0.6, 1) 0.08s;
-}

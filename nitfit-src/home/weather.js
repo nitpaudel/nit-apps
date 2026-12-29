@@ -79,29 +79,28 @@ async function refreshWeather(now) {
 }
 
 // The drawing. The clouds are masks (pictures/weather, made by tools/pictures/make_weather.py), their color comes from the hour (skyVars)
-// by day no cloud shapes any more, only a soft hazy sky with the sun behind it (vl, gw). At night the clouds stay as they were (nc). Around
-// sunset one goes over into the other with --nt, and what can't be seen isn't there at all
+// by day no clouds and no fog: the sky stays clear and sharp, with only the rain or the snow in it. At night the clouds stay as they were (nc).
+// They come with --nt, and what can't be seen isn't there at all
 function weatherLayers(w) {
   if (!w || w.k === "clear") return "";
-  const alt = sunNow().alt,
-    day = alt > -9,
-    nt = alt < -3,
+  const nt = sunNow().alt < -3,
     k = w.k,
     q = ' style="opacity:' + (0.25 + 0.75 * w.q).toFixed(2) + '"';
   const sky =
-    (day ? '<div class="vl"><i></i>' + (/rain|storm|snow/.test(k) ? "" : "<i></i>") + '</div><i class="gw"></i>' : "") +
-    (nt && k !== "fog"
+    nt && k !== "fog"
       ? '<div class="nc">' +
         (k !== "part" ? '<i class="ov"></i>' : "") +
         (k === "part" || k === "cloud" ? '<i class="c1"></i><i class="c2"></i>' : "") +
         "</div>"
-      : "");
+      : "";
   const rain = '<span class="rn"' + q + "><i></i>" + (w.q > 0.4 ? "<i></i>" : "") + "</span>";
   return (
     (k === "storm" ? '<i class="fl"></i>' : "") +
     sky +
     (k === "fog"
-      ? '<i class="fg"></i><i class="fg b"></i>'
+      ? nt
+        ? '<i class="fg"></i><i class="fg b"></i>'
+        : ""
       : k === "snow"
         ? '<span class="sn"' + q + "><i></i><i></i></span>"
         : k === "rain" || k === "storm"

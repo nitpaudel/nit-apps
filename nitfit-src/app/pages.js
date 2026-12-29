@@ -184,7 +184,10 @@ function renderPage(keepScroll) {
     watchScrollEdge(pg);
     if (keepScroll) pg.scrollTop = y;
     if (K === "log" && setOn("keepAlive")) wakeOn();
-    if (K === "log") warmTabUnderWorkout();
+    if (K === "log") {
+      warmTabUnderWorkout();
+      warmFinishBody(activeSession());
+    }
     if (K === "n4weighin") {
       PAGE.wv = null;
       updateWeighInTop();
@@ -418,6 +421,7 @@ ACT.tab = el => {
   const t = el.dataset.tab;
   if (editing) {
     if (t === TAB) return editing.s.scrollTo({ top: 0, behavior: wantsNoMotion() ? "auto" : "smooth" });
+    if (t !== "workout") return carryEditMode(t, then => changeTab(el, then)); // from Home to Summary and back it stays on
     ACT.e6done();
   } // edit mode is open
   tabScroll[TAB] = $("#main").scrollTop;
@@ -425,7 +429,12 @@ ACT.tab = el => {
     $("#main").scrollTo({ top: 0, behavior: "smooth" });
     return;
   }
-  const bs = tabButtons(),
+  changeTab(el);
+};
+// then: what comes right after the new page is drawn
+function changeTab(el, then) {
+  const t = el.dataset.tab,
+    bs = tabButtons(),
     from = bs.findIndex(b => b.classList.contains("on")),
     to = bs.indexOf(el),
     cen = b => b.offsetLeft + b.offsetWidth / 2;
@@ -439,6 +448,7 @@ ACT.tab = el => {
     } finally {
       tabSwitching = false;
     }
+    if (then) then();
   };
   if (el._glass) {
     fade();
@@ -453,7 +463,7 @@ ACT.tab = el => {
   }
   placeTabPill();
   requestAnimationFrame(() => setTimeout(fade, 0));
-};
+}
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-a]");
   if (!el) return;
