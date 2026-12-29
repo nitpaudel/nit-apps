@@ -233,7 +233,9 @@ function trumpScene(cast, T, view, m) {
     push = 0.12 * S(0, 0.55, p) * (1 - S(0.62, 1, p)) * S(0.2, 1, t / o) * all,
     Fw = Math.min(2.083 * W, 0.985 * H);
   // the eye: the page, along the blades, then straight in front
-  let eye = [-1.25 + fl, 0.28 + 0.4 * fl, -3.55],
+  // in the hand the card looks straight at him and its strips stand side by side. Front: 1 in the hand, 0 on its own
+  const front = m.front || 0;
+  let eye = trumpMix([-1.25 + fl, 0.28 + 0.4 * fl, -3.55], [0.5 * fl, 0.3 * fl, -3.774], front),
     at = [0, 0, 0],
     F = (view.cardH * 3.774) / 1.4,
     cy = view.cardY,
@@ -338,7 +340,7 @@ function trumpScene(cast, T, view, m) {
       down = fall(i),
       gone = q.n ? 0 : trumpGone(T, i, t) * (bk < 1 ? Math.min(1, down * 1.05) : 1);
     if (gone >= 1) return;
-    const tilt = TRUMP_TILT[i % 12],
+    const tilt = TRUMP_TILT[i % 12] * (1 - front),
       xc = -0.5 + (i + 0.5) / N,
       home = [xc, 0, -0.03 * tilt],
       R = row(gone > 0 && bk >= 1 ? Math.max(d, -0.6) : d),

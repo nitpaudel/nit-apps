@@ -294,7 +294,6 @@ function trumpFlatPainter(cv, body) {
     // the pictures are coloured before he holds, one at a time
     more: () => (soon.length ? soon.shift()() || true : false),
     paint,
-    number: m => (number = m),
     cast: (c, minutes) => {
       number = minutes;
       const key = JSON.stringify(c.masks.map(q => q || 0))

@@ -225,6 +225,7 @@ function closeTrumpPage(now) {
   trumpPage = null;
   document.body.classList.remove("trpon");
   if (T.unlisten) T.unlisten();
+  if (T.hand) T.painter.number(T.minutes, false);
   cancelAnimationFrame(T.raf);
   stopTrumpSound(now ? 1.2 : 0.25);
   T.el.classList.remove("in");
@@ -580,7 +581,14 @@ function drawTrump(T) {
     },
     scene =
       T.play || T.on
-        ? trumpScene(T.cast, T.times, big, { t: T.hold, back: T.back, after: T.after, clock: T.clock, turn: T.turn })
+        ? trumpScene(T.cast, T.times, big, {
+            t: T.hold,
+            back: T.back,
+            after: T.after,
+            clock: T.clock,
+            turn: T.turn,
+            front: T.hand ? (T.near == null ? 1 : T.near) : 0,
+          })
         : trumpUsedScene(T.gone, big, T.clock);
   if (T.state === "rest" && T.clock > T.whole) trumpWhole(scene, T.clock - T.whole);
   if (scene.page > 0) T.el.style.setProperty("--room", (1 - scene.page).toFixed(3));

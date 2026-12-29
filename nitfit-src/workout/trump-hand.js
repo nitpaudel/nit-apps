@@ -9,23 +9,31 @@ const TRUMP_FAN = 380; // how long a card is on its way
 const trumpHandMinutes = (T, k) => (k === "own" ? T.own : +k);
 // the light of every strip in the hand. k: how much the page is at rest, 1, or already in the story, 0
 function trumpHandLight(scene, lit, k) {
+  const ground = FINISH_GROUND[document.body.dataset.work] || FINISH_GROUND.other,
+    body = ground.map(v => (v * 0.62 + 0.012) * k);
   scene.sheets.forEach(q => {
     if (!q.card) return;
     const on = lit[q.i] == null ? 1 : lit[q.i],
       m = 1 - (1 - on) * k;
-    q.hot *= 0.1 + 0.9 * m;
-    q.dim *= (0.3 + 0.7 * m) * (1 - 0.3 * k);
-    q.edge *= (0.3 + 0.7 * m) * (1 - 0.12 * k);
-    q.sheen += 1.7 * on * k;
-    q.dark += (1 - q.dark) * k; // nothing shines through from the card behind it
+    q.hot *= (0.2 + 0.8 * m) * (1 + 0.45 * k);
+    q.dim *= 0.4 + 0.6 * m;
+    q.edge *= (0.45 + 0.55 * m) * (1 + 0.15 * k);
+    q.lit = on * k;
+    q.body = body; // a solid dark body: nothing shines through from the card behind it
+    q.dark += (1 - q.dark) * k;
+  });
+  scene.marks.forEach(q => {
+    q.spot = k;
+    q.body = body;
   });
   scene.page = Math.max(scene.page, k);
   return scene;
 }
 const trumpLitOf = cast => cast.ex.map(e => (e.n ? 1 : 0));
 
-// a still picture of one card, exactly as the real one stands there
-function paintTrumpStill(T, k) {
+// a still picture of one card, exactly as the real one stands there. side: which top corner its number has, -1 left, 1 right,
+// 0 in front, with the number in both corners like the real one
+function paintTrumpStill(T, k, side) {
   const P = T.painter,
     v = T.view,
     cv = T.hand[k],
@@ -34,14 +42,38 @@ function paintTrumpStill(T, k) {
     h = Math.round(cv.clientHeight * res),
     m = trumpHandMinutes(T, k),
     q = trumpCastOf(T.s, m),
-    view = { W: v.W * res, H: v.H * res, cardH: v.cardH * res, cardY: v.cardY, sign: { x: 0, y: 0, h: 20 } };
-  P.number(m);
-  P.paint(trumpHandLight(trumpScene(q.cast, q.times, view, { t: 0, back: 1, after: 0, clock: T.clock }), trumpLitOf(q.cast), 1), T.clock);
+    view = { W: v.W * res, H: v.H * res, cardH: v.cardH * res, cardY: v.cardY, sign: { x: 0, y: 0, h: 20 } },
+    scene = trumpHandLight(trumpScene(q.cast, q.times, view, { t: 0, back: 1, after: 0, clock: T.clock, front: 1 }), trumpLitOf(q.cast), 1),
+    body = scene.marks[0].body.map(c => Math.round(c * 255)).join();
+  scene.marks = [];
+  P.paint(scene, T.clock);
   cv.width = w;
   cv.height = h;
-  cv.getContext("2d").drawImage(P.canvas, (v.W * res - w) / 2, v.cardY * v.H * res - h / 2, w, h, 0, 0, w, h);
-  P.number(T.minutes);
+  const x = cv.getContext("2d"),
+    u = (v.cardH * res) / 330;
+  x.drawImage(P.canvas, (v.W * res - w) / 2, v.cardY * v.H * res - h / 2, w, h, 0, 0, w, h);
+  x.font = "600 " + 30 * u + "px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+  x.textBaseline = "middle";
+  const wide = x.measureText(m).width;
+  (side ? [side] : [-1, 1]).forEach(at => {
+    x.save();
+    x.translate(w / 2, h / 2);
+    if (!side && at > 0) x.rotate(Math.PI);
+    const left = side > 0 ? 118 * u - 17 * u - wide : -118 * u + 17 * u,
+      y = -165 * u + 31.5 * u,
+      g = x.createRadialGradient(left + wide / 2, y, 0, left + wide / 2, y, 31 * u);
+    g.addColorStop(0, "rgba(" + body + ",1)");
+    g.addColorStop(0.62, "rgba(" + body + ",1)");
+    g.addColorStop(1, "rgba(" + body + ",0)");
+    x.fillStyle = g;
+    x.fillRect(left - 12 * u, y - 26 * u, wide + 24 * u, 52 * u);
+    x.fillStyle = "#fff";
+    x.fillText(m, left, y);
+    x.restore();
+  });
 }
+// which corner the number of this card has, where it goes now
+const trumpHandSide = (T, k) => T.sides.indexOf(k) * 2 - 1;
 function dealTrumpHand(T) {
   if (!T.play || !T.painter.number) return;
   const box = document.createElement("div");
@@ -60,7 +92,8 @@ function dealTrumpHand(T) {
   const next = () => {
     if (trumpPage !== T || T.state !== "rest") return;
     if (left.length) {
-      paintTrumpStill(T, left.shift());
+      const k = left.shift();
+      paintTrumpStill(T, k, trumpHandSide(T, k));
       return requestAnimationFrame(next);
     }
     placeTrumpHand(T);
@@ -95,8 +128,6 @@ function trumpHandAt(T, x, y) {
 function pickTrumpHand(T, k) {
   if (T.pick === k || T.state !== "rest" || T.hold) return;
   haptic();
-  paintTrumpStill(T, T.pick);
-  paintTrumpStill(T, k);
   T.pick = k;
   T.minutes = trumpHandMinutes(T, k);
   setTrumpCast(T, true);
@@ -106,6 +137,8 @@ function pickTrumpHand(T, k) {
   TRUMP_HANDS.forEach(q => T.hand[q].classList.remove("front"));
   e.classList.add("front");
   placeTrumpHand(T);
+  paintTrumpStill(T, k, 0);
+  T.sides.forEach(q => paintTrumpStill(T, q, trumpHandSide(T, q)));
   if (T.ruler) T.ruler.roll(T.minutes, 120, true);
   clearTimeout(T.fan);
   T.fan = setTimeout(() => endTrumpFan(T), TRUMP_FAN);
@@ -133,9 +166,11 @@ function bindTrumpRuler() {
       T.own = m;
       T.minutes = m;
       if (T.pick !== "own") {
-        if (T.hand) paintTrumpStill(T, T.pick);
         T.pick = "own";
-        if (T.hand) placeTrumpHand(T);
+        if (T.hand) {
+          placeTrumpHand(T);
+          T.sides.forEach(q => paintTrumpStill(T, q, trumpHandSide(T, q)));
+        }
       }
       sayTrumpHand(T, trumpCastOf(T.s, m));
       if (T.painter && T.painter.number) T.painter.number(m);
@@ -161,6 +196,9 @@ function stepTrumpHand(T, scene) {
   const rest = T.state === "rest" ? 1 : 0,
     to = T.litTo || trumpLitOf(T.cast);
   T.near = T.near == null ? 1 : Math.abs(rest - T.near) < 0.01 ? rest : T.near + (rest - T.near) * 0.2;
+  // in the story the number is the small one of the card again
+  const large = T.state === "rest" || (T.state !== "done" && T.hold < 1.2);
+  if (large !== T.large) T.painter.number(T.minutes, (T.large = large));
   T.lit = to.map((v, i) => {
     const was = T.lit && T.lit[i] != null ? T.lit[i] : v;
     return Math.abs(v - was) < 0.01 ? v : was + (v - was) * 0.22;
