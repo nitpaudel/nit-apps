@@ -24,6 +24,6 @@ const one=async(k,bt)=>{const f=document.createElement("iframe");f.style.cssText
       const s=(v,w)=>'<svg width='+w+' height=44 viewBox="0 0 '+w+' 44" fill=none stroke-linecap=round stroke-linejoin=round>'+v+'</svg>';
       h='<div class=gp><div style="left:0;width:122px">'+s(a,44)+'<b>'+q.m+'<small>min</small></b></div><div style="left:98px;width:154px">'+s(c,98)+'<b>'+nn(q.v)+'<small>kg</small></b></div><div style="left:230px;width:128px">'+s(t,108)+'<b>'+q.s+'<small>sets</small></b></div></div>'}
     box.innerHTML=h;E("drawFinishBody("+JSON.stringify(id)+",0)")}
-  await zz(1100)};
+  await zz(1100);if(P.get("probe")){let o="";d.querySelectorAll("body *").forEach(e=>{const r=e.getBoundingClientRect(),c=w.getComputedStyle(e),b=w.getComputedStyle(e,"::before");if(r.top<3&&r.bottom>0&&r.width>300&&(c.backgroundImage!="none"||c.backgroundColor!="rgba(0, 0, 0, 0)"||b.backgroundImage!="none"))o+="\n"+e.tagName+"."+e.className+"#"+e.id+" "+r.top.toFixed()+" "+r.bottom.toFixed()+" "+c.backgroundColor+c.backgroundImage.slice(0,60)+" z"+c.zIndex});const x=document.createElement("pre");x.id="pr";x.textContent=o;document.body.append(x)}};
 (async()=>{for(let i=0;i<K.length;i++)await one(K[i],BT[i]||BT[0]);document.title="DONE"})();
 </script>
