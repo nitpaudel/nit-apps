@@ -283,7 +283,6 @@ html .n4 .n4-seg.lgr .n4-th {
   transform-origin: 0 50%;
   transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
-/* the number stands on its own small dark ground, never on the bars */
 .n4 .n4-ch .n4-xl {
   position: absolute;
   left: 0;
@@ -330,11 +329,8 @@ html .n4 .n4-seg.lgr .n4-th {
   position: absolute;
   right: 0;
   bottom: 7px;
-  padding: 2px 7px;
-  border-radius: 10px;
-  background: rgba(0, 0, 0, 0.82);
   font: 600 13px/16px var(--r);
-  color: var(--c);
+  color: color-mix(in oklab, var(--c) 82%, #fff); /* a touch lighter than the line: it also stands on the grey bars */
   white-space: nowrap;
   opacity: 0;
   transform: translateY(6px);
