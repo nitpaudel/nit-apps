@@ -166,9 +166,9 @@
   --on-work: #000;
   --work-track: #262048;
   --day-light: 98 86 255;
-  --day-card: radial-gradient(480px 410px at 100% 0, #5f55d8 0%, #5048c2 26%, #433bab 52%, #393296 78%, #312a85 100%);
-  --day-end: #312a85;
-  --work-card: linear-gradient(200deg, #6359e4 0%, #5046c4 32%, #4239a8 64%, #372f90 100%);
+  --day-card: radial-gradient(480px 410px at 100% 0, #4f44ba 0%, #4138a5 26%, #352b90 52%, #2b227c 78%, #241b6d 100%);
+  --day-end: #241b6d;
+  --work-card: linear-gradient(200deg, #5248c5 0%, #4035a6 32%, #33288c 64%, #291e76 100%);
 }
 .w7-chest,
 [data-work="chest"] {
@@ -179,9 +179,9 @@
   --on-work: #fff;
   --work-track: #45131d;
   --day-light: 232 40 96;
-  --day-card: radial-gradient(480px 410px at 100% 0, #ad2a52 0%, #982447 26%, #831f3d 52%, #721a35 78%, #64162e 100%);
-  --day-end: #64162e;
-  --work-card: linear-gradient(200deg, #bd2b59 0%, #9d234a 32%, #821c3d 64%, #6b1732 100%);
+  --day-card: radial-gradient(480px 410px at 100% 0, #941c43 0%, #801538 26%, #6d102f 52%, #5d0b27 78%, #500721 100%);
+  --day-end: #500721;
+  --work-card: linear-gradient(200deg, #a21b49 0%, #84123a 32%, #6b0b2e 64%, #560724 100%);
 }
 .w7-legs,
 [data-work="legs"] {
@@ -192,14 +192,14 @@
   --on-work: #000;
   --work-track: #40300a;
   --day-light: 240 176 30;
-  --day-card: radial-gradient(480px 410px at 100% 0, #f0b429 0%, #e3a41a 26%, #d4930f 52%, #c4840a 78%, #b57708 100%);
-  --day-end: #b57708;
-  --work-card: linear-gradient(200deg, #f4b01c 0%, #d99711 32%, #be800a 64%, #a56c06 100%);
+  --day-card: radial-gradient(480px 410px at 100% 0, #cf990e 0%, #c18800 26%, #b17700 52%, #a16800 78%, #935b00 100%);
+  --day-end: #935b00;
+  --work-card: linear-gradient(200deg, #d39500 0%, #b87c00 32%, #9d6600 64%, #855200 100%);
 }
 .w7-rest {
   --day-light: 150 156 172;
-  --day-card: radial-gradient(480px 410px at 100% 0, #6a7184 0%, #565d6e 26%, #454b5a 52%, #373c49 78%, #2c303b 100%);
-  --day-end: #2c303b;
+  --day-card: radial-gradient(480px 410px at 100% 0, #565d6e 0%, #444a5a 26%, #353a48 52%, #282d39 78%, #1f222c 100%);
+  --day-end: #1f222c;
 }
 
 /* EVERY COLOUR OF A CARD IS SET HERE, in the --c- lines. A page inside takes the colour of its card */

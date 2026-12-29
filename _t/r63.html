@@ -1,0 +1,82 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="margin:0;background:#222;overflow:hidden">
+<div id=wrap></div><pre id=o style="position:fixed;left:410px;top:0;color:#ff0;font:13px monospace;margin:8px;white-space:pre-wrap;width:480px"></pre>
+<script>
+// Side branch only: fingers on the new rows of buttons. ?b=<build folder>&s=<which part>
+const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n");
+(async()=>{
+  const f=document.createElement("iframe");f.style.cssText="border:0;width:390px;height:844px";f.src=(P.get("b")||"../nitfit/")+"index.html?dev&demo=1&tsec=9"+(P.get("hp")=="0"?"":"&hp=1");wrap.append(f);await new Promise(r=>(f.onload=r));
+  const w=f.contentWindow,d=w.document,E=s=>w.eval(s),q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)];window.E=E;
+  w.addEventListener("error",e=>log("ERR "+e.message+" "+e.lineno));w.addEventListener("unhandledrejection",e=>log("REJ "+(e.reason&&e.reason.stack||e.reason)));
+  for(let i=0;i<600&&!q("#main .n4");i++)await zz(100);await zz(500);
+  // a finger the way the iPhone tells it: pointer first, then touch, both on what lies on top where it landed
+  let T=null;const ev=(k,x,y)=>{
+    if(k=="start"){T=d.elementFromPoint(x,y)}
+    const pk={start:"pointerdown",move:"pointermove",end:"pointerup",cancel:"pointercancel"}[k];
+    T.dispatchEvent(new w.PointerEvent(pk,{bubbles:true,cancelable:true,pointerId:7,isPrimary:true,pointerType:"touch",clientX:x,clientY:y}));
+    const t=new w.Touch({identifier:7,target:T,clientX:x,clientY:y}),L=k=="end"||k=="cancel"?[]:[t];
+    T.dispatchEvent(new w.TouchEvent("touch"+k,{bubbles:true,cancelable:true,touches:L,targetTouches:L,changedTouches:[t]}));
+  };
+  let side=null,ticks=0;
+  const mid=()=>{const s=E("glideFinger&&glideFinger.sw");if(!s)return null;const r=s.getBoundingClientRect();return r.left+r.width/2};
+  const path=async(pts,ms)=>{for(let i=0;i<pts.length;i++){const[x,y]=pts[i];ev(i?"move":"start",x,y);const m=mid();if(m!=null){const c=x>m;if(i&&side!=null&&c!==side)ticks++;side=c}await zz(ms||16)}return pts[pts.length-1]};
+  const line=(a,b,n)=>Array.from({length:n+1},(_,i)=>[a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n]);
+  const c=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+  const reset=()=>{side=null;ticks=0};
+  const tap=async(x,y)=>{ev("start",x,y);await zz(60);const g=T.closest(".gbz");ev("end",x,y);if(g||T.className=="hp"){T.dispatchEvent(new w.MouseEvent("click",{bubbles:true,cancelable:true,clientX:x,clientY:y,detail:1}))}else T.click();await zz(50)};
+  Object.assign(window,{w,d,q,qa,ev,path,line,c,tap,mid,zz,log,reset,get ticks(){return ticks}});
+  try{
+    log(E("APP_VERSION")+" switches: "+qa(".gbz").length);
+    E('ACT.start({dataset:{day:"chestA"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(900);
+    const s=P.get("s")||"all",on=k=>s=="all"||s.split(",").includes(k);
+    if(on("menu")){
+      let m=c(q(".iw-mn"));log("menu button top: "+(d.elementFromPoint(...m).closest(".gbz")?"glide":"plain"));
+      await tap(...m);await zz(500);log("menu open by tap: "+(E("openSheetName")));
+      let R=qa(".iw-mr").map(c);reset();let e=await path([...line(R[0],R[0],16),...line(R[0],R[2],30),...line(R[2],R[1],20)],16);
+      log("rows passed 3, ticks "+ticks+", pill at "+q(".gmh").style.transform+", pane "+q("#sheet").style.transform);
+      if(P.get("stop")=="pill")return void(document.title="DONE");
+      ev("move",e[0]-300,e[1]);ev("end",e[0]-300,e[1]);await zz(700);log("let go outside: "+E("openSheetName")+", pane '"+q("#sheet").style.transform+"'");
+      reset();await path([...line(R[2],R[0],20)],16);ev("end",...R[0]);await zz(700);log("let go on the first row: "+E("openSheetName"));
+      E("closeSheet()");await zz(400);
+      // hold the button, slide, let go
+      ev("start",...m);await zz(320);log("held: "+E("openSheetName"));R=qa(".iw-mr").map(c);reset();for(const p of line(m,R[1],20)){ev("move",...p);await zz(16)}ev("end",...R[1]);await zz(600);log("hold and slide to the second: "+(E("openSheetName")||"nothing"));E("closeSheet()");await zz(400);
+    }
+    if(on("chips")){
+      let C=qa(".iw-chips8 button").map(c);reset();await path([...line(C[0],C[0],14),...line(C[0],C[2],20)]);log("chips: lit "+qa(".gon").map(e=>e.textContent)+", ticks "+ticks);
+      if(P.get("stop")=="chips")return void(document.title="DONE");
+      ev("end",...C[2]);await zz(700);log("let go on the third: "+E("openSheetName"));E("closeSheet()");await zz(500);
+      C=qa(".iw-chips8 button").map(c);await tap(...C[0]);await zz(600);log("tap on the first: page "+E("PAGE.kind")+", sheet "+E("openSheetName")+(q(".hst,.iw-hist")?" history":""));E("closeSheet()");await zz(500);
+      E("window.scrollTo(0,0)");const pg=q("#page");pg.scrollTop=0;await zz(200);C=qa(".iw-chips8 button").map(c);if(C.length){await path(line(C[1],[C[1][0],C[1][1]-160],12));log("quick move up on the row scrolls: "+Math.round(pg.scrollTop)+", lit "+qa(".gon").length);ev("end",C[1][0],C[1][1]-160);await zz(900);log("and rolls on to "+Math.round(pg.scrollTop)+", sheet "+E("openSheetName"));pg.scrollTop=0}
+    }
+    if(on("set")){
+      const h=()=>q("#page .iw-list").offsetHeight;log("sets card: "+h());for(let k=0;k<2;k++){E('ACT.iwDelSet({dataset:{i:"0",k:"0"}})');await zz(500);log("one set less: "+h()+", rows "+qa("#page .iw-list .iw-row").length)}
+    }
+    if(on("pause")){
+      E("pauseScreenHtml()");await zz(600);let B=qa(".pz .iw-sb");reset();await path([...line(c(B[0]),c(B[0]),14),...line(c(B[0]),c(B[2]),20),...line(c(B[2]),c(B[4]),20)]);log("pause card: lit "+qa(".gon").map(e=>e.textContent)+", ticks "+ticks);
+      if(P.get("stop")=="pause")return void(document.title="DONE");
+      ev("end",...c(B[4]));await zz(700);log("let go on the last: "+E("openSheetName"));E("closeSheet()");await zz(500);
+      E("pauseScreenHtml()");await zz(600);const t=c(q(".pz-t"));ev("start",...t);for(const p of line(t,[t[0],t[1]+60],5)){ev("move",...p);await zz(16)}ev("end",t[0],t[1]+60);await zz(500);log("flicked down by the clock: "+(E("openSheetName")||"closed"));E("closeSheet()");
+    }
+    if(on("note")){
+      E('ACT.iwNoteSet({dataset:{i:"0"}})');await zz(30);log("note opens, card bottom "+q("#sheet").style.bottom+" height "+q("#sheet").style.height+", typing in "+d.activeElement.className);
+      const vv=w.visualViewport;let H=844,O=0;Object.defineProperty(vv,"height",{get:()=>H,configurable:true});Object.defineProperty(vv,"offsetTop",{get:()=>O,configurable:true});
+      await zz(250);H=447;vv.dispatchEvent(new w.Event("resize"));await zz(400);let r=q("#sheet").getBoundingClientRect();log("keyboard up: card from "+Math.round(r.top)+" to "+Math.round(r.bottom)+", typing in "+d.activeElement.id+", title seen "+(q(".nt15-h").getBoundingClientRect().top>r.top)+", words end "+Math.round(q(".nt-w").getBoundingClientRect().bottom));
+      if(P.get("stop")=="note")return void(document.title="DONE");
+      H=844;vv.dispatchEvent(new w.Event("resize"));await zz(1000);r=q("#sheet").getBoundingClientRect();log("keyboard down: "+Math.round(r.top)+" to "+Math.round(r.bottom));
+      d.activeElement.blur();await zz(50);q("#noteIn").focus();await zz(30);r=q("#sheet").getBoundingClientRect();log("tapped again, before the keyboard: "+Math.round(r.top)+" to "+Math.round(r.bottom));H=447;vv.dispatchEvent(new w.Event("resize"));await zz(300);r=q("#sheet").getBoundingClientRect();log("with it: "+Math.round(r.top)+" to "+Math.round(r.bottom));H=844;vv.dispatchEvent(new w.Event("resize"));E("closeSheet()");await zz(600);
+    }
+    if(on("wheel")){
+      E("ACT.iwTrump()");await zz(1300);const tm=qa(".trp-pick button");if(!tm.length)log("no picker");else{await tap(...c(tm[2]));await zz(700);
+      const W=q(".trp-sc"),m=c(W);let n=0;w.eval("wheelTock=(f=>()=>{window.__tk=(window.__tk||0)+1;return f()})(wheelTock)");const say=()=>E("trumpPage.minutes")+" min, tocks "+(w.__tk||0);log("wheel at "+say());
+      reset();await path([...line(m,m,14),...line(m,[m[0],m[1]-120],20)]);await zz(150);ev("move",m[0],m[1]-120);await zz(100);ev("end",m[0],m[1]-120);await zz(700);log("pulled 3 rows: "+say()+", ticks in the hand "+ticks);
+      await path(line(m,[m[0],m[1]-140],5));ev("end",m[0],m[1]-140);const t0=performance.now();let last=E("trumpPage.minutes"),tl=t0;while(performance.now()-t0<5000){await zz(30);const v=E("trumpPage.minutes");if(v!==last){last=v;tl=performance.now()}}log("flick: "+say()+", last number after "+Math.round(tl-t0)+" ms");
+      await path(line(m,[m[0],m[1]+140],4));ev("end",m[0],m[1]+140);await zz(4000);await path(line(m,[m[0],m[1]+140],4));ev("end",m[0],m[1]+140);await zz(4000);log("two flicks back over the end: "+say());
+      const b=qa(".trp-sc b").map(e=>[e,Math.abs(c(e)[1]-m[1])]).sort((a,b)=>a[1]-b[1])[0];log("in the middle: "+b[0].textContent+", off by "+b[1].toFixed(2)+", plan ready "+E("trumpPage.planned"))}
+      if(P.get("stop")=="wheel")return void(document.title="DONE");
+      E("ACT.trumpClose()");await zz(600);
+    }
+    if(on("tabs")){
+      E("ACT.minimize()");await zz(1500);const B=qa("#tabs .tcap > button").map(c);log("mini bar: "+!q("#mini").hidden+", tab "+E("TAB"));await tap(...B[1]);await zz(900);log("tap on the second tab: "+E("TAB"));await tap(...B[0]);await zz(900);log("tap on the first: "+E("TAB"));reset();await path([...line(B[0],B[0],14),...line(B[0],B[2],24)]);ev("end",...B[2]);await zz(900);log("slid to the third: "+E("TAB")+", ticks "+ticks);
+    }
+  }catch(e){log("ERR "+e.stack)}
+  document.title="DONE"})();
+</script>

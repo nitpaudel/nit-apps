@@ -453,7 +453,7 @@ function swipeExercises() {
       x0 = null;
       mv = false;
       dead = false;
-      if (e.touches.length > 1 || openSheetName || setPad || t.closest("#sch,.iw-bar,#iwfix,input,textarea")) return;
+      if (e.touches.length > 1 || openSheetName || setPad || t.closest("#sch,.iw-chips8,.iw-bar,#iwfix,input,textarea")) return;
       x0 = lx = e.touches[0].clientX;
       y0 = e.touches[0].clientY;
       t0 = lt = Date.now();

@@ -471,10 +471,7 @@ img.w7-art.w7-artl {
   display: flex;
   align-items: center;
   gap: 9px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.13) 46%, rgba(255, 255, 255, 0.2));
-  box-shadow:
-    var(--glass-rim),
-    inset 0 -7px 12px -8px rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.17); /* calm: one flat tint, no shine and no bright rim */
 }
 .w7-go svg {
   width: 15px;

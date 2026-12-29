@@ -217,11 +217,10 @@ span.iw-ring {
   background: var(--grey-card);
   border-radius: 24px;
 }
-/* at least as tall as three sets, so this card and the Strength card under it are always the same size */
+/* as tall as its sets, never taller: a set less makes the card smaller */
 .iw-list {
   display: flex;
   flex-direction: column;
-  min-height: 270px;
   padding: 8px 0;
 }
 

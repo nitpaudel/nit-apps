@@ -184,6 +184,7 @@ function renderPage(keepScroll) {
     watchScrollEdge(pg);
     if (keepScroll) pg.scrollTop = y;
     if (K === "log" && setOn("keepAlive")) wakeOn();
+    if (K === "log") warmTabUnderWorkout();
     if (K === "n4weighin") {
       PAGE.wv = null;
       updateWeighInTop();
