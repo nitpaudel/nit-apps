@@ -78,1197 +78,161 @@ return isoOf(d);
 }; // first day of that week
 const dShort = d => +d.slice(8) + " " + MONTHS_LONG[+d.slice(5, 7) - 1].slice(0, 3);
 function toast() {}
-const iconLine = (d, w) =>
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' +
-(w || 1.9) +
-'" stroke-linecap="round" stroke-linejoin="round">' +
-d +
-"</svg>";
+const iconLine = (d, w) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + (w || 1.9) + '" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
 const iconFilled = d => '<svg viewBox="0 0 24 24" fill="currentColor">' + d + "</svg>";
 const ICON = {
-pause: iconFilled(
-'<rect x="6.2" y="4.6" width="4.1" height="14.8" rx="1.3"/><rect x="13.7" y="4.6" width="4.1" height="14.8" rx="1.3"/>'
-),
+pause: iconFilled('<rect x="6.2" y="4.6" width="4.1" height="14.8" rx="1.3"/><rect x="13.7" y="4.6" width="4.1" height="14.8" rx="1.3"/>'),
 play: iconFilled('<path d="M7.6 5.4v13.2c0 1 1.1 1.6 1.9 1.1l10.1-6.6c.8-.5.8-1.7 0-2.2L9.5 4.3c-.8-.5-1.9.1-1.9 1.1z"/>'),
-skip: iconFilled(
-'<path d="M4.6 6.3v11.4c0 .9 1 1.4 1.7.9l8.2-5.7c.6-.4.6-1.4 0-1.8L6.3 5.4c-.7-.5-1.7 0-1.7.9z"/><rect x="16.4" y="5.3" width="3" height="13.4" rx="1.2"/>'
-),
+skip: iconFilled('<path d="M4.6 6.3v11.4c0 .9 1 1.4 1.7.9l8.2-5.7c.6-.4.6-1.4 0-1.8L6.3 5.4c-.7-.5-1.7 0-1.7.9z"/><rect x="16.4" y="5.3" width="3" height="13.4" rx="1.2"/>'),
 close: iconLine('<path d="M6.3 6.3l11.4 11.4M17.7 6.3L6.3 17.7"/>', 2),
 plus: iconLine('<path d="M12 4.8v14.4M4.8 12h14.4"/>', 2),
-info: iconLine('<circle cx="12" cy="12" r="9"/><path d="M10.4 10.8H12v5.6M10.2 16.4h3.6"/>', 1.8).replace(
-"</svg>",
-'<circle cx="11.9" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg>'
-),
+info: iconLine('<circle cx="12" cy="12" r="9"/><path d="M10.4 10.8H12v5.6M10.2 16.4h3.6"/>', 1.8).replace("</svg>", '<circle cx="11.9" cy="7.7" r="1.2" fill="currentColor" stroke="none"/></svg>'),
 history: iconLine('<path d="M4.1 12a7.9 7.9 0 1 0 2.3-5.6"/><path d="M6.5 3.4v3.2h3.2"/><path d="M12 7.9v4.4l3 1.9"/>', 1.85),
-note: iconLine(
-'<path d="M11.2 4.6H7.1a2.6 2.6 0 0 0-2.6 2.6v9.7a2.6 2.6 0 0 0 2.6 2.6h9.7a2.6 2.6 0 0 0 2.6-2.6v-4.1"/><path d="M17.3 4.1a1.7 1.7 0 0 1 2.5 2.5l-7.7 7.7-3.3.8.8-3.3z"/>',
-1.8
-),
-calendar: iconLine(
-'<rect x="3.7" y="4.9" width="16.6" height="15.2" rx="3"/><path d="M3.7 9.6h16.6M8 3.2v3.2M16 3.2v3.2"/>',
-1.8
-).replace(
-"</svg>",
-'<g fill="currentColor" stroke="none"><circle cx="8.2" cy="13.2" r="1"/><circle cx="12" cy="13.2" r="1"/><circle cx="15.8" cy="13.2" r="1"/><circle cx="8.2" cy="16.6" r="1"/><circle cx="12" cy="16.6" r="1"/></g></svg>'
-),
-swap: iconLine('<path d="M4.9 11.2a7.2 7.2 0 0 1 12.5-4.4"/><path d="M19.1 12.8a7.2 7.2 0 0 1-12.5 4.4"/>', 1.85).replace(
-"</svg>",
-'<g fill="currentColor"><path d="M19.4 4.4v4.6h-4.6z"/><path d="M4.6 19.6V15h4.6z"/></g></svg>'
-),
-flame: iconLine(
-'<path d="M12 20.8c-3.6 0-6.3-2.5-6.3-6 0-2.9 1.9-4.9 3.4-6.6.3 1.5 1.2 2.6 2.4 3-.4-3.1 1.1-5.8 3.3-7.6.3 2.5 1.6 4.2 2.9 5.8 1 1.2 1.5 2.5 1.5 4.3 0 4.1-3 7.1-7.2 7.1z"/>',
-1.8
-),
+note: iconLine('<path d="M11.2 4.6H7.1a2.6 2.6 0 0 0-2.6 2.6v9.7a2.6 2.6 0 0 0 2.6 2.6h9.7a2.6 2.6 0 0 0 2.6-2.6v-4.1"/><path d="M17.3 4.1a1.7 1.7 0 0 1 2.5 2.5l-7.7 7.7-3.3.8.8-3.3z"/>', 1.8),
+calendar: iconLine('<rect x="3.7" y="4.9" width="16.6" height="15.2" rx="3"/><path d="M3.7 9.6h16.6M8 3.2v3.2M16 3.2v3.2"/>', 1.8).replace("</svg>", '<g fill="currentColor" stroke="none"><circle cx="8.2" cy="13.2" r="1"/><circle cx="12" cy="13.2" r="1"/><circle cx="15.8" cy="13.2" r="1"/><circle cx="8.2" cy="16.6" r="1"/><circle cx="12" cy="16.6" r="1"/></g></svg>'),
+swap: iconLine('<path d="M4.9 11.2a7.2 7.2 0 0 1 12.5-4.4"/><path d="M19.1 12.8a7.2 7.2 0 0 1-12.5 4.4"/>', 1.85).replace("</svg>", '<g fill="currentColor"><path d="M19.4 4.4v4.6h-4.6z"/><path d="M4.6 19.6V15h4.6z"/></g></svg>'),
+flame: iconLine('<path d="M12 20.8c-3.6 0-6.3-2.5-6.3-6 0-2.9 1.9-4.9 3.4-6.6.3 1.5 1.2 2.6 2.4 3-.4-3.1 1.1-5.8 3.3-7.6.3 2.5 1.6 4.2 2.9 5.8 1 1.2 1.5 2.5 1.5 4.3 0 4.1-3 7.1-7.2 7.1z"/>', 1.8),
 dots: iconFilled('<circle cx="5.4" cy="12" r="1.75"/><circle cx="12" cy="12" r="1.75"/><circle cx="18.6" cy="12" r="1.75"/>'),
 menu: iconLine('<path d="M4.4 7h15.2M4.4 12h15.2M4.4 17h15.2"/>', 1.9),
-trash: iconLine(
-'<path d="M4.4 6.6h15.2M9.4 6.6V5.1c0-.9.7-1.6 1.6-1.6h2c.9 0 1.6.7 1.6 1.6v1.5"/><path d="M6.4 6.6l.8 12.1c.1 1.1 1 1.9 2 1.9h5.6c1 0 1.9-.8 2-1.9l.8-12.1M10.1 10.4v6.4M13.9 10.4v6.4"/>',
-1.8
-),
-gear: iconLine(
-'<path d="M18.94 10.10 L21.26 10.38 L21.26 13.62 L18.94 13.90 L18.25 15.57 L19.69 17.41 L17.41 19.69 L15.57 18.25 L13.90 18.94 L13.62 21.26 L10.38 21.26 L10.10 18.94 L8.43 18.25 L6.59 19.69 L4.31 17.41 L5.75 15.57 L5.06 13.90 L2.74 13.62 L2.74 10.38 L5.06 10.10 L5.75 8.43 L4.31 6.59 L6.59 4.31 L8.43 5.75 L10.10 5.06 L10.38 2.74 L13.62 2.74 L13.90 5.06 L15.57 5.75 L17.41 4.31 L19.69 6.59 L18.25 8.43Z"/><circle cx="12" cy="12" r="3.1"/>',
-1.6
-),
-superset: iconLine(
-'<path d="M10.4 13.6a3.7 3.7 0 0 0 5.2 0l3-3a3.7 3.7 0 0 0-5.2-5.2l-1.3 1.3"/><path d="M13.6 10.4a3.7 3.7 0 0 0-5.2 0l-3 3a3.7 3.7 0 0 0 5.2 5.2l1.3-1.3"/>',
-1.9
-),
+trash: iconLine('<path d="M4.4 6.6h15.2M9.4 6.6V5.1c0-.9.7-1.6 1.6-1.6h2c.9 0 1.6.7 1.6 1.6v1.5"/><path d="M6.4 6.6l.8 12.1c.1 1.1 1 1.9 2 1.9h5.6c1 0 1.9-.8 2-1.9l.8-12.1M10.1 10.4v6.4M13.9 10.4v6.4"/>', 1.8),
+gear: iconLine('<path d="M18.94 10.10 L21.26 10.38 L21.26 13.62 L18.94 13.90 L18.25 15.57 L19.69 17.41 L17.41 19.69 L15.57 18.25 L13.90 18.94 L13.62 21.26 L10.38 21.26 L10.10 18.94 L8.43 18.25 L6.59 19.69 L4.31 17.41 L5.75 15.57 L5.06 13.90 L2.74 13.62 L2.74 10.38 L5.06 10.10 L5.75 8.43 L4.31 6.59 L6.59 4.31 L8.43 5.75 L10.10 5.06 L10.38 2.74 L13.62 2.74 L13.90 5.06 L15.57 5.75 L17.41 4.31 L19.69 6.59 L18.25 8.43Z"/><circle cx="12" cy="12" r="3.1"/>', 1.6),
+superset: iconLine('<path d="M10.4 13.6a3.7 3.7 0 0 0 5.2 0l3-3a3.7 3.7 0 0 0-5.2-5.2l-1.3 1.3"/><path d="M13.6 10.4a3.7 3.7 0 0 0-5.2 0l-3 3a3.7 3.7 0 0 0 5.2 5.2l1.3-1.3"/>', 1.9),
 arrowDown: iconLine('<path d="M12 4.4v15M6.3 13.7l5.7 5.7 5.7-5.7"/>', 1.9),
-dumbbell: iconFilled(
-'<rect x="1.8" y="9.1" width="2.7" height="5.8" rx="1.2"/><rect x="4.9" y="6.6" width="3.3" height="10.8" rx="1.5"/><rect x="8" y="10.9" width="8" height="2.2" rx=".6"/><rect x="15.8" y="6.6" width="3.3" height="10.8" rx="1.5"/><rect x="19.5" y="9.1" width="2.7" height="5.8" rx="1.2"/>'
-),
-list: iconLine('<path d="M9.2 6.6h10.6M9.2 12h10.6M9.2 17.4h10.6"/>', 1.9).replace(
-"</svg>",
-'<g fill="currentColor"><circle cx="4.9" cy="6.6" r="1.4"/><circle cx="4.9" cy="12" r="1.4"/><circle cx="4.9" cy="17.4" r="1.4"/></g></svg>'
-),
+dumbbell: iconFilled('<rect x="1.8" y="9.1" width="2.7" height="5.8" rx="1.2"/><rect x="4.9" y="6.6" width="3.3" height="10.8" rx="1.5"/><rect x="8" y="10.9" width="8" height="2.2" rx=".6"/><rect x="15.8" y="6.6" width="3.3" height="10.8" rx="1.5"/><rect x="19.5" y="9.1" width="2.7" height="5.8" rx="1.2"/>'),
+list: iconLine('<path d="M9.2 6.6h10.6M9.2 12h10.6M9.2 17.4h10.6"/>', 1.9).replace("</svg>", '<g fill="currentColor"><circle cx="4.9" cy="6.6" r="1.4"/><circle cx="4.9" cy="12" r="1.4"/><circle cx="4.9" cy="17.4" r="1.4"/></g></svg>'),
 addExercise: iconLine('<path d="M4.2 6.4h12.6M4.2 11.6h9M4.2 16.8h6M17.6 13.6v7.2M14 17.2h7.2"/>', 1.9),
-restart: iconLine('<path d="M19.1 12A7.1 7.1 0 1 1 12 4.9"/>', 2.1).replace(
-"</svg>",
-'<path fill="currentColor" d="M15.3 4.9l-4.1-2.9v5.8z"/></svg>'
-),
+restart: iconLine('<path d="M19.1 12A7.1 7.1 0 1 1 12 4.9"/>', 2.1).replace("</svg>", '<path fill="currentColor" d="M15.3 4.9l-4.1-2.9v5.8z"/></svg>'),
 back: iconLine('<path d="M14.8 5.4L8.2 12l6.6 6.6"/>', 2.3),
-share: iconLine(
-'<path d="M12 14.6V3.6M8.2 7.2L12 3.4l3.8 3.8"/><path d="M8.6 10H7.2c-1.2 0-2.2 1-2.2 2.2v6.6c0 1.2 1 2.2 2.2 2.2h9.6c1.2 0 2.2-1 2.2-2.2v-6.6c0-1.2-1-2.2-2.2-2.2h-1.4"/>',
-1.8
-),
+share: iconLine('<path d="M12 14.6V3.6M8.2 7.2L12 3.4l3.8 3.8"/><path d="M8.6 10H7.2c-1.2 0-2.2 1-2.2 2.2v6.6c0 1.2 1 2.2 2.2 2.2h9.6c1.2 0 2.2-1 2.2-2.2v-6.6c0-1.2-1-2.2-2.2-2.2h-1.4"/>', 1.8),
 undo: iconLine('<path d="M8.8 14.6L4.4 10.2l4.4-4.4"/><path d="M4.6 10.2h9.6a5.6 5.6 0 0 1 0 11.2h-3.4"/>', 1.9),
-duplicate: iconLine(
-'<rect x="8.4" y="8.4" width="11.6" height="11.6" rx="2.4"/><path d="M15.6 8.4V6.4c0-1.3-1.1-2.4-2.4-2.4H6.4C5.1 4 4 5.1 4 6.4v6.8c0 1.3 1.1 2.4 2.4 2.4h2"/>',
-1.8
-),
+duplicate: iconLine('<rect x="8.4" y="8.4" width="11.6" height="11.6" rx="2.4"/><path d="M15.6 8.4V6.4c0-1.3-1.1-2.4-2.4-2.4H6.4C5.1 4 4 5.1 4 6.4v6.8c0 1.3 1.1 2.4 2.4 2.4h2"/>', 1.8),
 flag: iconLine('<path d="M5.6 21V4.4"/><path d="M5.6 4.6c4.2-1.8 6.6 1.8 12.6 0v9.6c-6 1.8-8.4-1.8-12.6 0"/>', 1.8),
 bars: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 20v-6M12 20V6M18 20v-9"/></svg>',
-chevRow:
-'<svg class="chev" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>',
-chevSmallDown:
-'<svg class="dn" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5l3 3 3-3"/></svg>',
-dumbbellLine:
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.3 14.6l3.1 3.1M14.6 6.3l3.1 3.1M9.4 14.6l5.2-5.2M4.1 16.8l3.1 3.1M16.8 4.1l3.1 3.1M5.2 12.5l6.3 6.3M12.5 5.2l6.3 6.3"/></svg>',
-removeRed:
-'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e8453c"/><path d="M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
-rotate:
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 00-14.6-4.5M4 4v3.5h3.5M4 13a8 8 0 0014.6 4.5M20 20v-3.5h-3.5"/></svg>',
-targetFilled:
-'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
+chevRow: '<svg class="chev" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5l6 6-6 6"/></svg>',
+chevSmallDown: '<svg class="dn" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4.5l3 3 3-3"/></svg>',
+dumbbellLine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6.3 14.6l3.1 3.1M14.6 6.3l3.1 3.1M9.4 14.6l5.2-5.2M4.1 16.8l3.1 3.1M16.8 4.1l3.1 3.1M5.2 12.5l6.3 6.3M12.5 5.2l6.3 6.3"/></svg>',
+removeRed: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e8453c"/><path d="M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+rotate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 00-14.6-4.5M4 4v3.5h3.5M4 13a8 8 0 0014.6 4.5M20 20v-3.5h-3.5"/></svg>',
+targetFilled: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
 tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.3 13.1l3.8 4.6L17.8 6.5"/></svg>',
-chevCard:
-'<svg class="w7s-ch" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>',
+chevCard: '<svg class="w7s-ch" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>',
 };
 const EXERCISES = [
-{
-id: "squat",
-n: "Back squat",
-m: "Quads",
-eq: "bb",
-kind: "c",
-r: [6, 8],
-rest: 180,
-cue: "Brace hard before you go down. Knees follow the toes, chest up. Start light.",
-},
-{
-id: "smith_squat",
-n: "Smith squat",
-m: "Quads",
-eq: "smith",
-kind: "c",
-r: [8, 12],
-rest: 150,
-cue: "Feet a step in front of the bar. Easier on the lower back than a free squat.",
-},
-{
-id: "leg_press",
-n: "Leg press",
-m: "Quads",
-eq: "machine",
-kind: "c",
-r: [10, 12],
-rest: 150,
-cue: "Feet in the middle. Never let your lower back peel off the pad at the bottom.",
-},
-{
-id: "leg_press_high",
-n: "Leg press, feet high and wide",
-m: "Glutes",
-eq: "machine",
-kind: "c",
-r: [10, 12],
-rest: 150,
-cue: "Feet high and wide on the plate. Push through the heels. Hits glutes and hamstrings.",
-},
-{
-id: "bulgarian",
-n: "Dumbbell Bulgarian split squat",
-m: "Quads",
-eq: "db",
-kind: "c",
-r: [8, 10],
-rest: 120,
-each: 1,
-cue: "Back foot on the bench. Go straight down. Weight is per dumbbell, reps per leg.",
-},
-{
-id: "leg_ext",
-n: "Leg extension",
-m: "Quads",
-eq: "machine",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Pause and squeeze at the top for a second. Lower slowly.",
-},
-{
-id: "leg_curl",
-n: "Leg curl",
-m: "Hamstrings",
-eq: "machine",
-kind: "i",
-r: [10, 12],
-rest: 75,
-cue: "Hips stay down on the pad. Slow on the way back.",
-},
-{
-id: "rdl",
-n: "Romanian deadlift",
-m: "Hamstrings",
-eq: "bb",
-kind: "c",
-r: [8, 10],
-rest: 150,
-cue: "Push your hips back, bar close to your legs. Stop when your back wants to round.",
-},
-{
-id: "good_morning",
-n: "Seated good morning",
-m: "Lower back",
-eq: "bb",
-kind: "i",
-r: [12, 12],
-rest: 75,
-cue: "Sit on the bench end, light bar on your back. Lean forward with a flat back, then sit tall. Keep it light.",
-},
-{
-id: "hip_thrust",
-n: "Hip thrust (machine)",
-m: "Glutes",
-eq: "machine",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Chin tucked, ribs down. Squeeze hard at the top for a second.",
-},
-{
-id: "abductor",
-n: "Hip abductor",
-m: "Glutes",
-eq: "machine",
-kind: "i",
-r: [15, 20],
-rest: 60,
-cue: "Lean forward a little. Slow on the way back in.",
-},
-{
-id: "calf_standing",
-n: "Standing calf raise",
-m: "Calves",
-eq: "machine",
-kind: "i",
-r: [10, 15],
-rest: 75,
-cue: "Full stretch at the bottom, 2 second hold at the top. No bouncing.",
-},
-{
-id: "calf_seated",
-n: "Seated calf raise",
-m: "Calves",
-eq: "machine",
-kind: "i",
-r: [12, 20],
-rest: 60,
-cue: "Hits the lower calf. Slow, and all the way down on every rep.",
-},
-{
-id: "back_ext",
-n: "Hyperextension",
-m: "Lower back",
-eq: "bw",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Rise until your body is straight, not past it. Slow and controlled.",
-},
-{
-id: "lunge",
-n: "Dumbbell walking lunge",
-m: "Quads",
-eq: "db",
-kind: "c",
-r: [10, 12],
-rest: 120,
-each: 1,
-cue: "Long steps, upright chest. Reps per leg.",
-},
-{
-id: "neck_flex",
-n: "Neck flexion",
-m: "Neck",
-eq: "plate",
-kind: "i",
-r: [15, 15],
-rest: 60,
-cue: "Face up on a bench, head off the end, light plate on your forehead over a towel. Slow, small range.",
-},
-{
-id: "neck_side",
-n: "Side neck raise",
-m: "Neck",
-eq: "plate",
-kind: "i",
-r: [15, 15],
-rest: 60,
-each: 1,
-cue: "Lie on your side, head off the bench, light plate on the side of your head. Each side.",
-},
-{
-id: "inc_smith_press",
-n: "Incline Smith press",
-m: "Chest",
-eq: "smith",
-kind: "c",
-r: [6, 10],
-rest: 150,
-cue: "Bench at 30 degrees. Touch just below the collarbone. No bouncing.",
-},
-{
-id: "inc_db_press",
-n: "Incline dumbbell press",
-m: "Chest",
-eq: "db",
-kind: "c",
-r: [6, 10],
-rest: 150,
-cue: "Bench at 30 degrees. Elbows about 45 degrees from your body. Weight is per dumbbell.",
-},
-{
-id: "flat_db_press",
-n: "Flat dumbbell press",
-m: "Chest",
-eq: "db",
-kind: "c",
-r: [8, 12],
-rest: 150,
-cue: "Shoulder blades pulled back and down into the bench the whole set.",
-},
-{
-id: "mach_inc_press",
-n: "Machine incline press",
-m: "Chest",
-eq: "machine",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Seat so the handles start at upper chest height. Control the way back.",
-},
-{
-id: "mach_inc_fly",
-n: "Machine incline fly",
-m: "Chest",
-eq: "machine",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Soft elbows. Squeeze for a second where the hands meet.",
-},
-{
-id: "cable_fly_low",
-n: "Low-to-high cable fly",
-m: "Chest",
-eq: "cable",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Pulleys at the bottom, hands finish at chin height. This is the upper chest.",
-},
-{
-id: "pec_deck",
-n: "Pec deck",
-m: "Chest",
-eq: "machine",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Squeeze for a full second in the middle. Do not slam the pads.",
-},
-{
-id: "flat_smith",
-n: "Flat Smith press",
-m: "Chest",
-eq: "smith",
-kind: "c",
-r: [6, 10],
-rest: 150,
-cue: "Bar to the nipple line. Shoulder blades squeezed back.",
-},
-{
-id: "dip",
-n: "Dips",
-m: "Chest",
-eq: "bw",
-kind: "c",
-r: [6, 12],
-rest: 150,
-cue: "Lean forward for chest. Stop when the upper arm is level.",
-},
-{
-id: "pushup",
-n: "Push-ups",
-m: "Chest",
-eq: "bw",
-kind: "c",
-r: [12, 30],
-rest: 90,
-cue: "Body in one straight line. Hips do not sag.",
-},
-{
-id: "preacher_curl",
-n: "Preacher curl",
-m: "Biceps",
-eq: "db",
-kind: "i",
-r: [10, 14],
-rest: 75,
-cue: "Armpits on the top of the pad. Don't fully lock out at the bottom.",
-},
-{
-id: "incline_curl",
-n: "Incline dumbbell curl",
-m: "Biceps",
-eq: "db",
-kind: "i",
-r: [10, 15],
-rest: 75,
-cue: "Bench at 45, arms hanging behind you. The biggest stretch of any curl.",
-},
-{
-id: "db_curl",
-n: "Dumbbell curl",
-m: "Biceps",
-eq: "db",
-kind: "i",
-r: [10, 14],
-rest: 75,
-cue: "Elbows still at your sides. Lower slowly, that half builds the arm.",
-},
-{
-id: "rope_hammer",
-n: "Rope hammer curl",
-m: "Biceps",
-eq: "cable",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Rope on the low pulley, thumbs up the whole way. Builds arm thickness.",
-},
-{
-id: "cable_curl",
-n: "Cable curl",
-m: "Biceps",
-eq: "cable",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Tension never drops. Stop just short of the top.",
-},
+{ id: "squat", n: "Back squat", m: "Quads", eq: "bb", kind: "c", r: [6, 8], rest: 180, cue: "Brace hard before you go down. Knees follow the toes, chest up. Start light." },
+{ id: "smith_squat", n: "Smith squat", m: "Quads", eq: "smith", kind: "c", r: [8, 12], rest: 150, cue: "Feet a step in front of the bar. Easier on the lower back than a free squat." },
+{ id: "leg_press", n: "Leg press", m: "Quads", eq: "machine", kind: "c", r: [10, 12], rest: 150, cue: "Feet in the middle. Never let your lower back peel off the pad at the bottom." },
+{ id: "leg_press_high", n: "Leg press, feet high and wide", m: "Glutes", eq: "machine", kind: "c", r: [10, 12], rest: 150, cue: "Feet high and wide on the plate. Push through the heels. Hits glutes and hamstrings." },
+{ id: "bulgarian", n: "Dumbbell Bulgarian split squat", m: "Quads", eq: "db", kind: "c", r: [8, 10], rest: 120, each: 1, cue: "Back foot on the bench. Go straight down. Weight is per dumbbell, reps per leg." },
+{ id: "leg_ext", n: "Leg extension", m: "Quads", eq: "machine", kind: "i", r: [12, 15], rest: 75, cue: "Pause and squeeze at the top for a second. Lower slowly." },
+{ id: "leg_curl", n: "Leg curl", m: "Hamstrings", eq: "machine", kind: "i", r: [10, 12], rest: 75, cue: "Hips stay down on the pad. Slow on the way back." },
+{ id: "rdl", n: "Romanian deadlift", m: "Hamstrings", eq: "bb", kind: "c", r: [8, 10], rest: 150, cue: "Push your hips back, bar close to your legs. Stop when your back wants to round." },
+{ id: "good_morning", n: "Seated good morning", m: "Lower back", eq: "bb", kind: "i", r: [12, 12], rest: 75, cue: "Sit on the bench end, light bar on your back. Lean forward with a flat back, then sit tall. Keep it light." },
+{ id: "hip_thrust", n: "Hip thrust (machine)", m: "Glutes", eq: "machine", kind: "c", r: [8, 12], rest: 120, cue: "Chin tucked, ribs down. Squeeze hard at the top for a second." },
+{ id: "abductor", n: "Hip abductor", m: "Glutes", eq: "machine", kind: "i", r: [15, 20], rest: 60, cue: "Lean forward a little. Slow on the way back in." },
+{ id: "calf_standing", n: "Standing calf raise", m: "Calves", eq: "machine", kind: "i", r: [10, 15], rest: 75, cue: "Full stretch at the bottom, 2 second hold at the top. No bouncing." },
+{ id: "calf_seated", n: "Seated calf raise", m: "Calves", eq: "machine", kind: "i", r: [12, 20], rest: 60, cue: "Hits the lower calf. Slow, and all the way down on every rep." },
+{ id: "back_ext", n: "Hyperextension", m: "Lower back", eq: "bw", kind: "i", r: [12, 15], rest: 75, cue: "Rise until your body is straight, not past it. Slow and controlled." },
+{ id: "lunge", n: "Dumbbell walking lunge", m: "Quads", eq: "db", kind: "c", r: [10, 12], rest: 120, each: 1, cue: "Long steps, upright chest. Reps per leg." },
+{ id: "neck_flex", n: "Neck flexion", m: "Neck", eq: "plate", kind: "i", r: [15, 15], rest: 60, cue: "Face up on a bench, head off the end, light plate on your forehead over a towel. Slow, small range." },
+{ id: "neck_side", n: "Side neck raise", m: "Neck", eq: "plate", kind: "i", r: [15, 15], rest: 60, each: 1, cue: "Lie on your side, head off the bench, light plate on the side of your head. Each side." },
+{ id: "inc_smith_press", n: "Incline Smith press", m: "Chest", eq: "smith", kind: "c", r: [6, 10], rest: 150, cue: "Bench at 30 degrees. Touch just below the collarbone. No bouncing." },
+{ id: "inc_db_press", n: "Incline dumbbell press", m: "Chest", eq: "db", kind: "c", r: [6, 10], rest: 150, cue: "Bench at 30 degrees. Elbows about 45 degrees from your body. Weight is per dumbbell." },
+{ id: "flat_db_press", n: "Flat dumbbell press", m: "Chest", eq: "db", kind: "c", r: [8, 12], rest: 150, cue: "Shoulder blades pulled back and down into the bench the whole set." },
+{ id: "mach_inc_press", n: "Machine incline press", m: "Chest", eq: "machine", kind: "c", r: [8, 12], rest: 120, cue: "Seat so the handles start at upper chest height. Control the way back." },
+{ id: "mach_inc_fly", n: "Machine incline fly", m: "Chest", eq: "machine", kind: "i", r: [12, 15], rest: 75, cue: "Soft elbows. Squeeze for a second where the hands meet." },
+{ id: "cable_fly_low", n: "Low-to-high cable fly", m: "Chest", eq: "cable", kind: "i", r: [12, 15], rest: 75, cue: "Pulleys at the bottom, hands finish at chin height. This is the upper chest." },
+{ id: "pec_deck", n: "Pec deck", m: "Chest", eq: "machine", kind: "i", r: [12, 15], rest: 75, cue: "Squeeze for a full second in the middle. Do not slam the pads." },
+{ id: "flat_smith", n: "Flat Smith press", m: "Chest", eq: "smith", kind: "c", r: [6, 10], rest: 150, cue: "Bar to the nipple line. Shoulder blades squeezed back." },
+{ id: "dip", n: "Dips", m: "Chest", eq: "bw", kind: "c", r: [6, 12], rest: 150, cue: "Lean forward for chest. Stop when the upper arm is level." },
+{ id: "pushup", n: "Push-ups", m: "Chest", eq: "bw", kind: "c", r: [12, 30], rest: 90, cue: "Body in one straight line. Hips do not sag." },
+{ id: "preacher_curl", n: "Preacher curl", m: "Biceps", eq: "db", kind: "i", r: [10, 14], rest: 75, cue: "Armpits on the top of the pad. Don't fully lock out at the bottom." },
+{ id: "incline_curl", n: "Incline dumbbell curl", m: "Biceps", eq: "db", kind: "i", r: [10, 15], rest: 75, cue: "Bench at 45, arms hanging behind you. The biggest stretch of any curl." },
+{ id: "db_curl", n: "Dumbbell curl", m: "Biceps", eq: "db", kind: "i", r: [10, 14], rest: 75, cue: "Elbows still at your sides. Lower slowly, that half builds the arm." },
+{ id: "rope_hammer", n: "Rope hammer curl", m: "Biceps", eq: "cable", kind: "i", r: [12, 15], rest: 75, cue: "Rope on the low pulley, thumbs up the whole way. Builds arm thickness." },
+{ id: "cable_curl", n: "Cable curl", m: "Biceps", eq: "cable", kind: "i", r: [12, 15], rest: 75, cue: "Tension never drops. Stop just short of the top." },
 { id: "hammer_curl", n: "Hammer curl", m: "Biceps", eq: "db", kind: "i", r: [10, 14], rest: 75, cue: "Thumbs up the whole way." },
-{
-id: "tri_overhead",
-n: "Overhead cable triceps extension",
-m: "Triceps",
-eq: "cable",
-kind: "i",
-r: [10, 14],
-rest: 75,
-cue: "Face away from the cable. Get a full stretch behind your head.",
-},
-{
-id: "tri_pushdown",
-n: "Cable pushdown",
-m: "Triceps",
-eq: "cable",
-kind: "i",
-r: [10, 15],
-rest: 75,
-cue: "Elbows pinned to your sides. Only the forearm moves.",
-},
-{
-id: "rope_pushdown",
-n: "Rope pushdown",
-m: "Triceps",
-eq: "cable",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Spread the rope apart at the bottom. Elbows stay pinned.",
-},
-{
-id: "skullcrusher",
-n: "Dumbbell skullcrusher",
-m: "Triceps",
-eq: "db",
-kind: "i",
-r: [10, 14],
-rest: 75,
-cue: "Lower behind your head, not to your face. Elbows point up.",
-},
-{
-id: "reverse_curl",
-n: "Reverse curl",
-m: "Forearms",
-eq: "db",
-kind: "i",
-r: [12, 15],
-rest: 60,
-cue: "Palms down. Go lighter than you think.",
-},
-{
-id: "wrist_curl",
-n: "Wrist curl",
-m: "Forearms",
-eq: "db",
-kind: "i",
-r: [15, 20],
-rest: 60,
-cue: "Forearms on your thighs. Small movement.",
-},
-{
-id: "pullup",
-n: "Pull-ups",
-m: "Lats",
-eq: "bw",
-kind: "c",
-r: [6, 12],
-rest: 180,
-cue: "Dead hang at the bottom, chin clearly over the bar. Tag a set Cheated if you kipped.",
-},
+{ id: "tri_overhead", n: "Overhead cable triceps extension", m: "Triceps", eq: "cable", kind: "i", r: [10, 14], rest: 75, cue: "Face away from the cable. Get a full stretch behind your head." },
+{ id: "tri_pushdown", n: "Cable pushdown", m: "Triceps", eq: "cable", kind: "i", r: [10, 15], rest: 75, cue: "Elbows pinned to your sides. Only the forearm moves." },
+{ id: "rope_pushdown", n: "Rope pushdown", m: "Triceps", eq: "cable", kind: "i", r: [12, 15], rest: 75, cue: "Spread the rope apart at the bottom. Elbows stay pinned." },
+{ id: "skullcrusher", n: "Dumbbell skullcrusher", m: "Triceps", eq: "db", kind: "i", r: [10, 14], rest: 75, cue: "Lower behind your head, not to your face. Elbows point up." },
+{ id: "reverse_curl", n: "Reverse curl", m: "Forearms", eq: "db", kind: "i", r: [12, 15], rest: 60, cue: "Palms down. Go lighter than you think." },
+{ id: "wrist_curl", n: "Wrist curl", m: "Forearms", eq: "db", kind: "i", r: [15, 20], rest: 60, cue: "Forearms on your thighs. Small movement." },
+{ id: "pullup", n: "Pull-ups", m: "Lats", eq: "bw", kind: "c", r: [6, 12], rest: 180, cue: "Dead hang at the bottom, chin clearly over the bar. Tag a set Cheated if you kipped." },
 { id: "chinup", n: "Chin-ups", m: "Lats", eq: "bw", kind: "c", r: [6, 12], rest: 180, cue: "Palms facing you. Dead hang at the bottom." },
-{
-id: "pulldown",
-n: "Lat pulldown",
-m: "Lats",
-eq: "cable",
-kind: "c",
-r: [6, 10],
-rest: 120,
-cue: "Bar to the top of your chest. Drive the elbows down, not back.",
-},
-{
-id: "pulldown_close",
-n: "Close grip pulldown",
-m: "Lats",
-eq: "cable",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Neutral grip. Lean back a touch, pull to the bottom of your chest.",
-},
-{
-id: "rope_pullover",
-n: "Rope pullover",
-m: "Lats",
-eq: "cable",
-kind: "i",
-r: [10, 15],
-rest: 75,
-cue: "High pulley, arms almost straight. Sweep the rope to your thighs with control. Not heavy.",
-},
-{
-id: "chest_sup_row",
-n: "Chest-supported row",
-m: "Upper back",
-eq: "db",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Face down on the incline bench. Zero strain on your lower back.",
-},
-{
-id: "cable_row",
-n: "Seated cable row, neutral grip",
-m: "Upper back",
-eq: "cable",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Chest up, pull to your belly button. No rocking.",
-},
-{
-id: "db_row",
-n: "One-arm dumbbell row",
-m: "Upper back",
-eq: "db",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Knee and hand on the bench, flat back, pull to your hip.",
-},
-{
-id: "straight_arm",
-n: "Straight-arm pulldown",
-m: "Lats",
-eq: "cable",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Arms almost locked. Sweep the bar to your thighs.",
-},
-{
-id: "y_raise",
-n: "Y-raise",
-m: "Upper back",
-eq: "db",
-kind: "i",
-r: [12, 15],
-rest: 60,
-cue: "Face down on the incline bench, light dumbbells, raise in a Y shape. Feel the middle back.",
-},
+{ id: "pulldown", n: "Lat pulldown", m: "Lats", eq: "cable", kind: "c", r: [6, 10], rest: 120, cue: "Bar to the top of your chest. Drive the elbows down, not back." },
+{ id: "pulldown_close", n: "Close grip pulldown", m: "Lats", eq: "cable", kind: "c", r: [8, 12], rest: 120, cue: "Neutral grip. Lean back a touch, pull to the bottom of your chest." },
+{ id: "rope_pullover", n: "Rope pullover", m: "Lats", eq: "cable", kind: "i", r: [10, 15], rest: 75, cue: "High pulley, arms almost straight. Sweep the rope to your thighs with control. Not heavy." },
+{ id: "chest_sup_row", n: "Chest-supported row", m: "Upper back", eq: "db", kind: "c", r: [8, 12], rest: 120, cue: "Face down on the incline bench. Zero strain on your lower back." },
+{ id: "cable_row", n: "Seated cable row, neutral grip", m: "Upper back", eq: "cable", kind: "c", r: [8, 12], rest: 120, cue: "Chest up, pull to your belly button. No rocking." },
+{ id: "db_row", n: "One-arm dumbbell row", m: "Upper back", eq: "db", kind: "c", r: [8, 12], rest: 120, cue: "Knee and hand on the bench, flat back, pull to your hip." },
+{ id: "straight_arm", n: "Straight-arm pulldown", m: "Lats", eq: "cable", kind: "i", r: [12, 15], rest: 75, cue: "Arms almost locked. Sweep the bar to your thighs." },
+{ id: "y_raise", n: "Y-raise", m: "Upper back", eq: "db", kind: "i", r: [12, 15], rest: 60, cue: "Face down on the incline bench, light dumbbells, raise in a Y shape. Feel the middle back." },
 { id: "shrug", n: "Dumbbell shrug", m: "Traps", eq: "db", kind: "i", r: [10, 15], rest: 75, cue: "Straight up and down. No rolling." },
-{
-id: "cable_ohp_1arm",
-n: "One-arm cable shoulder press",
-m: "Shoulders",
-eq: "cable",
-kind: "c",
-r: [8, 12],
-rest: 90,
-each: 1,
-cue: "Low pulley, handle at your shoulder, press straight up. Each arm.",
-},
-{
-id: "bb_ohp",
-n: "Barbell overhead press",
-m: "Shoulders",
-eq: "bb",
-kind: "c",
-r: [6, 10],
-rest: 150,
-cue: "Squeeze your bum and keep your ribs down so your lower back doesn't arch.",
-},
-{
-id: "db_ohp",
-n: "Seated dumbbell shoulder press",
-m: "Shoulders",
-eq: "db",
-kind: "c",
-r: [8, 10],
-rest: 120,
-cue: "Back flat on the bench. Weight is per dumbbell.",
-},
-{
-id: "cable_lat_raise",
-n: "Cable lateral raise (cuff)",
-m: "Side delts",
-eq: "cable",
-kind: "i",
-r: [12, 15],
-rest: 60,
-each: 1,
-cue: "Cuff on the wrist, cable behind you. Lead with the elbow. Each arm.",
-},
-{
-id: "db_lat_raise",
-n: "Dumbbell lateral raise",
-m: "Side delts",
-eq: "db",
-kind: "i",
-r: [12, 20],
-rest: 60,
-cue: "Lead with the elbow, stop at shoulder height. No swinging.",
-},
-{
-id: "rev_pec_deck",
-n: "Reverse pec deck",
-m: "Rear delts",
-eq: "machine",
-kind: "i",
-r: [12, 20],
-rest: 60,
-cue: "Face the pad. Push out with the back of the shoulder, not by squeezing the shoulder blades.",
-},
-{
-id: "face_pull",
-n: "Face pull",
-m: "Rear delts",
-eq: "cable",
-kind: "i",
-r: [15, 20],
-rest: 60,
-cue: "Rope to your forehead, knuckles to the ceiling. This keeps your shoulders back.",
-},
+{ id: "cable_ohp_1arm", n: "One-arm cable shoulder press", m: "Shoulders", eq: "cable", kind: "c", r: [8, 12], rest: 90, each: 1, cue: "Low pulley, handle at your shoulder, press straight up. Each arm." },
+{ id: "bb_ohp", n: "Barbell overhead press", m: "Shoulders", eq: "bb", kind: "c", r: [6, 10], rest: 150, cue: "Squeeze your bum and keep your ribs down so your lower back doesn't arch." },
+{ id: "db_ohp", n: "Seated dumbbell shoulder press", m: "Shoulders", eq: "db", kind: "c", r: [8, 10], rest: 120, cue: "Back flat on the bench. Weight is per dumbbell." },
+{ id: "cable_lat_raise", n: "Cable lateral raise (cuff)", m: "Side delts", eq: "cable", kind: "i", r: [12, 15], rest: 60, each: 1, cue: "Cuff on the wrist, cable behind you. Lead with the elbow. Each arm." },
+{ id: "db_lat_raise", n: "Dumbbell lateral raise", m: "Side delts", eq: "db", kind: "i", r: [12, 20], rest: 60, cue: "Lead with the elbow, stop at shoulder height. No swinging." },
+{ id: "rev_pec_deck", n: "Reverse pec deck", m: "Rear delts", eq: "machine", kind: "i", r: [12, 20], rest: 60, cue: "Face the pad. Push out with the back of the shoulder, not by squeezing the shoulder blades." },
+{ id: "face_pull", n: "Face pull", m: "Rear delts", eq: "cable", kind: "i", r: [15, 20], rest: 60, cue: "Rope to your forehead, knuckles to the ceiling. This keeps your shoulders back." },
 { id: "plank", n: "Plank", m: "Core", eq: "bw", kind: "core", t: 1, r: [30, 60], rest: 60, cue: "Squeeze the glutes, ribs tucked." },
-{
-id: "hang_leg_raise",
-n: "Hanging leg raise",
-m: "Core",
-eq: "bw",
-kind: "core",
-r: [8, 15],
-rest: 75,
-cue: "Curl the hips up, don't just swing the legs.",
-},
-{
-id: "cable_crunch",
-n: "Cable crunch",
-m: "Core",
-eq: "cable",
-kind: "core",
-r: [12, 18],
-rest: 75,
-cue: "Round your spine down. Hips don't move.",
-},
-{
-id: "bb_bench",
-n: "Barbell bench press",
-m: "Chest",
-eq: "bb",
-kind: "c",
-r: [5, 8],
-rest: 180,
-cue: "Feet planted, shoulder blades pinched. Bar touches mid chest. Use a spotter or safety bars.",
-},
-{
-id: "inc_bb_bench",
-n: "Incline barbell bench press",
-m: "Chest",
-eq: "bb",
-kind: "c",
-r: [6, 10],
-rest: 150,
-cue: "Bench at 30 degrees. Bar touches just under the collarbone.",
-},
-{
-id: "mach_chest_press",
-n: "Machine chest press",
-m: "Chest",
-eq: "machine",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Handles at mid chest. Push, then let them come all the way back for a full stretch.",
-},
-{
-id: "cable_fly_mid",
-n: "Cable fly",
-m: "Chest",
-eq: "cable",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Pulleys at shoulder height. Hug a big tree, squeeze where the hands meet.",
-},
-{
-id: "cable_fly_high",
-n: "High-to-low cable fly",
-m: "Chest",
-eq: "cable",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Pulleys up high, hands finish at your belly button. This is the lower chest.",
-},
-{
-id: "landmine_press",
-n: "Landmine press",
-m: "Chest",
-eq: "bb",
-kind: "c",
-r: [8, 12],
-rest: 120,
-each: 1,
-cue: "Bar end in one hand at your chest. Press up and across. Each arm.",
-},
-{
-id: "tbar_row",
-n: "T-bar row",
-m: "Upper back",
-eq: "bb",
-kind: "c",
-r: [8, 12],
-rest: 150,
-cue: "Chest up, flat back. Pull the handle to your stomach, squeeze the shoulder blades.",
-},
-{
-id: "bb_row",
-n: "Barbell row",
-m: "Upper back",
-eq: "bb",
-kind: "c",
-r: [6, 10],
-rest: 150,
-cue: "Hinge to about 45 degrees. Pull the bar to your belly button. No jerking.",
-},
-{
-id: "seal_row",
-n: "Seal row",
-m: "Upper back",
-eq: "bb",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Lie face down on a high bench. Pull the bar up to the bench. Zero cheating possible.",
-},
-{
-id: "meadows_row",
-n: "Meadows row",
-m: "Lats",
-eq: "bb",
-kind: "c",
-r: [8, 12],
-rest: 120,
-each: 1,
-cue: "Landmine bar, overhand grip on the fat end. Pull your elbow high and back. Each arm.",
-},
-{
-id: "mach_row",
-n: "Machine row",
-m: "Upper back",
-eq: "machine",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Chest on the pad. Pull the elbows back, hold a second, slow on the way out.",
-},
-{
-id: "wide_cable_row",
-n: "Wide-grip cable row",
-m: "Upper back",
-eq: "cable",
-kind: "c",
-r: [10, 12],
-rest: 120,
-cue: "Wide bar, elbows out. Pull to the bottom of your chest. Hits the upper back and rear delts.",
-},
-{
-id: "sa_pulldown",
-n: "Single-arm lat pulldown",
-m: "Lats",
-eq: "cable",
-kind: "c",
-r: [10, 12],
-rest: 90,
-each: 1,
-cue: "Pull the elbow down to your hip. Big stretch at the top. Each arm.",
-},
-{
-id: "deadlift",
-n: "Deadlift",
-m: "Lower back",
-eq: "bb",
-kind: "c",
-r: [3, 6],
-rest: 210,
-cue: "Bar over mid foot, flat back, push the floor away. Start light and build up.",
-},
-{
-id: "bb_shrug",
-n: "Barbell shrug",
-m: "Traps",
-eq: "bb",
-kind: "i",
-r: [10, 15],
-rest: 75,
-cue: "Shrug straight up to your ears, hold a second. No rolling.",
-},
-{
-id: "mach_shoulder_press",
-n: "Machine shoulder press",
-m: "Shoulders",
-eq: "machine",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Handles just under shoulder height. Press up, slow down.",
-},
-{
-id: "arnold_press",
-n: "Arnold press",
-m: "Shoulders",
-eq: "db",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Start palms facing you, turn them out as you press up.",
-},
-{
-id: "landmine_ohp",
-n: "Landmine shoulder press",
-m: "Shoulders",
-eq: "bb",
-kind: "c",
-r: [8, 12],
-rest: 90,
-each: 1,
-cue: "Half kneeling, press the bar end up and forward. Easy on the shoulders. Each arm.",
-},
-{
-id: "mach_lat_raise",
-n: "Machine lateral raise",
-m: "Side delts",
-eq: "machine",
-kind: "i",
-r: [12, 20],
-rest: 60,
-cue: "Pads on the outside of your arms. Lift with the elbows, slow on the way down.",
-},
-{
-id: "db_rear_fly",
-n: "Rear delt dumbbell fly",
-m: "Rear delts",
-eq: "db",
-kind: "i",
-r: [12, 20],
-rest: 60,
-cue: "Chest on an incline bench, light dumbbells. Sweep the arms out wide.",
-},
-{
-id: "upright_row",
-n: "Cable upright row",
-m: "Side delts",
-eq: "cable",
-kind: "i",
-r: [12, 15],
-rest: 75,
-cue: "Wide grip. Pull the elbows up to shoulder height, not higher.",
-},
-{
-id: "ez_curl",
-n: "EZ-bar curl",
-m: "Biceps",
-eq: "bb",
-kind: "i",
-r: [8, 12],
-rest: 90,
-cue: "Elbows still at your sides. Easier on the wrists than a straight bar.",
-},
-{
-id: "bayesian_curl",
-n: "Bayesian cable curl",
-m: "Biceps",
-eq: "cable",
-kind: "i",
-r: [10, 15],
-rest: 75,
-each: 1,
-cue: "Face away from a low pulley, arm behind you. Big stretch at the bottom. Each arm.",
-},
-{
-id: "spider_curl",
-n: "Spider curl",
-m: "Biceps",
-eq: "db",
-kind: "i",
-r: [10, 15],
-rest: 75,
-cue: "Chest on an incline bench, arms hanging straight down. Squeeze hard at the top.",
-},
-{
-id: "conc_curl",
-n: "Concentration curl",
-m: "Biceps",
-eq: "db",
-kind: "i",
-r: [10, 15],
-rest: 60,
-each: 1,
-cue: "Elbow on your inner thigh. Slow and strict. Each arm.",
-},
-{
-id: "ez_skull",
-n: "EZ-bar skullcrusher",
-m: "Triceps",
-eq: "bb",
-kind: "i",
-r: [8, 12],
-rest: 90,
-cue: "Lower the bar behind your head. Elbows point up and stay in.",
-},
-{
-id: "jm_press",
-n: "JM press",
-m: "Triceps",
-eq: "smith",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Close grip. Lower the bar toward your chin with elbows forward, then press. Start light.",
-},
-{
-id: "cg_bench",
-n: "Close-grip bench press",
-m: "Triceps",
-eq: "bb",
-kind: "c",
-r: [6, 10],
-rest: 150,
-cue: "Hands shoulder width. Elbows tucked close to your body.",
-},
-{
-id: "db_oh_ext",
-n: "Overhead dumbbell extension",
-m: "Triceps",
-eq: "db",
-kind: "i",
-r: [10, 15],
-rest: 75,
-cue: "One dumbbell in both hands behind your head. Full stretch, elbows point up.",
-},
-{
-id: "cable_kickback",
-n: "Cable triceps kickback",
-m: "Triceps",
-eq: "cable",
-kind: "i",
-r: [12, 15],
-rest: 60,
-each: 1,
-cue: "Lean forward, upper arm still by your side. Straighten the arm fully. Each arm.",
-},
-{
-id: "rev_wrist_curl",
-n: "Reverse wrist curl",
-m: "Forearms",
-eq: "db",
-kind: "i",
-r: [15, 20],
-rest: 60,
-cue: "Palms down, forearms on your thighs. Lift the back of the hand. Small and slow.",
-},
-{
-id: "hack_squat",
-n: "Hack squat",
-m: "Quads",
-eq: "machine",
-kind: "c",
-r: [8, 12],
-rest: 150,
-cue: "Feet low and shoulder width. Go deep, knees travel forward. Back stays on the pad.",
-},
-{
-id: "pendulum_squat",
-n: "Pendulum squat",
-m: "Quads",
-eq: "machine",
-kind: "c",
-r: [8, 12],
-rest: 150,
-cue: "Deep, slow on the way down. Push through the whole foot.",
-},
-{
-id: "front_squat",
-n: "Front squat",
-m: "Quads",
-eq: "bb",
-kind: "c",
-r: [6, 8],
-rest: 180,
-cue: "Bar on the front of your shoulders, elbows high. Stay upright.",
-},
-{
-id: "goblet_squat",
-n: "Goblet squat",
-m: "Quads",
-eq: "db",
-kind: "c",
-r: [10, 15],
-rest: 90,
-cue: "Hold one dumbbell at your chest. Sit down between your knees.",
-},
-{
-id: "seated_leg_curl",
-n: "Seated leg curl",
-m: "Hamstrings",
-eq: "machine",
-kind: "i",
-r: [10, 12],
-rest: 75,
-cue: "Lean forward a little for a bigger stretch. Slow on the way back.",
-},
-{
-id: "lying_leg_curl",
-n: "Lying leg curl",
-m: "Hamstrings",
-eq: "machine",
-kind: "i",
-r: [10, 12],
-rest: 75,
-cue: "Hips pressed into the pad. Squeeze at the top.",
-},
-{
-id: "nordic_curl",
-n: "Nordic curl",
-m: "Hamstrings",
-eq: "bw",
-kind: "i",
-r: [4, 8],
-rest: 120,
-cue: "Ankles held down, lower your body as slowly as you can. Catch yourself with your hands.",
-},
-{
-id: "db_rdl",
-n: "Dumbbell Romanian deadlift",
-m: "Hamstrings",
-eq: "db",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Push the hips back, dumbbells close to your legs. Feel the stretch, flat back.",
-},
-{
-id: "bb_hip_thrust",
-n: "Barbell hip thrust",
-m: "Glutes",
-eq: "bb",
-kind: "c",
-r: [8, 12],
-rest: 120,
-cue: "Upper back on the bench, pad on the bar. Chin tucked, squeeze at the top.",
-},
-{
-id: "glute_kickback",
-n: "Cable glute kickback",
-m: "Glutes",
-eq: "cable",
-kind: "i",
-r: [12, 15],
-rest: 60,
-each: 1,
-cue: "Cuff on the ankle. Kick back and up, squeeze the glute. Each leg.",
-},
-{
-id: "cable_abduction",
-n: "Cable hip abduction",
-m: "Glutes",
-eq: "cable",
-kind: "i",
-r: [12, 20],
-rest: 60,
-each: 1,
-cue: "Cuff on the outside ankle. Lift the leg out to the side, slow back. Each leg.",
-},
-{
-id: "adductor",
-n: "Hip adductor",
-m: "Quads",
-eq: "machine",
-kind: "i",
-r: [12, 20],
-rest: 60,
-cue: "Squeeze the pads together, slow on the way out. Inner thighs.",
-},
-{
-id: "copenhagen",
-n: "Copenhagen plank",
-m: "Core",
-eq: "bw",
-kind: "core",
-t: 1,
-r: [15, 30],
-rest: 60,
-each: 1,
-cue: "Side plank with the top leg on a bench. Hips up. Inner thighs. Each side.",
-},
-{
-id: "calf_leg_press",
-n: "Leg press calf raise",
-m: "Calves",
-eq: "machine",
-kind: "i",
-r: [12, 20],
-rest: 60,
-cue: "Balls of the feet on the plate edge. Full stretch, pause at the top.",
-},
-{
-id: "smith_calf",
-n: "Smith calf raise",
-m: "Calves",
-eq: "smith",
-kind: "i",
-r: [10, 15],
-rest: 60,
-cue: "Toes on a plate. Deep stretch at the bottom, 1 second hold at the top.",
-},
-{
-id: "ab_wheel",
-n: "Ab wheel rollout",
-m: "Core",
-eq: "bw",
-kind: "core",
-r: [8, 15],
-rest: 75,
-cue: "Ribs tucked, roll out only as far as you can keep your back flat.",
-},
-{
-id: "pallof",
-n: "Pallof press",
-m: "Core",
-eq: "cable",
-kind: "core",
-r: [10, 12],
-rest: 60,
-each: 1,
-cue: "Stand side on to the cable. Press the handle straight out and don't let it turn you. Each side.",
-},
-{
-id: "woodchop",
-n: "Cable woodchop",
-m: "Core",
-eq: "cable",
-kind: "core",
-r: [10, 15],
-rest: 60,
-each: 1,
-cue: "Pull from high to low across your body. Turn from the hips. Each side.",
-},
-{
-id: "neck_ext",
-n: "Neck extension",
-m: "Neck",
-eq: "plate",
-kind: "i",
-r: [15, 20],
-rest: 60,
-cue: "Face down on a bench, light plate on the back of your head over a towel. Slow, small range.",
-},
+{ id: "hang_leg_raise", n: "Hanging leg raise", m: "Core", eq: "bw", kind: "core", r: [8, 15], rest: 75, cue: "Curl the hips up, don't just swing the legs." },
+{ id: "cable_crunch", n: "Cable crunch", m: "Core", eq: "cable", kind: "core", r: [12, 18], rest: 75, cue: "Round your spine down. Hips don't move." },
+{ id: "bb_bench", n: "Barbell bench press", m: "Chest", eq: "bb", kind: "c", r: [5, 8], rest: 180, cue: "Feet planted, shoulder blades pinched. Bar touches mid chest. Use a spotter or safety bars." },
+{ id: "inc_bb_bench", n: "Incline barbell bench press", m: "Chest", eq: "bb", kind: "c", r: [6, 10], rest: 150, cue: "Bench at 30 degrees. Bar touches just under the collarbone." },
+{ id: "mach_chest_press", n: "Machine chest press", m: "Chest", eq: "machine", kind: "c", r: [8, 12], rest: 120, cue: "Handles at mid chest. Push, then let them come all the way back for a full stretch." },
+{ id: "cable_fly_mid", n: "Cable fly", m: "Chest", eq: "cable", kind: "i", r: [12, 15], rest: 75, cue: "Pulleys at shoulder height. Hug a big tree, squeeze where the hands meet." },
+{ id: "cable_fly_high", n: "High-to-low cable fly", m: "Chest", eq: "cable", kind: "i", r: [12, 15], rest: 75, cue: "Pulleys up high, hands finish at your belly button. This is the lower chest." },
+{ id: "landmine_press", n: "Landmine press", m: "Chest", eq: "bb", kind: "c", r: [8, 12], rest: 120, each: 1, cue: "Bar end in one hand at your chest. Press up and across. Each arm." },
+{ id: "tbar_row", n: "T-bar row", m: "Upper back", eq: "bb", kind: "c", r: [8, 12], rest: 150, cue: "Chest up, flat back. Pull the handle to your stomach, squeeze the shoulder blades." },
+{ id: "bb_row", n: "Barbell row", m: "Upper back", eq: "bb", kind: "c", r: [6, 10], rest: 150, cue: "Hinge to about 45 degrees. Pull the bar to your belly button. No jerking." },
+{ id: "seal_row", n: "Seal row", m: "Upper back", eq: "bb", kind: "c", r: [8, 12], rest: 120, cue: "Lie face down on a high bench. Pull the bar up to the bench. Zero cheating possible." },
+{ id: "meadows_row", n: "Meadows row", m: "Lats", eq: "bb", kind: "c", r: [8, 12], rest: 120, each: 1, cue: "Landmine bar, overhand grip on the fat end. Pull your elbow high and back. Each arm." },
+{ id: "mach_row", n: "Machine row", m: "Upper back", eq: "machine", kind: "c", r: [8, 12], rest: 120, cue: "Chest on the pad. Pull the elbows back, hold a second, slow on the way out." },
+{ id: "wide_cable_row", n: "Wide-grip cable row", m: "Upper back", eq: "cable", kind: "c", r: [10, 12], rest: 120, cue: "Wide bar, elbows out. Pull to the bottom of your chest. Hits the upper back and rear delts." },
+{ id: "sa_pulldown", n: "Single-arm lat pulldown", m: "Lats", eq: "cable", kind: "c", r: [10, 12], rest: 90, each: 1, cue: "Pull the elbow down to your hip. Big stretch at the top. Each arm." },
+{ id: "deadlift", n: "Deadlift", m: "Lower back", eq: "bb", kind: "c", r: [3, 6], rest: 210, cue: "Bar over mid foot, flat back, push the floor away. Start light and build up." },
+{ id: "bb_shrug", n: "Barbell shrug", m: "Traps", eq: "bb", kind: "i", r: [10, 15], rest: 75, cue: "Shrug straight up to your ears, hold a second. No rolling." },
+{ id: "mach_shoulder_press", n: "Machine shoulder press", m: "Shoulders", eq: "machine", kind: "c", r: [8, 12], rest: 120, cue: "Handles just under shoulder height. Press up, slow down." },
+{ id: "arnold_press", n: "Arnold press", m: "Shoulders", eq: "db", kind: "c", r: [8, 12], rest: 120, cue: "Start palms facing you, turn them out as you press up." },
+{ id: "landmine_ohp", n: "Landmine shoulder press", m: "Shoulders", eq: "bb", kind: "c", r: [8, 12], rest: 90, each: 1, cue: "Half kneeling, press the bar end up and forward. Easy on the shoulders. Each arm." },
+{ id: "mach_lat_raise", n: "Machine lateral raise", m: "Side delts", eq: "machine", kind: "i", r: [12, 20], rest: 60, cue: "Pads on the outside of your arms. Lift with the elbows, slow on the way down." },
+{ id: "db_rear_fly", n: "Rear delt dumbbell fly", m: "Rear delts", eq: "db", kind: "i", r: [12, 20], rest: 60, cue: "Chest on an incline bench, light dumbbells. Sweep the arms out wide." },
+{ id: "upright_row", n: "Cable upright row", m: "Side delts", eq: "cable", kind: "i", r: [12, 15], rest: 75, cue: "Wide grip. Pull the elbows up to shoulder height, not higher." },
+{ id: "ez_curl", n: "EZ-bar curl", m: "Biceps", eq: "bb", kind: "i", r: [8, 12], rest: 90, cue: "Elbows still at your sides. Easier on the wrists than a straight bar." },
+{ id: "bayesian_curl", n: "Bayesian cable curl", m: "Biceps", eq: "cable", kind: "i", r: [10, 15], rest: 75, each: 1, cue: "Face away from a low pulley, arm behind you. Big stretch at the bottom. Each arm." },
+{ id: "spider_curl", n: "Spider curl", m: "Biceps", eq: "db", kind: "i", r: [10, 15], rest: 75, cue: "Chest on an incline bench, arms hanging straight down. Squeeze hard at the top." },
+{ id: "conc_curl", n: "Concentration curl", m: "Biceps", eq: "db", kind: "i", r: [10, 15], rest: 60, each: 1, cue: "Elbow on your inner thigh. Slow and strict. Each arm." },
+{ id: "ez_skull", n: "EZ-bar skullcrusher", m: "Triceps", eq: "bb", kind: "i", r: [8, 12], rest: 90, cue: "Lower the bar behind your head. Elbows point up and stay in." },
+{ id: "jm_press", n: "JM press", m: "Triceps", eq: "smith", kind: "c", r: [8, 12], rest: 120, cue: "Close grip. Lower the bar toward your chin with elbows forward, then press. Start light." },
+{ id: "cg_bench", n: "Close-grip bench press", m: "Triceps", eq: "bb", kind: "c", r: [6, 10], rest: 150, cue: "Hands shoulder width. Elbows tucked close to your body." },
+{ id: "db_oh_ext", n: "Overhead dumbbell extension", m: "Triceps", eq: "db", kind: "i", r: [10, 15], rest: 75, cue: "One dumbbell in both hands behind your head. Full stretch, elbows point up." },
+{ id: "cable_kickback", n: "Cable triceps kickback", m: "Triceps", eq: "cable", kind: "i", r: [12, 15], rest: 60, each: 1, cue: "Lean forward, upper arm still by your side. Straighten the arm fully. Each arm." },
+{ id: "rev_wrist_curl", n: "Reverse wrist curl", m: "Forearms", eq: "db", kind: "i", r: [15, 20], rest: 60, cue: "Palms down, forearms on your thighs. Lift the back of the hand. Small and slow." },
+{ id: "hack_squat", n: "Hack squat", m: "Quads", eq: "machine", kind: "c", r: [8, 12], rest: 150, cue: "Feet low and shoulder width. Go deep, knees travel forward. Back stays on the pad." },
+{ id: "pendulum_squat", n: "Pendulum squat", m: "Quads", eq: "machine", kind: "c", r: [8, 12], rest: 150, cue: "Deep, slow on the way down. Push through the whole foot." },
+{ id: "front_squat", n: "Front squat", m: "Quads", eq: "bb", kind: "c", r: [6, 8], rest: 180, cue: "Bar on the front of your shoulders, elbows high. Stay upright." },
+{ id: "goblet_squat", n: "Goblet squat", m: "Quads", eq: "db", kind: "c", r: [10, 15], rest: 90, cue: "Hold one dumbbell at your chest. Sit down between your knees." },
+{ id: "seated_leg_curl", n: "Seated leg curl", m: "Hamstrings", eq: "machine", kind: "i", r: [10, 12], rest: 75, cue: "Lean forward a little for a bigger stretch. Slow on the way back." },
+{ id: "lying_leg_curl", n: "Lying leg curl", m: "Hamstrings", eq: "machine", kind: "i", r: [10, 12], rest: 75, cue: "Hips pressed into the pad. Squeeze at the top." },
+{ id: "nordic_curl", n: "Nordic curl", m: "Hamstrings", eq: "bw", kind: "i", r: [4, 8], rest: 120, cue: "Ankles held down, lower your body as slowly as you can. Catch yourself with your hands." },
+{ id: "db_rdl", n: "Dumbbell Romanian deadlift", m: "Hamstrings", eq: "db", kind: "c", r: [8, 12], rest: 120, cue: "Push the hips back, dumbbells close to your legs. Feel the stretch, flat back." },
+{ id: "bb_hip_thrust", n: "Barbell hip thrust", m: "Glutes", eq: "bb", kind: "c", r: [8, 12], rest: 120, cue: "Upper back on the bench, pad on the bar. Chin tucked, squeeze at the top." },
+{ id: "glute_kickback", n: "Cable glute kickback", m: "Glutes", eq: "cable", kind: "i", r: [12, 15], rest: 60, each: 1, cue: "Cuff on the ankle. Kick back and up, squeeze the glute. Each leg." },
+{ id: "cable_abduction", n: "Cable hip abduction", m: "Glutes", eq: "cable", kind: "i", r: [12, 20], rest: 60, each: 1, cue: "Cuff on the outside ankle. Lift the leg out to the side, slow back. Each leg." },
+{ id: "adductor", n: "Hip adductor", m: "Quads", eq: "machine", kind: "i", r: [12, 20], rest: 60, cue: "Squeeze the pads together, slow on the way out. Inner thighs." },
+{ id: "copenhagen", n: "Copenhagen plank", m: "Core", eq: "bw", kind: "core", t: 1, r: [15, 30], rest: 60, each: 1, cue: "Side plank with the top leg on a bench. Hips up. Inner thighs. Each side." },
+{ id: "calf_leg_press", n: "Leg press calf raise", m: "Calves", eq: "machine", kind: "i", r: [12, 20], rest: 60, cue: "Balls of the feet on the plate edge. Full stretch, pause at the top." },
+{ id: "smith_calf", n: "Smith calf raise", m: "Calves", eq: "smith", kind: "i", r: [10, 15], rest: 60, cue: "Toes on a plate. Deep stretch at the bottom, 1 second hold at the top." },
+{ id: "ab_wheel", n: "Ab wheel rollout", m: "Core", eq: "bw", kind: "core", r: [8, 15], rest: 75, cue: "Ribs tucked, roll out only as far as you can keep your back flat." },
+{ id: "pallof", n: "Pallof press", m: "Core", eq: "cable", kind: "core", r: [10, 12], rest: 60, each: 1, cue: "Stand side on to the cable. Press the handle straight out and don't let it turn you. Each side." },
+{ id: "woodchop", n: "Cable woodchop", m: "Core", eq: "cable", kind: "core", r: [10, 15], rest: 60, each: 1, cue: "Pull from high to low across your body. Turn from the hips. Each side." },
+{ id: "neck_ext", n: "Neck extension", m: "Neck", eq: "plate", kind: "i", r: [15, 20], rest: 60, cue: "Face down on a bench, light plate on the back of your head over a towel. Slow, small range." },
 ];
 const EXMAP = {};
-EXERCISES.forEach(e => {
-e.step = e.eq === "bw" ? 0 : 2.5;
-EXMAP[e.id] = e;
-});
+EXERCISES.forEach(e => { e.step = e.eq === "bw" ? 0 : 2.5; EXMAP[e.id] = e; });
 const DAYS = {
-legsA: {
-name: "Legs A",
-sub: "Quads, glutes, calves, abs",
-cool: "legs",
-items: [
+legsA: { name: "Legs A", sub: "Quads, glutes, calves, abs", cool: "legs", items: [
 { ex: "squat", sets: 3, r: [6, 10], tip: "Stop 1 to 2 reps before failure. No grinding." },
 { ex: "hack_squat", sets: 2, r: [8, 12], tip: "No hack squat free? Use the leg press, feet low." },
 { ex: "leg_ext", sets: 3, r: [12, 20], ss: "A", tip: "Last set to failure, then a drop set. 1 sec squeeze at the top." },
@@ -1277,14 +241,8 @@ items: [
 { ex: "lying_leg_curl", sets: 2, r: [10, 15], ss: "B" },
 { ex: "cable_crunch", sets: 4, r: [10, 15], ss: "B" },
 { ex: "neck_flex", sets: 2, r: [15, 25], tip: "Light and slow." },
-],
-},
-chestA: {
-name: "Push A",
-full: "Chest A + Shoulders + Triceps",
-sub: "Upper chest, side delts",
-cool: "chest",
-items: [
+] },
+chestA: { name: "Push A", full: "Chest A + Shoulders + Triceps", sub: "Upper chest, side delts", cool: "chest", items: [
 { ex: "inc_db_press", sets: 3, r: [6, 10], tip: "Main lift. Deep stretch at the bottom, control the way down." },
 { ex: "mach_inc_press", sets: 3, r: [8, 12] },
 { ex: "pec_deck", sets: 2, r: [12, 15], tip: "Last set to failure. Add lengthened partials at the end." },
@@ -1294,14 +252,8 @@ items: [
 { ex: "db_lat_raise", sets: 3, r: [12, 20], ss: "B" },
 { ex: "tri_overhead", sets: 2, r: [10, 15], ss: "B", tip: "Long head stretch. Elbows up." },
 { ex: "tri_pushdown", sets: 2, r: [12, 15], tip: "Multi bar works fine." },
-],
-},
-backA: {
-name: "Pull A",
-full: "Back A + Biceps + Traps",
-sub: "Your lat block, upper back",
-cool: "back",
-items: [
+] },
+backA: { name: "Pull A", full: "Back A + Biceps + Traps", sub: "Your lat block, upper back", cool: "back", items: [
 { ex: "pulldown", sets: 3, r: [8, 12], ss: "A", tip: "Narrow neutral handle. Last set to failure, then partials with straps." },
 { ex: "straight_arm", sets: 3, r: [10, 15], ss: "A", tip: "Straight bar. Arms long, feel the lats stretch at the top." },
 { ex: "pullup", sets: 2, r: [6, 12], tip: "To failure. Full hang at the bottom." },
@@ -1312,13 +264,8 @@ items: [
 { ex: "incline_curl", sets: 3, r: [8, 12], tip: "Let the arm hang back for the long head stretch." },
 { ex: "shrug", sets: 2, r: [10, 15], ss: "C", tip: "1 sec hold at the top. No rolling." },
 { ex: "wrist_curl", sets: 2, r: [15, 20], ss: "C" },
-],
-},
-legsB: {
-name: "Legs B",
-sub: "Hamstrings, quads, glutes, calves, abs",
-cool: "legs",
-items: [
+] },
+legsB: { name: "Legs B", sub: "Hamstrings, quads, glutes, calves, abs", cool: "legs", items: [
 { ex: "rdl", sets: 3, r: [6, 10], tip: "Stop 1 to 2 reps before failure." },
 { ex: "bulgarian", sets: 3, r: [8, 12], tip: "Hate it too much? Swap to single leg leg press, same sets." },
 { ex: "leg_press", sets: 2, r: [10, 15], tip: "Feet low for quads." },
@@ -1328,14 +275,8 @@ items: [
 { ex: "seated_leg_curl", sets: 2, r: [10, 15], ss: "B" },
 { ex: "hang_leg_raise", sets: 4, r: [10, 15], ss: "B" },
 { ex: "neck_side", sets: 2, r: [15, 20], tip: "Light and slow." },
-],
-},
-chestB: {
-name: "Push B",
-full: "Chest B + Shoulders + Arms",
-sub: "Chest, side delts, arms",
-cool: "chest",
-items: [
+] },
+chestB: { name: "Push B", full: "Chest B + Shoulders + Arms", sub: "Chest, side delts, arms", cool: "chest", items: [
 { ex: "inc_smith_press", sets: 3, r: [6, 10] },
 { ex: "flat_db_press", sets: 3, r: [8, 12], tip: "Middle and lower chest." },
 { ex: "cable_fly_low", sets: 2, r: [12, 15], tip: "Upper chest. Last set to failure." },
@@ -1346,22 +287,10 @@ items: [
 { ex: "skullcrusher", sets: 3, r: [8, 12], ss: "B" },
 { ex: "hammer_curl", sets: 2, r: [10, 15], ss: "C" },
 { ex: "tri_pushdown", sets: 2, r: [12, 15], ss: "C" },
-],
-},
-backB: {
-name: "Upper",
-full: "Back B + Chest C + Shoulders",
-sub: "Upper back, chest pump",
-cool: "back",
-items: [
+] },
+backB: { name: "Upper", full: "Back B + Chest C + Shoulders", sub: "Upper back, chest pump", cool: "back", items: [
 { ex: "wide_cable_row", sets: 3, r: [8, 12], ss: "A", tip: "Wide handle, to the chest, elbows out." },
-{
-ex: "mach_chest_press",
-sets: 3,
-r: [12, 20],
-ss: "A",
-tip: "Pump work, close to failure. Its own lift so it does not mess with your Monday incline numbers.",
-},
+{ ex: "mach_chest_press", sets: 3, r: [12, 20], ss: "A", tip: "Pump work, close to failure. Its own lift so it does not mess with your Monday incline numbers." },
 { ex: "pulldown_close", sets: 2, r: [10, 12], ss: "B", tip: "Smallest close neutral handle." },
 { ex: "cable_fly_mid", sets: 2, r: [12, 15], ss: "B", tip: "Same cable station." },
 { ex: "sa_pulldown", sets: 2, r: [10, 12] },
@@ -1372,166 +301,57 @@ tip: "Pump work, close to failure. Its own lift so it does not mess with your Mo
 { ex: "cable_curl", sets: 2, r: [10, 15] },
 { ex: "shrug", sets: 2, r: [10, 15], ss: "D" },
 { ex: "reverse_curl", sets: 2, r: [15, 20], ss: "D" },
-],
-},
+] },
 };
 function dayShort(n) {
-n = String(n || "");
-if (/^Back B \+ Chest/.test(n)) return "Upper";
-const m = /^(Chest|Back)\b[A-Za-z +]*? ([ABC])\b/.exec(n);
-return m ? (m[1] === "Chest" ? "Push " : "Pull ") + m[2] : n;
+n = String(n || ""); if (/^Back B \+ Chest/.test(n)) return "Upper";
+const m = /^(Chest|Back)\b[A-Za-z +]*? ([ABC])\b/.exec(n); return m ? (m[1] === "Chest" ? "Push " : "Pull ") + m[2] : n;
 }
 const dayFull = dk => DAYS[dk].full || DAYS[dk].name;
 const DAYMAP = ["legsA", "chestA", "backA", "legsB", "chestB", "backB", null];
 const DAY_KEYS = ["legsA", "chestA", "backA", "legsB", "chestB", "backB"];
 const TAGS = {
-squat: ["Quads", "Glutes", "Adductors", "Lower Back"],
-smith_squat: ["Quads", "Glutes", "Adductors"],
-leg_press: ["Quads", "Glutes", "Adductors"],
-leg_press_high: ["Glutes", "Hamstrings", "Quads"],
-bulgarian: ["Quads", "Glutes", "Adductors"],
-leg_ext: ["Quads"],
-leg_curl: ["Hamstrings"],
-rdl: ["Hamstrings", "Glutes", "Lower Back"],
-good_morning: ["Lower Back", "Hamstrings", "Glutes"],
-hip_thrust: ["Glutes", "Hamstrings"],
-abductor: ["Glutes"],
-calf_standing: ["Calves"],
-calf_seated: ["Calves"],
-back_ext: ["Lower Back", "Glutes", "Hamstrings"],
-lunge: ["Quads", "Glutes"],
-neck_flex: ["Neck"],
-neck_side: ["Neck"],
-inc_smith_press: ["Chest", "Front Delts", "Triceps"],
-inc_db_press: ["Chest", "Front Delts", "Triceps"],
-flat_db_press: ["Chest", "Front Delts", "Triceps"],
-mach_inc_press: ["Chest", "Front Delts", "Triceps"],
-mach_inc_fly: ["Chest", "Front Delts"],
-cable_fly_low: ["Chest", "Front Delts"],
-pec_deck: ["Chest"],
-flat_smith: ["Chest", "Front Delts", "Triceps"],
-dip: ["Chest", "Triceps", "Front Delts"],
-pushup: ["Chest", "Triceps", "Front Delts"],
-preacher_curl: ["Biceps"],
-incline_curl: ["Biceps"],
-db_curl: ["Biceps", "Forearms"],
-rope_hammer: ["Biceps", "Forearms"],
-cable_curl: ["Biceps"],
-hammer_curl: ["Biceps", "Forearms"],
-tri_overhead: ["Triceps"],
-tri_pushdown: ["Triceps"],
-rope_pushdown: ["Triceps"],
-skullcrusher: ["Triceps"],
-reverse_curl: ["Forearms", "Biceps"],
-wrist_curl: ["Forearms"],
-pullup: ["Lats", "Upper Back", "Biceps"],
-chinup: ["Lats", "Biceps", "Upper Back"],
-pulldown: ["Lats", "Upper Back", "Biceps"],
-pulldown_close: ["Lats", "Biceps"],
-rope_pullover: ["Lats"],
-chest_sup_row: ["Upper Back", "Lats", "Rear Delts", "Biceps"],
-cable_row: ["Upper Back", "Lats", "Biceps"],
-db_row: ["Lats", "Upper Back", "Biceps"],
-straight_arm: ["Lats"],
-y_raise: ["Upper Back", "Traps", "Rear Delts"],
-shrug: ["Traps"],
-cable_ohp_1arm: ["Front Delts", "Side Delts", "Triceps"],
-bb_ohp: ["Front Delts", "Side Delts", "Triceps"],
-db_ohp: ["Front Delts", "Side Delts", "Triceps"],
-cable_lat_raise: ["Side Delts"],
-db_lat_raise: ["Side Delts"],
-rev_pec_deck: ["Rear Delts", "Upper Back"],
-face_pull: ["Rear Delts", "Upper Back", "Traps"],
-plank: ["Abs", "Obliques"],
-hang_leg_raise: ["Abs", "Obliques"],
-cable_crunch: ["Abs"],
-bb_bench: ["Chest", "Front Delts", "Triceps"],
-inc_bb_bench: ["Chest", "Front Delts", "Triceps"],
-mach_chest_press: ["Chest", "Front Delts", "Triceps"],
-cable_fly_mid: ["Chest"],
-cable_fly_high: ["Chest"],
-landmine_press: ["Chest", "Front Delts", "Triceps"],
-tbar_row: ["Upper Back", "Lats", "Rear Delts", "Biceps"],
-bb_row: ["Upper Back", "Lats", "Rear Delts", "Biceps"],
-seal_row: ["Upper Back", "Lats", "Rear Delts"],
-meadows_row: ["Lats", "Upper Back", "Rear Delts"],
-mach_row: ["Upper Back", "Lats", "Biceps"],
-wide_cable_row: ["Upper Back", "Rear Delts", "Lats"],
-sa_pulldown: ["Lats", "Biceps"],
-deadlift: ["Lower Back", "Glutes", "Hamstrings", "Traps"],
-bb_shrug: ["Traps"],
-mach_shoulder_press: ["Front Delts", "Side Delts", "Triceps"],
-arnold_press: ["Front Delts", "Side Delts", "Triceps"],
-landmine_ohp: ["Front Delts", "Side Delts", "Triceps"],
-mach_lat_raise: ["Side Delts"],
-db_rear_fly: ["Rear Delts", "Upper Back"],
-upright_row: ["Side Delts", "Traps"],
-ez_curl: ["Biceps", "Forearms"],
-bayesian_curl: ["Biceps"],
-spider_curl: ["Biceps"],
-conc_curl: ["Biceps"],
-ez_skull: ["Triceps"],
-jm_press: ["Triceps", "Chest"],
-cg_bench: ["Triceps", "Chest", "Front Delts"],
-db_oh_ext: ["Triceps"],
-cable_kickback: ["Triceps"],
+squat: ["Quads", "Glutes", "Adductors", "Lower Back"], smith_squat: ["Quads", "Glutes", "Adductors"], leg_press: ["Quads", "Glutes", "Adductors"],
+leg_press_high: ["Glutes", "Hamstrings", "Quads"], bulgarian: ["Quads", "Glutes", "Adductors"], leg_ext: ["Quads"], leg_curl: ["Hamstrings"],
+rdl: ["Hamstrings", "Glutes", "Lower Back"], good_morning: ["Lower Back", "Hamstrings", "Glutes"], hip_thrust: ["Glutes", "Hamstrings"], abductor: ["Glutes"],
+calf_standing: ["Calves"], calf_seated: ["Calves"], back_ext: ["Lower Back", "Glutes", "Hamstrings"], lunge: ["Quads", "Glutes"],
+neck_flex: ["Neck"], neck_side: ["Neck"],
+inc_smith_press: ["Chest", "Front Delts", "Triceps"], inc_db_press: ["Chest", "Front Delts", "Triceps"], flat_db_press: ["Chest", "Front Delts", "Triceps"],
+mach_inc_press: ["Chest", "Front Delts", "Triceps"], mach_inc_fly: ["Chest", "Front Delts"], cable_fly_low: ["Chest", "Front Delts"], pec_deck: ["Chest"],
+flat_smith: ["Chest", "Front Delts", "Triceps"], dip: ["Chest", "Triceps", "Front Delts"], pushup: ["Chest", "Triceps", "Front Delts"],
+preacher_curl: ["Biceps"], incline_curl: ["Biceps"], db_curl: ["Biceps", "Forearms"], rope_hammer: ["Biceps", "Forearms"], cable_curl: ["Biceps"], hammer_curl: ["Biceps", "Forearms"],
+tri_overhead: ["Triceps"], tri_pushdown: ["Triceps"], rope_pushdown: ["Triceps"], skullcrusher: ["Triceps"], reverse_curl: ["Forearms", "Biceps"], wrist_curl: ["Forearms"],
+pullup: ["Lats", "Upper Back", "Biceps"], chinup: ["Lats", "Biceps", "Upper Back"], pulldown: ["Lats", "Upper Back", "Biceps"], pulldown_close: ["Lats", "Biceps"],
+rope_pullover: ["Lats"], chest_sup_row: ["Upper Back", "Lats", "Rear Delts", "Biceps"], cable_row: ["Upper Back", "Lats", "Biceps"], db_row: ["Lats", "Upper Back", "Biceps"],
+straight_arm: ["Lats"], y_raise: ["Upper Back", "Traps", "Rear Delts"], shrug: ["Traps"],
+cable_ohp_1arm: ["Front Delts", "Side Delts", "Triceps"], bb_ohp: ["Front Delts", "Side Delts", "Triceps"], db_ohp: ["Front Delts", "Side Delts", "Triceps"],
+cable_lat_raise: ["Side Delts"], db_lat_raise: ["Side Delts"], rev_pec_deck: ["Rear Delts", "Upper Back"], face_pull: ["Rear Delts", "Upper Back", "Traps"],
+plank: ["Abs", "Obliques"], hang_leg_raise: ["Abs", "Obliques"], cable_crunch: ["Abs"],
+bb_bench: ["Chest", "Front Delts", "Triceps"], inc_bb_bench: ["Chest", "Front Delts", "Triceps"], mach_chest_press: ["Chest", "Front Delts", "Triceps"],
+cable_fly_mid: ["Chest"], cable_fly_high: ["Chest"], landmine_press: ["Chest", "Front Delts", "Triceps"],
+tbar_row: ["Upper Back", "Lats", "Rear Delts", "Biceps"], bb_row: ["Upper Back", "Lats", "Rear Delts", "Biceps"], seal_row: ["Upper Back", "Lats", "Rear Delts"],
+meadows_row: ["Lats", "Upper Back", "Rear Delts"], mach_row: ["Upper Back", "Lats", "Biceps"], wide_cable_row: ["Upper Back", "Rear Delts", "Lats"],
+sa_pulldown: ["Lats", "Biceps"], deadlift: ["Lower Back", "Glutes", "Hamstrings", "Traps"], bb_shrug: ["Traps"],
+mach_shoulder_press: ["Front Delts", "Side Delts", "Triceps"], arnold_press: ["Front Delts", "Side Delts", "Triceps"], landmine_ohp: ["Front Delts", "Side Delts", "Triceps"],
+mach_lat_raise: ["Side Delts"], db_rear_fly: ["Rear Delts", "Upper Back"], upright_row: ["Side Delts", "Traps"],
+ez_curl: ["Biceps", "Forearms"], bayesian_curl: ["Biceps"], spider_curl: ["Biceps"], conc_curl: ["Biceps"],
+ez_skull: ["Triceps"], jm_press: ["Triceps", "Chest"], cg_bench: ["Triceps", "Chest", "Front Delts"], db_oh_ext: ["Triceps"], cable_kickback: ["Triceps"],
 rev_wrist_curl: ["Forearms"],
-hack_squat: ["Quads", "Glutes", "Adductors"],
-pendulum_squat: ["Quads", "Glutes", "Adductors"],
-front_squat: ["Quads", "Glutes", "Adductors"],
-goblet_squat: ["Quads", "Glutes", "Adductors"],
-seated_leg_curl: ["Hamstrings"],
-lying_leg_curl: ["Hamstrings"],
-nordic_curl: ["Hamstrings"],
-db_rdl: ["Hamstrings", "Glutes", "Lower Back"],
-bb_hip_thrust: ["Glutes", "Hamstrings"],
-glute_kickback: ["Glutes", "Hamstrings"],
-cable_abduction: ["Glutes"],
-adductor: ["Adductors"],
-copenhagen: ["Adductors", "Obliques"],
-calf_leg_press: ["Calves"],
-smith_calf: ["Calves"],
-ab_wheel: ["Abs", "Obliques"],
-pallof: ["Obliques", "Abs"],
-woodchop: ["Obliques", "Abs"],
-neck_ext: ["Neck"],
+hack_squat: ["Quads", "Glutes", "Adductors"], pendulum_squat: ["Quads", "Glutes", "Adductors"], front_squat: ["Quads", "Glutes", "Adductors"], goblet_squat: ["Quads", "Glutes", "Adductors"],
+seated_leg_curl: ["Hamstrings"], lying_leg_curl: ["Hamstrings"], nordic_curl: ["Hamstrings"], db_rdl: ["Hamstrings", "Glutes", "Lower Back"],
+bb_hip_thrust: ["Glutes", "Hamstrings"], glute_kickback: ["Glutes", "Hamstrings"], cable_abduction: ["Glutes"],
+adductor: ["Adductors"], copenhagen: ["Adductors", "Obliques"], calf_leg_press: ["Calves"], smith_calf: ["Calves"],
+ab_wheel: ["Abs", "Obliques"], pallof: ["Obliques", "Abs"], woodchop: ["Obliques", "Abs"], neck_ext: ["Neck"],
 };
 const BACK_FIX = [
-{
-n: "Dead bug",
-dose: "2 × 8 each side",
-how: "On your back, arms up, knees bent in the air. Lower the opposite arm and leg slowly. Lower back stays pressed into the floor.",
-},
-{
-n: "Bird dog",
-dose: "2 × 8 each side",
-how: "On hands and knees. Stretch the opposite arm and leg into a straight line, hold 2 seconds. Hips stay level.",
-},
+{ n: "Dead bug", dose: "2 × 8 each side", how: "On your back, arms up, knees bent in the air. Lower the opposite arm and leg slowly. Lower back stays pressed into the floor." },
+{ n: "Bird dog", dose: "2 × 8 each side", how: "On hands and knees. Stretch the opposite arm and leg into a straight line, hold 2 seconds. Hips stay level." },
 { n: "Side plank", dose: "2 × 20 to 30 sec each side", how: "On your elbow, hips up, body straight from head to feet." },
 { n: "Glute bridge", dose: "2 × 12", how: "On your back, feet flat. Squeeze your bum and push your hips up. Hold 1 second." },
 { n: "Chin tuck", dose: "2 × 10", how: "Sit tall. Pull your chin straight back like a double chin. Hold 3 seconds." },
 ];
-const ALL_MUSCLES = [
-"Chest",
-"Upper Back",
-"Lats",
-"Traps",
-"Front Delts",
-"Side Delts",
-"Rear Delts",
-"Biceps",
-"Triceps",
-"Forearms",
-"Neck",
-"Abs",
-"Obliques",
-"Lower Back",
-"Glutes",
-"Quads",
-"Hamstrings",
-"Adductors",
-"Calves",
-];
+const ALL_MUSCLES = ["Chest", "Upper Back", "Lats", "Traps", "Front Delts", "Side Delts", "Rear Delts", "Biceps", "Triceps", "Forearms", "Neck",
+"Abs", "Obliques", "Lower Back", "Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 const HOWTO = {
 squat: {
 how: "Set the bar in the rack at about chest height. Step under it and rest it on the meaty part of your upper back, not on your neck. Grip the bar a bit wider than your shoulders. Stand up, take two steps back, and set your feet about shoulder width apart with your toes turned out a little. Take a big breath into your belly and brace. Sit down and back, knees moving out over your toes, until your thighs are at least level with your knees. Drive up through your whole foot and breathe out near the top.",
@@ -2294,16 +1114,11 @@ if (!step) return Math.max(0, Math.round(kg * 2) / 2);
 const f = dir < 0 ? Math.floor : dir > 0 ? Math.ceil : Math.round;
 return Math.max(step, f(kg / step + (dir ? 0 : 1e-9)) * step);
 }
-const e1rm = (kg, reps) => (kg > 0 ? kg * (1 + Math.min(reps, 30) / 30) : reps);
+const e1rm = (kg, reps) => kg > 0 ? kg * (1 + Math.min(reps, 30) / 30) : reps;
 const fill = (n, v) => Array.from({ length: n }, () => v);
-const unit = ex => (ex.t ? " s" : "");
+const unit = ex => ex.t ? " s" : "";
 function coachTarget(ex, hist, ctx) {
-hist = hist.map(h => ({
-d: h.d,
-sets: h.sets.map(s =>
-Object.assign({}, s, { raw: s.raw != null ? s.raw : s.reps, reps: s.q === "cheated" ? Math.max(0, s.reps - 2) : s.reps })
-),
-}));
+hist = hist.map(h => ({ d: h.d, sets: h.sets.map(s => Object.assign({}, s, { raw: s.raw != null ? s.raw : s.reps, reps: s.q === "cheated" ? Math.max(0, s.reps - 2) : s.reps })) }));
 const t = coachCore(ex, hist, ctx);
 if (ctx.light && t.kg != null) t.reason = "Light pump. Stop 2 to 3 reps short of failure. " + t.reason;
 if (ctx.easy && t.tag !== "new") t.reason = "Easy week: keep 3 to 4 reps in the tank. " + t.reason;
@@ -2311,102 +1126,46 @@ if (ctx.easy && t.tag === "new") t.reason = t.reason.replace("with 2 left in the
 return t;
 }
 function coachCore(ex, hist, ctx) {
-const lo = ex.r[0],
-hi = ex.r[1],
-step = ex.step || 0,
-n = ctx.sets || 3,
-u = unit(ex);
+const lo = ex.r[0], hi = ex.r[1], step = ex.step || 0, n = ctx.sets || 3, u = unit(ex);
 if (!hist.length) {
-return {
-kg: null,
-reps: fill(n, null),
-sets: n,
-tag: "new",
-reason:
-ex.eq === "bw"
+return { kg: null, reps: fill(n, null), sets: n, tag: "new", reason: ex.eq === "bw"
 ? "First time. Do as many clean ones as you can, and stop 1 or 2 before failure."
-: "First time. Pick a weight you can lift about " +
-Math.round((lo + hi) / 2) +
-" times with 2 left in the tank. Log what you really did.",
-};
+: "First time. Pick a weight you can lift about " + Math.round((lo + hi) / 2) + " times with 2 left in the tank. Log what you really did." };
 }
 const last = hist[hist.length - 1];
 const kg = last.sets[0].kg || 0;
 let r = last.sets.map(s => s.reps);
 while (r.length < n) r.push(r[r.length - 1]);
 r = r.slice(0, n);
-const lastTxt =
-"Last time " + (kg ? kgTxt(kg) + " kg × " : "") + last.sets.map(s => (s.raw != null ? s.raw : s.reps)).join(", ") + u + ".";
+const lastTxt = "Last time " + (kg ? kgTxt(kg) + " kg × " : "") + last.sets.map(s => s.raw != null ? s.raw : s.reps).join(", ") + u + ".";
 const bw = !kg;
-const down = pct => {
-if (bw) return kg;
-let nk = snap(kg * (1 - pct), step, 0);
-if (nk >= kg) nk = kg - step;
-return Math.max(step || 0, nk);
-};
+const down = pct => { if (bw) return kg; let nk = snap(kg * (1 - pct), step, 0); if (nk >= kg) nk = kg - step; return Math.max(step || 0, nk); };
 if (ctx.deload) {
-return {
-kg,
-reps: fill(Math.ceil(n / 2), lo),
-sets: Math.ceil(n / 2),
-tag: "easy",
-reason: "Easy week. Half the sets, same weight. Stop 3 reps before failure. This is how you come back stronger.",
-};
+return { kg, reps: fill(Math.ceil(n / 2), lo), sets: Math.ceil(n / 2), tag: "easy", reason: "Easy week. Half the sets, same weight. Stop 3 reps before failure. This is how you come back stronger." };
 }
 if (ctx.gap >= 14) {
-const s = Math.max(1, Math.ceil((n * 2) / 3));
-return {
-kg: down(0.2),
-reps: fill(s, bw ? Math.max(1, Math.round(r[0] * 0.8)) : lo),
-sets: s,
-tag: "back",
-reason: "You were away " + ctx.gap + " days. 20% lighter and fewer sets this week. Build back.",
-};
+const s = Math.max(1, Math.ceil(n * 2 / 3));
+return { kg: down(0.2), reps: fill(s, bw ? Math.max(1, Math.round(r[0] * 0.8)) : lo), sets: s, tag: "back", reason: "You were away " + ctx.gap + " days. 20% lighter and fewer sets this week. Build back." };
 }
 if (ctx.gap >= 7) {
-return {
-kg: down(0.1),
-reps: fill(n, bw ? Math.max(1, r[0] - 1) : lo),
-sets: n,
-tag: "back",
-reason: "You were away " + ctx.gap + " days. 10% lighter today. Back to normal next time.",
-};
+return { kg: down(0.1), reps: fill(n, bw ? Math.max(1, r[0] - 1) : lo), sets: n, tag: "back", reason: "You were away " + ctx.gap + " days. 10% lighter today. Back to normal next time." };
 }
 if (ctx.flags >= 2) {
 const s = Math.max(1, n - 1);
-return {
-kg,
-reps: r.slice(0, s),
-sets: s,
-tag: "hold",
-reason: "Bad sleep and low energy. One set less, same weight, no records today. " + lastTxt,
-};
+return { kg, reps: r.slice(0, s), sets: s, tag: "hold", reason: "Bad sleep and low energy. One set less, same weight, no records today. " + lastTxt };
 }
 if (ctx.flags === 1) {
 return { kg, reps: r, sets: n, tag: "hold", reason: "Rough night or low energy. Hold the weight and match last time. " + lastTxt };
 }
 if (hist.length >= 3 && !bw) {
-const h3 = hist.slice(-3),
-tot = h => h.sets.reduce((a, s) => a + s.reps, 0);
+const h3 = hist.slice(-3), tot = h => h.sets.reduce((a, s) => a + s.reps, 0);
 if (h3.every(h => (h.sets[0].kg || 0) === kg) && tot(h3[2]) <= tot(h3[1]) && tot(h3[1]) <= tot(h3[0]) && !r.every(x => x >= hi)) {
-return {
-kg: down(0.1),
-reps: fill(n, Math.min(hi, lo + 2)),
-sets: n,
-tag: "reset",
-reason: "Stuck for 3 sessions at " + kgTxt(kg) + " kg. Drop 10% and build back up. Check your sleep and food.",
-};
+return { kg: down(0.1), reps: fill(n, Math.min(hi, lo + 2)), sets: n, tag: "reset", reason: "Stuck for 3 sessions at " + kgTxt(kg) + " kg. Drop 10% and build back up. Check your sleep and food." };
 }
 }
 if (!bw && r[0] <= lo - 3) {
 const nk = down(0.04 * (lo - r[0]));
-return {
-kg: nk,
-reps: fill(n, lo),
-sets: n,
-tag: "down",
-reason: "Too heavy. " + lastTxt + " That is " + (lo - r[0]) + " under the range. Go to " + kgTxt(nk) + " kg.",
-};
+return { kg: nk, reps: fill(n, lo), sets: n, tag: "down", reason: "Too heavy. " + lastTxt + " That is " + (lo - r[0]) + " under the range. Go to " + kgTxt(nk) + " kg." };
 }
 if (!bw && last.sets[0].rir === 0 && r[0] < lo) {
 const nk = down(0);
@@ -2419,128 +1178,73 @@ return { kg: nk, reps: fill(n, lo), sets: n, tag: "up", reason: "Too light. " + 
 if (r.every(x => x >= hi)) {
 if (bw) {
 const add = ex.t ? 5 : 1;
-return {
-kg,
-reps: r.map(x => x + add),
-sets: n,
-tag: "up",
-reason: lastTxt + " Top of the range. Add " + add + (ex.t ? " seconds" : " rep") + " to every set.",
-};
+return { kg, reps: r.map(x => x + add), sets: n, tag: "up", reason: lastTxt + " Top of the range. Add " + add + (ex.t ? " seconds" : " rep") + " to every set." };
 }
 const jump = step / kg;
 const cap = ex.kind === "c" ? hi + 3 : Math.min(25, Math.max(hi + 5, 20));
-if (jump > 0.1 && !r.every(x => x >= cap)) {
-return {
-kg,
-reps: r.map(x => Math.min(cap, x + 1)),
-sets: n,
-tag: "reps",
-reason:
-lastTxt + " The next weight is a " + Math.round(jump * 100) + "% jump, too big. Add reps first, up to " + cap + ", then go up.",
-};
+if (jump > 0.10 && !r.every(x => x >= cap)) {
+return { kg, reps: r.map(x => Math.min(cap, x + 1)), sets: n, tag: "reps", reason: lastTxt + " The next weight is a " + Math.round(jump * 100) + "% jump, too big. Add reps first, up to " + cap + ", then go up." };
 }
-return {
-kg: kg + step,
-reps: fill(n, lo),
-sets: n,
-tag: "up",
-reason: lastTxt + " Every set hit the top. Add " + kgTxt(step) + " kg.",
-};
+return { kg: kg + step, reps: fill(n, lo), sets: n, tag: "up", reason: lastTxt + " Every set hit the top. Add " + kgTxt(step) + " kg." };
 }
 if (r[0] >= hi) {
-return {
-kg,
-reps: r.map(x => (x >= hi ? hi : x + 1)),
-sets: n,
-tag: "reps",
-reason: lastTxt + " First set hit the top. Same weight. Bring the other sets up.",
-};
+return { kg, reps: r.map(x => x >= hi ? hi : x + 1), sets: n, tag: "reps", reason: lastTxt + " First set hit the top. Same weight. Bring the other sets up." };
 }
-return {
-kg,
-reps: r.map(x => Math.min(hi, Math.max(lo, x + 1))),
-sets: n,
-tag: "reps",
-reason: lastTxt + " Same weight. Beat it by 1 rep per set.",
-};
+return { kg, reps: r.map(x => Math.min(hi, Math.max(lo, x + 1))), sets: n, tag: "reps", reason: lastTxt + " Same weight. Beat it by 1 rep per set." };
 }
 function warmupSets(ex, kg) {
 if (!kg || ex.kind !== "c" || ex.eq === "bw") return [];
 const s = ex.step || 2.5;
-const out = [
-[0.5, 8],
-[0.7, 4],
-[0.85, 2],
-]
-.map(([p, reps]) => [snap(kg * p, s, 0), reps])
-.filter(w => w[0] < kg);
+const out = [[0.5, 8], [0.7, 4], [0.85, 2]].map(([p, reps]) => [snap(kg * p, s, 0), reps]).filter(w => w[0] < kg);
 return out.filter((w, i) => i === 0 || w[0] !== out[i - 1][0]);
 }
 function stalled(hist) {
 if (hist.length < 6) return false;
 const best = h => Math.max(...h.sets.map(s => e1rm(s.kg || 0, s.reps)));
-const b = hist.map(best),
-before = Math.max(...b.slice(0, -4)),
-recent = Math.max(...b.slice(-4));
+const b = hist.map(best), before = Math.max(...b.slice(0, -4)), recent = Math.max(...b.slice(-4));
 return recent <= before * 1.002;
 }
-function trendSeries(weights) {
-const out = [];
-let t = null,
-prev = null;
+function trendSeries(weights) {            // weights: [{d, kg}] sorted by day
+const out = []; let t = null, prev = null;
 const dayNum = d => Math.round(Date.parse(d + "T00:00:00Z") / 864e5);
 for (const w of weights) {
-if (t === null) {
-t = w.kg;
-} else {
+if (t === null) { t = w.kg; }
+else {
 const gap = dayNum(w.d) - dayNum(prev.d);
-for (let i = 1; i <= gap; i++) {
-const v = prev.kg + ((w.kg - prev.kg) * i) / gap;
-t = t + 0.1 * (v - t);
+for (let i = 1; i <= gap; i++) { const v = prev.kg + (w.kg - prev.kg) * i / gap; t = t + 0.1 * (v - t); }
 }
-}
-out.push({ d: w.d, kg: w.kg, trend: t });
-prev = w;
+out.push({ d: w.d, kg: w.kg, trend: t }); prev = w;
 }
 return out;
 }
-function foodCheckin(days, s) {
+function foodCheckin(days, s) {              // s: {tdee, kcalTarget, goalRate, exclude}
 const last7 = days.slice(-7);
 const isLogged = x => x.meals >= 2 && x.kcal >= 0.6 * s.kcalTarget;
-const logged7 = last7.filter(isLogged).length,
-weigh7 = last7.filter(x => x.weighed).length;
+const logged7 = last7.filter(isLogged).length, weigh7 = last7.filter(x => x.weighed).length;
 const hold = why => ({ status: "hold", tdee: s.tdee, kcalTarget: s.kcalTarget, reason: why });
 if (s.exclude) return hold("This week is not counted (" + s.exclude + "). Target stays at " + s.kcalTarget + ".");
 if (logged7 < 4) return hold("Only " + logged7 + " of 7 days logged. Target stays at " + s.kcalTarget + ". Log at least 4 days.");
 if (weigh7 < 3) return hold("Only " + weigh7 + " weigh-ins this week. Target stays at " + s.kcalTarget + ". Weigh in every morning.");
-const lg = days.filter(isLogged),
-tr = days.filter(x => x.trend != null);
+const lg = days.filter(isLogged), tr = days.filter(x => x.trend != null);
 if (tr.length < 2) return hold("Not enough weight data yet. Target stays at " + s.kcalTarget + ".");
 const meanKcal = lg.reduce((a, x) => a + x.kcal, 0) / lg.length;
 const span = Math.max(1, (Date.parse(tr[tr.length - 1].d) - Date.parse(tr[0].d)) / 864e5);
 const perDay = (tr[tr.length - 1].trend - tr[0].trend) / span;
 const raw = meanKcal - perDay * 5800;
 const tdee = Math.round(s.tdee + 0.5 * (raw - s.tdee));
-const surplus = Math.min(400, Math.max(150, (s.goalRate * 5800) / 7));
+const surplus = Math.min(400, Math.max(150, s.goalRate * 5800 / 7));
 let target = tdee + surplus;
 target = Math.max(s.kcalTarget - 150, Math.min(s.kcalTarget + 150, target));
 target = Math.round(target / 25) * 25;
-const wk = perDay * 7,
-dir = target > s.kcalTarget ? "up" : target < s.kcalTarget ? "down" : "same";
-const reason =
-"Weight trend " +
-(wk >= 0 ? "+" : "") +
-wk.toFixed(2) +
-" kg a week, eating about " +
-Math.round(meanKcal / 10) * 10 +
-". " +
+const wk = perDay * 7, dir = target > s.kcalTarget ? "up" : target < s.kcalTarget ? "down" : "same";
+const reason = "Weight trend " + (wk >= 0 ? "+" : "") + wk.toFixed(2) + " kg a week, eating about " + Math.round(meanKcal / 10) * 10 + ". " +
 (dir === "same" ? "Target stays at " + target + "." : "Target goes " + dir + " to " + target + ".");
 return { status: "updated", tdee, raw: Math.round(raw), kcalTarget: target, weekly: wk, reason };
 }
 function rirTargets(ex, item, week, n) {
-if (item && item.light) return fill(n, 3); // 15.32: week 1, bad days, deloads and comebacks are set by brainRir()
+if (item && item.light) return fill(n, 3);   // 15.32: week 1, bad days, deloads and comebacks are set by brainRir()
 const comp = ex.kind === "c";
-return Array.from({ length: n }, (_, k) => (k === n - 1 ? (comp ? 1 : 0) : comp ? 2 : 1));
+return Array.from({ length: n }, (_, k) => k === n - 1 ? (comp ? 1 : 0) : (comp ? 2 : 1));
 }
 function effReps(s, tRir) {
 let r = s.reps;
@@ -2549,103 +1253,57 @@ if (s.q === "cheated") r -= 2;
 return Math.max(0, r);
 }
 function smartTarget(ex, hist, ctx) {
-const adj = hist.map(h => ({
-d: h.d,
-sets: h.sets.map(s => Object.assign({}, s, { raw: s.reps, reps: effReps(s, s.tRir), q: "clean" })),
-}));
+const adj = hist.map(h => ({ d: h.d, sets: h.sets.map(s => Object.assign({}, s, { raw: s.reps, reps: effReps(s, s.tRir), q: "clean" })) }));
 return coachTarget(ex, adj, ctx);
 }
 function liveRows(ex, base, logged, rirT) {
-const lo = ex.r[0],
-hi = ex.r[1],
-step = ex.step || 0,
-n = rirT.length,
-rows = [],
-events = [];
+const lo = ex.r[0], hi = ex.r[1], step = ex.step || 0, n = rirT.length, rows = [], events = [];
 let kg = base.kg;
 for (let k = 0; k < n; k++) {
 const s = logged[k];
 if (s) {
 rows.push({ kg: s.kg, lo, hi, rir: rirT[k], done: true });
 if (step && s.kg > 0) {
-const eff = effReps(s, rirT[k]);
-let nk = s.kg,
-why = "";
-if (eff >= hi + 2) {
-nk = s.kg + step * (eff >= hi + 5 ? 2 : 1);
-why = "Set " + (k + 1) + " was easier than the target, so the next sets go up to " + kgTxt(nk) + " kg.";
-} else if (eff < lo - 1) {
-nk = Math.max(step, s.kg - step * (eff < lo - 3 ? 2 : 1));
-why = "Set " + (k + 1) + " was harder than the target, so the next sets drop to " + kgTxt(nk) + " kg.";
-}
+const eff = effReps(s, rirT[k]); let nk = s.kg, why = "";
+if (eff >= hi + 2) { nk = s.kg + step * (eff >= hi + 5 ? 2 : 1); why = "Set " + (k + 1) + " was easier than the target, so the next sets go up to " + kgTxt(nk) + " kg."; }
+else if (eff < lo - 1) { nk = Math.max(step, s.kg - step * (eff < lo - 3 ? 2 : 1)); why = "Set " + (k + 1) + " was harder than the target, so the next sets drop to " + kgTxt(nk) + " kg."; }
 if (why && k < n - 1 && !logged[k + 1]) events.push({ k, ts: s.ts, text: why, from: s.kg, to: nk });
 kg = nk;
 } else if (kg == null) kg = s.kg;
 continue;
 }
-rows.push({
-kg,
-lo,
-hi,
-rir: rirT[k],
-done: false,
-adjusted: base.kg != null && kg != null && kg !== base.kg,
-reps: base.reps[k] != null ? base.reps[k] : base.reps[base.reps.length - 1],
-});
+rows.push({ kg, lo, hi, rir: rirT[k], done: false, adjusted: base.kg != null && kg != null && kg !== base.kg, reps: base.reps[k] != null ? base.reps[k] : base.reps[base.reps.length - 1] });
 }
 return { rows, events };
 }
-module.exports = {
-rirTargets,
-effReps,
-smartTarget,
-liveRows,
-coachTarget,
-warmupSets,
-stalled,
-trendSeries,
-foodCheckin,
-e1rm,
-snap,
-kgTxt,
-};
 const BRAIN = {
-rirBias: 1, // T6: people guess about 1 rep too few left. Tapped F (0) is never corrected.
-e1rmMaxRtf: 20, // T13: no estimated max when reps to failure are over 20
-bigJump: 0.1, // T12: a jump over 10% is a big jump
-overshoot: 5, // T12: reps above the top allowed while waiting for a big jump
-loadUpGap: -1, // T11, T15: a set counts as "at the top" if it was at most 1 rep harder than planned
-skipGap: 2, // T15: every set 2 or more reps easier than planned = skip ahead
-hardGap: -2, // T15: 2 or more reps harder than planned
-skipMaxPct: 0.25, // safety: skip ahead never adds more than 25% in one go
-spikeE1: 0.08,
-spikeKg: 0.15,
-dipE1: 0.08,
-levelOf: 3, // T16
-repRound: 0.34, // predicted reps: 11.7 counts as 12, 11.5 stays 11
-maxPredReps: 30, // a weight you pick yourself: reps shown up to 30
-bands: { HEAVY: [6, 10], MAIN: [8, 15], SMALL: [12, 20] }, // T4
-plateauExp: 3,
-plateauGain: 0.01,
-plateauLook: 6,
-bandDays: 28, // T17, T18
-learning: 3, // T31: first 3 exposures of an exercise are LEARNING
-hardRir: 4, // T1: hard set = RIR 0 to 4
-sleepFlagMin: 360,
-sleepAvgMin: 390,
-sleepLowMin: 240, // T55, T56: 6 h, 6.5 h, 4 h
-deloadGapDays: 28, // T21: no deload within 4 weeks of the last
-score: { sets: 45, ex: 25, effort: 15, pr: 5, prMax: 10, extra: 5, extraSets: 4, trumpCap: 90 }, // T72
-wAlpha: 0.1,
-wOutlier: 2, // T64
+rirBias: 1,            // T6: people guess about 1 rep too few left. Tapped F (0) is never corrected.
+e1rmMaxRtf: 20,        // T13: no estimated max when reps to failure are over 20
+bigJump: 0.10,         // T12: a jump over 10% is a big jump
+overshoot: 5,          // T12: reps above the top allowed while waiting for a big jump
+loadUpGap: -1,         // T11, T15: a set counts as "at the top" if it was at most 1 rep harder than planned
+skipGap: 2,            // T15: every set 2 or more reps easier than planned = skip ahead
+hardGap: -2,           // T15: 2 or more reps harder than planned
+skipMaxPct: 0.25,      // safety: skip ahead never adds more than 25% in one go
+spikeE1: 0.08, spikeKg: 0.15, dipE1: 0.08, levelOf: 3,   // T16
+repRound: 0.34,        // predicted reps: 11.7 counts as 12, 11.5 stays 11
+maxPredReps: 30,       // a weight you pick yourself: reps shown up to 30
+bands: { HEAVY: [6, 10], MAIN: [8, 15], SMALL: [12, 20] },   // T4
+plateauExp: 3, plateauGain: 0.01, plateauLook: 6, bandDays: 28,   // T17, T18
+learning: 3,           // T31: first 3 exposures of an exercise are LEARNING
+hardRir: 4,            // T1: hard set = RIR 0 to 4
+sleepFlagMin: 360, sleepAvgMin: 390, sleepLowMin: 240,   // T55, T56: 6 h, 6.5 h, 4 h
+deloadGapDays: 28,     // T21: no deload within 4 weeks of the last
+score: { sets: 45, ex: 25, effort: 15, pr: 5, prMax: 10, extra: 5, extraSets: 4, trumpCap: 90 },   // T72
+wAlpha: 0.1, wOutlier: 2,   // T64
 };
 const BRAIN_PROFILE_DEFAULT = {
 rirBias: BRAIN.rirBias,
-bar: { bb: 20, smith: 0 }, // kg of the bar, added to the plates for the maths (Smith: still to confirm with Nit)
-weak: ["Quads", "Hamstrings", "Calves", "Biceps", "Triceps", "Core", "Glutes"], // Phase 1 focus first (legs, calves), then arms
-hold: ["Side delts", "Lats"], // T35: kept, never get intensifiers (T44.5)
+bar: { bb: 20, smith: 0 },   // kg of the bar, added to the plates for the maths (Smith: still to confirm with Nit)
+weak: ["Quads", "Hamstrings", "Calves", "Biceps", "Triceps", "Core", "Glutes"],   // Phase 1 focus first (legs, calves), then arms
+hold: ["Side delts", "Lats"],   // T35: kept, never get intensifiers (T44.5)
 trainDays: 6,
-phases: [
+phases: [   // T63, T68
 { to: "2027-04-30", mode: "bulk", rate: 0.4, band: [0.25, 0.55] },
 { to: "2027-06-30", mode: "cut", rate: -0.4, band: [-0.5, -0.35] },
 { to: "9999-12-31", mode: "keep", rate: 0, band: [-0.15, 0.15] },
@@ -2657,399 +1315,160 @@ function brainProfile() {
 const p = (typeof KV !== "undefined" && KV.profile) || {};
 return Object.assign({}, BRAIN_PROFILE_DEFAULT, p);
 }
-const brainPhase = d => {
-const ph = brainProfile().phases;
-return ph.find(x => d <= x.to) || ph[ph.length - 1];
-};
-const bandOf = (lo, hi) => (hi <= 10 ? "HEAVY" : lo >= 12 ? "SMALL" : "MAIN");
-function corrRir(rir, bias) {
-if (rir == null) return null;
-return rir <= 0 ? 0 : rir + bias;
-}
-function e1Of(kg, rtf) {
-return kg > 0 && rtf <= BRAIN.e1rmMaxRtf ? kg * (1 + rtf / 30) : null;
-}
-function predReps(e1, kg, tRir, bias) {
-if (!e1 || !kg) return null;
-const b = bias == null ? bBias() : bias,
-t = tRir <= 0 ? 0 : tRir + b;
-return Math.floor(30 * (e1 / kg - 1) - t + BRAIN.repRound);
-}
-function median(a) {
-const b = a.slice().sort((x, y) => x - y),
-m = b.length >> 1;
-return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2;
-}
+const brainPhase = d => { const ph = brainProfile().phases; return ph.find(x => d <= x.to) || ph[ph.length - 1]; };
+const bandOf = (lo, hi) => hi <= 10 ? "HEAVY" : lo >= 12 ? "SMALL" : "MAIN";
+function corrRir(rir, bias) { if (rir == null) return null; return rir <= 0 ? 0 : rir + bias; }
+function e1Of(kg, rtf) { return kg > 0 && rtf <= BRAIN.e1rmMaxRtf ? kg * (1 + rtf / 30) : null; }
+function predReps(e1, kg, tRir, bias) { if (!e1 || !kg) return null; const b = bias == null ? bBias() : bias, t = tRir <= 0 ? 0 : tRir + b; return Math.floor(30 * (e1 / kg - 1) - t + BRAIN.repRound); }
+function median(a) { const b = a.slice().sort((x, y) => x - y), m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
 const bBias = () => brainProfile().rirBias;
 function brainSetE1(s, bias, ex) {
-const b = bias == null ? bBias() : bias,
-r = corrRir(s.p > 0 ? 0 : s.rir, b),
-rtf = (s.reps || 0) + (r == null ? 0 : r),
-L = (s.kg || 0) > 0 ? (s.kg || 0) + barOf(ex) : 0;
+const b = bias == null ? bBias() : bias, r = corrRir(s.p > 0 ? 0 : s.rir, b), rtf = (s.reps || 0) + (r == null ? 0 : r), L = (s.kg || 0) > 0 ? (s.kg || 0) + barOf(ex) : 0;
 return { rtf, e1: e1Of(L, rtf), show: L * (1 + Math.min(rtf, 30) / 30) };
 }
 function measure(h, ex, bias) {
-const bar = barOf(ex),
-n = h.sets.length,
-defT = rirTargets(ex, null, 99, n);
+const bar = barOf(ex), n = h.sets.length, defT = rirTargets(ex, null, 99, n);
 const sets = h.sets.map((s, k) => {
 const reps = s.q === "cheated" ? Math.max(0, s.reps - 2) : s.reps;
 const tRir = s.tRir != null ? s.tRir : defT[k];
-const rir = s.p > 0 ? 0 : s.rir,
-cr = corrRir(rir, bias),
-rtf = reps + (cr == null ? corrRir(tRir, bias) : cr);
-return {
-kg: s.kg || 0,
-reps,
-rir,
-tRir,
-rtf,
-gap: rir == null ? 0 : rir - tRir,
-e1: e1Of((s.kg || 0) > 0 ? (s.kg || 0) + bar : 0, rtf),
-}; // gap: what you tapped minus what was planned
+const rir = s.p > 0 ? 0 : s.rir, cr = corrRir(rir, bias), rtf = reps + (cr == null ? corrRir(tRir, bias) : cr);
+return { kg: s.kg || 0, reps, rir, tRir, rtf, gap: rir == null ? 0 : rir - tRir, e1: e1Of((s.kg || 0) > 0 ? (s.kg || 0) + bar : 0, rtf) };   // gap: what you tapped minus what was planned
 });
 const e1s = sets.map(s => s.e1).filter(x => x != null);
-const cnt = {};
-sets.forEach(s => (cnt[s.kg] = (cnt[s.kg] || 0) + 1));
+const cnt = {}; sets.forEach(s => cnt[s.kg] = (cnt[s.kg] || 0) + 1);
 const kg = +Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || b - a)[0];
 return { d: h.d, sid: h.sid, sets, kg, top: Math.max(...sets.map(s => s.kg)), e1: e1s.length ? Math.max(...e1s) : null };
 }
 function classify(ms) {
 const acc = [];
 ms.forEach((m, i) => {
-const lv = acc
-.filter(a => a.e1 != null)
-.slice(-BRAIN.levelOf)
-.map(a => a.e1);
-if (!lv.length || m.e1 == null) {
-m.kind = "ok";
-acc.push(m);
-return;
-}
-const level = median(lv),
-lastKg = acc[acc.length - 1].kg;
+const lv = acc.filter(a => a.e1 != null).slice(-BRAIN.levelOf).map(a => a.e1);
+if (!lv.length || m.e1 == null) { m.kind = "ok"; acc.push(m); return; }
+const level = median(lv), lastKg = acc[acc.length - 1].kg;
 const spike = m.e1 > level * (1 + BRAIN.spikeE1) || (lastKg > 0 && m.top > lastKg * (1 + BRAIN.spikeKg));
 const dip = m.e1 < level * (1 - BRAIN.dipE1);
-if (!spike && !dip) {
-m.kind = "ok";
-acc.push(m);
-return;
-}
-m.kind = spike ? "spike" : "dip";
-m.was = m.kind;
+if (!spike && !dip) { m.kind = "ok"; acc.push(m); return; }
+m.kind = spike ? "spike" : "dip"; m.was = m.kind;
 const win = ms.slice(Math.max(0, i - 2), i + 1).filter(x => x.kind === m.kind);
-if (win.length >= 2) {
-win.forEach(x => {
-if (!acc.includes(x)) {
-x.kind = "ok";
-acc.push(x);
-}
-});
-acc.sort((a, b) => ms.indexOf(a) - ms.indexOf(b));
-}
+if (win.length >= 2) { win.forEach(x => { if (!acc.includes(x)) { x.kind = "ok"; acc.push(x); } }); acc.sort((a, b) => ms.indexOf(a) - ms.indexOf(b)); }
 });
 return acc;
 }
-const neighbourBand = (b, ex) => (b === "HEAVY" ? "MAIN" : b === "SMALL" ? "MAIN" : ex.kind === "c" ? "HEAVY" : "SMALL");
+const neighbourBand = (b, ex) => b === "HEAVY" ? "MAIN" : b === "SMALL" ? "MAIN" : (ex.kind === "c" ? "HEAVY" : "SMALL");
 function plateauScan(ex, ms, flagOf, foodFirst) {
-const plan = bandOf(ex.r[0], ex.r[1]);
-let block = null,
-noProg = 0,
-flagged = 0,
-waitFood = 0;
-const e1s = [],
-repBest = {},
-events = [];
+const plan = bandOf(ex.r[0], ex.r[1]); let block = null, noProg = 0, flagged = 0, waitFood = 0; const e1s = [], repBest = {}, events = [];
 ms.forEach((m, i) => {
 if (block && m.d > block.end) block = null;
-const prev = e1s.slice(-BRAIN.plateauLook).filter(x => x != null),
-pmax = prev.length ? Math.max(...prev) : null;
-let repPR = false;
-m.sets.forEach(s => {
-if (repBest[s.kg] != null && s.reps > repBest[s.kg]) repPR = true;
-});
+const prev = e1s.slice(-BRAIN.plateauLook).filter(x => x != null), pmax = prev.length ? Math.max(...prev) : null;
+let repPR = false; m.sets.forEach(s => { if (repBest[s.kg] != null && s.reps > repBest[s.kg]) repPR = true; });
 const prog = i < 1 || repPR || (m.e1 != null && pmax != null && m.e1 >= pmax * (1 + BRAIN.plateauGain));
-m.sets.forEach(s => {
-repBest[s.kg] = Math.max(repBest[s.kg] || 0, s.reps);
-});
-e1s.push(m.e1);
-if (prog) {
-noProg = 0;
-flagged = 0;
-return;
-}
-noProg++;
-if (flagOf && flagOf(m.d)) flagged++;
-if (noProg < BRAIN.plateauExp - 1 + waitFood || flagged > 1) return; // 3 sessions on the same numbers = the first one plus 2 with no progress (rulebook test 9)
-if (!waitFood && foodFirst && foodFirst(m.d)) {
-waitFood = 2;
-events.push({ d: m.d, food: 1 });
-return;
-} // T17.4: eat more first, wait 2 more
-waitFood = 0;
-noProg = 0;
-flagged = 0;
-if (!block) {
-const b = neighbourBand(plan, ex);
-block = { start: addDaysB(m.d, 1), end: addDaysB(m.d, BRAIN.bandDays), band: b, r: BRAIN.bands[b], step: 1 };
-} else block.step = 2;
+m.sets.forEach(s => { repBest[s.kg] = Math.max(repBest[s.kg] || 0, s.reps); }); e1s.push(m.e1);
+if (prog) { noProg = 0; flagged = 0; return; }
+noProg++; if (flagOf && flagOf(m.d)) flagged++;
+if (noProg < BRAIN.plateauExp - 1 + waitFood || flagged > 1) return;   // 3 sessions on the same numbers = the first one plus 2 with no progress (rulebook test 9)
+if (!waitFood && foodFirst && foodFirst(m.d)) { waitFood = 2; events.push({ d: m.d, food: 1 }); return; }   // T17.4: eat more first, wait 2 more
+waitFood = 0; noProg = 0; flagged = 0;
+if (!block) { const b = neighbourBand(plan, ex); block = { start: addDaysB(m.d, 1), end: addDaysB(m.d, BRAIN.bandDays), band: b, r: BRAIN.bands[b], step: 1 }; }
+else block.step = 2;
 events.push({ d: m.d, step: block.step });
 });
 return { block, events, plan };
 }
-const addDaysB = (d, n) => {
-const t = new Date(d + "T12:00:00");
-t.setDate(t.getDate() + n);
-return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
-};
+const addDaysB = (d, n) => { const t = new Date(d + "T12:00:00"); t.setDate(t.getDate() + n); return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); };
 const daysB = (a, b) => Math.round((Date.parse(b + "T12:00:00") - Date.parse(a + "T12:00:00")) / 864e5);
-const fitN = (arr, n) => {
-const r = arr.slice(0, n);
-while (r.length < n) r.push(r[r.length - 1]);
-return r;
-};
-const niceD = d => {
-const t = new Date(d + "T12:00:00");
-return t.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][t.getMonth()];
-};
+const fitN = (arr, n) => { const r = arr.slice(0, n); while (r.length < n) r.push(r[r.length - 1]); return r; };
+const niceD = d => { const t = new Date(d + "T12:00:00"); return t.getDate() + " " + ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][t.getMonth()]; };
 const stepUp = (w, step) => Math.round(Math.ceil((w + 1e-6) / step) * step * 100) / 100;
 const stepDn = (w, step) => Math.max(step, Math.round(Math.floor((w - 1e-6) / step) * step * 100) / 100);
 const BRAIN_RATIO = {
-inc_db_press: [["flat_db_press", 0.85]],
-flat_db_press: [["inc_db_press", 1.15]],
-inc_smith_press: [
-["flat_smith", 0.85],
-["inc_db_press", 1.7],
-],
-flat_smith: [["inc_smith_press", 1.15]],
-mach_inc_press: [
-["inc_smith_press", 1],
-["inc_db_press", 1.8],
-],
-smith_squat: [["squat", 0.9]],
-squat: [["smith_squat", 1.1]],
-leg_press_high: [["leg_press", 0.9]],
-leg_press: [["leg_press_high", 1.1]],
-db_curl: [
-["hammer_curl", 0.9],
-["incline_curl", 1.2],
-],
-incline_curl: [["db_curl", 0.8]],
-hammer_curl: [["db_curl", 1.1]],
-preacher_curl: [["db_curl", 0.9]],
-pulldown_close: [["pulldown", 1]],
-pulldown: [["pulldown_close", 1]],
-cable_row: [["pulldown", 0.9]],
-db_row: [["chest_sup_row", 1.1]],
-chest_sup_row: [["db_row", 0.9]],
-tri_pushdown: [["rope_pushdown", 1.1]],
-rope_pushdown: [["tri_pushdown", 0.9]],
-tri_overhead: [["tri_pushdown", 0.8]],
-db_lat_raise: [["cable_lat_raise", 1]],
-cable_lat_raise: [["db_lat_raise", 1]],
-calf_seated: [["calf_standing", 0.6]],
-calf_standing: [["calf_seated", 1.6]],
-cable_fly_low: [["cable_fly_mid", 1]],
-pec_deck: [["mach_inc_fly", 1]],
-mach_inc_fly: [["pec_deck", 1]],
-rev_pec_deck: [["face_pull", 1.3]],
-face_pull: [["rev_pec_deck", 0.75]],
-bb_ohp: [["db_ohp", 1.6]],
-db_ohp: [["bb_ohp", 0.6]],
-rdl: [["deadlift", 0.7]],
+inc_db_press: [["flat_db_press", .85]], flat_db_press: [["inc_db_press", 1.15]], inc_smith_press: [["flat_smith", .85], ["inc_db_press", 1.7]], flat_smith: [["inc_smith_press", 1.15]],
+mach_inc_press: [["inc_smith_press", 1], ["inc_db_press", 1.8]], smith_squat: [["squat", .9]], squat: [["smith_squat", 1.1]], leg_press_high: [["leg_press", .9]], leg_press: [["leg_press_high", 1.1]],
+db_curl: [["hammer_curl", .9], ["incline_curl", 1.2]], incline_curl: [["db_curl", .8]], hammer_curl: [["db_curl", 1.1]], preacher_curl: [["db_curl", .9]],
+pulldown_close: [["pulldown", 1]], pulldown: [["pulldown_close", 1]], cable_row: [["pulldown", .9]], db_row: [["chest_sup_row", 1.1]], chest_sup_row: [["db_row", .9]],
+tri_pushdown: [["rope_pushdown", 1.1]], rope_pushdown: [["tri_pushdown", .9]], tri_overhead: [["tri_pushdown", .8]], db_lat_raise: [["cable_lat_raise", 1]], cable_lat_raise: [["db_lat_raise", 1]],
+calf_seated: [["calf_standing", .6]], calf_standing: [["calf_seated", 1.6]], cable_fly_low: [["cable_fly_mid", 1]], pec_deck: [["mach_inc_fly", 1]], mach_inc_fly: [["pec_deck", 1]],
+rev_pec_deck: [["face_pull", 1.3]], face_pull: [["rev_pec_deck", .75]], bb_ohp: [["db_ohp", 1.6]], db_ohp: [["bb_ohp", .6]], rdl: [["deadlift", .7]],
 };
 function brainSeedFrom(ex, d, bias) {
 for (const [id, ratio] of BRAIN_RATIO[ex.id] || []) {
-const h = brainHist(id).filter(x => x.d < d);
-if (!h.length) continue;
-const rel = getEx(id) || { r: [8, 12], kind: "c" },
-m = measure(h[h.length - 1], rel, bias);
-if (!m.e1) continue;
+const h = brainHist(id).filter(x => x.d < d); if (!h.length) continue;
+const rel = getEx(id) || { r: [8, 12], kind: "c" }, m = measure(h[h.length - 1], rel, bias); if (!m.e1) continue;
 return { id, e1: m.e1 * ratio, name: rel.n || id };
 }
 return null;
 }
 let BRAIN_CACHE = { sig: "", day: {} };
-function brainSig() {
-return (
-(typeof EV !== "undefined" ? EV.length + ":" + (EV.length ? EV[EV.length - 1].id : "") : "") +
-":" +
-(typeof KV !== "undefined" && KV.profile ? JSON.stringify(KV.profile).length : 0) +
-":" +
-(typeof today === "function" ? today() : "")
-);
-}
-function brainCacheOk() {
-const s = brainSig();
-if (s !== BRAIN_CACHE.sig) BRAIN_CACHE = { sig: s, day: {} };
-}
-function brainAllSessions() {
-brainCacheOk();
-const C = BRAIN_CACHE.day;
-return C.all || (C.all = (typeof sessionsSorted === "function" ? sessionsSorted() : []).filter(s => sessionSets(s.id).length));
-}
-function brainSessions() {
-brainCacheOk();
-const C = BRAIN_CACHE.day;
-return C.ses || (C.ses = brainAllSessions().filter(s => !s.seed));
-}
+function brainSig() { return (typeof EV !== "undefined" ? EV.length + ":" + (EV.length ? EV[EV.length - 1].id : "") : "") + ":" + (typeof KV !== "undefined" && KV.profile ? JSON.stringify(KV.profile).length : 0) + ":" + (typeof today === "function" ? today() : ""); }
+function brainCacheOk() { const s = brainSig(); if (s !== BRAIN_CACHE.sig) BRAIN_CACHE = { sig: s, day: {} }; }
+function brainAllSessions() { brainCacheOk(); const C = BRAIN_CACHE.day; return C.all || (C.all = (typeof sessionsSorted === "function" ? sessionsSorted() : []).filter(s => sessionSets(s.id).length)); }
+function brainSessions() { brainCacheOk(); const C = BRAIN_CACHE.day; return C.ses || (C.ses = brainAllSessions().filter(s => !s.seed)); }
 const brainHist = (id, skip) => (typeof histFor === "function" ? histFor(id, skip) : []).filter(h => !h.seed);
-const barOf = ex => {
-if (!ex) return 0;
-const b = brainProfile().bar || {};
-return ex.eq === "bb" ? (b.bb != null ? b.bb : 20) : ex.eq === "smith" ? b.smith || 0 : 0;
-};
-function sleepMin(d) {
-try {
-const g = typeof n4ghDay === "function" && n4ghDay(d);
-return g && g.sl ? g.sl : null;
-} catch (_) {
-return null;
-}
-}
-function checkinOf(d) {
-return (typeof KV !== "undefined" && KV["checkin:" + d]) || null;
-} // "good" | "ok" | "bad"; none = ok (T59.5)
-function brainFlag(d) {
-const sl = sleepMin(d),
-bad = checkinOf(d) === "bad";
-return {
-sleep: sl != null && sl < BRAIN.sleepFlagMin,
-bad,
-low: sl != null && sl < BRAIN.sleepLowMin,
-sl,
-on: (sl != null && sl < BRAIN.sleepFlagMin) || bad,
-};
-}
+const barOf = ex => { if (!ex) return 0; const b = brainProfile().bar || {}; return ex.eq === "bb" ? (b.bb != null ? b.bb : 20) : ex.eq === "smith" ? (b.smith || 0) : 0; };
+function sleepMin(d) { try { const g = typeof n4ghDay === "function" && n4ghDay(d); return g && g.sl ? g.sl : null; } catch (_) { return null; } }
+function checkinOf(d) { return (typeof KV !== "undefined" && KV["checkin:" + d]) || null; }   // "good" | "ok" | "bad"; none = ok (T59.5)
+function brainFlag(d) { const sl = sleepMin(d), bad = checkinOf(d) === "bad"; return { sleep: sl != null && sl < BRAIN.sleepFlagMin, bad, low: sl != null && sl < BRAIN.sleepLowMin, sl, on: (sl != null && sl < BRAIN.sleepFlagMin) || bad }; }
 function brainRamp(d) {
-const ds = [
-...new Set(
-brainSessions()
-.filter(s => s.d <= d)
-.map(s => s.d)
-),
-];
+const ds = [...new Set(brainSessions().filter(s => s.d <= d).map(s => s.d))];
 if (!ds.includes(d)) ds.push(d);
 ds.sort();
 for (let i = ds.length - 1; i > 0; i--) {
-const a = ds[i - 1],
-b = ds[i],
-gap = daysB(a, b),
-since = daysB(b, d);
+const a = ds[i - 1], b = ds[i], gap = daysB(a, b), since = daysB(b, d);
 if (since > 14) break;
 if (gap < 7) continue;
-if (gap <= 13) return since === 0 ? { pct: 0.95, setPct: 1, rir: 2, from: a, gap, wk: 1 } : null;
-if (gap <= 28) return since < 7 ? { pct: 0.9, setPct: 0.6, rir: 2, from: a, gap, wk: 1 } : null;
-return since < 7
-? { pct: 0.8, setPct: 0.5, rir: 3, from: a, gap, wk: 1 }
-: since < 14
-? { pct: 0.9, setPct: 0.75, rir: 2, from: a, gap, wk: 2 }
-: null;
+if (gap <= 13) return since === 0 ? { pct: .95, setPct: 1, rir: 2, from: a, gap, wk: 1 } : null;
+if (gap <= 28) return since < 7 ? { pct: .9, setPct: .6, rir: 2, from: a, gap, wk: 1 } : null;
+return since < 7 ? { pct: .8, setPct: .5, rir: 3, from: a, gap, wk: 1 } : since < 14 ? { pct: .9, setPct: .75, rir: 2, from: a, gap, wk: 2 } : null;
 }
 return null;
 }
 function brainExAll() {
-brainCacheOk();
-const C = BRAIN_CACHE.day;
-if (C.exAll) return C.exAll;
-const bias = bBias(),
-out = {};
+brainCacheOk(); const C = BRAIN_CACHE.day; if (C.exAll) return C.exAll;
+const bias = bBias(), out = {};
 Object.keys((typeof S !== "undefined" && S && S.byEx) || {}).forEach(id => {
-const ex = getEx(id);
-if (!ex || ex.eq === "bw" || ex.t) return;
-const h = brainHist(id);
-if (!h.length) return;
-const ms = h.map(x => measure(x, ex, bias));
-classify(ms);
-out[id] = {
-ms,
-ev: plateauScan(ex, ms)
-.events.filter(e => !e.food)
-.map(e => e.d),
-};
+const ex = getEx(id); if (!ex || ex.eq === "bw" || ex.t) return;
+const h = brainHist(id); if (!h.length) return;
+const ms = h.map(x => measure(x, ex, bias)); classify(ms);
+out[id] = { ms, ev: plateauScan(ex, ms).events.filter(e => !e.food).map(e => e.d) };
 });
 return (C.exAll = out);
 }
 function brainSignals(t) {
-const from = addDaysB(t, -14),
-bias = bBias(),
-A0 = brainExAll();
-let A = 0,
-D = 0;
+const from = addDaysB(t, -14), bias = bBias(), A0 = brainExAll();
+let A = 0, D = 0;
 Object.keys(A0).forEach(id => {
-const { ms, ev } = A0[id],
-past = ms.filter(m => m.d < t);
-if (past.length <= BRAIN.learning + 2 || !past.some(m => m.d >= from)) return; // T31: a LEARNING exercise is not a fatigue signal
+const { ms, ev } = A0[id], past = ms.filter(m => m.d < t);
+if (past.length <= BRAIN.learning + 2 || !past.some(m => m.d >= from)) return;   // T31: a LEARNING exercise is not a fatigue signal
 if (past.some(m => m.d >= from && m.was === "dip") || ev.some(e => e >= from && e < t)) A++;
-const now = past.filter(m => m.d >= addDaysB(t, -7)),
-then = past.filter(m => m.d >= addDaysB(t, -28) && m.d <= addDaysB(t, -18));
-for (const m of now) {
-const o = then.find(x => x.kg === m.kg && Math.abs(x.sets[0].reps - m.sets[0].reps) <= 1);
-if (!o) continue;
-const cr = ss => ss.filter(s => s.rir != null).map(s => corrRir(s.rir, bias)),
-a = cr(m.sets),
-b = cr(o.sets);
-if (a.length && b.length && b.reduce((x, y) => x + y, 0) / b.length - a.reduce((x, y) => x + y, 0) / a.length >= 2) {
-D++;
-break;
-}
-}
+const now = past.filter(m => m.d >= addDaysB(t, -7)), then = past.filter(m => m.d >= addDaysB(t, -28) && m.d <= addDaysB(t, -18));
+for (const m of now) { const o = then.find(x => x.kg === m.kg && Math.abs(x.sets[0].reps - m.sets[0].reps) <= 1); if (!o) continue;
+const cr = ss => ss.filter(s => s.rir != null).map(s => corrRir(s.rir, bias)), a = cr(m.sets), b = cr(o.sets);
+if (a.length && b.length && (b.reduce((x, y) => x + y, 0) / b.length) - (a.reduce((x, y) => x + y, 0) / a.length) >= 2) { D++; break; } }
 });
-const last6 = brainSessions()
-.filter(s => s.d < t)
-.slice(-6),
-B = last6.filter(s => checkinOf(s.d) === "bad").length >= 3;
-const sl = [...Array(7)].map((_, i) => sleepMin(addDaysB(t, -1 - i))).filter(x => x != null),
-C = sl.length >= 4 && sl.reduce((a, b) => a + b, 0) / sl.length < BRAIN.sleepAvgMin;
-const why = [];
-if (A >= 3) why.push(A + " lifts dipped or got stuck");
-if (B) why.push("3 bad check-ins");
-if (C) why.push("short sleep this week");
-if (D >= 3) why.push("the same weights feel harder");
+const last6 = brainSessions().filter(s => s.d < t).slice(-6), B = last6.filter(s => checkinOf(s.d) === "bad").length >= 3;
+const sl = [...Array(7)].map((_, i) => sleepMin(addDaysB(t, -1 - i))).filter(x => x != null), C = sl.length >= 4 && sl.reduce((a, b) => a + b, 0) / sl.length < BRAIN.sleepAvgMin;
+const why = []; if (A >= 3) why.push(A + " lifts dipped or got stuck"); if (B) why.push("3 bad check-ins"); if (C) why.push("short sleep this week"); if (D >= 3) why.push("the same weights feel harder");
 return { n: why.length, why };
 }
 const BRAIN_SIG = {};
 function brainDeload(d) {
-brainCacheOk();
-const C = BRAIN_CACHE.day;
-if (C["dl:" + d] !== undefined) return C["dl:" + d];
-let out = null;
-const ses = brainSessions();
+brainCacheOk(); const C = BRAIN_CACHE.day; if (C["dl:" + d] !== undefined) return C["dl:" + d];
+let out = null; const ses = brainSessions();
 if (ses.length && daysB(ses[0].d, d) >= 28) {
-const trig = t => {
-const k = t + ":" + ses.filter(s => s.d < t).length + ":" + bBias();
-if (BRAIN_SIG[k] === undefined) BRAIN_SIG[k] = brainRamp(t) ? { n: 0, why: [] } : brainSignals(t);
-return BRAIN_SIG[k];
-};
+const trig = t => { const k = t + ":" + ses.filter(s => s.d < t).length + ":" + bBias(); if (BRAIN_SIG[k] === undefined) BRAIN_SIG[k] = brainRamp(t) ? { n: 0, why: [] } : brainSignals(t); return BRAIN_SIG[k]; };
 const days = [...new Set(ses.filter(s => s.d >= addDaysB(d, -62) && s.d <= d).map(s => s.d))];
 if (!days.includes(d)) days.push(d);
-let start = null,
-why = null;
-days.sort().forEach(t => {
-if (daysB(ses[0].d, t) < 28) return;
-if ((!start || daysB(start, t) >= BRAIN.deloadGapDays) && trig(t).n >= 2) {
-start = t;
-why = trig(t).why;
-}
-});
+let start = null, why = null;
+days.sort().forEach(t => { if (daysB(ses[0].d, t) < 28) return; if ((!start || daysB(start, t) >= BRAIN.deloadGapDays) && trig(t).n >= 2) { start = t; why = trig(t).why; } });
 if (start && daysB(start, d) <= 6) out = { start, why };
 }
 return (C["dl:" + d] = out);
 }
 function brainDay(d) {
-brainCacheOk();
-const C = BRAIN_CACHE.day;
-if (C["d:" + d]) return C["d:" + d];
-const ramp = brainRamp(d),
-flag = brainFlag(d),
-dl = ramp ? null : brainDeload(d);
+brainCacheOk(); const C = BRAIN_CACHE.day; if (C["d:" + d]) return C["d:" + d];
+const ramp = brainRamp(d), flag = brainFlag(d), dl = ramp ? null : brainDeload(d);
 return (C["d:" + d] = { d, ramp, flag, deload: dl, week: brainWeek(d) });
 }
-function brainWeek(d) {
-const s = brainSessions();
-const f = s.length ? s[0].d : d;
-return Math.max(1, Math.floor(daysB(f <= d ? f : d, d) / 7) + 1);
-}
+function brainWeek(d) { const s = brainSessions(); const f = s.length ? s[0].d : d; return Math.max(1, Math.floor(daysB(f <= d ? f : d, d) / 7) + 1); }
 function brainSets(n, d) {
 const D = brainDay(d);
 if (D.ramp) return Math.max(1, Math.ceil(n * D.ramp.setPct));
@@ -3058,8 +1477,7 @@ if (D.flag.on) return n > 2 ? Math.max(2, n - 1) : n;
 return n;
 }
 function brainRir(rirT, ex, d) {
-const D = brainDay(d),
-heavy = bandOf(ex.r[0], ex.r[1]) === "HEAVY";
+const D = brainDay(d), heavy = bandOf(ex.r[0], ex.r[1]) === "HEAVY";
 if (D.ramp) return rirT.map(() => D.ramp.rir);
 if (D.deload) return rirT.map(() => 3);
 if (D.flag.on) return rirT.map(r => Math.max(r, heavy ? 2 : 1));
@@ -3068,16 +1486,7 @@ return rirT;
 }
 function brainDayNote(d) {
 const D = brainDay(d);
-if (D.ramp)
-return (
-"Coming back after " +
-D.ramp.gap +
-" days: " +
-Math.round(D.ramp.pct * 100) +
-"% of your old weights" +
-(D.ramp.setPct < 1 ? ", fewer sets" : "") +
-", no failure."
-);
+if (D.ramp) return "Coming back after " + D.ramp.gap + " days: " + Math.round(D.ramp.pct * 100) + "% of your old weights" + (D.ramp.setPct < 1 ? ", fewer sets" : "") + ", no failure.";
 if (D.deload) return "Lighter week: " + D.deload.why.join(" and ") + ". Half the sets, same weights, 3 to 4 reps left.";
 if (D.flag.low) return "Under 4 hours of sleep. A Trump Card or a rest day may be smarter today. Your call.";
 if (D.flag.on) return (D.flag.sleep ? "Short sleep" : "Low energy") + ": one set less on each exercise, same weights, no failure.";
@@ -3085,281 +1494,100 @@ if (D.week === 1) return "Week 1: finding your weights. Stop with 2 to 3 reps le
 return "";
 }
 function brainExState(ex, hist, d) {
-const bias = bBias(),
-ms = hist.map(h => measure(h, ex, bias)),
-acc = classify(ms);
+const bias = bBias(), ms = hist.map(h => measure(h, ex, bias)), acc = classify(ms);
 const flagOf = x => brainFlag(x).on;
-const foodFirst = x => {
-const ph = brainPhase(x);
-if (ph.mode !== "bulk") return false;
-const w = brainWeightAt(x);
-return w && w.rate != null && w.rate < 0 && w.rate14 != null && w.rate14 < 0;
-};
-const pl = plateauScan(
-ex,
-ms.filter(m => m.d < d),
-flagOf,
-foodFirst
-);
+const foodFirst = x => { const ph = brainPhase(x); if (ph.mode !== "bulk") return false; const w = brainWeightAt(x); return w && w.rate != null && w.rate < 0 && w.rate14 != null && w.rate14 < 0; };
+const pl = plateauScan(ex, ms.filter(m => m.d < d), flagOf, foodFirst);
 let block = pl.block && d <= pl.block.end ? pl.block : null;
 const lastKg = ms.length ? ms[ms.length - 1].kg : 0;
-if (block && lastKg > 0 && (ex.step || 2.5) / (lastKg + barOf(ex)) > BRAIN.bigJump) {
-block = null;
-pl.block = null;
-pl.bigStep = true;
-} // T12: small weights move by reps, not by a new rep range
+if (block && lastKg > 0 && (ex.step || 2.5) / (lastKg + barOf(ex)) > BRAIN.bigJump) { block = null; pl.block = null; pl.bigStep = true; }   // T12: small weights move by reps, not by a new rep range
 return { ms, acc, pl, block };
 }
 function brainTarget(ex, hist, ctx) {
 const d = ctx.d || (typeof today === "function" ? today() : "9999-12-31");
-const n = ctx.sets || 3,
-step = ex.step || 2.5,
-bias = bBias();
+const n = ctx.sets || 3, step = ex.step || 2.5, bias = bBias();
 const last0 = hist[hist.length - 1];
 const bwOrTime = ex.eq === "bw" || ex.t;
 const D = ctx.day || { flag: {}, week: 9 };
 if (!hist.length) {
 const seed = !bwOrTime && brainSeedFrom(ex, d, bias);
-if (seed) {
-const hi = ex.r[1],
-w = Math.max(step, Math.floor((seed.e1 / (1 + (hi + 2 + bias) / 30) - barOf(ex)) / step) * step);
-return {
-kg: w,
-reps: fitN([hi], n),
-sets: n,
-tag: "new",
-guess: true,
-brain: 1,
-reason:
-"First time. Worked out from your " + seed.name + ": try " + kgTxt(w) + " kg for about " + hi + " reps, 2 to 3 left in the tank.",
-};
-}
+if (seed) { const hi = ex.r[1], w = Math.max(step, Math.floor((seed.e1 / (1 + (hi + 2 + bias) / 30) - barOf(ex)) / step) * step);
+return { kg: w, reps: fitN([hi], n), sets: n, tag: "new", guess: true, brain: 1, reason: "First time. Worked out from your " + seed.name + ": try " + kgTxt(w) + " kg for about " + hi + " reps, 2 to 3 left in the tank." }; }
 return smartTarget(ex, [], ctx);
 }
 if (bwOrTime || !(last0.sets[0] || {}).kg) return smartTarget(ex, hist, ctx);
-const S0 = brainExState(ex, hist, d),
-all = S0.ms,
-acc = S0.acc,
-block = S0.block;
-const lo = (block ? block.r : ex.r)[0],
-hi = (block ? block.r : ex.r)[1];
-const rirT = ctx.rirT || rirTargets(ex, null, 99, n),
-last = all[all.length - 1];
+const S0 = brainExState(ex, hist, d), all = S0.ms, acc = S0.acc, block = S0.block;
+const lo = (block ? block.r : ex.r)[0], hi = (block ? block.r : ex.r)[1];
+const rirT = ctx.rirT || rirTargets(ex, null, 99, n), last = all[all.length - 1];
 if (D.ramp) {
-const pre = all.filter(m => m.d <= D.ramp.from),
-ref = pre[pre.length - 1] || last;
-const w = Math.max(step, Math.floor((ref.kg * D.ramp.pct) / step) * step);
-return {
-kg: w,
-reps: fitN(
-ref.sets.map(s => Math.max(lo, Math.min(hi, s.reps))),
-n
-),
-sets: n,
-tag: "back",
-brain: 1,
-e1: ref.e1,
-r: block ? block.r : null,
-reason:
-"Back after " +
-D.ramp.gap +
-" days. " +
-Math.round(D.ramp.pct * 100) +
-"% of your " +
-kgTxt(ref.kg) +
-" kg. Stop with " +
-D.ramp.rir +
-" reps left.",
-};
+const pre = all.filter(m => m.d <= D.ramp.from), ref = pre[pre.length - 1] || last;
+const w = Math.max(step, Math.floor(ref.kg * D.ramp.pct / step) * step);
+return { kg: w, reps: fitN(ref.sets.map(s => Math.max(lo, Math.min(hi, s.reps))), n), sets: n, tag: "back", brain: 1, e1: ref.e1, r: block ? block.r : null,
+reason: "Back after " + D.ramp.gap + " days. " + Math.round(D.ramp.pct * 100) + "% of your " + kgTxt(ref.kg) + " kg. Stop with " + D.ramp.rir + " reps left." };
 }
 if (daysB(last0.d, d) >= 56) {
-const w = Math.max(step, Math.floor((last.kg * 0.9) / step) * step);
-return {
-kg: w,
-reps: fitN([hi], n),
-sets: n,
-tag: "back",
-brain: 1,
-e1: last.e1,
-r: block ? block.r : null,
-reason: "Not done for " + Math.round(daysB(last0.d, d) / 7) + " weeks. Start at " + kgTxt(w) + " kg and stop with 2 to 3 reps left.",
-};
+const w = Math.max(step, Math.floor(last.kg * .9 / step) * step);
+return { kg: w, reps: fitN([hi], n), sets: n, tag: "back", brain: 1, e1: last.e1, r: block ? block.r : null, reason: "Not done for " + Math.round(daysB(last0.d, d) / 7) + " weeks. Start at " + kgTxt(w) + " kg and stop with 2 to 3 reps left." };
 }
 const ref = acc[acc.length - 1];
-const note =
-last !== ref
-? "Last time looked like a one-off " + (last.kind === "spike" ? "high" : "low") + " day, so this is based on " + niceD(ref.d) + ". "
-: "";
+const note = last !== ref ? "Last time looked like a one-off " + (last.kind === "spike" ? "high" : "low") + " day, so this is based on " + niceD(ref.d) + ". " : "";
 const lastTxt = note + "Last time " + kgTxt(ref.kg) + " kg × " + ref.sets.map(s => s.reps).join(", ") + ". ";
-const kg = ref.kg,
-reps = ref.sets.map(s => s.reps),
-r = fitN(reps, n);
-const tr = k => (rirT[k] != null ? rirT[k] : rirT[rirT.length - 1]);
-const B0 = barOf(ex),
-predAt = (w, k) => predReps(ref.e1, w + B0, tr(k), bias);
+const kg = ref.kg, reps = ref.sets.map(s => s.reps), r = fitN(reps, n);
+const tr = k => rirT[k] != null ? rirT[k] : rirT[rirT.length - 1];
+const B0 = barOf(ex), predAt = (w, k) => predReps(ref.e1, w + B0, tr(k), bias);
 const clampR = x => Math.max(lo, Math.min(hi, x));
-const out = (k, rr, tag, why) => ({
-kg: k,
-reps: fitN(rr, n),
-sets: n,
-tag,
-reason: (lastTxt + (typeof rangeNote === "string" ? rangeNote : "") + why).trim(),
-brain: 1,
-e1: ref.e1,
-r: block ? block.r : null,
-});
-const next = stepUp(kg, step),
-jump = (next - kg) / (kg + B0);
+const out = (k, rr, tag, why) => ({ kg: k, reps: fitN(rr, n), sets: n, tag, reason: (lastTxt + (typeof rangeNote === "string" ? rangeNote : "") + why).trim(), brain: 1, e1: ref.e1, r: block ? block.r : null });
+const next = stepUp(kg, step), jump = (next - kg) / (kg + B0);
 const pNext = ref.e1 ? predReps(ref.e1, next + B0, rirT[0] != null ? rirT[0] : 2, bias) : null;
-const cap =
-jump > BRAIN.bigJump || (pNext != null && pNext < lo - 1) || (pNext == null && jump > BRAIN.bigJump / 2) ? hi + BRAIN.overshoot : hi; // T12: build reps while the next weight is too far
-const oneStep = D.week <= 2; // T14.3: week 2 caps load increases at one step
+const cap = jump > BRAIN.bigJump || (pNext != null && pNext < lo - 1) || (pNext == null && jump > BRAIN.bigJump / 2) ? hi + BRAIN.overshoot : hi;   // T12: build reps while the next weight is too far
+const oneStep = D.week <= 2;   // T14.3: week 2 caps load increases at one step
 const refBlock = S0.pl.block && ref.d >= S0.pl.block.start && ref.d <= S0.pl.block.end;
 let rangeNote = "";
-if (ref.e1 && !!block !== !!refBlock) {
-const T = lo + 2,
-big = step / (kg + B0) > 0.2;
-let best = kg,
-bd = 99;
-for (let w = Math.max(step, Math.floor((kg * (big ? 1 : 0.6)) / step) * step); w <= kg * (big ? 1 : 1.4) + 1e-9; w = stepUp(w, step)) {
-const p = predAt(w, 0);
-if (p != null && p >= lo && Math.abs(p - T) < bd) {
-bd = Math.abs(p - T);
-best = w;
-}
-}
-if (best === kg)
-rangeNote = block
-? "Stuck for " + BRAIN.plateauExp + " sessions, so for 4 weeks this one moves to " + lo + " to " + hi + " reps. "
-: "The 4 weeks on new reps are done, back to " + lo + " to " + hi + ". ";
-else
-return out(
-best,
-r.map((_, k) => clampR(predAt(best, k) || lo)),
-"reset",
-block
-? "Stuck for " +
-BRAIN.plateauExp +
-" sessions, so for 4 weeks this one moves to " +
-lo +
-" to " +
-hi +
-" reps. New weight: " +
-kgTxt(best) +
-" kg."
-: "The 4 weeks on new reps are done. Back to " + lo + " to " + hi + " reps at " + kgTxt(best) + " kg."
-);
+if (ref.e1 && (!!block !== !!refBlock)) {
+const T = lo + 2, big = step / (kg + B0) > 0.2; let best = kg, bd = 99;
+for (let w = Math.max(step, Math.floor(kg * (big ? 1 : .6) / step) * step); w <= kg * (big ? 1 : 1.4) + 1e-9; w = stepUp(w, step)) { const p = predAt(w, 0); if (p != null && p >= lo && Math.abs(p - T) < bd) { bd = Math.abs(p - T); best = w; } }
+if (best === kg) rangeNote = block ? "Stuck for " + BRAIN.plateauExp + " sessions, so for 4 weeks this one moves to " + lo + " to " + hi + " reps. " : "The 4 weeks on new reps are done, back to " + lo + " to " + hi + ". ";
+else return out(best, r.map((_, k) => clampR(predAt(best, k) || lo)), "reset", block
+? "Stuck for " + BRAIN.plateauExp + " sessions, so for 4 weeks this one moves to " + lo + " to " + hi + " reps. New weight: " + kgTxt(best) + " kg."
+: "The 4 weeks on new reps are done. Back to " + lo + " to " + hi + " reps at " + kgTxt(best) + " kg.");
 }
 if (ref.e1 && predAt(kg, 0) != null && predAt(kg, 0) < lo - 2) {
-let w = stepDn(kg, step);
-while (w > step && predAt(w, 0) < lo) w = stepDn(w, step);
-if ((kg - stepDn(kg, step)) / (kg + B0) > 0.2)
-return out(
-kg,
-r.map((_, k) => Math.max(1, predAt(kg, k))),
-"hold",
-"Heavy for the " +
-lo +
-" to " +
-hi +
-" range, but the next weight down is a big drop. Keep " +
-kgTxt(kg) +
-" kg and do what you can."
-);
-return out(
-w,
-r.map((_, k) => clampR(predAt(w, k))),
-"down",
-"Too heavy for the " + lo + " to " + hi + " range. Go to " + kgTxt(w) + " kg."
-);
+let w = stepDn(kg, step); while (w > step && predAt(w, 0) < lo) w = stepDn(w, step);
+if ((kg - stepDn(kg, step)) / (kg + B0) > 0.2) return out(kg, r.map((_, k) => Math.max(1, predAt(kg, k))), "hold", "Heavy for the " + lo + " to " + hi + " range, but the next weight down is a big drop. Keep " + kgTxt(kg) + " kg and do what you can.");
+return out(w, r.map((_, k) => clampR(predAt(w, k))), "down", "Too heavy for the " + lo + " to " + hi + " range. Go to " + kgTxt(w) + " kg.");
 }
-const half = m => (brainFlag(m.d).on ? 0.5 : 1),
-w0 = half(ref);
+const half = m => brainFlag(m.d).on ? .5 : 1, w0 = half(ref);
 if (ref.sets.some(s => s.gap * w0 <= BRAIN.hardGap)) {
-const prev = acc[acc.length - 2],
-twice = prev && prev.kg === kg && prev.sets.some(s => s.gap * half(prev) <= BRAIN.hardGap);
-if (twice) {
-const nk = stepDn(kg, step);
-if ((kg - nk) / (kg + B0) > 0.2)
-return out(
-kg,
-r.map((x, k) => Math.max(1, Math.min(x, predAt(kg, k) || x))),
-"hold",
-"Harder than planned two times in a row. The next weight down is a big drop, so keep " + kgTxt(kg) + " kg and do a few reps less."
-);
-return out(
-nk,
-r.map((_, k) => clampR(predAt(nk, k) || lo)),
-"down",
-"Harder than planned two times in a row. One step lighter: " + kgTxt(nk) + " kg."
-);
-}
-if (bandOf(lo, hi) === "HEAVY")
-return out(kg, r, "hold", "That was harder than planned. Same weight, same reps. Aim to make it feel easier.");
+const prev = acc[acc.length - 2], twice = prev && prev.kg === kg && prev.sets.some(s => s.gap * half(prev) <= BRAIN.hardGap);
+if (twice) { const nk = stepDn(kg, step);
+if ((kg - nk) / (kg + B0) > 0.2) return out(kg, r.map((x, k) => Math.max(1, Math.min(x, predAt(kg, k) || x))), "hold", "Harder than planned two times in a row. The next weight down is a big drop, so keep " + kgTxt(kg) + " kg and do a few reps less.");
+return out(nk, r.map((_, k) => clampR(predAt(nk, k) || lo)), "down", "Harder than planned two times in a row. One step lighter: " + kgTxt(nk) + " kg."); }
+if (bandOf(lo, hi) === "HEAVY") return out(kg, r, "hold", "That was harder than planned. Same weight, same reps. Aim to make it feel easier.");
 }
 if (ref.e1 && ref.sets.every(s => s.gap * w0 >= BRAIN.skipGap)) {
-const want = clampR(Math.min(...reps));
-let w = kg,
-t = next;
-while (t <= kg * (1 + BRAIN.skipMaxPct) + 1e-9) {
-if (Math.round(30 * (ref.e1 / (t + B0) - 1) - corrRir(tr(0), bias)) >= want) w = t;
-if (oneStep) break;
-t = stepUp(t, step);
-}
-if (w > kg)
-return out(
-w,
-r.map((_, k) => clampR(predAt(w, k))),
-"up",
-"Every set was much easier than planned. Jump to " + kgTxt(w) + " kg."
-);
+const want = clampR(Math.min(...reps)); let w = kg, t = next;
+while (t <= kg * (1 + BRAIN.skipMaxPct) + 1e-9) { if (Math.round(30 * (ref.e1 / (t + B0) - 1) - corrRir(tr(0), bias)) >= want) w = t; if (oneStep) break; t = stepUp(t, step); }
+if (w > kg) return out(w, r.map((_, k) => clampR(predAt(w, k))), "up", "Every set was much easier than planned. Jump to " + kgTxt(w) + " kg.");
 }
 const atTop = ref.sets.length >= Math.min(n, 2) && ref.sets.every(s => s.reps >= hi && s.gap >= BRAIN.loadUpGap);
 const ev = S0.pl.events[S0.pl.events.length - 1];
 const plNote = ev && ev.step === 2 && block ? " Stuck again: " + brainSwapTxt(ex) : "";
-const foodNote =
-ev && ev.food && daysB(ev.d, d) < 21 ? " No progress lately and your weight is dropping: eat more before anything else changes." : "";
+const foodNote = ev && ev.food && daysB(ev.d, d) < 21 ? " No progress lately and your weight is dropping: eat more before anything else changes." : "";
 if (atTop) {
 if (ref.e1) {
 const p = r.map((_, k) => predAt(next, k));
-if (p[0] >= lo - (jump <= BRAIN.bigJump ? 1 : 0))
-return out(
-next,
-p.map(x => Math.max(lo - 1, Math.min(hi, x))),
-"up",
-"Every set hit the top. Go up to " + kgTxt(next) + " kg."
-);
-if (ref.sets.every(s => s.reps >= hi + BRAIN.overshoot))
-return out(
-next,
-p.map(x => Math.max(1, x)),
-"up",
-"Go up to " + kgTxt(next) + " kg. Fewer reps for a session or two, that is fine."
-);
+if (p[0] >= lo - (jump <= BRAIN.bigJump ? 1 : 0)) return out(next, p.map(x => Math.max(lo - 1, Math.min(hi, x))), "up", "Every set hit the top. Go up to " + kgTxt(next) + " kg.");
+if (ref.sets.every(s => s.reps >= hi + BRAIN.overshoot)) return out(next, p.map(x => Math.max(1, x)), "up", "Go up to " + kgTxt(next) + " kg. Fewer reps for a session or two, that is fine.");
 } else if (ref.sets.every(s => s.reps >= hi + BRAIN.overshoot)) {
 return out(next, fitN([lo], n), "up", "Go up to " + kgTxt(next) + " kg and start at " + lo + " reps.");
 }
-const t = r.map(x => Math.min(cap, x)),
-i = t.indexOf(Math.min(...t));
-t[i] = Math.min(cap, t[i] + 1);
+const t = r.map(x => Math.min(cap, x)), i = t.indexOf(Math.min(...t)); t[i] = Math.min(cap, t[i] + 1);
 return out(kg, t, "reps", "The next weight is a " + Math.round(jump * 100) + "% jump, too big. Build to " + cap + " reps first.");
 }
-const t = r.slice(),
-i = t.indexOf(Math.min(...t));
+const t = r.slice(), i = t.indexOf(Math.min(...t));
 t[i] = Math.min(cap, t[i] + 1);
 for (let k = 0; k < t.length; k++) t[k] = Math.min(cap, Math.max(Math.min(lo, cap), t[k]));
-const bigNote =
-cap > hi && Math.max(...t) >= hi - 1
-? " The next weight (" +
-kgTxt(next) +
-" kg) is a " +
-Math.round(jump * 100) +
-"% jump, so build past " +
-hi +
-" reps first, up to " +
-cap +
-"."
-: "";
+const bigNote = cap > hi && Math.max(...t) >= hi - 1 ? " The next weight (" + kgTxt(next) + " kg) is a " + Math.round(jump * 100) + "% jump, so build past " + hi + " reps first, up to " + cap + "." : "";
 return out(kg, t, "reps", "Same weight. Beat your weakest set by 1 rep." + bigNote + plNote + foodNote);
 }
 function brainTargetCtx(ex, hist, ctx) {
@@ -3370,159 +1598,78 @@ const dn = ctx.day ? brainDayNote(ctx.d) : "";
 if (dn && t.tag !== "back") t.reason = dn + " " + t.reason;
 return t;
 }
-function brainRepsAt(e1, kg, tRir, ex) {
-const p = predReps(e1, kg + barOf(ex), tRir, bBias());
-return p == null ? null : Math.max(1, Math.min(BRAIN.maxPredReps, p));
-}
+function brainRepsAt(e1, kg, tRir, ex) { const p = predReps(e1, kg + barOf(ex), tRir, bBias()); return p == null ? null : Math.max(1, Math.min(BRAIN.maxPredReps, p)); }
 function brainReplacements(exId, have) {
-const ex = getEx(exId);
-if (!ex || typeof EXERCISES === "undefined") return [];
-const F = (typeof FOCUS !== "undefined" && FOCUS) || {},
-fa = F[exId] || [ex.m];
-return EXERCISES.filter(o => o.id !== exId && (!have || have(o)))
-.map(o => {
-const fb = F[o.id] || [o.m];
-let sc = 0;
-if (fb[0] === fa[0]) sc += 10;
-fa.slice(1).forEach(m => {
-if (fb.includes(m)) sc += 2;
-});
-if (o.kind === ex.kind) sc += 3;
-if (o.eq === ex.eq) sc += 1;
-if (o.eq === "bw" && ex.eq !== "bw") sc -= 4;
-return { id: o.id, n: o.n, sc, ratio: ((BRAIN_RATIO[o.id] || []).find(x => x[0] === exId) || [0, 0.8])[1] };
-})
-.filter(x => x.sc >= 10)
-.sort((a, b) => b.sc - a.sc)
-.slice(0, 3);
+const ex = getEx(exId); if (!ex || typeof EXERCISES === "undefined") return [];
+const F = (typeof FOCUS !== "undefined" && FOCUS) || {}, fa = F[exId] || [ex.m];
+return EXERCISES.filter(o => o.id !== exId && (!have || have(o))).map(o => {
+const fb = F[o.id] || [o.m]; let sc = 0;
+if (fb[0] === fa[0]) sc += 10; fa.slice(1).forEach(m => { if (fb.includes(m)) sc += 2; });
+if (o.kind === ex.kind) sc += 3; if (o.eq === ex.eq) sc += 1; if (o.eq === "bw" && ex.eq !== "bw") sc -= 4;
+return { id: o.id, n: o.n, sc, ratio: ((BRAIN_RATIO[o.id] || []).find(x => x[0] === exId) || [0, .8])[1] };
+}).filter(x => x.sc >= 10).sort((a, b) => b.sc - a.sc).slice(0, 3);
 }
-function brainSwapTxt(ex) {
-const r = brainReplacements(ex.id)[0];
-return r ? "swap to " + r.n + " next block." : "try a different exercise for this muscle next block.";
-}
+function brainSwapTxt(ex) { const r = brainReplacements(ex.id)[0]; return r ? "swap to " + r.n + " next block." : "try a different exercise for this muscle next block."; }
 function brainQueue(from, n) {
-const order = [],
-dm = typeof DAYMAP !== "undefined" ? DAYMAP : [];
+const order = [], dm = typeof DAYMAP !== "undefined" ? DAYMAP : [];
 for (let i = 0; i < 7; i++) if (dm[i]) order.push(dm[i]);
-const wd = x => new Date(x + "T12:00:00").getDay(),
-out = [];
-if (!order.length) return out;
-const all = brainSessions(),
-real = all.filter(s => s.dayKey && order.includes(s.dayKey) && s.d <= from);
+const wd = x => new Date(x + "T12:00:00").getDay(), out = []; if (!order.length) return out;
+const all = brainSessions(), real = all.filter(s => s.dayKey && order.includes(s.dayKey) && s.d <= from);
 const lastS = real[real.length - 1];
-if (!lastS || daysB(lastS.d, from) > 6) {
-for (let i = 0; i < n; i++) out.push(dm[wd(addDaysB(from, i))] || null);
-return out;
-}
-let idx = order.indexOf(lastS.dayKey),
-start = 0;
-if (lastS.d === from) {
-out.push(lastS.dayKey);
-start = 1;
-}
+if (!lastS || daysB(lastS.d, from) > 6) { for (let i = 0; i < n; i++) out.push(dm[wd(addDaysB(from, i))] || null); return out; }
+let idx = order.indexOf(lastS.dayKey), start = 0;
+if (lastS.d === from) { out.push(lastS.dayKey); start = 1; }
 const w0 = addDaysB(from, -wd(from));
-let missed = 0;
-for (let x = w0; x < from; x = addDaysB(x, 1)) if (dm[wd(x)] && !all.some(s => s.d === x)) missed++;
+let missed = 0; for (let x = w0; x < from; x = addDaysB(x, 1)) if (dm[wd(x)] && !all.some(s => s.d === x)) missed++;
 for (let i = start; i < n; i++) {
-const x = addDaysB(from, i),
-sameWeek = i < 7 - wd(from);
-if (!dm[wd(x)] && !(missed >= 2 && sameWeek)) {
-out.push(null);
-continue;
-} // the rest day stays rest unless 2+ days were missed this week
-idx = (idx + 1) % order.length;
-out.push(order[idx]);
+const x = addDaysB(from, i), sameWeek = i < 7 - wd(from);
+if (!dm[wd(x)] && !(missed >= 2 && sameWeek)) { out.push(null); continue; }   // the rest day stays rest unless 2+ days were missed this week
+idx = (idx + 1) % order.length; out.push(order[idx]);
 }
 return out;
 }
-function brainWeights() {
-return (typeof weightList === "function" ? weightList() : []).filter(w => w.kg > 0);
-}
+function brainWeights() { return (typeof weightList === "function" ? weightList() : []).filter(w => w.kg > 0); }
 function brainTrend() {
-brainCacheOk();
-const C = BRAIN_CACHE.day;
-if (C.trend) return C.trend;
-const ws = brainWeights(),
-out = [];
-let t = null;
+brainCacheOk(); const C = BRAIN_CACHE.day; if (C.trend) return C.trend;
+const ws = brainWeights(), out = []; let t = null;
 ws.forEach((w, i) => {
-if (t == null) {
-t = w.kg;
-out.push({ d: w.d, kg: w.kg, trend: t });
-return;
-}
-if (Math.abs(w.kg - t) > BRAIN.wOutlier) {
-const nx = ws[i + 1];
-if (!(nx && daysB(w.d, nx.d) === 1 && Math.abs(nx.kg - w.kg) < 1)) {
-out.push({ d: w.d, kg: w.kg, trend: t, skip: 1 });
-return;
-}
-}
-t = t + BRAIN.wAlpha * (w.kg - t);
-out.push({ d: w.d, kg: w.kg, trend: t });
+if (t == null) { t = w.kg; out.push({ d: w.d, kg: w.kg, trend: t }); return; }
+if (Math.abs(w.kg - t) > BRAIN.wOutlier) { const nx = ws[i + 1]; if (!(nx && daysB(w.d, nx.d) === 1 && Math.abs(nx.kg - w.kg) < 1)) { out.push({ d: w.d, kg: w.kg, trend: t, skip: 1 }); return; } }
+t = t + BRAIN.wAlpha * (w.kg - t); out.push({ d: w.d, kg: w.kg, trend: t });
 });
 return (C.trend = out);
 }
-function trendOn(tr, d) {
-let v = null;
-for (const x of tr) {
-if (x.d > d) break;
-v = x.trend;
-}
-return v;
-}
+function trendOn(tr, d) { let v = null; for (const x of tr) { if (x.d > d) break; v = x.trend; } return v; }
 function brainWeightAt(d) {
-const tr = brainTrend();
-if (!tr.length || tr[0].d > addDaysB(d, -14)) return { trend: trendOn(tr, d), rate: null, rate14: null };
-const now = trendOn(tr, d),
-b = trendOn(tr, addDaysB(d, -14)),
-c = tr[0].d <= addDaysB(d, -28) ? trendOn(tr, addDaysB(d, -28)) : null;
+const tr = brainTrend(); if (!tr.length || tr[0].d > addDaysB(d, -14)) return { trend: trendOn(tr, d), rate: null, rate14: null };
+const now = trendOn(tr, d), b = trendOn(tr, addDaysB(d, -14)), c = tr[0].d <= addDaysB(d, -28) ? trendOn(tr, addDaysB(d, -28)) : null;
 return { trend: now, rate: (now - b) / 2, rate14: c != null ? (b - c) / 2 : null };
 }
 function brainWaistRise(d) {
-const w = typeof S !== "undefined" && S && S.waists ? Object.values(S.waists).sort((a, b) => (a.d < b.d ? -1 : 1)) : [];
-if (w.length < 2) return false;
-const now = w.filter(x => x.d <= d).pop(),
-old = w.filter(x => x.d <= addDaysB(d, -28)).pop();
-if (!now || !old) return false;
+const w = typeof S !== "undefined" && S && S.waists ? Object.values(S.waists).sort((a, b) => a.d < b.d ? -1 : 1) : []; if (w.length < 2) return false;
+const now = w.filter(x => x.d <= d).pop(), old = w.filter(x => x.d <= addDaysB(d, -28)).pop(); if (!now || !old) return false;
 return (now.inch - old.inch) * 2.54 > 1.5;
 }
 function brainFood(d) {
-brainCacheOk();
-const C = BRAIN_CACHE.day;
-if (C["fd:" + d]) return C["fd:" + d];
-const tr = brainTrend();
-if (!tr.length) return (C["fd:" + d] = { line: "Weigh in every morning and NitFit will track your trend.", kind: "none" });
-const ph = brainPhase(d),
-p = brainProfile(),
-W = brainWeightAt(d);
-if (W.rate == null)
-return (C["fd:" + d] = {
-line: "Trend weight " + W.trend.toFixed(1) + " kg. After two weeks of weigh-ins your weekly rate shows here.",
-kind: "none",
-});
-let last = null;
-const first = tr[0].d;
+brainCacheOk(); const C = BRAIN_CACHE.day; if (C["fd:" + d]) return C["fd:" + d];
+const tr = brainTrend(); if (!tr.length) return (C["fd:" + d] = { line: "Weigh in every morning and NitFit will track your trend.", kind: "none" });
+const ph = brainPhase(d), p = brainProfile(), W = brainWeightAt(d);
+if (W.rate == null) return (C["fd:" + d] = { line: "Trend weight " + W.trend.toFixed(1) + " kg. After two weeks of weigh-ins your weekly rate shows here.", kind: "none" });
+let last = null; const first = tr[0].d;
 for (let x = addDaysB(first, 21) > addDaysB(d, -60) ? addDaysB(first, 21) : addDaysB(d, -60); x <= d; x = addDaysB(x, 1)) {
 if (last && daysB(last.d, x) < 14) continue;
-const a = brainWeightAt(x),
-b = brainWeightAt(addDaysB(x, -7));
-if (a.rate == null || b.rate == null) continue;
-const phx = brainPhase(x),
-waist = brainWaistRise(x);
+const a = brainWeightAt(x), b = brainWeightAt(addDaysB(x, -7)); if (a.rate == null || b.rate == null) continue;
+const phx = brainPhase(x), waist = brainWaistRise(x);
 if (waist && phx.mode === "bulk" && a.rate >= phx.band[0]) last = { d: x, kind: "hold" };
 else if (a.rate < phx.band[0] && b.rate < phx.band[0] && !(waist && phx.mode === "bulk")) last = { d: x, kind: "more" };
 else if (a.rate > phx.band[1] && b.rate > phx.band[1]) last = { d: x, kind: "less" };
 }
-const rateTxt = (W.rate >= 0 ? "+" : "") + W.rate.toFixed(2) + " kg a week",
-aim = ph.mode === "keep" ? "holding steady" : (ph.mode === "bulk" ? "a bulk of " : "a cut of ") + Math.abs(ph.rate) + " kg a week";
+const rateTxt = (W.rate >= 0 ? "+" : "") + W.rate.toFixed(2) + " kg a week", aim = ph.mode === "keep" ? "holding steady" : (ph.mode === "bulk" ? "a bulk of " : "a cut of ") + Math.abs(ph.rate) + " kg a week";
 const base = "Trend " + W.trend.toFixed(1) + " kg, " + rateTxt + ". You aim for " + aim + ".";
 let res;
 if (last && daysB(last.d, d) < 14) {
-if (last.kind === "more")
-res = { kind: "more", line: base + " Eat more: add about 200 calories a day. For example " + p.foodMore.join(", or ") + "." };
-else if (last.kind === "less")
-res = { kind: "less", line: base + " Ease off: about 150 calories less a day. For example " + p.foodLess.join(", or ") + "." };
+if (last.kind === "more") res = { kind: "more", line: base + " Eat more: add about 200 calories a day. For example " + p.foodMore.join(", or ") + "." };
+else if (last.kind === "less") res = { kind: "less", line: base + " Ease off: about 150 calories less a day. For example " + p.foodLess.join(", or ") + "." };
 else res = { kind: "hold", line: base + " Your waist went up more than 1.5 cm in 4 weeks. Hold food steady." };
 } else {
 const inBand = W.rate >= ph.band[0] && W.rate <= ph.band[1];
@@ -3532,145 +1679,63 @@ return (C["fd:" + d] = res);
 }
 const isHard = (rir, corrected) => rir == null || (corrected ? corrRir(rir, bBias()) : rir) <= BRAIN.hardRir;
 function brainDayScore(d) {
-brainCacheOk();
-const C = BRAIN_CACHE.day;
-if (C["sc:" + d] !== undefined) return C["sc:" + d];
-const ses = brainAllSessions().filter(s => s.d === d);
-if (!ses.length) return (C["sc:" + d] = null);
-const bias = bBias(),
-Q = BRAIN.score;
-const items = [];
-ses.forEach(s => (s.items || []).forEach(it => items.push(it)));
-const sets = [];
-ses.forEach(s => sessionSets(s.id).forEach(x => sets.push(x)));
-const planN = {};
-items.forEach(it => (planN[it.ex] = (planN[it.ex] || 0) + (it.n || it.sets || 0)));
-const planEx = Object.keys(planN),
-main = id => (getEx(id) || {}).m;
-const byEx = {};
-sets.forEach(x => (byEx[x.exId] = byEx[x.exId] || []).push(x));
-const swapFor = {};
-planEx
-.filter(id => !byEx[id])
-.forEach(id => {
-const o = Object.keys(byEx).find(e => !planN[e] && !Object.values(swapFor).includes(e) && main(e) === main(id));
-if (o) swapFor[id] = o;
-});
-let hardDone = 0,
-hardPlan = 0,
-exDone = 0,
-extra = 0;
+brainCacheOk(); const C = BRAIN_CACHE.day; if (C["sc:" + d] !== undefined) return C["sc:" + d];
+const ses = brainAllSessions().filter(s => s.d === d); if (!ses.length) return (C["sc:" + d] = null);
+const bias = bBias(), Q = BRAIN.score;
+const items = []; ses.forEach(s => (s.items || []).forEach(it => items.push(it)));
+const sets = []; ses.forEach(s => sessionSets(s.id).forEach(x => sets.push(x)));
+const planN = {}; items.forEach(it => planN[it.ex] = (planN[it.ex] || 0) + (it.n || it.sets || 0));
+const planEx = Object.keys(planN), main = id => (getEx(id) || {}).m;
+const byEx = {}; sets.forEach(x => (byEx[x.exId] = byEx[x.exId] || []).push(x));
+const swapFor = {}; planEx.filter(id => !byEx[id]).forEach(id => { const o = Object.keys(byEx).find(e => !planN[e] && !Object.values(swapFor).includes(e) && main(e) === main(id)); if (o) swapFor[id] = o; });
+let hardDone = 0, hardPlan = 0, exDone = 0, extra = 0;
 planEx.forEach(id => {
-const got = (byEx[id] || byEx[swapFor[id]] || []).slice().sort((a, b) => a.idx - b.idx),
-n = planN[id];
-hardPlan += n;
-if (got.length) exDone++;
-got.forEach((x, k) => {
-if (k < n) {
-if (isHard(x.rir, true)) hardDone++;
-} else if (x.rir != null && x.rir <= 1) extra++;
-});
+const got = (byEx[id] || byEx[swapFor[id]] || []).slice().sort((a, b) => a.idx - b.idx), n = planN[id];
+hardPlan += n; if (got.length) exDone++;
+got.forEach((x, k) => { if (k < n) { if (isHard(x.rir, true)) hardDone++; } else if (x.rir != null && x.rir <= 1) extra++; });
 });
 const planMus = new Set(planEx.map(main));
-Object.keys(byEx)
-.filter(id => !planN[id] && !Object.values(swapFor).includes(id))
-.forEach(id => {
-if (planMus.has(main(id)))
-byEx[id].forEach(x => {
-if (x.rir != null && x.rir <= 1) extra++;
-});
-});
-if (!planEx.length) {
-hardPlan = 18;
-hardDone = sets.filter(x => isHard(x.rir, true)).length;
-}
+Object.keys(byEx).filter(id => !planN[id] && !Object.values(swapFor).includes(id)).forEach(id => { if (planMus.has(main(id))) byEx[id].forEach(x => { if (x.rir != null && x.rir <= 1) extra++; }); });
+if (!planEx.length) { hardPlan = 18; hardDone = sets.filter(x => isHard(x.rir, true)).length; }
 const setsPts = Q.sets * Math.min(1, hardPlan ? hardDone / hardPlan : 0);
-const exPts = planEx.length ? (Q.ex * exDone) / planEx.length : Q.ex * Math.min(1, Object.keys(byEx).length / 6);
+const exPts = planEx.length ? Q.ex * exDone / planEx.length : Q.ex * Math.min(1, Object.keys(byEx).length / 6);
 const effHit = sets.filter(x => x.rir == null || Math.abs(corrRir(x.rir, bias) - (x.tRir != null ? x.tRir : 2)) <= 1).length;
-const effPts = sets.length ? (Q.effort * effHit) / sets.length : 0;
-const PR = brainPrDays();
-let prs = 0;
-Object.keys(byEx).forEach(id => {
-if (PR[id] && PR[id].has(d)) prs++;
-});
-const prPts = Math.min(Q.prMax, prs * Q.pr),
-xPts = Q.extra * Math.min(1, extra / Q.extraSets) * (setsPts / Q.sets);
+const effPts = sets.length ? Q.effort * effHit / sets.length : 0;
+const PR = brainPrDays(); let prs = 0;
+Object.keys(byEx).forEach(id => { if (PR[id] && PR[id].has(d)) prs++; });
+const prPts = Math.min(Q.prMax, prs * Q.pr), xPts = Q.extra * Math.min(1, extra / Q.extraSets) * (setsPts / Q.sets);
 const perfect = setsPts >= Q.sets && exPts >= Q.ex && effPts >= Q.effort && prPts >= Q.prMax && xPts >= Q.extra;
 const total = Math.min(perfect ? 100 : 99, Math.round(setsPts + exPts + effPts + prPts + xPts));
-return (C["sc:" + d] = {
-total,
-parts: { sets: setsPts, ex: exPts, effort: effPts, records: prPts, extra: xPts },
-prs,
-hardDone,
-hardPlan,
-extra,
-exDone,
-exPlan: planEx.length,
-});
+return (C["sc:" + d] = { total, parts: { sets: setsPts, ex: exPts, effort: effPts, records: prPts, extra: xPts }, prs, hardDone, hardPlan, extra, exDone, exPlan: planEx.length });
 }
 function brainPrDays() {
-brainCacheOk();
-const C = BRAIN_CACHE.day;
-if (C.prDays) return C.prDays;
-const bias = bBias(),
-out = {};
+brainCacheOk(); const C = BRAIN_CACHE.day; if (C.prDays) return C.prDays;
+const bias = bBias(), out = {};
 Object.keys((typeof S !== "undefined" && S && S.byEx) || {}).forEach(id => {
-const ex = getEx(id);
-if (!ex || ex.eq === "bw") return;
-const h = histFor(id);
-let maxE = 0,
-n = 0;
-const rb = {},
-days = new Set();
+const ex = getEx(id); if (!ex || ex.eq === "bw") return;
+const h = histFor(id); let maxE = 0, n = 0; const rb = {}, days = new Set();
 h.forEach(x => {
-if (
-n >= BRAIN.learning &&
-x.sets.some(st => {
-const e = brainSetE1(st, bias).e1;
-return (e && e > maxE + 0.01) || (rb[st.kg] != null && st.reps > rb[st.kg]);
-})
-)
-days.add(x.d);
-x.sets.forEach(st => {
-const e = brainSetE1(st, bias).e1;
-if (e) maxE = Math.max(maxE, e);
-rb[st.kg] = Math.max(rb[st.kg] || 0, st.reps);
-});
-n++;
+if (n >= BRAIN.learning && x.sets.some(st => { const e = brainSetE1(st, bias).e1; return (e && e > maxE + 0.01) || (rb[st.kg] != null && st.reps > rb[st.kg]); })) days.add(x.d);
+x.sets.forEach(st => { const e = brainSetE1(st, bias).e1; if (e) maxE = Math.max(maxE, e); rb[st.kg] = Math.max(rb[st.kg] || 0, st.reps); }); n++;
 });
 out[id] = days;
 });
 return (C.prDays = out);
 }
-const BRAIN_DROPS_MAX = 3; // drops after one set (Nit: 35 > 27.5 > 22.5 > 17.5)
+const BRAIN_DROPS_MAX = 3;   // drops after one set (Nit: 35 > 27.5 > 22.5 > 17.5)
 function brainDropPlan(sess) {
-brainCacheOk();
-const C = BRAIN_CACHE.day,
-k0 = "dp:" + sess.id + ":" + (sess.items || []).map(x => x.ex).join(",");
-if (C[k0]) return C[k0];
-const D = brainDay(sess.d),
-ph = brainPhase(sess.d),
-weak = brainProfile().weak || [],
-hold = brainProfile().hold || [];
+brainCacheOk(); const C = BRAIN_CACHE.day, k0 = "dp:" + sess.id + ":" + (sess.items || []).map(x => x.ex).join(","); if (C[k0]) return C[k0];
+const D = brainDay(sess.d), ph = brainPhase(sess.d), weak = brainProfile().weak || [], hold = brainProfile().hold || [];
 let out = [];
-if (!D.deload && !D.ramp && !D.flag.on && ph.mode !== "cut") {
-const ok = (sess.items || [])
-.map((it, i) => {
-const ex = getEx(it.ex);
-if (!ex || it.light) return null;
-const r = it.r || ex.r,
-band = bandOf(r[0], r[1]);
-if (band === "HEAVY" || !["machine", "cable", "db"].includes(ex.eq) || ex.m === "Neck" || hold.includes(ex.m) || ex.t) return null; // T39.1, T44.5
-if (!brainHist(it.ex, sess.id).length) return null; // the very first time you do it, find the weight first (T31)
+if (!D.deload && !D.ramp && !D.flag.on && ph.mode !== "cut") {   // T44.4: never on a cut, a deload, a comeback or a bad day
+const ok = (sess.items || []).map((it, i) => {
+const ex = getEx(it.ex); if (!ex || it.light) return null;
+const r = it.r || ex.r, band = bandOf(r[0], r[1]);
+if (band === "HEAVY" || !["machine", "cable", "db"].includes(ex.eq) || ex.m === "Neck" || hold.includes(ex.m) || ex.t) return null;   // T39.1, T44.5
+if (!brainHist(it.ex, sess.id).length) return null;   // the very first time you do it, find the weight first (T31)
 return { i, pri: weak.includes(ex.m) ? 0 : 1 };
-})
-.filter(Boolean);
-out = ok
-.filter(x => x.pri === 0)
-.concat(ok.filter(x => x.pri === 1))
-.slice(0, 3)
-.map(x => x.i)
-.sort((a, b) => a - b); // T44.3, T44.5: weak points first, 3 at most
+}).filter(Boolean);
+out = ok.filter(x => x.pri === 0).concat(ok.filter(x => x.pri === 1)).slice(0, 3).map(x => x.i).sort((a, b) => a - b);   // T44.3, T44.5: weak points first, 3 at most
 }
 return (C[k0] = out);
 }
@@ -3679,34 +1744,12 @@ const brainStreakNeed = () => Math.max(1, brainProfile().trainDays - 1);
 const BRAIN_MIN = { HEAVY: 3.5, MAIN: 2.5, SMALL: 1.75 };
 function brainTrump(items, minutes, weak) {
 const W = weak || ["Quads", "Hamstrings", "Calves", "Biceps", "Triceps"];
-const info = it => {
-const ex = getEx(it.ex) || { m: "", r: [8, 12] },
-r = it.r || ex.r;
-return { m: ex.m, band: bandOf(r[0], r[1]) };
-};
-const ranked = items
-.map(it => {
-const f = info(it);
-return { it, f, s: (W.includes(f.m) ? 2 : 1) / BRAIN_MIN[f.band] };
-})
-.sort((a, b) => b.s - a.s);
+const info = it => { const ex = getEx(it.ex) || { m: "", r: [8, 12] }, r = it.r || ex.r; return { m: ex.m, band: bandOf(r[0], r[1]) }; };
+const ranked = items.map(it => { const f = info(it); return { it, f, s: (W.includes(f.m) ? 2 : 1) / BRAIN_MIN[f.band] }; }).sort((a, b) => b.s - a.s);
 const first = ranked.find(x => x.f.band === "HEAVY" && W.includes(x.f.m)) || ranked.find(x => x.f.band === "HEAVY") || ranked[0];
-const out = [];
-let t = 3 + 1.5; // back fix 3 min, one warm-up
-const add = (x, sets) => {
-const cost = sets * BRAIN_MIN[x.f.band] * (out.length % 2 ? 0.6 : 1) + 1;
-if (t + cost > minutes) return;
-t += cost;
-out.push(
-Object.assign({}, x.it, {
-sets,
-n: sets,
-ss: out.length ? "T" + Math.ceil(out.length / 2) : undefined,
-trump: 1,
-last: out.length ? "drop" : undefined,
-})
-);
-};
+const out = []; let t = 3 + 1.5;   // back fix 3 min, one warm-up
+const add = (x, sets) => { const cost = sets * BRAIN_MIN[x.f.band] * (out.length % 2 ? .6 : 1) + 1; if (t + cost > minutes) return; t += cost;
+out.push(Object.assign({}, x.it, { sets, n: sets, ss: out.length ? "T" + Math.ceil(out.length / 2) : undefined, trump: 1, last: out.length ? "drop" : undefined })); };
 if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
@@ -8222,859 +6265,146 @@ n4steps: graphPage("Steps", "n4-k-steps", "steps", { rk: ["W", "M", "6M", "Y"] }
 n4sleep: graphPage("Sleep", "n4-k-sleep", "", { rk: ["W", "M", "6M", "Y"] }),
 };
 const TODAY = today();
-const dayRecords = {
-"2026-10-01": {
-f: 0.811,
-s: 14,
-x: [5, 2, 2, 2, 2, 1],
-t: "c",
-k: 525,
-kt: 1390,
-st: 7786,
-di: 5.68,
-el: 25,
-h: 7,
-m: 38,
-n: "Chest + Arms A",
-},
-"2026-10-02": {
-f: 0.772,
-s: 14,
-x: [4, 3, 2, 2, 2, 1],
-t: "b",
-k: 485,
-kt: 1326,
-st: 2488,
-di: 1.82,
-el: 20,
-h: 7,
-m: 51,
-n: "Back + Shoulders A",
-},
-"2026-10-03": { f: 0.832, s: 14, x: [4, 3, 2, 2, 2, 1], t: "l", k: 543, kt: 1352, st: 6170, di: 4.5, el: 38, h: 7, m: 64, n: "Legs A" },
-"2026-10-04": { f: 0.12, s: 0, x: [], t: "", k: 222, kt: 1049, st: 2690, di: 1.96, el: 13, h: 0 },
-"2026-10-05": { f: 0.188, s: 0, x: [], t: "", k: 125, kt: 978, st: 3222, di: 2.35, el: 15, h: 0 },
-"2026-10-06": {
-f: 0.763,
-s: 14,
-x: [5, 2, 2, 2, 2, 1],
-t: "c",
-k: 476,
-kt: 1343,
-st: 8027,
-di: 5.86,
-el: 28,
-h: 7,
-m: 40,
-n: "Chest + Arms B",
-},
-"2026-10-07": {
-f: 0.85,
-s: 14,
-x: [3, 3, 3, 2, 2, 1],
-t: "b",
-k: 394,
-kt: 1291,
-st: 3115,
-di: 2.27,
-el: 6,
-h: 7,
-m: 53,
-n: "Back + Shoulders B",
-},
-"2026-10-08": { f: 0.835, s: 13, x: [3, 2, 2, 2, 2, 2], t: "l", k: 520, kt: 1328, st: 7823, di: 5.71, el: 8, h: 7, m: 66, n: "Legs B" },
-"2026-10-09": { f: 0.318, s: 0, x: [], t: "", k: 223, kt: 1017, st: 4971, di: 3.63, el: 30, h: 0 },
-"2026-10-10": {
-f: 0.871,
-s: 14,
-x: [4, 4, 2, 2, 1, 1],
-t: "c",
-k: 470,
-kt: 1362,
-st: 6819,
-di: 4.98,
-el: 38,
-h: 7,
-m: 42,
-n: "Chest + Arms A",
-},
-"2026-10-11": { f: 0.153, s: 0, x: [], t: "", k: 252, kt: 1053, st: 1920, di: 1.4, el: 35, h: 0 },
-"2026-10-12": { f: 0.283, s: 0, x: [], t: "", k: 265, kt: 1098, st: 4781, di: 3.49, el: 33, h: 0 },
-"2026-10-13": {
-f: 0.812,
-s: 14,
-x: [4, 3, 2, 2, 2, 1],
-t: "b",
-k: 528,
-kt: 1311,
-st: 5550,
-di: 4.05,
-el: 8,
-h: 7,
-m: 55,
-n: "Back + Shoulders A",
-},
-"2026-10-14": { f: 0.871, s: 14, x: [4, 3, 3, 2, 1, 1], t: "l", k: 456, kt: 1281, st: 7836, di: 5.72, el: 26, h: 7, m: 68, n: "Legs A" },
-"2026-10-15": {
-f: 0.858,
-s: 14,
-x: [3, 3, 3, 2, 2, 1],
-t: "c",
-k: 469,
-kt: 1263,
-st: 5558,
-di: 4.06,
-el: 19,
-h: 7,
-m: 44,
-n: "Chest + Arms B",
-},
-"2026-10-16": { f: 0.167, s: 0, x: [], t: "", k: 205, kt: 1050, st: 4476, di: 3.27, el: 35, h: 0 },
-"2026-10-17": {
-f: 0.776,
-s: 14,
-x: [4, 3, 2, 2, 2, 1],
-t: "b",
-k: 500,
-kt: 1284,
-st: 5520,
-di: 4.03,
-el: 36,
-h: 7,
-m: 57,
-n: "Back + Shoulders B",
-},
-"2026-10-18": { f: 0.125, s: 0, x: [], t: "", k: 121, kt: 950, st: 4999, di: 3.65, el: 16, h: 0 },
-"2026-10-19": { f: 0.274, s: 0, x: [], t: "", k: 250, kt: 1058, st: 2340, di: 1.71, el: 14, h: 0 },
-"2026-10-20": { f: 0.746, s: 13, x: [3, 2, 2, 2, 2, 2], t: "l", k: 399, kt: 1234, st: 4642, di: 3.39, el: 20, h: 7, m: 70, n: "Legs B" },
-"2026-10-21": {
-f: 0.814,
-s: 14,
-x: [3, 3, 3, 2, 2, 1],
-t: "c",
-k: 553,
-kt: 1425,
-st: 7332,
-di: 5.35,
-el: 6,
-h: 7,
-m: 46,
-n: "Chest + Arms A",
-},
-"2026-10-22": {
-f: 0.816,
-s: 14,
-x: [3, 3, 2, 2, 2, 2],
-t: "b",
-k: 443,
-kt: 1266,
-st: 5417,
-di: 3.95,
-el: 21,
-h: 7,
-m: 59,
-n: "Back + Shoulders A",
-},
-"2026-10-23": { f: 0.211, s: 0, x: [], t: "", k: 171, kt: 972, st: 5440, di: 3.97, el: 32, h: 0 },
-"2026-10-24": { f: 0.305, s: 0, x: [], t: "", k: 156, kt: 960, st: 4483, di: 3.27, el: 17, h: 0 },
-"2026-10-25": { f: 0.302, s: 0, x: [], t: "", k: 178, kt: 1075, st: 1554, di: 1.13, el: 24, h: 0 },
-"2026-10-26": { f: 0.156, s: 0, x: [], t: "", k: 238, kt: 1023, st: 1570, di: 1.15, el: 18, h: 0 },
-"2026-10-27": { f: 0.829, s: 14, x: [4, 3, 3, 2, 1, 1], t: "l", k: 529, kt: 1373, st: 5356, di: 3.91, el: 12, h: 7, m: 72, n: "Legs A" },
-"2026-10-28": { f: 0.125, s: 0, x: [], t: "", k: 181, kt: 1042, st: 4141, di: 3.02, el: 10, h: 0 },
-"2026-10-29": {
-f: 0.782,
-s: 14,
-x: [5, 3, 3, 1, 1, 1],
-t: "c",
-k: 518,
-kt: 1359,
-st: 6719,
-di: 4.9,
-el: 34,
-h: 7,
-m: 48,
-n: "Chest + Arms B",
-},
-"2026-10-30": { f: 0.245, s: 0, x: [], t: "", k: 223, kt: 1117, st: 3651, di: 2.67, el: 13, h: 0 },
-"2026-10-31": { f: 0.21, s: 0, x: [], t: "", k: 181, kt: 1003, st: 1876, di: 1.37, el: 35, h: 0 },
-"2026-11-01": {
-f: 0.831,
-s: 14,
-x: [4, 4, 2, 2, 1, 1],
-t: "b",
-k: 444,
-kt: 1317,
-st: 6046,
-di: 4.41,
-el: 21,
-h: 7,
-m: 61,
-n: "Back + Shoulders B",
-},
-"2026-11-02": { f: 0.224, s: 0, x: [], t: "", k: 110, kt: 978, st: 1733, di: 1.27, el: 4, h: 0 },
-"2026-11-03": {
-f: 0.789,
-s: 15,
-x: [4, 3, 2, 2, 2, 1, 1],
-t: "l",
-k: 497,
-kt: 1294,
-st: 4577,
-di: 3.34,
-el: 18,
-h: 7,
-m: 74,
-n: "Legs B",
-},
-"2026-11-04": {
-f: 0.76,
-s: 13,
-x: [4, 2, 2, 2, 2, 1],
-t: "c",
-k: 405,
-kt: 1256,
-st: 6264,
-di: 4.57,
-el: 19,
-h: 7,
-m: 50,
-n: "Chest + Arms A",
-},
-"2026-11-05": {
-f: 0.846,
-s: 14,
-x: [4, 3, 2, 2, 2, 1],
-t: "b",
-k: 500,
-kt: 1355,
-st: 5821,
-di: 4.25,
-el: 8,
-h: 7,
-m: 63,
-n: "Back + Shoulders A",
-},
-"2026-11-06": { f: 0.863, s: 14, x: [3, 3, 2, 2, 2, 2], t: "l", k: 538, kt: 1389, st: 4030, di: 2.94, el: 25, h: 7, m: 39, n: "Legs A" },
-"2026-11-07": { f: 0.316, s: 0, x: [], t: "", k: 254, kt: 1054, st: 4654, di: 3.4, el: 4, h: 0 },
-"2026-11-08": {
-f: 0.855,
-s: 15,
-x: [4, 3, 2, 2, 2, 1, 1],
-t: "c",
-k: 397,
-kt: 1279,
-st: 3673,
-di: 2.68,
-el: 5,
-h: 7,
-m: 52,
-n: "Chest + Arms B",
-},
-"2026-11-09": {
-f: 0.862,
-s: 14,
-x: [4, 3, 2, 2, 2, 1],
-t: "b",
-k: 526,
-kt: 1331,
-st: 5803,
-di: 4.24,
-el: 27,
-h: 7,
-m: 65,
-n: "Back + Shoulders B",
-},
-"2026-11-10": { f: 0.85, s: 14, x: [4, 3, 3, 2, 1, 1], t: "l", k: 480, kt: 1284, st: 8218, di: 6, el: 22, h: 7, m: 41, n: "Legs B" },
-"2026-11-11": {
-f: 0.787,
-s: 14,
-x: [3, 3, 3, 2, 2, 1],
-t: "c",
-k: 528,
-kt: 1370,
-st: 8045,
-di: 5.87,
-el: 10,
-h: 7,
-m: 54,
-n: "Chest + Arms A",
-},
-"2026-11-12": {
-f: 0.816,
-s: 16,
-x: [3, 3, 2, 2, 2, 2, 2],
-t: "b",
-k: 490,
-kt: 1344,
-st: 7307,
-di: 5.33,
-el: 18,
-h: 7,
-m: 67,
-n: "Back + Shoulders A",
-},
-"2026-11-13": { f: 0.8, s: 16, x: [4, 3, 2, 2, 2, 2, 1], t: "l", k: 472, kt: 1262, st: 5314, di: 3.88, el: 24, h: 7, m: 43, n: "Legs A" },
-"2026-11-14": { f: 0.148, s: 0, x: [], t: "", k: 189, kt: 1008, st: 2241, di: 1.64, el: 14, h: 0 },
-"2026-11-15": {
-f: 0.882,
-s: 16,
-x: [4, 3, 2, 2, 2, 2, 1],
-t: "c",
-k: 553,
-kt: 1452,
-st: 7801,
-di: 5.69,
-el: 30,
-h: 7,
-m: 56,
-n: "Chest + Arms B",
-},
-"2026-11-16": {
-f: 0.78,
-s: 13,
-x: [3, 3, 2, 2, 2, 1],
-t: "b",
-k: 443,
-kt: 1285,
-st: 2643,
-di: 1.93,
-el: 31,
-h: 7,
-m: 69,
-n: "Back + Shoulders B",
-},
-"2026-11-17": {
-f: 0.849,
-s: 16,
-x: [5, 4, 3, 1, 1, 1, 1],
-t: "l",
-k: 560,
-kt: 1416,
-st: 2864,
-di: 2.09,
-el: 24,
-h: 7,
-m: 45,
-n: "Legs B",
-},
-"2026-11-18": { f: 0.211, s: 0, x: [], t: "", k: 134, kt: 1034, st: 4182, di: 3.05, el: 17, h: 0 },
-"2026-11-19": {
-f: 0.792,
-s: 16,
-x: [4, 4, 2, 2, 2, 1, 1],
-t: "c",
-k: 483,
-kt: 1298,
-st: 5351,
-di: 3.91,
-el: 15,
-h: 7,
-m: 58,
-n: "Chest + Arms A",
-},
-"2026-11-20": { f: 0.258, s: 0, x: [], t: "", k: 166, kt: 1012, st: 3925, di: 2.87, el: 12, h: 0 },
-"2026-11-21": {
-f: 0.778,
-s: 12,
-x: [6, 2, 2, 1, 1],
-t: "b",
-k: 475,
-kt: 1275,
-st: 8118,
-di: 5.93,
-el: 35,
-h: 7,
-m: 71,
-n: "Back + Shoulders A",
-},
-"2026-11-22": {
-f: 0.828,
-s: 15,
-x: [3, 3, 3, 2, 2, 1, 1],
-t: "l",
-k: 518,
-kt: 1405,
-st: 7368,
-di: 5.38,
-el: 18,
-h: 7,
-m: 47,
-n: "Legs A",
-},
-"2026-11-23": {
-f: 0.81,
-s: 14,
-x: [4, 3, 3, 2, 1, 1],
-t: "c",
-k: 448,
-kt: 1280,
-st: 2803,
-di: 2.05,
-el: 37,
-h: 7,
-m: 60,
-n: "Chest + Arms B",
-},
-"2026-11-24": {
-f: 0.838,
-s: 14,
-x: [3, 3, 3, 2, 2, 1],
-t: "b",
-k: 523,
-kt: 1389,
-st: 5638,
-di: 4.12,
-el: 31,
-h: 7,
-m: 73,
-n: "Back + Shoulders B",
-},
-"2026-11-25": {
-f: 0.852,
-s: 15,
-x: [7, 3, 1, 1, 1, 1, 1],
-t: "l",
-k: 531,
-kt: 1384,
-st: 3270,
-di: 2.39,
-el: 22,
-h: 7,
-m: 49,
-n: "Legs B",
-},
-"2026-11-26": {
-f: 0.815,
-s: 15,
-x: [3, 3, 2, 2, 2, 2, 1],
-t: "c",
-k: 394,
-kt: 1215,
-st: 8398,
-di: 6.13,
-el: 34,
-h: 7,
-m: 62,
-n: "Chest + Arms A",
-},
-"2026-11-27": {
-f: 0.826,
-s: 12,
-x: [4, 3, 3, 1, 1],
-t: "b",
-k: 468,
-kt: 1269,
-st: 7581,
-di: 5.53,
-el: 11,
-h: 7,
-m: 38,
-n: "Back + Shoulders A",
-},
-"2026-11-28": { f: 0.215, s: 0, x: [], t: "", k: 144, kt: 956, st: 5958, di: 4.35, el: 34, h: 0 },
-"2026-11-29": { f: 0.129, s: 0, x: [], t: "", k: 183, kt: 1015, st: 4488, di: 3.28, el: 21, h: 0 },
-"2026-11-30": { f: 0.198, s: 0, x: [], t: "", k: 192, kt: 990, st: 6474, di: 4.73, el: 11, h: 0 },
-"2026-12-01": { f: 0.172, s: 0, x: [], t: "", k: 278, kt: 1135, st: 1766, di: 1.29, el: 27, h: 0 },
-"2026-12-02": { f: 0.713, s: 9, x: [5, 2, 1, 1], t: "l", k: 558, kt: 1371, st: 7461, di: 5.45, el: 24, h: 7, m: 51, n: "Legs A" },
-"2026-12-03": {
-f: 0.767,
-s: 12,
-x: [4, 3, 3, 1, 1],
-t: "c",
-k: 516,
-kt: 1345,
-st: 5510,
-di: 4.02,
-el: 28,
-h: 7,
-m: 64,
-n: "Chest + Arms B",
-},
-"2026-12-04": {
-f: 0.889,
-s: 16,
-x: [3, 3, 3, 2, 2, 2, 1],
-t: "b",
-k: 433,
-kt: 1313,
-st: 3896,
-di: 2.84,
-el: 16,
-h: 7,
-m: 40,
-n: "Back + Shoulders B",
-},
-"2026-12-05": { f: 0.287, s: 0, x: [], t: "", k: 178, kt: 1024, st: 2398, di: 1.75, el: 6, h: 0 },
-"2026-12-06": { f: 0.859, s: 14, x: [4, 3, 2, 2, 2, 1], t: "l", k: 481, kt: 1355, st: 7749, di: 5.66, el: 22, h: 7, m: 53, n: "Legs B" },
-"2026-12-07": { f: 0.78, s: 16, x: [4, 3, 3, 3, 3], t: "l", k: 444, kt: 1319, st: 4948, di: 3.61, el: 4, h: 7, m: 64, n: "Legs A" },
-"2026-12-08": { f: 0.85, s: 18, x: [4, 4, 3, 4, 3], t: "p", k: 393, kt: 1276, st: 2748, di: 2.01, el: 13, h: 7, m: 58, n: "Push A" },
-"2026-12-09": { f: 0.91, s: 20, x: [4, 4, 4, 3, 3, 2], t: "u", k: 465, kt: 1363, st: 4012, di: 2.93, el: 15, h: 7, m: 61, n: "Pull A" },
-"2026-12-10": { f: 0.72, s: 15, x: [4, 3, 3, 2, 3], t: "l", k: 469, kt: 1318, st: 8736, di: 6.38, el: 4, h: 7, m: 55, n: "Legs B" },
-"2026-12-11": { f: 0.86, s: 19, x: [4, 4, 3, 5, 3], t: "p", k: 483, kt: 1350, st: 3238, di: 2.36, el: 34, h: 7, m: 60, n: "Push B" },
-"2026-12-12": { f: 0.88, s: 17, x: [5, 3, 3, 3, 3], t: "l", k: 486, kt: 1312, st: 4218, di: 3.13, el: 24, h: 7, m: 62, n: "Legs C" },
-};
-const demoWeights = {
-"2026-01-01": 61.5,
-"2026-01-02": 61.5,
-"2026-01-05": 61.7,
-"2026-01-06": 61.8,
-"2026-01-07": 61.4,
-"2026-01-08": 61.8,
-"2026-01-09": 61.6,
-"2026-01-10": 61.6,
-"2026-01-12": 61.8,
-"2026-01-14": 61.9,
-"2026-01-15": 61.6,
-"2026-01-17": 61.6,
-"2026-01-18": 61.8,
-"2026-01-19": 61.6,
-"2026-01-20": 61.6,
-"2026-01-21": 62,
-"2026-01-22": 61.9,
-"2026-01-23": 61.7,
-"2026-01-24": 61.9,
-"2026-01-26": 61.6,
-"2026-01-27": 61.9,
-"2026-01-29": 61.9,
-"2026-01-30": 61.7,
-"2026-01-31": 61.5,
-"2026-02-02": 61.6,
-"2026-02-04": 61.6,
-"2026-02-06": 61.3,
-"2026-02-08": 61.6,
-"2026-02-09": 61.3,
-"2026-02-10": 61.7,
-"2026-02-11": 61.7,
-"2026-02-12": 61.7,
-"2026-02-13": 61.5,
-"2026-02-14": 61.6,
-"2026-02-15": 61.8,
-"2026-02-17": 61.5,
-"2026-02-18": 61.5,
-"2026-02-19": 61.7,
-"2026-02-20": 61.5,
-"2026-02-21": 61.6,
-"2026-02-22": 61.7,
-"2026-02-24": 61.8,
-"2026-02-25": 62,
-"2026-02-26": 61.8,
-"2026-02-27": 61.7,
-"2026-02-28": 62.1,
-"2026-03-01": 62.1,
-"2026-03-02": 62.1,
-"2026-03-03": 62.1,
-"2026-03-04": 61.9,
-"2026-03-05": 62,
-"2026-03-06": 62.2,
-"2026-03-07": 62.1,
-"2026-03-09": 62.4,
-"2026-03-10": 62.2,
-"2026-03-12": 62.4,
-"2026-03-13": 62.2,
-"2026-03-15": 62.2,
-"2026-03-17": 62.4,
-"2026-03-18": 62.4,
-"2026-03-19": 62.5,
-"2026-03-20": 62.2,
-"2026-03-21": 62.1,
-"2026-03-22": 62.2,
-"2026-03-24": 62.4,
-"2026-03-25": 62.1,
-"2026-03-27": 62.2,
-"2026-03-28": 62.1,
-"2026-03-29": 61.9,
-"2026-03-30": 62,
-"2026-03-31": 62.2,
-"2026-04-01": 61.9,
-"2026-04-03": 62,
-"2026-04-04": 62.1,
-"2026-04-05": 62,
-"2026-04-06": 62,
-"2026-04-07": 62.2,
-"2026-04-08": 62.3,
-"2026-04-09": 62.3,
-"2026-04-10": 61.9,
-"2026-04-11": 61.9,
-"2026-04-12": 61.9,
-"2026-04-13": 62.3,
-"2026-04-14": 62,
-"2026-04-15": 62.4,
-"2026-04-16": 62,
-"2026-04-17": 62.1,
-"2026-04-18": 62.2,
-"2026-04-21": 62.5,
-"2026-04-22": 62.6,
-"2026-04-23": 62.6,
-"2026-04-24": 62.6,
-"2026-04-25": 62.7,
-"2026-04-26": 62.7,
-"2026-04-27": 62.8,
-"2026-04-30": 62.7,
-"2026-05-01": 62.8,
-"2026-05-02": 62.5,
-"2026-05-03": 62.8,
-"2026-05-04": 62.6,
-"2026-05-05": 62.9,
-"2026-05-06": 63,
-"2026-05-07": 62.9,
-"2026-05-08": 62.6,
-"2026-05-09": 62.9,
-"2026-05-10": 62.8,
-"2026-05-11": 62.9,
-"2026-05-12": 62.9,
-"2026-05-13": 62.9,
-"2026-05-14": 62.9,
-"2026-05-15": 62.6,
-"2026-05-16": 62.7,
-"2026-05-17": 63,
-"2026-05-19": 63,
-"2026-05-20": 63,
-"2026-05-21": 62.7,
-"2026-05-22": 62.8,
-"2026-05-23": 62.9,
-"2026-05-24": 62.9,
-"2026-05-27": 62.6,
-"2026-05-28": 62.7,
-"2026-05-29": 62.4,
-"2026-05-30": 62.4,
-"2026-05-31": 62.8,
-"2026-06-02": 62.7,
-"2026-06-05": 62.7,
-"2026-06-06": 62.6,
-"2026-06-07": 62.8,
-"2026-06-08": 62.6,
-"2026-06-09": 62.4,
-"2026-06-10": 62.7,
-"2026-06-14": 62.7,
-"2026-06-15": 62.8,
-"2026-06-16": 62.7,
-"2026-06-18": 63,
-"2026-06-19": 63,
-"2026-06-20": 63.1,
-"2026-06-21": 62.8,
-"2026-06-22": 63,
-"2026-06-23": 63.1,
-"2026-06-24": 63.3,
-"2026-06-25": 63.3,
-"2026-06-26": 63.3,
-"2026-06-27": 63,
-"2026-06-29": 63.3,
-"2026-06-30": 63.3,
-"2026-07-02": 63.2,
-"2026-07-03": 63.5,
-"2026-07-04": 63.2,
-"2026-07-05": 63.5,
-"2026-07-06": 63.6,
-"2026-07-07": 63.6,
-"2026-07-12": 63.5,
-"2026-07-13": 63.4,
-"2026-07-15": 63.2,
-"2026-07-16": 63.4,
-"2026-07-18": 63.4,
-"2026-07-19": 63.2,
-"2026-07-20": 63.1,
-"2026-07-21": 63.2,
-"2026-07-22": 63,
-"2026-07-24": 62.9,
-"2026-07-25": 62.9,
-"2026-07-26": 63,
-"2026-07-27": 63.1,
-"2026-07-28": 62.9,
-"2026-07-29": 63.1,
-"2026-07-30": 63.2,
-"2026-07-31": 62.9,
-"2026-08-01": 63.1,
-"2026-08-02": 63.2,
-"2026-08-03": 63,
-"2026-08-04": 63.4,
-"2026-08-05": 63.2,
-"2026-08-07": 63,
-"2026-08-08": 63.5,
-"2026-08-09": 63.2,
-"2026-08-10": 63.3,
-"2026-08-11": 63.3,
-"2026-08-13": 63.2,
-"2026-08-15": 63.4,
-"2026-08-16": 63.7,
-"2026-08-17": 63.4,
-"2026-08-19": 63.7,
-"2026-08-21": 63.5,
-"2026-08-23": 63.8,
-"2026-08-24": 63.9,
-"2026-08-25": 63.7,
-"2026-08-26": 64,
-"2026-08-27": 64,
-"2026-08-28": 64.1,
-"2026-08-29": 64,
-"2026-08-30": 63.9,
-"2026-09-01": 64.1,
-"2026-09-02": 64.1,
-"2026-09-03": 63.9,
-"2026-09-04": 63.7,
-"2026-09-07": 63.8,
-"2026-09-08": 63.7,
-"2026-09-10": 64,
-"2026-09-11": 63.7,
-"2026-09-12": 63.9,
-"2026-09-13": 63.9,
-"2026-09-14": 63.6,
-"2026-09-15": 63.7,
-"2026-09-16": 63.8,
-"2026-09-17": 63.8,
-"2026-09-18": 63.9,
-"2026-09-20": 63.6,
-"2026-09-21": 63.6,
-"2026-09-22": 63.5,
-"2026-09-24": 63.7,
-"2026-09-25": 63.8,
-"2026-09-26": 63.7,
-"2026-09-27": 63.6,
-"2026-09-29": 63.8,
-"2026-09-30": 63.5,
-"2026-10-01": 63.6,
-"2026-10-02": 63.8,
-"2026-10-03": 64,
-"2026-10-04": 64,
-"2026-10-05": 63.6,
-"2026-10-07": 63.9,
-"2026-10-08": 64,
-"2026-10-09": 63.9,
-"2026-10-10": 64,
-"2026-10-12": 64.1,
-"2026-10-13": 64,
-"2026-10-14": 64.1,
-"2026-10-15": 64.4,
-"2026-10-16": 64.1,
-"2026-10-17": 64.1,
-"2026-10-18": 64.4,
-"2026-10-19": 64.3,
-"2026-10-21": 64.2,
-"2026-10-22": 64.3,
-"2026-10-23": 64.4,
-"2026-10-24": 64.5,
-"2026-10-25": 64.6,
-"2026-10-26": 64.2,
-"2026-10-28": 64.5,
-"2026-10-29": 64.6,
-"2026-10-31": 64.2,
-"2026-11-01": 64.4,
-"2026-11-02": 64.5,
-"2026-11-03": 64.5,
-"2026-11-04": 64.6,
-"2026-11-05": 64.2,
-"2026-11-06": 64.4,
-"2026-11-08": 64.5,
-"2026-11-09": 64.3,
-"2026-11-10": 64.2,
-"2026-11-11": 64.4,
-"2026-11-12": 64.3,
-"2026-11-13": 64.5,
-"2026-11-14": 64.6,
-"2026-11-15": 64.5,
-"2026-11-16": 64.4,
-"2026-11-17": 64.5,
-"2026-11-18": 64.5,
-"2026-11-19": 64.8,
-"2026-11-20": 64.9,
-"2026-11-21": 64.8,
-"2026-11-25": 64.7,
-"2026-11-26": 64.8,
-"2026-11-27": 65,
-"2026-11-30": 65.1,
-"2026-12-01": 65,
-"2026-12-02": 65.1,
-"2026-12-03": 65,
-"2026-12-04": 65,
-"2026-12-05": 65.2,
-"2026-12-06": 65.1,
-"2026-12-07": 65,
-"2026-12-08": 65.2,
-"2026-12-09": 65.1,
-"2026-12-10": 65.2,
-"2026-12-11": 65.4,
-"2026-12-12": 65.3,
-};
+const dayRecords = {"2026-10-01":{"f":0.811,"s":14,"x":[5,2,2,2,2,1],"t":"c","k":525,"kt":1390,"st":7786,"di":5.68,"el":25,"h":7,"m":38,"n":"Chest + Arms A"},
+"2026-10-02":{"f":0.772,"s":14,"x":[4,3,2,2,2,1],"t":"b","k":485,"kt":1326,"st":2488,"di":1.82,"el":20,"h":7,"m":51,"n":"Back + Shoulders A"},
+"2026-10-03":{"f":0.832,"s":14,"x":[4,3,2,2,2,1],"t":"l","k":543,"kt":1352,"st":6170,"di":4.5,"el":38,"h":7,"m":64,"n":"Legs A"},
+"2026-10-04":{"f":0.12,"s":0,"x":[],"t":"","k":222,"kt":1049,"st":2690,"di":1.96,"el":13,"h":0},
+"2026-10-05":{"f":0.188,"s":0,"x":[],"t":"","k":125,"kt":978,"st":3222,"di":2.35,"el":15,"h":0},
+"2026-10-06":{"f":0.763,"s":14,"x":[5,2,2,2,2,1],"t":"c","k":476,"kt":1343,"st":8027,"di":5.86,"el":28,"h":7,"m":40,"n":"Chest + Arms B"},
+"2026-10-07":{"f":0.85,"s":14,"x":[3,3,3,2,2,1],"t":"b","k":394,"kt":1291,"st":3115,"di":2.27,"el":6,"h":7,"m":53,"n":"Back + Shoulders B"},
+"2026-10-08":{"f":0.835,"s":13,"x":[3,2,2,2,2,2],"t":"l","k":520,"kt":1328,"st":7823,"di":5.71,"el":8,"h":7,"m":66,"n":"Legs B"},
+"2026-10-09":{"f":0.318,"s":0,"x":[],"t":"","k":223,"kt":1017,"st":4971,"di":3.63,"el":30,"h":0},
+"2026-10-10":{"f":0.871,"s":14,"x":[4,4,2,2,1,1],"t":"c","k":470,"kt":1362,"st":6819,"di":4.98,"el":38,"h":7,"m":42,"n":"Chest + Arms A"},
+"2026-10-11":{"f":0.153,"s":0,"x":[],"t":"","k":252,"kt":1053,"st":1920,"di":1.4,"el":35,"h":0},
+"2026-10-12":{"f":0.283,"s":0,"x":[],"t":"","k":265,"kt":1098,"st":4781,"di":3.49,"el":33,"h":0},
+"2026-10-13":{"f":0.812,"s":14,"x":[4,3,2,2,2,1],"t":"b","k":528,"kt":1311,"st":5550,"di":4.05,"el":8,"h":7,"m":55,"n":"Back + Shoulders A"},
+"2026-10-14":{"f":0.871,"s":14,"x":[4,3,3,2,1,1],"t":"l","k":456,"kt":1281,"st":7836,"di":5.72,"el":26,"h":7,"m":68,"n":"Legs A"},
+"2026-10-15":{"f":0.858,"s":14,"x":[3,3,3,2,2,1],"t":"c","k":469,"kt":1263,"st":5558,"di":4.06,"el":19,"h":7,"m":44,"n":"Chest + Arms B"},
+"2026-10-16":{"f":0.167,"s":0,"x":[],"t":"","k":205,"kt":1050,"st":4476,"di":3.27,"el":35,"h":0},
+"2026-10-17":{"f":0.776,"s":14,"x":[4,3,2,2,2,1],"t":"b","k":500,"kt":1284,"st":5520,"di":4.03,"el":36,"h":7,"m":57,"n":"Back + Shoulders B"},
+"2026-10-18":{"f":0.125,"s":0,"x":[],"t":"","k":121,"kt":950,"st":4999,"di":3.65,"el":16,"h":0},
+"2026-10-19":{"f":0.274,"s":0,"x":[],"t":"","k":250,"kt":1058,"st":2340,"di":1.71,"el":14,"h":0},
+"2026-10-20":{"f":0.746,"s":13,"x":[3,2,2,2,2,2],"t":"l","k":399,"kt":1234,"st":4642,"di":3.39,"el":20,"h":7,"m":70,"n":"Legs B"},
+"2026-10-21":{"f":0.814,"s":14,"x":[3,3,3,2,2,1],"t":"c","k":553,"kt":1425,"st":7332,"di":5.35,"el":6,"h":7,"m":46,"n":"Chest + Arms A"},
+"2026-10-22":{"f":0.816,"s":14,"x":[3,3,2,2,2,2],"t":"b","k":443,"kt":1266,"st":5417,"di":3.95,"el":21,"h":7,"m":59,"n":"Back + Shoulders A"},
+"2026-10-23":{"f":0.211,"s":0,"x":[],"t":"","k":171,"kt":972,"st":5440,"di":3.97,"el":32,"h":0},
+"2026-10-24":{"f":0.305,"s":0,"x":[],"t":"","k":156,"kt":960,"st":4483,"di":3.27,"el":17,"h":0},
+"2026-10-25":{"f":0.302,"s":0,"x":[],"t":"","k":178,"kt":1075,"st":1554,"di":1.13,"el":24,"h":0},
+"2026-10-26":{"f":0.156,"s":0,"x":[],"t":"","k":238,"kt":1023,"st":1570,"di":1.15,"el":18,"h":0},
+"2026-10-27":{"f":0.829,"s":14,"x":[4,3,3,2,1,1],"t":"l","k":529,"kt":1373,"st":5356,"di":3.91,"el":12,"h":7,"m":72,"n":"Legs A"},
+"2026-10-28":{"f":0.125,"s":0,"x":[],"t":"","k":181,"kt":1042,"st":4141,"di":3.02,"el":10,"h":0},
+"2026-10-29":{"f":0.782,"s":14,"x":[5,3,3,1,1,1],"t":"c","k":518,"kt":1359,"st":6719,"di":4.9,"el":34,"h":7,"m":48,"n":"Chest + Arms B"},
+"2026-10-30":{"f":0.245,"s":0,"x":[],"t":"","k":223,"kt":1117,"st":3651,"di":2.67,"el":13,"h":0},
+"2026-10-31":{"f":0.21,"s":0,"x":[],"t":"","k":181,"kt":1003,"st":1876,"di":1.37,"el":35,"h":0},
+"2026-11-01":{"f":0.831,"s":14,"x":[4,4,2,2,1,1],"t":"b","k":444,"kt":1317,"st":6046,"di":4.41,"el":21,"h":7,"m":61,"n":"Back + Shoulders B"},
+"2026-11-02":{"f":0.224,"s":0,"x":[],"t":"","k":110,"kt":978,"st":1733,"di":1.27,"el":4,"h":0},
+"2026-11-03":{"f":0.789,"s":15,"x":[4,3,2,2,2,1,1],"t":"l","k":497,"kt":1294,"st":4577,"di":3.34,"el":18,"h":7,"m":74,"n":"Legs B"},
+"2026-11-04":{"f":0.76,"s":13,"x":[4,2,2,2,2,1],"t":"c","k":405,"kt":1256,"st":6264,"di":4.57,"el":19,"h":7,"m":50,"n":"Chest + Arms A"},
+"2026-11-05":{"f":0.846,"s":14,"x":[4,3,2,2,2,1],"t":"b","k":500,"kt":1355,"st":5821,"di":4.25,"el":8,"h":7,"m":63,"n":"Back + Shoulders A"},
+"2026-11-06":{"f":0.863,"s":14,"x":[3,3,2,2,2,2],"t":"l","k":538,"kt":1389,"st":4030,"di":2.94,"el":25,"h":7,"m":39,"n":"Legs A"},
+"2026-11-07":{"f":0.316,"s":0,"x":[],"t":"","k":254,"kt":1054,"st":4654,"di":3.4,"el":4,"h":0},
+"2026-11-08":{"f":0.855,"s":15,"x":[4,3,2,2,2,1,1],"t":"c","k":397,"kt":1279,"st":3673,"di":2.68,"el":5,"h":7,"m":52,"n":"Chest + Arms B"},
+"2026-11-09":{"f":0.862,"s":14,"x":[4,3,2,2,2,1],"t":"b","k":526,"kt":1331,"st":5803,"di":4.24,"el":27,"h":7,"m":65,"n":"Back + Shoulders B"},
+"2026-11-10":{"f":0.85,"s":14,"x":[4,3,3,2,1,1],"t":"l","k":480,"kt":1284,"st":8218,"di":6,"el":22,"h":7,"m":41,"n":"Legs B"},
+"2026-11-11":{"f":0.787,"s":14,"x":[3,3,3,2,2,1],"t":"c","k":528,"kt":1370,"st":8045,"di":5.87,"el":10,"h":7,"m":54,"n":"Chest + Arms A"},
+"2026-11-12":{"f":0.816,"s":16,"x":[3,3,2,2,2,2,2],"t":"b","k":490,"kt":1344,"st":7307,"di":5.33,"el":18,"h":7,"m":67,"n":"Back + Shoulders A"},
+"2026-11-13":{"f":0.8,"s":16,"x":[4,3,2,2,2,2,1],"t":"l","k":472,"kt":1262,"st":5314,"di":3.88,"el":24,"h":7,"m":43,"n":"Legs A"},
+"2026-11-14":{"f":0.148,"s":0,"x":[],"t":"","k":189,"kt":1008,"st":2241,"di":1.64,"el":14,"h":0},
+"2026-11-15":{"f":0.882,"s":16,"x":[4,3,2,2,2,2,1],"t":"c","k":553,"kt":1452,"st":7801,"di":5.69,"el":30,"h":7,"m":56,"n":"Chest + Arms B"},
+"2026-11-16":{"f":0.78,"s":13,"x":[3,3,2,2,2,1],"t":"b","k":443,"kt":1285,"st":2643,"di":1.93,"el":31,"h":7,"m":69,"n":"Back + Shoulders B"},
+"2026-11-17":{"f":0.849,"s":16,"x":[5,4,3,1,1,1,1],"t":"l","k":560,"kt":1416,"st":2864,"di":2.09,"el":24,"h":7,"m":45,"n":"Legs B"},
+"2026-11-18":{"f":0.211,"s":0,"x":[],"t":"","k":134,"kt":1034,"st":4182,"di":3.05,"el":17,"h":0},
+"2026-11-19":{"f":0.792,"s":16,"x":[4,4,2,2,2,1,1],"t":"c","k":483,"kt":1298,"st":5351,"di":3.91,"el":15,"h":7,"m":58,"n":"Chest + Arms A"},
+"2026-11-20":{"f":0.258,"s":0,"x":[],"t":"","k":166,"kt":1012,"st":3925,"di":2.87,"el":12,"h":0},
+"2026-11-21":{"f":0.778,"s":12,"x":[6,2,2,1,1],"t":"b","k":475,"kt":1275,"st":8118,"di":5.93,"el":35,"h":7,"m":71,"n":"Back + Shoulders A"},
+"2026-11-22":{"f":0.828,"s":15,"x":[3,3,3,2,2,1,1],"t":"l","k":518,"kt":1405,"st":7368,"di":5.38,"el":18,"h":7,"m":47,"n":"Legs A"},
+"2026-11-23":{"f":0.81,"s":14,"x":[4,3,3,2,1,1],"t":"c","k":448,"kt":1280,"st":2803,"di":2.05,"el":37,"h":7,"m":60,"n":"Chest + Arms B"},
+"2026-11-24":{"f":0.838,"s":14,"x":[3,3,3,2,2,1],"t":"b","k":523,"kt":1389,"st":5638,"di":4.12,"el":31,"h":7,"m":73,"n":"Back + Shoulders B"},
+"2026-11-25":{"f":0.852,"s":15,"x":[7,3,1,1,1,1,1],"t":"l","k":531,"kt":1384,"st":3270,"di":2.39,"el":22,"h":7,"m":49,"n":"Legs B"},
+"2026-11-26":{"f":0.815,"s":15,"x":[3,3,2,2,2,2,1],"t":"c","k":394,"kt":1215,"st":8398,"di":6.13,"el":34,"h":7,"m":62,"n":"Chest + Arms A"},
+"2026-11-27":{"f":0.826,"s":12,"x":[4,3,3,1,1],"t":"b","k":468,"kt":1269,"st":7581,"di":5.53,"el":11,"h":7,"m":38,"n":"Back + Shoulders A"},
+"2026-11-28":{"f":0.215,"s":0,"x":[],"t":"","k":144,"kt":956,"st":5958,"di":4.35,"el":34,"h":0},
+"2026-11-29":{"f":0.129,"s":0,"x":[],"t":"","k":183,"kt":1015,"st":4488,"di":3.28,"el":21,"h":0},
+"2026-11-30":{"f":0.198,"s":0,"x":[],"t":"","k":192,"kt":990,"st":6474,"di":4.73,"el":11,"h":0},
+"2026-12-01":{"f":0.172,"s":0,"x":[],"t":"","k":278,"kt":1135,"st":1766,"di":1.29,"el":27,"h":0},
+"2026-12-02":{"f":0.713,"s":9,"x":[5,2,1,1],"t":"l","k":558,"kt":1371,"st":7461,"di":5.45,"el":24,"h":7,"m":51,"n":"Legs A"},
+"2026-12-03":{"f":0.767,"s":12,"x":[4,3,3,1,1],"t":"c","k":516,"kt":1345,"st":5510,"di":4.02,"el":28,"h":7,"m":64,"n":"Chest + Arms B"},
+"2026-12-04":{"f":0.889,"s":16,"x":[3,3,3,2,2,2,1],"t":"b","k":433,"kt":1313,"st":3896,"di":2.84,"el":16,"h":7,"m":40,"n":"Back + Shoulders B"},
+"2026-12-05":{"f":0.287,"s":0,"x":[],"t":"","k":178,"kt":1024,"st":2398,"di":1.75,"el":6,"h":0},
+"2026-12-06":{"f":0.859,"s":14,"x":[4,3,2,2,2,1],"t":"l","k":481,"kt":1355,"st":7749,"di":5.66,"el":22,"h":7,"m":53,"n":"Legs B"},
+"2026-12-07":{"f":0.78,"s":16,"x":[4,3,3,3,3],"t":"l","k":444,"kt":1319,"st":4948,"di":3.61,"el":4,"h":7,"m":64,"n":"Legs A"},
+"2026-12-08":{"f":0.85,"s":18,"x":[4,4,3,4,3],"t":"p","k":393,"kt":1276,"st":2748,"di":2.01,"el":13,"h":7,"m":58,"n":"Push A"},
+"2026-12-09":{"f":0.91,"s":20,"x":[4,4,4,3,3,2],"t":"u","k":465,"kt":1363,"st":4012,"di":2.93,"el":15,"h":7,"m":61,"n":"Pull A"},
+"2026-12-10":{"f":0.72,"s":15,"x":[4,3,3,2,3],"t":"l","k":469,"kt":1318,"st":8736,"di":6.38,"el":4,"h":7,"m":55,"n":"Legs B"},
+"2026-12-11":{"f":0.86,"s":19,"x":[4,4,3,5,3],"t":"p","k":483,"kt":1350,"st":3238,"di":2.36,"el":34,"h":7,"m":60,"n":"Push B"},
+"2026-12-12":{"f":0.88,"s":17,"x":[5,3,3,3,3],"t":"l","k":486,"kt":1312,"st":4218,"di":3.13,"el":24,"h":7,"m":62,"n":"Legs C"}};
+const demoWeights = {"2026-01-01":61.5,"2026-01-02":61.5,"2026-01-05":61.7,"2026-01-06":61.8,"2026-01-07":61.4,"2026-01-08":61.8,"2026-01-09":61.6,"2026-01-10":61.6,
+"2026-01-12":61.8,"2026-01-14":61.9,"2026-01-15":61.6,"2026-01-17":61.6,"2026-01-18":61.8,"2026-01-19":61.6,"2026-01-20":61.6,"2026-01-21":62,
+"2026-01-22":61.9,"2026-01-23":61.7,"2026-01-24":61.9,"2026-01-26":61.6,"2026-01-27":61.9,"2026-01-29":61.9,"2026-01-30":61.7,"2026-01-31":61.5,
+"2026-02-02":61.6,"2026-02-04":61.6,"2026-02-06":61.3,"2026-02-08":61.6,"2026-02-09":61.3,"2026-02-10":61.7,"2026-02-11":61.7,"2026-02-12":61.7,
+"2026-02-13":61.5,"2026-02-14":61.6,"2026-02-15":61.8,"2026-02-17":61.5,"2026-02-18":61.5,"2026-02-19":61.7,"2026-02-20":61.5,"2026-02-21":61.6,
+"2026-02-22":61.7,"2026-02-24":61.8,"2026-02-25":62,"2026-02-26":61.8,"2026-02-27":61.7,"2026-02-28":62.1,"2026-03-01":62.1,"2026-03-02":62.1,
+"2026-03-03":62.1,"2026-03-04":61.9,"2026-03-05":62,"2026-03-06":62.2,"2026-03-07":62.1,"2026-03-09":62.4,"2026-03-10":62.2,"2026-03-12":62.4,
+"2026-03-13":62.2,"2026-03-15":62.2,"2026-03-17":62.4,"2026-03-18":62.4,"2026-03-19":62.5,"2026-03-20":62.2,"2026-03-21":62.1,"2026-03-22":62.2,
+"2026-03-24":62.4,"2026-03-25":62.1,"2026-03-27":62.2,"2026-03-28":62.1,"2026-03-29":61.9,"2026-03-30":62,"2026-03-31":62.2,"2026-04-01":61.9,
+"2026-04-03":62,"2026-04-04":62.1,"2026-04-05":62,"2026-04-06":62,"2026-04-07":62.2,"2026-04-08":62.3,"2026-04-09":62.3,"2026-04-10":61.9,
+"2026-04-11":61.9,"2026-04-12":61.9,"2026-04-13":62.3,"2026-04-14":62,"2026-04-15":62.4,"2026-04-16":62,"2026-04-17":62.1,"2026-04-18":62.2,
+"2026-04-21":62.5,"2026-04-22":62.6,"2026-04-23":62.6,"2026-04-24":62.6,"2026-04-25":62.7,"2026-04-26":62.7,"2026-04-27":62.8,"2026-04-30":62.7,
+"2026-05-01":62.8,"2026-05-02":62.5,"2026-05-03":62.8,"2026-05-04":62.6,"2026-05-05":62.9,"2026-05-06":63,"2026-05-07":62.9,"2026-05-08":62.6,
+"2026-05-09":62.9,"2026-05-10":62.8,"2026-05-11":62.9,"2026-05-12":62.9,"2026-05-13":62.9,"2026-05-14":62.9,"2026-05-15":62.6,"2026-05-16":62.7,
+"2026-05-17":63,"2026-05-19":63,"2026-05-20":63,"2026-05-21":62.7,"2026-05-22":62.8,"2026-05-23":62.9,"2026-05-24":62.9,"2026-05-27":62.6,
+"2026-05-28":62.7,"2026-05-29":62.4,"2026-05-30":62.4,"2026-05-31":62.8,"2026-06-02":62.7,"2026-06-05":62.7,"2026-06-06":62.6,"2026-06-07":62.8,
+"2026-06-08":62.6,"2026-06-09":62.4,"2026-06-10":62.7,"2026-06-14":62.7,"2026-06-15":62.8,"2026-06-16":62.7,"2026-06-18":63,"2026-06-19":63,
+"2026-06-20":63.1,"2026-06-21":62.8,"2026-06-22":63,"2026-06-23":63.1,"2026-06-24":63.3,"2026-06-25":63.3,"2026-06-26":63.3,"2026-06-27":63,
+"2026-06-29":63.3,"2026-06-30":63.3,"2026-07-02":63.2,"2026-07-03":63.5,"2026-07-04":63.2,"2026-07-05":63.5,"2026-07-06":63.6,"2026-07-07":63.6,
+"2026-07-12":63.5,"2026-07-13":63.4,"2026-07-15":63.2,"2026-07-16":63.4,"2026-07-18":63.4,"2026-07-19":63.2,"2026-07-20":63.1,"2026-07-21":63.2,
+"2026-07-22":63,"2026-07-24":62.9,"2026-07-25":62.9,"2026-07-26":63,"2026-07-27":63.1,"2026-07-28":62.9,"2026-07-29":63.1,"2026-07-30":63.2,
+"2026-07-31":62.9,"2026-08-01":63.1,"2026-08-02":63.2,"2026-08-03":63,"2026-08-04":63.4,"2026-08-05":63.2,"2026-08-07":63,"2026-08-08":63.5,
+"2026-08-09":63.2,"2026-08-10":63.3,"2026-08-11":63.3,"2026-08-13":63.2,"2026-08-15":63.4,"2026-08-16":63.7,"2026-08-17":63.4,"2026-08-19":63.7,
+"2026-08-21":63.5,"2026-08-23":63.8,"2026-08-24":63.9,"2026-08-25":63.7,"2026-08-26":64,"2026-08-27":64,"2026-08-28":64.1,"2026-08-29":64,
+"2026-08-30":63.9,"2026-09-01":64.1,"2026-09-02":64.1,"2026-09-03":63.9,"2026-09-04":63.7,"2026-09-07":63.8,"2026-09-08":63.7,"2026-09-10":64,
+"2026-09-11":63.7,"2026-09-12":63.9,"2026-09-13":63.9,"2026-09-14":63.6,"2026-09-15":63.7,"2026-09-16":63.8,"2026-09-17":63.8,"2026-09-18":63.9,
+"2026-09-20":63.6,"2026-09-21":63.6,"2026-09-22":63.5,"2026-09-24":63.7,"2026-09-25":63.8,"2026-09-26":63.7,"2026-09-27":63.6,"2026-09-29":63.8,
+"2026-09-30":63.5,"2026-10-01":63.6,"2026-10-02":63.8,"2026-10-03":64,"2026-10-04":64,"2026-10-05":63.6,"2026-10-07":63.9,"2026-10-08":64,
+"2026-10-09":63.9,"2026-10-10":64,"2026-10-12":64.1,"2026-10-13":64,"2026-10-14":64.1,"2026-10-15":64.4,"2026-10-16":64.1,"2026-10-17":64.1,
+"2026-10-18":64.4,"2026-10-19":64.3,"2026-10-21":64.2,"2026-10-22":64.3,"2026-10-23":64.4,"2026-10-24":64.5,"2026-10-25":64.6,"2026-10-26":64.2,
+"2026-10-28":64.5,"2026-10-29":64.6,"2026-10-31":64.2,"2026-11-01":64.4,"2026-11-02":64.5,"2026-11-03":64.5,"2026-11-04":64.6,"2026-11-05":64.2,
+"2026-11-06":64.4,"2026-11-08":64.5,"2026-11-09":64.3,"2026-11-10":64.2,"2026-11-11":64.4,"2026-11-12":64.3,"2026-11-13":64.5,"2026-11-14":64.6,
+"2026-11-15":64.5,"2026-11-16":64.4,"2026-11-17":64.5,"2026-11-18":64.5,"2026-11-19":64.8,"2026-11-20":64.9,"2026-11-21":64.8,"2026-11-25":64.7,
+"2026-11-26":64.8,"2026-11-27":65,"2026-11-30":65.1,"2026-12-01":65,"2026-12-02":65.1,"2026-12-03":65,"2026-12-04":65,"2026-12-05":65.2,
+"2026-12-06":65.1,"2026-12-07":65,"2026-12-08":65.2,"2026-12-09":65.1,"2026-12-10":65.2,"2026-12-11":65.4,"2026-12-12":65.3};
 const setsByExercise = {};
 (function n4fill() {
-const PLAN = ["", "l", "p", "u", "l", "p", "l"],
-NX = { l: 5, p: 5, u: 6 },
-NM = { l: "Legs", p: "Push", u: "Pull" };
+const PLAN = ["", "l", "p", "u", "l", "p", "l"], NX = { l: 5, p: 5, u: 6 }, NM = { l: "Legs", p: "Push", u: "Pull" };
 let d = Object.keys(dayRecords).sort().pop();
 while (d < TODAY) {
-const p = d.split("-").map(Number),
-x = new Date(p[0], p[1] - 1, p[2] + 1);
+const p = d.split("-").map(Number), x = new Date(p[0], p[1] - 1, p[2] + 1);
 d = x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
-let a = +d.replace(/-/g, "") >>> 0;
-const R = () => {
-a = (a * 1664525 + 1013904223) >>> 0;
-return a / 4294967296;
-};
-const ty = PLAN[x.getDay()],
-isT = d === TODAY,
-tr = ty && !isT;
+let a = (+d.replace(/-/g, "")) >>> 0; const R = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
+const ty = PLAN[x.getDay()], isT = d === TODAY, tr = ty && !isT;
 const st = isT ? 245 : 1500 + Math.round(R() * 5000);
 if (tr) {
-const n = NX[ty],
-sets = 15 + Math.round(R() * 6),
-xs = Array(n).fill(1);
+const n = NX[ty], sets = 15 + Math.round(R() * 6), xs = Array(n).fill(1);
 for (let i = n; i < sets; i++) xs[Math.floor(R() * n)]++;
 xs.sort((u, v) => v - u);
 const k = 390 + Math.round(R() * 170);
-dayRecords[d] = {
-f: +(0.7 + R() * 0.22).toFixed(3),
-s: sets,
-x: xs,
-t: ty,
-k,
-kt: k + 780 + Math.round(R() * 120),
-st,
-di: +(st * 0.00073).toFixed(2),
-el: 3 + Math.round(R() * 30),
-h: 7,
-m: 50 + Math.round(R() * 15),
-n: NM[ty],
-};
+dayRecords[d] = { f: +(.7 + R() * .22).toFixed(3), s: sets, x: xs, t: ty, k, kt: k + 780 + Math.round(R() * 120), st, di: +(st * .00073).toFixed(2), el: 3 + Math.round(R() * 30), h: 7, m: 50 + Math.round(R() * 15), n: NM[ty] };
 } else {
 const k = isT ? 21 : 110 + Math.round(R() * 170);
-dayRecords[d] = {
-f: 0,
-s: 0,
-x: [],
-t: "",
-k,
-kt: k + (isT ? 380 : 800),
-st,
-di: +(st * 0.00073).toFixed(2),
-el: isT ? 1 : 3 + Math.round(R() * 30),
-h: 0,
-};
+dayRecords[d] = { f: 0, s: 0, x: [], t: "", k, kt: k + (isT ? 380 : 800), st, di: +(st * .00073).toFixed(2), el: isT ? 1 : 3 + Math.round(R() * 30), h: 0 };
 if (isT && ty) dayRecords[d].pl = { t: ty, x: NX[ty] };
 }
 }
-if (dayRecords[TODAY] && !dayRecords[TODAY].s) dayRecords[TODAY].f = 0; // nothing trained yet today: ring and score at 0
+if (dayRecords[TODAY] && !dayRecords[TODAY].s) dayRecords[TODAY].f = 0;   // nothing trained yet today: ring and score at 0
 })();
-if (DEMO)
-(function lvWeighFill() {
-const ks = Object.keys(demoWeights).sort();
-let d = ks[ks.length - 1],
-v = demoWeights[d];
-while ((d = shiftDay(d, 1)) < TODAY) {
-let a = (+d.replace(/-/g, "") * 2654435761) >>> 0;
-const r = () => {
-a = (a * 1664525 + 1013904223) >>> 0;
-return a / 4294967296;
-};
-if (r() < 0.22) continue;
-v = Math.round((v + 0.012 + (r() - 0.5) * 0.5) * 10) / 10;
-demoWeights[d] = v;
-}
+if (DEMO) (function lvWeighFill() {
+const ks = Object.keys(demoWeights).sort(); let d = ks[ks.length - 1], v = demoWeights[d];
+while ((d = shiftDay(d, 1)) < TODAY) { let a = (+d.replace(/-/g, "") * 2654435761) >>> 0; const r = () => { a = (a * 1664525 + 1013904223) >>> 0; return a / 4294967296; };
+if (r() < .22) continue; v = Math.round((v + .012 + (r() - .5) * .5) * 10) / 10; demoWeights[d] = v; }
 })();
 if (!DEMO) {
 Object.keys(demoWeights).forEach(k => delete demoWeights[k]);
-Object.keys(dayRecords).forEach(d => {
-Object.assign(dayRecords[d], { k: 0, kt: 0, st: 0, di: 0, el: 0 });
-delete dayRecords[d]._kb;
-});
+Object.keys(dayRecords).forEach(d => { Object.assign(dayRecords[d], { k: 0, kt: 0, st: 0, di: 0, el: 0 }); delete dayRecords[d]._kb; });
 }
 const ALL_RANGES = ["D", "W", "M", "6M", "Y"];
 const hourAxis = v => (v >= 1000 ? v / 1000 + "k" : fmtNumber(v));
