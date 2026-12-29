@@ -47,7 +47,7 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
       C=qa(".iw-chips8 button").map(c);await tap(...C[0]);await zz(600);log("tap on the first: page "+E("PAGE.kind")+", sheet "+E("openSheetName")+(q(".hst,.iw-hist")?" history":""));E('ACT.pageBack()');await zz(900);const pg=q("#page");pg.scrollTop=0;await zz(200);C=qa(".iw-chips8 button").map(c);if(C.length){await path(line(C[1],[C[1][0],C[1][1]-160],12));log("quick move up on the row scrolls: "+Math.round(pg.scrollTop)+", lit "+qa(".gon").length);ev("end",C[1][0],C[1][1]-160);await zz(900);log("and rolls on to "+Math.round(pg.scrollTop)+", sheet "+E("openSheetName"));pg.scrollTop=0}
     }
     if(on("set")){
-      const h=()=>q("#page .iw-list").offsetHeight;log("sets card: "+h());for(let k=0;k<2;k++){E('ACT.iwDelSet({dataset:{i:"0",k:"0"}})');await zz(500);log("one set less: "+h()+", rows "+qa("#page .iw-list .iw-row").length)}
+      E("rebuild=()=>{}");const h=()=>q("#page .iw-list").offsetHeight;log("sets card: "+h());for(let k=0;k<2;k++){E('ACT.iwDelSet({dataset:{i:"0",k:"0"}})');await zz(500);log("one set less: "+h()+", rows "+qa("#page .iw-list .iw-row").length)}
     }
     if(on("pause")){
       E("pauseScreenHtml()");await zz(600);let B=qa(".pz .iw-sb");reset();await path([...line(c(B[0]),c(B[0]),14),...line(c(B[0]),c(B[2]),20),...line(c(B[2]),c(B[4]),20)]);log("pause card: lit "+qa(".gon").map(e=>e.textContent)+", ticks "+ticks);
