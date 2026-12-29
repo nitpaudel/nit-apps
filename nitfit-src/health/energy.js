@@ -61,8 +61,9 @@ const energyRow = (V, w) =>
 addHealthPage("energy", {
   title: "Energy",
   day(d) {
-    const V = bandDay(d).day.energy,
-      w = pageGraphWidth(),
+    const V = bandDay(d).day.energy;
+    if (!V || !V.length) return null;
+    const w = pageGraphWidth(),
       now = V[V.length - 1],
       hi = Math.max(...V),
       lo = Math.min(...V),

@@ -52,8 +52,10 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the open workout, its sets | `workout/exercise-screen.js`, `workout/sets.js` |
 | the three day colors (purple, maroon, yellow), and the orange of the app | `styles/colors.css`, the `--work...` and `--day...` lines, and `--orange`. `colorTheDay` in `home/page-colors.js` says which day it is |
 | the Trump card: the shorter plan, the page, the moments, the drawing, the sounds | `workout/trump-plan.js`, `trump-card.js`, `trump-story.js`, `trump-paint.js` (`trump-paint-2d.js` without a graphics chip), `trump-sound.js` with `sounds/trump-2.mp3` (a changed sound file needs a new name, phones keep the old one) |
+| the Trump card, picking the time: three cards in a hand, and the ruler | `workout/trump-hand.js`, `app/ruler.js` |
 | the Trump card on the page of a finished workout | `workout/trump-finish.js` |
 | the page of a finished workout | `workout/workout-page.js` |
+| its first screen: the body in fine lines, the names, time, weight and sets | `workout/finish-body.js` |
 | the profile behind the picture on Home: name, bio, the pencil, the list behind the lines | `settings/profile.js`. The sheet has two stops, 60 % and full (`moveProfile`), and one entry in `PROFILE_VIEWS` for each view |
 | a year on the profile, its drawings, Consistency, the ten years | `settings/profile-year.js` |
 | At a glance of the training: Yesterday, Last week, Last month | `settings/profile-glance.js` |
@@ -69,7 +71,9 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the three times under a night, like the Scale weight ruler | `threeTimes` in `health/drawing.js` |
 | moving, hiding and bringing back the cards of Health | `HEALTH_BOARD` in `health/order.js`, saved as `health` in the settings. The moving itself is `home/edit-mode.js`, the same one Home uses |
 | what a week, a month or a swipe opens | `openHealthSpan` and `healthStep` in `health/drawing.js` |
-| real band numbers instead of the examples | `bandSource` in `health/band.js`. The shape of a day is written down there. The examples are `health/example-band.js`, they are worked out each time and never saved |
+| Connect with your tracker: the list, the ways to connect, the key, the steps at Garmin, Connected | `health/connect.js`. A new way to connect is one more entry of `BAND_WAYS` |
+| the connection to his own band: connect, bring the numbers in, disconnect | `health/real-band.js` on the phone, and the helper on the internet in `../band-helper/` (it has its own README) |
+| which numbers Health shows, his own or the examples | `bandSource` in `health/band.js`. The shape of a day is written down there. The examples are `health/example-band.js`, they are worked out each time and never saved |
 | NitFit's own recovery and strain | `READY_PARTS` and `effortParts` in `health/band.js` |
 
 ## How it works

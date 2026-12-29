@@ -4,18 +4,23 @@
 //   band        a short name for where they come from; another name empties what was kept
 //   example     true while the numbers are made up
 //   at()        when the newest number came in, as a time. The page looks once a minute, and when this moved it swaps the numbers quietly
+//   without     the cards it can never fill, by name
 //   day(date)   one day in the shape below. What the band doesn't send is left out (undefined), then its card and its rows are not drawn
 //     night: bed and up (hours, 22.5 is half past ten, 25 is one at night), inBed asleep fall need nap (minutes), napAt (hour), needBy { base debt strain },
 //            min { deep rem light awake }, seg [[stage, start, minutes]], score, wakes, longWakes, stir, hr, hrv, hrvDeep, br, brBy, ox, oxLow,
 //            temp (against his normal), breaks 1 to 3, curves { hr hrv br ox move temp }, one point every 5 minutes
 //     day:   heart (every 5 minutes, or heartTop and heartAvg), rest, maxHeart, zones [5 x minutes], zoneMin, energy and stress (every
 //            30 minutes), stressAvg, stressSplit, hours (steps by hour), quarters (steps by quarter hour), steps, km, kcal, active, vo2, vo2Word, fitAge,
-//            burn (calories by moving, hour by hour), brAwake, alerts, workouts
+//            burn (calories by moving, hour by hour), brAwake, alerts, workouts, sat (minutes, when it can't be worked out from quarters),
+//            off ([from, to] in minutes: the band sent nothing)
 // A number of the band is shown as the band gives it and never worked out again. Recovery, Strain and the time he sat still are NitFit's
 // own, from all the other numbers.
 
-const bandSource = () => exampleSource;
+// his own band as soon as one is connected (health/real-band.js), the examples until then
+const bandSource = () => (bandOn() ? realBand : exampleSource);
 const bandIsExample = () => !!bandSource().example;
+// the cards it can never fill: they stand in no list, and what he saved about them stays as it is
+const bandLacks = id => (bandSource().without || []).includes(id);
 
 const bandDays = {};
 let bandDaysAt = 0,

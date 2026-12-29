@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.83";
+const APP_VERSION = "15.85";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -24000,8 +24000,217 @@ example: true,
 at: () => Math.floor(Date.now() / 60000) * 60000, // these grow every minute, like a band would
 day: exampleDay,
 };
-const bandSource = () => exampleSource;
+const BAND_HELPER = "https://nitfit-band-helper.vercel.app/api/band"; // the address of the helper (band-helper/)
+const bandHelper = () => (/[?&]dev\b/.test(location.search) && localStorage.getItem("nitfit:bandhelper")) || BAND_HELPER;
+const BAND_ON = "nitfit:band"; // "1" while a band is connected. It is known at once, before the storage has opened, so example numbers never flash up
+let bandIsOn = false;
+try {
+bandIsOn = !DEMO && localStorage.getItem(BAND_ON) === "1";
+} catch (_) {}
+const bandOn = () => bandIsOn; // asked thousands of times for a year of days, so it is only looked up once
+const LINK = {
+ready: false,
+pass: null,
+since: 0,
+at: 0,
+looked: 0,
+quiet: 0,
+trouble: "",
+back: "",
+upTo: "",
+working: 0,
+round: 0,
+run: 1,
+};
+const linkDays = {}; // date -> { night, day, full: when its curves came }
+const LINK_SAVED = ["pass", "since", "at", "back", "upTo"];
+let bandDb = null;
+const openBandDb = () =>
+bandDb ||
+(bandDb = new Promise((ok, no) => {
+const r = indexedDB.open("nitfit-band", 1);
+r.onupgradeneeded = () => r.result.createObjectStore("kv");
+r.onsuccess = () => ok(r.result);
+r.onerror = () => no(r.error);
+}));
+async function bandStore(mode, fn) {
+const db = await openBandDb();
+return new Promise((ok, no) => {
+const t = db.transaction("kv", mode),
+q = fn(t.objectStore("kv"));
+t.oncomplete = () => ok(q ? q.result : undefined);
+t.onerror = t.onabort = () => no(t.error);
+});
+}
+const saveLink = dates =>
+bandStore("readwrite", s => {
+s.put(Object.fromEntries(LINK_SAVED.map(k => [k, LINK[k]])), "link");
+(dates || []).forEach(d => s.put(linkDays[d], "d" + d));
+}).catch(() => {}); // a full phone: the numbers are there until the app closes and come again
+async function loadLink() {
+if (LINK.ready || !bandOn()) return;
+const keys = await bandStore("readonly", s => s.getAllKeys()),
+vals = await bandStore("readonly", s => s.getAll());
+keys.forEach((k, i) => (k === "link" ? Object.assign(LINK, vals[i]) : (linkDays[k.slice(1)] = vals[i])));
+LINK.ready = true;
+bandChanged(true);
+}
+const realBand = {
+get band() {
+return "own" + LINK.round; // older days came in: another name, so what was worked out from them is worked out again
+},
+example: false,
+without: ["skin"],
+at: () => LINK.at,
+day: d => {
+const r = linkDays[d];
+return r && r.night ? { night: r.night, day: r.day || {} } : null;
+},
+};
+function bandChanged(older) {
+if (older) LINK.round++;
+document.dispatchEvent(new Event("bandchange"));
+}
+const bandLink = () => (bandOn() ? { since: LINK.since, at: LINK.at, trouble: LINK.trouble, working: LINK.working === LINK.run } : null);
+async function askHelper(body) {
+if (!bandHelper()) throw "notready";
+let r, j;
+try {
+r = await fetch(bandHelper(), {
+method: "POST",
+headers: { "Content-Type": "application/json" },
+body: JSON.stringify(body),
+cache: "no-store",
+credentials: "omit",
+referrerPolicy: "strict-origin",
+});
+j = await r.json();
+} catch (_) {
+throw navigator.onLine === false ? "offline" : r ? "garmin" : "offline";
+}
+if (r.ok) return j;
+if (j.error === "busy") LINK.quiet = Date.now() + (j.wait || 900) * 1000;
+throw j.error === "pass" ? "key" : ["key", "busy"].includes(j.error) ? j.error : "garmin";
+}
+async function askWithPass(body) {
+const j = await askHelper(Object.assign({ pass: LINK.pass }, body));
+if (j.pass) LINK.pass = j.pass;
+return j;
+}
+async function connectBand(key) {
+let j;
+try {
+j = await askHelper({ do: "connect", key: String(key || "").trim() });
+} catch (why) {
+return typeof why === "string" ? why : "garmin";
+}
+await forgetBand();
+Object.assign(LINK, { ready: true, pass: j.pass, since: Date.now(), trouble: "", back: shiftDay(TODAY, -1), upTo: "" });
+localStorage.setItem(BAND_ON, "1");
+bandIsOn = true;
+await saveLink();
+bandChanged(true);
+syncBand(true);
+return "";
+}
+async function forgetBand() {
+Object.keys(linkDays).forEach(d => delete linkDays[d]);
+Object.assign(LINK, { pass: null, since: 0, at: 0, looked: 0, quiet: 0, trouble: "", back: "", upTo: "", run: LINK.run + 1 });
+await bandStore("readwrite", s => {
+s.clear();
+}).catch(() => {});
+}
+async function disconnectBand() {
+localStorage.removeItem(BAND_ON);
+bandIsOn = false;
+await forgetBand();
+bandChanged(true);
+}
+const BACK_DAYS = 400, // as far as the longest graph looks
+CURVE_DAYS = 7; // the newest days get their curves without being asked
+function putDay(d, r, full) {
+const old = linkDays[d] || {};
+linkDays[d] = {
+night: (r.night && Object.assign({}, full ? {} : old.night, r.night)) || old.night,
+day: Object.assign({}, old.day, r.day),
+full: full ? Date.now() : old.full || 0,
+};
+}
+const dayIsOver = d => dateOf(shiftDay(d, 1)).getTime();
+const needsCurves = d => !linkDays[d] || (linkDays[d].full || 0) < dayIsOver(d) + 3 * 3600000; // the phone may bring the last hours only in the morning
+async function bringDay(d, run) {
+const night = !(d === TODAY && linkDays[d] && linkDays[d].nightDone),
+j = await askWithPass({ do: "day", date: d, night });
+if (run !== LINK.run) return; // he disconnected meanwhile
+putDay(d, j.day, true);
+const n = linkDays[d].night;
+linkDays[d].nightDone = !!n && Date.now() > dateOf(d).getTime() + ((n.up % 24) + 1) * 3600000;
+LINK.at = Date.now();
+await saveLink([d]);
+bandChanged(d !== TODAY);
+}
+async function bringDays(from, to, run) {
+const j = await askWithPass({ do: "days", from, to });
+if (run !== LINK.run) return 0;
+const L = Object.keys(j.days);
+L.forEach(d => (linkDays[d] && linkDays[d].full ? null : putDay(d, j.days[d], false)));
+await saveLink(L);
+if (L.length) bandChanged(true);
+return L.length;
+}
+const later = (a, b) => (a > b ? a : b);
+async function syncBand(now) {
+if (!bandOn() || !bandHelper()) return;
+await loadLink();
+if (LINK.working === LINK.run || !LINK.pass || Date.now() < LINK.quiet) return;
+if (!now && (Date.now() - LINK.looked < 15 * 60000 || LINK.trouble === "key")) return;
+const run = LINK.run;
+LINK.working = run;
+LINK.looked = Date.now();
+bandChanged();
+try {
+await bringDay(TODAY, run);
+const last = shiftDay(TODAY, -1);
+if (LINK.upTo && LINK.upTo < last && run === LINK.run)
+for (let a = later(shiftDay(LINK.upTo, 1), shiftDay(TODAY, -BACK_DAYS)); a <= last; a = shiftDay(a, 28)) {
+const b = shiftDay(a, 27);
+await bringDays(a, b < last ? b : last, run);
+}
+if (run === LINK.run) LINK.upTo = last;
+while (LINK.back && run === LINK.run) {
+const from = shiftDay(LINK.back, -27),
+n = await bringDays(from, LINK.back, run);
+if (run !== LINK.run) break;
+LINK.back = n && from > shiftDay(TODAY, -BACK_DAYS) ? shiftDay(from, -1) : "";
+await saveLink();
+if (LINK.back) await wait(1500); // gently: Garmin doesn't say how often it may be asked
+}
+for (let i = 1; i <= CURVE_DAYS && run === LINK.run; i++) {
+const d = shiftDay(TODAY, -i);
+if (linkDays[d] && needsCurves(d)) await bringDay(d, run);
+}
+if (run === LINK.run) LINK.trouble = "";
+} catch (why) {
+if (run === LINK.run) LINK.trouble = typeof why === "string" ? why : "garmin";
+} finally {
+if (LINK.working === run) LINK.working = 0;
+if (run === LINK.run && bandOn()) await saveLink();
+bandChanged();
+}
+}
+const wanted = new Set();
+async function wantBandDay(d) {
+if (!bandOn() || !LINK.pass || wanted.has(d) || !linkDays[d] || linkDays[d].full || Date.now() < LINK.quiet) return;
+wanted.add(d); // once each time the app is open
+await bringDay(d, LINK.run).catch(() => {});
+}
+if (bandOn()) loadLink().catch(() => {});
+setTimeout(() => syncBand(), 2500);
+setInterval(() => document.hidden || syncBand(), 60000);
+document.addEventListener("visibilitychange", () => document.hidden || syncBand());
+const bandSource = () => (bandOn() ? realBand : exampleSource);
 const bandIsExample = () => !!bandSource().example;
+const bandLacks = id => (bandSource().without || []).includes(id);
 const bandDays = {};
 let bandDaysAt = 0,
 bandDaysOf = "";
@@ -24871,15 +25080,13 @@ top: periodStepper,
 });
 }
 const healthRange = (id, r, d) => {
-const P = HEALTH_PAGES[id];
+const P = HEALTH_PAGES[id],
+at = d || newestBandDay();
+if (r === "D") wantBandDay(at); // an older day of his own band: its curves come when he opens it
 return Object.assign(
 { kind: "html", unit: "" },
-r !== "D"
-? P.range(r)
-: bandDay(d || newestBandDay())
-? P.day(d || newestBandDay())
-: { label: dayName(d), value: "No numbers", html: "", below: "" }
-); // not worn
+r !== "D" ? P.range(r) : (bandDay(at) && P.day(at)) || { label: dayName(at), value: "No numbers", html: "", below: "" } // not worn
+);
 };
 const HEALTH_LIVE = {};
 function wakeHealthPage(root) {
@@ -25062,6 +25269,11 @@ M.box(V[i], ch) +
 ) +
 "</div>";
 return out;
+}
+function weekOfTotals(d, of, w, h, draw) {
+const D = weekUpTo(d),
+P = D.map((x, i) => ({ x: ((i + 0.5) / 7) * w, v: bandValue(x, of), d: x })).filter(p => p.v != null);
+return P.length ? graphSvg(w, h, draw(P, h)) + axisWords(D.map((x, i) => [(i + 0.5) / 7, DAYS_SHORT[dateOf(x).getDay()]])) : "";
 }
 function mixColour(stops, v) {
 let i = stops.findIndex(s => s[0] >= v);
@@ -25518,6 +25730,7 @@ const V = r.day.heart.slice(Math.ceil((r.night.up % 24) * 12));
 return V.length ? meanOf(V) : null;
 };
 const asleepBeats = r => (r.night.hr != null ? r.night.hr : r.day.rest);
+const offAt = (D, m) => (D.off || []).some(q => m >= q[0] && m < q[1]);
 const inPieces = (V, n) =>
 [...Array(Math.ceil(V.length / n))].map((_, i) => {
 const q = V.slice(i * n, i * n + n);
@@ -25554,6 +25767,13 @@ P = mid.map((v, i) => [i ? x(i) : 0, y(v)]),
 stops = beatStops(y);
 reach(hi, 2, Math.max);
 reach(lo, 1, Math.min);
+const runs = [[]];
+P.forEach((_, i) => {
+const t = (i + 0.5) * o.n * 5;
+if ((o.off || []).some(q => t >= q[0] && t < q[1])) return runs[runs.length - 1].length && runs.push([]);
+runs[runs.length - 1].push(i);
+});
+const part = runs.filter(q => q.length > 1);
 const soft = softEnd(key + "m", (V.length / all) * w, w, h);
 return {
 y,
@@ -25572,18 +25792,29 @@ hairlines(w, h, o.lines, (o.marks || []).map(y)) +
 "<g" +
 soft[1] +
 '><path d="' +
-areaUnder(P, h) +
+part
+.map(q =>
+areaUnder(
+q.map(i => P[i]),
+h
+)
+)
+.join("") +
 '" fill="url(#' +
 key +
 'f)"/><path d="' +
+part
+.map(q =>
 areaBetween(
-hi.map((v, i) => [P[i][0], y(v)]),
-lo.map((v, i) => [P[i][0], y(v)])
-) +
+q.map(i => [P[i][0], y(hi[i])]),
+q.map(i => [P[i][0], y(lo[i])])
+)
+)
+.join("") +
 '" fill="url(#' +
 key +
 'l)" opacity=".2"/></g><path d="' +
-smoothLine(P) +
+part.map(q => smoothLine(q.map(i => P[i]))).join("") +
 '" fill="none" stroke="url(#' +
 key +
 'l)" stroke-width="' +
@@ -25626,7 +25857,7 @@ D.heartAvg,
 );
 if (!V) return "";
 const w = cardGraphWidth(),
-L = heartLine(V, 288, w, CARD_PLOT.hours, "hhc", Object.assign({ n: 3, lines: DAY_LINES }, beatScale(V)));
+L = heartLine(V, 288, w, CARD_PLOT.hours, "hhc", Object.assign({ n: 3, lines: DAY_LINES, off: D.off }, beatScale(V)));
 return healthCard(
 "heart",
 "Heart rate",
@@ -25648,10 +25879,11 @@ past = D.filter(d => d <= TODAY && bandDay(d) && bandDay(d).day.heart),
 w = pageGraphWidth() - 34,
 h = 300,
 V = past.flatMap(d => bandDay(d).day.heart),
+off = past.flatMap((d, k) => (bandDay(d).day.off || []).map(q => [q[0] + k * 1440, q[1] + k * 1440])),
 S = beatScale(V),
 marks = marksIn(S.a, S.b, 30),
 P = rangePieces("W"),
-L = heartLine(V, 288 * 7, w, h, "hhw", Object.assign({ n: 18, lines: P.lines, marks, thick: 1.75 }, S));
+L = heartLine(V, 288 * 7, w, h, "hhw", Object.assign({ n: 18, lines: P.lines, marks, thick: 1.75, off }, S));
 healthGlides.heartW = {
 xs: L.P.map(p => p[0] / w),
 head: i => {
@@ -25747,23 +25979,30 @@ title: "Heart rate",
 day(d) {
 const R = bandDay(d),
 V = R.day.heart;
+if (!V && R.day.heartAvg == null && R.day.heartTop == null) return null;
 if (!V)
 return {
-label: "Average",
-value: String(R.day.heartAvg),
+label: R.day.heartAvg == null ? "Highest" : "Average",
+value: String(R.day.heartAvg == null ? R.day.heartTop : R.day.heartAvg),
 unit: "bpm",
-side: ["Highest", '<span class="h-red">' + beats(R.day.heartTop) + "</span>"],
+side:
+R.day.heartAvg == null
+? R.day.rest != null && ["At rest", '<span class="h-calm">' + beats(R.day.rest) + "</span>"]
+: ["Highest", '<span class="h-red">' + beats(R.day.heartTop) + "</span>"],
 html: heartTwoLines("M"),
 below: "",
 };
 const w = pageGraphWidth() - 34,
 S = beatScale(V),
 marks = marksIn(S.a, S.b, 20),
-L = heartLine(V, 288, w, 300, "hhp", Object.assign({ n: 3, lines: DAY_LINES, marks }, S)),
+L = heartLine(V, 288, w, 300, "hhp", Object.assign({ n: 3, lines: DAY_LINES, marks, off: R.day.off }, S)),
 when = v => minuteClock(V.indexOf(v) * 5),
 hi = Math.max(...V),
 lo = Math.min(...V);
-healthGlides.heartD = { xs: V.map((_, i) => (i + 0.5) / 288), head: i => headOf(minuteClock(i * 5), V[i], "bpm") };
+healthGlides.heartD = {
+xs: V.map((_, i) => (i + 0.5) / 288),
+head: i => (offAt(R.day, i * 5) ? headOf(minuteClock(i * 5), "No numbers") : headOf(minuteClock(i * 5), V[i], "bpm")),
+};
 return {
 label: d === TODAY ? "Now" : "Average",
 value: String(d === TODAY ? V[V.length - 1] : Math.round(meanOf(V))),
@@ -25820,18 +26059,39 @@ bar +
 '" stroke-linecap="round"/>'
 );
 }
+const stepsOf = r => r.day.steps;
+const stepsWeek = key => (P, h) => {
+const top = Math.max(...P.map(p => p.v)) * 1.06 || 1;
+return (
+"<defs>" +
+upDownColour(key, h, [
+[0, STEP_HIGH],
+[h * 0.55, "#4fe07a"],
+[h, STEP_LOW],
+]) +
+'</defs><path d="' +
+P.map(p => "M" + twoDigits(p.x) + " " + (h - 2) + "V" + twoDigits(Math.min(h - 3, h - (p.v / top) * h + 2))).join("") +
+'" fill="none" stroke="url(#' +
+key +
+')" stroke-width="4" stroke-linecap="round"/>'
+);
+};
 const stepsCard = d => {
 const D = bandDay(d).day,
 V = D.quarters || D.hours;
+if (D.steps == null) return "";
 return healthCard(
 "steps",
 "Steps",
 settingNumber(D.steps),
 "",
-V ? '<div class="h-in">' + stepsLine(V, cardGraphWidth(), CARD_PLOT.hours) + axisWords(DAY_WORDS) + "</div>" : ""
+'<div class="h-in">' +
+(V
+? stepsLine(V, cardGraphWidth(), CARD_PLOT.hours) + axisWords(DAY_WORDS)
+: weekOfTotals(d, stepsOf, cardGraphWidth(), CARD_PLOT.hours, stepsWeek("hstc"))) +
+"</div>"
 );
 };
-const stepsOf = r => r.day.steps;
 const km = v => v.toFixed(1) + smallUnit("km");
 addHealthPage("steps", {
 title: "Steps",
@@ -25841,7 +26101,15 @@ V = D.quarters || D.hours,
 w = pageGraphWidth() - 34,
 h = 300,
 side = D.km != null && ["Distance", km(D.km)];
-if (!V) return { label: dayName(d), value: settingNumber(D.steps), side, html: "", below: "" };
+if (D.steps == null) return null;
+if (!V)
+return {
+label: "Total",
+value: settingNumber(D.steps),
+side,
+html: '<div class="h-plot h-whole">' + weekOfTotals(d, stepsOf, w + 34, h, stepsWeek("hstd")) + "</div>",
+below: "",
+};
 const top = Math.max(300, ...V) * 1.06,
 y = v => h - (v / top) * h,
 marks = sideMarks(0, top).slice(-3),
@@ -26485,8 +26753,9 @@ twoDigits(((i + 0.5) / 48) * w) +
 addHealthPage("energy", {
 title: "Energy",
 day(d) {
-const V = bandDay(d).day.energy,
-w = pageGraphWidth(),
+const V = bandDay(d).day.energy;
+if (!V || !V.length) return null;
+const w = pageGraphWidth(),
 now = V[V.length - 1],
 hi = Math.max(...V),
 lo = Math.min(...V),
@@ -26569,6 +26838,28 @@ const top = Math.max(58, ...L.map(p => p[1]));
 return L.map(p => [Math.min(w, p[0]), Math.pow(between((p[1] - 6) / (top - 6), 0, 1), 1.15)]);
 };
 const stressAverage = r => r.day.stressAvg;
+const stressWeek = (w, key) => (P, h) => {
+const V = P.map(p => p.v),
+a = Math.min(...V),
+b = Math.max(...V),
+half = w / 14,
+runs = [];
+P.forEach((p, i) => (i && p.x - P[i - 1].x < half * 2.5 ? runs[runs.length - 1].push(p) : runs.push([p])));
+return runs
+.map((q, i) => {
+const x0 = q[0].x - half,
+L = q.map(p => [p.x - x0, 0.16 + 0.8 * between((p.v - a) / (b - a || 1), 0, 1)]),
+end = L[L.length - 1];
+return (
+'<g transform="translate(' +
+twoDigits(x0) +
+' 0)">' +
+auroraRays([[0, L[0][1]]].concat(L, [[end[0] + half, end[1]]]), end[0] + half, h, key + i) +
+"</g>"
+);
+})
+.join("");
+};
 const stressCard = d => {
 const D = bandDay(d).day,
 V = D.stress;
@@ -26581,7 +26872,11 @@ return healthCard(
 "Stress",
 D.stressAvg,
 "",
-P && P.length ? '<div class="h-in">' + graphSvg(w, h, auroraRays(P, w, h, "hac")) + axisWords(DAY_WORDS) + "</div>" : ""
+'<div class="h-in">' +
+(P && P.length
+? graphSvg(w, h, auroraRays(P, w, h, "hac")) + axisWords(DAY_WORDS)
+: weekOfTotals(d, stressAverage, w, h, stressWeek(w, "hac"))) +
+"</div>"
 );
 };
 const STRESS_LEVELS = [
@@ -26597,12 +26892,13 @@ addHealthPage("stress", {
 title: "Stress",
 day(d) {
 const D = bandDay(d).day,
-V = D.stress,
+V = D.stress || [],
 w = pageGraphWidth(),
 h = 280,
 hi = Math.max(...V),
 lo = Math.min(...V.filter(Boolean)),
-T = stressTimes(D);
+T = D.stressSplit || (V.length ? stressTimes(D) : null);
+if (D.stressAvg == null) return null;
 healthGlides.stressD = {
 xs: V.map((_, i) => (i + 0.5) / 48),
 head: i => headOf(minuteClock(i * 30), V[i] ? String(V[i]) : "Moving", "", V[i] && ["Stress", stressWord(V[i])]),
@@ -26610,19 +26906,22 @@ head: i => headOf(minuteClock(i * 30), V[i] ? String(V[i]) : "Moving", "", V[i] 
 return {
 label: "Average",
 value: String(D.stressAvg),
-side: ["Mostly", stressWord(STRESS_LEVELS[T.indexOf(Math.max(...T))][2])],
+side: T && ["Mostly", stressWord(STRESS_LEVELS[T.indexOf(Math.max(...T))][2])],
 html:
 '<div class="h-plot h-whole">' +
-glideBox("stressD", graphSvg(w, h, auroraRays(stressPoints(V, w, 48), w, h, "hap"))) +
-axisWords(DAY_WORDS) +
+(V.some(Boolean)
+? glideBox("stressD", graphSvg(w, h, auroraRays(stressPoints(V, w, 48), w, h, "hap"))) + axisWords(DAY_WORDS)
+: weekOfTotals(d, stressAverage, w, h, stressWeek(w, "hap"))) +
 "</div>",
 below:
-fourNumbers([
+(V.some(Boolean)
+? fourNumbers([
 ["Highest", hi, "#c06bff", minuteClock(V.indexOf(hi) * 30)],
 ["Lowest", lo, "#2ee58f", minuteClock(V.indexOf(lo) * 30)],
-]) +
+])
+: "") +
 simpleRows(
-T.map((m, i) => [
+(T || []).map((m, i) => [
 '<span style="color:' + STRESS_LEVELS[i][3] + '">' + STRESS_LEVELS[i][0] + "</span><i>" + STRESS_LEVELS[i][1] + "</i>",
 hoursMinutesHtml(m),
 ])
@@ -27654,6 +27953,8 @@ axisWords(MORNING_WORDS) +
 addHealthPage("skin", {
 title: "Skin temperature",
 day(d) {
+const C = bandDay(d).night.curves;
+if (!C || !C.temp) return null;
 const w = pageGraphWidth(),
 P = nightHeat(d, w),
 early = Math.round((Math.min(24, bandDay(d).night.up) - bandDay(d).night.bed) * 60);
@@ -27928,7 +28229,7 @@ z.steps += s;
 }
 return L;
 }
-const stillOf = (r, d) => (r.day.quarters ? sittings(r, d).reduce((a, p) => a + (p.sat ? (p.b - p.a) * 15 : 0), 0) : null);
+const stillOf = (r, d) => (r.day.quarters ? sittings(r, d).reduce((a, p) => a + (p.sat ? (p.b - p.a) * 15 : 0), 0) : r.day.sat);
 const rootColours = (key, y0, h) =>
 "<defs>" +
 upDownColour(key, h, [
@@ -28102,12 +28403,47 @@ words
 }
 const dayTimes = L =>
 threeTimes(...[L[0].a, (L[0].a + L[L.length - 1].b) / 2, L[L.length - 1].b].map(q => minuteClock(Math.round(q * 15))));
+const dayRoots = (v, a, b, w, h, key, seed) => {
+const deep = (h - 6) * (0.4 + 0.6 * between((v - a) / (b - a || 1), 0, 1)),
+half = w * 0.26;
+return (
+rootColours(key, 2, h) +
+'<path d="' +
+rootsOf(w / 2, 2, half, deep, w * 0.44, h > 100 ? 7 : 5, seed) +
+'" fill="url(#' +
+key +
+')"/><path d="M' +
+twoDigits(w / 2 - half) +
+" 2H" +
+twoDigits(w / 2 + half) +
+'" stroke="#fff0a8" stroke-width="2.25" stroke-linecap="round"/>'
+);
+};
+const stillWeek = (w, key) => (P, h) => {
+const V = P.map(p => p.v);
+return P.map(
+(p, i) =>
+'<g transform="translate(' +
+twoDigits(p.x - w / 14) +
+' 0)">' +
+dayRoots(p.v, Math.min(...V) * 0.8, Math.max(...V), w / 7, h - 4, key + i, 3 + dateOf(p.d).getDate()) +
+"</g>"
+).join("");
+};
 const stillCard = d => {
-const r = bandDay(d);
-if (!r.day.quarters) return "";
-const w = cardGraphWidth(),
+const r = bandDay(d),
+w = cardGraphWidth(),
 L = sittings(r, d);
-if (!L.length) return "";
+if (!L.length)
+return stillOf(r, d) == null
+? ""
+: healthCard(
+"still",
+"Time sitting",
+hoursMinutesHtml(stillOf(r, d)),
+"",
+'<div class="h-in">' + weekOfTotals(d, stillOf, w, CARD_PLOT.hours, stillWeek(w, "hsc3")) + "</div>"
+);
 return healthCard(
 "still",
 "Time sitting",
@@ -28130,6 +28466,7 @@ S = L.filter(p => p.sat),
 most = S.reduce((a, p) => (!a || p.b - p.a > a.b - a.a ? p : a), null),
 usual = bandMean(daysBefore(d, 28), stillOf),
 h = 290;
+if (stillOf(r, d) == null) return null;
 healthGlides.stillD = {
 pick: x => {
 const X = dayX(L, w),
@@ -28152,15 +28489,15 @@ value: hoursMinutesHtml(stillOf(r, d)),
 side: usual != null && ["Usual day", hoursMinutesHtml(usual)],
 html: L.length
 ? '<div class="h-plot h-whole">' + glideBox("stillD", graphSvg(w, h, groundOf(L, w, h, "hsd"))) + dayTimes(L) + "</div>"
-: "",
+: '<div class="h-plot h-whole">' + weekOfTotals(d, stillOf, w, 200, stillWeek(w, "hsd")) + "</div>",
 below: simpleRows([
 most && [
 "Longest without a break<i>" + minuteClock(most.a * 15) + " to " + minuteClock(most.b * 15) + "</i>",
 hoursMinutesHtml((most.b - most.a) * 15),
 ],
 S.length && ["Usually you got up after", hoursMinutesHtml(typicalSit(S))],
-["Breaks from sitting<i>Counted from your steps</i>", String(L.filter(p => !p.sat).length)],
-["Hours you moved<i>250 steps or more</i>", String(movedHours(r))],
+L.length && ["Breaks from sitting<i>Counted from your steps</i>", String(L.filter(p => !p.sat).length)],
+movedHours(r) != null && ["Hours you moved<i>250 steps or more</i>", String(movedHours(r))],
 ]).replace("h-rows", "h-rows h-under"),
 };
 },
@@ -28180,20 +28517,7 @@ return m == null ? null : ["Hours you moved", Math.round(m) + (ds.length > 1 ? s
 },
 cells: { W: 170, M: 60, "6M": 150, Y: 100 },
 cell(ds, v, w, h, key) {
-const deep = (h - 6) * (0.4 + 0.6 * between((v - a) / (b - a || 1), 0, 1)),
-half = w * 0.26;
-return (
-rootColours(key, 2, h) +
-'<path d="' +
-rootsOf(w / 2, 2, half, deep, w * 0.44, h > 100 ? 7 : 5, 3 + (parseInt(key.replace(/\D+/g, "").slice(-2)) || 0)) +
-'" fill="url(#' +
-key +
-')"/><path d="M' +
-twoDigits(w / 2 - half) +
-" 2H" +
-twoDigits(w / 2 + half) +
-'" stroke="#fff0a8" stroke-width="2.25" stroke-linecap="round"/>'
-);
+return dayRoots(v, a, b, w, h, key, 3 + (parseInt(key.replace(/\D+/g, "").slice(-2)) || 0));
 },
 });
 },
@@ -30009,9 +30333,9 @@ return { ids: known(h.ids), off: known(h.off) };
 };
 function healthOrder() {
 const s = healthSaved(),
-all = HEALTH_CARDS.map(c => c[0]).filter(id => HEALTH_NAMES[id]);
+all = HEALTH_CARDS.map(c => c[0]).filter(id => HEALTH_NAMES[id] && !bandLacks(id));
 if (!s.ids.length && !s.off.length) return all;
-const out = s.ids.filter(id => !s.off.includes(id));
+const out = s.ids.filter(id => !s.off.includes(id) && !bandLacks(id));
 all.forEach((id, i) => {
 if (out.includes(id) || s.off.includes(id)) return;
 const before = all
@@ -30024,11 +30348,14 @@ return out;
 }
 const healthHidden = () => {
 const on = healthOrder();
-return Object.keys(HEALTH_NAMES).filter(id => !on.includes(id));
+return Object.keys(HEALTH_NAMES).filter(id => !on.includes(id) && !bandLacks(id));
 };
 function saveHealthOrder(ids) {
-const on = ids.filter(id => HEALTH_NAMES[id]);
-saveHomeSettings({ health: { ids: on, off: Object.keys(HEALTH_NAMES).filter(id => !on.includes(id)) } });
+const on = ids.filter(id => HEALTH_NAMES[id]),
+was = healthSaved().off;
+saveHomeSettings({
+health: { ids: on, off: Object.keys(HEALTH_NAMES).filter(id => !on.includes(id) && (!bandLacks(id) || was.includes(id))) },
+});
 }
 let copyCount = 0;
 function cardCopy(html) {
@@ -30150,7 +30477,7 @@ const HEALTH_KINDS = [
 ].map(k => [k[0], k[1], () => k[2], () => k[3].filter(id => healthPicture(id))]);
 let healthPictures = {}; // made once for a day
 function healthPicture(id) {
-const d = newestBandDay();
+const d = newestBandDay() + bandSource().band;
 if (healthPictures.d !== d) healthPictures = { d };
 if (healthPictures[id] == null) healthPictures[id] = healthCardHtml(id);
 return healthPictures[id];
@@ -30320,7 +30647,7 @@ name: "Heart",
 colour: "#ff5f68",
 draw({ R, X, one, live, w, key }) {
 const h = STRIP_HIGH,
-all = R.flatMap(r => (r ? r.day.heart : [])),
+all = R.flatMap(r => (r && r.day.heart) || []),
 n = one ? 3 : 18, // points of five minutes that become one
 runs = glanceRuns(R, r => r.day.heart).map(q => ({
 q,
@@ -30350,7 +30677,7 @@ L.map(P => '<path d="' + areaUnder(P, h) + '" fill="url(#' + key + 'f)"/>' + str
 ""
 ),
 at(i, m) {
-const H = R[i] ? R[i].day.heart : [];
+const H = (R[i] && R[i].day.heart) || [];
 return H.length ? H[Math.min(H.length - 1, Math.floor(m / 5))] + smallUnit("bpm") : "";
 },
 };
@@ -30359,10 +30686,18 @@ return H.length ? H[Math.min(H.length - 1, Math.floor(m / 5))] + smallUnit("bpm"
 {
 name: "Steps",
 colour: "#5fe08a",
+has: r => r.day.quarters,
+total: r => r.day.steps,
 draw({ R, X, one, key }) {
 const h = STRIP_HIGH,
 n = one ? 1 : 8, // quarter hours in one line
-L = R.flatMap((r, i) => (r ? inPieces(r.day.quarters, n).map((q, k) => [X(i, (k + 0.5) * n * 15), q[0] * n]) : [])),
+L = R.flatMap((r, i) =>
+!r
+? []
+: r.day.quarters
+? inPieces(r.day.quarters, n).map((q, k) => [X(i, (k + 0.5) * n * 15), q[0] * n])
+: [[X(i, 720), r.day.steps || 0]]
+),
 top = Math.max(300, ...L.map(p => p[1]));
 return {
 value: settingNumber(Math.round(meanOf(R.filter(Boolean).map(r => r.day.steps)))),
@@ -30381,11 +30716,13 @@ L.filter(p => p[1])
 key +
 ')" stroke-width="2" stroke-linecap="round"/>',
 at: (i, m) =>
-R[i]
+!R[i]
+? ""
+: R[i].day.quarters
 ? settingNumber(
 R[i].day.quarters.slice(0, Math.floor(m / 15) + 1).reduce((a, b) => a + b, 0) // how many he had by then
 )
-: "",
+: settingNumber(R[i].day.steps || 0),
 };
 },
 },
@@ -30394,7 +30731,7 @@ name: "Energy",
 colour: "#ffd83a",
 draw({ R, X, one, live, now, key }) {
 const mid = STRIP_HIGH / 2,
-all = R.flatMap(r => (r ? r.day.energy : [])),
+all = R.flatMap(r => (r && r.day.energy) || []),
 n = one ? 1 : 4,
 widest = { v: 1 },
 half = v => 1.5 + (v / widest.v) * (mid - 2.5),
@@ -30439,7 +30776,7 @@ line(1, 'style="stroke-width:1.75"')
 );
 }).join(""),
 at(i, m) {
-const E = R[i] ? R[i].day.energy : [];
+const E = (R[i] && R[i].day.energy) || [];
 return E.length ? E[Math.min(E.length - 1, Math.floor(m / 30))] : "";
 },
 };
@@ -30448,7 +30785,9 @@ return E.length ? E[Math.min(E.length - 1, Math.floor(m / 30))] : "";
 {
 name: "Stress",
 colour: "#a98bff",
-draw({ R, X, one, key }) {
+has: r => r.day.stress,
+total: r => r.day.stressAvg,
+draw({ R, X, one, w, key }) {
 const h = STRIP_HIGH,
 n = one ? 1 : 6, // half hours in one ray
 T = glanceRuns(R, r => r.day.stress).map(q => {
@@ -30472,11 +30811,13 @@ true
 "</g>"
 : ""
 ).join("");
+const D = T.length ? [] : R.map((r, i) => ({ x: X(i, 720), v: r && r.day.stressAvg })).filter(p => p.v);
 return {
 value: Math.round(meanOf(R.filter(r => r && r.day.stressAvg).map(r => r.day.stressAvg))) || "",
-svg: rays,
+svg: D.length > 1 ? stressWeek(w, key + "r")(D, h) : rays,
 at(i, m) {
-const S = R[i] ? R[i].day.stress : [];
+const S = (R[i] && R[i].day.stress) || [];
+if (!S.length) return (R[i] && R[i].day.stressAvg) || "";
 return S.length ? S[Math.min(S.length - 1, Math.floor(m / 30))] || "Moving" : "";
 },
 };
@@ -30486,9 +30827,9 @@ return S.length ? S[Math.min(S.length - 1, Math.floor(m / 30))] || "Moving" : ""
 const glanceRuns = (R, of) => {
 const out = [];
 R.forEach((r, i) => {
-const V = r ? of(r) : [];
+const V = (r && of(r)) || [];
 if (!V.length) return;
-if (i && R[i - 1] && of(R[i - 1]).length && out.length) out[out.length - 1].V = out[out.length - 1].V.concat(V);
+if (i && R[i - 1] && (of(R[i - 1]) || []).length && out.length) out[out.length - 1].V = out[out.length - 1].V.concat(V);
 else out.push({ i, V });
 });
 return out;
@@ -30506,13 +30847,14 @@ key = "hgl" + t,
 after = !live && one && bandDay(shiftDay(ds[0], 1)),
 words = one ? DAY_WORDS : ds.map((d, i) => [(i + 0.5) / N, DAYS_SHORT[dateOf(d).getDay()]]);
 if (!R.some(Boolean)) return '<div class="h-nothing">No numbers yet</div>';
-const S = GLANCE_STRIPS.map((s, i) =>
+const G = GLANCE_STRIPS.filter(s => !s.has || R.some(r => r && (s.has(r) || (!one && s.total(r) != null)))),
+S = G.map((s, i) =>
 Object.assign(
 { s, y: STRIP_ROOM / 2 + i * (STRIP_HIGH + STRIP_ROOM) },
 s.draw({ R, X, one, live, now, w, key: key + i, next: after && after.night })
 )
 ),
-H = GLANCE_STRIPS.length * (STRIP_HIGH + STRIP_ROOM);
+H = G.length * (STRIP_HIGH + STRIP_ROOM);
 const n = one ? 96 : N * 24, // where a finger can stand: every quarter of an hour, or every hour of the week
 whole = GLANCE_SIDE + w + GLANCE_EDGE;
 healthGlides.glance = {
@@ -30657,7 +30999,7 @@ body +
 const viewTile = (name, v, body) => menuTile(name, "n4psGo", body, ' data-v="' + v + '"');
 const menuKept = {};
 const keptToday = (id, f) => {
-const key = TODAY + new Date().getHours();
+const key = TODAY + new Date().getHours() + bandSource().band;
 if (!menuKept[id] || menuKept[id].key !== key) menuKept[id] = { key, v: f() };
 return menuKept[id].v;
 };
@@ -30668,7 +31010,9 @@ w = healthWidth() - 64,
 now = d === TODAY ? dayPart(d) * 1440 : 1440;
 let y = 0,
 out = "";
-GLANCE_STRIPS.slice(0, 3).forEach((s, i) => {
+GLANCE_STRIPS.filter(s => !s.has || s.has(bandDay(d)))
+.slice(0, 3)
+.forEach((s, i) => {
 const o = s.draw({ R: [bandDay(d)], X: (_, m) => (m / now) * w, one: true, live: true, now, w, key: "hmg" + i, next: null });
 out +=
 '<g transform="translate(0 ' +
@@ -30684,7 +31028,10 @@ PROFILE_VIEWS.health = [
 "Health",
 () => {
 const d = newestBandDay();
-if (!bandDay(d)) return settingsGroup(opensFromProfile("Body details", "", "n4body"));
+if (!bandDay(d))
+return settingsGroup(
+opensFromProfile("Body details", "", "n4body") + opensProfileView("Connect with your tracker", "", "healthTracker")
+);
 const gone = healthHidden();
 return (
 '<div class="h-tiles">' +
@@ -30893,7 +31240,199 @@ plural(n, "night") +
 );
 },
 ];
+ACT.menuDay = el =>
+leaveProfile(() => {
+graphState("n4b_" + el.dataset.k).r = "D";
+openPage({ kind: "n4b_" + el.dataset.k, day: el.dataset.d });
+});
+const switchHealthCard = (id, on) => {
+const s = healthSaved();
+saveHomeSettings({ health: { ids: s.ids.length ? s.ids : healthOrder(), off: s.off.filter(x => x !== id).concat(on ? [] : id) } });
+};
+let cardsListed = null;
+ACT.menuCards = () => {
+cardsListed = null;
+ACT.n4psGo({ dataset: { v: "healthCards" } });
+};
+PROFILE_VIEWS.healthCards = [
+"Cards on Summary",
+() => {
+const on = healthOrder(),
+L = cardsListed || (cardsListed = { off: healthHidden(), on: on.slice() }),
+rows = ids =>
+ids
+.map(id =>
+settingsRow(HEALTH_NAMES[id], "", null, {
+sub: id === "nap" ? "Only on days with a nap" : "",
+right: toggleHtml(on.includes(id), "menuCard", id),
+})
+)
+.join("");
+return settingsGroup(rows(L.on), L.off.length ? "On Summary" : "") + (L.off.length ? settingsGroup(rows(L.off), "Hidden") : "");
+},
+];
+let menuDraws = 0;
+ACT.menuCard = el => {
+const id = el.dataset.k,
+on = !el.classList.contains("n4-on");
+haptic();
+el.classList.toggle("n4-on", on);
+switchHealthCard(id, on);
+clearTimeout(menuDraws);
+menuDraws = setTimeout(() => {
+if (PAGE || TAB !== "levels") return;
+const m = $("#main"),
+y = m.scrollTop;
+render();
+m.scrollTop = y;
+}, 320); // after the switch has moved
+};
+ACT.healthMenu = () => openProfile(["health"]);
+ACT.menuGlance = () => leaveProfile(openGlance);
 const TRACKERS = ["Garmin CIRQA", "Fitbit Air", "WHOOP", "Oura", "Polar", "Amazfit", "Apple Watch"];
+const BAND_WAYS = [["API key", "Only for you", "healthKey"]];
+PROFILE_VIEWS.healthTracker = [
+"Connect with your tracker",
+() =>
+settingsGroup(
+TRACKERS.map((t, i) =>
+i
+? '<div class="h-off">' + settingsRow(t, "Not available", null) + "</div>"
+: settingsRow(t, bandOn() ? "Connected" : "Available", "n4psGo", { attr: ' data-v="healthBand"' })
+).join("")
+),
+];
+const bandScene = (look, picture, body) =>
+'<div class="h-band ' +
+look +
+'"><img alt="" decoding="async" src="pictures/band/' +
+picture +
+'.webp"><div class="h-bandin">' +
+body +
+"</div></div>";
+const BAND_TROUBLE = {
+key: "Your key ran out. Make a new one.",
+offline: "No internet right now.",
+busy: "Garmin is busy. It tries again soon.",
+garmin: "Garmin doesn't answer. It tries again soon.",
+};
+function sinceUpdate(at) {
+const m = Math.floor((Date.now() - at) / 60000);
+return m < 2
+? "Updated just now"
+: m < 60
+? "Updated " + m + " minutes ago"
+: m < 1440
+? "Updated " + plural(Math.floor(m / 60), "hour") + " ago"
+: "Updated " + plural(Math.floor(m / 1440), "day") + " ago";
+}
+function bandNumbers() {
+const d = newestBandDay(),
+r = bandLink().at && bandDay(d);
+if (!r) return "";
+const heart = r.day.rest,
+L = [
+r.night.asleep && [hoursMinutesHtml(r.night.asleep), "Sleep"],
+heart && [heart + "<small>bpm</small>", "Heart at rest"],
+r.day.steps != null && [settingNumber(r.day.steps), "Steps"],
+].filter(Boolean);
+return '<div class="h-bandnum">' + L.map(q => "<div><b>" + q[0] + "</b><span>" + q[1] + "</span></div>").join("") + "</div>";
+}
+let bandLetGo = false; // he tapped Disconnect once
+PROFILE_VIEWS.healthBand = [
+"Garmin CIRQA",
+() => {
+const B = bandLink();
+if (!B)
+return bandScene(
+"choose",
+"choose",
+'<h3>Connect your band</h3><div class="h-ways">' +
+BAND_WAYS.map(
+w => '<button data-a="n4psGo" data-v="' + w[2] + '">' + w[0] + "<span>" + w[1] + "</span>" + LINK_ARROW + "</button>"
+).join("") +
+"</div>"
+);
+return bandScene(
+"linked",
+"done",
+"<h3>Connected</h3><p>" +
+(BAND_TROUBLE[B.trouble] || (B.at ? sinceUpdate(B.at) : "Bringing in your numbers")) +
+"</p>" +
+bandNumbers() +
+(B.trouble === "key" ? '<button class="h-bandgo" data-a="n4psGo" data-v="healthKey">New key</button>' : "") +
+'<button class="h-bandmore" data-a="bandLeave">' +
+(bandLetGo ? "Tap again to disconnect" : "Disconnect") +
+"</button>"
+);
+},
+];
+let bandLeaveTimer = 0;
+ACT.bandLeave = async el => {
+haptic();
+clearTimeout(bandLeaveTimer);
+if (!bandLetGo) {
+bandLetGo = true;
+el.textContent = "Tap again to disconnect";
+bandLeaveTimer = setTimeout(() => {
+bandLetGo = false;
+if (el.isConnected) el.textContent = "Disconnect";
+}, 4000);
+return;
+}
+bandLetGo = false;
+await disconnectBand();
+};
+const KEY_WRONG = {
+empty: "Nothing copied yet. Copy your key first.",
+closed: "Tap Paste, then allow it.",
+key: "Garmin didn't take this key.",
+offline: "No internet right now.",
+busy: "Garmin is busy. Try again in 15 minutes.",
+garmin: "Garmin doesn't answer. Try again soon.",
+notready: "This isn't ready yet.",
+};
+let keyState = ""; // "" nothing yet, "working", or why it didn't go
+PROFILE_VIEWS.healthKey = [
+"",
+() =>
+bandScene(
+"key",
+"clasp",
+"<h3>Paste your key</h3>" +
+(KEY_WRONG[keyState] ? '<p role="status">' + KEY_WRONG[keyState] + "</p>" : "") +
+'<button class="h-bandgo" data-a="bandPaste"' +
+(keyState === "working" ? " disabled>Connecting" : ">Paste") +
+'</button><button class="h-bandmore" data-a="n4psGo" data-v="healthGuide0">Get a key from Garmin</button>'
+),
+];
+const bandView = () => profileViews && profileViews[profileViews.length - 1];
+const showKeyState = s => {
+keyState = s;
+if (bandView() === "healthKey") drawProfile(0);
+};
+ACT.bandPaste = async () => {
+if (keyState === "working") return;
+haptic();
+let key = "";
+try {
+key = (await navigator.clipboard.readText()).trim();
+} catch (_) {
+return showKeyState("closed");
+}
+if (!key) return showKeyState("empty");
+showKeyState("working");
+const why = await connectBand(key);
+key = "";
+if (why) return showKeyState(why);
+keyState = "";
+if (bandView() !== "healthKey") return;
+profileViews = profileViews.filter(v => v !== "healthKey" && v !== "healthBand").concat("healthBand");
+drawProfile(1);
+};
+document.addEventListener("bandchange", () => {
+if (bandView() === "healthBand" || bandView() === "healthTracker") drawProfile(0);
+});
 const GUIDE = [
 ["Plug in your band", "Use its own cable. The light flashes purple when it's ready to pair.", "It flashes purple"],
 ["Pair it with your phone", "Keep the band close. Open the Garmin Connect app and follow the screen.", "It's paired"],
@@ -30902,22 +31441,9 @@ const GUIDE = [
 "Sign in to Garmin Connect on the web.",
 "I'm signed in",
 ["Open Garmin", "https://connect.garmin.com/app/settings/personalApiToken"],
-"NitFit can't use a key yet, so you can wait with this one.",
 ],
 ["Create a key", "Tap Create Key. Read Garmin's terms, then pick how long it lasts, up to a year.", "I have a key"],
 ["Copy the key", "Garmin shows it only once. Keep it safe, like a password.", "I copied it"],
-["Connect to NitFit", "This last step isn't ready yet.", "Got it"],
-];
-PROFILE_VIEWS.healthTracker = [
-"Connect with your tracker",
-() =>
-settingsGroup(
-TRACKERS.map((t, i) =>
-i
-? '<div class="h-off">' + settingsRow(t, "Not available", null) + "</div>"
-: settingsRow(t, "Available", "n4psGo", { attr: ' data-v="healthGuide0"' })
-).join("")
-),
 ];
 function bandLoop(k, w, h) {
 const n = 15,
@@ -30989,13 +31515,12 @@ PROFILE_VIEWS["healthGuide" + k] = [
 '<div class="h-guide"><div class="h-bars">' +
 GUIDE.map((_, i) => "<i" + (i <= k ? ' class="on"' : "") + "></i>").join("") +
 "</div>" +
-bandLoop(k, pageGraphWidth(), 250) +
+bandLoop(k + 1, pageGraphWidth(), 250) +
 "<h3>" +
 s[0] +
 "</h3><p>" +
 s[1] +
 "</p>" +
-(s[4] ? '<p class="h-wait">' + s[4] + "</p>" : "") +
 (s[3] ? '<a class="h-more2" href="' + s[3][1] + '" target="_blank" rel="noopener">' + s[3][0] + "</a>" : "") +
 '<button class="h-go" data-a="' +
 (last ? "guideDone" : "n4psGo") +
@@ -31008,58 +31533,10 @@ s[2] +
 });
 ACT.guideDone = () => {
 haptic();
+keyState = "";
 profileViews = profileViews.filter(v => !/^healthGuide/.test(v));
 drawProfile(-1);
 };
-ACT.menuDay = el =>
-leaveProfile(() => {
-graphState("n4b_" + el.dataset.k).r = "D";
-openPage({ kind: "n4b_" + el.dataset.k, day: el.dataset.d });
-});
-const switchHealthCard = (id, on) => {
-const s = healthSaved();
-saveHomeSettings({ health: { ids: s.ids.length ? s.ids : healthOrder(), off: s.off.filter(x => x !== id).concat(on ? [] : id) } });
-};
-let cardsListed = null;
-ACT.menuCards = () => {
-cardsListed = null;
-ACT.n4psGo({ dataset: { v: "healthCards" } });
-};
-PROFILE_VIEWS.healthCards = [
-"Cards on Summary",
-() => {
-const on = healthOrder(),
-L = cardsListed || (cardsListed = { off: healthHidden(), on: on.slice() }),
-rows = ids =>
-ids
-.map(id =>
-settingsRow(HEALTH_NAMES[id], "", null, {
-sub: id === "nap" ? "Only on days with a nap" : "",
-right: toggleHtml(on.includes(id), "menuCard", id),
-})
-)
-.join("");
-return settingsGroup(rows(L.on), L.off.length ? "On Summary" : "") + (L.off.length ? settingsGroup(rows(L.off), "Hidden") : "");
-},
-];
-let menuDraws = 0;
-ACT.menuCard = el => {
-const id = el.dataset.k,
-on = !el.classList.contains("n4-on");
-haptic();
-el.classList.toggle("n4-on", on);
-switchHealthCard(id, on);
-clearTimeout(menuDraws);
-menuDraws = setTimeout(() => {
-if (PAGE || TAB !== "levels") return;
-const m = $("#main"),
-y = m.scrollTop;
-render();
-m.scrollTop = y;
-}, 320); // after the switch has moved
-};
-ACT.healthMenu = () => openProfile(["health"]);
-ACT.menuGlance = () => leaveProfile(openGlance);
 const healthRing = (id, v, name, mark) =>
 '<a class="h-r h-r-' +
 id +
@@ -31166,13 +31643,25 @@ return wrapHomePage(
 HEALTH_MENU_BUTTON +
 '</div><div class="n4-dpad h-tab">' +
 (bandDay(d)
-? healthCardsNow()
-.map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")
-.join("")
-: '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
+? healthCardsHtml(d)
+: '<div class="n4-card h-none"><b class="n4-ct">' +
+(bandOn() && !bandLink().trouble ? "Bringing in your numbers" : "No numbers yet") +
+"</b></div>") +
 "</div>"
 );
 }
+let cardsOf = ""; // whose numbers they are, and which cards stand there
+const cardsKey = () =>
+bandIsExample() +
+healthCardsNow()
+.map(c => c[0])
+.join();
+const healthCardsHtml = d => {
+cardsOf = cardsKey();
+return healthCardsNow()
+.map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")
+.join("");
+};
 function freshCard(el) {
 const d = newestBandDay(),
 c = el && HEALTH_CARDS.find(x => x[0] === el.dataset.hp),
@@ -31199,6 +31688,33 @@ g.setAttribute("transform", "translate(12 12.3) scale(" + twoDigits(0.78 + 0.22 
 );
 $$('#tabs [data-tab="levels"]').forEach(b => (b.dataset.look = v)); // tells the glass bar that this icon changed (app/liquid-glass.js)
 }
+let bandNews = 0;
+function showBandNews() {
+clearTimeout(bandNews);
+const busy = healthGlide || editing || holdMenu || (Date.now() - lastTouch < 700 && !profileViews);
+if (document.hidden || busy) return void (bandNews = setTimeout(showBandNews, 600));
+bandNews = 0;
+showEnergyOnTab();
+if (TAB !== "levels") return;
+const id = PAGE && /^n4b_/.test(PAGE.kind) && PAGE.kind.slice(4),
+box = $("#main .h-tab"),
+d = newestBandDay();
+if (HEALTH_PAGES[id] && graphState(PAGE.kind).r === "D") {
+const L = HEALTH_PAGES[id] && healthRange(id, "D", PAGE.day);
+if (L.html !== HOME_PAGES[PAGE.kind].i.ranges.D.html) {
+fillBandPage(PAGE.kind);
+drawStill = true;
+redrawGraph();
+drawStill = false;
+}
+}
+if (PAGE || !box) return;
+if (bandDay(d) && cardsOf === cardsKey() && $("[data-hp]", box)) return $$("[data-hp]", box).forEach(freshCard);
+render();
+}
+document.addEventListener("bandchange", () => {
+if (!bandNews) bandNews = setTimeout(showBandNews, 250);
+});
 const lookAgain = () => {
 freshenHealth();
 showEnergyOnTab();

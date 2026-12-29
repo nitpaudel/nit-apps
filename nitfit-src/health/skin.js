@@ -108,6 +108,8 @@ const skinCard = d => {
 addHealthPage("skin", {
   title: "Skin temperature",
   day(d) {
+    const C = bandDay(d).night.curves;
+    if (!C || !C.temp) return null;
     const w = pageGraphWidth(),
       P = nightHeat(d, w),
       early = Math.round((Math.min(24, bandDay(d).night.up) - bandDay(d).night.bed) * 60);

@@ -55,7 +55,7 @@ const viewTile = (name, v, body) => menuTile(name, "n4psGo", body, ' data-v="' +
 // what needs half a year of days is worked out once an hour
 const menuKept = {};
 const keptToday = (id, f) => {
-  const key = TODAY + new Date().getHours();
+  const key = TODAY + new Date().getHours() + bandSource().band;
   if (!menuKept[id] || menuKept[id].key !== key) menuKept[id] = { key, v: f() };
   return menuKept[id].v;
 };
@@ -68,23 +68,28 @@ function miniGlance() {
     now = d === TODAY ? dayPart(d) * 1440 : 1440;
   let y = 0,
     out = "";
-  GLANCE_STRIPS.slice(0, 3).forEach((s, i) => {
-    const o = s.draw({ R: [bandDay(d)], X: (_, m) => (m / now) * w, one: true, live: true, now, w, key: "hmg" + i, next: null });
-    out +=
-      '<g transform="translate(0 ' +
-      twoDigits(y) +
-      ') scale(1 .42)">' +
-      o.svg.replace(/stroke-width="2"/g, 'stroke-width="1.7" vector-effect="non-scaling-stroke"') +
-      "</g>";
-    y += STRIP_HIGH * 0.42 + 9;
-  });
+  GLANCE_STRIPS.filter(s => !s.has || s.has(bandDay(d)))
+    .slice(0, 3)
+    .forEach((s, i) => {
+      const o = s.draw({ R: [bandDay(d)], X: (_, m) => (m / now) * w, one: true, live: true, now, w, key: "hmg" + i, next: null });
+      out +=
+        '<g transform="translate(0 ' +
+        twoDigits(y) +
+        ') scale(1 .42)">' +
+        o.svg.replace(/stroke-width="2"/g, 'stroke-width="1.7" vector-effect="non-scaling-stroke"') +
+        "</g>";
+      y += STRIP_HIGH * 0.42 + 9;
+    });
   return graphSvg(w, Math.ceil(y), out);
 }
 PROFILE_VIEWS.health = [
   "Health",
   () => {
     const d = newestBandDay();
-    if (!bandDay(d)) return settingsGroup(opensFromProfile("Body details", "", "n4body"));
+    if (!bandDay(d))
+      return settingsGroup(
+        opensFromProfile("Body details", "", "n4body") + opensProfileView("Connect with your tracker", "", "healthTracker")
+      );
     const gone = healthHidden();
     return (
       '<div class="h-tiles">' +
@@ -299,130 +304,6 @@ PROFILE_VIEWS.healthAfter = [
     );
   },
 ];
-
-// ---------- Connect with your tracker ----------
-// A list of trackers, and the app goes through the steps with him, one on the screen at a time. The steps are Garmin's own (its band manual and
-// the page of its personal key). NitFit can't take the key yet, so the last step says so: nothing is asked for and nothing is kept
-const TRACKERS = ["Garmin CIRQA", "Fitbit Air", "WHOOP", "Oura", "Polar", "Amazfit", "Apple Watch"];
-const GUIDE = [
-  ["Plug in your band", "Use its own cable. The light flashes purple when it's ready to pair.", "It flashes purple"],
-  ["Pair it with your phone", "Keep the band close. Open the Garmin Connect app and follow the screen.", "It's paired"],
-  [
-    "Open your key page",
-    "Sign in to Garmin Connect on the web.",
-    "I'm signed in",
-    ["Open Garmin", "https://connect.garmin.com/app/settings/personalApiToken"],
-    "NitFit can't use a key yet, so you can wait with this one.",
-  ],
-  ["Create a key", "Tap Create Key. Read Garmin's terms, then pick how long it lasts, up to a year.", "I have a key"],
-  ["Copy the key", "Garmin shows it only once. Keep it safe, like a password.", "I copied it"],
-  ["Connect to NitFit", "This last step isn't ready yet.", "Got it"],
-];
-PROFILE_VIEWS.healthTracker = [
-  "Connect with your tracker",
-  () =>
-    settingsGroup(
-      TRACKERS.map((t, i) =>
-        i
-          ? '<div class="h-off">' + settingsRow(t, "Not available", null) + "</div>"
-          : settingsRow(t, "Available", "n4psGo", { attr: ' data-v="healthGuide0"' })
-      ).join("")
-    ),
-];
-// the band: a loop of fine threads. With every step it fills with light a little further round
-function bandLoop(k, w, h) {
-  const n = 15,
-    rx = Math.min(132, w * 0.38),
-    ry = 46,
-    all = GUIDE.length;
-  let back = "",
-    front = "",
-    lit = "";
-  for (let i = 0; i < n; i++) {
-    const y = h / 2 + (i - (n - 1) / 2) * 4.6,
-      half = up =>
-        "M" +
-        twoDigits(w / 2 - rx) +
-        " " +
-        twoDigits(y) +
-        "A" +
-        rx +
-        " " +
-        ry +
-        " 0 0 " +
-        up +
-        " " +
-        twoDigits(w / 2 + rx) +
-        " " +
-        twoDigits(y);
-    back += half(1);
-    front += half(0);
-    lit +=
-      '<path pathLength="1" stroke-dasharray="' +
-      twoDigits(Math.max(0.03, k / all - i * 0.006)) +
-      ' 2" d="' +
-      half(0) +
-      "A" +
-      rx +
-      " " +
-      ry +
-      " 0 0 0 " +
-      twoDigits(w / 2 - rx) +
-      " " +
-      twoDigits(y) +
-      '"/>';
-  }
-  return graphSvg(
-    w,
-    h,
-    '<defs><linearGradient id="hloop" gradientUnits="userSpaceOnUse" x1="' +
-      twoDigits(w / 2 - rx) +
-      '" x2="' +
-      twoDigits(w / 2 + rx) +
-      '" y1="0" y2="0"><stop offset="0" stop-color="#9a7bff"/><stop offset=".55" stop-color="#4fa9f0"/><stop offset="1" stop-color="#2fe0a0"/></linearGradient></defs><g fill="none" stroke-width="1.4" stroke-linecap="round" transform="rotate(-9 ' +
-      w / 2 +
-      " " +
-      h / 2 +
-      ')"><path d="' +
-      back +
-      '" stroke="rgba(255,255,255,.09)"/><path d="' +
-      front +
-      '" stroke="rgba(255,255,255,.2)"/><g stroke="url(#hloop)">' +
-      lit +
-      "</g></g>"
-  );
-}
-GUIDE.forEach((s, k) => {
-  const last = k === GUIDE.length - 1;
-  PROFILE_VIEWS["healthGuide" + k] = [
-    "Garmin CIRQA",
-    () =>
-      '<div class="h-guide"><div class="h-bars">' +
-      GUIDE.map((_, i) => "<i" + (i <= k ? ' class="on"' : "") + "></i>").join("") +
-      "</div>" +
-      bandLoop(k, pageGraphWidth(), 250) +
-      "<h3>" +
-      s[0] +
-      "</h3><p>" +
-      s[1] +
-      "</p>" +
-      (s[4] ? '<p class="h-wait">' + s[4] + "</p>" : "") +
-      (s[3] ? '<a class="h-more2" href="' + s[3][1] + '" target="_blank" rel="noopener">' + s[3][0] + "</a>" : "") +
-      '<button class="h-go" data-a="' +
-      (last ? "guideDone" : "n4psGo") +
-      '" data-v="healthGuide' +
-      (k + 1) +
-      '">' +
-      s[2] +
-      "</button></div>",
-  ];
-});
-// back to the list, over all the steps
-ACT.guideDone = () => {
-  haptic();
-  profileViews = profileViews.filter(v => !/^healthGuide/.test(v));
-  drawProfile(-1);
-};
 
 ACT.menuDay = el =>
   leaveProfile(() => {
