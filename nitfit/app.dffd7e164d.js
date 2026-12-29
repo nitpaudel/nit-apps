@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.80";
+const APP_VERSION = "15.81";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -15330,6 +15330,7 @@ ADD_ICON +
 const pos = walletPositions(days.length);
 const dusk = days[openDayCard].kind === "rest" && !walletFolded && !duskPlayed ? openDayCard : -1;
 duskPlayed = true;
+$("#main").dataset.light = days[openDayCard].kind; // the light above the page, when he pulls it down (styles/workout-tab.css)
 h +=
 '<div class="w7-amb" id="w7amb">' +
 ["back", "chest", "legs", "rest"]
@@ -15391,7 +15392,9 @@ w.style.height = p.h + "px";
 const a = document.getElementById("w7amb");
 if (a) {
 const k = cs[openDayCard].className.match(/w7-(back|chest|legs|rest)/);
-a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest")));
+const kind = k ? k[1] : "rest";
+a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === kind));
+$("#main").dataset.light = kind;
 }
 setTimeout(colorTheDay, 480);
 const m = $("#main"),
