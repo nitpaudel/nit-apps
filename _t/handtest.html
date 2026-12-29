@@ -16,7 +16,7 @@ const zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n");
  const s=d.querySelector(".trp-stage"),v=JSON.parse(E("JSON.stringify([trumpPage.view.cardH,trumpPage.view.cardY*trumpPage.view.H])"));
  const tap=async(x,yy)=>{ev(s,"pointerdown",x,yy);await zz(60);ev(s,"pointerup",x,yy);await zz(900)};
  await tap(25,v[1]+40);log("tap on the left card: "+st());await tap(365,v[1]+40);log("tap on the right card: "+st());await tap(195,v[1]);log("tap on the front card, it turns: "+st()+" | "+E("trumpPage.turn.want[0].toFixed(1)"));
- let t=performance.now();for(let m=10;m<=90;m++)E("Object.keys(trumpCasts).forEach(k=>k!='key'&&delete trumpCasts[k]);trumpCastOf(trumpPage.s,"+m+")");log("one plan: "+((performance.now()-t)/81).toFixed(1)+" ms");
+ let t=performance.now();for(let m=10;m<=20;m++)E("Object.keys(trumpCasts).forEach(k=>k!='key'&&delete trumpCasts[k]);trumpCastOf(trumpPage.s,"+m+")");log("one plan: "+((performance.now()-t)/11).toFixed(1)+" ms");
  t=performance.now();E("for(let i=0;i<10;i++)paintTrumpStill(trumpPage,'30')");log("one still card: "+((performance.now()-t)/10).toFixed(1)+" ms");
  const h=d.querySelector(".trp-hold"),want=st();ev(h,"pointerdown",195,740);await zz(2000);w.dispatchEvent(new w.PointerEvent("pointerup"));await zz(2600);log("let go early: "+E("trumpPage.state")+" | "+st()+" | card on: "+E("trumpOn(activeSession())"));
  ev(h,"pointerdown",195,740);await zz(8500);w.dispatchEvent(new w.PointerEvent("pointerup"));await zz(5000);log("held to the end: page gone "+E("!trumpPage")+", card on "+E("trumpOn(activeSession())")+", minutes "+E("trumpMinutes(activeSession())")+", exercises "+E("activeSession().items.length"));

@@ -22055,7 +22055,7 @@ T.minutes = trumpHandMinutes(T, k);
 setTrumpCast(T, true);
 const e = T.hand[k];
 T.painter.canvas.style.opacity = 0;
-T.turn = trumpNewTurn();
+Object.assign(T.turn, trumpNewTurn());
 TRUMP_HANDS.forEach(q => T.hand[q].classList.remove("front"));
 e.classList.add("front");
 placeTrumpHand(T);
