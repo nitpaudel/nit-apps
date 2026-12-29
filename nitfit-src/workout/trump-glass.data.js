@@ -75,7 +75,7 @@ const TRUMP_GL = (() => {
         " gl_Position=clip(uPos+uRm*vec3(p*uScale,0.));}",
       ]),
       join([
-        "in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl,uSpot;uniform vec3 uBd;void main(){float t=texture(uT,q).r*mix(.85,1.,uSpot)*uAl,d=length((q*vec2(1.,1.4)-vec2(.146,.133))/vec2(.135,.1)),k=uSpot*uAl*(1.-smoothstep(.62,1.,d));o=vec4(vec3(t)+uBd*k*(1.-t),max(t,k));}",
+        "in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl,uSpot;uniform vec3 uBd;void main(){float t=texture(uT,q).r*mix(.85,1.,uSpot)*uAl,d=length((q*vec2(1.,1.4)-vec2(.146,.133))/vec2(.135,.1)),k=uSpot*uAl*(1.-smoothstep(.3,1.05,d));o=vec4(vec3(t)+uBd*k*(1.-t),max(t,k));}",
       ]),
     ],
     big: [

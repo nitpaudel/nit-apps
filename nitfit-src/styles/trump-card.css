@@ -63,10 +63,10 @@ body.trpon > :not(.trp) {
   height: 40%;
   pointer-events: none;
   opacity: 0;
-  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.62) 46%, rgba(0, 0, 0, 0.9) 82%);
-  transition: opacity 0.35s ease;
+  background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.62) 46%, rgba(0, 0, 0, 0.62) 62%, rgba(0, 0, 0, 0.4) 82%);
+  transition: opacity 0.2s ease;
 }
-.trp:is(.holding, .undo) .trp-low {
+.trp.holding .trp-low {
   opacity: 1;
 }
 .trp-top {
@@ -349,8 +349,14 @@ body.trpon > :not(.trp) {
   color: #fff;
 }
 
-/* the button he holds */
+/* the button he holds: the same clear glass as the bar at the bottom of the app, nothing is blurred in it or behind it */
 .trp-hold {
+  background: var(--gl);
+  box-shadow:
+    inset 0 0 0 0.6px rgba(255, 255, 255, 0.24),
+    inset 1.5px 1.5px 1px -1px rgba(255, 255, 255, 0.7),
+    inset -1.5px -1.5px 1px -1px rgba(255, 255, 255, 0.5),
+    inset 0 0 12px -4px rgba(255, 255, 255, 0.3);
   position: relative;
   z-index: 3;
   flex: none;
@@ -364,26 +370,24 @@ body.trpon > :not(.trp) {
     opacity 0.3s ease,
     transform 0.12s ease;
 }
-/* the light in the button has no hard end: it is wider than the button and its last part fades out */
+/* the light that fills the button is a drop of coloured glass: clear, with a round bright front */
 .trp-hold i {
   position: absolute;
   top: 0;
   bottom: 0;
   left: -70px;
   right: 0;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--trump-b) 78%, #000),
-    var(--trump-b) 55%,
-    color-mix(in srgb, var(--trump-a) 34%, var(--trump-b)) calc(100% - 70px),
-    transparent
-  );
+  border-radius: 35px;
+  background: color-mix(in srgb, color-mix(in srgb, var(--trump-a) 30%, var(--trump-b)) 46%, transparent);
+  box-shadow:
+    inset -1.5px 0 1px -0.5px color-mix(in srgb, var(--trump-a) 50%, #fff),
+    inset -9px 0 10px -8px color-mix(in srgb, var(--trump-a) 70%, transparent),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.3);
   opacity: 0;
   will-change: transform;
 }
 .trp-hold span {
   position: relative;
-  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.28);
 }
 .trp-hold em {
   position: absolute;
@@ -399,10 +403,15 @@ body.trpon > :not(.trp) {
 .trp.holding .trp-hold {
   transform: scale(0.975);
 }
-.trp:is(.holding, .undo, .done) :is(.trp-top, .trp-time),
+.trp:is(.holding, .done) :is(.trp-top, .trp-time),
 .trp.done .trp-hold {
   opacity: 0;
   pointer-events: none;
+}
+/* he let go: the time and the words are back at once, while the card still closes */
+.trp.undo :is(.trp-top, .trp-time) {
+  pointer-events: none;
+  transition-duration: 0.12s;
 }
 
 /* a workout played with a card: a little light of the day at the top, and the sign. Nothing runs along the edge of the screen */

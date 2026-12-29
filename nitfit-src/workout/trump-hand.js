@@ -94,9 +94,19 @@ function paintTrumpStill(T, key, side) {
     cv.height = H;
   }
   x.clearRect(0, 0, W, H);
-  const round = (a, b, w, h, q) => {
-    x.beginPath();
-    x.roundRect(a, b, w, h, q);
+  // all lines are drawn on a sheet of their own, so they can fade away where the number stands
+  const ink = T.handInk || (T.handInk = document.createElement("canvas")),
+    y = ink.getContext("2d");
+  if (ink.width !== W) {
+    ink.width = W;
+    ink.height = H;
+  }
+  y.globalCompositeOperation = "source-over";
+  y.clearRect(0, 0, W, H);
+  y.globalCompositeOperation = "lighter";
+  const round = (a, b, w, h, q, on) => {
+    (on || x).beginPath();
+    (on || x).roundRect(a, b, w, h, q);
   };
   const ends = i => [i ? small : r - in1, i < N - 1 ? small : r - in1, i < N - 1 ? small : r - in1, i ? small : r - in1];
   round(0, 0, W, H, r);
@@ -122,49 +132,67 @@ function paintTrumpStill(T, key, side) {
       x.fillStyle = rgb(T.col.b, 0.075);
       x.fillRect(a, 0, w, H);
     }
-    x.globalCompositeOperation = "lighter";
-    x.globalAlpha = on ? 0.5 : 0.18;
-    x.drawImage(calm, 0, 0);
-    x.globalAlpha = on ? 1 : 0.2;
-    x.drawImage(hot, 0, 0);
-    if (on) x.drawImage(hot, 0, 0);
-    x.globalAlpha = 0.45;
-    if (on) x.drawImage(hot, 0, 0);
     x.restore();
-    round(a, in1, w, H - 2 * in1, ends(i));
-    g = x.createLinearGradient(0, 0, 0, H);
+    y.save();
+    round(a, in1, w, H - 2 * in1, ends(i), y);
+    y.clip();
+    y.globalAlpha = on ? 0.5 : 0.18;
+    y.drawImage(calm, 0, 0);
+    y.globalAlpha = on ? 1 : 0.2;
+    y.drawImage(hot, 0, 0);
+    if (on) y.drawImage(hot, 0, 0);
+    y.globalAlpha = 0.45;
+    if (on) y.drawImage(hot, 0, 0);
+    y.restore();
+    round(a, in1, w, H - 2 * in1, ends(i), y);
+    g = y.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, rgb(edge, on ? 0.9 : 0.26));
     g.addColorStop(0.5, rgb(edge, on ? 0.42 : 0.12));
     g.addColorStop(1, rgb(edge, on ? 0.6 : 0.16));
-    x.strokeStyle = g;
-    x.lineWidth = u;
-    x.stroke();
+    y.strokeStyle = g;
+    y.lineWidth = u;
+    y.stroke();
   });
-  // the number, on a quiet dark place of its own
+  // the number stands on clean glass
   x.font = "600 " + 30 * u + "px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
   x.textBaseline = "middle";
   const long = x.measureText(m).width;
-  (side ? [side] : [-1, 1]).forEach(at => {
+  const spots = (side ? [side] : [-1, 1]).map(at => ({
+    turn: !side && at > 0,
+    left: side > 0 ? W / 2 - 17 * u - long : -W / 2 + 17 * u,
+    top: -H / 2 + 31.5 * u,
+  }));
+  y.globalCompositeOperation = "destination-out";
+  spots.forEach(q => {
+    y.save();
+    y.translate(W / 2, H / 2);
+    if (q.turn) y.rotate(Math.PI);
+    y.translate(q.left + long / 2, q.top);
+    y.scale(1, 0.8);
+    g = y.createRadialGradient(0, 0, 0, 0, 0, 38 * u);
+    g.addColorStop(0, "#000");
+    g.addColorStop(0.5, "#000");
+    g.addColorStop(1, "transparent");
+    y.fillStyle = g;
+    y.fillRect(-38 * u, -38 * u, 76 * u, 76 * u);
+    y.restore();
+  });
+  x.globalCompositeOperation = "lighter";
+  x.drawImage(ink, 0, 0);
+  x.globalCompositeOperation = "source-over";
+  spots.forEach(q => {
     x.save();
     x.translate(W / 2, H / 2);
-    if (!side && at > 0) x.rotate(Math.PI);
-    const left = side > 0 ? W / 2 - 17 * u - long : -W / 2 + 17 * u,
-      y = -H / 2 + 31.5 * u;
-    x.save();
-    x.translate(left + long / 2, y);
-    x.scale(1, 0.74);
-    g = x.createRadialGradient(0, 0, 0, 0, 0, 32 * u);
-    const dark = ground.map(v => v + 0.02);
-    g.addColorStop(0, rgb(dark));
-    g.addColorStop(0.66, rgb(dark, 0.94));
-    g.addColorStop(1, rgb(dark, 0));
-    x.fillStyle = g;
-    x.fillRect(-32 * u, -32 * u, 64 * u, 64 * u);
-    x.restore();
+    if (q.turn) x.rotate(Math.PI);
     x.fillStyle = "#fff";
-    x.fillText(m, left, y);
+    x.fillText(m, q.left, q.top);
     x.restore();
   });
+  // his outer edge is never cut by the clean place
+  round(in1, in1, W - 2 * in1, H - 2 * in1, r - in1);
+  x.strokeStyle = rgb(edge, 0.34);
+  x.lineWidth = u;
+  x.stroke();
 }
 // which corner the number of this card has, where it stands now
 const trumpHandSide = (T, k) => (k === T.pick ? 0 : T.sides.indexOf(k) * 2 - 1);
@@ -251,10 +279,18 @@ function bindTrumpRuler() {
     every: 15,
     step: m => {
       if (T.state !== "rest" || T.hold) return;
-      T.own = m;
+      // on 30 and 45 the ruler picks that very card: a number is never in the hand twice
+      const pick = TRUMP_HANDS.includes(String(m)) ? String(m) : "own",
+        other = T.pick !== pick;
+      if (pick === "own") T.own = m;
       T.minutes = m;
-      const other = T.pick !== "own";
-      T.pick = "own";
+      if (other && T.hand) {
+        // the card in front stays in front, only what is on it changes
+        const front = T.hand[T.pick];
+        T.hand[T.pick] = T.hand[pick];
+        T.hand[pick] = front;
+      }
+      T.pick = pick;
       Object.assign(T.turn, trumpNewTurn());
       showTrumpReal(T, false);
       if (T.handBody) {
@@ -262,7 +298,7 @@ function bindTrumpRuler() {
           placeTrumpHand(T);
           T.sides.forEach(q => paintTrumpStill(T, q, trumpHandSide(T, q)));
         }
-        paintTrumpStill(T, "own", 0);
+        paintTrumpStill(T, pick, 0);
       }
       sayTrumpHand(T, trumpCastOf(T.s, m));
       // what the story needs is made ready when the ruler gets slower, not for every minute it passes
@@ -270,7 +306,14 @@ function bindTrumpRuler() {
       clearTimeout(T.check);
       T.check = setTimeout(() => trumpPage === T && setTrumpCast(T), 160);
     },
-    rest: () => {},
+    rest: m => {
+      // he stops on 30 or 45: his own card is far enough from it again
+      if (T.pick === "own" || Math.abs(T.own - m) > 4 || T.state !== "rest") return;
+      T.own = TRUMP_OWN.start;
+      if (!T.handBody) return;
+      placeTrumpHand(T);
+      T.sides.forEach(q => paintTrumpStill(T, q, trumpHandSide(T, q)));
+    },
   });
 }
 // how much of today fits, and which strips are lit

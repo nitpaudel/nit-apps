@@ -1,0 +1,25 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="margin:0;background:#222;color:#ff0;font:13px monospace"><div id=w style="display:flex;gap:8px"></div><pre id=o></pre>
+<script>
+// Side branch only: the four looks beside each other, and what the ruler does on 30 and 45
+const zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n");
+async function app(){const f=document.createElement("iframe");f.style.cssText="border:0;width:390px;height:844px;flex:none";f.src="../nitfit/index.html?dev&demo=1&hp=1&tsec=9&n="+Math.random();w.append(f);await new Promise(r=>f.onload=r);const W=f.contentWindow,E=s=>W.eval(s),d=W.document;
+ W.addEventListener("error",e=>log("ERR "+e.message));{const y=d.createElement("style");y.textContent="::-webkit-scrollbar{display:none}";d.head.append(y)}
+ for(let i=0;i<400&&!d.querySelector("#main .n4");i++)await zz(100);await zz(300);
+ E("Object.values(S.sessions).forEach(s=>s.items.forEach(it=>delete it.trump))");E('ACT.start({dataset:{day:"chestA"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(500);return{W,E,d,f}}
+const ev=(W,el,t,x,y)=>el.dispatchEvent(new W.PointerEvent(t,{bubbles:true,cancelable:true,pointerId:5,clientX:x,clientY:y}));
+(async()=>{try{
+ const A=await app();
+ log(A.E("APP_VERSION")+" buzz here: "+[...new Set([...A.d.querySelectorAll(".hp")].map(l=>l.parentNode.closest("[data-a]").dataset.a))]);
+ A.E("ACT.iwSettings()");await zz(500);log("buzz in Settings: "+[...new Set([...A.d.querySelectorAll("#sheet .hp")].map(l=>l.parentNode.closest("[data-a]").dataset.a))]);
+ const sb=A.d.querySelectorAll(".gsw.s22 button"),c=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+ const B=await app();B.E("openTrumpPage()");for(let i=0;i<300&&!B.E("!!(trumpPage.handBody)");i++)await zz(50);await zz(1200);
+ const nums=()=>B.E("trumpPage.pick+' in front with '+trumpPage.minutes+', beside it '+trumpPage.sides.map(k=>trumpHandMinutes(trumpPage,k)).join(' and ')");
+ log("start: "+nums());const r=B.d.querySelector(".trp-rul"),y=r.getBoundingClientRect().top+60;
+ const go=async n=>{const at=B.E("trumpPage.minutes"),dx=-(n-at)*11,s=Math.sign(dx);ev(B.W,r,"pointerdown",200,y);let twice=0;for(let i=1;i<=30;i++){ev(B.W,r,"pointermove",200+s*5+dx*i/30,y);await new Promise(q=>B.W.requestAnimationFrame(q));const L=JSON.parse(B.E("JSON.stringify(['30','45','own'].map(k=>trumpHandMinutes(trumpPage,k)))"));if(new Set(L).size<3)twice++}await zz(160);ev(B.W,r,"pointerup",200+s*5+dx,y);await zz(900);log("ruler to "+n+": "+nums()+", same number twice in "+twice+" pictures")};
+ await go(45);await go(60);await go(30);await go(38);await go(45);
+ const C=await app();C.E("openTrumpPage()");for(let i=0;i<300&&!C.E("!!(trumpPage.handBody)");i++)await zz(50);await zz(1000);const h=C.d.querySelector(".trp-hold");
+ ev(C.W,h,"pointerdown",195,740);await zz(2500);C.W.dispatchEvent(new C.W.PointerEvent("pointerup"));const t0=performance.now();let s1=0,s2=0;while(performance.now()-t0<2500&&!s2){await zz(16);const op=+C.W.getComputedStyle(C.d.querySelector(".trp-time")).opacity;if(op>.95&&!s1)s1=performance.now()-t0;if(!C.d.querySelector(".trp").classList.contains("undo"))s2=performance.now()-t0}log("let go: lower part back after "+s1.toFixed()+" ms, he can pick again after "+s2.toFixed()+" ms");
+ await zz(500);ev(C.W,h,"pointerdown",195,740);await zz(4500);
+ ev(A.W,sb[1],"pointerdown",...c(sb[1]));await zz(300);ev(A.W,sb[1],"pointermove",c(sb[1])[0]+14,c(sb[1])[1]);await zz(300);
+}catch(e){log("ERR "+e.stack)}document.title="DONE"})();
+</script>

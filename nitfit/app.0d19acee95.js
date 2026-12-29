@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.86";
+const APP_VERSION = "15.87";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -2568,10 +2568,11 @@ addEvent("session.edited", { sessionId: x.id, items: DAYS[x.dayKey].items.map(it
 );
 kvSet("plan3", Date.now());
 }
-let hapticSwitch = null,
+let quietTap = -99, // when he last tapped something that opens or picks: no buzz for that
+hapticSwitch = null,
 lastHapticTap = 0;
 function haptic() {
-if (!setOn("vibe", true)) return;
+if (!setOn("vibe", true) || performance.now() - quietTap < 60) return;
 try {
 if (navigator.vibrate) return navigator.vibrate(8);
 if (Date.now() - lastHapticTap < 250) return; // his tap has just played one
@@ -2719,6 +2720,7 @@ o.stop(now + len + 0.02);
 });
 } catch (_) {}
 }
+const BUZZ = ".n4-tg,.sw,.sw8,.ck,[role=switch]";
 const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
 let glideTook = 0;
 window.addEventListener("pointerdown", () => (glideTook = 0), true);
@@ -2742,6 +2744,7 @@ t === "IMG" ||
 e.namespaceURI !== "http://www.w3.org/1999/xhtml"
 )
 return;
+if (!e.matches(BUZZ)) return;
 const h = e.classList.contains("e6-c") ? e.firstElementChild || e : e,
 c = h.lastElementChild;
 if ((c && c.className === "hp") || h.querySelector(":scope > .hp")) return;
@@ -2789,6 +2792,7 @@ window.addEventListener(
 e => {
 const t = e.target;
 if (!t || !t.closest) return;
+if (t.closest("[data-a]") && !t.closest(BUZZ)) quietTap = performance.now();
 if (t.tagName === "INPUT" && t.parentNode && /^hp0?$/.test(t.parentNode.className)) {
 e.stopImmediatePropagation();
 return;
@@ -20669,7 +20673,7 @@ turn: own ? 0 : Math.tan(Math.max(-1, Math.min(1, yaw))) * 0.08 * (1 - kk),
 hot: (1.95 + 0.5 * kk + 1.2 * hit) * (0.55 + 0.45 * whole + 0.75 * near),
 dim: 1.35 * whole + 0.82 * near + 0.3 + 0.5 * fin,
 edge: 1.05 + 0.5 * near + 0.5 * hit + 0.35 * touch,
-dark: 0.6 + 0.25 * near,
+dark: 0.1 + 0.5 * whole + 0.34 * near * (1 - whole), // open, it is clear glass: the room and the body behind it stay in sight
 gone,
 flash: 0.5 * hit + 0.05 * touch,
 sheen: 0.35 * whole,
@@ -20826,7 +20830,7 @@ join(eye, [
 " gl_Position=clip(uPos+uRm*vec3(p*uScale,0.));}",
 ]),
 join([
-"in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl,uSpot;uniform vec3 uBd;void main(){float t=texture(uT,q).r*mix(.85,1.,uSpot)*uAl,d=length((q*vec2(1.,1.4)-vec2(.146,.133))/vec2(.135,.1)),k=uSpot*uAl*(1.-smoothstep(.62,1.,d));o=vec4(vec3(t)+uBd*k*(1.-t),max(t,k));}",
+"in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl,uSpot;uniform vec3 uBd;void main(){float t=texture(uT,q).r*mix(.85,1.,uSpot)*uAl,d=length((q*vec2(1.,1.4)-vec2(.146,.133))/vec2(.135,.1)),k=uSpot*uAl*(1.-smoothstep(.3,1.05,d));o=vec4(vec3(t)+uBd*k*(1.-t),max(t,k));}",
 ]),
 ],
 big: [
@@ -21921,9 +21925,18 @@ cv.width = W;
 cv.height = H;
 }
 x.clearRect(0, 0, W, H);
-const round = (a, b, w, h, q) => {
-x.beginPath();
-x.roundRect(a, b, w, h, q);
+const ink = T.handInk || (T.handInk = document.createElement("canvas")),
+y = ink.getContext("2d");
+if (ink.width !== W) {
+ink.width = W;
+ink.height = H;
+}
+y.globalCompositeOperation = "source-over";
+y.clearRect(0, 0, W, H);
+y.globalCompositeOperation = "lighter";
+const round = (a, b, w, h, q, on) => {
+(on || x).beginPath();
+(on || x).roundRect(a, b, w, h, q);
 };
 const ends = i => [i ? small : r - in1, i < N - 1 ? small : r - in1, i < N - 1 ? small : r - in1, i ? small : r - in1];
 round(0, 0, W, H, r);
@@ -21949,48 +21962,65 @@ if (on) {
 x.fillStyle = rgb(T.col.b, 0.075);
 x.fillRect(a, 0, w, H);
 }
-x.globalCompositeOperation = "lighter";
-x.globalAlpha = on ? 0.5 : 0.18;
-x.drawImage(calm, 0, 0);
-x.globalAlpha = on ? 1 : 0.2;
-x.drawImage(hot, 0, 0);
-if (on) x.drawImage(hot, 0, 0);
-x.globalAlpha = 0.45;
-if (on) x.drawImage(hot, 0, 0);
 x.restore();
-round(a, in1, w, H - 2 * in1, ends(i));
-g = x.createLinearGradient(0, 0, 0, H);
+y.save();
+round(a, in1, w, H - 2 * in1, ends(i), y);
+y.clip();
+y.globalAlpha = on ? 0.5 : 0.18;
+y.drawImage(calm, 0, 0);
+y.globalAlpha = on ? 1 : 0.2;
+y.drawImage(hot, 0, 0);
+if (on) y.drawImage(hot, 0, 0);
+y.globalAlpha = 0.45;
+if (on) y.drawImage(hot, 0, 0);
+y.restore();
+round(a, in1, w, H - 2 * in1, ends(i), y);
+g = y.createLinearGradient(0, 0, 0, H);
 g.addColorStop(0, rgb(edge, on ? 0.9 : 0.26));
 g.addColorStop(0.5, rgb(edge, on ? 0.42 : 0.12));
 g.addColorStop(1, rgb(edge, on ? 0.6 : 0.16));
-x.strokeStyle = g;
-x.lineWidth = u;
-x.stroke();
+y.strokeStyle = g;
+y.lineWidth = u;
+y.stroke();
 });
 x.font = "600 " + 30 * u + "px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
 x.textBaseline = "middle";
 const long = x.measureText(m).width;
-(side ? [side] : [-1, 1]).forEach(at => {
+const spots = (side ? [side] : [-1, 1]).map(at => ({
+turn: !side && at > 0,
+left: side > 0 ? W / 2 - 17 * u - long : -W / 2 + 17 * u,
+top: -H / 2 + 31.5 * u,
+}));
+y.globalCompositeOperation = "destination-out";
+spots.forEach(q => {
+y.save();
+y.translate(W / 2, H / 2);
+if (q.turn) y.rotate(Math.PI);
+y.translate(q.left + long / 2, q.top);
+y.scale(1, 0.8);
+g = y.createRadialGradient(0, 0, 0, 0, 0, 38 * u);
+g.addColorStop(0, "#000");
+g.addColorStop(0.5, "#000");
+g.addColorStop(1, "transparent");
+y.fillStyle = g;
+y.fillRect(-38 * u, -38 * u, 76 * u, 76 * u);
+y.restore();
+});
+x.globalCompositeOperation = "lighter";
+x.drawImage(ink, 0, 0);
+x.globalCompositeOperation = "source-over";
+spots.forEach(q => {
 x.save();
 x.translate(W / 2, H / 2);
-if (!side && at > 0) x.rotate(Math.PI);
-const left = side > 0 ? W / 2 - 17 * u - long : -W / 2 + 17 * u,
-y = -H / 2 + 31.5 * u;
-x.save();
-x.translate(left + long / 2, y);
-x.scale(1, 0.74);
-g = x.createRadialGradient(0, 0, 0, 0, 0, 32 * u);
-const dark = ground.map(v => v + 0.02);
-g.addColorStop(0, rgb(dark));
-g.addColorStop(0.66, rgb(dark, 0.94));
-g.addColorStop(1, rgb(dark, 0));
-x.fillStyle = g;
-x.fillRect(-32 * u, -32 * u, 64 * u, 64 * u);
-x.restore();
+if (q.turn) x.rotate(Math.PI);
 x.fillStyle = "#fff";
-x.fillText(m, left, y);
+x.fillText(m, q.left, q.top);
 x.restore();
 });
+round(in1, in1, W - 2 * in1, H - 2 * in1, r - in1);
+x.strokeStyle = rgb(edge, 0.34);
+x.lineWidth = u;
+x.stroke();
 }
 const trumpHandSide = (T, k) => (k === T.pick ? 0 : T.sides.indexOf(k) * 2 - 1);
 function dealTrumpHand(T) {
@@ -22070,10 +22100,16 @@ gap: 11,
 every: 15,
 step: m => {
 if (T.state !== "rest" || T.hold) return;
-T.own = m;
+const pick = TRUMP_HANDS.includes(String(m)) ? String(m) : "own",
+other = T.pick !== pick;
+if (pick === "own") T.own = m;
 T.minutes = m;
-const other = T.pick !== "own";
-T.pick = "own";
+if (other && T.hand) {
+const front = T.hand[T.pick];
+T.hand[T.pick] = T.hand[pick];
+T.hand[pick] = front;
+}
+T.pick = pick;
 Object.assign(T.turn, trumpNewTurn());
 showTrumpReal(T, false);
 if (T.handBody) {
@@ -22081,14 +22117,20 @@ if (other) {
 placeTrumpHand(T);
 T.sides.forEach(q => paintTrumpStill(T, q, trumpHandSide(T, q)));
 }
-paintTrumpStill(T, "own", 0);
+paintTrumpStill(T, pick, 0);
 }
 sayTrumpHand(T, trumpCastOf(T.s, m));
 T.planned = false;
 clearTimeout(T.check);
 T.check = setTimeout(() => trumpPage === T && setTrumpCast(T), 160);
 },
-rest: () => {},
+rest: m => {
+if (T.pick === "own" || Math.abs(T.own - m) > 4 || T.state !== "rest") return;
+T.own = TRUMP_OWN.start;
+if (!T.handBody) return;
+placeTrumpHand(T);
+T.sides.forEach(q => paintTrumpStill(T, q, trumpHandSide(T, q)));
+},
 });
 }
 function sayTrumpHand(T, q) {
@@ -22445,7 +22487,6 @@ T.downAt = at > now - 120 && at <= now ? at : now;
 T.hold = 0.001;
 T.back = 1;
 T.whole = -9;
-clearTimeout(T.quiet);
 T.el.classList.remove("undo");
 T.el.classList.add("holding");
 $("span", T.btn).textContent = "Keep holding";
@@ -22498,7 +22539,6 @@ if (T.hold >= TRUMP_HOLD) finishTrumpHold(T);
 const p = Math.min(1, (now - T.upAt) / 1000 / T.backFor);
 T.back = 1 - p;
 if (p >= 1) {
-const long = T.hold > 1;
 T.state = "rest";
 T.hold = 0;
 T.back = 1;
@@ -22507,14 +22547,7 @@ if (T.again) {
 T.again = false;
 startTrumpHold(T);
 } else {
-if (long) sayTrump(T, "Nothing used", "Your plan is the same");
-T.quiet = setTimeout(
-() => {
-sayTrump(T);
-el.classList.remove("undo");
-},
-long ? 1150 : 0
-);
+el.classList.remove("undo"); // the card is whole: he can pick again right away
 }
 }
 } else if (T.state === "done") {
