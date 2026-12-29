@@ -101,7 +101,7 @@ function paintTrumpStill(T, key, side) {
   const ends = i => [i ? small : r - in1, i < N - 1 ? small : r - in1, i < N - 1 ? small : r - in1, i ? small : r - in1];
   round(0, 0, W, H, r);
   let g = x.createLinearGradient(W, 0, 0, H);
-  g.addColorStop(0, rgb(ground.map(v => v * 1.25 + 0.035)));
+  g.addColorStop(0, rgb(ground.map(v => v * 1.1 + 0.02)));
   g.addColorStop(0.5, rgb(ground));
   g.addColorStop(1, rgb(ground.map(v => v * 0.7)));
   x.fillStyle = g;
@@ -113,20 +113,22 @@ function paintTrumpStill(T, key, side) {
     round(a, in1, w, H - 2 * in1, ends(i));
     x.clip();
     g = x.createLinearGradient(a, 0, a + w, 0);
-    g.addColorStop(0, "rgba(255,255,255," + (on ? 0.15 : 0.035) + ")");
+    g.addColorStop(0, "rgba(255,255,255," + (on ? 0.11 : 0.025) + ")");
     g.addColorStop(0.4, "rgba(255,255,255," + (on ? 0.03 : 0.01) + ")");
-    g.addColorStop(1, "rgba(255,255,255," + (on ? 0.09 : 0.02) + ")");
+    g.addColorStop(1, "rgba(255,255,255," + (on ? 0.06 : 0.015) + ")");
     x.fillStyle = g;
     x.fillRect(a, 0, w, H);
     if (on) {
-      x.fillStyle = rgb(T.col.b, 0.1);
+      x.fillStyle = rgb(T.col.b, 0.075);
       x.fillRect(a, 0, w, H);
     }
     x.globalCompositeOperation = "lighter";
-    x.globalAlpha = on ? 0.6 : 0.2;
+    x.globalAlpha = on ? 0.5 : 0.18;
     x.drawImage(calm, 0, 0);
     x.globalAlpha = on ? 1 : 0.2;
     x.drawImage(hot, 0, 0);
+    if (on) x.drawImage(hot, 0, 0);
+    x.globalAlpha = 0.45;
     if (on) x.drawImage(hot, 0, 0);
     x.restore();
     round(a, in1, w, H - 2 * in1, ends(i));
