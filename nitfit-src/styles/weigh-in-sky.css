@@ -66,7 +66,7 @@
   height: calc(var(--gr) * 2);
   margin: calc(var(--gr) * -1) 0 0 calc(var(--gr) * -1);
   background: radial-gradient(closest-side, var(--g1), var(--g2) 45%, transparent);
-  opacity: 0.34;
+  opacity: calc(0.34 * var(--dk));
   transition: opacity 0.9s ease;
 }
 /* night: the moon in its real phase, a few still stars */
@@ -118,6 +118,11 @@
   background: linear-gradient(var(--a), var(--z));
   box-shadow: 0 0 calc(var(--r) * 0.9) var(--g1);
   opacity: 0;
+}
+/* sharp on Weigh-in: the light round it lies in u */
+.n6-scard .n6-sun::before,
+.n6-spage .n6-sun::before {
+  box-shadow: none;
 }
 .n6-sun::after {
   box-shadow: inset 0 0 0 1.5px var(--z);
@@ -345,61 +350,12 @@
   opacity: 0;
   animation: n6fl 13s linear infinite;
 }
-/* cloud by day: two big soft veils that slide very slowly, and the light of the sun spread out in them (gw). Full = weighed today, a ring = not yet */
 .n6-wx > div {
   position: absolute;
   inset: 0;
 }
-.n6-wx .vl {
-  opacity: calc((1 - var(--nt)) * var(--vo, 1));
-}
-.n6-wx .vl i {
-  left: 0;
-  top: 0;
-  width: calc(100% + 900px);
-  height: 352px;
-  background: linear-gradient(var(--ca), color-mix(in srgb, var(--ca) 45%, var(--cb)));
-  opacity: 0.3;
-  -webkit-mask: url(pictures/weather/veil1.webp) 0 0/900px 100% repeat-x;
-  mask: url(pictures/weather/veil1.webp) 0 0/900px 100% repeat-x;
-  will-change: transform;
-  animation: n6vl 900s steps(1800) infinite;
-}
-@keyframes n6vl {
-  to {
-    transform: translateX(-900px);
-  }
-}
-.n6-wx .vl i + i {
-  height: 320px;
-  opacity: 0.17;
-  -webkit-mask-image: url(pictures/weather/veil2.webp);
-  mask-image: url(pictures/weather/veil2.webp);
-  animation-duration: 560s;
-}
-.n6-wx .gw {
-  left: var(--x);
-  top: var(--y);
-  width: 420px;
-  height: 420px;
-  margin: -210px 0 0 -210px;
-  border-radius: 50%;
-  background: radial-gradient(
-    closest-side,
-    color-mix(in srgb, var(--a) 30%, transparent),
-    color-mix(in srgb, var(--z) 13%, transparent) 30%,
-    color-mix(in srgb, var(--z) 4%, transparent) 62%,
-    transparent
-  );
-  opacity: calc(var(--so) * (1 - var(--nt)) * 0.8);
-}
 .n6-wx .nc {
   opacity: var(--nt);
-}
-.n6-wx .vl i:only-child {
-  opacity: 0.38;
-  animation: none;
-  will-change: auto;
 }
 @media (prefers-reduced-motion: reduce) {
   .n6-wx * {
@@ -426,42 +382,6 @@
   }
 }
 
-.n6w-part {
-  --vo: 0.55;
-}
-.n6w-part .gw {
-  opacity: calc(var(--so) * (1 - var(--nt)) * 0.55);
-}
-
-.n6w-rain,
-.n6w-storm {
-  --vo: 0.92;
-}
-
-.n6w-fog {
-  --vo: 0.7;
-}
-
-.n6w-cloud .n6-sun::before,
-.n6w-rain .n6-sun::before,
-.n6w-storm .n6-sun::before,
-.n6w-snow .n6-sun::before,
-.n6w-fog .n6-sun::before {
-  inset: -14%;
-  background: radial-gradient(
-    closest-side,
-    var(--a) 42%,
-    color-mix(in srgb, var(--z) 62%, transparent) 68%,
-    color-mix(in srgb, var(--z) 16%, transparent) 88%,
-    transparent
-  );
-  box-shadow: none;
-}
-.n6w-cloud .n6-sun,
-.n6w-snow .n6-sun {
-  opacity: calc(var(--so) * 0.8);
-}
-/* a veil in front of it */
 .n6w-cloud .n6-mo,
 .n6w-rain .n6-mo,
 .n6w-storm .n6-mo,
@@ -470,26 +390,6 @@
   opacity: calc(var(--nt) * 0.66);
   filter: blur(0.7px);
 }
-.n6w-cloud .n6-air u,
-.n6w-rain .n6-air u,
-.n6w-storm .n6-air u,
-.n6w-snow .n6-air u {
-  opacity: 0.4;
-}
-.n6w-cloud .n6-sun,
-.n6w-rain .n6-sun,
-.n6w-storm .n6-sun,
-.n6w-snow .n6-sun,
-.n6w-fog .n6-sun {
-  filter: blur(2.2px);
-}
-
-.n6w-rain .n6-sun,
-.n6w-storm .n6-sun,
-.n6w-fog .n6-sun {
-  opacity: calc(var(--so) * 0.6);
-}
-
 .n6w .n6-air > b {
   opacity: 0;
 }

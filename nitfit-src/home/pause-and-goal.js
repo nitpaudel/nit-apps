@@ -33,6 +33,21 @@ const grayRing = (size, w) =>
   '" fill="none" stroke="var(--c)" stroke-width="' +
   w +
   '"/></svg>';
+// the gray that runs round over a coloured ring
+const grayArc = (size, w) =>
+  '<circle class="n7-ga" pathLength="1" cx="' +
+  size / 2 +
+  '" cy="' +
+  size / 2 +
+  '" r="' +
+  (size - w) / 2 +
+  '" fill="none" stroke="#3a3a3d" stroke-width="' +
+  (w + 0.6) +
+  '" transform="rotate(-90 ' +
+  size / 2 +
+  " " +
+  size / 2 +
+  ')"/>';
 function savePauses(list) {
   saveHomeSettings({ pause: list.slice(-24) });
   weekStatsCache = null;
@@ -89,7 +104,10 @@ function openPauseSheet() {
   smallSheet(
     pauseDateText("Pause Training Score", "Rest without losing anything. Your streak stays, and paused days don't count.") +
       '<div class="n7-big">' +
-      ringDial(209, 42, 1, "n4-k-score", true, true) +
+      ringDial(209, 42, 1, "n4-k-score", true, true).replace(
+        "</svg>",
+        grayArc(209, 42) + grayArc(209, 42).replace("n7-ga", "n7-gf") + "</svg>"
+      ) +
       '</div><div class="n7-bs">' +
       b("For Today", T) +
       b("Until " + next + WEEKDAY_NAMES[dateOf(wk).getDay()], shiftDay(wk, -1)) +
@@ -99,7 +117,7 @@ function openPauseSheet() {
   setTimeout(() => {
     const g = cardSheet && cardSheet.ps && $(".n7-big", cardSheet.root);
     if (g) g.classList.add("off");
-  }, 260); // the ring goes gray while the sheet comes up
+  }, 420); // the sheet stands, and the gray runs round the ring
 }
 function pauseUntil(last) {
   const L = pauses().filter(x => x.b < TODAY || x.a > TODAY);
@@ -109,11 +127,38 @@ function pauseUntil(last) {
   });
 }
 
-// Home drawn again without a jump: only the score card changes, softly
+// Home drawn again without a jump: only the score card changes. The gray runs round the ring when he pauses, and runs off it when he goes on
 function redrawScoreCard() {
+  const card = '#main .n4-dg > [data-cid="score"] ',
+    was = $(card + ".n4-rw svg");
   redrawHomeStill(render);
-  const e = $('#main .n4-dg > [data-cid="score"] .n4-rw');
-  if (e && e.animate && !wantsNoMotion()) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
+  const now = $(card + ".n4-rw svg"),
+    words = $(card + ".n4-rm");
+  if (!was || !now || !now.animate || wantsNoMotion()) return;
+  const off = !!currentPause(),
+    ring = off ? was : now; // the coloured one
+  if (off) {
+    now.style.visibility = "hidden";
+    was.style.cssText = "position:absolute;left:" + now.offsetLeft + "px;top:0";
+    if (!now.offsetLeft) was.style.left = now.getBoundingClientRect().left - now.parentNode.getBoundingClientRect().left + "px";
+    was.style.top = now.getBoundingClientRect().top - now.parentNode.getBoundingClientRect().top + "px";
+    now.parentNode.style.position = "relative";
+    now.parentNode.appendChild(was);
+  }
+  ring.insertAdjacentHTML("beforeend", grayArc(108, 21));
+  const arc = ring.lastElementChild;
+  arc.animate(off ? [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }] : [{ strokeDashoffset: 0 }, { strokeDashoffset: -1 }], {
+    duration: 900,
+    easing: "cubic-bezier(.4,0,.2,1)",
+    fill: "both",
+  }).onfinish = () => {
+    arc.remove();
+    if (off) {
+      was.remove();
+      now.style.visibility = "";
+    }
+  };
+  if (words) words.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250, fill: "backwards", easing: "ease-out" });
 }
 ACT.n7pz = el => {
   haptic();
@@ -170,7 +215,30 @@ ACT.n7cust = () => {
       if (navigator.vibrate) navigator.vibrate(3);
     }
   };
-  s.addEventListener("scroll", draw, { passive: true });
+  // when it stands, it stands in the row: never between two days
+  let rest = 0;
+  const settle = () => {
+    const to = (pauseWheel - 1) * 30;
+    if (!down && Math.abs(s.scrollTop - to) > 0.6) s.scrollTo({ top: to, behavior: "smooth" });
+  };
+  let down = false;
+  s.addEventListener("touchstart", () => (down = true), { passive: true });
+  ["touchend", "touchcancel"].forEach(k =>
+    s.addEventListener(k, () => {
+      down = false;
+      clearTimeout(rest);
+      rest = setTimeout(settle, 140);
+    })
+  );
+  s.addEventListener(
+    "scroll",
+    () => {
+      draw();
+      clearTimeout(rest);
+      rest = setTimeout(settle, 140);
+    },
+    { passive: true }
+  );
   s.addEventListener("click", e => {
     const i = sp.indexOf(e.target);
     if (i >= 0) s.scrollTo({ top: i * 30, behavior: wantsNoMotion() ? "auto" : "smooth" });

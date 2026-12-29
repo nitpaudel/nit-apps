@@ -164,6 +164,9 @@ function skyVars(g, s) {
   const nh = Math.sin(Math.PI * clamp(s.n)),
     nx = at(s.n, nh),
     ny = g.hz - (g.hz - g.up) * nh;
+  // by day the sky is clear and sharp: only a narrow rim of light round the sun, no haze and nothing on the ground. It comes back a little when
+  // the sun is low and red, and at night all of it is as it was
+  const haze = g.clear ? Math.max(nt, 0.6 * warm * warm) : 1;
   return {
     "--x": x.toFixed(2) + "%",
     "--y": y.toFixed(1) + "px",
@@ -171,10 +174,11 @@ function skyVars(g, s) {
     "--a": rgbText(A, 1),
     "--z": rgbText(Z, 1),
     "--g1": rgbText(G, (0.3 + 0.34 * warm) * tw),
-    "--g2": rgbText(G, (0.055 + 0.15 * warm) * tw),
-    "--gr": (g.gl * (1 - 0.12 * warm)).toFixed(0) + "px",
-    "--sk": rgbText(mix([255, 222, 196], G, warm), 0.075 * tw * (1 - warm * 0.4)),
-    "--po": rgbText(mix(mix([255, 226, 204], G, warm), [186, 196, 222], nt), (0.1 + 0.16 * warm) * tw + 0.05 * nt),
+    "--g2": rgbText(G, (0.055 + 0.15 * warm) * tw * haze),
+    "--gr": (r * 3.2 * (1 - haze) + g.gl * (1 - 0.12 * warm) * haze).toFixed(0) + "px",
+    "--sk": rgbText(mix([255, 222, 196], G, warm), 0.075 * tw * (1 - warm * 0.4) * haze),
+    "--po": rgbText(mix(mix([255, 226, 204], G, warm), [186, 196, 222], nt), (0.1 + 0.16 * warm) * tw * haze + 0.05 * nt),
+    "--dk": haze.toFixed(2),
     "--px": (x * (1 - nt) + nx * nt).toFixed(1) + "%",
     "--so": s.alt > -5 ? 1 : 0,
     "--nt": nt.toFixed(2),
@@ -185,7 +189,7 @@ function skyVars(g, s) {
   };
 }
 const SKY_COLORS = {
-  card: { hz: 160, up: 114, x0: 20, x1: 80, r1: 10.5, r0: 16, gl: 84, m: 7.5 },
+  card: { hz: 160, up: 114, x0: 20, x1: 80, r1: 13, r0: 17, gl: 84, m: 7.5 },
   page: { hz: 0, up: 0, x0: 14, x1: 86, s0: 7.7, s1: 92.3, yb: 158, r1: 16, r0: 28, gl: 200, m: 13, arch: 1 },
 };
 const skyStyle = v =>
@@ -282,7 +286,7 @@ function moonHalo(s, r) {
   );
 }
 function skyHtml(kind, on, g) {
-  const G = Object.assign({}, SKY_COLORS[kind], g),
+  const G = Object.assign({ clear: 1 }, SKY_COLORS[kind], g),
     s = sunNow(),
     w = kind === "card" ? null : weatherNow();
   setTimeout(() => {

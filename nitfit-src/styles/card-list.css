@@ -258,14 +258,26 @@
 .n7-big svg {
   max-height: 100%;
 }
-.n7-big .arc {
-  transition: stroke 0.7s ease;
+.n7-ga {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+.n7-big .n7-ga {
+  transition: stroke-dashoffset 1.15s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .n7-big .dbg {
   transition: opacity 0.4s ease;
 }
-.n7-big.off .arc {
-  stroke: #3a3a3d;
+.n7-big.off .n7-ga {
+  stroke-dashoffset: 0;
+}
+/* a whole gray ring once it has closed, so no thread of color is left at the top */
+.n7-gf {
+  opacity: 0;
+}
+.n7-big.off .n7-gf {
+  opacity: 1;
+  transition: opacity 0.12s linear 1.1s;
 }
 .n7-big.off .dbg {
   opacity: 0;
@@ -353,13 +365,15 @@
 .n7-ws {
   position: absolute;
   inset: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow: hidden auto; /* up and down only: it can't be pushed to a side */
+  touch-action: pan-y;
+  overscroll-behavior: none;
   scroll-snap-type: y mandatory;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   text-align: center;
   perspective: 700px;
+  perspective-origin: 50% 50%;
 }
 .n7-ws::-webkit-scrollbar {
   display: none;
@@ -371,6 +385,7 @@
 .n7-ws span {
   display: block;
   height: 30px;
+  margin: 0 40px;
   scroll-snap-align: center;
   font: 400 21px/30px var(--t);
   color: #fff;

@@ -3,7 +3,7 @@
 .w7x {
   padding-bottom: 16px; /* the last card ends as far above the tab bar as on Home */
   position: relative;
-  overflow: hidden;
+  overflow-x: clip; /* only to the sides: the light goes on above the page */
   min-height: 100%;
 }
 .w7x .press {
@@ -43,13 +43,14 @@
   gap: 10px;
 }
 
-/* the light behind the cards: one ready-made soft light per colour. A live blur made the phone work hard */
+/* the light at the top, one per day color. It ends where the cards begin, so both sides next to the cards are plain black. A live blur made the
+   phone work hard */
 .w7-amb {
   position: absolute;
-  left: -50%;
-  top: -80px;
-  width: 200%;
-  height: 760px;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 100px;
   pointer-events: none;
   z-index: 0;
 }
@@ -58,14 +59,33 @@
   inset: 0;
   opacity: 0;
   transition: opacity 0.3s ease-out;
-  background: radial-gradient(
-    closest-side,
-    rgb(var(--day-light) / 0.2) 0%,
-    rgb(var(--day-light) / 0.17) 30%,
-    rgb(var(--day-light) / 0.09) 58%,
-    rgb(var(--day-light) / 0.03) 80%,
-    transparent 100%
+}
+/* on the page (after) it fades out downwards. Above the page (before), for when he pulls it down, it goes on as it is: no edge between them */
+.w7-amb i.on::before,
+.w7-amb i.on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: calc(100px + var(--sat0));
+  background: linear-gradient(
+    90deg,
+    rgb(var(--day-light) / 0.14),
+    rgb(var(--day-light) / 0.2) 25%,
+    rgb(var(--day-light) / 0.23) 50%,
+    rgb(var(--day-light) / 0.2) 75%,
+    rgb(var(--day-light) / 0.14)
   );
+}
+.w7-amb i.on::after {
+  -webkit-mask: linear-gradient(#000, rgb(0 0 0 / 0.86) 18%, rgb(0 0 0 / 0.5) 48%, rgb(0 0 0 / 0.16) 78%, transparent);
+  mask: linear-gradient(#000, rgb(0 0 0 / 0.86) 18%, rgb(0 0 0 / 0.5) 48%, rgb(0 0 0 / 0.16) 78%, transparent);
+}
+.w7-amb i.on::before {
+  top: -920px;
+  height: 920px;
+  will-change: transform; /* a layer of its own, or a phone may leave out what stands above a page */
 }
 .w7-amb i.on {
   opacity: 1;

@@ -34,29 +34,33 @@
   user-select: none;
   -webkit-touch-callout: none;
 }
-#e6h.on .e6-hc {
-  transform: translate(var(--dx), var(--dy)) scale(var(--g));
-  transition: transform 0.42s var(--pop);
+/* a held card stands still, also under his finger */
+.n4 .e6-held,
+.n4 .e6-held .n4-card:active,
+.n4 .n4-card.e6-held:active {
+  transform: none !important;
+  transition: none !important;
+}
+#e6h .e6-ht {
+  position: absolute;
+  inset: 0;
+}
+#e6h .e6-dm {
+  background: rgba(0, 0, 0, 0.56);
+  transition: opacity 0.14s ease;
+}
+/* the tabs would shine through the card that stays bright */
+body.e6hold #tabs,
+body.e6hold #mini {
+  opacity: 0;
+  pointer-events: none;
 }
 #e6h.on .e6-mn {
   opacity: 1;
   transform: none;
   transition:
-    opacity 0.11s,
-    transform 0.42s var(--pop);
-}
-
-.e6-hc {
-  position: fixed;
-  transform: scale(1.03);
-  transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1);
-}
-.n4.e6-hc .n4-dg.e6-one {
-  width: 100%;
-  height: 100%;
-}
-.n4.e6-hc .e6-one > .n4-card {
-  background: radial-gradient(130% 130% at 100% 0, #3c3c3e 0%, #343436 40%, #2c2c2e 78%);
+    opacity 0.08s,
+    transform 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
 }
 
 .e6-mn {
@@ -72,10 +76,10 @@
     inset 0 1px 0.5px rgba(255, 255, 255, 0.13),
     0 12px 34px rgba(0, 0, 0, 0.35);
   opacity: 0;
-  transform: scale(0.4);
+  transform: scale(0.6);
   transition:
-    opacity 0.14s,
-    transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1);
+    opacity 0.12s,
+    transform 0.14s cubic-bezier(0.3, 0.7, 0.3, 1);
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", NFText, system-ui, sans-serif;
 }
 .e6-mn button {

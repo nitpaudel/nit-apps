@@ -113,13 +113,14 @@
   display: none;
 }
 .n6-spage .n6-wx .fg {
-  opacity: calc(0.24 + 0.18 * var(--nt));
+  opacity: calc(0.42 * var(--nt));
 }
 .n6-spage .n6-wx .fg.b {
-  opacity: calc(0.12 + 0.08 * var(--nt));
+  opacity: calc(0.2 * var(--nt));
 }
 
 .n6-gr {
+  opacity: var(--dk);
   left: 0;
   right: 0;
   bottom: 0;

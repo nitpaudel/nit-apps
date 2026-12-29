@@ -3314,6 +3314,7 @@ ACT.tab = el => {
 const t = el.dataset.tab;
 if (editing) {
 if (t === TAB) return editing.s.scrollTo({ top: 0, behavior: wantsNoMotion() ? "auto" : "smooth" });
+if (t !== "workout") return carryEditMode(t, then => changeTab(el, then)); // from Home to Summary and back it stays on
 ACT.e6done();
 } // edit mode is open
 tabScroll[TAB] = $("#main").scrollTop;
@@ -3321,7 +3322,11 @@ if (t === TAB) {
 $("#main").scrollTo({ top: 0, behavior: "smooth" });
 return;
 }
-const bs = tabButtons(),
+changeTab(el);
+};
+function changeTab(el, then) {
+const t = el.dataset.tab,
+bs = tabButtons(),
 from = bs.findIndex(b => b.classList.contains("on")),
 to = bs.indexOf(el),
 cen = b => b.offsetLeft + b.offsetWidth / 2;
@@ -3335,6 +3340,7 @@ render();
 } finally {
 tabSwitching = false;
 }
+if (then) then();
 };
 if (el._glass) {
 fade();
@@ -3349,7 +3355,7 @@ return;
 }
 placeTabPill();
 requestAnimationFrame(() => setTimeout(fade, 0));
-};
+}
 document.addEventListener("click", e => {
 const el = e.target.closest("[data-a]");
 if (!el) return;
@@ -10293,6 +10299,7 @@ G = mix([255, 206, 170], s.pm ? [255, 104, 52] : [255, 150, 100], warm);
 const nh = Math.sin(Math.PI * clamp(s.n)),
 nx = at(s.n, nh),
 ny = g.hz - (g.hz - g.up) * nh;
+const haze = g.clear ? Math.max(nt, 0.6 * warm * warm) : 1;
 return {
 "--x": x.toFixed(2) + "%",
 "--y": y.toFixed(1) + "px",
@@ -10300,10 +10307,11 @@ return {
 "--a": rgbText(A, 1),
 "--z": rgbText(Z, 1),
 "--g1": rgbText(G, (0.3 + 0.34 * warm) * tw),
-"--g2": rgbText(G, (0.055 + 0.15 * warm) * tw),
-"--gr": (g.gl * (1 - 0.12 * warm)).toFixed(0) + "px",
-"--sk": rgbText(mix([255, 222, 196], G, warm), 0.075 * tw * (1 - warm * 0.4)),
-"--po": rgbText(mix(mix([255, 226, 204], G, warm), [186, 196, 222], nt), (0.1 + 0.16 * warm) * tw + 0.05 * nt),
+"--g2": rgbText(G, (0.055 + 0.15 * warm) * tw * haze),
+"--gr": (r * 3.2 * (1 - haze) + g.gl * (1 - 0.12 * warm) * haze).toFixed(0) + "px",
+"--sk": rgbText(mix([255, 222, 196], G, warm), 0.075 * tw * (1 - warm * 0.4) * haze),
+"--po": rgbText(mix(mix([255, 226, 204], G, warm), [186, 196, 222], nt), (0.1 + 0.16 * warm) * tw * haze + 0.05 * nt),
+"--dk": haze.toFixed(2),
 "--px": (x * (1 - nt) + nx * nt).toFixed(1) + "%",
 "--so": s.alt > -5 ? 1 : 0,
 "--nt": nt.toFixed(2),
@@ -10314,7 +10322,7 @@ return {
 };
 }
 const SKY_COLORS = {
-card: { hz: 160, up: 114, x0: 20, x1: 80, r1: 10.5, r0: 16, gl: 84, m: 7.5 },
+card: { hz: 160, up: 114, x0: 20, x1: 80, r1: 13, r0: 17, gl: 84, m: 7.5 },
 page: { hz: 0, up: 0, x0: 14, x1: 86, s0: 7.7, s1: 92.3, yb: 158, r1: 16, r0: 28, gl: 200, m: 13, arch: 1 },
 };
 const skyStyle = v =>
@@ -10408,7 +10416,7 @@ return (
 );
 }
 function skyHtml(kind, on, g) {
-const G = Object.assign({}, SKY_COLORS[kind], g),
+const G = Object.assign({ clear: 1 }, SKY_COLORS[kind], g),
 s = sunNow(),
 w = kind === "card" ? null : weatherNow();
 setTimeout(() => {
@@ -10529,25 +10537,24 @@ weatherBusy = 0;
 }
 function weatherLayers(w) {
 if (!w || w.k === "clear") return "";
-const alt = sunNow().alt,
-day = alt > -9,
-nt = alt < -3,
+const nt = sunNow().alt < -3,
 k = w.k,
 q = ' style="opacity:' + (0.25 + 0.75 * w.q).toFixed(2) + '"';
 const sky =
-(day ? '<div class="vl"><i></i>' + (/rain|storm|snow/.test(k) ? "" : "<i></i>") + '</div><i class="gw"></i>' : "") +
-(nt && k !== "fog"
+nt && k !== "fog"
 ? '<div class="nc">' +
 (k !== "part" ? '<i class="ov"></i>' : "") +
 (k === "part" || k === "cloud" ? '<i class="c1"></i><i class="c2"></i>' : "") +
 "</div>"
-: "");
+: "";
 const rain = '<span class="rn"' + q + "><i></i>" + (w.q > 0.4 ? "<i></i>" : "") + "</span>";
 return (
 (k === "storm" ? '<i class="fl"></i>' : "") +
 sky +
 (k === "fog"
+? nt
 ? '<i class="fg"></i><i class="fg b"></i>'
+: ""
 : k === "snow"
 ? '<span class="sn"' + q + "><i></i><i></i></span>"
 : k === "rain" || k === "storm"
@@ -10804,7 +10811,7 @@ const e = [...document.querySelectorAll("#main .n4-dg > [data-cid]")].find(x => 
 if (!e) return null;
 const k = e.cloneNode(true);
 k.style.visibility = "";
-k.classList.remove("n4-press", "n6-new");
+k.classList.remove("e6-held", "n6-new");
 return asPicture(k.outerHTML);
 };
 const editIcon = d =>
@@ -10938,15 +10945,30 @@ menu: [
 ["e6hc", "Edit"],
 ["e6hr", "Hide", 1],
 ],
-ready() {
+ready: () => readyThePlus(),
+};
+function readyThePlus() {
+const E = editing;
 setTimeout(function pic() {
-if (!editing || cardSheet) return;
-if (editing.drag) return void setTimeout(pic, 700);
+if (editing !== E || cardSheet) return;
+if (E.drag || E.empty.length) return void setTimeout(pic, 700);
 mountCardSheet();
 }, 650);
-},
-};
+}
 let editing = null; // open: { B the board, ids, el, drag, W, gone: taken off this time }
+function carryEditMode(tab, go) {
+const old = editing,
+B = [HOME_BOARD, HEALTH_BOARD].find(b => b.tab === tab);
+dropCard();
+if (cardSheet) closeCardSheet();
+unmountCardSheet();
+tabScroll[TAB] = old.s.scrollTop;
+editing = null;
+go(() => {
+openEditMode(B);
+setTimeout(() => old.root.remove(), 200);
+});
+}
 function openEditMode(B = HOME_BOARD) {
 if (editing) return true;
 const main = $("#main"),
@@ -10998,6 +11020,7 @@ fillEditGrid();
 editing.s.scrollTop = main.scrollTop;
 void root.offsetHeight;
 root.classList.add("on");
+fillFarCards();
 document.body.classList.add("e6on");
 setTimeout(() => {
 if (editing && editing.root === root) document.body.classList.add("e6over");
@@ -11008,7 +11031,11 @@ return true;
 function fillEditGrid() {
 const B = editing.B,
 need = editing.ids.filter(id => !editing.el[id]),
-got = B.pictures(need);
+L = B.pack(editing.ids, editing.W),
+y = $("#main").scrollTop - (editing.s.firstChild.offsetHeight || 0),
+seen = id => !B.slow || Object.keys(editing.el).length || (L[id].y + L[id].h > y - 60 && L[id].y < y + innerHeight + 60),
+got = B.pictures(need.filter(seen));
+editing.empty = need.filter(id => !seen(id));
 Object.keys(editing.el).forEach(id => {
 if (!editing.ids.includes(id)) {
 const o = editing.el[id];
@@ -11039,6 +11066,16 @@ editing.el[id] = o;
 if (B.placed) B.placed(o);
 });
 placeEditCards(need);
+}
+function fillFarCards() {
+const E = editing;
+setTimeout(function more() {
+if (editing !== E || !E.empty.length) return;
+const ids = E.empty.splice(0, 2),
+got = E.B.pictures(ids);
+ids.forEach(id => E.el[id] && E.el[id].firstChild.insertAdjacentHTML("afterbegin", got[id] || ""));
+setTimeout(more, 16);
+}, 60);
 }
 function placeEditCards(now) {
 const L = editing.B.pack(editing.ids, editing.W);
@@ -11220,73 +11257,74 @@ easing: "cubic-bezier(.32,.72,0,1)",
 }
 let holdMenu = null; // { id, card, root, live, x, y }: live = the finger that opened it is still down
 const boardOf = card => (card.dataset.hp ? HEALTH_BOARD : HOME_BOARD);
+function openingFor(x, y, w, h) {
+const r = 27,
+k = 4.3; // the corner of a card, as in styles/dashboard.css
+return (
+"M-9-9H9999V9999H-9ZM" +
+[x + r, y].join(" ") +
+"H" +
+(x + w - r) +
+"C" +
+[x + w - k, y, x + w, y + k, x + w, y + r].join(" ") +
+"V" +
+(y + h - r) +
+"C" +
+[x + w, y + h - k, x + w - k, y + h, x + w - r, y + h].join(" ") +
+"H" +
+(x + r) +
+"C" +
+[x + k, y + h, x, y + h - k, x, y + h - r].join(" ") +
+"V" +
+(y + r) +
+"C" +
+[x, y + k, x + k, y, x + r, y].join(" ") +
+"Z"
+);
+}
 function openHoldMenu(card, x, y) {
 const B = boardOf(card),
 id = B.idOf(card),
 fx = B.fixed(id),
-r = card.getBoundingClientRect(),
-w = card.offsetWidth,
-h = card.offsetHeight,
 vh = innerHeight,
 W = Math.min(innerWidth, 600),
 L0 = (innerWidth - W) / 2,
-sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 47;
-const mw = 248,
+sat = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 47,
+mw = 248,
 mh = 104,
-cx = r.left + r.width / 2,
-cy = r.top + r.height / 2,
-g = Math.min(1.145, (W - 33) / w, (vh - sat - mh - 60) / h),
-gw = w * g,
-gh = h * g,
-M = 16.5;
-haptic();
-if (navigator.vibrate) navigator.vibrate(12);
-const tx = Math.max(L0 + M, Math.min(L0 + W - M - gw, cx - gw / 2)) + gw / 2 - cx,
-ty = Math.max(sat + 8, Math.min(vh - 30 - mh - 16 - gh, cy - gh / 2)) + gh / 2 - cy;
-const left = cx + tx - gw / 2,
-bot = cy + ty + gh / 2,
-right = cx > innerWidth / 2 + 20 && w < W * 0.7,
 root = document.createElement("div"),
 mi = (a, ic, t, red) => '<button data-a="' + a + '"' + (red ? ' class="red"' : "") + ">" + ic + "<span>" + t + "</span></button>";
+card.classList.add("e6-held"); // a card under a finger is pressed in a little: this one stands still
+const r = card.getBoundingClientRect(),
+right = r.left + r.width / 2 > innerWidth / 2 + 20 && r.width < W * 0.7,
+left = Math.max(L0 + 16, Math.min(L0 + W - 16 - mw, right ? r.right - mw : r.width > W * 0.7 ? r.left + (r.width - mw) / 2 : r.left)),
+low = vh - 34 - mh, // as low as the menu may stand
+under = r.bottom + 12 <= low,
+over = !under && r.top - 12 - mh >= sat,
+top = under ? r.bottom + 12 : over ? r.top - 12 - mh : low;
+haptic();
+if (navigator.vibrate) navigator.vibrate(12);
 root.id = "e6h";
-const k = card.cloneNode(true);
-k.classList.remove("n4-press", "n6-new");
-k.style.cssText = "";
 root.innerHTML =
-'<div class="e6-dm" data-a="e6hx"></div><div class="n4 n4-shc e6-hc" style="left:' +
-(cx - w / 2) +
+'<div class="e6-dm" data-a="e6hx" style="clip-path:path(evenodd,\'' +
+openingFor(r.left, r.top, r.width, r.height) +
+'\')"></div><div class="e6-ht" data-a="e6hx"></div><div class="e6-mn" style="left:' +
+left +
 "px;top:" +
-(cy - h / 2) +
-"px;width:" +
-w +
-"px;height:" +
-h +
-"px;--dx:" +
-tx +
-"px;--dy:" +
-ty +
-"px;--g:" +
-g.toFixed(4) +
-'"><div class="n4-dg e6-one">' +
-(B === HOME_BOARD ? asPicture(k.outerHTML) : cardCopy(k.innerHTML)) +
-"</div></div>" +
-'<div class="e6-mn" style="left:' +
-(w > W * 0.7 ? left + 55 : right ? left + gw - mw : left) +
-"px;top:" +
-(bot + 16) +
+top +
 "px;width:" +
 mw +
 "px;transform-origin:" +
 (right ? "70%" : "30%") +
-' -8px">' +
-'<i class="e6-hl"></i>' +
+(over ? " 108%" : " -8%") +
+'"><i class="e6-hl"></i>' +
 (fx
 ? (currentPause() ? mi("n7resume", PAUSE_ICONS.play, "Resume Score") : mi("e6hp", PAUSE_ICONS.pause, "Pause Score")) +
 mi("e6hg", PAUSE_ICONS.goal, "Change Goal")
 : B.menu.map(m => mi(m[0], m[0] === "e6hr" ? EDIT_ICONS.min : EDIT_ICONS.pen, m[1], m[2])).join("")) +
 "</div>";
 document.body.appendChild(root);
-card.style.visibility = "hidden";
+document.body.classList.add("e6hold");
 holdMenu = { B, id, card, root, live: true, x, y };
 pickBySliding($(".e6-mn", root));
 void root.offsetHeight;
@@ -11294,29 +11332,22 @@ root.classList.add("on");
 if (!fx && B === HOME_BOARD)
 setTimeout(() => {
 if (holdMenu && holdMenu.root === root) mountCardSheet();
-}, 460);
+}, 220); // the list behind Edit is put together once the menu stands
 }
-function closeHoldMenu(then, fast, cardBack = 200) {
+function closeHoldMenu(then) {
 const h = holdMenu;
-if (!h) {
-if (then) then();
-return;
-}
+if (h) {
 holdMenu = null;
 if (!cardSheet)
 setTimeout(() => {
 if (!cardSheet && !editing && !holdMenu) unmountCardSheet();
 }, 300);
 h.root.classList.remove("on");
-const showCard = () => (h.card.style.visibility = "");
-const end = () => {
-h.root.remove();
-if (fast || cardBack <= 200) showCard();
-if (then) then();
-};
-if (cardBack > 200) setTimeout(showCard, cardBack);
-if (fast) end();
-else setTimeout(end, 200);
+document.body.classList.remove("e6hold");
+h.card.classList.remove("e6-held");
+setTimeout(() => h.root.remove(), 160);
+}
+if (then) then(); // what he picked starts at once, while the menu is still going away
 }
 ACT.e6hx = () => closeHoldMenu();
 ACT.e6hc = () => {
@@ -11324,8 +11355,8 @@ const id = holdMenu && holdMenu.id;
 if (!id) return;
 haptic();
 openCardSheet(id);
-closeHoldMenu(null, false, holdMenu.card.getBoundingClientRect().top > 130 ? 620 : 200); // higher up, the sheet isn't there in time to cover the gap
-}; // the list starts at once, while the menu is still going away
+closeHoldMenu();
+};
 function pickBySliding(mn) {
 const hl = $(".e6-hl", mn),
 B = $$("button", mn);
@@ -11388,11 +11419,9 @@ ACT.e6hr = () => {
 const id = holdMenu && holdMenu.id;
 if (!id) return;
 haptic();
-if (holdMenu.B !== HOME_BOARD) return closeHoldMenu(() => hideHealthCard(id), true);
-closeHoldMenu(
-() =>
-changeHomeCards(() => saveHomeSettings(Object.assign({ dash: homeSettings().dash.filter(x => x !== id) }, muscleChange(id, false)))),
-true
+if (holdMenu.B !== HOME_BOARD) return closeHoldMenu(() => hideHealthCard(id));
+closeHoldMenu(() =>
+changeHomeCards(() => saveHomeSettings(Object.assign({ dash: homeSettings().dash.filter(x => x !== id) }, muscleChange(id, false))))
 );
 };
 (function e6touch() {
@@ -11401,11 +11430,11 @@ x0 = 0,
 y0 = 0,
 el = null,
 eat = 0,
+touched = 0,
 last = 0;
 const off = () => {
 clearTimeout(t);
 t = null;
-if (el) el.classList.remove("n4-press");
 el = null;
 };
 const down = (T, x, y) => {
@@ -11419,20 +11448,19 @@ if (!c || cardSheet || T.closest(".e6-x") || editing.drag) return;
 t = setTimeout(() => {
 t = null;
 grabCard(c.dataset.id, x, y);
-}, 260);
+}, 200);
 return;
 }
 let c = T.closest(HOME_BOARD.held) || T.closest(HEALTH_BOARD.held);
 if (c && c.dataset.hp && (HEALTH_BOARD.fixed(c.dataset.hp) || daySlide)) c = null; // the circles and his band have no menu
 if (!c || holdMenu || cardSheet || PAGE || openSheetName || profileViews || $("#n4cal")) return;
 el = c;
-c.classList.add("n4-press");
 t = setTimeout(() => {
 t = null;
 const k = el;
 off();
 if (k && k.isConnected) openHoldMenu(k, x, y);
-}, 450);
+}, 320);
 };
 const move = (x, y, e) => {
 if (editing && editing.drag) {
@@ -11445,7 +11473,7 @@ if (holdMenu && holdMenu.live) {
 if (e && e.cancelable) e.preventDefault();
 const h = holdMenu,
 mn = $(".e6-mn", h.root);
-if (h.B.fixed(h.id) && (h.sl || y - h.y > 14)) {
+if (h.B.fixed(h.id) && (h.sl || Math.abs(y - h.y) > 14)) {
 h.sl = 1;
 mn._at(y);
 return;
@@ -11453,7 +11481,7 @@ return;
 if (Math.hypot(x - h.x, y - h.y) > 14) {
 h.live = false;
 eat = Date.now();
-closeHoldMenu(null, true);
+closeHoldMenu();
 if (openEditMode(h.B) && !h.B.fixed(h.id)) grabCard(h.id, x, y);
 }
 return;
@@ -11475,7 +11503,7 @@ if (holdMenu.sl) $(".e6-mn", holdMenu.root)._go();
 document.addEventListener(
 "touchstart",
 e => {
-last = Date.now();
+last = touched = Date.now();
 if (e.touches.length > 1) {
 up();
 return;
@@ -11510,7 +11538,8 @@ if (Date.now() - last > 900) up();
 document.addEventListener(
 "click",
 e => {
-if (Date.now() - eat < 450 && e.target.closest && e.target.closest("#main,#e6 .e6-g,#e6h .e6-dm")) {
+if (Date.now() - eat > 450 || !e.target.closest) return;
+if (e.target.closest("#main,#e6 .e6-g") || (e.isTrusted && eat >= touched && e.target.closest("#e6h"))) {
 e.stopPropagation();
 e.preventDefault();
 }
@@ -11523,7 +11552,7 @@ if (e.target.closest && e.target.closest("#main .n4-dg > [data-cid],#main .h-tab
 const away = () => {
 off();
 if (editing && editing.drag) dropCard();
-if (holdMenu) closeHoldMenu(null, true);
+if (holdMenu) closeHoldMenu();
 };
 document.addEventListener("visibilitychange", () => {
 if (document.hidden) away();
@@ -11542,7 +11571,18 @@ let cardSheet = null; // cardSheet: { root, rep, kind, vs, i }
 const kindRow = (h, wd, st) =>
 '<div class="n4-dg e6-one' + (wd ? " wd" : "") + '"' + (st ? ' style="' + st + '"' : "") + ">" + h + "</div>";
 let cardPictureCache = null;
+const HOME_SHELF = {
+title: ["Add a Card to", "Your Dashboard"],
+kinds: CARD_KINDS,
+row: (v, P) => kindRow(P[v] || "", WIDE_CARDS[baseCard(v)]),
+front: () => 0,
+made: () => cardPictureCache && cardPictureCache.v,
+keep: v => (cardPictureCache.v = v),
+on: v => isOnHome(v, homeSettings()),
+};
+const shelf = () => (editing && editing.B.shelf) || HOME_SHELF;
 function cachedPictures(K) {
+if (shelf().pictures) return shelf().pictures(K);
 const c = homeSettings();
 let n = 0;
 for (const e of EV) if (e.type !== "settings.upserted") n++;
@@ -11635,7 +11675,7 @@ q.z +
 q.op +
 (q.op <= 0 ? ";visibility:hidden" : "") +
 '">' +
-kindRow(P[v] || "", WIDE_CARDS[baseCard(v)]) +
+shelf().row(v, P) +
 '<u style="opacity:' +
 q.dim +
 '"></u></div>'
@@ -11785,27 +11825,31 @@ if (c && !c._c) spinCarousel(c);
 true
 ); // the first touch makes a circle ready, then the row gets this same touch
 function warmCardSheet() {
-if (cardPictureCache && cardPictureCache.v) return cardPictureCache.v;
+const S = shelf();
+if (S.made()) return S.made();
 const c = homeSettings(),
 v = document.createElement("div");
 v.className = "e6-v";
-cachedPictures(CARD_KINDS[0]);
+cachedPictures(S.kinds[0]);
 v.innerHTML =
-"<h1>Add a Card to<br>Your Dashboard</h1>" +
-CARD_KINDS.map(k => [k, k[3](c)])
+"<h1>" +
+S.title.join("<br>") +
+"</h1>" +
+S.kinds
+.map(k => [k, k[3](c)])
 .filter(x => x[1].length)
 .map(
 ([k, vs]) =>
 '<div class="e6-st" role="button" data-a="e6af" data-k="' +
 k[0] +
 '">' +
-carouselHtml(vs, cachedPictures(k), false, 0) +
+carouselHtml(vs, cachedPictures(k), false, S.front(vs)) +
 "<p>" +
 k[2]() +
 "</p></div>"
 )
 .join("<hr>");
-return (cardPictureCache.v = v);
+return S.keep(v);
 }
 const readyPictures = v =>
 [...new Set(v.innerHTML.match(/pictures\/[^"')&]+/g))].map(u => {
@@ -11816,14 +11860,15 @@ return i;
 });
 let readyCardSheet = null;
 function mountCardSheet() {
-if (readyCardSheet && readyCardSheet.v === (cardPictureCache && cardPictureCache.v) && readyCardSheet.root.isConnected)
-return readyCardSheet.root;
+if (readyCardSheet && readyCardSheet.v === shelf().made() && readyCardSheet.root.isConnected) return readyCardSheet.root;
 unmountCardSheet();
 const root = document.createElement("div");
 root.id = "e6a";
 root.innerHTML =
 '<div class="e6-dm" data-a="e6ax"></div><div class="n4 e6-p lst">' +
-'<div class="e6-nv"><b>Add a Card to Your Dashboard</b></div><button class="e6-gl e6-cl" data-a="e6ax" aria-label="Close">' +
+'<div class="e6-nv"><b>' +
+shelf().title.join(" ") +
+'</b></div><button class="e6-gl e6-cl" data-a="e6ax" aria-label="Close">' +
 EDIT_ICONS.x +
 "</button></div>";
 const p = $(".e6-p", root),
@@ -11917,9 +11962,8 @@ syncAddButton();
 });
 }
 function whatHappensToCard() {
-const c = homeSettings(),
-v = cardSheet.vs[cardSheet.i];
-return isOnHome(v, c) ? "on" : cardSheet.rep || cardsNow().includes(baseCard(v)) ? "swap" : "add";
+const v = cardSheet.vs[cardSheet.i];
+return shelf().on(v) ? "on" : cardSheet.rep || cardsNow().includes(baseCard(v)) ? "swap" : "add";
 } // Strength is one card: another lift swaps the lift on it
 function syncAddButton() {
 const w = whatHappensToCard(),
@@ -11937,7 +11981,7 @@ closeCardSheet();
 ACT.e6af = el => {
 if (!cardSheet || cardSheet.d) return;
 haptic();
-const K = CARD_KINDS.find(k => k[0] === el.dataset.k),
+const K = shelf().kinds.find(k => k[0] === el.dataset.k),
 p = $(".e6-p", cardSheet.root);
 openCardKind(K, (el.nodeType && +($(".e7-c", el) || { dataset: {} }).dataset.at) || 0);
 setSheetButton("back");
@@ -12067,6 +12111,7 @@ ACT.e6put = el => {
 if (!cardSheet || !cardSheet.d || el.disabled) return;
 const w = whatHappensToCard();
 if (w === "on") return;
+if (shelf().put) return shelf().put(cardSheet.vs[cardSheet.i]);
 const v = cardSheet.vs[cardSheet.i],
 id = baseCard(v),
 rep = cardSheet.rep,
@@ -12133,6 +12178,20 @@ size / 2 +
 '" fill="none" stroke="var(--c)" stroke-width="' +
 w +
 '"/></svg>';
+const grayArc = (size, w) =>
+'<circle class="n7-ga" pathLength="1" cx="' +
+size / 2 +
+'" cy="' +
+size / 2 +
+'" r="' +
+(size - w) / 2 +
+'" fill="none" stroke="#3a3a3d" stroke-width="' +
+(w + 0.6) +
+'" transform="rotate(-90 ' +
+size / 2 +
+" " +
+size / 2 +
+')"/>';
 function savePauses(list) {
 saveHomeSettings({ pause: list.slice(-24) });
 weekStatsCache = null;
@@ -12187,7 +12246,10 @@ next = dateOf(wk) - dateOf(T) > 7.5 * 864e5 ? "next " : "";
 smallSheet(
 pauseDateText("Pause Training Score", "Rest without losing anything. Your streak stays, and paused days don't count.") +
 '<div class="n7-big">' +
-ringDial(209, 42, 1, "n4-k-score", true, true) +
+ringDial(209, 42, 1, "n4-k-score", true, true).replace(
+"</svg>",
+grayArc(209, 42) + grayArc(209, 42).replace("n7-ga", "n7-gf") + "</svg>"
+) +
 '</div><div class="n7-bs">' +
 b("For Today", T) +
 b("Until " + next + WEEKDAY_NAMES[dateOf(wk).getDay()], shiftDay(wk, -1)) +
@@ -12197,7 +12259,7 @@ b("Until " + MONTHS[dateOf(mo).getMonth()], shiftDay(mo, -1)) +
 setTimeout(() => {
 const g = cardSheet && cardSheet.ps && $(".n7-big", cardSheet.root);
 if (g) g.classList.add("off");
-}, 260); // the ring goes gray while the sheet comes up
+}, 420); // the sheet stands, and the gray runs round the ring
 }
 function pauseUntil(last) {
 const L = pauses().filter(x => x.b < TODAY || x.a > TODAY);
@@ -12207,9 +12269,36 @@ redrawScoreCard();
 });
 }
 function redrawScoreCard() {
+const card = '#main .n4-dg > [data-cid="score"] ',
+was = $(card + ".n4-rw svg");
 redrawHomeStill(render);
-const e = $('#main .n4-dg > [data-cid="score"] .n4-rw');
-if (e && e.animate && !wantsNoMotion()) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
+const now = $(card + ".n4-rw svg"),
+words = $(card + ".n4-rm");
+if (!was || !now || !now.animate || wantsNoMotion()) return;
+const off = !!currentPause(),
+ring = off ? was : now; // the coloured one
+if (off) {
+now.style.visibility = "hidden";
+was.style.cssText = "position:absolute;left:" + now.offsetLeft + "px;top:0";
+if (!now.offsetLeft) was.style.left = now.getBoundingClientRect().left - now.parentNode.getBoundingClientRect().left + "px";
+was.style.top = now.getBoundingClientRect().top - now.parentNode.getBoundingClientRect().top + "px";
+now.parentNode.style.position = "relative";
+now.parentNode.appendChild(was);
+}
+ring.insertAdjacentHTML("beforeend", grayArc(108, 21));
+const arc = ring.lastElementChild;
+arc.animate(off ? [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }] : [{ strokeDashoffset: 0 }, { strokeDashoffset: -1 }], {
+duration: 900,
+easing: "cubic-bezier(.4,0,.2,1)",
+fill: "both",
+}).onfinish = () => {
+arc.remove();
+if (off) {
+was.remove();
+now.style.visibility = "";
+}
+};
+if (words) words.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250, fill: "backwards", easing: "ease-out" });
 }
 ACT.n7pz = el => {
 haptic();
@@ -12264,7 +12353,29 @@ $(".n7-w1", v).textContent = "Your score will be paused starting today and will 
 if (navigator.vibrate) navigator.vibrate(3);
 }
 };
-s.addEventListener("scroll", draw, { passive: true });
+let rest = 0;
+const settle = () => {
+const to = (pauseWheel - 1) * 30;
+if (!down && Math.abs(s.scrollTop - to) > 0.6) s.scrollTo({ top: to, behavior: "smooth" });
+};
+let down = false;
+s.addEventListener("touchstart", () => (down = true), { passive: true });
+["touchend", "touchcancel"].forEach(k =>
+s.addEventListener(k, () => {
+down = false;
+clearTimeout(rest);
+rest = setTimeout(settle, 140);
+})
+);
+s.addEventListener(
+"scroll",
+() => {
+draw();
+clearTimeout(rest);
+rest = setTimeout(settle, 140);
+},
+{ passive: true }
+);
 s.addEventListener("click", e => {
 const i = sp.indexOf(e.target);
 if (i >= 0) s.scrollTo({ top: i * 30, behavior: wantsNoMotion() ? "auto" : "smooth" });
@@ -28221,6 +28332,7 @@ const HEALTH_BOARD = {
 tab: "levels",
 grid: "#main .h-tab",
 held: "#main .h-tab > [data-hp]",
+slow: true, // big drawings: the ones he sees come first (fillFarCards)
 pull: 21, // the page is long, so it rolls quicker than Home while he carries a card
 idOf: el => el.dataset.hp,
 width: grid => grid.firstElementChild.offsetWidth,
@@ -28264,13 +28376,13 @@ away = healthOrder().filter(id => !seen.includes(id) && !(editing && editing.gon
 saveHealthOrder(seen.concat(away));
 },
 hide: () => ({}),
-add: () => openHealthCards(),
+add: () => openCardSheet(),
 tap: null,
 menu: [
 ["e6hm", "Move cards"],
 ["e6hr", "Hide", 1],
 ],
-ready: () => {},
+ready: () => readyThePlus(),
 placed(o) {
 if (!editing.eye)
 editing.eye = new IntersectionObserver(L => L.forEach(e => e.target.classList.toggle("far", !e.isIntersecting)), {
@@ -28284,7 +28396,7 @@ ACT.healthEdit = () => openEditMode(HEALTH_BOARD);
 ACT.e6hm = () => {
 if (!holdMenu) return;
 haptic();
-closeHoldMenu(() => openEditMode(HEALTH_BOARD), true);
+closeHoldMenu(() => openEditMode(HEALTH_BOARD));
 };
 function hideHealthCard(id) {
 const box = $("#main .h-tab"),
@@ -28306,43 +28418,56 @@ if (Math.abs(dy) > 1 && e.getBoundingClientRect().top < innerHeight + 60)
 e.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.32,.72,0,1)" });
 });
 }
-function openHealthCards() {
-const L = healthHidden().filter(id => healthCardHtml(id));
-openPickSheet(
-"Add a card",
-"",
-L.length
-? '<div class="h-adds">' +
-L.map(
-id =>
-'<button class="n4-card" data-a="healthAdd" data-id="' +
-id +
-'"><div class="h-mini"><div class="still">' +
-cardCopy(healthCardHtml(id)) +
-"</div></div><b>" +
-HEALTH_NAMES[id] +
-"</b><i>" +
-EDIT_ICONS.add +
-"</i></button>"
-).join("") +
-"</div>"
-: '<p class="h-allon">All your cards are on Summary</p>'
-);
+const HEALTH_KINDS = [
+[
+"hsleep",
+"Sleep",
+"See how you slept, when you went to bed, your naps, and your breathing at night.",
+["sleep", "bed", "nap", "breath"],
+],
+["hheart", "Heart", "Follow your heart through the day, at rest, and in every workout.", ["heart", "zones", "rest", "hrv"]],
+["hmove", "Moving", "See your steps, your calories, your workouts, and how long you sat.", ["steps", "wos", "kcal", "still"]],
+["hbody", "Body", "Keep an eye on your energy, stress, skin temperature and blood oxygen.", ["energy", "stress", "skin", "ox"]],
+["hfit", "Fitness", "See how fit you are, and if your training is too much or too little.", ["vo2", "load"]],
+].map(k => [k[0], k[1], () => k[2], () => k[3].filter(id => healthPicture(id))]);
+let healthPictures = {}; // made once for a day
+function healthPicture(id) {
+const d = newestBandDay();
+if (healthPictures.d !== d) healthPictures = { d };
+if (healthPictures[id] == null) healthPictures[id] = healthCardHtml(id);
+return healthPictures[id];
 }
-ACT.healthAdd = el => {
-const id = el.dataset.id;
-if (!editing || editing.ids.includes(id)) return;
+const HEALTH_SHELF = {
+title: ["Add a Card to", "Your Summary"],
+kinds: HEALTH_KINDS,
+pictures: K => Object.fromEntries(K[3]().map(id => [id, '<div class="still h-pic">' + cardCopy(healthPicture(id)) + "</div>"])),
+row: (id, P) => '<div class="n4-dg e6-one wd' + (/ h-small/.test(healthPicture(id)) ? " hs" : "") + '">' + P[id] + "</div>",
+front: ids =>
+Math.max(
+0,
+ids.findIndex(id => !editing.ids.includes(id))
+),
+key: () => newestBandDay() + editing.ids.slice().sort().join(),
+made: () => (HEALTH_SHELF.v && HEALTH_SHELF.of === HEALTH_SHELF.key() ? HEALTH_SHELF.v : null),
+keep: v => ((HEALTH_SHELF.of = HEALTH_SHELF.key()), (HEALTH_SHELF.v = v)),
+on: id => editing.ids.includes(id),
+put(id) {
 haptic();
-closeSheet();
+closeCardSheet(() => {
+if (!editing || editing.ids.includes(id)) return;
 editing.ids.push(id);
 editing.gone = editing.gone.filter(x => x !== id);
 fillEditGrid();
 saveEditOrder();
 const p = editing.L[id];
 setTimeout(() => {
-if (editing) editing.s.scrollTo({ top: editing.g.offsetTop + p.y - innerHeight * 0.3, behavior: wantsNoMotion() ? "auto" : "smooth" });
+if (editing)
+editing.s.scrollTo({ top: editing.g.offsetTop + p.y - innerHeight * 0.3, behavior: wantsNoMotion() ? "auto" : "smooth" });
 }, 120);
+});
+},
 };
+HEALTH_BOARD.shelf = HEALTH_SHELF;
 const GLANCE_TABS = ["Today", "Yesterday", "Last week"];
 const GLANCE_SIDE = 78, // the room on the left for the names and the numbers
 GLANCE_EDGE = 17; // and on the right, so the last hour stands right under its own line
@@ -29217,7 +29342,7 @@ m.scrollTop = y;
 };
 ACT.healthMenu = () => openProfile(["health"]);
 ACT.menuGlance = () => leaveProfile(openGlance);
-const healthRing = (id, v, name) =>
+const healthRing = (id, v, name, mark) =>
 '<a class="h-r h-r-' +
 id +
 '" data-a="healthOpen" data-k="' +
@@ -29226,7 +29351,9 @@ id +
 Math.max(v, 1) +
 '"><i class="t"></i><i class="a"></i><i class="s"></i>' +
 (v > 100 ? '<i class="o"></i>' : "") + // over 100 it goes on over its own start
-'<i class="e"></i><b>' +
+'<i class="e"></i>' +
+(mark ? '<i class="m" style="--m:' + mark + '"></i>' : "") +
+"<b>" +
 v +
 "</b></div><span>" +
 name +
@@ -29238,7 +29365,7 @@ return (
 '<div class="n4-card h-rings">' +
 healthRing("sleep", sleepScore(r, d), "Sleep") +
 (s ? healthRing("ready", s.score, "Recovery") : "") +
-healthRing("strain", strainOf(r), "Strain") +
+healthRing("strain", strainOf(r), "Strain", strainLevel(d)) +
 "</div>"
 );
 };

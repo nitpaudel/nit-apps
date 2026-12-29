@@ -74,6 +74,7 @@ const HEALTH_BOARD = {
   tab: "levels",
   grid: "#main .h-tab",
   held: "#main .h-tab > [data-hp]",
+  slow: true, // big drawings: the ones he sees come first (fillFarCards)
   pull: 21, // the page is long, so it rolls quicker than Home while he carries a card
   idOf: el => el.dataset.hp,
   width: grid => grid.firstElementChild.offsetWidth,
@@ -120,13 +121,13 @@ const HEALTH_BOARD = {
     saveHealthOrder(seen.concat(away));
   },
   hide: () => ({}),
-  add: () => openHealthCards(),
+  add: () => openCardSheet(),
   tap: null,
   menu: [
     ["e6hm", "Move cards"],
     ["e6hr", "Hide", 1],
   ],
-  ready: () => {},
+  ready: () => readyThePlus(),
   // these cards are big: the ones far away from what he sees are not drawn and don't wobble
   placed(o) {
     if (!editing.eye)
@@ -141,7 +142,7 @@ ACT.healthEdit = () => openEditMode(HEALTH_BOARD);
 ACT.e6hm = () => {
   if (!holdMenu) return;
   haptic();
-  closeHoldMenu(() => openEditMode(HEALTH_BOARD), true);
+  closeHoldMenu(() => openEditMode(HEALTH_BOARD));
 };
 // hidden from the small menu: the others close up
 function hideHealthCard(id) {
@@ -164,41 +165,55 @@ function hideHealthCard(id) {
       e.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.32,.72,0,1)" });
   });
 }
-// the list behind the plus: the hidden cards, each as a small picture of itself
-function openHealthCards() {
-  const L = healthHidden().filter(id => healthCardHtml(id));
-  openPickSheet(
-    "Add a card",
-    "",
-    L.length
-      ? '<div class="h-adds">' +
-          L.map(
-            id =>
-              '<button class="n4-card" data-a="healthAdd" data-id="' +
-              id +
-              '"><div class="h-mini"><div class="still">' +
-              cardCopy(healthCardHtml(id)) +
-              "</div></div><b>" +
-              HEALTH_NAMES[id] +
-              "</b><i>" +
-              EDIT_ICONS.add +
-              "</i></button>"
-          ).join("") +
-          "</div>"
-      : '<p class="h-allon">All your cards are on Summary</p>'
-  );
+// The sheet behind the plus is the one of Home (home/card-list.js): the cards by kind, each kind a circle of real cards he can turn
+const HEALTH_KINDS = [
+  [
+    "hsleep",
+    "Sleep",
+    "See how you slept, when you went to bed, your naps, and your breathing at night.",
+    ["sleep", "bed", "nap", "breath"],
+  ],
+  ["hheart", "Heart", "Follow your heart through the day, at rest, and in every workout.", ["heart", "zones", "rest", "hrv"]],
+  ["hmove", "Moving", "See your steps, your calories, your workouts, and how long you sat.", ["steps", "wos", "kcal", "still"]],
+  ["hbody", "Body", "Keep an eye on your energy, stress, skin temperature and blood oxygen.", ["energy", "stress", "skin", "ox"]],
+  ["hfit", "Fitness", "See how fit you are, and if your training is too much or too little.", ["vo2", "load"]],
+].map(k => [k[0], k[1], () => k[2], () => k[3].filter(id => healthPicture(id))]);
+let healthPictures = {}; // made once for a day
+function healthPicture(id) {
+  const d = newestBandDay();
+  if (healthPictures.d !== d) healthPictures = { d };
+  if (healthPictures[id] == null) healthPictures[id] = healthCardHtml(id);
+  return healthPictures[id];
 }
-ACT.healthAdd = el => {
-  const id = el.dataset.id;
-  if (!editing || editing.ids.includes(id)) return;
-  haptic();
-  closeSheet();
-  editing.ids.push(id);
-  editing.gone = editing.gone.filter(x => x !== id);
-  fillEditGrid();
-  saveEditOrder();
-  const p = editing.L[id];
-  setTimeout(() => {
-    if (editing) editing.s.scrollTo({ top: editing.g.offsetTop + p.y - innerHeight * 0.3, behavior: wantsNoMotion() ? "auto" : "smooth" });
-  }, 120);
+const HEALTH_SHELF = {
+  title: ["Add a Card to", "Your Summary"],
+  kinds: HEALTH_KINDS,
+  pictures: K => Object.fromEntries(K[3]().map(id => [id, '<div class="still h-pic">' + cardCopy(healthPicture(id)) + "</div>"])),
+  row: (id, P) => '<div class="n4-dg e6-one wd' + (/ h-small/.test(healthPicture(id)) ? " hs" : "") + '">' + P[id] + "</div>",
+  // a card that is not on Summary stands in front of its circle
+  front: ids =>
+    Math.max(
+      0,
+      ids.findIndex(id => !editing.ids.includes(id))
+    ),
+  key: () => newestBandDay() + editing.ids.slice().sort().join(),
+  made: () => (HEALTH_SHELF.v && HEALTH_SHELF.of === HEALTH_SHELF.key() ? HEALTH_SHELF.v : null),
+  keep: v => ((HEALTH_SHELF.of = HEALTH_SHELF.key()), (HEALTH_SHELF.v = v)),
+  on: id => editing.ids.includes(id),
+  put(id) {
+    haptic();
+    closeCardSheet(() => {
+      if (!editing || editing.ids.includes(id)) return;
+      editing.ids.push(id);
+      editing.gone = editing.gone.filter(x => x !== id);
+      fillEditGrid();
+      saveEditOrder();
+      const p = editing.L[id];
+      setTimeout(() => {
+        if (editing)
+          editing.s.scrollTo({ top: editing.g.offsetTop + p.y - innerHeight * 0.3, behavior: wantsNoMotion() ? "auto" : "smooth" });
+      }, 120);
+    });
+  },
 };
+HEALTH_BOARD.shelf = HEALTH_SHELF;
