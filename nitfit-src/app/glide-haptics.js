@@ -5,6 +5,8 @@
 // Two limits come from the iPhone: the finger has to land on the row, and nothing ticks in the first 0.2 seconds.
 // A plain tap also lands on the switch. The iPhone ticks by itself then, and the button under the finger gets its click from here.
 
+const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
+
 // every row of buttons he can glide over
 const GLIDE_ROWS =
   '.gsw,.rsg,.n4-seg,#tabs .tcap,.iw-mn,#sheet[data-n="iwmenu"] .iw-mg,.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.trp-pick,.whl';

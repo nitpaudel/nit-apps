@@ -2568,6 +2568,7 @@ addEvent("session.edited", { sessionId: x.id, items: DAYS[x.dayKey].items.map(it
 );
 kvSet("plan3", Date.now());
 }
+const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
 const GLIDE_ROWS =
 '.gsw,.rsg,.n4-seg,#tabs .tcap,.iw-mn,#sheet[data-n="iwmenu"] .iw-mg,.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.trp-pick,.whl';
 const GLIDE_WAIT = 215; // the iPhone starts to follow a finger on a switch after 0.2 seconds
@@ -2857,7 +2858,6 @@ const clickFor = (b, e, p) =>
 b.dispatchEvent(
 new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: p.x, clientY: p.y })
 );
-const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
 function addHapticLabels(root) {
 if (!root.querySelectorAll) return;
 const L = root.matches && root.matches("[data-a]") ? [root] : [];

@@ -179,7 +179,6 @@ const clickFor = (b, e, p) =>
   b.dispatchEvent(
     new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: p.x, clientY: p.y })
   );
-const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
 function addHapticLabels(root) {
   if (!root.querySelectorAll) return;
   const L = root.matches && root.matches("[data-a]") ? [root] : [];
