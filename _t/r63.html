@@ -7,6 +7,7 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
   const f=document.createElement("iframe");f.style.cssText="border:0;width:390px;height:844px";f.src=(P.get("b")||"../nitfit/")+"index.html?dev&demo=1&tsec=9"+(P.get("hp")=="0"?"":"&hp=1");wrap.append(f);await new Promise(r=>(f.onload=r));
   const w=f.contentWindow,d=w.document,E=s=>w.eval(s),q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)];window.E=E;
   w.addEventListener("error",e=>log("ERR "+e.message+" "+e.lineno));w.addEventListener("unhandledrejection",e=>log("REJ "+(e.reason&&e.reason.stack||e.reason)));
+  {const y=d.createElement("style");y.textContent="::-webkit-scrollbar{display:none}";d.head.append(y)}
   for(let i=0;i<600&&!q("#main .n4");i++)await zz(100);await zz(500);
   // a finger the way the iPhone tells it: pointer first, then touch, both on what lies on top where it landed
   let T=null;const ev=(k,x,y)=>{
@@ -26,6 +27,7 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
   Object.assign(window,{w,d,q,qa,ev,path,line,c,tap,mid,zz,log,reset,get ticks(){return ticks}});
   try{
     log(E("APP_VERSION")+" switches: "+qa(".gbz").length);
+    if(P.get("stop")=="cd"){E('ACT.tab(document.querySelector("#tabs [data-tab=workout]"))');await zz(1200);q(".w7-open .w7-go,.w7-go").click();await zz(+(P.get("at")||2600));return void(document.title="DONE")}
     E('ACT.start({dataset:{day:"chestA"}})');await zz(900);if(!P.get("warm"))E('ACT.goEx({dataset:{i:"0"}})');await zz(900);
     const s=P.get("s")||"all",on=k=>s=="all"||s.split(",").includes(k);
     if(on("menu")){
@@ -34,6 +36,8 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
       let R=qa(".iw-mr").map(c);reset();let e=await path([...line(R[0],R[0],16),...line(R[0],R[2],30),...line(R[2],R[1],20)],16);
       log("rows passed 3, ticks "+ticks+", pill at "+q(".gmh").style.transform+", pane "+q("#sheet").style.transform);
       if(P.get("stop")=="pill")return void(document.title="DONE");
+      {const R0=q("#sheet").getBoundingClientRect();let far=0,low=0;for(const p of [[385,R[2][1]],[385,600],[385,840],[200,840]]){ev("move",...p);await zz(450);const r=q("#sheet").getBoundingClientRect();far=Math.max(far,r.right);low=Math.max(low,r.bottom)}log("finger far outside: right edge "+far.toFixed(1)+" of 390, lower edge "+low.toFixed(1))}
+      if(P.get("stop")=="pull")return void(document.title="DONE");
       ev("move",e[0]-300,e[1]);ev("end",e[0]-300,e[1]);await zz(700);log("let go outside: "+E("openSheetName")+", pane '"+q("#sheet").style.transform+"'");
       reset();await path([...line(R[2],R[0],20)],16);ev("end",...R[0]);await zz(700);log("let go on the first row: "+E("openSheetName"));
       E("closeSheet()");await zz(400);
@@ -47,7 +51,7 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
       C=qa(".iw-chips8 button").map(c);await tap(...C[0]);await zz(600);log("tap on the first: page "+E("PAGE.kind")+", sheet "+E("openSheetName")+(q(".hst,.iw-hist")?" history":""));E('ACT.pageBack()');await zz(900);const pg=q("#page");pg.scrollTop=0;await zz(200);C=qa(".iw-chips8 button").map(c);if(C.length){await path(line(C[1],[C[1][0],C[1][1]-160],12));log("quick move up on the row scrolls: "+Math.round(pg.scrollTop)+", lit "+qa(".gon").length);ev("end",C[1][0],C[1][1]-160);await zz(900);log("and rolls on to "+Math.round(pg.scrollTop)+", sheet "+E("openSheetName"));pg.scrollTop=0}
     }
     if(on("set")){
-      E("rebuild=()=>{}");const h=()=>q("#page .iw-list").offsetHeight;log("sets card: "+h());for(let k=0;k<2;k++){E('ACT.iwDelSet({dataset:{i:"0",k:"0"}})');await zz(500);log("one set less: "+h()+", rows "+qa("#page .iw-list .iw-row").length)}
+      E("rebuild=()=>{}");const h=()=>q("#page .iw-list").offsetHeight;log("sets card: "+h());for(let k=0;k<2;k++){E('ACT.iwDelSet({dataset:{i:"0",k:"0"}})');await zz(500);log("one set less: "+h()+", rows "+qa("#page .iw-list .iw-row").length);if(P.get("stop")=="set"+(k+1)){await zz(2600);return void(document.title="DONE")}}
     }
     if(on("pause")){
       E("pauseScreenHtml()");await zz(600);let B=qa(".pz .iw-sb");reset();await path([...line(c(B[0]),c(B[0]),14),...line(c(B[0]),c(B[2]),20),...line(c(B[2]),c(B[4]),20)]);log("pause card: lit "+qa(".gon").map(e=>e.textContent)+", ticks "+ticks);

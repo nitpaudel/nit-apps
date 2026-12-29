@@ -5892,8 +5892,8 @@ M.pane = $("#sheet");
 M.l = pillOf(box);
 const past = (v, n) => (v < 0 ? v : v > n ? v - n : 0),
 give = v => (30 * v) / (Math.abs(v) + 150);
-M.wx = 2.5 * Math.max(-1, Math.min(1, x / R.w - 0.5)) + give(past(x, R.w)) * 0.45;
-M.wy = 7 * Math.max(-0.5, Math.min(0.5, y / R.h - 0.5)) + give(past(y, R.h)) * 0.6;
+M.wx = Math.max(-6, Math.min(4, 2.5 * (x / R.w - 0.5) + give(past(x, R.w)) * 0.45)); // never close to the edge of the screen
+M.wy = Math.max(-8, Math.min(9, 7 * Math.max(-0.5, Math.min(0.5, y / R.h - 0.5)) + give(past(y, R.h)) * 0.6));
 M.ws = Math.min(0.05, Math.abs(give(past(y, R.h))) * 0.0028);
 if (row) {
 const h = row.offsetHeight,
