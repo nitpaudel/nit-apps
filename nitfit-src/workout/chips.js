@@ -166,11 +166,7 @@ ACT.kpNote = () => {
   const t = $("#noteIn"),
     undo = $("#sheet .nt20-b");
   noteUndo = [];
-  try {
-    t.focus({ preventScroll: true });
-    const n = t.value.length;
-    t.setSelectionRange(n, n);
-  } catch (_) {}
+  typeWhenUp(t);
   // one undo step per burst of typing, like Apple Notes, not one per letter
   let last = t.value,
     tm = 0;

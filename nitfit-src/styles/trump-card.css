@@ -308,29 +308,24 @@ body.trpon > :not(.trp) {
   color: color-mix(in srgb, var(--trump-a) 48%, #fff);
 }
 .trp-sc {
-  box-sizing: border-box;
   position: relative;
   height: 152px;
-  padding: 56px 0;
-  overflow-y: scroll;
-  scroll-snap-type: y mandatory;
-  overscroll-behavior: contain;
-  scrollbar-width: none;
-  touch-action: pan-y;
+  touch-action: none;
   perspective: 480px;
-}
-.trp-sc::-webkit-scrollbar {
-  display: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .trp-sc b {
-  position: relative;
-  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 56px;
   height: 40px;
-  scroll-snap-align: center;
   text-align: center;
   text-indent: -36px; /* the number and its "min" stand in the middle together */
   font: 600 30px/40px var(--sans);
   font-variant-numeric: tabular-nums;
+  will-change: transform;
 }
 .trp-sc b::before,
 .trp-sc b::after {
