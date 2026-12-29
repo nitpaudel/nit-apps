@@ -8,7 +8,7 @@ async function app(){const f=document.createElement("iframe");f.style.cssText="b
  E("Object.values(S.sessions).forEach(s=>s.items.forEach(it=>delete it.trump))");E('ACT.start({dataset:{day:"chestA"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(500);return{W,E,d,f}}
 const ev=(W,el,t,x,y)=>el.dispatchEvent(new W.PointerEvent(t,{bubbles:true,cancelable:true,pointerId:5,clientX:x,clientY:y}));
 (async()=>{try{
- const A=await app();
+ const A=await app();window.only=new URLSearchParams(location.search).get("only");
  log(A.E("APP_VERSION")+" buzz here: "+[...new Set([...A.d.querySelectorAll(".hp")].map(l=>l.parentNode.closest("[data-a]").dataset.a))]);
  A.E("ACT.iwSettings()");await zz(500);log("buzz in Settings: "+[...new Set([...A.d.querySelectorAll("#sheet .hp")].map(l=>l.parentNode.closest("[data-a]").dataset.a))]);
  const sb=A.d.querySelectorAll(".gsw.s22 button"),c=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};

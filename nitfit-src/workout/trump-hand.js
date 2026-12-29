@@ -123,9 +123,9 @@ function paintTrumpStill(T, key, side) {
     round(a, in1, w, H - 2 * in1, ends(i));
     x.clip();
     g = x.createLinearGradient(a, 0, a + w, 0);
-    g.addColorStop(0, "rgba(255,255,255," + (on ? 0.11 : 0.025) + ")");
-    g.addColorStop(0.4, "rgba(255,255,255," + (on ? 0.03 : 0.01) + ")");
-    g.addColorStop(1, "rgba(255,255,255," + (on ? 0.06 : 0.015) + ")");
+    g.addColorStop(0, "rgba(255,255,255," + (on ? 0.11 : 0.05) + ")");
+    g.addColorStop(0.4, "rgba(255,255,255," + (on ? 0.03 : 0.02) + ")");
+    g.addColorStop(1, "rgba(255,255,255," + (on ? 0.06 : 0.035) + ")");
     x.fillStyle = g;
     x.fillRect(a, 0, w, H);
     if (on) {
@@ -146,9 +146,9 @@ function paintTrumpStill(T, key, side) {
     y.restore();
     round(a, in1, w, H - 2 * in1, ends(i), y);
     g = y.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, rgb(edge, on ? 0.9 : 0.26));
-    g.addColorStop(0.5, rgb(edge, on ? 0.42 : 0.12));
-    g.addColorStop(1, rgb(edge, on ? 0.6 : 0.16));
+    g.addColorStop(0, rgb(edge, on ? 0.9 : 0.4));
+    g.addColorStop(0.5, rgb(edge, on ? 0.42 : 0.22));
+    g.addColorStop(1, rgb(edge, on ? 0.6 : 0.28));
     y.strokeStyle = g;
     y.lineWidth = u;
     y.stroke();
