@@ -475,10 +475,10 @@ body.tsmall #tabs {
   background: var(--gl) !important;
 }
 #tabs .tcap > .tbg {
-  background: var(--gl) !important;
+  background: rgba(58, 58, 64, 0.46) !important;
   /* a small blur, so a word on a card behind never mixes with Home, Workout or Health */
-  -webkit-backdrop-filter: blur(9px) saturate(170%) !important;
-  backdrop-filter: blur(9px) saturate(170%) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(115%) !important;
+  backdrop-filter: blur(14px) saturate(115%) !important;
   box-shadow: var(--glrim), var(--glshadow) !important;
 }
 #tabs [data-tab="dashboard"] .tic svg {
