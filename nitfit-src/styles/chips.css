@@ -196,6 +196,17 @@
   gap: 8px;
   padding: 10px 2px calc(var(--sab) * 0.6 + 14px);
 }
+/* where the keyboard opens for a card that is still on its way up (app/screen-size.js) */
+.kbearly {
+  position: fixed;
+  left: 24px;
+  top: 30%;
+  width: 60px;
+  height: 24px;
+  opacity: 0;
+  font-size: 17px;
+  pointer-events: none;
+}
 #sheet.kbup .nt-w {
   padding-bottom: 10px;
 }

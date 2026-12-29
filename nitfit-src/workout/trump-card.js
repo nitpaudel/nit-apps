@@ -183,9 +183,7 @@ function openTrumpPage() {
       ? '<div class="trp-time"><div class="trp-up"><h3>Pick your time</h3><div class="trp-pick"><i></i>' +
         TRUMP_TIMES.map(m => tile(m, m + "<small>min</small>", keeps(m))).join("") +
         tile("custom", "Custom", T.custom + " min") +
-        '</div></div><div class="trp-whl"><i></i><div class="trp-sc">' +
-        Array.from({ length: TRUMP_CUSTOM.to - TRUMP_CUSTOM.from + 1 }, (_, k) => "<b>" + (TRUMP_CUSTOM.from + k) + "</b>").join("") +
-        '</div><span>min</span></div></div><div class="trp-say"><p></p><p></p></div>' +
+        '</div></div><div class="trp-whl"><i></i><div class="trp-sc"></div><span>min</span></div></div><div class="trp-say"><p></p><p></p></div>' +
         '<button class="trp-hold"><i></i><span>Hold</span><em></em></button>'
       : '<div class="trp-was' +
         (on ? "" : " two") +
@@ -307,53 +305,28 @@ function setTrumpCast(T) {
   T.btn.classList.toggle("off", T.same);
   $("span", T.btn).textContent = T.same ? "Already that short" : "Hold";
 }
-// Custom: a wheel like the iPhone's timer. A real scrolling strip, so it has the iPhone's own spin; the rows lie on a drum
+// Custom: an endless wheel (app/wheel.js), after 90 minutes comes 10 again
 function bindTrumpWheel() {
   const T = trumpPage,
     R = TRUMP_CUSTOM,
-    sc = $(".trp-sc", T.el),
-    rows = $$("b", sc),
     small = $(".trp-pick [data-m=custom] span", T.el);
-  let raf = 0,
-    seen = [];
-  const turn = () => {
-    raf = 0;
-    const at = sc.scrollTop / R.row,
-      mid = Math.round(at),
-      now = [];
-    for (let k = Math.max(0, mid - 4); k <= Math.min(rows.length - 1, mid + 4); k++) {
-      const d = k - at,
-        a = Math.max(-1.45, Math.min(1.45, d * 0.42)), // a drum with 2.4 rows for its radius
-        near = Math.max(0, 1 - Math.abs(d));
-      rows[k].style.transform =
-        "translateY(" +
-        ((Math.sin(a) / 0.42 - d) * R.row).toFixed(1) +
-        "px) rotateX(" +
-        ((-a * 180) / Math.PI).toFixed(1) +
-        "deg) scale(" +
-        (0.78 + 0.22 * near).toFixed(3) +
-        ")";
-      rows[k].style.opacity = (Math.pow(Math.cos(a), 1.7) * (0.42 + 0.58 * near)).toFixed(2);
-      now.push(k);
-    }
-    seen.forEach(k => now.includes(k) || (rows[k].style.opacity = 0));
-    seen = now;
-    const v = R.from + Math.max(0, Math.min(rows.length - 1, mid));
-    if (v === T.custom) return;
-    T.custom = v;
-    if (!T.isCustom || T.state !== "rest") return;
-    haptic();
-    T.minutes = v;
-    small.textContent = v + " min";
-    // the plan is worked out when the wheel gets slower, not on every number it passes
-    T.planned = false;
-    clearTimeout(T.check);
-    T.check = setTimeout(() => trumpPage === T && setTrumpCast(T), 90);
-  };
-  rows.forEach(b => (b.style.opacity = 0));
-  sc.scrollTop = (T.custom - R.from) * R.row;
-  turn();
-  sc.addEventListener("scroll", () => raf || (raf = requestAnimationFrame(turn)), { passive: true });
+  makeWheel($(".trp-sc", T.el), {
+    count: R.to - R.from + 1,
+    at: T.custom - R.from,
+    row: R.row,
+    text: i => R.from + i,
+    step: i => {
+      T.custom = R.from + i;
+      if (!T.isCustom || T.state !== "rest") return;
+      T.minutes = T.custom;
+      small.textContent = T.custom + " min";
+      // the plan is worked out when the wheel gets slower, not on every number it passes
+      T.planned = false;
+      clearTimeout(T.check);
+      T.check = setTimeout(() => trumpPage === T && T.isCustom && setTrumpCast(T), 160);
+    },
+    rest: () => {},
+  });
 }
 
 // ----- his finger turns the card -----

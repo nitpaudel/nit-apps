@@ -74,19 +74,18 @@ body.pzgray #scrim.on {
   overflow: visible;
   touch-action: none;
 }
-/* the light behind the row under the finger (app/glide.js) follows the round corners of the pane */
+/* the pill behind the row under the finger (app/glide.js) runs with it, and keeps inside the round corners of the pane */
 .gmh {
   position: absolute;
   left: 8px;
   right: 8px;
   top: 0;
-  border-radius: 24px;
+  border-radius: 999px;
   background: rgba(255, 255, 255, 0.15);
   opacity: 0;
   pointer-events: none;
-  transition:
-    transform 0.2s cubic-bezier(0.25, 0.9, 0.3, 1),
-    opacity 0.2s;
+  will-change: transform;
+  transition: opacity 0.16s;
 }
 .gmh.on {
   opacity: 1;
@@ -137,6 +136,23 @@ body.pzgray #scrim.on {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
   box-shadow: none !important;
+}
+
+/* The pause card. SPEED: nothing is blurred live behind it, so it follows the finger. Dark, so the page and the clock stay calm */
+#sheet.gls[data-n="iwpause"] {
+  background: linear-gradient(170deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01) 50%), #17171a !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.13),
+    0 8px 26px rgba(0, 0, 0, 0.3) !important;
+  will-change: transform;
+}
+#sheet.gls[data-n="iwpause"] :is(.iw-sb, .gl8) {
+  background: rgba(255, 255, 255, 0.085) !important;
+}
+#sheet.gls[data-n="iwpause"] .iw-sb.red {
+  background: rgba(255, 69, 58, 0.2) !important;
 }
 
 /* all exercises */
@@ -191,4 +207,24 @@ body.pzgray #scrim.on {
 }
 #sheet.gls .iw-lr.dn > b {
   opacity: 0.6;
+}
+
+/* a button under a gliding finger, in every row of buttons (app/glide.js) */
+:is(.w7s-g, .iw-chips8, .nt-w, .pz, .kp-rir) button {
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1.3, 0.36, 1),
+    filter 0.16s;
+}
+.gbh button.gon {
+  transform: scale(1.035);
+  filter: brightness(1.32);
+}
+.w7s-g button.gon {
+  transform: none;
+  filter: none;
+  background: rgba(255, 255, 255, 0.09);
+}
+.kp-rir button.gon {
+  transform: scale(1.16);
+  filter: brightness(1.12);
 }
