@@ -375,7 +375,6 @@ function startTrumpHold(T, at) {
   T.hold = 0.001;
   T.back = 1;
   T.whole = -9;
-  clearTimeout(T.quiet);
   T.el.classList.remove("undo");
   T.el.classList.add("holding");
   $("span", T.btn).textContent = "Keep holding";
@@ -432,7 +431,6 @@ function trumpStep(T, now, dt) {
     const p = Math.min(1, (now - T.upAt) / 1000 / T.backFor);
     T.back = 1 - p;
     if (p >= 1) {
-      const long = T.hold > 1;
       T.state = "rest";
       T.hold = 0;
       T.back = 1;
@@ -441,15 +439,7 @@ function trumpStep(T, now, dt) {
         T.again = false;
         startTrumpHold(T);
       } else {
-        // everything stands: now the words, and after them he can pick again
-        if (long) sayTrump(T, "Nothing used", "Your plan is the same");
-        T.quiet = setTimeout(
-          () => {
-            sayTrump(T);
-            el.classList.remove("undo");
-          },
-          long ? 1150 : 0
-        );
+        el.classList.remove("undo"); // the card is whole: he can pick again right away
       }
     }
   } else if (T.state === "done") {

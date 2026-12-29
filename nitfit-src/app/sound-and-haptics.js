@@ -2,10 +2,11 @@
 
 // A light tap. iPhone: only a real finger tap on a label with a switch in it plays it (addHapticLabels() below puts one into everything he can tap).
 // Up to iOS 26.4 a click from code worked too, that is this one, for moments that are not a tap (a card picked up). Newer ones stay silent there.
-let hapticSwitch = null,
+let quietTap = -99, // when he last tapped something that opens or picks: no buzz for that
+  hapticSwitch = null,
   lastHapticTap = 0;
 function haptic() {
-  if (!setOn("vibe", true)) return;
+  if (!setOn("vibe", true) || performance.now() - quietTap < 60) return;
   try {
     if (navigator.vibrate) return navigator.vibrate(8);
     if (Date.now() - lastHapticTap < 250) return; // his tap has just played one
@@ -168,9 +169,11 @@ function countdownTone(go) {
   } catch (_) {}
 }
 
-// A light tap on everything he taps.
+// A light tap where an iPhone app has one: a switch he turns on or off, and a set he ticks. Opening a page, a card, a menu or a sheet is silent.
+// (Rulers, wheels and long holds call haptic() themselves.)
+const BUZZ = ".ck,[role=switch]"; // the on/off switches tick by themselves (app/glass-switch.js)
 // An iPhone web app has no vibration of its own. It plays one only when a real finger taps a <label> that holds an <input switch>, a click
-// from code stays silent on iOS 26.5 and later. So everything with data-a gets such a label, empty and see-through, over its whole size.
+// from code stays silent on iOS 26.5 and later. So these get such a label, empty and see-through, over its whole size.
 // How a tap runs: the finger hits the label; we hold that click back, the iPhone flips the switch in it (that plays the tap), and right after
 // that the button gets its normal click. So the button works in any case, also where nothing can be felt.
 // Off with Settings, Vibration (html.hpoff: the labels are out of the way). Only on phones that know the switch.
@@ -179,10 +182,17 @@ const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(lo
 // so a tap is never lost
 let glideTook = 0;
 window.addEventListener("pointerdown", () => (glideTook = 0), true);
-const clickFor = (b, e, p) =>
-  b.dispatchEvent(
-    new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: p.x, clientY: p.y })
-  );
+let ownClick = false; // a click sent from here, not by the phone
+const clickFor = (b, e, p) => {
+  ownClick = true;
+  try {
+    b.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: p.x, clientY: p.y })
+    );
+  } finally {
+    ownClick = false;
+  }
+};
 function addHapticLabels(root) {
   if (!root.querySelectorAll) return;
   const L = root.matches && root.matches("[data-a]") ? [root] : [];
@@ -199,6 +209,7 @@ function addHapticLabels(root) {
       e.namespaceURI !== "http://www.w3.org/1999/xhtml"
     )
       return;
+    if (!e.matches(BUZZ)) return;
     const h = e.classList.contains("e6-c") ? e.firstElementChild || e : e,
       c = h.lastElementChild;
     if ((c && c.className === "hp") || h.querySelector(":scope > .hp")) return;
@@ -246,6 +257,7 @@ if (hapticsWork) {
     e => {
       const t = e.target;
       if (!t || !t.closest) return;
+      if (t.closest("[data-a]") && !t.closest(BUZZ)) quietTap = performance.now();
       if (t.tagName === "INPUT" && t.parentNode && /^hp0?$/.test(t.parentNode.className)) {
         e.stopImmediatePropagation();
         return;
