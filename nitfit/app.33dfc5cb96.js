@@ -22128,7 +22128,11 @@ const x = c.getContext("2d");
 x.imageSmoothingQuality = "high";
 return x;
 },
-body = x => x.drawImage(lines, 0, 0, 600 * kx, 1229 * ky, x0, y0, fw, fh);
+body = x => {
+x.fillStyle = "#000";
+x.fillRect(0, 0, W, H);
+x.drawImage(lines, 0, 0, 600 * kx, 1229 * ky, x0, y0, fw, fh);
+};
 const A = layer();
 body(A);
 A.globalCompositeOperation = "multiply";
