@@ -143,7 +143,8 @@ function placeThumb(box, on, still) {
     haptic();
   };
   const startMenu = (box, e, late) => {
-    G = { menu: true, box, id: e.pointerId, row: null, late };
+    // tap: the row he put his finger on. It counts as long as the finger rests, whatever the pane is doing
+    G = { menu: true, box, id: e.pointerId, row: null, late, tap: late ? null : e.target.closest(".iw-mr"), x0: e.clientX, y0: e.clientY };
     overMenu(e);
   };
   const overMenu = e => {
@@ -251,8 +252,8 @@ function placeThumb(box, on, still) {
       eat = Date.now() + 400;
       glideTook = Date.now();
       leaveMenu();
-      if (off || !g.row) return M.l && M.l.classList.remove("on");
-      const row = g.row;
+      const row = g.tap && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 14 ? g.tap : g.row;
+      if (off || !row) return M.l && M.l.classList.remove("on");
       setTimeout(() => ACT[row.dataset.a] && ACT[row.dataset.a](row), 40);
       return;
     }
@@ -271,7 +272,7 @@ function placeThumb(box, on, still) {
   document.addEventListener(
     "click",
     e => {
-      if (Date.now() < eat && e.isTrusted !== false) {
+      if (Date.now() < eat && !ownClick && e.detail) {
         e.stopPropagation();
         e.preventDefault();
       }

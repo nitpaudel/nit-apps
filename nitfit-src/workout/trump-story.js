@@ -400,7 +400,7 @@ function trumpScene(cast, T, view, m) {
       hot: (1.95 + 0.5 * kk + 1.2 * hit) * (0.55 + 0.45 * whole + 0.75 * near),
       dim: 1.35 * whole + 0.82 * near + 0.3 + 0.5 * fin,
       edge: 1.05 + 0.5 * near + 0.5 * hit + 0.35 * touch,
-      dark: 0.6 + 0.25 * near,
+      dark: 0.1 + 0.5 * whole + 0.34 * near * (1 - whole), // open, it is clear glass: the room and the body behind it stay in sight
       gone,
       flash: 0.5 * hit + 0.05 * touch,
       sheen: 0.35 * whole,
