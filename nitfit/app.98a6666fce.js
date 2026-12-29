@@ -12749,18 +12749,577 @@ ACT.e6hg = () => {
 haptic();
 closeHoldMenu(openGoalSheet);
 };
+const weekInYear = (y, d) => Math.floor((dayNum(d) - dayNum(weekStartOf(y + "-01-01"))) / 7);
+const weeksInYear = y => weekInYear(y, y + "-12-31") + 1;
+const trainingYears = () =>
+makeMemo("pfYears" + TODAY, () => {
+const out = {};
+finSessions().forEach(s => {
+if (s.d > TODAY) return;
+const y = +s.d.slice(0, 4),
+Y = (out[y] = out[y] || { n: 0, days: {}, sets: [], mins: [] }),
+k = weekInYear(y, s.d),
+n = sessionSets(s.id).length;
+Y.n++;
+Y.days[s.d] = (Y.days[s.d] || 0) + n;
+Y.sets[k] = (Y.sets[k] || 0) + n;
+Y.mins[k] = (Y.mins[k] || 0) + sessionMinutes(s);
+});
+return out;
+});
+const thisYear = () => +TODAY.slice(0, 4);
+const profileYearList = () => {
+const to = thisYear(),
+from = Math.min(to - 10, ...Object.keys(trainingYears()).map(Number));
+return [...Array(to - from + 1)].map((_, i) => to - i);
+};
+const yearConsistency = y =>
+makeMemo("pfScore" + y + TODAY + homeSettings().goal, () => {
+const T = trainingYears(),
+D = Object.assign({}, ...Object.values(T).map(q => q.days)),
+first = Object.keys(D).sort()[0];
+if (!T[y]) return 0;
+const goal = homeSettings().goal,
+now = weekStartOf(TODAY),
+done = w => Math.min(goal, [...Array(7)].filter((_, i) => D[shiftDay(w, i)]).length);
+let got = 0,
+all = 0;
+for (let w = weekStartOf(first > y + "-01-01" ? first : y + "-01-01"); w < now && w <= y + "-12-31"; w = shiftDay(w, 7)) {
+if (shiftDay(w, 3).slice(0, 4) !== String(y) || weekHasPause(w)) continue;
+got += done(w);
+all += goal;
+}
+if (!all && y === thisYear()) {
+got = done(now);
+all = goal;
+}
+return all ? Math.round((got / all) * 100) : 0;
+});
+const YEAR_BLUES = ["#1c3f69", "#2a68b2", "#4a99f2", "#a9d4ff"];
+function yearGrid(y, w, gap) {
+const D = (trainingYears()[y] || { days: {} }).days,
+V = Object.values(D).sort((a, b) => a - b),
+cut = V.length < 6 ? [0, 0] : [0.18, 0.5, 0.85].map(f => V[Math.floor((V.length - 1) * f)]),
+n = weeksInYear(y),
+c = (w - gap * (n - 1)) / n,
+st = c + gap,
+r = twoDigits(Math.min(1.4, c * 0.26)),
+s = twoDigits(c - 2 * r),
+q = (a, b, x, z) => "q" + a + " " + b + " " + x + " " + z,
+square = "h" + s + q(r, 0, r, r) + "v" + s + q(0, r, -r, r) + "h-" + s + q(-r, 0, -r, -r) + "v-" + s + q(0, -r, r, -r) + "z",
+a = weekStartOf(y + "-01-01"),
+P = {};
+for (let k = 0; k < n; k++)
+for (let j = 0; j < 7; j++) {
+const d = shiftDay(a, k * 7 + j);
+if (d.slice(0, 4) !== String(y)) continue;
+const key = D[d] ? cut.filter(v => D[d] > v).length : d > TODAY ? "later" : "rest";
+P[key] = (P[key] || "") + "M" + twoDigits(k * st + r) + " " + twoDigits(j * st) + square;
+}
+return graphSvg(
+w,
+twoDigits(7 * st - gap),
+Object.keys(P)
+.map(
+k =>
+'<path d="' +
+P[k] +
+'" fill="' +
+(YEAR_BLUES[k] || "#fff") +
+'"' +
+(YEAR_BLUES[k] ? "" : ' opacity="' + (k === "rest" ? ".08" : ".035") + '"') +
+"/>"
+)
+.join("")
+);
+}
+const fadeInk = (id, y0, y1, stops) =>
+'<linearGradient id="' +
+id +
+'" gradientUnits="userSpaceOnUse" x1="0" y1="' +
+y0 +
+'" x2="0" y2="' +
+y1 +
+'">' +
+stops.map(q => '<stop offset="' + q[0] + '" stop-color="' + q[1] + '" stop-opacity="' + (q[2] == null ? 1 : q[2]) + '"/>').join("") +
+"</linearGradient>";
+const YEAR_STRIP = 58; // how high the drawings of a year are
+function yearStrips(y, w) {
+const T = trainingYears()[y],
+H = YEAR_STRIP,
+n = weeksInYear(y),
+st = w / n,
+end = y === thisYear() ? weekInYear(y, TODAY) + 1 : n,
+full = V => [...Array(end)].map((_, i) => V[i] || 0),
+sets = full(T.sets),
+mins = full(T.mins),
+X = i => twoDigits((i + 0.5) * st),
+span = (V, from, f) => {
+const P = V.map((v, i) => [X(from + i), twoDigits(f(v))]);
+P.unshift([twoDigits(P[0][0] - 1.5), P[0][1]]);
+P.push([twoDigits(P[P.length - 1][0] + 1.5), P[P.length - 1][1]]);
+return P;
+},
+most = Math.max(...sets),
+from = sets.findIndex(v => v),
+bars =
+"<defs>" +
+fadeInk("pfs", 0, H, [
+[0, "#cdbcff"],
+[0.5, "#a98bff"],
+[1, "#43346f"],
+]) +
+'</defs><path fill="none" stroke="url(#pfs)" stroke-width="3" stroke-linecap="round" d="' +
+sets.map((v, i) => (v ? "M" + X(i) + " " + (H - 1.5) + "v-" + twoDigits(Math.max(0.1, (v / most) * (H - 3))) : "")).join("") +
+'"/>',
+soft = softened(mins.slice(from), 0.9),
+wide = Math.max(...soft, 1),
+side = k => span(soft, from, v => H / 2 - k * Math.max(0.03, v / wide) * (H / 2 - 1)),
+band =
+'<path d="' +
+smoothLine(side(1)) +
+smoothLine(side(-1).reverse(), "L") +
+'Z" fill="#c9ced9" fill-opacity=".13"/>' +
+[1, 0.5, 0, -0.5, -1]
+.map(
+k =>
+'<path fill="none" stroke-linecap="round" d="' +
+smoothLine(side(k)) +
+'" stroke="' +
+(Math.abs(k) === 1 ? "#e3e6ec" : "#c9ced9") +
+'" stroke-width="' +
+(Math.abs(k) === 1 ? 1.8 : 1) +
+'" stroke-opacity="' +
+(Math.abs(k) === 1 ? 1 : 0.42) +
+'"/>'
+)
+.join("");
+const m = weightByDay(),
+sum = [];
+Object.keys(m)
+.filter(d => d.slice(0, 4) === String(y) && d <= TODAY)
+.forEach(d => (sum[weekInYear(y, d)] = sum[weekInYear(y, d)] || []).push(m[d]));
+const kg = [...Array(end)].map((_, i) => (sum[i] ? sum[i].reduce((a, v) => a + v, 0) / sum[i].length : null)),
+k0 = kg.findIndex(v => v != null);
+let hill = "",
+last = null;
+if (k0 >= 0) {
+const seen = [];
+for (let i = k0; i < end; i++) seen.push((last = kg[i] == null ? last : kg[i]));
+if (seen.length > 1) {
+const V = softened(seen, 0.9),
+lo = Math.min(...V),
+room = Math.max(0.3, Math.max(...V) - lo),
+P = span(V, k0, v => H - 4 - ((v - lo) / room) * (H - 8)),
+line = smoothLine(P);
+hill =
+"<defs>" +
+fadeInk("pfw", 0, H, [
+[0, "#ff6482", 0.34],
+[1, "#ff6482", 0],
+]) +
+'</defs><path d="' +
+line +
+"L" +
+P[P.length - 1][0] +
+" " +
+H +
+"L" +
+P[0][0] +
+" " +
+H +
+'Z" fill="url(#pfw)"/><path fill="none" stroke="#ff6482" stroke-width="2" stroke-linecap="round" d="' +
+line +
+'"/>';
+}
+}
+return { n, end, sets, mins, kg, last, bars, band, hill };
+}
+const yearFigure = (l, v, u, cls) =>
+'<div class="pf-f"><span>' + l + '</span><b class="' + cls + '">' + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
+const hoursText = m =>
+m < 60 ? Math.round(m) + "<small>m</small>" : Math.floor(m / 60) + "<small>h</small> " + (Math.round(m) % 60) + "<small>m</small>";
+function yearBody(y) {
+const w = profileWidth() - 40,
+T = trainingYears()[y],
+n = weeksInYear(y),
+at = m => twoDigits((weekInYear(y, y + "-" + m + "-01") / n) * w),
+words =
+'<div class="pf-mo">' +
+[
+["01", 0],
+["04", 3],
+["07", 6],
+["10", 9],
+]
+.map(q => '<span style="left:' + at(q[0]) + 'px">' + MONTHS_SHORT[q[1]] + "</span>")
+.join("") +
+"</div>",
+top =
+'<div class="pf-two">' +
+yearFigure("Workouts", T ? settingNumber(T.n) : 0, "", "work") +
+yearFigure("Consistency", yearConsistency(y), "%", "app") +
+"</div>";
+if (!T) return top + '<div class="pf-gl">' + yearGrid(y, w, 1.7) + words + "</div>";
+const D = yearStrips(y, w),
+all = V => V.reduce((a, v) => a + v, 0),
+strip = (name, v, cls, svg) =>
+'<div class="pf-s"><span>' +
+name +
+'</span><b class="' +
+cls +
+'">' +
+v +
+"</b>" +
+(svg ? graphSvg(w, YEAR_STRIP, svg) : "") +
+"</div>",
+hours = all(D.mins) < 600 ? hoursText(all(D.mins)) : settingNumber(Math.round(all(D.mins) / 60)) + "<small>h</small>";
+if (D.sets.filter(v => v).length < 4)
+return (
+top +
+'<div class="pf-two more">' +
+yearFigure("Sets", settingNumber(all(D.sets)), "", "sets") +
+yearFigure("Time", hours, "", "time") +
+(D.last == null ? "" : yearFigure("Weight", D.last.toFixed(1), "kg", "kg")) +
+'</div><div class="pf-gl">' +
+yearGrid(y, w, 1.7) +
+words +
+"</div>"
+);
+healthGlides.pfYear = {
+xs: [...Array(D.end)].map((_, i) => (i + 0.5) / n),
+live(i, box) {
+const root = box.closest(".pf-yr"),
+name = $(".pf-y span", root),
+B = $$(".pf-f b, .pf-s b", root);
+if (!box.__all) box.__all = B.map(b => b.innerHTML);
+if (i == null) {
+name.textContent = y;
+B.forEach((b, k) => (b.innerHTML = box.__all[k]));
+return;
+}
+const a = shiftDay(weekStartOf(y + "-01-01"), i * 7),
+ds = [...Array(7)].map((_, k) => shiftDay(a, k)),
+got = ds.filter(d => Object.values(trainingYears()).some(q => q.days[d])).length;
+name.textContent = daySpan(ds);
+[
+sessionsOn(ds.filter(d => d.slice(0, 4) === String(y))).filter(s => s.endTs && sessionSets(s.id).length).length,
+Math.min(100, Math.round((got / homeSettings().goal) * 100)) + "<small>%</small>",
+D.sets[i],
+hoursText(D.mins[i]),
+D.kg[i] == null ? "–" : D.kg[i].toFixed(1) + "<small>kg</small>",
+].forEach((t, k) => B[k] && (B[k].innerHTML = t));
+},
+};
+return (
+top +
+'<div class="pf-gl"><div class="pf-v">' +
+["04", "07", "10"].map(m => '<i style="left:' + at(m) + 'px"></i>').join("") +
+"</div>" +
+glideBox(
+"pfYear",
+yearGrid(y, w, 1.7) +
+strip("Sets", settingNumber(all(D.sets)), "sets", D.bars) +
+strip("Time", hours, "time", D.band) +
+(D.last == null ? "" : strip("Weight", D.last.toFixed(1) + "<small>kg</small>", "kg", D.hill))
+) +
+words +
+"</div>"
+);
+}
+let profileYear = null; // the year he looks at, null = this one
+const yearStepper = y => {
+const L = profileYearList(),
+arrow = (d, on, cls, name) =>
+'<button class="' +
+cls +
+(on ? "" : " off") +
+'"' +
+(on ? ' data-a="pfYear" data-d="' + d + '"' : "") +
+' aria-label="' +
+name +
+'">' +
+BACK_ICON +
+"</button>";
+return (
+arrow(-1, y > L[L.length - 1], "", "Year before") +
+'<button class="pf-y" data-a="n4psGo" data-v="years"><span>' +
+y +
+'</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9.5l6 6 6-6"/></svg></button>' +
+arrow(1, y < L[0], "r", "Next year")
+);
+};
+const yearPart = () => {
+const y = profileYear || thisYear();
+return '<div class="pf-yr"><div class="pf-step">' + yearStepper(y) + '</div><div class="pf-yb">' + yearBody(y) + "</div></div>";
+};
+ACT.pfYear = el => {
+const box = $("#n4ps .pf-yb");
+if (!box) return;
+const d = +el.dataset.d;
+profileYear = (profileYear || thisYear()) + d;
+haptic();
+box.style.minHeight = box.offsetHeight + "px"; // an empty year is short: the page keeps its place under his finger
+$("#n4ps .pf-step").innerHTML = yearStepper(profileYear);
+box.innerHTML = yearBody(profileYear);
+if (box.animate && !wantsNoMotion())
+box.animate(
+[
+{ transform: "translateX(" + d * 26 + "px)", opacity: 0 },
+{ transform: "none", opacity: 1 },
+],
+{ duration: 300, easing: "cubic-bezier(.32,.72,0,1)" }
+);
+};
+const yearWall = () => {
+const w = profileWidth() - 40 - 52,
+T = trainingYears();
+return (
+'<div class="pf-wall">' +
+profileYearList()
+.map(
+y =>
+'<button data-a="pfPick" data-y="' +
+y +
+'"' +
+(T[y] ? "" : ' class="no"') +
+"><span><b>" +
+y +
+"</b>" +
+(T[y] ? "<em>" + settingNumber(T[y].n) + "</em>" : "") +
+"</span>" +
+yearGrid(y, w, 1.2) +
+"</button>"
+)
+.join("") +
+"</div>"
+);
+};
+ACT.pfPick = el => {
+profileYear = +el.dataset.y;
+ACT.n4psBack();
+};
+const HILL_INK = "#a98bff",
+GLANCE_WEIGHT = "#ff6482";
+const hillsOf = (V, st, wide) => {
+const top = Math.max(...V, 1);
+return x =>
+Math.min(
+1,
+V.reduce((a, v, i) => {
+const d = (x - st * (i + 0.5)) / (st * wide);
+return v && Math.abs(d) < 4 ? a + (v / top) * Math.exp((-d * d) / 2) : a;
+}, 0)
+);
+};
+const hillLine = (ground, w, n, y, high) =>
+smoothLine([...Array(n + 1)].map((_, i) => [twoDigits((i / n) * w), twoDigits(y - ground((i / n) * w) * high)]));
+function weightOver(ds, st, y, high, wide) {
+const m = weightByDay(),
+K = ds.map((d, i) => [twoDigits(st * (i + 0.5)), m[d]]).filter(q => q[1] != null);
+if (K.length < 2) return "";
+const V = softened(
+K.map(q => q[1]),
+wide
+),
+lo = Math.min(...V),
+room = Math.max(0.3, Math.max(...V) - lo);
+return (
+'<path fill="none" stroke="' +
+GLANCE_WEIGHT +
+'" stroke-width="2" stroke-linecap="round" d="' +
+smoothLine(K.map((q, i) => [q[0], twoDigits(y + high - ((V[i] - lo) / room) * high)])) +
+'"/>'
+);
+}
+const glanceWord = (x, y, t, left) =>
+'<text x="' + twoDigits(x) + '" y="' + y + '"' + (left ? "" : ' text-anchor="middle"') + ' class="pf-t">' + t + "</text>";
+const setsOnDays = ds => {
+const T = trainingYears();
+return ds.map(d => (T[+d.slice(0, 4)] || { days: {} }).days[d] || 0);
+};
+function weekHills(ds, w) {
+const H = 150,
+st = w / 7,
+ground = hillsOf(setsOnDays(ds), st, 0.31),
+N = 9,
+line = k => hillLine(ground, w, 112, H, k * (H - 40));
+return graphSvg(
+w,
+H + 26,
+"<defs>" +
+fadeInk("pfgw", 40, H, [
+[0, HILL_INK, 0.42],
+[1, HILL_INK, 0],
+]) +
+'</defs><path d="' +
+line(1) +
+"V" +
+H +
+"H0Z" +
+'" fill="url(#pfgw)"/>' +
+[...Array(N)]
+.map((_, k) =>
+k === N - 1
+? '<path fill="none" stroke="#cdbcff" stroke-width="2" stroke-linecap="round" d="' + line(1) + '"/>'
+: '<path fill="none" stroke="' +
+HILL_INK +
+'" stroke-width=".9" stroke-opacity="' +
+twoDigits(0.16 + k * 0.05) +
+'" d="' +
+line((k + 1) / N) +
+'"/>'
+)
+.join("") +
+weightOver(ds, st, 4, 16, 0.5) +
+ds.map((d, i) => glanceWord(st * (i + 0.5), H + 21, DAYS_SHORT[dateOf(d).getDay()])).join("")
+);
+}
+function fiveWeekHills(ds, w) {
+const a = weekStartOf(ds[0]),
+rows = Math.floor((dayNum(ds[ds.length - 1]) - dayNum(a)) / 7) + 1,
+V = setsOnDays(ds),
+top = Math.max(...V, 1),
+side = 50,
+st = (w - side) / 7,
+high = 60,
+gap = 38,
+H = high + 6 + gap * (rows - 1) + 4;
+let ink = "",
+out = "";
+for (let r = 0; r < rows; r++) {
+const week = [...Array(7)].map((_, j) => ds.indexOf(shiftDay(a, r * 7 + j))),
+j0 = week.findIndex(i => i >= 0),
+j1 =
+7 -
+week
+.slice()
+.reverse()
+.findIndex(i => i >= 0),
+y = high + 6 + r * gap,
+x0 = side + st * j0,
+wide = st * (j1 - j0),
+D = week.slice(j0, j1).map(i => V[i]),
+ground = hillsOf(D, st, 0.29),
+share = Math.max(...D) / top,
+n = 12 * (j1 - j0),
+line = smoothLine(
+[...Array(n + 1)].map((_, i) => [twoDigits(x0 + (i / n) * wide), twoDigits(y - ground((i / n) * wide) * share * high)])
+),
+first = ds[week[j0]];
+ink += fadeInk("pfgm" + r, y - high, y, [
+[0, "#54448c"],
+[0.55, "#2f2a44"],
+[1, "#1d1d20"],
+]);
+out +=
+'<path d="' +
+line +
+"V" +
+(y + 3) +
+"H" +
+twoDigits(x0) +
+'Z" fill="url(#pfgm' +
+r +
+')"/><path fill="none" stroke="#b79fff" stroke-width="1.7" stroke-linecap="round" stroke-opacity="' +
+twoDigits(0.45 + (0.55 * (r + 1)) / rows) +
+'" d="' +
+line +
+'"/>' +
+glanceWord(0, y + 1, +first.slice(8) + " " + MONTHS_SHORT[+first.slice(5, 7) - 1], true);
+}
+return graphSvg(
+w,
+H + 24,
+"<defs>" +
+ink +
+"</defs>" +
+out +
+[...Array(7)]
+.map((_, j) => glanceWord(side + st * (j + 0.5), H + 20, DAYS_SHORT[dateOf(shiftDay(a, j)).getDay()].slice(0, 1)))
+.join("")
+);
+}
+const glanceNumber = (l, v, u, cls) =>
+'<div class="pf-n"><span>' + l + '</span><b class="' + (cls || "") + '">' + v + (u ? "<small>" + u + "</small>" : "") + "</b></div>";
+const meanKg = ds => {
+const m = weightByDay(),
+L = ds.map(d => m[d]).filter(v => v != null);
+return L.length ? (L.reduce((a, v) => a + v, 0) / L.length).toFixed(1) : null;
+};
+const minutesOf = ses => ses.reduce((a, s) => a + sessionMinutes(s), 0);
+const lastMonthDays = () => daysOfMonth(shiftDay(TODAY.slice(0, 8) + "01", -1).slice(0, 8) + "01");
+function yesterdayCard() {
+const d = shiftDay(TODAY, -1),
+ses = finSessions().filter(s => s.d === d),
+kg = meanKg([d]);
+if (!ses.length)
+return (
+'<div class="pf-c pf-day"><em>Yesterday</em><h3>Rest day</h3>' +
+(kg ? '<div class="pf-g2">' + glanceNumber("Weight", kg, "kg", "kg") + "</div>" : "") +
+"</div>"
+);
+const s = ses.slice().sort((a, b) => sessionSets(b.id).length - sessionSets(a.id).length)[0], // two workouts: the big one gives the name and the picture
+Q = ses.flatMap(x => sessionSets(x.id)),
+reps = Q.reduce((a, x) => a + (x.reps || 0), 0),
+most = Math.max(...Q.map(x => x.kg || 0)),
+lifted = Q.reduce((a, x) => a + (x.kg || 0) * (x.reps || 0), 0),
+pic = pictureKindOf(s.dayKey) !== "rest";
+return (
+'<button class="pf-c pf-day" data-a="n4psSes" data-id="' +
+esc(s.id) +
+'">' +
+(pic ? '<img src="' + dayPictureSrc(s.dayKey) + '" alt="">' : "") +
+"<em>Yesterday</em><h3>" +
+esc(sessionName(s)) +
+'</h3><div class="pf-g2">' +
+glanceNumber("Sets", Q.length, "", "sets") +
+(reps ? glanceNumber("Reps", settingNumber(reps)) : "") +
+(most ? glanceNumber("Heaviest", fmtNumber(most), "kg") : "") +
+(lifted ? glanceNumber("Lifted", niceNumber(lifted), "kg") : "") +
+glanceNumber("Exercises", new Set(Q.map(x => x.exId)).size) +
+glanceNumber("Time", hoursText(minutesOf(ses))) +
+"</div></button>"
+);
+}
+function spanCard(name, ds, picture, act) {
+const ses = finSessions().filter(s => s.d >= ds[0] && s.d <= ds[ds.length - 1]),
+kg = meanKg(ds),
+n = setsOnDays(ds).reduce((a, v) => a + v, 0),
+tag = act ? "button" : "div";
+return (
+"<" +
+tag +
+' class="pf-c"' +
+(act || "") +
+"><em>" +
+name +
+'</em><p class="pf-h">' +
+settingNumber(n) +
+"<small>" +
+(n === 1 ? "set" : "sets") +
+"</small></p>" +
+(n ? picture(ds, profileWidth() - 40 - 36) : "") +
+'<div class="pf-g3">' +
+glanceNumber("Workouts", ses.length) +
+glanceNumber("Time", hoursText(minutesOf(ses))) +
+(kg ? glanceNumber("Weight", kg, "kg", "kg") : "") +
+"</div></" +
+tag +
+">"
+);
+}
+const profileGlance = () =>
+'<div class="pf-cards">' +
+yesterdayCard() +
+spanCard("Last week", weekOf(1), weekHills, ' data-a="n4psGo" data-v="week"') +
+spanCard("Last month", lastMonthDays(), fiveWeekHills) +
+"</div>";
 const CHECK_ICON =
 '<svg class="n4-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 let profileViews = null; // the views on the sheet, top one last: ["root", "rec"]; null = closed
 let profileToReturnTo = null; // a page was opened from the sheet: Back opens the sheet again on these views
-const EMAIL_KEY = "nitfit:email";
-const savedEmail = () => {
-try {
-return localStorage.getItem(EMAIL_KEY) || "";
-} catch (_) {
-return "";
-}
-};
+let profileHalf = false; // the sheet stands at 60 %
 function avatarHtml(size) {
 const c = homeSettings(),
 av = S.settings.avatar,
@@ -12831,36 +13390,91 @@ S0.map(s => s.d)
 ["Weigh-ins", "weigh-ins", at([10, 50, 100, 200, 300, 365, 500, 730], W)],
 ];
 }
+const BIO_LONG = 150;
+const profileBio = p => (p.bio == null ? p.goal : p.bio) || "";
+const PENCIL_ICON =
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 19.4l1-4.1L16.2 4.7a1.9 1.9 0 0 1 2.7 0l.4.4a1.9 1.9 0 0 1 0 2.7L8.7 18.4z"/><path d="M14.3 6.6l3.1 3.1"/></svg>';
+const BLUE_CHECK =
+'<svg class="pf-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7.2 12.4l3.2 3.2 6.4-7" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const profileWidth = () => Math.min(innerWidth, 600);
+const PROFILE_LIGHT = ["root", "me", "years", "glance"]; // the views on the dark page with the quiet light. The lists stay on grey
 const PROFILE_VIEWS = {
 root: [
-"Account",
+"",
+() => {
+const p = homeSettings().prof,
+bio = profileBio(p),
+stat = (v, l, act) => "<button" + act + "><b>" + settingNumber(v) + "</b><span>" + l + "</span></button>";
+return (
+'<div class="pf-bt"><button class="h-more" data-a="n4psGo" data-v="me" aria-label="Edit profile">' +
+PENCIL_ICON +
+"</button>" +
+HEALTH_MENU_BUTTON.replace('data-a="healthMenu"', 'data-a="n4psGo" data-v="menu"') +
+'</div><div class="pf-who">' +
+avatarHtml(92) +
+'<div><div class="pf-id"><b' +
+(p.user.length > 8 ? ' class="' + (p.user.length > 11 ? "s" : "m") + '"' : "") + // a long one gets smaller, so it still stands beside the buttons
+">@" +
+esc(p.user) +
+"</b>" +
+BLUE_CHECK +
+"</div><h2>" +
+esc(p.name) +
+'</h2><div class="pf-st">' +
+stat(finSessions().length, "Workouts", ' data-a="n4psPage" data-k="n4workouts" data-r="Y"') +
+stat(exerciseHistory().streak, "Streak", ' data-a="n4psPage" data-k="n4goal"') +
+stat(newestRecords().length, "Records", ' data-a="n4psGo" data-v="rec"') +
+"</div></div></div>" +
+(bio ? '<p class="pf-bio">' + esc(bio) + "</p>" : "") +
+yearPart()
+);
+},
+],
+years: ["Ten years", () => yearWall()],
+glance: ["At a glance", () => profileGlance()],
+me: [
+"Edit profile",
+() => {
+const p = homeSettings().prof,
+bio = profileBio(p),
+f = (l, box, more) => '<label class="pf-in"><span>' + l + (more || "") + "</span>" + box + "</label>",
+line = (k, v, more) => '<input data-pf="' + k + '" value="' + esc(v) + '" autocomplete="off" enterkeyhint="done" ' + more + ">";
+return (
+'<button class="pf-ph" data-a="pickAvatar">' +
+avatarHtml(104) +
+"<span>" +
+(S.settings.avatar ? "Change photo" : "Add a photo") +
+"</span></button>" +
+f("Name", line("name", p.name, 'placeholder="Your name" maxlength="40"')) +
+f("Username", "<i>@</i>" + line("user", p.user, 'maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false"')) +
+f(
+"Bio",
+'<textarea data-pf="bio" rows="1" maxlength="' +
+BIO_LONG +
+'" enterkeyhint="done" placeholder="Something about you">' +
+esc(bio) +
+"</textarea>",
+"<small>" + bio.length + " of " + BIO_LONG + "</small>"
+)
+);
+},
+],
+menu: [
+"Settings",
 () => {
 const c = homeSettings(),
 H = exerciseHistory(),
-ses = finSessions(),
 m = weightByDay(),
 lw = Object.keys(m)
 .filter(d => d <= TODAY)
 .sort()
 .pop(),
 wk = new Set(finishedWorkouts(sessionsOn(weekOf(0))).map(s => s.d)).size,
-since = H.days[0],
 got = milestones().reduce((a, x) => a + x[2].got.length, 0);
-const sub =
-savedEmail() || (since ? "Lifting since " + MONTHS[+since.slice(5, 7) - 1] + " " + since.slice(0, 4) : "Tap to add your details");
 return (
-'<div class="n4-sgp"><button class="n4-pame" data-a="n4psGo" data-v="me">' +
-avatarHtml(56) +
-'<span class="n4-st">' +
-esc(c.prof.name) +
-"<small>" +
-esc(sub) +
-"</small></span>" +
-LINK_ARROW +
-"</button></div>" +
-settingsGroup(opensFromProfile("Settings", "", "n4set")) +
+settingsGroup(opensProfileView("At a glance", "", "glance") + opensFromProfile("App settings", "", "n4set")) +
 settingsGroup(
-opensFromProfile("Workouts", settingNumber(ses.length), "n4workouts", "Y") +
+opensFromProfile("Workouts", settingNumber(finSessions().length), "n4workouts", "Y") +
 opensFromProfile("Sets", settingNumber(H.sets), "n4sets", "Y") +
 opensProfileView("Personal records", settingNumber(newestRecords().length), "rec") +
 opensProfileView("Milestones", settingNumber(got), "mile"),
@@ -12878,35 +13492,6 @@ c.body.wg ? (lw ? m[lw].toFixed(1) + " of " : "") + fmtNumber(c.body.wg) + " kg"
 settingsGroup(
 settingsRow("Share my training", "", "n4share", { blue: true }) +
 settingsRow("Save a backup file", "", "exportFile", { blue: true })
-)
-);
-},
-],
-me: [
-"Your details",
-() => {
-const p = homeSettings().prof;
-const f = (l, k, v, more) =>
-'<label class="n4-sr n4-pfl"><span>' + l + '</span><input data-pf="' + k + '" value="' + esc(v) + '" ' + more + "></label>";
-return (
-'<button class="n4-paph" data-a="pickAvatar">' +
-avatarHtml(104) +
-"<span>" +
-(S.settings.avatar ? "Change photo" : "Add a photo") +
-"</span></button>" +
-settingsGroup(
-f("Name", "name", p.name, 'placeholder="Your name" autocomplete="off" maxlength="40"') +
-f("Goal", "goal", p.goal, 'placeholder="What you train for" autocomplete="off" maxlength="60"')
-) +
-settingsGroup(
-f(
-"Email",
-"mail",
-savedEmail(),
-'type="email" inputmode="email" placeholder="Add" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"'
-),
-"",
-"Shown under your name. It stays on this iPhone and is never in a backup."
 )
 );
 },
@@ -13004,18 +13589,30 @@ if (!root || !profileViews) return;
 const v = profileViews[profileViews.length - 1],
 inn = $(".n4-psin", root),
 P = PROFILE_VIEWS[v];
+const sheet = $(".n4-pssheet", root),
+button = (act, icon, name) => '<button class="n4-circ" data-a="' + act + '" aria-label="' + name + '">' + icon + "</button>";
+sheet.classList.toggle("pf", PROFILE_LIGHT.includes(v));
+sheet.classList.toggle("top", v === "root");
 $(".n4-psh", root).innerHTML =
-profileViews.length > 1
-? '<button class="n4-circ" data-a="n4psBack" aria-label="Back">' + BACK_ICON + "</button><b>" + P[0] + "</b><span></span>"
-: '<button class="n4-circ" data-a="n4psClose" aria-label="Close">' +
-sampleExerciseMuscles +
-"</button><b>" +
+v === "root"
+? '<button class="pf-grab" data-a="pfGrab" aria-label="Make bigger or smaller"></button>'
+: v === "me"
+? button("pfDrop", sampleExerciseMuscles, "Close without saving") +
+"<b>" +
+P[0] +
+'</b><button class="pf-done" data-a="n4psBack">Done</button>'
+: (profileViews.length > 1 ? button("n4psBack", BACK_ICON, "Back") : button("n4psClose", sampleExerciseMuscles, "Close")) +
+"<b>" +
 P[0] +
 "</b><span></span>";
+if (v !== "root" && profileHalf) moveProfile(false);
 inn.innerHTML = '<div class="n4-psv" data-v="' + v + '">' + P[1]() + "</div>";
+growBio();
 inn.scrollTop = 0;
 if (dir && inn.firstChild.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-[inn.firstChild, $(".n4-psh b", root)].forEach((e, i) =>
+[inn.firstChild, $(".n4-psh b", root)].forEach(
+(e, i) =>
+e &&
 e.animate(
 [
 { transform: "translateX(" + dir * (i ? 40 : 90) + "px)", opacity: 0 },
@@ -13025,7 +13622,20 @@ e.animate(
 )
 );
 }
-function openProfile(views) {
+const halfPlace = sh => Math.max(0, sh.offsetHeight - Math.round(innerHeight * 0.6));
+function moveProfile(half) {
+const root = $("#n4ps"),
+sh = $(".n4-pssheet", root);
+profileHalf = half;
+root.classList.toggle("half", half);
+sh.style.transition = "";
+sh.style.transform = "translateY(" + (half ? halfPlace(sh) : 0) + "px)";
+}
+ACT.pfGrab = () => {
+haptic();
+moveProfile(!profileHalf);
+};
+function openProfile(views, half) {
 let root = $("#n4ps");
 if (!root) {
 root = document.createElement("div");
@@ -13038,10 +13648,9 @@ void root.offsetHeight;
 }
 profileViews = Array.isArray(views) ? views : ["root"];
 profileToReturnTo = null;
+profileHalf = !!half;
 drawProfile(0);
-const sh = $(".n4-pssheet", root);
-sh.style.transition = "";
-sh.style.transform = "translateY(0)";
+moveProfile(!!half);
 root.classList.add("on");
 haptic();
 }
@@ -13052,53 +13661,66 @@ keepTypedProfile();
 const sh = $(".n4-pssheet", root);
 sh.style.transition = "";
 sh.style.transform = "translateY(110%)";
-root.classList.remove("on");
+root.classList.remove("on", "half");
 profileViews = null;
 }
 function keepTypedProfile() {
-const f = [...document.querySelectorAll("#n4ps [data-pf]")];
-if (!f.length) return;
 const v = {};
-f.forEach(i => {
-v[i.dataset.pf] = i.value.trim();
+$$("#n4ps [data-pf]").forEach(i => {
+v[i.dataset.pf] = i.value.replace(/\s+/g, " ").trim();
 });
-try {
-v.mail ? localStorage.setItem(EMAIL_KEY, v.mail) : localStorage.removeItem(EMAIL_KEY);
-} catch (_) {}
+if (v.name == null) return;
 const p = homeSettings().prof,
-name = v.name || p.name;
-if (name !== p.name || v.goal !== p.goal) {
-saveHomeSettings({ prof: Object.assign({}, p, { name, goal: v.goal }) });
+name = v.name || p.name,
+user = v.user.toLowerCase().replace(/[^a-z0-9._]/g, "") || p.user;
+if (name === p.name && user === p.user && v.bio === profileBio(p)) return;
+saveHomeSettings({ prof: Object.assign({}, p, { name, user, bio: v.bio }) });
 if (!PAGE) render();
 }
+ACT.pfDrop = () => {
+if (!profileViews) return;
+haptic();
+profileViews.pop();
+profileViews.length ? drawProfile(-1) : closeProfile();
+};
+function growBio() {
+const t = $("#n4ps textarea");
+if (!t) return;
+t.style.height = "auto";
+t.style.height = t.scrollHeight + "px";
+$("small", t.parentNode).textContent = t.value.length + " of " + BIO_LONG;
 }
-document.addEventListener("change", e => {
-if (e.target.matches && e.target.matches("#n4ps [data-pf]")) keepTypedProfile();
+document.addEventListener("input", e => {
+if (e.target.matches && e.target.matches("#n4ps textarea")) growBio();
 });
 document.addEventListener("keydown", e => {
-if (e.key === "Enter" && e.target.matches && e.target.matches("#n4ps [data-pf]")) e.target.blur();
+if (e.key !== "Enter" || !e.target.matches || !e.target.matches("#n4ps [data-pf]")) return;
+e.preventDefault();
+e.target.blur();
 });
 function bindProfileDrag(root) {
 const sh = $(".n4-pssheet", root),
 inn = $(".n4-psin", sh);
 let y0 = null,
 x0 = 0,
+from = 0,
 dy = 0,
 head = false,
-t0 = 0,
+last = [], // where the finger was just now, for its speed
 go = false;
 sh.addEventListener(
 "touchstart",
 e => {
 head = !!e.target.closest(".n4-psh");
-if (e.target.closest("input") || (!head && inn.scrollTop > 0)) {
+if (e.touches.length > 1 || e.target.closest("input, textarea") || (!head && !profileHalf && inn.scrollTop > 0)) {
 y0 = null;
 return;
 }
 y0 = e.touches[0].clientY;
 x0 = e.touches[0].clientX;
+from = profileHalf ? halfPlace(sh) : 0;
 dy = 0;
-t0 = Date.now();
+last = [];
 go = false;
 },
 { passive: true }
@@ -13107,17 +13729,23 @@ sh.addEventListener(
 "touchmove",
 e => {
 if (y0 == null) return;
-dy = e.touches[0].clientY - y0;
+const t = e.touches[0],
+side = Math.abs(t.clientX - x0);
+dy = t.clientY - y0;
 if (!go) {
-if ((dy < -3 && !head) || Math.abs(e.touches[0].clientX - x0) > Math.abs(dy) + 4) {
-y0 = null;
-return;
-}
-if (dy < 6) return;
+if (healthGlide && !profileHalf && glideHolds(t)) return (y0 = null); // the finger reads the year
+if ((dy < -3 && !head && !profileHalf) || side > Math.abs(dy) + 4) return (y0 = null);
+if (Math.abs(dy) < 6 || (dy < 0 && !profileHalf)) return;
 go = true;
+if (healthGlide) {
+showHealthPoint(healthGlide.box, null);
+healthGlide = null;
 }
 sh.style.transition = "none";
-sh.style.transform = "translateY(" + Math.max(0, dy) + "px)";
+}
+last.push([e.timeStamp, t.clientY]);
+if (last.length > 5) last.shift();
+sh.style.transform = "translateY(" + Math.max(0, from + dy) + "px)";
 if (e.cancelable) e.preventDefault();
 },
 { passive: false }
@@ -13126,14 +13754,26 @@ const up = () => {
 if (y0 == null) return;
 y0 = null;
 if (!go) return;
-sh.style.transition = "";
-if (dy > 130 || (dy / Math.max(1, Date.now() - t0) > 0.8 && dy > 30)) closeProfile();
-else sh.style.transform = "translateY(0)";
+const a = last[0],
+b = last[last.length - 1],
+v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0; // pixels in a thousandth of a second, down is more than 0
+if (profileHalf) {
+if (dy < -70 || v < -0.4) moveProfile(false);
+else if (dy > 110 || (v > 0.6 && dy > 24)) closeProfile();
+else moveProfile(true);
+} else if (profileViews[profileViews.length - 1] === "root") {
+if (dy > halfPlace(sh) + 90) closeProfile();
+else moveProfile(dy > 90 || (v > 0.5 && dy > 24));
+} else if (dy > 130 || (v > 0.8 && dy > 30)) closeProfile();
+else moveProfile(false);
 };
 sh.addEventListener("touchend", up);
 sh.addEventListener("touchcancel", up);
 }
-ACT.n4acct = () => openProfile();
+ACT.n4acct = () => {
+profileYear = null;
+openProfile(["root"], true);
+};
 ACT.n4psClose = () => closeProfile();
 ACT.n4psGo = el => {
 if (!profileViews) return;
@@ -13192,9 +13832,9 @@ c.getContext("2d").drawImage(im, (im.width - k) / 2, (im.height - k) / 2, k, k, 
 URL.revokeObjectURL(u);
 addEvent("settings.upserted", { avatar: c.toDataURL("image/jpeg", 0.85) });
 haptic();
-keepTypedProfile();
-render();
-drawProfile(0); // the Dashboard picture and the profile
+render(); // the Dashboard picture
+const pic = $("#n4ps .pf-ph"); // and the one above his name, what he typed stays in its boxes
+if (pic) pic.innerHTML = avatarHtml(104) + "<span>Change photo</span>";
 toast("Photo updated");
 };
 im.onerror = () => {

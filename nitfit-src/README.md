@@ -54,13 +54,16 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the Trump card: the shorter plan, the page, the moments, the drawing, the sounds | `workout/trump-plan.js`, `trump-card.js`, `trump-story.js`, `trump-paint.js` (`trump-paint-2d.js` without a graphics chip), `trump-sound.js` with `sounds/trump-2.mp3` (a changed sound file needs a new name, phones keep the old one) |
 | the Trump card on the page of a finished workout | `workout/trump-finish.js` |
 | the page of a finished workout | `workout/workout-page.js` |
+| the profile behind the picture on Home: name, bio, the pencil, the list behind the lines | `settings/profile.js`. The sheet has two stops, 60 % and full (`moveProfile`), and one entry in `PROFILE_VIEWS` for each view |
+| a year on the profile, its drawings, Consistency, the ten years | `settings/profile-year.js` |
+| At a glance of the training: Yesterday, Last week, Last month | `settings/profile-glance.js` |
 | the Health tab: its circles and the order of its cards | `health/summary.js` |
 | a card of the Health tab and the page behind it | one file for each: `health/sleep.js`, `health/heart.js`, `health/stress.js` and so on. Every measure has a drawing of its own; the frame of W to Y is `measureRange` in `health/drawing.js` |
 | how the lines, soft lights and grids of Health are drawn, the finger on a graph, its five ranges | `health/drawing.js` |
 | the ring round the heart in the bar, which follows his energy | `showEnergyOnTab` in `health/summary.js` |
 | things on a Health page that move by themselves (the mountain, the Strain ring) | `HEALTH_LIVE` in `health/drawing.js` |
 | the three lines beside Summary and the sheet behind them | `health/menu.js`. It is the same sheet as the profile on Home, with views of its own in `PROFILE_VIEWS` |
-| At a glance: Today, Yesterday and Last week | `health/glance.js`. Every line of the picture is one entry of `GLANCE_STRIPS` |
+| At a glance of Health: Today, Yesterday and Last week | `health/glance.js`. Every line of the picture is one entry of `GLANCE_STRIPS` |
 | naps: the card on days with a nap, and the page | `health/naps.js` |
 | a small picture for each day or month (bodies, roots, naps) | `measureCells` in `health/drawing.js` |
 | the three times under a night, like the Scale weight ruler | `threeTimes` in `health/drawing.js` |

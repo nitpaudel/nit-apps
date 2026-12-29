@@ -1,22 +1,14 @@
-// The profile sheet: his photo, numbers, records and newest workouts, and the door to Settings.
+// The profile sheet behind his picture on Home: who he is and his years (settings/profile-year.js), the pencil to change it, and behind the
+// lines the list with At a glance (settings/profile-glance.js), Settings and his numbers.
 
 const CHECK_ICON =
   '<svg class="n4-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-// Profile: like Apple's Account sheet
-// Almost the full screen. A card with his picture and name, then short groups of rows. Every number is read from his own log.
-// Some rows open inside the sheet and slide in like Apple's (PROFILE_VIEWS), the rest open their page, and Back brings the sheet up again.
-// The e-mail line is his to type. It is kept on this iPhone only (EMAIL_KEY): never in the log, a backup or the code.
+// It opens at 60 % with Home behind it; pulled up it is full. Views slide in on the same sheet (PROFILE_VIEWS). A page that is opened from it
+// brings it up again on Back. Every number is read from his own log.
 let profileViews = null; // the views on the sheet, top one last: ["root", "rec"]; null = closed
 let profileToReturnTo = null; // a page was opened from the sheet: Back opens the sheet again on these views
-const EMAIL_KEY = "nitfit:email";
-const savedEmail = () => {
-  try {
-    return localStorage.getItem(EMAIL_KEY) || "";
-  } catch (_) {
-    return "";
-  }
-};
+let profileHalf = false; // the sheet stands at 60 %
 function avatarHtml(size) {
   const c = homeSettings(),
     av = S.settings.avatar,
@@ -89,36 +81,92 @@ function milestones() {
     ["Weigh-ins", "weigh-ins", at([10, 50, 100, 200, 300, 365, 500, 730], W)],
   ];
 }
+const BIO_LONG = 150;
+// the line about him. Before there was a bio his goal stood here, so it stays until he writes his own
+const profileBio = p => (p.bio == null ? p.goal : p.bio) || "";
+const PENCIL_ICON =
+  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 19.4l1-4.1L16.2 4.7a1.9 1.9 0 0 1 2.7 0l.4.4a1.9 1.9 0 0 1 0 2.7L8.7 18.4z"/><path d="M14.3 6.6l3.1 3.1"/></svg>';
+const BLUE_CHECK =
+  '<svg class="pf-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7.2 12.4l3.2 3.2 6.4-7" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const profileWidth = () => Math.min(innerWidth, 600);
+const PROFILE_LIGHT = ["root", "me", "years", "glance"]; // the views on the dark page with the quiet light. The lists stay on grey
 const PROFILE_VIEWS = {
   root: [
-    "Account",
+    "",
+    () => {
+      const p = homeSettings().prof,
+        bio = profileBio(p),
+        stat = (v, l, act) => "<button" + act + "><b>" + settingNumber(v) + "</b><span>" + l + "</span></button>";
+      return (
+        '<div class="pf-bt"><button class="h-more" data-a="n4psGo" data-v="me" aria-label="Edit profile">' +
+        PENCIL_ICON +
+        "</button>" +
+        HEALTH_MENU_BUTTON.replace('data-a="healthMenu"', 'data-a="n4psGo" data-v="menu"') +
+        '</div><div class="pf-who">' +
+        avatarHtml(92) +
+        '<div><div class="pf-id"><b' +
+        (p.user.length > 8 ? ' class="' + (p.user.length > 11 ? "s" : "m") + '"' : "") + // a long one gets smaller, so it still stands beside the buttons
+        ">@" +
+        esc(p.user) +
+        "</b>" +
+        BLUE_CHECK +
+        "</div><h2>" +
+        esc(p.name) +
+        '</h2><div class="pf-st">' +
+        stat(finSessions().length, "Workouts", ' data-a="n4psPage" data-k="n4workouts" data-r="Y"') +
+        stat(exerciseHistory().streak, "Streak", ' data-a="n4psPage" data-k="n4goal"') +
+        stat(newestRecords().length, "Records", ' data-a="n4psGo" data-v="rec"') +
+        "</div></div></div>" +
+        (bio ? '<p class="pf-bio">' + esc(bio) + "</p>" : "") +
+        yearPart()
+      );
+    },
+  ],
+  years: ["Ten years", () => yearWall()],
+  glance: ["At a glance", () => profileGlance()],
+  me: [
+    "Edit profile",
+    () => {
+      const p = homeSettings().prof,
+        bio = profileBio(p),
+        f = (l, box, more) => '<label class="pf-in"><span>' + l + (more || "") + "</span>" + box + "</label>",
+        line = (k, v, more) => '<input data-pf="' + k + '" value="' + esc(v) + '" autocomplete="off" enterkeyhint="done" ' + more + ">";
+      return (
+        '<button class="pf-ph" data-a="pickAvatar">' +
+        avatarHtml(104) +
+        "<span>" +
+        (S.settings.avatar ? "Change photo" : "Add a photo") +
+        "</span></button>" +
+        f("Name", line("name", p.name, 'placeholder="Your name" maxlength="40"')) +
+        f("Username", "<i>@</i>" + line("user", p.user, 'maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false"')) +
+        f(
+          "Bio",
+          '<textarea data-pf="bio" rows="1" maxlength="' +
+            BIO_LONG +
+            '" enterkeyhint="done" placeholder="Something about you">' +
+            esc(bio) +
+            "</textarea>",
+          "<small>" + bio.length + " of " + BIO_LONG + "</small>"
+        )
+      );
+    },
+  ],
+  menu: [
+    "Settings",
     () => {
       const c = homeSettings(),
         H = exerciseHistory(),
-        ses = finSessions(),
         m = weightByDay(),
         lw = Object.keys(m)
           .filter(d => d <= TODAY)
           .sort()
           .pop(),
         wk = new Set(finishedWorkouts(sessionsOn(weekOf(0))).map(s => s.d)).size,
-        since = H.days[0],
         got = milestones().reduce((a, x) => a + x[2].got.length, 0);
-      const sub =
-        savedEmail() || (since ? "Lifting since " + MONTHS[+since.slice(5, 7) - 1] + " " + since.slice(0, 4) : "Tap to add your details");
       return (
-        '<div class="n4-sgp"><button class="n4-pame" data-a="n4psGo" data-v="me">' +
-        avatarHtml(56) +
-        '<span class="n4-st">' +
-        esc(c.prof.name) +
-        "<small>" +
-        esc(sub) +
-        "</small></span>" +
-        LINK_ARROW +
-        "</button></div>" +
-        settingsGroup(opensFromProfile("Settings", "", "n4set")) +
+        settingsGroup(opensProfileView("At a glance", "", "glance") + opensFromProfile("App settings", "", "n4set")) +
         settingsGroup(
-          opensFromProfile("Workouts", settingNumber(ses.length), "n4workouts", "Y") +
+          opensFromProfile("Workouts", settingNumber(finSessions().length), "n4workouts", "Y") +
             opensFromProfile("Sets", settingNumber(H.sets), "n4sets", "Y") +
             opensProfileView("Personal records", settingNumber(newestRecords().length), "rec") +
             opensProfileView("Milestones", settingNumber(got), "mile"),
@@ -136,35 +184,6 @@ const PROFILE_VIEWS = {
         settingsGroup(
           settingsRow("Share my training", "", "n4share", { blue: true }) +
             settingsRow("Save a backup file", "", "exportFile", { blue: true })
-        )
-      );
-    },
-  ],
-  me: [
-    "Your details",
-    () => {
-      const p = homeSettings().prof;
-      const f = (l, k, v, more) =>
-        '<label class="n4-sr n4-pfl"><span>' + l + '</span><input data-pf="' + k + '" value="' + esc(v) + '" ' + more + "></label>";
-      return (
-        '<button class="n4-paph" data-a="pickAvatar">' +
-        avatarHtml(104) +
-        "<span>" +
-        (S.settings.avatar ? "Change photo" : "Add a photo") +
-        "</span></button>" +
-        settingsGroup(
-          f("Name", "name", p.name, 'placeholder="Your name" autocomplete="off" maxlength="40"') +
-            f("Goal", "goal", p.goal, 'placeholder="What you train for" autocomplete="off" maxlength="60"')
-        ) +
-        settingsGroup(
-          f(
-            "Email",
-            "mail",
-            savedEmail(),
-            'type="email" inputmode="email" placeholder="Add" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"'
-          ),
-          "",
-          "Shown under your name. It stays on this iPhone and is never in a backup."
         )
       );
     },
@@ -264,28 +283,54 @@ function drawProfile(dir) {
   const v = profileViews[profileViews.length - 1],
     inn = $(".n4-psin", root),
     P = PROFILE_VIEWS[v];
+  const sheet = $(".n4-pssheet", root),
+    button = (act, icon, name) => '<button class="n4-circ" data-a="' + act + '" aria-label="' + name + '">' + icon + "</button>";
+  sheet.classList.toggle("pf", PROFILE_LIGHT.includes(v));
+  sheet.classList.toggle("top", v === "root");
   $(".n4-psh", root).innerHTML =
-    profileViews.length > 1
-      ? '<button class="n4-circ" data-a="n4psBack" aria-label="Back">' + BACK_ICON + "</button><b>" + P[0] + "</b><span></span>"
-      : '<button class="n4-circ" data-a="n4psClose" aria-label="Close">' +
-        sampleExerciseMuscles +
-        "</button><b>" +
-        P[0] +
-        "</b><span></span>";
+    v === "root"
+      ? '<button class="pf-grab" data-a="pfGrab" aria-label="Make bigger or smaller"></button>'
+      : v === "me"
+        ? button("pfDrop", sampleExerciseMuscles, "Close without saving") +
+          "<b>" +
+          P[0] +
+          '</b><button class="pf-done" data-a="n4psBack">Done</button>'
+        : (profileViews.length > 1 ? button("n4psBack", BACK_ICON, "Back") : button("n4psClose", sampleExerciseMuscles, "Close")) +
+          "<b>" +
+          P[0] +
+          "</b><span></span>";
+  if (v !== "root" && profileHalf) moveProfile(false);
   inn.innerHTML = '<div class="n4-psv" data-v="' + v + '">' + P[1]() + "</div>";
+  growBio();
   inn.scrollTop = 0;
   if (dir && inn.firstChild.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-    [inn.firstChild, $(".n4-psh b", root)].forEach((e, i) =>
-      e.animate(
-        [
-          { transform: "translateX(" + dir * (i ? 40 : 90) + "px)", opacity: 0 },
-          { transform: "none", opacity: 1 },
-        ],
-        { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" }
-      )
+    [inn.firstChild, $(".n4-psh b", root)].forEach(
+      (e, i) =>
+        e &&
+        e.animate(
+          [
+            { transform: "translateX(" + dir * (i ? 40 : 90) + "px)", opacity: 0 },
+            { transform: "none", opacity: 1 },
+          ],
+          { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" }
+        )
     );
 }
-function openProfile(views) {
+// where the sheet stands: half shows 60 % of the screen, so Home stays in view
+const halfPlace = sh => Math.max(0, sh.offsetHeight - Math.round(innerHeight * 0.6));
+function moveProfile(half) {
+  const root = $("#n4ps"),
+    sh = $(".n4-pssheet", root);
+  profileHalf = half;
+  root.classList.toggle("half", half);
+  sh.style.transition = "";
+  sh.style.transform = "translateY(" + (half ? halfPlace(sh) : 0) + "px)";
+}
+ACT.pfGrab = () => {
+  haptic();
+  moveProfile(!profileHalf);
+};
+function openProfile(views, half) {
   let root = $("#n4ps");
   if (!root) {
     root = document.createElement("div");
@@ -298,10 +343,9 @@ function openProfile(views) {
   }
   profileViews = Array.isArray(views) ? views : ["root"];
   profileToReturnTo = null;
+  profileHalf = !!half;
   drawProfile(0);
-  const sh = $(".n4-pssheet", root);
-  sh.style.transition = "";
-  sh.style.transform = "translateY(0)";
+  moveProfile(!!half);
   root.classList.add("on");
   haptic();
 }
@@ -312,57 +356,71 @@ function closeProfile() {
   const sh = $(".n4-pssheet", root);
   sh.style.transition = "";
   sh.style.transform = "translateY(110%)";
-  root.classList.remove("on");
+  root.classList.remove("on", "half");
   profileViews = null;
 }
 
-// what he typed is kept when he leaves the box, goes back or closes the sheet
+// What he typed is kept with Done, and when he pulls the sheet away. The cross leaves everything as it was
 function keepTypedProfile() {
-  const f = [...document.querySelectorAll("#n4ps [data-pf]")];
-  if (!f.length) return;
   const v = {};
-  f.forEach(i => {
-    v[i.dataset.pf] = i.value.trim();
+  $$("#n4ps [data-pf]").forEach(i => {
+    v[i.dataset.pf] = i.value.replace(/\s+/g, " ").trim();
   });
-  try {
-    v.mail ? localStorage.setItem(EMAIL_KEY, v.mail) : localStorage.removeItem(EMAIL_KEY);
-  } catch (_) {}
+  if (v.name == null) return;
   const p = homeSettings().prof,
-    name = v.name || p.name;
-  if (name !== p.name || v.goal !== p.goal) {
-    saveHomeSettings({ prof: Object.assign({}, p, { name, goal: v.goal }) });
-    if (!PAGE) render();
-  }
+    name = v.name || p.name,
+    user = v.user.toLowerCase().replace(/[^a-z0-9._]/g, "") || p.user;
+  if (name === p.name && user === p.user && v.bio === profileBio(p)) return;
+  saveHomeSettings({ prof: Object.assign({}, p, { name, user, bio: v.bio }) });
+  if (!PAGE) render();
 }
-document.addEventListener("change", e => {
-  if (e.target.matches && e.target.matches("#n4ps [data-pf]")) keepTypedProfile();
+ACT.pfDrop = () => {
+  if (!profileViews) return;
+  haptic();
+  profileViews.pop();
+  profileViews.length ? drawProfile(-1) : closeProfile();
+};
+// the bio box is as high as what stands in it
+function growBio() {
+  const t = $("#n4ps textarea");
+  if (!t) return;
+  t.style.height = "auto";
+  t.style.height = t.scrollHeight + "px";
+  $("small", t.parentNode).textContent = t.value.length + " of " + BIO_LONG;
+}
+document.addEventListener("input", e => {
+  if (e.target.matches && e.target.matches("#n4ps textarea")) growBio();
 });
 document.addEventListener("keydown", e => {
-  if (e.key === "Enter" && e.target.matches && e.target.matches("#n4ps [data-pf]")) e.target.blur();
+  if (e.key !== "Enter" || !e.target.matches || !e.target.matches("#n4ps [data-pf]")) return;
+  e.preventDefault();
+  e.target.blur();
 });
 
-// pull the sheet down by its top, or by its content when that is at the top, to close it
+// Pull the sheet by its top, or by its content when that is at the top. The profile stops at 60 % and full, everything else is full or gone
 function bindProfileDrag(root) {
   const sh = $(".n4-pssheet", root),
     inn = $(".n4-psin", sh);
   let y0 = null,
     x0 = 0,
+    from = 0,
     dy = 0,
     head = false,
-    t0 = 0,
+    last = [], // where the finger was just now, for its speed
     go = false;
   sh.addEventListener(
     "touchstart",
     e => {
       head = !!e.target.closest(".n4-psh");
-      if (e.target.closest("input") || (!head && inn.scrollTop > 0)) {
+      if (e.touches.length > 1 || e.target.closest("input, textarea") || (!head && !profileHalf && inn.scrollTop > 0)) {
         y0 = null;
         return;
       }
       y0 = e.touches[0].clientY;
       x0 = e.touches[0].clientX;
+      from = profileHalf ? halfPlace(sh) : 0;
       dy = 0;
-      t0 = Date.now();
+      last = [];
       go = false;
     },
     { passive: true }
@@ -371,17 +429,23 @@ function bindProfileDrag(root) {
     "touchmove",
     e => {
       if (y0 == null) return;
-      dy = e.touches[0].clientY - y0;
+      const t = e.touches[0],
+        side = Math.abs(t.clientX - x0);
+      dy = t.clientY - y0;
       if (!go) {
-        if ((dy < -3 && !head) || Math.abs(e.touches[0].clientX - x0) > Math.abs(dy) + 4) {
-          y0 = null;
-          return;
-        }
-        if (dy < 6) return;
+        if (healthGlide && !profileHalf && glideHolds(t)) return (y0 = null); // the finger reads the year
+        if ((dy < -3 && !head && !profileHalf) || side > Math.abs(dy) + 4) return (y0 = null);
+        if (Math.abs(dy) < 6 || (dy < 0 && !profileHalf)) return;
         go = true;
+        if (healthGlide) {
+          showHealthPoint(healthGlide.box, null);
+          healthGlide = null;
+        }
+        sh.style.transition = "none";
       }
-      sh.style.transition = "none";
-      sh.style.transform = "translateY(" + Math.max(0, dy) + "px)";
+      last.push([e.timeStamp, t.clientY]);
+      if (last.length > 5) last.shift();
+      sh.style.transform = "translateY(" + Math.max(0, from + dy) + "px)";
       if (e.cancelable) e.preventDefault();
     },
     { passive: false }
@@ -390,14 +454,26 @@ function bindProfileDrag(root) {
     if (y0 == null) return;
     y0 = null;
     if (!go) return;
-    sh.style.transition = "";
-    if (dy > 130 || (dy / Math.max(1, Date.now() - t0) > 0.8 && dy > 30)) closeProfile();
-    else sh.style.transform = "translateY(0)";
+    const a = last[0],
+      b = last[last.length - 1],
+      v = b[0] > a[0] ? (b[1] - a[1]) / (b[0] - a[0]) : 0; // pixels in a thousandth of a second, down is more than 0
+    if (profileHalf) {
+      if (dy < -70 || v < -0.4) moveProfile(false);
+      else if (dy > 110 || (v > 0.6 && dy > 24)) closeProfile();
+      else moveProfile(true);
+    } else if (profileViews[profileViews.length - 1] === "root") {
+      if (dy > halfPlace(sh) + 90) closeProfile();
+      else moveProfile(dy > 90 || (v > 0.5 && dy > 24));
+    } else if (dy > 130 || (v > 0.8 && dy > 30)) closeProfile();
+    else moveProfile(false);
   };
   sh.addEventListener("touchend", up);
   sh.addEventListener("touchcancel", up);
 }
-ACT.n4acct = () => openProfile();
+ACT.n4acct = () => {
+  profileYear = null;
+  openProfile(["root"], true);
+};
 ACT.n4psClose = () => closeProfile();
 ACT.n4psGo = el => {
   if (!profileViews) return;
@@ -458,9 +534,9 @@ ACT.pickAvatar = () => {
         URL.revokeObjectURL(u);
         addEvent("settings.upserted", { avatar: c.toDataURL("image/jpeg", 0.85) });
         haptic();
-        keepTypedProfile();
-        render();
-        drawProfile(0); // the Dashboard picture and the profile
+        render(); // the Dashboard picture
+        const pic = $("#n4ps .pf-ph"); // and the one above his name, what he typed stays in its boxes
+        if (pic) pic.innerHTML = avatarHtml(104) + "<span>Change photo</span>";
         toast("Photo updated");
       };
       im.onerror = () => {

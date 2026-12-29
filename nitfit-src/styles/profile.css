@@ -1,0 +1,510 @@
+/* The profile: settings/profile.js, its years (settings/profile-year.js) and At a glance (settings/profile-glance.js).
+   A dark page with one quiet light at the top left. Blue is for the days, violet for sets, pink for his weight, silver for time. */
+.n4.n4-pssheet {
+  --pf-work: var(--c-app); /* the number of Workouts on a year */
+  --pf-time: #c9ced9;
+}
+/* the light lies under the page and only its opacity moves, so going to a grey list and back costs nothing */
+.n4-pssheet::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(110% 340px at 22% 0, rgba(38, 92, 170, 0.32) 0, transparent 100%), #070709;
+  border-radius: inherit;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.26);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.n4-pssheet.pf::before {
+  opacity: 1;
+}
+.n4-pssheet > .n4-psin {
+  position: relative;
+}
+#n4ps.half .n4-psscrim {
+  opacity: 0.35;
+}
+#n4ps.half .n4-psin {
+  overflow: hidden;
+}
+/* the profile has no title: only the small bar to pull it by */
+.n4 .top > .n4-psh,
+.n4.top > .n4-psh {
+  display: block;
+  height: 22px;
+  padding: 0;
+}
+.n4 .pf-grab {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 22px;
+}
+.n4 .pf-grab::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 8px;
+  width: 36px;
+  height: 4px;
+  margin-left: -18px;
+  border-radius: 2px;
+  background: rgba(235, 235, 245, 0.24);
+}
+.n4.pf .n4-psv {
+  padding-top: 0;
+}
+.n4.pf .n4-psh .n4-circ {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ---------- who he is ---------- */
+.n4 .pf-bt {
+  position: absolute;
+  z-index: 2;
+  right: 16px;
+  top: 10px;
+  display: flex;
+  gap: 10px;
+}
+.n4 .pf-who {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin: 16px 20px 0;
+}
+.n4 .pf-who > .n4-pav {
+  flex: none;
+}
+.n4 .pf-who > div {
+  flex: 1;
+  min-width: 0;
+}
+.n4 .pf-id {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: calc(100% - 104px);
+}
+.n4 .pf-id b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 700 20px/25px var(--t);
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+.n4 .pf-id b.m {
+  font-size: 17px;
+}
+.n4 .pf-id b.s {
+  font-size: 14px;
+}
+.n4 .pf-ok {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: var(--c-app);
+}
+.n4 .pf-who h2 {
+  margin: 1px 0 0;
+  padding: 0;
+  max-width: calc(100% - 104px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 400 16px/21px var(--t);
+  color: rgba(235, 235, 245, 0.8);
+}
+.n4 .pf-st {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding-right: 6px;
+}
+.n4 .pf-st button {
+  text-align: left;
+}
+.n4 .pf-st b {
+  display: block;
+  font: 500 21px/25px var(--r);
+  color: #fff;
+}
+.n4 .pf-st span {
+  display: block;
+  font: 400 13px/16px var(--t);
+  color: var(--l2);
+}
+.n4 .pf-bio {
+  margin: 20px 20px 0;
+  font: 400 16px/22px var(--t);
+  color: #fff;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- one year ---------- */
+.n4 .pf-yr {
+  padding: 20px 20px 0;
+}
+.n4 .pf-step {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  margin: 0 -12px;
+}
+.n4 .pf-step button {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  color: #fff;
+}
+.n4 .pf-step svg {
+  width: 21px;
+  height: 21px;
+}
+.n4 .pf-step .r {
+  transform: scaleX(-1);
+}
+.n4 .pf-step .off {
+  opacity: 0.25;
+}
+.n4 .pf-step .pf-y {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font: 600 20px/26px var(--t);
+  font-variant-numeric: tabular-nums;
+}
+.n4 .pf-y svg {
+  width: 15px;
+  height: 15px;
+  color: var(--l2);
+}
+.n4 .pf-two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 16px;
+}
+.n4 .pf-f span {
+  display: block;
+  font: 400 15px/20px var(--t);
+  color: var(--l2);
+}
+.n4 .pf-f b {
+  display: block;
+  font: 500 34px/40px var(--r);
+}
+.n4 .pf-two.more {
+  row-gap: 20px;
+  margin-top: 20px;
+}
+.n4 .pf-f b.sets {
+  color: var(--c-sets);
+}
+.n4 .pf-f b.time {
+  color: var(--pf-time);
+}
+.n4 .pf-f b.kg {
+  color: var(--c-scale);
+}
+.n4 .pf-f b.app {
+  color: var(--c-app);
+}
+.n4 .pf-f b.work {
+  color: var(--pf-work);
+}
+@supports (-webkit-background-clip: text) {
+  .n4 .pf-f b.app,
+  .n4 .pf-f b.work {
+    color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+  .n4 .pf-f b.app {
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--c-app) 45%, #fff) 0%, var(--c-app) 100%);
+  }
+  .n4 .pf-f b.work {
+    background-image: linear-gradient(180deg, color-mix(in srgb, var(--pf-work) 45%, #fff) 0%, var(--pf-work) 100%);
+  }
+}
+.n4 .pf-f small {
+  margin-left: 2px;
+  font: 500 0.6em/1 var(--r);
+}
+.n4 .pf-gl {
+  position: relative;
+  margin-top: 20px;
+}
+.n4 .pf-gl svg {
+  display: block;
+  position: relative;
+  overflow: visible;
+}
+.n4 .pf-v {
+  position: absolute;
+  inset: 60px 0 26px;
+}
+.n4 .pf-v i {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 0.5px;
+  background: rgba(235, 235, 245, 0.16);
+}
+.n4 .pf-s {
+  position: relative;
+  margin-top: 30px;
+}
+.n4 .pf-s > span {
+  display: block;
+  font: 600 15px/20px var(--t);
+  color: #fff;
+}
+.n4 .pf-s > b {
+  display: block;
+  margin-bottom: 10px;
+  font: 500 24px/28px var(--r);
+  font-variant-numeric: tabular-nums;
+}
+.n4 .pf-s small {
+  margin-left: 1px;
+  font: 500 0.66em/1 var(--r);
+}
+.n4 .pf-s b.sets,
+.n4 .pf-n b.sets {
+  color: var(--c-sets);
+}
+.n4 .pf-s b.time {
+  color: var(--pf-time);
+}
+.n4 .pf-s b.kg,
+.n4 .pf-n b.kg,
+.n4 .pf-n b.kg small {
+  color: var(--c-scale);
+}
+.n4 .pf-mo {
+  position: relative;
+  height: 16px;
+  margin-top: 16px;
+}
+.n4 .pf-mo span {
+  position: absolute;
+  font: 500 12px/16px var(--t);
+  color: var(--l2);
+}
+
+/* ---------- the wall of ten years ---------- */
+.n4 .pf-wall {
+  display: grid;
+  gap: 1px;
+  margin: 8px 20px 0;
+}
+.n4 .pf-wall button {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  align-items: center;
+  padding: 10px 0;
+  text-align: left;
+}
+.n4 .pf-wall button:active {
+  opacity: 0.6;
+}
+.n4 .pf-wall b {
+  display: block;
+  font: 600 15px/19px var(--t);
+  color: #fff;
+}
+.n4 .pf-wall em {
+  display: block;
+  font: 500 14px/17px var(--r);
+  color: var(--c-app);
+}
+.n4 .pf-wall .no b {
+  color: var(--l3);
+}
+.n4 .pf-wall svg {
+  display: block;
+}
+
+/* ---------- the pencil ---------- */
+.n4.pf .n4-psh:has(.pf-done) {
+  grid-template-columns: 76px 1fr 76px;
+}
+.n4 .pf-done {
+  justify-self: end;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: var(--c-app);
+  font: 600 16px/20px var(--t);
+  color: #fff;
+}
+.n4 .pf-ph {
+  display: block;
+  margin: 14px auto 14px;
+  text-align: center;
+}
+.n4 .pf-ph .n4-pav {
+  margin: 0 auto;
+}
+.n4 .pf-ph > span:last-child {
+  display: block;
+  margin-top: 12px;
+  font: 500 16px/20px var(--t);
+  color: var(--c-app);
+}
+.n4 .pf-in {
+  display: block;
+  position: relative;
+  margin: 0 20px;
+  padding: 11px 0 12px;
+  border-bottom: 0.5px solid rgba(235, 235, 245, 0.17);
+}
+.n4 .pf-in span {
+  display: flex;
+  justify-content: space-between;
+  font: 400 13px/17px var(--t);
+  color: var(--l2);
+}
+.n4 .pf-in small {
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.n4 .pf-in i {
+  position: absolute;
+  left: 0;
+  bottom: 12px;
+  font: 400 18px/24px var(--t);
+  color: var(--l2);
+}
+.n4 .pf-in input,
+.n4 .pf-in textarea {
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  outline: 0;
+  resize: none;
+  overflow: hidden;
+  background: none;
+  font: 400 18px/24px var(--t);
+  color: #fff;
+  caret-color: var(--c-app);
+  -webkit-user-select: text;
+  user-select: text;
+}
+.n4 .pf-in i + input {
+  padding-left: 20px;
+}
+.n4 .pf-in ::placeholder {
+  color: var(--l3);
+}
+
+/* ---------- at a glance ---------- */
+.n4 .pf-cards {
+  display: grid;
+  gap: 12px;
+  margin: 6px 20px 0;
+}
+.n4 .pf-c {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 16px 18px 18px;
+  border-radius: 24px;
+  background: var(--grey-card);
+  overflow: hidden;
+  text-align: left;
+}
+.n4 .pf-c em {
+  display: block;
+  font: 600 17px/22px var(--t);
+  color: #fff;
+}
+.n4 .pf-day em {
+  font: 500 15px/20px var(--t);
+  color: var(--l2);
+}
+.n4 .pf-day h3 {
+  position: relative;
+  margin-top: 1px;
+  max-width: calc(100% - 96px);
+  font: 700 26px/32px var(--t);
+  letter-spacing: -0.015em;
+  color: #fff;
+}
+.n4 .pf-day img {
+  position: absolute;
+  right: -46px;
+  top: 14px;
+  height: 300px;
+  width: auto;
+}
+.n4 .pf-g2 {
+  position: relative;
+  display: grid;
+  grid-template-columns: 90px 112px;
+  gap: 12px 4px;
+  margin-top: 14px;
+}
+.n4 .pf-n span {
+  display: block;
+  font: 400 14px/18px var(--t);
+  color: var(--l2);
+}
+.n4 .pf-n b {
+  display: block;
+  font: 500 24px/29px var(--r);
+  color: #fff;
+  white-space: nowrap;
+}
+.n4 .pf-n small {
+  margin-left: 1px;
+  font: 500 0.64em/1 var(--r);
+  color: var(--l2);
+}
+.n4 .pf-h {
+  margin-top: 1px;
+  font: 500 36px/42px var(--r);
+  color: var(--c-sets);
+}
+.n4 .pf-h small {
+  margin-left: 4px;
+  font: 500 18px/1 var(--r);
+  color: var(--l2);
+}
+.n4 .pf-c > svg {
+  display: block;
+  margin-top: 14px;
+  overflow: visible;
+}
+.n4 .pf-g3 {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 18px;
+}
+.n4 .pf-t {
+  font: 500 12px var(--t);
+  fill: rgba(235, 235, 245, 0.6);
+}
+/* the smallest phones */
+@media (max-width: 350px) {
+  .n4 .pf-who > .n4-pav {
+    width: 64px !important;
+    height: 64px !important;
+    font-size: 26px !important;
+  }
+  .n4 .pf-who {
+    gap: 12px;
+  }
+  .n4 .pf-bt {
+    gap: 6px;
+  }
+  .n4 .pf-day img {
+    right: -84px;
+  }
+}
