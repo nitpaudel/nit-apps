@@ -24,7 +24,7 @@ SCRIPTS = [
     "home/page-shells.js", "home/demo-days.js", "home/graphs.js", "home/log-by-day.js", "home/page-lists.js", "home/dashboard.js",
     "home/more-cards.js", "home/page-colors.js", "home/score-page.js", "home/score-calendar.js", "home/steps-and-sleep.js",
     "home/weigh-in.js", "home/weigh-in-sky.js", "home/weather.js", "home/edit-mode.js", "home/card-list.js", "home/pause-and-goal.js",
-    "settings/profile.js", "settings/settings.js", "settings/body-details.js", "settings/fitbit.js",
+    "settings/profile-year.js", "settings/profile-glance.js", "settings/profile.js", "settings/settings.js", "settings/body-details.js", "settings/fitbit.js",
     "workout/plan.js", "workout/workout-tab.js", "workout/start-countdown.js", "workout/day-preview.js", "workout/exercise-screen.js",
     "workout/sets.js", "workout/targets.js", "workout/exercise-picker.js", "workout/warm-up.js", "workout/chips.js", "workout/strength.js",
     "workout/exercise-page.js", "workout/pause-screen.js", "workout/mini-player.js", "workout/history-stack.js", "workout/finish.js",
@@ -44,7 +44,7 @@ STYLES = [
         "colors", "base", "sheets", "number-pad", "tab-bar", "inside-pages", "graphs", "dashboard", "score-page", "weigh-in", "calendars",
         "settings", "targets", "workout-tab", "exercise-picker", "start-countdown", "exercise-screen", "chips", "history-stack",
         "exercise-page", "day-preview", "finish", "mini-player", "workout-page", "pause-screen", "glass", "trump-card", "weigh-in-sky", "more-cards", "card-list",
-        "edit-mode", "pause-and-goal", "health",
+        "edit-mode", "pause-and-goal", "health", "profile",
     )
 ]
 FONTS = [("NF Title", 800, "unbounded-800.woff2")]   # the title of the page that asks to open the app from its icon
