@@ -182,10 +182,17 @@ const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(lo
 // so a tap is never lost
 let glideTook = 0;
 window.addEventListener("pointerdown", () => (glideTook = 0), true);
-const clickFor = (b, e, p) =>
-  b.dispatchEvent(
-    new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: p.x, clientY: p.y })
-  );
+let ownClick = false; // a click sent from here, not by the phone
+const clickFor = (b, e, p) => {
+  ownClick = true;
+  try {
+    b.dispatchEvent(
+      new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: p.x, clientY: p.y })
+    );
+  } finally {
+    ownClick = false;
+  }
+};
 function addHapticLabels(root) {
   if (!root.querySelectorAll) return;
   const L = root.matches && root.matches("[data-a]") ? [root] : [];

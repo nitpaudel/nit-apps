@@ -2724,10 +2724,17 @@ const BUZZ = ".n4-tg,.sw,.sw8,.ck,[role=switch]";
 const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
 let glideTook = 0;
 window.addEventListener("pointerdown", () => (glideTook = 0), true);
-const clickFor = (b, e, p) =>
+let ownClick = false; // a click sent from here, not by the phone
+const clickFor = (b, e, p) => {
+ownClick = true;
+try {
 b.dispatchEvent(
 new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: p.x, clientY: p.y })
 );
+} finally {
+ownClick = false;
+}
+};
 function addHapticLabels(root) {
 if (!root.querySelectorAll) return;
 const L = root.matches && root.matches("[data-a]") ? [root] : [];
@@ -5869,7 +5876,7 @@ document.addEventListener("pointercancel", end);
 document.addEventListener(
 "click",
 e => {
-if (Date.now() < eat && e.isTrusted !== false) {
+if (Date.now() < eat && !ownClick && e.detail) {
 e.stopPropagation();
 e.preventDefault();
 }

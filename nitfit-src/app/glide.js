@@ -271,7 +271,7 @@ function placeThumb(box, on, still) {
   document.addEventListener(
     "click",
     e => {
-      if (Date.now() < eat && e.isTrusted !== false) {
+      if (Date.now() < eat && !ownClick && e.detail) {
         e.stopPropagation();
         e.preventDefault();
       }
