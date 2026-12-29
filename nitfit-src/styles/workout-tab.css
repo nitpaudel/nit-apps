@@ -58,12 +58,12 @@
   inset: 0;
   opacity: 0;
   transition: opacity 0.3s ease-out;
+  /* only above the cards. It used to run down both sides of them, and looked like a blurry strip there */
   background: radial-gradient(
-    closest-side,
+    34% 300px at 50% 60px,
     rgb(var(--day-light) / 0.2) 0%,
-    rgb(var(--day-light) / 0.17) 30%,
-    rgb(var(--day-light) / 0.09) 58%,
-    rgb(var(--day-light) / 0.03) 80%,
+    rgb(var(--day-light) / 0.13) 34%,
+    rgb(var(--day-light) / 0.05) 66%,
     transparent 100%
   );
 }
@@ -115,7 +115,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, transparent 49px, rgba(0, 0, 0, 0.16) 54px);
+  background: linear-gradient(180deg, transparent 47px, rgba(0, 0, 0, 0.26) 54px);
   transition: opacity 0.2s ease 0.24s;
   pointer-events: none;
 }

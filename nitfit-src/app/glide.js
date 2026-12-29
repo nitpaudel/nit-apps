@@ -34,7 +34,9 @@ function placeThumb(box, on, still) {
       .map(b => ({ b, r: b.getBoundingClientRect() }));
     G = { row: true, L, box, id: e.pointerId, x0: e.clientX, y0: e.clientY, over: null, far: false };
     G.over = overRow(e);
+    // ending the workout or deleting a set is never the end of a glide: the finger has to start on it
     if (G.over) G.over.classList.add("gon");
+    G.L = G.L.filter(({ b }) => b === G.over || !/^(finish|iwDelSet|iwDelDrop)$/.test(b.dataset.a));
   };
   // a finger is wide: a few points beside a button still count as that button
   const overRow = e => {
@@ -203,7 +205,7 @@ function placeThumb(box, on, still) {
       return;
     }
     const plain = e.target.closest(PLAIN_ROWS);
-    if (plain) startRow(plain, e);
+    if (plain && !e.target.closest(".pz-t")) startRow(plain, e);
   });
   document.addEventListener(
     "pointermove",

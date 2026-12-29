@@ -56,7 +56,7 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
       E("pauseScreenHtml()");await zz(600);const t=c(q(".pz-t"));ev("start",...t);for(const p of line(t,[t[0],t[1]+60],5)){ev("move",...p);await zz(16)}ev("end",t[0],t[1]+60);await zz(500);log("flicked down by the clock: "+(E("openSheetName")||"closed"));E("closeSheet()");
     }
     if(on("note")){
-      E('ACT.iwNoteSet({dataset:{i:"0"}})');await zz(30);log("note opens, card bottom "+q("#sheet").style.bottom+" height "+q("#sheet").style.height+", typing in "+d.activeElement.className);
+      E('ACT.iwNoteSet({dataset:{i:"0",k:"0"}})');await zz(30);log("note opens, card bottom "+q("#sheet").style.bottom+" height "+q("#sheet").style.height+", typing in "+d.activeElement.className);
       const vv=w.visualViewport;let H=844,O=0;Object.defineProperty(vv,"height",{get:()=>H,configurable:true});Object.defineProperty(vv,"offsetTop",{get:()=>O,configurable:true});
       await zz(250);H=447;vv.dispatchEvent(new w.Event("resize"));await zz(400);let r=q("#sheet").getBoundingClientRect();log("keyboard up: card from "+Math.round(r.top)+" to "+Math.round(r.bottom)+", typing in "+d.activeElement.id+", title seen "+(q(".nt15-h").getBoundingClientRect().top>r.top)+", words end "+Math.round(q(".nt-w").getBoundingClientRect().bottom));
       if(P.get("stop")=="note")return void(document.title="DONE");
@@ -73,6 +73,7 @@ const P=new URLSearchParams(location.search),o=document.getElementById("o"),zz=m
       if(P.get("stop")=="wheel")return void(document.title="DONE");
       E("ACT.trumpClose()");await zz(600);
     }
+    if(P.get("stop")=="mini"){E("PAGE&&ACT.minimize()");await zz(1500);E('TAB!="workout"&&ACT.tab(document.querySelector("#tabs [data-tab=workout]"))');await zz(1200);if(P.get("fold")){q("#main").scrollTop=230;E("foldTabBar(true)");await zz(900)}return void(document.title="DONE")}
     if(on("tabs")){
       E("ACT.minimize()");await zz(1500);const B=qa("#tabs .tcap > button").map(c);log("mini bar: "+!q("#mini").hidden+", tab "+E("TAB"));await tap(...B[1]);await zz(900);log("tap on the second tab: "+E("TAB"));await tap(...B[0]);await zz(900);log("tap on the first: "+E("TAB"));reset();await path([...line(B[0],B[0],14),...line(B[0],B[2],24)]);ev("end",...B[2]);await zz(900);log("slid to the third: "+E("TAB")+", ticks "+ticks);
     }

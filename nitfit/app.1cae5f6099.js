@@ -5776,6 +5776,7 @@ const L = $$("button", box)
 G = { row: true, L, box, id: e.pointerId, x0: e.clientX, y0: e.clientY, over: null, far: false };
 G.over = overRow(e);
 if (G.over) G.over.classList.add("gon");
+G.L = G.L.filter(({ b }) => b === G.over || !/^(finish|iwDelSet|iwDelDrop)$/.test(b.dataset.a));
 };
 const overRow = e => {
 let best = null,
@@ -5936,7 +5937,7 @@ G = { wait, id };
 return;
 }
 const plain = e.target.closest(PLAIN_ROWS);
-if (plain) startRow(plain, e);
+if (plain && !e.target.closest(".pz-t")) startRow(plain, e);
 });
 document.addEventListener(
 "pointermove",
@@ -22042,7 +22043,8 @@ num("Sets", D.sets, "") +
 num("Exercises", list.length, "") +
 "</div>" +
 (just ? newBestsHtml(D.prs) : "") +
-'<h2 class="wl-h2">Exercises</h2><div class="wl-l">';
+(list.length ? '<h2 class="wl-h2">Exercises</h2>' : "") +
+'<div class="wl-l">';
 list.forEach(x => {
 const L = by[x.id].sort((a, b) => a.idx - b.idx),
 e = getEx(x.id) || {};
