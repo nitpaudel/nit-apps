@@ -2,3 +2,137 @@
 .w23-end {
   height: calc(var(--sab) + 44px);
 }
+
+/* The first screen when a workout ends: the body in fine lines, the names of the muscles, the workout under it. Drawn by workout/finish-body.js.
+   A little of what comes next looks out at the bottom, so he sees that the page goes on */
+.fb-1 {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: calc(100vh - 40px);
+  min-height: 600px;
+  margin: 0 -16px;
+  padding: 0 20px 24px;
+  background: radial-gradient(
+    104% 62% at 50% 36%,
+    color-mix(in srgb, var(--trump-c) 84%, var(--trump-b)),
+    color-mix(in srgb, var(--trump-c) 46%, #000) 54%,
+    color-mix(in srgb, var(--trump-c) 10%, #000) 88%,
+    #000
+  );
+}
+/* yellow is far lighter than the others and turns brown, so it goes darker */
+[data-work="legs"] .fb-1 {
+  background: radial-gradient(104% 62% at 50% 36%, #4b2503, #241001 54%, #080300 88%, #000);
+}
+.fb-1::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 58%, rgba(0, 0, 0, 0.86) 77%, #000 87%);
+  pointer-events: none;
+}
+.fb-st {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.fb-st canvas,
+.fb-l {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition:
+    opacity 0.3s ease,
+    transform 0.17s ease-in;
+}
+.fb-st.on canvas,
+.fb-st.on .fb-l {
+  opacity: 1;
+}
+.fb-st.on .fb-l {
+  transition-delay: 0.12s, 0s;
+}
+.fb-st.turn canvas {
+  transform: scaleX(0.04);
+}
+.fb-st.turn .fb-l {
+  opacity: 0;
+  transition: opacity 0.1s;
+}
+.fb-l svg {
+  position: absolute;
+  inset: 0;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 0.8;
+}
+.fb-l p {
+  position: absolute;
+  margin: 0;
+  font: 400 14px/18px var(--sans);
+  color: rgba(255, 255, 255, 0.68);
+  white-space: nowrap;
+}
+.fb-l p.r {
+  text-align: right;
+}
+.fb-l b {
+  display: block;
+  font: 600 18px/22px var(--sans);
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+.wl-hd.fb-hd {
+  margin: 0;
+  text-align: left;
+}
+.fb-hd h1 {
+  font: 700 34px/40px var(--sans);
+  letter-spacing: -0.02em;
+}
+.fb-hd h1.lg {
+  font-size: 27px;
+  line-height: 33px;
+}
+.fb-d {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 32px;
+  font: 400 15px/20px var(--sans);
+  color: rgba(255, 255, 255, 0.62);
+}
+.wl-hd.fb-hd .fb-d span {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+.fb-t {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  height: 32px;
+  margin-right: -4px;
+  padding: 0 13px 0 10px;
+  border-radius: 16px;
+  font: 500 14px/18px var(--sans);
+  color: #fff;
+  background: rgba(255, 255, 255, 0.09);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.18),
+    inset 1px 1px 1px -0.8px rgba(255, 255, 255, 0.5);
+}
+.fb-t svg {
+  width: 17px;
+  height: 17px;
+}
