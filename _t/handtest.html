@@ -1,0 +1,24 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="background:#222;color:#ff0;font:15px monospace"><pre id=o></pre>
+<script>
+// Side branch only: a finger on the ruler, taps on the cards, the whole hold, all in the example log
+const zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n");
+(async()=>{try{const f=document.createElement("iframe");f.style.cssText="border:0;width:390px;height:844px;position:fixed;right:0;top:0";f.src="../nitfit/index.html?dev&demo=1&tsec=6";document.body.append(f);await new Promise(r=>f.onload=r);const w=f.contentWindow,E=s=>w.eval(s),d=w.document;
+ w.addEventListener("error",e=>log("ERR "+e.message));w.addEventListener("unhandledrejection",e=>log("REJ "+(e.reason&&e.reason.stack||e.reason)));
+ for(let i=0;i<400&&!d.querySelector("#main .n4");i++)await zz(100);await zz(300);
+ E("Object.values(S.sessions).forEach(s=>s.items.forEach(it=>delete it.trump))");E('ACT.start({dataset:{day:"chestA"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(500);
+ E("openTrumpPage()");for(let i=0;i<300&&!E("!!(trumpPage.hand&&trumpPage.sides)");i++)await zz(50);await zz(1500);
+ const st=()=>E("[trumpPage.pick,trumpPage.minutes,trumpPage.own,trumpPage.sides.join('/'),document.querySelector('.trp-fit').textContent].join(' | ')");
+ log("start: "+st());
+ const ev=(el,t,x,y)=>el.dispatchEvent(new w.PointerEvent(t,{bubbles:true,cancelable:true,pointerId:5,clientX:x,clientY:y}));
+ const r=d.querySelector(".trp-rul"),b=r.getBoundingClientRect(),y=b.top+60;
+ ev(r,"pointerdown",200,y);let worst=0;for(let i=1;i<=22;i++){ev(r,"pointermove",200-i*5,y);const t=performance.now();await new Promise(q=>w.requestAnimationFrame(q));worst=Math.max(worst,performance.now()-t)}await zz(160);ev(r,"pointerup",90,y);await zz(900);
+ log("ruler moved 110 to the left: "+st()+" | slowest picture "+worst.toFixed()+" ms");
+ const s=d.querySelector(".trp-stage"),v=JSON.parse(E("JSON.stringify([trumpPage.view.cardH,trumpPage.view.cardY*trumpPage.view.H])"));
+ const tap=async(x,yy)=>{ev(s,"pointerdown",x,yy);await zz(60);ev(s,"pointerup",x,yy);await zz(900)};
+ await tap(25,v[1]+40);log("tap on the left card: "+st());await tap(365,v[1]+40);log("tap on the right card: "+st());await tap(195,v[1]);log("tap on the front card, it turns: "+st()+" | "+E("trumpPage.turn.want[0].toFixed(1)"));
+ let t=performance.now();for(let m=10;m<=90;m++)E("Object.keys(trumpCasts).forEach(k=>k!='key'&&delete trumpCasts[k]);trumpCastOf(trumpPage.s,"+m+")");log("one plan: "+((performance.now()-t)/81).toFixed(1)+" ms");
+ t=performance.now();E("for(let i=0;i<10;i++)paintTrumpStill(trumpPage,'30')");log("one still card: "+((performance.now()-t)/10).toFixed(1)+" ms");
+ const h=d.querySelector(".trp-hold"),want=st();ev(h,"pointerdown",195,740);await zz(2000);w.dispatchEvent(new w.PointerEvent("pointerup"));await zz(2600);log("let go early: "+E("trumpPage.state")+" | "+st()+" | card on: "+E("trumpOn(activeSession())"));
+ ev(h,"pointerdown",195,740);await zz(8500);w.dispatchEvent(new w.PointerEvent("pointerup"));await zz(5000);log("held to the end: page gone "+E("!trumpPage")+", card on "+E("trumpOn(activeSession())")+", minutes "+E("trumpMinutes(activeSession())")+", exercises "+E("activeSession().items.length"));
+}catch(e){log("ERR "+e.stack)}document.title="DONE"})();
+</script>
