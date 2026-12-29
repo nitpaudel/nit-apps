@@ -7,6 +7,7 @@ let hapticSwitch = null,
 function haptic() {
   if (!setOn("vibe", true)) return;
   try {
+    if (glideTick()) return; // a finger is gliding over a row of buttons (app/glide-haptics.js)
     if (navigator.vibrate) return navigator.vibrate(8);
     if (Date.now() - lastHapticTap < 250) return; // his tap has just played one
     // the iPhone has no vibrate: flipping a hidden switch gives the same small tap
@@ -111,6 +112,35 @@ function beep() {
   } catch (_) {}
 }
 
+// the small tock of a wheel, one for every number it passes. Made once, then only played
+let tockSound = null;
+function wheelTock() {
+  try {
+    ensureAudio();
+    const vol = S.settings.vol == null ? 1 : S.settings.vol;
+    if (!audioContext || !vol) return;
+    if (!tockSound || tockSound.sampleRate !== audioContext.sampleRate) {
+      const rate = audioContext.sampleRate,
+        n = Math.round(rate * 0.022);
+      tockSound = audioContext.createBuffer(1, n, rate);
+      const d = tockSound.getChannelData(0);
+      for (let i = 0; i < n; i++) {
+        const t = i / rate;
+        d[i] =
+          Math.min(1, t * 9000) *
+          (Math.sin(t * 6.2832 * 2350) * Math.exp(-t * 420) + 0.5 * Math.sin(t * 6.2832 * 1180) * Math.exp(-t * 300)) *
+          0.5;
+      }
+    }
+    const src = audioContext.createBufferSource(),
+      g = audioContext.createGain();
+    src.buffer = tockSound;
+    g.gain.value = 0.34 * vol;
+    src.connect(g).connect(audioContext.destination);
+    src.start();
+  } catch (_) {}
+}
+
 // the countdown sounds like Apple Fitness: a short beep on 3, 2 and 1, then a higher, longer one at Go.
 // It follows the volume set in the workout settings and plays alongside music.
 function countdownTone(go) {
@@ -145,11 +175,15 @@ function countdownTone(go) {
 // How a tap runs: the finger hits the label; we hold that click back, the iPhone flips the switch in it (that plays the tap), and right after
 // that the button gets its normal click. So the button works in any case, also where nothing can be felt.
 // Off with Settings, Vibration (html.hpoff: the labels are out of the way). Only on phones that know the switch.
-const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
+const clickFor = (b, e, p) =>
+  b.dispatchEvent(
+    new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: p.x, clientY: p.y })
+  );
 function addHapticLabels(root) {
   if (!root.querySelectorAll) return;
   const L = root.matches && root.matches("[data-a]") ? [root] : [];
   root.querySelectorAll("[data-a]").forEach(e => L.push(e));
+  addGlideSwitches(root);
   L.forEach(e => {
     const t = e.tagName;
     if (
@@ -209,6 +243,16 @@ if (hapticsWork) {
     e => {
       const t = e.target;
       if (!t || !t.closest) return;
+      if (t.closest(".gbz")) {
+        // a tap on a row of buttons: the iPhone has ticked, now the button under the finger gets its click
+        e.stopImmediatePropagation();
+        t.checked = false;
+        lastHapticTap = Date.now();
+        const p = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : glidePoint,
+          b = Date.now() - glideTook > 400 && underFinger(p.x, p.y);
+        if (b && t.closest(".gbh").contains(b)) setTimeout(() => b.isConnected && clickFor(b, e, p), 0);
+        return;
+      }
       if (t.tagName === "INPUT" && t.parentNode && /^hp0?$/.test(t.parentNode.className)) {
         e.stopImmediatePropagation();
         return;
@@ -247,21 +291,7 @@ if (hapticsWork) {
           b = q;
         }
       }
-      setTimeout(() => {
-        if (b.isConnected)
-          b.dispatchEvent(
-            new MouseEvent("click", {
-              bubbles: true,
-              cancelable: true,
-              view: window,
-              detail: e.detail || 1,
-              clientX: e.clientX,
-              clientY: e.clientY,
-              screenX: e.screenX,
-              screenY: e.screenY,
-            })
-          );
-      }, 0);
+      setTimeout(() => b.isConnected && clickFor(b, e, { x: e.clientX, y: e.clientY }), 0);
     },
     true
   );

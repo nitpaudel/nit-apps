@@ -5,6 +5,7 @@
   position: relative;
   overflow-x: clip; /* only to the sides: the light goes on above the page */
   min-height: 100%;
+  background: #000;
 }
 .w7x .press {
   transition: transform 0.15s ease-out;
@@ -43,14 +44,13 @@
   gap: 10px;
 }
 
-/* the light at the top, one per day color. It ends where the cards begin, so both sides next to the cards are plain black. A live blur made the
-   phone work hard */
+/* The light at the top, one per day color. It ends where the cards begin, so both sides next to them are plain black */
 .w7-amb {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
-  height: 100px;
+  height: calc(100px + var(--sat0));
   pointer-events: none;
   z-index: 0;
 }
@@ -59,33 +59,69 @@
   inset: 0;
   opacity: 0;
   transition: opacity 0.3s ease-out;
+  --top-light: linear-gradient(
+    90deg,
+    rgb(var(--day-light) / 0.1),
+    rgb(var(--day-light) / 0.17) 26%,
+    rgb(var(--day-light) / 0.2) 50%,
+    rgb(var(--day-light) / 0.17) 74%,
+    rgb(var(--day-light) / 0.1)
+  );
 }
-/* on the page (after) it fades out downwards. Above the page (before), for when he pulls it down, it goes on as it is: no edge between them */
-.w7-amb i.on::before,
-.w7-amb i.on::after {
+.w7-amb i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--top-light);
+  -webkit-mask-image: linear-gradient(#000, rgb(0 0 0 / 0.86) 18%, rgb(0 0 0 / 0.5) 48%, rgb(0 0 0 / 0.16) 78%, transparent);
+  mask-image: linear-gradient(#000, rgb(0 0 0 / 0.86) 18%, rgb(0 0 0 / 0.5) 48%, rgb(0 0 0 / 0.16) 78%, transparent);
+}
+/* The same light goes on above the page, as on Summary (styles/health.css): however far he pulls it down there is no edge. Its rows are all the
+   first row of the light below, so ten points, drawn a hundred times as high, are enough */
+.w7-amb i::before {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
-  top: 0;
-  height: calc(100px + var(--sat0));
-  background: linear-gradient(
-    90deg,
-    rgb(var(--day-light) / 0.14),
-    rgb(var(--day-light) / 0.2) 25%,
-    rgb(var(--day-light) / 0.23) 50%,
-    rgb(var(--day-light) / 0.2) 75%,
-    rgb(var(--day-light) / 0.14)
-  );
-}
-.w7-amb i.on::after {
-  -webkit-mask: linear-gradient(#000, rgb(0 0 0 / 0.86) 18%, rgb(0 0 0 / 0.5) 48%, rgb(0 0 0 / 0.16) 78%, transparent);
-  mask: linear-gradient(#000, rgb(0 0 0 / 0.86) 18%, rgb(0 0 0 / 0.5) 48%, rgb(0 0 0 / 0.16) 78%, transparent);
-}
-.w7-amb i.on::before {
-  top: -920px;
-  height: 920px;
+  top: -1000px;
+  height: 10px;
+  transform: scaleY(100);
+  transform-origin: 0 0;
   will-change: transform; /* a layer of its own, or a phone may leave out what stands above a page */
+  background: var(--top-light), #000;
+}
+/* and behind the page too, for a phone that draws nothing above one. Once he has scrolled there is only black behind it */
+@property --tab-light {
+  syntax: "*";
+  inherits: false; /* only the page's own background needs it */
+}
+[data-light="back"] {
+  --tab-light: 98 86 255;
+}
+[data-light="chest"] {
+  --tab-light: 232 40 96;
+}
+[data-light="legs"] {
+  --tab-light: 240 176 30;
+}
+[data-light="rest"] {
+  --tab-light: 150 156 172;
+}
+:is(#main, .tpane)[data-tab="workout"] {
+  background:
+    linear-gradient(
+        90deg,
+        rgb(var(--tab-light) / 0.1),
+        rgb(var(--tab-light) / 0.17) 26%,
+        rgb(var(--tab-light) / 0.2) 50%,
+        rgb(var(--tab-light) / 0.17) 74%,
+        rgb(var(--tab-light) / 0.1)
+      )
+      0 0 / 100% 60% no-repeat,
+    #000;
+}
+:is(#main, .tpane)[data-tab="workout"].scrolled {
+  background: #000;
 }
 .w7-amb i.on {
   opacity: 1;
@@ -135,7 +171,7 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  background: linear-gradient(180deg, transparent 49px, rgba(0, 0, 0, 0.16) 54px);
+  background: linear-gradient(180deg, transparent 47px, rgba(0, 0, 0, 0.26) 54px);
   transition: opacity 0.2s ease 0.24s;
   pointer-events: none;
 }
@@ -491,10 +527,7 @@ img.w7-art.w7-artl {
   display: flex;
   align-items: center;
   gap: 9px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.13) 46%, rgba(255, 255, 255, 0.2));
-  box-shadow:
-    var(--glass-rim),
-    inset 0 -7px 12px -8px rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.17); /* calm: one flat tint, no shine and no bright rim */
 }
 .w7-go svg {
   width: 15px;

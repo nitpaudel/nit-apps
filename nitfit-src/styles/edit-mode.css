@@ -514,6 +514,37 @@ body.e6over #main {
   pointer-events: none;
 }
 
+/* the wide see-through switch over a row of buttons (app/glide-haptics.js) */
+:where(.gbh) {
+  position: relative;
+}
+.gbz {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: hidden;
+  contain: strict;
+  opacity: 0;
+  border-radius: inherit;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.gbz input {
+  -webkit-appearance: none;
+  appearance: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.hpoff .gbz,
 .hpoff .hp {
   display: none !important;
 }

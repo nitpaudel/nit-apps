@@ -121,7 +121,7 @@ body.hasmini #mini .mb svg {
   height: 16px;
 }
 body.hasmini.tsmall:not(.pageon) #mini .m19-t,
-body.hasmini.tsmall:not(.pageon) #mini .m19-t svg {
+body.hasmini.tsmall:not(.pageon) #mini .m19-t > svg {
   width: 40px !important;
   height: 40px !important;
 }
@@ -218,7 +218,7 @@ body:not(.tsmall) #fold .fb {
   position: relative;
   flex: none;
 }
-.m19-t svg {
+.m19-t > svg {
   position: absolute;
   inset: 0;
   transform: rotate(-90deg);
@@ -236,7 +236,7 @@ body:not(.tsmall) #fold .fb {
   transition: stroke-dashoffset 0.6s cubic-bezier(0.25, 0.46, 0.2, 1);
 }
 .m19-t,
-.m19-t svg {
+.m19-t > svg {
   width: 40px !important;
   height: 40px !important;
 }

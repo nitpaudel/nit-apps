@@ -415,6 +415,16 @@ function shiftDropsUp(s, i, k) {
     true
   );
 })();
+const setsCardHeight = () => ($("#page .iw-list") || {}).offsetHeight || 0;
+// a set less: the card closes up softly around the ones that are left
+function shrinkSetsCard(from) {
+  const l = $("#page .iw-list"),
+    to = l ? l.offsetHeight : 0;
+  if (!to || !from || from <= to || reducedMotion()) return;
+  l.style.overflow = "hidden";
+  l.animate([{ height: from + "px" }, { height: to + "px" }], { duration: 300, easing: APPLE_EASE }).onfinish = () =>
+    (l.style.overflow = "");
+}
 ACT.iwDelSet = el => {
   const s = activeSession();
   if (!s) return;
@@ -451,7 +461,9 @@ ACT.iwDelSet = el => {
       items[i].n -= 1;
     });
   haptic();
+  const tall = setsCardHeight();
   renderPage(true);
+  shrinkSetsCard(tall);
   toast("Set deleted");
 };
 

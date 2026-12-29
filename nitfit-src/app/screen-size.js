@@ -134,30 +134,68 @@ document.addEventListener("keydown", e => {
   foldTabBar(!document.body.classList.contains("tsmall"));
 });
 
-// the keyboard covers the bottom of the screen on iPhone: a half-height card rides up on top of it
-(() => {
-  const vv = window.visualViewport;
-  if (!vv) return;
-  const fit = () => {
-    const sh = $("#sheet");
-    if (!sh) return;
-    const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
-    const up = sh.classList.contains("mid") && kb > 80;
-    sh.classList.toggle("kbup", up);
-    sh.style.bottom = up ? kb + "px" : "";
-    // the card is 75% tall now, so with the keyboard up it shrinks to fit the space above it
-    // the top edge stays on the same line as when it opened (75%); the card only loses what the keyboard covers
-    if (up) {
-      const h = Math.max(170, Math.min(innerHeight * 0.75 - kb, vv.height - 16)) + "px";
-      sh.style.setProperty("height", h, "important");
-      sh.style.setProperty("max-height", h, "important");
-      sh.__kb23 = 1;
-    } else if (sh.__kb23) {
-      sh.style.removeProperty("height");
-      sh.style.removeProperty("max-height");
-      sh.__kb23 = 0;
-    }
+// The keyboard covers the bottom of the screen on iPhone. A half-height card gets shorter and sits right on top of it, its top edge stays
+// where it was, so a quarter of the page behind is always in view. The iPhone itself pushes the whole app up when the place to type would
+// end under the keyboard: so the card is made short BEFORE the keyboard comes, and a push that happens anyway is taken back.
+let keyboardTall = 0, // as it was last time
+  keyboardDue = 0; // until when a keyboard is on its way
+const fitAboveKeyboard = () => {
+  const vv = window.visualViewport,
+    sh = $("#sheet");
+  if (!vv || !sh) return;
+  const real = innerHeight - vv.height,
+    mid = sh.classList.contains("mid");
+  if (real > 80) keyboardTall = real;
+  if (mid && real > 80 && (vv.offsetTop > 1 || window.scrollY > 1)) window.scrollTo(0, 0);
+  const kb = !mid ? 0 : real > 80 ? real : performance.now() < keyboardDue ? keyboardTall || Math.round(innerHeight * 0.47) : 0,
+    up = kb > 0;
+  sh.classList.toggle("kbup", up);
+  sh.style.bottom = up ? Math.max(0, kb - (real > 80 ? vv.offsetTop : 0)) + "px" : "";
+  if (up) {
+    const h = Math.max(170, Math.min(innerHeight * 0.75 - kb, innerHeight - kb - 16)) + "px";
+    sh.style.setProperty("height", h, "important");
+    sh.style.setProperty("max-height", h, "important");
+    sh.__kb23 = 1;
+  } else if (sh.__kb23) {
+    sh.style.removeProperty("height");
+    sh.style.removeProperty("max-height");
+    sh.__kb23 = 0;
+  }
+};
+function keyboardComes() {
+  if (!hapticsWork || !$("#sheet").classList.contains("mid")) return; // a computer has no keyboard on the screen
+  keyboardDue = performance.now() + 900;
+  fitAboveKeyboard();
+  [60, 250, 500, 950].forEach(t => setTimeout(fitAboveKeyboard, t));
+}
+// Opens the keyboard for a card that is still sliding up. The iPhone would run after the card and push the app away, so the
+// keyboard opens on an empty place at the top of the screen first, and the card's own text takes over once it stands still.
+function typeWhenUp(t) {
+  const end = () => {
+    if (!t.isConnected) return;
+    t.focus({ preventScroll: true });
+    t.setSelectionRange(t.value.length, t.value.length);
   };
-  vv.addEventListener("resize", fit);
-  vv.addEventListener("scroll", fit);
-})();
+  keyboardComes();
+  if (!hapticsWork) return end();
+  const early = document.createElement("textarea");
+  early.className = "kbearly";
+  early.setAttribute("aria-hidden", "true");
+  document.body.appendChild(early);
+  early.focus({ preventScroll: true });
+  setTimeout(() => {
+    if (early.value && t.isConnected) {
+      t.value += early.value; // he typed faster than the card came up
+      t.dispatchEvent(new Event("input"));
+    }
+    if (document.activeElement === early) end();
+    early.remove();
+  }, 420);
+}
+if (window.visualViewport) {
+  visualViewport.addEventListener("resize", fitAboveKeyboard);
+  visualViewport.addEventListener("scroll", fitAboveKeyboard);
+  document.addEventListener("focusin", e => {
+    if (e.target.closest("#sheet.mid") && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== "checkbox") keyboardComes();
+  });
+}

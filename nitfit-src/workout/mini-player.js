@@ -2,16 +2,46 @@
 
 // y0, v: where the finger let go and how fast it went
 ACT.minimize = (y0, v) => {
-  const close = () => {
+  const leave = () => {
     closeSheet();
     PAGE = null;
     pageStack = [];
     renderPage();
-    render();
   };
-  if (!(PAGE && PAGE.kind === "log") || reducedMotion()) return close();
-  shrinkToMini(close, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0);
+  if (!(PAGE && PAGE.kind === "log") || reducedMotion()) {
+    leave();
+    return render();
+  }
+  shrinkToMini(leave, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0);
 };
+
+// SPEED: the tab under a running workout is brought up to date while his finger is off the screen, so that pushing the workout down
+// never has to wait for it
+let underTimer = 0;
+function warmTabUnderWorkout() {
+  clearTimeout(underTimer);
+  if (!PAGE || PAGE.kind !== "log") return;
+  underTimer = setTimeout(warmTabUnderWorkout, 700);
+  if (document.hidden || Date.now() - lastTouch < 1300 || openSheetName || setPad || document.body.classList.contains("ringing")) return;
+  const m = $("#main");
+  if (m.__tab !== TAB || paneIsFresh(m) || (!isStandalone() && !/dev/.test(location.search))) return;
+  const y = m.scrollTop;
+  paneFill(m, TAB);
+  m.scrollTop = y;
+}
+// the tab when the workout has come down: as it stands if nothing changed, else drawn new
+function showTabAgain() {
+  if (PAGE) return;
+  const m = $("#main"),
+    y = m.scrollTop;
+  tabSwitching = paneIsFresh(m);
+  try {
+    render();
+  } finally {
+    tabSwitching = false;
+  }
+  $("#main").scrollTop = y;
+}
 
 // Apple Music style motion
 const APPLE_EASE = "cubic-bezier(.32,.72,0,1)";
@@ -20,8 +50,19 @@ function rectOf(el) {
   const r = el.getBoundingClientRect();
   return r.width ? r : null;
 }
+// where the small bar will stand, asked before it is there (the numbers are the ones in styles/mini-player.css)
 function miniPlayerBox() {
-  return rectOf($("#mini")) || { left: innerWidth / 2 - 140, width: 280, top: innerHeight - 150, height: 56 };
+  const small = document.body.classList.contains("tsmall"),
+    p = document.createElement("div");
+  p.style.cssText =
+    "position:fixed;visibility:hidden;contain:strict;" +
+    (small
+      ? "left:calc(50% - 96px);width:256px;height:56px;bottom:var(--tbB)"
+      : "left:calc(50% - 140px);width:280px;height:52px;bottom:calc(var(--tbB) + 70px)");
+  document.body.appendChild(p);
+  const r = p.getBoundingClientRect();
+  p.remove();
+  return r;
 }
 const reducedMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -115,73 +156,81 @@ let workoutFalling = 0;
 
 // close, like Apple Music: the whole page slides down off the screen, the app behind comes forward,
 // and the floating bar flies into the mini bar. The pull-down and the minimize button do the same thing.
-function shrinkToMini(close, y0, v) {
+// SPEED: the fall begins at once, in the same frame the finger lets go. Only then the app closes the page, and the tab behind is
+// drawn again (if it has to be) when everything stands still. It used to be the other way round, and that was the short stop he felt.
+function shrinkToMini(leave, y0, v) {
   const pg = $("#page"),
     M = $("#main"),
     F = $("#iwfix"),
-    Hh = innerHeight;
-  const mt = M ? M.style.transform || "scale(.93)" : "",
-    mo = M ? M.style.opacity || ".4" : "",
-    r0 = y0 > 0 ? pg.style.borderRadius || "38px" : "0px";
-  const Fc = F ? F.cloneNode(true) : null;
+    Hh = innerHeight,
+    ease = "cubic-bezier(.25,.75,.3,1)";
+  const mt = (M && M.style.transform) || "scale(.93)",
+    mo = (M && M.style.opacity) || ".4",
+    left = Math.max(80, Hh - y0),
+    dur = Math.round(Math.max(280, Math.min(480, v > 0.35 ? (left / v) * 1.3 : 330 + (150 * left) / Hh))),
+    R = miniPlayerBox(),
+    Fc = F ? F.cloneNode(true) : null;
   pg.classList.add("vup");
   workoutFalling = Date.now();
-  close();
-  pg.style.transform = "";
-  pg.style.borderRadius = "";
-  pg.style.transformOrigin = "";
+  // only moves and fades here: the iPhone runs those by itself, also while the app is busy
+  const a = pg.animate([{ transform: "translate3d(0," + y0.toFixed(1) + "px,0)" }, { transform: "translate3d(0," + (Hh + 30) + "px,0)" }], {
+    duration: dur,
+    easing: ease,
+    fill: "forwards",
+  });
+  pg.style.borderRadius = "38px";
   if (M) {
-    M.style.transform = "";
-    M.style.opacity = "";
-    M.style.transition = "";
-  }
-  const R = miniPlayerBox(),
-    left = Math.max(80, Hh - y0);
-  const dur = Math.round(Math.max(280, Math.min(480, v > 0.35 ? (left / v) * 1.3 : 330 + (150 * left) / Hh)));
-  const a = pg.animate(
-    [
-      { transform: "translate3d(0," + y0.toFixed(1) + "px,0)", borderRadius: r0 },
-      { borderRadius: "38px", offset: 0.2 },
-      { transform: "translate3d(0," + (Hh + 30) + "px,0)", borderRadius: "38px" },
-    ],
-    { duration: dur, easing: "cubic-bezier(.25,.75,.3,1)", fill: "forwards" }
-  );
-  a.onfinish = () => {
-    a.cancel();
-    workoutFalling = 0;
-    requestAnimationFrame(() => {
-      if (!PAGE || PAGE.kind !== "log") pg.classList.remove("vup");
-    });
-  };
-  if (M)
     M.animate(
       [
         { transform: mt, opacity: mo },
         { transform: "none", opacity: 1 },
       ],
-      { duration: dur, easing: "cubic-bezier(.25,.75,.3,1)" }
+      { duration: dur, easing: ease }
     );
+    M.style.transform = "";
+    M.style.opacity = "";
+    M.style.transition = "";
+  }
   if (Fc) {
     Fc.id = "iwfixg";
     Fc.style.pointerEvents = "none";
     Fc.style.zIndex = "46";
     document.body.appendChild(Fc);
+    F.style.visibility = "hidden";
     const fa = flyBar(Fc, R, true);
     if (fa) fa.onfinish = () => Fc.remove();
     else Fc.remove();
   }
-  const m = $("#mini");
-  if (m && !m.hidden)
-    m.animate(
-      [
-        { opacity: 0, transform: "translateY(10px)" },
-        { opacity: 0, transform: "translateY(10px)", offset: 0.35 },
-        { opacity: 1, transform: "none" },
-      ],
-      { duration: dur + 60, easing: "ease-out", fill: "backwards" }
-    );
-  const T = $("#tabs");
-  if (T && !T.hidden) T.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: Math.round(dur * 0.4), fill: "backwards" });
+  a.onfinish = () => {
+    pg.style.transform = "";
+    pg.style.borderRadius = "";
+    a.cancel();
+    workoutFalling = 0;
+    requestAnimationFrame(() => {
+      if (!PAGE || PAGE.kind !== "log") pg.classList.remove("vup");
+      requestAnimationFrame(showTabAgain);
+    });
+  };
+  // two frames later the fall is on its way
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      if (!PAGE || PAGE.kind !== "log") return;
+      leave();
+      pg.style.transform = "";
+      const m = $("#mini");
+      if (m && !m.hidden)
+        m.animate(
+          [
+            { opacity: 0, transform: "translateY(10px)" },
+            { opacity: 0, transform: "translateY(10px)", offset: 0.3 },
+            { opacity: 1, transform: "none" },
+          ],
+          { duration: dur + 30, easing: "ease-out", fill: "backwards" }
+        );
+      const T = $("#tabs");
+      if (T && !T.hidden) T.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: Math.round(dur * 0.35), fill: "backwards" });
+    })
+  );
 }
 
 // pull down anywhere on the workout when it is scrolled to the top: the page follows your finger one to one,

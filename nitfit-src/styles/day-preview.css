@@ -253,10 +253,7 @@
   border-radius: 27px;
   font: 600 17px var(--sans);
   color: #fff;
-  background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.03) 46%, rgba(255, 255, 255, 0.08)),
-    color-mix(in srgb, var(--day-end) 52%, var(--work)); /* solid under the shine: the row behind must not be read through it */
-  box-shadow: var(--glass-rim);
+  background: color-mix(in srgb, var(--day-end) 58%, var(--work)); /* solid: the row behind must not be read through it */
 }
 .dp-btn:active {
   transform: scale(0.98);

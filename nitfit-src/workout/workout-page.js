@@ -202,7 +202,8 @@ function workoutPageHtml(id, just) {
     num("Exercises", list.length, "") +
     "</div>" +
     (just ? newBestsHtml(D.prs) : "") +
-    '<h2 class="wl-h2">Exercises</h2><div class="wl-l">';
+    (list.length ? '<h2 class="wl-h2">Exercises</h2>' : "") +
+    '<div class="wl-l">';
   list.forEach(x => {
     const L = by[x.id].sort((a, b) => a.idx - b.idx),
       e = getEx(x.id) || {};

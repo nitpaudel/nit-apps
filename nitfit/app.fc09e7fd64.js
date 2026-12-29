@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.79";
+const APP_VERSION = "15.82";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -2568,11 +2568,146 @@ addEvent("session.edited", { sessionId: x.id, items: DAYS[x.dayKey].items.map(it
 );
 kvSet("plan3", Date.now());
 }
+const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
+const GLIDE_ROWS =
+'.gsw,.rsg,.n4-seg,#tabs .tcap,.iw-mn,#sheet[data-n="iwmenu"] .iw-mg,.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.trp-pick,.whl';
+const GLIDE_WAIT = 215; // the iPhone starts to follow a finger on a switch after 0.2 seconds
+const GLIDE_WIDE = 4000;
+let glideFinger = null, // the finger on a row now
+glideTook = 0, // when a glide has done the work itself: the click that follows is not a tap
+glidePoint = { x: 0, y: 0 }; // where the finger was last, for a click that brings no place
+function addGlideSwitches(root) {
+const L = root.matches && root.matches(GLIDE_ROWS) ? [root] : [];
+root.querySelectorAll(GLIDE_ROWS).forEach(e => L.push(e));
+L.forEach(e => {
+if (e.querySelector(":scope > .gbz")) return;
+const s = document.createElement("span");
+s.className = "gbz";
+s.setAttribute("aria-hidden", "true");
+s.innerHTML = '<input type="checkbox" switch tabindex="-1">';
+e.classList.add("gbh");
+e.appendChild(s);
+});
+}
+const glideTick = () => !!glideFinger && (glideFinger.want = true);
+const underFinger = (x, y) =>
+document
+.elementsFromPoint(x, y)
+.filter(e => !e.closest(".gbz,.hp"))
+.map(e => e.closest("[data-a]"))
+.find(Boolean) || null;
+function placeGlideSwitch(g) {
+const r = g.host.getBoundingClientRect(),
+k = r.width / g.host.offsetWidth || 1,
+x = (g.x - r.left) / k - (g.side ? 0.75 : 0.25) * GLIDE_WIDE;
+g.sw.style.cssText = "left:" + x.toFixed(1) + "px;top:0;width:" + GLIDE_WIDE + "px;height:8px";
+void g.sw.offsetWidth; // the iPhone reads the place while it handles this very touch
+}
+(() => {
+if (!hapticsWork) return;
+const mine = e => glideFinger && [...e.changedTouches].find(t => t.identifier === glideFinger.id);
+const opt = { capture: true, passive: true };
+window.addEventListener("pointerdown", e => (glidePoint = { x: e.clientX, y: e.clientY }), true);
+window.addEventListener("pointerup", e => (glidePoint = { x: e.clientX, y: e.clientY }), true);
+window.addEventListener(
+"touchstart",
+e => {
+stopCoast();
+const host = e.target.closest && e.target.closest(".gbz");
+if (!host || glideFinger || e.targetTouches.length !== 1) return;
+const t = e.changedTouches[0],
+sw = host.firstElementChild;
+sw.checked = false;
+glideFinger = { host, sw, id: t.identifier, t0: performance.now(), x: t.clientX, x0: t.clientX, y0: t.clientY, side: 0, want: false };
+glideFinger.page = pageBehind(host);
+placeGlideSwitch(glideFinger);
+},
+opt
+);
+window.addEventListener(
+"touchmove",
+e => {
+const g = glideFinger,
+t = g && mine(e);
+if (!t) return;
+g.x = t.clientX;
+g.y1 = t.clientY;
+if (Math.hypot(g.x - g.x0, g.y1 - g.y0) > 7) g.far = true;
+if (g.page && scrollByHand(g, t)) return;
+if (g.want && performance.now() - g.t0 > GLIDE_WAIT) {
+g.want = false;
+g.side = 1 - g.side;
+}
+placeGlideSwitch(g);
+},
+opt
+);
+const end = e => {
+const g = glideFinger;
+if (!g || !mine(e)) return;
+glideFinger = null;
+if (g.moved) coast(g);
+if (g.far || e.type === "touchcancel" || !underFinger(g.x, g.y0)) g.sw.style.display = "none";
+void g.sw.offsetWidth;
+setTimeout(() => (g.sw.style.cssText = ""), Math.max(0, g.t0 + GLIDE_WAIT + 60 - performance.now()));
+};
+window.addEventListener("touchend", end, opt);
+window.addEventListener("touchcancel", end, opt);
+function pageBehind(host) {
+for (let p = host.parentElement; p && p !== document.body; p = p.parentElement)
+if (p.scrollHeight > p.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(p).overflowY)) return p;
+return null;
+}
+function scrollByHand(g, t) {
+const dx = Math.abs(t.clientX - g.x0),
+dy = t.clientY - g.y0,
+now = performance.now();
+if (!g.moved) {
+if (g.flat || dx + Math.abs(dy) < 9) return false;
+g.flat = Math.abs(dy) < dx * 1.3 || now - g.t0 > 260; // a finger that rested first wants to glide
+if (g.flat) return false;
+g.moved = true;
+g.top = g.page.scrollTop + dy;
+g.speed = 0;
+glideTook = Date.now();
+g.host.dispatchEvent(
+new PointerEvent("pointercancel", { bubbles: true, pointerId: lastPointer, clientX: t.clientX, clientY: t.clientY })
+);
+}
+if (g.at) g.speed = g.speed * 0.4 + ((g.y - t.clientY) / Math.max(4, now - g.at)) * 0.6;
+g.at = now;
+g.y = t.clientY;
+glideTook = Date.now();
+g.page.scrollTop = g.top - dy;
+return true;
+}
+let lastPointer = 0,
+coasting = 0;
+window.addEventListener("pointerdown", e => (lastPointer = e.pointerId), true);
+function coast(g) {
+let v = performance.now() - g.at > 60 ? 0 : g.speed,
+y = g.page.scrollTop,
+at = performance.now();
+const step = now => {
+const dt = Math.min(40, now - at);
+at = now;
+y += v * dt;
+v *= Math.pow(0.998, dt); // the iPhone's own slowing down
+g.page.scrollTop = y;
+coasting = Math.abs(v) > 0.03 ? requestAnimationFrame(step) : 0;
+};
+if (Math.abs(v) > 0.03) coasting = requestAnimationFrame(step);
+}
+function stopCoast() {
+cancelAnimationFrame(coasting);
+}
+})();
 let hapticSwitch = null,
 lastHapticTap = 0;
 function haptic() {
 if (!setOn("vibe", true)) return;
 try {
+if (glideTick()) return; // a finger is gliding over a row of buttons (app/glide-haptics.js)
 if (navigator.vibrate) return navigator.vibrate(8);
 if (Date.now() - lastHapticTap < 250) return; // his tap has just played one
 if (!hapticSwitch) {
@@ -2667,6 +2802,33 @@ o.stop(now + dt + 0.6);
 });
 } catch (_) {}
 }
+let tockSound = null;
+function wheelTock() {
+try {
+ensureAudio();
+const vol = S.settings.vol == null ? 1 : S.settings.vol;
+if (!audioContext || !vol) return;
+if (!tockSound || tockSound.sampleRate !== audioContext.sampleRate) {
+const rate = audioContext.sampleRate,
+n = Math.round(rate * 0.022);
+tockSound = audioContext.createBuffer(1, n, rate);
+const d = tockSound.getChannelData(0);
+for (let i = 0; i < n; i++) {
+const t = i / rate;
+d[i] =
+Math.min(1, t * 9000) *
+(Math.sin(t * 6.2832 * 2350) * Math.exp(-t * 420) + 0.5 * Math.sin(t * 6.2832 * 1180) * Math.exp(-t * 300)) *
+0.5;
+}
+}
+const src = audioContext.createBufferSource(),
+g = audioContext.createGain();
+src.buffer = tockSound;
+g.gain.value = 0.34 * vol;
+src.connect(g).connect(audioContext.destination);
+src.start();
+} catch (_) {}
+}
 function countdownTone(go) {
 if (!setOn("cdBeep", true)) return;
 try {
@@ -2692,11 +2854,15 @@ o.stop(now + len + 0.02);
 });
 } catch (_) {}
 }
-const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
+const clickFor = (b, e, p) =>
+b.dispatchEvent(
+new MouseEvent("click", { bubbles: true, cancelable: true, view: window, detail: e.detail || 1, clientX: p.x, clientY: p.y })
+);
 function addHapticLabels(root) {
 if (!root.querySelectorAll) return;
 const L = root.matches && root.matches("[data-a]") ? [root] : [];
 root.querySelectorAll("[data-a]").forEach(e => L.push(e));
+addGlideSwitches(root);
 L.forEach(e => {
 const t = e.tagName;
 if (
@@ -2756,6 +2922,15 @@ window.addEventListener(
 e => {
 const t = e.target;
 if (!t || !t.closest) return;
+if (t.closest(".gbz")) {
+e.stopImmediatePropagation();
+t.checked = false;
+lastHapticTap = Date.now();
+const p = e.clientX || e.clientY ? { x: e.clientX, y: e.clientY } : glidePoint,
+b = Date.now() - glideTook > 400 && underFinger(p.x, p.y);
+if (b && t.closest(".gbh").contains(b)) setTimeout(() => b.isConnected && clickFor(b, e, p), 0);
+return;
+}
 if (t.tagName === "INPUT" && t.parentNode && /^hp0?$/.test(t.parentNode.className)) {
 e.stopImmediatePropagation();
 return;
@@ -2792,21 +2967,7 @@ if (!q) return;
 b = q;
 }
 }
-setTimeout(() => {
-if (b.isConnected)
-b.dispatchEvent(
-new MouseEvent("click", {
-bubbles: true,
-cancelable: true,
-view: window,
-detail: e.detail || 1,
-clientX: e.clientX,
-clientY: e.clientY,
-screenX: e.screenX,
-screenY: e.screenY,
-})
-);
-}, 0);
+setTimeout(() => b.isConnected && clickFor(b, e, { x: e.clientX, y: e.clientY }), 0);
 },
 true
 );
@@ -2881,13 +3042,16 @@ if (document.activeElement && document.activeElement.blur) document.activeElemen
 }
 (function sheetDrag() {
 let y0 = null,
-dy = 0;
+dy = 0,
+speed = 0,
+at = 0;
 document.addEventListener(
 "touchstart",
 e => {
-if (!e.target.closest(".grab,.shd") || !$("#sheet").classList.contains("on")) return;
+if (!e.target.closest(".grab,.shd,.pz-t") || !$("#sheet").classList.contains("on")) return;
 y0 = e.touches[0].clientY;
-dy = 0;
+dy = speed = 0;
+at = performance.now();
 $("#sheet").style.transition = "none";
 },
 { passive: true }
@@ -2896,7 +3060,11 @@ document.addEventListener(
 "touchmove",
 e => {
 if (y0 == null) return;
-dy = Math.max(0, e.touches[0].clientY - y0);
+const to = Math.max(0, e.touches[0].clientY - y0),
+now = performance.now();
+speed = speed * 0.4 + ((to - dy) / Math.max(4, now - at)) * 0.6; // points in a thousandth of a second
+dy = to;
+at = now;
 $("#sheet").style.transform = "translateY(" + dy + "px)";
 },
 { passive: true }
@@ -2906,7 +3074,8 @@ if (y0 == null) return;
 y0 = null;
 const sh = $("#sheet");
 sh.style.transition = "";
-if (dy > 110) closeSheet();
+if (dy > 110 || (dy > 24 && speed > 0.5 && performance.now() - at < 80))
+closeSheet(); // far enough, or a quick flick
 else sh.style.transform = "";
 });
 })();
@@ -3109,6 +3278,7 @@ runRings(pg);
 watchScrollEdge(pg);
 if (keepScroll) pg.scrollTop = y;
 if (K === "log" && setOn("keepAlive")) wakeOn();
+if (K === "log") warmTabUnderWorkout();
 if (K === "n4weighin") {
 PAGE.wv = null;
 updateWeighInTop();
@@ -3500,18 +3670,22 @@ document.addEventListener("keydown", e => {
 if (e.key !== "f" || !/dev/.test(location.search) || (e.target.closest && e.target.closest("input,textarea"))) return;
 foldTabBar(!document.body.classList.contains("tsmall"));
 });
-(() => {
-const vv = window.visualViewport;
-if (!vv) return;
-const fit = () => {
-const sh = $("#sheet");
-if (!sh) return;
-const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
-const up = sh.classList.contains("mid") && kb > 80;
+let keyboardTall = 0, // as it was last time
+keyboardDue = 0; // until when a keyboard is on its way
+const fitAboveKeyboard = () => {
+const vv = window.visualViewport,
+sh = $("#sheet");
+if (!vv || !sh) return;
+const real = innerHeight - vv.height,
+mid = sh.classList.contains("mid");
+if (real > 80) keyboardTall = real;
+if (mid && real > 80 && (vv.offsetTop > 1 || window.scrollY > 1)) window.scrollTo(0, 0);
+const kb = !mid ? 0 : real > 80 ? real : performance.now() < keyboardDue ? keyboardTall || Math.round(innerHeight * 0.47) : 0,
+up = kb > 0;
 sh.classList.toggle("kbup", up);
-sh.style.bottom = up ? kb + "px" : "";
+sh.style.bottom = up ? Math.max(0, kb - (real > 80 ? vv.offsetTop : 0)) + "px" : "";
 if (up) {
-const h = Math.max(170, Math.min(innerHeight * 0.75 - kb, vv.height - 16)) + "px";
+const h = Math.max(170, Math.min(innerHeight * 0.75 - kb, innerHeight - kb - 16)) + "px";
 sh.style.setProperty("height", h, "important");
 sh.style.setProperty("max-height", h, "important");
 sh.__kb23 = 1;
@@ -3521,9 +3695,41 @@ sh.style.removeProperty("max-height");
 sh.__kb23 = 0;
 }
 };
-vv.addEventListener("resize", fit);
-vv.addEventListener("scroll", fit);
-})();
+function keyboardComes() {
+if (!hapticsWork || !$("#sheet").classList.contains("mid")) return; // a computer has no keyboard on the screen
+keyboardDue = performance.now() + 900;
+fitAboveKeyboard();
+[60, 250, 500, 950].forEach(t => setTimeout(fitAboveKeyboard, t));
+}
+function typeWhenUp(t) {
+const end = () => {
+if (!t.isConnected) return;
+t.focus({ preventScroll: true });
+t.setSelectionRange(t.value.length, t.value.length);
+};
+keyboardComes();
+if (!hapticsWork) return end();
+const early = document.createElement("textarea");
+early.className = "kbearly";
+early.setAttribute("aria-hidden", "true");
+document.body.appendChild(early);
+early.focus({ preventScroll: true });
+setTimeout(() => {
+if (early.value && t.isConnected) {
+t.value += early.value; // he typed faster than the card came up
+t.dispatchEvent(new Event("input"));
+}
+if (document.activeElement === early) end();
+early.remove();
+}, 420);
+}
+if (window.visualViewport) {
+visualViewport.addEventListener("resize", fitAboveKeyboard);
+visualViewport.addEventListener("scroll", fitAboveKeyboard);
+document.addEventListener("focusin", e => {
+if (e.target.closest("#sheet.mid") && /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== "checkbox") keyboardComes();
+});
+}
 let tabDrag = null,
 swallowTabClick = false,
 pillX = null,
@@ -5568,34 +5774,112 @@ glideButtons(box).reduce((a, b) => {
 const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
 return a && a.d <= d ? a : { b, d };
 }, null).b;
-const rowAt = (box, y) =>
-$$(".iw-mr", box).find(b => {
-const r = b.getBoundingClientRect();
-return y >= r.top && y < r.bottom;
+const PLAIN_ROWS = '.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.trp-pick';
+const startRow = (box, e) => {
+const L = $$("button", box)
+.filter(b => !b.disabled && b.offsetWidth)
+.map(b => ({ b, r: b.getBoundingClientRect() }));
+G = { row: true, L, box, id: e.pointerId, x0: e.clientX, y0: e.clientY, over: null, far: false };
+G.over = overRow(e);
+if (G.over) G.over.classList.add("gon");
+G.L = G.L.filter(({ b }) => b === G.over || !/^(finish|iwDelSet|iwDelDrop)$/.test(b.dataset.a));
+};
+const overRow = e => {
+let best = null,
+d = 9;
+G.L.forEach(({ b, r }) => {
+const k = Math.hypot(Math.max(r.left - e.clientX, 0, e.clientX - r.right), Math.max(r.top - e.clientY, 0, e.clientY - r.bottom));
+if (k < d) {
+d = k;
+best = b;
+}
 });
-const light = (box, row) => {
+return best;
+};
+const moveRow = e => {
+if (!G.far && Math.hypot(e.clientX - G.x0, e.clientY - G.y0) > 7) G.far = true;
+if (!G.far) return;
+const b = overRow(e);
+if (b === G.over) return;
+if (G.over) G.over.classList.remove("gon");
+if (b) {
+b.classList.add("gon");
+haptic();
+}
+G.over = b;
+};
+const M = { on: false, y: 0, to: 0, px: 0, py: 0, sy: 0, wx: 0, wy: 0, ws: 0 };
+const menuPlace = box => {
+let x = 0,
+y = 0;
+for (let e = box; e; e = e.offsetParent) {
+x += e.offsetLeft;
+y += e.offsetTop;
+if (e.id === "sheet") break;
+}
+return { x, y, w: box.offsetWidth, h: box.offsetHeight };
+};
+const pillOf = box => {
 let l = $(".gmh", box);
 if (!l) {
 l = document.createElement("i");
 l.className = "gmh";
 box.prepend(l);
 }
-if (row) {
-const first = !l.classList.contains("on");
-if (first) l.style.transition = "opacity .12s";
-l.style.height = row.offsetHeight + "px";
-l.style.transform = "translateY(" + row.offsetTop + "px)";
-if (first) {
-void l.offsetWidth;
-l.style.transition = "";
-}
-}
-l.classList.toggle("on", !!row);
+return l;
+};
+const drawMenu = now => {
+const dt = Math.min(40, now - M.at),
+k = 1 - Math.exp(-dt / 42),
+q = 1 - Math.exp(-dt / 70);
+M.at = now;
+M.y += (M.to - M.y) * k;
+M.px += (M.wx - M.px) * q;
+M.py += (M.wy - M.py) * q;
+M.sy += (M.ws - M.sy) * q;
+const still = M.pane.dataset.n !== "iwmenu" || (!M.on && Math.abs(M.px) + Math.abs(M.py) < 0.1 && Math.abs(M.sy) < 0.0005);
+M.l.style.transform = "translateY(" + M.y.toFixed(2) + "px)";
+M.pane.style.transform = still
+? ""
+: "translate(" +
+M.px.toFixed(2) +
+"px," +
+M.py.toFixed(2) +
+"px) scale(" +
+(1 - M.sy * 0.35).toFixed(4) +
+"," +
+(1 + M.sy).toFixed(4) +
+")";
+M.raf = still || !M.pane.isConnected ? 0 : requestAnimationFrame(drawMenu);
+};
+const runMenu = () => {
+if (M.raf) return;
+M.at = performance.now();
+M.raf = requestAnimationFrame(drawMenu);
+};
+const leaveMenu = () => {
+M.on = false;
+M.wx = M.wy = M.ws = 0;
+if (M.l) runMenu();
 };
 const hold = () => {
 if (!G || G.held) return;
 G.held = true;
 G.box.classList.add("held");
+haptic();
+moveThumb(G.x);
+};
+const moveThumb = cx => {
+const box = G.box,
+th = $(".gth", box),
+x = cx - box.getBoundingClientRect().left,
+b = nearest(box, x),
+w = b.offsetWidth;
+th.style.width = w + "px";
+th.style.setProperty("--x", Math.max(2, Math.min(box.clientWidth - w - 2, x - w / 2)) + "px");
+if (b === G.over) return;
+G.over = b;
+glideButtons(box).forEach(q => q.classList.toggle("on", q === b));
 haptic();
 };
 const startMenu = (box, e, late) => {
@@ -5603,19 +5887,43 @@ G = { menu: true, box, id: e.pointerId, row: null, late };
 overMenu(e);
 };
 const overMenu = e => {
-const r = G.box.getBoundingClientRect(),
-row = e.clientX > r.left - 8 && e.clientX < r.right + 8 ? rowAt(G.box, e.clientY) : null;
+const box = G.box,
+R = G.R || (G.R = menuPlace(box)),
+x = e.clientX - R.x,
+y = e.clientY - R.y,
+rows = $$(".iw-mr", box),
+inside = x > -10 && x < R.w + 10,
+row = inside ? rows.find(b => y >= b.offsetTop && y < b.offsetTop + b.offsetHeight) || null : null;
+M.pane = $("#sheet");
+M.l = pillOf(box);
+const past = (v, n) => (v < 0 ? v : v > n ? v - n : 0),
+give = v => (30 * v) / (Math.abs(v) + 150);
+M.wx = Math.max(-6, Math.min(4, 2.5 * (x / R.w - 0.5) + give(past(x, R.w)) * 0.45)); // never close to the edge of the screen
+M.wy = Math.max(-8, Math.min(9, 7 * Math.max(-0.5, Math.min(0.5, y / R.h - 0.5)) + give(past(y, R.h)) * 0.6));
+M.ws = Math.min(0.05, Math.abs(give(past(y, R.h))) * 0.0028);
+if (row) {
+const h = row.offsetHeight,
+u = (y - row.offsetTop) / h - 0.5,
+first = rows[0].offsetTop,
+last = rows[rows.length - 1].offsetTop,
+to = row.offsetTop + Math.sign(u) * 0.5 * Math.pow(Math.abs(u) * 2, 1.9) * h;
+M.to = Math.max(first, Math.min(last, to));
+M.l.style.height = h + "px";
+if (!M.l.classList.contains("on")) M.y = M.to;
+}
+M.l.classList.toggle("on", !!row);
+M.on = true;
+runMenu();
 if (row === G.row) return;
 if (row && (G.row || G.late)) haptic();
 G.row = row;
-light(G.box, row);
 };
 document.addEventListener("pointerdown", e => {
 if (e.button > 0 || G || !e.target.closest) return;
 const sw = e.target.closest(".gsw");
 if (sw) {
 const on = $("button.on", sw);
-G = { box: sw, id: e.pointerId, x0: e.clientX, was: on, over: on, held: false };
+G = { box: sw, id: e.pointerId, x0: e.clientX, x: e.clientX, was: on, over: on, held: false };
 G.t = setTimeout(hold, 140);
 return;
 }
@@ -5632,7 +5940,10 @@ const box = $('#sheet[data-n="iwmenu"] .iw-mg');
 if (box) G = { menu: true, box, id, row: null, late: true };
 }, 240);
 G = { wait, id };
+return;
 }
+const plain = e.target.closest(PLAIN_ROWS);
+if (plain && !e.target.closest(".pz-t")) startRow(plain, e);
 });
 document.addEventListener(
 "pointermove",
@@ -5642,20 +5953,10 @@ if (G.menu) {
 overMenu(e);
 return;
 }
-if (!G.held && Math.abs(e.clientX - G.x0) > 5) hold();
-if (!G.held) return;
-const box = G.box,
-th = $(".gth", box),
-x = e.clientX - box.getBoundingClientRect().left,
-b = nearest(box, x),
-w = b.offsetWidth;
-th.style.width = w + "px";
-th.style.setProperty("--x", Math.max(2, Math.min(box.clientWidth - w - 2, x - w / 2)) + "px");
-if (b !== G.over) {
-G.over = b;
-glideButtons(box).forEach(q => q.classList.toggle("on", q === b));
-haptic();
-}
+if (G.row === true) return moveRow(e);
+G.x = e.clientX;
+if (!G.held && Math.abs(e.clientX - G.x0) > 5) return hold();
+if (G.held) moveThumb(G.x);
 },
 { passive: true }
 );
@@ -5665,9 +5966,19 @@ const g = G,
 off = e.type === "pointercancel";
 G = null;
 if (g.wait) return clearTimeout(g.wait);
+if (g.row === true) {
+if (g.over) setTimeout(() => g.over.classList.remove("gon"), 90);
+if (!g.far || off) return; // a plain tap: the click does the work
+eat = Date.now() + 400;
+glideTook = Date.now();
+if (g.over) clickFor(g.over, e, { x: e.clientX, y: e.clientY });
+return;
+}
 if (g.menu) {
 eat = Date.now() + 400;
-if (off || !g.row) return light(g.box, null);
+glideTook = Date.now();
+leaveMenu();
+if (off || !g.row) return M.l && M.l.classList.remove("on");
 const row = g.row;
 setTimeout(() => ACT[row.dataset.a] && ACT[row.dataset.a](row), 40);
 return;
@@ -5676,6 +5987,7 @@ clearTimeout(g.t);
 if (!g.held) return; // a plain tap: the click does the work
 g.box.classList.remove("held");
 eat = Date.now() + 400;
+glideTook = Date.now();
 const to = off ? g.was : g.over;
 placeThumb(g.box, to);
 if (to !== g.was && ACT[to.dataset.a]) ACT[to.dataset.a](to);
@@ -5693,6 +6005,116 @@ e.preventDefault();
 true
 );
 })();
+function makeWheel(box, o) {
+const N = o.count,
+VIEW = 4,
+bend = o.bend || 0.42,
+wrap = i => ((i % N) + N) % N,
+rows = Array.from({ length: VIEW * 2 + 1 }, () => {
+const b = document.createElement("b");
+box.appendChild(b);
+return b;
+});
+box.classList.add("whl");
+let pos = o.at, // which number is in the middle, with its fraction. It simply goes on past the end
+mid = o.at,
+raf = 0,
+F = null, // the finger
+run = null; // the way to rest: { from, to, t0, tau }
+const draw = () => {
+const m = Math.round(pos);
+for (let k = m - VIEW; k <= m + VIEW; k++) {
+const e = rows[((k % rows.length) + rows.length) % rows.length],
+d = k - pos,
+a = Math.max(-1.5, Math.min(1.5, d * bend)),
+near = Math.max(0, 1 - Math.abs(d));
+if (e._k !== k) {
+e._k = k;
+e.textContent = o.text(wrap(k));
+}
+e.style.transform =
+"translateY(" +
+((Math.sin(a) / bend) * o.row).toFixed(2) +
+"px) rotateX(" +
+((-a * 180) / Math.PI).toFixed(1) +
+"deg) scale(" +
+(0.8 + 0.2 * near).toFixed(3) +
+")";
+e.style.opacity = (Math.pow(Math.max(0, Math.cos(a)), 1.7) * (0.4 + 0.6 * near)).toFixed(3);
+}
+if (m === mid) return;
+mid = m;
+wheelTock();
+if (F) haptic();
+o.step(wrap(m));
+};
+const frame = now => {
+raf = 0;
+if (F) {
+pos = F.pos;
+return draw();
+}
+if (!run || !box.isConnected) return;
+const k = Math.exp(-(now - run.t0) / run.tau);
+pos = run.to - (run.to - run.from) * k;
+if (Math.abs(run.to - pos) * o.row < 0.25) {
+pos = run.to;
+run = null;
+}
+draw();
+if (run) raf = requestAnimationFrame(frame);
+else o.rest(wrap(Math.round(pos)));
+};
+const go = () => raf || (raf = requestAnimationFrame(frame));
+const roll = (to, tau) => {
+run = { from: pos, to, tau, t0: performance.now() };
+go();
+};
+box.addEventListener("pointerdown", e => {
+if (F || e.button > 0) return;
+const spinning = !!run && Math.abs(run.to - pos) > 0.5;
+run = null; // a finger stops the wheel
+F = { id: e.pointerId, y0: e.clientY, from: pos, pos, spinning, L: [[performance.now(), e.clientY]], far: false };
+try {
+box.setPointerCapture(e.pointerId);
+} catch (_) {}
+});
+box.addEventListener("pointermove", e => {
+if (!F || F.id !== e.pointerId) return;
+if (!F.far && Math.abs(e.clientY - F.y0) > 4) {
+F.far = true;
+F.y0 = e.clientY; // no jump of the first few points
+}
+if (!F.far) return;
+F.pos = F.from - (e.clientY - F.y0) / o.row;
+F.L.push([performance.now(), e.clientY]);
+if (F.L.length > 12) F.L.shift();
+go();
+});
+const end = e => {
+if (!F || F.id !== e.pointerId) return;
+const f = F,
+now = performance.now();
+F = null;
+pos = f.pos;
+if (!f.far && !f.spinning && e.type === "pointerup") {
+const r = box.getBoundingClientRect(),
+d = Math.round((e.clientY - r.top - r.height / 2) / (o.row * 0.9));
+return roll(Math.round(pos) + Math.max(-3, Math.min(3, d)), 90);
+}
+const L = f.L.filter(p => now - p[0] < 110),
+a = L[0],
+b = L[L.length - 1],
+v = L.length > 1 && b[0] > a[0] ? -(b[1] - a[1]) / (b[0] - a[0]) / o.row : 0, // numbers in a thousandth of a second
+to = Math.round(pos + Math.max(-0.12, Math.min(0.12, v)) * 480),
+way = to - pos;
+roll(to, Math.abs(v) > 0.0015 && way * v > 0 ? Math.max(110, Math.min(620, way / v)) : 90);
+};
+box.addEventListener("pointerup", end);
+box.addEventListener("pointercancel", end);
+draw();
+return { busy: () => !!(F || run) };
+}
 const textHash = s => {
 let h = 2166136261;
 for (let i = 0; i < s.length; i++) {
@@ -15019,6 +15441,7 @@ ADD_ICON +
 const pos = walletPositions(days.length);
 const dusk = days[openDayCard].kind === "rest" && !walletFolded && !duskPlayed ? openDayCard : -1;
 duskPlayed = true;
+$("#main").dataset.light = days[openDayCard].kind; // the light above the page, when he pulls it down (styles/workout-tab.css)
 h +=
 '<div class="w7-amb" id="w7amb">' +
 ["back", "chest", "legs", "rest"]
@@ -15080,7 +15503,9 @@ w.style.height = p.h + "px";
 const a = document.getElementById("w7amb");
 if (a) {
 const k = cs[openDayCard].className.match(/w7-(back|chest|legs|rest)/);
-a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest")));
+const kind = k ? k[1] : "rest";
+a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === kind));
+$("#main").dataset.light = kind;
 }
 setTimeout(colorTheDay, 480);
 const m = $("#main"),
@@ -15886,7 +16311,7 @@ const t = e.target;
 x0 = null;
 mv = false;
 dead = false;
-if (e.touches.length > 1 || openSheetName || setPad || t.closest("#sch,.iw-bar,#iwfix,input,textarea")) return;
+if (e.touches.length > 1 || openSheetName || setPad || t.closest("#sch,.iw-chips8,.iw-bar,#iwfix,input,textarea")) return;
 x0 = lx = e.touches[0].clientX;
 y0 = e.touches[0].clientY;
 t0 = lt = Date.now();
@@ -16460,6 +16885,15 @@ if (PAGE && PAGE.kind === "log" && e.target.closest(".iw-row")) e.preventDefault
 true
 );
 })();
+const setsCardHeight = () => ($("#page .iw-list") || {}).offsetHeight || 0;
+function shrinkSetsCard(from) {
+const l = $("#page .iw-list"),
+to = l ? l.offsetHeight : 0;
+if (!to || !from || from <= to || reducedMotion()) return;
+l.style.overflow = "hidden";
+l.animate([{ height: from + "px" }, { height: to + "px" }], { duration: 300, easing: APPLE_EASE }).onfinish = () =>
+(l.style.overflow = "");
+}
 ACT.iwDelSet = el => {
 const s = activeSession();
 if (!s) return;
@@ -16495,7 +16929,9 @@ editItems(items => {
 items[i].n -= 1;
 });
 haptic();
+const tall = setsCardHeight();
 renderPage(true);
+shrinkSetsCard(tall);
 toast("Set deleted");
 };
 (() => {
@@ -17619,11 +18055,7 @@ esc(cur) +
 const t = $("#noteIn"),
 undo = $("#sheet .nt20-b");
 noteUndo = [];
-try {
-t.focus({ preventScroll: true });
-const n = t.value.length;
-t.setSelectionRange(n, n);
-} catch (_) {}
+typeWhenUp(t);
 let last = t.value,
 tm = 0;
 t.addEventListener("input", () => {
@@ -18477,16 +18909,42 @@ if (!barClockFrame && document.getElementById("iwclk")) drawBarClock();
 }
 document.addEventListener("visibilitychange", runBarClock);
 ACT.minimize = (y0, v) => {
-const close = () => {
+const leave = () => {
 closeSheet();
 PAGE = null;
 pageStack = [];
 renderPage();
+};
+if (!(PAGE && PAGE.kind === "log") || reducedMotion()) {
+leave();
+return render();
+}
+shrinkToMini(leave, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0);
+};
+let underTimer = 0;
+function warmTabUnderWorkout() {
+clearTimeout(underTimer);
+if (!PAGE || PAGE.kind !== "log") return;
+underTimer = setTimeout(warmTabUnderWorkout, 700);
+if (document.hidden || Date.now() - lastTouch < 1300 || openSheetName || setPad || document.body.classList.contains("ringing")) return;
+const m = $("#main");
+if (m.__tab !== TAB || paneIsFresh(m) || (!isStandalone() && !/dev/.test(location.search))) return;
+const y = m.scrollTop;
+paneFill(m, TAB);
+m.scrollTop = y;
+}
+function showTabAgain() {
+if (PAGE) return;
+const m = $("#main"),
+y = m.scrollTop;
+tabSwitching = paneIsFresh(m);
+try {
 render();
-};
-if (!(PAGE && PAGE.kind === "log") || reducedMotion()) return close();
-shrinkToMini(close, typeof y0 === "number" ? y0 : 0, typeof v === "number" ? v : 0);
-};
+} finally {
+tabSwitching = false;
+}
+$("#main").scrollTop = y;
+}
 const APPLE_EASE = "cubic-bezier(.32,.72,0,1)";
 function rectOf(el) {
 if (!el || el.hidden) return null;
@@ -18494,7 +18952,17 @@ const r = el.getBoundingClientRect();
 return r.width ? r : null;
 }
 function miniPlayerBox() {
-return rectOf($("#mini")) || { left: innerWidth / 2 - 140, width: 280, top: innerHeight - 150, height: 56 };
+const small = document.body.classList.contains("tsmall"),
+p = document.createElement("div");
+p.style.cssText =
+"position:fixed;visibility:hidden;contain:strict;" +
+(small
+? "left:calc(50% - 96px);width:256px;height:56px;bottom:var(--tbB)"
+: "left:calc(50% - 140px);width:280px;height:52px;bottom:calc(var(--tbB) + 70px)");
+document.body.appendChild(p);
+const r = p.getBoundingClientRect();
+p.remove();
+return r;
 }
 const reducedMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clipTo = (R, r) =>
@@ -18582,73 +19050,77 @@ g.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, easing: "ease-out" 
 }
 }
 let workoutFalling = 0;
-function shrinkToMini(close, y0, v) {
+function shrinkToMini(leave, y0, v) {
 const pg = $("#page"),
 M = $("#main"),
 F = $("#iwfix"),
-Hh = innerHeight;
-const mt = M ? M.style.transform || "scale(.93)" : "",
-mo = M ? M.style.opacity || ".4" : "",
-r0 = y0 > 0 ? pg.style.borderRadius || "38px" : "0px";
-const Fc = F ? F.cloneNode(true) : null;
+Hh = innerHeight,
+ease = "cubic-bezier(.25,.75,.3,1)";
+const mt = (M && M.style.transform) || "scale(.93)",
+mo = (M && M.style.opacity) || ".4",
+left = Math.max(80, Hh - y0),
+dur = Math.round(Math.max(280, Math.min(480, v > 0.35 ? (left / v) * 1.3 : 330 + (150 * left) / Hh))),
+R = miniPlayerBox(),
+Fc = F ? F.cloneNode(true) : null;
 pg.classList.add("vup");
 workoutFalling = Date.now();
-close();
-pg.style.transform = "";
-pg.style.borderRadius = "";
-pg.style.transformOrigin = "";
-if (M) {
-M.style.transform = "";
-M.style.opacity = "";
-M.style.transition = "";
-}
-const R = miniPlayerBox(),
-left = Math.max(80, Hh - y0);
-const dur = Math.round(Math.max(280, Math.min(480, v > 0.35 ? (left / v) * 1.3 : 330 + (150 * left) / Hh)));
-const a = pg.animate(
-[
-{ transform: "translate3d(0," + y0.toFixed(1) + "px,0)", borderRadius: r0 },
-{ borderRadius: "38px", offset: 0.2 },
-{ transform: "translate3d(0," + (Hh + 30) + "px,0)", borderRadius: "38px" },
-],
-{ duration: dur, easing: "cubic-bezier(.25,.75,.3,1)", fill: "forwards" }
-);
-a.onfinish = () => {
-a.cancel();
-workoutFalling = 0;
-requestAnimationFrame(() => {
-if (!PAGE || PAGE.kind !== "log") pg.classList.remove("vup");
+const a = pg.animate([{ transform: "translate3d(0," + y0.toFixed(1) + "px,0)" }, { transform: "translate3d(0," + (Hh + 30) + "px,0)" }], {
+duration: dur,
+easing: ease,
+fill: "forwards",
 });
-};
-if (M)
+pg.style.borderRadius = "38px";
+if (M) {
 M.animate(
 [
 { transform: mt, opacity: mo },
 { transform: "none", opacity: 1 },
 ],
-{ duration: dur, easing: "cubic-bezier(.25,.75,.3,1)" }
+{ duration: dur, easing: ease }
 );
+M.style.transform = "";
+M.style.opacity = "";
+M.style.transition = "";
+}
 if (Fc) {
 Fc.id = "iwfixg";
 Fc.style.pointerEvents = "none";
 Fc.style.zIndex = "46";
 document.body.appendChild(Fc);
+F.style.visibility = "hidden";
 const fa = flyBar(Fc, R, true);
 if (fa) fa.onfinish = () => Fc.remove();
 else Fc.remove();
 }
+a.onfinish = () => {
+pg.style.transform = "";
+pg.style.borderRadius = "";
+a.cancel();
+workoutFalling = 0;
+requestAnimationFrame(() => {
+if (!PAGE || PAGE.kind !== "log") pg.classList.remove("vup");
+requestAnimationFrame(showTabAgain);
+});
+};
+requestAnimationFrame(() =>
+requestAnimationFrame(() => {
+if (!PAGE || PAGE.kind !== "log") return;
+leave();
+pg.style.transform = "";
 const m = $("#mini");
 if (m && !m.hidden)
 m.animate(
 [
 { opacity: 0, transform: "translateY(10px)" },
-{ opacity: 0, transform: "translateY(10px)", offset: 0.35 },
+{ opacity: 0, transform: "translateY(10px)", offset: 0.3 },
 { opacity: 1, transform: "none" },
 ],
-{ duration: dur + 60, easing: "ease-out", fill: "backwards" }
+{ duration: dur + 30, easing: "ease-out", fill: "backwards" }
 );
 const T = $("#tabs");
-if (T && !T.hidden) T.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: Math.round(dur * 0.4), fill: "backwards" });
+if (T && !T.hidden) T.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: Math.round(dur * 0.35), fill: "backwards" });
+})
+);
 }
 (() => {
 let y0 = null,
@@ -21006,9 +21478,7 @@ ICON.close +
 ? '<div class="trp-time"><div class="trp-up"><h3>Pick your time</h3><div class="trp-pick"><i></i>' +
 TRUMP_TIMES.map(m => tile(m, m + "<small>min</small>", keeps(m))).join("") +
 tile("custom", "Custom", T.custom + " min") +
-'</div></div><div class="trp-whl"><i></i><div class="trp-sc">' +
-Array.from({ length: TRUMP_CUSTOM.to - TRUMP_CUSTOM.from + 1 }, (_, k) => "<b>" + (TRUMP_CUSTOM.from + k) + "</b>").join("") +
-'</div><span>min</span></div></div><div class="trp-say"><p></p><p></p></div>' +
+'</div></div><div class="trp-whl"><i></i><div class="trp-sc"></div><span>min</span></div></div><div class="trp-say"><p></p><p></p></div>' +
 '<button class="trp-hold"><i></i><span>Hold</span><em></em></button>'
 : '<div class="trp-was' +
 (on ? "" : " two") +
@@ -21122,48 +21592,23 @@ $("span", T.btn).textContent = T.same ? "Already that short" : "Hold";
 function bindTrumpWheel() {
 const T = trumpPage,
 R = TRUMP_CUSTOM,
-sc = $(".trp-sc", T.el),
-rows = $$("b", sc),
 small = $(".trp-pick [data-m=custom] span", T.el);
-let raf = 0,
-seen = [];
-const turn = () => {
-raf = 0;
-const at = sc.scrollTop / R.row,
-mid = Math.round(at),
-now = [];
-for (let k = Math.max(0, mid - 4); k <= Math.min(rows.length - 1, mid + 4); k++) {
-const d = k - at,
-a = Math.max(-1.45, Math.min(1.45, d * 0.42)), // a drum with 2.4 rows for its radius
-near = Math.max(0, 1 - Math.abs(d));
-rows[k].style.transform =
-"translateY(" +
-((Math.sin(a) / 0.42 - d) * R.row).toFixed(1) +
-"px) rotateX(" +
-((-a * 180) / Math.PI).toFixed(1) +
-"deg) scale(" +
-(0.78 + 0.22 * near).toFixed(3) +
-")";
-rows[k].style.opacity = (Math.pow(Math.cos(a), 1.7) * (0.42 + 0.58 * near)).toFixed(2);
-now.push(k);
-}
-seen.forEach(k => now.includes(k) || (rows[k].style.opacity = 0));
-seen = now;
-const v = R.from + Math.max(0, Math.min(rows.length - 1, mid));
-if (v === T.custom) return;
-T.custom = v;
+makeWheel($(".trp-sc", T.el), {
+count: R.to - R.from + 1,
+at: T.custom - R.from,
+row: R.row,
+text: i => R.from + i,
+step: i => {
+T.custom = R.from + i;
 if (!T.isCustom || T.state !== "rest") return;
-haptic();
-T.minutes = v;
-small.textContent = v + " min";
+T.minutes = T.custom;
+small.textContent = T.custom + " min";
 T.planned = false;
 clearTimeout(T.check);
-T.check = setTimeout(() => trumpPage === T && setTrumpCast(T), 90);
-};
-rows.forEach(b => (b.style.opacity = 0));
-sc.scrollTop = (T.custom - R.from) * R.row;
-turn();
-sc.addEventListener("scroll", () => raf || (raf = requestAnimationFrame(turn)), { passive: true });
+T.check = setTimeout(() => trumpPage === T && T.isCustom && setTrumpCast(T), 160);
+},
+rest: () => {},
+});
 }
 function bindTrumpTurn() {
 const T = trumpPage,
@@ -21712,7 +22157,8 @@ num("Sets", D.sets, "") +
 num("Exercises", list.length, "") +
 "</div>" +
 (just ? newBestsHtml(D.prs) : "") +
-'<h2 class="wl-h2">Exercises</h2><div class="wl-l">';
+(list.length ? '<h2 class="wl-h2">Exercises</h2>' : "") +
+'<div class="wl-l">';
 list.forEach(x => {
 const L = by[x.id].sort((a, b) => a.idx - b.idx),
 e = getEx(x.id) || {};

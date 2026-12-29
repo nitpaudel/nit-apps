@@ -243,6 +243,7 @@ function workoutTabHtml() {
   const pos = walletPositions(days.length);
   const dusk = days[openDayCard].kind === "rest" && !walletFolded && !duskPlayed ? openDayCard : -1;
   duskPlayed = true;
+  $("#main").dataset.light = days[openDayCard].kind; // the light above the page, when he pulls it down (styles/workout-tab.css)
   h +=
     '<div class="w7-amb" id="w7amb">' +
     ["back", "chest", "legs", "rest"]
@@ -307,7 +308,9 @@ function layWallet() {
   const a = document.getElementById("w7amb");
   if (a) {
     const k = cs[openDayCard].className.match(/w7-(back|chest|legs|rest)/);
-    a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest")));
+    const kind = k ? k[1] : "rest";
+    a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === kind));
+    $("#main").dataset.light = kind;
   }
   // SPEED: only a sheet opened from here needs it, so it waits until the cards stand still
   setTimeout(colorTheDay, 480);

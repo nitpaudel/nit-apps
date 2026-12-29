@@ -78,13 +78,16 @@ function closeSheet() {
 }
 (function sheetDrag() {
   let y0 = null,
-    dy = 0;
+    dy = 0,
+    speed = 0,
+    at = 0;
   document.addEventListener(
     "touchstart",
     e => {
-      if (!e.target.closest(".grab,.shd") || !$("#sheet").classList.contains("on")) return;
+      if (!e.target.closest(".grab,.shd,.pz-t") || !$("#sheet").classList.contains("on")) return;
       y0 = e.touches[0].clientY;
-      dy = 0;
+      dy = speed = 0;
+      at = performance.now();
       $("#sheet").style.transition = "none";
     },
     { passive: true }
@@ -93,7 +96,11 @@ function closeSheet() {
     "touchmove",
     e => {
       if (y0 == null) return;
-      dy = Math.max(0, e.touches[0].clientY - y0);
+      const to = Math.max(0, e.touches[0].clientY - y0),
+        now = performance.now();
+      speed = speed * 0.4 + ((to - dy) / Math.max(4, now - at)) * 0.6; // points in a thousandth of a second
+      dy = to;
+      at = now;
       $("#sheet").style.transform = "translateY(" + dy + "px)";
     },
     { passive: true }
@@ -103,7 +110,8 @@ function closeSheet() {
     y0 = null;
     const sh = $("#sheet");
     sh.style.transition = "";
-    if (dy > 110) closeSheet();
+    if (dy > 110 || (dy > 24 && speed > 0.5 && performance.now() - at < 80))
+      closeSheet(); // far enough, or a quick flick
     else sh.style.transform = "";
   });
 })();
