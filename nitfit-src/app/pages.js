@@ -184,7 +184,10 @@ function renderPage(keepScroll) {
     watchScrollEdge(pg);
     if (keepScroll) pg.scrollTop = y;
     if (K === "log" && setOn("keepAlive")) wakeOn();
-    if (K === "log") warmTabUnderWorkout();
+    if (K === "log") {
+      warmTabUnderWorkout();
+      warmFinishBody(activeSession());
+    }
     if (K === "n4weighin") {
       PAGE.wv = null;
       updateWeighInTop();
@@ -193,6 +196,7 @@ function renderPage(keepScroll) {
     if (K === "wsum") pg.scrollTop = 0;
     if (K === "wlog" || K === "wsum") {
       updateWorkoutNav();
+      if (K === "wsum") drawFinishBody(PAGE.id, 0);
       drawTrumpFinish(PAGE.id);
     }
   } else if (!workoutFalling) pg.classList.remove("vup");

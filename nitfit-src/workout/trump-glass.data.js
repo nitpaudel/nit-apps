@@ -34,7 +34,7 @@ const TRUMP_GL = (() => {
       ]),
       join(colour, body, [
         "in vec3 L;in vec3 V;in vec2 B;out vec4 o;uniform sampler2D uL,uN,uM0;uniform vec4 uCh;",
-        "uniform float uHw,uHh,uRad,uTh,uSide,uScale,uX,uCard,uSeed,uHot,uDim,uEdge,uDark,uAl,uGone,uFlash,uLook,uSheen,uSoft;uniform vec2 uLd;",
+        "uniform float uHw,uHh,uRad,uTh,uSide,uScale,uX,uCard,uSeed,uHot,uDim,uEdge,uDark,uAl,uGone,uFlash,uLook,uSheen,uSoft,uLit;uniform vec2 uLd;uniform vec3 uBd;",
         "float sd(vec2 p,vec2 h,float q){vec2 d=abs(p)-h+q;return length(max(d,0.))+min(max(d.x,d.y),0.)-q;}",
         // the outer blades carry the round corners of the card
         "float D(vec2 p){float d=sd(p,vec2(uHw,uHh),uRad);return uCard>.5?max(d,sd(p+vec2(uX,0.),vec2(.5,.7),.11)):d;}",
@@ -61,6 +61,8 @@ const TRUMP_GL = (() => {
         " float sx=q.x+uX*uCard,s1=sx*.8+q.y*.5-.20-uLook,s2=sx*.8+q.y*.5+.24-uLook;",
         " E+=mix(uB,vec3(1.),.35)*((.022+.05*bell(s1/.16)+.03*bell(s2/.03))*(1.+uSheen*3.)*i1*.55)+mix(uB,uA,.5)*(bev*bev*(.03+.28*LG)*uEdge*.8);",
         " E+=mix(uA,uW,.55)*((hair*(.16+1.25*LG)+hair2*LG*.22)*uEdge);",
+        // in the hand the glass has a dark body of its own, and a lit strip shines at its two sides
+        " E+=(uBd*(.85+.3*q.y/uHh)+(uBd+vec3(.025))*uLit*(1.5*bell((u+1.)/.42)+.7*bell((u-1.)/.36)))*i1;",
         " E=E*kp+mix(uA,uW,.35)*(ed*i1*.60)+mix(uB,uA,.7)*(uFlash*i1*(.05+.25*bev));",
         " float al=1.-(1.-i1*uDark)*(1.-wall*.35);o=vec4(tone(E)*uAl,al*uAl*kp);}",
       ]),
@@ -69,10 +71,12 @@ const TRUMP_GL = (() => {
     mark: [
       join(eye, [
         "in vec2 a;uniform vec3 uPos;uniform mat3 uRm;uniform float uScale,uFlip,uPart;out vec2 q;",
-        "void main(){vec2 p=vec2(-.40,.61)+a*vec2(.10,.05);q=(p*vec2(1.,-1.)/1.)+vec2(.5,.7);q.y/=1.4;if(uPart>.5)p=-p;p.x*=uFlip;",
+        "void main(){vec2 p=vec2(-.36,.585)+a*vec2(.13,.105);q=(p*vec2(1.,-1.)/1.)+vec2(.5,.7);q.y/=1.4;if(uPart>.5)p=-p;p.x*=uFlip;",
         " gl_Position=clip(uPos+uRm*vec3(p*uScale,0.));}",
       ]),
-      join(["in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl;void main(){float t=texture(uT,q).r*.85*uAl;o=vec4(vec3(t),t);}"]),
+      join([
+        "in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl,uSpot;uniform vec3 uBd;void main(){float t=texture(uT,q).r*mix(.85,1.,uSpot)*uAl,d=length((q*vec2(1.,1.4)-vec2(.146,.133))/vec2(.135,.1)),k=uSpot*uAl*(1.-smoothstep(.62,1.,d));o=vec4(vec3(t)+uBd*k*(1.-t),max(t,k));}",
+      ]),
     ],
     big: [
       join(eye, [

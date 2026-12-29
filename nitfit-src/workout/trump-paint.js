@@ -129,7 +129,7 @@ function trumpGrains(lines, mask, at, seed, count, half) {
   return out.subarray(0, n * 8);
 }
 // the "30" in the corner of the card, like on a playing card
-function trumpMarkPicture(minutes) {
+function trumpMarkPicture(minutes, large) {
   const cv = document.createElement("canvas"),
     x = cv.getContext("2d");
   cv.width = 500;
@@ -137,9 +137,9 @@ function trumpMarkPicture(minutes) {
   x.fillStyle = "#000";
   x.fillRect(0, 0, 500, 700);
   x.fillStyle = "#fff";
-  x.font = "500 34px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+  x.font = (large ? "600 64px" : "500 34px") + " -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
   x.textBaseline = "middle";
-  x.fillText(minutes, 37, 48);
+  x.fillText(minutes, large ? 36 : 37, large ? 67 : 48);
   return cv;
 }
 
@@ -223,15 +223,17 @@ function trumpGlassPainter(cv, body) {
     }
   };
   let markTex = null,
-    marked = 0;
-  const mark = minutes => {
-    if (marked === minutes) return;
-    marked = minutes;
+    marked = "",
+    large = false; // in the hand the number is large
+  const mark = (minutes, how) => {
+    if (how != null) large = how;
+    if (marked === minutes + "/" + large) return;
+    marked = minutes + "/" + large;
     if (markTex) gl.deleteTexture(markTex);
     markTex = texture(
       7,
       gl.CLAMP_TO_EDGE,
-      () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, trumpMarkPicture(minutes)),
+      () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, trumpMarkPicture(minutes, large)),
       true
     );
   };
@@ -399,6 +401,8 @@ function trumpGlassPainter(cv, body) {
       f1("uFlip", q.flip);
       f1("uLook", R[6] * 1.1 + R[7] * 0.7);
       f1("uSheen", q.sheen);
+      f1("uLit", q.lit || 0);
+      v3("uBd", q.body || [0, 0, 0]);
       v3("uCrop", q.crop);
       // first the narrow side that looks at him, then the face
       f1("uSide", lx > 0 ? -1 : 1);
@@ -418,6 +422,8 @@ function trumpGlassPainter(cv, body) {
       f1("uScale", m.scale);
       f1("uFlip", m.flip);
       f1("uPart", m.part);
+      f1("uSpot", m.spot || 0);
+      v3("uBd", m.body || [0, 0, 0]);
       f1("uAl", m.a);
       strip();
     });
@@ -428,6 +434,7 @@ function trumpGlassPainter(cv, body) {
     canvas: cv,
     paint,
     cast,
+    number: mark,
     colours: c => (col = c),
     jobs: [
       () => texture(6, gl.REPEAT, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, trumpClouds())),

@@ -150,7 +150,6 @@ function workoutPageHtml(id, just) {
     C = just ? WORK : ORANGE,
     D = summaryData(s),
     dt = noonOf(s.d),
-    B = litBodies(s),
     by = {};
   sessionSets(s.id).forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
   const T = sesTime(s),
@@ -165,7 +164,8 @@ function workoutPageHtml(id, just) {
     C[0] +
     ";--d2:" +
     C[1] +
-    '"><div class="wl-nav">' +
+    '"' +
+    '><div class="wl-nav">' +
     (just
       ? '<button class="gl8 sm" data-a="wsDone" aria-label="Close">' + ICON.close + "</button>"
       : '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + ICON.back + "</button>") +
@@ -177,30 +177,39 @@ function workoutPageHtml(id, just) {
     MONTHS[dt.getMonth()].slice(0, 3) +
     "</b>" +
     (just ? '<button class="gl8 sm r" data-a="wsShare" data-id="' + s.id + '" aria-label="Share">' + ICON.share + "</button>" : "") +
-    "</div>" +
-    workoutStage(s, B) +
-    '<div class="wl-hd"><h1>' +
-    esc(
-      (s.name || "Workout")
-        .split(" + ")
-        .map(p => p.replace(/ /g, "\u00a0"))
-        .join("\u00a0+ ")
-    ) +
-    "</h1><span>" +
-    WEEKDAY_NAMES[dt.getDay()] +
-    " " +
-    dt.getDate() +
-    " " +
-    MONTHS[dt.getMonth()] +
-    (when ? "<br>" + when : "") +
-    "</span></div>" +
-    trumpFinishHtml(s, D.sets, list.length) +
-    '<div class="wl-n">' +
-    num("Workout time", sesMins(s), "min") +
-    (D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +
-    num("Sets", D.sets, "") +
-    num("Exercises", list.length, "") +
-    "</div>" +
+    "</div>";
+  // ended just now: the first screen is the body in fine lines (workout/finish-body.js)
+  if (just) h += finishTopHtml(s, D, dt, list);
+  else
+    h +=
+      workoutStage(s, litBodies(s)) +
+      '<div class="wl-hd"><h1>' +
+      esc(
+        (s.name || "Workout")
+          .split(" + ")
+          .map(p => p.replace(/ /g, "\u00a0"))
+          .join("\u00a0+ ")
+      ) +
+      "</h1><span>" +
+      WEEKDAY_NAMES[dt.getDay()] +
+      " " +
+      dt.getDate() +
+      " " +
+      MONTHS[dt.getMonth()] +
+      (when ? "<br>" + when : "") +
+      "</span></div>" +
+      trumpFinishHtml(s, D.sets, list.length);
+  h +=
+    (just
+      ? trumpOn(s)
+        ? finishNumbersHtml(s, D, list)
+        : ""
+      : '<div class="wl-n">' +
+        num("Workout time", sesMins(s), "min") +
+        (D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +
+        num("Sets", D.sets, "") +
+        num("Exercises", list.length, "") +
+        "</div>") +
     (just ? newBestsHtml(D.prs) : "") +
     (list.length ? '<h2 class="wl-h2">Exercises</h2>' : "") +
     '<div class="wl-l">';

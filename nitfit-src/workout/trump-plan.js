@@ -28,7 +28,15 @@ const trumpCardsLeft = d => {
 };
 
 // how long one set of this exercise really takes him, rest included: the middle gap between two sets of it in his log
-function trumpSetMinutes(exId) {
+const trumpPace = {};
+function trumpSetMinutes(exId, s) {
+  if (trumpPace.key !== s.id) {
+    Object.keys(trumpPace).forEach(k => delete trumpPace[k]);
+    trumpPace.key = s.id;
+  }
+  return trumpPace[exId] || (trumpPace[exId] = trumpSetPace(exId));
+}
+function trumpSetPace(exId) {
   const by = {},
     gaps = [];
   Object.values(S.sets).forEach(x => {
@@ -54,7 +62,7 @@ function trumpPlan(s, minutes) {
     N = items.length,
     ex = items.map(it => getEx(it.ex) || {}),
     tags = items.map(it => tagsOf(it.ex)),
-    min = items.map(it => trumpSetMinutes(it.ex)),
+    min = items.map(it => trumpSetMinutes(it.ex, s)),
     left = items.map(it => Math.max(0, it.n - Object.keys(loggedByIdx(s, it.ex)).length)),
     week = {},
     here = {},

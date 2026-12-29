@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.84";
+const APP_VERSION = "15.85";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -2570,7 +2570,7 @@ kvSet("plan3", Date.now());
 }
 const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
 const GLIDE_ROWS =
-'.gsw,.rsg,.n4-seg,#tabs .tcap,.iw-mn,#sheet[data-n="iwmenu"] .iw-mg,.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.trp-pick,.whl';
+'.gsw,.rsg,.n4-seg,#tabs .tcap,.iw-mn,#sheet[data-n="iwmenu"] .iw-mg,.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.rul';
 const GLIDE_WAIT = 215; // the iPhone starts to follow a finger on a switch after 0.2 seconds
 const GLIDE_WIDE = 4000;
 let glideFinger = null, // the finger on a row now
@@ -3278,7 +3278,10 @@ runRings(pg);
 watchScrollEdge(pg);
 if (keepScroll) pg.scrollTop = y;
 if (K === "log" && setOn("keepAlive")) wakeOn();
-if (K === "log") warmTabUnderWorkout();
+if (K === "log") {
+warmTabUnderWorkout();
+warmFinishBody(activeSession());
+}
 if (K === "n4weighin") {
 PAGE.wv = null;
 updateWeighInTop();
@@ -3287,6 +3290,7 @@ mountWeighIn();
 if (K === "wsum") pg.scrollTop = 0;
 if (K === "wlog" || K === "wsum") {
 updateWorkoutNav();
+if (K === "wsum") drawFinishBody(PAGE.id, 0);
 drawTrumpFinish(PAGE.id);
 }
 } else if (!workoutFalling) pg.classList.remove("vup");
@@ -5774,7 +5778,7 @@ glideButtons(box).reduce((a, b) => {
 const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
 return a && a.d <= d ? a : { b, d };
 }, null).b;
-const PLAIN_ROWS = '.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.trp-pick';
+const PLAIN_ROWS = '.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs';
 const startRow = (box, e) => {
 const L = $$("button", box)
 .filter(b => !b.disabled && b.offsetWidth)
@@ -6005,48 +6009,38 @@ e.preventDefault();
 true
 );
 })();
-function makeWheel(box, o) {
-const N = o.count,
-VIEW = 4,
-bend = o.bend || 0.42,
-wrap = i => ((i % N) + N) % N,
-rows = Array.from({ length: VIEW * 2 + 1 }, () => {
-const b = document.createElement("b");
-box.appendChild(b);
-return b;
-});
-box.classList.add("whl");
-let pos = o.at, // which number is in the middle, with its fraction. It simply goes on past the end
+function makeRuler(box, o) {
+const at = n => (n - o.from) * o.gap,
+wide = at(o.to) + 60;
+let lines = "",
+names = "";
+for (let n = o.from; n <= o.to; n++) {
+const big = n % o.every === 0;
+lines +=
+'<path d="M' + (30 + at(n)) + " " + (big ? 0 : n % 5 ? 18 : 10) + 'V50"' + (big ? ' class="b"' : n % 5 ? ' class="s"' : "") + "/>";
+if (big) names += '<b style="left:' + (30 + at(n)) + 'px">' + n + "</b>";
+}
+const strip = '<div><i><svg width="' + wide + '" height="52" viewBox="0 -1 ' + wide + ' 52">' + lines + "</svg></i></div>";
+box.classList.add("rul");
+box.innerHTML = strip + strip + '<p><i style="width:' + wide + 'px">' + names + "</i></p><em></em>";
+const strips = [...box.querySelectorAll("i")];
+let pos = o.at,
 mid = o.at,
 raf = 0,
 F = null, // the finger
-run = null; // the way to rest: { from, to, t0, tau }
+run = null, // the way to rest: { from, to, t0, tau, quiet }
+half = box.clientWidth / 2;
+const inside = p => Math.max(o.from, Math.min(o.to, p));
 const draw = () => {
-const m = Math.round(pos);
-for (let k = m - VIEW; k <= m + VIEW; k++) {
-const e = rows[((k % rows.length) + rows.length) % rows.length],
-d = k - pos,
-a = Math.max(-1.5, Math.min(1.5, d * bend)),
-near = Math.max(0, 1 - Math.abs(d));
-if (e._k !== k) {
-e._k = k;
-e.textContent = o.text(wrap(k));
-}
-e.style.transform =
-"translateY(" +
-((Math.sin(a) / bend) * o.row).toFixed(2) +
-"px) rotateX(" +
-((-a * 180) / Math.PI).toFixed(1) +
-"deg) scale(" +
-(0.8 + 0.2 * near).toFixed(3) +
-")";
-e.style.opacity = (Math.pow(Math.max(0, Math.cos(a)), 1.7) * (0.4 + 0.6 * near)).toFixed(3);
-}
+const x = -30 - at(pos);
+strips.forEach((e, i) => (e.style.transform = "translate3d(" + (i === 1 ? x : half + x).toFixed(2) + "px,0,0)"));
+const m = inside(Math.round(pos));
 if (m === mid) return;
 mid = m;
+if (run && run.quiet) return;
 wheelTock();
 if (F) haptic();
-o.step(wrap(m));
+o.step(m);
 };
 const frame = now => {
 raf = 0;
@@ -6055,39 +6049,41 @@ pos = F.pos;
 return draw();
 }
 if (!run || !box.isConnected) return;
-const k = Math.exp(-(now - run.t0) / run.tau);
-pos = run.to - (run.to - run.from) * k;
-if (Math.abs(run.to - pos) * o.row < 0.25) {
-pos = run.to;
-run = null;
-}
+pos = run.to - (run.to - run.from) * Math.exp(-(now - run.t0) / run.tau);
+const there = Math.abs(run.to - pos) * o.gap < 0.25;
+if (there) pos = run.to;
 draw();
-if (run) raf = requestAnimationFrame(frame);
-else o.rest(wrap(Math.round(pos)));
+if (!there) return go();
+const quiet = run.quiet;
+run = null;
+if (!quiet) o.rest(mid);
 };
 const go = () => raf || (raf = requestAnimationFrame(frame));
-const roll = (to, tau) => {
-run = { from: pos, to, tau, t0: performance.now() };
+const roll = (to, tau, quiet) => {
+if (F) return;
+run = { from: pos, to: inside(to), tau: tau || 90, t0: performance.now(), quiet };
 go();
 };
 box.addEventListener("pointerdown", e => {
 if (F || e.button > 0) return;
-const spinning = !!run && Math.abs(run.to - pos) > 0.5;
-run = null; // a finger stops the wheel
-F = { id: e.pointerId, y0: e.clientY, from: pos, pos, spinning, L: [[performance.now(), e.clientY]], far: false };
+const moving = !!run && Math.abs(run.to - pos) > 0.5;
+run = null; // a finger stops it
+F = { id: e.pointerId, x0: e.clientX, from: pos, pos, moving, L: [[performance.now(), e.clientX]], far: false };
 try {
 box.setPointerCapture(e.pointerId);
 } catch (_) {}
 });
 box.addEventListener("pointermove", e => {
 if (!F || F.id !== e.pointerId) return;
-if (!F.far && Math.abs(e.clientY - F.y0) > 4) {
+if (!F.far && Math.abs(e.clientX - F.x0) > 4) {
 F.far = true;
-F.y0 = e.clientY; // no jump of the first few points
+F.x0 = e.clientX; // no jump of the first few points
 }
 if (!F.far) return;
-F.pos = F.from - (e.clientY - F.y0) / o.row;
-F.L.push([performance.now(), e.clientY]);
+const p = F.from - (e.clientX - F.x0) / o.gap,
+over = p - inside(p);
+F.pos = inside(p) + over / (1 + Math.abs(over) * 0.35); // past the last line it gets heavy
+F.L.push([performance.now(), e.clientX]);
 if (F.L.length > 12) F.L.shift();
 go();
 });
@@ -6097,23 +6093,22 @@ const f = F,
 now = performance.now();
 F = null;
 pos = f.pos;
-if (!f.far && !f.spinning && e.type === "pointerup") {
-const r = box.getBoundingClientRect(),
-d = Math.round((e.clientY - r.top - r.height / 2) / (o.row * 0.9));
-return roll(Math.round(pos) + Math.max(-3, Math.min(3, d)), 90);
+if (!f.far && !f.moving && e.type === "pointerup") {
+const r = box.getBoundingClientRect();
+return roll(Math.round(pos + (e.clientX - r.left - r.width / 2) / o.gap), 110);
 }
 const L = f.L.filter(p => now - p[0] < 110),
 a = L[0],
 b = L[L.length - 1],
-v = L.length > 1 && b[0] > a[0] ? -(b[1] - a[1]) / (b[0] - a[0]) / o.row : 0, // numbers in a thousandth of a second
-to = Math.round(pos + Math.max(-0.12, Math.min(0.12, v)) * 480),
+v = L.length > 1 && b[0] > a[0] ? -(b[1] - a[1]) / (b[0] - a[0]) / o.gap : 0, // minutes in a thousandth of a second
+to = inside(Math.round(pos + Math.max(-0.16, Math.min(0.16, v)) * 420)),
 way = to - pos;
-roll(to, Math.abs(v) > 0.0015 && way * v > 0 ? Math.max(110, Math.min(620, way / v)) : 90);
+roll(to, Math.abs(v) > 0.0015 && way * v > 0 ? Math.max(110, Math.min(560, way / v)) : 90);
 };
 box.addEventListener("pointerup", end);
 box.addEventListener("pointercancel", end);
 draw();
-return { busy: () => !!(F || run) };
+return { roll, size: () => ((half = box.clientWidth / 2), draw()) };
 }
 const textHash = s => {
 let h = 2166136261;
@@ -20322,7 +20317,15 @@ const trumpCardsLeft = d => {
 const used = trumpUsed(d);
 return Math.max(0, 2 + trumpExtra(used) - used.length);
 };
-function trumpSetMinutes(exId) {
+const trumpPace = {};
+function trumpSetMinutes(exId, s) {
+if (trumpPace.key !== s.id) {
+Object.keys(trumpPace).forEach(k => delete trumpPace[k]);
+trumpPace.key = s.id;
+}
+return trumpPace[exId] || (trumpPace[exId] = trumpSetPace(exId));
+}
+function trumpSetPace(exId) {
 const by = {},
 gaps = [];
 Object.values(S.sets).forEach(x => {
@@ -20346,7 +20349,7 @@ const items = s.items,
 N = items.length,
 ex = items.map(it => getEx(it.ex) || {}),
 tags = items.map(it => tagsOf(it.ex)),
-min = items.map(it => trumpSetMinutes(it.ex)),
+min = items.map(it => trumpSetMinutes(it.ex, s)),
 left = items.map(it => Math.max(0, it.n - Object.keys(loggedByIdx(s, it.ex)).length)),
 week = {},
 here = {},
@@ -20501,7 +20504,7 @@ const views = (L.length - 1) / 3,
 k = (seen[tags[0]] = (seen[tags[0]] || 0) + 1) - 1,
 v = 1 + (k % views) * 3,
 at = [L[v], L[v + 1], L[v + 2] * (k >= views ? 0.86 : 1)];
-votes[L[0] + (["Quads", "Adductors", "Glutes", "Hamstrings", "Calves"].includes(tags[0]) ? 2 : 0)] += it.n;
+votes[L[0] + (["Quads", "Adductors", "Glutes", "Hamstrings", "Calves"].includes(tags[0]) ? 2 : 0)] += it.n || 0;
 return { id: it.ex, side: L[0], at, n: it.n, left: it.left, m: on(tags, L[0]), other: on(tags, 1 - L[0]) };
 }),
 b = votes.indexOf(Math.max(...votes));
@@ -20643,7 +20646,8 @@ touch = t > 0 && bk >= 1 ? Math.exp(-t * 6) * Math.min(1, t * 30) : 0,
 fl = 0.05 * Math.sin(clock * 0.8),
 push = 0.12 * S(0, 0.55, p) * (1 - S(0.62, 1, p)) * S(0.2, 1, t / o) * all,
 Fw = Math.min(2.083 * W, 0.985 * H);
-let eye = [-1.25 + fl, 0.28 + 0.4 * fl, -3.55],
+const front = m.front || 0;
+let eye = trumpMix([-1.25 + fl, 0.28 + 0.4 * fl, -3.55], [0.5 * fl, 0.3 * fl, -3.774], front),
 at = [0, 0, 0],
 F = (view.cardH * 3.774) / 1.4,
 cy = view.cardY,
@@ -20741,7 +20745,7 @@ const d = i - w,
 down = fall(i),
 gone = q.n ? 0 : trumpGone(T, i, t) * (bk < 1 ? Math.min(1, down * 1.05) : 1);
 if (gone >= 1) return;
-const tilt = TRUMP_TILT[i % 12],
+const tilt = TRUMP_TILT[i % 12] * (1 - front),
 xc = -0.5 + (i + 0.5) / N,
 home = [xc, 0, -0.03 * tilt],
 R = row(gone > 0 && bk >= 1 ? Math.max(d, -0.6) : d),
@@ -20921,7 +20925,7 @@ join(eye, [
 ]),
 join(colour, body, [
 "in vec3 L;in vec3 V;in vec2 B;out vec4 o;uniform sampler2D uL,uN,uM0;uniform vec4 uCh;",
-"uniform float uHw,uHh,uRad,uTh,uSide,uScale,uX,uCard,uSeed,uHot,uDim,uEdge,uDark,uAl,uGone,uFlash,uLook,uSheen,uSoft;uniform vec2 uLd;",
+"uniform float uHw,uHh,uRad,uTh,uSide,uScale,uX,uCard,uSeed,uHot,uDim,uEdge,uDark,uAl,uGone,uFlash,uLook,uSheen,uSoft,uLit;uniform vec2 uLd;uniform vec3 uBd;",
 "float sd(vec2 p,vec2 h,float q){vec2 d=abs(p)-h+q;return length(max(d,0.))+min(max(d.x,d.y),0.)-q;}",
 "float D(vec2 p){float d=sd(p,vec2(uHw,uHh),uRad);return uCard>.5?max(d,sd(p+vec2(uX,0.),vec2(.5,.7),.11)):d;}",
 "float bell(float x){x=x*x;return 1./(1.+x*(1.+x*.7));}",
@@ -20944,6 +20948,7 @@ join(colour, body, [
 " float sx=q.x+uX*uCard,s1=sx*.8+q.y*.5-.20-uLook,s2=sx*.8+q.y*.5+.24-uLook;",
 " E+=mix(uB,vec3(1.),.35)*((.022+.05*bell(s1/.16)+.03*bell(s2/.03))*(1.+uSheen*3.)*i1*.55)+mix(uB,uA,.5)*(bev*bev*(.03+.28*LG)*uEdge*.8);",
 " E+=mix(uA,uW,.55)*((hair*(.16+1.25*LG)+hair2*LG*.22)*uEdge);",
+" E+=(uBd*(.85+.3*q.y/uHh)+(uBd+vec3(.025))*uLit*(1.5*bell((u+1.)/.42)+.7*bell((u-1.)/.36)))*i1;",
 " E=E*kp+mix(uA,uW,.35)*(ed*i1*.60)+mix(uB,uA,.7)*(uFlash*i1*(.05+.25*bev));",
 " float al=1.-(1.-i1*uDark)*(1.-wall*.35);o=vec4(tone(E)*uAl,al*uAl*kp);}",
 ]),
@@ -20951,10 +20956,12 @@ join(colour, body, [
 mark: [
 join(eye, [
 "in vec2 a;uniform vec3 uPos;uniform mat3 uRm;uniform float uScale,uFlip,uPart;out vec2 q;",
-"void main(){vec2 p=vec2(-.40,.61)+a*vec2(.10,.05);q=(p*vec2(1.,-1.)/1.)+vec2(.5,.7);q.y/=1.4;if(uPart>.5)p=-p;p.x*=uFlip;",
+"void main(){vec2 p=vec2(-.36,.585)+a*vec2(.13,.105);q=(p*vec2(1.,-1.)/1.)+vec2(.5,.7);q.y/=1.4;if(uPart>.5)p=-p;p.x*=uFlip;",
 " gl_Position=clip(uPos+uRm*vec3(p*uScale,0.));}",
 ]),
-join(["in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl;void main(){float t=texture(uT,q).r*.85*uAl;o=vec4(vec3(t),t);}"]),
+join([
+"in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl,uSpot;uniform vec3 uBd;void main(){float t=texture(uT,q).r*mix(.85,1.,uSpot)*uAl,d=length((q*vec2(1.,1.4)-vec2(.146,.133))/vec2(.135,.1)),k=uSpot*uAl*(1.-smoothstep(.62,1.,d));o=vec4(vec3(t)+uBd*k*(1.-t),max(t,k));}",
+]),
 ],
 big: [
 join(eye, [
@@ -21113,7 +21120,7 @@ out[o + 7] = (0.0007 + rnd() * 0.001) * (rnd() > 0.96 ? 1.9 : 1) * (big ? 1.2 : 
 }
 return out.subarray(0, n * 8);
 }
-function trumpMarkPicture(minutes) {
+function trumpMarkPicture(minutes, large) {
 const cv = document.createElement("canvas"),
 x = cv.getContext("2d");
 cv.width = 500;
@@ -21121,9 +21128,9 @@ cv.height = 700;
 x.fillStyle = "#000";
 x.fillRect(0, 0, 500, 700);
 x.fillStyle = "#fff";
-x.font = "500 34px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+x.font = (large ? "600 64px" : "500 34px") + " -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
 x.textBaseline = "middle";
-x.fillText(minutes, 37, 48);
+x.fillText(minutes, large ? 36 : 37, large ? 67 : 48);
 return cv;
 }
 function trumpGlassPainter(cv, body) {
@@ -21199,15 +21206,17 @@ gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, 
 }
 };
 let markTex = null,
-marked = 0;
-const mark = minutes => {
-if (marked === minutes) return;
-marked = minutes;
+marked = "",
+large = false; // in the hand the number is large
+const mark = (minutes, how) => {
+if (how != null) large = how;
+if (marked === minutes + "/" + large) return;
+marked = minutes + "/" + large;
 if (markTex) gl.deleteTexture(markTex);
 markTex = texture(
 7,
 gl.CLAMP_TO_EDGE,
-() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, trumpMarkPicture(minutes)),
+() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, trumpMarkPicture(minutes, large)),
 true
 );
 };
@@ -21370,6 +21379,8 @@ f1("uTurn", q.turn);
 f1("uFlip", q.flip);
 f1("uLook", R[6] * 1.1 + R[7] * 0.7);
 f1("uSheen", q.sheen);
+f1("uLit", q.lit || 0);
+v3("uBd", q.body || [0, 0, 0]);
 v3("uCrop", q.crop);
 f1("uSide", lx > 0 ? -1 : 1);
 strip();
@@ -21388,6 +21399,8 @@ gl.uniformMatrix3fv(at("uRm"), false, m.rm);
 f1("uScale", m.scale);
 f1("uFlip", m.flip);
 f1("uPart", m.part);
+f1("uSpot", m.spot || 0);
+v3("uBd", m.body || [0, 0, 0]);
 f1("uAl", m.a);
 strip();
 });
@@ -21398,6 +21411,7 @@ return {
 canvas: cv,
 paint,
 cast,
+number: mark,
 colours: c => (col = c),
 jobs: [
 () => texture(6, gl.REPEAT, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, trumpClouds())),
@@ -21958,12 +21972,281 @@ try {
 startTrumpSource("back", Math.min(0.95, 0.5 + T.hold * 0.2), 0, 0, 0, TRUMP_BACK_LANDS / sec);
 } catch (_) {}
 }
+const TRUMP_HANDS = ["30", "45", "own"];
+const TRUMP_OWN = { from: 10, to: 90, start: 20 };
+const trumpHandMinutes = (T, k) => (k === "own" ? T.own : +k);
+const trumpLitOf = cast => cast.ex.map(e => (e.n ? 1 : 0));
+const trumpHandGround = () => (FINISH_GROUND[document.body.dataset.work] || FINISH_GROUND.other).map(v => v * 0.62 + 0.012);
+const trumpHandCrop = cast => (cast.base[1] > 600 ? [300, cast.base[1], 345] : [cast.side ? 300 : 293, 349, 330]);
+function trumpHandLight(scene, lit, k, crop) {
+const body = trumpHandGround().map(v => v * 0.55 * k);
+scene.sheets.forEach(q => {
+if (!q.card) return;
+const on = lit[q.i] == null ? 1 : lit[q.i],
+m = 1 - (1 - on) * k;
+q.hot *= (0.2 + 0.8 * m) * (1 + 0.8 * k);
+q.dim *= 0.4 + 0.6 * m;
+q.edge *= (0.45 + 0.55 * m) * (1 + 0.15 * k);
+q.lit = on * k;
+q.body = body; // a solid dark body: nothing shines through from the card behind it
+q.dark += (1 - q.dark) * k;
+if (q.flip > 0) q.crop = trumpMix(q.crop, crop, k);
+});
+scene.marks.forEach(q => {
+q.spot = k;
+q.body = body;
+});
+scene.page = Math.max(scene.page, k);
+return scene;
+}
+async function makeTrumpHandBody(T) {
+const c = T.cast,
+side = c.side,
+m = c.masks[TRUMP_ALL].m,
+ims = await Promise.all(
+[trumpPicture(TRUMP_LINES[side])].concat(m.map(([n]) => trumpPicture(bodyMaskSrc(side ? "back" : "front", n))))
+),
+dots = Math.min(window.devicePixelRatio || 1, 3),
+H = Math.round(T.view.cardH * dots),
+W = Math.round(H / 1.4),
+[cx, cy, wide] = trumpHandCrop(c),
+k = W / wide,
+put = (x, im) => im && x.drawImage(im, W / 2 - cx * k, H / 2 - cy * k, 600 * k, 1229 * k),
+lay = () => {
+const x = Object.assign(document.createElement("canvas"), { width: W, height: H }).getContext("2d");
+x.imageSmoothingQuality = "high";
+return x;
+},
+rgb = (c, a) => "rgba(" + c.map(q => Math.round(Math.min(1, q) * 255)).join() + "," + (a == null ? 1 : a) + ")",
+tint = colour => {
+const x = lay();
+put(x, ims[0]);
+x.globalCompositeOperation = "multiply";
+x.fillStyle = colour;
+x.fillRect(0, 0, W, H);
+return x;
+},
+col = T.col,
+calm = tint(rgb(trumpMix(col.a, [0.86, 0.86, 0.92], 0.74))),
+hot = tint(rgb(trumpMix(col.a, [1, 1, 1], 0.08))),
+only = lay();
+m.forEach(([, much], i) => {
+only.globalAlpha = much;
+put(only, ims[i + 1]);
+});
+hot.globalCompositeOperation = "destination-in";
+hot.drawImage(only.canvas, 0, 0);
+T.handBody = { W, H, calm: calm.canvas, hot: hot.canvas, rgb, ground: trumpHandGround(), edge: trumpMix(col.a, [1, 1, 1], 0.72) };
+}
+function paintTrumpStill(T, key, side) {
+const { W, H, calm, hot, rgb, ground, edge } = T.handBody,
+cv = T.hand[key],
+m = trumpHandMinutes(T, key),
+lit = trumpLitOf(trumpCastOf(T.s, m).cast),
+N = lit.length,
+u = H / 330,
+x = cv.getContext("2d"),
+r = 26 * u,
+in1 = 3 * u,
+wide = (W - 2 * in1) / N,
+small = Math.min(6 * u, wide * 0.3);
+if (cv.width !== W) {
+cv.width = W;
+cv.height = H;
+}
+x.clearRect(0, 0, W, H);
+const round = (a, b, w, h, q) => {
+x.beginPath();
+x.roundRect(a, b, w, h, q);
+};
+const ends = i => [i ? small : r - in1, i < N - 1 ? small : r - in1, i < N - 1 ? small : r - in1, i ? small : r - in1];
+round(0, 0, W, H, r);
+let g = x.createLinearGradient(W, 0, 0, H);
+g.addColorStop(0, rgb(ground.map(v => v * 1.1 + 0.02)));
+g.addColorStop(0.5, rgb(ground));
+g.addColorStop(1, rgb(ground.map(v => v * 0.7)));
+x.fillStyle = g;
+x.fill();
+lit.forEach((on, i) => {
+const a = in1 + i * wide + 0.7 * u,
+w = wide - 1.4 * u;
+x.save();
+round(a, in1, w, H - 2 * in1, ends(i));
+x.clip();
+g = x.createLinearGradient(a, 0, a + w, 0);
+g.addColorStop(0, "rgba(255,255,255," + (on ? 0.11 : 0.025) + ")");
+g.addColorStop(0.4, "rgba(255,255,255," + (on ? 0.03 : 0.01) + ")");
+g.addColorStop(1, "rgba(255,255,255," + (on ? 0.06 : 0.015) + ")");
+x.fillStyle = g;
+x.fillRect(a, 0, w, H);
+if (on) {
+x.fillStyle = rgb(T.col.b, 0.075);
+x.fillRect(a, 0, w, H);
+}
+x.globalCompositeOperation = "lighter";
+x.globalAlpha = on ? 0.5 : 0.18;
+x.drawImage(calm, 0, 0);
+x.globalAlpha = on ? 1 : 0.2;
+x.drawImage(hot, 0, 0);
+if (on) x.drawImage(hot, 0, 0);
+x.globalAlpha = 0.45;
+if (on) x.drawImage(hot, 0, 0);
+x.restore();
+round(a, in1, w, H - 2 * in1, ends(i));
+g = x.createLinearGradient(0, 0, 0, H);
+g.addColorStop(0, rgb(edge, on ? 0.9 : 0.26));
+g.addColorStop(0.5, rgb(edge, on ? 0.42 : 0.12));
+g.addColorStop(1, rgb(edge, on ? 0.6 : 0.16));
+x.strokeStyle = g;
+x.lineWidth = u;
+x.stroke();
+});
+x.font = "600 " + 30 * u + "px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+x.textBaseline = "middle";
+const long = x.measureText(m).width;
+(side ? [side] : [-1, 1]).forEach(at => {
+x.save();
+x.translate(W / 2, H / 2);
+if (!side && at > 0) x.rotate(Math.PI);
+const left = side > 0 ? W / 2 - 17 * u - long : -W / 2 + 17 * u,
+y = -H / 2 + 31.5 * u;
+x.save();
+x.translate(left + long / 2, y);
+x.scale(1, 0.74);
+g = x.createRadialGradient(0, 0, 0, 0, 0, 32 * u);
+const dark = ground.map(v => v + 0.02);
+g.addColorStop(0, rgb(dark));
+g.addColorStop(0.66, rgb(dark, 0.94));
+g.addColorStop(1, rgb(dark, 0));
+x.fillStyle = g;
+x.fillRect(-32 * u, -32 * u, 64 * u, 64 * u);
+x.restore();
+x.fillStyle = "#fff";
+x.fillText(m, left, y);
+x.restore();
+});
+}
+const trumpHandSide = (T, k) => (k === T.pick ? 0 : T.sides.indexOf(k) * 2 - 1);
+function dealTrumpHand(T) {
+const box = document.createElement("div");
+box.className = "trp-hand";
+T.el.insertBefore(box, T.el.firstChild);
+T.handBox = box;
+T.hand = {};
+const h = T.view.cardH;
+TRUMP_HANDS.forEach(k => {
+const cv = (T.hand[k] = document.createElement("canvas"));
+cv.style.cssText = "width:" + h / 1.4 + "px;height:" + h + "px;top:" + (T.view.cardY * T.view.H - h / 2) + "px";
+box.appendChild(cv);
+});
+placeTrumpHand(T, true);
+makeTrumpHandBody(T).then(() => {
+if (trumpPage !== T) return;
+paintTrumpStill(T, T.pick, 0);
+box.classList.add("on");
+const left = T.sides.slice();
+const next = () => {
+if (trumpPage !== T) return;
+const k = left.shift();
+if (!k) return placeTrumpHand(T);
+paintTrumpStill(T, k, trumpHandSide(T, k));
+requestAnimationFrame(next);
+};
+requestAnimationFrame(next);
+});
+}
+function placeTrumpHand(T, closed) {
+const h = T.view.cardH,
+side = TRUMP_HANDS.filter(k => k !== T.pick).sort((a, b) => trumpHandMinutes(T, a) - trumpHandMinutes(T, b));
+T.sides = side;
+TRUMP_HANDS.forEach(k => {
+const e = T.hand[k],
+s = side.indexOf(k) * 2 - 1;
+e.classList.toggle("mid", k === T.pick);
+e.style.transform =
+"translateX(-50%)" +
+(k === T.pick || closed
+? ""
+: " translate(" + (s * h * 0.191).toFixed(1) + "px," + (h * 0.109).toFixed(1) + "px) rotate(" + s * 9.5 + "deg) scale(.867)");
+});
+}
+function trumpHandAt(T, x, y) {
+if (!T.hand || !T.sides) return null;
+const h = T.view.cardH,
+dx = x - T.view.W / 2,
+dy = y - T.view.cardY * T.view.H;
+return Math.abs(dx) > h * 0.36 && dy > -h * 0.42 && dy < h * 0.64 ? T.sides[dx < 0 ? 0 : 1] : null;
+}
+function pickTrumpHand(T, k) {
+if (T.pick === k || T.state !== "rest" || T.hold || !T.handBody) return;
+haptic();
+T.pick = k;
+T.minutes = trumpHandMinutes(T, k);
+setTrumpCast(T);
+Object.assign(T.turn, trumpNewTurn());
+showTrumpReal(T, false);
+placeTrumpHand(T);
+TRUMP_HANDS.forEach(q => paintTrumpStill(T, q, trumpHandSide(T, q)));
+if (T.ruler) T.ruler.roll(T.minutes, 120, true);
+}
+function showTrumpReal(T, on) {
+if (!T.hand || T.real === on) return;
+T.real = on;
+T.el.classList.toggle("real", on);
+}
+function bindTrumpRuler() {
+const T = trumpPage;
+T.ruler = makeRuler($(".trp-rul", T.el), {
+from: TRUMP_OWN.from,
+to: TRUMP_OWN.to,
+at: T.minutes,
+gap: 11,
+every: 15,
+step: m => {
+if (T.state !== "rest" || T.hold) return;
+T.own = m;
+T.minutes = m;
+const other = T.pick !== "own";
+T.pick = "own";
+Object.assign(T.turn, trumpNewTurn());
+showTrumpReal(T, false);
+if (T.handBody) {
+if (other) {
+placeTrumpHand(T);
+T.sides.forEach(q => paintTrumpStill(T, q, trumpHandSide(T, q)));
+}
+paintTrumpStill(T, "own", 0);
+}
+sayTrumpHand(T, trumpCastOf(T.s, m));
+T.planned = false;
+clearTimeout(T.check);
+T.check = setTimeout(() => trumpPage === T && setTrumpCast(T), 160);
+},
+rest: () => {},
+});
+}
+function sayTrumpHand(T, q) {
+const all = q.list.length,
+n = q.list.filter(x => x.n).length,
+sets = q.list.reduce((t, x) => t + x.n, 0);
+$(".trp-fit", T.el).textContent =
+(n === all ? "All " + trumpCount(all, "exercise") : n + " of " + trumpCount(all, "exercise")) + ", " + trumpCount(sets, "set");
+}
+function trumpHandRests(T) {
+if (!T.hand) return false;
+const at = Math.max(...T.turn.at.map(q => Math.hypot(Math.sin(q[0] / 2), Math.sin(q[1] / 2))));
+T.near = T.near == null ? 1 : T.near + ((T.state === "rest" ? 1 : 0) - T.near) * 0.2;
+if (Math.abs(Math.round(T.near) - T.near) < 0.01) T.near = Math.round(T.near);
+showTrumpReal(T, T.state !== "rest" || T.near < 1 || T.turn.held || at > 0.004);
+const large = T.state === "rest" || (T.state !== "done" && T.hold < 1.2);
+if (T.painter.number && large !== T.large) T.painter.number(T.minutes, (T.large = large));
+return !T.real && T.drawings > 32;
+}
 const TRUMP_HOLD =
 /[?&]dev\b/.test(location.search) && +new URLSearchParams(location.search).get("tsec")
 ? +new URLSearchParams(location.search).get("tsec")
 : 30; // test only: a shorter hold
-const TRUMP_TIMES = [30, 45];
-const TRUMP_CUSTOM = { from: 10, to: 90, row: 40, start: 20 };
+const TRUMP_FIRST = 30; // the card that stands in front when he comes in
 const TRUMP_END = 2.85; // seconds after the lock until the page is gone
 let trumpPage = null;
 ACT.iwTrump = () => {
@@ -21984,10 +22267,10 @@ fetchTrumpSound();
 function warmTrump() {
 const s = activeSession();
 if (!s || trumpPage) return;
-if (trumpOn(s) || trumpCardsLeft(s.d)) makeTrumpPainter(trumpCastOf(s, trumpOn(s) ? 0 : TRUMP_TIMES[0]).cast, trumpMinutes(s));
+if (trumpOn(s) || trumpCardsLeft(s.d)) makeTrumpPainter(trumpCastOf(s, trumpOn(s) ? 0 : TRUMP_FIRST).cast, trumpMinutes(s));
 loadTrumpSound();
 }
-const trumpMinutes = s => (trumpOn(s) ? s.items.find(it => it.trump).trump : TRUMP_TIMES[0]);
+const trumpMinutes = s => (trumpOn(s) ? s.items.find(it => it.trump).trump : TRUMP_FIRST);
 function makeTrumpPainter(cast, minutes) {
 const X = trumpStudio;
 clearTimeout(X.sleep);
@@ -22087,24 +22370,18 @@ left,
 play,
 on,
 used,
-minutes: on ? trumpMinutes(s) : TRUMP_TIMES[0],
-custom: TRUMP_CUSTOM.start,
-isCustom: false,
+minutes: on ? trumpMinutes(s) : TRUMP_FIRST,
+pick: "" + TRUMP_FIRST,
+own: TRUMP_OWN.start,
 hold: 0,
 back: 1,
-up: 0,
 after: 0,
 clock: 0,
 idle: 0,
 state: "rest",
 turn: trumpNewTurn(),
-}),
-tile = (m, big, small) => '<button data-a="trumpTime" data-m="' + m + '"><b>' + big + "</b><span>" + small + "</span></button>",
-keeps = m => {
-const q = trumpCastOf(s, m);
-return trumpCount(q.plan.n.filter(Boolean).length, "exercise");
-};
-el.className = "trp";
+});
+el.className = "trp" + (play ? " pick" : "");
 el.innerHTML =
 '<div class="trp-low"></div><div class="trp-top"><button class="trp-x" data-a="trumpClose" aria-label="Close">' +
 ICON.close +
@@ -22116,10 +22393,7 @@ ICON.close +
 : "Two new cards on Sunday") +
 '</p></div><div class="trp-stage"></div>' +
 (play
-? '<div class="trp-time"><div class="trp-up"><h3>Pick your time</h3><div class="trp-pick"><i></i>' +
-TRUMP_TIMES.map(m => tile(m, m + "<small>min</small>", keeps(m))).join("") +
-tile("custom", "Custom", T.custom + " min") +
-'</div></div><div class="trp-whl"><i></i><div class="trp-sc"></div><span>min</span></div></div><div class="trp-say"><p></p><p></p></div>' +
+? '<div class="trp-time"><p class="trp-fit"></p><div class="trp-rul"></div></div><div class="trp-say"><p></p><p></p></div>' +
 '<button class="trp-hold"><i></i><span>Hold</span><em></em></button>'
 : '<div class="trp-was' +
 (on ? "" : " two") +
@@ -22135,10 +22409,11 @@ setTrumpCast(T);
 T.col = trumpColours(document.body);
 setTrumpView(T);
 if (play) {
+dealTrumpHand(T);
 T.btn = $(".trp-hold", el);
 T.wide = T.btn.clientWidth;
-drawTrumpTime();
-bindTrumpWheel();
+sayTrumpHand(T, trumpCastOf(s, T.minutes));
+bindTrumpRuler();
 bindTrumpHold();
 }
 if (play || on) bindTrumpTurn();
@@ -22167,6 +22442,7 @@ if (!T) return;
 trumpPage = null;
 document.body.classList.remove("trpon");
 if (T.unlisten) T.unlisten();
+if (T.painter && T.painter.number) T.painter.number(T.minutes, false);
 cancelAnimationFrame(T.raf);
 stopTrumpSound(now ? 1.2 : 0.25);
 T.el.classList.remove("in");
@@ -22183,16 +22459,9 @@ st = $(".trp-stage", el).getBoundingClientRect(),
 W = el.clientWidth,
 H = el.clientHeight,
 cards = T.play || T.on ? 1 : T.used.length,
-room = st.height + (T.play ? 150 : 0), // the times stand lower while the wheel is away
-h = Math.min(T.play ? room * 0.76 : room * 0.86, W * (cards > 1 ? 0.6 : 1.02));
-T.view = {
-W,
-H,
-cardH: h,
-cardY: (st.top + room * (T.play ? 0.45 : 0.5)) / H,
-wheel: { k: Math.min(1, (st.height * 0.86) / h), y: (room * 0.45 - st.height * 0.49) / H },
-sign: { x: W / 2, y: H * 0.1, h: 15 },
-};
+room = st.height,
+h = Math.min(T.play ? room / 1.14 : room * 0.86, W * (T.play ? 0.85 : cards > 1 ? 0.6 : 1.02)); // the two cards behind hang lower than the first
+T.view = { W, H, cardH: h, cardY: (st.top + room * 0.5 - (T.play ? h * 0.05 : 0)) / H, sign: { x: W / 2, y: H * 0.1, h: 15 } };
 if (T.play || T.on) return;
 const day = noonOf(T.s.d).getDay();
 T.gone = T.used.map(s => {
@@ -22204,52 +22473,15 @@ return Object.assign(trumpUsedCast(s.items), { back: day / 6, col: trumpColours(
 });
 T.cast = Object.assign({}, T.cast, { ex: [], masks: T.gone.map(u => ({ side: u.side, m: u.m })) });
 }
-ACT.trumpTime = el => {
-const T = trumpPage;
-if (!T || T.state !== "rest" || T.hold) return;
-haptic();
-T.isCustom = el.dataset.m === "custom";
-T.minutes = T.isCustom ? T.custom : +el.dataset.m;
-drawTrumpTime();
-setTrumpCast(T);
-};
-function drawTrumpTime() {
-const T = trumpPage,
-all = $$(".trp-pick button", T.el),
-at = T.isCustom ? all.length - 1 : TRUMP_TIMES.indexOf(T.minutes);
-all.forEach((b, i) => b.classList.toggle("on", i === at));
-$(".trp-pick > i", T.el).style.transform = "translateX(calc(" + at + " * (100% + 8px)))";
-T.el.classList.toggle("cus", T.isCustom);
-}
 function setTrumpCast(T) {
 const q = trumpCastOf(T.s, T.play ? T.minutes : 0);
 clearTimeout(T.check);
 Object.assign(T, { plan: q.plan, list: q.list, cast: q.cast, times: q.times, same: q.same, planned: true });
 if (T.painter) T.painter.cast(T.cast, T.minutes);
 if (!T.play || !T.btn) return;
+sayTrumpHand(T, q);
 T.btn.classList.toggle("off", T.same);
 $("span", T.btn).textContent = T.same ? "Already that short" : "Hold";
-}
-function bindTrumpWheel() {
-const T = trumpPage,
-R = TRUMP_CUSTOM,
-small = $(".trp-pick [data-m=custom] span", T.el);
-makeWheel($(".trp-sc", T.el), {
-count: R.to - R.from + 1,
-at: T.custom - R.from,
-row: R.row,
-text: i => R.from + i,
-step: i => {
-T.custom = R.from + i;
-if (!T.isCustom || T.state !== "rest") return;
-T.minutes = T.custom;
-small.textContent = T.custom + " min";
-T.planned = false;
-clearTimeout(T.check);
-T.check = setTimeout(() => trumpPage === T && T.isCustom && setTrumpCast(T), 160);
-},
-rest: () => {},
-});
 }
 function bindTrumpTurn() {
 const T = trumpPage,
@@ -22300,6 +22532,8 @@ q.held = false;
 const now = performance.now();
 if (now - at > 80) q.speed = [0, 0]; // it stood still before he let go
 if (way < 8 && now - from < 300) {
+const k = trumpHandAt(T, x, y);
+if (k) return pickTrumpHand(T, k);
 haptic();
 q.speed = [11, 0];
 }
@@ -22478,7 +22712,7 @@ function showTrumpCard(T, P, atOnce) {
 T.painter = P;
 P.colours(T.col);
 P.canvas.className = "trp-cv" + (atOnce ? "" : " late");
-T.el.insertBefore(P.canvas, T.el.firstChild);
+T.el.insertBefore(P.canvas, T.handBox ? T.handBox.nextSibling : T.el.firstChild);
 P.canvas.onclick = null;
 P.canvas.addEventListener("webglcontextlost", () => trumpPage === T && T.state === "rest" && closeTrumpPage(), { once: true });
 sizeTrump(T);
@@ -22495,7 +22729,10 @@ const ms = now - T.last;
 T.last = now;
 if (T.painter && T.state !== "done") watchTrumpSpeed(T, ms);
 trumpStep(T, now, Math.min(ms, 50) / 1000);
-if (T.painter && T.state === "rest" && !T.turn.held && ++T.idle % 5 === 0) T.painter.more();
+if (T.painter && T.state === "rest" && !T.turn.held && ++T.idle % 5 === 0) {
+T.painter.more();
+if (T.play && T.idle > 30 && T.ahead !== TRUMP_OWN.to) trumpCastOf(T.s, (T.ahead = T.ahead ? T.ahead + 1 : TRUMP_OWN.from));
+}
 if (trumpPage === T && T.painter) drawTrump(T);
 }
 function watchTrumpSpeed(T, ms) {
@@ -22520,25 +22757,31 @@ sizeTrump(T);
 }
 }
 function drawTrump(T) {
-const wheel = T.isCustom && T.state === "rest" ? 1 : 0;
-T.up = Math.abs(wheel - T.up) < 0.002 ? wheel : T.up + (wheel - T.up) * 0.16;
+if (trumpHandRests(T)) return;
 const v = T.view,
-small = T.state === "done" ? 1 : 1 - (1 - v.wheel.k) * T.up,
 res = T.painter.canvas.width / v.W,
 big = {
 W: v.W * res,
 H: v.H * res,
-cardH: v.cardH * res * small,
-cardY: v.cardY - (T.state === "done" ? 0 : T.up * v.wheel.y),
+cardH: v.cardH * res,
+cardY: v.cardY,
 sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
 },
 scene =
 T.play || T.on
-? trumpScene(T.cast, T.times, big, { t: T.hold, back: T.back, after: T.after, clock: T.clock, turn: T.turn })
+? trumpScene(T.cast, T.times, big, {
+t: T.hold,
+back: T.back,
+after: T.after,
+clock: T.clock,
+turn: T.turn,
+front: T.hand ? T.near : 0,
+})
 : trumpUsedScene(T.gone, big, T.clock);
 if (T.state === "rest" && T.clock > T.whole) trumpWhole(scene, T.clock - T.whole);
 if (scene.page > 0) T.el.style.setProperty("--room", (1 - scene.page).toFixed(3));
-T.painter.paint(scene, T.clock);
+T.painter.paint(T.hand ? trumpHandLight(scene, trumpLitOf(T.cast), T.near, trumpHandCrop(T.cast)) : scene, T.clock);
+T.drawings = (T.drawings || 0) + 1;
 }
 function trumpUsualMinutes(s) {
 const t = Object.values(S.sessions)
@@ -22611,6 +22854,521 @@ cv.classList.add("on");
 },
 () => 0
 );
+}
+const FINISH_AT = {
+front: {
+Neck: [276, 178, 0.9],
+Traps: [214, 188, 0.4],
+"Front Delts": [182, 232, 1],
+"Side Delts": [143, 254, 1],
+Chest: [246, 262, 1],
+Biceps: [160, 344, 1],
+Forearms: [122, 468, 1],
+Abs: [272, 404, 1],
+Obliques: [214, 436, 1],
+Quads: [214, 640, 1],
+Adductors: [270, 612, 1],
+Calves: [207, 930, 0.7],
+},
+back: {
+Neck: [280, 122, 0.9],
+Traps: [262, 204, 1],
+"Rear Delts": [172, 232, 1],
+"Side Delts": [137, 256, 0.7],
+"Upper Back": [234, 272, 1],
+Lats: [220, 392, 1],
+"Lower Back": [286, 446, 1],
+Triceps: [148, 344, 1],
+Forearms: [110, 468, 0.9],
+Glutes: [246, 556, 1],
+Hamstrings: [218, 700, 1],
+Adductors: [282, 664, 0.4],
+Calves: [202, 930, 1],
+},
+};
+const FINISH_EDGE = {
+front: [
+263, 250, 247, 237, 237, 244, 256, 253, 222, 187, 149, 138, 133, 132, 132, 131, 126, 126, 123, 113, 102, 95, 92, 91, 90, 85, 78, 57, 37,
+20, 20, 39, 38, 53, 174, 176, 180, 186, 193, 195, 193, 191, 183, 176, 171, 170, 170, 172, 178, 181, 184, 188, 193, 196, 193, 192, 186,
+174, 156, 152, 167, 300,
+],
+back: [
+263, 252, 251, 240, 240, 249, 258, 248, 215, 174, 142, 132, 127, 127, 127, 127, 121, 121, 116, 104, 92, 86, 82, 81, 77, 71, 64, 40, 17,
+6, 30, 22, 19, 35, 175, 176, 178, 181, 186, 190, 195, 196, 195, 194, 185, 178, 174, 173, 173, 177, 182, 185, 189, 192, 195, 197, 194,
+193, 173, 164, 183, 300,
+],
+body: [196, 206, 212, 209, 207, 205, 200, 196, 194, 190, 184, 180, 178, 175, 174, 173], // from 360 to 680, where the arms hang beside it
+};
+const FINISH_FRAMES = {
+up: { from: 0, to: 505, k: 0.96, low: false, look: 1 },
+reach: { from: 0, to: 570, k: 0.79, low: false, arms: true, look: 0.8 },
+low: { from: 445, to: 1075, k: 0.7, low: true, look: 1 },
+all: { from: 0, to: 1215, k: 0.5, low: null, arms: true, look: 0.6 },
+};
+const finishFrameShows = (f, m) => {
+const legs = LOWER_BODY.includes(m);
+if (f === "all") return true;
+if (FINISH_FRAMES[f].low !== legs) return false;
+return f !== "up" || m !== "Forearms";
+};
+function finishMuscles(sets) {
+const by = {};
+sets.forEach(x => {
+const t = tagsOf(x.exId)[0],
+m = BODY_MASK_OF[t] || t;
+by[m] = (by[m] || 0) + 1;
+});
+return by;
+}
+function finishViews(by) {
+const names = Object.keys(by),
+looks = [];
+["front", "back"].forEach(side =>
+Object.keys(FINISH_FRAMES).forEach(frame =>
+looks.push({ side, frame, on: names.filter(m => FINISH_AT[side][m] && finishFrameShows(frame, m)) })
+)
+);
+const worth = (v, on) => on.reduce((n, m) => n + by[m] * FINISH_AT[v.side][m][2], 0) * FINISH_FRAMES[v.frame].look,
+count = on => on.reduce((n, m) => n + by[m], 0);
+let best = null;
+looks.forEach(a =>
+[null].concat(looks).forEach(b => {
+const rest = b ? b.on.filter(m => !a.on.includes(m)) : [],
+left = count(names) - count(a.on) - count(rest);
+if (b && !rest.length) return;
+const v = worth(a, a.on) * 2.4 + (b ? worth(b, rest) : 0) - left * 3 - (b ? 0.2 : 0);
+if (!best || v > best.v + 1e-6) best = { v, a, b, rest };
+})
+);
+const A = Object.assign({}, best.a),
+B = best.b && Object.assign({}, best.b, { on: best.rest });
+const room = A.frame === "all" ? 8 : 6,
+many = A.on.slice().sort((x, y) => by[y] - by[x]);
+A.on = many.slice(0, room);
+return { a: A, b: B, off: names.filter(m => !A.on.includes(m)) };
+}
+function finishPlaces(view, by, box) {
+const F = box.frame,
+edge = FINISH_EDGE[view.side],
+dotY = y => (y - box.y) / box.k + F.from,
+free = (y0, y1) => {
+let r = box.w / 2 - 6;
+for (let y = y0; y <= y1; y += 6) {
+const u = dotY(y),
+i = Math.floor(u / 20);
+if (u < 0 || !edge[i]) continue;
+let e = edge[i];
+if (!F.arms && i >= 21 && i < 34) e = FINISH_EDGE.body[i - 18];
+r = Math.min(r, box.x + e * box.k);
+}
+return r;
+};
+const H = 42,
+top = box.top,
+end = box.bottom - H,
+n = view.on.length,
+step = n > 6 ? 18 : 12,
+ys = [];
+for (let y = top; y <= end; y += step) ys.push(y);
+const pen = document.createElement("canvas").getContext("2d");
+const L = view.on
+.map(m => {
+const [ax, ay] = FINISH_AT[view.side][m];
+pen.font = "400 14px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+const a = pen.measureText(m).width;
+pen.font = "600 18px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+const w = Math.ceil(Math.max(a, pen.measureText(by[m] + (by[m] === 1 ? " set" : " sets")).width));
+return {
+m,
+w,
+x: box.x + ax * box.k,
+y: box.y + (ay - F.from) * box.k,
+cost: ys.map(y => Math.max(0, 16 + w + 10 - free(y - 2, y + H)) * 30),
+};
+})
+.sort((a, b) => a.y - b.y);
+const cross = (a, b) => {
+const s = (p, q, r) => Math.sign((q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]));
+return s(a[0], a[1], b[0]) !== s(a[0], a[1], b[1]) && s(b[0], b[1], a[0]) !== s(b[0], b[1], a[1]);
+};
+const known = {},
+line = (l, y) => [
+[16 + l.w + 6, y + H],
+[l.x, l.y],
+],
+cuts = (l, o, y) => {
+const x1 = 16 + o.w + 4;
+return (
+cross(l, [
+[12, y],
+[x1, y + H],
+]) ||
+cross(l, [
+[12, y + H],
+[x1, y],
+])
+);
+};
+const side = ids => {
+const key = ids.join();
+if (known[key]) return known[key];
+let best = { v: Infinity, at: [] };
+const go = (i, at, v) => {
+if (v >= best.v) return;
+if (i === ids.length) {
+best = { v, at: at.slice() };
+return;
+}
+const l = L[ids[i]];
+for (let q = 0; q < ys.length; q++) {
+if (at.some(p => Math.abs(ys[p] - ys[q]) < H + 14)) continue;
+const mine = line(l, ys[q]);
+let c = l.cost[q] + Math.hypot(mine[0][0] - l.x, mine[0][1] - l.y) * 0.5 + (mine[0][0] > l.x ? 60 : 0);
+at.forEach((p, j) => {
+const o = L[ids[j]],
+his = line(o, ys[p]);
+if (cross(mine, his)) c += 900;
+if (cuts(mine, o, ys[p]) || cuts(his, l, ys[q])) c += 900;
+});
+at.push(q);
+go(i + 1, at, v + c);
+at.pop();
+}
+};
+go(0, [], 0);
+return (known[key] = best);
+};
+let best = null;
+for (let bits = 0; bits < 1 << n; bits++) {
+const l = [],
+r = [];
+for (let i = 0; i < n; i++) (bits & (1 << i) ? r : l).push(i);
+if (Math.abs(l.length - r.length) > 1 || r.length > l.length) continue;
+const a = side(l),
+b = side(r),
+v = a.v + b.v;
+if (!best || v < best.v) best = { v, l, r, a, b };
+}
+const out = [];
+[
+[best.l, best.a, 0],
+[best.r, best.b, 1],
+].forEach(([ids, S, right]) => ids.forEach((id, i) => out.push(Object.assign({ right, top: ys[S.at[i]], h: H }, L[id]))));
+return out;
+}
+const FINISH_GROUND = { chest: [0.165, 0.036, 0.07], back: [0.082, 0.062, 0.2], legs: [0.165, 0.092, 0.016], other: [0.165, 0.062, 0.02] };
+const finishSetsText = n => n + (n === 1 ? " set" : " sets");
+function finishTurnText(names, by) {
+const all = names.map(m => m + " " + by[m]).join(", ");
+return names.length < 3 && all.length < 21 ? all : names.length + " muscles, " + finishSetsText(names.reduce((n, m) => n + by[m], 0));
+}
+const FINISH_TURN =
+'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12c0 2.2-3.6 4-8 4s-8-1.8-8-4 3.6-4 8-4c2.4 0 4.6.5 6 1.4"/><path d="M18.6 5.2v4.2h-4.2"/></svg>';
+function finishStageHtml(s) {
+const by = finishMuscles(sessionSets(s.id)),
+V = finishViews(by);
+return { by, V, h: '<div class="fb-st" data-a="fbTurn"><canvas aria-hidden="true"></canvas><div class="fb-l"></div></div>' };
+}
+const finishTurnButton = (V, by) =>
+!V.off.length
+? ""
+: V.b
+? '<button class="fb-t" data-a="fbTurn" aria-label="Turn the body around">' +
+FINISH_TURN +
+"<span>" +
+esc(finishTurnText(V.off, by)) +
+"</span></button>"
+: '<span class="fb-t">' + esc(finishTurnText(V.off, by)) + "</span>";
+let finishSide = 0; // 0 what he sees first, 1 after the turn
+async function drawFinishBody(id, side) {
+const st = $("#page .fb-st"),
+s = S.sessions[id];
+if (!st || !s) return;
+const by = finishMuscles(sessionSets(id)),
+V = finishViews(by),
+v = side ? V.b : V.a,
+masks = v.on.map(m => bodyMaskSrc(v.side, m)),
+ims = await Promise.all([trumpPicture("pictures/body/lines-" + v.side + ".webp")].concat(masks.map(trumpPicture)));
+if (!st.isConnected || !ims[0]) return;
+const cv = $("canvas", st),
+F = FINISH_FRAMES[v.frame],
+w = st.clientWidth,
+h = st.clientHeight,
+name = $("#page .fb-hd").offsetTop,
+top = $("#page .wl-nav .gl8").getBoundingClientRect().bottom - $("#page").getBoundingClientRect().top + $("#page").scrollTop,
+y = F.low ? top - 26 : top - 28,
+k = Math.min((F.k * w) / 390, (name + (F.low === false ? 40 : 24) - y) / (F.to - F.from)),
+box = { w, frame: F, k, x: w / 2 - 300 * k, y, top: top + 14, bottom: name - 12 };
+paintFinishBody(cv, ims[0], ims.slice(1).filter(Boolean), v, box, h);
+$(".fb-l", st).innerHTML = finishNamesHtml(finishPlaces(v, by, box), by, w, h);
+st.classList.add("on");
+}
+function paintFinishBody(cv, lines, masks, v, box, h) {
+const dots = Math.min(window.devicePixelRatio || 1, 3),
+W = Math.round(box.w * dots),
+H = Math.round(h * dots),
+col = trumpColours(cv),
+rgb = (c, a) => "rgba(" + c.map(q => Math.round(Math.min(1, q) * 255)).join() + "," + a + ")",
+mix = (a, b, t) => a.map((q, i) => q * (1 - t) + b[i] * t),
+F = box.frame,
+kx = lines.width / 600,
+ky = lines.height / 1229,
+x0 = box.x * dots,
+y0 = (box.y - F.from * box.k) * dots,
+fw = 600 * box.k * dots,
+fh = 1229 * box.k * dots,
+layer = () => {
+const c = document.createElement("canvas");
+c.width = W;
+c.height = H;
+const x = c.getContext("2d");
+x.imageSmoothingQuality = "high";
+return x;
+},
+body = x => {
+x.fillStyle = "#000";
+x.fillRect(0, 0, W, H);
+x.drawImage(lines, 0, 0, 600 * kx, 1229 * ky, x0, y0, fw, fh);
+};
+const A = layer();
+body(A);
+A.globalCompositeOperation = "multiply";
+A.fillStyle = rgb(mix(col.a, [0.86, 0.86, 0.92], 0.74), 1);
+A.fillRect(0, 0, W, H);
+A.globalCompositeOperation = "destination-in";
+const fade = (x, y1, x1, y2, stops) => {
+const g = A.createLinearGradient(x, y1, x1, y2);
+stops.forEach(([p, a]) => g.addColorStop(p, "rgba(0,0,0," + a + ")"));
+A.fillStyle = g;
+A.fillRect(0, 0, W, H);
+};
+const px = u => (x0 + (u / 600) * fw) / W,
+py = u => (y0 + (u / 1229) * fh) / H;
+if (F.low)
+fade(0, 0, W, 0, [
+[px(138), 0],
+[px(168), 1],
+[px(432), 1],
+[px(462), 0],
+]);
+const soft = F.low
+? [
+[Math.max(0, py(F.from)), 0],
+[py(F.from + 90), 1],
+[py(F.to - 190), 1],
+[Math.min(1, py(F.to)), 0],
+]
+: F.low === null
+? [
+[0, 1],
+[1, 1],
+]
+: [
+[0, 1],
+[py(F.to - 170), 1],
+[py(F.to - 60), 0.4],
+[Math.min(1, py(F.to)), 0],
+];
+fade(0, 0, 0, H, soft);
+if (F.low === false && !F.arms) {
+A.globalCompositeOperation = "destination-out";
+[
+[px(60), px(192)],
+[1 - px(60), 1 - px(192)],
+].forEach(([out, inn]) => {
+const g = A.createLinearGradient(0, y0 + (384 / 1229) * fh, 0, y0 + (436 / 1229) * fh);
+g.addColorStop(0, "rgba(0,0,0,0)");
+g.addColorStop(1, "rgba(0,0,0,1)");
+A.fillStyle = g;
+const l = Math.min(out, inn) * W,
+r = Math.max(out, inn) * W;
+A.fillRect(out < inn ? 0 : l, 0, out < inn ? r : W - l, H);
+});
+}
+const M = layer();
+masks.forEach(im => M.drawImage(im, 0, 0, im.width, im.height, x0, y0, fw, fh));
+const B = layer();
+body(B);
+B.globalCompositeOperation = "multiply";
+B.fillStyle = rgb(mix(col.a, [1, 1, 1], 0.08), 1);
+B.fillRect(0, 0, W, H);
+B.globalCompositeOperation = "destination-in";
+B.drawImage(M.canvas, 0, 0);
+M.globalCompositeOperation = "source-in";
+M.fillStyle = rgb(mix(col.b, col.c, 0.4), 0.1);
+M.fillRect(0, 0, W, H);
+cv.width = W;
+cv.height = H;
+const x = cv.getContext("2d");
+const deep = FINISH_GROUND[document.body.dataset.work] || FINISH_GROUND.other;
+x.setTransform(W * 1.04, 0, 0, H * 0.62, W / 2, H * 0.36);
+const sky = x.createRadialGradient(0, 0, 0, 0, 0, 1);
+[
+[0, 1],
+[0.3, 0.76],
+[0.56, 0.42],
+[0.88, 0.08],
+[1, 0],
+].forEach(([p, k]) =>
+sky.addColorStop(
+p,
+rgb(
+deep.map(q => q * k),
+1
+)
+)
+);
+x.fillStyle = sky;
+x.fillRect(-1, -1, 3, 3);
+x.setTransform(1, 0, 0, 1, 0, 0);
+x.globalCompositeOperation = "lighter";
+x.globalAlpha = 0.62;
+x.drawImage(A.canvas, 0, 0);
+x.globalAlpha = 1;
+x.globalCompositeOperation = "source-over";
+x.drawImage(M.canvas, 0, 0);
+x.globalCompositeOperation = "lighter";
+x.drawImage(B.canvas, 0, 0);
+x.drawImage(B.canvas, 0, 0);
+[A, B, M].forEach(q => (q.canvas.width = q.canvas.height = 0)); // gives the memory back at once
+}
+function finishNamesHtml(places, by, w, h) {
+let lines = "",
+names = "";
+places.forEach(l => {
+const m = x => (l.right ? w - x : x).toFixed(1),
+y = l.top + l.h;
+lines += '<path d="M' + m(16) + " " + y + "H" + m(16 + l.w + 6) + "L" + m(l.x) + " " + l.y.toFixed(1) + '"/>';
+names +=
+'<p style="top:' +
+l.top +
+"px;" +
+(l.right ? "right" : "left") +
+':16px"' +
+(l.right ? ' class="r"' : "") +
+">" +
+esc(l.m) +
+"<b>" +
+finishSetsText(by[l.m]) +
+"</b></p>";
+});
+return '<svg width="' + w + '" height="' + h + '" aria-hidden="true">' + lines + "</svg>" + names;
+}
+ACT.fbTurn = async () => {
+const st = $("#page .fb-st"),
+id = PAGE && PAGE.id,
+s = S.sessions[id];
+if (!st || !s || st.dataset.busy) return;
+const by = finishMuscles(sessionSets(id)),
+V = finishViews(by);
+if (!V.b) return;
+st.dataset.busy = 1;
+haptic();
+finishSide = 1 - finishSide;
+st.classList.add("turn");
+await new Promise(r => setTimeout(r, 170));
+await drawFinishBody(id, finishSide);
+const t = $("#page .fb-t span"),
+now = finishSide ? V.b : V.a;
+if (t)
+t.textContent = finishTurnText(
+Object.keys(by).filter(m => !now.on.includes(m)),
+by
+);
+st.classList.remove("turn");
+delete st.dataset.busy;
+};
+function finishTopHtml(s, D, dt, list) {
+finishSide = 0;
+const { by, V, h } = finishStageHtml(s),
+name = s.name || "Workout";
+return (
+'<div class="fb-1">' +
+h +
+'<div class="wl-hd fb-hd"><h1' +
+(name.length > 17 ? ' class="lg"' : "") +
+">" +
+esc(name) +
+'</h1><div class="fb-d"><span>' +
+WEEKDAY_NAMES[dt.getDay()] +
+" " +
+dt.getDate() +
+" " +
+MONTHS[dt.getMonth()] +
+"</span>" +
+finishTurnButton(V, by) +
+'</div></div><div class="fb-bt">' +
+(trumpOn(s) ? trumpFinishHtml(s, D.sets, list.length) : finishNumbersHtml(s, D, list)) +
+"</div></div>"
+);
+}
+function finishNumbersHtml(s, D, list) {
+if (!D.sets) return "";
+const mins = sesMins(s),
+by = {},
+draw = (w, h) => '<svg width="' + w + '" height="44" viewBox="0 0 ' + w + ' 44" aria-hidden="true">' + h + "</svg>",
+pane = (h, v, u) => "<div>" + h + "<b>" + v + "<small>" + u + "</small></b></div>",
+path = (d, more) => '<path d="' + d + '"' + (more || "") + "/>";
+sessionSets(s.id).forEach(x => (by[x.exId] = (by[x.exId] || 0) + (D.vol ? (x.kg || 0) * (x.reps || 0) : x.reps || 0)));
+let watch = "",
+rest = "";
+for (let i = 0; i < 60; i++) {
+const a = (i * Math.PI) / 30,
+on = i < mins,
+at = r => (22 + r * Math.sin(a)).toFixed(1) + " " + (22 - r * Math.cos(a)).toFixed(1),
+d = "M" + at(on ? 15 : 17) + "L" + at(21);
+if (on) watch += d;
+else rest += d;
+}
+const W = 96,
+n = list.length,
+most = Math.max(1, ...list.map(x => by[x.id] || 0)),
+wide = Math.min(13, 40 / n + 2.2);
+let hills = "";
+for (let j = 0; j < 6; j++) {
+let d = "";
+for (let x = 0; x <= W; x += 2) {
+let y = 0;
+list.forEach((e, i) => {
+const t = (x - (n > 1 ? 8 + (80 * i) / (n - 1) : W / 2)) / wide;
+y = Math.max(y, (7 + 31 * ((by[e.id] || 0) / most)) * Math.exp(-t * t));
+});
+d += (x ? "L" : "M") + x + " " + (43 - y * (1 - j * 0.16)).toFixed(1);
+}
+hills += path(d, ' stroke-opacity="' + (1 - j * 0.16).toFixed(2) + '"');
+}
+const step = Math.min(6, (100 - n * 1.8) / D.sets);
+let first = "",
+more = "",
+x = 1.5;
+list.forEach(e => {
+for (let i = 0; i < e.sets; i++) {
+if (i) more += "M" + x.toFixed(1) + " 43V12";
+else first += "M" + x.toFixed(1) + " 43V7";
+x += step;
+}
+x += 1.8;
+});
+return (
+'<div class="fb-g">' +
+pane(draw(44, path(rest, ' class="q"') + path(watch)), mins, "min") +
+pane(draw(98, hills), niceNumber(D.vol || D.reps), D.vol ? "kg" : "reps") +
+pane(draw(104, path(more) + path(first, ' class="w"')), D.sets, D.sets === 1 ? "set" : "sets") +
+"</div>"
+);
+}
+let finishWarm = "";
+function warmFinishBody(s) {
+if (!s || finishWarm === s.id) return;
+finishWarm = s.id;
+setTimeout(() => {
+const names = [...new Set(s.items.map(it => tagsOf(it.ex)[0]).map(m => BODY_MASK_OF[m] || m))];
+["front", "back"].forEach(side =>
+["pictures/body/lines-" + side + ".webp"]
+.concat(names.filter(m => FINISH_AT[side][m]).map(m => bodyMaskSrc(side, m)))
+.forEach(u => fetch(u).catch(() => 0))
+);
+}, 9000);
 }
 const LOWER_BODY = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 function litBodies(s) {
@@ -22746,7 +23504,6 @@ const kind = kindOfDayKey(s.dayKey) || exerciseKind(s, 0),
 C = just ? WORK : ORANGE,
 D = summaryData(s),
 dt = noonOf(s.d),
-B = litBodies(s),
 by = {};
 sessionSets(s.id).forEach(x => (by[x.exId] = by[x.exId] || []).push(x));
 const T = sesTime(s),
@@ -22761,7 +23518,8 @@ let h =
 C[0] +
 ";--d2:" +
 C[1] +
-'"><div class="wl-nav">' +
+'"' +
+'><div class="wl-nav">' +
 (just
 ? '<button class="gl8 sm" data-a="wsDone" aria-label="Close">' + ICON.close + "</button>"
 : '<button class="gl8 sm" data-a="pageBack" aria-label="Back">' + ICON.back + "</button>") +
@@ -22773,8 +23531,11 @@ dt.getDate() +
 MONTHS[dt.getMonth()].slice(0, 3) +
 "</b>" +
 (just ? '<button class="gl8 sm r" data-a="wsShare" data-id="' + s.id + '" aria-label="Share">' + ICON.share + "</button>" : "") +
-"</div>" +
-workoutStage(s, B) +
+"</div>";
+if (just) h += finishTopHtml(s, D, dt, list);
+else
+h +=
+workoutStage(s, litBodies(s)) +
 '<div class="wl-hd"><h1>' +
 esc(
 (s.name || "Workout")
@@ -22790,13 +23551,18 @@ dt.getDate() +
 MONTHS[dt.getMonth()] +
 (when ? "<br>" + when : "") +
 "</span></div>" +
-trumpFinishHtml(s, D.sets, list.length) +
-'<div class="wl-n">' +
+trumpFinishHtml(s, D.sets, list.length);
+h +=
+(just
+? trumpOn(s)
+? finishNumbersHtml(s, D, list)
+: ""
+: '<div class="wl-n">' +
 num("Workout time", sesMins(s), "min") +
 (D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +
 num("Sets", D.sets, "") +
 num("Exercises", list.length, "") +
-"</div>" +
+"</div>") +
 (just ? newBestsHtml(D.prs) : "") +
 (list.length ? '<h2 class="wl-h2">Exercises</h2>' : "") +
 '<div class="wl-l">';

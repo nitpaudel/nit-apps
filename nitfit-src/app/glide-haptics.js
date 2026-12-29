@@ -9,7 +9,7 @@ const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(lo
 
 // every row of buttons he can glide over
 const GLIDE_ROWS =
-  '.gsw,.rsg,.n4-seg,#tabs .tcap,.iw-mn,#sheet[data-n="iwmenu"] .iw-mg,.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.trp-pick,.whl';
+  '.gsw,.rsg,.n4-seg,#tabs .tcap,.iw-mn,#sheet[data-n="iwmenu"] .iw-mg,.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.rul';
 const GLIDE_WAIT = 215; // the iPhone starts to follow a finger on a switch after 0.2 seconds
 const GLIDE_WIDE = 4000;
 let glideFinger = null, // the finger on a row now
