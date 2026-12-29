@@ -1,0 +1,2 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="margin:0;background:#1b1b1e;display:flex;gap:14px;padding:6px"><script>
+const L=(new URLSearchParams(location.search).get("l")||"F1,F2,F3").split(",");Promise.all(L.map(k=>new Promise(r=>{const f=document.createElement("iframe");f.style.cssText="border:0;width:390px;height:844px;border-radius:40px;flex:none";f.src="pics63.html?p="+k;document.body.append(f);const t=setInterval(()=>{if(f.contentDocument&&f.contentDocument.title=="DONE"){clearInterval(t);r()}},100)}))).then(()=>document.title="DONE")</script>
