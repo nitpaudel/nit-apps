@@ -16,7 +16,7 @@ function trumpHandLight(scene, lit, k) {
     q.hot *= 0.1 + 0.9 * m;
     q.dim *= (0.3 + 0.7 * m) * (1 - 0.3 * k);
     q.edge *= (0.3 + 0.7 * m) * (1 - 0.12 * k);
-    q.sheen += on * k;
+    q.sheen += 1.7 * on * k;
     q.dark += (1 - q.dark) * k; // nothing shines through from the card behind it
   });
   scene.page = Math.max(scene.page, k);

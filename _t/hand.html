@@ -14,7 +14,7 @@ const one=async m=>{const f=document.createElement("iframe");f.style.cssText="bo
  if(m=="mid"){E("pickTrumpHand(trumpPage,'45')");await zz(150);E("Object.values(trumpPage.hand).forEach(e=>e.getAnimations().forEach(a=>a.pause()));clearTimeout(trumpPage.fan)")}
  if(/^own/.test(m))E("trumpPage.ruler.roll("+m.slice(3)+",120)");
  if(m[0]=="h"){d.querySelector(".trp-hold").dispatchEvent(new w.PointerEvent("pointerdown",{bubbles:true,cancelable:true}));await zz(+m.slice(1)*1000)}else await zz(1500);
- if(P.get("m1"))document.body.append(m+" open "+(t1-t).toFixed()+" ");
+ if(P.get("m1")&&0)document.body.append(m+" open "+(t1-t).toFixed()+" ");
  E("trumpPage&&cancelAnimationFrame(trumpPage.raf)");
 };
 (async()=>{for(const m of (P.get("m")||"r").split(","))await one(m);document.title="DONE"})();

@@ -52,15 +52,14 @@ const FINISH_EDGE = {
 const FINISH_FRAMES = {
   up: { from: 0, to: 505, k: 0.96, low: false, look: 1 },
   reach: { from: 0, to: 570, k: 0.79, low: false, arms: true, look: 0.8 },
-  thigh: { from: 455, to: 860, k: 1.08, low: true, look: 1 },
-  low: { from: 445, to: 1075, k: 0.84, low: true, look: 0.92 },
+  low: { from: 445, to: 1075, k: 0.7, low: true, look: 1 },
   all: { from: 0, to: 1215, k: 0.5, low: null, arms: true, look: 0.6 },
 };
 const finishFrameShows = (f, m) => {
   const legs = LOWER_BODY.includes(m);
   if (f === "all") return true;
   if (FINISH_FRAMES[f].low !== legs) return false;
-  return f === "up" ? m !== "Forearms" : f === "thigh" ? m !== "Calves" : true;
+  return f !== "up" || m !== "Forearms";
 };
 
 // how many sets every muscle did, by the main muscle of each exercise: the same count as "sets" above it, so it always adds up

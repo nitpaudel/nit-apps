@@ -21975,7 +21975,7 @@ m = 1 - (1 - on) * k;
 q.hot *= 0.1 + 0.9 * m;
 q.dim *= (0.3 + 0.7 * m) * (1 - 0.3 * k);
 q.edge *= (0.3 + 0.7 * m) * (1 - 0.12 * k);
-q.sheen += on * k;
+q.sheen += 1.7 * on * k;
 q.dark += (1 - q.dark) * k; // nothing shines through from the card behind it
 });
 scene.page = Math.max(scene.page, k);
@@ -22767,15 +22767,14 @@ body: [196, 206, 212, 209, 207, 205, 200, 196, 194, 190, 184, 180, 178, 175, 174
 const FINISH_FRAMES = {
 up: { from: 0, to: 505, k: 0.96, low: false, look: 1 },
 reach: { from: 0, to: 570, k: 0.79, low: false, arms: true, look: 0.8 },
-thigh: { from: 455, to: 860, k: 1.08, low: true, look: 1 },
-low: { from: 445, to: 1075, k: 0.84, low: true, look: 0.92 },
+low: { from: 445, to: 1075, k: 0.7, low: true, look: 1 },
 all: { from: 0, to: 1215, k: 0.5, low: null, arms: true, look: 0.6 },
 };
 const finishFrameShows = (f, m) => {
 const legs = LOWER_BODY.includes(m);
 if (f === "all") return true;
 if (FINISH_FRAMES[f].low !== legs) return false;
-return f === "up" ? m !== "Forearms" : f === "thigh" ? m !== "Calves" : true;
+return f !== "up" || m !== "Forearms";
 };
 function finishMuscles(sets) {
 const by = {};
