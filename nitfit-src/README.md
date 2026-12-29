@@ -57,6 +57,9 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the page of a finished workout | `workout/workout-page.js` |
 | its first screen: the body in fine lines, the names, time, weight and sets | `workout/finish-body.js` |
 | the profile behind the picture on Home: name, bio, the pencil, the list behind the lines | `settings/profile.js`. The sheet has two stops, 60 % and full (`moveProfile`), and one entry in `PROFILE_VIEWS` for each view |
+| all settings, the page behind the lines of the profile | `settingsList` in `settings/settings.js` |
+| a page opened from the profile, and the way back to it | `sheetUnderPage` and `backToSheet` in `settings/profile.js`: the sheet stays under the page |
+| every on/off switch | `glassSwitch` in `app/glass-switch.js`, colors in `styles/glass-switch.css` |
 | a year on the profile, its drawings, Consistency, the ten years | `settings/profile-year.js` |
 | At a glance of the training: Yesterday, Last week, Last month | `settings/profile-glance.js` |
 | the Health tab: its circles and the order of its cards | `health/summary.js` |

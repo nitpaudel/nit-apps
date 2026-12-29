@@ -333,7 +333,7 @@ PROFILE_VIEWS.healthCards = [
           .map(id =>
             settingsRow(HEALTH_NAMES[id], "", null, {
               sub: id === "nap" ? "Only on days with a nap" : "",
-              right: toggleHtml(on.includes(id), "menuCard", id),
+              right: glassSwitch(on.includes(id), "menuCard", id),
             })
           )
           .join("");
@@ -342,11 +342,7 @@ PROFILE_VIEWS.healthCards = [
 ];
 let menuDraws = 0;
 ACT.menuCard = el => {
-  const id = el.dataset.k,
-    on = !el.classList.contains("n4-on");
-  haptic();
-  el.classList.toggle("n4-on", on);
-  switchHealthCard(id, on);
+  switchHealthCard(el.dataset.k, el.checked);
   clearTimeout(menuDraws);
   menuDraws = setTimeout(() => {
     if (PAGE || TAB !== "levels") return;
@@ -354,7 +350,7 @@ ACT.menuCard = el => {
       y = m.scrollTop;
     render();
     m.scrollTop = y;
-  }, 320); // after the switch has moved
+  }, 520); // after the switch has moved
 };
 
 ACT.healthMenu = () => openProfile(["health"]);

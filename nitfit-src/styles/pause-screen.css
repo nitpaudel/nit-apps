@@ -73,33 +73,6 @@
   color: rgba(235, 235, 245, 0.6);
 }
 
-.tg8 {
-  flex: none;
-  width: 51px;
-  height: 31px;
-  border-radius: 16px;
-  background: #39393d;
-  position: relative;
-  transition: background 0.25s;
-}
-.tg8 i {
-  position: absolute;
-  left: 2px;
-  top: 2px;
-  width: 27px;
-  height: 27px;
-  border-radius: 14px;
-  background: #fff;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
-  transition: transform 0.25s cubic-bezier(0.25, 0.46, 0.2, 1);
-}
-.tg8.on {
-  background: var(--work);
-}
-.tg8.on i {
-  transform: translateX(20px);
-}
-
 /* a row of choices under the finger (app/glide.js): the round bar of D W M 6M Y, with the same swelling thumb */
 .gsw {
   position: relative;

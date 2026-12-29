@@ -66,12 +66,8 @@ ACT.iwMenu = () => {
 };
 // settings, in the same Apple style as the rest of the workout
 ACT.iwSetTog = el => {
-  const k = el.dataset.k,
-    cur = setOn(k, el.dataset.def === "1");
-  addEvent("settings.upserted", { [k]: !cur });
-  haptic();
-  if (k === "keepAlive" && cur) wakeOff();
-  ACT.iwSettings();
+  addEvent("settings.upserted", { [el.dataset.k]: el.checked });
+  if (el.dataset.k === "keepAlive" && !el.checked) wakeOff();
 };
 ACT.iwDropMenu = () => {
   const s = activeSession(),
@@ -188,17 +184,13 @@ ACT.iwSettings = () => {
     WORKOUT_OPTIONS.map(r => {
       const on = setOn(r[0], r[3]);
       return (
-        '<button class="iw-mr sw8" data-a="iwSetTog" data-k="' +
-        r[0] +
-        '" data-def="' +
-        (r[3] ? 1 : 0) +
-        '"><span class="m"><b>' +
+        '<label class="iw-mr sw8"><span class="m"><b>' +
         r[1] +
         "</b><span>" +
         r[2] +
-        '</span></span><i class="tg8' +
-        (on ? " on" : "") +
-        '"><i></i></i></button>'
+        "</span></span>" +
+        glassSwitch(on, "iwSetTog", r[0]) +
+        "</label>"
       );
     }).join("") +
     "</div>";

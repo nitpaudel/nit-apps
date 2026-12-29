@@ -171,7 +171,7 @@ function countdownTone(go) {
 
 // A light tap where an iPhone app has one: a switch he turns on or off, and a set he ticks. Opening a page, a card, a menu or a sheet is silent.
 // (Rulers, wheels and long holds call haptic() themselves.)
-const BUZZ = ".n4-tg,.sw,.sw8,.ck,[role=switch]";
+const BUZZ = ".ck,[role=switch]"; // the on/off switches tick by themselves (app/glass-switch.js)
 // An iPhone web app has no vibration of its own. It plays one only when a real finger taps a <label> that holds an <input switch>, a click
 // from code stays silent on iOS 26.5 and later. So these get such a label, empty and see-through, over its whole size.
 // How a tap runs: the finger hits the label; we hold that click back, the iPhone flips the switch in it (that plays the tap), and right after

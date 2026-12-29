@@ -200,19 +200,21 @@ ACT.n6wgo = () => {
   haptic();
   startWeather();
 };
-ACT.n6wtog = () => {
-  haptic();
-  if (weatherOn()) {
+ACT.n6wtog = el => {
+  if (!el.checked) {
     weather = { on: 0, no: 1 };
     roughPlace = null;
     saveWeather();
     showWeather();
     drawWeatherToggle();
-  } else startWeather();
+  } else {
+    startWeather();
+    if (!askingWeather) drawWeatherToggle(); // no location on this device
+  }
 };
 function drawWeatherToggle() {
-  const b = $('#page [data-a="n6wtog"]');
-  if (b) b.classList.toggle("n4-on", weatherOn());
+  const b = $('[data-gw="n6wtog"]');
+  if (b && b.checked !== weatherOn()) turnSwitch(b, weatherOn());
 }
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden) setTimeout(refreshWeather, 600);

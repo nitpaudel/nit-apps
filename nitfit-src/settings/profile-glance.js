@@ -48,7 +48,7 @@ function weekHills(ds, w) {
   const H = 150,
     st = w / 7,
     ground = hillsOf(setsOnDays(ds), st, 0.31),
-    N = 9,
+    N = 6,
     line = k => hillLine(ground, w, 112, H, k * (H - 40));
   return graphSvg(
     w,
@@ -71,7 +71,7 @@ function weekHills(ds, w) {
             : '<path fill="none" stroke="' +
               HILL_INK +
               '" stroke-width=".9" stroke-opacity="' +
-              twoDigits(0.16 + k * 0.05) +
+              twoDigits(0.14 + k * 0.06) +
               '" d="' +
               line((k + 1) / N) +
               '"/>'
@@ -169,7 +169,6 @@ function yesterdayCard() {
     );
   const s = ses.slice().sort((a, b) => sessionSets(b.id).length - sessionSets(a.id).length)[0], // two workouts: the big one gives the name and the picture
     Q = ses.flatMap(x => sessionSets(x.id)),
-    reps = Q.reduce((a, x) => a + (x.reps || 0), 0),
     most = Math.max(...Q.map(x => x.kg || 0)),
     lifted = Q.reduce((a, x) => a + (x.kg || 0) * (x.reps || 0), 0),
     pic = pictureKindOf(s.dayKey) !== "rest";
@@ -182,11 +181,9 @@ function yesterdayCard() {
     esc(sessionName(s)) +
     '</h3><div class="pf-g2">' +
     glanceNumber("Sets", Q.length, "", "sets") +
-    (reps ? glanceNumber("Reps", settingNumber(reps)) : "") +
+    glanceNumber("Time", hoursText(minutesOf(ses))) +
     (most ? glanceNumber("Heaviest", fmtNumber(most), "kg") : "") +
     (lifted ? glanceNumber("Lifted", niceNumber(lifted), "kg") : "") +
-    glanceNumber("Exercises", new Set(Q.map(x => x.exId)).size) +
-    glanceNumber("Time", hoursText(minutesOf(ses))) +
     "</div></button>"
   );
 }
@@ -207,7 +204,7 @@ function spanCard(name, ds, picture, act) {
     "<small>" +
     (n === 1 ? "set" : "sets") +
     "</small></p>" +
-    (n ? picture(ds, profileWidth() - 40 - 36) : "") +
+    (n ? picture(ds, profileWidth() - 32 - 44) : "") +
     '<div class="pf-g3">' +
     glanceNumber("Workouts", ses.length) +
     glanceNumber("Time", hoursText(minutesOf(ses))) +

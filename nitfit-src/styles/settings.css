@@ -112,6 +112,22 @@
 }
 
 /* Profile = Apple's Account sheet, measured (390 wide): rows 52, 20 between the cards, lines in from both sides */
+/* one view on the sheet, with its own ground: it slides over the last one */
+.n4.n4-pslay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: #1c1c1e;
+  overflow: hidden;
+}
+.n4.n4-pslay.gone {
+  pointer-events: none;
+}
+.n4.n4-pslay.over {
+  box-shadow: -14px 0 40px rgba(0, 0, 0, 0.45);
+}
 .n4 .n4-psh {
   position: relative;
   z-index: 1;
@@ -300,40 +316,6 @@
   height: 20px;
   color: var(--c-nav);
   flex: none;
-}
-
-.n4 .n4-tg {
-  width: 51px;
-  height: 31px;
-  border-radius: 16px;
-  background: #39393d;
-  position: relative;
-  flex: none;
-  transition: background 0.25s;
-}
-.n4 .n4-tg::after {
-  content: "";
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 27px;
-  height: 27px;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow:
-    0 3px 8px rgba(0, 0, 0, 0.15),
-    0 3px 1px rgba(0, 0, 0, 0.06);
-  transition: transform 0.25s cubic-bezier(0.32, 0.72, 0, 1);
-}
-.n4 .n4-tg.n4-on {
-  background: #30d158;
-}
-.n4 .n4-tg.n4-on::after {
-  transform: translateX(20px);
-}
-.n4-tg::after,
-.n4-tg::before {
-  pointer-events: none;
 }
 
 .n4 .n4-thr img {
@@ -633,6 +615,14 @@ html.n4calm *::after {
 }
 #n4ps.on {
   pointer-events: auto;
+}
+/* a page lies over the sheet: the sheet waits right under it, over the tab bar and the small player */
+body.psunder #n4ps {
+  z-index: 28;
+}
+body.psunder #tabs,
+body.psunder #mini {
+  visibility: hidden;
 }
 #n4ps.on .n4-psscrim {
   opacity: 1;

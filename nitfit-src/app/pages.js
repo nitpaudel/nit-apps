@@ -141,12 +141,8 @@ function renderPage(keepScroll) {
     pageStack = [];
   } // the workout is over
   renderCount++;
-  if (!PAGE && profileToReturnTo) {
-    const v = profileToReturnTo;
-    setTimeout(() => {
-      if (profileToReturnTo === v && !PAGE) profileToReturnTo = null;
-    }, 0);
-  }
+  if (pageOnSheet && pageOnSheet !== (pageStack[0] || PAGE)) closeProfile(); // the page over the profile sheet is gone without a Back: a workout started
+  if (!PAGE && keepScroll && profileViews && profileViews[profileViews.length - 1] === "menu") afterSwitch(() => drawProfile(0)); // his settings stand on it
   const pg = $("#page"),
     y = pg.scrollTop,
     K = PAGE && PAGE.kind;
@@ -220,6 +216,7 @@ const homeUnchanged = () => {
 function openPage(p) {
   const from = PAGE,
     pg = $("#page");
+  if (!from && profileViews) sheetUnderPage(p);
   if (from && KEPT_PAGES.test(from.kind)) {
     from._dom = putPageAside(pg);
     from._y = from._dom.y;
@@ -244,6 +241,8 @@ ACT.pageBack = () => {
   if (PAGE && PAGE._r0 && graphStates[PAGE.kind]) graphStates[PAGE.kind].r = PAGE._r0; // a page that was opened for one day goes back to its own range
   const usable = isKeptPage(pageStack[pageStack.length - 1]);
   PAGE = pageStack.pop() || null;
+  const toSheet = !PAGE && pageOnSheet;
+  if (toSheet) backToSheet();
   pg.scrollTop = 0;
   const kept = PAGE && PAGE._dom;
   if (kept) PAGE._dom = null;
@@ -253,11 +252,14 @@ ACT.pageBack = () => {
     renderPage();
   }
   if (!PAGE && !homeUnchanged()) {
-    const y = $("#main").scrollTop;
-    render();
-    $("#main").scrollTop = y;
+    const draw = () => {
+      if (PAGE) return void (homeStillSame = false); // already on the next page, so later
+      const y = $("#main").scrollTop;
+      render();
+      $("#main").scrollTop = y;
+    };
+    toSheet ? setTimeout(draw, 440) : draw(); // under the sheet it can wait until the page has slid away
   }
-  if (!PAGE && profileToReturnTo) openProfile(profileToReturnTo); // back to the Profile sheet it was opened from
   if (PAGE && PAGE._y && /^n4(sets|ex|workouts|mon|scale|wgrp|m_\w+)$/.test(PAGE.kind)) {
     pg.querySelectorAll(".n4-list").forEach(l => {
       l.style.contentVisibility = "visible";

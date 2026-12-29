@@ -1524,7 +1524,7 @@ circle.h-spk {
   color: #6fb7ff;
 }
 /* The pages of the band (health/connect.js): a picture that fades into black, and the words at the bottom */
-.n4-pssheet:has(.h-band) {
+.n4.n4-pslay:has(.h-band) {
   background: #050506;
 }
 .n4 .n4-psh:has(+ .n4-psin .h-band) {

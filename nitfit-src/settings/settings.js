@@ -8,9 +8,11 @@ function settingsPage(k, title, body, right) {
 }
 const settingsRow = (t, val, act, opt) => {
   opt = opt || {};
+  const tag = act ? "button" : /class="gw/.test(opt.right || "") ? "label" : "div"; // a tap anywhere on the row flips its switch
   return (
     "<" +
-    (act ? 'button data-a="' + act + '"' + (opt.attr || "") : "div") +
+    tag +
+    (act ? ' data-a="' + act + '"' + (opt.attr || "") : "") +
     ' class="n4-sr' +
     (opt.blue ? " n4-blue" : "") +
     '"><span class="n4-st">' +
@@ -20,7 +22,7 @@ const settingsRow = (t, val, act, opt) => {
     (val != null && val !== "" ? '<em class="' + (opt.valBlue ? "n4-vb" : "") + '">' + val + "</em>" : "") +
     (opt.right || (act && !opt.blue ? LINK_ARROW : "")) +
     "</" +
-    (act ? "button" : "div") +
+    tag +
     ">"
   );
 };
@@ -30,78 +32,78 @@ const settingsGroup = (rows, head, foot) =>
   rows +
   "</div>" +
   (foot ? '<p class="n4-sgf">' + foot + "</p>" : "");
-const toggleHtml = (on, act, k) =>
-  '<button class="n4-tg' + (on ? " n4-on" : "") + '" data-a="' + act + '" data-k="' + k + '" aria-label="Switch"></button>';
 
-PAGE_VIEWS.n4set = () => {
+// Everything he can set, on the one page behind the lines of the profile
+function settingsList() {
   const c = homeSettings(),
-    n = c.notif,
-    st = syncStatus();
-  let b = settingsGroup(
-    settingsRow("Notifications", n.all ? "On" : "Off", "n4go", { attr: ' data-k="n4notif"', valBlue: true }) +
-      settingsRow("Customize Dashboard", "", "n4edit")
+    st = syncStatus(),
+    page = (t, val, k, opt) => settingsRow(t, val, "n4psPage", Object.assign({ attr: ' data-k="' + k + '"' }, opt)),
+    tg = (k, l, sub) => settingsRow(l, "", null, { sub, right: glassSwitch(c.app[k], "n4apptog", k) }),
+    blue = (t, act, opt) => settingsRow(t, "", act, Object.assign({ blue: true }, opt));
+  return (
+    settingsGroup(opensProfileView("At a glance", "", "glance")) +
+    settingsGroup(
+      settingsRow("Customize Dashboard", "", "n4edit") + page("Notifications", c.notif.all ? "On" : "Off", "n4notif", { valBlue: true })
+    ) +
+    settingsGroup(
+      page("Body details", c.body.h + " cm", "n4body") +
+        page(
+          "Muscles",
+          c.mus
+            .map(k => MUSCLE_NAMES[k])
+            .slice(0, 2)
+            .join(", ") + (c.mus.length > 2 ? " +" + (c.mus.length - 2) : ""),
+          "n4mus"
+        ) +
+        page("Weekly goal", c.goal + " days", "n4goal") +
+        page("Training split", c.split + " days", "n4split") +
+        page("Rest timer", c.rest + " min", "n4rest")
+    ) +
+    settingsGroup(
+      page("Workout logging", "", "n4wlog") +
+        settingsRow("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") +
+        settingsRow("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst")
+    ) +
+    settingsGroup(
+      settingsRow("Open on", START_TABS.find(x => x[0] === c.app.start)[1], "n4start") +
+        tg("ask", "Morning weigh-in", "The ruler comes up by itself before noon until today's weight is in") +
+        tg("recap", "Weekly recap", "Last week in numbers, the first time you open NitFit in a new week"),
+      "When NitFit opens"
+    ) +
+    settingsGroup(
+      tg("calm", "Less motion", "Pages, graphs and rings are just there, with no moving in") +
+        settingsRow("Real weather", "", null, {
+          sub: "Clouds, rain and snow on Weigh-in. It asks for your location once, only to about 10 km, and keeps it on this phone",
+          right: glassSwitch(weatherOn(), "n6wtog"),
+        }),
+      "Look",
+      "Weather data by Open-Meteo.com, CC BY 4.0"
+    ) +
+    // a Fitbit that is still linked from before keeps its row, so it can be taken off
+    settingsGroup(
+      settingsRow("Apple Health", c.conn.apple ? "Connected" : "", "n4conn", {
+        attr: ' data-k="apple"',
+        right: c.conn.apple ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
+      }) + (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
+      "Connections",
+      "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
+    ) +
+    settingsGroup(
+      blue("Share my training", "n4share") +
+        blue("Save a backup file", "exportFile") +
+        blue("Load a backup file", "importFile") +
+        blue("Back up my data", "backup", { sub: esc(st.t || "") }) +
+        blue("Export to a spreadsheet", "n4csv") +
+        page("Storage", "", "n4sto") +
+        blue("Delete account", "n4del"),
+      "Your data"
+    ) +
+    settingsGroup(
+      settingsRow("Check for a new version", APP_VERSION, "n4upd", { blue: true }) + page("Send feedback", "", "n4fb", { blue: true })
+    ) +
+    settingsFooter()
   );
-  b += settingsGroup(
-    settingsRow("Body details", c.body.h + " cm", "n4go", { attr: ' data-k="n4body"' }) +
-      settingsRow(
-        "Muscles",
-        c.mus
-          .map(k => MUSCLE_NAMES[k])
-          .slice(0, 2)
-          .join(", ") + (c.mus.length > 2 ? " +" + (c.mus.length - 2) : ""),
-        "n4go",
-        { attr: ' data-k="n4mus"' }
-      ) +
-      settingsRow("Weekly goal", c.goal + " days", "n4go", { attr: ' data-k="n4goal"' }) +
-      settingsRow("Training split", c.split + " days", "n4go", { attr: ' data-k="n4split"' }) +
-      settingsRow("Rest timer", c.rest + " min", "n4go", { attr: ' data-k="n4rest"' })
-  );
-  b += settingsGroup(
-    settingsRow("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) +
-      settingsRow("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") +
-      settingsRow("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst")
-  );
-  const tg = (k, l, sub) => settingsRow(l, "", null, { sub, right: toggleHtml(c.app[k], "n4apptog", k) });
-  b += settingsGroup(
-    settingsRow("Open on", START_TABS.find(x => x[0] === c.app.start)[1], "n4start") +
-      tg("ask", "Morning weigh-in", "The ruler comes up by itself before noon until today's weight is in") +
-      tg("recap", "Weekly recap", "Last week in numbers, the first time you open NitFit in a new week"),
-    "When NitFit opens"
-  );
-  b += settingsGroup(
-    tg("calm", "Less motion", "Pages, graphs and rings are just there, with no moving in") +
-      settingsRow("Real weather", "", null, {
-        sub: "Clouds, rain and snow on Weigh-in. It asks for your location once, only to about 10 km, and keeps it on this phone",
-        right: '<button class="n4-tg' + (weatherOn() ? " n4-on" : "") + '" data-a="n6wtog" aria-label="Switch"></button>',
-      }),
-    "Look",
-    "Weather data by Open-Meteo.com, CC BY 4.0"
-  );
-  // a Fitbit that is still linked from before keeps its row, so it can be taken off
-  b += settingsGroup(
-    settingsRow("Apple Health", c.conn.apple ? "Connected" : "", "n4conn", {
-      attr: ' data-k="apple"',
-      right: c.conn.apple ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
-    }) + (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
-    "Connections",
-    "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
-  );
-  b += settingsGroup(
-    settingsRow("Back up my data", "", "backup", { blue: true, sub: esc(st.t || "") }) +
-      settingsRow("Save a backup file", "", "exportFile", { blue: true }) +
-      settingsRow("Load a backup file", "", "importFile", { blue: true }) +
-      settingsRow("Export to a spreadsheet", "", "n4csv", { blue: true }) +
-      settingsRow("Storage", "", "n4go", { attr: ' data-k="n4sto"' }) +
-      settingsRow("Delete account", "", "n4del", { blue: true }),
-    "Your data"
-  );
-  b += settingsGroup(
-    settingsRow("Check for a new version", APP_VERSION, "n4upd", { blue: true }) +
-      settingsRow("Send feedback", "", "n4go", { blue: true, attr: ' data-k="n4fb"' })
-  );
-  b += settingsFooter();
-  return settingsPage("n4set", "Settings", b);
-};
+}
 
 // new in Settings. Each one works on its own in the home-screen app, and all of
 // them start off, so nothing looks different until he switches it on ----------
@@ -137,13 +139,10 @@ ACT.n4startset = el => {
   renderPage(true);
 };
 ACT.n4apptog = el => {
-  const c = homeSettings(),
-    k = el.dataset.k;
-  c.app[k] = !c.app[k];
+  const c = homeSettings();
+  c.app[el.dataset.k] = el.checked;
   saveHomeSettings({ app: c.app });
-  applyLessMotion();
-  haptic();
-  renderPage(true);
+  afterSwitch(applyLessMotion);
 };
 
 // Less motion: pages, graphs and rings are simply there. The code asks matchMedia before it moves something, so it gets the same answer
@@ -496,7 +495,7 @@ ACT.n4unit = el => {
 // Notifications
 PAGE_VIEWS.n4notif = () => {
   const n = homeSettings().notif,
-    t = (k, l) => settingsRow(l, "", null, { right: toggleHtml(n[k], "n4nt", k) });
+    t = (k, l) => settingsRow(l, "", null, { right: glassSwitch(n[k], "n4nt", k) });
   let b = settingsGroup(t("all", "Allow notifications"));
   if (n.all) {
     b += settingsGroup(
@@ -520,9 +519,8 @@ PAGE_VIEWS.n4notif = () => {
 };
 ACT.n4nt = el => {
   const c = homeSettings();
-  c.notif[el.dataset.k] = !c.notif[el.dataset.k];
+  c.notif[el.dataset.k] = el.checked;
   saveHomeSettings({ notif: c.notif });
-  haptic();
   renderPage(true);
 };
 ACT.n4ntime = el => {
@@ -708,12 +706,7 @@ ACT.n4mtog = el => {
 
 // Workout logging, redrawn in Apple's settings style (same options as before)
 PAGE_VIEWS.n4wlog = () => {
-  const row = r =>
-    settingsRow(r[1], "", "setTog", {
-      attr: ' data-k="' + r[0] + '" data-def="' + (r[4] ? 1 : 0) + '"',
-      sub: r[2],
-      right: '<span class="n4-tg' + (setOn(r[0], r[4]) ? " n4-on" : "") + '"></span>',
-    });
+  const row = r => settingsRow(r[1], "", null, { sub: r[2], right: glassSwitch(setOn(r[0], r[4]), "setTog", r[0]) });
   const gen = WORKOUT_SETTINGS.slice(
       1,
       WORKOUT_SETTINGS.findIndex(r => r.length === 1 && r[0] === "Display")
@@ -757,12 +750,8 @@ const WORKOUT_SETTINGS = [
   ["showClock", "Workout Timer", "Show the time since you started", "clock", true],
 ];
 ACT.setTog = el => {
-  const k = el.dataset.k,
-    cur = setOn(k, el.dataset.def === "1");
-  addEvent("settings.upserted", { [k]: !cur });
-  haptic();
-  if (k === "keepAlive" && cur) wakeOff();
-  renderPage(true);
+  addEvent("settings.upserted", { [el.dataset.k]: el.checked });
+  if (el.dataset.k === "keepAlive" && !el.checked) wakeOff();
 };
 ACT.setVol = el => {
   addEvent("settings.upserted", { vol: +el.dataset.v });

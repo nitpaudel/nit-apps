@@ -63,9 +63,9 @@ function drawTargets(err) {
     ICON.plus +
     '</button><p class="hint">Tap a set number to remove that set. Tap a RIR badge to change it.</p>';
   h +=
-    '<div class="trest"><div class="m"><b>Set Rest Timers</b><span>Use your own rest for this exercise</span></div><button class="sw' +
-    (T.restOn ? " on" : "") +
-    '" data-a="tRestOn"><i></i></button></div>';
+    '<div class="trest"><div class="m"><b>Set Rest Timers</b><span>Use your own rest for this exercise</span></div>' +
+    glassSwitch(T.restOn, "tRestOn") +
+    "</div>";
   if (T.restOn)
     h +=
       '<div class="tg"><button data-a="tRest" data-v="-15">− 15 s</button><button class="on" style="pointer-events:none">' +
@@ -92,9 +92,9 @@ ACT.tDel = el => {
   targetsDraft.rows.splice(+el.dataset.k, 1);
   drawTargets();
 };
-ACT.tRestOn = () => {
-  targetsDraft.restOn = !targetsDraft.restOn;
-  drawTargets();
+ACT.tRestOn = el => {
+  targetsDraft.restOn = el.checked;
+  afterSwitch(() => targetsDraft && drawTargets());
 };
 ACT.tRest = el => {
   targetsDraft.rest = Math.max(15, targetsDraft.rest + +el.dataset.v);
