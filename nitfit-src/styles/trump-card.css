@@ -163,26 +163,44 @@ body.trpon > :not(.trp) {
   color: rgba(255, 255, 255, 0.72);
 }
 
-/* the two cards behind the first one */
+/* the three cards in the hand */
+.trp-hand {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+.trp-hand.on {
+  opacity: 1;
+}
 .trp-hand canvas {
   position: absolute;
   left: 50%;
+  border-radius: 8%;
+  box-shadow: 0 16px 34px rgba(0, 0, 0, 0.5);
   transition:
     transform 0.38s var(--ease),
     opacity 0.1s ease;
 }
-/* the real card stands there, so its still picture is not needed */
 .trp-hand .mid {
-  opacity: 0;
-  transition-delay: 0s, 0.38s;
-}
-.trp-hand .front {
   z-index: 1;
+}
+/* the real card is only seen while it moves. It covers the still one before that one goes */
+.trp.pick .trp-cv {
+  opacity: 0;
+  transition: opacity 0.09s ease;
+}
+.trp.pick.real .trp-cv {
   opacity: 1;
 }
+.trp.real .trp-hand .mid {
+  opacity: 0;
+  transition: opacity 0.05s ease 0.07s;
+}
 /* he holds: they slide behind the first one and are gone */
-.trp:is(.holding, .undo, .done) .trp-hand canvas {
-  transform: translateX(-50%) !important;
+.trp:is(.holding, .undo, .done) .trp-hand canvas:not(.mid) {
+  transform: translateX(-50%) scale(0.9) !important;
   opacity: 0;
   transition:
     transform 0.26s var(--ease),

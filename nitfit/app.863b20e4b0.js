@@ -21974,11 +21974,12 @@ startTrumpSource("back", Math.min(0.95, 0.5 + T.hold * 0.2), 0, 0, 0, TRUMP_BACK
 }
 const TRUMP_HANDS = ["30", "45", "own"];
 const TRUMP_OWN = { from: 10, to: 90, start: 20 };
-const TRUMP_FAN = 380; // how long a card is on its way
 const trumpHandMinutes = (T, k) => (k === "own" ? T.own : +k);
-function trumpHandLight(scene, lit, k) {
-const ground = FINISH_GROUND[document.body.dataset.work] || FINISH_GROUND.other,
-body = ground.map(v => (v * 0.62 + 0.012) * k);
+const trumpLitOf = cast => cast.ex.map(e => (e.n ? 1 : 0));
+const trumpHandGround = () => (FINISH_GROUND[document.body.dataset.work] || FINISH_GROUND.other).map(v => v * 0.62 + 0.012);
+const trumpHandCrop = cast => (cast.base[1] > 600 ? [300, cast.base[1], 345] : [cast.side ? 300 : 293, 349, 330]);
+function trumpHandLight(scene, lit, k, crop) {
+const body = trumpHandGround().map(v => v * k);
 scene.sheets.forEach(q => {
 if (!q.card) return;
 const on = lit[q.i] == null ? 1 : lit[q.i],
@@ -21989,6 +21990,7 @@ q.edge *= (0.45 + 0.55 * m) * (1 + 0.15 * k);
 q.lit = on * k;
 q.body = body; // a solid dark body: nothing shines through from the card behind it
 q.dark += (1 - q.dark) * k;
+if (q.flip > 0) q.crop = trumpMix(q.crop, crop, k);
 });
 scene.marks.forEach(q => {
 q.spot = k;
@@ -21997,71 +21999,159 @@ q.body = body;
 scene.page = Math.max(scene.page, k);
 return scene;
 }
-const trumpLitOf = cast => cast.ex.map(e => (e.n ? 1 : 0));
-function paintTrumpStill(T, k, side) {
-const P = T.painter,
-v = T.view,
-cv = T.hand[k],
-res = P.canvas.width / v.W,
-w = Math.round(cv.clientWidth * res),
-h = Math.round(cv.clientHeight * res),
-m = trumpHandMinutes(T, k),
-q = trumpCastOf(T.s, m),
-view = { W: v.W * res, H: v.H * res, cardH: v.cardH * res, cardY: v.cardY, sign: { x: 0, y: 0, h: 20 } },
-scene = trumpHandLight(trumpScene(q.cast, q.times, view, { t: 0, back: 1, after: 0, clock: T.clock, front: 1 }), trumpLitOf(q.cast), 1),
-body = scene.marks[0].body.map(c => Math.round(c * 255)).join();
-scene.marks = [];
-P.paint(scene, T.clock);
-cv.width = w;
-cv.height = h;
-const x = cv.getContext("2d"),
-u = (v.cardH * res) / 330;
-x.drawImage(P.canvas, (v.W * res - w) / 2, v.cardY * v.H * res - h / 2, w, h, 0, 0, w, h);
+async function makeTrumpHandBody(T) {
+const c = T.cast,
+side = c.side,
+m = c.masks[TRUMP_ALL].m,
+ims = await Promise.all(
+[trumpPicture(TRUMP_LINES[side])].concat(m.map(([n]) => trumpPicture(bodyMaskSrc(side ? "back" : "front", n))))
+),
+dots = Math.min(window.devicePixelRatio || 1, 3),
+H = Math.round(T.view.cardH * dots),
+W = Math.round(H / 1.4),
+[cx, cy, wide] = trumpHandCrop(c),
+k = W / wide,
+put = (x, im) => im && x.drawImage(im, W / 2 - cx * k, H / 2 - cy * k, 600 * k, 1229 * k),
+lay = () => {
+const x = Object.assign(document.createElement("canvas"), { width: W, height: H }).getContext("2d");
+x.imageSmoothingQuality = "high";
+return x;
+},
+rgb = (c, a) => "rgba(" + c.map(q => Math.round(Math.min(1, q) * 255)).join() + "," + (a == null ? 1 : a) + ")",
+tint = colour => {
+const x = lay();
+put(x, ims[0]);
+x.globalCompositeOperation = "multiply";
+x.fillStyle = colour;
+x.fillRect(0, 0, W, H);
+return x;
+},
+col = T.col,
+calm = tint(rgb(trumpMix(col.a, [0.86, 0.86, 0.92], 0.74))),
+hot = tint(rgb(trumpMix(col.a, [1, 1, 1], 0.08))),
+only = lay();
+m.forEach(([, much], i) => {
+only.globalAlpha = much;
+put(only, ims[i + 1]);
+});
+hot.globalCompositeOperation = "destination-in";
+hot.drawImage(only.canvas, 0, 0);
+T.handBody = { W, H, calm: calm.canvas, hot: hot.canvas, rgb, ground: trumpHandGround(), edge: trumpMix(col.a, [1, 1, 1], 0.72) };
+}
+function paintTrumpStill(T, key, side) {
+const { W, H, calm, hot, rgb, ground, edge } = T.handBody,
+cv = T.hand[key],
+m = trumpHandMinutes(T, key),
+lit = trumpLitOf(trumpCastOf(T.s, m).cast),
+N = lit.length,
+u = H / 330,
+x = cv.getContext("2d"),
+r = 26 * u,
+in1 = 3 * u,
+wide = (W - 2 * in1) / N,
+small = Math.min(6 * u, wide * 0.3);
+if (cv.width !== W) {
+cv.width = W;
+cv.height = H;
+}
+x.clearRect(0, 0, W, H);
+const round = (a, b, w, h, q) => {
+x.beginPath();
+x.roundRect(a, b, w, h, q);
+};
+const ends = i => [i ? small : r - in1, i < N - 1 ? small : r - in1, i < N - 1 ? small : r - in1, i ? small : r - in1];
+round(0, 0, W, H, r);
+let g = x.createLinearGradient(W, 0, 0, H);
+g.addColorStop(0, rgb(ground.map(v => v * 1.25 + 0.035)));
+g.addColorStop(0.5, rgb(ground));
+g.addColorStop(1, rgb(ground.map(v => v * 0.7)));
+x.fillStyle = g;
+x.fill();
+lit.forEach((on, i) => {
+const a = in1 + i * wide + 0.7 * u,
+w = wide - 1.4 * u;
+x.save();
+round(a, in1, w, H - 2 * in1, ends(i));
+x.clip();
+g = x.createLinearGradient(a, 0, a + w, 0);
+g.addColorStop(0, "rgba(255,255,255," + (on ? 0.15 : 0.035) + ")");
+g.addColorStop(0.4, "rgba(255,255,255," + (on ? 0.03 : 0.01) + ")");
+g.addColorStop(1, "rgba(255,255,255," + (on ? 0.09 : 0.02) + ")");
+x.fillStyle = g;
+x.fillRect(a, 0, w, H);
+if (on) {
+x.fillStyle = rgb(T.col.b, 0.1);
+x.fillRect(a, 0, w, H);
+}
+x.globalCompositeOperation = "lighter";
+x.globalAlpha = on ? 0.6 : 0.2;
+x.drawImage(calm, 0, 0);
+x.globalAlpha = on ? 1 : 0.2;
+x.drawImage(hot, 0, 0);
+if (on) x.drawImage(hot, 0, 0);
+x.restore();
+round(a, in1, w, H - 2 * in1, ends(i));
+g = x.createLinearGradient(0, 0, 0, H);
+g.addColorStop(0, rgb(edge, on ? 0.9 : 0.26));
+g.addColorStop(0.5, rgb(edge, on ? 0.42 : 0.12));
+g.addColorStop(1, rgb(edge, on ? 0.6 : 0.16));
+x.strokeStyle = g;
+x.lineWidth = u;
+x.stroke();
+});
 x.font = "600 " + 30 * u + "px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
 x.textBaseline = "middle";
-const wide = x.measureText(m).width;
+const long = x.measureText(m).width;
 (side ? [side] : [-1, 1]).forEach(at => {
 x.save();
-x.translate(w / 2, h / 2);
+x.translate(W / 2, H / 2);
 if (!side && at > 0) x.rotate(Math.PI);
-const left = side > 0 ? 118 * u - 17 * u - wide : -118 * u + 17 * u,
-y = -165 * u + 31.5 * u,
-g = x.createRadialGradient(left + wide / 2, y, 0, left + wide / 2, y, 31 * u);
-g.addColorStop(0, "rgba(" + body + ",1)");
-g.addColorStop(0.62, "rgba(" + body + ",1)");
-g.addColorStop(1, "rgba(" + body + ",0)");
+const left = side > 0 ? W / 2 - 17 * u - long : -W / 2 + 17 * u,
+y = -H / 2 + 31.5 * u;
+x.save();
+x.translate(left + long / 2, y);
+x.scale(1, 0.74);
+g = x.createRadialGradient(0, 0, 0, 0, 0, 32 * u);
+const dark = ground.map(v => v + 0.02);
+g.addColorStop(0, rgb(dark));
+g.addColorStop(0.66, rgb(dark, 0.94));
+g.addColorStop(1, rgb(dark, 0));
 x.fillStyle = g;
-x.fillRect(left - 12 * u, y - 26 * u, wide + 24 * u, 52 * u);
+x.fillRect(-32 * u, -32 * u, 64 * u, 64 * u);
+x.restore();
 x.fillStyle = "#fff";
 x.fillText(m, left, y);
 x.restore();
 });
 }
-const trumpHandSide = (T, k) => T.sides.indexOf(k) * 2 - 1;
+const trumpHandSide = (T, k) => (k === T.pick ? 0 : T.sides.indexOf(k) * 2 - 1);
 function dealTrumpHand(T) {
-if (!T.play || !T.painter.number) return;
 const box = document.createElement("div");
 box.className = "trp-hand";
-T.el.insertBefore(box, T.painter.canvas);
+T.el.insertBefore(box, T.el.firstChild);
+T.handBox = box;
 T.hand = {};
+const h = T.view.cardH;
 TRUMP_HANDS.forEach(k => {
 const cv = (T.hand[k] = document.createElement("canvas"));
-cv.style.cssText =
-"width:" + T.view.cardH + "px;height:" + T.view.cardH * 1.16 + "px;top:" + (T.view.cardY * T.view.H - T.view.cardH * 0.58) + "px";
+cv.style.cssText = "width:" + h / 1.4 + "px;height:" + h + "px;top:" + (T.view.cardY * T.view.H - h / 2) + "px";
 box.appendChild(cv);
 });
 placeTrumpHand(T, true);
-const left = TRUMP_HANDS.filter(k => k !== T.pick);
+makeTrumpHandBody(T).then(() => {
+if (trumpPage !== T) return;
+paintTrumpStill(T, T.pick, 0);
+box.classList.add("on");
+const left = T.sides.slice();
 const next = () => {
-if (trumpPage !== T || T.state !== "rest") return;
-if (left.length) {
+if (trumpPage !== T) return;
 const k = left.shift();
+if (!k) return placeTrumpHand(T);
 paintTrumpStill(T, k, trumpHandSide(T, k));
-return requestAnimationFrame(next);
-}
-placeTrumpHand(T);
+requestAnimationFrame(next);
 };
 requestAnimationFrame(next);
+});
 }
 function placeTrumpHand(T, closed) {
 const h = T.view.cardH,
@@ -22075,7 +22165,7 @@ e.style.transform =
 "translateX(-50%)" +
 (k === T.pick || closed
 ? ""
-: " translate(" + (s * h * 0.2).toFixed(1) + "px," + (h * 0.095).toFixed(1) + "px) rotate(" + s * 9.5 + "deg) scale(.87)");
+: " translate(" + (s * h * 0.191).toFixed(1) + "px," + (h * 0.109).toFixed(1) + "px) rotate(" + s * 9.5 + "deg) scale(.867)");
 });
 }
 function trumpHandAt(T, x, y) {
@@ -22086,29 +22176,21 @@ dy = y - T.view.cardY * T.view.H;
 return Math.abs(dx) > h * 0.36 && dy > -h * 0.42 && dy < h * 0.64 ? T.sides[dx < 0 ? 0 : 1] : null;
 }
 function pickTrumpHand(T, k) {
-if (T.pick === k || T.state !== "rest" || T.hold) return;
+if (T.pick === k || T.state !== "rest" || T.hold || !T.handBody) return;
 haptic();
 T.pick = k;
 T.minutes = trumpHandMinutes(T, k);
-setTrumpCast(T, true);
-const e = T.hand[k];
-T.painter.canvas.style.opacity = 0;
+setTrumpCast(T);
 Object.assign(T.turn, trumpNewTurn());
-TRUMP_HANDS.forEach(q => T.hand[q].classList.remove("front"));
-e.classList.add("front");
+showTrumpReal(T, false);
 placeTrumpHand(T);
-paintTrumpStill(T, k, 0);
-T.sides.forEach(q => paintTrumpStill(T, q, trumpHandSide(T, q)));
+TRUMP_HANDS.forEach(q => paintTrumpStill(T, q, trumpHandSide(T, q)));
 if (T.ruler) T.ruler.roll(T.minutes, 120, true);
-clearTimeout(T.fan);
-T.fan = setTimeout(() => endTrumpFan(T), TRUMP_FAN);
 }
-function endTrumpFan(T) {
-if (!T.fan) return;
-clearTimeout(T.fan);
-T.fan = 0;
-T.painter.canvas.style.opacity = "";
-TRUMP_HANDS.forEach(q => T.hand[q].classList.remove("front"));
+function showTrumpReal(T, on) {
+if (!T.hand || T.real === on) return;
+T.real = on;
+T.el.classList.toggle("real", on);
 }
 function bindTrumpRuler() {
 const T = trumpPage;
@@ -22120,18 +22202,20 @@ gap: 11,
 every: 15,
 step: m => {
 if (T.state !== "rest" || T.hold) return;
-if (T.fan) endTrumpFan(T);
 T.own = m;
 T.minutes = m;
-if (T.pick !== "own") {
+const other = T.pick !== "own";
 T.pick = "own";
-if (T.hand) {
+Object.assign(T.turn, trumpNewTurn());
+showTrumpReal(T, false);
+if (T.handBody) {
+if (other) {
 placeTrumpHand(T);
 T.sides.forEach(q => paintTrumpStill(T, q, trumpHandSide(T, q)));
 }
+paintTrumpStill(T, "own", 0);
 }
 sayTrumpHand(T, trumpCastOf(T.s, m));
-if (T.painter && T.painter.number) T.painter.number(m);
 T.planned = false;
 clearTimeout(T.check);
 T.check = setTimeout(() => trumpPage === T && setTrumpCast(T), 160);
@@ -22143,21 +22227,18 @@ function sayTrumpHand(T, q) {
 const all = q.list.length,
 n = q.list.filter(x => x.n).length,
 sets = q.list.reduce((t, x) => t + x.n, 0);
-T.litTo = trumpLitOf(q.cast);
 $(".trp-fit", T.el).textContent =
 (n === all ? "All " + trumpCount(all, "exercise") : n + " of " + trumpCount(all, "exercise")) + ", " + trumpCount(sets, "set");
 }
-function stepTrumpHand(T, scene) {
-const rest = T.state === "rest" ? 1 : 0,
-to = T.litTo || trumpLitOf(T.cast);
-T.near = T.near == null ? 1 : Math.abs(rest - T.near) < 0.01 ? rest : T.near + (rest - T.near) * 0.2;
+function trumpHandRests(T) {
+if (!T.hand) return false;
+const at = Math.max(...T.turn.at.map(q => Math.hypot(Math.sin(q[0] / 2), Math.sin(q[1] / 2))));
+T.near = T.near == null ? 1 : T.near + ((T.state === "rest" ? 1 : 0) - T.near) * 0.2;
+if (Math.abs(Math.round(T.near) - T.near) < 0.01) T.near = Math.round(T.near);
+showTrumpReal(T, T.state !== "rest" || T.near < 1 || T.turn.held || at > 0.004);
 const large = T.state === "rest" || (T.state !== "done" && T.hold < 1.2);
-if (large !== T.large) T.painter.number(T.minutes, (T.large = large));
-T.lit = to.map((v, i) => {
-const was = T.lit && T.lit[i] != null ? T.lit[i] : v;
-return Math.abs(v - was) < 0.01 ? v : was + (v - was) * 0.22;
-});
-return trumpHandLight(scene, T.lit, T.near);
+if (T.painter.number && large !== T.large) T.painter.number(T.minutes, (T.large = large));
+return !T.real && T.drawings > 32;
 }
 const TRUMP_HOLD =
 /[?&]dev\b/.test(location.search) && +new URLSearchParams(location.search).get("tsec")
@@ -22326,6 +22407,7 @@ setTrumpCast(T);
 T.col = trumpColours(document.body);
 setTrumpView(T);
 if (play) {
+dealTrumpHand(T);
 T.btn = $(".trp-hold", el);
 T.wide = T.btn.clientWidth;
 sayTrumpHand(T, trumpCastOf(s, T.minutes));
@@ -22358,7 +22440,7 @@ if (!T) return;
 trumpPage = null;
 document.body.classList.remove("trpon");
 if (T.unlisten) T.unlisten();
-if (T.hand) T.painter.number(T.minutes, false);
+if (T.painter && T.painter.number) T.painter.number(T.minutes, false);
 cancelAnimationFrame(T.raf);
 stopTrumpSound(now ? 1.2 : 0.25);
 T.el.classList.remove("in");
@@ -22389,14 +22471,13 @@ return Object.assign(trumpUsedCast(s.items), { back: day / 6, col: trumpColours(
 });
 T.cast = Object.assign({}, T.cast, { ex: [], masks: T.gone.map(u => ({ side: u.side, m: u.m })) });
 }
-function setTrumpCast(T, soft) {
+function setTrumpCast(T) {
 const q = trumpCastOf(T.s, T.play ? T.minutes : 0);
 clearTimeout(T.check);
 Object.assign(T, { plan: q.plan, list: q.list, cast: q.cast, times: q.times, same: q.same, planned: true });
 if (T.painter) T.painter.cast(T.cast, T.minutes);
 if (!T.play || !T.btn) return;
 sayTrumpHand(T, q);
-if (soft) T.lit = null;
 T.btn.classList.toggle("off", T.same);
 $("span", T.btn).textContent = T.same ? "Already that short" : "Hold";
 }
@@ -22491,7 +22572,6 @@ T.backFor = Math.min(T.backFor, gone / 1000 + 0.18);
 }
 function startTrumpHold(T, at) {
 const now = performance.now();
-if (T.fan) endTrumpFan(T);
 T.state = "hold";
 T.downAt = at > now - 120 && at <= now ? at : now;
 T.hold = 0.001;
@@ -22630,13 +22710,12 @@ function showTrumpCard(T, P, atOnce) {
 T.painter = P;
 P.colours(T.col);
 P.canvas.className = "trp-cv" + (atOnce ? "" : " late");
-T.el.insertBefore(P.canvas, T.el.firstChild);
+T.el.insertBefore(P.canvas, T.handBox ? T.handBox.nextSibling : T.el.firstChild);
 P.canvas.onclick = null;
 P.canvas.addEventListener("webglcontextlost", () => trumpPage === T && T.state === "rest" && closeTrumpPage(), { once: true });
 sizeTrump(T);
 T.clock = 0;
 T.whole = 0.12;
-dealTrumpHand(T);
 drawTrump(T);
 }
 const sizeTrump = T => T.painter.size(Math.round(T.view.W * trumpDots()), Math.round(T.view.H * trumpDots()));
@@ -22676,6 +22755,7 @@ sizeTrump(T);
 }
 }
 function drawTrump(T) {
+if (trumpHandRests(T)) return;
 const v = T.view,
 res = T.painter.canvas.width / v.W,
 big = {
@@ -22693,12 +22773,13 @@ back: T.back,
 after: T.after,
 clock: T.clock,
 turn: T.turn,
-front: T.hand ? (T.near == null ? 1 : T.near) : 0,
+front: T.hand ? T.near : 0,
 })
 : trumpUsedScene(T.gone, big, T.clock);
 if (T.state === "rest" && T.clock > T.whole) trumpWhole(scene, T.clock - T.whole);
 if (scene.page > 0) T.el.style.setProperty("--room", (1 - scene.page).toFixed(3));
-T.painter.paint(T.hand ? stepTrumpHand(T, scene) : scene, T.clock);
+T.painter.paint(T.hand ? trumpHandLight(scene, trumpLitOf(T.cast), T.near, trumpHandCrop(T.cast)) : scene, T.clock);
+T.drawings = (T.drawings || 0) + 1;
 }
 function trumpUsualMinutes(s) {
 const t = Object.values(S.sessions)

@@ -6,7 +6,7 @@ const zz=ms=>new Promise(r=>setTimeout(r,ms)),log=s=>(o.textContent+=s+"\n");
  w.addEventListener("error",e=>log("ERR "+e.message));w.addEventListener("unhandledrejection",e=>log("REJ "+(e.reason&&e.reason.stack||e.reason)));
  for(let i=0;i<400&&!d.querySelector("#main .n4");i++)await zz(100);await zz(300);
  E("Object.values(S.sessions).forEach(s=>s.items.forEach(it=>delete it.trump))");E('ACT.start({dataset:{day:"chestA"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(500);
- E("openTrumpPage()");for(let i=0;i<300&&!E("!!(trumpPage.hand&&trumpPage.sides)");i++)await zz(50);await zz(1500);
+ E("openTrumpPage()");for(let i=0;i<300&&!E("!!(trumpPage.handBody)");i++)await zz(50);await zz(1500);
  const st=()=>E("[trumpPage.pick,trumpPage.minutes,trumpPage.own,trumpPage.sides.join('/'),document.querySelector('.trp-fit').textContent].join(' | ')");
  log("start: "+st());
  const ev=(el,t,x,y)=>el.dispatchEvent(new w.PointerEvent(t,{bubbles:true,cancelable:true,pointerId:5,clientX:x,clientY:y}));

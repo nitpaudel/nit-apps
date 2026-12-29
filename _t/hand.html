@@ -9,9 +9,9 @@ const one=async m=>{const f=document.createElement("iframe");f.style.cssText="bo
  E("Object.values(S.sessions).forEach(s=>s.items.forEach(it=>delete it.trump))");
  E('ACT.start({dataset:{day:"'+(P.get("d")||"chestA")+'"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(500);
  const t=performance.now();E("openTrumpPage()");const t1=performance.now();
- for(let i=0;i<300&&!E("!!(trumpPage.hand&&trumpPage.sides)");i++)await zz(50);await zz(1500);
+ for(let i=0;i<300&&!E("!!(trumpPage.handBody)");i++)await zz(50);await zz(1500);
  if(m=="45")E("pickTrumpHand(trumpPage,'45')");
- if(m=="mid"){E("pickTrumpHand(trumpPage,'45')");await zz(150);E("Object.values(trumpPage.hand).forEach(e=>e.getAnimations().forEach(a=>a.pause()));clearTimeout(trumpPage.fan)")}
+ if(m=="mid"){E("pickTrumpHand(trumpPage,'45')");await zz(150);E("Object.values(trumpPage.hand).forEach(e=>e.getAnimations().forEach(a=>a.pause()))")}
  if(/^own/.test(m))E("trumpPage.ruler.roll("+m.slice(3)+",120)");
  if(m[0]=="h"){d.querySelector(".trp-hold").dispatchEvent(new w.PointerEvent("pointerdown",{bubbles:true,cancelable:true}));await zz(+m.slice(1)*1000)}else await zz(1500);
  if(P.get("m1")&&0)document.body.append(m+" open "+(t1-t).toFixed()+" ");

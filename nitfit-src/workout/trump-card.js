@@ -189,6 +189,7 @@ function openTrumpPage() {
   T.col = trumpColours(document.body);
   setTrumpView(T);
   if (play) {
+    dealTrumpHand(T);
     T.btn = $(".trp-hold", el);
     T.wide = T.btn.clientWidth;
     sayTrumpHand(T, trumpCastOf(s, T.minutes));
@@ -225,7 +226,7 @@ function closeTrumpPage(now) {
   trumpPage = null;
   document.body.classList.remove("trpon");
   if (T.unlisten) T.unlisten();
-  if (T.hand) T.painter.number(T.minutes, false);
+  if (T.painter && T.painter.number) T.painter.number(T.minutes, false);
   cancelAnimationFrame(T.raf);
   stopTrumpSound(now ? 1.2 : 0.25);
   T.el.classList.remove("in");
@@ -261,14 +262,13 @@ function setTrumpView(T) {
 
 // ----- the time -----
 // a card is never spent on a workout that already fits in the time
-function setTrumpCast(T, soft) {
+function setTrumpCast(T) {
   const q = trumpCastOf(T.s, T.play ? T.minutes : 0);
   clearTimeout(T.check);
   Object.assign(T, { plan: q.plan, list: q.list, cast: q.cast, times: q.times, same: q.same, planned: true });
   if (T.painter) T.painter.cast(T.cast, T.minutes);
   if (!T.play || !T.btn) return;
   sayTrumpHand(T, q);
-  if (soft) T.lit = null;
   T.btn.classList.toggle("off", T.same);
   $("span", T.btn).textContent = T.same ? "Already that short" : "Hold";
 }
@@ -369,7 +369,6 @@ function bindTrumpHold() {
 }
 function startTrumpHold(T, at) {
   const now = performance.now();
-  if (T.fan) endTrumpFan(T);
   T.state = "hold";
   // the story starts when his finger came down, not when the phone got round to it
   T.downAt = at > now - 120 && at <= now ? at : now;
@@ -519,14 +518,13 @@ function showTrumpCard(T, P, atOnce) {
   T.painter = P;
   P.colours(T.col);
   P.canvas.className = "trp-cv" + (atOnce ? "" : " late");
-  T.el.insertBefore(P.canvas, T.el.firstChild);
+  T.el.insertBefore(P.canvas, T.handBox ? T.handBox.nextSibling : T.el.firstChild);
   P.canvas.onclick = null;
   // the phone took the graphics chip away while the app was in the background: he opens the page again
   P.canvas.addEventListener("webglcontextlost", () => trumpPage === T && T.state === "rest" && closeTrumpPage(), { once: true });
   sizeTrump(T);
   T.clock = 0;
   T.whole = 0.12;
-  dealTrumpHand(T);
   drawTrump(T);
 }
 const sizeTrump = T => T.painter.size(Math.round(T.view.W * trumpDots()), Math.round(T.view.H * trumpDots()));
@@ -570,6 +568,7 @@ function watchTrumpSpeed(T, ms) {
   }
 }
 function drawTrump(T) {
+  if (trumpHandRests(T)) return;
   const v = T.view,
     res = T.painter.canvas.width / v.W,
     big = {
@@ -587,10 +586,11 @@ function drawTrump(T) {
             after: T.after,
             clock: T.clock,
             turn: T.turn,
-            front: T.hand ? (T.near == null ? 1 : T.near) : 0,
+            front: T.hand ? T.near : 0,
           })
         : trumpUsedScene(T.gone, big, T.clock);
   if (T.state === "rest" && T.clock > T.whole) trumpWhole(scene, T.clock - T.whole);
   if (scene.page > 0) T.el.style.setProperty("--room", (1 - scene.page).toFixed(3));
-  T.painter.paint(T.hand ? stepTrumpHand(T, scene) : scene, T.clock);
+  T.painter.paint(T.hand ? trumpHandLight(scene, trumpLitOf(T.cast), T.near, trumpHandCrop(T.cast)) : scene, T.clock);
+  T.drawings = (T.drawings || 0) + 1;
 }
