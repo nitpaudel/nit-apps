@@ -45,20 +45,22 @@ function newExerciseForm() {
     '<div class="xf-g"><input id="xfName" class="xf-in" placeholder="Exercise name" autocomplete="off" autocorrect="off" maxlength="48" value="' +
     esc(newExercise.n) +
     '"></div>' +
-    '<div class="xf-l">Body part</div><div class="xf-seg">' +
-    parts
-      .map(p => '<button class="' + (newExercise.part === p ? "on" : "") + '" data-a="xfPart" data-v="' + p + '">' + p + "</button>")
-      .join("") +
-    "</div>" +
+    '<div class="xf-l">Body part</div>' +
+    glideSwitchHtml(
+      "xf-seg",
+      parts
+        .map(p => '<button class="' + (newExercise.part === p ? "on" : "") + '" data-a="xfPart" data-v="' + p + '">' + p + "</button>")
+        .join("")
+    ) +
     '<div class="xf-l">Main muscle</div><div class="xf-cs">' +
     newExerciseChips(MUSCLES_OF_PART[newExercise.part], m => m === newExercise.main, "xfMain") +
     "</div>" +
     '<div class="xf-l">Also works <span>optional</span></div><div class="xf-cs">' +
     newExerciseChips(others, m => newExercise.also.includes(m), "xfAlso") +
     "</div>" +
-    '<div class="xf-l">Equipment</div><div class="xf-seg xf-seg6">' +
+    '<div class="xf-l">Equipment</div><div class="xf-cs">' +
     EQUIPMENT.map(
-      q => '<button class="' + (newExercise.eq === q[0] ? "on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>"
+      q => '<button class="xf-c' + (newExercise.eq === q[0] ? " on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>"
     ).join("") +
     "</div>" +
     '<button class="xf-save press" data-a="xfSave"' +
@@ -101,10 +103,17 @@ const redrawNewExercise = () => {
   drawNewExercise(true);
 };
 ACT.xfPart = el => {
+  const from = Object.keys(MUSCLES_OF_PART).indexOf(newExercise.part);
   newExercise.part = el.dataset.v;
   if (!MUSCLES_OF_PART[newExercise.part].includes(newExercise.main)) newExercise.main = null;
   haptic();
   redrawNewExercise();
+  // the sheet was drawn again, so the thumb slides over from where it stood
+  const box = $("#sheet .xf-seg"),
+    to = box && $("button.on", box);
+  if (!to) return;
+  placeThumb(box, glideButtons(box)[from], true);
+  placeThumb(box, to);
 };
 ACT.xfMain = el => {
   newExercise.main = el.dataset.v;

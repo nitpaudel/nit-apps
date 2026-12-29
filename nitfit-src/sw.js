@@ -2,7 +2,7 @@
 // The app opens straight from the copy saved on the phone (no waiting on the internet), then this file looks for a
 // newer version in the background. When there is one, the open app is told, and it reloads itself if it has only just opened.
 // With every release: count CACHE up by one, together with APP_VERSION in the app.
-const CACHE = "nitfit-v185";
+const CACHE = "nitfit-v199";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icons/nitfit-180.png", "./icons/nitfit-192.png", "./icons/nitfit-512.png", "./icons/launch-1170x2532.png"];
 const ownCaches = async () => (await caches.keys()).filter(k => /^nitfit-v\d+$/.test(k)).sort((a, b) => a.slice(8) - b.slice(8));
 
@@ -52,7 +52,7 @@ self.addEventListener("fetch", e => {
   // The app's code and style (their names carry a hash) and the pictures are kept after the first download, so NitFit
   // needs no internet at all. A picture that the copy before this one has is taken over from there.
   e.respondWith((async () => {
-    const keep = /\/pictures\/|\/app\.[0-9a-f]{10}\.(js|css)$/.test(url.pathname);
+    const keep = /\/(pictures|sounds)\/|\/app\.[0-9a-f]{10}\.(js|css)$/.test(url.pathname);
     for (const key of (await ownCaches()).reverse()) {
       const hit = await (await caches.open(key)).match(e.request, { ignoreSearch: true });
       if (hit && key !== CACHE && keep) (await caches.open(CACHE)).put(e.request, hit.clone());

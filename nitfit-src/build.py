@@ -6,7 +6,7 @@
 What comes out (never edit these by hand):
     index.html              the page, tiny on purpose so the spinner shows at once
     app.<hash>.js / .css    everything below, joined. The name changes with the content, so a phone never keeps an old one
-    pictures/ icons/        copied as they are
+    pictures/ icons/ sounds/  copied as they are
     sw.js                   the offline copy
 """
 import base64, hashlib, json, os, re, shutil, sys
@@ -19,20 +19,23 @@ SCRIPTS = [
     "workout/how-to.data.js", "workout/focus.data.js", "workout/figures.data.js",
     "app/coach.js", "app/brain.js",
     "app/log.js", "app/github-backup.js", "app/first-start.js", "app/sound-and-haptics.js", "app/sheets.js",
-    "app/pages.js", "app/screen-size.js", "app/tab-bar.js", "app/liquid-glass.js", "app/number-pad.js", "app/range-switch.js",
+    "app/pages.js", "app/screen-size.js", "app/tab-bar.js", "app/liquid-glass.js", "app/number-pad.js", "app/range-switch.js", "app/glide.js",
     "app/demo.js",
     "home/page-shells.js", "home/demo-days.js", "home/graphs.js", "home/log-by-day.js", "home/page-lists.js", "home/dashboard.js",
     "home/more-cards.js", "home/page-colors.js", "home/score-page.js", "home/score-calendar.js", "home/steps-and-sleep.js",
     "home/weigh-in.js", "home/weigh-in-sky.js", "home/weather.js", "home/edit-mode.js", "home/card-list.js", "home/pause-and-goal.js",
-    "settings/drawings.js", "settings/profile.js", "settings/settings.js", "settings/body-details.js", "settings/fitbit.js",
+    "settings/profile.js", "settings/settings.js", "settings/body-details.js", "settings/fitbit.js",
     "workout/plan.js", "workout/workout-tab.js", "workout/start-countdown.js", "workout/day-preview.js", "workout/exercise-screen.js",
     "workout/sets.js", "workout/targets.js", "workout/exercise-picker.js", "workout/warm-up.js", "workout/chips.js", "workout/strength.js",
     "workout/exercise-page.js", "workout/pause-screen.js", "workout/mini-player.js", "workout/history-stack.js", "workout/finish.js",
+    "workout/trump-plan.js", "workout/trump-story.js", "workout/trump-glass.data.js", "workout/trump-paint.js", "workout/trump-paint-2d.js",
+    "workout/trump-sound.js", "workout/trump-card.js", "workout/trump-finish.js",
     "workout/workout-page.js",
     "health/example-band.js", "health/band.js", "health/drawing.js", "health/sleep.js", "health/heart.js", "health/steps.js",
-    "health/bedtimes.js", "health/energy.js", "health/stress.js", "health/hrv.js", "health/resting.js", "health/breathing.js", "health/oxygen.js",
+    "health/bedtimes.js", "health/naps.js", "health/energy.js", "health/stress.js", "health/hrv.js", "health/resting.js", "health/breathing.js", "health/oxygen.js",
     "health/skin.js", "health/calories.js", "health/still.js", "health/zones.js", "health/balance.js", "health/fitness.js", "health/recovery.js",
-    "health/strain.js", "health/workouts.js", "health/band-page.js", "health/summary.js",
+    "health/strain.js", "health/workouts.js",
+    "health/order.js", "health/glance.js", "health/menu.js", "health/summary.js",
     "app/boot.js",
 ]
 # Where two rules are equally strong the later file wins, so the order matters here too.
@@ -40,8 +43,8 @@ STYLES = [
     "styles/%s.css" % name for name in (
         "colors", "base", "sheets", "number-pad", "tab-bar", "inside-pages", "graphs", "dashboard", "score-page", "weigh-in", "calendars",
         "settings", "targets", "workout-tab", "exercise-picker", "start-countdown", "exercise-screen", "chips", "history-stack",
-        "exercise-page", "day-preview", "finish", "mini-player", "workout-page", "pause-screen", "weigh-in-sky", "more-cards", "card-list",
-        "edit-mode", "pause-and-goal", "health", "profile",
+        "exercise-page", "day-preview", "finish", "mini-player", "workout-page", "pause-screen", "glass", "trump-card", "weigh-in-sky", "more-cards", "card-list",
+        "edit-mode", "pause-and-goal", "health",
     )
 ]
 FONTS = [("NF Title", 800, "unbounded-800.woff2")]   # the title of the page that asks to open the app from its icon
@@ -104,7 +107,7 @@ write("app.%s.css" % css_hash, css)
 write("index.html", html)
 for f in ["sw.js", "manifest.webmanifest"]:
     write(f, read(f))
-for folder in ["pictures", "icons"]:
+for folder in ["pictures", "icons", "sounds"]:
     if os.path.isdir(os.path.join(out, folder)):
         shutil.rmtree(os.path.join(out, folder))
     shutil.copytree(os.path.join(src, folder), os.path.join(out, folder))

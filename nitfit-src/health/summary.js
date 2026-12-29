@@ -29,9 +29,11 @@ const ringsCard = d => {
 };
 
 // ---------- A card ----------
-const healthCard = (id, title, value, unit, body) =>
+const SMALL_CARDS = ["bed", "kcal", "rest", "ox"];
+const healthCard = (id, title, value, unit, body, small) =>
   '<a class="n4-card h-card h-c-' +
   id +
+  (small || SMALL_CARDS.includes(id) ? " h-small" : "") +
   '" data-a="healthOpen" data-k="' +
   id +
   '"><b class="n4-ct">' +
@@ -47,12 +49,11 @@ const healthCard = (id, title, value, unit, body) =>
 ACT.healthOpen = el => {
   const k = "n4b_" + el.dataset.k;
   if (!HOME_PAGES[k]) return;
+  freshCard(el.closest && el.closest("[data-hp]")); // the card says what its page says, also after he comes back
   const st = graphState(k);
   st.r = "D"; // a page opens on its newest day
   st.pick = null;
-  // workouts open on the last day with one
-  const last = el.dataset.k === "wos" && workoutsIn(daysBefore(shiftDay(TODAY, 1), 21))[0];
-  openPage(last ? { kind: k, day: last.d } : { kind: k });
+  openPage({ kind: k });
 };
 
 // no two neighbours look alike
@@ -62,6 +63,7 @@ const HEALTH_CARDS = [
   ["heart", heartCard],
   ["steps", stepsCard],
   ["bed", bedCard],
+  ["nap", napCard],
   ["energy", energyCard],
   ["hrv", hrvCard],
   ["kcal", kcalCard],
@@ -75,13 +77,25 @@ const HEALTH_CARDS = [
   ["breath", breathCard],
   ["wos", wosCard],
   ["skin", skinCard],
-  ["band", bandRow],
 ];
+// in his own order, with the circles first
+const healthCardsNow = () => {
+  const card = id => HEALTH_CARDS.find(c => c[0] === id);
+  return [card("rings")].concat(healthOrder().map(card));
+};
+// the cards that take a moment the first time are worked out before the page is built, one at a time. true: there was one to do
+const SLOW_CARDS = ["rings", "ox", "vo2", "wos"];
+function readyHealth() {
+  const id = SLOW_CARDS.shift(),
+    d = newestBandDay();
+  if (id && bandDay(d)) HEALTH_CARDS.find(c => c[0] === id)[1](d);
+  return !!id;
+}
 let healthShown = {}; // what stands on the page, by name
 // a year of days takes a moment to make: a few at a time in quiet moments, so the first tap on Y is as quick as the next
 let yearReady = false;
 function readyTheYear(i) {
-  if (i > 400) return;
+  if (i > 400) return readyMenu();
   const busy = TAB !== "levels" || document.hidden || healthGlide || Date.now() - lastTouch < 400;
   if (!busy) for (let j = 0; j < 4; j++) bandDay(shiftDay(TODAY, -i - j));
   setTimeout(() => readyTheYear(busy ? i : i + 4), busy ? 500 : 24);
@@ -95,26 +109,32 @@ function healthTabHtml() {
   healthShown = {};
   return wrapHomePage(
     "n4health",
-    '<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1></div><div class="n4-dpad h-tab">' +
+    '<i class="h-sky-up"></i><div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1>' +
+      HEALTH_MENU_BUTTON +
+      '</div><div class="n4-dpad h-tab">' +
       (bandDay(d)
-        ? HEALTH_CARDS.map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>").join("")
+        ? healthCardsNow()
+            .map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")
+            .join("")
         : '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
       "</div>"
   );
 }
 
+// one card with its newest numbers, swapped only if they changed
+function freshCard(el) {
+  const d = newestBandDay(),
+    c = el && HEALTH_CARDS.find(x => x[0] === el.dataset.hp),
+    h = c && bandDay(d) ? c[1](d) : "";
+  if (!c || h === healthShown[c[0]]) return;
+  el.classList.add("still");
+  el.innerHTML = healthShown[c[0]] = h;
+}
 // Once a minute, while the app is open and no finger is on it: is there something newer? Only what changed is swapped, where it stands
 function freshenHealth() {
   const box = TAB === "levels" && !PAGE && $("#main .h-tab");
-  if (!box || document.hidden || openSheetName || healthGlide || Date.now() - lastTouch < 1500) return;
-  const d = newestBandDay();
-  HEALTH_CARDS.forEach(c => {
-    const h = bandDay(d) ? c[1](d) : "",
-      el = $('[data-hp="' + c[0] + '"]', box);
-    if (!el || h === healthShown[c[0]]) return;
-    el.classList.add("still");
-    el.innerHTML = healthShown[c[0]] = h;
-  });
+  if (!box || document.hidden || openSheetName || healthGlide || editing || holdMenu || Date.now() - lastTouch < 1500) return;
+  $$("[data-hp]", box).forEach(freshCard);
 }
 
 // ---------- The icon in the bar ----------

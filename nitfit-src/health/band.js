@@ -1,23 +1,21 @@
 // The numbers of his band, for the Health tab. Every card and page there asks bandDay(date), and only that.
 //
 // TO PUT REAL NUMBERS IN: make a source like exampleSource (health/example-band.js) and return it from bandSource(). Nothing else changes.
-//   band        "garmin", the only band Health is made for
+//   band        a short name for where they come from; another name empties what was kept
 //   example     true while the numbers are made up
 //   at()        when the newest number came in, as a time. The page looks once a minute, and when this moved it swaps the numbers quietly
 //   day(date)   one day in the shape below. What the band doesn't send is left out (undefined), then its card and its rows are not drawn
 //     night: bed and up (hours, 22.5 is half past ten, 25 is one at night), inBed asleep fall need nap (minutes), napAt (hour), needBy { base debt strain },
-//            min { deep rem light awake }, seg [[stage, start, minutes]], score, wakes, longWakes, stir, hr, hrv, hrvDeep, br, brBy, ox,
-//            temp (against his normal), breaks 1 to 3, curves { hr hrv br ox move }, one point every 5 minutes
+//            min { deep rem light awake }, seg [[stage, start, minutes]], score, wakes, longWakes, stir, hr, hrv, hrvDeep, br, brBy, ox, oxLow,
+//            temp (against his normal), breaks 1 to 3, curves { hr hrv br ox move temp }, one point every 5 minutes
 //     day:   heart (every 5 minutes, or heartTop and heartAvg), rest, maxHeart, zones [5 x minutes], zoneMin, energy and stress (every
 //            30 minutes), stressAvg, stressSplit, hours (steps by hour), quarters (steps by quarter hour), steps, km, kcal, active, vo2, vo2Word, fitAge,
 //            burn (calories by moving, hour by hour), brAwake, alerts, workouts
 // A number of the band is shown as the band gives it and never worked out again. Recovery, Strain and the time he sat still are NitFit's
 // own, from all the other numbers.
 
-const BANDS = { garmin: "Garmin CIRQA" };
 const bandSource = () => exampleSource;
 const bandIsExample = () => !!bandSource().example;
-const bandName = () => BANDS[bandSource().band] || "";
 
 const bandDays = {};
 let bandDaysAt = 0,
@@ -37,7 +35,11 @@ function bandDay(d) {
     delete bandDays[TODAY]; // only today still grows
     delete readyCache[TODAY];
   }
-  return d in bandDays ? bandDays[d] : (bandDays[d] = S.day(d));
+  if (!(d in bandDays)) {
+    const r = S.day(d);
+    bandDays[d] = r && Object.assign(r, { date: d });
+  }
+  return bandDays[d];
 }
 // the newest day with a night in it. In the middle of the night that is still yesterday
 const newestBandDay = () => {
@@ -113,32 +115,63 @@ function readiness(d) {
 }
 const readyWord = s => (s >= 65 ? "High" : s >= 40 ? "Normal" : "Low");
 
-// How hard a day was. EFFORT is a plain sum with no top: the heart's minutes in every zone (a hard minute counts for more), the minutes of
-// lifting (the heart alone misses most of that work) and the steps. STRAIN puts it on a scale where 100 is a very full day.
+// How hard a day was. EFFORT is a plain sum with no top, and nothing is in it twice:
+//   workouts  the heart's minutes in every zone while he trained (a hard minute counts for more) and the sets from his log, because the heart
+//             alone misses most of the work of lifting. Fewer reps left in the tank count for more. Lifting that he didn't log counts by the minute
+//   heart     the heart's minutes in the zones in the rest of the day
+//   steps     how many
+//   stress    a busy body at rest: over 50 on the band's scale, only while he is awake, not in the two hours after a workout (that is still
+//             the workout) and not while the heart is in a zone (that is in it already). At its most it counts half as much as very easy moving
+// A short night, a cold or a late evening are not in it: they lower Recovery, and Recovery moves the level below.
+// STRAIN puts it on a scale where 100 is a very full day.
 // It is NitFit's own scale, not the one of any band.
 const ZONE_WEIGHT = [0.35, 0.75, 1.5, 2.6, 4];
 const zoneEffort = z => (z || []).reduce((a, m, i) => a + m * ZONE_WEIGHT[i], 0);
+const setsDone = r => ((daysFromLog[r.date] || {}).sets || []).filter(x => !x.ts || Date.parse(x.ts) <= Date.now());
+const setEffort = x => 2.6 - 0.3 * (x.rir == null ? 2 : between(x.rir, 0, 4));
+// the stress of every half hour that counts
+function stressEfforts(r) {
+  const W = r.day.workouts || [],
+    H = r.day.heart,
+    easy = (r.day.maxHeart || 196) * 0.5,
+    up = (r.night.up % 24) * 60;
+  return (r.day.stress || []).map((v, i) => {
+    const t = i * 30;
+    if (!(v > 50) || t < up || W.some(w => t + 30 > w.at && t < w.at + w.min + 120)) return 0;
+    const calm = H ? H.slice(i * 6, i * 6 + 6).filter(b => b < easy).length * 5 : 30;
+    return calm * 0.15 * ((v - 50) / 50);
+  });
+}
 function effortParts(r) {
   const W = r.day.workouts || [],
-    inside = W.reduce((a, w) => a + zoneEffort(w.zones) + (w.kind === "Strength" ? w.min * 0.9 : 0), 0),
+    sets = setsDone(r).reduce((a, x) => a + setEffort(x), 0),
+    lifting = sets || W.reduce((a, w) => a + (w.kind === "Strength" ? w.min * 0.9 : 0), 0),
+    inside = lifting + W.reduce((a, w) => a + zoneEffort(w.zones), 0),
     rest = Math.max(0, zoneEffort(r.day.zones) - W.reduce((a, w) => a + zoneEffort(w.zones), 0));
-  return { workouts: inside, heart: rest, steps: ((r.day.steps || 0) / 1000) * 1.3 };
+  return { workouts: inside, heart: rest, steps: ((r.day.steps || 0) / 1000) * 1.3, stress: stressEfforts(r).reduce((a, v) => a + v, 0) };
 }
 const dayEffort = r => {
   const P = effortParts(r);
-  return Math.round(P.workouts + P.heart + P.steps);
+  return Math.round(P.workouts + P.heart + P.steps + P.stress);
 };
 // Up to 80 it bends; from there it goes on straight. So 100 is a very full day and not a wall: a day with even more goes over it
-const strainOf = r => {
-  const e = dayEffort(r),
-    bend = 95 * Math.log(5);
-  return Math.round(e <= bend ? 100 * (1 - Math.exp(-e / 95)) : 80 + ((e - bend) * 20) / 95);
+const strainScale = e => {
+  const bend = 95 * Math.log(5);
+  return e <= bend ? 100 * (1 - Math.exp(-e / 95)) : 80 + ((e - bend) * 20) / 95;
 };
-const strainWord = s => (s >= 67 ? "Hard" : s >= 34 ? "Medium" : "Light");
-// how much strain fits the recovery of that morning
-function strainGoal(d) {
-  const s = readiness(d);
-  return !s ? null : s.score >= 65 ? [55, 80] : s.score >= 40 ? [35, 60] : [10, 35];
+const strainOf = r => Math.round(strainScale(dayEffort(r)));
+// THE LEVEL of a day, to look back at: the middle strain of his training days of the last four weeks, moved by the recovery of that morning.
+// A recovery of 60 leaves it where it is, a point more lifts it a little, a point less takes a whole point away. It is NitFit's own rule
+function strainLevel(d) {
+  const s = readiness(d),
+    L = daysBefore(d, 28)
+      .filter(x => workoutsOn(x).length)
+      .map(x => bandValue(x, strainOf))
+      .filter(v => v != null)
+      .sort((a, b) => a - b);
+  if (!s || L.length < 4) return null;
+  const more = s.score - 60;
+  return Math.round(between(L[L.length >> 1] + more * (more > 0 ? 0.4 : 1), 20, 95));
 }
 
 // the band's own sleep need, or 8 hours until it sends one
@@ -204,30 +237,6 @@ function tonight(d) {
     bed = Math.round((up - (need + lost) / 60) * 12) / 12;
   return { need, by: r.night.needBy, bed, up: Math.round(up * 12) / 12 };
 }
-// hours until the next hard workout makes sense: what is left of the time the band asked for after the last ones
-function restLeft(d) {
-  const now = d === TODAY ? new Date().getHours() + new Date().getMinutes() / 60 : 24;
-  let left = 0,
-    of = 0,
-    from = null;
-  [0, 1, 2, 3].forEach(i => {
-    const x = shiftDay(d, -i),
-      r = bandDay(x);
-    ((r && r.day.workouts) || []).forEach(w => {
-      if (w.recover == null) return;
-      of = of || w.recover;
-      const v = (w.at + w.min) / 60 + w.recover - i * 24 - now;
-      from = from || { w, d: x };
-      if (v > left) {
-        left = v;
-        of = w.recover;
-        from = { w, d: x };
-      }
-    });
-  });
-  return from ? { left: Math.ceil(left), of, from } : null;
-}
-
 // words for where a number stands against his normal
 const againstUsual = (v, u) => (!u ? "" : v > u.hi ? "Above your usual" : v < u.lo ? "Below your usual" : "In your usual range");
 

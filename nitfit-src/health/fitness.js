@@ -1,4 +1,5 @@
-// Fitness (VO2 max): a mountain seen from above, like on a hiking map. Every line is one point higher, so more lines is fitter.
+// Fitness (VO2 max): a mountain as high as his number. Every line round it is one point of VO2 max. Behind it stand the levels, so he sees
+// which one its top has reached, and the white line is how high the mountain was a year before.
 
 const vo2Of = r => r.day.vo2;
 const LAND = [
@@ -7,25 +8,107 @@ const LAND = [
   [0.7, [120, 214, 170]],
   [1, [60, 220, 220]],
 ];
-// the lines of the mountain, from its foot to its top: { P points around the middle, up 0 to 1, colour, thick }
-function mountainLines(v, w, h) {
-  const n = between(Math.round(v - 36), 4, 24),
-    R = Math.min(w, h) / 2 - 3,
-    wide = w / h;
-  return [...Array(n)].map((_, k) => {
-    const f = 1 - (k + (v % 1) * 0.6) / (n + 0.8), // from the foot, 1, to the top, 0
-      P = [],
-      cx = (1 - f) * w * 0.1,
-      cy = (f - 1) * h * 0.09;
-    for (let i = 0; i < 44; i++) {
-      const a = (i / 44) * 2 * Math.PI,
-        bump = 1 + 0.15 * Math.sin(2 * a + 0.7 + f) + 0.1 * Math.sin(3 * a - 1.1 + 1.6 * f) + 0.045 * Math.sin(5 * a + 2 * f),
-        r = (R * Math.pow(f, 0.9) * bump) / 1.27;
-      P.push([cx + Math.cos(a) * r * wide, cy + Math.sin(a) * r]);
-    }
-    return { P, up: 1 - f, colour: mixColour(LAND, 1 - f), thick: k % 5 ? 1 : 1.75 };
-  });
+// Where the levels start, for men and women from 20 to 79, ten years each: Fair, Good, Excellent, Superior. From the owner's manuals of
+// Garmin, which take them from The Cooper Institute. There is none for under 20: then the first one is shown, and called what it is
+const VO2_LEVELS = {
+  Male: [
+    [41.7, 45.4, 51.1, 55.4],
+    [40.5, 44, 48.3, 54],
+    [38.5, 42.4, 46.4, 52.5],
+    [35.6, 39.2, 43.4, 48.9],
+    [32.3, 35.5, 39.5, 45.7],
+    [29.4, 32.3, 36.7, 42.1],
+  ],
+  Female: [
+    [36.1, 39.5, 43.9, 49.6],
+    [34.4, 37.8, 42.4, 47.4],
+    [33, 36.3, 39.7, 45.3],
+    [30.1, 33, 36.7, 41.1],
+    [27.5, 30, 33, 37.8],
+    [25.9, 28.1, 30.9, 36.7],
+  ],
+};
+const VO2_WORDS = ["Fair", "Good", "Excellent", "Superior"];
+// his own table. null: his birthday or his sex is not in his body details, then no level is claimed
+function vo2Table() {
+  const b = homeSettings().body,
+    born = b.bd ? new Date(b.bd) : null;
+  if (!born || isNaN(born) || !VO2_LEVELS[b.sex]) return null;
+  const age = (dateOf(TODAY) - born) / 31557600000;
+  return { L: VO2_LEVELS[b.sex][between(Math.floor(age / 10) - 2, 0, 5)], young: age < 20 };
 }
+const vo2Word = (v, L) => {
+  const n = L.filter(q => v >= q).length;
+  return n ? VO2_WORDS[n - 1] : "Low";
+};
+
+// ---------- The mountain ----------
+// how the picture is laid out: foot is the VO2 max at its foot, y(v) the height of a number
+function mountainPlan(v, w, h) {
+  const T = vo2Table(),
+    foot = (T ? Math.min(T.L[0], v) : v - 8) - 10,
+    top = T ? Math.max(T.L[3] + 0.6, v + 2.4) : v + 6,
+    L = T ? T.L : [0, 1, 2].map(k => Math.floor(top / 5) * 5 - 5 * (2 - k)), // without a table: plain numbers
+    low = h * 0.88; // under it is only the front of the foot
+  return { T, L, foot, low, w, h, r: w * 0.355, x: w * 0.41, y: q => low - ((q - foot) / (top - foot)) * (low - 12) };
+}
+// the lines from the foot to the top, one for every whole point, and thin ones between them that make the slopes
+function mountainRings(v, M, fine = 40) {
+  const O = [],
+    n = Math.ceil(v) - Math.ceil(M.foot);
+  for (let k = 0; k < n * 3; k++) {
+    const q = Math.ceil(M.foot) + k / 3 - 1;
+    if (q < M.foot || q > v - 0.12) continue;
+    const f = (v - q) / (v - M.foot), // 1 at the foot, 0 at the top
+      P = [];
+    for (let i = 0; i < fine; i++) {
+      const a = (i / fine) * 2 * Math.PI,
+        ridge = Math.pow(0.5 + 0.5 * Math.cos(1.5 * (a - 0.5) + 0.5 * Math.sin(a)), 2), // two long arms run down to the plain
+        bump = 0.8 + (0.12 + 0.34 * f) * ridge + 0.05 * f * Math.sin(5 * a + 1.4 * f) + 0.03 * Math.sin(8 * a - 2 * f),
+        r = M.r * (0.42 * f + 0.58 * Math.pow(f, 1.9)) * bump;
+      P.push([Math.cos(a) * r - M.r * 0.1 * f * (1 - f), Math.sin(a) * r]);
+    }
+    O.push({ P, q, whole: k % 3 === 0, five: k % 3 === 0 && Math.round(q) % 5 === 0, colour: mixColour(LAND, 1 - f) });
+  }
+  return O;
+}
+const MOUNTAIN_FLAT = 0.34; // how much of its depth is seen: he looks at it from a little above
+const ringPoints = (R, M, spin, up) => {
+  const ss = Math.sin(spin),
+    cs = Math.cos(spin),
+    y = M.low - (M.low - M.y(R.q)) * up;
+  return R.P.map(p => [M.x + p[0] * cs - p[1] * ss, y + (p[0] * ss + p[1] * cs) * MOUNTAIN_FLAT]);
+};
+const darkOf = c => "rgb(" + c.match(/\d+/g).map((v, i) => Math.round(v * 0.2 + [20, 22, 23][i] * 0.8)) + ")";
+// the lines of the levels behind the mountain, with their words at the side
+const levelLines = M => '<path class="h-hair" d="' + M.L.map(q => "M0 " + twoDigits(M.y(q)) + "H" + M.w).join("") + '"/>';
+const levelWords = (M, v) =>
+  '<div class="h-levels">' +
+  M.L.map((q, i) => {
+    const here = M.T && v >= q && !(v >= M.L[i + 1]);
+    return '<span style="top:' + twoDigits(M.y(q)) + 'px"' + (here ? ' class="on"' : "") + ">" + (M.T ? VO2_WORDS[i] : q) + "</span>";
+  }).join("") +
+  "</div>";
+const mountain = (v, M) =>
+  mountainRings(v, M, 24) // the card is small: fewer points, the same shape
+    .map(R => {
+      let d = "";
+      aroundPoints(ringPoints(R, M, 0, 1), (c, V) => (d += c + V.map(q => Math.round(q * 10) / 10).join(" ")));
+      return (
+        '<path d="' +
+        d +
+        'Z" fill="' +
+        darkOf(R.colour) +
+        '" stroke="' +
+        R.colour +
+        '" stroke-width="' +
+        (R.whole ? (R.five ? 1.75 : 1.1) : 0.6) +
+        '"' +
+        (R.whole ? "" : ' stroke-opacity=".28"') +
+        "/>"
+      );
+    })
+    .join("");
 // smooth and closed through its points. go(name, numbers) draws it
 function aroundPoints(P, go) {
   const n = P.length;
@@ -38,103 +121,51 @@ function aroundPoints(P, go) {
     go("C", [b[0] + (e[0] - a[0]) / 6, b[1] + (e[1] - a[1]) / 6, e[0] - (g[0] - b[0]) / 6, e[1] - (g[1] - b[1]) / 6, e[0], e[1]]);
   }
 }
-const mountain = (v, w, h) =>
-  mountainLines(v, w, h)
-    .map(L => {
-      let d = "";
-      aroundPoints(
-        L.P.map(p => [p[0] + w / 2, p[1] + h / 2]),
-        (c, V) => (d += c + V.map(twoDigits).join(" "))
-      );
-      return '<path d="' + d + 'Z" fill="' + L.colour + '" fill-opacity=".055" stroke="' + L.colour + '" stroke-width="' + L.thick + '"/>';
-    })
-    .join("");
 
-// ---------- The mountain he can turn ----------
-// On the page of a day the same lines are drawn on a canvas. Seen from above it looks like the card. A finger lifts it up, so every line
-// stands at its own height, and turns it; let go, it turns on a little and lies down again. Nothing runs while it lies still.
+// On the page he can turn it with a finger. When the page opens, it grows from its foot up to his number. Nothing runs while it stands still
 HEALTH_LIVE["h-turn"] = box => {
-  const w = +box.dataset.w,
+  const v = +box.dataset.v,
+    was = +box.dataset.was,
+    w = +box.dataset.w,
     h = +box.dataset.h,
-    room = 46, // over and under it, for the top and the foot when it stands
     sharp = Math.min(3, devicePixelRatio || 1),
     cv = document.createElement("canvas"),
     X = cv.getContext("2d"),
-    base = mountainLines(+box.dataset.v, w, h),
-    tall = h * 0.46,
-    rgb = c => c.match(/\d+/g).map(Number),
-    S = { tilt: 0, spin: 0, vt: 0, vs: 0, held: false, lift: 0 };
-  cv.width = w * sharp;
-  cv.height = (h + room * 2) * sharp;
-  cv.style.cssText = "width:" + w + "px;height:" + (h + room * 2) + "px;top:" + -room + "px";
-  // two lines more between two lines, only seen when it stands: they make its sides
-  const L = base.flatMap((a, i) => {
-    const b = base[i + 1],
-      mid = f => ({
-        P: a.P.map((p, k) => [p[0] + (b.P[k][0] - p[0]) * f, p[1] + (b.P[k][1] - p[1]) * f]),
-        up: a.up + (b.up - a.up) * f,
-        colour: a.colour,
-        thin: true,
-      });
-    return b ? [a, mid(1 / 3), mid(2 / 3)] : [a];
-  });
-  L.forEach(q => (q.solid = "rgb(" + rgb(q.colour).map((v, i) => Math.round(v * 0.42 + [9, 12, 12][i] * 0.58)) + ")"));
-  // one light for all of it, from the left
-  const light = X.createLinearGradient(-w * 0.42, 0, w * 0.42, 0);
-  light.addColorStop(0, "rgba(6,9,9,0)");
-  light.addColorStop(0.55, "rgba(6,9,9,.24)");
-  light.addColorStop(1, "rgba(6,9,9,.48)");
+    M = mountainPlan(v, w, h),
+    L = mountainRings(v, M),
+    S = { spin: 0, vs: 0, up: 1 },
+    room = 40, // under it, for the front of the foot
+    side = 16; // and beside it, up to the edge of the page
+  cv.width = (w + side * 2) * sharp;
+  cv.height = (h + room) * sharp;
+  cv.style.cssText = "left:" + -side + "px;width:" + (w + side * 2) + "px;height:" + (h + room) + "px";
+  L.forEach(q => (q.solid = darkOf(q.colour)));
+  // how high it was a year before: the line nearest to that number is drawn white
+  const old = was ? L.reduce((a, q) => (Math.abs(q.q - was) < Math.abs(a.q - was) ? q : a)) : null;
   function draw() {
-    const t = S.tilt,
-      st = Math.sin(t),
-      ct = Math.cos(t),
-      ss = Math.sin(S.spin),
-      cs = Math.cos(S.spin),
-      stands = between(t / 0.5, 0, 1),
-      far = w * 2.6;
-    X.setTransform(sharp, 0, 0, sharp, 0, 0);
-    X.clearRect(0, 0, w, h + room * 2);
-    X.translate(w / 2, h / 2 + room + st * tall * 0.42);
+    X.setTransform(sharp, 0, 0, sharp, side * sharp, 0);
+    X.clearRect(-side, 0, w + side * 2, h + room);
     X.lineJoin = "round";
     L.forEach(q => {
-      if (q.thin && stands < 0.03) return;
-      const z = q.up * tall,
-        P = q.P.map(p => {
-          const x = p[0] * cs - p[1] * ss,
-            y = p[0] * ss + p[1] * cs,
-            k = far / (far - (y * st + z * ct) * stands); // what is nearer is a little bigger
-          return [x * k, (y * ct - z * st) * k];
-        });
       X.beginPath();
-      aroundPoints(P, (c, V) => (c === "M" ? X.moveTo(V[0], V[1]) : X.bezierCurveTo(V[0], V[1], V[2], V[3], V[4], V[5])));
+      aroundPoints(ringPoints(q, M, S.spin, S.up), (c, V) =>
+        c === "M" ? X.moveTo(V[0], V[1]) : X.bezierCurveTo(V[0], V[1], V[2], V[3], V[4], V[5])
+      );
       X.closePath();
-      if (stands > 0) {
-        // solid
-        X.globalAlpha = stands;
-        X.fillStyle = q.solid;
-        X.fill();
-      }
-      if (!q.thin && stands < 1) {
-        X.globalAlpha = 0.055;
-        X.fillStyle = q.colour;
-        X.fill();
-      }
-      X.globalAlpha = q.thin ? stands * 0.2 : 1;
-      X.strokeStyle = q.colour;
-      X.lineWidth = q.thin ? 0.75 : q.thick;
+      X.globalAlpha = 1;
+      X.fillStyle = q.solid;
+      X.fill();
+      X.globalAlpha = q === old ? 1 : q.whole ? 1 : 0.28;
+      X.strokeStyle = q === old ? "#fff" : q.colour;
+      X.lineWidth = q === old ? 2 : q.whole ? (q.five ? 1.75 : 1.1) : 0.6;
       X.stroke();
     });
-    if (stands > 0) {
-      X.globalCompositeOperation = "source-atop";
-      X.globalAlpha = stands;
-      X.fillStyle = light;
-      X.fillRect(-w / 2, -h, w, h * 2);
-      X.globalCompositeOperation = "source-over";
-    }
     X.globalAlpha = 1;
   }
   let running = false,
-    last = 0;
+    last = 0,
+    P = null,
+    grow = 0; // when it began to grow
   function run() {
     if (running) return;
     running = true;
@@ -143,113 +174,136 @@ HEALTH_LIVE["h-turn"] = box => {
   }
   function step(now) {
     if (!box.isConnected) return (running = false);
-    const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
+    const dt = between((now - last) / 1000, 0.001, 0.032);
     last = now;
-    // two soft springs: how far it stands, and how far it has turned
-    const goal = S.held ? S.lift : 0,
-      full = 2 * Math.PI,
-      home = Math.round(S.spin / full) * full;
-    S.vt += ((goal - S.tilt) * (S.held ? 90 : 14) - S.vt * (S.held ? 17 : 7.4)) * dt;
-    S.tilt += S.vt * dt;
-    if (S.held) {
-      const d = S.to - S.spin;
-      S.vs = d * 16;
-      S.spin += d * Math.min(1, dt * 22);
-    } else {
-      S.vs += (-(S.spin - home) * 6 - S.vs * 3.4) * dt;
-      S.spin += S.vs * dt;
+    if (grow) {
+      const f = between((now - grow) / 1000, 0, 1);
+      S.up = 1 - Math.pow(1 - f, 3.2);
+      S.spin = -1.1 * Math.pow(1 - f, 3);
+      if (f === 1) grow = 0;
     }
-    if (!S.held && Math.abs(S.tilt) < 0.002 && Math.abs(S.vt) < 0.01 && Math.abs(S.spin - home) < 0.002 && Math.abs(S.vs) < 0.01) {
-      S.tilt = S.spin = S.vt = S.vs = 0;
-      draw();
-      return (running = false);
+    if (P) {
+      const d = S.to - S.spin;
+      S.vs = d * 14;
+      S.spin += d * Math.min(1, dt * 24);
+    } else if (S.vs) {
+      S.spin += S.vs * dt;
+      S.vs *= Math.exp(-2.2 * dt); // it runs out softly
+      if (Math.abs(S.vs) < 0.02) S.vs = 0;
     }
     draw();
-    // a finger that rests holds it still: nothing to draw until it moves
-    if (S.held && Math.abs(goal - S.tilt) < 0.003 && Math.abs(S.vt) < 0.02 && Math.abs(S.to - S.spin) < 0.003) return (running = false);
+    if (!grow && !S.vs && !P) return (running = false);
+    if (!grow && P && Math.abs(S.to - S.spin) < 0.002) return (running = false); // a finger that rests holds it still
     requestAnimationFrame(step);
   }
-  box.replaceChildren(cv);
-  draw();
-  let P = null;
+  box.prepend(cv);
+  $(".h-g", box).remove();
+  if (!wantsNoMotion() && !document.documentElement.classList.contains("n4calm") && Date.now() - ($("#page").__slideAt || 0) < 600) {
+    S.up = 0.02;
+    draw();
+    setTimeout(() => {
+      grow = performance.now();
+      run();
+    }, 180);
+  } else draw();
   box.addEventListener("pointerdown", e => {
     if (e.button > 0 || P) return;
     try {
       box.setPointerCapture(e.pointerId);
     } catch (_) {}
-    P = { id: e.pointerId, x: e.clientX, y: e.clientY, spin: S.spin, t: Date.now() };
-    S.held = true;
-    S.lift = 1.02;
+    grow = 0;
+    S.up = 1;
+    P = { id: e.pointerId, x: e.clientX, spin: S.spin };
     S.to = S.spin;
     run();
   });
-  const move = e => {
+  box.addEventListener("pointermove", e => {
     if (!P || e.pointerId !== P.id) return;
-    P.far = Math.max(P.far || 0, Math.abs(e.clientX - P.x));
     S.to = P.spin - ((e.clientX - P.x) / w) * 4.4;
-    S.lift = between(1.02 - (e.clientY - P.y) / 260, 0.45, 1.3);
     run();
-  };
+  });
   const up = e => {
     if (!P || e.pointerId !== P.id) return;
-    // a tap without a turn: it stands up and goes once round by itself
-    if (e.type === "pointerup" && !(P.far > 8) && Date.now() - P.t < 350) {
-      S.vt = 5;
-      S.vs = 9;
-    }
     P = null;
-    S.held = false;
     run();
   };
-  box.addEventListener("pointermove", move);
   box.addEventListener("pointerup", up);
   box.addEventListener("pointercancel", up);
-  // when the page opens it stands for a moment and lies down, so he sees that it can
-  if (!wantsNoMotion() && Date.now() - ($("#page").__slideAt || 0) < 600)
-    setTimeout(() => {
-      if (!box.isConnected || S.held) return;
-      S.vt = 4.6;
-      S.vs = -1.6;
-      run();
-    }, 420);
 };
+let cardMountain = ["", ""]; // the last one drawn for the card: his number changes about once a week
 const vo2Card = d => {
   const D = bandDay(d).day;
   if (D.vo2 == null) return "";
-  const w = cardGraphWidth();
+  const w = cardGraphWidth(),
+    h = 226,
+    M = mountainPlan(D.vo2, w, h),
+    key = [D.vo2, w, M.L].join();
+  if (cardMountain[0] !== key) cardMountain = [key, mountain(D.vo2, M)];
   return healthCard(
     "vo2",
     "Fitness",
     D.vo2.toFixed(1),
     "VO2 max",
-    '<div class="h-in">' + graphSvg(w, 196, mountain(D.vo2, w, 196)) + "</div>"
+    '<div class="h-in">' + graphSvg(w, h + 16, levelLines(M) + cardMountain[1]) + levelWords(M, D.vo2) + "</div>"
   );
 };
 addHealthPage("vo2", {
   title: "Fitness",
   day(d) {
     const D = bandDay(d).day,
-      w = pageGraphWidth();
+      w = pageGraphWidth(),
+      h = 300,
+      v = D.vo2,
+      M = mountainPlan(v, w, h),
+      was = bandValue(shiftDay(d, -365), vo2Of),
+      T = M.T,
+      body = homeSettings().body,
+      next = T ? T.L.findIndex(q => q > v) : -1,
+      show = was != null && was < v - 0.3 && was > M.foot + 1; // only when the mountain has grown
     return {
       label: "VO2 max",
-      value: D.vo2.toFixed(1),
-      side: D.fitAge != null && ["As fit as at age", D.fitAge],
+      value: v.toFixed(1),
+      side: T ? [T.young ? "For age 20 to 29" : "For your age", vo2Word(v, T.L)] : D.fitAge != null ? ["As fit as at age", D.fitAge] : null,
       html:
-        '<div class="h-plot h-whole"><div class="h-turn" style="height:310px" data-w="' +
+        '<div class="h-plot h-whole"><div class="h-peak">' +
+        graphSvg(w, h, levelLines(M)) +
+        levelWords(M, v) +
+        '<div class="h-turn" style="height:' +
+        h +
+        'px" data-w="' +
         w +
-        '" data-h="310" data-v="' +
-        D.vo2 +
+        '" data-h="' +
+        h +
+        '" data-v="' +
+        v +
+        '" data-was="' +
+        (show ? was : "") +
         '">' +
-        graphSvg(w, 310, mountain(D.vo2, w, 310)) +
-        "</div></div>",
-      below: simpleRows(
-        [30, 90, 180, 365].map(k => {
-          const v = bandValue(shiftDay(d, -k), vo2Of);
-          return v == null
-            ? null
-            : [{ 30: "A month before", 90: "3 months before", 180: "6 months before", 365: "A year before" }[k], v.toFixed(1)];
-        })
-      ),
+        graphSvg(w, h, mountain(v, M)) +
+        "</div></div></div>" +
+        (show ? '<p class="h-white"><i></i>A year ago ' + was.toFixed(1) + "</p>" : ""),
+      below:
+        '<p class="h-say">How much oxygen your body can use when you go all out. A higher top means a fitter heart and lungs.</p>' +
+        (T
+          ? ""
+          : '<div class="n4-list h-rows"><button class="n4-li h-li" data-a="n4go" data-k="n4body"><div class="n4-m"><b>Your level</b></div><em class="h-word">Add ' +
+            [!body.bd && "birthday", !VO2_LEVELS[body.sex] && "sex"].filter(Boolean).join(" and ") +
+            "</em>" +
+            ROW_ARROW +
+            "</button></div>") +
+        simpleRows(
+          [
+            next >= 0 && ["To " + VO2_WORDS[next], (M.L[next] - v).toFixed(1) + smallUnit("more")],
+            T && D.fitAge != null && ["As fit as at age", D.fitAge],
+          ].concat(
+            [30, 90, 180, 365].map(k => {
+              const q = bandValue(shiftDay(d, -k), vo2Of);
+              return q == null
+                ? null
+                : [{ 30: "A month before", 90: "3 months before", 180: "6 months before", 365: "A year before" }[k], q.toFixed(1)];
+            })
+          )
+        ),
     };
   },
   range(r) {

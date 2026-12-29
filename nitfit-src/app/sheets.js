@@ -1,6 +1,7 @@
 // Sheets: the panels that slide up from the bottom. openSheet(title, sub, html, options) and closeSheet.
 
 let openSheetName = null;
+const GLASS_SHEETS = ["iwmenu", "iwlist", "iwpause", "iwdel"];
 
 // Opens the sheet. opts: name (what openSheetName says is open), tall, ios (Apple look), titleHtml, right (buttons on the right),
 // keep (keep the scroll spot), bottom (open at the end: calendars open on the month you are in)
@@ -13,7 +14,8 @@ function openSheet(title, sub, html, opts) {
     goingBack = sheetGoingBack;
   html = colorSheet(html);
   document.body.classList.toggle("pzgray", name === "iwpause");
-  sh.classList.toggle("pz", name === "iwpause");
+  sh.classList.toggle("gls", GLASS_SHEETS.includes(name)); // the small panes of a workout (styles/glass.css)
+  document.body.classList.toggle("glson", GLASS_SHEETS.includes(name));
   // a sheet opened from a sheet: remember the one before, for the back arrow
   if (!goingBack && wasOpen && currentSheet && openSheetName && name !== openSheetName) sheetStack.push(currentSheet);
   if (!wasOpen) sheetStack = [];
@@ -30,6 +32,7 @@ function openSheet(title, sub, html, opts) {
   $(".shd .shr", sh).innerHTML = opts.right || "";
   body.innerHTML = html;
   if (!opts.keep) body.scrollTop = 0;
+  $$(".gsw", body).forEach(b => placeThumb(b, null, true));
   sh.style.transform = "";
   $("#scrim").classList.add("on");
   sh.classList.add("on");
@@ -56,15 +59,13 @@ function openSheet(title, sub, html, opts) {
       .slice(0, 14)
       .forEach((b, k) => b.style.setProperty("--k", k));
   }
-  if (name === "iwdel") sh.classList.add("pz", "pzd");
-  else sh.classList.remove("pzd");
   sh.classList.toggle("ntn", name === "note");
   sh.classList.toggle("stk", sheetStack.length > 0 && opts.name !== "sspick"); // the back arrow; Superset has none
   sh.classList.toggle("mid", HALF_SHEETS.includes(name));
 }
 function closeSheet() {
   $("#sheet").classList.remove("mid");
-  document.body.classList.remove("pzgray");
+  document.body.classList.remove("pzgray", "glson");
   sheetStack = [];
   currentSheet = null;
   rulerSheet = null;

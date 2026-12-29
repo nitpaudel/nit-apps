@@ -18,36 +18,53 @@
 .iw-lr.on {
   background: #2c2c2e;
 }
-.iw-lr .m {
-  flex: 1;
-  min-width: 0;
+/* hold an exercise in the list: it lights up and a small glass card opens next to it */
+.iw-lr {
+  transition: background 0.2s;
 }
-.iw-lr .m b {
-  display: block;
-  font-size: 17px;
-  font-weight: 600;
-  white-space: nowrap;
+.iw-lr.held {
+  background: #3a3a3c;
+}
+.iw-hm {
+  position: absolute;
+  z-index: 6;
+  left: 82px;
+  min-width: 236px;
+  border-radius: 24px;
   overflow: hidden;
-  text-overflow: ellipsis;
+  background: #4a4a50; /* solid: the names under it must not shine through */
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    0 8px 24px rgba(0, 0, 0, 0.3);
+  opacity: 0;
+  transform: scale(0.86);
+  transition:
+    transform 0.32s var(--spr),
+    opacity 0.16s ease;
 }
-.iw-lr .m span {
-  display: block;
-  font-size: 13px;
-  color: rgba(235, 235, 245, 0.6);
-  margin-top: 2px;
+.iw-hm.in {
+  opacity: 1;
+  transform: none;
 }
-.iw-lr .okc {
-  width: 24px;
-  height: 24px;
-  border-radius: 12px;
-  background: #fff;
-  color: #000;
-  display: grid;
-  place-items: center;
+.iw-hm button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 52px;
+  padding: 0 18px;
+  color: #fff;
 }
-.iw-lr .okc svg {
-  width: 14px;
-  height: 14px;
+.iw-hm button:active {
+  background: rgba(255, 255, 255, 0.12);
+}
+.iw-hm b {
+  font-size: 17px;
+  font-weight: 500;
+}
+.iw-hm svg {
+  width: 21px;
+  height: 21px;
 }
 
 .iw-lt {
@@ -71,10 +88,9 @@
   height: 26px;
 }
 
-/* the three buttons under the exercise card; Notes shows a dot when there is a note */
+/* the buttons under the exercise card, all in one row; Notes shows a dot when there is a note */
 .iw-chips8 {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  display: flex;
   gap: 8px;
   padding: 12px 16px 0;
 }
@@ -83,11 +99,14 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
+  flex: 1 1 0;
   height: 42px;
+  padding: 0 6px;
   border-radius: 21px;
   background: var(--grey-card);
   color: #fff;
   font: 400 15px/20px var(--sans);
+  white-space: nowrap;
 }
 .iw-chips8 button svg {
   width: 17px;
@@ -170,10 +189,15 @@
   color: rgba(235, 235, 245, 0.3);
 }
 
+/* the four words rest at the bottom of the sheet and ride up with the keyboard */
 .nt-w {
+  flex: none;
   display: flex;
   gap: 8px;
-  padding: 8px 2px 4px;
+  padding: 10px 2px calc(var(--sab) * 0.6 + 14px);
+}
+#sheet.kbup .nt-w {
+  padding-bottom: 10px;
 }
 .nt-w button {
   height: 34px;
@@ -266,8 +290,8 @@
 }
 
 .nt19-ok svg {
-  width: 22px;
-  height: 22px;
+  width: 25px;
+  height: 25px;
 }
 .nt19-ok:active,
 .nt19-bk:active {
@@ -309,4 +333,18 @@
 
 #sheet.mid .nt15 {
   min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+#sheet.mid .nt15 > * {
+  flex: none;
+}
+#sheet.mid .nt15-tx {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+#sheet.ntn .sbody {
+  padding-bottom: 0;
 }

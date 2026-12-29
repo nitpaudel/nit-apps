@@ -48,22 +48,21 @@ ACT.iwPause = () => {
   pauseScreenHtml();
 };
 
-// the three-line menu: everything else
+// the menu: three things only. Skip is the button in the bar, Settings is on the pause card
 ACT.iwMenu = () => {
   const s = activeSession();
   if (!s) return;
-  const i = openExercise,
-    inEx = i >= 0 && i < s.items.length;
-  const row = (ic, t, a) => '<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b></button>";
+  const row = (ic, t, a, end) =>
+      '<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b>" + (end == null ? "" : "<em>" + end + "</em>") + "</button>",
+    cards = trumpCardsLeft(s.d);
   let h =
     '<div class="iw-mg">' +
     row(ICON.list, "All exercises", "iwList") +
-    row(ICON.plus, "Add exercise", "addEx") +
-    (inEx ? row(ICON.skip, "Skip exercise", "iwSkip") : "") +
-    row(TRUMP_CARD, "Trump Card", "iwTrump") +
-    row(ICON.gear, "Settings", "iwSettings") +
+    row(ICON.plus, "Add exercises", "addEx") +
+    row(trumpIcon(cards), "Trump card", "iwTrump", trumpOn(s) ? "On" : cards) +
     "</div>";
   openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
+  warmTrump();
 };
 // settings, in the same Apple style as the rest of the workout
 ACT.iwSetTog = el => {
@@ -169,19 +168,21 @@ ACT.iwSettings = () => {
   const s = activeSession(),
     vol = S.settings.vol == null ? 1 : S.settings.vol;
   let h =
-    '<p class="iw-cap s22">Sound</p><div class="iw-seg s22">' +
-    [
-      ["0", "Off"],
-      ["0.35", "Soft"],
-      ["0.6", "Normal"],
-      ["1", "Loud"],
-    ]
-      .map(
-        ([v, n]) =>
-          '<button class="' + (Math.abs(vol - +v) < 0.01 ? "on" : "") + '" data-a="iwSetVol22" data-v="' + v + '">' + n + "</button>"
-      )
-      .join("") +
-    "</div>";
+    '<p class="iw-cap s22">Sound</p>' +
+    glideSwitchHtml(
+      "s22",
+      [
+        ["0", "Off"],
+        ["0.35", "Soft"],
+        ["0.6", "Normal"],
+        ["1", "Loud"],
+      ]
+        .map(
+          ([v, n]) =>
+            '<button class="' + (Math.abs(vol - +v) < 0.01 ? "on" : "") + '" data-a="iwSetVol22" data-v="' + v + '">' + n + "</button>"
+        )
+        .join("")
+    );
   h +=
     '<div class="iw-mg">' +
     WORKOUT_OPTIONS.map(r => {
@@ -206,7 +207,7 @@ ACT.iwSettings = () => {
 ACT.iwSetVol22 = el => {
   addEvent("settings.upserted", { vol: +el.dataset.v });
   if (+el.dataset.v) beep();
-  ACT.iwSettings();
+  placeThumb(el.closest(".gsw"), el); // only the thumb moves, the sheet is not drawn again
 };
 
 // The bar at the bottom of a workout, like Apple Fitness: a grabber, a round pause, the time with hundredths

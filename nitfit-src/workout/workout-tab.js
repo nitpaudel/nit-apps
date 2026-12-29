@@ -166,8 +166,8 @@ function walletDays() {
   }
   return out;
 }
-// The card of a rest day: the evening sky of Weigh-in. When the card opens the sun goes down and the moon comes up, once, and
-// then everything stands still. The moon is always nearly full here, so there is always one to see
+// The card of a rest day follows the real sun, like Weigh-in. By day the moon goes down and the sun comes up, after sunset it
+// is the other way round. It plays once when the card opens, then everything stands still. The moon is always nearly full here
 let duskPlayed = false; // once per visit of the tab, not at every redraw
 const REST_STARS = [
   [31, 22, 1.5],
@@ -181,6 +181,7 @@ const REST_STARS = [
   [68, 178, 1],
 ];
 const restSkyHtml = () =>
+  (sunNow().alt > -0.8 ? '<i class="w7-day"></i>' : "") +
   '<div class="w7-stars">' +
   REST_STARS.map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "px;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") +
   '</div><div class="w7-night"><i class="w7-dawn"></i><i class="w7-sun"></i><div class="w7-moon n6-on">' +
@@ -188,14 +189,11 @@ const restSkyHtml = () =>
   '</div><i class="w7-land"></i></div>';
 function dayCardHtml(c, i) {
   let btn;
-  const pl = '<i class="w7-pl">' + ICON.play + "</i>";
-  if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + pl + "Resume</button>";
-  else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + c.k + '">' + pl + "Start</button>";
-  else
-    btn =
-      '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + ICON.plus + "</i>Empty workout</button>";
+  if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + ICON.play + "Resume</button>";
+  else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + c.k + '">' + ICON.play + "Start</button>";
+  else btn = '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1">' + ICON.plus + "Empty workout</button>";
   const art = c.k
-    ? '<div class="w7-glow"></div><img class="w7-art' +
+    ? '<img class="w7-art' +
       (dayPictureName(c.k).startsWith("legs") ? " w7-artl" : "") +
       '" alt="" decoding="' +
       (i === openDayCard ? "sync" : "async") +
@@ -214,7 +212,6 @@ function dayCardHtml(c, i) {
     esc(c.title + ", " + c.when) +
     '">' +
     art +
-    '<div class="w7-fade"></div>' +
     '<div class="w7-top"><span class="w7-name">' +
     esc(c.title) +
     '</span><span class="w7-eb">' +

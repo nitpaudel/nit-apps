@@ -1,15 +1,15 @@
-// The three buttons under an exercise (History, Notes, Swap), and the sheets Info, Notes and the list of exercises.
+// The buttons under an exercise (History, Notes, Swap), and the sheets Info, Notes and the list of exercises.
 
-function chipRow(s, i, it) {
+function chipRow(s, i) {
   const nk = s.id + ":" + i + ":",
     R = rowsFor(s, i),
     has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (typedSets[nk + k] && typedSets[nk + k].note)),
-    chip = (act, icon, word, on) =>
-      '<button class="press' + (on ? " has" : "") + '" data-a="' + act + '" data-i="' + i + '">' + icon + word + "</button>";
+    chip = (act, icon, word, cls) =>
+      '<button class="press' + (cls || "") + '" data-a="' + act + '" data-i="' + i + '">' + icon + word + "</button>";
   return (
     '<div class="iw-chips8">' +
     chip("iwHist", ICON.history, "History") +
-    chip("iwNoteSet", ICON.note, "Notes", has) +
+    chip("iwNoteSet", ICON.note, "Notes", has ? " has" : "") +
     chip("swapEx", ICON.swap, "Swap") +
     "</div>"
   );
@@ -28,12 +28,12 @@ ACT.infoSheet = el => {
     now = activeSession(),
     plan = now && now.items.find(it => it.ex === id && it.tip), // what his plan says about it today
     list = (tag, L) => "<" + tag + ' class="if-l">' + L.map(x => "<li>" + esc(x) + "</li>").join("") + "</" + tag + ">";
-  let h =
-    '<div class="iw-seg if-t">' +
+  let h = glideSwitchHtml(
+    "if-t",
     ["How to", "Details"]
       .map(t => '<button class="' + (t === infoTab ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
-      .join("") +
-    "</div>";
+      .join("")
+  );
   if (infoTab === "How to") {
     h +=
       '<div class="if-pic"><span><b>' +
@@ -147,7 +147,9 @@ ACT.kpNote = () => {
       '<span class="nt20-sp"></span><button class="nt20-b off" data-a="ntUndo" aria-label="Undo">' +
       ICON.undo +
       "</button>" +
-      '<button class="nt19-ok" data-a="noteSave" aria-label="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg></button></div>' +
+      '<button class="nt19-ok" data-a="noteSave" aria-label="Save">' +
+      ICON.tick +
+      "</button></div>" +
       '<p class="nt15-dt">' +
       dt +
       '</p><h3 class="nt15-h">' +
@@ -237,55 +239,140 @@ function shortAgoText(d) {
             : Math.floor(n / 365) + "y ago";
 }
 
+// All exercises: a picture, the name, the sets. Nothing else, he goes to the warm-up with a swipe
 ACT.iwList = () => {
   const s = activeSession();
   if (!s) return;
   const lab = ssLabels(s.items),
-    fixAll = fixDone(s, "f", BACK_FIX.length).every(Boolean);
-  const row = (i, img, name, sub, on, done) =>
-    '<button class="iw-lr' +
-    (on ? " on" : "") +
-    '" data-a="iwGo" data-i="' +
-    i +
-    '">' +
-    img +
-    '<span class="m"><b>' +
-    esc(name) +
-    "</b><span>" +
-    sub +
-    "</span></span>" +
-    (done ? '<span class="okc">' + ICON.tick + "</span>" : "") +
-    "</button>";
-  let h = row(-1, '<span class="iw-lt w">' + warmUpFigure() + "</span>", "Warm-up", PHASES.w.sub, openExercise === -1, phaseIsDone(s, "w"));
-  s.items.forEach((it, i) => {
-    const n = Object.keys(loggedByIdx(s, it.ex)).length;
-    h += row(
-      i,
-      '<img class="iw-lt" alt="" src="' + heroPicture(it.ex) + '">',
-      (getEx(it.ex) || {}).n || it.ex,
-      (lab[i] ? lab[i] + " · " : "") + n + " of " + it.n + " sets",
-      openExercise === i,
-      exDone(s, i)
+    left = s.items.filter((it, i) => !exDone(s, i)).length;
+  const row = (it, i) => {
+    const n = Object.keys(loggedByIdx(s, it.ex)).length,
+      done = exDone(s, i);
+    return (
+      '<button class="iw-lr' +
+      (openExercise === i ? " on" : "") +
+      (done ? " dn" : "") +
+      '" data-a="iwGo" data-i="' +
+      i +
+      '"><img class="iw-lt" alt="" src="' +
+      heroPicture(it.ex) +
+      '"><b>' +
+      esc((getEx(it.ex) || {}).n || it.ex) +
+      "</b>" +
+      (done
+        ? ICON.tick
+        : "<span>" + (lab[i] ? lab[i] + " · " : "") + (n ? n + " of " : "") + it.n + (it.n === 1 ? " set" : " sets") + "</span>") +
+      "</button>"
     );
-  });
-  h += row(
-    s.items.length,
-    '<span class="iw-lt w">' + coolDownFigure() + "</span>",
-    "Cool-down",
-    PHASES.c.sub,
-    openExercise === s.items.length,
-    phaseIsDone(s, "c")
-  );
+  };
   openSheet(
-    "Exercises",
-    s.name || "",
-    '<div class="iw-sheet">' +
-      h +
-      '<button class="iw-sb" data-a="addEx" style="margin-top:10px">' +
-      ICON.plus +
-      "Add Exercise</button></div>",
-    { ios: true, tall: true, name: "iwlist" }
+    "",
+    "",
+    '<div class="iw-lt8">' +
+      (left ? left + (left === 1 ? " exercise left" : " exercises left") : "All done") +
+      "</div>" +
+      s.items.map(row).join(""),
+    { ios: true, name: "iwlist" }
   );
 };
+
+// Hold an exercise in the list: a small glass card next to it, with Superset.
+// Moving or scrolling before the half second is over cancels it, so the list still scrolls as always.
+(() => {
+  let timer = 0,
+    x0 = 0,
+    y0 = 0,
+    eatClick = false;
+  const stop = () => {
+    clearTimeout(timer);
+    timer = 0;
+  };
+  const closeCard = () => {
+    const m = $(".iw-hm");
+    if (!m) return;
+    $$(".iw-lr.held").forEach(b => b.classList.remove("held"));
+    m.classList.remove("in");
+    setTimeout(() => m.remove(), 180);
+  };
+  const openCard = row => {
+    const s = activeSession(),
+      i = +row.dataset.i,
+      it = s && s.items[i];
+    if (!it) return; // Warm-up and Cool-down have nothing to pair
+    haptic();
+    row.classList.add("held");
+    const sheet = $("#sheet"),
+      box = sheet.getBoundingClientRect(),
+      r = row.getBoundingClientRect(),
+      tall = it.ss ? 104 : 52,
+      below = r.bottom + 6 + tall < box.bottom - 12;
+    const line = (act, icon, words) => '<button data-a="' + act + '" data-i="' + i + '">' + icon + "<b>" + words + "</b></button>";
+    const m = document.createElement("div");
+    m.className = "iw-hm";
+    m.innerHTML = line("ssHold", ICON.superset, "Superset") + (it.ss ? line("ssOff", ICON.removeRed, "Remove from superset") : "");
+    m.style.top = (below ? r.bottom + 6 : r.top - 6 - tall) - box.top + "px";
+    m.style.transformOrigin = below ? "50% 0" : "50% 100%";
+    sheet.appendChild(m);
+    requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add("in")));
+  };
+  document.addEventListener(
+    "pointerdown",
+    e => {
+      stop();
+      eatClick = false;
+      const t = e.target;
+      if (!t.closest) return;
+      if ($(".iw-hm") && !t.closest(".iw-hm")) {
+        // a tap beside the card only closes the card
+        closeCard();
+        eatClick = true;
+        return;
+      }
+      const row = t.closest('#sheet[data-n="iwlist"] .iw-lr');
+      if (!row) return;
+      x0 = e.clientX;
+      y0 = e.clientY;
+      timer = setTimeout(() => {
+        eatClick = true;
+        openCard(row);
+      }, 450);
+    },
+    true
+  );
+  document.addEventListener(
+    "pointermove",
+    e => {
+      if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) stop();
+    },
+    true
+  );
+  ["pointerup", "pointercancel", "scroll"].forEach(ev => document.addEventListener(ev, stop, true));
+  document.addEventListener(
+    "click",
+    e => {
+      if (!eatClick) return;
+      eatClick = false;
+      e.stopPropagation();
+      e.preventDefault();
+    },
+    true
+  );
+  document.addEventListener(
+    "contextmenu",
+    e => {
+      if (e.target.closest && e.target.closest("#sheet .iw-lr")) e.preventDefault();
+    },
+    true
+  );
+  ACT.ssHold = el => {
+    closeCard();
+    ACT.ssPick(el);
+  };
+  ACT.ssOff = el => {
+    closeCard();
+    pendingPick = Object.assign({ kind: "ss" }, pickContext(el), { j: -1 });
+    applyEditOrAsk();
+  };
+})();
 
 const niceNumber = v => Math.round(v).toLocaleString("en-US");

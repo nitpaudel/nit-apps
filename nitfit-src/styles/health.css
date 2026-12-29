@@ -16,11 +16,12 @@
   -webkit-mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.86) 30%, rgba(0, 0, 0, 0.36) 62%, transparent 100%);
   mask-image: linear-gradient(#000 0, rgba(0, 0, 0, 0.86) 30%, rgba(0, 0, 0, 0.36) 62%, transparent 100%);
 }
-/* Pulled down past its top, the page shows what is behind it: the first row of that light, drawn on down, so there is no edge and no
-   black. (--far: how much higher the same light stands. The page itself is black, and near the bottom there is nothing behind it) */
+/* The same light goes on above the page, so however far and however fast he pulls it down there is no edge over it. It stands there all the
+   time and is part of what he pulls: nothing has to be worked out while his finger moves. Every row of it is the first row of the light above
+   (--far: how much higher that light would have to stand for this), so ten points, drawn a hundred times as high, are enough */
 :is(#main, .tpane)[data-tab="levels"] {
   --far: 40000px;
-  background:
+  --sky-up:
     radial-gradient(90% var(--far) at 8% 0, rgba(74, 82, 214, 0.62) 0, rgba(60, 68, 190, 0.3) 42%, transparent 78%) 0 0 / 100% 60% no-repeat,
     radial-gradient(
         85% var(--far) at 96% calc(var(--far) * -0.0606),
@@ -29,8 +30,25 @@
         transparent 80%
       )
       0 0 / 100% 60% no-repeat,
-    radial-gradient(70% var(--far) at 52% 0, rgba(196, 128, 44, 0.24) 0, transparent 100%) 0 0 / 100% 60% no-repeat,
-    #000;
+    radial-gradient(70% var(--far) at 52% 0, rgba(196, 128, 44, 0.24) 0, transparent 100%) 0 0 / 100% 60% no-repeat, #000;
+  background: var(--sky-up); /* and behind the page too, for a phone that draws nothing above one */
+}
+/* once he has scrolled there is only black behind it: pulled up past its end it would show that light, cut off in the middle */
+:is(#main, .tpane)[data-tab="levels"].scrolled {
+  background: #000;
+}
+.h-sky-up {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -1000px;
+  height: 10px;
+  transform: scaleY(100);
+  transform-origin: 0 0;
+  will-change: transform; /* a layer of its own, or a phone may leave out what stands above a page */
+  pointer-events: none;
+  background: var(--sky-up);
+  background-size: 100% 100%;
 }
 .n4[data-n4="n4health"] {
   position: relative;
@@ -43,7 +61,8 @@
 .n4 .h-tab {
   position: relative;
   display: grid;
-  gap: 14px;
+  gap: 10px; /* as on Home */
+  padding-bottom: 16px;
 }
 
 /* ---------- The three circles ---------- */
@@ -55,7 +74,8 @@
 .n4 .n4-card.h-rings {
   display: flex;
   justify-content: space-between;
-  padding: 24px 20px 20px;
+  height: 180px;
+  padding: 28px 20px 0;
 }
 .n4 .n4-card.h-rings:active {
   transform: none;
@@ -170,7 +190,27 @@
 
 /* ---------- A card ---------- */
 .n4 .n4-card.h-card {
-  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  height: 370px;
+  padding: 12px 16px 14px;
+}
+.n4 .n4-card.h-card.h-small {
+  height: 180px;
+}
+/* what stands under the number begins at the bottom, so hours and words are at the same height on every card */
+.n4 .n4-card.h-card > .h-in {
+  margin-top: auto;
+}
+.n4 .n4-card.h-card > .h-in + .h-st {
+  margin-top: 20px;
+}
+/* no workout yet: the ground on which the line will stand */
+.n4 .h-in.h-calm {
+  height: 1.5px;
+  margin-bottom: 26px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, rgba(150, 110, 240, 0.7), rgba(150, 110, 240, 0.12));
 }
 /* a little of the graph's own light on the card, from below */
 .n4 .n4-card.h-card::before {
@@ -181,15 +221,17 @@
 }
 .n4 .n4-card.h-card > * {
   position: relative;
+  flex-shrink: 0;
 }
 .n4 .n4-card.h-card > .n4-chev {
   position: absolute;
+  top: 14px;
 }
 .h-c-sleep {
   --g: rgba(48, 92, 230, 0.24);
 }
 .h-c-heart {
-  --g: rgba(190, 50, 90, 0.12);
+  --g: rgba(214, 34, 66, 0.17);
 }
 .h-c-steps {
   --g: rgba(16, 150, 100, 0.12);
@@ -470,20 +512,12 @@
 }
 
 /* ---------- Cards with the graph beside the number ---------- */
-.n4 .n4-card.h-card:has(> .h-right) {
-  min-height: 190px;
-}
+/* in a small card every picture has its middle on the same spot */
 .n4 .n4-card.h-card > .h-right {
   position: absolute;
-  right: 42px;
-  top: 18px;
-}
-.n4 .n4-card.h-c-bed > .h-right {
-  right: 22px;
-  top: 32px;
-}
-.n4 .n4-card.h-card.h-c-bed {
-  min-height: 216px;
+  right: max(90px, calc(50% - 71px));
+  top: 90px;
+  transform: translate(50%, -50%);
 }
 .n4 .h-two {
   margin-top: 8px;
@@ -519,6 +553,92 @@
 }
 .n4 a.h-r:active {
   transform: scale(0.96);
+}
+
+/* the dial of HRV: the words stand in its middle and at its two ends */
+.n4 .h-dial {
+  position: relative;
+  margin: 8px auto 0;
+}
+.n4 .n4-card.h-card > .h-dial {
+  margin-top: auto;
+}
+.n4 .h-dw {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  text-align: center;
+}
+.n4 .h-dw b {
+  display: block;
+  font: 600 26px/32px var(--r);
+  color: #fff;
+}
+.n4 .h-dw span,
+.n4 .h-de span {
+  font: 500 13px/18px var(--t);
+  color: var(--l2);
+}
+.n4 .h-de {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+}
+.n4 .h-de span {
+  width: 25%;
+  text-align: center;
+}
+.h-mid {
+  fill: none;
+  stroke: rgba(235, 235, 245, 0.3);
+  stroke-width: 1;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
+}
+.n4 .h-mid-box {
+  display: grid;
+  justify-items: center;
+}
+.n4 .h-short {
+  margin-right: 34px;
+}
+.n4 .h-plot.h-close {
+  margin-top: 6px;
+}
+/* the hand on the clock of a day, only while a finger is on it */
+.h-hand {
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.h-hand path {
+  stroke: #fff;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.h-gl.on .h-hand {
+  opacity: 1;
+}
+.h-tm {
+  font: 600 28px var(--r);
+  fill: #fff;
+  text-anchor: middle;
+}
+.h-tm.h-tm2 {
+  font-size: 21px;
+}
+/* the night under a picture, with the line of the finger only on it */
+.n4 .h-night {
+  position: relative;
+  margin-top: 26px;
+}
+.h-gl:has(.h-own) > .h-cur {
+  display: none;
+}
+.n4 .h-say {
+  margin: 26px 16px 0;
+  font: 400 15px/21px var(--t);
+  color: var(--l2);
 }
 
 /* ripples of the resting heart: only size and light move, so it costs nothing */
@@ -644,22 +764,28 @@
   font-size: 22px;
   line-height: 28px;
 }
-.n4 .h-stems > div {
+/* last night against his usual nights */
+.n4 .h-usuals {
+  margin: 44px 16px 0;
+}
+.n4 .h-usuals .h-duo {
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+.n4 .h-usuals .h-duo span {
   display: flex;
-  margin-top: 10px;
+  align-items: center;
+  width: 64%;
+  justify-content: space-between;
 }
-.n4 .h-stems p {
+.n4 .h-usuals .h-duo i {
   flex: 1;
-  text-align: center;
+  height: 1px;
+  margin: 0 10px;
+  background: rgba(235, 235, 245, 0.14);
 }
-.n4 .h-stems p span {
-  display: block;
-  font: 600 12px/16px var(--t);
-}
-.n4 .h-stems p b {
-  font: 600 15px/20px var(--r);
-  font-variant-numeric: tabular-nums;
-  color: #fff;
+.n4 .h-band {
+  margin-top: 14px;
 }
 .n4 .h-li .n4-m b i {
   margin-left: 8px;
@@ -667,19 +793,65 @@
   font-style: normal;
   color: var(--l2);
 }
-/* the mountain: up and down still scrolls the page, sideways turns it */
+/* a second small line under the name of a row */
+.n4 .h-under .n4-m b i {
+  display: block;
+  margin: 1px 0 0;
+}
+.n4 .h-under .h-li {
+  min-height: 56px;
+}
+.h-tl.h-in-it {
+  font: 600 13px var(--r);
+  text-anchor: middle;
+}
 .n4 .h-hang {
   margin-top: 14px;
 }
-.n4 .h-turn {
+/* the mountain and the levels behind it. Up and down still scrolls the page, sideways turns it */
+.n4 .h-peak {
   position: relative;
+}
+.n4 .h-levels {
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+.n4 .h-levels span {
+  position: absolute;
+  right: 0;
+  transform: translateY(-18px);
+  font: 500 12px/16px var(--t);
+  color: var(--l2);
+}
+.n4 .h-levels .on {
+  font-weight: 600;
+  color: #fff;
+}
+.n4 .h-white {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 24px 16px 0;
+  font: 500 13px/18px var(--t);
+  color: #fff;
+}
+.n4 .h-white i {
+  width: 18px;
+  height: 2px;
+  border-radius: 1px;
+  background: #fff;
+}
+.n4 .h-turn {
+  position: absolute;
+  inset: 0;
   touch-action: pan-y;
   -webkit-user-select: none;
   user-select: none;
 }
 .n4 .h-turn canvas {
   position: absolute;
-  left: 0;
+  top: 0;
 }
 .n4 .h-sides {
   display: flex;
@@ -687,17 +859,40 @@
   margin-top: 10px;
   font: 600 13px/18px var(--t);
 }
-.n4 .h-sides.h-kinds {
+.n4 .h-st.h-kinds {
   justify-content: flex-start;
-  gap: 18px;
+  gap: 26px;
+}
+.n4 .h-pg .h-st.h-kinds {
   padding: 0 16px;
+}
+.n4 .h-st.h-kinds small {
+  color: var(--l2);
+}
+.n4 .h-dots {
+  display: inline-block;
+  vertical-align: middle;
+  width: 20px;
+  height: 8px;
+  margin-right: 6px;
+}
+.n4 .h-st .h-quiet {
+  color: var(--l2);
+}
+/* how it usually goes, behind the line of now */
+.h-usual {
+  fill: none;
+  stroke: rgba(235, 235, 245, 0.34);
+  stroke-width: 1.25;
+  stroke-dasharray: 1 5;
+  stroke-linecap: round;
 }
 .n4 .h-sides.h-six {
   display: grid;
   grid-template-columns: repeat(3, auto);
   justify-content: space-between;
   gap: 8px 18px;
-  margin-top: 18px;
+  margin: 18px 16px 0;
 }
 .n4 .h-heat {
   display: flex;
@@ -786,59 +981,10 @@ circle.h-spk {
   font: 400 13px/18px var(--t);
   color: var(--l2);
 }
-.n4 .h-gives {
-  margin: 26px 16px 0;
-}
-.n4 .h-gives > b {
-  font: 600 15px/20px var(--t);
-}
-.n4 .h-gives p {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 10px;
-}
-.n4 .h-gives span {
-  padding: 6px 12px;
-  border-radius: 99px;
-  background: var(--card, rgba(120, 120, 128, 0.18));
-  font: 500 14px/18px var(--t);
-  color: #fff;
-}
-.n4 .h-note {
-  margin: 28px 16px 0;
-  font: 400 15px/21px var(--t);
-  color: var(--l2);
-}
-.n4 .h-note.h-quiet {
-  margin-top: 16px;
-  font-size: 13px;
-  line-height: 18px;
-}
-.n4 .h-link {
-  display: flex;
-  align-items: center;
-  width: 100%;
-  min-height: 56px;
-  padding: 0 16px;
-  text-align: left;
-}
-.n4 .h-link b {
-  flex: 1;
-  font: 600 17px/22px var(--t);
-}
-.n4 .h-link em {
-  margin-right: 8px;
-  font: 400 15px/20px var(--t);
-  font-style: normal;
-  color: var(--l2);
-}
-
 /* the light on each card and behind each page, in the colours of its own graph */
-.n4 .n4-card.h-c-bed::before {
-  background:
-    radial-gradient(70% 90% at 104% 70%, rgba(70, 130, 255, 0.26), transparent 100%),
-    radial-gradient(60% 80% at 48% 0, rgba(255, 196, 110, 0.1), transparent 100%);
+/* the same night light as the Sleep card */
+.h-c-bed {
+  --g: rgba(48, 92, 230, 0.24);
 }
 .h-c-energy {
   --g: rgba(40, 170, 130, 0.12);
@@ -853,7 +999,7 @@ circle.h-spk {
   --g: rgba(20, 130, 190, 0.18);
 }
 .h-c-rest {
-  --g: rgba(200, 30, 60, 0.12);
+  --g: rgba(214, 34, 66, 0.17);
 }
 .h-c-vo2 {
   --g: rgba(120, 130, 90, 0.12);
@@ -866,8 +1012,8 @@ circle.h-spk {
   --g2: rgba(150, 200, 60, 0.08);
 }
 .n4 .h-bed {
-  --g1: rgba(230, 180, 90, 0.1);
-  --g2: rgba(80, 140, 240, 0.14);
+  --g1: rgba(88, 70, 230, 0.2);
+  --g2: rgba(40, 130, 220, 0.14);
 }
 .n4 .h-energy {
   --g1: rgba(30, 170, 140, 0.14);
@@ -929,16 +1075,6 @@ circle.h-spk {
   --g1: rgba(230, 170, 40, 0.1);
   --g2: rgba(220, 70, 80, 0.08);
 }
-.n4 .h-band {
-  --g1: rgba(60, 200, 150, 0.08);
-  --g2: rgba(90, 130, 255, 0.1);
-}
-.n4 .h-each {
-  margin-top: 8px;
-  text-align: center;
-  font: 500 12px/16px var(--t);
-  color: var(--l2);
-}
 .n4 .h-n small.far {
   margin-left: 8px;
   font: 500 17px/1 var(--t);
@@ -960,4 +1096,504 @@ circle.h-spk {
 :is(#main, .tpane)[data-tab="levels"]::-webkit-scrollbar,
 #page:has(.h-pg)::-webkit-scrollbar {
   display: none;
+}
+
+/* ---------- Moving the cards of Summary ---------- */
+.e6-in > .h-pic,
+.e6-in > .h-pic > .n4-card,
+.e6-one > .n4-card.h-card {
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  pointer-events: none;
+}
+.e6-in .h-rip i,
+.e6-in .h-rip u {
+  animation-play-state: paused;
+}
+#e6.on .e6-c.fx > .e6-in > .h-pic > .n4-card {
+  opacity: 0.48;
+}
+.e6-in > .h-pic > .n4-card {
+  transition: opacity 0.25s;
+}
+.n4.h-measure {
+  min-height: 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+}
+.n4.e6-hc .e6-one > .n4-card.h-card {
+  background: radial-gradient(130% 130% at 100% 0, #3c3c3e 0%, #343436 40%, #2c2c2e 78%);
+}
+#e6 .e6-c.far {
+  visibility: hidden;
+}
+#e6.on .e6-c.far .e6-in {
+  animation: none;
+}
+.n4 .h-adds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.n4 .h-adds > .n4-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  height: 172px;
+  padding: 0;
+  overflow: hidden;
+  text-align: left;
+}
+.n4 .h-mini {
+  height: 126px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.n4 .h-mini > div {
+  width: 200%;
+  transform: scale(0.5);
+  transform-origin: 0 0;
+}
+.n4 .h-mini .n4-card {
+  background: none;
+  box-shadow: none;
+}
+.n4 .h-mini .n4-chev {
+  display: none;
+}
+.n4 .h-adds b {
+  position: absolute;
+  left: 14px;
+  right: 44px;
+  bottom: 13px;
+  font: 600 15px/20px var(--t);
+  color: #fff;
+}
+.n4 .h-adds i {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 22px;
+  height: 22px;
+  color: var(--c-app);
+}
+.n4 .h-allon {
+  padding: 26px 0 34px;
+  text-align: center;
+  font: 400 15px/21px var(--t);
+  color: var(--l2);
+}
+
+/* ---------- The three lines, and At a glance ---------- */
+.n4 .h-more {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 0 0 0.75px rgba(255, 255, 255, 0.12),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.14);
+  transition: transform 0.2s;
+}
+.n4 .h-more:active {
+  transform: scale(0.92);
+}
+.n4 .h-more svg {
+  width: 24px;
+  height: 24px;
+}
+.h-look {
+  --g1: rgba(74, 82, 214, 0.2);
+  --g2: rgba(20, 148, 120, 0.16);
+}
+.n4 .h-glance {
+  position: relative;
+  min-height: 540px;
+  margin: 54px 16px 0;
+}
+.n4 .h-nothing {
+  padding-top: 200px;
+  text-align: center;
+  font: 500 17px/22px var(--t);
+  color: var(--l2);
+}
+.n4 .h-strips {
+  margin: 0 17px 0 78px;
+}
+/* every hour stands under its own line */
+.n4 .h-strips .h-ax span {
+  transform: translateX(-50%);
+}
+.n4 .h-reads > div {
+  position: absolute;
+  left: 0;
+}
+.n4 .h-reads span {
+  display: block;
+  font: 600 13px/18px var(--t);
+}
+.n4 .h-reads b {
+  display: block;
+  min-height: 26px;
+  font: 600 20px/26px var(--r);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #fff;
+}
+.n4 .h-reads b small {
+  margin: 0 1px 0 0;
+  font: 600 0.6em/1 var(--r);
+  color: var(--l2);
+}
+.n4 .h-mean {
+  position: absolute;
+  left: 0;
+  top: -24px;
+  font: 500 12px/18px var(--t);
+  white-space: nowrap;
+  color: var(--l2);
+}
+.h-glance:has(.h-gl.on) .h-mean {
+  opacity: 0;
+}
+.n4 .h-hour {
+  position: absolute;
+  left: 0;
+  top: -24px;
+  opacity: 0;
+  font: 600 13px/18px var(--r);
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #fff;
+}
+.h-gl.on .h-hour {
+  opacity: 1;
+}
+/* two small numbers under the big one of a card, beside its picture */
+/* the words on the two banks of the stream */
+.h-tx.h-bank {
+  text-anchor: end;
+  font-size: 12px;
+}
+.h-tx.h-bank.on {
+  font-weight: 600;
+  fill: #fff;
+}
+/* the lungs hang low in their picture: this puts as much air under them as over them */
+.n4 .n4-card.h-c-ox > .h-right {
+  top: 86px;
+}
+.n4 .n4-card.h-c-energy > .h-right {
+  top: 185px;
+}
+/* a body of fine lines: a mask, with the light behind it */
+.h-body {
+  display: block;
+  -webkit-mask: url(pictures/body/energy-lines.webp) 0 0 / 100% 100% no-repeat;
+  mask: url(pictures/body/energy-lines.webp) 0 0 / 100% 100% no-repeat;
+}
+.h-body.small {
+  -webkit-mask-image: url(pictures/body/energy-lines-small.webp);
+  mask-image: url(pictures/body/energy-lines-small.webp);
+}
+.h-gl .h-cell {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+/* a card or a day without a number leaves no gap */
+.n4 .h-tab > [data-hp]:empty {
+  display: none;
+}
+.n4 .h-n.h-none {
+  color: var(--l2);
+}
+/* three times under a graph, as on Scale weight */
+.n4 .h-three {
+  margin-top: 8px;
+}
+/* the field of a nap: it runs over both sides of its card and fades out there */
+.n4 .h-in.h-dip {
+  margin-top: -14px;
+}
+.h-dip .h-g {
+  margin: 0 -16px;
+  padding: 0 16px;
+  box-sizing: content-box;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 26%, #000 74%, transparent);
+}
+/* the cloth in the wind: it runs over its card to both sides and fades out there */
+.h-cloth {
+  margin: 0 -16px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 13%, #000 87%, transparent);
+}
+.h-cloth path {
+  vector-effect: non-scaling-stroke;
+}
+.n4 .n4-card.h-c-breath > .h-cloth {
+  margin-top: auto;
+}
+.h-plot .h-cloth {
+  margin-top: -52px;
+}
+.h-mrings {
+  flex: none;
+  width: 56px;
+  height: 56px;
+}
+/* a week or a month of them fades out at its two ends too */
+.n4 .h-nap .h-plot:not(.h-dip) .h-g {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+}
+.h-c-nap {
+  --g: rgba(130, 100, 240, 0.14);
+}
+.n4 .h-nap {
+  --g1: rgba(240, 190, 100, 0.09);
+  --g2: rgba(120, 90, 240, 0.15);
+}
+
+/* ---------- The menu: tiles with something that is on no card ---------- */
+.h-tiles {
+  display: grid;
+  gap: 12px;
+  margin: 0 16px;
+}
+.n4 .n4-psin .h-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  margin: 0;
+  padding: 14px 16px 16px;
+  text-align: left;
+  color: #fff;
+}
+.h-tile .h-tn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 600 17px/22px var(--t);
+  letter-spacing: -0.2px;
+  white-space: nowrap;
+}
+.h-tile .h-tn + .h-g {
+  margin-top: 12px;
+}
+.h-seven {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 12px;
+  font: 500 12px/16px var(--t);
+  color: var(--l2);
+}
+.h-seven > span {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.h-seven .on {
+  color: #fff;
+}
+.h-seven .h-mrings {
+  width: 36px;
+  height: 36px;
+  margin: 0;
+}
+.h-hills {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin-top: 8px;
+  text-align: center;
+  font: 600 13px/17px var(--t);
+}
+.h-hills small {
+  display: block;
+  font: 500 12px/16px var(--t);
+  color: var(--l2);
+}
+/* the small views behind the tiles */
+.n4 .n4-sr.h-dayrow {
+  padding-top: 11px;
+  padding-bottom: 11px;
+}
+.h-dayrow .h-mrings {
+  width: 44px;
+  height: 44px;
+}
+.h-trio {
+  display: flex;
+  gap: 12px;
+  margin-top: 2px;
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+  white-space: nowrap;
+}
+.h-trio b {
+  font: 600 14px/18px var(--r);
+  color: #fff;
+}
+.n4 .h-after .n4-hd {
+  position: relative;
+}
+.n4 .h-after .n4-hd .n4-hd2 b {
+  color: #a99fff;
+}
+.h-after .h-plot {
+  margin-top: 34px;
+}
+.n4 .h-after .n4-sgf {
+  margin: 34px 16px 0;
+  padding: 0;
+}
+.h-off + .h-off,
+.n4-sr + .h-off {
+  border-top: 0.5px solid rgba(255, 255, 255, 0.1);
+  margin-left: 20px;
+}
+.n4 .h-off .n4-sr {
+  padding-left: 0;
+}
+.h-off .n4-st {
+  color: rgba(255, 255, 255, 0.45);
+}
+.h-guide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: calc(100dvh - var(--sat0, 0px) - env(safe-area-inset-bottom) - 136px);
+  padding: 6px 24px 0;
+  text-align: center;
+}
+.h-bars {
+  display: flex;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 40px;
+}
+.h-bars i {
+  flex: 1;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.h-bars i.on {
+  background: #fff;
+}
+.h-guide h3 {
+  margin: 34px 0 0;
+  font: 600 26px/32px var(--t);
+  letter-spacing: -0.02em;
+}
+.h-guide p {
+  max-width: 300px;
+  margin: 10px 0 0;
+  text-wrap: balance;
+  font: 400 17px/24px var(--t);
+  color: var(--l2);
+}
+.h-guide .h-wait {
+  margin-top: 16px;
+  color: #fff;
+}
+.n4 .h-guide .h-more2,
+.n4 .h-guide .h-go {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 52px;
+  border-radius: 26px;
+  font: 600 17px/22px var(--t);
+  color: #fff;
+}
+.n4 .h-guide .h-go {
+  margin-top: auto;
+  background: rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.25);
+}
+.n4 .h-guide .h-go:active {
+  background: rgba(255, 255, 255, 0.2);
+}
+.n4 .h-guide .h-more2 {
+  width: auto;
+  height: 44px;
+  margin-top: 14px;
+  padding: 0 22px;
+  color: #6fb7ff;
+}
+.h-awake {
+  position: absolute;
+  transform: translateX(-50%);
+  font: 500 13px/16px var(--t);
+  color: rgba(235, 235, 245, 0.45);
+  pointer-events: none;
+}
+/* Strain and Heart zones, a day */
+.h-level,
+.h-floor {
+  position: absolute;
+  left: 0;
+  font: 500 13px/16px var(--t);
+  color: var(--l2);
+  pointer-events: none;
+}
+.h-level b {
+  font: inherit;
+  color: #fff;
+}
+.h-floor {
+  font-size: 12px;
+}
+.h-floor i {
+  font-style: normal;
+  opacity: 0.6;
+}
+.n4 .h-pg .n4-hd b .h-over {
+  color: #ff5a4d;
+}
+.h-gave {
+  display: flex;
+  justify-content: space-between;
+  margin: 40px 16px 0;
+}
+.h-gave b {
+  display: block;
+  font: 500 24px/30px var(--r);
+  font-variant-numeric: tabular-nums;
+}
+.h-gave span {
+  font: 400 13px/18px var(--t);
+  color: var(--l2);
+}
+.h-zlist {
+  margin: 34px 16px 0;
+}
+.h-zlist div {
+  display: flex;
+  align-items: baseline;
+  height: 38px;
+  font: 400 17px/24px var(--t);
+}
+.h-zlist span {
+  flex: 1;
+}
+.h-zlist b {
+  font: 500 19px/24px var(--r);
+  font-variant-numeric: tabular-nums;
+}
+.h-zlist .h-nil b {
+  opacity: 0.35;
 }

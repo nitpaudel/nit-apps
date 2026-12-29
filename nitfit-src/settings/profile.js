@@ -1,16 +1,14 @@
-// The profile sheet: his photo inside the iris of his year, his weeks, lifts, shape and milestones, and the door to Settings.
-// What is drawn here comes from settings/drawings.js.
+// The profile sheet: his photo, numbers, records and newest workouts, and the door to Settings.
 
 const CHECK_ICON =
   '<svg class="n4-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
-// Every number is read from his own log.
-// Some rows open inside the sheet and slide in (PROFILE_VIEWS), the rest open their page, and Back brings the sheet up again.
+// Profile: like Apple's Account sheet
+// Almost the full screen. A card with his picture and name, then short groups of rows. Every number is read from his own log.
+// Some rows open inside the sheet and slide in like Apple's (PROFILE_VIEWS), the rest open their page, and Back brings the sheet up again.
 // The e-mail line is his to type. It is kept on this iPhone only (EMAIL_KEY): never in the log, a backup or the code.
 let profileViews = null; // the views on the sheet, top one last: ["root", "rec"]; null = closed
 let profileToReturnTo = null; // a page was opened from the sheet: Back opens the sheet again on these views
-const SETTINGS_ICON =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 8h8.5M18.5 8H20M4 16h1.5M11.5 16H20"/><circle cx="15.5" cy="8" r="2.7"/><circle cx="8.5" cy="16" r="2.7"/></svg>';
 const EMAIL_KEY = "nitfit:email";
 const savedEmail = () => {
   try {
@@ -47,57 +45,8 @@ const weekOf = k => {
   return [...Array(7)].map((_, i) => shiftDay(a, i));
 }; // 0 = this week, 1 = last week
 const finishedWorkouts = ses => ses.filter(s => sessionSets(s.id).length);
-const profileWidth = () => Math.min(innerWidth, 600);
-const goesTo = v => ' data-a="n4psGo" data-v="' + v + '"',
-  goesToPage = (k, r) => ' data-a="n4psPage" data-k="' + k + '"' + (r ? ' data-r="' + r + '"' : "");
-// a part of the profile: its name, one fact on the right, and what stands under them. Tapping the name opens more
-const profilePart = (title, fact, act, body) =>
-  '<section class="pf-s"><button class="pf-sh"' +
-  act +
-  "><b>" +
-  title +
-  "</b><em>" +
-  fact +
-  "</em>" +
-  LINK_ARROW +
-  "</button>" +
-  body +
-  "</section>";
-const profileRow = (t, val, act, sub) =>
-  "<" +
-  (act ? "button" + act : "div") +
-  ' class="n4-sr"><span class="n4-st">' +
-  t +
-  (sub ? "<small>" + sub + "</small>" : "") +
-  "</span><em>" +
-  val +
-  "</em>" +
-  (act ? LINK_ARROW : "") +
-  "</" +
-  (act ? "button" : "div") +
-  ">";
-// one lift: the first weight, the heaviest, and a line between the two on a scale that all lifts share
-const liftRow = (n, top, sub) => {
-  const H = exerciseHistory(),
-    a = (H.first[n] || {}).kg || 0,
-    b = H.best[n].kg;
-  return (
-    '<button class="pf-l" data-a="n4psRec" data-x="' +
-    esc(n) +
-    '"><span class="pf-ln"><b>' +
-    esc(n) +
-    (sub ? "<small>" + sub + "</small>" : "") +
-    "</b><em>" +
-    (b > a && a ? "<i>" + fmtNumber(a) + "</i> " : "") +
-    fmtNumber(b) +
-    '<small>kg</small></em></span><span class="pf-lt"><i style="left:' +
-    twoDigits(((b - Math.max(b - a, top * 0.07)) / top) * 100) +
-    "%;width:" +
-    twoDigits((Math.max(b - a, top * 0.07) / top) * 100) +
-    '%"></i></span></button>'
-  );
-};
-const hoursTrained = () => Math.round(finSessions().reduce((a, x) => a + sessionMinutes(x), 0) / 60);
+const opensProfileView = (t, val, v) => settingsRow(t, val, "n4psGo", { attr: ' data-v="' + v + '"' }),
+  opensFromProfile = (t, val, k, r) => settingsRow(t, val, "n4psPage", { attr: ' data-k="' + k + '"' + (r ? ' data-r="' + r + '"' : "") });
 
 // the days a round number was reached, from his own log
 function milestones() {
@@ -109,7 +58,7 @@ function milestones() {
   const at = (steps, list) => {
     const got = steps.filter(n => list.length >= n).map(n => [n, list[n - 1]]),
       nx = steps.find(n => list.length < n);
-    return { got, nx, left: nx ? nx - list.length : 0, list };
+    return { got, nx, left: nx ? nx - list.length : 0 };
   };
   const sets = [];
   H.days.forEach(d => {
@@ -142,7 +91,7 @@ function milestones() {
 }
 const PROFILE_VIEWS = {
   root: [
-    "",
+    "Account",
     () => {
       const c = homeSettings(),
         H = exerciseHistory(),
@@ -152,138 +101,42 @@ const PROFILE_VIEWS = {
           .filter(d => d <= TODAY)
           .sort()
           .pop(),
-        w0 = goalStartWeight(c),
         wk = new Set(finishedWorkouts(sessionsOn(weekOf(0))).map(s => s.d)).size,
         since = H.days[0],
-        R = newestRecords(),
-        M = milestones(),
-        got = M.reduce((a, x) => a + x[2].got.length, 0),
-        W = profileWidth(),
-        w = W - 40,
-        monthYear = d => MONTHS[+d.slice(5, 7) - 1] + " " + d.slice(0, 4);
-      const mail = savedEmail(),
-        stat = (v, l, act) => "<button" + act + "><b>" + settingNumber(v) + "</b><span>" + l + "</span></button>";
-      let h =
-        irisHtml(Math.min(W, 460), 104, ["n4psGo", ' data-v="me"']) +
-        '<div class="pf-name"><b>' +
-        esc(c.prof.name) +
-        "</b><span>" +
-        esc(c.prof.goal || "") +
-        "</span>" +
-        (mail ? "<span>" + esc(mail) + "</span>" : "") +
-        "<span>" +
-        (since
-          ? "Each line is an exercise, since " + monthYear(since > shiftDay(TODAY, 1 - IRIS_DAYS) ? since : shiftDay(TODAY, 1 - IRIS_DAYS))
-          : "") +
-        '</span></div><p class="pf-key"><i style="color:#ffc02e">Legs</i><i style="color:#f0506b">Chest</i><i style="color:#a192ff">Back</i></p><div class="pf-st">' +
-        stat(ses.length, "Workouts", goesToPage("n4workouts", "Y")) +
-        stat(H.sets, "Sets", goesToPage("n4sets", "Y")) +
-        stat(hoursTrained(), "Hours", goesToPage("n4workouts", "Y")) +
-        "</div>";
-      h += profilePart(
-        "Consistency",
-        H.streak ? plural(H.streak, "week") + " in a row" : "",
-        goesToPage("n4goal"),
-        '<div class="pf-g">' +
-          springSvg(w, 96) +
-          "</div>" +
-          axisWords([
-            [0, monthYear(shiftDay(weekStartOf(TODAY), -364))],
-            [1, "This week"],
-          ]) +
-          '<div class="pf-rows">' +
-          profileRow("This week", wk + " of " + plural(c.goal, "day"), goesToPage("n4goal")) +
-          profileRow("Last week", plural(finishedWorkouts(sessionsOn(weekOf(1))).length, "workout"), goesTo("week")) +
-          "</div>"
-      );
-      if (R.length) {
-        const gain = x => ((H.first[x.n] || {}).kg ? x.kg - H.first[x.n].kg : 0), // a lift that began without weight has no first weight
-          L = R.slice()
-            .sort((a, b) => gain(b) - gain(a) || b.kg - a.kg)
-            .slice(0, 5),
-          top = Math.max(...L.map(x => x.kg));
-        h += profilePart(
-          "Stronger",
-          plural(R.length, "lift"),
-          goesTo("rec"),
-          '<div class="pf-ls">' + L.map(x => liftRow(x.n, top)).join("") + "</div>"
-        );
-      }
-      const Z = shapeSizes(),
-        u = c.body.unit;
-      let shape = "";
-      if (Z[0] && Z[2]) {
-        const mid = Z[1] || (Z[0] + Z[2]) / 2,
-          sw = Math.min(w * 0.62, 240),
-          sh = 232;
-        shape =
-          '<div class="pf-shape">' +
-          graphSvg(
-            sw,
-            sh,
-            "<defs>" +
-              shapeInk("pfsh", 0, sw) +
-              '</defs><path fill="none" stroke="url(#pfsh)" stroke-width="1.2" stroke-linecap="round" d="' +
-              shapePaths(sw / 2, sw - 4, sh, [Z[0], mid, Z[2]], 36) +
-              '"/>'
-          ) +
-          "<div>" +
-          SHAPE_PARTS.map((p, i) =>
-            Z[i]
-              ? '<p style="top:' +
-                Math.round(4 + p[1] * (sh - 26) - 2) +
-                'px"><span>' +
-                BODY_PARTS[p[0]] +
-                "</span><b>" +
-                Z[i].toFixed(1) +
-                "<small>" +
-                u +
-                "</small></b></p>"
-              : ""
-          ).join("") +
-          "</div></div>";
-      }
-      h += profilePart(
-        "Shape",
-        Z[0] && Z[2] ? "Shoulders " + (Z[0] / Z[2]).toFixed(1) + " times waist" : "Add your sizes",
-        goesToPage("n4body"),
-        shape +
-          (lw
-            ? '<div class="pf-rows">' +
-              profileRow(
-                "Weight",
-                (w0 && w0 !== m[lw] ? '<i class="pf-was">' + w0.toFixed(1) + "</i> " : "") + m[lw].toFixed(1) + " kg",
-                goesToPage("n4scale", "Y")
-              ) +
-              "</div>"
-            : "")
-      );
-      h += profilePart(
-        "Milestones",
-        got ? got + " reached" : "",
-        goesTo("mile"),
-        '<div class="pf-ms">' +
-          M.map(([t, unit, x], i) => {
-            if (!x.nx) return "";
-            const from = x.got.length ? x.got[x.got.length - 1][0] : 0,
-              f = (x.list.length - from) / (x.nx - from);
-            return (
-              '<div class="pf-m pf-m' +
-              i +
-              '"><span><b>' +
-              (x.nx === 1 ? "First workout" : settingNumber(x.nx) + " " + (i === 2 ? "weeks in a row" : unit)) +
-              "</b><em>" +
-              settingNumber(x.left) +
-              ' to go</em></span><span class="pf-lt"><i style="left:0;width:' +
-              twoDigits((f && Math.max(f, 0.02)) * 100) +
-              '%"></i></span></div>'
-            );
-          }).join("") +
-          "</div>"
-      );
+        got = milestones().reduce((a, x) => a + x[2].got.length, 0);
+      const sub =
+        savedEmail() || (since ? "Lifting since " + MONTHS[+since.slice(5, 7) - 1] + " " + since.slice(0, 4) : "Tap to add your details");
       return (
-        h +
-        '<div class="pf-end"><button data-a="n4share">Share my training</button><button data-a="exportFile">Save a backup file</button></div>'
+        '<div class="n4-sgp"><button class="n4-pame" data-a="n4psGo" data-v="me">' +
+        avatarHtml(56) +
+        '<span class="n4-st">' +
+        esc(c.prof.name) +
+        "<small>" +
+        esc(sub) +
+        "</small></span>" +
+        LINK_ARROW +
+        "</button></div>" +
+        settingsGroup(opensFromProfile("Settings", "", "n4set")) +
+        settingsGroup(
+          opensFromProfile("Workouts", settingNumber(ses.length), "n4workouts", "Y") +
+            opensFromProfile("Sets", settingNumber(H.sets), "n4sets", "Y") +
+            opensProfileView("Personal records", settingNumber(newestRecords().length), "rec") +
+            opensProfileView("Milestones", settingNumber(got), "mile"),
+          "All time"
+        ) +
+        settingsGroup(
+          opensFromProfile("Weekly goal", wk + " of " + plural(c.goal, "day"), "n4goal") +
+            opensProfileView("Last week", plural(finishedWorkouts(sessionsOn(weekOf(1))).length, "workout"), "week") +
+            opensFromProfile(
+              "Goal weight",
+              c.body.wg ? (lw ? m[lw].toFixed(1) + " of " : "") + fmtNumber(c.body.wg) + " kg" : "Add",
+              "n4body"
+            )
+        ) +
+        settingsGroup(
+          settingsRow("Share my training", "", "n4share", { blue: true }) +
+            settingsRow("Save a backup file", "", "exportFile", { blue: true })
+        )
       );
     },
   ],
@@ -294,10 +147,11 @@ const PROFILE_VIEWS = {
       const f = (l, k, v, more) =>
         '<label class="n4-sr n4-pfl"><span>' + l + '</span><input data-pf="' + k + '" value="' + esc(v) + '" ' + more + "></label>";
       return (
-        irisHtml(Math.min(profileWidth(), 300), 96, ["pickAvatar"]) +
-        '<button class="pf-pic" data-a="pickAvatar">' +
+        '<button class="n4-paph" data-a="pickAvatar">' +
+        avatarHtml(104) +
+        "<span>" +
         (S.settings.avatar ? "Change photo" : "Add a photo") +
-        "</button>" +
+        "</span></button>" +
         settingsGroup(
           f("Name", "name", p.name, 'placeholder="Your name" autocomplete="off" maxlength="40"') +
             f("Goal", "goal", p.goal, 'placeholder="What you train for" autocomplete="off" maxlength="60"')
@@ -310,78 +164,41 @@ const PROFILE_VIEWS = {
             'type="email" inputmode="email" placeholder="Add" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="80"'
           ),
           "",
-          "Shown under your name, and only on this iPhone"
+          "Shown under your name. It stays on this iPhone and is never in a backup."
         )
       );
     },
   ],
   rec: [
-    "Your lifts",
+    "Personal records",
     () => {
       const R = newestRecords();
-      if (!R.length) return '<p class="n4-pno">Your heaviest lift on every exercise shows up here.</p>';
-      const top = Math.max(...R.map(x => x.kg));
-      return '<div class="pf-ls">' + R.map(x => liftRow(x.n, top, dateText(x.d))).join("") + "</div>";
+      return R.length
+        ? '<p class="n4-sgh">Newest first</p><div class="n4-sgp">' +
+            R.map(x =>
+              settingsRow(esc(x.n), fmtNumber(x.kg) + " kg", "n4psRec", { attr: ' data-x="' + esc(x.n) + '"', sub: dateText(x.d) })
+            ).join("") +
+            '</div><p class="n4-sgf">The heaviest weight you have lifted on each exercise, and the day you first did it.</p>'
+        : '<p class="n4-pno">Your heaviest lift on every exercise shows up here.</p>';
     },
   ],
   mile: [
     "Milestones",
     () =>
       milestones()
-        .map(([t, u, x], i) => {
-          const w = profileWidth() - 40,
-            h = 92,
-            L = x.list,
-            n = L.length;
-          let g = "";
-          if (n > 1) {
-            // how the number grew, from the first day to today
-            const a = dayNum(L[0]),
-              b = Math.max(a + 1, dayNum(TODAY)),
-              at = d => ((dayNum(d) - a) / (b - a)) * w,
-              every = Math.max(1, Math.ceil(n / 40)),
-              P = [];
-            for (let j = 0; j < n; j += every)
-              if (!P.length || at(L[j]) > P[P.length - 1][0] + 1) P.push([at(L[j]), h - 3 - ((j + 1) / n) * (h - 8)]);
-            if (i !== 2) P.push([w, 5]);
-            const last = P[P.length - 1][0];
-            g =
-              '<div class="pf-g">' +
-              graphSvg(
-                w,
-                h,
-                '<path class="h-hair" d="' +
-                  x.got.map(q => "M" + twoDigits(between(at(q[1]), 0.5, w - 0.5)) + " 0V" + h).join("") +
-                  '"/><path fill="none" stroke="var(--ink)" stroke-width="1.8" stroke-linecap="round" d="' +
-                  smoothLine(P.filter((p, j) => p[0] < last || j === P.length - 1)) +
-                  '"/>'
-              ) +
-              "</div>";
-          }
-          return (
-            '<section class="pf-s pf-m' +
-            i +
-            '"><div class="pf-sh"><b>' +
-            t +
-            "</b><em>" +
-            settingNumber(n) +
-            "</em></div>" +
-            g +
-            '<div class="pf-rows">' +
+        .map(([t, u, x]) =>
+          settingsGroup(
             (x.nx
-              ? profileRow(
-                  x.nx === 1 ? "First workout" : settingNumber(x.nx) + " " + u,
-                  '<i class="pf-ink">' + settingNumber(x.left) + " to go</i>"
-                )
+              ? settingsRow(x.nx === 1 ? "First workout" : settingNumber(x.nx) + " " + u, settingNumber(x.left) + " to go", null)
               : "") +
-            x.got
-              .slice()
-              .reverse()
-              .map(q => profileRow(q[0] === 1 ? "First workout" : settingNumber(q[0]) + " " + u, dateText(q[1])))
-              .join("") +
-            "</div></section>"
-          );
-        })
+              x.got
+                .slice(-4)
+                .reverse()
+                .map(g => settingsRow(g[0] === 1 ? "First workout" : settingNumber(g[0]) + " " + u, dateText(g[1]), null))
+                .join(""),
+            t
+          )
+        )
         .join(""),
   ],
   week: [
@@ -400,16 +217,10 @@ const PROFILE_VIEWS = {
         hm = v => (v >= 60 ? Math.floor(v / 60) + " h" + (v % 60 ? " " + (v % 60) + " min" : "") : v + " min"),
         ch = (a, b, u) =>
           a === b ? "Same as the week before" : Math.abs(a - b) + " " + (u || "") + (a > b ? "more" : "less") + " than the week before";
-      const W = profileWidth(),
-        gh = 196;
       let h =
-        '<p class="pf-when">' +
+        '<p class="n4-sgh">' +
         daySpan(ds) +
-        "</p>" +
-        (ses.length ? '<canvas class="pf-wk" data-d="' + ds.join(",") + '" style="width:' + W + "px;height:" + gh + 'px"></canvas>' : "") +
-        '<div class="pf-wd">' +
-        ds.map(d => '<span class="' + (exerciseHistory().day[d] ? "on" : "") + '">' + DAYS_SHORT[dateOf(d).getDay()] + "</span>").join("") +
-        '</div><div class="n4-sgp">' +
+        '</p><div class="n4-sgp">' +
         settingsRow("Workouts", settingNumber(ses.length), null, { sub: ch(ses.length, finishedWorkouts(sessionsOn(pv)).length) }) +
         settingsRow("Sets", settingNumber(x.sets), null, { sub: ch(x.sets, y.sets) }) +
         settingsRow("Time trained", hm(Math.round(ses.reduce((a, s) => a + sessionMinutes(s, sessionSets(s.id)), 0))), null) +
@@ -458,13 +269,11 @@ function drawProfile(dir) {
       ? '<button class="n4-circ" data-a="n4psBack" aria-label="Back">' + BACK_ICON + "</button><b>" + P[0] + "</b><span></span>"
       : '<button class="n4-circ" data-a="n4psClose" aria-label="Close">' +
         sampleExerciseMuscles +
-        '</button><b></b><button class="n4-circ" data-a="n4set" aria-label="Settings">' +
-        SETTINGS_ICON +
-        "</button>";
+        "</button><b>" +
+        P[0] +
+        "</b><span></span>";
   inn.innerHTML = '<div class="n4-psv" data-v="' + v + '">' + P[1]() + "</div>";
   inn.scrollTop = 0;
-  inn.classList.remove("run");
-  wakeIris(inn);
   if (dir && inn.firstChild.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
     [inn.firstChild, $(".n4-psh b", root)].forEach((e, i) =>
       e.animate(
@@ -482,7 +291,7 @@ function openProfile(views) {
     root = document.createElement("div");
     root.id = "n4ps";
     root.innerHTML =
-      '<div class="n4-psscrim" data-a="n4psClose"></div><div class="n4 pf n4-pssheet"><div class="n4-psh"></div><div class="n4-psin"></div></div>';
+      '<div class="n4-psscrim" data-a="n4psClose"></div><div class="n4 n4-pssheet"><div class="n4-psh"></div><div class="n4-psin"></div></div>';
     document.body.appendChild(root);
     bindProfileDrag(root);
     void root.offsetHeight;
@@ -536,7 +345,6 @@ document.addEventListener("keydown", e => {
 function bindProfileDrag(root) {
   const sh = $(".n4-pssheet", root),
     inn = $(".n4-psin", sh);
-  inn.addEventListener("scroll", () => inn.classList.toggle("run", inn.scrollTop > 12), { passive: true });
   let y0 = null,
     x0 = 0,
     dy = 0,
@@ -562,7 +370,6 @@ function bindProfileDrag(root) {
   sh.addEventListener(
     "touchmove",
     e => {
-      if (irisHeld) y0 = null; // the finger reads the iris
       if (y0 == null) return;
       dy = e.touches[0].clientY - y0;
       if (!go) {

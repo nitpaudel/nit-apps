@@ -6,6 +6,10 @@ const twoDigits = v => Math.round(v * 100) / 100;
 const healthWidth = () => Math.min(($("#main") && $("#main").clientWidth) || innerWidth, 600);
 const cardGraphWidth = () => healthWidth() - 72; // a card stands 20 from the edge and its graph 16 inside of it
 const pageGraphWidth = () => healthWidth() - 32;
+// A card on Summary has one of the two sizes of Home: 370 high, or 180 (SMALL_CARDS in summary.js). Two small ones and the gap between them are
+// as high as a big one. In a big one every graph starts at the same height and ends where what stands under it begins:
+const CARD_PLOT = { hours: 220, ruler: 208, words: 182 }; // hours (axisWords), a ruler with three times (threeTimes), a row of words
+const CARD_PICTURE = 144; // the round picture in a small card
 
 // a smooth line through points [x, y], from left to right. It never swings over or under a point, so a hill is as high as the number is
 function smoothLine(P, start) {
@@ -44,6 +48,21 @@ function calmed(V, times) {
   for (let t = 0; t < (times == null ? 1 : times); t++)
     V = V.map((v, i) => (i && i < V.length - 1 ? (V[i - 1] + 2 * v + V[i + 1]) / 4 : v));
   return V;
+}
+
+// a soft line through points that stand close together, in as few letters as there are
+function smoothRun(P) {
+  let d = "M" + twoDigits(P[0][0]) + " " + twoDigits(P[0][1]);
+  for (let i = 0; i < P.length - 1; i++) {
+    const a = P[i - 1] || P[i],
+      b = P[i],
+      c = P[i + 1],
+      e = P[i + 2] || c;
+    d +=
+      (i ? "S" : "C" + twoDigits(b[0] + (c[0] - a[0]) / 6) + " " + twoDigits(b[1] + (c[1] - a[1]) / 6) + " ") +
+      [c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(twoDigits).join(" ");
+  }
+  return d;
 }
 
 // a colour that changes from top to bottom of a graph. stops: [y, colour, how clear]
@@ -150,6 +169,15 @@ const axisWords = L =>
       '<span class="' + (x[0] <= 0.03 ? "a" : x[0] >= 0.97 ? "z" : "") + '" style="left:' + twoDigits(x[0] * 100) + '%">' + x[1] + "</span>"
   ).join("") +
   "</div>";
+// three times under a graph, written like the dates of Scale weight on Home: a small ruler with a line at the start, the middle and the end
+const threeTimes = (a, b, c) =>
+  '<div class="h-three"><div class="n4-ebt"><i></i><span></span><i></i><span></span><i></i></div><div class="n4-ebx n4-ebx3"><div><span>' +
+  a +
+  '</span><span style="left:50%">' +
+  b +
+  "</span><span>" +
+  c +
+  "</span></div></div></div>";
 const DAY_WORDS = [
   [0, "12 AM"],
   [0.25, "6 AM"],
@@ -158,6 +186,44 @@ const DAY_WORDS = [
   [1, "12 AM"],
 ];
 const DAY_LINES = [0, 0.25, 0.5, 0.75, 1];
+
+// layers that lie on each other and run on through the days: each is soft light with one bright line on top. Z: the lowest layer first, its
+// amounts at the points P; y(amount) how high; light: how strong their light is at the right end
+function layeredStreams(Z, colours, P, F, y, light) {
+  const edge = k => P.map((q, i) => [q.x, y(Z.slice(0, k).reduce((a, z) => a + z[i], 0))]);
+  return Z.map((z, k) => {
+    if (Math.max(...z) < 0.4) return "";
+    const top = edge(k + 1).map(q => [q[0], q[1] + 2]), // a little dark between two of them
+      low = edge(k).reverse(),
+      g = F.key + k,
+      side = (id, from, to) =>
+        '<linearGradient id="' +
+        id +
+        '" gradientUnits="userSpaceOnUse" x1="0" x2="' +
+        F.w +
+        '" y1="0" y2="0"><stop offset="0" stop-color="' +
+        colours[k] +
+        '" stop-opacity="' +
+        from +
+        '"/><stop offset="1" stop-color="' +
+        colours[k] +
+        '" stop-opacity="' +
+        to +
+        '"/></linearGradient>';
+    return (
+      side(g, light ? 0.2 : 0.04, light || 0.24) +
+      side(g + "l", light ? 0.7 : 0.4, 1) +
+      '<path fill="url(#' +
+      g +
+      ')" d="' +
+      smoothLine(top) +
+      "L" +
+      smoothLine(low).slice(1) +
+      'Z"/>' +
+      strokePath(smoothLine(top), "url(#" + g + "l)", 'style="stroke-width:1.75"')
+    );
+  }).join("");
+}
 
 // ---------- The big number over a graph ----------
 const headOf = (label, value, unit, right) =>
@@ -185,19 +251,48 @@ const glideBox = (key, html) => {
 let healthGlide = null;
 function showHealthPoint(box, i) {
   const G = healthGlides[box.dataset.g],
-    hd = $("#n4in .n4-hd"),
+    hd = G && G.head && $("#n4in .n4-hd"), // At a glance has no number over the graph: it has them beside it
     cur = $(".h-cur", box);
-  if (!G || !hd) return;
+  if (!G || (G.head && !hd)) return;
   const foot = G.foot && $(".h-foot", box.parentNode); // a small line under the graph that follows the finger too
-  if (box.__hd == null) {
+  if (hd && box.__hd == null) {
     box.__hd = hd.innerHTML;
     if (foot) box.__ft = foot.innerHTML;
   }
   box.classList.toggle("on", i != null);
-  hd.innerHTML = i == null ? box.__hd : G.head(i);
+  if (hd) hd.innerHTML = i == null ? box.__hd : G.head(i);
   if (foot) foot.innerHTML = i == null ? box.__ft : G.foot(i);
-  if (i != null && G.xs) cur.style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
+  if (i == null) flowOf(box, true);
+  if (i != null && G.xs) ($(".h-own", box) || cur).style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
   $$("[data-i]", box).forEach(e => e.classList.toggle("sel", i != null && +e.dataset.i === i));
+  if (G.live) G.live(i, box); // a picture that changes with the finger. i is null when he lets go
+}
+// A number that runs softly to where it should be, and is drawn on the way: one spring for every picture that follows a finger.
+// el: what it belongs to, v: where to, from: where it stands at first, draw(number)
+function runTo(el, v, from, draw) {
+  const R = el.__run || (el.__run = { v: from, s: 0 });
+  R.to = v;
+  R.draw = draw;
+  if (R.on) return;
+  if (wantsNoMotion()) return draw((R.v = v));
+  R.on = true;
+  let last = performance.now();
+  const step = now => {
+    const dt = between((now - last) / 1000, 0.001, 0.032);
+    last = now;
+    R.s += ((R.to - R.v) * 320 - R.s * 34) * dt;
+    R.v += R.s * dt;
+    const near = Math.abs(R.to - R.v) < 0.002 * (1 + Math.abs(R.to)) && Math.abs(R.s) < 0.02 * (1 + Math.abs(R.to));
+    if (near) {
+      R.v = R.to;
+      R.s = 0;
+      R.on = false;
+    }
+    if (!el.isConnected) return (R.on = false);
+    R.draw(R.v);
+    if (!near) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
 }
 const healthPointAt = (box, x, cy) => {
   const G = healthGlides[box.dataset.g],
@@ -216,9 +311,25 @@ document.addEventListener("pointerdown", e => {
   if (held && held !== box && !(e.target.closest && e.target.closest(".n4-seg"))) showHealthPoint(held, null);
   if (!box || e.button > 0 || healthGlide || !healthGlides[box.dataset.g]) return;
   const i = healthPointAt(box, e.clientX, e.clientY);
-  healthGlide = { id: e.pointerId, box, i, i0: i, dx: 0, x: e.clientX, t: Date.now(), was: box.classList.contains("on") ? box.__i : null };
+  healthGlide = {
+    id: e.pointerId,
+    box,
+    i,
+    i0: i,
+    dx: 0,
+    x: e.clientX,
+    y: e.clientY,
+    t: Date.now(),
+    was: box.classList.contains("on") ? box.__i : null,
+  };
   showHealthPoint(box, i);
+  flowOf(box);
 });
+// some graphs follow every small move of the finger and not only the change from one point to the next
+const flowOf = (box, end) => {
+  const G = healthGlides[box.dataset.g];
+  if (G && G.flow) G.flow(box, end);
+};
 document.addEventListener("pointermove", e => {
   const G = healthGlide;
   if (!G || G.id !== e.pointerId || !G.box.isConnected) return;
@@ -226,6 +337,7 @@ document.addEventListener("pointermove", e => {
   G.dx = e.clientX - G.x;
   const i = healthPointAt(G.box, e.clientX, e.clientY);
   if (i !== G.i) showHealthPoint(G.box, (G.i = i));
+  flowOf(G.box);
 });
 const endHealthGlide = e => {
   const G = healthGlide;
@@ -236,6 +348,20 @@ const endHealthGlide = e => {
   const keep = e.type === "pointerup" && !G.moved && Date.now() - G.t < 350 && G.was !== G.i;
   G.box.__i = keep ? G.i : null;
   if (!keep) showHealthPoint(G.box, null);
+};
+// A finger on a graph reads it: once it goes sideways, rests a moment or starts on a part that is only there to be read (hold), the page under
+// it stands still until he lets go. A quick push up or down is still a scroll
+const glideHolds = t => {
+  const G = healthGlide;
+  if (!G || !G.box.isConnected) return false;
+  if (!G.locked) {
+    const dx = Math.abs(t.clientX - G.x),
+      dy = Math.abs(t.clientY - G.y),
+      W = healthGlides[G.box.dataset.g],
+      r = G.box.getBoundingClientRect();
+    G.locked = Date.now() - G.t > 130 || dx > dy * 0.55 || !!(W && W.hold && W.hold(G.x - r.left, G.y - r.top));
+  }
+  return G.locked;
 };
 document.addEventListener("pointerup", endHealthGlide);
 document.addEventListener("pointercancel", endHealthGlide);
@@ -355,7 +481,8 @@ const pieceName = (q, r) =>
         MONTHS_SHORT[dateOf(q[q.length - 1]).getMonth()];
 
 // the rows under a graph: every day of the week, the weeks of the month, the months of the year. text(days): what stands on the right
-function pieceRows(id, r, text) {
+function pieceRows(id, r, text, note) {
+  // note: a second small line under the name
   // go: what the row opens, a day or [W or M, where it stands]
   const row = (name, ds, go) => {
     const t = text(ds.filter(d => d <= TODAY));
@@ -366,6 +493,7 @@ function pieceRows(id, r, text) {
           id +
           '"><div class="n4-m"><b>' +
           name +
+          (note ? "<i>" + note(ds.filter(d => d <= TODAY)) + "</i>" : "") +
           "</b></div><em>" +
           t +
           "</em>" +
@@ -419,8 +547,12 @@ function healthNeighbour(n) {
   const r = graphState(PAGE.kind).r,
     at = periodAt(r);
   if (r === "D") {
-    const d = shiftDay(PAGE.day || newestBandDay(), n);
-    return bandDay(d) ? { day: d } : null;
+    // over days on which he didn't wear the band
+    for (let i = 1; i < 9; i++) {
+      const d = shiftDay(PAGE.day || newestBandDay(), n * i);
+      if (bandDay(d)) return { day: d };
+    }
+    return null;
   }
   if (!at) return null;
   const T = dateOf(at),
@@ -524,7 +656,7 @@ ACT.healthStep = el => healthStep(+el.dataset.n);
 
 // ---------- Swipes ----------
 // From the left edge a page goes back (home/score-page.js). Anywhere else on a page with a step over it, the day follows the finger: to the
-// right is the day before, to the left the next one. A finger on a graph reads it; only a quick flick over it turns the day.
+// right is the day before, to the left the next one. A finger on a graph only reads it, however quick it is.
 let dayDrag = null;
 const EDGE = 24;
 const swipesDays = () => onHealthPage() && !!$("#n4in > .h-day");
@@ -534,8 +666,8 @@ document.addEventListener(
     dayDrag = null;
     const t = e.touches[0],
       on = q => e.target.closest && e.target.closest(q);
-    if (!t || e.touches.length > 1 || t.clientX < EDGE || !swipesDays() || on(".n4-seg,.h-turn,.n4-nav")) return;
-    dayDrag = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0, graph: !!on(".h-gl") };
+    if (!t || e.touches.length > 1 || t.clientX < EDGE || !swipesDays() || on(".n4-seg,.h-turn,.n4-nav,.h-gl")) return;
+    dayDrag = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0 };
   },
   { passive: true }
 );
@@ -544,11 +676,11 @@ document.addEventListener(
   e => {
     const D = dayDrag,
       t = e.touches[0];
+    if (t && healthGlide && e.cancelable && glideHolds(t)) return e.preventDefault();
     if (!D || !t) return;
     const dx = t.clientX - D.x,
       dy = t.clientY - D.y;
     D.dx = dx;
-    if (D.graph) return;
     if (!D.on) {
       if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return (dayDrag = null); // scrolling
       if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
@@ -574,10 +706,6 @@ const endDayDrag = e => {
   dayDrag = null;
   if (!D) return;
   const quick = Date.now() - D.t < 260 && Math.abs(D.dx) > 46;
-  if (D.graph) {
-    if (quick && Math.abs(D.dx) > 64 && e.type === "touchend") healthStep(D.dx > 0 ? -1 : 1, true);
-    return;
-  }
   if (!D.on) return;
   const box = $("#n4in");
   if (D.S && !D.S.none) {
@@ -607,7 +735,14 @@ function addHealthPage(id, P) {
 }
 const healthRange = (id, r, d) => {
   const P = HEALTH_PAGES[id];
-  return Object.assign({ kind: "html", unit: "" }, r === "D" ? P.day(d || newestBandDay()) : P.range(r));
+  return Object.assign(
+    { kind: "html", unit: "" },
+    r !== "D"
+      ? P.range(r)
+      : bandDay(d || newestBandDay())
+        ? P.day(d || newestBandDay())
+        : { label: dayName(d), value: "No numbers", html: "", below: "" }
+  ); // not worn
 };
 // Drawings that live (a mountain he can turn, a ring that runs round) put their start here by the class of their box. They start once
 // they stand on a page
@@ -665,7 +800,7 @@ const simpleRows = L => {
 //   M.of(day) the number, M.show(v) how it is written, M.label over the big number, M.h height, M.pad room over and under in parts of the
 //   scale, M.from and M.to a fixed scale, M.also(days) another number the scale has to hold, M.edge the graph goes from edge to edge,
 //   M.calm smooths long ranges, M.mark false: no numbers at the side, M.grid false: no hairlines, M.months the ranges shown in months instead of weeks,
-//   M.grows it grows through the day, so an unfinished today counts only in the week, M.foot under the graph
+//   M.under (measureCells) something behind all the pictures, M.grows it grows through the day, so an unfinished today counts only in the week, M.foot under the graph
 function measureRange(id, r, M) {
   const P = (M.months || "").split(" ").includes(r) ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r),
     w = pageGraphWidth() - (M.mark === false ? 0 : 34),
@@ -727,6 +862,86 @@ function measureRange(id, r, M) {
       return v == null ? "" : M.show(v);
     }),
   };
+}
+// A measure as a page of small pictures: a week is one row of days, a month a calendar of days, longer times a picture for each month.
+// M as in measureRange, but M.cell(days, number, wide, high, key) draws one picture in its own box, and M.cells gives the height of a picture
+// for every range, M.cols how many stand in a row
+const CELL_COLS = { W: 7, M: 7, "6M": 3, Y: 4 };
+function measureCells(id, r, M) {
+  const out = measureRange(id, r, Object.assign({}, M, { draw: () => "", mark: false, grid: false, months: "6M Y" })),
+    long = r === "6M" || r === "Y",
+    G = (long ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r)).g,
+    done = q => (M.grows && long ? q.filter(d => d < TODAY) : q),
+    V = G.map(q => bandMean(done(q), M.of)),
+    cols = (M.cols || CELL_COLS)[r],
+    w = pageGraphWidth(),
+    cw = w / cols,
+    ch = M.cells[r],
+    word = r === "M" ? 0 : 26, // the room for the word under a picture
+    top = r === "M" ? 26 : 0,
+    row = ch + word + (r === "M" ? 14 : 18),
+    rows = Math.ceil(G.length / cols),
+    key = id + r,
+    L = V.map((_, i) => i).filter(i => V[i] != null),
+    mid = i => [((i % cols) + 0.5) * cw, top + Math.floor(i / cols) * row + ch / 2];
+  if (!L.length) return out;
+  healthGlides[key] = {
+    pick: (x, y) =>
+      L.reduce((a, i) => {
+        const far = q => Math.hypot(mid(q)[0] - x, mid(q)[1] - y);
+        return far(i) < far(a) ? i : a;
+      }, L[0]),
+    head: i => headOf(pieceName(G[i], long ? "months" : r), M.show(V[i]), "", M.beside && M.beside(G[i])),
+  };
+  const words = (x, y, t) => '<text class="h-tx" x="' + twoDigits(x) + '" y="' + twoDigits(y) + '">' + t + "</text>";
+  out.html =
+    '<div class="h-plot h-whole">' +
+    glideBox(
+      key,
+      graphSvg(
+        w,
+        top + rows * row - (r === "M" ? 14 : 18),
+        (M.under ? M.under(w, ch) : "") +
+          (r === "M" ? G.slice(0, 7).map((q, i) => words((i + 0.5) * cw, 9, DAYS_SHORT[dateOf(q[0]).getDay()])) : []).join("") +
+          L.map(i => {
+            const [x, y] = mid(i);
+            return (
+              '<g data-i="' +
+              i +
+              '"><g transform="translate(' +
+              twoDigits(x - cw / 2) +
+              " " +
+              twoDigits(y - ch / 2) +
+              ')">' +
+              (M.box ? "" : M.cell(G[i], V[i], cw, ch, "c" + key + i)) +
+              "</g>" +
+              (r === "M"
+                ? ""
+                : words(x, y + ch / 2 + 20, long ? MONTHS_SHORT[dateOf(G[i][0]).getMonth()] : DAYS_SHORT[dateOf(G[i][0]).getDay()])) +
+              "</g>"
+            );
+          }).join("")
+      ) +
+        // pictures that are not drawn as lines stand over the words, each in its place
+        (M.box
+          ? L.map(i => {
+              const [x, y] = mid(i);
+              return (
+                '<div class="h-cell" data-i="' +
+                i +
+                '" style="left:' +
+                twoDigits(x) +
+                "px;top:" +
+                twoDigits(y) +
+                'px">' +
+                M.box(V[i], ch) +
+                "</div>"
+              );
+            }).join("")
+          : "")
+    ) +
+    "</div>";
+  return out;
 }
 // a soft colour between a row of colours. stops: [value, [r, g, b]]
 function mixColour(stops, v) {

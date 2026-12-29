@@ -1,4 +1,4 @@
-// Heart zones: how hard the heart worked, in five layers, like layers in rock. The longer he was in a zone, the thicker its layer.
+// Heart zones: how hard the heart worked. A day is a land of fine lines on five floors, one for every zone; longer times are streams.
 
 const ZONES = [
   ["Very easy", "#4a7bff"],
@@ -7,56 +7,78 @@ const ZONES = [
   ["Hard", "#ffd84a"],
   ["Very hard", "#ff4d5a"],
 ];
-const zonesOf = r => (r.day.zones && r.day.zones.some(Boolean) ? r.day.zones : null);
 const zoneTime = r => (r.day.zones ? r.day.zones.reduce((a, b) => a + b, 0) : null);
-// L: columns [x, five amounts 0 to 1 of the height]. Every layer is a few thin lines; they lie close where the layer is thin
-function layers(L, w, h) {
-  const edge = k => L.map(c => h - c[1].slice(0, k).reduce((a, b) => a + b, 0) * (h - 4) - 2);
-  return ZONES.map((z, k) => {
-    const low = edge(k),
-      top = edge(k + 1),
-      thick = Math.max(...low.map((v, i) => v - top[i]));
-    if (thick < 1.5) return "";
-    const n = Math.max(2, Math.round(thick / 8));
-    let d = "";
-    for (let q = 0; q < n; q++) d += smoothLine(L.map((c, i) => [c[0], low[i] + (top[i] - low[i]) * ((q + 0.5) / n)]));
-    return '<path d="' + d + '" fill="none" stroke="' + z[1] + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
-  }).join("");
-}
-// one time: every thin line stands for the same number of minutes, folded like old rock. Gives the lines and how many minutes one is
-function rock(V, w, h) {
-  const sum = V.reduce((a, b) => a + b, 0),
-    each = [1, 2, 5, 10, 15, 20, 30].find(m => sum / m <= h / 4.4) || 60,
-    N = V.map(v => (v ? Math.max(1, Math.round(v / each)) : 0)),
-    n = N.reduce((a, b) => a + b, 0),
-    gap = Math.min(9, (h - 26) / Math.max(1, n + 3)), // a little air between two zones
-    zones = N.filter(Boolean).length;
-  let y = h - 12 - Math.max(0, (h - 26 - gap * (n + (zones - 1) * 0.9)) / 2),
-    k = 0;
-  const svg = ZONES.map((z, i) => {
-    if (!N[i]) return "";
-    let d = "";
-    for (let q = 0; q < N[i]; q++, k++) {
-      const P = [];
-      for (let s = 0; s <= 10; s++) {
-        const f = s / 10;
-        P.push([f * w, y + 7 * Math.sin(f * 5 + 0.4 + k * 0.035) + 4 * Math.sin(f * 11 + k * 0.09) - 3 * Math.sin(f * 3 - k * 0.05)]);
-      }
-      d += smoothLine(P);
-      y -= gap;
-    }
-    y -= gap * 0.9;
-    return (
+// The day as a land of fine lines: every line is as high as his heart was then, and it goes through the colours of the zones. n: how many lines
+function heartLand(r, w, h, n, key, floors) {
+  const top = r.day.maxHeart || 196,
+    W = r.day.workouts || [],
+    B = r.day.heart.flatMap(b => [b, b, b, b, b]), // by the minute, and a workout knows every minute
+    low = 40,
+    y = v => h - ((v - low) / (top - low)) * h;
+  W.forEach(q =>
+    (q.heart || []).forEach((b, m) => {
+      if (q.at + m < B.length) B[Math.round(q.at + m)] = b;
+    })
+  );
+  let d = "";
+  for (let i = 0; i < n; i++) {
+    const L = B.slice(Math.floor((i / n) * 1440), Math.ceil(((i + 1) / n) * 1440)).filter(Boolean);
+    if (L.length) d += "M" + twoDigits(((i + 0.5) / n) * w) + " " + h + "V" + twoDigits(between(y(Math.max(...L)), 1, h - 2));
+  }
+  return {
+    y: i => y(top * (0.5 + i / 10)),
+    svg:
+      "<defs>" +
+      upDownColour(
+        key,
+        h,
+        [
+          [y(top * 0.44), "#7c8bd0", 0.8],
+          [h, "#4a5590", 0.22],
+        ].concat(ZONES.map((q, i) => [y(top * (0.53 + i / 10)), q[1]]))
+      ) +
+      "</defs>" +
+      (floors
+        ? ZONES.map(
+            (q, i) => '<path d="M0 ' + twoDigits(y(top * (0.5 + i / 10))) + "H" + w + '" stroke="' + q[1] + '" stroke-opacity=".3"/>'
+          ).join("")
+        : "") +
       '<path d="' +
       d +
-      '" fill="none" stroke="' +
-      z[1] +
-      '" stroke-width="' +
-      twoDigits(Math.min(2, Math.max(1.25, gap * 0.36))) +
-      '" stroke-linecap="round"/>'
-    );
-  }).join("");
-  return { svg, each };
+      '" stroke="url(#' +
+      key +
+      ')" stroke-width="1.5" stroke-linecap="round"/>',
+  };
+}
+// five pieces of one line, as long as the time in each zone
+function zoneBand(V, w) {
+  const L = V.map((v, i) => [v, i]).filter(x => x[0]),
+    all = L.reduce((a, x) => a + x[0], 0) || 1,
+    gap = 3,
+    t = 12,
+    room = w - gap * (L.length - 1) - t * L.length;
+  let x = 0;
+  return graphSvg(
+    w,
+    t,
+    L.map(q => {
+      const long = t + (q[0] / all) * room,
+        s =
+          '<rect x="' +
+          twoDigits(x) +
+          '" width="' +
+          twoDigits(long) +
+          '" height="' +
+          t +
+          '" rx="' +
+          t / 2 +
+          '" fill="' +
+          ZONES[q[1]][1] +
+          '"/>';
+      x += long + gap;
+      return s;
+    }).join("")
+  );
 }
 const zoneWords = V =>
   '<div class="h-st h-five">' +
@@ -75,47 +97,76 @@ const zoneRows = (V, top) =>
       hoursMinutesHtml(V[i]),
     ]).reverse()
   );
-const zoneSum = ds => ZONES.map((_, i) => ds.reduce((a, d) => a + (bandValue(d, r => r.day.zones && r.day.zones[i]) || 0), 0));
 const zonesCard = d => {
-  if (!bandDay(d).day.zones) return "";
-  const V = zoneSum(daysBefore(shiftDay(d, 1), 7)),
-    all = V.reduce((a, b) => a + b, 0),
+  const r = bandDay(d),
     w = cardGraphWidth();
-  if (!all) return "";
+  if (!r.day.zones || !r.day.heart) return "";
   return healthCard(
     "zones",
     "Heart zones",
-    hoursMinutesHtml(all),
-    "in 7 days",
-    '<div class="h-in">' + graphSvg(w, 190, rock(V, w, 190).svg) + "</div>" + zoneWords(V)
+    hoursMinutesHtml(zoneTime(r)),
+    "",
+    '<div class="h-in">' + graphSvg(w, CARD_PLOT.hours, heartLand(r, w, CARD_PLOT.hours, 118, "hzc").svg) + axisWords(DAY_WORDS) + "</div>"
   );
 };
-const hardMinutes = r => r.day.zoneMin;
-const weekSum = (ds, of) => ds.reduce((a, d) => a + (bandValue(d, of) || 0), 0);
 const zoneMean = ds => ZONES.map((_, i) => bandMean(ds, r => r.day.zones && r.day.zones[i]) || 0);
 addHealthPage("zones", {
   title: "Heart zones",
   day(d) {
     const r = bandDay(d),
-      V = r.day.zones,
-      top = r.day.maxHeart,
-      w = pageGraphWidth();
+      V = r.day.zones || [0, 0, 0, 0, 0],
+      top = r.day.maxHeart || 196,
+      w = pageGraphWidth(),
+      h = 340,
+      H = r.day.heart,
+      L = H && heartLand(r, w, h, 150, "hzf", true),
+      zoneAt = b => ZONES[Math.min(4, Math.floor((b / top) * 10 - 5 + 1e-9))];
+    if (H)
+      healthGlides.zonesD = {
+        xs: H.map((_, i) => (i + 0.5) / 288),
+        head: i => {
+          const q = zoneAt(H[i]);
+          return headOf(minuteClock(i * 5), H[i], "bpm", ["Zone", q ? '<span style="color:' + q[1] + '">' + q[0] + "</span>" : "Calm"]);
+        },
+      };
     return {
       label: "Heart at work",
-      value: hoursMinutesHtml(zoneTime(r)),
-      html: !zoneTime(r)
+      value: hoursMinutesHtml(zoneTime(r) || 0),
+      html: !H
         ? ""
         : '<div class="h-plot h-whole">' +
-          graphSvg(w, 250, rock(V, w, 250).svg) +
-          '<p class="h-each">One line is ' +
-          rock(V, w, 250).each +
-          " min</p></div>",
+          glideBox("zonesD", graphSvg(w, h, L.svg)) +
+          ZONES.map(
+            (q, i) =>
+              '<span class="h-floor" style="top:' +
+              twoDigits(L.y(i) - 22) +
+              "px;color:" +
+              q[1] +
+              '">' +
+              q[0] +
+              " <i>" +
+              Math.ceil(top * (0.5 + i / 10)) +
+              "+</i></span>"
+          ).join("") +
+          axisWords(DAY_WORDS) +
+          "</div>",
       below:
-        zoneRows(V, top) +
-        simpleRows([
-          ["Hard minutes, 7 days", weekSum(daysBefore(shiftDay(d, 1), 7), hardMinutes) + smallUnit("min")],
-          top && ["Highest your heart can go", beats(top)],
-        ]),
+        '<div class="h-zlist">' +
+        ZONES.map(
+          (q, i) =>
+            "<div" +
+            (V[i] ? "" : ' class="h-nil"') +
+            '><span style="color:' +
+            q[1] +
+            '">' +
+            q[0] +
+            "</span><b>" +
+            hoursMinutesHtml(V[i]) +
+            "</b></div>"
+        )
+          .reverse()
+          .join("") +
+        "</div>",
     };
   },
   range(r) {
@@ -129,7 +180,7 @@ addHealthPage("zones", {
       edge: true,
       grows: true,
       h: 260,
-      // the layers run on through the days, as thick as each day was
+      // the zones run on through the days, as thick as each day was
       draw(P, F) {
         const Z = ZONES.map((_, k) =>
             calmed(
@@ -138,11 +189,14 @@ addHealthPage("zones", {
             )
           ),
           S = P.map((_, i) => Z.reduce((a, z) => a + z[i], 0)),
-          top = Math.max(1, ...S) * 1.04;
-        return layers(
-          P.map((p, i) => [p.x, Z.map(z => z[i] / top)]),
-          F.w,
-          F.h
+          most = Math.max(1, ...S) * 1.04;
+        return layeredStreams(
+          Z,
+          ZONES.map(z => z[1]),
+          P,
+          F,
+          v => F.h - 2 - (v / most) * (F.h - 6),
+          0.42
         );
       },
     });

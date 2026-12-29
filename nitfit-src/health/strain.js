@@ -1,86 +1,11 @@
-// Strain, behind its circle: the same ring, cut in the three things that made it. Longer times are ridges, one behind the other.
+// Strain, behind its circle: a day climbs in fine lines towards the level of that day. Longer times are ridges, one behind the other.
 
 const STRAIN_PARTS = [
-  ["workouts", "Workouts", "#ffc53d"],
-  ["heart", "Heart, rest of the day", "#ff5a66"],
-  ["steps", "Steps", "#3ddc97"],
+  ["workouts", "Workout"],
+  ["heart", "Heart, rest of day"],
+  ["steps", "Steps"],
+  ["stress", "Stress"],
 ];
-// The ring of one day. A day over 100 goes on over its own start, like a second lap. arcs: [from, how much, colour], 1 is once round.
-// upTo: how far it has run
-function strainRingBody(arcs, size, upTo) {
-  const t = size * 0.13,
-    R = (size - t) / 2,
-    c = size / 2,
-    C = 2 * Math.PI * R,
-    ring = (from, part, col) =>
-      '<circle cx="' +
-      c +
-      '" cy="' +
-      c +
-      '" r="' +
-      twoDigits(R) +
-      '" fill="none" stroke="' +
-      col +
-      '" stroke-width="' +
-      twoDigits(t) +
-      '" stroke-linecap="round" stroke-dasharray="' +
-      twoDigits(Math.max(0.1, part * C)) +
-      " " +
-      twoDigits(C) +
-      '" transform="rotate(' +
-      twoDigits(from * 360 - 90) +
-      " " +
-      c +
-      " " +
-      c +
-      ')"/>',
-    // the pieces between two points of the way, the last one first, so every round end lies over the next piece
-    lap = (a, b) =>
-      arcs
-        .map(x => [Math.max(x[0], a), Math.min(x[0] + x[1], b, upTo), x[2]])
-        .filter(x => x[1] > x[0])
-        .reverse()
-        .map(x => ring(x[0], x[1] - x[0], x[2]))
-        .join(""),
-    all = Math.min(upTo, arcs.length ? arcs[arcs.length - 1][0] + arcs[arcs.length - 1][1] : 0),
-    ahead = (all + 0.016) * 2 * Math.PI; // the shadow lies a little in front of the tip
-  return (
-    '<circle cx="' +
-    c +
-    '" cy="' +
-    c +
-    '" r="' +
-    twoDigits(R) +
-    '" fill="none" stroke="#2b2412" stroke-width="' +
-    twoDigits(t) +
-    '"/>' +
-    lap(0, 1) +
-    (all > 0.95
-      ? '<defs><radialGradient id="hrt"><stop offset=".45" stop-opacity=".62"/><stop offset="1" stop-opacity="0"/></radialGradient><clipPath id="hrc"><path clip-rule="evenodd" d="M0 ' +
-        c +
-        "a" +
-        [c, c, 0, 1, 0, size, 0].join(" ") +
-        "a" +
-        [c, c, 0, 1, 0, -size, 0].join(" ") +
-        "M" +
-        twoDigits(t) +
-        " " +
-        c +
-        "a" +
-        [c - t, c - t, 0, 1, 0, size - 2 * t, 0].map(twoDigits).join(" ") +
-        "a" +
-        [c - t, c - t, 0, 1, 0, 2 * t - size, 0].map(twoDigits).join(" ") +
-        '"/></clipPath></defs><g clip-path="url(#hrc)"><circle cx="' +
-        twoDigits(c + Math.sin(ahead) * R) +
-        '" cy="' +
-        twoDigits(c - Math.cos(ahead) * R) +
-        '" r="' +
-        twoDigits(t * 0.74) +
-        '" fill="url(#hrt)"/></g>'
-      : "") +
-    lap(1, 9)
-  );
-}
 // what each thing gave to the number of the day, in whole numbers that add up to exactly that number
 function strainShares(r) {
   const P = effortParts(r),
@@ -95,57 +20,125 @@ function strainShares(r) {
     .forEach(x => S[x[1]]++);
   return S;
 }
-function strainRing(r, size) {
-  const S = strainShares(r);
-  let from = 0;
-  const arcs = STRAIN_PARTS.map((p, i) => {
-    const part = S[i] / 100,
-      a = from;
-    from += part;
-    return [a, part, p[2]];
-  }).filter(x => x[1] > 0.004);
+// How the strain of a day grew: what it had reached after every five minutes, up to the last number of the band
+function strainGrows(r) {
+  const D = r.day,
+    W = D.workouts || [],
+    top = D.maxHeart || 196,
+    P = effortParts(r),
+    all = dayEffort(r),
+    lifts = W.filter(w => w.kind === "Strength"),
+    liftMin = lifts.reduce((a, w) => a + w.min, 0),
+    lifting = P.workouts - W.reduce((a, w) => a + zoneEffort(w.zones), 0),
+    H = D.heart,
+    Q = D.quarters || (D.hours || []).flatMap(v => [v / 4, v / 4, v / 4, v / 4]),
+    S = stressEfforts(r),
+    weight = b => (b < top * 0.5 ? 0 : ZONE_WEIGHT[Math.min(4, Math.floor((b / top) * 10 - 5 + 1e-9))]),
+    clock = new Date(),
+    now = H ? H.length : r.date === TODAY ? Math.ceil((clock.getHours() * 60 + clock.getMinutes()) / 5) : 288;
+  // lifting that the band didn't notice stands where the sets are in his log
+  const own = {};
+  if (!lifts.length)
+    setsDone(r).forEach(x => {
+      const t = new Date(x.ts || r.date + "T12:00"),
+        i = Math.min(now - 1, Math.floor((t.getHours() * 60 + t.getMinutes()) / 5));
+      own[i] = (own[i] || 0) + setEffort(x);
+    });
+  let sum = 0;
+  const L = [...Array(Math.min(288, now))].map((_, i) => {
+    const w = W.find(x => (i + 1) * 5 > x.at && i * 5 < x.at + x.min);
+    if (w) {
+      const from = Math.max(w.at, i * 5),
+        min = Math.min(w.at + w.min, i * 5 + 5) - from;
+      sum += w.heart
+        ? w.heart.slice(Math.round(from - w.at), Math.round(from - w.at + min)).reduce((a, b) => a + weight(b), 0)
+        : (zoneEffort(w.zones) * min) / w.min;
+      if (w.kind === "Strength") sum += (lifting * min) / liftMin;
+    } else if (H) sum += weight(H[i]) * 5;
+    sum += (own[i] || 0) + (((Q[Math.floor(i / 3)] || 0) / 1000) * 1.3) / 3 + (S[Math.floor(i / 6)] || 0) / 6;
+    return sum;
+  });
+  return L.map(v => strainScale(sum ? (v / sum) * all : 0)); // it ends exactly on the number of the day
+}
+// The day climbs in fine lines, and one thin line lies across at the level of the day. What stands over it is red
+function strainClimb(r, level, w, h) {
+  const V = strainGrows(r),
+    all = strainOf(r),
+    most = Math.max(100, all + 4),
+    y = v => h - (v / most) * (h - 10),
+    n = 120,
+    top = level == null ? 1e9 : level;
+  let under = "",
+    over = "";
+  for (let i = 0; i < n; i++) {
+    const at = Math.round((i / n) * 288),
+      v = V[at],
+      x = twoDigits(((i + 0.5) / n) * w);
+    if (v == null) break;
+    if (v < 0.6) continue;
+    under += "M" + x + " " + h + "V" + twoDigits(y(Math.min(v, top)));
+    if (v > top + 0.5) over += "M" + x + " " + twoDigits(y(top) - 1) + "V" + twoDigits(y(v));
+  }
+  const yl = level == null ? 0 : y(level);
   return (
-    '<div class="h-lap" data-size="' +
-    size +
-    '" data-arcs="' +
-    arcs.map(a => a.join(",")).join(";") +
-    '">' +
-    graphSvg(size, size, strainRingBody(arcs, size, wantsNoMotion() ? 9 : 0.001)) +
-    "</div>"
+    graphSvg(
+      w,
+      h,
+      "<defs>" +
+        upDownColour("hslin", h, [
+          [y(most), "#f6b93b"],
+          [y(43), "#e8a531", 0.8],
+          [h, "#7a5a1c", 0.25],
+        ]) +
+        '<linearGradient id="hslev" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/></linearGradient></defs>' +
+        '<path class="h-hair" d="M0 ' +
+        (h - 0.5) +
+        "H" +
+        w +
+        '"/><g stroke-width="1.5" stroke-linecap="round"><path d="' +
+        under +
+        '" stroke="url(#hslin)"/><path d="' +
+        over +
+        '" stroke="#ff5a4d"/></g>' +
+        (level == null ? "" : '<rect y="' + twoDigits(yl - 0.6) + '" width="' + w + '" height="1.2" fill="url(#hslev)"/>')
+    ) +
+    (level == null
+      ? ""
+      : '<span class="h-level" style="top:' +
+        twoDigits(yl - 25) +
+        'px">' +
+        (r.date === TODAY ? "Today's level" : "Level") +
+        " <b>" +
+        level +
+        "</b></span>")
   );
 }
-// it runs round once, when the page has come to rest
-HEALTH_LIVE["h-lap"] = box => {
-  const svg = $("svg", box),
-    size = +box.dataset.size,
-    arcs = box.dataset.arcs.split(";").map(a => a.split(",").map((v, i) => (i < 2 ? +v : v))),
-    end = arcs[arcs.length - 1],
-    all = end[0] + end[1],
-    draw = v => (svg.innerHTML = strainRingBody(arcs, size, v)),
-    ms = 700 + 500 * all;
-  if (wantsNoMotion() || !(all > 0)) return draw(9);
-  let t0 = performance.now() + Math.max(60, 380 - (Date.now() - ($("#page").__slideAt || 0)));
-  const step = now => {
-    const f = between((now - t0) / ms, 0, 1);
-    draw(f < 1 ? Math.max(0.001, all * (1 - Math.pow(1 - f, 3))) : 9);
-    if (f < 1 && box.isConnected) requestAnimationFrame(step);
-  };
-  requestAnimationFrame(step);
-};
 const strainDay = r => strainOf(r);
 addHealthPage("strain", {
   title: "Strain",
   day(d) {
     const r = bandDay(d),
       S = strainShares(r),
-      left = restLeft(d);
+      all = strainOf(r),
+      level = strainLevel(d),
+      w = pageGraphWidth(),
+      V = strainGrows(r);
+    healthGlides.strainD = {
+      xs: V.map((_, i) => (i + 0.5) / 288),
+      head: i => headOf(minuteClock(i * 5), String(Math.round(V[i])), "", level == null ? null : ["Level", level]),
+    };
     return {
       label: "Strain",
-      value: String(strainOf(r)),
-      html: '<div class="h-plot h-round">' + strainRing(r, 250) + "</div>",
+      value: String(all),
+      side:
+        level == null
+          ? null
+          : all > level
+            ? ["Over by", '<span class="h-over">' + (all - level) + "</span>"]
+            : [d === TODAY ? "Left today" : "Under by", String(level - all)],
+      html: '<div class="h-plot h-whole">' + glideBox("strainD", strainClimb(r, level, w, 330)) + axisWords(DAY_WORDS) + "</div>",
       below:
-        simpleRows(STRAIN_PARTS.map((p, i) => ['<span style="color:' + p[2] + '">' + p[1] + "</span>", S[i]])) +
-        simpleRows([left && left.left > 0 && ["Rest left after your workout", left.left + smallUnit(left.left === 1 ? "hour" : "hours")]]),
+        '<div class="h-gave">' + STRAIN_PARTS.map((p, i) => "<div><b>" + S[i] + "</b><span>" + p[1] + "</span></div>").join("") + "</div>",
     };
   },
   range(r) {

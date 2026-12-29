@@ -31,7 +31,7 @@ cd .. && python3 -m http.server 8000           # then open the address below
 | `health/` | the Health tab: what his fitness band sees, on example numbers until a band is linked |
 | `settings/` | profile, settings, body details, Fitbit |
 | `styles/` | one style file per part, with the same name as the script that draws it where there is one |
-| `pictures/`, `icons/`, `fonts/` | copied into the app as they are (the font goes into the style file) |
+| `pictures/`, `icons/`, `sounds/`, `fonts/` | copied into the app as they are (the font goes into the style file) |
 | `tools/` | tests, and the scripts that drew some of the pictures. The app never loads them |
 
 Every file starts with one or two lines that say what it does. `build.py` holds the list of files in the order they run.
@@ -47,19 +47,24 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the page behind a card | `home/page-shells.js` (the frame), `home/graphs.js` (the graph), `home/page-lists.js` (the list) |
 | Training score | `home/score-page.js`, `home/score-calendar.js`. The number itself: `brainDayScore` in `app/brain.js` |
 | Weigh-in | `home/weigh-in.js`, the sun and moon in `home/weigh-in-sky.js`, the weather in `home/weather.js` |
-| the profile: the eye round his photo, weeks, lifts, shape, milestones | `settings/profile.js`, every drawing in `settings/drawings.js`, the look in `styles/profile.css` |
-| Settings: the six doors and the pages behind them | `settings/settings.js`, `settings/body-details.js`. A door's colour is `PAGE_INK` and the `--pt` lines in `styles/profile.css` |
 | hold a card, edit mode, add a card | `home/edit-mode.js`, `home/card-list.js` |
 | the stack of day cards | `workout/workout-tab.js` |
 | the open workout, its sets | `workout/exercise-screen.js`, `workout/sets.js` |
 | the three day colors (purple, maroon, yellow), and the orange of the app | `styles/colors.css`, the `--work...` and `--day...` lines, and `--orange`. `colorTheDay` in `home/page-colors.js` says which day it is |
+| the Trump card: the shorter plan, the page, the moments, the drawing, the sounds | `workout/trump-plan.js`, `trump-card.js`, `trump-story.js`, `trump-paint.js` (`trump-paint-2d.js` without a graphics chip), `trump-sound.js` with `sounds/trump-2.mp3` (a changed sound file needs a new name, phones keep the old one) |
+| the Trump card on the page of a finished workout | `workout/trump-finish.js` |
 | the page of a finished workout | `workout/workout-page.js` |
 | the Health tab: its circles and the order of its cards | `health/summary.js` |
 | a card of the Health tab and the page behind it | one file for each: `health/sleep.js`, `health/heart.js`, `health/stress.js` and so on. Every measure has a drawing of its own; the frame of W to Y is `measureRange` in `health/drawing.js` |
 | how the lines, soft lights and grids of Health are drawn, the finger on a graph, its five ranges | `health/drawing.js` |
-| what Garmin CIRQA sends and what NitFit works out, the band page | `health/band-page.js` |
 | the ring round the heart in the bar, which follows his energy | `showEnergyOnTab` in `health/summary.js` |
 | things on a Health page that move by themselves (the mountain, the Strain ring) | `HEALTH_LIVE` in `health/drawing.js` |
+| the three lines beside Summary and the sheet behind them | `health/menu.js`. It is the same sheet as the profile on Home, with views of its own in `PROFILE_VIEWS` |
+| At a glance: Today, Yesterday and Last week | `health/glance.js`. Every line of the picture is one entry of `GLANCE_STRIPS` |
+| naps: the card on days with a nap, and the page | `health/naps.js` |
+| a small picture for each day or month (bodies, roots, naps) | `measureCells` in `health/drawing.js` |
+| the three times under a night, like the Scale weight ruler | `threeTimes` in `health/drawing.js` |
+| moving, hiding and bringing back the cards of Health | `HEALTH_BOARD` in `health/order.js`, saved as `health` in the settings. The moving itself is `home/edit-mode.js`, the same one Home uses |
 | what a week, a month or a swipe opens | `openHealthSpan` and `healthStep` in `health/drawing.js` |
 | real band numbers instead of the examples | `bandSource` in `health/band.js`. The shape of a day is written down there. The examples are `health/example-band.js`, they are worked out each time and never saved |
 | NitFit's own recovery and strain | `READY_PARTS` and `effortParts` in `health/band.js` |
@@ -102,7 +107,6 @@ So to find what a button does: read its `data-a` in the browser and search for `
 | --- | --- |
 | `n4` | Home and its pages (all of them sit in an element with the class `n4`) |
 | `n6`, `n7` | the sky, and the cards from the + list |
-| `pf` | the profile and every Settings page |
 | `e6`, `e7` | edit mode, and the circle of cards |
 | `w7`, `w8`, `dp` | the day cards, 3 2 1, the page of a day |
 | `iw`, `kp` | the open workout, its number pad |

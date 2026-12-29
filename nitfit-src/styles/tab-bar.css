@@ -3,6 +3,15 @@
 .tpark {
   display: none;
 }
+/* a phone that can keeps a tab he left as it stood: worked out, only not drawn. Coming back to it costs far less */
+@supports (content-visibility: hidden) {
+  .scr.tpark {
+    display: block;
+    content-visibility: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
 
 .tm {
   display: flex;

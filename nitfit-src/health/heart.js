@@ -3,12 +3,12 @@
 const BEAT_COLOURS = [
   [48, "#3f9bff"],
   [62, "#7d86ff"],
-  [78, "#ff5b67"],
-  [110, "#ff3b3f"],
-  [170, "#ff2338"],
+  [78, "#ff5f74"],
+  [110, "#ff4a62"],
+  [170, "#ff2f4c"],
 ];
 const beatStops = y => BEAT_COLOURS.map(c => [y(c[0]), c[1]]);
-const AWAKE_RED = "#ff4f55",
+const AWAKE_RED = "#ff4a62",
   ASLEEP_BLUE = "#4a9dff";
 const awakeBeats = r => {
   if (!r.day.heart) return r.day.heartAvg;
@@ -131,7 +131,7 @@ const heartCard = d => {
     );
   if (!V) return "";
   const w = cardGraphWidth(),
-    L = heartLine(V, 288, w, 210, "hhc", Object.assign({ n: 3, lines: DAY_LINES }, beatScale(V)));
+    L = heartLine(V, 288, w, CARD_PLOT.hours, "hhc", Object.assign({ n: 3, lines: DAY_LINES }, beatScale(V)));
   return healthCard(
     "heart",
     "Heart rate",

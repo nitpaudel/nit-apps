@@ -123,12 +123,15 @@ ACT.wsShare = async el => {
   } catch (_) {}
 };
 
-// Trump Card in the three-line menu, under Skip Exercise. two tilted cards, after the picture he sent.
-// What it does comes later (Nit will say); for now a tap only says so.
+// Trump card, the last row of the menu: as many cards as are left this week. None left: the empty place of one.
+// What it does is in workout/trump-card.js
+const TRUMP_ONE = '<rect x="6.3" y="4.6" width="11.4" height="14.8" rx="2.8"';
+const trumpIcon = left =>
+  left > 1
+    ? TRUMP_CARD
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">' +
+      TRUMP_ONE +
+      (left ? "" : ' stroke-dasharray="2.6 2.6" opacity=".55"') +
+      "/></svg>";
 const TRUMP_CARD =
   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><mask id="iwtrm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)" fill="#000" stroke="none"/></mask><g mask="url(#iwtrm)"><rect x="11.55" y="3.15" width="9.7" height="13.1" rx="2.6" transform="rotate(7 16.4 9.7)"/></g><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)"/></svg>';
-ACT.iwTrump = () => {
-  haptic();
-  closeSheet();
-  toast("Trump Card is coming soon");
-};

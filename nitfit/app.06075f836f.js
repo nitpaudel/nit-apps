@@ -114,7 +114,7 @@ dumbbellLine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 removeRed: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#e8453c"/><path d="M7 12h10" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
 rotate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 00-14.6-4.5M4 4v3.5h3.5M4 13a8 8 0 0014.6 4.5M20 20v-3.5h-3.5"/></svg>',
 targetFilled: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.2" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
-tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.2 12.7l3.9 3.8 7.7-8.4"/></svg>',
+tick: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"><path pathLength="1" d="M6.3 13.1l3.8 4.6L17.8 6.5"/></svg>',
 chevCard: '<svg class="w7s-ch" viewBox="0 0 8 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 1.5L6.5 7l-5 5.5"/></svg>',
 };
 const EXERCISES = [
@@ -352,12 +352,762 @@ const BACK_FIX = [
 ];
 const ALL_MUSCLES = ["Chest", "Upper Back", "Lats", "Traps", "Front Delts", "Side Delts", "Rear Delts", "Biceps", "Triceps", "Forearms", "Neck",
 "Abs", "Obliques", "Lower Back", "Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
-const HOWTO = {"squat":{"how":"Set the bar in the rack at about chest height. Step under it and rest it on the meaty part of your upper back, not on your neck. Grip the bar a bit wider than your shoulders. Stand up, take two steps back, and set your feet about shoulder width apart with your toes turned out a little. Take a big breath into your belly and brace. Sit down and back, knees moving out over your toes, until your thighs are at least level with your knees. Drive up through your whole foot and breathe out near the top.","tips":"You should feel this mostly in the front of your thighs, with your glutes working hard out of the bottom. Think chest up, knees out, and push the floor away. A common mistake is letting your knees cave in, so push them out in line with your toes. Another is your heels lifting, so keep your weight in the middle of your foot. Do not let your lower back round at the bottom. Start light, and always squat inside a rack with the safety bars set just below your lowest point."},"smith_squat":{"how":"Set the bar at shoulder height and step under it so it rests on your upper back. Place your feet about shoulder width apart and a small step in front of the bar. Grip the bar just wider than your shoulders. Stand up and twist the bar to unhook it. Breathe in and brace your stomach. Bend your knees and sit down until your thighs are level with the floor or a little lower. Push up through your whole foot and breathe out as you stand. Twist the bar back onto the hooks when you finish.","tips":"You should feel this in the front of your thighs, with less work for your lower back than a free squat. Keep your chest up and push your knees out over your toes. If your heels lift, your feet are too close to the bar, so move them a little forward. If your lower back hurts, you may be going too deep or leaning too far back. Do not lock your knees hard at the top. Before you start, set the safety stops just below your lowest point so the bar cannot trap you."},"leg_press":{"how":"Sit in the machine with your back and hips flat against the pad. Place your feet in the middle of the plate, about shoulder width apart, toes pointing slightly out. Hold the side handles. Push the plate up and unlock the safety handles. Breathe in and slowly lower the plate by bending your knees toward your chest. Go down until your knees are at about a right angle or a bit deeper, as long as your lower back stays on the pad. Push the plate back up through your whole foot and breathe out.","tips":"You should feel this in the front of your thighs, with some glute work at the bottom. Think slow on the way down and strong on the way up. The most common mistake is going so deep that your hips curl up and your lower back peels off the pad, so stop just before that happens. Another mistake is letting your knees fall inward, so keep them in line with your toes. Never lock your knees straight at the top. Always lock the safety handles back in place before you get out."},"leg_press_high":{"how":"Sit in the machine with your back and hips flat against the pad. Place your feet high on the plate, wider than your shoulders, with your toes turned out a little. Hold the side handles, push the plate up and unlock the safety handles. Breathe in and lower the plate slowly, letting your knees move out and toward your chest. Go as deep as you can while your lower back stays on the pad. Drive the plate back up through your heels and breathe out as you push.","tips":"You should feel this in your glutes and the back of your thighs much more than in the front. Think push through the heels and squeeze your glutes as you press. If you feel it mostly in your quads, move your feet a little higher. If your toes lift or your heels come off, slow down and press through the heels. Do not let your lower back round off the pad at the bottom. Never lock your knees at the top, and always lock the safety handles before you get out."},"bulgarian":{"how":"Stand about two steps in front of a flat bench, facing away from it. Hold a dumbbell in each hand at your sides. Reach one foot back and rest the top of it on the bench. Your front foot should be far enough forward that your knee stays roughly over your foot at the bottom. Breathe in and lower straight down until your back knee is just above the floor. Push up through your front heel and breathe out. Do all your reps on one leg, then switch.","tips":"You should feel this mostly in the front thigh and glute of your front leg. Think straight down and straight up, like an elevator. If you wobble, start with lighter dumbbells and fix your eyes on one spot ahead. If your front heel lifts, step your front foot further out. If the back leg does the work, keep most of your weight on the front foot. Remember the weight logged is per dumbbell and the reps are per leg. Use a weight you can control, because falling sideways is the main risk."},"leg_ext":{"how":"Sit in the machine and adjust the back pad so your knees line up with the machine's pivot point. Set the lower pad so it rests on the front of your ankles, just above your feet. Hold the side handles and sit tall with your back against the pad. Breathe out and straighten your legs by lifting the pad up until your knees are almost fully straight. Pause and squeeze at the top for one second. Breathe in and lower the pad slowly back down until your knees are bent at about a right angle.","tips":"You should feel this only in the front of your thighs, with a strong squeeze at the top. Think lift with your thighs, not your hips. A common mistake is swinging the weight up fast, so use a weight you can pause with at the top. Another is your hips lifting off the seat, so hold the handles and stay seated. Lower slowly, taking about two to three seconds. Do not let the weight stack slam between reps. If your knees ache, check that they line up with the pivot point."},"leg_curl":{"how":"Lie face down on the machine, or sit in it if it is a seated version. Line your knees up with the machine's pivot point. Set the pad so it sits on the back of your lower legs, just above your heels. Hold the handles and press your hips into the pad. Breathe out and curl your heels toward your glutes as far as you can. Squeeze for a moment at the top. Breathe in and slowly lower the pad until your legs are almost straight.","tips":"You should feel this in the back of your thighs, with a strong squeeze near the top. Think heels to glutes and hips glued down. The most common mistake is your hips lifting off the pad to help the weight up, so lower the weight and press your hips down. Another is dropping the weight fast, so take about three seconds on the way back. Point your toes up toward your shins to get a stronger curl. Do not let your legs lock out hard at the bottom, keep a tiny bend."},"rdl":{"how":"Hold the bar with both hands just outside your thighs, palms facing you. Stand tall with your feet about hip width apart and a soft bend in your knees. Pull your shoulders back and brace your stomach. Breathe in and push your hips straight back, letting the bar slide down close to your thighs and shins. Keep your back flat. Go down until you feel a strong stretch in the back of your thighs, usually around knee height or a little lower. Drive your hips forward to stand tall and breathe out.","tips":"You should feel a deep stretch and pull in the back of your thighs, and your glutes squeezing as you stand. Think hips back, bar close, and keep your back flat. The biggest mistake is rounding your back to reach lower, so stop as soon as your back wants to round. Another is bending your knees too much, which turns it into a squat. Do not let the bar drift away from your legs. Keep your neck in line with your back by looking at the floor a little ahead of you."},"good_morning":{"how":"Sit on the end of a flat bench with your feet flat on the floor, a little wider than your hips. Rest a light bar on your upper back, the same spot as a squat, and hold it with both hands. Sit tall and brace your stomach. Breathe in and lean your upper body forward from your hips, keeping your back flat. Go down as far as you can without your back rounding, often until your chest is close to your thighs. Breathe out and sit back up tall.","tips":"You should feel this in your lower back muscles, with a light stretch through the glutes. Think long, flat back and hinge from your hips. The biggest mistake is rounding your back as you lean, so only go as low as you can stay flat. Another is using too much weight, so start with an empty bar or even a broomstick. Keep your chest proud and your eyes looking a little ahead. Move slowly both ways, no bouncing at the bottom. This is a light exercise, never chase heavy weight here."},"hip_thrust":{"how":"Sit on the machine with your upper back against the pad, just below your shoulder blades. Place your feet flat on the platform, about hip width apart. At the top, your shins should be close to straight up and down. Set the hip pad or belt across the crease of your hips. Tuck your chin and keep your ribs down. Breathe out and drive your hips up through your heels until your body is flat from knees to shoulders. Squeeze hard at the top for one second. Breathe in and lower slowly.","tips":"You should feel this mainly in your glutes, with the hardest squeeze at the top. Think push through your heels and squeeze your glutes together. A common mistake is arching your lower back at the top, so keep your chin tucked and ribs down. If you feel it in the front of your thighs, move your feet a little further out. If you feel it in your hamstrings, move them a little closer. Do not bounce off the bottom. Keep the movement smooth so your lower back stays safe."},"abductor":{"how":"Sit in the machine with your back against the pad. Place the outside of your knees against the pads and your feet on the foot rests. Set the start width so your legs begin close together. Hold the side handles and lean your upper body forward a little. Breathe out and push your knees out to the sides as far as you can. Pause for a moment at the widest point. Breathe in and let your legs come back in slowly until the weights almost touch.","tips":"You should feel this on the side and top of your hips, in the upper glute area. Think knees out and squeeze the side of your hips. Leaning forward a little helps the glutes do more of the work. A common mistake is letting the legs snap back in fast, so take two or three seconds on the way in. Another is using so much weight that you only move a few centimetres, so pick a weight you can push wide. Do not let the stack slam between reps."},"calf_standing":{"how":"Step onto the machine with the balls of your feet on the edge of the platform and your heels hanging off. Place your shoulders under the pads and stand tall with your knees straight but not locked. Feet should be about hip width apart, toes pointing forward. Breathe in and lower your heels slowly as far down as you can for a full stretch. Breathe out and push up onto your toes as high as you can. Hold at the top for two seconds, then lower slowly.","tips":"You should feel this in the back of your lower legs, burning near the top of each rep. Think full stretch at the bottom and a tall, hard squeeze at the top. The most common mistake is bouncing quickly through short reps, so slow down and pause at both ends. Another is bending your knees to help push, so keep your legs straight. Push through your big toe, not the outside of your foot. Keep a firm grip on the handles so you do not slip off the platform."},"calf_seated":{"how":"Sit on the machine with the balls of your feet on the foot plate and your heels hanging off. Set the knee pad so it rests firmly on top of your thighs, just above your knees. Release the safety lever. Breathe in and lower your heels slowly as far as they will go. Breathe out and push up onto your toes as high as you can. Pause at the top for a second. Lower back down slowly all the way on every rep.","tips":"You should feel this low in your calves, closer to your ankles than standing raises. Because your knees are bent, this works the lower calf muscle more. Think all the way down, all the way up. A common mistake is doing fast, short bounces, so slow down and use the full range. Another is lifting your heels only halfway, so push until you are high on your toes. Keep your feet pointing straight ahead. Always put the safety lever back on before you take your feet off the plate."},"back_ext":{"how":"Set the hip pad so the top of it sits just below your hip bones, letting you bend freely at the hips. Hook your heels under the foot pads. Cross your arms over your chest or lightly behind your head. Start with your body in a straight line. Breathe in and lower your upper body forward slowly by bending at the hips. Go down until you feel a stretch in your lower back and hamstrings. Breathe out and rise back up until your body is straight again.","tips":"You should feel this in your lower back, glutes and the back of your thighs. Think rise up until straight, then stop. The most common mistake is swinging up past straight and arching your back, which squeezes your spine, so stop when your body forms a line. Another is moving fast with momentum, so go slow both ways. Keep your chin tucked and your neck in line with your back. When body weight gets easy, hold a light plate against your chest instead of going faster."},"lunge":{"how":"Stand tall with a dumbbell in each hand at your sides and your feet about hip width apart. Take a long step forward with one leg. Breathe in and lower your body until both knees are bent at about a right angle and your back knee is just above the floor. Keep your chest up. Breathe out and push through your front heel to stand, bringing your back foot forward into the next step. Keep walking, switching legs each step, until you finish the reps for each leg.","tips":"You should feel this in the front of your thighs and your glutes, on the front leg. Think long step, chest up, drop straight down. If you lean forward a lot or your front heel lifts, take a longer step. If you feel wobbly, slow down and keep your feet a little wider apart, like walking on train tracks, not a tightrope. Do not let your front knee cave inward. Reps are per leg. Make sure you have a clear path with nothing to trip over."},"neck_flex":{"how":"Lie face up on a flat bench with your head and neck just off the end. Fold a towel and place it on your forehead, then rest a light plate on the towel. Hold the plate gently with both hands to keep it in place. Let your head lower back slowly a short way, only as far as feels comfortable. Breathe out and bring your chin up toward your chest by curling your neck forward. Breathe in and lower back slowly. Keep the movement small and smooth.","tips":"You should feel this in the front of your neck. Think slow, small nods, chin toward chest. The biggest mistake is using a heavy plate or jerking your head, so start very light, even just a towel or no weight at all. Another is dropping your head back too far, so only go a short way past level. Keep your shoulders flat on the bench so your neck does the work. Your neck is delicate, so stop right away if you feel sharp pain or dizziness."},"neck_side":{"how":"Lie on your side on a flat bench with your head and neck just off the end. Fold a towel and place it on the side of your head, then rest a light plate on the towel. Hold the plate gently with your top hand. Let your head lower slowly toward the floor a short way. Breathe out and lift your ear up toward your top shoulder. Breathe in and lower back slowly. Finish your reps, then turn over and do the other side.","tips":"You should feel this along the side of your neck. Think slow, small lifts, ear toward shoulder. The most common mistake is using too much weight or moving fast, so start with a very light plate or just a towel. Another is rolling your body to help, so keep your shoulders still and stacked. Do the same reps on each side. Your neck is delicate, so move gently and stop right away if you feel sharp pain, tingling or dizziness."},"inc_smith_press":{"how":"Set an adjustable bench to about 30 degrees and place it under the Smith bar. Lie back so the bar is above your upper chest, just below your collarbone. Plant your feet flat on the floor. Grip the bar a little wider than your shoulders and pull your shoulder blades back and down. Twist the bar to unhook it. Breathe in and lower the bar slowly until it lightly touches just below your collarbone. Breathe out and press the bar back up until your arms are almost straight.","tips":"You should feel this in the upper part of your chest, with some front shoulder and triceps help. Think shoulder blades pinned back, chest up, and press up. A common mistake is bouncing the bar off your chest, so touch lightly and pause. Another is letting your elbows flare straight out to the sides, so keep them about 45 degrees from your body. If you feel it mostly in your shoulders, lower the bench angle a little. Set the safety stops just above your chest before you start."},"inc_db_press":{"how":"Set an adjustable bench to about 30 degrees. Sit down with a dumbbell resting on each thigh. Lie back and use your knees to help lift the dumbbells up beside your chest. Plant your feet flat on the floor and pull your shoulder blades back and down. Start with your arms pressed up above your upper chest. Breathe in and lower the dumbbells slowly, elbows about 45 degrees from your body, until they are level with your chest. Breathe out and press them back up.","tips":"You should feel this in your upper chest, with some help from your front shoulders and triceps. Think lower slowly, deep stretch, then press up and slightly in. A common mistake is flaring your elbows straight out, which strains the shoulders, so keep them tucked at about 45 degrees. Another is cutting the range short, so lower until you feel a good stretch. Do not clank the dumbbells together at the top. The weight logged is per dumbbell. When done, bring them to your chest and sit up with them on your thighs."},"flat_db_press":{"how":"Sit on a flat bench with a dumbbell resting on each thigh. Lie back and use your knees to help lift the dumbbells beside your chest. Plant your feet flat on the floor. Pull your shoulder blades back and down into the bench, and keep them there the whole set. Press the dumbbells up above your chest. Breathe in and lower them slowly, elbows about 45 degrees from your body, until they are level with your chest. Breathe out and press them back up.","tips":"You should feel this across the middle of your chest, with your triceps helping. Think shoulder blades squeezed down into the bench, then push the dumbbells up and slightly together. A common mistake is letting your shoulders roll forward at the top, so keep your shoulder blades pinned. Another is flaring your elbows wide, so keep them at about 45 degrees. Lower slowly, taking about two seconds. Do not drop the dumbbells to the sides at the end. Bring them to your chest and sit up with them."},"mach_inc_press":{"how":"Adjust the seat so the handles start level with your upper chest. Sit with your back flat against the pad and your feet flat on the floor. Grip the handles with your palms facing down or in, depending on the machine. Pull your shoulder blades back and down. Breathe out and press the handles forward until your arms are almost straight. Breathe in and let the handles come back slowly until you feel a stretch across your chest.","tips":"You should feel this in your upper chest, with your front shoulders and triceps helping. Think chest up, shoulders down, and push through your palms. If you feel it mostly in your shoulders, the seat is likely too low, so raise it so the handles start at upper chest height. A common mistake is letting your shoulders lift off the pad, so keep your back flat. Another is letting the weight snap back, so control the return for about two seconds. Do not lock your elbows hard at the end."},"mach_inc_fly":{"how":"Adjust the seat so the handles line up with your upper chest. Sit with your back flat against the pad and your feet on the floor. Grab the handles with a slight bend in your elbows, and keep that same bend the whole time. Pull your shoulder blades back. Breathe out and bring your hands together in a wide hugging motion, moving them up and in. Squeeze for one second where your hands meet. Breathe in and let your arms open back out slowly until you feel a stretch.","tips":"You should feel this in your upper chest, with a strong squeeze when your hands come together. Think hug a big tree and squeeze your chest. Keep soft elbows, but do not let them bend more and more, or it turns into a press. A common mistake is opening too far back at the stretch, which strains the front of the shoulder, so stop when your hands are level with your body. Another is rushing, so take two seconds on the way back. Keep your back on the pad."},"cable_fly_low":{"how":"Set both cable pulleys to the lowest position and attach a handle to each. Grab one handle in each hand and step forward into the middle so there is tension on the cables. Stand with one foot slightly in front of the other and lean forward just a little. Start with your arms down and out to the sides, palms facing forward, elbows slightly bent. Breathe out and sweep your hands up and in until they meet in front of you at about chin height. Breathe in and lower slowly.","tips":"You should feel this in the upper part of your chest, near your collarbones. Think scoop up and in, hands finishing at chin height. Keep a slight bend in your elbows the whole time. A common mistake is pulling with your arms and turning it into a curl, so keep the elbow angle fixed. Another is shrugging your shoulders up as your hands rise, so keep your shoulders down and back. Lower slowly and feel the stretch. Stand steady with a split stance so the cables do not pull you off balance."},"pec_deck":{"how":"Adjust the seat so the handles are level with the middle of your chest. Sit with your back flat against the pad and feet on the floor. Grab the handles, or place your forearms on the pads, with a slight bend in your elbows. Pull your shoulder blades back. Breathe out and bring the handles together in front of your chest in a hugging motion. Squeeze for a full second in the middle. Breathe in and let your arms open back out slowly until you feel a stretch.","tips":"You should feel this across your chest, strongest when your hands meet. Think squeeze your chest together, not push with your arms. A common mistake is slamming the pads together, so bring them in under control and pause. Another is letting your shoulders roll forward, so keep your back on the pad and chest up. Do not let your arms swing too far back at the stretch, stop when your hands are level with your body. Control the return for about two seconds so the weight stack does not crash."},"flat_smith":{"how":"Place a flat bench under the Smith bar. Lie back so the bar is right above the nipple line of your chest. Plant your feet flat on the floor. Grip the bar a little wider than your shoulders. Squeeze your shoulder blades back and down into the bench. Twist the bar to unhook it. Breathe in and lower the bar slowly until it lightly touches your chest at the nipple line. Breathe out and press it back up until your arms are almost straight.","tips":"You should feel this across the middle of your chest, with your triceps and front shoulders helping. Think shoulder blades squeezed back, chest up, and press the bar away. A common mistake is letting the bar touch too high near your neck, so check the bench position before you start. Another is flaring your elbows straight out, so keep them about 45 degrees from your body. Do not bounce the bar off your chest. Always set the safety stops just above your chest so the bar cannot pin you."},"dip":{"how":"Grab the parallel bars and jump or step up so your arms are straight and holding your body up. Bend your knees and cross your ankles behind you. Lean your upper body forward a little to put the work on your chest. Breathe in and lower yourself slowly by bending your elbows, letting them go back and slightly out. Stop when your upper arms are level with the floor. Breathe out and push yourself back up until your arms are straight again.","tips":"You should feel this in your lower chest, with your triceps and front shoulders helping. Think lean forward, lower slowly, then push the bars down and away. The most common mistake is going too deep, which can strain the front of your shoulders, so stop when your upper arms are level. Another is swinging or kicking, so keep your body still. If you cannot do clean reps yet, use an assisted dip machine. Keep your shoulders down away from your ears, not shrugged up."},"pushup":{"how":"Place your hands on the floor a little wider than your shoulders, fingers pointing forward. Step your feet back so your body forms one straight line from your head to your heels. Squeeze your glutes and brace your stomach. Breathe in and lower your chest toward the floor, elbows going back at about 45 degrees from your body. Go down until your chest is just above the floor. Breathe out and push the floor away until your arms are straight again.","tips":"You should feel this in your chest, with your triceps and front shoulders helping. Think one straight plank, chest to the floor, then push the floor away. The most common mistake is letting your hips sag, so squeeze your glutes and stomach the whole time. Another is sticking your hips up high, so keep a straight line. Do not flare your elbows straight out to the sides. If full reps are too hard, put your hands on a bench. Keep your neck in line, looking at the floor."},"preacher_curl":{"how":"Adjust the seat so your armpits rest on the top of the angled pad. Sit down and lay the back of your upper arm flat on the pad. Hold a dumbbell with your palm facing up. Start with your arm almost straight but not fully locked. Breathe out and curl the dumbbell up toward your shoulder, keeping your upper arm flat on the pad. Squeeze at the top. Breathe in and lower the dumbbell slowly until your arm is almost straight again.","tips":"You should feel this in the front of your upper arm, especially near the bottom of each rep. Think upper arm glued to the pad, only the forearm moves. The most common mistake is lifting your elbow or shoulders off the pad to swing the weight, so pick a lighter dumbbell. Another is dropping fast at the bottom, so lower slowly for about three seconds. Do not fully lock out at the bottom, because the stretched position puts strain on the elbow. Stop just before your arm goes straight."},"incline_curl":{"how":"Set an incline bench to about 45 degrees. Sit back with your head and upper back on the pad and a dumbbell in each hand. Let your arms hang straight down behind your body, palms facing forward. Keep your upper arms still. Breathe out and curl both weights up by bending only at the elbows. Stop when your forearms are close to straight up and down. Breathe in and lower slowly until your arms are fully straight again, with a deep stretch at the bottom.","tips":"You should feel a big stretch in the front of your upper arm at the bottom and a hard squeeze in your biceps at the top. Think elbows stay behind you, curl with your pinkies slightly higher, and take three seconds on the way down. A common mistake is letting your elbows swing forward to finish the rep. Fix it by going lighter. Another mistake is lifting your head and shoulders off the pad. Start light, because the stretch puts a lot of load on the elbow and shoulder."},"db_curl":{"how":"Stand tall with your feet about hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing forward. Pin your elbows to your sides and brace your stomach. Breathe out and curl the weights up toward your shoulders, bending only at the elbows. Squeeze at the top for a moment. Breathe in and lower the weights slowly until your arms are fully straight. You can curl both arms together or one at a time.","tips":"You should feel your biceps working hard, not your shoulders or lower back. Keep your elbows still at your sides, turn your little finger up a little at the top, and lower slowly, because the lowering half builds the arm. The most common mistake is swinging your body to get the weight up. Fix it by standing against a wall or using lighter dumbbells. Another mistake is cutting the bottom short, so straighten your arms fully. Keep your wrists straight to protect them."},"rope_hammer":{"how":"Attach a rope to the low pulley of a cable machine. Stand facing the machine, about half a step back, feet hip-width apart. Hold one end of the rope in each hand with your thumbs pointing up and your palms facing each other. Pin your elbows to your sides. Breathe out and curl the rope up toward your shoulders, keeping your thumbs up the whole way. Squeeze at the top. Breathe in and lower slowly until your arms are straight.","tips":"You should feel the outer side of your upper arm and the top of your forearm working, which builds arm thickness. Keep your thumbs pointing up, elbows glued to your sides, and pull the rope ends apart slightly at the top. A common mistake is leaning back to lift more weight. Fix it by standing tall and choosing a lighter weight. Another mistake is letting the weight stack slam at the bottom, so control the lowering. Keep your wrists straight so they do not bend back."},"cable_curl":{"how":"Attach a straight or EZ bar to the low pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the bar with your palms facing up, hands about shoulder-width apart. Step back slightly so the cable is tight. Pin your elbows to your sides. Breathe out and curl the bar up toward your chest. Stop just short of the top, where the pull is still on. Breathe in and lower slowly until your arms are straight.","tips":"You should feel steady pull on your biceps the whole set, because the cable never lets the tension drop. Keep your elbows still, stop just before the top so the muscle keeps working, and lower slowly for two to three seconds. A common mistake is letting your elbows drift forward at the top, which takes work off the biceps. Fix it by keeping your upper arms by your sides. Another mistake is rocking your hips. Brace your stomach and keep your wrists straight to protect them."},"hammer_curl":{"how":"Stand tall with your feet hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing your legs and your thumbs pointing forward. Pin your elbows to your sides and brace your stomach. Breathe out and curl the weights up toward your shoulders, keeping your thumbs up the whole way. Squeeze at the top. Breathe in and lower slowly until your arms are fully straight. You can lift both arms together or one at a time.","tips":"You should feel the outer part of your upper arm and the top of your forearm working. Keep your thumbs pointing up the whole time, elbows still, and lower slowly. A common mistake is swinging the weights up with your body. Fix it by standing tall and going a little lighter. Another mistake is letting the dumbbells cross over your body, so curl them straight up beside you. Keep your wrists in line with your forearms so they do not bend."},"tri_overhead":{"how":"Attach a rope to a cable set at about head height or lower. Hold the rope ends, turn around so you face away from the machine, and step forward into a split stance. Lean forward slightly. Bring your hands behind your head with your elbows bent and pointing forward. Breathe out and straighten your arms forward and up until they are almost locked. Breathe in and bend your elbows slowly, letting your hands go back behind your head for a full stretch.","tips":"You should feel a deep stretch along the back of your upper arm at the bottom, which is what makes this move so good. Keep your elbows pointing forward and close to your head, move only at the elbow, and pause in the stretch. A common mistake is letting your elbows flare out wide. Fix it by using a lighter weight. Another mistake is arching your lower back, so brace your stomach and keep your ribs down. Ease into the stretch to protect your elbows."},"tri_pushdown":{"how":"Attach a straight or V-shaped bar to the high pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the bar with your palms facing down. Lean forward just a little. Pin your elbows to your sides with your forearms about level with the floor. Breathe out and push the bar down until your arms are fully straight. Squeeze for a moment. Breathe in and let the bar come back up slowly until your forearms are level again.","tips":"You should feel the back of your upper arms doing all the work. Keep your elbows pinned to your sides, move only your forearms, and lock your arms out fully at the bottom. The most common mistake is letting your elbows move forward and back, which turns it into a shoulder move. Fix it by using less weight. Another mistake is leaning over the bar and pushing with your body. Stand tall with your stomach braced. Keep your wrists straight so they stay safe."},"rope_pushdown":{"how":"Attach a rope to the high pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the rope ends with your thumbs on top. Lean forward slightly. Pin your elbows to your sides with your forearms about level with the floor. Breathe out and push the rope down, spreading the two ends apart at the bottom as your arms straighten fully. Squeeze hard. Breathe in and let the rope rise slowly until your forearms are level again.","tips":"You should feel a strong squeeze on the outer back of your upper arms at the bottom. Keep your elbows pinned, push down then out, and hold the squeeze for a second. A common mistake is letting your elbows drift forward or flare as you push. Fix it by going lighter and keeping your upper arms still. Another mistake is cutting the bottom short, so straighten your arms fully every rep. Control the way up so the stack does not yank your arms."},"skullcrusher":{"how":"Lie on a flat bench with your feet flat on the floor and a dumbbell in each hand. Press the weights straight up over your chest with your palms facing each other. Now tilt your upper arms back a little so your elbows point up and slightly back. Breathe in and bend your elbows slowly, lowering the dumbbells down beside and behind your head. Stop when you feel a good stretch. Breathe out and straighten your arms back to the start.","tips":"You should feel the back of your upper arms stretching at the bottom and working hard on the way up. Lower behind your head, not to your face, keep your elbows pointing up, and move only at the elbow. A common mistake is letting your elbows flare out to the sides. Fix it by keeping them shoulder-width apart and using lighter weights. Another mistake is moving your upper arms back and forth. Lower slowly and stay in control so the weights stay well away from your face."},"reverse_curl":{"how":"Stand tall with your feet hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing behind you, so your grip is palms down. Pin your elbows to your sides. Breathe out and curl the weights up toward your shoulders, keeping your palms facing down and your wrists straight. Squeeze at the top. Breathe in and lower slowly until your arms are fully straight.","tips":"You should feel the top of your forearms and the outer part of your upper arm working. Go lighter than you think, keep your wrists flat and in line with your forearms, and keep your elbows still. A common mistake is letting your wrists bend down as you lift. Fix it by using less weight and squeezing the handle firmly. Another mistake is swinging your body. Stand tall and move slowly. Stop if you feel sharp pain in your wrist or elbow."},"wrist_curl":{"how":"Sit on the end of a bench with your feet flat. Hold a dumbbell in each hand with your palms facing up. Rest your forearms on your thighs so your wrists hang just past your knees. Breathe in and let the weights roll down slowly as your wrists bend toward the floor. Breathe out and curl your wrists up as high as you can, keeping your forearms flat on your legs. Squeeze at the top, then lower again. This is a small movement.","tips":"You should feel a burn in the inside of your forearms. Keep your forearms glued to your thighs, move only at the wrist, and use the full small range from fully down to fully up. A common mistake is lifting your forearms off your legs to help the weight up. Fix it by going lighter. Another mistake is moving too fast. Use slow, smooth reps. Start light, because wrists are small joints and do not like heavy jerks."},"pullup":{"how":"Grab the bar with your palms facing away from you, hands a bit wider than your shoulders. Hang with your arms fully straight in a dead hang. Squeeze your stomach and keep your legs still, crossed or straight. Breathe out and pull yourself up by driving your elbows down toward your ribs. Keep going until your chin is clearly over the bar. Breathe in and lower yourself slowly all the way back to a full dead hang before the next rep.","tips":"You should feel your lats, the big muscles down the sides of your back, doing most of the work. Start each rep by pulling your shoulders down, think elbows to your back pockets, and lower slowly. A common mistake is half reps that stop short of the bar or the bottom. Fix it by doing fewer full reps. Another mistake is kicking or swinging. If you swung to get up, count that set as a cheat set. Never drop fast into the bottom, so your shoulders stay safe."},"chinup":{"how":"Grab the bar with your palms facing you, hands about shoulder-width apart. Hang with your arms fully straight in a dead hang. Squeeze your stomach and keep your legs still. Breathe out and pull yourself up by driving your elbows down toward your sides. Keep going until your chin is clearly over the bar. Breathe in and lower yourself slowly back down to a full dead hang before the next rep.","tips":"You should feel your lats along the sides of your back and your biceps working together. Pull your shoulders down before you bend your arms, keep your chest up toward the bar, and lower slowly for two to three seconds. A common mistake is stopping halfway down. Fix it by returning to a full dead hang each rep. Another mistake is swinging your legs to get up. Keep your body still and do fewer clean reps. Avoid dropping fast at the bottom to protect your elbows and shoulders."},"pulldown":{"how":"Sit at the lat pulldown machine and set the thigh pad so your legs are locked in snugly. Grab the bar with your palms facing away, hands a bit wider than your shoulders. Sit tall with your chest up and lean back just slightly. Breathe out and pull the bar down to the top of your chest by driving your elbows down toward your sides. Squeeze for a moment. Breathe in and let the bar rise slowly until your arms are fully straight.","tips":"You should feel your lats, along the sides of your back, pulling the weight. Think about driving your elbows down, not back, keep your chest up, and let your arms stretch fully at the top. A common mistake is leaning way back and turning it into a row. Fix it by staying almost upright. Another mistake is pulling the bar behind your neck, so always pull to the front. Do not let the weight yank you up, so control every rep on the way up."},"pulldown_close":{"how":"Attach a close neutral-grip handle, where your palms face each other, to the lat pulldown. Sit down and set the thigh pad so your legs are held snugly. Grab the handle and sit tall with your chest up. Lean back just a touch. Breathe out and pull the handle down to the bottom of your chest, driving your elbows down and close to your sides. Squeeze. Breathe in and let it rise slowly until your arms are fully straight and you feel a stretch.","tips":"You should feel your lats working low down near your waist and a stretch under your armpits at the top. Lead with your elbows, keep your chest up to meet the handle, and pause for a second at the bottom. A common mistake is rocking your body back and forth to move the weight. Fix it by using less weight and staying still. Another mistake is shrugging your shoulders up at the top. Keep them down and away from your ears to protect your shoulders."},"rope_pullover":{"how":"Attach a rope to the high pulley of a cable machine. Hold the rope ends, step back a couple of steps and hinge forward at your hips with a flat back. Start with your arms out in front of you at about head height, almost straight with a soft bend in your elbows. Breathe out and sweep the rope down in an arc until your hands reach your thighs. Squeeze. Breathe in and let your arms rise back up slowly until you feel a stretch.","tips":"You should feel your lats doing the work, not your triceps or chest. Keep your elbows soft but fixed, sweep in a big arc, and control the way up. This is not a heavy move, so pick a weight you can move smoothly. A common mistake is bending your elbows and turning it into a pushdown. Fix it by using less weight. Another mistake is rounding your back. Keep your back flat and your stomach braced so your lower back stays safe."},"chest_sup_row":{"how":"Set an incline bench to about 30 to 45 degrees. Lie face down with your chest on the pad and your feet on the floor. Hold a dumbbell in each hand with your arms hanging straight down. Breathe out and row the weights up by pulling your elbows back past your body. Squeeze your shoulder blades together at the top. Breathe in and lower slowly until your arms are straight and your shoulders stretch forward.","tips":"You should feel your upper and middle back working, between and around your shoulder blades. Keep your chest on the pad, pull with your elbows, and pause for a second at the top. Because the bench holds you, there is zero strain on your lower back. A common mistake is lifting your chest off the pad to jerk the weight up. Fix it by going lighter. Another mistake is shrugging your shoulders up. Keep your neck relaxed and your shoulders down."},"cable_row":{"how":"Sit at the seated cable row machine with your feet on the footplate and your knees slightly bent. Hold the neutral-grip handle, palms facing each other. Sit tall with your chest up and your arms straight in front of you. Breathe out and pull the handle to your belly button, driving your elbows back close to your body. Squeeze your shoulder blades together. Breathe in and let your arms straighten slowly, letting your shoulders reach forward a little for a stretch.","tips":"You should feel your middle and upper back squeezing at the end of each pull. Keep your chest up, pull with your elbows, and pause for a second when the handle touches your stomach. A common mistake is rocking your whole body back and forth. Fix it by using less weight and keeping your body still. Another mistake is rounding your lower back at the front. Stay tall from your hips. Keep your stomach braced so your lower back stays safe."},"db_row":{"how":"Put your left knee and left hand on a flat bench. Plant your right foot on the floor beside the bench. Keep your back flat, about level with the floor. Hold a dumbbell in your right hand with your arm hanging straight down. Breathe out and pull the dumbbell up toward your hip, keeping your elbow close to your body. Squeeze at the top. Breathe in and lower it slowly until your arm is straight. Finish all reps, then switch sides.","tips":"You should feel your upper back and the side of your back working. Pull toward your hip, not your chest, think elbow to back pocket, and keep your shoulders level. A common mistake is twisting your body open to heave the weight up. Fix it by going lighter and keeping your hips and shoulders square to the floor. Another mistake is rounding your back. Keep it flat with your stomach braced. Let the bench take your weight so your lower back stays safe."},"straight_arm":{"how":"Attach a straight bar or rope to the high pulley of a cable machine. Stand facing it, step back, and hinge forward a little at your hips. Hold the bar with your palms facing down and your arms almost locked out in front of you at head height. Breathe out and sweep the bar down in an arc until it touches your thighs. Squeeze. Breathe in and let the bar rise slowly back up until you feel a stretch under your arms.","tips":"You should feel your lats, along the sides of your back, doing all the work. Keep your arms almost locked, push down with your palms, and squeeze hard when the bar reaches your thighs. A common mistake is bending your elbows, which turns it into a triceps pushdown. Fix it by going lighter. Another mistake is bending far forward and using your body weight. Keep your torso still and your stomach braced. Control the way up so your shoulders stay safe."},"y_raise":{"how":"Set an incline bench to about 30 to 45 degrees. Lie face down with your chest on the pad. Hold a light dumbbell in each hand with your arms hanging straight down and your thumbs pointing up. Breathe out and raise your arms up and out in front of you in a Y shape, until they are in line with your body. Hold for a moment. Breathe in and lower them slowly back down.","tips":"You should feel the middle of your back and the lower part of your traps working, not the top of your shoulders. Keep your thumbs up, pull your shoulder blades down and back, and pause at the top. Use light dumbbells, even 2 to 5 kg is plenty. A common mistake is shrugging your shoulders up to your ears. Fix it by going lighter and thinking shoulders down. Another mistake is swinging. Move slowly so your shoulders stay healthy."},"shrug":{"how":"Stand tall with your feet hip-width apart and a heavy dumbbell in each hand. Let your arms hang straight by your sides with your palms facing your legs. Keep your chest up and your arms straight. Breathe out and lift your shoulders straight up toward your ears as high as you can. Hold the squeeze for a second. Breathe in and lower your shoulders slowly all the way down for a full stretch.","tips":"You should feel the traps, the muscles between your neck and shoulders, squeezing hard at the top. Go straight up and down, hold each rep at the top, and let your shoulders drop fully at the bottom. A common mistake is rolling your shoulders in circles. Fix it by moving only up and down. Another mistake is bending your elbows to pull the weight. Keep your arms straight like hooks. Keep your head still and looking forward to protect your neck."},"cable_ohp_1arm":{"how":"Set a cable to the low pulley and attach a single handle. Stand side-on or facing away, feet about shoulder-width apart, and bring the handle up to your shoulder with your palm facing forward or in. Brace your stomach and squeeze your bum. Breathe out and press the handle straight up until your arm is straight above you. Breathe in and lower it slowly back to your shoulder. Finish all reps, then switch arms.","tips":"You should feel the front and side of your shoulder working, with your stomach working to keep you steady. Press straight up, keep your wrist stacked over your elbow, and stand tall without leaning. A common mistake is leaning your body away from the working arm. Fix it by using less weight and bracing harder. Another mistake is arching your lower back. Keep your ribs down and your bum squeezed. Do the same reps on both arms so they stay even."},"bb_ohp":{"how":"Set the bar in a rack at about shoulder height. Grab it with your hands just outside your shoulders, palms facing forward. Unrack it so it rests on the front of your shoulders, elbows slightly in front of the bar. Stand with your feet hip-width apart. Squeeze your bum, brace your stomach, and keep your ribs down. Take a big breath, then press the bar straight up, moving your head back slightly so the bar passes your face. Lock out overhead and breathe out. Lower it slowly back to your shoulders.","tips":"You should feel your shoulders and triceps pushing, with your whole body tight. Squeeze your bum and keep your ribs down so your lower back does not arch, push your head through once the bar passes your face, and keep the bar path straight. A common mistake is leaning back to push. Fix it by using less weight. Another mistake is pressing the bar out in front of you. Keep it over your middle foot. Always use a rack so you never have to lift the bar from the floor."},"db_ohp":{"how":"Set a bench upright, at or just below straight up. Sit with your back flat against the pad and your feet flat on the floor. Hold a dumbbell in each hand at shoulder height, palms facing forward, elbows slightly in front of your body. Breathe out and press the weights straight up until your arms are almost locked above your head. Breathe in and lower them slowly back down to shoulder height. The weight you log is per dumbbell.","tips":"You should feel your shoulders working, mostly the front and sides, with your triceps helping. Keep your back flat on the bench, press up and slightly in, and lower to about chin height for a full range. A common mistake is arching your back off the pad to push more weight. Fix it by going lighter. Another mistake is flaring your elbows straight out to the sides. Keep them a little forward. Get the weights to your shoulders carefully before you start."},"cable_lat_raise":{"how":"Attach an ankle cuff to the low pulley and wrap it around your wrist. Stand side-on to the machine with the cable running behind your body. Step away so the cable is tight. Hold the machine with your free hand for balance. With a slight bend in your elbow, breathe out and raise your arm out to the side, leading with your elbow, until it reaches shoulder height. Breathe in and lower it slowly. Finish all reps, then switch arms.","tips":"You should feel the side of your shoulder burning, not your traps or neck. Lead with your elbow, think about reaching out wide, not up, and stop at shoulder height. The cuff takes your grip out of it so your shoulder does all the work. A common mistake is shrugging as you lift. Fix it by keeping your shoulder down and using less weight. Another mistake is leaning away to swing it up. Stay still and move slowly to keep your shoulder joint safe."},"db_lat_raise":{"how":"Stand tall with your feet hip-width apart and a light dumbbell in each hand. Let your arms hang by your sides with a slight bend in your elbows. Lean forward just a little. Breathe out and raise your arms out to the sides, leading with your elbows, until they reach shoulder height. Pause for a moment. Breathe in and lower the weights slowly back down to your sides.","tips":"You should feel the side of your shoulders burning. Lead with your elbows, keep your little finger level with your thumb or a touch higher, and stop at shoulder height. The most common mistake is swinging the weights up with your body. Fix it by picking lighter dumbbells and moving slowly. Another mistake is shrugging your shoulders up to your ears. Keep them down. Lifting much higher than shoulder height or swinging hard can strain your shoulder, so stay controlled."},"rev_pec_deck":{"how":"Sit facing the pec deck machine with your chest against the pad. Set the seat so the handles are at shoulder height. Set the arms to the reverse position. Grab the handles with your palms facing in or down and your arms almost straight in front of you. Breathe out and push your arms out and back in a wide arc until they are in line with your body. Pause. Breathe in and let your arms return slowly to the front.","tips":"You should feel the back of your shoulders working, not the middle of your back. Push out with the back of your shoulder, not by squeezing your shoulder blades together, keep your arms almost straight, and pause at the end. A common mistake is pinching your shoulder blades, which moves the work to your upper back. Fix it by using less weight and thinking about reaching wide. Another mistake is jerking the handles. Keep your chest on the pad and move slowly to protect your shoulders."},"face_pull":{"how":"Set a cable pulley at about head height and clip on a rope. Grab the rope ends with your palms facing down. Step back until your arms are straight and the weight lifts off the stack. Stand tall with a soft bend in your knees. Breathe out as you pull the rope toward your forehead, splitting the ends apart and driving your elbows high and wide. Finish with your knuckles pointing up at the ceiling. Hold for one second, then breathe in as you let your arms go straight again.","tips":"You should feel this in the back of your shoulders and between your shoulder blades. Think about pulling the rope apart, not just back. Keep your elbows at least as high as your hands. Turn your knuckles to the ceiling at the end, which keeps your shoulders back. A common mistake is leaning back and using your body to yank the weight. Fix it by going lighter and standing still. Another mistake is shrugging up to your ears, so keep your neck long. Use a light weight and smooth reps to protect your shoulders."},"plank":{"how":"Lie face down on the floor. Put your forearms on the ground with your elbows right under your shoulders. Stretch your legs back and rest on your toes, feet about hip width apart. Lift your body off the floor so you make one straight line from your head to your heels. Squeeze your glutes and pull your ribs down toward your hips. Look at the floor just in front of your hands. Breathe slowly and steadily the whole time. Hold for the full time, then lower your knees to rest.","tips":"You should feel your stomach working hard, with some work in your glutes and shoulders too. Squeeze your glutes like you are holding a coin. Tuck your ribs down so your lower back stays flat. Push the floor away with your forearms. The most common mistake is letting your hips sag, which puts stress on your lower back. Another is pushing your hips up high, which makes it too easy. Use a mirror or a video to check your line. Stop the set if your lower back starts to ache."},"hang_leg_raise":{"how":"Grab a pull-up bar with an overhand grip, hands about shoulder width apart. Hang with your arms straight and your feet off the floor. Pull your shoulders down a little so you are not hanging loose. Breathe out and curl your hips up as you lift your legs. Bend your knees if straight legs are too hard. Bring your knees or feet up until your hips roll forward and your lower back rounds. Pause for a second. Breathe in as you lower your legs slowly until they hang straight again, without swinging.","tips":"You should feel this deep in your lower stomach, not mostly in the front of your hips. Think about curling your hips up toward your chest, not just lifting your legs. Lower your legs slowly, taking two to three seconds. The most common mistake is swinging. Fix it by pausing at the bottom of each rep until your body is still. Another mistake is only lifting your legs to hip height, which works the hip muscles more than the abs. Use straps if your grip gives out first. Get down from the bar carefully."},"cable_crunch":{"how":"Set a cable pulley up high and clip on a rope. Kneel facing the machine, about a step away. Hold the rope ends beside your head. Sit your hips back a little so they stay above your knees. Breathe out hard as you round your spine and bring your elbows down toward your knees. Keep your hips still the whole time. Squeeze your stomach at the bottom for one second. Breathe in as you slowly uncurl and let the cable pull you back up to the start.","tips":"You should feel a strong squeeze in your stomach, from just under your chest down to your belly button. Think about bringing your ribs toward your hips. Keep your hands locked by your head so your arms do not pull the weight. The most common mistake is rocking your hips back and forth, which turns it into a hip move. Fix it by keeping your hips frozen in place. Another mistake is going too heavy and pulling with your arms. Pick a weight you can control. Put a mat under your knees for comfort."},"bb_bench":{"how":"Lie on a flat bench with your eyes under the bar. Plant your feet flat on the floor. Grab the bar a bit wider than shoulder width. Pinch your shoulder blades together and down, and keep a small arch in your upper back. Lift the bar off the rack and hold it over your shoulders with straight arms. Breathe in and lower the bar slowly until it touches your mid chest. Keep your elbows angled slightly in toward your body. Breathe out as you press the bar back up to straight arms.","tips":"You should feel this in your chest, with help from the front of your shoulders and your triceps. Push your feet into the floor to stay tight. Keep your shoulder blades pinched the whole set. Press the bar up and slightly back over your shoulders. A common mistake is flaring your elbows straight out to the sides, which can hurt your shoulders. Tuck them in a little. Another is bouncing the bar off your chest, so touch softly. Always use a spotter or set the safety bars just under chest height."},"inc_bb_bench":{"how":"Set the bench at about 30 degrees. Lie back with your eyes under the bar and plant your feet flat on the floor. Grab the bar a bit wider than shoulder width. Pinch your shoulder blades back and down. Lift the bar off the rack and hold it over your upper chest with straight arms. Breathe in and lower the bar slowly until it touches just under your collarbone. Keep your forearms straight up and down. Breathe out as you press the bar back up to straight arms.","tips":"You should feel this in your upper chest, near your collarbone, with some front shoulder and triceps. Keep the bench low, about 30 degrees, since a steeper bench turns it into a shoulder press. Keep your shoulder blades pinched and your chest up. The most common mistake is lowering the bar too low on your chest. Fix it by aiming just under the collarbone. Another mistake is lifting your hips off the bench to push more weight. Keep your glutes down. Use a spotter or safety bars on every heavy set."},"mach_chest_press":{"how":"Set the seat so the handles line up with your mid chest. Sit with your back flat on the pad and your feet flat on the floor. Grab the handles with the grip the machine gives you. Pinch your shoulder blades back. Breathe out as you push the handles forward until your arms are almost straight. Do not lock your elbows hard. Breathe in as you let the handles come all the way back slowly, until you feel a full stretch across your chest. Then press again.","tips":"You should feel your chest working, especially the stretch at the back of each rep. Keep your back and head on the pad the whole time. Think about squeezing your arms together as you push. Let the handles come all the way back for a full stretch, but stay in control. A common mistake is cutting the reps short. Another is letting your shoulders roll forward at the front. Keep them pinned back. Set the seat height right before your first set, since a bad height can strain your shoulders."},"cable_fly_mid":{"how":"Set both cable pulleys at shoulder height and attach single handles. Grab one handle in each hand and take a step forward so the cables pull your arms back. Stand with one foot in front of the other for balance. Keep a soft bend in your elbows. Breathe out as you bring your hands together in front of your chest in a wide hugging arc. Squeeze where your hands meet for one second. Breathe in as you open your arms slowly until you feel a stretch across your chest.","tips":"You should feel your chest squeezing as your hands come together and stretching as they open. Picture hugging a big tree. Keep the bend in your elbows the same the whole rep, so your arms move like one piece. Squeeze hard where your hands meet. A common mistake is bending and straightening your elbows, which turns it into a press. Another is going so heavy that your shoulders roll forward. Use a weight you can hold for a pause. Do not let the cables yank your arms back too far."},"cable_fly_high":{"how":"Set both cable pulleys up high and attach single handles. Grab one in each hand and step forward so your arms are pulled up and back. Stand with one foot in front of the other and lean forward a little. Keep a soft bend in your elbows. Breathe out as you sweep your hands down and together in a wide arc. Finish with your hands in front of your belly button. Squeeze for one second. Breathe in as you let your arms rise back up slowly until you feel a stretch.","tips":"You should feel this in the lower part of your chest. Think about pulling your hands down and in, toward your belly button. Keep the bend in your elbows the same from start to finish. Keep your chest up and proud. A common mistake is letting your shoulders round forward, which takes the work off your chest. Another is using your body weight to pull the cables down. Stand steady and use a weight you can control. Do not let the cables pull your arms too far back at the top."},"landmine_press":{"how":"Put one end of a barbell in a landmine holder or a corner. Stand facing the other end in a split stance, feet about hip width apart. Hold the bar end in one hand at the front of your chest, with your elbow tucked in. Brace your stomach. Breathe out as you press the bar up and across toward the middle of your body, until your arm is almost straight. Breathe in as you lower it back to your chest slowly. Do all your reps on one arm, then switch.","tips":"You should feel this in your upper chest and the front of your shoulder. Press up and across, so your hand ends near the middle of your body. Reach a little at the top to squeeze your chest. Keep your body still and your stomach braced. A common mistake is twisting your hips to move the bar. Fix it by squeezing your glutes and staying square. Another is pressing straight up instead of across, which works your shoulder more. Make sure the bar end is locked in place so it cannot slide."},"tbar_row":{"how":"Load the T-bar or a landmine bar and stand over it with your feet about shoulder width apart. Hinge at your hips with a slight bend in your knees until your chest leans forward. Grab the handle with both hands. Keep your chest up and your back flat. Let your arms hang straight. Breathe out as you pull the handle up to your stomach, squeezing your shoulder blades together. Pause for a second. Breathe in as you lower the weight slowly until your arms are straight again.","tips":"You should feel this in the middle of your back, between your shoulder blades, and in your lats. Think about pulling with your elbows, not your hands. Squeeze your shoulder blades together at the top. Keep your chest up so your back stays flat. A common mistake is standing up more and more as you pull, which turns it into a shrug. Stay in the same hinge. Another is rounding your lower back. Use less weight and keep a flat back. Stop if you feel any pain in your lower back."},"bb_row":{"how":"Stand with your feet about hip width apart and the bar over your mid foot. Grab it with an overhand grip, a bit wider than shoulder width. Hinge at your hips with soft knees until your body leans forward to about 45 degrees. Keep your back flat and let the bar hang at arm's length. Brace your stomach. Breathe out as you pull the bar to your belly button, driving your elbows back. Pause for a second. Breathe in as you lower the bar slowly until your arms are straight.","tips":"You should feel this across your upper back and lats, with some work in your biceps. Lead with your elbows and squeeze your shoulder blades at the top. Keep your body angle the same on every rep. The most common mistake is jerking the bar up with your hips and back. Fix it by lowering the weight and using a smooth pull. Another is rounding your back. Keep your chest up and your stomach tight. If your lower back gets tired before your upper back, rest or switch to a supported row."},"seal_row":{"how":"Set a flat bench up high on blocks, or use a seal row bench. Put a barbell under it. Lie face down on the bench with your chin just past the end. Reach down and grab the bar with an overhand grip, a bit wider than shoulder width. Let your arms hang straight. Breathe out as you pull the bar up toward the bench, driving your elbows back. Squeeze your shoulder blades together at the top. Breathe in as you lower the bar slowly until your arms are straight again.","tips":"You should feel this in your upper back, between your shoulder blades, and in your rear shoulders. Since your chest is on the bench, all the work goes into your back. Keep your chest pressed into the pad the whole time. Think about pulling your elbows up to the ceiling. A common mistake is lifting your chest off the bench to get the bar higher. Fix it by using less weight. Another is cutting the reps short at the bottom. Let your arms go fully straight. Get on and off the high bench carefully."},"meadows_row":{"how":"Put one end of a barbell in a landmine holder or a corner and load the other end. Stand side on to the bar in a split stance, with your front foot near the plates. Hinge forward and rest your free forearm on your front knee. Grab the fat end of the bar with an overhand grip. Keep your back flat. Breathe out as you pull your elbow high and back, past your body. Breathe in as you lower the bar slowly until your arm is straight. Finish one arm, then switch.","tips":"You should feel this in your lats and upper back on the side that is pulling. Let the weight stretch your back at the bottom of each rep. Drive your elbow up and back, toward the ceiling. Keep your hips and shoulders square to the floor. A common mistake is twisting your body to swing the bar up. Fix it by bracing on your knee and using less weight. Another is gripping hard with a bent wrist. Use straps if your grip fails. Keep your back flat to protect it."},"mach_row":{"how":"Set the seat so the handles are at about chest height when your arms are straight. Sit down and press your chest firmly against the pad. Plant your feet. Grab the handles and let your arms reach out fully. Breathe out as you pull your elbows back, squeezing your shoulder blades together. Hold the squeeze for one second. Breathe in as you let the handles go forward slowly, until your arms are straight and you feel a stretch across your back.","tips":"You should feel this in the middle of your back and your lats. Keep your chest on the pad the whole time. Think about pulling with your elbows and squeezing your shoulder blades. Go slow on the way out, about two to three seconds. A common mistake is leaning back off the pad to move more weight. Fix it by lowering the weight. Another is shrugging your shoulders up to your ears. Keep your neck long and your shoulders down. Adjust the seat and chest pad before your first set so you fit the machine."},"wide_cable_row":{"how":"Clip a wide straight bar to a seated cable row. Sit down and put your feet on the footplate with your knees slightly bent. Grab the bar with an overhand grip, hands wider than your shoulders. Sit tall with your chest up and your arms straight. Breathe out as you pull the bar to the bottom of your chest, keeping your elbows out wide. Squeeze your shoulder blades together for one second. Breathe in as you let the bar go forward slowly until your arms are straight again.","tips":"You should feel this across your upper back and in the back of your shoulders. Keep your elbows out to the sides, about level with your chest. Think about pulling your elbows back and apart. Sit tall and keep your body still. A common mistake is rocking your body back and forth to move the weight. Fix it by locking your upper body in place. Another is pulling the bar to your belly, which works your lats more. Aim for the bottom of your chest. Keep your lower back flat, not rounded."},"sa_pulldown":{"how":"Clip a single handle to a high cable. Sit at the pulldown seat with the knee pad snug on your legs, or kneel facing the cable. Grab the handle with one hand and let your arm reach up fully, so you feel a big stretch along your side. Breathe out as you pull your elbow down toward your hip. Keep your chest up. Squeeze for one second at the bottom. Breathe in as you let the handle rise slowly until your arm is straight. Finish one side, then switch.","tips":"You should feel this along the side of your back, from your armpit down toward your waist. Think about pulling your elbow down to your back pocket. Let your shoulder rise at the top to get a big stretch. Keep your chest up and your body still. A common mistake is leaning to the side to pull the weight. Fix it by sitting tall and using less weight. Another is pulling with your biceps. Hold the handle loosely, like a hook. Control the weight on the way up."},"deadlift":{"how":"Stand with your feet about hip width apart and the bar over your mid foot. Hinge at your hips and bend your knees to grab the bar just outside your legs. Drop your hips until your shins touch the bar. Flatten your back and lift your chest. Take a big breath into your stomach and brace hard. Push the floor away with your legs and stand up tall, keeping the bar close. Breathe out at the top. Then push your hips back and lower the bar along your legs to the floor.","tips":"You should feel this in your glutes, hamstrings and the muscles along your spine. Keep the bar touching or close to your legs the whole way. Think about pushing the floor away, not pulling with your back. Squeeze your glutes at the top. The biggest mistake is rounding your lower back. Fix it by bracing harder and lowering the weight. Another is leaning back at the top, so just stand up straight. Start light and build up over many weeks. Stop if you feel sharp pain."},"bb_shrug":{"how":"Set a barbell in a rack at about thigh height. Stand close and grab it with an overhand grip, just outside your thighs. Lift it out and stand tall with your arms straight and your feet about hip width apart. Breathe out as you shrug your shoulders straight up toward your ears. Hold at the top for one second. Breathe in as you lower your shoulders slowly until you feel a stretch in your neck and upper back. Keep your arms straight the whole time.","tips":"You should feel this in your traps, the muscles between your neck and shoulders. Think about lifting your shoulders straight up to your ears. Hold the squeeze for a full second at the top. Keep your arms long, like ropes. A common mistake is rolling your shoulders in a circle, which adds risk and no benefit. Just go up and down. Another is bending your elbows to help lift. Keep them straight. Use straps if your grip fails first. Keep your chin level, not pushed forward."},"mach_shoulder_press":{"how":"Set the seat so the handles sit just under your shoulder height. Sit with your back flat on the pad and your feet flat on the floor. Grab the handles with your palms facing forward or facing in. Brace your stomach. Breathe out as you press the handles up until your arms are almost straight. Do not lock your elbows hard. Breathe in as you lower the handles slowly back to just under shoulder height. Keep your back on the pad the whole time.","tips":"You should feel this mainly in the front and sides of your shoulders, with some triceps. Press straight up and keep your wrists over your elbows. Lower slowly, taking about two to three seconds. Keep your head and back against the pad. A common mistake is arching your lower back off the pad to push more weight. Fix it by bracing your stomach and lowering the weight. Another is cutting the reps short. Bring the handles all the way down to shoulder height. Set the seat height right to protect your shoulders."},"arnold_press":{"how":"Sit on a bench with the back set upright. Hold a dumbbell in each hand at shoulder height, with your palms facing you and your elbows in front. Plant your feet flat on the floor. Brace your stomach. Breathe out as you press the dumbbells up, turning your palms out to face forward as you go. Finish with your arms almost straight over your head. Breathe in as you lower the dumbbells slowly, turning your palms back to face you at the bottom.","tips":"You should feel this all around your shoulders, front and sides, with some triceps. Make the turn smooth and do it during the press, not before or after. Press up in a straight line over your shoulders. Keep your back against the bench. A common mistake is turning your palms first and then pressing, which turns it into a normal press. Another is arching your lower back. Brace your stomach and use lighter dumbbells. Lower the dumbbells under control, and do not drop them at the end of the set."},"landmine_ohp":{"how":"Put one end of a barbell in a landmine holder or a corner. Kneel on one knee facing the bar. If you press with your right arm, put your right knee down. Hold the bar end in one hand at your shoulder. Squeeze your glutes and brace your stomach. Breathe out as you press the bar up and forward until your arm is straight. Breathe in as you lower it back to your shoulder slowly. Do all your reps on one arm, then switch sides and knees.","tips":"You should feel this in the front of your shoulder and your upper chest, with your core keeping you steady. The angled path is easy on your shoulders. Press up and forward, reaching at the top. Keep your body tall and still. A common mistake is leaning back to push the bar. Fix it by squeezing the glute on your down knee. Another is letting your elbow flare out wide. Keep it a little in front of your body. Put a pad under your knee and make sure the bar end cannot slide."},"mach_lat_raise":{"how":"Set the seat so your shoulders line up with the machine's pivot point. Sit down with your chest against the pad if it has one. Put the pads on the outside of your upper arms, just above your elbows. Grab the handles lightly. Breathe out as you lift your elbows out to the sides until your arms are level with your shoulders. Pause for a second. Breathe in as you lower your arms slowly, taking two to three seconds, until the weight almost touches the stack.","tips":"You should feel this in the side of your shoulders. Think about pushing your elbows out to the walls, not lifting with your hands. Lower the weight slowly, since that is where a lot of the work happens. Keep your shoulders down, away from your ears. A common mistake is shrugging up to move the weight, which works your traps. Fix it by using less weight. Another is lifting too high above your shoulders. Stop at shoulder level. Line the seat up with the pivot so your shoulders move freely."},"db_rear_fly":{"how":"Set a bench to a low incline. Lie face down with your chest on the pad and your feet on the floor. Hold a light dumbbell in each hand with your arms hanging straight down and your palms facing each other. Keep a soft bend in your elbows. Breathe out as you sweep your arms out wide to the sides, until they are about level with your body. Pause for a second. Breathe in as you lower the dumbbells slowly back down until your arms hang straight again.","tips":"You should feel this in the back of your shoulders. Think about pushing the dumbbells out to the walls, not up to the ceiling. Keep the same small bend in your elbows the whole time. Use light weights, since this is a small muscle. A common mistake is squeezing your shoulder blades hard together, which turns it into an upper back move. Keep them still. Another is going too heavy and swinging. Keep your chest on the pad. Lower slowly and do not let the dumbbells crash together."},"upright_row":{"how":"Clip a straight bar to a low cable. Stand facing the machine with your feet about hip width apart. Grab the bar with an overhand grip, hands wider than your shoulders. Stand tall with your arms hanging straight. Breathe out as you pull your elbows up and out to the sides, leading with your elbows. Stop when your elbows reach shoulder height. Pause for a second. Breathe in as you lower the bar slowly until your arms are straight again.","tips":"You should feel this in the side of your shoulders, with some work in your traps. Lead with your elbows and keep them higher than your hands. Use a wide grip, which is kinder on your shoulders. Stand tall and keep your body still. A common mistake is pulling your elbows higher than your shoulders, which can pinch your shoulder joint. Stop at shoulder height. Another is using a narrow grip. Keep your hands wide. If you feel pinching in your shoulder, pull lower or skip it that day."},"ez_curl":{"how":"Grab an EZ bar on the angled parts of the handle, about shoulder width apart, with your palms facing up. Stand tall with your feet about hip width apart and your arms straight. Keep your elbows at your sides. Breathe out as you curl the bar up toward your shoulders, bending only at your elbows. Squeeze your biceps at the top. Breathe in as you lower the bar slowly until your arms are fully straight again. Keep your upper body still on every rep.","tips":"You should feel this in the front of your upper arms. Keep your elbows still at your sides, like they are pinned there. Lower the bar slowly, taking about two to three seconds. Squeeze hard at the top. The bent bar is easier on your wrists than a straight bar. A common mistake is swinging your body to lift the weight. Fix it by standing tall and using less weight. Another is not straightening your arms at the bottom. Go all the way down. Keep your wrists straight, not bent back."},"bayesian_curl":{"how":"Set a cable pulley at the lowest point and clip on a single handle. Grab it with one hand, palm facing forward. Turn away from the machine and step forward until your arm is pulled behind your body. Stand in a split stance. Keep your elbow pointing down and a little behind you. Breathe out as you curl the handle up toward your shoulder, keeping your elbow still. Squeeze at the top. Breathe in as you lower it slowly until your arm is straight and stretched behind you. Finish one arm, then switch.","tips":"You should feel this in the front of your upper arm, with a big stretch at the bottom. Let your arm go fully straight behind you on every rep. Keep your elbow pinned in place, a little behind your body. Squeeze hard at the top. A common mistake is letting your elbow swing forward as you curl, which takes away the stretch. Fix it by using less weight. Another is leaning forward to help. Stand tall and steady. Control the weight on the way down so it does not yank your arm."},"spider_curl":{"how":"Set a bench to about 45 degrees. Lie face down with your chest on the top of the pad and your feet on the floor. Hold a dumbbell in each hand with your arms hanging straight down and your palms facing forward. Breathe out as you curl the dumbbells up toward your shoulders, keeping your upper arms still and pointing at the floor. Squeeze hard at the top. Breathe in as you lower the dumbbells slowly until your arms are fully straight again.","tips":"You should feel a strong squeeze in your biceps, mostly at the top. Your arms hang in front of your body, so you cannot swing. Keep your upper arms still and pointing straight down. Squeeze hard at the top for one second. A common mistake is moving your elbows forward or back to help lift. Fix it by using lighter dumbbells. Another is cutting the reps short at the bottom. Let your arms go fully straight. Keep your chest on the pad and your wrists straight."},"conc_curl":{"how":"Sit on the end of a bench with your feet wide and flat on the floor. Hold one dumbbell with your palm facing up. Rest the back of your upper arm on your inner thigh, just above the knee. Let the arm hang almost straight. Breathe out as you curl the dumbbell up toward your shoulder. Squeeze at the top for a second. Breathe in as you lower it slowly until your arm is nearly straight again. Do all your reps, then switch arms.","tips":"You should feel a strong squeeze in the front of your upper arm, and nothing in your back. Keep your elbow pinned to your thigh the whole time. Turn your little finger up a bit at the top for a harder squeeze. A common mistake is swinging your body or lifting the elbow off the leg. Pick a lighter dumbbell and slow down. Another mistake is cutting the bottom short, so let the arm open up fully. Do not let the weight drop fast and jerk your elbow straight."},"ez_skull":{"how":"Lie flat on a bench with your feet on the floor. Hold the EZ bar on the angled parts with a close grip, palms facing away. Press the bar straight up over your chest. Tip your arms back a little so they point toward your head. Breathe in as you bend only your elbows and lower the bar slowly behind your head. Stop when you feel a deep stretch in the back of your arms. Breathe out and straighten your arms to bring the bar back up.","tips":"You should feel this in the back of your upper arms. Keep your elbows pointing up and close together. Think of moving only at the elbow, like a hinge. A common mistake is letting the elbows flare out wide. Fix it by using a lighter weight and squeezing them in. Another mistake is moving the upper arms forward and back, which turns it into a press. Keep them still. Lower the bar with control every rep, and ask for a spotter or use light weight if you are new to it."},"jm_press":{"how":"Set a flat bench under the Smith machine so the bar lines up over your lower chest. Lie down with your feet flat. Grip the bar with your hands a bit closer than shoulder width. Unrack it and hold it with straight arms. Breathe in as you lower the bar toward your chin, letting your elbows bend and travel forward toward your feet. Stop a few centimetres above your chin and throat. Breathe out and press the bar back up to straight arms.","tips":"You should feel this mostly in the back of your arms, with a little chest. Keep your elbows pointing toward your feet, not out to the sides. Let the bar come down in a slight curve, half press and half skullcrusher. A common mistake is going too heavy too soon, which hurts the elbows. Start light and add weight slowly. Another mistake is letting the elbows flare, so keep them tucked. Always set the Smith safety stops just above your face height before you start."},"cg_bench":{"how":"Lie on a flat bench with your eyes under the bar and your feet flat on the floor. Grip the bar with your hands about shoulder width apart. Pull your shoulder blades back and down. Unrack the bar and hold it over your chest with straight arms. Breathe in as you lower the bar slowly to your lower chest, keeping your elbows close to your sides. Touch lightly, then breathe out and press the bar straight back up until your arms are locked.","tips":"You should feel the back of your arms working hard, plus some chest and front shoulder. Keep your elbows tucked in at about 30 to 45 degrees from your body. Push your feet into the floor and keep your upper back tight. A common mistake is gripping too narrow, which hurts the wrists. Shoulder width is enough. Another mistake is bouncing the bar off your chest, so pause lightly instead. Use a spotter or safety pins when you lift heavy, because this lift can pin you."},"db_oh_ext":{"how":"Sit on a bench with back support, or stand tall. Hold one dumbbell with both hands under the top plate, palms facing up. Press it straight up over your head. Keep your upper arms close to your ears. Breathe in as you bend your elbows and lower the dumbbell slowly behind your head. Go as low as you can for a full stretch. Breathe out and straighten your arms to push the dumbbell back up, stopping just before your elbows lock hard.","tips":"You should feel a big stretch and then a squeeze in the back of your upper arms. Keep your elbows pointing up at the ceiling and close together. Keep your ribs down so your lower back does not arch. A common mistake is letting the elbows drift out wide, so think of squeezing them in. Another mistake is only going half way down. The deep stretch is the best part, so use a weight you can control there. Hold the dumbbell firmly so it can never slip near your head."},"cable_kickback":{"how":"Set a single pulley at about knee height or lower. Hold the cable end or handle in one hand. Step back and lean forward from your hips, with a flat back and soft knees. Lift your upper arm until it is in line with your body, close to your side. Start with your elbow bent. Breathe out as you straighten your arm fully behind you. Squeeze for a second. Breathe in as you bend the elbow slowly back. Finish your reps, then switch arms.","tips":"You should feel this in the back of your upper arm, mostly at the top of each rep. Keep your upper arm totally still, only your forearm moves. Lock the arm all the way straight and squeeze hard. A common mistake is swinging the whole arm to move the weight. Lower the weight until only the elbow moves. Another mistake is rounding your back, so keep your chest proud and use your free hand for support. Stand steady so the cable cannot pull you off balance."},"rev_wrist_curl":{"how":"Sit on a bench and hold a light dumbbell in each hand with your palms facing down. Rest your forearms on your thighs so your wrists hang just past your knees. Let the backs of your hands drop down toward the floor. Breathe out as you lift the backs of your hands up as high as you can, moving only at the wrist. Hold for a second at the top. Breathe in and lower them slowly back down.","tips":"You should feel a burn on the top of your forearms. Keep your forearms flat and still on your thighs. Move slowly, the range is small. A common mistake is using too much weight and lifting with the elbows or shoulders. Go light, this muscle is small. Another mistake is rushing, so count two seconds down every rep. Grip the dumbbell firmly but do not squeeze so hard your fingers ache. Stop if you feel sharp pain in the wrist, not just a burn."},"hack_squat":{"how":"Step into the hack squat machine with your back and shoulders flat against the pads. Place your feet low on the platform, about shoulder width apart, toes turned out a little. Stand up and release the safety handles. Breathe in and bend your knees, sitting down slowly. Let your knees travel forward over your toes. Go as deep as you can while your back stays on the pad. Breathe out and push through your whole foot to stand back up, without locking your knees hard.","tips":"You should feel this mostly in the front of your thighs. Keep your back and hips pressed into the pad the whole time. Push the floor away through your whole foot, not just your toes. A common mistake is cutting the depth short, so lower the weight and go deeper. Another mistake is letting your knees cave in, so push them out in line with your toes. Do not bounce at the bottom. Always lock the safety handles back in place when you finish your set."},"pendulum_squat":{"how":"Step into the pendulum squat machine and place your shoulders under the pads with your back against the back pad. Put your feet in the middle of the platform, about hip width apart. Stand up and release the safety. Breathe in and lower yourself slowly by bending your knees. Take about two or three seconds to go down. Go as deep as you can with your heels still flat. Breathe out and push through your whole foot to stand back up.","tips":"You should feel a deep stretch and a hard push in the front of your thighs. Go down slow and in control, then drive up strong. Keep your heels flat and push through the middle of your foot. A common mistake is going too heavy and only doing half reps. Lower the weight so you can hit full depth. Another mistake is letting your hips lift off the pad, so keep them pressed back. Do not lock your knees hard at the top, and put the safety back on after your set."},"front_squat":{"how":"Set the bar in a rack at about chest height. Step under it and rest it on the front of your shoulders, close to your neck. Hold it with your fingertips just outside your shoulders and lift your elbows high. Unrack it and step back. Stand with feet about shoulder width apart. Breathe in and brace your stomach. Sit down between your knees, keeping your chest up. Go as deep as you can while staying upright. Breathe out and stand back up.","tips":"You should feel this in the front of your thighs and in your upper back and core. Keep your elbows high the whole time, this stops the bar rolling forward. Stay tall, like your back is against a wall. A common mistake is the elbows dropping, which tips you forward. Push them up as you stand. Another mistake is the knees caving in, so push them out over your toes. Squat inside a rack with safety bars set just below your lowest point, so you can drop the bar safely."},"goblet_squat":{"how":"Hold one dumbbell upright at your chest, with both hands cupping the top end. Keep your elbows pointing down. Stand with your feet a bit wider than shoulder width, toes turned out a little. Breathe in and brace your stomach. Sit down slowly between your knees, keeping your chest up. Go as deep as you can with your heels flat, until your elbows come near your knees. Breathe out and push through your whole foot to stand back up.","tips":"You should feel this in your front thighs and glutes. Keep the dumbbell close to your chest so you stay upright. Push your knees out so they follow your toes. A common mistake is leaning forward and letting the dumbbell drift away from the body. Hug it in tighter. Another mistake is lifting your heels, so keep them flat and do not go deeper than your ankles allow. Move slowly at the bottom. Do not round your lower back at the deepest point."},"seated_leg_curl":{"how":"Sit in the seated leg curl machine. Line up your knees with the machine's pivot point. Put the lower pad on the back of your legs just above your heels. Lower the thigh pad so it holds your legs down firmly. Hold the handles. Lean your chest forward a little. Breathe out as you curl your heels down and back under the seat as far as you can. Squeeze for a second. Breathe in as you let your legs come back up slowly to almost straight.","tips":"You should feel this in the back of your thighs. Leaning forward a little stretches the hamstrings more and makes them work harder. Squeeze hard when your heels are tucked under you. A common mistake is letting the weight snap back up fast. Take two to three seconds on the way back. Another mistake is lifting your hips off the seat, so keep the thigh pad tight. Set the pads right before your first rep, so your knees line up with the pivot and do not get strained."},"lying_leg_curl":{"how":"Lie face down on the lying leg curl machine. Line up your knees just past the edge of the bench. Put the pad on the back of your legs just above your heels. Hold the handles. Press your hips flat into the pad. Breathe out as you curl your heels up toward your bottom as far as you can. Squeeze at the top for a second. Breathe in as you lower your legs slowly until they are almost straight.","tips":"You should feel the back of your thighs working, with a hard squeeze at the top. Keep your hips pressed into the pad the whole time. Point your toes up toward your shins to help the hamstrings work. A common mistake is lifting your hips to swing the weight up. Lower the weight so your hips stay down. Another mistake is dropping the weight fast, so control it on the way down. Line your knees up with the pivot so the movement feels smooth and safe."},"nordic_curl":{"how":"Kneel on a soft mat or pad. Have a partner hold your ankles down, or hook them under a fixed bar or bench. Keep your body straight from your knees to your head, with your hips pushed forward. Cross your arms or hold your hands up in front of your chest. Breathe in and slowly lean forward, lowering your body toward the floor as slowly as you can. When you cannot hold it, catch yourself with your hands. Push off lightly and pull yourself back up.","tips":"You should feel a very strong pull in the back of your thighs. This is hard, so few reps are normal. Keep your hips straight, do not bend at the waist. Fight the fall for as long as you can. A common mistake is bending at the hips to make it easier. Squeeze your glutes to stay straight. Another mistake is dropping fast at the end, so keep your hands ready. Start with only a few reps, this exercise can leave you very sore for days."},"db_rdl":{"how":"Stand with your feet about hip width apart and a dumbbell in each hand in front of your thighs. Bend your knees a little and keep them that way. Breathe in and push your hips back. Let the dumbbells slide down close to your legs. Keep your back flat and your chest proud. Lower until you feel a big stretch in the back of your legs, usually around mid-shin. Breathe out and push your hips forward to stand back up tall.","tips":"You should feel a deep stretch in the back of your thighs and then your glutes working as you stand. Think of pushing your hips back to touch a wall behind you. Keep the dumbbells touching or close to your legs. A common mistake is rounding your back to reach lower. Only go as low as your back stays flat. Another mistake is bending the knees too much and turning it into a squat. Keep a slight bend only. Keep your neck in line with your back."},"bb_hip_thrust":{"how":"Sit on the floor with your upper back against the side of a bench. Roll a padded barbell over your legs until it sits on your hips. Plant your feet flat, about shoulder width apart. Hold the bar with both hands. Breathe in, then breathe out as you drive through your heels and lift your hips up. Stop when your body is flat like a table from knees to shoulders. Squeeze your glutes hard for a second. Lower your hips slowly back down.","tips":"You should feel this mostly in your glutes. Tuck your chin and look forward, not up at the ceiling. Push through your heels and squeeze hard at the top. A common mistake is arching the lower back at the top. Tuck your ribs down and stop when your hips are level. Another mistake is feet too close or too far. At the top, your shins should be straight up and down. Always use a thick pad on the bar so it does not dig into your hip bones."},"glute_kickback":{"how":"Put an ankle cuff on one ankle and clip it to a low pulley. Face the machine and hold the frame for support. Lean forward a little from your hips with a slight bend in your standing knee. Breathe out as you kick the cuffed leg back and up, keeping it fairly straight. Squeeze your glute hard at the top. Breathe in as you bring the leg slowly back forward. Do all your reps, then switch legs.","tips":"You should feel a squeeze in the glute of the leg that moves. Keep your hips square to the machine, do not twist open. Move from the hip, not the lower back. A common mistake is arching your back to kick higher. Kick only as high as your back stays flat. Another mistake is swinging the leg fast. Slow down and pause at the top. Hold the machine firmly and keep your standing knee soft so you stay balanced."},"cable_abduction":{"how":"Put an ankle cuff on your outside ankle and clip it to a low pulley. Stand side on to the machine, with the cuffed leg furthest from it. Hold the frame with your near hand. Stand tall with a slight bend in your standing knee. Breathe out as you lift the cuffed leg out to the side, away from the machine. Keep your toes pointing forward. Pause at the top. Breathe in and bring the leg slowly back. Finish your reps, then switch sides.","tips":"You should feel this on the outer side of your hip and upper glute. Keep your body upright and lead with your heel. Move slowly and pause at the top. A common mistake is leaning your body away to lift the leg higher. Stay tall and lift only as far as you can without leaning. Another mistake is turning your toes up, which uses the wrong muscle. Keep them pointing forward. Hold on to the machine firmly so you do not lose your balance."},"adductor":{"how":"Sit in the hip adductor machine with your back flat against the pad. Place your legs on the outside of the pads so the pads press on your inner knees or thighs. Set the start so your legs are spread wide, with a gentle stretch. Hold the handles. Breathe out as you squeeze your legs together until the pads meet. Hold for a second. Breathe in as you let your legs open back out slowly.","tips":"You should feel this along your inner thighs. Squeeze the pads together firmly and pause. Control the weight as your legs open. A common mistake is letting the weight snap your legs open fast. Take two to three seconds on the way out. Another mistake is setting the start too wide, which can strain the groin. Start with a smaller stretch and widen it over time. Keep your back against the pad and your hips still the whole time."},"copenhagen":{"how":"Lie on your side next to a flat bench. Rest your top leg on the bench, with the inside of your knee or foot on it. Prop yourself up on your bottom forearm, elbow under your shoulder. Your bottom leg can hang under the bench or rest on the floor. Breathe out and lift your hips up until your body is in a straight line. Hold this position, breathing slowly and steadily. Lower down with control, then switch sides.","tips":"You should feel this along the inner thigh of your top leg and in the side of your stomach. Keep your hips high and your body straight like a plank. Push down into the bench with your top leg. A common mistake is letting the hips sag toward the floor. Squeeze up and hold a shorter time if needed. Another mistake is holding your breath, so breathe slowly. Start with your knee on the bench, which is easier, before you move to your foot."},"calf_leg_press":{"how":"Sit in the leg press machine with your back flat against the pad. Place only the balls of your feet on the bottom edge of the plate, about hip width apart. Press the plate up until your legs are straight but not locked hard. Release the safety. Breathe in and let your heels drop back toward you for a full stretch in your calves. Breathe out and push through the balls of your feet to point your toes as far as you can. Pause at the top.","tips":"You should feel this in your calves, with a deep stretch at the bottom. Pause at the top for a second and squeeze. Go slow, calves love a full range. A common mistake is bouncing quick, short reps. Slow down and use the whole range. Another mistake is bending your knees to help, so keep the legs straight. Keep your feet firmly on the plate so they cannot slip off. Put the safety back on before you take your feet off the plate."},"smith_calf":{"how":"Put a weight plate on the floor under the Smith bar. Set the bar at shoulder height. Step under it and rest it on your upper back. Place the balls of your feet on the edge of the plate, heels hanging off. Stand tall and unrack the bar. Breathe in and lower your heels as far as you can for a deep stretch. Breathe out and rise up onto your toes as high as you can. Hold for one second at the top, then lower slowly.","tips":"You should feel a deep stretch at the bottom and a strong squeeze in your calves at the top. Keep your legs straight and your body tall. Hold the top for a full second every rep. A common mistake is going quick and short. Use the full range from deep stretch to high toes. Another mistake is letting your feet slide on the plate, so use a plate with a solid edge and check your footing. Set the Smith safety stops just below your lowest point."},"ab_wheel":{"how":"Kneel on a soft mat with the ab wheel on the floor in front of your knees. Hold the handles with both hands, arms straight. Tuck your ribs down and squeeze your stomach, so your back is flat. Breathe in and slowly roll the wheel forward, letting your body stretch out. Go only as far as you can keep your back flat. Breathe out and pull the wheel back toward your knees using your stomach.","tips":"You should feel your whole stomach working hard, like a moving plank. Keep your ribs tucked and your bottom squeezed. Roll out slowly and pull back with control. A common mistake is letting the lower back sag and arch. Only roll as far as you can keep it flat, even if that is short. Another mistake is pushing your hips back first on the way in. Keep the body moving as one. If your lower back hurts, shorten the range and build up slowly."},"pallof":{"how":"Set a cable handle at about chest height. Stand side on to the machine and step out until the cable is tight. Hold the handle with both hands at the middle of your chest. Stand tall with your feet about shoulder width apart and knees soft. Brace your stomach. Breathe out as you press the handle straight out in front of you. Hold for a second without letting it turn you. Breathe in as you bring it back to your chest. Finish your reps, then face the other way.","tips":"You should feel your stomach and the sides of your waist working to stop you twisting. Keep your hips and shoulders facing forward the whole time. Press the handle straight out from the middle of your chest. A common mistake is letting the cable pull you around. Step closer to the machine or use less weight. Another mistake is leaning away from the cable, so stand tall. Move slowly. Keep a solid grip so the handle cannot snap back toward you."},"woodchop":{"how":"Set a cable handle at the top of the machine. Stand side on, a big step away, with your feet a bit wider than shoulder width. Hold the handle with both hands above your shoulder nearest the machine. Brace your stomach. Breathe out as you pull the handle down and across your body toward your opposite hip. Turn your hips and pivot your back foot as you go. Breathe in and let the handle return slowly up. Finish your reps, then switch sides.","tips":"You should feel this in the sides of your waist and your stomach. Turn from your hips and let your back foot pivot. Keep your arms fairly straight, they just guide the handle. A common mistake is pulling with your arms only. Think of turning your chest and hips together. Another mistake is twisting only at the lower back, so let the hips and feet turn too. Move with control both ways. Start light, because fast twisting with heavy weight can strain your back."},"neck_ext":{"how":"Lie face down on a flat bench with your head and neck past the end. Place a folded towel on the back of your head and put a light plate on top of it. Hold the plate in place with both hands. Let your chin drop slowly toward your chest. Breathe out as you lift your head up, looking forward. Stop when your head is in line with your body, or just a little above. Breathe in and lower your head slowly back down.","tips":"You should feel this in the back of your neck and upper back. Use a very light plate, the neck is easy to strain. Move slowly with a small, smooth range. A common mistake is going too heavy or jerking the head up. Drop the weight and slow down. Another mistake is tilting the head far back at the top, so stop when it is level with your body. Hold the plate firmly. Stop right away if you feel sharp pain, tingling or dizziness."}};
-const FOCUS = {"squat":["Quads","Glutes"],"smith_squat":["Quads","Glutes"],"leg_press":["Quads"],"leg_press_high":["Glutes","Hamstrings"],"bulgarian":["Quads","Glutes"],"leg_ext":["Quads"],"leg_curl":["Hamstrings"],"rdl":["Hamstrings","Glutes"],"good_morning":["Hamstrings","Lower Back"],"hip_thrust":["Glutes"],"abductor":["Glutes"],"calf_standing":["Calves"],"calf_seated":["Calves"],"back_ext":["Lower Back"],"lunge":["Quads","Glutes"],"neck_flex":["Neck"],"neck_side":["Neck"],"neck_ext":["Neck"],"inc_smith_press":["Upper Chest"],"inc_db_press":["Upper Chest"],"mach_inc_press":["Upper Chest"],"mach_inc_fly":["Upper Chest"],"cable_fly_low":["Upper Chest"],"inc_bb_bench":["Upper Chest"],"landmine_press":["Upper Chest"],"flat_db_press":["Mid Chest"],"flat_smith":["Mid Chest"],"bb_bench":["Mid Chest"],"mach_chest_press":["Mid Chest"],"pec_deck":["Mid Chest"],"cable_fly_mid":["Mid Chest"],"pushup":["Mid Chest"],"cable_fly_high":["Lower Chest","Mid Chest"],"dip":["Lower Chest","Triceps"],"preacher_curl":["Biceps"],"incline_curl":["Biceps"],"db_curl":["Biceps"],"cable_curl":["Biceps"],"ez_curl":["Biceps"],"bayesian_curl":["Biceps"],"spider_curl":["Biceps"],"conc_curl":["Biceps"],"rope_hammer":["Biceps","Forearms"],"hammer_curl":["Biceps","Forearms"],"tri_overhead":["Triceps"],"tri_pushdown":["Triceps"],"rope_pushdown":["Triceps"],"skullcrusher":["Triceps"],"ez_skull":["Triceps"],"jm_press":["Triceps"],"cg_bench":["Triceps"],"db_oh_ext":["Triceps"],"cable_kickback":["Triceps"],"reverse_curl":["Forearms"],"wrist_curl":["Forearms"],"rev_wrist_curl":["Forearms"],"pullup":["Lats"],"chinup":["Lats"],"pulldown":["Lats"],"pulldown_close":["Lats"],"sa_pulldown":["Lats"],"rope_pullover":["Lats"],"straight_arm":["Lats"],"db_row":["Lats"],"meadows_row":["Lats"],"chest_sup_row":["Upper Back","Lats"],"cable_row":["Upper Back","Lats"],"mach_row":["Upper Back","Lats"],"tbar_row":["Upper Back","Lats"],"bb_row":["Upper Back","Lats"],"seal_row":["Upper Back","Lats"],"wide_cable_row":["Upper Back","Rear Delts"],"y_raise":["Upper Back","Traps"],"shrug":["Traps"],"bb_shrug":["Traps"],"deadlift":["Hamstrings","Glutes","Lower Back"],"cable_ohp_1arm":["Front Delts","Side Delts"],"bb_ohp":["Front Delts","Side Delts"],"db_ohp":["Front Delts","Side Delts"],"mach_shoulder_press":["Front Delts","Side Delts"],"arnold_press":["Front Delts","Side Delts"],"landmine_ohp":["Front Delts","Side Delts"],"cable_lat_raise":["Side Delts"],"db_lat_raise":["Side Delts"],"mach_lat_raise":["Side Delts"],"upright_row":["Side Delts","Traps"],"rev_pec_deck":["Rear Delts"],"db_rear_fly":["Rear Delts"],"face_pull":["Rear Delts"],"plank":["Abs"],"hang_leg_raise":["Abs"],"cable_crunch":["Abs"],"ab_wheel":["Abs"],"pallof":["Obliques"],"woodchop":["Obliques"],"copenhagen":["Adductors"],"hack_squat":["Quads"],"pendulum_squat":["Quads"],"front_squat":["Quads"],"goblet_squat":["Quads","Glutes"],"seated_leg_curl":["Hamstrings"],"lying_leg_curl":["Hamstrings"],"nordic_curl":["Hamstrings"],"db_rdl":["Hamstrings","Glutes"],"bb_hip_thrust":["Glutes"],"glute_kickback":["Glutes"],"cable_abduction":["Glutes"],"adductor":["Adductors"],"calf_leg_press":["Calves"],"smith_calf":["Calves"]};
-const FIGURE_PATHS = {"c-adductor-side-lunge":"<path d=\"M91.9,83.1c1.7,0.3 3.4,1.0 4.9,1.9c1.2,-0.6 2.7,-0.7 4.1,-0.2c1.7,0.6 3.0,2.2 3.2,4.1l2.1,15.4c0.2,2.0 -0.8,3.9 -2.6,4.7l-5.8,2.7l18.8,13.8l25.8,15.6l11.4,4.2c1.8,0.6 2.7,2.6 2.1,4.5c-0.6,1.8 -2.5,2.8 -4.4,2.3l-12.0,-3.5c-0.1,-0.0 -0.3,-0.1 -0.5,-0.2c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1l-27.4,-13.9c-0.0,-0.0 -0.1,-0.0 -0.1,-0.0c-0.1,-0.0 -0.3,-0.1 -0.4,-0.2l-23.5,-15.2c-0.9,0.0 -1.8,0.0 -2.7,-0.1c-0.3,-0.0 -0.7,-0.1 -1.0,-0.2l-4.0,1.9c-0.6,0.2 -1.2,0.4 -1.9,0.3l-8.2,4.5l-5.5,22.3c-0.0,0.0 -0.0,0.0 -0.0,0.0c-0.3,1.4 -1.4,2.6 -2.8,3.0l-12.1,3.5c-1.8,0.5 -3.8,-0.4 -4.4,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.5l9.6,-3.5l3.4,-22.5c0.0,-0.3 0.1,-0.6 0.1,-0.9c-0.9,-1.1 -1.2,-2.8 -0.4,-4.3l6.4,-12.2c0.0,-0.0 0.0,-0.0 0.0,-0.1c0.0,-0.0 0.0,-0.1 0.1,-0.2l12.1,-19.9c0.9,-1.6 2.7,-2.5 4.6,-2.4c1.4,0.0 2.7,0.7 3.7,1.8c1.6,-0.3 3.5,-0.2 5.2,0.0zM77.9,107.0c0.1,-0.1 0.3,-0.2 0.4,-0.2c0.4,-1.9 0.6,-4.0 0.7,-6.2l-5.4,7.9l-1.5,2.4z\"/><circle cx=\"94\" cy=\"65\" r=\"10.5\"/>","c-biceps-wall-stretch":"<path d=\"M110.5,69.2c0.1,0.0 0.2,0.0 0.4,0.1c1.7,0.1 3.2,1.0 4.1,2.5l10.8,18.8c0.0,0.0 0.0,0.0 0.0,0.0c0.4,0.8 0.6,1.8 0.5,2.8l-1.5,10.9c-0.3,2.0 -2.1,3.5 -4.2,3.3c-2.0,-0.1 -3.6,-1.9 -3.5,-4.0l0.3,-9.5l-4.3,-6.5c-2.1,5.1 -4.6,11.2 -5.7,16.8c-0.0,0.3 -0.1,0.7 -0.2,1.0l9.6,24.3c0.2,0.5 0.3,1.0 0.3,1.6l1.6,22.4l7.3,2.5c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-9.9,-2.5c-0.4,-0.1 -0.8,-0.2 -1.2,-0.5c-0.8,-0.5 -1.5,-1.4 -1.7,-2.4c-0.0,-0.1 -0.0,-0.3 -0.0,-0.4l-3.9,-23.9l-7.7,-16.7l-6.2,16.6l-4.3,21.0l5.6,2.1c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.0,-2.5c-1.9,-0.5 -3.2,-2.3 -2.9,-4.3l2.8,-25.0c0.0,-0.3 0.0,-0.6 0.1,-0.9c0.0,-0.0 0.0,-0.1 0.0,-0.2l8.4,-27.3c0.0,-1.0 0.3,-2.1 0.9,-3.3c2.4,-5.5 4.0,-12.4 5.3,-17.9l-11.5,3.5c-0.1,0.0 -0.2,0.0 -0.4,0.1l-25.1,5.4c-1.2,0.2 -2.4,-0.0 -3.3,-0.8v61c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,48c0.4,-0.3 0.9,-0.6 1.5,-0.7l24.6,-6.5l21.9,-8.0c1.5,-0.5 3.1,-0.3 4.5,0.4c0.1,0.0 0.2,0.0 0.4,0.1z\"/><circle cx=\"115\" cy=\"50\" r=\"10.5\"/>","c-calf-wall-stretch":"<path d=\"M95.8,74.4c0.7,-2.4 2.3,-4.0 4.2,-4.9c0.0,-0.0 0.0,-0.0 0.0,-0.0c1.4,-1.1 3.4,-1.4 5.1,-0.7l1.0,0.4c0.0,0 0.0,0.0 0.0,0.0c0.1,0.0 0.2,0.0 0.3,0.1c0.8,0.0 1.6,0.2 2.4,0.7l2.1,1.2l16.5,6.8l21.4,-10.5c1.0,-0.5 2.2,-0.5 3.2,-0.0v-29.4c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v113c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-67.8l-17.2,9.6c-0.2,0.1 -0.5,0.2 -0.7,0.3c-1.2,0.4 -2.6,0.3 -3.7,-0.3l-19.4,-10.1c-2,5.3 -5.3,13.2 -6.8,20.4l16.5,12.5c1.1,0.8 1.9,2.0 2.1,3.4l3.5,24.8l8.6,3.5c1.7,0.7 2.6,2.7 2.0,4.5c-0.6,1.8 -2.6,2.7 -4.4,2.2l-10.9,-3.5c-1.4,-0.3 -2.5,-1.5 -2.9,-3.0l-5.6,-24.7l-17.0,-11.3l-16.1,21.2c-0.0,0.0 -0.0,0.1 -0.1,0.1c-0.1,0.2 -0.3,0.4 -0.5,0.5l-12.9,12.5l3.6,1.2c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.1,-2.5c-1.4,-0.3 -2.5,-1.4 -2.9,-2.9c-0.3,-1.3 0.0,-2.7 0.9,-3.7l15.8,-18.4l16.7,-24.4c0.1,-0.7 0.3,-1.5 0.7,-2.4c3.5,-8.6 4.9,-20.3 6.4,-25.4zM151.6,75.1c0.3,-0.0 0.6,-0.0 0.8,0.0v-0.5z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","c-cat-cow":"<path d=\"M128.4,87.5c1.9,-0.9 3.6,-0.8 4.9,-0.1c0.4,0.1 0.9,0.3 1.3,0.6c1.5,1.0 2.4,2.8 2.2,4.7l-0.0,0.4c0.0,0.1 0.0,0.2 0.0,0.3c0.0,0.1 0.0,0.2 0.0,0.4l9.1,24.2c0.1,0.3 0.2,0.7 0.3,1.2c0.0,0.1 0.0,0.3 0.0,0.5l0.4,22.9c0.0,0.9 -0.3,1.8 -0.9,2.5h14.0c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-125c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l24.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.7,-4.3l21.4,-11.4l-0.8,-27.4c-0.0,-2.1 1.0,-4.2 2.9,-5.3c1.8,-1.1 4.2,-1.1 6.0,-0.0c0.7,0.4 1.4,1.0 1.9,1.8c10.9,3.9 22.7,-0.3 28.6,-4.3zM139.1,143.2l-1.5,-22.1l-2.6,-5.9l-0.4,5.1l-0.5,22.8c-0.0,0.9 -0.3,1.7 -0.8,2.4h7c-0.5,-0.6 -0.8,-1.3 -0.9,-2.2zM126.1,143.1l-0.5,-22.8c-0.0,-0.1 -0.0,-0.2 0,-0.4c0,-0.0 0,-0.0 0.0,-0.1l0.5,-12.8c-5.6,2.0 -13.7,2.5 -21.5,1.0l5.4,16.4c0.8,2.6 -0.4,5.4 -2.9,6.4l-25.2,11.8c-0.0,0.0 -0.1,0.0 -0.1,0.0l-6.3,2.7h51.7c-0.5,-0.6 -0.8,-1.4 -0.8,-2.4zM68.7,144.6c-0.2,-0.5 -0.4,-1.1 -0.3,-1.7l-7.2,2.5c-0.1,0.0 -0.2,0.0 -0.3,0.1h8.5c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8z\"/><circle cx=\"151\" cy=\"79\" r=\"10.5\"/>","c-childs-pose":"<path d=\"M92.3,131.1c-1.1,0.0 -2.2,-0.1 -3.1,-0.4l-0.9,0.4l-8.9,9.9c-0.6,0.7 -1.5,1.2 -2.4,1.4l-18.2,4.0h57.7l-17.7,-1.3c-1.9,-0.1 -3.5,-1.3 -4.3,-3.0c-0.7,-1.7 -0.5,-3.7 0.6,-5.3c0.5,-0.6 1.1,-1.1 1.8,-1.5l10.4,-5.1c-5.9,-0.1 -11.3,0.5 -14.8,0.9zM48.2,144.9c0,-0.0 -0.0,-0.0 -0.0,-0.0c-1.7,0.0 -3.4,-1.0 -3.9,-2.8c-0.5,-2.0 0.5,-4.1 2.5,-4.7l13.4,-4.2c2.1,3.7 6.1,6.2 10.7,6.2c6.7,0 12.3,-5.5 12.3,-12.3c0,-1.5 -0.2,-3.0 -0.8,-4.3l3.6,-4.5c0.3,-0.4 0.8,-0.8 1.3,-1.1c1.5,-1.7 3.7,-2.9 6.3,-3.1c6.4,-0.8 19.3,1.5 29.9,3.4c1.9,0.0 3.5,0.6 4.7,1.5c1.9,0.8 3.3,2.5 3.6,4.6c0.1,0.7 0.0,1.4 -0.0,2.2c0.0,0.3 0,0.6 -0.0,0.9c-0.0,0.3 -0.0,0.6 -0.1,0.9c0.0,0.3 0.0,0.6 -0.0,0.9c-0.2,2.1 -1.6,4.0 -3.6,4.9l-8.5,3.6l-0.3,0.2l14.2,2.8l9.6,0.4c1.9,0.0 3.4,1.6 3.4,3.6c0,0.9 -0.3,1.8 -1.0,2.5h5.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-116c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h14c-0.3,-0.4 -0.6,-0.9 -0.7,-1.5z\"/><circle cx=\"71\" cy=\"127\" r=\"10.5\"/>","c-cross-body-shoulder-stretch":"<path d=\"M99.2,80.8l1.0,0.0c0.2,0.3 0.4,0.7 0.8,1.0l8.1,8.1c-0.4,3.4 -0.7,7.0 -0.6,10.3c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.6 -2.0,-21.7c-0.9,-0.4 -1.7,-1.2 -2.2,-2.1c-0.8,-1.6 -0.7,-3.6 0.2,-5.2c1.0,-1.5 2.8,-2.4 4.7,-2.2l13.2,1.0c0.8,-0.6 1.8,-1.0 2.9,-1.0c1.5,-0.0 2.9,0.5 3.9,1.6l0.1,0.0l24.9,1.6c2.1,0.1 3.7,1.9 3.6,4.0c-0.0,2.1 -1.8,3.7 -3.9,3.7l-17.2,-0.2l-1.2,-2.1c-0.8,-1.3 -2.1,-2.3 -3.5,-2.8l9.0,15.0c1.2,2.0 0.6,4.7 -1.4,6.1c-1.8,1.1 -4.2,0.8 -5.6,-0.6l-14.5,-14.3c-1.5,-1.4 -1.5,-3.8 -0.1,-5.4c0.3,-0.3 0.7,-0.6 1.1,-0.8c-0.0,-0.5 -0.0,-1.1 0.1,-1.7c-0.9,0.2 -1.7,0.7 -2.4,1.5c-1.3,1.4 -1.7,3.3 -1.3,5.0l-4.6,-0.0c1.1,1.0 2.6,1.6 4.2,1.6z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","c-doorway-chest-stretch":"<path d=\"M95.8,73.7c1.1,-2.2 3.0,-3.5 5.1,-4.0c0.8,-0.4 1.7,-0.6 2.6,-0.6c1.1,0.0 2.3,0.4 3.1,1.2c0.1,0.0 0.2,0.1 0.4,0.2c0.1,0.0 0.2,0.1 0.3,0.2c0.4,0.1 0.9,0.2 1.3,0.5l10.0,5.4l1.1,-15.9c0.1,-2.1 1.9,-3.7 4.0,-3.6c0.4,0.0 0.9,0.1 1.3,0.3c0,0 0,-21.4 0,-21.4c0,-1.3 1.1,-2.5 2.5,-2.5h20c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-17.5v112.5c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-63.2c-0.1,0.0 -0.2,0.1 -0.3,0.2c-1.3,0.7 -2.9,0.7 -4.2,0l-10.3,-4.7c-3,5.3 -8.9,14.0 -12.0,22.1l14.8,22.6c0.1,0.2 0.2,0.4 0.4,0.7c0.1,0.2 0.2,0.4 0.2,0.7l8.2,24.3l8.9,2.8c1.8,0.5 2.9,2.5 2.3,4.3c-0.5,1.8 -2.4,3 -4.2,2.5l-10.8,-2.5c-0.9,-0.1 -1.8,-0.7 -2.5,-1.5c-0.2,-0.3 -0.4,-0.6 -0.5,-1.0l-10.7,-24.8l-14.1,-19.3l-9.5,19.7l-7.6,20.6l5.1,1.9c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.8,-2.5c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1c-2.0,-0.6 -3.2,-2.8 -2.6,-4.9l6.8,-25.2c0.0,-0.0 0.0,-0.1 0.0,-0.2c0.0,-0.2 0.1,-0.4 0.2,-0.6l11.6,-27.8c0.2,-1.0 0.6,-2.1 1.4,-3.2c0.1,-0.3 0.3,-0.6 0.5,-0.9l1.8,-5.3c0.0,-0.2 0.1,-0.4 0.3,-0.7c0.0,-0.0 0.0,-0.1 0.0,-0.1l4.2,-7.1c1.8,-4.3 3.2,-8.3 4.5,-10.7z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","c-easy-walk":"<path d=\"M94.8,75.0c0.5,-2.4 2.0,-4.1 3.9,-5.1c1.0,-1.0 2.5,-1.5 4.0,-1.3c0.6,0.0 1.2,0.2 1.7,0.5c0.1,0.0 0.2,0.0 0.4,0.0c0.1,0.0 0.2,0.0 0.4,0.1c1.6,-0.0 3.2,0.7 4.2,2.0l12.2,16.2l9.8,5.0c1.8,0.9 2.6,3.1 1.7,5.0c-0.8,1.8 -3.0,2.7 -4.9,2.0l-11.2,-4.4c-0.7,-0.2 -1.3,-0.7 -1.8,-1.3l-6.0,-7.0c-1.6,5.1 -3.5,11.4 -4.1,17.0c-0.0,0.4 -0.0,0.8 -0.1,1.2l10.6,22.7c0.0,0.1 0.0,0.2 0.1,0.3l10.2,24.6l8.1,2.8c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.1,-2.5c-1.1,-0.3 -2.1,-1.1 -2.6,-2.2l-12.9,-25.3l-9.6,-17.8l-10.1,18.8l-10.9,21.4l4.6,1.8c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.1,-2.5c-1.4,-0.4 -2.5,-1.5 -2.8,-3.0c-0.0,-0.1 -0.0,-0.2 -0.0,-0.4c-0.0,-0.6 0,-1.3 0.2,-2.0l10.9,-26.3c0.0,-0.1 0.0,-0.2 0.1,-0.3l12.1,-25.6c0.0,-0.8 0.2,-1.8 0.6,-2.8c0.4,-1.3 0.8,-2.8 1.2,-4.3c-0.1,0.1 -0.3,0.3 -0.5,0.4l-10.3,8.4c-1.6,1.3 -3.9,1.1 -5.3,-0.4c-1.4,-1.5 -1.3,-3.9 0.1,-5.3l9.2,-9.1l10.2,-14.5c0.0,-0.1 0.0,-0.3 0.1,-0.4z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","c-glute-stretch-seated":"<path d=\"M100.4,106.2c1.7,0.5 3.3,1.3 4.7,2.4c0.8,-0.3 1.7,-0.4 2.6,-0.3l8.6,1.2c0.7,0.0 1.5,0.3 2.2,0.8c1.3,0.9 2.0,2.5 1.8,4.2c-0.1,1.5 -1.1,2.8 -2.4,3.4c-0.1,0.0 -0.2,0.1 -0.4,0.1l-2.1,0.8c0.0,0.0 0.0,0.0 0.0,0.0c1.0,0.9 1.6,2.1 1.7,3.4l2.5,23.2l9.2,2.6c1.8,0.5 2.9,2.4 2.4,4.3c-0.1,0.6 -0.4,1.1 -0.9,1.6h9.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-87c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h69.4l-7.2,-1.5c-0.6,-0.1 -1.2,-0.4 -1.7,-0.8c-0.6,-0.5 -1.1,-1.3 -1.3,-2.2l-3.0,-15.1l-9.8,11.6c-1.4,1.6 -3.6,2.4 -5.7,2.0c-0.9,-0.1 -1.7,-0.5 -2.4,-1.0c-0.9,-0.0 -1.8,-0.1 -2.7,-0.4c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-1.7,0.1 -3.4,-0.5 -4.6,-1.7l-19.7,-20.1c-0.2,-0.2 -0.5,-0.5 -0.7,-0.8c-1.0,-1.6 -1.1,-3.6 -0.2,-5.3c0.9,-1.6 2.6,-2.7 4.6,-2.7l20.8,0.1c-1.5,0.6 -2.8,2.0 -3.2,3.8c-0.4,1.8 0.1,3.6 1.2,4.8l-6.5,0.5l6.7,6.1c0.4,-1.8 0.8,-3.7 1.1,-5.5c0.3,0.2 0.8,0.4 1.2,0.5l12.8,3.5c0.0,0 0.0,0.0 0.0,0.0c2.1,0.6 4.4,-0.0 6.0,-1.6c1.2,-1.3 1.8,-3.0 1.6,-4.8l-1.5,0.6c-0.0,1.4 -0.6,2.8 -1.9,3.6c-0.5,0.3 -1.1,0.6 -1.7,0.7c-0.6,0.1 -1.3,0.0 -2.0,-0.0l-12.8,-3.5c-2.0,-0.5 -3.2,-2.6 -2.7,-4.6c0.4,-2.0 2.4,-3.3 4.5,-2.9l1.7,0.3l-2.1,-2.8c-0.0,0.3 -0.0,0.6 0,0.9c-0.4,-0.0 -0.9,0.0 -1.3,0.1c0.1,-0.8 0.2,-1.5 0.4,-2.2l-0.5,-0.7c-1.1,-1.5 -1.3,-3.5 -0.5,-5.2c0.7,-1.7 2.4,-2.8 4.3,-3.0c1.8,-0.1 3.5,0.7 4.6,2.1c1.7,-0.1 3.5,0.0 5.2,0.5zM100.2,110.5c-0.8,-1.3 -2.1,-2.2 -3.6,-2.7l5.1,8.0l0.6,-0.2c-0.3,-0.7 -0.5,-1.6 -0.4,-2.4z\"/><circle cx=\"105\" cy=\"89\" r=\"10.5\"/>","c-hamstring-stretch":"<path d=\"M90.5,100.3c1.7,-1.8 3.8,-2.5 6,-2.4c1.6,-0.3 3.4,0.0 4.6,1.2l2.6,2.4l15.8,13.9l19.1,12.1c1.5,-0.5 3.2,0.0 4.1,1.4c1.0,1.6 0.6,3.7 -0.8,4.9l-8.7,6.3c-0.8,0.6 -1.9,0.9 -3.0,0.7l-25.7,-2.8l-28.6,-1.0c-1.7,-0.0 -3.3,-0.8 -4.3,-2.1c-0.2,-0.1 -0.4,-0.3 -0.7,-0.5c-0.2,-0.2 -0.4,-0.4 -0.6,-0.6l-11.1,-7.2l-0.0,9.4l8.9,2.5c1.8,0.5 2.9,2.4 2.4,4.3c-0.0,0.2 -0.1,0.4 -0.2,0.6h77.7c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-101c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h9.7l-2.3,-0.5c-1.7,-0.2 -3.2,-1.7 -3.3,-3.6l-2.1,-21.6c-0.1,-1.1 0.0,-2.3 0.6,-3.4c1.3,-2.2 4.2,-3.1 6.6,-2.0c0.1,0.0 0.2,0.1 0.3,0.1c0.0,0.0 0.0,0.0 0.1,0.0l15.9,8.8c7.3,-6.9 14.0,-16.7 18,-21.0zM88.6,126.2l16.7,1.5c0.0,0.0 0.1,0.0 0.2,0.0c0.1,0.0 0.3,0.0 0.4,0.0l23.2,4.6c-0.2,-0.0 -0.3,-0.2 -0.5,-0.3l-11.8,-8.0l-2.0,-1.1c-0.2,-0.1 -0.4,-0.2 -0.6,-0.4l-2.7,-2.1l-0.9,-0.6c-0.1,-0.0 -0.2,-0.1 -0.4,-0.3l-3.6,-2.9l-4.3,-3.3c-3.2,3.2 -8.6,7.9 -13.5,13.0z\"/><circle cx=\"113\" cy=\"87\" r=\"10.5\"/>","c-hip-flexor-stretch":"<path d=\"M87.8,35.3c2.0,2.5 8.3,20.1 8.6,24.2c0.1,2.2 1.4,6.2 2.9,8.7c2.3,4.0 3.0,4.5 5.4,4.0c2.3,-0.4 3.9,0.4 10.0,5.7c8.6,7.4 11.4,11.6 13.6,20.3c1.2,5.0 2.1,6.6 3.7,7.1c3.1,0.9 5.7,3.5 7.3,7.1c2.1,4.9 0.7,26.8 -1.8,29.3c-2.3,2.3 -3.3,2.3 -5.8,-0.1c-1.5,-1.5 -2,-3.3 -2.0,-7.7c0,-3.1 -0.2,-8.0 -0.6,-10.9c-0.7,-6.2 -0.2,-6.0 -18.0,-6.4l-13.2,-0.2l-6.6,8.4c-13.7,17.5 -14.8,18.1 -33.2,18.7c-14.2,0.4 -16.2,-0.0 -16.2,-4.3c0,-3.5 1.6,-4.2 14.7,-5.7c6.7,-0.8 12.9,-2.0 13.8,-2.7c0.8,-0.7 5.8,-7.4 11.0,-15.0l9.4,-13.7l-0.8,-15.3c-0.7,-13.0 -1.4,-17.9 -5.1,-32.5c-3.6,-14.3 -4.1,-17.4 -3.0,-18.7zM39.5,151c0,-1.3 1.1,-2.5 2.5,-2.5h114c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-114c-1.3,0 -2.5,-1.1 -2.5,-2.5z\"/><circle cx=\"107\" cy=\"60\" r=\"10.5\"/>","c-lat-stretch":"<path d=\"M103.2,113.6c-0.0,0 -0.0,0 -0.0,0c0.0,-0.5 0.1,-1.0 0.1,-1.6c0,-6.7 -5.5,-12.3 -12.3,-12.3c-4.6,0 -8.6,2.5 -10.7,6.3l-4.7,-0.5c-0.1,-0.0 -0.1,-0.0 -0.2,-0.0c-0.1,-0.0 -0.2,-0.0 -0.4,-0.1l-11.2,-3.3h-0.3v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2l0,-18h-19.3v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2l0,-18h-2.8c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h18.6c-0.4,-0.7 -0.6,-1.5 -0.5,-2.4c0.2,-2.0 2.0,-3.6 4.1,-3.4l18.7,1.3c0.4,0.0 0.9,0.0 1.3,0.2c0.0,0.0 0.1,0.0 0.2,0.0l15.2,5.6l8.1,0.5c1.2,-1.0 2.8,-1.7 4.7,-1.8c4.8,-0.1 15.6,1.3 24.0,0.1c1.3,-0.2 2.5,-0.2 3.5,0.0c0.8,0.0 1.6,0.2 2.3,0.6c1.9,0.9 3.2,2.9 3.2,5.1l1.1,29.1l17.2,5.9c0.0,0.0 0.0,0.0 0.0,0.0l6.8,2.4c1.7,0.6 2.7,2.5 2.2,4.3c-0.1,0.5 -0.4,1.1 -0.8,1.5h3.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-140c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h118.9l-2.6,-0.5c-0.0,-0.0 -0.0,-0.0 -0.1,-0.0l-23.2,-4.8c-1.8,-0.3 -3.3,-1.7 -3.9,-3.6c-0.3,-1.0 -0.2,-2.2 0.1,-3.2l6.7,-21.4c-7.1,0.2 -14.7,1.6 -18.5,1.8zM153.7,145.3c-0.0,0.0 -0.1,0.1 -0.1,0.1l1.0,0z\"/><circle cx=\"91\" cy=\"112\" r=\"10.5\"/>","c-neck-side-stretch":"<circle cx=\"112\" cy=\"62\" r=\"10.5\"/><path d=\"M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z\"/><circle cx=\"100\" cy=\"80\" r=\"9.5\"/><circle cx=\"100\" cy=\"112\" r=\"7\"/><path d=\"M88.5 81.4 L86.0 103.5 L94.0 104.5 L97.5 82.6Z\"/><circle cx=\"93\" cy=\"82\" r=\"4.5\"/><circle cx=\"90\" cy=\"104\" r=\"4\"/><path d=\"M86.0 103.8 L85.5 125.8 L92.5 126.2 L94.0 104.2Z\"/><circle cx=\"90\" cy=\"104\" r=\"4\"/><circle cx=\"89\" cy=\"126\" r=\"3.5\"/><path d=\"M108.5 85.3 L134.3 75.8 L131.7 68.2 L105.5 76.7Z\"/><circle cx=\"107\" cy=\"81\" r=\"4.5\"/><circle cx=\"133\" cy=\"72\" r=\"4\"/><path d=\"M136.6 70.4 L127.2 50.6 L120.8 53.4 L129.4 73.6Z\"/><circle cx=\"133\" cy=\"72\" r=\"4\"/><circle cx=\"124\" cy=\"52\" r=\"3.5\"/><path d=\"M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z\"/><circle cx=\"95\" cy=\"113\" r=\"6\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><path d=\"M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><circle cx=\"94\" cy=\"161\" r=\"4\"/><path d=\"M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z\"/><circle cx=\"105\" cy=\"113\" r=\"6\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><path d=\"M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><circle cx=\"106\" cy=\"161\" r=\"4\"/>","c-overhead-side-bend":"<path d=\"M111.0,72.4c0.8,0.4 1.7,0.8 2.4,1.4l3.0,-8.4c4.5,-1.8 7.7,-6.2 7.7,-11.4c0,-2.1 -0.5,-4.1 -1.4,-5.8l0.9,-2.5c0.1,-0.3 0.3,-0.7 0.5,-1.0l8.5,-12.6c1.1,-1.7 3.5,-2.2 5.2,-1.1c1.7,1.1 2.3,3.4 1.3,5.2l-7.2,12.8l-10.5,33.2c-0.5,1.7 -2.0,3.1 -3.8,3.5c-0.2,0.0 -0.5,0.0 -0.7,0.1c-2.7,5.2 -8.6,13.7 -12.1,21.7c0.1,0.2 0.2,0.5 0.3,0.7l7.8,24.2c0.0,0.2 0.1,0.4 0.1,0.7l4.4,21.8l6.7,2.6c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.1,-2.5c-0.6,-0.1 -1.2,-0.5 -1.7,-1.0c-0.4,-0.4 -0.8,-1.0 -1.0,-1.7l-7.0,-23.4l-8.4,-21.4l-5.6,21.0c-0.0,0.0 -0.0,0.1 -0.0,0.1l-7.0,23.6c-0.2,0.6 -0.5,1.2 -1.0,1.7c-0.4,0.4 -1.0,0.8 -1.7,1.0l-9.1,2.5c-1.8,0.5 -3.7,-0.5 -4.3,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.4l6.7,-2.6l4.4,-22.0c0.0,-0.0 0.0,-0.0 0.0,-0.1l5.8,-28.0c0.4,-2.1 2.0,-3.8 4.1,-4.5c0.0,-0.0 0.1,-0.0 0.1,-0.0c3.7,-7.9 6.1,-17.9 8.3,-23.4c-0.6,-0.8 -1.0,-1.9 -1.1,-3.0l-0.6,-30.1c-0.0,-0.4 -0.0,-0.9 0.0,-1.3c0.3,-1.6 1.4,-2.9 3.0,-3.4l25.1,-8.4c2.0,-0.6 4.1,0.3 4.9,2.3c0.7,2 -0.2,4.2 -2.2,4.9l-11.4,4.4c-0.9,-0.2 -1.9,-0.3 -2.9,-0.3c-6.7,0 -12.3,5.5 -12.3,12.3c0,4.5 2.5,8.5 6.2,10.7l0.4,6.5c1.5,0.1 3.2,0.5 4.7,1.2z\"/><circle cx=\"112\" cy=\"54\" r=\"10.5\"/>","c-overhead-triceps-stretch":"<path d=\"M91.1,77.4c0.1,-2.4 1.3,-4.3 2.9,-5.5l5.1,-9.8c3.0,-2.2 5.0,-5.7 5.1,-9.8l2.7,-5.2c0.8,-1.6 2.5,-2.5 4.2,-2.4c0.1,-0.0 0.3,-0.1 0.5,-0.2c2.0,-0.6 4.1,0.5 4.8,2.5l7.5,22.6c0.0,0.1 0.1,0.4 0.1,0.6c0.1,0.4 0.1,0.9 0.0,1.4c-0.0,0.9 -0.4,1.9 -1.1,2.6c-0.6,0.7 -1.5,1.2 -2.4,1.3l-12.3,3.2c-0.3,4.8 -2.9,15.4 -2.4,23.8c0.0,0.8 0.0,1.6 -0.0,2.3l8.0,25.5c0.1,0.4 0.2,0.9 0.2,1.4l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.0,-24.2l-4.9,-13.0l-2.8,12.6l-3.1,24.6c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0,-0.0 0,-0.0 0,-0.0c0.0,-0.2 0.0,-0.4 0.0,-0.6l4.3,-26.4c-0.1,-0.9 -0.1,-2.0 0.1,-3.2c1.5,-8.3 0.3,-19.2 0.7,-24.0zM114.3,67.4l-2.6,-9.3l-5.0,10.8z\"/><circle cx=\"92\" cy=\"52\" r=\"10.5\"/>","c-pigeon-stretch":"<path d=\"M94.5,72.6c6.2,1.7 9.1,2.9 10.6,4.3c1.7,1.6 5.2,15.2 6.6,25.8l0.8,6.1h-3.8c-2.4,0 -3.8,0.4 -3.8,1.3c0,0.9 3.7,1.7 13.0,2.8c14.1,1.7 16.9,2.9 16.9,7.8c0,4.0 -3.0,6.0 -10.6,7.0c-9.9,1.2 -11.0,1.1 -13.2,-1.2c-2.2,-2.3 -1.3,-2.3 -55.9,0.0c-24,1.0 -26.1,0.8 -26.1,-3.4c0,-3 1.9,-4.0 9,-4.9c8.1,-1.0 29.2,-4.3 39.2,-6.1l8.7,-1.5v-6.2c0,-15.5 2.4,-29.7 5.4,-31.7zM29.5,135c0,-1.3 1.1,-2.5 2.5,-2.5h136c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-136c-1.3,0 -2.5,-1.1 -2.5,-2.5z\"/><circle cx=\"98.5\" cy=\"59.5\" r=\"10.5\"/>","c-puppy-pose":"<path d=\"M82.2,128.6c-1.8,1.1 -3.7,1.4 -5.5,1.1l-4.9,2.4l-8.1,9.4c-0.7,0.9 -1.7,1.5 -2.9,1.7l-19.8,3.0l100.1,0l-10.5,-1.4c-0.0,-0.0 -0.1,-0.0 -0.2,-0.0l-24.9,-4.8c-2.5,-0.3 -4.4,-2.5 -4.4,-5.1l0.0,-19.7c-7.4,4.8 -14.3,10.7 -18.6,13.4zM34.2,143.8c-1.9,0.1 -3.6,-1.2 -4.0,-3.1c-0.4,-2.0 0.8,-4.0 2.9,-4.5l12.0,-2.7c1.4,5.1 6.2,8.8 11.8,8.8c6.7,0 12.3,-5.5 12.3,-12.3c0,-2.7 -0.9,-5.3 -2.4,-7.4l2.5,-3.3c0.3,-2 1.4,-3.8 3.4,-5.1c5.5,-3.5 17.7,-9.1 26.4,-15.9c1.0,-0.9 2.0,-1.5 3.0,-1.8c1.2,-0.6 2.8,-0.8 4.2,-0.4c1.7,0.4 3.1,1.6 3.9,3.2c0.2,0.2 0.3,0.4 0.5,0.7c0.1,0.2 0.3,0.5 0.4,0.7c0.9,1.1 1.5,2.6 1.4,4.2l-0.1,2.6l5.5,21.7l22.0,8.1c0,0 0,0 0,0l9.7,3.4c1.8,0.6 2.8,2.5 2.2,4.4c-0.1,0.5 -0.4,1.0 -0.8,1.4h6.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-133c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h11.2c-1.0,-0.5 -1.8,-1.4 -2.0,-2.6zM143.4,146.3c-0.1,0.0 -0.3,0.1 -0.5,0.2h1.3z\"/><circle cx=\"57\" cy=\"130\" r=\"10.5\"/>","c-standing-quad-stretch":"<path d=\"M95,67.2c-1.4,0.7 -5.2,5.8 -8.8,11.7c-10.1,16.8 -15.0,23.2 -16.6,21.9c-1.9,-1.6 -5.8,-0.7 -6.2,1.3c-0.1,0.9 0.9,3.2 2.5,5.0c1.6,1.8 4.6,8.0 6.8,14.0c4.4,12.1 7.1,15.6 11.9,15.6c3.9,0 7.2,-3.0 11.7,-10.9l3.2,-5.6l1.2,19.9c1.0,16.9 1.4,20.1 2.9,21.2c2.2,1.6 3.5,1.6 5.7,0c2.4,-1.8 5.6,-52.6 3.6,-58.5c-1.0,-3.2 -0.9,-4.7 0.5,-10.2c0.9,-3.5 1.8,-6.5 2.0,-6.7c0.1,-0.1 1.9,0.1 3.9,0.8c5.2,1.7 9.6,0.5 14.9,-4.1c4.9,-4.3 5.6,-7.1 2.2,-9.2c-1.4,-0.8 -2.8,-0.5 -6.7,1.6c-2.7,1.5 -5.1,2.7 -5.4,2.7c-0.2,0 -3.0,-2.1 -6.2,-4.8c-3.2,-2.6 -7.1,-5.1 -8.8,-5.6c-5.8,-1.4 -11.9,-1.6 -14.4,-0.3M85.7,97.6l-8.7,10.6l3.2,5.8c1.7,3.2 3.4,5.8 3.7,5.8c0.2,0.0 2.2,-3.6 4.3,-8c2.1,-4.4 4.9,-8.9 6.3,-9.9c2.4,-1.9 2.4,-2.0 1.2,-8.4c-0.6,-3.5 -1.3,-6.5 -1.3,-6.5c-0.0,0 -4.0,4.7 -8.8,10.6\"/><circle cx=\"105\" cy=\"51.5\" r=\"10.5\"/>","c-upper-back-hug":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.3,-1.0 3.0,-1.3 4.6,-0.8c1.7,0.5 3.1,1.9 3.5,3.8c0.2,1.1 0.1,2.2 -0.3,3.2l4.2,16.5c0.4,1.4 0.1,3.1 -1.0,4.3c-1.6,1.7 -4.4,1.9 -6.2,0.2l-10,-8.9l-1.2,1.0l9.8,8.8c-0.0,0.7 -0.0,1.4 -0.0,2.0c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-0.6 0.0,-1.3 -0.0,-2.0l3.6,-3.2c1.1,-1.0 1.8,-2.4 2.0,-3.9l-7.0,6.2c-1.8,1.6 -4.6,1.5 -6.2,-0.2c-1.1,-1.2 -1.4,-2.9 -1.0,-4.3l4.5,-17.6c0.5,-2.0 2.5,-3.3 4.6,-2.8c2.0,0.4 3.3,2.4 2.9,4.5l-0.7,4.0l1.9,-1.9l0.3,-1.8c0.5,-2.9 -1.3,-5.7 -4.2,-6.3c-2.1,-0.4 -4.2,0.3 -5.5,2.0c0.4,-1.7 1.7,-3.0 3.5,-3.5c1.6,-0.4 3.3,-0.1 4.6,0.8c1.6,-0.6 3.4,-0.9 5.2,-0.9z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","c-wall-pec-stretch":"<path d=\"M107.1,69.5c0.1,0.0 0.2,0.1 0.3,0.2c1.6,0.3 2.9,1.4 3.6,2.9l8.8,19.4c0.1,0.3 0.2,0.6 0.3,1c0.1,0.5 0.1,1.2 0.0,1.7l-1.5,9.8c-0.3,2.0 -2.1,3.4 -4.2,3.2c-2.0,-0.2 -3.5,-1.9 -3.5,-4.0l0.3,-8.8l-3.9,-7.4c-3.1,5.3 -6.9,11.8 -9.2,18.0c-0.0,0.1 -0.1,0.3 -0.1,0.4l9.6,23.8c0.2,0.6 0.3,1.3 0.3,2.0l0.7,22.1l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.6l-3.2,-27.2c-0.1,-0.9 0.0,-1.9 0.3,-2.8c0.2,-1.0 0.6,-2.1 1.4,-3.2c3.8,-6.3 6.8,-14.4 9.2,-20.4l-13.5,0.0c-0.0,0 -0.0,0 -0.0,0c-0.0,0 -0.0,0 -0.1,0l-23.9,-0.6c-0.1,0 -0.2,-0.0 -0.4,-0.0v73.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v34.1c0.1,-0.0 0.2,-0.0 0.4,-0.0l23.9,-0.6l23.3,-1.3c1.3,-0.0 2.6,0.3 3.6,1.2c0.1,0.0 0.2,0.1 0.3,0.1zM96.1,131.6c0,0.0 0,0.0 0,0.0c0.0,0.3 0,0.7 -0.0,1.0l-2.7,21.5l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3.0,-24.0l-1.8,-4.0z\"/><circle cx=\"107\" cy=\"51\" r=\"10.5\"/>","c-wrist-flexor-stretch":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.2,-1.0 2.9,-1.3 4.6,-0.9l15.8,4.4l9.6,0.2l1.4,-0.4c1.3,-0.4 2.7,-0.1 3.7,0.6l1.5,0.0l1.4,-8.6c0.3,-1.9 2.2,-3.2 4.1,-2.9c1.9,0.3 3.3,2.1 3.0,4.1l-1.7,10.6c0.0,0.2 0.0,0.4 0.0,0.7c0,2.1 -1.6,3.8 -3.7,3.9l-9.6,0.2l-22.6,8.9c-1.3,0.5 -2.9,0.5 -4.2,-0.3l-15.8,-10c0.4,1.4 1.4,2.7 2.7,3.6l12.0,7.6c0.4,0.3 0.9,0.5 1.4,0.7c-0.2,2.5 -0.4,5.1 -0.3,7.6c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.5 -2.0,-21.7l-0.4,-0.2c-1.5,-1 -2.5,-2.7 -2.3,-4.6c0.1,-1.8 1.2,-3.5 2.9,-4.3c1.6,-0.8 3.6,-0.6 5.2,0.4l0.2,0.1c1.6,-0.6 3.4,-0.9 5.1,-0.9zM102.7,73.6c-1.3,-0.9 -2.8,-1.3 -4.4,-1.1l5.5,3.9c-0.1,-0.2 -0.2,-0.5 -0.3,-0.8c-0.1,-0.5 -0.2,-1.0 -0.2,-1.5zM111.7,81.9l3.7,-1.3l-7.8,-1.5z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-90-90-hip-switch":"<path d=\"M104.3,111.2c1.7,0.5 3.3,1.3 4.7,2.3c0.2,-0.1 0.5,-0.1 0.8,-0.2c1.8,-0.4 3.7,0.2 5,1.6l12.4,14.0c0.0,0.0 0.1,0.1 0.2,0.2c0.1,0.1 0.2,0.2 0.2,0.4l11.4,19.3c1.0,1.8 0.5,4.1 -1.2,5.3c-1.7,1.1 -4.1,0.6 -5.3,-1.1l-1.0,-1.5l-8.5,10.8c-0.3,0.4 -0.7,0.7 -1.1,0.9h21.9c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-96c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h57.7c-0.1,-0.2 -0.2,-0.5 -0.2,-0.8c-0.3,-1.9 0.8,-3.7 2.7,-4.1l9.1,-2.0l1.6,-2.8l-20.1,0.7c-1.3,0.0 -2.7,-0.3 -3.8,-1.1c-0.9,-0.0 -1.8,-0.1 -2.7,-0.4c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-0.2,0.0 -0.5,0.0 -0.7,0.0l-11.3,-0.6l-0.8,3.8c-0.4,2.0 -2.4,3.3 -4.5,2.9c-2.0,-0.3 -3.4,-2.3 -3.1,-4.4l0.4,-2.8l-0.9,-0.0l-0.6,6.7c-0.0,0.4 -0.1,0.8 -0.2,1.2c-0.5,1.3 -1.8,2.3 -3.2,2.5l-13.0,1.5c-1.9,0.2 -3.6,-1.1 -3.9,-3.0c-0.2,-1.9 0.9,-3.7 2.8,-4.0l9.2,-1.7l-0.7,-8.2c-0.1,-1.9 0.7,-3.8 2.4,-4.9c0.8,-0.5 1.8,-0.8 2.8,-0.7l7.2,-0.0l1.2,-7.4c0.1,-0.9 0.5,-1.7 1.2,-2.4l17.3,-19.6c1.2,-1.4 3.1,-2.0 4.9,-1.6c1.2,0.2 2.3,1.0 3.1,2.0c1.7,-0.1 3.5,0.0 5.2,0.5zM104.3,142.4l21.4,0.3l-5.2,-7.8l-9.3,-9.2c-1.8,4.5 -4.8,10.7 -6.8,16.7zM87.1,139.6c1.2,-4.3 2.1,-9.1 2.7,-13.4l-8.8,9.0l-0.9,4.4z\"/><circle cx=\"106\" cy=\"93\" r=\"10.5\"/>","w-ankle-rocks":"<path d=\"M91,97.1c1.2,-2.1 3.2,-3.3 5.3,-3.6c0.6,-0.2 1.2,-0.4 1.9,-0.4c1.4,-0.0 2.8,0.5 3.9,1.5c0.1,0.0 0.2,0.1 0.3,0.2c0.1,0.0 0.2,0.1 0.3,0.2c0.8,0.2 1.6,0.7 2.2,1.3l14.0,14.5c0.0,0.0 0.1,0.1 0.1,0.1l6.5,7.3c1.3,1.5 1.3,3.8 -0.1,5.3c-1.4,1.4 -3.8,1.5 -5.3,0.1l-0.2,-0.1c0.0,0.6 -0.0,1.4 -0.3,2.0l-7.4,20.2l6.3,1.4c1.8,0.4 3.0,2.1 2.7,4.0h16.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-104c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l1.4,0c-0.3,-0.4 -0.6,-0.9 -0.8,-1.4c-0.5,-1.8 0.4,-3.8 2.2,-4.4l9.7,-3.4c0.1,-0.0 0.2,-0.0 0.3,-0.1l21.6,-5.5l12.5,-21.0c0.3,-1 0.8,-2.0 1.6,-3c3.8,-4.5 6.5,-12.6 8.1,-15.3zM103.0,147.9l5.3,-19.5l-19.7,-2.5c-0.0,0 -0.0,-0.0 -0.1,-0.0l-12.2,18c-0.2,0.3 -0.4,0.6 -0.7,0.8c-0.8,0.8 -1.8,1.3 -2.9,1.4l-23.8,3.8l-6.0,1.5l61.0,0c-0.7,-0.9 -1.0,-2.2 -0.7,-3.5zM98.8,115.5l6.6,1.2c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1l-3.5,-5.0c-0.9,1.2 -1.9,2.6 -2.9,4.0z\"/><circle cx=\"105\" cy=\"77\" r=\"10.5\"/>","w-band-dislocate":"<path d=\"M52 40Q100.0 28 148 40\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\"/><path d=\"M95.3 77.0 L77.0 57.3 L71.0 62.7 L88.7 83.0Z\"/><circle cx=\"92\" cy=\"80\" r=\"4.5\"/><circle cx=\"74\" cy=\"60\" r=\"4\"/><path d=\"M76.9 57.2 L58.5 38.6 L53.5 43.4 L71.1 62.8Z\"/><circle cx=\"74\" cy=\"60\" r=\"4\"/><circle cx=\"56\" cy=\"41\" r=\"3.5\"/><path d=\"M111.3 83.0 L129.0 62.7 L123.0 57.3 L104.7 77.0Z\"/><circle cx=\"108\" cy=\"80\" r=\"4.5\"/><circle cx=\"126\" cy=\"60\" r=\"4\"/><path d=\"M128.9 62.8 L146.5 43.4 L141.5 38.6 L123.1 57.2Z\"/><circle cx=\"126\" cy=\"60\" r=\"4\"/><circle cx=\"144\" cy=\"41\" r=\"3.5\"/><circle cx=\"100\" cy=\"58\" r=\"10.5\"/><path d=\"M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z\"/><circle cx=\"100\" cy=\"80\" r=\"9.5\"/><circle cx=\"100\" cy=\"112\" r=\"7\"/><path d=\"M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z\"/><circle cx=\"95\" cy=\"113\" r=\"6\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><path d=\"M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><circle cx=\"94\" cy=\"161\" r=\"4\"/><path d=\"M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z\"/><circle cx=\"105\" cy=\"113\" r=\"6\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><path d=\"M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><circle cx=\"106\" cy=\"161\" r=\"4\"/><path d=\"M70 166L130 166\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/>","w-band-pull-apart":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.2,-0.9 2.7,-1.3 4.2,-1l21.1,4.5l21.6,1.5c2.1,0.1 3.7,1.9 3.6,4.0c-0.0,2.0 -1.8,3.7 -3.8,3.7v1.1c-14.4,6.6 -28.8,10.5 -43.2,11.6c-0.1,1.6 -0.1,3.1 -0.1,4.7c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-1.5 -0.0,-3.1 -0.1,-4.7c-14.4,-1.1 -28.8,-5.0 -43.2,-11.6l0,-1.1c-2.0,0 -3.8,-1.6 -3.8,-3.7c-0.1,-2.1 1.5,-3.9 3.6,-4.0l21.6,-1.5l21.1,-4.5c1.5,-0.3 3.0,0.0 4.2,1c1.6,-0.6 3.4,-0.9 5.2,-0.9zM130.0,82.5c-0.1,0 -0.3,-0.0 -0.4,-0.0c-0.1,-0.0 -0.2,-0.0 -0.3,-0.0l-18.5,-2.8c-0.3,3.2 -1.0,7.5 -1.5,12.0c12.1,-0.9 24.2,-3.9 36.4,-8.8zM89.3,79.5l-18.5,2.8c-0.1,0.0 -0.2,0.0 -0.3,0.0c-0.1,0.0 -0.3,0.0 -0.4,0.0l-15.5,0.2c12.1,4.9 24.2,7.8 36.4,8.8c-0.4,-4.5 -1.2,-8.8 -1.5,-12.0z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-bodyweight-squat":"<path d=\"M106.2,73.1c1.7,0.4 3.4,1.2 4.7,2.2c1.2,-0.5 2.6,-0.5 3.9,-0.0l13.5,5.4l9.7,3.5c1.9,0.7 3,2.8 2.4,4.7c-0.5,1.9 -2.6,3.1 -4.6,2.6l-10.1,-2.4c-0.0,-0.0 -0.1,-0.0 -0.2,-0.0l-11.6,-3.5c-2.0,6.3 -6.2,15.9 -8.8,25.3l23.4,-0.3c1.5,-0.1 3.1,0.5 4.2,1.7c1.2,1.4 1.6,3.4 1.0,5.2l-8.8,25.0l9.3,3.9c1.7,0.7 2.6,2.8 1.9,4.6c-0.7,1.8 -2.7,2.7 -4.5,2.1l-12.9,-4.5c-0.0,-0.0 -0.0,-0.0 -0.0,-0.0c-1.6,-0.5 -2.7,-2 -2.8,-3.6c-0.0,-0.4 0.0,-0.9 0.1,-1.4l5.9,-22.1l-22.0,1.5c-1.4,0.1 -2.7,-0.3 -3.8,-1.0c-0.9,0.0 -1.8,-0.1 -2.7,-0.3c-0.8,-0.2 -1.7,-0.5 -2.5,-1.0l-18.8,1.8l3.8,21.6c0.0,0.0 0.0,0.1 0.0,0.2c0.2,1.9 -0.9,3.7 -2.7,4.3l-10.9,4.4c-1.7,0.7 -3.8,-0.0 -4.6,-1.8c-0.8,-1.7 -0.0,-3.8 1.6,-4.7l7.8,-3.9l-6.2,-23.3c-0.0,-0.2 -0.1,-0.5 -0.1,-0.8c-0.3,-2.7 1.5,-5.3 4.3,-5.8l22.7,-3.7c2.0,-7.3 3.2,-15.6 4.2,-22.3l-4.2,3.6c-0.2,0.2 -0.5,0.4 -0.9,0.6l-6.1,3.4c-1.7,0.9 -4.0,0.4 -5.1,-1.2c-1.1,-1.6 -0.7,-3.9 0.8,-5.2l5.4,-4.3l11.2,-11.4c1.3,-1.3 3.2,-1.8 5.1,-1.3c1.1,0.3 2.0,0.9 2.7,1.8c1.7,-0.2 3.5,-0.0 5.2,0.3z\"/><circle cx=\"110\" cy=\"55\" r=\"10.5\"/>","w-cat-cow":"<path d=\"M128.7,85.6c2.7,0.8 4.9,2.5 6.3,4.5c1.4,1.0 2.2,2.8 2.0,4.6l-0.0,0.8c0,0.0 0.0,0.1 0.0,0.1c0,0.1 0,0.2 0,0.3l9.1,21.9c0.1,0.2 0.1,0.4 0.2,0.6c0.1,0.4 0.1,0.8 0.1,1.3l0.4,22.8c0.0,0.9 -0.3,1.8 -0.9,2.5h14.0c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-125c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l24.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.7,-4.3l21.4,-11.4l-0.6,-23.8c-0.0,-0.1 -0.0,-0.3 -0.0,-0.5l-0.0,-1.3c0,-0.0 0,-0.0 0,-0.1c0,-0.0 0,-0.0 0,-0.1l-0.0,-1.5c-0.0,-2.1 1.0,-4.2 2.9,-5.3c0.0,-0.0 0.1,-0.0 0.2,-0.1c1.3,-1.3 3.2,-2.2 5.6,-2.6c10.9,-4.0 24.2,-4.9 30.9,-1.7zM139.1,143.2l-1.5,-22.1l-2.6,-5.4l-0.4,4.5l-0.5,22.8c-0.0,0.9 -0.3,1.7 -0.8,2.4h7c-0.5,-0.6 -0.8,-1.3 -0.9,-2.2zM126.1,143.1l-0.6,-22.9c0,-0.0 0,-0.0 0,-0.0c0,-0.1 0,-0.3 0.0,-0.4l0.9,-17.7c-6.2,-2.2 -15.6,-3.7 -24.2,-0.7l7.7,23.2c0.8,2.6 -0.4,5.5 -3.0,6.5l-25.0,11.7c-0.0,0.0 -0.1,0.0 -0.1,0.0l-6.3,2.7h51.7c-0.5,-0.6 -0.8,-1.4 -0.8,-2.4zM68.7,144.6c-0.2,-0.5 -0.4,-1.1 -0.3,-1.7l-7.2,2.5c-0.1,0.0 -0.2,0.0 -0.3,0.1h8.5c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8z\"/><circle cx=\"151\" cy=\"91\" r=\"10.5\"/>","w-cossack-squat":"<path d=\"M92.3,84.1c1.7,0.4 3.3,1.3 4.7,2.3c1.4,-0.6 3.0,-0.5 4.4,0.2l8.8,4.8l14.0,1.5c2.0,0.2 3.6,2.0 3.4,4.1c-0.1,2.0 -1.9,3.7 -4,3.6l-14.8,-0.4c-0.5,0 -1.1,-0.1 -1.7,-0.3l-7.4,-3.0c-1.9,5.3 -5.9,13.5 -8.0,21.1l21.7,12.1l24.1,12.8l9.5,3.3c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.0,-2.5c-0.1,-0.0 -0.2,-0.0 -0.4,-0.1c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1l-25.3,-10.8c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1l-24.7,-11.9c-0.3,-0.1 -0.6,-0.3 -0.9,-0.5c-0.9,-0.0 -1.8,-0.1 -2.7,-0.3c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-0.2,0.0 -0.4,0.0 -0.6,0.0l-12.5,-0.3l-2.5,21.9c-0.0,0.1 -0.0,0.3 -0.0,0.5c-0.1,0.5 -0.3,1.0 -0.6,1.4c-0.5,0.8 -1.4,1.3 -2.3,1.6l-11.9,3.5c-1.8,0.5 -3.8,-0.4 -4.4,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.5l9.3,-3.4l0.7,-24.0c0,0 0,-0.0 0,-0.0c-0.0,-2.4 1.6,-4.5 3.9,-5.1c0.3,-0.1 0.7,-0.1 1.1,-0.1l15.2,-0.9c1.5,-5.2 2.4,-11.2 3.1,-16.2l-3.2,2.8c-0.9,0.8 -2.1,1.1 -3.3,1.0l-13.7,-0.5c-2.0,-0.0 -3.7,-1.8 -3.7,-3.9c0,-2.0 1.6,-3.8 3.7,-3.9l12.1,-0.5l9.2,-9.4c1.3,-1.3 3.2,-1.8 5.1,-1.3c1.1,0.3 2.1,1.0 2.7,1.9c1.7,-0.1 3.5,-0.0 5.2,0.4z\"/><circle cx=\"92\" cy=\"67\" r=\"10.5\"/>","w-cross-body-arm-swing":"<path d=\"M99.1,69.0c-0.1,0.0 -0.2,0.1 -0.3,0.2l6.8,0.3c0.2,-0.1 0.4,-0.2 0.6,-0.3c1.7,-0.7 3.7,-0.5 5.2,0.6l0.1,0.0l9.6,0.5c0.1,0.0 0.1,0.0 0.2,0.0l24.8,2.5c2.1,0.2 3.6,2.0 3.4,4.1c-0.1,2.1 -1.9,3.7 -4.1,3.5l-21.3,-1.1l5.0,3.8l23.5,0.5c2.1,0.0 3.8,1.7 3.8,3.9c0,2.1 -1.6,3.8 -3.8,3.9l-24.9,0.6c-0.0,0 -0.1,0 -0.2,0c-0.8,-0.0 -1.6,-0.2 -2.3,-0.7l-15.0,-10.1c-0.6,5.2 -1.8,12.4 -1.7,18.8c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.6 -2.0,-21.8c-0.9,-0.4 -1.6,-1.2 -2.1,-2.1c-0.8,-1.6 -0.8,-3.6 0.1,-5.2c1,-1.5 2.7,-2.4 4.6,-2.3l5.8,0.3c0.4,-0.0 0.9,-0.1 1.4,-0.1zM98.4,79.2c1.1,1.0 2.6,1.6 4.2,1.6l6.8,0.0l-2.4,-1.6z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-dead-hang":"<path d=\"M50 30L150 30\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M96.2 78.4 L86.7 54.6 L79.3 57.4 L87.8 81.6Z\"/><circle cx=\"92\" cy=\"80\" r=\"4.5\"/><circle cx=\"83\" cy=\"56\" r=\"4\"/><path d=\"M86.7 54.5 L77.3 31.7 L70.7 34.3 L79.3 57.5Z\"/><circle cx=\"83\" cy=\"56\" r=\"4\"/><circle cx=\"74\" cy=\"33\" r=\"3.5\"/><path d=\"M112.2 81.6 L120.7 57.4 L113.3 54.6 L103.8 78.4Z\"/><circle cx=\"108\" cy=\"80\" r=\"4.5\"/><circle cx=\"117\" cy=\"56\" r=\"4\"/><path d=\"M120.7 57.5 L129.3 34.3 L122.7 31.7 L113.3 54.5Z\"/><circle cx=\"117\" cy=\"56\" r=\"4\"/><circle cx=\"126\" cy=\"33\" r=\"3.5\"/><circle cx=\"100\" cy=\"58\" r=\"10.5\"/><path d=\"M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z\"/><circle cx=\"100\" cy=\"80\" r=\"9.5\"/><circle cx=\"100\" cy=\"112\" r=\"7\"/><path d=\"M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z\"/><circle cx=\"95\" cy=\"113\" r=\"6\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><path d=\"M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z\"/><circle cx=\"94.5\" cy=\"137\" r=\"5\"/><circle cx=\"94\" cy=\"161\" r=\"4\"/><path d=\"M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z\"/><circle cx=\"105\" cy=\"113\" r=\"6\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><path d=\"M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z\"/><circle cx=\"105.5\" cy=\"137\" r=\"5\"/><circle cx=\"106\" cy=\"161\" r=\"4\"/>","w-face-pull-light":"<path d=\"M79.1,76.4c0.1,-2.5 1.3,-4.4 3.1,-5.6c0.6,-0.8 1.4,-1.4 2.4,-1.7l14.7,-4.8l-5.1,-2.6c-0.7,-0.3 -1.3,-0.9 -1.6,-1.6c1.6,-1.5 2.7,-3.5 3.3,-5.7c0.5,-0.0 1.0,0.0 1.6,0.3l0.4,0.1c1.2,-1.6 3.5,-1.9 5.2,-0.8l1.6,1.1l42.5,-5.1c0.5,-1.5 1.9,-2.6 3.6,-2.6c2.1,0 3.8,1.7 3.8,3.8c0,1.1 -0.5,2.1 -1.3,2.8l0,97.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5l0,-97.1c-0.2,-0.2 -0.5,-0.5 -0.7,-0.8l-38.8,4.6l9.4,6.4c1.0,0.6 1.8,1.6 2.1,2.8c0.5,2.3 -0.9,4.7 -3.2,5.3l-20.6,5.3c-0.3,5.1 -2.9,16.0 -2.5,24.8c0.0,0.5 0.0,1.1 0.0,1.6l13.5,25.3c0.3,0.7 0.6,1.4 0.6,2.3l0.7,22.3l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.2l-7.2,-26.1c-0.1,-0.4 -0.2,-0.9 -0.2,-1.4c-0.2,-1.0 -0.2,-2.2 0.1,-3.5c1.5,-8.7 0.3,-20 0.7,-25.0zM96.0,130.9c0.0,0.0 0.0,0.0 0.0,0.1c0.1,0.5 0.1,1.0 0.0,1.6l-2.7,21.7l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3,-23.7l-2,-3.3z\"/><circle cx=\"84\" cy=\"51\" r=\"10.5\"/>","w-glute-bridge":"<path d=\"M24 159L176 159\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"40\" cy=\"145\" r=\"10.5\"/><path d=\"M64.4 155.3 L104.6 129.0 L97.4 117.0 L55.6 140.7Z\"/><circle cx=\"60\" cy=\"148\" r=\"8.5\"/><circle cx=\"101\" cy=\"123\" r=\"7\"/><path d=\"M104.2 128.1 L130.7 110.2 L125.3 101.8 L97.8 117.9Z\"/><circle cx=\"101\" cy=\"123\" r=\"6\"/><circle cx=\"128\" cy=\"106\" r=\"5\"/><path d=\"M123.0 106.2 L126.0 148.2 L134.0 147.8 L133.0 105.8Z\"/><circle cx=\"128\" cy=\"106\" r=\"5\"/><circle cx=\"130\" cy=\"148\" r=\"4\"/><path d=\"M128.0 155.5 L142.0 155.5 L142.0 148.5 L128.0 148.5Z\"/><circle cx=\"128\" cy=\"152\" r=\"3.5\"/><circle cx=\"142\" cy=\"152\" r=\"3.5\"/><path d=\"M63.9 151.5 L97.9 152.0 L98.1 146.0 L64.1 144.5Z\"/><circle cx=\"64\" cy=\"148\" r=\"3.5\"/><circle cx=\"98\" cy=\"149\" r=\"3\"/>","w-hip-circles":"<path d=\"M100,69c1.8,0 3.5,0.3 5.1,0.9c0.9,-0.7 2.1,-1.1 3.3,-1.1c1.8,0.0 3.5,1.1 4.4,2.7l9.9,19.2c0.0,0.1 0.1,0.2 0.1,0.3c0.8,1.8 0.3,3.9 -1.1,5.2l-10.1,10.3c-0.2,0.2 -0.4,0.3 -0.6,0.5l3.0,24.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.0,-24.0c-0.2,-0.1 -0.4,-0.3 -0.6,-0.5l-10.1,-10.3c-1.4,-1.2 -2,-3.4 -1.1,-5.2c0.0,-0.1 0.1,-0.2 0.1,-0.3l9.9,-19.2c0.8,-1.6 2.5,-2.7 4.4,-2.7c1.2,-0.0 2.4,0.3 3.3,1.1c1.6,-0.6 3.3,-0.9 5.1,-0.9zM86.5,92.5l4.8,5.7c-0.1,-3.9 -0.6,-8.2 -1.1,-11.9zM113.5,92.5l-3.7,-6.1c-0.5,3.7 -1.0,7.9 -1.1,11.9zM122.3,99.4c0.4,-0.7 1.4,-1.0 2.1,-0.6l1.8,1.0c0.0,0.0 0.1,0.0 0.2,0.1l1.4,1.1c0.0,0.0 0.0,0.0 0.0,0.0c0.0,0.0 0.1,0.1 0.1,0.1l1,1.1c0.1,0.1 0.1,0.2 0.2,0.3l0.6,1.1c0.0,0.1 0.1,0.3 0.1,0.5l0.2,1.2c0.0,0.0 0.0,0.1 0.0,0.2c0,0.0 0,0.1 -0.0,0.2l-0.2,1.2c-0.0,0.1 -0.1,0.3 -0.1,0.5l-0.6,1.1c-0.0,0.1 -0.1,0.2 -0.2,0.3l-0.9,1.0l1.2,2.1l-4.1,-0.0l-0.8,0.4c-0.7,0.4 -1.6,0.1 -2.1,-0.5l-0.2,0l0.1,-0.2c-0.3,-0.7 -0.0,-1.6 0.6,-2.0l0.8,-0.4l2.0,-3.5l0.7,1.3l0.1,-0.2l0.4,-0.8l0.1,-0.6l-0.1,-0.6l-0.4,-0.8l-0.8,-0.9l-1.2,-0.9l-1.7,-0.9c-0.7,-0.4 -1.0,-1.4 -0.6,-2.1zM77.6,112.5c-0.4,0.7 -1.4,1.0 -2.1,0.6l-1.8,-1.0c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1l-1.4,-1.1c-0.0,-0.0 -0.0,-0.0 -0.0,-0.0c-0.0,-0.0 -0.1,-0.1 -0.1,-0.1l-1,-1.1c-0.1,-0.1 -0.1,-0.2 -0.2,-0.3l-0.6,-1.1c-0.0,-0.1 -0.1,-0.3 -0.1,-0.5l-0.2,-1.2c-0.0,-0.0 -0.0,-0.1 -0.0,-0.2c0,-0.0 0,-0.1 0.0,-0.2l0.2,-1.2c0.0,-0.1 0.1,-0.3 0.1,-0.5l0.6,-1.1c0.0,-0.1 0.1,-0.2 0.2,-0.3l0.9,-1.0l-1.2,-2.1l4.1,0.0l0.8,-0.4c0.7,-0.4 1.6,-0.1 2.1,0.5l0.2,0l-0.1,0.2c0.3,0.7 0.0,1.6 -0.6,2.0l-0.8,0.4l-2.0,3.5l-0.7,-1.3l-0.1,0.2l-0.4,0.8l-0.1,0.6l0.1,0.6l0.4,0.8l0.8,0.9l1.2,0.9l1.7,0.9c0.7,0.4 1.0,1.4 0.6,2.1z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-incline-push-up":"<path d=\"M123.4,84.5c2.2,-1.1 4.5,-1.0 6.5,-0.1c1.6,0.2 3.1,1.3 3.9,2.8c0.1,0.3 0.3,0.7 0.3,1.1c0.0,0.1 0.1,0.2 0.2,0.4c0.0,0.1 0.1,0.2 0.1,0.4c1.1,1.3 1.5,3.1 1.0,4.7l-3.4,12.0l16.8,10.7c1.1,0.7 1.8,2 1.8,3.2h15.1c1.6,0 3,1.3 3,3c0,1.6 -1.3,3 -3,3h-2.5v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2v-18h-17.9v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2v-18h-2.5c-1.6,0 -3,-1.3 -3,-3c0,-0.8 0.3,-1.6 0.9,-2.2l-15.6,-12.1c-0.2,-0.2 -0.5,-0.4 -0.7,-0.6c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8c-4.3,1.9 -8.8,4.1 -12.8,6.5c-0.9,0.6 -1.7,1.0 -2.6,1.3l-21.3,16.1c-0.1,0.0 -0.2,0.1 -0.3,0.2l-24.5,15.9c-0.0,0.0 -0.1,0.1 -0.2,0.1c-0.2,0.1 -0.4,0.2 -0.7,0.3l-10.0,3.5c-1.8,0.6 -3.8,-0.2 -4.5,-2.0c-0.0,-0.1 -0.1,-0.3 -0.1,-0.5l-1.0,0.4c-1.7,0.7 -3.8,0.0 -4.7,-1.6c-0.8,-1.7 -0.2,-3.8 1.4,-4.7l9.5,-5.2l23.0,-17.7c0.0,-0.0 0.1,-0.1 0.2,-0.1l25.7,-18.1c0.1,-0.0 0.2,-0.1 0.3,-0.2c0.8,-0.7 1.8,-1.2 3.0,-1.6c10.6,-4.2 22.0,-12.0 28.2,-15.1zM28.5,155c0,-1.3 1.1,-2.5 2.5,-2.5h143c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-143c-1.3,0 -2.5,-1.1 -2.5,-2.5z\"/><circle cx=\"145\" cy=\"79\" r=\"10.5\"/>","w-jumping-jacks":"<path d=\"M100,69c1.79,0 3.58,0.33 5.17,0.95l19.47,-18.97l15.29,-19.4c1.31,-1.66 3.71,-1.97 5.4,-0.7c1.69,1.27 2.06,3.65 0.84,5.38l-14.51,20.35c-0.09,0.13 -0.2,0.26 -0.3,0.38c-0.02,0.03 -0.05,0.05 -0.07,0.08l-19.12,20.44c-0.42,0.44 -0.9,0.8 -1.43,1.07c-0.37,5.19 -2.22,14.16 -2.09,21.8c0.39,0.33 0.74,0.7 1.05,1.13l19.25,27.04l22.82,21.47l4.68,4.32c1.39,1.28 1.55,3.42 0.37,4.89c-1.18,1.48 -3.3,1.79 -4.86,0.71l-5.26,-3.63c-0.11,-0.07 -0.21,-0.15 -0.3,-0.23l-24.63,-20.03c-0.07,-0.06 -0.15,-0.12 -0.22,-0.18c-0.26,-0.23 -0.5,-0.49 -0.71,-0.77l-19.08,-24.28c-0.59,0.1 -1.19,0.16 -1.76,0.16c-0.57,0 -1.17,-0.05 -1.76,-0.16l-19.08,24.28c-0.21,0.28 -0.45,0.54 -0.71,0.77c-0.07,0.06 -0.14,0.12 -0.22,0.18l-24.63,20.03c-0.1,0.08 -0.2,0.16 -0.3,0.23l-5.26,3.63c-1.56,1.07 -3.68,0.76 -4.86,-0.71c-1.18,-1.48 -1.02,-3.61 0.37,-4.89l4.68,-4.32l22.82,-21.47l19.25,-27.04c0.3,-0.43 0.66,-0.8 1.05,-1.13c0.12,-7.64 -1.72,-16.61 -2.09,-21.8c-0.53,-0.27 -1.01,-0.63 -1.43,-1.07l-19.12,-20.44c-0.03,-0.03 -0.05,-0.05 -0.07,-0.08c-0.11,-0.12 -0.21,-0.25 -0.3,-0.38l-14.51,-20.35c-1.22,-1.72 -0.85,-4.11 0.84,-5.38c1.69,-1.27 4.08,-0.96 5.4,0.7l15.29,19.4l19.47,18.97c1.59,-0.62 3.38,-0.95 5.17,-0.95z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-leg-swing-front":"<path d=\"M102.3,69.0c1.7,0.1 3.5,0.5 5.1,1.2c1.0,-0.7 2.4,-1.0 3.7,-0.8c1.8,0.3 3.4,1.5 4.0,3.3l7.0,19.6c0.0,0.2 0.1,0.5 0.2,0.7c0.2,1.1 -0.0,2.4 -0.8,3.4l-6.4,8.6c-0.8,1.0 -2.1,1.6 -3.3,1.5l3.9,10.8l10.0,16.0l6.6,2.9c1.7,0.7 2.6,2.7 1.9,4.5c-0.6,1.8 -2.6,2.7 -4.4,2.1l-7.9,-2.5c-0.8,-0.2 -1.5,-0.6 -2.1,-1.4l-12.9,-16.2c-0.2,-0.3 -0.4,-0.7 -0.6,-1.0l-5.0,-10.4l-0.0,20.3c0,0.0 0,0.0 0,0.0c0,0.1 -0.0,0.2 -0.0,0.4l-2.1,24.9c-0.1,1.5 -1.1,2.8 -2.4,3.4l-8.0,3.5c-1.7,0.7 -3.8,0.0 -4.6,-1.6c-0.8,-1.7 -0.2,-3.8 1.4,-4.7l5.7,-3.2l-0.1,-22.4l-1.5,-27.1c-0.1,-2.0 0.8,-4 2.4,-5.1c0.5,-6.8 -0.3,-14.7 -0.6,-20.1l-13.6,4.5c-0.2,0.0 -0.4,0.1 -0.7,0.1c-0.5,0.0 -1.0,0.0 -1.5,-0.0l-22.8,-4.5c-0.2,-0.0 -0.5,-0.1 -0.7,-0.2v71.4c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,36.4c0.6,-0.2 1.3,-0.3 2.0,-0.2l21.8,3.2l16.2,-6.6c1.7,-0.7 3.7,-0.4 5.2,0.7c0.0,0.0 0.1,0.1 0.2,0.1c1.6,-0.5 3.4,-0.7 5.2,-0.6zM112.9,93.6l-2.2,-5.3c-0.7,3.8 -1.5,8.1 -1.7,12.1z\"/><circle cx=\"102\" cy=\"51\" r=\"10.5\"/>","w-leg-swing-side":"<path d=\"M98,69c1.8,0 3.6,0.3 5.2,0.9c1.0,-0.8 2.4,-1.2 3.8,-1.0c1.8,0.2 3.4,1.4 4.1,3.2l7.9,20.1c0.4,1.0 0.4,2.2 0.0,3.3l-3.2,9.0l16.1,7.6c0.2,0.1 0.5,0.2 0.7,0.4l20.8,13.6l7.3,2.2c1.8,0.5 2.9,2.4 2.4,4.3c-0.4,1.8 -2.3,3.0 -4.1,2.6l-8.0,-1.5c-0.2,-0.0 -0.5,-0.1 -0.7,-0.2c-0.1,-0.0 -0.2,-0.1 -0.3,-0.1l-22.3,-11.8l-27.0,-11.0c-0.5,0.1 -1.0,0.2 -1.5,0.3l0,21.0c0,0.1 -0.0,0.3 -0.0,0.5l-2.1,24.7c-0.0,0.2 -0.0,0.5 -0.1,0.8c-0.3,1.1 -1.1,2.0 -2.1,2.5l-7.1,3.5c-1.7,0.8 -3.7,0.2 -4.7,-1.4c-0.9,-1.6 -0.4,-3.7 1.1,-4.8l4.8,-3.1l-0.1,-22.6l-1.5,-26.8c-0.1,-1.9 0.6,-3.7 2.1,-4.9c0.1,-6.9 -1.4,-15.0 -1.9,-20.3l-13.9,4.2c-0.7,0.2 -1.6,0.3 -2.4,0.1l-20.8,-4.5c-0.2,-0.0 -0.4,-0.1 -0.6,-0.2v71.4c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v36.4c0.6,-0.2 1.3,-0.3 2.1,-0.2l19.9,3.2l16.2,-6.1c1.7,-0.6 3.6,-0.3 5.0,0.7c1.6,-0.6 3.4,-0.9 5.2,-0.9zM106.6,100.1l2.0,0.9l1.5,-6.6l-2.7,-5.9c-0.4,3.7 -0.9,7.8 -0.8,11.6z\"/><circle cx=\"96\" cy=\"51\" r=\"10.5\"/>","w-light-curl":"<path d=\"M100,69c1.8,0 3.6,0.3 5.1,0.9c1.0,-0.8 2.4,-1.2 3.8,-1.0c1.8,0.2 3.4,1.4 4.1,3.2l6.4,16.1l2.8,-5.3c-0.5,-0.4 -0.9,-1.1 -0.9,-1.9v-10c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,3.1h0.8c1.1,-1.0 2.8,-1.3 4.3,-0.6c0.3,0.1 0.6,0.3 0.8,0.6h2.8v-3.1c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v10c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-3.1h-1.7c-0.0,0.2 -0.1,0.5 -0.2,0.7l-10.3,22.0c-0.4,1.0 -1.2,1.9 -2.4,2.4c-2.2,0.9 -4.8,-0.0 -5.8,-2.2l-5.4,-12.0c-0.4,3.7 -0.8,7.8 -0.8,11.5c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-3.7 -0.3,-7.7 -0.8,-11.5l-5.4,12.0c-1.0,2.2 -3.6,3.2 -5.8,2.2c-1.1,-0.4 -1.9,-1.3 -2.4,-2.4l-10.3,-22.0c-0.1,-0.2 -0.2,-0.5 -0.2,-0.7h-1.7v3.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-10c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v3.1h2.8c0.2,-0.2 0.5,-0.4 0.8,-0.6c1.4,-0.7 3.2,-0.4 4.3,0.6h0.8v-3.1c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v10c0,0.7 -0.3,1.4 -0.9,1.9l2.8,5.3l6.4,-16.1c0.6,-1.7 2.2,-2.9 4.1,-3.2c1.4,-0.1 2.8,0.2 3.8,1.0c1.6,-0.6 3.4,-0.9 5.1,-0.9z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-light-lat-pulldown":"<path d=\"M84.3,74.0c0.1,-0.0 0.2,-0.0 0.4,-0.0c0.1,-0.0 0.2,-0.0 0.3,-0.1c1.7,-0.5 3.7,-0.1 5.0,1.1l0.4,0.4c0.7,0.5 1.4,1.1 1.9,1.8l7.2,6.8h8.5c0.9,-0.8 2.3,-1.2 3.6,-0.8c0.0,0.0 0.1,0.0 0.2,0.0l0,-43.5c-0.4,-0.4 -0.8,-1.1 -0.8,-1.8c0,-1.3 1.1,-2.5 2.5,-2.5h36c1.3,0 2.5,1.1 2.5,2.5l0,111.5h2.5c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-83c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h16.7v-16.5h-11.7c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h25.2l-6.3,-1.7l-8.4,-1.0c-2.1,-0.2 -4.0,-1.6 -4.8,-3.7c-0.1,-0.3 -0.2,-0.6 -0.3,-1.0c-0.3,-0.9 -0.5,-2.1 -0.5,-3.4c-0.3,-7.7 -2.0,-16.3 -3.4,-23.3l-7.0,8.1c-0.4,0.5 -1.1,1.0 -1.8,1.3c-1.5,0.5 -3.3,0.2 -4.5,-0.8c-0.3,-0.2 -0.6,-0.6 -0.8,-0.9c-0.1,-0.2 -0.2,-0.4 -0.3,-0.7c-0.2,-0.5 -0.3,-1.1 -0.3,-1.7c0.0,-0.3 0.0,-0.7 0.1,-1.0l1.6,-6.9h-1.3c-1.6,0 -2.9,-1.3 -2.9,-2.9c0,-1.6 1.3,-2.9 2.9,-2.9l3.3,0c0.8,-0.7 2.0,-1.1 3.3,-0.9c0.7,0.1 1.3,0.4 1.9,0.9h0.4l6.2,-8.0c1.1,-1.4 2.8,-2.1 4.6,-1.9c0.1,-0.0 0.3,-0.0 0.4,-0.0zM147.5,40.5h-31.8v43.6h3.3c1.6,0 2.9,1.3 2.9,2.9c0,1.6 -1.3,2.9 -2.9,2.9l-4.6,0l-1.9,8.8c-0.1,0.8 -0.5,1.6 -1.1,2.2c-1.6,1.8 -4.4,1.9 -6.2,0.3l-10.1,-8.7c0.4,6.4 0.9,13.9 2.3,20.6l2.5,0.8l20.9,3.6c0.3,0.0 0.7,0.1 1.1,0.2c0.0,0.0 0.1,0.0 0.2,0.0c1.8,0.7 3.0,2.4 3.1,4.3l1.2,0.4c1.8,0.5 3.2,2.0 3.6,3.9l3.4,16.1l6.7,2.6c1.5,0.6 2.4,2.2 2.2,3.8h4.9zM127.5,149.1l-4.6,-1.3c-0.5,-0.1 -1.0,-0.4 -1.4,-0.7c-0.6,-0.5 -1.1,-1.2 -1.4,-2.1l-3.4,-13.9l-11.6,-3.2c0.6,0.5 0.9,1.3 0.9,2.2c0,1.6 -1.3,3 -3,3l-9.7,0v16.5h34.7c-0.1,-0.0 -0.3,-0.1 -0.4,-0.3z\"/><circle cx=\"84\" cy=\"57\" r=\"10.5\"/>","w-light-pushdown":"<path d=\"M81.9,75.8c0.3,-2.4 1.6,-4.3 3.4,-5.4c0.0,-0.0 0.0,-0.0 0.0,-0.0c1.2,-1.3 3.1,-2 4.9,-1.5c0.2,0.0 0.5,0.1 0.7,0.2c0.1,0.0 0.2,0.0 0.4,0.0c0.1,0.0 0.2,0.0 0.4,0.0c0.4,-0.0 0.8,-0.0 1.2,0c1.7,0.2 3.2,1.2 3.9,2.7c1.2,1.3 1.9,3 2.0,4.9l7.8,19.3c0.0,0.0 0.0,0.0 0.0,0.0l7.1,17.6l31.7,-71.5c-0.5,-0.6 -0.9,-1.5 -0.9,-2.5c0,-2.1 1.7,-3.8 3.8,-3.8c2.1,0 3.8,1.7 3.8,3.8c0,1.1 -0.5,2.1 -1.3,2.8v108.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5l0,-101.4l-30.4,68.5l0.1,0.3h4.8c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-5.0c-0.3,0.4 -0.8,0.8 -1.4,1.0c-1.6,0.7 -3.4,0.2 -4.5,-1.0h-1.0c-0.4,0.4 -0.9,0.8 -1.5,1.1c-0.7,0.2 -1.4,0.3 -2.2,0.1l2.4,4.8c0.3,0.6 0.5,1.4 0.5,2.1l0.7,22.3l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.3l-6.3,-26.3c-0.1,-0.5 -0.1,-1.1 -0.1,-1.6c-0.1,-1.0 -0.0,-2.2 0.3,-3.5c2.1,-8.6 1.6,-20.0 2.3,-25.1zM96.1,131.0c0.1,0.5 0.1,1.1 0.0,1.6l-2.7,21.6l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3.0,-23.8l-2.0,-3.5z\"/><circle cx=\"88\" cy=\"51\" r=\"10.5\"/>","w-push-up":"<path d=\"M129.18,117.16c2.44,-0.54 4.63,0.09 6.33,1.38c0.02,0.01 0.04,0.02 0.06,0.02c1.74,0.71 2.96,2.31 3.18,4.17c0.03,0.26 0.04,0.52 0.03,0.78c0.04,0.13 0.07,0.27 0.1,0.4c0.03,0.14 0.06,0.28 0.08,0.42c0.21,0.41 0.36,0.86 0.46,1.33c0.32,1.64 -0.17,3.33 -1.3,4.53c-0.91,1.75 -2.43,3.16 -4.57,3.8l-2.06,1.69l14.72,10.1c1.74,1.2 2.21,3.57 1.06,5.34c-1.15,1.77 -3.5,2.3 -5.31,1.2l-3.28,-2.02c-0.12,0.34 -0.29,0.67 -0.51,0.98c-1.24,1.71 -3.61,2.13 -5.36,0.94l-18.13,-12.36c-0.48,-0.29 -0.91,-0.66 -1.26,-1.13c-0.3,-0.39 -0.52,-0.82 -0.68,-1.26c-3.45,0.67 -6.92,1.47 -10.12,2.5c-1.1,0.44 -2.14,0.64 -3.1,0.65l-20.77,7.28c-0.08,0.03 -0.16,0.05 -0.23,0.08c-0.14,0.04 -0.29,0.08 -0.44,0.11l-24.18,5.41h103.1c1.38,0 2.5,1.12 2.5,2.5c0,1.38 -1.12,2.5 -2.5,2.5h-126c-1.38,0 -2.5,-1.12 -2.5,-2.5c0,-1.38 1.12,-2.5 2.5,-2.5h4.15c-1.2,-0.29 -2.22,-1.2 -2.6,-2.46c-0.55,-1.85 0.45,-3.8 2.27,-4.44l9.83,-3.42c0.05,-0.02 0.09,-0.03 0.14,-0.05l25.54,-8.06l25.23,-9.36c0.09,-0.03 0.19,-0.07 0.28,-0.1c0.94,-0.49 2.08,-0.81 3.41,-0.88c10.97,-1.41 23.52,-6.15 29.95,-7.58zM37.64,153.3l-0.76,0.19c-0.01,0 -0.03,0.01 -0.04,0.01h0.88c-0.03,-0.07 -0.06,-0.13 -0.09,-0.2z\"/><circle cx=\"150\" cy=\"114\" r=\"10.5\"/>","w-rowing-machine":"<path d=\"M77.6,80.1c0.1,-0.0 0.2,-0.0 0.4,-0.1c0.8,-0.4 1.7,-0.6 2.6,-0.6c1.1,0.0 2.2,0.4 3.1,1.2c1.9,0.8 3.5,2.5 4.2,4.9c0.8,3.1 1.6,8.4 2.8,14.1l2.4,0.3c1.6,0.2 2.8,1.4 3.2,2.8l1.4,0.0c1.1,0.0 2.0,0.5 2.7,1.3l61.5,6.5c0.3,-0.2 0.6,-0.3 1.0,-0.4c1.0,-0.1 1.9,0.3 2.5,1.1c0.4,0.3 0.6,0.9 0.5,1.5c-0.0,0.1 -0.0,0.2 -0.0,0.4l3.6,23.9c0.8,0.4 1.4,1.3 1.4,2.4c0,1.5 -1.2,2.7 -2.7,2.7h-123c-1.5,0 -2.7,-1.2 -2.7,-2.7c0,-1.5 1.2,-2.7 2.7,-2.7h50v-2.2h-21c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h24c1.6,0 3,1.3 3,3c0,1.3 -0.8,2.4 -2,2.8v2.4l65.2,0l-3.5,-22.8l-59.9,-6.3c-0.4,1.6 -2.0,2.8 -3.8,2.8l-4,-0.0c0.2,0.7 0.5,1.4 0.7,2.2c0.0,0.0 0.0,0.0 0.0,0.0l1.8,0.7l22.0,3.0l27.5,2.9l7.0,-3.9c1.6,-0.9 3.7,-0.3 4.8,1.2c0.8,1.4 0.6,3.1 -0.4,4.3c1.0,0.1 1.9,0.8 2.5,1.8c0.9,1.6 0.3,3.8 -1.2,4.8l-8.7,5.3c-0.5,0.3 -1.2,0.5 -1.9,0.5c-0.1,0.0 -0.2,0.0 -0.3,0l-28.9,-0.8c-0.1,0 -0.2,-0.0 -0.4,-0.0c-0.4,-0.0 -0.8,-0.1 -1.2,-0.2l-23.9,-7.8l-7.5,-0.6c-2.1,-0.1 -4.0,-1.5 -4.9,-3.5c-0.0,-0.1 -0.0,-0.2 -0.1,-0.3c-0.5,-0.9 -0.9,-2.0 -1.0,-3.4c-0.3,-2.1 -0.8,-4.3 -1.4,-6.5l-11.1,-0.1c-0.8,0.0 -1.6,-0.2 -2.4,-0.7c-1.7,-1.1 -2.4,-3.2 -1.9,-5.0l-1.9,-0.2c-1.1,-0.0 -2.2,-0.5 -3.0,-1.5c-1.6,-1.8 -1.5,-4.6 0.2,-6.2l15.9,-15.0c0.9,-0.9 2.1,-1.3 3.4,-1.4c0.1,-0.0 0.2,-0.0 0.4,-0.1z\"/><circle cx=\"75\" cy=\"63\" r=\"10.5\"/>","w-scapula-pull-up":"<path d=\"M100,78c1.5,0 3.1,0.2 4.6,0.7l6.2,-15c0.3,-0.6 0.6,-1.3 0.8,-2.0l3.1,-7.4c0,0 0,-0.0 0,-0.0l8.5,-21.3l-46.8,0l8.5,21.3c0,0 0,0.0 0,0.0l3.1,7.4c0.2,0.7 0.5,1.3 0.8,2.0l6.2,15c1.4,-0.4 3.0,-0.7 4.6,-0.7zM131.6,33.2l-8.4,24.1c-0.0,0.0 -0.0,0.1 -0.0,0.1l-9.9,27.2c-0.4,1.2 -1.3,2.2 -2.5,2.8c-0.3,5.1 -2.2,14.1 -2.0,21.8c1.3,1.1 2.1,2.7 2.1,4.5l0.4,24.8l1.6,17.0l3.2,2.3c1.5,1.0 1.9,3.1 1,4.7c-0.9,1.6 -3.0,2.2 -4.7,1.3l-5.0,-2.5c-1.1,-0.5 -2.0,-1.5 -2.3,-2.8l-4.1,-18.7c-0.0,-0.2 -0.0,-0.4 -0.1,-0.7l-0.8,-10.1l-0.8,10.1c-0.0,0.2 -0.0,0.4 -0.1,0.7l-3.5,16.1l2.5,1.8c1.5,1.0 1.9,3.1 1,4.7c-0.9,1.6 -3.0,2.2 -4.7,1.3l-5.0,-2.5c-1.5,-0.6 -2.5,-2.3 -2.4,-4.1l1.8,-18.9l0.4,-24.8c0.0,-1.7 0.8,-3.4 2.1,-4.5c0.1,-7.6 -1.7,-16.6 -2.0,-21.8c-1.1,-0.5 -2.0,-1.5 -2.5,-2.8l-9.9,-27.2c-0.0,-0.0 -0.0,-0.1 -0.0,-0.1l-8.4,-24.1c-0.0,-0.1 -0.0,-0.2 -0.1,-0.3h-17.2c-1.6,0 -2.9,-1.3 -2.9,-2.9c0,-1.6 1.3,-2.9 2.9,-2.9h98c1.6,0 2.9,1.3 2.9,2.9c0,1.6 -1.3,2.9 -2.9,2.9h-17.2c-0.0,0.1 -0.0,0.2 -0.1,0.3z\"/><circle cx=\"100\" cy=\"58\" r=\"10.5\"/>","w-scapula-push-up":"<path d=\"M126.1,96.8c2.3,-0.8 4.6,-0.5 6.4,0.5c0.8,0.1 1.5,0.5 2.2,1.1c0.9,0.8 1.5,2.0 1.7,3.3c0.0,0.1 0.1,0.2 0.1,0.3c0.0,0.1 0.1,0.2 0.1,0.4c0.3,0.5 0.6,1.0 0.7,1.7l4.7,19.4c0.0,0.0 0.0,0.1 0.0,0.2c0.0,0.3 0.1,0.7 0.1,1.0l0.4,21.7c0.0,2.1 -1.6,3.8 -3.7,3.9c-2.1,0.1 -3.9,-1.5 -4.0,-3.6l-1.5,-21.4l-1.2,-3.9l-0.8,3.5l0.3,21.4c0.0,2.1 -1.6,3.8 -3.7,3.9c-2.1,0.1 -3.9,-1.5 -4.0,-3.6l-1.5,-21.8c-0.0,-0.1 -0.0,-0.3 -0.0,-0.5c0.0,-0.2 0.0,-0.5 0.0,-0.7l1.3,-8.3c-6.5,1.9 -14.6,4.2 -21.4,7.4c-1.0,0.6 -2.0,0.9 -3.0,1.0l-20.9,10.2l-24.3,14.8c-0.0,0.0 -0.0,0.0 -0.1,0.0c-0.2,0.1 -0.5,0.2 -0.7,0.3l-4.6,1.6h102.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-119c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l3.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.4,-4.2l22.8,-16.6c0.2,-0.1 0.5,-0.3 0.8,-0.5l26.0,-13.3c0.0,-0.0 0.1,-0.0 0.1,-0.0c0.8,-0.6 1.9,-1.0 3.2,-1.3c10.8,-2.9 22.7,-9.4 29.0,-11.7zM38.6,151.3c-0.0,-0.1 -0.1,-0.2 -0.1,-0.4l-1.3,0.4c-0.1,0.0 -0.2,0.0 -0.3,0.1l1.8,0c-0.0,-0.0 -0.0,-0.1 -0.0,-0.1z\"/><circle cx=\"147\" cy=\"93\" r=\"10.5\"/>","w-shoulder-external-rotation":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c1.1,-0.8 2.5,-1.2 3.9,-1.0c1.8,0.2 3.4,1.5 4.0,3.3l7.9,21.3l23.9,0.5c2.1,0.0 3.8,1.7 3.8,3.9c0,2.1 -1.6,3.8 -3.8,3.9l-26.6,0.5c-1.9,0.1 -3.7,-0.8 -4.5,-2.7l-4.4,-10.4c-0.4,3.6 -0.8,7.4 -0.7,11.0c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-3.5 -0.3,-7.3 -0.7,-11.0l-4.2,10l-2.4,11.4c-0.4,2.0 -2.4,3.3 -4.4,3.0c-2.0,-0.3 -3.4,-2.2 -3.2,-4.3l1.3,-11.8c0.0,-0.4 0.1,-0.8 0.2,-1.2l8.9,-24.2c0.6,-1.7 2.2,-3.0 4.0,-3.3c1.4,-0.2 2.8,0.1 3.9,1.0c1.6,-0.6 3.4,-0.9 5.2,-0.9z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>","w-torso-twist":"<path d=\"M108.4,70.2c1.7,0.5 3.3,1.3 4.7,2.4c1.4,-0.5 3.1,-0.4 4.5,0.3l6.9,4.1c0.9,0.1 1.8,0.6 2.4,1.4l2.7,1.6l0.2,-6.4c0.0,-2.0 1.8,-3.7 3.9,-3.7c2.0,0 3.8,1.6 3.9,3.7l0.5,13.8c0.0,0.8 -0.1,1.7 -0.5,2.5c-1.1,2.1 -3.8,2.9 -6.0,1.8l-10.2,-5.3l-11.5,6.2c-1.4,0.7 -3.2,0.7 -4.5,-0.1c-0.6,-0.4 -1.2,-1.0 -1.5,-1.7l-8,-13.4c-0.2,1.5 0,3.1 0.8,4.5l5.7,9.5c0.4,0.9 1.2,1.8 2.1,2.4c1.8,1.1 4.1,1.2 6.0,0.3c-1.2,2.8 -2.3,5.7 -3.1,8.6c0.4,0.6 0.7,1.2 0.8,2.0l5.6,25.7c0.0,0.3 0.1,0.6 0.1,1.0l0.8,24.2l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.0,-24.4l-5.5,-19.6l-2.1,19.1c0,0.0 -0.0,0.0 -0.0,0.1l-3.1,24.8c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0,-0.0 0,-0.1 0.0,-0.1l1.6,-28.4c0.1,-2.1 1.4,-4.1 3.3,-5.0c0.0,-0.0 0.1,-0.0 0.2,-0.1c2.3,-7.2 3.1,-16.3 4.2,-21.5l-0.8,-1.3c-0.9,-1.6 -0.9,-3.6 -0.0,-5.2c0.9,-1.6 2.7,-2.6 4.6,-2.5c1.6,0.0 3.1,0.8 4.0,2.2c1.7,-0.1 3.5,0.0 5.2,0.5zM110.7,81.0l-2.6,-5.1c-0.7,-1.4 -1.9,-2.5 -3.3,-3.1l5.2,10.3l2.5,-1.1c-0.5,-0.2 -1.0,-0.6 -1.4,-1.1z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","w-walking-lunge":"<path d=\"M106.8,69.0c0.1,0.0 0.2,0.0 0.4,0.0c0.2,-0.0 0.4,-0.0 0.7,0c1.8,0.1 3.5,1.2 4.3,3l0.0,0.0c0.8,1.0 1.4,2.3 1.6,3.7l6.0,13.1c0.1,0.4 0.3,0.8 0.3,1.2c0.2,1.6 -0.4,3.2 -1.7,4.2l-10.1,7.6c-0.0,0.3 -0.1,0.7 -0.1,1.1l19.3,6.7c2.2,0.7 3.6,2.9 3.4,5.2l-1.0,25.0l9.3,4.2c1.7,0.8 2.5,2.8 1.8,4.6c-0.1,0.4 -0.4,0.8 -0.7,1.1h4.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-108c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l6.1,0c-1.0,-0.2 -2.0,-1.0 -2.4,-2.1c-0.7,-1.7 0.0,-3.8 1.8,-4.6l11.6,-5.3l22.3,-12.3l15.8,-21.3c0.0,-0.6 0.2,-1.2 0.4,-1.9c1.4,-5.0 2.2,-10.9 2.7,-16.1l-7.6,5.6l4.2,6.7c1.1,1.7 0.6,4.0 -1.0,5.2c-1.7,1.1 -4.0,0.8 -5.3,-0.8l-7.4,-9.6c-1.0,-1.3 -1.2,-3.0 -0.5,-4.5c0.3,-0.6 0.7,-1.2 1.3,-1.7l19.5,-15.8c0.5,-0.5 1.0,-1 1.6,-1.3l0.6,-0.5c1.4,-1.1 3.4,-1.4 5.1,-0.7c0.0,0.0 0.1,0.0 0.2,0.1c0.1,0.0 0.2,0.0 0.4,0.0zM124.8,146.8c-1.0,-0.3 -1.9,-1.0 -2.4,-2.0c-0.2,-0.4 -0.3,-0.8 -0.4,-1.3c-0.0,-0.2 -0.0,-0.4 -0.0,-0.6l-0.9,-23.9l-20.2,-5.7l-16.6,19.9c-0.1,0.1 -0.2,0.3 -0.4,0.4c-0.5,0.5 -1.1,0.8 -1.7,1.1l-24.2,10.8c-0.0,0.0 -0.0,0.0 -0.1,0.0c-0.0,0.0 -0.1,0.0 -0.2,0.0l-12.1,4.5c-0.1,0.0 -0.2,0.1 -0.4,0.1l89.5,0z\"/><circle cx=\"108\" cy=\"51\" r=\"10.5\"/>","w-world-greatest-stretch":"<path d=\"M114.6,107.0c-0.8,0.4 -1.9,1.0 -3.1,1.6l-1.1,2.1l4.4,0.0c0.2,0 0.4,0.0 0.7,0.0c2.4,0.2 4.3,2.3 4.5,4.8l3.4,24.4l8.6,3.5c1.7,0.7 2.6,2.7 2.0,4.5c-0.1,0.4 -0.4,0.9 -0.7,1.2h15.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-123c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.2 0.9,-2.3 2.2,-2.4c-0.0,-0.1 -0.1,-0.2 -0.1,-0.3c-0.6,-1.8 0.3,-3.8 2.1,-4.4l8.4,-3.2l20.6,-13.5l21.3,-18.8c0.1,-0.1 0.3,-0.3 0.5,-0.4c0.7,-0.7 1.7,-1.3 3,-1.8c9.0,-4.0 18.6,-11.5 23.9,-14.5l-4.9,-13.6c-0.0,-0.2 -0.1,-0.5 -0.2,-0.7l-4.3,-22c-0.4,-2.0 0.8,-4.1 2.9,-4.5c2.0,-0.4 4.1,0.8 4.6,2.8l5.5,21.5l1.4,3.3c0,0.0 0,0.0 0,0.0c0,3.5 1.4,6.6 3.8,8.9l4.0,9.5c0.5,1.3 0.5,2.9 -0.1,4.2c-0.3,2.1 -1.5,4.0 -3.7,5.3zM118.9,146.9c-1.4,-0.3 -2.5,-1.5 -2.9,-3.0l-5.1,-22.5l-5.6,0.2l-2.3,21.8c-0.2,2.1 -2.1,3.6 -4.2,3.4c-2.1,-0.1 -3.6,-1.9 -3.5,-4.1l1.2,-20.8l-12.2,0.5c-1,0.0 -1.9,-0.1 -2.8,-0.5l-17.9,14.1c-0.0,0.0 -0.1,0.1 -0.2,0.1c-0.2,0.1 -0.5,0.3 -0.8,0.4l-22.3,11.8c-0.0,0.0 -0.1,0.0 -0.1,0.0c-0.2,0.1 -0.4,0.1 -0.6,0.2l-2.1,0.6h90.0z\"/><circle cx=\"123\" cy=\"79\" r=\"10.5\"/>","w-wrist-circles":"<path d=\"M100,69c1.8,0 3.6,0.3 5.2,0.9c0.6,-0.4 1.3,-0.8 2.1,-1c1.8,-0.3 3.7,0.2 4.9,1.6l12.3,14.2l9,-6.9c1.6,-1.2 4.0,-1.0 5.3,0.5c1.3,1.6 1.1,4 -0.3,5.4l-11.3,10.2c-0.0,0.0 -0.1,0.1 -0.2,0.1c-1.6,1.5 -4.1,1.5 -5.8,0.2c-0.2,-0.1 -0.4,-0.3 -0.5,-0.5l-10.4,-10.7c-0.6,5.0 -1.6,11.4 -1.5,17.1c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-5.6 -0.9,-12.0 -1.5,-17.1l-10.4,10.7c-0.1,0.1 -0.3,0.3 -0.5,0.5c-1.7,1.3 -4.1,1.2 -5.8,-0.2c-0.0,-0.0 -0.1,-0.1 -0.2,-0.1l-11.3,-10.2c-1.5,-1.4 -1.7,-3.7 -0.3,-5.4c1.3,-1.6 3.7,-1.8 5.3,-0.5l9,6.9l12.3,-14.2c1.2,-1.4 3.1,-2.0 4.9,-1.6c0.7,0.1 1.5,0.5 2.1,1c1.6,-0.6 3.4,-0.9 5.2,-0.9zM59.0,90.4c-0.3,0.8 -1.2,1.1 -2.1,0.8l-1.9,-0.8c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1c-0.0,-0.0 -0.1,-0.0 -0.1,-0.1l-1.7,-1.5c-0.0,-0.0 -0.1,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1l-1.3,-2.0c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.0,-0.2l-0.9,-2.5c-0.0,-0.1 -0.0,-0.2 -0.0,-0.3l-0.4,-2.7c-0.0,-0.1 -0.0,-0.2 -0.0,-0.3l0.0,-2.8c0,-0.1 0.0,-0.2 0.0,-0.3l0.6,-2.7c0.0,-0.0 0.0,-0.1 0.0,-0.2c0.0,-0.0 0.0,-0.0 0.0,-0.0l1.1,-2.3c0.0,-0.1 0.1,-0.2 0.2,-0.3l0.3,-0.4l-1.5,-2.1l4.1,-0.3l0.7,-0.5c0.6,-0.4 1.6,-0.3 2.1,0.2l0.2,-0.0l-0.1,0.2c0.4,0.7 0.2,1.6 -0.4,2.1l-0.7,0.5l-1.6,3.7l-0.7,-1.0l-0.7,1.6l-0.5,2.4l-0.0,2.5l0.4,2.4l0.8,2.2l1.1,1.7l1.4,1.2l1.7,0.7c0.8,0.3 1.1,1.2 0.8,2.1zM140.9,90.4c-0.3,-0.8 0.0,-1.7 0.8,-2.1l1.7,-0.7l1.4,-1.2l1.1,-1.7l0.8,-2.2l0.4,-2.4l-0.0,-2.5l-0.5,-2.4l-0.7,-1.6l-0.7,1.0l-1.6,-3.7l-0.7,-0.5c-0.6,-0.4 -0.8,-1.4 -0.4,-2.1l-0.1,-0.2l0.2,0.0c0.5,-0.6 1.4,-0.7 2.1,-0.2l0.7,0.5l4.1,0.3l-1.5,2.1l0.3,0.4c0.0,0.1 0.1,0.2 0.2,0.3l1.1,2.3c0.0,0.0 0.0,0.0 0.0,0.0c0.0,0.0 0.0,0.1 0.0,0.2l0.6,2.7c0.0,0.1 0.0,0.2 0.0,0.3l0.0,2.8c0,0.1 -0.0,0.2 -0.0,0.3l-0.4,2.7c-0.0,0.1 -0.0,0.2 -0.0,0.3l-0.9,2.5c-0.0,0.0 -0.0,0.1 -0.0,0.2c-0.0,0.0 -0.0,0.1 -0.1,0.1l-1.3,2.0c-0.0,0.0 -0.0,0.1 -0.1,0.1c-0.0,0.0 -0.1,0.1 -0.1,0.1l-1.7,1.5c-0.0,0.0 -0.1,0.1 -0.1,0.1c-0.0,0.0 -0.1,0.0 -0.2,0.1l-1.9,0.8c-0.8,0.3 -1.7,-0.0 -2.1,-0.8z\"/><circle cx=\"100\" cy=\"51\" r=\"10.5\"/>"};
-const FIGURE_FRAMES = {"c-adductor-side-lunge":"38 42 126 126","c-biceps-wall-stretch":"18 26 144 144","c-calf-wall-stretch":"39 28 133 133","c-cat-cow":"25 37 144 144","c-childs-pose":"25 65 136 136","c-cross-body-shoulder-stretch":"43 34 138 138","c-doorway-chest-stretch":"35 26 144 144","c-easy-walk":"33 34 137 137","c-glute-stretch-seated":"43 66 106 106","c-hamstring-stretch":"38 52 120 120","c-hip-flexor-stretch":"32 28 133 133","c-lat-stretch":"16 40 160 160","c-neck-side-stretch":"46 42 130 130","c-overhead-side-bend":"28 23 148 148","c-overhead-triceps-stretch":"34 34 137 137","c-pigeon-stretch":"22 16 156 156","c-puppy-pose":"14 47 152 152","c-standing-quad-stretch":"33 34 136 136","c-upper-back-hug":"31 34 138 138","c-wall-pec-stretch":"13 26 144 144","c-wrist-flexor-stretch":"48 34 138 138","w-90-90-hip-switch":"38 68 116 116","w-ankle-rocks":"24 50 124 124","w-band-dislocate":"25 25 150 150","w-band-pull-apart":"32 34 138 138","w-bodyweight-squat":"38 38 123 123","w-cat-cow":"25 43 144 144","w-cossack-squat":"36 45 121 121","w-cross-body-arm-swing":"51 34 138 138","w-dead-hang":"24 20 152 152","w-face-pull-light":"46 34 137 137","w-glute-bridge":"14 46 171 171","w-hip-circles":"31 34 138 138","w-incline-push-up":"22 32 162 162","w-jumping-jacks":"28 23 145 145","w-leg-swing-front":"18 26 146 146","w-leg-swing-side":"32 26 145 145","w-light-curl":"31 34 138 138","w-light-lat-pulldown":"42 28 134 134","w-light-pushdown":"44 28 142 142","w-push-up":"22 58 146 146","w-rowing-machine":"36 26 142 142","w-scapula-pull-up":"24 20 152 152","w-scapula-push-up":"22 48 142 142","w-shoulder-external-rotation":"44 34 138 138","w-torso-twist":"42 34 138 138","w-walking-lunge":"26 34 128 128","w-world-greatest-stretch":"16 32 142 142","w-wrist-circles":"31 34 138 138"};
-const FIGURE_OF_MOVE = {"Arm circles":"w-cross-body-arm-swing","Band pull-aparts":"w-band-pull-apart","Scap push-ups":"w-scapula-push-up","Push-ups":"w-push-up","Wrist circles":"w-wrist-circles","Band dislocates":"w-band-dislocate","Shoulder external rotation":"w-shoulder-external-rotation","Incline push-ups":"w-incline-push-up","Cat-cow":"w-cat-cow","Dead hang":"w-dead-hang","Torso twists":"w-torso-twist","Scap pull-ups":"w-scapula-pull-up","Light face pulls":"w-face-pull-light","Light lat pulldown":"w-light-lat-pulldown","Bodyweight squats":"w-bodyweight-squat","Leg swings":"w-leg-swing-front","Hip circles":"w-hip-circles","Walking lunges":"w-walking-lunge","Ankle rocks":"w-ankle-rocks","Glute bridges":"w-glute-bridge","Cossack squats":"w-cossack-squat","World's greatest stretch":"w-world-greatest-stretch","Doorway chest stretch":"c-doorway-chest-stretch","Overhead triceps stretch":"c-overhead-triceps-stretch","Cross-body shoulder stretch":"c-cross-body-shoulder-stretch","Child's pose":"c-childs-pose","Wall pec stretch":"c-wall-pec-stretch","Biceps wall stretch":"c-biceps-wall-stretch","Wrist flexor stretch":"c-wrist-flexor-stretch","Lat stretch":"c-lat-stretch","Puppy pose":"c-puppy-pose","Upper back hug":"c-upper-back-hug","Overhead side bend":"c-overhead-side-bend","Neck side stretch":"c-neck-side-stretch","Hip flexor stretch":"c-hip-flexor-stretch","Hamstring stretch":"c-hamstring-stretch","Quad stretch":"c-standing-quad-stretch","Pigeon stretch":"c-pigeon-stretch","Adductor side lunge":"c-adductor-side-lunge","Calf wall stretch":"c-calf-wall-stretch","Seated glute stretch":"c-glute-stretch-seated"};
-const figureSvg = k => FIGURE_PATHS[k] ? '<svg viewBox="' + FIGURE_FRAMES[k] + '" aria-hidden="true" class="ifig"><g fill="currentColor" fill-rule="evenodd">' + FIGURE_PATHS[k] + "</g></svg>" : "";
+const HOWTO = {
+squat: {
+how: "Set the bar in the rack at about chest height. Step under it and rest it on the meaty part of your upper back, not on your neck. Grip the bar a bit wider than your shoulders. Stand up, take two steps back, and set your feet about shoulder width apart with your toes turned out a little. Take a big breath into your belly and brace. Sit down and back, knees moving out over your toes, until your thighs are at least level with your knees. Drive up through your whole foot and breathe out near the top.",
+tips: "You should feel this mostly in the front of your thighs, with your glutes working hard out of the bottom. Think chest up, knees out, and push the floor away. A common mistake is letting your knees cave in, so push them out in line with your toes. Another is your heels lifting, so keep your weight in the middle of your foot. Do not let your lower back round at the bottom. Start light, and always squat inside a rack with the safety bars set just below your lowest point.",
+},
+smith_squat: {
+how: "Set the bar at shoulder height and step under it so it rests on your upper back. Place your feet about shoulder width apart and a small step in front of the bar. Grip the bar just wider than your shoulders. Stand up and twist the bar to unhook it. Breathe in and brace your stomach. Bend your knees and sit down until your thighs are level with the floor or a little lower. Push up through your whole foot and breathe out as you stand. Twist the bar back onto the hooks when you finish.",
+tips: "You should feel this in the front of your thighs, with less work for your lower back than a free squat. Keep your chest up and push your knees out over your toes. If your heels lift, your feet are too close to the bar, so move them a little forward. If your lower back hurts, you may be going too deep or leaning too far back. Do not lock your knees hard at the top. Before you start, set the safety stops just below your lowest point so the bar cannot trap you.",
+},
+leg_press: {
+how: "Sit in the machine with your back and hips flat against the pad. Place your feet in the middle of the plate, about shoulder width apart, toes pointing slightly out. Hold the side handles. Push the plate up and unlock the safety handles. Breathe in and slowly lower the plate by bending your knees toward your chest. Go down until your knees are at about a right angle or a bit deeper, as long as your lower back stays on the pad. Push the plate back up through your whole foot and breathe out.",
+tips: "You should feel this in the front of your thighs, with some glute work at the bottom. Think slow on the way down and strong on the way up. The most common mistake is going so deep that your hips curl up and your lower back peels off the pad, so stop just before that happens. Another mistake is letting your knees fall inward, so keep them in line with your toes. Never lock your knees straight at the top. Always lock the safety handles back in place before you get out.",
+},
+leg_press_high: {
+how: "Sit in the machine with your back and hips flat against the pad. Place your feet high on the plate, wider than your shoulders, with your toes turned out a little. Hold the side handles, push the plate up and unlock the safety handles. Breathe in and lower the plate slowly, letting your knees move out and toward your chest. Go as deep as you can while your lower back stays on the pad. Drive the plate back up through your heels and breathe out as you push.",
+tips: "You should feel this in your glutes and the back of your thighs much more than in the front. Think push through the heels and squeeze your glutes as you press. If you feel it mostly in your quads, move your feet a little higher. If your toes lift or your heels come off, slow down and press through the heels. Do not let your lower back round off the pad at the bottom. Never lock your knees at the top, and always lock the safety handles before you get out.",
+},
+bulgarian: {
+how: "Stand about two steps in front of a flat bench, facing away from it. Hold a dumbbell in each hand at your sides. Reach one foot back and rest the top of it on the bench. Your front foot should be far enough forward that your knee stays roughly over your foot at the bottom. Breathe in and lower straight down until your back knee is just above the floor. Push up through your front heel and breathe out. Do all your reps on one leg, then switch.",
+tips: "You should feel this mostly in the front thigh and glute of your front leg. Think straight down and straight up, like an elevator. If you wobble, start with lighter dumbbells and fix your eyes on one spot ahead. If your front heel lifts, step your front foot further out. If the back leg does the work, keep most of your weight on the front foot. Remember the weight logged is per dumbbell and the reps are per leg. Use a weight you can control, because falling sideways is the main risk.",
+},
+leg_ext: {
+how: "Sit in the machine and adjust the back pad so your knees line up with the machine's pivot point. Set the lower pad so it rests on the front of your ankles, just above your feet. Hold the side handles and sit tall with your back against the pad. Breathe out and straighten your legs by lifting the pad up until your knees are almost fully straight. Pause and squeeze at the top for one second. Breathe in and lower the pad slowly back down until your knees are bent at about a right angle.",
+tips: "You should feel this only in the front of your thighs, with a strong squeeze at the top. Think lift with your thighs, not your hips. A common mistake is swinging the weight up fast, so use a weight you can pause with at the top. Another is your hips lifting off the seat, so hold the handles and stay seated. Lower slowly, taking about two to three seconds. Do not let the weight stack slam between reps. If your knees ache, check that they line up with the pivot point.",
+},
+leg_curl: {
+how: "Lie face down on the machine, or sit in it if it is a seated version. Line your knees up with the machine's pivot point. Set the pad so it sits on the back of your lower legs, just above your heels. Hold the handles and press your hips into the pad. Breathe out and curl your heels toward your glutes as far as you can. Squeeze for a moment at the top. Breathe in and slowly lower the pad until your legs are almost straight.",
+tips: "You should feel this in the back of your thighs, with a strong squeeze near the top. Think heels to glutes and hips glued down. The most common mistake is your hips lifting off the pad to help the weight up, so lower the weight and press your hips down. Another is dropping the weight fast, so take about three seconds on the way back. Point your toes up toward your shins to get a stronger curl. Do not let your legs lock out hard at the bottom, keep a tiny bend.",
+},
+rdl: {
+how: "Hold the bar with both hands just outside your thighs, palms facing you. Stand tall with your feet about hip width apart and a soft bend in your knees. Pull your shoulders back and brace your stomach. Breathe in and push your hips straight back, letting the bar slide down close to your thighs and shins. Keep your back flat. Go down until you feel a strong stretch in the back of your thighs, usually around knee height or a little lower. Drive your hips forward to stand tall and breathe out.",
+tips: "You should feel a deep stretch and pull in the back of your thighs, and your glutes squeezing as you stand. Think hips back, bar close, and keep your back flat. The biggest mistake is rounding your back to reach lower, so stop as soon as your back wants to round. Another is bending your knees too much, which turns it into a squat. Do not let the bar drift away from your legs. Keep your neck in line with your back by looking at the floor a little ahead of you.",
+},
+good_morning: {
+how: "Sit on the end of a flat bench with your feet flat on the floor, a little wider than your hips. Rest a light bar on your upper back, the same spot as a squat, and hold it with both hands. Sit tall and brace your stomach. Breathe in and lean your upper body forward from your hips, keeping your back flat. Go down as far as you can without your back rounding, often until your chest is close to your thighs. Breathe out and sit back up tall.",
+tips: "You should feel this in your lower back muscles, with a light stretch through the glutes. Think long, flat back and hinge from your hips. The biggest mistake is rounding your back as you lean, so only go as low as you can stay flat. Another is using too much weight, so start with an empty bar or even a broomstick. Keep your chest proud and your eyes looking a little ahead. Move slowly both ways, no bouncing at the bottom. This is a light exercise, never chase heavy weight here.",
+},
+hip_thrust: {
+how: "Sit on the machine with your upper back against the pad, just below your shoulder blades. Place your feet flat on the platform, about hip width apart. At the top, your shins should be close to straight up and down. Set the hip pad or belt across the crease of your hips. Tuck your chin and keep your ribs down. Breathe out and drive your hips up through your heels until your body is flat from knees to shoulders. Squeeze hard at the top for one second. Breathe in and lower slowly.",
+tips: "You should feel this mainly in your glutes, with the hardest squeeze at the top. Think push through your heels and squeeze your glutes together. A common mistake is arching your lower back at the top, so keep your chin tucked and ribs down. If you feel it in the front of your thighs, move your feet a little further out. If you feel it in your hamstrings, move them a little closer. Do not bounce off the bottom. Keep the movement smooth so your lower back stays safe.",
+},
+abductor: {
+how: "Sit in the machine with your back against the pad. Place the outside of your knees against the pads and your feet on the foot rests. Set the start width so your legs begin close together. Hold the side handles and lean your upper body forward a little. Breathe out and push your knees out to the sides as far as you can. Pause for a moment at the widest point. Breathe in and let your legs come back in slowly until the weights almost touch.",
+tips: "You should feel this on the side and top of your hips, in the upper glute area. Think knees out and squeeze the side of your hips. Leaning forward a little helps the glutes do more of the work. A common mistake is letting the legs snap back in fast, so take two or three seconds on the way in. Another is using so much weight that you only move a few centimetres, so pick a weight you can push wide. Do not let the stack slam between reps.",
+},
+calf_standing: {
+how: "Step onto the machine with the balls of your feet on the edge of the platform and your heels hanging off. Place your shoulders under the pads and stand tall with your knees straight but not locked. Feet should be about hip width apart, toes pointing forward. Breathe in and lower your heels slowly as far down as you can for a full stretch. Breathe out and push up onto your toes as high as you can. Hold at the top for two seconds, then lower slowly.",
+tips: "You should feel this in the back of your lower legs, burning near the top of each rep. Think full stretch at the bottom and a tall, hard squeeze at the top. The most common mistake is bouncing quickly through short reps, so slow down and pause at both ends. Another is bending your knees to help push, so keep your legs straight. Push through your big toe, not the outside of your foot. Keep a firm grip on the handles so you do not slip off the platform.",
+},
+calf_seated: {
+how: "Sit on the machine with the balls of your feet on the foot plate and your heels hanging off. Set the knee pad so it rests firmly on top of your thighs, just above your knees. Release the safety lever. Breathe in and lower your heels slowly as far as they will go. Breathe out and push up onto your toes as high as you can. Pause at the top for a second. Lower back down slowly all the way on every rep.",
+tips: "You should feel this low in your calves, closer to your ankles than standing raises. Because your knees are bent, this works the lower calf muscle more. Think all the way down, all the way up. A common mistake is doing fast, short bounces, so slow down and use the full range. Another is lifting your heels only halfway, so push until you are high on your toes. Keep your feet pointing straight ahead. Always put the safety lever back on before you take your feet off the plate.",
+},
+back_ext: {
+how: "Set the hip pad so the top of it sits just below your hip bones, letting you bend freely at the hips. Hook your heels under the foot pads. Cross your arms over your chest or lightly behind your head. Start with your body in a straight line. Breathe in and lower your upper body forward slowly by bending at the hips. Go down until you feel a stretch in your lower back and hamstrings. Breathe out and rise back up until your body is straight again.",
+tips: "You should feel this in your lower back, glutes and the back of your thighs. Think rise up until straight, then stop. The most common mistake is swinging up past straight and arching your back, which squeezes your spine, so stop when your body forms a line. Another is moving fast with momentum, so go slow both ways. Keep your chin tucked and your neck in line with your back. When body weight gets easy, hold a light plate against your chest instead of going faster.",
+},
+lunge: {
+how: "Stand tall with a dumbbell in each hand at your sides and your feet about hip width apart. Take a long step forward with one leg. Breathe in and lower your body until both knees are bent at about a right angle and your back knee is just above the floor. Keep your chest up. Breathe out and push through your front heel to stand, bringing your back foot forward into the next step. Keep walking, switching legs each step, until you finish the reps for each leg.",
+tips: "You should feel this in the front of your thighs and your glutes, on the front leg. Think long step, chest up, drop straight down. If you lean forward a lot or your front heel lifts, take a longer step. If you feel wobbly, slow down and keep your feet a little wider apart, like walking on train tracks, not a tightrope. Do not let your front knee cave inward. Reps are per leg. Make sure you have a clear path with nothing to trip over.",
+},
+neck_flex: {
+how: "Lie face up on a flat bench with your head and neck just off the end. Fold a towel and place it on your forehead, then rest a light plate on the towel. Hold the plate gently with both hands to keep it in place. Let your head lower back slowly a short way, only as far as feels comfortable. Breathe out and bring your chin up toward your chest by curling your neck forward. Breathe in and lower back slowly. Keep the movement small and smooth.",
+tips: "You should feel this in the front of your neck. Think slow, small nods, chin toward chest. The biggest mistake is using a heavy plate or jerking your head, so start very light, even just a towel or no weight at all. Another is dropping your head back too far, so only go a short way past level. Keep your shoulders flat on the bench so your neck does the work. Your neck is delicate, so stop right away if you feel sharp pain or dizziness.",
+},
+neck_side: {
+how: "Lie on your side on a flat bench with your head and neck just off the end. Fold a towel and place it on the side of your head, then rest a light plate on the towel. Hold the plate gently with your top hand. Let your head lower slowly toward the floor a short way. Breathe out and lift your ear up toward your top shoulder. Breathe in and lower back slowly. Finish your reps, then turn over and do the other side.",
+tips: "You should feel this along the side of your neck. Think slow, small lifts, ear toward shoulder. The most common mistake is using too much weight or moving fast, so start with a very light plate or just a towel. Another is rolling your body to help, so keep your shoulders still and stacked. Do the same reps on each side. Your neck is delicate, so move gently and stop right away if you feel sharp pain, tingling or dizziness.",
+},
+inc_smith_press: {
+how: "Set an adjustable bench to about 30 degrees and place it under the Smith bar. Lie back so the bar is above your upper chest, just below your collarbone. Plant your feet flat on the floor. Grip the bar a little wider than your shoulders and pull your shoulder blades back and down. Twist the bar to unhook it. Breathe in and lower the bar slowly until it lightly touches just below your collarbone. Breathe out and press the bar back up until your arms are almost straight.",
+tips: "You should feel this in the upper part of your chest, with some front shoulder and triceps help. Think shoulder blades pinned back, chest up, and press up. A common mistake is bouncing the bar off your chest, so touch lightly and pause. Another is letting your elbows flare straight out to the sides, so keep them about 45 degrees from your body. If you feel it mostly in your shoulders, lower the bench angle a little. Set the safety stops just above your chest before you start.",
+},
+inc_db_press: {
+how: "Set an adjustable bench to about 30 degrees. Sit down with a dumbbell resting on each thigh. Lie back and use your knees to help lift the dumbbells up beside your chest. Plant your feet flat on the floor and pull your shoulder blades back and down. Start with your arms pressed up above your upper chest. Breathe in and lower the dumbbells slowly, elbows about 45 degrees from your body, until they are level with your chest. Breathe out and press them back up.",
+tips: "You should feel this in your upper chest, with some help from your front shoulders and triceps. Think lower slowly, deep stretch, then press up and slightly in. A common mistake is flaring your elbows straight out, which strains the shoulders, so keep them tucked at about 45 degrees. Another is cutting the range short, so lower until you feel a good stretch. Do not clank the dumbbells together at the top. The weight logged is per dumbbell. When done, bring them to your chest and sit up with them on your thighs.",
+},
+flat_db_press: {
+how: "Sit on a flat bench with a dumbbell resting on each thigh. Lie back and use your knees to help lift the dumbbells beside your chest. Plant your feet flat on the floor. Pull your shoulder blades back and down into the bench, and keep them there the whole set. Press the dumbbells up above your chest. Breathe in and lower them slowly, elbows about 45 degrees from your body, until they are level with your chest. Breathe out and press them back up.",
+tips: "You should feel this across the middle of your chest, with your triceps helping. Think shoulder blades squeezed down into the bench, then push the dumbbells up and slightly together. A common mistake is letting your shoulders roll forward at the top, so keep your shoulder blades pinned. Another is flaring your elbows wide, so keep them at about 45 degrees. Lower slowly, taking about two seconds. Do not drop the dumbbells to the sides at the end. Bring them to your chest and sit up with them.",
+},
+mach_inc_press: {
+how: "Adjust the seat so the handles start level with your upper chest. Sit with your back flat against the pad and your feet flat on the floor. Grip the handles with your palms facing down or in, depending on the machine. Pull your shoulder blades back and down. Breathe out and press the handles forward until your arms are almost straight. Breathe in and let the handles come back slowly until you feel a stretch across your chest.",
+tips: "You should feel this in your upper chest, with your front shoulders and triceps helping. Think chest up, shoulders down, and push through your palms. If you feel it mostly in your shoulders, the seat is likely too low, so raise it so the handles start at upper chest height. A common mistake is letting your shoulders lift off the pad, so keep your back flat. Another is letting the weight snap back, so control the return for about two seconds. Do not lock your elbows hard at the end.",
+},
+mach_inc_fly: {
+how: "Adjust the seat so the handles line up with your upper chest. Sit with your back flat against the pad and your feet on the floor. Grab the handles with a slight bend in your elbows, and keep that same bend the whole time. Pull your shoulder blades back. Breathe out and bring your hands together in a wide hugging motion, moving them up and in. Squeeze for one second where your hands meet. Breathe in and let your arms open back out slowly until you feel a stretch.",
+tips: "You should feel this in your upper chest, with a strong squeeze when your hands come together. Think hug a big tree and squeeze your chest. Keep soft elbows, but do not let them bend more and more, or it turns into a press. A common mistake is opening too far back at the stretch, which strains the front of the shoulder, so stop when your hands are level with your body. Another is rushing, so take two seconds on the way back. Keep your back on the pad.",
+},
+cable_fly_low: {
+how: "Set both cable pulleys to the lowest position and attach a handle to each. Grab one handle in each hand and step forward into the middle so there is tension on the cables. Stand with one foot slightly in front of the other and lean forward just a little. Start with your arms down and out to the sides, palms facing forward, elbows slightly bent. Breathe out and sweep your hands up and in until they meet in front of you at about chin height. Breathe in and lower slowly.",
+tips: "You should feel this in the upper part of your chest, near your collarbones. Think scoop up and in, hands finishing at chin height. Keep a slight bend in your elbows the whole time. A common mistake is pulling with your arms and turning it into a curl, so keep the elbow angle fixed. Another is shrugging your shoulders up as your hands rise, so keep your shoulders down and back. Lower slowly and feel the stretch. Stand steady with a split stance so the cables do not pull you off balance.",
+},
+pec_deck: {
+how: "Adjust the seat so the handles are level with the middle of your chest. Sit with your back flat against the pad and feet on the floor. Grab the handles, or place your forearms on the pads, with a slight bend in your elbows. Pull your shoulder blades back. Breathe out and bring the handles together in front of your chest in a hugging motion. Squeeze for a full second in the middle. Breathe in and let your arms open back out slowly until you feel a stretch.",
+tips: "You should feel this across your chest, strongest when your hands meet. Think squeeze your chest together, not push with your arms. A common mistake is slamming the pads together, so bring them in under control and pause. Another is letting your shoulders roll forward, so keep your back on the pad and chest up. Do not let your arms swing too far back at the stretch, stop when your hands are level with your body. Control the return for about two seconds so the weight stack does not crash.",
+},
+flat_smith: {
+how: "Place a flat bench under the Smith bar. Lie back so the bar is right above the nipple line of your chest. Plant your feet flat on the floor. Grip the bar a little wider than your shoulders. Squeeze your shoulder blades back and down into the bench. Twist the bar to unhook it. Breathe in and lower the bar slowly until it lightly touches your chest at the nipple line. Breathe out and press it back up until your arms are almost straight.",
+tips: "You should feel this across the middle of your chest, with your triceps and front shoulders helping. Think shoulder blades squeezed back, chest up, and press the bar away. A common mistake is letting the bar touch too high near your neck, so check the bench position before you start. Another is flaring your elbows straight out, so keep them about 45 degrees from your body. Do not bounce the bar off your chest. Always set the safety stops just above your chest so the bar cannot pin you.",
+},
+dip: {
+how: "Grab the parallel bars and jump or step up so your arms are straight and holding your body up. Bend your knees and cross your ankles behind you. Lean your upper body forward a little to put the work on your chest. Breathe in and lower yourself slowly by bending your elbows, letting them go back and slightly out. Stop when your upper arms are level with the floor. Breathe out and push yourself back up until your arms are straight again.",
+tips: "You should feel this in your lower chest, with your triceps and front shoulders helping. Think lean forward, lower slowly, then push the bars down and away. The most common mistake is going too deep, which can strain the front of your shoulders, so stop when your upper arms are level. Another is swinging or kicking, so keep your body still. If you cannot do clean reps yet, use an assisted dip machine. Keep your shoulders down away from your ears, not shrugged up.",
+},
+pushup: {
+how: "Place your hands on the floor a little wider than your shoulders, fingers pointing forward. Step your feet back so your body forms one straight line from your head to your heels. Squeeze your glutes and brace your stomach. Breathe in and lower your chest toward the floor, elbows going back at about 45 degrees from your body. Go down until your chest is just above the floor. Breathe out and push the floor away until your arms are straight again.",
+tips: "You should feel this in your chest, with your triceps and front shoulders helping. Think one straight plank, chest to the floor, then push the floor away. The most common mistake is letting your hips sag, so squeeze your glutes and stomach the whole time. Another is sticking your hips up high, so keep a straight line. Do not flare your elbows straight out to the sides. If full reps are too hard, put your hands on a bench. Keep your neck in line, looking at the floor.",
+},
+preacher_curl: {
+how: "Adjust the seat so your armpits rest on the top of the angled pad. Sit down and lay the back of your upper arm flat on the pad. Hold a dumbbell with your palm facing up. Start with your arm almost straight but not fully locked. Breathe out and curl the dumbbell up toward your shoulder, keeping your upper arm flat on the pad. Squeeze at the top. Breathe in and lower the dumbbell slowly until your arm is almost straight again.",
+tips: "You should feel this in the front of your upper arm, especially near the bottom of each rep. Think upper arm glued to the pad, only the forearm moves. The most common mistake is lifting your elbow or shoulders off the pad to swing the weight, so pick a lighter dumbbell. Another is dropping fast at the bottom, so lower slowly for about three seconds. Do not fully lock out at the bottom, because the stretched position puts strain on the elbow. Stop just before your arm goes straight.",
+},
+incline_curl: {
+how: "Set an incline bench to about 45 degrees. Sit back with your head and upper back on the pad and a dumbbell in each hand. Let your arms hang straight down behind your body, palms facing forward. Keep your upper arms still. Breathe out and curl both weights up by bending only at the elbows. Stop when your forearms are close to straight up and down. Breathe in and lower slowly until your arms are fully straight again, with a deep stretch at the bottom.",
+tips: "You should feel a big stretch in the front of your upper arm at the bottom and a hard squeeze in your biceps at the top. Think elbows stay behind you, curl with your pinkies slightly higher, and take three seconds on the way down. A common mistake is letting your elbows swing forward to finish the rep. Fix it by going lighter. Another mistake is lifting your head and shoulders off the pad. Start light, because the stretch puts a lot of load on the elbow and shoulder.",
+},
+db_curl: {
+how: "Stand tall with your feet about hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing forward. Pin your elbows to your sides and brace your stomach. Breathe out and curl the weights up toward your shoulders, bending only at the elbows. Squeeze at the top for a moment. Breathe in and lower the weights slowly until your arms are fully straight. You can curl both arms together or one at a time.",
+tips: "You should feel your biceps working hard, not your shoulders or lower back. Keep your elbows still at your sides, turn your little finger up a little at the top, and lower slowly, because the lowering half builds the arm. The most common mistake is swinging your body to get the weight up. Fix it by standing against a wall or using lighter dumbbells. Another mistake is cutting the bottom short, so straighten your arms fully. Keep your wrists straight to protect them.",
+},
+rope_hammer: {
+how: "Attach a rope to the low pulley of a cable machine. Stand facing the machine, about half a step back, feet hip-width apart. Hold one end of the rope in each hand with your thumbs pointing up and your palms facing each other. Pin your elbows to your sides. Breathe out and curl the rope up toward your shoulders, keeping your thumbs up the whole way. Squeeze at the top. Breathe in and lower slowly until your arms are straight.",
+tips: "You should feel the outer side of your upper arm and the top of your forearm working, which builds arm thickness. Keep your thumbs pointing up, elbows glued to your sides, and pull the rope ends apart slightly at the top. A common mistake is leaning back to lift more weight. Fix it by standing tall and choosing a lighter weight. Another mistake is letting the weight stack slam at the bottom, so control the lowering. Keep your wrists straight so they do not bend back.",
+},
+cable_curl: {
+how: "Attach a straight or EZ bar to the low pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the bar with your palms facing up, hands about shoulder-width apart. Step back slightly so the cable is tight. Pin your elbows to your sides. Breathe out and curl the bar up toward your chest. Stop just short of the top, where the pull is still on. Breathe in and lower slowly until your arms are straight.",
+tips: "You should feel steady pull on your biceps the whole set, because the cable never lets the tension drop. Keep your elbows still, stop just before the top so the muscle keeps working, and lower slowly for two to three seconds. A common mistake is letting your elbows drift forward at the top, which takes work off the biceps. Fix it by keeping your upper arms by your sides. Another mistake is rocking your hips. Brace your stomach and keep your wrists straight to protect them.",
+},
+hammer_curl: {
+how: "Stand tall with your feet hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing your legs and your thumbs pointing forward. Pin your elbows to your sides and brace your stomach. Breathe out and curl the weights up toward your shoulders, keeping your thumbs up the whole way. Squeeze at the top. Breathe in and lower slowly until your arms are fully straight. You can lift both arms together or one at a time.",
+tips: "You should feel the outer part of your upper arm and the top of your forearm working. Keep your thumbs pointing up the whole time, elbows still, and lower slowly. A common mistake is swinging the weights up with your body. Fix it by standing tall and going a little lighter. Another mistake is letting the dumbbells cross over your body, so curl them straight up beside you. Keep your wrists in line with your forearms so they do not bend.",
+},
+tri_overhead: {
+how: "Attach a rope to a cable set at about head height or lower. Hold the rope ends, turn around so you face away from the machine, and step forward into a split stance. Lean forward slightly. Bring your hands behind your head with your elbows bent and pointing forward. Breathe out and straighten your arms forward and up until they are almost locked. Breathe in and bend your elbows slowly, letting your hands go back behind your head for a full stretch.",
+tips: "You should feel a deep stretch along the back of your upper arm at the bottom, which is what makes this move so good. Keep your elbows pointing forward and close to your head, move only at the elbow, and pause in the stretch. A common mistake is letting your elbows flare out wide. Fix it by using a lighter weight. Another mistake is arching your lower back, so brace your stomach and keep your ribs down. Ease into the stretch to protect your elbows.",
+},
+tri_pushdown: {
+how: "Attach a straight or V-shaped bar to the high pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the bar with your palms facing down. Lean forward just a little. Pin your elbows to your sides with your forearms about level with the floor. Breathe out and push the bar down until your arms are fully straight. Squeeze for a moment. Breathe in and let the bar come back up slowly until your forearms are level again.",
+tips: "You should feel the back of your upper arms doing all the work. Keep your elbows pinned to your sides, move only your forearms, and lock your arms out fully at the bottom. The most common mistake is letting your elbows move forward and back, which turns it into a shoulder move. Fix it by using less weight. Another mistake is leaning over the bar and pushing with your body. Stand tall with your stomach braced. Keep your wrists straight so they stay safe.",
+},
+rope_pushdown: {
+how: "Attach a rope to the high pulley of a cable machine. Stand facing the machine, feet hip-width apart, and hold the rope ends with your thumbs on top. Lean forward slightly. Pin your elbows to your sides with your forearms about level with the floor. Breathe out and push the rope down, spreading the two ends apart at the bottom as your arms straighten fully. Squeeze hard. Breathe in and let the rope rise slowly until your forearms are level again.",
+tips: "You should feel a strong squeeze on the outer back of your upper arms at the bottom. Keep your elbows pinned, push down then out, and hold the squeeze for a second. A common mistake is letting your elbows drift forward or flare as you push. Fix it by going lighter and keeping your upper arms still. Another mistake is cutting the bottom short, so straighten your arms fully every rep. Control the way up so the stack does not yank your arms.",
+},
+skullcrusher: {
+how: "Lie on a flat bench with your feet flat on the floor and a dumbbell in each hand. Press the weights straight up over your chest with your palms facing each other. Now tilt your upper arms back a little so your elbows point up and slightly back. Breathe in and bend your elbows slowly, lowering the dumbbells down beside and behind your head. Stop when you feel a good stretch. Breathe out and straighten your arms back to the start.",
+tips: "You should feel the back of your upper arms stretching at the bottom and working hard on the way up. Lower behind your head, not to your face, keep your elbows pointing up, and move only at the elbow. A common mistake is letting your elbows flare out to the sides. Fix it by keeping them shoulder-width apart and using lighter weights. Another mistake is moving your upper arms back and forth. Lower slowly and stay in control so the weights stay well away from your face.",
+},
+reverse_curl: {
+how: "Stand tall with your feet hip-width apart and a dumbbell in each hand. Let your arms hang by your sides with your palms facing behind you, so your grip is palms down. Pin your elbows to your sides. Breathe out and curl the weights up toward your shoulders, keeping your palms facing down and your wrists straight. Squeeze at the top. Breathe in and lower slowly until your arms are fully straight.",
+tips: "You should feel the top of your forearms and the outer part of your upper arm working. Go lighter than you think, keep your wrists flat and in line with your forearms, and keep your elbows still. A common mistake is letting your wrists bend down as you lift. Fix it by using less weight and squeezing the handle firmly. Another mistake is swinging your body. Stand tall and move slowly. Stop if you feel sharp pain in your wrist or elbow.",
+},
+wrist_curl: {
+how: "Sit on the end of a bench with your feet flat. Hold a dumbbell in each hand with your palms facing up. Rest your forearms on your thighs so your wrists hang just past your knees. Breathe in and let the weights roll down slowly as your wrists bend toward the floor. Breathe out and curl your wrists up as high as you can, keeping your forearms flat on your legs. Squeeze at the top, then lower again. This is a small movement.",
+tips: "You should feel a burn in the inside of your forearms. Keep your forearms glued to your thighs, move only at the wrist, and use the full small range from fully down to fully up. A common mistake is lifting your forearms off your legs to help the weight up. Fix it by going lighter. Another mistake is moving too fast. Use slow, smooth reps. Start light, because wrists are small joints and do not like heavy jerks.",
+},
+pullup: {
+how: "Grab the bar with your palms facing away from you, hands a bit wider than your shoulders. Hang with your arms fully straight in a dead hang. Squeeze your stomach and keep your legs still, crossed or straight. Breathe out and pull yourself up by driving your elbows down toward your ribs. Keep going until your chin is clearly over the bar. Breathe in and lower yourself slowly all the way back to a full dead hang before the next rep.",
+tips: "You should feel your lats, the big muscles down the sides of your back, doing most of the work. Start each rep by pulling your shoulders down, think elbows to your back pockets, and lower slowly. A common mistake is half reps that stop short of the bar or the bottom. Fix it by doing fewer full reps. Another mistake is kicking or swinging. If you swung to get up, count that set as a cheat set. Never drop fast into the bottom, so your shoulders stay safe.",
+},
+chinup: {
+how: "Grab the bar with your palms facing you, hands about shoulder-width apart. Hang with your arms fully straight in a dead hang. Squeeze your stomach and keep your legs still. Breathe out and pull yourself up by driving your elbows down toward your sides. Keep going until your chin is clearly over the bar. Breathe in and lower yourself slowly back down to a full dead hang before the next rep.",
+tips: "You should feel your lats along the sides of your back and your biceps working together. Pull your shoulders down before you bend your arms, keep your chest up toward the bar, and lower slowly for two to three seconds. A common mistake is stopping halfway down. Fix it by returning to a full dead hang each rep. Another mistake is swinging your legs to get up. Keep your body still and do fewer clean reps. Avoid dropping fast at the bottom to protect your elbows and shoulders.",
+},
+pulldown: {
+how: "Sit at the lat pulldown machine and set the thigh pad so your legs are locked in snugly. Grab the bar with your palms facing away, hands a bit wider than your shoulders. Sit tall with your chest up and lean back just slightly. Breathe out and pull the bar down to the top of your chest by driving your elbows down toward your sides. Squeeze for a moment. Breathe in and let the bar rise slowly until your arms are fully straight.",
+tips: "You should feel your lats, along the sides of your back, pulling the weight. Think about driving your elbows down, not back, keep your chest up, and let your arms stretch fully at the top. A common mistake is leaning way back and turning it into a row. Fix it by staying almost upright. Another mistake is pulling the bar behind your neck, so always pull to the front. Do not let the weight yank you up, so control every rep on the way up.",
+},
+pulldown_close: {
+how: "Attach a close neutral-grip handle, where your palms face each other, to the lat pulldown. Sit down and set the thigh pad so your legs are held snugly. Grab the handle and sit tall with your chest up. Lean back just a touch. Breathe out and pull the handle down to the bottom of your chest, driving your elbows down and close to your sides. Squeeze. Breathe in and let it rise slowly until your arms are fully straight and you feel a stretch.",
+tips: "You should feel your lats working low down near your waist and a stretch under your armpits at the top. Lead with your elbows, keep your chest up to meet the handle, and pause for a second at the bottom. A common mistake is rocking your body back and forth to move the weight. Fix it by using less weight and staying still. Another mistake is shrugging your shoulders up at the top. Keep them down and away from your ears to protect your shoulders.",
+},
+rope_pullover: {
+how: "Attach a rope to the high pulley of a cable machine. Hold the rope ends, step back a couple of steps and hinge forward at your hips with a flat back. Start with your arms out in front of you at about head height, almost straight with a soft bend in your elbows. Breathe out and sweep the rope down in an arc until your hands reach your thighs. Squeeze. Breathe in and let your arms rise back up slowly until you feel a stretch.",
+tips: "You should feel your lats doing the work, not your triceps or chest. Keep your elbows soft but fixed, sweep in a big arc, and control the way up. This is not a heavy move, so pick a weight you can move smoothly. A common mistake is bending your elbows and turning it into a pushdown. Fix it by using less weight. Another mistake is rounding your back. Keep your back flat and your stomach braced so your lower back stays safe.",
+},
+chest_sup_row: {
+how: "Set an incline bench to about 30 to 45 degrees. Lie face down with your chest on the pad and your feet on the floor. Hold a dumbbell in each hand with your arms hanging straight down. Breathe out and row the weights up by pulling your elbows back past your body. Squeeze your shoulder blades together at the top. Breathe in and lower slowly until your arms are straight and your shoulders stretch forward.",
+tips: "You should feel your upper and middle back working, between and around your shoulder blades. Keep your chest on the pad, pull with your elbows, and pause for a second at the top. Because the bench holds you, there is zero strain on your lower back. A common mistake is lifting your chest off the pad to jerk the weight up. Fix it by going lighter. Another mistake is shrugging your shoulders up. Keep your neck relaxed and your shoulders down.",
+},
+cable_row: {
+how: "Sit at the seated cable row machine with your feet on the footplate and your knees slightly bent. Hold the neutral-grip handle, palms facing each other. Sit tall with your chest up and your arms straight in front of you. Breathe out and pull the handle to your belly button, driving your elbows back close to your body. Squeeze your shoulder blades together. Breathe in and let your arms straighten slowly, letting your shoulders reach forward a little for a stretch.",
+tips: "You should feel your middle and upper back squeezing at the end of each pull. Keep your chest up, pull with your elbows, and pause for a second when the handle touches your stomach. A common mistake is rocking your whole body back and forth. Fix it by using less weight and keeping your body still. Another mistake is rounding your lower back at the front. Stay tall from your hips. Keep your stomach braced so your lower back stays safe.",
+},
+db_row: {
+how: "Put your left knee and left hand on a flat bench. Plant your right foot on the floor beside the bench. Keep your back flat, about level with the floor. Hold a dumbbell in your right hand with your arm hanging straight down. Breathe out and pull the dumbbell up toward your hip, keeping your elbow close to your body. Squeeze at the top. Breathe in and lower it slowly until your arm is straight. Finish all reps, then switch sides.",
+tips: "You should feel your upper back and the side of your back working. Pull toward your hip, not your chest, think elbow to back pocket, and keep your shoulders level. A common mistake is twisting your body open to heave the weight up. Fix it by going lighter and keeping your hips and shoulders square to the floor. Another mistake is rounding your back. Keep it flat with your stomach braced. Let the bench take your weight so your lower back stays safe.",
+},
+straight_arm: {
+how: "Attach a straight bar or rope to the high pulley of a cable machine. Stand facing it, step back, and hinge forward a little at your hips. Hold the bar with your palms facing down and your arms almost locked out in front of you at head height. Breathe out and sweep the bar down in an arc until it touches your thighs. Squeeze. Breathe in and let the bar rise slowly back up until you feel a stretch under your arms.",
+tips: "You should feel your lats, along the sides of your back, doing all the work. Keep your arms almost locked, push down with your palms, and squeeze hard when the bar reaches your thighs. A common mistake is bending your elbows, which turns it into a triceps pushdown. Fix it by going lighter. Another mistake is bending far forward and using your body weight. Keep your torso still and your stomach braced. Control the way up so your shoulders stay safe.",
+},
+y_raise: {
+how: "Set an incline bench to about 30 to 45 degrees. Lie face down with your chest on the pad. Hold a light dumbbell in each hand with your arms hanging straight down and your thumbs pointing up. Breathe out and raise your arms up and out in front of you in a Y shape, until they are in line with your body. Hold for a moment. Breathe in and lower them slowly back down.",
+tips: "You should feel the middle of your back and the lower part of your traps working, not the top of your shoulders. Keep your thumbs up, pull your shoulder blades down and back, and pause at the top. Use light dumbbells, even 2 to 5 kg is plenty. A common mistake is shrugging your shoulders up to your ears. Fix it by going lighter and thinking shoulders down. Another mistake is swinging. Move slowly so your shoulders stay healthy.",
+},
+shrug: {
+how: "Stand tall with your feet hip-width apart and a heavy dumbbell in each hand. Let your arms hang straight by your sides with your palms facing your legs. Keep your chest up and your arms straight. Breathe out and lift your shoulders straight up toward your ears as high as you can. Hold the squeeze for a second. Breathe in and lower your shoulders slowly all the way down for a full stretch.",
+tips: "You should feel the traps, the muscles between your neck and shoulders, squeezing hard at the top. Go straight up and down, hold each rep at the top, and let your shoulders drop fully at the bottom. A common mistake is rolling your shoulders in circles. Fix it by moving only up and down. Another mistake is bending your elbows to pull the weight. Keep your arms straight like hooks. Keep your head still and looking forward to protect your neck.",
+},
+cable_ohp_1arm: {
+how: "Set a cable to the low pulley and attach a single handle. Stand side-on or facing away, feet about shoulder-width apart, and bring the handle up to your shoulder with your palm facing forward or in. Brace your stomach and squeeze your bum. Breathe out and press the handle straight up until your arm is straight above you. Breathe in and lower it slowly back to your shoulder. Finish all reps, then switch arms.",
+tips: "You should feel the front and side of your shoulder working, with your stomach working to keep you steady. Press straight up, keep your wrist stacked over your elbow, and stand tall without leaning. A common mistake is leaning your body away from the working arm. Fix it by using less weight and bracing harder. Another mistake is arching your lower back. Keep your ribs down and your bum squeezed. Do the same reps on both arms so they stay even.",
+},
+bb_ohp: {
+how: "Set the bar in a rack at about shoulder height. Grab it with your hands just outside your shoulders, palms facing forward. Unrack it so it rests on the front of your shoulders, elbows slightly in front of the bar. Stand with your feet hip-width apart. Squeeze your bum, brace your stomach, and keep your ribs down. Take a big breath, then press the bar straight up, moving your head back slightly so the bar passes your face. Lock out overhead and breathe out. Lower it slowly back to your shoulders.",
+tips: "You should feel your shoulders and triceps pushing, with your whole body tight. Squeeze your bum and keep your ribs down so your lower back does not arch, push your head through once the bar passes your face, and keep the bar path straight. A common mistake is leaning back to push. Fix it by using less weight. Another mistake is pressing the bar out in front of you. Keep it over your middle foot. Always use a rack so you never have to lift the bar from the floor.",
+},
+db_ohp: {
+how: "Set a bench upright, at or just below straight up. Sit with your back flat against the pad and your feet flat on the floor. Hold a dumbbell in each hand at shoulder height, palms facing forward, elbows slightly in front of your body. Breathe out and press the weights straight up until your arms are almost locked above your head. Breathe in and lower them slowly back down to shoulder height. The weight you log is per dumbbell.",
+tips: "You should feel your shoulders working, mostly the front and sides, with your triceps helping. Keep your back flat on the bench, press up and slightly in, and lower to about chin height for a full range. A common mistake is arching your back off the pad to push more weight. Fix it by going lighter. Another mistake is flaring your elbows straight out to the sides. Keep them a little forward. Get the weights to your shoulders carefully before you start.",
+},
+cable_lat_raise: {
+how: "Attach an ankle cuff to the low pulley and wrap it around your wrist. Stand side-on to the machine with the cable running behind your body. Step away so the cable is tight. Hold the machine with your free hand for balance. With a slight bend in your elbow, breathe out and raise your arm out to the side, leading with your elbow, until it reaches shoulder height. Breathe in and lower it slowly. Finish all reps, then switch arms.",
+tips: "You should feel the side of your shoulder burning, not your traps or neck. Lead with your elbow, think about reaching out wide, not up, and stop at shoulder height. The cuff takes your grip out of it so your shoulder does all the work. A common mistake is shrugging as you lift. Fix it by keeping your shoulder down and using less weight. Another mistake is leaning away to swing it up. Stay still and move slowly to keep your shoulder joint safe.",
+},
+db_lat_raise: {
+how: "Stand tall with your feet hip-width apart and a light dumbbell in each hand. Let your arms hang by your sides with a slight bend in your elbows. Lean forward just a little. Breathe out and raise your arms out to the sides, leading with your elbows, until they reach shoulder height. Pause for a moment. Breathe in and lower the weights slowly back down to your sides.",
+tips: "You should feel the side of your shoulders burning. Lead with your elbows, keep your little finger level with your thumb or a touch higher, and stop at shoulder height. The most common mistake is swinging the weights up with your body. Fix it by picking lighter dumbbells and moving slowly. Another mistake is shrugging your shoulders up to your ears. Keep them down. Lifting much higher than shoulder height or swinging hard can strain your shoulder, so stay controlled.",
+},
+rev_pec_deck: {
+how: "Sit facing the pec deck machine with your chest against the pad. Set the seat so the handles are at shoulder height. Set the arms to the reverse position. Grab the handles with your palms facing in or down and your arms almost straight in front of you. Breathe out and push your arms out and back in a wide arc until they are in line with your body. Pause. Breathe in and let your arms return slowly to the front.",
+tips: "You should feel the back of your shoulders working, not the middle of your back. Push out with the back of your shoulder, not by squeezing your shoulder blades together, keep your arms almost straight, and pause at the end. A common mistake is pinching your shoulder blades, which moves the work to your upper back. Fix it by using less weight and thinking about reaching wide. Another mistake is jerking the handles. Keep your chest on the pad and move slowly to protect your shoulders.",
+},
+face_pull: {
+how: "Set a cable pulley at about head height and clip on a rope. Grab the rope ends with your palms facing down. Step back until your arms are straight and the weight lifts off the stack. Stand tall with a soft bend in your knees. Breathe out as you pull the rope toward your forehead, splitting the ends apart and driving your elbows high and wide. Finish with your knuckles pointing up at the ceiling. Hold for one second, then breathe in as you let your arms go straight again.",
+tips: "You should feel this in the back of your shoulders and between your shoulder blades. Think about pulling the rope apart, not just back. Keep your elbows at least as high as your hands. Turn your knuckles to the ceiling at the end, which keeps your shoulders back. A common mistake is leaning back and using your body to yank the weight. Fix it by going lighter and standing still. Another mistake is shrugging up to your ears, so keep your neck long. Use a light weight and smooth reps to protect your shoulders.",
+},
+plank: {
+how: "Lie face down on the floor. Put your forearms on the ground with your elbows right under your shoulders. Stretch your legs back and rest on your toes, feet about hip width apart. Lift your body off the floor so you make one straight line from your head to your heels. Squeeze your glutes and pull your ribs down toward your hips. Look at the floor just in front of your hands. Breathe slowly and steadily the whole time. Hold for the full time, then lower your knees to rest.",
+tips: "You should feel your stomach working hard, with some work in your glutes and shoulders too. Squeeze your glutes like you are holding a coin. Tuck your ribs down so your lower back stays flat. Push the floor away with your forearms. The most common mistake is letting your hips sag, which puts stress on your lower back. Another is pushing your hips up high, which makes it too easy. Use a mirror or a video to check your line. Stop the set if your lower back starts to ache.",
+},
+hang_leg_raise: {
+how: "Grab a pull-up bar with an overhand grip, hands about shoulder width apart. Hang with your arms straight and your feet off the floor. Pull your shoulders down a little so you are not hanging loose. Breathe out and curl your hips up as you lift your legs. Bend your knees if straight legs are too hard. Bring your knees or feet up until your hips roll forward and your lower back rounds. Pause for a second. Breathe in as you lower your legs slowly until they hang straight again, without swinging.",
+tips: "You should feel this deep in your lower stomach, not mostly in the front of your hips. Think about curling your hips up toward your chest, not just lifting your legs. Lower your legs slowly, taking two to three seconds. The most common mistake is swinging. Fix it by pausing at the bottom of each rep until your body is still. Another mistake is only lifting your legs to hip height, which works the hip muscles more than the abs. Use straps if your grip gives out first. Get down from the bar carefully.",
+},
+cable_crunch: {
+how: "Set a cable pulley up high and clip on a rope. Kneel facing the machine, about a step away. Hold the rope ends beside your head. Sit your hips back a little so they stay above your knees. Breathe out hard as you round your spine and bring your elbows down toward your knees. Keep your hips still the whole time. Squeeze your stomach at the bottom for one second. Breathe in as you slowly uncurl and let the cable pull you back up to the start.",
+tips: "You should feel a strong squeeze in your stomach, from just under your chest down to your belly button. Think about bringing your ribs toward your hips. Keep your hands locked by your head so your arms do not pull the weight. The most common mistake is rocking your hips back and forth, which turns it into a hip move. Fix it by keeping your hips frozen in place. Another mistake is going too heavy and pulling with your arms. Pick a weight you can control. Put a mat under your knees for comfort.",
+},
+bb_bench: {
+how: "Lie on a flat bench with your eyes under the bar. Plant your feet flat on the floor. Grab the bar a bit wider than shoulder width. Pinch your shoulder blades together and down, and keep a small arch in your upper back. Lift the bar off the rack and hold it over your shoulders with straight arms. Breathe in and lower the bar slowly until it touches your mid chest. Keep your elbows angled slightly in toward your body. Breathe out as you press the bar back up to straight arms.",
+tips: "You should feel this in your chest, with help from the front of your shoulders and your triceps. Push your feet into the floor to stay tight. Keep your shoulder blades pinched the whole set. Press the bar up and slightly back over your shoulders. A common mistake is flaring your elbows straight out to the sides, which can hurt your shoulders. Tuck them in a little. Another is bouncing the bar off your chest, so touch softly. Always use a spotter or set the safety bars just under chest height.",
+},
+inc_bb_bench: {
+how: "Set the bench at about 30 degrees. Lie back with your eyes under the bar and plant your feet flat on the floor. Grab the bar a bit wider than shoulder width. Pinch your shoulder blades back and down. Lift the bar off the rack and hold it over your upper chest with straight arms. Breathe in and lower the bar slowly until it touches just under your collarbone. Keep your forearms straight up and down. Breathe out as you press the bar back up to straight arms.",
+tips: "You should feel this in your upper chest, near your collarbone, with some front shoulder and triceps. Keep the bench low, about 30 degrees, since a steeper bench turns it into a shoulder press. Keep your shoulder blades pinched and your chest up. The most common mistake is lowering the bar too low on your chest. Fix it by aiming just under the collarbone. Another mistake is lifting your hips off the bench to push more weight. Keep your glutes down. Use a spotter or safety bars on every heavy set.",
+},
+mach_chest_press: {
+how: "Set the seat so the handles line up with your mid chest. Sit with your back flat on the pad and your feet flat on the floor. Grab the handles with the grip the machine gives you. Pinch your shoulder blades back. Breathe out as you push the handles forward until your arms are almost straight. Do not lock your elbows hard. Breathe in as you let the handles come all the way back slowly, until you feel a full stretch across your chest. Then press again.",
+tips: "You should feel your chest working, especially the stretch at the back of each rep. Keep your back and head on the pad the whole time. Think about squeezing your arms together as you push. Let the handles come all the way back for a full stretch, but stay in control. A common mistake is cutting the reps short. Another is letting your shoulders roll forward at the front. Keep them pinned back. Set the seat height right before your first set, since a bad height can strain your shoulders.",
+},
+cable_fly_mid: {
+how: "Set both cable pulleys at shoulder height and attach single handles. Grab one handle in each hand and take a step forward so the cables pull your arms back. Stand with one foot in front of the other for balance. Keep a soft bend in your elbows. Breathe out as you bring your hands together in front of your chest in a wide hugging arc. Squeeze where your hands meet for one second. Breathe in as you open your arms slowly until you feel a stretch across your chest.",
+tips: "You should feel your chest squeezing as your hands come together and stretching as they open. Picture hugging a big tree. Keep the bend in your elbows the same the whole rep, so your arms move like one piece. Squeeze hard where your hands meet. A common mistake is bending and straightening your elbows, which turns it into a press. Another is going so heavy that your shoulders roll forward. Use a weight you can hold for a pause. Do not let the cables yank your arms back too far.",
+},
+cable_fly_high: {
+how: "Set both cable pulleys up high and attach single handles. Grab one in each hand and step forward so your arms are pulled up and back. Stand with one foot in front of the other and lean forward a little. Keep a soft bend in your elbows. Breathe out as you sweep your hands down and together in a wide arc. Finish with your hands in front of your belly button. Squeeze for one second. Breathe in as you let your arms rise back up slowly until you feel a stretch.",
+tips: "You should feel this in the lower part of your chest. Think about pulling your hands down and in, toward your belly button. Keep the bend in your elbows the same from start to finish. Keep your chest up and proud. A common mistake is letting your shoulders round forward, which takes the work off your chest. Another is using your body weight to pull the cables down. Stand steady and use a weight you can control. Do not let the cables pull your arms too far back at the top.",
+},
+landmine_press: {
+how: "Put one end of a barbell in a landmine holder or a corner. Stand facing the other end in a split stance, feet about hip width apart. Hold the bar end in one hand at the front of your chest, with your elbow tucked in. Brace your stomach. Breathe out as you press the bar up and across toward the middle of your body, until your arm is almost straight. Breathe in as you lower it back to your chest slowly. Do all your reps on one arm, then switch.",
+tips: "You should feel this in your upper chest and the front of your shoulder. Press up and across, so your hand ends near the middle of your body. Reach a little at the top to squeeze your chest. Keep your body still and your stomach braced. A common mistake is twisting your hips to move the bar. Fix it by squeezing your glutes and staying square. Another is pressing straight up instead of across, which works your shoulder more. Make sure the bar end is locked in place so it cannot slide.",
+},
+tbar_row: {
+how: "Load the T-bar or a landmine bar and stand over it with your feet about shoulder width apart. Hinge at your hips with a slight bend in your knees until your chest leans forward. Grab the handle with both hands. Keep your chest up and your back flat. Let your arms hang straight. Breathe out as you pull the handle up to your stomach, squeezing your shoulder blades together. Pause for a second. Breathe in as you lower the weight slowly until your arms are straight again.",
+tips: "You should feel this in the middle of your back, between your shoulder blades, and in your lats. Think about pulling with your elbows, not your hands. Squeeze your shoulder blades together at the top. Keep your chest up so your back stays flat. A common mistake is standing up more and more as you pull, which turns it into a shrug. Stay in the same hinge. Another is rounding your lower back. Use less weight and keep a flat back. Stop if you feel any pain in your lower back.",
+},
+bb_row: {
+how: "Stand with your feet about hip width apart and the bar over your mid foot. Grab it with an overhand grip, a bit wider than shoulder width. Hinge at your hips with soft knees until your body leans forward to about 45 degrees. Keep your back flat and let the bar hang at arm's length. Brace your stomach. Breathe out as you pull the bar to your belly button, driving your elbows back. Pause for a second. Breathe in as you lower the bar slowly until your arms are straight.",
+tips: "You should feel this across your upper back and lats, with some work in your biceps. Lead with your elbows and squeeze your shoulder blades at the top. Keep your body angle the same on every rep. The most common mistake is jerking the bar up with your hips and back. Fix it by lowering the weight and using a smooth pull. Another is rounding your back. Keep your chest up and your stomach tight. If your lower back gets tired before your upper back, rest or switch to a supported row.",
+},
+seal_row: {
+how: "Set a flat bench up high on blocks, or use a seal row bench. Put a barbell under it. Lie face down on the bench with your chin just past the end. Reach down and grab the bar with an overhand grip, a bit wider than shoulder width. Let your arms hang straight. Breathe out as you pull the bar up toward the bench, driving your elbows back. Squeeze your shoulder blades together at the top. Breathe in as you lower the bar slowly until your arms are straight again.",
+tips: "You should feel this in your upper back, between your shoulder blades, and in your rear shoulders. Since your chest is on the bench, all the work goes into your back. Keep your chest pressed into the pad the whole time. Think about pulling your elbows up to the ceiling. A common mistake is lifting your chest off the bench to get the bar higher. Fix it by using less weight. Another is cutting the reps short at the bottom. Let your arms go fully straight. Get on and off the high bench carefully.",
+},
+meadows_row: {
+how: "Put one end of a barbell in a landmine holder or a corner and load the other end. Stand side on to the bar in a split stance, with your front foot near the plates. Hinge forward and rest your free forearm on your front knee. Grab the fat end of the bar with an overhand grip. Keep your back flat. Breathe out as you pull your elbow high and back, past your body. Breathe in as you lower the bar slowly until your arm is straight. Finish one arm, then switch.",
+tips: "You should feel this in your lats and upper back on the side that is pulling. Let the weight stretch your back at the bottom of each rep. Drive your elbow up and back, toward the ceiling. Keep your hips and shoulders square to the floor. A common mistake is twisting your body to swing the bar up. Fix it by bracing on your knee and using less weight. Another is gripping hard with a bent wrist. Use straps if your grip fails. Keep your back flat to protect it.",
+},
+mach_row: {
+how: "Set the seat so the handles are at about chest height when your arms are straight. Sit down and press your chest firmly against the pad. Plant your feet. Grab the handles and let your arms reach out fully. Breathe out as you pull your elbows back, squeezing your shoulder blades together. Hold the squeeze for one second. Breathe in as you let the handles go forward slowly, until your arms are straight and you feel a stretch across your back.",
+tips: "You should feel this in the middle of your back and your lats. Keep your chest on the pad the whole time. Think about pulling with your elbows and squeezing your shoulder blades. Go slow on the way out, about two to three seconds. A common mistake is leaning back off the pad to move more weight. Fix it by lowering the weight. Another is shrugging your shoulders up to your ears. Keep your neck long and your shoulders down. Adjust the seat and chest pad before your first set so you fit the machine.",
+},
+wide_cable_row: {
+how: "Clip a wide straight bar to a seated cable row. Sit down and put your feet on the footplate with your knees slightly bent. Grab the bar with an overhand grip, hands wider than your shoulders. Sit tall with your chest up and your arms straight. Breathe out as you pull the bar to the bottom of your chest, keeping your elbows out wide. Squeeze your shoulder blades together for one second. Breathe in as you let the bar go forward slowly until your arms are straight again.",
+tips: "You should feel this across your upper back and in the back of your shoulders. Keep your elbows out to the sides, about level with your chest. Think about pulling your elbows back and apart. Sit tall and keep your body still. A common mistake is rocking your body back and forth to move the weight. Fix it by locking your upper body in place. Another is pulling the bar to your belly, which works your lats more. Aim for the bottom of your chest. Keep your lower back flat, not rounded.",
+},
+sa_pulldown: {
+how: "Clip a single handle to a high cable. Sit at the pulldown seat with the knee pad snug on your legs, or kneel facing the cable. Grab the handle with one hand and let your arm reach up fully, so you feel a big stretch along your side. Breathe out as you pull your elbow down toward your hip. Keep your chest up. Squeeze for one second at the bottom. Breathe in as you let the handle rise slowly until your arm is straight. Finish one side, then switch.",
+tips: "You should feel this along the side of your back, from your armpit down toward your waist. Think about pulling your elbow down to your back pocket. Let your shoulder rise at the top to get a big stretch. Keep your chest up and your body still. A common mistake is leaning to the side to pull the weight. Fix it by sitting tall and using less weight. Another is pulling with your biceps. Hold the handle loosely, like a hook. Control the weight on the way up.",
+},
+deadlift: {
+how: "Stand with your feet about hip width apart and the bar over your mid foot. Hinge at your hips and bend your knees to grab the bar just outside your legs. Drop your hips until your shins touch the bar. Flatten your back and lift your chest. Take a big breath into your stomach and brace hard. Push the floor away with your legs and stand up tall, keeping the bar close. Breathe out at the top. Then push your hips back and lower the bar along your legs to the floor.",
+tips: "You should feel this in your glutes, hamstrings and the muscles along your spine. Keep the bar touching or close to your legs the whole way. Think about pushing the floor away, not pulling with your back. Squeeze your glutes at the top. The biggest mistake is rounding your lower back. Fix it by bracing harder and lowering the weight. Another is leaning back at the top, so just stand up straight. Start light and build up over many weeks. Stop if you feel sharp pain.",
+},
+bb_shrug: {
+how: "Set a barbell in a rack at about thigh height. Stand close and grab it with an overhand grip, just outside your thighs. Lift it out and stand tall with your arms straight and your feet about hip width apart. Breathe out as you shrug your shoulders straight up toward your ears. Hold at the top for one second. Breathe in as you lower your shoulders slowly until you feel a stretch in your neck and upper back. Keep your arms straight the whole time.",
+tips: "You should feel this in your traps, the muscles between your neck and shoulders. Think about lifting your shoulders straight up to your ears. Hold the squeeze for a full second at the top. Keep your arms long, like ropes. A common mistake is rolling your shoulders in a circle, which adds risk and no benefit. Just go up and down. Another is bending your elbows to help lift. Keep them straight. Use straps if your grip fails first. Keep your chin level, not pushed forward.",
+},
+mach_shoulder_press: {
+how: "Set the seat so the handles sit just under your shoulder height. Sit with your back flat on the pad and your feet flat on the floor. Grab the handles with your palms facing forward or facing in. Brace your stomach. Breathe out as you press the handles up until your arms are almost straight. Do not lock your elbows hard. Breathe in as you lower the handles slowly back to just under shoulder height. Keep your back on the pad the whole time.",
+tips: "You should feel this mainly in the front and sides of your shoulders, with some triceps. Press straight up and keep your wrists over your elbows. Lower slowly, taking about two to three seconds. Keep your head and back against the pad. A common mistake is arching your lower back off the pad to push more weight. Fix it by bracing your stomach and lowering the weight. Another is cutting the reps short. Bring the handles all the way down to shoulder height. Set the seat height right to protect your shoulders.",
+},
+arnold_press: {
+how: "Sit on a bench with the back set upright. Hold a dumbbell in each hand at shoulder height, with your palms facing you and your elbows in front. Plant your feet flat on the floor. Brace your stomach. Breathe out as you press the dumbbells up, turning your palms out to face forward as you go. Finish with your arms almost straight over your head. Breathe in as you lower the dumbbells slowly, turning your palms back to face you at the bottom.",
+tips: "You should feel this all around your shoulders, front and sides, with some triceps. Make the turn smooth and do it during the press, not before or after. Press up in a straight line over your shoulders. Keep your back against the bench. A common mistake is turning your palms first and then pressing, which turns it into a normal press. Another is arching your lower back. Brace your stomach and use lighter dumbbells. Lower the dumbbells under control, and do not drop them at the end of the set.",
+},
+landmine_ohp: {
+how: "Put one end of a barbell in a landmine holder or a corner. Kneel on one knee facing the bar. If you press with your right arm, put your right knee down. Hold the bar end in one hand at your shoulder. Squeeze your glutes and brace your stomach. Breathe out as you press the bar up and forward until your arm is straight. Breathe in as you lower it back to your shoulder slowly. Do all your reps on one arm, then switch sides and knees.",
+tips: "You should feel this in the front of your shoulder and your upper chest, with your core keeping you steady. The angled path is easy on your shoulders. Press up and forward, reaching at the top. Keep your body tall and still. A common mistake is leaning back to push the bar. Fix it by squeezing the glute on your down knee. Another is letting your elbow flare out wide. Keep it a little in front of your body. Put a pad under your knee and make sure the bar end cannot slide.",
+},
+mach_lat_raise: {
+how: "Set the seat so your shoulders line up with the machine's pivot point. Sit down with your chest against the pad if it has one. Put the pads on the outside of your upper arms, just above your elbows. Grab the handles lightly. Breathe out as you lift your elbows out to the sides until your arms are level with your shoulders. Pause for a second. Breathe in as you lower your arms slowly, taking two to three seconds, until the weight almost touches the stack.",
+tips: "You should feel this in the side of your shoulders. Think about pushing your elbows out to the walls, not lifting with your hands. Lower the weight slowly, since that is where a lot of the work happens. Keep your shoulders down, away from your ears. A common mistake is shrugging up to move the weight, which works your traps. Fix it by using less weight. Another is lifting too high above your shoulders. Stop at shoulder level. Line the seat up with the pivot so your shoulders move freely.",
+},
+db_rear_fly: {
+how: "Set a bench to a low incline. Lie face down with your chest on the pad and your feet on the floor. Hold a light dumbbell in each hand with your arms hanging straight down and your palms facing each other. Keep a soft bend in your elbows. Breathe out as you sweep your arms out wide to the sides, until they are about level with your body. Pause for a second. Breathe in as you lower the dumbbells slowly back down until your arms hang straight again.",
+tips: "You should feel this in the back of your shoulders. Think about pushing the dumbbells out to the walls, not up to the ceiling. Keep the same small bend in your elbows the whole time. Use light weights, since this is a small muscle. A common mistake is squeezing your shoulder blades hard together, which turns it into an upper back move. Keep them still. Another is going too heavy and swinging. Keep your chest on the pad. Lower slowly and do not let the dumbbells crash together.",
+},
+upright_row: {
+how: "Clip a straight bar to a low cable. Stand facing the machine with your feet about hip width apart. Grab the bar with an overhand grip, hands wider than your shoulders. Stand tall with your arms hanging straight. Breathe out as you pull your elbows up and out to the sides, leading with your elbows. Stop when your elbows reach shoulder height. Pause for a second. Breathe in as you lower the bar slowly until your arms are straight again.",
+tips: "You should feel this in the side of your shoulders, with some work in your traps. Lead with your elbows and keep them higher than your hands. Use a wide grip, which is kinder on your shoulders. Stand tall and keep your body still. A common mistake is pulling your elbows higher than your shoulders, which can pinch your shoulder joint. Stop at shoulder height. Another is using a narrow grip. Keep your hands wide. If you feel pinching in your shoulder, pull lower or skip it that day.",
+},
+ez_curl: {
+how: "Grab an EZ bar on the angled parts of the handle, about shoulder width apart, with your palms facing up. Stand tall with your feet about hip width apart and your arms straight. Keep your elbows at your sides. Breathe out as you curl the bar up toward your shoulders, bending only at your elbows. Squeeze your biceps at the top. Breathe in as you lower the bar slowly until your arms are fully straight again. Keep your upper body still on every rep.",
+tips: "You should feel this in the front of your upper arms. Keep your elbows still at your sides, like they are pinned there. Lower the bar slowly, taking about two to three seconds. Squeeze hard at the top. The bent bar is easier on your wrists than a straight bar. A common mistake is swinging your body to lift the weight. Fix it by standing tall and using less weight. Another is not straightening your arms at the bottom. Go all the way down. Keep your wrists straight, not bent back.",
+},
+bayesian_curl: {
+how: "Set a cable pulley at the lowest point and clip on a single handle. Grab it with one hand, palm facing forward. Turn away from the machine and step forward until your arm is pulled behind your body. Stand in a split stance. Keep your elbow pointing down and a little behind you. Breathe out as you curl the handle up toward your shoulder, keeping your elbow still. Squeeze at the top. Breathe in as you lower it slowly until your arm is straight and stretched behind you. Finish one arm, then switch.",
+tips: "You should feel this in the front of your upper arm, with a big stretch at the bottom. Let your arm go fully straight behind you on every rep. Keep your elbow pinned in place, a little behind your body. Squeeze hard at the top. A common mistake is letting your elbow swing forward as you curl, which takes away the stretch. Fix it by using less weight. Another is leaning forward to help. Stand tall and steady. Control the weight on the way down so it does not yank your arm.",
+},
+spider_curl: {
+how: "Set a bench to about 45 degrees. Lie face down with your chest on the top of the pad and your feet on the floor. Hold a dumbbell in each hand with your arms hanging straight down and your palms facing forward. Breathe out as you curl the dumbbells up toward your shoulders, keeping your upper arms still and pointing at the floor. Squeeze hard at the top. Breathe in as you lower the dumbbells slowly until your arms are fully straight again.",
+tips: "You should feel a strong squeeze in your biceps, mostly at the top. Your arms hang in front of your body, so you cannot swing. Keep your upper arms still and pointing straight down. Squeeze hard at the top for one second. A common mistake is moving your elbows forward or back to help lift. Fix it by using lighter dumbbells. Another is cutting the reps short at the bottom. Let your arms go fully straight. Keep your chest on the pad and your wrists straight.",
+},
+conc_curl: {
+how: "Sit on the end of a bench with your feet wide and flat on the floor. Hold one dumbbell with your palm facing up. Rest the back of your upper arm on your inner thigh, just above the knee. Let the arm hang almost straight. Breathe out as you curl the dumbbell up toward your shoulder. Squeeze at the top for a second. Breathe in as you lower it slowly until your arm is nearly straight again. Do all your reps, then switch arms.",
+tips: "You should feel a strong squeeze in the front of your upper arm, and nothing in your back. Keep your elbow pinned to your thigh the whole time. Turn your little finger up a bit at the top for a harder squeeze. A common mistake is swinging your body or lifting the elbow off the leg. Pick a lighter dumbbell and slow down. Another mistake is cutting the bottom short, so let the arm open up fully. Do not let the weight drop fast and jerk your elbow straight.",
+},
+ez_skull: {
+how: "Lie flat on a bench with your feet on the floor. Hold the EZ bar on the angled parts with a close grip, palms facing away. Press the bar straight up over your chest. Tip your arms back a little so they point toward your head. Breathe in as you bend only your elbows and lower the bar slowly behind your head. Stop when you feel a deep stretch in the back of your arms. Breathe out and straighten your arms to bring the bar back up.",
+tips: "You should feel this in the back of your upper arms. Keep your elbows pointing up and close together. Think of moving only at the elbow, like a hinge. A common mistake is letting the elbows flare out wide. Fix it by using a lighter weight and squeezing them in. Another mistake is moving the upper arms forward and back, which turns it into a press. Keep them still. Lower the bar with control every rep, and ask for a spotter or use light weight if you are new to it.",
+},
+jm_press: {
+how: "Set a flat bench under the Smith machine so the bar lines up over your lower chest. Lie down with your feet flat. Grip the bar with your hands a bit closer than shoulder width. Unrack it and hold it with straight arms. Breathe in as you lower the bar toward your chin, letting your elbows bend and travel forward toward your feet. Stop a few centimetres above your chin and throat. Breathe out and press the bar back up to straight arms.",
+tips: "You should feel this mostly in the back of your arms, with a little chest. Keep your elbows pointing toward your feet, not out to the sides. Let the bar come down in a slight curve, half press and half skullcrusher. A common mistake is going too heavy too soon, which hurts the elbows. Start light and add weight slowly. Another mistake is letting the elbows flare, so keep them tucked. Always set the Smith safety stops just above your face height before you start.",
+},
+cg_bench: {
+how: "Lie on a flat bench with your eyes under the bar and your feet flat on the floor. Grip the bar with your hands about shoulder width apart. Pull your shoulder blades back and down. Unrack the bar and hold it over your chest with straight arms. Breathe in as you lower the bar slowly to your lower chest, keeping your elbows close to your sides. Touch lightly, then breathe out and press the bar straight back up until your arms are locked.",
+tips: "You should feel the back of your arms working hard, plus some chest and front shoulder. Keep your elbows tucked in at about 30 to 45 degrees from your body. Push your feet into the floor and keep your upper back tight. A common mistake is gripping too narrow, which hurts the wrists. Shoulder width is enough. Another mistake is bouncing the bar off your chest, so pause lightly instead. Use a spotter or safety pins when you lift heavy, because this lift can pin you.",
+},
+db_oh_ext: {
+how: "Sit on a bench with back support, or stand tall. Hold one dumbbell with both hands under the top plate, palms facing up. Press it straight up over your head. Keep your upper arms close to your ears. Breathe in as you bend your elbows and lower the dumbbell slowly behind your head. Go as low as you can for a full stretch. Breathe out and straighten your arms to push the dumbbell back up, stopping just before your elbows lock hard.",
+tips: "You should feel a big stretch and then a squeeze in the back of your upper arms. Keep your elbows pointing up at the ceiling and close together. Keep your ribs down so your lower back does not arch. A common mistake is letting the elbows drift out wide, so think of squeezing them in. Another mistake is only going half way down. The deep stretch is the best part, so use a weight you can control there. Hold the dumbbell firmly so it can never slip near your head.",
+},
+cable_kickback: {
+how: "Set a single pulley at about knee height or lower. Hold the cable end or handle in one hand. Step back and lean forward from your hips, with a flat back and soft knees. Lift your upper arm until it is in line with your body, close to your side. Start with your elbow bent. Breathe out as you straighten your arm fully behind you. Squeeze for a second. Breathe in as you bend the elbow slowly back. Finish your reps, then switch arms.",
+tips: "You should feel this in the back of your upper arm, mostly at the top of each rep. Keep your upper arm totally still, only your forearm moves. Lock the arm all the way straight and squeeze hard. A common mistake is swinging the whole arm to move the weight. Lower the weight until only the elbow moves. Another mistake is rounding your back, so keep your chest proud and use your free hand for support. Stand steady so the cable cannot pull you off balance.",
+},
+rev_wrist_curl: {
+how: "Sit on a bench and hold a light dumbbell in each hand with your palms facing down. Rest your forearms on your thighs so your wrists hang just past your knees. Let the backs of your hands drop down toward the floor. Breathe out as you lift the backs of your hands up as high as you can, moving only at the wrist. Hold for a second at the top. Breathe in and lower them slowly back down.",
+tips: "You should feel a burn on the top of your forearms. Keep your forearms flat and still on your thighs. Move slowly, the range is small. A common mistake is using too much weight and lifting with the elbows or shoulders. Go light, this muscle is small. Another mistake is rushing, so count two seconds down every rep. Grip the dumbbell firmly but do not squeeze so hard your fingers ache. Stop if you feel sharp pain in the wrist, not just a burn.",
+},
+hack_squat: {
+how: "Step into the hack squat machine with your back and shoulders flat against the pads. Place your feet low on the platform, about shoulder width apart, toes turned out a little. Stand up and release the safety handles. Breathe in and bend your knees, sitting down slowly. Let your knees travel forward over your toes. Go as deep as you can while your back stays on the pad. Breathe out and push through your whole foot to stand back up, without locking your knees hard.",
+tips: "You should feel this mostly in the front of your thighs. Keep your back and hips pressed into the pad the whole time. Push the floor away through your whole foot, not just your toes. A common mistake is cutting the depth short, so lower the weight and go deeper. Another mistake is letting your knees cave in, so push them out in line with your toes. Do not bounce at the bottom. Always lock the safety handles back in place when you finish your set.",
+},
+pendulum_squat: {
+how: "Step into the pendulum squat machine and place your shoulders under the pads with your back against the back pad. Put your feet in the middle of the platform, about hip width apart. Stand up and release the safety. Breathe in and lower yourself slowly by bending your knees. Take about two or three seconds to go down. Go as deep as you can with your heels still flat. Breathe out and push through your whole foot to stand back up.",
+tips: "You should feel a deep stretch and a hard push in the front of your thighs. Go down slow and in control, then drive up strong. Keep your heels flat and push through the middle of your foot. A common mistake is going too heavy and only doing half reps. Lower the weight so you can hit full depth. Another mistake is letting your hips lift off the pad, so keep them pressed back. Do not lock your knees hard at the top, and put the safety back on after your set.",
+},
+front_squat: {
+how: "Set the bar in a rack at about chest height. Step under it and rest it on the front of your shoulders, close to your neck. Hold it with your fingertips just outside your shoulders and lift your elbows high. Unrack it and step back. Stand with feet about shoulder width apart. Breathe in and brace your stomach. Sit down between your knees, keeping your chest up. Go as deep as you can while staying upright. Breathe out and stand back up.",
+tips: "You should feel this in the front of your thighs and in your upper back and core. Keep your elbows high the whole time, this stops the bar rolling forward. Stay tall, like your back is against a wall. A common mistake is the elbows dropping, which tips you forward. Push them up as you stand. Another mistake is the knees caving in, so push them out over your toes. Squat inside a rack with safety bars set just below your lowest point, so you can drop the bar safely.",
+},
+goblet_squat: {
+how: "Hold one dumbbell upright at your chest, with both hands cupping the top end. Keep your elbows pointing down. Stand with your feet a bit wider than shoulder width, toes turned out a little. Breathe in and brace your stomach. Sit down slowly between your knees, keeping your chest up. Go as deep as you can with your heels flat, until your elbows come near your knees. Breathe out and push through your whole foot to stand back up.",
+tips: "You should feel this in your front thighs and glutes. Keep the dumbbell close to your chest so you stay upright. Push your knees out so they follow your toes. A common mistake is leaning forward and letting the dumbbell drift away from the body. Hug it in tighter. Another mistake is lifting your heels, so keep them flat and do not go deeper than your ankles allow. Move slowly at the bottom. Do not round your lower back at the deepest point.",
+},
+seated_leg_curl: {
+how: "Sit in the seated leg curl machine. Line up your knees with the machine's pivot point. Put the lower pad on the back of your legs just above your heels. Lower the thigh pad so it holds your legs down firmly. Hold the handles. Lean your chest forward a little. Breathe out as you curl your heels down and back under the seat as far as you can. Squeeze for a second. Breathe in as you let your legs come back up slowly to almost straight.",
+tips: "You should feel this in the back of your thighs. Leaning forward a little stretches the hamstrings more and makes them work harder. Squeeze hard when your heels are tucked under you. A common mistake is letting the weight snap back up fast. Take two to three seconds on the way back. Another mistake is lifting your hips off the seat, so keep the thigh pad tight. Set the pads right before your first rep, so your knees line up with the pivot and do not get strained.",
+},
+lying_leg_curl: {
+how: "Lie face down on the lying leg curl machine. Line up your knees just past the edge of the bench. Put the pad on the back of your legs just above your heels. Hold the handles. Press your hips flat into the pad. Breathe out as you curl your heels up toward your bottom as far as you can. Squeeze at the top for a second. Breathe in as you lower your legs slowly until they are almost straight.",
+tips: "You should feel the back of your thighs working, with a hard squeeze at the top. Keep your hips pressed into the pad the whole time. Point your toes up toward your shins to help the hamstrings work. A common mistake is lifting your hips to swing the weight up. Lower the weight so your hips stay down. Another mistake is dropping the weight fast, so control it on the way down. Line your knees up with the pivot so the movement feels smooth and safe.",
+},
+nordic_curl: {
+how: "Kneel on a soft mat or pad. Have a partner hold your ankles down, or hook them under a fixed bar or bench. Keep your body straight from your knees to your head, with your hips pushed forward. Cross your arms or hold your hands up in front of your chest. Breathe in and slowly lean forward, lowering your body toward the floor as slowly as you can. When you cannot hold it, catch yourself with your hands. Push off lightly and pull yourself back up.",
+tips: "You should feel a very strong pull in the back of your thighs. This is hard, so few reps are normal. Keep your hips straight, do not bend at the waist. Fight the fall for as long as you can. A common mistake is bending at the hips to make it easier. Squeeze your glutes to stay straight. Another mistake is dropping fast at the end, so keep your hands ready. Start with only a few reps, this exercise can leave you very sore for days.",
+},
+db_rdl: {
+how: "Stand with your feet about hip width apart and a dumbbell in each hand in front of your thighs. Bend your knees a little and keep them that way. Breathe in and push your hips back. Let the dumbbells slide down close to your legs. Keep your back flat and your chest proud. Lower until you feel a big stretch in the back of your legs, usually around mid-shin. Breathe out and push your hips forward to stand back up tall.",
+tips: "You should feel a deep stretch in the back of your thighs and then your glutes working as you stand. Think of pushing your hips back to touch a wall behind you. Keep the dumbbells touching or close to your legs. A common mistake is rounding your back to reach lower. Only go as low as your back stays flat. Another mistake is bending the knees too much and turning it into a squat. Keep a slight bend only. Keep your neck in line with your back.",
+},
+bb_hip_thrust: {
+how: "Sit on the floor with your upper back against the side of a bench. Roll a padded barbell over your legs until it sits on your hips. Plant your feet flat, about shoulder width apart. Hold the bar with both hands. Breathe in, then breathe out as you drive through your heels and lift your hips up. Stop when your body is flat like a table from knees to shoulders. Squeeze your glutes hard for a second. Lower your hips slowly back down.",
+tips: "You should feel this mostly in your glutes. Tuck your chin and look forward, not up at the ceiling. Push through your heels and squeeze hard at the top. A common mistake is arching the lower back at the top. Tuck your ribs down and stop when your hips are level. Another mistake is feet too close or too far. At the top, your shins should be straight up and down. Always use a thick pad on the bar so it does not dig into your hip bones.",
+},
+glute_kickback: {
+how: "Put an ankle cuff on one ankle and clip it to a low pulley. Face the machine and hold the frame for support. Lean forward a little from your hips with a slight bend in your standing knee. Breathe out as you kick the cuffed leg back and up, keeping it fairly straight. Squeeze your glute hard at the top. Breathe in as you bring the leg slowly back forward. Do all your reps, then switch legs.",
+tips: "You should feel a squeeze in the glute of the leg that moves. Keep your hips square to the machine, do not twist open. Move from the hip, not the lower back. A common mistake is arching your back to kick higher. Kick only as high as your back stays flat. Another mistake is swinging the leg fast. Slow down and pause at the top. Hold the machine firmly and keep your standing knee soft so you stay balanced.",
+},
+cable_abduction: {
+how: "Put an ankle cuff on your outside ankle and clip it to a low pulley. Stand side on to the machine, with the cuffed leg furthest from it. Hold the frame with your near hand. Stand tall with a slight bend in your standing knee. Breathe out as you lift the cuffed leg out to the side, away from the machine. Keep your toes pointing forward. Pause at the top. Breathe in and bring the leg slowly back. Finish your reps, then switch sides.",
+tips: "You should feel this on the outer side of your hip and upper glute. Keep your body upright and lead with your heel. Move slowly and pause at the top. A common mistake is leaning your body away to lift the leg higher. Stay tall and lift only as far as you can without leaning. Another mistake is turning your toes up, which uses the wrong muscle. Keep them pointing forward. Hold on to the machine firmly so you do not lose your balance.",
+},
+adductor: {
+how: "Sit in the hip adductor machine with your back flat against the pad. Place your legs on the outside of the pads so the pads press on your inner knees or thighs. Set the start so your legs are spread wide, with a gentle stretch. Hold the handles. Breathe out as you squeeze your legs together until the pads meet. Hold for a second. Breathe in as you let your legs open back out slowly.",
+tips: "You should feel this along your inner thighs. Squeeze the pads together firmly and pause. Control the weight as your legs open. A common mistake is letting the weight snap your legs open fast. Take two to three seconds on the way out. Another mistake is setting the start too wide, which can strain the groin. Start with a smaller stretch and widen it over time. Keep your back against the pad and your hips still the whole time.",
+},
+copenhagen: {
+how: "Lie on your side next to a flat bench. Rest your top leg on the bench, with the inside of your knee or foot on it. Prop yourself up on your bottom forearm, elbow under your shoulder. Your bottom leg can hang under the bench or rest on the floor. Breathe out and lift your hips up until your body is in a straight line. Hold this position, breathing slowly and steadily. Lower down with control, then switch sides.",
+tips: "You should feel this along the inner thigh of your top leg and in the side of your stomach. Keep your hips high and your body straight like a plank. Push down into the bench with your top leg. A common mistake is letting the hips sag toward the floor. Squeeze up and hold a shorter time if needed. Another mistake is holding your breath, so breathe slowly. Start with your knee on the bench, which is easier, before you move to your foot.",
+},
+calf_leg_press: {
+how: "Sit in the leg press machine with your back flat against the pad. Place only the balls of your feet on the bottom edge of the plate, about hip width apart. Press the plate up until your legs are straight but not locked hard. Release the safety. Breathe in and let your heels drop back toward you for a full stretch in your calves. Breathe out and push through the balls of your feet to point your toes as far as you can. Pause at the top.",
+tips: "You should feel this in your calves, with a deep stretch at the bottom. Pause at the top for a second and squeeze. Go slow, calves love a full range. A common mistake is bouncing quick, short reps. Slow down and use the whole range. Another mistake is bending your knees to help, so keep the legs straight. Keep your feet firmly on the plate so they cannot slip off. Put the safety back on before you take your feet off the plate.",
+},
+smith_calf: {
+how: "Put a weight plate on the floor under the Smith bar. Set the bar at shoulder height. Step under it and rest it on your upper back. Place the balls of your feet on the edge of the plate, heels hanging off. Stand tall and unrack the bar. Breathe in and lower your heels as far as you can for a deep stretch. Breathe out and rise up onto your toes as high as you can. Hold for one second at the top, then lower slowly.",
+tips: "You should feel a deep stretch at the bottom and a strong squeeze in your calves at the top. Keep your legs straight and your body tall. Hold the top for a full second every rep. A common mistake is going quick and short. Use the full range from deep stretch to high toes. Another mistake is letting your feet slide on the plate, so use a plate with a solid edge and check your footing. Set the Smith safety stops just below your lowest point.",
+},
+ab_wheel: {
+how: "Kneel on a soft mat with the ab wheel on the floor in front of your knees. Hold the handles with both hands, arms straight. Tuck your ribs down and squeeze your stomach, so your back is flat. Breathe in and slowly roll the wheel forward, letting your body stretch out. Go only as far as you can keep your back flat. Breathe out and pull the wheel back toward your knees using your stomach.",
+tips: "You should feel your whole stomach working hard, like a moving plank. Keep your ribs tucked and your bottom squeezed. Roll out slowly and pull back with control. A common mistake is letting the lower back sag and arch. Only roll as far as you can keep it flat, even if that is short. Another mistake is pushing your hips back first on the way in. Keep the body moving as one. If your lower back hurts, shorten the range and build up slowly.",
+},
+pallof: {
+how: "Set a cable handle at about chest height. Stand side on to the machine and step out until the cable is tight. Hold the handle with both hands at the middle of your chest. Stand tall with your feet about shoulder width apart and knees soft. Brace your stomach. Breathe out as you press the handle straight out in front of you. Hold for a second without letting it turn you. Breathe in as you bring it back to your chest. Finish your reps, then face the other way.",
+tips: "You should feel your stomach and the sides of your waist working to stop you twisting. Keep your hips and shoulders facing forward the whole time. Press the handle straight out from the middle of your chest. A common mistake is letting the cable pull you around. Step closer to the machine or use less weight. Another mistake is leaning away from the cable, so stand tall. Move slowly. Keep a solid grip so the handle cannot snap back toward you.",
+},
+woodchop: {
+how: "Set a cable handle at the top of the machine. Stand side on, a big step away, with your feet a bit wider than shoulder width. Hold the handle with both hands above your shoulder nearest the machine. Brace your stomach. Breathe out as you pull the handle down and across your body toward your opposite hip. Turn your hips and pivot your back foot as you go. Breathe in and let the handle return slowly up. Finish your reps, then switch sides.",
+tips: "You should feel this in the sides of your waist and your stomach. Turn from your hips and let your back foot pivot. Keep your arms fairly straight, they just guide the handle. A common mistake is pulling with your arms only. Think of turning your chest and hips together. Another mistake is twisting only at the lower back, so let the hips and feet turn too. Move with control both ways. Start light, because fast twisting with heavy weight can strain your back.",
+},
+neck_ext: {
+how: "Lie face down on a flat bench with your head and neck past the end. Place a folded towel on the back of your head and put a light plate on top of it. Hold the plate in place with both hands. Let your chin drop slowly toward your chest. Breathe out as you lift your head up, looking forward. Stop when your head is in line with your body, or just a little above. Breathe in and lower your head slowly back down.",
+tips: "You should feel this in the back of your neck and upper back. Use a very light plate, the neck is easy to strain. Move slowly with a small, smooth range. A common mistake is going too heavy or jerking the head up. Drop the weight and slow down. Another mistake is tilting the head far back at the top, so stop when it is level with your body. Hold the plate firmly. Stop right away if you feel sharp pain, tingling or dizziness.",
+},
+};
+const FOCUS = {
+squat: ["Quads", "Glutes"],
+smith_squat: ["Quads", "Glutes"],
+leg_press: ["Quads"],
+leg_press_high: ["Glutes", "Hamstrings"],
+bulgarian: ["Quads", "Glutes"],
+leg_ext: ["Quads"],
+leg_curl: ["Hamstrings"],
+rdl: ["Hamstrings", "Glutes"],
+good_morning: ["Hamstrings", "Lower Back"],
+hip_thrust: ["Glutes"],
+abductor: ["Glutes"],
+calf_standing: ["Calves"],
+calf_seated: ["Calves"],
+back_ext: ["Lower Back"],
+lunge: ["Quads", "Glutes"],
+neck_flex: ["Neck"],
+neck_side: ["Neck"],
+neck_ext: ["Neck"],
+inc_smith_press: ["Upper Chest"],
+inc_db_press: ["Upper Chest"],
+mach_inc_press: ["Upper Chest"],
+mach_inc_fly: ["Upper Chest"],
+cable_fly_low: ["Upper Chest"],
+inc_bb_bench: ["Upper Chest"],
+landmine_press: ["Upper Chest"],
+flat_db_press: ["Mid Chest"],
+flat_smith: ["Mid Chest"],
+bb_bench: ["Mid Chest"],
+mach_chest_press: ["Mid Chest"],
+pec_deck: ["Mid Chest"],
+cable_fly_mid: ["Mid Chest"],
+pushup: ["Mid Chest"],
+cable_fly_high: ["Lower Chest", "Mid Chest"],
+dip: ["Lower Chest", "Triceps"],
+preacher_curl: ["Biceps"],
+incline_curl: ["Biceps"],
+db_curl: ["Biceps"],
+cable_curl: ["Biceps"],
+ez_curl: ["Biceps"],
+bayesian_curl: ["Biceps"],
+spider_curl: ["Biceps"],
+conc_curl: ["Biceps"],
+rope_hammer: ["Biceps", "Forearms"],
+hammer_curl: ["Biceps", "Forearms"],
+tri_overhead: ["Triceps"],
+tri_pushdown: ["Triceps"],
+rope_pushdown: ["Triceps"],
+skullcrusher: ["Triceps"],
+ez_skull: ["Triceps"],
+jm_press: ["Triceps"],
+cg_bench: ["Triceps"],
+db_oh_ext: ["Triceps"],
+cable_kickback: ["Triceps"],
+reverse_curl: ["Forearms"],
+wrist_curl: ["Forearms"],
+rev_wrist_curl: ["Forearms"],
+pullup: ["Lats"],
+chinup: ["Lats"],
+pulldown: ["Lats"],
+pulldown_close: ["Lats"],
+sa_pulldown: ["Lats"],
+rope_pullover: ["Lats"],
+straight_arm: ["Lats"],
+db_row: ["Lats"],
+meadows_row: ["Lats"],
+chest_sup_row: ["Upper Back", "Lats"],
+cable_row: ["Upper Back", "Lats"],
+mach_row: ["Upper Back", "Lats"],
+tbar_row: ["Upper Back", "Lats"],
+bb_row: ["Upper Back", "Lats"],
+seal_row: ["Upper Back", "Lats"],
+wide_cable_row: ["Upper Back", "Rear Delts"],
+y_raise: ["Upper Back", "Traps"],
+shrug: ["Traps"],
+bb_shrug: ["Traps"],
+deadlift: ["Hamstrings", "Glutes", "Lower Back"],
+cable_ohp_1arm: ["Front Delts", "Side Delts"],
+bb_ohp: ["Front Delts", "Side Delts"],
+db_ohp: ["Front Delts", "Side Delts"],
+mach_shoulder_press: ["Front Delts", "Side Delts"],
+arnold_press: ["Front Delts", "Side Delts"],
+landmine_ohp: ["Front Delts", "Side Delts"],
+cable_lat_raise: ["Side Delts"],
+db_lat_raise: ["Side Delts"],
+mach_lat_raise: ["Side Delts"],
+upright_row: ["Side Delts", "Traps"],
+rev_pec_deck: ["Rear Delts"],
+db_rear_fly: ["Rear Delts"],
+face_pull: ["Rear Delts"],
+plank: ["Abs"],
+hang_leg_raise: ["Abs"],
+cable_crunch: ["Abs"],
+ab_wheel: ["Abs"],
+pallof: ["Obliques"],
+woodchop: ["Obliques"],
+copenhagen: ["Adductors"],
+hack_squat: ["Quads"],
+pendulum_squat: ["Quads"],
+front_squat: ["Quads"],
+goblet_squat: ["Quads", "Glutes"],
+seated_leg_curl: ["Hamstrings"],
+lying_leg_curl: ["Hamstrings"],
+nordic_curl: ["Hamstrings"],
+db_rdl: ["Hamstrings", "Glutes"],
+bb_hip_thrust: ["Glutes"],
+glute_kickback: ["Glutes"],
+cable_abduction: ["Glutes"],
+adductor: ["Adductors"],
+calf_leg_press: ["Calves"],
+smith_calf: ["Calves"],
+};
+const FIGURE_PATHS = {
+"c-adductor-side-lunge":
+'<path d="M91.9,83.1c1.7,0.3 3.4,1.0 4.9,1.9c1.2,-0.6 2.7,-0.7 4.1,-0.2c1.7,0.6 3.0,2.2 3.2,4.1l2.1,15.4c0.2,2.0 -0.8,3.9 -2.6,4.7l-5.8,2.7l18.8,13.8l25.8,15.6l11.4,4.2c1.8,0.6 2.7,2.6 2.1,4.5c-0.6,1.8 -2.5,2.8 -4.4,2.3l-12.0,-3.5c-0.1,-0.0 -0.3,-0.1 -0.5,-0.2c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1l-27.4,-13.9c-0.0,-0.0 -0.1,-0.0 -0.1,-0.0c-0.1,-0.0 -0.3,-0.1 -0.4,-0.2l-23.5,-15.2c-0.9,0.0 -1.8,0.0 -2.7,-0.1c-0.3,-0.0 -0.7,-0.1 -1.0,-0.2l-4.0,1.9c-0.6,0.2 -1.2,0.4 -1.9,0.3l-8.2,4.5l-5.5,22.3c-0.0,0.0 -0.0,0.0 -0.0,0.0c-0.3,1.4 -1.4,2.6 -2.8,3.0l-12.1,3.5c-1.8,0.5 -3.8,-0.4 -4.4,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.5l9.6,-3.5l3.4,-22.5c0.0,-0.3 0.1,-0.6 0.1,-0.9c-0.9,-1.1 -1.2,-2.8 -0.4,-4.3l6.4,-12.2c0.0,-0.0 0.0,-0.0 0.0,-0.1c0.0,-0.0 0.0,-0.1 0.1,-0.2l12.1,-19.9c0.9,-1.6 2.7,-2.5 4.6,-2.4c1.4,0.0 2.7,0.7 3.7,1.8c1.6,-0.3 3.5,-0.2 5.2,0.0zM77.9,107.0c0.1,-0.1 0.3,-0.2 0.4,-0.2c0.4,-1.9 0.6,-4.0 0.7,-6.2l-5.4,7.9l-1.5,2.4z"/><circle cx="94" cy="65" r="10.5"/>',
+"c-biceps-wall-stretch":
+'<path d="M110.5,69.2c0.1,0.0 0.2,0.0 0.4,0.1c1.7,0.1 3.2,1.0 4.1,2.5l10.8,18.8c0.0,0.0 0.0,0.0 0.0,0.0c0.4,0.8 0.6,1.8 0.5,2.8l-1.5,10.9c-0.3,2.0 -2.1,3.5 -4.2,3.3c-2.0,-0.1 -3.6,-1.9 -3.5,-4.0l0.3,-9.5l-4.3,-6.5c-2.1,5.1 -4.6,11.2 -5.7,16.8c-0.0,0.3 -0.1,0.7 -0.2,1.0l9.6,24.3c0.2,0.5 0.3,1.0 0.3,1.6l1.6,22.4l7.3,2.5c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-9.9,-2.5c-0.4,-0.1 -0.8,-0.2 -1.2,-0.5c-0.8,-0.5 -1.5,-1.4 -1.7,-2.4c-0.0,-0.1 -0.0,-0.3 -0.0,-0.4l-3.9,-23.9l-7.7,-16.7l-6.2,16.6l-4.3,21.0l5.6,2.1c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.0,-2.5c-1.9,-0.5 -3.2,-2.3 -2.9,-4.3l2.8,-25.0c0.0,-0.3 0.0,-0.6 0.1,-0.9c0.0,-0.0 0.0,-0.1 0.0,-0.2l8.4,-27.3c0.0,-1.0 0.3,-2.1 0.9,-3.3c2.4,-5.5 4.0,-12.4 5.3,-17.9l-11.5,3.5c-0.1,0.0 -0.2,0.0 -0.4,0.1l-25.1,5.4c-1.2,0.2 -2.4,-0.0 -3.3,-0.8v61c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,48c0.4,-0.3 0.9,-0.6 1.5,-0.7l24.6,-6.5l21.9,-8.0c1.5,-0.5 3.1,-0.3 4.5,0.4c0.1,0.0 0.2,0.0 0.4,0.1z"/><circle cx="115" cy="50" r="10.5"/>',
+"c-calf-wall-stretch":
+'<path d="M95.8,74.4c0.7,-2.4 2.3,-4.0 4.2,-4.9c0.0,-0.0 0.0,-0.0 0.0,-0.0c1.4,-1.1 3.4,-1.4 5.1,-0.7l1.0,0.4c0.0,0 0.0,0.0 0.0,0.0c0.1,0.0 0.2,0.0 0.3,0.1c0.8,0.0 1.6,0.2 2.4,0.7l2.1,1.2l16.5,6.8l21.4,-10.5c1.0,-0.5 2.2,-0.5 3.2,-0.0v-29.4c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v113c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-67.8l-17.2,9.6c-0.2,0.1 -0.5,0.2 -0.7,0.3c-1.2,0.4 -2.6,0.3 -3.7,-0.3l-19.4,-10.1c-2,5.3 -5.3,13.2 -6.8,20.4l16.5,12.5c1.1,0.8 1.9,2.0 2.1,3.4l3.5,24.8l8.6,3.5c1.7,0.7 2.6,2.7 2.0,4.5c-0.6,1.8 -2.6,2.7 -4.4,2.2l-10.9,-3.5c-1.4,-0.3 -2.5,-1.5 -2.9,-3.0l-5.6,-24.7l-17.0,-11.3l-16.1,21.2c-0.0,0.0 -0.0,0.1 -0.1,0.1c-0.1,0.2 -0.3,0.4 -0.5,0.5l-12.9,12.5l3.6,1.2c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.1,-2.5c-1.4,-0.3 -2.5,-1.4 -2.9,-2.9c-0.3,-1.3 0.0,-2.7 0.9,-3.7l15.8,-18.4l16.7,-24.4c0.1,-0.7 0.3,-1.5 0.7,-2.4c3.5,-8.6 4.9,-20.3 6.4,-25.4zM151.6,75.1c0.3,-0.0 0.6,-0.0 0.8,0.0v-0.5z"/><circle cx="108" cy="51" r="10.5"/>',
+"c-cat-cow":
+'<path d="M128.4,87.5c1.9,-0.9 3.6,-0.8 4.9,-0.1c0.4,0.1 0.9,0.3 1.3,0.6c1.5,1.0 2.4,2.8 2.2,4.7l-0.0,0.4c0.0,0.1 0.0,0.2 0.0,0.3c0.0,0.1 0.0,0.2 0.0,0.4l9.1,24.2c0.1,0.3 0.2,0.7 0.3,1.2c0.0,0.1 0.0,0.3 0.0,0.5l0.4,22.9c0.0,0.9 -0.3,1.8 -0.9,2.5h14.0c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-125c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l24.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.7,-4.3l21.4,-11.4l-0.8,-27.4c-0.0,-2.1 1.0,-4.2 2.9,-5.3c1.8,-1.1 4.2,-1.1 6.0,-0.0c0.7,0.4 1.4,1.0 1.9,1.8c10.9,3.9 22.7,-0.3 28.6,-4.3zM139.1,143.2l-1.5,-22.1l-2.6,-5.9l-0.4,5.1l-0.5,22.8c-0.0,0.9 -0.3,1.7 -0.8,2.4h7c-0.5,-0.6 -0.8,-1.3 -0.9,-2.2zM126.1,143.1l-0.5,-22.8c-0.0,-0.1 -0.0,-0.2 0,-0.4c0,-0.0 0,-0.0 0.0,-0.1l0.5,-12.8c-5.6,2.0 -13.7,2.5 -21.5,1.0l5.4,16.4c0.8,2.6 -0.4,5.4 -2.9,6.4l-25.2,11.8c-0.0,0.0 -0.1,0.0 -0.1,0.0l-6.3,2.7h51.7c-0.5,-0.6 -0.8,-1.4 -0.8,-2.4zM68.7,144.6c-0.2,-0.5 -0.4,-1.1 -0.3,-1.7l-7.2,2.5c-0.1,0.0 -0.2,0.0 -0.3,0.1h8.5c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8z"/><circle cx="151" cy="79" r="10.5"/>',
+"c-childs-pose":
+'<path d="M92.3,131.1c-1.1,0.0 -2.2,-0.1 -3.1,-0.4l-0.9,0.4l-8.9,9.9c-0.6,0.7 -1.5,1.2 -2.4,1.4l-18.2,4.0h57.7l-17.7,-1.3c-1.9,-0.1 -3.5,-1.3 -4.3,-3.0c-0.7,-1.7 -0.5,-3.7 0.6,-5.3c0.5,-0.6 1.1,-1.1 1.8,-1.5l10.4,-5.1c-5.9,-0.1 -11.3,0.5 -14.8,0.9zM48.2,144.9c0,-0.0 -0.0,-0.0 -0.0,-0.0c-1.7,0.0 -3.4,-1.0 -3.9,-2.8c-0.5,-2.0 0.5,-4.1 2.5,-4.7l13.4,-4.2c2.1,3.7 6.1,6.2 10.7,6.2c6.7,0 12.3,-5.5 12.3,-12.3c0,-1.5 -0.2,-3.0 -0.8,-4.3l3.6,-4.5c0.3,-0.4 0.8,-0.8 1.3,-1.1c1.5,-1.7 3.7,-2.9 6.3,-3.1c6.4,-0.8 19.3,1.5 29.9,3.4c1.9,0.0 3.5,0.6 4.7,1.5c1.9,0.8 3.3,2.5 3.6,4.6c0.1,0.7 0.0,1.4 -0.0,2.2c0.0,0.3 0,0.6 -0.0,0.9c-0.0,0.3 -0.0,0.6 -0.1,0.9c0.0,0.3 0.0,0.6 -0.0,0.9c-0.2,2.1 -1.6,4.0 -3.6,4.9l-8.5,3.6l-0.3,0.2l14.2,2.8l9.6,0.4c1.9,0.0 3.4,1.6 3.4,3.6c0,0.9 -0.3,1.8 -1.0,2.5h5.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-116c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h14c-0.3,-0.4 -0.6,-0.9 -0.7,-1.5z"/><circle cx="71" cy="127" r="10.5"/>',
+"c-cross-body-shoulder-stretch":
+'<path d="M99.2,80.8l1.0,0.0c0.2,0.3 0.4,0.7 0.8,1.0l8.1,8.1c-0.4,3.4 -0.7,7.0 -0.6,10.3c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.6 -2.0,-21.7c-0.9,-0.4 -1.7,-1.2 -2.2,-2.1c-0.8,-1.6 -0.7,-3.6 0.2,-5.2c1.0,-1.5 2.8,-2.4 4.7,-2.2l13.2,1.0c0.8,-0.6 1.8,-1.0 2.9,-1.0c1.5,-0.0 2.9,0.5 3.9,1.6l0.1,0.0l24.9,1.6c2.1,0.1 3.7,1.9 3.6,4.0c-0.0,2.1 -1.8,3.7 -3.9,3.7l-17.2,-0.2l-1.2,-2.1c-0.8,-1.3 -2.1,-2.3 -3.5,-2.8l9.0,15.0c1.2,2.0 0.6,4.7 -1.4,6.1c-1.8,1.1 -4.2,0.8 -5.6,-0.6l-14.5,-14.3c-1.5,-1.4 -1.5,-3.8 -0.1,-5.4c0.3,-0.3 0.7,-0.6 1.1,-0.8c-0.0,-0.5 -0.0,-1.1 0.1,-1.7c-0.9,0.2 -1.7,0.7 -2.4,1.5c-1.3,1.4 -1.7,3.3 -1.3,5.0l-4.6,-0.0c1.1,1.0 2.6,1.6 4.2,1.6z"/><circle cx="100" cy="51" r="10.5"/>',
+"c-doorway-chest-stretch":
+'<path d="M95.8,73.7c1.1,-2.2 3.0,-3.5 5.1,-4.0c0.8,-0.4 1.7,-0.6 2.6,-0.6c1.1,0.0 2.3,0.4 3.1,1.2c0.1,0.0 0.2,0.1 0.4,0.2c0.1,0.0 0.2,0.1 0.3,0.2c0.4,0.1 0.9,0.2 1.3,0.5l10.0,5.4l1.1,-15.9c0.1,-2.1 1.9,-3.7 4.0,-3.6c0.4,0.0 0.9,0.1 1.3,0.3c0,0 0,-21.4 0,-21.4c0,-1.3 1.1,-2.5 2.5,-2.5h20c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-17.5v112.5c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-63.2c-0.1,0.0 -0.2,0.1 -0.3,0.2c-1.3,0.7 -2.9,0.7 -4.2,0l-10.3,-4.7c-3,5.3 -8.9,14.0 -12.0,22.1l14.8,22.6c0.1,0.2 0.2,0.4 0.4,0.7c0.1,0.2 0.2,0.4 0.2,0.7l8.2,24.3l8.9,2.8c1.8,0.5 2.9,2.5 2.3,4.3c-0.5,1.8 -2.4,3 -4.2,2.5l-10.8,-2.5c-0.9,-0.1 -1.8,-0.7 -2.5,-1.5c-0.2,-0.3 -0.4,-0.6 -0.5,-1.0l-10.7,-24.8l-14.1,-19.3l-9.5,19.7l-7.6,20.6l5.1,1.9c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.8,-2.5c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1c-2.0,-0.6 -3.2,-2.8 -2.6,-4.9l6.8,-25.2c0.0,-0.0 0.0,-0.1 0.0,-0.2c0.0,-0.2 0.1,-0.4 0.2,-0.6l11.6,-27.8c0.2,-1.0 0.6,-2.1 1.4,-3.2c0.1,-0.3 0.3,-0.6 0.5,-0.9l1.8,-5.3c0.0,-0.2 0.1,-0.4 0.3,-0.7c0.0,-0.0 0.0,-0.1 0.0,-0.1l4.2,-7.1c1.8,-4.3 3.2,-8.3 4.5,-10.7z"/><circle cx="108" cy="51" r="10.5"/>',
+"c-easy-walk":
+'<path d="M94.8,75.0c0.5,-2.4 2.0,-4.1 3.9,-5.1c1.0,-1.0 2.5,-1.5 4.0,-1.3c0.6,0.0 1.2,0.2 1.7,0.5c0.1,0.0 0.2,0.0 0.4,0.0c0.1,0.0 0.2,0.0 0.4,0.1c1.6,-0.0 3.2,0.7 4.2,2.0l12.2,16.2l9.8,5.0c1.8,0.9 2.6,3.1 1.7,5.0c-0.8,1.8 -3.0,2.7 -4.9,2.0l-11.2,-4.4c-0.7,-0.2 -1.3,-0.7 -1.8,-1.3l-6.0,-7.0c-1.6,5.1 -3.5,11.4 -4.1,17.0c-0.0,0.4 -0.0,0.8 -0.1,1.2l10.6,22.7c0.0,0.1 0.0,0.2 0.1,0.3l10.2,24.6l8.1,2.8c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.1,-2.5c-1.1,-0.3 -2.1,-1.1 -2.6,-2.2l-12.9,-25.3l-9.6,-17.8l-10.1,18.8l-10.9,21.4l4.6,1.8c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.1,-2.5c-1.4,-0.4 -2.5,-1.5 -2.8,-3.0c-0.0,-0.1 -0.0,-0.2 -0.0,-0.4c-0.0,-0.6 0,-1.3 0.2,-2.0l10.9,-26.3c0.0,-0.1 0.0,-0.2 0.1,-0.3l12.1,-25.6c0.0,-0.8 0.2,-1.8 0.6,-2.8c0.4,-1.3 0.8,-2.8 1.2,-4.3c-0.1,0.1 -0.3,0.3 -0.5,0.4l-10.3,8.4c-1.6,1.3 -3.9,1.1 -5.3,-0.4c-1.4,-1.5 -1.3,-3.9 0.1,-5.3l9.2,-9.1l10.2,-14.5c0.0,-0.1 0.0,-0.3 0.1,-0.4z"/><circle cx="108" cy="51" r="10.5"/>',
+"c-glute-stretch-seated":
+'<path d="M100.4,106.2c1.7,0.5 3.3,1.3 4.7,2.4c0.8,-0.3 1.7,-0.4 2.6,-0.3l8.6,1.2c0.7,0.0 1.5,0.3 2.2,0.8c1.3,0.9 2.0,2.5 1.8,4.2c-0.1,1.5 -1.1,2.8 -2.4,3.4c-0.1,0.0 -0.2,0.1 -0.4,0.1l-2.1,0.8c0.0,0.0 0.0,0.0 0.0,0.0c1.0,0.9 1.6,2.1 1.7,3.4l2.5,23.2l9.2,2.6c1.8,0.5 2.9,2.4 2.4,4.3c-0.1,0.6 -0.4,1.1 -0.9,1.6h9.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-87c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h69.4l-7.2,-1.5c-0.6,-0.1 -1.2,-0.4 -1.7,-0.8c-0.6,-0.5 -1.1,-1.3 -1.3,-2.2l-3.0,-15.1l-9.8,11.6c-1.4,1.6 -3.6,2.4 -5.7,2.0c-0.9,-0.1 -1.7,-0.5 -2.4,-1.0c-0.9,-0.0 -1.8,-0.1 -2.7,-0.4c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-1.7,0.1 -3.4,-0.5 -4.6,-1.7l-19.7,-20.1c-0.2,-0.2 -0.5,-0.5 -0.7,-0.8c-1.0,-1.6 -1.1,-3.6 -0.2,-5.3c0.9,-1.6 2.6,-2.7 4.6,-2.7l20.8,0.1c-1.5,0.6 -2.8,2.0 -3.2,3.8c-0.4,1.8 0.1,3.6 1.2,4.8l-6.5,0.5l6.7,6.1c0.4,-1.8 0.8,-3.7 1.1,-5.5c0.3,0.2 0.8,0.4 1.2,0.5l12.8,3.5c0.0,0 0.0,0.0 0.0,0.0c2.1,0.6 4.4,-0.0 6.0,-1.6c1.2,-1.3 1.8,-3.0 1.6,-4.8l-1.5,0.6c-0.0,1.4 -0.6,2.8 -1.9,3.6c-0.5,0.3 -1.1,0.6 -1.7,0.7c-0.6,0.1 -1.3,0.0 -2.0,-0.0l-12.8,-3.5c-2.0,-0.5 -3.2,-2.6 -2.7,-4.6c0.4,-2.0 2.4,-3.3 4.5,-2.9l1.7,0.3l-2.1,-2.8c-0.0,0.3 -0.0,0.6 0,0.9c-0.4,-0.0 -0.9,0.0 -1.3,0.1c0.1,-0.8 0.2,-1.5 0.4,-2.2l-0.5,-0.7c-1.1,-1.5 -1.3,-3.5 -0.5,-5.2c0.7,-1.7 2.4,-2.8 4.3,-3.0c1.8,-0.1 3.5,0.7 4.6,2.1c1.7,-0.1 3.5,0.0 5.2,0.5zM100.2,110.5c-0.8,-1.3 -2.1,-2.2 -3.6,-2.7l5.1,8.0l0.6,-0.2c-0.3,-0.7 -0.5,-1.6 -0.4,-2.4z"/><circle cx="105" cy="89" r="10.5"/>',
+"c-hamstring-stretch":
+'<path d="M90.5,100.3c1.7,-1.8 3.8,-2.5 6,-2.4c1.6,-0.3 3.4,0.0 4.6,1.2l2.6,2.4l15.8,13.9l19.1,12.1c1.5,-0.5 3.2,0.0 4.1,1.4c1.0,1.6 0.6,3.7 -0.8,4.9l-8.7,6.3c-0.8,0.6 -1.9,0.9 -3.0,0.7l-25.7,-2.8l-28.6,-1.0c-1.7,-0.0 -3.3,-0.8 -4.3,-2.1c-0.2,-0.1 -0.4,-0.3 -0.7,-0.5c-0.2,-0.2 -0.4,-0.4 -0.6,-0.6l-11.1,-7.2l-0.0,9.4l8.9,2.5c1.8,0.5 2.9,2.4 2.4,4.3c-0.0,0.2 -0.1,0.4 -0.2,0.6h77.7c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-101c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h9.7l-2.3,-0.5c-1.7,-0.2 -3.2,-1.7 -3.3,-3.6l-2.1,-21.6c-0.1,-1.1 0.0,-2.3 0.6,-3.4c1.3,-2.2 4.2,-3.1 6.6,-2.0c0.1,0.0 0.2,0.1 0.3,0.1c0.0,0.0 0.0,0.0 0.1,0.0l15.9,8.8c7.3,-6.9 14.0,-16.7 18,-21.0zM88.6,126.2l16.7,1.5c0.0,0.0 0.1,0.0 0.2,0.0c0.1,0.0 0.3,0.0 0.4,0.0l23.2,4.6c-0.2,-0.0 -0.3,-0.2 -0.5,-0.3l-11.8,-8.0l-2.0,-1.1c-0.2,-0.1 -0.4,-0.2 -0.6,-0.4l-2.7,-2.1l-0.9,-0.6c-0.1,-0.0 -0.2,-0.1 -0.4,-0.3l-3.6,-2.9l-4.3,-3.3c-3.2,3.2 -8.6,7.9 -13.5,13.0z"/><circle cx="113" cy="87" r="10.5"/>',
+"c-hip-flexor-stretch":
+'<path d="M87.8,35.3c2.0,2.5 8.3,20.1 8.6,24.2c0.1,2.2 1.4,6.2 2.9,8.7c2.3,4.0 3.0,4.5 5.4,4.0c2.3,-0.4 3.9,0.4 10.0,5.7c8.6,7.4 11.4,11.6 13.6,20.3c1.2,5.0 2.1,6.6 3.7,7.1c3.1,0.9 5.7,3.5 7.3,7.1c2.1,4.9 0.7,26.8 -1.8,29.3c-2.3,2.3 -3.3,2.3 -5.8,-0.1c-1.5,-1.5 -2,-3.3 -2.0,-7.7c0,-3.1 -0.2,-8.0 -0.6,-10.9c-0.7,-6.2 -0.2,-6.0 -18.0,-6.4l-13.2,-0.2l-6.6,8.4c-13.7,17.5 -14.8,18.1 -33.2,18.7c-14.2,0.4 -16.2,-0.0 -16.2,-4.3c0,-3.5 1.6,-4.2 14.7,-5.7c6.7,-0.8 12.9,-2.0 13.8,-2.7c0.8,-0.7 5.8,-7.4 11.0,-15.0l9.4,-13.7l-0.8,-15.3c-0.7,-13.0 -1.4,-17.9 -5.1,-32.5c-3.6,-14.3 -4.1,-17.4 -3.0,-18.7zM39.5,151c0,-1.3 1.1,-2.5 2.5,-2.5h114c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-114c-1.3,0 -2.5,-1.1 -2.5,-2.5z"/><circle cx="107" cy="60" r="10.5"/>',
+"c-lat-stretch":
+'<path d="M103.2,113.6c-0.0,0 -0.0,0 -0.0,0c0.0,-0.5 0.1,-1.0 0.1,-1.6c0,-6.7 -5.5,-12.3 -12.3,-12.3c-4.6,0 -8.6,2.5 -10.7,6.3l-4.7,-0.5c-0.1,-0.0 -0.1,-0.0 -0.2,-0.0c-0.1,-0.0 -0.2,-0.0 -0.4,-0.1l-11.2,-3.3h-0.3v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2l0,-18h-19.3v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2l0,-18h-2.8c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h18.6c-0.4,-0.7 -0.6,-1.5 -0.5,-2.4c0.2,-2.0 2.0,-3.6 4.1,-3.4l18.7,1.3c0.4,0.0 0.9,0.0 1.3,0.2c0.0,0.0 0.1,0.0 0.2,0.0l15.2,5.6l8.1,0.5c1.2,-1.0 2.8,-1.7 4.7,-1.8c4.8,-0.1 15.6,1.3 24.0,0.1c1.3,-0.2 2.5,-0.2 3.5,0.0c0.8,0.0 1.6,0.2 2.3,0.6c1.9,0.9 3.2,2.9 3.2,5.1l1.1,29.1l17.2,5.9c0.0,0.0 0.0,0.0 0.0,0.0l6.8,2.4c1.7,0.6 2.7,2.5 2.2,4.3c-0.1,0.5 -0.4,1.1 -0.8,1.5h3.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-140c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h118.9l-2.6,-0.5c-0.0,-0.0 -0.0,-0.0 -0.1,-0.0l-23.2,-4.8c-1.8,-0.3 -3.3,-1.7 -3.9,-3.6c-0.3,-1.0 -0.2,-2.2 0.1,-3.2l6.7,-21.4c-7.1,0.2 -14.7,1.6 -18.5,1.8zM153.7,145.3c-0.0,0.0 -0.1,0.1 -0.1,0.1l1.0,0z"/><circle cx="91" cy="112" r="10.5"/>',
+"c-neck-side-stretch":
+'<circle cx="112" cy="62" r="10.5"/><path d="M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z"/><circle cx="100" cy="80" r="9.5"/><circle cx="100" cy="112" r="7"/><path d="M88.5 81.4 L86.0 103.5 L94.0 104.5 L97.5 82.6Z"/><circle cx="93" cy="82" r="4.5"/><circle cx="90" cy="104" r="4"/><path d="M86.0 103.8 L85.5 125.8 L92.5 126.2 L94.0 104.2Z"/><circle cx="90" cy="104" r="4"/><circle cx="89" cy="126" r="3.5"/><path d="M108.5 85.3 L134.3 75.8 L131.7 68.2 L105.5 76.7Z"/><circle cx="107" cy="81" r="4.5"/><circle cx="133" cy="72" r="4"/><path d="M136.6 70.4 L127.2 50.6 L120.8 53.4 L129.4 73.6Z"/><circle cx="133" cy="72" r="4"/><circle cx="124" cy="52" r="3.5"/><path d="M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z"/><circle cx="95" cy="113" r="6"/><circle cx="94.5" cy="137" r="5"/><path d="M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z"/><circle cx="94.5" cy="137" r="5"/><circle cx="94" cy="161" r="4"/><path d="M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z"/><circle cx="105" cy="113" r="6"/><circle cx="105.5" cy="137" r="5"/><path d="M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z"/><circle cx="105.5" cy="137" r="5"/><circle cx="106" cy="161" r="4"/>',
+"c-overhead-side-bend":
+'<path d="M111.0,72.4c0.8,0.4 1.7,0.8 2.4,1.4l3.0,-8.4c4.5,-1.8 7.7,-6.2 7.7,-11.4c0,-2.1 -0.5,-4.1 -1.4,-5.8l0.9,-2.5c0.1,-0.3 0.3,-0.7 0.5,-1.0l8.5,-12.6c1.1,-1.7 3.5,-2.2 5.2,-1.1c1.7,1.1 2.3,3.4 1.3,5.2l-7.2,12.8l-10.5,33.2c-0.5,1.7 -2.0,3.1 -3.8,3.5c-0.2,0.0 -0.5,0.0 -0.7,0.1c-2.7,5.2 -8.6,13.7 -12.1,21.7c0.1,0.2 0.2,0.5 0.3,0.7l7.8,24.2c0.0,0.2 0.1,0.4 0.1,0.7l4.4,21.8l6.7,2.6c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-9.1,-2.5c-0.6,-0.1 -1.2,-0.5 -1.7,-1.0c-0.4,-0.4 -0.8,-1.0 -1.0,-1.7l-7.0,-23.4l-8.4,-21.4l-5.6,21.0c-0.0,0.0 -0.0,0.1 -0.0,0.1l-7.0,23.6c-0.2,0.6 -0.5,1.2 -1.0,1.7c-0.4,0.4 -1.0,0.8 -1.7,1.0l-9.1,2.5c-1.8,0.5 -3.7,-0.5 -4.3,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.4l6.7,-2.6l4.4,-22.0c0.0,-0.0 0.0,-0.0 0.0,-0.1l5.8,-28.0c0.4,-2.1 2.0,-3.8 4.1,-4.5c0.0,-0.0 0.1,-0.0 0.1,-0.0c3.7,-7.9 6.1,-17.9 8.3,-23.4c-0.6,-0.8 -1.0,-1.9 -1.1,-3.0l-0.6,-30.1c-0.0,-0.4 -0.0,-0.9 0.0,-1.3c0.3,-1.6 1.4,-2.9 3.0,-3.4l25.1,-8.4c2.0,-0.6 4.1,0.3 4.9,2.3c0.7,2 -0.2,4.2 -2.2,4.9l-11.4,4.4c-0.9,-0.2 -1.9,-0.3 -2.9,-0.3c-6.7,0 -12.3,5.5 -12.3,12.3c0,4.5 2.5,8.5 6.2,10.7l0.4,6.5c1.5,0.1 3.2,0.5 4.7,1.2z"/><circle cx="112" cy="54" r="10.5"/>',
+"c-overhead-triceps-stretch":
+'<path d="M91.1,77.4c0.1,-2.4 1.3,-4.3 2.9,-5.5l5.1,-9.8c3.0,-2.2 5.0,-5.7 5.1,-9.8l2.7,-5.2c0.8,-1.6 2.5,-2.5 4.2,-2.4c0.1,-0.0 0.3,-0.1 0.5,-0.2c2.0,-0.6 4.1,0.5 4.8,2.5l7.5,22.6c0.0,0.1 0.1,0.4 0.1,0.6c0.1,0.4 0.1,0.9 0.0,1.4c-0.0,0.9 -0.4,1.9 -1.1,2.6c-0.6,0.7 -1.5,1.2 -2.4,1.3l-12.3,3.2c-0.3,4.8 -2.9,15.4 -2.4,23.8c0.0,0.8 0.0,1.6 -0.0,2.3l8.0,25.5c0.1,0.4 0.2,0.9 0.2,1.4l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.0,-24.2l-4.9,-13.0l-2.8,12.6l-3.1,24.6c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0,-0.0 0,-0.0 0,-0.0c0.0,-0.2 0.0,-0.4 0.0,-0.6l4.3,-26.4c-0.1,-0.9 -0.1,-2.0 0.1,-3.2c1.5,-8.3 0.3,-19.2 0.7,-24.0zM114.3,67.4l-2.6,-9.3l-5.0,10.8z"/><circle cx="92" cy="52" r="10.5"/>',
+"c-pigeon-stretch":
+'<path d="M94.5,72.6c6.2,1.7 9.1,2.9 10.6,4.3c1.7,1.6 5.2,15.2 6.6,25.8l0.8,6.1h-3.8c-2.4,0 -3.8,0.4 -3.8,1.3c0,0.9 3.7,1.7 13.0,2.8c14.1,1.7 16.9,2.9 16.9,7.8c0,4.0 -3.0,6.0 -10.6,7.0c-9.9,1.2 -11.0,1.1 -13.2,-1.2c-2.2,-2.3 -1.3,-2.3 -55.9,0.0c-24,1.0 -26.1,0.8 -26.1,-3.4c0,-3 1.9,-4.0 9,-4.9c8.1,-1.0 29.2,-4.3 39.2,-6.1l8.7,-1.5v-6.2c0,-15.5 2.4,-29.7 5.4,-31.7zM29.5,135c0,-1.3 1.1,-2.5 2.5,-2.5h136c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-136c-1.3,0 -2.5,-1.1 -2.5,-2.5z"/><circle cx="98.5" cy="59.5" r="10.5"/>',
+"c-puppy-pose":
+'<path d="M82.2,128.6c-1.8,1.1 -3.7,1.4 -5.5,1.1l-4.9,2.4l-8.1,9.4c-0.7,0.9 -1.7,1.5 -2.9,1.7l-19.8,3.0l100.1,0l-10.5,-1.4c-0.0,-0.0 -0.1,-0.0 -0.2,-0.0l-24.9,-4.8c-2.5,-0.3 -4.4,-2.5 -4.4,-5.1l0.0,-19.7c-7.4,4.8 -14.3,10.7 -18.6,13.4zM34.2,143.8c-1.9,0.1 -3.6,-1.2 -4.0,-3.1c-0.4,-2.0 0.8,-4.0 2.9,-4.5l12.0,-2.7c1.4,5.1 6.2,8.8 11.8,8.8c6.7,0 12.3,-5.5 12.3,-12.3c0,-2.7 -0.9,-5.3 -2.4,-7.4l2.5,-3.3c0.3,-2 1.4,-3.8 3.4,-5.1c5.5,-3.5 17.7,-9.1 26.4,-15.9c1.0,-0.9 2.0,-1.5 3.0,-1.8c1.2,-0.6 2.8,-0.8 4.2,-0.4c1.7,0.4 3.1,1.6 3.9,3.2c0.2,0.2 0.3,0.4 0.5,0.7c0.1,0.2 0.3,0.5 0.4,0.7c0.9,1.1 1.5,2.6 1.4,4.2l-0.1,2.6l5.5,21.7l22.0,8.1c0,0 0,0 0,0l9.7,3.4c1.8,0.6 2.8,2.5 2.2,4.4c-0.1,0.5 -0.4,1.0 -0.8,1.4h6.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-133c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h11.2c-1.0,-0.5 -1.8,-1.4 -2.0,-2.6zM143.4,146.3c-0.1,0.0 -0.3,0.1 -0.5,0.2h1.3z"/><circle cx="57" cy="130" r="10.5"/>',
+"c-standing-quad-stretch":
+'<path d="M95,67.2c-1.4,0.7 -5.2,5.8 -8.8,11.7c-10.1,16.8 -15.0,23.2 -16.6,21.9c-1.9,-1.6 -5.8,-0.7 -6.2,1.3c-0.1,0.9 0.9,3.2 2.5,5.0c1.6,1.8 4.6,8.0 6.8,14.0c4.4,12.1 7.1,15.6 11.9,15.6c3.9,0 7.2,-3.0 11.7,-10.9l3.2,-5.6l1.2,19.9c1.0,16.9 1.4,20.1 2.9,21.2c2.2,1.6 3.5,1.6 5.7,0c2.4,-1.8 5.6,-52.6 3.6,-58.5c-1.0,-3.2 -0.9,-4.7 0.5,-10.2c0.9,-3.5 1.8,-6.5 2.0,-6.7c0.1,-0.1 1.9,0.1 3.9,0.8c5.2,1.7 9.6,0.5 14.9,-4.1c4.9,-4.3 5.6,-7.1 2.2,-9.2c-1.4,-0.8 -2.8,-0.5 -6.7,1.6c-2.7,1.5 -5.1,2.7 -5.4,2.7c-0.2,0 -3.0,-2.1 -6.2,-4.8c-3.2,-2.6 -7.1,-5.1 -8.8,-5.6c-5.8,-1.4 -11.9,-1.6 -14.4,-0.3M85.7,97.6l-8.7,10.6l3.2,5.8c1.7,3.2 3.4,5.8 3.7,5.8c0.2,0.0 2.2,-3.6 4.3,-8c2.1,-4.4 4.9,-8.9 6.3,-9.9c2.4,-1.9 2.4,-2.0 1.2,-8.4c-0.6,-3.5 -1.3,-6.5 -1.3,-6.5c-0.0,0 -4.0,4.7 -8.8,10.6"/><circle cx="105" cy="51.5" r="10.5"/>',
+"c-upper-back-hug":
+'<path d="M100,69c1.8,0 3.6,0.3 5.2,0.9c1.3,-1.0 3.0,-1.3 4.6,-0.8c1.7,0.5 3.1,1.9 3.5,3.8c0.2,1.1 0.1,2.2 -0.3,3.2l4.2,16.5c0.4,1.4 0.1,3.1 -1.0,4.3c-1.6,1.7 -4.4,1.9 -6.2,0.2l-10,-8.9l-1.2,1.0l9.8,8.8c-0.0,0.7 -0.0,1.4 -0.0,2.0c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-0.6 0.0,-1.3 -0.0,-2.0l3.6,-3.2c1.1,-1.0 1.8,-2.4 2.0,-3.9l-7.0,6.2c-1.8,1.6 -4.6,1.5 -6.2,-0.2c-1.1,-1.2 -1.4,-2.9 -1.0,-4.3l4.5,-17.6c0.5,-2.0 2.5,-3.3 4.6,-2.8c2.0,0.4 3.3,2.4 2.9,4.5l-0.7,4.0l1.9,-1.9l0.3,-1.8c0.5,-2.9 -1.3,-5.7 -4.2,-6.3c-2.1,-0.4 -4.2,0.3 -5.5,2.0c0.4,-1.7 1.7,-3.0 3.5,-3.5c1.6,-0.4 3.3,-0.1 4.6,0.8c1.6,-0.6 3.4,-0.9 5.2,-0.9z"/><circle cx="100" cy="51" r="10.5"/>',
+"c-wall-pec-stretch":
+'<path d="M107.1,69.5c0.1,0.0 0.2,0.1 0.3,0.2c1.6,0.3 2.9,1.4 3.6,2.9l8.8,19.4c0.1,0.3 0.2,0.6 0.3,1c0.1,0.5 0.1,1.2 0.0,1.7l-1.5,9.8c-0.3,2.0 -2.1,3.4 -4.2,3.2c-2.0,-0.2 -3.5,-1.9 -3.5,-4.0l0.3,-8.8l-3.9,-7.4c-3.1,5.3 -6.9,11.8 -9.2,18.0c-0.0,0.1 -0.1,0.3 -0.1,0.4l9.6,23.8c0.2,0.6 0.3,1.3 0.3,2.0l0.7,22.1l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.6l-3.2,-27.2c-0.1,-0.9 0.0,-1.9 0.3,-2.8c0.2,-1.0 0.6,-2.1 1.4,-3.2c3.8,-6.3 6.8,-14.4 9.2,-20.4l-13.5,0.0c-0.0,0 -0.0,0 -0.0,0c-0.0,0 -0.0,0 -0.1,0l-23.9,-0.6c-0.1,0 -0.2,-0.0 -0.4,-0.0v73.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v34.1c0.1,-0.0 0.2,-0.0 0.4,-0.0l23.9,-0.6l23.3,-1.3c1.3,-0.0 2.6,0.3 3.6,1.2c0.1,0.0 0.2,0.1 0.3,0.1zM96.1,131.6c0,0.0 0,0.0 0,0.0c0.0,0.3 0,0.7 -0.0,1.0l-2.7,21.5l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3.0,-24.0l-1.8,-4.0z"/><circle cx="107" cy="51" r="10.5"/>',
+"c-wrist-flexor-stretch":
+'<path d="M100,69c1.8,0 3.6,0.3 5.2,0.9c1.2,-1.0 2.9,-1.3 4.6,-0.9l15.8,4.4l9.6,0.2l1.4,-0.4c1.3,-0.4 2.7,-0.1 3.7,0.6l1.5,0.0l1.4,-8.6c0.3,-1.9 2.2,-3.2 4.1,-2.9c1.9,0.3 3.3,2.1 3.0,4.1l-1.7,10.6c0.0,0.2 0.0,0.4 0.0,0.7c0,2.1 -1.6,3.8 -3.7,3.9l-9.6,0.2l-22.6,8.9c-1.3,0.5 -2.9,0.5 -4.2,-0.3l-15.8,-10c0.4,1.4 1.4,2.7 2.7,3.6l12.0,7.6c0.4,0.3 0.9,0.5 1.4,0.7c-0.2,2.5 -0.4,5.1 -0.3,7.6c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.5 -2.0,-21.7l-0.4,-0.2c-1.5,-1 -2.5,-2.7 -2.3,-4.6c0.1,-1.8 1.2,-3.5 2.9,-4.3c1.6,-0.8 3.6,-0.6 5.2,0.4l0.2,0.1c1.6,-0.6 3.4,-0.9 5.1,-0.9zM102.7,73.6c-1.3,-0.9 -2.8,-1.3 -4.4,-1.1l5.5,3.9c-0.1,-0.2 -0.2,-0.5 -0.3,-0.8c-0.1,-0.5 -0.2,-1.0 -0.2,-1.5zM111.7,81.9l3.7,-1.3l-7.8,-1.5z"/><circle cx="100" cy="51" r="10.5"/>',
+"w-90-90-hip-switch":
+'<path d="M104.3,111.2c1.7,0.5 3.3,1.3 4.7,2.3c0.2,-0.1 0.5,-0.1 0.8,-0.2c1.8,-0.4 3.7,0.2 5,1.6l12.4,14.0c0.0,0.0 0.1,0.1 0.2,0.2c0.1,0.1 0.2,0.2 0.2,0.4l11.4,19.3c1.0,1.8 0.5,4.1 -1.2,5.3c-1.7,1.1 -4.1,0.6 -5.3,-1.1l-1.0,-1.5l-8.5,10.8c-0.3,0.4 -0.7,0.7 -1.1,0.9h21.9c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-96c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h57.7c-0.1,-0.2 -0.2,-0.5 -0.2,-0.8c-0.3,-1.9 0.8,-3.7 2.7,-4.1l9.1,-2.0l1.6,-2.8l-20.1,0.7c-1.3,0.0 -2.7,-0.3 -3.8,-1.1c-0.9,-0.0 -1.8,-0.1 -2.7,-0.4c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-0.2,0.0 -0.5,0.0 -0.7,0.0l-11.3,-0.6l-0.8,3.8c-0.4,2.0 -2.4,3.3 -4.5,2.9c-2.0,-0.3 -3.4,-2.3 -3.1,-4.4l0.4,-2.8l-0.9,-0.0l-0.6,6.7c-0.0,0.4 -0.1,0.8 -0.2,1.2c-0.5,1.3 -1.8,2.3 -3.2,2.5l-13.0,1.5c-1.9,0.2 -3.6,-1.1 -3.9,-3.0c-0.2,-1.9 0.9,-3.7 2.8,-4.0l9.2,-1.7l-0.7,-8.2c-0.1,-1.9 0.7,-3.8 2.4,-4.9c0.8,-0.5 1.8,-0.8 2.8,-0.7l7.2,-0.0l1.2,-7.4c0.1,-0.9 0.5,-1.7 1.2,-2.4l17.3,-19.6c1.2,-1.4 3.1,-2.0 4.9,-1.6c1.2,0.2 2.3,1.0 3.1,2.0c1.7,-0.1 3.5,0.0 5.2,0.5zM104.3,142.4l21.4,0.3l-5.2,-7.8l-9.3,-9.2c-1.8,4.5 -4.8,10.7 -6.8,16.7zM87.1,139.6c1.2,-4.3 2.1,-9.1 2.7,-13.4l-8.8,9.0l-0.9,4.4z"/><circle cx="106" cy="93" r="10.5"/>',
+"w-ankle-rocks":
+'<path d="M91,97.1c1.2,-2.1 3.2,-3.3 5.3,-3.6c0.6,-0.2 1.2,-0.4 1.9,-0.4c1.4,-0.0 2.8,0.5 3.9,1.5c0.1,0.0 0.2,0.1 0.3,0.2c0.1,0.0 0.2,0.1 0.3,0.2c0.8,0.2 1.6,0.7 2.2,1.3l14.0,14.5c0.0,0.0 0.1,0.1 0.1,0.1l6.5,7.3c1.3,1.5 1.3,3.8 -0.1,5.3c-1.4,1.4 -3.8,1.5 -5.3,0.1l-0.2,-0.1c0.0,0.6 -0.0,1.4 -0.3,2.0l-7.4,20.2l6.3,1.4c1.8,0.4 3.0,2.1 2.7,4.0h16.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-104c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l1.4,0c-0.3,-0.4 -0.6,-0.9 -0.8,-1.4c-0.5,-1.8 0.4,-3.8 2.2,-4.4l9.7,-3.4c0.1,-0.0 0.2,-0.0 0.3,-0.1l21.6,-5.5l12.5,-21.0c0.3,-1 0.8,-2.0 1.6,-3c3.8,-4.5 6.5,-12.6 8.1,-15.3zM103.0,147.9l5.3,-19.5l-19.7,-2.5c-0.0,0 -0.0,-0.0 -0.1,-0.0l-12.2,18c-0.2,0.3 -0.4,0.6 -0.7,0.8c-0.8,0.8 -1.8,1.3 -2.9,1.4l-23.8,3.8l-6.0,1.5l61.0,0c-0.7,-0.9 -1.0,-2.2 -0.7,-3.5zM98.8,115.5l6.6,1.2c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1l-3.5,-5.0c-0.9,1.2 -1.9,2.6 -2.9,4.0z"/><circle cx="105" cy="77" r="10.5"/>',
+"w-band-dislocate":
+'<path d="M52 40Q100.0 28 148 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M95.3 77.0 L77.0 57.3 L71.0 62.7 L88.7 83.0Z"/><circle cx="92" cy="80" r="4.5"/><circle cx="74" cy="60" r="4"/><path d="M76.9 57.2 L58.5 38.6 L53.5 43.4 L71.1 62.8Z"/><circle cx="74" cy="60" r="4"/><circle cx="56" cy="41" r="3.5"/><path d="M111.3 83.0 L129.0 62.7 L123.0 57.3 L104.7 77.0Z"/><circle cx="108" cy="80" r="4.5"/><circle cx="126" cy="60" r="4"/><path d="M128.9 62.8 L146.5 43.4 L141.5 38.6 L123.1 57.2Z"/><circle cx="126" cy="60" r="4"/><circle cx="144" cy="41" r="3.5"/><circle cx="100" cy="58" r="10.5"/><path d="M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z"/><circle cx="100" cy="80" r="9.5"/><circle cx="100" cy="112" r="7"/><path d="M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z"/><circle cx="95" cy="113" r="6"/><circle cx="94.5" cy="137" r="5"/><path d="M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z"/><circle cx="94.5" cy="137" r="5"/><circle cx="94" cy="161" r="4"/><path d="M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z"/><circle cx="105" cy="113" r="6"/><circle cx="105.5" cy="137" r="5"/><path d="M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z"/><circle cx="105.5" cy="137" r="5"/><circle cx="106" cy="161" r="4"/><path d="M70 166L130 166" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>',
+"w-band-pull-apart":
+'<path d="M100,69c1.8,0 3.6,0.3 5.2,0.9c1.2,-0.9 2.7,-1.3 4.2,-1l21.1,4.5l21.6,1.5c2.1,0.1 3.7,1.9 3.6,4.0c-0.0,2.0 -1.8,3.7 -3.8,3.7v1.1c-14.4,6.6 -28.8,10.5 -43.2,11.6c-0.1,1.6 -0.1,3.1 -0.1,4.7c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-1.5 -0.0,-3.1 -0.1,-4.7c-14.4,-1.1 -28.8,-5.0 -43.2,-11.6l0,-1.1c-2.0,0 -3.8,-1.6 -3.8,-3.7c-0.1,-2.1 1.5,-3.9 3.6,-4.0l21.6,-1.5l21.1,-4.5c1.5,-0.3 3.0,0.0 4.2,1c1.6,-0.6 3.4,-0.9 5.2,-0.9zM130.0,82.5c-0.1,0 -0.3,-0.0 -0.4,-0.0c-0.1,-0.0 -0.2,-0.0 -0.3,-0.0l-18.5,-2.8c-0.3,3.2 -1.0,7.5 -1.5,12.0c12.1,-0.9 24.2,-3.9 36.4,-8.8zM89.3,79.5l-18.5,2.8c-0.1,0.0 -0.2,0.0 -0.3,0.0c-0.1,0.0 -0.3,0.0 -0.4,0.0l-15.5,0.2c12.1,4.9 24.2,7.8 36.4,8.8c-0.4,-4.5 -1.2,-8.8 -1.5,-12.0z"/><circle cx="100" cy="51" r="10.5"/>',
+"w-bodyweight-squat":
+'<path d="M106.2,73.1c1.7,0.4 3.4,1.2 4.7,2.2c1.2,-0.5 2.6,-0.5 3.9,-0.0l13.5,5.4l9.7,3.5c1.9,0.7 3,2.8 2.4,4.7c-0.5,1.9 -2.6,3.1 -4.6,2.6l-10.1,-2.4c-0.0,-0.0 -0.1,-0.0 -0.2,-0.0l-11.6,-3.5c-2.0,6.3 -6.2,15.9 -8.8,25.3l23.4,-0.3c1.5,-0.1 3.1,0.5 4.2,1.7c1.2,1.4 1.6,3.4 1.0,5.2l-8.8,25.0l9.3,3.9c1.7,0.7 2.6,2.8 1.9,4.6c-0.7,1.8 -2.7,2.7 -4.5,2.1l-12.9,-4.5c-0.0,-0.0 -0.0,-0.0 -0.0,-0.0c-1.6,-0.5 -2.7,-2 -2.8,-3.6c-0.0,-0.4 0.0,-0.9 0.1,-1.4l5.9,-22.1l-22.0,1.5c-1.4,0.1 -2.7,-0.3 -3.8,-1.0c-0.9,0.0 -1.8,-0.1 -2.7,-0.3c-0.8,-0.2 -1.7,-0.5 -2.5,-1.0l-18.8,1.8l3.8,21.6c0.0,0.0 0.0,0.1 0.0,0.2c0.2,1.9 -0.9,3.7 -2.7,4.3l-10.9,4.4c-1.7,0.7 -3.8,-0.0 -4.6,-1.8c-0.8,-1.7 -0.0,-3.8 1.6,-4.7l7.8,-3.9l-6.2,-23.3c-0.0,-0.2 -0.1,-0.5 -0.1,-0.8c-0.3,-2.7 1.5,-5.3 4.3,-5.8l22.7,-3.7c2.0,-7.3 3.2,-15.6 4.2,-22.3l-4.2,3.6c-0.2,0.2 -0.5,0.4 -0.9,0.6l-6.1,3.4c-1.7,0.9 -4.0,0.4 -5.1,-1.2c-1.1,-1.6 -0.7,-3.9 0.8,-5.2l5.4,-4.3l11.2,-11.4c1.3,-1.3 3.2,-1.8 5.1,-1.3c1.1,0.3 2.0,0.9 2.7,1.8c1.7,-0.2 3.5,-0.0 5.2,0.3z"/><circle cx="110" cy="55" r="10.5"/>',
+"w-cat-cow":
+'<path d="M128.7,85.6c2.7,0.8 4.9,2.5 6.3,4.5c1.4,1.0 2.2,2.8 2.0,4.6l-0.0,0.8c0,0.0 0.0,0.1 0.0,0.1c0,0.1 0,0.2 0,0.3l9.1,21.9c0.1,0.2 0.1,0.4 0.2,0.6c0.1,0.4 0.1,0.8 0.1,1.3l0.4,22.8c0.0,0.9 -0.3,1.8 -0.9,2.5h14.0c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-125c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l24.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.7,-4.3l21.4,-11.4l-0.6,-23.8c-0.0,-0.1 -0.0,-0.3 -0.0,-0.5l-0.0,-1.3c0,-0.0 0,-0.0 0,-0.1c0,-0.0 0,-0.0 0,-0.1l-0.0,-1.5c-0.0,-2.1 1.0,-4.2 2.9,-5.3c0.0,-0.0 0.1,-0.0 0.2,-0.1c1.3,-1.3 3.2,-2.2 5.6,-2.6c10.9,-4.0 24.2,-4.9 30.9,-1.7zM139.1,143.2l-1.5,-22.1l-2.6,-5.4l-0.4,4.5l-0.5,22.8c-0.0,0.9 -0.3,1.7 -0.8,2.4h7c-0.5,-0.6 -0.8,-1.3 -0.9,-2.2zM126.1,143.1l-0.6,-22.9c0,-0.0 0,-0.0 0,-0.0c0,-0.1 0,-0.3 0.0,-0.4l0.9,-17.7c-6.2,-2.2 -15.6,-3.7 -24.2,-0.7l7.7,23.2c0.8,2.6 -0.4,5.5 -3.0,6.5l-25.0,11.7c-0.0,0.0 -0.1,0.0 -0.1,0.0l-6.3,2.7h51.7c-0.5,-0.6 -0.8,-1.4 -0.8,-2.4zM68.7,144.6c-0.2,-0.5 -0.4,-1.1 -0.3,-1.7l-7.2,2.5c-0.1,0.0 -0.2,0.0 -0.3,0.1h8.5c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8z"/><circle cx="151" cy="91" r="10.5"/>',
+"w-cossack-squat":
+'<path d="M92.3,84.1c1.7,0.4 3.3,1.3 4.7,2.3c1.4,-0.6 3.0,-0.5 4.4,0.2l8.8,4.8l14.0,1.5c2.0,0.2 3.6,2.0 3.4,4.1c-0.1,2.0 -1.9,3.7 -4,3.6l-14.8,-0.4c-0.5,0 -1.1,-0.1 -1.7,-0.3l-7.4,-3.0c-1.9,5.3 -5.9,13.5 -8.0,21.1l21.7,12.1l24.1,12.8l9.5,3.3c1.8,0.6 2.8,2.5 2.2,4.4c-0.5,1.8 -2.4,2.9 -4.3,2.4l-10.0,-2.5c-0.1,-0.0 -0.2,-0.0 -0.4,-0.1c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1l-25.3,-10.8c-0.1,-0.0 -0.2,-0.0 -0.3,-0.1l-24.7,-11.9c-0.3,-0.1 -0.6,-0.3 -0.9,-0.5c-0.9,-0.0 -1.8,-0.1 -2.7,-0.3c-0.8,-0.2 -1.7,-0.6 -2.5,-1.1c-0.2,0.0 -0.4,0.0 -0.6,0.0l-12.5,-0.3l-2.5,21.9c-0.0,0.1 -0.0,0.3 -0.0,0.5c-0.1,0.5 -0.3,1.0 -0.6,1.4c-0.5,0.8 -1.4,1.3 -2.3,1.6l-11.9,3.5c-1.8,0.5 -3.8,-0.4 -4.4,-2.3c-0.6,-1.8 0.3,-3.8 2.1,-4.5l9.3,-3.4l0.7,-24.0c0,0 0,-0.0 0,-0.0c-0.0,-2.4 1.6,-4.5 3.9,-5.1c0.3,-0.1 0.7,-0.1 1.1,-0.1l15.2,-0.9c1.5,-5.2 2.4,-11.2 3.1,-16.2l-3.2,2.8c-0.9,0.8 -2.1,1.1 -3.3,1.0l-13.7,-0.5c-2.0,-0.0 -3.7,-1.8 -3.7,-3.9c0,-2.0 1.6,-3.8 3.7,-3.9l12.1,-0.5l9.2,-9.4c1.3,-1.3 3.2,-1.8 5.1,-1.3c1.1,0.3 2.1,1.0 2.7,1.9c1.7,-0.1 3.5,-0.0 5.2,0.4z"/><circle cx="92" cy="67" r="10.5"/>',
+"w-cross-body-arm-swing":
+'<path d="M99.1,69.0c-0.1,0.0 -0.2,0.1 -0.3,0.2l6.8,0.3c0.2,-0.1 0.4,-0.2 0.6,-0.3c1.7,-0.7 3.7,-0.5 5.2,0.6l0.1,0.0l9.6,0.5c0.1,0.0 0.1,0.0 0.2,0.0l24.8,2.5c2.1,0.2 3.6,2.0 3.4,4.1c-0.1,2.1 -1.9,3.7 -4.1,3.5l-21.3,-1.1l5.0,3.8l23.5,0.5c2.1,0.0 3.8,1.7 3.8,3.9c0,2.1 -1.6,3.8 -3.8,3.9l-24.9,0.6c-0.0,0 -0.1,0 -0.2,0c-0.8,-0.0 -1.6,-0.2 -2.3,-0.7l-15.0,-10.1c-0.6,5.2 -1.8,12.4 -1.7,18.8c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.1,-7.6 -1.7,-16.6 -2.0,-21.8c-0.9,-0.4 -1.6,-1.2 -2.1,-2.1c-0.8,-1.6 -0.8,-3.6 0.1,-5.2c1,-1.5 2.7,-2.4 4.6,-2.3l5.8,0.3c0.4,-0.0 0.9,-0.1 1.4,-0.1zM98.4,79.2c1.1,1.0 2.6,1.6 4.2,1.6l6.8,0.0l-2.4,-1.6z"/><circle cx="100" cy="51" r="10.5"/>',
+"w-dead-hang":
+'<path d="M50 30L150 30" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/><path d="M96.2 78.4 L86.7 54.6 L79.3 57.4 L87.8 81.6Z"/><circle cx="92" cy="80" r="4.5"/><circle cx="83" cy="56" r="4"/><path d="M86.7 54.5 L77.3 31.7 L70.7 34.3 L79.3 57.5Z"/><circle cx="83" cy="56" r="4"/><circle cx="74" cy="33" r="3.5"/><path d="M112.2 81.6 L120.7 57.4 L113.3 54.6 L103.8 78.4Z"/><circle cx="108" cy="80" r="4.5"/><circle cx="117" cy="56" r="4"/><path d="M120.7 57.5 L129.3 34.3 L122.7 31.7 L113.3 54.5Z"/><circle cx="117" cy="56" r="4"/><circle cx="126" cy="33" r="3.5"/><circle cx="100" cy="58" r="10.5"/><path d="M90.5 80.0 L93.0 112.0 L107.0 112.0 L109.5 80.0Z"/><circle cx="100" cy="80" r="9.5"/><circle cx="100" cy="112" r="7"/><path d="M89.0 112.9 L89.5 136.9 L99.5 137.1 L101.0 113.1Z"/><circle cx="95" cy="113" r="6"/><circle cx="94.5" cy="137" r="5"/><path d="M89.5 136.9 L90.0 160.9 L98.0 161.1 L99.5 137.1Z"/><circle cx="94.5" cy="137" r="5"/><circle cx="94" cy="161" r="4"/><path d="M99.0 113.1 L100.5 137.1 L110.5 136.9 L111.0 112.9Z"/><circle cx="105" cy="113" r="6"/><circle cx="105.5" cy="137" r="5"/><path d="M100.5 137.1 L102.0 161.1 L110.0 160.9 L110.5 136.9Z"/><circle cx="105.5" cy="137" r="5"/><circle cx="106" cy="161" r="4"/>',
+"w-face-pull-light":
+'<path d="M79.1,76.4c0.1,-2.5 1.3,-4.4 3.1,-5.6c0.6,-0.8 1.4,-1.4 2.4,-1.7l14.7,-4.8l-5.1,-2.6c-0.7,-0.3 -1.3,-0.9 -1.6,-1.6c1.6,-1.5 2.7,-3.5 3.3,-5.7c0.5,-0.0 1.0,0.0 1.6,0.3l0.4,0.1c1.2,-1.6 3.5,-1.9 5.2,-0.8l1.6,1.1l42.5,-5.1c0.5,-1.5 1.9,-2.6 3.6,-2.6c2.1,0 3.8,1.7 3.8,3.8c0,1.1 -0.5,2.1 -1.3,2.8l0,97.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5l0,-97.1c-0.2,-0.2 -0.5,-0.5 -0.7,-0.8l-38.8,4.6l9.4,6.4c1.0,0.6 1.8,1.6 2.1,2.8c0.5,2.3 -0.9,4.7 -3.2,5.3l-20.6,5.3c-0.3,5.1 -2.9,16.0 -2.5,24.8c0.0,0.5 0.0,1.1 0.0,1.6l13.5,25.3c0.3,0.7 0.6,1.4 0.6,2.3l0.7,22.3l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.2l-7.2,-26.1c-0.1,-0.4 -0.2,-0.9 -0.2,-1.4c-0.2,-1.0 -0.2,-2.2 0.1,-3.5c1.5,-8.7 0.3,-20 0.7,-25.0zM96.0,130.9c0.0,0.0 0.0,0.0 0.0,0.1c0.1,0.5 0.1,1.0 0.0,1.6l-2.7,21.7l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3,-23.7l-2,-3.3z"/><circle cx="84" cy="51" r="10.5"/>',
+"w-glute-bridge":
+'<path d="M24 159L176 159" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="145" r="10.5"/><path d="M64.4 155.3 L104.6 129.0 L97.4 117.0 L55.6 140.7Z"/><circle cx="60" cy="148" r="8.5"/><circle cx="101" cy="123" r="7"/><path d="M104.2 128.1 L130.7 110.2 L125.3 101.8 L97.8 117.9Z"/><circle cx="101" cy="123" r="6"/><circle cx="128" cy="106" r="5"/><path d="M123.0 106.2 L126.0 148.2 L134.0 147.8 L133.0 105.8Z"/><circle cx="128" cy="106" r="5"/><circle cx="130" cy="148" r="4"/><path d="M128.0 155.5 L142.0 155.5 L142.0 148.5 L128.0 148.5Z"/><circle cx="128" cy="152" r="3.5"/><circle cx="142" cy="152" r="3.5"/><path d="M63.9 151.5 L97.9 152.0 L98.1 146.0 L64.1 144.5Z"/><circle cx="64" cy="148" r="3.5"/><circle cx="98" cy="149" r="3"/>',
+"w-hip-circles":
+'<path d="M100,69c1.8,0 3.5,0.3 5.1,0.9c0.9,-0.7 2.1,-1.1 3.3,-1.1c1.8,0.0 3.5,1.1 4.4,2.7l9.9,19.2c0.0,0.1 0.1,0.2 0.1,0.3c0.8,1.8 0.3,3.9 -1.1,5.2l-10.1,10.3c-0.2,0.2 -0.4,0.3 -0.6,0.5l3.0,24.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.0,-24.0c-0.2,-0.1 -0.4,-0.3 -0.6,-0.5l-10.1,-10.3c-1.4,-1.2 -2,-3.4 -1.1,-5.2c0.0,-0.1 0.1,-0.2 0.1,-0.3l9.9,-19.2c0.8,-1.6 2.5,-2.7 4.4,-2.7c1.2,-0.0 2.4,0.3 3.3,1.1c1.6,-0.6 3.3,-0.9 5.1,-0.9zM86.5,92.5l4.8,5.7c-0.1,-3.9 -0.6,-8.2 -1.1,-11.9zM113.5,92.5l-3.7,-6.1c-0.5,3.7 -1.0,7.9 -1.1,11.9zM122.3,99.4c0.4,-0.7 1.4,-1.0 2.1,-0.6l1.8,1.0c0.0,0.0 0.1,0.0 0.2,0.1l1.4,1.1c0.0,0.0 0.0,0.0 0.0,0.0c0.0,0.0 0.1,0.1 0.1,0.1l1,1.1c0.1,0.1 0.1,0.2 0.2,0.3l0.6,1.1c0.0,0.1 0.1,0.3 0.1,0.5l0.2,1.2c0.0,0.0 0.0,0.1 0.0,0.2c0,0.0 0,0.1 -0.0,0.2l-0.2,1.2c-0.0,0.1 -0.1,0.3 -0.1,0.5l-0.6,1.1c-0.0,0.1 -0.1,0.2 -0.2,0.3l-0.9,1.0l1.2,2.1l-4.1,-0.0l-0.8,0.4c-0.7,0.4 -1.6,0.1 -2.1,-0.5l-0.2,0l0.1,-0.2c-0.3,-0.7 -0.0,-1.6 0.6,-2.0l0.8,-0.4l2.0,-3.5l0.7,1.3l0.1,-0.2l0.4,-0.8l0.1,-0.6l-0.1,-0.6l-0.4,-0.8l-0.8,-0.9l-1.2,-0.9l-1.7,-0.9c-0.7,-0.4 -1.0,-1.4 -0.6,-2.1zM77.6,112.5c-0.4,0.7 -1.4,1.0 -2.1,0.6l-1.8,-1.0c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1l-1.4,-1.1c-0.0,-0.0 -0.0,-0.0 -0.0,-0.0c-0.0,-0.0 -0.1,-0.1 -0.1,-0.1l-1,-1.1c-0.1,-0.1 -0.1,-0.2 -0.2,-0.3l-0.6,-1.1c-0.0,-0.1 -0.1,-0.3 -0.1,-0.5l-0.2,-1.2c-0.0,-0.0 -0.0,-0.1 -0.0,-0.2c0,-0.0 0,-0.1 0.0,-0.2l0.2,-1.2c0.0,-0.1 0.1,-0.3 0.1,-0.5l0.6,-1.1c0.0,-0.1 0.1,-0.2 0.2,-0.3l0.9,-1.0l-1.2,-2.1l4.1,0.0l0.8,-0.4c0.7,-0.4 1.6,-0.1 2.1,0.5l0.2,0l-0.1,0.2c0.3,0.7 0.0,1.6 -0.6,2.0l-0.8,0.4l-2.0,3.5l-0.7,-1.3l-0.1,0.2l-0.4,0.8l-0.1,0.6l0.1,0.6l0.4,0.8l0.8,0.9l1.2,0.9l1.7,0.9c0.7,0.4 1.0,1.4 0.6,2.1z"/><circle cx="100" cy="51" r="10.5"/>',
+"w-incline-push-up":
+'<path d="M123.4,84.5c2.2,-1.1 4.5,-1.0 6.5,-0.1c1.6,0.2 3.1,1.3 3.9,2.8c0.1,0.3 0.3,0.7 0.3,1.1c0.0,0.1 0.1,0.2 0.2,0.4c0.0,0.1 0.1,0.2 0.1,0.4c1.1,1.3 1.5,3.1 1.0,4.7l-3.4,12.0l16.8,10.7c1.1,0.7 1.8,2 1.8,3.2h15.1c1.6,0 3,1.3 3,3c0,1.6 -1.3,3 -3,3h-2.5v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2v-18h-17.9v18c0,1.2 -1.0,2.2 -2.2,2.2c-1.2,0 -2.2,-1.0 -2.2,-2.2v-18h-2.5c-1.6,0 -3,-1.3 -3,-3c0,-0.8 0.3,-1.6 0.9,-2.2l-15.6,-12.1c-0.2,-0.2 -0.5,-0.4 -0.7,-0.6c-0.2,-0.2 -0.4,-0.5 -0.6,-0.8c-4.3,1.9 -8.8,4.1 -12.8,6.5c-0.9,0.6 -1.7,1.0 -2.6,1.3l-21.3,16.1c-0.1,0.0 -0.2,0.1 -0.3,0.2l-24.5,15.9c-0.0,0.0 -0.1,0.1 -0.2,0.1c-0.2,0.1 -0.4,0.2 -0.7,0.3l-10.0,3.5c-1.8,0.6 -3.8,-0.2 -4.5,-2.0c-0.0,-0.1 -0.1,-0.3 -0.1,-0.5l-1.0,0.4c-1.7,0.7 -3.8,0.0 -4.7,-1.6c-0.8,-1.7 -0.2,-3.8 1.4,-4.7l9.5,-5.2l23.0,-17.7c0.0,-0.0 0.1,-0.1 0.2,-0.1l25.7,-18.1c0.1,-0.0 0.2,-0.1 0.3,-0.2c0.8,-0.7 1.8,-1.2 3.0,-1.6c10.6,-4.2 22.0,-12.0 28.2,-15.1zM28.5,155c0,-1.3 1.1,-2.5 2.5,-2.5h143c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-143c-1.3,0 -2.5,-1.1 -2.5,-2.5z"/><circle cx="145" cy="79" r="10.5"/>',
+"w-jumping-jacks":
+'<path d="M100,69c1.79,0 3.58,0.33 5.17,0.95l19.47,-18.97l15.29,-19.4c1.31,-1.66 3.71,-1.97 5.4,-0.7c1.69,1.27 2.06,3.65 0.84,5.38l-14.51,20.35c-0.09,0.13 -0.2,0.26 -0.3,0.38c-0.02,0.03 -0.05,0.05 -0.07,0.08l-19.12,20.44c-0.42,0.44 -0.9,0.8 -1.43,1.07c-0.37,5.19 -2.22,14.16 -2.09,21.8c0.39,0.33 0.74,0.7 1.05,1.13l19.25,27.04l22.82,21.47l4.68,4.32c1.39,1.28 1.55,3.42 0.37,4.89c-1.18,1.48 -3.3,1.79 -4.86,0.71l-5.26,-3.63c-0.11,-0.07 -0.21,-0.15 -0.3,-0.23l-24.63,-20.03c-0.07,-0.06 -0.15,-0.12 -0.22,-0.18c-0.26,-0.23 -0.5,-0.49 -0.71,-0.77l-19.08,-24.28c-0.59,0.1 -1.19,0.16 -1.76,0.16c-0.57,0 -1.17,-0.05 -1.76,-0.16l-19.08,24.28c-0.21,0.28 -0.45,0.54 -0.71,0.77c-0.07,0.06 -0.14,0.12 -0.22,0.18l-24.63,20.03c-0.1,0.08 -0.2,0.16 -0.3,0.23l-5.26,3.63c-1.56,1.07 -3.68,0.76 -4.86,-0.71c-1.18,-1.48 -1.02,-3.61 0.37,-4.89l4.68,-4.32l22.82,-21.47l19.25,-27.04c0.3,-0.43 0.66,-0.8 1.05,-1.13c0.12,-7.64 -1.72,-16.61 -2.09,-21.8c-0.53,-0.27 -1.01,-0.63 -1.43,-1.07l-19.12,-20.44c-0.03,-0.03 -0.05,-0.05 -0.07,-0.08c-0.11,-0.12 -0.21,-0.25 -0.3,-0.38l-14.51,-20.35c-1.22,-1.72 -0.85,-4.11 0.84,-5.38c1.69,-1.27 4.08,-0.96 5.4,0.7l15.29,19.4l19.47,18.97c1.59,-0.62 3.38,-0.95 5.17,-0.95z"/><circle cx="100" cy="51" r="10.5"/>',
+"w-leg-swing-front":
+'<path d="M102.3,69.0c1.7,0.1 3.5,0.5 5.1,1.2c1.0,-0.7 2.4,-1.0 3.7,-0.8c1.8,0.3 3.4,1.5 4.0,3.3l7.0,19.6c0.0,0.2 0.1,0.5 0.2,0.7c0.2,1.1 -0.0,2.4 -0.8,3.4l-6.4,8.6c-0.8,1.0 -2.1,1.6 -3.3,1.5l3.9,10.8l10.0,16.0l6.6,2.9c1.7,0.7 2.6,2.7 1.9,4.5c-0.6,1.8 -2.6,2.7 -4.4,2.1l-7.9,-2.5c-0.8,-0.2 -1.5,-0.6 -2.1,-1.4l-12.9,-16.2c-0.2,-0.3 -0.4,-0.7 -0.6,-1.0l-5.0,-10.4l-0.0,20.3c0,0.0 0,0.0 0,0.0c0,0.1 -0.0,0.2 -0.0,0.4l-2.1,24.9c-0.1,1.5 -1.1,2.8 -2.4,3.4l-8.0,3.5c-1.7,0.7 -3.8,0.0 -4.6,-1.6c-0.8,-1.7 -0.2,-3.8 1.4,-4.7l5.7,-3.2l-0.1,-22.4l-1.5,-27.1c-0.1,-2.0 0.8,-4 2.4,-5.1c0.5,-6.8 -0.3,-14.7 -0.6,-20.1l-13.6,4.5c-0.2,0.0 -0.4,0.1 -0.7,0.1c-0.5,0.0 -1.0,0.0 -1.5,-0.0l-22.8,-4.5c-0.2,-0.0 -0.5,-0.1 -0.7,-0.2v71.4c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,36.4c0.6,-0.2 1.3,-0.3 2.0,-0.2l21.8,3.2l16.2,-6.6c1.7,-0.7 3.7,-0.4 5.2,0.7c0.0,0.0 0.1,0.1 0.2,0.1c1.6,-0.5 3.4,-0.7 5.2,-0.6zM112.9,93.6l-2.2,-5.3c-0.7,3.8 -1.5,8.1 -1.7,12.1z"/><circle cx="102" cy="51" r="10.5"/>',
+"w-leg-swing-side":
+'<path d="M98,69c1.8,0 3.6,0.3 5.2,0.9c1.0,-0.8 2.4,-1.2 3.8,-1.0c1.8,0.2 3.4,1.4 4.1,3.2l7.9,20.1c0.4,1.0 0.4,2.2 0.0,3.3l-3.2,9.0l16.1,7.6c0.2,0.1 0.5,0.2 0.7,0.4l20.8,13.6l7.3,2.2c1.8,0.5 2.9,2.4 2.4,4.3c-0.4,1.8 -2.3,3.0 -4.1,2.6l-8.0,-1.5c-0.2,-0.0 -0.5,-0.1 -0.7,-0.2c-0.1,-0.0 -0.2,-0.1 -0.3,-0.1l-22.3,-11.8l-27.0,-11.0c-0.5,0.1 -1.0,0.2 -1.5,0.3l0,21.0c0,0.1 -0.0,0.3 -0.0,0.5l-2.1,24.7c-0.0,0.2 -0.0,0.5 -0.1,0.8c-0.3,1.1 -1.1,2.0 -2.1,2.5l-7.1,3.5c-1.7,0.8 -3.7,0.2 -4.7,-1.4c-0.9,-1.6 -0.4,-3.7 1.1,-4.8l4.8,-3.1l-0.1,-22.6l-1.5,-26.8c-0.1,-1.9 0.6,-3.7 2.1,-4.9c0.1,-6.9 -1.4,-15.0 -1.9,-20.3l-13.9,4.2c-0.7,0.2 -1.6,0.3 -2.4,0.1l-20.8,-4.5c-0.2,-0.0 -0.4,-0.1 -0.6,-0.2v71.4c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-115c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v36.4c0.6,-0.2 1.3,-0.3 2.1,-0.2l19.9,3.2l16.2,-6.1c1.7,-0.6 3.6,-0.3 5.0,0.7c1.6,-0.6 3.4,-0.9 5.2,-0.9zM106.6,100.1l2.0,0.9l1.5,-6.6l-2.7,-5.9c-0.4,3.7 -0.9,7.8 -0.8,11.6z"/><circle cx="96" cy="51" r="10.5"/>',
+"w-light-curl":
+'<path d="M100,69c1.8,0 3.6,0.3 5.1,0.9c1.0,-0.8 2.4,-1.2 3.8,-1.0c1.8,0.2 3.4,1.4 4.1,3.2l6.4,16.1l2.8,-5.3c-0.5,-0.4 -0.9,-1.1 -0.9,-1.9v-10c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5l0,3.1h0.8c1.1,-1.0 2.8,-1.3 4.3,-0.6c0.3,0.1 0.6,0.3 0.8,0.6h2.8v-3.1c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v10c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-3.1h-1.7c-0.0,0.2 -0.1,0.5 -0.2,0.7l-10.3,22.0c-0.4,1.0 -1.2,1.9 -2.4,2.4c-2.2,0.9 -4.8,-0.0 -5.8,-2.2l-5.4,-12.0c-0.4,3.7 -0.8,7.8 -0.8,11.5c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-3.7 -0.3,-7.7 -0.8,-11.5l-5.4,12.0c-1.0,2.2 -3.6,3.2 -5.8,2.2c-1.1,-0.4 -1.9,-1.3 -2.4,-2.4l-10.3,-22.0c-0.1,-0.2 -0.2,-0.5 -0.2,-0.7h-1.7v3.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5v-10c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v3.1h2.8c0.2,-0.2 0.5,-0.4 0.8,-0.6c1.4,-0.7 3.2,-0.4 4.3,0.6h0.8v-3.1c0,-1.3 1.1,-2.5 2.5,-2.5c1.3,0 2.5,1.1 2.5,2.5v10c0,0.7 -0.3,1.4 -0.9,1.9l2.8,5.3l6.4,-16.1c0.6,-1.7 2.2,-2.9 4.1,-3.2c1.4,-0.1 2.8,0.2 3.8,1.0c1.6,-0.6 3.4,-0.9 5.1,-0.9z"/><circle cx="100" cy="51" r="10.5"/>',
+"w-light-lat-pulldown":
+'<path d="M84.3,74.0c0.1,-0.0 0.2,-0.0 0.4,-0.0c0.1,-0.0 0.2,-0.0 0.3,-0.1c1.7,-0.5 3.7,-0.1 5.0,1.1l0.4,0.4c0.7,0.5 1.4,1.1 1.9,1.8l7.2,6.8h8.5c0.9,-0.8 2.3,-1.2 3.6,-0.8c0.0,0.0 0.1,0.0 0.2,0.0l0,-43.5c-0.4,-0.4 -0.8,-1.1 -0.8,-1.8c0,-1.3 1.1,-2.5 2.5,-2.5h36c1.3,0 2.5,1.1 2.5,2.5l0,111.5h2.5c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-83c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5h16.7v-16.5h-11.7c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h25.2l-6.3,-1.7l-8.4,-1.0c-2.1,-0.2 -4.0,-1.6 -4.8,-3.7c-0.1,-0.3 -0.2,-0.6 -0.3,-1.0c-0.3,-0.9 -0.5,-2.1 -0.5,-3.4c-0.3,-7.7 -2.0,-16.3 -3.4,-23.3l-7.0,8.1c-0.4,0.5 -1.1,1.0 -1.8,1.3c-1.5,0.5 -3.3,0.2 -4.5,-0.8c-0.3,-0.2 -0.6,-0.6 -0.8,-0.9c-0.1,-0.2 -0.2,-0.4 -0.3,-0.7c-0.2,-0.5 -0.3,-1.1 -0.3,-1.7c0.0,-0.3 0.0,-0.7 0.1,-1.0l1.6,-6.9h-1.3c-1.6,0 -2.9,-1.3 -2.9,-2.9c0,-1.6 1.3,-2.9 2.9,-2.9l3.3,0c0.8,-0.7 2.0,-1.1 3.3,-0.9c0.7,0.1 1.3,0.4 1.9,0.9h0.4l6.2,-8.0c1.1,-1.4 2.8,-2.1 4.6,-1.9c0.1,-0.0 0.3,-0.0 0.4,-0.0zM147.5,40.5h-31.8v43.6h3.3c1.6,0 2.9,1.3 2.9,2.9c0,1.6 -1.3,2.9 -2.9,2.9l-4.6,0l-1.9,8.8c-0.1,0.8 -0.5,1.6 -1.1,2.2c-1.6,1.8 -4.4,1.9 -6.2,0.3l-10.1,-8.7c0.4,6.4 0.9,13.9 2.3,20.6l2.5,0.8l20.9,3.6c0.3,0.0 0.7,0.1 1.1,0.2c0.0,0.0 0.1,0.0 0.2,0.0c1.8,0.7 3.0,2.4 3.1,4.3l1.2,0.4c1.8,0.5 3.2,2.0 3.6,3.9l3.4,16.1l6.7,2.6c1.5,0.6 2.4,2.2 2.2,3.8h4.9zM127.5,149.1l-4.6,-1.3c-0.5,-0.1 -1.0,-0.4 -1.4,-0.7c-0.6,-0.5 -1.1,-1.2 -1.4,-2.1l-3.4,-13.9l-11.6,-3.2c0.6,0.5 0.9,1.3 0.9,2.2c0,1.6 -1.3,3 -3,3l-9.7,0v16.5h34.7c-0.1,-0.0 -0.3,-0.1 -0.4,-0.3z"/><circle cx="84" cy="57" r="10.5"/>',
+"w-light-pushdown":
+'<path d="M81.9,75.8c0.3,-2.4 1.6,-4.3 3.4,-5.4c0.0,-0.0 0.0,-0.0 0.0,-0.0c1.2,-1.3 3.1,-2 4.9,-1.5c0.2,0.0 0.5,0.1 0.7,0.2c0.1,0.0 0.2,0.0 0.4,0.0c0.1,0.0 0.2,0.0 0.4,0.0c0.4,-0.0 0.8,-0.0 1.2,0c1.7,0.2 3.2,1.2 3.9,2.7c1.2,1.3 1.9,3 2.0,4.9l7.8,19.3c0.0,0.0 0.0,0.0 0.0,0.0l7.1,17.6l31.7,-71.5c-0.5,-0.6 -0.9,-1.5 -0.9,-2.5c0,-2.1 1.7,-3.8 3.8,-3.8c2.1,0 3.8,1.7 3.8,3.8c0,1.1 -0.5,2.1 -1.3,2.8v108.1c0,1.3 -1.1,2.5 -2.5,2.5c-1.3,0 -2.5,-1.1 -2.5,-2.5l0,-101.4l-30.4,68.5l0.1,0.3h4.8c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-5.0c-0.3,0.4 -0.8,0.8 -1.4,1.0c-1.6,0.7 -3.4,0.2 -4.5,-1.0h-1.0c-0.4,0.4 -0.9,0.8 -1.5,1.1c-0.7,0.2 -1.4,0.3 -2.2,0.1l2.4,4.8c0.3,0.6 0.5,1.4 0.5,2.1l0.7,22.3l6.3,2.4c1.7,0.7 2.7,2.6 2.1,4.4c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.1,-0.2 -2.1,-1.0 -2.6,-2.0c0.2,0.7 0.2,1.4 -0.0,2.2c-0.6,1.8 -2.5,2.8 -4.3,2.3l-8.9,-2.5c-1.8,-0.4 -3.1,-2.1 -3.1,-4.0l0.8,-24.3l-6.3,-26.3c-0.1,-0.5 -0.1,-1.1 -0.1,-1.6c-0.1,-1.0 -0.0,-2.2 0.3,-3.5c2.1,-8.6 1.6,-20.0 2.3,-25.1zM96.1,131.0c0.1,0.5 0.1,1.1 0.0,1.6l-2.7,21.6l5.8,2.2c0.8,0.3 1.4,0.9 1.8,1.6c-0.0,-0.2 -0.1,-0.5 -0.1,-0.7l-3.0,-23.8l-2.0,-3.5z"/><circle cx="88" cy="51" r="10.5"/>',
+"w-push-up":
+'<path d="M129.18,117.16c2.44,-0.54 4.63,0.09 6.33,1.38c0.02,0.01 0.04,0.02 0.06,0.02c1.74,0.71 2.96,2.31 3.18,4.17c0.03,0.26 0.04,0.52 0.03,0.78c0.04,0.13 0.07,0.27 0.1,0.4c0.03,0.14 0.06,0.28 0.08,0.42c0.21,0.41 0.36,0.86 0.46,1.33c0.32,1.64 -0.17,3.33 -1.3,4.53c-0.91,1.75 -2.43,3.16 -4.57,3.8l-2.06,1.69l14.72,10.1c1.74,1.2 2.21,3.57 1.06,5.34c-1.15,1.77 -3.5,2.3 -5.31,1.2l-3.28,-2.02c-0.12,0.34 -0.29,0.67 -0.51,0.98c-1.24,1.71 -3.61,2.13 -5.36,0.94l-18.13,-12.36c-0.48,-0.29 -0.91,-0.66 -1.26,-1.13c-0.3,-0.39 -0.52,-0.82 -0.68,-1.26c-3.45,0.67 -6.92,1.47 -10.12,2.5c-1.1,0.44 -2.14,0.64 -3.1,0.65l-20.77,7.28c-0.08,0.03 -0.16,0.05 -0.23,0.08c-0.14,0.04 -0.29,0.08 -0.44,0.11l-24.18,5.41h103.1c1.38,0 2.5,1.12 2.5,2.5c0,1.38 -1.12,2.5 -2.5,2.5h-126c-1.38,0 -2.5,-1.12 -2.5,-2.5c0,-1.38 1.12,-2.5 2.5,-2.5h4.15c-1.2,-0.29 -2.22,-1.2 -2.6,-2.46c-0.55,-1.85 0.45,-3.8 2.27,-4.44l9.83,-3.42c0.05,-0.02 0.09,-0.03 0.14,-0.05l25.54,-8.06l25.23,-9.36c0.09,-0.03 0.19,-0.07 0.28,-0.1c0.94,-0.49 2.08,-0.81 3.41,-0.88c10.97,-1.41 23.52,-6.15 29.95,-7.58zM37.64,153.3l-0.76,0.19c-0.01,0 -0.03,0.01 -0.04,0.01h0.88c-0.03,-0.07 -0.06,-0.13 -0.09,-0.2z"/><circle cx="150" cy="114" r="10.5"/>',
+"w-rowing-machine":
+'<path d="M77.6,80.1c0.1,-0.0 0.2,-0.0 0.4,-0.1c0.8,-0.4 1.7,-0.6 2.6,-0.6c1.1,0.0 2.2,0.4 3.1,1.2c1.9,0.8 3.5,2.5 4.2,4.9c0.8,3.1 1.6,8.4 2.8,14.1l2.4,0.3c1.6,0.2 2.8,1.4 3.2,2.8l1.4,0.0c1.1,0.0 2.0,0.5 2.7,1.3l61.5,6.5c0.3,-0.2 0.6,-0.3 1.0,-0.4c1.0,-0.1 1.9,0.3 2.5,1.1c0.4,0.3 0.6,0.9 0.5,1.5c-0.0,0.1 -0.0,0.2 -0.0,0.4l3.6,23.9c0.8,0.4 1.4,1.3 1.4,2.4c0,1.5 -1.2,2.7 -2.7,2.7h-123c-1.5,0 -2.7,-1.2 -2.7,-2.7c0,-1.5 1.2,-2.7 2.7,-2.7h50v-2.2h-21c-1.6,0 -3,-1.3 -3,-3c0,-1.6 1.3,-3 3,-3h24c1.6,0 3,1.3 3,3c0,1.3 -0.8,2.4 -2,2.8v2.4l65.2,0l-3.5,-22.8l-59.9,-6.3c-0.4,1.6 -2.0,2.8 -3.8,2.8l-4,-0.0c0.2,0.7 0.5,1.4 0.7,2.2c0.0,0.0 0.0,0.0 0.0,0.0l1.8,0.7l22.0,3.0l27.5,2.9l7.0,-3.9c1.6,-0.9 3.7,-0.3 4.8,1.2c0.8,1.4 0.6,3.1 -0.4,4.3c1.0,0.1 1.9,0.8 2.5,1.8c0.9,1.6 0.3,3.8 -1.2,4.8l-8.7,5.3c-0.5,0.3 -1.2,0.5 -1.9,0.5c-0.1,0.0 -0.2,0.0 -0.3,0l-28.9,-0.8c-0.1,0 -0.2,-0.0 -0.4,-0.0c-0.4,-0.0 -0.8,-0.1 -1.2,-0.2l-23.9,-7.8l-7.5,-0.6c-2.1,-0.1 -4.0,-1.5 -4.9,-3.5c-0.0,-0.1 -0.0,-0.2 -0.1,-0.3c-0.5,-0.9 -0.9,-2.0 -1.0,-3.4c-0.3,-2.1 -0.8,-4.3 -1.4,-6.5l-11.1,-0.1c-0.8,0.0 -1.6,-0.2 -2.4,-0.7c-1.7,-1.1 -2.4,-3.2 -1.9,-5.0l-1.9,-0.2c-1.1,-0.0 -2.2,-0.5 -3.0,-1.5c-1.6,-1.8 -1.5,-4.6 0.2,-6.2l15.9,-15.0c0.9,-0.9 2.1,-1.3 3.4,-1.4c0.1,-0.0 0.2,-0.0 0.4,-0.1z"/><circle cx="75" cy="63" r="10.5"/>',
+"w-scapula-pull-up":
+'<path d="M100,78c1.5,0 3.1,0.2 4.6,0.7l6.2,-15c0.3,-0.6 0.6,-1.3 0.8,-2.0l3.1,-7.4c0,0 0,-0.0 0,-0.0l8.5,-21.3l-46.8,0l8.5,21.3c0,0 0,0.0 0,0.0l3.1,7.4c0.2,0.7 0.5,1.3 0.8,2.0l6.2,15c1.4,-0.4 3.0,-0.7 4.6,-0.7zM131.6,33.2l-8.4,24.1c-0.0,0.0 -0.0,0.1 -0.0,0.1l-9.9,27.2c-0.4,1.2 -1.3,2.2 -2.5,2.8c-0.3,5.1 -2.2,14.1 -2.0,21.8c1.3,1.1 2.1,2.7 2.1,4.5l0.4,24.8l1.6,17.0l3.2,2.3c1.5,1.0 1.9,3.1 1,4.7c-0.9,1.6 -3.0,2.2 -4.7,1.3l-5.0,-2.5c-1.1,-0.5 -2.0,-1.5 -2.3,-2.8l-4.1,-18.7c-0.0,-0.2 -0.0,-0.4 -0.1,-0.7l-0.8,-10.1l-0.8,10.1c-0.0,0.2 -0.0,0.4 -0.1,0.7l-3.5,16.1l2.5,1.8c1.5,1.0 1.9,3.1 1,4.7c-0.9,1.6 -3.0,2.2 -4.7,1.3l-5.0,-2.5c-1.5,-0.6 -2.5,-2.3 -2.4,-4.1l1.8,-18.9l0.4,-24.8c0.0,-1.7 0.8,-3.4 2.1,-4.5c0.1,-7.6 -1.7,-16.6 -2.0,-21.8c-1.1,-0.5 -2.0,-1.5 -2.5,-2.8l-9.9,-27.2c-0.0,-0.0 -0.0,-0.1 -0.0,-0.1l-8.4,-24.1c-0.0,-0.1 -0.0,-0.2 -0.1,-0.3h-17.2c-1.6,0 -2.9,-1.3 -2.9,-2.9c0,-1.6 1.3,-2.9 2.9,-2.9h98c1.6,0 2.9,1.3 2.9,2.9c0,1.6 -1.3,2.9 -2.9,2.9h-17.2c-0.0,0.1 -0.0,0.2 -0.1,0.3z"/><circle cx="100" cy="58" r="10.5"/>',
+"w-scapula-push-up":
+'<path d="M126.1,96.8c2.3,-0.8 4.6,-0.5 6.4,0.5c0.8,0.1 1.5,0.5 2.2,1.1c0.9,0.8 1.5,2.0 1.7,3.3c0.0,0.1 0.1,0.2 0.1,0.3c0.0,0.1 0.1,0.2 0.1,0.4c0.3,0.5 0.6,1.0 0.7,1.7l4.7,19.4c0.0,0.0 0.0,0.1 0.0,0.2c0.0,0.3 0.1,0.7 0.1,1.0l0.4,21.7c0.0,2.1 -1.6,3.8 -3.7,3.9c-2.1,0.1 -3.9,-1.5 -4.0,-3.6l-1.5,-21.4l-1.2,-3.9l-0.8,3.5l0.3,21.4c0.0,2.1 -1.6,3.8 -3.7,3.9c-2.1,0.1 -3.9,-1.5 -4.0,-3.6l-1.5,-21.8c-0.0,-0.1 -0.0,-0.3 -0.0,-0.5c0.0,-0.2 0.0,-0.5 0.0,-0.7l1.3,-8.3c-6.5,1.9 -14.6,4.2 -21.4,7.4c-1.0,0.6 -2.0,0.9 -3.0,1.0l-20.9,10.2l-24.3,14.8c-0.0,0.0 -0.0,0.0 -0.1,0.0c-0.2,0.1 -0.5,0.2 -0.7,0.3l-4.6,1.6h102.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-119c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l3.1,0c-1.1,-0.2 -2.0,-1.0 -2.5,-2.1c-0.7,-1.7 0.1,-3.8 1.8,-4.6l9.4,-4.2l22.8,-16.6c0.2,-0.1 0.5,-0.3 0.8,-0.5l26.0,-13.3c0.0,-0.0 0.1,-0.0 0.1,-0.0c0.8,-0.6 1.9,-1.0 3.2,-1.3c10.8,-2.9 22.7,-9.4 29.0,-11.7zM38.6,151.3c-0.0,-0.1 -0.1,-0.2 -0.1,-0.4l-1.3,0.4c-0.1,0.0 -0.2,0.0 -0.3,0.1l1.8,0c-0.0,-0.0 -0.0,-0.1 -0.0,-0.1z"/><circle cx="147" cy="93" r="10.5"/>',
+"w-shoulder-external-rotation":
+'<path d="M100,69c1.8,0 3.6,0.3 5.2,0.9c1.1,-0.8 2.5,-1.2 3.9,-1.0c1.8,0.2 3.4,1.5 4.0,3.3l7.9,21.3l23.9,0.5c2.1,0.0 3.8,1.7 3.8,3.9c0,2.1 -1.6,3.8 -3.8,3.9l-26.6,0.5c-1.9,0.1 -3.7,-0.8 -4.5,-2.7l-4.4,-10.4c-0.4,3.6 -0.8,7.4 -0.7,11.0c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-3.5 -0.3,-7.3 -0.7,-11.0l-4.2,10l-2.4,11.4c-0.4,2.0 -2.4,3.3 -4.4,3.0c-2.0,-0.3 -3.4,-2.2 -3.2,-4.3l1.3,-11.8c0.0,-0.4 0.1,-0.8 0.2,-1.2l8.9,-24.2c0.6,-1.7 2.2,-3.0 4.0,-3.3c1.4,-0.2 2.8,0.1 3.9,1.0c1.6,-0.6 3.4,-0.9 5.2,-0.9z"/><circle cx="100" cy="51" r="10.5"/>',
+"w-torso-twist":
+'<path d="M108.4,70.2c1.7,0.5 3.3,1.3 4.7,2.4c1.4,-0.5 3.1,-0.4 4.5,0.3l6.9,4.1c0.9,0.1 1.8,0.6 2.4,1.4l2.7,1.6l0.2,-6.4c0.0,-2.0 1.8,-3.7 3.9,-3.7c2.0,0 3.8,1.6 3.9,3.7l0.5,13.8c0.0,0.8 -0.1,1.7 -0.5,2.5c-1.1,2.1 -3.8,2.9 -6.0,1.8l-10.2,-5.3l-11.5,6.2c-1.4,0.7 -3.2,0.7 -4.5,-0.1c-0.6,-0.4 -1.2,-1.0 -1.5,-1.7l-8,-13.4c-0.2,1.5 0,3.1 0.8,4.5l5.7,9.5c0.4,0.9 1.2,1.8 2.1,2.4c1.8,1.1 4.1,1.2 6.0,0.3c-1.2,2.8 -2.3,5.7 -3.1,8.6c0.4,0.6 0.7,1.2 0.8,2.0l5.6,25.7c0.0,0.3 0.1,0.6 0.1,1.0l0.8,24.2l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.0,-24.4l-5.5,-19.6l-2.1,19.1c0,0.0 -0.0,0.0 -0.0,0.1l-3.1,24.8c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0,-0.0 0,-0.1 0.0,-0.1l1.6,-28.4c0.1,-2.1 1.4,-4.1 3.3,-5.0c0.0,-0.0 0.1,-0.0 0.2,-0.1c2.3,-7.2 3.1,-16.3 4.2,-21.5l-0.8,-1.3c-0.9,-1.6 -0.9,-3.6 -0.0,-5.2c0.9,-1.6 2.7,-2.6 4.6,-2.5c1.6,0.0 3.1,0.8 4.0,2.2c1.7,-0.1 3.5,0.0 5.2,0.5zM110.7,81.0l-2.6,-5.1c-0.7,-1.4 -1.9,-2.5 -3.3,-3.1l5.2,10.3l2.5,-1.1c-0.5,-0.2 -1.0,-0.6 -1.4,-1.1z"/><circle cx="108" cy="51" r="10.5"/>',
+"w-walking-lunge":
+'<path d="M106.8,69.0c0.1,0.0 0.2,0.0 0.4,0.0c0.2,-0.0 0.4,-0.0 0.7,0c1.8,0.1 3.5,1.2 4.3,3l0.0,0.0c0.8,1.0 1.4,2.3 1.6,3.7l6.0,13.1c0.1,0.4 0.3,0.8 0.3,1.2c0.2,1.6 -0.4,3.2 -1.7,4.2l-10.1,7.6c-0.0,0.3 -0.1,0.7 -0.1,1.1l19.3,6.7c2.2,0.7 3.6,2.9 3.4,5.2l-1.0,25.0l9.3,4.2c1.7,0.8 2.5,2.8 1.8,4.6c-0.1,0.4 -0.4,0.8 -0.7,1.1h4.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-108c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.3 1.1,-2.5 2.5,-2.5l6.1,0c-1.0,-0.2 -2.0,-1.0 -2.4,-2.1c-0.7,-1.7 0.0,-3.8 1.8,-4.6l11.6,-5.3l22.3,-12.3l15.8,-21.3c0.0,-0.6 0.2,-1.2 0.4,-1.9c1.4,-5.0 2.2,-10.9 2.7,-16.1l-7.6,5.6l4.2,6.7c1.1,1.7 0.6,4.0 -1.0,5.2c-1.7,1.1 -4.0,0.8 -5.3,-0.8l-7.4,-9.6c-1.0,-1.3 -1.2,-3.0 -0.5,-4.5c0.3,-0.6 0.7,-1.2 1.3,-1.7l19.5,-15.8c0.5,-0.5 1.0,-1 1.6,-1.3l0.6,-0.5c1.4,-1.1 3.4,-1.4 5.1,-0.7c0.0,0.0 0.1,0.0 0.2,0.1c0.1,0.0 0.2,0.0 0.4,0.0zM124.8,146.8c-1.0,-0.3 -1.9,-1.0 -2.4,-2.0c-0.2,-0.4 -0.3,-0.8 -0.4,-1.3c-0.0,-0.2 -0.0,-0.4 -0.0,-0.6l-0.9,-23.9l-20.2,-5.7l-16.6,19.9c-0.1,0.1 -0.2,0.3 -0.4,0.4c-0.5,0.5 -1.1,0.8 -1.7,1.1l-24.2,10.8c-0.0,0.0 -0.0,0.0 -0.1,0.0c-0.0,0.0 -0.1,0.0 -0.2,0.0l-12.1,4.5c-0.1,0.0 -0.2,0.1 -0.4,0.1l89.5,0z"/><circle cx="108" cy="51" r="10.5"/>',
+"w-world-greatest-stretch":
+'<path d="M114.6,107.0c-0.8,0.4 -1.9,1.0 -3.1,1.6l-1.1,2.1l4.4,0.0c0.2,0 0.4,0.0 0.7,0.0c2.4,0.2 4.3,2.3 4.5,4.8l3.4,24.4l8.6,3.5c1.7,0.7 2.6,2.7 2.0,4.5c-0.1,0.4 -0.4,0.9 -0.7,1.2h15.4c1.3,0 2.5,1.1 2.5,2.5c0,1.3 -1.1,2.5 -2.5,2.5h-123c-1.3,0 -2.5,-1.1 -2.5,-2.5c0,-1.2 0.9,-2.3 2.2,-2.4c-0.0,-0.1 -0.1,-0.2 -0.1,-0.3c-0.6,-1.8 0.3,-3.8 2.1,-4.4l8.4,-3.2l20.6,-13.5l21.3,-18.8c0.1,-0.1 0.3,-0.3 0.5,-0.4c0.7,-0.7 1.7,-1.3 3,-1.8c9.0,-4.0 18.6,-11.5 23.9,-14.5l-4.9,-13.6c-0.0,-0.2 -0.1,-0.5 -0.2,-0.7l-4.3,-22c-0.4,-2.0 0.8,-4.1 2.9,-4.5c2.0,-0.4 4.1,0.8 4.6,2.8l5.5,21.5l1.4,3.3c0,0.0 0,0.0 0,0.0c0,3.5 1.4,6.6 3.8,8.9l4.0,9.5c0.5,1.3 0.5,2.9 -0.1,4.2c-0.3,2.1 -1.5,4.0 -3.7,5.3zM118.9,146.9c-1.4,-0.3 -2.5,-1.5 -2.9,-3.0l-5.1,-22.5l-5.6,0.2l-2.3,21.8c-0.2,2.1 -2.1,3.6 -4.2,3.4c-2.1,-0.1 -3.6,-1.9 -3.5,-4.1l1.2,-20.8l-12.2,0.5c-1,0.0 -1.9,-0.1 -2.8,-0.5l-17.9,14.1c-0.0,0.0 -0.1,0.1 -0.2,0.1c-0.2,0.1 -0.5,0.3 -0.8,0.4l-22.3,11.8c-0.0,0.0 -0.1,0.0 -0.1,0.0c-0.2,0.1 -0.4,0.1 -0.6,0.2l-2.1,0.6h90.0z"/><circle cx="123" cy="79" r="10.5"/>',
+"w-wrist-circles":
+'<path d="M100,69c1.8,0 3.6,0.3 5.2,0.9c0.6,-0.4 1.3,-0.8 2.1,-1c1.8,-0.3 3.7,0.2 4.9,1.6l12.3,14.2l9,-6.9c1.6,-1.2 4.0,-1.0 5.3,0.5c1.3,1.6 1.1,4 -0.3,5.4l-11.3,10.2c-0.0,0.0 -0.1,0.1 -0.2,0.1c-1.6,1.5 -4.1,1.5 -5.8,0.2c-0.2,-0.1 -0.4,-0.3 -0.5,-0.5l-10.4,-10.7c-0.6,5.0 -1.6,11.4 -1.5,17.1c1.1,0.9 1.9,2.3 2.1,3.8l3.4,27.0c0.0,0.1 0.0,0.3 0.0,0.5l0.8,24.3l1.3,3.5c0.6,1.7 -0.1,3.6 -1.7,4.5c-1.6,0.8 -3.6,0.2 -4.6,-1.3l-2.3,-3.6c-0.3,-0.5 -0.5,-1.1 -0.6,-1.7l-3.1,-24.7l-3.8,-20.7l-3.8,20.7l-3.1,24.7c-0.0,0.6 -0.3,1.2 -0.6,1.7l-2.3,3.6c-0.9,1.5 -3,2.1 -4.6,1.3c-1.6,-0.8 -2.4,-2.7 -1.7,-4.5l1.3,-3.5l0.8,-24.3c0.0,-0.1 0.0,-0.3 0.0,-0.5l3.4,-27.0c0.1,-1.5 0.9,-2.9 2.1,-3.8c0.0,-5.6 -0.9,-12.0 -1.5,-17.1l-10.4,10.7c-0.1,0.1 -0.3,0.3 -0.5,0.5c-1.7,1.3 -4.1,1.2 -5.8,-0.2c-0.0,-0.0 -0.1,-0.1 -0.2,-0.1l-11.3,-10.2c-1.5,-1.4 -1.7,-3.7 -0.3,-5.4c1.3,-1.6 3.7,-1.8 5.3,-0.5l9,6.9l12.3,-14.2c1.2,-1.4 3.1,-2.0 4.9,-1.6c0.7,0.1 1.5,0.5 2.1,1c1.6,-0.6 3.4,-0.9 5.2,-0.9zM59.0,90.4c-0.3,0.8 -1.2,1.1 -2.1,0.8l-1.9,-0.8c-0.0,-0.0 -0.1,-0.0 -0.2,-0.1c-0.0,-0.0 -0.1,-0.0 -0.1,-0.1l-1.7,-1.5c-0.0,-0.0 -0.1,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1l-1.3,-2.0c-0.0,-0.0 -0.0,-0.1 -0.1,-0.1c-0.0,-0.0 -0.0,-0.1 -0.0,-0.2l-0.9,-2.5c-0.0,-0.1 -0.0,-0.2 -0.0,-0.3l-0.4,-2.7c-0.0,-0.1 -0.0,-0.2 -0.0,-0.3l0.0,-2.8c0,-0.1 0.0,-0.2 0.0,-0.3l0.6,-2.7c0.0,-0.0 0.0,-0.1 0.0,-0.2c0.0,-0.0 0.0,-0.0 0.0,-0.0l1.1,-2.3c0.0,-0.1 0.1,-0.2 0.2,-0.3l0.3,-0.4l-1.5,-2.1l4.1,-0.3l0.7,-0.5c0.6,-0.4 1.6,-0.3 2.1,0.2l0.2,-0.0l-0.1,0.2c0.4,0.7 0.2,1.6 -0.4,2.1l-0.7,0.5l-1.6,3.7l-0.7,-1.0l-0.7,1.6l-0.5,2.4l-0.0,2.5l0.4,2.4l0.8,2.2l1.1,1.7l1.4,1.2l1.7,0.7c0.8,0.3 1.1,1.2 0.8,2.1zM140.9,90.4c-0.3,-0.8 0.0,-1.7 0.8,-2.1l1.7,-0.7l1.4,-1.2l1.1,-1.7l0.8,-2.2l0.4,-2.4l-0.0,-2.5l-0.5,-2.4l-0.7,-1.6l-0.7,1.0l-1.6,-3.7l-0.7,-0.5c-0.6,-0.4 -0.8,-1.4 -0.4,-2.1l-0.1,-0.2l0.2,0.0c0.5,-0.6 1.4,-0.7 2.1,-0.2l0.7,0.5l4.1,0.3l-1.5,2.1l0.3,0.4c0.0,0.1 0.1,0.2 0.2,0.3l1.1,2.3c0.0,0.0 0.0,0.0 0.0,0.0c0.0,0.0 0.0,0.1 0.0,0.2l0.6,2.7c0.0,0.1 0.0,0.2 0.0,0.3l0.0,2.8c0,0.1 -0.0,0.2 -0.0,0.3l-0.4,2.7c-0.0,0.1 -0.0,0.2 -0.0,0.3l-0.9,2.5c-0.0,0.0 -0.0,0.1 -0.0,0.2c-0.0,0.0 -0.0,0.1 -0.1,0.1l-1.3,2.0c-0.0,0.0 -0.0,0.1 -0.1,0.1c-0.0,0.0 -0.1,0.1 -0.1,0.1l-1.7,1.5c-0.0,0.0 -0.1,0.1 -0.1,0.1c-0.0,0.0 -0.1,0.0 -0.2,0.1l-1.9,0.8c-0.8,0.3 -1.7,-0.0 -2.1,-0.8z"/><circle cx="100" cy="51" r="10.5"/>',
+};
+const FIGURE_FRAMES = {
+"c-adductor-side-lunge": "38 42 126 126",
+"c-biceps-wall-stretch": "18 26 144 144",
+"c-calf-wall-stretch": "39 28 133 133",
+"c-cat-cow": "25 37 144 144",
+"c-childs-pose": "25 65 136 136",
+"c-cross-body-shoulder-stretch": "43 34 138 138",
+"c-doorway-chest-stretch": "35 26 144 144",
+"c-easy-walk": "33 34 137 137",
+"c-glute-stretch-seated": "43 66 106 106",
+"c-hamstring-stretch": "38 52 120 120",
+"c-hip-flexor-stretch": "32 28 133 133",
+"c-lat-stretch": "16 40 160 160",
+"c-neck-side-stretch": "46 42 130 130",
+"c-overhead-side-bend": "28 23 148 148",
+"c-overhead-triceps-stretch": "34 34 137 137",
+"c-pigeon-stretch": "22 16 156 156",
+"c-puppy-pose": "14 47 152 152",
+"c-standing-quad-stretch": "33 34 136 136",
+"c-upper-back-hug": "31 34 138 138",
+"c-wall-pec-stretch": "13 26 144 144",
+"c-wrist-flexor-stretch": "48 34 138 138",
+"w-90-90-hip-switch": "38 68 116 116",
+"w-ankle-rocks": "24 50 124 124",
+"w-band-dislocate": "25 25 150 150",
+"w-band-pull-apart": "32 34 138 138",
+"w-bodyweight-squat": "38 38 123 123",
+"w-cat-cow": "25 43 144 144",
+"w-cossack-squat": "36 45 121 121",
+"w-cross-body-arm-swing": "51 34 138 138",
+"w-dead-hang": "24 20 152 152",
+"w-face-pull-light": "46 34 137 137",
+"w-glute-bridge": "14 46 171 171",
+"w-hip-circles": "31 34 138 138",
+"w-incline-push-up": "22 32 162 162",
+"w-jumping-jacks": "28 23 145 145",
+"w-leg-swing-front": "18 26 146 146",
+"w-leg-swing-side": "32 26 145 145",
+"w-light-curl": "31 34 138 138",
+"w-light-lat-pulldown": "42 28 134 134",
+"w-light-pushdown": "44 28 142 142",
+"w-push-up": "22 58 146 146",
+"w-rowing-machine": "36 26 142 142",
+"w-scapula-pull-up": "24 20 152 152",
+"w-scapula-push-up": "22 48 142 142",
+"w-shoulder-external-rotation": "44 34 138 138",
+"w-torso-twist": "42 34 138 138",
+"w-walking-lunge": "26 34 128 128",
+"w-world-greatest-stretch": "16 32 142 142",
+"w-wrist-circles": "31 34 138 138",
+};
+const FIGURE_OF_MOVE = {
+"Arm circles": "w-cross-body-arm-swing",
+"Band pull-aparts": "w-band-pull-apart",
+"Scap push-ups": "w-scapula-push-up",
+"Push-ups": "w-push-up",
+"Wrist circles": "w-wrist-circles",
+"Band dislocates": "w-band-dislocate",
+"Shoulder external rotation": "w-shoulder-external-rotation",
+"Incline push-ups": "w-incline-push-up",
+"Cat-cow": "w-cat-cow",
+"Dead hang": "w-dead-hang",
+"Torso twists": "w-torso-twist",
+"Scap pull-ups": "w-scapula-pull-up",
+"Light face pulls": "w-face-pull-light",
+"Light lat pulldown": "w-light-lat-pulldown",
+"Bodyweight squats": "w-bodyweight-squat",
+"Leg swings": "w-leg-swing-front",
+"Hip circles": "w-hip-circles",
+"Walking lunges": "w-walking-lunge",
+"Ankle rocks": "w-ankle-rocks",
+"Glute bridges": "w-glute-bridge",
+"Cossack squats": "w-cossack-squat",
+"World's greatest stretch": "w-world-greatest-stretch",
+"Doorway chest stretch": "c-doorway-chest-stretch",
+"Overhead triceps stretch": "c-overhead-triceps-stretch",
+"Cross-body shoulder stretch": "c-cross-body-shoulder-stretch",
+"Child's pose": "c-childs-pose",
+"Wall pec stretch": "c-wall-pec-stretch",
+"Biceps wall stretch": "c-biceps-wall-stretch",
+"Wrist flexor stretch": "c-wrist-flexor-stretch",
+"Lat stretch": "c-lat-stretch",
+"Puppy pose": "c-puppy-pose",
+"Upper back hug": "c-upper-back-hug",
+"Overhead side bend": "c-overhead-side-bend",
+"Neck side stretch": "c-neck-side-stretch",
+"Hip flexor stretch": "c-hip-flexor-stretch",
+"Hamstring stretch": "c-hamstring-stretch",
+"Quad stretch": "c-standing-quad-stretch",
+"Pigeon stretch": "c-pigeon-stretch",
+"Adductor side lunge": "c-adductor-side-lunge",
+"Calf wall stretch": "c-calf-wall-stretch",
+"Seated glute stretch": "c-glute-stretch-seated",
+};
+const figureSvg = k =>
+FIGURE_PATHS[k]
+? '<svg viewBox="' +
+FIGURE_FRAMES[k] +
+'" aria-hidden="true" class="ifig"><g fill="currentColor" fill-rule="evenodd">' +
+FIGURE_PATHS[k] +
+"</g></svg>"
+: "";
 const kgTxt = k => (Math.round(k * 100) / 100).toString();
 function snap(kg, step, dir) {
 if (!step) return Math.max(0, Math.round(kg * 2) / 2);
@@ -1004,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.65";
+const APP_VERSION = "15.79";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -1858,9 +2608,11 @@ wakeLock = null;
 try {
 if (navigator.audioSession) navigator.audioSession.type = "ambient";
 } catch (_) {}
+let soundAwakeUntil = 0; // a long sound (the Trump card) keeps the sound part awake
+const keepSoundAwake = sec => (soundAwakeUntil = Date.now() + sec * 1000);
 setInterval(() => {
 try {
-if (audioContext && audioContext.state === "running") audioContext.suspend();
+if (audioContext && audioContext.state === "running" && Date.now() > soundAwakeUntil) audioContext.suspend();
 } catch (_) {}
 }, 2500);
 try {
@@ -2060,6 +2812,7 @@ true
 );
 }
 let openSheetName = null;
+const GLASS_SHEETS = ["iwmenu", "iwlist", "iwpause", "iwdel"];
 function openSheet(title, sub, html, opts) {
 opts = opts || {};
 const sh = $("#sheet"),
@@ -2069,7 +2822,8 @@ wasOpen = sh.classList.contains("on"),
 goingBack = sheetGoingBack;
 html = colorSheet(html);
 document.body.classList.toggle("pzgray", name === "iwpause");
-sh.classList.toggle("pz", name === "iwpause");
+sh.classList.toggle("gls", GLASS_SHEETS.includes(name)); // the small panes of a workout (styles/glass.css)
+document.body.classList.toggle("glson", GLASS_SHEETS.includes(name));
 if (!goingBack && wasOpen && currentSheet && openSheetName && name !== openSheetName) sheetStack.push(currentSheet);
 if (!wasOpen) sheetStack = [];
 currentSheet = [title, sub, html, opts];
@@ -2084,6 +2838,7 @@ $(".shd p", sh).hidden = !sub;
 $(".shd .shr", sh).innerHTML = opts.right || "";
 body.innerHTML = html;
 if (!opts.keep) body.scrollTop = 0;
+$$(".gsw", body).forEach(b => placeThumb(b, null, true));
 sh.style.transform = "";
 $("#scrim").classList.add("on");
 sh.classList.add("on");
@@ -2107,15 +2862,13 @@ $$(".sbody .iw-lr, .sbody .xp-r", sh)
 .slice(0, 14)
 .forEach((b, k) => b.style.setProperty("--k", k));
 }
-if (name === "iwdel") sh.classList.add("pz", "pzd");
-else sh.classList.remove("pzd");
 sh.classList.toggle("ntn", name === "note");
 sh.classList.toggle("stk", sheetStack.length > 0 && opts.name !== "sspick"); // the back arrow; Superset has none
 sh.classList.toggle("mid", HALF_SHEETS.includes(name));
 }
 function closeSheet() {
 $("#sheet").classList.remove("mid");
-document.body.classList.remove("pzgray");
+document.body.classList.remove("pzgray", "glson");
 sheetStack = [];
 currentSheet = null;
 rulerSheet = null;
@@ -2252,6 +3005,7 @@ return;
 }
 const t = ["workout", "levels", "dashboard"].find(x => x !== TAB && !paneIsFresh(tabPanes[x]) && !(tabPanes[x] || {}).__bad);
 if (!t) return;
+if (t === "levels" && readyHealth()) return void (paneWarmTimer = setTimeout(go, 120));
 const now = TAB,
 cur = $("#main"),
 p = paneFor(t);
@@ -2350,6 +3104,7 @@ pg.dataset.c = K === "muscle" ? "bd" : "";
 drawMiniPlayer();
 if (PAGE) {
 bindPlainSwitch(pg);
+$$(".gsw", pg).forEach(b => placeThumb(b, null, true));
 runRings(pg);
 watchScrollEdge(pg);
 if (keepScroll) pg.scrollTop = y;
@@ -2360,7 +3115,10 @@ updateWeighInTop();
 mountWeighIn();
 }
 if (K === "wsum") pg.scrollTop = 0;
-if (K === "wlog" || K === "wsum") updateWorkoutNav();
+if (K === "wlog" || K === "wsum") {
+updateWorkoutNav();
+drawTrumpFinish(PAGE.id);
+}
 } else if (!workoutFalling) pg.classList.remove("vup");
 moveBarOutside();
 requestAnimationFrame(layStacks);
@@ -2744,6 +3502,7 @@ const sh = $("#sheet");
 if (!sh) return;
 const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop);
 const up = sh.classList.contains("mid") && kb > 80;
+sh.classList.toggle("kbup", up);
 sh.style.bottom = up ? kb + "px" : "";
 if (up) {
 const h = Math.max(170, Math.min(innerHeight * 0.75 - kb, vv.height - 16)) + "px";
@@ -4780,6 +5539,154 @@ out[m] = (out[m] || 0) + (i === 0 ? 1 : 0.5);
 });
 return out;
 }
+const glideSwitchHtml = (cls, buttons) => '<div class="gsw ' + cls + '"><i class="gth"></i>' + buttons + "</div>";
+const glideButtons = box => $$("button", box);
+function placeThumb(box, on, still) {
+const th = $(".gth", box);
+on = on || $("button.on", box);
+if (!th || !on) return;
+glideButtons(box).forEach(b => b.classList.toggle("on", b === on));
+if (still) th.style.transition = "none";
+th.style.width = on.offsetWidth + "px";
+th.style.setProperty("--x", on.offsetLeft + "px");
+if (still) {
+void th.offsetWidth;
+th.style.transition = "";
+}
+}
+(() => {
+let G = null,
+eat = 0;
+const nearest = (box, x) =>
+glideButtons(box).reduce((a, b) => {
+const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
+return a && a.d <= d ? a : { b, d };
+}, null).b;
+const rowAt = (box, y) =>
+$$(".iw-mr", box).find(b => {
+const r = b.getBoundingClientRect();
+return y >= r.top && y < r.bottom;
+});
+const light = (box, row) => {
+let l = $(".gmh", box);
+if (!l) {
+l = document.createElement("i");
+l.className = "gmh";
+box.prepend(l);
+}
+if (row) {
+const first = !l.classList.contains("on");
+if (first) l.style.transition = "opacity .12s";
+l.style.height = row.offsetHeight + "px";
+l.style.transform = "translateY(" + row.offsetTop + "px)";
+if (first) {
+void l.offsetWidth;
+l.style.transition = "";
+}
+}
+l.classList.toggle("on", !!row);
+};
+const hold = () => {
+if (!G || G.held) return;
+G.held = true;
+G.box.classList.add("held");
+haptic();
+};
+const startMenu = (box, e, late) => {
+G = { menu: true, box, id: e.pointerId, row: null, late };
+overMenu(e);
+};
+const overMenu = e => {
+const r = G.box.getBoundingClientRect(),
+row = e.clientX > r.left - 8 && e.clientX < r.right + 8 ? rowAt(G.box, e.clientY) : null;
+if (row === G.row) return;
+if (row && (G.row || G.late)) haptic();
+G.row = row;
+light(G.box, row);
+};
+document.addEventListener("pointerdown", e => {
+if (e.button > 0 || G || !e.target.closest) return;
+const sw = e.target.closest(".gsw");
+if (sw) {
+const on = $("button.on", sw);
+G = { box: sw, id: e.pointerId, x0: e.clientX, was: on, over: on, held: false };
+G.t = setTimeout(hold, 140);
+return;
+}
+const menu = e.target.closest('#sheet[data-n="iwmenu"] .iw-mg');
+if (menu) return startMenu(menu, e);
+const more = e.target.closest(".iw-mn");
+if (more) {
+const id = e.pointerId,
+wait = setTimeout(() => {
+if (!G || G.id !== id) return;
+haptic();
+ACT.iwMenu();
+const box = $('#sheet[data-n="iwmenu"] .iw-mg');
+if (box) G = { menu: true, box, id, row: null, late: true };
+}, 240);
+G = { wait, id };
+}
+});
+document.addEventListener(
+"pointermove",
+e => {
+if (!G || G.id !== e.pointerId || G.wait) return;
+if (G.menu) {
+overMenu(e);
+return;
+}
+if (!G.held && Math.abs(e.clientX - G.x0) > 5) hold();
+if (!G.held) return;
+const box = G.box,
+th = $(".gth", box),
+x = e.clientX - box.getBoundingClientRect().left,
+b = nearest(box, x),
+w = b.offsetWidth;
+th.style.width = w + "px";
+th.style.setProperty("--x", Math.max(2, Math.min(box.clientWidth - w - 2, x - w / 2)) + "px");
+if (b !== G.over) {
+G.over = b;
+glideButtons(box).forEach(q => q.classList.toggle("on", q === b));
+haptic();
+}
+},
+{ passive: true }
+);
+const end = e => {
+if (!G || G.id !== e.pointerId) return;
+const g = G,
+off = e.type === "pointercancel";
+G = null;
+if (g.wait) return clearTimeout(g.wait);
+if (g.menu) {
+eat = Date.now() + 400;
+if (off || !g.row) return light(g.box, null);
+const row = g.row;
+setTimeout(() => ACT[row.dataset.a] && ACT[row.dataset.a](row), 40);
+return;
+}
+clearTimeout(g.t);
+if (!g.held) return; // a plain tap: the click does the work
+g.box.classList.remove("held");
+eat = Date.now() + 400;
+const to = off ? g.was : g.over;
+placeThumb(g.box, to);
+if (to !== g.was && ACT[to.dataset.a]) ACT[to.dataset.a](to);
+};
+document.addEventListener("pointerup", end);
+document.addEventListener("pointercancel", end);
+document.addEventListener(
+"click",
+e => {
+if (Date.now() < eat && e.isTrusted !== false) {
+e.stopPropagation();
+e.preventDefault();
+}
+},
+true
+);
+})();
 const textHash = s => {
 let h = 2166136261;
 for (let i = 0; i < s.length; i++) {
@@ -5606,7 +6513,7 @@ const m = Math.round(v * 60);
 return Math.floor(m / 60) + "h " + (m % 60) + "m";
 },
 "No sleep yet",
-"Once your Garmin is linked, every night fills in here by itself."
+"Once your band is linked, every night fills in here by itself."
 );
 if (k.startsWith("n4h_")) buildExercisePage(k);
 if (k.startsWith("n4b_") && HOME_PAGES[k]) fillBandPage(k); // the pages of the Health tab (health/)
@@ -6784,6 +7691,7 @@ split: c.split || 6,
 rest: c.rest || 2,
 wkStart: c.wkStart || "sun",
 fb: c.fb || [],
+health: c.health && typeof c.health === "object" ? c.health : {}, // the order of the cards on Summary (health/order.js)
 app: Object.assign({ start: "dashboard", ask: false, recap: false, calm: false }, c.app || {}), // Settings, When NitFit opens and Less motion
 };
 }
@@ -7365,7 +8273,7 @@ weekBars((d, i) => SAMPLE_SLEEP[i])
 );
 return has
 ? smallCard(k, a, "Sleep", "Last night", bigNumber(v ? hoursMinutes(v) : "--"), weekBars(sleepHours))
-: smallCard(k, a, "Sleep", "Last night", emptyNote("Shows up here once your Garmin is linked"));
+: smallCard(k, a, "Sleep", "Last night", emptyNote("Shows up here once your band is linked"));
 },
 next() {
 const q = nextWorkout(),
@@ -7642,7 +8550,7 @@ miniLine(V)
 bedtime() {
 const k = "n4-k-sleep",
 a = opensPage("n4sleep");
-if (!showSamples) return smallCard(k, a, "Bedtime", "Last night", emptyNote("Shows up here once your Garmin is linked"));
+if (!showSamples) return smallCard(k, a, "Bedtime", "Last night", emptyNote("Shows up here once your band is linked"));
 const lo = 22,
 hi = 32.2;
 return smallCard(
@@ -7680,7 +8588,7 @@ return '<span class="' + (i === ti ? "n4-on" : i > ti ? "n4-ft" : "") + '">' + l
 stages() {
 const k = "n4-k-sleep",
 a = opensPage("n4sleep");
-if (!showSamples) return smallCard(k, a, "Sleep stages", "Last night", emptyNote("Shows up here once your Garmin is linked"));
+if (!showSamples) return smallCard(k, a, "Sleep stages", "Last night", emptyNote("Shows up here once your band is linked"));
 return smallCard(
 k,
 a,
@@ -9960,7 +10868,7 @@ c.meas.map(m => "b-" + m.id + ":tape")
 [
 "sleep",
 "Sleep",
-() => "See how long you slept last night. It fills in once your Garmin is linked.",
+() => "See how long you slept last night. It fills in once your band is linked.",
 () => ["sleep", "bedtime", "stages"],
 ],
 ];
@@ -10003,11 +10911,46 @@ const k = id.slice(2),
 m = homeSettings().mus.filter(x => x !== k);
 return { mus: on ? m.concat(k) : m };
 }; // Settings, Muscles, follows the cards
-let editing = null; // open: { ids, el, drag, W }
-function openEditMode() {
+const HOME_BOARD = {
+tab: "dashboard",
+grid: "#main .n4-dg",
+held: "#main .n4-dg > [data-cid]",
+pull: 13,
+idOf: el => el.dataset.cid,
+width: grid => grid.clientWidth,
+ids: () => homeSettings().dash.slice(),
+fixed: isFixedCard,
+last: () => false,
+wide: id => WIDE_CARDS[id],
+name: id => cardName(id),
+pack: packCards,
+pictures(need) {
+const home = {};
+need.forEach(id => (home[id] = homeCardPicture(id)));
+const miss = need.filter(id => !home[id]);
+return Object.assign(home, miss.length ? cardPictures(miss) : {});
+},
+save: (ids, more) => saveHomeSettings(Object.assign({ dash: ids }, more || {})),
+hide: id => muscleChange(id, false),
+add: () => openCardSheet(),
+tap: id => openCardSheet(id),
+menu: [
+["e6hc", "Edit"],
+["e6hr", "Hide", 1],
+],
+ready() {
+setTimeout(function pic() {
+if (!editing || cardSheet) return;
+if (editing.drag) return void setTimeout(pic, 700);
+mountCardSheet();
+}, 650);
+},
+};
+let editing = null; // open: { B the board, ids, el, drag, W, gone: taken off this time }
+function openEditMode(B = HOME_BOARD) {
 if (editing) return true;
 const main = $("#main"),
-dg = $("#main .n4-dg");
+dg = $(B.grid);
 if (!dg || PAGE) return false;
 closeSheet();
 const top = dg.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop,
@@ -10050,7 +10993,7 @@ ACT.e6rm({ dataset: { id: d.id } });
 { passive: false }
 );
 document.body.appendChild(root);
-editing = { ids: homeSettings().dash.slice(), el: {}, drag: null, root, s: $(".e6-s", root), g: $(".e6-g", root), W: dg.clientWidth };
+editing = { B, ids: B.ids(), el: {}, drag: null, root, s: $(".e6-s", root), g: $(".e6-g", root), W: B.width(dg), gone: [] };
 fillEditGrid();
 editing.s.scrollTop = main.scrollTop;
 void root.offsetHeight;
@@ -10059,21 +11002,13 @@ document.body.classList.add("e6on");
 setTimeout(() => {
 if (editing && editing.root === root) document.body.classList.add("e6over");
 }, 260); // Home is not drawn under edit mode
-setTimeout(function pic() {
-if (!editing || cardSheet) return;
-if (editing.drag) return void setTimeout(pic, 700);
-mountCardSheet();
-}, 650); // the list and its pictures are ready before he presses +
+B.ready();
 return true;
 }
 function fillEditGrid() {
-const need = editing.ids.filter(id => !editing.el[id]),
-home = {};
-need.forEach(id => {
-home[id] = homeCardPicture(id);
-});
-const miss = need.filter(id => !home[id]),
-got = miss.length ? cardPictures(miss) : {};
+const B = editing.B,
+need = editing.ids.filter(id => !editing.el[id]),
+got = B.pictures(need);
 Object.keys(editing.el).forEach(id => {
 if (!editing.ids.includes(id)) {
 const o = editing.el[id];
@@ -10085,10 +11020,10 @@ setTimeout(() => o.remove(), 260);
 });
 need.forEach(id => {
 const o = document.createElement("div"),
-fx = isFixedCard(id);
-o.className = "e6-c " + (fx ? "fx" : "mv") + (WIDE_CARDS[id] ? " wd" : "");
+fx = B.fixed(id);
+o.className = "e6-c " + (fx ? "fx" : "mv") + (B.wide(id) ? " wd" : "");
 o.dataset.id = id;
-if (!fx) o.dataset.a = "e6tap";
+if (!fx && B.tap) o.dataset.a = "e6tap";
 const d = Math.random();
 o.innerHTML =
 '<div class="e6-in" style="animation-delay:-' +
@@ -10096,16 +11031,17 @@ o.innerHTML =
 "s,-" +
 ((d * 0.7) % 0.3).toFixed(3) +
 's">' +
-(home[id] || got[id] || "") +
-(fx ? "" : '<button class="e6-x" data-a="e6rm" data-id="' + id + '" aria-label="Hide ' + esc(cardName(id)) + '"></button>') +
+(got[id] || "") +
+(fx ? "" : '<button class="e6-x" data-a="e6rm" data-id="' + id + '" aria-label="Hide ' + esc(B.name(id)) + '"></button>') +
 "</div>";
 editing.g.appendChild(o);
 editing.el[id] = o;
+if (B.placed) B.placed(o);
 });
 placeEditCards(need);
 }
 function placeEditCards(now) {
-const L = packCards(editing.ids, editing.W);
+const L = editing.B.pack(editing.ids, editing.W);
 editing.L = L;
 editing.g.style.height = L.H + "px";
 editing.ids.forEach(id => {
@@ -10124,11 +11060,11 @@ o.style.transition = "";
 });
 }
 function saveEditOrder(more) {
-saveHomeSettings(Object.assign({ dash: editing.ids.slice() }, more || {}));
+editing.B.save(editing.ids.slice(), more);
 }
 function grabCard(id, x, y) {
 const o = editing && editing.el[id];
-if (!o || isFixedCard(id) || editing.drag) return;
+if (!o || editing.B.fixed(id) || editing.drag) return;
 const p = editing.L[id],
 g = editing.g.getBoundingClientRect();
 editing.drag = {
@@ -10155,7 +11091,7 @@ sr = s.getBoundingClientRect(),
 t0 = sr.top + 128,
 b0 = sr.top + s.clientHeight - 104; // near the top or the bottom the page rolls along
 const v = D.y < t0 ? -Math.min(1, (t0 - D.y) / 90) : D.y > b0 ? Math.min(1, (D.y - b0) / 80) : 0;
-if (v) s.scrollTop += v * 13;
+if (v) s.scrollTop += v * editing.B.pull;
 const g = editing.g.getBoundingClientRect(),
 px = D.x - g.left,
 py = D.y - g.top;
@@ -10163,11 +11099,14 @@ o.style.transform = "translate3d(" + (px - D.dx) + "px," + (py - D.dy) + "px,0)"
 const L = editing.L,
 own = L[D.id],
 over = p => px >= p.x && px <= p.x + p.w && py >= p.y && py <= p.y + p.h,
-hit = editing.ids.find(q => q !== D.id && !isFixedCard(q) && over(L[q])) || (py > L.H + 6 ? "end" : null);
+end = editing.ids.length - 1 - (editing.B.last(editing.ids[editing.ids.length - 1]) ? 1 : 0), // a card that is always last stays last
+hit =
+editing.ids.find(q => q !== D.id && !editing.B.fixed(q) && over(L[q])) ||
+(py > L[editing.ids[end]].y + L[editing.ids[end]].h + 6 ? "end" : null);
 if (over(own)) D.last = null;
 else if (hit && hit !== D.last) {
 D.last = hit;
-const to = hit === "end" ? editing.ids.length - 1 : editing.ids.indexOf(hit),
+const to = hit === "end" ? end : editing.ids.indexOf(hit),
 was = editing.ids.join();
 editing.ids = editing.ids.filter(q => q !== D.id);
 editing.ids.splice(to, 0, D.id);
@@ -10225,7 +11164,7 @@ if (t.iterations !== Infinity) a.finish();
 ACT.e6done = () => {
 if (!editing) return;
 dropCard();
-unmountCardSheet();
+if (cardSheet) unmountCardSheet();
 const R = editing.root,
 y = editing.s.scrollTop;
 editing = null;
@@ -10240,12 +11179,12 @@ setTimeout(() => R.remove(), 300);
 ACT.e6add = () => {
 if (!editing || editing.drag) return;
 haptic();
-openCardSheet();
+editing.B.add();
 };
 ACT.e6tap = el => {
 if (!editing || editing.drag || cardSheet || Date.now() - (editing.rm || 0) < 750) return; // while the cards are still closing up, a quick next tap is meant for a minus, not for the card under it
 haptic();
-openCardSheet(el.dataset.id);
+editing.B.tap(el.dataset.id);
 };
 ACT.e6rm = el => {
 if (!editing || editing.drag || (el.nodeType && Date.now() - (editing.tt || 0) < 900)) return;
@@ -10254,7 +11193,8 @@ if (!editing.ids.includes(id)) return;
 haptic();
 editing.rm = Date.now();
 editing.ids = editing.ids.filter(x => x !== id);
-saveEditOrder(muscleChange(id, false));
+editing.gone.push(id);
+saveEditOrder(editing.B.hide(id));
 fillEditGrid();
 };
 function changeHomeCards(f, fade) {
@@ -10279,9 +11219,11 @@ easing: "cubic-bezier(.32,.72,0,1)",
 });
 }
 let holdMenu = null; // { id, card, root, live, x, y }: live = the finger that opened it is still down
+const boardOf = card => (card.dataset.hp ? HEALTH_BOARD : HOME_BOARD);
 function openHoldMenu(card, x, y) {
-const id = card.dataset.cid,
-fx = isFixedCard(id),
+const B = boardOf(card),
+id = B.idOf(card),
+fx = B.fixed(id),
 r = card.getBoundingClientRect(),
 w = card.offsetWidth,
 h = card.offsetHeight,
@@ -10326,7 +11268,7 @@ ty +
 "px;--g:" +
 g.toFixed(4) +
 '"><div class="n4-dg e6-one">' +
-asPicture(k.outerHTML) +
+(B === HOME_BOARD ? asPicture(k.outerHTML) : cardCopy(k.innerHTML)) +
 "</div></div>" +
 '<div class="e6-mn" style="left:' +
 (w > W * 0.7 ? left + 55 : right ? left + gw - mw : left) +
@@ -10341,15 +11283,15 @@ mw +
 (fx
 ? (currentPause() ? mi("n7resume", PAUSE_ICONS.play, "Resume Score") : mi("e6hp", PAUSE_ICONS.pause, "Pause Score")) +
 mi("e6hg", PAUSE_ICONS.goal, "Change Goal")
-: mi("e6hc", EDIT_ICONS.pen, "Edit") + mi("e6hr", EDIT_ICONS.min, "Hide", 1)) +
+: B.menu.map(m => mi(m[0], m[0] === "e6hr" ? EDIT_ICONS.min : EDIT_ICONS.pen, m[1], m[2])).join("")) +
 "</div>";
 document.body.appendChild(root);
 card.style.visibility = "hidden";
-holdMenu = { id, card, root, live: true, x, y };
+holdMenu = { B, id, card, root, live: true, x, y };
 pickBySliding($(".e6-mn", root));
 void root.offsetHeight;
 root.classList.add("on");
-if (!fx)
+if (!fx && B === HOME_BOARD)
 setTimeout(() => {
 if (holdMenu && holdMenu.root === root) mountCardSheet();
 }, 460);
@@ -10446,6 +11388,7 @@ ACT.e6hr = () => {
 const id = holdMenu && holdMenu.id;
 if (!id) return;
 haptic();
+if (holdMenu.B !== HOME_BOARD) return closeHoldMenu(() => hideHealthCard(id), true);
 closeHoldMenu(
 () =>
 changeHomeCards(() => saveHomeSettings(Object.assign({ dash: homeSettings().dash.filter(x => x !== id) }, muscleChange(id, false)))),
@@ -10479,7 +11422,8 @@ grabCard(c.dataset.id, x, y);
 }, 260);
 return;
 }
-const c = T.closest("#main .n4-dg > [data-cid]");
+let c = T.closest(HOME_BOARD.held) || T.closest(HEALTH_BOARD.held);
+if (c && c.dataset.hp && (HEALTH_BOARD.fixed(c.dataset.hp) || daySlide)) c = null; // the circles and his band have no menu
 if (!c || holdMenu || cardSheet || PAGE || openSheetName || profileViews || $("#n4cal")) return;
 el = c;
 c.classList.add("n4-press");
@@ -10501,7 +11445,7 @@ if (holdMenu && holdMenu.live) {
 if (e && e.cancelable) e.preventDefault();
 const h = holdMenu,
 mn = $(".e6-mn", h.root);
-if (isFixedCard(h.id) && (h.sl || y - h.y > 14)) {
+if (h.B.fixed(h.id) && (h.sl || y - h.y > 14)) {
 h.sl = 1;
 mn._at(y);
 return;
@@ -10510,7 +11454,7 @@ if (Math.hypot(x - h.x, y - h.y) > 14) {
 h.live = false;
 eat = Date.now();
 closeHoldMenu(null, true);
-if (openEditMode() && !isFixedCard(h.id)) grabCard(h.id, x, y);
+if (openEditMode(h.B) && !h.B.fixed(h.id)) grabCard(h.id, x, y);
 }
 return;
 } // hold and pull: straight into edit mode
@@ -10574,7 +11518,7 @@ e.preventDefault();
 true
 );
 document.addEventListener("contextmenu", e => {
-if (e.target.closest && e.target.closest("#main .n4-dg > [data-cid],#e6,#e6h,#e6a")) e.preventDefault();
+if (e.target.closest && e.target.closest("#main .n4-dg > [data-cid],#main .h-tab > [data-hp],#e6,#e6h,#e6a")) e.preventDefault();
 });
 const away = () => {
 off();
@@ -10587,9 +11531,9 @@ if (document.hidden) away();
 addEventListener("pagehide", away);
 addEventListener("resize", () => {
 if (!editing) return;
-const w = $("#main .n4-dg");
+const w = $(editing.B.grid);
 if (w && w.clientWidth) {
-editing.W = w.clientWidth;
+editing.W = editing.B.width(w);
 placeEditCards(editing.ids);
 }
 });
@@ -11943,9 +12887,7 @@ b += settingsGroup(
 settingsRow("Apple Health", c.conn.apple ? "Connected" : "", "n4conn", {
 attr: ' data-k="apple"',
 right: c.conn.apple ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
-}) +
-settingsRow("Garmin CIRQA", bandIsExample() ? "Not linked" : "Linked", "bandPage") +
-(fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
+}) + (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
 "Connections",
 "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
 );
@@ -12569,13 +13511,11 @@ lv.findIndex(x => Math.abs(vol - +x[0]) < 0.01)
 let h = settingsGroup(gen.map(row).join(""), "During a set", "These change how sets fill in and move while you train.");
 h += settingsGroup(disp.map(row).join(""), "Screen");
 h +=
-'<p class="n4-sgh">Rest chime</p><div class="n4-wseg"><i style="transform:translateX(' +
-i * 100 +
-'%)"></i>' +
-lv
-.map((x, k) => '<button data-a="setVol" data-v="' + x[0] + '" class="' + (k === i ? "n4-on" : "") + '">' + x[1] + "</button>")
-.join("") +
-"</div>" +
+'<p class="n4-sgh">Rest chime</p>' +
+glideSwitchHtml(
+"n4-wseg",
+lv.map((x, k) => '<button data-a="setVol" data-v="' + x[0] + '" class="' + (k === i ? "on" : "") + '">' + x[1] + "</button>").join("")
+) +
 '<p class="n4-sgf">Plays when the rest timer ends.</p>';
 return settingsPage("n4wlog", "Workout logging", h);
 };
@@ -12603,7 +13543,7 @@ renderPage(true);
 ACT.setVol = el => {
 addEvent("settings.upserted", { vol: +el.dataset.v });
 if (+el.dataset.v) beep();
-renderPage(true);
+placeThumb(el.closest(".gsw"), el);
 };
 function askMuscles() {
 const c = homeSettings();
@@ -13906,6 +14846,7 @@ const REST_STARS = [
 [68, 178, 1],
 ];
 const restSkyHtml = () =>
+(sunNow().alt > -0.8 ? '<i class="w7-day"></i>' : "") +
 '<div class="w7-stars">' +
 REST_STARS.map(q => '<i style="left:' + q[0] + "%;top:" + q[1] + "px;width:" + q[2] + "px;height:" + q[2] + 'px"></i>').join("") +
 '</div><div class="w7-night"><i class="w7-dawn"></i><i class="w7-sun"></i><div class="w7-moon n6-on">' +
@@ -13913,14 +14854,11 @@ moonSvg(28, 0.45, false) +
 '</div><i class="w7-land"></i></div>';
 function dayCardHtml(c, i) {
 let btn;
-const pl = '<i class="w7-pl">' + ICON.play + "</i>";
-if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + pl + "Resume</button>";
-else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + c.k + '">' + pl + "Start</button>";
-else
-btn =
-'<button class="w7-go w7-soft press" data-a="w7start" data-empty="1"><i class="w7-pl">' + ICON.plus + "</i>Empty workout</button>";
+if (c.live) btn = '<button class="w7-go press" data-a="w7start" data-live="1">' + ICON.play + "Resume</button>";
+else if (c.k) btn = '<button class="w7-go press" data-a="w7start" data-day="' + c.k + '">' + ICON.play + "Start</button>";
+else btn = '<button class="w7-go w7-soft press" data-a="w7start" data-empty="1">' + ICON.plus + "Empty workout</button>";
 const art = c.k
-? '<div class="w7-glow"></div><img class="w7-art' +
+? '<img class="w7-art' +
 (dayPictureName(c.k).startsWith("legs") ? " w7-artl" : "") +
 '" alt="" decoding="' +
 (i === openDayCard ? "sync" : "async") +
@@ -13939,7 +14877,6 @@ i +
 esc(c.title + ", " + c.when) +
 '">' +
 art +
-'<div class="w7-fade"></div>' +
 '<div class="w7-top"><span class="w7-name">' +
 esc(c.title) +
 '</span><span class="w7-eb">' +
@@ -14519,7 +15456,9 @@ lt.sets.map(z => ({ kg: z.kg || 0, reps: z.reps || 0 })),
 bw
 );
 let h =
-'<div class="iw-mc"><img src="' +
+'<div class="iw-mc" data-a="infoSheet" data-ex="' +
+it.ex +
+'"><img src="' +
 heroPicture(it.ex) +
 '" alt="" loading="eager" decoding="sync" fetchpriority="high" onerror="this.onerror=null;this.src=\'' +
 exThumbSrc(it.ex) +
@@ -14540,22 +15479,10 @@ best.reps +
 "</b>"
 : '<span class="ps">First time</span><b class="lt">' + it.n + " set" + (it.n === 1 ? "" : "s") + "</b>") +
 "</div></div>" +
-chipRow(s, i, it);
+chipRow(s, i);
 h += '<section class="iw-page" aria-label="Sets"><div class="iw-list">';
-if (hasWarm)
-h +=
-'<button class="iw-wu' +
-(warm ? " on" : "") +
-'" data-a="warm" data-i="' +
-i +
-'" aria-pressed="' +
-warm +
-'">' +
-ICON.flame +
-"Warm-up" +
-ICON.chevRow +
-"</button>";
-if (warm)
+if (hasWarm) {
+h += '<div class="iw-wz' + (warm ? " on" : "") + '"><div>';
 wsets.forEach((w, k) => {
 const st = wl[k];
 h +=
@@ -14579,8 +15506,11 @@ w[1] +
 ICON.tick +
 "</span></button></div>";
 });
-if (warm && wsets.length) h += '<div class="iw-wsep"><span>Work sets</span></div>';
+h += '<div class="iw-wsep"><span>Work sets</span></div></div></div>';
+}
+let setsHeight = 72; // how tall this card is: the Strength card under it gets the same size
 R.rows.forEach((r, k) => {
+setsHeight += 66 + 48 * (loggedDrops(s, i, k).length + (plannedDrops[s.id + ":" + i + ":" + k] || []).length);
 const st = R.logged[k],
 dk = s.id + ":" + i + ":" + k,
 dr = typedSets[dk] || {},
@@ -14704,9 +15634,21 @@ h +=
 i +
 '">' +
 ICON.plus +
-"Add set</button></div></div></section>" +
+"Add set</button>" +
+(hasWarm
+? '<button class="iw-add wm' +
+(warm ? " on" : "") +
+'" data-a="warm" data-i="' +
+i +
+'" aria-pressed="' +
+!!warm +
+'">' +
+ICON.flame +
+"Warm up</button>"
+: "") +
+"</div></div></section>" +
 '<section class="iw-page" aria-label="Strength">' +
-strengthHtml(s, it, ex) +
+strengthHtml(s, it, ex, setsHeight) +
 "</section>";
 return h;
 }
@@ -14754,15 +15696,17 @@ function workoutHtml() {
 const s = activeSession();
 openExercise = pickOpenExercise(s);
 preloadPictures(s);
+warmTrumpFiles();
 const P = pauseOf(s),
 sc = exerciseScore(s);
-let h = '<div class="iw">';
+let h = '<div class="iw' + (trumpOn(s) ? " trump" : "") + '">';
 h +=
 '<div class="iw-top"><span class="iw-ring" role="img" aria-label="Training score today ' +
 Math.round(sc * 100) +
 '">' +
 smallRing(44, 9.6, sc) +
 "</span>" +
+(trumpOn(s) ? '<button class="tron" data-a="iwTrump">' + trumpIcon(1) + "Trump card activated</button>" : "") +
 '<button class="iw-mn" data-a="iwMenu" aria-label="More">' +
 ICON.menu +
 "</button></div>";
@@ -15741,7 +16685,7 @@ renderPage(true);
 return;
 }
 const s = activeSession();
-if (P.kind === "add" || !s.dayKey) return ACT.applyEdit({ dataset: { scope: "today" } });
+if (P.kind === "add" || !s.dayKey || trumpOn(s)) return ACT.applyEdit({ dataset: { scope: "today" } });
 openSheet(
 P.kind === "swap" ? "Swap" : P.kind === "remove" ? "Remove" : P.kind === "dup" ? "Duplicate" : "Superset",
 "Where should this change go?",
@@ -15834,20 +16778,22 @@ return (
 '<div class="xf-g"><input id="xfName" class="xf-in" placeholder="Exercise name" autocomplete="off" autocorrect="off" maxlength="48" value="' +
 esc(newExercise.n) +
 '"></div>' +
-'<div class="xf-l">Body part</div><div class="xf-seg">' +
+'<div class="xf-l">Body part</div>' +
+glideSwitchHtml(
+"xf-seg",
 parts
 .map(p => '<button class="' + (newExercise.part === p ? "on" : "") + '" data-a="xfPart" data-v="' + p + '">' + p + "</button>")
-.join("") +
-"</div>" +
+.join("")
+) +
 '<div class="xf-l">Main muscle</div><div class="xf-cs">' +
 newExerciseChips(MUSCLES_OF_PART[newExercise.part], m => m === newExercise.main, "xfMain") +
 "</div>" +
 '<div class="xf-l">Also works <span>optional</span></div><div class="xf-cs">' +
 newExerciseChips(others, m => newExercise.also.includes(m), "xfAlso") +
 "</div>" +
-'<div class="xf-l">Equipment</div><div class="xf-seg xf-seg6">' +
+'<div class="xf-l">Equipment</div><div class="xf-cs">' +
 EQUIPMENT.map(
-q => '<button class="' + (newExercise.eq === q[0] ? "on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>"
+q => '<button class="xf-c' + (newExercise.eq === q[0] ? " on" : "") + '" data-a="xfEq" data-v="' + q[0] + '">' + q[1] + "</button>"
 ).join("") +
 "</div>" +
 '<button class="xf-save press" data-a="xfSave"' +
@@ -15890,10 +16836,16 @@ if (i) newExercise.n = i.value;
 drawNewExercise(true);
 };
 ACT.xfPart = el => {
+const from = Object.keys(MUSCLES_OF_PART).indexOf(newExercise.part);
 newExercise.part = el.dataset.v;
 if (!MUSCLES_OF_PART[newExercise.part].includes(newExercise.main)) newExercise.main = null;
 haptic();
 redrawNewExercise();
+const box = $("#sheet .xf-seg"),
+to = box && $("button.on", box);
+if (!to) return;
+placeThumb(box, glideButtons(box)[from], true);
+placeThumb(box, to);
 };
 ACT.xfMain = el => {
 newExercise.main = el.dataset.v;
@@ -16382,7 +17334,11 @@ ACT.warm = el => {
 const s = activeSession(),
 k = s.id + ":" + el.dataset.i;
 warmTicks[k] = !warmTicks[k];
-renderPage(true);
+haptic();
+el.classList.toggle("on", warmTicks[k]);
+el.setAttribute("aria-pressed", warmTicks[k]);
+const z = document.querySelector(".iw-wz");
+if (z) z.classList.toggle("on", warmTicks[k]);
 };
 ACT.warmTick = el => {
 const s = activeSession(),
@@ -16396,16 +17352,16 @@ rebuild();
 haptic();
 renderPage(true);
 };
-function chipRow(s, i, it) {
+function chipRow(s, i) {
 const nk = s.id + ":" + i + ":",
 R = rowsFor(s, i),
 has = R && R.rows.some((r, k) => (R.logged[k] && R.logged[k].note) || (typedSets[nk + k] && typedSets[nk + k].note)),
-chip = (act, icon, word, on) =>
-'<button class="press' + (on ? " has" : "") + '" data-a="' + act + '" data-i="' + i + '">' + icon + word + "</button>";
+chip = (act, icon, word, cls) =>
+'<button class="press' + (cls || "") + '" data-a="' + act + '" data-i="' + i + '">' + icon + word + "</button>";
 return (
 '<div class="iw-chips8">' +
 chip("iwHist", ICON.history, "History") +
-chip("iwNoteSet", ICON.note, "Notes", has) +
+chip("iwNoteSet", ICON.note, "Notes", has ? " has" : "") +
 chip("swapEx", ICON.swap, "Swap") +
 "</div>"
 );
@@ -16420,12 +17376,12 @@ T = HOWTO[id],
 now = activeSession(),
 plan = now && now.items.find(it => it.ex === id && it.tip), // what his plan says about it today
 list = (tag, L) => "<" + tag + ' class="if-l">' + L.map(x => "<li>" + esc(x) + "</li>").join("") + "</" + tag + ">";
-let h =
-'<div class="iw-seg if-t">' +
+let h = glideSwitchHtml(
+"if-t",
 ["How to", "Details"]
 .map(t => '<button class="' + (t === infoTab ? "on" : "") + '" data-a="infoSheet" data-tab="' + t + '">' + t + "</button>")
-.join("") +
-"</div>";
+.join("")
+);
 if (infoTab === "How to") {
 h +=
 '<div class="if-pic"><span><b>' +
@@ -16533,7 +17489,9 @@ ICON.back +
 '<span class="nt20-sp"></span><button class="nt20-b off" data-a="ntUndo" aria-label="Undo">' +
 ICON.undo +
 "</button>" +
-'<button class="nt19-ok" data-a="noteSave" aria-label="Save"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4.2 4.2 8.8-9.4"/></svg></button></div>' +
+'<button class="nt19-ok" data-a="noteSave" aria-label="Save">' +
+ICON.tick +
+"</button></div>" +
 '<p class="nt15-dt">' +
 dt +
 '</p><h3 class="nt15-h">' +
@@ -16618,63 +17576,146 @@ ACT.iwList = () => {
 const s = activeSession();
 if (!s) return;
 const lab = ssLabels(s.items),
-fixAll = fixDone(s, "f", BACK_FIX.length).every(Boolean);
-const row = (i, img, name, sub, on, done) =>
+left = s.items.filter((it, i) => !exDone(s, i)).length;
+const row = (it, i) => {
+const n = Object.keys(loggedByIdx(s, it.ex)).length,
+done = exDone(s, i);
+return (
 '<button class="iw-lr' +
-(on ? " on" : "") +
+(openExercise === i ? " on" : "") +
+(done ? " dn" : "") +
 '" data-a="iwGo" data-i="' +
 i +
-'">' +
-img +
-'<span class="m"><b>' +
-esc(name) +
-"</b><span>" +
-sub +
-"</span></span>" +
-(done ? '<span class="okc">' + ICON.tick + "</span>" : "") +
-"</button>";
-let h = row(-1, '<span class="iw-lt w">' + warmUpFigure() + "</span>", "Warm-up", PHASES.w.sub, openExercise === -1, phaseIsDone(s, "w"));
-s.items.forEach((it, i) => {
-const n = Object.keys(loggedByIdx(s, it.ex)).length;
-h += row(
-i,
-'<img class="iw-lt" alt="" src="' + heroPicture(it.ex) + '">',
-(getEx(it.ex) || {}).n || it.ex,
-(lab[i] ? lab[i] + " · " : "") + n + " of " + it.n + " sets",
-openExercise === i,
-exDone(s, i)
-);
-});
-h += row(
-s.items.length,
-'<span class="iw-lt w">' + coolDownFigure() + "</span>",
-"Cool-down",
-PHASES.c.sub,
-openExercise === s.items.length,
-phaseIsDone(s, "c")
-);
-openSheet(
-"Exercises",
-s.name || "",
-'<div class="iw-sheet">' +
-h +
-'<button class="iw-sb" data-a="addEx" style="margin-top:10px">' +
-ICON.plus +
-"Add Exercise</button></div>",
-{ ios: true, tall: true, name: "iwlist" }
+'"><img class="iw-lt" alt="" src="' +
+heroPicture(it.ex) +
+'"><b>' +
+esc((getEx(it.ex) || {}).n || it.ex) +
+"</b>" +
+(done
+? ICON.tick
+: "<span>" + (lab[i] ? lab[i] + " · " : "") + (n ? n + " of " : "") + it.n + (it.n === 1 ? " set" : " sets") + "</span>") +
+"</button>"
 );
 };
+openSheet(
+"",
+"",
+'<div class="iw-lt8">' +
+(left ? left + (left === 1 ? " exercise left" : " exercises left") : "All done") +
+"</div>" +
+s.items.map(row).join(""),
+{ ios: true, name: "iwlist" }
+);
+};
+(() => {
+let timer = 0,
+x0 = 0,
+y0 = 0,
+eatClick = false;
+const stop = () => {
+clearTimeout(timer);
+timer = 0;
+};
+const closeCard = () => {
+const m = $(".iw-hm");
+if (!m) return;
+$$(".iw-lr.held").forEach(b => b.classList.remove("held"));
+m.classList.remove("in");
+setTimeout(() => m.remove(), 180);
+};
+const openCard = row => {
+const s = activeSession(),
+i = +row.dataset.i,
+it = s && s.items[i];
+if (!it) return; // Warm-up and Cool-down have nothing to pair
+haptic();
+row.classList.add("held");
+const sheet = $("#sheet"),
+box = sheet.getBoundingClientRect(),
+r = row.getBoundingClientRect(),
+tall = it.ss ? 104 : 52,
+below = r.bottom + 6 + tall < box.bottom - 12;
+const line = (act, icon, words) => '<button data-a="' + act + '" data-i="' + i + '">' + icon + "<b>" + words + "</b></button>";
+const m = document.createElement("div");
+m.className = "iw-hm";
+m.innerHTML = line("ssHold", ICON.superset, "Superset") + (it.ss ? line("ssOff", ICON.removeRed, "Remove from superset") : "");
+m.style.top = (below ? r.bottom + 6 : r.top - 6 - tall) - box.top + "px";
+m.style.transformOrigin = below ? "50% 0" : "50% 100%";
+sheet.appendChild(m);
+requestAnimationFrame(() => requestAnimationFrame(() => m.classList.add("in")));
+};
+document.addEventListener(
+"pointerdown",
+e => {
+stop();
+eatClick = false;
+const t = e.target;
+if (!t.closest) return;
+if ($(".iw-hm") && !t.closest(".iw-hm")) {
+closeCard();
+eatClick = true;
+return;
+}
+const row = t.closest('#sheet[data-n="iwlist"] .iw-lr');
+if (!row) return;
+x0 = e.clientX;
+y0 = e.clientY;
+timer = setTimeout(() => {
+eatClick = true;
+openCard(row);
+}, 450);
+},
+true
+);
+document.addEventListener(
+"pointermove",
+e => {
+if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) stop();
+},
+true
+);
+["pointerup", "pointercancel", "scroll"].forEach(ev => document.addEventListener(ev, stop, true));
+document.addEventListener(
+"click",
+e => {
+if (!eatClick) return;
+eatClick = false;
+e.stopPropagation();
+e.preventDefault();
+},
+true
+);
+document.addEventListener(
+"contextmenu",
+e => {
+if (e.target.closest && e.target.closest("#sheet .iw-lr")) e.preventDefault();
+},
+true
+);
+ACT.ssHold = el => {
+closeCard();
+ACT.ssPick(el);
+};
+ACT.ssOff = el => {
+closeCard();
+pendingPick = Object.assign({ kind: "ss" }, pickContext(el), { j: -1 });
+applyEditOrAsk();
+};
+})();
 const niceNumber = v => Math.round(v).toLocaleString("en-US");
 let strengthGraph = null;
 document.addEventListener("keydown", e => {
 if (e.key === "Escape" && PAGE && PAGE.kind === "log" && !openSheetName && !setPad && !numberPad) ACT.minimize();
 });
+let strengthTall = 270;
 const strengthBox = () => {
-const W = Math.max(240, Math.min(innerWidth, 500) - 64);
-return { W, H: 172, T: 14, Bm: 132, Lx: 2, Rx: W - 2 };
+const W = Math.max(240, Math.min(innerWidth, 500) - 64),
+H = strengthTall - 92;
+return { W, H, T: 14, Bm: H - 40, Lx: 2, Rx: W - 2 };
 };
 let strengthAverageOn = false;
-function strengthHtml(s, it, ex) {
+function strengthHtml(s, it, ex, tall) {
+strengthTall = Math.max(270, tall);
 let H = histFor(it.ex, s.id);
 const bw = ex.eq === "bw";
 const from = new Date();
@@ -16705,7 +17746,9 @@ return (
 '<div class="iw-card iw-str' +
 (V.every(v => !v) ? " st0" : "") +
 (strengthAverageOn ? " av" : "") +
-'"><div class="st-hd"><div class="st-ht"><b>Strength</b><span id="stday" aria-live="polite">Last 3 months</span></div>' +
+'" style="height:' +
+strengthTall +
+'px"><div class="st-hd"><div class="st-ht"><b>Strength</b><span id="stday" aria-live="polite">Last 3 months</span></div>' +
 '<div class="st-n"><b id="stavg">' +
 f1(mean) +
 '</b><span>Average</span></div><div class="st-n"><b id="stval">' +
@@ -17143,18 +18186,17 @@ pauseScreenHtml();
 ACT.iwMenu = () => {
 const s = activeSession();
 if (!s) return;
-const i = openExercise,
-inEx = i >= 0 && i < s.items.length;
-const row = (ic, t, a) => '<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b></button>";
+const row = (ic, t, a, end) =>
+'<button class="iw-mr" data-a="' + a + '">' + ic + "<b>" + t + "</b>" + (end == null ? "" : "<em>" + end + "</em>") + "</button>",
+cards = trumpCardsLeft(s.d);
 let h =
 '<div class="iw-mg">' +
 row(ICON.list, "All exercises", "iwList") +
-row(ICON.plus, "Add exercise", "addEx") +
-(inEx ? row(ICON.skip, "Skip exercise", "iwSkip") : "") +
-row(TRUMP_CARD, "Trump Card", "iwTrump") +
-row(ICON.gear, "Settings", "iwSettings") +
+row(ICON.plus, "Add exercises", "addEx") +
+row(trumpIcon(cards), "Trump card", "iwTrump", trumpOn(s) ? "On" : cards) +
 "</div>";
 openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name: "iwmenu" });
+warmTrump();
 };
 ACT.iwSetTog = el => {
 const k = el.dataset.k,
@@ -17255,7 +18297,9 @@ ACT.iwSettings = () => {
 const s = activeSession(),
 vol = S.settings.vol == null ? 1 : S.settings.vol;
 let h =
-'<p class="iw-cap s22">Sound</p><div class="iw-seg s22">' +
+'<p class="iw-cap s22">Sound</p>' +
+glideSwitchHtml(
+"s22",
 [
 ["0", "Off"],
 ["0.35", "Soft"],
@@ -17266,8 +18310,8 @@ let h =
 ([v, n]) =>
 '<button class="' + (Math.abs(vol - +v) < 0.01 ? "on" : "") + '" data-a="iwSetVol22" data-v="' + v + '">' + n + "</button>"
 )
-.join("") +
-"</div>";
+.join("")
+);
 h +=
 '<div class="iw-mg">' +
 WORKOUT_OPTIONS.map(r => {
@@ -17292,7 +18336,7 @@ openSheet("Settings", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: tr
 ACT.iwSetVol22 = el => {
 addEvent("settings.upserted", { vol: +el.dataset.v });
 if (+el.dataset.v) beep();
-ACT.iwSettings();
+placeThumb(el.closest(".gsw"), el); // only the thumb moves, the sheet is not drawn again
 };
 let barClockFrame = 0;
 function drawBarClock() {
@@ -17646,6 +18690,8 @@ show = !!(s && !PAGE && (isStandalone() || /dev/.test(location.search)));
 m.hidden = !show;
 document.body.classList.toggle("hasmini", show);
 if (!show) return;
+m.classList.toggle("trump", trumpOn(s));
+m.dataset.work = s.dayKey ? pictureKindOf(s.dayKey) : "";
 const ci = pickOpenExercise(s),
 P = pauseOf(s),
 n = s.items.length,
@@ -18023,13 +19069,2352 @@ toast("Copied");
 }
 } catch (_) {}
 };
+const TRUMP_ONE = '<rect x="6.3" y="4.6" width="11.4" height="14.8" rx="2.8"';
+const trumpIcon = left =>
+left > 1
+? TRUMP_CARD
+: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">' +
+TRUMP_ONE +
+(left ? "" : ' stroke-dasharray="2.6 2.6" opacity=".55"') +
+"/></svg>";
 const TRUMP_CARD =
 '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><mask id="iwtrm" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="#fff" stroke="none"/><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)" fill="#000" stroke="none"/></mask><g mask="url(#iwtrm)"><rect x="11.55" y="3.15" width="9.7" height="13.1" rx="2.6" transform="rotate(7 16.4 9.7)"/></g><rect x="2.85" y="7.65" width="11" height="13.4" rx="2.7" transform="rotate(-5 8.35 14.35)"/></svg>';
+const trumpOn = s => !!(s && s.items && s.items.some(it => it.trump));
+const TRUMP_COUNTS_FROM = Date.parse("2026-12-28T09:05:00Z");
+function trumpUsed(d) {
+const from = addDays(d, -noonOf(d).getDay()),
+to = addDays(from, 6),
+counts = s => s.d >= from && s.d <= to && trumpOn(s) && !(Date.parse(s.startTs) < TRUMP_COUNTS_FROM);
+return Object.values(S.sessions)
+.filter(counts)
+.sort((a, b) => (a.startTs < b.startTs ? -1 : 1));
+}
+const TRUMP_EXTRA = { cards: 5, from: Date.parse("2026-12-28T14:35:00Z"), to: Date.parse("2026-12-28T14:55:00Z") };
+const trumpExtra = used => {
+const his = s => Date.parse(s.startTs) >= TRUMP_EXTRA.from && Date.parse(s.startTs) <= TRUMP_EXTRA.to;
+return used.some(his) ? TRUMP_EXTRA.cards : 0;
+};
+const trumpCardsLeft = d => {
+const used = trumpUsed(d);
+return Math.max(0, 2 + trumpExtra(used) - used.length);
+};
+function trumpSetMinutes(exId) {
+const by = {},
+gaps = [];
+Object.values(S.sets).forEach(x => {
+if (x.exId === exId && !x.w && x.ts) (by[x.sessionId] = by[x.sessionId] || []).push(Date.parse(x.ts));
+});
+Object.values(by)
+.slice(-8)
+.forEach(t => {
+t.sort((a, b) => a - b);
+for (let i = 1; i < t.length; i++) {
+const g = (t[i] - t[i - 1]) / 60000;
+if (g > 0.7 && g < 7) gaps.push(g);
+}
+});
+if (gaps.length < 4) return ((getEx(exId) || {}).rest || 90) / 60 + 0.7;
+gaps.sort((a, b) => a - b);
+return Math.max(1.2, Math.min(4.5, gaps[gaps.length >> 1]));
+}
+function trumpPlan(s, minutes) {
+const items = s.items,
+N = items.length,
+ex = items.map(it => getEx(it.ex) || {}),
+tags = items.map(it => tagsOf(it.ex)),
+min = items.map(it => trumpSetMinutes(it.ex)),
+left = items.map(it => Math.max(0, it.n - Object.keys(loggedByIdx(s, it.ex)).length)),
+week = {},
+here = {},
+weak = brainProfile().weak || [],
+small = i => ex[i].kind !== "c",
+count = (map, ids, n) => ids.forEach((m, q) => (map[m] = (map[m] || 0) + n * (q ? 0.5 : 1)));
+setsIn(addDays(s.d, -6), s.d).forEach(x => count(x.sessionId === s.id ? here : week, tagsOf(x.exId), 1));
+const need = m =>
+((week[m] || 0) < 4 ? 1.35 : (week[m] || 0) < 10 ? 1.1 : 0.9) *
+(weak.includes(m) ? 1.2 : ["Neck", "Forearms", "Abs", "Obliques"].includes(m) ? 0.65 : 1);
+const pairsOf = n => {
+const used = {},
+out = [];
+for (let a = 0; a < N; a++)
+for (let b = a + 1; b < N && !used[a]; b++)
+if (n[a] && n[b] && !used[b] && small(a) && small(b) && !tags[a].some(m => tags[b].includes(m))) {
+used[a] = used[b] = 1;
+out.push([a, b]);
+}
+return out;
+};
+const time = n =>
+n.reduce((t, k, i) => t + (k ? 1.2 + k * min[i] : 0), Object.keys(here).length ? 0 : 3) -
+pairsOf(n).reduce((t, [a, b]) => t + Math.min(n[a], n[b]) * 0.42 * (min[a] + min[b]), 0);
+const worth = (n, i) => {
+const h = Object.assign({}, here);
+n.forEach((k, j) => count(h, tags[j], k));
+return tags[i].reduce((t, m, q) => t + ((q ? 0.5 : 1) * need(m)) / (1 + 0.55 * (h[m] || 0)), 0);
+};
+const n = items.map(() => 0),
+big = items.findIndex((it, i) => left[i] && !small(i));
+if (big >= 0) n[big] = Math.min(2, left[big]); // the first big lift always stays
+for (;;) {
+let best = -1,
+step = 1,
+top = 0;
+const t0 = time(n);
+for (let i = 0; i < N; i++) {
+if (n[i] >= left[i]) continue;
+const add = n[i] ? 1 : Math.min(2, left[i]),
+m = n.slice();
+m[i] += add;
+const t1 = time(m);
+if (t1 > minutes) continue;
+const half = n.slice();
+half[i]++;
+const v = (worth(n, i) + (add > 1 ? worth(half, i) : 0)) / Math.max(0.4, t1 - t0);
+if (v > top) {
+top = v;
+best = i;
+step = add;
+}
+}
+if (best < 0) break;
+n[best] += step;
+}
+return { n, pairs: pairsOf(n), minutes: Math.round(time(n)), same: n.every((k, i) => k === left[i]) };
+}
+function playTrumpCard(minutes) {
+const s = activeSession();
+if (!s || trumpOn(s) || !trumpCardsLeft(s.d)) return false;
+const P = trumpPlan(s, minutes),
+label = {},
+move = {},
+keep = [];
+P.pairs.forEach(([a, b], q) => (label[a] = label[b] = "ABCDEFGH"[q]));
+s.items.forEach((it, i) => {
+const done = Object.keys(loggedByIdx(s, it.ex)).length;
+if (!done && !P.n[i]) return;
+move[i] = keep.length;
+const x = Object.assign({}, it, { n: done + P.n[i], trump: minutes });
+delete x.ss;
+if (label[i]) x.ss = label[i];
+keep.push(x);
+});
+if (!keep.length) return false;
+const before = openExercise,
+warm = before < 0,
+end = before >= s.items.length;
+[typedSets, pendingRir, plannedDrops, padValues].forEach(map => {
+const moved = {};
+Object.keys(map).forEach(key => {
+const drop = key.startsWith("dr:"),
+head = (drop ? "dr:" : "") + s.id + ":";
+if (!key.startsWith(head)) return;
+const rest = key.slice(head.length).split(":"),
+to = move[rest[0]];
+if (to != null) moved[head + [to].concat(rest.slice(1)).join(":")] = map[key];
+delete map[key];
+});
+Object.assign(map, moved);
+});
+editItems(items => items.splice(0, items.length, ...keep));
+const now = activeSession(),
+open = move[before],
+next = now.items.findIndex((it, i) => !exDone(now, i));
+openExercise = warm ? -1 : end ? now.items.length : open != null ? open : next < 0 ? 0 : next;
+return true;
+}
+const trumpStep01 = (a, b, x) => {
+const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+return t * t * (3 - 2 * t);
+};
+const trumpEase = (a, b, x) => {
+const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+return t * t * t * (t * (6 * t - 15) + 10);
+};
+const trumpQuick = (a, b, x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, (x - a) / (b - a))), 3);
+const trumpMix = (a, b, k) => (a.length ? a.map((v, i) => v * (1 - k) + b[i] * k) : a * (1 - k) + b * k);
+const TRUMP_LOOK = {
+Chest: [0, 238, 266, 241, 250, 276, 215, 352, 276, 198],
+"Front Delts": [0, 192, 262, 292, 404, 262, 240],
+"Side Delts": [0, 162, 276, 190, 435, 276, 190],
+Biceps: [0, 162, 349, 185, 433, 349, 185],
+Abs: [0, 298, 430, 284],
+Obliques: [0, 236, 420, 240],
+Neck: [0, 298, 174, 198],
+Quads: [0, 225, 664, 297, 208, 694, 178, 372, 704, 178],
+Adductors: [0, 272, 610, 215],
+Lats: [1, 240, 399, 241, 246, 414, 275, 356, 399, 260],
+"Upper Back": [1, 246, 272, 258, 356, 276, 198],
+Traps: [1, 300, 214, 258],
+"Rear Delts": [1, 172, 240, 185, 424, 238, 250],
+Triceps: [1, 156, 344, 260, 446, 344, 198],
+Forearms: [1, 116, 484, 189, 483, 484, 189],
+"Lower Back": [1, 299, 446, 240],
+Glutes: [1, 246, 559, 284, 352, 559, 236],
+Hamstrings: [1, 206, 710, 284, 392, 710, 220],
+Calves: [1, 190, 939, 284, 410, 939, 230],
+};
+const TRUMP_BASE = [
+[250, 312, 280],
+[250, 292, 280],
+[298, 715, 345],
+[299, 700, 345],
+];
+const TRUMP_HALF = 0.27; // half the width of the blade in front
+const TRUMP_LINGER = 1.05; // the last words stay this long before the card flies to its place
+const TRUMP_ALL = 10,
+TRUMP_KEPT = 11,
+TRUMP_ALL_BACK = 12,
+TRUMP_KEPT_BACK = 13;
+function trumpCast(items) {
+const seen = {},
+votes = [0, 0, 0, 0],
+on = (tags, side) => tags.filter(m => BODY_VIEWS[side ? "back" : "front"].includes(m)).map((m, i) => [m, i ? (i > 1 ? 0.25 : 0.4) : 1]),
+ex = items.map(it => {
+const tags = tagsOf(it.ex).filter(m => TRUMP_LOOK[m]),
+L = TRUMP_LOOK[tags[0]];
+if (!L) return { id: it.ex, side: -1, at: null, m: [], other: [], n: it.n, left: it.left };
+const views = (L.length - 1) / 3,
+k = (seen[tags[0]] = (seen[tags[0]] || 0) + 1) - 1,
+v = 1 + (k % views) * 3,
+at = [L[v], L[v + 1], L[v + 2] * (k >= views ? 0.86 : 1)];
+votes[L[0] + (["Quads", "Adductors", "Glutes", "Hamstrings", "Calves"].includes(tags[0]) ? 2 : 0)] += it.n;
+return { id: it.ex, side: L[0], at, n: it.n, left: it.left, m: on(tags, L[0]), other: on(tags, 1 - L[0]) };
+}),
+b = votes.indexOf(Math.max(...votes));
+ex.forEach(e => {
+if (e.side < 0) {
+e.side = b % 2;
+e.at = TRUMP_BASE[b];
+}
+});
+const side = b % 2,
+base = TRUMP_BASE[b],
+sum = (list, s) => {
+const m = {};
+list.forEach(e => (e.side === s ? e.m : e.other).forEach(([k, v]) => (m[k] = Math.max(m[k] || 0, e.side === s ? v : v * 0.7))));
+return { side: s, m: Object.entries(m) };
+},
+kept = ex.filter(e => e.n),
+masks = ex.slice(0, 10).map(e => ({ side: e.side, m: e.m }));
+masks[TRUMP_ALL] = sum(ex, side);
+masks[TRUMP_KEPT] = sum(kept, side);
+masks[TRUMP_ALL_BACK] = sum(ex, 1 - side);
+masks[TRUMP_KEPT_BACK] = sum(kept, 1 - side);
+return { ex, side, base, behind: [598 - base[0], base[1], base[2]], masks, keep: ex.map((e, i) => i).filter(i => ex[i].n) };
+}
+function trumpUsedCast(items) {
+const c = trumpCast(items.map(it => ({ ex: it.ex, n: it.n || 1, left: 1 })));
+return { side: c.side, at: c.base, m: c.masks[TRUMP_KEPT].m };
+}
+function trumpTimes(cast, hold) {
+const N = cast.ex.length,
+open = Math.min(1.25, Math.max(0.85, hold * 0.05)),
+close = Math.min(2.6, Math.max(1.35, hold * 0.095)),
+from = open * 0.9,
+to = hold - close * 0.86,
+w = cast.ex.map(e => (e.n ? 1 : 0.86)),
+all = w.reduce((a, v) => a + v, 0),
+at = [];
+let t = from;
+w.forEach(v => {
+at.push(t);
+t += (v / all) * (to - from);
+});
+at.push(to);
+return { N, hold, open, close, at };
+}
+function trumpWalk(T, t) {
+const N = T.N;
+if (t <= T.at[0]) return { w: 0, i: 0, p: 0 };
+for (let i = 0; i < N; i++)
+if (t < T.at[i + 1]) {
+const d = T.at[i + 1] - T.at[i],
+p = (t - T.at[i]) / d;
+return { w: i + (i < N - 1 ? trumpEase(1 - Math.min(0.6, 0.9 / d), 1, p) : 0), i, p };
+}
+return { w: N - 1, i: N - 1, p: 1 };
+}
+function trumpGone(T, i, t) {
+const d = T.at[i + 1] - T.at[i],
+from = T.at[i] + Math.min(0.34, Math.max(0, (d - 0.78) * 0.22)),
+long = Math.min(1.9, 1.08 + Math.max(0, d - 0.78) * 0.5);
+return Math.min(1, Math.max(0, (t - from) / long));
+}
+const TRUMP_TILT = [0.2, -0.13, 0.3, 0.05, -0.25, 0.15, 0.35, -0.1, 0.2, -0.18, 0.12, -0.22];
+function trumpEye(eye, at, F, cy, focus, ap) {
+const f = at.map((v, i) => v - eye[i]),
+l = Math.hypot(...f);
+f.forEach((v, i) => (f[i] = v / l));
+const rl = Math.hypot(f[2], f[0]),
+r = [f[2] / rl, 0, -f[0] / rl],
+u = [f[1] * r[2] - f[2] * r[1], f[2] * r[0] - f[0] * r[2], f[0] * r[1] - f[1] * r[0]];
+return { eye, r, u, f, F, cy, focus, ap };
+}
+const trumpSub = (p, eye) => [p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]];
+const trumpDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const trumpDepth = (c, p) => trumpDot(trumpSub(p, c.eye), c.f);
+function trumpOnScreen(c, W, H, p) {
+const d = trumpSub(p, c.eye),
+z = Math.max(0.001, trumpDot(d, c.f));
+return [(trumpDot(d, c.r) / z) * c.F + W / 2, (-trumpDot(d, c.u) / z) * c.F + c.cy * H];
+}
+function trumpTurn(side, tip) {
+const c = Math.cos(side),
+s = Math.sin(side),
+a = Math.cos(tip || 0),
+b = Math.sin(tip || 0);
+return [c, b * s, -a * s, 0, a, b, s, -b * c, a * c];
+}
+const trumpApply = (m, p) => [
+m[0] * p[0] + m[3] * p[1] + m[6] * p[2],
+m[1] * p[0] + m[4] * p[1] + m[7] * p[2],
+m[2] * p[0] + m[5] * p[1] + m[8] * p[2],
+];
+const trumpNewTurn = () => ({ want: [0, 0], speed: [0, 0], at: Array.from({ length: 12 }, () => [0, 0]), held: false });
+function trumpTurnStep(t, dt, home) {
+const s = Math.min(dt, 0.05);
+if (!t.held) {
+const half = Math.round((t.want[0] + t.speed[0] * 0.16) / Math.PI) * Math.PI,
+goal = [home ? Math.round(t.want[0] / (2 * Math.PI)) * 2 * Math.PI : half, 0],
+k = home ? 90 : 26;
+[0, 1].forEach(i => {
+t.speed[i] += ((goal[i] - t.want[i]) * k - t.speed[i] * 2 * Math.sqrt(k) * 0.82) * s;
+t.want[i] += t.speed[i] * s;
+});
+if (Math.abs(t.want[0]) > 2 * Math.PI) {
+const r = Math.trunc(t.want[0] / (2 * Math.PI)) * 2 * Math.PI;
+t.want[0] -= r;
+t.at.forEach(a => (a[0] -= r));
+}
+}
+t.at.forEach((a, i) => {
+const far = Math.abs(i - 5.5) / 5.5,
+k = 1 - Math.exp(-s * (home ? 60 : 34 - 21 * far));
+a[0] += (t.want[0] - a[0]) * k;
+a[1] += (t.want[1] - a[1]) * k;
+});
+}
+function trumpScene(cast, T, view, m) {
+const { W, H } = view,
+{ t, after, clock } = m,
+{ ex, keep, base } = cast,
+N = T.N,
+K = keep.length,
+hold = T.hold,
+e = after > 0 ? after : t - hold, // seconds around the moment it locks
+o = T.open,
+c = T.close / 1.5,
+S = trumpStep01,
+E = trumpEase,
+L = TRUMP_LINGER,
+bk = m.back == null ? 1 : m.back,
+shut = x => 0.4 * trumpQuick(0, 1, x) + 0.6 * E(0, 1, x), // it moves in the very first picture
+fall = i => (bk >= 1 ? 1 : 1 - shut((1 - bk - (0.24 * (N - 1 - i)) / Math.max(1, N - 1)) / 0.7)),
+all = bk >= 1 ? 1 : 1 - shut((1 - bk) / 0.92),
+{ w, p } = trumpWalk(T, t),
+eo = (0.45 * trumpQuick(0, o, t) + 0.55 * E(0, o, t)) * all,
+ec = E(hold - 1.6 * c, hold + 0.05, t + Math.max(0, after)) * all,
+hit = S(-0.085, 0.03, e) * Math.exp(-Math.max(0, e - 0.03) * 4.5),
+touch = t > 0 && bk >= 1 ? Math.exp(-t * 6) * Math.min(1, t * 30) : 0,
+fl = 0.05 * Math.sin(clock * 0.8),
+push = 0.12 * S(0, 0.55, p) * (1 - S(0.62, 1, p)) * S(0.2, 1, t / o) * all,
+Fw = Math.min(2.083 * W, 0.985 * H);
+let eye = [-1.25 + fl, 0.28 + 0.4 * fl, -3.55],
+at = [0, 0, 0],
+F = (view.cardH * 3.774) / 1.4,
+cy = view.cardY,
+fo = 3.68;
+const to = (e2, a2, F2, cy2, fo2, k) => {
+eye = trumpMix(eye, e2, k);
+at = trumpMix(at, a2, k);
+F = trumpMix(F, F2, k);
+cy = trumpMix(cy, cy2, k);
+fo = trumpMix(fo, fo2, k);
+};
+to(
+[-0.3 + 0.12 * Math.sin(w * 0.9) + 0.02 * Math.sin(clock * 0.6), 0.12 + 0.05 * Math.sin(w * 0.6 + 1), -2.24 + push],
+[0, 0.03, 0.12],
+Fw,
+0.43,
+2.26 - push,
+eo
+);
+to([-0.3 * (1 - E(-0.5, 0.5, e)), 0.02, -3.1], [0, 0.02, 0], Math.min(2.211 * W, 1.05 * H), 0.42, 3.08, ec);
+const cam = trumpEye(eye, at, F, cy, fo, 0.006 * (1 - Math.max(eo, ec))),
+on = eo * (1 - ec),
+out = {
+cam,
+hit,
+page: S(1.08 + L, 1.62 + L, e), // the real workout page comes through
+glow: { x: 0.05 * on, y: 0.03 + 0.09 * on, r: 0.46 - 0.06 * on, k: 0.44 + 0.2 * hit + 0.08 * on + 0.22 * touch },
+sheets: [],
+dust: [],
+marks: [],
+big: null,
+};
+const i0 = Math.floor(w),
+j0 = Math.min(N - 1, i0 + 1),
+f = w - i0,
+A = ex[i0],
+B = ex[j0],
+far = Math.min(1, Math.hypot(A.at[0] - B.at[0], A.at[1] - B.at[1]) / 300),
+crop = trumpMix(A.at, B.at, S(0, 1, f));
+crop[2] *= 1 - 0.16 * far * Math.sin(Math.PI * S(0, 1, f));
+const look = trumpMix(trumpMix(base, crop, Math.min(1, eo * 1.04)), base, ec),
+Z = 1.55,
+face = -0.025, // the front of the glass
+r = (Z - eye[2]) / (face - eye[2]),
+G = [eye[0] * (1 - r), eye[1] * (1 - r), Z],
+lit = n => (ex[n].n ? 1 : 1 - Math.min(1, Math.max(0, (trumpGone(T, n, t) - 0.12) / 0.55))),
+last = S(T.at[N] - 0.05, T.at[N] + 0.4 * c, t),
+ga = S(0.12, 0.95, eo) * (1 - E(-0.85 * c, -0.15 * c, e));
+if (ga > 0.004) {
+const turning = Math.sin(Math.PI * S(0, 1, f));
+out.big = {
+pos: G,
+scale: r,
+crop: look,
+sides: last > 0 ? [ex[N - 1].side, cast.side] : [A.side, B.side],
+ch: last > 0 ? [N - 1, TRUMP_KEPT] : [i0, j0],
+lit: last > 0 ? [lit(N - 1), 1] : [lit(i0), lit(j0)],
+mix: last > 0 ? last : S(0.25, 0.75, f),
+a: ga * (1 - 0.35 * turning * (last > 0 ? 0 : 1)),
+};
+ex.forEach((q, n) => {
+if (q.n || bk < 1) return;
+const g = Math.min(1, Math.max(0, trumpGone(T, n, t) * 1.04 - 0.04));
+if (g > 0 && g < 1)
+out.dust.push({ key: n, big: 1, ch: n, pos: G, rm: trumpTurn(0), scale: r, gone: g, a: 0.85 * ga, wind: [-0.25, 0.5, -0.4] });
+});
+}
+const row = q => {
+const a = Math.abs(q),
+s = q > 0 ? 1 : -1,
+k = S(0, 1, a),
+b = Math.max(0, a - 1);
+return {
+x: s * (0.352 * k + 0.088 * b),
+z: 0.17 * k + 0.115 * b,
+yaw: -s * 1.06 * k * (1 + 0.02 * Math.min(a, 4)),
+hw: TRUMP_HALF * (1 - k) + 0.105 * k,
+};
+},
+fly = E(1.02 + L, 1.68 + L, e),
+z0 = trumpDepth(cam, [0, 0, 0]),
+gs = 1 - (1 - view.sign.h / ((1.4 * cam.F) / z0)) * fly,
+gp = [((view.sign.x - W / 2) / cam.F) * z0 * fly, (0.02 - ((view.sign.y - cy * H) / cam.F) * z0) * fly, 0],
+al = 1 - S(1.56 + L, 1.74 + L, e),
+Q = Math.PI / 2,
+slow = Math.min(0.05, 0.3 / N) * o,
+turn = x => {
+if (e > 0) return [2 * Math.PI * E(0.16 + 0.1 * Math.abs(x), 1.42 + 0.12 * Math.abs(x), e), 0];
+if (!m.turn || eo >= 0.98) return [0, 0];
+const q = m.turn.at[Math.max(0, Math.min(11, Math.round((x + 0.5) * 11)))];
+return [q[0] * (1 - eo), q[1] * (1 - eo)];
+};
+ex.forEach((q, i) => {
+const d = i - w,
+down = fall(i),
+gone = q.n ? 0 : trumpGone(T, i, t) * (bk < 1 ? Math.min(1, down * 1.05) : 1);
+if (gone >= 1) return;
+const tilt = TRUMP_TILT[i % 12],
+xc = -0.5 + (i + 0.5) / N,
+home = [xc, 0, -0.03 * tilt],
+R = row(gone > 0 && bk >= 1 ? Math.max(d, -0.6) : d),
+quick = trumpQuick(slow * i, 0.72 * o + slow * i, t),
+k = (0.4 * quick + 0.6 * E(slow * i, 0.72 * o + slow * i, t)) * down,
+st = E(0, o, t) * down;
+let hw = 0.5 / N - 0.0009,
+yaw = k < 0.5 ? tilt * (1 - 2 * k) - Q * 2 * k : Q * (2 - 2 * k) + R.yaw * (2 * k - 1),
+pos = trumpMix(home, [R.x, 0, R.z], st),
+own = k >= 0.5, // it has turned: now it shows its own muscle
+x = xc,
+kk = 0,
+a = 1 - S(6.5, 7.8, Math.abs(d)) * st;
+hw += ((gone > 0 && d < 0 && bk >= 1 ? TRUMP_HALF : R.hw) - hw) * st;
+if (q.n && t > hold - 2 * c) {
+const j = keep.indexOf(i),
+land = -0.12 * c * (K - 1 - j) * Math.min(1, 5 / K);
+kk = E(land - c, land, e) * down;
+x = kk < 0.5 ? x : -0.5 + (j + 0.5) / K;
+yaw = kk < 0.5 ? yaw + (-Q - yaw) * 2 * kk : Q * (2 - 2 * kk);
+if (kk >= 0.5) own = false;
+pos = trumpMix(pos, [-0.5 + (j + 0.5) / K, 0, 0], kk);
+pos[2] -= 0.1 * Math.sin(kk * Math.PI);
+hw = hw * (1 - kk) + (0.5 / K - 0.0018 * (1 - 0.75 * E(-0.02, 0.1, e))) * kk;
+a = Math.max(a, S(0.05, 0.4, kk));
+}
+const near = Math.exp(-d * d * 4) * st * (1 - kk),
+whole = Math.min(1, 1 - st + kk),
+fin = kk * (t > hold - 2 * c ? 1 : 0),
+g = turn(own ? 0 : x),
+G3 = trumpTurn(g[0], g[1]),
+z3 = trumpApply(G3, [Math.sin(yaw), 0, Math.cos(yaw)]),
+put = trumpApply(G3, pos),
+behind = !own && Math.abs(g[0]) > 0.02 && trumpDot(trumpSub(put, eye), z3) < 0,
+done = fin > 0.5;
+out.sheets.push({
+key: i,
+i,
+z: trumpDepth(cam, put),
+pos: put.map((v, n) => v * gs + gp[n]),
+rm: g[0] || g[1] ? trumpMul(G3, trumpTurn(yaw)) : trumpTurn(yaw),
+hw,
+r: 0.014 + 0.02 * (1 - whole),
+scale: gs,
+seed: i * 0.137,
+a: a * al,
+side: own ? q.side : behind ? 1 - cast.side : cast.side,
+crop: own ? q.at : behind ? cast.behind : base,
+flip: behind ? -1 : 1,
+ch: own ? i : done ? (behind ? TRUMP_KEPT_BACK : TRUMP_KEPT) : behind ? TRUMP_ALL_BACK : TRUMP_ALL,
+card: own ? 0 : 1,
+x: own ? 0 : x,
+mag: own ? 1 : 0.95 * (1 - kk) + kk,
+turn: own ? 0 : Math.tan(Math.max(-1, Math.min(1, yaw))) * 0.08 * (1 - kk),
+hot: (1.95 + 0.5 * kk + 1.2 * hit) * (0.55 + 0.45 * whole + 0.75 * near),
+dim: 1.35 * whole + 0.82 * near + 0.3 + 0.5 * fin,
+edge: 1.05 + 0.5 * near + 0.5 * hit + 0.35 * touch,
+dark: 0.6 + 0.25 * near,
+gone,
+flash: 0.5 * hit + 0.05 * touch,
+sheen: 0.35 * whole,
+});
+if (gone > 0) {
+const s = out.sheets[out.sheets.length - 1];
+out.dust.push({ key: i, big: 0, ch: i, pos: s.pos, rm: s.rm, scale: 1, gone, a: 1.25 * a, wind: [-0.3, 0.62, -0.26] });
+}
+});
+const mark = Math.max(1 - S(0, 0.16, eo), S(-0.25, 0, e)) * al * (t > hold / 2 && bk >= 1 ? S(-0.25, 0, e) : 1);
+if (mark > 0.004)
+[0, 1].forEach(part => {
+const g = turn(part ? 0.5 : -0.5),
+G3 = trumpTurn(g[0], g[1]),
+n = trumpApply(G3, [0, 0, 1]),
+behind = Math.abs(g[0]) > 0.02 && trumpDot(trumpSub([0, 0, 0], eye), n) < 0,
+q = trumpApply(G3, [0, 0, behind ? 0.03 : -0.03]);
+out.marks.push({ part, flip: behind ? -1 : 1, rm: G3, pos: q.map((v, i) => v * gs + gp[i]), scale: gs, a: mark });
+});
+out.sheets.sort((a, b) => b.z - a.z);
+return out;
+}
+const trumpMul = (a, b) => [0, 3, 6].flatMap(i => trumpApply(a, [b[i], b[i + 1], b[i + 2]]));
+function trumpWhole(scene, t) {
+if (t > 1.2) return scene;
+scene.glow.k += 0.22 * trumpStep01(0, 0.08, t) * Math.exp(-3.6 * t);
+scene.sheets.forEach(q => {
+if (!q.card) return;
+const from = 0.03 + 0.34 * (q.x + 0.5),
+d = (t - from) / (t < from ? 0.05 : 0.2),
+k = Math.exp(-d * d);
+q.flash += 0.3 * k;
+q.edge += 0.8 * k;
+q.hot += 0.9 * k;
+});
+return scene;
+}
+function trumpUsedSheet(used, i, pos, yaw, clock) {
+const rest = 0.47 - 0.34 * used.back + 0.012 * Math.sin(clock * 0.55 + i),
+gone = rest * trumpEase(0.1, 1.5, clock),
+rm = trumpTurn(yaw);
+return {
+key: "used" + i,
+i: -1,
+pos,
+rm,
+hw: 0.5,
+r: 0.11,
+scale: 1,
+seed: i * 0.31,
+a: 1,
+side: used.side,
+crop: used.at,
+flip: 1,
+ch: i,
+card: 0,
+x: 0,
+mag: 1,
+turn: 0,
+hot: 2.4,
+dim: 1.3,
+edge: 1.15,
+dark: 0.8,
+gone,
+flash: 0,
+sheen: 0.35,
+col: used.col,
+dust: { key: "used" + i, used, big: 0, ch: i, pos, rm, scale: 1, gone, a: 1.2, wind: [-0.24, 0.5, -0.26], col: used.col },
+};
+}
+function trumpUsedScene(list, view, clock) {
+const n = list.length,
+fl = 0.05 * Math.sin(clock * 0.8),
+cam = trumpEye([-0.5 + fl, 0.24 + 0.4 * fl, -4.6], [0, 0, 0], (view.cardH * 4.63) / 1.4, view.cardY, 4.6, 0.004),
+sheets = list.map((u, i) =>
+trumpUsedSheet(u, i, [n > 1 ? (i ? 0.57 : -0.57) : 0, 0, n > 1 ? 0.1 : 0], n > 1 ? (i ? 0.24 : -0.24) : 0.1, clock - 0.2 * i)
+);
+return { cam, hit: 0, page: 0, glow: { x: 0, y: 0.03, r: 0.5, k: 0.34 }, sheets, dust: sheets.map(q => q.dust), marks: [], big: null };
+}
+function trumpSmall(scene) {
+scene.page = 1;
+scene.sheets.forEach(q => {
+q.dark = 0.36;
+q.edge *= 1.5;
+q.hot *= 1.35;
+q.dim *= 1.15;
+q.sheen += 0.5;
+q.fine = 1;
+});
+return scene;
+}
+const TRUMP_GL = (() => {
+const head = ["#version 300 es", "precision highp float;"],
+eye = [
+"uniform vec3 uEye;uniform mat3 uM;uniform float uF,uCy;uniform vec2 uR;",
+"vec4 clip(vec3 w){vec3 c=(w-uEye)*uM;return vec4(c.x*uF*2./uR.x,(1.-2.*uCy)*c.z-c.y*uF*2./uR.y,c.z*.5-.01,c.z);}",
+],
+colour = [
+"uniform vec3 uA,uB,uC,uW;",
+"float ss(float a,float b,float x){return smoothstep(a,b,x);}",
+"vec3 tone(vec3 c){return 1.-exp(c*-1.44);}",
+],
+body = [
+"uniform vec3 uCalm;",
+"vec3 flesh(sampler2D t,vec2 uv,float m,float h,float d,float soft){",
+" float l=min(texture(t,uv,soft).r*1.26+texture(t,uv,3.4).r*.16,1.35);",
+" float q=ss(.05,.47,l),w=ss(.55,1.03,l)*.55;",
+" return uCalm*(l*(.67+.155*l)*d*(1.-m))+(mix(uB*.85,uA,q)*(1.-w)+uW*w)*(l*(1.3+.37*l)*h*m);}",
+"float inside(vec2 uv){vec2 a=step(abs(uv-.5),vec2(.5));return a.x*a.y;}",
+],
+join = (...a) => head.concat(...a).join("\n");
+return {
+glass: [
+join(eye, [
+"in vec2 a;uniform vec3 uPos;uniform mat3 uRm;uniform float uHw,uHh,uSg,uTh,uScale,uSide,uX,uMag,uTurn,uFlip;uniform vec3 uCrop;out vec3 L;out vec3 V;out vec2 B;",
+"void main(){vec3 l=uSide==0.?vec3(a.x*uHw,a.y*uHh,-uSg*uTh*.5):vec3(uSide*uHw,a.y*uHh,a.x*uTh*.5);L=l;",
+" B=vec2(uCrop.x+(uX+l.x*uMag+uTurn)*uFlip*uCrop.z,uCrop.y-l.y*uCrop.z)/vec2(600.,1229.);",
+" vec3 w=uPos+uRm*(l*uScale);V=(w-uEye)*uRm;gl_Position=clip(w);}",
+]),
+join(colour, body, [
+"in vec3 L;in vec3 V;in vec2 B;out vec4 o;uniform sampler2D uL,uN,uM0;uniform vec4 uCh;",
+"uniform float uHw,uHh,uRad,uTh,uSide,uScale,uX,uCard,uSeed,uHot,uDim,uEdge,uDark,uAl,uGone,uFlash,uLook,uSheen,uSoft;uniform vec2 uLd;",
+"float sd(vec2 p,vec2 h,float q){vec2 d=abs(p)-h+q;return length(max(d,0.))+min(max(d.x,d.y),0.)-q;}",
+"float D(vec2 p){float d=sd(p,vec2(uHw,uHh),uRad);return uCard>.5?max(d,sd(p+vec2(uX,0.),vec2(.5,.7),.11)):d;}",
+"float bell(float x){x=x*x;return 1./(1.+x*(1.+x*.7));}",
+"void main(){",
+" float K=uGone*1.5-.18;",
+" if(uSide!=0.){float x=abs(L.z)/(uTh*.5),f=.45+.55*bell((L.y-.25)/.55),k=uGone>0.?ss(0.,.03,(uHh-L.y)/(2.*uHh)-K):1.;",
+"  vec3 c=(mix(uB,uA,.35)*(.10+.16*x*x)*f+mix(uA,uW,.55)*ss(.86,1.,x)*.5*f)*uEdge+uA*uFlash*.6;k*=step(abs(L.y),uHh-(uCard>.5&&abs(uX+uSide*uHw)>.49?.11:uRad));",
+"  o=vec4(tone(c)*uAl*k,.55*uAl*k);return;}",
+" vec2 q=L.xy,st=V.xy/abs(V.z)*uTh;float dl=length(st);if(dl>.10)st*=.10/dl;",
+" float d=D(q),d2=D(q+st),px=fwidth(d)*.8+1e-5,i1=ss(px,-px,d),i2=ss(px,-px,d2);if(i1+i2<.004){o=vec4(0.);return;}",
+" vec2 g=normalize(q/vec2(uHw,uHh)*vec2(uHh,uHw)*vec2(.55,1.)+1e-4);float ax=dot(g,uLd),LG=.13+.95*max(0.,ax)*max(0.,ax)*(.55+.45*q.y/uHh)+.34*max(0.,-ax)*max(0.,-ax)+.9*uFlash;",
+" float kp=1.,ed=0.;if(uGone>0.){float gn=fract(sin(dot(floor(q*430.),vec2(12.9898,78.233)))*43758.5453);",
+"  float e=texture(uN,q*.72+vec2(.5+uSeed,.5)).r*.10+(uHh-q.y)/(2.*uHh)*.72+(q.x+uHw)/(2.*uHw)*.28-K;",
+"  kp=ss(0.,.17,e-(gn-.15)*.13);ed=bell((e-.03)/.05)*min(1.,uGone*4.)*step(.80,gn)*1.5;}",
+" float w=max(.0017,px*.9),hair=bell((d+.0016)/w)*i1*(.0017/w),hair2=bell((d+.0125)/w)*i1*(.0016/w),back=bell((d2+.0016)/w)*i2*(.0017/w);",
+" float bev=ss(-.05*min(1.,uHw/.2),0.,d)*i1,wall=i2*(1.-i1)+i1*(1.-i2);",
+" vec3 E=mix(uB,uA,.45)*(back*(.26+.46*LG)+wall*(.05+.17*LG))*uEdge;",
+" float u=q.x/uHw,m=dot(uCh,texture(uM0,B));vec2 b=B;b.x-=.0045*u*u*u*u*u;",
+" E+=flesh(uL,b,min(1.,m),uHot,uDim,uSoft)*(i1*inside(b));",
+" float sx=q.x+uX*uCard,s1=sx*.8+q.y*.5-.20-uLook,s2=sx*.8+q.y*.5+.24-uLook;",
+" E+=mix(uB,vec3(1.),.35)*((.022+.05*bell(s1/.16)+.03*bell(s2/.03))*(1.+uSheen*3.)*i1*.55)+mix(uB,uA,.5)*(bev*bev*(.03+.28*LG)*uEdge*.8);",
+" E+=mix(uA,uW,.55)*((hair*(.16+1.25*LG)+hair2*LG*.22)*uEdge);",
+" E=E*kp+mix(uA,uW,.35)*(ed*i1*.60)+mix(uB,uA,.7)*(uFlash*i1*(.05+.25*bev));",
+" float al=1.-(1.-i1*uDark)*(1.-wall*.35);o=vec4(tone(E)*uAl,al*uAl*kp);}",
+]),
+],
+mark: [
+join(eye, [
+"in vec2 a;uniform vec3 uPos;uniform mat3 uRm;uniform float uScale,uFlip,uPart;out vec2 q;",
+"void main(){vec2 p=vec2(-.40,.61)+a*vec2(.10,.05);q=(p*vec2(1.,-1.)/1.)+vec2(.5,.7);q.y/=1.4;if(uPart>.5)p=-p;p.x*=uFlip;",
+" gl_Position=clip(uPos+uRm*vec3(p*uScale,0.));}",
+]),
+join(["in vec2 q;out vec4 o;uniform sampler2D uT;uniform float uAl;void main(){float t=texture(uT,q).r*.85*uAl;o=vec4(vec3(t),t);}"]),
+],
+big: [
+join(eye, [
+"in vec2 a;uniform vec3 uPos,uCrop;uniform float uScale;out vec2 q;out vec2 B;",
+"void main(){q=a*vec2(.80,1.30);B=vec2(uCrop.x+q.x*uCrop.z,uCrop.y-q.y*uCrop.z)/vec2(600.,1229.);gl_Position=clip(uPos+vec3(q*uScale,0.));}",
+]),
+join(colour, body, [
+"in vec2 q;in vec2 B;out vec4 o;uniform sampler2D uL0,uL1,uM0,uM1;uniform vec4 uCh,uCh1;uniform float uMix,uSame,uAl;",
+"void main(){float k=inside(B)*ss(-.78,-.34,q.y)*uAl;if(k<.004){o=vec4(0.);return;}",
+" float a=dot(uCh,texture(uM0,B)),b=dot(uCh1,texture(uM1,B));vec3 I;",
+" if(uSame>.5)I=flesh(uL0,B,min(1.,mix(a,b,uMix)),1.45,1.,0.);",
+" else I=flesh(uL0,B,min(1.,a),1.45,1.,0.)*(1.-uMix)+flesh(uL1,B,min(1.,b),1.45,1.,0.)*uMix;",
+" o=vec4(tone(I*k),0.);}",
+]),
+],
+room: [
+join(["in vec2 a;void main(){gl_Position=vec4(a,0.,1.);}"]),
+join(colour, [
+"out vec4 o;uniform vec2 uR;uniform vec4 uGl;uniform float uCy,uPage;float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}",
+"void main(){vec2 p=(gl_FragCoord.xy-.5*uR)/uR.y,v=(p-vec2(uGl.x,uGl.y+.5-uCy))*vec2(1.12,.74)/uGl.z;float a=dot(v,v),g=exp(-a*2.6);",
+" vec3 c=uC*(.07*exp(-dot(p,p)*4.))+mix(uB,uA,.12)*(g*g*uGl.w*.30)+mix(uC,uB,.35)*(exp(-a*.9)*uGl.w*.16);",
+" o=vec4(tone(c)*(1.-uPage)+(h1(gl_FragCoord.xy)-.5)/255.*1.6*(1.-uPage),1.-uPage);}",
+]),
+],
+dust: [
+join(eye, [
+"in vec4 p0;in vec4 p1;uniform vec3 uPos;uniform mat3 uRm;uniform float uScale,uGone,uFo,uAp,uAmp,uAir,uTime,uK;uniform vec3 uWind;out float I;out float sg;",
+"void none(){gl_Position=vec4(9.,9.,9.,1.);gl_PointSize=1.;I=0.;sg=1.;}",
+"void main(){vec3 l;float al,v=p1.x,r2=p1.y,r3=p1.z;",
+" if(uAir<.5){float u=(uGone*1.5-.18-p0.z)/.62;if(u<=0.||u>=1.){none();return;}float s=pow(u,1.1);",
+"  l=vec3(p0.x+uWind.x*s*(.35+.9*v)+sin(p0.y*7.+u*5.+v*2.2)*.075*s,p0.y+uWind.y*s*(.3+.9*r2)+cos(p0.x*8.+u*4.+v*2.)*.075*s,(v-.5)*.02+uWind.z*s*(r3*1.3-.3));",
+"  al=pow(1.-u,1.4)*(.12+.9*pow(r3,2.5))*p0.w*smoothstep(0.,.04,u);}",
+" else{l=p0.xyz+.05*vec3(sin(uTime*.35+v*40.),cos(uTime*.3+r2*40.),sin(uTime*.25+r3*40.));al=p0.w;}",
+" vec3 w=uPos+uRm*(l*uScale);vec3 c=(w-uEye)*uM;if(c.z<.06){none();return;}",
+" float s=length(vec2(p1.w*uScale*uF/c.z,abs(1./uFo-1./c.z)*uAp*uF*.8+.93*uK));sg=s;gl_PointSize=ceil(s*5.)+1.;",
+" I=al*uAmp*min(1.,2.7*uK*uK/(s*s/.86));gl_Position=clip(w);}",
+]),
+join(colour, [
+"in float I;in float sg;out vec4 o;void main(){vec2 p=(gl_PointCoord-.5)*(ceil(sg*5.)+1.);o=vec4(tone(mix(uA,uW,.35)*(exp(-dot(p,p)/(1.28*sg*sg))*I)),0.);}",
+]),
+],
+};
+})();
+const trumpHex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+function trumpColours(on) {
+const c = getComputedStyle(on),
+[a, b, d] = ["--trump-a", "--trump-b", "--trump-c"].map(k => trumpHex(c.getPropertyValue(k).trim()));
+return { a, b, c: d, w: a.map(v => 0.42 + 0.58 * v) };
+}
+const trumpPictures = {};
+const trumpPicture = src =>
+(trumpPictures[src] =
+trumpPictures[src] ||
+new Promise(done => {
+const im = new Image();
+im.crossOrigin = "anonymous"; // the dots of the picture are read, so it must be allowed also on a test address
+im.onload = () =>
+im.decode
+? im.decode().then(
+() => done(im),
+() => done(im)
+)
+: done(im);
+im.onerror = () => {
+delete trumpPictures[src];
+done(null);
+};
+im.src = src;
+}));
+const TRUMP_LINES = ["front", "back"].map(v => "pictures/body/lines-" + v + ".webp"),
+TRUMP_GRAIN_LINES = "pictures/body/lines-grains.webp", // both bodies side by side and small: where the grains of dust begin
+TRUMP_MASK = [300, 614];
+const trumpBody = { muscle: {}, small: null, lines: null };
+async function loadTrumpBody(masks) {
+const [w, h] = TRUMP_MASK,
+B = trumpBody,
+all = await Promise.all(TRUMP_LINES.concat(TRUMP_GRAIN_LINES).map(trumpPicture)),
+need = {};
+if (all.some(im => !im)) throw new Error("no body");
+B.lines = all.slice(0, 2);
+masks.forEach(q => q && q.m.forEach(([m]) => B.muscle[q.side + m] || (need[q.side + m] = bodyMaskSrc(q.side ? "back" : "front", m))));
+const names = Object.keys(need),
+ims = await Promise.all(names.map(k => trumpPicture(need[k])));
+let x = null;
+const read = (im, sx, iw, ih, cw, ch, from) => {
+x = x || document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+x.canvas.width = cw;
+x.canvas.height = ch;
+x.drawImage(im, sx, 0, iw, ih, 0, 0, cw, ch);
+const d = x.getImageData(0, 0, cw, ch).data,
+out = new Uint8Array(cw * ch);
+for (let i = 0; i < out.length; i++) out[i] = d[i * 4 + from];
+return out;
+};
+for (let i = 0; i < names.length; i++) {
+if (!ims[i]) continue;
+B.muscle[names[i]] = read(ims[i], 0, ims[i].width, ims[i].height, w, h, 3);
+if (i % 3 === 2) await trumpBreath();
+}
+if (!B.small) {
+const one = side => read(all[2], 600 * side, 600, 1229, 600, 1229, 0),
+front = one(0);
+await trumpBreath();
+B.small = [front, one(1)];
+}
+return B;
+}
+const trumpBreath = () => new Promise(go => (document.hidden ? setTimeout(go, 20) : requestAnimationFrame(() => setTimeout(go, 0))));
+function trumpMask(body, q) {
+const out = new Uint8Array(TRUMP_MASK[0] * TRUMP_MASK[1]);
+if (q)
+q.m.forEach(([m, k]) => {
+const a = body.muscle[q.side + m];
+if (a) for (let i = 0; i < out.length; i++) if (a[i]) out[i] = 255 - ((255 - out[i]) * (255 - a[i] * k)) / 255;
+});
+return out;
+}
+function trumpRandom(seed) {
+let a = seed * 7919 + 17;
+return () => {
+a = (a + 0x6d2b79f5) | 0;
+let t = Math.imul(a ^ (a >>> 15), 1 | a);
+t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+}
+function trumpGrains(lines, mask, at, seed, count, half) {
+const big = half === 0.6,
+rnd = trumpRandom(seed + (big ? 50 : 1)),
+hw = half || TRUMP_HALF,
+hh = big ? 0.95 : 0.7,
+out = new Float32Array(count * 8),
+[mw] = TRUMP_MASK;
+let n = 0,
+tries = count * 40;
+while (n < count && tries-- > 0) {
+const x = (rnd() * 2 - 1) * hw,
+y = (rnd() * 2 - 1) * hh,
+bx = (at[0] + x * at[2]) | 0,
+by = (at[1] - y * at[2]) | 0,
+inside = bx >= 0 && bx < 600 && by >= 0 && by < 1229,
+l = inside ? lines[by * 600 + bx] / 200 : 0,
+m = inside && mask ? mask[Math.min(TRUMP_MASK[1] - 1, by >> 1) * mw + (bx >> 1)] / 255 : 0,
+rim = Math.max(0, 1 - Math.min(hw - Math.abs(x), hh - Math.abs(y)) / 0.008),
+much = big ? l * m : l * m * 1.3 + l * 0.12 + rim * 0.3 + 0.045;
+if (rnd() > much) continue;
+const o = n++ * 8;
+out[o] = x + (rnd() - 0.5) / 600;
+out[o + 1] = y + (rnd() - 0.5) / 600;
+out[o + 2] = ((hh - y) / (2 * hh)) * 0.72 + ((x + hw) / (2 * hw)) * 0.28 + rnd() * 0.09;
+out[o + 3] = big ? 0.9 : Math.min(1.1, much * 1.2 + 0.1);
+out[o + 4] = rnd();
+out[o + 5] = rnd();
+out[o + 6] = rnd();
+out[o + 7] = (0.0007 + rnd() * 0.001) * (rnd() > 0.96 ? 1.9 : 1) * (big ? 1.2 : 1);
+}
+return out.subarray(0, n * 8);
+}
+function trumpMarkPicture(minutes) {
+const cv = document.createElement("canvas"),
+x = cv.getContext("2d");
+cv.width = 500;
+cv.height = 700;
+x.fillStyle = "#000";
+x.fillRect(0, 0, 500, 700);
+x.fillStyle = "#fff";
+x.font = "500 34px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+x.textBaseline = "middle";
+x.fillText(minutes, 37, 48);
+return cv;
+}
+function trumpGlassPainter(cv, body) {
+const gl = cv.getContext("webgl2", {
+alpha: true,
+premultipliedAlpha: true,
+antialias: false,
+depth: false,
+stencil: false,
+powerPreference: "high-performance",
+});
+if (!gl) return null;
+const P = {};
+let col = null,
+broken = false;
+for (const name of Object.keys(TRUMP_GL)) {
+const p = gl.createProgram();
+TRUMP_GL[name].forEach((text, i) => {
+const s = gl.createShader(i ? gl.FRAGMENT_SHADER : gl.VERTEX_SHADER);
+gl.shaderSource(s, text);
+gl.compileShader(s);
+gl.attachShader(p, s);
+});
+gl.bindAttribLocation(p, 0, name === "dust" ? "p0" : "a");
+if (name === "dust") gl.bindAttribLocation(p, 1, "p1");
+gl.linkProgram(p);
+P[name] = { p, u: {} };
+}
+let now = null;
+const use = name => {
+now = P[name];
+gl.useProgram(now.p);
+},
+at = k => (k in now.u ? now.u[k] : (now.u[k] = gl.getUniformLocation(now.p, k))),
+f1 = (k, v) => gl.uniform1f(at(k), v),
+f2 = (k, a, b) => gl.uniform2f(at(k), a, b),
+v3 = (k, v) => gl.uniform3f(at(k), v[0], v[1], v[2]),
+i1 = (k, v) => gl.uniform1i(at(k), v),
+pick = (k, ch, much) => gl.uniform4f(at(k), ...[0, 1, 2, 3].map(c => (c === ch % 4 ? much : 0)));
+const wide = gl.getExtension("EXT_texture_filter_anisotropic"),
+texture = (unit, wrap, set, small) => {
+const t = gl.createTexture();
+gl.activeTexture(gl.TEXTURE0 + unit);
+gl.bindTexture(gl.TEXTURE_2D, t);
+gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+set();
+if (small) gl.generateMipmap(gl.TEXTURE_2D);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, small ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap);
+gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, wrap);
+if (small && wide) gl.texParameterf(gl.TEXTURE_2D, wide.TEXTURE_MAX_ANISOTROPY_EXT, 4);
+return t;
+},
+[mw, mh] = TRUMP_MASK,
+maskTex = [],
+maskKey = [],
+masks = [];
+const setMasks = c => {
+for (let n = 0; n < 4; n++) {
+const key = JSON.stringify([0, 1, 2, 3].map(k => c.masks[n * 4 + k] || 0));
+if (maskKey[n] === key) continue;
+maskKey[n] = key;
+const d = new Uint8Array(mw * mh * 4);
+for (let k = 0; k < 4; k++) {
+const m = (masks[n * 4 + k] = trumpMask(body, c.masks[n * 4 + k]));
+if (c.masks[n * 4 + k]) for (let i = 0; i < m.length; i++) d[i * 4 + k] = m[i];
+}
+if (maskTex[n]) gl.deleteTexture(maskTex[n]);
+maskTex[n] = texture(2 + n, gl.CLAMP_TO_EDGE, () =>
+gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, mw, mh, 0, gl.RGBA, gl.UNSIGNED_BYTE, d)
+);
+}
+};
+let markTex = null,
+marked = 0;
+const mark = minutes => {
+if (marked === minutes) return;
+marked = minutes;
+if (markTex) gl.deleteTexture(markTex);
+markTex = texture(
+7,
+gl.CLAMP_TO_EDGE,
+() => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, trumpMarkPicture(minutes)),
+true
+);
+};
+const buffer = (data, parts) => {
+const v = gl.createVertexArray(),
+b = gl.createBuffer(),
+all = parts.reduce((a, n) => a + n, 0);
+gl.bindVertexArray(v);
+gl.bindBuffer(gl.ARRAY_BUFFER, b);
+gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+parts.reduce((o, n, i) => {
+gl.enableVertexAttribArray(i);
+gl.vertexAttribPointer(i, n, gl.FLOAT, false, all * 4, o * 4);
+return o + n;
+}, 0);
+return { v, n: data.length / all };
+};
+let who = null,
+soon = [];
+const quad = buffer(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), [2]),
+grains = {},
+grainsOf = d => {
+const e = d.used || who.ex[d.ch],
+k = (d.used ? JSON.stringify([e.side, e.m]) : e.id + d.ch) + (d.big ? " big" : "");
+return (grains[k] =
+grains[k] ||
+buffer(
+trumpGrains(body.small[e.side], masks[d.ch], e.at, d.ch, d.big ? 3500 : d.used ? 8000 : 6000, d.big ? 0.6 : d.used ? 0.5 : 0),
+[4, 4]
+));
+},
+rnd = trumpRandom(5),
+airData = new Float32Array(90 * 8);
+for (let i = 0; i < 90; i++)
+airData.set([rnd() * 3 - 1.5, rnd() * 3.2 - 1.6, rnd() * 4 - 1.3, Math.pow(rnd(), 3) * 0.9, rnd(), rnd(), rnd(), 0.0011], i * 8);
+const air = buffer(airData, [4, 4]);
+gl.enable(gl.BLEND);
+gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+const cast = (c, minutes) => {
+who = c;
+setMasks(c);
+mark(minutes);
+soon = c.ex.flatMap((e, i) => (e.n ? [] : [() => grainsOf({ ch: i, big: 0 }), () => grainsOf({ ch: i, big: 1 })]));
+};
+const eye = c => {
+v3("uEye", c.eye);
+gl.uniformMatrix3fv(at("uM"), false, [...c.r, -c.u[0], -c.u[1], -c.u[2], ...c.f]);
+f1("uF", c.F);
+f1("uCy", c.cy);
+f2("uR", cv.width, cv.height);
+};
+const colours = c => {
+v3("uA", c.a);
+v3("uB", c.b);
+v3("uC", c.c);
+v3("uW", c.w);
+};
+const flesh = c => {
+colours(c);
+v3(
+"uCalm",
+c.c.map((v, i) => 0.3 * v + 0.7 * 0.95 * (0.65 * c.w[i] + 0.35 * [0.86, 0.88, 0.96][i]))
+);
+};
+const strip = () => gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+function paint(S, clock) {
+const C = S.cam,
+W = cv.width,
+K = W / 886,
+soft = z => Math.abs(1 / C.focus - 1 / Math.max(z, 0.08)) * C.ap * C.F;
+gl.viewport(0, 0, W, cv.height);
+gl.clearColor(0, 0, 0, 0);
+gl.clear(gl.COLOR_BUFFER_BIT);
+gl.bindVertexArray(quad.v);
+if (S.page < 1) {
+use("room");
+colours(col);
+f2("uR", W, cv.height);
+f1("uCy", C.cy);
+f1("uPage", S.page);
+gl.uniform4f(at("uGl"), S.glow.x, S.glow.y, S.glow.r, S.glow.k);
+strip();
+}
+if (S.big) {
+const b = S.big;
+use("big");
+eye(C);
+flesh(col);
+i1("uL0", b.sides[0]);
+i1("uL1", b.sides[1]);
+i1("uM0", 2 + (b.ch[0] >> 2));
+i1("uM1", 2 + (b.ch[1] >> 2));
+pick("uCh", b.ch[0], b.lit[0]);
+pick("uCh1", b.ch[1], b.lit[1]);
+v3("uPos", b.pos);
+f1("uScale", b.scale);
+v3("uCrop", b.crop);
+f1("uSame", b.sides[0] === b.sides[1] ? 1 : 0);
+f1("uMix", b.mix);
+f1("uAl", b.a);
+strip();
+}
+const dustOf = (d, base) => {
+const g = base || grainsOf(d);
+gl.bindVertexArray(g.v);
+use("dust");
+eye(C);
+colours(d.col || col);
+v3("uPos", d.pos);
+gl.uniformMatrix3fv(at("uRm"), false, d.rm);
+f1("uScale", d.scale);
+f1("uGone", d.gone);
+f1("uFo", C.focus);
+f1("uAp", C.ap);
+f1("uAmp", d.a);
+f1("uAir", base ? 1 : 0);
+f1("uTime", clock);
+f1("uK", K);
+v3("uWind", d.wind);
+gl.drawArrays(gl.POINTS, 0, g.n);
+};
+S.dust.forEach(d => d.big && dustOf(d));
+S.sheets.forEach(q => {
+if (q.a < 0.004) return;
+gl.bindVertexArray(quad.v);
+use("glass");
+eye(C);
+flesh(q.col || col);
+i1("uL", q.side);
+i1("uM0", 2 + (q.ch >> 2));
+i1("uN", 6);
+pick("uCh", q.ch, 1);
+const R = q.rm,
+v = trumpSub(q.pos, C.eye),
+toward = v[0] * R[6] + v[1] * R[7] + v[2] * R[8],
+lx = v[0] * R[0] + v[1] * R[1] + v[2] * R[2],
+la = 2.1 + 0.25 * Math.sin(clock * 0.7) + R[6] * 0.9;
+v3("uPos", q.pos);
+gl.uniformMatrix3fv(at("uRm"), false, R);
+f1("uHw", q.hw);
+f1("uHh", 0.7);
+f1("uRad", q.r);
+f1("uTh", 0.05);
+f1("uScale", q.scale);
+f1("uSg", toward > 0 ? 1 : -1);
+f1("uSoft", q.fine ? 0 : Math.min(3, Math.log2(1 + 1.4 * soft(trumpDepth(C, q.pos)))));
+f1("uX", q.x);
+f1("uCard", q.card);
+f1("uSeed", q.seed);
+f1("uHot", q.hot);
+f1("uDim", q.dim);
+f1("uEdge", q.edge);
+f1("uDark", q.dark);
+f1("uAl", q.a);
+f1("uGone", q.gone);
+f2("uLd", Math.cos(la), Math.sin(la));
+f1("uFlash", q.flash);
+f1("uMag", q.mag);
+f1("uTurn", q.turn);
+f1("uFlip", q.flip);
+f1("uLook", R[6] * 1.1 + R[7] * 0.7);
+f1("uSheen", q.sheen);
+v3("uCrop", q.crop);
+f1("uSide", lx > 0 ? -1 : 1);
+strip();
+f1("uSide", 0);
+strip();
+const d = S.dust.find(d => !d.big && d.key === q.key);
+if (d) dustOf(d);
+});
+S.marks.forEach(m => {
+gl.bindVertexArray(quad.v);
+use("mark");
+eye(C);
+i1("uT", 7);
+v3("uPos", m.pos);
+gl.uniformMatrix3fv(at("uRm"), false, m.rm);
+f1("uScale", m.scale);
+f1("uFlip", m.flip);
+f1("uPart", m.part);
+f1("uAl", m.a);
+strip();
+});
+if (S.page < 1)
+dustOf({ pos: [0, 0, 0], rm: [1, 0, 0, 0, 1, 0, 0, 0, 1], scale: 1, gone: 0, a: 0.5 * (1 - S.page), wind: [0, 0, 0] }, air);
+}
+return {
+canvas: cv,
+paint,
+cast,
+colours: c => (col = c),
+jobs: [
+() => texture(6, gl.REPEAT, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, trumpClouds())),
+...[0, 1].map(
+i => () => texture(i, gl.CLAMP_TO_EDGE, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, body.lines[i]), true)
+),
+() => {
+broken = Object.keys(P).some(name => !gl.getProgramParameter(P[name].p, gl.LINK_STATUS));
+},
+],
+more: () => (soon.length ? soon.shift()() || true : false),
+works: () => !broken && !gl.isContextLost(),
+size: (w, h) => {
+if (cv.width === w && cv.height === h) return;
+cv.width = w;
+cv.height = h;
+},
+end: () => {
+const x = gl.getExtension("WEBGL_lose_context");
+if (x) x.loseContext();
+},
+};
+}
+function trumpClouds() {
+const n = 256,
+rnd = trumpRandom(3),
+out = new Uint8Array(n * n),
+sum = new Float32Array(n * n);
+[
+[8, 0.5],
+[16, 0.28],
+[32, 0.15],
+[64, 0.07],
+].forEach(([k, amp]) => {
+const g = Array.from({ length: k * k }, rnd);
+for (let y = 0; y < n; y++)
+for (let x = 0; x < n; x++) {
+const u = (x / n) * k,
+v = (y / n) * k,
+i = u | 0,
+j = v | 0,
+a = trumpStep01(0, 1, u - i),
+b = trumpStep01(0, 1, v - j),
+q = (p, r) => g[(r % k) * k + (p % k)];
+sum[y * n + x] += amp * ((q(i, j) * (1 - a) + q(i + 1, j) * a) * (1 - b) + (q(i, j + 1) * (1 - a) + q(i + 1, j + 1) * a) * b);
+}
+});
+for (let i = 0; i < out.length; i++) out[i] = Math.max(0, Math.min(255, (sum[i] - 0.2) * 425));
+return out;
+}
+function trumpFlatPainter(cv, body) {
+const x = cv.getContext("2d"),
+[mw, mh] = TRUMP_MASK,
+rgb = (c, k) => "rgba(" + c.map(v => Math.round(Math.min(1, v) * 255)).join() + "," + k.toFixed(3) + ")",
+mix = (a, b, k) => a.map((v, i) => v * (1 - k) + b[i] * k),
+pics = {},
+grains = {},
+lineData = {};
+let who = null,
+col = null,
+masks = [],
+number = 30;
+function tinted(key, side, box, w, h, lit, c, hot, dim) {
+if (pics[key]) return pics[key];
+const out = document.createElement("canvas"),
+src = lineData.x || (lineData.x = document.createElement("canvas").getContext("2d", { willReadFrequently: true })),
+calm = mix(c.c, mix(c.w, [0.86, 0.88, 0.96], 0.35), 0.7);
+src.canvas.width = out.width = w;
+src.canvas.height = out.height = h;
+const im = body.lines[side],
+kx = im.width / 600,
+ky = im.height / 1229;
+src.drawImage(im, box[0] * kx, box[1] * ky, box[2] * kx, box[3] * ky, 0, 0, w, h);
+const d = src.getImageData(0, 0, w, h),
+p = d.data;
+for (let y = 0, o = 0; y < h; y++)
+for (let i = 0; i < w; i++, o += 4) {
+const bx = ((box[0] + (box[2] * i) / w) * mw) / 600,
+by = ((box[1] + (box[3] * y) / h) * mh) / 1229,
+at = (by | 0) * mw + (bx | 0),
+inside = bx >= 0 && bx < mw && by >= 0 && by < mh;
+let m = 0;
+if (inside && lit >= 0 && masks[lit]) m = masks[lit][at] / 255;
+const l = inside ? Math.pow(Math.min(1.35, (p[o] / 255) * 1.28), 0.8) * 1.1 : 0,
+soft = (0.1 * l + 0.62 * Math.pow(l, 1.5)) * dim * (1 - m),
+s = trumpStep01(0.08, 0.58, l),
+v = trumpStep01(0.62, 1.08, l) * 0.55,
+strong = (l * 0.3 + 1.15 * Math.pow(l, 1.6)) * hot * m;
+for (let n = 0; n < 3; n++) {
+const light = calm[n] * soft + ((c.b[n] * 0.85 * (1 - s) + c.a[n] * s) * (1 - v) + v * c.w[n]) * strong;
+p[o + n] = 255 * (1 - Math.exp(-light * 1.38));
+}
+const top = Math.max(p[o], p[o + 1], p[o + 2], 1);
+for (let n = 0; n < 3; n++) p[o + n] *= 255 / top;
+p[o + 3] = top;
+}
+out.getContext("2d").putImageData(d, 0, 0);
+return (pics[key] = out);
+}
+const blade = i => {
+const e = who.ex[i],
+s = e.at[2];
+return tinted(
+"b" + e.id + i,
+e.side,
+[e.at[0] - TRUMP_HALF * s, e.at[1] - 0.7 * s, 2 * TRUMP_HALF * s, 1.4 * s],
+336,
+868,
+i,
+col,
+2.5,
+1.35
+);
+};
+const face = (key, side, at, lit, c) =>
+tinted(key + "s" + side, side, [at[0] - 0.5 * at[2], at[1] - 0.7 * at[2], at[2], 1.4 * at[2]], 620, 868, lit, c, 2.1, 1.5);
+const whole = (side, lit) => tinted("w" + side + "," + lit, side, [0, 0, 600, 1229], 900, 1844, lit, col, 1.45, 1);
+function outline(s) {
+const pts = [],
+corner = (cx, cy, r, from) => {
+for (let i = 0; i <= 6; i++) {
+const a = ((from + i / 6) * Math.PI) / 2;
+pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+}
+},
+l = s.card && s.x - s.hw < -0.49 ? 0.11 : s.r,
+r = s.card && s.x + s.hw > 0.49 ? 0.11 : s.r;
+corner(s.hw - r, 0.7 - r, r, 0);
+corner(-s.hw + l, 0.7 - l, l, 1);
+corner(-s.hw + l, -0.7 + l, l, 2);
+corner(s.hw - r, -0.7 + r, r, 3);
+if (!s.gone) return pts;
+const K = s.gone * 1.5 - 0.1,
+e = p => ((0.7 - p[1]) / 1.4) * 0.72 + ((p[0] + s.hw) / (2 * s.hw)) * 0.28 - K,
+out = [];
+pts.forEach((p, i) => {
+const n = pts[(i + 1) % pts.length],
+a = e(p),
+b = e(n);
+if (a > 0) out.push(p);
+if (a > 0 !== b > 0) out.push([p[0] + ((n[0] - p[0]) * a) / (a - b), p[1] + ((n[1] - p[1]) * a) / (a - b), a > 0]);
+});
+return out;
+}
+const trace = (pts, cut) => {
+const n = pts.length,
+from = cut >= 0 ? cut + 1 : 0;
+x.beginPath();
+for (let i = 0; i < n; i++) {
+const p = pts[(from + i) % n];
+x[i ? "lineTo" : "moveTo"](p[0], p[1]);
+}
+if (!(cut >= 0)) x.closePath();
+};
+function paint(S, clock) {
+const C = S.cam,
+W = cv.width,
+H = cv.height,
+see = p => trumpOnScreen(C, W, H, p),
+k = W / 390;
+x.setTransform(1, 0, 0, 1, 0, 0);
+x.globalCompositeOperation = "source-over";
+x.globalAlpha = 1;
+x.clearRect(0, 0, W, H);
+x.imageSmoothingQuality = S.sheets[0] && S.sheets[0].fine ? "high" : "low";
+if (S.page < 1) {
+const gx = W / 2 + S.glow.x * H,
+gy = H * (C.cy - S.glow.y),
+g = x.createRadialGradient(gx, gy, 0, gx, gy, S.glow.r * H * 1.25);
+g.addColorStop(0, rgb(mix(col.c, col.b, 0.35), 0.3 + 0.5 * S.glow.k * 0.5));
+g.addColorStop(0.5, rgb(mix(col.c, col.b, 0.2), 0.2));
+g.addColorStop(1, rgb(col.c, 0));
+x.globalAlpha = 1 - S.page;
+x.fillStyle = "#000";
+x.fillRect(0, 0, W, H);
+x.fillStyle = g;
+x.fillRect(0, 0, W, H);
+}
+x.globalCompositeOperation = "lighter";
+if (S.big) {
+const b = S.big,
+z = trumpDepth(C, b.pos),
+at = see(b.pos),
+s = (C.F * b.scale) / z / b.crop[2],
+put = (im, al) => {
+if (al < 0.004) return;
+x.globalAlpha = Math.min(1, al);
+x.drawImage(im, at[0] - b.crop[0] * s, at[1] - b.crop[1] * s, 600 * s, 1229 * s);
+};
+[0, 1].forEach(n => {
+const a = b.a * (n ? b.mix : 1 - b.mix);
+put(whole(b.sides[n], b.ch[n]), a * b.lit[n]);
+put(whole(b.sides[n], -1), a * (1 - b.lit[n]));
+});
+const low = see([b.pos[0], b.pos[1] - 0.78 * b.scale, b.pos[2]])[1],
+high = see([b.pos[0], b.pos[1] - 0.34 * b.scale, b.pos[2]])[1],
+fade = x.createLinearGradient(0, high, 0, low);
+fade.addColorStop(0, "rgba(0,0,0,0)");
+fade.addColorStop(1, "#000");
+x.globalCompositeOperation = "source-over";
+x.globalAlpha = Math.min(1, b.a);
+x.fillStyle = fade;
+x.fillRect(0, high, W, H - high);
+x.globalCompositeOperation = "lighter";
+}
+S.dust.forEach(d => d.big && dustOf(d, see, C));
+S.sheets.forEach(s => {
+if (s.a < 0.01) return;
+const c0 = s.col || col,
+put = (p, z) => see(trumpApply(s.rm, [p[0], p[1], z]).map((v, i) => s.pos[i] + v * s.scale)),
+pts = outline(s);
+if (pts.length > 2) {
+const toward = trumpDot(trumpSub(s.pos, C.eye), s.rm.slice(6)) > 0 ? -0.025 : 0.025,
+near = pts.map(p => put(p, toward)),
+far = pts.map(p => put(p, -toward)),
+left = put([-s.hw, 0], toward)[0],
+right = put([s.hw, 0], toward)[0],
+light = Math.min(1, 0.5 * s.edge),
+cut = pts.findIndex(p => p[2]);
+x.globalCompositeOperation = "source-over";
+x.globalAlpha = s.a;
+trace(near);
+x.fillStyle = "rgba(0,0,0," + (s.dark * 0.92).toFixed(3) + ")";
+x.fill();
+x.globalCompositeOperation = "lighter";
+trace(far, cut);
+x.lineWidth = 0.8 * k * s.scale;
+x.strokeStyle = rgb(mix(c0.b, c0.a, 0.45), 0.42 * light);
+x.stroke();
+const im = s.col ? face(s.key, s.side, s.crop, s.ch, c0) : s.card ? face("c" + s.ch, s.side, s.crop, s.ch, c0) : blade(s.i),
+wide = Math.abs(right - left);
+if (s.dim > 0 && wide > 1.5 * k) {
+x.save();
+trace(near);
+x.clip();
+const strips = Math.max(1, Math.min(28, Math.ceil(wide / (9 * k)))),
+half = s.card || s.col ? 0.5 : TRUMP_HALF,
+place = u => ((s.flip * (s.x + u * s.mag + s.turn) + half) / (2 * half)) * im.width;
+x.globalAlpha = s.a * (s.fine ? 1 : Math.min(1, 0.35 + 0.33 * s.dim));
+for (let i = 0; i < strips; i++) {
+const u0 = -s.hw + (2 * s.hw * i) / strips,
+u1 = u0 + (2 * s.hw) / strips,
+a = put([u0, 0.7], toward),
+b = put([u1, 0.7], toward),
+e = put([(u0 + u1) / 2, -0.7], toward),
+m = put([(u0 + u1) / 2, 0.7], toward),
+f0 = place(u0),
+f1 = place(u1),
+x0 = Math.min(a[0], b[0]),
+sx = Math.max(0, Math.min(f0, f1)),
+sw = Math.min(im.width - sx, Math.abs(f1 - f0));
+if (sw > 0.2) x.drawImage(im, sx, 0, sw, im.height, x0, m[1], Math.abs(b[0] - a[0]) + 0.6, e[1] - m[1]);
+}
+x.restore();
+}
+trace(near);
+x.globalAlpha = s.a;
+x.fillStyle = rgb(c0.b, 0.035 + 0.3 * s.flash);
+x.fill();
+trace(near, cut);
+x.lineWidth = 3.4 * k * s.scale;
+x.strokeStyle = rgb(mix(c0.b, c0.a, 0.5), 0.2 * light);
+x.stroke();
+x.lineWidth = 1.05 * k * Math.max(0.4, s.scale);
+const tall = x.createLinearGradient(0, Math.min(...near.map(p => p[1])), 0, Math.max(...near.map(p => p[1]))),
+edge = mix(c0.a, c0.w, 0.5);
+tall.addColorStop(0, rgb(edge, light));
+tall.addColorStop(0.55, rgb(edge, 0.45 * light));
+tall.addColorStop(1, rgb(edge, 0.85 * light));
+x.strokeStyle = tall;
+x.stroke();
+}
+const d = S.dust.find(d => !d.big && d.key === s.key);
+if (d) dustOf(d, see, C);
+});
+S.marks.forEach(m => {
+const s = m.part ? -1 : 1,
+at = (px, py) => see(trumpApply(m.rm, [px * m.flip, py, 0]).map((v, i) => m.pos[i] + v * m.scale)),
+a = at(-0.426 * s, 0.604 * s),
+b = at(-0.326 * s, 0.604 * s),
+c = at(-0.426 * s, 0.504 * s);
+x.save();
+x.setTransform((b[0] - a[0]) / 50, (b[1] - a[1]) / 50, (c[0] - a[0]) / 50, (c[1] - a[1]) / 50, a[0], a[1]);
+x.globalAlpha = m.a * 0.85;
+x.fillStyle = "#fff";
+x.font = "500 34px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+x.textBaseline = "middle";
+x.textAlign = "left";
+x.fillText(number, 0, 0);
+x.restore();
+});
+}
+function dustOf(d, see, C) {
+const e = d.used || who.ex[d.ch],
+key = (d.used ? "used" + JSON.stringify(e.m) : e.id + d.ch) + (d.big ? " big" : ""),
+g = (grains[key] =
+grains[key] || trumpGrains(body.small[e.side], masks[d.ch], e.at, d.ch, d.used ? 2600 : 1400, d.big ? 0.6 : d.used ? 0.5 : 0)),
+dot = (cv.width / 390) * 0.95,
+now = d.gone * 1.5 - 0.18,
+c0 = d.col || col;
+x.globalCompositeOperation = "lighter";
+x.fillStyle = rgb(mix(c0.a, c0.w, 0.35), 1);
+for (let o = 0; o < g.length; o += 8) {
+const u = (now - g[o + 2]) / 0.62;
+if (u <= 0 || u >= 1) continue;
+const s = Math.pow(u, 1.1),
+v = g[o + 4],
+r2 = g[o + 5],
+r3 = g[o + 6],
+a = Math.pow(1 - u, 1.4) * (0.2 + 0.9 * r3 * r3) * d.a * Math.min(1, u * 25);
+if (a < 0.03) continue;
+const px = (g[o] + d.wind[0] * s * (0.35 + 0.9 * v) + Math.sin(g[o + 1] * 7 + u * 5 + v * 2.2) * 0.075 * s) * d.scale,
+py = (g[o + 1] + d.wind[1] * s * (0.3 + 0.9 * r2) + Math.cos(g[o] * 8 + u * 4 + v * 2) * 0.075 * s) * d.scale,
+pz = d.wind[2] * s * (r3 * 1.3 - 0.3) * d.scale,
+p = see(trumpApply(d.rm, [px, py, pz]).map((v, i) => d.pos[i] + v));
+x.globalAlpha = Math.min(1, a);
+x.fillRect(p[0], p[1], dot * (0.7 + r3 * 0.7), dot * (0.7 + r3 * 0.7));
+}
+}
+let soon = [];
+return {
+canvas: cv,
+jobs: [],
+works: () => true,
+colours: c => {
+if (JSON.stringify(c) !== JSON.stringify(col)) Object.keys(pics).forEach(k => delete pics[k]);
+col = c;
+},
+more: () => (soon.length ? soon.shift()() || true : false),
+paint,
+cast: (c, minutes) => {
+number = minutes;
+const key = JSON.stringify(c.masks.map(q => q || 0))
+.split("],[")
+.join();
+who = c;
+if (paint.key !== key) {
+masks = c.masks.map(q => (q ? trumpMask(body, q) : null));
+Object.keys(pics).forEach(k => delete pics[k]);
+}
+paint.key = key;
+if (!c.ex.length) return (soon = []);
+const card = ch => face("c" + ch, ch < TRUMP_ALL_BACK ? c.side : 1 - c.side, ch < TRUMP_ALL_BACK ? c.base : c.behind, ch, col);
+soon = [TRUMP_ALL, TRUMP_KEPT, TRUMP_KEPT_BACK, TRUMP_ALL_BACK]
+.map(ch => () => card(ch))
+.concat(
+c.ex.flatMap((e, i) => [() => blade(i), () => whole(e.side, i)]),
+() => whole(c.side, TRUMP_KEPT)
+);
+},
+size: (w, h) => {
+const k = Math.min(1, 620 / w);
+cv.width = Math.round(w * k);
+cv.height = Math.round(h * k);
+},
+end: () => (cv.width = cv.height = 1),
+};
+}
+const TRUMP_SOUNDS = {
+press: [0.06, 0.5],
+tick0: [0.62, 0.55],
+tick1: [1.23, 0.55],
+tick2: [1.84, 0.55],
+turn0: [2.45, 1.9],
+turn1: [4.41, 1.9],
+turn2: [6.37, 1.9],
+turn3: [8.33, 1.9],
+land: [10.29, 0.9],
+dust0: [11.25, 2.3],
+dust1: [13.61, 2.3],
+shut0: [15.97, 0.8],
+shut1: [16.83, 0.8],
+shut2: [17.69, 0.8],
+shut3: [18.55, 0.8],
+lock: [19.41, 3.2],
+run: [22.67, 2.2],
+fly: [24.93, 1.7],
+back: [26.69, 1.5],
+low: [28.35, 6],
+air: [34.66, 6],
+};
+let trumpSoundFile = null, // the file as it came
+trumpSoundData = null, // ready to play
+trumpNow = null; // what plays at the moment
+function fetchTrumpSound() {
+return (trumpSoundFile =
+trumpSoundFile ||
+fetch("sounds/trump-2.mp3")
+.then(r => (r.ok ? r.arrayBuffer() : null))
+.catch(() => null)
+.then(b => {
+if (!b) trumpSoundFile = null; // no internet: try again next time
+return b;
+}));
+}
+function loadTrumpSound() {
+fetchTrumpSound().then(b => {
+if (!b || trumpSoundData) return;
+ensureAudio();
+if (!audioContext) return;
+audioContext.decodeAudioData(
+b.slice(0),
+d => (trumpSoundData = d),
+() => {}
+);
+});
+}
+function trumpSoundPlan(cast, T) {
+const out = [],
+N = T.N,
+keep = cast.keep,
+K = keep.length,
+c = T.close / 1.5,
+slow = Math.min(0.05, 0.3 / N) * T.open,
+add = (t, name, gain, pan) => out.push({ t, name, gain, pan: pan || 0 });
+for (let i = 0; i < N; i++)
+add(0.05 + (0.16 * T.open + slow) * i * (4 / Math.max(4, N)), "tick" + (i % 3), 0.34 + 0.02 * i, -0.6 + (1.2 * i) / Math.max(1, N - 1));
+add(0.02, "turn0", 0.55, 0);
+add(T.at[0] - 0.12, "land", 0.75);
+for (let i = 0; i < N; i++) {
+const d = T.at[i + 1] - T.at[i],
+turn = Math.min(0.6, 0.9 / d) * d;
+if (i < N - 1) {
+add(T.at[i + 1] - turn * 0.5 - 0.5, "turn" + ((i + 1) % 4), 0.95, 0);
+add(T.at[i + 1] - turn * 0.18, "land", 0.6 + 0.05 * (i % 3), 0);
+}
+if (!cast.ex[i].n) add(T.at[i] + Math.min(0.34, Math.max(0, (d - 0.78) * 0.22)) + 0.04, "dust" + (i % 2), 0.95, 0.15);
+}
+keep.forEach((e, j) => {
+const land = T.hold - 0.12 * c * (K - 1 - j) * Math.min(1, 5 / K);
+if (j < K - 1)
+add(land - 0.12 * c, "shut" + Math.min(3, Math.round((j * 3) / Math.max(1, K - 2))), 0.5 + (0.4 * j) / K, -0.6 + (1.2 * j) / K);
+});
+add(T.hold - 1.05 * c, "turn2", 0.7, 0);
+add(T.hold - 0.055, "lock", 1, 0);
+return out.sort((a, b) => a.t - b.t);
+}
+const TRUMP_SOUNDS_END = [
+{ t: 0.14, name: "run", gain: 0.85, pan: 0 },
+{ t: 1.05 + TRUMP_LINGER, name: "fly", gain: 0.8, pan: 0 },
+];
+const TRUMP_BACK_LANDS = 0.56; // in the sound "back" the card is whole again after this many seconds
+function startTrumpSource(name, gain, pan, when, late, rate) {
+const at = TRUMP_SOUNDS[name],
+x = audioContext,
+src = x.createBufferSource(),
+g = x.createGain();
+src.buffer = trumpSoundData;
+if (rate) src.playbackRate.value = rate;
+g.gain.value = gain;
+src.connect(g);
+if (pan && x.createStereoPanner) {
+const p = x.createStereoPanner();
+p.pan.value = pan;
+g.connect(p).connect(trumpNow.out);
+} else g.connect(trumpNow.out);
+if (name === "low" || name === "air") {
+src.loop = true;
+src.loopStart = at[0];
+src.loopEnd = at[0] + at[1];
+src.start(0, at[0]);
+} else src.start(when || 0, at[0] + (late || 0), at[1] - (late || 0));
+trumpNow.all.push(src);
+return { src, g };
+}
+function wakeTrumpSound() {
+if (audioContext && audioContext.state === "running") return keepSoundAwake(4);
+keepSoundAwake(4);
+ensureAudio();
+}
+function openTrumpSound() {
+stopTrumpSound(0.05);
+const vol = S.settings.vol == null ? 1 : S.settings.vol;
+if (!vol || !trumpSoundData) return false;
+try {
+ensureAudio();
+if (!audioContext) return false;
+const out = audioContext.createGain();
+out.gain.value = vol * 0.86; // the lock and the low tone together stay under the limit
+out.connect(audioContext.destination);
+trumpNow = {
+out,
+all: [],
+next: 0,
+plan: [],
+from: audioContext.currentTime,
+wait: Math.min(0.12, audioContext.outputLatency || audioContext.baseLatency || 0),
+};
+keepSoundAwake(4);
+return true;
+} catch (_) {
+trumpNow = null;
+return false;
+}
+}
+function stopTrumpSound(sec) {
+const N = trumpNow;
+trumpNow = null;
+if (!N) return;
+try {
+const t = audioContext.currentTime;
+N.out.gain.setValueAtTime(N.out.gain.value, t);
+N.out.gain.linearRampToValueAtTime(0, t + (sec || 0.02));
+N.all.forEach(s => s.stop(t + (sec || 0.02) + 0.02));
+} catch (_) {}
+}
+function trumpSoundHold(T, late) {
+if (!openTrumpSound()) return;
+try {
+const N = trumpNow,
+t = audioContext.currentTime,
+L = TRUMP_HOLD;
+N.from = t - late;
+N.plan = trumpSoundPlan(T.cast, T.times);
+startTrumpSource("press", 0.8);
+[
+["low", 0.1, 0.34, 1, 1.5],
+["air", 0.05, 0.42, 0.8, 1.7],
+].forEach(([name, a, b, r0, r1]) => {
+const q = startTrumpSource(name, 0, 0, 0, 0, r0);
+q.g.gain.setValueAtTime(0, t);
+q.g.gain.linearRampToValueAtTime(a, t + Math.min(0.9, L * 0.1));
+q.g.gain.linearRampToValueAtTime(a + (b - a) * 0.35, t + L * 0.6);
+q.g.gain.linearRampToValueAtTime(b, t + L - 0.12);
+q.g.gain.linearRampToValueAtTime(0, t + L);
+q.src.playbackRate.setValueAtTime(r0, t);
+q.src.playbackRate.linearRampToValueAtTime(r0 + (r1 - r0) * 0.3, t + L * 0.65);
+q.src.playbackRate.linearRampToValueAtTime(r1, t + L);
+});
+playTrumpPlan(late);
+} catch (_) {}
+}
+function playTrumpPlan(at) {
+const N = trumpNow;
+if (!N) return;
+keepSoundAwake(4);
+try {
+const now = audioContext.currentTime;
+while (N.next < N.plan.length && N.plan[N.next].t <= at + 0.3) {
+const q = N.plan[N.next++],
+when = N.from + q.t - N.wait,
+late = now - when;
+if (late < 0.25) startTrumpSource(q.name, q.gain, q.pan, Math.max(0, when), late > 0.03 ? late : 0);
+}
+} catch (_) {}
+}
+function trumpSoundLock() {
+const N = trumpNow;
+if (!N) return;
+N.plan = TRUMP_SOUNDS_END;
+N.next = 0;
+N.from = audioContext.currentTime;
+playTrumpPlan(0);
+}
+function trumpSoundBack(T, sec) {
+if (!openTrumpSound()) return;
+try {
+startTrumpSource("back", Math.min(0.95, 0.5 + T.hold * 0.2), 0, 0, 0, TRUMP_BACK_LANDS / sec);
+} catch (_) {}
+}
+const TRUMP_HOLD =
+/[?&]dev\b/.test(location.search) && +new URLSearchParams(location.search).get("tsec")
+? +new URLSearchParams(location.search).get("tsec")
+: 30; // test only: a shorter hold
+const TRUMP_TIMES = [30, 45];
+const TRUMP_CUSTOM = { from: 10, to: 90, row: 40, start: 20 };
+const TRUMP_END = 2.85; // seconds after the lock until the page is gone
+let trumpPage = null;
 ACT.iwTrump = () => {
 haptic();
 closeSheet();
-toast("Trump Card is coming soon");
+openTrumpPage();
 };
+const trumpCount = (n, one) => n + " " + one + (n === 1 ? "" : "s");
+const trumpStudio = { painter: null, making: null, sleep: 0, sharp: 0 };
+function warmTrumpFiles() {
+if (warmTrumpFiles.done) return;
+warmTrumpFiles.done = true;
+setTimeout(() => {
+TRUMP_LINES.concat(TRUMP_GRAIN_LINES).forEach(trumpPicture);
+fetchTrumpSound();
+}, 2500);
+}
+function warmTrump() {
+const s = activeSession();
+if (!s || trumpPage) return;
+if (trumpOn(s) || trumpCardsLeft(s.d)) makeTrumpPainter(trumpCastOf(s, trumpOn(s) ? 0 : TRUMP_TIMES[0]).cast, trumpMinutes(s));
+loadTrumpSound();
+}
+const trumpMinutes = s => (trumpOn(s) ? s.items.find(it => it.trump).trump : TRUMP_TIMES[0]);
+function makeTrumpPainter(cast, minutes) {
+const X = trumpStudio;
+clearTimeout(X.sleep);
+X.sleep = setTimeout(sleepTrump, 5 * 60000);
+X.want = { cast, minutes };
+if (X.making) return X.making;
+if (X.painter && !X.painter.works()) X.painter = null;
+X.making = (async () => {
+const body = await loadTrumpBody(cast.masks);
+if (!X.painter) {
+let P = null;
+try {
+P = trumpGlassPainter(document.createElement("canvas"), body);
+if (P) {
+P.colours(trumpColours(document.body));
+for (const job of P.jobs) {
+job();
+await trumpBreath();
+}
+if (!P.works()) P = null;
+}
+} catch (_) {
+P = null;
+}
+X.painter = P || trumpFlatPainter(document.createElement("canvas"), body);
+}
+const P = X.painter;
+P.colours(trumpColours(document.body));
+for (let was = null; was !== X.want;) {
+was = X.want;
+await loadTrumpBody(was.cast.masks);
+P.cast(was.cast, was.minutes);
+await trumpBreath();
+}
+return P;
+})();
+X.making.then(
+async P => {
+X.making = null;
+try {
+rehearseTrump(P, X.want.cast);
+} catch (_) {}
+while (!trumpPage && P.more()) await trumpBreath();
+},
+() => (X.making = null)
+);
+return X.making;
+}
+function rehearseTrump(P, cast) {
+if (trumpPage && trumpPage.painter) return;
+const T = trumpTimes(cast, TRUMP_HOLD),
+W = Math.round(innerWidth * trumpDots()),
+H = Math.round(innerHeight * trumpDots()),
+out = cast.ex.findIndex(e => !e.n),
+t = out < 0 ? T.at[0] + 0.1 : T.at[out] + 0.75;
+P.size(W, H);
+P.paint(trumpScene(cast, T, { W, H, cardY: 0.4, cardH: H * 0.4, sign: { x: W / 2, y: 0, h: 20 } }, { t, after: 0, clock: 0 }), 0);
+}
+function sleepTrump() {
+if (trumpPage) return;
+const P = trumpStudio.painter;
+trumpStudio.painter = null;
+if (P) P.end();
+}
+document.addEventListener("visibilitychange", () => document.hidden && !trumpStudio.making && sleepTrump());
+const TRUMP_SHARP = [2, 1.6, 1.3, 1.1];
+const trumpDots = () => Math.min(window.devicePixelRatio || 1, TRUMP_SHARP[trumpStudio.sharp]);
+const trumpCasts = {};
+function trumpCastOf(s, minutes) {
+const done = s.items.map(it => Object.keys(loggedByIdx(s, it.ex)).length),
+key = [s.id, minutes, s.items.map((it, i) => it.ex + it.n + "/" + done[i])].join();
+if (trumpCasts.key !== s.id) {
+Object.keys(trumpCasts).forEach(k => delete trumpCasts[k]);
+trumpCasts.key = s.id;
+}
+if (trumpCasts[key]) return trumpCasts[key];
+const plan = minutes ? trumpPlan(s, minutes) : null,
+all = s.items
+.map((it, i) => ({ ex: it.ex, left: Math.max(0, it.n - done[i]), n: plan ? plan.n[i] : it.n }))
+.filter(q => !plan || q.left),
+list = all.length > 10 ? all.filter((q, i) => all.filter((o, k) => (o.n && !q.n) || (!o.n === !q.n && k < i)).length < 10) : all,
+cast = trumpCast(list.length ? list : s.items.slice(0, 10).map(it => ({ ex: it.ex, n: it.n, left: it.n })));
+return (trumpCasts[key] = { plan, list, cast, times: trumpTimes(cast, TRUMP_HOLD), same: !!plan && (plan.same || !list.length) });
+}
+function openTrumpPage() {
+const s = activeSession();
+if (!s || trumpPage) return;
+const on = trumpOn(s),
+left = trumpCardsLeft(s.d),
+play = !on && left > 0,
+used = on ? [] : trumpUsed(s.d).slice(-2), // the last two, if there were more
+el = document.createElement("div"),
+T = (trumpPage = {
+el,
+s,
+left,
+play,
+on,
+used,
+minutes: on ? trumpMinutes(s) : TRUMP_TIMES[0],
+custom: TRUMP_CUSTOM.start,
+isCustom: false,
+hold: 0,
+back: 1,
+up: 0,
+after: 0,
+clock: 0,
+idle: 0,
+state: "rest",
+turn: trumpNewTurn(),
+}),
+tile = (m, big, small) => '<button data-a="trumpTime" data-m="' + m + '"><b>' + big + "</b><span>" + small + "</span></button>",
+keeps = m => {
+const q = trumpCastOf(s, m);
+return trumpCount(q.plan.n.filter(Boolean).length, "exercise");
+};
+el.className = "trp";
+el.innerHTML =
+'<div class="trp-low"></div><div class="trp-top"><button class="trp-x" data-a="trumpClose" aria-label="Close">' +
+ICON.close +
+"</button><h2>Trump card</h2><p>" +
+(on
+? "On for this workout"
+: left
+? '<i class="on"></i>'.repeat(left) + "<i></i>".repeat(Math.max(0, 2 - left)) + left + " left this week"
+: "Two new cards on Sunday") +
+'</p></div><div class="trp-stage"></div>' +
+(play
+? '<div class="trp-time"><div class="trp-up"><h3>Pick your time</h3><div class="trp-pick"><i></i>' +
+TRUMP_TIMES.map(m => tile(m, m + "<small>min</small>", keeps(m))).join("") +
+tile("custom", "Custom", T.custom + " min") +
+'</div></div><div class="trp-whl"><i></i><div class="trp-sc">' +
+Array.from({ length: TRUMP_CUSTOM.to - TRUMP_CUSTOM.from + 1 }, (_, k) => "<b>" + (TRUMP_CUSTOM.from + k) + "</b>").join("") +
+'</div><span>min</span></div></div><div class="trp-say"><p></p><p></p></div>' +
+'<button class="trp-hold"><i></i><span>Hold</span><em></em></button>'
+: '<div class="trp-was' +
+(on ? "" : " two") +
+'">' +
+(on
+? "<p><b>" + trumpCount(s.items.length, "exercise") + "</b><span>" + T.minutes + " minutes</span></p>"
+: used.map(u => "<p><b>" + trumpDayName(u.d) + "</b><span>" + trumpMinutes(u) + " minutes</span></p>").join("")) +
+"</div>");
+document.body.appendChild(el);
+loadTrumpSound();
+wakeTrumpSound();
+setTrumpCast(T);
+T.col = trumpColours(document.body);
+setTrumpView(T);
+if (play) {
+T.btn = $(".trp-hold", el);
+T.wide = T.btn.clientWidth;
+drawTrumpTime();
+bindTrumpWheel();
+bindTrumpHold();
+}
+if (play || on) bindTrumpTurn();
+const X = trumpStudio;
+if (X.painter && X.painter.works() && !X.making) {
+X.painter.cast(T.cast, T.minutes);
+showTrumpCard(T, X.painter, true);
+} else
+makeTrumpPainter(T.cast, T.minutes).then(
+P => trumpPage === T && showTrumpCard(T, P),
+e => {
+console.warn("Trump card without its picture:", e);
+}
+);
+T.last = performance.now();
+T.raf = requestAnimationFrame(now => trumpFrame(T, now));
+requestAnimationFrame(() => {
+el.classList.add("in");
+setTimeout(() => trumpPage === T && T.state !== "done" && document.body.classList.add("trpon"), 260);
+});
+}
+const trumpDayName = d => noonOf(d).toLocaleDateString("en-GB", { weekday: "long" });
+function closeTrumpPage(now) {
+const T = trumpPage;
+if (!T) return;
+trumpPage = null;
+document.body.classList.remove("trpon");
+if (T.unlisten) T.unlisten();
+cancelAnimationFrame(T.raf);
+stopTrumpSound(now ? 1.2 : 0.25);
+T.el.classList.remove("in");
+setTimeout(() => T.el.remove(), now ? 0 : 240);
+}
+ACT.trumpClose = () => {
+if (trumpPage && (trumpPage.state !== "rest" || trumpPage.hold)) return;
+haptic();
+closeTrumpPage();
+};
+function setTrumpView(T) {
+const el = T.el,
+st = $(".trp-stage", el).getBoundingClientRect(),
+W = el.clientWidth,
+H = el.clientHeight,
+cards = T.play || T.on ? 1 : T.used.length,
+room = st.height + (T.play ? 150 : 0), // the times stand lower while the wheel is away
+h = Math.min(T.play ? room * 0.76 : room * 0.86, W * (cards > 1 ? 0.6 : 1.02));
+T.view = {
+W,
+H,
+cardH: h,
+cardY: (st.top + room * (T.play ? 0.45 : 0.5)) / H,
+wheel: { k: Math.min(1, (st.height * 0.86) / h), y: (room * 0.45 - st.height * 0.49) / H },
+sign: { x: W / 2, y: H * 0.1, h: 15 },
+};
+if (T.play || T.on) return;
+const day = noonOf(T.s.d).getDay();
+T.gone = T.used.map(s => {
+const tint = document.createElement("i");
+tint.dataset.work = exerciseKind(s, 0) || "";
+tint.hidden = true;
+el.appendChild(tint);
+return Object.assign(trumpUsedCast(s.items), { back: day / 6, col: trumpColours(tint) });
+});
+T.cast = Object.assign({}, T.cast, { ex: [], masks: T.gone.map(u => ({ side: u.side, m: u.m })) });
+}
+ACT.trumpTime = el => {
+const T = trumpPage;
+if (!T || T.state !== "rest" || T.hold) return;
+haptic();
+T.isCustom = el.dataset.m === "custom";
+T.minutes = T.isCustom ? T.custom : +el.dataset.m;
+drawTrumpTime();
+setTrumpCast(T);
+};
+function drawTrumpTime() {
+const T = trumpPage,
+all = $$(".trp-pick button", T.el),
+at = T.isCustom ? all.length - 1 : TRUMP_TIMES.indexOf(T.minutes);
+all.forEach((b, i) => b.classList.toggle("on", i === at));
+$(".trp-pick > i", T.el).style.transform = "translateX(calc(" + at + " * (100% + 8px)))";
+T.el.classList.toggle("cus", T.isCustom);
+}
+function setTrumpCast(T) {
+const q = trumpCastOf(T.s, T.play ? T.minutes : 0);
+clearTimeout(T.check);
+Object.assign(T, { plan: q.plan, list: q.list, cast: q.cast, times: q.times, same: q.same, planned: true });
+if (T.painter) T.painter.cast(T.cast, T.minutes);
+if (!T.play || !T.btn) return;
+T.btn.classList.toggle("off", T.same);
+$("span", T.btn).textContent = T.same ? "Already that short" : "Hold";
+}
+function bindTrumpWheel() {
+const T = trumpPage,
+R = TRUMP_CUSTOM,
+sc = $(".trp-sc", T.el),
+rows = $$("b", sc),
+small = $(".trp-pick [data-m=custom] span", T.el);
+let raf = 0,
+seen = [];
+const turn = () => {
+raf = 0;
+const at = sc.scrollTop / R.row,
+mid = Math.round(at),
+now = [];
+for (let k = Math.max(0, mid - 4); k <= Math.min(rows.length - 1, mid + 4); k++) {
+const d = k - at,
+a = Math.max(-1.45, Math.min(1.45, d * 0.42)), // a drum with 2.4 rows for its radius
+near = Math.max(0, 1 - Math.abs(d));
+rows[k].style.transform =
+"translateY(" +
+((Math.sin(a) / 0.42 - d) * R.row).toFixed(1) +
+"px) rotateX(" +
+((-a * 180) / Math.PI).toFixed(1) +
+"deg) scale(" +
+(0.78 + 0.22 * near).toFixed(3) +
+")";
+rows[k].style.opacity = (Math.pow(Math.cos(a), 1.7) * (0.42 + 0.58 * near)).toFixed(2);
+now.push(k);
+}
+seen.forEach(k => now.includes(k) || (rows[k].style.opacity = 0));
+seen = now;
+const v = R.from + Math.max(0, Math.min(rows.length - 1, mid));
+if (v === T.custom) return;
+T.custom = v;
+if (!T.isCustom || T.state !== "rest") return;
+haptic();
+T.minutes = v;
+small.textContent = v + " min";
+T.planned = false;
+clearTimeout(T.check);
+T.check = setTimeout(() => trumpPage === T && setTrumpCast(T), 90);
+};
+rows.forEach(b => (b.style.opacity = 0));
+sc.scrollTop = (T.custom - R.from) * R.row;
+turn();
+sc.addEventListener("scroll", () => raf || (raf = requestAnimationFrame(turn)), { passive: true });
+}
+function bindTrumpTurn() {
+const T = trumpPage,
+q = T.turn,
+st = $(".trp-stage", T.el);
+let id = null,
+x = 0,
+y = 0,
+at = 0,
+from = 0,
+way = 0;
+const side = () => Math.floor(q.want[0] / Math.PI + 0.5);
+st.addEventListener("pointerdown", e => {
+if (id != null || T.state !== "rest" || T.hold) return;
+id = e.pointerId;
+try {
+st.setPointerCapture(id);
+} catch (_) {}
+x = e.clientX;
+y = e.clientY;
+from = at = performance.now();
+way = 0;
+q.held = true;
+q.speed = [0, 0];
+});
+st.addEventListener("pointermove", e => {
+if (e.pointerId !== id) return;
+const now = performance.now(),
+dt = Math.max(4, now - at) / 1000,
+dx = e.clientX - x,
+dy = e.clientY - y,
+was = side(),
+tip = Math.max(-0.7, Math.min(0.7, q.want[1] - dy * 0.0065));
+x = e.clientX;
+y = e.clientY;
+at = now;
+way += Math.abs(dx) + Math.abs(dy);
+[-dx * 0.0112, tip - q.want[1]].forEach((d, i) => {
+q.want[i] += d;
+q.speed[i] = q.speed[i] * 0.6 + (d / dt) * 0.4;
+});
+if (side() !== was) haptic();
+});
+const end = e => {
+if (e.pointerId !== id) return;
+id = null;
+q.held = false;
+const now = performance.now();
+if (now - at > 80) q.speed = [0, 0]; // it stood still before he let go
+if (way < 8 && now - from < 300) {
+haptic();
+q.speed = [11, 0];
+}
+q.speed[0] = Math.max(-16, Math.min(16, q.speed[0]));
+q.speed[1] = Math.max(-5, Math.min(5, q.speed[1]));
+};
+["pointerup", "pointercancel"].forEach(k => st.addEventListener(k, end));
+}
+function bindTrumpHold() {
+const T = trumpPage,
+b = T.btn,
+off = () => {
+if (T.unlisten) T.unlisten();
+T.unlisten = null;
+T.again = false;
+if (T.state !== "hold") return;
+if ((performance.now() - T.downAt) / 1000 >= TRUMP_HOLD) return finishTrumpHold(T);
+letTrumpGo(T);
+};
+b.addEventListener("pointerdown", e => {
+if (trumpPage !== T || T.unlisten || T.state === "done") return;
+if (!T.planned) setTrumpCast(T);
+if (T.same) return;
+e.preventDefault();
+haptic();
+const ev = ["pointerup", "pointercancel", "blur", "pagehide"];
+ev.forEach(k => window.addEventListener(k, off));
+document.addEventListener("visibilitychange", off);
+T.unlisten = () => {
+ev.forEach(k => window.removeEventListener(k, off));
+document.removeEventListener("visibilitychange", off);
+};
+if (T.state === "rest") return startTrumpHold(T, e.timeStamp);
+T.again = true;
+const gone = performance.now() - T.upAt;
+T.backFor = Math.min(T.backFor, gone / 1000 + 0.18);
+});
+}
+function startTrumpHold(T, at) {
+const now = performance.now();
+T.state = "hold";
+T.downAt = at > now - 120 && at <= now ? at : now;
+T.hold = 0.001;
+T.back = 1;
+T.whole = -9;
+clearTimeout(T.quiet);
+T.el.classList.remove("undo");
+T.el.classList.add("holding");
+$("span", T.btn).textContent = "Keep holding";
+sayTrump(T);
+trumpSoundHold(T, (now - T.downAt) / 1000);
+}
+function letTrumpGo(T) {
+T.state = "back";
+T.upAt = performance.now();
+T.backFor = T.hold < 0.35 ? 0.3 : 0.62;
+T.el.classList.remove("holding");
+T.el.classList.add("undo");
+$("span", T.btn).textContent = "Hold";
+sayTrump(T);
+trumpSoundBack(T, T.backFor * 0.94);
+}
+function sayTrump(T, big, small, last) {
+const key = (big || "") + "|" + (small || "");
+if (T.said === key) return;
+T.said = key;
+const p = $$(".trp-say p", T.el);
+if (!p.length) return;
+T.sayAt = T.sayAt ? 0 : 1;
+p[1 - T.sayAt].classList.remove("on");
+if (!big) return p[T.sayAt].classList.remove("on");
+p[T.sayAt].innerHTML = "<b></b><span></span>";
+$("b", p[T.sayAt]).textContent = big;
+$("span", p[T.sayAt]).textContent = small;
+p[T.sayAt].classList.toggle("last", !!last);
+p[T.sayAt].classList.add("on");
+}
+const trumpKept = T => trumpCount(T.plan.n.filter(Boolean).length, "exercise") + ", " + T.plan.minutes + " minutes";
+function trumpStep(T, now, dt) {
+const el = T.el;
+T.clock += dt;
+if (T.play) trumpTurnStep(T.turn, dt, T.state !== "rest");
+else if (T.on) trumpTurnStep(T.turn, dt);
+if (T.state === "hold") {
+T.hold = Math.min(TRUMP_HOLD, Math.max(0.001, (now - T.downAt) / 1000));
+const { i, w } = trumpWalk(T.times, T.hold),
+N = T.times.N;
+if (T.hold < T.times.open * 0.5) sayTrump(T);
+else if (T.hold < T.times.at[N] - 0.05) {
+const x = T.list[w - i > 0.55 ? Math.min(N - 1, i + 1) : i];
+if (x) sayTrump(T, (getEx(x.ex) || {}).n || "", x.n ? trumpCount(x.n, "set") : "Out today");
+} else sayTrump(T, "Your plan is closing", trumpKept(T));
+playTrumpPlan(T.hold);
+if (T.hold >= TRUMP_HOLD) finishTrumpHold(T);
+} else if (T.state === "back") {
+const p = Math.min(1, (now - T.upAt) / 1000 / T.backFor);
+T.back = 1 - p;
+if (p >= 1) {
+const long = T.hold > 1;
+T.state = "rest";
+T.hold = 0;
+T.back = 1;
+T.whole = T.clock;
+if (T.again) {
+T.again = false;
+startTrumpHold(T);
+} else {
+if (long) sayTrump(T, "Nothing used", "Your plan is the same");
+T.quiet = setTimeout(
+() => {
+sayTrump(T);
+el.classList.remove("undo");
+},
+long ? 1150 : 0
+);
+}
+}
+} else if (T.state === "done") {
+T.after = (now - T.lockAt) / 1000;
+playTrumpPlan(T.after);
+if (T.after > 0.1) sayTrump(T, "Trump card activated", "Good luck", true);
+if (T.after > 1.62 && !T.drawn) {
+T.drawn = true;
+if (!playTrumpCard(T.minutes)) return closeTrumpPage();
+resumeIfPaused(activeSession());
+document.body.classList.remove("trpon");
+renderPage();
+const iw = $(".iw.trump"),
+r = iw && $(".tron svg", iw) && $(".tron svg", iw).getBoundingClientRect();
+if (iw) iw.classList.add("land");
+if (r && r.width) T.view.sign = { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height * 0.68 };
+return;
+}
+if (T.after > 0.95 + TRUMP_LINGER) sayTrump(T);
+if (T.after > 1.6 + TRUMP_LINGER && !T.landed) {
+T.landed = true;
+const iw = $(".iw.trump");
+if (iw) {
+iw.classList.remove("land");
+iw.classList.add("flare");
+}
+}
+if (T.after > TRUMP_END) return closeTrumpPage(true);
+} else wakeTrumpSound();
+if (!T.play) return;
+const sec = T.state === "hold" ? Math.max(1, Math.ceil(TRUMP_HOLD - T.hold)) : "";
+if (sec !== T.sec) $("em", T.btn).textContent = T.sec = sec;
+const f = (T.state === "done" ? 1 : (T.hold / TRUMP_HOLD) * (T.state === "back" ? 1 - trumpEase(0, 0.94, 1 - T.back) : 1)).toFixed(4);
+if (f !== T.fill) {
+const i = T.bar || (T.bar = $("i", T.btn));
+T.fill = f;
+i.style.transform = "translateX(" + ((f - 1) * T.wide + 35).toFixed(1) + "px)";
+i.style.opacity = Math.min(1, f * TRUMP_HOLD * 3).toFixed(2);
+}
+}
+function finishTrumpHold(T) {
+if (T.unlisten) T.unlisten();
+T.unlisten = null;
+T.state = "done";
+T.hold = TRUMP_HOLD;
+T.lockAt = Math.max(T.downAt + TRUMP_HOLD * 1000, performance.now() - 60);
+haptic();
+trumpSoundLock();
+T.el.classList.remove("holding");
+T.el.classList.add("done");
+}
+document.addEventListener("visibilitychange", () => {
+const T = trumpPage;
+if (!document.hidden || !T || T.state !== "done" || T.drawn) return;
+T.drawn = true;
+playTrumpCard(T.minutes);
+closeTrumpPage(true);
+renderPage();
+});
+function showTrumpCard(T, P, atOnce) {
+T.painter = P;
+P.colours(T.col);
+P.canvas.className = "trp-cv" + (atOnce ? "" : " late");
+T.el.insertBefore(P.canvas, T.el.firstChild);
+P.canvas.onclick = null;
+P.canvas.addEventListener("webglcontextlost", () => trumpPage === T && T.state === "rest" && closeTrumpPage(), { once: true });
+sizeTrump(T);
+T.clock = 0;
+T.whole = 0.12;
+drawTrump(T);
+}
+const sizeTrump = T => T.painter.size(Math.round(T.view.W * trumpDots()), Math.round(T.view.H * trumpDots()));
+function trumpFrame(T, now) {
+if (trumpPage !== T) return;
+T.raf = requestAnimationFrame(t => trumpFrame(T, t));
+now = performance.now();
+const ms = now - T.last;
+T.last = now;
+if (T.painter && T.state !== "done") watchTrumpSpeed(T, ms);
+trumpStep(T, now, Math.min(ms, 50) / 1000);
+if (T.painter && T.state === "rest" && !T.turn.held && ++T.idle % 5 === 0) T.painter.more();
+if (trumpPage === T && T.painter) drawTrump(T);
+}
+function watchTrumpSpeed(T, ms) {
+const q = (T.speed = T.speed || { list: [], was: 0, off: false });
+if (q.off || ms > 200) return;
+q.list.push(ms);
+if (q.list.length < 14) return;
+const a = q.list.sort((x, y) => x - y)[7];
+q.list = [];
+if (q.was) {
+if (a > q.was * 0.92) {
+trumpStudio.sharp--;
+q.off = true;
+return sizeTrump(T);
+}
+q.was = 0;
+}
+if (a > 20.5 && trumpStudio.sharp < TRUMP_SHARP.length - 1) {
+q.was = a;
+trumpStudio.sharp++;
+sizeTrump(T);
+}
+}
+function drawTrump(T) {
+const wheel = T.isCustom && T.state === "rest" ? 1 : 0;
+T.up = Math.abs(wheel - T.up) < 0.002 ? wheel : T.up + (wheel - T.up) * 0.16;
+const v = T.view,
+small = T.state === "done" ? 1 : 1 - (1 - v.wheel.k) * T.up,
+res = T.painter.canvas.width / v.W,
+big = {
+W: v.W * res,
+H: v.H * res,
+cardH: v.cardH * res * small,
+cardY: v.cardY - (T.state === "done" ? 0 : T.up * v.wheel.y),
+sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
+},
+scene =
+T.play || T.on
+? trumpScene(T.cast, T.times, big, { t: T.hold, back: T.back, after: T.after, clock: T.clock, turn: T.turn })
+: trumpUsedScene(T.gone, big, T.clock);
+if (T.state === "rest" && T.clock > T.whole) trumpWhole(scene, T.clock - T.whole);
+if (scene.page > 0) T.el.style.setProperty("--room", (1 - scene.page).toFixed(3));
+T.painter.paint(scene, T.clock);
+}
+function trumpUsualMinutes(s) {
+const t = Object.values(S.sessions)
+.filter(o => o.id !== s.id && o.dayKey && o.dayKey === s.dayKey && o.d <= s.d && !trumpOn(o) && sessionSets(o.id).length > 5)
+.sort((a, b) => (a.d < b.d ? 1 : -1))
+.slice(0, 6)
+.map(sesMins)
+.sort((a, b) => a - b);
+return t.length > 1 ? t[t.length >> 1] : 0;
+}
+function trumpFinishHtml(s, sets, exercises) {
+if (!trumpOn(s)) return "";
+const now = sesMins(s),
+usual = trumpUsualMinutes(s),
+less = usual > now + 7 && exercises >= s.items.length,
+muscles = [...new Set(s.items.map(it => tagsOf(it.ex)[0]))].filter(m => TRUMP_LOOK[m]),
+line = (cls, part, name, min) =>
+'<div class="tfc-l ' +
+cls +
+'"><i style="width:' +
+Math.max(6, part * 100).toFixed(1) +
+'%"></i><span>' +
+name +
+" " +
+min +
+"<small>min</small></span></div>";
+return (
+'<div class="tfc" data-work="' +
+esc(exerciseKind(s, 0) || "") +
+'"><span class="tfc-t">' +
+trumpIcon(1) +
+"Trump card played</span><b>" +
+(less ? usual - now + "<small>min</small> saved" : "Done in " + now + "<small>min</small>") +
+"</b><em>" +
+trumpCount(sets, "set") +
+", " +
+trumpCount(exercises, "exercise") +
+"</em>" +
+(less
+? '<div class="tfc-g">' + line("now", now / usual, "Today", now) + line("", 1, "Usually", usual) + "</div>"
+: '<div class="tfc-g"><p>' + muscles.slice(0, 4).join(", ") + "</p></div>") +
+'<canvas aria-hidden="true"></canvas></div>'
+);
+}
+function drawTrumpFinish(id) {
+const box = $("#page .tfc"),
+s = S.sessions[id];
+if (!box || !s || !trumpOn(s)) return;
+const cv = $("canvas", box),
+q = trumpCastOf(s, 0);
+makeTrumpPainter(q.cast, trumpMinutes(s)).then(
+P => {
+if (!cv.isConnected || trumpPage) return;
+const dots = Math.min(window.devicePixelRatio || 1, 3),
+w = Math.round(cv.clientWidth * dots),
+h = Math.round(cv.clientHeight * dots);
+P.colours(trumpColours(box));
+P.size(w * 2, h * 2);
+const W = P.canvas.width,
+H = P.canvas.height,
+view = { W, H, cardY: 0.5, cardH: H * 0.86, sign: { x: 0, y: 0, h: 20 } },
+turn = { at: Array.from({ length: 12 }, () => [0.12, 0]) };
+P.paint(trumpSmall(trumpScene(q.cast, q.times, view, { t: 0, after: 0, clock: 0, turn })), 0);
+cv.width = w;
+cv.height = h;
+const x = cv.getContext("2d");
+x.imageSmoothingQuality = "high";
+x.drawImage(P.canvas, 0, 0, w, h);
+cv.classList.add("on");
+},
+() => 0
+);
+}
 const LOWER_BODY = ["Glutes", "Quads", "Hamstrings", "Adductors", "Calves"];
 function litBodies(s) {
 const lit = {};
@@ -18208,6 +21593,7 @@ dt.getDate() +
 MONTHS[dt.getMonth()] +
 (when ? "<br>" + when : "") +
 "</span></div>" +
+trumpFinishHtml(s, D.sets, list.length) +
 '<div class="wl-n">' +
 num("Workout time", sesMins(s), "min") +
 (D.vol ? num("Volume", niceNumber(D.vol), "kg") : num("Reps", niceNumber(D.reps), "")) +
@@ -18258,12 +21644,151 @@ haptic();
 openPage({ kind: "wlog", id: el.dataset.id });
 };
 const EXAMPLE_DAYS = 400; // how far back they go
+const EXAMPLE_SINCE = "2026-12-27"; // the made-up things that happened once (a week in bed, days without the band) all lie before this day, so nothing moves later
 const slowWave = (n, len, seed) =>
 Math.sin((n / len) * 2 * Math.PI + seed) * 0.32 +
 Math.sin((n / (len * 0.37)) * 2 * Math.PI + seed * 2.3) * 0.24 +
 Math.sin((n / (len * 2.83)) * 2 * Math.PI + seed * 1.7) * 0.4 +
 Math.sin((n / (len * 0.61)) * 2 * Math.PI + seed * 3.1) * 0.2;
-function exampleStages(R, inBed, fall) {
+let exampleYear = { sig: "", days: {} };
+function loggedWorkouts() {
+const L = {};
+sessionsSorted().forEach(s => {
+const sets = sessionSets(s.id).length;
+if (!sets) return;
+const t = sesTime(s),
+a = new Date(t.a),
+at = a.getHours() * 60 + a.getMinutes() - 3, // the first set takes time too
+min = Math.max(6, Math.round(t.ms / 60000) + 5);
+if (Number.isNaN(at) || (L[s.d] && L[s.d].sets > sets)) return;
+L[s.d] = { at: Math.min(at, 1380), min: Math.min(min, 1435 - Math.min(at, 1380)), sets, from: Date.parse(t.a) / 60000 - 3, sid: s.id };
+});
+return L;
+}
+function sickDays(log) {
+const S = {};
+[
+[24, 88, 7, 1],
+[130, 170, 3, 0.55],
+[225, 310, 6, 0.9],
+].forEach(([from, to, long, bad]) => {
+let best = null;
+for (let k = from; k <= to; k++) {
+const n = [...Array(long)].filter((_, i) => log[shiftDay(EXAMPLE_SINCE, -k + i)]).length;
+if (!best || n < best.n) best = { n, k };
+}
+for (let i = 0; i < long + 2; i++)
+S[shiftDay(EXAMPLE_SINCE, -best.k + i)] = bad * Math.min(1, [0.45, 1, 1][i] || Math.max(0.12, 1 - (i - 2) / (long - 1)));
+});
+return S;
+}
+const exampleSeed = (d, k) => seededRandom(+d.replace(/-/g, "") * k + 3);
+function exampleLife(d) {
+const sig = TODAY + EV.length + ":" + (EV.length ? EV[EV.length - 1].id : "");
+if (exampleYear.sig === sig) return exampleYear.days[d];
+const log = loggedWorkouts(),
+first = Object.keys(log).sort()[0] || "9",
+sick = sickDays(log),
+days = {};
+let fit = 62,
+tired = 62,
+debt = 20,
+vo2 = 45.6,
+was = { load: 60, out: 0, sick: 0, busy: 0.2 };
+for (let i = -EXAMPLE_DAYS - 30; i <= 0; i++) {
+const x = shiftDay(TODAY, i),
+n = dayNum(x),
+R = exampleSeed(x, 31),
+wd = dow(x),
+free = wd === 0 || wd === 6,
+ill = sick[x] || 0,
+far = between(1 + (n - dayNum(EXAMPLE_SINCE)) / EXAMPLE_DAYS, 0, 1.2), // how far he is in his year of training
+good = slowWave(n, 41, 1),
+busy = between((slowWave(n, 33, 5) - 0.12) * 1.9 + (R() - 0.5) * 0.3, 0, 1) * (free ? 0.35 : 1),
+eve = R(),
+out = ill > 0.4 ? 0 : wd === 5 || wd === 6 ? (eve < 0.5 ? 0.9 + R() * 1.6 : R() * 0.4) : eve < 0.06 ? 0.8 + R() * 0.9 : 0;
+let W = null;
+const pick = R(),
+long = R();
+if (log[x])
+W = {
+kind: "Strength",
+at: log[x].at,
+min: log[x].min,
+avg: Math.round(101 + log[x].sets * 0.6 + R() * 9),
+sets: log[x].sets,
+from: log[x].from,
+sid: log[x].sid,
+};
+else if (x < first && ill < 0.3 && ![0, 3].includes(wd) && pick < 0.86)
+W = { kind: "Strength", at: Math.round(700 + R() * 50), min: Math.round(38 + R() * 24), avg: Math.round(116 + R() * 14), sets: 20 };
+else if (i < 0 && ill < 0.2) {
+if (wd === 6 && n % 63 < 7) W = { kind: "Hike", at: 495, min: Math.round(170 + long * 60), avg: 140 };
+else if (pick < 0.3)
+W = {
+kind: "Run",
+at: Math.round((free ? 500 : 1040) + long * 40),
+min: Math.round(24 + long * 16),
+avg: Math.round(154 - far * 5),
+};
+else if (pick < 0.52) W = { kind: "Walk", at: Math.round(1020 + long * 60), min: Math.round(30 + long * 25), avg: 101 };
+}
+let bed = 22.95 + good * 0.2 + (R() - 0.5) * 0.6 + was.out + was.busy * 0.35 - ill * 0.7,
+up = (free ? 7.7 : 6.9) + (R() - 0.5) * 0.5 + was.out * (free ? 0.55 : 0.2) + ill * 1.1;
+if (W && W.at / 60 < up + 0.7) up = Math.max(4.8, W.at / 60 - 0.7);
+if (up + 24 - bed < 5) bed = up + 19;
+const asleep = (up + 24 - bed) * 60 * (0.9 - ill * 0.05 - was.busy * 0.02 - was.out * 0.012);
+debt = between(debt * 0.72 + (462 - asleep), 0, 190);
+const hard = between((was.load - 62) / 70, 0, 1.6), // the day before, against a normal one
+low = between((tired - fit) / 30, 0, 1); // many hard days in a row
+days[x] = {
+W,
+sick: ill,
+out,
+late: was.out,
+busy,
+bed,
+up,
+hard,
+debt,
+far,
+fit,
+off:
+x < EXAMPLE_SINCE &&
+x > shiftDay(EXAMPLE_SINCE, -380) &&
+(exampleSeed(x, 7)() < 0.014 || between(dayNum(EXAMPLE_SINCE) - n, 171, 174) === dayNum(EXAMPLE_SINCE) - n),
+hrv: Math.round(
+62 +
+far * 9 +
+good * 3 -
+hard * 9 -
+low * 5 -
+was.out * 5.5 -
+ill * 32 -
+was.sick * 4 -
+was.busy * 4 -
+debt * 0.03 +
+(was.load < 40 ? 3 : 0) +
+(R() - 0.5) * 7
+),
+hr:
+Math.round((55.2 - far * 2.6 - good + hard * 1.8 + low * 1.2 + was.out * 1.7 + ill * 9 + was.busy * 0.8 + (R() - 0.5) * 1.6) * 10) /
+10,
+br: Math.round((14.2 - good * 0.12 + hard * 0.12 + was.out * 0.15 + ill * 1.9 + (R() - 0.5) * 0.4) * 10) / 10,
+ox: Math.round((96.8 - ill * 1.7 + (R() - 0.5) * 0.9) * 10) / 10,
+temp: Math.round((slowWave(n, 23, 4) * 0.14 + hard * 0.08 + was.out * 0.09 + ill * 1.05 + (R() - 0.5) * 0.24) * 10) / 10,
+vo2,
+};
+const load = 24 + busy * 4 + (W ? W.min * { Strength: 1.75, Run: 3.1, Walk: 0.7, Hike: 1.5 }[W.kind] : 0) - ill * 12;
+fit += (load - fit) / 42;
+tired += (load - tired) / 6;
+vo2 += (44.3 + fit * 0.035 + far * 2.1 - ill * 3 - vo2) * 0.05;
+was = { load, out, sick: ill, busy };
+}
+exampleYear = { sig, days };
+return days[d];
+}
+function exampleStages(R, inBed, fall, L0) {
 const L = [["awake", 0, fall]];
 let t = fall,
 round = 0;
@@ -18277,13 +21802,13 @@ t += m;
 };
 while (t < inBed) {
 put("light", 14 + R() * 16);
-if (round < 4) put("deep", [38, 27, 14, 6][round] * (0.75 + R() * 0.5));
-const woke = R() < 0.45 ? 1 + R() * 3 : 0,
+if (round < 4) put("deep", [38, 27, 14, 6][round] * (0.75 + R() * 0.5) * (1 + L0.hard * 0.12 - L0.late * 0.07 - L0.sick * 0.25)); // deeper after a hard day
+const woke = R() < 0.45 + L0.sick * 0.4 + L0.late * 0.08 ? 1 + R() * (3 + L0.sick * 9) : 0,
 light = 18 + R() * 20;
 put("light", light * 0.45);
 if (woke) put("awake", woke);
 put("light", light * 0.55);
-put("rem", [9, 17, 25, 31, 33][Math.min(4, round)] * (0.75 + R() * 0.5));
+put("rem", [9, 17, 25, 31, 33][Math.min(4, round)] * (0.75 + R() * 0.5) * (1 - L0.late * 0.1 - L0.sick * 0.15));
 if (R() < 0.4) put("awake", 1 + R() * (R() < 0.25 ? 14 : 4));
 round++;
 }
@@ -18316,32 +21841,37 @@ fit("hr", n.hr);
 fit("hrv", n.hrv);
 fit("br", n.br);
 C.ox = C.ox.map(v => Math.max(90, Math.min(99, v)));
+const p = R() * 6,
+q = R() * 6,
+T = C.hr.map((_, i) => {
+const h = i / 12,
+left = (N - i) / 12;
+return -0.55 * Math.exp(-h / 0.8) - 0.4 * Math.exp(-left / 0.9) + 0.17 * Math.sin(h * 3.6 + p) + 0.1 * Math.sin(h * 6.7 + q);
+}),
+mid = meanOf(T);
+C.temp = T.map(v => Math.round((v - mid + n.temp) * 100) / 100);
 return C;
 }
 function exampleNight(d) {
 const R = seededRandom(+d.replace(/-/g, "") * 13 + 5),
 n = dayNum(d),
-w = slowWave(n, 41, 1),
-late = [5, 6].includes(dow(shiftDay(d, -1))) ? 0.7 : 0, // later on Friday and Saturday
-bad = R() < 0.09;
-const bed = 22.9 + late + (R() - 0.5) * 0.9 + (bad ? 0.9 : 0), // hours after noon of the day before would be clumsy, so 25.5 is half past one
-inBed = Math.round((7.75 + w * 0.3 + (R() - 0.5) * 0.9 - (bad ? 1.5 : 0)) * 60),
-fall = Math.round(6 + R() * 14 + (bad ? 16 : 0)),
-seg = exampleStages(R, inBed, fall);
+L = exampleLife(d),
+rough = L.sick * 1.2 + L.late * 0.35 + L.busy * 0.4; // how badly he slept
+const bed = Math.round(L.bed * 60) / 60,
+inBed = Math.round((L.up + 24 - bed) * 60),
+fall = Math.round(6 + R() * 11 + L.busy * 12 + L.sick * 14),
+seg = exampleStages(R, inBed, fall, L);
 const min = { deep: 0, rem: 0, light: 0, awake: 0 };
 seg.forEach(s => {
 min[s[0]] += s[2];
 });
 const wakes = seg.slice(1).filter(s => s[0] === "awake"),
 asleep = inBed - min.awake,
-extra = Math.round(R() * 30 + (bad ? 8 : 0)), // on top of his normal 7 hours 40
-hard = Math.round(extra * 0.4),
+extra = Math.round(Math.min(48, L.debt * 0.22 + L.hard * 16 + L.sick * 20)), // on top of his normal 7 hours 40
+hard = Math.round(L.hard * 16 + L.sick * 20),
 need = 460 + extra,
-stir = Math.round(9 + R() * 14 + (bad ? 9 : 0)),
-hrv = Math.round(70 + w * 7 + (R() - 0.5) * 9 - (bad ? 14 : 0)),
-hr = Math.round((53 - w * 1.6 + (R() - 0.5) * 2 + (bad ? 3.5 : 0)) * 10) / 10,
-br = Math.round((14.3 - w * 0.2 + (R() - 0.5) * 0.5) * 10) / 10,
-ox = Math.round((96.7 + (R() - 0.5) * 1) * 10) / 10;
+stir = Math.round(9 + R() * 11 + rough * 11),
+{ hrv, hr, br, ox } = L;
 const score = Math.round(Math.max(38, Math.min(98, 97 - Math.max(0, need - asleep) * 0.14 - min.awake * 0.13 - stir * 0.25)));
 const N = {
 bed,
@@ -18352,7 +21882,7 @@ fall,
 seg,
 min,
 need,
-needBy: { base: 460, debt: extra - hard, strain: hard },
+needBy: { base: 460, debt: Math.max(0, extra - hard), strain: Math.min(extra, hard) },
 stir,
 score,
 hrv,
@@ -18361,30 +21891,54 @@ br,
 ox,
 wakes: wakes.length,
 longWakes: wakes.filter(s => s[2] >= 5).length,
-nap: R() < 0.13 ? 20 + Math.round(R() * 35) : 0,
+nap: R() < 0.05 + L.debt * 0.0022 + L.sick * 0.5 ? 20 + Math.round(R() * 35 + L.sick * 40) : 0, // after short nights he lies down
 napAt: 13 + ((n * 7) % 9) / 6, // after lunch
 hrvDeep: hrv + 7 + Math.round(R() * 4),
 brBy: { deep: br - 0.5, rem: br + 0.6, light: br },
-temp: Math.round((slowWave(n, 23, 4) * 0.22 + (R() - 0.5) * 0.3 + (bad ? 0.35 : 0)) * 10) / 10,
-breaks: R() < 0.72 ? 1 : R() < 0.8 ? 2 : 3, // changes in breathing: few, some, many
+temp: L.temp,
+breaks: R() < 0.76 - rough * 0.3 ? 1 : R() < 0.8 ? 2 : 3, // changes in breathing: few, some, many
 };
-return lazyField(N, "curves", () => exampleNightCurves(R, N));
+lazyField(N, "curves", () => exampleNightCurves(R, N));
+return lazyField(N, "oxLow", () => Math.min(...N.curves.ox));
 }
-const EXAMPLE_WORKOUTS = [
-["Strength", 52, 124, 58],
-["Strength", 61, 130, 71],
-["Run", 31, 151, 88],
-["Strength", 47, 121, 49],
-["Walk", 38, 101, 26],
-];
+const HARD_ON_HEART = {
+Quads: 1,
+Glutes: 0.95,
+Hamstrings: 0.9,
+"Lower back": 0.9,
+Lats: 0.8,
+"Upper back": 0.8,
+Chest: 0.72,
+Shoulders: 0.7,
+Core: 0.45,
+Calves: 0.42,
+Traps: 0.4,
+"Side delts": 0.38,
+"Rear delts": 0.36,
+Triceps: 0.36,
+Biceps: 0.34,
+Forearms: 0.22,
+Neck: 0.14,
+};
+const heartOfSet = id => {
+const x = getEx(id) || {};
+return (HARD_ON_HEART[x.m] || 0.5) * (x.kind === "c" || !HARD_ON_HEART[x.m] || HARD_ON_HEART[x.m] < 0.5 ? 1 : 0.68); // one joint takes less
+};
 function exampleWorkoutHeart(R, W) {
-const L = [];
+const L = [],
+sets = W.sid ? setMinutes(W.sid, W.from).filter(q => q.m <= W.min) : [],
+tops = sets.map(q => 9 + heartOfSet(q.id) * 46 + (R() - 0.3) * 7);
 let set = 0,
 peak = 0,
 a = 0;
 for (let m = 0; m < W.min; m++) {
 const warm = Math.min(1, 0.45 + m / 12);
 a = a * 0.6 + (R() - 0.5) * 4;
+if (sets.length > 2) {
+const up = Math.max(...sets.map((q, i) => tops[i] * (m < q.m ? Math.exp(-(q.m - m) / 0.7) : Math.exp(-(m - q.m) / 1.9))));
+L.push(Math.round(97 + (W.avg - 106) * warm + up * (0.7 + 0.3 * warm) + a * 0.7));
+continue;
+}
 if (W.kind === "Strength") {
 if (m >= set) {
 set = m + 3 + Math.floor(R() * 2);
@@ -18392,26 +21946,36 @@ peak = 26 + R() * 34;
 }
 const q = set - m; // minutes until the next set
 L.push(Math.round(92 + (W.avg - 100) * warm + (q >= 3 ? peak : q === 2 ? peak * 0.55 : 2) * warm + a));
-} else L.push(Math.round(W.avg * (0.78 + 0.22 * warm) + (W.kind === "Run" ? 10 * (m / W.min) : 0) + a * 1.2));
+} else
+L.push(
+Math.round(
+W.avg * (0.78 + 0.22 * warm) + (W.kind === "Run" ? 10 * (m / W.min) : W.kind === "Hike" ? 9 * Math.sin(m / 21) : 0) + a * 1.2
+)
+);
 }
 return L;
 }
-function exampleHeart(R, n, W, now) {
+function exampleHeart(R, n, W, now, L) {
 const H = [],
 up = (n.up % 24) * 60,
-hills = [up + 45 + R() * 40, 760 + R() * 60, 1060 + R() * 80]
-.map(x => [x, 38 + R() * 26, 24 + R() * 12])
+hills = [up + 45 + R() * 40, 760 + R() * 60, L.out > 0.7 ? 1190 + R() * 60 : 1060 + R() * 80]
+.map(x => [x, 38 + R() * 26, (24 + R() * 12) * (1 - L.sick * 0.7)])
 .concat([...Array(11)].map(() => [up + R() * (1380 - up), 18 + R() * 34, 4 + R() * 12]));
 let a = 0,
 slow = 0;
-for (let t = 0; t < now; t += 5) {
+for (let t = 0; t < 1440; t += 5) {
 a = a * 0.7 + (R() - 0.5) * 3.6;
 slow = slow * 0.95 + (R() - 0.5) * 2.2;
+if (t >= now) continue;
+if (t < (n.bed - 24) * 60) {
+H.push(Math.round(82 + a * 1.5 + slow * 0.5)); // a late night: midnight has passed and he is still up
+continue;
+}
 if (t < up) {
 H.push(Math.round(n.curves.hr[Math.min(n.curves.hr.length - 1, Math.max(0, Math.round((t + (24 - n.bed) * 60) / 5)))]));
 continue;
 }
-let v = 67 + 5 * Math.sin((t - 420) / 190) + slow + a;
+let v = n.hr + 13 + 5 * Math.sin((t - 420) / 190) + L.busy * 3 + slow + a;
 hills.forEach(h => {
 const q = (t - h[0]) / h[1];
 if (q > 0 && q < 1) v += h[2] * Math.pow(Math.sin(Math.PI * Math.pow(q, 0.8)), 1.4);
@@ -18420,7 +21984,8 @@ if (W && t >= W.at && t < W.at + W.min) {
 const part = W.heart.slice(Math.floor(t - W.at), Math.floor(t - W.at) + 5);
 v = part.length ? meanOf(part) : W.avg;
 } else if (W && t >= W.at + W.min && t < W.at + W.min + 25) v += 22 * (1 - (t - W.at - W.min) / 25);
-if (t > 1320) v -= 6;
+if (W && W.kind !== "Walk" && t >= W.at + W.min) v += 5 * Math.max(0, 1 - (t - W.at - W.min) / 300); // it stays a little higher for hours
+if (t > 1320) v += L.out > 0.7 ? 7 : -6;
 if (t < up + 20) v = n.hr + ((v - n.hr) * (t - up + 5)) / 25; // waking up takes a while
 H.push(Math.round(Math.max(48, v)));
 }
@@ -18428,13 +21993,15 @@ return H;
 }
 function exampleQuarters(hours, now, d) {
 const R = seededRandom(+d.replace(/-/g, "") * 17 + 9);
-return hours.flatMap((s, h) => {
-const open = [0, 1, 2, 3].map(q => (h * 60 + q * 15 < now ? Math.pow(R(), 2.2) + 0.03 : 0)),
-sum = open.reduce((a, b) => a + b, 0) || 1,
+return hours
+.flatMap(s => {
+const open = [0, 1, 2, 3].map(() => Math.pow(R(), 2.2) + 0.03),
+sum = open.reduce((a, b) => a + b, 0),
 L = open.map(v => Math.floor((s * v) / sum));
 L[open.indexOf(Math.max(...open))] += s - L.reduce((a, b) => a + b, 0);
 return L;
-});
+})
+.map((v, q) => Math.round(v * between((now - q * 15) / 15, 0, 1)));
 }
 function exampleBurn(active, hours, W, now) {
 const L = hours
@@ -18454,17 +22021,17 @@ const EXAMPLE_MAX_HEART = 196;
 function exampleDayPart(d, night) {
 const R = seededRandom(+d.replace(/-/g, "") * 29 + 11),
 n = dayNum(d),
-w = slowWave(n, 41, 1),
+L = exampleLife(d),
+free = [0, 6].includes(dow(d)),
 clock = new Date(),
 now = d === TODAY ? clock.getHours() * 60 + clock.getMinutes() : 1440;
-const rest = dow(d) === 6 || R() < 0.12,
-q = EXAMPLE_WORKOUTS[Math.floor(R() * EXAMPLE_WORKOUTS.length)],
-at = Math.round((R() < 0.6 ? 435 : 1050) + R() * 50);
-let W = rest || at > now ? null : { kind: q[0], at, min: Math.min(q[1] + Math.round(R() * 8), Math.max(5, now - at)), avg: q[2] };
-const hills = (n - dayNum("2026-11-21")) % 91 === 0;
-if (hills && now > 720) W = { kind: "Hike", at: 495, min: Math.min(215, now - 495), avg: 143 };
-if (W) W.heart = exampleWorkoutHeart(R, W);
-const heart = exampleHeart(R, night, W, now),
+let W = L.W && Object.assign({}, L.W);
+if (W) W.heart = exampleWorkoutHeart(exampleSeed(d, 19), W);
+const plan = W;
+if (W && W.at + 5 > now)
+W = null; // still to come
+else if (W && W.at + W.min > now) W = Object.assign({}, W, { min: now - W.at, heart: W.heart.slice(0, now - W.at) }); // he is in the middle of it
+const heart = exampleHeart(R, night, W, now, L),
 zoneOf = b => [0.5, 0.6, 0.7, 0.8, 0.9].filter(f => b >= EXAMPLE_MAX_HEART * f).length,
 zones = [0, 0, 0, 0, 0];
 heart.forEach((b, i) => {
@@ -18477,38 +22044,60 @@ W.heart.forEach(b => {
 const z = zoneOf(b);
 if (z) zones[z - 1]++;
 });
-const hours = [...Array(24)].map((_, h) => {
-if (h * 60 >= now) return 0;
-const part = Math.min(1, (now - h * 60) / 60);
-const s =
-h * 60 + 60 <= (night.up % 24) * 60 || h > 22
+const wholeHours = [...Array(24)].map((_, h) => {
+const walks = free ? [10, 11, 16, 17] : [8, 12, 13, 17, 18],
+s =
+(h * 60 + 60 <= (night.up % 24) * 60 || h > (L.out > 0.7 ? 23 : 22)
 ? 0
-: (110 + R() * 420 + ([8, 12, 13, 17, 18].includes(h) ? 700 + R() * 900 : 0)) * part;
-const inside = W ? between(Math.min(W.at + W.min, h * 60 + 60) - Math.max(W.at, h * 60), 0, 60) / 60 : 0; // how much of the hour
-if (W && W.kind === "Hike") return Math.round(inside ? inside * (4900 + R() * 700) + s * (1 - inside) : s);
-return Math.round(s + (W && Math.floor(W.at / 60) === h ? (W.kind === "Strength" ? 500 : 3200) : 0));
+: 90 +
+R() * 380 +
+(walks.includes(h) ? (free ? 200 + R() * 1700 : 600 + R() * 850) : 0) +
+(L.out > 0.7 && h > 19 ? 500 + R() * 900 : 0)) *
+(1 - L.sick * 0.78);
+const inside = plan ? between(Math.min(plan.at + plan.min, h * 60 + 60) - Math.max(plan.at, h * 60), 0, 60) / 60 : 0; // how much of the hour
+if (plan && plan.kind === "Hike") return Math.round(inside ? inside * (4900 + R() * 700) + s * (1 - inside) : s);
+return Math.round(
+s + (plan && Math.floor(plan.at / 60) === h ? (plan.kind === "Strength" ? 500 : plan.min * (plan.kind === "Run" ? 160 : 98)) : 0)
+);
 }),
+quarters = exampleQuarters(wholeHours, now, d),
+hours = wholeHours.map((_, h) => quarters.slice(h * 4, h * 4 + 4).reduce((a, b) => a + b, 0)),
 steps = hours.reduce((a, b) => a + b, 0),
-quarters = exampleQuarters(hours, now, d),
 active = Math.round(steps * 0.042 + zoneEffort(zones) * 2.6),
 base = Math.round((1610 * now) / 1440);
 const half = Math.ceil(now / 30),
 stress = [],
 energy = [];
-let e = 34 + w * 5 + R() * 8,
+const fresh = between((L.hrv - 62 - L.far * 9) / 12, -2, 1); // the morning after a hard day, a late night or in a sick week he starts lower
+let e = 32 + fresh * 7 + R() * 8,
 s0 = 0;
 const wake = (night.up % 24) * 60,
-busy = R() * 14,
-gain = 22 + (night.score - 55) * 1.05 + w * 5;
-for (let i = 0; i < half; i++) {
+busy = R() * 8 + L.busy * 16 + L.sick * 20 - fresh * 4 - (free ? 6 : 0),
+gain = 20 + (night.score - 55) * 1.02 + fresh * 7;
+for (let i = 0; i < 48; i++) {
 const t = i * 30,
 asleep = t < wake,
-hard = W && t + 30 > W.at && t < W.at + W.min;
+hard = W && t + 30 > W.at && t < W.at + W.min,
+after = W && W.kind !== "Walk" && t >= W.at + W.min ? 16 * Math.max(0, 1 - (t - W.at - W.min) / 210) : 0; // a workout keeps the body busy for a while
 s0 = s0 * 0.6 + (R() - 0.5) * 20;
+if (i >= half) continue;
 stress.push(
-hard ? 0 : Math.round(Math.max(5, Math.min(92, asleep ? 13 + s0 * 0.4 : 37 - w * 7 + busy + 13 * Math.sin(t / 150) + s0 * 1.35)))
+hard
+? 0
+: Math.round(
+Math.max(
+5,
+Math.min(92, asleep ? 13 + L.sick * 14 + L.late * 4 + s0 * 0.4 : 32 + busy + after + 12 * Math.sin(t / 150) + s0 * 1.25)
+)
+)
 );
-e += asleep ? (gain * 30) / Math.max(60, wake) : hard ? -7 : t > 1380 ? 1.5 : -1.35 - Math.max(0, stress[i] - 30) * 0.03;
+e += asleep
+? (gain * 30) / Math.max(60, wake)
+: hard
+? -between((W.avg - 88) / 5, 1.5, 9)
+: t > 1380 && !(L.out > 0.7)
+? 1.5
+: -0.95 - Math.max(0, stress[i] - 30) * 0.025 - L.sick * 0.4;
 e = Math.max(6, Math.min(98, e));
 energy.push(Math.round(e));
 }
@@ -18534,7 +22123,7 @@ km: Math.round(steps * 0.00073 * 100) / 100,
 stressAvg: Math.round(stress.filter(Boolean).reduce((a, b) => a + b, 0) / Math.max(1, stress.filter(Boolean).length)),
 stressSplit: split,
 brAwake: Math.round((night.br + 1.6) * 10) / 10,
-vo2: Math.round((47.4 + (n - dayNum(TODAY) + 400) * 0.0052 + slowWave(n, 60, 2) * 0.5) * 10) / 10,
+vo2: Math.round(L.vo2 * 10) / 10,
 fitAge: 21,
 alerts: [],
 workouts: [],
@@ -18557,9 +22146,9 @@ heart: cut,
 zones: wz,
 kcal: Math.round(W.min * { Run: 11.5, Walk: 5, Hike: 7.4, Strength: 6.4 }[W.kind]),
 load: l,
-aerobic: Math.round(Math.min(4.4, W.kind === "Strength" ? 1.1 + l / 130 : 0.9 + l / 24) * 10) / 10,
+aerobic: Math.round(Math.min(4.6, W.kind === "Strength" ? 1.1 + l / 130 : 0.9 + l / 24) * 10) / 10,
 anaerobic: Math.round((W.kind === "Strength" ? 2.5 + R() * 1.2 : W.kind === "Run" ? 0.6 + R() * 0.8 : 0) * 10) / 10,
-reps: W.kind === "Strength" ? 130 + Math.round(R() * 60) : 0,
+reps: W.kind === "Strength" ? W.sets * 8 + Math.round(R() * W.sets * 2) : 0,
 km: W.kind === "Run" ? Math.round(W.min * 0.168 * 10) / 10 : W.kind === "Strength" ? 0 : Math.round(W.min * 0.085 * 10) / 10,
 recover: Math.min(72, Math.round(8 + l * 0.32)),
 });
@@ -18569,6 +22158,7 @@ return D;
 }
 function exampleDay(d) {
 if (d > TODAY || d < shiftDay(TODAY, -EXAMPLE_DAYS)) return null;
+if (!exampleLife(d) || exampleLife(d).off) return null; // the band lay on the table
 const night = exampleNight(d);
 const clock = new Date();
 if (d === TODAY && clock.getHours() + clock.getMinutes() / 60 < (night.up % 24) + 0.1) return null; // still asleep: today has no numbers yet
@@ -18576,15 +22166,13 @@ if (d === TODAY && night.nap && night.napAt * 60 + night.nap > clock.getHours() 
 return { night, day: exampleDayPart(d, night) };
 }
 const exampleSource = {
-band: "garmin",
+band: "example",
 example: true,
 at: () => Math.floor(Date.now() / 60000) * 60000, // these grow every minute, like a band would
 day: exampleDay,
 };
-const BANDS = { garmin: "Garmin CIRQA" };
 const bandSource = () => exampleSource;
 const bandIsExample = () => !!bandSource().example;
-const bandName = () => BANDS[bandSource().band] || "";
 const bandDays = {};
 let bandDaysAt = 0,
 bandDaysOf = "";
@@ -18602,7 +22190,11 @@ bandDaysAt = t;
 delete bandDays[TODAY]; // only today still grows
 delete readyCache[TODAY];
 }
-return d in bandDays ? bandDays[d] : (bandDays[d] = S.day(d));
+if (!(d in bandDays)) {
+const r = S.day(d);
+bandDays[d] = r && Object.assign(r, { date: d });
+}
+return bandDays[d];
 }
 const newestBandDay = () => {
 for (let i = 0; i < 14; i++) if (bandDay(shiftDay(TODAY, -i))) return shiftDay(TODAY, -i);
@@ -18673,25 +22265,47 @@ L.length < 3 ? null : { score: Math.round(between(L.reduce((a, x) => a + x.p * x
 const readyWord = s => (s >= 65 ? "High" : s >= 40 ? "Normal" : "Low");
 const ZONE_WEIGHT = [0.35, 0.75, 1.5, 2.6, 4];
 const zoneEffort = z => (z || []).reduce((a, m, i) => a + m * ZONE_WEIGHT[i], 0);
+const setsDone = r => ((daysFromLog[r.date] || {}).sets || []).filter(x => !x.ts || Date.parse(x.ts) <= Date.now());
+const setEffort = x => 2.6 - 0.3 * (x.rir == null ? 2 : between(x.rir, 0, 4));
+function stressEfforts(r) {
+const W = r.day.workouts || [],
+H = r.day.heart,
+easy = (r.day.maxHeart || 196) * 0.5,
+up = (r.night.up % 24) * 60;
+return (r.day.stress || []).map((v, i) => {
+const t = i * 30;
+if (!(v > 50) || t < up || W.some(w => t + 30 > w.at && t < w.at + w.min + 120)) return 0;
+const calm = H ? H.slice(i * 6, i * 6 + 6).filter(b => b < easy).length * 5 : 30;
+return calm * 0.15 * ((v - 50) / 50);
+});
+}
 function effortParts(r) {
 const W = r.day.workouts || [],
-inside = W.reduce((a, w) => a + zoneEffort(w.zones) + (w.kind === "Strength" ? w.min * 0.9 : 0), 0),
+sets = setsDone(r).reduce((a, x) => a + setEffort(x), 0),
+lifting = sets || W.reduce((a, w) => a + (w.kind === "Strength" ? w.min * 0.9 : 0), 0),
+inside = lifting + W.reduce((a, w) => a + zoneEffort(w.zones), 0),
 rest = Math.max(0, zoneEffort(r.day.zones) - W.reduce((a, w) => a + zoneEffort(w.zones), 0));
-return { workouts: inside, heart: rest, steps: ((r.day.steps || 0) / 1000) * 1.3 };
+return { workouts: inside, heart: rest, steps: ((r.day.steps || 0) / 1000) * 1.3, stress: stressEfforts(r).reduce((a, v) => a + v, 0) };
 }
 const dayEffort = r => {
 const P = effortParts(r);
-return Math.round(P.workouts + P.heart + P.steps);
+return Math.round(P.workouts + P.heart + P.steps + P.stress);
 };
-const strainOf = r => {
-const e = dayEffort(r),
-bend = 95 * Math.log(5);
-return Math.round(e <= bend ? 100 * (1 - Math.exp(-e / 95)) : 80 + ((e - bend) * 20) / 95);
+const strainScale = e => {
+const bend = 95 * Math.log(5);
+return e <= bend ? 100 * (1 - Math.exp(-e / 95)) : 80 + ((e - bend) * 20) / 95;
 };
-const strainWord = s => (s >= 67 ? "Hard" : s >= 34 ? "Medium" : "Light");
-function strainGoal(d) {
-const s = readiness(d);
-return !s ? null : s.score >= 65 ? [55, 80] : s.score >= 40 ? [35, 60] : [10, 35];
+const strainOf = r => Math.round(strainScale(dayEffort(r)));
+function strainLevel(d) {
+const s = readiness(d),
+L = daysBefore(d, 28)
+.filter(x => workoutsOn(x).length)
+.map(x => bandValue(x, strainOf))
+.filter(v => v != null)
+.sort((a, b) => a - b);
+if (!s || L.length < 4) return null;
+const more = s.score - 60;
+return Math.round(between(L[L.length >> 1] + more * (more > 0 ? 0.4 : 1), 20, 95));
 }
 const needOf = r => r.night.need || 480;
 const ownSleepScore = (r, d) => {
@@ -18749,28 +22363,6 @@ lost = meanOf(L.map(x => (x.night.inBed || x.night.asleep * 1.08) - x.night.asle
 bed = Math.round((up - (need + lost) / 60) * 12) / 12;
 return { need, by: r.night.needBy, bed, up: Math.round(up * 12) / 12 };
 }
-function restLeft(d) {
-const now = d === TODAY ? new Date().getHours() + new Date().getMinutes() / 60 : 24;
-let left = 0,
-of = 0,
-from = null;
-[0, 1, 2, 3].forEach(i => {
-const x = shiftDay(d, -i),
-r = bandDay(x);
-((r && r.day.workouts) || []).forEach(w => {
-if (w.recover == null) return;
-of = of || w.recover;
-const v = (w.at + w.min) / 60 + w.recover - i * 24 - now;
-from = from || { w, d: x };
-if (v > left) {
-left = v;
-of = w.recover;
-from = { w, d: x };
-}
-});
-});
-return from ? { left: Math.ceil(left), of, from } : null;
-}
 const againstUsual = (v, u) => (!u ? "" : v > u.hi ? "Above your usual" : v < u.lo ? "Below your usual" : "In your usual range");
 const hourClock = h => {
 let m = Math.round((((h % 24) + 24) % 24) * 60) % 1440;
@@ -18783,6 +22375,8 @@ const twoDigits = v => Math.round(v * 100) / 100;
 const healthWidth = () => Math.min(($("#main") && $("#main").clientWidth) || innerWidth, 600);
 const cardGraphWidth = () => healthWidth() - 72; // a card stands 20 from the edge and its graph 16 inside of it
 const pageGraphWidth = () => healthWidth() - 32;
+const CARD_PLOT = { hours: 220, ruler: 208, words: 182 }; // hours (axisWords), a ruler with three times (threeTimes), a row of words
+const CARD_PICTURE = 144; // the round picture in a small card
 function smoothLine(P, start) {
 const n = P.length;
 if (!n) return "";
@@ -18817,6 +22411,19 @@ function calmed(V, times) {
 for (let t = 0; t < (times == null ? 1 : times); t++)
 V = V.map((v, i) => (i && i < V.length - 1 ? (V[i - 1] + 2 * v + V[i + 1]) / 4 : v));
 return V;
+}
+function smoothRun(P) {
+let d = "M" + twoDigits(P[0][0]) + " " + twoDigits(P[0][1]);
+for (let i = 0; i < P.length - 1; i++) {
+const a = P[i - 1] || P[i],
+b = P[i],
+c = P[i + 1],
+e = P[i + 2] || c;
+d +=
+(i ? "S" : "C" + twoDigits(b[0] + (c[0] - a[0]) / 6) + " " + twoDigits(b[1] + (c[1] - a[1]) / 6) + " ") +
+[c[0] - (e[0] - b[0]) / 6, c[1] - (e[1] - b[1]) / 6, c[0], c[1]].map(twoDigits).join(" ");
+}
+return d;
 }
 const upDownColour = (id, h, stops) =>
 '<linearGradient id="' +
@@ -18916,6 +22523,14 @@ x =>
 '<span class="' + (x[0] <= 0.03 ? "a" : x[0] >= 0.97 ? "z" : "") + '" style="left:' + twoDigits(x[0] * 100) + '%">' + x[1] + "</span>"
 ).join("") +
 "</div>";
+const threeTimes = (a, b, c) =>
+'<div class="h-three"><div class="n4-ebt"><i></i><span></span><i></i><span></span><i></i></div><div class="n4-ebx n4-ebx3"><div><span>' +
+a +
+'</span><span style="left:50%">' +
+b +
+"</span><span>" +
+c +
+"</span></div></div></div>";
 const DAY_WORDS = [
 [0, "12 AM"],
 [0.25, "6 AM"],
@@ -18924,6 +22539,41 @@ const DAY_WORDS = [
 [1, "12 AM"],
 ];
 const DAY_LINES = [0, 0.25, 0.5, 0.75, 1];
+function layeredStreams(Z, colours, P, F, y, light) {
+const edge = k => P.map((q, i) => [q.x, y(Z.slice(0, k).reduce((a, z) => a + z[i], 0))]);
+return Z.map((z, k) => {
+if (Math.max(...z) < 0.4) return "";
+const top = edge(k + 1).map(q => [q[0], q[1] + 2]), // a little dark between two of them
+low = edge(k).reverse(),
+g = F.key + k,
+side = (id, from, to) =>
+'<linearGradient id="' +
+id +
+'" gradientUnits="userSpaceOnUse" x1="0" x2="' +
+F.w +
+'" y1="0" y2="0"><stop offset="0" stop-color="' +
+colours[k] +
+'" stop-opacity="' +
+from +
+'"/><stop offset="1" stop-color="' +
+colours[k] +
+'" stop-opacity="' +
+to +
+'"/></linearGradient>';
+return (
+side(g, light ? 0.2 : 0.04, light || 0.24) +
+side(g + "l", light ? 0.7 : 0.4, 1) +
+'<path fill="url(#' +
+g +
+')" d="' +
+smoothLine(top) +
+"L" +
+smoothLine(low).slice(1) +
+'Z"/>' +
+strokePath(smoothLine(top), "url(#" + g + "l)", 'style="stroke-width:1.75"')
+);
+}).join("");
+}
 const headOf = (label, value, unit, right) =>
 (right
 ? '<div class="n4-hd2"><span>' + right[0] + "</span><b" + (right[2] ? ' class="' + right[2] + '"' : "") + ">" + right[1] + "</b></div>"
@@ -18945,19 +22595,46 @@ return '<div class="h-gl" data-g="' + id + '">' + html + '<i class="h-cur"></i><
 let healthGlide = null;
 function showHealthPoint(box, i) {
 const G = healthGlides[box.dataset.g],
-hd = $("#n4in .n4-hd"),
+hd = G && G.head && $("#n4in .n4-hd"), // At a glance has no number over the graph: it has them beside it
 cur = $(".h-cur", box);
-if (!G || !hd) return;
+if (!G || (G.head && !hd)) return;
 const foot = G.foot && $(".h-foot", box.parentNode); // a small line under the graph that follows the finger too
-if (box.__hd == null) {
+if (hd && box.__hd == null) {
 box.__hd = hd.innerHTML;
 if (foot) box.__ft = foot.innerHTML;
 }
 box.classList.toggle("on", i != null);
-hd.innerHTML = i == null ? box.__hd : G.head(i);
+if (hd) hd.innerHTML = i == null ? box.__hd : G.head(i);
 if (foot) foot.innerHTML = i == null ? box.__ft : G.foot(i);
-if (i != null && G.xs) cur.style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
+if (i == null) flowOf(box, true);
+if (i != null && G.xs) ($(".h-own", box) || cur).style.transform = "translateX(" + twoDigits(G.xs[i] * box.clientWidth) + "px)";
 $$("[data-i]", box).forEach(e => e.classList.toggle("sel", i != null && +e.dataset.i === i));
+if (G.live) G.live(i, box); // a picture that changes with the finger. i is null when he lets go
+}
+function runTo(el, v, from, draw) {
+const R = el.__run || (el.__run = { v: from, s: 0 });
+R.to = v;
+R.draw = draw;
+if (R.on) return;
+if (wantsNoMotion()) return draw((R.v = v));
+R.on = true;
+let last = performance.now();
+const step = now => {
+const dt = between((now - last) / 1000, 0.001, 0.032);
+last = now;
+R.s += ((R.to - R.v) * 320 - R.s * 34) * dt;
+R.v += R.s * dt;
+const near = Math.abs(R.to - R.v) < 0.002 * (1 + Math.abs(R.to)) && Math.abs(R.s) < 0.02 * (1 + Math.abs(R.to));
+if (near) {
+R.v = R.to;
+R.s = 0;
+R.on = false;
+}
+if (!el.isConnected) return (R.on = false);
+R.draw(R.v);
+if (!near) requestAnimationFrame(step);
+};
+requestAnimationFrame(step);
 }
 const healthPointAt = (box, x, cy) => {
 const G = healthGlides[box.dataset.g],
@@ -18976,9 +22653,24 @@ held = $(".h-gl.on");
 if (held && held !== box && !(e.target.closest && e.target.closest(".n4-seg"))) showHealthPoint(held, null);
 if (!box || e.button > 0 || healthGlide || !healthGlides[box.dataset.g]) return;
 const i = healthPointAt(box, e.clientX, e.clientY);
-healthGlide = { id: e.pointerId, box, i, i0: i, dx: 0, x: e.clientX, t: Date.now(), was: box.classList.contains("on") ? box.__i : null };
+healthGlide = {
+id: e.pointerId,
+box,
+i,
+i0: i,
+dx: 0,
+x: e.clientX,
+y: e.clientY,
+t: Date.now(),
+was: box.classList.contains("on") ? box.__i : null,
+};
 showHealthPoint(box, i);
+flowOf(box);
 });
+const flowOf = (box, end) => {
+const G = healthGlides[box.dataset.g];
+if (G && G.flow) G.flow(box, end);
+};
 document.addEventListener("pointermove", e => {
 const G = healthGlide;
 if (!G || G.id !== e.pointerId || !G.box.isConnected) return;
@@ -18986,6 +22678,7 @@ if (Math.abs(e.clientX - G.x) > 6) G.moved = true;
 G.dx = e.clientX - G.x;
 const i = healthPointAt(G.box, e.clientX, e.clientY);
 if (i !== G.i) showHealthPoint(G.box, (G.i = i));
+flowOf(G.box);
 });
 const endHealthGlide = e => {
 const G = healthGlide;
@@ -18995,6 +22688,18 @@ if (!G.box.isConnected) return;
 const keep = e.type === "pointerup" && !G.moved && Date.now() - G.t < 350 && G.was !== G.i;
 G.box.__i = keep ? G.i : null;
 if (!keep) showHealthPoint(G.box, null);
+};
+const glideHolds = t => {
+const G = healthGlide;
+if (!G || !G.box.isConnected) return false;
+if (!G.locked) {
+const dx = Math.abs(t.clientX - G.x),
+dy = Math.abs(t.clientY - G.y),
+W = healthGlides[G.box.dataset.g],
+r = G.box.getBoundingClientRect();
+G.locked = Date.now() - G.t > 130 || dx > dy * 0.55 || !!(W && W.hold && W.hold(G.x - r.left, G.y - r.top));
+}
+return G.locked;
 };
 document.addEventListener("pointerup", endHealthGlide);
 document.addEventListener("pointercancel", endHealthGlide);
@@ -19101,7 +22806,7 @@ MONTHS_SHORT[dateOf(q[0]).getMonth()] +
 dateOf(q[q.length - 1]).getDate() +
 " " +
 MONTHS_SHORT[dateOf(q[q.length - 1]).getMonth()];
-function pieceRows(id, r, text) {
+function pieceRows(id, r, text, note) {
 const row = (name, ds, go) => {
 const t = text(ds.filter(d => d <= TODAY));
 return t
@@ -19111,6 +22816,7 @@ return t
 id +
 '"><div class="n4-m"><b>' +
 name +
+(note ? "<i>" + note(ds.filter(d => d <= TODAY)) + "</i>" : "") +
 "</b></div><em>" +
 t +
 "</em>" +
@@ -19159,8 +22865,11 @@ if (!onHealthPage()) return null;
 const r = graphState(PAGE.kind).r,
 at = periodAt(r);
 if (r === "D") {
-const d = shiftDay(PAGE.day || newestBandDay(), n);
-return bandDay(d) ? { day: d } : null;
+for (let i = 1; i < 9; i++) {
+const d = shiftDay(PAGE.day || newestBandDay(), n * i);
+if (bandDay(d)) return { day: d };
+}
+return null;
 }
 if (!at) return null;
 const T = dateOf(at),
@@ -19268,8 +22977,8 @@ e => {
 dayDrag = null;
 const t = e.touches[0],
 on = q => e.target.closest && e.target.closest(q);
-if (!t || e.touches.length > 1 || t.clientX < EDGE || !swipesDays() || on(".n4-seg,.h-turn,.n4-nav")) return;
-dayDrag = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0, graph: !!on(".h-gl") };
+if (!t || e.touches.length > 1 || t.clientX < EDGE || !swipesDays() || on(".n4-seg,.h-turn,.n4-nav,.h-gl")) return;
+dayDrag = { x: t.clientX, y: t.clientY, t: Date.now(), dx: 0 };
 },
 { passive: true }
 );
@@ -19278,11 +22987,11 @@ document.addEventListener(
 e => {
 const D = dayDrag,
 t = e.touches[0];
+if (t && healthGlide && e.cancelable && glideHolds(t)) return e.preventDefault();
 if (!D || !t) return;
 const dx = t.clientX - D.x,
 dy = t.clientY - D.y;
 D.dx = dx;
-if (D.graph) return;
 if (!D.on) {
 if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) return (dayDrag = null); // scrolling
 if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
@@ -19308,10 +23017,6 @@ const D = dayDrag;
 dayDrag = null;
 if (!D) return;
 const quick = Date.now() - D.t < 260 && Math.abs(D.dx) > 46;
-if (D.graph) {
-if (quick && Math.abs(D.dx) > 64 && e.type === "touchend") healthStep(D.dx > 0 ? -1 : 1, true);
-return;
-}
 if (!D.on) return;
 const box = $("#n4in");
 if (D.S && !D.S.none) {
@@ -19338,7 +23043,14 @@ top: periodStepper,
 }
 const healthRange = (id, r, d) => {
 const P = HEALTH_PAGES[id];
-return Object.assign({ kind: "html", unit: "" }, r === "D" ? P.day(d || newestBandDay()) : P.range(r));
+return Object.assign(
+{ kind: "html", unit: "" },
+r !== "D"
+? P.range(r)
+: bandDay(d || newestBandDay())
+? P.day(d || newestBandDay())
+: { label: dayName(d), value: "No numbers", html: "", below: "" }
+); // not worn
 };
 const HEALTH_LIVE = {};
 function wakeHealthPage(root) {
@@ -19446,6 +23158,82 @@ return v == null ? "" : M.show(v);
 }),
 };
 }
+const CELL_COLS = { W: 7, M: 7, "6M": 3, Y: 4 };
+function measureCells(id, r, M) {
+const out = measureRange(id, r, Object.assign({}, M, { draw: () => "", mark: false, grid: false, months: "6M Y" })),
+long = r === "6M" || r === "Y",
+G = (long ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r)).g,
+done = q => (M.grows && long ? q.filter(d => d < TODAY) : q),
+V = G.map(q => bandMean(done(q), M.of)),
+cols = (M.cols || CELL_COLS)[r],
+w = pageGraphWidth(),
+cw = w / cols,
+ch = M.cells[r],
+word = r === "M" ? 0 : 26, // the room for the word under a picture
+top = r === "M" ? 26 : 0,
+row = ch + word + (r === "M" ? 14 : 18),
+rows = Math.ceil(G.length / cols),
+key = id + r,
+L = V.map((_, i) => i).filter(i => V[i] != null),
+mid = i => [((i % cols) + 0.5) * cw, top + Math.floor(i / cols) * row + ch / 2];
+if (!L.length) return out;
+healthGlides[key] = {
+pick: (x, y) =>
+L.reduce((a, i) => {
+const far = q => Math.hypot(mid(q)[0] - x, mid(q)[1] - y);
+return far(i) < far(a) ? i : a;
+}, L[0]),
+head: i => headOf(pieceName(G[i], long ? "months" : r), M.show(V[i]), "", M.beside && M.beside(G[i])),
+};
+const words = (x, y, t) => '<text class="h-tx" x="' + twoDigits(x) + '" y="' + twoDigits(y) + '">' + t + "</text>";
+out.html =
+'<div class="h-plot h-whole">' +
+glideBox(
+key,
+graphSvg(
+w,
+top + rows * row - (r === "M" ? 14 : 18),
+(M.under ? M.under(w, ch) : "") +
+(r === "M" ? G.slice(0, 7).map((q, i) => words((i + 0.5) * cw, 9, DAYS_SHORT[dateOf(q[0]).getDay()])) : []).join("") +
+L.map(i => {
+const [x, y] = mid(i);
+return (
+'<g data-i="' +
+i +
+'"><g transform="translate(' +
+twoDigits(x - cw / 2) +
+" " +
+twoDigits(y - ch / 2) +
+')">' +
+(M.box ? "" : M.cell(G[i], V[i], cw, ch, "c" + key + i)) +
+"</g>" +
+(r === "M"
+? ""
+: words(x, y + ch / 2 + 20, long ? MONTHS_SHORT[dateOf(G[i][0]).getMonth()] : DAYS_SHORT[dateOf(G[i][0]).getDay()])) +
+"</g>"
+);
+}).join("")
+) +
+(M.box
+? L.map(i => {
+const [x, y] = mid(i);
+return (
+'<div class="h-cell" data-i="' +
+i +
+'" style="left:' +
+twoDigits(x) +
+"px;top:" +
+twoDigits(y) +
+'px">' +
+M.box(V[i], ch) +
+"</div>"
+);
+}).join("")
+: "")
+) +
+"</div>";
+return out;
+}
 function mixColour(stops, v) {
 let i = stops.findIndex(s => s[0] >= v);
 if (i === 0 || v == null) return "rgb(" + stops[0][1] + ")";
@@ -19466,21 +23254,7 @@ const STAGES = [
 const STAGE_AT = { awake: 0.07, rem: 0.36, light: 0.63, deep: 0.9 };
 const stageColour = id => STAGES.find(s => s[0] === id)[2];
 const hoursAsleep = r => r.night.asleep;
-function nightHours(n, step) {
-const L = [];
-for (let h = Math.ceil(n.bed); h < n.up; h++) if (h % (step || 2) === 0) L.push([(h - n.bed) / (n.up - n.bed), h]);
-return L;
-}
-const nightWords = n =>
-axisWords(
-[[0, hourClock(n.bed).join(" ")]]
-.concat(
-nightHours(n)
-.filter(x => x[0] > 0.2 && x[0] < 0.8)
-.map(x => [x[0], String(((x[1] + 11) % 12) + 1)])
-)
-.concat([[1, hourClock(n.up).join(" ")]])
-);
+const nightWords = n => threeTimes(...[n.bed, (n.bed + n.up) / 2, n.up].map(h => hourClock(h).join(" ")));
 function nightPieces(n, w) {
 const W = n.seg.map(s => (s[2] / n.inBed) * w),
 least = Math.min(13, (w / W.length) * 0.8),
@@ -19530,14 +23304,7 @@ h,
 upDownColour(key + "l", h, stops) +
 lightUnder(key + "f", h, stops, 0, 0.5) +
 "</defs>" +
-hairlines(
-w,
-h,
-[0].concat(
-nightHours(n).map(x => x[0]),
-[1]
-)
-) +
+hairlines(w, h, [0, 0.5, 1]) +
 '<path d="' +
 p +
 "L" +
@@ -19573,8 +23340,8 @@ return healthCard(
 hoursMinutesHtml(n.asleep),
 "",
 n.seg
-? '<div class="h-in">' + nightLine(n, w, 196, "hsc") + nightWords(n) + "</div>" + stageTimes(n.min)
-: sleepThreads("W", { w: w - 34, h: 190 }) + (n.min ? stageTimes(n.min) : "")
+? '<div class="h-in">' + nightLine(n, w, CARD_PLOT.words, "hsc") + "</div>" + stageTimes(n.min)
+: sleepThreads("W", { w: w - 34, h: CARD_PLOT.words }) + (n.min ? stageTimes(n.min) : "")
 );
 };
 function nightThread(n, x, w, y, id, i, calm) {
@@ -19740,57 +23507,108 @@ footLine(inBedFoot(P.g.flat())) +
 }
 const sleepMissing = d =>
 daysBefore(shiftDay(d, 1), 7).reduce((a, x) => a + Math.max(0, bandValue(x, r => needOf(r) - r.night.asleep) || 0), 0);
-function needGraph(d, w, h, key) {
-const D = daysBefore(shiftDay(d, 1), 7),
-V = D.map(x => bandValue(x, r => (r.night.need ? r.night.asleep - r.night.need : null))),
-most = Math.max(60, ...V.map(v => Math.abs(v || 0))),
-mid = h * 0.4,
-y = v => mid - (v / most) * (v > 0 ? mid - 6 : h - mid - 6);
+const DEPTH_COLOURS = [
+[0, [130, 218, 255]],
+[0.5, [104, 128, 255]],
+[1, [138, 74, 246]],
+];
+function missingDepth(d, w, h, key) {
+const D = daysBefore(shiftDay(d, 1), 28).filter(x => bandDay(x)),
+V = D.map(sleepMissing),
+most = Math.max(240, ...V),
+top = 3,
+y = v => top + (v / most) * (h - top - 4),
+X = D.map((_, i) => (i / Math.max(1, D.length - 1)) * w),
+P = calmed(V, 1).map((v, i) => [X[i], y(v)]);
+P[P.length - 1][1] = y(V[V.length - 1]); // the end is the number itself
+const at = x => {
+const f = between((x / w) * (P.length - 1), 0, P.length - 1),
+i = Math.min(P.length - 2, Math.floor(f)),
+t = f - i,
+[a, b, c, e] = [i - 1, i, i + 1, i + 2].map(k => P[between(k, 0, P.length - 1)][1]);
+return Math.max(top, 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - e) * t * t + (3 * b - a - 3 * c + e) * t * t * t));
+};
+let lines = "";
+for (let t = top + 6.5; t < h; t += 6.5) {
+let s = "",
+from = null;
+for (let x = 0; x <= w + 2; x += 2) {
+const under = x <= w && at(x) > t + 3;
+if (under && from == null) from = x;
+if (!under && from != null) {
+if (x - from > 8) s += "M" + twoDigits(from + 2) + " " + twoDigits(t) + "H" + twoDigits(Math.min(w, x) - 4);
+from = null;
+}
+}
+if (s) lines += '<path d="' + s + '" stroke="' + mixColour(DEPTH_COLOURS, (t - top) / (h - top)) + '" stroke-opacity=".62"/>';
+}
+const curve = [];
+for (let x = 0; x <= w; x += 3) curve.push([x, at(x)]);
+curve.push([w, at(w)]);
+healthGlides[key] = {
+xs: X.map(x => x / w),
+live(i, box) {
+const card = box.closest(".h-box"),
+k = i == null ? D.length - 1 : i,
+[a, b] = $$(".h-duo > div", card);
+a.innerHTML = depthWords(D[k], i == null)[0];
+b.innerHTML = depthWords(D[k], i == null)[1];
+},
+};
 return (
+glideBox(
+key,
 graphSvg(
 w,
 h,
 "<defs>" +
-upDownColour(key, h, [
-[0, stageColour("rem")],
-[mid, stageColour("light")],
-[h, "#a06bff"],
+upDownColour(key + "c", h, [
+[top, "#9be4ff"],
+[h / 2, "#7f95ff"],
+[h, "#9a5cff"],
 ]) +
-"</defs>" +
-'<path class="h-hair" d="M0 ' +
-mid +
-"H" +
-w +
-'"/>' +
-V.map((v, i) => {
-if (v == null) return "";
-const x = twoDigits(((i + 0.5) / 7) * w);
-return (
-'<path d="M' +
-x +
-" " +
-twoDigits(mid) +
-"V" +
-twoDigits(Math.abs(y(v) - mid) < 2 ? mid + 0.1 : y(v)) +
-'h.01" stroke="url(#' +
+'<linearGradient id="' +
 key +
-')" stroke-width="' +
-(D[i] === d ? 7 : 5) +
-'" stroke-linecap="round" opacity="' +
-(D[i] === d ? 1 : 0.55) +
-'" fill="none"/>'
-);
-}).join("")
-) + axisWords(D.map((x, i) => [(i + 0.5) / 7, DAYS_SHORT[dateOf(x).getDay()]]))
+'f" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".22" stop-color="#fff"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="' +
+key +
+'m" maskUnits="userSpaceOnUse" x="0" y="-4" width="' +
+(w + 4) +
+'" height="' +
+(h + 8) +
+'"><rect x="0" y="-4" width="' +
+(w + 4) +
+'" height="' +
+(h + 8) +
+'" fill="url(#' +
+key +
+'f)"/></mask></defs><g mask="url(#' +
+key +
+'m)"><g fill="none" stroke-width="1.4" stroke-linecap="round">' +
+lines +
+'<path d="M0 ' +
+top +
+"H" +
+(w - 1) +
+'" stroke="#c8f0ff" stroke-width="1.5"/></g>' +
+strokePath(linePath(curve), "url(#" + key + "c)") +
+"</g>"
+)
+) +
+threeTimes(
+shortDay(D[0]).replace(/^\w+ /, ""),
+shortDay(D[Math.floor(D.length / 2)]).replace(/^\w+ /, ""),
+D[D.length - 1] === TODAY ? "Today" : shortDay(D[D.length - 1]).replace(/^\w+ /, "")
+)
 );
 }
+const depthWords = (d, newest) => {
+const m = bandValue(d, r => r.night.asleep - needOf(r));
+return [
+"<span>Missing sleep, 7 nights</span><b>" + hoursMinutesHtml(sleepMissing(d)) + "</b>",
+"<span>" + (d === TODAY ? "Last night" : newest ? "That night" : dayName(d)) + "</span><b>" + moreOrLess(m) + "</b>",
+];
+};
 const moreOrLess = m => hoursMinutesHtml(Math.abs(m)) + "<q>" + (m < 0 ? "less" : "more") + "</q>";
-const smallFacts = L =>
-'<div class="h-st h-facts">' +
-L.filter(Boolean)
-.map(x => "<div><span>" + x[0] + "</span><b>" + x[1] + "</b></div>")
-.join("") +
-"</div>";
 addHealthPage("sleep", {
 title: "Sleep",
 day(d) {
@@ -19821,18 +23639,18 @@ below:
 (n.min ? stageTimes(n.min, "h-big") : "") +
 (n.need == null
 ? ""
-: '<div class="n4-card h-box"><div class="h-duo"><div><span>Against what you need</span><b>' +
-moreOrLess(n.asleep - n.need) +
-"</b></div><div><span>Missing, 7 nights</span><b>" +
-hoursMinutesHtml(sleepMissing(d)) +
-"</b></div></div>" +
-needGraph(d, w - 32, 96, "hsd") +
+: '<div class="n4-card h-box"><div class="h-duo">' +
+depthWords(d, true)
+.map(x => "<div>" + x + "</div>")
+.join("") +
+"</div>" +
+missingDepth(d, w - 32, 132, "hsd") +
 "</div>") +
-smallFacts([
+simpleRows([
 ["In bed", clockHtml(n.bed)],
-n.fall != null && ["Asleep", clockHtml(n.bed + n.fall / 60)],
+n.fall != null && ["Fell asleep", clockHtml(n.bed + n.fall / 60)],
 ["Up", clockHtml(n.up)],
-n.wakes != null && ["Woke up", n.wakes + "<small>" + (n.wakes === 1 ? "time" : "times") + "</small>"],
+n.wakes != null && ["Woke up", n.wakes + smallUnit(n.wakes === 1 ? "time" : "times")],
 n.nap ? ["Nap", hoursMinutesHtml(n.nap)] : null,
 ]),
 };
@@ -19858,12 +23676,12 @@ return v == null ? "" : hoursMinutesHtml(v);
 const BEAT_COLOURS = [
 [48, "#3f9bff"],
 [62, "#7d86ff"],
-[78, "#ff5b67"],
-[110, "#ff3b3f"],
-[170, "#ff2338"],
+[78, "#ff5f74"],
+[110, "#ff4a62"],
+[170, "#ff2f4c"],
 ];
 const beatStops = y => BEAT_COLOURS.map(c => [y(c[0]), c[1]]);
-const AWAKE_RED = "#ff4f55",
+const AWAKE_RED = "#ff4a62",
 ASLEEP_BLUE = "#4a9dff";
 const awakeBeats = r => {
 if (!r.day.heart) return r.day.heartAvg;
@@ -19979,7 +23797,7 @@ D.heartAvg,
 );
 if (!V) return "";
 const w = cardGraphWidth(),
-L = heartLine(V, 288, w, 210, "hhc", Object.assign({ n: 3, lines: DAY_LINES }, beatScale(V)));
+L = heartLine(V, 288, w, CARD_PLOT.hours, "hhc", Object.assign({ n: 3, lines: DAY_LINES }, beatScale(V)));
 return healthCard(
 "heart",
 "Heart rate",
@@ -20181,7 +23999,7 @@ return healthCard(
 "Steps",
 settingNumber(D.steps),
 "",
-V ? '<div class="h-in">' + stepsLine(V, cardGraphWidth(), 196) + axisWords(DAY_WORDS) + "</div>" : ""
+V ? '<div class="h-in">' + stepsLine(V, cardGraphWidth(), CARD_PLOT.hours) + axisWords(DAY_WORDS) + "</div>" : ""
 );
 };
 const stepsOf = r => r.day.steps;
@@ -20266,6 +24084,7 @@ const CLOCK_WORDS = [
 [12, "12 PM"],
 [18, "6 PM"],
 ];
+const arcLight = (n, i) => twoDigits(n > 8 ? 0.5 + (0.5 * (i + 1)) / n : i === n - 1 ? 1 : 0.62);
 function clockFace(N, size, key, words) {
 const c = size / 2,
 R = c - (words ? 34 : 8),
@@ -20306,7 +24125,7 @@ colour +
 '" stop-opacity="0"/></radialGradient>'
 );
 };
-healthClocks[key] = { c, first, gap, n: N.length };
+healthClocks[key] = { c, first, gap, n: N.length, thick };
 return graphSvg(
 size,
 size,
@@ -20318,9 +24137,9 @@ c * 0.72 +
 size * 0.94 +
 '" y2="' +
 size * 0.5 +
-'"><stop offset="0" stop-color="#ffd98a"/><stop offset=".35" stop-color="#f6e7ff"/><stop offset="1" stop-color="#6fb4ff"/></linearGradient>' +
-glow(1, "#cdbcff", 0.17) +
-glow(2, "#6fb4ff", 0.2) +
+'"><stop offset="0" stop-color="#8a5cff"/><stop offset=".45" stop-color="#5f8bff"/><stop offset="1" stop-color="#62d6ff"/></linearGradient>' +
+glow(1, "#7a5cff", 0.22) +
+glow(2, "#4f8dff", 0.2) +
 '</defs><circle cx="' +
 c +
 '" cy="' +
@@ -20354,22 +24173,21 @@ twoDigits(g.r) +
 " 1 " +
 at(to + 24, g.r) +
 '" ',
-night = arc(n.bed, n.up),
-look = ' stroke-linecap="round" stroke-width="' + twoDigits(thick) + '"/>';
+look = ' stroke-linecap="round"/>';
 return (
-'<g data-i="' +
+'<g class="h-arc" data-n="' +
 g.i +
+'" stroke-width="' +
+twoDigits(thick) +
+'" opacity="' +
+arcLight(N.length, g.i) +
 '">' +
-'<g opacity="' +
-twoDigits(N.length > 8 ? 0.5 + (0.5 * (g.i + 1)) / N.length : g.i === N.length - 1 ? 1 : 0.62) +
-'">' +
-night +
+arc(n.bed, n.up) +
 'stroke="url(#' +
 key +
 ')"' +
 look +
-(n.nap && n.napAt != null ? arc(n.napAt, n.napAt + n.nap / 60) + 'stroke="' + NAP + '"' + look : "") +
-"</g></g>"
+"</g>"
 );
 }).join("") +
 "</g>" +
@@ -20390,19 +24208,176 @@ x[1] +
 const healthClocks = {};
 const arcUnder = key => {
 const C = healthClocks[key];
-return (x, y, G) =>
-G
-? Math.round(between(G.i0 + G.dx / between((C.c * 1.7) / C.n, 5, 34), 0, C.n - 1))
+return {
+hold: (x, y) => x > C.c - C.first * 0.45 && y < C.c + C.first * 0.6 && Math.hypot(x - C.c, y - C.c) < C.first + 20,
+pick(x, y, G) {
+const f = G
+? (G.f0 == null ? (G.f0 = C.at) : G.f0) + G.dx / between((C.c * 1.3) / C.n, 3.5, 26)
 : x < C.c - C.first * 0.35 || y > C.c + C.first * 0.6
-? Math.round(between((x / (2 * C.c)) * C.n - 0.5, 0, C.n - 1)) // beside the lines: the old nights are left, the new ones right
-: Math.round(between(C.n - 1 - (C.first - Math.hypot(x - C.c, y - C.c)) / C.gap, 0, C.n - 1));
+? (x / (2 * C.c)) * C.n - 0.5 // beside the lines: the old nights are left, the new ones right
+: C.n - 1 - (C.first - Math.hypot(x - C.c, y - C.c)) / C.gap;
+return Math.round((C.at = between(f, 0, C.n - 1)));
+},
+flow(box, end) {
+const L = $$(".h-arc", box);
+if (end) {
+box.__run = null;
+L.forEach((e, i) => {
+e.setAttribute("opacity", arcLight(C.n, i));
+e.setAttribute("stroke-width", twoDigits(C.thick));
+});
+return;
+}
+runTo(box, C.at, C.at, f => {
+if (!box.classList.contains("on")) return;
+const wide = Math.max(0.7, C.n / 26);
+L.forEach((e, i) => {
+const near = Math.exp(-Math.pow((i - f) / wide, 2));
+e.setAttribute("opacity", twoDigits(0.24 + 0.76 * near));
+e.setAttribute("stroke-width", twoDigits(C.thick * (1 + 0.55 * near)));
+});
+});
+},
 };
-const NAP = "#ffb65c";
+};
+function dayFace(n, size, key, small) {
+const c = size / 2,
+R = c - (small ? 4 : 34),
+r = R - (small ? 13 : 16),
+at = (hour, q) => {
+const a = ((hour % 24) / 24) * 2 * Math.PI;
+return twoDigits(c + Math.sin(a) * q) + " " + twoDigits(c - Math.cos(a) * q);
+},
+sleep = (from, to, colour) =>
+'<path d="M' +
+at(from + 24, r) +
+"A" +
+twoDigits(r) +
+" " +
+twoDigits(r) +
+" 0 " +
+(to - from > 12 ? 1 : 0) +
+" 1 " +
+at(to + 24, r) +
+'" stroke="url(#' +
+colour +
+')" stroke-width="' +
+(small ? 5 : 6) +
+'"/>',
+light = (id, from, to, colour, strong) => {
+const [x, y] = at((from + to) / 2 + 24, r * (to - from > 3 ? 0.62 : 0.84)).split(" "),
+far = twoDigits(r * between((to - from) / 8, 0.3, 0.85));
+return [
+'<radialGradient id="' +
+id +
+'" gradientUnits="userSpaceOnUse" cx="' +
+x +
+'" cy="' +
+y +
+'" r="' +
+far +
+'"><stop offset="0" stop-color="' +
+colour +
+'" stop-opacity="' +
+strong +
+'"/><stop offset=".5" stop-color="' +
+colour +
+'" stop-opacity="' +
+strong * 0.4 +
+'"/><stop offset="1" stop-color="' +
+colour +
+'" stop-opacity="0"/></radialGradient>',
+'<circle cx="' + x + '" cy="' + y + '" r="' + far + '" fill="url(#' + id + ')"/>',
+];
+},
+A = light(key + "1", n.bed, n.up, "#5f7dff", 0.24);
+let ticks = "";
+for (let i = 0; i < 96; i++) ticks += "M" + at(i / 4, R) + "L" + at(i / 4, R - (i % 24 ? (i % 4 ? 2.5 : 4.5) : 7));
+return graphSvg(
+size,
+size,
+'<defs><linearGradient id="' +
+key +
+'" gradientUnits="userSpaceOnUse" x1="' +
+c * 0.72 +
+'" y1="0" x2="' +
+size * 0.94 +
+'" y2="' +
+size * 0.5 +
+'"><stop offset="0" stop-color="#8a5cff"/><stop offset=".45" stop-color="#5f8bff"/><stop offset="1" stop-color="#62d6ff"/></linearGradient>' +
+A[0] +
+"</defs>" +
+A[1] +
+'<path d="' +
+ticks +
+'" stroke="rgba(235,235,245,.28)" stroke-width="1" stroke-linecap="round"/><g fill="none" stroke-linecap="round">' +
+sleep(n.bed, n.up, key) +
+'</g><g class="h-hand"><path d="M' +
+c +
+" " +
+twoDigits(c - r * 0.42) +
+"V" +
+twoDigits(c - R + 1) +
+'"/></g><text class="h-tm' +
+(small ? " h-tm2" : "") +
+'" x="' +
+c +
+'" y="' +
+(c + (small ? 3 : 5)) +
+'">' +
+plainMinutes(n.inBed || (n.up - n.bed) * 60) +
+'</text><text class="h-tx" x="' +
+c +
+'" y="' +
+(c + (small ? 19 : 23)) +
+'">in bed</text>' +
+(small ? [] : CLOCK_WORDS)
+.map(
+x =>
+'<text class="h-tx" x="' +
+at(x[0], R + (x[0] % 12 ? 19 : 14)).split(" ")[0] +
+'" y="' +
+(+at(x[0], R + 14).split(" ")[1] + 4) +
+'">' +
+x[1] +
+"</text>"
+)
+.join("")
+);
+}
+const SLEEP_WORDS = { deep: "Deep sleep", light: "Light sleep", rem: "Dreaming", awake: "Awake" };
+function hourOnFace(d, n, size) {
+const c = size / 2;
+let h = 0; // 0 to 24, in small steps
+return {
+hold: (x, y) => between(Math.hypot(x - c, y - c), c * 0.42, c) === Math.hypot(x - c, y - c), // along the round of the clock
+pick(x, y) {
+h = ((Math.atan2(x - c, c - y) / (2 * Math.PI)) * 24 + 24) % 24;
+return Math.round(h * 12) % 288;
+},
+head(i) {
+const t = i / 12,
+night = t < n.bed % 24 && n.bed >= 24 ? t + 24 : t >= n.bed ? t : t + 24, // on the scale of the night
+name = hourClock(t).join(" ");
+if (night >= n.bed && night <= n.up) {
+const m = (night - n.bed) * 60,
+s = n.seg && n.seg.filter(q => q[1] <= m).pop();
+return headOf(name, s ? SLEEP_WORDS[s[0]] : "In bed", "", ["In bed for", hoursMinutesHtml(m)]);
+}
+const later = d === TODAY && t > dayPart(d) * 24;
+return headOf(name, later ? "Not yet" : "Up", "");
+},
+flow(box, end) {
+const hand = $(".h-hand", box);
+if (end) return;
+const now = box.__run ? box.__run.v : h,
+to = h + Math.round((now - h) / 24) * 24; // the short way round
+runTo(box, to, h, v => hand.setAttribute("transform", "rotate(" + twoDigits(v * 15) + " " + c + " " + c + ")"));
+if (!box.__run.on) hand.setAttribute("transform", "rotate(" + twoDigits(h * 15) + " " + c + " " + c + ")");
+},
+};
+}
 const bedAndUp = n => clockHtml(n.bed) + "<q>to</q>" + clockHtml(n.up);
-const lastNights = (d, k) =>
-daysBefore(shiftDay(d, 1), k)
-.map(x => bandDay(x) && bandDay(x).night)
-.filter(n => n && n.bed != null);
 const bedCard = d => {
 const n = bandDay(d).night;
 if (n.bed == null) return "";
@@ -20414,7 +24389,7 @@ hourClock(n.bed)[1],
 '<p class="h-two">Up at <b>' +
 hourClock(n.up).join(" ") +
 '</b></p><div class="h-right">' +
-clockFace(lastNights(d, 7), Math.min(168, cardGraphWidth() - 156), "hbc") +
+dayFace(n, CARD_PICTURE, "hbc", true) +
 "</div>"
 );
 };
@@ -20423,21 +24398,13 @@ addHealthPage("bed", {
 title: "Bedtimes",
 day(d) {
 const n = bandDay(d).night,
-size = Math.min(320, pageGraphWidth()),
-ds = daysBefore(shiftDay(d, 1), 7).filter(x => bandDay(x)),
-N = ds.map(x => bandDay(x).night),
-face = clockFace(N, size, "hbp", true);
-healthGlides.bedD = { pick: arcUnder("hbp"), head: i => headOf(dayName(ds[i]), bedAndUp(N[i])) };
+size = Math.min(340, pageGraphWidth());
+healthGlides.bedD = hourOnFace(d, n, size);
 return {
 label: "In bed",
 value: bedAndUp(n),
-html: '<div class="h-plot h-round">' + glideBox("bedD", face) + "</div>",
-below: simpleRows([
-["Time in bed", hoursMinutesHtml(n.inBed || (n.up - n.bed) * 60)],
-n.nap &&
-n.napAt != null && ['<span style="color:' + NAP + '">Nap</span>', clockHtml(n.napAt) + "<q>for</q>" + hoursMinutesHtml(n.nap)],
-sameHoursRow(rhythmOf(d)),
-]),
+html: '<div class="h-plot h-round">' + glideBox("bedD", dayFace(n, size, "hbp") + '<i class="h-own"></i>') + "</div>",
+below: rowsWith(simpleRows([["Time in bed", hoursMinutesHtml(n.inBed || (n.up - n.bed) * 60)]]), napLink("D", [d])),
 };
 },
 range(r) {
@@ -20446,180 +24413,293 @@ size = Math.min(330, pageGraphWidth()),
 L = P.g
 .map(q => ({ q, N: q.map(d => bandDay(d) && bandDay(d).night).filter(n => n && n.bed != null) }))
 .filter(x => x.N.length)
-.map(x =>
-Object.assign(
-{ q: x.q, bed: meanOf(x.N.map(n => n.bed)), up: meanOf(x.N.map(n => n.up)) },
-x.q.length === 1 && { nap: x.N[0].nap, napAt: x.N[0].napAt }
-)
-),
+.map(x => ({ q: x.q, bed: meanOf(x.N.map(n => n.bed)), up: meanOf(x.N.map(n => n.up)) })),
 key = "hb" + r,
 days = P.g.flat(),
 bed = bandMean(days, x => x.night.bed),
 up = bandMean(days, x => x.night.up),
 face = clockFace(L, size, key, true);
-healthGlides["bed" + r] = { pick: arcUnder(key), head: i => headOf(pieceName(L[i].q, r), bedAndUp(L[i])) };
+healthGlides["bed" + r] = Object.assign(arcUnder(key), { head: i => headOf(pieceName(L[i].q, r), bedAndUp(L[i])) });
 return {
 label: "Average",
 value: bedAndUp({ bed, up }),
-html: '<div class="h-plot h-round">' + glideBox("bed" + r, face) + "</div>",
-below: pieceRows("bed", r, ds => {
+html: '<div class="h-plot h-round">' + glideBox("bed" + r, face + '<i class="h-own"></i>') + "</div>",
+below:
+rowsWith(r === "W" ? simpleRows([sameHoursRow(rhythmOf(TODAY))]) : "", napLink(r, days)) +
+pieceRows("bed", r, ds => {
 const a = bandMean(ds, x => x.night.bed);
 return a == null ? "" : bedAndUp({ bed: a, up: bandMean(ds, x => x.night.up) });
 }),
 };
 },
 });
-const ENERGY_STOPS = h => [
-[0, "#fff27a"],
-[h * 0.3, "#ffd83a"],
-[h * 0.62, "#8fdc6a"],
-[h, "#1fb39a"],
-];
-function energyLines(V, all, w, h, key) {
-const top = 100,
-L = V,
-X = L.map((_, i) => (Math.min(i + (i === 0 ? 0 : i === L.length - 1 ? 1 : 0.5), all) / all) * w),
-gap = Math.max(3, Math.round((top * 6.2) / h)),
-now = X[X.length - 1],
-done = L.length >= all;
-let d = "";
-for (let v = gap; v < top; v += gap) {
-const y = twoDigits(h - (v / top) * h);
-let from = L[0] >= v ? 0 : null;
-for (let i = 1; i < L.length; i++) {
-const cross = () => X[i - 1] + ((v - L[i - 1]) / (L[i] - L[i - 1])) * (X[i] - X[i - 1]);
-if (from == null && L[i] >= v && L[i - 1] < v) from = cross();
-else if (from != null && L[i] < v) {
-const to = cross();
-if (to - from > 2) d += "M" + twoDigits(from + 1) + " " + y + "H" + twoDigits(to - 1);
-from = null;
+const NAP_GOLD = "#ffd884";
+const napOf = r => (r.night.nap && r.night.napAt != null ? r.night.nap : 0);
+const napTimes = n => minuteClock(n.napAt * 60) + " to " + minuteClock(n.napAt * 60 + n.nap);
+const napDepth = min => (min ? 0.4 + 0.6 * Math.sqrt(between(min / 75, 0, 1)) : 0);
+function napField(w, h, count, deep, key, side) {
+side = side || 0;
+const big = count > 12,
+full = h * 0.52, // how far the lowest line can sink
+room = h - full * deep - 3,
+whole = w + side * 2,
+points = big ? 26 : 14;
+let lines = "";
+for (let k = 0; k < count; k++) {
+const f = count > 1 ? k / (count - 1) : 1,
+y = big ? h * 0.09 + f * (h * 0.33) + f * f * h * 0.05 : 2 + f * Math.min(room, h * 0.4),
+sink = full * deep * Math.pow(Math.sin((f * Math.PI) / 2), 0.8) * Math.min(1, 0.12 + f * 1.1),
+wide = big ? 0.25 + 0.09 * f : 0.3,
+P = [];
+for (let i = 0; i <= points; i++) {
+const t = (i / points) * 2 - 1,
+q = (t - (big ? 0.02 * Math.sin(k * 0.3) : 0)) / wide;
+P.push([w / 2 + (t * whole) / 2, sink * Math.exp(-0.6 * q * q) + (big ? Math.sin(t * 3.2 + k * 0.2) * 1.5 : 0)]);
 }
+const strong = big ? k % 6 === 1 && k > 1 : k === count - 1;
+lines +=
+'<path transform="translate(0 ' +
+twoDigits(y) +
+')" d="' +
+smoothRun(P) +
+'" stroke-width="' +
+(strong ? (big ? 1.7 : 1.5) : 0.85) +
+'" opacity="' +
+twoDigits((big ? Math.pow(f, 0.7) : 0.25 + 0.75 * f) * (strong ? 1 : 0.72)) +
+'"/>';
 }
-if (from != null && now - from > 12) {
-d += "M" + twoDigits(from + 1) + " " + y + "H" + twoDigits(now - (done ? 1 : 0));
-}
-}
-const line = (p, c) =>
-'<path d="' + p + '" fill="none" stroke="url(#' + key + c + ')" stroke-width="1.75" stroke-linecap="' + (c ? "butt" : "round") + '"/>';
 return (
 "<defs>" +
-upDownColour(key, h, ENERGY_STOPS(h)) +
-'<linearGradient id="' +
+upDownColour(key, full, [
+[0, NAP_GOLD],
+[full * 0.12, "#f3cf9a"],
+[full * 0.34, "#62c9f2"],
+[full * 0.66, "#4f86ff"],
+[full, "#9a63ff"],
+]) +
+'</defs><g fill="none" stroke="url(#' +
 key +
-'f" gradientUnits="userSpaceOnUse" x1="' +
-twoDigits(now - 40) +
-'" y1="0" x2="' +
-twoDigits(now) +
-'" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="' +
-key +
-'m" maskUnits="userSpaceOnUse" x="0" y="0" width="' +
-w +
-'" height="' +
-h +
-'"><rect width="' +
-w +
-'" height="' +
-h +
-'" fill="url(#' +
-key +
-'f)"/></mask></defs>' +
-(done ? line(d, "") : '<g mask="url(#' + key + 'm)">' + line(d, "") + "</g>")
+')" stroke-linecap="round">' +
+lines +
+"</g>"
 );
 }
+const napClocks = n => threeTimes(...[0, n.nap / 2, n.nap].map(m => minuteClock(n.napAt * 60 + m)));
+const napCard = d => {
+const r = bandDay(d);
+if (!napOf(r)) return "";
+const w = cardGraphWidth();
+return healthCard(
+"nap",
+"Nap",
+hoursMinutesHtml(napOf(r)),
+"",
+'<div class="h-in h-dip">' +
+graphSvg(w, CARD_PLOT.ruler, napField(w, CARD_PLOT.ruler, 34, napDepth(napOf(r)), "hnc", 16)) +
+napClocks(r.night) +
+"</div>"
+);
+};
+const napsIn = ds => {
+const L = ds.filter(d => d <= TODAY && bandDay(d) && napOf(bandDay(d)));
+return { L, min: L.reduce((a, d) => a + napOf(bandDay(d)), 0) };
+};
+const napCount = n => n + (n === 1 ? " nap" : " naps");
+const napRow = d =>
+'<button class="n4-li h-li" data-a="healthDay" data-d="' +
+d +
+'" data-k="nap"><div class="n4-m"><b>' +
+dayName(d) +
+"<i>" +
+napTimes(bandDay(d).night) +
+"</i></b></div><em>" +
+hoursMinutesHtml(napOf(bandDay(d))) +
+"</em>" +
+ROW_ARROW +
+"</button>";
+const napRows = L => (L.length ? '<div class="n4-list h-rows h-under">' + L.map(napRow).join("") + "</div>" : "");
+addHealthPage("nap", {
+title: "Naps",
+day(d) {
+const n = bandDay(d).night,
+m = napOf(bandDay(d)),
+w = pageGraphWidth(),
+before = napsIn(daysBefore(d, 28)),
+field = graphSvg(w, m ? 300 : 170, napField(w, 300, 44, napDepth(m), "hnp", 16));
+if (m)
+healthGlides.napD = {
+xs: [...Array(m + 1)].map((_, i) => i / m),
+head: i => headOf(minuteClock(n.napAt * 60 + i), hoursMinutesHtml(i)),
+};
+return {
+label: m ? napTimes(n) : dayName(d),
+value: m ? hoursMinutesHtml(m) : "No nap",
+html: '<div class="h-plot h-whole h-dip">' + (m ? glideBox("napD", field) + napClocks(n) : field) + "</div>",
+below:
+simpleRows([
+m && n.asleep != null && ["Together with the night", hoursMinutesHtml(n.asleep + m)],
+before.L.length && ["Your usual nap", hoursMinutesHtml(before.min / before.L.length)],
+]) + napRows(before.L.slice().reverse().slice(0, 6)),
+};
+},
+range(r) {
+const long = r === "6M" || r === "Y",
+G = (long ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r)).g,
+all = napsIn(G.flat()),
+beside = ds => {
+const N = napsIn(ds);
+return N.L.length ? ["Naps", String(N.L.length)] : null;
+},
+M = measureCells("nap", r, {
+of: x => napOf(x),
+show: v => (v ? hoursMinutesHtml(v) : "No nap"),
+cells: { W: 74, M: 44, "6M": 104, Y: 76 },
+cell(ds, v, w, h, key) {
+const N = napsIn(ds);
+return napField(w, h, 6, napDepth(N.L.length ? N.min / (long ? N.L.length : 1) : 0), key);
+},
+}),
+G2 = healthGlides["nap" + r];
+if (G2)
+G2.head = i => {
+const N = napsIn(G[i]);
+return headOf(pieceName(G[i], long ? "months" : r), N.min ? hoursMinutesHtml(N.min) : "No nap", "", long ? beside(G[i]) : null);
+};
+return Object.assign(M, {
+label: napCount(all.L.length),
+value: all.L.length ? hoursMinutesHtml(all.min) : "No nap",
+side: all.L.length > 1 ? ["Usual nap", hoursMinutesHtml(all.min / all.L.length)] : null,
+below: long
+? pieceRows(
+"nap",
+r,
+ds => (napsIn(ds).min ? hoursMinutesHtml(napsIn(ds).min) : ""),
+ds => napCount(napsIn(ds).L.length)
+).replace("h-rows", "h-rows h-under")
+: napRows(all.L.slice().reverse()),
+});
+},
+});
+ACT.napPage = el => {
+const r = el.dataset.r;
+openHealthSpan(el, r, r === "D" ? { day: PAGE.day || newestBandDay() } : { per: PAGE.per, at: PAGE.at });
+};
+const napLink = (r, ds) => {
+const N = napsIn(ds);
+return N.L.length
+? '<button class="n4-li h-li" data-a="napPage" data-k="nap" data-r="' +
+r +
+'"><div class="n4-m"><b>' +
+(r === "D" ? "Nap" : napCount(N.L.length)) +
+"</b></div><em>" +
+hoursMinutesHtml(N.min) +
+"</em>" +
+ROW_ARROW +
+"</button>"
+: "";
+};
+const rowsWith = (list, more) =>
+!more ? list : list ? list.replace(/<\/div>$/, more + "</div>") : '<div class="n4-list h-rows">' + more + "</div>";
+const ENERGY_COLOURS = [
+[0, [31, 199, 164]],
+[30, [98, 217, 128]],
+[62, [255, 220, 58]],
+[100, [255, 246, 160]],
+];
+const energyColour = v => mixColour(ENERGY_COLOURS, between(v, 0, 100));
+const BODY_LIGHT = [
+[0, "#128a78"],
+[35, "#35c487"],
+[66, "#a2e25c"],
+[90, "#ffdf45"],
+[100, "#fffbd8"],
+];
+const bodyLight = v =>
+"linear-gradient(0deg," +
+BODY_LIGHT.map(q => q[1] + " " + twoDigits((q[0] * v) / 100) + "%").join() +
+",rgba(222,232,238,.3) " +
+twoDigits(v + 1.4) +
+"%,rgba(222,232,238,.42))";
+const BODY_WIDE = 0.474; // how wide the body is for its height
+const bodyOf = (h, v) =>
+'<i class="h-body" style="width:' + twoDigits(h * BODY_WIDE) + "px;height:" + h + "px;background:" + bodyLight(v) + '"></i>';
 const energyNow = r => (r.day.energy && r.day.energy.length ? r.day.energy[r.day.energy.length - 1] : null);
 const energyTop = r => (r.day.energy && r.day.energy.length ? Math.max(...r.day.energy) : null);
 const energyLow = r => (r.day.energy && r.day.energy.length ? Math.min(...r.day.energy) : null);
 const energyCard = d => {
-const V = bandDay(d).day.energy;
+const r = bandDay(d),
+V = r.day.energy;
 if (!V || V.length < 2) return "";
-const w = cardGraphWidth(),
-h = 190;
 return healthCard(
 "energy",
 "Energy",
-V[V.length - 1],
+energyNow(r),
 "",
-'<div class="h-in">' + graphSvg(w, h, hairlines(w, h, DAY_LINES) + energyLines(V, 48, w, h, "hec")) + axisWords(DAY_WORDS) + "</div>"
+'<p class="h-two">Highest <b>' + energyTop(r) + '</b></p><div class="h-right">' + bodyOf(322, energyNow(r)) + "</div>"
 );
 };
+const energyRow = (V, w) =>
+graphSvg(
+w,
+18,
+[...Array(48)]
+.map(
+(_, i) =>
+'<path d="M' +
+twoDigits(((i + 0.5) / 48) * w) +
+' 2V16" stroke="' +
+(i < V.length ? energyColour(V[i]) : "rgba(235,235,245,.16)") +
+'" stroke-width="2.5" stroke-linecap="round"/>'
+)
+.join("")
+);
 addHealthPage("energy", {
 title: "Energy",
 day(d) {
 const V = bandDay(d).day.energy,
-w = pageGraphWidth() - 34,
-h = 300,
-y = v => h - (v / 100) * h,
+w = pageGraphWidth(),
+now = V[V.length - 1],
 hi = Math.max(...V),
 lo = Math.min(...V),
 when = v => minuteClock(V.indexOf(v) * 30);
-healthGlides.energyD = { xs: V.map((_, i) => (i + 0.5) / 48), head: i => headOf(minuteClock(i * 30), V[i]) };
+healthGlides.energyD = {
+xs: V.map((_, i) => (i + 0.5) / 48),
+head: i => headOf(minuteClock(i * 30), V[i]),
+live(i, box) {
+runTo(box, i == null ? now : V[i], now, v => ($(".h-body", box).style.background = bodyLight(v)));
+},
+};
 return {
 label: d === TODAY ? "Now" : "At the end of the day",
-value: String(V[V.length - 1]),
+value: String(now),
 html:
-'<div class="h-plot">' +
-glideBox("energyD", graphSvg(w, h, hairlines(w, h, DAY_LINES, [25, 50, 75, 100].map(y)) + energyLines(V, 48, w, h, "hep"))) +
-sideNumbers([25, 50, 75, 100], y) +
-axisWords(DAY_WORDS) +
+'<div class="h-plot h-whole">' +
+glideBox(
+"energyD",
+'<div class="h-mid-box">' +
+bodyOf(338, now) +
+'</div><div class="h-night">' +
+energyRow(V, w) +
+'<i class="h-cur h-own"></i></div>'
+) +
+threeTimes("12 AM", "12 PM", "12 AM") +
 "</div>",
-below: fourNumbers([
-["Highest", hi, "#ffe14a", when(hi)],
-["Lowest", lo, "#35c3a0", when(lo)],
+below: simpleRows([
+["Highest<i>" + when(hi) + "</i>", hi],
+["Lowest<i>" + when(lo) + "</i>", lo],
 ["Filled in the night", "+" + Math.max(0, hi - V[0])],
-["Used", hi - V[V.length - 1]],
-]),
+["Used since then", Math.max(0, hi - now)],
+]).replace("h-rows", "h-rows h-under"),
 };
 },
 range(r) {
-return measureRange("energy", r, {
+return measureCells("energy", r, {
 of: energyTop,
 show: v => String(Math.round(v)),
 label: "Average high",
-from: 0,
-to: 100,
-beside: ds => ["Average low", Math.round(bandMean(ds, energyLow))],
-draw(P, F) {
-const lines = d => '<path d="' + d + '" fill="none" stroke="url(#' + F.key + ')" stroke-width="1.75" stroke-linecap="round"/>',
-defs = "<defs>" + upDownColour(F.key, F.h, ENERGY_STOPS(F.h)) + "</defs>";
-if (F.r === "W")
-return (
-defs +
-P.map((p, i) => {
-let d = "";
-for (let v = Math.ceil(bandMean(p.ds, energyLow) / 3) * 3; v <= p.v; v += 3)
-d += "M" + twoDigits(p.x - 11) + " " + twoDigits(F.y(v)) + "H" + twoDigits(p.x + 11);
-return lines(d).replace("<path", '<path data-i="' + i + '"');
-}).join("")
-);
-const hi = calmed(
-P.map(p => p.v),
-F.r === "Y" ? 3 : 1
-),
-lo = calmed(
-P.map(p => bandMean(p.ds, energyLow)),
-F.r === "Y" ? 3 : 1
-),
-at = (L, x) => {
-let i = 1;
-while (i < P.length - 1 && P[i].x < x) i++;
-const f = between((x - P[i - 1].x) / (P[i].x - P[i - 1].x || 1), 0, 1);
-return L[i - 1] + (L[i] - L[i - 1]) * ((1 - Math.cos(Math.PI * f)) / 2);
-},
-x1 = F.end * F.w;
-let d = "";
-for (let v = 3; v < 100; v += 3) {
-let from = null;
-for (let x = 1; x <= x1 + 1; x += 1) {
-const inside = x <= x1 && at(lo, x) <= v && at(hi, x) >= v;
-if (inside && from == null) from = x;
-else if (!inside && from != null) {
-if (x - from > 4) d += "M" + twoDigits(from + 1) + " " + twoDigits(F.y(v)) + "H" + twoDigits(x - 2);
-from = null;
-}
-}
-}
-return defs + lines(d);
-},
+beside: ds => [ds.length > 1 ? "Average low" : "Lowest", Math.round(bandMean(ds, energyLow))],
+cells: { W: 104, M: 66, "6M": 190, Y: 128 },
+box: (v, h) => bodyOf(h, v).replace("h-body", "h-body small"),
 });
 },
 });
@@ -20629,7 +24709,7 @@ const AURORA = h => [
 [h * 0.68, "#33d6c0"],
 [h, "#2ee58f"],
 ];
-function auroraRays(P, w, h, key) {
+function auroraRays(P, w, h, key, even) {
 const x0 = P[0][0],
 x1 = P[P.length - 1][0],
 at = x => {
@@ -20639,13 +24719,13 @@ const f = between((x - P[i - 1][0]) / (P[i][0] - P[i - 1][0] || 1), 0, 1),
 s = (1 - Math.cos(Math.PI * f)) / 2;
 return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * s;
 },
-foot = x => h - 7 - 4 * Math.sin(x / 31) - 2 * Math.sin(x / 13 + 1),
+foot = x => (even ? h - 1 : h - 7 - 4 * Math.sin(x / 31) - 2 * Math.sin(x / 13 + 1)),
 layer = (part, more) => {
 let d = "";
 for (let x = x0 + 1.5, i = 0; x < x1; x += 3.5, i++) {
 const y = foot(x),
-wave = 0.97 + 0.03 * Math.sin(i * 1.7);
-d += "M" + twoDigits(x) + " " + twoDigits(y) + "V" + twoDigits(y - (8 + at(x) * (h - 22)) * wave * part);
+wave = even ? 1 : 0.97 + 0.03 * Math.sin(i * 1.7);
+d += "M" + twoDigits(x) + " " + twoDigits(y) + "V" + twoDigits(y - (8 + at(x) * (h - (even ? 10 : 22))) * wave * part);
 }
 return '<path d="' + d + '" stroke="url(#' + key + ')" stroke-width="2" stroke-linecap="round" opacity="' + more + '"/>';
 };
@@ -20665,7 +24745,7 @@ const D = bandDay(d).day,
 V = D.stress;
 if (D.stressAvg == null) return "";
 const w = cardGraphWidth(),
-h = 170,
+h = CARD_PLOT.hours,
 P = V && stressPoints(V, w, 48);
 return healthCard(
 "stress",
@@ -20742,61 +24822,18 @@ F.key
 });
 },
 });
-const HRV_MINT = "#5ff2c2",
-HRV_VIOLET = "#9b86ff";
-function braid(L, x0, x1, h, key) {
-const loop = (x1 - x0) / L.length,
-mid = h / 2,
-A = L.map(v => v * (mid - 2)),
-steep = [...Array(L.length + 1)].map((_, i) => {
-const a = A[Math.max(0, i - 1)],
-b = A[Math.min(L.length - 1, i)];
-return (Math.sqrt(a * b) / loop) * 3.4;
-}),
-strand = side =>
-A.map((a, i) => {
-const x = x0 + i * loop,
-up = (i % 2 ? -1 : 1) * side,
-top = mid - up * a,
-foot = m => Math.min(loop * 0.2, (a * 0.55) / m), // the handle at a crossing
-l = foot(steep[i]),
-r = foot(steep[i + 1]);
-return (
-"C" +
-[x + l, mid - up * steep[i] * l, x + loop * 0.24, top, x + loop / 2, top].map(twoDigits).join(" ") +
-"C" +
-[x + loop * 0.76, top, x + loop - r, mid - up * steep[i + 1] * r, x + loop, mid].map(twoDigits).join(" ")
+const HRV_LOW = [139, 108, 255],
+HRV_MID = [92, 170, 255],
+HRV_HIGH = [88, 240, 190];
+const hrvColour = f =>
+mixColour(
+[
+[0, HRV_LOW],
+[0.5, HRV_MID],
+[1, HRV_HIGH],
+],
+f
 );
-}).join(""),
-from = "M" + twoDigits(x0) + " " + twoDigits(mid),
-one = from + strand(1),
-two = from + strand(-1);
-return (
-'<defs><linearGradient id="' +
-key +
-'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="' +
-h +
-'"><stop offset="0" stop-color="' +
-HRV_MINT +
-'" stop-opacity=".34"/><stop offset=".5" stop-color="' +
-HRV_VIOLET +
-'" stop-opacity=".05"/><stop offset="1" stop-color="' +
-HRV_VIOLET +
-'" stop-opacity=".36"/></linearGradient></defs><path d="' +
-one +
-two +
-'" fill="url(#' +
-key +
-')"/>' +
-strokePath(two, HRV_VIOLET) +
-strokePath(one, HRV_MINT)
-);
-}
-const loopsOf = (V, least) => {
-const a = Math.min(...V),
-b = Math.max(...V);
-return V.map(v => least + (0.98 - least) * between((v - a) / (b - a || 1), 0, 1));
-};
 const inGroups = (V, n) =>
 [...Array(n)].map((_, i) => meanOf(V.slice(Math.floor((i * V.length) / n), Math.floor(((i + 1) * V.length) / n))));
 const truePieces = (C, n) => {
@@ -20810,84 +24847,238 @@ return V;
 };
 const hrvOf = r => r.night.hrv;
 const hrvUsual = d => usualFor("hrv", hrvOf, d);
-function hrvDay(d) {
-const n = bandDay(d).night,
-C = n.curves && n.curves.hrv;
-if (C) return { V: truePieces(C, 11), night: n };
-const ds = daysBefore(shiftDay(d, 1), 14).filter(x => bandValue(x, hrvOf) != null);
-return { V: ds.map(x => bandValue(x, hrvOf)), ds };
-}
-const HRV_WORDS = [
+const TWO_WEEKS = [
 [0, "2 weeks ago"],
 [1, "Last night"],
 ];
+const DIAL_ROOM = 5.2; // how many of his usual steps up and down fit on the whole dial
+const dialPlace = (v, u) => between(0.5 + (v - u.mid) / (u.sd * DIAL_ROOM), 0.02, 0.98);
+const DIAL_LINES = 72;
+function dialLines(f, size, key) {
+const c = size / 2,
+R = c - 2,
+usual = 1.5 / DIAL_ROOM,
+here = Math.round(f * DIAL_LINES);
+let h = "";
+for (let i = 0; i <= DIAL_LINES; i++) {
+const q = i / DIAL_LINES,
+a = Math.PI * (1 - q),
+near = Math.exp(-Math.pow((q - f) / 0.03, 2)),
+calm = 1 / (1 + Math.exp((Math.abs(q - 0.5) - usual) * 90)), // 1 inside of his usual range, soft at its ends
+long = size * (0.06 + 0.045 * calm + 0.13 * near),
+r0 = R - size * 0.13,
+r1 = r0 - size * 0.045 + long,
+x = Math.cos(a),
+y = -Math.sin(a);
+h +=
+'<path d="M' +
+[c + x * (r0 - size * 0.045), c + y * (r0 - size * 0.045)].map(twoDigits).join(" ") +
+"L" +
+[c + x * r1, c + y * r1].map(twoDigits).join(" ") +
+'" stroke="' +
+(i === here ? "#fff" : hrvColour(q)) +
+'" stroke-opacity="' +
+twoDigits(i === here ? 1 : Math.max(0.2 + 0.4 * calm, near * 0.8)) +
+'" stroke-width="' +
+twoDigits(size > 250 ? 2 + near : 1.75 + near * 0.75) +
+'"/>';
+}
+const a = Math.PI * (1 - f),
+lx = twoDigits(c + Math.cos(a) * R * 0.62),
+ly = twoDigits(c - Math.sin(a) * R * 0.62);
+return (
+'<defs><radialGradient id="' +
+key +
+'" gradientUnits="userSpaceOnUse" cx="' +
+lx +
+'" cy="' +
+ly +
+'" r="' +
+twoDigits(R * 0.8) +
+'"><stop offset="0" stop-color="' +
+hrvColour(f) +
+'" stop-opacity=".22"/><stop offset=".5" stop-color="' +
+hrvColour(f) +
+'" stop-opacity=".08"/><stop offset="1" stop-color="' +
+hrvColour(f) +
+'" stop-opacity="0"/></radialGradient></defs><circle cx="' +
+lx +
+'" cy="' +
+ly +
+'" r="' +
+twoDigits(R * 0.8) +
+'" fill="url(#' +
+key +
+')"/><g stroke-linecap="round">' +
+h +
+"</g>"
+);
+}
+const hrvWord = (v, u) => (v > u.hi ? "Higher" : v < u.lo ? "Lower" : "Normal");
+const hrvDial = (v, u, size, key) =>
+'<div class="h-dial" style="width:' +
+size +
+'px">' +
+graphSvg(size, size / 2 + 6, dialLines(dialPlace(v, u), size, key)) +
+'<p class="h-dw"><b>' +
+hrvWord(v, u) +
+'</b><span>for you</span></p><p class="h-de"><span>Low</span><span>High</span></p></div>';
 const hrvCard = d => {
-const v = bandValue(d, hrvOf);
+const v = bandValue(d, hrvOf),
+u = hrvUsual(d);
 if (v == null) return "";
-const w = cardGraphWidth(),
-D = hrvDay(d);
 return healthCard(
 "hrv",
 "HRV",
 Math.round(v),
 "ms",
-'<div class="h-in">' +
-graphSvg(w, 120, braid(loopsOf(D.V, 0.24), 0, w, 120, "hvc")) +
-(D.night ? nightWords(D.night) : axisWords(HRV_WORDS)) +
-"</div>"
+u ? hrvDial(v, u, Math.min(318, cardGraphWidth()), "hvc") : '<p class="h-two">A week more, then you see your usual</p>'
 );
 };
+const overUnder = (P, w, h, y0, key, thick) => {
+const over = P.map(p => [p[0], Math.min(p[1], y0)]),
+under = P.map(p => [p[0], Math.max(p[1], y0)]),
+rgb = c => "rgb(" + c + ")",
+top = Math.min(...P.map(p => p[1]), y0 - 8),
+low = Math.max(...P.map(p => p[1]), y0 + 8);
+return (
+"<defs>" +
+upDownColour(key, h, [
+[top, rgb(HRV_HIGH)],
+[y0, rgb(HRV_MID)],
+[low, rgb(HRV_LOW)],
+]) +
+upDownColour(key + "a", h, [
+[top, rgb(HRV_HIGH), 0.42],
+[y0, rgb(HRV_MID), 0.03],
+]) +
+upDownColour(key + "b", h, [
+[y0, rgb(HRV_MID), 0.03],
+[low, rgb(HRV_LOW), 0.5],
+]) +
+'</defs><path d="' +
+linePath(over) +
+"L" +
+twoDigits(P[P.length - 1][0]) +
+" " +
+twoDigits(y0) +
+"L" +
+twoDigits(P[0][0]) +
+" " +
+twoDigits(y0) +
+'Z" fill="url(#' +
+key +
+'a)"/><path d="' +
+linePath(under) +
+"L" +
+twoDigits(P[P.length - 1][0]) +
+" " +
+twoDigits(y0) +
+"L" +
+twoDigits(P[0][0]) +
+" " +
+twoDigits(y0) +
+'Z" fill="url(#' +
+key +
+'b)"/><path d="M0 ' +
+twoDigits(y0) +
+"H" +
+w +
+'" class="h-mid"/>' +
+strokePath(linePath(P), "url(#" + key + ")", thick ? 'style="stroke-width:' + thick + '"' : "")
+);
+};
+function manyPoints(P) {
+const O = [];
+const n = P.length,
+s = [],
+m = [];
+for (let i = 0; i < n - 1; i++) s.push((P[i + 1][1] - P[i][1]) / (P[i + 1][0] - P[i][0] || 1));
+for (let i = 0; i < n; i++) {
+const a = s[i - 1],
+b = s[i];
+m.push(a == null ? b || 0 : b == null ? a : a * b <= 0 ? 0 : (2 * a * b) / (a + b));
+}
+for (let i = 0; i < n - 1; i++) {
+const d = P[i + 1][0] - P[i][0],
+k = Math.max(2, Math.ceil(d / 2.5));
+for (let j = 0; j < k; j++) {
+const t = j / k,
+t2 = t * t,
+t3 = t2 * t;
+O.push([
+P[i][0] + d * t,
+(2 * t3 - 3 * t2 + 1) * P[i][1] + (t3 - 2 * t2 + t) * d * m[i] + (3 * t2 - 2 * t3) * P[i + 1][1] + (t3 - t2) * d * m[i + 1],
+]);
+}
+}
+O.push(P[n - 1]);
+return O;
+}
 addHealthPage("hrv", {
 title: "HRV",
 day(d) {
 const v = bandValue(d, hrvOf),
 n = bandDay(d).night,
 w = pageGraphWidth(),
-D = hrvDay(d),
-N = D.V.length,
-u = hrvUsual(d);
+u = hrvUsual(d),
+C = n.curves && n.curves.hrv,
+size = Math.min(w, 330),
+h = 120;
+let night = "";
+if (C && u) {
+const V = truePieces(C, 26),
+a = Math.min(...V, u.lo) - 4,
+b = Math.max(...V, u.hi) + 4,
+y = q => h - ((q - a) / (b - a)) * h,
+P = manyPoints(V.map((q, i) => [(i / (V.length - 1)) * w, y(q)]));
+night =
+'<div class="h-night">' + graphSvg(w, h, overUnder(P, w, h, y(u.mid), "hvn")) + '<i class="h-cur h-own"></i></div>' + nightWords(n);
 healthGlides.hrvD = {
-xs: D.V.map((_, i) => (i + 0.5) / N),
-head: i => headOf(D.night ? hourClock(n.bed + ((i + 0.5) * n.inBed) / N / 60).join(" ") : dayName(D.ds[i]), Math.round(D.V[i]), "ms"),
+xs: V.map((_, i) => i / (V.length - 1)),
+head: i =>
+headOf(hourClock(n.bed + (i / (V.length - 1)) * (n.inBed / 60)).join(" "), Math.round(V[i]), "ms", [
+"Usual",
+Math.round(u.mid) + smallUnit("ms"),
+]),
+live(i, box) {
+const g = $(".h-dial .h-g", box),
+now = i == null ? v : V[i];
+runTo(box, dialPlace(now, u), dialPlace(v, u), f => (g.innerHTML = dialLines(f, size, "hvp")));
+$(".h-dw b", box).textContent = hrvWord(now, u);
+},
 };
+}
 return {
-label: "Your beats vary by",
+label: "Last night",
 value: String(Math.round(v)),
 unit: "ms",
 side: u && ["Usual", Math.round(u.mid) + smallUnit("ms")],
-html:
-'<div class="h-plot h-whole">' +
-glideBox("hrvD", graphSvg(w, 240, braid(loopsOf(D.V, 0.2), 0, w, 240, "hvp"))) +
-(D.night ? nightWords(D.night) : axisWords(HRV_WORDS)) +
-"</div>",
+html: !u
+? ""
+: night
+? '<div class="h-plot h-whole">' + glideBox("hrvD", hrvDial(v, u, size, "hvp") + night) + "</div>"
+: '<div class="h-plot h-whole">' + hrvDial(v, u, size, "hvp") + "</div>",
 below: simpleRows([
+u && ["Your usual range", Math.round(u.lo) + "<q>to</q>" + Math.round(u.hi) + smallUnit("ms")],
 n.hrvDeep != null && ["In deep sleep", n.hrvDeep + smallUnit("ms")],
-D.night && ["Highest", Math.round(Math.max(...n.curves.hrv)) + smallUnit("ms")],
-D.night && ["Lowest", Math.round(Math.min(...n.curves.hrv)) + smallUnit("ms")],
+C && ["Highest", Math.round(Math.max(...C)) + smallUnit("ms")],
+C && ["Lowest", Math.round(Math.min(...C)) + smallUnit("ms")],
 ]),
 };
 },
 range(r) {
+const u = hrvUsual(r === "W" || r === "M" ? (periodAt(r) && periodAt(r) < TODAY ? periodAt(r) : newestBandDay()) : newestBandDay());
 return measureRange("hrv", r, {
 of: hrvOf,
 show: v => Math.round(v) + smallUnit("ms"),
-mark: false,
-grid: false,
-h: 260,
+h: 270,
 calm: true,
-months: "Y",
+edge: r !== "W",
+also: () => (u ? u.mid : null),
+beside: () => u && ["Usual", Math.round(u.mid) + smallUnit("ms")],
 draw(P, F) {
-const loop = P.length > 1 ? (P[P.length - 1].x - P[0].x) / (P.length - 1) : F.w;
-return braid(
-loopsOf(
-P.map(p => p.v),
-0.18
-),
-Math.max(0, P[0].x - loop / 2),
-Math.min(F.w, P[P.length - 1].x + loop / 2),
-F.h,
-F.key
-);
+return overUnder(manyPoints(P.map(p => [p.x, p.y])), F.w, F.h, u ? F.y(u.mid) : F.h, F.key);
 },
 });
 },
@@ -20912,7 +25103,7 @@ twoDigits(beat) +
 const restCard = d => {
 const v = bandValue(d, restOf);
 if (v == null) return "";
-return healthCard("rest", "Resting heart", Math.round(v), "bpm", '<div class="h-right">' + ripples(v, 158) + "</div>");
+return healthCard("rest", "Resting heart", Math.round(v), "bpm", '<div class="h-right">' + ripples(v, CARD_PICTURE) + "</div>");
 };
 function restRound(id, r) {
 const P = rangePieces(r),
@@ -21041,62 +25232,156 @@ return v == null ? "" : beats(v);
 },
 });
 const breathOf = r => r.night.br;
-const AIR = "#e8fff4",
-AIR_LOW = "#7fc7b0";
-const breathWave = q => {
-const f = q - Math.floor(q);
-return f < 0.4 ? (1 - Math.cos((Math.PI * f) / 0.4)) / 2 : (1 + Math.cos((Math.PI * (f - 0.4)) / 0.6)) / 2;
-};
-function breathMinute(n, w, h, key) {
-const line = (part, more) => {
-const P = [];
-for (let x = 0; x <= w + 0.01; x += 1.5) P.push([x, h - 3 - breathWave((x / w) * n) * (h - 8) * part]);
-return strokePath(linePath(P), "url(#" + key + ")", 'opacity="' + more + '"');
-};
+const CLOTH_COLOURS = [
+[0, [31, 127, 120]],
+[0.35, [54, 184, 156]],
+[0.7, [168, 245, 226]],
+[1, [255, 255, 255]],
+];
+function clothThread(f, v, w, h, more) {
+const turn = x => x * v * 2 * Math.PI + f * 3.1 + 0.7 * Math.sin(x * 6 + f * 2),
+rest = x => h * (0.3 + f * 0.5 + Math.sin(x * 4.6 + f * 1.7) * 0.075),
+deep = x => ((5 + 15 * f) * (0.8 + 0.2 * Math.sin(x * 5 + 1)) * h) / 260,
+P = [],
+step = 0.004;
+let k = Math.ceil(turn(-0.09) / Math.PI - 0.5),
+x = -0.09;
+for (; x < more + 0.09; x += step) {
+const want = (k + 0.5) * Math.PI,
+b = turn(x + step);
+if (b < want) continue;
+const a = turn(x),
+at = x + (step * (want - a)) / (b - a || 1);
+P.push([at * w, rest(at) + deep(at) * (k % 2 ? -1 : 1)]);
+k++;
+}
+let d = "M" + P[0].map(twoDigits).join(" ");
+for (let i = 1; i < P.length; i++) {
+const p = P[i - 1],
+q = P[i],
+s = (q[0] - p[0]) * 0.37;
+d += (i > 1 ? "S" : "C" + twoDigits(p[0] + s) + " " + twoDigits(p[1]) + " ") + [q[0] - s, q[1], q[0], q[1]].map(twoDigits).join(" ");
+}
+return d;
+}
+const clothOf = (v, w, h, n, more) =>
+'<g fill="none" stroke-linejoin="round">' +
+[...Array(n)]
+.map((_, k) => {
+const f = k / (n - 1);
+return (
+'<path d="' +
+clothThread(f, v, w, h, more || 1) +
+'" stroke="' +
+mixColour(CLOTH_COLOURS, f) +
+'" stroke-width="' +
+(k === n - 1 ? 2 : 0.85) +
+'" opacity="' +
+twoDigits(0.04 + 0.88 * Math.pow(f, 0.85)) +
+'"/>'
+);
+})
+.join("") +
+"</g>";
+function wind(L, key, h) {
+const n = 11,
+line = f => smoothLine(L.map(p => [p.x, f < 0.5 ? p.lo + (p.mid - p.lo) * f * 2 : p.mid + (p.hi - p.mid) * (f - 0.5) * 2]));
 return (
 "<defs>" +
 upDownColour(key, h, [
-[0, AIR],
-[h, AIR_LOW],
+[0, "#f4fffb"],
+[h * 0.55, "#8fe6cf"],
+[h, "#4fb79f"],
 ]) +
 "</defs>" +
-line(0.34, 0.16) +
-line(0.56, 0.26) +
-line(0.78, 0.42) +
-line(1, 1)
+[...Array(n)]
+.map((_, k) => {
+const mid = k === (n - 1) / 2;
+return (
+'<path d="' +
+line(k / (n - 1)) +
+'" fill="none" stroke="url(#' +
+key +
+')" stroke-width="' +
+(mid ? 2 : 1.1) +
+'" stroke-linecap="round" opacity="' +
+(mid ? 1 : twoDigits(0.72 - Math.abs(k / (n - 1) - 0.5) * 0.9)) +
+'"/>'
+);
+})
+.join("")
 );
 }
-const MINUTE_WORDS = [
-[0, "0"],
-[0.25, "15"],
-[0.5, "30"],
-[0.75, "45"],
-[1, "60 seconds"],
-];
 const breathCard = d => {
 const v = bandValue(d, breathOf);
 if (v == null) return "";
-const w = cardGraphWidth();
+const w = cardGraphWidth() + 32;
 return healthCard(
 "breath",
 "Breathing",
 v.toFixed(1),
 "a minute",
-'<div class="h-in">' + graphSvg(w, 84, breathMinute(v, w, 84, "hbm")) + axisWords(MINUTE_WORDS) + "</div>"
+'<div class="h-cloth">' + graphSvg(w, 262, clothOf(v, w, 262, 52)) + "</div>"
 );
 };
 const SHIFT_WORDS = ["", "Few", "Some", "Many"];
+const breathEdges = new WeakMap();
+const breathEdge = (r, k) => {
+const C = r.night.curves && r.night.curves.br;
+if (!C) return null;
+if (!breathEdges.has(C))
+breathEdges.set(
+C,
+C.slice().sort((a, b) => a - b)
+);
+const V = breathEdges.get(C);
+return V[Math.round((V.length - 1) * k)];
+};
 addHealthPage("breath", {
 title: "Breathing",
 day(d) {
 const n = bandDay(d).night,
 w = pageGraphWidth(),
-u = usualFor("c-breath", breathOf, d);
+h = 270,
+u = usualFor("c-breath", breathOf, d),
+C = n.curves && n.curves.br,
+V = C && calmed(truePieces(C, 30), 1);
+let night = "";
+if (V) {
+const a = Math.min(...V) - 0.5,
+b = Math.max(...V) + 0.5,
+nh = 84,
+y = v => nh - ((v - a) / (b - a)) * nh;
+night =
+'<div class="h-night">' +
+graphSvg(
+w,
+nh,
+wind(
+V.map((v, i) => ({ x: (i / (V.length - 1)) * w, lo: y(v - 0.42), mid: y(v), hi: y(v + 0.42) })),
+"hbn",
+nh
+)
+) +
+'<i class="h-cur h-own"></i></div>' +
+nightWords(n);
+healthGlides.breathD = {
+xs: V.map((_, i) => i / (V.length - 1)),
+head: i => headOf(hourClock(n.bed + (i / (V.length - 1)) * (n.inBed / 60)).join(" "), V[i].toFixed(1), "a minute"),
+live(i, box) {
+runTo(box, i == null ? n.br : V[i], n.br, v =>
+$(".h-cloth g", box).setAttribute("transform", "scale(" + twoDigits((n.br / v) * 100) / 100 + " 1)")
+);
+},
+};
+}
+const wide = w + 32,
+cloth = '<div class="h-cloth">' + graphSvg(wide, h, clothOf(n.br, wide, h, 50, 1.3)) + "</div>";
 return {
 label: "Breaths a minute",
 value: n.br.toFixed(1),
 side: u && ["Usual", u.mid.toFixed(1)],
-html: '<div class="h-plot h-whole h-low">' + graphSvg(w, 170, breathMinute(n.br, w, 170, "hbo")) + axisWords(MINUTE_WORDS) + "</div>",
+html: '<div class="h-plot h-whole">' + (night ? glideBox("breathD", cloth + night) : cloth) + "</div>",
 below: simpleRows([
 n.brBy && ["In deep sleep", n.brBy.deep.toFixed(1)],
 n.brBy && ["In light sleep", n.brBy.light.toFixed(1)],
@@ -21107,183 +25392,333 @@ n.breaks && ["Changes in your breathing", SHIFT_WORDS[n.breaks]],
 };
 },
 range(r) {
-const M = measureRange("breath", r, { of: breathOf, show: v => v.toFixed(1), months: "Y", draw: () => "" }),
-Q = r === "Y" ? monthPieces(12) : rangePieces(r),
-w = pageGraphWidth() - 46,
-h = r === "W" ? 300 : r === "Y" ? 336 : 340,
-L = Q.g.map((ds, i) => ({ ds, v: bandMean(ds, breathOf), y: Q.xs[i] * h })).filter(q => q.v != null),
-room = h / (r === "6M" ? Q.g.length / Q.end : Q.g.length),
-tall = Math.min(24, room * 0.66),
-key = "breath" + r;
-healthGlides[key] = {
-pick: (x, y) => L.reduce((best, q, i) => (Math.abs(q.y - y) < Math.abs(L[best].y - y) ? i : best), 0),
-head: i => headOf(pieceName(L[i].ds, r === "Y" ? "months" : r), L[i].v.toFixed(1), "a minute"),
-};
-if (!L.length) return M;
-M.html =
-'<div class="h-plot h-ridge h-names">' +
-glideBox(
-key,
-graphSvg(
-w,
-h,
-L.map((q, i) => {
-const P = [],
-n = Math.round(q.v * 12);
-for (let k = 0; k <= n; k++) P.push([(k / n) * w, q.y + tall / 2 - breathWave((k / n) * q.v) * tall]);
-return strokePath(
-smoothLine(P),
-mixColour(
-[
-[0, [62, 118, 104]],
-[0.6, [127, 199, 176]],
-[1, [232, 255, 244]],
-],
-(i + 1) / L.length
-),
-'data-i="' + i + '" style="stroke-width:' + (r === "W" || r === "Y" ? 1.75 : 1.25) + '"'
+const low = x => breathEdge(x, 0.12),
+high = x => breathEdge(x, 0.88);
+return measureRange("breath", r, {
+of: breathOf,
+show: v => v.toFixed(1),
+h: 260,
+months: "Y",
+edge: r !== "W",
+calm: true,
+from: a => a - 1.1,
+to: b => b + 1.1,
+beside: ds => {
+const a = bandMean(ds, low),
+b = bandMean(ds, high);
+return a == null ? null : ["From slow to quick", a.toFixed(1) + "<q>to</q>" + b.toFixed(1)];
+},
+draw(P, F) {
+const soft = of =>
+calmed(
+P.map(p => bandMean(p.ds, of)),
+1
 );
-}).join("")
-)
-) +
-'<div class="h-side">' +
-(r === "Y" ? monthPieces(12).g.map((ds, i) => [(i + 0.5) / 12, MONTHS_SHORT[dateOf(ds[0]).getMonth()]]) : Q.words)
-.map(x => '<span style="top:' + twoDigits(x[0] * h) + 'px">' + x[1] + "</span>")
-.join("") +
-"</div>" +
-axisWords(MINUTE_WORDS) +
-"</div>";
-return M;
+const A = soft(low),
+B = soft(high);
+const L = P.map((p, i) => ({
+x: p.x,
+mid: p.y,
+lo: F.y(A[i] == null ? p.v - 0.4 : Math.min(A[i], p.v - 0.1)),
+hi: F.y(B[i] == null ? p.v + 0.4 : Math.max(B[i], p.v + 0.1)),
+}));
+if (L.length > 1) (L.unshift({ ...L[0], x: 0 }), L.push({ ...L[L.length - 1], x: F.w }));
+return wind(L, F.key, F.h);
 },
 });
-const OX_MARKS = a => (a > 92 ? [100, 98, 96, 94] : [100, 95, 90]).filter(v => v > a);
+},
+});
 const oxOf = r => r.night.ox;
-const BUBBLE = ["#d8fbff", "#4fdcf5", "#1787c9"];
-function bubbles(P, h, key, size) {
+const oxLowOf = r => (r.night.oxLow != null ? r.night.oxLow : null);
+const OX_TOP = "#b9fbff",
+OX_AIR = "#3fd6ff",
+OX_DEEP = "#2f6bff";
+let lungTree = null;
+function lungs() {
+if (lungTree) return lungTree;
+const R = seededRandom(11),
+LINES = [],
+edge = [
+[118, 22],
+[96, 24],
+[72, 48],
+[50, 88],
+[34, 136],
+[26, 186],
+[30, 222],
+[52, 222],
+[84, 206],
+[112, 200],
+[126, 188],
+[129, 150],
+[130, 104],
+[131, 60],
+[128, 32],
+],
+inside = (x, y, E) => {
+let q = false;
+for (let i = 0, j = E.length - 1; i < E.length; j = i++)
+if (E[i][1] > y !== E[j][1] > y && x < ((E[j][0] - E[i][0]) * (y - E[i][1])) / (E[j][1] - E[i][1]) + E[i][0]) q = !q;
+return q;
+};
+let ends = 0,
+SHAPE = "";
+[1, -1].forEach(side => {
+const E = edge.map(p => [p[0] + (side < 0 && p[1] > 110 && p[0] > 100 ? -11 : 0), p[1]]),
+P = [];
+while (P.length < 50) {
+let best = null,
+far = -1;
+for (let k = 0; k < 60; k++) {
+const x = 26 + R() * 106,
+y = 22 + R() * 200;
+if (!inside(x, y, E)) continue;
+let q = 1e9;
+for (const p of P) q = Math.min(q, (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y));
+if (q > far) {
+far = q;
+best = [x, y];
+}
+}
+P.push(best);
+}
+const X = x => (side > 0 ? x : 300 - x),
+M = [meanOf(E.map(p => p[0])), meanOf(E.map(p => p[1]))];
+aroundPoints(
+E.map(p => [X(M[0] + (p[0] - M[0]) * 1.13), M[1] + (p[1] - M[1]) * 1.07]),
+(c, V) => (SHAPE += c + V.map(twoDigits).join(" "))
+);
+SHAPE += "Z";
+const T = P.map((p, i) => ({ x: p[0], y: p[1], i: ends + i }));
+ends += 50;
+const grow = (L, x, y, dx, dy, deep) => {
+if (L.length === 1) {
+const p = L[0],
+a = Math.atan2(p.y - y, p.x - x),
+far = Math.hypot(p.x - x, p.y - y),
+l = between(far * 0.5, 4, 8.5);
+let q = bow(x, y, dx, dy, p.x, p.y);
+[-0.75, 0.1, 0.8].forEach((t, j) => {
+const f = 0.62 + j * 0.16, // along the line
+sx = x + (p.x - x) * f,
+sy = y + (p.y - y) * f,
+b = a + t + (R() - 0.5) * 0.3;
+q +=
+"M" +
+[X(j === 1 ? p.x : sx), j === 1 ? p.y : sy].map(twoDigits).join(" ") +
+"l" +
+[side * Math.cos(b) * l, Math.sin(b) * l].map(twoDigits).join(" ");
+});
+LINES.push([q, [p.i], 0.9]);
+return;
+}
+const mx = meanOf(L.map(p => p.x)),
+my = meanOf(L.map(p => p.y));
+let a = 0,
+b = 0,
+c = 0;
+L.forEach(p => {
+a += (p.x - mx) * (p.x - mx);
+b += (p.y - my) * (p.y - my);
+c += (p.x - mx) * (p.y - my);
+});
+const t = Math.atan2(2 * c, a - b) / 2,
+S = L.slice().sort((p, q) => (p.x - q.x) * Math.cos(t) + (p.y - q.y) * Math.sin(t)),
+half = Math.round(S.length / 2);
+[S.slice(0, half), S.slice(half)].forEach(G => {
+if (G.length === 1) return grow(G, x, y, dx, dy, deep + 1);
+const gx = meanOf(G.map(p => p.x)),
+gy = meanOf(G.map(p => p.y)),
+k = G.length > 12 ? 0.62 : 0.56,
+nx = x + (gx - x) * k,
+ny = y + (gy - y) * k,
+len = Math.hypot(nx - x, ny - y) || 1;
+LINES.push([bow(x, y, dx, dy, nx, ny), G.map(p => p.i), 0.9 + Math.pow(G.length, 0.55) * 0.34]);
+grow(G, nx, ny, (nx - x) / len, (ny - y) / len, deep + 1);
+});
+};
+const bow = (x, y, dx, dy, tx, ty) => {
+const l = Math.hypot(tx - x, ty - y) * 0.42;
+return "M" + [X(x), y].map(twoDigits).join(" ") + "Q" + [X(x + dx * l), y + dy * l, X(tx), ty].map(twoDigits).join(" ");
+};
+LINES.push(["M" + X(150) + " 52Q" + X(149) + " 72 " + X(122) + " 88", T.map(p => p.i), 3.8]);
+grow(T, 122, 88, -0.83, 0.5, 0);
+});
+LINES.push(["M150 6V52", [...Array(100).keys()], 4.4]);
+const O = [...Array(100).keys()],
+dark = O.map(i => [i, (i * 37) % 100]).sort((a, b) => a[1] - b[1]);
+const place = {};
+dark.forEach((x, k) => (place[x[0]] = k));
+return (lungTree = { shape: SHAPE, lines: LINES.map(l => ({ d: l[0], thick: l[2], until: Math.max(...l[1].map(i => place[i])) })) });
+}
+function lungLines(lit) {
+const dark = 100 - lit,
+by = {};
+lungs().lines.forEach(l => {
+const on = between(l.until + 1 - dark, 0, 1),
+k = l.thick.toFixed(1) + "|" + (on > 0.98 ? 1 : on.toFixed(1));
+(by[k] = by[k] || []).push(l.d);
+});
+return Object.keys(by)
+.map(k => {
+const [t, on] = k.split("|");
 return (
-'<defs><radialGradient id="' +
-key +
-'" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="' +
-BUBBLE[0] +
-'" stop-opacity=".5"/><stop offset=".5" stop-color="' +
-BUBBLE[1] +
-'" stop-opacity=".16"/><stop offset="1" stop-color="' +
-BUBBLE[1] +
-'" stop-opacity=".34"/></radialGradient>' +
-upDownColour(key + "l", h, [
-[0, BUBBLE[0]],
-[h * 0.45, BUBBLE[1]],
-[h, BUBBLE[2]],
+'<path d="' +
+by[k].join("") +
+'" stroke-width="' +
+t +
+'"' +
+(+on === 1
+? ""
+: ' style="stroke:rgba(120,170,220,.22)"/><path d="' + by[k].join("") + '" stroke-width="' + t + '" opacity="' + on + '"') +
+"/>"
+);
+})
+.join("");
+}
+const lungPicture = (lit, w, h, key) =>
+'<svg class="h-g h-lungs" width="' +
+w +
+'" height="' +
+h +
+'" viewBox="16 -4 268 232" aria-hidden="true"><defs>' +
+upDownColour(key, 232, [
+[0, OX_TOP],
+[90, OX_AIR],
+[225, OX_DEEP],
 ]) +
-"</defs>" +
-P.map((p, i) => {
-const r = size * (0.62 + 0.38 * Math.abs(Math.sin(i * 2.4 + 0.6)));
-return (
-'<circle data-i="' +
-i +
-'" cx="' +
-twoDigits(p[0]) +
-'" cy="' +
-twoDigits(p[1]) +
-'" r="' +
-twoDigits(r) +
+'<radialGradient id="' +
+key +
+'g" gradientUnits="userSpaceOnUse" cx="150" cy="130" r="150"><stop offset="0" stop-color="' +
+OX_AIR +
+'" stop-opacity=".16"/><stop offset=".6" stop-color="' +
+OX_DEEP +
+'" stop-opacity=".07"/><stop offset="1" stop-color="' +
+OX_DEEP +
+'" stop-opacity="0"/></radialGradient></defs><circle cx="150" cy="130" r="150" fill="url(#' +
+key +
+'g)"/><path d="' +
+lungs().shape +
 '" fill="url(#' +
 key +
-')" stroke="url(#' +
+')" fill-opacity=".07" stroke="url(#' +
 key +
-'l)" stroke-width="1.25"/>'
-);
-}).join("")
-);
-}
-function oxygenDay(d) {
-const n = bandDay(d).night,
-C = n.curves && n.curves.ox;
-if (C) return { V: truePieces(C, 34), night: n };
-const ds = daysBefore(shiftDay(d, 1), 14).filter(x => bandValue(x, oxOf) != null);
-return { V: ds.map(x => bandValue(x, oxOf)), ds };
-}
-const oxygenPoints = (V, w, h, size) => {
-const a = Math.min(94, ...V) - 0.4;
-return V.map((v, i) => [
-size + ((w - 2 * size) * i) / Math.max(1, V.length - 1),
-size + 2 + ((100 - v) / (100 - a)) * (h - 2 * size - 4),
-]);
-};
+')" stroke-opacity=".2" stroke-width=".8"/><g class="h-air" fill="none" stroke="url(#' +
+key +
+')" stroke-linecap="round">' +
+lungLines(lit) +
+"</g></svg>";
 const oxCard = d => {
 const v = bandValue(d, oxOf);
 if (v == null) return "";
-const w = cardGraphWidth(),
-h = 120,
-D = oxygenDay(d);
 return healthCard(
 "ox",
 "Blood oxygen",
 Math.round(v),
 "%",
-'<div class="h-in">' +
-graphSvg(w, h, bubbles(oxygenPoints(D.V, w, h, 10), h, "hoc", 10)) +
-(D.night ? nightWords(D.night) : axisWords(HRV_WORDS)) +
-"</div>"
+'<div class="h-right">' + lungPicture(Math.round(v), 159, 138, "hoc") + "</div>"
 );
 };
+const oxStops = (y, b) => [
+[y(b), OX_TOP],
+[y(95), OX_AIR],
+[y(90), OX_DEEP],
+];
+const oxShow = v => (Math.round(v * 10) / 10).toFixed(1) + smallUnit("%");
 addHealthPage("ox", {
 title: "Blood oxygen",
 day(d) {
-const D = oxygenDay(d),
-w = pageGraphWidth() - 34,
-h = 280,
-size = 11,
-P = oxygenPoints(D.V, w, h, size),
-a = Math.min(94, ...D.V) - 0.4,
-y = v => size + 2 + ((100 - v) / (100 - a)) * (h - 2 * size - 4),
-C = D.night && D.night.curves.ox;
-healthGlides.oxD = {
-xs: P.map(p => p[0] / w),
-head: i =>
-headOf(
-D.night ? hourClock(D.night.bed + ((i + 0.5) * D.night.inBed) / D.V.length / 60).join(" ") : dayName(D.ds[i]),
-Math.round(D.V[i]),
-"%"
+const n = bandDay(d).night,
+v = bandValue(d, oxOf),
+C = n.curves && n.curves.ox,
+w = pageGraphWidth(),
+size = Math.min(w, 320),
+h = 110;
+let night = "";
+if (C) {
+const k = 48,
+V = [...Array(k)].map((_, i) =>
+Math.min(
+...C.slice(Math.floor((i * C.length) / k), Math.max(Math.floor((i * C.length) / k) + 1, Math.floor(((i + 1) * C.length) / k)))
+)
 ),
+a = Math.min(89.4, ...V.map(q => q - 0.6)),
+y = q => 4 + ((100 - q) / (100 - a)) * (h - 4),
+P = V.map((q, i) => [(i / (k - 1)) * (w - 34), y(q)]);
+night =
+'<div class="h-night h-short">' +
+graphSvg(
+w - 34,
+h,
+"<defs>" +
+upDownColour("hoxl", h, oxStops(y, 98)) +
+lightUnder("hoxf", h, oxStops(y, 98), y(98), 0.3) +
+"</defs>" +
+hairlines(w - 34, h, [], [100, 95, 90].map(y)) +
+'<path d="' +
+areaUnder(P, h) +
+'" fill="url(#hoxf)"/>' +
+strokePath(smoothLine(P), "url(#hoxl)")
+) +
+'<div class="h-side">' +
+[100, 95, 90].map(q => '<span style="top:' + twoDigits(y(q)) + 'px">' + q + "%</span>").join("") +
+'</div><i class="h-cur h-own"></i></div><div class="h-short">' +
+nightWords(n) +
+"</div>";
+const part = (w - 34) / w;
+healthGlides.oxD = {
+xs: V.map((_, i) => (i / (k - 1)) * part),
+head: i => headOf(hourClock(n.bed + (i / (k - 1)) * (n.inBed / 60)).join(" "), V[i], "%"),
+live(i, box) {
+runTo(box, i == null ? Math.round(v) : V[i], Math.round(v), q => ($(".h-air", box).innerHTML = lungLines(q)));
+},
 };
+}
+const picture = '<div class="h-mid-box">' + lungPicture(Math.round(v), size, size * 0.866, "hop") + "</div>";
 return {
 label: "Last night",
-value: String(Math.round(bandValue(d, oxOf))),
+value: String(Math.round(v)),
 unit: "%",
-html:
-'<div class="h-plot">' +
-glideBox("oxD", graphSvg(w, h, hairlines(w, h, [], OX_MARKS(a).map(y)) + bubbles(P, h, "hop", size))) +
-'<div class="h-side">' +
-OX_MARKS(a)
-.map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + v + "%</span>")
-.join("") +
-"</div>" +
-(D.night ? nightWords(D.night) : axisWords(HRV_WORDS)) +
-"</div>",
-below: C
-? simpleRows([
-["Highest", Math.max(...C) + smallUnit("%")],
-["Lowest", Math.min(...C) + smallUnit("%")],
-])
-: "",
+side: C && ["Lowest", Math.min(...C) + smallUnit("%")],
+html: '<div class="h-plot h-whole h-close">' + (night ? glideBox("oxD", picture + night) : picture) + "</div>",
+below: '<p class="h-say">How much oxygen your blood carried. Each of the 100 branch ends is one percent.</p>',
 };
 },
 range(r) {
 return measureRange("ox", r, {
 of: oxOf,
-show: v => (Math.round(v * 10) / 10).toFixed(r === "W" ? 0 : 1) + smallUnit("%"),
+show: oxShow,
 markText: v => v + "%",
-from: lo => Math.floor(lo - 0.6),
-to: hi => Math.min(100.4, hi + 1.2),
+from: () => 88.6,
+to: () => 100,
 months: "Y",
-draw: (P, F) =>
-bubbles(
-P.map(p => [p.x, p.y]),
-F.h,
-F.key,
-r === "W" ? 17 : r === "Y" ? 13 : 10
-),
+edge: r !== "W",
+beside: ds => {
+const L = ds.map(d => bandValue(d, oxLowOf)).filter(v => v != null);
+return L.length ? ["Lowest", Math.min(...L) + smallUnit("%")] : null;
+},
+draw(P, F) {
+const up = P.map(p => [p.x, p.y]),
+low = P.map(p => {
+const L = p.ds.map(d => bandValue(d, oxLowOf)).filter(v => v != null);
+return [p.x, F.y(L.length ? meanOf(L) : p.v)];
+}),
+A = manyPoints(up),
+B = manyPoints(low),
+K = F.key;
+return (
+"<defs>" +
+upDownColour(K, F.h, oxStops(F.y, 98)) +
+"</defs>" +
+'<path d="' +
+A.map((p, i) => (i % 2 ? "" : "M" + twoDigits(p[0]) + " " + twoDigits(p[1]) + "V" + twoDigits(B[i][1]))).join("") +
+'" stroke="url(#' +
+K +
+')" stroke-width="1" opacity=".34"/>' +
+strokePath(linePath(B), "url(#" + K + ")", 'style="stroke-width:1.5"') +
+strokePath(linePath(A), "url(#" + K + ")")
+);
+},
 });
 },
 });
@@ -21295,11 +25730,11 @@ const HEAT = [
 [0.45, [238, 82, 104]],
 [1, [255, 118, 88]],
 ];
-const heatText = v => (v > 0.04 ? "+" : "") + (Math.abs(v) < 0.05 ? "0.0" : v.toFixed(1));
+const heatText = v => (v >= 0.05 ? "+" : "") + (Math.abs(v) < 0.05 ? "0.0" : v.toFixed(1));
 function heatThreads(P, w, h) {
 const n = P.length,
 room = n > 1 ? (P[n - 1][0] - P[0][0]) / (n - 1) : 24,
-k = Math.max(1, Math.round(room / 9)), // fine threads on each side of a night
+k = Math.max(1, Math.round(room / 9)), // fine threads on each side of a point
 far = Math.max(0.3, ...P.map(p => Math.abs(p[1]))),
 at = q => {
 const i = between(Math.floor(q), 0, n - 1),
@@ -21348,45 +25783,64 @@ return '<g data-i="' + i + '">' + g + "</g>";
 );
 }
 const HEAT_KEY = '<div class="h-heat"><span>Cooler</span><i></i><span>Warmer</span></div>';
-const twoWeeks = (d, of) => daysBefore(shiftDay(d, 1), 14).filter(x => bandValue(x, of) != null);
-const skinPoints = (ds, w) => ds.map((x, i) => [((i + 0.5) / ds.length) * w, bandValue(x, tempOf)]);
+const MORNING_WORDS = [
+[0, "12 AM"],
+[0.25, "3 AM"],
+[0.5, "6 AM"],
+[0.75, "9 AM"],
+[1, "12 PM"],
+];
+function nightHeat(d, w) {
+const n = bandDay(d).night,
+T = n.curves.temp,
+a = Math.max(24, n.bed),
+b = Math.min(36, n.up),
+N = b > a ? Math.max(3, Math.round((((b - a) / 12) * w) / 9)) : 0;
+return Array.from({ length: N }, (_, i) => {
+const t = a + ((b - a) * (i + 0.5)) / N;
+return [((t - 24) / 12) * w, T[between(Math.floor(((t - n.bed) / (n.up - n.bed)) * T.length), 0, T.length - 1)], t];
+});
+}
+const awakeWord = (d, h) => {
+const from = between((bandDay(d).night.up - 24) / 12, 0, 1);
+return from > 0.76 ? "" : '<span class="h-awake" style="left:' + twoDigits(50 + from * 50) + "%;top:" + (h / 2 - 26) + 'px">Awake</span>';
+};
+const skinNight = (P, w, h) => graphSvg(w, h, heatThreads(P, w, h));
 const skinCard = d => {
 const v = bandValue(d, tempOf);
 if (v == null) return "";
-const w = cardGraphWidth(),
-ds = twoWeeks(d, tempOf);
+const w = cardGraphWidth();
 return healthCard(
 "skin",
 "Skin temperature",
 heatText(v),
 "°C",
-'<div class="h-in">' + graphSvg(w, 84, heatThreads(skinPoints(ds, w), w, 84)) + axisWords(HRV_WORDS) + "</div>"
+'<div class="h-in">' +
+skinNight(nightHeat(d, w), w, CARD_PLOT.hours) +
+awakeWord(d, CARD_PLOT.hours) +
+axisWords(MORNING_WORDS) +
+"</div>"
 );
 };
 addHealthPage("skin", {
 title: "Skin temperature",
 day(d) {
-const ds = twoWeeks(d, tempOf),
-w = pageGraphWidth(),
-h = 190;
-healthGlides.skinD = {
-xs: ds.map((_, i) => (i + 0.5) / ds.length),
-head: i => headOf(dayName(ds[i]), heatText(bandValue(ds[i], tempOf)), "°C"),
-};
+const w = pageGraphWidth(),
+P = nightHeat(d, w),
+early = Math.round((Math.min(24, bandDay(d).night.up) - bandDay(d).night.bed) * 60);
+healthGlides.skinD = { xs: P.map(p => p[0] / w), head: i => headOf(hourClock(P[i][2]).join(" "), heatText(P[i][1]), "°C") };
 return {
 label: "Against your normal",
 value: heatText(bandValue(d, tempOf)),
 unit: "°C",
 html:
 '<div class="h-plot h-whole">' +
-glideBox("skinD", graphSvg(w, h, heatThreads(skinPoints(ds, w), w, h))) +
-axisWords([
-[0, "2 weeks before"],
-[1, dayName(d)],
-]) +
+glideBox("skinD", skinNight(P, w, 190)) +
+awakeWord(d, 190) +
+axisWords(MORNING_WORDS) +
 HEAT_KEY +
 "</div>",
-below: "",
+below: simpleRows([early > 0 && ["Asleep before midnight", plainMinutes(early) + ", not shown"]]),
 };
 },
 range(r) {
@@ -21472,7 +25926,7 @@ settingNumber(D.kcal),
 "",
 (D.active != null ? '<p class="h-two"><b style="color:' + FIRE + '">' + settingNumber(D.active) + "</b> by moving</p>" : "") +
 '<div class="h-right">' +
-burnCoil(D.kcal, D.active, usualKcal(d), 158, "hcc") +
+burnCoil(D.kcal, D.active, usualKcal(d), CARD_PICTURE, "hcc") +
 "</div>"
 );
 };
@@ -21621,7 +26075,6 @@ F.key +
 });
 },
 });
-const HOP = "#c4f25a";
 const MOVED = 250, // steps in an hour that count as moving
 GOT_UP = 100; // steps in a quarter of an hour that count as getting up
 const movedHours = r => (r.day.hours ? r.day.hours.filter(s => s >= MOVED).length : null);
@@ -21647,128 +26100,179 @@ z.steps += s;
 return L;
 }
 const stillOf = (r, d) => (r.day.quarters ? sittings(r, d).reduce((a, p) => a + (p.sat ? (p.b - p.a) * 15 : 0), 0) : null);
-const hangDown = (a, b, y, D) =>
-"M" +
-[a, y].map(twoDigits).join(" ") +
-"C" +
-[a + (b - a) * 0.24, y + D * 1.333, b - (b - a) * 0.24, y + D * 1.333, b, y].map(twoDigits).join(" ");
-const HANG_COLOURS = (y, h) => [
-[y, HOP],
-[y + (h - y) * 0.35, "#63d6b4"],
-[h, "#6f86ff"],
-];
-const hammock = (a, b, y, D, key, i) =>
-'<g data-i="' +
-i +
-'"><path d="' +
-hangDown(a, b, y, D) +
-'Z" fill="url(#' +
-key +
-')" opacity=".12"/>' +
-[1, 0.76, 0.52, 0.28]
-.map(
-(k, j) =>
-'<path d="' +
-hangDown(a, b, y, D * k) +
-'" stroke-width="' +
-(j ? 1 : 2) +
-'" opacity="' +
-twoDigits(j ? 0.62 - j * 0.12 : 1) +
-'"/>'
-)
-.join("") +
-"</g>";
-const stillUntil = (L, d) => {
-const a = L[0].a,
-b = L[L.length - 1].b;
-return d === TODAY ? Math.min(96, Math.max(b + 3, a + 28)) : b;
-};
-function hammocks(L, r, d, w, h, key) {
-const y = 12,
-a = L.length ? L[0].a : 0,
-b = stillUntil(L, d),
-s = w / (b - a),
-deep = (p, i) => {
-const n = p.b - p.a;
-return hammock(X(p.a), X(p.b), y, Math.min((h - y - 3) * Math.pow(n / Math.max(6, most), 0.7), n * Math.min(s * 2.6, 15)), key, i);
-},
-most = Math.max(...L.filter(p => p.sat).map(p => p.b - p.a), 1),
-X = q => (q - a) * s,
-end = L.length ? X(L[L.length - 1].b) : 0;
-return (
+const rootColours = (key, y0, h) =>
 "<defs>" +
-upDownColour(key, h, HANG_COLOURS(y, h)) +
-"</defs>" +
-(end < w - 6 ? '<path class="h-hair" style="stroke-width:1" d="M' + twoDigits(end + 4) + " " + y + "H" + w + '"/>' : "") +
-'<g fill="none" stroke="url(#' +
-key +
-')" stroke-width="2" stroke-linecap="round">' +
-L.map((p, i) =>
-p.sat
-? deep(p, i)
-: '<path data-i="' +
-i +
-'" stroke="' +
-HOP +
-'" d="' +
-hangDown(X(p.a), X(p.b), y, -between(2 + p.steps / (p.b - p.a) / 90, 2, 8)) +
-'"/>'
-).join("") +
-"</g>"
+upDownColour(key, h, [
+[y0, "#fff0a8"],
+[y0 + (h - y0) * 0.2, "#d3e06a"],
+[y0 + (h - y0) * 0.55, "#46b98f"],
+[h, "#2b8fb8"],
+]) +
+"</defs>";
+function thinning(P, a, b) {
+const last = P.length - 1,
+side = s =>
+P.map((p, i) => {
+const q = P[Math.max(0, i - 1)],
+z = P[Math.min(last, i + 1)],
+l = Math.hypot(z[0] - q[0], z[1] - q[1]) || 1,
+t = ((a + (b - a) * Math.pow(i / last, 0.8)) / 2) * s;
+return [p[0] - ((z[1] - q[1]) / l) * t, p[1] + ((z[0] - q[0]) / l) * t];
+});
+return smoothRun(side(1)) + "L" + smoothRun(side(-1).reverse()).slice(1) + "Z";
+}
+function rootsOf(x, y, half, deep, room, n, seed) {
+const R = seededRandom(seed),
+turn = R() < 0.5 ? -1 : 1,
+wide = Math.max(1, Math.min(room * 0.84, half * 0.75 + deep * 0.2, 7 * n)),
+gap = (2 * wide) / Math.max(1, n - 1), // between two roots where they are widest
+waves = [...Array(n)].map(() => R() * 6),
+sway = t => turn * Math.min(9, room * 0.16, deep * 0.07) * Math.sin(t * 4.6) * Math.sqrt(t),
+at = (u, t) => {
+const open = 1 - Math.exp((-t * deep) / (wide * 0.8 + 6)),
+k = Math.round(((u + 1) / 2) * (n - 1));
+return [
+x +
+sway(t) +
+u * (half * 0.3 + Math.max(0, wide - half * 0.3) * open) +
+Math.sin((t * deep) / 17 + waves[k]) * Math.min(2.6, gap * 0.2) * open,
+y + t * deep,
+];
+},
+ends = [...Array(n)].map((_, k) => {
+const u = n < 2 ? 0 : (k / (n - 1)) * 2 - 1;
+return u ? (0.84 - 0.46 * Math.pow(Math.abs(u), 1.2)) * (0.8 + R() * 0.32) : 1;
+});
+let d = "";
+ends.forEach((end, k) => {
+const u = n < 2 ? 0 : (k / (n - 1)) * 2 - 1,
+m = Math.max(4, Math.round((deep * end) / 9)),
+thick = between(deep / 60, 0.55, 1) * (u ? 1.9 : 2.7);
+d += thinning(
+[...Array(m + 1)].map((_, i) => at(u, (i / m) * end)),
+thick,
+0.6
+);
+const sides = u ? [Math.sign(u)] : [-1, 1];
+sides.forEach((s, j) => {
+const next = ends[k + s],
+from = next == null ? end * 0.4 : next + 0.04;
+for (let t = from + (j ? 0.08 : 0); t < end - 0.06; t += (17 + R() * 13) / deep) {
+const p = at(u, t),
+l = Math.min((end - t) * deep * 0.7, 11 + R() * 13, Math.abs(x + s * room - p[0]) - 1);
+if (l < 5) continue;
+d += thinning(
+[0, 0.3, 0.6, 1].map(f => [p[0] + s * l * 0.9 * Math.pow(f, 0.75), p[1] + l * (0.25 * f + 1.05 * f * f)]),
+1.15,
+0.5
 );
 }
-const awakeWords = (L, d) => {
-const a = L[0].a / 4,
-b = stillUntil(L, d) / 4;
-return axisWords(
-(b - a > 9 ? [9, 12, 15, 18, 21] : [8, 10, 12, 14, 16, 18, 20, 22])
-.filter(v => v > a + 0.8 && v < b - 0.8)
-.map(v => [(v - a) / (b - a), hourClock(v)[0].replace(":00", "") + " " + hourClock(v)[1]])
-);
+});
+});
+return d;
+}
+const dayX = (L, w) => {
+const a = L[0].a,
+s = w / (L[L.length - 1].b - a);
+return q => (q - a) * s;
 };
-function hangRows(S, w, h, key) {
-const row = h / S.length,
-x0 = 70,
-most = Math.max(8, ...S.map(p => p.b - p.a)),
-room = w - x0 - 62;
-return (
-'<defs><linearGradient id="' +
-key +
-'" gradientUnits="userSpaceOnUse" x1="' +
-x0 +
-'" y1="0" x2="' +
-(w - 60) +
-'" y2="0"><stop offset="0" stop-color="' +
-HOP +
-'"/><stop offset=".34" stop-color="#63d6b4"/><stop offset="1" stop-color="#7c8cff"/></linearGradient></defs><path d="M' +
-x0 +
-" 2V" +
-h +
-'" stroke="rgba(235,235,245,.2)" stroke-width="1"/><g fill="none" stroke="url(#' +
-key +
-')" stroke-linecap="round">' +
-S.map((p, i) => {
-const long = ((p.b - p.a) / most) * room,
-y = row * i + 9;
-return hammock(x0 + 2, x0 + 2 + long, y, Math.min(row - 15, 5 + long * 0.14), key, i).replace(
-"</g>",
-'<text class="h-tl h-ts" stroke="none" x="0" y="' +
-twoDigits(y + 5) +
-'">' +
-minuteClock(p.a * 15) +
-"</text>" +
-'<text class="h-tl" stroke="none" x="' +
-twoDigits(x0 + long + 12) +
+function groundOf(L, w, h, key) {
+const y0 = 16, // the ground
+X = dayX(L, w),
+most = Math.max(4, ...L.map(p => (p.sat ? p.b - p.a : 0))),
+Y = q => y0 + (q / most) * (h - y0 - 3),
+S = L.map((p, i) => ({ i, p, x: X((p.a + p.b) / 2), half: Math.max(1.2, (X(p.b) - X(p.a)) / 2 - 1) })).filter(q => q.p.sat),
+step = most > 12 ? 8 : 4; // an hour, or two on a day with a very long sit
+let lines = "",
+words = "";
+for (let q = step; q <= most; q += step) {
+const free = s => !S.some(z => Y(z.p.b - z.p.a) > Y(q) - 18 && (s ? w - z.x : z.x) < 34 + z.half),
+right = !free(0) && free(1);
+lines += "M0 " + twoDigits(Y(q)) + "H" + w;
+words +=
+'<text class="h-tx" style="text-anchor:' +
+(right ? "end" : "start") +
+'" x="' +
+(right ? w : 0) +
 '" y="' +
-twoDigits(y + 5) +
+twoDigits(Y(q) - 6) +
 '">' +
-plainMinutes((p.b - p.a) * 15) +
-"</text></g>"
+q / 4 +
+"h</text>";
+}
+const roots = S.map((q, k) => {
+const len = q.p.b - q.p.a,
+left = k ? ((q.x - S[k - 1].x) * (q.half + 4)) / (q.half + S[k - 1].half + 8) : q.x,
+right = k < S.length - 1 ? ((S[k + 1].x - q.x) * (q.half + 4)) / (q.half + S[k + 1].half + 8) : w - q.x,
+room = Math.min(left, right) - 1.5;
+return (
+'<g data-i="' +
+q.i +
+'"><path d="' +
+rootsOf(
+q.x,
+y0,
+q.half,
+Y(len) - y0,
+room,
+Math.min([1, 1, 3, 5, 5, 7, 7][len] || 9, Math.max(1, Math.floor(room / 5) * 2 + 1)),
+7 + q.p.a
+) +
+'" fill="url(#' +
+key +
+')"/><path d="M' +
+twoDigits(q.x - q.half) +
+" " +
+y0 +
+"H" +
+twoDigits(q.x + q.half) +
+'" stroke="#fff0a8" stroke-width="2.5" stroke-linecap="round"/></g>'
 );
-}).join("") +
-"</g>"
+}).join("");
+const grass = L.map((p, i) => {
+if (p.sat) return "";
+const R = seededRandom(p.a + 3),
+a = X(p.a) + 2.5,
+b = X(p.b) - 2.5,
+n = Math.max(1, Math.round((b - a) / 4.4));
+let d = "";
+for (let k = 0; k < n; k++) {
+const x = n < 2 ? (a + b) / 2 : a + ((b - a) * k) / (n - 1),
+l = 5 + R() * 7,
+s = (R() - 0.4) * 5;
+d +=
+"M" +
+twoDigits(x) +
+" " +
+(y0 - 1) +
+"q" +
+twoDigits(s * 0.1) +
+" " +
+twoDigits(-l * 0.6) +
+" " +
+twoDigits(s) +
+" " +
+twoDigits(-l);
+}
+return '<path data-i="' + i + '" d="' + d + '" fill="none" stroke="#7fe08a" stroke-width="1.1" stroke-linecap="round"/>';
+}).join("");
+return (
+rootColours(key, y0, h) +
+'<path d="' +
+lines +
+'" class="h-hair"/>' +
+'<path d="M0 ' +
+y0 +
+"H" +
+w +
+'" stroke="#7fe08a" stroke-opacity=".35"/>' +
+roots +
+grass +
+words
 );
 }
+const dayTimes = L =>
+threeTimes(...[L[0].a, (L[0].a + L[L.length - 1].b) / 2, L[L.length - 1].b].map(q => minuteClock(Math.round(q * 15))));
 const stillCard = d => {
 const r = bandDay(d);
 if (!r.day.quarters) return "";
@@ -21777,30 +26281,30 @@ L = sittings(r, d);
 if (!L.length) return "";
 return healthCard(
 "still",
-"Sitting still",
+"Time sitting",
 hoursMinutesHtml(stillOf(r, d)),
 "",
-'<div class="h-in">' + graphSvg(w, 104, hammocks(L, r, d, w, 104, "hsc2")) + awakeWords(L, d) + "</div>"
+'<div class="h-in">' + graphSvg(w, CARD_PLOT.ruler, groundOf(L, w, CARD_PLOT.ruler, "hsc2")) + "</div>" + dayTimes(L)
 );
 };
+const typicalSit = S => {
+const V = S.map(p => (p.b - p.a) * 15).sort((a, b) => a - b);
+return V[Math.floor(V.length / 2)];
+};
 addHealthPage("still", {
-title: "Sitting still",
+title: "Time sitting",
 day(d) {
 const r = bandDay(d),
 w = pageGraphWidth(),
 L = sittings(r, d),
 S = L.filter(p => p.sat),
-long = S.filter(p => p.b - p.a > 1),
-wide = w - 32,
-h = long.length * between(330 / Math.max(1, long.length), 34, 48),
 most = S.reduce((a, p) => (!a || p.b - p.a > a.b - a.a ? p : a), null),
 usual = bandMean(daysBefore(d, 28), stillOf),
-from = L.length ? L[0].a : 0,
-each = L.length ? w / (stillUntil(L, d) - from) : 1;
+h = 290;
 healthGlides.stillD = {
-xs: L.map(p => ((p.a + p.b) / 2 - from) / (stillUntil(L, d) - from)),
-pick(x) {
-const i = L.findIndex(p => from + x / each < p.b);
+pick: x => {
+const X = dayX(L, w),
+i = L.findIndex(p => X(p.b) > x);
 return i < 0 ? L.length - 1 : i;
 },
 head: i => {
@@ -21809,70 +26313,57 @@ return headOf(
 minuteClock(p.a * 15) + " to " + minuteClock(p.b * 15),
 hoursMinutesHtml((p.b - p.a) * 15),
 "",
-p.sat
-? ["You", "Sat"]
-: ["You were up", '<span style="color:' + HOP + '">' + settingNumber(p.steps) + smallUnit("steps") + "</span>"]
+p.sat ? ["You were", "Sitting"] : ["You were", "Up"]
 );
 },
 };
 return {
-label: "Sitting still",
+label: "You sat for",
 value: hoursMinutesHtml(stillOf(r, d)),
-side: [
-"Moved in",
-'<span style="color:' + HOP + '">' + movedHours(r) + smallUnit(movedHours(r) === 1 ? "hour" : "hours") + "</span>",
-],
+side: usual != null && ["Usual day", hoursMinutesHtml(usual)],
 html: L.length
-? '<div class="h-plot h-whole">' +
-glideBox("stillD", graphSvg(w, 150, hammocks(L, r, d, w, 150, "hsd"))) +
-awakeWords(L, d) +
-"</div>"
+? '<div class="h-plot h-whole">' + glideBox("stillD", graphSvg(w, h, groundOf(L, w, h, "hsd"))) + dayTimes(L) + "</div>"
 : "",
-below:
-fourNumbers([
-most && ["Longest", hoursMinutesHtml((most.b - most.a) * 15), "#8f9fff"],
-["Got up", S.length + smallUnit(S.length === 1 ? "time" : "times"), HOP],
-S.length && ["Usually for", hoursMinutesHtml(stillOf(r, d) / S.length)],
-usual != null && ["Usual day", hoursMinutesHtml(usual)],
-]) +
-(long.length
-? '<div class="n4-card h-box"><span class="h-label">Half an hour or longer</span><div class="h-hang">' +
-graphSvg(wide, h, hangRows(long, wide, h, "hst")) +
-"</div></div>"
-: ""),
+below: simpleRows([
+most && [
+"Longest without a break<i>" + minuteClock(most.a * 15) + " to " + minuteClock(most.b * 15) + "</i>",
+hoursMinutesHtml((most.b - most.a) * 15),
+],
+S.length && ["Usually you got up after", hoursMinutesHtml(typicalSit(S))],
+["Breaks from sitting<i>Counted from your steps</i>", String(L.filter(p => !p.sat).length)],
+["Hours you moved<i>250 steps or more</i>", String(movedHours(r))],
+]).replace("h-rows", "h-rows h-under"),
 };
 },
 range(r) {
-return measureRange("still", r, {
+const long = r === "6M" || r === "Y",
+V = (long ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r)).g.map(q => bandMean(q, stillOf)).filter(v => v != null),
+a = Math.min(...V) * 0.8,
+b = Math.max(...V);
+return measureCells("still", r, {
 of: stillOf,
 show: v => hoursMinutesHtml(v),
 label: "Average a day",
-mark: false,
-grid: false,
-h: 230,
-months: "Y",
 grows: true,
 beside: ds => {
 const m = bandMean(ds, movedHours);
-return m == null ? null : ["Moved in", '<span style="color:' + HOP + '">' + Math.round(m) + smallUnit("hours") + "</span>"];
+return m == null ? null : ["Hours you moved", Math.round(m) + (ds.length > 1 ? smallUnit("a day") : "")];
 },
-draw(P, F) {
-const V = P.map(p => p.v),
-a = Math.min(...V) * 0.72,
-b = Math.max(...V),
-y = 6,
-slot = P.length > 1 ? P[1].x - P[0].x : F.w,
-half = slot * (P.length > 14 ? 0.5 : 0.46);
+cells: { W: 170, M: 60, "6M": 150, Y: 100 },
+cell(ds, v, w, h, key) {
+const deep = (h - 6) * (0.4 + 0.6 * between((v - a) / (b - a || 1), 0, 1)),
+half = w * 0.26;
 return (
-"<defs>" +
-upDownColour(F.key, F.h, HANG_COLOURS(y, F.h)) +
-'</defs><g fill="none" stroke="url(#' +
-F.key +
-')" stroke-linecap="round">' +
-P.map((p, i) =>
-hammock(p.x - half, p.x + half, y, (0.16 + 0.84 * between((p.v - a) / (b - a || 1), 0, 1)) * (F.h - y - 4), F.key, i)
-).join("") +
-"</g>"
+rootColours(key, 2, h) +
+'<path d="' +
+rootsOf(w / 2, 2, half, deep, w * 0.44, h > 100 ? 7 : 5, 3 + (parseInt(key.replace(/\D+/g, "").slice(-2)) || 0)) +
+'" fill="url(#' +
+key +
+')"/><path d="M' +
+twoDigits(w / 2 - half) +
+" 2H" +
+twoDigits(w / 2 + half) +
+'" stroke="#fff0a8" stroke-width="2.25" stroke-linecap="round"/>'
 );
 },
 });
@@ -21885,54 +26376,76 @@ const ZONES = [
 ["Hard", "#ffd84a"],
 ["Very hard", "#ff4d5a"],
 ];
-const zonesOf = r => (r.day.zones && r.day.zones.some(Boolean) ? r.day.zones : null);
 const zoneTime = r => (r.day.zones ? r.day.zones.reduce((a, b) => a + b, 0) : null);
-function layers(L, w, h) {
-const edge = k => L.map(c => h - c[1].slice(0, k).reduce((a, b) => a + b, 0) * (h - 4) - 2);
-return ZONES.map((z, k) => {
-const low = edge(k),
-top = edge(k + 1),
-thick = Math.max(...low.map((v, i) => v - top[i]));
-if (thick < 1.5) return "";
-const n = Math.max(2, Math.round(thick / 8));
+function heartLand(r, w, h, n, key, floors) {
+const top = r.day.maxHeart || 196,
+W = r.day.workouts || [],
+B = r.day.heart.flatMap(b => [b, b, b, b, b]), // by the minute, and a workout knows every minute
+low = 40,
+y = v => h - ((v - low) / (top - low)) * h;
+W.forEach(q =>
+(q.heart || []).forEach((b, m) => {
+if (q.at + m < B.length) B[Math.round(q.at + m)] = b;
+})
+);
 let d = "";
-for (let q = 0; q < n; q++) d += smoothLine(L.map((c, i) => [c[0], low[i] + (top[i] - low[i]) * ((q + 0.5) / n)]));
-return '<path d="' + d + '" fill="none" stroke="' + z[1] + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>';
-}).join("");
+for (let i = 0; i < n; i++) {
+const L = B.slice(Math.floor((i / n) * 1440), Math.ceil(((i + 1) / n) * 1440)).filter(Boolean);
+if (L.length) d += "M" + twoDigits(((i + 0.5) / n) * w) + " " + h + "V" + twoDigits(between(y(Math.max(...L)), 1, h - 2));
 }
-function rock(V, w, h) {
-const sum = V.reduce((a, b) => a + b, 0),
-each = [1, 2, 5, 10, 15, 20, 30].find(m => sum / m <= h / 4.4) || 60,
-N = V.map(v => (v ? Math.max(1, Math.round(v / each)) : 0)),
-n = N.reduce((a, b) => a + b, 0),
-gap = Math.min(9, (h - 26) / Math.max(1, n + 3)), // a little air between two zones
-zones = N.filter(Boolean).length;
-let y = h - 12 - Math.max(0, (h - 26 - gap * (n + (zones - 1) * 0.9)) / 2),
-k = 0;
-const svg = ZONES.map((z, i) => {
-if (!N[i]) return "";
-let d = "";
-for (let q = 0; q < N[i]; q++, k++) {
-const P = [];
-for (let s = 0; s <= 10; s++) {
-const f = s / 10;
-P.push([f * w, y + 7 * Math.sin(f * 5 + 0.4 + k * 0.035) + 4 * Math.sin(f * 11 + k * 0.09) - 3 * Math.sin(f * 3 - k * 0.05)]);
-}
-d += smoothLine(P);
-y -= gap;
-}
-y -= gap * 0.9;
-return (
+return {
+y: i => y(top * (0.5 + i / 10)),
+svg:
+"<defs>" +
+upDownColour(
+key,
+h,
+[
+[y(top * 0.44), "#7c8bd0", 0.8],
+[h, "#4a5590", 0.22],
+].concat(ZONES.map((q, i) => [y(top * (0.53 + i / 10)), q[1]]))
+) +
+"</defs>" +
+(floors
+? ZONES.map(
+(q, i) => '<path d="M0 ' + twoDigits(y(top * (0.5 + i / 10))) + "H" + w + '" stroke="' + q[1] + '" stroke-opacity=".3"/>'
+).join("")
+: "") +
 '<path d="' +
 d +
-'" fill="none" stroke="' +
-z[1] +
-'" stroke-width="' +
-twoDigits(Math.min(2, Math.max(1.25, gap * 0.36))) +
-'" stroke-linecap="round"/>'
+'" stroke="url(#' +
+key +
+')" stroke-width="1.5" stroke-linecap="round"/>',
+};
+}
+function zoneBand(V, w) {
+const L = V.map((v, i) => [v, i]).filter(x => x[0]),
+all = L.reduce((a, x) => a + x[0], 0) || 1,
+gap = 3,
+t = 12,
+room = w - gap * (L.length - 1) - t * L.length;
+let x = 0;
+return graphSvg(
+w,
+t,
+L.map(q => {
+const long = t + (q[0] / all) * room,
+s =
+'<rect x="' +
+twoDigits(x) +
+'" width="' +
+twoDigits(long) +
+'" height="' +
+t +
+'" rx="' +
+t / 2 +
+'" fill="' +
+ZONES[q[1]][1] +
+'"/>';
+x += long + gap;
+return s;
+}).join("")
 );
-}).join("");
-return { svg, each };
 }
 const zoneWords = V =>
 '<div class="h-st h-five">' +
@@ -21950,47 +26463,76 @@ z[0] +
 hoursMinutesHtml(V[i]),
 ]).reverse()
 );
-const zoneSum = ds => ZONES.map((_, i) => ds.reduce((a, d) => a + (bandValue(d, r => r.day.zones && r.day.zones[i]) || 0), 0));
 const zonesCard = d => {
-if (!bandDay(d).day.zones) return "";
-const V = zoneSum(daysBefore(shiftDay(d, 1), 7)),
-all = V.reduce((a, b) => a + b, 0),
+const r = bandDay(d),
 w = cardGraphWidth();
-if (!all) return "";
+if (!r.day.zones || !r.day.heart) return "";
 return healthCard(
 "zones",
 "Heart zones",
-hoursMinutesHtml(all),
-"in 7 days",
-'<div class="h-in">' + graphSvg(w, 190, rock(V, w, 190).svg) + "</div>" + zoneWords(V)
+hoursMinutesHtml(zoneTime(r)),
+"",
+'<div class="h-in">' + graphSvg(w, CARD_PLOT.hours, heartLand(r, w, CARD_PLOT.hours, 118, "hzc").svg) + axisWords(DAY_WORDS) + "</div>"
 );
 };
-const hardMinutes = r => r.day.zoneMin;
-const weekSum = (ds, of) => ds.reduce((a, d) => a + (bandValue(d, of) || 0), 0);
 const zoneMean = ds => ZONES.map((_, i) => bandMean(ds, r => r.day.zones && r.day.zones[i]) || 0);
 addHealthPage("zones", {
 title: "Heart zones",
 day(d) {
 const r = bandDay(d),
-V = r.day.zones,
-top = r.day.maxHeart,
-w = pageGraphWidth();
+V = r.day.zones || [0, 0, 0, 0, 0],
+top = r.day.maxHeart || 196,
+w = pageGraphWidth(),
+h = 340,
+H = r.day.heart,
+L = H && heartLand(r, w, h, 150, "hzf", true),
+zoneAt = b => ZONES[Math.min(4, Math.floor((b / top) * 10 - 5 + 1e-9))];
+if (H)
+healthGlides.zonesD = {
+xs: H.map((_, i) => (i + 0.5) / 288),
+head: i => {
+const q = zoneAt(H[i]);
+return headOf(minuteClock(i * 5), H[i], "bpm", ["Zone", q ? '<span style="color:' + q[1] + '">' + q[0] + "</span>" : "Calm"]);
+},
+};
 return {
 label: "Heart at work",
-value: hoursMinutesHtml(zoneTime(r)),
-html: !zoneTime(r)
+value: hoursMinutesHtml(zoneTime(r) || 0),
+html: !H
 ? ""
 : '<div class="h-plot h-whole">' +
-graphSvg(w, 250, rock(V, w, 250).svg) +
-'<p class="h-each">One line is ' +
-rock(V, w, 250).each +
-" min</p></div>",
+glideBox("zonesD", graphSvg(w, h, L.svg)) +
+ZONES.map(
+(q, i) =>
+'<span class="h-floor" style="top:' +
+twoDigits(L.y(i) - 22) +
+"px;color:" +
+q[1] +
+'">' +
+q[0] +
+" <i>" +
+Math.ceil(top * (0.5 + i / 10)) +
+"+</i></span>"
+).join("") +
+axisWords(DAY_WORDS) +
+"</div>",
 below:
-zoneRows(V, top) +
-simpleRows([
-["Hard minutes, 7 days", weekSum(daysBefore(shiftDay(d, 1), 7), hardMinutes) + smallUnit("min")],
-top && ["Highest your heart can go", beats(top)],
-]),
+'<div class="h-zlist">' +
+ZONES.map(
+(q, i) =>
+"<div" +
+(V[i] ? "" : ' class="h-nil"') +
+'><span style="color:' +
+q[1] +
+'">' +
+q[0] +
+"</span><b>" +
+hoursMinutesHtml(V[i]) +
+"</b></div>"
+)
+.reverse()
+.join("") +
+"</div>",
 };
 },
 range(r) {
@@ -22012,11 +26554,14 @@ r === "W" ? 0 : r === "M" ? 1 : 2
 )
 ),
 S = P.map((_, i) => Z.reduce((a, z) => a + z[i], 0)),
-top = Math.max(1, ...S) * 1.04;
-return layers(
-P.map((p, i) => [p.x, Z.map(z => z[i] / top)]),
-F.w,
-F.h
+most = Math.max(1, ...S) * 1.04;
+return layeredStreams(
+Z,
+ZONES.map(z => z[1]),
+P,
+F,
+v => F.h - 2 - (v / most) * (F.h - 6),
+0.42
 );
 },
 });
@@ -22025,8 +26570,6 @@ M.below = zoneRows(V) + M.below;
 return M;
 },
 });
-const WEEK_NOW = "#4db2ff",
-WEEK_USUAL = "#ffd35c";
 const loadWeek = d => {
 const L = daysBefore(shiftDay(d, 1), 7)
 .map(x => bandValue(x, dayEffort))
@@ -22039,170 +26582,208 @@ const L = daysBefore(shiftDay(d, 1), 28)
 .filter(v => v != null);
 return L.length < 14 ? null : meanOf(L) * 7;
 };
-function seesaw(a, b, w, h, key) {
-const tilt = between((a / b - 1) * 34, -13, 13),
-c = w / 2,
-long = Math.min(w * 0.36, 170),
-most = Math.max(a, b),
-big = Math.min(h * 0.24, w * 0.13),
-ra = big * Math.sqrt(a / most),
-rb = big * Math.sqrt(b / most),
-foot = h - 6,
-top = h * 0.7,
-rad = (tilt * Math.PI) / 180, // the left end goes down when this week is heavier
-lx = c - long * Math.cos(rad),
-ly = top + long * Math.sin(rad),
-rx = c + long * Math.cos(rad),
-ry = top - long * Math.sin(rad),
-up = r => r + 3,
-ball = (x, y, r, col, k, v) => {
-const X = twoDigits(x - Math.sin(rad) * up(r)),
-Y = twoDigits(y - Math.cos(rad) * up(r));
-return (
-'<radialGradient id="' +
-key +
-k +
-'" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="' +
-col +
-'" stop-opacity=".55"/><stop offset="1" stop-color="' +
-col +
-'" stop-opacity=".1"/></radialGradient><circle cx="' +
-X +
-'" cy="' +
-Y +
-'" r="' +
-twoDigits(r) +
-'" fill="url(#' +
-key +
-k +
-')" stroke="' +
-col +
-'" stroke-width="1.75"/><text class="h-tn" x="' +
-X +
-'" y="' +
-twoDigits(+Y + 6) +
-'">' +
-Math.round(v) +
-"</text>"
-);
-};
-return (
-'<path d="M' +
-twoDigits(c - 13) +
-" " +
-foot +
-"L" +
-c +
-" " +
-twoDigits(top + 3) +
-"L" +
-twoDigits(c + 13) +
-" " +
-foot +
-'Z" fill="rgba(235,235,245,.1)" stroke="rgba(235,235,245,.5)" stroke-width="1.5" stroke-linejoin="round"/><linearGradient id="' +
-key +
-'b" gradientUnits="userSpaceOnUse" x1="' +
-twoDigits(lx) +
-'" y1="0" x2="' +
-twoDigits(rx) +
-'" y2="0"><stop offset="0" stop-color="' +
-WEEK_NOW +
-'"/><stop offset=".5" stop-color="#f2f3f7"/><stop offset="1" stop-color="' +
-WEEK_USUAL +
-'"/></linearGradient><path d="M' +
-[lx - big, ly + big * Math.sin(rad)].map(twoDigits).join(" ") +
-"L" +
-[rx + big, ry - big * Math.sin(rad)].map(twoDigits).join(" ") +
-'" stroke="url(#' +
-key +
-'b)" stroke-width="2.5" stroke-linecap="round"/>' +
-ball(lx, ly, ra, WEEK_NOW, "l", a) +
-ball(rx, ry, rb, WEEK_USUAL, "r", b)
-);
-}
 const againstWeek = (a, b) => Math.round((a / b - 1) * 100);
 const signed = v => (v > 0 ? "+" : "") + v;
-const BALANCE_WORDS =
-'<div class="h-sides"><span style="color:' +
-WEEK_NOW +
-'">Last 7 days</span><span style="color:' +
-WEEK_USUAL +
-'">Your usual week</span></div>';
+const TOO_FAR = 30; // so many percent over or under his usual week is a bank
+const balanceOf = (d, week, usual) => {
+const a = (week || loadWeek)(d),
+b = (usual || loadUsual)(d);
+return a == null || !b ? null : (a / b - 1) * 100;
+};
+const balanceWord = v => (v > TOO_FAR ? "Too much" : v < -TOO_FAR ? "Too little" : "Steady");
+function balanceStream(L, w, h, key) {
+const c = h / 2,
+bank = h * 0.18,
+y = v => c - between((v / TOO_FAR) * bank, -c + 14, c - 14),
+now = L[L.length - 1].v,
+big = h > 230,
+n = 13;
+let land = "";
+for (const s of [-1, 1])
+for (let k = 0; k < n; k++) {
+const f = k / (n - 1),
+P = [...Array(13)].map((_, i) => {
+const q = i * 2.25;
+return [
+(i / 12) * w,
+c +
+s *
+(bank +
+(f * f * 23 + k * 1.9 + f * (Math.sin(q * 0.52 + k * 0.16 + s * 2) * 6 + Math.sin(q * 0.21 - k * 0.1) * 5)) * (h / 190)),
+];
+});
+land +=
+'<path d="' +
+(k ? smoothRun(P) : "M0 " + twoDigits(c + s * bank) + "H" + w) +
+'" stroke-width="' +
+(k ? 0.9 : 1.5) +
+'" opacity="' +
+twoDigits(k ? 0.85 - 0.62 * f : 1) +
+'"/>';
+}
+const over = s => (s < 0 ? now > TOO_FAR : now < -TOO_FAR), // the stream ends in that bank: the word makes room for it on the card
+wordY = s => c + s * (bank + (big ? 30 : over(s) ? 46 : 23)),
+word = (s, t, on) =>
+'<text x="' + w + '" y="' + twoDigits(wordY(s) + 4.5) + '" class="h-tx h-bank' + (on ? " on" : "") + '">' + t + "</text>",
+hole = s => '<ellipse cx="' + (w - 30) + '" cy="' + twoDigits(wordY(s)) + '" rx="74" ry="22" fill="url(#' + key + 'h)"/>';
+let water = "";
+for (let k = -8; k <= 8; k++) {
+const u = k / 8;
+water +=
+'<path d="' +
+smoothRun(
+L.map((p, i) => {
+const t = (i / Math.max(1, L.length - 1)) * 27;
+return [p.x, y(p.v) + (h / 190) * (15 * (1 - t / 27) + 3.2) * (u * 0.9 + (1 - u * u) * 0.55 * Math.sin(t * 0.55 + u * 2.6))];
+})
+) +
+'" stroke-width="' +
+(k ? 1 : 2) +
+'" opacity="' +
+twoDigits(k ? 0.76 - 0.3 * Math.abs(u) : 1) +
+'"/>';
+}
+const across = (id, stops) =>
+'<linearGradient id="' +
+key +
+id +
+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' +
+w +
+'" y2="0">' +
+stops.map(q => '<stop offset="' + q[0] + '" stop-color="' + q[1] + '" stop-opacity="' + q[2] + '"/>').join("") +
+"</linearGradient>";
+return (
+"<defs>" +
+across("l", [
+[0, "#7f8bd0", 0],
+[0.14, "#7f8bd0", 1],
+[0.86, "#7f8bd0", 1],
+[1, "#7f8bd0", 0.25],
+]) +
+across("w", [
+[0, "#3557ff", 0.05],
+[0.12, "#3557ff", 0.6],
+[0.55, "#4fa3ff", 1],
+[1, "#e4faff", 1],
+]) +
+'<radialGradient id="' +
+key +
+'h"><stop offset=".62"/><stop offset="1" stop-opacity="0"/></radialGradient><mask id="' +
+key +
+'m" maskUnits="userSpaceOnUse" x="0" y="0" width="' +
+w +
+'" height="' +
+h +
+'"><rect width="' +
+w +
+'" height="' +
+h +
+'" fill="#fff"/>' +
+hole(-1) +
+hole(1) +
+'</mask></defs><g fill="none" stroke="url(#' +
+key +
+'l)" mask="url(#' +
+key +
+'m)">' +
+land +
+'</g><g fill="none" stroke="url(#' +
+key +
+'w)" stroke-linecap="round">' +
+water +
+"</g>" +
+word(-1, "Too much", now > TOO_FAR) +
+word(1, "Too little", now < -TOO_FAR)
+);
+}
+function balanceWeeks(d, w) {
+const ds = daysBefore(shiftDay(d, 1), 28).filter(x => balanceOf(x) != null),
+V = calmed(
+ds.map(x => balanceOf(x)),
+1
+);
+return { ds, L: V.map((v, i) => ({ x: ds.length < 2 ? w : (i / (ds.length - 1)) * w, v })) };
+}
+const dayOfYear = d => (d === TODAY ? "Today" : dateOf(d).getDate() + " " + MONTHS_SHORT[dateOf(d).getMonth()]);
+const balanceTimes = ds => threeTimes(...[ds[0], ds[Math.floor((ds.length - 1) / 2)], ds[ds.length - 1]].map(dayOfYear));
 const balanceCard = d => {
-const a = loadWeek(d),
-b = loadUsual(d);
-if (a == null || !b) return "";
-const w = cardGraphWidth();
+const v = balanceOf(d);
+if (v == null) return "";
+const w = cardGraphWidth(),
+B = balanceWeeks(d, w);
+if (B.L.length < 2) return "";
 return healthCard(
 "load",
 "Training balance",
-signed(againstWeek(a, b)),
-"%",
-'<div class="h-in">' + graphSvg(w, 150, seesaw(a, b, w, 150, "hsc2")) + "</div>" + BALANCE_WORDS
+balanceWord(v),
+"",
+'<div class="h-in">' + graphSvg(w, CARD_PLOT.ruler, balanceStream(B.L, w, CARD_PLOT.ruler, "hsb")) + "</div>" + balanceTimes(B.ds)
 );
 };
 addHealthPage("load", {
 title: "Training balance",
 day(d) {
-const a = loadWeek(d),
+const v = balanceOf(d),
+a = loadWeek(d),
 b = loadUsual(d),
 w = pageGraphWidth(),
-P = effortParts(bandDay(d));
+B = balanceWeeks(d, w),
+points = x => Math.round(x) + smallUnit("points");
+if (v == null || B.L.length < 2) return { label: "Training balance", value: "Not yet", html: "" };
+const against = x => ["Against your usual week", signed(Math.round(x)) + smallUnit("%")];
+healthGlides.loadD = {
+xs: B.L.map(p => p.x / w),
+head: i => headOf(dayName(B.ds[i]), balanceWord(balanceOf(B.ds[i])), "", against(balanceOf(B.ds[i]))),
+};
 return {
-label: againstWeek(a, b) < 0 ? "Less than your usual week" : "More than your usual week",
-value: String(Math.abs(againstWeek(a, b))),
-unit: "%",
-html: '<div class="h-plot h-whole">' + graphSvg(w, 230, seesaw(a, b, w, 230, "hsp2")) + BALANCE_WORDS + "</div>",
+label: "Last 7 days",
+value: balanceWord(v),
+side: against(v),
+html:
+'<div class="h-plot h-whole">' +
+glideBox("loadD", graphSvg(w, 280, balanceStream(B.L, w, 280, "hpb"))) +
+balanceTimes(B.ds) +
+"</div>",
 below: simpleRows([
-[dayName(d), Math.round(P.workouts + P.heart + P.steps) + smallUnit("points")],
-["Last 7 days", Math.round(a) + smallUnit("points")],
-["Your usual week", Math.round(b) + smallUnit("points")],
-]),
+["Last 7 days", points(a)],
+["Your usual week", points(b)],
+[dayName(d), points(bandValue(d, dayEffort) || 0)],
+]).replace("h-rows", "h-rows h-under"),
 };
 },
 range(r) {
-const now = (x, d) => loadWeek(d),
-M = measureRange("load", r, {
-of: now,
-show: v => String(Math.round(v)),
-label: "Average, 7 days",
-edge: true,
-pad: [0.5, 0.35],
-also: ds => bandMean(ds, (x, d) => loadUsual(d)),
-beside: ds => {
-const b = bandMean(ds, (x, d) => loadUsual(d));
-return b == null ? null : ["Usual week", '<span style="color:' + WEEK_USUAL + '">' + Math.round(b) + "</span>"];
+const once = f => {
+const M = {};
+return d => (d in M ? M[d] : (M[d] = f(d)));
 },
+now = once(loadWeek),
+usual = once(loadUsual),
+of = once(d => balanceOf(d, now, usual));
+return measureRange("load", r, {
+of: (x, d) => of(d),
+show: v => signed(Math.round(v)) + smallUnit("%"),
+label: "Against your usual",
+beside: ds => {
+const v = bandMean(ds, (x, d) => of(d));
+return v == null ? null : ["Your training", balanceWord(v)];
+},
+h: 280,
+mark: false,
+grid: false,
+edge: true,
 draw(P, F) {
-const A = P.map(p => [p.x, p.y]),
-B = P.map(p => [p.x, F.y(bandMean(p.ds, (x, d) => loadUsual(d)) || p.v)]),
-over = (L, y) => smoothLine(L) + "L" + twoDigits(L[L.length - 1][0]) + " " + y + "L" + twoDigits(L[0][0]) + " " + y + "Z",
-room = areaBetween(A, B),
-clip = (k, L) => '<clipPath id="' + F.key + k + '"><path d="' + over(L, -20) + '"/></clipPath>';
-return (
-"<defs>" +
-clip("a", B) +
-clip("b", A) +
-'</defs><path d="' +
-room +
-'" clip-path="url(#' +
-F.key +
-'a)" fill="' +
-WEEK_NOW +
-'" opacity=".3"/><path d="' +
-room +
-'" clip-path="url(#' +
-F.key +
-'b)" fill="' +
-WEEK_USUAL +
-'" opacity=".22"/>' +
-strokePath(smoothLine(B), WEEK_USUAL) +
-strokePath(smoothLine(A), WEEK_NOW)
+const V = calmed(
+P.map(p => p.v),
+r === "W" ? 0 : 1
+);
+return balanceStream(
+P.map((p, i) => ({ x: p.x, v: V[i] })),
+F.w,
+F.h,
+F.key
 );
 },
 });
-if (M.side) M.side = ["Average, usual week", M.side[1]];
-return M;
 },
 });
 const vo2Of = r => r.day.vo2;
@@ -22212,24 +26793,99 @@ const LAND = [
 [0.7, [120, 214, 170]],
 [1, [60, 220, 220]],
 ];
-function mountainLines(v, w, h) {
-const n = between(Math.round(v - 36), 4, 24),
-R = Math.min(w, h) / 2 - 3,
-wide = w / h;
-return [...Array(n)].map((_, k) => {
-const f = 1 - (k + (v % 1) * 0.6) / (n + 0.8), // from the foot, 1, to the top, 0
-P = [],
-cx = (1 - f) * w * 0.1,
-cy = (f - 1) * h * 0.09;
-for (let i = 0; i < 44; i++) {
-const a = (i / 44) * 2 * Math.PI,
-bump = 1 + 0.15 * Math.sin(2 * a + 0.7 + f) + 0.1 * Math.sin(3 * a - 1.1 + 1.6 * f) + 0.045 * Math.sin(5 * a + 2 * f),
-r = (R * Math.pow(f, 0.9) * bump) / 1.27;
-P.push([cx + Math.cos(a) * r * wide, cy + Math.sin(a) * r]);
+const VO2_LEVELS = {
+Male: [
+[41.7, 45.4, 51.1, 55.4],
+[40.5, 44, 48.3, 54],
+[38.5, 42.4, 46.4, 52.5],
+[35.6, 39.2, 43.4, 48.9],
+[32.3, 35.5, 39.5, 45.7],
+[29.4, 32.3, 36.7, 42.1],
+],
+Female: [
+[36.1, 39.5, 43.9, 49.6],
+[34.4, 37.8, 42.4, 47.4],
+[33, 36.3, 39.7, 45.3],
+[30.1, 33, 36.7, 41.1],
+[27.5, 30, 33, 37.8],
+[25.9, 28.1, 30.9, 36.7],
+],
+};
+const VO2_WORDS = ["Fair", "Good", "Excellent", "Superior"];
+function vo2Table() {
+const b = homeSettings().body,
+born = b.bd ? new Date(b.bd) : null;
+if (!born || isNaN(born) || !VO2_LEVELS[b.sex]) return null;
+const age = (dateOf(TODAY) - born) / 31557600000;
+return { L: VO2_LEVELS[b.sex][between(Math.floor(age / 10) - 2, 0, 5)], young: age < 20 };
 }
-return { P, up: 1 - f, colour: mixColour(LAND, 1 - f), thick: k % 5 ? 1 : 1.75 };
-});
+const vo2Word = (v, L) => {
+const n = L.filter(q => v >= q).length;
+return n ? VO2_WORDS[n - 1] : "Low";
+};
+function mountainPlan(v, w, h) {
+const T = vo2Table(),
+foot = (T ? Math.min(T.L[0], v) : v - 8) - 10,
+top = T ? Math.max(T.L[3] + 0.6, v + 2.4) : v + 6,
+L = T ? T.L : [0, 1, 2].map(k => Math.floor(top / 5) * 5 - 5 * (2 - k)), // without a table: plain numbers
+low = h * 0.88; // under it is only the front of the foot
+return { T, L, foot, low, w, h, r: w * 0.355, x: w * 0.41, y: q => low - ((q - foot) / (top - foot)) * (low - 12) };
 }
+function mountainRings(v, M, fine = 40) {
+const O = [],
+n = Math.ceil(v) - Math.ceil(M.foot);
+for (let k = 0; k < n * 3; k++) {
+const q = Math.ceil(M.foot) + k / 3 - 1;
+if (q < M.foot || q > v - 0.12) continue;
+const f = (v - q) / (v - M.foot), // 1 at the foot, 0 at the top
+P = [];
+for (let i = 0; i < fine; i++) {
+const a = (i / fine) * 2 * Math.PI,
+ridge = Math.pow(0.5 + 0.5 * Math.cos(1.5 * (a - 0.5) + 0.5 * Math.sin(a)), 2), // two long arms run down to the plain
+bump = 0.8 + (0.12 + 0.34 * f) * ridge + 0.05 * f * Math.sin(5 * a + 1.4 * f) + 0.03 * Math.sin(8 * a - 2 * f),
+r = M.r * (0.42 * f + 0.58 * Math.pow(f, 1.9)) * bump;
+P.push([Math.cos(a) * r - M.r * 0.1 * f * (1 - f), Math.sin(a) * r]);
+}
+O.push({ P, q, whole: k % 3 === 0, five: k % 3 === 0 && Math.round(q) % 5 === 0, colour: mixColour(LAND, 1 - f) });
+}
+return O;
+}
+const MOUNTAIN_FLAT = 0.34; // how much of its depth is seen: he looks at it from a little above
+const ringPoints = (R, M, spin, up) => {
+const ss = Math.sin(spin),
+cs = Math.cos(spin),
+y = M.low - (M.low - M.y(R.q)) * up;
+return R.P.map(p => [M.x + p[0] * cs - p[1] * ss, y + (p[0] * ss + p[1] * cs) * MOUNTAIN_FLAT]);
+};
+const darkOf = c => "rgb(" + c.match(/\d+/g).map((v, i) => Math.round(v * 0.2 + [20, 22, 23][i] * 0.8)) + ")";
+const levelLines = M => '<path class="h-hair" d="' + M.L.map(q => "M0 " + twoDigits(M.y(q)) + "H" + M.w).join("") + '"/>';
+const levelWords = (M, v) =>
+'<div class="h-levels">' +
+M.L.map((q, i) => {
+const here = M.T && v >= q && !(v >= M.L[i + 1]);
+return '<span style="top:' + twoDigits(M.y(q)) + 'px"' + (here ? ' class="on"' : "") + ">" + (M.T ? VO2_WORDS[i] : q) + "</span>";
+}).join("") +
+"</div>";
+const mountain = (v, M) =>
+mountainRings(v, M, 24) // the card is small: fewer points, the same shape
+.map(R => {
+let d = "";
+aroundPoints(ringPoints(R, M, 0, 1), (c, V) => (d += c + V.map(q => Math.round(q * 10) / 10).join(" ")));
+return (
+'<path d="' +
+d +
+'Z" fill="' +
+darkOf(R.colour) +
+'" stroke="' +
+R.colour +
+'" stroke-width="' +
+(R.whole ? (R.five ? 1.75 : 1.1) : 0.6) +
+'"' +
+(R.whole ? "" : ' stroke-opacity=".28"') +
+"/>"
+);
+})
+.join("");
 function aroundPoints(P, go) {
 const n = P.length;
 go("M", P[0]);
@@ -22241,96 +26897,48 @@ g = P[(i + 2) % n];
 go("C", [b[0] + (e[0] - a[0]) / 6, b[1] + (e[1] - a[1]) / 6, e[0] - (g[0] - b[0]) / 6, e[1] - (g[1] - b[1]) / 6, e[0], e[1]]);
 }
 }
-const mountain = (v, w, h) =>
-mountainLines(v, w, h)
-.map(L => {
-let d = "";
-aroundPoints(
-L.P.map(p => [p[0] + w / 2, p[1] + h / 2]),
-(c, V) => (d += c + V.map(twoDigits).join(" "))
-);
-return '<path d="' + d + 'Z" fill="' + L.colour + '" fill-opacity=".055" stroke="' + L.colour + '" stroke-width="' + L.thick + '"/>';
-})
-.join("");
 HEALTH_LIVE["h-turn"] = box => {
-const w = +box.dataset.w,
+const v = +box.dataset.v,
+was = +box.dataset.was,
+w = +box.dataset.w,
 h = +box.dataset.h,
-room = 46, // over and under it, for the top and the foot when it stands
 sharp = Math.min(3, devicePixelRatio || 1),
 cv = document.createElement("canvas"),
 X = cv.getContext("2d"),
-base = mountainLines(+box.dataset.v, w, h),
-tall = h * 0.46,
-rgb = c => c.match(/\d+/g).map(Number),
-S = { tilt: 0, spin: 0, vt: 0, vs: 0, held: false, lift: 0 };
-cv.width = w * sharp;
-cv.height = (h + room * 2) * sharp;
-cv.style.cssText = "width:" + w + "px;height:" + (h + room * 2) + "px;top:" + -room + "px";
-const L = base.flatMap((a, i) => {
-const b = base[i + 1],
-mid = f => ({
-P: a.P.map((p, k) => [p[0] + (b.P[k][0] - p[0]) * f, p[1] + (b.P[k][1] - p[1]) * f]),
-up: a.up + (b.up - a.up) * f,
-colour: a.colour,
-thin: true,
-});
-return b ? [a, mid(1 / 3), mid(2 / 3)] : [a];
-});
-L.forEach(q => (q.solid = "rgb(" + rgb(q.colour).map((v, i) => Math.round(v * 0.42 + [9, 12, 12][i] * 0.58)) + ")"));
-const light = X.createLinearGradient(-w * 0.42, 0, w * 0.42, 0);
-light.addColorStop(0, "rgba(6,9,9,0)");
-light.addColorStop(0.55, "rgba(6,9,9,.24)");
-light.addColorStop(1, "rgba(6,9,9,.48)");
+M = mountainPlan(v, w, h),
+L = mountainRings(v, M),
+S = { spin: 0, vs: 0, up: 1 },
+room = 40, // under it, for the front of the foot
+side = 16; // and beside it, up to the edge of the page
+cv.width = (w + side * 2) * sharp;
+cv.height = (h + room) * sharp;
+cv.style.cssText = "left:" + -side + "px;width:" + (w + side * 2) + "px;height:" + (h + room) + "px";
+L.forEach(q => (q.solid = darkOf(q.colour)));
+const old = was ? L.reduce((a, q) => (Math.abs(q.q - was) < Math.abs(a.q - was) ? q : a)) : null;
 function draw() {
-const t = S.tilt,
-st = Math.sin(t),
-ct = Math.cos(t),
-ss = Math.sin(S.spin),
-cs = Math.cos(S.spin),
-stands = between(t / 0.5, 0, 1),
-far = w * 2.6;
-X.setTransform(sharp, 0, 0, sharp, 0, 0);
-X.clearRect(0, 0, w, h + room * 2);
-X.translate(w / 2, h / 2 + room + st * tall * 0.42);
+X.setTransform(sharp, 0, 0, sharp, side * sharp, 0);
+X.clearRect(-side, 0, w + side * 2, h + room);
 X.lineJoin = "round";
 L.forEach(q => {
-if (q.thin && stands < 0.03) return;
-const z = q.up * tall,
-P = q.P.map(p => {
-const x = p[0] * cs - p[1] * ss,
-y = p[0] * ss + p[1] * cs,
-k = far / (far - (y * st + z * ct) * stands); // what is nearer is a little bigger
-return [x * k, (y * ct - z * st) * k];
-});
 X.beginPath();
-aroundPoints(P, (c, V) => (c === "M" ? X.moveTo(V[0], V[1]) : X.bezierCurveTo(V[0], V[1], V[2], V[3], V[4], V[5])));
+aroundPoints(ringPoints(q, M, S.spin, S.up), (c, V) =>
+c === "M" ? X.moveTo(V[0], V[1]) : X.bezierCurveTo(V[0], V[1], V[2], V[3], V[4], V[5])
+);
 X.closePath();
-if (stands > 0) {
-X.globalAlpha = stands;
+X.globalAlpha = 1;
 X.fillStyle = q.solid;
 X.fill();
-}
-if (!q.thin && stands < 1) {
-X.globalAlpha = 0.055;
-X.fillStyle = q.colour;
-X.fill();
-}
-X.globalAlpha = q.thin ? stands * 0.2 : 1;
-X.strokeStyle = q.colour;
-X.lineWidth = q.thin ? 0.75 : q.thick;
+X.globalAlpha = q === old ? 1 : q.whole ? 1 : 0.28;
+X.strokeStyle = q === old ? "#fff" : q.colour;
+X.lineWidth = q === old ? 2 : q.whole ? (q.five ? 1.75 : 1.1) : 0.6;
 X.stroke();
 });
-if (stands > 0) {
-X.globalCompositeOperation = "source-atop";
-X.globalAlpha = stands;
-X.fillStyle = light;
-X.fillRect(-w / 2, -h, w, h * 2);
-X.globalCompositeOperation = "source-over";
-}
 X.globalAlpha = 1;
 }
 let running = false,
-last = 0;
+last = 0,
+P = null,
+grow = 0; // when it began to grow
 function run() {
 if (running) return;
 running = true;
@@ -22339,108 +26947,135 @@ requestAnimationFrame(step);
 }
 function step(now) {
 if (!box.isConnected) return (running = false);
-const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
+const dt = between((now - last) / 1000, 0.001, 0.032);
 last = now;
-const goal = S.held ? S.lift : 0,
-full = 2 * Math.PI,
-home = Math.round(S.spin / full) * full;
-S.vt += ((goal - S.tilt) * (S.held ? 90 : 14) - S.vt * (S.held ? 17 : 7.4)) * dt;
-S.tilt += S.vt * dt;
-if (S.held) {
+if (grow) {
+const f = between((now - grow) / 1000, 0, 1);
+S.up = 1 - Math.pow(1 - f, 3.2);
+S.spin = -1.1 * Math.pow(1 - f, 3);
+if (f === 1) grow = 0;
+}
+if (P) {
 const d = S.to - S.spin;
-S.vs = d * 16;
-S.spin += d * Math.min(1, dt * 22);
-} else {
-S.vs += (-(S.spin - home) * 6 - S.vs * 3.4) * dt;
+S.vs = d * 14;
+S.spin += d * Math.min(1, dt * 24);
+} else if (S.vs) {
 S.spin += S.vs * dt;
-}
-if (!S.held && Math.abs(S.tilt) < 0.002 && Math.abs(S.vt) < 0.01 && Math.abs(S.spin - home) < 0.002 && Math.abs(S.vs) < 0.01) {
-S.tilt = S.spin = S.vt = S.vs = 0;
-draw();
-return (running = false);
+S.vs *= Math.exp(-2.2 * dt); // it runs out softly
+if (Math.abs(S.vs) < 0.02) S.vs = 0;
 }
 draw();
-if (S.held && Math.abs(goal - S.tilt) < 0.003 && Math.abs(S.vt) < 0.02 && Math.abs(S.to - S.spin) < 0.003) return (running = false);
+if (!grow && !S.vs && !P) return (running = false);
+if (!grow && P && Math.abs(S.to - S.spin) < 0.002) return (running = false); // a finger that rests holds it still
 requestAnimationFrame(step);
 }
-box.replaceChildren(cv);
+box.prepend(cv);
+$(".h-g", box).remove();
+if (!wantsNoMotion() && !document.documentElement.classList.contains("n4calm") && Date.now() - ($("#page").__slideAt || 0) < 600) {
+S.up = 0.02;
 draw();
-let P = null;
+setTimeout(() => {
+grow = performance.now();
+run();
+}, 180);
+} else draw();
 box.addEventListener("pointerdown", e => {
 if (e.button > 0 || P) return;
 try {
 box.setPointerCapture(e.pointerId);
 } catch (_) {}
-P = { id: e.pointerId, x: e.clientX, y: e.clientY, spin: S.spin, t: Date.now() };
-S.held = true;
-S.lift = 1.02;
+grow = 0;
+S.up = 1;
+P = { id: e.pointerId, x: e.clientX, spin: S.spin };
 S.to = S.spin;
 run();
 });
-const move = e => {
+box.addEventListener("pointermove", e => {
 if (!P || e.pointerId !== P.id) return;
-P.far = Math.max(P.far || 0, Math.abs(e.clientX - P.x));
 S.to = P.spin - ((e.clientX - P.x) / w) * 4.4;
-S.lift = between(1.02 - (e.clientY - P.y) / 260, 0.45, 1.3);
 run();
-};
+});
 const up = e => {
 if (!P || e.pointerId !== P.id) return;
-if (e.type === "pointerup" && !(P.far > 8) && Date.now() - P.t < 350) {
-S.vt = 5;
-S.vs = 9;
-}
 P = null;
-S.held = false;
 run();
 };
-box.addEventListener("pointermove", move);
 box.addEventListener("pointerup", up);
 box.addEventListener("pointercancel", up);
-if (!wantsNoMotion() && Date.now() - ($("#page").__slideAt || 0) < 600)
-setTimeout(() => {
-if (!box.isConnected || S.held) return;
-S.vt = 4.6;
-S.vs = -1.6;
-run();
-}, 420);
 };
+let cardMountain = ["", ""]; // the last one drawn for the card: his number changes about once a week
 const vo2Card = d => {
 const D = bandDay(d).day;
 if (D.vo2 == null) return "";
-const w = cardGraphWidth();
+const w = cardGraphWidth(),
+h = 226,
+M = mountainPlan(D.vo2, w, h),
+key = [D.vo2, w, M.L].join();
+if (cardMountain[0] !== key) cardMountain = [key, mountain(D.vo2, M)];
 return healthCard(
 "vo2",
 "Fitness",
 D.vo2.toFixed(1),
 "VO2 max",
-'<div class="h-in">' + graphSvg(w, 196, mountain(D.vo2, w, 196)) + "</div>"
+'<div class="h-in">' + graphSvg(w, h + 16, levelLines(M) + cardMountain[1]) + levelWords(M, D.vo2) + "</div>"
 );
 };
 addHealthPage("vo2", {
 title: "Fitness",
 day(d) {
 const D = bandDay(d).day,
-w = pageGraphWidth();
+w = pageGraphWidth(),
+h = 300,
+v = D.vo2,
+M = mountainPlan(v, w, h),
+was = bandValue(shiftDay(d, -365), vo2Of),
+T = M.T,
+body = homeSettings().body,
+next = T ? T.L.findIndex(q => q > v) : -1,
+show = was != null && was < v - 0.3 && was > M.foot + 1; // only when the mountain has grown
 return {
 label: "VO2 max",
-value: D.vo2.toFixed(1),
-side: D.fitAge != null && ["As fit as at age", D.fitAge],
+value: v.toFixed(1),
+side: T ? [T.young ? "For age 20 to 29" : "For your age", vo2Word(v, T.L)] : D.fitAge != null ? ["As fit as at age", D.fitAge] : null,
 html:
-'<div class="h-plot h-whole"><div class="h-turn" style="height:310px" data-w="' +
+'<div class="h-plot h-whole"><div class="h-peak">' +
+graphSvg(w, h, levelLines(M)) +
+levelWords(M, v) +
+'<div class="h-turn" style="height:' +
+h +
+'px" data-w="' +
 w +
-'" data-h="310" data-v="' +
-D.vo2 +
+'" data-h="' +
+h +
+'" data-v="' +
+v +
+'" data-was="' +
+(show ? was : "") +
 '">' +
-graphSvg(w, 310, mountain(D.vo2, w, 310)) +
-"</div></div>",
-below: simpleRows(
+graphSvg(w, h, mountain(v, M)) +
+"</div></div></div>" +
+(show ? '<p class="h-white"><i></i>A year ago ' + was.toFixed(1) + "</p>" : ""),
+below:
+'<p class="h-say">How much oxygen your body can use when you go all out. A higher top means a fitter heart and lungs.</p>' +
+(T
+? ""
+: '<div class="n4-list h-rows"><button class="n4-li h-li" data-a="n4go" data-k="n4body"><div class="n4-m"><b>Your level</b></div><em class="h-word">Add ' +
+[!body.bd && "birthday", !VO2_LEVELS[body.sex] && "sex"].filter(Boolean).join(" and ") +
+"</em>" +
+ROW_ARROW +
+"</button></div>") +
+simpleRows(
+[
+next >= 0 && ["To " + VO2_WORDS[next], (M.L[next] - v).toFixed(1) + smallUnit("more")],
+T && D.fitAge != null && ["As fit as at age", D.fitAge],
+].concat(
 [30, 90, 180, 365].map(k => {
-const v = bandValue(shiftDay(d, -k), vo2Of);
-return v == null
+const q = bandValue(shiftDay(d, -k), vo2Of);
+return q == null
 ? null
-: [{ 30: "A month before", 90: "3 months before", 180: "6 months before", 365: "A year before" }[k], v.toFixed(1)];
+: [{ 30: "A month before", 90: "3 months before", 180: "6 months before", 365: "A year before" }[k], q.toFixed(1)];
 })
+)
 ),
 };
 },
@@ -22553,90 +27188,107 @@ if (!S) return null;
 const x = S.parts.find(q => q.part.id === id);
 return x ? (x.p * x.part.w) / S.parts.reduce((a, q) => a + q.part.w, 0) : 0;
 };
-function riverGraph(P, F) {
-const Z = READY_PARTS.map(p =>
+const riverGraph = (P, F) =>
+layeredStreams(
+READY_PARTS.map(p =>
 calmed(
 P.map(q => bandMean(q.ds, readyShare(p.id)) || 0),
 F.r === "W" ? 0 : 1
 )
 ).reverse(),
-ids = READY_PARTS.map(p => p.id).reverse(),
-edge = k => P.map((q, i) => [q.x, F.y(Z.slice(0, k).reduce((a, z) => a + z[i], 0))]);
-return Z.map((z, k) => {
-if (Math.max(...z) < 0.4) return "";
-const top = edge(k + 1).map(q => [q[0], q[1] + 2]), // a little dark between two streams
-low = edge(k).reverse(),
-col = FLOWS[ids[k]][1],
-g = F.key + k;
-const side = (id, from, to) =>
-'<linearGradient id="' +
-id +
-'" gradientUnits="userSpaceOnUse" x1="0" x2="' +
-F.w +
-'" y1="0" y2="0"><stop offset="0" stop-color="' +
-col +
-'" stop-opacity="' +
-from +
-'"/><stop offset="1" stop-color="' +
-col +
-'" stop-opacity="' +
-to +
-'"/></linearGradient>';
-return (
-side(g, 0.04, 0.24) +
-side(g + "l", 0.4, 1) +
-'<path fill="url(#' +
-g +
-')" d="' +
-smoothLine(top) +
-"L" +
-smoothLine(low).slice(1) +
-'Z"/>' +
-strokePath(smoothLine(top), "url(#" + g + "l)", 'style="stroke-width:1.75"')
+READY_PARTS.map(p => FLOWS[p.id][1]).reverse(),
+P,
+F,
+F.y
 );
-}).join("");
-}
-function usualStems(L, w) {
-const h = 132,
-mid = h / 2,
-step = 21, // one usual step
-s = w / L.length;
-return (
-'<div class="h-stems">' +
-graphSvg(
+function usualHills(L, w, key) {
+const row = 66,
+x0 = w * 0.36,
+span = w - x0,
+h = row * L.length;
+return graphSvg(
 w,
 h,
-'<defs><radialGradient id="hus"><stop offset="0" stop-color="#fff" stop-opacity=".13"/><stop offset=".55" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect x="-6" y="' +
-(mid - step * 1.9) +
-'" width="' +
-(w + 12) +
-'" height="' +
-step * 3.8 +
-'" rx="10" fill="url(#hus)"/><path class="h-hair" d="M-6 ' +
-mid +
-"H" +
-(w + 6) +
-'"/>' +
-L.map((x, i) => {
-const far = between(x[2].far, -2.7, 2.7) * step;
+L.map((q, i) => {
+const [name, colour, text, v, before] = q,
+mid = meanOf(before),
+sd = Math.sqrt(meanOf(before.map(b => (b - mid) * (b - mid)))) || 1,
+z = before.map(b => (b - mid) / sd),
+N = 48,
+far = 3.1,
+high = f => z.reduce((a, b) => a + Math.exp(-Math.pow((f - b) / 0.55, 2) / 2), 0),
+H = [...Array(N + 1)].map((_, k) => high(-far + (2 * far * k) / N)),
+most = Math.max(...H),
+base = row * (i + 1) - 14,
+X = f => x0 + ((f + far) / (2 * far)) * span,
+y = c => base - (c / most) * (row - 26),
+P = H.map((c, k) => [X(-far + (2 * far * k) / N), y(c)]),
+at = between((v - mid) / sd, -far + 0.15, far - 0.15),
+k = key + i,
+x = twoDigits(X(at));
 return (
-'<path d="M' +
-twoDigits(s * (i + 0.5)) +
+'<linearGradient id="' +
+k +
+'" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="' +
+(base - row + 26) +
+'" y2="' +
+base +
+'"><stop offset="0" stop-color="' +
+colour +
+'" stop-opacity=".5"/><stop offset="1" stop-color="' +
+colour +
+'" stop-opacity="0"/></linearGradient><linearGradient id="' +
+k +
+'l" gradientUnits="userSpaceOnUse" y1="0" y2="0" x1="' +
+twoDigits(x0) +
+'" x2="' +
+w +
+'">' +
+[0, 0.2, 0.5, 0.8, 1]
+.map((f, j) => '<stop offset="' + f + '" stop-color="' + colour + '" stop-opacity="' + [0, 0.35, 0.8, 0.35, 0][j] + '"/>')
+.join("") +
+'</linearGradient><path d="' +
+smoothLine(P) +
+"L" +
+w +
 " " +
-mid +
-"v" +
-twoDigits(-far || 0.1) +
+base +
+"L" +
+twoDigits(x0) +
+" " +
+base +
+'Z" fill="url(#' +
+k +
+')"/>' +
+strokePath(smoothLine(P), "url(#" + k + "l)", 'style="stroke-width:1.5"') +
+'<path d="M' +
+x +
+" " +
+twoDigits(base) +
+"V" +
+twoDigits(Math.min(base - 12, y(high(at)) - 5)) +
 '" stroke="' +
-x[1] +
-'" stroke-width="6" stroke-linecap="round"/>'
+mixColour(
+[
+[0, hexParts(colour)],
+[1, [255, 255, 255]],
+],
+0.45
+) +
+'" stroke-width="3" stroke-linecap="round"/><text class="h-tl" x="0" y="' +
+(base - 22) +
+'">' +
+name +
+'</text><text class="h-tl h-ts" x="0" y="' +
+(base - 4) +
+'">' +
+text +
+"</text>"
 );
 }).join("")
-) +
-"<div>" +
-L.map(x => '<p><span style="color:' + x[1] + '">' + x[0] + "</span><b>" + x[2].text + "</b></p>").join("") +
-"</div></div>"
 );
 }
+const hexParts = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
 const readyScore = (r, d) => {
 const s = readiness(d);
 return s ? s.score : null;
@@ -22648,29 +27300,30 @@ const S = readiness(d),
 w = pageGraphWidth(),
 R = bandDay(d);
 if (!S) return { label: dayName(d), value: "Not yet", html: "", below: "" };
-const usual = (id, of, f) => {
+const usual = (name, colour, of, f) => {
 const v = bandValue(d, of),
-u = v == null ? null : usualFor(id, of, d);
-return u && { text: f(v), far: (v - u.mid) / u.sd };
-};
+L = daysBefore(d, 28)
+.map(x => bandValue(x, of))
+.filter(x => x != null);
+return v == null || L.length < 7 ? null : [name, colour, plainWords(f(v)), v, L];
+},
+hills = [
+usual("HRV", FLOWS.hrv[1], hrvOf, v => Math.round(v) + smallUnit("ms")),
+usual("Resting heart", FLOWS.rest[1], restOf, beats),
+usual("Asleep", FLOWS.sleep[1], hoursAsleep, hoursMinutesHtml),
+usual("Breathing", "#a9e6d2", breathOf, v => v.toFixed(1) + " a minute"),
+usual("Blood oxygen", "#4cc3ff", oxOf, v => Math.round(v) + "%"),
+usual("Skin", "#ff9a6b", tempOf, v => heatText(v) + "°C"),
+].filter(Boolean);
 return {
 label: "Recovery",
 value: String(S.score),
 html: '<div class="h-plot h-whole">' + graphSvg(w, 66 * S.parts.length, flowGraph(S, w, 66 * S.parts.length, "hfl")) + "</div>",
-below:
-'<div class="n4-card h-box"><span class="h-label">Last night against your usual</span>' +
-usualStems(
-[
-["HRV", "#7df0c8", usual("hrv", hrvOf, v => Math.round(v))],
-["Heart", "#ff6478", usual("rest", restOf, v => Math.round(v))],
-["Asleep", "#7d8bff", usual("asleep", hoursAsleep, v => plainMinutes(v))],
-["Breath", "#a9e6d2", usual("c-breath", breathOf, v => v.toFixed(1))],
-["Oxygen", "#4cc3ff", usual("c-ox", oxOf, v => Math.round(v) + "%")],
-["Skin", "#ff9a6b", usual("c-temp", tempOf, heatText)],
-].filter(x => x[2]),
-w - 32
-) +
-"</div>",
+below: hills.length
+? '<div class="h-usuals"><div class="h-duo"><b>Last night</b><span>Less<i></i>Usual<i></i>More</span></div>' +
+usualHills(hills, w, "huh") +
+"</div>"
+: "",
 };
 },
 range: r => {
@@ -22697,83 +27350,11 @@ return M;
 },
 });
 const STRAIN_PARTS = [
-["workouts", "Workouts", "#ffc53d"],
-["heart", "Heart, rest of the day", "#ff5a66"],
-["steps", "Steps", "#3ddc97"],
+["workouts", "Workout"],
+["heart", "Heart, rest of day"],
+["steps", "Steps"],
+["stress", "Stress"],
 ];
-function strainRingBody(arcs, size, upTo) {
-const t = size * 0.13,
-R = (size - t) / 2,
-c = size / 2,
-C = 2 * Math.PI * R,
-ring = (from, part, col) =>
-'<circle cx="' +
-c +
-'" cy="' +
-c +
-'" r="' +
-twoDigits(R) +
-'" fill="none" stroke="' +
-col +
-'" stroke-width="' +
-twoDigits(t) +
-'" stroke-linecap="round" stroke-dasharray="' +
-twoDigits(Math.max(0.1, part * C)) +
-" " +
-twoDigits(C) +
-'" transform="rotate(' +
-twoDigits(from * 360 - 90) +
-" " +
-c +
-" " +
-c +
-')"/>',
-lap = (a, b) =>
-arcs
-.map(x => [Math.max(x[0], a), Math.min(x[0] + x[1], b, upTo), x[2]])
-.filter(x => x[1] > x[0])
-.reverse()
-.map(x => ring(x[0], x[1] - x[0], x[2]))
-.join(""),
-all = Math.min(upTo, arcs.length ? arcs[arcs.length - 1][0] + arcs[arcs.length - 1][1] : 0),
-ahead = (all + 0.016) * 2 * Math.PI; // the shadow lies a little in front of the tip
-return (
-'<circle cx="' +
-c +
-'" cy="' +
-c +
-'" r="' +
-twoDigits(R) +
-'" fill="none" stroke="#2b2412" stroke-width="' +
-twoDigits(t) +
-'"/>' +
-lap(0, 1) +
-(all > 0.95
-? '<defs><radialGradient id="hrt"><stop offset=".45" stop-opacity=".62"/><stop offset="1" stop-opacity="0"/></radialGradient><clipPath id="hrc"><path clip-rule="evenodd" d="M0 ' +
-c +
-"a" +
-[c, c, 0, 1, 0, size, 0].join(" ") +
-"a" +
-[c, c, 0, 1, 0, -size, 0].join(" ") +
-"M" +
-twoDigits(t) +
-" " +
-c +
-"a" +
-[c - t, c - t, 0, 1, 0, size - 2 * t, 0].map(twoDigits).join(" ") +
-"a" +
-[c - t, c - t, 0, 1, 0, 2 * t - size, 0].map(twoDigits).join(" ") +
-'"/></clipPath></defs><g clip-path="url(#hrc)"><circle cx="' +
-twoDigits(c + Math.sin(ahead) * R) +
-'" cy="' +
-twoDigits(c - Math.cos(ahead) * R) +
-'" r="' +
-twoDigits(t * 0.74) +
-'" fill="url(#hrt)"/></g>'
-: "") +
-lap(1, 9)
-);
-}
 function strainShares(r) {
 const P = effortParts(r),
 all = strainOf(r),
@@ -22787,56 +27368,122 @@ exact
 .forEach(x => S[x[1]]++);
 return S;
 }
-function strainRing(r, size) {
-const S = strainShares(r);
-let from = 0;
-const arcs = STRAIN_PARTS.map((p, i) => {
-const part = S[i] / 100,
-a = from;
-from += part;
-return [a, part, p[2]];
-}).filter(x => x[1] > 0.004);
+function strainGrows(r) {
+const D = r.day,
+W = D.workouts || [],
+top = D.maxHeart || 196,
+P = effortParts(r),
+all = dayEffort(r),
+lifts = W.filter(w => w.kind === "Strength"),
+liftMin = lifts.reduce((a, w) => a + w.min, 0),
+lifting = P.workouts - W.reduce((a, w) => a + zoneEffort(w.zones), 0),
+H = D.heart,
+Q = D.quarters || (D.hours || []).flatMap(v => [v / 4, v / 4, v / 4, v / 4]),
+S = stressEfforts(r),
+weight = b => (b < top * 0.5 ? 0 : ZONE_WEIGHT[Math.min(4, Math.floor((b / top) * 10 - 5 + 1e-9))]),
+clock = new Date(),
+now = H ? H.length : r.date === TODAY ? Math.ceil((clock.getHours() * 60 + clock.getMinutes()) / 5) : 288;
+const own = {};
+if (!lifts.length)
+setsDone(r).forEach(x => {
+const t = new Date(x.ts || r.date + "T12:00"),
+i = Math.min(now - 1, Math.floor((t.getHours() * 60 + t.getMinutes()) / 5));
+own[i] = (own[i] || 0) + setEffort(x);
+});
+let sum = 0;
+const L = [...Array(Math.min(288, now))].map((_, i) => {
+const w = W.find(x => (i + 1) * 5 > x.at && i * 5 < x.at + x.min);
+if (w) {
+const from = Math.max(w.at, i * 5),
+min = Math.min(w.at + w.min, i * 5 + 5) - from;
+sum += w.heart
+? w.heart.slice(Math.round(from - w.at), Math.round(from - w.at + min)).reduce((a, b) => a + weight(b), 0)
+: (zoneEffort(w.zones) * min) / w.min;
+if (w.kind === "Strength") sum += (lifting * min) / liftMin;
+} else if (H) sum += weight(H[i]) * 5;
+sum += (own[i] || 0) + (((Q[Math.floor(i / 3)] || 0) / 1000) * 1.3) / 3 + (S[Math.floor(i / 6)] || 0) / 6;
+return sum;
+});
+return L.map(v => strainScale(sum ? (v / sum) * all : 0)); // it ends exactly on the number of the day
+}
+function strainClimb(r, level, w, h) {
+const V = strainGrows(r),
+all = strainOf(r),
+most = Math.max(100, all + 4),
+y = v => h - (v / most) * (h - 10),
+n = 120,
+top = level == null ? 1e9 : level;
+let under = "",
+over = "";
+for (let i = 0; i < n; i++) {
+const at = Math.round((i / n) * 288),
+v = V[at],
+x = twoDigits(((i + 0.5) / n) * w);
+if (v == null) break;
+if (v < 0.6) continue;
+under += "M" + x + " " + h + "V" + twoDigits(y(Math.min(v, top)));
+if (v > top + 0.5) over += "M" + x + " " + twoDigits(y(top) - 1) + "V" + twoDigits(y(v));
+}
+const yl = level == null ? 0 : y(level);
 return (
-'<div class="h-lap" data-size="' +
-size +
-'" data-arcs="' +
-arcs.map(a => a.join(",")).join(";") +
-'">' +
-graphSvg(size, size, strainRingBody(arcs, size, wantsNoMotion() ? 9 : 0.001)) +
-"</div>"
+graphSvg(
+w,
+h,
+"<defs>" +
+upDownColour("hslin", h, [
+[y(most), "#f6b93b"],
+[y(43), "#e8a531", 0.8],
+[h, "#7a5a1c", 0.25],
+]) +
+'<linearGradient id="hslev" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/></linearGradient></defs>' +
+'<path class="h-hair" d="M0 ' +
+(h - 0.5) +
+"H" +
+w +
+'"/><g stroke-width="1.5" stroke-linecap="round"><path d="' +
+under +
+'" stroke="url(#hslin)"/><path d="' +
+over +
+'" stroke="#ff5a4d"/></g>' +
+(level == null ? "" : '<rect y="' + twoDigits(yl - 0.6) + '" width="' + w + '" height="1.2" fill="url(#hslev)"/>')
+) +
+(level == null
+? ""
+: '<span class="h-level" style="top:' +
+twoDigits(yl - 25) +
+'px">' +
+(r.date === TODAY ? "Today's level" : "Level") +
+" <b>" +
+level +
+"</b></span>")
 );
 }
-HEALTH_LIVE["h-lap"] = box => {
-const svg = $("svg", box),
-size = +box.dataset.size,
-arcs = box.dataset.arcs.split(";").map(a => a.split(",").map((v, i) => (i < 2 ? +v : v))),
-end = arcs[arcs.length - 1],
-all = end[0] + end[1],
-draw = v => (svg.innerHTML = strainRingBody(arcs, size, v)),
-ms = 700 + 500 * all;
-if (wantsNoMotion() || !(all > 0)) return draw(9);
-let t0 = performance.now() + Math.max(60, 380 - (Date.now() - ($("#page").__slideAt || 0)));
-const step = now => {
-const f = between((now - t0) / ms, 0, 1);
-draw(f < 1 ? Math.max(0.001, all * (1 - Math.pow(1 - f, 3))) : 9);
-if (f < 1 && box.isConnected) requestAnimationFrame(step);
-};
-requestAnimationFrame(step);
-};
 const strainDay = r => strainOf(r);
 addHealthPage("strain", {
 title: "Strain",
 day(d) {
 const r = bandDay(d),
 S = strainShares(r),
-left = restLeft(d);
+all = strainOf(r),
+level = strainLevel(d),
+w = pageGraphWidth(),
+V = strainGrows(r);
+healthGlides.strainD = {
+xs: V.map((_, i) => (i + 0.5) / 288),
+head: i => headOf(minuteClock(i * 5), String(Math.round(V[i])), "", level == null ? null : ["Level", level]),
+};
 return {
 label: "Strain",
-value: String(strainOf(r)),
-html: '<div class="h-plot h-round">' + strainRing(r, 250) + "</div>",
+value: String(all),
+side:
+level == null
+? null
+: all > level
+? ["Over by", '<span class="h-over">' + (all - level) + "</span>"]
+: [d === TODAY ? "Left today" : "Under by", String(level - all)],
+html: '<div class="h-plot h-whole">' + glideBox("strainD", strainClimb(r, level, w, 330)) + axisWords(DAY_WORDS) + "</div>",
 below:
-simpleRows(STRAIN_PARTS.map((p, i) => ['<span style="color:' + p[2] + '">' + p[1] + "</span>", S[i]])) +
-simpleRows([left && left.left > 0 && ["Rest left after your workout", left.left + smallUnit(left.left === 1 ? "hour" : "hours")]]),
+'<div class="h-gave">' + STRAIN_PARTS.map((p, i) => "<div><b>" + S[i] + "</b><span>" + p[1] + "</span></div>").join("") + "</div>",
 };
 },
 range(r) {
@@ -22965,134 +27612,432 @@ ds
 .filter(d => d <= TODAY)
 .flatMap(workoutsOn)
 .sort((a, b) => (a.d === b.d ? b.w.at - a.w.at : a.d < b.d ? 1 : -1));
-const KIND_COLOURS = { Strength: "#b56cf0", Run: "#ff4a5c", Walk: "#4dc3ff", Hike: "#35d58a" };
-const kindColour = k => KIND_COLOURS[k] || "#b56cf0";
+const KIND_COLOURS = { Strength: "#a57bff", Run: "#ff5a6e", Walk: "#3fd0ff", Hike: "#3ddc97" };
+const kindColour = k => KIND_COLOURS[k] || "#a57bff";
+const KIND_ENDS = {
+Strength: ["#d8c8ff", "#7a5cf5"],
+Run: ["#ffb9ae", "#c93650"],
+Walk: ["#b9eeff", "#2b9fe0"],
+Hike: ["#bdf6d6", "#1f9c86"],
+};
+const kindStops = (kind, y1, y2) => {
+y1 -= (y2 - y1) * 0.3;
+const e = KIND_ENDS[kind] || KIND_ENDS.Strength;
+return [
+[y1, e[0]],
+[y1 + (y2 - y1) * 0.45, kindColour(kind)],
+[y2, e[1]],
+];
+};
 const MOST_HEART = 196; // until the band says how high his heart can go
-const heartZone = (v, most) => between(Math.floor((v / most) * 10) - 5, 0, 4);
-function workoutBeats(W, n) {
-const L = (W.heart || []).length > 2 ? W.heart : [W.avg, W.max || W.avg, W.avg];
-n = Math.min(n, L.length > 3 ? L.length : 3);
-return [...Array(n)].map((_, i) =>
-meanOf(L.slice(Math.floor((i * L.length) / n), Math.max(Math.floor((i * L.length) / n) + 1, Math.floor(((i + 1) * L.length) / n))))
-);
-}
-const beatWidth = (v, most) => 0.07 + 0.93 * Math.pow(between((v / most - 0.4) / 0.52, 0, 1), 1.25);
-function workoutWave(W, x, y, long, wide, o) {
-const V = workoutBeats(W, Math.max(3, Math.floor(long / (o.step || 3.5)))),
-s = long / V.length,
-thick = Math.min(o.thick || 2.25, s * 0.68),
-by = [[], [], [], [], []];
-V.forEach((v, i) => {
-const at = (i + 0.5) * s,
-half = Math.max(0.1, (beatWidth(v, o.most || MOST_HEART) * wide - thick) / 2);
-by[o.col ? 0 : heartZone(v, o.most || MOST_HEART)].push(
-o.lies
-? "M" + twoDigits(x + at) + " " + twoDigits(y - wide / 2 - half) + "v" + twoDigits(half * 2)
-: "M" + twoDigits(x + wide / 2 - half) + " " + twoDigits(y - at) + "h" + twoDigits(half * 2)
-);
-});
-return by
-.map((L, k) =>
-L.length
-? '<path d="' +
-L.join("") +
-'" stroke="' +
-(o.col || ZONES[k][1]) +
-'" stroke-width="' +
-twoDigits(thick) +
-'" stroke-linecap="round"/>'
-: ""
-)
-.join("");
-}
 const mostHeart = d => bandValue(d, r => r.day.maxHeart) || MOST_HEART;
-const workoutRow = x =>
+const heartZone = (v, most) => between(Math.floor((v / most) * 10) - 5, 0, 4);
+const timeOf = L => L.reduce((t, x) => t + x.w.min, 0);
+const kindTimes = L =>
+Object.keys(KIND_COLOURS)
+.map(k => [k, timeOf(L.filter(x => x.w.kind === k))])
+.filter(x => x[1]);
+const USUAL_DOTS = '<svg class="h-dots" viewBox="0 0 20 8" aria-hidden="true"><path class="h-usual" d="M1 4H19"/></svg>';
+const kindWords = (L, usual) =>
+kindTimes(L).length < 2 && !usual
+? ""
+: '<div class="h-st h-kinds">' +
+kindTimes(L)
+.map(x => '<div><span style="color:' + kindColour(x[0]) + '">' + x[0] + "</span><b>" + hoursMinutesHtml(x[1]) + "</b></div>")
+.join("") +
+(usual ? '<div><span class="h-quiet">' + USUAL_DOTS + "Usual</span><b>" + hoursMinutesHtml(usual) + "</b></div>" : "") +
+"</div>";
+function setMinutes(sid, from) {
+const L = sessionSets(sid)
+.map(q => ({ id: q.exId, t: Date.parse(q.ts) / 60000 - from }))
+.filter(q => q.t >= 0)
+.sort((a, b) => a.t - b.t);
+let last = 0;
+for (let i = 0; i < L.length;) {
+let n = i + 1;
+while (n < L.length && L[n].t - L[i].t < 0.6) n++;
+const end = L[n - 1].t,
+step = Math.min(2.4, Math.max(0, end - last) / (n - i));
+for (let k = i; k < n; k++) L[k].m = n - i === 1 ? L[k].t : end - (n - 1 - k) * step;
+last = end;
+i = n;
+}
+return L;
+}
+function exercisesIn(x) {
+const W = x.w;
+if (W.kind !== "Strength" || !W.heart) return [];
+const G = {},
+day = dateOf(x.d).getTime() / 60000,
+H = m => W.heart[between(Math.round(m), 0, W.heart.length - 1)];
+sessionsOn([x.d]).forEach(s =>
+setMinutes(s.id, day + W.at).forEach(q => {
+if (q.m > W.min + 1) return;
+const g = G[q.id] || (G[q.id] = { name: exerciseName(q.id), a: q.m, b: q.m, sets: 0, top: 0 });
+g.a = Math.min(g.a, q.m);
+g.b = Math.max(g.b, q.m);
+g.top = Math.max(g.top, H(q.m), H(q.m + 0.5));
+g.sets++;
+})
+);
+return Object.values(G)
+.sort((a, b) => a.a - b.a)
+.map(g => {
+const heart = W.heart.slice(Math.max(0, Math.round(g.a - 1)), Math.round(g.b) + 2);
+return heart.length > 1 ? Object.assign(g, { heart }) : null;
+})
+.filter(Boolean);
+}
+const workoutName = x => {
+const s = x.w.kind === "Strength" && sessionsOn([x.d]).pop();
+return s ? sessionName(s) : x.w.kind;
+};
+const exercisesDone = x => {
+const L = exercisesIn(x);
+if (L.length < 2) return "";
+const most = Math.max(...L.map(g => g.top)),
+least = Math.min(...L.map(g => Math.min(...g.heart))),
+c = kindColour(x.w.kind);
+return (
+'<div class="n4-list h-rows">' +
+L.map(g => {
+const n = g.heart.length,
+P = g.heart.map((v, i) => [(i / (n - 1)) * 52, 31 - ((v - least) / Math.max(1, most - least)) * 28]);
+return (
+'<div class="n4-li h-li h-wo">' +
+graphSvg(
+52,
+34,
+'<path d="' + areaUnder(P, 34) + '" fill="' + c + '" opacity=".16"/>' + strokePath(smoothLine(P), c, 'style="stroke-width:1.75"')
+) +
+'<div class="n4-m"><b>' +
+g.name +
+"</b><span>" +
+g.sets +
+(g.sets === 1 ? " set" : " sets") +
+"</span></div><em>" +
+beats(g.top) +
+"</em></div>"
+);
+}).join("") +
+"</div>"
+);
+};
+function climbPoints(L, o) {
+const P = [[0, o.y(0)]],
+C = [];
+let sum = 0;
+L.forEach(q => {
+const a = Math.max(P[P.length - 1][0], o.w * q[0] - o.step / 2),
+b = Math.max(a + 1, o.w * q[0] + o.step / 2);
+for (let i = 0; i <= 10; i++) {
+const f = i / 10;
+P.push([a + (b - a) * f, o.y(sum + (q[1] * (1 - Math.cos(Math.PI * f))) / 2)]);
+}
+C.push([a, b, kindColour(q[2])]);
+sum += q[1];
+});
+if (P[P.length - 1][0] < o.w * o.far) P.push([o.w * o.far, o.y(sum)]);
+return { P, C, sum };
+}
+function climbDrawing({ P, C }, w, h, key, plain) {
+const far = P[P.length - 1][0],
+top = Math.min(...P.map(p => p[1])),
+stops = C.flatMap(c => [
+[c[0] + (c[1] - c[0]) * 0.3, c[2]],
+[c[1], c[2]],
+]),
+soft = softEnd(key + "e", far, w, h, 46);
+if (!C.length) return strokePath(linePath(P), "rgba(235,235,245,.3)");
+return (
+'<defs><linearGradient id="' +
+key +
+'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' +
+w +
+'" y2="0">' +
+stops.map(s => '<stop offset="' + twoDigits(between(s[0] / w, 0, 1) * 100) + '%" stop-color="' + s[1] + '"/>').join("") +
+"</linearGradient>" +
+upDownColour(key + "v", h, [
+[top, "#fff", 0.5],
+[top + (h - top) * 0.45, "#fff", 0.17],
+[h, "#fff", 0],
+]) +
+'<mask id="' +
+key +
+'m" maskUnits="userSpaceOnUse" x="0" y="0" width="' +
+w +
+'" height="' +
+h +
+'"><rect width="' +
+w +
+'" height="' +
+h +
+'" fill="url(#' +
+key +
+'v)"/></mask>' +
+soft[0] +
+"</defs><g" +
+soft[1] +
+'><path mask="url(#' +
+key +
+'m)" fill="' +
+(plain ? kindColour() : "url(#" + key + ")") +
+'" d="' +
+linePath(P) +
+"L" +
+twoDigits(far) +
+" " +
+h +
+"L" +
+twoDigits(P[0][0]) +
+" " +
+h +
+'Z"/></g>' +
+strokePath(linePath(P), "url(#" + key + ")")
+);
+}
+const daysClimb = ds => {
+let s = 0;
+return ds.map(d => (s += timeOf(workoutsOn(d))));
+};
+function climbOf(ds, w, h, key, room) {
+const n = ds.length,
+now = ds.filter(d => d <= TODAY),
+L = workoutsIn(now).reverse(),
+before = (n > 7 ? [1, 2, 3] : [1, 2, 3, 4])
+.map(k => ds.map(d => shiftDay(d, -n * k)))
+.filter(q => bandDay(q[0]))
+.map(daysClimb),
+usual = before.length ? ds.map((_, i) => meanOf(before.map(q => q[i]))) : null,
+sum = timeOf(L),
+most = Math.max(60, sum, usual ? usual[n - 1] : 0),
+y = v => h - 2 - (v / most) * (h - room),
+slot = w / n,
+line = usual && [[0, y(0)]].concat(usual.map((v, i) => [(i + 1) * slot, y(v)]));
+return {
+y,
+most,
+sum,
+usual: usual && usual[n - 1],
+svg:
+(usual ? '<path class="h-usual" d="' + smoothLine(line) + '"/>' : "") +
+climbDrawing(
+climbPoints(
+L.map(x => [(ds.indexOf(x.d) + 0.5) / n, x.w.min, x.w.kind]),
+{ w, y, step: slot * (n > 7 ? 1.3 : 0.86), far: now.length / n }
+),
+w,
+h,
+key,
+n > 7 // many small steps: one light under all of them, or it looks like stripes
+),
+};
+}
+function monthHills(G, w, h, key) {
+const T = G.map(q => timeOf(workoutsIn(q))),
+most = Math.max(60, ...T),
+y = v => h - 1 - (v / most) * (h - 22),
+slot = w / G.length,
+half = slot * 0.5, // each one comes down to the floor before the next one starts
+hill = (x, top) => {
+const P = [];
+for (let i = -14; i <= 14; i++) P.push([x + (i / 14) * half, h - 1 - (h - 1 - top) * Math.pow(Math.cos((Math.PI * i) / 28), 1.9)]);
+return P;
+};
+return {
+y,
+most,
+svg:
+"<defs>" +
+G.map((q, i) => {
+let s = 0;
+const L = kindTimes(workoutsIn(q)),
+stops = L.flatMap(k => {
+const from = s;
+s += k[1];
+const soft = Math.min(k[1] * 0.3, most * 0.05);
+return [
+[y(from + soft), kindColour(k[0])],
+[y(s - soft), kindColour(k[0])],
+];
+});
+return stops.length ? upDownColour(key + "l" + i, h, stops) + lightUnder(key + "f" + i, h, stops, y(T[i]), 0.42) : "";
+}).join("") +
+"</defs>" +
+G.map((q, i) => {
+if (!T[i]) return "";
+const P = hill((i + 0.5) * slot, y(T[i]));
+return (
+'<g data-i="' +
+i +
+'"><path d="' +
+areaUnder(P, h - 1) +
+'" fill="url(#' +
+key +
+"f" +
+i +
+')"/>' +
+strokePath(smoothLine(P), "url(#" + key + "l" + i + ")") +
+"</g>"
+);
+}).join(""),
+};
+}
+function workoutLine(W, n) {
+const L = (W.heart || []).length > 2 ? W.heart : [W.avg, W.max || W.avg, W.avg],
+k = Math.min(n, L.length);
+return k === L.length ? L.slice() : truePieces(L, k);
+}
+function workoutGraph(x, key) {
+const W = x.w,
+w = pageGraphWidth() - 34,
+h = 270,
+most = mostHeart(x.d),
+V = workoutLine(W, 90),
+a = Math.min(most * 0.44, Math.min(...V) - 6),
+b = Math.max(most * 0.68, Math.max(...V) + 12),
+y = v => h - ((v - a) / (b - a)) * h,
+P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
+stops = kindStops(W.kind, y(Math.max(...V)), h),
+lines = ZONES.map((_, i) => most * (0.5 + i / 10)).filter(v => v > a + 4 && v < b - 4),
+c = t => hourClock(t).join(" "),
+does = exercisesIn(x),
+end = (W.at + W.min) / 60;
+healthGlides[key] = {
+xs: P.map(p => p[0] / w),
+head: i => {
+const z = ZONES[heartZone(V[i], most)],
+m = (i / (V.length - 1)) * W.min,
+g = does.filter(q => q.a - 2 <= m).pop();
+return headOf(c((W.at + (i / (V.length - 1)) * W.min) / 60), Math.round(V[i]), "bpm", [
+g ? g.name : "Zone",
+'<span style="color:' + z[1] + '">' + z[0] + "</span>",
+]);
+},
+};
+return (
+'<div class="h-plot">' +
+glideBox(
+key,
+graphSvg(
+w,
+h,
+"<defs>" +
+upDownColour(key + "l", h, stops) +
+lightUnder(key + "f", h, [[h, kindColour(W.kind)]], Math.min(...P.map(p => p[1])), 0.5) +
+"</defs>" +
+hairlines(w, h, [], lines.map(y)) +
+'<path d="' +
+areaUnder(P, h) +
+'" fill="url(#' +
+key +
+'f)"/>' +
+strokePath(smoothLine(P), "url(#" + key + "l)")
+)
+) +
+'<div class="h-side">' +
+lines.map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + Math.round(v) + "</span>").join("") +
+"</div>" +
+threeTimes(c(W.at / 60), c((W.at + W.min / 2) / 60), c(end)) +
+"</div>"
+);
+}
+const restWord = d => (d === TODAY && dayPart(d) < 0.875 ? "Not yet" : "Rest day");
+const wosCard = d => {
+const x = workoutsOn(d)[0];
+if (!x) {
+if (!workoutsIn(daysBefore(shiftDay(d, 1), 35)).length) return "";
+return healthCard("wos", "Workouts", restWord(d), "", '<div class="h-in h-calm"></div>', true).replace(
+'class="h-n"',
+'class="h-n h-none"'
+);
+}
+const W = x.w,
+w = cardGraphWidth(),
+h = CARD_PLOT.ruler,
+V = workoutLine(W, 70),
+b = Math.max(...V) + 14,
+a = Math.min(Math.min(...V) - 10, b - 56), // a calm walk stays a calm line
+y = v => h - ((v - a) / (b - a)) * h,
+P = V.map((v, i) => [(i / (V.length - 1)) * w, y(v)]),
+stops = kindStops(W.kind, y(Math.max(...V)), h),
+soft = softEnd("hwcm", w - 2.5, w, h, w * 0.6); // his heart is still high at the end: the light under it has no wall there
+return healthCard(
+"wos",
+"Workouts",
+hoursMinutesHtml(W.min),
+workoutName(x),
+'<div class="h-in">' +
+graphSvg(
+w,
+h,
+"<defs>" +
+upDownColour("hwcl", h, stops) +
+lightUnder("hwcf", h, [[h, kindColour(W.kind)]], Math.min(...P.map(p => p[1])), 0.5) +
+soft[0] +
+'</defs><path d="' +
+areaUnder(P, h) +
+'" fill="url(#hwcf)"' +
+soft[1] +
+"/>" +
+strokePath(smoothLine(P), "url(#hwcl)")
+) +
+threeTimes(...[W.at, W.at + W.min / 2, W.at + W.min].map(minuteClock)) +
+"</div>"
+).replace("<a ", '<a style="--g:' + kindColour(W.kind) + '1c" ');
+};
+const outOfFive = v => v.toFixed(1) + smallUnit("of 5");
+function workoutBelow(x) {
+const W = x.w;
+return (
+fourNumbers([
+["Average heart", beats(W.avg)],
+W.max && ["Highest heart", beats(W.max)],
+W.kcal && ["Calories", settingNumber(W.kcal)],
+W.km ? ["Distance", W.km.toFixed(1) + smallUnit("km")] : W.reps ? ["Reps", W.reps] : null,
+]) +
+exercisesDone(x) +
+(W.zones && W.zones.some(Boolean)
+? '<div class="n4-card h-box"><span class="h-label">Heart zones</span><div class="h-band">' +
+zoneBand(W.zones, pageGraphWidth() - 32) +
+"</div>" +
+zoneWords(W.zones) +
+"</div>"
+: "") +
+simpleRows([
+W.aerobic != null && ["Good for your stamina", outOfFive(W.aerobic)],
+W.anaerobic != null && ["Good for your power", outOfFive(W.anaerobic)],
+W.recover != null && ["Rest until the next hard one", W.recover + smallUnit("hours")],
+])
+);
+}
+const workoutRow = x => {
+const V = workoutLine(x.w, 26),
+most = mostHeart(x.d),
+P = V.map((v, i) => [(i / (V.length - 1)) * 52, 31 - between((v / most - 0.42) / 0.5, 0, 1) * 28]),
+c = kindColour(x.w.kind);
+return (
 '<button class="n4-li h-li h-wo" data-a="healthWorkout" data-d="' +
 x.d +
 '" data-i="' +
 x.i +
 '">' +
-graphSvg(52, 34, workoutWave(x.w, 0, 34, 52, 34, { lies: true, step: 4, col: kindColour(x.w.kind), most: mostHeart(x.d) })) +
+graphSvg(
+52,
+34,
+'<path d="' + areaUnder(P, 34) + '" fill="' + c + '" opacity=".16"/>' + strokePath(smoothLine(P), c, 'style="stroke-width:1.75"')
+) +
 '<div class="n4-m"><b>' +
-x.w.kind +
+workoutName(x) +
 "</b><span>" +
 dayName(x.d) +
 "</span></div><em>" +
 hoursMinutesHtml(x.w.min) +
 "</em>" +
 ROW_ARROW +
-"</button>";
-const wosCard = d => {
-const L = workoutsIn(daysBefore(shiftDay(d, 1), 21)).slice(0, 3);
-if (!L.length) return "";
-const w = cardGraphWidth(),
-long = Math.max(60, ...L.map(x => x.w.min));
-return healthCard(
-"wos",
-"Workouts",
-workoutsIn(daysBefore(shiftDay(d, 1), 7)).length,
-"in 7 days",
-'<div class="h-waves">' +
-L.map(
-x =>
-"<div><p><b>" +
-x.w.kind +
-"</b><span>" +
-dayName(x.d) +
-"</span><em>" +
-hoursMinutesHtml(x.w.min) +
-"</em></p>" +
-graphSvg(w, 40, workoutWave(x.w, 0, 40, Math.max(40, (x.w.min / long) * w), 40, { lies: true, step: 4, most: mostHeart(x.d) })) +
-"</div>"
-).join("") +
-"</div>"
+"</button>"
 );
 };
-function workoutGraph(x, key) {
-const W = x.w,
-w = pageGraphWidth(),
-h = 190,
-most = mostHeart(x.d),
-V = workoutBeats(W, Math.floor(w / 4.4)),
-end = (W.at + W.min) / 60,
-c = t => hourClock(t).join(" ");
-healthGlides[key] = {
-xs: V.map((_, i) => (i + 0.5) / V.length),
-head: i => {
-const z = ZONES[heartZone(V[i], most)];
-return headOf(c((W.at + ((i + 0.5) / V.length) * W.min) / 60), Math.round(V[i]), "bpm", [
-"Heart",
-'<span style="color:' + z[1] + '">' + z[0] + "</span>",
-]);
-},
-};
-return (
-'<div class="h-plot h-whole">' +
-glideBox(key, graphSvg(w, h, workoutWave(W, 0, h, w, h, { lies: true, step: 4.4, thick: 2.75, most }))) +
-axisWords([[0, c(W.at / 60)]].concat(W.min > 24 ? [[0.5, c((W.at + W.min / 2) / 60)]] : [], [[1, c(end)]])) +
-"</div>"
-);
-}
-const outOfFive = v => v.toFixed(1) + smallUnit("of 5");
-function workoutBelow(x) {
-const W = x.w;
-return (
-fourNumbers([
-["Average", beats(W.avg)],
-W.max && ["Highest", beats(W.max), AWAKE_RED],
-["Time", hoursMinutesHtml(W.min)],
-W.kcal && ["Calories", settingNumber(W.kcal)],
-]) +
-simpleRows([
-W.km ? ["Distance", W.km.toFixed(1) + smallUnit("km")] : null,
-W.reps ? ["Reps your band counted", W.reps] : null,
-W.aerobic != null && ["Good for your stamina", outOfFive(W.aerobic)],
-W.anaerobic != null && ["Good for your power", outOfFive(W.anaerobic)],
-W.recover != null && ["Rest your band asks for", W.recover + smallUnit("hours")],
-]) +
-(W.zones ? zoneRows(W.zones, mostHeart(x.d)) : "")
-);
-}
 ACT.healthWorkout = el => {
 haptic();
 openPage({ kind: "n4b_workout", d: el.dataset.d, i: +el.dataset.i });
@@ -23102,7 +28047,7 @@ const x = workoutsOn(PAGE.d)[PAGE.i];
 return wrapHomePage(
 "n4b_workout",
 pageShell(
-x.w.kind,
+workoutName(x),
 "h-pg n4-glow h-wos",
 '<div class="n4-hd"><span>' +
 dayName(x.d) +
@@ -23120,233 +28065,1158 @@ addHealthPage("wos", {
 title: "Workouts",
 day(d) {
 const L = workoutsOn(d);
-if (!L.length)
+if (!L.length) {
+const last = workoutsIn(daysBefore(d, 30)).slice(0, 6);
 return {
 label: dayName(d),
-value: "No workout",
+value: restWord(d),
 html: "",
-below: '<div class="n4-list h-rows">' + workoutsIn(daysBefore(d, 30)).slice(0, 6).map(workoutRow).join("") + "</div>",
+below: last.length ? '<div class="n4-list h-rows">' + last.map(workoutRow).join("") + "</div>" : "",
 };
+}
 const x = L[0];
 return {
-label: x.w.kind,
+label: workoutName(x),
 value: hoursMinutesHtml(x.w.min),
 html: workoutGraph(x, "wosD"),
 below: workoutBelow(x) + (L.length > 1 ? '<div class="n4-list h-rows">' + L.slice(1).map(workoutRow).join("") + "</div>" : ""),
 };
 },
 range(r) {
-const many = r === "6M" || r === "Y",
-P = many ? monthPieces(r === "Y" ? 12 : 6) : rangePieces(r),
-days = P.g.flat(),
-all = workoutsIn(days),
-w = pageGraphWidth() - 34,
-h = 290,
-slot = w / P.g.length,
-C = P.g.map(q => workoutsIn(q).reverse()),
-keep = C.map((_, i) => i).filter(i => C[i].length),
-time = L => L.reduce((t, x) => t + x.w.min, 0),
-kinds = Object.keys(KIND_COLOURS).filter(k => all.some(x => x.w.kind === k)),
-key = "wos" + r;
-let body, marks, y, text;
-if (many) {
-const most = Math.max(10, ...C.map(L => L.length)),
-gap = Math.min(12, (h - 12) / most),
-long = Math.max(60, ...all.map(x => Math.min(100, x.w.min))),
-room = Math.min(slot - 6, 44);
-y = v => h - 4 - (v - 0.5) * gap;
-marks = [10, 20, 30].filter(v => v <= most);
-text = String;
-body = C.map((L, i) => {
-const x = P.xs[i] * w;
+const w = pageGraphWidth() - 34,
+h = 280,
+key = "wos" + r,
+frame = (K, words, lines, L) => {
+const step = [15, 30, 60, 120, 180, 300, 600, 1200].find(v => K.most / v <= 4.2) || 2400,
+marks = [1, 2, 3, 4].map(k => k * step).filter(v => v < K.most * 0.99);
 return (
-'<g data-i="' +
-keep.indexOf(i) +
-'">' +
-L.map((q, k) => {
-const half = (Math.max(0.3, Math.min(1, q.w.min / long)) * room) / 2;
-return (
-'<path d="M' +
-twoDigits(x - half) +
-" " +
-twoDigits(y(k + 1)) +
-"h" +
-twoDigits(half * 2) +
-'" stroke="' +
-kindColour(q.w.kind) +
-'" stroke-width="' +
-twoDigits(Math.min(4.5, gap * 0.42)) +
-'" stroke-linecap="round"/>'
+'<div class="h-plot">' +
+glideBox(key, graphSvg(w, h, hairlines(w, h, lines, marks.map(K.y)) + K.svg)) +
+'<div class="h-side">' +
+marks.map(v => '<span style="top:' + twoDigits(K.y(v)) + 'px">' + (v % 60 ? v + "m" : v / 60 + "h") + "</span>").join("") +
+"</div>" +
+axisWords(words) +
+"</div>" +
+kindWords(L)
 );
-}).join("") +
-"</g>"
-);
-}).join("");
-} else {
-const near = v => (v <= 90 ? v : 90 + (v - 90) * 0.4),
-most = near(Math.max(60, ...C.map(time))) * 1.06,
-wide = Math.min(slot * 0.9, 34);
-y = v => h - (near(v) / most) * h;
-marks = [30, 60, 90, 180, 300].filter(v => near(v) < most);
-text = v => (v % 60 ? v + "m" : v / 60 + "h");
-body = C.map((L, i) => {
-let from = 0;
-return (
-'<g data-i="' +
-keep.indexOf(i) +
-'">' +
-L.map(q => {
-const g = workoutWave(q.w, P.xs[i] * w - wide / 2, y(from), y(from) - y(from + q.w.min), wide, {
-step: r === "W" ? 4.4 : 4,
-thick: r === "W" ? 2.75 : 2.25,
-col: kindColour(q.w.kind),
-most: mostHeart(q.d),
-});
-from += q.w.min + 4;
-return g;
-}).join("") +
-"</g>"
-);
-}).join("");
-}
+};
+if (r === "W" || r === "M") {
+const P = rangePieces(r),
+ds = P.g.flat(),
+all = workoutsIn(ds),
+K = climbOf(ds, w, h, "hw" + key, 20);
 healthGlides[key] = {
-xs: keep.map(i => P.xs[i]),
-head: j => {
-const L = C[keep[j]],
-name = pieceName(P.g[keep[j]], many ? "months" : r);
-return many
-? headOf(name, L.length, L.length === 1 ? "workout" : "workouts", ["Time", hoursMinutesHtml(time(L))])
-: headOf(name, hoursMinutesHtml(time(L)), "", [
+xs: ds.filter(d => d <= TODAY).map((_, i) => (i + 0.5) / ds.length),
+head: i => {
+const L = workoutsOn(ds[i]);
+return L.length
+? headOf(dayName(ds[i]), hoursMinutesHtml(timeOf(L)), "", [
 hourClock(L[0].w.at / 60).join(" "),
 '<span style="color:' + kindColour(L[0].w.kind) + '">' + L[0].w.kind + "</span>",
-]);
+])
+: headOf(dayName(ds[i]), "Rest day", "");
 },
 };
 return {
-label: "Workouts",
-value: String(all.length),
-side: ["Time", hoursMinutesHtml(time(all))],
-html: !all.length
-? ""
-: '<div class="h-plot">' +
-glideBox(key, graphSvg(w, h, hairlines(w, h, P.lines, marks.map(y)) + body)) +
-'<div class="h-side">' +
-marks.map(v => '<span style="top:' + twoDigits(y(v)) + 'px">' + text(v) + "</span>").join("") +
-"</div>" +
-axisWords(P.words) +
-"</div>" +
-'<div class="h-sides h-kinds">' +
-kinds.map(k => '<span style="color:' + kindColour(k) + '">' + k + "</span>").join("") +
-"</div>",
-below:
-r === "W"
-? '<div class="n4-list h-rows">' + all.map(workoutRow).join("") + "</div>"
-: pieceRows("wos", r, ds => {
-const L = workoutsIn(ds);
-return L.length ? L.length + "<q>in</q>" + hoursMinutesHtml(time(L)) : "";
-}),
+label: workoutCount(all),
+value: hoursMinutesHtml(K.sum),
+side: K.usual ? [USUAL_DOTS + (r === "W" ? "Usual week" : "Usual month"), hoursMinutesHtml(K.usual)] : null,
+html: frame(K, P.words, P.lines, all),
+below: r === "W" ? (all.length ? '<div class="n4-list h-rows">' + all.map(workoutRow).join("") + "</div>" : "") : workoutRows(r),
+};
+}
+const Q = monthPieces(r === "Y" ? 12 : 6),
+G = Q.g,
+all = workoutsIn(G.flat()),
+full = G.filter(q => q.length === daysOfMonth(q[0]).length && workoutsIn(q).length),
+K = monthHills(G, w, h, "hw" + key);
+healthGlides[key] = {
+xs: Q.xs,
+head: i => {
+const L = workoutsIn(G[i]);
+return headOf(pieceName(G[i], "months"), hoursMinutesHtml(timeOf(L)), "", ["Workouts", L.length]);
+},
+};
+return {
+label: workoutCount(all),
+value: hoursMinutesHtml(timeOf(all)),
+side: full.length ? ["Usual month", hoursMinutesHtml(meanOf(full.map(q => timeOf(workoutsIn(q)))))] : null,
+html: all.length ? frame(K, Q.words, [], all) : "",
+below: workoutRows(r),
 };
 },
 });
-const BAND_GIVES = [
-["ready", "Recovery", "own"],
-["strain", "Strain", "own"],
-["sscore", "Sleep score", "in"],
-["check", "Your night against your usual", "own"],
-["learn", "Learning your normal", "own"],
-["energy", "Energy", "in"],
-["stress", "Stress", "in"],
-["levels", "Stress: Rest, Low, Medium, High", "own"],
-["sleep", "Time asleep", "in"],
-["stages", "Deep, light, dream, awake", "in"],
-["chart", "Stages through the night", "ask"],
-["need", "Sleep need", "in"],
-["debt", "Too little sleep", "own"],
-["bed", "To bed and up", "in"],
-["nap", "Naps", "in"],
-["rhythm", "Same hours every night", "own"],
-["eff", "Time in bed you slept", "own"],
-["wakes", "Times you woke up", "own"],
-["hrv", "HRV", "in"],
-["normal", "HRV against your usual", "in"],
-["rest", "Resting heart rate", "in"],
-["heart", "Heart rate all day", "in"],
-["top", "Highest and lowest heart", "in"],
-["zones", "Time in heart zones", "in"],
-["limits", "Where each zone starts", "in"],
-["alerts", "Alerts for a high or low heart", "in"],
-["breath", "Breathing rate", "in"],
-["breaks", "Changes in your breathing", "in"],
-["ox", "Blood oxygen", "in"],
-["temp", "Skin temperature", "in"],
-["steps", "Steps", "in"],
-["km", "Distance", "in"],
-["kcal", "Calories", "in"],
-["still", "Sitting still, from your steps", "own"],
-["load", "Training balance", "own"],
-["zmin", "Hard minutes", "in"],
-["vo2", "Fitness (VO2 max)", "in"],
-["fitage", "Fitness age", "in"],
-["wos", "Workouts", "in"],
-["effect", "What a workout did for you", "in"],
-["recover", "Hours of rest you need", "in"],
-["route", "Map of a run", "in"],
-["reps", "Reps the band counted", "in"],
-["swim", "Swim lengths", "ask"],
-["floors", "Floors", "no"],
-["weight", "Weight", "in"],
-["water", "Water", "in"],
-["food", "Food", "in"],
-["profile", "Age, height, top heart rate", "in"],
+const workoutSum = ds => {
+const L = workoutsIn(ds);
+return L.length ? hoursMinutesHtml(timeOf(L)) : "";
+};
+const workoutCount = L => L.length + (L.length === 1 ? " workout" : " workouts");
+const workoutRows = r => pieceRows("wos", r, workoutSum, ds => workoutCount(workoutsIn(ds))).replace("h-rows", "h-rows h-under");
+const HEALTH_FIXED = ["rings"];
+const HEALTH_NAMES = {
+sleep: "Sleep",
+heart: "Heart rate",
+steps: "Steps",
+bed: "Bedtimes",
+nap: "Naps",
+energy: "Energy",
+hrv: "HRV",
+kcal: "Calories",
+stress: "Stress",
+load: "Training balance",
+ox: "Blood oxygen",
+zones: "Heart zones",
+rest: "Resting heart",
+still: "Time sitting",
+vo2: "Fitness",
+breath: "Breathing",
+wos: "Workouts",
+skin: "Skin temperature",
+};
+const healthSaved = () => {
+const h = homeSettings().health,
+known = L => (Array.isArray(L) ? L.filter((x, i) => HEALTH_NAMES[x] && L.indexOf(x) === i) : []);
+return { ids: known(h.ids), off: known(h.off) };
+};
+function healthOrder() {
+const s = healthSaved(),
+all = HEALTH_CARDS.map(c => c[0]).filter(id => HEALTH_NAMES[id]);
+if (!s.ids.length && !s.off.length) return all;
+const out = s.ids.filter(id => !s.off.includes(id));
+all.forEach((id, i) => {
+if (out.includes(id) || s.off.includes(id)) return;
+const before = all
+.slice(0, i)
+.reverse()
+.find(x => out.includes(x));
+out.splice(before ? out.indexOf(before) + 1 : 0, 0, id);
+});
+return out;
+}
+const healthHidden = () => {
+const on = healthOrder();
+return Object.keys(HEALTH_NAMES).filter(id => !on.includes(id));
+};
+function saveHealthOrder(ids) {
+const on = ids.filter(id => HEALTH_NAMES[id]);
+saveHomeSettings({ health: { ids: on, off: Object.keys(HEALTH_NAMES).filter(id => !on.includes(id)) } });
+}
+let copyCount = 0;
+function cardCopy(html) {
+const names = new Set(),
+more = "c" + (++copyCount % 97);
+return asPicture(
+html
+.replace(/url\((&quot;|")?#([\w-]+)(&quot;|")?\)/g, (_, a, id) => (names.add(id), "url(#" + id + more + ")"))
+.replace(/ id="([\w-]+)"/g, (t, id) => (names.has(id) ? ' id="' + id + more + '"' : t))
+);
+}
+const healthCardHtml = id => {
+const d = newestBandDay(),
+c = HEALTH_CARDS.find(x => x[0] === id);
+return c && bandDay(d) ? c[1](d) : "";
+};
+const healthCardOn = id => $('#main .h-tab > [data-hp="' + id + '"]');
+const HEALTH_BOARD = {
+tab: "levels",
+grid: "#main .h-tab",
+held: "#main .h-tab > [data-hp]",
+pull: 21, // the page is long, so it rolls quicker than Home while he carries a card
+idOf: el => el.dataset.hp,
+width: grid => grid.firstElementChild.offsetWidth,
+ids: () => ["rings"].concat(healthOrder().filter(id => healthCardOn(id) && healthCardOn(id).offsetHeight)),
+fixed: id => HEALTH_FIXED.includes(id),
+last: () => false,
+wide: () => true,
+name: id => HEALTH_NAMES[id] || "Card",
+pack(ids, W) {
+const out = {};
+let y = 0;
+ids.forEach(id => {
+const h = (HEALTH_BOARD.high[id] = (healthCardOn(id) || {}).offsetHeight || HEALTH_BOARD.high[id] || 200);
+out[id] = { x: 0, y, w: W, h };
+y += h + 10; // the gap of .h-tab
+});
+out.H = Math.max(0, y - 10);
+return out;
+},
+high: {},
+pictures(need) {
+const out = {};
+need.forEach(id => {
+const on = healthCardOn(id);
+out[id] = '<div class="still h-pic">' + cardCopy(on ? on.innerHTML : healthCardHtml(id)) + "</div>";
+if (!on) {
+const t = document.createElement("div");
+t.className = "n4 h-measure";
+t.style.width = editing.W + "px";
+t.innerHTML = out[id];
+document.body.appendChild(t);
+HEALTH_BOARD.high[id] = t.offsetHeight;
+t.remove();
+}
+});
+return out;
+},
+save: ids => {
+const seen = ids.filter(id => HEALTH_NAMES[id]),
+away = healthOrder().filter(id => !seen.includes(id) && !(editing && editing.gone.includes(id)) && !healthCardOn(id));
+saveHealthOrder(seen.concat(away));
+},
+hide: () => ({}),
+add: () => openHealthCards(),
+tap: null,
+menu: [
+["e6hm", "Move cards"],
+["e6hr", "Hide", 1],
+],
+ready: () => {},
+placed(o) {
+if (!editing.eye)
+editing.eye = new IntersectionObserver(L => L.forEach(e => e.target.classList.toggle("far", !e.isIntersecting)), {
+root: editing.s,
+rootMargin: "500px 0px",
+});
+editing.eye.observe(o);
+},
+};
+ACT.healthEdit = () => openEditMode(HEALTH_BOARD);
+ACT.e6hm = () => {
+if (!holdMenu) return;
+haptic();
+closeHoldMenu(() => openEditMode(HEALTH_BOARD), true);
+};
+function hideHealthCard(id) {
+const box = $("#main .h-tab"),
+at = () => {
+const o = {};
+$$("[data-hp]", box).forEach(e => (o[e.dataset.hp] = e.getBoundingClientRect().top));
+return o;
+},
+was = at();
+saveHealthOrder(healthOrder().filter(x => x !== id));
+const el = healthCardOn(id);
+if (el) el.remove();
+delete healthShown[id];
+if (wantsNoMotion()) return;
+const now = at();
+$$("[data-hp]", box).forEach(e => {
+const dy = was[e.dataset.hp] - now[e.dataset.hp];
+if (Math.abs(dy) > 1 && e.getBoundingClientRect().top < innerHeight + 60)
+e.animate([{ transform: "translateY(" + dy + "px)" }, { transform: "none" }], { duration: 420, easing: "cubic-bezier(.32,.72,0,1)" });
+});
+}
+function openHealthCards() {
+const L = healthHidden().filter(id => healthCardHtml(id));
+openPickSheet(
+"Add a card",
+"",
+L.length
+? '<div class="h-adds">' +
+L.map(
+id =>
+'<button class="n4-card" data-a="healthAdd" data-id="' +
+id +
+'"><div class="h-mini"><div class="still">' +
+cardCopy(healthCardHtml(id)) +
+"</div></div><b>" +
+HEALTH_NAMES[id] +
+"</b><i>" +
+EDIT_ICONS.add +
+"</i></button>"
+).join("") +
+"</div>"
+: '<p class="h-allon">All your cards are on Summary</p>'
+);
+}
+ACT.healthAdd = el => {
+const id = el.dataset.id;
+if (!editing || editing.ids.includes(id)) return;
+haptic();
+closeSheet();
+editing.ids.push(id);
+editing.gone = editing.gone.filter(x => x !== id);
+fillEditGrid();
+saveEditOrder();
+const p = editing.L[id];
+setTimeout(() => {
+if (editing) editing.s.scrollTo({ top: editing.g.offsetTop + p.y - innerHeight * 0.3, behavior: wantsNoMotion() ? "auto" : "smooth" });
+}, 120);
+};
+const GLANCE_TABS = ["Today", "Yesterday", "Last week"];
+const GLANCE_SIDE = 78, // the room on the left for the names and the numbers
+GLANCE_EDGE = 17; // and on the right, so the last hour stands right under its own line
+const STAGE_WORD = { deep: "Deep", light: "Light", rem: "Dream", awake: "Awake" };
+const glanceDays = t => (t === 2 ? daysBefore(TODAY, 7) : [shiftDay(TODAY, -t)]);
+const SLEEP_DEEP = { awake: 0, rem: 0.36, light: 0.68, deep: 1 };
+const SLEEP_LIGHT = [
+[0, "#ffdf7a"],
+[0.12, "#ffdf7a"],
+[0.36, "#52d3f5"],
+[0.68, "#4f8dff"],
+[1, "#8a5cff"],
 ];
-const GIVES_LOOK = { in: "#41dca0", own: "#6f9dff", ask: "#ffd35c", no: "#6b7080" };
-PAGE_VIEWS.n4b_band = () => {
-const of = w => BAND_GIVES.filter(x => x[2] === w),
-group = (title, w) =>
-of(w).length
-? '<div class="h-gives"><b style="color:' +
-GIVES_LOOK[w] +
-'">' +
-title +
-"</b><p>" +
-of(w)
-.map(x => "<span>" + x[1] + "</span>")
+function sleepDepth(r, m, next) {
+const n = r && r.night,
+at = (q, t) => {
+if (!q || q.bed == null || t < 0 || t > (q.up - q.bed) * 60) return null;
+const s = q.seg && q.seg.filter(z => z[1] <= t).pop();
+return q.seg ? (s ? SLEEP_DEEP[s[0]] : 0.1) : SLEEP_DEEP.light;
+};
+let v = n && n.bed != null ? at(n, m - (n.bed - 24) * 60) : null;
+if (v == null && n && n.nap && n.napAt != null && m >= n.napAt * 60 && m <= n.napAt * 60 + n.nap) v = 0.62;
+if (v == null && next && next.bed != null) v = at(next, m - next.bed * 60);
+return v || 0;
+}
+const softened = (V, wide) => {
+const n = Math.ceil(wide * 3);
+return V.map((_, i) => {
+let sum = 0,
+all = 0;
+for (let j = -n; j <= n; j++) {
+const g = Math.exp((-j * j) / (2 * wide * wide));
+sum += V[between(i + j, 0, V.length - 1)] * g;
+all += g;
+}
+return sum / all;
+});
+};
+const STRIP_HIGH = 82,
+STRIP_ROOM = 34;
+const GLANCE_STRIPS = [
+{
+name: "Sleep",
+colour: "#8f9bff",
+draw({ R, X, one, live, now, w, key, next }) {
+const h = STRIP_HIGH,
+y = deep => 1 + deep * (h - 2),
+end = X(R.length - 1, live ? now : 1440),
+stops = SLEEP_LIGHT.map(q => [y(q[0]), q[1]]),
+value = hoursMinutesHtml(meanOf(R.filter(r => r && r.night && r.night.asleep != null).map(r => r.night.asleep)));
+let svg = "<defs>" + upDownColour(key, h, stops);
+if (!R.some(r => r && r.night && r.night.bed != null)) return { value: "", svg: "", at: () => "" };
+if (one) {
+const last = live ? now : 1440,
+D = [...Array(Math.floor(last / 6) + 1)].map((_, i) => sleepDepth(R[0], i * 6, next)),
+S = softened(D, 2.1),
+deepest = Math.max(0.2, ...S),
+P = S.map((v, i) => [X(0, i * 6), y(v / deepest)]).filter((_, i) => i % 2 === 0 || i === D.length - 1);
+P[P.length - 1][0] = end;
+svg +=
+upDownColour(key + "f", h, [
+[1, SLEEP_LIGHT[0][1], 0],
+[h * 0.3, "#52d3f5", 0.1],
+[h, "#8a5cff", 0.42],
+]) +
+'</defs><path d="' +
+smoothRun(P) +
+"L" +
+twoDigits(end) +
+" " +
+y(0) +
+"L" +
+twoDigits(P[0][0]) +
+" " +
+y(0) +
+'Z" fill="url(#' +
+key +
+'f)"/>' +
+strokePath(smoothRun(P), "url(#" + key + ")");
+} else {
+const L = ["", ""],
+share = n => (n.asleep || (n.up - n.bed) * 60) / Math.max(...R.map(r => (r && r.night && r.night.asleep) || 1));
+R.forEach((r, i) => {
+const n = r && r.night;
+if (!n || n.bed == null) return;
+const ray = (x, deep, k) => (L[k % 2] += "M" + twoDigits(x) + " " + y(0) + "V" + twoDigits(y(deep))),
+hang = (a, b, deep) => {
+const count = Math.max(1, Math.round((b - a) / 1.9)),
+gap = (b - a) / count;
+for (let k = 0; k < count; k++) {
+const f = count > 1 ? k / (count - 1) : 0.5;
+ray(a + (k + 0.5) * gap, deep * (0.8 + 0.2 * Math.sin(Math.PI * f)) * (k % 2 ? 0.94 : 1), k);
+}
+};
+hang(Math.max(0.8, X(i, (n.bed - 24) * 60)), X(i, (n.up - 24) * 60), between(Math.pow(share(n), 1.5), 0.2, 1));
+if (n.nap && n.napAt != null) hang(X(i, n.napAt * 60) - 1, X(i, n.napAt * 60 + n.nap) + 1, 0.12 + 0.3 * Math.min(1, n.nap / 60));
+});
+svg +=
+'</defs><path d="M0 ' +
+y(0) +
+"H" +
+twoDigits(end) +
+'" stroke="' +
+SLEEP_LIGHT[0][1] +
+'" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>' +
+L.map(
+(d, k) =>
+'<path d="' + d + '" stroke="url(#' + key + ')" stroke-width="1.5" stroke-linecap="round" opacity="' + (k ? 0.5 : 1) + '"/>'
+).join("");
+}
+return {
+value,
+svg,
+at(i, m) {
+const n = R[i] && R[i].night,
+stage = (q, t) => {
+const s = q.seg && q.seg.filter(z => z[1] <= t).pop();
+return s ? STAGE_WORD[s[0]] : "In bed";
+};
+if (!n || n.bed == null) return "";
+const t = m - (n.bed - 24) * 60;
+if (t >= 0 && m <= (n.up - 24) * 60) return stage(n, t);
+if (n.nap && n.napAt != null && m >= n.napAt * 60 && m <= n.napAt * 60 + n.nap) return "Nap";
+const e = one ? next : R[i + 1] && R[i + 1].night;
+return e && e.bed != null && m >= e.bed * 60 ? stage(e, m - e.bed * 60) : "Up";
+},
+};
+},
+},
+{
+name: "Heart",
+colour: "#ff5f68",
+draw({ R, X, one, live, w, key }) {
+const h = STRIP_HIGH,
+all = R.flatMap(r => (r ? r.day.heart : [])),
+n = one ? 3 : 18, // points of five minutes that become one
+runs = glanceRuns(R, r => r.day.heart).map(q => ({
+q,
+V: calmed(
+inPieces(q.V, n).map(p => p[0]),
+1
+),
+})),
+a = Math.min(...runs.flatMap(z => z.V)),
+b = Math.max(a + 30, ...runs.flatMap(z => z.V)),
+y = v => h - 1 - ((v - a) / (b - a)) * (h - 2),
+L = runs.map(({ q, V }) => {
+const P = V.map((v, i) => [Math.min(w, X(q.i, Math.min((i + 0.5) * n, q.V.length) * 5)), y(v)]);
+P[0][0] = X(q.i, 0);
+return P;
+}),
+stops = beatStops(y);
+if (!L.length) return { value: "", svg: "", at: () => "" };
+return {
+value: Math.round(live ? all[all.length - 1] : meanOf(all)) + smallUnit("bpm"),
+svg:
+"<defs>" +
+upDownColour(key, h, stops) +
+lightUnder(key + "f", h, stops, Math.min(...L.flat().map(p => p[1])), 0.3) +
+"</defs>" +
+L.map(P => '<path d="' + areaUnder(P, h) + '" fill="url(#' + key + 'f)"/>' + strokePath(smoothLine(P), "url(#" + key + ")")).join(
+""
+),
+at(i, m) {
+const H = R[i] ? R[i].day.heart : [];
+return H.length ? H[Math.min(H.length - 1, Math.floor(m / 5))] + smallUnit("bpm") : "";
+},
+};
+},
+},
+{
+name: "Steps",
+colour: "#5fe08a",
+draw({ R, X, one, key }) {
+const h = STRIP_HIGH,
+n = one ? 1 : 8, // quarter hours in one line
+L = R.flatMap((r, i) => (r ? inPieces(r.day.quarters, n).map((q, k) => [X(i, (k + 0.5) * n * 15), q[0] * n]) : [])),
+top = Math.max(300, ...L.map(p => p[1]));
+return {
+value: settingNumber(Math.round(meanOf(R.filter(Boolean).map(r => r.day.steps)))),
+svg:
+"<defs>" +
+upDownColour(key, h, [
+[0, STEP_HIGH],
+[h * 0.5, "#4fe07a"],
+[h, STEP_LOW],
+]) +
+'</defs><path d="' +
+L.filter(p => p[1])
+.map(p => "M" + twoDigits(p[0]) + " " + (h - 1) + "V" + twoDigits(Math.min(h - 2, h - 1 - (p[1] / top) * (h - 2))))
 .join("") +
-"</p></div>"
-: "";
-return wrapHomePage(
-"n4b_band",
+'" stroke="url(#' +
+key +
+')" stroke-width="2" stroke-linecap="round"/>',
+at: (i, m) =>
+R[i]
+? settingNumber(
+R[i].day.quarters.slice(0, Math.floor(m / 15) + 1).reduce((a, b) => a + b, 0) // how many he had by then
+)
+: "",
+};
+},
+},
+{
+name: "Energy",
+colour: "#ffd83a",
+draw({ R, X, one, live, now, key }) {
+const mid = STRIP_HIGH / 2,
+all = R.flatMap(r => (r ? r.day.energy : [])),
+n = one ? 1 : 4,
+widest = { v: 1 },
+half = v => 1.5 + (v / widest.v) * (mid - 2.5),
+L = glanceRuns(R, r => r.day.energy).map(q => {
+const V = calmed(
+inPieces(q.V, n).map(p => p[0]),
+one ? 2 : 1
+),
+end = X(q.i, live ? now : q.V.length * 30),
+P = V.map((v, i) => [X(q.i, (i + 0.5) * n * 30), v]).filter(p => p[0] < end - 1);
+return [[X(q.i, 0), V[0]]].concat(P, [[end, V[V.length - 1]]]);
+});
+if (!L.length) return { value: "", svg: "", at: () => "" };
+widest.v = Math.max(20, ...L.flat().map(p => p[1]));
+return {
+value: Math.round(live ? all[all.length - 1] : meanOf(all)),
+svg: L.map((P, k) => {
+const id = key + "e" + k,
+x0 = P[0][0],
+long = P[P.length - 1][0] - x0 || 1,
+edge = f => P.map(p => [p[0], mid + f * half(p[1])]),
+line = (f, more) => strokePath(smoothLine(edge(f)), "url(#" + id + ")", more);
+return (
+'<linearGradient id="' +
+id +
+'" gradientUnits="userSpaceOnUse" x1="' +
+twoDigits(x0) +
+'" y1="0" x2="' +
+twoDigits(x0 + long) +
+'" y2="0">' +
+P.filter((_, i) => i % 3 === 0 || i === P.length - 1)
+.map(p => '<stop offset="' + twoDigits(((p[0] - x0) / long) * 100) + '%" stop-color="' + energyColour(p[1]) + '"/>')
+.join("") +
+'</linearGradient><path d="' +
+areaBetween(edge(-1), edge(1)) +
+'" fill="url(#' +
+id +
+')" opacity=".2"/>' +
+[-0.5, 0, 0.5].map(f => line(f, 'opacity=".45" style="stroke-width:1"')).join("") +
+line(-1, 'style="stroke-width:1.75"') +
+line(1, 'style="stroke-width:1.75"')
+);
+}).join(""),
+at(i, m) {
+const E = R[i] ? R[i].day.energy : [];
+return E.length ? E[Math.min(E.length - 1, Math.floor(m / 30))] : "";
+},
+};
+},
+},
+{
+name: "Stress",
+colour: "#a98bff",
+draw({ R, X, one, key }) {
+const h = STRIP_HIGH,
+n = one ? 1 : 6, // half hours in one ray
+T = glanceRuns(R, r => r.day.stress).map(q => {
+const V = inPieces(q.V, n).map((_, i) => meanOf(q.V.slice(i * n, i * n + n).filter(Boolean)) || 0),
+wide = X(q.i, one ? 1440 : V.length * n * 30) - X(q.i, 0);
+return { q, wide, P: stressPoints(V, wide, one ? 48 : V.length) };
+}),
+most = Math.max(0.1, ...T.flatMap(t => t.P.map(p => p[1]))),
+rays = T.map(({ q, wide, P }, k) =>
+P.length
+? '<g transform="translate(' +
+twoDigits(X(q.i, 0)) +
+' 0)">' +
+auroraRays(
+P.map(p => [p[0], p[1] / most]),
+wide,
+h,
+key + "r" + k,
+true
+) +
+"</g>"
+: ""
+).join("");
+return {
+value: Math.round(meanOf(R.filter(r => r && r.day.stressAvg).map(r => r.day.stressAvg))) || "",
+svg: rays,
+at(i, m) {
+const S = R[i] ? R[i].day.stress : [];
+return S.length ? S[Math.min(S.length - 1, Math.floor(m / 30))] || "Moving" : "";
+},
+};
+},
+},
+];
+const glanceRuns = (R, of) => {
+const out = [];
+R.forEach((r, i) => {
+const V = r ? of(r) : [];
+if (!V.length) return;
+if (i && R[i - 1] && of(R[i - 1]).length && out.length) out[out.length - 1].V = out[out.length - 1].V.concat(V);
+else out.push({ i, V });
+});
+return out;
+};
+function glancePicture(t) {
+const ds = glanceDays(t),
+N = ds.length,
+R = ds.map(d => bandDay(d)),
+one = N === 1,
+live = t === 0,
+w = healthWidth() - 32 - GLANCE_SIDE - GLANCE_EDGE,
+now = live ? dayPart(TODAY) * 1440 : 1440,
+X = (i, m) => ((i * 1440 + m) / (N * 1440)) * w,
+key = "hgl" + t,
+after = !live && one && bandDay(shiftDay(ds[0], 1)),
+words = one ? DAY_WORDS : ds.map((d, i) => [(i + 0.5) / N, DAYS_SHORT[dateOf(d).getDay()]]);
+if (!R.some(Boolean)) return '<div class="h-nothing">No numbers yet</div>';
+const S = GLANCE_STRIPS.map((s, i) =>
+Object.assign(
+{ s, y: STRIP_ROOM / 2 + i * (STRIP_HIGH + STRIP_ROOM) },
+s.draw({ R, X, one, live, now, w, key: key + i, next: after && after.night })
+)
+),
+H = GLANCE_STRIPS.length * (STRIP_HIGH + STRIP_ROOM);
+const n = one ? 96 : N * 24, // where a finger can stand: every quarter of an hour, or every hour of the week
+whole = GLANCE_SIDE + w + GLANCE_EDGE;
+healthGlides.glance = {
+xs: [...Array(live ? Math.ceil((now / 1440) * n) : n)].map((_, i) => (GLANCE_SIDE + ((i + 0.5) / n) * w) / whole),
+live(i, box) {
+const day = one || i == null ? 0 : Math.floor(i / 24),
+m = i == null ? 0 : one ? i * 15 : (i % 24) * 60;
+$$(".h-reads b", box).forEach((e, k) => (e.innerHTML = i == null ? S[k].value : S[k].at(day, m + (one ? 7 : 30))));
+if (i == null) return;
+const e = $(".h-hour", box);
+e.textContent = (one ? "" : DAYS_SHORT[dateOf(ds[day]).getDay()] + " ") + minuteClock(m);
+e.style.transform =
+"translateX(" +
+twoDigits(between(GLANCE_SIDE + ((i + 0.5) / n) * w, GLANCE_SIDE + 30, GLANCE_SIDE + w - 34)) +
+"px) translateX(-50%)";
+},
+};
+return (
+'<p class="h-mean">' +
+["So far", "All day", "Daily average"][t] +
+"</p>" +
+glideBox(
+"glance",
+'<div class="h-reads">' +
+S.map(
+s =>
+'<div style="top:' +
+(s.y + STRIP_HIGH / 2 - 23) +
+'px"><span style="color:' +
+s.s.colour +
+'">' +
+s.s.name +
+"</span><b>" +
+s.value +
+"</b></div>"
+).join("") +
+'</div><div class="h-strips">' +
+graphSvg(
+w,
+H,
+'<path class="h-hair" d="' +
+(one ? DAY_LINES : [...Array(N + 1)].map((_, i) => i / N))
+.map(x => "M" + twoDigits(between(x * w, 0.25, w - 0.25)) + " 0V" + H)
+.join("") +
+'"/>' +
+S.map(s => '<g transform="translate(0 ' + s.y + ')">' + s.svg + "</g>").join("")
+) +
+'</div><em class="h-hour"></em>'
+) +
+'<div class="h-strips">' +
+axisWords(words) +
+"</div>"
+);
+}
+ACT.glanceDay = el => {
+const t = +el.dataset.i,
+seg = $("#page .n4-seg");
+if (!PAGE || PAGE.t === t || !seg) return;
+haptic();
+PAGE.t = t;
+$(".n4-th", seg).style.transform = "translateX(" + t * 100 + "%)";
+$$("button", seg).forEach((b, i) => {
+b.style.fontWeight = i === t ? "600" : "500";
+b.classList.toggle("on", i === t);
+});
+$("#page .h-glance").innerHTML = glancePicture(t);
+};
+const openGlance = () => openPage({ kind: "n4b_glance", t: bandDay(TODAY) ? 0 : 1 }); // before he is up, today has no numbers
+PAGE_VIEWS.n4b_glance = () =>
+wrapHomePage(
+"n4b_glance",
 pageShell(
-"Garmin CIRQA",
-"h-pg n4-glow h-band",
-'<div class="n4-hd"><div class="n4-hd2"><span>NitFit adds</span><b>' +
-of("own").length +
-"</b></div><span>The band sends</span><b>" +
-of("in").length +
-"</b></div>" +
-group("The band sends these", "in") +
-group("NitFit works these out", "own") +
-group("Not sure yet", "ask") +
-group("Not from this band", "no") +
-'<p class="h-note">Garmin gives you a personal key for your own numbers. It is only for you, and it has to be made new at least once a year.</p>' +
-(bandIsExample()
-? '<p class="h-note h-quiet">No band is linked yet, so Health shows sample numbers. They are never saved and never mixed with your workouts.</p>'
-: "") +
-'<div style="height:30px"></div>',
-'<span class="n4-sp"></span>'
+"At a glance",
+"h-pg n4-glow h-look",
+'<div class="n4-seg" style="grid-template-columns:repeat(3,1fr)"><i class="n4-th" style="width:calc((100% - 4px) / 3);transform:translateX(' +
+PAGE.t * 100 +
+'%)"></i>' +
+GLANCE_TABS.map(
+(q, i) =>
+'<button data-a="glanceDay" data-i="' +
+i +
+'"' +
+(i === PAGE.t ? ' class="on"' : "") +
+' style="font-weight:' +
+(i === PAGE.t ? 600 : 500) +
+'">' +
+q +
+"</button>"
+).join("") +
+'</div><div class="h-glance">' +
+glancePicture(PAGE.t) +
+"</div>"
 )
 );
-};
-ACT.bandPage = () => {
-haptic();
-openPage({ kind: "n4b_band" });
-};
-const bandRow = () =>
-'<button class="n4-card h-link" data-a="bandPage"><b>Garmin CIRQA</b><em>' +
-(bandIsExample() ? "Not linked" : "Linked") +
-"</em>" +
-ROW_ARROW +
+const HEALTH_MENU_BUTTON =
+'<button class="h-more" data-a="healthMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>';
+function menuRings(d) {
+const r = bandDay(d),
+s = r && readiness(d),
+V = r
+? [
+[sleepScore(r, d), "#7f86ff"],
+[s ? s.score : 0, "#2fd69a"],
+[strainOf(r), "#f6b93b"],
+]
+: [];
+return (
+'<svg class="h-mrings" viewBox="0 0 56 56" fill="none" stroke-width="4.6" stroke-linecap="round" aria-hidden="true">' +
+V.map((q, i) => {
+const R = 24.5 - i * 7,
+all = 2 * Math.PI * R;
+return (
+'<circle cx="28" cy="28" r="' +
+R +
+'" stroke="' +
+q[1] +
+'" opacity=".24"/><circle cx="28" cy="28" r="' +
+R +
+'" stroke="' +
+q[1] +
+'" stroke-dasharray="' +
+twoDigits((all * between(q[0], 1, 100)) / 100) +
+" " +
+twoDigits(all) +
+'" transform="rotate(-90 28 28)"/>'
+);
+}).join("") +
+"</svg>"
+);
+}
+const menuTile = (name, act, body, more) =>
+'<button class="n4-sgp h-tile" data-a="' +
+act +
+'"' +
+(more || "") +
+'><span class="h-tn">' +
+name +
+LINK_ARROW +
+"</span>" +
+body +
 "</button>";
+const viewTile = (name, v, body) => menuTile(name, "n4psGo", body, ' data-v="' + v + '"');
+const menuKept = {};
+const keptToday = (id, f) => {
+const key = TODAY + new Date().getHours();
+if (!menuKept[id] || menuKept[id].key !== key) menuKept[id] = { key, v: f() };
+return menuKept[id].v;
+};
+const readyMenu = () => setTimeout(nightsWithRecovery, 60);
+function miniGlance() {
+const d = newestBandDay(),
+w = healthWidth() - 64,
+now = d === TODAY ? dayPart(d) * 1440 : 1440;
+let y = 0,
+out = "";
+GLANCE_STRIPS.slice(0, 3).forEach((s, i) => {
+const o = s.draw({ R: [bandDay(d)], X: (_, m) => (m / now) * w, one: true, live: true, now, w, key: "hmg" + i, next: null });
+out +=
+'<g transform="translate(0 ' +
+twoDigits(y) +
+') scale(1 .42)">' +
+o.svg.replace(/stroke-width="2"/g, 'stroke-width="1.7" vector-effect="non-scaling-stroke"') +
+"</g>";
+y += STRIP_HIGH * 0.42 + 9;
+});
+return graphSvg(w, Math.ceil(y), out);
+}
+PROFILE_VIEWS.health = [
+"Health",
+() => {
+const d = newestBandDay();
+if (!bandDay(d)) return settingsGroup(opensFromProfile("Body details", "", "n4body"));
+const gone = healthHidden();
+return (
+'<div class="h-tiles">' +
+menuTile("At a glance", "menuGlance", miniGlance()) +
+viewTile(
+"Last 7 days",
+"healthWeek",
+'<span class="h-seven">' +
+weekUpTo(d)
+.map(x => "<span" + (x === TODAY ? ' class="on"' : "") + ">" + menuRings(x) + DAYS_SHORT[dateOf(x).getDay()] + "</span>")
+.join("") +
+"</span>"
+) +
+sleepTile() +
+"</div>" +
+settingsGroup(
+settingsRow("Cards on Summary", gone.length ? gone.length + " hidden" : "", "menuCards", {
+sub: gone.map(id => HEALTH_NAMES[id]).join(", "),
+}) +
+opensFromProfile("Body details", "", "n4body") +
+settingsRow("Share my day", "", "menuShare") +
+opensProfileView("Connect with your tracker", "", "healthTracker")
+)
+);
+},
+];
+ACT.menuShare = () => {
+const d = newestBandDay(),
+r = bandDay(d),
+s = readiness(d),
+t = [
+dayName(d) + " on NitFit",
+"Sleep " + sleepScore(r, d) + (s ? ", recovery " + s.score : "") + ", strain " + strainOf(r),
+plainMinutes(r.night.asleep) + " of sleep and " + settingNumber(r.day.steps) + " steps",
+].join("\n");
+if (navigator.share) navigator.share({ text: t }).catch(() => {});
+else if (navigator.clipboard)
+navigator.clipboard.writeText(t).then(
+() => toast("Copied to share"),
+() => toast(t)
+);
+};
+PROFILE_VIEWS.healthWeek = [
+"Last 7 days",
+() =>
+'<div class="n4-sgp">' +
+weekUpTo(newestBandDay())
+.reverse()
+.filter(d => bandDay(d))
+.map(d => {
+const r = bandDay(d),
+s = readiness(d);
+return (
+'<button class="n4-sr h-dayrow" data-a="menuDay" data-k="ready" data-d="' +
+d +
+'">' +
+menuRings(d) +
+'<span class="n4-st">' +
+dayName(d) +
+'<span class="h-trio"><span>Sleep <b>' +
+sleepScore(r, d) +
+"</b></span>" +
+(s ? "<span>Recovery <b>" + s.score + "</b></span>" : "") +
+"<span>Strain <b>" +
+strainOf(r) +
+"</b></span></span></span>" +
+LINK_ARROW +
+"</button>"
+);
+})
+.join("") +
+"</div>",
+];
+const nightsWithRecovery = () =>
+keptToday("nights", () =>
+daysBefore(shiftDay(TODAY, 1), 180)
+.map(d => [bandValue(d, r => r.night.asleep), (readiness(d) || {}).score])
+.filter(q => q[0] && q[1] != null)
+.sort((a, b) => a[0] - b[0])
+);
+const meanAt = (L, i) => Math.round(meanOf(L.map(q => q[i])));
+function hill(x, v, wide, h, colour, id) {
+const y = h - (v / 100) * h + 2,
+d = smoothRun([
+[x - wide, h],
+[x - wide * 0.55, h - (h - y) * 0.22],
+[x - wide * 0.22, y + (h - y) * 0.16],
+[x, y],
+[x + wide * 0.22, y + (h - y) * 0.16],
+[x + wide * 0.55, h - (h - y) * 0.22],
+[x + wide, h],
+]);
+return (
+"<defs>" +
+upDownColour(id, h, [
+[y, colour, 0.5],
+[h, colour, 0],
+]) +
+'</defs><path d="' +
+d +
+'Z" fill="url(#' +
+id +
+')"/><path d="' +
+d +
+'" fill="none" stroke="' +
+colour +
+'" stroke-width="2.2" stroke-linecap="round"/><text class="h-tm" x="' +
+twoDigits(x) +
+'" y="' +
+twoDigits(y - 10) +
+'">' +
+v +
+"</text>"
+);
+}
+function sleepTile() {
+const N = nightsWithRecovery(),
+q = Math.floor(N.length / 4);
+if (q < 3) return ""; // a few weeks of nights first
+const w = healthWidth() - 64,
+short = N.slice(0, q),
+long = N.slice(-q);
+return viewTile(
+"Recovery after sleep",
+"healthAfter",
+graphSvg(
+w,
+110,
+hill(w * 0.25, meanAt(short, 1), w * 0.24, 108, "#8a7cff", "hhs") + hill(w * 0.75, meanAt(long, 1), w * 0.24, 108, "#2fd69a", "hhl")
+) +
+'<span class="h-hills"><span style="color:#a79bff">Short nights<small>about ' +
+plainMinutes(meanAt(short, 0)) +
+'</small></span><span style="color:#2fd69a">Long nights<small>about ' +
+plainMinutes(meanAt(long, 0)) +
+"</small></span></span>"
+);
+}
+const SLEEP_GROUPS = [
+["Under 6 hours", 0, 360],
+["6 to 6½ hours", 360, 390],
+["6½ to 7 hours", 390, 420],
+["7 to 7½ hours", 420, 450],
+["7½ to 8 hours", 450, 480],
+["Over 8 hours", 480, 2000],
+];
+function nightThreads(N, w, h) {
+const n = N.length,
+x = i => ((i + 0.5) / n) * w,
+y = v => h - (v / 100) * h,
+P = [...Array(9)].map((_, k) => {
+const c = (k / 8) * (n - 1);
+let all = 0,
+sum = 0;
+N.forEach((q, i) => {
+const near = Math.exp((-(i - c) * (i - c)) / Math.max(12, n * 1.5));
+all += near;
+sum += near * q[1];
+});
+return [(k / 8) * w, y(sum / all)];
+});
+return graphSvg(
+w,
+h,
+'<defs><linearGradient id="hnt" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="' +
+w +
+'" y2="0"><stop offset="0" stop-color="#8f7dff"/><stop offset=".5" stop-color="#4fa9f0"/><stop offset="1" stop-color="#2fe0a0"/></linearGradient>' +
+upDownColour("hntf", h, [
+[h * 0.12, "#fff", 0.85],
+[h, "#fff", 0.05],
+]) +
+'<mask id="hntm"><rect width="' +
+w +
+'" height="' +
+h +
+'" fill="url(#hntf)"/></mask></defs><path d="' +
+N.map((q, i) => "M" + twoDigits(x(i)) + " " + h + "V" + twoDigits(y(q[1]))).join("") +
+'" fill="none" stroke="url(#hnt)" stroke-width="' +
+twoDigits(between((w / n) * 0.46, 0.8, 2)) +
+'" mask="url(#hntm)"/>' +
+strokePath(smoothLine(P), "#fff", 'style="stroke-width:2.2"')
+);
+}
+PROFILE_VIEWS.healthAfter = [
+"Recovery after sleep",
+() => {
+const N = nightsWithRecovery(),
+n = N.length,
+part = g => N.filter(q => q[0] >= g[1] && q[0] < g[2]),
+G = SLEEP_GROUPS.filter(g => part(g).length >= 8) // a few nights say nothing about their group yet
+.map(g => [g[0], meanAt(part(g), 1)])
+.sort((a, b) => b[1] - a[1]),
+low = G[G.length - 1],
+hours = [5, 5.5, 6, 6.5, 7, 7.5, 8, 8.5, 9]
+.map(q => [N.filter(x => x[0] < q * 60).length / n, Math.floor(q) + (q % 1 ? "\u00bd" : "") + "h"])
+.filter(x => x[0] > 0.04 && x[0] < 0.96)
+.reduce((L, x) => (L.length && x[0] - L[L.length - 1][0] < 0.1 ? L.slice(0, -1).concat([x]) : L.concat([x])), []);
+return (
+'<div class="h-after"><div class="n4-hd">' +
+(G.length ? headOf(G[0][0], String(G[0][1]), "", G.length > 1 && [low[0], low[1]]) : "") +
+'</div><div class="h-plot h-whole">' +
+nightThreads(N, pageGraphWidth(), 340) +
+axisWords(hours) +
+'</div><p class="n4-sgf">Your last ' +
+plural(n, "night") +
+", shortest to longest</p></div>"
+);
+},
+];
+const TRACKERS = ["Garmin CIRQA", "Fitbit Air", "WHOOP", "Oura", "Polar", "Amazfit", "Apple Watch"];
+const GUIDE = [
+["Plug in your band", "Use its own cable. The light flashes purple when it's ready to pair.", "It flashes purple"],
+["Pair it with your phone", "Keep the band close. Open the Garmin Connect app and follow the screen.", "It's paired"],
+[
+"Open your key page",
+"Sign in to Garmin Connect on the web.",
+"I'm signed in",
+["Open Garmin", "https://connect.garmin.com/app/settings/personalApiToken"],
+"NitFit can't use a key yet, so you can wait with this one.",
+],
+["Create a key", "Tap Create Key. Read Garmin's terms, then pick how long it lasts, up to a year.", "I have a key"],
+["Copy the key", "Garmin shows it only once. Keep it safe, like a password.", "I copied it"],
+["Connect to NitFit", "This last step isn't ready yet.", "Got it"],
+];
+PROFILE_VIEWS.healthTracker = [
+"Connect with your tracker",
+() =>
+settingsGroup(
+TRACKERS.map((t, i) =>
+i
+? '<div class="h-off">' + settingsRow(t, "Not available", null) + "</div>"
+: settingsRow(t, "Available", "n4psGo", { attr: ' data-v="healthGuide0"' })
+).join("")
+),
+];
+function bandLoop(k, w, h) {
+const n = 15,
+rx = Math.min(132, w * 0.38),
+ry = 46,
+all = GUIDE.length;
+let back = "",
+front = "",
+lit = "";
+for (let i = 0; i < n; i++) {
+const y = h / 2 + (i - (n - 1) / 2) * 4.6,
+half = up =>
+"M" +
+twoDigits(w / 2 - rx) +
+" " +
+twoDigits(y) +
+"A" +
+rx +
+" " +
+ry +
+" 0 0 " +
+up +
+" " +
+twoDigits(w / 2 + rx) +
+" " +
+twoDigits(y);
+back += half(1);
+front += half(0);
+lit +=
+'<path pathLength="1" stroke-dasharray="' +
+twoDigits(Math.max(0.03, k / all - i * 0.006)) +
+' 2" d="' +
+half(0) +
+"A" +
+rx +
+" " +
+ry +
+" 0 0 0 " +
+twoDigits(w / 2 - rx) +
+" " +
+twoDigits(y) +
+'"/>';
+}
+return graphSvg(
+w,
+h,
+'<defs><linearGradient id="hloop" gradientUnits="userSpaceOnUse" x1="' +
+twoDigits(w / 2 - rx) +
+'" x2="' +
+twoDigits(w / 2 + rx) +
+'" y1="0" y2="0"><stop offset="0" stop-color="#9a7bff"/><stop offset=".55" stop-color="#4fa9f0"/><stop offset="1" stop-color="#2fe0a0"/></linearGradient></defs><g fill="none" stroke-width="1.4" stroke-linecap="round" transform="rotate(-9 ' +
+w / 2 +
+" " +
+h / 2 +
+')"><path d="' +
+back +
+'" stroke="rgba(255,255,255,.09)"/><path d="' +
+front +
+'" stroke="rgba(255,255,255,.2)"/><g stroke="url(#hloop)">' +
+lit +
+"</g></g>"
+);
+}
+GUIDE.forEach((s, k) => {
+const last = k === GUIDE.length - 1;
+PROFILE_VIEWS["healthGuide" + k] = [
+"Garmin CIRQA",
+() =>
+'<div class="h-guide"><div class="h-bars">' +
+GUIDE.map((_, i) => "<i" + (i <= k ? ' class="on"' : "") + "></i>").join("") +
+"</div>" +
+bandLoop(k, pageGraphWidth(), 250) +
+"<h3>" +
+s[0] +
+"</h3><p>" +
+s[1] +
+"</p>" +
+(s[4] ? '<p class="h-wait">' + s[4] + "</p>" : "") +
+(s[3] ? '<a class="h-more2" href="' + s[3][1] + '" target="_blank" rel="noopener">' + s[3][0] + "</a>" : "") +
+'<button class="h-go" data-a="' +
+(last ? "guideDone" : "n4psGo") +
+'" data-v="healthGuide' +
+(k + 1) +
+'">' +
+s[2] +
+"</button></div>",
+];
+});
+ACT.guideDone = () => {
+haptic();
+profileViews = profileViews.filter(v => !/^healthGuide/.test(v));
+drawProfile(-1);
+};
+ACT.menuDay = el =>
+leaveProfile(() => {
+graphState("n4b_" + el.dataset.k).r = "D";
+openPage({ kind: "n4b_" + el.dataset.k, day: el.dataset.d });
+});
+const switchHealthCard = (id, on) => {
+const s = healthSaved();
+saveHomeSettings({ health: { ids: s.ids.length ? s.ids : healthOrder(), off: s.off.filter(x => x !== id).concat(on ? [] : id) } });
+};
+let cardsListed = null;
+ACT.menuCards = () => {
+cardsListed = null;
+ACT.n4psGo({ dataset: { v: "healthCards" } });
+};
+PROFILE_VIEWS.healthCards = [
+"Cards on Summary",
+() => {
+const on = healthOrder(),
+L = cardsListed || (cardsListed = { off: healthHidden(), on: on.slice() }),
+rows = ids =>
+ids
+.map(id =>
+settingsRow(HEALTH_NAMES[id], "", null, {
+sub: id === "nap" ? "Only on days with a nap" : "",
+right: toggleHtml(on.includes(id), "menuCard", id),
+})
+)
+.join("");
+return settingsGroup(rows(L.on), L.off.length ? "On Summary" : "") + (L.off.length ? settingsGroup(rows(L.off), "Hidden") : "");
+},
+];
+let menuDraws = 0;
+ACT.menuCard = el => {
+const id = el.dataset.k,
+on = !el.classList.contains("n4-on");
+haptic();
+el.classList.toggle("n4-on", on);
+switchHealthCard(id, on);
+clearTimeout(menuDraws);
+menuDraws = setTimeout(() => {
+if (PAGE || TAB !== "levels") return;
+const m = $("#main"),
+y = m.scrollTop;
+render();
+m.scrollTop = y;
+}, 320); // after the switch has moved
+};
+ACT.healthMenu = () => openProfile(["health"]);
+ACT.menuGlance = () => leaveProfile(openGlance);
 const healthRing = (id, v, name) =>
 '<a class="h-r h-r-' +
 id +
@@ -23372,9 +29242,11 @@ healthRing("strain", strainOf(r), "Strain") +
 "</div>"
 );
 };
-const healthCard = (id, title, value, unit, body) =>
+const SMALL_CARDS = ["bed", "kcal", "rest", "ox"];
+const healthCard = (id, title, value, unit, body, small) =>
 '<a class="n4-card h-card h-c-' +
 id +
+(small || SMALL_CARDS.includes(id) ? " h-small" : "") +
 '" data-a="healthOpen" data-k="' +
 id +
 '"><b class="n4-ct">' +
@@ -23390,11 +29262,11 @@ body +
 ACT.healthOpen = el => {
 const k = "n4b_" + el.dataset.k;
 if (!HOME_PAGES[k]) return;
+freshCard(el.closest && el.closest("[data-hp]")); // the card says what its page says, also after he comes back
 const st = graphState(k);
 st.r = "D"; // a page opens on its newest day
 st.pick = null;
-const last = el.dataset.k === "wos" && workoutsIn(daysBefore(shiftDay(TODAY, 1), 21))[0];
-openPage(last ? { kind: k, day: last.d } : { kind: k });
+openPage({ kind: k });
 };
 const HEALTH_CARDS = [
 ["rings", ringsCard],
@@ -23402,6 +29274,7 @@ const HEALTH_CARDS = [
 ["heart", heartCard],
 ["steps", stepsCard],
 ["bed", bedCard],
+["nap", napCard],
 ["energy", energyCard],
 ["hrv", hrvCard],
 ["kcal", kcalCard],
@@ -23415,12 +29288,22 @@ const HEALTH_CARDS = [
 ["breath", breathCard],
 ["wos", wosCard],
 ["skin", skinCard],
-["band", bandRow],
 ];
+const healthCardsNow = () => {
+const card = id => HEALTH_CARDS.find(c => c[0] === id);
+return [card("rings")].concat(healthOrder().map(card));
+};
+const SLOW_CARDS = ["rings", "ox", "vo2", "wos"];
+function readyHealth() {
+const id = SLOW_CARDS.shift(),
+d = newestBandDay();
+if (id && bandDay(d)) HEALTH_CARDS.find(c => c[0] === id)[1](d);
+return !!id;
+}
 let healthShown = {}; // what stands on the page, by name
 let yearReady = false;
 function readyTheYear(i) {
-if (i > 400) return;
+if (i > 400) return readyMenu();
 const busy = TAB !== "levels" || document.hidden || healthGlide || Date.now() - lastTouch < 400;
 if (!busy) for (let j = 0; j < 4; j++) bandDay(shiftDay(TODAY, -i - j));
 setTimeout(() => readyTheYear(busy ? i : i + 4), busy ? 500 : 24);
@@ -23434,24 +29317,29 @@ setTimeout(() => readyTheYear(28), 1200);
 healthShown = {};
 return wrapHomePage(
 "n4health",
-'<div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1></div><div class="n4-dpad h-tab">' +
+'<i class="h-sky-up"></i><div class="h-sky"></div><div class="n4-dhead"><h1 class="n4-lt">Summary</h1>' +
+HEALTH_MENU_BUTTON +
+'</div><div class="n4-dpad h-tab">' +
 (bandDay(d)
-? HEALTH_CARDS.map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>").join("")
+? healthCardsNow()
+.map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")
+.join("")
 : '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
 "</div>"
 );
 }
-function freshenHealth() {
-const box = TAB === "levels" && !PAGE && $("#main .h-tab");
-if (!box || document.hidden || openSheetName || healthGlide || Date.now() - lastTouch < 1500) return;
-const d = newestBandDay();
-HEALTH_CARDS.forEach(c => {
-const h = bandDay(d) ? c[1](d) : "",
-el = $('[data-hp="' + c[0] + '"]', box);
-if (!el || h === healthShown[c[0]]) return;
+function freshCard(el) {
+const d = newestBandDay(),
+c = el && HEALTH_CARDS.find(x => x[0] === el.dataset.hp),
+h = c && bandDay(d) ? c[1](d) : "";
+if (!c || h === healthShown[c[0]]) return;
 el.classList.add("still");
 el.innerHTML = healthShown[c[0]] = h;
-});
+}
+function freshenHealth() {
+const box = TAB === "levels" && !PAGE && $("#main .h-tab");
+if (!box || document.hidden || openSheetName || healthGlide || editing || holdMenu || Date.now() - lastTouch < 1500) return;
+$$("[data-hp]", box).forEach(freshCard);
 }
 let energyShown = null;
 function showEnergyOnTab() {

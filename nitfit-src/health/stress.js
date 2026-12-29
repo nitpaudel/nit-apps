@@ -6,8 +6,8 @@ const AURORA = h => [
   [h * 0.68, "#33d6c0"],
   [h, "#2ee58f"],
 ];
-// P: [x, how strong 0 to 1], from left to right. Thin rays close together; each is brighter at its foot
-function auroraRays(P, w, h, key) {
+// P: [x, how strong 0 to 1], from left to right. even: they stand on a straight line and the strongest is as high as h. Thin rays close together; each is brighter at its foot
+function auroraRays(P, w, h, key, even) {
   const x0 = P[0][0],
     x1 = P[P.length - 1][0],
     at = x => {
@@ -17,13 +17,13 @@ function auroraRays(P, w, h, key) {
         s = (1 - Math.cos(Math.PI * f)) / 2;
       return P[i - 1][1] + (P[i][1] - P[i - 1][1]) * s;
     },
-    foot = x => h - 7 - 4 * Math.sin(x / 31) - 2 * Math.sin(x / 13 + 1),
+    foot = x => (even ? h - 1 : h - 7 - 4 * Math.sin(x / 31) - 2 * Math.sin(x / 13 + 1)),
     layer = (part, more) => {
       let d = "";
       for (let x = x0 + 1.5, i = 0; x < x1; x += 3.5, i++) {
         const y = foot(x),
-          wave = 0.97 + 0.03 * Math.sin(i * 1.7);
-        d += "M" + twoDigits(x) + " " + twoDigits(y) + "V" + twoDigits(y - (8 + at(x) * (h - 22)) * wave * part);
+          wave = even ? 1 : 0.97 + 0.03 * Math.sin(i * 1.7);
+        d += "M" + twoDigits(x) + " " + twoDigits(y) + "V" + twoDigits(y - (8 + at(x) * (h - (even ? 10 : 22))) * wave * part);
       }
       return '<path d="' + d + '" stroke="url(#' + key + ')" stroke-width="2" stroke-linecap="round" opacity="' + more + '"/>';
     };
@@ -44,7 +44,7 @@ const stressCard = d => {
     V = D.stress;
   if (D.stressAvg == null) return "";
   const w = cardGraphWidth(),
-    h = 170,
+    h = CARD_PLOT.hours,
     P = V && stressPoints(V, w, 48);
   return healthCard(
     "stress",
@@ -54,7 +54,7 @@ const stressCard = d => {
     P && P.length ? '<div class="h-in">' + graphSvg(w, h, auroraRays(P, w, h, "hac")) + axisWords(DAY_WORDS) + "</div>" : ""
   );
 };
-// Garmin's own four words for stress, each with the numbers it stands for
+// The four words for stress, each with the numbers it stands for
 const STRESS_LEVELS = [
   ["Rest", "0 to 25", 25, "#2ee58f"],
   ["Low", "26 to 50", 50, "#33d6c0"],

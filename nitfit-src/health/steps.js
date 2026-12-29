@@ -33,7 +33,7 @@ const stepsCard = d => {
     "Steps",
     settingNumber(D.steps),
     "",
-    V ? '<div class="h-in">' + stepsLine(V, cardGraphWidth(), 196) + axisWords(DAY_WORDS) + "</div>" : ""
+    V ? '<div class="h-in">' + stepsLine(V, cardGraphWidth(), CARD_PLOT.hours) + axisWords(DAY_WORDS) + "</div>" : ""
   );
 };
 const stepsOf = r => r.day.steps;

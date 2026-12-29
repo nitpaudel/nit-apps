@@ -1,4 +1,6 @@
 // Skin temperature: a curtain of fine threads. It lifts and turns red where he was warmer than normal, sinks and turns blue where he was cooler.
+// A day goes from 12 AM to 12 PM. The band only measures it while he sleeps: the hours after waking up say Awake, and sleep before midnight is
+// not drawn, the page says how much that was.
 
 const tempOf = r => r.night.temp;
 const HEAT = [
@@ -8,12 +10,12 @@ const HEAT = [
   [0.45, [238, 82, 104]],
   [1, [255, 118, 88]],
 ];
-const heatText = v => (v > 0.04 ? "+" : "") + (Math.abs(v) < 0.05 ? "0.0" : v.toFixed(1));
-// P: [x, temperature]. Every night has one bright thread, the finer ones beside it lead over to the next night
+const heatText = v => (v >= 0.05 ? "+" : "") + (Math.abs(v) < 0.05 ? "0.0" : v.toFixed(1));
+// P: [x, temperature]. Every point has one bright thread, the finer ones beside it lead over to the next point
 function heatThreads(P, w, h) {
   const n = P.length,
     room = n > 1 ? (P[n - 1][0] - P[0][0]) / (n - 1) : 24,
-    k = Math.max(1, Math.round(room / 9)), // fine threads on each side of a night
+    k = Math.max(1, Math.round(room / 9)), // fine threads on each side of a point
     far = Math.max(0.3, ...P.map(p => Math.abs(p[1]))),
     at = q => {
       const i = between(Math.floor(q), 0, n - 1),
@@ -62,45 +64,66 @@ function heatThreads(P, w, h) {
   );
 }
 const HEAT_KEY = '<div class="h-heat"><span>Cooler</span><i></i><span>Warmer</span></div>';
-const twoWeeks = (d, of) => daysBefore(shiftDay(d, 1), 14).filter(x => bandValue(x, of) != null);
-const skinPoints = (ds, w) => ds.map((x, i) => [((i + 0.5) / ds.length) * w, bandValue(x, tempOf)]);
+const MORNING_WORDS = [
+  [0, "12 AM"],
+  [0.25, "3 AM"],
+  [0.5, "6 AM"],
+  [0.75, "9 AM"],
+  [1, "12 PM"],
+];
+// the threads of one night from midnight to noon: a bright one about every 18 minutes. [where, temperature, hour]
+function nightHeat(d, w) {
+  const n = bandDay(d).night,
+    T = n.curves.temp,
+    a = Math.max(24, n.bed),
+    b = Math.min(36, n.up),
+    N = b > a ? Math.max(3, Math.round((((b - a) / 12) * w) / 9)) : 0;
+  return Array.from({ length: N }, (_, i) => {
+    const t = a + ((b - a) * (i + 0.5)) / N;
+    return [((t - 24) / 12) * w, T[between(Math.floor(((t - n.bed) / (n.up - n.bed)) * T.length), 0, T.length - 1)], t];
+  });
+}
+// the word on the hours after he woke up, when there is room for it
+const awakeWord = (d, h) => {
+  const from = between((bandDay(d).night.up - 24) / 12, 0, 1);
+  return from > 0.76 ? "" : '<span class="h-awake" style="left:' + twoDigits(50 + from * 50) + "%;top:" + (h / 2 - 26) + 'px">Awake</span>';
+};
+const skinNight = (P, w, h) => graphSvg(w, h, heatThreads(P, w, h));
 const skinCard = d => {
   const v = bandValue(d, tempOf);
   if (v == null) return "";
-  const w = cardGraphWidth(),
-    ds = twoWeeks(d, tempOf);
+  const w = cardGraphWidth();
   return healthCard(
     "skin",
     "Skin temperature",
     heatText(v),
     "°C",
-    '<div class="h-in">' + graphSvg(w, 84, heatThreads(skinPoints(ds, w), w, 84)) + axisWords(HRV_WORDS) + "</div>"
+    '<div class="h-in">' +
+      skinNight(nightHeat(d, w), w, CARD_PLOT.hours) +
+      awakeWord(d, CARD_PLOT.hours) +
+      axisWords(MORNING_WORDS) +
+      "</div>"
   );
 };
 addHealthPage("skin", {
   title: "Skin temperature",
   day(d) {
-    const ds = twoWeeks(d, tempOf),
-      w = pageGraphWidth(),
-      h = 190;
-    healthGlides.skinD = {
-      xs: ds.map((_, i) => (i + 0.5) / ds.length),
-      head: i => headOf(dayName(ds[i]), heatText(bandValue(ds[i], tempOf)), "°C"),
-    };
+    const w = pageGraphWidth(),
+      P = nightHeat(d, w),
+      early = Math.round((Math.min(24, bandDay(d).night.up) - bandDay(d).night.bed) * 60);
+    healthGlides.skinD = { xs: P.map(p => p[0] / w), head: i => headOf(hourClock(P[i][2]).join(" "), heatText(P[i][1]), "°C") };
     return {
       label: "Against your normal",
       value: heatText(bandValue(d, tempOf)),
       unit: "°C",
       html:
         '<div class="h-plot h-whole">' +
-        glideBox("skinD", graphSvg(w, h, heatThreads(skinPoints(ds, w), w, h))) +
-        axisWords([
-          [0, "2 weeks before"],
-          [1, dayName(d)],
-        ]) +
+        glideBox("skinD", skinNight(P, w, 190)) +
+        awakeWord(d, 190) +
+        axisWords(MORNING_WORDS) +
         HEAT_KEY +
         "</div>",
-      below: "",
+      below: simpleRows([early > 0 && ["Asleep before midnight", plainMinutes(early) + ", not shown"]]),
     };
   },
   range(r) {

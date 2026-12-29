@@ -1,5 +1,5 @@
 // The Strength card under the sets: the heaviest weight of each workout, as a line he can slide a finger along.
-// It is always as big as the card of a three-set exercise (264 high), so the page keeps one rhythm. The Average button stands under
+// It is always exactly as big as the card with the sets above it. The Average button stands under
 // it, the same button as under the graphs of Home.
 
 let strengthGraph = null;
@@ -10,13 +10,16 @@ document.addEventListener("keydown", e => {
 });
 
 // the drawing: as wide as the card inside its edges, the line between T and Bm, the days under it
+let strengthTall = 270;
 const strengthBox = () => {
-  const W = Math.max(240, Math.min(innerWidth, 500) - 64);
-  return { W, H: 172, T: 14, Bm: 132, Lx: 2, Rx: W - 2 };
+  const W = Math.max(240, Math.min(innerWidth, 500) - 64),
+    H = strengthTall - 92;
+  return { W, H, T: 14, Bm: H - 40, Lx: 2, Rx: W - 2 };
 };
 
 let strengthAverageOn = false;
-function strengthHtml(s, it, ex) {
+function strengthHtml(s, it, ex, tall) {
+  strengthTall = Math.max(270, tall);
   let H = histFor(it.ex, s.id);
   const bw = ex.eq === "bw";
   const from = new Date();
@@ -48,7 +51,9 @@ function strengthHtml(s, it, ex) {
     '<div class="iw-card iw-str' +
     (V.every(v => !v) ? " st0" : "") +
     (strengthAverageOn ? " av" : "") +
-    '"><div class="st-hd"><div class="st-ht"><b>Strength</b><span id="stday" aria-live="polite">Last 3 months</span></div>' +
+    '" style="height:' +
+    strengthTall +
+    'px"><div class="st-hd"><div class="st-ht"><b>Strength</b><span id="stday" aria-live="polite">Last 3 months</span></div>' +
     '<div class="st-n"><b id="stavg">' +
     f1(mean) +
     '</b><span>Average</span></div><div class="st-n"><b id="stval">' +

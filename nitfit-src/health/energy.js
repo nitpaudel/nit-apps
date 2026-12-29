@@ -1,161 +1,111 @@
-// Energy: what is left in him. A hill of level lines: each thin line is one step of energy and lasts as long as he had that much.
-// It fills while he sleeps, and through the day the lines run out one by one.
+// Energy: what is left in him, as light in a body. Full, it is lit from his feet to his head. As he uses it up the light sinks,
+// and what is empty is grey. With a finger he goes through the day and the light goes up and down.
+// The body is a picture of lines (tools/pictures/make_energy_body.py): only a mask, the light behind it is a colour that runs up.
 
-const ENERGY_STOPS = h => [
-  [0, "#fff27a"],
-  [h * 0.3, "#ffd83a"],
-  [h * 0.62, "#8fdc6a"],
-  [h, "#1fb39a"],
+const ENERGY_COLOURS = [
+  [0, [31, 199, 164]],
+  [30, [98, 217, 128]],
+  [62, [255, 220, 58]],
+  [100, [255, 246, 160]],
 ];
-// V: every half hour, all: how many the whole day has
-function energyLines(V, all, w, h, key) {
-  const top = 100,
-    L = V,
-    X = L.map((_, i) => (Math.min(i + (i === 0 ? 0 : i === L.length - 1 ? 1 : 0.5), all) / all) * w),
-    gap = Math.max(3, Math.round((top * 6.2) / h)),
-    now = X[X.length - 1],
-    done = L.length >= all;
-  let d = "";
-  for (let v = gap; v < top; v += gap) {
-    const y = twoDigits(h - (v / top) * h);
-    let from = L[0] >= v ? 0 : null;
-    for (let i = 1; i < L.length; i++) {
-      const cross = () => X[i - 1] + ((v - L[i - 1]) / (L[i] - L[i - 1])) * (X[i] - X[i - 1]);
-      if (from == null && L[i] >= v && L[i - 1] < v) from = cross();
-      else if (from != null && L[i] < v) {
-        const to = cross();
-        if (to - from > 2) d += "M" + twoDigits(from + 1) + " " + y + "H" + twoDigits(to - 1);
-        from = null;
-      }
-    }
-    if (from != null && now - from > 12) {
-      d += "M" + twoDigits(from + 1) + " " + y + "H" + twoDigits(now - (done ? 1 : 0));
-    }
-  }
-  const line = (p, c) =>
-    '<path d="' + p + '" fill="none" stroke="url(#' + key + c + ')" stroke-width="1.75" stroke-linecap="' + (c ? "butt" : "round") + '"/>';
-  return (
-    "<defs>" +
-    upDownColour(key, h, ENERGY_STOPS(h)) +
-    '<linearGradient id="' +
-    key +
-    'f" gradientUnits="userSpaceOnUse" x1="' +
-    twoDigits(now - 40) +
-    '" y1="0" x2="' +
-    twoDigits(now) +
-    '" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="' +
-    key +
-    'm" maskUnits="userSpaceOnUse" x="0" y="0" width="' +
-    w +
-    '" height="' +
-    h +
-    '"><rect width="' +
-    w +
-    '" height="' +
-    h +
-    '" fill="url(#' +
-    key +
-    'f)"/></mask></defs>' +
-    // the day is not over: the lines end softly at the present time
-    (done ? line(d, "") : '<g mask="url(#' + key + 'm)">' + line(d, "") + "</g>")
-  );
-}
+const energyColour = v => mixColour(ENERGY_COLOURS, between(v, 0, 100));
+// The light in the body: v, 0 to 100, is how high it stands. It is brightest at its top
+const BODY_LIGHT = [
+  [0, "#128a78"],
+  [35, "#35c487"],
+  [66, "#a2e25c"],
+  [90, "#ffdf45"],
+  [100, "#fffbd8"],
+];
+const bodyLight = v =>
+  "linear-gradient(0deg," +
+  BODY_LIGHT.map(q => q[1] + " " + twoDigits((q[0] * v) / 100) + "%").join() +
+  ",rgba(222,232,238,.3) " +
+  twoDigits(v + 1.4) +
+  "%,rgba(222,232,238,.42))";
+const BODY_WIDE = 0.474; // how wide the body is for its height
+// a body of h high, lit up to v
+const bodyOf = (h, v) =>
+  '<i class="h-body" style="width:' + twoDigits(h * BODY_WIDE) + "px;height:" + h + "px;background:" + bodyLight(v) + '"></i>';
 const energyNow = r => (r.day.energy && r.day.energy.length ? r.day.energy[r.day.energy.length - 1] : null);
 const energyTop = r => (r.day.energy && r.day.energy.length ? Math.max(...r.day.energy) : null);
 const energyLow = r => (r.day.energy && r.day.energy.length ? Math.min(...r.day.energy) : null);
 const energyCard = d => {
-  const V = bandDay(d).day.energy;
+  const r = bandDay(d),
+    V = r.day.energy;
   if (!V || V.length < 2) return "";
-  const w = cardGraphWidth(),
-    h = 190;
   return healthCard(
     "energy",
     "Energy",
-    V[V.length - 1],
+    energyNow(r),
     "",
-    '<div class="h-in">' + graphSvg(w, h, hairlines(w, h, DAY_LINES) + energyLines(V, 48, w, h, "hec")) + axisWords(DAY_WORDS) + "</div>"
+    '<p class="h-two">Highest <b>' + energyTop(r) + '</b></p><div class="h-right">' + bodyOf(322, energyNow(r)) + "</div>"
   );
 };
+// the day as a row of short lines, one for every half hour, each in the colour of its energy. The hours to come are dark
+const energyRow = (V, w) =>
+  graphSvg(
+    w,
+    18,
+    [...Array(48)]
+      .map(
+        (_, i) =>
+          '<path d="M' +
+          twoDigits(((i + 0.5) / 48) * w) +
+          ' 2V16" stroke="' +
+          (i < V.length ? energyColour(V[i]) : "rgba(235,235,245,.16)") +
+          '" stroke-width="2.5" stroke-linecap="round"/>'
+      )
+      .join("")
+  );
 addHealthPage("energy", {
   title: "Energy",
   day(d) {
     const V = bandDay(d).day.energy,
-      w = pageGraphWidth() - 34,
-      h = 300,
-      y = v => h - (v / 100) * h,
+      w = pageGraphWidth(),
+      now = V[V.length - 1],
       hi = Math.max(...V),
       lo = Math.min(...V),
       when = v => minuteClock(V.indexOf(v) * 30);
-    healthGlides.energyD = { xs: V.map((_, i) => (i + 0.5) / 48), head: i => headOf(minuteClock(i * 30), V[i]) };
+    healthGlides.energyD = {
+      xs: V.map((_, i) => (i + 0.5) / 48),
+      head: i => headOf(minuteClock(i * 30), V[i]),
+      live(i, box) {
+        runTo(box, i == null ? now : V[i], now, v => ($(".h-body", box).style.background = bodyLight(v)));
+      },
+    };
     return {
       label: d === TODAY ? "Now" : "At the end of the day",
-      value: String(V[V.length - 1]),
+      value: String(now),
       html:
-        '<div class="h-plot">' +
-        glideBox("energyD", graphSvg(w, h, hairlines(w, h, DAY_LINES, [25, 50, 75, 100].map(y)) + energyLines(V, 48, w, h, "hep"))) +
-        sideNumbers([25, 50, 75, 100], y) +
-        axisWords(DAY_WORDS) +
+        '<div class="h-plot h-whole">' +
+        glideBox(
+          "energyD",
+          '<div class="h-mid-box">' +
+            bodyOf(338, now) +
+            '</div><div class="h-night">' +
+            energyRow(V, w) +
+            '<i class="h-cur h-own"></i></div>'
+        ) +
+        threeTimes("12 AM", "12 PM", "12 AM") +
         "</div>",
-      below: fourNumbers([
-        ["Highest", hi, "#ffe14a", when(hi)],
-        ["Lowest", lo, "#35c3a0", when(lo)],
+      below: simpleRows([
+        ["Highest<i>" + when(hi) + "</i>", hi],
+        ["Lowest<i>" + when(lo) + "</i>", lo],
         ["Filled in the night", "+" + Math.max(0, hi - V[0])],
-        ["Used", hi - V[V.length - 1]],
-      ]),
+        ["Used since then", Math.max(0, hi - now)],
+      ]).replace("h-rows", "h-rows h-under"),
     };
   },
+  // many days: a body for each day or month, lit as high as his energy was at its highest
   range(r) {
-    // a week: a ladder for every day, from the lowest to the highest
-    return measureRange("energy", r, {
+    return measureCells("energy", r, {
       of: energyTop,
       show: v => String(Math.round(v)),
       label: "Average high",
-      from: 0,
-      to: 100,
-      beside: ds => ["Average low", Math.round(bandMean(ds, energyLow))],
-      draw(P, F) {
-        const lines = d => '<path d="' + d + '" fill="none" stroke="url(#' + F.key + ')" stroke-width="1.75" stroke-linecap="round"/>',
-          defs = "<defs>" + upDownColour(F.key, F.h, ENERGY_STOPS(F.h)) + "</defs>";
-        if (F.r === "W")
-          return (
-            defs +
-            P.map((p, i) => {
-              let d = "";
-              for (let v = Math.ceil(bandMean(p.ds, energyLow) / 3) * 3; v <= p.v; v += 3)
-                d += "M" + twoDigits(p.x - 11) + " " + twoDigits(F.y(v)) + "H" + twoDigits(p.x + 11);
-              return lines(d).replace("<path", '<path data-i="' + i + '"');
-            }).join("")
-          );
-        // many days: the level lines run on for as long as the days reached them
-        const hi = calmed(
-            P.map(p => p.v),
-            F.r === "Y" ? 3 : 1
-          ),
-          lo = calmed(
-            P.map(p => bandMean(p.ds, energyLow)),
-            F.r === "Y" ? 3 : 1
-          ),
-          at = (L, x) => {
-            let i = 1;
-            while (i < P.length - 1 && P[i].x < x) i++;
-            const f = between((x - P[i - 1].x) / (P[i].x - P[i - 1].x || 1), 0, 1);
-            return L[i - 1] + (L[i] - L[i - 1]) * ((1 - Math.cos(Math.PI * f)) / 2);
-          },
-          x1 = F.end * F.w;
-        let d = "";
-        for (let v = 3; v < 100; v += 3) {
-          let from = null;
-          for (let x = 1; x <= x1 + 1; x += 1) {
-            const inside = x <= x1 && at(lo, x) <= v && at(hi, x) >= v;
-            if (inside && from == null) from = x;
-            else if (!inside && from != null) {
-              if (x - from > 4) d += "M" + twoDigits(from + 1) + " " + twoDigits(F.y(v)) + "H" + twoDigits(x - 2);
-              from = null;
-            }
-          }
-        }
-        return defs + lines(d);
-      },
+      beside: ds => [ds.length > 1 ? "Average low" : "Lowest", Math.round(bandMean(ds, energyLow))],
+      cells: { W: 104, M: 66, "6M": 190, Y: 128 },
+      box: (v, h) => bodyOf(h, v).replace("h-body", "h-body small"),
     });
   },
 });

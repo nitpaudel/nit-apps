@@ -76,6 +76,7 @@ function paneWarm() {
     }
     const t = ["workout", "levels", "dashboard"].find(x => x !== TAB && !paneIsFresh(tabPanes[x]) && !(tabPanes[x] || {}).__bad);
     if (!t) return;
+    if (t === "levels" && readyHealth()) return void (paneWarmTimer = setTimeout(go, 120));
     const now = TAB,
       cur = $("#main"),
       p = paneFor(t);
@@ -178,6 +179,7 @@ function renderPage(keepScroll) {
   drawMiniPlayer();
   if (PAGE) {
     bindPlainSwitch(pg);
+    $$(".gsw", pg).forEach(b => placeThumb(b, null, true));
     runRings(pg);
     watchScrollEdge(pg);
     if (keepScroll) pg.scrollTop = y;
@@ -188,7 +190,10 @@ function renderPage(keepScroll) {
       mountWeighIn();
     }
     if (K === "wsum") pg.scrollTop = 0;
-    if (K === "wlog" || K === "wsum") updateWorkoutNav();
+    if (K === "wlog" || K === "wsum") {
+      updateWorkoutNav();
+      drawTrumpFinish(PAGE.id);
+    }
   } else if (!workoutFalling) pg.classList.remove("vup");
   moveBarOutside();
   requestAnimationFrame(layStacks);
