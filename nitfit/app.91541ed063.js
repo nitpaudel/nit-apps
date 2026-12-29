@@ -5753,7 +5753,7 @@ glideButtons(box).forEach(q => q.classList.toggle("on", q === b));
 haptic();
 };
 const startMenu = (box, e, late) => {
-G = { menu: true, box, id: e.pointerId, row: null, late };
+G = { menu: true, box, id: e.pointerId, row: null, late, tap: late ? null : e.target.closest(".iw-mr"), x0: e.clientX, y0: e.clientY };
 overMenu(e);
 };
 const overMenu = e => {
@@ -5857,8 +5857,8 @@ if (g.menu) {
 eat = Date.now() + 400;
 glideTook = Date.now();
 leaveMenu();
-if (off || !g.row) return M.l && M.l.classList.remove("on");
-const row = g.row;
+const row = g.tap && Math.hypot(e.clientX - g.x0, e.clientY - g.y0) < 14 ? g.tap : g.row;
+if (off || !row) return M.l && M.l.classList.remove("on");
 setTimeout(() => ACT[row.dataset.a] && ACT[row.dataset.a](row), 40);
 return;
 }
