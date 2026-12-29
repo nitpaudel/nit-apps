@@ -98,26 +98,28 @@ const PROFILE_VIEWS = {
         bio = profileBio(p),
         stat = (v, l, act) => "<button" + act + "><b>" + settingNumber(v) + "</b><span>" + l + "</span></button>";
       return (
-        '<div class="pf-bt"><button class="h-more" data-a="n4psGo" data-v="me" aria-label="Edit profile">' +
-        PENCIL_ICON +
-        "</button>" +
+        '<div class="pf-top"><div class="pf-bt">' +
         HEALTH_MENU_BUTTON.replace('data-a="healthMenu"', 'data-a="n4psGo" data-v="menu"') +
-        '</div><div class="pf-who">' +
+        // the photo and the pencil on its edge are one button
+        '</div><div class="pf-who"><button class="pf-pic" data-a="n4psGo" data-v="me" aria-label="Edit profile">' +
         avatarHtml(92) +
-        '<div><div class="pf-id"><b' +
-        (p.user.length > 8 ? ' class="' + (p.user.length > 11 ? "s" : "m") + '"' : "") + // a long one gets smaller, so it still stands beside the buttons
+        "<i>" +
+        PENCIL_ICON +
+        '</i></button><div class="pf-id"><p><b' +
+        (p.user.length > 13 ? ' class="s"' : "") + // a long one gets smaller, so it still stands beside the button
         ">@" +
         esc(p.user) +
         "</b>" +
         BLUE_CHECK +
-        "</div><h2>" +
+        "</p><h2>" +
         esc(p.name) +
-        '</h2><div class="pf-st">' +
+        "</h2></div></div>" +
+        (bio ? '<p class="pf-bio">' + esc(bio) + "</p>" : "") +
+        '<div class="pf-st">' +
         stat(finSessions().length, "Workouts", ' data-a="n4psPage" data-k="n4workouts" data-r="Y"') +
         stat(exerciseHistory().streak, "Streak", ' data-a="n4psPage" data-k="n4goal"') +
         stat(newestRecords().length, "Records", ' data-a="n4psGo" data-v="rec"') +
-        "</div></div></div>" +
-        (bio ? '<p class="pf-bio">' + esc(bio) + "</p>" : "") +
+        "</div></div>" +
         yearPart()
       );
     },

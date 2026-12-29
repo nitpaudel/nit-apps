@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.80";
+const APP_VERSION = "15.82";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -13406,26 +13406,27 @@ const p = homeSettings().prof,
 bio = profileBio(p),
 stat = (v, l, act) => "<button" + act + "><b>" + settingNumber(v) + "</b><span>" + l + "</span></button>";
 return (
-'<div class="pf-bt"><button class="h-more" data-a="n4psGo" data-v="me" aria-label="Edit profile">' +
-PENCIL_ICON +
-"</button>" +
+'<div class="pf-top"><div class="pf-bt">' +
 HEALTH_MENU_BUTTON.replace('data-a="healthMenu"', 'data-a="n4psGo" data-v="menu"') +
-'</div><div class="pf-who">' +
+'</div><div class="pf-who"><button class="pf-pic" data-a="n4psGo" data-v="me" aria-label="Edit profile">' +
 avatarHtml(92) +
-'<div><div class="pf-id"><b' +
-(p.user.length > 8 ? ' class="' + (p.user.length > 11 ? "s" : "m") + '"' : "") + // a long one gets smaller, so it still stands beside the buttons
+"<i>" +
+PENCIL_ICON +
+'</i></button><div class="pf-id"><p><b' +
+(p.user.length > 13 ? ' class="s"' : "") + // a long one gets smaller, so it still stands beside the button
 ">@" +
 esc(p.user) +
 "</b>" +
 BLUE_CHECK +
-"</div><h2>" +
+"</p><h2>" +
 esc(p.name) +
-'</h2><div class="pf-st">' +
+"</h2></div></div>" +
+(bio ? '<p class="pf-bio">' + esc(bio) + "</p>" : "") +
+'<div class="pf-st">' +
 stat(finSessions().length, "Workouts", ' data-a="n4psPage" data-k="n4workouts" data-r="Y"') +
 stat(exerciseHistory().streak, "Streak", ' data-a="n4psPage" data-k="n4goal"') +
 stat(newestRecords().length, "Records", ' data-a="n4psGo" data-v="rec"') +
-"</div></div></div>" +
-(bio ? '<p class="pf-bio">' + esc(bio) + "</p>" : "") +
+"</div></div>" +
 yearPart()
 );
 },
@@ -15970,6 +15971,7 @@ ADD_ICON +
 const pos = walletPositions(days.length);
 const dusk = days[openDayCard].kind === "rest" && !walletFolded && !duskPlayed ? openDayCard : -1;
 duskPlayed = true;
+$("#main").dataset.light = days[openDayCard].kind; // the light above the page, when he pulls it down (styles/workout-tab.css)
 h +=
 '<div class="w7-amb" id="w7amb">' +
 ["back", "chest", "legs", "rest"]
@@ -16031,7 +16033,9 @@ w.style.height = p.h + "px";
 const a = document.getElementById("w7amb");
 if (a) {
 const k = cs[openDayCard].className.match(/w7-(back|chest|legs|rest)/);
-a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === (k ? k[1] : "rest")));
+const kind = k ? k[1] : "rest";
+a.querySelectorAll("i").forEach(x => x.classList.toggle("on", x.dataset.k === kind));
+$("#main").dataset.light = kind;
 }
 setTimeout(colorTheDay, 480);
 const m = $("#main"),
