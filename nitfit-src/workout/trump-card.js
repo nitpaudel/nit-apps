@@ -191,6 +191,7 @@ function openTrumpPage() {
   if (play) {
     T.btn = $(".trp-hold", el);
     T.wide = T.btn.clientWidth;
+    sayTrumpHand(T, trumpCastOf(s, T.minutes));
     bindTrumpRuler();
     bindTrumpHold();
   }

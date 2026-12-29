@@ -137,9 +137,9 @@ function trumpMarkPicture(minutes) {
   x.fillStyle = "#000";
   x.fillRect(0, 0, 500, 700);
   x.fillStyle = "#fff";
-  x.font = "500 34px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+  x.font = "600 44px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
   x.textBaseline = "middle";
-  x.fillText(minutes, 37, 48);
+  x.fillText(minutes, 37, 53);
   return cv;
 }
 

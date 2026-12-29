@@ -21124,9 +21124,9 @@ cv.height = 700;
 x.fillStyle = "#000";
 x.fillRect(0, 0, 500, 700);
 x.fillStyle = "#fff";
-x.font = "500 34px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
+x.font = "600 44px -apple-system, 'SF Pro Text', Inter, system-ui, sans-serif";
 x.textBaseline = "middle";
-x.fillText(minutes, 37, 48);
+x.fillText(minutes, 37, 53);
 return cv;
 }
 function trumpGlassPainter(cv, body) {
@@ -21975,6 +21975,7 @@ m = 1 - (1 - on) * k;
 q.hot *= 0.1 + 0.9 * m;
 q.dim *= (0.3 + 0.7 * m) * (1 - 0.3 * k);
 q.edge *= (0.3 + 0.7 * m) * (1 - 0.12 * k);
+q.sheen += on * k;
 q.dark += (1 - q.dark) * k; // nothing shines through from the card behind it
 });
 scene.page = Math.max(scene.page, k);
@@ -22283,6 +22284,7 @@ setTrumpView(T);
 if (play) {
 T.btn = $(".trp-hold", el);
 T.wide = T.btn.clientWidth;
+sayTrumpHand(T, trumpCastOf(s, T.minutes));
 bindTrumpRuler();
 bindTrumpHold();
 }
