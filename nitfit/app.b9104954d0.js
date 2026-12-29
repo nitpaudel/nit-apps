@@ -3290,8 +3290,8 @@ mountWeighIn();
 if (K === "wsum") pg.scrollTop = 0;
 if (K === "wlog" || K === "wsum") {
 updateWorkoutNav();
-drawTrumpFinish(PAGE.id);
 if (K === "wsum") drawFinishBody(PAGE.id, 0);
+drawTrumpFinish(PAGE.id);
 }
 } else if (!workoutFalling) pg.classList.remove("vup");
 moveBarOutside();
@@ -20504,7 +20504,7 @@ const views = (L.length - 1) / 3,
 k = (seen[tags[0]] = (seen[tags[0]] || 0) + 1) - 1,
 v = 1 + (k % views) * 3,
 at = [L[v], L[v + 1], L[v + 2] * (k >= views ? 0.86 : 1)];
-votes[L[0] + (["Quads", "Adductors", "Glutes", "Hamstrings", "Calves"].includes(tags[0]) ? 2 : 0)] += it.n;
+votes[L[0] + (["Quads", "Adductors", "Glutes", "Hamstrings", "Calves"].includes(tags[0]) ? 2 : 0)] += it.n || 0;
 return { id: it.ex, side: L[0], at, n: it.n, left: it.left, m: on(tags, L[0]), other: on(tags, 1 - L[0]) };
 }),
 b = votes.indexOf(Math.max(...votes));
