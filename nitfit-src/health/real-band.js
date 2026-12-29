@@ -77,6 +77,7 @@ const realBand = {
     return "own" + LINK.round; // older days came in: another name, so what was worked out from them is worked out again
   },
   example: false,
+  without: ["skin"],
   at: () => LINK.at,
   day: d => {
     const r = linkDays[d];

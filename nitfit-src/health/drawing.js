@@ -734,15 +734,13 @@ function addHealthPage(id, P) {
   });
 }
 const healthRange = (id, r, d) => {
-  const P = HEALTH_PAGES[id];
+  const P = HEALTH_PAGES[id],
+    at = d || newestBandDay();
+  if (r === "D") wantBandDay(at); // an older day of his own band: its curves come when he opens it
   return Object.assign(
     { kind: "html", unit: "" },
-    r !== "D"
-      ? P.range(r)
-      : bandDay(d || newestBandDay())
-        ? P.day(d || newestBandDay())
-        : { label: dayName(d), value: "No numbers", html: "", below: "" }
-  ); // not worn
+    r !== "D" ? P.range(r) : (bandDay(at) && P.day(at)) || { label: dayName(at), value: "No numbers", html: "", below: "" } // not worn
+  );
 };
 // Drawings that live (a mountain he can turn, a ring that runs round) put their start here by the class of their box. They start once
 // they stand on a page
@@ -942,6 +940,12 @@ function measureCells(id, r, M) {
     ) +
     "</div>";
   return out;
+}
+// A band that sends only the total of a day: the seven days up to it stand where the hours would be. draw([{ x, v }], how high) gives the SVG
+function weekOfTotals(d, of, w, h, draw) {
+  const D = weekUpTo(d),
+    P = D.map((x, i) => ({ x: ((i + 0.5) / 7) * w, v: bandValue(x, of), d: x })).filter(p => p.v != null);
+  return P.length ? graphSvg(w, h, draw(P, h)) + axisWords(D.map((x, i) => [(i + 0.5) / 7, DAYS_SHORT[dateOf(x).getDay()]])) : "";
 }
 // a soft colour between a row of colours. stops: [value, [r, g, b]]
 function mixColour(stops, v) {

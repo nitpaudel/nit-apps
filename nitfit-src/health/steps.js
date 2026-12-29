@@ -25,18 +25,40 @@ function stepsLine(V, w, h, across) {
       '" stroke-linecap="round"/>'
   );
 }
+const stepsOf = r => r.day.steps;
+// without the hours: a line for each of the last seven days
+const stepsWeek = key => (P, h) => {
+  const top = Math.max(...P.map(p => p.v)) * 1.06 || 1;
+  return (
+    "<defs>" +
+    upDownColour(key, h, [
+      [0, STEP_HIGH],
+      [h * 0.55, "#4fe07a"],
+      [h, STEP_LOW],
+    ]) +
+    '</defs><path d="' +
+    P.map(p => "M" + twoDigits(p.x) + " " + (h - 2) + "V" + twoDigits(Math.min(h - 3, h - (p.v / top) * h + 2))).join("") +
+    '" fill="none" stroke="url(#' +
+    key +
+    ')" stroke-width="4" stroke-linecap="round"/>'
+  );
+};
 const stepsCard = d => {
   const D = bandDay(d).day,
     V = D.quarters || D.hours;
+  if (D.steps == null) return "";
   return healthCard(
     "steps",
     "Steps",
     settingNumber(D.steps),
     "",
-    V ? '<div class="h-in">' + stepsLine(V, cardGraphWidth(), CARD_PLOT.hours) + axisWords(DAY_WORDS) + "</div>" : ""
+    '<div class="h-in">' +
+      (V
+        ? stepsLine(V, cardGraphWidth(), CARD_PLOT.hours) + axisWords(DAY_WORDS)
+        : weekOfTotals(d, stepsOf, cardGraphWidth(), CARD_PLOT.hours, stepsWeek("hstc"))) +
+      "</div>"
   );
 };
-const stepsOf = r => r.day.steps;
 const km = v => v.toFixed(1) + smallUnit("km");
 addHealthPage("steps", {
   title: "Steps",
@@ -46,7 +68,15 @@ addHealthPage("steps", {
       w = pageGraphWidth() - 34,
       h = 300,
       side = D.km != null && ["Distance", km(D.km)];
-    if (!V) return { label: dayName(d), value: settingNumber(D.steps), side, html: "", below: "" };
+    if (D.steps == null) return null;
+    if (!V)
+      return {
+        label: "Total",
+        value: settingNumber(D.steps),
+        side,
+        html: '<div class="h-plot h-whole">' + weekOfTotals(d, stepsOf, w + 34, h, stepsWeek("hstd")) + "</div>",
+        below: "",
+      };
     const top = Math.max(300, ...V) * 1.06,
       y = v => h - (v / top) * h,
       marks = sideMarks(0, top).slice(-3),

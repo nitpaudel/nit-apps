@@ -69,6 +69,7 @@ Every file starts with one or two lines that say what it does. `build.py` holds 
 | the three times under a night, like the Scale weight ruler | `threeTimes` in `health/drawing.js` |
 | moving, hiding and bringing back the cards of Health | `HEALTH_BOARD` in `health/order.js`, saved as `health` in the settings. The moving itself is `home/edit-mode.js`, the same one Home uses |
 | what a week, a month or a swipe opens | `openHealthSpan` and `healthStep` in `health/drawing.js` |
+| Connect with your tracker: the list, the ways to connect, the key, the steps at Garmin, Connected | `health/connect.js`. A new way to connect is one more entry of `BAND_WAYS` |
 | the connection to his own band: connect, bring the numbers in, disconnect | `health/real-band.js` on the phone, and the helper on the internet in `../band-helper/` (it has its own README) |
 | which numbers Health shows, his own or the examples | `bandSource` in `health/band.js`. The shape of a day is written down there. The examples are `health/example-band.js`, they are worked out each time and never saved |
 | NitFit's own recovery and strain | `READY_PARTS` and `effortParts` in `health/band.js` |

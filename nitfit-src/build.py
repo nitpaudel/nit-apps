@@ -35,7 +35,7 @@ SCRIPTS = [
     "health/bedtimes.js", "health/naps.js", "health/energy.js", "health/stress.js", "health/hrv.js", "health/resting.js", "health/breathing.js", "health/oxygen.js",
     "health/skin.js", "health/calories.js", "health/still.js", "health/zones.js", "health/balance.js", "health/fitness.js", "health/recovery.js",
     "health/strain.js", "health/workouts.js",
-    "health/order.js", "health/glance.js", "health/menu.js", "health/summary.js",
+    "health/order.js", "health/glance.js", "health/menu.js", "health/connect.js", "health/summary.js",
     "app/boot.js",
 ]
 # Where two rules are equally strong the later file wins, so the order matters here too.

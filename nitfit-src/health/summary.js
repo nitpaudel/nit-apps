@@ -116,13 +116,25 @@ function healthTabHtml() {
       HEALTH_MENU_BUTTON +
       '</div><div class="n4-dpad h-tab">' +
       (bandDay(d)
-        ? healthCardsNow()
-            .map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")
-            .join("")
-        : '<div class="n4-card h-none"><b class="n4-ct">No numbers yet</b></div>') +
+        ? healthCardsHtml(d)
+        : '<div class="n4-card h-none"><b class="n4-ct">' +
+          (bandOn() && !bandLink().trouble ? "Bringing in your numbers" : "No numbers yet") +
+          "</b></div>") +
       "</div>"
   );
 }
+let cardsOf = ""; // whose numbers they are, and which cards stand there
+const cardsKey = () =>
+  bandIsExample() +
+  healthCardsNow()
+    .map(c => c[0])
+    .join();
+const healthCardsHtml = d => {
+  cardsOf = cardsKey();
+  return healthCardsNow()
+    .map(c => '<div data-hp="' + c[0] + '">' + (healthShown[c[0]] = c[1](d)) + "</div>")
+    .join("");
+};
 
 // one card with its newest numbers, swapped only if they changed
 function freshCard(el) {
@@ -156,6 +168,35 @@ function showEnergyOnTab() {
   );
   $$('#tabs [data-tab="levels"]').forEach(b => (b.dataset.look = v)); // tells the glass bar that this icon changed (app/liquid-glass.js)
 }
+// His own band brought something in, was connected or let go. Never under a finger: then it waits for a quiet moment
+let bandNews = 0;
+function showBandNews() {
+  clearTimeout(bandNews);
+  const busy = healthGlide || editing || holdMenu || (Date.now() - lastTouch < 700 && !profileViews);
+  if (document.hidden || busy) return void (bandNews = setTimeout(showBandNews, 600));
+  bandNews = 0;
+  showEnergyOnTab();
+  if (TAB !== "levels") return;
+  const id = PAGE && /^n4b_/.test(PAGE.kind) && PAGE.kind.slice(4),
+    box = $("#main .h-tab"),
+    d = newestBandDay();
+  // an open page: only a day can get something new while he looks at it
+  if (HEALTH_PAGES[id] && graphState(PAGE.kind).r === "D") {
+    const L = HEALTH_PAGES[id] && healthRange(id, "D", PAGE.day);
+    if (L.html !== HOME_PAGES[PAGE.kind].i.ranges.D.html) {
+      fillBandPage(PAGE.kind);
+      drawStill = true;
+      redrawGraph();
+      drawStill = false;
+    }
+  }
+  if (PAGE || !box) return;
+  if (bandDay(d) && cardsOf === cardsKey() && $("[data-hp]", box)) return $$("[data-hp]", box).forEach(freshCard);
+  render();
+}
+document.addEventListener("bandchange", () => {
+  if (!bandNews) bandNews = setTimeout(showBandNews, 250);
+});
 const lookAgain = () => {
   freshenHealth();
   showEnergyOnTab();

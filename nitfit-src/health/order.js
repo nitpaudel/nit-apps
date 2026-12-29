@@ -31,9 +31,9 @@ const healthSaved = () => {
 // the cards he sees, in his order. A card that is newer than what he saved comes after the one it stands behind in the usual order
 function healthOrder() {
   const s = healthSaved(),
-    all = HEALTH_CARDS.map(c => c[0]).filter(id => HEALTH_NAMES[id]);
+    all = HEALTH_CARDS.map(c => c[0]).filter(id => HEALTH_NAMES[id] && !bandLacks(id));
   if (!s.ids.length && !s.off.length) return all;
-  const out = s.ids.filter(id => !s.off.includes(id));
+  const out = s.ids.filter(id => !s.off.includes(id) && !bandLacks(id));
   all.forEach((id, i) => {
     if (out.includes(id) || s.off.includes(id)) return;
     const before = all
@@ -46,11 +46,14 @@ function healthOrder() {
 }
 const healthHidden = () => {
   const on = healthOrder();
-  return Object.keys(HEALTH_NAMES).filter(id => !on.includes(id));
+  return Object.keys(HEALTH_NAMES).filter(id => !on.includes(id) && !bandLacks(id));
 };
 function saveHealthOrder(ids) {
-  const on = ids.filter(id => HEALTH_NAMES[id]);
-  saveHomeSettings({ health: { ids: on, off: Object.keys(HEALTH_NAMES).filter(id => !on.includes(id)) } });
+  const on = ids.filter(id => HEALTH_NAMES[id]),
+    was = healthSaved().off;
+  saveHomeSettings({
+    health: { ids: on, off: Object.keys(HEALTH_NAMES).filter(id => !on.includes(id) && (!bandLacks(id) || was.includes(id))) },
+  });
 }
 // a copy of a card whose colours have names of their own, or it would borrow them from the card it was copied from
 let copyCount = 0;
@@ -180,7 +183,7 @@ const HEALTH_KINDS = [
 ].map(k => [k[0], k[1], () => k[2], () => k[3].filter(id => healthPicture(id))]);
 let healthPictures = {}; // made once for a day
 function healthPicture(id) {
-  const d = newestBandDay();
+  const d = newestBandDay() + bandSource().band;
   if (healthPictures.d !== d) healthPictures = { d };
   if (healthPictures[id] == null) healthPictures[id] = healthCardHtml(id);
   return healthPictures[id];

@@ -28,7 +28,8 @@ function sittings(r, d) {
   }
   return L;
 }
-const stillOf = (r, d) => (r.day.quarters ? sittings(r, d).reduce((a, p) => a + (p.sat ? (p.b - p.a) * 15 : 0), 0) : null);
+// a band that knows only how long he sat in the whole day sends it as sat
+const stillOf = (r, d) => (r.day.quarters ? sittings(r, d).reduce((a, p) => a + (p.sat ? (p.b - p.a) * 15 : 0), 0) : r.day.sat);
 
 // ---------- The roots ----------
 const rootColours = (key, y0, h) =>
@@ -212,12 +213,48 @@ function groundOf(L, w, h, key) {
 }
 const dayTimes = L =>
   threeTimes(...[L[0].a, (L[0].a + L[L.length - 1].b) / 2, L[L.length - 1].b].map(q => minuteClock(Math.round(q * 15))));
+// the roots of one whole day, w wide and as deep as his sitting was long between a and b
+const dayRoots = (v, a, b, w, h, key, seed) => {
+  const deep = (h - 6) * (0.4 + 0.6 * between((v - a) / (b - a || 1), 0, 1)),
+    half = w * 0.26;
+  return (
+    rootColours(key, 2, h) +
+    '<path d="' +
+    rootsOf(w / 2, 2, half, deep, w * 0.44, h > 100 ? 7 : 5, seed) +
+    '" fill="url(#' +
+    key +
+    ')"/><path d="M' +
+    twoDigits(w / 2 - half) +
+    " 2H" +
+    twoDigits(w / 2 + half) +
+    '" stroke="#fff0a8" stroke-width="2.25" stroke-linecap="round"/>'
+  );
+};
+const stillWeek = (w, key) => (P, h) => {
+  const V = P.map(p => p.v);
+  return P.map(
+    (p, i) =>
+      '<g transform="translate(' +
+      twoDigits(p.x - w / 14) +
+      ' 0)">' +
+      dayRoots(p.v, Math.min(...V) * 0.8, Math.max(...V), w / 7, h - 4, key + i, 3 + dateOf(p.d).getDate()) +
+      "</g>"
+  ).join("");
+};
 const stillCard = d => {
-  const r = bandDay(d);
-  if (!r.day.quarters) return "";
-  const w = cardGraphWidth(),
+  const r = bandDay(d),
+    w = cardGraphWidth(),
     L = sittings(r, d);
-  if (!L.length) return "";
+  if (!L.length)
+    return stillOf(r, d) == null
+      ? ""
+      : healthCard(
+          "still",
+          "Time sitting",
+          hoursMinutesHtml(stillOf(r, d)),
+          "",
+          '<div class="h-in">' + weekOfTotals(d, stillOf, w, CARD_PLOT.hours, stillWeek(w, "hsc3")) + "</div>"
+        );
   return healthCard(
     "still",
     "Time sitting",
@@ -241,6 +278,7 @@ addHealthPage("still", {
       most = S.reduce((a, p) => (!a || p.b - p.a > a.b - a.a ? p : a), null),
       usual = bandMean(daysBefore(d, 28), stillOf),
       h = 290;
+    if (stillOf(r, d) == null) return null;
     // a finger goes from one piece of the day to the next: sitting, or up
     healthGlides.stillD = {
       pick: x => {
@@ -264,15 +302,15 @@ addHealthPage("still", {
       side: usual != null && ["Usual day", hoursMinutesHtml(usual)],
       html: L.length
         ? '<div class="h-plot h-whole">' + glideBox("stillD", graphSvg(w, h, groundOf(L, w, h, "hsd"))) + dayTimes(L) + "</div>"
-        : "",
+        : '<div class="h-plot h-whole">' + weekOfTotals(d, stillOf, w, 200, stillWeek(w, "hsd")) + "</div>",
       below: simpleRows([
         most && [
           "Longest without a break<i>" + minuteClock(most.a * 15) + " to " + minuteClock(most.b * 15) + "</i>",
           hoursMinutesHtml((most.b - most.a) * 15),
         ],
         S.length && ["Usually you got up after", hoursMinutesHtml(typicalSit(S))],
-        ["Breaks from sitting<i>Counted from your steps</i>", String(L.filter(p => !p.sat).length)],
-        ["Hours you moved<i>250 steps or more</i>", String(movedHours(r))],
+        L.length && ["Breaks from sitting<i>Counted from your steps</i>", String(L.filter(p => !p.sat).length)],
+        movedHours(r) != null && ["Hours you moved<i>250 steps or more</i>", String(movedHours(r))],
       ]).replace("h-rows", "h-rows h-under"),
     };
   },
@@ -293,20 +331,7 @@ addHealthPage("still", {
       },
       cells: { W: 170, M: 60, "6M": 150, Y: 100 },
       cell(ds, v, w, h, key) {
-        const deep = (h - 6) * (0.4 + 0.6 * between((v - a) / (b - a || 1), 0, 1)),
-          half = w * 0.26;
-        return (
-          rootColours(key, 2, h) +
-          '<path d="' +
-          rootsOf(w / 2, 2, half, deep, w * 0.44, h > 100 ? 7 : 5, 3 + (parseInt(key.replace(/\D+/g, "").slice(-2)) || 0)) +
-          '" fill="url(#' +
-          key +
-          ')"/><path d="M' +
-          twoDigits(w / 2 - half) +
-          " 2H" +
-          twoDigits(w / 2 + half) +
-          '" stroke="#fff0a8" stroke-width="2.25" stroke-linecap="round"/>'
-        );
+        return dayRoots(v, a, b, w, h, key, 3 + (parseInt(key.replace(/\D+/g, "").slice(-2)) || 0));
       },
     });
   },

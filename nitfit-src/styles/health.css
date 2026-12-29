@@ -1491,10 +1491,6 @@ circle.h-spk {
   font: 400 17px/24px var(--t);
   color: var(--l2);
 }
-.h-guide .h-wait {
-  margin-top: 16px;
-  color: #fff;
-}
 .n4 .h-guide .h-more2,
 .n4 .h-guide .h-go {
   display: grid;
@@ -1519,6 +1515,136 @@ circle.h-spk {
   margin-top: 14px;
   padding: 0 22px;
   color: #6fb7ff;
+}
+/* The pages of the band (health/connect.js): a picture that fades into black, and the words at the bottom */
+.n4-pssheet:has(.h-band) {
+  background: #050506;
+}
+.n4 .n4-psh:has(+ .n4-psin .h-band) {
+  z-index: 5;
+}
+.n4 .n4-psin:has(.h-band) {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  -webkit-mask: none;
+  mask: none;
+}
+.n4-psv:has(.h-band),
+.h-band {
+  position: relative;
+  height: 100%;
+}
+.h-band > img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+.h-band::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(#050506 30px, rgba(5, 5, 6, 0.72) 80px, rgba(5, 5, 6, 0) 190px, rgba(5, 5, 6, 0) 47%, #050506 68%);
+  pointer-events: none;
+}
+.h-band.key::before {
+  background: linear-gradient(rgba(5, 5, 6, 0.55), rgba(5, 5, 6, 0) 130px);
+}
+.h-band.key > img {
+  top: 34px;
+}
+.h-bandin {
+  position: absolute;
+  z-index: 2;
+  right: 24px;
+  bottom: calc(env(safe-area-inset-bottom) + 26px);
+  left: 24px;
+}
+.h-bandin h3 {
+  margin: 0;
+  font: 600 32px/37px var(--t);
+  letter-spacing: -0.028em;
+}
+.h-bandin p {
+  margin: 9px 0 0;
+  font: 400 17px/24px var(--t);
+  color: rgba(235, 235, 245, 0.62);
+}
+.n4 .h-bandgo {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 54px;
+  margin-top: 28px;
+  border-radius: 27px;
+  background: #fff;
+  font: 600 17px/22px var(--t);
+  color: #000;
+}
+.n4 .h-bandgo:active {
+  opacity: 0.8;
+}
+.n4 .h-bandgo:disabled {
+  background: rgba(255, 255, 255, 0.22);
+  color: rgba(255, 255, 255, 0.7);
+}
+.n4 .h-bandmore {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 44px;
+  margin-top: 8px;
+  font: 500 15px/20px var(--t);
+  color: rgba(235, 235, 245, 0.6);
+}
+.h-ways {
+  margin-top: 22px;
+}
+.n4 .h-ways button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 62px;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
+  font: 500 19px/24px var(--t);
+  letter-spacing: -0.012em;
+  color: #fff;
+}
+.h-ways span {
+  margin: 0 10px 0 auto;
+  font: 400 15px/20px var(--t);
+  letter-spacing: 0;
+  color: rgba(235, 235, 245, 0.5);
+}
+.h-bandnum {
+  display: flex;
+  margin: 24px 0 18px;
+  padding-top: 18px;
+  box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.2);
+}
+.h-bandnum div {
+  flex: 1;
+}
+.h-bandnum b {
+  display: block;
+  height: 28px;
+  font: 600 24px/28px var(--r);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.h-bandnum b small,
+.h-bandnum b span {
+  margin: 0 3px 0 1px;
+  font-size: 15px;
+  color: rgba(235, 235, 245, 0.6);
+}
+.h-bandnum div > span {
+  font: 400 14px/19px var(--t);
+  color: rgba(235, 235, 245, 0.55);
 }
 .h-awake {
   position: absolute;

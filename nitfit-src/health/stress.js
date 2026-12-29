@@ -39,6 +39,30 @@ const stressPoints = (V, w, all) => {
   return L.map(p => [Math.min(w, p[0]), Math.pow(between((p[1] - 6) / (top - 6), 0, 1), 1.15)]);
 };
 const stressAverage = r => r.day.stressAvg;
+// without the half hours: the lights of the last seven days, as strong as each day was on average
+// Nothing is drawn over a day without a number
+const stressWeek = (w, key) => (P, h) => {
+  const V = P.map(p => p.v),
+    a = Math.min(...V),
+    b = Math.max(...V),
+    half = w / 14,
+    runs = [];
+  P.forEach((p, i) => (i && p.x - P[i - 1].x < half * 2.5 ? runs[runs.length - 1].push(p) : runs.push([p])));
+  return runs
+    .map((q, i) => {
+      const x0 = q[0].x - half,
+        L = q.map(p => [p.x - x0, 0.16 + 0.8 * between((p.v - a) / (b - a || 1), 0, 1)]),
+        end = L[L.length - 1];
+      return (
+        '<g transform="translate(' +
+        twoDigits(x0) +
+        ' 0)">' +
+        auroraRays([[0, L[0][1]]].concat(L, [[end[0] + half, end[1]]]), end[0] + half, h, key + i) +
+        "</g>"
+      );
+    })
+    .join("");
+};
 const stressCard = d => {
   const D = bandDay(d).day,
     V = D.stress;
@@ -51,7 +75,11 @@ const stressCard = d => {
     "Stress",
     D.stressAvg,
     "",
-    P && P.length ? '<div class="h-in">' + graphSvg(w, h, auroraRays(P, w, h, "hac")) + axisWords(DAY_WORDS) + "</div>" : ""
+    '<div class="h-in">' +
+      (P && P.length
+        ? graphSvg(w, h, auroraRays(P, w, h, "hac")) + axisWords(DAY_WORDS)
+        : weekOfTotals(d, stressAverage, w, h, stressWeek(w, "hac"))) +
+      "</div>"
   );
 };
 // The four words for stress, each with the numbers it stands for
@@ -69,12 +97,13 @@ addHealthPage("stress", {
   title: "Stress",
   day(d) {
     const D = bandDay(d).day,
-      V = D.stress,
+      V = D.stress || [],
       w = pageGraphWidth(),
       h = 280,
       hi = Math.max(...V),
       lo = Math.min(...V.filter(Boolean)),
-      T = stressTimes(D);
+      T = D.stressSplit || (V.length ? stressTimes(D) : null);
+    if (D.stressAvg == null) return null;
     healthGlides.stressD = {
       xs: V.map((_, i) => (i + 0.5) / 48),
       head: i => headOf(minuteClock(i * 30), V[i] ? String(V[i]) : "Moving", "", V[i] && ["Stress", stressWord(V[i])]),
@@ -82,19 +111,22 @@ addHealthPage("stress", {
     return {
       label: "Average",
       value: String(D.stressAvg),
-      side: ["Mostly", stressWord(STRESS_LEVELS[T.indexOf(Math.max(...T))][2])],
+      side: T && ["Mostly", stressWord(STRESS_LEVELS[T.indexOf(Math.max(...T))][2])],
       html:
         '<div class="h-plot h-whole">' +
-        glideBox("stressD", graphSvg(w, h, auroraRays(stressPoints(V, w, 48), w, h, "hap"))) +
-        axisWords(DAY_WORDS) +
+        (V.some(Boolean)
+          ? glideBox("stressD", graphSvg(w, h, auroraRays(stressPoints(V, w, 48), w, h, "hap"))) + axisWords(DAY_WORDS)
+          : weekOfTotals(d, stressAverage, w, h, stressWeek(w, "hap"))) +
         "</div>",
       below:
-        fourNumbers([
-          ["Highest", hi, "#c06bff", minuteClock(V.indexOf(hi) * 30)],
-          ["Lowest", lo, "#2ee58f", minuteClock(V.indexOf(lo) * 30)],
-        ]) +
+        (V.some(Boolean)
+          ? fourNumbers([
+              ["Highest", hi, "#c06bff", minuteClock(V.indexOf(hi) * 30)],
+              ["Lowest", lo, "#2ee58f", minuteClock(V.indexOf(lo) * 30)],
+            ])
+          : "") +
         simpleRows(
-          T.map((m, i) => [
+          (T || []).map((m, i) => [
             '<span style="color:' + STRESS_LEVELS[i][3] + '">' + STRESS_LEVELS[i][0] + "</span><i>" + STRESS_LEVELS[i][1] + "</i>",
             hoursMinutesHtml(m),
           ])
