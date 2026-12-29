@@ -1,0 +1,21 @@
+<!DOCTYPE html><meta charset=utf-8><title>wait</title><body style="margin:0;background:#1b1b1e;color:#fff;display:flex;gap:14px;padding:6px;font:14px Inter">
+<script>
+// ?m=r,own38,45,h3,b  &d=chestA : r as it opens, a card picked, own minutes on the ruler, h<sec> held
+const P=new URLSearchParams(location.search),zz=ms=>new Promise(r=>setTimeout(r,ms));
+const one=async m=>{const f=document.createElement("iframe");f.style.cssText="border:0;width:390px;height:844px;border-radius:40px;flex:none";f.src="../nitfit/index.html?dev&demo=1&tsec=12";document.body.append(f);await new Promise(r=>f.onload=r);const w=f.contentWindow,E=s=>w.eval(s),d=w.document;
+ w.addEventListener("error",e=>document.body.append("ERR "+e.message));w.addEventListener("unhandledrejection",e=>document.body.append("REJ "+(e.reason&&e.reason.stack||e.reason)));
+ const st=d.createElement("style");st.textContent="html{--sat0:47px!important;--sat:47px!important;--sab:34px!important}::-webkit-scrollbar{display:none}";d.head.append(st);
+ for(let i=0;i<400&&!d.querySelector("#main .n4");i++)await zz(100);await zz(300);
+ E("Object.values(S.sessions).forEach(s=>s.items.forEach(it=>delete it.trump))");
+ E('ACT.start({dataset:{day:"'+(P.get("d")||"chestA")+'"}})');await zz(900);E('ACT.goEx({dataset:{i:"0"}})');await zz(500);
+ const t=performance.now();E("openTrumpPage()");const t1=performance.now();
+ for(let i=0;i<300&&!E("!!(trumpPage.hand&&trumpPage.sides)");i++)await zz(50);await zz(1500);
+ if(m=="45")E("pickTrumpHand(trumpPage,'45')");
+ if(m=="mid"){E("pickTrumpHand(trumpPage,'45')");await zz(150);E("Object.values(trumpPage.hand).forEach(e=>e.getAnimations().forEach(a=>a.pause()));clearTimeout(trumpPage.fan)")}
+ if(/^own/.test(m))E("trumpPage.ruler.roll("+m.slice(3)+",120)");
+ if(m[0]=="h"){d.querySelector(".trp-hold").dispatchEvent(new w.PointerEvent("pointerdown",{bubbles:true,cancelable:true}));await zz(+m.slice(1)*1000)}else await zz(1500);
+ if(P.get("m1"))document.body.append(m+" open "+(t1-t).toFixed()+" ");
+ E("trumpPage&&cancelAnimationFrame(trumpPage.raf)");
+};
+(async()=>{for(const m of (P.get("m")||"r").split(","))await one(m);document.title="DONE"})();
+</script>

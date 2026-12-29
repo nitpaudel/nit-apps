@@ -2570,7 +2570,7 @@ kvSet("plan3", Date.now());
 }
 const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
 const GLIDE_ROWS =
-'.gsw,.rsg,.n4-seg,#tabs .tcap,.iw-mn,#sheet[data-n="iwmenu"] .iw-mg,.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.trp-pick,.whl';
+'.gsw,.rsg,.n4-seg,#tabs .tcap,.iw-mn,#sheet[data-n="iwmenu"] .iw-mg,.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.rul';
 const GLIDE_WAIT = 215; // the iPhone starts to follow a finger on a switch after 0.2 seconds
 const GLIDE_WIDE = 4000;
 let glideFinger = null, // the finger on a row now
@@ -5778,7 +5778,7 @@ glideButtons(box).reduce((a, b) => {
 const d = Math.abs(b.offsetLeft + b.offsetWidth / 2 - x);
 return a && a.d <= d ? a : { b, d };
 }, null).b;
-const PLAIN_ROWS = '.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.trp-pick';
+const PLAIN_ROWS = '.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs';
 const startRow = (box, e) => {
 const L = $$("button", box)
 .filter(b => !b.disabled && b.offsetWidth)
@@ -6009,48 +6009,38 @@ e.preventDefault();
 true
 );
 })();
-function makeWheel(box, o) {
-const N = o.count,
-VIEW = 4,
-bend = o.bend || 0.42,
-wrap = i => ((i % N) + N) % N,
-rows = Array.from({ length: VIEW * 2 + 1 }, () => {
-const b = document.createElement("b");
-box.appendChild(b);
-return b;
-});
-box.classList.add("whl");
-let pos = o.at, // which number is in the middle, with its fraction. It simply goes on past the end
+function makeRuler(box, o) {
+const at = n => (n - o.from) * o.gap,
+wide = at(o.to) + 60;
+let lines = "",
+names = "";
+for (let n = o.from; n <= o.to; n++) {
+const big = n % o.every === 0;
+lines +=
+'<path d="M' + (30 + at(n)) + " " + (big ? 0 : n % 5 ? 18 : 10) + 'V50"' + (big ? ' class="b"' : n % 5 ? ' class="s"' : "") + "/>";
+if (big) names += '<b style="left:' + (30 + at(n)) + 'px">' + n + "</b>";
+}
+const strip = '<div><i><svg width="' + wide + '" height="52" viewBox="0 -1 ' + wide + ' 52">' + lines + "</svg></i></div>";
+box.classList.add("rul");
+box.innerHTML = strip + strip + '<p><i style="width:' + wide + 'px">' + names + "</i></p><em></em>";
+const strips = [...box.querySelectorAll("i")];
+let pos = o.at,
 mid = o.at,
 raf = 0,
 F = null, // the finger
-run = null; // the way to rest: { from, to, t0, tau }
+run = null, // the way to rest: { from, to, t0, tau, quiet }
+half = box.clientWidth / 2;
+const inside = p => Math.max(o.from, Math.min(o.to, p));
 const draw = () => {
-const m = Math.round(pos);
-for (let k = m - VIEW; k <= m + VIEW; k++) {
-const e = rows[((k % rows.length) + rows.length) % rows.length],
-d = k - pos,
-a = Math.max(-1.5, Math.min(1.5, d * bend)),
-near = Math.max(0, 1 - Math.abs(d));
-if (e._k !== k) {
-e._k = k;
-e.textContent = o.text(wrap(k));
-}
-e.style.transform =
-"translateY(" +
-((Math.sin(a) / bend) * o.row).toFixed(2) +
-"px) rotateX(" +
-((-a * 180) / Math.PI).toFixed(1) +
-"deg) scale(" +
-(0.8 + 0.2 * near).toFixed(3) +
-")";
-e.style.opacity = (Math.pow(Math.max(0, Math.cos(a)), 1.7) * (0.4 + 0.6 * near)).toFixed(3);
-}
+const x = -30 - at(pos);
+strips.forEach((e, i) => (e.style.transform = "translate3d(" + (i === 1 ? x : half + x).toFixed(2) + "px,0,0)"));
+const m = inside(Math.round(pos));
 if (m === mid) return;
 mid = m;
+if (run && run.quiet) return;
 wheelTock();
 if (F) haptic();
-o.step(wrap(m));
+o.step(m);
 };
 const frame = now => {
 raf = 0;
@@ -6059,39 +6049,41 @@ pos = F.pos;
 return draw();
 }
 if (!run || !box.isConnected) return;
-const k = Math.exp(-(now - run.t0) / run.tau);
-pos = run.to - (run.to - run.from) * k;
-if (Math.abs(run.to - pos) * o.row < 0.25) {
-pos = run.to;
-run = null;
-}
+pos = run.to - (run.to - run.from) * Math.exp(-(now - run.t0) / run.tau);
+const there = Math.abs(run.to - pos) * o.gap < 0.25;
+if (there) pos = run.to;
 draw();
-if (run) raf = requestAnimationFrame(frame);
-else o.rest(wrap(Math.round(pos)));
+if (!there) return go();
+const quiet = run.quiet;
+run = null;
+if (!quiet) o.rest(mid);
 };
 const go = () => raf || (raf = requestAnimationFrame(frame));
-const roll = (to, tau) => {
-run = { from: pos, to, tau, t0: performance.now() };
+const roll = (to, tau, quiet) => {
+if (F) return;
+run = { from: pos, to: inside(to), tau: tau || 90, t0: performance.now(), quiet };
 go();
 };
 box.addEventListener("pointerdown", e => {
 if (F || e.button > 0) return;
-const spinning = !!run && Math.abs(run.to - pos) > 0.5;
-run = null; // a finger stops the wheel
-F = { id: e.pointerId, y0: e.clientY, from: pos, pos, spinning, L: [[performance.now(), e.clientY]], far: false };
+const moving = !!run && Math.abs(run.to - pos) > 0.5;
+run = null; // a finger stops it
+F = { id: e.pointerId, x0: e.clientX, from: pos, pos, moving, L: [[performance.now(), e.clientX]], far: false };
 try {
 box.setPointerCapture(e.pointerId);
 } catch (_) {}
 });
 box.addEventListener("pointermove", e => {
 if (!F || F.id !== e.pointerId) return;
-if (!F.far && Math.abs(e.clientY - F.y0) > 4) {
+if (!F.far && Math.abs(e.clientX - F.x0) > 4) {
 F.far = true;
-F.y0 = e.clientY; // no jump of the first few points
+F.x0 = e.clientX; // no jump of the first few points
 }
 if (!F.far) return;
-F.pos = F.from - (e.clientY - F.y0) / o.row;
-F.L.push([performance.now(), e.clientY]);
+const p = F.from - (e.clientX - F.x0) / o.gap,
+over = p - inside(p);
+F.pos = inside(p) + over / (1 + Math.abs(over) * 0.35); // past the last line it gets heavy
+F.L.push([performance.now(), e.clientX]);
 if (F.L.length > 12) F.L.shift();
 go();
 });
@@ -6101,23 +6093,22 @@ const f = F,
 now = performance.now();
 F = null;
 pos = f.pos;
-if (!f.far && !f.spinning && e.type === "pointerup") {
-const r = box.getBoundingClientRect(),
-d = Math.round((e.clientY - r.top - r.height / 2) / (o.row * 0.9));
-return roll(Math.round(pos) + Math.max(-3, Math.min(3, d)), 90);
+if (!f.far && !f.moving && e.type === "pointerup") {
+const r = box.getBoundingClientRect();
+return roll(Math.round(pos + (e.clientX - r.left - r.width / 2) / o.gap), 110);
 }
 const L = f.L.filter(p => now - p[0] < 110),
 a = L[0],
 b = L[L.length - 1],
-v = L.length > 1 && b[0] > a[0] ? -(b[1] - a[1]) / (b[0] - a[0]) / o.row : 0, // numbers in a thousandth of a second
-to = Math.round(pos + Math.max(-0.12, Math.min(0.12, v)) * 480),
+v = L.length > 1 && b[0] > a[0] ? -(b[1] - a[1]) / (b[0] - a[0]) / o.gap : 0, // minutes in a thousandth of a second
+to = inside(Math.round(pos + Math.max(-0.16, Math.min(0.16, v)) * 420)),
 way = to - pos;
-roll(to, Math.abs(v) > 0.0015 && way * v > 0 ? Math.max(110, Math.min(620, way / v)) : 90);
+roll(to, Math.abs(v) > 0.0015 && way * v > 0 ? Math.max(110, Math.min(560, way / v)) : 90);
 };
 box.addEventListener("pointerup", end);
 box.addEventListener("pointercancel", end);
 draw();
-return { busy: () => !!(F || run) };
+return { roll, size: () => ((half = box.clientWidth / 2), draw()) };
 }
 const textHash = s => {
 let h = 2166136261;
@@ -20326,7 +20317,15 @@ const trumpCardsLeft = d => {
 const used = trumpUsed(d);
 return Math.max(0, 2 + trumpExtra(used) - used.length);
 };
-function trumpSetMinutes(exId) {
+const trumpPace = {};
+function trumpSetMinutes(exId, s) {
+if (trumpPace.key !== s.id) {
+Object.keys(trumpPace).forEach(k => delete trumpPace[k]);
+trumpPace.key = s.id;
+}
+return trumpPace[exId] || (trumpPace[exId] = trumpSetPace(exId));
+}
+function trumpSetPace(exId) {
 const by = {},
 gaps = [];
 Object.values(S.sets).forEach(x => {
@@ -20350,7 +20349,7 @@ const items = s.items,
 N = items.length,
 ex = items.map(it => getEx(it.ex) || {}),
 tags = items.map(it => tagsOf(it.ex)),
-min = items.map(it => trumpSetMinutes(it.ex)),
+min = items.map(it => trumpSetMinutes(it.ex, s)),
 left = items.map(it => Math.max(0, it.n - Object.keys(loggedByIdx(s, it.ex)).length)),
 week = {},
 here = {},
@@ -21402,6 +21401,7 @@ return {
 canvas: cv,
 paint,
 cast,
+number: mark,
 colours: c => (col = c),
 jobs: [
 () => texture(6, gl.REPEAT, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, trumpClouds())),
@@ -21732,6 +21732,7 @@ col = c;
 },
 more: () => (soon.length ? soon.shift()() || true : false),
 paint,
+number: m => (number = m),
 cast: (c, minutes) => {
 number = minutes;
 const key = JSON.stringify(c.masks.map(q => q || 0))
@@ -21962,12 +21963,162 @@ try {
 startTrumpSource("back", Math.min(0.95, 0.5 + T.hold * 0.2), 0, 0, 0, TRUMP_BACK_LANDS / sec);
 } catch (_) {}
 }
+const TRUMP_HANDS = ["30", "45", "own"];
+const TRUMP_OWN = { from: 10, to: 90, start: 20 };
+const TRUMP_FAN = 380; // how long a card is on its way
+const trumpHandMinutes = (T, k) => (k === "own" ? T.own : +k);
+function trumpHandLight(scene, lit, k) {
+scene.sheets.forEach(q => {
+if (!q.card) return;
+const on = lit[q.i] == null ? 1 : lit[q.i],
+m = 1 - (1 - on) * k;
+q.hot *= 0.1 + 0.9 * m;
+q.dim *= (0.3 + 0.7 * m) * (1 - 0.3 * k);
+q.edge *= (0.3 + 0.7 * m) * (1 - 0.12 * k);
+q.dark += (1 - q.dark) * k; // nothing shines through from the card behind it
+});
+scene.page = Math.max(scene.page, k);
+return scene;
+}
+const trumpLitOf = cast => cast.ex.map(e => (e.n ? 1 : 0));
+function paintTrumpStill(T, k) {
+const P = T.painter,
+v = T.view,
+cv = T.hand[k],
+res = P.canvas.width / v.W,
+w = Math.round(cv.clientWidth * res),
+h = Math.round(cv.clientHeight * res),
+m = trumpHandMinutes(T, k),
+q = trumpCastOf(T.s, m),
+view = { W: v.W * res, H: v.H * res, cardH: v.cardH * res, cardY: v.cardY, sign: { x: 0, y: 0, h: 20 } };
+P.number(m);
+P.paint(trumpHandLight(trumpScene(q.cast, q.times, view, { t: 0, back: 1, after: 0, clock: T.clock }), trumpLitOf(q.cast), 1), T.clock);
+cv.width = w;
+cv.height = h;
+cv.getContext("2d").drawImage(P.canvas, (v.W * res - w) / 2, v.cardY * v.H * res - h / 2, w, h, 0, 0, w, h);
+P.number(T.minutes);
+}
+function dealTrumpHand(T) {
+if (!T.play || !T.painter.number) return;
+const box = document.createElement("div");
+box.className = "trp-hand";
+T.el.insertBefore(box, T.painter.canvas);
+T.hand = {};
+TRUMP_HANDS.forEach(k => {
+const cv = (T.hand[k] = document.createElement("canvas"));
+cv.style.cssText =
+"width:" + T.view.cardH + "px;height:" + T.view.cardH * 1.16 + "px;top:" + (T.view.cardY * T.view.H - T.view.cardH * 0.58) + "px";
+box.appendChild(cv);
+});
+placeTrumpHand(T, true);
+const left = TRUMP_HANDS.filter(k => k !== T.pick);
+const next = () => {
+if (trumpPage !== T || T.state !== "rest") return;
+if (left.length) {
+paintTrumpStill(T, left.shift());
+return requestAnimationFrame(next);
+}
+placeTrumpHand(T);
+};
+requestAnimationFrame(next);
+}
+function placeTrumpHand(T, closed) {
+const h = T.view.cardH,
+side = TRUMP_HANDS.filter(k => k !== T.pick).sort((a, b) => trumpHandMinutes(T, a) - trumpHandMinutes(T, b));
+T.sides = side;
+TRUMP_HANDS.forEach(k => {
+const e = T.hand[k],
+s = side.indexOf(k) * 2 - 1;
+e.classList.toggle("mid", k === T.pick);
+e.style.transform =
+"translateX(-50%)" +
+(k === T.pick || closed
+? ""
+: " translate(" + (s * h * 0.2).toFixed(1) + "px," + (h * 0.095).toFixed(1) + "px) rotate(" + s * 9.5 + "deg) scale(.87)");
+});
+}
+function trumpHandAt(T, x, y) {
+if (!T.hand || !T.sides) return null;
+const h = T.view.cardH,
+dx = x - T.view.W / 2,
+dy = y - T.view.cardY * T.view.H;
+return Math.abs(dx) > h * 0.36 && dy > -h * 0.42 && dy < h * 0.64 ? T.sides[dx < 0 ? 0 : 1] : null;
+}
+function pickTrumpHand(T, k) {
+if (T.pick === k || T.state !== "rest" || T.hold) return;
+haptic();
+paintTrumpStill(T, T.pick);
+paintTrumpStill(T, k);
+T.pick = k;
+T.minutes = trumpHandMinutes(T, k);
+setTrumpCast(T, true);
+const e = T.hand[k];
+T.painter.canvas.style.opacity = 0;
+T.turn = trumpNewTurn();
+TRUMP_HANDS.forEach(q => T.hand[q].classList.remove("front"));
+e.classList.add("front");
+placeTrumpHand(T);
+if (T.ruler) T.ruler.roll(T.minutes, 120, true);
+clearTimeout(T.fan);
+T.fan = setTimeout(() => endTrumpFan(T), TRUMP_FAN);
+}
+function endTrumpFan(T) {
+if (!T.fan) return;
+clearTimeout(T.fan);
+T.fan = 0;
+T.painter.canvas.style.opacity = "";
+TRUMP_HANDS.forEach(q => T.hand[q].classList.remove("front"));
+}
+function bindTrumpRuler() {
+const T = trumpPage;
+T.ruler = makeRuler($(".trp-rul", T.el), {
+from: TRUMP_OWN.from,
+to: TRUMP_OWN.to,
+at: T.minutes,
+gap: 11,
+every: 15,
+step: m => {
+if (T.state !== "rest" || T.hold) return;
+if (T.fan) endTrumpFan(T);
+T.own = m;
+T.minutes = m;
+if (T.pick !== "own") {
+if (T.hand) paintTrumpStill(T, T.pick);
+T.pick = "own";
+if (T.hand) placeTrumpHand(T);
+}
+sayTrumpHand(T, trumpCastOf(T.s, m));
+if (T.painter && T.painter.number) T.painter.number(m);
+T.planned = false;
+clearTimeout(T.check);
+T.check = setTimeout(() => trumpPage === T && setTrumpCast(T), 160);
+},
+rest: () => {},
+});
+}
+function sayTrumpHand(T, q) {
+const all = q.list.length,
+n = q.list.filter(x => x.n).length,
+sets = q.list.reduce((t, x) => t + x.n, 0);
+T.litTo = trumpLitOf(q.cast);
+$(".trp-fit", T.el).textContent =
+(n === all ? "All " + trumpCount(all, "exercise") : n + " of " + trumpCount(all, "exercise")) + ", " + trumpCount(sets, "set");
+}
+function stepTrumpHand(T, scene) {
+const rest = T.state === "rest" ? 1 : 0,
+to = T.litTo || trumpLitOf(T.cast);
+T.near = T.near == null ? 1 : Math.abs(rest - T.near) < 0.01 ? rest : T.near + (rest - T.near) * 0.2;
+T.lit = to.map((v, i) => {
+const was = T.lit && T.lit[i] != null ? T.lit[i] : v;
+return Math.abs(v - was) < 0.01 ? v : was + (v - was) * 0.22;
+});
+return trumpHandLight(scene, T.lit, T.near);
+}
 const TRUMP_HOLD =
 /[?&]dev\b/.test(location.search) && +new URLSearchParams(location.search).get("tsec")
 ? +new URLSearchParams(location.search).get("tsec")
 : 30; // test only: a shorter hold
-const TRUMP_TIMES = [30, 45];
-const TRUMP_CUSTOM = { from: 10, to: 90, row: 40, start: 20 };
+const TRUMP_FIRST = 30; // the card that stands in front when he comes in
 const TRUMP_END = 2.85; // seconds after the lock until the page is gone
 let trumpPage = null;
 ACT.iwTrump = () => {
@@ -21988,10 +22139,10 @@ fetchTrumpSound();
 function warmTrump() {
 const s = activeSession();
 if (!s || trumpPage) return;
-if (trumpOn(s) || trumpCardsLeft(s.d)) makeTrumpPainter(trumpCastOf(s, trumpOn(s) ? 0 : TRUMP_TIMES[0]).cast, trumpMinutes(s));
+if (trumpOn(s) || trumpCardsLeft(s.d)) makeTrumpPainter(trumpCastOf(s, trumpOn(s) ? 0 : TRUMP_FIRST).cast, trumpMinutes(s));
 loadTrumpSound();
 }
-const trumpMinutes = s => (trumpOn(s) ? s.items.find(it => it.trump).trump : TRUMP_TIMES[0]);
+const trumpMinutes = s => (trumpOn(s) ? s.items.find(it => it.trump).trump : TRUMP_FIRST);
 function makeTrumpPainter(cast, minutes) {
 const X = trumpStudio;
 clearTimeout(X.sleep);
@@ -22091,24 +22242,18 @@ left,
 play,
 on,
 used,
-minutes: on ? trumpMinutes(s) : TRUMP_TIMES[0],
-custom: TRUMP_CUSTOM.start,
-isCustom: false,
+minutes: on ? trumpMinutes(s) : TRUMP_FIRST,
+pick: "" + TRUMP_FIRST,
+own: TRUMP_OWN.start,
 hold: 0,
 back: 1,
-up: 0,
 after: 0,
 clock: 0,
 idle: 0,
 state: "rest",
 turn: trumpNewTurn(),
-}),
-tile = (m, big, small) => '<button data-a="trumpTime" data-m="' + m + '"><b>' + big + "</b><span>" + small + "</span></button>",
-keeps = m => {
-const q = trumpCastOf(s, m);
-return trumpCount(q.plan.n.filter(Boolean).length, "exercise");
-};
-el.className = "trp";
+});
+el.className = "trp" + (play ? " pick" : "");
 el.innerHTML =
 '<div class="trp-low"></div><div class="trp-top"><button class="trp-x" data-a="trumpClose" aria-label="Close">' +
 ICON.close +
@@ -22120,10 +22265,7 @@ ICON.close +
 : "Two new cards on Sunday") +
 '</p></div><div class="trp-stage"></div>' +
 (play
-? '<div class="trp-time"><div class="trp-up"><h3>Pick your time</h3><div class="trp-pick"><i></i>' +
-TRUMP_TIMES.map(m => tile(m, m + "<small>min</small>", keeps(m))).join("") +
-tile("custom", "Custom", T.custom + " min") +
-'</div></div><div class="trp-whl"><i></i><div class="trp-sc"></div><span>min</span></div></div><div class="trp-say"><p></p><p></p></div>' +
+? '<div class="trp-time"><p class="trp-fit"></p><div class="trp-rul"></div></div><div class="trp-say"><p></p><p></p></div>' +
 '<button class="trp-hold"><i></i><span>Hold</span><em></em></button>'
 : '<div class="trp-was' +
 (on ? "" : " two") +
@@ -22141,8 +22283,7 @@ setTrumpView(T);
 if (play) {
 T.btn = $(".trp-hold", el);
 T.wide = T.btn.clientWidth;
-drawTrumpTime();
-bindTrumpWheel();
+bindTrumpRuler();
 bindTrumpHold();
 }
 if (play || on) bindTrumpTurn();
@@ -22187,16 +22328,9 @@ st = $(".trp-stage", el).getBoundingClientRect(),
 W = el.clientWidth,
 H = el.clientHeight,
 cards = T.play || T.on ? 1 : T.used.length,
-room = st.height + (T.play ? 150 : 0), // the times stand lower while the wheel is away
-h = Math.min(T.play ? room * 0.76 : room * 0.86, W * (cards > 1 ? 0.6 : 1.02));
-T.view = {
-W,
-H,
-cardH: h,
-cardY: (st.top + room * (T.play ? 0.45 : 0.5)) / H,
-wheel: { k: Math.min(1, (st.height * 0.86) / h), y: (room * 0.45 - st.height * 0.49) / H },
-sign: { x: W / 2, y: H * 0.1, h: 15 },
-};
+room = st.height,
+h = Math.min(T.play ? room / 1.14 : room * 0.86, W * (T.play ? 0.85 : cards > 1 ? 0.6 : 1.02)); // the two cards behind hang lower than the first
+T.view = { W, H, cardH: h, cardY: (st.top + room * 0.5 - (T.play ? h * 0.05 : 0)) / H, sign: { x: W / 2, y: H * 0.1, h: 15 } };
 if (T.play || T.on) return;
 const day = noonOf(T.s.d).getDay();
 T.gone = T.used.map(s => {
@@ -22208,52 +22342,16 @@ return Object.assign(trumpUsedCast(s.items), { back: day / 6, col: trumpColours(
 });
 T.cast = Object.assign({}, T.cast, { ex: [], masks: T.gone.map(u => ({ side: u.side, m: u.m })) });
 }
-ACT.trumpTime = el => {
-const T = trumpPage;
-if (!T || T.state !== "rest" || T.hold) return;
-haptic();
-T.isCustom = el.dataset.m === "custom";
-T.minutes = T.isCustom ? T.custom : +el.dataset.m;
-drawTrumpTime();
-setTrumpCast(T);
-};
-function drawTrumpTime() {
-const T = trumpPage,
-all = $$(".trp-pick button", T.el),
-at = T.isCustom ? all.length - 1 : TRUMP_TIMES.indexOf(T.minutes);
-all.forEach((b, i) => b.classList.toggle("on", i === at));
-$(".trp-pick > i", T.el).style.transform = "translateX(calc(" + at + " * (100% + 8px)))";
-T.el.classList.toggle("cus", T.isCustom);
-}
-function setTrumpCast(T) {
+function setTrumpCast(T, soft) {
 const q = trumpCastOf(T.s, T.play ? T.minutes : 0);
 clearTimeout(T.check);
 Object.assign(T, { plan: q.plan, list: q.list, cast: q.cast, times: q.times, same: q.same, planned: true });
 if (T.painter) T.painter.cast(T.cast, T.minutes);
 if (!T.play || !T.btn) return;
+sayTrumpHand(T, q);
+if (soft) T.lit = null;
 T.btn.classList.toggle("off", T.same);
 $("span", T.btn).textContent = T.same ? "Already that short" : "Hold";
-}
-function bindTrumpWheel() {
-const T = trumpPage,
-R = TRUMP_CUSTOM,
-small = $(".trp-pick [data-m=custom] span", T.el);
-makeWheel($(".trp-sc", T.el), {
-count: R.to - R.from + 1,
-at: T.custom - R.from,
-row: R.row,
-text: i => R.from + i,
-step: i => {
-T.custom = R.from + i;
-if (!T.isCustom || T.state !== "rest") return;
-T.minutes = T.custom;
-small.textContent = T.custom + " min";
-T.planned = false;
-clearTimeout(T.check);
-T.check = setTimeout(() => trumpPage === T && T.isCustom && setTrumpCast(T), 160);
-},
-rest: () => {},
-});
 }
 function bindTrumpTurn() {
 const T = trumpPage,
@@ -22304,6 +22402,8 @@ q.held = false;
 const now = performance.now();
 if (now - at > 80) q.speed = [0, 0]; // it stood still before he let go
 if (way < 8 && now - from < 300) {
+const k = trumpHandAt(T, x, y);
+if (k) return pickTrumpHand(T, k);
 haptic();
 q.speed = [11, 0];
 }
@@ -22344,6 +22444,7 @@ T.backFor = Math.min(T.backFor, gone / 1000 + 0.18);
 }
 function startTrumpHold(T, at) {
 const now = performance.now();
+if (T.fan) endTrumpFan(T);
 T.state = "hold";
 T.downAt = at > now - 120 && at <= now ? at : now;
 T.hold = 0.001;
@@ -22488,6 +22589,7 @@ P.canvas.addEventListener("webglcontextlost", () => trumpPage === T && T.state =
 sizeTrump(T);
 T.clock = 0;
 T.whole = 0.12;
+dealTrumpHand(T);
 drawTrump(T);
 }
 const sizeTrump = T => T.painter.size(Math.round(T.view.W * trumpDots()), Math.round(T.view.H * trumpDots()));
@@ -22499,7 +22601,10 @@ const ms = now - T.last;
 T.last = now;
 if (T.painter && T.state !== "done") watchTrumpSpeed(T, ms);
 trumpStep(T, now, Math.min(ms, 50) / 1000);
-if (T.painter && T.state === "rest" && !T.turn.held && ++T.idle % 5 === 0) T.painter.more();
+if (T.painter && T.state === "rest" && !T.turn.held && ++T.idle % 5 === 0) {
+T.painter.more();
+if (T.play && T.idle > 30 && T.ahead !== TRUMP_OWN.to) trumpCastOf(T.s, (T.ahead = T.ahead ? T.ahead + 1 : TRUMP_OWN.from));
+}
 if (trumpPage === T && T.painter) drawTrump(T);
 }
 function watchTrumpSpeed(T, ms) {
@@ -22524,16 +22629,13 @@ sizeTrump(T);
 }
 }
 function drawTrump(T) {
-const wheel = T.isCustom && T.state === "rest" ? 1 : 0;
-T.up = Math.abs(wheel - T.up) < 0.002 ? wheel : T.up + (wheel - T.up) * 0.16;
 const v = T.view,
-small = T.state === "done" ? 1 : 1 - (1 - v.wheel.k) * T.up,
 res = T.painter.canvas.width / v.W,
 big = {
 W: v.W * res,
 H: v.H * res,
-cardH: v.cardH * res * small,
-cardY: v.cardY - (T.state === "done" ? 0 : T.up * v.wheel.y),
+cardH: v.cardH * res,
+cardY: v.cardY,
 sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
 },
 scene =
@@ -22542,7 +22644,7 @@ T.play || T.on
 : trumpUsedScene(T.gone, big, T.clock);
 if (T.state === "rest" && T.clock > T.whole) trumpWhole(scene, T.clock - T.whole);
 if (scene.page > 0) T.el.style.setProperty("--room", (1 - scene.page).toFixed(3));
-T.painter.paint(scene, T.clock);
+T.painter.paint(T.hand ? stepTrumpHand(T, scene) : scene, T.clock);
 }
 function trumpUsualMinutes(s) {
 const t = Object.values(S.sessions)

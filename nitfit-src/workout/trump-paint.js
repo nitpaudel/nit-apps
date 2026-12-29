@@ -428,6 +428,7 @@ function trumpGlassPainter(cv, body) {
     canvas: cv,
     paint,
     cast,
+    number: mark,
     colours: c => (col = c),
     jobs: [
       () => texture(6, gl.REPEAT, () => gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 256, 256, 0, gl.RED, gl.UNSIGNED_BYTE, trumpClouds())),

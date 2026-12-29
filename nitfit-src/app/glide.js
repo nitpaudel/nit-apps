@@ -27,7 +27,7 @@ function placeThumb(box, on, still) {
       return a && a.d <= d ? a : { b, d };
     }, null).b;
   // Rows of plain buttons: the one under the finger lights up, letting go presses it, letting go outside does nothing
-  const PLAIN_ROWS = '.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs,.trp-pick';
+  const PLAIN_ROWS = '.w7s-g,.iw-chips8,.nt-w,.pz,#sheet[data-n="iwdel"] .iw-sheet,.kp-rir,.n7-bs';
   const startRow = (box, e) => {
     const L = $$("button", box)
       .filter(b => !b.disabled && b.offsetWidth)

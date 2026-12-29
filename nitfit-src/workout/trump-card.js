@@ -9,8 +9,7 @@ const TRUMP_HOLD =
   /[?&]dev\b/.test(location.search) && +new URLSearchParams(location.search).get("tsec")
     ? +new URLSearchParams(location.search).get("tsec")
     : 30; // test only: a shorter hold
-const TRUMP_TIMES = [30, 45];
-const TRUMP_CUSTOM = { from: 10, to: 90, row: 40, start: 20 };
+const TRUMP_FIRST = 30; // the card that stands in front when he comes in
 const TRUMP_END = 2.85; // seconds after the lock until the page is gone
 let trumpPage = null;
 
@@ -36,10 +35,10 @@ function warmTrumpFiles() {
 function warmTrump() {
   const s = activeSession();
   if (!s || trumpPage) return;
-  if (trumpOn(s) || trumpCardsLeft(s.d)) makeTrumpPainter(trumpCastOf(s, trumpOn(s) ? 0 : TRUMP_TIMES[0]).cast, trumpMinutes(s));
+  if (trumpOn(s) || trumpCardsLeft(s.d)) makeTrumpPainter(trumpCastOf(s, trumpOn(s) ? 0 : TRUMP_FIRST).cast, trumpMinutes(s));
   loadTrumpSound();
 }
-const trumpMinutes = s => (trumpOn(s) ? s.items.find(it => it.trump).trump : TRUMP_TIMES[0]);
+const trumpMinutes = s => (trumpOn(s) ? s.items.find(it => it.trump).trump : TRUMP_FIRST);
 
 // the painter for these exercises. The same one stays for the whole workout, so the second time costs nothing
 function makeTrumpPainter(cast, minutes) {
@@ -151,24 +150,18 @@ function openTrumpPage() {
       play,
       on,
       used,
-      minutes: on ? trumpMinutes(s) : TRUMP_TIMES[0],
-      custom: TRUMP_CUSTOM.start,
-      isCustom: false,
+      minutes: on ? trumpMinutes(s) : TRUMP_FIRST,
+      pick: "" + TRUMP_FIRST,
+      own: TRUMP_OWN.start,
       hold: 0,
       back: 1,
-      up: 0,
       after: 0,
       clock: 0,
       idle: 0,
       state: "rest",
       turn: trumpNewTurn(),
-    }),
-    tile = (m, big, small) => '<button data-a="trumpTime" data-m="' + m + '"><b>' + big + "</b><span>" + small + "</span></button>",
-    keeps = m => {
-      const q = trumpCastOf(s, m);
-      return trumpCount(q.plan.n.filter(Boolean).length, "exercise");
-    };
-  el.className = "trp";
+    });
+  el.className = "trp" + (play ? " pick" : "");
   el.innerHTML =
     '<div class="trp-low"></div><div class="trp-top"><button class="trp-x" data-a="trumpClose" aria-label="Close">' +
     ICON.close +
@@ -180,10 +173,7 @@ function openTrumpPage() {
         : "Two new cards on Sunday") +
     '</p></div><div class="trp-stage"></div>' +
     (play
-      ? '<div class="trp-time"><div class="trp-up"><h3>Pick your time</h3><div class="trp-pick"><i></i>' +
-        TRUMP_TIMES.map(m => tile(m, m + "<small>min</small>", keeps(m))).join("") +
-        tile("custom", "Custom", T.custom + " min") +
-        '</div></div><div class="trp-whl"><i></i><div class="trp-sc"></div><span>min</span></div></div><div class="trp-say"><p></p><p></p></div>' +
+      ? '<div class="trp-time"><p class="trp-fit"></p><div class="trp-rul"></div></div><div class="trp-say"><p></p><p></p></div>' +
         '<button class="trp-hold"><i></i><span>Hold</span><em></em></button>'
       : '<div class="trp-was' +
         (on ? "" : " two") +
@@ -201,8 +191,7 @@ function openTrumpPage() {
   if (play) {
     T.btn = $(".trp-hold", el);
     T.wide = T.btn.clientWidth;
-    drawTrumpTime();
-    bindTrumpWheel();
+    bindTrumpRuler();
     bindTrumpHold();
   }
   if (play || on) bindTrumpTurn();
@@ -252,17 +241,9 @@ function setTrumpView(T) {
     W = el.clientWidth,
     H = el.clientHeight,
     cards = T.play || T.on ? 1 : T.used.length,
-    room = st.height + (T.play ? 150 : 0), // the times stand lower while the wheel is away
-    h = Math.min(T.play ? room * 0.76 : room * 0.86, W * (cards > 1 ? 0.6 : 1.02));
-  T.view = {
-    W,
-    H,
-    cardH: h,
-    cardY: (st.top + room * (T.play ? 0.45 : 0.5)) / H,
-    // with the wheel: as large as the place that is left
-    wheel: { k: Math.min(1, (st.height * 0.86) / h), y: (room * 0.45 - st.height * 0.49) / H },
-    sign: { x: W / 2, y: H * 0.1, h: 15 },
-  };
+    room = st.height,
+    h = Math.min(T.play ? room / 1.14 : room * 0.86, W * (T.play ? 0.85 : cards > 1 ? 0.6 : 1.02)); // the two cards behind hang lower than the first
+  T.view = { W, H, cardH: h, cardY: (st.top + room * 0.5 - (T.play ? h * 0.05 : 0)) / H, sign: { x: W / 2, y: H * 0.1, h: 15 } };
   // the used cards, in the colours of their days
   if (T.play || T.on) return;
   const day = noonOf(T.s.d).getDay();
@@ -277,58 +258,18 @@ function setTrumpView(T) {
 }
 
 // ----- the time -----
-ACT.trumpTime = el => {
-  const T = trumpPage;
-  if (!T || T.state !== "rest" || T.hold) return;
-  haptic();
-  T.isCustom = el.dataset.m === "custom";
-  T.minutes = T.isCustom ? T.custom : +el.dataset.m;
-  drawTrumpTime();
-  setTrumpCast(T);
-};
-function drawTrumpTime() {
-  const T = trumpPage,
-    all = $$(".trp-pick button", T.el),
-    at = T.isCustom ? all.length - 1 : TRUMP_TIMES.indexOf(T.minutes);
-  all.forEach((b, i) => b.classList.toggle("on", i === at));
-  // the light glides to the time he picked
-  $(".trp-pick > i", T.el).style.transform = "translateX(calc(" + at + " * (100% + 8px)))";
-  T.el.classList.toggle("cus", T.isCustom);
-}
 // a card is never spent on a workout that already fits in the time
-function setTrumpCast(T) {
+function setTrumpCast(T, soft) {
   const q = trumpCastOf(T.s, T.play ? T.minutes : 0);
   clearTimeout(T.check);
   Object.assign(T, { plan: q.plan, list: q.list, cast: q.cast, times: q.times, same: q.same, planned: true });
   if (T.painter) T.painter.cast(T.cast, T.minutes);
   if (!T.play || !T.btn) return;
+  sayTrumpHand(T, q);
+  if (soft) T.lit = null;
   T.btn.classList.toggle("off", T.same);
   $("span", T.btn).textContent = T.same ? "Already that short" : "Hold";
 }
-// Custom: an endless wheel (app/wheel.js), after 90 minutes comes 10 again
-function bindTrumpWheel() {
-  const T = trumpPage,
-    R = TRUMP_CUSTOM,
-    small = $(".trp-pick [data-m=custom] span", T.el);
-  makeWheel($(".trp-sc", T.el), {
-    count: R.to - R.from + 1,
-    at: T.custom - R.from,
-    row: R.row,
-    text: i => R.from + i,
-    step: i => {
-      T.custom = R.from + i;
-      if (!T.isCustom || T.state !== "rest") return;
-      T.minutes = T.custom;
-      small.textContent = T.custom + " min";
-      // the plan is worked out when the wheel gets slower, not on every number it passes
-      T.planned = false;
-      clearTimeout(T.check);
-      T.check = setTimeout(() => trumpPage === T && T.isCustom && setTrumpCast(T), 160);
-    },
-    rest: () => {},
-  });
-}
-
 // ----- his finger turns the card -----
 function bindTrumpTurn() {
   const T = trumpPage,
@@ -379,6 +320,8 @@ function bindTrumpTurn() {
     const now = performance.now();
     if (now - at > 80) q.speed = [0, 0]; // it stood still before he let go
     if (way < 8 && now - from < 300) {
+      const k = trumpHandAt(T, x, y);
+      if (k) return pickTrumpHand(T, k);
       // only a tap: the card shows its other side
       haptic();
       q.speed = [11, 0];
@@ -424,6 +367,7 @@ function bindTrumpHold() {
 }
 function startTrumpHold(T, at) {
   const now = performance.now();
+  if (T.fan) endTrumpFan(T);
   T.state = "hold";
   // the story starts when his finger came down, not when the phone got round to it
   T.downAt = at > now - 120 && at <= now ? at : now;
@@ -580,6 +524,7 @@ function showTrumpCard(T, P, atOnce) {
   sizeTrump(T);
   T.clock = 0;
   T.whole = 0.12;
+  dealTrumpHand(T);
   drawTrump(T);
 }
 const sizeTrump = T => T.painter.size(Math.round(T.view.W * trumpDots()), Math.round(T.view.H * trumpDots()));
@@ -592,7 +537,11 @@ function trumpFrame(T, now) {
   if (T.painter && T.state !== "done") watchTrumpSpeed(T, ms);
   trumpStep(T, now, Math.min(ms, 50) / 1000);
   // while he only looks, what is still missing for the hold gets ready, a little at a time
-  if (T.painter && T.state === "rest" && !T.turn.held && ++T.idle % 5 === 0) T.painter.more();
+  if (T.painter && T.state === "rest" && !T.turn.held && ++T.idle % 5 === 0) {
+    T.painter.more();
+    // every minute of the ruler is worked out before he gets there
+    if (T.play && T.idle > 30 && T.ahead !== TRUMP_OWN.to) trumpCastOf(T.s, (T.ahead = T.ahead ? T.ahead + 1 : TRUMP_OWN.from));
+  }
   if (trumpPage === T && T.painter) drawTrump(T);
 }
 // Speed before sharpness: a phone that can not keep up gets fewer dots, at once. If fewer dots do not help (the iPhone's low power mode
@@ -619,17 +568,13 @@ function watchTrumpSpeed(T, ms) {
   }
 }
 function drawTrump(T) {
-  // the wheel for his own time needs room: the card goes up and gets smaller
-  const wheel = T.isCustom && T.state === "rest" ? 1 : 0;
-  T.up = Math.abs(wheel - T.up) < 0.002 ? wheel : T.up + (wheel - T.up) * 0.16;
   const v = T.view,
-    small = T.state === "done" ? 1 : 1 - (1 - v.wheel.k) * T.up,
     res = T.painter.canvas.width / v.W,
     big = {
       W: v.W * res,
       H: v.H * res,
-      cardH: v.cardH * res * small,
-      cardY: v.cardY - (T.state === "done" ? 0 : T.up * v.wheel.y),
+      cardH: v.cardH * res,
+      cardY: v.cardY,
       sign: { x: v.sign.x * res, y: v.sign.y * res, h: v.sign.h * res },
     },
     scene =
@@ -638,5 +583,5 @@ function drawTrump(T) {
         : trumpUsedScene(T.gone, big, T.clock);
   if (T.state === "rest" && T.clock > T.whole) trumpWhole(scene, T.clock - T.whole);
   if (scene.page > 0) T.el.style.setProperty("--room", (1 - scene.page).toFixed(3));
-  T.painter.paint(scene, T.clock);
+  T.painter.paint(T.hand ? stepTrumpHand(T, scene) : scene, T.clock);
 }
