@@ -1,7 +1,7 @@
 // The + sheet: the list of all cards, and a kind's cards standing in a circle he can turn.
 
-// The sheet: the whole list of cards, and a kind slides in from the right. openCardSheet(id) = Edit : the card he picks
-// takes the place of the card he held. openCardSheet() = plus: it comes at the end ----------
+// The sheet: the whole list of cards, and a kind slides in from the right. openCardSheet(id) = a tap on a card in edit mode: the card he picks
+// takes its place. openCardSheet() = plus: it comes at the end ----------
 let cardSheet = null; // cardSheet: { root, rep, kind, vs, i }
 const kindRow = (h, wd, st) =>
   '<div class="n4-dg e6-one' + (wd ? " wd" : "") + '"' + (st ? ' style="' + st + '"' : "") + ">" + h + "</div>";
@@ -577,7 +577,7 @@ ACT.e6put = el => {
   if (rep && rep !== id && dash.includes(rep)) {
     dash = dash.filter(x => x !== id).map(x => (x === rep ? id : x));
     if (rep.startsWith("m-")) more.mus = (more.mus || c.mus).filter(x => x !== rep.slice(2));
-  } // it stands where the held card stood, never twice
+  } // it stands where that card stood, never twice
   else if (!dash.includes(id)) dash.push(id);
   const old = w === "swap" ? rep || id : null;
   closeCardSheet(() => {
@@ -598,6 +598,6 @@ ACT.e6put = el => {
       fillEditGrid();
       const n = editing.el[id];
       if (n && n.animate) n.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
-    } else changeHomeCards(() => saveHomeSettings(Object.assign({ dash }, more)), id);
+    } else changeHomeCards(() => saveHomeSettings(Object.assign({ dash }, more)));
   });
 };

@@ -432,9 +432,8 @@ ACT.tab = el => {
   const t = el.dataset.tab;
   if (editing) {
     if (t === TAB) return editing.s.scrollTo({ top: 0, behavior: "smooth" });
-    if (t !== "workout") return carryEditMode(t, then => changeTab(el, then)); // from Home to Summary and back it stays on
-    ACT.e6done();
-  } // edit mode is open
+    closeEditMode(); // going to another tab ends it, so no card shakes on any other page
+  }
   tabScroll[TAB] = $("#main").scrollTop;
   if (t === TAB) {
     $("#main").scrollTo({ top: 0, behavior: "smooth" });
@@ -442,8 +441,7 @@ ACT.tab = el => {
   }
   changeTab(el);
 };
-// then: what comes right after the new page is drawn
-function changeTab(el, then) {
+function changeTab(el) {
   const t = el.dataset.tab,
     bs = tabButtons(),
     from = bs.findIndex(b => b.classList.contains("on")),
@@ -459,7 +457,6 @@ function changeTab(el, then) {
     } finally {
       tabSwitching = false;
     }
-    if (then) then();
   };
   if (el._glass) {
     fade();
