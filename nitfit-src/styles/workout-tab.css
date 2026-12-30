@@ -211,13 +211,6 @@
   transition-delay: 0s;
 }
 /* recent workouts, like the latest transactions under a Wallet card */
-@media (prefers-reduced-motion: reduce) {
-  .w7-anim .w7-c,
-  .w7-wal {
-    transition: none;
-  }
-}
-
 .w7-rest .w7-t {
   width: auto;
   bottom: calc(100% - 230px);
@@ -436,12 +429,6 @@ img.w7-art.w7-artl {
     opacity: 1;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .w7-dusk .w7-night > * {
-    animation: none;
-  }
-}
-
 .w7-top {
   position: absolute;
   left: 20px;

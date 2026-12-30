@@ -93,7 +93,7 @@ addEvent("weight.logged", { kg: 61.2 });
 `applyEvent` in `app/log.js` turns events into the state `S` (`S.sets`, `S.sessions`, `S.weights`, settings). `rebuild()` does that for the whole
 log when the app opens. For the graphs, `syncDayRecords()` in `home/log-by-day.js` makes one record per day from `S`.
 
-**Drawing.** A screen is one string of HTML. `render()` draws the open tab, `renderPage()` the page over it. After a change, call one of them.
+**Drawing.** A screen is one string of HTML. `render()` draws the open tab, `renderPage()` the page over it. After a change, call one of them. What moves as it comes in (the rings, the bars, the lines of a graph) is a CSS animation that `startMoving()` in `app/pages.js` lets go once the first picture is on the screen; on a tab it runs again each time he comes back to it. There is no setting for less motion, and the iPhone's own Reduce Motion is not asked: everybody gets the animations.
 
 ```js
 openPage({ kind: "n4sets" });        // slides a page in; ACT.pageBack() goes back

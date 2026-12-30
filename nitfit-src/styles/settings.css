@@ -122,6 +122,11 @@
   background: #1c1c1e;
   overflow: hidden;
 }
+/* the profile, his settings and the lists behind it stand on the same black as the pages that open from them */
+.n4.n4-pslay.bl,
+.n4.n4-pssheet:has(> .bl:not(.gone)) {
+  background: #000;
+}
 .n4.n4-pslay.gone {
   pointer-events: none;
 }
@@ -137,6 +142,18 @@
   align-items: center;
   height: 78px;
   padding: 0 16px;
+}
+/* on an iPhone that fades the top of the screen (styles/base.css) the row stands lower, at the height of the row of a page */
+html.n26 .n4-psh {
+  height: 82px;
+  align-items: end;
+  padding-bottom: 11px;
+}
+html.n26 .n4-psh b {
+  padding-bottom: 11px;
+}
+html.n26 .n4-psv {
+  padding-top: 13px;
 }
 .n4 .n4-psh b {
   text-align: center;
@@ -162,10 +179,11 @@
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior: contain;
-  margin-top: -10px;
-  padding: 10px 0 calc(env(safe-area-inset-bottom) + 34px);
-  -webkit-mask: linear-gradient(#0000 0, #000 12px);
-  mask: linear-gradient(#0000 0, #000 12px);
+  padding-bottom: calc(env(safe-area-inset-bottom) + 12px);
+}
+.n4 .n4-psin.fades {
+  -webkit-mask: linear-gradient(#0000 0, #000 var(--fade));
+  mask: linear-gradient(#0000 0, #000 var(--fade));
 }
 .n4 .n4-psin .n4-sr {
   padding-right: 20px;
@@ -173,6 +191,9 @@
 .n4 .n4-psin .n4-sgp {
   background: #2c2c2e;
   margin-top: 20px;
+}
+.n4 .bl .n4-psin .n4-sgp {
+  background: var(--sgp);
 }
 .n4 .n4-psin .n4-sgh {
   margin-top: 26px;
@@ -445,27 +466,6 @@
     background 0.15s;
 }
 
-.n4 .n4-fbk {
-  display: flex;
-  gap: 8px;
-  margin: 8px 16px 0;
-  flex-wrap: wrap;
-}
-.n4 .n4-fbk button {
-  height: 36px;
-  padding: 0 14px;
-  border-radius: 18px;
-  background: #1c1c1e;
-  font: 500 15px/1 var(--t);
-  color: #fff;
-  box-shadow: inset 0 0 0 1.5px transparent;
-}
-.n4 .n4-fbk button.n4-on {
-  background: color-mix(in oklab, var(--c-nav) 20%, #1c1c1e);
-  color: var(--c-nav);
-  box-shadow: inset 0 0 0 1.5px var(--c-nav);
-}
-
 .n4 .n4-fbbox {
   padding: 12px 16px;
 }
@@ -494,11 +494,6 @@
   width: 100%;
 }
 
-.n4 .n4-fbr .n4-st {
-  white-space: normal;
-  padding: 10px 0;
-}
-
 .n4 .n4-soc button {
   width: 40px;
   height: 40px;
@@ -514,11 +509,6 @@
   height: 34px;
   border-radius: 9px;
   display: block;
-}
-
-.n4 .n4-wseg {
-  margin: 8px 16px 0;
-  background: rgba(118, 118, 128, 0.24);
 }
 
 /* the Fitbit page */
@@ -594,18 +584,6 @@
   word-break: break-all;
 }
 
-/* the Less motion switch */
-html.n4calm *,
-html.n4calm *::before,
-html.n4calm *::after {
-  animation-duration: 1ms !important;
-  animation-delay: 0s !important;
-  animation-iteration-count: 1 !important;
-  transition-duration: 1ms !important;
-  transition-delay: 0s !important;
-  scroll-behavior: auto !important;
-}
-
 /* the profile sheet stands outside the pages, so it can lie over the whole app */
 #n4ps {
   position: fixed;
@@ -619,6 +597,9 @@ html.n4calm *::after {
 /* a page lies over the sheet: the sheet waits right under it, over the tab bar and the small player */
 body.psunder #n4ps {
   z-index: 28;
+}
+body.psunder #page {
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1);
 }
 body.psunder #tabs,
 body.psunder #mini {
@@ -650,9 +631,6 @@ body.psunder #mini {
   border-radius: 38px 38px 0 0;
   transform: translateY(110%);
   transition: transform 0.5s cubic-bezier(0.32, 0.72, 0, 1);
-  box-shadow:
-    0 -1px 0 rgba(255, 255, 255, 0.06),
-    0 -20px 50px rgba(0, 0, 0, 0.45);
   overflow: hidden;
   will-change: transform;
 }

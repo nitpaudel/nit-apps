@@ -421,7 +421,7 @@ const setsCardHeight = () => ($("#page .iw-list") || {}).offsetHeight || 0;
 function shrinkSetsCard(from) {
   const l = $("#page .iw-list"),
     to = l ? l.offsetHeight : 0;
-  if (!to || !from || from <= to || reducedMotion()) return;
+  if (!to || !from || from <= to) return;
   l.style.overflow = "hidden";
   l.animate([{ height: from + "px" }, { height: to + "px" }], { duration: 300, easing: APPLE_EASE }).onfinish = () =>
     (l.style.overflow = "");

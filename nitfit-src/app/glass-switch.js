@@ -191,13 +191,10 @@ let switchTouch = null,
 const switchInput = e => (e.target.matches && e.target.matches("input[data-gw]") ? e.target : null);
 function flipSwitch(input) {
   lastHapticTap = Date.now(); // the iPhone has ticked by itself
-  if (wantsNoMotion()) input.parentNode.classList.toggle("on", input.checked);
-  else {
-    const M = startSwitch(input, !input.checked);
-    M.is = input.checked;
-    M.finger = null;
-    M.until = Math.max(M.until, performance.now() + 170);
-  }
+  const M = startSwitch(input, !input.checked);
+  M.is = input.checked;
+  M.finger = null;
+  M.until = Math.max(M.until, performance.now() + 170);
   ACT[input.dataset.gw](input);
 }
 // the app itself turns it (his iPhone said no to the weather)
@@ -226,7 +223,6 @@ document.addEventListener(
     if (!i || e.touches.length > 1) return;
     const t = e.touches[0];
     switchTouch = { in: i, x: t.clientX, y: t.clientY, was: i.checked, box: i.getBoundingClientRect(), far: 0, moved: false, done: false };
-    if (wantsNoMotion()) return;
     startSwitch(i, i.checked).held = true;
   },
   { passive: true }

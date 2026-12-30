@@ -1,8 +1,4 @@
 /* Home: the grid and its cards. Drawn by home/dashboard.js */
-.tseen .n4-wkw .n4-wp em {
-  animation: none !important;
-}
-
 .d2bk {
   display: flex;
   align-items: center;
@@ -297,12 +293,17 @@
 }
 .n4 .n4-wkw .n4-wp em {
   transform-origin: 50% 100%;
-  animation: n4grow 0.5s cubic-bezier(0.25, 0.46, 0.2, 1) backwards;
+  animation: n4grow 0.6s cubic-bezier(0.25, 0.46, 0.2, 1) backwards;
   transition: opacity 0.25s;
 }
-.n4 .n4-wkw.n4-still .n4-wp em,
-.n4.n4-quiet .n4-wkw .n4-wp em,
-.n4.n4-quiet .n4-ch .n4-bars em {
+.waits .n4 .n4-wkw .n4-wp em {
+  animation-play-state: paused;
+}
+.zero .n4 .n4-wkw .n4-wp em {
+  transform: scaleY(0);
+  animation: none;
+}
+.n4 .n4-wkw.n4-still .n4-wp em {
   animation: none;
 }
 

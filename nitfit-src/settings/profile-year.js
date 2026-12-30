@@ -330,7 +330,7 @@ ACT.pfYear = el => {
   box.style.minHeight = box.offsetHeight + "px"; // an empty year is short: the page keeps its place under his finger
   $("#n4ps .pf-step").innerHTML = yearStepper(profileYear);
   box.innerHTML = yearBody(profileYear);
-  if (box.animate && !wantsNoMotion())
+  if (box.animate)
     box.animate(
       [
         { transform: "translateX(" + d * 26 + "px)", opacity: 0 },

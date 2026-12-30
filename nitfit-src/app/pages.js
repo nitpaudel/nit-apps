@@ -113,13 +113,13 @@ function render() {
   const m = paneShow(TAB),
     keep = m.dataset.tab === TAB ? m.scrollTop : tabScroll[TAB] || 0,
     ok = tabSwitching && paneIsFresh(m);
-  m.classList.toggle("tseen", ok);
-  if (!ok) {
+  if (ok) moveAgain(m);
+  else {
     paneFill(m, TAB);
     m.scrollTop = keep;
+    startMoving(m);
   }
   colorTheDay();
-  runRings(m); // a tab that was already there doesn't raise its bars again, like Apple's
   m.__sc = null;
   watchScrollEdge(m);
   paneWarm();
@@ -141,6 +141,7 @@ function renderPage(keepScroll) {
     pageStack = [];
   } // the workout is over
   renderCount++;
+  drawStill = !!keepScroll; // a page that opens grows its graph, one that is only drawn again where it stands does not
   if (pageOnSheet && pageOnSheet !== (pageStack[0] || PAGE)) closeProfile(); // the page over the profile sheet is gone without a Back: a workout started
   if (!PAGE && keepScroll && profileViews && profileViews[profileViews.length - 1] === "menu") afterSwitch(() => drawProfile(0)); // his settings stand on it
   const pg = $("#page"),
@@ -172,11 +173,12 @@ function renderPage(keepScroll) {
                 : "";
     pg.dataset.c = K === "muscle" ? "bd" : "";
   }
+  drawStill = false;
   drawMiniPlayer();
   if (PAGE) {
     bindPlainSwitch(pg);
     $$(".gsw", pg).forEach(b => placeThumb(b, null, true));
-    runRings(pg);
+    if (!keepScroll) startMoving(pg);
     watchScrollEdge(pg);
     if (keepScroll) pg.scrollTop = y;
     if (K === "log" && setOn("keepAlive")) wakeOn();
@@ -195,7 +197,10 @@ function renderPage(keepScroll) {
       if (K === "wsum") drawFinishBody(PAGE.id, 0);
       drawTrumpFinish(PAGE.id);
     }
-  } else if (!workoutFalling) pg.classList.remove("vup");
+  } else {
+    if (!workoutFalling) pg.classList.remove("vup");
+    uncoverTab();
+  }
   moveBarOutside();
   requestAnimationFrame(layStacks);
   runBarClock();
@@ -229,6 +234,7 @@ function openPage(p) {
   else {
     tabScroll[TAB] = $("#main").scrollTop;
     pg.__slideAt = Date.now();
+    setTimeout(coverTab, 450); // once the page covers it
   }
   PAGE = p;
   closeSheet();
@@ -278,51 +284,52 @@ function installPageHtml() {
   );
 }
 
-// Paint the empty ring first, then hand both the arc and the arrow their final value.
-// The two rAFs guarantee the browser has drawn frame zero, so the transition always
-// runs instead of snapping straight to the end.
+// The rings of Training score and Health, the bars and the lines of a graph are CSS animations. A tab or a page comes in with all of them at
+// zero (the class "waits", in styles/score-page.css, health.css, dashboard.css and graphs.css) and they start as soon as the pictures
+// follow each other evenly, mostly after three of them
+// (0.05 s): the heavy first one is behind us then, and not one step of the move is lost. While they run, body.ringing keeps heavy work away
 let ringTimer = 0;
-function runRings(root) {
-  const list = (root || document).querySelectorAll("svg.dsv[data-f]");
-  if (!list.length) return;
-  let any = false;
-  list.forEach(sv => {
-    if (sv.__ran) return;
-    sv.__ran = 1;
-    any = true;
-    const arc = sv.querySelector(".arc"),
-      bg = sv.querySelector(".dbg"),
-      c = arc && parseFloat(arc.getAttribute("stroke-dasharray"));
-    if (c) arc.style.strokeDashoffset = "calc(" + c + "px - " + (c - sv.dataset.off).toFixed(3) + "px * var(--rg))";
-    if (bg) bg.style.transform = "rotate(calc(" + sv.dataset.rot + "deg * var(--rg)))";
-  });
-  if (!any) return;
-  document.body.classList.add("ringing");
-  clearTimeout(ringTimer);
-  ringTimer = setTimeout(() => document.body.classList.remove("ringing"), 1050);
-  // a page that is still sliding in starts its rings once it has settled, so the ring and the slide
-  // never fight for the same frames (that was a stutter)
-  const wait = root && root.__slideAt ? Math.max(0, 380 - (Date.now() - root.__slideAt)) : 0;
-  if (wait) {
+function startMoving(el) {
+  el.classList.add("waits");
+  el.classList.remove("zero");
+  if (el.querySelector("svg.dsv[data-f], .h-ring, .n4-bars, .n4-wkw")) {
+    document.body.classList.add("ringing");
     clearTimeout(ringTimer);
-    ringTimer = setTimeout(() => document.body.classList.remove("ringing"), 1050 + wait);
+    ringTimer = setTimeout(() => document.body.classList.remove("ringing"), 1100);
   }
-  setTimeout(
-    () =>
-      requestAnimationFrame(() =>
-        requestAnimationFrame(() => {
-          list.forEach(sv => {
-            if (sv.__set) return;
-            sv.__set = 1;
-            const arc = sv.querySelector(".arc"),
-              bg = sv.querySelector(".dbg");
-            if (arc || bg) sv.style.setProperty("--rg", 1);
-          });
-        })
-      ),
-    wait
-  );
+  let first = 0,
+    last = 0,
+    even = 0;
+  const look = now => {
+    first = first || now;
+    even = last && now - last < 40 ? even + 1 : 0;
+    last = now;
+    if (even < 2 && now - first < 500) return requestAnimationFrame(look);
+    if (el.id === "main" && tabIsCovered) return; // a page lies over it by now
+    el.classList.remove("waits");
+  };
+  requestAnimationFrame(look);
 }
+// They move again each time he comes to a tab, from another tab or from a page
+function moveAgain(tab) {
+  tab.querySelectorAll(".n4-wkw.n4-still").forEach(e => e.classList.remove("n4-still"));
+  tab.querySelectorAll("[data-hp].still").forEach(e => e.classList.remove("still"));
+  tab.classList.add("zero");
+  void tab.offsetWidth; // the browser has to see them without a move first, or it goes on with the old one
+  startMoving(tab);
+}
+// under a page that lies over it, the tab waits with everything at zero, so it can grow as he comes back
+let tabIsCovered = false;
+const coverTab = () => {
+  if (!PAGE || PAGE.kind === "log" || pageOnSheet) return;
+  tabIsCovered = true;
+  $("#main").classList.add("zero");
+};
+const uncoverTab = () => {
+  if (!tabIsCovered) return;
+  tabIsCovered = false;
+  moveAgain($("#main"));
+};
 
 // the soft fade at the top belongs to scrolling, not to sitting still
 function watchScrollEdge(el) {
@@ -357,6 +364,7 @@ function putPageAside(pg) {
   pg.querySelectorAll(".n4-list").forEach(l => {
     l.style.contentVisibility = "visible";
   }); // real heights, so it stands at the same spot
+  pg.querySelectorAll(".n4-ch, .n4-wkw, .n4-eb, svg.dsv").forEach(e => e.classList.add("n4-still")); // moving a node would start its animation again
   while (pg.firstChild) h.appendChild(pg.firstChild);
   return { h, y, ev: EV.length, gen: drawGeneration, day: today() };
 }
@@ -386,6 +394,7 @@ if (window.MutationObserver)
       m = /translateX\(([\d.]+)px\)/.exec(pg.style.transform || ""),
       prev = pageStack[pageStack.length - 1],
       kept = isKeptPage(prev) && prev._dom;
+    if (pageOnSheet && !prev) return sheetFollows(m ? Math.max(0, 1 - +m[1] / (pg.clientWidth || innerWidth)) : 1, pg.style.transition);
     if (!m || !PAGE || !prev || !(kept || prev.__snap)) return hidePageUnderneath();
     if (!pageUnderneath && kept) {
       pageUnderneath = kept.h;
@@ -422,7 +431,7 @@ if (/slowmo/.test(location.search)) {
 ACT.tab = el => {
   const t = el.dataset.tab;
   if (editing) {
-    if (t === TAB) return editing.s.scrollTo({ top: 0, behavior: wantsNoMotion() ? "auto" : "smooth" });
+    if (t === TAB) return editing.s.scrollTo({ top: 0, behavior: "smooth" });
     if (t !== "workout") return carryEditMode(t, then => changeTab(el, then)); // from Home to Summary and back it stays on
     ACT.e6done();
   } // edit mode is open
@@ -460,6 +469,7 @@ function changeTab(el, then) {
     tabGlass.run = true;
     tabGlass.rid = (tabGlass.rid || 0) + 1;
     tellTabGlass({ t: "fly", from: from >= 0 ? from : to, to, id: tabGlass.rid });
+    landTabGlass();
     fade();
     return;
   }

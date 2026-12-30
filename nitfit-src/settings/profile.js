@@ -46,7 +46,8 @@ const PENCIL_ICON =
 const BLUE_CHECK =
   '<svg class="pf-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7.2 12.4l3.2 3.2 6.4-7" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const profileWidth = () => Math.min(innerWidth, 600);
-const PROFILE_LIGHT = ["root", "me", "years", "glance"]; // the views on the dark page with the quiet light. The lists stay on grey
+const PROFILE_OPEN = ["root", "me", "years", "glance"], // the views without cards of rows
+  PROFILE_BLACK = ["root", "me", "years", "menu", "rec", "week"]; // on the black of every page. At a glance has its blue, Health its grey
 const PROFILE_VIEWS = {
   root: [
     "",
@@ -192,7 +193,8 @@ function profileLayer(views) {
     P = PROFILE_VIEWS[v],
     lay = document.createElement("div"),
     button = (act, icon, name) => '<button class="n4-circ" data-a="' + act + '" aria-label="' + name + '">' + icon + "</button>";
-  lay.className = "n4 n4-pslay" + (PROFILE_LIGHT.includes(v) ? " pf" : "") + (v === "root" ? " top" : "");
+  lay.className =
+    "n4 n4-pslay" + (PROFILE_OPEN.includes(v) ? " pf" : "") + (PROFILE_BLACK.includes(v) ? " bl" : "") + (v === "root" ? " top" : "");
   lay.innerHTML =
     '<div class="n4-psh">' +
     (v === "root"
@@ -213,6 +215,20 @@ function profileLayer(views) {
     "</div></div>";
   return lay;
 }
+// what he scrolls away fades out under the row at the top. Where nothing is scrolled there is no fade, so everything stands sharp
+document.addEventListener(
+  "scroll",
+  e => {
+    const v = e.target;
+    if (!v.classList || !v.classList.contains("n4-psin")) return;
+    const y = between(v.scrollTop, 0, 14);
+    if (v.__fade === y) return;
+    v.__fade = y;
+    v.classList.toggle("fades", y > 0);
+    v.style.setProperty("--fade", y + "px");
+  },
+  { capture: true, passive: true }
+);
 let profileScroll = []; // how far each view under the top one was scrolled
 const SLIDE = { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" }; // as fast as a page
 // draw the top view. dir 1 slides it in, -1 slides the last one away, 0 draws it anew where it stands
@@ -233,7 +249,7 @@ function drawProfile(dir) {
   if (old) old.classList.add("gone");
   growBio();
   if (!old) return;
-  if (!dir || wantsNoMotion()) return old.remove();
+  if (!dir) return old.remove();
   slideLayers(dir > 0 ? neu : old, dir > 0 ? old : neu, dir > 0 ? 1 : 0, dir > 0 ? 0 : 1, () => old.remove());
 }
 // from and to: 0 = it lies there, 1 = it is out at the right
@@ -295,13 +311,27 @@ function closeProfile() {
 // A page that is opened from the sheet (openPage) slides in over it, and the sheet stays as it is under the page. Back slides the page away
 // and there it is again
 let pageOnSheet = null; // the first page over the sheet
+// the view on the sheet moves with the page over it, like the one before on every view of the sheet. k: 1 = the page covers it, 0 = the page is away
+function sheetFollows(k, move) {
+  const lay = $("#n4ps .n4-pslay:not(.gone)");
+  if (!lay) return;
+  lay.style.transition = move || "none";
+  lay.style.transform = k ? "translateX(" + -28 * k + "%)" : "";
+}
+const PAGE_SLIDE = "transform 0.38s cubic-bezier(0.32, 0.72, 0, 1)"; // as SLIDE, and as the page over it (body.psunder in styles/settings.css)
 function sheetUnderPage(p) {
   pageOnSheet = p;
   document.body.classList.add("psunder");
+  sheetFollows(1, PAGE_SLIDE);
 }
 function backToSheet() {
   pageOnSheet = null;
   drawProfile(0); // a number may be new
+  if (!pageWasSwiped) {
+    sheetFollows(1);
+    void $("#n4ps .n4-pslay:not(.gone)").offsetWidth;
+    sheetFollows(0, PAGE_SLIDE);
+  }
   setTimeout(() => pageOnSheet || document.body.classList.remove("psunder"), 420);
 }
 

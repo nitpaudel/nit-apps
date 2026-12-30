@@ -134,7 +134,7 @@ function redrawScoreCard() {
   redrawHomeStill(render);
   const now = $(card + ".n4-rw svg"),
     words = $(card + ".n4-rm");
-  if (!was || !now || !now.animate || wantsNoMotion()) return;
+  if (!was || !now || !now.animate) return;
   const off = !!currentPause(),
     ring = off ? was : now; // the coloured one
   if (off) {
@@ -241,7 +241,7 @@ ACT.n7cust = () => {
   );
   s.addEventListener("click", e => {
     const i = sp.indexOf(e.target);
-    if (i >= 0) s.scrollTo({ top: i * 30, behavior: wantsNoMotion() ? "auto" : "smooth" });
+    if (i >= 0) s.scrollTo({ top: i * 30, behavior: "smooth" });
   });
   draw();
   void v.offsetHeight;

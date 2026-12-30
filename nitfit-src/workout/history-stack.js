@@ -89,14 +89,13 @@ function toggleStack(g, open) {
   g.classList.toggle("cl", !open);
   l.style.height = h1 + "px";
   haptic();
-  if (!wantsNoMotion())
-    after.forEach(e => {
-      if (e.animate)
-        e.animate([{ transform: "translateY(" + (h0 - h1) + "px)" }, { transform: "none" }], {
-          duration: 340,
-          easing: "cubic-bezier(.3,.85,.35,1)",
-        });
-    });
+  after.forEach(e => {
+    if (e.animate)
+      e.animate([{ transform: "translateY(" + (h0 - h1) + "px)" }, { transform: "none" }], {
+        duration: 340,
+        easing: "cubic-bezier(.3,.85,.35,1)",
+      });
+  });
   clearTimeout(g.__t);
   g.__t = setTimeout(() => {
     g.classList.remove("anim", "op");

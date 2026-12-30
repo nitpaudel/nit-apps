@@ -370,7 +370,7 @@ function moveRulerTo(v, now) {
         R.auto = false;
       }, 90);
     };
-  if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+  if (now) return done();
   let x = sc.scrollLeft,
     t0 = 0;
   const step = t => {

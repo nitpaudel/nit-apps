@@ -160,7 +160,6 @@ function hideHealthCard(id) {
   const el = healthCardOn(id);
   if (el) el.remove();
   delete healthShown[id];
-  if (wantsNoMotion()) return;
   const now = at();
   $$("[data-hp]", box).forEach(e => {
     const dy = was[e.dataset.hp] - now[e.dataset.hp];
@@ -213,8 +212,7 @@ const HEALTH_SHELF = {
       saveEditOrder();
       const p = editing.L[id];
       setTimeout(() => {
-        if (editing)
-          editing.s.scrollTo({ top: editing.g.offsetTop + p.y - innerHeight * 0.3, behavior: wantsNoMotion() ? "auto" : "smooth" });
+        if (editing) editing.s.scrollTo({ top: editing.g.offsetTop + p.y - innerHeight * 0.3, behavior: "smooth" });
       }, 120);
     });
   },

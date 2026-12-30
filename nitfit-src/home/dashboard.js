@@ -133,9 +133,9 @@ function homeSettings() {
     split: c.split || 6,
     rest: c.rest || 2,
     wkStart: c.wkStart || "sun",
-    fb: c.fb || [],
+    fb: c.fb || [], // what he wrote in Send feedback before 15.90. The page is gone, his words stay
     health: c.health && typeof c.health === "object" ? c.health : {}, // the order of the cards on Summary (health/order.js)
-    app: Object.assign({ start: "dashboard", ask: false, recap: false, calm: false }, c.app || {}), // Settings, When NitFit opens and Less motion
+    app: Object.assign({ start: "dashboard", ask: false, recap: false }, c.app || {}), // Settings, When NitFit opens
   };
 }
 
@@ -576,7 +576,6 @@ ACT.n4wkcard = () => {
 // once when NitFit has read its log (app/boot.js), before the first screen
 function applyStartSettings() {
   const a = homeSettings().app;
-  applyLessMotion();
   if (START_TABS.some(x => x[0] === a.start)) TAB = a.start;
   setTimeout(greetOnOpen, 1100);
 }

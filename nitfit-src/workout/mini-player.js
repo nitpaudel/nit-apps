@@ -8,7 +8,7 @@ ACT.minimize = (y0, v) => {
     pageStack = [];
     renderPage();
   };
-  if (!(PAGE && PAGE.kind === "log") || reducedMotion()) {
+  if (!(PAGE && PAGE.kind === "log")) {
     leave();
     return render();
   }
@@ -64,7 +64,6 @@ function miniPlayerBox() {
   p.remove();
   return r;
 }
-const reducedMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // open: the workout grows up out of the mini bar; its edges open out from the bar's box
 const clipTo = (R, r) =>

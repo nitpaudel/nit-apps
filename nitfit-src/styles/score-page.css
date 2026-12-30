@@ -9,11 +9,30 @@
 /* No contain and no layer for every ring: contain clipped the ring flat on two sides, and hundreds of layers were slower. Only the two
    big dials get a layer, and only while they fill */
 svg.dsv {
-  transition: --rg 0.9s cubic-bezier(0.25, 0.46, 0.2, 1);
+  --rg: 1;
   display: block;
   flex: none;
   max-width: none;
   overflow: visible;
+}
+svg.dsv[data-f] {
+  animation: n4dial 0.9s cubic-bezier(0.25, 0.46, 0.2, 1);
+}
+svg.dsv.n4-still[data-f],
+.n4-still .n4-pop {
+  animation: none;
+}
+.waits svg.dsv[data-f] {
+  animation-play-state: paused;
+}
+.zero svg.dsv[data-f] {
+  --rg: 0;
+  animation: none;
+}
+@keyframes n4dial {
+  from {
+    --rg: 0;
+  }
 }
 svg.dsv .arc,
 svg.dsv .dbg {
@@ -23,12 +42,6 @@ svg.dsv .dbg {
   transform-box: view-box;
   transform-origin: 50% 50%;
 }
-@media (prefers-reduced-motion: reduce) {
-  svg.dsv {
-    transition: none;
-  }
-}
-
 .arc {
   transition: stroke-dasharray 0.6s cubic-bezier(0.32, 0.72, 0, 1);
 }
@@ -353,6 +366,14 @@ body.ringing .nph {
   margin-left: -1.5px;
   background: linear-gradient(to bottom, color-mix(in oklab, var(--c) 75%, var(--hi, #fff)), var(--c) 80%);
   border-radius: 1.5px;
+  transform-origin: 50% 100%;
+  animation: n4grow 0.6s cubic-bezier(0.25, 0.46, 0.2, 1) backwards;
+}
+.waits .n4-eb em {
+  animation-play-state: paused !important;
+}
+.n4 .n4-eb.n4-still em {
+  animation: none;
 }
 
 .n4 .n4-ebx {
