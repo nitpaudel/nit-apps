@@ -1,8 +1,8 @@
 // Edit mode on Home: the cards wobble, move, go away. And the small menu when he holds a card.
 
 // Changing Home, exactly like Apple Fitness. Sizes, springs and timing are measured from
-// his own screen recording (24 Dec, 11:35), so please don't invent here: hold a card = Edit and Hide; Edit = a sheet with the
-// versions of that card; hold and pull = edit mode (+ on the left, tick on the right, wobbling cards with a minus);
+// his own screen recording (24 Dec, 11:35), so please don't invent here: hold a card = Edit and Hide; Edit = edit mode, the
+// same one as Customize Dashboard, and so does hold and pull (+ on the left, tick on the right, wobbling cards with a minus);
 // + = one long list, "Add a Card to Your Dashboard". The look: styles/edit-mode.css. Reading a saved layout: readLayout() in home/dashboard.js.
 // The grid by numbers: two columns, 180 high, 10 between; Scale weight is two rows high. The first free half is always filled.
 const WIDE_CARDS = { score: 180, scale: 370 };
@@ -254,7 +254,7 @@ const HOME_BOARD = {
   add: () => openCardSheet(),
   tap: id => openCardSheet(id),
   menu: [
-    ["e6hc", "Edit"],
+    ["e6hm", "Edit"],
     ["e6hr", "Hide", 1],
   ],
   ready: () => readyThePlus(),
@@ -269,30 +269,18 @@ function readyThePlus() {
   }, 650);
 }
 let editing = null; // open: { B the board, ids, el, drag, W, gone: taken off this time }
-// how he goes from one page to the other with edit mode on (ACT.tab): the old one stays on top until the new one stands
-function carryEditMode(tab, go) {
-  const old = editing,
-    B = [HOME_BOARD, HEALTH_BOARD].find(b => b.tab === tab);
-  dropCard();
-  if (cardSheet) closeCardSheet();
-  unmountCardSheet();
-  tabScroll[TAB] = old.s.scrollTop;
-  editing = null;
-  go(() => {
-    openEditMode(B);
-    setTimeout(() => old.root.remove(), 200);
-  });
-}
-function openEditMode(B = HOME_BOARD) {
+// dark: it comes from the hold menu. Then it stands at once under the dark, which fades away, or the page would light up in between
+function openEditMode(B = HOME_BOARD, dark) {
   if (editing) return true;
   const main = $("#main"),
     dg = $(B.grid);
-  if (!dg || PAGE) return false;
+  if (!dg || PAGE || TAB !== B.tab) return false;
   closeSheet();
   const top = dg.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop,
     root = document.createElement("div");
   root.id = "e6";
   root.className = "n4";
+  if (dark) root.style.transition = "none";
   root.innerHTML =
     '<div class="e6-s"><div style="height:' +
     top +
@@ -511,20 +499,27 @@ function redrawHomeStill(f) {
       } catch (e) {}
     });
 }
-ACT.e6done = () => {
-  if (!editing) return;
+// The end of edit mode. draw: draws what comes under it, and then it fades away. Without it he goes to another tab, and it is gone at once
+function closeEditMode(draw) {
   dropCard();
-  if (cardSheet) unmountCardSheet();
+  if (cardSheet) closeCardSheet();
+  unmountCardSheet();
   const R = editing.root,
     y = editing.s.scrollTop;
   editing = null;
-  haptic();
-  redrawHomeStill(render);
+  if (draw) draw();
   $("#main").scrollTop = y;
   document.body.classList.remove("e6on", "e6over");
+  if (!draw) return void R.remove();
+  R.style.transition = "";
   R.classList.remove("on");
   R.classList.add("out");
   setTimeout(() => R.remove(), 300);
+}
+ACT.e6done = () => {
+  if (!editing) return;
+  haptic();
+  closeEditMode(() => redrawHomeStill(render));
 };
 ACT.e6add = () => {
   if (!editing || editing.drag) return;
@@ -549,8 +544,7 @@ ACT.e6rm = el => {
 };
 
 // change Home without edit mode: the cards slide to their new places
-function changeHomeCards(f, fade) {
-  // fade = the card that was swapped in place: it only comes up softly
+function changeHomeCards(f) {
   const R = {},
     all = () => [...document.querySelectorAll("#main .n4-dg > [data-cid]")];
   all().forEach(e => {
@@ -562,7 +556,7 @@ function changeHomeCards(f, fade) {
     const a = R[e.dataset.cid],
       b = e.getBoundingClientRect();
     if (!e.animate) return;
-    if (!a || e.dataset.cid === fade) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+    if (!a) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
     else if (Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 1)
       e.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px)" }, { transform: "none" }], {
         duration: 420,
@@ -647,19 +641,11 @@ function openHoldMenu(card, x, y) {
   pickBySliding($(".e6-mn", root));
   void root.offsetHeight;
   root.classList.add("on");
-  if (!fx && B === HOME_BOARD)
-    setTimeout(() => {
-      if (holdMenu && holdMenu.root === root) mountCardSheet();
-    }, 220); // the list behind Edit is put together once the menu stands
 }
 function closeHoldMenu(then) {
   const h = holdMenu;
   if (h) {
     holdMenu = null;
-    if (!cardSheet)
-      setTimeout(() => {
-        if (!cardSheet && !editing && !holdMenu) unmountCardSheet();
-      }, 300);
     h.root.classList.remove("on");
     document.body.classList.remove("e6hold");
     h.card.classList.remove("e6-held");
@@ -668,12 +654,12 @@ function closeHoldMenu(then) {
   if (then) then(); // what he picked starts at once, while the menu is still going away
 }
 ACT.e6hx = () => closeHoldMenu();
-ACT.e6hc = () => {
-  const id = holdMenu && holdMenu.id;
-  if (!id) return;
+// Edit on Home, Move cards on Summary
+ACT.e6hm = () => {
+  if (!holdMenu) return;
+  const B = holdMenu.B;
   haptic();
-  openCardSheet(id);
-  closeHoldMenu();
+  closeHoldMenu(() => openEditMode(B, true));
 };
 
 // a finger that slides over the menu lights up the row under it, and letting go picks that row, like Apple's
@@ -804,7 +790,7 @@ ACT.e6hr = () => {
         h.live = false;
         eat = Date.now();
         closeHoldMenu();
-        if (openEditMode(h.B) && !h.B.fixed(h.id)) grabCard(h.id, x, y);
+        if (openEditMode(h.B, true) && !h.B.fixed(h.id)) grabCard(h.id, x, y);
       }
       return;
     } // hold and pull: straight into edit mode

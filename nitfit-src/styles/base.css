@@ -57,6 +57,7 @@
 
 html.n26 {
   --nf: 26px;
+  --nfs: 11px; /* the same for a sheet, which starts lower */
 }
 
 * {

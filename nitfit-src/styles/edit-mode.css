@@ -6,6 +6,7 @@
 /* one real card outside its grid */
 .n4 .n4-dg.e6-one {
   display: block;
+  padding: 0; /* the room Home keeps under its last card would cut the days off here */
   width: 170px;
   height: 180px;
   flex: none;
@@ -22,7 +23,9 @@
   pointer-events: none;
 }
 .e6-one em,
-.e6-in em {
+.e6-one svg.dsv,
+.e6-in em,
+.e6-in svg.dsv {
   animation: none !important;
 }
 
@@ -395,6 +398,10 @@ body.e6dim #e6 .e6-in {
 .n4 .e6-cl {
   z-index: 6;
 }
+.n4 .e6-cl,
+.n4 .e7-cu .e6-gl {
+  top: calc(16px + var(--nfs, 0px));
+}
 
 .n4 .e6-st {
   touch-action: pan-y;
@@ -425,7 +432,7 @@ body.e6over #main {
   right: 0;
   top: 0;
   z-index: 5;
-  height: 70px;
+  height: calc(70px + var(--nfs, 0px));
   pointer-events: none;
 }
 .e6-nv::before {
@@ -441,7 +448,7 @@ body.e6over #main {
   position: absolute;
   left: 60px;
   right: 60px;
-  top: 27px;
+  top: calc(27px + var(--nfs, 0px));
   text-align: center;
   font: 600 17px/22px var(--t);
   color: #fff;

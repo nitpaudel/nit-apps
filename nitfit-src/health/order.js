@@ -142,11 +142,6 @@ const HEALTH_BOARD = {
   },
 };
 ACT.healthEdit = () => openEditMode(HEALTH_BOARD);
-ACT.e6hm = () => {
-  if (!holdMenu) return;
-  haptic();
-  closeHoldMenu(() => openEditMode(HEALTH_BOARD));
-};
 // hidden from the small menu: the others close up
 function hideHealthCard(id) {
   const box = $("#main .h-tab"),
