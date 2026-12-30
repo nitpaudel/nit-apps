@@ -398,10 +398,6 @@ body.e6dim #e6 .e6-in {
 .n4 .e6-cl {
   z-index: 6;
 }
-.n4 .e6-cl,
-.n4 .e7-cu .e6-gl {
-  top: calc(16px + var(--nfs, 0px));
-}
 
 .n4 .e6-st {
   touch-action: pan-y;
@@ -432,7 +428,7 @@ body.e6over #main {
   right: 0;
   top: 0;
   z-index: 5;
-  height: calc(70px + var(--nfs, 0px));
+  height: 70px;
   pointer-events: none;
 }
 .e6-nv::before {
@@ -448,7 +444,7 @@ body.e6over #main {
   position: absolute;
   left: 60px;
   right: 60px;
-  top: calc(27px + var(--nfs, 0px));
+  top: 27px;
   text-align: center;
   font: 600 17px/22px var(--t);
   color: #fff;
