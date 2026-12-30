@@ -95,7 +95,7 @@ function settingsList() {
     ) +
     settingsGroup(
       settingsRow("Share my training", "", "n4share", { bare: true }) +
-        settingsRow("Check for a new version", APP_VERSION, "n4upd", { bare: true })
+        settingsRow("Check for a new version", APP_VERSION, "n4upd", { blue: true })
     ) +
     settingsFooter()
   );
