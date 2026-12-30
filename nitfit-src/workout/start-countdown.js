@@ -118,7 +118,7 @@ ACT.w5go = el => {
 
 ACT.resume = () => {
   const m = $("#mini"),
-    from = !PAGE && !reducedMotion() ? rectOf(m) : null; // the workout grows out of the small bar
+    from = !PAGE ? rectOf(m) : null; // the workout grows out of the small bar
   if (from) $("#page").classList.add("vup");
   closeSheet();
   closeDialog();

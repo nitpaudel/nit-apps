@@ -198,7 +198,7 @@ HEALTH_LIVE["h-turn"] = box => {
   }
   box.prepend(cv);
   $(".h-g", box).remove();
-  if (!wantsNoMotion() && !document.documentElement.classList.contains("n4calm") && Date.now() - ($("#page").__slideAt || 0) < 600) {
+  if (Date.now() - ($("#page").__slideAt || 0) < 600) {
     S.up = 0.02;
     draw();
     setTimeout(() => {

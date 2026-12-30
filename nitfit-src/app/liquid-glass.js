@@ -320,6 +320,24 @@ function glassEngine(post) {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
+  // Are the icons and words really in the glass? The iPhone can throw its pictures away (another app needed the memory, or the bar was hidden
+  // while they were made), and then the glass must not take the place of the real ones. So new pictures are drawn once and looked at before
+  // anybody sees them, and again each time he comes back to the app
+  function isBlank() {
+    if (SW || !D.rows) return false;
+    if (gl.isContextLost()) return true;
+    const w = cv.width,
+      px = new Uint8Array(w * 4);
+    return [0, 1].some(end => {
+      S = { x: D.centers[0], xv: 0, s: 0, q: 1, on: 0, end: !end };
+      draw();
+      S = null;
+      return !D.rows.every(y => {
+        gl.readPixels(0, cv.height - 1 - Math.round(y * D.dpr), w, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        return px.some((v, i) => v > 110 && i % 4 < 3);
+      });
+    });
+  }
   // the motion, measured frame by frame from Apple Fitness (iOS 26) and used by the tab bar and every switch.
   // A move is a critically damped spring (about 0.42 s to settle, quick start then a long soft slow down). The thumb
   // turns into clear glass while it travels, turns solid again in the last part of the trip, lands about 15% narrower
@@ -336,6 +354,10 @@ function glassEngine(post) {
     if (!S) return;
     draw();
     if (!shown) {
+      if (gl && gl.isContextLost()) {
+        S = null;
+        return post({ t: "blank" });
+      }
       shown = true;
       post({ t: "shown", id: S.id });
     }
@@ -412,10 +434,18 @@ function glassEngine(post) {
         TR = m.R.map((b, i) => tex(b, TR[i]));
         TB = tex(m.B, TB);
         m.A.concat(m.R, [m.B]).forEach(b => b.close && b.close());
-        post({ t: "ready" });
+        S = null;
+        CAF(raf);
+        const blank = isBlank();
+        clr();
+        post({ t: blank ? "blank" : "ready" });
         return;
       }
       if (!D) return;
+      if (m.t === "look" && !S) {
+        if (isBlank()) post({ t: "blank" });
+        else clr();
+      }
       if (m.t === "down") {
         begin(m.from, m.on);
         if (m.re) S.on = Math.max(0, m.on);
@@ -494,20 +524,43 @@ function onTabGlassMessage(m) {
     if (tabGlass.run && m.id === tabGlass.rid) T.classList.add("lgon");
   } else if (m.t === "done") {
     if (m.id !== tabGlass.rid) return;
-    tabGlass.run = false;
-    const b = tabButtons().find(x => x.classList.contains("on"));
-    if (b) {
-      movePill(b, true);
-      pillX = b.offsetLeft + b.offsetWidth / 2;
-    }
-    T.classList.remove("lgon");
+    tabGlass.renewed = 0; // it works
+    endTabGlass();
     requestAnimationFrame(() => tellTabGlass({ t: "clear" }));
+  } else if (m.t === "blank") {
+    endTabGlass();
+    renewTabGlass();
   } else if (m.t === "error") {
     console.error("glass", m.e);
     tabGlass.ok = tabGlass.ready = false;
     T.classList.remove("lgon");
     tabGlass.run = false;
   }
+}
+// the real icons, words and pill show again, on the open tab
+function endTabGlass() {
+  clearTimeout(tabGlass.safe);
+  tabGlass.run = false;
+  placeTabPill(true);
+  $("#tabs").classList.remove("lgon");
+}
+// a glass that doesn't say in time that it has landed is put away
+function landTabGlass() {
+  clearTimeout(tabGlass.safe);
+  tabGlass.safe = setTimeout(() => {
+    if (!tabGlass.run) return;
+    tellTabGlass({ t: "stop" });
+    endTabGlass();
+  }, 1600);
+}
+// a new glass with new pictures. Until it is ready, the plain bar answers the finger
+function renewTabGlass() {
+  tabGlass.ok = tabGlass.ready = false;
+  if (tabGlass.worker) tabGlass.worker.terminate();
+  tabGlass.cv.remove();
+  tabGlass.cv = tabGlass.worker = tabGlass.local = null;
+  tabGlass.renewed = (tabGlass.renewed || 0) + 1;
+  if (tabGlass.renewed < 6) setTimeout(initTabGlass, 500);
 }
 function initTabGlass() {
   const cap = $("#tabs .tcap");
@@ -543,6 +596,8 @@ function initTabGlass() {
     }
     tabGlass.ok = true;
     buildTabGlass();
+    if (tabGlass.bound) return;
+    tabGlass.bound = true;
     window.addEventListener("resize", () => buildTabGlass());
     if (window.ResizeObserver)
       new ResizeObserver(() => {
@@ -551,7 +606,9 @@ function initTabGlass() {
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible")
         setTimeout(() => {
-          if (!tabGlass.run && tabGlassSignature() !== tabGlass.sig) buildTabGlass();
+          if (tabGlass.run) return;
+          if (tabGlassSignature() !== tabGlass.sig) buildTabGlass();
+          else tellTabGlass({ t: "look" });
         }, 400);
     });
     [600, 1800].forEach(t =>
@@ -580,8 +637,10 @@ function loadGlassIcon(svg, color, px) {
 let tabGlassBuild = 0;
 async function buildTabGlass() {
   if (!tabGlass.ok || tabGlass.run) return;
-  const my = ++tabGlassBuild;
+  const my = ++tabGlassBuild,
+    look = tabGlassSignature();
   tabGlass.ready = false;
+  if (!$("#tabs .tcap").offsetWidth) return; // hidden under a page: it is drawn when it comes back
   try {
     await document.fonts.ready;
   } catch (_) {}
@@ -649,7 +708,8 @@ async function buildTabGlass() {
   }
   const B = await draw(true, -1);
   if (my !== tabGlassBuild) return;
-  tabGlass.sig = tabGlassSignature();
+  if (tabGlassSignature() !== look) return void buildTabGlass(); // the bar changed or went away while it was drawn
+  tabGlass.sig = look;
   const pillEl = $("#tabs .pill"),
     pcs = pillEl ? getComputedStyle(pillEl).backgroundColor : "rgba(8,8,10,.62)";
   const num = s => (s.match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number),
@@ -668,6 +728,7 @@ async function buildTabGlass() {
     tint: (v => [v[0] / 255, v[1] / 255, v[2] / 255, v.length > 3 ? v[3] : 1])(num(cs.getPropertyValue("--gl"))),
     pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
     centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2),
+    rows: [".tic", ".tlb"].map(q => rel(btns[0].querySelector(q))).map(r => r.y + r.h / 2), // through the icons and through the words
   };
   Object.assign(tabGlass, d);
   tellTabGlass({ t: "tex", d, A, R, B }, A.concat(R, [B]));
@@ -737,6 +798,16 @@ function onSwitchGlassMessage(m) {
   } else if (m.t === "done") {
     if (m.id !== switchGlass.rid) return;
     endSwitchGlass();
+  } else if (m.t === "blank") {
+    // its pictures are gone: the plain switch takes over, and a new glass is made
+    switchGlass.ok = switchGlass.ready = switchGlass.run = false;
+    switchGlass.key = "";
+    if (seg) seg.classList.remove("lgr", "lgon");
+    if (switchGlass.w) switchGlass.w.terminate();
+    switchGlass.cv.remove();
+    switchGlass.cv = switchGlass.w = switchGlass.local = switchGlass.owner = null;
+    switchGlass.renewed = (switchGlass.renewed || 0) + 1;
+    if (switchGlass.renewed < 6 && switchGlass.later) switchGlass.later(500);
   } else if (m.t === "error") {
     console.error("glass switch", m.e);
     switchGlass.ok = switchGlass.ready = false;
@@ -893,6 +964,7 @@ async function buildSwitchGlass(seg) {
     pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
     centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2),
   };
+  d.rows = [spots[0].y];
   switchGlass.centers = d.centers;
   switchGlass.sig = switchGlassSignature(seg);
   tellSwitchGlass({ t: "tex", d, A, R, B }, A.concat(R, [B]));
@@ -1026,7 +1098,10 @@ function findSwitch() {
       tellSwitchGlass({ t: "stop" });
       endSwitchGlass();
     }
-    if (document.visibilityState === "visible") later(400);
+    if (document.visibilityState === "visible") {
+      if (switchGlass.ready) tellSwitchGlass({ t: "look" });
+      later(400);
+    }
   });
   later(300);
 })();

@@ -20,7 +20,7 @@ const settingsRow = (t, val, act, opt) => {
     (opt.sub ? "<small>" + opt.sub + "</small>" : "") +
     "</span>" +
     (val != null && val !== "" ? '<em class="' + (opt.valBlue ? "n4-vb" : "") + '">' + val + "</em>" : "") +
-    (opt.right || (act && !opt.blue ? LINK_ARROW : "")) +
+    (opt.right || (act && !opt.blue && !opt.bare ? LINK_ARROW : "")) +
     "</" +
     tag +
     ">"
@@ -70,27 +70,22 @@ function settingsList() {
         tg("recap", "Weekly recap", "Last week in numbers, the first time you open NitFit in a new week"),
       "When NitFit opens"
     ) +
-    settingsGroup(
-      tg("calm", "Less motion", "Pages, graphs and rings are just there, with no moving in") +
-        settingsRow("Real weather", "", null, {
-          sub: "Clouds, rain and snow on Weigh-in. It asks for your location once, only to about 10 km, and keeps it on this phone",
-          right: glassSwitch(weatherOn(), "n6wtog"),
-        }),
-      "Look",
-      "Weather data by Open-Meteo.com, CC BY 4.0"
-    ) +
     // a Fitbit that is still linked from before keeps its row, so it can be taken off
     settingsGroup(
       settingsRow("Apple Health", c.conn.apple ? "Connected" : "", "n4conn", {
         attr: ' data-k="apple"',
         right: c.conn.apple ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
-      }) + (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
+      }) +
+        (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : "") +
+        settingsRow("Real weather", "", null, {
+          sub: "Clouds, rain and snow on Weigh-in. It asks for your location once, only to about 10 km, and keeps it on this phone",
+          right: glassSwitch(weatherOn(), "n6wtog"),
+        }),
       "Connections",
-      "Tap Connect and NitFit starts reading your steps, sleep and heart rate."
+      "Tap Connect and NitFit starts reading your steps, sleep and heart rate.<br>Weather data by Open-Meteo.com, CC BY 4.0"
     ) +
     settingsGroup(
-      blue("Share my training", "n4share") +
-        blue("Save a backup file", "exportFile") +
+      blue("Save a backup file", "exportFile") +
         blue("Load a backup file", "importFile") +
         blue("Back up my data", "backup", { sub: esc(st.t || "") }) +
         blue("Export to a spreadsheet", "n4csv") +
@@ -99,7 +94,8 @@ function settingsList() {
       "Your data"
     ) +
     settingsGroup(
-      settingsRow("Check for a new version", APP_VERSION, "n4upd", { blue: true }) + page("Send feedback", "", "n4fb", { blue: true })
+      settingsRow("Share my training", "", "n4share", { bare: true }) +
+        settingsRow("Check for a new version", APP_VERSION, "n4upd", { blue: true })
     ) +
     settingsFooter()
   );
@@ -142,23 +138,8 @@ ACT.n4apptog = el => {
   const c = homeSettings();
   c.app[el.dataset.k] = el.checked;
   saveHomeSettings({ app: c.app });
-  afterSwitch(applyLessMotion);
 };
 
-// Less motion: pages, graphs and rings are simply there. The code asks matchMedia before it moves something, so it gets the same answer
-// as with the iPhone's own Reduce Motion
-{
-  const mm = window.matchMedia.bind(window);
-  window.matchMedia = q => {
-    const r = mm(q);
-    return /prefers-reduced-motion: *reduce/.test(q) && document.documentElement.classList.contains("n4calm")
-      ? { matches: true, media: q, addEventListener() {}, removeEventListener() {} }
-      : r;
-  };
-}
-function applyLessMotion() {
-  document.documentElement.classList.toggle("n4calm", !!homeSettings().app.calm);
-}
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") setTimeout(greetOnOpen, 700);
 });
@@ -390,70 +371,6 @@ ACT.n4wkset = el => {
   renderPage(true);
 };
 
-// Send feedback, a real page. What you write is kept in NitFit (it goes into your backups too), and you can share it.
-PAGE_VIEWS.n4fb = () => {
-  const c = homeSettings(),
-    kinds = ["A problem", "An idea", "How it looks"],
-    k = (PAGE && PAGE.fbk) || kinds[0];
-  let h =
-    '<p class="n4-sgh">What is it about?</p><div class="n4-fbk">' +
-    kinds.map(x => '<button class="' + (x === k ? "n4-on" : "") + '" data-a="n4fbk" data-v="' + x + '">' + x + "</button>").join("") +
-    "</div>";
-  h +=
-    '<p class="n4-sgh">Tell me more</p><div class="n4-sgp n4-fbbox"><textarea id="n4fbt" rows="6" placeholder="What happened, or what would make NitFit better?">' +
-    esc((PAGE && PAGE.fbt) || "") +
-    "</textarea></div>";
-  h += '<p class="n4-sgf">Tap Send, then pick where it goes, like Messages or Mail. A copy stays here under Sent before.</p>';
-  h += '<div class="n4-fbgo"><button class="n4-edsave" data-a="n4fbsend">Send feedback</button></div>';
-  if (c.fb.length)
-    h += settingsGroup(
-      c.fb
-        .slice()
-        .reverse()
-        .slice(0, 10)
-        .map(
-          f =>
-            '<div class="n4-sr n4-fbr"><span class="n4-st">' + esc(f.t) + "<small>" + esc(f.k) + ", " + esc(f.d) + "</small></span></div>"
-        )
-        .join(""),
-      "Sent before"
-    );
-  return settingsPage("n4fb", "Send feedback", h);
-};
-ACT.n4fbk = el => {
-  if (PAGE) {
-    PAGE.fbk = el.dataset.v;
-    const t = $("#n4fbt");
-    PAGE.fbt = t ? t.value : "";
-  }
-  haptic();
-  renderPage(true);
-};
-ACT.n4fbsend = () => {
-  const t = ($("#n4fbt").value || "").trim();
-  if (!t) return toast("Write a few words first");
-  const k = (PAGE && PAGE.fbk) || "A problem",
-    d = new Date(),
-    when = d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3) + ", " + d.toTimeString().slice(0, 5);
-  const c = homeSettings();
-  c.fb.push({ k, t, d: when, v: APP_VERSION });
-  saveHomeSettings({ fb: c.fb });
-  haptic();
-  const msg = "NitFit feedback (" + k + ")\n\n" + t + "\n\nSent from NitFit";
-  if (PAGE) PAGE.fbt = "";
-  if (navigator.share)
-    navigator
-      .share({ title: "NitFit feedback", text: msg })
-      .catch(() => {})
-      .then(() => {
-        toast("Feedback saved");
-        renderPage(true);
-      });
-  else {
-    toast("Feedback saved");
-    renderPage(true);
-  }
-};
 ACT.n4units = () => {
   const u = homeSettings().body.unit;
   openPickSheet(
@@ -727,9 +644,10 @@ PAGE_VIEWS.n4wlog = () => {
   h += settingsGroup(disp.map(row).join(""), "Screen");
   h +=
     '<p class="n4-sgh">Rest chime</p>' +
-    glideSwitchHtml(
-      "n4-wseg",
-      lv.map((x, k) => '<button data-a="setVol" data-v="' + x[0] + '" class="' + (k === i ? "on" : "") + '">' + x[1] + "</button>").join("")
+    rangeButtons(
+      lv.map(x => x[1]),
+      i,
+      k => 'data-a="setVol" data-v="' + lv[k][0] + '"'
     ) +
     '<p class="n4-sgf">Plays when the rest timer ends.</p>';
   return settingsPage("n4wlog", "Workout logging", h);
@@ -756,7 +674,8 @@ ACT.setTog = el => {
 ACT.setVol = el => {
   addEvent("settings.upserted", { vol: +el.dataset.v });
   if (+el.dataset.v) beep();
-  placeThumb(el.closest(".gsw"), el);
+  haptic();
+  pickRange(el.parentNode, $$("button", el.parentNode).indexOf(el));
 };
 
 // ---------- First time: which muscles do you want to track? ----------

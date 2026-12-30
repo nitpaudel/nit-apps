@@ -361,35 +361,35 @@ function graphPageBody(k) {
   return h;
 }
 const rangesOf = k => (HOME_PAGES[k] && HOME_PAGES[k].i && HOME_PAGES[k].i.rk) || ALL_RANGES; // a page can have fewer ranges (Scale weight: W M 6M Y)
+// the glass switch of every range (app/liquid-glass.js draws its glass): its words, which one is on, and what each button says it does
+const rangeButtons = (words, on, attr) =>
+  '<div class="n4-seg" style="grid-template-columns:repeat(' +
+  words.length +
+  ',1fr)"><i class="n4-th" style="width:calc((100% - 4px) / ' +
+  words.length +
+  ");transform:translateX(" +
+  on * 100 +
+  '%)"></i>' +
+  words
+    .map(
+      (x, k) =>
+        "<button " + attr(k) + (k === on ? ' class="on"' : "") + ' style="font-weight:' + (k === on ? 600 : 500) + '">' + x + "</button>"
+    )
+    .join("") +
+  "</div>";
+// slides it to another button
+function pickRange(seg, on) {
+  $(".n4-th", seg).style.transform = "translateX(" + on * 100 + "%)";
+  $$("button", seg).forEach((b, k) => {
+    b.style.fontWeight = k === on ? "600" : "500";
+    b.classList.toggle("on", k === on);
+  });
+}
 function rangeSwitchHtml(k) {
   const st = graphState(k),
     rk = rangesOf(k);
   if (rk.indexOf(st.r) < 0) st.r = rk[0];
-  const i = rk.indexOf(st.r);
-  return (
-    '<div class="n4-seg" style="grid-template-columns:repeat(' +
-    rk.length +
-    ',1fr)"><i class="n4-th" style="width:calc((100% - 4px) / ' +
-    rk.length +
-    ");transform:translateX(" +
-    i * 100 +
-    '%)"></i>' +
-    rk
-      .map(
-        x =>
-          '<button data-a="n4r" data-r="' +
-          x +
-          '"' +
-          (x === st.r ? ' class="on"' : "") +
-          ' style="font-weight:' +
-          (x === st.r ? 600 : 500) +
-          '">' +
-          x +
-          "</button>"
-      )
-      .join("") +
-    "</div>"
-  );
+  return rangeButtons(rk, rk.indexOf(st.r), i => 'data-a="n4r" data-r="' + rk[i] + '"');
 }
 
 // date axes like the Scale weight card: a tall tick at the start, the middle and
@@ -548,7 +548,7 @@ document.addEventListener("pointerup", endGlide);
 document.addEventListener("pointercancel", endGlide);
 
 // ---------- The pages themselves ----------
-const wrapHomePage = (k, body, cls) => '<div class="n4' + (cls ? " " + cls : "") + '" data-n4="' + k + '">' + body + "</div>";
+const wrapHomePage = (k, body) => '<div class="n4" data-n4="' + k + '">' + body + "</div>";
 
 // The HTML of a page opened from the Home tab, by its name
 function homePageHtml(k) {
@@ -578,7 +578,7 @@ function homePageHtml(k) {
 }
 function homePageUntoned(k) {
   if (PAGE_VIEWS[k]) return PAGE_VIEWS[k](); // Settings, Body details and their pages
-  if (k === "n4score") return wrapHomePage(k, scorePageHtml(PAGE.day || TODAY), "n4-quiet"); // speed: only the ring moves, once the page has stopped sliding
+  if (k === "n4score") return wrapHomePage(k, scorePageHtml(PAGE.day || TODAY));
   if (k === "n4weighin")
     return wrapHomePage(
       k,
@@ -589,9 +589,7 @@ function homePageUntoned(k) {
         "</div></div>"
     );
   if (!HOME_PAGES[k]) return "";
-  drawStill = true; // speed: a page slides in with its graph finished; only a change of range moves it
   const graph = rangeSwitchHtml(k) + '<div id="n4in">' + graphPageBody(k) + "</div>";
-  drawStill = false;
   return wrapHomePage(k, HOME_PAGES[k].h.replace('<div id="app"></div>', graph));
 }
 
@@ -602,13 +600,7 @@ function redrawGraph() {
   if (!k || !box || !HOME_PAGES[k] || !HOME_PAGES[k].i) return;
   const st = graphState(k),
     seg = $("#page .n4-seg");
-  if (seg) {
-    $(".n4-th", seg).style.transform = "translateX(" + rangesOf(k).indexOf(st.r) * 100 + "%)";
-    $$("button", seg).forEach(b => {
-      b.style.fontWeight = b.dataset.r === st.r ? "600" : "500";
-      b.classList.toggle("on", b.dataset.r === st.r);
-    });
-  }
+  if (seg) pickRange(seg, rangesOf(k).indexOf(st.r));
   // Speed: the lists under the chart often stay the same when only the range or a bar changes.
   // Keep them and redraw only the chart part above them.
   const h = graphPageBody(k),

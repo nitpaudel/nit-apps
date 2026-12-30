@@ -164,11 +164,6 @@ function spinCarousel(el, on) {
     go = false;
   C.to = (T, v0) => {
     cancelAnimationFrame(C.raf);
-    if (wantsNoMotion()) {
-      C.pos = T;
-      layCarousel(C);
-      return;
-    }
     const A = C.pos - T,
       w = 18,
       B = (v0 || 0) + w * A,
@@ -467,7 +462,7 @@ function setSheetButton(k) {
   b.setAttribute("aria-label", k === "x" ? "Close" : "Back");
   b.innerHTML = EDIT_ICONS[k];
   const s = b.firstChild;
-  if (s.animate && !wantsNoMotion())
+  if (s.animate)
     s.animate(
       [
         { opacity: 0, filter: "blur(5px)", transform: "scale(.7)" },
@@ -602,7 +597,7 @@ ACT.e6put = el => {
       }
       fillEditGrid();
       const n = editing.el[id];
-      if (n && n.animate && !wantsNoMotion()) n.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
+      if (n && n.animate) n.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
     } else changeHomeCards(() => saveHomeSettings(Object.assign({ dash }, more)), id);
   });
 };

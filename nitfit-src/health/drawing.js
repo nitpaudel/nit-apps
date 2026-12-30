@@ -274,7 +274,6 @@ function runTo(el, v, from, draw) {
   R.to = v;
   R.draw = draw;
   if (R.on) return;
-  if (wantsNoMotion()) return draw((R.v = v));
   R.on = true;
   let last = performance.now();
   const step = now => {
@@ -637,9 +636,8 @@ function endSlide(S, go) {
 // lets the two pages glide to their place: on to the next one, or back
 function finishSlide(S, go, quick) {
   const w = S.box.clientWidth,
-    ms = wantsNoMotion() ? 0 : quick ? 260 : 340;
+    ms = quick ? 260 : 340;
   if (go) haptic();
-  if (!ms) return endSlide(S, go);
   moveSlide(S, go ? -S.n * w : 0, ms + "ms cubic-bezier(.22,.8,.3,1)");
   S.timer = setTimeout(() => endSlide(S, go), ms + 20);
 }

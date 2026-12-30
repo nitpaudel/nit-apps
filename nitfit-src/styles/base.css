@@ -1,8 +1,8 @@
 /* What every screen stands on: the full height, the header, plain buttons, the fade at the top, the small message */
 /* Since iOS 26 the iPhone lays its own fade and blur over the top of every Home Screen app, down to about 33 pt under the clock
    (measured on screenshots: 47% there at 51 pt, 84% at 69, clear at 80). A page can't switch it off, so titles and buttons start
-   22 pt lower and stay sharp. n26 is set in index.tpl.html, only on an iPhone Home Screen with iOS 26 or later.
-   --sat0 is the plain safe area, --sat the one with those 22 pt */
+   26 pt lower and stay sharp (with 22 the tops of the big letters were still a little soft). n26 is set in index.tpl.html, only on an iPhone Home Screen with iOS 26 or later.
+   --sat0 is the plain safe area, --sat the one with those 26 pt */
 @property --sat {
   syntax: "<length>";
   inherits: true;
@@ -39,8 +39,8 @@
 [data-c="str"] {
   --dacc: #30d158;
 }
-/* The rings are CSS transitions, so the browser runs them smoothly. One fixed time whatever the value, medium at the start, then a long slow settle (measured from Apple Fitness) */
-/* One number, --rg, runs from 0 to 1, and the line and the arrow are both worked out from it. So the arrow can never run ahead of the line */
+/* The rings of the score: one number, --rg, runs from 0 to 1, and the line and the arrow are both worked out from it. So the arrow can never
+   run ahead of the line. One fixed time whatever the value, medium at the start, then a long slow settle (measured from Apple Fitness) */
 @property --rg {
   syntax: "<number>";
   inherits: true;
@@ -56,7 +56,7 @@
 }
 
 html.n26 {
-  --nf: 22px;
+  --nf: 26px;
 }
 
 * {
@@ -65,12 +65,6 @@ html.n26 {
   margin: 0;
   padding: 0;
 }
-@media (prefers-reduced-motion: reduce) {
-  * {
-    transition: none !important;
-  }
-}
-
 html,
 body {
   background: var(--bg);
@@ -129,12 +123,6 @@ svg {
 .press {
   transition: transform 0.1s ease-out;
 }
-@media (prefers-reduced-motion: reduce) {
-  .press:active {
-    transform: none;
-  }
-}
-
 .scr {
   position: fixed;
   inset: 0;

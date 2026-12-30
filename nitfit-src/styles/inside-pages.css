@@ -385,9 +385,12 @@
   content-visibility: auto;
   contain-intrinsic-size: auto 240px;
 }
+.n4 {
+  --sgp: linear-gradient(205deg, #232325 0, #1f1f21 90px, #1c1c1e 220px);
+}
 .n4 .n4-list,
 .n4 .n4-sgp {
-  background: linear-gradient(205deg, #232325 0, #1f1f21 90px, #1c1c1e 220px);
+  background: var(--sgp);
 }
 @supports (-webkit-mask-box-image: none) {
   .n4 .n4-list {
@@ -530,6 +533,12 @@
 
 .n4 .n4-pop {
   animation: n4pop 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) 0.9s 1 backwards;
+}
+.waits .n4 .n4-pop {
+  animation-play-state: paused;
+}
+.zero .n4 .n4-pop {
+  animation: none;
 }
 
 #page:has(.iw) {

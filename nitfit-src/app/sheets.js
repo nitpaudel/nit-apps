@@ -37,7 +37,6 @@ function openSheet(title, sub, html, opts) {
   $("#scrim").classList.add("on");
   sh.classList.add("on");
   if (opts.bottom) body.scrollTop = body.scrollHeight;
-  runRings(body);
   // the menu of a workout grows out of its button instead of sliding up
   if (name === "iwmenu" && !wasOpen && sh.animate)
     sh.animate(

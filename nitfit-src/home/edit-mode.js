@@ -37,7 +37,6 @@ function packCards(ids, W) {
   return out;
 }
 const isFixedCard = id => FIXED_CARDS.includes(id);
-const wantsNoMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const asPicture = h => h.replace(/<label class="hp"[^>]*><input[^>]*><\/label>/g, "").replace(/ data-(a|k|x|c|i)="[^"]*"/g, ""); // a picture of a card: nothing in it can be tapped
 function cardName(id, c) {
   c = c || homeSettings();
@@ -502,14 +501,7 @@ ACT.n4edit = () => {
 
 // Home is drawn again under edit mode: its rings and bars stand still, they don't grow a second time (Apple's don't)
 function redrawHomeStill(f) {
-  const h = document.documentElement,
-    was = h.classList.contains("n4calm");
-  h.classList.add("n4calm");
-  try {
-    f();
-  } finally {
-    if (!was) h.classList.remove("n4calm");
-  }
+  f();
   const m = $("#main");
   if (m && m.getAnimations)
     m.getAnimations({ subtree: true }).forEach(a => {
@@ -566,7 +558,6 @@ function changeHomeCards(f, fade) {
   });
   f();
   render();
-  if (wantsNoMotion()) return;
   all().forEach(e => {
     const a = R[e.dataset.cid],
       b = e.getBoundingClientRect();

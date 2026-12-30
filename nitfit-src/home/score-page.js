@@ -14,7 +14,7 @@ function ringDial(size, w, f, kcls, arrow, still) {
     '<svg class="dsv ' +
     kcls +
     '"' +
-    (still ? "" : ' data-f="' + f.toFixed(5) + '" data-off="' + off.toFixed(3) + '" data-rot="' + rot.toFixed(3) + '"') +
+    (still ? "" : ' data-f="' + f.toFixed(5) + '"') +
     ' width="' +
     size +
     '" height="' +
@@ -58,7 +58,7 @@ function ringDial(size, w, f, kcls, arrow, still) {
       " " +
       m +
       ')"' +
-      (still ? "" : ' style="transition:stroke-dashoffset .9s cubic-bezier(.25,.46,.2,1)"') +
+      (still ? "" : ' style="stroke-dashoffset:calc(' + c.toFixed(3) + "px - " + L.toFixed(3) + 'px * var(--rg))"') +
       "/>";
   if (arrow && f > 0.004)
     s +=
@@ -67,7 +67,7 @@ function ringDial(size, w, f, kcls, arrow, still) {
       "px " +
       m +
       "px;" +
-      (still ? "transform:rotate(" + rot + "deg)" : "transition:transform .9s cubic-bezier(.25,.46,.2,1)") +
+      (still ? "transform:rotate(" + rot + "deg)" : "transform:rotate(calc(" + rot.toFixed(3) + "deg * var(--rg)))") +
       '"><g transform="translate(' +
       m +
       " " +
@@ -468,7 +468,8 @@ let backSwipeX = null,
   backSwipeY = 0,
   backSwipeDx = 0,
   backSwipeStart = 0,
-  backSwiping = false;
+  backSwiping = false,
+  pageWasSwiped = false; // the page is already gone with his finger
 document.addEventListener(
   "touchstart",
   e => {
@@ -508,6 +509,7 @@ document.addEventListener(
       } // scrolling
       if (dx > 10 && dx > Math.abs(dy) * 1.2) {
         backSwiping = true;
+        if (!pageStack.length) uncoverTab(); // his tab shows at the left now, so it starts to grow
         pg.style.transition = "none";
       } else return;
     }
@@ -531,7 +533,9 @@ document.addEventListener("touchend", () => {
     setTimeout(() => {
       pg.style.transition = "none";
       pg.style.transform = "";
+      pageWasSwiped = true;
       ACT.pageBack();
+      pageWasSwiped = false;
       setTimeout(() => {
         pg.style.transition = "";
       }, 30);
@@ -540,6 +544,7 @@ document.addEventListener("touchend", () => {
     pg.style.transform = "";
     setTimeout(() => {
       pg.style.transition = "";
+      if (!pageStack.length) coverTab();
     }, 300);
   }
 });

@@ -1,11 +1,16 @@
 /* The profile: settings/profile.js, its years (settings/profile-year.js) and At a glance (settings/profile-glance.js).
-   A dark page with one quiet light at the top left. Blue is for the days, violet for sets, pink for his weight, silver for time. */
+   A black page like every other one. Only At a glance has a quiet blue light at the top. Blue is for the days, violet for sets, pink for his weight, silver for time. */
 .n4.n4-pssheet {
   --pf-work: var(--c-app); /* the number of Workouts on a year */
   --pf-time: #c9ced9;
 }
-.n4.n4-pslay.pf {
+/* the quiet blue light of At a glance. Body details and Muscles have the same one */
+.n4.n4-pslay[data-v="glance"] {
   background: radial-gradient(120% 330px at 50% -30px, rgba(44, 92, 160, 0.22) 0, transparent 100%), #070709;
+}
+.n4.n4-spg[data-n4="n4body"],
+.n4.n4-spg[data-n4="n4mus"] {
+  background: radial-gradient(120% 330px at 50% calc(var(--sat0) - 30px), rgba(44, 92, 160, 0.22) 0, transparent 100%), #070709;
 }
 /* the thin light on the edge of the sheet */
 .n4-pssheet::after {
@@ -88,7 +93,7 @@
   height: 34px;
   border-radius: 50%;
   background: #24344b;
-  box-shadow: 0 0 0 3px #0b1424;
+  box-shadow: 0 0 0 3px #000;
   color: #fff;
 }
 .n4 .pf-pic svg {

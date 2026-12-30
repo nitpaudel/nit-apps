@@ -95,6 +95,9 @@
   background: #1f1f21;
   padding: 2px;
 }
+.n4 .n4-sgh + .n4-seg {
+  margin-top: 8px;
+}
 .n4 .n4-seg button.on {
   color: #fff;
 }
@@ -261,7 +264,7 @@ html .n4 .n4-seg.lgr .n4-th {
     opacity 0.2s ease,
     background 0s;
   transform-origin: 50% 100%;
-  animation: n4grow 0.32s cubic-bezier(0.25, 0.6, 0.3, 1) backwards;
+  animation: n4grow 0.5s cubic-bezier(0.25, 0.46, 0.2, 1) backwards;
 }
 /* the Average line = Apple's Trend line: plain, round ends, the number above its right end. A tap on Average draws it from left to
    right while the bars turn grey, then its number comes up. Off, it runs back the way it came */
@@ -355,12 +358,6 @@ html .n4 .n4-seg.lgr .n4-th {
 }
 .n4 .n4-ch .n4-bars em.n4-dot::after {
   display: none;
-}
-.n4 .n4-ch.n4-avg .n4-bars em {
-  background: #3a3a3c;
-  transition:
-    height 0.35s cubic-bezier(0.25, 1, 0.5, 1),
-    background 0s 0.45s;
 }
 /* Scale weight: a line graph; Average draws the curved average line */
 .n4 .n4-ch .n4-lg {
@@ -574,13 +571,18 @@ html .n4 .n4-seg.lgr .n4-th {
   opacity: 1;
 }
 .n4 .n4-ch .n4-lm {
-  animation: n4lw 0.34s cubic-bezier(0.3, 0.6, 0.35, 1) backwards;
+  animation: n4lw 0.5s cubic-bezier(0.3, 0.6, 0.35, 1) backwards;
 }
 .n4 .n4-ch .n4-lm > div {
-  animation: n4li 0.34s cubic-bezier(0.3, 0.6, 0.35, 1) backwards;
+  animation: n4li 0.5s cubic-bezier(0.3, 0.6, 0.35, 1) backwards;
 }
 .n4 .n4-ch.n4-avg .n4-lgav svg {
   transform: none;
+}
+.waits .n4-ch:not(.n4-still) .n4-bars em,
+.waits .n4-ch:not(.n4-still) .n4-lm,
+.waits .n4-ch:not(.n4-still) .n4-lm > div {
+  animation-play-state: paused;
 }
 .n4 .n4-ch.n4-still .n4-bars em,
 .n4 .n4-ch.n4-still .n4-lm,
@@ -675,7 +677,7 @@ html .n4 .n4-seg.lgr .n4-th {
     transform: none;
   }
 }
-/* SPEED: a graph is there when its page arrives; only a change of range moves it, .32 s. Bars move by transform only and the line is
+/* SPEED: a graph grows when its page opens and on a change of range. Bars move by transform only and the line is
    uncovered by two boxes that slide against each other, so the graphics chip does the work. No will-change on bars: when it is over,
    nothing is left running */
 @keyframes n4lw {

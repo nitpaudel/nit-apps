@@ -97,17 +97,19 @@
   height: 94px;
   animation: h-fill 1s cubic-bezier(0.25, 0.46, 0.2, 1);
 }
+.waits .h-ring {
+  animation-play-state: paused;
+}
+.zero .h-ring {
+  --hq: 1;
+  animation: none;
+}
 .still .h-ring {
   animation: none;
 }
 @keyframes h-fill {
   from {
     --hq: 1;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .h-ring {
-    animation: none;
   }
 }
 .h-r-sleep {
@@ -705,13 +707,6 @@
     transform: scale(1.06);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .h-rip i,
-  .h-rip u {
-    animation-play-state: paused;
-  }
-}
-
 .h-rock svg {
   border-radius: 14px;
 }

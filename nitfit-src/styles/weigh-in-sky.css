@@ -42,14 +42,6 @@
   pointer-events: none;
 }
 /* one colour on the whole page, the Scale weight card too */
-@media (prefers-reduced-motion: reduce) {
-  .n6-sky *,
-  .n6-sky *::before,
-  .n6-sky *::after {
-    transition: none !important;
-  }
-}
-
 .n6-air {
   position: absolute;
   inset: 0;
@@ -358,11 +350,6 @@
 .n6-wx .nc {
   opacity: var(--nt);
 }
-@media (prefers-reduced-motion: reduce) {
-  .n6-wx * {
-    animation: none !important;
-  }
-}
 @keyframes n6fl {
   0%,
   62% {
@@ -402,10 +389,6 @@
 /* nobody looks: nothing moves */
 .n6-idle .n6-wx * {
   animation-play-state: paused !important;
-}
-
-html.n4calm .n6-wx * {
-  animation: none !important;
 }
 
 .n4 .n6-wl {

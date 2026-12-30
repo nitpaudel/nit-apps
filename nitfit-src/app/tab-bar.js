@@ -218,6 +218,7 @@ function bindTabGlass() {
       c = b.offsetLeft + b.offsetWidth / 2;
     if (D.gl) {
       tellTabGlass({ t: "up", idx: tabButtons().indexOf(b) });
+      landTabGlass();
       if (b.dataset.tab !== TAB && !(e && e.type === "pointercancel")) {
         b._glass = 1;
         try {
@@ -254,6 +255,7 @@ function bindTabGlass() {
   };
   cap.addEventListener("pointerup", end);
   cap.addEventListener("pointercancel", end);
+  cap.addEventListener("lostpointercapture", end);
   // never leave the glass stuck: a finger lifted anywhere, or the app coming back, clears it
   addEventListener(
     "pointerup",
