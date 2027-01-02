@@ -1,7 +1,7 @@
 // Lets Bots open with no internet. Online it takes the newest files; offline it uses the saved ones.
 // bots.json is left alone here: app.js keeps its own last good copy.
-const CACHE = 'bots-v3'; // this site also holds other apps, so only caches starting with "bots-" are ever touched
-const FILES = ['./', 'app.js', 'glass.js', 'style.css', 'manifest.json', 'office.html', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
+const CACHE = 'bots-v4'; // this site also holds other apps, so only caches starting with "bots-" are ever touched
+const FILES = ['./', 'app.js', 'glass.js', 'live.js', 'boss.js', 'style.css', 'manifest.json', 'office.html', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(
   caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
@@ -17,7 +17,7 @@ self.addEventListener('fetch', e => {
     if (!saved) return fresh;
     fresh.catch(() => {}); e.waitUntil(fresh.catch(() => {}));
     // the office is large and the icons rarely change: show the saved one now, refresh it quietly
-    if (/office\.html$|\.png$/.test(key)) return saved;
+    if (/office\.html$|boss\.js$|\.png$/.test(key)) return saved;
     // everything else: newest first, but never wait more than 2.5 seconds
     return Promise.race([fresh.then(r => r.ok ? r : saved), new Promise(r => setTimeout(r, 2500, saved))]).catch(() => saved);
   })());

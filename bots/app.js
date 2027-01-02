@@ -1,4 +1,5 @@
-// Bots: shows what is in bots.json. Nothing here makes up bots or items.
+// Bots: shows what is in bots.json, plus bots that report in live (live.js). The only made-up bots are the simulated ones
+// in the office, and they say so. Settings switches them off.
 'use strict';
 const $ = id => document.getElementById(id), main = $('main');
 const store = { // localStorage that never throws (private mode, full storage)
@@ -21,7 +22,7 @@ function face(state) {
 }
 
 /* ---------------- data ---------------- */
-let data = { bots: [], queue: [] }, shown = null;
+let data = { bots: [], queue: [] }, file = data, shown = null;
 const text = v => v == null ? '' : String(v).trim();
 const STATES = { working: 'Working', idle: 'Idle', asleep: 'Asleep' };
 
@@ -59,8 +60,14 @@ async function load() {
   }
   document.querySelectorAll('.note').forEach(n => { n.textContent = note; n.hidden = !note; });
   const key = JSON.stringify(raw); if (key === shown) return; // nothing new, leave the screen alone
-  shown = key; data = tidy(raw); drawQueue(); drawFleet(); shareWithOffice(); route();
+  shown = key; file = tidy(raw); merge(); drawQueue(); redraw();
 }
+// Live bots join the ones in the file. One with the same name updates that bot instead of appearing twice
+function merge() {
+  const live = Live.bots(), same = (a, b) => a.name.toLowerCase() === b.name.toLowerCase();
+  data = { queue: file.queue, bots: file.bots.map(b => { const l = live.find(x => same(x, b)); return l ? { ...b, state: l.state, doing: l.doing || b.doing, live: true } : b; }).concat(live.filter(l => !file.bots.some(b => same(l, b)))) };
+}
+function redraw() { drawFleet(); shareWithOffice(); route(); }
 const stamp = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /* ---------------- decisions ---------------- */
@@ -76,37 +83,54 @@ function decide(q, verdict) {
 const plainList = () => Object.values(decisions()).sort((a, b) => a.on - b.on)
   .map(d => `${d.verdict.toUpperCase()}: ${[d.bot, d.ask, d.id, d.at && 'asked ' + d.at, 'decided ' + stamp(d.on)].filter(Boolean).join(' | ')}`).join('\n');
 
-$('copy').onclick = async () => {
-  const list = plainList(); let ok = true;
-  try { await navigator.clipboard.writeText(list); } catch (e) { // older browsers
-    const t = el('textarea', 'sr'); t.value = list; document.body.append(t); t.select(); ok = document.execCommand('copy'); t.remove();
+async function copyText(words) {
+  try { await navigator.clipboard.writeText(words); return true; } catch (e) { // older browsers
+    const t = el('textarea', 'sr'); t.value = words; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok;
   }
-  $('copy').textContent = ok ? 'Copied' : 'Could not copy'; $('say').textContent = $('copy').textContent;
-  clearTimeout(load.copied); load.copied = setTimeout(() => { $('copy').textContent = 'Copy decisions'; }, 1600);
-};
+}
+$('copy').onclick = async () => flash($('copy'), await copyText(plainList()) ? 'Copied' : 'Could not copy');
 
 /* ---------------- queue ---------------- */
 function drawQueue() {
   const list = $('queue-list'); list.replaceChildren();
   if (!data.queue.length) list.append(data.bots.length ? empty('asleep', 'Nothing waiting', 'When a bot needs a yes or no, it shows up here') : noBots());
+  sliders.forEach(s => s.stop()); sliders.clear(); watch.disconnect();
   for (const q of data.queue) {
-    const bot = data.bots.find(b => b.name.toLowerCase() === q.bot.toLowerCase() || b.id === q.bot);
-    const time = q.at ? el('time', '', q.at) : null;
-    const card = el('article', 'card', el('div', 'who', face(bot ? bot.state : 'working'), el('strong', '', q.bot), time), q.ask ? el('h2', 'ask', q.ask) : null);
-    if (q.detail) {
-      const box = el('div', 'detail cut', el('p', '', q.detail)); card.append(box);
-      box.append(button('more', 'Read all', e => { box.classList.remove('cut'); e.target.remove(); }));
-    }
-    let foot = el('div'); card.append(foot);
-    const paint = () => {
-      const d = decisions()[keyOf(q)]; card.classList.toggle('done', !!d); let next;
-      if (d) next = el('div', 'result', icon('', '20 20', d.verdict === 'approved' ? 'M4 10.500l4 4 8-9' : 'M5 5l10 10M15 5L5 15'), el('span', '', d.verdict === 'approved' ? 'Approved' : 'Denied'), button('', 'Undo', () => { decide(q, null); paint(); }));
-      else next = el('div', 'acts', button('deny', 'Deny', () => { decide(q, 'denied'); paint(); }), button('approve', 'Approve', () => { decide(q, 'approved'); paint(); }));
-      const had = foot.contains(document.activeElement); foot.replaceWith(next); foot = next; if (had) next.querySelector('button').focus({ preventScroll: true });
+    const bot = data.bots.find(b => b.name.toLowerCase() === q.bot.toLowerCase() || b.id === q.bot), card = el('article', 'card');
+    const paint = focus => {
+      const d = decisions()[keyOf(q)], pic = face(bot ? bot.state : 'working'); unglass(card); card.classList.toggle('done', !!d);
+      if (d) { // answered: folded up to one grey line
+        const undo = button('', 'Undo', () => { decide(q, null); fold(card, () => paint(keys)); }); undo.setAttribute('aria-label', 'Undo: ' + q.ask);
+        card.replaceChildren(el('div', 'fold', pic, el('div', '', el('strong', '', q.ask || q.detail), el('div', 'result', icon('', '20 20', d.verdict === 'approved' ? 'M4 10.5l4 4 8-9' : 'M5 5l10 10M15 5L5 15'), d.verdict === 'approved' ? 'Approved' : 'Denied')), undo));
+        if (focus) undo.focus({ preventScroll: true }); return;
+      }
+      const s = slider(), g = GlassBar(s, { slide: true, open: part => { decide(q, part.dataset.say); fold(card, () => paint(keys)); } }); sliders.set(s, g);
+      card.replaceChildren(...[el('div', 'who', pic, el('strong', '', q.bot), q.at ? el('time', '', q.at) : null), q.ask ? el('h2', 'ask', q.ask) : null].filter(Boolean));
+      if (q.detail) {
+        const box = el('div', 'detail cut', el('p', '', q.detail)); card.append(box);
+        box.append(button('more', 'Read all', e => { box.classList.remove('cut'); e.target.remove(); }));
+      }
+      card.append(s); g.start(); watch.observe(s); trim(); if (focus) s.querySelector('[data-say=approved]').focus({ preventScroll: true });
     };
-    paint(); list.append(card);
+    list.append(card); paint();
   }
   countQueue(); trim();
+}
+// Deny and Approve: slide the glass to one side. A tap on the word, or the keyboard, does the same
+const sliders = new Map(); let keys = false; // keys: the last thing used was the keyboard
+addEventListener('keydown', () => { keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true);
+function slider() {
+  const stop = (word, say) => { const b = button('stop', '', null); b.append(el('span', 'tlb', word)); b.dataset.say = say; return b; }, tic = el('span', 'tic'); tic.append(icon('', '24 24', 'M9 7l-5 5 5 5M15 7l5 5-5 5'));
+  const p = tic.querySelector('path'); for (const [k, v] of Object.entries({ fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) p.setAttribute(k, v);
+  const s = el('div', 'slide lg', el('div', 'tcap', el('div', 'tbg'), el('div', 'pill'), stop('Deny', 'denied'), el('span', 'stop grip on', tic), stop('Approve', 'approved'))); return s;
+}
+const unglass = card => { const s = card.querySelector('.slide'); if (s && sliders.has(s)) { watch.unobserve(s); sliders.get(s).stop(); sliders.delete(s); } };
+// moving glass only for the sliders on the screen
+const watch = new IntersectionObserver(list => list.forEach(e => { const g = sliders.get(e.target); if (g) e.isIntersecting ? g.wake() : g.sleep(); }));
+function fold(card, change) { // the card closes up, or opens again, from the height it has now
+  const from = card.offsetHeight; change(); if (still.matches) return; const to = card.offsetHeight;
+  card.style.overflow = 'hidden'; card.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 380, easing: 'cubic-bezier(.22, .8, .24, 1)' }).onfinish = () => { card.style.overflow = ''; };
+  if (card.firstChild) card.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260 });
 }
 // Long drafts are cut to eight lines; short ones do not need the "Read all" button
 function trim() { document.querySelectorAll('.detail.cut').forEach(b => { const p = b.firstChild; if (p.clientHeight) b.lastChild.hidden = p.scrollHeight <= p.clientHeight + 2; }); }
@@ -118,7 +142,7 @@ function countQueue() {
 }
 
 /* ---------------- fleet and history ---------------- */
-const stateLine = b => el('div', 'state', el('i', 'dot ' + (STATES[b.state] ? b.state : '')), STATES[b.state] || b.state || 'No state');
+const stateLine = b => el('div', 'state', el('i', 'dot ' + (STATES[b.state] ? b.state : '')), (STATES[b.state] || b.state || 'No state') + (b.live ? ', live' : ''));
 const empty = (state, title, line) => el('div', 'empty', face(state), el('h2', '', title), line ? el('p', '', line) : null);
 const noBots = () => empty('asleep', 'No bots yet', 'Add one to bots.json and it shows up here');
 
@@ -148,15 +172,19 @@ function drawHistory(id, from) {
 }
 
 /* ---------------- the 3D office (office.html) ---------------- */
-let frame = null, roster = '';
+let frame = null;
 const officeWin = () => { try { return frame && frame.contentWindow.office; } catch (e) { return null; } };
+// Simulated bots fill the office up to fifty. Most work, a few rest, a few sleep
+const SIM = 'Atlas Nova Pixel Echo Juno Orbit Sage Comet Milo Ember Quill Vega Onyx Piper Flint Luna Rune Cobalt Maple Zephyr Indigo Basil Nimbus Scout Opal Dash Willow Argo Poppy Slate Cleo Falcon Hazel Jet Koda Lyra Mica Nico Otto Pearl Quest Remy Sol Tango Uma Vista Wren Xena Yuki Ziggy'.split(' ');
+const simOn = () => store.get('bots.sim') !== false;
 function shareWithOffice() {
-  window.officeBots = data.bots.map(b => ({ id: b.id, name: b.name, state: STATES[b.state] ? b.state : 'other' })); store.set('bots.view', window.officeBots);
-  const now = JSON.stringify(data.bots.map(b => [b.id, b.name])), o = officeWin();
-  if (frame && now !== roster) { frame.remove(); frame = null; $('office').classList.remove('ready'); if (!$('office').hidden) openOffice(); } // bots added or removed: rebuild
-  else if (o) o.sync(); // only states changed: the robots walk to their new places
-  roster = now;
+  const real = data.bots.map(b => ({ id: b.id, name: b.name, doing: b.doing, state: STATES[b.state] ? b.state : 'other' })), need = simOn() ? Math.max(0, 50 - real.length) : 0;
+  window.officeBots = real.concat(SIM.slice(0, need).map((name, i) => ({ id: 'sim-' + i, name, demo: true, state: i % 8 === 5 ? 'asleep' : i % 11 === 7 ? 'idle' : 'working' }))); store.set('bots.view', window.officeBots);
+  const o = officeWin(); if (o) o.sync(); // bots come, go and change place while the office stays open
 }
+// how far the office's own buttons must stay from the edges of the phone
+function officeEdges() { const o = officeWin(); if (!o || !o.edges) return; const t = $('tabs').getBoundingClientRect(), f = frame.getBoundingClientRect(); o.edges(parseFloat(getComputedStyle($('probe')).paddingTop) || 0, Math.max(0, f.bottom - t.bottom)); }
+window.officeInside = on => document.body.classList.toggle('walking', on);
 window.officeTap = id => openBot(id, 'office');
 let tries = 0;
 const officeSays = (words, again) => { $('office-say').textContent = words; $('office-again').hidden = !again; };
@@ -166,22 +194,58 @@ function openOffice() {
   officeSays('Opening the office');
   const f = frame = el('iframe'); f.title = '3D office'; f.src = 'office.html' + (tries ? '?quality=lite' : '');
   f.onload = () => {
-    if (f !== frame) return; const w = f.contentWindow, o = w.office; w.onBotClick = window.officeTap; w.onRoomClick = () => {};
+    if (f !== frame) return; const w = f.contentWindow, o = w.office; w.onBotClick = window.officeTap; w.onRoomClick = () => {}; window.officeInside(false);
     if (!o || o.isBlank()) return window.officeLost(); // only shown once there is really something to see
-    o.sync(); o.paused = $('office').hidden; $('office').classList.add('ready');
+    if (!o.edges && navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', () => { tries = 0; window.officeLost(); }, { once: true }); // an older saved office, right after an update: swap it once the new one is here
+    o.sync(); officeEdges(); o.paused = $('office').hidden; $('office').classList.add('ready');
   };
   $('office').append(f);
 }
 // The phone took the picture away (low memory), or it came out blank: start again by itself, twice at most, then ask
 window.officeLost = () => {
-  if (frame) frame.remove(); frame = null; $('office').classList.remove('ready'); if ($('office').hidden) return;
+  if (frame) frame.remove(); frame = null; window.officeInside(false); $('office').classList.remove('ready'); if ($('office').hidden) return;
   if (++tries < 3) setTimeout(() => { if (!$('office').hidden) openOffice(); }, 300); else officeSays('The office could not open', true);
 };
 $('office-again').onclick = () => { tries = 1; openOffice(); };
 
+/* ---------------- settings ---------------- */
+const flip = (id, on) => $(id).setAttribute('aria-checked', on);
+$('sim').onclick = () => { store.set('bots.sim', !simOn()); flip('sim', simOn()); shareWithOffice(); };
+$('live').onclick = () => { Live.turn(!Live.on); drawSettings(); };
+$('live-new').onclick = () => { Live.renew(); drawSettings(); flash($('live-new'), 'Address changed'); };
+$('live-test').onclick = () => Live.test().then(() => flash($('live-test'), 'Sent'), () => flash($('live-test'), 'Could not send'));
+function flash(b, words) { const was = b.dataset.was || (b.dataset.was = b.textContent); b.textContent = words; $('say').textContent = words; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, 1800); }
+function drawLive() {
+  flip('live', Live.on); $('live-tools').hidden = !Live.on; const n = Live.bots().length;
+  $('live-say').textContent = { off: 'Off', wait: 'Connecting', on: n ? `Connected, ${n} ${n === 1 ? 'bot' : 'bots'}` : 'Connected, no bots yet', lost: 'No connection, trying again' }[Live.state];
+}
+// What to paste where. Each text already holds the private address
+function setups() {
+  const at = Live.url(), curl = body => `curl -s -m 5 -d '${body}' ${at} >/dev/null 2>&1 || true`;
+  const sub = state => `i=$(cat); f(){ printf '%s' "$i" | sed -n "s/.*\\"$1\\" *: *\\"\\([A-Za-z0-9_: -]*\\)\\".*/\\1/p" | head -1; }; curl -s -m 5 -d "{\\"bot\\":\\"$(f agent_type)\\",\\"id\\":\\"$(f agent_id)\\",\\"state\\":\\"${state}\\"}" ${at} >/dev/null 2>&1 || true`;
+  const hook = command => [{ hooks: [{ type: 'command', command }] }];
+  const hooks = JSON.stringify({ hooks: { UserPromptSubmit: hook(curl('{"bot":"Claude Code","state":"working"}')), Stop: hook(curl('{"bot":"Claude Code","state":"idle"}')), SubagentStart: hook(sub('working')), SubagentStop: hook(sub('idle')) } }, null, 2);
+  const line = curl('{"bot":"Writer","state":"working","doing":"drafting a post"}').replace(' >/dev/null 2>&1 || true', '');
+  return [
+    ['Claude Code and its sub agents', 'Paste this into Claude Code on your computer. It adds the setup for you. Only names and states are sent, never your prompts or code. It needs a Mac or Linux', 'Please merge these hooks into ~/.claude/settings.json. Keep everything that is already there.\n\n' + hooks],
+    ['My own bots', 'Have your bot send this when it starts, and again with idle or asleep when it stops. Use the same name as in bots.json to update that bot', line],
+    ['Hark', 'If Hark can send a web request (often called a webhook), use this address and this message', `Address: ${at}\nMethod: POST\nMessage: {"bot":"Hark","state":"working","doing":"what it is doing"}`],
+    ['Other agents and AI assistants', 'Paste this into the instructions of any assistant that is able to send web requests', `When you start a task, send an HTTP POST to ${at} with the body {"bot":"YOUR NAME","state":"working","doing":"a few words about the task"}. When you finish, send the same with "state":"idle". Never put passwords, personal details or file contents in it.`],
+  ];
+}
+function drawSettings() {
+  flip('sim', simOn()); drawLive(); const open = [...$('connect').children].map(d => d.open);
+  $('connect').replaceChildren(...setups().map(([name, how, words], i) => {
+    const s = el('summary', '', name, icon('chev', '8 14', 'M1 1l6 6-6 6')), d = el('details', '', s);
+    if (Live.on) { const b = button('glass small', 'Copy', async () => flash(b, await copyText(words) ? 'Copied' : 'Could not copy')); d.append(el('div', 'how', el('p', '', how), el('pre', '', words), b)); }
+    else d.append(el('div', 'how', el('p', '', 'Switch on Live connection first. That makes your private address')));
+    d.open = !!open[i]; return d;
+  }));
+}
+
 /* ---------------- moving between screens ---------------- */
-// Addresses: #queue  #fleet  #office  #history/<bot>  #fleet/<bot> (a bot opened from Fleet or the office)
-let screen = '', from = 'fleet'; const scrolls = {};
+// Addresses: #queue  #fleet  #office  #settings  #history/<bot>  #fleet/<bot> (a bot opened from Fleet or the office)
+const SCREENS = ['queue', 'fleet', 'office', 'history', 'settings']; let screen = '', from = 'fleet'; const scrolls = {};
 const go = hash => { history.replaceState(history.state, '', '#' + hash); route(); };
 function openBot(id, source) { from = source || 'fleet'; history.pushState({ from }, '', '#fleet/' + encodeURIComponent(id)); route(); } // so the phone's own back swipe works
 function goBack() { if (history.state && history.state.from) history.back(); else go(from); }
@@ -191,23 +255,23 @@ function route(back) {
   const cut = location.hash.indexOf('/'), name = location.hash.slice(1, cut < 0 ? undefined : cut) || 'queue'; let id = '';
   if (cut > 0) try { id = decodeURIComponent(location.hash.slice(cut + 1)); } catch (e) {}
   if (history.state && history.state.from) from = history.state.from;
-  const inFleet = name === 'fleet' && id, next = inFleet ? 'history' : ['queue', 'fleet', 'office', 'history'].includes(name) ? name : 'queue', tab = name === 'office' || inFleet ? 'fleet' : next;
+  const inFleet = name === 'fleet' && id, next = inFleet ? 'history' : SCREENS.includes(name) ? name : 'queue', tab = name === 'office' || inFleet ? 'fleet' : next;
   if (next === 'history') drawHistory(id || store.get('bots.last'), inFleet ? from : '');
   const place = next + (inFleet ? '/' : '');
   if (place !== screen) {
     scrolls[screen] = main.scrollTop;
-    for (const s of ['queue', 'fleet', 'office', 'history']) { $(s).hidden = s !== next; $(s).classList.remove('in', 'push'); }
+    for (const s of SCREENS) { $(s).hidden = s !== next; $(s).classList.remove('in', 'push'); }
     if (screen) { void $(next).offsetWidth; $(next).classList.add(inFleet && !back ? 'push' : 'in'); }
     screen = place; main.scrollTop = (next === 'history' ? 0 : scrolls[place] || 0);
-    const view = next === 'fleet' || next === 'office'; $('switch').hidden = !view; $('switch').classList.toggle('right', next === 'office');
-    $('switch').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === next));
-    if (next === 'office') openOffice(); else { const o = officeWin(); if (o) o.paused = true; } // no battery used while it is out of sight
+    const view = next === 'fleet' || next === 'office'; $('switch').hidden = !view;
+    $('switch').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.go === next); b.classList.toggle('on', b.dataset.go === next); }); if (view) viewSwitch.place();
+    if (next === 'settings') drawSettings(); if (next === 'office') openOffice(); else { const o = officeWin(); if (o) o.paused = true; } // no battery used while it is out of sight
     trim();
   }
   tabs.forEach(t => { const on = t.dataset.tab === tab; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
-  TabBar.place();
+  tabBar.place();
 }
-$('switch').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
+const viewSwitch = GlassBar($('switch'), { open: b => go(b.dataset.go) }), tabBar = GlassBar($('tabs'), { open: b => openTab(b.dataset.tab) });
 
 /* ---------------- bottom bar (glass.js draws and moves it) ---------------- */
 const tabs = [...document.querySelectorAll('#tabs button')], still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -218,7 +282,7 @@ function fixBottomGap() {
   const probe = $('probe'), alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
   const g = Math.round(Math.max(window.screen.height, probe.getBoundingClientRect().height) - Math.min(innerHeight, document.documentElement.clientHeight || innerHeight));
   const gap = alone && innerHeight > innerWidth && g > 10 && g < 80 ? g : 0;
-  document.documentElement.style.setProperty('--vgap', gap + 'px'); document.documentElement.classList.toggle('gapfix', gap > 0);
+  document.documentElement.style.setProperty('--vgap', gap + 'px'); document.documentElement.classList.toggle('gapfix', gap > 0); officeEdges();
 }
 fixBottomGap(); [50, 250, 700, 1500, 3000].forEach(t => setTimeout(fixBottomGap, t)); // the iPhone can report its size late
 addEventListener('resize', () => setTimeout(fixBottomGap, 60)); addEventListener('pageshow', fixBottomGap);
@@ -226,7 +290,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { fi
 
 /* ---------------- start ---------------- */
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets :active work on iPhone
-route(); load(); TabBar.start(openTab);
+route(); load(); tabBar.start(); viewSwitch.start(); drawSettings(); let before = '';
+const liveNews = () => { drawLive(); merge(); const now = JSON.stringify(data.bots); if (now !== before) { before = now; redraw(); } }; // only redraw when a bot really changed
+Live.start(liveNews); setInterval(liveNews, 60000);
 setInterval(() => { if (!document.hidden) load(); }, 60000); // look for changes once a minute, and when the app is opened again
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 addEventListener('online', load); addEventListener('resize', trim);

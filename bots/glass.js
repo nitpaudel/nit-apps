@@ -1,96 +1,10 @@
-// The bottom bar's Liquid Glass, copied from NitFit (nitfit-src/app/tab-bar.js and liquid-glass.js).
-// Rest: a see-through bar with the open tab in a dark pill. Touch: the pill becomes a clear lens that magnifies and
-// bends the icons under it and follows the finger. Let go: it flies to the nearest tab and settles.
-// One change from NitFit: the lens stops at the two ends of the bar, so it never slides out past them.
-// app.js calls TabBar.start(openTab) once and TabBar.place() whenever another tab opens.
-const TabBar = (() => {
-const $ = q => document.querySelector(q);
-const tabButtons = () => [...document.querySelectorAll("#tabs .tcap > button[data-tab]")];
-const tabGlass = { ok: false, ready: false, run: false, M: 16 };
-let tabDrag = null, swallowTabClick = false, pillX = null, openTab = () => {};
-
-function movePill(b, jump) {
-  const pill = $("#tabs .pill");
-  if (!pill || !b) return;
-  if (jump) pill.style.transition = "none";
-  pill.style.setProperty("--x", b.offsetLeft + "px");
-  pill.style.width = b.offsetWidth + "px";
-  if (jump) {
-    pill.offsetWidth;
-    pill.style.transition = "";
-  }
-}
-
-function placeTabPill(noAnim) {
-  const on = $("#tabs .tcap > button.on"),
-    pill = $("#tabs .pill");
-  if (!pill) return;
-  pill.style.opacity = on ? "" : 0;
-  if (!on) {
-    pillX = null;
-    return;
-  }
-  const c = on.offsetLeft + on.offsetWidth / 2,
-    moved = pillX != null && Math.abs(pillX - c) > 2;
-  pillX = c;
-  if (noAnim || !moved) return movePill(on, true);
-  pill.classList.remove("move");
-  void pill.offsetWidth;
-  pill.classList.add("move");
-  movePill(on);
-}
-
-function start(open) {
-  openTab = open;
-  const cap = $("#tabs .tcap");
-  placeTabPill(true);
-  initTabGlass();
-  setInterval(checkTabGlass, 1500);
-  const local = e => e.clientX - cap.getBoundingClientRect().left;
-  const nearest = x => tabButtons().reduce((a, b) => (Math.abs(b.offsetLeft + b.offsetWidth / 2 - x) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - x) ? b : a));
-  cap.addEventListener("pointerdown", e => {
-    swallowTabClick = false; // a new finger: its tap counts
-    if (e.button || !tabGlass.ready) return; // no glass yet: a plain tap still works
-    tabDrag = { id: e.pointerId, x: local(e) };
-    try { cap.setPointerCapture(e.pointerId); } catch (_) {}
-    const on = tabButtons().findIndex(b => b.classList.contains("on"));
-    tabGlass.run = true;
-    clearTimeout(tabGlass.safe);
-    tabGlass.rid = (tabGlass.rid || 0) + 1;
-    tellTabGlass({ t: "down", x: tabDrag.x, from: on >= 0 ? tabGlass.centers[on] : tabDrag.x, on, id: tabGlass.rid });
-  });
-  cap.addEventListener("pointermove", e => {
-    if (!tabDrag || tabDrag.id !== e.pointerId) return;
-    tabDrag.x = local(e);
-    tellTabGlass({ t: "move", x: tabDrag.x });
-  });
-  const end = e => {
-    const D = tabDrag;
-    if (!D || D.id !== e.pointerId) return;
-    tabDrag = null;
-    const bs = tabButtons(), b = e.type === "pointerup" ? nearest(D.x) : bs.find(b => b.classList.contains("on")) || bs[0];
-    tellTabGlass({ t: "up", idx: bs.indexOf(b) });
-    landTabGlass();
-    if (e.type !== "pointerup") return;
-    swallowTabClick = true; // the finger already chose
-    setTimeout(() => (swallowTabClick = false), 350);
-    openTab(b.dataset.tab);
-  };
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => cap.addEventListener(t, end));
-  cap.addEventListener("click", e => {
-    const b = e.target.closest("button[data-tab]");
-    if (swallowTabClick && e.detail) { swallowTabClick = false; return; }
-    if (b) openTab(b.dataset.tab);
-  });
-  document.addEventListener("visibilitychange", () => { // never leave the glass stuck
-    tabDrag = null;
-    if (!tabGlass.run) return;
-    tellTabGlass({ t: "stop" });
-    endTabGlass();
-  });
-  addEventListener("resize", () => placeTabPill(true));
-}
-
+// Liquid Glass for everything that slides: the bottom bar, the Bots / Office switch and the Deny / Approve slider.
+// The glass itself is copied from NitFit (nitfit-src/app/tab-bar.js and liquid-glass.js).
+// Rest: a see-through bar with a pill on the chosen part. Touch: the pill becomes a clear lens that magnifies and
+// bends what is under it and follows the finger. Let go: it flies to the nearest part and settles.
+// The lens stops at the two ends, so it never slides out past them.
+// Use: const bar = GlassBar(element, { open: part => ... }); bar.start(); bar.place() when the choice changed; bar.stop().
+// The element holds .tcap > .tbg, .pill and the parts (.stop), one of them marked .on. slide: true is for the slider.
 function glassEngine(post) {
   const VS =
     "attribute vec2 a;varying vec2 vP;uniform vec2 uCan;void main(){vP=(a*.5+.5)*uCan;vP.y=uCan.y-vP.y;gl_Position=vec4(a,0.,1.);}";
@@ -409,6 +323,12 @@ function glassEngine(post) {
         S = null;
         CAF(raf);
         clr();
+      } else if (m.t === "free") {
+        S = null;
+        CAF(raf);
+        const x = gl && gl.getExtension("WEBGL_lose_context");
+        if (x) x.loseContext();
+        D = null;
       } else if (m.t === "slow") self.LGSLOW = m.v;
     } catch (err) {
       post({ t: "error", e: String(err) });
@@ -416,15 +336,133 @@ function glassEngine(post) {
   };
 }
 
+
+const glassIconCache = {};
+const GlassBar = (root, { open: openTab, slide = false }) => {
+const capEl = root.querySelector(".tcap"), pillEl = root.querySelector(".pill");
+const tabButtons = () => [...capEl.querySelectorAll(".stop")];
+const tabGlass = { ok: false, ready: false, run: false, M: 16 };
+let tabDrag = null, swallowTabClick = false, pillX = null, dead = false, timer = 0;
+
+function movePill(b, jump) {
+  const pill = pillEl;
+  if (!pill || !b) return;
+  if (jump) pill.style.transition = "none";
+  pill.style.setProperty("--x", b.offsetLeft + "px");
+  pill.style.width = b.offsetWidth + "px";
+  if (jump) {
+    pill.offsetWidth;
+    pill.style.transition = "";
+  }
+}
+
+function placeTabPill(noAnim) {
+  const on = capEl.querySelector(".stop.on"),
+    pill = pillEl;
+  if (!pill) return;
+  pill.style.opacity = on ? "" : 0;
+  if (!on) {
+    pillX = null;
+    return;
+  }
+  const c = on.offsetLeft + on.offsetWidth / 2,
+    moved = pillX != null && Math.abs(pillX - c) > 2;
+  pillX = c;
+  if (noAnim || !moved) return movePill(on, true);
+  pill.classList.remove("move");
+  void pill.offsetWidth;
+  pill.classList.add("move");
+  movePill(on);
+}
+
+function start() {
+  const cap = capEl;
+  placeTabPill(true);
+  if (!slide) wake(); // sliders are woken when they come on the screen
+  const local = e => e.clientX - cap.getBoundingClientRect().left, mid = b => b.offsetLeft + b.offsetWidth / 2;
+  const nearest = x => tabButtons().reduce((a, b) => (Math.abs(mid(b) - x) < Math.abs(mid(a) - x) ? b : a));
+  const show = x => { // where the glass is now. Without the lens (old phone, or not ready yet) the plain pill moves instead
+    if (tabDrag.glass) return tellTabGlass({ t: "move", x });
+    const w = pillEl.offsetWidth; pillEl.style.transition = "none"; pillEl.style.setProperty("--x", Math.max(4, Math.min(cap.offsetWidth - w - 4, x - w / 2)) + "px");
+  };
+  cap.addEventListener("pointerdown", e => {
+    swallowTabClick = false; // a new finger: its tap counts
+    if (e.button || tabDrag || (!tabGlass.ready && !slide)) return; // no glass yet: a plain tap still works
+    const bs = tabButtons(), on = bs.findIndex(b => b.classList.contains("on")), x = local(e), home = on >= 0 ? mid(bs[on]) : x;
+    // the bar's lens comes to the finger; the slider's piece stays under it and moves exactly as far as the finger does
+    tabDrag = { id: e.pointerId, x: slide ? home : x, x0: x, home, far: 0, seen: [[e.timeStamp, x]], glass: tabGlass.ready };
+    try { cap.setPointerCapture(e.pointerId); } catch (_) {}
+    if (!tabDrag.glass) return;
+    tabGlass.run = true;
+    clearTimeout(tabGlass.safe);
+    tabGlass.rid = (tabGlass.rid || 0) + 1;
+    tellTabGlass({ t: "down", x: tabDrag.x, from: home, on, id: tabGlass.rid });
+  });
+  cap.addEventListener("pointermove", e => {
+    const D = tabDrag; if (!D || D.id !== e.pointerId) return;
+    const x = local(e); D.far = Math.max(D.far, Math.abs(x - D.x0)); D.seen.push([e.timeStamp, x]); if (D.seen.length > 6) D.seen.shift();
+    D.x = slide ? D.home + x - D.x0 : x;
+    show(D.x);
+  });
+  const end = e => {
+    const D = tabDrag;
+    if (!D || D.id !== e.pointerId) return;
+    tabDrag = null;
+    const up = e.type === "pointerup", bs = tabButtons(), on = bs.find(b => b.classList.contains("on")) || bs[0], first = D.seen[0], t = e.timeStamp - first[0];
+    const flick = slide && t > 0 && t < 160 ? (local(e) - first[1]) / t * 90 : 0; // a quick flick carries on a little
+    const b = !up ? on : nearest(slide ? (D.far < 8 ? D.x0 : D.x + flick) : D.x);
+    if (D.glass) { tellTabGlass({ t: "up", idx: bs.indexOf(b) }); landTabGlass(); } else { pillEl.style.transition = ""; movePill(b); }
+    if (!up) return;
+    swallowTabClick = true; // the finger already chose
+    setTimeout(() => (swallowTabClick = false), 350);
+    if (slide && b !== on) { tabButtons().forEach(s => s.classList.toggle("on", s === b)); if (navigator.vibrate) navigator.vibrate(8); setTimeout(() => openTab(b), 330); } // let the piece arrive first
+    else if (!slide) openTab(b);
+  };
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => cap.addEventListener(t, end));
+  cap.addEventListener("click", e => {
+    const b = e.target.closest("button.stop");
+    if (swallowTabClick && e.detail) { swallowTabClick = false; return; }
+    if (b) openTab(b);
+  });
+  document.addEventListener("visibilitychange", hide);
+  addEventListener("resize", reseat);
+}
+function hide() { // never leave the glass stuck
+  tabDrag = null;
+  if (!tabGlass.run) return;
+  tellTabGlass({ t: "stop" });
+  endTabGlass();
+}
+const reseat = () => placeTabPill(true);
+const rebuild = () => buildTabGlass();
+// A phone allows only a few pieces of moving glass at once: sleep() gives the graphics memory back, wake() asks for it again.
+// Asleep, everything still works, with a plain pill.
+function wake() { if (!dead && tabGlass.cv) return; dead = false; initTabGlass(); clearInterval(timer); timer = setInterval(checkTabGlass, 1500); }
+function sleep() {
+  hide(); dead = true; tabGlassBuild++; clearInterval(timer); clearTimeout(tabGlass.safe);
+  document.removeEventListener("visibilitychange", look); removeEventListener("resize", rebuild); if (tabGlass.watch) tabGlass.watch.disconnect();
+  tellTabGlass({ t: "free" }); if (tabGlass.worker) { const w = tabGlass.worker; w.onmessage = null; setTimeout(() => w.terminate(), 200); } if (tabGlass.cv) tabGlass.cv.remove();
+  tabGlass.cv = tabGlass.worker = tabGlass.local = tabGlass.watch = null; tabGlass.ok = tabGlass.ready = tabGlass.bound = false; tabGlass.sig = ""; root.classList.remove("lgon");
+}
+function stop() { sleep(); document.removeEventListener("visibilitychange", hide); removeEventListener("resize", reseat); }
+function look() {
+  if (document.visibilityState === "visible")
+    setTimeout(() => {
+      if (tabGlass.run || dead) return;
+      if (tabGlassSignature() !== tabGlass.sig) buildTabGlass();
+      else tellTabGlass({ t: "look" });
+    }, 400);
+}
+
 function tabGlassSignature() {
-  const cap = $("#tabs .tcap");
+  const cap = capEl;
   if (!cap) return "";
   return (
     tabButtons()
       .map(b => {
         const i = b.querySelector(".tic"),
           l = b.querySelector(".tlb");
-        return [b.offsetLeft, b.offsetWidth, i.offsetTop, i.offsetLeft, l.offsetTop, l.offsetHeight, b.dataset.look].join(",");
+        return [b.offsetLeft, b.offsetWidth, i && i.offsetTop, i && i.offsetLeft, l && l.offsetTop, l && l.offsetHeight].join(",");
       })
       .join("|") +
     "|" +
@@ -445,7 +483,7 @@ function tellTabGlass(m, transfer) {
 }
 
 function onTabGlassMessage(m) {
-  const T = $("#tabs");
+  const T = root;
   if (m.t === "ready") tabGlass.ready = true;
   else if (m.t === "shown") {
     if (tabGlass.run && m.id === tabGlass.rid) T.classList.add("lgon");
@@ -474,7 +512,7 @@ function endTabGlass() {
   clearTimeout(tabGlass.safe);
   tabGlass.run = false;
   placeTabPill(true);
-  $("#tabs").classList.remove("lgon");
+  root.classList.remove("lgon");
 }
 
 function landTabGlass() {
@@ -496,8 +534,8 @@ function renewTabGlass() {
 }
 
 function initTabGlass() {
-  const cap = $("#tabs .tcap");
-  if (!cap || tabGlass.cv) return;
+  const cap = capEl;
+  if (!cap || tabGlass.cv || dead) return;
   try {
     const cv = document.createElement("canvas");
     cv.className = "lgl";
@@ -531,19 +569,12 @@ function initTabGlass() {
     buildTabGlass();
     if (tabGlass.bound) return;
     tabGlass.bound = true;
-    window.addEventListener("resize", () => buildTabGlass());
+    addEventListener("resize", rebuild);
     if (window.ResizeObserver)
-      new ResizeObserver(() => {
+      (tabGlass.watch = new ResizeObserver(() => {
         if (!tabGlass.run && cap.offsetWidth && (!tabGlass.ready || tabGlassSignature() !== tabGlass.sig)) buildTabGlass();
-      }).observe(cap); // the bar goes away under every page; coming back at the same size it needs no new pictures
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible")
-        setTimeout(() => {
-          if (tabGlass.run) return;
-          if (tabGlassSignature() !== tabGlass.sig) buildTabGlass();
-          else tellTabGlass({ t: "look" });
-        }, 400);
-    });
+      })).observe(cap); // the bar goes away under every page; coming back at the same size it needs no new pictures
+    document.addEventListener("visibilitychange", look);
     [600, 1800].forEach(t =>
       setTimeout(() => {
         if (!tabGlass.run && tabGlassSignature() !== tabGlass.sig) buildTabGlass();
@@ -555,7 +586,6 @@ function initTabGlass() {
   }
 }
 
-const glassIconCache = {};
 function loadGlassIcon(svg, color, px) {
   const c = svg.cloneNode(true);
   c.removeAttribute("class");
@@ -571,15 +601,15 @@ function loadGlassIcon(svg, color, px) {
 
 let tabGlassBuild = 0;
 async function buildTabGlass() {
-  if (!tabGlass.ok || tabGlass.run) return;
+  if (!tabGlass.ok || tabGlass.run || dead) return;
   const my = ++tabGlassBuild,
     look = tabGlassSignature();
   tabGlass.ready = false;
-  if (!$("#tabs .tcap").offsetWidth) return; // hidden under a page: it is drawn when it comes back
+  if (!capEl.offsetWidth) return; // hidden under a page: it is drawn when it comes back
   try {
     await document.fonts.ready;
   } catch (_) {}
-  const cap = $("#tabs .tcap"),
+  const cap = capEl,
     M = tabGlass.M,
     W0 = cap.offsetWidth,
     H0 = cap.offsetHeight;
@@ -592,8 +622,8 @@ async function buildTabGlass() {
     dpr = Math.min(3, devicePixelRatio || 1),
     CW = W + 2 * M,
     CH = H + 2 * M;
-  const cs = getComputedStyle($("#tabs")),
-    acc = cs.getPropertyValue("--gacc").trim() || "#3E9BFF";
+  const cs = getComputedStyle(root),
+    acc = cs.getPropertyValue("--gacc").trim() || "#fff";
   const btns = tabButtons(),
     txt = cs.getPropertyValue("--gltext").trim() || "#f5f5f7";
   const rel = el => {
@@ -607,13 +637,17 @@ async function buildTabGlass() {
     const x = c.getContext("2d");
     x.scale(dpr, dpr);
     for (let i = 0; i < btns.length; i++) {
+      if (btns[i].classList.contains("grip") && !(rest && i === onIdx)) continue; // the arrows belong to the resting piece
       const b = btns[i],
         svg = b.querySelector(inLens || i === onIdx ? ".tic .f" : ".tic .o") || b.querySelector(".tic svg"),
         color = inLens || (rest && i === onIdx) ? acc : txt;
-      const r = rel(svg),
-        im = await loadGlassIcon(svg, color, Math.round(r.w * dpr));
-      x.drawImage(im, r.x, r.y, r.w, r.h);
-      const l = b.querySelector(".tlb"),
+      if (svg) {
+        const r = rel(svg), im = await loadGlassIcon(svg, color, Math.round(r.w * dpr));
+        x.drawImage(im, r.x, r.y, r.w, r.h);
+      }
+      const l = b.querySelector(".tlb");
+      if (!l) continue;
+      const
         lr = rel(l),
         ls = getComputedStyle(l);
       x.font = ls.fontWeight + " " + ls.fontSize + " " + ls.fontFamily;
@@ -642,11 +676,10 @@ async function buildTabGlass() {
     R.push(await draw(false, i, true));
   }
   const B = await draw(true, -1);
-  if (my !== tabGlassBuild) return;
+  if (my !== tabGlassBuild || dead) return;
   if (tabGlassSignature() !== look) return void buildTabGlass(); // the bar changed or went away while it was drawn
   tabGlass.sig = look;
-  const pillEl = $("#tabs .pill"),
-    pcs = pillEl ? getComputedStyle(pillEl).backgroundColor : "rgba(8,8,10,.62)";
+  const pcs = pillEl ? getComputedStyle(pillEl).backgroundColor : "rgba(8,8,10,.62)";
   const num = s => (s.match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number),
     pv = num(pcs);
   const d = {
@@ -663,11 +696,11 @@ async function buildTabGlass() {
     tint: (v => [v[0] / 255, v[1] / 255, v[2] / 255, v.length > 3 ? v[3] : 1])(num(cs.getPropertyValue("--gl"))),
     pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
     centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2),
-    rows: [".tic", ".tlb"].map(q => rel(btns[0].querySelector(q))).map(r => r.y + r.h / 2), // through the icons and through the words
+    rows: [".tic", ".tlb"].map(q => btns[0].querySelector(q)).filter(Boolean).map(rel).map(r => r.y + r.h / 2), // through the icons and through the words
   };
   Object.assign(tabGlass, d);
   tellTabGlass({ t: "tex", d, A, R, B }, A.concat(R, [B]));
 }
 
-return { start, place: () => { if (!tabGlass.run) placeTabPill(); }, state: tabGlass };
-})();
+return { start, stop, wake, sleep, place: () => { if (!tabGlass.run) placeTabPill(); }, state: tabGlass };
+};
