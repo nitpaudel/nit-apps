@@ -1,20 +1,4 @@
 {
-  "bots": [
-    {
-      "id": "writer",
-      "name": "Writer",
-      "state": "working",
-      "doing": "drafting a LinkedIn post",
-      "today": ["9:10 drafted 2 posts", "9:40 sent one for review"]
-    }
-  ],
-  "queue": [
-    {
-      "id": "q1",
-      "bot": "Writer",
-      "ask": "Post this to LinkedIn?",
-      "detail": "draft text here",
-      "at": "10:20"
-    }
-  ]
+  "bots": [],
+  "queue": []
 }
