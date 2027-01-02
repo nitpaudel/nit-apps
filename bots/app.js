@@ -303,9 +303,26 @@ $('live-copy').onclick = async () => flash($('live-copy'), await copyText(Live.u
 $('gear').onclick = () => go('settings'); $('settings-back').onclick = () => go('history');
 function flash(b, words) { const was = b.dataset.was || (b.dataset.was = b.textContent); b.textContent = words; $('say').textContent = words; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, 1800); }
 function drawLive() {
-  flip('live', Live.on); $('live-url').textContent = Live.url(); const last = Live.last;
-  $('live-say').textContent = { off: 'Off', wait: 'Connecting', on: last ? `Connected. Last message: ${last.name}, ${stamp(last.at)}` : 'Connected, waiting for the first message', lost: 'No connection, trying again' }[Live.state];
+  flip('live', Live.on); $('live-url').textContent = Live.url(); const last = Live.last, s = Live.state;
+  $('live-say').textContent = {
+    off: 'Off',
+    wait: 'Opening the live feed',
+    on: last ? `Live. Last message: ${last.name}, ${stamp(last.at)}` : 'Live, waiting for the first message',
+    lost: 'Live feed down. Showing the server copy, which is read every second, and trying again',
+  }[s] || s;
+  drawPill(s);
 }
+// The dot at the top right is the connection itself: green while the feed streams, the word Reconnect the moment it
+// drops. Tapping it while it is down opens the stream again at once; while it is fine it opens the settings behind it.
+function drawPill(s) {
+  const p = $('live-pill'); if (!p) return;
+  const words = { on: 'Live', wait: 'Connecting', lost: 'Reconnect', off: 'Live off' }[s] || s;
+  const label = { on: 'Live connection is on', wait: 'Opening the live feed', lost: 'Live feed down. Tap to reconnect', off: 'Live bots are off' }[s] || s;
+  if (p.dataset.state !== s) p.dataset.state = s;
+  const t = p.querySelector('span'); if (t.textContent !== words) t.textContent = words;
+  if (p.getAttribute('aria-label') !== label) p.setAttribute('aria-label', label);
+}
+$('live-pill').onclick = () => { if (Live.state === 'lost' || Live.state === 'wait') Live.reconnect(); else go('settings'); };
 // What to paste where. Each text already holds the private address
 function setups() {
   const at = Live.url(), curl = body => `curl -s -m 5 -d '${body}' ${at} >/dev/null 2>&1 || true`;

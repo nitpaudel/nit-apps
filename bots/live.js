@@ -5,9 +5,17 @@
 // "id" is optional and keeps two bots with the same name apart. {"bot": "Writer", "gone": true} removes one.
 // {"bot": "Writer", "ask": "Post this?", "detail": "the text", "state": "waiting"} puts a question in Queue, and the
 // app answers it on the same address: {"bot": "Writer", "decision": "approved", "ask": "Post this?"}.
-// The feed is only live, though: a phone that was closed or reinstalled missed it. So the same messages also go to the
-// relay's own copy (POST https://bots-relay.nitpaudel.workers.dev/state), and the app reads that copy (GET /state) when
-// it opens. The feed stays the live channel; the relay's copy is what the app starts from.
+// The feed is the live channel and the only one that is instant: every message is drawn in the tick it arrives, with
+// nothing held back. A phone that was closed or reinstalled missed the feed, so the same messages also go to the
+// relay's own copy (POST https://bots-relay.nitpaudel.workers.dev/state), and the app reads that copy (GET /state).
+// The copy is the starting picture, never a delay: it is read every second while the app is on screen, so a bot that
+// only posts to the relay (a Nubo bot does) still shows up in about a second, and a message from the feed wins the
+// moment it lands, whatever the copy says.
+//
+// A stream that looks open is not always alive: a phone that slept, a wifi change, or a proxy can leave a socket that
+// never says another word. So the stream is watched: silence for PING means it is dead, and it is opened again at
+// once. While it is down the little dot at the top right turns into Reconnect, so the screen never pretends the feed
+// is live when it is not.
 const Live = (() => {
   const TOPIC = 'bots-nit-7f3a91c4'; // the same address everywhere: this is what lets a bot appear without copying anything
   const RELAY = 'https://bots-relay.nitpaudel.workers.dev'; // the small relay in front of the feed: a web page cannot publish to ntfy itself, so answers and state go through here
@@ -16,7 +24,11 @@ const Live = (() => {
   const keep = (k, v) => { save(k, v); try { if (typeof Safe === 'object' && Safe && Safe.set) Safe.set(k, v); } catch (e) {} }; // the quick copy, then the one that survives a hard close
   const HALF = 30 * 60e3, MANY = 40, ASKS = 200, cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   const TYPES = ['working', 'idle', 'asleep'];
+  const PING = 90000; // the feed speaks at least every 45 seconds: this much silence means the stream is dead, however open it looks
+  const EVERY = 1000; // the relay's copy is read this often while the app is on screen: a bot that only posts there shows up in about a second
+  const SOON = [400, 800, 1600, 3000, 6000]; // the wait before opening the stream again, longer each time it fails
   let set = read('bots.live') || { on: true }, seen = read('bots.liveSeen') || {}, asks = read('bots.liveQueue') || [], source = null, state = 'off', changed = () => {};
+  let beat = 0, tries = 0, retryTimer = 0, pollTimer = 0, pollEvery = 0, lastId = '';
   if (!seen || typeof seen !== 'object' || Array.isArray(seen)) seen = {};
   const keyOf = name => 'name:' + name.trim().toLowerCase();
   // A bot that lives in Nubo signs its name: {"bot":"nubo:Dan","state":"working","doing":"..."}. The relay keeps the
@@ -90,6 +102,7 @@ const Live = (() => {
 
   function take(raw) { // one message from outside: trusted for nothing, so everything is checked and cut to size
     let m, b; try { m = JSON.parse(raw); b = JSON.parse(m.message); } catch (e) { return; }
+    if (m && m.id) lastId = cut(m.id, 60); // where to carry on from if the stream drops
     const signed = cut(b && b.bot, 40), name = bare(signed), source = fromName(signed), idHint = cut(b && b.id, 60); // signed: the name as the bot posted it, nubo: and all
     if (!b || typeof b !== 'object' || (!signed && !(b.gone === true && idHint))) return;
     if (ignored(name, idHint ? [idHint] : [])) return;
@@ -120,40 +133,63 @@ const Live = (() => {
     if (asks.some(x => x.id === q.id && x.ask === q.ask && x.detail === q.detail)) return;
     asks = [q, ...asks].slice(0, ASKS); keep('bots.liveQueue', asks); changed();
   }
-  function open() {
-    close(); if (!set.on || NOFEED) return say('off'); say('wait');
-    const connect = (since, fallback) => {
-      let stream; try { stream = new EventSource(url() + '/sse?since=' + since); } catch (e) {
-        if (fallback) return connect('all', false);
-        say('lost'); setTimeout(() => { if (set.on && !source && !document.hidden) open(); }, 15000); return;
-      }
-      source = stream; let received = false;
-      stream.onopen = () => say('on');
-      stream.onmessage = e => { if (source !== stream) return; received = true; take(e.data); };
-      stream.onerror = () => {
-        say('lost');
-        if (source === stream && stream.readyState === 2) {
-          if (fallback && !received && !Object.keys(seen).length && !asks.length && set.on) { stream.close(); source = null; return connect('all', false); }
-          source = null; setTimeout(() => { if (set.on && !source && !document.hidden) open(); }, 15000);
-        }
-      }; // retry a failed replay, then try again if the feed itself is down
-      if (fallback) setTimeout(() => {
-        if (source === stream && !received && !Object.keys(seen).length && !asks.length && set.on) { stream.close(); source = null; connect('all', false); }
-      }, 3000);
-    };
-    connect('12h', true);
+  // The state the rest of the app reads: off, wait (opening), on (live), lost (down, trying again). It is the truth
+  // about the connection, never a guess, so the screen can say it plainly.
+  function poll() { // the relay's copy, once a second while the app is on screen
+    if (!set.on && !NOFEED) { clearInterval(pollTimer); pollTimer = 0; pollEvery = 0; return; }
+    if (pollTimer && pollEvery === EVERY) return;
+    clearInterval(pollTimer); pollEvery = EVERY;
+    pollTimer = setInterval(() => { if (!document.hidden) refresh(); }, EVERY);
   }
-  const close = () => { if (source) source.close(); source = null; };
-  const say = s => { state = s; changed(); };
+  const say = s => { if (s !== state) { state = s; poll(); } changed(); };
+
+  function connect() {
+    const since = lastId || '12h'; // carry on from the last message seen; a fresh phone starts with the feed's own day
+    let stream;
+    try { stream = new EventSource(url() + '/sse?since=' + since); } catch (e) { source = null; say('lost'); later(); return; }
+    source = stream; beat = Date.now();
+    stream.onopen = () => { if (source !== stream) return; beat = Date.now(); tries = 0; say('on'); };
+    stream.onmessage = e => { if (source !== stream) return; beat = Date.now(); take(e.data); }; // drawn here, in this tick
+    stream.addEventListener('keepalive', () => { if (source === stream) beat = Date.now(); }); // the feed's own heartbeat
+    stream.onerror = () => {
+      if (source !== stream) return;
+      if (stream.readyState === 2) { stream.close(); source = null; say('lost'); later(); } // closed: open it again ourselves, sooner than the browser would
+      else if (stream.readyState === 0) say('wait'); // the browser is already opening it again
+    };
+  }
+  function later() { clearTimeout(retryTimer); const wait = SOON[Math.min(tries++, SOON.length - 1)]; retryTimer = setTimeout(() => { if (set.on) connect(); }, wait); }
+  const close = () => { clearTimeout(retryTimer); if (source) source.close(); source = null; };
+  // A stream that says nothing is dead even when it still looks open. Checked every few seconds, so a phone that slept
+  // through a message is listening again within seconds instead of showing an old picture.
+  function watch() {
+    if (!set.on || NOFEED || !source) return;
+    if (Date.now() - beat > PING) { close(); say('lost'); tries = 0; connect(); }
+  }
+  function open() {
+    close();
+    if (!set.on || NOFEED) return say('off');
+    say('wait');
+    refresh(); // the relay's copy first, so the screen is never empty while the stream comes up
+    connect();
+  }
   return {
     get on() { return set.on; }, get state() { return state; }, url, relay: RELAY + '/state', topic: TOPIC, refresh, seed,
     // Quiet for half an hour: shown asleep, and it stays on screen. Only {"gone": true} takes a bot away.
     bots() { if (!set.on) return []; const now = Date.now(); return Object.entries(seen).filter(([, b]) => !ignored(b.name, b.ids)).map(([id, b]) => ({ id, name: b.name, raw: b.raw || b.name, source: b.source || '', state: now - b.at > HALF ? 'asleep' : b.state, doing: now - b.at > HALF ? '' : b.doing, today: [], live: true })); },
     queue() { return asks; }, // questions that came in over the feed, answered like the ones in bots.json
     ignoredName(name) { return ignoredNames.has(String(name || '').trim().toLowerCase()); },
-    start(fn) { changed = fn; open(); document.addEventListener('visibilitychange', () => { if (!document.hidden && set.on) { refresh(); if (!source || source.readyState === 2) open(); } }); addEventListener('online', () => { refresh(); open(); }); setInterval(() => { if (!document.hidden) refresh(); }, 300000); },
+    start(fn) {
+      changed = fn; open();
+      // Back from the background, or back online: open the stream again at once rather than trusting a socket the
+      // phone may have left behind, and read the relay's copy so nothing that happened meanwhile is missing.
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && set.on) { tries = 0; open(); } });
+      addEventListener('online', () => { if (set.on) { tries = 0; open(); } });
+      addEventListener('offline', () => say('lost'));
+      setInterval(watch, 5000);
+    },
     turn(on) { set = { on }; keep('bots.live', set); open(); },
     reread() { const was = set.on; set = { on: read('bots.live') ? !!read('bots.live').on : was }; open(); },
+    reconnect() { tries = 0; open(); }, // what the Reconnect on the screen calls when the feed is down
     // The answer to a question goes back to the bot that asked, through the relay (the feed refuses a
     // publish that comes from a web page). Only the name, the verdict and the question go back.
     async answer(bot, verdict, ask) { // bot is the name as the bot signed it, "nubo:Dan" included, so it can collect the answer

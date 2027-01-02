@@ -125,6 +125,9 @@ html { background: #000; } #start { position: fixed; z-index: 9; inset: 0; backg
   </div>
 </nav>
 
+<!-- Live connection: a quiet dot while the feed is streaming, the word Reconnect the moment it drops -->
+<button class="livepill" id="live-pill" type="button" data-state="wait" aria-live="polite"><i></i><span>Connecting</span></button>
+
 <i id="probe" aria-hidden="true"></i>
 <p class="sr" id="say" aria-live="polite"></p>
 <script src="glass.js"></script>
