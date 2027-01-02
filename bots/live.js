@@ -1,7 +1,8 @@
 // Live bots: any tool that can send a web request can put a bot in Fleet, in the office, and a question in Queue.
 // Every phone and every sender uses the same fixed address on ntfy.sh (a free outside service), so nothing has to be
 // copied from one place to another for a bot to show up.
-// A message is JSON: {"bot": "Writer", "state": "working", "doing": "drafting a post"}. state is working, idle or asleep.
+// A message is JSON: {"bot": "Writer", "state": "working", "doing": "drafting a post"}. state is working, done, idle or asleep.
+// "done" is a bot that finished: it stays on screen saying what it delivered, never idle.
 // "id" is optional and keeps two bots with the same name apart. {"bot": "Writer", "gone": true} removes one.
 // {"bot": "Writer", "ask": "Post this?", "detail": "the text", "state": "waiting"} puts a question in Queue, and the
 // app answers it on the same address: {"bot": "Writer", "decision": "approved", "ask": "Post this?"}.
@@ -24,7 +25,7 @@ const Live = (() => {
   const keep = (k, v) => { save(k, v); try { if (typeof Safe === 'object' && Safe && Safe.set) Safe.set(k, v); } catch (e) {} }; // the quick copy, then the one that survives a hard close
   const HALF = 30 * 60e3, MANY = 200, ASKS = 200, cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   const STALE = 7 * 24 * 3600e3; // a bot that has said nothing for a week is taken out, so a new bot always has a place
-  const TYPES = ['working', 'idle', 'asleep'];
+  const TYPES = ['working', 'done', 'idle', 'asleep'];
   const PING = 90000; // the feed speaks at least every 45 seconds: this much silence means the stream is dead, however open it looks
   const EVERY = 1000; // the relay's copy is read this often while the app is on screen: a bot that only posts there shows up in about a second
   const SOON = [400, 800, 1600, 3000, 6000]; // the wait before opening the stream again, longer each time it fails
@@ -39,9 +40,13 @@ const Live = (() => {
   const isNubo = name => /^nubo:/i.test(String(name || ''));
   const bare = name => String(name || '').replace(/^nubo:/i, '').trim() || String(name || '');
   const fromName = name => (isNubo(name) ? 'nubo' : '');
-  const ignoredNames = new Set(['cors probe', 'direct probe', 'nubo test', 'zed', 'claude - relay-check', 'claude - claude', 'claude - general-purpose', 'chris - relay']); // exact development probes only; unknown names stay eligible
+  const ignoredNames = new Set(['cors probe', 'direct probe', 'nubo test', 'zed', 'claude - relay-check', 'claude - claude', 'claude - general-purpose', 'chris - relay',
+    'lat relay a1', 'lat relay b', 'lat relay c1', 'lat relay c2', 'lat relay c3', 'lat relay d1', 'lat relay e1', 'lat relay e2', 'lat relay e3']); // exact development probes only; unknown names stay eligible
   const ignoredIds = new Set(['nubo-test', 'claude-verify01', 'claude-s-1', 'claude-a7f3c2', 'agent-01MBATTD40W9C5JTXT0CXV2W4A']);
-  const ignored = (name, ids = []) => ignoredNames.has(String(name || '').trim().toLowerCase()) || ids.some(id => ignoredIds.has(String(id)));
+  // the same junk under a new number: "Lat relay F4", "latency relay 2", "relay probe"... never a real bot's name
+  const PROBE = /^(?:lat|latency)[ -]?relay(?:[ -]|\d|$)|^relay[ -]?(?:probe|latency|check)|^(?:lat|latency)[ -]?probe/;
+  const isProbe = name => PROBE.test(String(name || '').trim().toLowerCase());
+  const ignored = (name, ids = []) => isProbe(name) || ignoredNames.has(String(name || '').trim().toLowerCase()) || ids.some(id => ignoredIds.has(String(id)));
   if (!Array.isArray(asks)) asks = [];
   asks = asks.filter(q => q && typeof q === 'object' && !ignored(q.bot, [q.id]));
   save('bots.liveQueue', asks);
@@ -149,7 +154,8 @@ const Live = (() => {
       for (const [key] of matches) if (key !== nameKey) delete seen[key];
       const ids = [...new Set([...matches.flatMap(([, entry]) => Array.isArray(entry.ids) ? entry.ids : []), ...(idHint ? [idHint] : [])])];
       const s = cut(b.state, 12).toLowerCase();
-      seen[nameKey] = { name, raw: signed, source, ids, state: s === 'waiting' ? 'idle' : TYPES.includes(s) ? s : 'working', doing: b.doing == null ? (old ? old.doing : '') : cut(b.doing, 120), at };
+      // a bot that says what it finished is done, even when it leaves the state word out
+      seen[nameKey] = { name, raw: signed, source, ids, state: s === 'waiting' ? 'idle' : TYPES.includes(s) ? s : cut(b.done, 200) ? 'done' : 'working', doing: b.doing == null ? (old ? old.doing : '') : cut(b.doing, 120), at };
     }
     keep('bots.liveSeen', seen); changed();
   }
@@ -203,7 +209,7 @@ const Live = (() => {
     bots() { if (!set.on) return []; const now = Date.now(); return Object.entries(seen).filter(([, b]) => !ignored(b.name, b.ids)).map(([id, b]) => ({ id, name: b.name, raw: b.raw || b.name, source: b.source || '', state: now - b.at > HALF ? 'asleep' : b.state, doing: now - b.at > HALF ? '' : b.doing, today: [], live: true })); },
     queue() { return asks; }, // questions that came in over the feed, answered like the ones in bots.json
     history() { return log; }, // what the bots finished, newest first: the relay's record, kept on the phone
-    ignoredName(name) { return ignoredNames.has(String(name || '').trim().toLowerCase()); },
+    ignoredName(name) { return isProbe(name) || ignoredNames.has(String(name || '').trim().toLowerCase()); },
     start(fn) {
       changed = fn; open();
       // Back from the background, or back online: open the stream again at once rather than trusting a socket the

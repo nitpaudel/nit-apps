@@ -4485,14 +4485,14 @@ const SEATS = [
 ];
 const MORE_ROOMS = ['meeting', 'research', 'design', 'linkedin', 'business', 'email', 'finance', 'leads', 'qualifying', 'outreach']; // bots after the tenth share these
 const fleet = () => { try { return (parent !== window && parent.officeBots) || []; } catch (e) { return []; } };
-// working: at its desk. idle: by the pool or in the corridor. asleep: in the dormitory.
-const placeOf = (state, n) => state === 'asleep' ? 'dormitory' : state === 'idle' ? (n % 2 ? 'corridor' : 'pool') : n < SEATS.length ? SEATS[n][1] : MORE_ROOMS[n % MORE_ROOMS.length];
+// working: at its desk. done: it finished, so it leaves the desk and its dot says done. idle: by the pool or in the corridor. asleep: in the dormitory.
+const placeOf = (state, n) => state === 'asleep' ? 'dormitory' : state === 'idle' || state === 'done' ? (n % 2 ? 'corridor' : 'pool') : n < SEATS.length ? SEATS[n][1] : MORE_ROOMS[n % MORE_ROOMS.length];
 const BOTS = fleet().map((b, n) => ({ ...b, seat: SEATS[n]?.[0], job: b.job || SEATS[n]?.[1] || MORE_ROOMS[n % MORE_ROOMS.length], room: placeOf(b.state, n), color: SEATS[(n + Math.floor(n / 10) * 3) % SEATS.length][2] }));
 for (let n = BOTS.length, all = Math.max(48, n + 24); n < all; n++) BOTS.push({ id: 'spare-' + n, name: '', state: 'idle', spare: true, seat: SEATS[n]?.[0], job: SEATS[n]?.[1] || MORE_ROOMS[n % MORE_ROOMS.length], room: 'pool', color: SEATS[(n + Math.floor(n / 10) * 3) % SEATS.length][2] }); // bodies for bots that join later
 const ownerOf = seat => BOTS.find(b => b.seat === seat && !b.spare)?.name;
 
 // Dot colours. Add your own states here, or pass any CSS colour to setBotState.
-const BOT_STATES = { working: '#30d158', idle: '#ffb340', asleep: '#8e8e93', other: '#8e8e93' };
+const BOT_STATES = { working: '#30d158', done: '#6aa9ff', idle: '#ffb340', asleep: '#8e8e93', other: '#8e8e93' };
 
 const WALK_SPEED = 2.7;   // metres per second
 
@@ -6097,7 +6097,7 @@ const macOf = p => { // the Mac straight ahead of a chair, if there is one
 };
 function homeFor(b) { // the place that fits what the bot is doing
   if (b.state === 'asleep') return any(free(seatsIn('dormitory', ['bed'])));
-  if (b.state === 'idle') return Math.random() < .5 ? any(free(seatsIn('pool', ['armchair', 'chair']).concat(seatsIn('entrance', ['armchair'])))) : null;
+  if (b.state === 'idle' || b.state === 'done') return Math.random() < .5 ? any(free(seatsIn('pool', ['armchair', 'chair']).concat(seatsIn('entrance', ['armchair'])))) : null;
   for (const kinds of [['taskChair'], ['chair']]) { const own = free(seatsIn(b.job, kinds)), look = b.seat && desks[b.seat]?.look; if (look) own.sort((p, q) => Math.hypot(p.x - look[0], p.z - look[1]) - Math.hypot(q.x - look[0], q.z - look[1])); own.sort((p, q) => !macOf(p) - !macOf(q)); if (own.length) return own[0]; } // a chair with a Mac in front of it first
   for (const id of WORK) { const s = free(seatsIn(id, ['taskChair'])); if (s.length) return s[0]; }
   return null;
@@ -6118,12 +6118,12 @@ function goHome(b, now) {
   const p = b.place || homeFor(b);
   if (p) walkTo(b, p.room, p.door, p, now);
   else { take(b, null); const r = b.state === 'idle' ? (Math.random() < .5 ? 'pool' : 'corridor') : b.state === 'asleep' ? 'dormitory' : b.job; walkTo(b, r, claim(b, r), null, now); }
-  b.visit = false; b.wait = b.state === 'idle' ? 5 + Math.random() * 14 : 200 + Math.random() * 260; // a working bot stays at its desk for minutes
+  b.visit = false; b.wait = b.state === 'idle' || b.state === 'done' ? 5 + Math.random() * 14 : 200 + Math.random() * 260; // a working bot stays at its desk for minutes
 }
 function visit(b) { // a short trip: another room, the coffee bar, or a turn round the corridor
-  const r = b.state === 'idle' ? any(['pool', 'pool', 'corridor', 'entrance', 'corridor']) : Math.random() < .2 ? 'pool' : any(WORK.filter(id => id !== b.roomId));
-  if (b.state === 'idle') take(b, null);
-  b.visit = true; walkTo(b, r, any(rooms[r].nav.spots)); b.wait = b.state === 'idle' ? 4 + Math.random() * 8 : 3 + Math.random() * 6;
+  const r = b.state === 'idle' || b.state === 'done' ? any(['pool', 'pool', 'corridor', 'entrance', 'corridor']) : Math.random() < .2 ? 'pool' : any(WORK.filter(id => id !== b.roomId));
+  if (b.state === 'idle' || b.state === 'done') take(b, null);
+  b.visit = true; walkTo(b, r, any(rooms[r].nav.spots)); b.wait = b.state === 'idle' || b.state === 'done' ? 4 + Math.random() * 8 : 3 + Math.random() * 6;
 }
 const ease = (o, k, v, f) => { o[k] += (v - o[k]) * f; };
 function pose(b, dt, time) { // working at the Mac, lying down, or standing easy
@@ -6162,12 +6162,12 @@ function liveScreens(time) {
   live.count = n; live.instanceMatrix.needsUpdate = true;
 }
 window.setBotState = (id, state, roomId) => { const b = botById[id]; if (!b) return false; if (state != null) paintState(b, state); take(b, null); if (roomId && rooms[roomId]) { b.spot = -1; walkTo(b, roomId, claim(b, roomId)); b.wait = 20; } else goHome(b); return true; };
-bots.forEach((b, i) => { goHome(b, true); b.wait = Math.random() * 6 + (b.state === 'idle' ? 0 : 120 + Math.random() * 200); });
+bots.forEach((b, i) => { goHome(b, true); b.wait = Math.random() * 6 + (b.state === 'idle' || b.state === 'done' ? 0 : 120 + Math.random() * 200); });
 function liveDay(dt) {
   for (const b of bots) {
     if (b.moving || b.state === 'asleep' || b.state === 'other') continue;
     b.wait -= dt; if (b.wait > 0) continue;
-    if (b.visit && b.state !== 'idle') goHome(b); else visit(b);
+    if (b.visit && b.state !== 'idle' && b.state !== 'done') goHome(b); else visit(b);
   }
 }
 
@@ -6376,7 +6376,7 @@ function draw(now) {
  * ------------------------------------------------------------------ */
 const $$ = id => document.getElementById(id), say = (e, t) => { if (e.textContent !== t) e.textContent = t; };
 const nameOf = id => ROOM_NAMES[id] || { corridor: 'Corridor', walkway: 'Bridge', dormitory: 'Dormitory', pool: 'Courtyard', entrance: 'Entrance hall', lift: 'Lift' }[id] || '';
-const WORDS = { working: 'Working', idle: 'Idle', asleep: 'Asleep', other: 'No state' };
+const WORDS = { working: 'Working', done: 'Done', idle: 'Idle', asleep: 'Asleep', other: 'No state' };
 const me = { on: false, man: null, p: new T.Vector3(), yaw: 0, pitch: .16, face: 0, speed: 0, push: [0, 0], keys: {}, run: false, room: '', far: 3.6, seen: null };
 
 // The floor map: where a person can stand. Same grids the robots use, plus the corridor, the doors and the stair.
@@ -6467,9 +6467,9 @@ function stepMe(dt) {
 }
 
 /* ---- small glass panels over the picture ---- */
-const roomLine = id => { const n = { working: 0, idle: 0, asleep: 0, other: 0 }; bots.forEach(b => { if (b.roomId === id) n[b.state]++; }); return ['working', 'idle', 'asleep'].filter(s => n[s]).map(s => `${n[s]} ${s}`).join(', ') || 'Nobody here'; };
+const roomLine = id => { const n = { working: 0, done: 0, idle: 0, asleep: 0, other: 0 }; bots.forEach(b => { if (b.roomId === id) n[b.state]++; }); return ['working', 'done', 'idle', 'asleep'].filter(s => n[s]).map(s => `${n[s]} ${s}`).join(', ') || 'Nobody here'; };
 const total = () => states() || 'No bots yet';
-const states = () => ['working', 'idle', 'asleep'].map(s => [bots.filter(b => b.state === s).length, s]).filter(c => c[0]).map(c => c.join(' ')).join(', ');
+const states = () => ['working', 'done', 'idle', 'asleep'].map(s => [bots.filter(b => b.state === s).length, s]).filter(c => c[0]).map(c => c.join(' ')).join(', ');
 let card = null;
 function hideCard() { card = null; $$('card').classList.remove('on'); }
 function showBot(b) { card = { b }; say($$('card-name'), b.name); say($$('card-sub'), (b.moving && b.state !== 'other' ? WORDS[b.state] + ', on the move' : WORDS[b.state] || b.state)); $$('card-dot').style.background = b.color; $$('card-dot').hidden = false; say($$('card-line'), b.doing || ''); $$('card-go').hidden = false; say($$('card-go'), 'Open'); $$('card').classList.add('on'); }

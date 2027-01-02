@@ -41,7 +41,7 @@ const say = (body, status = 200) => new Response(JSON.stringify(body), {
 });
 
 const cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-const TYPES = ['working', 'idle', 'asleep'];
+const TYPES = ['working', 'done', 'idle', 'asleep']; // done: a bot that finished, kept as it is so the app can say so
 const stateOf = s => { const t = cut(s, 12).toLowerCase(); return t === 'waiting' ? 'idle' : TYPES.includes(t) ? t : 'working'; };
 const botKey = name => 'state:bot:' + cut(name, 40).toLowerCase();
 const askPrefix = name => 'state:q:' + cut(name, 40).toLowerCase() + ':';
@@ -130,7 +130,7 @@ async function take(env, body, at) {
     await put(askKey(name, ask), JSON.stringify(item));
   }
   if (ask || body.state != null || body.doing != null || done) {
-    const rec = { name, state: stateOf(body.state == null ? (ask ? 'waiting' : done ? 'idle' : 'working') : body.state), doing: cut(body.doing != null ? body.doing : done, 120), at };
+    const rec = { name, state: stateOf(body.state == null ? (ask ? 'waiting' : done ? 'done' : 'working') : body.state), doing: cut(body.doing != null ? body.doing : done, 120), at };
     pic.bots[name.toLowerCase()] = rec;
     await put(botKey(name), JSON.stringify(rec));
     // History is what a bot finished. {"bot":"Writer","done":"drafted five posts","detail":"..."} says it outright.

@@ -28,6 +28,7 @@ function icon(cls, box, path) { const t = document.createElement('template'); t.
 function face(state) {
   const eye = { working: [27, 36], idle: [40, 20] }[state];
   const eyes = state === 'asleep' ? '<path d="M20 50q7 6 14 0M47 50q8 6.500 16 0" fill="none" stroke="#111113" stroke-width="4.500" stroke-linecap="round"/>'
+    : state === 'done' ? '<path d="M20 56q7-10 14 0M47 56q8-10 16 0" fill="none" stroke="#111113" stroke-width="4.500" stroke-linecap="round"/>' // finished: content eyes, a happy squint
     : `<g fill="#0c0c0e" transform="rotate(4 40 45)"><rect x="19" y="${(eye || [33, 26])[0]}" width="12.500" height="${(eye || [33, 26])[1]}" rx="6.200"/><rect x="47" y="${(eye || [33, 26])[0]}" width="15" height="${(eye || [33, 26])[1]}" rx="7.500"/></g>`;
   const t = document.createElement('template');
   t.innerHTML = `<svg class="face" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="url(#g-ball)"/><ellipse cx="50" cy="19" rx="36" ry="15" fill="url(#g-gloss)"/><circle cx="50" cy="50" r="48.200" fill="none" stroke="url(#g-rim)" stroke-width="1.600"/>${eyes}</svg>`;
@@ -37,7 +38,7 @@ function face(state) {
 /* ---------------- data ---------------- */
 let data = { bots: [], queue: [], history: [] }, file = data, shown = null;
 const text = v => v == null ? '' : String(v).trim();
-const STATES = { working: 'Working', idle: 'Idle', asleep: 'Asleep' };
+const STATES = { working: 'Working', done: 'Done', idle: 'Idle', asleep: 'Asleep' };
 
 // Tidy what was typed by hand: missing parts become empty, states may be in any case, ids are made unique.
 function tidy(raw) {
