@@ -4498,7 +4498,7 @@ const controls = new T.OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = .07;
 controls.minDistance = 3;
-controls.maxDistance = 420;
+controls.maxDistance = 620;
 controls.maxPolarAngle = 1.42;
 controls.zoomToCursor = true;
 
@@ -6082,7 +6082,7 @@ controls.addEventListener('start', () => { touched = true; });
 function resetView() { // the angle of the photo; far enough back to fit the width
   touched = false; const a = W / HT, tan = Math.tan(camera.fov * Math.PI / 360), wide = a > 1;
   const target = wide ? new T.Vector3(POOLC[0], -5, POOLC[1]) : new T.Vector3(POOLC[0], -3, POOLC[1]); // the view turns about the pool, so it stays put from every side
-  const d = Math.max((wide ? 65 : 71) / (tan * a), (wide ? 42 : 44) / tan) + 12;
+  const d = Math.max((wide ? 65 : 66) / (tan * a), (wide ? 42 : 44) / tan) + 12;
   camera.position.copy(target).add((wide ? new T.Vector3(-.035, .635, .772) : new T.Vector3(-.03, .78, .62)).normalize().multiplyScalar(d)); controls.target.copy(target); controls.update();
 }
 function resize() {
