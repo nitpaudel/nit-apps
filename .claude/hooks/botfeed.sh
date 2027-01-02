@@ -35,4 +35,6 @@ doing=$(printf '%s' "$doing" | cut -c1-120)
 
 body=$(printf '{"bot":"%s","id":"%s","state":"%s","doing":"%s"}' "$name" "$id" "$state" "$doing")
 curl -s -m 3 -H 'Content-Type: text/plain' -d "$body" https://ntfy.sh/bots-nit-7f3a91c4 >/dev/null 2>&1 || true
+# The same message to the relay's own copy, so a phone that missed the feed still sees this on its next open.
+curl -s -m 3 -H 'Content-Type: text/plain' -d "$body" https://bots-relay.nitpaudel.workers.dev/state >/dev/null 2>&1 || true
 exit 0

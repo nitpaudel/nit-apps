@@ -1,15 +1,22 @@
 // Bots relay: the bots app cannot publish to ntfy.sh itself (ntfy refuses anything a web page sends with an
 // Origin, Referer or Sec-Fetch-Site header), so the app posts its decision here. This Worker
 //   1. keeps the answer in KV so the bot that asked can collect it:  GET /answer?bot=Writer
-//   2. tries to republish it to the feed as well, best effort (ntfy rate-limits Cloudflare's shared addresses,
-//      so this often comes back 429 and the KV answer is the one that counts).
-// One route, no secrets, free plan.
+//   2. keeps the whole current picture in KV as well: POST /state takes the same messages the bots put on the
+//      feed ({"bot":"Writer","state":"working","doing":"..."} or {"bot":"Writer","ask":"...","detail":"..."}),
+//      and GET /state hands the picture back, so a phone that missed the feed still opens on the truth.
+//   3. tries to republish an answer to the feed as well, best effort (ntfy rate-limits Cloudflare's shared
+//      addresses, so this often comes back 429 and the KV answer is the one that counts).
+// No secrets, free plan. One KV namespace (ANSWERS): answers under "answer:<bot>", bot states under
+// "state:bot:<bot>", waiting questions under "state:q:<bot>:<ask>".
 const FEED = 'https://ntfy.sh/bots-nit-7f3a91c4';
 const APP = 'https://nitpaudel.github.io';
-const LIMIT = 12;        // posts allowed per address per minute
+const LIMIT = 12;            // answers allowed per address per minute
+const STATE_LIMIT = 60;      // state posts allowed per address per minute (a repost of a whole queue is one call)
 const WINDOW = 60e3;
-const KEEP = 7 * 24 * 3600; // an answer is kept a week
-const hits = new Map();  // this Worker instance only: a light guard on the feed budget
+const KEEP = 7 * 24 * 3600;  // an answer is kept a week
+const HOLD = 30 * 24 * 3600; // a bot's last state, and a question still waiting, are kept a month
+const MANY = 200;            // the most bots, and the most questions, the picture will hold
+const hits = new Map();      // this Worker instance only: a light guard on the feed budget
 
 const cors = {
   'Access-Control-Allow-Origin': APP,
@@ -23,25 +30,110 @@ const say = (body, status = 200) => new Response(JSON.stringify(body), {
   headers: { ...cors, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
 });
 
+const cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+const TYPES = ['working', 'idle', 'asleep'];
+const stateOf = s => { const t = cut(s, 12).toLowerCase(); return t === 'waiting' ? 'idle' : TYPES.includes(t) ? t : 'working'; };
+const botKey = name => 'state:bot:' + cut(name, 40).toLowerCase();
+const askPrefix = name => 'state:q:' + cut(name, 40).toLowerCase() + ':';
+const askKey = (name, ask) => askPrefix(name) + cut(ask, 200);
+const iso = v => { const t = new Date(v || 0).getTime(); return t > 0 ? new Date(t).toISOString() : ''; };
+
+// Everything the server knows, newest question first
+async function picture(env) {
+  const [bots, asks] = await Promise.all([
+    env.ANSWERS.list({ prefix: 'state:bot:', limit: 1000 }),
+    env.ANSWERS.list({ prefix: 'state:q:', limit: 1000 }),
+  ]);
+  const keys = [...bots.keys.map(k => k.name), ...asks.keys.map(k => k.name)];
+  const vals = await Promise.all(keys.map(k => env.ANSWERS.get(k)));
+  const out = { bots: [], queue: [] };
+  for (const v of vals) {
+    if (!v) continue;
+    let o; try { o = JSON.parse(v); } catch (e) { continue; }
+    if (!o || typeof o !== 'object') continue;
+    if (o.ask) out.queue.push(o); else if (o.name) out.bots.push(o);
+  }
+  out.queue.sort((a, b) => (+new Date(b.at || 0)) - (+new Date(a.at || 0)));
+  out.bots.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  return { ok: true, at: new Date().toISOString(), bots: out.bots.slice(0, MANY), queue: out.queue.slice(0, MANY) };
+}
+
+// Writes a list of {key, value} into KV, one key at a time; a key KV refuses (it takes one write a second) is reported
+async function write(env, list) {
+  let kept = 0, missed = 0;
+  for (const { key, value } of list) {
+    try { await env.ANSWERS.put(key, value, { expirationTtl: HOLD }); kept++; } catch (e) { missed++; }
+  }
+  return { kept, missed };
+}
+
+// One message from a bot, the same shape it puts on the feed
+async function take(env, body, at) {
+  const name = cut(body.bot, 40);
+  if (!name) return null;
+  const ask = cut(body.ask, 200);
+  const list = [];
+  if (body.clear === true) { // the bot takes its question back
+    const held = await env.ANSWERS.list({ prefix: askPrefix(name) });
+    for (const k of held.keys) await env.ANSWERS.delete(k.name);
+    return { cleared: held.keys.length };
+  }
+  if (ask) {
+    const item = { id: name.toLowerCase(), bot: name, ask, detail: cut(body.detail, 4000), at };
+    list.push({ key: askKey(name, ask), value: JSON.stringify(item) });
+  }
+  if (ask || body.state != null || body.doing != null) {
+    const rec = { name, state: stateOf(body.state == null ? (ask ? 'waiting' : 'working') : body.state), doing: cut(body.doing, 120), at };
+    list.push({ key: botKey(name), value: JSON.stringify(rec) });
+  }
+  if (!list.length) return null;
+  return write(env, list);
+}
+
+// A whole picture in one call: the bots listed replace every bot, the queue listed replaces every question
+async function replace(env, body, at) {
+  const bots = (Array.isArray(body.bots) ? body.bots : []).filter(b => b && cut(b.name, 40)).slice(0, MANY)
+    .map(b => ({ name: cut(b.name, 40), state: stateOf(b.state), doing: cut(b.doing, 120), at: iso(b.at) || at }));
+  const queue = (Array.isArray(body.queue) ? body.queue : []).filter(q => q && cut(q.bot, 40) && cut(q.ask, 200)).slice(0, MANY)
+    .map(q => ({ id: cut(q.bot, 40).toLowerCase(), bot: cut(q.bot, 40), ask: cut(q.ask, 200), detail: cut(q.detail, 4000), at: iso(q.at) || at }));
+  const out = {};
+  if (Array.isArray(body.bots)) {
+    const held = await env.ANSWERS.list({ prefix: 'state:bot:', limit: 1000 });
+    const keep = new Set(bots.map(b => botKey(b.name)));
+    for (const k of held.keys) if (!keep.has(k.name)) await env.ANSWERS.delete(k.name);
+    out.bots = await write(env, bots.map(b => ({ key: botKey(b.name), value: JSON.stringify(b) })));
+  }
+  if (Array.isArray(body.queue)) {
+    const held = await env.ANSWERS.list({ prefix: 'state:q:', limit: 1000 });
+    const keep = new Set(queue.map(q => askKey(q.bot, q.ask)));
+    for (const k of held.keys) if (!keep.has(k.name)) await env.ANSWERS.delete(k.name);
+    out.queue = await write(env, queue.map(q => ({ key: askKey(q.bot, q.ask), value: JSON.stringify(q) })));
+  }
+  return out;
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
 
-    // A bot collecting its answer: GET /answer?bot=Writer
     if (request.method === 'GET') {
+      // The whole picture: every bot's last state and the questions still waiting
+      if (url.pathname === '/state') return say(await picture(env));
+      // A bot collecting its answer: GET /answer?bot=Writer
       const bot = String(url.searchParams.get('bot') || '').trim().slice(0, 40);
-      if (!bot) return say({ ok: false, error: 'add ?bot=Name' }, 400);
+      if (!bot) return say({ ok: false, error: 'add ?bot=Name, or use /state' }, 400);
       const held = await env.ANSWERS.get('answer:' + bot.toLowerCase());
       if (!held) return say({ ok: false, error: 'no answer yet', bot }, 404);
       return say({ ok: true, answer: JSON.parse(held) });
     }
     if (request.method !== 'POST') return say({ ok: false, error: 'post only' }, 405);
 
+    const state = url.pathname === '/state';
     const ip = request.headers.get('cf-connecting-ip') || 'unknown';
     const now = Date.now();
     const mine = (hits.get(ip) || []).filter(t => now - t < WINDOW);
-    if (mine.length >= LIMIT) return say({ ok: false, error: 'too many, slow down' }, 429);
+    if (mine.length >= (state ? STATE_LIMIT : LIMIT)) return say({ ok: false, error: 'too many, slow down' }, 429);
     mine.push(now);
     hits.set(ip, mine);
     if (hits.size > 500) hits.clear(); // keeps the list from growing forever
@@ -49,6 +141,15 @@ export default {
     let body;
     try { body = JSON.parse(await request.text()); } catch (e) { return say({ ok: false, error: 'bad json' }, 400); }
     if (!body || typeof body !== 'object') return say({ ok: false, error: 'bad body' }, 400);
+    const at = new Date(now).toISOString();
+
+    // The picture: what the bots post on the feed, kept here too
+    if (state) {
+      const whole = Array.isArray(body.bots) || Array.isArray(body.queue);
+      const wrote = whole ? await replace(env, body, at) : await take(env, body, at);
+      if (!wrote) return say({ ok: false, error: 'send {bot,state,doing}, {bot,ask,detail}, {bots:[...]} or {queue:[...]}' }, 400);
+      return say({ ok: true, at, wrote, picture: await picture(env) });
+    }
 
     const bot = String(body.bot || '').trim().slice(0, 40);
     const decision = String(body.decision || '').trim().toLowerCase();
@@ -56,8 +157,16 @@ export default {
     if (!bot) return say({ ok: false, error: 'bot needed' }, 400);
     if (decision !== 'approved' && decision !== 'denied') return say({ ok: false, error: 'decision must be approved or denied' }, 400);
 
-    const out = { bot, decision, ask, at: new Date(now).toISOString() };
+    const out = { bot, decision, ask, at };
     await env.ANSWERS.put('answer:' + bot.toLowerCase(), JSON.stringify(out), { expirationTtl: KEEP });
+    if (ask) { // answered, so it is no longer waiting: drop it from the picture
+      const prefix = askPrefix(bot), wanted = prefix + ask;
+      try { await env.ANSWERS.delete(wanted); } catch (e) {}
+      try {
+        const held = await env.ANSWERS.list({ prefix });
+        for (const k of held.keys) if (k.name === wanted) await env.ANSWERS.delete(k.name);
+      } catch (e) {}
+    }
 
     // Best effort: put it on the feed too, so the topic carries the answer. ntfy rate-limits Cloudflare's
     // shared addresses, so a 429 here is normal and not a failure of the answer.

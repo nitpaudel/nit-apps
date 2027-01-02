@@ -384,6 +384,9 @@ Promise.resolve(copy && copy.raw ? 0 : first).catch(() => {}).then(() => setTime
 Safe.restore(['bots.decisions', 'bots.live']).then(found => { if (found) { drawQueue(); Live.reread(); } });
 tabBar.start(); viewSwitch.start(); drawSettings(); let before = '';
 const liveNews = () => { drawLive(); merge(); const now = JSON.stringify([data.bots, data.queue]); if (now !== before) { before = now; drawQueue(); redraw(); } }; // only redraw when a bot or a question really changed
+// The relay keeps its own copy of what the bots post, so a phone that missed the stream still opens on the truth.
+// That copy is read first; the live feed catches up beside it, and if the relay is down this does nothing at all.
+Live.refresh().then(liveNews);
 Live.start(liveNews); setInterval(liveNews, 60000);
 setInterval(() => { if (!document.hidden) load(); }, 60000); // look for changes once a minute, and when the app is opened again
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
