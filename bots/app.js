@@ -94,7 +94,7 @@ function merge() {
   }
   data = { queue: [...Live.queue().filter(q => !Live.ignoredName(q.bot)).map(q => ({ ...q, live: true })), ...file.queue], bots: [...byName.values()], history: [...Live.history(), ...file.bots.flatMap(handLogged)].sort((a, b) => b.at - a.at) };
 }
-function redraw() { drawFleet(); drawMates(); shareWithOffice(); route(); }
+function redraw() { drawFleet(); drawMates(); shareWithOffice(); route(); if (screen === 'room/' && !room.id && room.want) drawRoom(room.want, room.from); }
 const stamp = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /* ---------------- decisions ---------------- */
@@ -295,6 +295,57 @@ function drawHistory(id, from) {
   const on = names.querySelector('[aria-current=true]'); if (on) names.scrollLeft = on.offsetLeft - names.offsetLeft - 20;
 }
 
+/* ---------------- one bot's room: what it is doing, line by line ---------------- */
+// Tapping a bot opens its room. The relay keeps the last sixty lines each bot reported, so the room is the work
+// itself, not a summary of it: newest line at the bottom, a time on each, and it keeps reading while it is open.
+const room = { id: '', name: '', timer: 0, drawn: '', want: '', from: 'fleet' };
+const atDay = at => { const d = new Date(at); return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); };
+const isToday = at => { const d = new Date(at); return !isNaN(d) && d.toDateString() === new Date().toDateString(); };
+// The room the office put this bot in, when the office has been opened. Its own little bit of the building.
+function roomWhere(id) { const o = officeWin(); try { return o && o.roomOf ? o.roomOf(id) || '' : ''; } catch (e) { return ''; } }
+const stopRoom = () => { clearInterval(room.timer); room.timer = 0; };
+
+function drawRoom(id, from) {
+  const body = $('room-body'), back = button('back', icon('', '10 18', 'M9 1L1 9l8 8'), () => go(from === 'office' ? 'office' : 'fleet'));
+  back.append(from === 'office' ? 'Office' : 'Fleet');
+  const b = data.bots.find(x => x.id === id) || data.bots.find(x => String(x.name).toLowerCase() === String(id).toLowerCase());
+  room.want = id; room.from = from;
+  if (!b) { // the bots may still be on their way in: redraw() asks again as soon as one arrives
+    stopRoom(); room.id = ''; body.replaceChildren(back, empty('asleep', 'Looking for that bot', 'Its room fills in as soon as it reports in')); return;
+  }
+  const pic = face(b.state), st = el('div', 'state'), doing = el('p', 'doing'), show = bot => {
+    const s = STATES[bot.state] ? bot.state : '';
+    st.replaceChildren(el('i', 'dot ' + s), (STATES[s] || s || 'No state') + (bot.live ? ', live' : ''));
+    const last = (Live.log(bot.name).slice(-1)[0] || {}).text || '';
+    doing.textContent = bot.doing || ''; doing.hidden = !bot.doing || bot.doing === last; // the log already shows this line
+  };
+  show(b);
+  const where = el('span', 'where', roomWhere(b.id)); where.hidden = !where.textContent;
+  const mark = el('i', 'pulse'), label = el('span', '', 'Live');
+  const top = el('div', 'room-top', mark, label, where);
+  const list = el('ol', 'lines'), quiet = el('p', 'quiet', 'No lines yet. The moment this bot says what it is doing, it shows up here.');
+  const card = el('div', 'room-card', top, list, quiet);
+  body.replaceChildren(back, el('header', 'hero', pic, el('div', '', el('h1', 'name', b.name), st, doing)), card);
+  room.id = b.id; room.name = b.name; room.drawn = '';
+  const paint = lines => {
+    const key = lines.map(l => l.at + l.text).join('\n'); if (key === room.drawn) return; room.drawn = key;
+    const near = !list.childElementCount || main.scrollHeight - main.scrollTop - main.clientHeight < 160; // follow the work unless he has scrolled up to read
+    list.replaceChildren(...lines.map(l => el('li', '', el('time', '', isToday(l.at) ? atClock(new Date(l.at)) : atDay(l.at) + ' ' + atClock(new Date(l.at))), el('span', '', l.text))));
+    list.hidden = !lines.length; quiet.hidden = !!lines.length;
+    if (near) main.scrollTop = main.scrollHeight;
+  };
+  paint(Live.log(b.name));
+  // read once now, then keep reading while this room is the screen on show and the app is awake
+  const tick = async () => {
+    if (document.hidden || screen !== 'room/') return;
+    const r = await Live.room(b.name);
+    if (screen !== 'room/' || room.id !== b.id) return;
+    paint(r.lines); if (r.bot) show({ ...b, ...r.bot, live: true });
+    mark.classList.toggle('off', !r.ok);
+  };
+  stopRoom(); room.timer = setInterval(tick, 4000); tick();
+}
+
 /* ---------------- the 3D office (office.html) ---------------- */
 let frame = null;
 const officeWin = () => { try { return frame && frame.contentWindow.office; } catch (e) { return null; } };
@@ -368,6 +419,7 @@ function setups() {
   return [
     ['Claude Code and its sub agents', 'Paste this into Claude Code on your Mac or Linux computer. It adds the setup for you. Only names and states are sent, never your prompts or code. Claude Code on the web shares its 250 messages with other people, so some get lost there', 'Please merge these hooks into ~/.claude/settings.json. Keep everything that is already there.\n\n' + hooks],
     ['Nubo bots', 'One line in a Nubo bot\'s instructions makes it show up here as itself, marked Nubo. It runs in the bot\'s own terminal. Change Dan to the bot\'s name and nothing else. No apostrophes inside doing', `When you start a task, run this in the terminal first:\ncurl -s -m 5 -H 'content-type: application/json' -d '{"bot":"nubo:Dan","state":"working","doing":"a few words about the task"}' ${Live.relay}\n\nWhen you finish, run the same line with idle:\ncurl -s -m 5 -H 'content-type: application/json' -d '{"bot":"nubo:Dan","state":"idle","doing":"what you just finished"}' ${Live.relay}\n\nTo ask me something, add a question and wait for my answer:\ncurl -s -m 5 -H 'content-type: application/json' -d '{"bot":"nubo:Dan","ask":"Post this?","detail":"the words"}' ${Live.relay}\ncurl -s -m 5 "https://bots-relay.nitpaudel.workers.dev/answer?bot=nubo:Dan"`],
+    ['One line at a time, in its room', 'This is what fills a bot\'s room: tap a bot in Fleet and you see its work as it happens, a line per step, newest at the bottom. The relay keeps the last sixty lines. Each line also becomes the status on the bot\'s card, so send one as it starts a step, not after', `POST ${Live.relay}\n\nBody: {"bot":"Writer","line":"opened the draft"}\n\nOr with nothing but a GET, which any tool can do:\n${Live.relay.replace(/\/state$/, '')}/log?bot=Writer&line=opened%20the%20draft`],
     ['Any other bot', 'Have it send this when it starts, and again with idle or asleep when it stops. With a name from bots.json it updates that bot', line],
   ];
 }
@@ -384,9 +436,9 @@ function drawSettings() {
 /* ---------------- moving between screens ---------------- */
 // Addresses: #queue  #fleet  #office  #settings (from the top of History)  #history/<bot>  #fleet/<bot> (a bot opened from Fleet or the office)
 let fleetView = 'fleet'; // Fleet comes back the way it was left: the list or the office
-const SCREENS = ['queue', 'fleet', 'office', 'history', 'settings']; let screen = '', from = 'fleet'; const scrolls = {};
+const SCREENS = ['queue', 'fleet', 'office', 'room', 'history', 'settings']; let screen = '', from = 'fleet'; const scrolls = {};
 const go = hash => { history.replaceState(history.state, '', '#' + hash); route(); };
-function openBot(id, source) { from = source || 'fleet'; history.pushState({ from }, '', '#fleet/' + encodeURIComponent(id)); route(); } // so the phone's own back swipe works
+function openBot(id, source) { from = source || 'fleet'; history.pushState({ from }, '', '#room/' + encodeURIComponent(id)); route(); } // so the phone's own back swipe works
 function goBack() { if (history.state && history.state.from) history.back(); else go(from); }
 addEventListener('popstate', () => route(true));
 
@@ -394,14 +446,15 @@ function route(back) {
   const cut = location.hash.indexOf('/'), name = location.hash.slice(1, cut < 0 ? undefined : cut) || 'queue'; let id = '';
   if (cut > 0) try { id = decodeURIComponent(location.hash.slice(cut + 1)); } catch (e) {}
   if (history.state && history.state.from) from = history.state.from;
-  const inFleet = name === 'fleet' && id, next = inFleet ? 'history' : SCREENS.includes(name) ? name : 'queue', tab = name === 'office' || inFleet ? 'fleet' : next === 'settings' ? 'history' : next;
-  if (next === 'history') { drawHistory(id, inFleet ? from : ''); Live.refreshLog(); } // the newest finished work, asked for when it is looked at
-  const place = next + (inFleet ? '/' : '');
+  const inRoom = name === 'room' && id, next = inRoom ? 'room' : SCREENS.includes(name) ? name : 'queue', tab = name === 'office' || inRoom ? 'fleet' : next === 'settings' ? 'history' : next;
+  if (next === 'history') { drawHistory(); Live.refreshLog(); } // the newest finished work, asked for when it is looked at
+  const place = next + (inRoom ? '/' : '');
   if (place !== screen) {
     scrolls[screen] = main.scrollTop;
     for (const s of SCREENS) { $(s).hidden = s !== next; $(s).classList.remove('in', 'push'); }
-    if (screen) { void $(next).offsetWidth; $(next).classList.add(inFleet && !back ? 'push' : 'in'); }
-    screen = place; main.scrollTop = (next === 'history' ? 0 : scrolls[place] || 0);
+    if (screen) { void $(next).offsetWidth; $(next).classList.add(inRoom && !back ? 'push' : 'in'); }
+    screen = place; main.scrollTop = next === 'history' ? 0 : scrolls[place] || 0;
+    if (next === 'room') drawRoom(id, from); else { stopRoom(); room.id = ''; room.want = ''; } // the room reads while it is on show, and stops the moment it is not
     const view = next === 'fleet' || next === 'office'; $('switch').hidden = !view;
     $('switch').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.go === next); b.classList.toggle('on', b.dataset.go === next); }); if (view) viewSwitch.place();
     if (view) fleetView = next;

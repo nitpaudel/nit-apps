@@ -6559,6 +6559,8 @@ window.office = {
   THREE: T, scene, camera, controls, renderer, rooms, bots, doors, lift, states: BOT_STATES, roomNames: ROOM_NAMES,
   getBot: id => botById[id], selectRoom, resetView, onFrame: f => { hooks.push(f); return () => hooks.splice(hooks.indexOf(f), 1); },
   lite, isBlank,
+  // the room this bot is standing in, by name: the app shows it above the bot's log
+  roomOf: id => { const b = botById[id]; return b && ROOM_NAMES[b.roomId] ? ROOM_NAMES[b.roomId] : ''; },
   set paused(p) { renderer.setAnimationLoop(p ? null : draw); last = performance.now(); },
   // new states from bots.json: recolour the dot and walk to the matching place
   sync() { const list = fleet(), ids = new Set(list.map(b => b.id)); [...bots].forEach(b => { if (!ids.has(b.id)) retire(b); }); list.forEach(b => { const o = botById[b.id]; if (!o) return enrol(b); o.doing = b.doing; if (o.state !== b.state) window.setBotState(b.id, b.state); }); say($$('all-sub'), total()); },

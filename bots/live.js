@@ -8,6 +8,9 @@
 // app answers it on the same address: {"bot": "Writer", "decision": "approved", "ask": "Post this?"}.
 // The feed is the live channel and the only one that is instant: every message is drawn in the tick it arrives, with
 // nothing held back. A phone that was closed or reinstalled missed the feed, so the same messages also go to the
+// One bot can also keep a short log of what it is doing, a line at a time: {"bot": "Writer", "line": "opened the draft"}.
+// The relay keeps the last sixty lines, GET /state?bot=Writer hands them back, and the room screen reads them while it
+// is open. That is the difference between a status line and watching the work.
 // relay's own copy (POST https://bots-relay.nitpaudel.workers.dev/state), and the app reads that copy (GET /state).
 // The copy is the starting picture, never a delay: it is read every second while the app is on screen, so a bot that
 // only posts to the relay (a Nubo bot does) still shows up in about a second, and a message from the feed wins the
@@ -68,6 +71,33 @@ const Live = (() => {
     seen = next; save('bots.liveSeen', seen);
   }
   normalizeSeen();
+
+  // One bot's log: the last sixty lines it reported, oldest first, kept on the phone so the room opens on something
+  // even with no signal. The relay's copy is the truth; this is only what it said last time.
+  const LOGS = 'bots.logs', LINES = 60, ROOMS = 40;
+  let logs = read(LOGS);
+  if (!logs || typeof logs !== 'object' || Array.isArray(logs)) logs = {};
+  const logOf = name => Array.isArray(logs[keyOf(name)]) ? logs[keyOf(name)] : [];
+  const lineKey = l => String(l && l.at) + '|' + String(l && l.text);
+  function mergeLog(name, lines) {
+    if (!name || !Array.isArray(lines) || !lines.length) return false;
+    const key = keyOf(name), held = logOf(name).slice(), seen = new Set(held.map(lineKey));
+    let any = false;
+    for (const l of lines) {
+      if (!l || typeof l !== 'object' || !cut(l.text, 400)) continue;
+      const when = iso(l.at), item = { at: new Date(when || Date.now()).toISOString(), text: cut(l.text, 400) };
+      if (seen.has(lineKey(item))) continue;
+      seen.add(lineKey(item)); held.push(item); any = true;
+    }
+    if (!any) return false;
+    held.sort((a, b) => (+new Date(a.at) || 0) - (+new Date(b.at) || 0));
+    logs[key] = held.slice(-LINES);
+    const keys = Object.keys(logs);
+    if (keys.length > ROOMS) for (const k of keys.slice(0, keys.length - ROOMS)) if (k !== key) delete logs[k]; // the phone holds a room each for the bots it looked at, not every bot ever
+    keep(LOGS, logs);
+    return true;
+  }
+
   const url = () => 'https://ntfy.sh/' + TOPIC;
   const clock = at => { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   const iso = v => { const t = new Date(v || 0).getTime(); return t > 0 ? t : 0; };
@@ -127,6 +157,20 @@ const Live = (() => {
       log = list; keep('bots.log', log); if (!same) changed();
       return true;
     } catch (e) { return false; }
+  }
+
+  // One bot and its log, for the room screen. Same rules as refresh(): a slow or missing relay is never a reason to
+  // wait, the phone's own copy is shown and the next poll tries again.
+  async function room(name) {
+    const held = logOf(name);
+    try {
+      const res = await fetch(RELAY + '/state?bot=' + encodeURIComponent(cut(name, 40)), { cache: 'no-store', signal: typeof AbortSignal === 'object' && AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
+      if (!res.ok) return { ok: false, lines: held };
+      const body = await res.json();
+      const any = mergeLog(name, body && body.log);
+      if (body && body.bot) seed({ bots: [body.bot], queue: [] }); // its state and status line, the same as the fleet
+      return { ok: true, lines: logOf(name), changed: any, bot: body && body.bot };
+    } catch (e) { return { ok: false, lines: held }; }
   }
 
   function take(raw) { // one message from outside: trusted for nothing, so everything is checked and cut to size
@@ -204,7 +248,7 @@ const Live = (() => {
     connect();
   }
   return {
-    get on() { return set.on; }, get state() { return state; }, url, relay: RELAY + '/state', topic: TOPIC, refresh, refreshLog, seed,
+    get on() { return set.on; }, get state() { return state; }, url, relay: RELAY + '/state', topic: TOPIC, refresh, refreshLog, seed, room, log: logOf,
     // Quiet for half an hour: shown asleep, and it stays on screen. Only {"gone": true} takes a bot away.
     bots() { if (!set.on) return []; const now = Date.now(); return Object.entries(seen).filter(([, b]) => !ignored(b.name, b.ids)).map(([id, b]) => ({ id, name: b.name, raw: b.raw || b.name, source: b.source || '', state: now - b.at > HALF ? 'asleep' : b.state, doing: now - b.at > HALF ? '' : b.doing, today: [], live: true })); },
     queue() { return asks; }, // questions that came in over the feed, answered like the ones in bots.json

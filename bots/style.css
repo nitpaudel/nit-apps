@@ -141,6 +141,26 @@ h2 { font-size: 1.1176rem; font-weight: 600; letter-spacing: -.01em; margin-bott
 .log time { flex: none; width: 3.1rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
 .quiet { color: var(--text-2); }
 
+/* ---- one bot's room: the work itself, line by line ---- */
+#room { max-width: 680px; }
+#room .hero { margin-bottom: 18px; }
+#room .hero .face { width: 64px; height: 64px; }
+#room .hero .name { font-size: 1.6471rem; }
+#room .doing { color: var(--text-2); font-size: .9412rem; margin-top: 4px; }
+.room-card { display: flex; flex-direction: column; min-height: min(64vh, 560px); background: var(--card); border-radius: 24px; overflow: hidden; }
+.room-top { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 20px; border-bottom: 1px solid var(--line); color: var(--text-3); font-size: .7647rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.pulse { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--working); animation: pulse 2.6s ease-out infinite; }
+.pulse.off { background: var(--asleep); animation: none; box-shadow: none; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(48, 209, 88, .45); } 70% { box-shadow: 0 0 0 7px rgba(48, 209, 88, 0); } 100% { box-shadow: 0 0 0 0 rgba(48, 209, 88, 0); } }
+.room-top .where { margin-left: auto; padding: 4px 10px; border-radius: 11px; background: rgba(255, 255, 255, .07); color: var(--text-2); font-size: .8235rem; font-weight: 500; letter-spacing: 0; text-transform: none; }
+.lines { flex: 1; list-style: none; padding: 10px 20px 16px; font: 13.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace; }
+.lines li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, .045); }
+.lines li:last-child { border-bottom: 0; }
+.lines time { flex: none; width: 4.7rem; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.lines span { min-width: 0; color: #cfcfd4; }
+.lines li:last-child span { color: var(--text); } /* the step it is on now */
+.room-card .quiet { padding: 22px 20px; font-size: .9412rem; color: var(--text-2); }
+
 /* ---- nothing here ---- */
 .empty { min-height: calc(100dvh + var(--vgap) - var(--top) - 340px); display: grid; place-content: center; justify-items: center; text-align: center; gap: 4px; }
 .empty .face { width: 104px; height: 104px; margin-bottom: 20px; }

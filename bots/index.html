@@ -71,7 +71,12 @@ html { background: #000; } #start { position: fixed; z-index: 9; inset: 0; backg
   <div id="history-body"></div>
 </section>
 
-<!-- 4. Settings, opened from the top of History -->
+<!-- 4. One bot's room: what it is doing right now, line by line, newest at the bottom -->
+<section class="screen" id="room" hidden>
+  <div id="room-body"></div>
+</section>
+
+<!-- 5. Settings, opened from the top of History -->
 <section class="screen" id="settings" hidden>
   <button class="back" id="settings-back" type="button"><svg viewBox="0 0 10 18" aria-hidden="true"><path d="M9 1L1 9l8 8"/></svg>History</button>
   <header class="head"><h1>Settings</h1></header>
@@ -108,7 +113,7 @@ html { background: #000; } #start { position: fixed; z-index: 9; inset: 0; backg
   </div>
 </div>
 
-<!-- 5. Bottom bar -->
+<!-- 6. Bottom bar -->
 <nav class="lg" id="tabs" aria-label="Main">
   <div class="tcap">
     <div class="tbg"></div><div class="pill"></div>

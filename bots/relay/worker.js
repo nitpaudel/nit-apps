@@ -8,6 +8,10 @@
 //      addresses, so this often comes back 429 and the KV answer is the one that counts).
 //   4. keeps the history: what each bot finished, newest first, the last 200 kept and the oldest dropped, so the
 //      app's History tab shows what really happened. GET /history hands it back.
+//   5. keeps a short rolling log for each bot, so one bot's room can show the work as it happens: POST /state with
+//      {"bot":"Writer","line":"opened the draft"} appends a line (or {"lines":[...]} for a few), GET /state?bot=Writer
+//      hands that bot back with its log, and GET /log?bot=Writer&line=... is the same thing for a tool that can only
+//      make a GET. The history above is what a bot finished; this is what it is doing now.
 // No secrets, free plan. One KV namespace (ANSWERS):
 //   answer:<bot>            the bot's latest answer
 //   state:bot:<bot>         one bot's last state        (one key each, so a burst of bots never fights over a key)
@@ -15,6 +19,7 @@
 //   state:picture           the same picture in one key, which is what GET /state reads first (a KV list can lag a
 //                           minute behind a write; the single key does not)
 //   state:log               the finished work, newest first, at most EVENTS of them in one key
+//   state:lines:<bot>       one bot's rolling log: the last LINES_KEEP lines it said it was doing, oldest first
 const FEED = 'https://ntfy.sh/bots-nit-7f3a91c4';
 const APP = 'https://nitpaudel.github.io';
 const LIMIT = 12;            // answers allowed per address per minute
@@ -26,6 +31,9 @@ const MANY = 200;            // the most bots, and the most questions, the pictu
 const PIC = 'state:picture';
 const LOG = 'state:log';
 const EVENTS = 200;          // the most history kept: past this, the oldest finished work is dropped
+const LINES_KEEP = 60;       // the most lines one bot's live log holds; the oldest fall off the top
+const LINES_MAX = 400;       // the longest one line may be
+const LINES_BATCH = 20;      // the most lines one post may add
 const hits = new Map();      // this Worker instance only: a light guard on the feed budget
 
 const cors = {
@@ -45,6 +53,7 @@ const TYPES = ['working', 'done', 'idle', 'asleep']; // done: a bot that finishe
 const NOTHING = new Set(['done', 'finished', 'complete', 'completed', 'idle', 'asleep', 'working', 'ok', 'ready', 'stopped', 'waiting', 'none']); // a bot saying only this did not say what it did
 const stateOf = s => { const t = cut(s, 12).toLowerCase(); return t === 'waiting' ? 'idle' : TYPES.includes(t) ? t : 'working'; };
 const botKey = name => 'state:bot:' + cut(name, 40).toLowerCase();
+const linesKey = name => 'state:lines:' + cut(name, 40).toLowerCase();
 const askPrefix = name => 'state:q:' + cut(name, 40).toLowerCase() + ':';
 const askKey = (name, ask) => askPrefix(name) + cut(ask, 200);
 const iso = v => { const t = new Date(v || 0).getTime(); return t > 0 ? new Date(t).toISOString() : ''; };
@@ -96,6 +105,35 @@ async function addEvents(env, events) {
   return fresh.length;
 }
 
+// One bot's rolling log, oldest first: what it said it was doing, a line at a time. Never more than LINES_KEEP.
+async function loadLines(env, name) {
+  try {
+    const v = await env.ANSWERS.get(linesKey(name));
+    const a = v ? JSON.parse(v) : null;
+    if (Array.isArray(a)) return a.filter(x => x && typeof x === 'object' && x.text).slice(-LINES_KEEP);
+  } catch (e) {}
+  return [];
+}
+// Appends lines and keeps the newest LINES_KEEP. One bot posting twice at the same moment can lose a line (read,
+// then write), which is the right trade for a log that only has to read well.
+async function addLines(env, name, lines, at) {
+  const fresh = lines.map(l => cut(l, LINES_MAX)).filter(Boolean).slice(0, LINES_BATCH);
+  if (!fresh.length) return { kept: 0, missed: 0 };
+  const held = await loadLines(env, name), last = held[held.length - 1], out = [];
+  for (const text of fresh) {
+    if (last && last.text === text && Math.abs(+new Date(at) - +new Date(last.at)) < 3000) continue; // the same line sent twice is one line
+    out.push({ at, text });
+  }
+  if (!out.length) return { kept: 0, missed: 0 };
+  try { await env.ANSWERS.put(linesKey(name), JSON.stringify(held.concat(out).slice(-LINES_KEEP)), { expirationTtl: HOLD }); return { kept: out.length, missed: 0 }; }
+  catch (e) { return { kept: 0, missed: out.length }; }
+}
+// One bot and everything it has been doing: what the app opens when you tap it.
+async function oneBot(env, name) {
+  const pic = await loadPic(env);
+  return { ok: true, at: new Date().toISOString(), bot: pic.bots[cut(name, 40).toLowerCase()] || null, log: await loadLines(env, name) };
+}
+
 // Everything the server knows, newest question first. One key, so it is what was last written and never a list
 // that lags behind a write.
 async function picture(env) {
@@ -130,8 +168,15 @@ async function take(env, body, at) {
     pic.queue[askKey(name, ask)] = item;
     await put(askKey(name, ask), JSON.stringify(item));
   }
-  if (ask || body.state != null || body.doing != null || done) {
-    const rec = { name, state: stateOf(body.state == null ? (ask ? 'waiting' : done ? 'done' : 'working') : body.state), doing: cut(body.doing != null ? body.doing : done, 120), at };
+  // What it is doing right now, one line at a time: {"line": "..."} or {"lines": ["...", "..."]}
+  const lines = [];
+  if (Array.isArray(body.lines)) for (const l of body.lines.slice(0, LINES_BATCH)) lines.push(cut(l, LINES_MAX));
+  const one = cut(body.line != null ? body.line : body.log, LINES_MAX);
+  if (one) lines.push(one);
+  const fresh = lines.filter(Boolean);
+  if (fresh.length) { const wroteLines = await addLines(env, name, fresh, at); wrote.kept += wroteLines.kept; wrote.missed += wroteLines.missed; }
+  if (ask || body.state != null || body.doing != null || done || fresh.length) {
+    const rec = { name, state: stateOf(body.state == null ? (ask ? 'waiting' : done ? 'done' : 'working') : body.state), doing: cut(body.doing != null ? body.doing : done ? done : fresh.length ? fresh[fresh.length - 1] : '', 120), at };
     pic.bots[name.toLowerCase()] = rec;
     await put(botKey(name), JSON.stringify(rec));
     // History is what a bot did. {"bot":"Writer","done":"drafted five posts","detail":"..."} says it outright; so does
@@ -173,14 +218,42 @@ async function replace(env, body, at) {
   return out;
 }
 
+// One address may post so often per minute; the map is this Worker instance only, which is enough of a guard.
+// The two kinds of post are counted apart: a bot reporting its work all minute must never use up the app's
+// allowance to answer a question.
+function over(env, request, limit, kind) {
+  const key = (request.headers.get('cf-connecting-ip') || 'unknown') + '|' + kind;
+  const now = Date.now();
+  const mine = (hits.get(key) || []).filter(t => now - t < WINDOW);
+  if (mine.length >= limit) return true;
+  mine.push(now);
+  hits.set(key, mine);
+  if (hits.size > 500) hits.clear(); // keeps the list from growing forever
+  return false;
+}
+
 export default {
   async fetch(request, env) {
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
     const url = new URL(request.url);
 
     if (request.method === 'GET') {
-      // The whole picture: every bot's last state and the questions still waiting
-      if (url.pathname === '/state') return say(await picture(env));
+      // The whole picture: every bot's last state and the questions still waiting.
+      // One bot, with its rolling log: GET /state?bot=Writer, which is what its room in the app reads.
+      if (url.pathname === '/state') {
+        const who = String(url.searchParams.get('bot') || '').trim().slice(0, 40);
+        return say(who ? await oneBot(env, who) : await picture(env));
+      }
+      // A line of work, from a tool that can only make a GET: /log?bot=Writer&line=opened%20the%20draft
+      if (url.pathname === '/log') {
+        if (over(env, request, STATE_LIMIT, 'state')) return say({ ok: false, error: 'too many, slow down' }, 429);
+        const who = String(url.searchParams.get('bot') || '').trim().slice(0, 40), line = cut(url.searchParams.get('line'), LINES_MAX);
+        if (!who || !line) return say({ ok: false, error: 'add ?bot=Name&line=what+it+is+doing' }, 400);
+        const at = new Date().toISOString(), state = url.searchParams.get('state');
+        const took = await take(env, { bot: who, line, state: state == null ? undefined : state }, at);
+        if (!took) return say({ ok: false, error: 'nothing kept' }, 500);
+        return say({ ok: true, at, took, log: (await loadLines(env, who)).slice(-5) });
+      }
       // What the bots finished, newest first, the last EVENTS of them
       if (url.pathname === '/history') {
         const events = await loadLog(env);
@@ -195,14 +268,9 @@ export default {
     }
     if (request.method !== 'POST') return say({ ok: false, error: 'post only' }, 405);
 
-    const state = url.pathname === '/state';
-    const ip = request.headers.get('cf-connecting-ip') || 'unknown';
+    const state = url.pathname === '/state' || url.pathname === '/log';
+    if (over(env, request, state ? STATE_LIMIT : LIMIT, state ? 'state' : 'answer')) return say({ ok: false, error: 'too many, slow down' }, 429);
     const now = Date.now();
-    const mine = (hits.get(ip) || []).filter(t => now - t < WINDOW);
-    if (mine.length >= (state ? STATE_LIMIT : LIMIT)) return say({ ok: false, error: 'too many, slow down' }, 429);
-    mine.push(now);
-    hits.set(ip, mine);
-    if (hits.size > 500) hits.clear(); // keeps the list from growing forever
 
     let body;
     try { body = JSON.parse(await request.text()); } catch (e) { return say({ ok: false, error: 'bad json' }, 400); }
