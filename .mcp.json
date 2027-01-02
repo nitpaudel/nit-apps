@@ -3,6 +3,14 @@
     "playwright": {
       "command": "cmd",
       "args": ["/c", "npx", "-y", "@playwright/mcp@latest"]
+    },
+    "scrapling": {
+      "command": "cmd",
+      "args": ["/c", "scrapling-mcp"]
+    },
+    "scrapegraphai": {
+      "type": "http",
+      "url": "https://mcp.scrapegraphai.com/mcp"
     }
   }
 }
