@@ -17,21 +17,25 @@
   #stage canvas.over { cursor:pointer; }
   #stage canvas:active { cursor:grabbing; }
   #labels { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
-  .bot-label { position:absolute; left:0; top:0; display:flex; align-items:center; gap:6px;
-    padding:3px 9px 3px 7px; border:1px solid rgba(255,255,255,.13); border-radius:99px;
-    background:var(--label); color:var(--text); font:inherit; font-size:12px; white-space:nowrap;
+  /* a thin line of small type beside its bot, not a pill over the office: quiet, one line, cut short with an ellipsis */
+  .bot-label { position:absolute; left:0; top:0; display:flex; align-items:center; gap:4px; max-width:min(140px, 32vw);
+    padding:1px 6px 1px 5px; border:1px solid rgba(255,255,255,.07); border-radius:5px;
+    background:rgba(9,12,18,.5); color:rgba(239,233,222,.9); font:inherit; font-size:10px; line-height:14px; letter-spacing:.01em;
+    white-space:nowrap; overflow:hidden; -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px);
     pointer-events:auto; cursor:pointer; will-change:transform; touch-action:none; user-select:none; -webkit-user-select:none; }
-  @media (pointer:coarse) { .bot-label::before { content:""; position:absolute; inset:-7px -2px; } }
-  .bot-label:hover, .bot-label.selected { background:rgba(40,44,58,.95); border-color:rgba(255,255,255,.5); }
+  .bot-label > span { flex:0 0 auto; font-weight:600; } /* the name always stays whole; only the line about its work is cut short */
+  @media (pointer:coarse) { .bot-label::before { content:""; position:absolute; inset:-9px -4px; } } /* small to look at, easy to hit */
+  .bot-label:hover, .bot-label.selected { background:rgba(26,30,40,.8); border-color:rgba(255,255,255,.26); }
   .bot-label:focus-visible { outline:2px solid #cfc0ff; outline-offset:2px; }
-  .bot-label { border-color:var(--bot); } /* the bot's own colour; the dot is its state */
-  .bot-label i { width:5px; height:5px; border-radius:50%; background:var(--dot); box-shadow:0 0 6px var(--dot); }
+  .bot-label i { width:4px; height:4px; border-radius:50%; flex:none; background:var(--dot); box-shadow:0 0 4px var(--dot); } /* the dot is the bot's state */
+  .tie { position:absolute; left:0; top:0; width:1px; height:1px; transform-origin:0 50%; pointer-events:none;
+    background:linear-gradient(90deg, rgba(255,255,255,.3), rgba(255,255,255,.05)); } /* a hairline from the label to its bot */
   #message { position:absolute; inset:0; display:grid; place-items:center; padding:24px; text-align:center; pointer-events:none; }
   #data-panel { flex:0 0 340px; overflow:auto; padding:20px; background:#0d121b; border-left:1px solid rgba(255,255,255,.08); }
   @media (max-width:760px) {
     body { flex-direction:column; }
     #data-panel { flex:0 0 42%; border-left:0; border-top:1px solid rgba(255,255,255,.08); }
-    .bot-label { font-size:11px; padding:2px 7px 2px 6px; gap:5px; }
+    .bot-label { font-size:10px; padding:1px 5px 1px 4px; gap:3px; }
     .bot-label i { width:4px; height:4px; }
   }
   #data-panel[hidden] { display:none; }
@@ -52,7 +56,8 @@
   #pad i { width:36px; height:36px; border-radius:50%; background:linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.28)); box-shadow:inset 0 1px 1px rgba(255,255,255,.8), 0 3px 10px rgba(0,0,0,.35); transition:transform .25s cubic-bezier(.22,.8,.24,1), background-color .2s; } #pad.held i { transition:background-color .2s; } #pad.run i { background-color:#fff; }
   /* the panes drawn by drawGlass(): only the soft shadow under them is left to the page */
   .clear .gl:not(section[role=dialog]) { background:none; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 6px 22px rgba(0,0,0,.24); text-shadow:0 0 10px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.6); } .clear .gl svg { filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); } .clear #card-go { text-shadow:none; }
-  .bot-label small { font-size:12px; color:#c8c8ce; } .bot-label:not(.near) small, .bot-label small:empty { display:none; }
+  .bot-label small { flex:0 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10px; color:rgba(190,192,200,.66); }
+  .bot-label:not(.near) small, .bot-label small:empty { display:none; }
   #card { position:absolute; left:50%; bottom:calc(var(--b) + 144px); width:min(calc(100% - 40px), 360px); display:flex; align-items:center; gap:12px; padding:14px 14px 14px 20px; border-radius:26px; opacity:0; visibility:hidden; transform:translate(-50%, 10px) scale(.97); transition:opacity .2s, transform .3s cubic-bezier(.22,.8,.24,1), visibility 0s .2s; } #card.on { opacity:1; visibility:visible; transform:translate(-50%, 0); transition-delay:0s; }
   #card > div { flex:1; min-width:0; } #card strong { font-weight:600; } #card p { display:flex; align-items:center; gap:7px; font-size:15px; color:#d0d0d6; } #card-line:empty { display:none !important; } #card-dot { width:5px; height:5px; border-radius:50%; flex:none; } #card-dot[hidden], #card-go[hidden] { display:none !important; }
   #ui #card-go { height:44px; padding:0 18px; border-radius:22px; background:#f5f5f7; color:#0b0b0c; font-weight:600; font-size:15px; } #card.on #card-go { pointer-events:auto; }
@@ -5996,8 +6001,9 @@ BOTS.forEach((cfg, n) => {
 
   const label = document.createElement('button'); label.type = 'button'; label.className = 'bot-label'; label.dataset.bot = cfg.id; label.style.setProperty('--bot', cfg.color);
   const dot = document.createElement('i'), name = document.createElement('span'); const small = document.createElement('small'); name.textContent = cfg.name; label.append(dot, name, small); labelLayer.append(label);
+  const tie = document.createElement('b'); tie.className = 'tie'; tie.style.visibility = 'hidden'; labelLayer.append(tie); // links the label to its bot
 
-  const bot = { seat: cfg.seat, id: cfg.id, name: cfg.name, state: null, roomId: null, moving: false, group, body, L, A, K, E, n, nodes, hit, label, small, paint: cfg.color, job: cfg.job, doing: cfg.doing, path: [], spot: -1, phase: rnd(6), face: 0, at: null };
+  const bot = { seat: cfg.seat, id: cfg.id, name: cfg.name, state: null, roomId: null, moving: false, group, body, L, A, K, E, n, nodes, hit, label, small, tie, paint: cfg.color, job: cfg.job, doing: cfg.doing, path: [], spot: -1, phase: rnd(6), face: 0, at: null };
   all.push(bot); if (cfg.spare) { paintState(bot, 'idle'); label.style.visibility = 'hidden'; group.position.y = -500; return; }
   bots.push(bot); botById[cfg.id] = bot;
   paintState(bot, cfg.state);
@@ -6310,29 +6316,41 @@ new ResizeObserver(resize).observe(stage); resize();
 const tmp = new T.Vector3();
 const signBoxes = () => signs.flatMap(s => { // screen boxes along each sign, so name labels keep off them (unless it is too small to read anyway)
   const k = s.g.scale.x, o = []; for (let i = -2; i <= 2; i++) { tmp.copy(s.g.position).addScaledVector(s.dir, i * s.W * k * .2); tmp.y += (.2 + s.h / 2) * k; const d = camera.position.distanceTo(tmp), px = HT / (2 * d * Math.tan(camera.fov * Math.PI / 360)); if (s.h * px < 10) continue; tmp.project(camera); if (tmp.z < 1) { const w = s.W * k * .2 * px, h = s.h * k * px * .8; o.push({ x: (tmp.x * .5 + .5) * W - w / 2, y: (-tmp.y * .5 + .5) * HT - h / 2, w, h }); } } return o; });
-function placeLabels() { // names for the nearest few, a coloured dot for everyone else, so fifty bots stay readable
+const KEEP = .34; // the middle of the screen stays clear: a label only ever lives in the strip either side of it
+function placeLabels() { // a thin line of small type beside the nearest few, a coloured dot for everyone else, so the office stays readable
   const list = [], placed = me.on ? [] : signBoxes(), here = me.on ? me.room : '', most = W < 700 ? 7 : 16;
   for (const b of bots) {
     const g = b.group.position; tmp.copy(g); tmp.y += b.lying ? 1.7 : b.sat ? 2.15 : 2.02 * FIG; const d = camera.position.distanceTo(tmp); tmp.project(camera);
     b.d = d; b.on = tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05 && (!me.on || (b !== me.seen && d < 13 && areaAt(g.x, g.z, g.y) === here));
-    if (b.on) { b.px = (tmp.x * .5 + .5) * W; b.py = (-tmp.y * .5 + .5) * HT; }
+    if (b.on) { b.px = (tmp.x * .5 + .5) * W; b.py = (-tmp.y * .5 + .5) * HT; tmp.copy(g); tmp.y += .3; tmp.project(camera); b.fy = (-tmp.y * .5 + .5) * HT; } // the floor at its feet: the label sits beside it, not over the office
   }
   const named = new Set(bots.filter(b => b.on && (b.d < (me.on ? 9 : 75) || bots.length <= 12)).sort((p, q) => p.d - q.d).slice(0, me.on ? 4 : most));
   for (const b of bots) {
     const full = named.has(b) || b.label.classList.contains('selected'), on = b.on && (full || !me.on); if (b.shown !== on) { b.label.style.visibility = on ? '' : 'hidden'; b.shown = on; }
-    if (b.full !== full) { b.label.classList.toggle('small', !full); b.full = full; } if (!on) continue;
-    const doing = b.doing ? (b.doing.length > 34 ? b.doing.slice(0, 33) + '…' : b.doing) : ''; // what it is doing, on its own label
+    if (b.full !== full) { b.label.classList.toggle('small', !full); b.full = full; } if (!on) { b.tie.style.visibility = 'hidden'; continue; }
+    const doing = b.doing ? (b.doing.length > 60 ? b.doing.slice(0, 59) + '…' : b.doing) : ''; // what it is doing; the line cuts it short with an ellipsis
     const near = full && !me.on && !!doing; if (b.near !== near) { b.near = near; b.label.classList.toggle('near', near); b.lw = 0; } if (near && b.small.textContent !== doing) { b.small.textContent = doing; b.lw = 0; }
     if (full && !b.lw) { b.lw = b.label.offsetWidth; b.lh = b.label.offsetHeight; }
-    const w = full ? b.lw : 8, h = full ? b.lh : 8; if (!full) { b.label.style.transform = `translate3d(${(b.px - 2.5).toFixed(1)}px,${(b.py - 5).toFixed(1)}px,0)`; continue; }
-    list.push({ b, w, h, x: Math.max(8, Math.min(W - w - 8, b.px - w / 2)), y: b.py - h - 3 }); // the whole name stays on the screen
+    const w = full ? b.lw : 8, h = full ? b.lh : 8; if (!full) { b.tie.style.visibility = 'hidden'; b.label.style.transform = `translate3d(${(b.px - 2.5).toFixed(1)}px,${(b.py - 5).toFixed(1)}px,0)`; continue; }
+    if (me.on) { list.push({ b, w, h, x: Math.max(8, Math.min(W - w - 8, b.px - w / 2)), y: b.py - h - 3, tie: 0 }); continue; } // inside a room, over its head as before
+    const left = b.px < W / 2, gap = 12;
+    let x = left ? Math.min(b.px - w - gap, W * KEEP - w - 6) : Math.max(b.px + gap, W * (1 - KEEP) + 6); // beside its bot, and never over the middle or the walkways
+    x = Math.max(6, Math.min(W - w - 6, x));
+    list.push({ b, w, h, x, y: b.fy - h / 2, tie: 1 });
   }
   list.sort((a, b) => b.y - a.y); // lowest first; anything that would overlap moves up
+  const top = me.on ? 8 : HT * .14; // stays clear of the title at the top
   for (const l of list) {
     const { w, h } = l; for (let n = 0; n < 24; n++) { const o = placed.find(o => l.y < o.y + o.h + 2 && o.y < l.y + h + 2 && l.x < o.x + o.w + 3 && o.x < l.x + w + 3); if (!o) break; l.y = o.y - h - 2.5; }
+    if (l.y < top) l.y = top;
     placed.push({ x: l.x, y: l.y, w, h }); l.b.label.style.transform = `translate3d(${l.x.toFixed(1)}px,${l.y.toFixed(1)}px,0)`;
+    if (!l.tie) { l.b.tie.style.visibility = 'hidden'; continue; }
+    const ax = l.x < W / 2 ? l.x + w : l.x, ay = l.y + h / 2, dx = l.b.px - ax, dy = l.b.fy - ay, len = Math.hypot(dx, dy);
+    if (len < 6) { l.b.tie.style.visibility = 'hidden'; continue; } // right next to it: no line needed
+    l.b.tie.style.visibility = ''; l.b.tie.style.transform = `translate3d(${ax.toFixed(1)}px,${ay.toFixed(1)}px,0) rotate(${Math.atan2(dy, dx).toFixed(3)}rad) scaleX(${len.toFixed(1)})`;
   }
 }
+
 document.fonts?.ready.then(() => bots.forEach(b => { b.lw = 0; }));
 
 const hooks = [], calm = matchMedia('(prefers-reduced-motion: reduce)').matches ? .25 : 1;
