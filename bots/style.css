@@ -77,6 +77,7 @@ h1 { font-size: 2rem; line-height: 1.12; font-weight: 700; letter-spacing: -.022
 .days .cards { gap: 12px; }
 .days .card.did { padding: 16px 20px; }
 .days .card.did .who strong { font-weight: 500; }
+.detail.clipped p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; line-clamp: 8; overflow: hidden; }
 /* an answered card goes grey and folds up to one line */
 .card.done { background: #111112; color: var(--text-3); padding: 14px 8px 14px 20px; overflow: hidden; }
 .card.done .face { opacity: .45; }

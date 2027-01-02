@@ -42,6 +42,7 @@ const say = (body, status = 200) => new Response(JSON.stringify(body), {
 
 const cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
 const TYPES = ['working', 'done', 'idle', 'asleep']; // done: a bot that finished, kept as it is so the app can say so
+const NOTHING = new Set(['done', 'finished', 'complete', 'completed', 'idle', 'asleep', 'working', 'ok', 'ready', 'stopped', 'waiting', 'none']); // a bot saying only this did not say what it did
 const stateOf = s => { const t = cut(s, 12).toLowerCase(); return t === 'waiting' ? 'idle' : TYPES.includes(t) ? t : 'working'; };
 const botKey = name => 'state:bot:' + cut(name, 40).toLowerCase();
 const askPrefix = name => 'state:q:' + cut(name, 40).toLowerCase() + ':';
@@ -133,11 +134,11 @@ async function take(env, body, at) {
     const rec = { name, state: stateOf(body.state == null ? (ask ? 'waiting' : done ? 'done' : 'working') : body.state), doing: cut(body.doing != null ? body.doing : done, 120), at };
     pic.bots[name.toLowerCase()] = rec;
     await put(botKey(name), JSON.stringify(rec));
-    // History is what a bot finished. {"bot":"Writer","done":"drafted five posts","detail":"..."} says it outright.
-    // So does a bot that goes idle or asleep saying something it was not saying before, which is the same news in
-    // the shape the older bots already send; a repeat of the same line is a refresh, not new work.
-    if (done) events.push(eventOf(name, done, body.detail, at, rec.state));
-    else if ((rec.state === 'idle' || rec.state === 'asleep') && rec.doing && (!before || before.doing !== rec.doing)) events.push(eventOf(name, rec.doing, body.detail, at, rec.state));
+    // History is what a bot did. {"bot":"Writer","done":"drafted five posts","detail":"..."} says it outright; so does
+    // a bot saying something in doing that it was not saying before, which is the same news in the shape the older
+    // bots already send. A repeat of the same line is a refresh, not new work, and a bare "done" carries nothing.
+    const words = done || rec.doing, said = words.trim().toLowerCase();
+    if (words && !NOTHING.has(said) && (done || !before || before.doing !== rec.doing)) events.push(eventOf(name, words, body.detail, at, rec.state));
   }
   if (!wrote.kept && !wrote.missed) return null;
   await savePic(env, pic);

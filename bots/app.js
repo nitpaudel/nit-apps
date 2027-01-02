@@ -259,13 +259,15 @@ function handLogged(b) {
   });
 }
 function didCard(e) { // one finished thing; a tap opens the whole of it
-  const card = el('article', 'card did'), box = e.detail ? el('div', 'detail cut', el('p', '', e.detail)) : null;
+  const card = el('article', 'card did'), box = e.detail ? el('div', 'detail clipped', el('p', '', e.detail)) : null;
   card.append(el('div', 'who', face(e.state), el('strong', '', e.bot, tag(e)), el('time', '', atClock(e.at))), el('p', '', e.what));
   if (!box) return card;
   card.append(box);
-  const open = () => { box.classList.remove('cut'); card.classList.remove('tap'); more.remove(); card.removeEventListener('click', tap); };
+  const open = () => { box.classList.remove('clipped'); card.classList.remove('tap'); more.remove(); card.removeEventListener('click', tap); };
   const more = button('more', 'Read all', open), tap = ev => { if (!ev.target.closest('button') && !String(getSelection())) open(); };
   card.append(more); card.classList.add('tap'); card.addEventListener('click', tap);
+  // one that already fits needs no Read all: the whole of it is on the screen
+  requestAnimationFrame(() => { const p = box.firstChild; if (p && p.clientHeight && p.scrollHeight <= p.clientHeight + 2) open(); });
   return card;
 }
 function daysEl(events, tag2) {
