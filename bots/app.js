@@ -44,7 +44,7 @@ function tidy(raw) {
   const seen = new Set(), list = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
   const bots = list(raw && raw.bots).map(b => {
     let id = text(b.id) || text(b.name); while (seen.has(id)) id += '-2'; seen.add(id);
-    return { id, name: text(b.name) || id, state: text(b.state).toLowerCase(), doing: text(b.doing).slice(0, 120), today: (Array.isArray(b.today) ? b.today : []).map(text).filter(Boolean) };
+    return { id, name: text(b.name) || id, source: text(b.source).toLowerCase(), job: text(b.job).slice(0, 20), state: text(b.state).toLowerCase(), doing: text(b.doing).slice(0, 120), today: (Array.isArray(b.today) ? b.today : []).map(text).filter(Boolean) };
   }).filter(b => b.id);
   const queue = list(raw && raw.queue).map(q => ({ id: text(q.id), bot: text(q.bot), ask: text(q.ask), detail: text(q.detail), at: text(q.at) })).filter(q => q.ask || q.detail);
   // newest first; when two times match or cannot be read, the one lower in the file is newer
@@ -80,7 +80,8 @@ function show(raw) {
   shown = key; file = tidy(raw); merge(); drawQueue(); redraw();
 }
 function merge() {
-  const byName = new Map(), keyOf = b => b.name.trim().toLowerCase();
+  // a Nubo bot and one of mine can carry the same name, so the key carries which side it came from
+  const byName = new Map(), keyOf = b => (b.source === 'nubo' ? 'nubo:' : '') + b.name.trim().toLowerCase();
   for (const b of file.bots) {
     const key = keyOf(b), old = byName.get(key);
     byName.set(key, old ? { ...old, ...b, today: [...new Set([...old.today, ...b.today])] } : b);
@@ -111,7 +112,7 @@ function decide(q, verdict) {
 // which republishes it: the topic gets {"bot":"Writer","decision":"approved","ask":"..."}.
 function tell(q, verdict) {
   if (!q.live || !q.ask) return;
-  Live.answer(q.bot, verdict, q.ask);
+  Live.answer(q.raw || q.bot, verdict, q.ask); // the name the bot signed, "nubo:Dan" and all, so it can collect the answer
 }
 // Every decision ever made, oldest first, one per line
 const plainList = () => Object.values(decisions()).sort((a, b) => a.on - b.on)
@@ -182,7 +183,7 @@ function question(q, again) { // one question; again: the pile it lies on, drawn
       if (focus) undo.focus({ preventScroll: true }); return;
     }
     const s = choice(say => { decide(q, say); then(); });
-    card.replaceChildren(...[el('div', 'who', pic, el('strong', '', q.bot), q.at ? el('time', '', q.at) : null), q.ask ? el('h2', 'ask', q.ask) : null].filter(Boolean));
+    card.replaceChildren(...[el('div', 'who', pic, el('strong', '', q.bot, tag(q)), q.at ? el('time', '', q.at) : null), q.ask ? el('h2', 'ask', q.ask) : null].filter(Boolean));
     if (q.detail) {
       const box = el('div', 'detail cut', el('p', '', q.detail)); card.append(box);
       box.append(button('more', 'Read all', e => { box.classList.remove('cut'); e.target.remove(); }));
@@ -221,6 +222,7 @@ function countQueue() {
 
 /* ---------------- fleet and history ---------------- */
 const stateLine = b => el('div', 'state', el('i', 'dot ' + (STATES[b.state] ? b.state : '')), (STATES[b.state] || b.state || 'No state') + (b.live ? ', live' : ''));
+const tag = b => b.source === 'nubo' ? el('span', 'tag', 'Nubo') : null; // whose bot it is, on the card itself
 const empty = (state, title, line) => el('div', 'empty', face(state), el('h2', '', title), line ? el('p', '', line) : null);
 const noBots = () => empty('asleep', 'No bots yet', 'Add one to bots.json and it shows up here');
 
@@ -229,7 +231,7 @@ function drawFleet() {
   if (none) list.append(noBots());
   for (const b of data.bots) {
     const c = button('bot', face(b.state), () => openBot(b.id));
-    c.append(el('div', '', el('strong', '', b.name), stateLine(b), b.doing ? el('p', '', b.doing) : null), icon('chev', '8 14', 'M1 1l6 6-6 6')); list.append(c);
+    c.append(el('div', '', el('strong', '', b.name, tag(b)), stateLine(b), b.doing ? el('p', '', b.doing) : null), icon('chev', '8 14', 'M1 1l6 6-6 6')); list.append(c);
   }
   $('fleet-sub').textContent = Object.keys(STATES).map(s => [data.bots.filter(b => b.state === s).length, s]).filter(c => c[0]).map(c => c.join(' ')).join(', ');
 }
@@ -254,7 +256,7 @@ function drawHistory(id, from) {
   })) : el('p', 'quiet', 'Nothing logged today');
   let back = null; if (from) { back = button('back', icon('', '10 18', 'M9 1L1 9l8 8'), goBack); back.append(from === 'office' ? 'Office' : 'Fleet'); }
   body.replaceChildren(...[back, data.bots.length > 1 ? names : null, note,
-    el('header', 'hero', face(b.state), el('div', '', el('h1', 'name', b.name), stateLine(b), b.doing ? el('p', '', b.doing) : null)), el('h2', '', 'Today'), log].filter(Boolean));
+    el('header', 'hero', face(b.state), el('div', '', el('h1', 'name', b.name, tag(b)), stateLine(b), b.doing ? el('p', '', b.doing) : null)), el('h2', '', 'Today'), log].filter(Boolean));
   const on = names.querySelector('[aria-current=true]'); if (on) names.scrollLeft = on.offsetLeft - names.offsetLeft - 20;
 }
 
@@ -262,7 +264,8 @@ function drawHistory(id, from) {
 let frame = null;
 const officeWin = () => { try { return frame && frame.contentWindow.office; } catch (e) { return null; } };
 function shareWithOffice() {
-  window.officeBots = data.bots.map(b => ({ id: b.id, name: b.name, doing: b.doing, state: STATES[b.state] ? b.state : 'other' }));
+  // a bot with no word from it yet waits by the pool rather than sitting at a desk as if it were working
+  window.officeBots = data.bots.map(b => ({ id: b.id, name: b.name, job: b.job || '', doing: b.doing, state: STATES[b.state] ? b.state : 'idle', color: b.source === 'nubo' ? '#4c8dff' : '' }));
   const o = officeWin(); if (o) o.sync(); // bots come, go and change place while the office stays open
 }
 // how far the office's own buttons must stay from the edges of the phone
@@ -312,7 +315,7 @@ function setups() {
   const line = curl('{"bot":"Writer","state":"working","doing":"drafting a post"}').replace(' >/dev/null 2>&1 || true', '');
   return [
     ['Claude Code and its sub agents', 'Paste this into Claude Code on your Mac or Linux computer. It adds the setup for you. Only names and states are sent, never your prompts or code. Claude Code on the web shares its 250 messages with other people, so some get lost there', 'Please merge these hooks into ~/.claude/settings.json. Keep everything that is already there.\n\n' + hooks],
-    ['Nubo', 'Not tried with a real Nubo account yet. Add an HTTP action in Nubo with these settings and put the last line in its instructions. If nothing shows up here after a task, Nubo did not send it', `Method: POST\nAddress: ${at}\nBody: {"bot":"Nubo","state":"working","doing":"a few words about the task"}\n\nInstruction: When you start a task, run this action. When you finish, run it again with "state":"idle". Never put passwords or personal details in it.`],
+    ['Nubo bots', 'One line in a Nubo bot\'s instructions makes it show up here as itself, marked Nubo. It runs in the bot\'s own terminal. Change Dan to the bot\'s name and nothing else. No apostrophes inside doing', `When you start a task, run this in the terminal first:\ncurl -s -m 5 -H 'content-type: application/json' -d '{"bot":"nubo:Dan","state":"working","doing":"a few words about the task"}' ${Live.relay}\n\nWhen you finish, run the same line with idle:\ncurl -s -m 5 -H 'content-type: application/json' -d '{"bot":"nubo:Dan","state":"idle","doing":"what you just finished"}' ${Live.relay}\n\nTo ask me something, add a question and wait for my answer:\ncurl -s -m 5 -H 'content-type: application/json' -d '{"bot":"nubo:Dan","ask":"Post this?","detail":"the words"}' ${Live.relay}\ncurl -s -m 5 "https://bots-relay.nitpaudel.workers.dev/answer?bot=nubo:Dan"`],
     ['Any other bot', 'Have it send this when it starts, and again with idle or asleep when it stops. With a name from bots.json it updates that bot', line],
   ];
 }

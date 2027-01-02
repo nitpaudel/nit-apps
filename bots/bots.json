@@ -1,9 +1,20 @@
 {
   "bots": [
-    { "id": "writer", "name": "Writer", "state": "asleep", "doing": "", "today": [] },
-    { "id": "scout", "name": "Scout", "state": "asleep", "doing": "", "today": [] },
-    { "id": "researcher", "name": "Researcher", "state": "asleep", "doing": "", "today": [] },
-    { "id": "linkedin", "name": "LinkedIn", "state": "asleep", "doing": "", "today": [] }
+    { "id": "writer", "name": "Writer", "job": "finance", "state": "asleep", "doing": "", "today": [] },
+    { "id": "scout", "name": "Scout", "job": "linkedin", "state": "asleep", "doing": "", "today": [] },
+    { "id": "researcher", "name": "Researcher", "job": "research", "state": "asleep", "doing": "", "today": [] },
+    { "id": "linkedin", "name": "LinkedIn", "job": "linkedin", "state": "asleep", "doing": "", "today": [] },
+
+    { "id": "nubo-dan", "name": "Dan", "source": "nubo", "job": "finance", "state": "not reporting", "doing": "writes the posts", "today": [] },
+    { "id": "nubo-ben", "name": "Ben", "source": "nubo", "job": "research", "state": "not reporting", "doing": "checks facts and your voice", "today": [] },
+    { "id": "nubo-roji", "name": "Roji", "source": "nubo", "job": "linkedin", "state": "not reporting", "doing": "watches X, YouTube and Instagram", "today": [] },
+    { "id": "nubo-binee", "name": "Binee", "source": "nubo", "job": "leads", "state": "not reporting", "doing": "finds the Sydney dental practices", "today": [] },
+    { "id": "nubo-tom", "name": "Tom", "source": "nubo", "job": "qualifying", "state": "not reporting", "doing": "says which leads are worth your time", "today": [] },
+    { "id": "nubo-patrick", "name": "Patrick", "source": "nubo", "job": "outreach", "state": "not reporting", "doing": "drafts the outreach", "today": [] },
+    { "id": "nubo-chase", "name": "Chase", "source": "nubo", "job": "email", "state": "not reporting", "doing": "chases whoever has not replied", "today": [] },
+    { "id": "nubo-sydney", "name": "Sydney", "source": "nubo", "job": "business", "state": "not reporting", "doing": "Australia: visa, universities, deadlines", "today": [] },
+    { "id": "nubo-nabin", "name": "Nabin", "source": "nubo", "job": "research", "state": "not reporting", "doing": "the heavy long research", "today": [] },
+    { "id": "nubo-friday", "name": "Friday", "source": "nubo", "job": "design", "state": "not reporting", "doing": "writes it all into your vault", "today": [] }
   ],
   "queue": []
 }

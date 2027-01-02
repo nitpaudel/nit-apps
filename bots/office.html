@@ -4487,7 +4487,7 @@ const MORE_ROOMS = ['meeting', 'research', 'design', 'linkedin', 'business', 'em
 const fleet = () => { try { return (parent !== window && parent.officeBots) || []; } catch (e) { return []; } };
 // working: at its desk. idle: by the pool or in the corridor. asleep: in the dormitory.
 const placeOf = (state, n) => state === 'asleep' ? 'dormitory' : state === 'idle' ? (n % 2 ? 'corridor' : 'pool') : n < SEATS.length ? SEATS[n][1] : MORE_ROOMS[n % MORE_ROOMS.length];
-const BOTS = fleet().map((b, n) => ({ ...b, seat: SEATS[n]?.[0], job: SEATS[n]?.[1] || MORE_ROOMS[n % MORE_ROOMS.length], room: placeOf(b.state, n), color: SEATS[(n + Math.floor(n / 10) * 3) % SEATS.length][2] }));
+const BOTS = fleet().map((b, n) => ({ ...b, seat: SEATS[n]?.[0], job: b.job || SEATS[n]?.[1] || MORE_ROOMS[n % MORE_ROOMS.length], room: placeOf(b.state, n), color: b.color || SEATS[(n + Math.floor(n / 10) * 3) % SEATS.length][2] })); // a bot may bring its own body colour
 for (let n = BOTS.length, all = Math.max(48, n + 24); n < all; n++) BOTS.push({ id: 'spare-' + n, name: '', state: 'idle', spare: true, seat: SEATS[n]?.[0], job: SEATS[n]?.[1] || MORE_ROOMS[n % MORE_ROOMS.length], room: 'pool', color: SEATS[(n + Math.floor(n / 10) * 3) % SEATS.length][2] }); // bodies for bots that join later
 const ownerOf = seat => BOTS.find(b => b.seat === seat && !b.spare)?.name;
 
