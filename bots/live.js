@@ -7,6 +7,7 @@
 // app answers it on the same address: {"bot": "Writer", "decision": "approved", "ask": "Post this?"}.
 const Live = (() => {
   const TOPIC = 'bots-nit-7f3a91c4'; // the same address everywhere: this is what lets a bot appear without copying anything
+  const RELAY = 'https://bots-relay.nitpaudel.workers.dev'; // the small relay in front of the feed: a web page cannot publish to ntfy itself, so answers go through here
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const keep = (k, v) => { save(k, v); try { if (typeof Safe === 'object' && Safe && Safe.set) Safe.set(k, v); } catch (e) {} }; // the quick copy, then the one that survives a hard close
   const HALF = 30 * 60e3, MANY = 40, ASKS = 200, cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
@@ -55,6 +56,13 @@ const Live = (() => {
     start(fn) { changed = fn; open(); document.addEventListener('visibilitychange', () => { if (!document.hidden && set.on && (!source || source.readyState === 2)) open(); }); addEventListener('online', open); },
     turn(on) { set = { on }; keep('bots.live', set); open(); },
     reread() { const was = set.on; set = { on: read('bots.live') ? !!read('bots.live').on : was }; open(); },
+    // The answer to a question goes back to the bot that asked, through the relay (the feed refuses a
+    // publish that comes from a web page). Only the name, the verdict and the question go back.
+    async answer(bot, verdict, ask) {
+      const body = JSON.stringify({ bot: cut(bot, 40), decision: verdict, ask: cut(ask, 200) });
+      try { const res = await fetch(RELAY, { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body }); return res.ok; }
+      catch (e) { return false; }
+    },
     get last() { return Object.values(seen).reduce((a, b) => b.at > (a ? a.at : 0) ? b : a, null); }, // the newest message
   };
 })();

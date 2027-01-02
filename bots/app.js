@@ -99,15 +99,11 @@ function decide(q, verdict) {
 }
 // The bot that asked hears the answer on the same address it asked on, so it can carry on by itself.
 // Only the bot's name, the decision and the question go back, nothing else: anyone with the address can read it.
-// ntfy.sh refuses anything a web page sends with an Origin header, so the answer goes out as a plain picture request,
-// which carries no Origin. It is a real publish: the topic gets {"bot":"Writer","decision":"approved","ask":"..."}.
+// ntfy.sh refuses a publish that comes from a web page, so the answer goes through the small relay instead,
+// which republishes it: the topic gets {"bot":"Writer","decision":"approved","ask":"..."}.
 function tell(q, verdict) {
   if (!q.live || !q.ask) return;
-  try {
-    const words = JSON.stringify({ bot: q.bot, decision: verdict, ask: q.ask }), img = new Image();
-    img.onload = img.onerror = () => setTimeout(() => img.remove(), 1000);
-    img.alt = ''; img.src = Live.url() + '/publish?message=' + encodeURIComponent(words);
-  } catch (e) {}
+  Live.answer(q.bot, verdict, q.ask);
 }
 // Every decision ever made, oldest first, one per line
 const plainList = () => Object.values(decisions()).sort((a, b) => a.on - b.on)
