@@ -20,8 +20,11 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 .defs, .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 /* ---- glass: one material for everything that floats or can be pressed ---- */
-.glass, .tbg { background: rgba(92, 92, 98, .3); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%);
-  box-shadow: inset 0 0 0 .6px rgba(255, 255, 255, .17), inset 0 1px .5px rgba(255, 255, 255, .26), inset 0 -1px .5px rgba(255, 255, 255, .09), 0 8px 24px rgba(0, 0, 0, .35); }
+/* clear like a real piece of glass: what is behind it stays visible, only a little softer and darker, and light catches its edge */
+.glass, .tbg { background: linear-gradient(rgba(255, 255, 255, .1), rgba(255, 255, 255, .02) 46%, rgba(255, 255, 255, .06)); -webkit-backdrop-filter: blur(4px) saturate(180%) brightness(.55); backdrop-filter: blur(4px) saturate(180%) brightness(.55);
+  box-shadow: inset 0 0 0 .7px rgba(255, 255, 255, .2), inset 0 1.2px .8px rgba(255, 255, 255, .5), inset 0 -1.2px 1px rgba(255, 255, 255, .24), inset 0 0 12px rgba(255, 255, 255, .05), 0 8px 24px rgba(0, 0, 0, .3); }
+/* over the office the picture itself is bent behind these two; office.html draws that glass */
+#office.ready:not([hidden]) ~ :is(#tabs, .switch) .tbg { background: none; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; }
 
 #probe { position: absolute; left: -9px; top: 0; width: 1px; height: 100vh; height: 100lvh; visibility: hidden; pointer-events: none; padding-top: var(--top); }
 
@@ -43,7 +46,7 @@ h1 { font-size: 2rem; line-height: 1.12; font-weight: 700; letter-spacing: -.022
 .small:disabled { opacity: .45; cursor: default; }
 /* content softly fades out under the status bar instead of meeting a hard line */
 .edge { position: fixed; inset: 0 0 auto; height: calc(var(--top) + 24px); pointer-events: none; z-index: 2; background: linear-gradient(#000 30%, transparent); }
-.edge.low { inset: auto 0 0; height: calc(var(--bottom) + 92px); background: linear-gradient(transparent, rgba(0, 0, 0, .82) 62%); }
+.edge.low { inset: auto 0 0; height: calc(var(--bottom) + 92px); background: linear-gradient(transparent, rgba(0, 0, 0, .6) 70%); }
 
 /* ---- queue ---- */
 .cards { display: grid; gap: 16px; }
@@ -59,7 +62,15 @@ h1 { font-size: 2rem; line-height: 1.12; font-weight: 700; letter-spacing: -.022
 .small:not(:disabled):active { transform: scale(.95); transition-duration: .08s; }
 /* Deny and Approve: the same glass as the bottom bar */
 .choice { position: relative; height: 56px; margin-top: 20px; } .choice .tlb { font-size: 16px; letter-spacing: 0; } .choice .stop, .choice .tcap { touch-action: pan-y; }
-.choice .tbg { background: rgba(120, 120, 128, .24); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.choice .tbg { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* ---- piles ---- */
+.pile { position: relative; display: grid; align-content: start; } .pile.open { gap: 12px; } .pile > .card { position: relative; z-index: 3; min-width: 0; } .pile > .under + .card, .pile > .card + .card { margin-top: 10px; } .pile.open > .card { margin-top: 0; }
+.under { position: relative; height: 30px; margin: -20px 14px 0; border-radius: 0 0 22px 22px; background: #141416; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .07); z-index: 2; } .under.u2 { margin: -20px 30px 0; background: #0e0e10; z-index: 1; }
+.card.tap { cursor: pointer; box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
+.pilehead { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 0 4px; } .pilehead h2 { margin: 0; font-size: 1.2353rem; }
+.more-of { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; height: 30px; padding: 0 12px; border-radius: 15px; background: rgba(255, 255, 255, .09); color: var(--text-2); font-size: .8235rem; font-weight: 500; white-space: nowrap; } .more-of::after { content: ""; position: absolute; inset: -8px -4px; } .more-of .chev { width: 10px; height: 6px; }
+.fold .more-of { min-height: 0; height: 30px; padding: 0 10px; margin: 0; }
+.did p { margin-top: 10px; font-size: 1rem; line-height: 1.35; } .did p::first-letter { text-transform: uppercase; }
 /* an answered card goes grey and folds up to one line */
 .card.done { background: #111112; color: var(--text-3); padding: 14px 8px 14px 20px; overflow: hidden; }
 .card.done .face { opacity: .45; }
@@ -140,12 +151,12 @@ summary { display: flex; align-items: center; justify-content: space-between; mi
 .how { padding-bottom: 20px; } .how pre { margin: 12px 0; padding: 12px 16px; max-height: 168px; overflow: auto; border-radius: 12px; background: var(--inset); color: #dcdce0; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---- sliding glass: the bottom bar and the switch. The moving lens is drawn by glass.js ---- */
-.lg { --gl: rgba(92, 92, 98, .3); --gacc: #fff; --gltext: #f5f5f7; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.lg { --gl: rgba(255, 255, 255, .04); --gacc: #fff; --gltext: #f5f5f7; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #tabs { position: fixed; z-index: 4; left: 0; right: 0; margin: 0 auto; bottom: max(18px, calc(var(--sab) - 10px)); width: min(340px, 100% - 32px); height: 62px; }
 #tabs, .switch { touch-action: none; }
 .tcap { position: relative; display: flex; align-items: center; height: 100%; padding: 0 4px; border-radius: 31px; transform: translateZ(0); }
 .tbg { position: absolute; inset: 0; border-radius: inherit; }
-.pill { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 27px; background: rgba(8, 8, 10, .62); transform: translateX(var(--x, 0)); transition: transform .32s cubic-bezier(.3, 1.1, .5, 1); }
+.pill { position: absolute; left: 0; top: 4px; bottom: 4px; border-radius: 27px; background: rgba(255, 255, 255, .15); box-shadow: inset 0 0 0 .6px rgba(255, 255, 255, .16), inset 0 1px .6px rgba(255, 255, 255, .42), inset 0 -1px .8px rgba(255, 255, 255, .18); transform: translateX(var(--x, 0)); transition: transform .32s cubic-bezier(.3, 1.1, .5, 1); }
 .stop { position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; height: calc(100% - 8px); border-radius: 27px; color: var(--gltext); touch-action: none; }
 .tic { position: relative; display: block; width: 26px; height: 26px; }
 .tic svg { position: absolute; inset: 0; width: 26px; height: 26px; }
@@ -161,5 +172,5 @@ summary { display: flex; align-items: center; justify-content: space-between; mi
 }
 @media (min-width: 760px) { .screen { padding-top: 48px; } .switch { top: 42px; } h1 { font-size: 2.3529rem; } .edge:not(.low) { height: 32px; } }
 @media (prefers-reduced-motion: reduce) { .screen.in, .screen.push { animation: fade .2s; } .toggle i, .bot, .small { transition: none; } .bot:active, .small:active { transform: none !important; } }
-@media (prefers-reduced-transparency: reduce) { .glass, .tbg { background: #2a2a2d; -webkit-backdrop-filter: none; backdrop-filter: none; } }
-@media (prefers-contrast: more) { :root { --text-2: #d8d8dc; --text-3: #b4b4ba; --line: rgba(255, 255, 255, .3); } .glass, .tbg { background: #1c1c1e; box-shadow: inset 0 0 0 1px #8e8e93; } .card, .bot, .log { box-shadow: inset 0 0 0 1px #58585c; } }
+@media (prefers-reduced-transparency: reduce) { .glass, .tbg, #office ~ :is(#tabs, .switch) .tbg { background: #2a2a2d !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-contrast: more) { :root { --text-2: #d8d8dc; --text-3: #b4b4ba; --line: rgba(255, 255, 255, .3); } .glass, .tbg, #office ~ :is(#tabs, .switch) .tbg { background: #1c1c1e !important; box-shadow: inset 0 0 0 1px #8e8e93; } .card, .bot, .log { box-shadow: inset 0 0 0 1px #58585c; } }

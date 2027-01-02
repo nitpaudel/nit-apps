@@ -1,4 +1,4 @@
-// Bots: shows what is in bots.json, plus bots that really report in (live.js). Nothing here makes up bots.
+// Bots: shows what is in bots.json, plus bots that really report in (live.js). The made-up ones come from demo.js and can be switched off.
 'use strict';
 const $ = id => document.getElementById(id), main = $('main');
 const store = { // localStorage that never throws (private mode, full storage)
@@ -82,7 +82,8 @@ function show(raw) {
 // Live bots join the ones in the file. One with the same name updates that bot instead of appearing twice
 function merge() {
   const live = Live.bots(), same = (a, b) => a.name.toLowerCase() === b.name.toLowerCase();
-  data = { queue: file.queue, bots: file.bots.map(b => { const l = live.find(x => same(x, b)); return l ? { ...b, state: l.state, doing: l.doing || b.doing, live: true } : b; }).concat(live.filter(l => !file.bots.some(b => same(l, b)))) };
+  data = { queue: file.queue.concat(Demo.queue), bots: file.bots.map(b => { const l = live.find(x => same(x, b)); return l ? { ...b, state: l.state, doing: l.doing || b.doing, live: true } : b; }).concat(live.filter(l => !file.bots.some(b => same(l, b)))) };
+  data.bots = data.bots.concat(Demo.bots.filter(d => !data.bots.some(b => same(d, b))));
 }
 function redraw() { drawFleet(); drawMates(); shareWithOffice(); route(); }
 const stamp = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -90,10 +91,10 @@ const stamp = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 
 /* ---------------- decisions ---------------- */
 // A decision belongs to the exact question, so using "q1" again for something new asks again.
 const keyOf = q => JSON.stringify([q.id, q.bot, q.ask, q.detail]);
-const decisions = () => store.get('bots.decisions') || {};
+const decisions = demo => store.get(demo ? 'bots.demoDecisions' : 'bots.decisions') || {}, answerTo = q => decisions(q.demo)[keyOf(q)]; // answers to made-up questions are kept apart
 function decide(q, verdict) {
-  const all = decisions(); if (verdict) all[keyOf(q)] = { ...q, verdict, on: Date.now() }; else delete all[keyOf(q)];
-  Safe.set('bots.decisions', all); countQueue();
+  const all = decisions(q.demo); if (verdict) all[keyOf(q)] = { ...q, verdict, on: Date.now() }; else delete all[keyOf(q)];
+  if (q.demo) store.set('bots.demoDecisions', all); else Safe.set('bots.decisions', all); countQueue();
   $('say').textContent = verdict ? `${q.ask} ${verdict}` : 'Decision undone';
 }
 // Every decision ever made, oldest first, one per line
@@ -108,29 +109,71 @@ async function copyText(words) {
 $('copy').onclick = async () => flash($('copy'), await copyText(plainList()) ? 'Copied' : 'Could not copy');
 
 /* ---------------- queue ---------------- */
+// Things from the same bot lie on one pile, like notifications on an iPhone: the newest in front, a tap opens the pile
+const openPiles = new Set();
+function pile(key, name, count, front, all) { // front() makes what is seen when closed, all() every card, newest first
+  const box = el('div', 'pile');
+  const draw = () => {
+    box.querySelectorAll('.choice').forEach(dropGlass); const open = openPiles.has(key) && count() > 1; box.classList.toggle('open', open);
+    if (open) { const less = button('glass small', 'Show less', () => turn(false)); less.setAttribute('aria-label', 'Show less from ' + name); box.replaceChildren(el('div', 'pilehead', el('h2', '', name), less), ...all()); }
+    else {
+      const top = front(), n = top.behind; box.replaceChildren(...top.cards);
+      if (n > 0) {
+        const c = top.cards[0], more = button('more-of', c.classList.contains('done') ? '+' + n : n + ' more', () => turn(true)); more.setAttribute('aria-label', `Show ${n} more from ${name}`); more.setAttribute('aria-expanded', false); more.append(icon('chev', '14 8', 'M1 1l6 6 6-6'));
+        const who = c.querySelector('.who, .fold'); who.insertBefore(more, who.querySelector('time') || who.lastChild);
+        c.classList.add('tap'); c.addEventListener('click', e => { if (!e.target.closest('button, .choice') && !String(getSelection())) turn(true); });
+        c.after(...[1, 2].slice(0, n).map(i => el('div', 'under u' + i)));
+      }
+    }
+    trim();
+  };
+  const turn = on => {
+    const cards = () => [...box.querySelectorAll('.card')], ease = 'cubic-bezier(.22, .9, .24, 1)', move = !still.matches;
+    const place = (c, i, top) => `translateY(${top - c.offsetTop + Math.min(i, 2) * 9}px) scale(${1 - Math.min(i, 2) * .05})`;
+    const change = () => { if (on) openPiles.add(key); else openPiles.delete(key); const h = box.offsetHeight; draw(); if (move) { box.animate([{ height: h + 'px' }, { height: box.offsetHeight + 'px' }], { duration: 420, easing: ease }); } const b = box.querySelector(on ? '.pilehead button' : '.more-of'); if (b && keys) b.focus({ preventScroll: true }); };
+    if (on) { change(); if (move) cards().forEach((c, i) => c.animate([{ transform: place(c, i, 0), opacity: i > 2 ? 0 : 1 }, { transform: 'none', opacity: 1 }], { duration: 420 + Math.min(i, 5) * 30, easing: ease })); }
+    else {
+      if (box.getBoundingClientRect().top < 0) main.scrollTop += box.getBoundingClientRect().top - 80; // stay with the pile that closes
+      if (!move) return change(); const top = box.querySelector('.card').offsetTop;
+      Promise.all(cards().map((c, i) => { c.style.zIndex = 50 - i; return c.animate([{ transform: 'none', opacity: 1 }, { transform: place(c, i, top), opacity: i > 2 ? 0 : 1 }], { duration: 240, easing: 'cubic-bezier(.4, 0, .3, 1)', fill: 'forwards' }).finished; })).then(change, change);
+    }
+  };
+  box.draw = draw; draw(); return box;
+}
+function groups(list, name) { const m = new Map(); for (const x of list) { const k = name(x).toLowerCase() || 'alone ' + m.size; if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return m; }
+
 function drawQueue() {
   const list = $('queue-list'); list.replaceChildren(); choices.forEach(g => g.stop()); choices.clear(); watch.disconnect();
   if (!data.queue.length) list.append(data.bots.length ? empty('asleep', 'Nothing waiting', 'When a bot needs a yes or no, it shows up here') : noBots());
-  for (const q of data.queue) {
-    const bot = data.bots.find(b => b.name.toLowerCase() === q.bot.toLowerCase() || b.id === q.bot), card = el('article', 'card');
-    const paint = focus => {
-      const d = decisions()[keyOf(q)], pic = face(bot ? bot.state : 'working'); unglass(card); card.classList.toggle('done', !!d);
-      if (d) { // answered: folded up to one grey line
-        const undo = button('', 'Undo', () => { decide(q, null); fold(card, () => paint(keys)); }); undo.setAttribute('aria-label', 'Undo: ' + q.ask);
-        card.replaceChildren(el('div', 'fold', pic, el('div', '', el('strong', '', q.ask || q.detail), el('div', 'result', icon('', '20 20', d.verdict === 'approved' ? 'M4 10.5l4 4 8-9' : 'M5 5l10 10M15 5L5 15'), d.verdict === 'approved' ? 'Approved' : 'Denied')), undo));
-        if (focus) undo.focus({ preventScroll: true }); return;
-      }
-      const s = choice(say => { decide(q, say); fold(card, () => paint(keys)); });
-      card.replaceChildren(...[el('div', 'who', pic, el('strong', '', q.bot), q.at ? el('time', '', q.at) : null), q.ask ? el('h2', 'ask', q.ask) : null].filter(Boolean));
-      if (q.detail) {
-        const box = el('div', 'detail cut', el('p', '', q.detail)); card.append(box);
-        box.append(button('more', 'Read all', e => { box.classList.remove('cut'); e.target.remove(); }));
-      }
-      card.append(s); choices.get(s).start(); watch.observe(s); trim(); if (focus) s.querySelector('[data-say=approved]').focus({ preventScroll: true });
-    };
-    list.append(card); paint();
+  for (const [key, qs] of groups(data.queue, q => q.bot)) {
+    if (qs.length === 1) { list.append(question(qs[0])); continue; }
+    const again = () => { const h = box.offsetHeight; box.draw(); if (still.matches) return; box.animate([{ height: h + 'px' }, { height: box.offsetHeight + 'px' }], { duration: 380, easing: 'cubic-bezier(.22, .8, .24, 1)' }); box.firstChild.animate([{ transform: 'translateY(14px) scale(.95)', opacity: .3 }, { transform: 'none', opacity: 1 }], { duration: 380, easing: 'cubic-bezier(.22, .9, .24, 1)' }); };
+    const box = pile('q:' + key, qs[0].bot, () => qs.length, () => { // closed: the newest open question with the rest under it, and the last answer so it can be undone
+      const wait = qs.filter(q => !answerTo(q)), done = qs.filter(answerTo).sort((a, b) => answerTo(b).on - answerTo(a).on);
+      return wait.length ? { cards: [question(wait[0], again), ...done.slice(0, 1).map(q => question(q, again))], behind: wait.length - 1 } : { cards: [question(done[0], again)], behind: done.length - 1 };
+    }, () => qs.map(q => question(q)));
+    list.append(box);
   }
   countQueue(); trim();
+}
+function question(q, again) { // one question; again: the pile it lies on, drawn anew after an answer
+  const bot = data.bots.find(b => b.name.toLowerCase() === q.bot.toLowerCase() || b.id === q.bot), card = el('article', 'card');
+  const paint = focus => {
+    const d = answerTo(q), pic = face(bot ? bot.state : 'working'); unglass(card); card.classList.toggle('done', !!d); const then = () => again ? again() : fold(card, () => paint(keys));
+    if (d) { // answered: folded up to one grey line
+      const undo = button('undo', 'Undo', () => { decide(q, null); then(); }); undo.setAttribute('aria-label', 'Undo: ' + q.ask);
+      card.replaceChildren(el('div', 'fold', pic, el('div', '', el('strong', '', q.ask || q.detail), el('div', 'result', icon('', '20 20', d.verdict === 'approved' ? 'M4 10.5l4 4 8-9' : 'M5 5l10 10M15 5L5 15'), d.verdict === 'approved' ? 'Approved' : 'Denied')), undo));
+      if (focus) undo.focus({ preventScroll: true }); return;
+    }
+    const s = choice(say => { decide(q, say); then(); });
+    card.replaceChildren(...[el('div', 'who', pic, el('strong', '', q.bot), q.at ? el('time', '', q.at) : null), q.ask ? el('h2', 'ask', q.ask) : null].filter(Boolean));
+    if (q.detail) {
+      const box = el('div', 'detail cut', el('p', '', q.detail)); card.append(box);
+      box.append(button('more', 'Read all', e => { box.classList.remove('cut'); e.target.remove(); }));
+    }
+    card.append(s); requestAnimationFrame(() => { if (s.isConnected) { choices.get(s).start(); watch.observe(s); } }); trim(); if (focus) s.querySelector('[data-say=approved]').focus({ preventScroll: true });
+  };
+  paint(); return card;
 }
 // Deny and Approve: the same moving glass as the bottom bar. It rests on Approve, so one tap there says yes; a tap on Deny sends it over and says no
 const choices = new Map(); let keys = false; // keys: the last thing used was the keyboard
@@ -144,8 +187,8 @@ function choice(done) {
   } });
   choices.set(s, g); return s;
 }
-const unglass = card => { const s = card.querySelector('.choice'); if (s && choices.has(s)) { watch.unobserve(s); choices.get(s).stop(); choices.delete(s); } };
-const watch = new IntersectionObserver(list => list.forEach(e => { const g = choices.get(e.target); if (g) e.isIntersecting ? g.wake() : g.sleep(); })); // moving glass only for what is on the screen
+const dropGlass = s => { if (choices.has(s)) { watch.unobserve(s); choices.get(s).stop(); choices.delete(s); } }, unglass = card => card.querySelectorAll('.choice').forEach(dropGlass);
+const watch = new IntersectionObserver(list => list.forEach(e => { const g = choices.get(e.target); if (g) if (e.isIntersecting) { g.wake(); g.place(); } else g.sleep(); })); // moving glass only for what is on the screen
 function fold(card, change) { // the card closes up, or opens again, from the height it has now
   const from = card.offsetHeight; change(); if (still.matches) return; const to = card.offsetHeight;
   card.style.overflow = 'hidden'; card.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 380, easing: 'cubic-bezier(.22, .8, .24, 1)' }).onfinish = () => { card.style.overflow = ''; };
@@ -154,10 +197,10 @@ function fold(card, change) { // the card closes up, or opens again, from the he
 // Long drafts are cut to eight lines; short ones do not need the "Read all" button
 function trim() { document.querySelectorAll('.detail.cut').forEach(b => { const p = b.firstChild; if (p.clientHeight) b.lastChild.hidden = p.scrollHeight <= p.clientHeight + 2; }); }
 function countQueue() {
-  const done = decisions(), n = data.queue.filter(q => !done[keyOf(q)]).length;
+  const n = data.queue.filter(q => !answerTo(q)).length;
   $('badge').textContent = n > 99 ? '99+' : n; $('badge').hidden = !n; document.querySelector('[data-tab=queue]').setAttribute('aria-label', n ? `Queue, ${n} waiting` : 'Queue');
   $('queue-sub').textContent = n ? `${n} waiting for you` : data.queue.length ? 'All answered' : '';
-  $('copy').disabled = !Object.keys(done).length;
+  $('copy').disabled = !Object.keys(decisions()).length;
 }
 
 /* ---------------- fleet and history ---------------- */
@@ -170,24 +213,32 @@ function drawFleet() {
   if (none) list.append(noBots());
   for (const b of data.bots) {
     const c = button('bot', face(b.state), () => openBot(b.id));
-    c.append(el('div', '', el('strong', '', b.name), stateLine(b), b.doing ? el('p', '', b.doing) : null), icon('chev', '8 14', 'M1 1l6 6-6 6')); list.append(c);
+    c.append(el('div', '', el('strong', '', b.name), stateLine(b), b.doing ? el('p', '', b.doing) : null), icon('chev', '8 14', 'M1 1l6 6-6 6')); c.dataset.bot = b.id; list.append(c);
   }
   $('fleet-sub').textContent = Object.keys(STATES).map(s => [data.bots.filter(b => b.state === s).length, s]).filter(c => c[0]).map(c => c.join(' ')).join(', ');
 }
 
+const splitLine = line => { const m = line.match(/^(\d{1,2}:\d\d(?:\s*[ap]m)?)\s+(.+)$/is); return m ? [m[1], m[2]] : ['', line]; }; // the time gets its own place
+let drawnHistory = '';
+function drawPiles(note) { // History: one pile for each bot that did something today
+  const logged = data.bots.filter(b => b.today.length), key = JSON.stringify([note.textContent, note.hidden, logged.map(b => [b.name, b.state, b.today])]); if (key === drawnHistory) return; drawnHistory = key;
+  const entry = (b, line) => { const [at, words] = splitLine(line); return el('article', 'card did', el('div', 'who', face(b.state), el('strong', '', b.name), at ? el('time', '', at) : null), el('p', '', words)); };
+  $('history-body').replaceChildren(note, el('div', 'cards', ...(logged.length ? logged.map(b => { const lines = [...b.today].reverse(); return pile('h:' + b.id, b.name, () => lines.length, () => ({ cards: [entry(b, lines[0])], behind: lines.length - 1 }), () => lines.map(l => entry(b, l))); })
+    : [data.bots.length ? empty('asleep', 'Nothing logged today', 'What your bots did today shows up here') : noBots()])));
+}
 function drawHistory(id, from) {
   const body = $('history-body'), b = data.bots.find(x => x.id === id) || data.bots[0];
   const note = document.querySelector('.note').cloneNode(true); note.style.margin = '0 0 20px';
   $('history-head').hidden = !!from; // History has its own heading, with Settings; a bot opened from Fleet has a way back
+  if (!from) return drawPiles(note); drawnHistory = '';
   if (!b) { body.replaceChildren(note, noBots()); return; }
-  store.set('bots.last', b.id);
-  const names = el('div', 'names', ...data.bots.map(x => { const n = button('', x.name, () => go((from ? 'fleet/' : 'history/') + encodeURIComponent(x.id))); n.setAttribute('aria-current', x === b); return n; }));
+  const names = el('div', 'names', ...data.bots.map(x => { const n = button('', x.name, () => go('fleet/' + encodeURIComponent(x.id))); n.setAttribute('aria-current', x === b); return n; }));
   const log = b.today.length ? el('ol', 'log', ...b.today.map(line => {
-    const m = line.match(/^(\d{1,2}:\d\d(?:\s*[ap]m)?)\s+(.+)$/is); return m ? el('li', '', el('time', '', m[1]), el('span', '', m[2])) : el('li', '', line); // the time gets its own column
+    const [at, words] = splitLine(line); return el('li', '', at ? el('time', '', at) : null, el('span', '', words));
   })) : el('p', 'quiet', 'Nothing logged today');
   let back = null; if (from) { back = button('back', icon('', '10 18', 'M9 1L1 9l8 8'), goBack); back.append(from === 'office' ? 'Office' : 'Fleet'); }
   body.replaceChildren(...[back, data.bots.length > 1 ? names : null, note,
-    el('header', 'hero', face(b.state), el('div', '', el(from ? 'h1' : 'h2', 'name', b.name), stateLine(b), b.doing ? el('p', '', b.doing) : null)), el('h2', '', 'Today'), log].filter(Boolean));
+    el('header', 'hero', face(b.state), el('div', '', el('h1', 'name', b.name), stateLine(b), b.doing ? el('p', '', b.doing) : null)), el('h2', '', 'Today'), log].filter(Boolean));
   const on = names.querySelector('[aria-current=true]'); if (on) names.scrollLeft = on.offsetLeft - names.offsetLeft - 20;
 }
 
@@ -205,7 +256,7 @@ window.officeTap = id => openBot(id, 'office');
 let tries = 0;
 const officeSays = (words, again) => { $('office-say').textContent = words; $('office-again').hidden = !again; $('office-bar').hidden = !!again; drawMates(); };
 // the card that stands there until the picture is really ready
-function drawMates() { $('office-names').replaceChildren(...(data.bots.length ? data.bots.map(b => el('div', 'mate', face(b.state), el('div', '', el('strong', '', b.name), stateLine(b)))) : [el('p', 'mate', 'No bots yet')])); }
+function drawMates() { $('office-names').replaceChildren(...(data.bots.length ? data.bots.slice(0, 5).map(b => el('div', 'mate', face(b.state), el('div', '', el('strong', '', b.name), stateLine(b)))) : [el('p', 'mate', 'No bots yet')])); }
 function openOffice() {
   const o = officeWin(); if (o) { o.paused = false; return; }
   if (frame) return;
@@ -228,6 +279,8 @@ $('office-again').onclick = () => { tries = 1; openOffice(); };
 
 /* ---------------- settings ---------------- */
 const flip = (id, on) => $(id).setAttribute('aria-checked', on);
+$('demo').onclick = () => { Demo.turn(!Demo.on); openPiles.clear(); merge(); drawQueue(); redraw(); drawSettings(); };
+setInterval(() => { if (!Demo.on || document.hidden) return; const b = Demo.step(), p = document.querySelector(`[data-bot="${b.id}"] p`); if (p) p.textContent = b.doing; shareWithOffice(); }, 4000); // the made-up bots go on to their next job
 $('live').onclick = () => { Live.turn(!Live.on); drawSettings(); };
 $('live-new').onclick = () => { Live.renew(); drawSettings(); flash($('live-new'), 'Address changed'); };
 $('gear').onclick = () => go('settings'); $('settings-back').onclick = () => go('history');
@@ -250,7 +303,7 @@ function setups() {
   ];
 }
 function drawSettings() {
-  drawLive(); const open = [...$('connect').children].map(d => d.open);
+  drawLive(); flip('demo', Demo.on); const open = [...$('connect').children].map(d => d.open);
   $('connect').replaceChildren(...setups().map(([name, how, words], i) => {
     const s = el('summary', '', name, icon('chev', '8 14', 'M1 1l6 6-6 6')), d = el('details', '', s);
     if (Live.on) { const b = button('glass small', 'Copy', async () => flash(b, await copyText(words) ? 'Copied' : 'Could not copy')); d.append(el('div', 'how', el('p', '', how), el('pre', '', words), b)); }
@@ -273,7 +326,7 @@ function route(back) {
   if (cut > 0) try { id = decodeURIComponent(location.hash.slice(cut + 1)); } catch (e) {}
   if (history.state && history.state.from) from = history.state.from;
   const inFleet = name === 'fleet' && id, next = inFleet ? 'history' : SCREENS.includes(name) ? name : 'queue', tab = name === 'office' || inFleet ? 'fleet' : next === 'settings' ? 'history' : next;
-  if (next === 'history') drawHistory(id || store.get('bots.last'), inFleet ? from : '');
+  if (next === 'history') drawHistory(id, inFleet ? from : '');
   const place = next + (inFleet ? '/' : '');
   if (place !== screen) {
     scrolls[screen] = main.scrollTop;
@@ -283,6 +336,7 @@ function route(back) {
     const view = next === 'fleet' || next === 'office'; $('switch').hidden = !view;
     $('switch').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.go === next); b.classList.toggle('on', b.dataset.go === next); }); if (view) viewSwitch.place();
     if (view) fleetView = next;
+    if (next === 'queue') choices.forEach(g => g.place()); // drawn while it was out of sight
     if (next === 'settings') drawSettings(); if (next === 'office') openOffice(); else { const o = officeWin(); if (o) o.paused = true; } // no battery used while it is out of sight
     trim();
   }
@@ -309,7 +363,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { fi
 /* ---------------- start ---------------- */
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets :active work on iPhone
 if (/^#(office|settings)/.test(location.hash)) history.replaceState(null, '', '#fleet'); // the app always opens on a list; the office only loads when it is tapped
-for (const k of ['bots.sim', 'bots.view']) try { localStorage.removeItem(k); } catch (e) {}
+for (const k of ['bots.sim', 'bots.view', 'bots.last']) try { localStorage.removeItem(k); } catch (e) {}
 route(); const copy = store.get('bots.copy'); if (copy && copy.raw) show(copy.raw); const first = load(); // what was here last time at once, then the newest
 // The loading wheel goes as soon as there is something to see, but turns for a short moment so it never just flickers
 Promise.resolve(copy && copy.raw ? 0 : first).catch(() => {}).then(() => setTimeout(() => { const s = $('start'); s.classList.add('done'); setTimeout(() => s.remove(), 300); }, Math.max(0, 600 - performance.now())));

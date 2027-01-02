@@ -76,6 +76,11 @@ html { background: #000; } #start { position: fixed; z-index: 9; inset: 0; backg
   <button class="back" id="settings-back" type="button"><svg viewBox="0 0 10 18" aria-hidden="true"><path d="M9 1L1 9l8 8"/></svg>History</button>
   <header class="head"><h1>Settings</h1></header>
 
+  <h2>Sample data</h2>
+  <div class="group">
+    <div class="row"><div><strong id="demo-name">Made-up bots</strong><p>Fills the app with pretend bots, questions and history. Switch it off to see only your own</p></div><button class="toggle" id="demo" type="button" role="switch" aria-labelledby="demo-name"><i></i></button></div>
+  </div>
+
   <h2>Live bots</h2>
   <div class="group">
     <div class="row"><div><strong id="live-name">Live connection</strong><p id="live-say" aria-live="polite"></p></div><button class="toggle" id="live" type="button" role="switch" aria-labelledby="live-name"><i></i></button></div>
@@ -129,6 +134,7 @@ html { background: #000; } #start { position: fixed; z-index: 9; inset: 0; backg
 <p class="sr" id="say" aria-live="polite"></p>
 <script src="glass.js"></script>
 <script src="live.js"></script>
+<script src="demo.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
