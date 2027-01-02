@@ -48,22 +48,22 @@
   .inside #sheet { padding-bottom:calc(var(--b) + 12px); }
   #bar { position:absolute; left:0; right:0; bottom:calc(var(--b) + 78px); display:flex; justify-content:center; gap:12px; }
   #inside-top { position:absolute; left:16px; right:16px; top:calc(var(--t) + 26px); display:none; align-items:center; gap:12px; text-align:center; } #inside-top { justify-content:space-between; } #inside-top div { min-width:0; padding:6px 20px 7px; border-radius:26px; } #inside-top h1 { font-size:20px; letter-spacing:-.01em; } #inside-top p { margin-top:1px; font-size:14px; }
-  #feet { position:absolute; left:20px; right:20px; bottom:calc(var(--b) + 28px); display:none; align-items:center; justify-content:flex-end; gap:12px; } .inside #feet { display:flex; }
-  #run { padding:0 24px 0 18px !important; font-weight:600 !important; } #run[aria-pressed=true] { background:#f5f5f7 !important; color:#0b0b0c; } #hint { height:52px; padding:0 20px !important; margin-right:auto !important; border-radius:26px; display:grid; place-items:center; font-size:15px; transition:opacity .3s; } #hint.gone { opacity:0; }
+  #pad { position:absolute; left:26px; bottom:calc(var(--b) + 30px); width:84px; height:84px; border-radius:50%; display:none; place-items:center; pointer-events:auto; touch-action:none; } .inside #pad { display:grid; } #pad::before { content:''; position:absolute; inset:-18px; border-radius:50%; } /* small to look at, easy to hit */
+  #pad i { width:36px; height:36px; border-radius:50%; background:linear-gradient(rgba(255,255,255,.62), rgba(255,255,255,.28)); box-shadow:inset 0 1px 1px rgba(255,255,255,.8), 0 3px 10px rgba(0,0,0,.35); transition:transform .25s cubic-bezier(.22,.8,.24,1), background-color .2s; } #pad.held i { transition:background-color .2s; } #pad.run i { background-color:#fff; }
   /* the panes drawn by drawGlass(): only the soft shadow under them is left to the page */
-  .clear .gl:not(section[role=dialog]) { background:none; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 6px 22px rgba(0,0,0,.24); text-shadow:0 0 10px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.6); } .clear .gl svg { filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); } .clear #card-go, .clear #run[aria-pressed=true] { text-shadow:none; }
+  .clear .gl:not(section[role=dialog]) { background:none; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 6px 22px rgba(0,0,0,.24); text-shadow:0 0 10px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.6); } .clear .gl svg { filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); } .clear #card-go { text-shadow:none; }
   .bot-label small { font-size:12px; color:#c8c8ce; } .bot-label:not(.near) small, .bot-label small:empty { display:none; }
   #card { position:absolute; left:50%; bottom:calc(var(--b) + 144px); width:min(calc(100% - 40px), 360px); display:flex; align-items:center; gap:12px; padding:14px 14px 14px 20px; border-radius:26px; opacity:0; visibility:hidden; transform:translate(-50%, 10px) scale(.97); transition:opacity .2s, transform .3s cubic-bezier(.22,.8,.24,1), visibility 0s .2s; } #card.on { opacity:1; visibility:visible; transform:translate(-50%, 0); transition-delay:0s; }
   #card > div { flex:1; min-width:0; } #card strong { font-weight:600; } #card p { display:flex; align-items:center; gap:7px; font-size:15px; color:#d0d0d6; } #card-line:empty { display:none !important; } #card-dot { width:8px; height:8px; border-radius:50%; flex:none; } #card-dot[hidden], #card-go[hidden] { display:none !important; }
   #ui #card-go { height:44px; padding:0 18px; border-radius:22px; background:#f5f5f7; color:#0b0b0c; font-weight:600; font-size:15px; } #card.on #card-go { pointer-events:auto; }
-  .inside #all, .inside #bar { display:none; } .inside #inside-top { display:flex; } .inside #card { bottom:calc(var(--b) + 96px); }
+  .inside #all, .inside #bar { display:none; } .inside #inside-top { display:flex; } .inside #card { bottom:calc(var(--b) + 132px); }
   #sheet { position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center; padding:0 12px calc(var(--b) + 74px); background:rgba(0,0,0,.35); opacity:0; visibility:hidden; transition:opacity .22s, visibility 0s .22s; } #sheet.on { opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s; }
   #sheet section { width:min(100%, 420px); max-height:min(70%, 620px); display:flex; flex-direction:column; border-radius:32px; background:rgba(40,40,45,.72); -webkit-backdrop-filter:blur(28px) saturate(170%); backdrop-filter:blur(28px) saturate(170%); transform:translateY(24px); transition:transform .34s cubic-bezier(.22,.8,.24,1); overflow:hidden; } #sheet.on section { transform:none; }
   #sheet header { display:flex; align-items:center; justify-content:space-between; padding:16px 12px 8px 24px; } #sheet h2 { font-size:19px; font-weight:600; } #sheet-x { height:44px; padding:0 12px; }
   #rooms { overflow:auto; padding:0 12px 12px; overscroll-behavior:contain; } #rooms button { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; min-height:48px; padding:0 12px; border-radius:16px; text-align:left; } #rooms button:active { background:rgba(255,255,255,.12); } #rooms small { color:#bcbcc3; font-size:14px; text-align:right; }
   #curtain { position:absolute; inset:0; background:#05070b; opacity:0; transition:opacity .24s; } #curtain.on { opacity:1; pointer-events:auto; }
   .bot-label.small { padding:0; gap:0; border:0; background:none; } .bot-label.small span { display:none; } .bot-label.small i { width:8px; height:8px; box-shadow:0 0 0 1.5px rgba(0,0,0,.55); }
-  @media (min-width:760px) { #all { top:44px; left:40px; } #inside-top { left:32px; right:32px; top:28px; } #feet { left:40px; right:40px; } }
+  @media (min-width:760px) { #all { top:44px; left:40px; } #inside-top { left:32px; right:32px; top:28px; } #pad { left:40px; } }
   @media (prefers-reduced-motion:reduce) { #ui * { transition-duration:.01s !important; } }
 </style>
 </head>
@@ -75,7 +75,7 @@
   <header id="inside-top"><button class="gl round" id="leave" type="button" aria-label="Leave the office"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="gl"><h1 id="where"></h1><p id="where-sub"></p></div><button class="gl round places" type="button" aria-label="Go to a room"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.400-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button></header>
   <section class="gl" id="card" aria-live="polite"><div><strong id="card-name"></strong><p><i id="card-dot"></i><span id="card-sub"></span></p><p id="card-line"></p></div><button id="card-go" type="button"></button></section>
   <div id="bar"><button class="gl round places" type="button" aria-label="Go to a room"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.400-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button><button class="gl" id="walk" type="button"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M12.5 9l-1 5.5 3.5 2.5 1 4.5M11.5 14.5L10 18l-3 3.5M12.5 9L9 10.5 7.5 14M12.5 9l2.5 2.5 3 .8"/></svg><span>Walk inside</span></button><button class="gl round" id="whole" type="button" aria-label="Show the whole office"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button></div>
-  <div id="feet"><p class="gl" id="hint">Push anywhere to walk</p><button class="gl" id="run" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="14.5" cy="4.2" r="2"/><path d="M13.500 8.500L10 12.500l4 2.800-.8 5.200M10.800 15.500L8.500 18H4.500M13.500 8.500L9.500 7.800 7 10.500M13.500 8.500l2.300 3h3.200"/></svg><span>Run</span></button></div>
+  <div class="gl" id="pad" aria-label="Walk, push all the way to run"><i></i></div>
   <div id="sheet"><section class="gl" role="dialog" aria-label="Rooms"><header><h2>Go to a room</h2><button id="sheet-x" type="button">Close</button></header><div id="rooms"></div></section></div>
   <div id="curtain"></div>
 </div>
@@ -6379,7 +6379,8 @@ function stepLift() {
 }
 function floorAt(x, z, y) { // height of the floor there, or null when something is in the way
   if (inCab(x, z)) return lift.rider === boss && (me.lift || lift.gap[LOWER(y) ? 0 : 1] > .7) ? (me.lift ? y : lift.y) : null;
-  if (atLift(x, z, y) && Math.abs(x - LIFT.x) < .8 && (z - LIFT.z) * (LOWER(y) ? 1 : -1) < LIFT.d / 2 + 1.5) { const i = LOWER(y) ? 0 : 1, h = i ? 0 : LOW; if (Math.abs(y - h) < .1 && (lift.gap[i] > .7 || (z - LIFT.z) * (i ? -1 : 1) > LIFT.d / 2 + .45)) return h; return null; }
+  if (atLift(x, z, y) && Math.abs(x - LIFT.x) < .8 && (z - LIFT.z) * (LOWER(y) ? 1 : -1) < LIFT.d / 2 + 1.5) { const i = LOWER(y) ? 0 : 1, h = i ? 0 : LOW; const from = (me.p.z - LIFT.z) * (i ? -1 : 1), to = (z - LIFT.z) * (i ? -1 : 1), out = from > .9 && from < LIFT.d / 2 + .5 && to > from && Math.abs(me.p.y - h) < .1; // stepping out always works, also when the doors are closing
+    if (Math.abs(y - h) < .1 && (out || lift.gap[i] > .7 || (z - LIFT.z) * (i ? -1 : 1) > LIFT.d / 2 + .45)) return h; return null; }
   const [s, o] = stairAt(x, z), top = STAIR.s0 + STAIR.land, end = top + STAIR.run;
   if (s > STAIR.s0 + .3 && s < end + 1.3 && o < STAIR.W - .25 && (o > .45 || (s < top - .3 && o > -1))) { const h = s < top ? 0 : Math.max(LOW, LOW * (s - top) / STAIR.run); if (Math.abs(h - y) < .7) return h; }
   if (inArch(x, z, y, 2)) return LOW;
@@ -6408,7 +6409,7 @@ async function walkInside(id) {
   go.disabled = false; say(go.lastElementChild, 'Walk inside'); curtain(() => {
     if (!ring) ring = new Grid(ringOuter, rooms.corridor.feet.filter(f => f[8] > -2), loop.spots[0], [ringInner]);
     if (!me.on) { me.back = [camera.position.clone(), controls.target.clone()]; me.fov = camera.fov; } me.on = true; controls.enabled = false; selectRoom(null); startIn(id); me.man.group.visible = true; me.cam = null; focus();
-    document.body.classList.add('inside'); $$('hint').classList.toggle('gone', !matchMedia('(pointer: coarse)').matches); camera.fov = W > HT ? 52 : 66; camera.near = .12; camera.updateProjectionMatrix(); if (parent !== window && parent.officeInside) parent.officeInside(true);
+    document.body.classList.add('inside');  camera.fov = W > HT ? 52 : 66; camera.near = .12; camera.updateProjectionMatrix(); if (parent !== window && parent.officeInside) parent.officeInside(true);
   });
 }
 function leaveInside() {
@@ -6420,9 +6421,9 @@ const eye = new T.Vector3(), want = new T.Vector3();
 function stepMe(dt) {
   if (!me.on) return;
   stepLift();
-  // a finger: push up to walk, down to turn round and come back, sideways to steer. Keys and mouse: the usual way
+  // joystick: a little forward walks, all the way forward runs, down turns round and comes back, sideways steers. Keys and mouse: the usual way
   const k = me.keys, [px, py] = me.push, side = Math.abs(px) < .14 ? 0 : Math.sign(px) * ((Math.abs(px) - .14) / .86) ** 1.5; me.yaw -= side * dt * 2.5;
-  const ahead = Math.abs(py) < .16 ? 0 : py, sx = (k.r ? 1 : 0) - (k.l ? 1 : 0), sy = ahead + (k.u ? 1 : 0) - (k.d ? 1 : 0), push = Math.min(1, Math.hypot(sx, sy)), run = (me.run || k.run) && !me.lift;
+  const ahead = Math.abs(py) < .16 ? 0 : py, sx = (k.r ? 1 : 0) - (k.l ? 1 : 0), sy = ahead + (k.u ? 1 : 0) - (k.d ? 1 : 0), push = Math.min(1, Math.hypot(sx, sy)), reach = Math.hypot(px, py), run = ((me.run = py > .3 && reach > (me.run ? .7 : .85)) || k.run) && !me.lift; if (me.ran !== run) $$('pad').classList.toggle('run', me.ran = run);
   const goal = push < .08 ? 0 : run ? 3.4 + push * 3.4 : .9 + push * 2; me.speed += (goal - me.speed) * (1 - Math.exp(-dt * 8)); let walked = 0;
   if (push > .08) {
     const dir = me.yaw + Math.atan2(-sx, sy); me.face = turn(me.face, dir, 1 - Math.exp(-dt * 11)); me.yaw = turn(me.yaw, dir, Math.abs(sx) * dt * .55 * (sy > -.5 ? 1 : 0)); // the view swings round after you
@@ -6439,7 +6440,7 @@ function stepMe(dt) {
   me.far += (far - me.far) * (1 - Math.exp(-dt * (far < me.far ? 18 : 4)));
   eye.set(want.x + bx * me.far, Math.max(me.p.y + .35, want.y + by * me.far + .1), want.z + bz * me.far); if (me.p.y < -1) eye.y = Math.min(eye.y, Math.max(LOW + 4.7, me.p.y + 2.6));
   if (!me.cam) me.cam = eye.clone(); me.cam.lerp(eye, 1 - Math.exp(-dt * 16)); camera.position.copy(me.cam); camera.lookAt(want.x - bx * 2, want.y - by * 2, want.z - bz * 2); me.man.group.visible = me.far > .95;
-  const room = me.lift ? 'lift' : areaAt(me.p.x, me.p.z, me.p.y) || me.room; if (room !== me.room) me.room = room;
+  const room = me.lift ? 'lift' : areaAt(me.p.x, me.p.z, me.p.y) || (me.room === 'lift' ? (LOWER(me.p.y) ? 'entrance' : 'corridor') : me.room); if (room !== me.room) me.room = room;
   say($$('where'), nameOf(room)); say($$('where-sub'), me.lift ? (lift.boarded && !lift.arrived ? (boss.path[0].y === 0 ? 'Going up' : 'Going down') : 'Step out') : !inCab(me.p.x, me.p.z) && lift.queue.includes(boss) ? 'The lift is coming' : lift.rider === boss ? 'Step into the lift' : roomLine(room));
   // whoever is close in front of you introduces themselves
   let best = null, bd = 4.2; for (const b of bots) { const g = b.group.position; if (Math.abs(g.y - me.p.y) > 1.2) continue; const d = Math.hypot(g.x - me.p.x, g.z - me.p.z), a = Math.cos(Math.atan2(g.x - me.p.x, g.z - me.p.z) - me.yaw); if (a < .2 && d > 1.4) continue; const q = d - a * .8 - (b === me.seen ? .5 : 0); if (q < bd && areaAt(g.x, g.z, g.y) === room) { bd = q; best = b; } }
@@ -6471,19 +6472,16 @@ function glide(id) {
 function stepFlight(dt) { if (!flight) return; flight.t = Math.min(1, flight.t + dt / .9); const e = 1 - (1 - flight.t) ** 3; camera.position.lerpVectors(flight.from[0], flight.to[0], e); controls.target.lerpVectors(flight.from[1], flight.to[1], e); if (flight.t === 1) flight = null; }
 controls.addEventListener('start', () => { flight = null; });
 
-/* ---- walking by touch, looking round, keyboard ---- */
+/* ---- small joystick, looking round, keyboard ---- */
 {
-  const R = 64; let hold = null, look = null; // hold: the walking finger; look: a second finger, or the mouse
-  canvas.addEventListener('pointerdown', e => {
-    if (!me.on) return; canvas.setPointerCapture(e.pointerId); const p = { id: e.pointerId, x: e.clientX, y: e.clientY };
-    if (e.pointerType === 'mouse' || hold) look = look || p; else { hold = p; $$('hint').classList.add('gone'); }
-  });
-  canvas.addEventListener('pointermove', e => {
-    if (hold && hold.id === e.pointerId) { let x = e.clientX - hold.x, y = e.clientY - hold.y; const l = Math.hypot(x, y); if (l > R) { hold.x += x * (1 - R / l); hold.y += y * (1 - R / l); x *= R / l; y *= R / l; } me.push = [x / R, -y / R]; } // turning back answers at once
-    else if (look && look.id === e.pointerId) { me.yaw -= (e.clientX - look.x) * .0062; me.pitch = Math.max(-.35, Math.min(.85, me.pitch + (e.clientY - look.y) * .0045)); look.x = e.clientX; look.y = e.clientY; }
-  });
-  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (hold && hold.id === e.pointerId) { hold = null; me.push = [0, 0]; } if (look && look.id === e.pointerId) look = null; });
-  $$('run').onclick = () => { me.run = !me.run; $$('run').setAttribute('aria-pressed', me.run); };
+  const pad = $$('pad'), nub = pad.firstElementChild; let id = null, look = null;
+  const set = e => { const r = pad.getBoundingClientRect(), R = 34; let x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; const m = Math.min(1, R / (Math.hypot(x, y) || 1)); x *= m / R; y *= m / R; nub.style.transform = `translate3d(${x * 24}px,${y * 24}px,0)`; me.push = [x, -y]; };
+  const end = e => { if (e.pointerId !== id) return; id = null; me.push = [0, 0]; nub.style.transform = ''; pad.classList.remove('held'); };
+  pad.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; pad.setPointerCapture(id); pad.classList.add('held'); set(e); e.preventDefault(); });
+  pad.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, end);
+  canvas.addEventListener('pointerdown', e => { if (me.on && !look) { look = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
+  canvas.addEventListener('pointermove', e => { if (!look || look.id !== e.pointerId) return; me.yaw -= (e.clientX - look.x) * .0062; me.pitch = Math.max(-.35, Math.min(.85, me.pitch + (e.clientY - look.y) * .0045)); look.x = e.clientX; look.y = e.clientY; });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (look && look.id === e.pointerId) look = null; });
   const K = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run' };
   addEventListener('keydown', e => { if (!me.on) return; if (e.code === 'Escape') return leaveInside(); if (K[e.code]) { me.keys[K[e.code]] = true; e.preventDefault(); } }); addEventListener('keyup', e => { if (K[e.code]) me.keys[K[e.code]] = false; }); addEventListener('blur', () => { me.keys = {}; });
 }
@@ -6521,7 +6519,7 @@ function drawGlass(dt) {
     const x = Math.max(0, Math.round(r.left * pr)), y = Math.max(0, Math.round((HT - r.bottom) * pr)), w = Math.round(r.width * pr), h = Math.round(r.height * pr);
     if (!g.tex || g.tex.image.width !== w || g.tex.image.height !== h) { g.tex?.dispose(); g.tex = new T.Texture({ width: w, height: h }); g.tex.isFramebufferTexture = true; g.tex.minFilter = g.tex.magFilter = T.LinearFilter; g.tex.generateMipmaps = false; g.tex.needsUpdate = true; g.u.map.value = g.tex; }
     renderer.copyFramebufferToTexture(g.tex, spotAt.set(x, y)); any = true;
-    g.u.box.value.set(r.left / W * 2 - 1, 1 - r.bottom / HT * 2, r.width / W * 2, r.height / HT * 2); g.u.size.value.set(r.width, r.height); g.u.r.value = Math.min(26, r.height / 2); g.u.a.value = g.a;
+    g.u.box.value.set(r.left / W * 2 - 1, 1 - r.bottom / HT * 2, r.width / W * 2, r.height / HT * 2); g.u.size.value.set(r.width, r.height); g.u.r.value = g.e.id === 'pad' ? r.height / 2 : Math.min(26, r.height / 2); g.u.a.value = g.a;
   }
   if (any) { renderer.autoClear = false; renderer.render(glassScene, flatCam); renderer.autoClear = true; }
 }

@@ -109,12 +109,12 @@ $('copy').onclick = async () => flash($('copy'), await copyText(plainList()) ? '
 
 /* ---------------- queue ---------------- */
 function drawQueue() {
-  const list = $('queue-list'); list.replaceChildren();
+  const list = $('queue-list'); list.replaceChildren(); choices.forEach(g => g.stop()); choices.clear(); watch.disconnect();
   if (!data.queue.length) list.append(data.bots.length ? empty('asleep', 'Nothing waiting', 'When a bot needs a yes or no, it shows up here') : noBots());
   for (const q of data.queue) {
     const bot = data.bots.find(b => b.name.toLowerCase() === q.bot.toLowerCase() || b.id === q.bot), card = el('article', 'card');
     const paint = focus => {
-      const d = decisions()[keyOf(q)], pic = face(bot ? bot.state : 'working'); card.classList.toggle('done', !!d);
+      const d = decisions()[keyOf(q)], pic = face(bot ? bot.state : 'working'); unglass(card); card.classList.toggle('done', !!d);
       if (d) { // answered: folded up to one grey line
         const undo = button('', 'Undo', () => { decide(q, null); fold(card, () => paint(keys)); }); undo.setAttribute('aria-label', 'Undo: ' + q.ask);
         card.replaceChildren(el('div', 'fold', pic, el('div', '', el('strong', '', q.ask || q.detail), el('div', 'result', icon('', '20 20', d.verdict === 'approved' ? 'M4 10.5l4 4 8-9' : 'M5 5l10 10M15 5L5 15'), d.verdict === 'approved' ? 'Approved' : 'Denied')), undo));
@@ -126,23 +126,26 @@ function drawQueue() {
         const box = el('div', 'detail cut', el('p', '', q.detail)); card.append(box);
         box.append(button('more', 'Read all', e => { box.classList.remove('cut'); e.target.remove(); }));
       }
-      card.append(s); trim(); if (focus) s.querySelector('[data-say=approved]').focus({ preventScroll: true });
+      card.append(s); choices.get(s).start(); watch.observe(s); trim(); if (focus) s.querySelector('[data-say=approved]').focus({ preventScroll: true });
     };
     list.append(card); paint();
   }
   countQueue(); trim();
 }
-// Deny and Approve. Approve is already chosen, so one tap says yes; a tap on Deny moves the glass over and says no
-let keys = false; // the last thing used was the keyboard
+// Deny and Approve: the same moving glass as the bottom bar. It rests on Approve, so one tap there says yes; a tap on Deny sends it over and says no
+const choices = new Map(); let keys = false; // keys: the last thing used was the keyboard
 addEventListener('keydown', () => { keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true);
 function choice(done) {
-  const s = el('div', 'choice', el('i')); let told = false;
-  for (const [word, say] of [['Deny', 'denied'], ['Approve', 'approved']]) {
-    const b = button('', word, () => { if (told) return; told = true; s.classList.toggle('no', say === 'denied'); if (navigator.vibrate) navigator.vibrate(8); setTimeout(() => done(say), say === 'denied' && !still.matches ? 240 : 60); });
-    b.dataset.say = say; s.append(b);
-  }
-  return s;
+  const stop = (word, say) => { const b = button('stop', '', null); b.append(el('span', 'tlb', word)); b.dataset.say = say; return b; }, no = stop('Deny', 'denied'), yes = stop('Approve', 'approved'); yes.classList.add('on');
+  const s = el('div', 'choice lg', el('div', 'tcap', el('div', 'tbg'), el('div', 'pill'), no, yes)); let told = false;
+  const g = GlassBar(s, { lazy: true, open: b => {
+    if (told) return; told = true; no.classList.toggle('on', b === no); yes.classList.toggle('on', b === yes); g.place(); if (navigator.vibrate) navigator.vibrate(8);
+    setTimeout(() => done(b.dataset.say), still.matches ? 0 : b === no ? 380 : 180); // let the glass arrive first
+  } });
+  choices.set(s, g); return s;
 }
+const unglass = card => { const s = card.querySelector('.choice'); if (s && choices.has(s)) { watch.unobserve(s); choices.get(s).stop(); choices.delete(s); } };
+const watch = new IntersectionObserver(list => list.forEach(e => { const g = choices.get(e.target); if (g) e.isIntersecting ? g.wake() : g.sleep(); })); // moving glass only for what is on the screen
 function fold(card, change) { // the card closes up, or opens again, from the height it has now
   const from = card.offsetHeight; change(); if (still.matches) return; const to = card.offsetHeight;
   card.style.overflow = 'hidden'; card.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 380, easing: 'cubic-bezier(.22, .8, .24, 1)' }).onfinish = () => { card.style.overflow = ''; };

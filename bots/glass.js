@@ -1,4 +1,4 @@
-// Liquid Glass for everything that slides: the bottom bar and the Bots / Office switch.
+// Liquid Glass for everything that slides: the bottom bar, the Bots / Office switch and Deny / Approve.
 // The glass itself is copied from NitFit (nitfit-src/app/tab-bar.js and liquid-glass.js).
 // Rest: a see-through bar with a pill on the chosen part. Touch: the pill becomes a clear lens that magnifies and
 // bends what is under it and follows the finger. Let go: it flies to the nearest part and settles.
@@ -338,7 +338,7 @@ function glassEngine(post) {
 
 
 const glassIconCache = {};
-const GlassBar = (root, { open: openTab }) => {
+const GlassBar = (root, { open: openTab, lazy = false }) => {
 const capEl = root.querySelector(".tcap"), pillEl = root.querySelector(".pill");
 const tabButtons = () => [...capEl.querySelectorAll(".stop")];
 const tabGlass = { ok: false, ready: false, run: false, M: 16 };
@@ -378,7 +378,7 @@ function placeTabPill(noAnim) {
 function start() {
   const cap = capEl;
   placeTabPill(true);
-  wake();
+  if (!lazy) wake(); // the ones in the queue are woken when they come on the screen
   const local = e => e.clientX - cap.getBoundingClientRect().left, mid = b => b.offsetLeft + b.offsetWidth / 2;
   const nearest = x => tabButtons().reduce((a, b) => (Math.abs(mid(b) - x) < Math.abs(mid(a) - x) ? b : a));
   const show = x => { // where the glass is now. Without the lens (old phone, or not ready yet) the plain pill moves instead
