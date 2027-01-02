@@ -1,7 +1,7 @@
 // Everything the app needs is saved on the phone, so it opens at once, also with a weak signal or none.
 // IMPORTANT: after changing any file of the app, raise the number below. That is what makes phones fetch the new files.
 // bots.json is never saved here: app.js always asks for the newest one and keeps its own last good copy.
-const CACHE = 'bots-v11'; // this site also holds other apps, so only caches starting with "bots-" are ever touched
+const CACHE = 'bots-v12'; // this site also holds other apps, so only caches starting with "bots-" are ever touched
 const FILES = ['./', 'app.js', 'glass.js', 'live.js', 'boss.js', 'style.css', 'manifest.json', 'office.html', 'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => e.waitUntil(
