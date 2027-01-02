@@ -4468,19 +4468,19 @@ const T = window.THREE;
  *  1. SETTINGS YOU ARE LIKELY TO EDIT
  * ------------------------------------------------------------------ */
 
-// The robots are the bots in bots.json. app.js hands them over; opened on its own, this page uses the saved copy.
+// The robots are the bots in bots.json. app.js hands them over.
 // Seat n is a desk, the room it is in, and a body colour. Bots take the seats in file order.
 const SEATS = [
   ['ada', 'linkedin', '#e0402f'], ['milo', 'design', '#f5861f'], ['iris', 'email', '#f7cf2e'], ['theo', 'research', '#2f9e4f'], ['juno', 'qualifying', '#19b5b0'],
   ['otis', 'finance', '#2b62d9'], ['vera', 'outreach', '#8a55e6'], ['remy', 'leads', '#f07ab0'], ['nora', 'business', '#f1efe9'], ['kit', 'outreach', '#b2de45'],
 ];
 const MORE_ROOMS = ['meeting', 'research', 'design', 'linkedin', 'business', 'email', 'finance', 'leads', 'qualifying', 'outreach']; // bots after the tenth share these
-const fleet = () => { try { return (parent !== window && parent.officeBots) || JSON.parse(localStorage.getItem('bots.view')) || []; } catch (e) { return []; } };
+const fleet = () => { try { return (parent !== window && parent.officeBots) || []; } catch (e) { return []; } };
 // working: at its desk. idle: by the pool or in the corridor. asleep: in the dormitory.
 const placeOf = (state, n) => state === 'asleep' ? 'dormitory' : state === 'idle' ? (n % 2 ? 'corridor' : 'pool') : n < SEATS.length ? SEATS[n][1] : MORE_ROOMS[n % MORE_ROOMS.length];
 const BOTS = fleet().map((b, n) => ({ ...b, seat: SEATS[n]?.[0], job: SEATS[n]?.[1] || MORE_ROOMS[n % MORE_ROOMS.length], room: placeOf(b.state, n), color: SEATS[(n + Math.floor(n / 10) * 3) % SEATS.length][2] }));
-for (let n = BOTS.length, all = Math.max(60, n + 10); n < all; n++) BOTS.push({ id: 'spare-' + n, name: '', state: 'idle', spare: true, seat: SEATS[n]?.[0], job: SEATS[n]?.[1] || MORE_ROOMS[n % MORE_ROOMS.length], room: 'pool', color: SEATS[(n + Math.floor(n / 10) * 3) % SEATS.length][2] }); // bodies for bots that join later
-const ownerOf = seat => BOTS.find(b => b.seat === seat && !b.demo && !b.spare)?.name;
+for (let n = BOTS.length, all = Math.max(48, n + 24); n < all; n++) BOTS.push({ id: 'spare-' + n, name: '', state: 'idle', spare: true, seat: SEATS[n]?.[0], job: SEATS[n]?.[1] || MORE_ROOMS[n % MORE_ROOMS.length], room: 'pool', color: SEATS[(n + Math.floor(n / 10) * 3) % SEATS.length][2] }); // bodies for bots that join later
+const ownerOf = seat => BOTS.find(b => b.seat === seat && !b.spare)?.name;
 
 // Dot colours. Add your own states here, or pass any CSS colour to setBotState.
 const BOT_STATES = { working: '#30d158', idle: '#ffb340', asleep: '#8e8e93', other: '#8e8e93' };
@@ -4556,7 +4556,7 @@ controls.screenSpacePanning = false; controls.touches = { ONE: T.TOUCH.PAN, TWO:
  * ------------------------------------------------------------------ */
 const V = (x, z) => [x, z];
 const lerp = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
-const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const dist = (a, b) => Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2);
 const mir = p => [-p[0], p[1]];
 const H = 4.2;          // wall height
 const LOW = -6;         // the ground floor: memory pool, court and entrance hall
@@ -5803,7 +5803,7 @@ class Grid {
     for (let j = 0; j < this.h; j++) for (let i = 0; i < this.w; i++) {
       const p = this.pt(j * this.w + i); if (!inside(p, poly) || holes.some(q => inside(p, q))) continue;
       let c = toEdge(p, poly) - .2; for (const q of holes) c = Math.min(c, toEdge(p, q));
-      for (const f of feet) { const x = p[0] - f[0], z = p[1] - f[1]; if (Math.abs(x) + Math.abs(z) > 30) continue; const a = Math.max(0, Math.abs(x * f[2] + z * f[3]) - f[4]), b = Math.max(0, Math.abs(x * f[5] + z * f[6]) - f[7]); const d = Math.hypot(a, b); if (d < c) c = d; }
+      for (const f of feet) { const x = p[0] - f[0], z = p[1] - f[1]; if (Math.abs(x) + Math.abs(z) > 30) continue; const a = Math.max(0, Math.abs(x * f[2] + z * f[3]) - f[4]), b = Math.max(0, Math.abs(x * f[5] + z * f[6]) - f[7]); const d = Math.sqrt(a * a + b * b); if (d < c) c = d; }
       this.clear[j * this.w + i] = c;
     }
     this.need = .3;
@@ -5990,7 +5990,7 @@ BOTS.forEach((cfg, n) => {
   const label = document.createElement('button'); label.type = 'button'; label.className = 'bot-label'; label.dataset.bot = cfg.id; label.style.setProperty('--bot', cfg.color);
   const dot = document.createElement('i'), name = document.createElement('span'); name.textContent = cfg.name; label.append(dot, name); labelLayer.append(label);
 
-  const bot = { seat: cfg.seat, id: cfg.id, name: cfg.name, state: null, roomId: null, moving: false, group, body, L, A, K, E, n, nodes, hit, label, paint: cfg.color, job: cfg.job, demo: cfg.demo, doing: cfg.doing, path: [], spot: -1, phase: rnd(6), face: 0, at: null };
+  const bot = { seat: cfg.seat, id: cfg.id, name: cfg.name, state: null, roomId: null, moving: false, group, body, L, A, K, E, n, nodes, hit, label, paint: cfg.color, job: cfg.job, doing: cfg.doing, path: [], spot: -1, phase: rnd(6), face: 0, at: null };
   all.push(bot); if (cfg.spare) { paintState(bot, 'idle'); label.style.visibility = 'hidden'; group.position.y = -500; return; }
   bots.push(bot); botById[cfg.id] = bot;
   paintState(bot, cfg.state);
@@ -6117,14 +6117,8 @@ function pose(b, dt, time) { // sitting and typing, lying down, or standing easy
   ease(b.body.rotation, 'x', bed ? -Math.PI / 2 : 0, f); ease(b.body.position, 'z', bed ? 1.96 : 0, f); ease(b.body.position, 'y', (bed ? .8 : kind === 'armchair' ? -.3 : kind ? -.32 : 0) + Math.sin(time * (bed ? 1 : 1.6) + b.phase) * .006, f);
 }
 window.setBotState = (id, state, roomId) => { const b = botById[id]; if (!b) return false; if (state != null) paintState(b, state); take(b, null); if (roomId && rooms[roomId]) { b.spot = -1; walkTo(b, roomId, claim(b, roomId)); b.wait = 20; } else goHome(b); return true; };
-// What the simulated bots say they are doing, by room
-const DOING = { linkedin: ['Writing a post', 'Answering comments', 'Planning next week'], design: ['Drawing a landing page', 'Trying new colours', 'Fixing icons'], qualifying: ['Checking a new enquiry', 'Booking a call'], email: ['Sorting the inbox', 'Writing replies', 'Sending follow ups'], research: ['Reading a report', 'Comparing tools', 'Collecting sources'], business: ['Updating the numbers', 'Writing the weekly summary'], meeting: ['Taking notes', 'Preparing the agenda'], finance: ['Writing a draft', 'Editing a page', 'Checking spelling'], leads: ['Building a lead list', 'Looking up a company'], outreach: ['Writing first messages', 'Following up', 'Testing a subject line'] };
-bots.forEach(b => { if (b.demo) b.doing = (DOING[b.job] || [''])[Math.floor(Math.random() * (DOING[b.job] || ['']).length)]; });
-let shift = 25; // every so often one simulated bot wakes up and another goes to bed
-function changeShift(dt) { shift -= dt; if (shift > 0) return; shift = 18 + Math.random() * 16; const d = bots.filter(b => b.demo && !b.moving), up = any(d.filter(b => b.state !== 'working')), off = any(d.filter(b => b.state === 'working')); if (up && off) { const s = up.state; window.setBotState(up.id, 'working'); window.setBotState(off.id, s); } }
 bots.forEach((b, i) => { goHome(b, true); b.wait = Math.random() * (b.state === 'idle' ? 6 : 120); if (i % 6 === 0 && b.state === 'working') b.wait = Math.random() * 3; });
 function liveDay(dt) {
-  changeShift(dt);
   for (const b of bots) {
     if (b.moving || b.state === 'asleep' || b.state === 'other') continue;
     b.wait -= dt; if (b.wait > 0) continue;
@@ -6150,13 +6144,14 @@ function drawRobots() {
     _f.makeScale(1, 1, 1).setPosition(g.x, g.y + .045, g.z); if (b.lying) _f.makeScale(0, 0, 0); shade.setMatrixAt(b.n, _f);
   }
   if (me.on) _f.makeScale(1, 1, 1).setPosition(me.p.x, me.p.y + .045, me.p.z); else _f.makeScale(0, 0, 0); shade.setMatrixAt(crowd, _f);
-  for (const m of batches) m.instanceMatrix.needsUpdate = true; rings.instanceMatrix.needsUpdate = shade.instanceMatrix.needsUpdate = true;
+  const top = bots.reduce((a, b) => Math.max(a, b.n + 1), 0); rings.count = top; // only bodies in use are drawn
+  for (const m of batches) { m.count = top; m.instanceMatrix.needsUpdate = true; } rings.instanceMatrix.needsUpdate = shade.instanceMatrix.needsUpdate = true;
 }
 
 // A bot that joins takes a spare body; one that leaves gives it back. Nothing has to be loaded again.
 function enrol(cfg) {
-  const b = all.find(o => !bots.includes(o)); if (!b) return; Object.assign(b, { id: cfg.id, name: cfg.name, demo: cfg.demo, doing: cfg.doing || '', lw: 0, shown: undefined, sat: null, path: [], moving: false });
-  if (b.demo) b.doing = any(DOING[b.job] || ['']); b.label.dataset.bot = b.hit.userData.botId = b.id; b.label.querySelector('span').textContent = b.name; bots.push(b); botById[b.id] = b; paintState(b, cfg.state); goHome(b, true);
+  const b = all.find(o => !bots.includes(o)); if (!b) return lost(); // more bots than bodies: open again with enough Object.assign(b, { id: cfg.id, name: cfg.name, doing: cfg.doing || '', lw: 0, shown: undefined, sat: null, path: [], moving: false });
+  b.label.dataset.bot = b.hit.userData.botId = b.id; b.label.querySelector('span').textContent = b.name; bots.push(b); botById[b.id] = b; paintState(b, cfg.state); goHome(b, true);
 }
 function retire(b) {
   take(b, null); if (lift.rider === b) lift.leave(); lift.queue = lift.queue.filter(o => o !== b); bots.splice(bots.indexOf(b), 1); delete botById[b.id]; b.label.style.visibility = 'hidden'; b.label.classList.remove('selected'); if (me.seen === b) { me.seen = null; hideCard(); }
@@ -6396,11 +6391,11 @@ function stepMe(dt) {
 
 /* ---- small glass panels over the picture ---- */
 const roomLine = id => { const n = { working: 0, idle: 0, asleep: 0, other: 0 }; bots.forEach(b => { if (b.roomId === id) n[b.state]++; }); return ['working', 'idle', 'asleep'].filter(s => n[s]).map(s => `${n[s]} ${s}`).join(', ') || 'Nobody here'; };
-const total = () => { const d = bots.filter(b => b.demo).length, r = bots.length - d, c = states(); return d ? (r ? `${r} real, ${d} simulated` : `${d} simulated`) + '\n' + c : c; };
+const total = () => states() || 'No bots yet';
 const states = () => ['working', 'idle', 'asleep'].map(s => [bots.filter(b => b.state === s).length, s]).filter(c => c[0]).map(c => c.join(' ')).join(', ');
 let card = null;
 function hideCard() { card = null; $$('card').classList.remove('on'); }
-function showBot(b) { card = { b }; say($$('card-name'), b.name); say($$('card-sub'), (b.moving && b.state !== 'other' ? WORDS[b.state] + ', on the move' : WORDS[b.state] || b.state) + (b.demo ? ', simulated' : '')); $$('card-dot').style.background = b.color; $$('card-dot').hidden = false; say($$('card-line'), b.doing || ''); const real = !b.demo; $$('card-go').hidden = !real; say($$('card-go'), 'Open'); $$('card').classList.add('on'); }
+function showBot(b) { card = { b }; say($$('card-name'), b.name); say($$('card-sub'), (b.moving && b.state !== 'other' ? WORDS[b.state] + ', on the move' : WORDS[b.state] || b.state)); $$('card-dot').style.background = b.color; $$('card-dot').hidden = false; say($$('card-line'), b.doing || ''); $$('card-go').hidden = false; say($$('card-go'), 'Open'); $$('card').classList.add('on'); }
 function showRoom(id) { card = { room: id }; say($$('card-name'), nameOf(id)); say($$('card-sub'), roomLine(id)); $$('card-dot').hidden = true; say($$('card-line'), ''); $$('card-go').hidden = false; say($$('card-go'), 'Walk in'); $$('card').classList.add('on'); }
 $$('card-go').onclick = () => { if (!card) return; if (card.room) walkInside(card.room); else window.onBotClick(card.b.id); };
 $$('walk').onclick = () => walkInside(); $$('leave').onclick = leaveInside; $$('whole').onclick = () => { selectRoom(null); hideCard(); glide(null); };
@@ -6458,7 +6453,7 @@ window.office = {
   lite, isBlank,
   set paused(p) { renderer.setAnimationLoop(p ? null : draw); last = performance.now(); },
   // new states from bots.json: recolour the dot and walk to the matching place
-  sync() { const list = fleet(), ids = new Set(list.map(b => b.id)); [...bots].forEach(b => { if (!ids.has(b.id)) retire(b); }); list.forEach(b => { const o = botById[b.id]; if (!o) return enrol(b); if (o.demo) return; o.doing = b.doing; if (o.state !== b.state) window.setBotState(b.id, b.state); }); say($$('all-sub'), total()); },
+  sync() { const list = fleet(), ids = new Set(list.map(b => b.id)); [...bots].forEach(b => { if (!ids.has(b.id)) retire(b); }); list.forEach(b => { const o = botById[b.id]; if (!o) return enrol(b); o.doing = b.doing; if (o.state !== b.state) window.setBotState(b.id, b.state); }); say($$('all-sub'), total()); },
   me, places, walkInside, leaveInside, glide, floorAt, areaAt, step: dt => { last = performance.now() - dt * 1000; draw(performance.now()); },
   edges(t, b) { document.documentElement.style.setProperty('--t', t + 'px'); document.documentElement.style.setProperty('--b', b + 'px'); },
   get quality() { return quality; }, set quality(q) { quality = Math.max(0, Math.min(3, q | 0)); resize(); },

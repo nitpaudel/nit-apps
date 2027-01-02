@@ -1,11 +1,24 @@
-// Bots: shows what is in bots.json, plus bots that report in live (live.js). The only made-up bots are the simulated ones
-// in the office, and they say so. Settings switches them off.
+// Bots: shows what is in bots.json, plus bots that really report in (live.js). Nothing here makes up bots.
 'use strict';
 const $ = id => document.getElementById(id), main = $('main');
 const store = { // localStorage that never throws (private mode, full storage)
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
 };
+// Browsers write localStorage to the disk a little late, so closing the app right after a tap could lose it.
+// What must never be lost is therefore also written to a small database at once, and read back when the app opens.
+const Safe = (() => {
+  const open = new Promise((ok, no) => { const r = indexedDB.open('bots-safe', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = no; }); open.catch(() => {});
+  const stamps = () => store.get('bots.stamps') || {};
+  const put = (k, v, at) => open.then(db => { const t = db.transaction('kv', 'readwrite', { durability: 'strict' }); t.objectStore('kv').put({ v, at }, k); }).catch(() => {});
+  return {
+    set(k, v) { const at = Date.now(); store.set(k, v); store.set('bots.stamps', { ...stamps(), [k]: at }); put(k, v, at); },
+    // brings back whatever the quick copy lost; says whether anything changed
+    restore: keys => open.then(db => Promise.all(keys.map(k => new Promise(ok => { const r = db.transaction('kv').objectStore('kv').get(k); r.onerror = () => ok(false); r.onsuccess = () => {
+      const kept = r.result, mine = stamps()[k] || 0; if (kept && kept.at > mine) { store.set(k, kept.v); store.set('bots.stamps', { ...stamps(), [k]: kept.at }); return ok(true); }
+      if (!kept && store.get(k)) put(k, store.get(k), mine || 1); ok(false); }; })))).then(l => l.some(Boolean)).catch(() => false),
+  };
+})();
 // Small element maker. Text is always added as text, so anything typed in bots.json is safe to show.
 function el(tag, cls, ...kids) { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids.filter(k => k != null)); return n; }
 function button(cls, text, fn) { const b = el('button', cls, text); b.type = 'button'; b.onclick = fn; return b; }
@@ -47,11 +60,12 @@ function when(at) {
 async function load() {
   let raw = null, note = '', good = false;
   try {
-    const res = await fetch('bots.json?t=' + Date.now(), { cache: 'no-store' }); // always the newest file
+    const res = await fetch('bots.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined }); // always the newest file
     if (res.ok) {
       const body = (await res.text()).trim();
       if (body) try { raw = JSON.parse(body); good = true; } catch (e) { note = 'typo'; }
-    } else if (res.status !== 404) note = 'offline';
+    } else if (res.status === 404) store.set('bots.copy', null); // the file is gone, so its bots are too
+    else note = 'offline';
   } catch (e) { note = 'offline'; }
   if (good) store.set('bots.copy', { at: Date.now(), raw });
   else if (note) { // no internet, or a typing mistake in the file: use the last good copy
@@ -59,6 +73,9 @@ async function load() {
     note = note === 'typo' ? 'bots.json has a typing mistake' + (copy ? ', so this is the last good copy' : '') : copy ? 'Offline. This copy was saved ' + stamp(copy.at) : 'Offline';
   }
   document.querySelectorAll('.note').forEach(n => { n.textContent = note; n.hidden = !note; });
+  show(raw);
+}
+function show(raw) {
   const key = JSON.stringify(raw); if (key === shown) return; // nothing new, leave the screen alone
   shown = key; file = tidy(raw); merge(); drawQueue(); redraw();
 }
@@ -67,7 +84,7 @@ function merge() {
   const live = Live.bots(), same = (a, b) => a.name.toLowerCase() === b.name.toLowerCase();
   data = { queue: file.queue, bots: file.bots.map(b => { const l = live.find(x => same(x, b)); return l ? { ...b, state: l.state, doing: l.doing || b.doing, live: true } : b; }).concat(live.filter(l => !file.bots.some(b => same(l, b)))) };
 }
-function redraw() { drawFleet(); shareWithOffice(); route(); }
+function redraw() { drawFleet(); drawMates(); shareWithOffice(); route(); }
 const stamp = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
 /* ---------------- decisions ---------------- */
@@ -76,7 +93,7 @@ const keyOf = q => JSON.stringify([q.id, q.bot, q.ask, q.detail]);
 const decisions = () => store.get('bots.decisions') || {};
 function decide(q, verdict) {
   const all = decisions(); if (verdict) all[keyOf(q)] = { ...q, verdict, on: Date.now() }; else delete all[keyOf(q)];
-  store.set('bots.decisions', all); countQueue();
+  Safe.set('bots.decisions', all); countQueue();
   $('say').textContent = verdict ? `${q.ask} ${verdict}` : 'Decision undone';
 }
 // Every decision ever made, oldest first, one per line
@@ -174,12 +191,8 @@ function drawHistory(id, from) {
 /* ---------------- the 3D office (office.html) ---------------- */
 let frame = null;
 const officeWin = () => { try { return frame && frame.contentWindow.office; } catch (e) { return null; } };
-// Simulated bots fill the office up to fifty. Most work, a few rest, a few sleep
-const SIM = 'Atlas Nova Pixel Echo Juno Orbit Sage Comet Milo Ember Quill Vega Onyx Piper Flint Luna Rune Cobalt Maple Zephyr Indigo Basil Nimbus Scout Opal Dash Willow Argo Poppy Slate Cleo Falcon Hazel Jet Koda Lyra Mica Nico Otto Pearl Quest Remy Sol Tango Uma Vista Wren Xena Yuki Ziggy'.split(' ');
-const simOn = () => store.get('bots.sim') !== false;
 function shareWithOffice() {
-  const real = data.bots.map(b => ({ id: b.id, name: b.name, doing: b.doing, state: STATES[b.state] ? b.state : 'other' })), need = simOn() ? Math.max(0, 50 - real.length) : 0;
-  window.officeBots = real.concat(SIM.slice(0, need).map((name, i) => ({ id: 'sim-' + i, name, demo: true, state: i % 8 === 5 ? 'asleep' : i % 11 === 7 ? 'idle' : 'working' }))); store.set('bots.view', window.officeBots);
+  window.officeBots = data.bots.map(b => ({ id: b.id, name: b.name, doing: b.doing, state: STATES[b.state] ? b.state : 'other' }));
   const o = officeWin(); if (o) o.sync(); // bots come, go and change place while the office stays open
 }
 // how far the office's own buttons must stay from the edges of the phone
@@ -187,7 +200,9 @@ function officeEdges() { const o = officeWin(); if (!o || !o.edges) return; cons
 window.officeInside = on => document.body.classList.toggle('walking', on);
 window.officeTap = id => openBot(id, 'office');
 let tries = 0;
-const officeSays = (words, again) => { $('office-say').textContent = words; $('office-again').hidden = !again; };
+const officeSays = (words, again) => { $('office-say').textContent = words; $('office-again').hidden = !again; $('office-bar').hidden = !!again; drawMates(); };
+// the card that stands there until the picture is really ready
+function drawMates() { $('office-names').replaceChildren(...(data.bots.length ? data.bots.map(b => el('div', 'mate', face(b.state), el('div', '', el('strong', '', b.name), stateLine(b)))) : [el('p', 'mate', 'No bots yet')])); }
 function openOffice() {
   const o = officeWin(); if (o) { o.paused = false; return; }
   if (frame) return;
@@ -199,7 +214,7 @@ function openOffice() {
     if (!o.edges && navigator.serviceWorker) navigator.serviceWorker.addEventListener('controllerchange', () => { tries = 0; window.officeLost(); }, { once: true }); // an older saved office, right after an update: swap it once the new one is here
     o.sync(); officeEdges(); o.paused = $('office').hidden; $('office').classList.add('ready');
   };
-  $('office').append(f);
+  requestAnimationFrame(() => setTimeout(() => { if (f === frame) $('office').append(f); }, 30)); // the card is painted first, then the building starts
 }
 // The phone took the picture away (low memory), or it came out blank: start again by itself, twice at most, then ask
 window.officeLost = () => {
@@ -210,11 +225,10 @@ $('office-again').onclick = () => { tries = 1; openOffice(); };
 
 /* ---------------- settings ---------------- */
 const flip = (id, on) => $(id).setAttribute('aria-checked', on);
-$('sim').onclick = () => { store.set('bots.sim', !simOn()); flip('sim', simOn()); shareWithOffice(); };
 $('live').onclick = () => { Live.turn(!Live.on); drawSettings(); };
 $('live-new').onclick = () => { Live.renew(); drawSettings(); flash($('live-new'), 'Address changed'); };
-$('live-test').onclick = () => Live.test().then(() => flash($('live-test'), 'Sent'), () => flash($('live-test'), 'Could not send'));
-function flash(b, words) { const was = b.dataset.was || (b.dataset.was = b.textContent); b.textContent = words; $('say').textContent = words; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, 1800); }
+$('live-test').onclick = () => { flash($('live-test'), 'Checking', 12000); Live.test().then(() => flash($('live-test'), 'It works'), () => flash($('live-test'), 'No answer')); };
+function flash(b, words, ms = 1800) { const was = b.dataset.was || (b.dataset.was = b.textContent); b.textContent = words; $('say').textContent = words; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, ms); }
 function drawLive() {
   flip('live', Live.on); $('live-tools').hidden = !Live.on; const n = Live.bots().length;
   $('live-say').textContent = { off: 'Off', wait: 'Connecting', on: n ? `Connected, ${n} ${n === 1 ? 'bot' : 'bots'}` : 'Connected, no bots yet', lost: 'No connection, trying again' }[Live.state];
@@ -228,13 +242,12 @@ function setups() {
   const line = curl('{"bot":"Writer","state":"working","doing":"drafting a post"}').replace(' >/dev/null 2>&1 || true', '');
   return [
     ['Claude Code and its sub agents', 'Paste this into Claude Code on your computer. It adds the setup for you. Only names and states are sent, never your prompts or code. It needs a Mac or Linux', 'Please merge these hooks into ~/.claude/settings.json. Keep everything that is already there.\n\n' + hooks],
-    ['My own bots', 'Have your bot send this when it starts, and again with idle or asleep when it stops. Use the same name as in bots.json to update that bot', line],
-    ['Hark', 'If Hark can send a web request (often called a webhook), use this address and this message', `Address: ${at}\nMethod: POST\nMessage: {"bot":"Hark","state":"working","doing":"what it is doing"}`],
-    ['Other agents and AI assistants', 'Paste this into the instructions of any assistant that is able to send web requests', `When you start a task, send an HTTP POST to ${at} with the body {"bot":"YOUR NAME","state":"working","doing":"a few words about the task"}. When you finish, send the same with "state":"idle". Never put passwords, personal details or file contents in it.`],
+    ['Nubo', 'In Nubo, add an HTTP action with these settings, then put the last line in its instructions. Your Nubo plan must include actions', `Method: POST\nAddress: ${at}\nBody: {"bot":"Nubo","state":"working","doing":"a few words about the task"}\n\nInstruction: When you start a task, run this action. When you finish, run it again with "state":"idle". Never put passwords or personal details in it.`],
+    ['Any other bot', 'Have it send this when it starts, and again with idle or asleep when it stops. With a name from bots.json it updates that bot', line],
   ];
 }
 function drawSettings() {
-  flip('sim', simOn()); drawLive(); const open = [...$('connect').children].map(d => d.open);
+  drawLive(); const open = [...$('connect').children].map(d => d.open);
   $('connect').replaceChildren(...setups().map(([name, how, words], i) => {
     const s = el('summary', '', name, icon('chev', '8 14', 'M1 1l6 6-6 6')), d = el('details', '', s);
     if (Live.on) { const b = button('glass small', 'Copy', async () => flash(b, await copyText(words) ? 'Copied' : 'Could not copy')); d.append(el('div', 'how', el('p', '', how), el('pre', '', words), b)); }
@@ -290,10 +303,19 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { fi
 
 /* ---------------- start ---------------- */
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets :active work on iPhone
-route(); load(); tabBar.start(); viewSwitch.start(); drawSettings(); let before = '';
+if (/^#(office|settings)/.test(location.hash)) history.replaceState(null, '', '#fleet'); // the app always opens on a list; the office only loads when it is tapped
+for (const k of ['bots.sim', 'bots.view']) try { localStorage.removeItem(k); } catch (e) {}
+route(); { const copy = store.get('bots.copy'); if (copy && copy.raw) show(copy.raw); } load(); // what was here last time at once, then the newest
+Safe.restore(['bots.decisions', 'bots.live']).then(found => { if (found) { drawQueue(); Live.reread(); } });
+tabBar.start(); viewSwitch.start(); drawSettings(); let before = '';
 const liveNews = () => { drawLive(); merge(); const now = JSON.stringify(data.bots); if (now !== before) { before = now; redraw(); } }; // only redraw when a bot really changed
 Live.start(liveNews); setInterval(liveNews, 60000);
 setInterval(() => { if (!document.hidden) load(); }, 60000); // look for changes once a minute, and when the app is opened again
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 addEventListener('online', load); addEventListener('resize', trim);
-if ('serviceWorker' in navigator) navigator.serviceWorker.register('service-worker.js').catch(() => {});
+if ('serviceWorker' in navigator) {
+  const sw = navigator.serviceWorker, had = sw.controller; let fresh = false;
+  addEventListener('load', () => sw.register('service-worker.js').then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {}));
+  sw.addEventListener('controllerchange', () => { fresh = !!had; });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && fresh) location.reload(); }); // a new version slips in while the app is put away
+}

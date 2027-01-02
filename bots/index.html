@@ -28,7 +28,7 @@
 
 <main id="main">
 <!-- 1. Queue -->
-<section class="screen" id="queue" hidden>
+<section class="screen" id="queue">
   <header class="head">
     <div><h1>Queue</h1><p class="sub" id="queue-sub"></p></div>
     <button class="glass small" id="copy" type="button" disabled>Copy decisions</button>
@@ -53,16 +53,11 @@
 <section class="screen" id="settings" hidden>
   <header class="head"><h1>Settings</h1></header>
 
-  <h2>Office</h2>
-  <div class="group">
-    <div class="row"><div><strong id="sim-name">Simulated bots</strong><p>Fills the office up to 50 bots. They are marked as simulated, and they never show in Queue or Fleet</p></div><button class="toggle" id="sim" type="button" role="switch" aria-labelledby="sim-name"><i></i></button></div>
-  </div>
-
   <h2>Live bots</h2>
   <div class="group">
     <div class="row"><div><strong id="live-name">Live connection</strong><p id="live-say" aria-live="polite"></p></div><button class="toggle" id="live" type="button" role="switch" aria-labelledby="live-name"><i></i></button></div>
     <p class="fine">Your tools send a short status to a private address, and the bot appears in Fleet and in the office. The messages pass through ntfy.sh, a free outside service. Anyone who has the address can read them, so never send passwords or private text</p>
-    <div class="row" id="live-tools" hidden><button class="glass small" id="live-test" type="button">Send a test</button><button class="glass small" id="live-new" type="button">New address</button></div>
+    <div class="row" id="live-tools" hidden><button class="glass small" id="live-test" type="button">Check it</button><button class="glass small" id="live-new" type="button">New address</button></div>
   </div>
 
   <h2>Connect</h2>
@@ -75,7 +70,13 @@
 </main>
 
 <!-- The 3D office lives here; its page is loaded the first time it is opened -->
-<div id="office" hidden><div><p id="office-say">Opening the office</p><button class="glass small" id="office-again" type="button" hidden>Try again</button></div></div>
+<div id="office" hidden>
+  <div class="opening">
+    <h2 id="office-say">Opening the office</h2><div class="bar" id="office-bar"><i></i></div>
+    <div id="office-names"></div>
+    <button class="glass small" id="office-again" type="button" hidden>Try again</button>
+  </div>
+</div>
 
 <div class="edge" aria-hidden="true"></div>
 <div class="edge low" aria-hidden="true"></div>
@@ -91,7 +92,7 @@
 <nav class="lg" id="tabs" aria-label="Main">
   <div class="tcap">
     <div class="tbg"></div><div class="pill"></div>
-    <button class="stop" type="button" data-tab="queue">
+    <button class="stop on" type="button" data-tab="queue">
       <span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="mq"><path fill="#fff" d="M0 0h24v24H0z"/><path d="M4.1 6.9l1.5 1.5 2.7-3" fill="none" stroke="#000" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><circle cx="6" cy="6.9" r="4.4" fill="currentColor" mask="url(#mq)"/><circle cx="6" cy="17.3" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M13.7 6.9h7.8M13.7 17.3h7.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="tlb">Queue</span>
     </button>
     <button class="stop" type="button" data-tab="fleet">
