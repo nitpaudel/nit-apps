@@ -25,14 +25,14 @@
   .bot-label:hover, .bot-label.selected { background:rgba(40,44,58,.95); border-color:rgba(255,255,255,.5); }
   .bot-label:focus-visible { outline:2px solid #cfc0ff; outline-offset:2px; }
   .bot-label { border-color:var(--bot); } /* the bot's own colour; the dot is its state */
-  .bot-label i { width:8px; height:8px; border-radius:50%; background:var(--dot); box-shadow:0 0 7px var(--dot); }
+  .bot-label i { width:5px; height:5px; border-radius:50%; background:var(--dot); box-shadow:0 0 6px var(--dot); }
   #message { position:absolute; inset:0; display:grid; place-items:center; padding:24px; text-align:center; pointer-events:none; }
   #data-panel { flex:0 0 340px; overflow:auto; padding:20px; background:#0d121b; border-left:1px solid rgba(255,255,255,.08); }
   @media (max-width:760px) {
     body { flex-direction:column; }
     #data-panel { flex:0 0 42%; border-left:0; border-top:1px solid rgba(255,255,255,.08); }
     .bot-label { font-size:11px; padding:2px 7px 2px 6px; gap:5px; }
-    .bot-label i { width:7px; height:7px; }
+    .bot-label i { width:4px; height:4px; }
   }
   #data-panel[hidden] { display:none; }
   /* ---- panels over the picture. --t and --b are the phone's safe edges, handed over by the app ---- */
@@ -54,7 +54,7 @@
   .clear .gl:not(section[role=dialog]) { background:none; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 6px 22px rgba(0,0,0,.24); text-shadow:0 0 10px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.6); } .clear .gl svg { filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); } .clear #card-go { text-shadow:none; }
   .bot-label small { font-size:12px; color:#c8c8ce; } .bot-label:not(.near) small, .bot-label small:empty { display:none; }
   #card { position:absolute; left:50%; bottom:calc(var(--b) + 144px); width:min(calc(100% - 40px), 360px); display:flex; align-items:center; gap:12px; padding:14px 14px 14px 20px; border-radius:26px; opacity:0; visibility:hidden; transform:translate(-50%, 10px) scale(.97); transition:opacity .2s, transform .3s cubic-bezier(.22,.8,.24,1), visibility 0s .2s; } #card.on { opacity:1; visibility:visible; transform:translate(-50%, 0); transition-delay:0s; }
-  #card > div { flex:1; min-width:0; } #card strong { font-weight:600; } #card p { display:flex; align-items:center; gap:7px; font-size:15px; color:#d0d0d6; } #card-line:empty { display:none !important; } #card-dot { width:8px; height:8px; border-radius:50%; flex:none; } #card-dot[hidden], #card-go[hidden] { display:none !important; }
+  #card > div { flex:1; min-width:0; } #card strong { font-weight:600; } #card p { display:flex; align-items:center; gap:7px; font-size:15px; color:#d0d0d6; } #card-line:empty { display:none !important; } #card-dot { width:5px; height:5px; border-radius:50%; flex:none; } #card-dot[hidden], #card-go[hidden] { display:none !important; }
   #ui #card-go { height:44px; padding:0 18px; border-radius:22px; background:#f5f5f7; color:#0b0b0c; font-weight:600; font-size:15px; } #card.on #card-go { pointer-events:auto; }
   .inside #all, .inside #bar { display:none; } .inside #inside-top { display:flex; } .inside #card { bottom:calc(var(--b) + 132px); }
   #sheet { position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center; padding:0 12px calc(var(--b) + 74px); background:rgba(0,0,0,.35); opacity:0; visibility:hidden; transition:opacity .22s, visibility 0s .22s; } #sheet.on { opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s; }
@@ -62,7 +62,7 @@
   #sheet header { display:flex; align-items:center; justify-content:space-between; padding:16px 12px 8px 24px; } #sheet h2 { font-size:19px; font-weight:600; } #sheet-x { height:44px; padding:0 12px; }
   #rooms { overflow:auto; padding:0 12px 12px; overscroll-behavior:contain; } #rooms button { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; min-height:48px; padding:0 12px; border-radius:16px; text-align:left; } #rooms button:active { background:rgba(255,255,255,.12); } #rooms small { color:#bcbcc3; font-size:14px; text-align:right; }
   #curtain { position:absolute; inset:0; background:#05070b; opacity:0; transition:opacity .24s; } #curtain.on { opacity:1; pointer-events:auto; }
-  .bot-label.small { padding:0; gap:0; border:0; background:none; } .bot-label.small span { display:none; } .bot-label.small i { width:8px; height:8px; box-shadow:0 0 0 1.5px rgba(0,0,0,.55); }
+  .bot-label.small { padding:0; gap:0; border:0; background:none; } .bot-label.small span { display:none; } .bot-label.small i { width:5px; height:5px; box-shadow:0 0 0 1.5px rgba(0,0,0,.55); }
   @media (min-width:760px) { #all { top:44px; left:40px; } #inside-top { left:32px; right:32px; top:28px; } #pad { left:40px; } }
   @media (prefers-reduced-motion:reduce) { #ui * { transition-duration:.01s !important; } }
 </style>
@@ -6321,9 +6321,10 @@ function placeLabels() { // names for the nearest few, a coloured dot for everyo
   for (const b of bots) {
     const full = named.has(b) || b.label.classList.contains('selected'), on = b.on && (full || !me.on); if (b.shown !== on) { b.label.style.visibility = on ? '' : 'hidden'; b.shown = on; }
     if (b.full !== full) { b.label.classList.toggle('small', !full); b.full = full; } if (!on) continue;
-    const near = full && !me.on && b.d < 48 && b.state === 'working'; if (b.near !== near) { b.near = near; b.label.classList.toggle('near', near); b.lw = 0; } if (near && b.small.textContent !== (b.doing || '')) { b.small.textContent = b.doing || ''; b.lw = 0; }
+    const doing = b.doing ? (b.doing.length > 34 ? b.doing.slice(0, 33) + '…' : b.doing) : ''; // what it is doing, on its own label
+    const near = full && !me.on && !!doing; if (b.near !== near) { b.near = near; b.label.classList.toggle('near', near); b.lw = 0; } if (near && b.small.textContent !== doing) { b.small.textContent = doing; b.lw = 0; }
     if (full && !b.lw) { b.lw = b.label.offsetWidth; b.lh = b.label.offsetHeight; }
-    const w = full ? b.lw : 8, h = full ? b.lh : 8; if (!full) { b.label.style.transform = `translate3d(${(b.px - 4).toFixed(1)}px,${(b.py - 8).toFixed(1)}px,0)`; continue; }
+    const w = full ? b.lw : 8, h = full ? b.lh : 8; if (!full) { b.label.style.transform = `translate3d(${(b.px - 2.5).toFixed(1)}px,${(b.py - 5).toFixed(1)}px,0)`; continue; }
     list.push({ b, w, h, x: Math.max(8, Math.min(W - w - 8, b.px - w / 2)), y: b.py - h - 3 }); // the whole name stays on the screen
   }
   list.sort((a, b) => b.y - a.y); // lowest first; anything that would overlap moves up

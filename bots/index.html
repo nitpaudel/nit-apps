@@ -79,8 +79,8 @@ html { background: #000; } #start { position: fixed; z-index: 9; inset: 0; backg
   <h2>Live bots</h2>
   <div class="group">
     <div class="row"><div><strong id="live-name">Live connection</strong><p id="live-say" aria-live="polite"></p></div><button class="toggle" id="live" type="button" role="switch" aria-labelledby="live-name"><i></i></button></div>
-    <p class="fine">Your tools send a short status to a private address, and the bot appears in Fleet and in the office. It goes through ntfy.sh, a free outside service that allows 250 messages a day. Anyone who has the address can read them, so never send passwords or private text</p>
-    <div class="row" id="live-tools" hidden><button class="glass small" id="live-new" type="button">New address</button></div>
+    <p class="fine">Every bot sends its status to one fixed address, and it shows up in Fleet and in the office. It goes through ntfy.sh, a free outside service that allows 250 messages a day. The address is the same on every phone, so anyone who finds it can read what your bots send: never send passwords or private text</p>
+    <div class="row" id="live-tools"><div><strong>Address</strong><p class="addr" id="live-url"></p></div><button class="glass small" id="live-copy" type="button">Copy</button></div>
   </div>
 
   <h2>Connect</h2>

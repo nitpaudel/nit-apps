@@ -44,7 +44,7 @@ function tidy(raw) {
   const seen = new Set(), list = v => Array.isArray(v) ? v.filter(x => x && typeof x === 'object') : [];
   const bots = list(raw && raw.bots).map(b => {
     let id = text(b.id) || text(b.name); while (seen.has(id)) id += '-2'; seen.add(id);
-    return { id, name: text(b.name) || id, state: text(b.state).toLowerCase(), doing: text(b.doing), today: (Array.isArray(b.today) ? b.today : []).map(text).filter(Boolean) };
+    return { id, name: text(b.name) || id, state: text(b.state).toLowerCase(), doing: text(b.doing).slice(0, 120), today: (Array.isArray(b.today) ? b.today : []).map(text).filter(Boolean) };
   }).filter(b => b.id);
   const queue = list(raw && raw.queue).map(q => ({ id: text(q.id), bot: text(q.bot), ask: text(q.ask), detail: text(q.detail), at: text(q.at) })).filter(q => q.ask || q.detail);
   // newest first; when two times match or cannot be read, the one lower in the file is newer
@@ -82,7 +82,7 @@ function show(raw) {
 // Live bots join the ones in the file. One with the same name updates that bot instead of appearing twice
 function merge() {
   const live = Live.bots(), same = (a, b) => a.name.toLowerCase() === b.name.toLowerCase();
-  data = { queue: file.queue, bots: file.bots.map(b => { const l = live.find(x => same(x, b)); return l ? { ...b, state: l.state, doing: l.doing || b.doing, live: true } : b; }).concat(live.filter(l => !file.bots.some(b => same(l, b)))) };
+  data = { queue: [...Live.queue().map(q => ({ ...q, live: true })), ...file.queue], bots: file.bots.map(b => { const l = live.find(x => same(x, b)); return l ? { ...b, state: l.state, doing: l.doing || b.doing, live: true } : b; }).concat(live.filter(l => !file.bots.some(b => same(l, b)))) };
 }
 function redraw() { drawFleet(); drawMates(); shareWithOffice(); route(); }
 const stamp = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -94,7 +94,20 @@ const decisions = () => store.get('bots.decisions') || {}, answerTo = q => decis
 function decide(q, verdict) {
   const all = decisions(); if (verdict) all[keyOf(q)] = { ...q, verdict, on: Date.now() }; else delete all[keyOf(q)];
   Safe.set('bots.decisions', all); countQueue();
+  if (verdict) tell(q, verdict);
   $('say').textContent = verdict ? `${q.ask} ${verdict}` : 'Decision undone';
+}
+// The bot that asked hears the answer on the same address it asked on, so it can carry on by itself.
+// Only the bot's name, the decision and the question go back, nothing else: anyone with the address can read it.
+// ntfy.sh refuses anything a web page sends with an Origin header, so the answer goes out as a plain picture request,
+// which carries no Origin. It is a real publish: the topic gets {"bot":"Writer","decision":"approved","ask":"..."}.
+function tell(q, verdict) {
+  if (!q.live || !q.ask) return;
+  try {
+    const words = JSON.stringify({ bot: q.bot, decision: verdict, ask: q.ask }), img = new Image();
+    img.onload = img.onerror = () => setTimeout(() => img.remove(), 1000);
+    img.alt = ''; img.src = Live.url() + '/publish?message=' + encodeURIComponent(words);
+  } catch (e) {}
 }
 // Every decision ever made, oldest first, one per line
 const plainList = () => Object.values(decisions()).sort((a, b) => a.on - b.on)
@@ -279,11 +292,11 @@ $('office-again').onclick = () => { tries = 1; openOffice(); };
 /* ---------------- settings ---------------- */
 const flip = (id, on) => $(id).setAttribute('aria-checked', on);
 $('live').onclick = () => { Live.turn(!Live.on); drawSettings(); };
-$('live-new').onclick = () => { Live.renew(); drawSettings(); flash($('live-new'), 'Address changed'); };
+$('live-copy').onclick = async () => flash($('live-copy'), await copyText(Live.url()) ? 'Copied' : 'Could not copy');
 $('gear').onclick = () => go('settings'); $('settings-back').onclick = () => go('history');
 function flash(b, words) { const was = b.dataset.was || (b.dataset.was = b.textContent); b.textContent = words; $('say').textContent = words; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, 1800); }
 function drawLive() {
-  flip('live', Live.on); $('live-tools').hidden = !Live.on; const last = Live.last;
+  flip('live', Live.on); $('live-url').textContent = Live.url(); const last = Live.last;
   $('live-say').textContent = { off: 'Off', wait: 'Connecting', on: last ? `Connected. Last message: ${last.name}, ${stamp(last.at)}` : 'Connected, waiting for the first message', lost: 'No connection, trying again' }[Live.state];
 }
 // What to paste where. Each text already holds the private address
@@ -303,8 +316,8 @@ function drawSettings() {
   drawLive(); const open = [...$('connect').children].map(d => d.open);
   $('connect').replaceChildren(...setups().map(([name, how, words], i) => {
     const s = el('summary', '', name, icon('chev', '8 14', 'M1 1l6 6-6 6')), d = el('details', '', s);
-    if (Live.on) { const b = button('glass small', 'Copy', async () => flash(b, await copyText(words) ? 'Copied' : 'Could not copy')); d.append(el('div', 'how', el('p', '', how), el('pre', '', words), b)); }
-    else d.append(el('div', 'how', el('p', '', 'Switch on Live connection first. That makes your private address')));
+    const b = button('glass small', 'Copy', async () => flash(b, await copyText(words) ? 'Copied' : 'Could not copy'));
+    d.append(el('div', 'how', el('p', '', how), el('pre', '', words), b));
     d.open = !!open[i]; return d;
   }));
 }
@@ -366,7 +379,7 @@ route(); const copy = store.get('bots.copy'); if (copy && copy.raw) show(copy.ra
 Promise.resolve(copy && copy.raw ? 0 : first).catch(() => {}).then(() => setTimeout(() => { const s = $('start'); s.classList.add('done'); setTimeout(() => s.remove(), 300); }, Math.max(0, 600 - performance.now())));
 Safe.restore(['bots.decisions', 'bots.live']).then(found => { if (found) { drawQueue(); Live.reread(); } });
 tabBar.start(); viewSwitch.start(); drawSettings(); let before = '';
-const liveNews = () => { drawLive(); merge(); const now = JSON.stringify(data.bots); if (now !== before) { before = now; redraw(); } }; // only redraw when a bot really changed
+const liveNews = () => { drawLive(); merge(); const now = JSON.stringify([data.bots, data.queue]); if (now !== before) { before = now; drawQueue(); redraw(); } }; // only redraw when a bot or a question really changed
 Live.start(liveNews); setInterval(liveNews, 60000);
 setInterval(() => { if (!document.hidden) load(); }, 60000); // look for changes once a minute, and when the app is opened again
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
