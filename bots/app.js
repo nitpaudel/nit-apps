@@ -1,4 +1,4 @@
-// Bots: shows what is in bots.json, plus bots that really report in (live.js). The made-up ones come from demo.js and can be switched off.
+// Bots: shows what is in bots.json, plus bots that really report in (live.js). Nothing here makes up bots.
 'use strict';
 const $ = id => document.getElementById(id), main = $('main');
 const store = { // localStorage that never throws (private mode, full storage)
@@ -82,8 +82,7 @@ function show(raw) {
 // Live bots join the ones in the file. One with the same name updates that bot instead of appearing twice
 function merge() {
   const live = Live.bots(), same = (a, b) => a.name.toLowerCase() === b.name.toLowerCase();
-  data = { queue: file.queue.concat(Demo.queue), bots: file.bots.map(b => { const l = live.find(x => same(x, b)); return l ? { ...b, state: l.state, doing: l.doing || b.doing, live: true } : b; }).concat(live.filter(l => !file.bots.some(b => same(l, b)))) };
-  data.bots = data.bots.concat(Demo.bots.filter(d => !data.bots.some(b => same(d, b))));
+  data = { queue: file.queue, bots: file.bots.map(b => { const l = live.find(x => same(x, b)); return l ? { ...b, state: l.state, doing: l.doing || b.doing, live: true } : b; }).concat(live.filter(l => !file.bots.some(b => same(l, b)))) };
 }
 function redraw() { drawFleet(); drawMates(); shareWithOffice(); route(); }
 const stamp = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -91,10 +90,10 @@ const stamp = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 
 /* ---------------- decisions ---------------- */
 // A decision belongs to the exact question, so using "q1" again for something new asks again.
 const keyOf = q => JSON.stringify([q.id, q.bot, q.ask, q.detail]);
-const decisions = demo => store.get(demo ? 'bots.demoDecisions' : 'bots.decisions') || {}, answerTo = q => decisions(q.demo)[keyOf(q)]; // answers to made-up questions are kept apart
+const decisions = () => store.get('bots.decisions') || {}, answerTo = q => decisions()[keyOf(q)];
 function decide(q, verdict) {
-  const all = decisions(q.demo); if (verdict) all[keyOf(q)] = { ...q, verdict, on: Date.now() }; else delete all[keyOf(q)];
-  if (q.demo) store.set('bots.demoDecisions', all); else Safe.set('bots.decisions', all); countQueue();
+  const all = decisions(); if (verdict) all[keyOf(q)] = { ...q, verdict, on: Date.now() }; else delete all[keyOf(q)];
+  Safe.set('bots.decisions', all); countQueue();
   $('say').textContent = verdict ? `${q.ask} ${verdict}` : 'Decision undone';
 }
 // Every decision ever made, oldest first, one per line
@@ -213,7 +212,7 @@ function drawFleet() {
   if (none) list.append(noBots());
   for (const b of data.bots) {
     const c = button('bot', face(b.state), () => openBot(b.id));
-    c.append(el('div', '', el('strong', '', b.name), stateLine(b), b.doing ? el('p', '', b.doing) : null), icon('chev', '8 14', 'M1 1l6 6-6 6')); c.dataset.bot = b.id; list.append(c);
+    c.append(el('div', '', el('strong', '', b.name), stateLine(b), b.doing ? el('p', '', b.doing) : null), icon('chev', '8 14', 'M1 1l6 6-6 6')); list.append(c);
   }
   $('fleet-sub').textContent = Object.keys(STATES).map(s => [data.bots.filter(b => b.state === s).length, s]).filter(c => c[0]).map(c => c.join(' ')).join(', ');
 }
@@ -279,8 +278,6 @@ $('office-again').onclick = () => { tries = 1; openOffice(); };
 
 /* ---------------- settings ---------------- */
 const flip = (id, on) => $(id).setAttribute('aria-checked', on);
-$('demo').onclick = () => { Demo.turn(!Demo.on); openPiles.clear(); merge(); drawQueue(); redraw(); drawSettings(); };
-setInterval(() => { if (!Demo.on || document.hidden) return; const b = Demo.step(), p = document.querySelector(`[data-bot="${b.id}"] p`); if (p) p.textContent = b.doing; shareWithOffice(); }, 4000); // the made-up bots go on to their next job
 $('live').onclick = () => { Live.turn(!Live.on); drawSettings(); };
 $('live-new').onclick = () => { Live.renew(); drawSettings(); flash($('live-new'), 'Address changed'); };
 $('gear').onclick = () => go('settings'); $('settings-back').onclick = () => go('history');
@@ -303,7 +300,7 @@ function setups() {
   ];
 }
 function drawSettings() {
-  drawLive(); flip('demo', Demo.on); const open = [...$('connect').children].map(d => d.open);
+  drawLive(); const open = [...$('connect').children].map(d => d.open);
   $('connect').replaceChildren(...setups().map(([name, how, words], i) => {
     const s = el('summary', '', name, icon('chev', '8 14', 'M1 1l6 6-6 6')), d = el('details', '', s);
     if (Live.on) { const b = button('glass small', 'Copy', async () => flash(b, await copyText(words) ? 'Copied' : 'Could not copy')); d.append(el('div', 'how', el('p', '', how), el('pre', '', words), b)); }
@@ -363,7 +360,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { fi
 /* ---------------- start ---------------- */
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets :active work on iPhone
 if (/^#(office|settings)/.test(location.hash)) history.replaceState(null, '', '#fleet'); // the app always opens on a list; the office only loads when it is tapped
-for (const k of ['bots.sim', 'bots.view', 'bots.last']) try { localStorage.removeItem(k); } catch (e) {}
+for (const k of ['bots.sim', 'bots.view', 'bots.last', 'bots.demo', 'bots.demoDecisions']) try { localStorage.removeItem(k); } catch (e) {}
 route(); const copy = store.get('bots.copy'); if (copy && copy.raw) show(copy.raw); const first = load(); // what was here last time at once, then the newest
 // The loading wheel goes as soon as there is something to see, but turns for a short moment so it never just flickers
 Promise.resolve(copy && copy.raw ? 0 : first).catch(() => {}).then(() => setTimeout(() => { const s = $('start'); s.classList.add('done'); setTimeout(() => s.remove(), 300); }, Math.max(0, 600 - performance.now())));
