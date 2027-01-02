@@ -1,4 +1,9 @@
 {
-  "bots": [],
+  "bots": [
+    { "id": "writer", "name": "Writer", "state": "asleep", "doing": "", "today": [] },
+    { "id": "scout", "name": "Scout", "state": "asleep", "doing": "", "today": [] },
+    { "id": "researcher", "name": "Researcher", "state": "asleep", "doing": "", "today": [] },
+    { "id": "linkedin", "name": "LinkedIn", "state": "asleep", "doing": "", "today": [] }
+  ],
   "queue": []
 }

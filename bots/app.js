@@ -79,10 +79,18 @@ function show(raw) {
   const key = JSON.stringify(raw); if (key === shown) return; // nothing new, leave the screen alone
   shown = key; file = tidy(raw); merge(); drawQueue(); redraw();
 }
-// Live bots join the ones in the file. One with the same name updates that bot instead of appearing twice
 function merge() {
-  const live = Live.bots(), same = (a, b) => a.name.toLowerCase() === b.name.toLowerCase();
-  data = { queue: [...Live.queue().map(q => ({ ...q, live: true })), ...file.queue], bots: file.bots.map(b => { const l = live.find(x => same(x, b)); return l ? { ...b, state: l.state, doing: l.doing || b.doing, live: true } : b; }).concat(live.filter(l => !file.bots.some(b => same(l, b)))) };
+  const byName = new Map(), keyOf = b => b.name.trim().toLowerCase();
+  for (const b of file.bots) {
+    const key = keyOf(b), old = byName.get(key);
+    byName.set(key, old ? { ...old, ...b, today: [...new Set([...old.today, ...b.today])] } : b);
+  }
+  for (const l of Live.bots()) {
+    if (Live.ignoredName(l.name)) continue;
+    const key = keyOf(l), b = byName.get(key);
+    byName.set(key, b ? { ...b, state: l.state, doing: l.doing || b.doing, live: true } : l);
+  }
+  data = { queue: [...Live.queue().filter(q => !Live.ignoredName(q.bot)).map(q => ({ ...q, live: true })), ...file.queue], bots: [...byName.values()] };
 }
 function redraw() { drawFleet(); drawMates(); shareWithOffice(); route(); }
 const stamp = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -370,7 +378,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { fi
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets :active work on iPhone
 if (/^#(office|settings)/.test(location.hash)) history.replaceState(null, '', '#fleet'); // the app always opens on a list; the office only loads when it is tapped
 for (const k of ['bots.sim', 'bots.view', 'bots.last', 'bots.demo', 'bots.demoDecisions']) try { localStorage.removeItem(k); } catch (e) {}
-route(); const copy = store.get('bots.copy'); if (copy && copy.raw) show(copy.raw); const first = load(); // what was here last time at once, then the newest
+merge(); drawQueue(); redraw(); const copy = store.get('bots.copy'); if (copy && copy.raw) show(copy.raw); const first = load(); // hydrate local live state immediately, then use the newest file
 // The loading wheel goes as soon as there is something to see, but turns for a short moment so it never just flickers
 Promise.resolve(copy && copy.raw ? 0 : first).catch(() => {}).then(() => setTimeout(() => { const s = $('start'); s.classList.add('done'); setTimeout(() => s.remove(), 300); }, Math.max(0, 600 - performance.now())));
 Safe.restore(['bots.decisions', 'bots.live']).then(found => { if (found) { drawQueue(); Live.reread(); } });

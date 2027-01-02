@@ -13,28 +13,61 @@ const Live = (() => {
   const HALF = 30 * 60e3, MANY = 40, ASKS = 200, cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
   const TYPES = ['working', 'idle', 'asleep'];
   let set = read('bots.live') || { on: true }, seen = read('bots.liveSeen') || {}, asks = read('bots.liveQueue') || [], source = null, state = 'off', changed = () => {};
+  if (!seen || typeof seen !== 'object' || Array.isArray(seen)) seen = {};
+  const keyOf = name => 'name:' + name.trim().toLowerCase();
+  const ignoredNames = new Set(['cors probe', 'direct probe', 'nubo test', 'claude - relay-check', 'claude - claude', 'claude - general-purpose', 'chris - relay']); // exact development probes only; unknown names stay eligible
+  const ignoredIds = new Set(['nubo-test', 'claude-verify01', 'claude-s-1', 'claude-a7f3c2', 'agent-01MBATTD40W9C5JTXT0CXV2W4A']);
+  const ignored = (name, ids = []) => ignoredNames.has(String(name || '').trim().toLowerCase()) || ids.some(id => ignoredIds.has(String(id)));
+  if (!Array.isArray(asks)) asks = [];
+  asks = asks.filter(q => q && typeof q === 'object' && !ignored(q.bot, [q.id]));
+  save('bots.liveQueue', asks);
+  function normalizeSeen() {
+    const next = {};
+    for (const [key, b] of Object.entries(seen)) {
+      if (!b || typeof b !== 'object') continue;
+      const name = cut(b.name, 40); if (!name) continue;
+      const k = keyOf(name), old = next[k];
+      const hints = [...(old && Array.isArray(old.ids) ? old.ids : []), ...(Array.isArray(b.ids) ? b.ids.map(x => cut(x, 60)) : [])];
+      const legacy = key.startsWith('live-') ? key.slice(5) : '';
+      if (legacy && legacy.toLowerCase() !== name.toLowerCase()) hints.push(legacy);
+      const ids = [...new Set(hints.filter(Boolean))];
+      if (ignored(name, ids)) continue;
+      if (!old || (+b.at || 0) >= (+old.at || 0)) next[k] = { ...old, ...b, name, ids };
+      else old.ids = ids;
+    }
+    seen = next; save('bots.liveSeen', seen);
+  }
+  normalizeSeen();
   const url = () => 'https://ntfy.sh/' + TOPIC;
   const clock = at => { const d = new Date(at); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 
   function take(raw) { // one message from outside: trusted for nothing, so everything is checked and cut to size
     let m, b; try { m = JSON.parse(raw); b = JSON.parse(m.message); } catch (e) { return; }
-    if (!b || typeof b !== 'object' || !cut(b.bot, 40)) return;
+    const name = cut(b && b.bot, 40), idHint = cut(b && b.id, 60);
+    if (!b || typeof b !== 'object' || (!name && !(b.gone === true && idHint))) return;
+    if (ignored(name, idHint ? [idHint] : [])) return;
     if (b.decision) return; // the app's own answer coming back down the line is never a status
-    const name = cut(b.bot, 40), at = Math.min(Date.now(), (+m.time || 0) * 1000), id = 'live-' + cut(b.id || b.bot, 60);
+    const at = Math.min(Date.now(), (+m.time || 0) * 1000), nameKey = name ? keyOf(name) : '';
     if (b.clear === true) { // a bot taking a question back: {"bot":"Writer","clear":true}
       const left = asks.filter(x => x.bot.toLowerCase() !== name.toLowerCase());
       if (left.length !== asks.length) { asks = left; keep('bots.liveQueue', asks); changed(); }
       return;
     }
-    if (cut(b.ask, 200)) asked({ id, bot: name, ask: cut(b.ask, 200), detail: cut(b.detail, 4000), at: clock(at) });
-    const old = seen[id]; if (old && old.at > at) return; // an older message than the one already known
-    if (b.gone === true) delete seen[id];
-    else {
-      if (!old && Object.keys(seen).length >= MANY) return; // the room is full: drop the newest stranger, never an old bot
+    if (cut(b.ask, 200) && name) asked({ id: nameKey, bot: name, ask: cut(b.ask, 200), detail: cut(b.detail, 4000), at: clock(at) });
+    const matches = Object.entries(seen).filter(([key, old]) => (nameKey && key === nameKey) || (idHint && Array.isArray(old.ids) && old.ids.includes(idHint)));
+    const old = matches.reduce((best, [, entry]) => !best || (+entry.at || 0) > (+best.at || 0) ? entry : best, null);
+    if (old && old.at > at) return; // an older message than the one already known
+    if (b.gone === true) {
+      for (const [key] of matches) delete seen[key];
+    } else {
+      if (!name) return;
+      if (!matches.length && Object.keys(seen).length >= MANY) return; // the room is full: drop the newest stranger, never an old bot
+      for (const [key] of matches) if (key !== nameKey) delete seen[key];
+      const ids = [...new Set([...matches.flatMap(([, entry]) => Array.isArray(entry.ids) ? entry.ids : []), ...(idHint ? [idHint] : [])])];
       const s = cut(b.state, 12).toLowerCase();
-      seen[id] = { name, state: s === 'waiting' ? 'idle' : TYPES.includes(s) ? s : 'working', doing: b.doing == null ? (old ? old.doing : '') : cut(b.doing, 120), at };
+      seen[nameKey] = { name, ids, state: s === 'waiting' ? 'idle' : TYPES.includes(s) ? s : 'working', doing: b.doing == null ? (old ? old.doing : '') : cut(b.doing, 120), at };
     }
-    save('bots.liveSeen', seen); changed();
+    keep('bots.liveSeen', seen); changed();
   }
   function asked(q) { // the same question asked twice is still one question, so a reconnect never piles up copies
     if (asks.some(x => x.id === q.id && x.ask === q.ask && x.detail === q.detail)) return;
@@ -42,17 +75,35 @@ const Live = (() => {
   }
   function open() {
     close(); if (!set.on) return say('off'); say('wait');
-    try { source = new EventSource(url() + '/sse?since=12h'); } catch (e) { return say('lost'); }
-    source.onopen = () => say('on'); source.onmessage = e => take(e.data);
-    source.onerror = () => { say('lost'); if (source && source.readyState === 2) { source = null; setTimeout(() => { if (set.on && !source && !document.hidden) open(); }, 15000); } }; // it tries again by itself
+    const connect = (since, fallback) => {
+      let stream; try { stream = new EventSource(url() + '/sse?since=' + since); } catch (e) {
+        if (fallback) return connect('all', false);
+        say('lost'); setTimeout(() => { if (set.on && !source && !document.hidden) open(); }, 15000); return;
+      }
+      source = stream; let received = false;
+      stream.onopen = () => say('on');
+      stream.onmessage = e => { if (source !== stream) return; received = true; take(e.data); };
+      stream.onerror = () => {
+        say('lost');
+        if (source === stream && stream.readyState === 2) {
+          if (fallback && !received && !Object.keys(seen).length && !asks.length && set.on) { stream.close(); source = null; return connect('all', false); }
+          source = null; setTimeout(() => { if (set.on && !source && !document.hidden) open(); }, 15000);
+        }
+      }; // retry a failed replay, then try again if the feed itself is down
+      if (fallback) setTimeout(() => {
+        if (source === stream && !received && !Object.keys(seen).length && !asks.length && set.on) { stream.close(); source = null; connect('all', false); }
+      }, 3000);
+    };
+    connect('12h', true);
   }
   const close = () => { if (source) source.close(); source = null; };
   const say = s => { state = s; changed(); };
   return {
     get on() { return set.on; }, get state() { return state; }, url, topic: TOPIC,
     // Quiet for half an hour: shown asleep, and it stays on screen. Only {"gone": true} takes a bot away.
-    bots() { if (!set.on) return []; const now = Date.now(); return Object.entries(seen).map(([id, b]) => ({ id, name: b.name, state: now - b.at > HALF ? 'asleep' : b.state, doing: now - b.at > HALF ? '' : b.doing, today: [], live: true })); },
+    bots() { if (!set.on) return []; const now = Date.now(); return Object.entries(seen).filter(([, b]) => !ignored(b.name, b.ids)).map(([id, b]) => ({ id, name: b.name, state: now - b.at > HALF ? 'asleep' : b.state, doing: now - b.at > HALF ? '' : b.doing, today: [], live: true })); },
     queue() { return asks; }, // questions that came in over the feed, answered like the ones in bots.json
+    ignoredName(name) { return ignoredNames.has(String(name || '').trim().toLowerCase()); },
     start(fn) { changed = fn; open(); document.addEventListener('visibilitychange', () => { if (!document.hidden && set.on && (!source || source.readyState === 2)) open(); }); addEventListener('online', open); },
     turn(on) { set = { on }; keep('bots.live', set); open(); },
     reread() { const was = set.on; set = { on: read('bots.live') ? !!read('bots.live').on : was }; open(); },
