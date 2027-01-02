@@ -35,14 +35,14 @@ const Live = (() => {
     const next = {};
     for (const [key, b] of Object.entries(seen)) {
       if (!b || typeof b !== 'object') continue;
-      const name = cut(b.name, 40), raw = cut(b.raw, 40) || name; if (!name) continue;
+      const raw = cut(b.raw, 40) || cut(b.name, 40), name = bare(raw); if (!name) continue; // an entry saved before the nubo: word existed is read again the same way
       const k = keyOf(raw), old = next[k];
       const hints = [...(old && Array.isArray(old.ids) ? old.ids : []), ...(Array.isArray(b.ids) ? b.ids.map(x => cut(x, 60)) : [])];
       const legacy = key.startsWith('live-') ? key.slice(5) : '';
       if (legacy && legacy.toLowerCase() !== name.toLowerCase()) hints.push(legacy);
       const ids = [...new Set(hints.filter(Boolean))];
       if (ignored(name, ids)) continue;
-      if (!old || (+b.at || 0) >= (+old.at || 0)) next[k] = { ...old, ...b, name, raw, ids };
+      if (!old || (+b.at || 0) >= (+old.at || 0)) next[k] = { ...old, ...b, name, raw, source: fromName(raw), ids };
       else old.ids = ids;
     }
     seen = next; save('bots.liveSeen', seen);
