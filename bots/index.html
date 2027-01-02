@@ -15,9 +15,29 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<link rel="stylesheet" href="style.css">
+<!-- The picture iPhone shows while it starts the app: the loading wheel on black, one for each screen size -->
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/start/750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/start/1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/start/1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/start/1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/start/1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/start/1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/start/1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" href="icons/start/828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/start/1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/start/1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/start/1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="icons/start/1320x2868.png">
+<style>
+/* the loading wheel stands here, and not in style.css, so it is on the screen before anything else has loaded */
+html { background: #000; } #start { position: fixed; z-index: 9; inset: 0; background: #000; transition: opacity .25s; animation: start-off 0s 8s forwards; } #start.done { opacity: 0; pointer-events: none; }
+#start div { position: absolute; left: 50%; top: 50%; width: 40px; height: 40px; margin: -20px; } #start i { position: absolute; inset: 0; animation: spoke .8s linear infinite; } #start i::before { content: ""; position: absolute; left: 18px; top: 2px; width: 4px; height: 11px; border-radius: 2px; background: #ebebeb; }
+@keyframes spoke { from { opacity: 1; } to { opacity: .2; } } @keyframes start-off { to { visibility: hidden; } }
+</style>
 </head>
 <body>
+<div id="start" role="status" aria-label="Loading"><div><i style="transform:rotate(0deg);animation-delay:-0.8s"></i><i style="transform:rotate(45deg);animation-delay:-0.7s"></i><i style="transform:rotate(90deg);animation-delay:-0.6s"></i><i style="transform:rotate(135deg);animation-delay:-0.5s"></i><i style="transform:rotate(180deg);animation-delay:-0.4s"></i><i style="transform:rotate(225deg);animation-delay:-0.3s"></i><i style="transform:rotate(270deg);animation-delay:-0.2s"></i><i style="transform:rotate(315deg);animation-delay:-0.1s"></i></div></div>
+<link rel="stylesheet" href="style.css">
 
 <!-- Shared paint for the little glass bot faces -->
 <svg width="0" height="0" class="defs" aria-hidden="true"><defs>

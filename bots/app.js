@@ -310,7 +310,9 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) { fi
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets :active work on iPhone
 if (/^#(office|settings)/.test(location.hash)) history.replaceState(null, '', '#fleet'); // the app always opens on a list; the office only loads when it is tapped
 for (const k of ['bots.sim', 'bots.view']) try { localStorage.removeItem(k); } catch (e) {}
-route(); { const copy = store.get('bots.copy'); if (copy && copy.raw) show(copy.raw); } load(); // what was here last time at once, then the newest
+route(); const copy = store.get('bots.copy'); if (copy && copy.raw) show(copy.raw); const first = load(); // what was here last time at once, then the newest
+// The loading wheel goes as soon as there is something to see, but turns for a short moment so it never just flickers
+Promise.resolve(copy && copy.raw ? 0 : first).catch(() => {}).then(() => setTimeout(() => { const s = $('start'); s.classList.add('done'); setTimeout(() => s.remove(), 300); }, Math.max(0, 600 - performance.now())));
 Safe.restore(['bots.decisions', 'bots.live']).then(found => { if (found) { drawQueue(); Live.reread(); } });
 tabBar.start(); viewSwitch.start(); drawSettings(); let before = '';
 const liveNews = () => { drawLive(); merge(); const now = JSON.stringify(data.bots); if (now !== before) { before = now; redraw(); } }; // only redraw when a bot really changed
