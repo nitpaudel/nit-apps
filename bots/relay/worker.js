@@ -6,8 +6,12 @@
 //      and GET /state hands the picture back, so a phone that missed the feed still opens on the truth.
 //   3. tries to republish an answer to the feed as well, best effort (ntfy rate-limits Cloudflare's shared
 //      addresses, so this often comes back 429 and the KV answer is the one that counts).
-// No secrets, free plan. One KV namespace (ANSWERS): answers under "answer:<bot>", bot states under
-// "state:bot:<bot>", waiting questions under "state:q:<bot>:<ask>".
+// No secrets, free plan. One KV namespace (ANSWERS):
+//   answer:<bot>            the bot's latest answer
+//   state:bot:<bot>         one bot's last state        (one key each, so a burst of bots never fights over a key)
+//   state:q:<bot>:<ask>     one question still waiting
+//   state:picture           the same picture in one key, which is what GET /state reads first (a KV list can lag a
+//                           minute behind a write; the single key does not)
 const FEED = 'https://ntfy.sh/bots-nit-7f3a91c4';
 const APP = 'https://nitpaudel.github.io';
 const LIMIT = 12;            // answers allowed per address per minute
@@ -16,6 +20,7 @@ const WINDOW = 60e3;
 const KEEP = 7 * 24 * 3600;  // an answer is kept a week
 const HOLD = 30 * 24 * 3600; // a bot's last state, and a question still waiting, are kept a month
 const MANY = 200;            // the most bots, and the most questions, the picture will hold
+const PIC = 'state:picture';
 const hits = new Map();      // this Worker instance only: a light guard on the feed budget
 
 const cors = {
@@ -38,33 +43,31 @@ const askPrefix = name => 'state:q:' + cut(name, 40).toLowerCase() + ':';
 const askKey = (name, ask) => askPrefix(name) + cut(ask, 200);
 const iso = v => { const t = new Date(v || 0).getTime(); return t > 0 ? new Date(t).toISOString() : ''; };
 
-// Everything the server knows, newest question first
-async function picture(env) {
-  const [bots, asks] = await Promise.all([
-    env.ANSWERS.list({ prefix: 'state:bot:', limit: 1000 }),
-    env.ANSWERS.list({ prefix: 'state:q:', limit: 1000 }),
-  ]);
-  const keys = [...bots.keys.map(k => k.name), ...asks.keys.map(k => k.name)];
-  const vals = await Promise.all(keys.map(k => env.ANSWERS.get(k)));
-  const out = { bots: [], queue: [] };
-  for (const v of vals) {
-    if (!v) continue;
-    let o; try { o = JSON.parse(v); } catch (e) { continue; }
-    if (!o || typeof o !== 'object') continue;
-    if (o.ask) out.queue.push(o); else if (o.name) out.bots.push(o);
+// The picture in one key: what GET /state answers from. Read and written whole, so it never lags like a KV list can.
+async function loadPic(env) {
+  try {
+    const v = await env.ANSWERS.get(PIC);
+    const p = v ? JSON.parse(v) : null;
+    if (p && typeof p === 'object') return { bots: p.bots && typeof p.bots === 'object' ? p.bots : {}, queue: p.queue && typeof p.queue === 'object' ? p.queue : {} };
+  } catch (e) {}
+  return { bots: {}, queue: {} };
+}
+async function savePic(env, pic) {
+  // KV takes one write a second on a key: a burst of bots can be refused once, so try twice
+  for (let i = 0; i < 2; i++) {
+    try { await env.ANSWERS.put(PIC, JSON.stringify(pic)); return true; }
+    catch (e) { if (i === 0) await new Promise(r => setTimeout(r, 1100)); }
   }
-  out.queue.sort((a, b) => (+new Date(b.at || 0)) - (+new Date(a.at || 0)));
-  out.bots.sort((a, b) => String(a.name).localeCompare(String(b.name)));
-  return { ok: true, at: new Date().toISOString(), bots: out.bots.slice(0, MANY), queue: out.queue.slice(0, MANY) };
+  return false;
 }
 
-// Writes a list of {key, value} into KV, one key at a time; a key KV refuses (it takes one write a second) is reported
-async function write(env, list) {
-  let kept = 0, missed = 0;
-  for (const { key, value } of list) {
-    try { await env.ANSWERS.put(key, value, { expirationTtl: HOLD }); kept++; } catch (e) { missed++; }
-  }
-  return { kept, missed };
+// Everything the server knows, newest question first. One key, so it is what was last written and never a list
+// that lags behind a write.
+async function picture(env) {
+  const pic = await loadPic(env);
+  const bots = Object.values(pic.bots).filter(b => b && b.name).slice(0, MANY).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  const queue = Object.values(pic.queue).filter(q => q && q.ask).slice(0, MANY).sort((a, b) => (+new Date(b.at || 0)) - (+new Date(a.at || 0)));
+  return { ok: true, at: new Date().toISOString(), bots, queue };
 }
 
 // One message from a bot, the same shape it puts on the feed
@@ -72,22 +75,34 @@ async function take(env, body, at) {
   const name = cut(body.bot, 40);
   if (!name) return null;
   const ask = cut(body.ask, 200);
-  const list = [];
+  const pic = await loadPic(env);
   if (body.clear === true) { // the bot takes its question back
-    const held = await env.ANSWERS.list({ prefix: askPrefix(name) });
-    for (const k of held.keys) await env.ANSWERS.delete(k.name);
-    return { cleared: held.keys.length };
+    let cleared = 0;
+    try {
+      const held = await env.ANSWERS.list({ prefix: askPrefix(name) });
+      for (const k of held.keys) { await env.ANSWERS.delete(k.name); delete pic.queue[k.name]; cleared++; }
+    } catch (e) {}
+    for (const k of Object.keys(pic.queue)) if (k.startsWith(askPrefix(name))) { delete pic.queue[k]; cleared++; }
+    await savePic(env, pic);
+    return { cleared };
   }
+  const wrote = { kept: 0, missed: 0 };
+  const put = async (key, value) => {
+    try { await env.ANSWERS.put(key, value, { expirationTtl: HOLD }); wrote.kept++; } catch (e) { wrote.missed++; }
+  };
   if (ask) {
     const item = { id: name.toLowerCase(), bot: name, ask, detail: cut(body.detail, 4000), at };
-    list.push({ key: askKey(name, ask), value: JSON.stringify(item) });
+    pic.queue[askKey(name, ask)] = item;
+    await put(askKey(name, ask), JSON.stringify(item));
   }
   if (ask || body.state != null || body.doing != null) {
     const rec = { name, state: stateOf(body.state == null ? (ask ? 'waiting' : 'working') : body.state), doing: cut(body.doing, 120), at };
-    list.push({ key: botKey(name), value: JSON.stringify(rec) });
+    pic.bots[name.toLowerCase()] = rec;
+    await put(botKey(name), JSON.stringify(rec));
   }
-  if (!list.length) return null;
-  return write(env, list);
+  if (!wrote.kept && !wrote.missed) return null;
+  await savePic(env, pic);
+  return wrote;
 }
 
 // A whole picture in one call: the bots listed replace every bot, the queue listed replaces every question
@@ -97,18 +112,23 @@ async function replace(env, body, at) {
   const queue = (Array.isArray(body.queue) ? body.queue : []).filter(q => q && cut(q.bot, 40) && cut(q.ask, 200)).slice(0, MANY)
     .map(q => ({ id: cut(q.bot, 40).toLowerCase(), bot: cut(q.bot, 40), ask: cut(q.ask, 200), detail: cut(q.detail, 4000), at: iso(q.at) || at }));
   const out = {};
+  const put = async (key, value) => { try { await env.ANSWERS.put(key, value, { expirationTtl: HOLD }); return 1; } catch (e) { return 0; } };
   if (Array.isArray(body.bots)) {
-    const held = await env.ANSWERS.list({ prefix: 'state:bot:', limit: 1000 });
     const keep = new Set(bots.map(b => botKey(b.name)));
-    for (const k of held.keys) if (!keep.has(k.name)) await env.ANSWERS.delete(k.name);
-    out.bots = await write(env, bots.map(b => ({ key: botKey(b.name), value: JSON.stringify(b) })));
+    try { const held = await env.ANSWERS.list({ prefix: 'state:bot:', limit: 1000 }); for (const k of held.keys) if (!keep.has(k.name)) await env.ANSWERS.delete(k.name); } catch (e) {}
+    let kept = 0; for (const b of bots) kept += await put(botKey(b.name), JSON.stringify(b));
+    out.bots = { kept, missed: bots.length - kept };
   }
   if (Array.isArray(body.queue)) {
-    const held = await env.ANSWERS.list({ prefix: 'state:q:', limit: 1000 });
     const keep = new Set(queue.map(q => askKey(q.bot, q.ask)));
-    for (const k of held.keys) if (!keep.has(k.name)) await env.ANSWERS.delete(k.name);
-    out.queue = await write(env, queue.map(q => ({ key: askKey(q.bot, q.ask), value: JSON.stringify(q) })));
+    try { const held = await env.ANSWERS.list({ prefix: 'state:q:', limit: 1000 }); for (const k of held.keys) if (!keep.has(k.name)) await env.ANSWERS.delete(k.name); } catch (e) {}
+    let kept = 0; for (const q of queue) kept += await put(askKey(q.bot, q.ask), JSON.stringify(q));
+    out.queue = { kept, missed: queue.length - kept };
   }
+  const pic = await loadPic(env);
+  if (Array.isArray(body.bots)) { pic.bots = {}; for (const b of bots) pic.bots[b.name.toLowerCase()] = b; }
+  if (Array.isArray(body.queue)) { pic.queue = {}; for (const q of queue) pic.queue[askKey(q.bot, q.ask)] = q; }
+  out.picture = await savePic(env, pic);
   return out;
 }
 
@@ -160,12 +180,14 @@ export default {
     const out = { bot, decision, ask, at };
     await env.ANSWERS.put('answer:' + bot.toLowerCase(), JSON.stringify(out), { expirationTtl: KEEP });
     if (ask) { // answered, so it is no longer waiting: drop it from the picture
-      const prefix = askPrefix(bot), wanted = prefix + ask;
+      const wanted = askKey(bot, ask);
       try { await env.ANSWERS.delete(wanted); } catch (e) {}
       try {
-        const held = await env.ANSWERS.list({ prefix });
+        const held = await env.ANSWERS.list({ prefix: askPrefix(bot) });
         for (const k of held.keys) if (k.name === wanted) await env.ANSWERS.delete(k.name);
       } catch (e) {}
+      const pic = await loadPic(env);
+      if (pic.queue[wanted]) { delete pic.queue[wanted]; await savePic(env, pic); }
     }
 
     // Best effort: put it on the feed too, so the topic carries the answer. ntfy rate-limits Cloudflare's
