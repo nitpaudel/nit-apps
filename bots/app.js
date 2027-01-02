@@ -1,6 +1,6 @@
 // Bots: shows what is in bots.json. Nothing here makes up bots or items.
 'use strict';
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById(id), main = $('main');
 const store = { // localStorage that never throws (private mode, full storage)
   get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
@@ -112,7 +112,7 @@ function drawQueue() {
 function trim() { document.querySelectorAll('.detail.cut').forEach(b => { const p = b.firstChild; if (p.clientHeight) b.lastChild.hidden = p.scrollHeight <= p.clientHeight + 2; }); }
 function countQueue() {
   const done = decisions(), n = data.queue.filter(q => !done[keyOf(q)]).length;
-  $('badge').textContent = n > 99 ? '99+' : n; $('badge').hidden = !n;
+  $('badge').textContent = n > 99 ? '99+' : n; $('badge').hidden = !n; document.querySelector('[data-tab=queue]').setAttribute('aria-label', n ? `Queue, ${n} waiting` : 'Queue');
   $('queue-sub').textContent = n ? `${n} waiting for you` : data.queue.length ? 'All answered' : '';
   $('copy').disabled = !Object.keys(done).length;
 }
@@ -158,13 +158,26 @@ function shareWithOffice() {
   roster = now;
 }
 window.officeTap = id => openBot(id, 'office');
+let tries = 0;
+const officeSays = (words, again) => { $('office-say').textContent = words; $('office-again').hidden = !again; };
 function openOffice() {
   const o = officeWin(); if (o) { o.paused = false; return; }
   if (frame) return;
-  frame = el('iframe'); frame.title = '3D office'; frame.src = 'office.html';
-  frame.onload = () => { const w = frame && frame.contentWindow; if (!w) return; w.onBotClick = window.officeTap; w.onRoomClick = () => {}; $('office').classList.add('ready'); if (w.office) { w.office.sync(); w.office.paused = $('office').hidden; } };
-  $('office').append(frame);
+  officeSays('Opening the office');
+  const f = frame = el('iframe'); f.title = '3D office'; f.src = 'office.html' + (tries ? '?quality=lite' : '');
+  f.onload = () => {
+    if (f !== frame) return; const w = f.contentWindow, o = w.office; w.onBotClick = window.officeTap; w.onRoomClick = () => {};
+    if (!o || o.isBlank()) return window.officeLost(); // only shown once there is really something to see
+    o.sync(); o.paused = $('office').hidden; $('office').classList.add('ready');
+  };
+  $('office').append(f);
 }
+// The phone took the picture away (low memory), or it came out blank: start again by itself, twice at most, then ask
+window.officeLost = () => {
+  if (frame) frame.remove(); frame = null; $('office').classList.remove('ready'); if ($('office').hidden) return;
+  if (++tries < 3) setTimeout(() => { if (!$('office').hidden) openOffice(); }, 300); else officeSays('The office could not open', true);
+};
+$('office-again').onclick = () => { tries = 1; openOffice(); };
 
 /* ---------------- moving between screens ---------------- */
 // Addresses: #queue  #fleet  #office  #history/<bot>  #fleet/<bot> (a bot opened from Fleet or the office)
@@ -182,46 +195,38 @@ function route(back) {
   if (next === 'history') drawHistory(id || store.get('bots.last'), inFleet ? from : '');
   const place = next + (inFleet ? '/' : '');
   if (place !== screen) {
-    scrolls[screen] = scrollY;
+    scrolls[screen] = main.scrollTop;
     for (const s of ['queue', 'fleet', 'office', 'history']) { $(s).hidden = s !== next; $(s).classList.remove('in', 'push'); }
     if (screen) { void $(next).offsetWidth; $(next).classList.add(inFleet && !back ? 'push' : 'in'); }
-    screen = place; scrollTo(0, next === 'history' ? 0 : scrolls[place] || 0);
+    screen = place; main.scrollTop = (next === 'history' ? 0 : scrolls[place] || 0);
     const view = next === 'fleet' || next === 'office'; $('switch').hidden = !view; $('switch').classList.toggle('right', next === 'office');
     $('switch').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.go === next));
     if (next === 'office') openOffice(); else { const o = officeWin(); if (o) o.paused = true; } // no battery used while it is out of sight
     trim();
   }
-  tabs.forEach((t, i) => { const on = t.dataset.tab === tab; if (on) { t.setAttribute('aria-current', 'page'); moveLens(i); } else t.removeAttribute('aria-current'); });
+  tabs.forEach(t => { const on = t.dataset.tab === tab; t.classList.toggle('on', on); if (on) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current'); });
+  TabBar.place();
 }
 $('switch').onclick = e => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
 
-/* ---------------- bottom bar: tap, or slide a finger along it ---------------- */
-const bar = $('tabs'), lens = bar.querySelector('.lens'), tabs = [...bar.querySelectorAll('button')], still = matchMedia('(prefers-reduced-motion: reduce)');
-let x = null, speed = 0, goal = 0, ticking = 0, drag = null, slid = false;
-const place = v => { x = v; lens.style.transform = `translateX(${v * 100}%)`; };
-function moveLens(i) { goal = i; if (drag && drag.on) return; if (x === null || still.matches) { place(i); return; } if (!ticking) { ticking = performance.now(); requestAnimationFrame(step); } }
-function step(now) { // a spring: always starts from where the lens is now, so it can be redirected at any moment
-  if (drag && drag.on) { ticking = 0; return; }
-  let dt = Math.min(.032, Math.max(0, (now - ticking) / 1000)); ticking = now; const w = 2 * Math.PI / .36;
-  for (const h = .004; dt > 0; dt -= h) { const s = Math.min(h, dt); speed += (-w * w * (x - goal) - 2 * .9 * w * speed) * s; x += speed * s; }
-  if (Math.abs(x - goal) < .001 && Math.abs(speed) < .01) { speed = 0; ticking = 0; place(goal); } else { place(x); requestAnimationFrame(step); }
+/* ---------------- bottom bar (glass.js draws and moves it) ---------------- */
+const tabs = [...document.querySelectorAll('#tabs button')], still = matchMedia('(prefers-reduced-motion: reduce)');
+function openTab(t) { if (screen === t) main.scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); history.replaceState(null, '', '#' + t); route(); }
+
+// iPhone leaves an empty strip under a Home Screen app and says the screen is shorter than it is (same fix as NitFit)
+function fixBottomGap() {
+  const probe = $('probe'), alone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+  const g = Math.round(Math.max(window.screen.height, probe.getBoundingClientRect().height) - Math.min(innerHeight, document.documentElement.clientHeight || innerHeight));
+  const gap = alone && innerHeight > innerWidth && g > 10 && g < 80 ? g : 0;
+  document.documentElement.style.setProperty('--vgap', gap + 'px'); document.documentElement.classList.toggle('gapfix', gap > 0);
 }
-const pull = v => v < 0 ? v * .25 : v > 2 ? 2 + (v - 2) * .25 : v; // soft resistance past either end
-bar.addEventListener('pointerdown', e => { if (e.button) return; slid = false; drag = { id: e.pointerId, x: e.clientX, from: x, on: false, last: e.clientX, t: e.timeStamp }; });
-addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.id) return; const w = lens.offsetWidth, dx = e.clientX - drag.x;
-  if (!drag.on) { if (Math.abs(dx) < 8) return; drag.on = true; drag.from = x; drag.x = e.clientX; bar.setPointerCapture(e.pointerId); return; }
-  const gap = e.timeStamp - drag.t; if (gap > 0) speed = (e.clientX - drag.last) / w / gap * 1000; drag.last = e.clientX; drag.t = e.timeStamp; place(pull(drag.from + dx / w));
-});
-const drop = e => { if (!drag || e.pointerId !== drag.id) return; const on = drag.on; if (e.timeStamp - drag.t > 80) speed = 0; drag = null; if (!on) return; slid = true; setTimeout(() => { slid = false; }, 50);
-  const i = e.type === 'pointercancel' ? goal : Math.max(0, Math.min(2, Math.round(x + speed * .08))); speed = Math.max(-8, Math.min(8, speed)); if (i === goal) moveLens(i); else pick(i); };
-addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
-function pick(i) { const t = tabs[i].dataset.tab; if (tabs[i].getAttribute('aria-current') && screen === t) scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); history.replaceState(null, '', '#' + t); route(); }
-tabs.forEach((t, i) => { t.onclick = () => { if (!slid) pick(i); }; });
+fixBottomGap(); [50, 250, 700, 1500, 3000].forEach(t => setTimeout(fixBottomGap, t)); // the iPhone can report its size late
+addEventListener('resize', () => setTimeout(fixBottomGap, 60)); addEventListener('pageshow', fixBottomGap);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { fixBottomGap(); setTimeout(fixBottomGap, 300); } });
 
 /* ---------------- start ---------------- */
 document.addEventListener('touchstart', () => {}, { passive: true }); // lets :active work on iPhone
-route(); load();
+route(); load(); TabBar.start(openTab);
 setInterval(() => { if (!document.hidden) load(); }, 60000); // look for changes once a minute, and when the app is opened again
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 addEventListener('online', load); addEventListener('resize', trim);
