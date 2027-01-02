@@ -389,8 +389,7 @@ setInterval(() => { if (!document.hidden) load(); }, 60000); // look for changes
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
 addEventListener('online', load); addEventListener('resize', trim);
 if ('serviceWorker' in navigator) {
-  const sw = navigator.serviceWorker, had = sw.controller; let fresh = false;
+  const sw = navigator.serviceWorker, had = !!sw.controller; let reloading = false;
   addEventListener('load', () => sw.register('service-worker.js').then(r => document.addEventListener('visibilitychange', () => { if (!document.hidden) r.update().catch(() => {}); })).catch(() => {}));
-  sw.addEventListener('controllerchange', () => { fresh = !!had; });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && fresh) location.reload(); }); // a new version slips in while the app is put away
+  sw.addEventListener('controllerchange', () => { if (had && !reloading) { reloading = true; location.reload(); } });
 }
