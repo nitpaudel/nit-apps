@@ -302,7 +302,8 @@ function brainTarget(ex, hist, ctx) {
   const tr = k => rirT[k] != null ? rirT[k] : rirT[rirT.length - 1];
   const B0 = barOf(ex), predAt = (w, k) => predReps(ref.e1, w + B0, tr(k), bias);
   const clampR = x => Math.max(lo, Math.min(hi, x));
-  const out = (k, rr, tag, why) => ({ kg: k, reps: fitN(rr, n), sets: n, tag, reason: (lastTxt + (typeof rangeNote === "string" ? rangeNote : "") + why).trim(), brain: 1, e1: ref.e1, r: block ? block.r : null });
+  // T12: a suggestion never goes past the top of the current range, plus the waiting-for-a-big-jump allowance (cap)
+  const out = (k, rr, tag, why) => ({ kg: k, reps: fitN(rr, n).map(x => Math.min(cap, x)), sets: n, tag, reason: (lastTxt + (typeof rangeNote === "string" ? rangeNote : "") + why).trim(), brain: 1, e1: ref.e1, r: block ? block.r : null });
   const next = stepUp(kg, step), jump = (next - kg) / (kg + B0);
   const pNext = ref.e1 ? predReps(ref.e1, next + B0, rirT[0] != null ? rirT[0] : 2, bias) : null;
   const cap = jump > BRAIN.bigJump || (pNext != null && pNext < lo - 1) || (pNext == null && jump > BRAIN.bigJump / 2) ? hi + BRAIN.overshoot : hi;   // T12: build reps while the next weight is too far
