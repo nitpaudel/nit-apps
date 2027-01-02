@@ -39,7 +39,7 @@ const Live = (() => {
   const isNubo = name => /^nubo:/i.test(String(name || ''));
   const bare = name => String(name || '').replace(/^nubo:/i, '').trim() || String(name || '');
   const fromName = name => (isNubo(name) ? 'nubo' : '');
-  const ignoredNames = new Set(['cors probe', 'direct probe', 'nubo test', 'claude - relay-check', 'claude - claude', 'claude - general-purpose', 'chris - relay']); // exact development probes only; unknown names stay eligible
+  const ignoredNames = new Set(['cors probe', 'direct probe', 'nubo test', 'zed', 'claude - relay-check', 'claude - claude', 'claude - general-purpose', 'chris - relay']); // exact development probes only; unknown names stay eligible
   const ignoredIds = new Set(['nubo-test', 'claude-verify01', 'claude-s-1', 'claude-a7f3c2', 'agent-01MBATTD40W9C5JTXT0CXV2W4A']);
   const ignored = (name, ids = []) => ignoredNames.has(String(name || '').trim().toLowerCase()) || ids.some(id => ignoredIds.has(String(id)));
   if (!Array.isArray(asks)) asks = [];
