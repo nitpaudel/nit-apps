@@ -35,7 +35,7 @@ function face(state) {
 }
 
 /* ---------------- data ---------------- */
-let data = { bots: [], queue: [] }, file = data, shown = null;
+let data = { bots: [], queue: [], history: [] }, file = data, shown = null;
 const text = v => v == null ? '' : String(v).trim();
 const STATES = { working: 'Working', idle: 'Idle', asleep: 'Asleep' };
 
@@ -91,7 +91,7 @@ function merge() {
     const key = keyOf(l), b = byName.get(key);
     byName.set(key, b ? { ...b, state: l.state, doing: l.doing || b.doing, live: true } : l);
   }
-  data = { queue: [...Live.queue().filter(q => !Live.ignoredName(q.bot)).map(q => ({ ...q, live: true })), ...file.queue], bots: [...byName.values()] };
+  data = { queue: [...Live.queue().filter(q => !Live.ignoredName(q.bot)).map(q => ({ ...q, live: true })), ...file.queue], bots: [...byName.values()], history: [...Live.history(), ...file.bots.flatMap(handLogged)].sort((a, b) => b.at - a.at) };
 }
 function redraw() { drawFleet(); drawMates(); shareWithOffice(); route(); }
 const stamp = t => new Date(t).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -238,25 +238,57 @@ function drawFleet() {
 
 const splitLine = line => { const m = line.match(/^(\d{1,2}:\d\d(?:\s*[ap]m)?)\s+(.+)$/is); return m ? [m[1], m[2]] : ['', line]; }; // the time gets its own place
 let drawnHistory = '';
-function drawPiles(note) { // History: one pile for each bot that did something today
-  const logged = data.bots.filter(b => b.today.length), key = JSON.stringify([note.textContent, note.hidden, logged.map(b => [b.name, b.state, b.today])]); if (key === drawnHistory) return; drawnHistory = key;
-  const entry = (b, line) => { const [at, words] = splitLine(line); return el('article', 'card did', el('div', 'who', face(b.state), el('strong', '', b.name), at ? el('time', '', at) : null), el('p', '', words)); };
-  $('history-body').replaceChildren(note, el('div', 'cards', ...(logged.length ? logged.map(b => { const lines = [...b.today].reverse(); return pile('h:' + b.id, b.name, () => lines.length, () => ({ cards: [entry(b, lines[0])], behind: lines.length - 1 }), () => lines.map(l => entry(b, l))); })
-    : [data.bots.length ? empty('asleep', 'Nothing logged today', 'What your bots did today shows up here') : noBots()])));
+/* History: what the bots finished, newest first, one group for each day. A line says which bot did it, what it did
+   and when; the ones that kept the whole thing open up under a tap. */
+const two = n => String(n).padStart(2, '0');
+const atClock = at => { const d = new Date(at); return two(d.getHours()) + ':' + two(d.getMinutes()); };
+const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+function dayName(at) {
+  const d = new Date(at), now = new Date();
+  if (sameDay(d, now)) return 'Today';
+  if (sameDay(d, new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))) return 'Yesterday';
+  return d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+// Lines typed by hand in bots.json ("9:10 drafted a post") still show, dated today, beside what the relay recorded
+function handLogged(b) {
+  return b.today.map(line => {
+    const [at, words] = splitLine(line), m = at.match(/^(\d{1,2}):(\d\d)(?:\s*([ap]m))?$/i), d = new Date();
+    if (m) d.setHours(+m[1] % 12 + (/p/i.test(m[3] || '') ? 12 : 0), +m[2], 0, 0);
+    return { bot: b.name, raw: b.raw || b.name, source: b.source || '', what: words, detail: '', at: d.getTime(), state: b.state };
+  });
+}
+function didCard(e) { // one finished thing; a tap opens the whole of it
+  const card = el('article', 'card did'), box = e.detail ? el('div', 'detail cut', el('p', '', e.detail)) : null;
+  card.append(el('div', 'who', face(e.state), el('strong', '', e.bot, tag(e)), el('time', '', atClock(e.at))), el('p', '', e.what));
+  if (!box) return card;
+  card.append(box);
+  const open = () => { box.classList.remove('cut'); card.classList.remove('tap'); more.remove(); card.removeEventListener('click', tap); };
+  const more = button('more', 'Read all', open), tap = ev => { if (!ev.target.closest('button') && !String(getSelection())) open(); };
+  card.append(more); card.classList.add('tap'); card.addEventListener('click', tap);
+  return card;
+}
+function daysEl(events, tag2) {
+  if (!events.length) return empty('asleep', 'Nothing finished yet', tag2 === 'all' ? 'What your bots finish shows up here, newest first' : 'Nothing from this bot yet');
+  const days = [];
+  for (const e of events) { const name = dayName(e.at), last = days[days.length - 1]; if (last && last.name === name) last.items.push(e); else days.push({ name, items: [e] }); }
+  return el('div', 'days', ...days.map(d => el('section', '', el('h2', 'day', d.name), el('div', 'cards', ...d.items.map(didCard)))));
+}
+function drawDays(note) { // the whole history, every bot, newest first
+  const events = data.history || [], key = JSON.stringify([note.textContent, note.hidden, events.map(e => [e.bot, e.what, e.detail, e.at, e.state])]); if (key === drawnHistory) return; drawnHistory = key;
+  $('history-body').replaceChildren(note, daysEl(events, 'all'));
 }
 function drawHistory(id, from) {
   const body = $('history-body'), b = data.bots.find(x => x.id === id) || data.bots[0];
   const note = document.querySelector('.note').cloneNode(true); note.style.margin = '0 0 20px';
   $('history-head').hidden = !!from; // History has its own heading, with Settings; a bot opened from Fleet has a way back
-  if (!from) return drawPiles(note); drawnHistory = '';
-  if (!b) { body.replaceChildren(note, noBots()); return; }
+  if (!from) return drawDays(note);
+  if (!b) { drawnHistory = ''; body.replaceChildren(note, noBots()); return; }
   const names = el('div', 'names', ...data.bots.map(x => { const n = button('', x.name, () => go('fleet/' + encodeURIComponent(x.id))); n.setAttribute('aria-current', x === b); return n; }));
-  const log = b.today.length ? el('ol', 'log', ...b.today.map(line => {
-    const [at, words] = splitLine(line); return el('li', '', at ? el('time', '', at) : null, el('span', '', words));
-  })) : el('p', 'quiet', 'Nothing logged today');
   let back = null; if (from) { back = button('back', icon('', '10 18', 'M9 1L1 9l8 8'), goBack); back.append(from === 'office' ? 'Office' : 'Fleet'); }
+  drawnHistory = '';
+  const mine = (data.history || []).filter(e => e.bot.toLowerCase() === b.name.toLowerCase());
   body.replaceChildren(...[back, data.bots.length > 1 ? names : null, note,
-    el('header', 'hero', face(b.state), el('div', '', el('h1', 'name', b.name, tag(b)), stateLine(b), b.doing ? el('p', '', b.doing) : null)), el('h2', '', 'Today'), log].filter(Boolean));
+    el('header', 'hero', face(b.state), el('div', '', el('h1', 'name', b.name, tag(b)), stateLine(b), b.doing ? el('p', '', b.doing) : null)), daysEl(mine, 'bot')].filter(Boolean));
   const on = names.querySelector('[aria-current=true]'); if (on) names.scrollLeft = on.offsetLeft - names.offsetLeft - 20;
 }
 
@@ -360,7 +392,7 @@ function route(back) {
   if (cut > 0) try { id = decodeURIComponent(location.hash.slice(cut + 1)); } catch (e) {}
   if (history.state && history.state.from) from = history.state.from;
   const inFleet = name === 'fleet' && id, next = inFleet ? 'history' : SCREENS.includes(name) ? name : 'queue', tab = name === 'office' || inFleet ? 'fleet' : next === 'settings' ? 'history' : next;
-  if (next === 'history') drawHistory(id, inFleet ? from : '');
+  if (next === 'history') { drawHistory(id, inFleet ? from : ''); Live.refreshLog(); } // the newest finished work, asked for when it is looked at
   const place = next + (inFleet ? '/' : '');
   if (place !== screen) {
     scrolls[screen] = main.scrollTop;

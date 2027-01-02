@@ -28,7 +28,8 @@ const Live = (() => {
   const PING = 90000; // the feed speaks at least every 45 seconds: this much silence means the stream is dead, however open it looks
   const EVERY = 1000; // the relay's copy is read this often while the app is on screen: a bot that only posts there shows up in about a second
   const SOON = [400, 800, 1600, 3000, 6000]; // the wait before opening the stream again, longer each time it fails
-  let set = read('bots.live') || { on: true }, seen = read('bots.liveSeen') || {}, asks = read('bots.liveQueue') || [], source = null, state = 'off', changed = () => {};
+  let set = read('bots.live') || { on: true }, seen = read('bots.liveSeen') || {}, asks = read('bots.liveQueue') || [], log = read('bots.log') || [], source = null, state = 'off', changed = () => {};
+  if (!Array.isArray(log)) log = [];
   let beat = 0, tries = 0, retryTimer = 0, pollTimer = 0, pollEvery = 0, lastId = '';
   if (!seen || typeof seen !== 'object' || Array.isArray(seen)) seen = {};
   const keyOf = name => 'name:' + name.trim().toLowerCase();
@@ -102,6 +103,27 @@ const Live = (() => {
     } catch (e) { return false; }
   }
 
+  // The history: what each bot finished, newest first, the last 200 of it. It is the relay's own record (GET /history),
+  // so it is read when History is opened and now and then after that, never once a second like the picture: it is a
+  // record of the past, and a phone keeps the last copy it read, so History still says something real with no signal.
+  let logAt = 0;
+  async function refreshLog(force) {
+    if (!force && Date.now() - logAt < 20000) return false;
+    logAt = Date.now();
+    try {
+      const res = await fetch(RELAY + '/history', { cache: 'no-store', signal: typeof AbortSignal === 'object' && AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
+      if (!res.ok) return false;
+      const body = await res.json(), list = (Array.isArray(body.events) ? body.events : [])
+        .filter(e => e && cut(e.bot, 40) && cut(e.what, 200) && iso(e.at))
+        .map(e => { const signed = cut(e.bot, 40); return { bot: bare(signed), raw: signed, source: fromName(signed), what: cut(e.what, 200), detail: cut(e.detail, 4000), state: TYPES.includes(cut(e.state, 12).toLowerCase()) ? cut(e.state, 12).toLowerCase() : 'idle', at: iso(e.at) }; })
+        .sort((a, b) => b.at - a.at).slice(0, 200);
+      if (!list.length) return false;
+      const same = JSON.stringify(list) === JSON.stringify(log);
+      log = list; keep('bots.log', log); if (!same) changed();
+      return true;
+    } catch (e) { return false; }
+  }
+
   function take(raw) { // one message from outside: trusted for nothing, so everything is checked and cut to size
     let m, b; try { m = JSON.parse(raw); b = JSON.parse(m.message); } catch (e) { return; }
     if (m && m.id) lastId = cut(m.id, 60); // where to carry on from if the stream drops
@@ -172,13 +194,15 @@ const Live = (() => {
     if (!set.on || NOFEED) return say('off');
     say('wait');
     refresh(); // the relay's copy first, so the screen is never empty while the stream comes up
+    refreshLog(); // and the history, so History is full the first time it is opened
     connect();
   }
   return {
-    get on() { return set.on; }, get state() { return state; }, url, relay: RELAY + '/state', topic: TOPIC, refresh, seed,
+    get on() { return set.on; }, get state() { return state; }, url, relay: RELAY + '/state', topic: TOPIC, refresh, refreshLog, seed,
     // Quiet for half an hour: shown asleep, and it stays on screen. Only {"gone": true} takes a bot away.
     bots() { if (!set.on) return []; const now = Date.now(); return Object.entries(seen).filter(([, b]) => !ignored(b.name, b.ids)).map(([id, b]) => ({ id, name: b.name, raw: b.raw || b.name, source: b.source || '', state: now - b.at > HALF ? 'asleep' : b.state, doing: now - b.at > HALF ? '' : b.doing, today: [], live: true })); },
     queue() { return asks; }, // questions that came in over the feed, answered like the ones in bots.json
+    history() { return log; }, // what the bots finished, newest first: the relay's record, kept on the phone
     ignoredName(name) { return ignoredNames.has(String(name || '').trim().toLowerCase()); },
     start(fn) {
       changed = fn; open();

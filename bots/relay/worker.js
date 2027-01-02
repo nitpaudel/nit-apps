@@ -6,12 +6,15 @@
 //      and GET /state hands the picture back, so a phone that missed the feed still opens on the truth.
 //   3. tries to republish an answer to the feed as well, best effort (ntfy rate-limits Cloudflare's shared
 //      addresses, so this often comes back 429 and the KV answer is the one that counts).
+//   4. keeps the history: what each bot finished, newest first, the last 200 kept and the oldest dropped, so the
+//      app's History tab shows what really happened. GET /history hands it back.
 // No secrets, free plan. One KV namespace (ANSWERS):
 //   answer:<bot>            the bot's latest answer
 //   state:bot:<bot>         one bot's last state        (one key each, so a burst of bots never fights over a key)
 //   state:q:<bot>:<ask>     one question still waiting
 //   state:picture           the same picture in one key, which is what GET /state reads first (a KV list can lag a
 //                           minute behind a write; the single key does not)
+//   state:log               the finished work, newest first, at most EVENTS of them in one key
 const FEED = 'https://ntfy.sh/bots-nit-7f3a91c4';
 const APP = 'https://nitpaudel.github.io';
 const LIMIT = 12;            // answers allowed per address per minute
@@ -21,6 +24,8 @@ const KEEP = 7 * 24 * 3600;  // an answer is kept a week
 const HOLD = 30 * 24 * 3600; // a bot's last state, and a question still waiting, are kept a month
 const MANY = 200;            // the most bots, and the most questions, the picture will hold
 const PIC = 'state:picture';
+const LOG = 'state:log';
+const EVENTS = 200;          // the most history kept: past this, the oldest finished work is dropped
 const hits = new Map();      // this Worker instance only: a light guard on the feed budget
 
 const cors = {
@@ -61,6 +66,35 @@ async function savePic(env, pic) {
   return false;
 }
 
+// The history in one key: what each bot finished, newest first. Read and written whole, like the picture.
+async function loadLog(env) {
+  try {
+    const v = await env.ANSWERS.get(LOG);
+    const l = v ? JSON.parse(v) : null;
+    if (Array.isArray(l)) return l.filter(e => e && cut(e.bot, 40) && cut(e.what, 200)).slice(0, EVENTS);
+  } catch (e) {}
+  return [];
+}
+async function saveLog(env, log) {
+  // KV takes one write a second on a key, and a burst of bots is exactly when that bites: try a few times
+  for (let i = 0; i < 3; i++) {
+    try { await env.ANSWERS.put(LOG, JSON.stringify(log)); return true; }
+    catch (e) { await new Promise(r => setTimeout(r, 600)); }
+  }
+  return false;
+}
+const eventOf = (bot, what, detail, at, state) => ({ id: at + '-' + Math.random().toString(36).slice(2, 8), bot, what: cut(what, 200), detail: cut(detail, 4000), state, at });
+// Newest first, capped at EVENTS. A write that lands on top of another one can lose an event; the cap and the
+// newest-first order mean what is lost is never the newest.
+async function addEvents(env, events) {
+  if (!events.length) return 0;
+  const log = await loadLog(env);
+  const fresh = events.filter(e => !log.some(x => x.bot === e.bot && x.what === e.what && x.at === e.at));
+  if (!fresh.length) return 0;
+  await saveLog(env, [...fresh, ...log].slice(0, EVENTS));
+  return fresh.length;
+}
+
 // Everything the server knows, newest question first. One key, so it is what was last written and never a list
 // that lags behind a write.
 async function picture(env) {
@@ -74,8 +108,8 @@ async function picture(env) {
 async function take(env, body, at) {
   const name = cut(body.bot, 40);
   if (!name) return null;
-  const ask = cut(body.ask, 200);
-  const pic = await loadPic(env);
+  const ask = cut(body.ask, 200), done = cut(body.done, 200), events = [];
+  const pic = await loadPic(env), before = pic.bots[name.toLowerCase()] || null;
   if (body.clear === true) { // the bot takes its question back
     let cleared = 0;
     try {
@@ -95,13 +129,19 @@ async function take(env, body, at) {
     pic.queue[askKey(name, ask)] = item;
     await put(askKey(name, ask), JSON.stringify(item));
   }
-  if (ask || body.state != null || body.doing != null) {
-    const rec = { name, state: stateOf(body.state == null ? (ask ? 'waiting' : 'working') : body.state), doing: cut(body.doing, 120), at };
+  if (ask || body.state != null || body.doing != null || done) {
+    const rec = { name, state: stateOf(body.state == null ? (ask ? 'waiting' : done ? 'idle' : 'working') : body.state), doing: cut(body.doing != null ? body.doing : done, 120), at };
     pic.bots[name.toLowerCase()] = rec;
     await put(botKey(name), JSON.stringify(rec));
+    // History is what a bot finished. {"bot":"Writer","done":"drafted five posts","detail":"..."} says it outright.
+    // So does a bot that goes idle or asleep saying something it was not saying before, which is the same news in
+    // the shape the older bots already send; a repeat of the same line is a refresh, not new work.
+    if (done) events.push(eventOf(name, done, body.detail, at, rec.state));
+    else if ((rec.state === 'idle' || rec.state === 'asleep') && rec.doing && (!before || before.doing !== rec.doing)) events.push(eventOf(name, rec.doing, body.detail, at, rec.state));
   }
   if (!wrote.kept && !wrote.missed) return null;
   await savePic(env, pic);
+  if (events.length) wrote.events = await addEvents(env, events);
   return wrote;
 }
 
@@ -140,6 +180,11 @@ export default {
     if (request.method === 'GET') {
       // The whole picture: every bot's last state and the questions still waiting
       if (url.pathname === '/state') return say(await picture(env));
+      // What the bots finished, newest first, the last EVENTS of them
+      if (url.pathname === '/history') {
+        const events = await loadLog(env);
+        return say({ ok: true, at: new Date().toISOString(), count: events.length, events });
+      }
       // A bot collecting its answer: GET /answer?bot=Writer
       const bot = String(url.searchParams.get('bot') || '').trim().slice(0, 40);
       if (!bot) return say({ ok: false, error: 'add ?bot=Name, or use /state' }, 400);

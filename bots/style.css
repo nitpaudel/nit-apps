@@ -71,6 +71,12 @@ h1 { font-size: 2rem; line-height: 1.12; font-weight: 700; letter-spacing: -.022
 .more-of { position: relative; display: inline-flex; align-items: center; gap: 6px; flex: none; height: 30px; padding: 0 12px; border-radius: 15px; background: rgba(255, 255, 255, .09); color: var(--text-2); font-size: .8235rem; font-weight: 500; white-space: nowrap; } .more-of::after { content: ""; position: absolute; inset: -8px -4px; } .more-of .chev { width: 10px; height: 6px; }
 .fold .more-of { min-height: 0; height: 30px; padding: 0 10px; margin: 0; }
 .did p { margin-top: 10px; font-size: 1rem; line-height: 1.35; } .did p::first-letter { text-transform: uppercase; }
+/* ---- history: what the bots finished, one group for each day ---- */
+.days { display: grid; gap: 26px; }
+.day { margin: 0 0 10px 4px; font-size: .7647rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); }
+.days .cards { gap: 12px; }
+.days .card.did { padding: 16px 20px; }
+.days .card.did .who strong { font-weight: 500; }
 /* an answered card goes grey and folds up to one line */
 .card.done { background: #111112; color: var(--text-3); padding: 14px 8px 14px 20px; overflow: hidden; }
 .card.done .face { opacity: .45; }
