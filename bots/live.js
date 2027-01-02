@@ -22,7 +22,8 @@ const Live = (() => {
   const NOFEED = /[?&]nofeed=1/.test(location.search); // diagnostics only: open on the relay's copy alone, with no stream at all
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const keep = (k, v) => { save(k, v); try { if (typeof Safe === 'object' && Safe && Safe.set) Safe.set(k, v); } catch (e) {} }; // the quick copy, then the one that survives a hard close
-  const HALF = 30 * 60e3, MANY = 40, ASKS = 200, cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const HALF = 30 * 60e3, MANY = 200, ASKS = 200, cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
+  const STALE = 7 * 24 * 3600e3; // a bot that has said nothing for a week is taken out, so a new bot always has a place
   const TYPES = ['working', 'idle', 'asleep'];
   const PING = 90000; // the feed speaks at least every 45 seconds: this much silence means the stream is dead, however open it looks
   const EVERY = 1000; // the relay's copy is read this often while the app is on screen: a bot that only posts there shows up in about a second
@@ -48,6 +49,7 @@ const Live = (() => {
     for (const [key, b] of Object.entries(seen)) {
       if (!b || typeof b !== 'object') continue;
       const raw = cut(b.raw, 40) || cut(b.name, 40), name = bare(raw); if (!name) continue; // an entry saved before the nubo: word existed is read again the same way
+      if (Date.now() - (+b.at || 0) > STALE) continue; // not heard from in a week: out of the room, so the room never fills up with old names
       const k = keyOf(raw), old = next[k];
       const hints = [...(old && Array.isArray(old.ids) ? old.ids : []), ...(Array.isArray(b.ids) ? b.ids.map(x => cut(x, 60)) : [])];
       const legacy = key.startsWith('live-') ? key.slice(5) : '';
