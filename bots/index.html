@@ -1,414 +1,83 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Bots</title>
+<meta name="description" content="Approve what your bots ask and see what each one is doing">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#000000">
+<!-- Add to Home Screen on iPhone: full screen, black status bar, own name and icon -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bots">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#f6f2ef">
-<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png">
-<style>
-:root { color-scheme: dark; }
-* { box-sizing: border-box; }
-
-/* the page around the app: the card it lives on */
-html, body { background: #f6f2ef; }
-body {
-  margin: 0; color: #4d3521; -webkit-font-smoothing: antialiased;
-  font: 400 14px/24px -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: -0.01em;
-}
-.file-card {
-  max-width: 720px; margin: 0 auto; min-height: 100vh; padding: 24px;
-  background: #fdfcfb;
-}
-@media (min-width: 760px) {
-  .file-card { min-height: 0; margin: 28px auto; border-radius: 18px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
-}
-.file-title { margin: 0; font: 400 28px/1.1 Georgia, "Times New Roman", serif; letter-spacing: -0.7px; color: #4d3521; }
-.file-fact { margin: 7px 0 0; font-size: 14px; line-height: 22px; color: rgba(77,53,51,.7); }
-.file-intro { margin: 12px 0 0; font-size: 14px; line-height: 24px; }
-
-/* the app itself */
-.bt-shell {
-  margin: 18px 0 0; border-radius: 16px; overflow: hidden; border: 1px solid #1b2029;
-  background: linear-gradient(180deg, #0d1119 0%, #0a0e15 42%, #090c12 100%);
-  box-shadow: 0 1px 0 rgba(255,255,255,.04) inset, 0 18px 40px rgba(0,0,0,.45);
-}
-.bt-screen { padding: 14px 12px 8px; }
-
-/* one strong number per screen, the rest quiet behind it */
-.bt-lead { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 0 0 13px; }
-.bt-big { font: 600 38px/0.95 ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.02em; color: #f4f6fa; }
-.bt-lead-label { margin-top: 4px; font: 500 11px/1.2 ui-sans-serif, system-ui, sans-serif; color: #7c8494; }
-.bt-lead-right { text-align: right; display: grid; gap: 3px; justify-items: end; }
-.bt-lead-line { font: 400 11.5px/1.25 ui-sans-serif, system-ui, sans-serif; color: #79818f; }
-.bt-num { font-weight: 600; color: #cfd5df; }
-.bt-badge { margin-top: 4px; font: 600 9px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase;
-  color: #e8b878; border: 1px solid rgba(232,184,120,.28); background: rgba(232,184,120,.07); padding: 4px 7px; border-radius: 5px; }
-
-/* the one that needs him is bigger and louder */
-.bt-hero { border-radius: 14px; padding: 13px 13px 12px; border: 1px solid rgba(255,154,77,.30);
-  background: linear-gradient(180deg, rgba(255,154,77,.11) 0%, rgba(255,154,77,.03) 42%, #10151d 100%);
-  box-shadow: 0 1px 0 rgba(255,255,255,.05) inset, 0 10px 24px rgba(0,0,0,.4); }
-.bt-hero-top { display: flex; align-items: center; gap: 7px; }
-.bt-dot { width: 8px; height: 8px; border-radius: 50%; }
-.bt-hero-name { font: 600 15px/1.2 ui-sans-serif, system-ui, sans-serif; color: #f4f6fa; }
-.bt-hero-wait { margin-left: auto; font: 500 10.5px/1 ui-sans-serif, system-ui, sans-serif; color: #b07b45; }
-.bt-hero-ask { margin: 9px 0 5px; font: 500 15.5px/1.35 ui-sans-serif, system-ui, sans-serif; color: #f0f2f6; letter-spacing: -0.005em; }
-.bt-hero-meta { margin: 0; font: 400 11px/1.35 ui-sans-serif, system-ui, sans-serif; color: #79818f; }
-.bt-actions { display: flex; gap: 8px; margin-top: 12px; }
-.bt-approve, .bt-deny { flex: 1; border-radius: 10px; padding: 13px 10px; font: 600 13px/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer;
-  border: 1px solid; box-shadow: 0 1px 0 rgba(255,255,255,.07) inset, 0 6px 14px rgba(0,0,0,.35); }
-.bt-approve { background: linear-gradient(180deg, #2a6046 0%, #1d4634 100%); border-color: #37704f; color: #d3f7e2; }
-.bt-approve:active { background: #1b3f30; }
-.bt-deny { background: linear-gradient(180deg, #1c222c 0%, #151a23 100%); border-color: #2a3342; color: #c2c9d5; }
-.bt-deny:active { background: #12161d; }
-
-/* the rest: dense rows, smaller weight */
-.bt-rest { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid #171c25; }
-.bt-rest-row { display: flex; align-items: center; gap: 6px; border-bottom: 1px solid #141922; }
-.bt-rest-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; padding: 10px 2px; background: none; border: 0; text-align: left; cursor: pointer; }
-.bt-rest-text { min-width: 0; display: grid; gap: 1px; }
-.bt-rest-name { font: 600 12px/1.2 ui-sans-serif, system-ui, sans-serif; color: #dfe4ec; }
-.bt-rest-ask { font: 400 11.5px/1.3 ui-sans-serif, system-ui, sans-serif; color: #8a93a2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bt-rest-wait { margin-left: auto; font: 500 10.5px/1 ui-sans-serif, system-ui, sans-serif; color: #6f7889; }
-.bt-rest-actions { display: flex; gap: 5px; padding-right: 2px; }
-.bt-mini { border-radius: 7px; padding: 7px 9px; font: 600 11px/1 ui-sans-serif, system-ui, sans-serif; cursor: pointer;
-  background: #161c25; border: 1px solid #262f3c; color: #b6bfcc; }
-.bt-mini-ok { background: #1d3a2b; border-color: #2f6b4a; color: #a9f0c6; }
-
-/* fleet: three dense lines per bot, weight by state */
-.bt-fleet { list-style: none; margin: 0; padding: 0; }
-.bt-fleet li { border-top: 1px solid #151a23; }
-.bt-fleet li:first-child { border-top: 0; }
-.bt-fleet-row { width: 100%; display: flex; align-items: flex-start; gap: 9px; padding: 10px 2px; background: none; border: 0; text-align: left; cursor: pointer; }
-.bt-fleet-row:active { background: rgba(255,255,255,.03); }
-.bt-fleet-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 5px; flex: 0 0 auto; }
-.bt-fleet-text { min-width: 0; display: grid; gap: 2px; }
-.bt-fleet-name { display: flex; align-items: baseline; gap: 7px; font: 600 13px/1.2 ui-sans-serif, system-ui, sans-serif; color: #eef1f6; }
-.bt-fleet-name em { font: 600 9px/1 ui-sans-serif, system-ui, sans-serif; font-style: normal; letter-spacing: .08em; text-transform: uppercase; }
-.bt-fleet-what { font: 400 12px/1.35 ui-sans-serif, system-ui, sans-serif; color: #b9c0cc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bt-fleet-meta { font: 400 10.5px/1.3 ui-sans-serif, system-ui, sans-serif; color: #6f7889; }
-.bt-fleet-chev { margin-left: auto; color: #39414e; font: 400 18px/1 ui-sans-serif, system-ui, sans-serif; align-self: center; }
-
-/* one bot */
-.bt-detail-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-.bt-back { background: none; border: 0; padding: 0; color: #8b93a3; font: 600 10.5px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
-.bt-detail-head { display: flex; align-items: baseline; gap: 8px; }
-.bt-detail-name { font: 600 22px/1.1 ui-sans-serif, system-ui, sans-serif; letter-spacing: -0.015em; color: #f4f6fa; }
-.bt-detail-state { margin-left: auto; font: 600 10px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .09em; text-transform: uppercase; }
-.bt-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin: 13px 0 0; background: #151a23; border-radius: 10px; overflow: hidden; }
-.bt-strip div { background: #0e131b; padding: 9px 6px 8px; text-align: center; display: grid; gap: 3px; }
-.bt-strip b { font: 600 14px/1 ui-sans-serif, system-ui, sans-serif; color: #eef1f6; }
-.bt-strip span { font: 500 9px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .07em; text-transform: uppercase; color: #6f7889; }
-.bt-room { margin: 10px 0 0; font: 400 11.5px/1.3 ui-sans-serif, system-ui, sans-serif; color: #79818f; }
-.bt-actions-detail { margin-top: 12px; }
-.bt-sub { margin: 17px 0 7px; font: 600 9.5px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #7c8494; }
-.bt-jobs { list-style: none; margin: 0; padding: 0; }
-.bt-jobs li { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #141922; }
-.bt-jobs li span { font: 500 12px/1.3 ui-sans-serif, system-ui, sans-serif; color: #d3d9e3; }
-.bt-jobs li em { font: 400 10px/1.3 ui-sans-serif, system-ui, sans-serif; font-style: normal; color: #6f7889; white-space: nowrap; }
-.bt-jobs li.is-bad span { color: #f0a49c; }
-.bt-jobs li.is-quiet { color: #6f7889; font: 400 11.5px/1.3 ui-sans-serif, system-ui, sans-serif; border-bottom: 0; }
-.bt-history { list-style: none; margin: 0; padding: 0; }
-.bt-history li { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid #141922; font: 400 11.5px/1.4 ui-sans-serif, system-ui, sans-serif; color: #b9c0cc; }
-.bt-history li span { flex: 0 0 46px; color: #6f7889; font-size: 10px; padding-top: 2px; }
-.bt-empty { margin: 26px 0; text-align: center; font: 400 12.5px/1.5 ui-sans-serif, system-ui, sans-serif; color: #79818f; }
-
-.bt-tabs { display: flex; border-top: 1px solid #1b2029; background: linear-gradient(180deg, #0b0f17 0%, #090c12 100%); }
-.bt-tab { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 13px 6px; background: none; border: 0;
-  color: #767e8d; font: 600 11px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .05em; cursor: pointer; }
-.bt-tab.is-on { color: #f4f6fa; box-shadow: inset 0 2px 0 #cfc0ff; background: rgba(207,192,255,.04); }
-.bt-count { background: #ff9a4d; color: #201305; border-radius: 4px; padding: 2px 5px; font-size: 10px; font-weight: 700; }
-.bt-note { margin: 13px 0 0; max-width: 74ch; font: 400 12px/1.55 ui-sans-serif, system-ui, sans-serif; color: #6b6f78; }
-@media (min-width: 720px) { .bt-big { font-size: 44px; } }
-
-.bt-running-line { margin: 11px 0 0; font: 400 11.5px/1.45 ui-sans-serif, system-ui, sans-serif; color: #98a0ae; }
-.bt-running-key { display: block; font: 600 9.5px/1 ui-sans-serif, system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: #6f7889; margin-bottom: 4px; }
-.bt-rest-ask { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-</style>
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main class="file-card">
-  <header class="file-header">
-    <h1 class="file-title">Bots</h1>
-    <p class="file-fact" id="fact"></p>
-    <p class="file-intro">Supervision for your bots. What needs a decision sits at the top; everything else is here so you can see what they are doing and what they finished.</p>
+
+<!-- Shared paint for the little glass bot faces -->
+<svg width="0" height="0" class="defs" aria-hidden="true"><defs>
+  <linearGradient id="g-ball" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".48" stop-color="#c3c5ca"/><stop offset="1" stop-color="#8d9097"/></linearGradient>
+  <linearGradient id="g-rim" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".4" stop-color="#fff" stop-opacity=".4"/><stop offset=".7" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <linearGradient id="g-gloss" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".9"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs></svg>
+
+<!-- 1. Queue -->
+<main class="screen" id="queue" hidden>
+  <header class="head">
+    <div><h1>Queue</h1><p class="sub" id="queue-sub"></p></div>
+    <button class="glass small" id="copy" type="button" disabled>Copy decisions</button>
   </header>
-
-  <div class="bt-shell">
-    <div class="bt-screen" id="screen"></div>
-    <nav class="bt-tabs" id="tabs"></nav>
-  </div>
-
-  <p class="bt-note">Nothing here is live yet. Nubo does not let anything read your ten bots, so every worker, job, cost and time is invented to show what supervision will look like. Your ten keep their own names and colours. Real bot events come in through one seam, and the Simulation badge comes off the day they do.</p>
+  <p class="note" hidden></p>
+  <div class="cards" id="queue-list"></div>
 </main>
 
-<script>
-(function () {
-  "use strict";
+<!-- 2. Fleet -->
+<main class="screen" id="fleet" hidden>
+  <header class="head"><div><h1>Fleet</h1><p class="sub" id="fleet-sub"></p></div></header>
+  <p class="note" hidden></p>
+  <div class="grid" id="fleet-list"></div>
+</main>
 
-  // Invented fleet + jobs. Real bot events enter through one seam, never here.
-  var STATE_LABEL = {
-    approval: "Needs you", running: "Running", queued: "Queued",
-    failed: "Failed", done: "Done", resting: "Resting"
-  };
-  var STATE_COLOUR = {
-    approval: "#ff9a4d", running: "#4fce8c", queued: "#f3bd4e",
-    failed: "#f2665c", done: "#62b3f4", resting: "#6d7a90"
-  };
-  var mins = function (s) { return s < 90 ? s + "s" : s < 5400 ? Math.round(s / 60) + "m" : Math.round(s / 3600) + "h"; };
-  var j = function (id, title, room, at, cost, ok) {
-    return { id: id, title: title, room: room, at: at, cost: cost, ok: ok !== false };
-  };
+<!-- The 3D office lives here; its page is loaded the first time it is opened -->
+<div id="office" hidden><p>Opening the office</p></div>
 
-  var BOTS = [
-    { id: "dan", name: "Dan", colour: "#4fce8c", room: "Writing room", state: "approval",
-      doing: "Scoring this week\u2019s comment threads", wants: "Send 6 replies to the draft list", since: 47, cost: 0.41,
-      finished: [j("d1", "Drafted 4 replies", "Writing room", "12m ago", 0.18), j("d2", "Rewrote the opener", "Writing room", "41m ago", 0.12)],
-      failed: [], history: [{ at: "2m ago", text: "Stopped and asked before sending" }, { at: "47m ago", text: "Started scoring 18 threads" }] },
-    { id: "ben", name: "Ben", colour: "#a98bff", room: "Writing room", state: "running",
-      doing: "Reading the draft back in your voice", since: 12, cost: 0.35,
-      finished: [j("b1", "Recorded a voice pass", "Writing room", "9m ago", 0.22)], failed: [],
-      history: [{ at: "12s ago", text: "Opened the draft" }] },
-    { id: "roji", name: "Roji", colour: "#62b3f4", room: "Design room", state: "approval",
-      doing: "Picking the cover for the new page", wants: "Choose between three covers", since: 130, cost: 0.28,
-      finished: [j("r1", "Laid out the page", "Design room", "1h ago", 0.31)], failed: [],
-      history: [{ at: "2m ago", text: "Paused for your pick" }] },
-    { id: "binee", name: "Binee", colour: "#f3bd4e", room: "Leads room", state: "running",
-      doing: "Adding Sydney\u2019s practice to the lead list", since: 74, cost: 0.51,
-      finished: [j("n1", "Found 24 new leads", "Leads room", "38m ago", 0.4), j("n2", "Cleaned 3 duplicates", "Leads room", "1h ago", 0.09)],
-      failed: [], history: [{ at: "1m ago", text: "Merged two lists" }] },
-    { id: "tom", name: "Tom", colour: "#ff9a4d", room: "Leads room", state: "approval",
-      doing: "Chasing 3 clinics that have not replied", wants: "Send the second follow-up to 3 clinics", since: 208, cost: 0.24,
-      finished: [j("t1", "Sent 6 first follow-ups", "Leads room", "2h ago", 0.19)], failed: [],
-      history: [{ at: "3m ago", text: "Wrote the second follow-up" }] },
-    { id: "patrick", name: "Patrick", colour: "#f2665c", room: "Leads room", state: "failed",
-      doing: "Stopped on a page that would not load", since: 320, cost: 0.17,
-      finished: [], failed: [j("p1", "Read the clinic\u2019s booking page", "Leads room", "5m ago", 0.17, false)],
-      history: [{ at: "5m ago", text: "Gave up after three attempts" }] },
-    { id: "chase", name: "Chase", colour: "#f07ab0", room: "Leads room", state: "queued",
-      doing: "Waiting its turn", since: 61, cost: 0,
-      finished: [j("c1", "Checked 12 inboxes", "Leads room", "26m ago", 0.21)], failed: [],
-      history: [{ at: "1m ago", text: "Queued behind Tom" }] },
-    { id: "sydney", name: "Sydney", colour: "#19b5b0", room: "Operations room", state: "approval",
-      doing: "Checking the next student visa round", wants: "Book the visa slot for Friday", since: 92, cost: 0.26,
-      finished: [j("s1", "Confirmed two documents", "Operations room", "54m ago", 0.14)], failed: [],
-      history: [{ at: "2m ago", text: "Found a slot and stopped" }] },
-    { id: "nabin", name: "Nabin", colour: "#8a55e6", room: "Library", state: "running",
-      doing: "Cross-checking three sources on one number", since: 33, cost: 0.4,
-      finished: [j("a1", "Wrote up the last finding", "Library", "22m ago", 0.33)], failed: [],
-      history: [{ at: "33s ago", text: "Opened the third source" }] },
-    { id: "friday", name: "Friday", colour: "#b2de45", room: "Memory pool", state: "resting",
-      doing: "Tidying yesterday\u2019s notes into the pool", since: 412, cost: 0.35,
-      finished: [j("f1", "Wrote the pool for yesterday", "Memory pool", "3h ago", 0.28)], failed: [],
-      history: [{ at: "7m ago", text: "Filed 14 notes" }] }
-  ];
+<!-- 3. One bot's history -->
+<main class="screen" id="history" hidden>
+  <div id="history-body"></div>
+</main>
 
-  var esc = function (s) {
-    return String(s).replace(/[&<>"']/g, function (c) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
-    });
-  };
-  var time = function () {
-    return new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
-  };
+<div class="edge" aria-hidden="true"></div>
+<div class="edge low" aria-hidden="true"></div>
 
-  var state = {
-    bots: BOTS.map(function (b) { return JSON.parse(JSON.stringify(b)); }),
-    tab: "queue",
-    openId: "dan"
-  };
+<div class="switch glass" id="switch" role="group" aria-label="Fleet view" hidden>
+  <i class="thumb"></i>
+  <button type="button" data-go="fleet">Bots</button>
+  <button type="button" data-go="office">Office</button>
+</div>
 
-  function waiting() { return state.bots.filter(function (b) { return b.state === "approval"; }); }
-  function running() { return state.bots.filter(function (b) { return b.state === "running"; }); }
-  function openBotObj() {
-    var found = state.bots.filter(function (b) { return b.id === state.openId; })[0];
-    return found || state.bots[0];
-  }
+<!-- 4. Bottom bar -->
+<nav class="tabs glass" id="tabs" aria-label="Main">
+  <i class="lens"></i>
+  <button type="button" data-tab="queue">
+    <svg viewBox="0 0 24 24"><path d="M3.5 13.5 6 6.2A1.8 1.8 0 0 1 7.7 5h8.600A1.8 1.8 0 0 1 18 6.200l2.5 7.300v3.700a1.8 1.8 0 0 1-1.8 1.800H5.300a1.8 1.8 0 0 1-1.8-1.800zM3.5 13.500h4.700a.8.8 0 0 1 .8.7 3 3 0 0 0 6 0 .8.8 0 0 1 .8-.7h4.7"/></svg>
+    <span>Queue</span><b id="badge" hidden></b>
+  </button>
+  <button type="button" data-tab="fleet">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><path d="M8.3 10v3.200M13 10v3.2" stroke-width="2.4"/></svg>
+    <span>Fleet</span>
+  </button>
+  <button type="button" data-tab="history">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><path d="M12 7.300V12l3.2 2"/></svg>
+    <span>History</span>
+  </button>
+</nav>
 
-  function decide(id, ok) {
-    state.bots = state.bots.map(function (b) {
-      if (b.id !== id) return b;
-      var asked = b.wants || "the job";
-      var next = JSON.parse(JSON.stringify(b));
-      next.state = ok ? "running" : "resting";
-      next.wants = undefined;
-      next.doing = ok ? "Doing what you approved: " + asked : "Set aside. Not doing it.";
-      next.since = 0;
-      next.history.unshift({ at: time(), text: ok ? "You approved: " + asked : "You said no: " + asked });
-      return next;
-    });
-    render();
-  }
-
-  function queueScreen() {
-    var w = waiting(), r = running();
-    var hero = w[0], rest = w.slice(1);
-    var out = "";
-
-    out += '<div class="bt-lead">' +
-      '<div><div class="bt-big">' + w.length + '</div><div class="bt-lead-label">waiting on you</div></div>' +
-      '<div class="bt-lead-right">' +
-        '<div class="bt-lead-line"><span class="bt-num">' + r.length + '</span> running</div>' +
-        '<div class="bt-lead-line"><span class="bt-num">' + (state.bots.length - w.length - r.length) + '</span> resting or queued</div>' +
-        '<span class="bt-badge">Simulation</span>' +
-      '</div></div>';
-
-    if (!hero) {
-      out += '<p class="bt-empty">Nothing needs you. Every bot is working or resting.</p>';
-    }
-
-    if (hero) {
-      out += '<article class="bt-hero">' +
-        '<div class="bt-hero-top">' +
-          '<span class="bt-dot" style="background:' + hero.colour + '"></span>' +
-          '<span class="bt-hero-name">' + esc(hero.name) + '</span>' +
-          '<span class="bt-hero-wait">waiting ' + mins(hero.since) + '</span>' +
-        '</div>' +
-        '<p class="bt-hero-ask">' + esc(hero.wants) + '</p>' +
-        '<p class="bt-hero-meta">' + esc(hero.doing) + ' \u00b7 ' + esc(hero.room) + '</p>' +
-        '<div class="bt-actions">' +
-          '<button type="button" class="bt-approve" data-approve="' + hero.id + '">Approve</button>' +
-          '<button type="button" class="bt-deny" data-deny="' + hero.id + '">Deny</button>' +
-        '</div></article>';
-    }
-
-    if (r.length > 0) {
-      out += '<p class="bt-running-line"><span class="bt-running-key">Working now</span>' +
-        r.map(function (b) { return esc(b.name); }).join(" \u00b7 ") + '</p>';
-    }
-
-    if (rest.length > 0) {
-      out += '<ul class="bt-rest">';
-      rest.forEach(function (b) {
-        out += '<li class="bt-rest-row">' +
-          '<button type="button" class="bt-rest-main" data-open="' + b.id + '">' +
-            '<span class="bt-dot" style="background:' + b.colour + '"></span>' +
-            '<span class="bt-rest-text">' +
-              '<span class="bt-rest-name">' + esc(b.name) + '</span>' +
-              '<span class="bt-rest-ask">' + esc(b.wants) + '</span>' +
-            '</span>' +
-            '<span class="bt-rest-wait">' + mins(b.since) + '</span>' +
-          '</button>' +
-          '<span class="bt-rest-actions">' +
-            '<button type="button" class="bt-mini bt-mini-ok" data-approve="' + b.id + '" aria-label="Approve ' + esc(b.name) + '">Yes</button>' +
-            '<button type="button" class="bt-mini" data-deny="' + b.id + '" aria-label="Deny ' + esc(b.name) + '">No</button>' +
-          '</span></li>';
-      });
-      out += '</ul>';
-    }
-    return out;
-  }
-
-  function fleetScreen() {
-    var w = waiting(), r = running();
-    var out = '<div class="bt-lead">' +
-      '<div><div class="bt-big">' + state.bots.length + '</div><div class="bt-lead-label">bots on the floor</div></div>' +
-      '<div class="bt-lead-right">' +
-        '<div class="bt-lead-line"><span class="bt-num">' + r.length + '</span> running</div>' +
-        '<div class="bt-lead-line"><span class="bt-num">' + w.length + '</span> need you</div>' +
-        '<span class="bt-badge">Simulation</span>' +
-      '</div></div>';
-    out += '<ul class="bt-fleet">';
-    state.bots.forEach(function (b) {
-      out += '<li><button type="button" class="bt-fleet-row" data-open="' + b.id + '">' +
-        '<span class="bt-fleet-dot" style="background:' + b.colour + '"></span>' +
-        '<span class="bt-fleet-text">' +
-          '<span class="bt-fleet-name">' + esc(b.name) +
-            '<em style="color:' + STATE_COLOUR[b.state] + '">' + STATE_LABEL[b.state] + '</em></span>' +
-          '<span class="bt-fleet-what">' + esc(b.doing) + '</span>' +
-          '<span class="bt-fleet-meta">' + esc(b.room) + ' \u00b7 ' + mins(b.since) + ' \u00b7 ' + b.finished.length + ' done \u00b7 $' + b.cost.toFixed(2) + '</span>' +
-        '</span>' +
-        '<span class="bt-fleet-chev" aria-hidden="true">\u203a</span>' +
-      '</button></li>';
-    });
-    out += '</ul>';
-    return out;
-  }
-
-  function botScreen() {
-    var b = openBotObj();
-    var out = '<div class="bt-detail-top">' +
-      '<button type="button" class="bt-back" data-tab="fleet">Fleet</button>' +
-      '<span class="bt-badge">Simulation</span></div>';
-    out += '<div class="bt-detail-head">' +
-      '<span class="bt-dot" style="background:' + b.colour + '"></span>' +
-      '<span class="bt-detail-name">' + esc(b.name) + '</span>' +
-      '<span class="bt-detail-state" style="color:' + STATE_COLOUR[b.state] + '">' + STATE_LABEL[b.state] + '</span></div>';
-    out += '<p class="bt-hero-ask">' + esc(b.doing) + '</p>';
-    out += '<div class="bt-strip">' +
-      '<div><b>' + mins(b.since) + '</b><span>here</span></div>' +
-      '<div><b>' + b.finished.length + '</b><span>finished</span></div>' +
-      '<div><b>' + b.failed.length + '</b><span>failed</span></div>' +
-      '<div><b>$' + b.cost.toFixed(2) + '</b><span>spent</span></div></div>';
-    out += '<p class="bt-room">' + esc(b.room) + '</p>';
-    if (b.wants) {
-      out += '<div class="bt-actions bt-actions-detail">' +
-        '<button type="button" class="bt-approve" data-approve="' + b.id + '">Approve</button>' +
-        '<button type="button" class="bt-deny" data-deny="' + b.id + '">Deny</button></div>';
-    }
-    out += '<h3 class="bt-sub">Worked on</h3><ul class="bt-jobs">';
-    b.finished.forEach(function (jb) {
-      out += '<li><span>' + esc(jb.title) + '</span><em>' + esc(jb.room) + ' \u00b7 ' + esc(jb.at) + ' \u00b7 $' + jb.cost.toFixed(2) + '</em></li>';
-    });
-    b.failed.forEach(function (jb) {
-      out += '<li class="is-bad"><span>' + esc(jb.title) + '</span><em>' + esc(jb.room) + ' \u00b7 ' + esc(jb.at) + ' \u00b7 failed</em></li>';
-    });
-    if (b.finished.length + b.failed.length === 0) {
-      out += '<li class="is-quiet">Nothing finished yet.</li>';
-    }
-    out += '</ul>';
-    out += '<h3 class="bt-sub">History</h3><ul class="bt-history">';
-    b.history.forEach(function (h) {
-      out += '<li><span>' + esc(h.at) + '</span>' + esc(h.text) + '</li>';
-    });
-    out += '</ul>';
-    return out;
-  }
-
-  function render() {
-    var w = waiting(), r = running();
-    document.getElementById("fact").textContent = w.length + " waiting on you \u00b7 " + r.length + " running";
-
-    var screen = document.getElementById("screen");
-    if (state.tab === "queue") screen.innerHTML = queueScreen();
-    else if (state.tab === "fleet") screen.innerHTML = fleetScreen();
-    else screen.innerHTML = botScreen();
-
-    var b = openBotObj();
-    var tabs = document.getElementById("tabs");
-    tabs.innerHTML =
-      '<button type="button" class="bt-tab' + (state.tab === "queue" ? " is-on" : "") + '" data-tab="queue">Queue' +
-        (w.length ? '<span class="bt-count">' + w.length + '</span>' : '') + '</button>' +
-      '<button type="button" class="bt-tab' + (state.tab === "fleet" ? " is-on" : "") + '" data-tab="fleet">Fleet</button>' +
-      '<button type="button" class="bt-tab' + (state.tab === "bot" ? " is-on" : "") + '" data-tab="bot">' + esc(b ? b.name : "Bot") + '</button>';
-  }
-
-  document.addEventListener("click", function (e) {
-    var el = e.target.closest ? e.target.closest("[data-tab],[data-open],[data-approve],[data-deny]") : null;
-    if (!el) return;
-    if (el.hasAttribute("data-tab")) { state.tab = el.getAttribute("data-tab"); render(); return; }
-    if (el.hasAttribute("data-open")) { state.openId = el.getAttribute("data-open"); state.tab = "bot"; render(); return; }
-    if (el.hasAttribute("data-approve")) { decide(el.getAttribute("data-approve"), true); return; }
-    if (el.hasAttribute("data-deny")) { decide(el.getAttribute("data-deny"), false); return; }
-  });
-
-  render();
-
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", function () {
-      navigator.serviceWorker.register("sw.js").catch(function () {});
-    });
-  }
-})();
-</script>
+<p class="sr" id="say" aria-live="polite"></p>
+<script src="app.js"></script>
 </body>
 </html>
