@@ -1536,7 +1536,7 @@ const kg = ref.kg, reps = ref.sets.map(s => s.reps), r = fitN(reps, n);
 const tr = k => rirT[k] != null ? rirT[k] : rirT[rirT.length - 1];
 const B0 = barOf(ex), predAt = (w, k) => predReps(ref.e1, w + B0, tr(k), bias);
 const clampR = x => Math.max(lo, Math.min(hi, x));
-const out = (k, rr, tag, why) => ({ kg: k, reps: fitN(rr, n), sets: n, tag, reason: (lastTxt + (typeof rangeNote === "string" ? rangeNote : "") + why).trim(), brain: 1, e1: ref.e1, r: block ? block.r : null });
+const out = (k, rr, tag, why) => ({ kg: k, reps: fitN(rr, n).map(x => Math.min(cap, x)), sets: n, tag, reason: (lastTxt + (typeof rangeNote === "string" ? rangeNote : "") + why).trim(), brain: 1, e1: ref.e1, r: block ? block.r : null });
 const next = stepUp(kg, step), jump = (next - kg) / (kg + B0);
 const pNext = ref.e1 ? predReps(ref.e1, next + B0, rirT[0] != null ? rirT[0] : 2, bias) : null;
 const cap = jump > BRAIN.bigJump || (pNext != null && pNext < lo - 1) || (pNext == null && jump > BRAIN.bigJump / 2) ? hi + BRAIN.overshoot : hi;   // T12: build reps while the next weight is too far
@@ -1754,7 +1754,7 @@ if (first) add(first, 2);
 ranked.filter(x => x !== first).forEach(x => add(x, 1));
 return { items: out, minutes: Math.round(t) };
 }
-const APP_VERSION = "15.88";
+const APP_VERSION = "15.91";
 const DEMO = /[?&]demo=1/.test(location.search); // hidden test switch ?demo=1 in the address: example weeks instead of his log
 const pad2 = n => String(n).padStart(2, "0");
 const dstr = dt => dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
@@ -2720,7 +2720,7 @@ o.stop(now + len + 0.02);
 });
 } catch (_) {}
 }
-const BUZZ = ".n4-tg,.sw,.sw8,.ck,[role=switch]";
+const BUZZ = ".ck,[role=switch]"; // the on/off switches tick by themselves (app/glass-switch.js)
 const hapticsWork = "switch" in HTMLInputElement.prototype || /[?&]hp=1/.test(location.search);
 let glideTook = 0;
 window.addEventListener("pointerdown", () => (glideTook = 0), true);
@@ -2873,7 +2873,6 @@ sh.style.transform = "";
 $("#scrim").classList.add("on");
 sh.classList.add("on");
 if (opts.bottom) body.scrollTop = body.scrollHeight;
-runRings(body);
 if (name === "iwmenu" && !wasOpen && sh.animate)
 sh.animate(
 [
@@ -3078,13 +3077,13 @@ return;
 const m = paneShow(TAB),
 keep = m.dataset.tab === TAB ? m.scrollTop : tabScroll[TAB] || 0,
 ok = tabSwitching && paneIsFresh(m);
-m.classList.toggle("tseen", ok);
-if (!ok) {
+if (ok) moveAgain(m);
+else {
 paneFill(m, TAB);
 m.scrollTop = keep;
+startMoving(m);
 }
 colorTheDay();
-runRings(m); // a tab that was already there doesn't raise its bars again, like Apple's
 m.__sc = null;
 watchScrollEdge(m);
 paneWarm();
@@ -3104,12 +3103,9 @@ PAGE = null;
 pageStack = [];
 } // the workout is over
 renderCount++;
-if (!PAGE && profileToReturnTo) {
-const v = profileToReturnTo;
-setTimeout(() => {
-if (profileToReturnTo === v && !PAGE) profileToReturnTo = null;
-}, 0);
-}
+drawStill = !!keepScroll; // a page that opens grows its graph, one that is only drawn again where it stands does not
+if (pageOnSheet && pageOnSheet !== (pageStack[0] || PAGE)) closeProfile(); // the page over the profile sheet is gone without a Back: a workout started
+if (!PAGE && keepScroll && profileViews && profileViews[profileViews.length - 1] === "menu") afterSwitch(() => drawProfile(0)); // his settings stand on it
 const pg = $("#page"),
 y = pg.scrollTop,
 K = PAGE && PAGE.kind;
@@ -3139,11 +3135,12 @@ pg.innerHTML = K.startsWith("n4")
 : "";
 pg.dataset.c = K === "muscle" ? "bd" : "";
 }
+drawStill = false;
 drawMiniPlayer();
 if (PAGE) {
 bindPlainSwitch(pg);
 $$(".gsw", pg).forEach(b => placeThumb(b, null, true));
-runRings(pg);
+if (!keepScroll) startMoving(pg);
 watchScrollEdge(pg);
 if (keepScroll) pg.scrollTop = y;
 if (K === "log" && setOn("keepAlive")) wakeOn();
@@ -3162,7 +3159,10 @@ updateWorkoutNav();
 if (K === "wsum") drawFinishBody(PAGE.id, 0);
 drawTrumpFinish(PAGE.id);
 }
-} else if (!workoutFalling) pg.classList.remove("vup");
+} else {
+if (!workoutFalling) pg.classList.remove("vup");
+uncoverTab();
+}
 moveBarOutside();
 requestAnimationFrame(layStacks);
 runBarClock();
@@ -3178,6 +3178,7 @@ return ok;
 function openPage(p) {
 const from = PAGE,
 pg = $("#page");
+if (!from && profileViews) sheetUnderPage(p);
 if (from && KEPT_PAGES.test(from.kind)) {
 from._dom = putPageAside(pg);
 from._y = from._dom.y;
@@ -3190,6 +3191,7 @@ if (from) pageStack.push(from);
 else {
 tabScroll[TAB] = $("#main").scrollTop;
 pg.__slideAt = Date.now();
+setTimeout(coverTab, 450); // once the page covers it
 }
 PAGE = p;
 closeSheet();
@@ -3202,6 +3204,8 @@ hidePageUnderneath();
 if (PAGE && PAGE._r0 && graphStates[PAGE.kind]) graphStates[PAGE.kind].r = PAGE._r0; // a page that was opened for one day goes back to its own range
 const usable = isKeptPage(pageStack[pageStack.length - 1]);
 PAGE = pageStack.pop() || null;
+const toSheet = !PAGE && pageOnSheet;
+if (toSheet) backToSheet();
 pg.scrollTop = 0;
 const kept = PAGE && PAGE._dom;
 if (kept) PAGE._dom = null;
@@ -3211,11 +3215,14 @@ if (kept) kept.h.remove();
 renderPage();
 }
 if (!PAGE && !homeUnchanged()) {
+const draw = () => {
+if (PAGE) return void (homeStillSame = false); // already on the next page, so later
 const y = $("#main").scrollTop;
 render();
 $("#main").scrollTop = y;
+};
+toSheet ? setTimeout(draw, 440) : draw(); // under the sheet it can wait until the page has slid away
 }
-if (!PAGE && profileToReturnTo) openProfile(profileToReturnTo); // back to the Profile sheet it was opened from
 if (PAGE && PAGE._y && /^n4(sets|ex|workouts|mon|scale|wgrp|m_\w+)$/.test(PAGE.kind)) {
 pg.querySelectorAll(".n4-list").forEach(l => {
 l.style.contentVisibility = "visible";
@@ -3234,45 +3241,45 @@ return (
 );
 }
 let ringTimer = 0;
-function runRings(root) {
-const list = (root || document).querySelectorAll("svg.dsv[data-f]");
-if (!list.length) return;
-let any = false;
-list.forEach(sv => {
-if (sv.__ran) return;
-sv.__ran = 1;
-any = true;
-const arc = sv.querySelector(".arc"),
-bg = sv.querySelector(".dbg"),
-c = arc && parseFloat(arc.getAttribute("stroke-dasharray"));
-if (c) arc.style.strokeDashoffset = "calc(" + c + "px - " + (c - sv.dataset.off).toFixed(3) + "px * var(--rg))";
-if (bg) bg.style.transform = "rotate(calc(" + sv.dataset.rot + "deg * var(--rg)))";
-});
-if (!any) return;
+function startMoving(el) {
+el.classList.add("waits");
+el.classList.remove("zero");
+if (el.querySelector("svg.dsv[data-f], .h-ring, .n4-bars, .n4-wkw")) {
 document.body.classList.add("ringing");
 clearTimeout(ringTimer);
-ringTimer = setTimeout(() => document.body.classList.remove("ringing"), 1050);
-const wait = root && root.__slideAt ? Math.max(0, 380 - (Date.now() - root.__slideAt)) : 0;
-if (wait) {
-clearTimeout(ringTimer);
-ringTimer = setTimeout(() => document.body.classList.remove("ringing"), 1050 + wait);
+ringTimer = setTimeout(() => document.body.classList.remove("ringing"), 1100);
 }
-setTimeout(
-() =>
-requestAnimationFrame(() =>
-requestAnimationFrame(() => {
-list.forEach(sv => {
-if (sv.__set) return;
-sv.__set = 1;
-const arc = sv.querySelector(".arc"),
-bg = sv.querySelector(".dbg");
-if (arc || bg) sv.style.setProperty("--rg", 1);
-});
-})
-),
-wait
-);
+let first = 0,
+last = 0,
+even = 0;
+const look = now => {
+first = first || now;
+even = last && now - last < 40 ? even + 1 : 0;
+last = now;
+if (even < 2 && now - first < 500) return requestAnimationFrame(look);
+if (el.id === "main" && tabIsCovered) return; // a page lies over it by now
+el.classList.remove("waits");
+};
+requestAnimationFrame(look);
 }
+function moveAgain(tab) {
+tab.querySelectorAll(".n4-wkw.n4-still").forEach(e => e.classList.remove("n4-still"));
+tab.querySelectorAll("[data-hp].still").forEach(e => e.classList.remove("still"));
+tab.classList.add("zero");
+void tab.offsetWidth; // the browser has to see them without a move first, or it goes on with the old one
+startMoving(tab);
+}
+let tabIsCovered = false;
+const coverTab = () => {
+if (!PAGE || PAGE.kind === "log" || pageOnSheet) return;
+tabIsCovered = true;
+$("#main").classList.add("zero");
+};
+const uncoverTab = () => {
+if (!tabIsCovered) return;
+tabIsCovered = false;
+moveAgain($("#main"));
+};
 function watchScrollEdge(el) {
 if (el.__edge) return updateScrollEdge(el);
 el.__edge = 1;
@@ -3299,6 +3306,7 @@ const y = pg.scrollTop;
 pg.querySelectorAll(".n4-list").forEach(l => {
 l.style.contentVisibility = "visible";
 }); // real heights, so it stands at the same spot
+pg.querySelectorAll(".n4-ch, .n4-wkw, .n4-eb, svg.dsv").forEach(e => e.classList.add("n4-still")); // moving a node would start its animation again
 while (pg.firstChild) h.appendChild(pg.firstChild);
 return { h, y, ev: EV.length, gen: drawGeneration, day: today() };
 }
@@ -3324,6 +3332,7 @@ const pg = $("#page"),
 m = /translateX\(([\d.]+)px\)/.exec(pg.style.transform || ""),
 prev = pageStack[pageStack.length - 1],
 kept = isKeptPage(prev) && prev._dom;
+if (pageOnSheet && !prev) return sheetFollows(m ? Math.max(0, 1 - +m[1] / (pg.clientWidth || innerWidth)) : 1, pg.style.transition);
 if (!m || !PAGE || !prev || !(kept || prev.__snap)) return hidePageUnderneath();
 if (!pageUnderneath && kept) {
 pageUnderneath = kept.h;
@@ -3356,10 +3365,9 @@ return a;
 ACT.tab = el => {
 const t = el.dataset.tab;
 if (editing) {
-if (t === TAB) return editing.s.scrollTo({ top: 0, behavior: wantsNoMotion() ? "auto" : "smooth" });
-if (t !== "workout") return carryEditMode(t, then => changeTab(el, then)); // from Home to Summary and back it stays on
-ACT.e6done();
-} // edit mode is open
+if (t === TAB) return editing.s.scrollTo({ top: 0, behavior: "smooth" });
+closeEditMode(); // going to another tab ends it, so no card shakes on any other page
+}
 tabScroll[TAB] = $("#main").scrollTop;
 if (t === TAB) {
 $("#main").scrollTo({ top: 0, behavior: "smooth" });
@@ -3367,7 +3375,7 @@ return;
 }
 changeTab(el);
 };
-function changeTab(el, then) {
+function changeTab(el) {
 const t = el.dataset.tab,
 bs = tabButtons(),
 from = bs.findIndex(b => b.classList.contains("on")),
@@ -3383,7 +3391,6 @@ render();
 } finally {
 tabSwitching = false;
 }
-if (then) then();
 };
 if (el._glass) {
 fade();
@@ -3393,6 +3400,7 @@ if (to >= 0 && tabGlassInPlace()) {
 tabGlass.run = true;
 tabGlass.rid = (tabGlass.rid || 0) + 1;
 tellTabGlass({ t: "fly", from: from >= 0 ? from : to, to, id: tabGlass.rid });
+landTabGlass();
 fade();
 return;
 }
@@ -3814,6 +3822,7 @@ L = $("#tabs .lens"),
 c = b.offsetLeft + b.offsetWidth / 2;
 if (D.gl) {
 tellTabGlass({ t: "up", idx: tabButtons().indexOf(b) });
+landTabGlass();
 if (b.dataset.tab !== TAB && !(e && e.type === "pointercancel")) {
 b._glass = 1;
 try {
@@ -3850,6 +3859,7 @@ console.error(err);
 };
 cap.addEventListener("pointerup", end);
 cap.addEventListener("pointercancel", end);
+cap.addEventListener("lostpointercapture", end);
 addEventListener(
 "pointerup",
 () =>
@@ -4260,6 +4270,21 @@ gl.clearColor(0, 0, 0, 0);
 gl.clear(gl.COLOR_BUFFER_BIT);
 gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
 }
+function isBlank() {
+if (SW || !D.rows) return false;
+if (gl.isContextLost()) return true;
+const w = cv.width,
+px = new Uint8Array(w * 4);
+return [0, 1].some(end => {
+S = { x: D.centers[0], xv: 0, s: 0, q: 1, on: 0, end: !end };
+draw();
+S = null;
+return !D.rows.every(y => {
+gl.readPixels(0, cv.height - 1 - Math.round(y * D.dpr), w, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+return px.some((v, i) => v > 110 && i % 4 < 3);
+});
+});
+}
 const LGM = { holdK: 520, flyK: 272, sK: 600, qK: 420, relaxK: 110, swell: 0.07, land: 0.85, vRef: 1600 };
 function loop() {
 if (!S) return;
@@ -4272,6 +4297,10 @@ for (let i = 0; i < nSub && S; i++) if (step(dt)) return;
 if (!S) return;
 draw();
 if (!shown) {
+if (gl && gl.isContextLost()) {
+S = null;
+return post({ t: "blank" });
+}
 shown = true;
 post({ t: "shown", id: S.id });
 }
@@ -4348,10 +4377,18 @@ TA = m.A.map((b, i) => tex(b, TA[i]));
 TR = m.R.map((b, i) => tex(b, TR[i]));
 TB = tex(m.B, TB);
 m.A.concat(m.R, [m.B]).forEach(b => b.close && b.close());
-post({ t: "ready" });
+S = null;
+CAF(raf);
+const blank = isBlank();
+clr();
+post({ t: blank ? "blank" : "ready" });
 return;
 }
 if (!D) return;
+if (m.t === "look" && !S) {
+if (isBlank()) post({ t: "blank" });
+else clr();
+}
 if (m.t === "down") {
 begin(m.from, m.on);
 if (m.re) S.on = Math.max(0, m.on);
@@ -4428,20 +4465,40 @@ else if (m.t === "shown") {
 if (tabGlass.run && m.id === tabGlass.rid) T.classList.add("lgon");
 } else if (m.t === "done") {
 if (m.id !== tabGlass.rid) return;
-tabGlass.run = false;
-const b = tabButtons().find(x => x.classList.contains("on"));
-if (b) {
-movePill(b, true);
-pillX = b.offsetLeft + b.offsetWidth / 2;
-}
-T.classList.remove("lgon");
+tabGlass.renewed = 0; // it works
+endTabGlass();
 requestAnimationFrame(() => tellTabGlass({ t: "clear" }));
+} else if (m.t === "blank") {
+endTabGlass();
+renewTabGlass();
 } else if (m.t === "error") {
 console.error("glass", m.e);
 tabGlass.ok = tabGlass.ready = false;
 T.classList.remove("lgon");
 tabGlass.run = false;
 }
+}
+function endTabGlass() {
+clearTimeout(tabGlass.safe);
+tabGlass.run = false;
+placeTabPill(true);
+$("#tabs").classList.remove("lgon");
+}
+function landTabGlass() {
+clearTimeout(tabGlass.safe);
+tabGlass.safe = setTimeout(() => {
+if (!tabGlass.run) return;
+tellTabGlass({ t: "stop" });
+endTabGlass();
+}, 1600);
+}
+function renewTabGlass() {
+tabGlass.ok = tabGlass.ready = false;
+if (tabGlass.worker) tabGlass.worker.terminate();
+tabGlass.cv.remove();
+tabGlass.cv = tabGlass.worker = tabGlass.local = null;
+tabGlass.renewed = (tabGlass.renewed || 0) + 1;
+if (tabGlass.renewed < 6) setTimeout(initTabGlass, 500);
 }
 function initTabGlass() {
 const cap = $("#tabs .tcap");
@@ -4477,6 +4534,8 @@ tabGlass.mode = "page";
 }
 tabGlass.ok = true;
 buildTabGlass();
+if (tabGlass.bound) return;
+tabGlass.bound = true;
 window.addEventListener("resize", () => buildTabGlass());
 if (window.ResizeObserver)
 new ResizeObserver(() => {
@@ -4485,7 +4544,9 @@ if (!tabGlass.run && cap.offsetWidth && (!tabGlass.ready || tabGlassSignature() 
 document.addEventListener("visibilitychange", () => {
 if (document.visibilityState === "visible")
 setTimeout(() => {
-if (!tabGlass.run && tabGlassSignature() !== tabGlass.sig) buildTabGlass();
+if (tabGlass.run) return;
+if (tabGlassSignature() !== tabGlass.sig) buildTabGlass();
+else tellTabGlass({ t: "look" });
 }, 400);
 });
 [600, 1800].forEach(t =>
@@ -4514,8 +4575,10 @@ return (glassIconCache[s] = im.decode().then(() => im));
 let tabGlassBuild = 0;
 async function buildTabGlass() {
 if (!tabGlass.ok || tabGlass.run) return;
-const my = ++tabGlassBuild;
+const my = ++tabGlassBuild,
+look = tabGlassSignature();
 tabGlass.ready = false;
+if (!$("#tabs .tcap").offsetWidth) return; // hidden under a page: it is drawn when it comes back
 try {
 await document.fonts.ready;
 } catch (_) {}
@@ -4583,7 +4646,8 @@ R.push(await draw(false, i, true));
 }
 const B = await draw(true, -1);
 if (my !== tabGlassBuild) return;
-tabGlass.sig = tabGlassSignature();
+if (tabGlassSignature() !== look) return void buildTabGlass(); // the bar changed or went away while it was drawn
+tabGlass.sig = look;
 const pillEl = $("#tabs .pill"),
 pcs = pillEl ? getComputedStyle(pillEl).backgroundColor : "rgba(8,8,10,.62)";
 const num = s => (s.match(/[\d.]+/g) || [0, 0, 0, 1]).map(Number),
@@ -4602,6 +4666,7 @@ pillH: pillEl ? pillEl.offsetHeight : 50,
 tint: (v => [v[0] / 255, v[1] / 255, v[2] / 255, v.length > 3 ? v[3] : 1])(num(cs.getPropertyValue("--gl"))),
 pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
 centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2),
+rows: [".tic", ".tlb"].map(q => rel(btns[0].querySelector(q))).map(r => r.y + r.h / 2), // through the icons and through the words
 };
 Object.assign(tabGlass, d);
 tellTabGlass({ t: "tex", d, A, R, B }, A.concat(R, [B]));
@@ -4664,6 +4729,15 @@ if (switchGlass.run && m.id === switchGlass.rid && seg) seg.classList.add("lgon"
 } else if (m.t === "done") {
 if (m.id !== switchGlass.rid) return;
 endSwitchGlass();
+} else if (m.t === "blank") {
+switchGlass.ok = switchGlass.ready = switchGlass.run = false;
+switchGlass.key = "";
+if (seg) seg.classList.remove("lgr", "lgon");
+if (switchGlass.w) switchGlass.w.terminate();
+switchGlass.cv.remove();
+switchGlass.cv = switchGlass.w = switchGlass.local = switchGlass.owner = null;
+switchGlass.renewed = (switchGlass.renewed || 0) + 1;
+if (switchGlass.renewed < 6 && switchGlass.later) switchGlass.later(500);
 } else if (m.t === "error") {
 console.error("glass switch", m.e);
 switchGlass.ok = switchGlass.ready = false;
@@ -4811,6 +4885,7 @@ tint: (v => [v[0] / 255, v[1] / 255, v[2] / 255, 0.9])(num(getComputedStyle(seg)
 pill: [pv[0] / 255, pv[1] / 255, pv[2] / 255, pv.length > 3 ? pv[3] : 1],
 centers: btns.map(b => b.offsetLeft + b.offsetWidth / 2),
 };
+d.rows = [spots[0].y];
 switchGlass.centers = d.centers;
 switchGlass.sig = switchGlassSignature(seg);
 tellSwitchGlass({ t: "tex", d, A, R, B }, A.concat(R, [B]));
@@ -4941,7 +5016,10 @@ switchGlass.G = null;
 tellSwitchGlass({ t: "stop" });
 endSwitchGlass();
 }
-if (document.visibilityState === "visible") later(400);
+if (document.visibilityState === "visible") {
+if (switchGlass.ready) tellSwitchGlass({ t: "look" });
+later(400);
+}
 });
 later(300);
 })();
@@ -5884,6 +5962,269 @@ e.preventDefault();
 true
 );
 })();
+function glassSwitch(on, act, k, more) {
+return (
+'<span class="gw' +
+(on ? " on" : "") +
+'"><input type="checkbox"' +
+(setOn("vibe", true) ? " switch" : "") +
+(on ? " checked" : "") +
+' data-gw="' +
+act +
+'"' +
+(k ? ' data-k="' + k + '"' : "") +
+(more || "") +
+' aria-label="Switch"></span>'
+);
+}
+const SWITCH = { w: 63, h: 28, kw: 37, kh: 24, gw: 58, gh: 38, room: 16 }; // the pill, the knob at rest, the knob as glass, free space around
+let movingSwitch = null, // the one that is moving
+switchCanvas = null,
+switchLate = []; // what has to wait until it stands still
+const afterSwitch = f => (movingSwitch ? void switchLate.push(f) : f());
+const step01 = (a, b, x) => {
+const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+return t * t * (3 - 2 * t);
+};
+const pillEdge = (x, y, w, h) => {
+const r = h / 2,
+dx = Math.max(0, Math.abs(x) - (w / 2 - r));
+return Math.sqrt(dx * dx + y * y) - r;
+};
+function drawSwitch(M) {
+const S = SWITCH,
+c = switchCanvas,
+k = c.k,
+W = c.width,
+H = c.height,
+img = c.img,
+D = img.data,
+s = M.s,
+clear = step01(0.12, 0.85, s),
+gw = S.kw + (S.gw - S.kw) * s,
+gh = S.kh + (S.gh - S.kh) * s,
+gx = 2 + S.kw / 2 + (S.w - 4 - S.kw) * M.p, // the middle of the knob
+col = M.off.map((v, i) => v + (M.on[i] - v) * M.c),
+fog = (1 - clear) * 3 + 0.35; // on its way to glass it is still milky
+for (let j = 0, o = 0; j < H; j++) {
+const y = (j + 0.5) / k - S.room - S.h / 2;
+for (let i = 0; i < W; i++, o += 4) {
+const x = (i + 0.5) / k - S.room,
+g = pillEdge(x - gx, y, gw, gh),
+ing = Math.max(0, Math.min(1, 0.5 - g * k)),
+t = Math.max(0, Math.min(1, 0.5 - pillEdge(x - S.w / 2, y, S.w, S.h) * k));
+let r = col[0],
+gr = col[1],
+b = col[2],
+a = col[3] * t;
+if (ing < 1 && t && s > 0.02) {
+const f = 1 - s * (0.42 * Math.exp(-Math.max(0, g) * 1.7) + 0.16 * Math.exp(-Math.max(0, g) / 5));
+r *= f;
+gr *= f;
+b *= f;
+}
+if (ing) {
+const u = gw / 2 - Math.abs(x - gx), // from the end of the knob
+sx = gx + (x - gx) * (1 + 0.14 * s),
+corner = Math.min(3, 1.5 * (Math.max(0, Math.abs(y) - 14.5) / 3.3) ** 2),
+sy = y * (1 + (0.72 + 0.61 * step01(5, 11.5, u - corner) - 1) * s),
+seen = step01(fog, -fog, pillEdge(sx - S.w / 2, sy, S.w, S.h)) * col[3],
+shade = 1.05 - 0.27 * Math.max(step01(3, -10.5, y), step01(15, 3, u) * step01(9, -4, y)) * clear;
+let R = Math.min(255, col[0] * shade),
+G = Math.min(255, col[1] * shade),
+B = Math.min(255, col[2] * shade),
+A = seen + (1 - seen) * 0.05;
+const q = seen / (A || 1);
+R = R * q + 255 * (1 - q);
+G = G * q + 255 * (1 - q);
+B = B * q + 255 * (1 - q);
+const rim = Math.max(0, 1 + g / 0.75) * clear; // the thin bright edge
+if (rim > 0) {
+const under = step01(1.5, -1.5, pillEdge(sx - S.w / 2, 0, S.w, S.h)) * col[3],
+e = rim * (0.35 + 0.6 * under);
+R += (col[0] * under + 255 * (1 - under) - R) * rim;
+G += (col[1] * under + 255 * (1 - under) - G) * rim;
+B += (col[2] * under + 255 * (1 - under) - B) * rim;
+A = Math.max(A, e);
+}
+const white = 1 - clear;
+R += (255 - R) * white;
+G += (255 - G) * white;
+B += (255 - B) * white;
+A += (1 - A) * white;
+const na = A * ing + a * (1 - ing);
+if (na) {
+r = (R * A * ing + r * a * (1 - ing)) / na;
+gr = (G * A * ing + gr * a * (1 - ing)) / na;
+b = (B * A * ing + b * a * (1 - ing)) / na;
+}
+a = na;
+}
+D[o] = r;
+D[o + 1] = gr;
+D[o + 2] = b;
+D[o + 3] = a * 255;
+}
+}
+c.x.putImageData(img, 0, 0);
+}
+function moveSwitch(now) {
+const M = movingSwitch;
+if (!M) return;
+if (!M.el.isConnected) return stopSwitch();
+const dt = Math.min(0.034, (now - M.at) / 1000 || 0.016),
+near = (v, to, tau) => to + (v - to) * Math.exp(-dt / tau);
+M.at = now;
+const held = M.held || now < M.until,
+to = M.finger != null ? M.finger : M.is ? 1 : 0;
+if (M.finger != null) {
+M.p = near(M.p, to, 0.03);
+M.v = 0;
+} else {
+const w = 19;
+for (let n = 0; n < 4; n++) {
+M.v += ((to - M.p) * w * w - 2 * w * M.v) * (dt / 4);
+M.p += M.v * (dt / 4);
+}
+}
+M.s = near(M.s, held ? 1 : 0, held ? 0.04 : 0.075);
+M.c = near(M.c, M.is ? 1 : 0, 0.075);
+if (!held && M.s < 0.01 && Math.abs(M.p - to) < 0.004 && Math.abs(M.c - to) < 0.01) return stopSwitch();
+drawSwitch(M);
+M.raf = requestAnimationFrame(moveSwitch);
+}
+function stopSwitch() {
+const M = movingSwitch;
+if (!M) return;
+cancelAnimationFrame(M.raf);
+M.el.classList.remove("mv");
+M.el.classList.toggle("on", M.in.checked);
+switchCanvas.remove();
+movingSwitch = null;
+switchLate.splice(0).forEach(f => f());
+}
+function startSwitch(input, was) {
+const el = input.parentNode;
+if (movingSwitch && movingSwitch.el === el) return movingSwitch;
+stopSwitch();
+if (!switchCanvas) {
+const c = (switchCanvas = document.createElement("canvas")),
+S = SWITCH;
+c.k = Math.min(3, devicePixelRatio || 1);
+c.width = Math.round((S.w + 2 * S.room) * c.k);
+c.height = Math.round((S.h + 2 * S.room) * c.k);
+c.x = c.getContext("2d", { willReadFrequently: true });
+c.img = c.x.createImageData(c.width, c.height);
+}
+const colorWhen = on => {
+el.classList.toggle("on", on);
+const x = switchCanvas.x;
+x.clearRect(0, 0, 1, 1);
+x.fillStyle = getComputedStyle(el).backgroundColor;
+x.fillRect(0, 0, 1, 1);
+const d = x.getImageData(0, 0, 1, 1).data;
+return [d[0], d[1], d[2], d[3] / 255];
+};
+const M = (movingSwitch = { el, in: input, is: was, p: was ? 1 : 0, v: 0, s: 0, c: was ? 1 : 0, held: false, until: 0, finger: null });
+M.on = colorWhen(true);
+M.off = colorWhen(false);
+el.appendChild(switchCanvas);
+M.at = performance.now();
+drawSwitch(M);
+el.classList.add("mv");
+M.raf = requestAnimationFrame(moveSwitch);
+return M;
+}
+let switchTouch = null,
+switchDeaf = 0; // a late click of a tap that was already done by hand
+const switchInput = e => (e.target.matches && e.target.matches("input[data-gw]") ? e.target : null);
+function flipSwitch(input) {
+lastHapticTap = Date.now(); // the iPhone has ticked by itself
+const M = startSwitch(input, !input.checked);
+M.is = input.checked;
+M.finger = null;
+M.until = Math.max(M.until, performance.now() + 170);
+ACT[input.dataset.gw](input);
+}
+function turnSwitch(input, on) {
+input.checked = on;
+if (movingSwitch && movingSwitch.in === input) movingSwitch.is = on;
+else input.parentNode.classList.toggle("on", on);
+}
+document.addEventListener("change", e => {
+const i = switchInput(e);
+if (!i) return;
+if (switchTouch && switchTouch.in === i) switchTouch.done = true;
+flipSwitch(i);
+});
+document.addEventListener(
+"click",
+e => {
+if (switchInput(e) && Date.now() < switchDeaf) e.preventDefault();
+},
+true
+);
+document.addEventListener(
+"touchstart",
+e => {
+const i = switchInput(e);
+if (!i || e.touches.length > 1) return;
+const t = e.touches[0];
+switchTouch = { in: i, x: t.clientX, y: t.clientY, was: i.checked, box: i.getBoundingClientRect(), far: 0, moved: false, done: false };
+startSwitch(i, i.checked).held = true;
+},
+{ passive: true }
+);
+document.addEventListener(
+"touchmove",
+e => {
+const T = switchTouch,
+M = movingSwitch;
+if (!T || !M || M.in !== T.in) return;
+const x = e.touches[0].clientX,
+dx = x - T.x;
+T.far = Math.max(T.far, Math.abs(dx), Math.abs(e.touches[0].clientY - T.y));
+if (Math.abs(dx) < 4 && M.finger == null) return;
+const f = (T.was ? 1 : 0) + dx / (SWITCH.w - 4 - SWITCH.kw);
+M.finger = f < 0 ? -0.2 * (1 - Math.exp(f)) : f > 1 ? 1 + 0.2 * (1 - Math.exp(1 - f)) : f;
+const w = T.box.width,
+at = x - T.box.left,
+from = T.x - T.box.left,
+free = w - T.box.height;
+let edge = w / 2;
+if (!T.moved) edge = !M.is && from > free ? from + 0.4 * w : M.is && from < free ? from - 0.4 * w : edge;
+if (M.is ? at < edge : at >= edge) {
+M.is = !M.is;
+T.moved = true;
+}
+},
+{ passive: true }
+);
+const switchLeft = e => {
+const T = switchTouch,
+M = movingSwitch;
+if (!T) return;
+switchTouch = null;
+if (M && M.in === T.in) {
+M.held = false;
+M.finger = null;
+M.until = performance.now() + 110;
+}
+const tap = e.type === "touchend" && T.far < 24 && !T.moved;
+setTimeout(() => {
+if (T.done || !T.in.isConnected) return;
+const want = tap ? !T.was : M && T.moved ? M.is : T.was;
+if (e.type === "touchcancel" || want === T.in.checked) {
+if (M && movingSwitch === M) M.is = T.in.checked;
+return;
+}
+switchDeaf = Date.now() + 500;
+T.in.checked = want;
+flipSwitch(T.in);
+}, 90);
+};
+document.addEventListener("touchend", switchLeft, { passive: true });
+document.addEventListener("touchcancel", switchLeft, { passive: true });
 function makeRuler(box, o) {
 const at = n => (n - o.from) * o.gap,
 wide = at(o.to) + 60;
@@ -6617,35 +6958,33 @@ h +=
 return h;
 }
 const rangesOf = k => (HOME_PAGES[k] && HOME_PAGES[k].i && HOME_PAGES[k].i.rk) || ALL_RANGES; // a page can have fewer ranges (Scale weight: W M 6M Y)
+const rangeButtons = (words, on, attr) =>
+'<div class="n4-seg" style="grid-template-columns:repeat(' +
+words.length +
+',1fr)"><i class="n4-th" style="width:calc((100% - 4px) / ' +
+words.length +
+");transform:translateX(" +
+on * 100 +
+'%)"></i>' +
+words
+.map(
+(x, k) =>
+"<button " + attr(k) + (k === on ? ' class="on"' : "") + ' style="font-weight:' + (k === on ? 600 : 500) + '">' + x + "</button>"
+)
+.join("") +
+"</div>";
+function pickRange(seg, on) {
+$(".n4-th", seg).style.transform = "translateX(" + on * 100 + "%)";
+$$("button", seg).forEach((b, k) => {
+b.style.fontWeight = k === on ? "600" : "500";
+b.classList.toggle("on", k === on);
+});
+}
 function rangeSwitchHtml(k) {
 const st = graphState(k),
 rk = rangesOf(k);
 if (rk.indexOf(st.r) < 0) st.r = rk[0];
-const i = rk.indexOf(st.r);
-return (
-'<div class="n4-seg" style="grid-template-columns:repeat(' +
-rk.length +
-',1fr)"><i class="n4-th" style="width:calc((100% - 4px) / ' +
-rk.length +
-");transform:translateX(" +
-i * 100 +
-'%)"></i>' +
-rk
-.map(
-x =>
-'<button data-a="n4r" data-r="' +
-x +
-'"' +
-(x === st.r ? ' class="on"' : "") +
-' style="font-weight:' +
-(x === st.r ? 600 : 500) +
-'">' +
-x +
-"</button>"
-)
-.join("") +
-"</div>"
-);
+return rangeButtons(rk, rk.indexOf(st.r), i => 'data-a="n4r" data-r="' + rk[i] + '"');
 }
 function dateAxis(n) {
 const pad = "padding:0 calc(50% / " + n + ")";
@@ -6792,7 +7131,7 @@ glide = null;
 };
 document.addEventListener("pointerup", endGlide);
 document.addEventListener("pointercancel", endGlide);
-const wrapHomePage = (k, body, cls) => '<div class="n4' + (cls ? " " + cls : "") + '" data-n4="' + k + '">' + body + "</div>";
+const wrapHomePage = (k, body) => '<div class="n4" data-n4="' + k + '">' + body + "</div>";
 function homePageHtml(k) {
 if (k === "n4steps")
 fillHealthPage(
@@ -6820,7 +7159,7 @@ return colorPage(k, homePageUntoned(k));
 }
 function homePageUntoned(k) {
 if (PAGE_VIEWS[k]) return PAGE_VIEWS[k](); // Settings, Body details and their pages
-if (k === "n4score") return wrapHomePage(k, scorePageHtml(PAGE.day || TODAY), "n4-quiet"); // speed: only the ring moves, once the page has stopped sliding
+if (k === "n4score") return wrapHomePage(k, scorePageHtml(PAGE.day || TODAY));
 if (k === "n4weighin")
 return wrapHomePage(
 k,
@@ -6831,9 +7170,7 @@ weighInPageBody() +
 "</div></div>"
 );
 if (!HOME_PAGES[k]) return "";
-drawStill = true; // speed: a page slides in with its graph finished; only a change of range moves it
 const graph = rangeSwitchHtml(k) + '<div id="n4in">' + graphPageBody(k) + "</div>";
-drawStill = false;
 return wrapHomePage(k, HOME_PAGES[k].h.replace('<div id="app"></div>', graph));
 }
 function redrawGraph() {
@@ -6842,13 +7179,7 @@ box = $("#n4in");
 if (!k || !box || !HOME_PAGES[k] || !HOME_PAGES[k].i) return;
 const st = graphState(k),
 seg = $("#page .n4-seg");
-if (seg) {
-$(".n4-th", seg).style.transform = "translateX(" + rangesOf(k).indexOf(st.r) * 100 + "%)";
-$$("button", seg).forEach(b => {
-b.style.fontWeight = b.dataset.r === st.r ? "600" : "500";
-b.classList.toggle("on", b.dataset.r === st.r);
-});
-}
+if (seg) pickRange(seg, rangesOf(k).indexOf(st.r));
 const h = graphPageBody(k),
 j = h.indexOf('<div id="n4below">'),
 nb = $("#n4below", box);
@@ -7988,9 +8319,9 @@ goal: c.goal || 6,
 split: c.split || 6,
 rest: c.rest || 2,
 wkStart: c.wkStart || "sun",
-fb: c.fb || [],
+fb: c.fb || [], // what he wrote in Send feedback before 15.90. The page is gone, his words stay
 health: c.health && typeof c.health === "object" ? c.health : {}, // the order of the cards on Summary (health/order.js)
-app: Object.assign({ start: "dashboard", ask: false, recap: false, calm: false }, c.app || {}), // Settings, When NitFit opens and Less motion
+app: Object.assign({ start: "dashboard", ask: false, recap: false }, c.app || {}), // Settings, When NitFit opens
 };
 }
 function goalStartWeight(c) {
@@ -8400,7 +8731,6 @@ openPage({ kind: "n4workouts" });
 };
 function applyStartSettings() {
 const a = homeSettings().app;
-applyLessMotion();
 if (START_TABS.some(x => x[0] === a.start)) TAB = a.start;
 setTimeout(greetOnOpen, 1100);
 }
@@ -9100,7 +9430,7 @@ let s =
 '<svg class="dsv ' +
 kcls +
 '"' +
-(still ? "" : ' data-f="' + f.toFixed(5) + '" data-off="' + off.toFixed(3) + '" data-rot="' + rot.toFixed(3) + '"') +
+(still ? "" : ' data-f="' + f.toFixed(5) + '"') +
 ' width="' +
 size +
 '" height="' +
@@ -9143,7 +9473,7 @@ m +
 " " +
 m +
 ')"' +
-(still ? "" : ' style="transition:stroke-dashoffset .9s cubic-bezier(.25,.46,.2,1)"') +
+(still ? "" : ' style="stroke-dashoffset:calc(' + c.toFixed(3) + "px - " + L.toFixed(3) + 'px * var(--rg))"') +
 "/>";
 if (arrow && f > 0.004)
 s +=
@@ -9152,7 +9482,7 @@ m +
 "px " +
 m +
 "px;" +
-(still ? "transform:rotate(" + rot + "deg)" : "transition:transform .9s cubic-bezier(.25,.46,.2,1)") +
+(still ? "transform:rotate(" + rot + "deg)" : "transform:rotate(calc(" + rot.toFixed(3) + "deg * var(--rg)))") +
 '"><g transform="translate(' +
 m +
 " " +
@@ -9526,7 +9856,8 @@ let backSwipeX = null,
 backSwipeY = 0,
 backSwipeDx = 0,
 backSwipeStart = 0,
-backSwiping = false;
+backSwiping = false,
+pageWasSwiped = false; // the page is already gone with his finger
 document.addEventListener(
 "touchstart",
 e => {
@@ -9542,7 +9873,7 @@ e.touches.length > 1 ||
 PAGE.kind === "n4score" ||
 (t.clientX >= EDGE && swipesDays()) || // there a swipe turns the day (health/drawing.js)
 $("#n4cal") ||
-(e.target.closest && e.target.closest(".n4-seg,.n4-gl,.h-gl,.h-turn,.n4-wrl,#n4wks"))
+(e.target.closest && e.target.closest(".n4-seg,.n4-gl,.h-gl,.h-turn,.n4-wrl,#n4wks,.gw"))
 )
 return;
 backSwipeX = t.clientX;
@@ -9566,6 +9897,7 @@ return;
 } // scrolling
 if (dx > 10 && dx > Math.abs(dy) * 1.2) {
 backSwiping = true;
+if (!pageStack.length) uncoverTab(); // his tab shows at the left now, so it starts to grow
 pg.style.transition = "none";
 } else return;
 }
@@ -9589,7 +9921,9 @@ pg.style.transform = "translateX(" + w + "px)";
 setTimeout(() => {
 pg.style.transition = "none";
 pg.style.transform = "";
+pageWasSwiped = true;
 ACT.pageBack();
+pageWasSwiped = false;
 setTimeout(() => {
 pg.style.transition = "";
 }, 30);
@@ -9598,6 +9932,7 @@ pg.style.transition = "";
 pg.style.transform = "";
 setTimeout(() => {
 pg.style.transition = "";
+if (!pageStack.length) coverTab();
 }, 300);
 }
 });
@@ -10186,7 +10521,7 @@ R.t = setTimeout(() => {
 R.auto = false;
 }, 90);
 };
-if (now || matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+if (now) return done();
 let x = sc.scrollLeft,
 t0 = 0;
 const step = t => {
@@ -10942,19 +11277,21 @@ ACT.n6wgo = () => {
 haptic();
 startWeather();
 };
-ACT.n6wtog = () => {
-haptic();
-if (weatherOn()) {
+ACT.n6wtog = el => {
+if (!el.checked) {
 weather = { on: 0, no: 1 };
 roughPlace = null;
 saveWeather();
 showWeather();
 drawWeatherToggle();
-} else startWeather();
+} else {
+startWeather();
+if (!askingWeather) drawWeatherToggle(); // no location on this device
+}
 };
 function drawWeatherToggle() {
-const b = $('#page [data-a="n6wtog"]');
-if (b) b.classList.toggle("n4-on", weatherOn());
+const b = $('[data-gw="n6wtog"]');
+if (b && b.checked !== weatherOn()) turnSwitch(b, weatherOn());
 }
 document.addEventListener("visibilitychange", () => {
 if (!document.hidden) setTimeout(refreshWeather, 600);
@@ -11029,7 +11366,6 @@ out.H = Math.max(0, y - 10);
 return out;
 }
 const isFixedCard = id => FIXED_CARDS.includes(id);
-const wantsNoMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const asPicture = h => h.replace(/<label class="hp"[^>]*><input[^>]*><\/label>/g, "").replace(/ data-(a|k|x|c|i)="[^"]*"/g, ""); // a picture of a card: nothing in it can be tapped
 function cardName(id, c) {
 c = c || homeSettings();
@@ -11235,7 +11571,7 @@ hide: id => muscleChange(id, false),
 add: () => openCardSheet(),
 tap: id => openCardSheet(id),
 menu: [
-["e6hc", "Edit"],
+["e6hm", "Edit"],
 ["e6hr", "Hide", 1],
 ],
 ready: () => readyThePlus(),
@@ -11249,29 +11585,17 @@ mountCardSheet();
 }, 650);
 }
 let editing = null; // open: { B the board, ids, el, drag, W, gone: taken off this time }
-function carryEditMode(tab, go) {
-const old = editing,
-B = [HOME_BOARD, HEALTH_BOARD].find(b => b.tab === tab);
-dropCard();
-if (cardSheet) closeCardSheet();
-unmountCardSheet();
-tabScroll[TAB] = old.s.scrollTop;
-editing = null;
-go(() => {
-openEditMode(B);
-setTimeout(() => old.root.remove(), 200);
-});
-}
-function openEditMode(B = HOME_BOARD) {
+function openEditMode(B = HOME_BOARD, dark) {
 if (editing) return true;
 const main = $("#main"),
 dg = $(B.grid);
-if (!dg || PAGE) return false;
+if (!dg || PAGE || TAB !== B.tab) return false;
 closeSheet();
 const top = dg.getBoundingClientRect().top - main.getBoundingClientRect().top + main.scrollTop,
 root = document.createElement("div");
 root.id = "e6";
 root.className = "n4";
+if (dark) root.style.transition = "none";
 root.innerHTML =
 '<div class="e6-s"><div style="height:' +
 top +
@@ -11463,7 +11787,6 @@ haptic();
 }
 ACT.n4edit = () => {
 if (profileViews) closeProfile();
-profileToReturnTo = null;
 if (PAGE || TAB !== "dashboard") {
 PAGE = null;
 pageStack = [];
@@ -11474,14 +11797,7 @@ setTimeout(openEditMode, 330);
 haptic();
 };
 function redrawHomeStill(f) {
-const h = document.documentElement,
-was = h.classList.contains("n4calm");
-h.classList.add("n4calm");
-try {
 f();
-} finally {
-if (!was) h.classList.remove("n4calm");
-}
 const m = $("#main");
 if (m && m.getAnimations)
 m.getAnimations({ subtree: true }).forEach(a => {
@@ -11491,20 +11807,26 @@ if (t.iterations !== Infinity) a.finish();
 } catch (e) {}
 });
 }
-ACT.e6done = () => {
-if (!editing) return;
+function closeEditMode(draw) {
 dropCard();
-if (cardSheet) unmountCardSheet();
+if (cardSheet) closeCardSheet();
+unmountCardSheet();
 const R = editing.root,
 y = editing.s.scrollTop;
 editing = null;
-haptic();
-redrawHomeStill(render);
+if (draw) draw();
 $("#main").scrollTop = y;
 document.body.classList.remove("e6on", "e6over");
+if (!draw) return void R.remove();
+R.style.transition = "";
 R.classList.remove("on");
 R.classList.add("out");
 setTimeout(() => R.remove(), 300);
+}
+ACT.e6done = () => {
+if (!editing) return;
+haptic();
+closeEditMode(() => redrawHomeStill(render));
 };
 ACT.e6add = () => {
 if (!editing || editing.drag) return;
@@ -11527,7 +11849,7 @@ editing.gone.push(id);
 saveEditOrder(editing.B.hide(id));
 fillEditGrid();
 };
-function changeHomeCards(f, fade) {
+function changeHomeCards(f) {
 const R = {},
 all = () => [...document.querySelectorAll("#main .n4-dg > [data-cid]")];
 all().forEach(e => {
@@ -11535,12 +11857,11 @@ R[e.dataset.cid] = e.getBoundingClientRect();
 });
 f();
 render();
-if (wantsNoMotion()) return;
 all().forEach(e => {
 const a = R[e.dataset.cid],
 b = e.getBoundingClientRect();
 if (!e.animate) return;
-if (!a || e.dataset.cid === fade) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+if (!a) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
 else if (Math.abs(a.left - b.left) + Math.abs(a.top - b.top) > 1)
 e.animate([{ transform: "translate(" + (a.left - b.left) + "px," + (a.top - b.top) + "px)" }, { transform: "none" }], {
 duration: 420,
@@ -11622,19 +11943,11 @@ holdMenu = { B, id, card, root, live: true, x, y };
 pickBySliding($(".e6-mn", root));
 void root.offsetHeight;
 root.classList.add("on");
-if (!fx && B === HOME_BOARD)
-setTimeout(() => {
-if (holdMenu && holdMenu.root === root) mountCardSheet();
-}, 220); // the list behind Edit is put together once the menu stands
 }
 function closeHoldMenu(then) {
 const h = holdMenu;
 if (h) {
 holdMenu = null;
-if (!cardSheet)
-setTimeout(() => {
-if (!cardSheet && !editing && !holdMenu) unmountCardSheet();
-}, 300);
 h.root.classList.remove("on");
 document.body.classList.remove("e6hold");
 h.card.classList.remove("e6-held");
@@ -11643,12 +11956,11 @@ setTimeout(() => h.root.remove(), 160);
 if (then) then(); // what he picked starts at once, while the menu is still going away
 }
 ACT.e6hx = () => closeHoldMenu();
-ACT.e6hc = () => {
-const id = holdMenu && holdMenu.id;
-if (!id) return;
+ACT.e6hm = () => {
+if (!holdMenu) return;
+const B = holdMenu.B;
 haptic();
-openCardSheet(id);
-closeHoldMenu();
+closeHoldMenu(() => openEditMode(B, true));
 };
 function pickBySliding(mn) {
 const hl = $(".e6-hl", mn),
@@ -11775,7 +12087,7 @@ if (Math.hypot(x - h.x, y - h.y) > 14) {
 h.live = false;
 eat = Date.now();
 closeHoldMenu();
-if (openEditMode(h.B) && !h.B.fixed(h.id)) grabCard(h.id, x, y);
+if (openEditMode(h.B, true) && !h.B.fixed(h.id)) grabCard(h.id, x, y);
 }
 return;
 } // hold and pull: straight into edit mode
@@ -12015,11 +12327,6 @@ v = 0,
 go = false;
 C.to = (T, v0) => {
 cancelAnimationFrame(C.raf);
-if (wantsNoMotion()) {
-C.pos = T;
-layCarousel(C);
-return;
-}
 const A = C.pos - T,
 w = 18,
 B = (v0 || 0) + w * A,
@@ -12304,7 +12611,7 @@ b.dataset.a = k === "x" ? "e6ax" : "e6ab";
 b.setAttribute("aria-label", k === "x" ? "Close" : "Back");
 b.innerHTML = EDIT_ICONS[k];
 const s = b.firstChild;
-if (s.animate && !wantsNoMotion())
+if (s.animate)
 s.animate(
 [
 { opacity: 0, filter: "blur(5px)", transform: "scale(.7)" },
@@ -12417,7 +12724,7 @@ if (looksOf(id)) more.look = Object.assign({}, c.look, { [id]: lookOf(v) });
 if (rep && rep !== id && dash.includes(rep)) {
 dash = dash.filter(x => x !== id).map(x => (x === rep ? id : x));
 if (rep.startsWith("m-")) more.mus = (more.mus || c.mus).filter(x => x !== rep.slice(2));
-} // it stands where the held card stood, never twice
+} // it stands where that card stood, never twice
 else if (!dash.includes(id)) dash.push(id);
 const old = w === "swap" ? rep || id : null;
 closeCardSheet(() => {
@@ -12437,8 +12744,8 @@ if (h) h.remove();
 }
 fillEditGrid();
 const n = editing.el[id];
-if (n && n.animate && !wantsNoMotion()) n.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
-} else changeHomeCards(() => saveHomeSettings(Object.assign({ dash }, more)), id);
+if (n && n.animate) n.firstChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, easing: "ease-out" });
+} else changeHomeCards(() => saveHomeSettings(Object.assign({ dash }, more)));
 });
 };
 const pauses = () => {
@@ -12567,7 +12874,7 @@ was = $(card + ".n4-rw svg");
 redrawHomeStill(render);
 const now = $(card + ".n4-rw svg"),
 words = $(card + ".n4-rm");
-if (!was || !now || !now.animate || wantsNoMotion()) return;
+if (!was || !now || !now.animate) return;
 const off = !!currentPause(),
 ring = off ? was : now; // the coloured one
 if (off) {
@@ -12671,7 +12978,7 @@ rest = setTimeout(settle, 140);
 );
 s.addEventListener("click", e => {
 const i = sp.indexOf(e.target);
-if (i >= 0) s.scrollTo({ top: i * 30, behavior: wantsNoMotion() ? "auto" : "smooth" });
+if (i >= 0) s.scrollTo({ top: i * 30, behavior: "smooth" });
 });
 draw();
 void v.offsetHeight;
@@ -13044,7 +13351,7 @@ haptic();
 box.style.minHeight = box.offsetHeight + "px"; // an empty year is short: the page keeps its place under his finger
 $("#n4ps .pf-step").innerHTML = yearStepper(profileYear);
 box.innerHTML = yearBody(profileYear);
-if (box.animate && !wantsNoMotion())
+if (box.animate)
 box.animate(
 [
 { transform: "translateX(" + d * 26 + "px)", opacity: 0 },
@@ -13124,7 +13431,7 @@ function weekHills(ds, w) {
 const H = 150,
 st = w / 7,
 ground = hillsOf(setsOnDays(ds), st, 0.31),
-N = 9,
+N = 6,
 line = k => hillLine(ground, w, 112, H, k * (H - 40));
 return graphSvg(
 w,
@@ -13147,7 +13454,7 @@ k === N - 1
 : '<path fill="none" stroke="' +
 HILL_INK +
 '" stroke-width=".9" stroke-opacity="' +
-twoDigits(0.16 + k * 0.05) +
+twoDigits(0.14 + k * 0.06) +
 '" d="' +
 line((k + 1) / N) +
 '"/>'
@@ -13243,7 +13550,6 @@ return (
 );
 const s = ses.slice().sort((a, b) => sessionSets(b.id).length - sessionSets(a.id).length)[0], // two workouts: the big one gives the name and the picture
 Q = ses.flatMap(x => sessionSets(x.id)),
-reps = Q.reduce((a, x) => a + (x.reps || 0), 0),
 most = Math.max(...Q.map(x => x.kg || 0)),
 lifted = Q.reduce((a, x) => a + (x.kg || 0) * (x.reps || 0), 0),
 pic = pictureKindOf(s.dayKey) !== "rest";
@@ -13256,11 +13562,9 @@ esc(s.id) +
 esc(sessionName(s)) +
 '</h3><div class="pf-g2">' +
 glanceNumber("Sets", Q.length, "", "sets") +
-(reps ? glanceNumber("Reps", settingNumber(reps)) : "") +
+glanceNumber("Time", hoursText(minutesOf(ses))) +
 (most ? glanceNumber("Heaviest", fmtNumber(most), "kg") : "") +
 (lifted ? glanceNumber("Lifted", niceNumber(lifted), "kg") : "") +
-glanceNumber("Exercises", new Set(Q.map(x => x.exId)).size) +
-glanceNumber("Time", hoursText(minutesOf(ses))) +
 "</div></button>"
 );
 }
@@ -13281,7 +13585,7 @@ settingNumber(n) +
 "<small>" +
 (n === 1 ? "set" : "sets") +
 "</small></p>" +
-(n ? picture(ds, profileWidth() - 40 - 36) : "") +
+(n ? picture(ds, profileWidth() - 32 - 44) : "") +
 '<div class="pf-g3">' +
 glanceNumber("Workouts", ses.length) +
 glanceNumber("Time", hoursText(minutesOf(ses))) +
@@ -13300,7 +13604,6 @@ spanCard("Last month", lastMonthDays(), fiveWeekHills) +
 const CHECK_ICON =
 '<svg class="n4-chk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 let profileViews = null; // the views on the sheet, top one last: ["root", "rec"]; null = closed
-let profileToReturnTo = null; // a page was opened from the sheet: Back opens the sheet again on these views
 let profileHalf = false; // the sheet stands at 60 %
 function avatarHtml(size) {
 const c = homeSettings(),
@@ -13332,46 +13635,6 @@ return [...Array(7)].map((_, i) => shiftDay(a, i));
 const finishedWorkouts = ses => ses.filter(s => sessionSets(s.id).length);
 const opensProfileView = (t, val, v) => settingsRow(t, val, "n4psGo", { attr: ' data-v="' + v + '"' }),
 opensFromProfile = (t, val, k, r) => settingsRow(t, val, "n4psPage", { attr: ' data-k="' + k + '"' + (r ? ' data-r="' + r + '"' : "") });
-function milestones() {
-const S0 = finSessions(),
-H = exerciseHistory(),
-W = Object.keys(weightByDay())
-.filter(d => d <= TODAY)
-.sort();
-const at = (steps, list) => {
-const got = steps.filter(n => list.length >= n).map(n => [n, list[n - 1]]),
-nx = steps.find(n => list.length < n);
-return { got, nx, left: nx ? nx - list.length : 0 };
-};
-const sets = [];
-H.days.forEach(d => {
-for (let i = 0; i < H.day[d]; i++) sets.push(d);
-});
-let run = [],
-best = [];
-if (H.days.length)
-for (let w = weekStartOf(H.days[0]); w <= TODAY; w = shiftDay(w, 7)) {
-const e = shiftDay(w, 6),
-l = H.days.filter(d => d >= w && d <= e);
-if (l.length) {
-run.push(l[0]);
-if (run.length > best.length) best = run.slice();
-} else run = [];
-}
-return [
-[
-"Workouts",
-"workouts",
-at(
-[1, 10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000],
-S0.map(s => s.d)
-),
-],
-["Sets", "sets", at([100, 500, 1000, 2500, 5000, 7500, 10000, 15000, 20000], sets)],
-["Weeks in a row with a workout", "weeks", at([4, 8, 12, 26, 39, 52, 78, 104], best)],
-["Weigh-ins", "weigh-ins", at([10, 50, 100, 200, 300, 365, 500, 730], W)],
-];
-}
 const BIO_LONG = 150;
 const profileBio = p => (p.bio == null ? p.goal : p.bio) || "";
 const PENCIL_ICON =
@@ -13379,7 +13642,8 @@ const PENCIL_ICON =
 const BLUE_CHECK =
 '<svg class="pf-ok" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11"/><path d="M7.2 12.4l3.2 3.2 6.4-7" fill="none" stroke="#fff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const profileWidth = () => Math.min(innerWidth, 600);
-const PROFILE_LIGHT = ["root", "me", "years", "glance"]; // the views on the dark page with the quiet light. The lists stay on grey
+const PROFILE_OPEN = ["root", "me", "years", "glance"], // the views without cards of rows
+PROFILE_BLACK = ["root", "me", "years", "menu", "rec", "week"]; // on the black of every page. At a glance has its blue, Health its grey
 const PROFILE_VIEWS = {
 root: [
 "",
@@ -13429,7 +13693,11 @@ avatarHtml(104) +
 (S.settings.avatar ? "Change photo" : "Add a photo") +
 "</span></button>" +
 f("Name", line("name", p.name, 'placeholder="Your name" maxlength="40"')) +
-f("Username", "<i>@</i>" + line("user", p.user, 'maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false"')) +
+f(
+"Username",
+"<i>@</i>" + line("user", p.user, 'maxlength="30" autocapitalize="none" autocorrect="off" spellcheck="false"'),
+"<small>a to z, 0 to 9 and _</small>"
+) +
 f(
 "Bio",
 '<textarea data-pf="bio" rows="1" maxlength="' +
@@ -13442,43 +13710,7 @@ esc(bio) +
 );
 },
 ],
-menu: [
-"Settings",
-() => {
-const c = homeSettings(),
-H = exerciseHistory(),
-m = weightByDay(),
-lw = Object.keys(m)
-.filter(d => d <= TODAY)
-.sort()
-.pop(),
-wk = new Set(finishedWorkouts(sessionsOn(weekOf(0))).map(s => s.d)).size,
-got = milestones().reduce((a, x) => a + x[2].got.length, 0);
-return (
-settingsGroup(opensProfileView("At a glance", "", "glance") + opensFromProfile("App settings", "", "n4set")) +
-settingsGroup(
-opensFromProfile("Workouts", settingNumber(finSessions().length), "n4workouts", "Y") +
-opensFromProfile("Sets", settingNumber(H.sets), "n4sets", "Y") +
-opensProfileView("Personal records", settingNumber(newestRecords().length), "rec") +
-opensProfileView("Milestones", settingNumber(got), "mile"),
-"All time"
-) +
-settingsGroup(
-opensFromProfile("Weekly goal", wk + " of " + plural(c.goal, "day"), "n4goal") +
-opensProfileView("Last week", plural(finishedWorkouts(sessionsOn(weekOf(1))).length, "workout"), "week") +
-opensFromProfile(
-"Goal weight",
-c.body.wg ? (lw ? m[lw].toFixed(1) + " of " : "") + fmtNumber(c.body.wg) + " kg" : "Add",
-"n4body"
-)
-) +
-settingsGroup(
-settingsRow("Share my training", "", "n4share", { blue: true }) +
-settingsRow("Save a backup file", "", "exportFile", { blue: true })
-)
-);
-},
-],
+menu: ["Settings", () => settingsList()], // settings/settings.js
 rec: [
 "Personal records",
 () => {
@@ -13491,25 +13723,6 @@ settingsRow(esc(x.n), fmtNumber(x.kg) + " kg", "n4psRec", { attr: ' data-x="' + 
 '</div><p class="n4-sgf">The heaviest weight you have lifted on each exercise, and the day you first did it.</p>'
 : '<p class="n4-pno">Your heaviest lift on every exercise shows up here.</p>';
 },
-],
-mile: [
-"Milestones",
-() =>
-milestones()
-.map(([t, u, x]) =>
-settingsGroup(
-(x.nx
-? settingsRow(x.nx === 1 ? "First workout" : settingNumber(x.nx) + " " + u, settingNumber(x.left) + " to go", null)
-: "") +
-x.got
-.slice(-4)
-.reverse()
-.map(g => settingsRow(g[0] === 1 ? "First workout" : settingNumber(g[0]) + " " + u, dateText(g[1]), null))
-.join(""),
-t
-)
-)
-.join(""),
 ],
 week: [
 "Last week",
@@ -13566,44 +13779,78 @@ return h;
 },
 ],
 };
-function drawProfile(dir) {
-const root = $("#n4ps");
-if (!root || !profileViews) return;
-const v = profileViews[profileViews.length - 1],
-inn = $(".n4-psin", root),
-P = PROFILE_VIEWS[v];
-const sheet = $(".n4-pssheet", root),
+const onSheet = q => $("#n4ps .n4-pslay:not(.gone) " + q);
+function profileLayer(views) {
+const v = views[views.length - 1],
+P = PROFILE_VIEWS[v],
+lay = document.createElement("div"),
 button = (act, icon, name) => '<button class="n4-circ" data-a="' + act + '" aria-label="' + name + '">' + icon + "</button>";
-sheet.classList.toggle("pf", PROFILE_LIGHT.includes(v));
-sheet.classList.toggle("top", v === "root");
-$(".n4-psh", root).innerHTML =
-v === "root"
+lay.className =
+"n4 n4-pslay" + (PROFILE_OPEN.includes(v) ? " pf" : "") + (PROFILE_BLACK.includes(v) ? " bl" : "") + (v === "root" ? " top" : "");
+lay.innerHTML =
+'<div class="n4-psh">' +
+(v === "root"
 ? '<button class="pf-grab" data-a="pfGrab" aria-label="Make bigger or smaller"></button>'
 : v === "me"
 ? button("pfDrop", sampleExerciseMuscles, "Close without saving") +
 "<b>" +
 P[0] +
 '</b><button class="pf-done" data-a="n4psBack">Done</button>'
-: (profileViews.length > 1 ? button("n4psBack", BACK_ICON, "Back") : button("n4psClose", sampleExerciseMuscles, "Close")) +
+: (views.length > 1 ? button("n4psBack", BACK_ICON, "Back") : button("n4psClose", sampleExerciseMuscles, "Close")) +
 "<b>" +
 P[0] +
-"</b><span></span>";
-if (v !== "root" && profileHalf) moveProfile(false);
-inn.innerHTML = '<div class="n4-psv" data-v="' + v + '">' + P[1]() + "</div>";
-growBio();
-inn.scrollTop = 0;
-if (dir && inn.firstChild.animate && !matchMedia("(prefers-reduced-motion: reduce)").matches)
-[inn.firstChild, $(".n4-psh b", root)].forEach(
-(e, i) =>
-e &&
-e.animate(
-[
-{ transform: "translateX(" + dir * (i ? 40 : 90) + "px)", opacity: 0 },
-{ transform: "none", opacity: 1 },
-],
-{ duration: 380, easing: "cubic-bezier(.32,.72,0,1)" }
-)
+"</b><span></span>") +
+'</div><div class="n4-psin"><div class="n4-psv" data-v="' +
+v +
+'">' +
+P[1]() +
+"</div></div>";
+return lay;
+}
+document.addEventListener(
+"scroll",
+e => {
+const v = e.target;
+if (!v.classList || !v.classList.contains("n4-psin")) return;
+const y = between(v.scrollTop, 0, 14);
+if (v.__fade === y) return;
+v.__fade = y;
+v.classList.toggle("fades", y > 0);
+v.style.setProperty("--fade", y + "px");
+},
+{ capture: true, passive: true }
 );
+let profileScroll = []; // how far each view under the top one was scrolled
+const SLIDE = { duration: 380, easing: "cubic-bezier(.32,.72,0,1)" }; // as fast as a page
+function drawProfile(dir) {
+const sheet = $("#n4ps .n4-pssheet");
+if (!sheet || !profileViews) return;
+$$(".n4-pslay.gone", sheet).forEach(e => e.remove());
+const old = $(".n4-pslay", sheet),
+y = old ? $(".n4-psin", old).scrollTop : 0,
+n = profileViews.length - 1;
+if (dir > 0) profileScroll[n - 1] = y;
+const neu = profileLayer(profileViews);
+if (profileViews[n] !== "root" && profileHalf) moveProfile(false);
+if (dir < 0) sheet.insertBefore(neu, old);
+else sheet.appendChild(neu);
+$(".n4-psin", neu).scrollTop = dir ? (dir < 0 && profileScroll[n]) || 0 : old && old.dataset.v === profileViews[n] ? y : 0;
+neu.dataset.v = profileViews[n];
+if (old) old.classList.add("gone");
+growBio();
+if (!old) return;
+if (!dir) return old.remove();
+slideLayers(dir > 0 ? neu : old, dir > 0 ? old : neu, dir > 0 ? 1 : 0, dir > 0 ? 0 : 1, () => old.remove());
+}
+function slideLayers(over, under, from, to, done) {
+const at = k => "translateX(" + k * 100 + "%)",
+low = k => "translateX(" + -28 * (1 - k) + "%)";
+over.classList.add("over");
+under.animate([{ transform: low(from) }, { transform: low(to) }], SLIDE);
+over.animate([{ transform: at(from) }, { transform: at(to) }], SLIDE).onfinish = () => {
+over.classList.remove("over");
+done();
+};
 }
 const halfPlace = sh => Math.max(0, sh.offsetHeight - Math.round(innerHeight * 0.6));
 function moveProfile(half) {
@@ -13623,15 +13870,15 @@ let root = $("#n4ps");
 if (!root) {
 root = document.createElement("div");
 root.id = "n4ps";
-root.innerHTML =
-'<div class="n4-psscrim" data-a="n4psClose"></div><div class="n4 n4-pssheet"><div class="n4-psh"></div><div class="n4-psin"></div></div>';
+root.innerHTML = '<div class="n4-psscrim" data-a="n4psClose"></div><div class="n4 n4-pssheet"></div>';
 document.body.appendChild(root);
 bindProfileDrag(root);
 void root.offsetHeight;
 }
 profileViews = Array.isArray(views) ? views : ["root"];
-profileToReturnTo = null;
+profileScroll = [];
 profileHalf = !!half;
+$(".n4-pssheet", root).textContent = "";
 drawProfile(0);
 moveProfile(!!half);
 root.classList.add("on");
@@ -13646,6 +13893,31 @@ sh.style.transition = "";
 sh.style.transform = "translateY(110%)";
 root.classList.remove("on", "half");
 profileViews = null;
+pageOnSheet = null;
+document.body.classList.remove("psunder");
+}
+let pageOnSheet = null; // the first page over the sheet
+function sheetFollows(k, move) {
+const lay = $("#n4ps .n4-pslay:not(.gone)");
+if (!lay) return;
+lay.style.transition = move || "none";
+lay.style.transform = k ? "translateX(" + -28 * k + "%)" : "";
+}
+const PAGE_SLIDE = "transform 0.38s cubic-bezier(0.32, 0.72, 0, 1)"; // as SLIDE, and as the page over it (body.psunder in styles/settings.css)
+function sheetUnderPage(p) {
+pageOnSheet = p;
+document.body.classList.add("psunder");
+sheetFollows(1, PAGE_SLIDE);
+}
+function backToSheet() {
+pageOnSheet = null;
+drawProfile(0); // a number may be new
+if (!pageWasSwiped) {
+sheetFollows(1);
+void $("#n4ps .n4-pslay:not(.gone)").offsetWidth;
+sheetFollows(0, PAGE_SLIDE);
+}
+setTimeout(() => pageOnSheet || document.body.classList.remove("psunder"), 420);
 }
 function keepTypedProfile() {
 const v = {};
@@ -13655,7 +13927,7 @@ v[i.dataset.pf] = i.value.replace(/\s+/g, " ").trim();
 if (v.name == null) return;
 const p = homeSettings().prof,
 name = v.name || p.name,
-user = v.user.toLowerCase().replace(/[^a-z0-9._]/g, "") || p.user;
+user = v.user === p.user ? p.user : userLetters(v.user) || p.user;
 if (name === p.name && user === p.user && v.bio === profileBio(p)) return;
 saveHomeSettings({ prof: Object.assign({}, p, { name, user, bio: v.bio }) });
 if (!PAGE) render();
@@ -13663,39 +13935,77 @@ if (!PAGE) render();
 ACT.pfDrop = () => {
 if (!profileViews) return;
 haptic();
+$$("#n4ps [data-pf]").forEach(i => i.removeAttribute("data-pf")); // nothing of it is kept
 profileViews.pop();
 profileViews.length ? drawProfile(-1) : closeProfile();
 };
 function growBio() {
-const t = $("#n4ps textarea");
+const t = onSheet("textarea");
 if (!t) return;
 t.style.height = "auto";
 t.style.height = t.scrollHeight + "px";
 $("small", t.parentNode).textContent = t.value.length + " of " + BIO_LONG;
 }
+const userLetters = t => t.toLowerCase().replace(/[^a-z0-9_]/g, "");
 document.addEventListener("input", e => {
-if (e.target.matches && e.target.matches("#n4ps textarea")) growBio();
+if (!e.target.matches) return;
+if (e.target.matches("#n4ps textarea")) growBio();
+if (e.target.matches('#n4ps [data-pf="user"]')) {
+const t = e.target,
+v = userLetters(t.value),
+at = userLetters(t.value.slice(0, t.selectionStart)).length;
+if (v !== t.value) {
+t.value = v;
+t.setSelectionRange(at, at);
+}
+}
 });
 document.addEventListener("keydown", e => {
 if (e.key !== "Enter" || !e.target.matches || !e.target.matches("#n4ps [data-pf]")) return;
 e.preventDefault();
 e.target.blur();
 });
+const canSlideBack = el =>
+profileViews.length > 1 &&
+profileViews[profileViews.length - 1] !== "me" && // there the cross and Done say what happens to his words
+!el.closest(".n4-seg,.n4-gl,.h-gl,.h-turn,.gw,input,textarea");
+function startSlideBack(sheet) {
+$$(".n4-pslay.gone", sheet).forEach(e => e.remove());
+const over = $(".n4-pslay", sheet),
+views = profileViews.slice(0, -1),
+under = profileLayer(views);
+under.dataset.v = views[views.length - 1];
+under.classList.add("gone");
+over.classList.add("over");
+sheet.insertBefore(under, over);
+$(".n4-psin", under).scrollTop = profileScroll[views.length - 1] || 0;
+return { over, under, x: 0 };
+}
+function endSlideBack(B, away) {
+B.over.style.transform = B.under.style.transform = "";
+if (away) {
+profileViews.pop();
+B.over.classList.add("gone");
+B.under.classList.remove("gone");
+}
+slideLayers(B.over, B.under, B.x, away ? 1 : 0, () => (away ? B.over : B.under).remove());
+}
 function bindProfileDrag(root) {
-const sh = $(".n4-pssheet", root),
-inn = $(".n4-psin", sh);
+const sh = $(".n4-pssheet", root);
 let y0 = null,
 x0 = 0,
 from = 0,
 dy = 0,
 head = false,
 last = [], // where the finger was just now, for its speed
-go = false;
+go = false,
+back = null; // the finger slides the view away to the right: { over, under, x }
 sh.addEventListener(
 "touchstart",
 e => {
+if (back) return;
 head = !!e.target.closest(".n4-psh");
-if (e.touches.length > 1 || e.target.closest("input, textarea") || (!head && !profileHalf && inn.scrollTop > 0)) {
+if (e.touches.length > 1 || e.target.closest("input, textarea") || (!head && !profileHalf && onSheet(".n4-psin").scrollTop > 0)) {
 y0 = null;
 return;
 }
@@ -13711,12 +14021,28 @@ go = false;
 sh.addEventListener(
 "touchmove",
 e => {
+if (back) {
+const x = e.touches[0].clientX;
+last.push([e.timeStamp, x]);
+if (last.length > 5) last.shift();
+back.x = Math.max(0, x - x0) / sh.clientWidth;
+back.over.style.transform = "translateX(" + back.x * 100 + "%)";
+back.under.style.transform = "translateX(" + -28 * (1 - back.x) + "%)";
+if (e.cancelable) e.preventDefault();
+return;
+}
 if (y0 == null) return;
 const t = e.touches[0],
 side = Math.abs(t.clientX - x0);
 dy = t.clientY - y0;
 if (!go) {
 if (healthGlide && !profileHalf && glideHolds(t)) return (y0 = null); // the finger reads the year
+if (t.clientX - x0 > 8 && side > Math.abs(dy) * 1.2 && canSlideBack(e.target)) {
+back = startSlideBack(sh);
+y0 = null;
+last = [];
+return;
+}
 if ((dy < -3 && !head && !profileHalf) || side > Math.abs(dy) + 4) return (y0 = null);
 if (Math.abs(dy) < 6 || (dy < 0 && !profileHalf)) return;
 go = true;
@@ -13734,6 +14060,14 @@ if (e.cancelable) e.preventDefault();
 { passive: false }
 );
 const up = () => {
+if (back) {
+const B = back,
+a = last[0],
+b = last[last.length - 1];
+back = null;
+endSlideBack(B, B.x > 0.3 || (B.x > 0.08 && b && b[0] > a[0] && (b[1] - a[1]) / (b[0] - a[0]) > 0.5));
+return;
+}
 if (y0 == null) return;
 y0 = null;
 if (!go) return;
@@ -13772,12 +14106,10 @@ profileViews.pop();
 drawProfile(-1);
 };
 const leaveProfile = f => {
-const v = profileViews;
 haptic();
-closeProfile();
 f();
-profileToReturnTo = PAGE ? v : null;
-}; // open a page from the sheet
+if (!PAGE) closeProfile();
+};
 ACT.n4psPage = el =>
 leaveProfile(() => {
 const k = el.dataset.k;
@@ -13790,7 +14122,6 @@ openPage({ kind: k });
 });
 ACT.n4psRec = el => withProfileTone("p", () => leaveProfile(() => ACT.n4exd(el)));
 ACT.n4psSes = el => withProfileTone("l", () => leaveProfile(() => ACT.wlogOpen(el)));
-ACT.n4set = () => leaveProfile(() => openPage({ kind: "n4set" }));
 ACT.pickAvatar = () => {
 let f = $("#n4avIn");
 if (!f) {
@@ -13860,9 +14191,11 @@ return '<div class="n4 n4-spg" data-n4="' + k + '">' + pageNav(title, right) + b
 }
 const settingsRow = (t, val, act, opt) => {
 opt = opt || {};
+const tag = act ? "button" : /class="gw/.test(opt.right || "") ? "label" : "div"; // a tap anywhere on the row flips its switch
 return (
 "<" +
-(act ? 'button data-a="' + act + '"' + (opt.attr || "") : "div") +
+tag +
+(act ? ' data-a="' + act + '"' + (opt.attr || "") : "") +
 ' class="n4-sr' +
 (opt.blue ? " n4-blue" : "") +
 '"><span class="n4-st">' +
@@ -13870,9 +14203,9 @@ t +
 (opt.sub ? "<small>" + opt.sub + "</small>" : "") +
 "</span>" +
 (val != null && val !== "" ? '<em class="' + (opt.valBlue ? "n4-vb" : "") + '">' + val + "</em>" : "") +
-(opt.right || (act && !opt.blue ? LINK_ARROW : "")) +
+(opt.right || (act && !opt.blue && !opt.bare ? LINK_ARROW : "")) +
 "</" +
-(act ? "button" : "div") +
+tag +
 ">"
 );
 };
@@ -13882,76 +14215,71 @@ const settingsGroup = (rows, head, foot) =>
 rows +
 "</div>" +
 (foot ? '<p class="n4-sgf">' + foot + "</p>" : "");
-const toggleHtml = (on, act, k) =>
-'<button class="n4-tg' + (on ? " n4-on" : "") + '" data-a="' + act + '" data-k="' + k + '" aria-label="Switch"></button>';
-PAGE_VIEWS.n4set = () => {
+function settingsList() {
 const c = homeSettings(),
-n = c.notif,
-st = syncStatus();
-let b = settingsGroup(
-settingsRow("Notifications", n.all ? "On" : "Off", "n4go", { attr: ' data-k="n4notif"', valBlue: true }) +
-settingsRow("Customize Dashboard", "", "n4edit")
-);
-b += settingsGroup(
-settingsRow("Body details", c.body.h + " cm", "n4go", { attr: ' data-k="n4body"' }) +
-settingsRow(
+st = syncStatus(),
+page = (t, val, k, opt) => settingsRow(t, val, "n4psPage", Object.assign({ attr: ' data-k="' + k + '"' }, opt)),
+tg = (k, l, sub) => settingsRow(l, "", null, { sub, right: glassSwitch(c.app[k], "n4apptog", k) }),
+blue = (t, act, opt) => settingsRow(t, "", act, Object.assign({ blue: true }, opt));
+return (
+settingsGroup(opensProfileView("At a glance", "", "glance")) +
+settingsGroup(
+settingsRow("Customize Dashboard", "", "n4edit") + page("Notifications", c.notif.all ? "On" : "Off", "n4notif", { valBlue: true })
+) +
+settingsGroup(
+page("Body details", c.body.h + " cm", "n4body") +
+page(
 "Muscles",
 c.mus
 .map(k => MUSCLE_NAMES[k])
 .slice(0, 2)
 .join(", ") + (c.mus.length > 2 ? " +" + (c.mus.length - 2) : ""),
-"n4go",
-{ attr: ' data-k="n4mus"' }
+"n4mus"
 ) +
-settingsRow("Weekly goal", c.goal + " days", "n4go", { attr: ' data-k="n4goal"' }) +
-settingsRow("Training split", c.split + " days", "n4go", { attr: ' data-k="n4split"' }) +
-settingsRow("Rest timer", c.rest + " min", "n4go", { attr: ' data-k="n4rest"' })
-);
-b += settingsGroup(
-settingsRow("Workout logging", "", "n4go", { attr: ' data-k="n4wlog"' }) +
+page("Weekly goal", c.goal + " days", "n4goal") +
+page("Training split", c.split + " days", "n4split") +
+page("Rest timer", c.rest + " min", "n4rest")
+) +
+settingsGroup(
+page("Workout logging", "", "n4wlog") +
 settingsRow("Units", "kg and " + (c.body.unit === "cm" ? "cm" : "inches"), "n4units") +
 settingsRow("Week starts on", c.wkStart === "mon" ? "Monday" : "Sunday", "n4wkst")
-);
-const tg = (k, l, sub) => settingsRow(l, "", null, { sub, right: toggleHtml(c.app[k], "n4apptog", k) });
-b += settingsGroup(
+) +
+settingsGroup(
 settingsRow("Open on", START_TABS.find(x => x[0] === c.app.start)[1], "n4start") +
 tg("ask", "Morning weigh-in", "The ruler comes up by itself before noon until today's weight is in") +
 tg("recap", "Weekly recap", "Last week in numbers, the first time you open NitFit in a new week"),
 "When NitFit opens"
-);
-b += settingsGroup(
-tg("calm", "Less motion", "Pages, graphs and rings are just there, with no moving in") +
-settingsRow("Real weather", "", null, {
-sub: "Clouds, rain and snow on Weigh-in. It asks for your location once, only to about 10 km, and keeps it on this phone",
-right: '<button class="n4-tg' + (weatherOn() ? " n4-on" : "") + '" data-a="n6wtog" aria-label="Switch"></button>',
-}),
-"Look",
-"Weather data by Open-Meteo.com, CC BY 4.0"
-);
-b += settingsGroup(
+) +
+settingsGroup(
 settingsRow("Apple Health", c.conn.apple ? "Connected" : "", "n4conn", {
 attr: ' data-k="apple"',
 right: c.conn.apple ? LINK_ARROW : '<span class="n4-cbtn">Connect</span>',
-}) + (fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : ""),
+}) +
+(fitbit().on ? settingsRow("Fitbit", "Connected", "n4conn", { attr: ' data-k="fitbit"' }) : "") +
+settingsRow("Real weather", "", null, {
+sub: "Clouds, rain and snow on Weigh-in. It asks for your location once, only to about 10 km, and keeps it on this phone",
+right: glassSwitch(weatherOn(), "n6wtog"),
+}),
 "Connections",
-"Tap Connect and NitFit starts reading your steps, sleep and heart rate."
-);
-b += settingsGroup(
-settingsRow("Back up my data", "", "backup", { blue: true, sub: esc(st.t || "") }) +
-settingsRow("Save a backup file", "", "exportFile", { blue: true }) +
-settingsRow("Load a backup file", "", "importFile", { blue: true }) +
-settingsRow("Export to a spreadsheet", "", "n4csv", { blue: true }) +
-settingsRow("Storage", "", "n4go", { attr: ' data-k="n4sto"' }) +
-settingsRow("Delete account", "", "n4del", { blue: true }),
+"Tap Connect and NitFit starts reading your steps, sleep and heart rate.<br>Weather data by Open-Meteo.com, CC BY 4.0"
+) +
+settingsGroup(
+blue("Save a backup file", "exportFile") +
+blue("Load a backup file", "importFile") +
+blue("Back up my data", "backup", { sub: esc(st.t || "") }) +
+blue("Export to a spreadsheet", "n4csv") +
+page("Storage", "", "n4sto") +
+blue("Delete account", "n4del"),
 "Your data"
+) +
+settingsGroup(
+settingsRow("Share my training", "", "n4share", { bare: true }) +
+settingsRow("Check for a new version", APP_VERSION, "n4upd", { blue: true })
+) +
+settingsFooter()
 );
-b += settingsGroup(
-settingsRow("Check for a new version", APP_VERSION, "n4upd", { blue: true }) +
-settingsRow("Send feedback", "", "n4go", { blue: true, attr: ' data-k="n4fb"' })
-);
-b += settingsFooter();
-return settingsPage("n4set", "Settings", b);
-};
+}
 const START_TABS = [
 ["dashboard", "Home"],
 ["workout", "Workout"],
@@ -13984,26 +14312,10 @@ closeSheet();
 renderPage(true);
 };
 ACT.n4apptog = el => {
-const c = homeSettings(),
-k = el.dataset.k;
-c.app[k] = !c.app[k];
+const c = homeSettings();
+c.app[el.dataset.k] = el.checked;
 saveHomeSettings({ app: c.app });
-applyLessMotion();
-haptic();
-renderPage(true);
 };
-{
-const mm = window.matchMedia.bind(window);
-window.matchMedia = q => {
-const r = mm(q);
-return /prefers-reduced-motion: *reduce/.test(q) && document.documentElement.classList.contains("n4calm")
-? { matches: true, media: q, addEventListener() {}, removeEventListener() {} }
-: r;
-};
-}
-function applyLessMotion() {
-document.documentElement.classList.toggle("n4calm", !!homeSettings().app.calm);
-}
 document.addEventListener("visibilitychange", () => {
 if (document.visibilityState === "visible") setTimeout(greetOnOpen, 700);
 });
@@ -14226,69 +14538,6 @@ haptic();
 closeSheet();
 renderPage(true);
 };
-PAGE_VIEWS.n4fb = () => {
-const c = homeSettings(),
-kinds = ["A problem", "An idea", "How it looks"],
-k = (PAGE && PAGE.fbk) || kinds[0];
-let h =
-'<p class="n4-sgh">What is it about?</p><div class="n4-fbk">' +
-kinds.map(x => '<button class="' + (x === k ? "n4-on" : "") + '" data-a="n4fbk" data-v="' + x + '">' + x + "</button>").join("") +
-"</div>";
-h +=
-'<p class="n4-sgh">Tell me more</p><div class="n4-sgp n4-fbbox"><textarea id="n4fbt" rows="6" placeholder="What happened, or what would make NitFit better?">' +
-esc((PAGE && PAGE.fbt) || "") +
-"</textarea></div>";
-h += '<p class="n4-sgf">Tap Send, then pick where it goes, like Messages or Mail. A copy stays here under Sent before.</p>';
-h += '<div class="n4-fbgo"><button class="n4-edsave" data-a="n4fbsend">Send feedback</button></div>';
-if (c.fb.length)
-h += settingsGroup(
-c.fb
-.slice()
-.reverse()
-.slice(0, 10)
-.map(
-f =>
-'<div class="n4-sr n4-fbr"><span class="n4-st">' + esc(f.t) + "<small>" + esc(f.k) + ", " + esc(f.d) + "</small></span></div>"
-)
-.join(""),
-"Sent before"
-);
-return settingsPage("n4fb", "Send feedback", h);
-};
-ACT.n4fbk = el => {
-if (PAGE) {
-PAGE.fbk = el.dataset.v;
-const t = $("#n4fbt");
-PAGE.fbt = t ? t.value : "";
-}
-haptic();
-renderPage(true);
-};
-ACT.n4fbsend = () => {
-const t = ($("#n4fbt").value || "").trim();
-if (!t) return toast("Write a few words first");
-const k = (PAGE && PAGE.fbk) || "A problem",
-d = new Date(),
-when = d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3) + ", " + d.toTimeString().slice(0, 5);
-const c = homeSettings();
-c.fb.push({ k, t, d: when, v: APP_VERSION });
-saveHomeSettings({ fb: c.fb });
-haptic();
-const msg = "NitFit feedback (" + k + ")\n\n" + t + "\n\nSent from NitFit";
-if (PAGE) PAGE.fbt = "";
-if (navigator.share)
-navigator
-.share({ title: "NitFit feedback", text: msg })
-.catch(() => {})
-.then(() => {
-toast("Feedback saved");
-renderPage(true);
-});
-else {
-toast("Feedback saved");
-renderPage(true);
-}
-};
 ACT.n4units = () => {
 const u = homeSettings().body.unit;
 openPickSheet(
@@ -14328,7 +14577,7 @@ renderPage(true);
 };
 PAGE_VIEWS.n4notif = () => {
 const n = homeSettings().notif,
-t = (k, l) => settingsRow(l, "", null, { right: toggleHtml(n[k], "n4nt", k) });
+t = (k, l) => settingsRow(l, "", null, { right: glassSwitch(n[k], "n4nt", k) });
 let b = settingsGroup(t("all", "Allow notifications"));
 if (n.all) {
 b += settingsGroup(
@@ -14352,9 +14601,8 @@ return settingsPage("n4notif", "Notifications", b);
 };
 ACT.n4nt = el => {
 const c = homeSettings();
-c.notif[el.dataset.k] = !c.notif[el.dataset.k];
+c.notif[el.dataset.k] = el.checked;
 saveHomeSettings({ notif: c.notif });
-haptic();
 renderPage(true);
 };
 ACT.n4ntime = el => {
@@ -14531,12 +14779,7 @@ haptic();
 renderPage(true);
 };
 PAGE_VIEWS.n4wlog = () => {
-const row = r =>
-settingsRow(r[1], "", "setTog", {
-attr: ' data-k="' + r[0] + '" data-def="' + (r[4] ? 1 : 0) + '"',
-sub: r[2],
-right: '<span class="n4-tg' + (setOn(r[0], r[4]) ? " n4-on" : "") + '"></span>',
-});
+const row = r => settingsRow(r[1], "", null, { sub: r[2], right: glassSwitch(setOn(r[0], r[4]), "setTog", r[0]) });
 const gen = WORKOUT_SETTINGS.slice(
 1,
 WORKOUT_SETTINGS.findIndex(r => r.length === 1 && r[0] === "Display")
@@ -14557,9 +14800,10 @@ let h = settingsGroup(gen.map(row).join(""), "During a set", "These change how s
 h += settingsGroup(disp.map(row).join(""), "Screen");
 h +=
 '<p class="n4-sgh">Rest chime</p>' +
-glideSwitchHtml(
-"n4-wseg",
-lv.map((x, k) => '<button data-a="setVol" data-v="' + x[0] + '" class="' + (k === i ? "on" : "") + '">' + x[1] + "</button>").join("")
+rangeButtons(
+lv.map(x => x[1]),
+i,
+k => 'data-a="setVol" data-v="' + lv[k][0] + '"'
 ) +
 '<p class="n4-sgf">Plays when the rest timer ends.</p>';
 return settingsPage("n4wlog", "Workout logging", h);
@@ -14578,17 +14822,14 @@ const WORKOUT_SETTINGS = [
 ["showClock", "Workout Timer", "Show the time since you started", "clock", true],
 ];
 ACT.setTog = el => {
-const k = el.dataset.k,
-cur = setOn(k, el.dataset.def === "1");
-addEvent("settings.upserted", { [k]: !cur });
-haptic();
-if (k === "keepAlive" && cur) wakeOff();
-renderPage(true);
+addEvent("settings.upserted", { [el.dataset.k]: el.checked });
+if (el.dataset.k === "keepAlive" && !el.checked) wakeOff();
 };
 ACT.setVol = el => {
 addEvent("settings.upserted", { vol: +el.dataset.v });
 if (+el.dataset.v) beep();
-placeThumb(el.closest(".gsw"), el);
+haptic();
+pickRange(el.parentNode, $$("button", el.parentNode).indexOf(el));
 };
 function askMuscles() {
 const c = homeSettings();
@@ -16224,7 +16465,7 @@ requestAnimationFrame(frame);
 };
 ACT.resume = () => {
 const m = $("#mini"),
-from = !PAGE && !reducedMotion() ? rectOf(m) : null; // the workout grows out of the small bar
+from = !PAGE ? rectOf(m) : null; // the workout grows out of the small bar
 if (from) $("#page").classList.add("vup");
 closeSheet();
 closeDialog();
@@ -17402,7 +17643,7 @@ const setsCardHeight = () => ($("#page .iw-list") || {}).offsetHeight || 0;
 function shrinkSetsCard(from) {
 const l = $("#page .iw-list"),
 to = l ? l.offsetHeight : 0;
-if (!to || !from || from <= to || reducedMotion()) return;
+if (!to || !from || from <= to) return;
 l.style.overflow = "hidden";
 l.animate([{ height: from + "px" }, { height: to + "px" }], { duration: 300, easing: APPLE_EASE }).onfinish = () =>
 (l.style.overflow = "");
@@ -17625,9 +17866,9 @@ h +=
 ICON.plus +
 '</button><p class="hint">Tap a set number to remove that set. Tap a RIR badge to change it.</p>';
 h +=
-'<div class="trest"><div class="m"><b>Set Rest Timers</b><span>Use your own rest for this exercise</span></div><button class="sw' +
-(T.restOn ? " on" : "") +
-'" data-a="tRestOn"><i></i></button></div>';
+'<div class="trest"><div class="m"><b>Set Rest Timers</b><span>Use your own rest for this exercise</span></div>' +
+glassSwitch(T.restOn, "tRestOn") +
+"</div>";
 if (T.restOn)
 h +=
 '<div class="tg"><button data-a="tRest" data-v="-15">− 15 s</button><button class="on" style="pointer-events:none">' +
@@ -17654,9 +17895,9 @@ if (targetsDraft.rows.length < 2) return toast("Keep at least one set");
 targetsDraft.rows.splice(+el.dataset.k, 1);
 drawTargets();
 };
-ACT.tRestOn = () => {
-targetsDraft.restOn = !targetsDraft.restOn;
-drawTargets();
+ACT.tRestOn = el => {
+targetsDraft.restOn = el.checked;
+afterSwitch(() => targetsDraft && drawTargets());
 };
 ACT.tRest = el => {
 targetsDraft.rest = Math.max(15, targetsDraft.rest + +el.dataset.v);
@@ -19256,12 +19497,8 @@ openSheet("", "", '<div class="iw-sheet iw8">' + h + "</div>", { ios: true, name
 warmTrump();
 };
 ACT.iwSetTog = el => {
-const k = el.dataset.k,
-cur = setOn(k, el.dataset.def === "1");
-addEvent("settings.upserted", { [k]: !cur });
-haptic();
-if (k === "keepAlive" && cur) wakeOff();
-ACT.iwSettings();
+addEvent("settings.upserted", { [el.dataset.k]: el.checked });
+if (el.dataset.k === "keepAlive" && !el.checked) wakeOff();
 };
 ACT.iwDropMenu = () => {
 const s = activeSession(),
@@ -19374,17 +19611,13 @@ h +=
 WORKOUT_OPTIONS.map(r => {
 const on = setOn(r[0], r[3]);
 return (
-'<button class="iw-mr sw8" data-a="iwSetTog" data-k="' +
-r[0] +
-'" data-def="' +
-(r[3] ? 1 : 0) +
-'"><span class="m"><b>' +
+'<label class="iw-mr sw8"><span class="m"><b>' +
 r[1] +
 "</b><span>" +
 r[2] +
-'</span></span><i class="tg8' +
-(on ? " on" : "") +
-'"><i></i></i></button>'
+"</span></span>" +
+glassSwitch(on, "iwSetTog", r[0]) +
+"</label>"
 );
 }).join("") +
 "</div>";
@@ -19429,7 +19662,7 @@ PAGE = null;
 pageStack = [];
 renderPage();
 };
-if (!(PAGE && PAGE.kind === "log") || reducedMotion()) {
+if (!(PAGE && PAGE.kind === "log")) {
 leave();
 return render();
 }
@@ -19478,7 +19711,6 @@ const r = p.getBoundingClientRect();
 p.remove();
 return r;
 }
-const reducedMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const clipTo = (R, r) =>
 "inset(" +
 R.top.toFixed(1) +
@@ -19938,7 +20170,6 @@ void g.offsetWidth;
 g.classList.toggle("cl", !open);
 l.style.height = h1 + "px";
 haptic();
-if (!wantsNoMotion())
 after.forEach(e => {
 if (e.animate)
 e.animate([{ transform: "translateY(" + (h0 - h1) + "px)" }, { transform: "none" }], {
@@ -24696,7 +24927,6 @@ const R = el.__run || (el.__run = { v: from, s: 0 });
 R.to = v;
 R.draw = draw;
 if (R.on) return;
-if (wantsNoMotion()) return draw((R.v = v));
 R.on = true;
 let last = performance.now();
 const step = now => {
@@ -25032,9 +25262,8 @@ S.el.remove();
 }
 function finishSlide(S, go, quick) {
 const w = S.box.clientWidth,
-ms = wantsNoMotion() ? 0 : quick ? 260 : 340;
+ms = quick ? 260 : 340;
 if (go) haptic();
-if (!ms) return endSlide(S, go);
 moveSlide(S, go ? -S.n * w : 0, ms + "ms cubic-bezier(.22,.8,.3,1)");
 S.timer = setTimeout(() => endSlide(S, go), ms + 20);
 }
@@ -29166,7 +29395,7 @@ requestAnimationFrame(step);
 }
 box.prepend(cv);
 $(".h-g", box).remove();
-if (!wantsNoMotion() && !document.documentElement.classList.contains("n4calm") && Date.now() - ($("#page").__slideAt || 0) < 600) {
+if (Date.now() - ($("#page").__slideAt || 0) < 600) {
 S.up = 0.02;
 draw();
 setTimeout(() => {
@@ -30480,11 +30709,6 @@ editing.eye.observe(o);
 },
 };
 ACT.healthEdit = () => openEditMode(HEALTH_BOARD);
-ACT.e6hm = () => {
-if (!holdMenu) return;
-haptic();
-closeHoldMenu(() => openEditMode(HEALTH_BOARD));
-};
 function hideHealthCard(id) {
 const box = $("#main .h-tab"),
 at = () => {
@@ -30497,7 +30721,6 @@ saveHealthOrder(healthOrder().filter(x => x !== id));
 const el = healthCardOn(id);
 if (el) el.remove();
 delete healthShown[id];
-if (wantsNoMotion()) return;
 const now = at();
 $$("[data-hp]", box).forEach(e => {
 const dy = was[e.dataset.hp] - now[e.dataset.hp];
@@ -30548,8 +30771,7 @@ fillEditGrid();
 saveEditOrder();
 const p = editing.L[id];
 setTimeout(() => {
-if (editing)
-editing.s.scrollTo({ top: editing.g.offsetTop + p.y - innerHeight * 0.3, behavior: wantsNoMotion() ? "auto" : "smooth" });
+if (editing) editing.s.scrollTo({ top: editing.g.offsetTop + p.y - innerHeight * 0.3, behavior: "smooth" });
 }, 120);
 });
 },
@@ -31306,7 +31528,7 @@ ids
 .map(id =>
 settingsRow(HEALTH_NAMES[id], "", null, {
 sub: id === "nap" ? "Only on days with a nap" : "",
-right: toggleHtml(on.includes(id), "menuCard", id),
+right: glassSwitch(on.includes(id), "menuCard", id),
 })
 )
 .join("");
@@ -31315,11 +31537,7 @@ return settingsGroup(rows(L.on), L.off.length ? "On Summary" : "") + (L.off.leng
 ];
 let menuDraws = 0;
 ACT.menuCard = el => {
-const id = el.dataset.k,
-on = !el.classList.contains("n4-on");
-haptic();
-el.classList.toggle("n4-on", on);
-switchHealthCard(id, on);
+switchHealthCard(el.dataset.k, el.checked);
 clearTimeout(menuDraws);
 menuDraws = setTimeout(() => {
 if (PAGE || TAB !== "levels") return;
@@ -31327,7 +31545,7 @@ const m = $("#main"),
 y = m.scrollTop;
 render();
 m.scrollTop = y;
-}, 320); // after the switch has moved
+}, 520); // after the switch has moved
 };
 ACT.healthMenu = () => openProfile(["health"]);
 ACT.menuGlance = () => leaveProfile(openGlance);
