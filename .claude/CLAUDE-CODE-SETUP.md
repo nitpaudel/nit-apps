@@ -10,7 +10,7 @@ Open the nit-apps folder in Antigravity, open the terminal, and run:
 git pull
 ```
 
-You should see `.mcp.json` change, plus new files under `.claude/skills/ponytail/` and this page.
+You should see `.mcp.json` change, plus new files under `.claude/skills/` (ponytail and plain-english) and this page.
 
 ## 2. Check Node
 
@@ -317,7 +317,23 @@ headroom wrap claude
 
 `headroom wrap claude` starts a local proxy and then starts Claude Code through it. That is the whole setup. It is worth trying only if you keep hitting long-output problems. It adds a proxy between you and the model, so if something acts odd, run plain `claude` again and it is back to normal.
 
-## 20. If something breaks
+## 20. Plain English: answers you can read once
+
+A skill that keeps Claude Code's answers in grade 5 to 7 English: short sentences, no jargon, and any hard word explained in brackets right after it. On technical things it gives you one step, says what you should see, and stops instead of dumping five steps at once.
+
+It is a file in this repo, `.claude/skills/plain-english/SKILL.md`, so step 1 already installed it. Nothing to run.
+
+How it fires: ask for plain English, simpler words, or say "I don't understand". You can also type `/plain-english` to turn it on for the whole session.
+
+What it keeps: every number, step, warning, command, file path and error message, word for word. It changes the language around them, never the facts.
+
+What it does not do: it does not cut content, and it is not for your posts. `humanizer` in `.claude/skills/humanizer/` is the one for your own writing.
+
+To check it works, ask Claude Code: "explain what a git branch is, in plain English." You should get a few short sentences with the hard words explained, not a wall of text.
+
+Keep it apart from caveman in step 12. Caveman cuts words to spend fewer tokens. This one keeps every fact and makes the words easier.
+
+## 21. If something breaks
 
 | What you see | Fix |
 |---|---|
