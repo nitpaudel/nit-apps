@@ -46,25 +46,24 @@
 
 <!-- 3. One bot's history -->
 <section class="screen" id="history" hidden>
+  <header class="head" id="history-head"><h1>History</h1><button class="glass gear" id="gear" type="button" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="ms"><path fill="#fff" d="M0 0h24v24H0z"/><circle cx="12" cy="12" r="3.3" fill="#000"/></mask></defs><g fill="currentColor" mask="url(#ms)"><circle cx="12" cy="12" r="7.7"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(0 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(45 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(90 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(135 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(180 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(225 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(270 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(315 12 12)"/></g></svg></button></header>
   <div id="history-body"></div>
 </section>
 
-<!-- 4. Settings -->
+<!-- 4. Settings, opened from the top of History -->
 <section class="screen" id="settings" hidden>
+  <button class="back" id="settings-back" type="button"><svg viewBox="0 0 10 18" aria-hidden="true"><path d="M9 1L1 9l8 8"/></svg>History</button>
   <header class="head"><h1>Settings</h1></header>
 
   <h2>Live bots</h2>
   <div class="group">
     <div class="row"><div><strong id="live-name">Live connection</strong><p id="live-say" aria-live="polite"></p></div><button class="toggle" id="live" type="button" role="switch" aria-labelledby="live-name"><i></i></button></div>
-    <p class="fine">Your tools send a short status to a private address, and the bot appears in Fleet and in the office. The messages pass through ntfy.sh, a free outside service. Anyone who has the address can read them, so never send passwords or private text</p>
-    <div class="row" id="live-tools" hidden><button class="glass small" id="live-test" type="button">Check it</button><button class="glass small" id="live-new" type="button">New address</button></div>
+    <p class="fine">Your tools send a short status to a private address, and the bot appears in Fleet and in the office. It goes through ntfy.sh, a free outside service that allows 250 messages a day. Anyone who has the address can read them, so never send passwords or private text</p>
+    <div class="row" id="live-tools" hidden><button class="glass small" id="live-new" type="button">New address</button></div>
   </div>
 
   <h2>Connect</h2>
   <div class="group" id="connect"></div>
-
-  <h2>My other apps</h2>
-  <nav class="group" aria-label="My other apps"><a class="row" href="../nitfit/">NitFit<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></a><a class="row" href="../daily/">Daily<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></a><a class="row" href="../settle/">Settle<svg class="chev" viewBox="0 0 8 14" aria-hidden="true"><path d="M1 1l6 6-6 6"/></svg></a></nav>
 </section>
 
 </main>
@@ -100,9 +99,6 @@
     </button>
     <button class="stop" type="button" data-tab="history">
       <span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="mh"><path fill="#fff" d="M0 0h24v24H0z"/><path d="M12 6.900v5.300l3.500 2.100" fill="none" stroke="#000" stroke-width="1.900" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><circle cx="12" cy="12" r="9.600" fill="currentColor" mask="url(#mh)"/></svg></span><span class="tlb">History</span>
-    </button>
-    <button class="stop" type="button" data-tab="settings">
-      <span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="ms"><path fill="#fff" d="M0 0h24v24H0z"/><circle cx="12" cy="12" r="3.3" fill="#000"/></mask></defs><g fill="currentColor" mask="url(#ms)"><circle cx="12" cy="12" r="7.7"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(0 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(45 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(90 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(135 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(180 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(225 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(270 12 12)"/><rect x="10.35" y="1.6" width="3.3" height="5" rx="1.25" transform="rotate(315 12 12)"/></g></svg></span><span class="tlb">Settings</span>
     </button>
     <b id="badge" hidden></b>
   </div>

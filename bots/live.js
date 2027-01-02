@@ -5,14 +5,12 @@
 const Live = (() => {
   const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   const HALF = 30 * 60e3, DAY = 12 * 3600e3, cut = (v, n) => String(v == null ? '' : v).trim().slice(0, n);
-  let asked = null; // the check that is under way
   let set = read('bots.live') || { on: false, topic: '' }, seen = read('bots.liveSeen') || {}, source = null, state = 'off', changed = () => {};
   const newTopic = () => 'bots-' + [...crypto.getRandomValues(new Uint8Array(15))].map(n => n.toString(16).padStart(2, '0')).join('');
   const url = () => 'https://ntfy.sh/' + set.topic;
 
   function take(raw) { // one message from outside: trusted for nothing, so everything is checked and cut to size
     let m, b; try { m = JSON.parse(raw); b = JSON.parse(m.message); } catch (e) { return; }
-    if (b && b.check) { if (asked && asked.code === b.check) asked.ok(); return; } // our own check, never shown as a bot
     if (!b || typeof b !== 'object' || !cut(b.bot, 40)) return; const id = 'live-' + cut(b.id || b.bot, 60), at = Math.min(Date.now(), (+m.time || 0) * 1000), old = seen[id];
     if (old && old.at > at) return; if (b.gone === true) delete seen[id];
     else { if (!old && Object.keys(seen).length >= 40) return; const s = cut(b.state, 12).toLowerCase(); seen[id] = { name: cut(b.bot, 40), state: ['working', 'idle', 'asleep'].includes(s) ? s : 'working', doing: cut(b.doing, 120), at }; }
@@ -34,7 +32,6 @@ const Live = (() => {
     turn(on) { set = { on, topic: set.topic || newTopic() }; Safe.set('bots.live', set); if (!on) { seen = {}; save('bots.liveSeen', seen); } open(); },
     reread() { set = read('bots.live') || set; open(); },
     renew() { set.topic = newTopic(); Safe.set('bots.live', set); seen = {}; save('bots.liveSeen', seen); open(); },
-    // sends one message out and waits until it really comes back in
-    test: () => new Promise((ok, no) => { asked = { code: newTopic(), ok }; setTimeout(no, 10000); fetch(url(), { method: 'POST', body: JSON.stringify({ check: asked.code }) }).then(r => { if (!r.ok) no(); }, no); }),
+    get last() { return Object.values(seen).reduce((a, b) => b.at > (a ? a.at : 0) ? b : a, null); }, // the newest message
   };
 })();

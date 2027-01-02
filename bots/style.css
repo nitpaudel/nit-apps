@@ -27,7 +27,7 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 
 /* ---- screens ---- */
 #main { position: absolute; inset: 0; overflow: hidden auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; }
-.screen { max-width: 1080px; margin: 0 auto; padding: calc(var(--top) + 28px) max(20px, env(safe-area-inset-right)) calc(var(--bottom) + 104px) max(20px, env(safe-area-inset-left)); }
+.screen { max-width: 1080px; margin: 0 auto; padding: calc(var(--top) + 36px) max(20px, env(safe-area-inset-right)) calc(var(--bottom) + 104px) max(20px, env(safe-area-inset-left)); }
 #queue, #history { max-width: 680px; }
 .screen.in { animation: in .24s var(--ease); }
 .screen.push { animation: push .34s var(--ease); }
@@ -35,6 +35,8 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 @keyframes push { from { opacity: 0; transform: translateX(36px); } }
 .head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 20px; }
 h1 { font-size: 2rem; line-height: 1.12; font-weight: 700; letter-spacing: -.022em; }
+.head[hidden] { display: none; }
+.hero .name { font-size: 2rem; line-height: 1.12; font-weight: 700; letter-spacing: -.022em; color: var(--text); margin: 0; }
 .sub { color: var(--text-2); font-size: .8824rem; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .note { color: var(--text-2); font-size: .8235rem; margin: -8px 0 20px; }
 .small { flex: none; height: 40px; padding: 0 16px; border-radius: 20px; font-size: .8824rem; font-weight: 500; transition: transform .2s var(--ease), opacity .2s; }
@@ -55,11 +57,12 @@ h1 { font-size: 2rem; line-height: 1.12; font-weight: 700; letter-spacing: -.022
 .detail.cut p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; line-clamp: 8; overflow: hidden; }
 .more { color: var(--text); font-weight: 500; font-size: .8824rem; min-height: 44px; margin-bottom: -12px; }
 .small:not(:disabled):active { transform: scale(.95); transition-duration: .08s; }
-/* the slider: Deny on the left, Approve on the right, a piece of glass in between */
-.slide { position: relative; height: 62px; margin-top: 20px; }
-.slide .tcap { touch-action: pan-y; } .slide .tbg { background: rgba(120, 120, 128, .2); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 0 .6px rgba(255, 255, 255, .13), inset 0 1px 2px rgba(0, 0, 0, .4); }
-.slide .pill { background: rgba(255, 255, 255, .2); box-shadow: inset 0 1px .5px rgba(255, 255, 255, .45), inset 0 0 0 .6px rgba(255, 255, 255, .2), 0 4px 14px rgba(0, 0, 0, .3); }
-.slide .stop { touch-action: pan-y; } .slide .tlb { font-size: 16px; letter-spacing: 0; } .slide .grip { pointer-events: none; }
+/* Deny and Approve: one glass capsule, the bright piece rests on Approve */
+.choice { position: relative; display: flex; height: 56px; margin-top: 20px; border-radius: 28px; background: rgba(120, 120, 128, .2); box-shadow: inset 0 0 0 .6px rgba(255, 255, 255, .13), inset 0 1px 2px rgba(0, 0, 0, .4); }
+.choice i { position: absolute; top: 4px; bottom: 4px; left: 50%; right: 4px; border-radius: 24px; background: linear-gradient(#fff, #dcdde1); box-shadow: inset 0 1px 1px #fff, 0 4px 14px rgba(0, 0, 0, .35); transition: transform .26s var(--ease); }
+.choice.no i { transform: translateX(calc(-100% - 0px)); }
+.choice button { position: relative; flex: 1; border-radius: 28px; font-weight: 600; transition: color .2s, transform .2s var(--ease); } .choice button:active { transform: scale(.96); transition-duration: .06s; }
+.choice button:last-child { color: #0b0b0c; } .choice.no button:last-child { color: var(--text); } .choice.no button:nth-of-type(1) { color: #0b0b0c; }
 /* an answered card goes grey and folds up to one line */
 .card.done { background: #111112; color: var(--text-3); padding: 14px 8px 14px 20px; overflow: hidden; }
 .card.done .face { opacity: .45; }
@@ -88,7 +91,7 @@ h1 { font-size: 2rem; line-height: 1.12; font-weight: 700; letter-spacing: -.022
 .chev { flex: none; width: 8px; height: 14px; fill: none; stroke: var(--text-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* ---- switch between the cards and the office ---- */
-.switch { position: fixed; z-index: 3; top: calc(var(--top) + 22px); right: max(20px, env(safe-area-inset-right), calc(50vw - 520px)); width: 164px; height: 48px; }
+.switch { position: fixed; z-index: 3; top: calc(var(--top) + 30px); right: max(20px, env(safe-area-inset-right), calc(50vw - 520px)); width: 164px; height: 48px; }
 .switch .tlb { font-size: 15px; letter-spacing: 0; }
 /* walking inside the office: the picture gets the whole screen */
 .walking #office:not([hidden]) ~ :is(#tabs, .switch) { opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
@@ -105,6 +108,7 @@ h1 { font-size: 2rem; line-height: 1.12; font-weight: 700; letter-spacing: -.022
 /* ---- one bot ---- */
 .back { display: inline-flex; align-items: center; gap: 8px; height: 44px; margin: -12px 0 4px; font-weight: 500; }
 .back svg { width: 10px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.gear { flex: none; width: 48px; height: 48px; margin-top: -6px; border-radius: 50%; display: grid; place-items: center; transition: transform .2s var(--ease); } .gear svg { width: 24px; height: 24px; } .gear:active { transform: scale(.94); }
 .names { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 -20px 28px; padding: 2px 20px; scroll-padding: 20px; }
 .names::-webkit-scrollbar { display: none; }
 .names button { flex: none; height: 40px; padding: 0 16px; border-radius: 20px; background: rgba(92, 92, 98, .22); box-shadow: inset 0 0 0 .6px rgba(255, 255, 255, .1); color: var(--text-2); font-size: .8824rem; font-weight: 500; transition: background-color .2s, color .2s; }
@@ -137,7 +141,7 @@ h2 { font-size: 1.1176rem; font-weight: 600; letter-spacing: -.01em; margin-bott
 summary { display: flex; align-items: center; justify-content: space-between; min-height: 60px; cursor: pointer; font-weight: 500; list-style: none; } summary::-webkit-details-marker { display: none; } summary .chev { transition: transform .25s var(--ease); } [open] > summary .chev { transform: rotate(90deg); }
 .how { padding-bottom: 20px; } .how pre { margin: 12px 0; padding: 12px 16px; max-height: 168px; overflow: auto; border-radius: 12px; background: var(--inset); color: #dcdce0; font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 
-/* ---- sliding glass: the bottom bar, the switch and the slider. The moving lens is drawn by glass.js ---- */
+/* ---- sliding glass: the bottom bar and the switch. The moving lens is drawn by glass.js ---- */
 .lg { --gl: rgba(92, 92, 98, .3); --gacc: #fff; --gltext: #f5f5f7; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #tabs { position: fixed; z-index: 4; left: 0; right: 0; margin: 0 auto; bottom: max(18px, calc(var(--sab) - 10px)); width: min(340px, 100% - 32px); height: 62px; }
 #tabs, .switch { touch-action: none; }
@@ -151,7 +155,7 @@ summary { display: flex; align-items: center; justify-content: space-between; mi
 .lgl { position: absolute; z-index: 2; pointer-events: none; }
 /* while the lens moves, glass.js draws the icons and words, so the plain ones step aside */
 .lgon .stop > *, .lgon .pill { opacity: 0 !important; transition: none !important; }
-#badge { position: absolute; z-index: 3; top: 3px; left: calc(4px + (100% - 8px) / 8 + 11px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--badge); color: #fff; font-size: 11.5px; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
+#badge { position: absolute; z-index: 3; top: 3px; left: calc(4px + (100% - 8px) / 6 + 9px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--badge); color: #fff; font-size: 11.5px; line-height: 18px; text-align: center; font-variant-numeric: tabular-nums; pointer-events: none; }
 
 @media (hover: hover) {
   .bot:hover { background: #212124; } .names button:hover:not([aria-current=true]) { background: var(--inset); color: var(--text); }

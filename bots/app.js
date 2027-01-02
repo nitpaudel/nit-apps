@@ -111,39 +111,38 @@ $('copy').onclick = async () => flash($('copy'), await copyText(plainList()) ? '
 function drawQueue() {
   const list = $('queue-list'); list.replaceChildren();
   if (!data.queue.length) list.append(data.bots.length ? empty('asleep', 'Nothing waiting', 'When a bot needs a yes or no, it shows up here') : noBots());
-  sliders.forEach(s => s.stop()); sliders.clear(); watch.disconnect();
   for (const q of data.queue) {
     const bot = data.bots.find(b => b.name.toLowerCase() === q.bot.toLowerCase() || b.id === q.bot), card = el('article', 'card');
     const paint = focus => {
-      const d = decisions()[keyOf(q)], pic = face(bot ? bot.state : 'working'); unglass(card); card.classList.toggle('done', !!d);
+      const d = decisions()[keyOf(q)], pic = face(bot ? bot.state : 'working'); card.classList.toggle('done', !!d);
       if (d) { // answered: folded up to one grey line
         const undo = button('', 'Undo', () => { decide(q, null); fold(card, () => paint(keys)); }); undo.setAttribute('aria-label', 'Undo: ' + q.ask);
         card.replaceChildren(el('div', 'fold', pic, el('div', '', el('strong', '', q.ask || q.detail), el('div', 'result', icon('', '20 20', d.verdict === 'approved' ? 'M4 10.5l4 4 8-9' : 'M5 5l10 10M15 5L5 15'), d.verdict === 'approved' ? 'Approved' : 'Denied')), undo));
         if (focus) undo.focus({ preventScroll: true }); return;
       }
-      const s = slider(), g = GlassBar(s, { slide: true, open: part => { decide(q, part.dataset.say); fold(card, () => paint(keys)); } }); sliders.set(s, g);
+      const s = choice(say => { decide(q, say); fold(card, () => paint(keys)); });
       card.replaceChildren(...[el('div', 'who', pic, el('strong', '', q.bot), q.at ? el('time', '', q.at) : null), q.ask ? el('h2', 'ask', q.ask) : null].filter(Boolean));
       if (q.detail) {
         const box = el('div', 'detail cut', el('p', '', q.detail)); card.append(box);
         box.append(button('more', 'Read all', e => { box.classList.remove('cut'); e.target.remove(); }));
       }
-      card.append(s); g.start(); watch.observe(s); trim(); if (focus) s.querySelector('[data-say=approved]').focus({ preventScroll: true });
+      card.append(s); trim(); if (focus) s.querySelector('[data-say=approved]').focus({ preventScroll: true });
     };
     list.append(card); paint();
   }
   countQueue(); trim();
 }
-// Deny and Approve: slide the glass to one side. A tap on the word, or the keyboard, does the same
-const sliders = new Map(); let keys = false; // keys: the last thing used was the keyboard
+// Deny and Approve. Approve is already chosen, so one tap says yes; a tap on Deny moves the glass over and says no
+let keys = false; // the last thing used was the keyboard
 addEventListener('keydown', () => { keys = true; }, true); addEventListener('pointerdown', () => { keys = false; }, true);
-function slider() {
-  const stop = (word, say) => { const b = button('stop', '', null); b.append(el('span', 'tlb', word)); b.dataset.say = say; return b; }, tic = el('span', 'tic'); tic.append(icon('', '24 24', 'M9 7l-5 5 5 5M15 7l5 5-5 5'));
-  const p = tic.querySelector('path'); for (const [k, v] of Object.entries({ fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) p.setAttribute(k, v);
-  const s = el('div', 'slide lg', el('div', 'tcap', el('div', 'tbg'), el('div', 'pill'), stop('Deny', 'denied'), el('span', 'stop grip on', tic), stop('Approve', 'approved'))); return s;
+function choice(done) {
+  const s = el('div', 'choice', el('i')); let told = false;
+  for (const [word, say] of [['Deny', 'denied'], ['Approve', 'approved']]) {
+    const b = button('', word, () => { if (told) return; told = true; s.classList.toggle('no', say === 'denied'); if (navigator.vibrate) navigator.vibrate(8); setTimeout(() => done(say), say === 'denied' && !still.matches ? 240 : 60); });
+    b.dataset.say = say; s.append(b);
+  }
+  return s;
 }
-const unglass = card => { const s = card.querySelector('.slide'); if (s && sliders.has(s)) { watch.unobserve(s); sliders.get(s).stop(); sliders.delete(s); } };
-// moving glass only for the sliders on the screen
-const watch = new IntersectionObserver(list => list.forEach(e => { const g = sliders.get(e.target); if (g) e.isIntersecting ? g.wake() : g.sleep(); }));
 function fold(card, change) { // the card closes up, or opens again, from the height it has now
   const from = card.offsetHeight; change(); if (still.matches) return; const to = card.offsetHeight;
   card.style.overflow = 'hidden'; card.animate([{ height: from + 'px' }, { height: to + 'px' }], { duration: 380, easing: 'cubic-bezier(.22, .8, .24, 1)' }).onfinish = () => { card.style.overflow = ''; };
@@ -176,7 +175,8 @@ function drawFleet() {
 function drawHistory(id, from) {
   const body = $('history-body'), b = data.bots.find(x => x.id === id) || data.bots[0];
   const note = document.querySelector('.note').cloneNode(true); note.style.margin = '0 0 20px';
-  if (!b) { body.replaceChildren(el('header', 'head', el('h1', '', 'History')), note, noBots()); return; }
+  $('history-head').hidden = !!from; // History has its own heading, with Settings; a bot opened from Fleet has a way back
+  if (!b) { body.replaceChildren(note, noBots()); return; }
   store.set('bots.last', b.id);
   const names = el('div', 'names', ...data.bots.map(x => { const n = button('', x.name, () => go((from ? 'fleet/' : 'history/') + encodeURIComponent(x.id))); n.setAttribute('aria-current', x === b); return n; }));
   const log = b.today.length ? el('ol', 'log', ...b.today.map(line => {
@@ -184,7 +184,7 @@ function drawHistory(id, from) {
   })) : el('p', 'quiet', 'Nothing logged today');
   let back = null; if (from) { back = button('back', icon('', '10 18', 'M9 1L1 9l8 8'), goBack); back.append(from === 'office' ? 'Office' : 'Fleet'); }
   body.replaceChildren(...[back, data.bots.length > 1 ? names : null, note,
-    el('header', 'hero', face(b.state), el('div', '', el('h1', '', b.name), stateLine(b), b.doing ? el('p', '', b.doing) : null)), el('h2', '', 'Today'), log].filter(Boolean));
+    el('header', 'hero', face(b.state), el('div', '', el(from ? 'h1' : 'h2', 'name', b.name), stateLine(b), b.doing ? el('p', '', b.doing) : null)), el('h2', '', 'Today'), log].filter(Boolean));
   const on = names.querySelector('[aria-current=true]'); if (on) names.scrollLeft = on.offsetLeft - names.offsetLeft - 20;
 }
 
@@ -227,11 +227,11 @@ $('office-again').onclick = () => { tries = 1; openOffice(); };
 const flip = (id, on) => $(id).setAttribute('aria-checked', on);
 $('live').onclick = () => { Live.turn(!Live.on); drawSettings(); };
 $('live-new').onclick = () => { Live.renew(); drawSettings(); flash($('live-new'), 'Address changed'); };
-$('live-test').onclick = () => { flash($('live-test'), 'Checking', 12000); Live.test().then(() => flash($('live-test'), 'It works'), () => flash($('live-test'), 'No answer')); };
-function flash(b, words, ms = 1800) { const was = b.dataset.was || (b.dataset.was = b.textContent); b.textContent = words; $('say').textContent = words; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, ms); }
+$('gear').onclick = () => go('settings'); $('settings-back').onclick = () => go('history');
+function flash(b, words) { const was = b.dataset.was || (b.dataset.was = b.textContent); b.textContent = words; $('say').textContent = words; clearTimeout(b.t); b.t = setTimeout(() => { b.textContent = was; }, 1800); }
 function drawLive() {
-  flip('live', Live.on); $('live-tools').hidden = !Live.on; const n = Live.bots().length;
-  $('live-say').textContent = { off: 'Off', wait: 'Connecting', on: n ? `Connected, ${n} ${n === 1 ? 'bot' : 'bots'}` : 'Connected, no bots yet', lost: 'No connection, trying again' }[Live.state];
+  flip('live', Live.on); $('live-tools').hidden = !Live.on; const last = Live.last;
+  $('live-say').textContent = { off: 'Off', wait: 'Connecting', on: last ? `Connected. Last message: ${last.name}, ${stamp(last.at)}` : 'Connected, waiting for the first message', lost: 'No connection, trying again' }[Live.state];
 }
 // What to paste where. Each text already holds the private address
 function setups() {
@@ -241,8 +241,8 @@ function setups() {
   const hooks = JSON.stringify({ hooks: { UserPromptSubmit: hook(curl('{"bot":"Claude Code","state":"working"}')), Stop: hook(curl('{"bot":"Claude Code","state":"idle"}')), SubagentStart: hook(sub('working')), SubagentStop: hook(sub('idle')) } }, null, 2);
   const line = curl('{"bot":"Writer","state":"working","doing":"drafting a post"}').replace(' >/dev/null 2>&1 || true', '');
   return [
-    ['Claude Code and its sub agents', 'Paste this into Claude Code on your computer. It adds the setup for you. Only names and states are sent, never your prompts or code. It needs a Mac or Linux', 'Please merge these hooks into ~/.claude/settings.json. Keep everything that is already there.\n\n' + hooks],
-    ['Nubo', 'In Nubo, add an HTTP action with these settings, then put the last line in its instructions. Your Nubo plan must include actions', `Method: POST\nAddress: ${at}\nBody: {"bot":"Nubo","state":"working","doing":"a few words about the task"}\n\nInstruction: When you start a task, run this action. When you finish, run it again with "state":"idle". Never put passwords or personal details in it.`],
+    ['Claude Code and its sub agents', 'Paste this into Claude Code on your Mac or Linux computer. It adds the setup for you. Only names and states are sent, never your prompts or code. Claude Code on the web shares its 250 messages with other people, so some get lost there', 'Please merge these hooks into ~/.claude/settings.json. Keep everything that is already there.\n\n' + hooks],
+    ['Nubo', 'Not tried with a real Nubo account yet. Add an HTTP action in Nubo with these settings and put the last line in its instructions. If nothing shows up here after a task, Nubo did not send it', `Method: POST\nAddress: ${at}\nBody: {"bot":"Nubo","state":"working","doing":"a few words about the task"}\n\nInstruction: When you start a task, run this action. When you finish, run it again with "state":"idle". Never put passwords or personal details in it.`],
     ['Any other bot', 'Have it send this when it starts, and again with idle or asleep when it stops. With a name from bots.json it updates that bot', line],
   ];
 }
@@ -257,7 +257,8 @@ function drawSettings() {
 }
 
 /* ---------------- moving between screens ---------------- */
-// Addresses: #queue  #fleet  #office  #settings  #history/<bot>  #fleet/<bot> (a bot opened from Fleet or the office)
+// Addresses: #queue  #fleet  #office  #settings (from the top of History)  #history/<bot>  #fleet/<bot> (a bot opened from Fleet or the office)
+let fleetView = 'fleet'; // Fleet comes back the way it was left: the list or the office
 const SCREENS = ['queue', 'fleet', 'office', 'history', 'settings']; let screen = '', from = 'fleet'; const scrolls = {};
 const go = hash => { history.replaceState(history.state, '', '#' + hash); route(); };
 function openBot(id, source) { from = source || 'fleet'; history.pushState({ from }, '', '#fleet/' + encodeURIComponent(id)); route(); } // so the phone's own back swipe works
@@ -268,7 +269,7 @@ function route(back) {
   const cut = location.hash.indexOf('/'), name = location.hash.slice(1, cut < 0 ? undefined : cut) || 'queue'; let id = '';
   if (cut > 0) try { id = decodeURIComponent(location.hash.slice(cut + 1)); } catch (e) {}
   if (history.state && history.state.from) from = history.state.from;
-  const inFleet = name === 'fleet' && id, next = inFleet ? 'history' : SCREENS.includes(name) ? name : 'queue', tab = name === 'office' || inFleet ? 'fleet' : next;
+  const inFleet = name === 'fleet' && id, next = inFleet ? 'history' : SCREENS.includes(name) ? name : 'queue', tab = name === 'office' || inFleet ? 'fleet' : next === 'settings' ? 'history' : next;
   if (next === 'history') drawHistory(id || store.get('bots.last'), inFleet ? from : '');
   const place = next + (inFleet ? '/' : '');
   if (place !== screen) {
@@ -278,6 +279,7 @@ function route(back) {
     screen = place; main.scrollTop = (next === 'history' ? 0 : scrolls[place] || 0);
     const view = next === 'fleet' || next === 'office'; $('switch').hidden = !view;
     $('switch').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', b.dataset.go === next); b.classList.toggle('on', b.dataset.go === next); }); if (view) viewSwitch.place();
+    if (view) fleetView = next;
     if (next === 'settings') drawSettings(); if (next === 'office') openOffice(); else { const o = officeWin(); if (o) o.paused = true; } // no battery used while it is out of sight
     trim();
   }
@@ -288,7 +290,7 @@ const viewSwitch = GlassBar($('switch'), { open: b => go(b.dataset.go) }), tabBa
 
 /* ---------------- bottom bar (glass.js draws and moves it) ---------------- */
 const tabs = [...document.querySelectorAll('#tabs button')], still = matchMedia('(prefers-reduced-motion: reduce)');
-function openTab(t) { if (screen === t) main.scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); history.replaceState(null, '', '#' + t); route(); }
+function openTab(t) { if (t === 'fleet' && !['fleet', 'office'].includes(screen)) t = fleetView; else if (t === 'fleet' && screen === 'office') return tabBar.place(); if (screen === t) main.scrollTo({ top: 0, behavior: still.matches ? 'auto' : 'smooth' }); history.replaceState(null, '', '#' + t); route(); }
 
 // iPhone leaves an empty strip under a Home Screen app and says the screen is shorter than it is (same fix as NitFit)
 function fixBottomGap() {

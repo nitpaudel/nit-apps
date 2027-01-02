@@ -43,23 +43,27 @@
   .gl { background:rgba(92,92,98,.3); -webkit-backdrop-filter:blur(14px) saturate(170%); backdrop-filter:blur(14px) saturate(170%); box-shadow:inset 0 0 0 .6px rgba(255,255,255,.17), inset 0 1px .5px rgba(255,255,255,.3), inset 0 -1px .5px rgba(255,255,255,.1), 0 8px 24px rgba(0,0,0,.35); }
   #ui button.gl { pointer-events:auto; display:flex; align-items:center; justify-content:center; gap:8px; height:52px; border-radius:26px; transition:transform .25s cubic-bezier(.22,.8,.24,1); } #ui button.gl:active { transform:scale(.94); transition-duration:.06s; }
   #ui .round { width:52px; flex:none; padding:0; } #walk { padding:0 24px 0 20px !important; font-weight:600 !important; }
-  #all { text-shadow:0 0 14px rgba(5,8,14,.95), 0 0 5px rgba(5,8,14,.8), 0 1px 2px rgba(5,8,14,.8); position:absolute; left:20px; top:calc(var(--t) + 28px); } #ui h1 { font-size:32px; line-height:1.12; font-weight:700; letter-spacing:-.022em; } #all p, #inside-top p { color:#c8c8ce; font-size:15px; margin-top:4px; font-variant-numeric:tabular-nums; }
+  #all { text-shadow:0 0 14px rgba(5,8,14,.95), 0 0 5px rgba(5,8,14,.8), 0 1px 2px rgba(5,8,14,.8); position:absolute; left:20px; top:calc(var(--t) + 36px); } #ui h1 { font-size:32px; line-height:1.12; font-weight:700; letter-spacing:-.022em; } #all p, #inside-top p { color:#c8c8ce; font-size:15px; margin-top:4px; font-variant-numeric:tabular-nums; }
   #all p { white-space:pre-line; }
   .inside #sheet { padding-bottom:calc(var(--b) + 12px); }
   #bar { position:absolute; left:0; right:0; bottom:calc(var(--b) + 78px); display:flex; justify-content:center; gap:12px; }
-  #inside-top { position:absolute; left:16px; right:16px; top:calc(var(--t) + 12px); display:none; align-items:center; gap:12px; text-align:center; } #inside-top { justify-content:space-between; } #inside-top div { min-width:0; padding:6px 20px 7px; border-radius:26px; } #inside-top h1 { font-size:20px; letter-spacing:-.01em; } #inside-top p { margin-top:1px; font-size:14px; }
-  #pad { position:absolute; left:24px; bottom:calc(var(--b) + 36px); width:132px; height:132px; border-radius:50%; display:none; place-items:center; pointer-events:auto; touch-action:none; background:rgba(92,92,98,.2); } #pad i { width:56px; height:56px; border-radius:50%; background:linear-gradient(rgba(255,255,255,.5), rgba(255,255,255,.22)); box-shadow:inset 0 1px 1px rgba(255,255,255,.7), 0 4px 14px rgba(0,0,0,.35); transition:transform .3s cubic-bezier(.22,.8,.24,1); } #pad.held i { transition:none; }
-  #card { position:absolute; left:50%; bottom:calc(var(--b) + 144px); width:min(calc(100% - 40px), 360px); display:flex; align-items:center; gap:12px; padding:14px 14px 14px 20px; border-radius:26px; opacity:0; visibility:hidden; transform:translate(-50%, 10px) scale(.97); transition:opacity .2s, transform .3s cubic-bezier(.22,.8,.24,1), visibility 0s .2s; background:rgba(44,44,49,.62); } #card.on { opacity:1; visibility:visible; transform:translate(-50%, 0); transition-delay:0s; }
+  #inside-top { position:absolute; left:16px; right:16px; top:calc(var(--t) + 26px); display:none; align-items:center; gap:12px; text-align:center; } #inside-top { justify-content:space-between; } #inside-top div { min-width:0; padding:6px 20px 7px; border-radius:26px; } #inside-top h1 { font-size:20px; letter-spacing:-.01em; } #inside-top p { margin-top:1px; font-size:14px; }
+  #feet { position:absolute; left:20px; right:20px; bottom:calc(var(--b) + 28px); display:none; align-items:center; justify-content:flex-end; gap:12px; } .inside #feet { display:flex; }
+  #run { padding:0 24px 0 18px !important; font-weight:600 !important; } #run[aria-pressed=true] { background:#f5f5f7 !important; color:#0b0b0c; } #hint { height:52px; padding:0 20px !important; margin-right:auto !important; border-radius:26px; display:grid; place-items:center; font-size:15px; transition:opacity .3s; } #hint.gone { opacity:0; }
+  /* the panes drawn by drawGlass(): only the soft shadow under them is left to the page */
+  .clear .gl:not(section[role=dialog]) { background:none; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:0 6px 22px rgba(0,0,0,.24); text-shadow:0 0 10px rgba(0,0,0,.55), 0 1px 2px rgba(0,0,0,.6); } .clear .gl svg { filter:drop-shadow(0 1px 2px rgba(0,0,0,.6)); } .clear #card-go, .clear #run[aria-pressed=true] { text-shadow:none; }
+  .bot-label small { font-size:12px; color:#c8c8ce; } .bot-label:not(.near) small, .bot-label small:empty { display:none; }
+  #card { position:absolute; left:50%; bottom:calc(var(--b) + 144px); width:min(calc(100% - 40px), 360px); display:flex; align-items:center; gap:12px; padding:14px 14px 14px 20px; border-radius:26px; opacity:0; visibility:hidden; transform:translate(-50%, 10px) scale(.97); transition:opacity .2s, transform .3s cubic-bezier(.22,.8,.24,1), visibility 0s .2s; } #card.on { opacity:1; visibility:visible; transform:translate(-50%, 0); transition-delay:0s; }
   #card > div { flex:1; min-width:0; } #card strong { font-weight:600; } #card p { display:flex; align-items:center; gap:7px; font-size:15px; color:#d0d0d6; } #card-line:empty { display:none !important; } #card-dot { width:8px; height:8px; border-radius:50%; flex:none; } #card-dot[hidden], #card-go[hidden] { display:none !important; }
   #ui #card-go { height:44px; padding:0 18px; border-radius:22px; background:#f5f5f7; color:#0b0b0c; font-weight:600; font-size:15px; } #card.on #card-go { pointer-events:auto; }
-  .inside #all, .inside #bar { display:none; } .inside #inside-top { display:flex; } .inside #pad { display:grid; } .inside #card { bottom:calc(var(--b) + 188px); }
+  .inside #all, .inside #bar { display:none; } .inside #inside-top { display:flex; } .inside #card { bottom:calc(var(--b) + 96px); }
   #sheet { position:absolute; inset:0; display:flex; align-items:flex-end; justify-content:center; padding:0 12px calc(var(--b) + 74px); background:rgba(0,0,0,.35); opacity:0; visibility:hidden; transition:opacity .22s, visibility 0s .22s; } #sheet.on { opacity:1; visibility:visible; pointer-events:auto; transition-delay:0s; }
   #sheet section { width:min(100%, 420px); max-height:min(70%, 620px); display:flex; flex-direction:column; border-radius:32px; background:rgba(40,40,45,.72); -webkit-backdrop-filter:blur(28px) saturate(170%); backdrop-filter:blur(28px) saturate(170%); transform:translateY(24px); transition:transform .34s cubic-bezier(.22,.8,.24,1); overflow:hidden; } #sheet.on section { transform:none; }
   #sheet header { display:flex; align-items:center; justify-content:space-between; padding:16px 12px 8px 24px; } #sheet h2 { font-size:19px; font-weight:600; } #sheet-x { height:44px; padding:0 12px; }
   #rooms { overflow:auto; padding:0 12px 12px; overscroll-behavior:contain; } #rooms button { display:flex; align-items:center; justify-content:space-between; gap:16px; width:100%; min-height:48px; padding:0 12px; border-radius:16px; text-align:left; } #rooms button:active { background:rgba(255,255,255,.12); } #rooms small { color:#bcbcc3; font-size:14px; text-align:right; }
   #curtain { position:absolute; inset:0; background:#05070b; opacity:0; transition:opacity .24s; } #curtain.on { opacity:1; pointer-events:auto; }
   .bot-label.small { padding:0; gap:0; border:0; background:none; } .bot-label.small span { display:none; } .bot-label.small i { width:8px; height:8px; box-shadow:0 0 0 1.5px rgba(0,0,0,.55); }
-  @media (min-width:760px) { #all { top:44px; left:40px; } #inside-top { left:32px; right:32px; top:28px; } #pad { left:40px; } .inside #card { bottom:calc(var(--b) + 48px); } }
+  @media (min-width:760px) { #all { top:44px; left:40px; } #inside-top { left:32px; right:32px; top:28px; } #feet { left:40px; right:40px; } }
   @media (prefers-reduced-motion:reduce) { #ui * { transition-duration:.01s !important; } }
 </style>
 </head>
@@ -71,7 +75,7 @@
   <header id="inside-top"><button class="gl round" id="leave" type="button" aria-label="Leave the office"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div class="gl"><h1 id="where"></h1><p id="where-sub"></p></div><button class="gl round places" type="button" aria-label="Go to a room"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.400-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button></header>
   <section class="gl" id="card" aria-live="polite"><div><strong id="card-name"></strong><p><i id="card-dot"></i><span id="card-sub"></span></p><p id="card-line"></p></div><button id="card-go" type="button"></button></section>
   <div id="bar"><button class="gl round places" type="button" aria-label="Go to a room"><svg viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.400-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></button><button class="gl" id="walk" type="button"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="M12.5 9l-1 5.5 3.5 2.5 1 4.5M11.5 14.5L10 18l-3 3.5M12.5 9L9 10.5 7.5 14M12.5 9l2.5 2.5 3 .8"/></svg><span>Walk inside</span></button><button class="gl round" id="whole" type="button" aria-label="Show the whole office"><svg viewBox="0 0 24 24"><path d="M4 9V5a1 1 0 0 1 1-1h4M15 4h4a1 1 0 0 1 1 1v4M20 15v4a1 1 0 0 1-1 1h-4M9 20H5a1 1 0 0 1-1-1v-4"/></svg></button></div>
-  <div class="gl" id="pad" aria-label="Walk"><i></i></div>
+  <div id="feet"><p class="gl" id="hint">Push anywhere to walk</p><button class="gl" id="run" type="button" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="14.5" cy="4.2" r="2"/><path d="M13.500 8.500L10 12.500l4 2.800-.8 5.200M10.800 15.500L8.500 18H4.500M13.500 8.500L9.500 7.800 7 10.500M13.500 8.500l2.300 3h3.200"/></svg><span>Run</span></button></div>
   <div id="sheet"><section class="gl" role="dialog" aria-label="Rooms"><header><h2>Go to a room</h2><button id="sheet-x" type="button">Close</button></header><div id="rooms"></div></section></div>
   <div id="curtain"></div>
 </div>
@@ -5074,7 +5078,7 @@ const desks = {}; // each figure's own desk: where to stand and where to look
 const C = { walnut: '#704b36', walnutDark: '#523628', oak: '#97714f', cream: '#ddd2bf', leather: '#855b41', charcoal: '#43474e', steel: '#8d9299', dark: '#33363c', plaster: '#e4d8c4', cap: '#b7b2a9', concrete: '#767a80', brass: '#b08a4e', linen: '#e6ddcd', green: '#5c7850', stoneTop: '#6e7178' };
 const WARM = [1.9, 1.3, .72], WARMH = '#ffb566';
 
-const places = []; // every chair and bed, so the robots can sit and sleep
+const macs = [], places = []; // every chair and bed, so the robots can sit and sleep
 const furniture = k => {
   const F = (x, z, ry, fn, y = 0) => k.at(x, y, z, ry, fn, FS);
   const api = {
@@ -5111,11 +5115,12 @@ const furniture = k => {
     books: (x, y, z, n = 3) => { for (let i = 0; i < n; i++) k.book(pick(BOOKS), .045, rnd(.22, .27), rnd(.16, .19), x + .12, y + .022 + i * .046, z, Math.PI / 2, rnd(-.3, .3)); },
     // Macs, at their real sizes. kind: 'studio' 27-inch display, 'tall' the same display turned upright, 'imac' the 24-inch all-in-one
     ui: (n, W, h, x, y, z, rx = 0, ry = 0, lum = .74) => { const [a, b, c, d] = uiRect(n); return k.put(G.plane, 'ui', [lum, lum, lum * 1.02], W, h, 1, x, y, z, rx, ry, 0, (s, t) => [a + c * (.003 + s * .994), b + d * (.003 + t * .994)]); },
-    mac: (x, y, z, ry = 0, n = 'lock', kind = 'imac') => k.at(x, y, z, ry, () => {
+    mac: (x, y, z, ry = 0, n = 'lock', kind = 'imac') => k.at(x, y, z, ry, () => { // every screen is remembered, so the bot in front of it can fill it with work
       const im = kind === 'imac', up = kind === 'tall', W = im ? .547 : up ? .362 : .623, h = im ? .392 : up ? .623 : .362, t = im ? .0115 : .019, base = im ? .068 : up ? .05 : .112, my = base + h / 2, AL = '#cfd2d6', b = im ? .011 : .0125, chin = im ? .056 : 0;
       k.geo(pane(W, h, t, .012), 'alu', AL, 0, my, 0); // the case, with a black glass front
       k.geo(pane(W - .003, h - chin - .003, .0016, .0105), 'gloss', '#08090b', 0, my + chin / 2, .0018);
       api.ui(n, W - b * 2, h - chin - b * 2, 0, my + chin / 2, .0026); k.ball('gloss', '#1b2430', .004, 0, base + h - b * .5, .0022);
+      { const m = k.m.clone().multiply(new T.Matrix4().makeTranslation(0, my + chin / 2, .0042)).multiply(new T.Matrix4().makeScale(W - b * 2, h - chin - b * 2, 1)), e = m.elements; macs.push({ m, x: e[12], z: e[14], fx: e[8], fz: e[10] }); }
       // stand: one folded sheet of aluminium, foot, bend and neck
       const fw = im ? .13 : .2, top = Math.min(my + .05, base + h * .72); k.geo(plank(fw, im ? .135 : .168, .006, .012, .0015), 'alu', AL, 0, 0, -.035);
       k.geo(plank(fw * .98, top - .012, .006, .01, .0015), 'alu', AL, 0, top / 2, im ? -.085 : -.1, 0, Math.PI / 2 - .06); k.rod('alu', AL, [-fw * .49, .009, -.103], [fw * .49, .009, -.103], .0065);
@@ -5205,7 +5210,9 @@ const furniture = k => {
     night: (x, z, ry = 0) => F(x, z, ry, () => { k.rbox('wood', C.walnut, .42, .46, .36, 0, 0, .22, 0, .02); api.tableLamp(0, .46, .22); }),
   };
   for (const kind of ['taskChair', 'chair', 'armchair', 'bed']) { const make = api[kind]; api[kind] = (x, z, ry = 0, ...more) => {
-    const o = new T.Vector3(x, 0, z).applyMatrix4(k.m), d = new T.Vector3(Math.sin(ry), 0, Math.cos(ry)).transformDirection(k.m); places.push({ kind, x: o.x, y: o.y, z: o.z, ry: Math.atan2(d.x, d.z) }); return make(x, z, ry, ...more); }; }
+    const o = new T.Vector3(x, 0, z).applyMatrix4(k.m), d = new T.Vector3(Math.sin(ry), 0, Math.cos(ry)).transformDirection(k.m); if (kind === 'taskChair') { // pulled up to its desk, so the hands reach the keyboard
+      const ds = macs.map(m => Math.hypot(m.x - o.x, m.z - o.z)).filter((l, i) => l < 1.9 && d.x * (macs[i].x - o.x) + d.z * (macs[i].z - o.z) > l * .6), by = Math.max(0, Math.min(.3, Math.min(...ds) - 1.08)); if (ds.length) { o.addScaledVector(d, by); x += Math.sin(ry) * by; z += Math.cos(ry) * by; } }
+    places.push({ kind, x: o.x, y: o.y, z: o.z, ry: Math.atan2(d.x, d.z) }); return make(x, z, ry, ...more); }; }
   return api;
 };
 const BOOKS = ['#7b3f2e', '#a8764c', '#d6c7a8', '#40505a', '#5f6b52', '#8c2f2b', '#c39a5a', '#e6dcc6', '#2f3540', '#6d4a35', '#93866f', '#4b3a30', '#b5583c', '#66777d'];
@@ -5358,7 +5365,7 @@ makeRoom('linkedin', PLAN.linkedin.poly, 0, H, (k, f, r, P) => {
       k.at(x, 0, z, 0, () => { f.laptop(-1.7, .8, -.1, 3.1); f.laptop(1.2, .8, .15); f.laptop(2.3, .8, -.1, 3.2); f.books(.1, .79, 0, 6); }, FS);
       k.halo(WARMH, .5, 9, 4.4, x, .06, z, false, true);
     }
-    f.desk(-7.2, 3.6, Math.PI - 1.3, 1.7, 'ada'); f.taskChair(-6, 3.27, -1.3 + Math.PI); f.plant(-8, 1.2, 1.1); f.plant(8.4, 1.2, 1.1);
+    f.desk(-7.2, 3.6, Math.PI - 1.3, 1.7, 'ada'); f.taskChair(-6, 3.27, -1.3); f.plant(-8, 1.2, 1.1); f.plant(8.4, 1.2, 1.1);
   });
   onWall(k, P, 'right', .4, () => { f.credenza(0, .05, 3.2); f.board(PIC.cork, 3.2, 1.6, -1.85, 2.5, C.walnutDark, .5); f.board(PIC.chart, 2.9, 1.6, 1.75, 2.5, '#8b8f94', .5); });
   onWall(k, P, 'left', .55, () => f.shelf(0, .02, 4, 2.3));
@@ -5988,9 +5995,9 @@ BOTS.forEach((cfg, n) => {
   scene.add(group);
 
   const label = document.createElement('button'); label.type = 'button'; label.className = 'bot-label'; label.dataset.bot = cfg.id; label.style.setProperty('--bot', cfg.color);
-  const dot = document.createElement('i'), name = document.createElement('span'); name.textContent = cfg.name; label.append(dot, name); labelLayer.append(label);
+  const dot = document.createElement('i'), name = document.createElement('span'); const small = document.createElement('small'); name.textContent = cfg.name; label.append(dot, name, small); labelLayer.append(label);
 
-  const bot = { seat: cfg.seat, id: cfg.id, name: cfg.name, state: null, roomId: null, moving: false, group, body, L, A, K, E, n, nodes, hit, label, paint: cfg.color, job: cfg.job, doing: cfg.doing, path: [], spot: -1, phase: rnd(6), face: 0, at: null };
+  const bot = { seat: cfg.seat, id: cfg.id, name: cfg.name, state: null, roomId: null, moving: false, group, body, L, A, K, E, n, nodes, hit, label, small, paint: cfg.color, job: cfg.job, doing: cfg.doing, path: [], spot: -1, phase: rnd(6), face: 0, at: null };
   all.push(bot); if (cfg.spare) { paintState(bot, 'idle'); label.style.visibility = 'hidden'; group.position.y = -500; return; }
   bots.push(bot); botById[cfg.id] = bot;
   paintState(bot, cfg.state);
@@ -6078,10 +6085,14 @@ for (const p of places) { // which room each chair and bed is in, and the neares
 const WORK = Object.keys(ROOM_NAMES), seatsIn = (room, kinds) => places.filter(p => p.room === room && kinds.includes(p.kind));
 const free = list => list.filter(p => !p.by), any = list => list[Math.floor(Math.random() * list.length)];
 function take(b, place) { if (b.place) b.place.by = null; b.place = place || null; if (place) place.by = b; }
+const macOf = p => { // the Mac straight ahead of a chair, if there is one
+  if (p.mac === undefined) p.mac = macs.map(m => [m, Math.hypot(m.x - p.x, m.z - p.z)]).filter(([m, d]) => rooms[p.room].y === 0 && d < 1.9 && Math.sin(p.ry) * (m.x - p.x) + Math.cos(p.ry) * (m.z - p.z) > d * .6).sort((a, b) => a[1] - b[1]).map(a => a[0])[0] || null;
+  return p.mac;
+};
 function homeFor(b) { // the place that fits what the bot is doing
   if (b.state === 'asleep') return any(free(seatsIn('dormitory', ['bed'])));
   if (b.state === 'idle') return Math.random() < .5 ? any(free(seatsIn('pool', ['armchair', 'chair']).concat(seatsIn('entrance', ['armchair'])))) : null;
-  for (const kinds of [['taskChair'], ['chair']]) { const own = free(seatsIn(b.job, kinds)), look = b.seat && desks[b.seat]?.look; if (look) own.sort((p, q) => Math.hypot(p.x - look[0], p.z - look[1]) - Math.hypot(q.x - look[0], q.z - look[1])); if (own.length) return own[0]; }
+  for (const kinds of [['taskChair'], ['chair']]) { const own = free(seatsIn(b.job, kinds)), look = b.seat && desks[b.seat]?.look; if (look) own.sort((p, q) => Math.hypot(p.x - look[0], p.z - look[1]) - Math.hypot(q.x - look[0], q.z - look[1])); own.sort((p, q) => !macOf(p) - !macOf(q)); if (own.length) return own[0]; } // a chair with a Mac in front of it first
   for (const id of WORK) { const s = free(seatsIn(id, ['taskChair'])); if (s.length) return s[0]; }
   return null;
 }
@@ -6101,7 +6112,7 @@ function goHome(b, now) {
   const p = b.place || homeFor(b);
   if (p) walkTo(b, p.room, p.door, p, now);
   else { take(b, null); const r = b.state === 'idle' ? (Math.random() < .5 ? 'pool' : 'corridor') : b.state === 'asleep' ? 'dormitory' : b.job; walkTo(b, r, claim(b, r), null, now); }
-  b.visit = false; b.wait = b.state === 'idle' ? 5 + Math.random() * 14 : 40 + Math.random() * 130;
+  b.visit = false; b.wait = b.state === 'idle' ? 5 + Math.random() * 14 : 200 + Math.random() * 260; // a working bot stays at its desk for minutes
 }
 function visit(b) { // a short trip: another room, the coffee bar, or a turn round the corridor
   const r = b.state === 'idle' ? any(['pool', 'pool', 'corridor', 'entrance', 'corridor']) : Math.random() < .2 ? 'pool' : any(WORK.filter(id => id !== b.roomId));
@@ -6109,15 +6120,43 @@ function visit(b) { // a short trip: another room, the coffee bar, or a turn rou
   b.visit = true; walkTo(b, r, any(rooms[r].nav.spots)); b.wait = b.state === 'idle' ? 4 + Math.random() * 8 : 3 + Math.random() * 6;
 }
 const ease = (o, k, v, f) => { o[k] += (v - o[k]) * f; };
-function pose(b, dt, time) { // sitting and typing, lying down, or standing easy
-  const f = 1 - Math.exp(-dt * 9), kind = b.sat?.kind, bed = kind === 'bed', desk = kind === 'taskChair' || (kind === 'chair' && b.state === 'working'), t = time * 9 + b.phase * 7; b.lying = bed;
-  const busy = desk && Math.sin(time * .7 + b.phase) > -.6; // short pauses to read
+function pose(b, dt, time) { // working at the Mac, lying down, or standing easy
+  const f = 1 - Math.exp(-dt * 9), kind = b.sat?.kind, bed = kind === 'bed', desk = kind === 'taskChair' || (kind === 'chair' && b.state === 'working'); b.lying = bed;
+  const turnOf = (time * .045 + b.phase) % 1, does = !desk ? '' : turnOf < .62 ? 'type' : turnOf < .8 ? 'mouse' : 'read'; b.does = does; // mostly typing, then the mouse, then a look at what is there
+  const beat = Math.sin(time * .9 + b.phase * 3) > -.75; // tiny pauses between sentences
   b.L.forEach((l, i) => { ease(l.rotation, 'x', kind && !bed ? -1.5 : 0, f); ease(b.K[i].rotation, 'x', kind && !bed ? 1.5 : 0, f); });
-  b.A.forEach((a, i) => { ease(a.rotation, 'x', desk ? -.55 : kind && !bed ? -.35 : 0, f); ease(b.E[i].rotation, 'x', desk ? -.85 + (busy ? Math.sin(t + i * 2.1) * .1 : 0) : kind && !bed ? -.9 : 0, f * (busy ? 2.5 : 1)); });
-  ease(b.body.rotation, 'x', bed ? -Math.PI / 2 : 0, f); ease(b.body.position, 'z', bed ? 1.96 : 0, f); ease(b.body.position, 'y', (bed ? .8 : kind === 'armchair' ? -.3 : kind ? -.32 : 0) + Math.sin(time * (bed ? 1 : 1.6) + b.phase) * .006, f);
+  b.A.forEach((a, i) => { // i 0 is one hand, 1 the other
+    let up = kind && !bed ? -.35 : 0, bend = kind && !bed ? -.9 : 0, out = 0;
+    if (does === 'type') { up = -.95; bend = -.5 + (beat ? Math.max(0, Math.sin(time * 13 + i * 2.6 + b.phase)) * .2 : 0); out = (i ? -1 : 1) * (.1 + Math.sin(time * 2.1 + i) * .05); }
+    else if (does === 'mouse') { up = i ? -.95 : -1.02 + Math.sin(time * 1.3) * .05; bend = i ? -.42 : -.34 + Math.sin(time * 1.9) * .05; out = i ? -.1 : -.16 + Math.sin(time * 1.7) * .1; }
+    else if (does === 'read') { up = i ? -.9 : -.8; bend = i ? -.44 : -1.95; out = i ? -.1 : .24; } // one hand at the chin
+    ease(a.rotation, 'x', up, f); ease(a.rotation, 'y', out, f); ease(b.E[i].rotation, 'x', bend, does === 'type' ? Math.min(1, f * 3) : f);
+  });
+  ease(b.body.rotation, 'x', bed ? -Math.PI / 2 : does === 'read' ? .02 : does ? .1 : 0, f); ease(b.body.rotation, 'y', does === 'read' ? Math.sin(time * .8 + b.phase) * .12 : does ? Math.sin(time * .5 + b.phase) * .05 : 0, f);
+  ease(b.body.position, 'z', bed ? 1.96 : does ? .12 : 0, f); ease(b.body.position, 'y', (bed ? .8 : kind === 'armchair' ? -.3 : kind ? -.32 : 0) + Math.sin(time * (bed ? 1 : 1.6) + b.phase) * .006, f);
+}
+/* The Mac in front of a working bot shows the work: lines of text that grow while it types, then a fresh page */
+const SHEETS = 24, live = new T.InstancedMesh(new T.PlaneGeometry(1, 1), new T.ShaderMaterial({ uniforms: { t: { value: 0 } }, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
+  vertexShader: 'varying vec2 u; varying float s; void main(){ u = uv; s = instanceMatrix[3].x * 1.7 + instanceMatrix[3].z; gl_Position = projectionMatrix * viewMatrix * instanceMatrix * vec4(position, 1.); }',
+  fragmentShader: `uniform float t; varying vec2 u; varying float s; float h(float a, float b){ return fract(sin(a * 12.99 + b * 78.23 + s * 3.1) * 43758.5); }
+    void main(){ float y = 1. - u.y, rows = 12., p = t * .55 + fract(s) * 9., page = floor(p / rows); p = mod(p, rows); vec3 c = vec3(.86, .87, .88);
+      if (y < .09) { c = vec3(.15, .16, .18); for (float i = 0.; i < 3.; i++) if (length((vec2(u.x, y) - vec2(.03 + i * .026, .045)) * vec2(1.7, 1.)) < .016) c = i < 1. ? vec3(.9, .25, .2) : i < 2. ? vec3(.9, .65, .15) : vec3(.2, .7, .3); }
+      else if (u.x < .2) { c = vec3(.72, .74, .77); float r = (y - .14) * 13.; if (r > 0. && r < 8. && fract(r) < .38 && u.x > .025 && u.x < .08 + h(floor(r), 1.) * .09) c = r < 1. ? vec3(.12, .3, .75) : vec3(.5, .53, .57); }
+      else { float r = (y - .15) / .84 * rows, k = floor(r), x = (u.x - .25) / .69; bool head = k < 1.; float len = head ? .55 : h(k, page) < .2 ? .45 : .8 + h(k, page + 3.) * .2, done = k < floor(p) ? len : k > floor(p) ? 0. : len * fract(p), w = floor(x * 46.);
+        if (r > 0. && x > 0. && x < done && fract(r) > .22 && fract(r) < (head ? .78 : .6) && (head || h(floor(w / 1.) , k + page * 7.) > .17)) c = head ? vec3(.06) : vec3(.3, .31, .34);
+        if (k == floor(p) && abs(x - done - .012) < .005 && fract(r) > .1 && fract(r) < .75 && fract(t * 1.6) < .6) c = vec3(.1, .35, .95); }
+      gl_FragColor = vec4(pow(c, vec3(2.2)) * .9, 1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}` }), SHEETS);
+live.frustumCulled = false; live.name = 'live screens'; live.userData.noAO = true; live.count = 0; scene.add(live);
+function liveScreens(time) {
+  let n = 0; live.material.uniforms.t.value = time;
+  for (const b of bots) {
+    if (b.state !== 'working' || b.moving || !b.sat || n >= SHEETS) continue;
+    const m = macOf(b.sat); if (m) live.setMatrixAt(n++, m.m);
+  }
+  live.count = n; live.instanceMatrix.needsUpdate = true;
 }
 window.setBotState = (id, state, roomId) => { const b = botById[id]; if (!b) return false; if (state != null) paintState(b, state); take(b, null); if (roomId && rooms[roomId]) { b.spot = -1; walkTo(b, roomId, claim(b, roomId)); b.wait = 20; } else goHome(b); return true; };
-bots.forEach((b, i) => { goHome(b, true); b.wait = Math.random() * (b.state === 'idle' ? 6 : 120); if (i % 6 === 0 && b.state === 'working') b.wait = Math.random() * 3; });
+bots.forEach((b, i) => { goHome(b, true); b.wait = Math.random() * 6 + (b.state === 'idle' ? 0 : 120 + Math.random() * 200); });
 function liveDay(dt) {
   for (const b of bots) {
     if (b.moving || b.state === 'asleep' || b.state === 'other') continue;
@@ -6150,7 +6189,8 @@ function drawRobots() {
 
 // A bot that joins takes a spare body; one that leaves gives it back. Nothing has to be loaded again.
 function enrol(cfg) {
-  const b = all.find(o => !bots.includes(o)); if (!b) return lost(); // more bots than bodies: open again with enough Object.assign(b, { id: cfg.id, name: cfg.name, doing: cfg.doing || '', lw: 0, shown: undefined, sat: null, path: [], moving: false });
+  const b = all.find(o => !bots.includes(o)); if (!b) return lost(); // more bots than bodies: open again with enough
+  Object.assign(b, { id: cfg.id, name: cfg.name, doing: cfg.doing || '', lw: 0, shown: undefined, sat: null, path: [], moving: false });
   b.label.dataset.bot = b.hit.userData.botId = b.id; b.label.querySelector('span').textContent = b.name; bots.push(b); botById[b.id] = b; paintState(b, cfg.state); goHome(b, true);
 }
 function retire(b) {
@@ -6274,16 +6314,17 @@ function placeLabels() { // names for the nearest few, a coloured dot for everyo
   const list = [], placed = me.on ? [] : signBoxes(), here = me.on ? me.room : '', most = W < 700 ? 7 : 16;
   for (const b of bots) {
     const g = b.group.position; tmp.copy(g); tmp.y += b.lying ? 1.7 : b.sat ? 2.15 : 2.02 * FIG; const d = camera.position.distanceTo(tmp); tmp.project(camera);
-    b.d = d; b.on = tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05 && (!me.on || (d < 13 && areaAt(g.x, g.z, g.y) === here));
+    b.d = d; b.on = tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05 && (!me.on || (b !== me.seen && d < 13 && areaAt(g.x, g.z, g.y) === here));
     if (b.on) { b.px = (tmp.x * .5 + .5) * W; b.py = (-tmp.y * .5 + .5) * HT; }
   }
   const named = new Set(bots.filter(b => b.on && (b.d < (me.on ? 9 : 75) || bots.length <= 12)).sort((p, q) => p.d - q.d).slice(0, me.on ? 4 : most));
   for (const b of bots) {
     const full = named.has(b) || b.label.classList.contains('selected'), on = b.on && (full || !me.on); if (b.shown !== on) { b.label.style.visibility = on ? '' : 'hidden'; b.shown = on; }
     if (b.full !== full) { b.label.classList.toggle('small', !full); b.full = full; } if (!on) continue;
+    const near = full && !me.on && b.d < 48 && b.state === 'working'; if (b.near !== near) { b.near = near; b.label.classList.toggle('near', near); b.lw = 0; } if (near && b.small.textContent !== (b.doing || '')) { b.small.textContent = b.doing || ''; b.lw = 0; }
     if (full && !b.lw) { b.lw = b.label.offsetWidth; b.lh = b.label.offsetHeight; }
     const w = full ? b.lw : 8, h = full ? b.lh : 8; if (!full) { b.label.style.transform = `translate3d(${(b.px - 4).toFixed(1)}px,${(b.py - 8).toFixed(1)}px,0)`; continue; }
-    list.push({ b, w, h, x: b.px - w / 2, y: b.py - h - 3 });
+    list.push({ b, w, h, x: Math.max(8, Math.min(W - w - 8, b.px - w / 2)), y: b.py - h - 3 }); // the whole name stays on the screen
   }
   list.sort((a, b) => b.y - a.y); // lowest first; anything that would overlap moves up
   for (const l of list) {
@@ -6298,14 +6339,14 @@ const lim = new T.Vector3(); let last = performance.now(), frame = 0, slow = 0, 
 function draw(now) {
   const raw = (now - last) / 1000, dt = Math.min(.1, Math.max(0, raw)); last = now; clock.value += dt * calm; frame++;
   hooks.forEach(f => f(dt, clock.value));
-  stepDoors(dt); lift.step(dt); liveDay(dt); stepBots(dt, now / 1000); drawRobots(); stepFlight(dt); stepMe(dt); if (!me.on) {
+  stepDoors(dt); lift.step(dt); liveDay(dt); stepBots(dt, now / 1000); drawRobots(); liveScreens(now / 1000); stepFlight(dt); stepMe(dt); if (!me.on) {
   lim.copy(controls.target).clamp(new T.Vector3(-46, -7, -62), new T.Vector3(68, 7, 52)); camera.position.add(lim).sub(controls.target); controls.target.copy(lim); controls.update(dt);
   { const n = Math.max(.25, Math.min(2, camera.position.distanceTo(controls.target) * .05)); if (Math.abs(n - camera.near) > .02) { camera.near = n; camera.updateProjectionMatrix(); } } }
   camera.updateMatrixWorld(); renderer.info.reset();
   if (frame < 3) renderer.shadowMap.needsUpdate = true;
   // the two floor levels take turns to refresh their reflection once the view is up
   if (lite); else if (frame < 3 || frame % 2) mirrorHigh.render(mirrorHidden); if (!lite && (frame < 3 || !(frame % 2))) mirrorLow.render(mirrorHidden);
-  composer.render(dt); placeLabels();
+  composer.render(dt); drawGlass(dt); placeLabels();
   if (!forced && raw < .5 && !document.hidden && frame > 20) { // step the quality down if this machine struggles
     spent += raw; if (++count >= 45) { slow = spent / count > .03 ? slow + 1 : 0; spent = count = 0; if (slow >= 2 && quality < 3) { quality++; slow = 0; resize(); } }
   }
@@ -6315,9 +6356,9 @@ function draw(now) {
  *  17. WALKING INSIDE. You are the boss: a man in a suit, seen from behind.
  * ------------------------------------------------------------------ */
 const $$ = id => document.getElementById(id), say = (e, t) => { if (e.textContent !== t) e.textContent = t; };
-const nameOf = id => ROOM_NAMES[id] || { corridor: 'Corridor', walkway: 'Bridge', dormitory: 'Dormitory', pool: 'Courtyard', entrance: 'Entrance hall' }[id] || '';
+const nameOf = id => ROOM_NAMES[id] || { corridor: 'Corridor', walkway: 'Bridge', dormitory: 'Dormitory', pool: 'Courtyard', entrance: 'Entrance hall', lift: 'Lift' }[id] || '';
 const WORDS = { working: 'Working', idle: 'Idle', asleep: 'Asleep', other: 'No state' };
-const me = { on: false, man: null, p: new T.Vector3(), yaw: 0, pitch: .16, face: 0, speed: 0, stick: [0, 0], keys: {}, room: '', far: 3.6, seen: null };
+const me = { on: false, man: null, p: new T.Vector3(), yaw: 0, pitch: .16, face: 0, speed: 0, push: [0, 0], keys: {}, run: false, room: '', far: 3.6, seen: null };
 
 // The floor map: where a person can stand. Same grids the robots use, plus the corridor, the doors and the stair.
 let ring = null;
@@ -6325,7 +6366,20 @@ const clearAt = (g, x, z) => { const a = (x - g.x) / g.s - .5, b = (z - g.z) / g
 const stairAt = (x, z) => { const a = STAIR.at(0, 0), n = STAIR.n, t = [Math.sin(STAIR.ry), Math.cos(STAIR.ry)], q = [x - a[0], z - a[1]]; return [q[0] * t[0] + q[1] * t[1], q[0] * n[0] + q[1] * n[1]]; };
 const inDoor = (x, z, y, half, deep) => doors.find(d => d.id !== 'front' && d.id !== 'wing' && Math.abs(d.y - y) < .6 && Math.abs((x - d.p[0]) * d.n[0] + (z - d.p[1]) * d.n[1]) < deep && Math.abs((x - d.p[0]) * d.n[1] - (z - d.p[1]) * d.n[0]) < half);
 const inArch = (x, z, y, deep) => y < LOW + .6 && Math.abs(x) < 2.6 && Math.abs(z - zr) < deep; // the wide opening from the hall to the courtyard
+// The lift works for you too: stand at its glass doors and it comes, step in and it takes you to the other floor
+const boss = { group: { position: me.p }, path: [{ y: 0 }] }, LOWER = y => y < LOW / 2;
+const inCab = (x, z) => Math.abs(x - LIFT.x) < 1.06 && Math.abs(z - LIFT.z) < 1.06;
+const atLift = (x, z, y) => { const d = (z - LIFT.z) * (LOWER(y) ? 1 : -1); return Math.abs(x - LIFT.x) < 1.25 && d > 1 && d < LIFT.d / 2 + 1.9; }; // just outside its doors
+function stepLift() {
+  const q = lift.queue, mine = lift.rider === boss, inside = inCab(me.p.x, me.p.z), near = me.on && (inside || atLift(me.p.x, me.p.z, me.p.y));
+  if (!near) { if (mine) lift.leave(); const i = q.indexOf(boss); if (i >= 0) q.splice(i, 1); me.lift = me.rode = false; return; }
+  if (!inside) { me.lift = false; if (mine && lift.boarded) lift.leave(); if (lift.rider !== boss && !q.includes(boss) && !me.rode) q.unshift(boss); return; } // the boss goes first
+  me.lift = true; me.rode = true; if (mine && !lift.boarded) { boss.path[0].y = LOWER(me.p.y) ? 0 : LOW; lift.boarded = true; }
+  me.p.y = lift.y;
+}
 function floorAt(x, z, y) { // height of the floor there, or null when something is in the way
+  if (inCab(x, z)) return lift.rider === boss && (me.lift || lift.gap[LOWER(y) ? 0 : 1] > .7) ? (me.lift ? y : lift.y) : null;
+  if (atLift(x, z, y) && Math.abs(x - LIFT.x) < .8 && (z - LIFT.z) * (LOWER(y) ? 1 : -1) < LIFT.d / 2 + 1.5) { const i = LOWER(y) ? 0 : 1, h = i ? 0 : LOW; if (Math.abs(y - h) < .1 && (lift.gap[i] > .7 || (z - LIFT.z) * (i ? -1 : 1) > LIFT.d / 2 + .45)) return h; return null; }
   const [s, o] = stairAt(x, z), top = STAIR.s0 + STAIR.land, end = top + STAIR.run;
   if (s > STAIR.s0 + .3 && s < end + 1.3 && o < STAIR.W - .25 && (o > .45 || (s < top - .3 && o > -1))) { const h = s < top ? 0 : Math.max(LOW, LOW * (s - top) / STAIR.run); if (Math.abs(h - y) < .7) return h; }
   if (inArch(x, z, y, 2)) return LOW;
@@ -6354,23 +6408,26 @@ async function walkInside(id) {
   go.disabled = false; say(go.lastElementChild, 'Walk inside'); curtain(() => {
     if (!ring) ring = new Grid(ringOuter, rooms.corridor.feet.filter(f => f[8] > -2), loop.spots[0], [ringInner]);
     if (!me.on) { me.back = [camera.position.clone(), controls.target.clone()]; me.fov = camera.fov; } me.on = true; controls.enabled = false; selectRoom(null); startIn(id); me.man.group.visible = true; me.cam = null; focus();
-    document.body.classList.add('inside'); camera.fov = W > HT ? 52 : 66; camera.near = .12; camera.updateProjectionMatrix(); if (parent !== window && parent.officeInside) parent.officeInside(true);
+    document.body.classList.add('inside'); $$('hint').classList.toggle('gone', !matchMedia('(pointer: coarse)').matches); camera.fov = W > HT ? 52 : 66; camera.near = .12; camera.updateProjectionMatrix(); if (parent !== window && parent.officeInside) parent.officeInside(true);
   });
 }
 function leaveInside() {
-  curtain(() => { me.on = false; me.stick = [0, 0]; me.keys = {}; me.man.group.visible = false; document.body.classList.remove('inside'); camera.fov = me.fov; camera.updateProjectionMatrix(); controls.enabled = true; camera.position.copy(me.back[0]); controls.target.copy(me.back[1]); controls.update(); hideCard(); if (parent !== window && parent.officeInside) parent.officeInside(false); });
+  curtain(() => { me.on = false; me.push = [0, 0]; me.keys = {}; me.man.group.visible = false; document.body.classList.remove('inside'); camera.fov = me.fov; camera.updateProjectionMatrix(); controls.enabled = true; camera.position.copy(me.back[0]); controls.target.copy(me.back[1]); controls.update(); hideCard(); if (parent !== window && parent.officeInside) parent.officeInside(false); });
 }
 function curtain(fn) { const c = $$('curtain'); c.classList.add('on'); setTimeout(() => { fn(); setTimeout(() => c.classList.remove('on'), 120); }, 260); }
 
 const eye = new T.Vector3(), want = new T.Vector3();
 function stepMe(dt) {
   if (!me.on) return;
-  const k = me.keys, sx = me.stick[0] + (k.r ? 1 : 0) - (k.l ? 1 : 0), sy = me.stick[1] + (k.u ? 1 : 0) - (k.d ? 1 : 0), push = Math.min(1, Math.hypot(sx, sy));
-  const goal = push < .08 ? 0 : .9 + push * 2.9; me.speed += (goal - me.speed) * (1 - Math.exp(-dt * 8)); let walked = 0;
+  stepLift();
+  // a finger: push up to walk, down to turn round and come back, sideways to steer. Keys and mouse: the usual way
+  const k = me.keys, [px, py] = me.push, side = Math.abs(px) < .14 ? 0 : Math.sign(px) * ((Math.abs(px) - .14) / .86) ** 1.5; me.yaw -= side * dt * 2.5;
+  const ahead = Math.abs(py) < .16 ? 0 : py, sx = (k.r ? 1 : 0) - (k.l ? 1 : 0), sy = ahead + (k.u ? 1 : 0) - (k.d ? 1 : 0), push = Math.min(1, Math.hypot(sx, sy)), run = (me.run || k.run) && !me.lift;
+  const goal = push < .08 ? 0 : run ? 3.4 + push * 3.4 : .9 + push * 2; me.speed += (goal - me.speed) * (1 - Math.exp(-dt * 8)); let walked = 0;
   if (push > .08) {
     const dir = me.yaw + Math.atan2(-sx, sy); me.face = turn(me.face, dir, 1 - Math.exp(-dt * 11)); me.yaw = turn(me.yaw, dir, Math.abs(sx) * dt * .55 * (sy > -.5 ? 1 : 0)); // the view swings round after you
-    const step = me.speed * dt; for (const a of [0, .35, -.35, .7, -.7, 1.05, -1.05, 1.35, -1.35]) { // slide along walls and desks
-      const l = step * Math.cos(a), x = me.p.x + Math.sin(dir + a) * l, z = me.p.z + Math.cos(dir + a) * l, y = floorAt(x, z, me.p.y); if (y === null) continue; me.p.set(x, y, z); walked = l / dt; break; }
+    const step = me.speed * dt; for (const a of [0, .18, -.18, .35, -.35, .7, -.7, 1.05, -1.05, 1.35, -1.35]) { // slide along walls and desks
+      const l = step * Math.cos(a), x = me.p.x + Math.sin(dir + a) * l, z = me.p.z + Math.cos(dir + a) * l, y = floorAt(x, z, me.p.y); if (y === null) continue; if (!me.lift && inCab(x, z)) me.lift = true; me.p.set(x, y, z); walked = l / dt; break; }
     if (!walked && floorAt(me.p.x, me.p.z, me.p.y) === null) { const r = rooms[areaAt(me.p.x, me.p.z, me.p.y)]; if (r?.nav.pt) { const q = r.nav.pt(r.nav.near([me.p.x, me.p.z])); me.p.set(q[0], r.y, q[1]); } } // never stuck
   }
   me.man.group.position.copy(me.p); me.man.group.rotation.y = me.face; me.man.step(dt, push > .08 ? walked : 0);
@@ -6378,12 +6435,12 @@ function stepMe(dt) {
   want.set(me.p.x - Math.cos(me.yaw) * .42, me.p.y + 2.15, me.p.z + Math.sin(me.yaw) * .42); // over the right shoulder
   const c = Math.cos(me.pitch), bx = -Math.sin(me.yaw) * c, bz = -Math.cos(me.yaw) * c, by = Math.sin(me.pitch); let far = .5;
   const here = areaAt(me.p.x, me.p.z, me.p.y), solid = (x, z, y) => { const a = areaAt(x, z, me.p.y); if (inDoor(x, z, me.p.y > LOW / 2 ? 0 : LOW, .95, .8) || inArch(x, z, me.p.y, .8)) return false; if (a !== here && !(stairAt(x, z)[1] > -1 && stairAt(x, z)[1] < 4) && !(me.p.y < LOW + .6 && ['pool', 'entrance'].includes(a) && Math.abs(x) < 2.8)) return true; const o = rooms[here]; return here !== 'corridor' && here !== 'pool' && o && toEdge([x, z], o.outline) < .34; };
-  for (let d = .5; d <= 3.7; d += .2) { if (solid(want.x + bx * d, want.z + bz * d, 0)) break; far = d; }
+  if (me.lift) far = 2.5; else for (let d = .5; d <= 3.7; d += .2) { if (solid(want.x + bx * d, want.z + bz * d, 0)) break; far = d; }
   me.far += (far - me.far) * (1 - Math.exp(-dt * (far < me.far ? 18 : 4)));
   eye.set(want.x + bx * me.far, Math.max(me.p.y + .35, want.y + by * me.far + .1), want.z + bz * me.far); if (me.p.y < -1) eye.y = Math.min(eye.y, Math.max(LOW + 4.7, me.p.y + 2.6));
   if (!me.cam) me.cam = eye.clone(); me.cam.lerp(eye, 1 - Math.exp(-dt * 16)); camera.position.copy(me.cam); camera.lookAt(want.x - bx * 2, want.y - by * 2, want.z - bz * 2); me.man.group.visible = me.far > .95;
-  const room = areaAt(me.p.x, me.p.z, me.p.y) || me.room; if (room !== me.room) me.room = room;
-  say($$('where'), nameOf(room)); say($$('where-sub'), roomLine(room));
+  const room = me.lift ? 'lift' : areaAt(me.p.x, me.p.z, me.p.y) || me.room; if (room !== me.room) me.room = room;
+  say($$('where'), nameOf(room)); say($$('where-sub'), me.lift ? (lift.boarded && !lift.arrived ? (boss.path[0].y === 0 ? 'Going up' : 'Going down') : 'Step out') : !inCab(me.p.x, me.p.z) && lift.queue.includes(boss) ? 'The lift is coming' : lift.rider === boss ? 'Step into the lift' : roomLine(room));
   // whoever is close in front of you introduces themselves
   let best = null, bd = 4.2; for (const b of bots) { const g = b.group.position; if (Math.abs(g.y - me.p.y) > 1.2) continue; const d = Math.hypot(g.x - me.p.x, g.z - me.p.z), a = Math.cos(Math.atan2(g.x - me.p.x, g.z - me.p.z) - me.yaw); if (a < .2 && d > 1.4) continue; const q = d - a * .8 - (b === me.seen ? .5 : 0); if (q < bd && areaAt(g.x, g.z, g.y) === room) { bd = q; best = b; } }
   if (best !== me.seen && performance.now() - (me.picked || -1e9) > 4000) { me.seen = best; if (best) showBot(best); else hideCard(); }
@@ -6414,17 +6471,20 @@ function glide(id) {
 function stepFlight(dt) { if (!flight) return; flight.t = Math.min(1, flight.t + dt / .9); const e = 1 - (1 - flight.t) ** 3; camera.position.lerpVectors(flight.from[0], flight.to[0], e); controls.target.lerpVectors(flight.from[1], flight.to[1], e); if (flight.t === 1) flight = null; }
 controls.addEventListener('start', () => { flight = null; });
 
-/* ---- thumb stick, looking round, keyboard ---- */
+/* ---- walking by touch, looking round, keyboard ---- */
 {
-  const pad = $$('pad'), nub = pad.firstElementChild; let id = null;
-  const set = e => { const r = pad.getBoundingClientRect(), R = r.width / 2 - 22; let x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2; const l = Math.hypot(x, y), m = Math.min(1, R / (l || 1)); x *= m; y *= m; nub.style.transform = `translate3d(${x}px,${y}px,0)`; me.stick = [x / R, -y / R]; };
-  const end = e => { if (e.pointerId !== id) return; id = null; me.stick = [0, 0]; nub.style.transform = ''; pad.classList.remove('held'); };
-  pad.addEventListener('pointerdown', e => { if (id !== null) return; id = e.pointerId; pad.setPointerCapture(id); pad.classList.add('held'); set(e); e.preventDefault(); });
-  pad.addEventListener('pointermove', e => { if (e.pointerId === id) set(e); }); for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(t, end);
-  let look = null; canvas.addEventListener('pointerdown', e => { if (me.on && !look) { look = { id: e.pointerId, x: e.clientX, y: e.clientY }; canvas.setPointerCapture(e.pointerId); } });
-  canvas.addEventListener('pointermove', e => { if (!look || look.id !== e.pointerId) return; me.yaw -= (e.clientX - look.x) * .0062; me.pitch = Math.max(-.35, Math.min(.85, me.pitch + (e.clientY - look.y) * .0045)); look.x = e.clientX; look.y = e.clientY; });
-  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (look && look.id === e.pointerId) look = null; });
-  const K = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r' };
+  const R = 64; let hold = null, look = null; // hold: the walking finger; look: a second finger, or the mouse
+  canvas.addEventListener('pointerdown', e => {
+    if (!me.on) return; canvas.setPointerCapture(e.pointerId); const p = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    if (e.pointerType === 'mouse' || hold) look = look || p; else { hold = p; $$('hint').classList.add('gone'); }
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (hold && hold.id === e.pointerId) { let x = e.clientX - hold.x, y = e.clientY - hold.y; const l = Math.hypot(x, y); if (l > R) { hold.x += x * (1 - R / l); hold.y += y * (1 - R / l); x *= R / l; y *= R / l; } me.push = [x / R, -y / R]; } // turning back answers at once
+    else if (look && look.id === e.pointerId) { me.yaw -= (e.clientX - look.x) * .0062; me.pitch = Math.max(-.35, Math.min(.85, me.pitch + (e.clientY - look.y) * .0045)); look.x = e.clientX; look.y = e.clientY; }
+  });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (hold && hold.id === e.pointerId) { hold = null; me.push = [0, 0]; } if (look && look.id === e.pointerId) look = null; });
+  $$('run').onclick = () => { me.run = !me.run; $$('run').setAttribute('aria-pressed', me.run); };
+  const K = { KeyW: 'u', ArrowUp: 'u', KeyS: 'd', ArrowDown: 'd', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', ShiftLeft: 'run', ShiftRight: 'run' };
   addEventListener('keydown', e => { if (!me.on) return; if (e.code === 'Escape') return leaveInside(); if (K[e.code]) { me.keys[K[e.code]] = true; e.preventDefault(); } }); addEventListener('keyup', e => { if (K[e.code]) me.keys[K[e.code]] = false; }); addEventListener('blur', () => { me.keys = {}; });
 }
 // Two fingers that turn on the glass turn the building with them, like a map
@@ -6436,6 +6496,36 @@ controls.addEventListener('start', () => { flight = null; });
 }
 document.addEventListener('touchstart', () => {}, { passive: true });
 say($$('all-sub'), total());
+
+/* ---- clear glass: the picture behind a panel, bent at its edge like a real piece of glass. Nothing is blurred ---- */
+const glassScene = new T.Scene(), panes = [...document.querySelectorAll('.gl')].filter(e => !e.closest('#sheet')).map(e => {
+  const u = { map: { value: null }, box: { value: new T.Vector4() }, size: { value: new T.Vector2(1, 1) }, r: { value: 26 }, a: { value: 0 } };
+  const m = new T.Mesh(new T.PlaneGeometry(2, 2), new T.ShaderMaterial({ uniforms: u, transparent: true, depthTest: false, depthWrite: false, toneMapped: false,
+    vertexShader: 'uniform vec4 box; varying vec2 v; void main(){ v = position.xy * .5; gl_Position = vec4(box.xy + (v + .5) * box.zw, 0., 1.); }',
+    fragmentShader: `uniform sampler2D map; uniform vec2 size; uniform float r, a; varying vec2 v;
+      float sd(vec2 p){ vec2 q = abs(p) - size * .5 + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
+      void main(){ vec2 p = v * size; float d = sd(p), B = min(20., size.y * .36), t = clamp(1. + d / B, 0., 1.);
+        vec2 n = normalize(vec2(sd(p + vec2(.5, 0.)) - sd(p - vec2(.5, 0.)), sd(p + vec2(0., .5)) - sd(p - vec2(0., .5))) + 1e-5); float k = t * t * t * B * 1.7; vec2 q = p * .97;
+        vec3 c = vec3(texture2D(map, (q - n * k * .9) / size + .5).r, texture2D(map, (q - n * k) / size + .5).g, texture2D(map, (q - n * k * 1.12) / size + .5).b);
+        float l = dot(c, vec3(.3, .6, .1)); c *= mix(.78, .3, smoothstep(.2, .8, l)); // bright lamps are held back so the words stay readable
+        float rim = smoothstep(-2.2, -.4, d), lit = max(0., dot(n, normalize(vec2(-.5, .86)))), low = max(0., dot(n, normalize(vec2(.5, -.86)))); c += rim * (.12 + .5 * lit * lit + .26 * low * low) + pow(t, 5.) * .05;
+        gl_FragColor = vec4(c, a * smoothstep(.5, -.5, d)); }` }));
+  m.frustumCulled = false; m.visible = false; glassScene.add(m); return { e, m, u, tex: null, a: 0 };
+});
+const flatCam = new T.Camera(), spotAt = new T.Vector2();
+function drawGlass(dt) {
+  const pr = renderer.getPixelRatio(); let any = false;
+  for (const g of panes) {
+    const r = g.e.getBoundingClientRect(), on = r.width > 8 && (g.e.id !== 'card' || g.e.classList.contains('on')) && !g.e.classList.contains('gone') && r.left >= 0 && r.top >= 0 && r.right <= W + .5 && r.bottom <= HT + .5;
+    g.a = r.width > 8 ? Math.max(0, Math.min(1, g.a + (on ? dt : -dt) / .2)) : 0; g.m.visible = g.a > 0 && r.left >= 0 && r.bottom <= HT + .5; if (!g.m.visible) continue;
+    const x = Math.max(0, Math.round(r.left * pr)), y = Math.max(0, Math.round((HT - r.bottom) * pr)), w = Math.round(r.width * pr), h = Math.round(r.height * pr);
+    if (!g.tex || g.tex.image.width !== w || g.tex.image.height !== h) { g.tex?.dispose(); g.tex = new T.Texture({ width: w, height: h }); g.tex.isFramebufferTexture = true; g.tex.minFilter = g.tex.magFilter = T.LinearFilter; g.tex.generateMipmaps = false; g.tex.needsUpdate = true; g.u.map.value = g.tex; }
+    renderer.copyFramebufferToTexture(g.tex, spotAt.set(x, y)); any = true;
+    g.u.box.value.set(r.left / W * 2 - 1, 1 - r.bottom / HT * 2, r.width / W * 2, r.height / HT * 2); g.u.size.value.set(r.width, r.height); g.u.r.value = Math.min(26, r.height / 2); g.u.a.value = g.a;
+  }
+  if (any) { renderer.autoClear = false; renderer.render(glassScene, flatCam); renderer.autoClear = true; }
+}
+document.body.classList.add('clear');
 
 renderer.setAnimationLoop(draw);
 message.remove();
@@ -6454,7 +6544,7 @@ window.office = {
   set paused(p) { renderer.setAnimationLoop(p ? null : draw); last = performance.now(); },
   // new states from bots.json: recolour the dot and walk to the matching place
   sync() { const list = fleet(), ids = new Set(list.map(b => b.id)); [...bots].forEach(b => { if (!ids.has(b.id)) retire(b); }); list.forEach(b => { const o = botById[b.id]; if (!o) return enrol(b); o.doing = b.doing; if (o.state !== b.state) window.setBotState(b.id, b.state); }); say($$('all-sub'), total()); },
-  me, places, walkInside, leaveInside, glide, floorAt, areaAt, step: dt => { last = performance.now() - dt * 1000; draw(performance.now()); },
+  me, places, macs, live, panes, walkInside, leaveInside, glide, floorAt, areaAt, step: dt => { last = performance.now() - dt * 1000; draw(performance.now()); },
   edges(t, b) { document.documentElement.style.setProperty('--t', t + 'px'); document.documentElement.style.setProperty('--b', b + 'px'); },
   get quality() { return quality; }, set quality(q) { quality = Math.max(0, Math.min(3, q | 0)); resize(); },
 };

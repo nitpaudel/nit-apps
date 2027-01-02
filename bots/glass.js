@@ -1,10 +1,10 @@
-// Liquid Glass for everything that slides: the bottom bar, the Bots / Office switch and the Deny / Approve slider.
+// Liquid Glass for everything that slides: the bottom bar and the Bots / Office switch.
 // The glass itself is copied from NitFit (nitfit-src/app/tab-bar.js and liquid-glass.js).
 // Rest: a see-through bar with a pill on the chosen part. Touch: the pill becomes a clear lens that magnifies and
 // bends what is under it and follows the finger. Let go: it flies to the nearest part and settles.
 // The lens stops at the two ends, so it never slides out past them.
 // Use: const bar = GlassBar(element, { open: part => ... }); bar.start(); bar.place() when the choice changed; bar.stop().
-// The element holds .tcap > .tbg, .pill and the parts (.stop), one of them marked .on. slide: true is for the slider.
+// The element holds .tcap > .tbg, .pill and the parts (.stop), one of them marked .on.
 function glassEngine(post) {
   const VS =
     "attribute vec2 a;varying vec2 vP;uniform vec2 uCan;void main(){vP=(a*.5+.5)*uCan;vP.y=uCan.y-vP.y;gl_Position=vec4(a,0.,1.);}";
@@ -338,7 +338,7 @@ function glassEngine(post) {
 
 
 const glassIconCache = {};
-const GlassBar = (root, { open: openTab, slide = false }) => {
+const GlassBar = (root, { open: openTab }) => {
 const capEl = root.querySelector(".tcap"), pillEl = root.querySelector(".pill");
 const tabButtons = () => [...capEl.querySelectorAll(".stop")];
 const tabGlass = { ok: false, ready: false, run: false, M: 16 };
@@ -378,7 +378,7 @@ function placeTabPill(noAnim) {
 function start() {
   const cap = capEl;
   placeTabPill(true);
-  if (!slide) wake(); // sliders are woken when they come on the screen
+  wake();
   const local = e => e.clientX - cap.getBoundingClientRect().left, mid = b => b.offsetLeft + b.offsetWidth / 2;
   const nearest = x => tabButtons().reduce((a, b) => (Math.abs(mid(b) - x) < Math.abs(mid(a) - x) ? b : a));
   const show = x => { // where the glass is now. Without the lens (old phone, or not ready yet) the plain pill moves instead
@@ -387,10 +387,10 @@ function start() {
   };
   cap.addEventListener("pointerdown", e => {
     swallowTabClick = false; // a new finger: its tap counts
-    if (e.button || tabDrag || (!tabGlass.ready && !slide)) return; // no glass yet: a plain tap still works
+    if (e.button || tabDrag || !tabGlass.ready) return; // no glass yet: a plain tap still works
     const bs = tabButtons(), on = bs.findIndex(b => b.classList.contains("on")), x = local(e), home = on >= 0 ? mid(bs[on]) : x;
-    // the bar's lens comes to the finger; the slider's piece stays under it and moves exactly as far as the finger does
-    tabDrag = { id: e.pointerId, x: slide ? home : x, x0: x, home, far: 0, seen: [[e.timeStamp, x]], glass: tabGlass.ready };
+    // the bar's lens comes to the finger
+    tabDrag = { id: e.pointerId, x, glass: tabGlass.ready };
     try { cap.setPointerCapture(e.pointerId); } catch (_) {}
     if (!tabDrag.glass) return;
     tabGlass.run = true;
@@ -400,23 +400,20 @@ function start() {
   });
   cap.addEventListener("pointermove", e => {
     const D = tabDrag; if (!D || D.id !== e.pointerId) return;
-    const x = local(e); D.far = Math.max(D.far, Math.abs(x - D.x0)); D.seen.push([e.timeStamp, x]); if (D.seen.length > 6) D.seen.shift();
-    D.x = slide ? D.home + x - D.x0 : x;
+    D.x = local(e);
     show(D.x);
   });
   const end = e => {
     const D = tabDrag;
     if (!D || D.id !== e.pointerId) return;
     tabDrag = null;
-    const up = e.type === "pointerup", bs = tabButtons(), on = bs.find(b => b.classList.contains("on")) || bs[0], first = D.seen[0], t = e.timeStamp - first[0];
-    const flick = slide && t > 0 && t < 160 ? (local(e) - first[1]) / t * 90 : 0; // a quick flick carries on a little
-    const b = !up ? on : nearest(slide ? (D.far < 8 ? D.x0 : D.x + flick) : D.x);
+    const up = e.type === "pointerup", bs = tabButtons(), on = bs.find(b => b.classList.contains("on")) || bs[0];
+    const b = !up ? on : nearest(D.x);
     if (D.glass) { tellTabGlass({ t: "up", idx: bs.indexOf(b) }); landTabGlass(); } else { pillEl.style.transition = ""; movePill(b); }
     if (!up) return;
     swallowTabClick = true; // the finger already chose
     setTimeout(() => (swallowTabClick = false), 350);
-    if (slide && b !== on) { tabButtons().forEach(s => s.classList.toggle("on", s === b)); if (navigator.vibrate) navigator.vibrate(8); setTimeout(() => openTab(b), 330); } // let the piece arrive first
-    else if (!slide) openTab(b);
+    openTab(b);
   };
   ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => cap.addEventListener(t, end));
   cap.addEventListener("click", e => {
