@@ -44,7 +44,9 @@ const Live = (() => {
   const bare = name => String(name || '').replace(/^nubo:/i, '').trim() || String(name || '');
   const fromName = name => (isNubo(name) ? 'nubo' : '');
   const ignoredNames = new Set(['cors probe', 'direct probe', 'nubo test', 'zed', 'claude - relay-check', 'claude - claude', 'claude - general-purpose', 'chris - relay',
-    'lat relay a1', 'lat relay b', 'lat relay c1', 'lat relay c2', 'lat relay c3', 'lat relay d1', 'lat relay e1', 'lat relay e2', 'lat relay e3']); // exact development probes only; unknown names stay eligible
+    'lat relay a1', 'lat relay b', 'lat relay c1', 'lat relay c2', 'lat relay c3', 'lat relay d1', 'lat relay e1', 'lat relay e2', 'lat relay e3',
+    'skills check 1', 'skills check 2', 'skills check 3', 'skills check 4', 'install test', 'sub second', 'walk inside', 'office labels',
+    'package check', 'repo wiring', 'history', 'nubo bots', 'claude plugins']); // exact development probes and one-off build cards only; unknown names stay eligible
   const ignoredIds = new Set(['nubo-test', 'claude-verify01', 'claude-s-1', 'claude-a7f3c2', 'agent-01MBATTD40W9C5JTXT0CXV2W4A']);
   // the same junk under a new number: "Lat relay F4", "latency relay 2", "relay probe"... never a real bot's name
   const PROBE = /^(?:lat|latency)[ -]?relay(?:[ -]|\d|$)|^relay[ -]?(?:probe|latency|check)|^(?:lat|latency)[ -]?probe/;
