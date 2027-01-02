@@ -221,7 +221,7 @@ function countQueue() {
 }
 
 /* ---------------- fleet and history ---------------- */
-const stateLine = b => el('div', 'state', el('i', 'dot ' + (STATES[b.state] ? b.state : '')), (STATES[b.state] || b.state || 'No state') + (b.live ? ', live' : ''));
+const stateLine = b => el('div', 'state', el('i', 'dot ' + (STATES[b.state] ? b.state : '')), (STATES[b.state] || (b.state ? b.state[0].toUpperCase() + b.state.slice(1) : 'No state')) + (b.live ? ', live' : ''));
 const tag = b => b.source === 'nubo' ? el('span', 'tag', 'Nubo') : null; // whose bot it is, on the card itself
 const empty = (state, title, line) => el('div', 'empty', face(state), el('h2', '', title), line ? el('p', '', line) : null);
 const noBots = () => empty('asleep', 'No bots yet', 'Add one to bots.json and it shows up here');
@@ -265,7 +265,7 @@ let frame = null;
 const officeWin = () => { try { return frame && frame.contentWindow.office; } catch (e) { return null; } };
 function shareWithOffice() {
   // a bot with no word from it yet waits by the pool rather than sitting at a desk as if it were working
-  window.officeBots = data.bots.map(b => ({ id: b.id, name: b.name, job: b.job || '', doing: b.doing, state: STATES[b.state] ? b.state : 'idle', color: b.source === 'nubo' ? '#4c8dff' : '' }));
+  window.officeBots = data.bots.map(b => ({ id: b.id, name: b.name, job: b.job || '', doing: b.doing, state: STATES[b.state] ? b.state : 'idle' }));
   const o = officeWin(); if (o) o.sync(); // bots come, go and change place while the office stays open
 }
 // how far the office's own buttons must stay from the edges of the phone
